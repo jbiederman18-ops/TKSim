@@ -38,7 +38,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v555';
+const APP_VERSION='v556';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -2603,14 +2603,14 @@ function render(){const app=$('#app');
   aiT=setTimeout(tick,800)}}
 
 function setupView(){const n=shelfList().length?gamesList().length:0;const row=(i,t,d,f)=>`<button class="card otool" onclick="${f}"><span class="oti">${i}</span><span class="ott"><b>${t}</b><span>${d}</span></span><span class="otc">›</span></button>`;
- return `${pageHead('Road to Mania &amp; All In','New game','',{sub:`Draft a roster against a rival GM, book Dynamite head-to-head against their Collision, build feuds, develop rookies into stars, and win the fan war over a ${SEASON}-week year from the Royal Rumble to Survivor Series.`})}
+ return `${pageHead('Ratings war','New game')}
 <div class="card"><label>Your GM name</label><input id="gmName" maxlength="24" placeholder="Your name">
 <label>Rival GM name</label><input id="rvName" maxlength="24" value="The Rival Office">
 <label>Difficulty</label>${diffDD()}
 <button class="btn mt" onclick="startGame()">Start new game</button></div>
 ${n?row('⇄','Your games',`${n} saved game${n===1?'':'s'} · pick one up where you left off`,'openGames()'):''}<!--setup-rows-->
 <div class="card"><div class="h small">Saves &amp; backups</div><div class="muted tiny" style="margin:2px 0 8px">Works offline, and progress saves automatically. Bring a game over from another device or a backup file.</div>
-<div class="row"><button class="btn sec" onclick="importSave()">Load a save file</button><button class="btn sec" onclick="restoreAll()">Restore a backup</button></div>
+<div class="row"><button class="btn sec" onclick="importSave()">Load save file</button><button class="btn sec" onclick="restoreAll()">Restore backup</button></div>
 <button class="btn sec" onclick="cloudLinkForm()">☁️ Load my cloud save</button></div>
 ${mpSetupCard()}${partySetupCard()}`}
 let SDIFF='normal';
