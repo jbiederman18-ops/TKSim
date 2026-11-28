@@ -148,8 +148,20 @@ function nexPick(seed){let h=0;String(seed).split('').forEach(c=>h=(h*31+c.charC
 const nexBoard=m=>`<div class="nexboard${nexM(m)}" role="img" aria-label="The network's board of directors"></div>`;
 function netDue(){const v=S.view&&S.view.p;return !!(v&&v.due&&v.amt>0)}
 function netMood(){const g=S.fans0&&S.fans0.p?S.fans.p/S.fans0.p:1,bz=typeof buzzOf==='function'?buzzOf('p'):3.5;return bz>=4?'party':(g-1)*100>=40?'happy':'calm'}
+/* v560: in All Stars (the 90s), the board calls in on the speakerphone instead of coming to the door (era90.js) */
+const PH90=()=>typeof AS90==='function'&&AS90();
+const NET_HD=()=>PH90()?'☎️ The network, on line one':'📺 The network, at your door';
 function netLine(v){const g=S.fans0&&S.fans0.p?S.fans.p/S.fans0.p:1,bz=typeof buzzOf==='function'?buzzOf('p'):3.5,seed=v.amt+'|'+S.week;
  const up=Math.round((g-1)*100);
+ if(PH90()){if(bz>=4)return pickL([`Are you sitting down? You should be sitting down. The overnights came in and the whole board is on this call. The check's going out by courier.`,
+  `I've got the whole board on speakerphone, and they want you to hear this: people are talking about your show. Check's in the mail.`,
+  `My boss called me at home about your show. On a Sunday. That's never good for me, but it's great for you. Check's on its way.`],seed);
+ if(up>=40)return pickL([`Your audience is up ${up}% since the season started. The deal says we pay for viewers, so I'm faxing over the paperwork now.`,
+  `More people are watching every week than we signed up for. Nice problem to have. Check's in the mail.`,
+  `The advertisers won't stop calling about your show. That money has to go somewhere, so it's going to you.`],seed);
+ return pickL([`Just a quick call. Numbers are trending the right way, and the network pays for every new viewer.`,
+  `It's a start. More people watched than the deal was built on, so we owe you a little. Check's in the mail.`,
+  `Small check this time. Grow the audience and I'll call back with a bigger one.`],seed)}
  if(bz>=4)return pickL([`Have you seen the overnights? Because the whole building upstairs has. Here's your piece of it — keep doing whatever this is.`,
   `I've worked in this business a long time and I don't get to say this much: people are talking about your show. Here's the network's thanks.`,
   `My boss called me at home to ask what's going on with your show. That's never good news for me, but it's great news for you. Here.`],seed);
@@ -160,14 +172,14 @@ function netLine(v){const g=S.fans0&&S.fans0.p?S.fans.p/S.fans0.p:1,bz=typeof bu
   `It's a start. More people watched than the deal was built on, so the network owes you a little.`,
   `Small check this time. Grow the audience and I'll bring a bigger one.`],seed)}
 function openNet(){const v=S.view&&S.view.p;if(!v||!v.amt)return closeModal();
- openModal(`<div class="h mhd mt">📺 The network, with a check</div>${nexBoard(netMood())}<div class="scene brief ibx">${voiceH(NET_WHO,netLine(v),nexPick('net'+S.week),netMood())}<div class="brow"><span class="muted tiny">Your audience has outgrown your TV deal — ${esc(money(v.amt))} for the last ${v.wks} week${v.wks===1?'':'s'}.</span></div></div>
+ openModal(`<div class="h mhd mt">${PH90()?'☎️ The network, on line one':'📺 The network, with a check'}</div>${nexBoard(netMood())}<div class="scene brief ibx">${voiceH(NET_WHO,netLine(v),nexPick('net'+S.week),netMood())}<div class="brow"><span class="muted tiny">Your audience has outgrown your TV deal — ${esc(money(v.amt))} for the last ${v.wks} week${v.wks===1?'':'s'}.</span></div></div>
  <button class="choice" onclick="netTake()"><span class="key"><span>A</span></span><div>🤝 "Pleasure doing business" · +${esc(money(v.amt))}</div></button>`)}
 /* the new mandate remembers how the one before it went, so the board can react to it at the door */
 hookStep('mandNew','inbox: the board remembers the last mandate',{before(ctx,b){const o=S.mand&&S.mand[b];ctx.prev=o?{d:o.done,k:o.k}:null},
  after(ctx,r,b){const n=S.mand&&S.mand[b];if(n&&ctx.prev&&n.k&&!n.done&&n.prev===undefined){if(ctx.prev.d)n.prev=ctx.prev.d;n.pk=ctx.prev.k}}});
 window.netTake=function(){if(typeof mpLocked==='function'&&mpLocked())return;const v=S.view&&S.view.p;if(!v||!v.amt)return closeModal();const amt=v.amt;
  S.money.p+=amt;S.view.p={amt:0,wks:0};news(`📺 The network paid ${S.gm||'you'} a ${money(amt)} viewership bonus.`);save();try{render()}catch(e){}const left=inboxList().length;
- openModal(`<div class="h mhd">📺 +${esc(money(amt))}</div><div class="outcome ok">${esc(pickL(['The exec shakes your hand on the way out. "Same time after the next PPV, I hope."','"Don\'t spend it all on pyro." They\'re already on the phone before the door closes.','"Keep them watching." The door clicks shut.'],amt))}</div>
+ openModal(`<div class="h mhd">${PH90()?'☎️':'📺'} +${esc(money(amt))}</div><div class="outcome ok">${esc(pickL(PH90()?['"Same time after the next PPV, I hope." Click. Dial tone.','"Don\'t spend it all on pyro." You hear eight men cheer, then the line goes dead.','"Keep them watching." Somebody on their end forgot to hit mute.']:['The exec shakes your hand on the way out. "Same time after the next PPV, I hope."','"Don\'t spend it all on pyro." They\'re already on the phone before the door closes.','"Keep them watching." The door clicks shut.'],amt))}</div>
  <button class="btn" onclick="closeModal()">${ON_?(left?`Call in the next one (${left} waiting) ▸`:'Line\'s clear — back to work ▸'):'Back to work'}</button>`)};
 /* ---- v542: the same executive brings each new network mandate (season.js hands one out after each PPV) to the door, so it
    isn't buried in the news and the checklist. One answer: your GM's reply, drawn from a shuffled bag so every line in
@@ -196,7 +208,7 @@ function mandLine(md){const pv=md.pk&&MANDS[md.pk]?`“${MANDS[md.pk].n}”`:'th
  `We've got a request. I'm calling it a request because legal told me to.`,
  `The people upstairs had an idea. I think you're going to love it. You'd better.`],md.k+md.due)}
 function openMand(){if(!mandDue())return closeModal();const md=S.mand.p,M=MANDS[md.k],left=md.due-S.week;
- openModal(`<div class="h mhd mt">📺 New network mandate</div>${nexBoard(mandMood(md))}<div class="scene brief ibx">${voiceH(NET_WHO,mandLine(md),nexPick(md.k+md.due),mandMood(md))}<div class="brow"><div>${M.i} <b>${esc(M.n)}</b> by ${esc(md.ppv)}</div><div class="muted tiny" style="margin-top:6px">${left<=0?'Due tonight':`Week ${md.due} · ${left+1} shows, counting tonight's`}. Deliver: +${esc(money(md.cash))} and ${esc(fmtFans(md.fans))} fans. Miss it: −${esc(fmtFans(MAND_MISS))} fans.</div></div></div>
+ openModal(`<div class="h mhd mt">${PH90()?'☎️ The network, on line one: a new mandate':'📺 New network mandate'}</div>${nexBoard(mandMood(md))}<div class="scene brief ibx">${voiceH(NET_WHO,mandLine(md),nexPick(md.k+md.due),mandMood(md))}<div class="brow"><div>${M.i} <b>${esc(M.n)}</b> by ${esc(md.ppv)}</div><div class="muted tiny" style="margin-top:6px">${left<=0?'Due tonight':`Week ${md.due} · ${left+1} shows, counting tonight's`}. Deliver: +${esc(money(md.cash))} and ${esc(fmtFans(md.fans))} fans. Miss it: −${esc(fmtFans(MAND_MISS))} fans.</div></div></div>
  <button class="choice" onclick="mandAccept()"><span class="key"><span>A</span></span><div>🙇 "${esc(mandReply(md))}"</div></button>`)}
 window.mandAccept=function(){if(typeof mpLocked==='function'&&mpLocked())return;if(!mandDue())return closeModal();S.mand.p.seen=1;save();try{render()}catch(e){}closeModal()};
 /* ---- v361: a top star at the door about a friend (friends.js). Backstage friend groups are secret; this is one of the
@@ -330,10 +342,10 @@ function describe(x){const nm=id=>S.w[id]?S.w[id].name:'';
  if(x.k==='ask'){const K=askKind(x.a.id)||{};return {k:'ask',kick:`${K.i||'🗣️'} ${K.n||'A request'}`,head:x.a.h,w:x.a.who,q:x.a.line}}
  if(x.k==='pitch'){const p=S.pitch,P=PITCHES[p.k],c=pCtx(p);return {k:'pitch',kick:P.cat,head:P.head(c),w:p.a,w2:p.b||null}}
  if(x.k==='ahold'||x.k==='aback')return {k:x.k,kick:'📖 A story',head:x.k==='ahold'?'A storyline is in question':'A storyline is ready to return',w:null,tease:1};
- if(x.k==='net')return {k:'net',kick:'📺 The network, at your door',head:'A check for the viewership',w:null,tease:1};
+ if(x.k==='net')return {k:'net',kick:NET_HD(),head:'A check for the viewership',w:null,tease:1};
  /* v552: a mandate plays for the room (it's on the Wire anyway): what the network wants, their pitch, and the GM's yes-man reply */
- if(x.k==='mand'){const md=S.mand&&S.mand.p,M=md&&MANDS[md.k];if(!M)return {k:'mand',kick:'📺 The network, at your door',head:'A new network mandate',w:null,tease:1};
-  return {k:'mand',kick:'📺 A new network mandate',head:`${M.n} by ${md.ppv}`,w:null,q:mandLine(md),nex:nexPick(md.k+md.due),nm:typeof mandMood==='function'?mandMood(md):'calm'}}
+ if(x.k==='mand'){const md=S.mand&&S.mand.p,M=md&&MANDS[md.k];if(!M)return {k:'mand',kick:NET_HD(),head:'A new network mandate',w:null,tease:1};
+  return {k:'mand',kick:PH90()?'☎️ A new network mandate, by phone':'📺 A new network mandate',head:`${M.n} by ${md.ppv}`,w:null,q:mandLine(md),nex:nexPick(md.k+md.due),nm:typeof mandMood==='function'?mandMood(md):'calm'}}
  if(x.k==='crisis'){const c=S.crisis,C=CRISES[c.k];return {k:'crisis',kick:`${C.i} ${C.good?'Opportunity':'Front office'}`,head:C.t,w:c.a,pic2:c.b||null,narr:1}}
  /* v499: friends and new traits get their cards too (these three used to fall through and fail, leaving no picture).
     pic2 is the second card on this screen only: the party TV never learns who's friends with whom. */

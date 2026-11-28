@@ -672,8 +672,8 @@ function fbLegend(){return `<div class="fbleg">${FB_G.map(g=>`<span>${fgLbl(g)}<
 function fbTvCard(){const L=S&&S.last;if(!L||!L.fb)return '';const ks=Object.keys(L.fb).filter(k=>L.fb[k]&&L.fb[k].before);if(!ks.length)return '';
  const rows=ks.sort((a,b)=>S.fans[b]-S.fans[a]).map(k=>{const r=L.fb[k];return `<div class="tv-row fbtv"><b>${esc(nameOf(k))}</b><span>${FB_G.map(g=>{const d=r.after[g]-r.before[g];return Math.abs(d)<500?'':`<span class="fbd">${fgLbl(g)} <b class="${d>0?'good':'bad'}">${d>0?'▲':'▼'}${fbK(Math.abs(d))}</b></span>`}).join('')}</span></div>`}).join('');
  let best=null,worst=null;ks.forEach(k=>FB_G.forEach(g=>{const d=L.fb[k].after[g]-L.fb[k].before[g];if(!best||d>best.d)best={k,g,d};if(!worst||d<worst.d)worst={k,g,d}}));
- const post=(x,good)=>x&&Math.abs(x.d)>=1000?`<div class="xrp"><span class="fgw">${fgLbl(x.g)}</span> <b>${esc(fbPick(FB_HANDLE[x.g],x.k+x.g))}</b><div>${esc(good?`${nameOf(x.k)} was the best show on tv tonight. not close`:`nothing for us on ${nameOf(x.k)} again. changed the channel`)}</div></div>`:'';
- return `<div class="card xred"><div class="xrh"><b>Last week's crowds</b><span>X Redditino · Head of PR</span></div>${rows}${post(best,true)}${post(worst,false)}</div>`}
+ const post=(x,good)=>x&&Math.abs(x.d)>=1000?`<div class="xrp"><span class="fgw">${fgLbl(x.g)}</span> <b>${esc(fbPick(typeof AS90==='function'&&AS90()&&window.XR90?XR90.H[x.g]:FB_HANDLE[x.g],x.k+x.g))}</b><div>${esc(good?`${nameOf(x.k)} was the best show on tv tonight. not close`:`nothing for us on ${nameOf(x.k)} again. changed the channel`)}</div></div>`:'';
+ return `<div class="card xred"><div class="xrh"><b>Last week's crowds</b><span>${typeof AS90==='function'&&AS90()?'Fax Hotlineo · the 1-900 hotline':'X Redditino · Head of PR'}</span></div>${rows}${post(best,true)}${post(worst,false)}</div>`}
 Object.assign(window,{fbBar,fbLegend,fbTvCard});
 /* ---- v404: the Crowd read is gone from the Book screen (watching it became the game). Instead the crowds' night closes the
    reveal, and the booking sheet tags what each crowd craves (fbTag on stipulation, finish and run-in tiles). ---- */

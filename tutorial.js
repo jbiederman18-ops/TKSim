@@ -284,6 +284,10 @@ function xrIntroLine(){const ss=tv('show names',()=>showNames(),{});
  const known=rn&&!/^(open seat|waiting for a gm|bye week)$/i.test(rn);
  const who=known?`${rn}’s show${rs?' '+rs:''}`:rs?`The competition over at ${rs}`:'The competition';
  const cap=tvCap();const bank=cap?`${tvMoney(cap)} a week`:tvMoney(tv('START_BANK',()=>START_BANK,350));
+ /* v560: All Stars is the 90s, so Fax Hotlineo calls you instead (era90.js) */
+ if(typeof AS90==='function'&&AS90())return [`Boss! You’re finally awake! I’ve been calling for an hour! ${who} is snatching up legends left and right, and every caller on the hotline is saying you’ve lost your touch and they’re losing the feeling!`,
+  `Show them you’re wrong, boss. I know you can be the greatest wrestling booker to have ever lived. You’ve got ${bank} to build your perfect roster, and ${mine} goes live this week.`,
+  `The network’s counting on you, and I’m counting on you. I can’t go back to writing the radio jingles for Wendy’s, man. I can’t.`];
  return [`Boss! You’re finally awake! Good Lord, I don’t know how you fell asleep at a time like this! ${who} is snatching up wrestlers left and right, and all the socials are saying you’ve lost your touch and they’re losing the feeling!`,
   `Show them you’re wrong, boss. I know you can be the greatest wrestling booker to have ever lived. You’ve got ${bank} to build your perfect roster, and ${mine} goes live this week.`,
   `The network’s counting on you, and I’m counting on you. I can’t go back to doing the Wendy’s tweets, man. I can’t.`]}
@@ -292,15 +296,16 @@ function xrIntro(){if(XR_INTRO||typeof openModal!=='function')return;
 /* v418: it plays like a highlight reel — the live stage with X Redditino on camera, his name tab on the dialogue box, each
    paragraph typed out with the dialogue blips, a BOSS! shout to wake you, and a LET'S GO! as you head into the draft.
    Tap the box (or the button on the last page) to keep it moving; a tap mid-line finishes the line. */
+const xrIs90=()=>typeof AS90==='function'&&AS90();
 const xrRM=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 function xrBtn(){return `<span class="key"><span>A</span></span><div>✨ "Let's go make some magic."</div>`}
 function xrStage(){return `<div class="sd solo xr-sd" id="sd" onclick="xrIntroTap()"><div class="sdpan" id="sdpan"><div class="sdc ca xr-c">
- <div class="sdph tcin xr-ph" id="xrPh"><div class="tkc"><div class="tcf ph"><div class="tcp"><img src="x-redditino.webp" alt=""></div><div class="tcb"><b class="tcn">X Redditino</b><span class="tcc t">Head of PR</span></div></div></div></div></div></div>
+ <div class="sdph tcin xr-ph" id="xrPh"><div class="tkc"><div class="tcf ph"><div class="tcp"><img src="${xrIs90()?'fax-hotlineo.webp':'x-redditino.webp'}" alt=""></div><div class="tcb"><b class="tcn">${xrIs90()?'Fax Hotlineo':'X Redditino'}</b><span class="tcc t">Head of PR</span></div></div></div></div></div></div>
  <div class="sdflash" id="sdflash"></div><div class="sdfx" id="sdfx"></div></div>`}
-function xrBox(){return `<div class="sdbox k-q" id="sdbox" onclick="xrIntroTap()"><div class="sdtab other">X Redditino</div><div class="sdsay" id="sdsay"></div><span class="sdnx" id="sdnx">▼</span></div>`}
+function xrBox(){return `<div class="sdbox k-q" id="sdbox" onclick="xrIntroTap()"><div class="sdtab other">${xrIs90()?'Fax Hotlineo':'X Redditino'}</div><div class="sdsay" id="sdsay"></div><span class="sdnx" id="sdnx">▼</span></div>`}
 function xrLow(last){return last?`<button class="choice xr-go" id="xriGo" onclick="xrIntroTap()">${xrBtn()}</button>`:`<div class="sdhint" id="xriGo">Tap to continue</div>`}
 function xrIntroPage(){const X=XR_INTRO;if(!X)return;
- openModal(`<div class="sdw xr-w">${typeof liveHd==='function'?liveHd('','Draft day','Wake up, boss',[],'📱 Incoming'):''}${xrStage()}${xrBox()}<div id="xriLow">${xrLow(false)}</div></div>`);
+ openModal(`<div class="sdw xr-w">${typeof liveHd==='function'?liveHd('','Draft day','Wake up, boss',[],xrIs90()?'☎️ Incoming call':'📱 Incoming'):''}${xrStage()}${xrBox()}<div id="xriLow">${xrLow(false)}</div></div>`);
  const m=document.getElementById('modal');if(m)m.dataset.xri='1';
  xrShout('Boss!','',()=>xrType())}
 /* a shout across the stage, with the flash and the shake */
