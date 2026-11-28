@@ -27,7 +27,7 @@ function compose(sub,w){const W=sub.width,H=sub.height;const c=composeC(sub,w);
  if(W<=PW)return c.toDataURL('image/jpeg',PQ);
  const o=canvas(PW,PH);const ox=o.getContext('2d');ox.imageSmoothingQuality='high';ox.drawImage(c,0,0,PW,PH);return o.toDataURL('image/jpeg',PQ)}
 /* a photo on its way in: a cut-out goes on the backdrop (and its cut-out is kept); anything else is saved as it is */
-async function cutPhoto(url,id){const w=S&&S.w&&S.w[id];const im=await imgOf(url);const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height;
+async function cutPhoto(url,id){/* id is where the photo is saved: a wrestler id, or 'as:'+id for an All Stars era photo (v567) */const w=S&&S.w&&(S.w[id]||S.w[String(id).replace(/^as:/,'')]);const im=await imgOf(url);const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height;
  const sub=canvas(W,H);sub.getContext('2d').drawImage(im,0,0,W,H);if(!w||!hasAlpha(sub))return small(url);
  await bgReady();const out=compose(sub,w);try{PEND[id]={from:out,cut:packCut(sub,out)}}catch(e){console.warn('cut keep',e)}return out}
 /* a big intake photo that couldn't be cut out still gets saved at the usual card size */
@@ -72,7 +72,7 @@ async function gridRun(){if(GRUN)return;GRUN=true;try{while(GQ.length){const [k,
   document.querySelectorAll('img[data-c90="'+k+'"]').forEach(i=>{i.src=u})}catch(e){console.warn('grid card',e)}
  await new Promise(r=>setTimeout(r,0))}}finally{GRUN=false}}
 hookStep('portrait','cut.js: All Stars cards on the laser grid',{around(p0,...args){const h=p0.apply(this,args);
- try{const w=args[0];if(!w||!as90())return h;const k=IMG[w.id]?w.id:(w.pid&&IMG[w.pid]?w.pid:null);const c=k&&hasCut(k)&&IMG['cut:'+k];if(!c)return h;
+ try{const w=args[0];if(!w||!as90())return h;const k=typeof phKey==='function'?phKey(w):IMG[w.id]?w.id:(w.pid&&IMG[w.pid]?w.pid:null);const c=k&&hasCut(k)&&IMG['cut:'+k];if(!c)return h;
   const u=gridUrl(k,c);return u?h.replace(/src="[^"]*"/,'src="'+u+'"'):h.replace('<img ','<img data-c90="'+k+'" ')}catch(e){return h}}});
 /* every photo comes in through here (Photo Studio, Quick photos, paste, bulk import). Never loses the photo. */
 window.cutIn=async function(url,id){if(!url)return url;try{return await cutPhoto(url,id)}catch(e){console.warn('photo in',e);try{return await small(url)}catch(x){return url}}};
@@ -80,6 +80,6 @@ window.cutIn=async function(url,id){if(!url)return url;try{return await cutPhoto
 async function storeLine(){try{const e=await navigator.storage.estimate();if(!e||!e.quota)return '';const mb=x=>x>=1e9?(x/1e9).toFixed(1)+' GB':Math.round(x/1e6)+' MB';return `The game is using ${mb(e.usage||0)} of the ${mb(e.quota)} this device allows it.`}catch(e){return ''}}
 window.cutStore=async function(){const el=document.getElementById('cutstore');if(el)el.textContent=await storeLine()};
 /* the Photo Studio card: how to get a matching cut-out */
-window.cutCard=function(){const ks=Object.keys(IMG).filter(k=>wKey(k)&&S.w[k]);const cut=ks.filter(hasCut).length,rest=ks.length-cut;
+window.cutCard=function(){const ks=Object.keys(IMG).filter(k=>wKey(k)&&S.w[k.replace(/^as:/,'')]);const cut=ks.filter(hasCut).length,rest=ks.length-cut;
  return `<div class="card mt"><b>✂️ Cut-outs</b><div class="muted tiny" style="margin-top:4px">Paste a picture with a see-through background and the wrestler is set on the card backdrop, so the roster matches (and goes on the 80s grid in All Stars). On an iPhone, touch and hold the wrestler in a photo and choose <b>Copy Subject</b>. Any other picture is kept as it is.</div>${ks.length?`<div class="muted tiny" style="margin-top:6px">${cut} of ${ks.length} photos are cut-outs.${rest?` To put the others on the 80s grid in All Stars, paste them again with Copy Subject.`:''}</div>`:''}</div>`};
 })();
