@@ -18,6 +18,7 @@ const NO=/^(no\b|not\b|nope|refuse|decline|pass\b|turn (it|them|him|her) down|sh
 const YES=/^(yes\b|give|approve|sign|go for it|let'?s|make it|agree|accept|pay|grant|sure|do it|ok\b|name the team|put|book|send|bring|promote|green.?light|you'?ve got|match the offer)/i;
 function answerOf(b,cur){const lab=((b.querySelector('.key+div')||b).textContent||'').replace(/\s+/g,' ').trim().slice(0,90);
  if(cur.tease)return {ans:'hid',a:''};
+ if(cur.k==='mand')return {ans:'yes',a:lab}; /* v552: the only answer to the network is yes */
  const oc=b.getAttribute('onclick')||'';
  if(/pitchChoose\('no'\)/.test(oc))return {ans:'no',a:lab};if(/pitchChoose\('(go|try)'\)/.test(oc))return {ans:'yes',a:lab};
  if(/askAnswer\('[^']*',0\)/.test(oc))return {ans:'no',a:lab};if(/askAnswer\('[^']*',[12]\)/.test(oc))return {ans:'yes',a:lab};
@@ -29,7 +30,7 @@ document.addEventListener('click',e=>{try{
  const b=e.target&&e.target.closest&&e.target.closest('#modal .sbody button');if(!b||b.disabled||b.classList.contains('ghost'))return;
  const lab=(b.textContent||'').trim();if(SKIP.test(lab))return;
  cur.sent=1;const r=answerOf(b,cur);
- const tg=tvTarget();send({id:tg.seat+'-'+Date.now(),seat:tg.seat,wk:S.week,ss:S.season,kick:cur.kick||'',head:cur.head||'',q:cur.tease?'':(cur.q||''),narr:cur.narr?1:0,w:cur.w||null,w2:cur.w2||null,tease:cur.tease?1:0,ans:r.ans,a:r.a,at:Date.now()})
+ const tg=tvTarget();send({id:tg.seat+'-'+Date.now(),seat:tg.seat,wk:S.week,ss:S.season,kick:cur.kick||'',head:cur.head||'',q:cur.tease?'':(cur.q||''),narr:cur.narr?1:0,w:cur.w||null,w2:cur.w2||null,tease:cur.tease?1:0,ans:r.ans,a:r.a,at:Date.now(),nex:cur.nex!=null?cur.nex:null,nm:cur.nm||null})
 }catch(err){console.warn('feed',err)}},true);
 
 /* ===================== TV: play them for the room ===================== */
@@ -47,7 +48,8 @@ function next(){if(F.cur)return;F.q=F.q.filter(ev=>S&&ev.ss===S.season&&ev.wk===
  const ev=F.q.shift();F.cur=ev;F.stamped=false;draw(true);if(window.SFX)SFX.play('bell2');
  clearTimeout(F.t);F.t=setTimeout(()=>{F.stamped=true;draw('stamp');if(window.SFX)SFX.play(ev.ans==='yes'?'yes':ev.ans==='no'?'no':ev.ans==='hid'?'door':'confirm');
   F.t=setTimeout(()=>{F.past.unshift(ev);F.past=F.past.slice(0,3);F.cur=null;draw(false);next()},(F.q.length?HOLD_BUSY:HOLD)-STAMP_AT)},STAMP_AT)}
-function pic(ev){const w=ev.w&&S.w[ev.w];if(w)return `<div class="lrf-pic ${w.al==='f'?'f':'h'}">${typeof portrait==='function'?portrait(w):''}</div>`;
+function pic(ev){if(ev.nex!=null&&typeof nexFace==='function')return `<div class="lrf-pic x">${nexFace(ev.nex,ev.nm)}</div>`; /* v552: the executive who brought the mandate */
+ const w=ev.w&&S.w[ev.w];if(w)return `<div class="lrf-pic ${w.al==='f'?'f':'h'}">${typeof portrait==='function'?portrait(w):''}</div>`;
  return `<div class="lrf-pic x"><span>${esc_((ev.kick||'').split(' ')[0]||'📞')}</span></div>`}
 function stampTxt(ev){const n=esc_(gmName(ev.seat));return ev.ans==='yes'?`✓ ${n} says yes`:ev.ans==='no'?`✕ ${n} says no`:ev.ans==='hid'?'🔒 Behind closed doors':`${n}'s call`}
 function card(ev,anim){const n=esc_(gmName(ev.seat));const hid=ev.ans==='hid';

@@ -564,7 +564,7 @@ function tvTwHtml(L,R,pr,pairs){const {o,nm}=tvTwPair(L,pr);R.tw=true;
  const px=typeof pxTv==='function'?pxTv(o):null;let stg=srStageHtml(o,nm,true);
  if(px&&px.floor)stg=stg.replace(/<\/div>\s*$/,px.floor+'</div>');
  return `<div id="rv" class="rv tvtw${px?' '+px.cls:''}">${pairs.length>1?`<div class="rv-top"><div class="kicker"><i></i>Matchup ${R.pi+1} of ${pairs.length}</div></div>`:''}
- ${deals?`<div class="tvtw-deals" id="tvtw-deals">${dealRevealHtml(L.deals)}</div>`:''}<div class="tvtw-stage" id="tvtw-stage"${deals?' hidden':''}>${px?px.deco:''}${stg}</div>
+ ${deals?`<div class="tvtw-deals" id="tvtw-deals">${dealRevealHtml(L.deals)}</div>`:''}<div class="tvtw-stage" id="tvtw-stage"${deals?' hidden':''}>${stg}</div>${px?`<div class="tvbg">${px.deco}</div>`:''}
  <div class="rv-ctl"><button class="mini" onclick="tvRevealSkip()">Skip ▸▸</button></div></div>`}
 async function tvTwRun(R,pr){const tok=R.twTok=(R.twTok||0)+1,live=()=>TV&&TV.reveal===R&&R.twTok===tok&&document.getElementById('srv');
  const wait=ms=>new Promise(r=>setTimeout(r,ms));const fit=()=>{const st=document.getElementById('tvtw-stage');if(st)tvFit(st,1.9,1.1,'--twz')};

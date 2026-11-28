@@ -150,10 +150,13 @@ html #modal[class*="px-"] .srv .pxfl{position:absolute;left:-16px;right:-16px;bo
 html #modal[class*="px-"] .srv .pxfl .grid{position:absolute!important;left:-20%!important;right:-20%!important;top:auto!important;bottom:-20px!important}
 @media (min-width:700px){html #modal[class*="px-"] .sr-title{font-size:46px}}`;document.head.appendChild(st);
 /* v551: the party TV plays the same reveal stage outside the sheet (party.js tvTwHtml), so the same theme is drawn there
-   too: every rule again with the TV's reveal (#rv) in place of the sheet's #modal, and its stage in place of .sheet */
-const tvcss=st.textContent.replace(/#modal/g,'body.tv #rv').replace(/\.sheet\b/g,'.tvtw-stage');
+   too: every rule again with the TV's reveal (#rv) in place of the sheet's #modal.
+   v552: the stage's backdrop (what the sheet's background is on a phone) is a layer fixed behind the whole TV picture, so
+   the PPV's look fills the screen instead of a panel in the middle of it */
+const tvcss=st.textContent.replace(/#modal/g,'body.tv #rv').replace(/\.sheet\b/g,'.tvbg');
 const st2=document.createElement('style');st2.id='pxcsstv';st2.textContent=tvcss+`
-body.tv #rv[class*="px-"] .tvtw-stage{position:relative;isolation:isolate;padding:0 16px 24px}`;document.head.appendChild(st2);
+html body.tv #rv[class*="px-"] .tvbg.tvbg{position:fixed;inset:0;z-index:-1;isolation:auto;pointer-events:none;overflow:hidden}
+html body.tv #rv[class*="px-"] .tvbg .pxd{top:66px}`;document.head.appendChild(st2);
 function pxClear(){const m=document.getElementById('modal');if(!m)return;m.className=m.className.replace(/\bpx-\S+/g,'').replace(/\s+/g,' ').trim();m.querySelectorAll('.pxd,.pxfl').forEach(e=>e.remove())}
 /* the theme for a reveal: its show's name, PPVs only */
 function pxKey(o){if(!o||!o.ppv)return null;const n=String(o.title||'').toLowerCase();const k=Object.keys(PX_KEY).find(k=>n===k||n.startsWith(k));return k?PX_KEY[k]:null}
