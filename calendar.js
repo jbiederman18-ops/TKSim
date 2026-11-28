@@ -7,8 +7,8 @@
 const CAL_WWE=new Set(['Royal Rumble','WrestleMania','Money in the Bank','SummerSlam','Survivor Series']);
 /* what's special about each PPV, by week */
 function calPPVNote(w){const n=[];
- if(w===RR_WEEK)n.push("Men's and women's Royal Rumbles — the winners earn a title shot at "+(PPVS[WM_WEEK]||'WrestleMania'));
- if(w===WM_WEEK)n.push('Supershow — the Rumble winners get their title shots');
+ if(w===RR_WEEK)n.push("An intergender Royal Rumble — the winner earns a world title shot in their division at "+(PPVS[WM_WEEK]||'WrestleMania'));
+ if(w===WM_WEEK)n.push('Supershow — the Rumble winner gets their title shot');
  if(w===MITB_WEEK)n.push("Men's and women's ladder matches for the briefcase");
  if(w===ALLIN_WEEK)n.push('Supershow — the Owen Hart Cup winners get their title shots');
  if(w===FD_WEEK)n.push('Crossover dream matches between the brands · the year ends here');

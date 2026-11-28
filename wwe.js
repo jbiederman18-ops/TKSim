@@ -2,7 +2,7 @@
    WWE's Raw and SmackDown rosters join the shared talent pool (draft and free agency), WWE's four world titles join the
    AEW belts, and the calendar alternates the biggest AEW and WWE PPVs. Royal Rumble and Money in the Bank bring their
    signature matches:
-     • Royal Rumble (week RR_WEEK): a men's and a women's Rumble lock onto every brand's card. The winner earns a world title
+     • Royal Rumble (week RR_WEEK): one intergender Rumble locks onto every brand's card. The winner earns their division's world title
        shot at WrestleMania — against their own brand's champion (belts never leave their show; if their brand's world titles are vacant they're first in line).
      • Money in the Bank (week MITB_WEEK): a men's and a women's ladder match. The winner holds the briefcase for a year and
        can cash in on a world champion of their division at any time — booked as its own match, or straight after any match
@@ -195,8 +195,10 @@ const WORLD_T={M:['world','wwe','whc'],F:['wworld','wwew','wwewc']};
 /* sp: the special matches that lock onto every brand's card on those PPVs. size: entrants (fewer if the division is thin),
    min: the fewest it can run with */
 const SPK={
- rr:{n:'Royal Rumble',i:'🏟️',type:'rumble',g:'M',size:8,min:6,week:RR_WEEK},
- rrw:{n:"Women's Royal Rumble",i:'🏟️',type:'rumble',g:'F',size:6,min:4,week:RR_WEEK},
+ /* v558: one intergender Rumble (g:'X' = either division), with at least `each` of each when the roster has them */
+ rr:{n:'Royal Rumble',i:'🏟️',type:'rumble',g:'X',size:10,min:6,each:3,week:RR_WEEK},
+ /* the old women's Rumble: never dealt (no week), kept so a card locked in before v558 still reads and airs */
+ rrw:{n:"Women's Royal Rumble",i:'🏟️',type:'rumble',g:'F',size:6,min:4},
  mitb:{n:'Money in the Bank',i:'💼',type:'mitb',g:'M',size:6,min:4,week:MITB_WEEK},
  mitbw:{n:"Women's Money in the Bank",i:'💼',type:'mitb',g:'F',size:5,min:3,week:MITB_WEEK}};
 const isSp=m=>!!m&&(m.type==='rumble'||m.type==='mitb');
@@ -212,13 +214,16 @@ function spOwed(b){const l=[];if(b==='p'||ON())(typeof duePromises==='function'?
   shots.forEach(x=>{const t=S.titles[x.title];if(t&&t.holders[0])l.push([x.a,t.holders[0]])})}
  return new Set(l.filter(p=>p.every(id=>{const w=S.w[id];return w&&w.own===b&&!w.inj})).flat())}
 function spMatch(b,k,used){const D=SPK[k];if(!D)return null;const owed=spOwed(b);
- const champs=new Set(WORLD_T[D.g].map(id=>S.titles[id]).filter(t=>t&&t.holders.length).map(t=>t.holders[0]));
- const pool=ownList(b).filter(w=>w.g===D.g&&!w.inj&&!used.has(w.id)&&!owed.has(w.id)&&!champs.has(w.id)&&!(D.type==='mitb'&&S.mitb&&S.mitb[w.id]))
+ const any=D.g==='X';const champs=new Set((any?WORLD_T.M.concat(WORLD_T.F):WORLD_T[D.g]).map(id=>S.titles[id]).filter(t=>t&&t.holders.length).map(t=>t.holders[0]));
+ const pool=ownList(b).filter(w=>(any||w.g===D.g)&&!w.inj&&!used.has(w.id)&&!owed.has(w.id)&&!champs.has(w.id)&&!(D.type==='mitb'&&S.mitb&&S.mitb[w.id]))
   .sort((x,y)=>(y.pop*.6+y.ring*.4)-(x.pop*.6+x.ring*.4));
  const n=Math.min(D.size,pool.length);if(n<D.min)return null;
  const hot=w=>ownList(b).some(o=>o.id!==w.id&&!o.inj&&!used.has(o.id)&&heatOf(w.id,o.id)>=30);
- const head=pool.slice(0,D.type==='rumble'&&D.g==='M'?3:2);const rest=pool.slice(head.length);
- const ids=head.concat(rest.filter(w=>!hot(w)),rest.filter(w=>hot(w))).slice(0,n).map(w=>w.id);ids.forEach(id=>used.add(id));
+ /* the mixed field: each division's two biggest names headline, then enough of each to reach D.each, then the best of the rest */
+ const of=(l,g)=>l.filter(w=>w.g===g);const head=any?of(pool,'M').slice(0,2).concat(of(pool,'F').slice(0,2)):pool.slice(0,2);
+ const rest=pool.filter(w=>!head.includes(w));let order=rest.filter(w=>!hot(w)).concat(rest.filter(w=>hot(w)));
+ if(any){const need=['M','F'].flatMap(g=>of(order,g).slice(0,Math.max(0,D.each-of(head,g).length)));order=need.concat(order.filter(w=>!need.includes(w)))}
+ const ids=head.concat(order).slice(0,n).sort((x,y)=>pool.indexOf(x)-pool.indexOf(y)).map(w=>w.id);ids.forEach(id=>used.add(id));
  return {type:D.type,stip:D.type==='mitb'?'ladder':'std',sides:ids.map(id=>[id]),winner:0,title:'',fin:'clean',sp:k}}
 /* the special matches this brand still owes this week (skipping any already on its card) */
 function spDue(b,used,have){if(!S||S.phase!=='season'||!PPVS[S.week])return [];const on=new Set((have||[]).filter(sl=>sl&&sl.d&&sl.d.sp).map(sl=>sl.d.sp));
@@ -334,9 +339,11 @@ function finishSupp(){const d=S.draft;const got={};d.supp.forEach(id=>{const w=S
    fits comes off. Runs once per PPV week. */
 function ppvFit(c){if(!Array.isArray(c))return null;const tpl=emptyCard(true);const sig=a=>a.map(x=>x&&x.k+(x.opt?'?':'')).sort().join(',');
  const need=spKeysFor(S.week);const has=new Set(c.filter(x=>x&&x.d&&x.d.sp).map(x=>x.d.sp));
- if(sig(c)===sig(tpl)&&need.every(k=>has.has(k)))return null;
+ /* v558: a card still holding the two old Rumbles is re-dealt with the single one */
+ const two=need.includes('rr')&&has.has('rrw');
+ if(!two&&sig(c)===sig(tpl)&&need.every(k=>has.has(k)))return null;
  const slots=tpl.map((x,i)=>x.k==='match'?i:-1).filter(i=>i>=0);
- const spOld=c.filter(x=>x&&x.k==='match'&&x.d&&x.d.sp&&need.includes(x.d.sp)).map(x=>x.d);
+ const spOld=c.filter(x=>x&&x.k==='match'&&x.d&&x.d.sp&&need.includes(x.d.sp)&&!(two&&x.d.sp==='rr')).map(x=>x.d);
  const reg=c.filter(x=>x&&x.k==='match'&&x.d&&!x.d.sp);const last=reg[reg.length-1];
  const pri=x=>(x.d.tour||(typeof promiseOf==='function'&&promiseOf(x.d)))?3:x===last?2:1;
  const used=new Set();spOld.forEach(m=>m.sides.flat().forEach(id=>used.add(id)));
@@ -348,7 +355,7 @@ function ppvFit(c){if(!Array.isArray(c))return null;const tpl=emptyCard(true);co
  if(sp.length<need.length)keep=rank.filter(o=>!sp.some(m=>m.sides.flat().some(id=>o.x.d.sides.flat().includes(id)))).slice(0,Math.max(0,slots.length-sp.length));
  keep=keep.sort((a,b)=>a.i-b.i).map(o=>o.x.d);
  const out=tpl.map(x=>Object.assign({},x));let f=0,bk=slots.length-1;
- sp.forEach(m=>{const D=SPK[m.sp];if(f>bk)return;const i=D&&D.g==='M'?slots[bk--]:slots[f++];out[i].d=m});
+ sp.forEach(m=>{const D=SPK[m.sp];if(f>bk)return;const i=D&&D.g!=='F'?slots[bk--]:slots[f++];out[i].d=m});
  /* your old main event stays the main event when there's no men's match to close the show */
  const free=slots.filter(i=>!out[i].d);keep.forEach((m,j)=>{if(free[j]!=null)out[free[j]].d=m});
  const xo=c.filter(x=>x&&x.k==='xo'&&x.d);const ox=out.filter(x=>x.k==='xo');xo.forEach((x,j)=>{if(ox[j])ox[j].d=x.d});
@@ -361,6 +368,6 @@ function ppvMigrate(){if(!S||S.phase!=='season'||!S.card)return;
  if(S.card.p&&!(ON()&&S.online&&S.online.booked&&S.online.booked.p)){const r=ppvFit(S.card.p);
   /* (a roster too thin for a Rumble re-deals to the same card every time — only act on a real change) */
   if(r&&JSON.stringify(r.c)!==JSON.stringify(S.card.p)){S.card.p=r.c;
-   const sh=PPVS[S.week];const what=r.sp?(S.week===RR_WEEK?'the Royal Rumbles are':S.week===MITB_WEEK?'the Money in the Bank ladder matches are':'it\'s')+' on the card now':'the card has been reset to the new layout';
+   const sh=PPVS[S.week];const what=r.sp?(S.week===RR_WEEK?'the Royal Rumble is':S.week===MITB_WEEK?'the Money in the Bank ladder matches are':'it\'s')+' on the card now':'the card has been reset to the new layout';
    setTimeout(()=>toast(`This week is ${sh} on the new calendar — ${what}${r.drop?`. ${r.drop} booked match${r.drop>1?'es':''} came off to make room`:''}.`),1200)}}
- if(!ON()&&S.card.ai&&spKeysFor(S.week).some(k=>!S.card.ai.some(sl=>sl&&sl.d&&sl.d.sp===k)))try{const a=autoBook('ai',curShow(),null);if(a.some(sl=>sl&&sl.d&&sl.d.sp))S.card.ai=a}catch(e){console.warn(e)}}
+ if(!ON()&&S.card.ai&&(S.card.ai.some(sl=>sl&&sl.d&&sl.d.sp==='rrw')||spKeysFor(S.week).some(k=>!S.card.ai.some(sl=>sl&&sl.d&&sl.d.sp===k))))try{const a=autoBook('ai',curShow(),null);if(a.some(sl=>sl&&sl.d&&sl.d.sp))S.card.ai=a}catch(e){console.warn(e)}}

@@ -50,7 +50,7 @@ const tourV=sl=>roV(sl)&&!!sl.d.tour;
 const xoV=sl=>!!sl&&sl.k==='xo';
 const shown=sl=>tableOk(sl)||roV(sl)||xoV(sl);
 const editOk=sl=>!!sl&&(tableOk(sl)||roV(sl)||xoV(sl));
-const spG=sl=>sl&&sl.k==='match'&&sl.d&&sl.d.sp&&SPK[sl.d.sp]?SPK[sl.d.sp].g:null;
+const spG=sl=>sl&&sl.k==='match'&&sl.d&&sl.d.sp&&SPK[sl.d.sp]&&SPK[sl.d.sp].g!=='X'?SPK[sl.d.sp].g:null;
 function tableOk(sl){if(!sl)return false;if(sl.k==='promo')return true;if(sl.k!=='match')return false;return !sl.d||plain(sl.d)}
 function slotLab(i){const c=card(),sl=c[i];if(!sl)return '';if(sl.k==='promo')return sl.opt?'Bonus promo':'Promo';if(sl.k==='xo')return 'Dream match';if(sl.k==='chal')return 'Challenge';try{const ml=mLab(c,i);return ml.main?'Main event':ml.lab}catch(e){return 'Match'}}
 
