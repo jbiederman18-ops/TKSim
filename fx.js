@@ -157,7 +157,7 @@ wrapG('farmSign',(f0,t,a)=>{const [reg,i,dest]=a;let w=null;try{const s=S.scout|
 let LAST=null;
 function fmtF(v){return typeof fmtFans==='function'?fmtFans(v):String(v)}
 function tween(el,from,to,fmt){if(RM()||!el){if(el)el.textContent=fmt(to);return}const t0=performance.now(),D=900;const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=fmt(Math.round(from+(to-from)*e));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
-function chip(host,d,txt){if(!host||!d)return;const r=host.getBoundingClientRect();const c=document.createElement('span');c.className='fxd '+(d>0?'up':'dn');c.style.left=(r.left+r.width/2)+'px';c.style.top=(r.bottom+2)+'px';c.textContent=(d>0?'+':'−')+txt;document.body.appendChild(c);setTimeout(()=>c.remove(),2300)}
+function chip(host,d,txt){if(!host||!d)return;const r=host.getBoundingClientRect(),Z=window.pageZ?pageZ():1;const c=document.createElement('span');c.className='fxd '+(d>0?'up':'dn');c.style.left=(r.left+r.width/2)/Z+'px';c.style.top=r.bottom/Z+2+'px';c.textContent=(d>0?'+':'−')+txt;document.body.appendChild(c);setTimeout(()=>c.remove(),2300)}
 function numbers(){if(!S||!S.fans||!S.money||!(S.phase==='season'||S.phase==='over')){LAST=null;return}const now={f:S.fans.p,m:S.money.p,k:(S.gm||'')+'|'+S.season};
  if(LAST&&LAST.k===now.k){const h=document.querySelectorAll('header .hud .hudc');const fe=h[1]&&h[1].querySelector('b'),me=h[2]&&h[2].querySelector('b');
   if(now.f!==LAST.f&&fe){tween(fe,LAST.f,now.f,fmtF);chip(h[1],now.f-LAST.f,fmtF(Math.abs(now.f-LAST.f)))}

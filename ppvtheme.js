@@ -149,6 +149,11 @@ const st=document.createElement('style');st.id='pxcss';st.textContent=css+`
 html #modal[class*="px-"] .srv .pxfl{position:absolute;left:-16px;right:-16px;bottom:-24px;height:170px;z-index:-1;pointer-events:none;overflow:hidden}
 html #modal[class*="px-"] .srv .pxfl .grid{position:absolute!important;left:-20%!important;right:-20%!important;top:auto!important;bottom:-20px!important}
 @media (min-width:700px){html #modal[class*="px-"] .sr-title{font-size:46px}}`;document.head.appendChild(st);
+/* v551: the party TV plays the same reveal stage outside the sheet (party.js tvTwHtml), so the same theme is drawn there
+   too: every rule again with the TV's reveal (#rv) in place of the sheet's #modal, and its stage in place of .sheet */
+const tvcss=st.textContent.replace(/#modal/g,'body.tv #rv').replace(/\.sheet\b/g,'.tvtw-stage');
+const st2=document.createElement('style');st2.id='pxcsstv';st2.textContent=tvcss+`
+body.tv #rv[class*="px-"] .tvtw-stage{position:relative;isolation:isolate;padding:0 16px 24px}`;document.head.appendChild(st2);
 function pxClear(){const m=document.getElementById('modal');if(!m)return;m.className=m.className.replace(/\bpx-\S+/g,'').replace(/\s+/g,' ').trim();m.querySelectorAll('.pxd,.pxfl').forEach(e=>e.remove())}
 /* the theme for a reveal: its show's name, PPVs only */
 function pxKey(o){if(!o||!o.ppv)return null;const n=String(o.title||'').toLowerCase();const k=Object.keys(PX_KEY).find(k=>n===k||n.startsWith(k));return k?PX_KEY[k]:null}
@@ -157,6 +162,9 @@ function pxApply(o){pxClear();const k=pxKey(o);if(!k)return;const t=PX_T[k],m=do
  /* the floor grid (Revolution) sits at the bottom of the reveal; everything else is behind the header */
  const tmp=document.createElement('div');tmp.innerHTML=t.deco||'';const g=tmp.querySelector('.grid');if(g){g.remove();const f=document.createElement('div');f.className='pxfl';f.appendChild(g);v.appendChild(f)}
  const d=document.createElement('div');d.className='pxd';d.innerHTML=tmp.innerHTML;sh.insertBefore(d,sh.firstChild)}
+/* the TV reveal asks for the theme: the class for #rv and the backdrop to put in the stage, or null */
+window.pxTv=function(o){const k=pxKey(o);if(!k)return null;const t=PX_T[k];const tmp=document.createElement('div');tmp.innerHTML=t.deco||'';const g=tmp.querySelector('.grid');if(g)g.remove();
+ return {cls:'px-'+k,deco:`<div class="pxd">${tmp.innerHTML}</div>`,floor:g?`<div class="pxfl">${g.outerHTML}</div>`:''}};
 if(typeof openModal==='function'){hookStep('openModal','ppvtheme.js',{before(ctx){pxClear();}})}
 if(typeof closeModal==='function'){hookStep('closeModal','ppvtheme.js',{before(ctx){pxClear();}})}
 if(typeof srStage==='function'){hookStep('srStage','ppvtheme.js',{after(ctx,r,o){try{pxApply(o)}catch(e){console.warn('ppv theme',e)}return r}})}

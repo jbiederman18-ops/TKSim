@@ -660,11 +660,11 @@ function tapHand(p){const i=TC.act;if(p.x2)return applyX(i,p.x2);
  const m=cur(i);const t=targets(i,m);if(!t.length)return toast(`${slotLab(i)} is full. Drop a card on someone to swap them, or pick another slot.`);
  const d=defTarget(i,m);if(d)return play(i,p.id,d);TC.sel=p.id;render();toast('Pick a space: a partner or a third.')}
 function startDrag(e,held){const p=PD;PD=null;clearTimeout(LP);if(!p||!document.body.contains(p.el))return;const r=p.el.getBoundingClientRect();
- const g=p.el.cloneNode(true);g.classList.add('tcghost');g.classList.remove('sel','deal');g.querySelectorAll('.tcw').forEach(x=>x.remove());g.style.width=r.width+'px';g.style.height=r.height+'px';g.style.left=r.left+'px';g.style.top=r.top+'px';document.body.appendChild(g);
+ const g=p.el.cloneNode(true);g.classList.add('tcghost');g.classList.remove('sel','deal');g.querySelectorAll('.tcw').forEach(x=>x.remove());const Z=window.pageZ?pageZ():1;g.style.width=r.width/Z+'px';g.style.height=r.height/Z+'px';g.style.left=r.left/Z+'px';g.style.top=r.top/Z+'px';document.body.appendChild(g);
  p.el.style.opacity='.25';if(!p.x2){if(p.hand)TC.sel=p.id;document.querySelectorAll('.tcs').forEach(x=>x.classList.add('drag-ok'));document.querySelectorAll('.tcs.act .tcdrop').forEach(x=>x.classList.add('live'))}
  DR=Object.assign(p,{g,held:!!held,ox:p.x-r.left,oy:p.y-r.top,lx:e.clientX,ly:e.clientY,lt:Date.now(),vy:0,vx:0});document.body.classList.add('tcdragging');moveDrag(e.clientX,e.clientY);autoScroll()}
 function moveDrag(x,y){const t=Date.now(),dt=Math.max(1,t-DR.lt);DR.vy=(y-DR.ly)/dt;DR.vx=(x-DR.lx)/dt;DR.lx=x;DR.ly=y;DR.lt=t;
- DR.g.style.transform=`translate(${x-DR.ox-parseFloat(DR.g.style.left)}px,${y-DR.oy-parseFloat(DR.g.style.top)}px) rotate(-4deg) scale(1.06)`;clearOver();const h=hit(x,y);if(h)h.classList.add('over')}
+ const Z=window.pageZ?pageZ():1;DR.g.style.transform=`translate(${(x-DR.ox)/Z-parseFloat(DR.g.style.left)}px,${(y-DR.oy)/Z-parseFloat(DR.g.style.top)}px) rotate(-4deg) scale(1.06)`;clearOver();const h=hit(x,y);if(h)h.classList.add('over')}
 /* what's under the finger: a card already on the table, an open space, a slot or a slot chip */
 function hit(x,y){const el=document.elementFromPoint(x,y);if(!el)return null;if(DR.x2)return el.closest('.tcs.act');
  const c=el.closest('.tcs [data-tcon]');if(c&&c!==DR.el&&!(DR.on!=null&&+c.dataset.tcon===DR.on&&c.dataset.tcw===DR.id))return c;

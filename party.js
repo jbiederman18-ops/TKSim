@@ -331,7 +331,7 @@ function tvQR(){try{const q=qrcode(0,'M');q.addData(tvJoinUrl());q.make();return
    3840×2160, which left everything half-size in a strip down the middle. Scale the whole TV view up to fill the screen
    (same proportions as 1080p at every size). 150%/200% scaling and 1080p TVs come out at 1× and are unchanged. */
 function tvScale(){const z=TV?Math.max(1,Math.min(innerWidth/1920,innerHeight/1080)):1;const v=z>1.02?String(Math.round(z*100)/100):'';
- if(document.body.style.zoom!==v){document.body.style.zoom=v;document.body.style.setProperty('--tvz',v||'1')}}
+ if(v&&window.vuStart)vuStart();if(document.body.style.zoom!==v){document.body.style.zoom=v;document.body.style.setProperty('--tvz',v||'1')}}
 addEventListener('resize',()=>{try{tvScale()}catch(e){}});
 /* v242: shrink an element (CSS zoom) step by step until the TV picture needs no scrolling */
 /* how far the element's bottom runs past the bottom of the TV picture (CSS px in the page's zoomed space; the 24px keeps clear of Skip) */
@@ -560,11 +560,19 @@ function tvTwPair(L,pr){const cols=pr.blocks.filter(b=>b.brand!=='x'),a=cols[0].
  return {o,nm:{p:nameOf(a),ai:nameOf(b)}}}
 function tvTwHtml(L,R,pr,pairs){const {o,nm}=tvTwPair(L,pr);R.tw=true;
  const deals=R.pi===0&&L.deals&&L.deals.length&&typeof dealRevealHtml==='function';
- return `<div id="rv" class="rv tvtw">${pairs.length>1?`<div class="rv-top"><div class="kicker"><i></i>Matchup ${R.pi+1} of ${pairs.length}</div></div>`:''}
- ${deals?`<div class="tvtw-deals" id="tvtw-deals">${dealRevealHtml(L.deals)}</div>`:''}<div class="tvtw-stage" id="tvtw-stage"${deals?' hidden':''}>${srStageHtml(o,nm,true)}</div>
+ /* v551: a PPV gets its own stage on the TV too (ppvtheme.js) */
+ const px=typeof pxTv==='function'?pxTv(o):null;let stg=srStageHtml(o,nm,true);
+ if(px&&px.floor)stg=stg.replace(/<\/div>\s*$/,px.floor+'</div>');
+ return `<div id="rv" class="rv tvtw${px?' '+px.cls:''}">${pairs.length>1?`<div class="rv-top"><div class="kicker"><i></i>Matchup ${R.pi+1} of ${pairs.length}</div></div>`:''}
+ ${deals?`<div class="tvtw-deals" id="tvtw-deals">${dealRevealHtml(L.deals)}</div>`:''}<div class="tvtw-stage" id="tvtw-stage"${deals?' hidden':''}>${px?px.deco:''}${stg}</div>
  <div class="rv-ctl"><button class="mini" onclick="tvRevealSkip()">Skip ▸▸</button></div></div>`}
 async function tvTwRun(R,pr){const tok=R.twTok=(R.twTok||0)+1,live=()=>TV&&TV.reveal===R&&R.twTok===tok&&document.getElementById('srv');
  const wait=ms=>new Promise(r=>setTimeout(r,ms));const fit=()=>{const st=document.getElementById('tvtw-stage');if(st)tvFit(st,1.9,1.1,'--twz')};
+ /* v551: the stage grows as it plays (each segment's plates, then the "after the bell" receipt), and it used to be sized
+    only at the start and the end, so the plates and the receipt ran off the bottom of the TV, which can't scroll. While it
+    plays it now steps down (never back up mid-show) whenever something new would land below the screen. */
+ const down=()=>{const st=document.getElementById('tvtw-stage');if(st&&tvPast(st)){const z=+(st.style.getPropertyValue('--twz')||1.9);tvFit(st,z,.8,'--twz')}};
+ const iv=setInterval(()=>{if(!live()){clearInterval(iv);return}down()},400);
  const L=S.last,dl=document.getElementById('tvtw-deals');
  if(dl){const n=L.deals.length;for(let i=0;i<n;i++){if(!live())return;const el=document.getElementById('rv-d-'+i);if(el)el.classList.add('on','now');if(window.SFX)SFX.play('confirm');await wait(2600)}
   await wait(1200);if(!live())return;dl.hidden=true;document.getElementById('tvtw-stage').hidden=false}
@@ -572,7 +580,7 @@ async function tvTwRun(R,pr){const tok=R.twTok=(R.twTok||0)+1,live=()=>TV&&TV.re
  while(live()&&!SRV.done){const rd=SRV.rounds[SRV.i];if(rd&&rd.main)await wait(900);if(!live())return;
   try{await srPlay()}catch(e){}
   if(!live()||SRV.done)break;await wait(SRV.rounds[SRV.i]&&SRV.rounds[SRV.i].main?2800:2100)}
- if(!live())return;fit();clearTimeout(R.t);R.t=setTimeout(tvRevealAdvance,10000)}
+ clearInterval(iv);if(!live())return;down();clearTimeout(R.t);R.t=setTimeout(tvRevealAdvance,10000)}
 (function(){const c=document.createElement('style');c.textContent=`
 body.tv .tvtw .rv-top{margin-bottom:6px}
 body.tv .tvtw-stage{max-width:1000px;margin:0 auto;zoom:var(--twz,1.6)}

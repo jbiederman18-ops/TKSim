@@ -194,20 +194,22 @@ function tutPaint(st,el){if(!TUT)return;const box=tutEl(),hole=box.querySelector
  box.dataset.id=st.id;tutPlace(el)}
 
 function tutPlace(el){const box=document.getElementById('tut');if(!box||!TUT)return;const hole=box.querySelector('.tut-hole'),card=box.querySelector('.tut-card');
- const H=innerHeight,W=innerWidth;let top=true;
- if(el){const r=el.getBoundingClientRect(),p=6;const t=Math.max(r.top-p,8),b=Math.min(r.bottom+p,H-8);
+ /* in page pixels: on a scaled-up big screen (desk.js pageZ) screen pixels are divided back down */
+ const Z=window.pageZ?pageZ():1,R=e=>{const q=e.getBoundingClientRect();return {top:q.top/Z,bottom:q.bottom/Z,left:q.left/Z,right:q.right/Z,width:q.width/Z,height:q.height/Z}};
+ const H=innerHeight/Z,W=innerWidth/Z;let top=true;
+ if(el){const r=R(el),p=6;const t=Math.max(r.top-p,8),b=Math.min(r.bottom+p,H-8);
   hole.style.cssText=`display:block;top:${t}px;left:${Math.max(r.left-p,6)}px;width:${Math.min(r.width+p*2,W-12)}px;height:${Math.max(b-t,24)}px`;
   top=(t+b)/2>H/2;box.classList.remove('nohole')}
  else{hole.style.cssText='display:none';box.classList.add('nohole')}
  card.classList.toggle('at-top',el?top:false);card.classList.toggle('at-mid',!el);
  /* v374: on a computer screen the card sits beside what it points at when there's room, instead of on top of it */
- let side=null;if(el&&W>=1100&&!(typeof TV!=='undefined'&&TV)){const r=el.getBoundingClientRect(),cw=Math.min(440,W-24)+32;if(W-r.right>=cw)side=Math.round(r.right+16);else if(r.left>=cw)side=Math.round(r.left-cw+16);
+ let side=null;if(el&&W>=1100&&!(typeof TV!=='undefined'&&TV)){const r=R(el),cw=Math.min(440,W-24)+32;if(W-r.right>=cw)side=Math.round(r.right+16);else if(r.left>=cw)side=Math.round(r.left-cw+16);
   /* a tall target leaves no room above or below either: hug the window edge with more space so less of it is covered */
   else if(r.height>H*.45)side=W-r.right>=r.left?Math.round(W-cw+16):16}
  card.classList.toggle('at-side',side!=null);card.style.left=side!=null?side+'px':'';
  /* pointing at a tab in the bottom bar: the card sits right above it */
- const low=el&&el.closest('nav.tabs')&&el.getBoundingClientRect().top>H/2;if(low)card.classList.remove('at-top','at-side');
- card.style.bottom=low?Math.round(H-el.getBoundingClientRect().top+16)+'px':''}
+ const low=el&&el.closest('nav.tabs')&&R(el).top>H/2;if(low)card.classList.remove('at-top','at-side');
+ card.style.bottom=low?Math.round(H-R(el).top+16)+'px':''}
 
 function tutEnd(done){if(!TUT)return;const T=TUT;TUT=null;tutHide();
  const st=T.steps[T.i];if(st&&st.after)try{st.after()}catch(e){}

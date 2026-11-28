@@ -101,7 +101,7 @@ builds on a virtual clock, clicking through the game and comparing every element
 | `belts.js`, `cut.js` | Belt photos, photo background removal |
 | `tutorial.js` | Rookie GM orientation (see below) |
 | `sw.js`, `manifest.webmanifest` | Offline/PWA |
-| `desk.js` | Desktop layout, mouse and keyboard at 1100px+ (v374–v375) |
+| `desk.js` | Desktop layout, mouse and keyboard at 1100px+ (v374–v375); big screens (v551): CSS zoom on `<body>` at 1.5× a 1080p window or more, `vuFix` rewrites every vh/vw rule to divide by `--tvz` (TV too), and `pageZ()` turns `getBoundingClientRect()` screen pixels into page pixels — use it whenever a script sets a position from a rect |
 | `phone.js` | Phone conventions under 1100px, never on the TV (v377): Go live pinned above the tabs on Book, swipe-down to close sheets, back button closes sheets / goes back a tab, bigger touch areas, minimum card text sizes |
 | `draftcall.js` | "The pick is in" banner for every other GM's draft pick (v412), fed by `S.draft.ids` from `draftPick`; waits while the opening, the draft tour or any sheet is up (`draftHold` in tutorial.js), and steps aside when a sheet opens |
 | `style.css` | All the game's CSS (v509) |
