@@ -184,7 +184,7 @@ const WWE_BORN={'r-truth':1972,'rey-mysterio':1974,'cm-punk':1978,'randy-orton':
 let WWE_IDS=null;
 function wweIds(){if(!WWE_IDS)WWE_IDS=new Set(WWE_RAW.trim().split('\n').map(l=>slug(l.split('|')[0].trim())));return WWE_IDS}
 /* is this one of the wrestlers who came over from WWE's roster? */
-function isWWE(w){return !!w&&!w.cw&&!w.rookie&&wweIds().has(w.id)}
+function isWWE(w){if(typeof S!=='undefined'&&S&&S.as)return false;/* All Stars: one draft pool */return !!w&&!w.cw&&!w.rookie&&wweIds().has(w.id)}
 
 /* ===================== CALENDAR ===================== */
 const RR_WEEK=4,WM_WEEK=12,MITB_WEEK=20;

@@ -245,12 +245,14 @@ def main():
     ap.add_argument('--frugal', action='store_true', help='the bot never buys production')
     ap.add_argument('--engaged', action='store_true', help='also a hands-on booker (stips, finishes, run-ins, title challenges) to compare with Suggest the rest')
     ap.add_argument('--lazy', action='store_true', help='also a GM who only taps Suggest the rest and ignores the checklist')
+    ap.add_argument('--allstars', action='store_true', help='also the default bot on the All Stars roster')
     ap.add_argument('--noarcs', action='store_true', help='also the default bot without arcs (it keeps two running otherwise)')
     ap.add_argument('--arclow', action='store_true', help='also the default bot giving arcs to its least popular wrestlers first (it picks upper-midcard first otherwise)')
     a = ap.parse_args()
     variants = {'current': {'dir': ROOT}}
     if a.engaged: variants['engaged'] = {'dir': ROOT, 'engaged': True}
     if a.lazy: variants['lazy'] = {'dir': ROOT, 'checklist': False}
+    if a.allstars: variants['allstars'] = {'dir': ROOT, 'opt': {'as': True}}
     if a.noarcs: variants['noarcs'] = {'dir': ROOT, 'opt': {'arcs': False}}
     if a.arclow: variants['arclow'] = {'dir': ROOT, 'opt': {'arcLow': True}}
     if a.engaged and a.noarcs: variants['engaged-noarcs'] = {'dir': ROOT, 'engaged': True, 'opt': {'arcs': False}}

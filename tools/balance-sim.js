@@ -112,7 +112,7 @@ window.SIM = async function (opt) {
     S.pitch = null; try { closeModal() } catch (e) { }
   };
 
-  newGame('Bot', 'Rival', opt.diff);
+  newGame('Bot', 'Rival', opt.diff, null, { as: !!opt.as });
   // draft: both sides use the game's own draft picker
   /* opt.draft (draft-sweep.py): how the bot spends its cap. 'auto' = the game's picker; 'stars' = the most popular
      wrestler that fits every pick, cheap fill at the end; a number (e.g. .7) = the game's picker held to that share of the cap */

@@ -357,7 +357,7 @@ function seasonMigrate(st){if(!st||!st.w||st.v80)return;st.v80=1;const S0=S;S=st
 /* ===================== AWARDS & THE OFFSEASON ===================== */
 /* veterans' birth years, so the clock catches up with them over a long save */
 const BORN={'billy-gunn':1963,'dustin-rhodes':1969,'chris-jericho':1970,'christian-cage':1973,'adam-copeland':1973,'shelton-benjamin':1975,'tomohiro-ishii':1975,'lance-archer':1977,'samoa-joe':1979,'claudio-castagnoli':1980,'kofi-kingston':1981,'eddie-kingston':1981,'kota-ibushi':1982,'rocky-romero':1982,'kenny-omega':1983,'roderick-strong':1983,'mark-briscoe':1984,'orange-cassidy':1984,'brian-cage':1984,'jon-moxley':1985,'jay-lethal':1985,'matt-jackson':1985,'tommaso-ciampa':1985,'serena-deeb':1986,'thunder-rosa':1986,'austin-creed':1986,'kazuchika-okada':1987,'hikaru-shida':1987};
-const ageOf=(w,season)=>BORN[w.id]?2026+(season||S.season)-1-BORN[w.id]:null;
+const ageOf=(w,season)=>S&&S.as?null:BORN[w.id]?2026+(season||S.season)-1-BORN[w.id]:null;
 function retireOdds(w){const a=ageOf(w);if(a==null)return 0;const d=durOf(w);let p=a>=55?.3:a>=50?.15:a>=46?.06:a>=42?.015:0;if(d<45)p*=1.5;return Math.min(.6,p)}
 function seasonAwards(){const all=Object.values(S.w).filter(w=>w.own);const sc=w=>(w.pop-(w.pop0||w.pop))*1.2+((w.w||0)-(w.w0||0))*.8-((w.l||0)-(w.l0||0))*.3+(isChamp(w.id)?6:0)+w.pop*.15;
  const top=(l,f)=>l.slice().sort((a,b)=>f(b)-f(a))[0];const A=[];const add=(t,i,w,why)=>{if(w)A.push({t,i,id:w.id,own:w.own,why})};
