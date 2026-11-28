@@ -567,7 +567,7 @@ function tvTwHtml(L,R,pr,pairs){const {o,nm}=tvTwPair(L,pr);R.tw=true;
  ${deals?`<div class="tvtw-deals" id="tvtw-deals">${dealRevealHtml(L.deals)}</div>`:''}<div class="tvtw-stage" id="tvtw-stage"${deals?' hidden':''}>${stg}</div>${px?`<div class="tvbg">${px.deco}</div>`:''}
  <div class="rv-ctl"><button class="mini" onclick="tvRevealSkip()">Skip ▸▸</button></div></div>`}
 async function tvTwRun(R,pr){const tok=R.twTok=(R.twTok||0)+1,live=()=>TV&&TV.reveal===R&&R.twTok===tok&&document.getElementById('srv');
- const wait=ms=>new Promise(r=>setTimeout(r,ms));const fit=()=>{const st=document.getElementById('tvtw-stage');if(st)tvFit(st,1.9,1.1,'--twz')};
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));const fit=()=>{const st=document.getElementById('tvtw-stage');if(st)tvFit(st,st.querySelector('.srv.qh')?2.3:1.9,1.1,'--twz')};
  /* v551: the stage grows as it plays (each segment's plates, then the "after the bell" receipt), and it used to be sized
     only at the start and the end, so the plates and the receipt ran off the bottom of the TV, which can't scroll. While it
     plays it now steps down (never back up mid-show) whenever something new would land below the screen. */
@@ -590,4 +590,15 @@ body.tv .tvtw .twpair.one{justify-content:center}
 body.tv .tvtw .twpair>.twh{flex:1 1 0;min-width:0}
 body.tv .tvtw .twnote{white-space:normal}
 body.tv .tvtw .sr-ctl{display:none}
-body.tv .tvtw-deals{max-width:1100px;margin:0 auto;zoom:1.4}`;document.head.appendChild(c)})();
+body.tv .tvtw-deals{max-width:1100px;margin:0 auto;zoom:1.4}
+/* v553: a TV is wide, so the overnights chart sits on the left and the segment plates (then the After the bell receipt and
+   the winner) stack on the right, across the whole picture, instead of one narrow column with empty space either side.
+   The stage is as wide as the picture at whatever size tvFit settles on (its zoom, --twz, scales the width too). */
+body.tv .tvtw-stage:has(.srv.qh){max-width:none;width:auto}
+body.tv .tvtw .srv.qh{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);column-gap:28px;grid-template-areas:"top top" "chart rd" "chart pair" "chart foot";grid-template-rows:auto auto auto 1fr;align-items:start}
+body.tv .tvtw .srv.qh>.sr-top{grid-area:top}
+body.tv .tvtw .srv.qh>.qhwrap{grid-area:chart;max-width:none;margin:0}
+body.tv .tvtw .srv.qh>.twrd{grid-area:rd}
+body.tv .tvtw .srv.qh>.twpair{grid-area:pair;flex-direction:column;min-height:0}
+body.tv .tvtw .srv.qh>.twpair>.twh{flex:none}
+body.tv .tvtw .srv.qh>.twfoot{grid-area:foot}`;document.head.appendChild(c)})();
