@@ -82,7 +82,7 @@ Now and then a countdown clock appears during a solo promo. Three weeks later a 
 - **The offline rival** only trains wrestlers below 72 in-ring, and its stars stop climbing at 89+ (no upkeep slip for them either). Leagues have no offline rival, so every GM grows the same way.
 
 ## All Stars
-- **Pick a roster on New game.** **2026** is today's AEW and WWE. **All Stars** is 272 of the biggest names from WWE/WWF, WCW, ECW, TNA, AEW and Japan (Inoki, Misawa, Kobashi, Liger, Tanahashi, Manami Toyota and more), the 80s to today — 193 men and 79 women, each at their peak (Hulkamania Hogan, Attitude Era Austin, the Rated-R Superstar).
+- **Pick a roster on New game.** **2026** is today's AEW and WWE. **All Stars** is 271 of the biggest names from WWE/WWF, WCW, ECW, TNA, AEW and Japan (Inoki, Misawa, Kobashi, Liger, Tanahashi, Manami Toyota and more), the 80s to today — 193 men and 78 women, each at their peak (Hulkamania Hogan, Attitude Era Austin, the Rated-R Superstar).
 - **One draft pool.** Everyone is drafted and signed the same way, and the draft budget is set from the whole roster.
 - **It's the 90s.** Cards sit on an 80s laser grid. Photos follow along: every new photo keeps its cut-out, so All Stars rebuilds the card on the grid while 2026 keeps the gold one. Photos added before this show the gold backdrop in All Stars until you paste them again with Copy Subject. Your Head of PR is Fax Hotlineo, and after every show he reads you the calls to the 1-900 hotline. The network's board phones in from the boardroom.
 - **Legends don't age.** Nobody in All Stars retires or loses a step to Father Time.
