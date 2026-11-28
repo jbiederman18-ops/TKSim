@@ -101,7 +101,7 @@ function qAv(id,on){if(id===NET_WHO)return `<span class="ibx-a ${on?'on':''}">${
 function head(n,left){let l=[];try{l=inboxList()}catch(e){}const q=l.map((x,i)=>qAv(whoOf(x),i===0)).join('');
  return `<div class="ibx-k"><span class="live-tag" style="background:var(--gold);color:#111">🚪 YOUR OFFICE</span>${left>1?`${left} waiting outside`:'Last one in line'} · ${n} of ${n+left-1}</div>${q?`<div class="ibx-q">${q}</div>`:''}`}
 function voiceH(sp,line,ex){const w=S.w[sp];const av=sp===NET_WHO?`<span class="scav">${nexFace(ex)}</span>`:w?`<span class="scav">${face(w)}</span>`:`<span class="scav x">${esc(String(sp).replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).map(x=>x[0]).join('').slice(0,2).toUpperCase()||'?')}</span>`;
- return `<div class="scs">${av}<div class="scq"><b class="${w?(w.al==='h'?'heel':'face'):''}">${esc(w?w.name:sp)}</b><q>${esc(line)}</q></div></div>`}
+ return `<div class="scs">${av}<div class="scq"><b class="${w?(w.al==='h'?'heel':'face'):''}">${esc(w?w.name:sp===NET_WHO?NEX_NAMES[((ex|0)%NEX_N+NEX_N)%NEX_N]+' from the network':sp)}</b><q>${esc(line)}</q></div></div>`}
 function deskPage(x,pos,left){const [ic,nm]=KIND[x.k]||[x.s.i,x.s.t];const v=voiceFor(x.k,x.row);
  return `${head(pos,left)}<div class="h mhd mt">${ic} ${esc(nm)}</div><div class="scene brief ibx">${v?voiceH(v[0],v[1]):''}${x.row}</div>`}
 /* ---- v324: re-signings. A contract down to its last two shows is the biggest call of the week, so the agent comes to
@@ -135,8 +135,9 @@ window.agentAnswer=function(id,k){if(typeof mpLocked==='function'&&mpLocked())re
    door with the check. Nothing to decide — it's the payoff for growing the brand — so it's one visit, then back to work.
    What they say follows how much your audience has grown this season and how your last few shows have rated. */
 const NET_WHO='The network exec';
-/* v548: the network's board of directors (netboard.webp) — eight near-identical executives, one of whom comes to the door
+/* v548: the network's board of directors (netboard.webp) — eight near-identical executives, one of whom (NEX_NAMES) comes to the door
    each visit (netexecs.webp holds their eight faces side by side). The boardroom photo heads every network visit. */
+const NEX_NAMES=['Terry','Larry','Perry','Sherry','Gary','Harry','Cary','Barry'];/* left to right in the boardroom photo */
 const NEX_N=8;
 function nexFace(i){i=((i|0)%NEX_N+NEX_N)%NEX_N;return `<i class="nexav" style="background-position:${(i*100/(NEX_N-1)).toFixed(3)}% 0"></i>`}
 function nexPick(seed){let h=0;String(seed).split('').forEach(c=>h=(h*31+c.charCodeAt(0))|0);return Math.abs(h)%NEX_N}
