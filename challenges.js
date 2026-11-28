@@ -125,5 +125,5 @@ window.chalResult=function(){const c=C();if(!c)return;const sc=CH(c.id);c.seen=1
 if(typeof homeView==='function'){hookStep('homeView','challenges.js',{around(h0,...args){const out=h0.apply(this,args);let k='';try{k=card();const c=C();if(c&&c.st!=='on'&&!c.seen)setTimeout(()=>{try{chalResult()}catch(e){}},400)}catch(e){}
  if(!k)return out;const i=out.indexOf('<div class="tiles">');return i<0?k+out:out.slice(0,i)+k+out.slice(i)}})}
 if(typeof setupView==='function'){hookStep('setupView','challenges.js',{around(s0,...args){const out=s0.apply(this,args);
- const btn=`<button class="btn sec" onclick="openChallenges()">🎯 Challenge scenarios</button>`;const i=out.indexOf('<button class="btn sec" onclick="importSave()">');return i<0?out:out.slice(0,i)+btn+out.slice(i)}})}
+ const row=`<button class="card otool" onclick="openChallenges()"><span class="oti">🎯</span><span class="ott"><b>Challenge scenarios</b><span>A solo season with one goal and a deadline</span></span><span class="otc">›</span></button>`;return out.replace('<!--setup-rows-->',row)}})}
 })();

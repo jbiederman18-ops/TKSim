@@ -34,7 +34,7 @@ const css=`
  body:not(.tv) nav.tabs.kb{display:flex}
  /* a wider page */
  body:not(.tv) main{max-width:1120px;padding:22px 28px 56px}
- body:not(.tv) main .hero{margin-left:0;margin-right:0}
+
  body:not(.tv) main.t-book,body:not(.tv) main.t-titles{max-width:var(--dk-book)}
  body:not(.tv) main:not([class*="t-"]){max-width:760px}
  body:not(.tv) main .chips{flex-wrap:wrap;overflow:visible;margin:0;padding:0 0 2px;gap:5px}
