@@ -143,6 +143,7 @@ const NEX_N=8;
    usual) and down (you let them down). netboard-<mood>.webp / netexecs-<mood>.webp; calm is the plain netboard/netexecs. */
 const NEX_MOODS=['calm','happy','party','down'];const nexM=m=>NEX_MOODS.includes(m)&&m!=='calm'?' m-'+m:'';
 function nexFace(i,m){i=((i|0)%NEX_N+NEX_N)%NEX_N;return `<i class="nexav${nexM(m)}" style="background-position:${(i*100/(NEX_N-1)).toFixed(3)}% 0"></i>`}
+window.nexFace=nexFace; /* v552: the party TV's locker-room feed shows who brought a mandate (feed.js) */
 function nexPick(seed){let h=0;String(seed).split('').forEach(c=>h=(h*31+c.charCodeAt(0))|0);return Math.abs(h)%NEX_N}
 const nexBoard=m=>`<div class="nexboard${nexM(m)}" role="img" aria-label="The network's board of directors"></div>`;
 function netDue(){const v=S.view&&S.view.p;return !!(v&&v.due&&v.amt>0)}
@@ -326,7 +327,9 @@ function describe(x){const nm=id=>S.w[id]?S.w[id].name:'';
  if(x.k==='pitch'){const p=S.pitch,P=PITCHES[p.k],c=pCtx(p);return {k:'pitch',kick:P.cat,head:P.head(c),w:p.a,w2:p.b||null}}
  if(x.k==='ahold'||x.k==='aback')return {k:x.k,kick:'📖 A story',head:x.k==='ahold'?'A storyline is in question':'A storyline is ready to return',w:null,tease:1};
  if(x.k==='net')return {k:'net',kick:'📺 The network, at your door',head:'A check for the viewership',w:null,tease:1};
- if(x.k==='mand')return {k:'mand',kick:'📺 The network, at your door',head:'A new network mandate',w:null,tease:1};
+ /* v552: a mandate plays for the room (it's on the Wire anyway): what the network wants, their pitch, and the GM's yes-man reply */
+ if(x.k==='mand'){const md=S.mand&&S.mand.p,M=md&&MANDS[md.k];if(!M)return {k:'mand',kick:'📺 The network, at your door',head:'A new network mandate',w:null,tease:1};
+  return {k:'mand',kick:'📺 A new network mandate',head:`${M.n} by ${md.ppv}`,w:null,q:mandLine(md),nex:nexPick(md.k+md.due),nm:typeof mandMood==='function'?mandMood(md):'calm'}}
  if(x.k==='crisis'){const c=S.crisis,C=CRISES[c.k];return {k:'crisis',kick:`${C.i} ${C.good?'Opportunity':'Front office'}`,head:C.t,w:c.a,pic2:c.b||null,narr:1}}
  /* v499: friends and new traits get their cards too (these three used to fall through and fail, leaving no picture).
     pic2 is the second card on this screen only: the party TV never learns who's friends with whom. */

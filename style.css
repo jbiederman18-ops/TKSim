@@ -1400,3 +1400,9 @@ html.lk-hy select{background-size:8px 8px;background-position:calc(100% - 20px) 
 
 .rord [data-cw]{cursor:pointer}
 .rord .slot.dg-mv{transition:transform .18s ease}
+/* v552: the star reveal takes over the whole screen (phone and computer) instead of sitting in a sheet over the game —
+   the same full-screen sheet as Your games (lobbyM), picked out by the reveal stage (#srv) inside it */
+html.lk-hy #modal:has(#srv){align-items:stretch;background:#121215}
+html.lk-hy #modal:has(#srv)>.sheet{max-width:none;height:calc(100vh + 200px);height:calc(100dvh + 200px);max-height:none;border:0;padding-top:calc(env(safe-area-inset-top) + 14px);padding-bottom:calc(232px + env(safe-area-inset-bottom))}
+html.lk-hy #modal:has(#srv)>.sheet:before{display:none}
+html.lk-hy #modal:has(#srv) #srv{max-width:640px;margin-left:auto;margin-right:auto}

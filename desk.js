@@ -53,6 +53,11 @@ const css=`
  body:not(.tv) #modal:not(.lobbyM):before,body:not(.tv) #modal:not(.lobbyM):after{display:none}
  body:not(.tv) #modal:not(.lobbyM)>.sheet{max-width:760px;max-height:min(90vh,1100px);padding-bottom:26px;box-shadow:0 0 0 1px #2a2a30,0 30px 80px rgba(0,0,0,.8)}
  body:not(.tv) #modal:not(.lobbyM) .eddock{bottom:-26px;margin-bottom:-26px}
+ /* v552: the star reveal fills the window (style.css) — no centred box, no gap round the edge */
+ body:not(.tv) #modal:has(#srv){padding:0}
+ body:not(.tv) #modal:has(#srv)>.sheet{max-width:none;max-height:none;height:100vh;padding:28px 32px 26px;box-shadow:none}
+ body:not(.tv) #modal:has(#srv) #srv{max-width:960px}
+ body:not(.tv) #modal:has(#srv) .srv.qh .qhwrap{max-width:800px}
 }
 /* the pick sheet docks down the right; the card table slides left to make room and stays clickable */
 @media ${MQ}{
@@ -192,6 +197,9 @@ const css2=`
  body:not(.tv) .dkflip button:disabled{opacity:.3}
  /* 6. Home: the tiles that repeat the header tabs */
  body:not(.tv) main.t-home .tiles>.tile[onclick="go('roster')"],body:not(.tv) main.t-home .tiles>.tile[onclick="go('titles')"],body:not(.tv) main.t-home .tiles>.tile[onclick="go('office')"],body:not(.tv) main.t-home>.card.tcard{display:none}
+ /* v552: page headers (the draft, Roster, Arcs, Titles, Office, Settings and Home's show banner) bleed past the column
+    edge on a phone; on a computer they line up with the panels below them */
+ body:not(.tv) main>.card.showcard,body:not(.tv) main>.card.phead{margin-left:0;margin-right:0}
  /* 7. draft: the tale of the tape beside the board */
  body:not(.tv) main.dkdraft:has(>.ttape){max-width:1240px;display:grid;grid-template-columns:400px minmax(0,1fr);column-gap:24px;align-items:start}
  body:not(.tv) main.dkdraft:has(>.ttape)>*{grid-column:2;min-width:0}
