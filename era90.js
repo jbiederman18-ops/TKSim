@@ -123,11 +123,6 @@ const AS90=()=>typeof asOn==='function'&&!!asOn();window.AS90=AS90;
    leaving a game all keep it right */
 function as90Sync(){try{document.documentElement.classList.toggle('as90',!!(typeof S!=='undefined'&&S&&AS90()))}catch(e){}}
 window.as90Sync=as90Sync;
-/* which card background a wrestler's Photo Studio photo is baked onto (cut.js): the laser grid for a legend who only exists
-   in All Stars, while you're in an All Stars game; the gold one for anyone on the 2026 roster (their photo shows in both). */
-let ID26=null;
-function ids2026(){if(ID26)return ID26;ID26=new Set();try{RAW.trim().split('\n').forEach(l=>ID26.add(mkW(l.trim()).id))}catch(e){}try{wweIds().forEach(i=>ID26.add(i))}catch(e){}return ID26}
-window.cardBgFor=function(w){return w&&AS90()&&!w.pid&&!ids2026().has(w.id)?'card-bg-80s.jpg':'card-bg.jpg'};
 hookStep('render','era90.js: the 80s/90s skin for All Stars',{after(){as90Sync()}});
 (function(){const c=document.createElement('style');c.textContent=`
 html.as90{--cardbg:url(card-bg-80s.jpg)}

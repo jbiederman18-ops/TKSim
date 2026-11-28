@@ -89,13 +89,10 @@ async function cutOut(sub,opt){opt=opt||{};const W=sub.width,H=sub.height,n=W*H;
  sx.putImageData(img,0,0)}
 /* v176: the backdrop is AEW's own black-and-gold card art (card-bg.jpg), the same one behind every card slot.
    The old per-style gradient stays only as a fallback if the image can't load. */
-/* v560: a legend who only exists in All Stars gets the 80s laser grid instead (era90.js cardBgFor); a photo shared with the
-   2026 roster keeps the gold one, since the same photo shows in both. */
-let BG=null;const BGS={},BGP={};
-const bgSrc=w=>typeof window.cardBgFor==='function'&&window.cardBgFor(w)||'card-bg.jpg';
-function bgReady(w){const src=bgSrc(w);if(BGS[src])return Promise.resolve(BG=BGS[src]);if(!BGP[src])BGP[src]=new Promise(res=>{const im=new Image();im.onload=()=>{BGS[src]=im;res(im)};im.onerror=()=>{BGP[src]=null;res(null)};im.src=src});return BGP[src].then(im=>(BG=im||BGS['card-bg.jpg']||null))}
+let BG=null,BGP=null;
+function bgReady(){if(BG)return Promise.resolve(BG);if(!BGP)BGP=new Promise(res=>{const im=new Image();im.onload=()=>{BG=im;res(im)};im.onerror=()=>{BGP=null;res(null)};im.src='card-bg.jpg'});return BGP}
 bgReady();
-function backdrop(x,W,H,w){BG=BGS[bgSrc(w)]||BG;if(BG){const iw=BG.naturalWidth,ih=BG.naturalHeight,s=Math.max(W/iw,H/ih);x.drawImage(BG,(W-iw*s)/2,(H-ih*s)/2,iw*s,ih*s);return}
+function backdrop(x,W,H,w,bg){const BG_=bg||BG;if(BG_){const BG=BG_;const iw=BG.naturalWidth,ih=BG.naturalHeight,s=Math.max(W/iw,H/ih);x.drawImage(BG,(W-iw*s)/2,(H-ih*s)/2,iw*s,ih*s);return}
  const c=(typeof SCOL!=='undefined'&&w&&SCOL[w.st])||['#6a5a3a','#140f08'];
  const g=x.createRadialGradient(W*.5,H*.3,0,W*.5,H*.3,Math.hypot(W,H)*.8);g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);x.fillStyle=g;x.fillRect(0,0,W,H)}
 /* subject (a canvas with transparency) → finished card photo */
@@ -103,19 +100,65 @@ function backdrop(x,W,H,w){BG=BGS[bgSrc(w)]||BG;if(BG){const iw=BG.naturalWidth,
    screen and the TV. A photo that's already smaller (saved before v378) keeps its size — scaling it up adds no detail. */
 const PW=480,PH=640,PQ=.88;
 window.PHOTO_Q=PQ;
-function compose(sub,w){const W=sub.width,H=sub.height;const c=canvas(W,H);const x=c.getContext('2d');backdrop(x,W,H,w);
- x.save();x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=Math.round(W/16);x.shadowOffsetY=Math.round(W/90);x.drawImage(sub,0,0);x.restore();
+function composeC(sub,w,bg){const W=sub.width,H=sub.height;const c=canvas(W,H);const x=c.getContext('2d');backdrop(x,W,H,w,bg);
+ x.save();x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=Math.round(W/16);x.shadowOffsetY=Math.round(W/90);x.drawImage(sub,0,0);x.restore();return c}
+function compose(sub,w){const W=sub.width,H=sub.height;const c=composeC(sub,w);
  if(W<=PW)return c.toDataURL('image/jpeg',PQ);
  const o=canvas(PW,PH);const ox=o.getContext('2d');ox.imageSmoothingQuality='high';ox.drawImage(c,0,0,PW,PH);return o.toDataURL('image/jpeg',PQ)}
 /* cut out one card photo (a data URL from fileToPhoto — 480×640 for new photos, 240×320 for ones already saved).
    Returns the finished card photo (480×640, or the old photo's own size) as a data URL. */
-async function cutPhoto(url,id,opt){const w=S&&S.w&&S.w[id];const im=await imgOf(url);const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height;
+async function cutSub(url,opt){const im=await imgOf(url);const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height;
  const sub=canvas(W,H);const sx=sub.getContext('2d');sx.drawImage(im,0,0,W,H);
- if(!hasAlpha(sub))await cutOut(sub,opt);
- await bgReady(w);return compose(sub,w)}
+ if(!hasAlpha(sub))await cutOut(sub,opt);return sub}
+async function cutPhoto(url,id,opt){const w=S&&S.w&&S.w[id];const sub=await cutSub(url,opt);
+ await bgReady();const out=compose(sub,w);
+ /* v562: keep the cut-out too, so the card can be rebuilt on another backdrop (All Stars' laser grid) */
+ if(w)try{PEND[id]={from:out,cut:packCut(sub,out)}}catch(e){console.warn('cut keep',e)}
+ return out}
 /* a big intake photo that couldn't be cut out still gets saved at the usual card size */
 async function small(url){const im=await imgOf(url);if((im.naturalWidth||im.width)<=PW)return url;const c=canvas(PW,PH);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,PW,PH);return c.toDataURL(url.startsWith('data:image/png')?'image/png':'image/jpeg',PQ)}
 window.cutWork=()=>[PW,PH];
+/* ---- v562: every cut-out is kept beside its card photo, as IMG['cut:'+id], so the card can be rebuilt on a different
+   backdrop: an All Stars game shows it on the 80s laser grid, while the saved card photo (on the gold backdrop) stays
+   exactly as it was for 2026. To stay small it's one JPEG twice the card's height: the wrestler on top, the see-through
+   mask (white = wrestler) underneath, about 60KB. It's tagged with the card photo it came from (;tk=… in the data URL),
+   and a cut-out whose card photo was replaced or deleted is dropped on the next save. */
+const PEND={};
+const tkOf=u=>{const s=u?u.length+':'+u.slice(-24):'';let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
+const cutTk=c=>{const m=/^data:image\/jpeg;tk=([a-z0-9]+);/.exec(c||'');return m?m[1]:''};
+function packCut(sub,out){const cw=Math.min(sub.width,PW),ch=Math.round(sub.height*cw/sub.width);const c=canvas(cw,ch*2),x=c.getContext('2d');
+ x.fillStyle='#000';x.fillRect(0,0,cw,ch*2);x.imageSmoothingQuality='high';x.drawImage(sub,0,0,cw,ch);
+ const t=canvas(cw,ch),tx=t.getContext('2d');tx.drawImage(sub,0,0,cw,ch);const d=tx.getImageData(0,0,cw,ch).data;const m=x.createImageData(cw,ch);
+ for(let i=0;i<d.length;i+=4){const a=d[i+3];m.data[i]=m.data[i+1]=m.data[i+2]=a;m.data[i+3]=255}x.putImageData(m,0,ch);
+ return c.toDataURL('image/jpeg',.86).replace('data:image/jpeg;base64,','data:image/jpeg;tk='+tkOf(out)+';base64,')}
+/* the wrestler back out of a kept cut-out, as a see-through canvas */
+async function unpackCut(c){const im=await imgOf(c.replace(/;tk=[a-z0-9]+/,''));const cw=im.naturalWidth||im.width,ch=Math.round((im.naturalHeight||im.height)/2);
+ const t=canvas(cw,ch*2),tx=t.getContext('2d');tx.drawImage(im,0,0);const top=tx.getImageData(0,0,cw,ch),bot=tx.getImageData(0,ch,cw,ch).data,d=top.data;
+ for(let i=0;i<d.length;i+=4){let a=bot[i];a=a<10?0:a>245?255:a;const k=255/Math.max(a,90);d[i]=Math.min(255,d[i]*k);d[i+1]=Math.min(255,d[i+1]*k);d[i+2]=Math.min(255,d[i+2]*k);d[i+3]=a}
+ const o=canvas(cw,ch);o.getContext('2d').putImageData(top,0,0);return o}
+const wKey=k=>k&&!/^(cut|belt):/.test(k);
+const hasCut=id=>!!IMG[id]&&cutTk(IMG['cut:'+id])===tkOf(IMG[id]);
+/* before every photo save: file the new cut-outs with their card photos, drop the ones whose photo changed */
+function cutSync(){try{for(const id in PEND){if(IMG[id]===PEND[id].from){IMG['cut:'+id]=PEND[id].cut;delete PEND[id]}}
+ const ks=Object.keys(PEND);if(ks.length>40)ks.slice(0,ks.length-40).forEach(k=>delete PEND[k]);
+ Object.keys(IMG).forEach(k=>{if(k.startsWith('cut:')&&!hasCut(k.slice(4)))delete IMG[k]})}catch(e){console.warn('cut sync',e)}}
+hookStep('saveImg','cut.js: kept cut-outs',{before(){cutSync()}});
+hookStep('saveImgNow','cut.js: kept cut-outs',{before(){cutSync()}});
+window.photoHasCut=hasCut;
+/* ---- showing it: in an All Stars game a card with a kept cut-out is rebuilt on the laser grid, once per photo per
+   session (as a blob link), and swapped into the page when it's ready. Everything else shows the saved card photo. ---- */
+const GRID={};let GBG=null,GQ=[],GRUN=false;
+function gridBg(){if(!GBG)GBG=imgOf('card-bg-80s.jpg').catch(()=>{GBG=null;return null});return GBG}
+const as90=()=>typeof window.AS90==='function'&&window.AS90();
+function gridUrl(k,c){const g=GRID[k];if(g&&g.c===c)return g.u;if(!GQ.some(q=>q[0]===k))GQ.push([k,c]);if(!GRUN)setTimeout(gridRun,0);return null}
+async function gridRun(){if(GRUN)return;GRUN=true;try{while(GQ.length){const [k,c]=GQ.shift();if(IMG['cut:'+k]!==c)continue;
+ try{const bg=await gridBg();if(!bg)break;const sub=await unpackCut(c);const cv=composeC(sub,S&&S.w&&S.w[k],bg);
+  const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));if(!b)continue;const u=URL.createObjectURL(b);const old=GRID[k];GRID[k]={c,u};if(old)setTimeout(()=>{try{URL.revokeObjectURL(old.u)}catch(e){}},8000);
+  document.querySelectorAll('img[data-c90="'+k+'"]').forEach(i=>{i.src=u})}catch(e){console.warn('grid card',e)}
+ await new Promise(r=>setTimeout(r,0))}}finally{GRUN=false}}
+hookStep('portrait','cut.js: All Stars cards on the laser grid',{around(p0,...args){const h=p0.apply(this,args);
+ try{const w=args[0];if(!w||!as90())return h;const k=IMG[w.id]?w.id:(w.pid&&IMG[w.pid]?w.pid:null);const c=k&&hasCut(k)&&IMG['cut:'+k];if(!c)return h;
+  const u=gridUrl(k,c);return u?h.replace(/src="[^"]*"/,'src="'+u+'"'):h.replace('<img ','<img data-c90="'+k+'" ')}catch(e){return h}}});
 window.cutPhoto=cutPhoto;
 /* the hook every photo goes through on its way in: cut it out if the setting is on. Never loses the photo — if the
    cut-out can't run (no connection the first time, an old browser), the photo is kept as it was. */
@@ -139,7 +182,9 @@ window.photoIsCut=isCut;
 window.cutNeedsBg=()=>S&&S.w?Object.values(S.w).filter(w=>needsBg(w.id)).length:0;
 /* batch: every photo on this device, plus shared repo photos (those get a cut-out copy saved on this device) */
 let RUN=null;
-window.cutAll=async function(mode){if(RUN)return;const clean=mode==='clean',bgm=mode==='bg';const ws=Object.values(S.w).filter(w=>bgm?needsBg(w.id):clean?needsClean(w.id):(IMG[w.id]&&!isCut(w.id))||(!IMG[w.id]&&typeof repoPhoto==='function'&&repoPhoto(w)));
+window.cutAll=async function(mode){if(RUN)return;const keep=mode==='keep',clean=mode==='clean',bgm=mode==='bg';
+ if(keep)return keepAll();
+ const ws=Object.values(S.w).filter(w=>bgm?needsBg(w.id):clean?needsClean(w.id):(IMG[w.id]&&!isCut(w.id))||(!IMG[w.id]&&typeof repoPhoto==='function'&&repoPhoto(w)));
  if(!ws.length)return toast(bgm?'Every cut-out is already on the AEW backdrop. ✂️':clean?'Every cut-out already has clean edges. ✂️':'Every photo is already cut out. ✂️');RUN={n:ws.length,i:0,ok:0,bad:0,stop:false};const backup=Object.assign({},IMG);
  const draw=()=>openModal(`<div class="h mhd">✂️ ${bgm?'Moving cut-outs to the new backdrop':clean?'Cleaning up edges':'Cutting out photos'}</div><p class="muted">${RUN.i<1&&!SESS?'Loading the cut-out tool (about 15MB)…':`${RUN.i} of ${RUN.n} done${RUN.bad?` · ${RUN.bad} skipped`:''}`}</p><div class="bar"><i style="width:${RUN.i/RUN.n*100}%"></i></div><p class="muted tiny">Keep the game open. You can stop any time — finished ones are kept.</p><button class="btn ghost" onclick="cutStop()">Stop</button>`,true);
  draw();
@@ -152,6 +197,19 @@ window.cutAll=async function(mode){if(RUN)return;const clean=mode==='clean',bgm=
  const r=RUN;RUN=null;render();
  if(full)return openModal(`<div class="h mhd">Device storage is full</div><p class="muted">${r.ok} photo${r.ok===1?'':'s'} were cut out and saved before this device ran out of room; the rest keep their old photos. ${await storeLine()}</p><p class="muted tiny">Free some space on the phone (or remove photos of wrestlers you don't use), then run it again — it picks up where it stopped.</p><button class="btn" onclick="openStudio()">Back to Photo Studio</button>`);
  toast(`✂️ ${r.ok} photo${r.ok===1?'':'s'} ${bgm?'moved to the new backdrop':clean?'cleaned up':'cut out'}${r.bad?` · ${r.bad} skipped`:''}.`);openStudio()};
+/* v562: photos saved before cut-outs were kept: cut each one out again from its card photo and keep the cut-out. The
+   card photo itself isn't touched. Saved one at a time, so a full device stops cleanly. */
+const needKeep=()=>Object.keys(IMG).filter(k=>wKey(k)&&!hasCut(k)&&IMG[k]&&IMG[k].startsWith('data:image/'));
+window.cutNeedKeep=()=>needKeep().length;
+async function keepAll(){const ks=needKeep();if(!ks.length)return toast('Every photo is ready for All Stars. 🕹️');RUN={n:ks.length,i:0,ok:0,bad:0,stop:false};
+ const draw=()=>openModal(`<div class="h mhd">🕹️ Getting photos ready for All Stars</div><p class="muted">${RUN.i<1&&!SESS?'Loading the cut-out tool (about 15MB)…':`${RUN.i} of ${RUN.n} done${RUN.bad?` · ${RUN.bad} skipped`:''}`}</p><div class="bar"><i style="width:${RUN.i/RUN.n*100}%"></i></div><p class="muted tiny">Your photos don't change. Keep the game open; you can stop any time and finished ones are kept.</p><button class="btn ghost" onclick="cutStop()">Stop</button>`,true);
+ draw();try{await session()}catch(e){RUN=null;return openModal(`<div class="h mhd">Couldn't load the cut-out tool</div><p class="muted">It needs an internet connection the first time. Try again when you're online.</p><button class="btn" onclick="openStudio()">Back to Photo Studio</button>`)}
+ let full=false;
+ for(const k of ks){if(RUN.stop)break;const src=IMG[k];try{const sub=await cutSub(src,{halo:true});IMG['cut:'+k]=packCut(sub,src);if(await saveImgNow())RUN.ok++;else{delete IMG['cut:'+k];full=true;break}}catch(e){console.warn(e);RUN.bad++}
+  RUN.i++;if(RUN.i%3===0||RUN.i===RUN.n)draw()}
+ const r=RUN;RUN=null;render();
+ if(full)return openModal(`<div class="h mhd">Device storage is full</div><p class="muted">${r.ok} photo${r.ok===1?' is':'s are'} ready for All Stars; the rest keep the gold backdrop there. ${await storeLine()}</p><button class="btn" onclick="openStudio()">Back to Photo Studio</button>`);
+ toast(`🕹️ ${r.ok} photo${r.ok===1?'':'s'} ready for All Stars${r.bad?` · ${r.bad} skipped`:''}.`);openStudio()}
 /* how much of the device's storage the game is using */
 async function storeLine(){try{const e=await navigator.storage.estimate();if(!e||!e.quota)return '';const mb=x=>x>=1e9?(x/1e9).toFixed(1)+' GB':Math.round(x/1e6)+' MB';return `The game is using ${mb(e.usage||0)} of the ${mb(e.quota)} this device allows it.`}catch(e){return ''}}
 window.cutStore=async function(){const el=document.getElementById('cutstore');if(el)el.textContent=await storeLine()};
@@ -160,7 +218,7 @@ window.cutStop=function(){if(RUN)RUN.stop=true};
 window.cutCard=function(){const all=Object.values(S.w);const mine=all.filter(w=>IMG[w.id]);const cut=mine.filter(w=>isCut(w.id)).length;const left=all.filter(w=>(IMG[w.id]&&!isCut(w.id))||(!IMG[w.id]&&typeof repoPhoto==='function'&&repoPhoto(w))).length;
  return `<div class="card mt"><div class="row sb" style="gap:10px"><div style="min-width:0"><b>✂️ Cut out backgrounds</b><div class="muted tiny">Removes the background and sets every wrestler on the same card backdrop, so the whole roster matches.</div></div><button class="mini ${cutOn()?'on':''}" onclick="cutToggle()">${cutOn()?'✓ On':'Off'}</button></div>
  <div class="muted tiny" style="margin-top:6px">${cutOn()?'New photos are cut out automatically.':'New photos keep their background.'} Already have a cut-out? A PNG with a see-through background is used as is.${cut?` · ${cut} cut out so far`:''}</div>
- ${left?`<button class="btn sec" style="margin:8px 0 0" onclick="cutAll()">✂️ Cut out ${left} existing photo${left===1?'':'s'}</button>`:''}${(()=>{const k=mine.filter(w=>needsBg(w.id)).length;return k?`<button class="btn sec" style="margin:8px 0 0" onclick="cutAll('bg')">🖤 Put ${k} cut-out${k===1?'':'s'} on the new AEW backdrop</button><div class="muted tiny">Swaps the old coloured backgrounds for the black-and-gold card art. Takes a few seconds each.</div>`:''})()}${(()=>{const k=mine.filter(w=>needsClean(w.id)).length;return k?`<button class="btn sec" style="margin:8px 0 0" onclick="cutAll('clean')">🧹 Clean up the edges on ${k} earlier cut-out${k===1?'':'s'}</button><div class="muted tiny">Removes the light outline the first version of the cut-out left around heads and hair. Takes a few seconds each.</div>`:''})()}<div class="muted tiny" id="cutstore" style="margin-top:6px"></div></div>${setTimeout(()=>window.cutStore&&cutStore(),0)?'':''}`};
+ ${left?`<button class="btn sec" style="margin:8px 0 0" onclick="cutAll()">✂️ Cut out ${left} existing photo${left===1?'':'s'}</button>`:''}${(()=>{const k=needKeep().length;return k?`<button class="btn sec" style="margin:8px 0 0" onclick="cutAll('keep')">🕹️ Get ${k} photo${k===1?'':'s'} ready for All Stars</button><div class="muted tiny">Saves each wrestler's cut-out so All Stars can show them on its 80s backdrop. Your photos don't change.</div>`:''})()}${(()=>{const k=mine.filter(w=>needsBg(w.id)).length;return k?`<button class="btn sec" style="margin:8px 0 0" onclick="cutAll('bg')">🖤 Put ${k} cut-out${k===1?'':'s'} on the new AEW backdrop</button><div class="muted tiny">Swaps the old coloured backgrounds for the black-and-gold card art. Takes a few seconds each.</div>`:''})()}${(()=>{const k=mine.filter(w=>needsClean(w.id)).length;return k?`<button class="btn sec" style="margin:8px 0 0" onclick="cutAll('clean')">🧹 Clean up the edges on ${k} earlier cut-out${k===1?'':'s'}</button><div class="muted tiny">Removes the light outline the first version of the cut-out left around heads and hair. Takes a few seconds each.</div>`:''})()}<div class="muted tiny" id="cutstore" style="margin-top:6px"></div></div>${setTimeout(()=>window.cutStore&&cutStore(),0)?'':''}`};
 /* v176: one-time heads-up that older cut-outs can move to the new backdrop */
 setTimeout(()=>{try{if(prefs().bgNudged)return;const k=window.cutNeedsBg();if(!k)return;setPrefs({bgNudged:1});typeof toast==='function'&&toast(`New AEW card backdrop! Open Photo Studio to move your ${k} cut-out${k===1?'':'s'} onto it.`)}catch(e){}},3000);
 window.cutToggle=function(){setPrefs({auto:!cutOn()});openStudio()};
