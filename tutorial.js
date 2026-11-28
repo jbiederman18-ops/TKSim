@@ -23,7 +23,7 @@
      Appending is how stops drift into patch notes.
    • tools/check-tutorial.py fails on history/design phrasing (TUT_BANNED). If it flags a line, rewrite it, don't
      dodge the pattern. */
-const TUT_REV=100;
+const TUT_REV=101;
 const TUT_KEY='tksim_tut';
 const TUT_WORDS=190;  /* longest a stop may be (checked by tools/check-tutorial.py) */
 const TUT_MISS=[];
@@ -114,8 +114,8 @@ const TUT_STEPS=[
  b:()=>`These lines track the <b>fans gained tonight</b>, yours against ${tvRival()}’s. After each segment, a line moves up for fans won or down for fans lost, and its label shows that segment’s change. The totals sit on top.<br><br><b>ME</b> is the main event and <b>🔔</b> covers what moves fans after the final bell. <b>Whoever gains more fans wins the night</b>, so a lower star rating can still win.`},
 
 /* ---- one-time coach tips ---- */
-{id:'t.wwe',track:'tip',opt:true,since:18,sel:'main .card.showcard',sys:['calendar','wwe','rumble','money in the bank'],t:'PPVs',
- b:()=>`Both brands run competing PPVs once a month. Two of them set up title shots:<br><br>🏟️ <b>${tv('Rumble',()=>esc(PPVS[RR_WEEK]),'Royal Rumble')}</b> (week ${tv('RR_WEEK',()=>RR_WEEK,4)}): your men's and women's Rumble winners earn a world title shot at <b>${tv('Mania',()=>esc(PPVS[WM_WEEK]),'WrestleMania')}</b>.<br>💼 <b>${tv('MITB',()=>esc(PPVS[MITB_WEEK]),'Money in the Bank')}</b> (week ${tv('MITB_WEEK',()=>MITB_WEEK,20)}): the ladder match winner can cash in on a world champion any time for a year, even right after the champion's match. Book the champion, then look in that match's <b>Finish</b> tab.`},
+{id:'t.wwe',track:'tip',opt:true,since:101,sel:'main .card.showcard',sys:['calendar','wwe','rumble','money in the bank'],t:'PPVs',
+ b:()=>`Both brands run competing PPVs once a month. Two of them set up title shots:<br><br>🏟️ <b>${tv('Rumble',()=>esc(PPVS[RR_WEEK]),'Royal Rumble')}</b> (week ${tv('RR_WEEK',()=>RR_WEEK,4)}): your intergender Rumble's winner earns their division's world title shot at <b>${tv('Mania',()=>esc(PPVS[WM_WEEK]),'WrestleMania')}</b>.<br>💼 <b>${tv('MITB',()=>esc(PPVS[MITB_WEEK]),'Money in the Bank')}</b> (week ${tv('MITB_WEEK',()=>MITB_WEEK,20)}): the ladder match winner can cash in on a world champion any time for a year, even right after the champion's match. Book the champion, then look in that match's <b>Finish</b> tab.`},
 {id:'t.card',track:'tip',opt:true,since:68,sel:'main .slot, main .tcs',sys:['card','promos','squash'],t:'The running order',
  b:()=>`Weekly TV is ${tv('cardMatches',()=>cardMatches(false),3)} matches and 2 promos, plus a <b>bonus promo</b> when you have something worth saying. PPVs are ${tv('cardMatches ppv',()=>cardMatches(true),5)} matches.<br><br>Promos build heat without tiring anyone, and a promo with both sides of a later match hypes that match.<br><br>A 💪 <b>Squash</b> is a quick win that builds someone up but tops out around ${tv('SQ_CAP',()=>SQ_CAP,2.5)}★.`},
 {id:'t.flow',track:'tip',opt:true,since:75,sel:'main .rord',sys:['crowd read','fans','fan groups'],t:'Your crowds',
