@@ -38,7 +38,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v553';
+const APP_VERSION='v554';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -2580,7 +2580,7 @@ if(typeof window!=='undefined'){const vv=window.visualViewport;if(vv){vv.addEven
 let R_TAB=null;
 function render(){const app=$('#app');
  if(TV)return tvRender();document.body.classList.remove('tv');
- if(!S){app.innerHTML=hdr()+`<main class="enter">${setupView()}</main>`;return}
+ if(!S){app.innerHTML=hdr()+`<main class="${ANIM?'enter':''}">${setupView()}</main>`;ANIM=false;return}
  let body;
  if(tab==='menu')body=menuView();
  else if(S.phase==='rookies')body=rookieView();
