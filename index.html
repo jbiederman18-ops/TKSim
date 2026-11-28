@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v561';
+const APP_VERSION='v562';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -990,10 +990,10 @@ function quickOk(){QP.done++;QP.i++;renderQuick()}
 function quickPaste(){if(!QP)return;pastePhoto(QP.ids[QP.i],quickOk)}
 function quickFile(){const id=QP.ids[QP.i];const i=fileInput();i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{if(await setPhotoFrom(id,{blob:f})){toast(`📸 Photo added for ${S.w[id].name}.`);quickOk()}}catch(e){toast("That image couldn't be opened.")}};i.click()}
 function studioAdd(id){const i=fileInput();i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{const old=IMG[id];IMG[id]=await cutIn(await fileToPhoto(f),id);if(!saveImg()){if(old)IMG[id]=old;else delete IMG[id]}else toast(`Photo added for ${S.w[id].name}.`)}catch(e){toast("That image couldn't be opened.")}render();openStudio()};i.click()}
-function exportPhotos(){const n=Object.keys(IMG).length;if(!n)return toast('No photos to export yet.');const names={};Object.keys(IMG).forEach(id=>{if(S.w[id])names[id]=S.w[id].name});
+function exportPhotos(){const n=Object.keys(IMG).filter(k=>!k.startsWith('cut:')).length;/* v562: kept cut-outs travel with the pack but aren't counted */if(!n)return toast('No photos to export yet.');const names={};Object.keys(IMG).forEach(id=>{if(S.w[id])names[id]=S.w[id].name});
  const blob=new Blob([JSON.stringify({type:'all-elite-gm-photos',v:1,names,img:IMG})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`tksim-photos-${n}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast(`Exported ${n} photos.`)}
 function importPhotos(){const i=fileInput();i.accept='.json,application/json';i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);const src=d.img||d.__img;if(!src)throw 0;
- const backup=Object.assign({},IMG);let n=0;for(const id in src){let tid=S.w[id]?id:null;if(!tid&&d.names&&d.names[id]){const w=Object.values(S.w).find(x=>x.name===d.names[id])||Object.values(S.w).find(x=>x.aka===d.names[id]);if(w)tid=w.id}if(tid&&typeof src[id]==='string'&&src[id].startsWith('data:image/')){IMG[tid]=src[id];n++}}
+ const backup=Object.assign({},IMG);let n=0;for(const id in src){let tid=S.w[id]||(id.startsWith('cut:')&&S.w[id.slice(4)])?id:null;if(!tid&&d.names&&d.names[id]){const w=Object.values(S.w).find(x=>x.name===d.names[id])||Object.values(S.w).find(x=>x.aka===d.names[id]);if(w)tid=w.id}if(tid&&typeof src[id]==='string'&&src[id].startsWith('data:image/')){IMG[tid]=src[id];if(!tid.startsWith('cut:'))n++}}
  if(!saveImg()){IMG=backup;return toast('Not enough storage for that pack.')}render();toast(`Imported ${n} photos.`);openStudio()}catch(e){toast("That file isn't a photo pack.")}};r.readAsText(f)};i.click()}
 function delPhoto(id){delete IMG[id];saveImg();showW(id);render()}
 function mkW(line){const [n,g,st,al,r,m,p,pt]=line.split('|');const ring=+r,mic=+m,pop=+p;/* v358: the old 8th column (potential) is ignored */
