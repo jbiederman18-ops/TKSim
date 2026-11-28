@@ -38,7 +38,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v554';
+const APP_VERSION='v555';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -2602,12 +2602,17 @@ function render(){const app=$('#app');
    aiT=null;const c=draftChoice('ai');if(c)draftPick(c.id,'ai');render()};
   aiT=setTimeout(tick,800)}}
 
-function setupView(){return `<div class="hero"><div class="kicker"><i></i>TKSim · A wrestling GM sim</div><div class="hero-t">Road to<br>Mania &amp; All In</div><div class="lfl hero-l"></div><p class="muted">Draft a roster against a rival GM, book Dynamite head-to-head against their Collision, build feuds, develop rookies into stars, and win the fan war over a ${SEASON}-week year from the Royal Rumble to Survivor Series.</p></div>
+function setupView(){const n=shelfList().length?gamesList().length:0;const row=(i,t,d,f)=>`<button class="card otool" onclick="${f}"><span class="oti">${i}</span><span class="ott"><b>${t}</b><span>${d}</span></span><span class="otc">›</span></button>`;
+ return `${pageHead('Road to Mania &amp; All In','New game','',{sub:`Draft a roster against a rival GM, book Dynamite head-to-head against their Collision, build feuds, develop rookies into stars, and win the fan war over a ${SEASON}-week year from the Royal Rumble to Survivor Series.`})}
 <div class="card"><label>Your GM name</label><input id="gmName" maxlength="24" placeholder="Your name">
 <label>Rival GM name</label><input id="rvName" maxlength="24" value="The Rival Office">
 <label>Difficulty</label>${diffDD()}
-<button class="btn mt" onclick="startGame()">Start new game</button><button class="btn sec" onclick="importSave()">Load a save file</button><button class="btn sec" onclick="cloudLinkForm()">☁️ Load my cloud save</button><button class="btn sec" onclick="restoreAll()">♻️ Restore a full backup</button></div>
-${shelfList().length?`<button class="btn sec" onclick="openGames()">⇄ Your games (${gamesList().length})</button>`:''}${mpSetupCard()}${partySetupCard()}<p class="muted center">Works offline. Progress saves automatically.</p>`}
+<button class="btn mt" onclick="startGame()">Start new game</button></div>
+${n?row('⇄','Your games',`${n} saved game${n===1?'':'s'} · pick one up where you left off`,'openGames()'):''}<!--setup-rows-->
+<div class="card"><div class="h small">Saves &amp; backups</div><div class="muted tiny" style="margin:2px 0 8px">Works offline, and progress saves automatically. Bring a game over from another device or a backup file.</div>
+<div class="row"><button class="btn sec" onclick="importSave()">Load a save file</button><button class="btn sec" onclick="restoreAll()">Restore a backup</button></div>
+<button class="btn sec" onclick="cloudLinkForm()">☁️ Load my cloud save</button></div>
+${mpSetupCard()}${partySetupCard()}`}
 let SDIFF='normal';
 const DIFFS={easy:['Easy','The rival books sloppily and its shows rate a little lower.'],normal:['Normal','An even fight for the fans.'],hard:['Hard','The rival books like a pro: rests stars before PPVs, builds to payoffs, protects its champions and books for every crowd it can.']};
 function diffDD(){const keepIn=()=>{const g=$('#gmName'),r=$('#rvName');const gv=g&&g.value,rv=r&&r.value;render();const g2=$('#gmName'),r2=$('#rvName');if(g2&&gv!=null)g2.value=gv;if(r2&&rv!=null)r2.value=rv};
