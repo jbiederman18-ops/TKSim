@@ -1124,6 +1124,7 @@ html.lk-hy .btn{background:var(--gold);color:var(--ink);box-shadow:none;font-wei
 html.lk-hy .btn:after{display:none}
 html.lk-hy .btn:active{filter:brightness(1.08);transform:translateX(2px) scale(.98)}
 html.lk-hy .btn.sec{background:var(--s2);color:var(--text);box-shadow:none}
+html.lk-hy .card .btn+.row{margin-top:9px}
 html.lk-hy .btn.ghost{background:none;color:var(--mut)}
 html.lk-hy .btn.danger{color:var(--bad)}
 html.lk-hy .btn.live{background:var(--red);color:#fff;text-shadow:none;animation:none}
