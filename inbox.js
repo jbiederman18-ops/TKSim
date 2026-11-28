@@ -100,7 +100,7 @@ window.inboxList=inboxList;
 function qAv(id,on){if(id===NET_WHO)return `<span class="ibx-a ${on?'on':''}">${nexFace(3)}</span>`;const w=S.w[id];if(w)return `<span class="ibx-a ${on?'on':''}">${face(w)}</span>`;const t=/^[A-Za-z]/.test(String(id))?String(id).split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase():id;return `<span class="ibx-a x ${on?'on':''}">${esc(t||'?')}</span>`}
 function head(n,left){let l=[];try{l=inboxList()}catch(e){}const q=l.map((x,i)=>qAv(whoOf(x),i===0)).join('');
  return `<div class="ibx-k"><span class="live-tag" style="background:var(--gold);color:#111">🚪 YOUR OFFICE</span>${left>1?`${left} waiting outside`:'Last one in line'} · ${n} of ${n+left-1}</div>${q?`<div class="ibx-q">${q}</div>`:''}`}
-function voiceH(sp,line,ex){const w=S.w[sp];const av=sp===NET_WHO?`<span class="scav">${nexFace(ex)}</span>`:w?`<span class="scav">${face(w)}</span>`:`<span class="scav x">${esc(String(sp).replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).map(x=>x[0]).join('').slice(0,2).toUpperCase()||'?')}</span>`;
+function voiceH(sp,line,ex,mood){const w=S.w[sp];const av=sp===NET_WHO?`<span class="scav">${nexFace(ex,mood)}</span>`:w?`<span class="scav">${face(w)}</span>`:`<span class="scav x">${esc(String(sp).replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).map(x=>x[0]).join('').slice(0,2).toUpperCase()||'?')}</span>`;
  return `<div class="scs">${av}<div class="scq"><b class="${w?(w.al==='h'?'heel':'face'):''}">${esc(w?w.name:sp===NET_WHO?NEX_NAMES[((ex|0)%NEX_N+NEX_N)%NEX_N]+' from the network':sp)}</b><q>${esc(line)}</q></div></div>`}
 function deskPage(x,pos,left){const [ic,nm]=KIND[x.k]||[x.s.i,x.s.t];const v=voiceFor(x.k,x.row);
  return `${head(pos,left)}<div class="h mhd mt">${ic} ${esc(nm)}</div><div class="scene brief ibx">${v?voiceH(v[0],v[1]):''}${x.row}</div>`}
@@ -139,10 +139,14 @@ const NET_WHO='The network exec';
    each visit (netexecs.webp holds their eight faces side by side). The boardroom photo heads every network visit. */
 const NEX_NAMES=['Terry','Larry','Perry','Sherry','Gary','Harry','Cary','Barry'];/* left to right in the boardroom photo */
 const NEX_N=8;
-function nexFace(i){i=((i|0)%NEX_N+NEX_N)%NEX_N;return `<i class="nexav" style="background-position:${(i*100/(NEX_N-1)).toFixed(3)}% 0"></i>`}
+/* v550: the board's mood follows the news they bring — party (a big win), happy (good news), calm (business as
+   usual) and down (you let them down). netboard-<mood>.webp / netexecs-<mood>.webp; calm is the plain netboard/netexecs. */
+const NEX_MOODS=['calm','happy','party','down'];const nexM=m=>NEX_MOODS.includes(m)&&m!=='calm'?' m-'+m:'';
+function nexFace(i,m){i=((i|0)%NEX_N+NEX_N)%NEX_N;return `<i class="nexav${nexM(m)}" style="background-position:${(i*100/(NEX_N-1)).toFixed(3)}% 0"></i>`}
 function nexPick(seed){let h=0;String(seed).split('').forEach(c=>h=(h*31+c.charCodeAt(0))|0);return Math.abs(h)%NEX_N}
-const NEX_BOARD='<div class="nexboard" role="img" aria-label="The network\'s board of directors"></div>';
+const nexBoard=m=>`<div class="nexboard${nexM(m)}" role="img" aria-label="The network's board of directors"></div>`;
 function netDue(){const v=S.view&&S.view.p;return !!(v&&v.due&&v.amt>0)}
+function netMood(){const g=S.fans0&&S.fans0.p?S.fans.p/S.fans0.p:1,bz=typeof buzzOf==='function'?buzzOf('p'):3.5;return bz>=4?'party':(g-1)*100>=40?'happy':'calm'}
 function netLine(v){const g=S.fans0&&S.fans0.p?S.fans.p/S.fans0.p:1,bz=typeof buzzOf==='function'?buzzOf('p'):3.5,seed=v.amt+'|'+S.week;
  const up=Math.round((g-1)*100);
  if(bz>=4)return pickL([`Have you seen the overnights? Because the whole building upstairs has. Here's your piece of it — keep doing whatever this is.`,
@@ -155,8 +159,11 @@ function netLine(v){const g=S.fans0&&S.fans0.p?S.fans.p/S.fans0.p:1,bz=typeof bu
   `It's a start. More people watched than the deal was built on, so the network owes you a little.`,
   `Small check this time. Grow the audience and I'll bring a bigger one.`],seed)}
 function openNet(){const v=S.view&&S.view.p;if(!v||!v.amt)return closeModal();
- openModal(`<div class="h mhd mt">📺 The network, with a check</div>${NEX_BOARD}<div class="scene brief ibx">${voiceH(NET_WHO,netLine(v),nexPick('net'+S.week))}<div class="brow"><span class="muted tiny">Your audience has outgrown your TV deal — ${esc(money(v.amt))} for the last ${v.wks} week${v.wks===1?'':'s'}.</span></div></div>
+ openModal(`<div class="h mhd mt">📺 The network, with a check</div>${nexBoard(netMood())}<div class="scene brief ibx">${voiceH(NET_WHO,netLine(v),nexPick('net'+S.week),netMood())}<div class="brow"><span class="muted tiny">Your audience has outgrown your TV deal — ${esc(money(v.amt))} for the last ${v.wks} week${v.wks===1?'':'s'}.</span></div></div>
  <button class="choice" onclick="netTake()"><span class="key"><span>A</span></span><div>🤝 "Pleasure doing business" · +${esc(money(v.amt))}</div></button>`)}
+/* the new mandate remembers how the one before it went, so the board can react to it at the door */
+hookStep('mandNew','inbox: the board remembers the last mandate',{before(ctx,b){const o=S.mand&&S.mand[b];ctx.prev=o?{d:o.done,k:o.k}:null},
+ after(ctx,r,b){const n=S.mand&&S.mand[b];if(n&&ctx.prev&&n.k&&!n.done&&n.prev===undefined){if(ctx.prev.d)n.prev=ctx.prev.d;n.pk=ctx.prev.k}}});
 window.netTake=function(){if(typeof mpLocked==='function'&&mpLocked())return;const v=S.view&&S.view.p;if(!v||!v.amt)return closeModal();const amt=v.amt;
  S.money.p+=amt;S.view.p={amt:0,wks:0};news(`📺 The network paid ${S.gm||'you'} a ${money(amt)} viewership bonus.`);save();try{render()}catch(e){}const left=inboxList().length;
  openModal(`<div class="h mhd">📺 +${esc(money(amt))}</div><div class="outcome ok">${esc(pickL(['The exec shakes your hand on the way out. "Same time after the next PPV, I hope."','"Don\'t spend it all on pyro." They\'re already on the phone before the door closes.','"Keep them watching." The door clicks shut.'],amt))}</div>
@@ -174,12 +181,21 @@ function mandReply(md){if(MAND_REPLIES[md.reply])return MAND_REPLIES[md.reply];S
  if(!B.left.length)B.left=MAND_REPLIES.map((x,i)=>i);
  /* never the same line twice running, even as a fresh round starts */
  const l=B.left.filter(i=>i!==B.last);const i=pick(l.length?l:B.left);B.left=B.left.filter(x=>x!==i);B.last=md.reply=i;save();return MAND_REPLIES[i]}
-function mandLine(md){return pickL([`The network has been talking, and we know exactly what your show needs next.`,
+/* how the last mandate went sets the room: delivered → still partying, missed → heads in hands, first one → calm */
+const mandMood=md=>md.prev==='ok'?'party':md.prev==='fail'?'down':'calm';
+function mandLine(md){const pv=md.pk&&MANDS[md.pk]?`“${MANDS[md.pk].n}”`:'the last one',sd=md.k+md.due;
+ if(md.prev==='ok')return pickL([`You should have been upstairs when you delivered on ${pv}. Sherry's still wearing the crown. So naturally, we want more.`,
+  `The board hasn't stopped celebrating ${pv}. There's cake. There's champagne. Here's what they want next.`,
+  `Nobody's done any work since you nailed ${pv}. Let's keep that feeling going.`],sd);
+ if(md.prev==='fail')return pickL([`I'm not going to lie to you. The room went very quiet when you missed ${pv}. Let's not do that again.`,
+  `Cary had to take notes on why you missed ${pv}. He's still writing. This one, please deliver.`,
+  `The board has asked me to express their disappointment over ${pv}. Consider it expressed. Here's your chance to fix it.`],sd);
+ return pickL([`The network has been talking, and we know exactly what your show needs next.`,
  `I just came from a meeting upstairs. A long one. Here's what we want to see.`,
  `We've got a request. I'm calling it a request because legal told me to.`,
  `The people upstairs had an idea. I think you're going to love it. You'd better.`],md.k+md.due)}
 function openMand(){if(!mandDue())return closeModal();const md=S.mand.p,M=MANDS[md.k],left=md.due-S.week;
- openModal(`<div class="h mhd mt">📺 New network mandate</div>${NEX_BOARD}<div class="scene brief ibx">${voiceH(NET_WHO,mandLine(md),nexPick(md.k+md.due))}<div class="brow"><div>${M.i} <b>${esc(M.n)}</b> by ${esc(md.ppv)}</div><div class="muted tiny" style="margin-top:6px">${left<=0?'Due tonight':`Week ${md.due} · ${left+1} shows, counting tonight's`}. Deliver: +${esc(money(md.cash))} and ${esc(fmtFans(md.fans))} fans. Miss it: −${esc(fmtFans(MAND_MISS))} fans.</div></div></div>
+ openModal(`<div class="h mhd mt">📺 New network mandate</div>${nexBoard(mandMood(md))}<div class="scene brief ibx">${voiceH(NET_WHO,mandLine(md),nexPick(md.k+md.due),mandMood(md))}<div class="brow"><div>${M.i} <b>${esc(M.n)}</b> by ${esc(md.ppv)}</div><div class="muted tiny" style="margin-top:6px">${left<=0?'Due tonight':`Week ${md.due} · ${left+1} shows, counting tonight's`}. Deliver: +${esc(money(md.cash))} and ${esc(fmtFans(md.fans))} fans. Miss it: −${esc(fmtFans(MAND_MISS))} fans.</div></div></div>
  <button class="choice" onclick="mandAccept()"><span class="key"><span>A</span></span><div>🙇 "${esc(mandReply(md))}"</div></button>`)}
 window.mandAccept=function(){if(typeof mpLocked==='function'&&mpLocked())return;if(!mandDue())return closeModal();S.mand.p.seen=1;save();try{render()}catch(e){}closeModal()};
 /* ---- v361: a top star at the door about a friend (friends.js). Backstage friend groups are secret; this is one of the
@@ -373,6 +389,6 @@ window.inboxStrip=function(){let n=0;try{n=inboxList().length}catch(e){}if(!n)re
  return `<button class="card bstrip hot" onclick="openInbox()"><span class="bsn">${n}</span><span class="bst"><b>🚪 There's a line outside your office</b><span>${n===1?'One person is':n+' people are'} waiting for an answer before the week starts</span></span><span class="bsc">›</span></button>`};
 (function(){const c=document.createElement('style');c.textContent=`#modal .fgwhy{margin:10px 0 4px;padding:8px 10px;background:#0f0f12;border-left:3px solid var(--red);font-size:14px;line-height:1.35}#modal .fgwhy b{display:block;font:700 10px 'BC',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-bottom:3px}
 #modal .ibx-k{font-size:12px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
-#modal .ibx-q{display:flex;align-items:center;gap:6px;margin:6px 0 10px;flex-wrap:wrap}#modal .ibx-a{width:34px;height:34px;overflow:hidden;opacity:.5;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--line);font-weight:800;font-size:13px;clip-path:polygon(8% 0,100% 0,92% 100%,0 100%)}#modal .ibx-a.on{opacity:1;width:42px;height:42px;outline:2px solid var(--gold)}#modal .ibx-a img,#modal .ibx-a .face{width:100%;height:100%;object-fit:cover}.nexav{display:block;width:100%;height:100%;background:#111 url(netexecs.webp) 0 0/800% 100% no-repeat}#modal .nexboard{width:min(100%,560px);aspect-ratio:1200/594;background:#111 url(netboard.webp) center/cover no-repeat;margin:4px auto 10px;box-shadow:inset 0 0 0 1px var(--line)}#modal .ibx-d{font-size:11px;color:var(--mut);margin-left:4px;order:-1;display:none}
+#modal .ibx-q{display:flex;align-items:center;gap:6px;margin:6px 0 10px;flex-wrap:wrap}#modal .ibx-a{width:34px;height:34px;overflow:hidden;opacity:.5;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--line);font-weight:800;font-size:13px;clip-path:polygon(8% 0,100% 0,92% 100%,0 100%)}#modal .ibx-a.on{opacity:1;width:42px;height:42px;outline:2px solid var(--gold)}#modal .ibx-a img,#modal .ibx-a .face{width:100%;height:100%;object-fit:cover}.nexav.m-party{background-image:url(netexecs-party.webp)}.nexav.m-happy{background-image:url(netexecs-happy.webp)}.nexav.m-down{background-image:url(netexecs-down.webp)}#modal .nexboard.m-party{background-image:url(netboard-party.webp)}#modal .nexboard.m-happy{background-image:url(netboard-happy.webp)}#modal .nexboard.m-down{background-image:url(netboard-down.webp)}.nexav{display:block;width:100%;height:100%;background:#111 url(netexecs.webp) 0 0/800% 100% no-repeat}#modal .nexboard{width:min(100%,560px);aspect-ratio:1200/594;background:#111 url(netboard.webp) center/cover no-repeat;margin:4px auto 10px;box-shadow:inset 0 0 0 1px var(--line)}#modal .ibx-d{font-size:11px;color:var(--mut);margin-left:4px;order:-1;display:none}
 #modal .ibx .brow{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}#modal .ibx .scs+.brow{margin-top:12px}`;document.head.appendChild(c)})();
 })();
