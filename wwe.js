@@ -205,9 +205,15 @@ function spKeysFor(week){return Object.keys(SPK).filter(k=>SPK[k].week===week)}
 /* the brand's entrants: healthy wrestlers of the division who aren't world champions (or already holding a briefcase).
    The biggest names headline it; the rest of the field skips anyone in a hot feud with a brandmate, so those feuds can
    still be settled one on one on the same card. */
-function spMatch(b,k,used){const D=SPK[k];if(!D)return null;
+/* everyone in a title match this brand owes tonight, challenger and champion: they sit out the Rumble and ladder fields so
+   that match can go on. A shot that can't happen (someone hurt or gone) holds nobody out. */
+function spOwed(b){const l=[];if(b==='p'||ON())(typeof duePromises==='function'?duePromises():[]).forEach(pr=>{if(pr.title)l.push([pr.a,pr.b])});
+ else{const shots=(S.aiShot&&S.aiShot.week===S.week?[S.aiShot]:[]).concat(spShotsFor(b));if(S.week===ALLIN_WEEK)for(const k in TOURS){const t=tourState(b,k);if(t.shot)shots.push({a:t.shot,title:t.stitle||TOURS[k].prize})}
+  shots.forEach(x=>{const t=S.titles[x.title];if(t&&t.holders[0])l.push([x.a,t.holders[0]])})}
+ return new Set(l.filter(p=>p.every(id=>{const w=S.w[id];return w&&w.own===b&&!w.inj})).flat())}
+function spMatch(b,k,used){const D=SPK[k];if(!D)return null;const owed=spOwed(b);
  const champs=new Set(WORLD_T[D.g].map(id=>S.titles[id]).filter(t=>t&&t.holders.length).map(t=>t.holders[0]));
- const pool=ownList(b).filter(w=>w.g===D.g&&!w.inj&&!used.has(w.id)&&!champs.has(w.id)&&!(D.type==='mitb'&&S.mitb&&S.mitb[w.id]))
+ const pool=ownList(b).filter(w=>w.g===D.g&&!w.inj&&!used.has(w.id)&&!owed.has(w.id)&&!champs.has(w.id)&&!(D.type==='mitb'&&S.mitb&&S.mitb[w.id]))
   .sort((x,y)=>(y.pop*.6+y.ring*.4)-(x.pop*.6+x.ring*.4));
  const n=Math.min(D.size,pool.length);if(n<D.min)return null;
  const hot=w=>ownList(b).some(o=>o.id!==w.id&&!o.inj&&!used.has(o.id)&&heatOf(w.id,o.id)>=30);

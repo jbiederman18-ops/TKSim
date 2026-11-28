@@ -13,7 +13,16 @@ const TP_READY=35,TP_SEED=15,TP_PACE=8,TP_NUDGE=4,TP_CTD_WKS=10;
 /* the payoff week for a deadline: the last PPV on or before it, or the deadline itself if there's no PPV in between */
 function tpPayWeek(by){let p=null;for(let x=S.week;x<=Math.min(by,SEASON);x++)if(PPVS[x])p=x;return p!=null?p:by}
 /* the singles title a contract's "title shot" clause points at: the same one Suggest the rest would book */
-function tpDealTitle(w){return Object.values(S.titles).find(t=>t.kind==='singles'&&t.g===w.g&&t.holders.length===1&&S.w[t.holders[0]]&&S.w[t.holders[0]].own==='p'&&t.holders[0]!==w.id)}
+function tpDealTitle(w){return shotBelts(w)[0]}
+/* ---- picking which belt a promise is for ---- */
+/* every singles belt in w's division that one of your other wrestlers holds, in game order */
+function shotBelts(w){return Object.values(S.titles).filter(t=>t.kind==='singles'&&(!t.g||t.g===w.g)&&(!t.br||t.br==='p')&&t.holders.length===1&&t.holders[0]!==w.id&&S.w[t.holders[0]]&&S.w[t.holders[0]].own==='p')}
+/* the champion's live rivalries (Rivalry heat or better), hottest first; the one with the wrestler asking is flagged */
+function champRivals(champ,asker){return Object.entries(S.heat||{}).map(([k,h])=>{const p=k.split('|');if(!p.includes(champ))return null;const o=S.w[p[0]===champ?p[1]:p[0]];return o&&heatTier(h)>=0?{o,h,me:o.id===asker,stale:isStale(champ,o.id)}:null}).filter(Boolean).sort((a,b)=>b.h-a.h)}
+function rivalLine(champ,asker){const l=champRivals(champ,asker);if(!l.length)return 'No current rivalry';
+ return l.slice(0,2).map(r=>`${heatLbl(r.h)} with ${r.me?S.w[asker].name+' (the challenger)':r.o.name}${r.o.own!=='p'?' (not on your roster)':''}${r.stale?' · stale':''}`).join(' · ')+(l.length>2?` · +${l.length-2} more`:'')}
+/* one button per belt: title, champion, and what that champion has going on. call(id) gives the onclick */
+function shotPickSheet(w,belts,head,back,call){openModal(`<div class="h mhd mt">🎟️ Which title?</div><div class="muted tiny" style="margin-bottom:8px">${esc(head)}</div>${belts.map((t,i)=>{const h=S.w[t.holders[0]];return `<button class="choice" onclick="${call(t.id)}"><span class="key"><span>${'ABCDEF'[i]}</span></span><div>${esc(t.n)} title</div><div class="muted tiny"><span class="frow">${face(h)}<span>Champion: <b>${esc(h.name)}</b>${h.inj?' (injured)':''}<br>${esc(rivalLine(h.id,w.id))}</span></span></div></button>`}).join('')}<button class="btn ghost" onclick="${back}">Back</button>`)}
 function tpList(){if(!S||!S.titles||!S.w||S.phase!=='season')return [];const out=[];const seen=new Set();
  const add=e=>{const w=S.w[e.a];const t=S.titles[e.title];if(!w||w.own!=='p'||!t||t.holders.includes(e.a))return;
   const k=e.a+'>'+e.title;if(seen.has(k))return;seen.add(k);
@@ -23,11 +32,11 @@ function tpList(){if(!S||!S.titles||!S.w||S.phase!=='season')return [];const out
   e.heat=e.champ?Math.max(0,...e.champ.flatMap(c=>us.map(u=>heatOf(u,c.id)))):0;
   e.in=e.week!=null?e.week-S.week:null;out.push(e)};
  /* earned and promised shots with a fixed date */
- (S.promises||[]).filter(pr=>pr.kind==='shot'&&pr.week>=S.week&&pr.title).forEach(pr=>add({a:pr.a,title:pr.title,week:pr.week,ppv:pr.ppv||PPVS[pr.week]||'',ic:'🎟️',lab:pr.why||'Earned title shot',fixed:1}));
+ (S.promises||[]).filter(pr=>(pr.kind==='shot'||pr.kind==='contract')&&pr.week>=S.week&&pr.title).forEach(pr=>add({a:pr.a,title:pr.title,week:pr.week,ppv:pr.ppv||PPVS[pr.week]||'',ic:'🎟️',lab:pr.why||'Earned title shot',fixed:1}));
  /* "you've got it" — a title match you promised in a pitch */
  (S.trials||[]).filter(t=>t.goal==='title'&&t.title).forEach(t=>{const by=t.end-awBase();const wk=tpPayWeek(by);add({a:t.a,b:t.b||null,title:t.title,week:wk,ppv:PPVS[wk]||'',by,ic:'📨',lab:'You promised it'})});
  /* contract clauses */
- ownList('p').forEach(w=>{const d=w.deal;if(!d||!d.shot)return;const t=tpDealTitle(w);if(!t)return;const by=d.shot.by-awBase();const wk=tpPayWeek(by);add({a:w.id,title:t.id,week:wk,ppv:PPVS[wk]||'',by,ic:'📜',lab:'Contract clause'})});
+ ownList('p').forEach(w=>{const d=w.deal;if(!d||!d.shot||(S.promises||[]).some(pr=>pr.kind==='shot'&&pr.a===w.id&&pr.week>=S.week))return;const t=tpDealTitle(w);if(!t)return;const by=d.shot.by-awBase();const wk=tpPayWeek(by);add({a:w.id,title:t.id,week:wk,ppv:PPVS[wk]||'',by,ic:'📜',lab:'Contract clause'})});
  /* #1 contenders: earned, but no date set */
  Object.entries(S.ctd||{}).forEach(([tid,c])=>add({a:c.a,b:c.b||null,title:tid,ic:'☝️',lab:'#1 contender'}));
  return out.sort((x,y)=>(x.in==null)-(y.in==null)||(x.in||0)-(y.in||0)||y.heat-x.heat)}
@@ -44,7 +53,7 @@ function tpNeedsBuild(e){return !!(e.champ&&e.champ.length===1&&e.heat<TP_READY&
 /* the shot is earned → the rivalry starts. Each contender/champion pair is seeded once. */
 function tpSync(notes){if(!S||!S.titles||!S.w||S.phase!=='season')return;notes=notes||[];S.tps=S.tps||{};S.ctd=S.ctd||{};
  /* a booked shot follows the belt */
- (S.promises||[]).forEach(pr=>{if(pr.kind!=='shot')return;const t=S.titles[pr.title];const h=t&&t.holders[0]&&S.w[t.holders[0]];if(h&&h.own==='p'&&h.id!==pr.a)pr.b=h.id});
+ (S.promises||[]).forEach(pr=>{if(!pr.title)return;const t=S.titles[pr.title];const h=t&&t.holders[0]&&S.w[t.holders[0]];if(h&&h.own==='p'&&h.id!==pr.a)pr.b=h.id});
  /* contenders who won the belt, left, or waited too long without a date */
  for(const tid in S.ctd){const c=S.ctd[tid],t=S.titles[tid],w=c&&S.w[c.a];if(!t||!w||w.own!=='p'||t.holders.includes(c.a)||AW()-c.aw>TP_CTD_WKS)delete S.ctd[tid]}
  const live=new Set();
