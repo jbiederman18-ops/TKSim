@@ -95,7 +95,7 @@ function theirActs(w,id){let a='';
  return a?`<div class="pf-act">${a}</div>`:''}
 
 window.showW=function(id){const w=S.w[id];if(!w)return;WBACK=WD_BACK;WD_BACK=null;
- const foot=`<div class="pf-foot">${mine(w)?`<button class="pf-x" onclick="offTurnAsk('${id}')">🔄 Turn ${w.al==='f'?'heel':'face'}</button>`:''}<button class="pf-x" onclick="pastePhoto('${id}',()=>showW('${id}'))">📋 Paste photo</button><button class="pf-x" onclick="addPhoto('${id}')">📷 ${hasPhoto(w)?'Change':'Add'} photo</button>${IMG[id]?`<button class="pf-x" onclick="delPhoto('${id}')">Remove photo</button>`:''}${mine(w)?`<button class="pf-x danger" onclick="release('${id}')">Release</button>`:''}</div>`;
+ const foot=`<div class="pf-foot">${mine(w)?`<button class="pf-x" onclick="offTurnAsk('${id}')">🔄 Turn ${w.al==='f'?'heel':'face'}</button>`:''}<button class="pf-x" onclick="pastePhoto('${id}',()=>showW('${id}'))">📋 Paste photo</button><button class="pf-x" onclick="addPhoto('${id}')">📷 ${typeof phEra==='function'&&phEra(w)?'Add All Stars':hasPhoto(w)?'Change':'Add'} photo</button>${IMG[typeof phWrite==='function'?phWrite(id):id]?`<button class="pf-x" onclick="delPhoto('${id}')">Remove ${typeof phAS==='function'&&phAS()&&phShared(w)?'All Stars ':''}photo</button>`:''}${mine(w)?`<button class="pf-x danger" onclick="release('${id}')">Release</button>`:''}</div>`;
  openModal(`${hero(w,id)}${w.own==='p'?owed(w,id):theirActs(w,id)}${now(w,id)}${crowd(w)}${feuds(w,id)}${matchups(w)}${traits(w)}${contract(w,id)}${career(w)}${foot}<button class="btn ghost" onclick="wBack()">${WBACK?'Back to booking':'Close'}</button>`)};
 
 const st=document.createElement('style');st.textContent=`

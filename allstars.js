@@ -55,7 +55,6 @@ Charlotte Flair|F|te|h|88|80|84
 Bianca Belair|F|pw|f|83|73|81
 Toni Storm|F|sh|f|84|90|86
 Booker T|M|br|f|83|83|77
-Stevie Ray|M|br|h|60|58|53
 Diamond Dallas Page|M|br|f|75|83|81
 Big Show|M|pw|h|68|73|79
 Kane|M|pw|h|75|65|81
@@ -101,11 +100,9 @@ Sgt. Slaughter|M|br|h|65|78|72
 Iron Sheik|M|te|h|65|73|67
 King Kong Bundy|M|pw|h|50|50|64
 Honky Tonk Man|M|sh|h|48|82|70
-Michael Hayes|M|br|h|65|83|64
 Ricky Morton|M|fl|f|78|58|64
 Robert Gibson|M|te|f|73|40|56
 Bobby Eaton|M|te|h|83|30|56
-Stan Lane|M|te|h|75|50|47
 Road Warrior Hawk|M|pw|h|63|68|81
 Road Warrior Animal|M|pw|h|65|50|78
 Nikita Koloff|M|pw|h|68|63|67
@@ -220,7 +217,6 @@ Alexa Bliss|F|sh|h|68|83|81
 Nia Jax|F|pw|h|68|58|64
 Iyo Sky|F|fl|h|88|45|72
 Kairi Sane|F|fl|f|78|45|58
-Shayna Baszler|F|te|h|78|58|58
 Ronda Rousey|F|te|h|75|53|81
 Naomi|F|fl|f|75|63|67
 Tiffany Stratton|F|fl|h|75|75|78
@@ -238,16 +234,12 @@ Hikaru Shida|F|br|f|80|45|64
 Jamie Hayter|F|br|h|80|70|72
 Kris Statlander|F|pw|f|80|58|70
 Riho|F|fl|f|78|38|61
-Nyla Rose|F|pw|h|68|53|56
 Athena|F|fl|h|83|75|67
 Willow Nightingale|F|pw|f|75|73|72
 Julia Hart|F|fl|h|73|53|67
 Ruby Soho|F|br|f|70|63|61
 Kelly Kelly|F|sh|f|48|55|67
-Dakota Kai|F|br|h|75|58|61
-Zelina Vega|F|fl|h|65|75|64
 Lyra Valkyria|F|fl|f|78|58|64
-Carmella|F|sh|h|63|70|61
 Antonio Inoki|M|sh|f|84|82|86
 Jumbo Tsuruta|M|pw|f|92|55|76
 Genichiro Tenryu|M|br|f|86|60|74
@@ -328,7 +320,6 @@ Charlotte Flair|tech
 Bianca Belair|tech
 Toni Storm|chaos
 Booker T|cas
-Stevie Ray|blood
 Diamond Dallas Page|cas
 Big Show|blood
 Kane|blood
@@ -374,11 +365,9 @@ Sgt. Slaughter|chaos
 Iron Sheik|chaos
 King Kong Bundy|blood
 Honky Tonk Man|chaos
-Michael Hayes|chaos
 Ricky Morton|flip
 Robert Gibson|tech
 Bobby Eaton|tech
-Stan Lane|tech
 Road Warrior Hawk|blood
 Road Warrior Animal|blood
 Nikita Koloff|blood
@@ -493,7 +482,6 @@ Alexa Bliss|chaos
 Nia Jax|cas
 Iyo Sky|flip
 Kairi Sane|flip
-Shayna Baszler|tech
 Ronda Rousey|tech
 Naomi|flip
 Tiffany Stratton|flip
@@ -511,16 +499,12 @@ Hikaru Shida|tech
 Jamie Hayter|blood
 Kris Statlander|tech
 Riho|flip
-Nyla Rose|blood
 Athena|blood
 Willow Nightingale|cas
 Julia Hart|chaos
 Ruby Soho|blood
 Kelly Kelly|cas
-Dakota Kai|blood
-Zelina Vega|chaos
 Lyra Valkyria|tech
-Carmella|chaos
 Antonio Inoki|cas
 Jumbo Tsuruta|tech
 Genichiro Tenryu|tech
@@ -601,7 +585,6 @@ Charlotte Flair|bigm
 Bianca Belair|crowd
 Toni Storm|show
 Booker T|crowd
-Stevie Ray|tag
 Diamond Dallas Page|under
 Big Show|monster
 Kane|monster
@@ -647,11 +630,9 @@ Sgt. Slaughter|heatm
 Iron Sheik|heatm
 King Kong Bundy|monster
 Honky Tonk Man|heatm
-Michael Hayes|mouth
 Ricky Morton|under
 Robert Gibson|tag
 Bobby Eaton|tag
-Stan Lane|tag
 Road Warrior Hawk|monster
 Road Warrior Animal|monster
 Nikita Koloff|monster
@@ -766,7 +747,6 @@ Alexa Bliss|mouth
 Nia Jax|monster
 Iyo Sky|hilite
 Kairi Sane|dare
-Shayna Baszler|subs
 Ronda Rousey|subs
 Naomi|hilite
 Tiffany Stratton|show
@@ -784,16 +764,12 @@ Hikaru Shida|hard
 Jamie Hayter|hard
 Kris Statlander|dare
 Riho|under
-Nyla Rose|monster
 Athena|heatm
 Willow Nightingale|crowd
 Julia Hart|dirty
 Ruby Soho|hard
 Kelly Kelly|crowd
-Dakota Kai|hard
-Zelina Vega|heatm
 Lyra Valkyria|dare
-Carmella|heatm
 Antonio Inoki|crowd
 Jumbo Tsuruta|bigm
 Genichiro Tenryu|hard
@@ -874,7 +850,6 @@ Charlotte Flair|55|Tore her ACL and MCL in 2023
 Bianca Belair|72|A powerhouse who rarely misses time
 Toni Storm|70|A few short absences
 Booker T|70|A steady worker through his WCW and WWE runs
-Stevie Ray|70|A big, steady tag brawler
 Diamond Dallas Page|60|Hurt his back, then famously rebuilt it with yoga
 Big Show|65|Knees and hips gave out over a long career
 Kane|80|Remarkably durable for a big man over 25 years
@@ -920,11 +895,9 @@ Sgt. Slaughter|70|A tough veteran
 Iron Sheik|60|A powerful former amateur
 King Kong Bundy|60|A big man in a big-man era
 Honky Tonk Man|75|Kept his matches short
-Michael Hayes|65|A brawler who mostly held up
 Ricky Morton|70|Bled and bumped for years
 Robert Gibson|60|Knee problems
 Bobby Eaton|80|A smooth, reliable worker
-Stan Lane|70|A steady tag specialist
 Road Warrior Hawk|65|A power style that wore him down
 Road Warrior Animal|60|A back injury in the early 90s
 Nikita Koloff|65|A power style that wore on his neck
@@ -1039,7 +1012,6 @@ Alexa Bliss|55|A few concussions
 Nia Jax|60|Knee surgery in 2019
 Iyo Sky|70|Steady
 Kairi Sane|45|Concussions
-Shayna Baszler|80|An MMA-tough body
 Ronda Rousey|60|A broken hand in 2019
 Naomi|70|Steady
 Tiffany Stratton|80|Young and healthy
@@ -1057,16 +1029,12 @@ Hikaru Shida|88|Rarely injured over her whole AEW run
 Jamie Hayter|40|A shoulder injury in 2023
 Kris Statlander|50|A torn ACL in 2020
 Riho|55|A few injuries
-Nyla Rose|70|Steady
 Athena|70|Steady
 Willow Nightingale|70|Steady
 Julia Hart|60|A 2024 shoulder injury
 Ruby Soho|55|A broken nose and a few injuries
 Kelly Kelly|65|Steady
-Dakota Kai|45|A torn ACL
-Zelina Vega|65|Steady
 Lyra Valkyria|75|Steady
-Carmella|65|Steady
 Antonio Inoki|85|Wrestled into his fifties
 Jumbo Tsuruta|55|Hepatitis B ended his top run in 1992
 Genichiro Tenryu|88|Kept wrestling until 65
@@ -1096,7 +1064,7 @@ Mayu Iwatani|55|A few injuries
 Utami Hayashishita|70|Steady
 Kyoko Inoue|82|Wrestled for decades`;
 /* eras (8 80s · 9 90s · 0 00s · 1 10s · 2 20s) and promotions (W WWF/WWE · C WCW/NWA · E ECW · T TNA · A AEW), for filters */
-const AS_ERA={'hulk-hogan':['890','WCT'],'stone-cold-steve-austin':['90','WCE'],'the-rock':['901','W'],'john-cena':['012','W'],'roman-reigns':['12','W'],'cody-rhodes':['012','WA'],'the-undertaker':['9012','W'],'ric-flair':['89','CW'],'brock-lesnar':['0112','W'],'sting':['89012','CTWA'],'randy-savage':['89','WC'],'andre-the-giant':['8','W'],'goldberg':['90','WC'],'shawn-michaels':['8901','W'],'cm-punk':['0122','WA'],'mjf':['2','A'],'bret-hart':['89','WC'],'triple-h':['9012','W'],'ultimate-warrior':['89','W'],'becky-lynch':['12','W'],'seth-rollins':['12','W'],'randy-orton':['012','W'],'rhea-ripley':['12','W'],'will-ospreay':['12','A'],'trish-stratus':['01','W'],'kurt-angle':['01','WT'],'chris-jericho':['9012','CWA'],'jon-moxley':['12','WA'],'aj-styles':['012','TWA'],'kenny-omega':['12','A'],'bryan-danielson':['0122','WA'],'hangman-adam-page':['2','A'],'eddie-guerrero':['90','CEW'],'rey-mysterio':['9012','CEW'],'mick-foley':['90','CEW'],'edge':['9012','WA'],'batista':['01','W'],'jeff-hardy':['9012','WT'],'dusty-rhodes':['8','C'],'sami-zayn':['12','W'],'kevin-nash':['90','WC'],'scott-hall':['90','WC'],'roddy-piper':['89','WC'],'rob-van-dam':['9012','EWT'],'bray-wyatt':['12','W'],'swerve-strickland':['2','A'],'mercedes-mone':['12','WA'],'charlotte-flair':['12','W'],'bianca-belair':['12','W'],'toni-storm':['12','WA'],'booker-t':['90','CW'],'stevie-ray':['9','C'],'diamond-dallas-page':['90','CW'],'big-show':['9012','CWA'],'kane':['9012','W'],'lex-luger':['89','CW'],'ted-dibiase':['8','W'],'jake-roberts':['89','W'],'ricky-steamboat':['89','CW'],'drew-mcintyre':['0122','WT'],'kevin-owens':['12','W'],'samoa-joe':['0122','TWA'],'big-e':['12','W'],'jey-uso':['12','W'],'gunther':['2','W'],'liv-morgan':['12','W'],'shinsuke-nakamura':['12','W'],'finn-balor':['12','W'],'aj-lee':['1','W'],'chyna':['90','W'],'lita':['01','W'],'owen-hart':['89','W'],'curt-hennig':['89','WC'],'rick-rude':['89','WC'],'vader':['9','CW'],'scott-steiner':['90','CWT'],'rick-steiner':['89','CW'],'arn-anderson':['89','CW'],'tully-blanchard':['8','CW'],'barry-windham':['89','CW'],'magnum-t-a':['8','C'],'ron-simmons':['90','CWE'],'terry-funk':['89','CEW'],'davey-boy-smith':['89','W'],'dynamite-kid':['8','W'],'bam-bam-bigelow':['89','WEC'],'junkyard-dog':['8','W'],'paul-orndorff':['89','WC'],'bob-backlund':['8','W'],'harley-race':['8','CW'],'greg-valentine':['8','W'],'tito-santana':['8','W'],'hacksaw-jim-duggan':['89','WC'],'sgt-slaughter':['89','W'],'iron-sheik':['8','W'],'king-kong-bundy':['8','W'],'honky-tonk-man':['8','W'],'michael-hayes':['8','C'],'ricky-morton':['8','C'],'robert-gibson':['8','C'],'bobby-eaton':['89','C'],'stan-lane':['8','C'],'road-warrior-hawk':['89','CW'],'road-warrior-animal':['89','CW'],'nikita-koloff':['8','C'],'kerry-von-erich':['8','W'],'jerry-lawler':['89','W'],'ax':['8','W'],'smash':['89','W'],'rick-martel':['89','W'],'jim-neidhart':['89','W'],'marty-jannetty':['89','W'],'sid':['9','WC'],'yokozuna':['9','W'],'great-muta':['89','C'],'brian-pillman':['9','CEW'],'x-pac':['90','WC'],'goldust':['9012','WCA'],'ken-shamrock':['9','W'],'mark-henry':['9012','W'],'road-dogg':['90','WT'],'billy-gunn':['9012','WTA'],'christian':['9012','WTA'],'matt-hardy':['9012','WTA'],'bubba-ray-dudley':['9012','EWT'],'d-von-dudley':['901','EWT'],'dean-malenko':['9','ECW'],'ultimo-dragon':['90','CW'],'konnan':['9','CEW'],'raven':['90','ECWT'],'sabu':['90','ECWT'],'taz':['90','EW'],'tommy-dreamer':['9012','EWT'],'the-sandman':['90','ECW'],'shane-douglas':['90','ECWT'],'tajiri':['0','EW'],'rhyno':['901','EWT'],'masato-tanaka':['90','E'],'jbl':['90','W'],'william-regal':['9012','CW'],'umaga':['0','W'],'bobby-lashley':['0122','WTA'],'john-morrison':['012','WA'],'the-miz':['012','W'],'dolph-ziggler':['0122','WT'],'kofi-kingston':['012','W'],'xavier-woods':['12','W'],'sheamus':['012','W'],'claudio-castagnoli':['122','WA'],'rusev':['12','WA'],'braun-strowman':['12','W'],'ricochet':['12','WA'],'johnny-gargano':['12','W'],'tommaso-ciampa':['12','W'],'adam-cole':['122','WA'],'jimmy-uso':['12','W'],'matt-jackson':['12','A'],'nick-jackson':['12','A'],'dax-harwood':['12','WA'],'cash-wheeler':['12','WA'],'darby-allin':['2','A'],'orange-cassidy':['2','A'],'eddie-kingston':['2','A'],'konosuke-takeshita':['2','A'],'kazuchika-okada':['2','A'],'jack-perry':['2','A'],'malakai-black':['12','WA'],'rey-fenix':['12','AW'],'pac':['12','WA'],'penta':['12','AW'],'la-knight':['12','TW'],'bron-breakker':['2','W'],'jacob-fatu':['2','W'],'logan-paul':['2','W'],'dominik-mysterio':['2','W'],'damian-priest':['2','W'],'christopher-daniels':['0122','TA'],'jeff-jarrett':['90122','WCTA'],'abyss':['01','T'],'bobby-roode':['01','TW'],'james-storm':['01','T'],'alex-shelley':['012','TWA'],'chris-sabin':['012','TA'],'josh-alexander':['2','TA'],'rikishi':['90','W'],'wendi-richter':['8','W'],'sensational-sherri':['89','WC'],'alundra-blayze':['9','WC'],'bull-nakano':['9','WC'],'luna-vachon':['9','WE'],'sable':['9','W'],'ivory':['90','W'],'jacqueline':['90','WC'],'jazz':['90','EW'],'torrie-wilson':['0','CW'],'stacy-keibler':['0','CW'],'molly-holly':['90','CW'],'victoria':['01','WT'],'gail-kim':['01','WT'],'awesome-kong':['01','TW'],'mickie-james':['0122','WT'],'melina':['0','W'],'beth-phoenix':['01','W'],'michelle-mccool':['01','W'],'natalya':['012','W'],'candice-michelle':['0','W'],'eve-torres':['1','W'],'nikki-bella':['012','W'],'brie-bella':['012','W'],'paige':['12','WA'],'bayley':['12','W'],'asuka':['12','W'],'alexa-bliss':['12','W'],'nia-jax':['12','W'],'iyo-sky':['12','W'],'kairi-sane':['12','W'],'shayna-baszler':['12','W'],'ronda-rousey':['12','W'],'naomi':['12','WT'],'tiffany-stratton':['2','W'],'jade-cargill':['2','AW'],'chelsea-green':['122','TW'],'roxanne-perez':['2','W'],'stephanie-vaquer':['2','W'],'giulia':['2','W'],'jordynne-grace':['2','TW'],'taya-valkyrie':['12','TA'],'deonna-purrazzo':['2','TA'],'britt-baker':['2','A'],'thunder-rosa':['2','A'],'hikaru-shida':['2','A'],'jamie-hayter':['2','A'],'kris-statlander':['2','A'],'riho':['2','A'],'nyla-rose':['2','A'],'athena':['12','WA'],'willow-nightingale':['2','A'],'julia-hart':['2','A'],'ruby-soho':['12','WA'],'kelly-kelly':['01','W'],'dakota-kai':['12','W'],'zelina-vega':['12','W'],'lyra-valkyria':['2','W'],'carmella':['12','W'],'antonio-inoki':['8','J'],'jumbo-tsuruta':['8','J'],'genichiro-tenryu':['89','J'],'riki-choshu':['89','J'],'tatsumi-fujinami':['89','J'],'tiger-mask':['8','J'],'mitsuharu-misawa':['90','J'],'kenta-kobashi':['90','J'],'toshiaki-kawada':['90','J'],'akira-taue':['90','J'],'jushin-thunder-liger':['890','JC'],'shinya-hashimoto':['90','J'],'masahiro-chono':['90','JC'],'atsushi-onita':['9','J'],'hiroshi-tanahashi':['012','J'],'tetsuya-naito':['12','J'],'kota-ibushi':['12','J'],'jun-akiyama':['901','J'],'minoru-suzuki':['12','J'],'chigusa-nagayo':['8','J'],'lioness-asuka':['8','J'],'manami-toyota':['9','J'],'aja-kong':['9','J'],'akira-hokuto':['9','JC'],'meiko-satomura':['0123','J'],'mayu-iwatani':['12','J'],'utami-hayashishita':['2','J'],'kyoko-inoue':['9','J']};
+const AS_ERA={'hulk-hogan':['890','WCT'],'stone-cold-steve-austin':['90','WCE'],'the-rock':['901','W'],'john-cena':['012','W'],'roman-reigns':['12','W'],'cody-rhodes':['012','WA'],'the-undertaker':['9012','W'],'ric-flair':['89','CW'],'brock-lesnar':['0112','W'],'sting':['89012','CTWA'],'randy-savage':['89','WC'],'andre-the-giant':['8','W'],'goldberg':['90','WC'],'shawn-michaels':['8901','W'],'cm-punk':['0122','WA'],'mjf':['2','A'],'bret-hart':['89','WC'],'triple-h':['9012','W'],'ultimate-warrior':['89','W'],'becky-lynch':['12','W'],'seth-rollins':['12','W'],'randy-orton':['012','W'],'rhea-ripley':['12','W'],'will-ospreay':['12','A'],'trish-stratus':['01','W'],'kurt-angle':['01','WT'],'chris-jericho':['9012','CWA'],'jon-moxley':['12','WA'],'aj-styles':['012','TWA'],'kenny-omega':['12','A'],'bryan-danielson':['0122','WA'],'hangman-adam-page':['2','A'],'eddie-guerrero':['90','CEW'],'rey-mysterio':['9012','CEW'],'mick-foley':['90','CEW'],'edge':['9012','WA'],'batista':['01','W'],'jeff-hardy':['9012','WT'],'dusty-rhodes':['8','C'],'sami-zayn':['12','W'],'kevin-nash':['90','WC'],'scott-hall':['90','WC'],'roddy-piper':['89','WC'],'rob-van-dam':['9012','EWT'],'bray-wyatt':['12','W'],'swerve-strickland':['2','A'],'mercedes-mone':['12','WA'],'charlotte-flair':['12','W'],'bianca-belair':['12','W'],'toni-storm':['12','WA'],'booker-t':['90','CW'],'diamond-dallas-page':['90','CW'],'big-show':['9012','CWA'],'kane':['9012','W'],'lex-luger':['89','CW'],'ted-dibiase':['8','W'],'jake-roberts':['89','W'],'ricky-steamboat':['89','CW'],'drew-mcintyre':['0122','WT'],'kevin-owens':['12','W'],'samoa-joe':['0122','TWA'],'big-e':['12','W'],'jey-uso':['12','W'],'gunther':['2','W'],'liv-morgan':['12','W'],'shinsuke-nakamura':['12','W'],'finn-balor':['12','W'],'aj-lee':['1','W'],'chyna':['90','W'],'lita':['01','W'],'owen-hart':['89','W'],'curt-hennig':['89','WC'],'rick-rude':['89','WC'],'vader':['9','CW'],'scott-steiner':['90','CWT'],'rick-steiner':['89','CW'],'arn-anderson':['89','CW'],'tully-blanchard':['8','CW'],'barry-windham':['89','CW'],'magnum-t-a':['8','C'],'ron-simmons':['90','CWE'],'terry-funk':['89','CEW'],'davey-boy-smith':['89','W'],'dynamite-kid':['8','W'],'bam-bam-bigelow':['89','WEC'],'junkyard-dog':['8','W'],'paul-orndorff':['89','WC'],'bob-backlund':['8','W'],'harley-race':['8','CW'],'greg-valentine':['8','W'],'tito-santana':['8','W'],'hacksaw-jim-duggan':['89','WC'],'sgt-slaughter':['89','W'],'iron-sheik':['8','W'],'king-kong-bundy':['8','W'],'honky-tonk-man':['8','W'],'ricky-morton':['8','C'],'robert-gibson':['8','C'],'bobby-eaton':['89','C'],'road-warrior-hawk':['89','CW'],'road-warrior-animal':['89','CW'],'nikita-koloff':['8','C'],'kerry-von-erich':['8','W'],'jerry-lawler':['89','W'],'ax':['8','W'],'smash':['89','W'],'rick-martel':['89','W'],'jim-neidhart':['89','W'],'marty-jannetty':['89','W'],'sid':['9','WC'],'yokozuna':['9','W'],'great-muta':['89','C'],'brian-pillman':['9','CEW'],'x-pac':['90','WC'],'goldust':['9012','WCA'],'ken-shamrock':['9','W'],'mark-henry':['9012','W'],'road-dogg':['90','WT'],'billy-gunn':['9012','WTA'],'christian':['9012','WTA'],'matt-hardy':['9012','WTA'],'bubba-ray-dudley':['9012','EWT'],'d-von-dudley':['901','EWT'],'dean-malenko':['9','ECW'],'ultimo-dragon':['90','CW'],'konnan':['9','CEW'],'raven':['90','ECWT'],'sabu':['90','ECWT'],'taz':['90','EW'],'tommy-dreamer':['9012','EWT'],'the-sandman':['90','ECW'],'shane-douglas':['90','ECWT'],'tajiri':['0','EW'],'rhyno':['901','EWT'],'masato-tanaka':['90','E'],'jbl':['90','W'],'william-regal':['9012','CW'],'umaga':['0','W'],'bobby-lashley':['0122','WTA'],'john-morrison':['012','WA'],'the-miz':['012','W'],'dolph-ziggler':['0122','WT'],'kofi-kingston':['012','W'],'xavier-woods':['12','W'],'sheamus':['012','W'],'claudio-castagnoli':['122','WA'],'rusev':['12','WA'],'braun-strowman':['12','W'],'ricochet':['12','WA'],'johnny-gargano':['12','W'],'tommaso-ciampa':['12','W'],'adam-cole':['122','WA'],'jimmy-uso':['12','W'],'matt-jackson':['12','A'],'nick-jackson':['12','A'],'dax-harwood':['12','WA'],'cash-wheeler':['12','WA'],'darby-allin':['2','A'],'orange-cassidy':['2','A'],'eddie-kingston':['2','A'],'konosuke-takeshita':['2','A'],'kazuchika-okada':['2','A'],'jack-perry':['2','A'],'malakai-black':['12','WA'],'rey-fenix':['12','AW'],'pac':['12','WA'],'penta':['12','AW'],'la-knight':['12','TW'],'bron-breakker':['2','W'],'jacob-fatu':['2','W'],'logan-paul':['2','W'],'dominik-mysterio':['2','W'],'damian-priest':['2','W'],'christopher-daniels':['0122','TA'],'jeff-jarrett':['90122','WCTA'],'abyss':['01','T'],'bobby-roode':['01','TW'],'james-storm':['01','T'],'alex-shelley':['012','TWA'],'chris-sabin':['012','TA'],'josh-alexander':['2','TA'],'rikishi':['90','W'],'wendi-richter':['8','W'],'sensational-sherri':['89','WC'],'alundra-blayze':['9','WC'],'bull-nakano':['9','WC'],'luna-vachon':['9','WE'],'sable':['9','W'],'ivory':['90','W'],'jacqueline':['90','WC'],'jazz':['90','EW'],'torrie-wilson':['0','CW'],'stacy-keibler':['0','CW'],'molly-holly':['90','CW'],'victoria':['01','WT'],'gail-kim':['01','WT'],'awesome-kong':['01','TW'],'mickie-james':['0122','WT'],'melina':['0','W'],'beth-phoenix':['01','W'],'michelle-mccool':['01','W'],'natalya':['012','W'],'candice-michelle':['0','W'],'eve-torres':['1','W'],'nikki-bella':['012','W'],'brie-bella':['012','W'],'paige':['12','WA'],'bayley':['12','W'],'asuka':['12','W'],'alexa-bliss':['12','W'],'nia-jax':['12','W'],'iyo-sky':['12','W'],'kairi-sane':['12','W'],'ronda-rousey':['12','W'],'naomi':['12','WT'],'tiffany-stratton':['2','W'],'jade-cargill':['2','AW'],'chelsea-green':['122','TW'],'roxanne-perez':['2','W'],'stephanie-vaquer':['2','W'],'giulia':['2','W'],'jordynne-grace':['2','TW'],'taya-valkyrie':['12','TA'],'deonna-purrazzo':['2','TA'],'britt-baker':['2','A'],'thunder-rosa':['2','A'],'hikaru-shida':['2','A'],'jamie-hayter':['2','A'],'kris-statlander':['2','A'],'riho':['2','A'],'athena':['12','WA'],'willow-nightingale':['2','A'],'julia-hart':['2','A'],'ruby-soho':['12','WA'],'kelly-kelly':['01','W'],'lyra-valkyria':['2','W'],'antonio-inoki':['8','J'],'jumbo-tsuruta':['8','J'],'genichiro-tenryu':['89','J'],'riki-choshu':['89','J'],'tatsumi-fujinami':['89','J'],'tiger-mask':['8','J'],'mitsuharu-misawa':['90','J'],'kenta-kobashi':['90','J'],'toshiaki-kawada':['90','J'],'akira-taue':['90','J'],'jushin-thunder-liger':['890','JC'],'shinya-hashimoto':['90','J'],'masahiro-chono':['90','JC'],'atsushi-onita':['9','J'],'hiroshi-tanahashi':['012','J'],'tetsuya-naito':['12','J'],'kota-ibushi':['12','J'],'jun-akiyama':['901','J'],'minoru-suzuki':['12','J'],'chigusa-nagayo':['8','J'],'lioness-asuka':['8','J'],'manami-toyota':['9','J'],'aja-kong':['9','J'],'akira-hokuto':['9','JC'],'meiko-satomura':['0123','J'],'mayu-iwatani':['12','J'],'utami-hayashishita':['2','J'],'kyoko-inoue':['9','J']};
 /* classic teams and factions (TEAMS format) */
 const AS_TEAMS=[
 ['The Four Horsemen','faction',['ric-flair','arn-anderson','tully-blanchard','barry-windham']],
@@ -1107,14 +1075,12 @@ const AS_TEAMS=[
 ['The Bloodline','faction',['roman-reigns','jey-uso','jimmy-uso','jacob-fatu','sami-zayn']],
 ['The New Day','faction',['kofi-kingston','xavier-woods','big-e']],
 ['The Elite','faction',['kenny-omega','matt-jackson','nick-jackson','hangman-adam-page']],
-['Harlem Heat','team',['booker-t','stevie-ray']],
 ['Road Warriors','team',['road-warrior-hawk','road-warrior-animal']],
 ['Hart Foundation','team',['bret-hart','jim-neidhart']],
 ['British Bulldogs','team',['davey-boy-smith','dynamite-kid']],
 ['The Rockers','team',['shawn-michaels','marty-jannetty']],
 ['Demolition','team',['ax','smash']],
 ['Steiner Brothers','team',['rick-steiner','scott-steiner']],
-['Midnight Express','team',['bobby-eaton','stan-lane']],
 ['Rock \'n\' Roll Express','team',['ricky-morton','robert-gibson']],
 ['The Outsiders','team',['kevin-nash','scott-hall']],
 ['New Age Outlaws','team',['road-dogg','billy-gunn']],

@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v566';
+const APP_VERSION='v567';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -886,12 +886,24 @@ function saveImg(){const cur=IMG;(IMGREADY||Promise.resolve()).then(async()=>{
  return true}
 const SCOL={fl:['#3d93cc','#0b1e2e'],te:['#8a76cc','#1a1433'],br:['#c95a4c','#2c0f0d'],pw:['#cc8d3e','#2e1b08'],sh:['#c35ba5','#2c1027']};
 function initials(n){return n.normalize('NFD').replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).map(x=>x[0]).join('').slice(0,2).toUpperCase()}
-function portrait(w){if(IMG[w.id])return `<img src="${IMG[w.id]}" data-ph="${w.id}" alt="">`;if(w.pid&&IMG[w.pid])return `<img src="${IMG[w.pid]}" alt="">`;const rp=repoPhoto(w);if(rp)return `<img src="${rp}" alt="" loading="lazy">`;const sw=w.st==='pw'?42:w.st==='fl'?30:35;const f=w.g==='F';
+/* v567: era photos. A wrestler who's in both the 2026 roster and All Stars can have a second photo for All Stars, saved as
+   IMG['as:'+id]. In an All Stars game, photos added for those wrestlers go there, and the card shows it if there is one,
+   otherwise their 2026 photo. 2026 games never see it. Wrestlers who only exist in All Stars keep one photo, under their id. */
+let PH26=null;
+function ph26(){if(PH26)return PH26;PH26=new Set();try{RAW.trim().split('\n').forEach(l=>PH26.add(slug(l.trim().split('|')[0])))}catch(e){}try{WWE_RAW.trim().split('\n').forEach(l=>PH26.add(slug(l.trim().split('|')[0])))}catch(e){}return PH26}
+const phAS=()=>typeof asOn==='function'&&!!asOn();
+const phShared=w=>!!w&&(!!w.pid||ph26().has(w.id));
+/* where a new photo for this wrestler is saved */
+function phWrite(id){const w=S&&S.w&&S.w[id];return phAS()&&phShared(w)?'as:'+id:id}
+/* which saved photo this wrestler's card shows */
+function phKey(w){if(!w)return null;if(phAS()&&IMG['as:'+w.id])return 'as:'+w.id;if(IMG[w.id])return w.id;if(w.pid&&IMG[w.pid])return w.pid;return null}
+const phEra=w=>!!w&&phAS()&&phShared(w)&&!IMG['as:'+w.id]&&!!phKey(w);/* All Stars, still showing their 2026 photo */
+function portrait(w){const pk=phKey(w);if(pk)return `<img src="${IMG[pk]}" data-ph="${w.id}" alt="">`;const rp=repoPhoto(w);if(rp)return `<img src="${rp}" alt="" loading="lazy">`;const sw=w.st==='pw'?42:w.st==='fl'?30:35;const f=w.g==='F';
  return `<svg viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice"><text x="60" y="64" text-anchor="middle" font-family="Impact,Arial Black,sans-serif" font-size="60" fill="#f3d77a" fill-opacity=".2">${initials(w.name)}</text><g fill="#2b2b30" fill-opacity=".95" stroke="#f3d77a" stroke-opacity=".35" stroke-width="1">${f?'<path d="M60 52c-17 0-25 13-25 28 0 12-3 22-7 32h64c-4-10-7-20-7-32 0-15-8-28-25-28z"/>':''}<circle cx="60" cy="${f?77:75}" r="${f?17:19}"/><path d="M${60-sw} 162C${60-sw} 120 ${60-sw*.55} 102 60 101C${60+sw*.55} 102 ${60+sw} 120 ${60+sw} 162Z"/></g></svg>`}
 let REPO={};
 function repoKey(w){return slug(w.name)}
 function repoPhoto(w){return REPO[repoKey(w)]||null}
-const hasPhoto=w=>!!(IMG[w.id]||w.pid&&IMG[w.pid]||repoPhoto(w));
+const hasPhoto=w=>!!(phKey(w)||repoPhoto(w));
 function loadRepoPhotos(){if(typeof fetch==='undefined')return;fetch('photos/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(m=>{const files=(m&&m.photos)||m||{};const map={};
  const ws=S?Object.values(S.w):[];
  Object.entries(files).forEach(([k,f])=>{if(typeof f!=='string')return;map[k]='photos/'+f;if(ws.length&&!ws.some(w=>repoKey(w)===k)){const w=matchFile(k);if(w&&!map[repoKey(w)])map[repoKey(w)]='photos/'+f}});
@@ -922,7 +934,7 @@ function fileToPhoto0(f,isUrl){return new Promise((res,rej)=>{const img=new Imag
  img.onload=()=>{const [W,H]=typeof cutWork==='function'?cutWork():[480,640],c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingQuality='high';photoFit(x,img,img.width,img.height,W,H);if(!isUrl)URL.revokeObjectURL(u);try{res(photoURL(c))}catch(e){rej(e)}};
  img.onerror=()=>{if(!isUrl)URL.revokeObjectURL(u);rej()};img.src=u})}
 function addPhoto(id){const i=fileInput();i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;
- try{const old=IMG[id];IMG[id]=await cutIn(await fileToPhoto(f),id);if(!saveImg()){if(old)IMG[id]=old;else delete IMG[id]}}catch(e){toast("That image couldn't be opened.")}showW(id);render()};i.click()}
+ try{const pk=phWrite(id),old=IMG[pk];IMG[pk]=await cutIn(await fileToPhoto(f),pk);if(!saveImg()){if(old)IMG[pk]=old;else delete IMG[pk]}}catch(e){toast("That image couldn't be opened.")}showW(id);render()};i.click()}
 /* ---------- Photo Studio ---------- */
 let UNQ=[];
 function matchFile(name){const f='-'+slug(name.replace(/\.[^.]+$/,'').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/[_+.]/g,' '))+'-';let best=null,bl=0;
@@ -935,23 +947,23 @@ function matchFile(name){const f='-'+slug(name.replace(/\.[^.]+$/,'').replace(/(
  return hits.length===1?hits[0]:null}
 function bulkPhotos(){const i=fileInput();i.accept='image/*';i.multiple=true;i.onchange=async()=>{const fs=[...i.files];if(!fs.length)return;
  openModal(`<div class="h mhd">Importing…</div><p class="muted">Processing ${fs.length} photo${fs.length>1?'s':''}.</p>`);let ok=0,bad=0;UNQ=[];const backup=Object.assign({},IMG);
- for(const f of fs){let url;try{url=await fileToPhoto(f)}catch(e){bad++;continue}const w=matchFile(f.name);if(w){IMG[w.id]=await cutIn(url,w.id);ok++}else UNQ.push({name:f.name,url})}
+ for(const f of fs){let url;try{url=await fileToPhoto(f)}catch(e){bad++;continue}const w=matchFile(f.name);if(w){const pk=phWrite(w.id);IMG[pk]=await cutIn(url,pk);ok++}else UNQ.push({name:f.name,url})}
  if(!saveImg()){IMG=backup;return openModal(`<div class="h mhd">Storage full</div><p class="muted">Your device ran out of space for photos. Try importing fewer at a time.</p><button class="btn" onclick="openStudio()">Back to Photo Studio</button>`)}
  render();toast(`${ok} photo${ok===1?'':'s'} matched${bad?` · ${bad} unreadable`:''}`);if(UNQ.length)renderUnq();else openStudio()};i.click()}
 function renderUnq(){const u=UNQ[0];if(!u)return openStudio();
  openModal(`<div class="h mhd">Who is this?</div><p class="muted">${UNQ.length} photo${UNQ.length>1?'s':''} couldn't be matched by filename.</p><div class="wd-top"><div class="wd-pic"><img src="${u.url}" alt=""></div><div style="min-width:0"><div class="muted tiny">File</div><div style="overflow-wrap:anywhere;font-weight:700">${esc(u.name)}</div></div></div>
  <button class="btn" onclick="assignUnq()">Assign to a wrestler</button><button class="btn sec" onclick="UNQ.shift();renderUnq()">Skip this photo</button><button class="btn ghost" onclick="UNQ=[];openStudio()">Skip all</button>`)}
 function assignUnq(){openPicker({title:'Who is this?',sort:'nophoto',pool:()=>Object.values(S.w).sort((a,b)=>hasPhoto(a)-hasPhoto(b)),info:w=>hasPhoto(w)?'Has photo — replace':(w.own==='p'?'Yours':w.own==='ai'?'Rival':'Free agent'),
- onPick:async id=>{if(id){const u=UNQ.shift();IMG[id]=await cutIn(u.url,id);saveImg();render()}renderUnq()},back:renderUnq})}
+ onPick:async id=>{if(id){const u=UNQ.shift();const pk=phWrite(id);IMG[pk]=await cutIn(u.url,pk);saveImg();render()}renderUnq()},back:renderUnq})}
 let SF='missing';
-function openStudio(){const all=Object.values(S.w);const have=all.filter(hasPhoto).length;let l=all.filter(w=>SF==='all'||(SF==='missing'?!hasPhoto(w):w.own==='p'&&!hasPhoto(w)));l.sort((a,b)=>b.pop-a.pop);
+function openStudio(){const all=Object.values(S.w);const have=all.filter(hasPhoto).length;if(SF==='era'&&!phAS())SF='missing';let l=all.filter(w=>SF==='all'||(SF==='era'?phEra(w):SF==='missing'?!hasPhoto(w):w.own==='p'&&!hasPhoto(w)));l.sort((a,b)=>b.pop-a.pop);
  openModal(`<div class="h mhd">Photo Studio</div><div class="row sb"><span class="muted">${have} of ${all.length} wrestlers have photos</span><b class="gold">${Math.round(have/all.length*100)}%</b></div><div class="bar"><i style="width:${have/all.length*100}%"></i></div>
- <button class="btn mt" onclick="openQuick('missing')">⚡ Quick photo mode</button><p class="muted tiny" style="margin:6px 0 0">Search, copy, paste — it jumps to the next wrestler. ${IOS?'Search opens in Safari: touch and hold the wrestler and choose <b>Copy Subject</b> to cut out the background. ':''}<b>WWE</b> does just them, <b>Everyone</b> replaces existing photos.</p>
+ <button class="btn mt" onclick="openQuick('missing')">⚡ Quick photo mode</button><p class="muted tiny" style="margin:6px 0 0">Search, copy, paste — it jumps to the next wrestler. ${IOS?'Search opens in Safari: touch and hold the wrestler and choose <b>Copy Subject</b> to cut out the background. ':''}${phAS()?'<b>2026 photos</b> runs through wrestlers still showing their modern photo, to give them an All Stars one':'<b>WWE</b> does just them'}, <b>Everyone</b> replaces existing photos.</p>
  <button class="btn sec mt" onclick="bulkPhotos()">📷 Bulk import photos</button>${typeof cutCard==='function'?cutCard():''}
  <details class="card mt"><summary class="h small" style="margin:0">How bulk import works</summary><p>Name files after wrestlers (<b>will-ospreay.jpg</b>, <b>Mercedes Mone.png</b>), select them all, and each is matched and cropped. Tap a card to assign any it misses.</p><p>Use <b>🔍 Find</b> below to open an image search for a wrestler, save the picture to your phone with their name, and repeat. Then import them all in one go.</p><p><b>Shared photos:</b> drop pictures named after each wrestler into the <b>photos</b> folder of the game's GitHub repo. They're cropped automatically and show up on every device and every new save — no importing, and they don't use up this device's storage. A photo added here in the game always takes priority.</p></details>
  <div class="row"><button class="btn sec" onclick="exportPhotos()">Export photo pack</button><button class="btn sec" onclick="importPhotos()">Import photo pack</button></div>
- <div class="h small mt">Checklist</div><div class="chips">${[['missing','Missing'],['mine','My roster · missing'],['all','Everyone']].map(([k,n])=>`<button class="chip ${SF===k?'on':''}" onclick="SF='${k}';openStudio()">${n}</button>`).join('')}</div>
- <div class="mt">${l.length?l.map(w=>`<div class="prow">${face(w)}<div class="wl"><div class="wn">${esc(w.name)}</div><div class="muted tiny">${w.own==='p'?'Your roster':w.own==='ai'?esc(S.rival):'Free agent'}${IMG[w.id]?' · ✅ Has photo':repoPhoto(w)?' · ✅ Shared photo':''}</div></div>${w.rookie?'':`<a class="mini" href="${photoSearch(w)}" target="_blank" rel="noopener">🔍 Find</a>`}<button class="mini" onclick="studioAdd('${w.id}')">📷</button></div>`).join(''):'<p class="muted center">Everyone here has a photo. 🎉</p>'}</div>
+ <div class="h small mt">Checklist</div><div class="chips">${[['missing','Missing']].concat(phAS()?[['era','Using a 2026 photo']]:[],[['mine','My roster · missing'],['all','Everyone']]).map(([k,n])=>`<button class="chip ${SF===k?'on':''}" onclick="SF='${k}';openStudio()">${n}</button>`).join('')}</div>
+ <div class="mt">${l.length?l.map(w=>`<div class="prow">${face(w)}<div class="wl"><div class="wn">${esc(w.name)}</div><div class="muted tiny">${w.own==='p'?'Your roster':w.own==='ai'?esc(S.rival):'Free agent'}${phEra(w)?' · 2026 photo':phAS()&&IMG['as:'+w.id]?' · ✅ All Stars photo':phKey(w)?' · ✅ Has photo':repoPhoto(w)?' · ✅ Shared photo':''}</div></div>${w.rookie?'':`<a class="mini" href="${photoSearch(w)}" target="_blank" rel="noopener">🔍 Find</a>`}<button class="mini" onclick="studioAdd('${w.id}')">📷</button></div>`).join(''):(SF==='era'?'<p class="muted center">Every All Stars card has its own photo. 🎉</p>':'<p class="muted center">Everyone here has a photo. 🎉</p>')}</div>
  <button class="btn ghost" onclick="closeModal()">Close</button>`,true)}
 async function clipImage(){
  if(!navigator.clipboard||!navigator.clipboard.read)throw 'unsupported';
@@ -959,7 +971,7 @@ async function clipImage(){
  for(const it of items){const t=it.types.find(x=>x.startsWith('image/'));if(t)return {blob:await it.getType(t)}}
  for(const it of items){if(it.types.includes('text/plain')){const tx=(await (await it.getType('text/plain')).text()).trim();if(/^https?:\/\/\S+$/.test(tx))return {url:tx}}}
  return {}}
-async function setPhotoFrom(id,src){const old=IMG[id];const url=await cutIn(src.blob?await fileToPhoto(src.blob):await fileToPhoto(src.url,true),id);IMG[id]=url;if(!saveImg()){if(old)IMG[id]=old;else delete IMG[id];return false}render();return true}
+async function setPhotoFrom(id,src){const pk=phWrite(id),old=IMG[pk];const url=await cutIn(src.blob?await fileToPhoto(src.blob):await fileToPhoto(src.url,true),pk);IMG[pk]=url;if(!saveImg()){if(old)IMG[pk]=old;else delete IMG[pk];return false}render();return true}
 async function pastePhoto(id,after){let src;try{src=await clipImage()}catch(e){toast(e==='unsupported'?"Pasting isn't supported in this browser — use Add photo instead.":'Allow paste to use the copied picture.');return}
  if(!src.blob&&!src.url)return toast('No picture copied. Long-press an image and choose Copy.');
  try{if(await setPhotoFrom(id,src)){toast(`📸 Photo added for ${S.w[id].name}.`);if(after)after(true)}}
@@ -973,13 +985,13 @@ const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='M
 function iosVer(){const m=navigator.userAgent.match(/OS (\d+)_/)||navigator.userAgent.match(/Version\/(\d+)/);return m?+m[1]:0}
 function outLink(u){return IOS&&navigator.standalone&&iosVer()>=17?'x-safari-'+u:u}
 let QM='missing';
-function openQuick(mode){QM=mode||QM;const l=Object.values(S.w).filter(w=>QM==='all'?true:QM==='mine'?w.own==='p':QM==='wwe'?isWWE(w)&&!hasPhoto(w):!hasPhoto(w)).sort((a,b)=>((b.own==='p')-(a.own==='p'))||b.pop-a.pop);
- if(!l.length){if(QM==='missing'||QM==='wwe')return toast(QM==='wwe'?'Every WWE wrestler has a photo! 🎉':'Everyone has a photo! 🎉');return toast('Nobody to show.')}QP={ids:l.map(w=>w.id),i:0,done:0,mode:QM};renderQuick()}
-function renderQuick(){if(!QP)return;while(QP.i<QP.ids.length&&(!S.w[QP.ids[QP.i]]||((QP.mode==='missing'||QP.mode==='wwe')&&hasPhoto(S.w[QP.ids[QP.i]]))))QP.i++;
+function openQuick(mode){QM=mode||QM;const l=Object.values(S.w).filter(w=>QM==='all'?true:QM==='mine'?w.own==='p':QM==='era'?phEra(w):QM==='wwe'?isWWE(w)&&!hasPhoto(w):!hasPhoto(w)).sort((a,b)=>((b.own==='p')-(a.own==='p'))||b.pop-a.pop);
+ if(!l.length){if(QM==='era')return toast('Every All Stars card has its own photo! 🎉');if(QM==='missing'||QM==='wwe')return toast(QM==='wwe'?'Every WWE wrestler has a photo! 🎉':'Everyone has a photo! 🎉');return toast('Nobody to show.')}QP={ids:l.map(w=>w.id),i:0,done:0,mode:QM};renderQuick()}
+function renderQuick(){if(!QP)return;while(QP.i<QP.ids.length&&(!S.w[QP.ids[QP.i]]||((QP.mode==='missing'||QP.mode==='wwe')&&hasPhoto(S.w[QP.ids[QP.i]]))||(QP.mode==='era'&&!phEra(S.w[QP.ids[QP.i]]))))QP.i++;
  if(QP.i>=QP.ids.length){const d=QP.done;QP=null;openStudio();toast(`All done — ${d} photo${d===1?'':'s'} added.`);return}
  const w=S.w[QP.ids[QP.i]];const left=QP.ids.length-QP.i;
  openModal(`<div class="row sb"><div class="h mhd" style="margin:0">Quick photos</div><span class="muted">${left} to go${QP.done?` · ${QP.done} added`:''}</span></div>
- <div class="chips mt">${[['missing','Missing photos'],['wwe','WWE'],['mine','My roster'],['all','Everyone']].map(([k,n])=>`<button class="chip ${QP.mode===k?'on':''}" onclick="openQuick('${k}')">${n}</button>`).join('')}</div>${hasPhoto(w)?'<div class="muted tiny" style="margin-top:6px">Has a photo — pasting replaces it.</div>':''}
+ <div class="chips mt">${[['missing','Missing photos']].concat(phAS()?[['era','2026 photos']]:[['wwe','WWE']],[['mine','My roster'],['all','Everyone']]).map(([k,n])=>`<button class="chip ${QP.mode===k?'on':''}" onclick="openQuick('${k}')">${n}</button>`).join('')}</div>${phEra(w)?'<div class="muted tiny" style="margin-top:6px">Showing their 2026 photo — pasting adds an All Stars one (the 2026 photo stays for 2026 games).</div>':hasPhoto(w)?'<div class="muted tiny" style="margin-top:6px">Has a photo — pasting replaces it.</div>':''}
  <div class="bar mt"><i style="width:${QP.i/QP.ids.length*100}%"></i></div>
  <div class="qp"><div class="wd-pic">${portrait(w)}</div><div style="min-width:0"><div class="h wd-n">${esc(w.name)}</div><div class="muted">${w.own==='p'?'Your roster':w.own==='ai'?esc(S.rival):'Free agent'} · ${esc(fgWord(w))}</div>
  <ol class="qsteps">${IOS?`<li>Tap <b>Search</b> to look them up in Safari</li><li>Touch and hold the wrestler → <b>Copy Subject</b> (iOS cuts out the background)</li><li>Come back here and tap <b>Paste</b></li>`:`<li>Tap <b>Search</b> to look them up</li><li>Long-press a picture → <b>Copy</b></li><li>Come back and tap <b>Paste</b></li>`}</ol></div></div>
@@ -989,13 +1001,13 @@ function renderQuick(){if(!QP)return;while(QP.i<QP.ids.length&&(!S.w[QP.ids[QP.i
 function quickOk(){QP.done++;QP.i++;renderQuick()}
 function quickPaste(){if(!QP)return;pastePhoto(QP.ids[QP.i],quickOk)}
 function quickFile(){const id=QP.ids[QP.i];const i=fileInput();i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{if(await setPhotoFrom(id,{blob:f})){toast(`📸 Photo added for ${S.w[id].name}.`);quickOk()}}catch(e){toast("That image couldn't be opened.")}};i.click()}
-function studioAdd(id){const i=fileInput();i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{const old=IMG[id];IMG[id]=await cutIn(await fileToPhoto(f),id);if(!saveImg()){if(old)IMG[id]=old;else delete IMG[id]}else toast(`Photo added for ${S.w[id].name}.`)}catch(e){toast("That image couldn't be opened.")}render();openStudio()};i.click()}
+function studioAdd(id){const i=fileInput();i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{const pk=phWrite(id),old=IMG[pk];IMG[pk]=await cutIn(await fileToPhoto(f),pk);if(!saveImg()){if(old)IMG[pk]=old;else delete IMG[pk]}else toast(`Photo added for ${S.w[id].name}.`)}catch(e){toast("That image couldn't be opened.")}render();openStudio()};i.click()}
 function exportPhotos(){const n=Object.keys(IMG).filter(k=>!k.startsWith('cut:')).length;/* v562: kept cut-outs travel with the pack but aren't counted */if(!n)return toast('No photos to export yet.');const names={};Object.keys(IMG).forEach(id=>{if(S.w[id])names[id]=S.w[id].name});
  const blob=new Blob([JSON.stringify({type:'all-elite-gm-photos',v:1,names,img:IMG})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`tksim-photos-${n}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast(`Exported ${n} photos.`)}
 function importPhotos(){const i=fileInput();i.accept='.json,application/json';i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);const src=d.img||d.__img;if(!src)throw 0;
- const backup=Object.assign({},IMG);let n=0;for(const id in src){let tid=S.w[id]||(id.startsWith('cut:')&&S.w[id.slice(4)])?id:null;if(!tid&&d.names&&d.names[id]){const w=Object.values(S.w).find(x=>x.name===d.names[id])||Object.values(S.w).find(x=>x.aka===d.names[id]);if(w)tid=w.id}if(tid&&typeof src[id]==='string'&&src[id].startsWith('data:image/')){IMG[tid]=src[id];if(!tid.startsWith('cut:'))n++}}
+ const backup=Object.assign({},IMG);let n=0;for(const id in src){let tid=S.w[id]||S.w[id.replace(/^cut:/,'').replace(/^as:/,'')]?id:null;if(!tid&&d.names&&d.names[id]){const w=Object.values(S.w).find(x=>x.name===d.names[id])||Object.values(S.w).find(x=>x.aka===d.names[id]);if(w)tid=w.id}if(tid&&typeof src[id]==='string'&&src[id].startsWith('data:image/')){IMG[tid]=src[id];if(!tid.startsWith('cut:'))n++}}
  if(!saveImg()){IMG=backup;return toast('Not enough storage for that pack.')}render();toast(`Imported ${n} photos.`);openStudio()}catch(e){toast("That file isn't a photo pack.")}};r.readAsText(f)};i.click()}
-function delPhoto(id){delete IMG[id];saveImg();showW(id);render()}
+function delPhoto(id){delete IMG[phWrite(id)];saveImg();showW(id);render()}
 function mkW(line){const [n,g,st,al,r,m,p,pt]=line.split('|');const ring=+r,mic=+m,pop=+p;/* v358: the old 8th column (potential) is ignored */
  const o={id:slug(n),name:n,g,st,al,ring,mic,pop,own:null,fat:0,inj:0,mor:70,con:0,mom:0,w:0,l:0,last:0,rookie:false,pop0:pop};o.dur=durFor(o);return o}
 function makeRookie(name,g,st,al,tier){const T=TIERS[tier]||TIERS.prospect;const pop=RI(5,12);
