@@ -110,6 +110,7 @@ builds on a virtual clock, clicking through the game and comparing every element
 | `arcs.js` | Wrestler arcs: board, stops, payoffs, held stories (v426+) |
 | `rivalstory.js` | The offline rival's arcs and promises (v492) |
 | `xrfeed.js` | X Redditino's timeline after the reveal (v505) |
+| `era90.js` | All Stars' 80s/90s skin (v560): `html.as90` swaps `--cardbg` to the laser grid (`card-bg-80s.jpg`) and the board images (`netboard90*`, `netexecs90*`); `XR90` = Fax Hotlineo's 1-900 hotline calls, read by xrfeed.js through `xrSk()`; `cardBgFor` picks the backdrop cut.js bakes into photos. Card backgrounds everywhere use `var(--cardbg)`, never `url(card-bg.jpg)` |
 | `quarters.js` | Quarter-hour ratings — the reveal's scoreboard (v462) |
 | `ppvtheme.js` | Each PPV's own reveal stage (v506) |
 | `budget.js` | The budget: only buy what's in the bank, network advances (v501) |

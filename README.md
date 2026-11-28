@@ -84,6 +84,7 @@ Now and then a countdown clock appears during a solo promo. Three weeks later a 
 ## All Stars
 - **Pick a roster on New game.** **2026** is today's AEW and WWE. **All Stars** is 272 of the biggest names from WWE/WWF, WCW, ECW, TNA and AEW, the 80s to today — 193 men and 79 women, each at their peak (Hulkamania Hogan, Attitude Era Austin, the Rated-R Superstar).
 - **One draft pool.** Everyone is drafted and signed the same way, and the draft budget is set from the whole roster.
+- **It's the 90s.** Cards sit on an 80s laser grid. Your Head of PR is Fax Hotlineo, and after every show he reads you the calls to the 1-900 hotline. The network's board phones in from the boardroom.
 - **Legends don't age.** Nobody in All Stars retires or loses a step to Father Time.
 - **Classic teams and factions** come together when you sign them: the Four Horsemen, the nWo, DX, the Road Warriors, the Hardys, the Dudleys, the Young Bucks and more.
 - **ROH is the future.** The real talent on the ROH board is today's AEW and WWE stars who didn't make the All Stars cut, earlier in their careers: greener in the ring and on the mic, and not famous yet. Sign them, grow them and call them up.

@@ -89,10 +89,13 @@ async function cutOut(sub,opt){opt=opt||{};const W=sub.width,H=sub.height,n=W*H;
  sx.putImageData(img,0,0)}
 /* v176: the backdrop is AEW's own black-and-gold card art (card-bg.jpg), the same one behind every card slot.
    The old per-style gradient stays only as a fallback if the image can't load. */
-let BG=null,BGP=null;
-function bgReady(){if(BG)return Promise.resolve(BG);if(!BGP)BGP=new Promise(res=>{const im=new Image();im.onload=()=>{BG=im;res(im)};im.onerror=()=>{BGP=null;res(null)};im.src='card-bg.jpg'});return BGP}
+/* v560: a legend who only exists in All Stars gets the 80s laser grid instead (era90.js cardBgFor); a photo shared with the
+   2026 roster keeps the gold one, since the same photo shows in both. */
+let BG=null;const BGS={},BGP={};
+const bgSrc=w=>typeof window.cardBgFor==='function'&&window.cardBgFor(w)||'card-bg.jpg';
+function bgReady(w){const src=bgSrc(w);if(BGS[src])return Promise.resolve(BG=BGS[src]);if(!BGP[src])BGP[src]=new Promise(res=>{const im=new Image();im.onload=()=>{BGS[src]=im;res(im)};im.onerror=()=>{BGP[src]=null;res(null)};im.src=src});return BGP[src].then(im=>(BG=im||BGS['card-bg.jpg']||null))}
 bgReady();
-function backdrop(x,W,H,w){if(BG){const iw=BG.naturalWidth,ih=BG.naturalHeight,s=Math.max(W/iw,H/ih);x.drawImage(BG,(W-iw*s)/2,(H-ih*s)/2,iw*s,ih*s);return}
+function backdrop(x,W,H,w){BG=BGS[bgSrc(w)]||BG;if(BG){const iw=BG.naturalWidth,ih=BG.naturalHeight,s=Math.max(W/iw,H/ih);x.drawImage(BG,(W-iw*s)/2,(H-ih*s)/2,iw*s,ih*s);return}
  const c=(typeof SCOL!=='undefined'&&w&&SCOL[w.st])||['#6a5a3a','#140f08'];
  const g=x.createRadialGradient(W*.5,H*.3,0,W*.5,H*.3,Math.hypot(W,H)*.8);g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);x.fillStyle=g;x.fillRect(0,0,W,H)}
 /* subject (a canvas with transparency) → finished card photo */
@@ -109,7 +112,7 @@ function compose(sub,w){const W=sub.width,H=sub.height;const c=canvas(W,H);const
 async function cutPhoto(url,id,opt){const w=S&&S.w&&S.w[id];const im=await imgOf(url);const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height;
  const sub=canvas(W,H);const sx=sub.getContext('2d');sx.drawImage(im,0,0,W,H);
  if(!hasAlpha(sub))await cutOut(sub,opt);
- await bgReady();return compose(sub,w)}
+ await bgReady(w);return compose(sub,w)}
 /* a big intake photo that couldn't be cut out still gets saved at the usual card size */
 async function small(url){const im=await imgOf(url);if((im.naturalWidth||im.width)<=PW)return url;const c=canvas(PW,PH);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,PW,PH);return c.toDataURL(url.startsWith('data:image/png')?'image/png':'image/jpeg',PQ)}
 window.cutWork=()=>[PW,PH];

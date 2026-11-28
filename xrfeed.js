@@ -491,16 +491,21 @@ const XR_LEAD={tech:["The technical fans are loud about this one:","From the wor
  cas:["The casuals keep saying the same thing:","From the casual crowd:","Casuals’ main ask:"]};
 const XR_OFF=["Your call, boss.","","","",""];
 const XR_SEEN_MAX=160;
+/* v560: All Stars games swap X Redditino for Fax Hotlineo and the timeline for calls to the 1-900 hotline (era90.js sets
+   window.XR90). Everything below reads its lines through xrSk(), so the two never mix: the hotline keeps its own seen list. */
+const xrAS=()=>!!(window.XR90&&typeof asOn==='function'&&asOn());
+function xrSk(){return xrAS()?window.XR90:{P:XR_POSTS,H:XR_HANDLES,SAY:XR_SAY,ADD:XR_ADD,LEAD:XR_LEAD,OFF:XR_OFF,seen:'xrSeen'}}
+window.xrSk=xrSk;window.xrAS=xrAS;
 function xrRand(l){return l[Math.floor(Math.random()*l.length)]}
 function xrStars(s){const f=Math.floor(s+1e-9),r=s-f;return f+(r>=.74?'¾':r>=.49?'½':r>=.24?'¼':'')}
 /* fill a template; null when a token can't be filled */
 function xrFill(t,c){let ok=true;const out=t.replace(/\{(A|B|M|ST|OT|OM|SH|TH)\}/g,(m,k)=>{const v=c[k];if(v==null||v===''){ok=false;return ''}return v});return ok?out:null}
 /* one post from a crowd's bank (or the first bank that can fill it), skipping recent ones */
-function xrPick(g,banks,c,used){S.xrSeen=S.xrSeen||[];const seen=S.xrSeen;
- for(const bk of banks){const l=(XR_POSTS[g]&&XR_POSTS[g][bk])||[];const fill=l.map((t,i)=>({id:g+'.'+bk+'.'+i,x:xrFill(t,c)})).filter(p=>p.x&&!used.has(p.id));if(!fill.length)continue;
+function xrPick(g,banks,c,used){const K=xrSk(),sk=K.seen;S[sk]=S[sk]||[];const seen=S[sk];
+ for(const bk of banks){const l=(K.P[g]&&K.P[g][bk])||[];const fill=l.map((t,i)=>({id:g+'.'+bk+'.'+i,x:xrFill(t,c)})).filter(p=>p.x&&!used.has(p.id));if(!fill.length)continue;
   const fresh=fill.filter(p=>!seen.includes(p.id));const p=fresh.length?xrRand(fresh):fill.sort((a,b)=>seen.indexOf(a.id)-seen.indexOf(b.id))[0];
   used.add(p.id);seen.push(p.id);if(seen.length>XR_SEEN_MAX)seen.splice(0,seen.length-XR_SEEN_MAX);
-  let x=p.x;if(x[0]==='^')x=x.slice(1).toUpperCase();if(g==='cas')x=x.toLowerCase();return x}
+  let x=p.x;if(x[0]==='^')x=x.slice(1).toUpperCase();if(g==='cas'&&!K.keepCase)x=x.toLowerCase();return x}
  return null}
 function xrNm(k){return k&&typeof nameOf==='function'?nameOf(k):''}
 function xrNum(n){n=Math.max(1,Math.round(n));return n<1000?String(n):(n/1000).toFixed(n<10000?1:0).replace(/\.0$/,'')+'K'}
@@ -509,7 +514,7 @@ function xrBuild(o,br,own){const r=o.fb[br];const ot=(()=>{const k=Object.keys(o
  const sh=o.title||'';const used=new Set(),hs=new Set();const posts=[];
  const d=g=>Math.round((r.after[g]||0)-(r.before[g]||0));
  const ctx=g=>{const m=r.ms&&r.ms[g];const sn=m&&m.sn||[];return {A:sn[0]||null,B:sn[1]||null,M:r.mt&&r.mt[g]||null,ST:m&&m.st?xrStars(m.st):null,OT:ot||null,SH:sh||null}};
- const handle=g=>{const l=XR_HANDLES[g].filter(h=>!hs.has(h));const h=xrRand(l.length?l:XR_HANDLES[g]);hs.add(h);return h};
+ const H=xrSk().H;const handle=g=>{const l=H[g].filter(h=>!hs.has(h));const h=xrRand(l.length?l:H[g]);hs.add(h);return h};
  const add=(g,banks,w)=>{const x=xrPick(g,banks,ctx(g),used);if(x)posts.push({g,h:handle(g),x,w})};
  FB_G.forEach(g=>{const v=fbVd(r,g)[0],D=d(g),c=ctx(g),M=!!(c.A&&c.B);const w=Math.abs(D)+1;
   if(g==='cas'){if(v==='Hooked'){const y=(r.wy&&r.wy.cas)||'';const k=/feud|stor/i.test(y)?'story':/star power|favorite stars|their kind of stars/i.test(y)?'stars':/title/.test(y)?'titles':/match types/.test(y)?'spec':'love';add(g,M?[k,'loveM','love']:[k,'love'],w)}
@@ -539,33 +544,39 @@ function xrBuild(o,br,own){const r=o.fb[br];const ot=(()=>{const k=Object.keys(o
  posts.sort((a,b)=>b.w-a.w);/* the first three you see come from different crowds when they can */
  const first=[];posts.forEach(p=>{if(first.length<3&&!first.some(q=>q.g===p.g))first.push(p)});const list=first.concat(posts.filter(p=>!first.includes(p))).slice(0,7);
  /* likes and reposts follow how many fans moved */
- let t=1;list.forEach(p=>{const lk=Math.max(40,p.w*(.2+Math.random()*.4));p.m=[xrNum(lk),xrNum(lk*(.08+Math.random()*.16))];p.t=t+'m';t+=1+Math.floor(Math.random()*3);delete p.w});
+ let t=1;const call=xrAS();list.forEach(p=>{const lk=Math.max(40,p.w*(.2+Math.random()*.4));p.m=[xrNum(lk),xrNum(lk*(.08+Math.random()*.16))];p.t=t+'m';t+=1+Math.floor(Math.random()*3);
+  /* the hotline: which line rang and how long they stayed on (bigger crowd moves, longer calls) */
+  if(call){p.c=1;const sec=Math.round(Math.min(560,25+Math.sqrt(p.w)*2.2+Math.random()*50));p.m=[Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')];p.t='Line '+(1+Math.floor(Math.random()*6))}
+  delete p.w});
  const tot=FB_G.reduce((a,g)=>a+d(g),0);const c0={OT:ot||'the other show',TH:typeof nameOf==='function'?nameOf(br):'Their show'};
  const tier=own?(tot>=15000?'big':tot>=4000?'good':tot>=-2000?'mixed':tot>=-10000?'bad':'awful'):(tot>=8000?'rbig':tot>=0?'rmixed':'rbad');
- let say=xrFill(xrRand(XR_SAY[tier]),c0);
- if(own&&ot&&lost&&Math.random()<.7)say+=' '+xrFill(xrRand(XR_ADD.lost),Object.assign({},c0,{OT:xrNm(otL)}));else if(own&&ot&&won&&Math.random()<.7)say+=' '+xrFill(xrRand(XR_ADD.won),Object.assign({},c0,{OT:xrNm(otW)}));else if(o.ppv&&Math.random()<.5)say+=' '+xrRand(XR_ADD.ppv);
+ const K=xrSk();let say=xrFill(xrRand(K.SAY[tier]),c0);
+ if(own&&ot&&lost&&Math.random()<.7)say+=' '+xrFill(xrRand(K.ADD.lost),Object.assign({},c0,{OT:xrNm(otL)}));else if(own&&ot&&won&&Math.random()<.7)say+=' '+xrFill(xrRand(K.ADD.won),Object.assign({},c0,{OT:xrNm(otW)}));else if(o.ppv&&Math.random()<.5)say+=' '+xrRand(K.ADD.ppv);
  /* the Next week note: the crowd that lost you the most fans, never one that was happy (as the old Next time tip) */
  let note=null;if(own&&r.nx){const g=FB_G.filter(g=>d(g)<=-100&&r.nx[g]&&FB_VD[r.vd&&r.vd[g]]!=='good').sort((a,b)=>d(a)-d(b))[0];
-  if(g)note={g,t:(xrRand(XR_LEAD[g])+' '+r.nx[g]+' '+xrRand(XR_OFF)).trim()}}
- return {say,posts:list,note,tier}}
+  if(g)note={g,t:(xrRand(K.LEAD[g])+' '+r.nx[g]+' '+xrRand(K.OFF)).trim()}}
+ return {say,posts:list,note,tier,as:K.seen!=='xrSeen'?1:0}}
 /* the timeline, built the first time it's shown and kept on the result */
 function xrFeed(o,br,own){const r=o&&o.fb&&o.fb[br];if(!r||!r.before||!r.after)return null;const k=own?'xr':'xro';
  if(!r[k]){try{r[k]=xrBuild(o,br,own);if(typeof save==='function')save()}catch(e){console.warn('xr feed',e);return null}}return r[k]}
-function xrPostHtml(p){return `<div class="xrq" style="--fgc:${FG_C[p.g]}"><div class="xrqh">${fgIc(p.g)}<span class="xrqn">${esc(p.h)}</span><span class="xrqg">${esc(FG_N[p.g])}</span><em>${p.t||''}</em></div><div class="xrqt">${esc(p.x)}</div>${p.m?`<div class="xrqm"><span>♥ <b>${p.m[0]}</b></span><span>↻ <b>${p.m[1]}</b></span></div>`:''}</div>`}
+function xrPostHtml(p,i){if(p.c)return xrCallHtml(p,i);return `<div class="xrq" style="--fgc:${FG_C[p.g]}"><div class="xrqh">${fgIc(p.g)}<span class="xrqn">${esc(p.h)}</span><span class="xrqg">${esc(FG_N[p.g])}</span><em>${p.t||''}</em></div><div class="xrqt">${esc(p.x)}</div>${p.m?`<div class="xrqm"><span>♥ <b>${p.m[0]}</b></span><span>↻ <b>${p.m[1]}</b></span></div>`:''}</div>`}
 /* how X Redditino looks reading tonight's timeline: always from your side, so a rival's big night is bad news */
 const XR_MOOD={big:'hype',good:'win',mixed:'meh',bad:'mad',awful:'panic',rbig:'mad',rmixed:'meh',rbad:'win'};
 /* at: the fade-in attribute from the reveal (empty when shown instantly). own: your show (with the Next week note) */
 function xrFeedHtml(o,br,own,at,who){const F=xrFeed(o,br,own);if(!F)return '';const vis=F.posts.slice(0,3),rest=F.posts.slice(3);
- return `<div class="xrf"${at||''}><div class="xrfh"><span class="xrav${XR_MOOD[F.tier]?' xrm':''}" aria-hidden="true">${XR_MOOD[F.tier]?`<img src="xr-${XR_MOOD[F.tier]}.webp" alt="">`:''}</span><div><b>X Redditino</b><small>Head of PR · ${own?'reading the timeline':'reading '+esc(who||'their')+'’s timeline'}</small></div></div>
- <div class="xrsay">“${esc(F.say)}”</div>${F.posts.length?`<div class="xrps">${vis.map(xrPostHtml).join('')}${rest.length?`<details class="xrmore"><summary>${rest.length} more post${rest.length>1?'s':''}</summary>${rest.map(xrPostHtml).join('')}</details>`:''}</div>`:''}
+ const fx=!!F.as,mood=XR_MOOD[F.tier];
+ return `<div class="xrf${fx?' xrfax':''}"${at||''}><div class="xrfh"><span class="xrav${mood?' xrm':''}" aria-hidden="true">${mood?`<img src="${fx?'fax-':'xr-'}${mood}.webp" alt="">`:''}</span><div><b>${fx?'Fax Hotlineo':'X Redditino'}</b><small>Head of PR · ${fx?(own?'on the 1-900 hotline':'listening in on '+esc(who||'their')+'’s hotline'):own?'reading the timeline':'reading '+esc(who||'their')+'’s timeline'}</small></div></div>
+ <div class="xrsay">“${esc(F.say)}”</div>${F.posts.length?`<div class="xrps">${vis.map(xrPostHtml).join('')}${rest.length?`<details class="xrmore"><summary>${rest.length} more ${fx?'call':'post'}${rest.length>1?'s':''}</summary>${rest.map(xrPostHtml).join('')}</details>`:''}</div>`:''}
  ${F.note?`<div class="xrnote"><b>Next week · ${fgLbl(F.note.g)}</b><span>${esc(F.note.t)}</span></div>`:''}</div>`}
+/* v560: a call to the 1-900 hotline (All Stars): who called, from where, which line, and how long the call ran */
+function xrCallHtml(p){return `<div class="xrq xrcall" style="--fgc:${FG_C[p.g]}"><div class="xrqh">${fgIc(p.g)}<span class="xrqn">${esc(p.h)}</span><span class="xrqg">${esc(FG_N[p.g])}</span><em>${esc(p.t||'')}</em></div><div class="xrqt">“${esc(p.x)}”</div>${p.m?`<div class="xrqm"><span>☎ <b>${esc(p.m[0])}</b> on the line</span><span>$1.99 a minute</span></div>`:''}</div>`}
 Object.assign(window,{xrFeed,xrFeedHtml,XR_POSTS});
 (function(){const c=document.createElement('style');c.textContent=`
 .xrf{margin:10px 0 2px;background:#111114;box-shadow:inset 0 0 0 1px var(--line);position:relative;text-align:left}
 .xrf::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--red) 60%,transparent)}
 .xrfh{display:flex;align-items:center;gap:10px;padding:12px 12px 7px}
-.xrav{flex:none;width:40px;height:54px;border-radius:3px;background:url(x-redditino.webp) 53% 1%/290% auto no-repeat,#111 url(card-bg.jpg) center/cover;box-shadow:inset 0 0 0 1px #3a3b42,0 3px 8px rgba(0,0,0,.55)}
-.xrav.xrm{width:92px;height:92px;background:#111 url(card-bg.jpg) center/cover;overflow:hidden;position:relative}
+.xrav{flex:none;width:40px;height:54px;border-radius:3px;background:url(x-redditino.webp) 53% 1%/290% auto no-repeat,#111 var(--cardbg) center/cover;box-shadow:inset 0 0 0 1px #3a3b42,0 3px 8px rgba(0,0,0,.55)}
+.xrav.xrm{width:92px;height:92px;background:#111 var(--cardbg) center/cover;overflow:hidden;position:relative}
 .xrav.xrm img{position:absolute;left:0;right:0;bottom:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
 .srcrowd.in .xrav.xrm img{animation:xrPop .35s .15s ease-out both}
 @keyframes xrPop{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
@@ -590,4 +601,7 @@ details.xrmore[open]>summary{border-bottom:1px solid var(--line)}
 .xrnote b{font:900 italic 12px/1.4 'BC',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold2)}.xrnote b .fgi{width:13px;height:13px}
 .xrnote span{font-size:14px;line-height:1.4;color:var(--text)}
 .srcrowd.in .xrf{opacity:0;animation:srcrIn .3s ease-out forwards}.srcrowd.now .xrf{animation:none!important;opacity:1!important}
-.card .xrf{margin:0}`;document.head.appendChild(c)})();
+.card .xrf{margin:0}
+.xrfax .xrav.xrm img{object-fit:cover;object-position:50% 30%}
+.xrfax::before{background:linear-gradient(90deg,#ff2bb4,#00c8d8 60%,transparent)}
+.xrcall .xrqt{font-style:italic}`;document.head.appendChild(c)})();
