@@ -124,7 +124,7 @@ function toFarm(w,b){w.own=null;delete w.sal;w.fsal=fsal(w);w.mor=Math.max(w.mor
 
 /* ---------------- scouting boards ---------------- */
 function polish(w,ring,mic){w.ring=clamp(w.ring+ring,20,99);w.mic=clamp(w.mic+mic,5,99);return w}
-function rohReal(ex){const used=new Set(ex);const l=(ROH_REAL.trim()+(typeof ROH_RAW==='string'?'\n'+ROH_RAW.trim():'')).split('\n').map(x=>mkW(x.trim())).filter(w=>!taken(w.id)&&!used.has(w.id));
+function rohReal(ex){if(S&&S.as&&typeof asProspect==='function')return asProspect(ex);/* All Stars: today's stars who missed the cut */const used=new Set(ex);const l=(ROH_REAL.trim()+(typeof ROH_RAW==='string'?'\n'+ROH_RAW.trim():'')).split('\n').map(x=>mkW(x.trim())).filter(w=>!taken(w.id)&&!used.has(w.id));
  const w=l.length?pick(l):null;if(!w)return null;w.reg='roh';w.real=1;w.tier=w.ring>=66?'bluechip':'prospect';w.fee=realFee(w);w.con=0;w.mor=80;w.tr=autoTraits(w);return w}
 function rohGen(){const g=Math.random()<.5?'M':'F';const tier=Math.random()<.3?'bluechip':'prospect';const nm=()=>pick(g==='M'?FIRST_M:FIRST_F)+' '+pick(LAST);let n=nm();for(let i=0;i<8&&Object.values(S.w).some(w=>w.name===n);i++)n=nm();
  const w=polish(makeRookie(n,g,pick(['te','te','br','fl','pw']),pick(['f','h']),tier),RI(14,22),RI(8,16));w.tier=tier;w.reg='roh';w.fee=Math.round(TIERS[tier].cost*ROH_X);w.pop=RI(14,24);w.pop0=w.pop;w.tr=autoTraits(w);return w}

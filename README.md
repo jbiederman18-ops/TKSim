@@ -81,6 +81,15 @@ Now and then a countdown clock appears during a solo promo. Three weeks later a 
 - **Rookie tiers** (Prospect, Blue-Chip, Generational) set how polished a rookie starts and what they cost, not how good they can get.
 - **The offline rival** only trains wrestlers below 72 in-ring, and its stars stop climbing at 89+ (no upkeep slip for them either). Leagues have no offline rival, so every GM grows the same way.
 
+## All Stars
+- **Pick a roster on New game.** **2026** is today's AEW and WWE. **All Stars** is 272 of the biggest names from WWE/WWF, WCW, ECW, TNA and AEW, the 80s to today — 193 men and 79 women, each at their peak (Hulkamania Hogan, Attitude Era Austin, the Rated-R Superstar).
+- **One draft pool.** Everyone is drafted and signed the same way, and the draft budget is set from the whole roster.
+- **Legends don't age.** Nobody in All Stars retires or loses a step to Father Time.
+- **Classic teams and factions** come together when you sign them: the Four Horsemen, the nWo, DX, the Road Warriors, the Hardys, the Dudleys, the Young Bucks and more.
+- **ROH is the future.** The real talent on the ROH board is today's AEW and WWE stars who didn't make the All Stars cut, earlier in their careers: greener in the ring and on the mic, and not famous yet. Sign them, grow them and call them up.
+- **Photos** you've uploaded carry over by wrestler, including renamed ones (Edge uses Adam Copeland's photo, Goldust uses Dustin Rhodes's).
+- All Stars is for solo games; online leagues and party night use the 2026 roster.
+
 ## Scouting & ROH (the farm system)
 - **Three scouting boards** (Roster → Free agents → Scouting), refreshing every few weeks: **🌱 Indies** (raw prospects and gimmick acts, the cheapest and longest build), **🏟️ ROH** (polished regulars plus the real ROH roster — Jay Lethal, Matt Sydal, Top Flight, the Von Erichs, Premier Athletes, Dalton Castle, Lacey Lane and more. They aren't in the AEW draft, so ROH is the only place to get them. Ready sooner, less upside) and **🌏 Overseas** (skilled imports from Japan, Mexico and the UK who are still learning promos).
 - **Known names from the PWI 500.** Every Indies and Overseas board also carries one or two real names from outside AEW and WWE — men ranked on the 2026 PWI 500 (Leon Slater, Nic Nemeth, Mustafa Ali, Michael Oku, Yota Tsuji, Zack Sabre Jr., Templario, Atlantis Jr. and more, with their rank on the card) plus top independent and joshi women (Masha Slamovich, Sareee, Saya Kamitani, Starlight Kid, Lady Flammer…). They cost more than prospects but arrive closer to ready.
@@ -208,6 +217,7 @@ In a solo game on Normal or Hard, the rival plays for fans the way you do. It co
 - **📺 Meet the board (v548).** The network's visits to your office — the viewership check and each new mandate — open on a photo of the network's board of directors, and one of its eight executives does the talking: Terry, Larry, Perry, Sherry, Gary, Harry, Cary or Barry (v549).
 - **⭐ The reveal adds up (v547).** Fans lost to selling out now count toward the night: they're in the overnights chart, the After the bell receipt and the winner. The drawn stars in the reveal stop on the same quarter steps as the written ones.
 - **📱 X Redditino reacts (v546).** His picture on the timeline after the reveal matches how the night went online: hyped with the camera out on a huge night, fist-pumping on a good one, flat over his coffee on a mixed week, glaring at his phone on a bad one and clutching his head on the worst. Reading a rival's timeline, their big night gets the glare.
+- **🌟 All Stars (v559).** New games can start with the All Stars roster instead of 2026: 272 of the biggest names from WWE, WCW, ECW, TNA and AEW, the 80s to today, each at their peak, in one draft pool. ROH's real-talent slots are today's stars who missed the cut, as greener versions of themselves.
 - **🏟️ One Royal Rumble (v558).** The men's and women's Rumbles are now one intergender Rumble with 10 entrants and one winner, who gets a WrestleMania shot in their own division. It closes the show, and the card still runs five matches.
 - **🥇 Pick the belt you promise (v557).** When more than one title is eligible, a title shot promise asks which one, showing each champion and their current rivalries. The promise follows the belt, stays in the wrestler's division and needs that title on the line. Title-shot wrestlers and their champions stay out of the Rumble and Money in the Bank fields, and a tournament match no longer bumps a title shot (or the other way around): the wrestler works both.
 - **🧹 A tidier new-game screen (v556).** The header reads Ratings war over New game, the save buttons line up, and a saved online league sits apart from Host and Join.

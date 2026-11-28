@@ -28,6 +28,7 @@
 <script src="gimmicks.js"></script>
 <script src="season.js"></script>
 <script src="wwe.js"></script>
+<script src="allstars.js"></script>
 <script src="squash.js"></script>
 <script src="calendar.js"></script>
 <script src="pitches.js"></script>
@@ -38,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v558';
+const APP_VERSION='v559';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -157,7 +158,7 @@ function endFeud(k,how,ic){if(ic==='💥'&&S.aiProg)S.aiProg.forEach(p=>{if(!p.a
 function showMigrate(){if(S&&S.phase==='season'&&!S.fa){S.fa={};marketTick(undefined,true)}cardMigrate();if(!S||S.fullShow)return;S.fullShow=true;S.showIdx=0;if(S.phase==='season'&&S.card)S.card={p:emptyCard(curShow().ppv),ai:null}}
 /* in-ring corrections for Showmen who are elite workers (v61): applied once to existing saves, on top of any progress since */
 const RING_FIX={'jay-white':4,'adam-cole':4,'orange-cassidy':4,'mercedes-mone':2,'toni-storm':3,'christian-cage':2};
-function dataUpdate(st){if(!st||!st.w||(st.dataV||1)>=DATA_V)return;let n=0;
+function dataUpdate(st){if(!st||!st.w||(st.dataV||1)>=DATA_V)return;if(st.as){st.dataV=DATA_V;return}/* All Stars saves keep their own roster */let n=0;
  if((st.dataV||1)<6)for(const id in RING_FIX){const w=st.w[id];if(!w)continue;const d=RING_FIX[id];w.ring=Math.min(99,w.ring+d)}
  REMOVED.forEach(id=>{if(!st.w[id])return;delete st.w[id];(st.teams||[]).forEach(t=>t.m=t.m.filter(x=>x!==id));Object.values(st.titles||{}).forEach(t=>{if(t.holders.includes(id))t.holders=[]});
   ['heat','chem','mh','ph','fs'].forEach(k=>{if(st[k])for(const x in st[k])if(x.split('|').includes(id))delete st[k][x]});if(st.fa)delete st.fa[id];st.training=(st.training||[]).filter(t=>t.id!==id);st.promises=(st.promises||[]).filter(p=>p.a!==id&&p.b!==id);
@@ -524,7 +525,7 @@ Luchasaurus|15|Four surgeries in 2026 alone`+'\n'+WWE_DUR;
 let DUR=null;function durData(){if(!DUR){DUR={};DUR_RAW.trim().split('\n').forEach(l=>{const [n,d,t]=l.split('|');DUR[slug(n)]={d:+d,t}})}return DUR}
 const DUR_STYLE={pw:62,br:62,te:62,sh:60,fl:55};
 /* base durability for anyone not in the table: a seeded roll around their style's norm (same result on every device) */
-function durFor(w){const e=durData()[w.id]||durData()[slug(w.name||'')];if(e)return e.d;const r=seeded('dur|'+w.id+'|'+w.name);return Math.round(clamp((DUR_STYLE[w.st]||60)+(r()+r()+r()-1.5)*22,25,90))}
+function durFor(w){const e=(typeof S!=='undefined'&&S&&S.as&&asDur(w.id))||durData()[w.id]||durData()[slug(w.name||'')];if(e)return e.d;const r=seeded('dur|'+w.id+'|'+w.name);return Math.round(clamp((DUR_STYLE[w.st]||60)+(r()+r()+r()-1.5)*22,25,90))}
 const durOf=w=>w&&w.dur!=null?w.dur:60;
 const durWord=d=>d>=85?'Iron':d>=70?'Durable':d>=50?'Average':d>=35?'Injury-prone':'Fragile';
 /* stamina drain: 95 → ×0.82, 60 → ×1, 15 → ×1.23 · injury odds: 95 → ×0.3, 60 → ×1, 35 → ×2.4, 15 → ×3.5 */
@@ -885,12 +886,12 @@ function saveImg(){const cur=IMG;(IMGREADY||Promise.resolve()).then(async()=>{
  return true}
 const SCOL={fl:['#3d93cc','#0b1e2e'],te:['#8a76cc','#1a1433'],br:['#c95a4c','#2c0f0d'],pw:['#cc8d3e','#2e1b08'],sh:['#c35ba5','#2c1027']};
 function initials(n){return n.normalize('NFD').replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).map(x=>x[0]).join('').slice(0,2).toUpperCase()}
-function portrait(w){if(IMG[w.id])return `<img src="${IMG[w.id]}" data-ph="${w.id}" alt="">`;const rp=repoPhoto(w);if(rp)return `<img src="${rp}" alt="" loading="lazy">`;const sw=w.st==='pw'?42:w.st==='fl'?30:35;const f=w.g==='F';
+function portrait(w){if(IMG[w.id])return `<img src="${IMG[w.id]}" data-ph="${w.id}" alt="">`;if(w.pid&&IMG[w.pid])return `<img src="${IMG[w.pid]}" alt="">`;const rp=repoPhoto(w);if(rp)return `<img src="${rp}" alt="" loading="lazy">`;const sw=w.st==='pw'?42:w.st==='fl'?30:35;const f=w.g==='F';
  return `<svg viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice"><text x="60" y="64" text-anchor="middle" font-family="Impact,Arial Black,sans-serif" font-size="60" fill="#f3d77a" fill-opacity=".2">${initials(w.name)}</text><g fill="#2b2b30" fill-opacity=".95" stroke="#f3d77a" stroke-opacity=".35" stroke-width="1">${f?'<path d="M60 52c-17 0-25 13-25 28 0 12-3 22-7 32h64c-4-10-7-20-7-32 0-15-8-28-25-28z"/>':''}<circle cx="60" cy="${f?77:75}" r="${f?17:19}"/><path d="M${60-sw} 162C${60-sw} 120 ${60-sw*.55} 102 60 101C${60+sw*.55} 102 ${60+sw} 120 ${60+sw} 162Z"/></g></svg>`}
 let REPO={};
 function repoKey(w){return slug(w.name)}
 function repoPhoto(w){return REPO[repoKey(w)]||null}
-const hasPhoto=w=>!!(IMG[w.id]||repoPhoto(w));
+const hasPhoto=w=>!!(IMG[w.id]||w.pid&&IMG[w.pid]||repoPhoto(w));
 function loadRepoPhotos(){if(typeof fetch==='undefined')return;fetch('photos/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(m=>{const files=(m&&m.photos)||m||{};const map={};
  const ws=S?Object.values(S.w):[];
  Object.entries(files).forEach(([k,f])=>{if(typeof f!=='string')return;map[k]='photos/'+f;if(ws.length&&!ws.some(w=>repoKey(w)===k)){const w=matchFile(k);if(w&&!map[repoKey(w)])map[repoKey(w)]='photos/'+f}});
@@ -1010,7 +1011,7 @@ const resignCost=w=>askSal(w)*4*(w.mor<30?2:1);
 /* the weekly salary cap for the draft: most GMs can't afford an all-star roster. v168: it's set by the AEW market (WWE's wrestlers compete for the same budget rather
  than raising it). The whole economy scales with the cap, so letting WWE's megastars lift it inflated every bank by 30–60%
  a season; this keeps the cap, and the money, exactly where AEW's roster put them. */
-function capFor(n){n=n||brands().length;const r=n>2?20:24;const top=Object.values(S.w).filter(w=>!w.cw&&!(typeof isWWE==='function'&&isWWE(w))).map(mkt0).sort((a,b)=>b-a).slice(0,n*r);return Math.round(top.reduce((a,b)=>a+b,0)/n*.85)}
+function capFor(n){n=n||brands().length;const r=n>2?20:24;const top=(S.as&&typeof asCapPool==='function'?asCapPool():Object.values(S.w).filter(w=>!w.cw&&!(typeof isWWE==='function'&&isWWE(w)))).map(mkt0).sort((a,b)=>b-a).slice(0,n*r);return Math.round(top.reduce((a,b)=>a+b,0)/n*.85)}
 function econCap(){if(!S.cap)S.cap=capFor();return S.cap}
 /* ---- revenue (all in $K). The TV deal is steady and grows with fans (more slowly the bigger you get).
  Tickets follow your buzz (last 3 shows), merch follows your stars and tonight's show, ads follow tonight's rating.
@@ -1192,12 +1193,13 @@ function nudge(d){return d>=.45?'<span class="tg good">▲▲ Crowd will love it
 function sgn(n){n=Math.round(n*10)/10;return (n>0?'+':'')+n}
 
 /* ===================== SETUP ===================== */
-function newGame(gm,rival,diff,online){
+function newGame(gm,rival,diff,online,opt){
+ const AS=!!(opt&&opt.as)&&!online;
  S={v:1,nid:1,seed:Math.floor(Math.random()*1e9),season:1,week:1,showIdx:0,phase:'draft',gm,rival,diff,w:{},titles:{},teams:[],heat:{},chem:{},touched:[],fans:{p:250000,ai:250000},money:{p:START_BANK,ai:1000},news:[],last:null,history:[],hourWins:{p:0,ai:0},best:null,training:[],card:null,draft:null,econ:1,v111:1,cal2:1,awb:0};
- RAW.trim().split('\n').forEach(l=>{const x=mkW(l.trim());S.w[x.id]=x});
+ if(AS){S.as=1;asRoster(S)}else RAW.trim().split('\n').forEach(l=>{const x=mkW(l.trim());S.w[x.id]=x});
  /* every title starts vacant: the first champions are crowned on TV (the real-life holders are ignored) */
  TITLES.forEach(([id,n,kind,g,h,pr])=>S.titles[id]={id,n,kind,g,holders:[],prestige:pr,since:0,last:0,inaug:1});
- TEAMS.forEach(([n,type,m])=>{const mm=m.filter(id=>S.w[id]);if(mm.length>=2)S.teams.push({id:'t'+(S.nid++),n,type,m:mm})});
+ (AS?AS_TEAMS:TEAMS).forEach(([n,type,m])=>{const mm=m.filter(id=>S.w[id]);if(mm.length>=2)S.teams.push({id:'t'+(S.nid++),n,type,m:mm})});
  ensureTraits(S);
  /* a new game is a fresh season of TV: everyone starts healthy and there are no feuds yet (real-life feuds and injuries are not carried in) */
  S.fullShow=true;feudInit(S);S.dataV=DATA_V;
@@ -1206,7 +1208,7 @@ function newGame(gm,rival,diff,online){
  titleSplit(S,online?localSeats():['p','ai']);
  /* the draft is real wrestlers only — developing talent is scouted during the season */
  startDraft();if(online)S.online.turn=onClock();
- news(`🎤 A new era begins. Rosters and champions are current as of ${DATA_AS_OF}, and everyone starts the season healthy with a clean slate. Draft your roster and win the fan war on the road to WrestleMania and All In.`);
+ if(AS)news(`🌟 All Stars: the biggest names in wrestling history, each at their peak, are in one draft pool. Everyone starts healthy with a clean slate. Draft your roster and win the fan war on the road to WrestleMania and All In.`);else news(`🎤 A new era begins. Rosters and champions are current as of ${DATA_AS_OF}, and everyone starts the season healthy with a clean slate. Draft your roster and win the fan war on the road to WrestleMania and All In.`);
  save();
 }
 /* v175: with 3-match TV and a much bigger roster, the draft cap is raised (CAP_X) so each brand can afford more top
@@ -2610,6 +2612,7 @@ function setupView(){const n=shelfList().length?gamesList().length:0;const row=(
  return `${pageHead('Ratings war','New game')}
 <div class="card"><label>Your GM name</label><input id="gmName" maxlength="24" placeholder="Your name">
 <label>Rival GM name</label><input id="rvName" maxlength="24" value="The Rival Office">
+<label>Roster</label>${rosterDD()}
 <label>Difficulty</label>${diffDD()}
 <button class="btn mt" onclick="startGame()">Start new game</button></div>
 ${n?row('⇄','Your games',`${n} saved game${n===1?'':'s'} · pick one up where you left off`,'openGames()'):''}<!--setup-rows-->
@@ -2621,7 +2624,7 @@ let SDIFF='normal';
 const DIFFS={easy:['Easy','The rival books sloppily and its shows rate a little lower.'],normal:['Normal','An even fight for the fans.'],hard:['Hard','The rival books like a pro: rests stars before PPVs, builds to payoffs, protects its champions and books for every crowd it can.']};
 function diffDD(){const keepIn=()=>{const g=$('#gmName'),r=$('#rvName');const gv=g&&g.value,rv=r&&r.value;render();const g2=$('#gmName'),r2=$('#rvName');if(g2&&gv!=null)g2.value=gv;if(r2&&rv!=null)r2.value=rv};
  return dd('diff',{title:DIFFS[SDIFF][0],sub:DIFFS[SDIFF][1],rerender:keepIn,opts:Object.entries(DIFFS).map(([k,[n,d]])=>({t:n,sub:d,on:k===SDIFF,pick:()=>{SDIFF=k;keepIn()}}))})}
-function startGame(){const g=($('#gmName').value||'').trim()||'You';const r=($('#rvName').value||'').trim()||'The Rival Office';newGame(g,r,SDIFF);tab='home';render();loadRepoPhotos()}
+function startGame(){const g=($('#gmName').value||'').trim()||'You';const r=($('#rvName').value||'').trim()||'The Rival Office';newGame(g,r,SDIFF,null,{as:SROS==='as'});tab='home';render();loadRepoPhotos()}
 let CF=null;
 function openCreate(id){if(mpLocked())return;DDO=null;const w=id&&S.w[id];
  CF=w?{id,name:w.name,g:w.g,al:w.al,st:w.st,fgc:w.fgc||trLean(w),mode:w.rookie?'rookie':'custom',tier:w.tier||'bluechip',dur:Math.round(durOf(w)),ring:Math.round(w.ring),mic:Math.round(w.mic),pop:Math.round(w.pop),tr:(w.tr||[]).slice(),auto:false,oc:!!w.oc,ocT:true}
@@ -3481,6 +3484,7 @@ const HOWTO=`<p><b>📱 On a phone:</b> Go live stays pinned above the tabs on B
 <p><b>The overnights:</b> the show that gains more fans tonight wins the night (the better show rating breaks a dead heat), and a win pays the ratings bonus. The reveal opens on the overnights chart, with both shows' running totals across the top, and plays segment by segment underneath it: your segment lands with its cards, stars and the crowds it moved (▲ or ▼) while the chart dims. Then the chart lights up and your line moves by the fans that segment gained or lost; then the same for the rival's. The main event is the overrun. Each segment's point is only what that segment did; <b>after the bell</b>, both lines take one last step for what happened beyond the segments. Each show's plate is a receipt of that step: every line shows its fans (the casual weekly drop-off, a crowd that only got a taste or had nothing on the card, bonuses such as a delivered crowd chant, and which crowds switched shows), and the lines add up to the step. Story fans count toward the night for both shows: arc payoffs and kept promises add to it, and broken promises take away. Tap <b>more</b> for the smaller lines. Casuals who convert to another crowd are listed underneath; they stay fans of that show. Then you see how every crowd moved on your show, and the winner of the night lands on top of it. Tap either fan total above the chart to see that booker's crowds, with the reasons behind them. In a head-to-head league week, the two fan totals on the results screen switch the same way.</p>
 <p><b>✨ Suggest the rest</b> on the Book screen fills any empty slots and keeps everything you've already booked, promised or entered in a tournament. It books the best matches it can from the wrestlers' own traits — popularity, in-ring skill, crowd matchups and traits, face vs heel, no recent rematches — rated the way the show rates them, including how hot a feud is right now, as plain singles matches with clean finishes, plus a Backstage Vignette from your best talker for any open promo. It books on ability alone: it won't rest anyone who's worn down or steer around a miserable wrestler — stamina and morale are yours to manage. It ignores your checklist entirely: promises, contract clauses, title defenses, the weekly goal, the crowd's chant and building feuds and paying them off are all yours to handle, and the optional bonus promo stays empty. <b>Clear card</b> wipes everything else.</p>
 <p><b>🆚 Your rival plays for fans too</b> (solo, on Normal and Hard): it comes back to the same rivalries and pays them off on PPVs, and goes after the bonuses you can. <b>Arcs:</b> up to two at once, with the same price, build, deadline and fan reward as yours; letting one fall apart costs it. <b>PPV promises:</b> it promises wrestlers a PPV spot (one at a time on Normal, two on Hard); keeping it brings fans, breaking it costs them. <b>Weekly goals and crowd chants:</b> it gets its own, worth what yours are, and goes after them some weeks on Normal and most weeks on Hard. Show results report its story payoffs, promises and weekly goals. On Normal, in your first season, its arcs, promises, goals and chants start in week 7; it runs one rivalry and arc at a time until week 15, then up to two. An Easy rival does none of this.</p>
+<p><b>Roster:</b> 2026 is today's AEW and WWE. All Stars is the biggest names in wrestling history, the 80s to today, each at their peak, in one draft pool. Nobody in All Stars ages or retires, and the real talent on the ROH board is today's stars who missed the cut, earlier in their careers.</p>
 <p><b>Difficulty:</b> Hard rivals book like pros — they rest stars before PPVs, order their card for the ratings, protect new champions and pay off feuds cleanly. Easy rivals book sloppily.</p>
 <p><b>The offseason:</b> after ${PPVS[SEASON]}, the season ends with an awards show (Wrestler and Women's Wrestler of the Year, Breakout Star, Rookie, Tag Team, Feud, Match and Promo of the Year — winners start next season with a boost). Veterans feel Father Time: they lose a little in-ring each year and may retire. Prospects ready for the main roster (60+ in-ring) get called up with debut buzz. Re-sign anyone whose contract is running out before you start the new season.</p>`;
 /* the rival scouts too: harder rivals invest in better prospects more often */
