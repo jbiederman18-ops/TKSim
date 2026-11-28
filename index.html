@@ -38,7 +38,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v546';
+const APP_VERSION='v547';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -1062,12 +1062,20 @@ function sellCash(k,c,b){const cap=econCap(),f=fanF((S.fans&&S.fans[b||'p'])||25
 const backlash=b=>1+.3*Math.min(6,(S.sold&&S.sold[b])||0);
 function sellBase(b){const f=S.fans[b]||0;return Math.min(f,250000*fanF(f))}
 function sellFans(k,b){return Math.round(sellBase(b)*SELL[k].fan*backlash(b))}
+/* v547: the fans a sell-out costs leave before the night is scored, so the reveal's chart, receipt and winner count them.
+   c.pre keeps the audience from just before, which is what the show's own takings are worked out on. */
+function sellHit(b,c,out){c.sellFans=(c.sell||[]).reduce((a,k)=>a+sellFans(k,b),0);if(!c.sellFans)return;
+ if(typeof fbSync==='function')fbSync(b);c.pre={fans:S.fans[b],fb:S.fb&&S.fb[b]?Object.assign({},S.fb[b]):null};
+ const g0=c.pre.fb;S.fans[b]=Math.max(50000,S.fans[b]-c.sellFans);const d=S.fans[b]-c.pre.fans;out.fans[b]=(out.fans[b]||0)+d;
+ const r=out.fb&&out.fb[b];if(r&&g0&&d){fbSync(b);for(const g in g0)r.after[g]=(r.after[g]||0)+(S.fb[b][g]-g0[g]);r.bonus=(r.bonus||[]).concat([['Fans lost to selling out',d]])}}
 /* everything a show earns and costs; payroll and the TV deal settle at the end of the week */
-function showRevenue(b,c,r,show,ctx,out){c.tix=Math.round(tixRev(b,show.ppv)*(show.special?1.25:1));c.merch=merchRev(b,r,show.ppv);c.ad=show.ppv?0:adRev(b,r)+(out.hourWin===b?HOUR_BONUS():0);
+function showRevenue(b,c,r,show,ctx,out){const post=c.pre&&{fans:S.fans[b],fb:c.pre.fb&&Object.assign({},S.fb[b])};if(post){S.fans[b]=c.pre.fans;if(post.fb)S.fb[b]=Object.assign({},c.pre.fb)}
+ c.tix=Math.round(tixRev(b,show.ppv)*(show.special?1.25:1));c.merch=merchRev(b,r,show.ppv);c.ad=show.ppv?0:adRev(b,r)+(out.hourWin===b?HOUR_BONUS():0);
  /* v364: a bigger building sells more tickets and holds a bigger box office; empty seats sell less */
  const vn=!show.ppv&&c.ven;if(vn){c.tix=Math.round(c.tix*vn.tix*(vn.empty?VEN_EMPTY_TIX:1));if(vn.empty)c.merch=Math.round(c.merch*VEN_EMPTY_MERCH)}
- c.spons=0;c.sellFans=0;const sl=c.sell||[];sl.forEach(k=>{c.spons+=sellCash(k,c,b);c.sellFans+=sellFans(k,b)});
- if(c.sellFans){const before=S.fans[b];S.fans[b]=Math.max(50000,S.fans[b]-c.sellFans);out.fans[b]+=S.fans[b]-before;
+ c.spons=0;const sl=c.sell||[];sl.forEach(k=>{c.spons+=sellCash(k,c,b)});
+ if(post){S.fans[b]=post.fans;if(post.fb)S.fb[b]=post.fb;delete c.pre}
+ if(c.sellFans){
   if(b==='p'||ON())out.notes.push(`💰 ${ON()?nameOf(b)+' sold':'You sold'} out — ${sl.map(k=>SELL[k].n.toLowerCase()).join(', ')}: +${money(c.spons)}, −${c.sellFans.toLocaleString()} fans${backlash(b)>1?' (fans have noticed a pattern)':''}.`)}
  if(!S.sold)S.sold={};S.sold[b]=sl.length?(S.sold[b]||0)+sl.length:Math.max(0,(S.sold[b]||0)-1);
  /* v135: diminishing returns — past a big night's take, extra box office comes in at half (the crowd's only so big) */
@@ -1164,6 +1172,8 @@ function partsHtml(p){return p.filter(x=>x.v).map(x=>`<span class="why ${x.v>0?'
 function sideName(side){const t=S.teams.find(t=>t.m.length===side.length&&side.every(id=>t.m.includes(id)));return t?t.n:side.map(id=>S.w[id]?S.w[id].name:'?').join(' & ')}
 function money(k){const s=k<0?'-':'';const a=Math.abs(k);return a>=1000?s+'$'+(a/1000).toFixed(2)+'M':s+'$'+Math.round(a)+'K'}
 function fmtFans(n){return n>=1e6?(n/1e6).toFixed(2)+'M':Math.round(n/1000)+'K'}
+/* the score on the quarter step stars() writes (rounded down, never under ¼), for the drawn stars */
+function starQ(v){v=clamp(+v||0,0,5);const f=Math.floor(v+1e-9),r=v-f;return f+(r>=.74?.75:r>=.49?.5:r>=.24?.25:0)||.25}
 function stars(s){const f=Math.floor(s+1e-9),r=s-f;const fr=r>=.74?'¾':r>=.49?'½':r>=.24?'¼':'';return (f?'★'.repeat(f):'')+fr||'¼'}
 function chemWord(c){return c>=10?'Electric':c>=6?'Great':c>=3?'Good':c>=0?'Okay':'Poor'}
 /* v128: booking shows tells, not star math. The exact numbers come out after the show (bdReveal). */
@@ -2203,6 +2213,7 @@ function airPair(){
  stTake();if(typeof fbStoryStop==='function')fbStoryStop();
  order.forEach(b=>{const r=out.fb[b];if(!r)return;const off=stOff[b];if(off){for(const g in off)r.after[g]=(r.after[g]||0)+off[g];out.fans[b]=(out.fans[b]||0)+sumG(off)}
   const l=stAll[b]||[],up=l.filter(v=>v>0).reduce((a,v)=>a+v,0),dn=l.filter(v=>v<0).reduce((a,v)=>a+v,0);if(up)r.bonus.push(['Story payoffs and kept promises',up]);if(dn)r.bonus.push(['Broken promises',dn])});
+ order.forEach(b=>sellHit(b,out.cash[b],out));
  /* v462: tonight's fans, segment by segment, for the quarter-hour reveal (fanbase.js fbSplit) */
  order.forEach(b=>{const r=out.fb[b],bl=out.blocks.find(x=>x.brand===b);if(!r||!bl||typeof fbSplit!=='function')return;try{const sp=fbSplit(r,bl.segs.length);if(sp){bl.segs.forEach((sg,i)=>{sg.fd=sp.segs[i].t;sg.fi=sp.segs[i].ic});bl.fn=sp.night;bl.bell=sp.bell;bl.conv=sp.conv}}catch(e){console.warn('split',e)}});
  /* v462: the night goes to the show that gained the most fans tonight (the show rating breaks a tie); placings follow it too */
@@ -3186,7 +3197,7 @@ function lgCrowds(o,ok){if(!o.league||!ok||!o.fb||!o.fb.p||!o.fb[ok]||Object.key
 function lgWho(br){const el=document.querySelector('.lgcr');if(!el||!LGW)return;srMarkSel(el,br);el.querySelector('.lgct').innerHTML=fbCrowdOne(LGW.o,br,true,br==='p'?'':LGW.names[br])}
 /* v145: a star meter — five dim stars with a gold layer that sweeps across to the exact rating (¼ steps show as part of a
    star). Add .go (or sit inside a revealed TV segment) to start the sweep. Shared by the solo stage and the TV reveal. */
-function starMeter(v,cls){v=clamp(+v||0,0,5);return `<span class="smeter ${cls||''}" style="--v:${(v/5).toFixed(4)};--d:${(.55+v*.2).toFixed(2)}s" role="img" aria-label="${stars(v)}"><span class="sm-b">★★★★★</span><span class="sm-f">★★★★★</span></span>`}
+function starMeter(v,cls){v=starQ(v);return `<span class="smeter ${cls||''}" style="--v:${(v/5).toFixed(4)};--d:${(.55+v*.2).toFixed(2)}s" role="img" aria-label="${stars(v)}"><span class="sm-b">★★★★★</span><span class="sm-f">★★★★★</span></span>`}
 /* rounds: your segment and the rival's in the same slot of the card, side by side — main events always meet in the last round */
 function srRounds(o){const P=o.blocks.findIndex(b=>b.brand==='p'),A=o.blocks.findIndex(b=>b.brand==='ai');
  const it=bi=>bi<0?[]:o.blocks[bi].segs.map((s,si)=>({bi,si,b:o.blocks[bi],s,me:si===o.blocks[bi].segs.length-1}));
@@ -3205,10 +3216,10 @@ function srClear(){if(SRV){SRV.tok++;SRV.busy=false}}
 /* v210: weight — a short jolt of the whole stage, a punch on whatever just landed */
 function srKick(el,c){if(!el)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c)}
 function srQuake(n){srKick(document.getElementById('srv'),n>1?'quake2':'quake')}
-function srStars(v,cls){v=clamp(+v||0,0,5);let h='';for(let i=0;i<5;i++){const x=clamp(v-i,0,1);if(x<=0)break;h+=x<1?`<i class="pt" style="--i:${i};--f:${x.toFixed(2)}">★</i>`:`<i style="--i:${i}">★</i>`}
+function srStars(v,cls){v=starQ(v);let h='';for(let i=0;i<5;i++){const x=clamp(v-i,0,1);if(x<=0)break;h+=x<1?`<i class="pt" style="--i:${i};--f:${x.toFixed(2)}">★</i>`:`<i style="--i:${i}">★</i>`}
  return cls&&/fill/.test(cls)?`<span class="tws twfill ${cls}" role="img" aria-label="${stars(v)}"><span class="twbg">${SR_BG}</span><span class="twfg">${h}</span></span>`:`<span class="tws ${cls||''}" role="img" aria-label="${stars(v)}">${h}</span>`}
 /* v211: how long a row takes to fill, star by star */
-function srFillMs(v,main){return Math.ceil(clamp(+v||0,0,5)-.001)*(main?360:240)+420}
+function srFillMs(v,main){return Math.ceil(starQ(v)-.001)*(main?360:240)+420}
 /* v312: the empty row uses the same dim background as the fill, so a segment starts empty and fills (the old .gh row was being painted gold) */
 const SR_BG='<i>★</i><i>★</i><i>★</i><i>★</i><i>★</i>',SR_GHOST=`<span class="tws twfill gh"><span class="twbg">${SR_BG}</span></span>`,SR_DRUM='<span class="twdrum"><i>●</i><i>●</i><i>●</i></span>';
 /* a name plate: the card's overall, face/heel stripe, name, partners and title, without the photo */
@@ -3287,7 +3298,7 @@ async function srPlay(from){const R=SRV,rd=R.rounds[R.i];if(!rd)return srFinal(f
   if(h&&h.classList.contains('hold')){h.classList.remove('hold');void h.offsetWidth;h.classList.add('unh');if(main){const sv=h.querySelector('.twst');if(sv)sv.innerHTML=SR_DRUM}}
   await w(k?(main?SR_T.mainHold2:SR_T.intro2):(main?SR_T.mainHold:SR_T.intro));
   if(h)h.classList.add('dn');await w(anyWin?(main?SR_T.mainSettle:SR_T.settle):SR_T.noWin);
-  const sv=h&&h.querySelector('.twst');if(sv)sv.innerHTML=srStars(it.s.stars,main?'fill sl':'fill');if(window.SFX)SFX.stars(it.s.stars,main?.36:.24);
+  const sv=h&&h.querySelector('.twst');if(sv)sv.innerHTML=srStars(it.s.stars,main?'fill sl':'fill');if(window.SFX)SFX.stars(starQ(it.s.stars),main?.36:.24);
   await w(srFillMs(it.s.stars,main)+(main?250:150));
   srDone(it,!!SRV.qh);if(h)h.classList.add('nt')
   /* v454: an arc step in this segment plays out in its box — hold long enough to read it */
