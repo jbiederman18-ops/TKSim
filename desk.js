@@ -291,4 +291,38 @@ function watch3(){layout();['app','modal'].forEach(id=>{const n=document.getElem
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch3);else watch3();
 /* only when the window crosses the desktop width (phones resize constantly as the address bar slides — leave those alone) */
 let rz=0,was=desk();window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const d=desk();if(d===was)return;was=d;if(typeof render==='function'&&S&&!live()&&!modalOpen()&&!document.getElementById('tut'))render()},200)});
+/* 8. big screens (v551). A PC driving a 4K screen at 100% Windows scaling reports a 3840×2160 window, so the desktop
+   layout — built for 1100–1920px — sat in a narrow strip of small text down the middle. At 1.5× a 1080p window or more,
+   the whole page is scaled up (CSS zoom on <body>, the same way the party TV is, party.js tvScale) so it reads like a
+   1920×1080 screen. Phones, ordinary monitors and 150%/200% scaling come out at 1× and are untouched.
+   Under zoom, viewport units (vh, vw…) are scaled along with everything else, so 90vh became 180% of the window; every
+   stylesheet rule using them is rewritten once to divide by the page zoom (--tvz, also set by the TV), and pageZ() lets
+   the few scripts that place things from getBoundingClientRect() turn screen pixels back into page pixels. */
+const BIGZ=1.5;
+window.pageZ=()=>+(document.body&&document.body.style.zoom)||1;
+const VU=/(-?\d*\.?\d+)(dvh|svh|lvh|vh|vw|vmin|vmax)\b/g,DONE=new WeakSet();
+function vuRule(r){if(DONE.has(r))return;DONE.add(r);
+ if(r.cssRules)for(const c of r.cssRules)vuRule(c);
+ const st=r.style;if(!st)return;
+ for(let i=0;i<st.length;i++){const k=st[i],v=st.getPropertyValue(k);if(!v||v.includes('--tvz')||!/\d(dvh|svh|lvh|vh|vw|vmin|vmax)\b/.test(v))continue;
+  st.setProperty(k,v.replace(VU,'calc($1$2 / var(--tvz,1))'),st.getPropertyPriority(k))}}
+function vuFix(){for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}for(const r of rs)vuRule(r)}}
+window.vuFix=vuFix;
+let vuOn=false;const mo4=new MutationObserver(()=>{if(vuOn)vuFix()});
+/* once anything is zoomed, keep every stylesheet fixed, including ones scripts add later */
+window.vuStart=()=>{if(vuOn)return;vuOn=true;vuFix();mo4.observe(document.head,{childList:true});if(document.body)mo4.observe(document.body,{childList:true})};
+function bigScale(){if(typeof TV!=='undefined'&&TV)return;const b=document.body;if(!b)return;
+ const z=desk()?Math.min(innerWidth/1920,innerHeight/1080):1,v=z>=BIGZ?String(Math.round(z*100)/100):'';
+ if(v)vuStart();
+ if(b.style.zoom!==v){b.style.zoom=v;if(v)b.style.setProperty('--tvz',v);else b.style.removeProperty('--tvz')}}
+window.bigScale=bigScale;
+hookStep('render','big screens',{after(){bigScale()}});
+window.addEventListener('resize',()=>{try{bigScale()}catch(e){}});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bigScale);else bigScale();
+/* 9. while a sheet holds the page still (index.html pageLock pins <body> at the scrolled spot), the header used to slide
+   up out of view with the page while the tabs (fixed) stayed put over the show banner. It's held at the top instead. */
+function lkHdr(on){let e=document.getElementById('dklk');if(!on||!desk()||!LOCK_Y){if(e)e.remove();return}
+ if(!e){e=document.createElement('style');e.id='dklk';document.head.appendChild(e)}e.textContent=`body:not(.tv) header.top{position:relative;top:${LOCK_Y/pageZ()}px}`}
+hookStep('pageLock','desktop header',{after(){lkHdr(true)}});
+hookStep('pageUnlock','desktop header',{before(){lkHdr(false)}});
 })();

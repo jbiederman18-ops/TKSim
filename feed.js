@@ -39,7 +39,9 @@ const gmName=seat=>{try{return nameOf(localKey(seat))}catch(e){return 'A GM'}};
 function onScreen(){return !!document.getElementById('lrf')}
 function take(d){if(!d||!d.office||!S)return;const now=Date.now();
  Object.values(d.office).forEach(l=>(Array.isArray(l)?l:[]).forEach(ev=>{if(!ev||!ev.id||F.seen.has(ev.id))return;F.seen.add(ev.id);
-  if(!F.init||now-(ev.at||0)>180000||ev.ss!==S.season||ev.wk!==S.week)return;F.q.push(ev)}));
+  /* v551: the first time the TV hears from the offices it skips what was already answered before it tuned in — but only
+     visits more than half a minute old, so the night's very first answer (which is also what creates the feed) still plays */
+  if((!F.init&&now-(ev.at||0)>30000)||now-(ev.at||0)>180000||ev.ss!==S.season||ev.wk!==S.week)return;F.q.push(ev)}));
  F.init=true;next()}
 function next(){if(F.cur)return;F.q=F.q.filter(ev=>S&&ev.ss===S.season&&ev.wk===S.week&&Date.now()-(ev.at||0)<300000);if(!F.q.length)return;if(!onScreen()){if(!F.iv)F.iv=setInterval(()=>{if(onScreen()){clearInterval(F.iv);F.iv=null;next()}},700);return}
  const ev=F.q.shift();F.cur=ev;F.stamped=false;draw(true);if(window.SFX)SFX.play('bell2');
