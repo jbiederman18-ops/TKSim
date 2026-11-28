@@ -21,14 +21,14 @@ function answerOf(b,cur){const lab=((b.querySelector('.key+div')||b).textContent
  if(cur.k==='mand')return {ans:'yes',a:lab}; /* v552: the only answer to the network is yes */
  const oc=b.getAttribute('onclick')||'';
  if(/pitchChoose\('no'\)/.test(oc))return {ans:'no',a:lab};if(/pitchChoose\('(go|try)'\)/.test(oc))return {ans:'yes',a:lab};
- if(/askAnswer\('[^']*',0\)/.test(oc))return {ans:'no',a:lab};if(/askAnswer\('[^']*',[12]\)/.test(oc))return {ans:'yes',a:lab};
+ if(/askAnswer\('[^']*',0\)/.test(oc))return {ans:'no',a:lab};if(/askAnswer\('[^']*',[12][,)]/.test(oc))return {ans:'yes',a:lab};
  const t=lab.replace(/^[^\w"“]+/,'');return {ans:NO.test(t)?'no':YES.test(t)?'yes':'call',a:lab}}
 function send(ev){const tg=typeof tvTarget==='function'?tvTarget():null;if(!tg||!window.TKO||!TKO.ready)return;if(SENT_CODE!==tg.code){SENT=[];SENT_CODE=tg.code}
  SENT=SENT.concat([ev]).slice(-5);const k='office.'+tg.seat;(TKO.pushSide?TKO.pushSide(tg.code,k,SENT):TKO.push(tg.code,{[k]:SENT})).catch(()=>{})}
 document.addEventListener('click',e=>{try{
  if(typeof tvTarget!=='function'||!tvTarget()||typeof window.inboxCur!=='function')return;const cur=window.inboxCur();if(!cur||cur.sent)return;
  const b=e.target&&e.target.closest&&e.target.closest('#modal .sbody button');if(!b||b.disabled||b.classList.contains('ghost'))return;
- const lab=(b.textContent||'').trim();if(SKIP.test(lab))return;
+ const lab=(b.textContent||'').trim();if(SKIP.test(lab)||/^(askShot|crisisShot)\(/.test(b.getAttribute('onclick')||''))return;
  cur.sent=1;const r=answerOf(b,cur);
  const tg=tvTarget();send({id:tg.seat+'-'+Date.now(),seat:tg.seat,wk:S.week,ss:S.season,kick:cur.kick||'',head:cur.head||'',q:cur.tease?'':(cur.q||''),narr:cur.narr?1:0,w:cur.w||null,w2:cur.w2||null,tease:cur.tease?1:0,ans:r.ans,a:r.a,at:Date.now(),nex:cur.nex!=null?cur.nex:null,nm:cur.nm||null})
 }catch(err){console.warn('feed',err)}},true);

@@ -103,10 +103,10 @@ function attnItems(){if(!S||S.phase!=='season')return [];
 
  /* promised and contracted matches due tonight */
  (typeof duePromises==='function'?duePromises():[]).forEach(pr=>{const A=S.w[pr.a],B=S.w[pr.b];if(!A||!B||A.own!=='p'||B.own!=='p')return;
-  const ok=c.some(sl=>sl&&sl.k==='match'&&sl.d&&inMatch(sl.d,pr.a,pr.b));const inj=A.inj||B.inj;
+  const on=c.filter(sl=>sl&&sl.k==='match'&&sl.d&&inMatch(sl.d,pr.a,pr.b));const ok=on.some(sl=>!pr.title||sl.d.title===pr.title);const noBelt=!ok&&on.length>0;const inj=A.inj||B.inj;
   add({id:'pr'+key(pr.a,pr.b),g:A_MUST,i:'📜',h:`${A.name} vs ${B.name} was ${pr.kind==='contract'?'signed':'promised'} for tonight`,d:'Skip it and you lose fans, and both of them lose morale.',
-   s:ok?['ok','Booked']:inj?['w','One of them is hurt — it can\'t happen']:['b','Not on the card'],a:ok||inj?null:['Book it',`feudBook('match','${pr.a}','${pr.b}')`,1],who:[pr.a,pr.b],where:'📜 The commissioner\'s desk',
-   say:[[pr.a,sayW('promise',A,{B:B.name})]],chip:i=>{const d=c[i]&&c[i].d;return d&&c[i].k==='match'&&inMatch(d,pr.a,pr.b)?['ok',`The ${pr.kind==='contract'?'contracted':'promised'} match`]:null}})});
+   s:ok?['ok','Booked']:noBelt?['b',`Put the ${S.titles[pr.title]?S.titles[pr.title].n:''} title on the line`]:inj?['w','One of them is hurt — it can\'t happen']:['b','Not on the card'],a:ok||inj||noBelt?null:['Book it',`feudBook('match','${pr.a}','${pr.b}')`,1],who:[pr.a,pr.b],where:'📜 The commissioner\'s desk',
+   say:[[pr.a,sayW('promise',A,{B:B.name})]],chip:i=>{const d=c[i]&&c[i].d;return d&&c[i].k==='match'&&inMatch(d,pr.a,pr.b)?(!pr.title||d.title===pr.title?['ok',`The ${pr.kind==='contract'?'contracted':'promised'} match`]:['w','The promised title isn\'t on the line']):null}})});
 
  /* contract perks with a deadline (main events, title shot, every PPV) */
  if(typeof dealOwed==='function')dealOwed().forEach(({w,k})=>{if(w.inj)return;const d=w.deal;let ok=false,urgent=false,txt='';
