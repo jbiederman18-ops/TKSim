@@ -803,7 +803,8 @@ function homeMenus(){if(!on()||!S||S.phase!=='season'||typeof tab==='undefined'|
 /* saved games: each one is a show card */
 function showCard(g,big){const lg=g.k==='league';const wk=g.wk?(lg?`Wk ${Math.min(g.wk,SEASON)}/${SEASON}`:`Wk ${g.wk}`):'';
  const st=g.active?['now','Playing now']:g.turn==='mine'?['turn','Your turn']:g.turn==='wait'?['','Waiting']:g.at?['',whenTxt2(g.at)]:['',''];
- return `<span class="tcshow ${lg?'':'solo'} ${big?'cur':''}"><span class="sb">${lg?'League':'Solo'}<i>${esc(wk)}</i></span><span class="sg">${esc(tcIni(g.t))}</span><span class="sn">${esc(g.t)}</span><span class="sw">${esc(g.sub||'')}</span><span class="st ${st[0]}">${esc(st[1])}</span></span>`}
+ /* v568: each save shows its own mode's card art: the laser grid for All Stars, the gold one for 2026 */
+ return `<span class="tcshow ${lg?'':'solo'} ${big?'cur':''}" style="--cardbg:url(${g.as?'card-bg-80s.jpg':'card-bg.jpg'})"><span class="sb">${lg?'League':'Solo'}<i>${esc(wk)}</i></span><span class="sg">${esc(tcIni(g.t))}</span><span class="sn">${esc(g.t)}</span><span class="sw">${esc(g.sub||'')}</span><span class="st ${st[0]}">${esc(st[1])}</span></span>`}
 window.showCard=showCard;
 hookStep('render','cards: card table and Home',{after(){try{attnDown()}catch(e){}try{decorate()}catch(e){console.error('cards',e)}try{homeDeco()}catch(e){console.error('cards home',e)}try{homeMenus()}catch(e){console.error('cards menus',e)}}});
 /* a new week or a new game starts a fresh table */

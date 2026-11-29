@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v567';
+const APP_VERSION='v568';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -963,7 +963,7 @@ function openStudio(){const all=Object.values(S.w);const have=all.filter(hasPhot
  <details class="card mt"><summary class="h small" style="margin:0">How bulk import works</summary><p>Name files after wrestlers (<b>will-ospreay.jpg</b>, <b>Mercedes Mone.png</b>), select them all, and each is matched and cropped. Tap a card to assign any it misses.</p><p>Use <b>🔍 Find</b> below to open an image search for a wrestler, save the picture to your phone with their name, and repeat. Then import them all in one go.</p><p><b>Shared photos:</b> drop pictures named after each wrestler into the <b>photos</b> folder of the game's GitHub repo. They're cropped automatically and show up on every device and every new save — no importing, and they don't use up this device's storage. A photo added here in the game always takes priority.</p></details>
  <div class="row"><button class="btn sec" onclick="exportPhotos()">Export photo pack</button><button class="btn sec" onclick="importPhotos()">Import photo pack</button></div>
  <div class="h small mt">Checklist</div><div class="chips">${[['missing','Missing']].concat(phAS()?[['era','Using a 2026 photo']]:[],[['mine','My roster · missing'],['all','Everyone']]).map(([k,n])=>`<button class="chip ${SF===k?'on':''}" onclick="SF='${k}';openStudio()">${n}</button>`).join('')}</div>
- <div class="mt">${l.length?l.map(w=>`<div class="prow">${face(w)}<div class="wl"><div class="wn">${esc(w.name)}</div><div class="muted tiny">${w.own==='p'?'Your roster':w.own==='ai'?esc(S.rival):'Free agent'}${phEra(w)?' · 2026 photo':phAS()&&IMG['as:'+w.id]?' · ✅ All Stars photo':phKey(w)?' · ✅ Has photo':repoPhoto(w)?' · ✅ Shared photo':''}</div></div>${w.rookie?'':`<a class="mini" href="${photoSearch(w)}" target="_blank" rel="noopener">🔍 Find</a>`}<button class="mini" onclick="studioAdd('${w.id}')">📷</button></div>`).join(''):(SF==='era'?'<p class="muted center">Every All Stars card has its own photo. 🎉</p>':'<p class="muted center">Everyone here has a photo. 🎉</p>')}</div>
+ <div class="mt">${l.length?l.map(w=>`<div class="prow">${face(w)}<div class="wl"><div class="wn">${esc(w.name)}</div><div class="muted tiny">${w.own==='p'?'Your roster':w.own==='ai'?esc(S.rival):'Free agent'}${phEra(w)?' · 2026 photo':phAS()&&IMG['as:'+w.id]?' · ✅ All Stars photo':phKey(w)?' · ✅ Has photo':repoPhoto(w)?' · ✅ Shared photo':''}</div></div>${w.rookie?'':`<a class="mini" href="${photoSearch(w)}" target="_blank" rel="noopener">🔍 Find</a>`}<button class="mini" onclick="pastePhoto('${w.id}',()=>openStudio())" aria-label="Paste photo">📋</button><button class="mini" onclick="studioAdd('${w.id}')" aria-label="Photo from your library">📷</button></div>`).join(''):(SF==='era'?'<p class="muted center">Every All Stars card has its own photo. 🎉</p>':'<p class="muted center">Everyone here has a photo. 🎉</p>')}</div>
  <button class="btn ghost" onclick="closeModal()">Close</button>`,true)}
 async function clipImage(){
  if(!navigator.clipboard||!navigator.clipboard.read)throw 'unsupported';
@@ -3779,6 +3779,11 @@ function touchSolo(){const m=soloMeta();m.at=Date.now();LS.set('tksim_meta',JSON
  The solo game you're playing lives where it always has (so backups and cloud save keep working); other solo
  games wait on a shelf in IndexedDB until you switch to them. Leagues already live in their own slots. */
 const SHELF='tksim_shelf';
+/* v568: shelved games saved before v568 don't say whether they're All Stars: look once, quietly, and redraw the menu */
+let SHAS=false;
+function shelfAsFill(){if(SHAS)return;const l=shelfList();if(!l.some(x=>x.as===undefined))return;SHAS=true;
+ (async()=>{let ch=false;for(const x of l){if(x.as!==undefined)continue;try{const d=JSON.parse(await shelfGet(x.id)||'null');x.as=d&&d.as?1:0;ch=true}catch(e){x.as=0}}
+  if(ch){const cur=shelfList();cur.forEach(y=>{const f=l.find(z=>z.id===y.id);if(f&&y.as===undefined)y.as=f.as});shelfSet(cur);try{if(document.querySelector('.tcshow'))openGames()}catch(e){}}})()}
 function shelfList(){try{return JSON.parse(LS.get(SHELF)||'[]')}catch(e){return []}}
 /* throws if the list can't be written, so callers never drop a save that the list doesn't point to */
 function shelfSet(l){lsPut(SHELF,JSON.stringify(l))}
@@ -3793,7 +3798,7 @@ const inApp=()=>!!(window.matchMedia&&matchMedia('(display-mode: standalone)').m
 /* put the solo game you're playing on the shelf (nothing is lost if this fails: it throws before touching your save) */
 async function shelveSolo(){if(S&&!ON()&&!TV)saveLocal();const st=soloState();if(!st||!st.w)return;const sid=soloSid(),m=soloMeta();
  /* it keeps its id and save time on the shelf, so cloud sync carries on with it there */
- const at=m.at||0,data=JSON.stringify(st);await shelfPut(sid,data);const l=shelfList().filter(x=>x.id!==sid);l.unshift({id:sid,label:saveLabel(st),t:soloTitle(st),sub:stageTxt(st),at,meta:m});shelfSet(l);
+ const at=m.at||0,data=JSON.stringify(st);await shelfPut(sid,data);const l=shelfList().filter(x=>x.id!==sid);l.unshift({id:sid,label:saveLabel(st),t:soloTitle(st),sub:stageTxt(st),at,meta:m,as:st.as?1:0});shelfSet(l);
  try{localStorage.removeItem(KEY)}catch(e){}LS.set('tksim_meta','{}');cloudSoon()}
 function leaveLeagueView(){if(!ON()||TV)return;if(typeof MP_UNSUB!=='undefined'&&MP_UNSUB){MP_UNSUB();MP_UNSUB=null}saveLocal();LMP=null;LS.del('tksim_active')}
 function afterSoloLoad(){S=load();if(S&&(!S.w||!S.phase))S=null;if(S){dataUpdate(S);ensureTraits(S);econMigrate(S);feudInit(S);showMigrate()}closeModal();tab='home';ANIM=true;render();if(S)loadRepoPhotos();cloudCheck()}
@@ -3874,10 +3879,10 @@ function savesCard(){const cc=cloudCard().replace(/<div class="h small">Cloud sa
 function soloTitle(st){return st&&st.w?`${st.gm||'You'} vs ${st.rival||'The Rival Office'}`:'Solo game'}
 function stageTxt(st){return !st||!st.w?'':st.phase==='draft'?`Season ${st.season} · Draft`:st.phase==='rookies'?`Season ${st.season} · Creating wrestlers`:st.phase==='over'?`Season ${st.season} · Complete`:`Season ${st.season} · Week ${Math.min(st.week,SEASON)}`}
 function gamesList(){const out=[];const cur=soloState();
- if(cur&&cur.w)out.push({k:'solo',id:soloSid(),t:soloTitle(cur),sub:stageTxt(cur),at:soloMeta().at,active:!ON()&&!TV,cur:1,fans:cur.fans&&cur.fans.p,wk:cur.phase==='season'?cur.week:null});
- shelfList().forEach(x=>out.push({k:'solo',id:x.id,t:x.t||x.label,sub:x.sub||'',at:x.at}));
+ if(cur&&cur.w)out.push({k:'solo',id:soloSid(),t:soloTitle(cur),sub:stageTxt(cur),at:soloMeta().at,active:!ON()&&!TV,cur:1,as:cur.as?1:0,fans:cur.fans&&cur.fans.p,wk:cur.phase==='season'?cur.week:null});
+ shelfList().forEach(x=>out.push({k:'solo',id:x.id,t:x.t||x.label,sub:x.sub||'',at:x.at,as:x.as?1:0}));shelfAsFill();
  mpGames().forEach(g=>{let st=null;try{st=JSON.parse(LS.get('tksim_game_'+g.code)||'null')}catch(e){}
-  const turn=st&&st.online?(simOn(st)?(st.phase==='over'||!(st.online.booked||{}).p?'mine':'wait'):st.online.turn==='p'?'mine':'wait'):'';out.push({k:'league',id:g.code,t:g.label||g.code,sub:`League ${g.code}${st?' · '+stageTxt(st):' · on another device'}`,turn,active:ON()&&!TV&&LMP&&LMP.code===g.code,fans:st&&st.fans&&st.fans.p,wk:st&&st.phase==='season'?st.week:null})});
+  const turn=st&&st.online?(simOn(st)?(st.phase==='over'||!(st.online.booked||{}).p?'mine':'wait'):st.online.turn==='p'?'mine':'wait'):'';out.push({k:'league',id:g.code,t:g.label||g.code,sub:`League ${g.code}${st?' · '+stageTxt(st):' · on another device'}`,turn,active:ON()&&!TV&&LMP&&LMP.code===g.code,as:st&&st.as?1:0,fans:st&&st.fans&&st.fans.p,wk:st&&st.phase==='season'?st.week:null})});
  return out}
 /* the games screen is a home screen: what needs you as big show cards up top, every other game on a shelf of cards,
    new games as one row of buttons, device backups as a quiet footer */
