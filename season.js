@@ -13,7 +13,7 @@ const TOURS={
  ohc:{n:'Owen Hart Cup',i:'🏆',g:'M',prize:'world',semi:13,final:16,
   d:"Knockout bracket for four of your best men. The winner earns a world title shot at All In against your own show's champion."},
  ohcw:{n:"Women's Owen Hart Cup",i:'🏆',g:'F',prize:'wworld',semi:14,final:16,
-  d:"Knockout bracket for four of your best women. The winner earns a Women's World title shot at All In against your own show's champion."}};
+  d:"Knockout bracket for four of your best women. The winner earns a women's world title shot at All In against your own show's champion."}};
 /* v197: belts never leave their show, so a tournament's world-title prize is the winner's own show's best world title of the division */
 function tourPz(b,k){const D=TOURS[k];if(!D||!D.prize)return null;const pz=S.titles[D.prize];if(pz&&(!pz.br||pz.br===b))return pz;
  return (typeof WORLD_T!=='undefined'&&WORLD_T[D.g]||[]).map(id=>S.titles[id]).filter(x=>x&&x.br===b).sort((x,y)=>y.prestige-x.prestige)[0]||null}

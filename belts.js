@@ -7,11 +7,13 @@
    the "AND NEW" title-change moment. Loaded after fx.js. */
 'use strict';
 (function(){
-const K=id=>'belt:'+id;
+/* v572: All Stars belts are other belts (WWF, WCW, TNA…) under the same ids, so their photos are kept apart */
+const AS_=()=>typeof asOn==='function'&&!!asOn()&&typeof AS_TITLE_N!=='undefined';
+const K=id=>AS_()&&AS_TITLE_N[id]?'belt:as:'+id:'belt:'+id;
 let RB={};
 const ROHT={rw:"ROH World",rwom:"ROH Women's World",rtv:'ROH TV',rpure:'ROH Pure'};
 function allTitles(){const l=Object.values((S&&S.titles)||{}).map(t=>({id:t.id,n:t.n}));Object.entries(ROHT).forEach(([k,n])=>l.push({id:'roh-'+k,n,roh:1}));return l}
-function beltImg(id){return (typeof IMG!=='undefined'&&IMG[K(id)])||RB[id]||null}
+function beltImg(id){return (typeof IMG!=='undefined'&&IMG[K(id)])||(AS_()&&AS_TITLE_N[id]?null:RB[id])||null}
 window.beltImg=beltImg;
 /* match a title name (as it appears in results text) to its id */
 function titleIdByName(n){n=String(n||'').toLowerCase().replace(/ (title|championship)$/,'');const l=allTitles();const t=l.find(x=>x.n.toLowerCase()===n)||l.find(x=>n.endsWith(x.n.toLowerCase()))||l.find(x=>x.n.toLowerCase().includes(n));return t?t.id:null}
@@ -44,7 +46,7 @@ window.beltPaste=async function(id){let src;try{src=await clipImage()}catch(e){r
  if(!src.blob&&!src.url)return toast('No picture copied. Long-press an image and choose Copy.');if(await setBelt(id,src)){toast('🏆 Belt photo added.');openBelts()}};
 window.beltAdd=function(id){const i=fileInput();i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;if(await setBelt(id,{blob:f})){toast('🏆 Belt photo added.');openBelts()}};i.click()};
 window.beltDel=function(id){delete IMG[K(id)];saveImg();openBelts();render()};
-const search=n=>'https://www.google.com/search?tbm=isch&q='+encodeURIComponent((/^ROH|WWE/.test(n)?'':/World Heavyweight/.test(n)?'WWE ':'AEW ')+n+' championship belt');
+const search=n=>{const u='https://www.google.com/search?tbm=isch&q='+encodeURIComponent((AS_()||/^(ROH|WWE|WWF|WCW|TNA|AEW|NXT|WWWA)/.test(n)?'':/World Heavyweight/.test(n)?'WWE ':'AEW ')+n+' championship belt');return typeof outLink==='function'?outLink(u):u};
 
 /* ---------------- the belt studio ---------------- */
 window.openBelts=function(){const l=allTitles();const have=l.filter(t=>beltImg(t.id)).length;
@@ -72,7 +74,7 @@ const SHORT={world:'AEW World',wworld:"Women's World",intl:'International',cont:
 /* v188: the shortest names, for narrow cards (tag and trios in the match editor) */
 const TIGHT={world:'AEW World',wworld:"Women's",intl:'Intl',cont:'Continental',tnt:'TNT',tbs:'TBS',wus:"Women's US",wwetag:'WWE Tag',wwewtag:"WWE Women's Tag",tag:'Tag',wtag:"Women's Tag",trios:'Trios',wwe:'Undisputed',whc:'World Hvy',wwew:"WWE Women's",wwewc:"WWE Women's"};
 if(typeof wcard==='function'){hookStep('wcard','belts.js',{around(w0,...args){let [w,o]=args;let h=w0.apply(this,args);try{if(!w)return h;const t=titlesOf(w.id)[0];if(!t)return h;const b=beltImg(t.id);
- const strip=`<span class="inf btlb" title="${esc(t.n)} champion">${b?`<img src="${b}" alt="">`:'🏆'}<i>${o&&o.tight?esc(TIGHT[t.id]||SHORT[t.id]||t.n):esc(SHORT[t.id]||t.n)+' champ'}</i></span>`;
+ const asn=AS_()&&AS_TITLE_N[t.id];const strip=`<span class="inf btlb" title="${esc(t.n)} champion">${b?`<img src="${b}" alt="">`:'🏆'}<i>${o&&o.tight?esc(asn?asn[2]:TIGHT[t.id]||SHORT[t.id]||t.n):esc(asn?asn[1]:SHORT[t.id]||t.n)+' champ'}</i></span>`;
  if(/<span class="inf">[^<]*<\/span>/.test(h))h=h.replace(/<span class="inf">[^<]*<\/span>/,strip);else{const i=h.lastIndexOf('</div></button>');if(i>0)h=h.slice(0,i)+strip+h.slice(i)}}catch(e){}return h}})}
 /* Titles screen: the belt on each title card, plus the studio button */
 /* v201: the Titles screen draws a small belt on each row itself and has its own Belt photos chip */
