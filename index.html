@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v572';
+const APP_VERSION='v573';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -158,7 +158,7 @@ function endFeud(k,how,ic){if(ic==='💥'&&S.aiProg)S.aiProg.forEach(p=>{if(!p.a
 function showMigrate(){if(S&&S.phase==='season'&&!S.fa){S.fa={};marketTick(undefined,true)}cardMigrate();if(!S||S.fullShow)return;S.fullShow=true;S.showIdx=0;if(S.phase==='season'&&S.card)S.card={p:emptyCard(curShow().ppv),ai:null}}
 /* in-ring corrections for Showmen who are elite workers (v61): applied once to existing saves, on top of any progress since */
 const RING_FIX={'jay-white':4,'adam-cole':4,'orange-cassidy':4,'mercedes-mone':2,'toni-storm':3,'christian-cage':2};
-function dataUpdate(st){if(st&&st.as&&!st.asT&&typeof asTitles==='function'){asTitles(st);st.asT=1}/* v572: All Stars games from before the era belts */
+function dataUpdate(st){if(st&&st.as&&(st.asT||0)<2&&typeof asTitles==='function'){asTitles(st);st.asT=2}/* v572: All Stars games from before the era belts */
  if(!st||!st.w||(st.dataV||1)>=DATA_V)return;if(st.as){st.dataV=DATA_V;return}/* All Stars saves keep their own roster */let n=0;
  if((st.dataV||1)<6)for(const id in RING_FIX){const w=st.w[id];if(!w)continue;const d=RING_FIX[id];w.ring=Math.min(99,w.ring+d)}
  REMOVED.forEach(id=>{if(!st.w[id])return;delete st.w[id];(st.teams||[]).forEach(t=>t.m=t.m.filter(x=>x!==id));Object.values(st.titles||{}).forEach(t=>{if(t.holders.includes(id))t.holders=[]});
@@ -1224,7 +1224,7 @@ function newGame(gm,rival,diff,online,opt){
  if(AS){S.as=1;asRoster(S)}else RAW.trim().split('\n').forEach(l=>{const x=mkW(l.trim());S.w[x.id]=x});
  /* every title starts vacant: the first champions are crowned on TV (the real-life holders are ignored) */
  TITLES.forEach(([id,n,kind,g,h,pr])=>S.titles[id]={id,n,kind,g,holders:[],prestige:pr,since:0,last:0,inaug:1});
- if(AS){asTitles(S);S.asT=1}/* v572: All Stars' belts carry their own era names */
+ if(AS){asTitles(S);S.asT=2}/* v572: All Stars' belts carry their own era names */
  (AS?AS_TEAMS:TEAMS).forEach(([n,type,m])=>{const mm=m.filter(id=>S.w[id]);if(mm.length>=2)S.teams.push({id:'t'+(S.nid++),n,type,m:mm})});
  ensureTraits(S);
  /* a new game is a fresh season of TV: everyone starts healthy and there are no feuds yet (real-life feuds and injuries are not carried in) */
