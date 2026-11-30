@@ -27,6 +27,7 @@ let ARC_ONCE=1,ARC_FBQ=1,ARC_FBQ0=.4,ARC_FBQLO=2.5;window.__arcTune=o=>{if('once
 const ARC_TEXT=window.ARC_TEXT||{};window.ARC_TEXT=ARC_TEXT;
 /* pronouns: {A:they} {B:their} {C:them} … become he/she, his/her, him/her for that wrestler (they when unknown) */
 const ARC_PR={they:['he','she'],them:['him','her'],their:['his','her'],theirs:['his','hers'],themself:['himself','herself'],themselves:['himself','herself'],"they're":["he's","she's"],"they've":["he's","she's"],"they'll":["he'll","she'll"],"they'd":["he'd","she'd"]};
+ARC_PR.girlfriend=['boyfriend','girlfriend'];
 function aPr(w,word){const lw=word.toLowerCase();const f=ARC_PR[lw];const r=!w||!f||!(w.g==='M'||w.g==='F')?lw:f[w.g==='M'?0:1];return word[0]!==lw[0]?r[0].toUpperCase()+r.slice(1):r}
 function aPrFill(t,o){o=o||{};return String(t==null?'':t).replace(/\{([ABC]):([A-Za-z']+)\}/g,(m,k,wd)=>aPr(o[k.toLowerCase()]&&S.w[o[k.toLowerCase()]],wd))}
 window.aPr=aPr;
@@ -418,8 +419,8 @@ const ARCS={
   plan:(a,st)=>{const t=S.titles[a.t2];if(!t||!t.holders.includes(a.a))return null;return st==='build'?[{kind:'match',type:'singles',side:[a.a],n:1,oppF:w=>w.id!==a.b,title:a.t2,win:0,fin:'cheat'}]:[{kind:'match',type:'singles',vs:[a.a,a.b],title:a.t2,ppv:1}]},
   also:(a,s,n)=>{const wi=s.win[0];bumpHeat(a.a,a.b,40,[],'Absolute power');if(wi===a.b){popx(aW(a.b),a.q==='great'?8:5);n.push(`👑 ${aW(a.b).name} stops ${aW(a.a).name} at last.`)}else if(wi===a.a){popx(aW(a.a),3);n.push(`👑 Nobody can stop ${aW(a.a).name}. Not yet.`)}},
   win:()=>({})},
- earnfight:{lane:'ring',i:'🪓',n:'Earn the Fight',need:3,heatStep:10,bstep:0,gets:'In-ring, popularity and the beating {B} deserves',
-  d:'To get {A:their} hands on a despised foe, {A:they} first has to run the gauntlet the foe puts in front of {A:them}. You book every stop.',build:'A win over someone new in a stipulation match, a different stipulation every stop (each stop heats up the feud with {B})',payoff:'A PPV match against {B}',
+ earnfight:{lane:'ring',i:'🪓',n:'The Gauntlet',need:3,heatStep:10,bstep:0,gets:'In-ring, popularity and the beating {B} deserves',
+  d:'You book every stop of the road to {B}.',build:'A win over someone new in a stipulation match, a different stipulation every stop (each stop heats up the feud with {B})',payoff:'A PPV match against {B}',
   pick:A=>({}),
   step:(s,a)=>{if(!sWon(s,a.a)||sOpps(s,a.a).includes(a.b))return false;if(!s.stip||s.stip==='std'||(a.stp||[]).includes(s.stip))return false;a.opp=a.opp||[];const o=sOpps(s,a.a).filter(id=>!a.opp.includes(id));if(!o.length)return false;a.opp.push(...o);(a.stp=a.stp||[]).push(s.stip);return true},
   pay:(s,a)=>s.ppv&&sVs(s,a.a,a.b),
@@ -620,7 +621,7 @@ const ARC_STORY=window.ARC_STORY||{
   need:A=>!!A&&ownList('p').some(w=>w.id!==A.id&&w.g==='M'&&!w.retd),
   after:(a,s,n)=>{const father=aW(arcSetFather(a));if(father)n.push(`🧬 ${father.name} is revealed as ${aW(a.a).name}'s father.`)},txt:{}}],
  betrayal:[],
- breakup:[{id:'toxic',head:'{A} breaks up with {A:their} terrible, toxic partner to be with a handsome hunk on the roster',romance:1,txt:{}}],
+ breakup:[{id:'toxic',head:'{A} breaks up with {A:their} terrible, toxic {B:girlfriend} to be with a handsome hunk on the roster',gen:'{A} breaks up with his terrible, toxic girlfriend to be with a handsome hunk on the roster',romance:1,txt:{}}],
  reunion:[{id:'toxic',head:'{A} leaves {A:their} terrible, toxic partner to be with {B}',romance:1,txt:{}}],
  redemption:[{id:'shoot',head:'{A} tried to shoot on an opponent, and now faces a trial and rehabilitation',txt:{}}],
  stakes:[{id:'home',head:"{A} burns down {B}'s childhood home after {B} threatened {A:their} baby",txt:{}}],
@@ -637,13 +638,13 @@ const ARC_STORY=window.ARC_STORY||{
  breakfree:[{id:'abuse',head:'{A} is fed up after weeks of torment from {B}, and finally turns on {B:them} in one glorious, cathartic moment',txt:{}}],
  sellout:[{id:'corp',head:'On the verge of stardom, {A} is courted by an evil corporation: wear suits, sell baby powder, get a top spot',txt:{}}],
  absolute:[{id:'power',head:'{A} is corrupted by the power of the title and will do anything to keep it, until {B} puts that reign to the test',txt:{}}],
- earnfight:[{id:'run',head:"To give {B} the beating {B:they} truly deserves, {A} must first run {B}'s gauntlet",txt:{}}],
+ earnfight:[{id:'run',head:'In order to give {B}, an awful, despised foe, the beating {B:they} so truly deserves, that foe first forces {A} to run The Gauntlet',txt:{}}],
 };
 (ARC_STORY.heelturn=ARC_STORY.heelturn||[]).push({id:'watch',head:'{A} gets really into {A:their} new luxury watch, and lets it slowly take over {A:their} whole personality',txt:{}});
 (ARC_STORY.gauntlet=ARC_STORY.gauntlet||[]).push({id:'finish',head:'{A} sets out to Finish The Story, overcoming impossible odds en route to the top',txt:{}});
 (ARC_STORY.under=ARC_STORY.under||[]).push({id:'finish',head:'{A} sets out to finish the story: impossible odds, all the way to the top',txt:{}});
 ARC_STORY.stakes.push({id:'dog',head:"{B} cooked {A}'s dog and fed it to {A:them}. Now {A} will make {B} feel what a dog feels like",stip:'dog',txt:{}},
- {id:'crimes',head:'{A} commits crimes in the ring week after week and evades arrest, until {B} agrees to an unsanctioned Lights Out match to stop {A:them}',stip:'lights',txt:{}},
+ {id:'crimes',head:'Having discovered a taste for crime after accidentally shoplifting at a Kroger, {A} begins to commit crimes in the ring every week for weeks, successfully evading arrest until the promotion finally sends {B} to stop {A:them} in a Lights Out match',stip:'lights',txt:{}},
  {id:'custody',head:"A bombshell: {A} is Dominik Mysterio's biological father, and must wrestle {B} for custody",stip:'ladder',txt:{}});
 (ARC_STORY.tap=ARC_STORY.tap||[]).push({id:'hell',head:'{A} travels to the deepest layer of hell to learn the most painful submission hold on this or any plane of existence',txt:{}});
 ARC_STORY.rebrand.push({id:'box',head:'{A} spends weeks inside a big mysterious box before {A:their} debut',txt:{}});
@@ -655,7 +656,7 @@ ARC_STORY.join.push({id:'cultjoin',head:'{A} joins a cult: {F}',txt:{}});
 /* v432: Josh's third round — every arc now tells a story */
 const aTagTitle=(a)=>Object.values(S.titles||{}).find(t=>t.kind!=='singles'&&t.holders.length===2&&(!t.g||!aW(a.a)||t.g===aW(a.a).g)&&t.holders.every(id=>aMine(id)&&!aW(id).inj)&&!t.holders.includes(a.a)&&!t.holders.includes(a.b));
 Object.assign(ARC_STORY,{
- team:[{id:'twins',head:'{A} discovers {B} is {A:their} fraternal twin, separated at birth. They come together and lock it in with a tag title win',
+ team:[{id:'twins',head:'{A} discovers {B} was {A:their} fraternal twin, separated at birth. They come together in a beautiful moment of familial bliss and lock it in with a tag title win',
   payPlan:a=>{const t=aTagTitle(a);return t?[{kind:'match',type:'tag',vs2:[[a.a,a.b],t.holders.slice()],title:t.id,win:0}]:null},txt:{}}],
  ironman:[{id:'smile',head:'{A} has lost {A:their} smile. A new challenge with a new stipulation every week, nothing fitting quite right, until {A:they} finally smiles again',vary:1,txt:{}}],
  comeback:[{id:'dirk',head:'Mourning the death of {A:their} beloved Dirk, {A} tries to power through and gets hurt. Now it\'s agonizing rehab and the stages of grief',txt:{}}],
@@ -667,11 +668,11 @@ Object.assign(ARC_STORY,{
   payPlan:a=>{const t=S.titles[a.t2];if(!t||!t.holders.includes(a.a))return null;const A=aW(a.a);const h=t.holders.slice(),n=h.length,ty=n===1?'singles':n===2?'tag':'trios';
    return [{kind:'match',type:ty,side:h,n,title:a.t2,ppv:1,win:1,oppF:w=>w.pop>=A.pop},{kind:'match',type:ty,side:h,n,title:a.t2,ppv:1,win:1}]},txt:{}}],
  proveit:[{id:'beautiful',head:'Furious at the crowd\'s narrow-mindedness and quote-tweeting in all caps, {A} sets out to prove every style of wrestling is beautiful',txt:{}}],
- cross:[{id:'statusquo',head:'Furious at the idea that every style of wrestling is beautiful, {A} sets out to prove {A:their} style belongs only with the ones that suit it',txt:{}}],
+ cross:[{id:'statusquo',head:'Furious at the woke ideology of “every style of wrestling is beautiful”, {A} goes on a one-person quest to prove {A:their} style of wrestling should only be done against complementary ones, and the status quo must be maintained',txt:{}}],
  techshow:[{id:'mainstream',head:'{A} is going to make technical wrestling a mainstream thing even if it kills {A:them}',txt:{}}],
  hardcore:[{id:'blood',head:'After losing violently, {A} gets a taste for blood with no way to quench it, until a hardcore legend teaches {A:them} to leave the mat sticky and the fans squeamish',txt:{}}],
- flyer:[{id:'high',head:'{A} can jump really high, and {A:they} wants people to see that',txt:{}}],
- dream:[{id:'catering',head:'{A} and {B} promise the crowd the best match they\'ve ever seen, until one finds out the other got meat banned from catering',need:(A,B)=>A.al==='f'&&!!B&&B.al==='f',txt:{}}],
+ flyer:[{id:'high',head:'{A} can jump really high, so {A:they} wants people to see that',txt:{}}],
+ dream:[{id:'catering',vk:0,head:'{A} and {B} agree to get out there on the next PPV to give the crowd the best match they’ve ever seen. However, when {A} discovers {B} was the one who sent in that formal complaint to catering about serving “the flesh of living creatures immorally taken from them without their consent” and got meat taken away for everybody, things become more tense and heated than they had initially planned',need:(A,B)=>A.al==='f'&&!!B&&B.al==='f',txt:{}}],
  farewell:[{id:'demons',head:'Ready to hang it up after a long career, {A} must battle the demons of {A:their} past to rid {A:themself} of the guilt that\'s plagued {A:them}, and retire in peace',txt:{}}],
  lastchase:[{id:'hangup',head:'Ready to hang it up after a long career, {A} has one last thing to do: squash that stupid little fucker holding the world title, then retire in peace',
   choice:[{k:'champ',n:'👑 Retire as champion',d:'{A:They} wins the title tonight, then walks away on top.',win:'a'},{k:'fall',n:'🙇 Go out on {A:their} back',d:'{A:They} loses tonight, then retires.',win:'b'}],
@@ -720,10 +721,10 @@ Object.assign(ARC_STORY,{
    {n:'The threat',b:'A promo with {B}, who threatens the baby',s:tog,p:pTog('callout',1)},
    {n:'The fire',b:'A Backstage Vignette: {A:they} lights the match',s:vig,p:pVig}]};
  road('stakes','home',home);road('retire','home',home);
- road('stakes','crimes',{d:"Win dirty week after week until {B} agrees to stop {A:them}.",stops:[
+ road('stakes','crimes',{d:"Win dirty week after week until the promotion sends {B} to stop {A:them}.",stops:[
    {n:'Crime spree',b:'A win by heel shenanigans or a run-in',s:(s,a)=>sWon(s,a.a)&&(s.fin==='cheat'||s.ri),p:a=>[{kind:'match',type:'singles',side:[a.a],n:1,win:0,fin:'cheat',oppF:w=>w.id!==a.b}]},
    {n:'Still at large',b:'Another win by heel shenanigans or a run-in',s:(s,a)=>sWon(s,a.a)&&(s.fin==='cheat'||s.ri),p:a=>[{kind:'match',type:'singles',side:[a.a],n:1,win:0,fin:'cheat',oppF:w=>w.id!==a.b}]},
-   {n:'Someone steps up',b:'A promo with {B}, who agrees to the match',s:tog,p:pTog('contract',1)}]});
+   {n:'Someone steps up',b:'A promo with {B}, sent by the promotion to stop {A:them}',s:tog,p:pTog('contract',1)}]});
  SL('stakes','crimes').need=A=>A.al==='h';
  road('stakes','dog',{tell:['The dinner','Unforgivable']});road('stakes','custody',{tell:['The bombshell','Fit to be a father']});
  road('breakup','toxic',{d:"Lose together, look elsewhere, then end it.",stops:[
@@ -1630,16 +1631,16 @@ const ARC_GEN={bastard:'{A} is revealed to be the illegitimate child of a vetera
  violence:'{A}, a sweet, lovable babyface, learns the ways of unsettling violence from a veteran to beat a foe far more dangerous',
  policy:'{A} secretly takes out a life insurance policy on {A:their} tag partner, then starts sabotaging their matches to collect',
  'reunion/toxic':'{A} leaves {A:their} terrible, toxic partner to be with an old flame',home:"{A} burns down a rival's childhood home after the rival threatened {A:their} baby",
- dog:"A rival cooked {A}'s dog and fed it to {A:them}. Now {A} will make the rival feel what a dog feels like",crimes:'{A} commits crimes in the ring week after week and evades arrest, until a rival agrees to an unsanctioned Lights Out match to stop {A:them}',
+ dog:"A rival cooked {A}'s dog and fed it to {A:them}. Now {A} will make the rival feel what a dog feels like",crimes:'Having discovered a taste for crime after accidentally shoplifting at a Kroger, {A} begins to commit crimes in the ring every week for weeks, successfully evading arrest until the promotion finally sends {A:their} rival to stop {A:them} in a Lights Out match',
  custody:"A bombshell: {A} is Dominik Mysterio's biological father, and must wrestle a rival for custody",absorb:"{A} absorbs a rival into {A:their} body and inherits the rival's aura",
  'join/love':'{A} falls in love with a member of a rival faction',cultjoin:'{A} joins a cult on the roster',copy:'{A} starts dressing exactly like a top star: the catchphrases, the moves, everything',
  holy:'A holy war breaks out between two factions',abuse:'{A} is fed up after weeks of torment from a heel leader, and finally turns on the leader in one glorious, cathartic moment',
  power:'{A} is corrupted by the power of the title and will do anything to keep it, until a challenger stops {A:them} at any cost',
- run:"To give a despised foe the beating they truly deserve, {A} must first run the foe's gauntlet",
- twins:'{A} discovers a fellow wrestler is {A:their} fraternal twin, separated at birth. They come together and lock it in with a tag title win',
+ run:'In order to give an awful, despised foe the beating they so truly deserve, that foe first forces {A} to run The Gauntlet',
+ twins:'{A} discovers another member of the roster was {A:their} fraternal twin, separated at birth. They come together in a beautiful moment of familial bliss and lock it in with a tag title win',
  'team/blood':'In the middle of a blood-soaked brawl, {A} and {A:their} opponent look at each other in awe, realize they have more in common than they ever thought, and form a tag team',
  movie:'{A} finally scored a starring role in next year\'s direct-to-streaming "All Things Through Christ", and hand-picks a rising star to take {A:their} spot',
- catering:"{A} and a fellow superstar promise the crowd the best match they've ever seen, until one finds out the other got meat banned from catering",
+ catering:'{A} and {A:their} opponent agree to get out there on the next PPV to give the crowd the best match they’ve ever seen. However, when {A} discovers {A:their} rival was the one who sent in that formal complaint to catering about serving “the flesh of living creatures immorally taken from them without their consent” and got meat taken away for everybody, things become more tense and heated than they had initially planned',
  worthy:"Holder of more world titles than {A:they} can count, {A} can't find peace until a rising star finally gives {A:them} a fight worth having",
  move:"A rival has {A}'s number, and beats {A:them} again and again, until {A} comes up with a new move too dangerous for anyone else to try, one that could maybe, just maybe, get the win at last",
  married:"A couple's wrestling wedding goes very wrong when {A} reveals {A:they}'s been married to both of them all along",
@@ -1701,7 +1702,7 @@ for(const k in ARC_STORY)(ARC_STORY[k]||[]).forEach(x=>{const g=ARC_GEN[k+'/'+x.
    n.push(`👕 ${t?t.n:A.name} owns ${B.name}'s likeness now: your merch is up ${Math.round(x*100)}% for the next ${ARC_LIKE_WK} weeks.`)},
   win:(a,w,q)=>({pop:q==='great'?3:1.5})},
  pain:{lane:'ring',i:'🩹',n:'Through the Pain',bstep:0,gets:'In-ring and popularity, on a great payoff Iron Body, then a week to heal',
-  d:'{A} attempts to intentionally maim {A:themself} in an attempt to create an iconic moment of powering through impossible pain.',
+  d:'Take the worst of it, turn away the doctor, make it worse, then wrestle through it on a big night.',
   payoff:'The main event or a PPV match: {A:they} wrestles through it',
   pick:A=>!A.inj&&!isChampW(A)?{}:null,
   stops:[{n:'The worst of it',b:'A hardcore or big stipulation match: {A:they} takes the worst of it. Costs extra stamina',s:(s,a)=>s.kind==='match'&&s.ids.includes(a.a)&&hard(s),p:a=>[{kind:'match',type:'singles',side:[a.a],n:1,stip:'street'}]},
@@ -1762,7 +1763,7 @@ Object.assign(ARC_STORY,{
  townhero:[{id:'town',hook:'Hometown thief',head:'{A} steals {B}\'s hometown, and wrestles {B:them} to become its hero',gen:'{A} steals a rival\'s hometown, and wrestles the rival to become its hero',txt:{}}],
  war:[{id:'flags',hook:'Proxy war',head:'{A} and {B} take up the flags of two nations at war, and carry the war into the ring',gen:'{A} and a rival take up the flags of two nations at war, and carry the war into the ring',txt:{}}],
  likeness:[{id:'rights',hook:'Likeness rights',head:'{A} wrestles {B} for the rights to {B:their} likeness, so {F} can sell {B:their} face on its shirts',gen:'{A} wrestles a rival for the rights to the rival\'s likeness, so {A:their} faction can sell it on its shirts',txt:{}}],
- pain:[{id:'pain',hook:'Iconic pain',head:'{A} keeps taking the worst of it on purpose, match after match, to build to one iconic night of wrestling through impossible pain',txt:{}}],
+ pain:[{id:'pain',hook:'Iconic pain',head:'Chasing an iconic moment, {A} purposefully grievously injures {A:themself} so {A:they} can work through it in a classic match',txt:{}}],
  oil:[{id:'torah',hook:'Hanukkah lessons',head:'{A} learns the true meaning of Hanukkah from {B}, who knows a thing or two about the Torah',gen:'{A} learns the true meaning of Hanukkah from a wrestler who knows a thing or two about the Torah',txt:{}}],
  peace:[{id:'wood',hook:'Woodworking',head:'{A} walks away from wrestling to a cabin and a lathe, and won\'t come back until {A:they}\'s made something with {A:their} own hands',road:{tell:['The cabin','Sawdust','The first chair']},txt:{}},
   {id:'nature',hook:'Into the woods',head:'{A} walks away from wrestling and into the wilderness, and won\'t come back until the forest has taught {A:them} something',road:{tell:['The trailhead','Living off the land','The clearing']},txt:{}},
