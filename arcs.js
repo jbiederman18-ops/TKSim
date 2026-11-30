@@ -585,7 +585,8 @@ const ARC_VARS={
     if(t)return [{kind:'match',type:'tag',vs2:[[a.a,a.b],t.holders.slice()],title:t.id}];const own=tl.find(t=>t.holders.length===2&&t.holders.includes(a.a)&&t.holders.includes(a.b));if(own)return [{kind:'match',type:'tag',side:[a.a,a.b],n:2,title:own.id}];const v=tl.find(t=>!t.holders.length);return v?[{kind:'match',type:'tag',side:[a.a,a.b],n:2,title:v.id}]:null}}]};
 window.ARC_VARS=ARC_VARS;
 function aVarOf(k){const l=ARC_VARS[k];if(!l||l.length<2)return 0;S.arcVar=S.arcVar||{};if(S.arcVar[k]==null)S.arcVar[k]=Math.floor(seeded((S.seed||'')+'|arcv|'+k)()*l.length);return S.arcVar[k]}
-function aDK(k,v,sl){const D=ARCS[k];if(!D)return D;const V=(ARC_VARS[k]||[])[v!=null?v:aVarOf(k)];const X=V?Object.assign({},D,V):D;return sl?aRoadOf(X,(ARC_STORY[k]||[]).find(x=>x.id===sl)):X}
+function aDK(k,v,sl){const D=ARCS[k];if(!D)return D;const V=(ARC_VARS[k]||[])[v!=null?v:aVarOf(k)];let X=V?Object.assign({},D,V):D;const SN=sl&&aStoryN(k,sl);if(SN)X=Object.assign({},X,{n:SN});return sl?aRoadOf(X,(ARC_STORY[k]||[]).find(x=>x.id===sl)):X}
+function aStoryN(k,sl){const s=(ARC_STORY[k]||[]).find(x=>x.id===sl);return s&&s.n||''}
 /* v435: a storyline can lay its own road over the arc: stops [{n name, b text, s(seg,a) test, p(a) plan, min}], its own tell names,
    and its own payoff {payoff text, pay test, pplan}. Only runs started with it (a.rd) use it, so older runs keep their road. */
 function aRoadOf(D,SL){const R=SL&&SL.road;if(!R)return D;const X=Object.assign({},D);if(R.tell)X.tell=R.tell;if(R.bstep!=null)X.bstep=R.bstep;
@@ -598,9 +599,9 @@ const aBuildAt=(D,i)=>D.builds?D.builds[Math.min(i||0,D.builds.length-1)]:D.buil
 /* a lower-card wrestler's build steps ask a little less of them: up to ARC_EASE ★ off at ARC_EASELO popularity or under, none at ARC_CPMID */
 const aEase=w=>!w?0:Math.round(clamp((ARC_CPMID-(w.pop||0))/(ARC_CPMID-ARC_EASELO),0,1)*ARC_EASE*2)/2;
 const aMinAt=(D,i)=>D.mins&&D.mins[Math.min(i||0,D.mins.length-1)]!=null?D.mins[Math.min(i||0,D.mins.length-1)]:(D.min||ARC_MIN);
-function aD(a){return aDK(a.k,a.v,a.rd?a.sl:null)}
+function aD(a){const D=aDK(a.k,a.v,a.rd?a.sl:null);const SN=a.sl&&aStoryN(a.k,a.sl);return D&&SN&&D.n!==SN?Object.assign({},D,{n:SN}):D}
 window.aDK=aDK;
-const aName=(k,v)=>{const D=aDK(k,v);return D?D.n+(D.vn&&ARC_VARS[k]&&ARC_VARS[k].length>1?` · ${D.vn}`:''):''};
+const aName=(k,v,n)=>{const D=aDK(k,v);return D?(n||D.n)+(D.vn&&ARC_VARS[k]&&ARC_VARS[k].length>1?` · ${D.vn}`:''):''};
 
 /* ---- the board is dealt fresh every game: a core that's always there, story-locked arcs pinned to their milestone,
    and everything else shuffled across the open slots ---- */
@@ -617,7 +618,7 @@ window.arcFitOf=arcFitOf;
 const ARC_STORY=window.ARC_STORY||{
  cult:[{id:'cult',head:'{A} starts a cult',txt:{}}],
  mentor:[{id:'bastard',head:'{A} is revealed to be the illegitimate child of {B}',txt:{}},{id:'fraud',head:"{A}'s childhood hero {B} is turning out to be a fraud",txt:{}}],
- gauntlet:[{id:'father',head:'{A} must conquer the gauntlet to discover who {A:their} true father really is',
+ gauntlet:[{id:'father',n:'The Road to Dad',head:'{A} must conquer the gauntlet to discover who {A:their} true father really is',
   need:A=>!!A&&ownList('p').some(w=>w.id!==A.id&&w.g==='M'&&!w.retd),
   after:(a,s,n)=>{const father=aW(arcSetFather(a));if(father)n.push(`🧬 ${father.name} is revealed as ${aW(a.a).name}'s father.`)},txt:{}}],
  betrayal:[],
@@ -1085,7 +1086,7 @@ function arcFinish(a,s,stars,notes){const D=aD(a);const A=aW(a.a);const q=a.st.r
  try{const SL=arcStoryOf(a);if(SL&&SL.choice){if(!a.choice){const wa=s.win.includes(a.a);const o=SL.choice.find(o=>o.win&&(o.win==='a')===wa)||SL.choice[Math.floor(seeded((S.seed||'')+'|ch|'+a.id)()*SL.choice.length)];a.choice=o.k}const o=SL.choice.find(o=>o.k===a.choice);if(o&&o.fx)o.fx(a,s,notes)}if(SL&&SL.after)SL.after(a,s,notes)}catch(e){console.warn('arc storyline',e)}
  const RW=ARC_BUILDS_B[a.k]&&a.b&&aW(a.b)?aW(a.b):A;const rf=RW&&RW.own==='p'&&!(RW===A&&(a.star||D.lane==='star'))?aRiseF(RW):0;const rp0=RW?(RW.pop||0):0;
  let r={};try{r=D.win(a,A,a.q)||{}}catch(e){console.warn('arc reward',e)}
- const story=a.star||D.lane==='star';const parts=[];const FX=a.fit?ARC_FIT:1;if(a.fit){S.arcFitK=S.arcFitK||{};const was=S.arcFitK[a.a];S.arcFitK[a.a]=1;notes.push(`✨ ${was?'':'Found it: '}${A.name} was made for this. ${aName(a.k,a.v)} hits harder with ${aPr(A,'them')}.`)}
+ const story=a.star||D.lane==='star';const parts=[];const FX=a.fit?ARC_FIT:1;if(a.fit){S.arcFitK=S.arcFitK||{};const was=S.arcFitK[a.a];S.arcFitK[a.a]=1;notes.push(`✨ ${was?'':'Found it: '}${A.name} was made for this. ${aName(a.k,a.v,D.n)} hits harder with ${aPr(A,'them')}.`)}
  if(!story&&r.ring&&A.own){const g=trainGain(A.ring)*(a.q==='great'?ARC_G2:ARC_G1)*r.ring*FX;const v0=A.ring;addR(A,g);if(A.ring>v0)parts.push(`In-ring +${Math.round((A.ring-v0)*10)/10}`)}
  if(!story&&r.mic&&A.own){const g=trainGain(A.mic,1)*(a.q==='great'?ARC_G2:ARC_G1)*r.mic*FX;const v0=A.mic;addM(A,g);if(A.mic>v0)parts.push(`Mic +${Math.round((A.mic-v0)*10)/10}`)}
  const pop=Math.round(((r.pop||0)+(story?(a.q==='great'?2:1):0))*FX*10)/10;if(pop&&A.own){popx(A,pop);parts.push(`popularity +${pop}`)}
@@ -1324,7 +1325,7 @@ function arcLeft(a){const l=a.end-AW()+1;return l<=1?'<b class="bad">Last week</
 const aFull=()=>arcList().filter(a=>aMine(a.a)&&!a.done).length>=ARC_SLOTS;
 const aStopN=(D,id,x)=>D.need2?D.need2({a:id,g:x&&x.g}):D.need;
 const aStopName=(D,i)=>(D.tell&&D.tell[i])||'';
-const aKick=(D,k,v,extra)=>`<div class="akick"><span>${D.i} ${esc(aName(k,v))}</span>${extra?`<small>${extra}</small>`:''}</div>`;
+const aKick=(D,k,v,extra)=>`<div class="akick"><span>${D.i} ${esc(aName(k,v,D.n))}</span>${extra?`<small>${extra}</small>`:''}</div>`;
 /* the horizontal track: one diamond per stop, then the payoff star */
 function arcTrack(n,have,stage,done){let h='<div class="atrk">';for(let i=0;i<n;i++){const on=i<have,now=!done&&stage==='build'&&i===have;h+=(i?`<i class="arcl ${i<=have?'on':''}"></i>`:'')+`<b class="atn ${on?'on':now?'now':''}"><span>${on?'✓':i+1}</span></b>`}
  return h+`<i class="arcl ${have>=n?'on':''}"></i><b class="atp ${done?'on':stage==='pay'?'now':''}">★</b></div>`}
@@ -1468,7 +1469,7 @@ function arcPotGroups(ready){const G={};ready.forEach(({w,o})=>o.forEach(x=>{(G[
   const head=sid=>{const x=so(sid);return x?x.gen||x.head:D.d};
   const hook=()=>{const hs=[...new Set(SG.map(g=>so(g.sid)&&so(g.sid).hook).filter(Boolean))];return hs.length===SG.length?hs.join(' · '):D.hook||(SG.length===1?head(SG[0].sid):D.d)};
   if(heads&&D.lane!==lane){lane=D.lane;h+=`<div class="asec apsec">${ARC_LANES[lane]}</div>`}
-  h+=`<div class="apg${open?' on':''}"><button class="apgh" onclick="arcPotK('${k}')"><div class="apgm"><div class="apgn">${D.i} ${esc(aName(k))}</div>
+  h+=`<div class="apg${open?' on':''}"><button class="apgh" onclick="arcPotK('${k}')"><div class="apgm"><div class="apgn">${D.i} ${esc(aName(k,null,SG.length===1?aStoryN(k,SG[0].sid):''))}</div>
    <div class="aphk">${esc(aGen(hook(),gOf(l)))}</div></div><div class="apgr"><small>${aPrice(l.map(e=>e.c))}</small>${aFaces(l,3)}<i>${open?'▴':'▾'}</i></div></button>`;
   if(open)h+=`<div class="apgl">${SG.map(g=>{const DS=aDK(k,null,g.sid);const n=aStopN(DS,g.l[0].w.id,g.l[0].x);
     return `<div class="apst">${esc(aGen(head(g.sid),gOf(g.l)))}</div><div class="apgt">${arcTrack(n,0,'build')}<small>${n} stop${n>1?'s':''}, then the payoff · tap a wrestler</small></div>
@@ -1497,7 +1498,7 @@ function arcRecs(ready){const wk=AW();const cash=()=>(S.money&&S.money.p)||0;con
 function arcRecHtml(ready){if(aFull())return `<div class="arec1">⭐ This week's pitches · <b>both arc slots in use</b></div>`;
  const l=arcRecs(ready);if(!l.length)return '';
  return `<div class="arec"><div class="arech">⭐ This week's pitches</div>${l.map(e=>{const w=aW(e.id);const x=arcOffer(e.id).find(y=>y.k===e.k);const D=aDK(e.k);
-  return `<button class="arr" onclick="arcCast('${e.id}','${e.k}')">${typeof face==='function'?face(w):''}<span class="arrt"><b>${esc(w.name)}</b><span>${D.i} ${esc(aName(e.k))}${(()=>{const so=(ARC_STORY[e.k]||[]).find(y=>y.id===arcStoryPick(e.k,e.id,null,x&&x.b));return so&&so.hook?` · <i>${esc(so.hook)}</i>`:''})()}</span><span class="arrw"><em>${esc(e.t)}</em>${e.ppv?`<small>Pays off at ${esc(e.ppv)}</small>`:''}</span></span><span class="arrp">${money(aCost(e.k,e.id,x))}<i>›</i></span></button>`}).join('')}</div>`}
+  return `<button class="arr" onclick="arcCast('${e.id}','${e.k}')">${typeof face==='function'?face(w):''}<span class="arrt"><b>${esc(w.name)}</b><span>${D.i} ${esc(aName(e.k,null,aStoryN(e.k,arcStoryPick(e.k,e.id,null,(arcOffer(e.id).find(y=>y.k===e.k)||{}).b))))}${(()=>{const so=(ARC_STORY[e.k]||[]).find(y=>y.id===arcStoryPick(e.k,e.id,null,x&&x.b));return so&&so.hook?` · <i>${esc(so.hook)}</i>`:''})()}</span><span class="arrw"><em>${esc(e.t)}</em>${e.ppv?`<small>Pays off at ${esc(e.ppv)}</small>`:''}</span></span><span class="arrp">${money(aCost(e.k,e.id,x))}<i>›</i></span></button>`}).join('')}</div>`}
 /* the Office keeps a pointer; the arcs live on their own tab */
 window.arcOfficeCard=function(){return ''};
 {const st=document.createElement('style');st.textContent=`
