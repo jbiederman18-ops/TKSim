@@ -674,6 +674,7 @@ const ARC_REEL_END={
 /* One entry per storyline. r is the recap that opens the reel: it names what this run has been building, in the order it
    was built. t, h and f replace the arc's lines when this storyline needs its own; a key named after a variant (promo,
    team, runin, postrunin, match) holds lines for that variant only. end is a closing line that follows the result. */
+ARC_REEL.finishstory=ARC_REEL.gauntlet;
 const ARC_REEL_STORY={
  'heelturn/watch':{r:'{A} bought a luxury watch, and it slowly took over {A:their} whole personality. Every week {B} tried to talk to {A}, and every week {A} checked the time.',
   h:['The bell has rung. {B} turns to {A} for the usual hug. {A} is looking at the watch.',
@@ -730,7 +731,7 @@ const ARC_REEL_STORY={
     ['Go for the exposure','{A} goes for one last exposure. {B} counters it.','{A} goes for it. It misses.']]}},
  'mentor/violence':{r:'{A} was a sweet, lovable babyface who used to apologize after hard matches. {B} has been teaching {A} the ways of unsettling violence.'},
  'gauntlet/father':{r:'{A} was told the answer to who {A:their} real father is would wait at the end of the gauntlet. {A} beat {ROAD} to get here, and an envelope is waiting.'},
- 'gauntlet/finish':{r:'{A} set out to Finish The Story, against impossible odds. {ROAD} couldn’t stop the climb.'},
+ 'finishstory/finish':{r:'{A} set out to Finish The Story, against impossible odds. {ROAD} couldn’t stop the climb.'},
  'ironman/smile':{r:'{A} lost {A:their} smile. Every week brought a new stipulation, and none of them felt right. {A} delivered a great match every time anyway. The crowd wants to see the smile come back.'},
  'proveit/beautiful':{r:'Furious at fans who only like one style, {A} quote-tweeted them in all caps and set out to prove every style of wrestling is beautiful. The {G} fans have started to come around.'},
  'trial/mountain':{r:'After a humbling loss, {A} climbed a mountain to face a wise old man who decides the fates of all mortal souls. {A} passed the old man’s test. Now {A} has to prove it down here.'},
