@@ -465,8 +465,8 @@ function tvRoundWin(i,instant){const els=[...document.querySelectorAll('#rv .rv-
  const w=els[v.indexOf(m)];setTimeout(()=>{if(w.isConnected){w.classList.add('rvw');if(!instant&&window.SFX)SFX.play('roundwin')}},instant?0:2300)}
 function tvRevealShow(st,instant){const el=document.getElementById(st.id);if(!el)return;el.classList.add('on');
  if(st.ci!=null&&el.closest('.rv-col')){el.closest('.rv-col').querySelectorAll('.rv-seg.cur').forEach(x=>x.classList.remove('cur'));el.classList.add('cur');requestAnimationFrame(()=>tvFit(document.querySelector('#rv .rv-cols'),1,.72))}
- if(st.final&&!document.querySelector('#rv.ry')){const rv=document.getElementById('rv');if(rv)rv.classList.add('fin');try{window.scrollTo(0,0)}catch(e){}}if(instant)el.classList.add('now');if(st.ci!=null){const i=+st.id.split('-').pop();tvRoundWin(i,instant)}
- if(st.ci!=null){const segs=[...document.querySelectorAll(`[id^="rv-${st.ci}-"].on`)].map(e=>+e.dataset.st);const r=document.getElementById('rvr'+st.ci);if(r&&segs.length)r.innerHTML=`<span class="muted tiny">SO FAR</span> <span class="stars">${stars(avg(segs))}</span>`}
+ if(st.final&&!document.querySelector('#rv.ry')){const rv=document.getElementById('rv');if(rv)rv.classList.add('fin');try{window.scrollTo(0,0)}catch(e){}}if(instant)el.classList.add('now');if(st.ci!=null&&!document.querySelector('#rv.ry')){const i=+st.id.split('-').pop();tvRoundWin(i,instant)}
+ if(st.ci!=null&&!document.querySelector('#rv.ry')){const segs=[...document.querySelectorAll(`[id^="rv-${st.ci}-"].on`)].map(e=>+e.dataset.st);const r=document.getElementById('rvr'+st.ci);if(r&&segs.length)r.innerHTML=`<span class="muted tiny">SO FAR</span> <span class="stars">${stars(avg(segs))}</span>`}
  if(!instant)try{el.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}}
 function tvRevealNext(){const R=TV&&TV.reveal;if(!R||!R.steps||!document.getElementById('rv'))return;clearTimeout(R.t);
  if(R.si>=R.steps.length){R.t=setTimeout(tvRevealAdvance,9000);return}
@@ -475,7 +475,7 @@ function tvRevealNext(){const R=TV&&TV.reveal;if(!R||!R.steps||!document.getElem
  const sp=document.querySelector('#rv .rv-many')?.7:1;R.t=setTimeout(tvRevealNext,st.final?0:Math.round(Math.min(4400,2000+st.n*700)*sp))}
 function tvRevealAdvance(){const R=TV&&TV.reveal;if(!R)return;clearTimeout(R.t);const n=tvRevealPairs().length;
  if(R.pi<n-1){R.pi++;R.si=0;R.built=null;render();return}
- TV.reveal=null;window.scrollTo(0,0);render()}
+ TV.reveal=null;try{SRV=null}catch(e){}window.scrollTo(0,0);render()}
 function tvRevealSkip(){const R=TV&&TV.reveal;if(!R)return;clearTimeout(R.t);if(R.tw){{const st=document.getElementById('tvtw-stage'),dl=document.getElementById('tvtw-deals');if(st)st.hidden=false;if(dl)dl.hidden=true}if(typeof srOn==='function'&&srOn()&&!SRV.done){R.twTok=(R.twTok||0)+1;srSkip();R.t=setTimeout(tvRevealAdvance,9000)}else tvRevealAdvance();return}if(!R.steps)return render();
  if(R.si<R.steps.length){while(R.si<R.steps.length){const st=R.steps[R.si++];if(st.fn)st.fn(true);else tvRevealShow(st,true)}const f=document.getElementById('rv-final');if(f)try{f.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}R.t=setTimeout(tvRevealAdvance,9000)}else tvRevealAdvance()}
 
@@ -484,39 +484,53 @@ function tvRevealSkip(){const R=TV&&TV.reveal;if(!R)return;clearTimeout(R.t);if(
    show plays its main event on its own and goes over the top rope, until two are left. Their main events settle it as a tug of
    war; the runner-up goes over the top rope too, and the winner stands alone on the podium. Places are the real final ones. */
 const RY_ORD=['1st','2nd','3rd','4th'];
+/* ===================== v579: the Battle Royale plays the overnights =====================
+   Three or four shows get the same scoreboard as two: a chart with one line per show, each line moving by the fans its
+   segment gained (the number is next to the point), the main events as the overrun, then the bell step as each show's
+   receipt. The night goes to the most fans gained (the engine's places already follow it), so the shows go over the top
+   rope from last place up on fans, and the final two are settled on the fans they gained. quarters.js draws the chart. */
 function ryPlan(pr){const cols=pr.blocks.filter(b=>b.brand!=='x');const ks=cols.map(b=>b.brand);
- const pl=pr.places&&Object.keys(pr.places).length?pr.places:(()=>{const o={};ks.slice().sort((a,b)=>pr.ratings[b]-pr.ratings[a]).forEach((k,i)=>o[k]=i+1);return o})();
- const byPlace=ks.slice().sort((a,b)=>(pl[a]-pl[b])||(pr.ratings[b]-pr.ratings[a]));
+ const tot=k=>qhTotal(pr,k);
+ const pl=pr.places&&Object.keys(pr.places).length?pr.places:(()=>{const o={};ks.slice().sort((a,b)=>tot(b)-tot(a)||pr.ratings[b]-pr.ratings[a]).forEach((k,i)=>o[k]=i+1);return o})();
+ const byPlace=ks.slice().sort((a,b)=>(pl[a]-pl[b])||(tot(b)-tot(a)));
  return {cols,ks,pl,byPlace,top2:byPlace.slice(0,2),out:byPlace.slice(2).reverse()}}
 const ryMain=b=>b&&b.segs.length?b.segs[b.segs.length-1]:null;
-const ryUnder=b=>b&&b.segs.length?b.segs.slice(0,-1):[];
-function ryFans(v){return `<b class="${v>=0?'good':'bad'}">${v>=0?'+':'−'}${fmtFans(Math.abs(v||0))} fans</b>`}
-function rySeg(s,id,cls){return `<div class="rv-seg ${cls||''}" id="${id}" data-st="${s.stars}"><div class="muted tiny">${esc(s.sub)}</div><div class="rv-txt">${esc(s.txt)}</div><div class="rv-stars">${starMeter(s.stars)}</div>${s.notes.slice(0,3).map(n=>`<div class="note">${esc(n)}</div>`).join('')}</div>`}
+const ryTot=(pr,k)=>qhTotal(pr,k);
+function ryFans(v){return `<b class="${v>=0?'good':'bad'}">${qhFmt(v)} fans</b>`}
+/* the chart's columns: as many as the longest show has segments, the last one the main events */
+const ryCols=P=>Math.max(1,...P.cols.map(b=>b.segs.length));
+/* which of a show's segments plays in chart column c (of C): the main event always lands in the last one */
+function rySlot(b,c,C){const m=b.segs.length;if(!m)return null;if(c===C)return m-1;return c-1<m-1?c-1:null}
+function rySeg(s,id,cls,pr,b){const f=pr&&b&&s.fd!=null?qhFd(pr,{s,b}):null;
+ return `<div class="rv-seg ${cls||''}" id="${id}" data-st="${s.stars}"><div class="muted tiny">${esc(s.sub)}</div><div class="rv-txt">${esc(s.txt)}</div><div class="rv-stars">${starMeter(s.stars)}</div>${f!=null?`<div class="rv-fd">${typeof qhPlateIcons==='function'?qhPlateIcons(s):''}<b class="${f>=0?'good':'bad'}">${qhFmt(f)}</b></div>`:''}${s.notes.slice(0,3).map(n=>`<div class="note">${esc(n)}</div>`).join('')}</div>`}
 function ryPlate(k,b,cls,extra){return `<div class="ry-plate ${cls||''}" style="--c:${ryColor(k)}"><div class="ry-pk">${esc(showNames()[k]||b&&b.label||'')}</div><b class="ry-pn">${esc(nameOf(k))}</b>${extra||''}</div>`}
 function ryColor(k){return ['#c8302a','#5aa8ec','#e8662a','#5fcf8c'][(+String(canonKey(k)).slice(1)||0)%4]}
+/* the scoreboard: the chart (quarters.js) and one running total per show */
+function ryBoard(pr,P){const C=ryCols(P);const cols=Array.from({length:C},(_,i)=>({main:i===C-1}));
+ SRV={o:pr,tv:true,inst:false,two:true,rounds:[],who:null};qhInit(SRV,P.ks,cols,Object.fromEntries(P.ks.map(k=>[k,ryColor(k)])));
+ return `<div class="ry-board"><div class="qhcap"><span>The overnights</span><em>Fans gained tonight</em></div><div class="qhleg many ry-leg">${P.ks.map(k=>`<div class="qht n" id="ry-t-${k}" style="--c:${ryColor(k)}"><span>${esc(nameOf(k))}</span><b>+0</b></div>`).join('')}</div><div class="qhchart" id="qh-chart">${qhSvg()}</div></div>`}
 function ryHtml(L,R,pr){const P=ryPlan(pr),x=pr.blocks.find(b=>b.brand==='x');const bk=k=>P.cols.find(b=>b.brand===k);
- const colH=P.cols.map((b,ci)=>`<div class="rv-col ry-col" data-k="${b.brand}" style="--c:${ryColor(b.brand)}"><div class="rv-hd"><div class="rv-show">${esc(b.label)}</div><div class="rv-run" id="rvr${ci}">—</div></div>${ryUnder(b).map((s,si)=>rySeg(s,`rv-${ci}-${si}`)).join('')||'<div class="muted">Nothing on the undercard.</div>'}</div>`);
- const elim=(k,i,lbl)=>{const b=bk(k),m=ryMain(b);return `<div class="ry-elim" id="ry-e-${i}"><div class="ry-ban">Over the top rope!</div>
+ const board=ryBoard(pr,P);
+ const colH=P.cols.map((b,ci)=>`<div class="rv-col ry-col" data-k="${b.brand}" style="--c:${ryColor(b.brand)}"><div class="rv-hd"><div class="rv-show">${esc(b.label)}</div><div class="rv-run" id="rvr${ci}">—</div></div>${b.segs.map((s,si)=>rySeg(s,`rv-${ci}-${si}`,si===b.segs.length-1&&b.segs.length>1?'ry-main':'',pr,b)).join('')||'<div class="muted">Nothing aired.</div>'}</div>`);
+ const bells=P.cols.map(b=>`<div class="ry-bell" style="--c:${ryColor(b.brand)}"><div class="ry-pk">${esc(b.label)}</div>${typeof qhBellHtml==='function'?qhBellHtml(b.brand,nameOf(b.brand)):''}</div>`);
+ const elim=(k,i,lbl)=>`<div class="ry-elim" id="ry-e-${i}"><div class="ry-ban">Over the top rope!</div>
   <div class="ry-in">${(l=>l.map(o=>ryPlate(o,bk(o),'ry-still',`<span class="ry-tag good">${l.length===1?'Last one standing':'Still in'}</span>`)).join(''))(P.byPlace.filter(o=>P.pl[o]<P.pl[k]))}</div>
   <div class="ry-ropes"><i></i><i></i><i></i></div>
   <div class="ry-fall" style="--c:${ryColor(k)}"><div class="ry-fh"><span>${esc(showNames()[k]||'')}</span><span class="bad">${lbl} · ${RY_ORD[P.pl[k]-1]}</span></div><b class="ry-pn">${esc(nameOf(k))}</b>
-   ${m?rySeg(m,`ry-em-${i}`,'ry-me'):''}<div class="ry-fr"><span class="muted">Final rating</span><span><span class="stars">${stars(pr.ratings[k])}</span> · ${ryFans(pr.fans[k])}</span></div></div></div>`};
- const [A,B]=P.top2,mA=ryMain(bk(A)),mB=ryMain(bk(B));
+   <div class="ry-fr"><span class="muted">Fans gained tonight</span>${ryFans(ryTot(pr,k))}</div><div class="ry-fr"><span class="muted">Show rating</span><span class="stars">${stars(pr.ratings[k])}</span></div></div></div>`;
+ const [A,B]=P.top2;
  const pod=P.byPlace;const podOrder=[pod[1],pod[0],pod[2]].filter(Boolean);
- const mew=(L.notes||[]).find(n=>/Main event war/.test(n));
- return `<div id="rv" class="rv ry" data-stage="under"><div class="rv-top"><div class="kicker"><i></i>Week ${L.week} · Battle Royale · <span id="ry-lbl">The undercard</span></div><div class="showname">${esc(L.ppv?L.title:'League night')}</div></div>
- <section data-sec="under">${R.pi===0&&L.deals&&L.deals.length?dealRevealHtml(L.deals):''}<div class="rv-cols rv-many" style="grid-template-columns:repeat(${P.cols.length-1},minmax(0,1fr) auto) minmax(0,1fr)">${colH.map((h,ci)=>(ci?'<div class="vs rv-vs">VS</div>':'')+h).join('')}</div>
+ return `<div id="rv" class="rv ry" data-stage="under"><div class="rv-top"><div class="kicker"><i></i>Week ${L.week} · Battle Royale · <span id="ry-lbl">The overnights</span></div><div class="showname">${esc(L.ppv?L.title:'League night')}</div></div>
+ <section data-sec="under">${R.pi===0&&L.deals&&L.deals.length?dealRevealHtml(L.deals):''}<div class="ry-night">${board}<div class="ry-stage"><div class="rv-cols rv-many ry-cols" style="grid-template-columns:repeat(${P.cols.length},minmax(0,1fr))">${colH.join('')}</div><div class="ry-bells" id="ry-bells" style="grid-template-columns:repeat(${P.cols.length},minmax(0,1fr))">${bells.join('')}</div></div></div>
   ${x?`<div class="card rv-x"><div class="h small">${esc(x.label)}</div>${x.segs.map((s,si)=>rySeg(s,'rv-x-'+si)).join('')}</div>`:''}</section>
  <section data-sec="elim">${P.out.map((k,i)=>elim(k,i,'Eliminated')).join('')}</section>
- <section data-sec="final"><div class="ry-sub">Final two — the main events settle it</div>
+ <section data-sec="final"><div class="ry-sub">Final two — the fans gained tonight decide it</div>
   <div class="ry-two">${[A,B].map((k,j)=>`<div class="ry-end ${j?'r':''}" style="--c:${ryColor(k)}"><b class="ry-pn">${esc(nameOf(k))}</b><span class="ry-so" id="ry-so-${j}"></span></div>`).join('')}</div>
-  <div class="ry-rope"><i class="ry-mid"></i><span class="ry-kp" id="ry-kp"><i class="ry-knot" id="ry-knot"></i></span></div><div class="ry-rl"><span>◂ ${esc(nameOf(A))}</span><span id="ry-lead" class="gold"></span><span>${esc(nameOf(B))} ▸</span></div>
-  <div class="ry-two ry-mes">${mA?rySeg(mA,'ry-f-0','ry-me'):'<div class="muted">No main event.</div>'}${mB?rySeg(mB,'ry-f-1','ry-me'):'<div class="muted">No main event.</div>'}</div></section>
+  <div class="ry-rope"><i class="ry-mid"></i><span class="ry-kp" id="ry-kp"><i class="ry-knot" id="ry-knot"></i></span></div><div class="ry-rl"><span>◂ ${esc(nameOf(A))}</span><span id="ry-lead" class="gold"></span><span>${esc(nameOf(B))} ▸</span></div></section>
  <section data-sec="out">${elim(B,'x','Over the top rope')}</section>
  <section data-sec="podium"><div class="rv-win ry-win">🏆 ${esc(nameOf(A))} wins the night!</div>
-  <div class="ry-pod">${podOrder.map(k=>`<div class="ry-step p${P.pl[k]}" style="--c:${ryColor(k)}"><div class="ry-pi"><div class="ry-pk">${esc(showNames()[k]||'')}</div><b class="ry-pn">${esc(nameOf(k))}</b><div class="stars">${stars(pr.ratings[k])}</div>${ryFans(pr.fans[k])}</div><div class="ry-blk">${RY_ORD[P.pl[k]-1]}</div></div>`).join('')}</div>
-  ${pod[3]?`<div class="ry-4th">${RY_ORD[P.pl[pod[3]]-1]} · <b>${esc(nameOf(pod[3]))}</b> · <span class="stars">${stars(pr.ratings[pod[3]])}</span> · ${ryFans(pr.fans[pod[3]])}</div>`:''}
-  ${mew?`<div class="ry-mew">${esc(mew)}</div>`:''}</section>
+  <div class="ry-pod">${podOrder.map(k=>`<div class="ry-step p${P.pl[k]}" style="--c:${ryColor(k)}"><div class="ry-pi"><div class="ry-pk">${esc(showNames()[k]||'')}</div><b class="ry-pn">${esc(nameOf(k))}</b>${ryFans(ryTot(pr,k))}<div class="stars">${stars(pr.ratings[k])}</div></div><div class="ry-blk">${RY_ORD[P.pl[k]-1]}</div></div>`).join('')}</div>
+  ${pod[3]?`<div class="ry-4th">${RY_ORD[P.pl[pod[3]]-1]} · <b>${esc(nameOf(pod[3]))}</b> · ${ryFans(ryTot(pr,pod[3]))} · <span class="stars">${stars(pr.ratings[pod[3]])}</span></div>`:''}</section>
  <div class="rv-ctl"><button class="mini" onclick="tvRevealSkip()">Skip ▸▸</button></div></div>`}
 function ryStage(st,lbl){const rv=document.getElementById('rv');if(!rv)return;rv.dataset.stage=st;const l=document.getElementById('ry-lbl');if(l)l.textContent=lbl;try{window.scrollTo(0,0)}catch(e){}
  const sec=rv.querySelector(`[data-sec="${st}"]`);rv.querySelectorAll('section').forEach(x=>{if(x!==sec)x.style.zoom=''});requestAnimationFrame(()=>tvFit(sec,1,.7));
@@ -525,25 +539,26 @@ function ryStage(st,lbl){const rv=document.getElementById('rv');if(!rv)return;rv
 /* refit the stage on screen once a falling show has landed */
 function ryRefit(){setTimeout(()=>{const rv=document.getElementById('rv');const sec=rv&&rv.querySelector(`[data-sec="${rv.dataset.stage}"]`);if(sec&&tvPast(sec))tvFit(sec,+(sec.style.zoom||1),.7)},1400)}
 function ryKnot(d){const k=document.getElementById('ry-kp');if(k)k.style.transform=`translateX(${-clamp(d*45,-40,40)}%)`;const l=document.getElementById('ry-lead');if(l)l.textContent=Math.abs(d)<.03?'Dead level':d>0?'◂ Pulling ahead':'Pulling ahead ▸'}
-function ryAvg(b,withMain){const segs=withMain?b.segs:ryUnder(b);if(!segs.length)return 0;let s=0,w=0;segs.forEach((x,i)=>{const ww=withMain&&i===segs.length-1?1.6:1;s+=x.stars*ww;w+=ww});return s/w}
-function ryRun(R,pr){const P=ryPlan(pr),x=pr.blocks.find(b=>b.brand==='x');const steps=[];const sp=.7;
+/* a show's running total: under its column's name and in the scoreboard */
+function ryTotals(inst){const Q=SRV&&SRV.qh;if(!Q)return;Q.brs.forEach(k=>{const v=Q.sum[k]||0,t=document.getElementById('ry-t-'+k);if(!t)return;const b=t.querySelector('b');if(b&&b.textContent!==qhFmt(v)){b.textContent=qhFmt(v);if(!inst)srKick(b,'punch')}})}
+function ryRun(R,pr){const P=ryPlan(pr),x=pr.blocks.find(b=>b.brand==='x');const steps=[];const sp=.7;const C=ryCols(P);
+ const run=(inst,f)=>{if(SRV)SRV.inst=!!inst;f();if(SRV)SRV.inst=false};
  if(R.pi===0&&S.last.deals)S.last.deals.forEach((d,i)=>steps.push({id:'rv-d-'+i,n:d.bids.length+1}));
- const max=Math.max(0,...P.cols.map(b=>ryUnder(b).length));
- for(let i=0;i<max;i++)P.cols.forEach((b,ci)=>{if(ryUnder(b)[i])steps.push({id:`rv-${ci}-${i}`,ci,n:ryUnder(b)[i].notes.length})});
+ for(let c=1;c<=C;c++)P.cols.forEach((b,ci)=>{const si=rySlot(b,c,C);if(si==null)return;const s=b.segs[si];
+  steps.push({id:`rv-${ci}-${si}`,ci,n:s.notes.length,inst:1,after:inst=>run(inst,()=>{qhPushAt(b.brand,c,qhFd(pr,{s,b}),s.fi);ryTotals(inst);const r=document.getElementById('rvr'+ci);if(r)r.innerHTML=`<span class="muted tiny">SO FAR</span> <b class="${SRV.qh.sum[b.brand]>=0?'good':'bad'}">${qhFmt(SRV.qh.sum[b.brand])}</b>`})})});
  if(x)x.segs.forEach((s,i)=>steps.push({id:'rv-x-'+i,n:s.notes.length}));
+ /* after the bell: every show's line takes its night-wide step, and each show's receipt replaces the plates */
+ if(SRV&&SRV.qh&&SRV.qh.bell)steps.push({ms:6200,fn:inst=>{run(inst,()=>{qhBell(inst);ryTotals(inst)});const rv=document.getElementById('rv');if(rv)rv.classList.add('belled');const l=document.getElementById('ry-lbl');if(l)l.textContent='After the bell';requestAnimationFrame(()=>tvFit(document.querySelector('#rv [data-sec="under"]'),1,.7))}});
  P.out.forEach((k,i)=>{steps.push({ms:2200,fn:()=>{ryStage('elim',`${RY_ORD[P.pl[k]-1]} place`);document.querySelectorAll('#rv .ry-elim').forEach(e=>e.classList.toggle('cur',e.id==='ry-e-'+i))}});
-  if(document.getElementById('ry-em-'+i))steps.push({id:'ry-em-'+i,n:3,ms:4200});
   steps.push({ms:3000,fn:inst=>{const e=document.getElementById('ry-e-'+i);if(e){e.classList.add('gone',...(inst?['now']:[]));ryRefit();if(!inst&&window.SFX)SFX.play('overtop')}}})});
- const [A,B]=P.top2,bA=P.cols.find(b=>b.brand===A),bB=P.cols.find(b=>b.brand===B);
- const so=(j,v)=>{const e=document.getElementById('ry-so-'+j);if(e)e.innerHTML=`<span class="muted tiny">SO FAR</span> <span class="stars">${stars(v)}</span>`};
- steps.push({ms:3200,fn:()=>{ryStage('final','Final two');const a=ryAvg(bA,false),b=ryAvg(bB,false);so(0,a);so(1,b);ryKnot(a-b)}});
- steps.push({id:'ry-f-0',n:3,ms:5200,after:()=>{const a=ryAvg(bA,true),b=ryAvg(bB,false);so(0,a);ryKnot(a-b)}});
- steps.push({id:'ry-f-1',n:3,ms:5600,after:()=>{const d=pr.ratings[A]-pr.ratings[B];so(0,pr.ratings[A]);so(1,pr.ratings[B]);ryKnot(Math.max(d,.15));
-  const w=document.getElementById(d>=0?'ry-f-0':'ry-f-1');if(w)setTimeout(()=>{if(w.isConnected){w.classList.add('rvw');if(window.SFX)SFX.play('roundwin')}},1800)}});
- steps.push({ms:5200,fn:()=>{ryStage('out','2nd place');const m=document.getElementById('ry-em-x');if(m)m.classList.add('on','now');const e=document.getElementById('ry-e-x');if(e){e.classList.add('cur');setTimeout(()=>{if(e.isConnected){e.classList.add('gone');ryRefit();if(window.SFX)SFX.play('overtop')}},1600)}}});
+ const [A,B]=P.top2,tA=ryTot(pr,A),tB=ryTot(pr,B);
+ const so=(j,v)=>{const e=document.getElementById('ry-so-'+j);if(e)e.innerHTML=v==null?'':`<span class="muted tiny">TONIGHT</span> ${ryFans(v)}`};
+ steps.push({ms:2200,fn:()=>{ryStage('final','Final two');so(0,null);so(1,null);ryKnot(0)}});
+ steps.push({ms:5600,fn:()=>{so(0,tA);so(1,tB);ryKnot(Math.max(.15,clamp((tA-tB)/Math.max(Math.abs(tA),Math.abs(tB),1000),-1,1)*.85))}});
+ steps.push({ms:5200,fn:()=>{ryStage('out','2nd place');const e=document.getElementById('ry-e-x');if(e){e.classList.add('cur');setTimeout(()=>{if(e.isConnected){e.classList.add('gone');ryRefit();if(window.SFX)SFX.play('overtop')}},2200)}}});
  steps.push({id:'rv-final',final:true,fn:()=>ryStage('podium','Final')});
  /* stars reveal through tvRevealShow (so title celebrations and big-star bursts still fire); a step's after() runs once its stars are up */
- steps.forEach(st=>{if(st.id&&!st.fn){const id=st.id,aft=st.after;st.fn=inst=>{tvRevealShow({id,ci:st.ci},inst);if(aft)aft()}}});
+ steps.forEach(st=>{if(st.id&&!st.fn){const id=st.id,aft=st.after;st.fn=inst=>{tvRevealShow({id,ci:st.ci},inst);if(aft)aft(inst)}}});
  steps.forEach(st=>{if(st.ms==null&&!st.final)st.ms=Math.round(Math.min(7600,3600+(st.n||0)*1100)*sp)});
  steps[steps.length-1].ms=0;
  R.steps=steps;R.si=R.si||0;for(let i=0;i<R.si&&i<steps.length;i++)steps[i].fn(true);tvFit(document.querySelector('#rv [data-sec="under"]'),1,.72);tvRevealNext()}

@@ -1399,3 +1399,24 @@ html.lk-hy #modal:has(#srv){align-items:stretch;background:#121215}
 html.lk-hy #modal:has(#srv)>.sheet{max-width:none;height:calc(100vh + 200px);height:calc(100dvh + 200px);max-height:none;border:0;padding-top:calc(env(safe-area-inset-top) + 14px);padding-bottom:calc(232px + env(safe-area-inset-bottom))}
 html.lk-hy #modal:has(#srv)>.sheet:before{display:none}
 html.lk-hy #modal:has(#srv) #srv{max-width:640px;margin-left:auto;margin-right:auto}
+
+/* v579: league results — each segment's fans and under-the-bar mark sit under its stars; the overnights totals for 3–4 shows */
+.rseg .rsr{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}.rseg .rsfd{display:flex;align-items:center;gap:6px;font-size:13px}.rseg .rsfd .twfi{opacity:1;margin:0}.rseg .rsfd b{font:900 italic 15px/1 'BC',sans-serif}
+.qhleg.many{gap:6px}.qht.n{box-shadow:inset 3px 0 0 var(--c),inset 0 0 0 1px var(--line)}.qht.n span{color:var(--c)}.qht.n b{color:var(--c)}.qht.n.tap.sel{background:#1e1e22}.qht.n.tap.sel::after{border-top-color:var(--c)}
+/* v579: the Battle Royale's overnights — the scoreboard on the left, the shows' plates on the right, then each show's after-the-bell receipt */
+.ry-night{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);gap:clamp(14px,1.6vw,32px);align-items:start}
+.ry-board{min-width:0}.ry-board .qhchart{margin-top:6px}.ry-leg{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+body.tv .ry-board .qhcap span{font-size:clamp(18px,1.4vw,30px)}body.tv .ry-leg .qht span{font-size:clamp(13px,.95vw,20px)}body.tv .ry-leg .qht b{font-size:clamp(26px,2.1vw,44px)}
+.ry-stage{min-width:0}.ry-cols{align-items:start}
+.ry .rv-seg .rv-fd{display:flex;align-items:center;gap:8px;grid-area:fd;font:900 italic clamp(18px,1.5vw,30px)/1 'BC',sans-serif}.ry .rv-seg .rv-fd .twfi{opacity:1;margin:0}
+body.tv .ry .rv-col .rv-seg{grid-template-areas:"sub stars" "txt stars" "fd fd" "note note"}
+body.tv .ry .rv-many .rv-col .rv-seg.cur{grid-template-areas:"sub" "txt" "stars" "fd" "note"}
+body.tv .ry .rv-col .rv-seg:not(.cur){grid-template-areas:"txt fd"}body.tv .ry .rv-col .rv-seg:not(.cur)>.rv-stars{display:none}body.tv .ry .rv-col .rv-seg:not(.cur)>.rv-fd{font-size:clamp(16px,1.2vw,24px)}
+body.tv .ry .rv-col .rv-seg:not(.on)>.rv-fd{visibility:hidden}
+.ry .rv-col .rv-run b{font:900 italic clamp(20px,1.7vw,34px)/1 'BC',sans-serif}
+.ry-bells{display:none;gap:clamp(10px,1vw,20px);align-items:start}.ry.belled .ry-bells{display:grid}.ry.belled .ry-cols{display:none}
+.ry-bell{background:var(--st1);box-shadow:inset 0 5px 0 var(--c);padding:clamp(10px,1vw,18px);min-width:0}.ry-bell .ry-pk{margin-bottom:6px}
+.ry-bell .twh.qhbell{background:none;box-shadow:none;padding:0;border:0}
+body.tv .ry-bell .qhwhy{font-size:clamp(14px,1vw,22px)}body.tv .ry-bell .qhwhy b{font-size:clamp(16px,1.2vw,26px)}body.tv .ry-bell .qhsum b{font-size:clamp(20px,1.5vw,32px)}
+@media(max-width:900px){.ry-night{grid-template-columns:1fr}}
+body.tv .ry .rv-col .rv-seg:not(.cur) .rv-fd .twfi{display:none}

@@ -20,19 +20,22 @@ function qhTenthsTo(vals,target){const x=vals.map(v=>v/100),f=x.map(Math.floor);
 /* the chart's columns: one per head-to-head round (crossover rounds stay off the chart) */
 /* v465: after the bell — the night-wide part of each show's fans (block.fn, its receipt block.bell) gets its own last column */
 function qhBn(o,br){const b=o.blocks.find(x=>x.brand===br);return b&&b.fn!=null?(b.fnr!=null?b.fnr:b.fn):null}
-function qhHasBell(o){return ['p','ai'].some(br=>qhBn(o,br)!=null)}
-function qhInit(R){const cols=R.rounds.filter(r=>!r.x);const bell=qhHasBell(R.o);R.qh={cols,bell,n:cols.length+(bell?1:0),pts:{p:[{c:0,v:0}],ai:[{c:0,v:0}]},sum:{p:0,ai:0},lab:{},ic:{p:{},ai:{}},lim:2000,shown:null,k:0,fresh:{}};}
+function qhHasBell(o,brs){return (brs||['p','ai']).some(br=>qhBn(o,br)!=null)}
+function qhInit(R,brs,cols,col){brs=brs||['p','ai'];cols=cols||R.rounds.filter(r=>!r.x);const bell=qhHasBell(R.o,brs);const ob=f=>Object.fromEntries(brs.map(b=>[b,f()]));
+ R.qh={cols,bell,brs,col:col||null,n:cols.length+(bell?1:0),pts:ob(()=>[{c:0,v:0}]),sum:ob(()=>0),lab:{},ic:ob(()=>({})),lim:2000,shown:null,k:0,fresh:{}};}
 function qhCol(rd){const R=SRV;return R&&R.qh?R.qh.cols.indexOf(rd)+1:0}
 function qhRdOf(it){return SRV.rounds.find(r=>r.p===it||r.ai===it)}
 /* a half landed: that show's line moves one column */
 function qhPush(it){const R=SRV;if(!R||!R.qh||!R.two||!it)return;const br=it.b.brand;if(br!=='p'&&br!=='ai')return;const rd=qhRdOf(it);if(!rd)return;
- const c=qhCol(rd),d=qhFd(R.o,it);R.qh.sum[br]+=d;R.qh.pts[br].push({c,v:R.qh.sum[br],d});R.qh.fresh[br]=true;R.qh.lab[br]=c;
- R.qh.ic[br][c]=it.s.fi||[];qhDraw()}
+ qhPushAt(br,qhCol(rd),qhFd(R.o,it),it.s.fi)}
+/* a segment landed in column c: that show's line moves there by its fans */
+function qhPushAt(br,c,d,fi){const R=SRV;if(!R||!R.qh||!R.qh.pts[br])return;R.qh.sum[br]+=d;R.qh.pts[br].push({c,v:R.qh.sum[br],d});R.qh.fresh[br]=true;R.qh.lab[br]=c;
+ R.qh.ic[br][c]=fi||[];qhDraw()}
 /* a round where one show had nothing in that slot: its line holds flat through the column */
-function qhHold(rd){const R=SRV;if(!R||!R.qh||!R.two)return;const c=qhCol(rd);['p','ai'].forEach(br=>{if(rd[br])return;const P=R.qh.pts[br];if(P[P.length-1].c>=c)return;P.push({c,v:R.qh.sum[br],d:null})});qhDraw()}
+function qhHold(rd){const R=SRV;if(!R||!R.qh||!R.two)return;const c=qhCol(rd);R.qh.brs.forEach(br=>{if(rd[br])return;const P=R.qh.pts[br];if(P[P.length-1].c>=c)return;P.push({c,v:R.qh.sum[br],d:null})});qhDraw()}
 function qhX(c){const n=SRV.qh.n||1;return QH_L+(QH_R-QH_L)*c/n}
 /* the scale only ever widens, in round steps, so a point never sits off the chart and the axis never gives the ending away */
-function qhLim(){const Q=SRV.qh;let m=0;['p','ai'].forEach(b=>Q.pts[b].forEach(p=>m=Math.max(m,Math.abs(p.v))));
+function qhLim(){const Q=SRV.qh;let m=0;Q.brs.forEach(b=>Q.pts[b].forEach(p=>m=Math.max(m,Math.abs(p.v))));
  const st=[2e3,5e3,10e3,20e3,30e3,50e3,75e3,100e3,150e3,200e3,300e3,500e3,750e3,1e6,2e6,5e6];while(Q.lim<m*1.08){const nx=st.find(x=>x>Q.lim);if(!nx){Q.lim=m*1.2;break}Q.lim=nx}return Q.lim}
 /* v472: once the crowds table is up the chart folds to a shorter strip (k 0→1), so the table and the tap fit on screen */
 const QH_FOLD=(QH_B-QH_T)*.5;
@@ -43,17 +46,20 @@ function qhSvg(){const Q=SRV.qh,QB=qhBot(),QHh=QH_H-(Q.k||0)*QH_FOLD,n=Q.cols.le
  const meX=n>1?(qhX(n-1)+qhX(n))/2:QH_L;
  const over=Q.cols[n-1]&&Q.cols[n-1].main?`<rect x="${meX}" y="${QH_T-4}" width="${meX1-meX+(Q.bell?0:4)}" height="${QB-QH_T+8}" class="qhov"/>${(Q.k||0)<.5?`<text x="${(meX+meX1)/2}" y="${QB+1}" class="qhovt" text-anchor="middle">${Q.bell?'Over':'Overrun'}</text>`:''}`:'';
  const xl=Q.cols.map((r,i)=>`<text x="${qhX(i+1)}" y="${QB+16}" class="qhxl${r.main?' me':''}" text-anchor="middle">${r.main?'ME':i+1}</text>`).join('')+(Q.bell?`<text x="${qhX(n+1)}" y="${QB+16}" class="qhxl" text-anchor="middle">🔔</text>`:'');
+ const sc=(br,pr)=>Q.col&&Q.col[br]?` style="${pr}:${Q.col[br]}"`:'';
  const line=br=>{const P=Q.pts[br];let h='';for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];const nw=Q.fresh[br]&&i===P.length-1&&!SRV.inst;
-   h+=`<line x1="${qhX(a.c)}" y1="${qhY(a.v,lim)}" x2="${qhX(b.c)}" y2="${qhY(b.v,lim)}" data-a="${a.v}" data-b="${b.v}" pathLength="1" class="qhl ${br}${nw?' nw':''}${nw&&Q.cols[b.c-1]&&Q.cols[b.c-1].main?' sl':''}"/>`}
-  const L=P[P.length-1];if(P.length>1)h+=`<circle cx="${qhX(L.c)}" cy="${qhY(L.v,lim)}" data-v="${L.v}" r="4.5" class="qhd ${br}${Q.fresh[br]&&!SRV.inst?' nw':''}"/>`;return h};
+   h+=`<line x1="${qhX(a.c)}" y1="${qhY(a.v,lim)}" x2="${qhX(b.c)}" y2="${qhY(b.v,lim)}" data-a="${a.v}" data-b="${b.v}" pathLength="1" class="qhl ${br}${nw?' nw':''}${nw&&Q.cols[b.c-1]&&Q.cols[b.c-1].main?' sl':''}"${sc(br,'stroke')}/>`}
+  const L=P[P.length-1];if(P.length>1)h+=`<circle cx="${qhX(L.c)}" cy="${qhY(L.v,lim)}" data-v="${L.v}" r="4.5" class="qhd ${br}${Q.fresh[br]&&!SRV.inst?' nw':''}"${sc(br,'fill')}/>`;return h};
  /* only each show's latest number is on the chart; the higher point's sits above it, the lower one's below */
- const lab=()=>{const out=[];const L={};['p','ai'].forEach(br=>{const P=Q.pts[br],q=P[P.length-1];if(P.length>1&&q.d!=null&&Q.lab[br]===q.c)L[br]=q});
-  const Y={};['p','ai'].forEach(br=>{const q=L[br];if(!q)return;const o=L[br==='p'?'ai':'p'];const up=!o||o.c!==q.c?q.v>=0:q.v>=o.v;Y[br]=qhY(q.v,lim)+(up?-9:16)});
-  /* two labels in the same column never sit on top of each other */
-  if(Y.p!=null&&Y.ai!=null&&L.p.c===L.ai.c&&Math.abs(Y.p-Y.ai)<15){const hi=Y.p<=Y.ai?'p':'ai',lo=hi==='p'?'ai':'p',m=(Y.p+Y.ai)/2;Y[hi]=m-7.5;Y[lo]=m+7.5}
-  ['p','ai'].forEach(br=>{const q=L[br];if(!q)return;const x=qhX(q.c),y=Y[br];const end=x>QH_R-30;
-   out.push(`<text x="${end?x-7:x+7}" y="${y}" data-v="${q.v}" data-o="${(y-qhY(q.v,lim)).toFixed(2)}" class="qhn ${br}${Q.fresh[br]&&!SRV.inst?' nw':''}" text-anchor="${end?'end':'start'}">${qhFmt(q.d)}</text>`)});return out.join('')};
- return `<svg viewBox="0 0 ${QH_W} ${QHh}" class="qhsvg" role="img" aria-label="Fans gained tonight, segment by segment">${over}${grid}${xl}${line('ai')}${line('p')}${lab()}</svg>`}
+ const lab=()=>{const out=[];const L={};Q.brs.forEach(br=>{const P=Q.pts[br],q=P[P.length-1];if(P.length>1&&q.d!=null&&Q.lab[br]===q.c)L[br]=q});
+  const Y={};Q.brs.forEach(br=>{const q=L[br];if(!q)return;const oth=Q.brs.filter(x=>x!==br&&L[x]&&L[x].c===q.c);const up=!oth.length?q.v>=0:oth.every(x=>q.v>=L[x].v);Y[br]=qhY(q.v,lim)+(up?-9:16)});
+  if(Q.brs.length===2){const [a,b]=Q.brs;
+   /* two labels in the same column never sit on top of each other */
+   if(Y[a]!=null&&Y[b]!=null&&L[a].c===L[b].c&&Math.abs(Y[a]-Y[b])<15){const hi=Y[a]<=Y[b]?a:b,lo=hi===a?b:a,m=(Y[a]+Y[b])/2;Y[hi]=m-7.5;Y[lo]=m+7.5}}
+  else{const ks=Q.brs.filter(b=>Y[b]!=null).sort((a,b)=>Y[a]-Y[b]);for(let i=1;i<ks.length;i++)if(L[ks[i]].c===L[ks[i-1]].c&&Y[ks[i]]-Y[ks[i-1]]<15)Y[ks[i]]=Y[ks[i-1]]+15}
+  Q.brs.forEach(br=>{const q=L[br];if(!q)return;const x=qhX(q.c),y=Y[br];const end=x>QH_R-30;
+   out.push(`<text x="${end?x-7:x+7}" y="${y}" data-v="${q.v}" data-o="${(y-qhY(q.v,lim)).toFixed(2)}" class="qhn ${br}${Q.fresh[br]&&!SRV.inst?' nw':''}" text-anchor="${end?'end':'start'}"${sc(br,'fill')}>${qhFmt(q.d)}</text>`)});return out.join('')};
+ return `<svg viewBox="0 0 ${QH_W} ${QHh}" class="qhsvg" role="img" aria-label="Fans gained tonight, segment by segment">${over}${grid}${xl}${Q.brs.slice().reverse().map(line).join('')}${lab()}</svg>`}
 /* the crowds each segment moved, in a row under the chart — yours, unless the other booker's total is picked */
 function qhIcons(){const Q=SRV.qh;if(typeof fgIc!=='function')return '';const I=Q.ic[SRV.who||'p']||{};return Object.keys(I).map(c=>{const l=(I[c]||[]).slice(0,2);if(!l.length)return '';
  return `<span class="qhic" style="left:${(qhX(+c)/QH_W*100).toFixed(2)}%">${l.map(([g,s])=>`<i class="fg-${g}">${fgIc(g)}<b>${s>0?'▲':'▼'}</b></i>`).join('')}</span>`}).join('')}
@@ -83,7 +89,7 @@ function qhNight(o){const sum=br=>{const b=o.blocks.find(x=>x.brand===br);if(!b)
 function qhTotal(o,br){const b=o.blocks.find(x=>x.brand===br);return b?b.segs.reduce((a,s,i)=>a+qhFd(o,{s,b}),0)+(b.fnr!=null?b.fnr:b.fn||0):0}
 /* the bell: both lines take their night-wide step together. Safe to call twice. */
 function qhBell(inst){const R=SRV;if(!R||!R.qh||!R.qh.bell||R.qh.rung)return false;R.qh.rung=true;const c=R.qh.n,was=R.inst;if(inst)R.inst=true;
- ['p','ai'].forEach(br=>{const d=qhBn(R.o,br)||0;R.qh.sum[br]+=d;R.qh.pts[br].push({c,v:R.qh.sum[br],d});R.qh.fresh[br]=true;R.qh.lab[br]=c});qhDraw();R.inst=was;return true}
+ R.qh.brs.forEach(br=>{const d=qhBn(R.o,br)||0;R.qh.sum[br]+=d;R.qh.pts[br].push({c,v:R.qh.sum[br],d});R.qh.fresh[br]=true;R.qh.lab[br]=c});qhDraw();R.inst=was;return true}
 /* the bell's plate (v503): a receipt of what moved each show's fans beyond its segments. Every line has its size and the
    lines add up to the total. Biggest first; the small ones sit behind a "more" row (one combined line on the TV, which can't be tapped). */
 const QH_ROWS=4,QH_TV_ROWS=6;
@@ -108,7 +114,7 @@ function qhFold(inst){const R=SRV;if(!R||!R.qh||R.qh.k>=1)return;const Q=R.qh,el
  if(inst||R.inst||!el||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){Q.k=1;Q.fresh={};return draw()}
  const k0=Q.k,t0=performance.now(),D=450;Q.fresh={};
  const step=now=>{const t=Math.min(1,(now-t0)/D),e=1-Math.pow(1-t,3);Q.k=k0+(1-k0)*e;draw();Q.raf=t<1?requestAnimationFrame(step):0};Q.raf=requestAnimationFrame(step)}
-Object.assign(window,{qhFold,qhBell,qhBellHtml,qhHtml,qhPush,qhHold,qhDraw,qhPlateIcons,qhNight,qhFmt,qhFd,qhTotal});
+Object.assign(window,{qhFold,qhBell,qhBellHtml,qhHtml,qhInit,qhSvg,qhPush,qhPushAt,qhHold,qhDraw,qhPlateIcons,qhNight,qhFmt,qhFd,qhTotal,qhTenths});
 (function(){const c=document.createElement('style');c.textContent=`
 .qhwrap{margin:8px 0 2px}
 .qhwhy{display:flex;gap:10px;align-items:baseline;justify-content:space-between;font-size:14px;line-height:1.3;margin:3px 0;text-align:left}.qhwhy span{min-width:0}.qhwhy b{white-space:nowrap;font:900 italic 16px/1 'BC',sans-serif}
