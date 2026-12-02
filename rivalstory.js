@@ -7,7 +7,7 @@
 /* arcs: slots · rest: weeks a slot waits after an arc ends · prom: standing PPV-spot promises · goal/chant: how often its
    booking goes after the week's goal and the crowd's chant */
 const RV={easy:{arcs:0,rest:0,prom:0,goal:0,chant:0},normal:{arcs:2,rest:8,prom:1,goal:.3,chant:.3},hard:{arcs:2,rest:0,prom:2,goal:.9,chant:.9}};
-const RV_NEED=3,RV_LOST=12000;
+const RV_NEED=3;
 /* on Normal the rival eases in during your first season: nothing extra before week RAMP[0], one story until week RAMP[1] */
 const RAMP=[7,15];
 const rvDiff=()=>RV[S.diff]?S.diff:'normal';
@@ -60,7 +60,7 @@ function settle(segs,ppv){const c=cfg();if(!c)return;
   if(AW()>=p.end){mor(S.w[p.a],-ARC_FAIL);mor(S.w[p.b],-4);p.arc=0;p.paid=1;ended();note(`📖 ${S.rival} let ${S.w[p.a].name} and ${S.w[p.b].name}'s story fall apart.`)}}
  if(ppv){for(const pr of (S.rvProm||[]).filter(x=>x.due<=AW())){const w=S.w[pr.id];if(!w||w.own!=='ai'||w.inj)continue;
    if(segs.some(s=>s.k==='match'&&s.ids.includes(pr.id))){const f=Math.round(DELIVER_FANS*fanF()/100)*100;fbHit('ai',[w],f);mor(w,4);note(`📖 ${S.rival} kept its promise: ${w.name} got the PPV spot (+${fmtFans(f)} fans).`)}
-   else{fbHit('ai',[w],-RV_LOST);mor(w,-6);note(`💔 ${S.rival} broke its promise of a PPV spot to ${w.name} (−${fmtFans(RV_LOST)} fans).`)}}
+   else{mor(w,-6);note(`💔 ${S.rival} broke its promise of a PPV spot to ${w.name}.`)}}
   S.rvProm=(S.rvProm||[]).filter(x=>x.due>AW())}}
 /* between PPVs it promises PPV spots to wrestlers who've been short of the spotlight */
 window.rvPromise=function(){const c=cfg();if(!c||!c.prom||S.phase!=='season')return;S.rvProm=(S.rvProm||[]).filter(x=>x.due>=AW()&&S.w[x.id]&&S.w[x.id].own==='ai');if(S.rvProm.length>=c.prom)return;const np=nextPPV();if(!np||np.in<1)return;

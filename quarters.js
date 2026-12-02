@@ -8,12 +8,18 @@
    night's fans out evenly. */
 const QH_W=320,QH_H=176,QH_L=36,QH_R=312,QH_T=12,QH_B=148;
 /* the segment's fans; fd is missing on shows aired before v462 */
-function qhFd(o,it){if(!it)return 0;const s=it.s;if(s.fd!=null)return s.fd;const b=it.b,n=b.segs.length||1;
+function qhFd(o,it){if(!it)return 0;const s=it.s;if(s.fdr!=null)return s.fdr;if(s.fd!=null)return s.fd;const b=it.b,n=b.segs.length||1;
  const tot=o.fans&&o.fans[b.brand]!=null?o.fans[b.brand]:0;return Math.round(tot/n)}
-function qhFmt(v){v=Math.round(v||0);if(Math.abs(v)<100)return '+0';return (v>=0?'+':'−')+(typeof fbK==='function'?fbK(Math.abs(v)):fmtFans(Math.abs(v)))}
+/* v578: every printed fan number is in tenths of a K, and a show's segments + bell are rounded together (qhTenthsTo, at airing)
+   so the printed lines add up to the printed total */
+function qhFmt(v){v=Math.round(v||0);const t=Math.round(Math.abs(v)/100);if(!t)return '+0';if(Math.abs(v)>=1e6)return (v>=0?'+':'−')+fmtFans(Math.abs(v));return (v>=0?'+':'−')+(t/10).toFixed(1)+'K'}
+/* tenths of a K for each value, adding up to exactly `target` tenths (largest remainders) */
+function qhTenthsTo(vals,target){const x=vals.map(v=>v/100),f=x.map(Math.floor);let need=target-f.reduce((a,v)=>a+v,0);const ord=x.map((v,i)=>[v-f[i],i]).sort((a,b)=>b[0]-a[0]);
+ for(let k=0;need>0&&ord.length;k=(k+1)%ord.length){f[ord[k][1]]++;need--}
+ for(let k=ord.length-1;need<0&&ord.length;k=(k+ord.length-1)%ord.length){f[ord[k][1]]--;need++}return f}
 /* the chart's columns: one per head-to-head round (crossover rounds stay off the chart) */
 /* v465: after the bell — the night-wide part of each show's fans (block.fn, its receipt block.bell) gets its own last column */
-function qhBn(o,br){const b=o.blocks.find(x=>x.brand===br);return b&&b.fn!=null?b.fn:null}
+function qhBn(o,br){const b=o.blocks.find(x=>x.brand===br);return b&&b.fn!=null?(b.fnr!=null?b.fnr:b.fn):null}
 function qhHasBell(o){return ['p','ai'].some(br=>qhBn(o,br)!=null)}
 function qhInit(R){const cols=R.rounds.filter(r=>!r.x);const bell=qhHasBell(R.o);R.qh={cols,bell,n:cols.length+(bell?1:0),pts:{p:[{c:0,v:0}],ai:[{c:0,v:0}]},sum:{p:0,ai:0},lab:{},ic:{p:{},ai:{}},lim:2000,shown:null,k:0,fresh:{}};}
 function qhCol(rd){const R=SRV;return R&&R.qh?R.qh.cols.indexOf(rd)+1:0}
@@ -66,12 +72,15 @@ function qhEase(el,from,to){const Q=SRV.qh,t0=performance.now(),D=550;
    colour (ids srs-p / srs-ai, which srDone and srFinal update) */
 function qhHtml(R,G,Rv){qhInit(R);return `<div class="qhwrap"><div class="qhcap"><span>The overnights</span><em id="qh-sub">Fans gained tonight</em></div><div class="qhleg"><div class="qht p" id="srs-p"><span>${esc(G)}</span><b>+0</b><em>So far</em></div><div class="qht ai" id="srs-ai"><span>${esc(Rv)}</span><b>+0</b><em>So far</em></div></div><div class="qhchart" id="qh-chart">${qhSvg()}</div></div>`}
 /* the plate's crowds: which crowds this segment moved, no numbers */
-function qhPlateIcons(s){const l=s&&s.fi;if(!l||!l.length||typeof fgIc!=='function')return '';return `<span class="twfi">${l.map(([g,v])=>`<i class="fg-${g}" title="${FG_N[g]}">${fgIc(g)}<b>${v>0?'▲':'▼'}</b></i>`).join('')}</span>`}
+/* v578: a segment that landed under the stars its crowd expects wears the "under the bar" mark beside its stars */
+const QH_LO_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16" /><path d="M12 9v9M7.5 14 12 18.5 16.5 14"/></svg>';
+function qhLoIcon(s){const lo=s&&s.lo;if(!lo)return '';const who=typeof FG_N!=='undefined'&&FG_N[lo.g]?FG_N[lo.g]:'the crowd';return `<i class="twlo" title="Under what ${esc(who)} expect (${lo.b.toFixed(2).replace(/0$/,'')}★)">${QH_LO_IC}</i>`}
+function qhPlateIcons(s){const lo=qhLoIcon(s);const l=s&&s.fi;if((!l||!l.length||typeof fgIc!=='function')&&!lo)return '';if(!l||!l.length||typeof fgIc!=='function')return `<span class="twfi">${lo}</span>`;return `<span class="twfi">${lo}${l.map(([g,v])=>`<i class="fg-${g}" title="${FG_N[g]}">${fgIc(g)}<b>${v>0?'▲':'▼'}</b></i>`).join('')}</span>`}
 /* who won the night: the most fans gained tonight; the show rating breaks a tie */
 function qhNight(o){const sum=br=>{const b=o.blocks.find(x=>x.brand===br);if(!b)return null;if(b.segs.some(s=>s.fd!=null))return b.segs.reduce((a,s)=>a+(s.fd||0),0)+(b.fn||0);
   if(o.fb&&o.fb[br]&&typeof fbNight==='function')return fbNight(o.fb[br]);return o.fans&&o.fans[br]!=null?o.fans[br]:null};
  const p=sum('p'),a=sum('ai');if(p==null||a==null)return null;if(p!==a)return p>a?'p':'ai';const r=o.ratings||{};if(r.p==null||r.ai==null)return 'tie';return r.p>r.ai+1e-9?'p':r.ai>r.p+1e-9?'ai':'tie'}
-function qhTotal(o,br){const b=o.blocks.find(x=>x.brand===br);return b?b.segs.reduce((a,s,i)=>a+qhFd(o,{s,b}),0)+(b.fn||0):0}
+function qhTotal(o,br){const b=o.blocks.find(x=>x.brand===br);return b?b.segs.reduce((a,s,i)=>a+qhFd(o,{s,b}),0)+(b.fnr!=null?b.fnr:b.fn||0):0}
 /* the bell: both lines take their night-wide step together. Safe to call twice. */
 function qhBell(inst){const R=SRV;if(!R||!R.qh||!R.qh.bell||R.qh.rung)return false;R.qh.rung=true;const c=R.qh.n,was=R.inst;if(inst)R.inst=true;
  ['p','ai'].forEach(br=>{const d=qhBn(R.o,br)||0;R.qh.sum[br]+=d;R.qh.pts[br].push({c,v:R.qh.sum[br],d});R.qh.fresh[br]=true;R.qh.lab[br]=c});qhDraw();R.inst=was;return true}
@@ -157,7 +166,7 @@ body:not(.tv) .srv.qh .twh{gap:5px;padding-top:8px;padding-bottom:8px}
 .qhic i,.twfi i{display:inline-flex;align-items:center;font-style:normal}
 .qhic .fgi{width:12px;height:12px;margin:0}.qhic b{font-size:8px;line-height:1}
 .twfi{display:inline-flex;gap:5px;margin-right:6px;opacity:0;transition:opacity .4s}.twh.nt .twfi{opacity:1}
-.twfi .fgi{width:15px;height:15px;margin:0}.twfi b{font-size:10px;margin-left:1px}
+.twfi .twlo{color:#ff6b5f}.twfi .twlo svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:square;stroke-linejoin:miter}.twfi .fgi{width:15px;height:15px;margin:0}.twfi b{font-size:10px;margin-left:1px}
 .twhd .twsv{display:flex;align-items:center}
 .twh.mini{padding-top:7px;padding-bottom:7px}.twh.mini .twps,.twh.mini>.twt,.twh.mini .twnote,.twh.mini .twarc{display:none}
 .twsc em.qht{color:var(--mut)}
