@@ -581,6 +581,8 @@ function fbCalc(b,segs,show,o){o=o||{};const f=fbSync(b);const X0=S.fbx[b],H=S.f
   segs.forEach(s=>{cs2(s,(s.st-X.cas)*(s.me?1.6:1)/cw*FB_CAVK*k)});
   const hm=segs.filter(s=>s.k==='match').sort((x,y)=>(y.h||0)-(x.h||0)).slice(0,FB_STORYW.length);let sr=0;const sv=hm.map((s,i)=>{const v=Math.max(0,(s.h||0)-FB_STORY0)/FB_STORYH*FB_STORYW[i];sr+=v;return v});
   const sk=sr>0?Math.min(FB_STORYCAP,sr)/sr*(show&&show.ppv?1.5:1):0;hm.forEach((s,i)=>{if(sv[i])cs2(s,sv[i]*sk)})}
+ /* v578: the stars each segment has to reach to satisfy the crowd it mainly serves (a crowd it gives a real share to, else casuals) */
+ res.bar=segs.map(sg=>{let g='cas',m=.5;const e=fbExpo(sg);FB_HC.forEach(h=>{if((e[h]||0)>=m){m=e[h];g=h}});return {g,b:X[g]}});
  res.nc=o.newch&&segs.length?.6*(up>0?ppvK:1):0;
  res.pct.cas=-FB_DRIFT+up+(segs.length?story:0);res.avg.cas=cw?cav:null;res.E.cas=1;
  const cv=fbCasVerdict({segs,up,story,tp,draws,tl,spec,q:(cav-X.cas)*FB_CAVK});
@@ -588,7 +590,7 @@ function fbCalc(b,segs,show,o){o=o||{};const f=fbSync(b);const X0=S.fbx[b],H=S.f
  return res}
 /* apply a show's result: returns what each group did, for the results screen */
 function fbApply(b,segs,show,o){const r=fbCalc(b,segs,show,o);const f=S.fb[b],X=S.fbx[b],H=S.fbh[b];const before=Object.assign({},f);
- const grow=1;/* gains come from the pool and casuals tune out in proportion, so growth levels off by itself (no fanGrowF) */let conv=0;const out={before,after:{},pct:r.pct,why:r.why,wy:r.wy,vd:r.vd,nx:r.nx,mt:r.mt,ms:r.ms,conv:0,flat:0,sc:r.sc,E:r.E,nc:r.nc,arcStory:r.arcStory};
+ const grow=1;/* gains come from the pool and casuals tune out in proportion, so growth levels off by itself (no fanGrowF) */let conv=0;const out={before,after:{},pct:r.pct,why:r.why,wy:r.wy,vd:r.vd,nx:r.nx,mt:r.mt,ms:r.ms,conv:0,flat:0,sc:r.sc,E:r.E,nc:r.nc,arcStory:r.arcStory,bar:r.bar};
  FB_G.forEach(g=>{const p=r.pct[g];let d=p>0?FB_POOL*FB_SHARE[g]*p/100*(g==='cas'?FB_GKC:FB_GKH)*grow:f[g]*p/100;f[g]=Math.max(0,f[g]+Math.round(d))});
  out.cv={};FB_HC.forEach(g=>{const c=Math.min(r.conv[g],f.cas*.05);if(c>0){out.cv[g]=Math.round(c);f[g]+=Math.round(c);f.cas-=Math.round(c);conv+=Math.round(c)}});
  /* everything else that moves fans on the night (head-to-head, main event war, debuts, chants, 5★ overflow) reaches casuals */
@@ -745,9 +747,22 @@ function fbCrowdOne(o,br,instant,who){const r=o&&o.fb&&o.fb[br];if(!r||!r.before
  /* the reasons are worded for the booker reading about their own show */
  const why=g=>{const t=r.wy&&r.wy[g];return t&&who?t.replace('than your usual','than their usual').replace('up to your usual','up to their usual'):t};
  const top=fbTopMoves(r);
- const rows=FB_G.map((g,k)=>{const v=fbVd(r,g),d=dl(g),pop=at(FB_REV.p0+k*FB_REV.cell),w=top.includes(g)?why(g):'';return `<div class="srcr2"${at(k*FB_REV.row)}><span class="fgw">${fgLbl(g)}<b class="srv2 ${v[1]}"${pop}>${v[0]}</b></span><em class="srv2 ${Math.abs(d)<100?'muted':d>0?'good':'bad'}"${pop}>${Math.abs(d)<100?'steady':(d>0?'▲':'▼')+fbK(Math.abs(d))}</em>${w?`<span class="srv2 srwyr"${pop}><i class="srwy">${esc(w)}</i></span>`:''}</div>`}).join('');
- const t=FB_G.reduce((a,g)=>a+dl(g),0);
- return `<div class="srcrowd srone${instant?'':' in'}" data-br="${br}"><div class="srcr2 hd"><span class="srch">How they took ${who?esc(who)+'’s':'your'} show</span></div>${rows}<div class="srcr2 tot"${at(n*FB_REV.row)}><span>All fans</span><b class="srv2 ${t>=0?'good':'bad'}"${at(FB_REV.p0+n*FB_REV.cell)}>${t>=0?'+':'−'}${fbK(Math.abs(t))}</b></div>${typeof xrFeedHtml==='function'?xrFeedHtml(o,br,!who,at(FB_REV_MS-250),who):who?'':fbNextHtml(r,at(FB_REV_MS-250))}</div>`}
+ /* v578: the printed fans are in tenths of a K, rounded together so the rows add up to All fans */
+ const dd=FB_G.map(dl),tot=dd.reduce((a,x)=>a+x,0),tn=typeof qhTenthsTo==='function'?qhTenthsTo(dd,Math.round(tot/100)):dd.map(x=>Math.round(x/100));
+ const k1=t=>(Math.abs(t)/10).toFixed(1)+'K',fk=f=>(Math.abs(f)/1000).toFixed(1)+'K';
+ const them=typeof srNm==='function'?srNm(br==='p'?'ai':'p'):'the other show';
+ const cvf=(g,p)=>p>0?FB_POOL*FB_SHARE[g]*p/100*(g==='cas'?FB_GKC:FB_GKH):(r.before[g]||0)*p/100;
+ const cvAll=FB_HC.reduce((a,g)=>a+((r.cv&&r.cv[g])||0),0);
+ /* v578: when a crowd's word and its arrow point opposite ways, say what pulled the arrow the other way */
+ const clash=(g,v,d)=>{const good=v[1]==='good',bad=v[1]==='bad';if(!((good&&d<=-100)||(bad&&d>=100)))return '';
+  const own=cvf(g,r.pct[g]||0),sw=(r.sw&&r.sw[g])||0,cv=g==='cas'?-cvAll:((r.cv&&r.cv[g])||0),rest=d-own-sw-cv;const ps=[];
+  if(good){if(sw<=-100)ps.push(`${fk(sw)} left for ${them}`);if(cv<=-100)ps.push(`${fk(cv)} converted to other crowds`);if(rest<=-100)ps.push(`${fk(rest)} lost to night-wide changes`);
+   return ps.length?`The show earned ${fk(own)}, but ${fbList(ps)}.`:''}
+  if(sw>=100)ps.push(`${fk(sw)} came over from ${them}`);if(cv>=100)ps.push(`${fk(cv)} converted in`);if(rest>=100)ps.push(`${fk(rest)} from night-wide bonuses`);
+  return ps.length?`The show lost ${fk(own)}, but ${fbList(ps)}.`:''};
+ const rows=FB_G.map((g,k)=>{const v=fbVd(r,g),d=dd[k],t=tn[k],pop=at(FB_REV.p0+k*FB_REV.cell),w=top.includes(g)?why(g):'';const cl=clash(g,v,d);const note=[w,cl].filter(Boolean);return `<div class="srcr2"${at(k*FB_REV.row)}><span class="fgw">${fgLbl(g)}<b class="srv2 ${v[1]}"${pop}>${v[0]}</b></span><em class="srv2 ${!t?'muted':t>0?'good':'bad'}"${pop}>${!t?'steady':(t>0?'▲':'▼')+k1(t)}</em>${note.length?`<span class="srv2 srwyr"${pop}>${note.map(x=>`<i class="srwy">${esc(x)}</i>`).join('')}</span>`:''}</div>`}).join('');
+ const tt=tn.reduce((a,x)=>a+x,0);
+ return `<div class="srcrowd srone${instant?'':' in'}" data-br="${br}"><div class="srcr2 hd"><span class="srch">How they took ${who?esc(who)+'’s':'your'} show</span></div>${rows}<div class="srcr2 tot"${at(n*FB_REV.row)}><span>All fans</span><b class="srv2 ${tt>=0?'good':'bad'}"${at(FB_REV.p0+n*FB_REV.cell)}>${tt>=0?'+':'−'}${k1(tt)}</b></div>${typeof xrFeedHtml==='function'?xrFeedHtml(o,br,!who,at(FB_REV_MS-250),who):who?'':fbNextHtml(r,at(FB_REV_MS-250))}</div>`}
 window.fbCrowdOne=fbCrowdOne;window.FB_REV_MS=FB_REV_MS;
 /* ---- after the show: The fans, then X Redditino (Head of PR) ---- */
 const FB_HANDLE={cas:['@MainEventOnly','@MondayNightMike','@BigNamesOrBust'],tech:['@StarRatingStan','@SellTheLeg','@CagematchReviewer'],
