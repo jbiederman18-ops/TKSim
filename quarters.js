@@ -21,12 +21,12 @@ function qhTenthsTo(vals,target){const x=vals.map(v=>v/100),f=x.map(Math.floor);
 /* v465: after the bell — the night-wide part of each show's fans (block.fn, its receipt block.bell) gets its own last column */
 function qhBn(o,br){const b=o.blocks.find(x=>x.brand===br);return b&&b.fn!=null?(b.fnr!=null?b.fnr:b.fn):null}
 function qhHasBell(o,brs){return (brs||['p','ai']).some(br=>qhBn(o,br)!=null)}
-function qhInit(R,brs,cols,col){brs=brs||['p','ai'];cols=cols||R.rounds.filter(r=>!r.x);const bell=qhHasBell(R.o,brs);const ob=f=>Object.fromEntries(brs.map(b=>[b,f()]));
+function qhInit(R,brs,cols,col){brs=brs||R.ks||['p','ai'];col=col||(R.o&&R.o.col)||null;cols=cols||R.rounds.filter(r=>!r.x);const bell=qhHasBell(R.o,brs);const ob=f=>Object.fromEntries(brs.map(b=>[b,f()]));
  R.qh={cols,bell,brs,col:col||null,n:cols.length+(bell?1:0),pts:ob(()=>[{c:0,v:0}]),sum:ob(()=>0),lab:{},ic:ob(()=>({})),lim:2000,shown:null,k:0,fresh:{}};}
 function qhCol(rd){const R=SRV;return R&&R.qh?R.qh.cols.indexOf(rd)+1:0}
-function qhRdOf(it){return SRV.rounds.find(r=>r.p===it||r.ai===it)}
+function qhRdOf(it){const ks=SRV.ks||['p','ai'];return SRV.rounds.find(r=>ks.some(k=>r[k]===it))}
 /* a half landed: that show's line moves one column */
-function qhPush(it){const R=SRV;if(!R||!R.qh||!R.two||!it)return;const br=it.b.brand;if(br!=='p'&&br!=='ai')return;const rd=qhRdOf(it);if(!rd)return;
+function qhPush(it){const R=SRV;if(!R||!R.qh||!R.two||!it)return;const br=it.b.brand;if(!R.qh.pts[br])return;const rd=qhRdOf(it);if(!rd)return;
  qhPushAt(br,qhCol(rd),qhFd(R.o,it),it.s.fi)}
 /* a segment landed in column c: that show's line moves there by its fans */
 function qhPushAt(br,c,d,fi){const R=SRV;if(!R||!R.qh||!R.qh.pts[br])return;R.qh.sum[br]+=d;R.qh.pts[br].push({c,v:R.qh.sum[br],d});R.qh.fresh[br]=true;R.qh.lab[br]=c;
@@ -76,16 +76,21 @@ function qhEase(el,from,to){const Q=SRV.qh,t0=performance.now(),D=550;
   Q.raf=k<1?requestAnimationFrame(step):0};Q.raf=requestAnimationFrame(step)}
 /* v463: the chart is the scoreboard — it sits at the top of the stage, with each show's name and running total in its line's
    colour (ids srs-p / srs-ai, which srDone and srFinal update) */
-function qhHtml(R,G,Rv){qhInit(R);return `<div class="qhwrap"><div class="qhcap"><span>The overnights</span><em id="qh-sub">Fans gained tonight</em></div><div class="qhleg"><div class="qht p" id="srs-p"><span>${esc(G)}</span><b>+0</b><em>So far</em></div><div class="qht ai" id="srs-ai"><span>${esc(Rv)}</span><b>+0</b><em>So far</em></div></div><div class="qhchart" id="qh-chart">${qhSvg()}</div></div>`}
+function qhHtml(R,G,Rv){qhInit(R);const ks=R.qh.brs,many=ks.length>2;
+ const nm=(k,i)=>R.nm?R.nm[k]:i?Rv:G;
+ return `<div class="qhwrap"><div class="qhcap"><span>The overnights</span><em id="qh-sub">Fans gained tonight</em></div><div class="qhleg${many?' many':''}"${many?` style="grid-template-columns:repeat(${ks.length>3?2:ks.length},1fr)"`:''}>${ks.map((k,i)=>`<div class="qht ${many?'n':k}" id="srs-${k}"${many&&R.qh.col&&R.qh.col[k]?` style="--c:${R.qh.col[k]}"`:''}><span>${esc(nm(k,i))}</span><b>+0</b><em>So far</em></div>`).join('')}</div><div class="qhchart" id="qh-chart">${qhSvg()}</div></div>`}
+/* a colour for each seat in a league, the same on the TV and the phones */
+function qhColor(k){return ['#c8302a','#5aa8ec','#e8662a','#5fcf8c'][(+String(canonKey(k)).slice(1)||0)%4]}
 /* the plate's crowds: which crowds this segment moved, no numbers */
 /* v578: a segment that landed under the stars its crowd expects wears the "under the bar" mark beside its stars */
 const QH_LO_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16" /><path d="M12 9v9M7.5 14 12 18.5 16.5 14"/></svg>';
 function qhLoIcon(s){const lo=s&&s.lo;if(!lo)return '';const who=typeof FG_N!=='undefined'&&FG_N[lo.g]?FG_N[lo.g]:'the crowd';return `<i class="twlo" title="Under what ${esc(who)} expect (${lo.b.toFixed(2).replace(/0$/,'')}★)">${QH_LO_IC}</i>`}
 function qhPlateIcons(s){const lo=qhLoIcon(s);const l=s&&s.fi;if((!l||!l.length||typeof fgIc!=='function')&&!lo)return '';if(!l||!l.length||typeof fgIc!=='function')return `<span class="twfi">${lo}</span>`;return `<span class="twfi">${lo}${l.map(([g,v])=>`<i class="fg-${g}" title="${FG_N[g]}">${fgIc(g)}<b>${v>0?'▲':'▼'}</b></i>`).join('')}</span>`}
 /* who won the night: the most fans gained tonight; the show rating breaks a tie */
-function qhNight(o){const sum=br=>{const b=o.blocks.find(x=>x.brand===br);if(!b)return null;if(b.segs.some(s=>s.fd!=null))return b.segs.reduce((a,s)=>a+(s.fd||0),0)+(b.fn||0);
+function qhNight(o){const ks=o.ks||['p','ai'];const sum=br=>{const b=o.blocks.find(x=>x.brand===br);if(!b)return null;if(b.segs.some(s=>s.fd!=null))return b.segs.reduce((a,s)=>a+(s.fd||0),0)+(b.fn||0);
   if(o.fb&&o.fb[br]&&typeof fbNight==='function')return fbNight(o.fb[br]);return o.fans&&o.fans[br]!=null?o.fans[br]:null};
- const p=sum('p'),a=sum('ai');if(p==null||a==null)return null;if(p!==a)return p>a?'p':'ai';const r=o.ratings||{};if(r.p==null||r.ai==null)return 'tie';return r.p>r.ai+1e-9?'p':r.ai>r.p+1e-9?'ai':'tie'}
+ const t=ks.map(sum);if(t.some(v=>v==null))return null;const m=Math.max(...t);let w=ks.filter((k,i)=>t[i]===m);if(w.length===1)return w[0];
+ const r=o.ratings||{};if(w.some(k=>r[k]==null))return 'tie';const mr=Math.max(...w.map(k=>r[k])),b=w.filter(k=>mr-r[k]<1e-9);return b.length===1?b[0]:'tie'}
 function qhTotal(o,br){const b=o.blocks.find(x=>x.brand===br);return b?b.segs.reduce((a,s,i)=>a+qhFd(o,{s,b}),0)+(b.fnr!=null?b.fnr:b.fn||0):0}
 /* the bell: both lines take their night-wide step together. Safe to call twice. */
 function qhBell(inst){const R=SRV;if(!R||!R.qh||!R.qh.bell||R.qh.rung)return false;R.qh.rung=true;const c=R.qh.n,was=R.inst;if(inst)R.inst=true;
@@ -114,7 +119,7 @@ function qhFold(inst){const R=SRV;if(!R||!R.qh||R.qh.k>=1)return;const Q=R.qh,el
  if(inst||R.inst||!el||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){Q.k=1;Q.fresh={};return draw()}
  const k0=Q.k,t0=performance.now(),D=450;Q.fresh={};
  const step=now=>{const t=Math.min(1,(now-t0)/D),e=1-Math.pow(1-t,3);Q.k=k0+(1-k0)*e;draw();Q.raf=t<1?requestAnimationFrame(step):0};Q.raf=requestAnimationFrame(step)}
-Object.assign(window,{qhFold,qhBell,qhBellHtml,qhHtml,qhInit,qhSvg,qhPush,qhPushAt,qhHold,qhDraw,qhPlateIcons,qhNight,qhFmt,qhFd,qhTotal,qhTenths});
+Object.assign(window,{qhColor,qhFold,qhBell,qhBellHtml,qhHtml,qhInit,qhSvg,qhPush,qhPushAt,qhHold,qhDraw,qhPlateIcons,qhNight,qhFmt,qhFd,qhTotal,qhTenths});
 (function(){const c=document.createElement('style');c.textContent=`
 .qhwrap{margin:8px 0 2px}
 .qhwhy{display:flex;gap:10px;align-items:baseline;justify-content:space-between;font-size:14px;line-height:1.3;margin:3px 0;text-align:left}.qhwhy span{min-width:0}.qhwhy b{white-space:nowrap;font:900 italic 16px/1 'BC',sans-serif}

@@ -180,8 +180,7 @@ wrap('srFinal',(f,t,a)=>{SR_INST=!!a[0];let out;try{out=f.apply(t,a)}finally{SR_
 /* the party-night TV reveal: stars, a title changing hands, the winner on the podium */
 wrap('tvRevealShow',(f,t,a)=>{const st=a[0],inst=a[1];const out=f.apply(t,a);try{if(!inst&&st){const el=document.getElementById(st.id);
   if(el&&el.dataset.st!=null){starRun(+el.dataset.st,.24,.1);if([...el.querySelectorAll('.note')].some(n=>TRX.test(n.textContent)))play('newchamp',null,1.4)}
-  if(st.final&&!document.querySelector('#rv.ry'))play('podium',null,.2)}}catch(e){}return out});
-wrap('ryStage',(f,t,a)=>{const out=f.apply(t,a);if(a[0]==='podium')play('podium',null,.2);return out});
+  if(st.final)play('podium',null,.2)}}catch(e){}return out});
 /* the TV following the league: the draft, a GM going live, and the live GM's calls as they're mirrored to the screen */
 let TV_LAST={pick:null,live:null,stamp:'',picked:'',res:''};
 wrap('tvIncoming',(f,t,a)=>{const out=f.apply(t,a);try{if(!isTV()||!S)return out;
