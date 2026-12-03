@@ -1038,7 +1038,8 @@ const AS_TITLE_N={
  tbs:['TNA Knockouts','Knockouts','Knockouts'],
  wus:["NXT Women's","NXT Women's","NXT Women's"],
  wtag:["WWE Women's Tag Team","WWE Women's Tag","WWE Wmn Tag"],
- wwewtag:['Knockouts Tag Team','Knockouts Tag','KO Tag']};
+ wwewtag:['Knockouts Tag Team','Knockouts Tag','KO Tag'],
+ rohw:['NWA World Heavyweight','NWA World','NWA'],rohww:['World of Stardom','Stardom','Stardom']};/* v583: 4-GM leagues only */
 function asTitles(st){if(!st||!st.as||!st.titles)return;Object.values(st.titles).forEach(t=>{const d=AS_TITLE_N[t.id];if(d)t.n=d[0]})}
 const AS_TEAMS=[
 ['The Four Horsemen','faction',['ric-flair','arn-anderson','tully-blanchard','barry-windham']],
