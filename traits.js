@@ -217,7 +217,8 @@ if(typeof fbCalc==='function'){hookStep('fbCalc','traits.js',{around(_fc,...args
      trait bridges), 'br' a clash a trait bridges, '' nothing to say. pairWorst ranks a set: clash, bridged, click, plain.
    - The draft: the Tale of the tape and a pool wrestler's profile count how many of your roster they click and clash with.
    - Booking: once a side is picked, each card in the pick sheet carries the mark against everyone across the ring.
-   - The booked plate: each side's crowd symbols joined by the mark, and the trait doing the bridging lit in gold. */
+   - The booked plate (v590: only for a clash or a bridge, so it reads as a warning): each side's crowd symbols joined by
+     the mark, and the trait doing the bridging lit in gold. */
 const PAIR_OK=5,PAIR_RANK={no:3,br:2,ok:1,'':0};
 function pairK(a,b){if(!a||!b)return '';const g=grpVal(a,b);if(g.base<0)return g.by?'br':'no';return g.v>=PAIR_OK?'ok':''}
 function pairWorst(ks){let k='';ks.forEach(x=>{if(PAIR_RANK[x]>PAIR_RANK[k])k=x});return k}
@@ -241,7 +242,7 @@ function pairDraftLine(w){if(!w)return '';const c=pairCount(w,'p');if(!c.n)retur
 function pairPlate(d){try{if(!d||!d.sides||d.sides.length<2)return '';const sides=d.sides.map(s=>s.map(id=>S.w[id]).filter(Boolean));if(sides.some(s=>!s.length))return '';
  const ks=[],br=[];
  for(let i=0;i<sides.length;i++)for(let j=i+1;j<sides.length;j++)for(const a of sides[i])for(const b of sides[j]){const k=pairK(a,b);ks.push(k);const by=pairBridge(a,b);if(by&&!br.some(x=>x.w.id===by.w.id&&x.t===by.t))br.push(by)}
- const k=pairWorst(ks);
+ const k=pairWorst(ks);if(k!=='no'&&k!=='br'&&!br.length)return '';
  const ic=s=>{const g=[];s.forEach(w=>fgOf(w).forEach(x=>{if(!g.includes(x))g.push(x)}));return `<span class="prs">${g.map(x=>`<i class="fg-${x}">${fgIc(x)}</i>`).join('')}</span>`};
  const join=sides.length===2?`<span class="prj pr-${k||'n'}">${k?pairIc(k):'<b>·</b>'}</span>`:'<span class="prj pr-n"><b>·</b></span>';
  const word=k?`<span class="prw pr-${k}">${PAIR_W[k]}${sides.length>2?' '+pairIc(k):''}</span>`:'';
