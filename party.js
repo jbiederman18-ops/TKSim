@@ -373,6 +373,7 @@ function tvRender(){document.body.classList.add('tv');tvScale();const app=$('#ap
  const html=tvHeader()+`<main class="tv-main">${body}</main>`;
  if(kind!=='live'&&app.dataset.tvk===kind&&app.querySelector('main.tv-main'))tvMorph(app,html);else app.innerHTML=html;
  app.dataset.tvk=kind;
+ if(kind==='over'){const mn=app.querySelector('main.tv-main');if(mn)requestAnimationFrame(()=>tvFit(mn,1,.7))}
  const ls=document.querySelector('.tv-live-sheet');if(ls){if(ls.dataset.seg!==TV.lseg){TV.lseg=ls.dataset.seg;TV.sdz=0}
   /* v251: a promo showdown may shrink further on a small TV, and keeps one size for the whole promo instead of
      growing and shrinking page by page (it only ever steps down) */
@@ -475,7 +476,7 @@ function tvRevealNext(){const R=TV&&TV.reveal;if(!R||!R.steps||!document.getElem
 function tvRevealAdvance(){const R=TV&&TV.reveal;if(!R)return;clearTimeout(R.t);const n=tvRevealPairs().length;
  if(R.pi<n-1){R.pi++;R.si=0;R.built=null;render();return}
  TV.reveal=null;try{SRV=null}catch(e){}window.scrollTo(0,0);render()}
-function tvRevealSkip(){const R=TV&&TV.reveal;if(!R)return;clearTimeout(R.t);if(R.tw){{const st=document.getElementById('tvtw-stage'),dl=document.getElementById('tvtw-deals');if(st)st.hidden=false;if(dl)dl.hidden=true}if(typeof srOn==='function'&&srOn()&&!SRV.done){R.twTok=(R.twTok||0)+1;srSkip();R.t=setTimeout(tvRevealAdvance,9000)}else tvRevealAdvance();return}if(!R.steps)return render();
+function tvRevealSkip(){const R=TV&&TV.reveal;if(!R)return;clearTimeout(R.t);if(R.tw){{const st=document.getElementById('tvtw-stage'),dl=document.getElementById('tvtw-deals');if(st)st.hidden=false;if(dl)dl.hidden=true}if(typeof srOn==='function'&&srOn()&&!SRV.done){R.twTok=(R.twTok||0)+1;srSkip();tvTwFitEnd();R.t=setTimeout(tvRevealAdvance,9000)}else tvRevealAdvance();return}if(!R.steps)return render();
  if(R.si<R.steps.length){while(R.si<R.steps.length){const st=R.steps[R.si++];if(st.fn)st.fn(true);else tvRevealShow(st,true)}const f=document.getElementById('rv-final');if(f)try{f.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}R.t=setTimeout(tvRevealAdvance,9000)}else tvRevealAdvance()}
 
 /* ===================== v265: the tug of war on the TV (two shows head to head) =====================
@@ -512,7 +513,10 @@ async function tvTwRun(R,pr){const tok=R.twTok=(R.twTok||0)+1,live=()=>TV&&TV.re
  while(live()&&!SRV.done){const rd=SRV.rounds[SRV.i];if(rd&&rd.main)await wait(900);if(!live())return;
   try{await srPlay()}catch(e){}
   if(!live()||SRV.done)break;await wait(SRV.rounds[SRV.i]&&SRV.rounds[SRV.i].main?2800:2100)}
- clearInterval(iv);if(!live())return;down();clearTimeout(R.t);R.t=setTimeout(tvRevealAdvance,10000)}
+ clearInterval(iv);if(!live())return;tvTwFitEnd();clearTimeout(R.t);R.t=setTimeout(tvRevealAdvance,10000)}
+/* v581: the final frame (the winner and the best of the night under the main events) is the tallest: shrink it to fit once
+   it's drawn, further than mid-show if it has to, whether the show played out or was skipped */
+function tvTwFitEnd(){const go=()=>{const st=document.getElementById('tvtw-stage');if(st&&tvPast(st)){const z=+(st.style.getPropertyValue('--twz')||1.9);tvFit(st,z,.6,'--twz')}};requestAnimationFrame(go);setTimeout(go,700)}
 (function(){const c=document.createElement('style');c.textContent=`
 body.tv .tvtw .rv-top{margin-bottom:6px}
 body.tv .tvtw-stage{max-width:1000px;margin:0 auto;zoom:var(--twz,1.6)}
@@ -534,4 +538,10 @@ body.tv .tvtw .srv.qh>.twrd{grid-area:rd}
 body.tv .tvtw .srv.qh>.twpair{grid-area:pair;flex-direction:column;min-height:0}
 body.tv .tvtw .srv.qh>.twpair>.twh{flex:none}
 body.tv .tvtw .srv.qh>.twfoot{grid-area:foot}
-body.tv .tvtw .srv.qh>.twpair.many{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start}`;document.head.appendChild(c)})();
+body.tv .tvtw .srv.qh>.twpair.many{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start}
+/* v581: three or four shows put two plates side by side, too narrow for the name, crowd icons and stars on one line:
+   the name gets its own line (so every plate says whose show it is) and a long note stops at two lines */
+body.tv .tvtw .twpair.many .twhd{flex-wrap:wrap;row-gap:2px}
+body.tv .tvtw .twpair.many .twl{flex:1 0 100%;overflow:visible;white-space:normal}
+body.tv .tvtw .twpair.many .twsv{margin-left:auto}
+body.tv .tvtw .twpair.many .twnote{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}`;document.head.appendChild(c)})();
