@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v579';
+const APP_VERSION='v580';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -3236,17 +3236,18 @@ function lgCrowds(o,ok){const all=o&&o.ratings?Object.keys(o.ratings):[];if(!o.l
  const ord=['p'].concat(all.filter(k=>k!=='p'));
  LGW={o,names:Object.fromEntries(ord.map(k=>[k,k==='p'?S.gm:nameOf(k)]))};
  const many=ord.length>2;
- const box=(br,i)=>{const t=qhTotal(o,br);return `<div class="qht ${many?'n':i?'ai':'p'} tap${br==='p'?' sel':''}"${many?` style="--c:${ryColor(br)}"`:''} data-br="${br}" role="button" tabindex="0" aria-pressed="${br==='p'}" onclick="lgWho('${br}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();lgWho('${br}')}"><span>${esc(LGW.names[br])}</span><b>${qhFmt(t)}</b></div>`};
+ const box=(br,i)=>{const t=qhTotal(o,br);return `<div class="qht ${many?'n':i?'ai':'p'} tap${br==='p'?' sel':''}"${many?` style="--c:${qhColor(br)}"`:''} data-br="${br}" role="button" tabindex="0" aria-pressed="${br==='p'}" onclick="lgWho('${br}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();lgWho('${br}')}"><span>${esc(LGW.names[br])}</span><b>${qhFmt(t)}</b></div>`};
  return `<div class="lgcr"><div class="qhcap"><span>Fans gained tonight</span><em>Tap a total to switch</em></div><div class="qhleg${many?' many':''}"${many?` style="grid-template-columns:repeat(${ord.length>3?2:ord.length},1fr)"`:''}>${ord.map(box).join('')}</div><div class="lgct">${fbCrowdOne(o,'p',true,'')}</div></div>`}
 function lgWho(br){const el=document.querySelector('.lgcr');if(!el||!LGW)return;srMarkSel(el,br);el.querySelector('.lgct').innerHTML=fbCrowdOne(LGW.o,br,true,br==='p'?'':LGW.names[br])}
 /* v145: a star meter — five dim stars with a gold layer that sweeps across to the exact rating (¼ steps show as part of a
    star). Add .go (or sit inside a revealed TV segment) to start the sweep. Shared by the solo stage and the TV reveal. */
 function starMeter(v,cls){v=starQ(v);return `<span class="smeter ${cls||''}" style="--v:${(v/5).toFixed(4)};--d:${(.55+v*.2).toFixed(2)}s" role="img" aria-label="${stars(v)}"><span class="sm-b">★★★★★</span><span class="sm-f">★★★★★</span></span>`}
 /* rounds: your segment and the rival's in the same slot of the card, side by side — main events always meet in the last round */
-function srRounds(o){const P=o.blocks.findIndex(b=>b.brand==='p'),A=o.blocks.findIndex(b=>b.brand==='ai');
+function srKs(o){return (o&&o.ks)||(SRV&&SRV.ks)||['p','ai']}
+function srRounds(o){const ks=srKs(o);
  const it=bi=>bi<0?[]:o.blocks[bi].segs.map((s,si)=>({bi,si,b:o.blocks[bi],s,me:si===o.blocks[bi].segs.length-1}));
- const p=it(P),q=it(A),n=Math.max(p.length,q.length);const pad=l=>{const x=l.slice();while(x.length<n)x.splice(Math.max(0,x.length-1),0,null);return x};
- const pp=pad(p),qq=pad(q),out=[];for(let i=0;i<n;i++)out.push({p:pp[i]||null,ai:qq[i]||null,main:i===n-1&&n>1});
+ const ls=ks.map(k=>it(o.blocks.findIndex(b=>b.brand===k))),n=Math.max(...ls.map(l=>l.length));const pad=l=>{const x=l.slice();while(x.length<n)x.splice(Math.max(0,x.length-1),0,null);return x};
+ const pp=ls.map(pad),out=[];for(let i=0;i<n;i++){const r={};ks.forEach((k,j)=>r[k]=pp[j][i]||null);r.main=i===n-1&&n>1;out.push(r)}
  o.blocks.forEach((b,bi)=>{if(b.brand==='x')b.segs.forEach((s,si)=>out.push({x:{bi,si,b,s}}))});return out}
 function srPick(s){if(!s||!s.sd)return null;const sd=s.sd.map(x=>x.filter(id=>S.w[id]));if(!sd.some(x=>x.length))return null;
  const lead=x=>x.slice().sort((a,b)=>S.w[b].pop-S.w[a].pop)[0];const ln=id=>S.w[id].name.split(' ').slice(-1)[0];const part=(x,L)=>x.length>1?'& '+x.filter(id=>id!==L).map(ln).join(', '):'';
@@ -3282,58 +3283,58 @@ function srHalf(it,br,st,hold){const who=srNm(br);
  const tag=b.brand==='x'?esc(sub.split(' · ').pop()):`${esc(who)} · ${esc(sub.split(' · ').pop())}`;
  const plates=cs?`<div class="twps${srCards()?' cards':''}">${cs.map((c,i)=>(i?`<span class="twvs">${s.wi==null||s.wi<0?'&amp;':'vs'}</span>`:'')+srPlate(c)).join('')}</div>`:'';
  const txt=!cs||(cs.length<2&&!srCards())?`<div class="twt">${esc(s.txt)}</div>`:'';
- return `<div class="twh ${b.brand}${st?' dn nt':''}${hold?' hold':''}" id="srh-${b.brand==='x'?'x':br}" data-k="${it.bi}-${it.si}"><div class="twhd"><span class="twl">${tag}</span><span class="twsv">${typeof qhPlateIcons==='function'?qhPlateIcons(s):''}<span class="twst">${st||SR_GHOST}</span></span></div>${plates}${txt}${(()=>{const ns=s.notes||[];const ev=typeof arcEvOf==='function'?ns.map(arcEvOf).filter(Boolean):[];const lead=ns.find(n=>!(typeof arcEvOf==='function'&&arcEvOf(n)));return (lead?`<div class="twnote">${esc(lead)}</div>`:'')+ev.map(arcEvHtml).join('')})()}</div>`}
+ const hc=SRV&&SRV.o&&SRV.o.col&&SRV.o.col[br];return `<div class="twh ${b.brand}${st?' dn nt':''}${hold?' hold':''}" id="srh-${b.brand==='x'?'x':br}" data-k="${it.bi}-${it.si}"${hc?` style="box-shadow:inset 0 3px 0 ${hc}"`:''}><div class="twhd"><span class="twl">${tag}</span><span class="twsv">${typeof qhPlateIcons==='function'?qhPlateIcons(s):''}<span class="twst">${st||SR_GHOST}</span></span></div>${plates}${txt}${(()=>{const ns=s.notes||[];const ev=typeof arcEvOf==='function'?ns.map(arcEvOf).filter(Boolean):[];const lead=ns.find(n=>!(typeof arcEvOf==='function'&&arcEvOf(n)));return (lead?`<div class="twnote">${esc(lead)}</div>`:'')+ev.map(arcEvHtml).join('')})()}</div>`}
 function srLabel(rd){if(rd.x)return esc(rd.x.b.label);const n=SRV.rounds.filter(r=>!r.x).length,k=SRV.rounds.filter(r=>!r.x).indexOf(rd)+1;return rd.main?'<b>Main event</b>':`Segment ${k} of ${n}`}
 function srNextLabel(){const rd=SRV.rounds[SRV.i];return !rd?'':rd.main?'Tap for the main event ▸':rd.x?`Tap for ${rd.x.b.label} ▸`:`Tap for segment ${SRV.rounds.filter(r=>!r.x).indexOf(rd)+1} ▸`}
 function srHint(t){const h=document.getElementById('tw-next');if(SRV&&SRV.tv)t='';/* v264: the TV plays itself — no "Tap for…" */if(h){h.textContent=t||'';h.hidden=!t}}
 /* draw a round in the pair area; settled shows its stars, winners and notes right away */
-function srShow(rd,settled){const pr=document.getElementById('tw-pair'),lb=document.getElementById('tw-rd');if(!pr)return;if(lb)lb.innerHTML=srLabel(rd);
+function srShow(rd,settled){const ks=srKs(),its=ks.filter(k=>rd[k]);const pr=document.getElementById('tw-pair'),lb=document.getElementById('tw-rd');if(!pr)return;if(lb)lb.innerHTML=srLabel(rd);
  const st=it=>settled&&it?srStars(it.s.stars):(rd.main&&!settled&&it?SR_DRUM:null);
- pr.className='twpair in'+(rd.main?' main':'')+(rd.x?' one':'');void pr.offsetWidth;
+ pr.className='twpair in'+(rd.main?' main':'')+(rd.x?' one':'')+(ks.length>2?' many':'');void pr.offsetWidth;
  /* v303: unsettled, the rival's half waits face down in its place until your segment's stars are in */
- const hold=!settled&&!!(rd.p&&rd.ai);
- pr.innerHTML=rd.x?srHalf(rd.x,'x',st(rd.x)):srHalf(rd.p,'p',st(rd.p))+(SRV.two||rd.ai?srHalf(rd.ai,'ai',hold?null:st(rd.ai),hold):'');
- if(settled){srMark(rd);if(rd.p&&rd.ai&&!SRV.tv){const ph=srHalfEl(rd.p);if(ph)ph.classList.add('mini')}}}
+ const hold=!settled&&its.length>1;
+ pr.innerHTML=rd.x?srHalf(rd.x,'x',st(rd.x)):srHalf(rd[ks[0]],ks[0],st(rd[ks[0]]))+ks.slice(1).map(k=>SRV.two||rd[k]?srHalf(rd[k],k,hold?null:st(rd[k]),hold):'').join('');
+ if(settled){srMark(rd);if(its.length>1&&!SRV.tv){const ph=srHalfEl(rd[ks[0]]);if(ph)ph.classList.add('mini')}}}
 /* a segment is "done" once its stars are in: its show's running score updates (safe to call twice) */
-function srDone(it,defer){if(!it||it.ok)return;it.ok=true;SRV.seen.push(it);const br=it.b.brand;if(br!=='p'&&br!=='ai')return;if(defer){it.qw=true;return}srChart(it)}
+function srDone(it,defer){if(!it||it.ok)return;it.ok=true;SRV.seen.push(it);const br=it.b.brand;if(!srKs().includes(br))return;if(defer){it.qw=true;return}srChart(it)}
 /* v464: a segment reaches the chart: its show's line moves and the running total updates. During a played-out half this waits
    for the spotlight to move from the plate to the chart (srPlay); every other path (taps, skip, replay) sends it straight away */
-function srChart(it){if(!it||it.qd||!it.ok)return;it.qd=true;it.qw=false;const br=it.b.brand;if(typeof qhPush==='function')qhPush(it);const box=document.getElementById(br==='p'?'srs-p':'srs-ai');if(!box)return;
+function srChart(it){if(!it||it.qd||!it.ok)return;it.qd=true;it.qw=false;const br=it.b.brand;if(typeof qhPush==='function')qhPush(it);const box=document.getElementById('srs-'+br);if(!box)return;
  const st=box.querySelector('b');st.textContent=srScore(br);srKick(st,'punch')}
 /* v464: one thing lit at a time — 'p' lights the plates (chart dimmed), 'c' lights the chart (plates dimmed), null both */
 function srFocus(k){const v=document.getElementById('srv');if(!v||!v.classList.contains('qh'))return;v.classList.toggle('qf-p',k==='p');v.classList.toggle('qf-c',k==='c')}
 /* v462: the running score is the fans each show has gained so far tonight (the same numbers the chart draws) */
 function srScore(br){const t=SRV.seen.filter(x=>x.b.brand===br&&x.qd).reduce((a,x)=>a+qhFd(SRV.o,x),0);return qhFmt(t)}
 /* the round's winner is the segment that gained more fans */
-function srMark(rd){if(!rd.p||!rd.ai)return;const d=qhFd(SRV.o,rd.p)-qhFd(SRV.o,rd.ai);const P=document.getElementById('srh-p'),A=document.getElementById('srh-ai');if(!P||!A)return;
- if(Math.abs(d)<1){P.classList.add('tie');A.classList.add('tie')}else{(d>0?P:A).classList.add('won');(d>0?A:P).classList.add('lost')}}
+function srMark(rd){const ks=srKs().filter(k=>rd[k]);if(ks.length<2)return;const f=ks.map(k=>qhFd(SRV.o,rd[k])),m=Math.max(...f),hs=ks.map(k=>document.getElementById('srh-'+k));if(hs.some(h=>!h))return;
+ const top=f.filter(v=>m-v<1).length;if(top>1){hs.forEach(h=>h.classList.add('tie'))}else ks.forEach((k,i)=>hs[i].classList.add(m-f[i]<1?'won':'lost'))}
 /* the round's result: running scores, the rope, the winner's panel. Visible only for the round on screen. */
-function srLand(rd,vis){[rd.p,rd.ai].forEach(it=>{if(it&&it.qw)srChart(it)});if(rd.landed)return;rd.landed=true;[rd.p,rd.ai,rd.x].forEach(it=>srDone(it));
+function srLand(rd,vis){const ks=srKs();ks.forEach(k=>{const it=rd[k];if(it&&it.qw)srChart(it)});if(rd.landed)return;rd.landed=true;ks.map(k=>rd[k]).concat([rd.x]).forEach(it=>srDone(it));
  /* a one-sided round (one show has an extra segment, e.g. the bonus promo): the other show's line holds flat through it */
- if(SRV.two&&!rd.x&&!(rd.p&&rd.ai)&&typeof qhHold==='function')qhHold(rd);
+ if(SRV.two&&!rd.x&&!ks.every(k=>rd[k])&&typeof qhHold==='function')qhHold(rd);
  if(vis){document.querySelectorAll('#tw-pair .twh').forEach(h=>h.classList.add('nt'));srMark(rd)}}
 /* v265: the stage's markup on its own, so the party-night TV can play it too (nm = the two shows' GM names, tv = no tapping) */
-function srStageHtml(o,nm,tv){const G=nm?nm.p:S.gm,Rv=nm?nm.ai:S.rival;const all=srRounds(o);const rounds=all.filter(r=>!r.x&&!r.main).concat(all.filter(r=>r.x),all.filter(r=>r.main));
- const two=!!o.ratings&&o.blocks.some(b=>b.brand==='ai');const cnt=br=>{const b=o.blocks.find(x=>x.brand===br);return b?b.segs.length:0};
+function srStageHtml(o,nm,tv){const ks=srKs(o),G=nm?nm.p:S.gm,Rv=nm?nm.ai:S.rival;const all=srRounds(o);const rounds=all.filter(r=>!r.x&&!r.main).concat(all.filter(r=>r.x),all.filter(r=>r.main));
+ const two=!!o.ratings&&o.blocks.some(b=>b.brand===ks[1]);const cnt=br=>{const b=o.blocks.find(x=>x.brand===br);return b?b.segs.length:0};
  const html=(`<div id="srv" class="srv tw${tv?' srtv':''}" ${tv?'':'onclick="srTap(event)"'}>
  <div class="sr-top"><span class="livebug"><b>On air</b><span>Week ${o.week}</span></span><div class="sr-title">${esc(o.title)}</div></div>
  <div id="qh-slot"></div>
  <div class="twrd" id="tw-rd"></div>
- <div class="twpair" id="tw-pair"><div class="twh p"><div class="twt">${esc(G)} · ${cnt('p')} segment${cnt('p')===1?'':'s'}</div></div>${two?`<div class="twh ai"><div class="twt">${esc(Rv)} · ${cnt('ai')} segment${cnt('ai')===1?'':'s'}</div></div>`:''}</div>
+ <div class="twpair${ks.length>2?' many':''}" id="tw-pair">${ks.map((k,i)=>i&&!two?'':`<div class="twh ${k}"><div class="twt">${esc(nm?nm[k]:i?Rv:G)} · ${cnt(k)} segment${cnt(k)===1?'':'s'}</div></div>`).join('')}</div>
  <div class="twfoot" id="tw-foot"><div class="twnext" id="tw-next" aria-live="polite"${tv?' hidden':''}>Tap to start ▸</div></div>
  <div class="sr-ctl" id="sr-ctl">${tv?'':'<span class="muted tiny">Tap anywhere to advance</span>'}<button class="mini" onclick="event.stopPropagation();srSkip()">Skip ▸▸</button></div></div>`);
- SRV={o,rounds,i:0,tok:0,busy:false,done:false,seen:[],two,nm:nm||null,tv:!!tv};
+ SRV={o,ks,rounds,i:0,tok:0,busy:false,done:false,seen:[],two,nm:nm||null,tv:!!tv,sp:ks.length>2?.7:1};
  /* v462: the overnights chart sits under the plates (quarters.js) */
  return two&&typeof qhHtml==='function'?html.replace('<div id="qh-slot"></div>',qhHtml(SRV,G,Rv)).replace('class="srv tw','class="srv qh tw'):html.replace('<div id="qh-slot"></div>','')}
 function srStage(o){const html=srStageHtml(o);openModal(html)}
-function srWait(ms,tok){return new Promise((res,rej)=>setTimeout(()=>srOn()&&SRV.tok===tok?res():rej(0),ms))}
+function srWait(ms,tok){return new Promise((res,rej)=>setTimeout(()=>srOn()&&SRV.tok===tok?res():rej(0),ms*(SRV&&SRV.sp||1)))}
 /* v303: a round plays one side at a time — your segment (cards, winner, stars), then the rival's flips over on the other
  side, and only then does the rope move. from='ai' picks the round up at the rival's half (a tap finished yours). */
 function srHalfEl(it){return it&&document.querySelector(`#tw-pair .twh[data-k="${it.bi}-${it.si}"]`)}
 function srSettleHalf(it){const h=srHalfEl(it);if(!h)return;h.classList.remove('hold');h.classList.add('dn','nt');const sv=h.querySelector('.twst');if(sv)sv.innerHTML=srStars(it.s.stars);srDone(it);if(it.qw)srChart(it)}
 async function srPlay(from){const R=SRV,rd=R.rounds[R.i];if(!rd)return srFinal(false);const tok=++R.tok,w=ms=>srWait(ms,tok);R.busy=true;srHint('');
  const main=!!rd.main,v=document.getElementById('srv');
- const seq=rd.x?[['x',rd.x]]:[['p',rd.p],['ai',rd.ai]].filter(a=>a[1]);
+ const seq=rd.x?[['x',rd.x]]:srKs().map(k=>[k,rd[k]]).filter(a=>a[1]);
  if(!from){srShow(rd,false);if(main&&v)v.classList.add('dim')}
  for(let k=from?Math.max(0,seq.findIndex(a=>a[0]===from)):0;k<seq.length;k++){const [br,it]=seq[k];R.ph=br;const h=srHalfEl(it);
   const anyWin=(srPick(it.s)||[]).some(x=>x.r==='w');
@@ -3373,8 +3374,8 @@ function srAdvance(){if(!srOn()||SRV.done||(typeof TUT!=='undefined'&&TUT&&TUT.t
  srPlay().catch(()=>{})}
 /* v465: the bell's beat — both shows' plates say what moved their fans beyond the segments, and both lines take that step */
 function srBell(inst){const R=SRV;if(!R||!R.qh||!R.qh.bell||R.qh.rung)return false;const pr=document.getElementById('tw-pair'),lb=document.getElementById('tw-rd');
- srFocus(null);if(lb)lb.innerHTML='<b>After the bell</b>';if(pr){pr.className='twpair in';pr.innerHTML=qhBellHtml('p',srNm('p'))+qhBellHtml('ai',srNm('ai'))}
- qhBell(!!inst);/* v503: once the bell's step has drawn, the chart folds so both receipts fit */if(!R.tv&&typeof qhFold==='function'){if(inst)qhFold(true);else setTimeout(()=>{if(SRV===R&&!R.done&&!R.crowd)qhFold(false)},1100)}['p','ai'].forEach(br=>{const box=document.getElementById(br==='p'?'srs-p':'srs-ai');if(box){const b=box.querySelector('b');b.textContent=qhFmt(qhTotal(R.o,br));srKick(b,'punch')}});return true}
+ srFocus(null);if(lb)lb.innerHTML='<b>After the bell</b>';if(pr){pr.className='twpair in'+(srKs().length>2?' many':'');pr.innerHTML=srKs().map(k=>qhBellHtml(k,srNm(k))).join('')}
+ qhBell(!!inst);/* v503: once the bell's step has drawn, the chart folds so both receipts fit */if(!R.tv&&typeof qhFold==='function'){if(inst)qhFold(true);else setTimeout(()=>{if(SRV===R&&!R.done&&!R.crowd)qhFold(false)},1100)}srKs().forEach(br=>{const box=document.getElementById('srs-'+br);if(box){const b=box.querySelector('b');b.textContent=qhFmt(qhTotal(R.o,br));srKick(b,'punch')}});return true}
 /* v454: once both main events are in, the crowds each show won and lost — then a tap for the night's winner */
 function srCrowdOk(){const R=SRV,o=R&&R.o;return !!(R&&R.two&&!R.tv&&!o.league&&o.fb&&o.fb.p&&o.fb.ai&&typeof fbCrowdOne==='function')}
 /* the booker whose crowds are up; their name heads the table unless it's you */
@@ -3396,18 +3397,18 @@ function srEnd(){srFocus(null);if(!srCrowdOk())return srFinal(false);const R=SRV
 function srTap(e){if(e&&e.target&&e.target.closest('button,a,summary,details,.qht.tap'))return;srAdvance()}
 document.addEventListener('keydown',e=>{if(!srOn()||SRV.done||(e.target&&e.target.closest&&e.target.closest('button,input,textarea,.qht.tap')))return;if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();srAdvance()}});
 /* who won the night: the most fans gained tonight (the show rating breaks a tie). TV weeks carry it as hourWin; PPVs work it out */
-function srNight(o){if(o.hourWin)return o.hourWin;if(typeof qhNight==='function'){const n=qhNight(o);if(n)return n}const r=o.ratings;if(!r||r.p==null||r.ai==null)return null;return r.p>r.ai+1e-9?'p':r.ai>r.p+1e-9?'ai':'tie'}
+function srNight(o){if(o.hourWin)return o.hourWin;if(typeof qhNight==='function'){const n=qhNight(o);if(n)return n}const r=o.ratings,ks=srKs(o);if(!r||ks.some(k=>r[k]==null))return null;const m=Math.max(...ks.map(k=>r[k])),w=ks.filter(k=>m-r[k]<1e-9);return w.length===1?w[0]:'tie'}
 function srFinal(instant){const R=SRV,o=R.o;R.tok++;R.busy=false;R.done=true;R.bellWait=false;if(instant)R.inst=true;srFocus(null);const nw=srNight(o);
  if(instant){const last=R.rounds[R.rounds.length-1];if(last){srShow(last,true)}}
  R.rounds.forEach(rd=>srLand(rd,rd===R.rounds[R.rounds.length-1]&&!R.crowd));if(typeof qhBell==='function')qhBell(true);
  const v=document.getElementById('srv');if(!v)return;v.classList.remove('dim');const lb=v.querySelector('.livebug b');if(lb)lb.textContent='Final';const ctl=document.getElementById('sr-ctl');if(ctl){ctl.hidden=true;ctl.style.display='none'}
- if(o.ratings)[['p','srs-p'],['ai','srs-ai']].forEach(([k,id])=>{const box=document.getElementById(id);if(!box)return;box.querySelector('b').textContent=qhFmt(qhTotal(o,k));box.querySelector('em').textContent='Final';if(nw===k)box.classList.add('win');if(!instant){box.classList.remove('punch');void box.offsetWidth;box.classList.add('punch')}});
+ if(o.ratings)srKs().forEach(k=>{const box=document.getElementById('srs-'+k);if(!box)return;box.querySelector('b').textContent=qhFmt(qhTotal(o,k));box.querySelector('em').textContent='Final';if(nw===k)box.classList.add('win');if(!instant){box.classList.remove('punch');void box.offsetWidth;box.classList.add('punch')}});
  const bs=R.tv?srBestAll(o):srBest(o),pb=o.blocks.find(b=>b.brand==='p');
  /* v459: when the crowds are already up, the winner lands on top of them — the crowd table stays, nothing replays */
- const foot=document.getElementById('tw-foot');const banH=`${nw==='p'||nw==='ai'?`<div class="winban twban ${nw==='p'?'w':'l'}">${R.tv?esc(srNm(nw))+' wins the night!':nw==='p'?'You win the night!':esc(S.rival)+' takes the night'}</div>`:nw==='tie'?`<div class="winban twban t">Dead even</div>`:''}`,bestH=`${bs?`<div class="sr-motn"><span>Best of the night</span><b>${esc(bs.txt)}</b>${srStars(bs.stars)}</div>`:''}`,xtraH=`${(()=>{if(!o.ratings||!R.two||o.ratings.p==null||o.ratings.ai==null)return '';
+ const foot=document.getElementById('tw-foot');const banH=`${srKs().includes(nw)?`<div class="winban twban ${nw==='p'?'w':'l'}">${R.tv?esc(srNm(nw))+' wins the night!':nw==='p'?'You win the night!':esc(S.rival)+' takes the night'}</div>`:nw==='tie'?`<div class="winban twban t">Dead even</div>`:''}`,bestH=`${bs?`<div class="sr-motn"><span>Best of the night</span><b>${esc(bs.txt)}</b>${srStars(bs.stars)}</div>`:''}`,xtraH=`${(()=>{const ks=srKs();if(!o.ratings||!R.two||ks.some(k=>o.ratings[k]==null))return '';
    /* v462: the night is won on fans; the show ratings are shown for what they are, and they break a dead heat */
-   const lvl=qhTotal(o,'p')===qhTotal(o,'ai')&&(nw==='p'||nw==='ai');
-   return `<div class="muted tiny center srx">${lvl?`Level on fans — the better show takes it<br>`:''}Show ratings: ${esc(srNm('p'))} ${o.ratings.p.toFixed(2)}★ · ${esc(srNm('ai'))} ${o.ratings.ai.toFixed(2)}★</div>`})()}`,btnH=`${R.tv?'':`<div class="sr-btns"><button class="btn" onclick="event.stopPropagation();showResults()">Full results ▸</button><button class="btn sec" onclick="event.stopPropagation();closeModal();go('home');if(S.crisis)setTimeout(openCrisis,250)">Continue</button></div>`}`;
+   const lvl=ks.includes(nw)&&ks.filter(k=>qhTotal(o,k)===qhTotal(o,nw)).length>1;
+   return `<div class="muted tiny center srx">${lvl?`Level on fans — the better show takes it<br>`:''}Show ratings: ${ks.map(k=>`${esc(srNm(k))} ${o.ratings[k].toFixed(2)}★`).join(' · ')}</div>`})()}`,btnH=`${R.tv?'':`<div class="sr-btns"><button class="btn" onclick="event.stopPropagation();showResults()">Full results ▸</button><button class="btn sec" onclick="event.stopPropagation();closeModal();go('home');if(S.crisis)setTimeout(openCrisis,250)">Continue</button></div>`}`;
  const cr0=R.crowd&&foot&&foot.querySelector('.srcrowd');if(!R.tv&&!o.league&&srCrowdOk()&&typeof qhFold==='function')qhFold(instant);
  if(cr0){const live=foot.querySelector('.srcrowd');live.classList.add('now');const nx=document.getElementById('tw-next');if(nx)(nx.closest('.qhstick')||nx).remove();foot.insertAdjacentHTML('afterbegin',banH);live.insertAdjacentHTML('afterend',bestH+xtraH+btnH);srTabs();if(!instant)srQuake(1);return}
  if(foot)foot.innerHTML=banH+`
