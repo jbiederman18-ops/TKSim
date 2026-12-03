@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v583';
+const APP_VERSION='v584';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -187,14 +187,16 @@ function titlesV387(st){const T=st.titles;if(!T)return;const brs=[...new Set(Obj
   const WM=(typeof WORLD_T!=='undefined'&&WORLD_T.M)||['world','wwe','whc'];const mid=b=>Object.values(T).filter(t=>t.br===b&&t.g==='M'&&t.kind==='singles'&&!WM.includes(t.id));
   if(cnt(hi)-cnt(lo)>=2&&mid(hi).length>=2){const mv=['tnt','cont','intl'].map(id=>T[id]).find(t=>t&&t.br===hi&&!t.holders.length);if(mv)mv.br=lo}}
  if(add.length){st.news=st.news||[];st.news.push({w:st.week,t:`🏆 New titles: ${add.map(t=>t.n).join(', ')} — vacant, so every show now has a men's and a women's tag title and midcard title. Crown your first champions on TV.${T.nat?'':' The National title has been retired.'}`})}}
-/* v583: 4-GM leagues started before the fourth world titles: the show without a men's (or women's) world title gets one,
-   vacant. The same on every device: shows are compared by their seat, whatever this device's view of the league is. */
-function titlesL4(st){if(!st||!st.online||(st.online.n||2)<4||!st.titles||!st.tlock)return;const v=st._view||{};const seat=b=>b==='p'&&v.me?v.me:b==='ai'&&v.opp?v.opp:b;
- const brs=[...new Set(Object.values(st.titles).map(t=>t.br).filter(Boolean))];if(brs.length<4)return;const add=[];
- LEAGUE4_T.forEach(([id,n,kind,g,h,pr])=>{if(st.titles[id])return;const has=b=>Object.values(st.titles).some(t=>t.br===b&&t.g===g&&WORLD_T[g].includes(t.id));
-  const b=brs.filter(x=>!has(x)).sort((x,y)=>seat(x)<seat(y)?-1:1)[0];if(!b)return;const t=st.titles[id]={id,n,kind,g,holders:[],prestige:pr,since:0,last:0,inaug:1,br:b};if(st.as&&typeof AS_TITLE_N!=='undefined'&&AS_TITLE_N[id])t.n=AS_TITLE_N[id][0];add.push(t)});
- if(add.length){st.news=st.news||[];st.news.push({w:st.week,t:`🏆 New titles: ${add.map(t=>t.n).join(', ')} — vacant, so every show has its own men's and women's world title. Crown the first champions on TV.`})}}
-function ensureTraits(st){if(!st||!st.w)return;if(st.tlock)try{titlesOnePer(st)}catch(e){console.warn(e)}try{titlesL4(st)}catch(e){console.warn(e)}try{if(typeof pitchLegal==='function')pitchLegal(st)}catch(e){console.warn(e)}if(typeof trMigrate==='function')trMigrate(st);if(typeof arcMigrate==='function')arcMigrate(st);Object.values(st.w).forEach(w=>{if(!Array.isArray(w.tr))w.tr=autoTraits(w);if(w.dur==null||(!w.cw&&!w.rookie&&(st.durV||0)<1))w.dur=durFor(w)});st.durV=1}
+/* v583–v584: a 3- or 4-GM league started before the league belts: every show missing a world, midcard or tag title in a
+   division gets one of the league belts, vacant. The same on every device: shows are compared by their seat, whatever this
+   device's view of the league is. */
+function titlesLg(st){if(!st||!st.online||(st.online.n||2)<3||!st.titles||!st.tlock||typeof titleSlot!=='function')return;const v=st._view||{};const seat=b=>b==='p'&&v.me?v.me:b==='ai'&&v.opp?v.opp:b;
+ const brs=[...new Set(Object.values(st.titles).map(t=>t.br).filter(Boolean))].sort((x,y)=>seat(x)<seat(y)?-1:1);if(brs.length<3)return;const add=[];
+ brs.forEach(b=>['worldM','worldF','midM','midF','tagM','tagF'].forEach(k=>{if(Object.values(st.titles).some(t=>t.br===b&&titleSlot(t)===k))return;
+  const r=LEAGUE_T.find(r=>!st.titles[r[0]]&&titleSlot({id:r[0],kind:r[2],g:r[3]})===k);if(!r)return;const t=st.titles[r[0]]=lgTitle(r);t.br=b;
+  if(st.as&&typeof AS_TITLE_N!=='undefined'&&AS_TITLE_N[t.id])t.n=AS_TITLE_N[t.id][0];add.push(t)}));
+ if(add.length){st.news=st.news||[];st.news.push({w:st.week,t:`🏆 New titles: ${add.map(t=>t.n).join(', ')} — vacant, so every show has one world, one midcard and one tag title for the men and for the women. Crown the first champions on TV.`})}}
+function ensureTraits(st){if(!st||!st.w)return;if(st.tlock)try{titlesOnePer(st)}catch(e){console.warn(e)}try{titlesLg(st)}catch(e){console.warn(e)}try{if(typeof pitchLegal==='function')pitchLegal(st)}catch(e){console.warn(e)}if(typeof trMigrate==='function')trMigrate(st);if(typeof arcMigrate==='function')arcMigrate(st);Object.values(st.w).forEach(w=>{if(!Array.isArray(w.tr))w.tr=autoTraits(w);if(w.dur==null||(!w.cw&&!w.rookie&&(st.durV||0)<1))w.dur=durFor(w)});st.durV=1}
 // name|gender|style|align|ring|mic|pop|(old potential column, ignored since v358)
 const RAW=`Will Ospreay|M|fl|f|97|80|94|99
 Kenny Omega|M|te|f|94|80|90
@@ -376,9 +378,13 @@ Serpentico|M|fl|h|62|50|40
 Shawn Dean|M|br|f|64|50|40
 Diamanté|F|br|h|70|55|48
 Rachel Ellering|F|pw|f|70|55|48|80`;
-/* v583: a fourth world title per division, only in 4-GM leagues, so every show has its own men's and women's world title
-   (and its own WrestleMania shot for a Rumble winner of either division) */
-const LEAGUE4_T=[['rohw','ROH World','singles','M',[],84],['rohww',"ROH Women's World",'singles','F',[],80]];
+/* v583–v584: league belts. AEW's and WWE's belts give two shows a full set (a world, a midcard and a tag title per
+   division); a 3- or 4-GM league adds these so every show has exactly one of each. titleSplit deals them only into a slot
+   the real belts can't fill (lg:1 sorts them last). */
+const LEAGUE_T=[['rohw','ROH World','singles','M',[],84],['rohww',"ROH Women's World",'singles','F',[],80],
+['rohtv','ROH World Television','singles','M',[],60],['rohwpure',"ROH Women's Pure",'singles','F',[],56],['nxtwna',"NXT Women's North American",'singles','F',[],54],
+['rohtag','ROH World Tag Team','tag','M',[],62],['nxttag','NXT Tag Team','tag','M',[],58],['kotag','TNA Knockouts Tag Team','tag','F',[],52],['gstag','Goddesses of Stardom','tag','F',[],50]];
+const lgTitle=([id,n,kind,g,h,pr])=>({id,n,kind,g,holders:[],prestige:pr,since:0,last:0,inaug:1,lg:1});
 const TITLES=[
 ['world','AEW World','singles','M',['will-ospreay'],90],
 ['wworld',"Women's World",'singles','F',['mercedes-mone'],88],
@@ -1239,7 +1245,7 @@ function newGame(gm,rival,diff,online,opt){
  if(AS){S.as=1;asRoster(S)}else RAW.trim().split('\n').forEach(l=>{const x=mkW(l.trim());S.w[x.id]=x});
  /* every title starts vacant: the first champions are crowned on TV (the real-life holders are ignored) */
  TITLES.forEach(([id,n,kind,g,h,pr])=>S.titles[id]={id,n,kind,g,holders:[],prestige:pr,since:0,last:0,inaug:1});
- if(online&&(online.n||2)>=4)LEAGUE4_T.forEach(([id,n,kind,g,h,pr])=>S.titles[id]={id,n,kind,g,holders:[],prestige:pr,since:0,last:0,inaug:1});
+ if(online&&(online.n||2)>=3)LEAGUE_T.forEach(r=>S.titles[r[0]]=lgTitle(r));
  if(AS){asTitles(S);S.asT=2}/* v572: All Stars' belts carry their own era names */
  (AS?AS_TEAMS:TEAMS).forEach(([n,type,m])=>{const mm=m.filter(id=>S.w[id]);if(mm.length>=2)S.teams.push({id:'t'+(S.nid++),n,type,m:mm})});
  ensureTraits(S);
@@ -1449,7 +1455,7 @@ const TITLE_SPLIT=[['world','whc','wwew','cont','tnt','tbs','tag','wwewtag'],['w
 function titleSplit(st,bs){const ts=st.titles;bs=bs.slice();const mix=l=>{l=l.slice();for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l};
  const cats={};Object.values(ts).forEach(t=>{const k=titleSlot(t);if(k)(cats[k]=cats[k]||[]).push(t);else delete ts[t.id]});
  const n={};bs.forEach(b=>n[b]=0);
- Object.keys(cats).sort((a,b)=>cats[b].length-cats[a].length).forEach(k=>{const l=mix(cats[k]).sort((a,b)=>(b.id==='cont')-(a.id==='cont'));
+ Object.keys(cats).sort((a,b)=>cats[b].length-cats[a].length).forEach(k=>{const l=mix(cats[k]).sort((a,b)=>(b.id==='cont')-(a.id==='cont')||(a.lg?1:0)-(b.lg?1:0));
   const to=mix(bs).sort((a,b)=>n[a]-n[b]);l.forEach((t,i)=>{if(i<to.length){t.br=to[i];n[to[i]]++}else delete ts[t.id]})});
  st.tlock=1;st.t1=1}
 /* v499: saves with extra belts get trimmed once. On each show the belt with a champion stays (the more prestigious one if
@@ -3516,7 +3522,7 @@ const HOWTO=`<p><b>📱 On a phone:</b> Go live stays pinned above the tabs on B
 <p><b>Fans:</b> your audience is five fan groups, and each one reacts to the segments aimed at it. <b>Technical</b>, <b>Bloodhounds</b>, <b>Flippy</b> and <b>Chaos fiends</b> each need about one real match of their own every show — their wrestlers, a stipulation they love, or (for the Chaos fiends) a run-in or a Chaos wrestler on the mic. <b>Stipulations always draw their crowd, but they take a toll</b>: a rough or big gimmick match costs more stamina and carries more injury risk, every stipulation costs money, and the same stipulation two shows running only pulls half — they've just seen one. Use them where they count. A match where everyone draws the same crowd lands hardest, a second or third match for the same crowd counts for less, and a crowd fed the same thing too many weeks running gets bored. A crowd that gets nothing drifts away, faster if it keeps happening. Each crowd's expectations rise toward what you've been giving it, so the same card stops working; a match that beats them grows the group, and a 4★+ match that beats them turns some casuals into hardcore fans. Technical fans hate screwy finishes and run-ins that cost someone a match. <b>Casuals</b> are the biggest group and tune out a little every week unless big stars, titles, spectacle, a good show and <b>a story</b> hook them — the card's hottest feuds keep them tuning in to see how it ends, most of all on a PPV. Gains come out of a big shared pool of potential fans, so even a small group can grow fast; losses come out of your own. <b>Fans switch shows</b>: after each night, every group drifts toward the show that served it better. Casuals switch on any clear gap; hardcore fans only walk out on a show that let them down that night, and only toward one that fed them (Technical fans are the stickiest) — a Bloodhound stays a Bloodhound, they just watch the other show. Winning the night and the main event war go in the history book; the fans come from the crowds. Kept promises grow (and broken ones cost) the crowds of the wrestlers in them. The rival books for its own crowds too: most weeks it swaps a match's stipulation for one its hungriest crowd loves — once a show on Easy, up to three times on Normal and four on Hard. Your crowds and the rival's start with the same expectations. Suggest the rest books from stats only, so feeding your crowds is up to you. Debuts, chants and 5★ classics also bring fans, and they reach casuals. PPVs swing far more, and WrestleMania and All In count double. After every show, <b>The fans</b> shows each group before and after with its verdict and the reason, then <b>X Redditino</b>, your Head of PR, reads you the replies. <b>Each season is won by the bigger total audience</b> at the end of the season Your audience carries over, so a lead does too — but a big audience is work to hold: casuals tune out and underserved crowds switch shows in proportion to what you have.</p>
 <p><b>Finishes:</b> pick how every match ends, not just who wins. ✅ <b>Clean</b> is the only way to truly settle a feud on PPV (a clean blow-off rates higher). 😈 <b>Heel shenanigans</b> (heel winners only) builds 35% more heat and protects the loser, but a cold feud's crowd doesn't buy it, and a dirty finish on a PPV blow-off leaves the feud unsettled. ⚡ <b>Upset roll-up</b> (the winner must be the clear underdog) gives the winner a big boost. 🟥 <b>DQ</b> and 🚪 <b>count-out</b> build the most heat but feel cheap unless the feud is hot, and titles never change hands on them — a classic way for a champion to escape. Any finish that isn't clean protects the loser's momentum.</p>
 <p><b>Who wins matters:</b> beating someone more popular than you gives you <b>the rub</b> (an upset even more so) — beating someone far below you does little. Winning streaks build momentum, and a hot streak gets the crowd invested in a wrestler's matches. Lose four in a row clean and fans stop believing in a star (enhancement talent under 45 popularity is fine). Trading clean wins back and forth within a month is 50/50 booking and cools the feud off.</p>
-<p><b>Divisions:</b> in a head-to-head game each show has six titles: a world title, a midcard title and a tag title for the men and for the women. In a four-GM league every show has its own men's and women's world title, but there aren't enough midcard and tag belts to go round, so some shows are missing one of those. Which belts land on which show is dealt fresh each new game. Every belt belongs to the men's or women's division, and only wrestlers from that division can compete for it. Intergender matches are welcome, just non-title.</p><p><b>Title reigns:</b> every successful defense adds to a champion's credibility and the title's prestige, and the wrestler who ends a long reign gets a bigger boost. Swap a belt again within 3 weeks and it's a hot potato: the title loses 8 prestige and the new champ gets little out of it.</p>
+<p><b>Divisions:</b> in a head-to-head game each show has six titles: a world title, a midcard title and a tag title for the men and for the women. Leagues of three or four GMs add ROH, NXT, TNA and Stardom belts so every show still has exactly one of each. Which belts land on which show is dealt fresh each new game. Every belt belongs to the men's or women's division, and only wrestlers from that division can compete for it. Intergender matches are welcome, just non-title.</p><p><b>Title reigns:</b> every successful defense adds to a champion's credibility and the title's prestige, and the wrestler who ends a long reign gets a bigger boost. Swap a belt again within 3 weeks and it's a hot potato: the title loses 8 prestige and the new champ gets little out of it.</p>
 <p><b>Card position:</b> main-eventing boosts morale (and popularity after a great match). Stars who want the spotlight pitch you for it — a main event slot or a shot at a belt — and the unhappier they are, the more often they knock on your door. Leave a star (80+) out of the spotlight for 2 weeks and their morale starts slipping too (see 🌟 Star egos).</p>
 <p><b>The calendar:</b> each season is a ${SEASON}-week year with a PPV every 4 weeks, alternating the biggest AEW and WWE shows — ${Object.entries(PPVS).map(([w,n])=>+w===ALLIN_WEEK?`<b>${n}</b> (AEW's supershow, week ${ALLIN_WEEK})`:+w===WM_WEEK?`<b>${n}</b> (WWE's supershow, week ${WM_WEEK})`:n).join(', ')}, which closes the year. Both brands run every PPV head to head. Then the awards and offseason, and the calendar rolls on into a new year. Plus 📺 <b>TV specials</b> (${Object.values(SPECIALS).join(', ')}) with hotter crowds, 50% bigger fan swings and better gates. <b>${PPVS[FD_WEEK]}</b> is the crossover PPV: alongside your card you can sign up to two dream matches between one of your stars and one of the rival's, and in the TV weeks before it rival stars may invade your shows. Neither GM controls both sides of a dream match, so the winner is decided in the ring, and the winner's brand earns extra fans (4K; a 4★+ dream match pays the losing brand 2K too).</p>
 <p><b>WWE:</b> WWE's Raw and SmackDown stars are in the same talent pool as AEW's — draft them, sign them in free agency, put them in a ring with anyone. WWE's world titles can be dealt to either show alongside AEW's.</p>

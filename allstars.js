@@ -1039,7 +1039,9 @@ const AS_TITLE_N={
  wus:["NXT Women's","NXT Women's","NXT Women's"],
  wtag:["WWE Women's Tag Team","WWE Women's Tag","WWE Wmn Tag"],
  wwewtag:['Knockouts Tag Team','Knockouts Tag','KO Tag'],
- rohw:['NWA World Heavyweight','NWA World','NWA'],rohww:['World of Stardom','Stardom','Stardom']};/* v583: 4-GM leagues only */
+ rohw:['NWA World Heavyweight','NWA World','NWA'],rohww:['World of Stardom','Stardom','Stardom'],/* v583–v584: 3–4 GM leagues only */
+ rohtv:['ECW World Television','ECW TV','ECW TV'],rohwpure:["WCW Women's","WCW Women's","WCW Wmn"],nxtwna:['SHIMMER Championship','SHIMMER','SHIMMER'],
+ rohtag:['ECW World Tag Team','ECW Tag Team','ECW Tag'],nxttag:['WWF World Tag Team','WWF Tag Team','WWF Tag'],kotag:['WWWA World Tag Team','WWWA Tag','WWWA Tag'],gstag:['Goddesses of Stardom','Goddesses','Goddesses']};
 function asTitles(st){if(!st||!st.as||!st.titles)return;Object.values(st.titles).forEach(t=>{const d=AS_TITLE_N[t.id];if(d)t.n=d[0]})}
 const AS_TEAMS=[
 ['The Four Horsemen','faction',['ric-flair','arn-anderson','tully-blanchard','barry-windham']],

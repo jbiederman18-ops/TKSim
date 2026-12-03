@@ -189,7 +189,7 @@ function isWWE(w){if(typeof S!=='undefined'&&S&&S.as)return false;/* All Stars: 
 /* ===================== CALENDAR ===================== */
 const RR_WEEK=4,WM_WEEK=12,MITB_WEEK=20;
 /* the world titles of each division: what the Rumble winner challenges for and what a briefcase can be cashed in on */
-const WORLD_T={M:['world','wwe','whc','rohw'],F:['wworld','wwew','wwewc','rohww']};/* v583: rohw/rohww exist only in 4-GM leagues (LEAGUE4_T) */
+const WORLD_T={M:['world','wwe','whc','rohw'],F:['wworld','wwew','wwewc','rohww']};/* v583: rohw/rohww are league belts (LEAGUE_T), only in 3–4 GM leagues that need them */
 
 /* ===================== ROYAL RUMBLE & MONEY IN THE BANK ===================== */
 /* sp: the special matches that lock onto every brand's card on those PPVs. size: entrants (fewer if the division is thin),
