@@ -203,8 +203,8 @@ const css2=`
  /* 7. draft: the tale of the tape beside the board */
  body:not(.tv) main.dkdraft:has(>.ttape){max-width:1240px;display:grid;grid-template-columns:400px minmax(0,1fr);column-gap:24px;align-items:start}
  body:not(.tv) main.dkdraft:has(>.ttape)>*{grid-column:2;min-width:0}
- body:not(.tv) main.dkdraft:has(>.ttape)>.dhead{grid-column:1/-1}
- body:not(.tv) main.dkdraft:has(>.ttape)>.ttape{grid-column:1;grid-row:2/span 30;position:sticky;top:76px;margin-top:0}
+ body:not(.tv) main.dkdraft:has(>.ttape)>.dhead,body:not(.tv) main.dkdraft:has(>.ttape)>.dpin{grid-column:1/-1}
+ body:not(.tv) main.dkdraft:has(>.ttape)>.ttape{grid-column:1;grid-row:3/span 30;position:sticky;top:calc(var(--toph,60px) + var(--dpinh,70px) + 12px);margin-top:0}
 }
 @media (min-width:1800px){body:not(.tv) main{max-width:1480px}body:not(.tv) main.t-book.dk2{max-width:1400px}body:not(.tv) main.dkdraft:has(>.ttape){max-width:1400px}}
 @media (min-width:1100px) and (max-width:1359px){body:not(.tv) nav.tabs button{padding:0 11px;letter-spacing:.08em}body:not(.tv) .hud .hl{display:none}body:not(.tv) .dkgo kbd{display:none}}`;

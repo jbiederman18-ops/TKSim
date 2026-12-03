@@ -37,9 +37,16 @@ function dcTally(b,cls){const c=dcCounts(b),t=dcTargets(b);
 function dcShort(b){const own=ownList(b),n=own.length,fin=n+(typeof picksLeft==='function'?picksLeft(b):0),pr=fin?n/fin:0;
  const c=dcCounts(b),t=dcTargets(b),o={};DC_G.forEach(g=>o[g]=c[g]<Math.floor(t[g]*pr+.5));
  const wn=own.filter(w=>w.g==='F').length;o.F=n>=3&&wn/n<.3;return o}
-function dcStrip(b,cls){const own=ownList(b),c=dcCounts(b),sh=dcShort(b),m=own.filter(w=>w.g==='M').length,f=own.length-m;
- const tile=(k,ic,n,ti)=>`<span class="dcs${sh[k]?' need':''}${n?'':' z'}" title="${ti}: ${n}${sh[k]?' — short':''}">${ic}<b>${n}</b></span>`;
- return `<div class="dcstrip ${cls||''}">${tile('M','<i class="dcg">M</i>',m,'Men')}${tile('F','<i class="dcg">W</i>',f,'Women')}<span class="dcsep"></span>${DC_G.map(g=>tile(g,`<i class="fg-${g}">${fgIc(g)}</i>`,c[g],FG_N[g])).join('')}${c.und?tile('und',`<i class="fg-und">${fgIc('und')}</i>`,c.und,'Undiscovered'):''}</div>`}
+/* v588: with {need:true} each tile also says how many the finished roster wants ("of 6"); women want 30% of it */
+function dcWantF(b){const fin=ownList(b).length+(typeof picksLeft==='function'?picksLeft(b):0);return Math.ceil(fin*.3)}
+function dcStrip(b,cls,opt){opt=opt||{};const own=ownList(b),c=dcCounts(b),sh=dcShort(b),m=own.filter(w=>w.g==='M').length,f=own.length-m,t=opt.need?dcTargets(b):null;
+ const tile=(k,ic,n,ti,want)=>{const left=want!=null?Math.max(0,want-n):0;return `<span class="dcs${sh[k]?' need':''}${n?'':' z'}" title="${ti}: ${n}${want!=null?` of ${want}`:''}${sh[k]?' — short':''}"><span class="dcn">${ic}<b>${n}</b></span>${opt.need?`<small class="dcw${left?'':' ok'}">${want==null?(k==='M'?'men':'new'):left?`of ${want}`:'✓ '+want}</small>`:''}</span>`};
+ return `<div class="dcstrip${opt.need?' dcneed':''} ${cls||''}">${tile('M','<i class="dcg">M</i>',m,'Men',null)}${tile('F','<i class="dcg">W</i>',f,'Women',opt.need?dcWantF(b):null)}<span class="dcsep"></span>${DC_G.map(g=>tile(g,`<i class="fg-${g}">${fgIc(g)}</i>`,c[g],FG_N[g],t?t[g]:null)).join('')}${c.und?tile('und',`<i class="fg-und">${fgIc('und')}</i>`,c.und,'Undiscovered',null):''}</div>`}
+/* v588: the roster strip and cap room pinned under the top bar on every draft screen (league, solo and the supplemental draft) */
+function dcPin(capHtml){return `<div class="dpin">${dcStrip('p','',{need:true})}${capHtml||''}</div>`}
+function dcPinTop(){const h=document.querySelector('header.top');if(h)document.documentElement.style.setProperty('--toph',h.offsetHeight+'px');const p=document.querySelector('.dpin');if(p)document.documentElement.style.setProperty('--dpinh',p.offsetHeight+'px')}
+if(typeof render==='function')hookStep('render','draftcrowd.js: pin height',{after(){try{if(S&&S.phase==='draft')dcPinTop()}catch(e){}}});
+window.addEventListener('resize',()=>{try{if(S&&S.phase==='draft')dcPinTop()}catch(e){}});
 /* draftChoice + crowd needs for human GMs; Auto-pick says why */
 if(typeof draftChoice==='function'){hookStep('draftChoice','draftcrowd.js',{around(dc0,...args){let [brand]=args;
  if(!dcOn(brand)||!S.draft)return dc0.apply(this,args);
@@ -52,7 +59,7 @@ if(typeof draftChoice==='function'){hookStep('draftChoice','draftcrowd.js',{arou
   if(best)window.__dcWhy=bw;return best}catch(e){console.warn('draft crowds',e);return dc0.apply(this,args)}}})}
 if(typeof autoPick==='function'){autoPick=window.autoPick=function(){if(mpLocked())return;if(onClock()!=='p')return;window.__dcWhy='';const c=draftChoice('p');if(!c)return;const why=window.__dcWhy;pDraft(c.id);
  if(c.own==='p')toast(why?`Auto-pick: ${c.name} — ${why}.`:`Auto-pick: ${c.name}.`)}}
-Object.assign(window,{DC_SHARE,dcCounts,dcNeed,dcTally,dcStrip});
+Object.assign(window,{DC_SHARE,dcCounts,dcNeed,dcTally,dcStrip,dcPin,dcPinTop});
 (function(){const s=document.createElement('style');s.textContent=`
 .dcrowd{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12.5px}
 .dcrowd .dct b{margin:0 .3em 0 0;color:#fff;font-weight:800}
@@ -66,6 +73,15 @@ body.tv .dcrowd{font-size:18px}
 .dcstrip .dcs .fgi{width:17px;height:17px;margin:0;vertical-align:0}
 .dcstrip .dcg{font:800 italic 13px/1 'BC',sans-serif;color:#9a958c;font-style:italic}
 .dcstrip .dcsep{flex:0 0 4px}
+.dcstrip .dcn{display:flex;align-items:center;gap:3px}
+.dcstrip.dcneed .dcs{flex-direction:column;gap:3px;padding:5px 0 4px}
+.dcstrip .dcw{font:700 10px/1 'Barlow',sans-serif;letter-spacing:.04em;color:#e5463b;font-style:normal;white-space:nowrap}
+.dcstrip .dcw.ok{color:#8a857b}.dcstrip .dcs:not(.need) .dcw:not(.ok){color:#b5b0a6}
+.dpin{position:sticky;top:var(--toph,56px);z-index:6;margin:-6px 0 12px;padding:8px 10px 9px;background:#121317;border-bottom:1px solid #2a2a30}
+.dpin .dcstrip{margin:0}
+.dpin .capline{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:13px;margin-top:7px}
+.dpin .capline .bar{flex:1}
+body.tv .dpin{position:static}
 .dteam .dcstrip{margin:6px 0 4px}.dteam .dcstrip .dcs{font-size:14px;padding:4px 0}
 .dhead .dhd{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
 .dhead .dround.dsm{font-size:38px;margin:2px 0 6px;white-space:nowrap}.dhead .dround.dsm small{font-size:.5em;margin-left:.25em;-webkit-text-fill-color:#8a8580;color:#8a8580}
