@@ -148,7 +148,7 @@ const mandReward=k=>{const x=MANDS[k]&&MANDS[k].story?MAND_STORY:1;return {cash:
 function mandH45(b){return Object.keys(S.heat||{}).filter(k=>S.heat[k]>=45&&k.split('|').some(id=>S.w[id]&&S.w[id].own===b))}
 function mandNew(b,notes){const np=nextPPVAfter(S.week-1);if(!np)return;S.mand=S.mand||{};const last=S.mand[b]&&S.mand[b].k;
  const l=Object.keys(MANDS).filter(k=>k!==last&&MANDS[k].ok(b));if(!l.length)return;const k=wpick(l,k=>MANDS[k].story?MAND_STORY_W:1);const rw=mandReward(k);
- S.mand[b]={k,due:np.w,ppv:np.n,cash:rw.cash,fans:rw.fans,st:0};if(k==='feud45')S.mand[b].h45=mandH45(b);if(b==='p'||ON()){const n=`📺 New network mandate: ${MANDS[k].n} by ${np.n} (+${money(rw.cash)}, +${fmtFans(rw.fans)} fans).`;news(n);if(notes)notes.push(n)}}
+ S.mand[b]={k,due:np.w,ppv:np.n,cash:rw.cash,fans:rw.fans,st:0};if(k==='feud45')S.mand[b].h45=mandH45(b);if(b==='p'||ON()){const n=`📺 New network mandate: ${MANDS[k].n} by ${np.n} (+${money(rw.cash)}, +${fmtFans(rw.fans)} fans).`;newsP(n,b);if(notes&&!ON())notes.push(n)}}
 function mandPay(b,notes,ok){const md=S.mand&&S.mand[b];if(!md||md.done)return;md.done=ok?'ok':'fail';const mine=b==='p'||ON();const who=ON()?nameOf(b)+': ':'';
  if(ok){S.money[b]+=md.cash;S.fans[b]+=md.fans;if(mine)notes.push(`📺✅ ${who}Mandate delivered — ${MANDS[md.k].n}. The network is thrilled (+${money(md.cash)}, +${fmtFans(md.fans)} fans).`)}
  else{S.fans[b]=Math.max(50000,S.fans[b]-MAND_MISS);if(typeof fbSync==='function')try{fbSync(b)}catch(e){}if(mine)notes.push(`📺❌ ${who}Missed the network's mandate — ${MANDS[md.k].n}. They're disappointed (−${fmtFans(MAND_MISS)} fans).`)}}
