@@ -132,3 +132,12 @@ html.as90 .nexboard{aspect-ratio:1200/675!important;background-image:url(netboar
 html.as90 .nexboard.m-happy{background-image:url(netboard90-happy.webp)!important}html.as90 .nexboard.m-down{background-image:url(netboard90-down.webp)!important}
 html.as90 .xrav{background:#111 url(fax-hotlineo.webp) 50% 22%/220% auto no-repeat}
 html.tcards.as90 .xr-ph .tkc .tcp{inset:0}html.tcards.as90 .xr-ph .tkc .tcp img{object-fit:cover;object-position:50% 30%}`;document.head.appendChild(c)})();
+
+/* All Stars' calendar: the same ten PPV weeks, named for shows from across wrestling history. Every mechanic stays on
+   its week (the Royal Rumble earns a WrestleMania shot, Money in the Bank's ladder, the finale's dream matches), so
+   only the names change. PPVS reads the right name for the game on screen, so promises, the calendar, hype and the
+   reveal stages (ppvtheme.js) all follow without being told. */
+const AS_PPVS={4:'Royal Rumble',8:'SuperBrawl',12:'WrestleMania',16:'Slammiversary',20:'Money in the Bank',24:'All In',28:'Heat Wave',32:'Bash at the Beach',36:'Halloween Havoc',40:'Starrcade'};
+(function(){const base=Object.assign({},PPVS);
+ Object.keys(base).forEach(k=>Object.defineProperty(PPVS,k,{enumerable:true,configurable:true,get(){return typeof S!=='undefined'&&S&&S.as&&AS_PPVS[k]?AS_PPVS[k]:base[k]}}));
+ window.PPVS_BASE=base;window.AS_PPVS=AS_PPVS})();
