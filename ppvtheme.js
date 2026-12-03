@@ -141,8 +141,113 @@ survivor:{name:'Survivor Series',wk:40,css:`
 .px-survivor .livebug b{background:#c9ced6;color:#111}
 .px-survivor .qhchart,.px-survivor .qht{box-shadow:inset 0 0 0 1px #3a3e45}
 .px-survivor .winban.w{background:linear-gradient(180deg,#fff,#aeb4bd);color:#111}`,deco:''},
+/* All Stars (era90.js AS_PPVS): the same weeks, shows from across wrestling history. as:1 entries are only picked in an
+   All Stars game; Money in the Bank and All In keep their own stages there. */
+asrumble:{name:'Royal Rumble',as:1,wk:4,css:`
+.px-asrumble .sheet{background:linear-gradient(180deg,#0d2160 0,#081440 260px,#070b1c 420px,#0a0b10 100%)}
+.px-asrumble .pxd{height:360px;background:repeating-linear-gradient(180deg,transparent 0 2px,rgba(0,0,0,.28) 2px 3px),conic-gradient(from 160deg at 8% 0,transparent 0,rgba(170,205,255,.18) 7deg,transparent 15deg),conic-gradient(from 185deg at 92% 0,transparent 0,rgba(170,205,255,.18) 8deg,transparent 16deg);-webkit-mask:linear-gradient(180deg,#000 55%,transparent);mask:linear-gradient(180deg,#000 55%,transparent)}
+.px-asrumble .pxd::before{content:"";position:absolute;left:0;right:0;top:0;height:9px;background:linear-gradient(180deg,#c8102e 0 3px,#fff 3px 6px,#1d3fa6 6px)}
+.px-asrumble .pxd .clk{position:absolute;left:-6px;right:-6px;top:34px;display:flex;justify-content:space-between;font:900 italic 58px/1 'BC',sans-serif;color:rgba(160,200,255,.08);white-space:nowrap}
+.px-asrumble .sr-title{background:linear-gradient(180deg,#fff 0,#d6e8ff 42%,#2a5bd0 50%,#8fc0ff 62%,#fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(3px 3px 0 #c8102e) drop-shadow(0 0 16px rgba(120,170,255,.4))}
+.px-asrumble .livebug b{background:#c8102e;color:#fff}
+.px-asrumble .qhchart{box-shadow:inset 0 0 0 1px #24408a}
+.px-asrumble .twrd b,.px-asrumble .twnext{color:#cfe0ff}
+.px-asrumble .winban.w{background:linear-gradient(180deg,#fff 0,#cfe2ff 48%,#8fb8ff 52%,#e6f0ff);color:#0d2160;box-shadow:inset 0 -4px 0 #c8102e}`,
+ deco:`<div class="clk"><span>27</span><span>28</span><span>29</span><span>30</span></div>`},
+asbrawl:{name:'SuperBrawl',as:1,wk:8,css:`
+.px-asbrawl .sheet{background:radial-gradient(ellipse 80% 260px at 50% 110px,#3a3d44 0,#16171a 60%,#0b0b0c 100%) no-repeat,#0b0b0c}
+.px-asbrawl .pxd{background:repeating-linear-gradient(60deg,rgba(255,255,255,.06) 0 3px,transparent 3px 16px),repeating-linear-gradient(-60deg,rgba(255,255,255,.06) 0 3px,transparent 3px 16px);-webkit-mask:radial-gradient(ellipse 70% 80% at 50% 0,transparent 25%,#000 70%);mask:radial-gradient(ellipse 70% 80% at 50% 0,transparent 25%,#000 70%)}
+.px-asbrawl .pxd::before,.px-asbrawl .pxd::after{content:"";position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#c9ccd2 20%,#fff 50%,#c9ccd2 80%,transparent)}
+.px-asbrawl .pxd::before{top:8px}.px-asbrawl .pxd::after{top:14px;height:3px;background:linear-gradient(90deg,transparent,#d0021b 25%,#d0021b 75%,transparent)}
+.px-asbrawl .sr-title{font-size:50px;background:linear-gradient(180deg,#fff 0,#e6e8ec 40%,#7c828c 50%,#c7cbd2 64%,#fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 1px #000) drop-shadow(2px 3px 0 #000) drop-shadow(0 0 18px rgba(255,255,255,.25))}
+.px-asbrawl .livebug b{background:#d0021b;color:#fff}
+.px-asbrawl .qhchart,.px-asbrawl .qht{box-shadow:inset 0 0 0 1px #3c3f46}
+.px-asbrawl .twrd b,.px-asbrawl .twnext{color:#e6e8ec}
+.px-asbrawl .winban.w{background:linear-gradient(180deg,#fff,#c7cbd2 50%,#8a9099 52%,#e6e8ec);color:#111;box-shadow:inset 0 -4px 0 #d0021b}`,deco:''},
+asmania:{name:'WrestleMania',as:1,wk:12,css:`
+.px-asmania .sheet{background:linear-gradient(180deg,#0c1f57 0,#0a1640 240px,#08102a 400px,#0a0b10 100%)}
+.px-asmania .pxd{height:340px}
+.px-asmania .pxd::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:linear-gradient(180deg,#c8102e 0 4px,#fff 4px 7px,#1d3fa6 7px)}
+.px-asmania .pxd .dome{position:absolute;left:-35%;right:-35%;top:-170px;height:330px;border-radius:50%;background:repeating-linear-gradient(90deg,rgba(235,240,255,.22) 0 1px,transparent 1px 30px),repeating-radial-gradient(ellipse at 50% 0,transparent 0 22px,rgba(235,240,255,.2) 22px 23px),radial-gradient(ellipse at 50% 30%,rgba(210,222,255,.4),rgba(120,150,220,.12) 70%);-webkit-mask:radial-gradient(ellipse at 50% 0,#000 55%,transparent 71%);mask:radial-gradient(ellipse at 50% 0,#000 55%,transparent 71%)}
+.px-asmania .pxd .stands{position:absolute;left:0;right:0;top:150px;height:160px;background:radial-gradient(circle at 2px 2px,rgba(255,245,225,.42) .9px,transparent 1.4px) 0 0/6px 5px,radial-gradient(circle at 4px 4px,rgba(255,215,200,.25) .8px,transparent 1.3px) 0 0/7px 6px;-webkit-mask:linear-gradient(180deg,transparent,#000 25%,#000 55%,transparent);mask:linear-gradient(180deg,transparent,#000 25%,#000 55%,transparent);opacity:.8}
+.px-asmania .pxd .cart{position:absolute;right:14px;top:20px;width:46px;height:22px;opacity:.9}
+.px-asmania .pxd .cart::before{content:"";position:absolute;left:4px;right:4px;top:0;height:14px;border-left:3px solid #e8e8ee;border-right:3px solid #e8e8ee;background:linear-gradient(180deg,#c8102e 0 2px,transparent 2px 5px,#fff 5px 7px,transparent 7px 10px,#1d3fa6 10px 12px,transparent 12px)}
+.px-asmania .pxd .cart::after{content:"";position:absolute;left:0;right:0;top:14px;height:8px;background:radial-gradient(circle at 7px 5px,#e8e8ee 2.5px,transparent 3px),radial-gradient(circle at 39px 5px,#e8e8ee 2.5px,transparent 3px),linear-gradient(180deg,#f5cf68 0 3px,transparent 3px)}
+.px-asmania .sr-title{display:table;margin:14px auto 0;padding:10px 18px 8px;font-size:48px;color:#fff;background:#0c1f57;text-shadow:2px 2px 0 #c8102e,4px 4px 0 #1d3fa6;box-shadow:0 0 0 3px #f5cf68,0 0 0 6px #c8102e,0 0 0 9px #fff,0 0 0 12px #1d3fa6,0 0 36px 12px rgba(245,207,104,.25)}
+.px-asmania .sr-top{margin-bottom:22px}
+.px-asmania .livebug b{background:#f5cf68;color:#0c1f57}
+.px-asmania .qhchart{box-shadow:inset 0 0 0 1px #2a3f86}
+.px-asmania .qhcap span,.px-asmania .twrd b,.px-asmania .twnext{color:#ffe9a8}
+.px-asmania .winban.w{background:linear-gradient(180deg,#fff1c0,#f5cf68 55%,#c89a2e);color:#0c1f57;box-shadow:inset 0 -4px 0 #c8102e,0 0 26px rgba(245,207,104,.45)}`,
+ deco:'<div class="dome"></div><div class="stands"></div><div class="cart"></div>'},
+asslammy:{name:'Slammiversary',as:1,wk:16,css:`
+.px-asslammy .sheet{background:radial-gradient(ellipse 90% 300px at 50% 120px,#3a0a0e 0,#1a0709 60%,#0b0909 100%) no-repeat,#0b0a0a}
+.px-asslammy .pxd .ring{position:absolute;left:50%;top:-10px;width:300px;height:260px;margin-left:-150px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:#e1252f;opacity:.5}
+.px-asslammy .pxd .ring::before,.px-asslammy .pxd .ring::after{content:"";position:absolute;clip-path:inherit}
+.px-asslammy .pxd .ring::before{inset:3px 4px;background:#160608}
+.px-asslammy .pxd .ring::after{inset:18px 22px;background:#e1252f;-webkit-mask:linear-gradient(#000,#000) content-box,linear-gradient(#000,#000);-webkit-mask-composite:xor;mask-composite:exclude;padding:2px;opacity:.6}
+.px-asslammy .pxd .apron{position:absolute;left:50%;top:40px;width:212px;height:184px;margin-left:-106px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 1px,transparent 1px 12px),radial-gradient(circle,#2a0c10,#140507);box-shadow:none}
+.px-asslammy .sr-title{position:relative;z-index:1;font-size:46px;color:#fff;text-shadow:0 2px 0 #000,0 0 14px rgba(225,37,47,.9),0 0 30px rgba(225,37,47,.5)}
+.px-asslammy .livebug b{background:#e1252f;color:#fff}
+.px-asslammy .qhchart,.px-asslammy .qht{box-shadow:inset 0 0 0 1px #4a1418}
+.px-asslammy .twrd b,.px-asslammy .twnext{color:#ffd0d2}
+.px-asslammy .winban.w{background:#e1252f;color:#fff;box-shadow:inset 0 0 0 2px #fff}`,deco:'<div class="ring"></div><div class="apron"></div>'},
+asheat:{name:'Heat Wave',as:1,wk:28,css:`
+.px-asheat .sheet{background:linear-gradient(180deg,#2b0f06 0,#4a1706 90px,#2a0d05 230px,#120907 400px,#0b0a09 100%)}
+.px-asheat .pxd{height:340px}
+.px-asheat .pxd .tubes{position:absolute;left:0;right:0;top:20px;display:flex;justify-content:space-around}
+.px-asheat .pxd .tubes i{display:block;width:70px;height:5px;background:#f4fff2;box-shadow:0 0 10px 3px rgba(220,255,220,.45),0 0 40px 10px rgba(220,255,220,.08)}
+.px-asheat .pxd .tubes i:nth-child(2){opacity:.45}
+.px-asheat .pxd .haze{position:absolute;left:-10%;right:-10%;top:60px;height:220px;background:radial-gradient(ellipse at 50% 60%,rgba(255,120,30,.38),transparent 65%),repeating-linear-gradient(180deg,transparent 0 9px,rgba(255,150,60,.05) 9px 11px)}
+.px-asheat .pxd .wire{position:absolute;left:-10px;right:-10px;height:12px;background:linear-gradient(180deg,transparent 5px,#8f8a84 5px 7px,transparent 7px),repeating-linear-gradient(90deg,transparent 0 22px,#b9b2a8 22px 24px,transparent 24px 34px);-webkit-mask:repeating-linear-gradient(90deg,#000 0 34px);transform:rotate(-1.2deg)}
+.px-asheat .pxd .wire::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 21px,#b9b2a8 21px 23px,transparent 23px 34px);-webkit-mask:linear-gradient(180deg,transparent 2px,#000 2px 10px,transparent 10px);mask:linear-gradient(180deg,transparent 2px,#000 2px 10px,transparent 10px)}
+.px-asheat .sr-title{font-size:52px;background:linear-gradient(180deg,#fff3b0 0,#ffc23a 35%,#ff6a1a 70%,#c8240e 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(2px 3px 0 #000) drop-shadow(0 0 16px rgba(255,110,30,.5))}
+.px-asheat .livebug b{background:#ff6a1a;color:#1a0904}
+.px-asheat .qhchart,.px-asheat .qht{box-shadow:inset 0 0 0 1px #4a2414}
+.px-asheat .twrd b,.px-asheat .twnext{color:#ffd2a8}
+.px-asheat .winban.w{background:linear-gradient(180deg,#ffe07a,#ff8a2a 60%,#d8400e);color:#1a0904}`,
+ deco:'<div class="haze"></div><div class="tubes"><i></i><i></i><i></i></div><div class="wire" style="top:0"></div>'},
+asbash:{name:'Bash at the Beach',as:1,wk:32,css:`
+.px-asbash .sheet{background:linear-gradient(180deg,#19b8c9 0,#1287a8 110px,#0c4f74 220px,#0b2338 340px,#0a0c10 100%)}
+.px-asbash .pxd{height:340px}
+.px-asbash .pxd .sun{position:absolute;right:-110px;top:-120px;width:300px;height:300px;border-radius:50%;background:repeating-conic-gradient(rgba(255,240,160,.22) 0 7deg,transparent 7deg 18deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 70%);mask:radial-gradient(circle,#000 20%,transparent 70%)}
+.px-asbash .pxd .sun::after{content:"";position:absolute;left:50%;top:50%;width:90px;height:90px;margin:-45px;border-radius:50%;background:radial-gradient(circle,#fff6b0,#ffd23a 60%,rgba(255,180,40,0) 72%)}
+.px-asbash .pxfl .grid.grid.grid{bottom:50px!important}
+.px-asbash .grid{height:40px;background:radial-gradient(circle at 15px 24px,transparent 13px,rgba(160,240,255,.32) 13.5px 15px,transparent 15.5px) 0 0/30px 20px repeat-x,radial-gradient(circle at 15px 24px,transparent 13px,rgba(160,240,255,.16) 13.5px 15px,transparent 15.5px) 15px 18px/30px 20px repeat-x}
+.px-asbash .pxd .stripe{position:absolute;left:0;right:0;top:0;height:8px;background:repeating-linear-gradient(90deg,#ff3fa4 0 24px,#ffd23a 24px 48px,#19d3c5 48px 72px,#fff 72px 96px)}
+.px-asbash .sr-title{font-size:48px;color:#ffe94a;text-shadow:3px 3px 0 #ff3fa4,6px 6px 0 #0b2338}
+.px-asbash .livebug b{background:#ff3fa4;color:#fff}
+.px-asbash .qhchart{box-shadow:inset 0 0 0 1px #1d5b78}
+.px-asbash .qhcap span,.px-asbash .twrd b,.px-asbash .twnext{color:#c9fbff}
+.px-asbash .winban.w{background:#ffe94a;color:#0b2338;box-shadow:inset 0 -4px 0 #ff3fa4}`,
+ deco:'<div class="stripe"></div><div class="sun"></div><div class="grid"></div>'},
+ashavoc:{name:'Halloween Havoc',as:1,wk:36,css:`
+.px-ashavoc .sheet{background:radial-gradient(ellipse 100% 300px at 50% 80px,#2c1046 0,#160926 60%,#0b0810 100%) no-repeat,#0b0a0d}
+.px-ashavoc .pxd{height:340px}
+.px-ashavoc .pxd .moon{position:absolute;right:-18px;top:-22px;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 38% 36%,#f6ffd8,#d6f27a 60%,#9cc23a);box-shadow:0 0 40px 8px rgba(190,240,90,.28)}
+.px-ashavoc .pxfl .grid.grid.grid{bottom:46px!important}
+.px-ashavoc .grid{height:64px;background:#0d0814;-webkit-mask:radial-gradient(circle at 26px 22px,#000 16px,transparent 16.5px) 0 0/110px 64px repeat-x,linear-gradient(90deg,transparent 10px,#000 10px 42px,transparent 42px) 0 22px/110px 42px repeat-x,radial-gradient(circle at 81px 34px,#000 11px,transparent 11.5px) 0 0/110px 64px repeat-x,linear-gradient(90deg,transparent 70px,#000 70px 92px,transparent 92px) 0 34px/110px 30px repeat-x,linear-gradient(#000,#000) 0 52px/100% 12px no-repeat;mask:radial-gradient(circle at 26px 22px,#000 16px,transparent 16.5px) 0 0/110px 64px repeat-x,linear-gradient(90deg,transparent 10px,#000 10px 42px,transparent 42px) 0 22px/110px 42px repeat-x,radial-gradient(circle at 81px 34px,#000 11px,transparent 11.5px) 0 0/110px 64px repeat-x,linear-gradient(90deg,transparent 70px,#000 70px 92px,transparent 92px) 0 34px/110px 30px repeat-x,linear-gradient(#000,#000) 0 52px/100% 12px no-repeat}
+.px-ashavoc .pxfl::before{content:"";position:absolute;left:0;right:0;bottom:30px;height:120px;background:radial-gradient(ellipse at 30% 80%,rgba(140,255,120,.16),transparent 60%),radial-gradient(ellipse at 75% 85%,rgba(170,110,255,.2),transparent 60%)}
+.px-ashavoc .sr-title{font-size:48px;background:linear-gradient(180deg,#e8ff9a 0,#9be22a 55%,#4e9a12 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(3px 3px 0 #5a1c8a) drop-shadow(0 0 16px rgba(160,240,60,.35))}
+.px-ashavoc .livebug b{background:#9be22a;color:#1a0a2a}
+.px-ashavoc .qhchart,.px-ashavoc .qht{box-shadow:inset 0 0 0 1px #3c1e5a}
+.px-ashavoc .twrd b,.px-ashavoc .twnext{color:#dcffa0}
+.px-ashavoc .winban.w{background:linear-gradient(180deg,#e8ff9a,#9be22a);color:#1a0a2a;box-shadow:inset 0 -4px 0 #7a2cc0}`,
+ deco:'<div class="moon"></div><div class="grid"></div>'},
+asstarr:{name:'Starrcade',as:1,wk:40,css:`
+.px-asstarr .sheet{background:radial-gradient(ellipse 90% 320px at 50% 110px,#1d2350 0,#0d1030 60%,#090a14 100%) no-repeat,#0a0a0f}
+.px-asstarr .pxd{height:350px}
+.px-asstarr .pxd .cage{position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent 0 13px,rgba(200,205,215,.12) 13px 14.5px),repeating-linear-gradient(-45deg,transparent 0 13px,rgba(200,205,215,.12) 13px 14.5px);-webkit-mask:linear-gradient(180deg,transparent 20%,#000 60%,transparent 95%);mask:linear-gradient(180deg,transparent 20%,#000 60%,transparent 95%)}
+.px-asstarr .pxd .st{position:absolute;width:var(--s);height:var(--s);background:#f5cf68;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);opacity:var(--o,.8);filter:drop-shadow(0 0 4px #f5cf68)}
+.px-asstarr .sr-title{font-size:52px;background:linear-gradient(180deg,#fff7d0 0,#ffe08a 40%,#c8902a 52%,#ffe9a8 66%,#fff7d0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(2px 3px 0 #2a1a00) drop-shadow(0 0 18px rgba(245,207,104,.45))}
+.px-asstarr .livebug b{background:#f5cf68;color:#0d1030}
+.px-asstarr .qhchart,.px-asstarr .qht{box-shadow:inset 0 0 0 1px #2c3266}
+.px-asstarr .qhcap span,.px-asstarr .twrd b,.px-asstarr .twnext{color:#ffe9a8}
+.px-asstarr .winban.w{background:linear-gradient(180deg,#fff1c0,#f5cf68 55%,#c89a2e);color:#0d1030;box-shadow:0 0 28px rgba(245,207,104,.5)}`,
+ deco:'<div class="cage"></div>'+[[6,14,16,.9],[18,58,9,.6],[30,8,12,.75],[70,12,14,.85],[84,60,10,.6],[92,20,18,.9],[52,4,8,.5],[12,100,7,.45],[88,104,8,.45],[40,118,6,.35],[64,96,6,.4]].map(([x,y,s,o])=>`<i class="st" style="left:${x}%;top:${y}px;--s:${s}px;--o:${o}"></i>`).join('')},
 };
-const PX_KEY={};Object.keys(PX_T).forEach(k=>PX_KEY[PX_T[k].name.toLowerCase()]=k);
+/* the 2026 calendar's stages by name, and All Stars' (its own stages first, then the 2026 ones it shares: Money in the Bank, All In) */
+const PX_KEY={},PX_ASKEY={};Object.keys(PX_T).forEach(k=>{if(!PX_T[k].as)PX_KEY[PX_T[k].name.toLowerCase()]=k});Object.keys(PX_T).forEach(k=>{if(PX_T[k].as)PX_ASKEY[PX_T[k].name.toLowerCase()]=k});Object.keys(PX_KEY).forEach(n=>{if(!PX_ASKEY[n])PX_ASKEY[n]=PX_KEY[n]});
 /* every rule only applies under the themed modal; .sheet backgrounds win over the base sheet style */
 const css=(PX_BASE+Object.values(PX_T).map(x=>x.css).join('\n')).replace(/(\.sheet\{background:[^}]*)\}/g,'$1 !important}').replace(/(^|\n|,)\s*(\.px-|#modal\[)/g,(m,a,b)=>a+'html '+(b==='.px-'?'#modal.px-':b));
 const st=document.createElement('style');st.id='pxcss';st.textContent=css+`
@@ -159,7 +264,7 @@ html body.tv #rv[class*="px-"] .tvbg.tvbg{position:fixed;inset:0;z-index:-1;isol
 html body.tv #rv[class*="px-"] .tvbg .pxd{top:66px}`;document.head.appendChild(st2);
 function pxClear(){const m=document.getElementById('modal');if(!m)return;m.className=m.className.replace(/\bpx-\S+/g,'').replace(/\s+/g,' ').trim();m.querySelectorAll('.pxd,.pxfl').forEach(e=>e.remove())}
 /* the theme for a reveal: its show's name, PPVs only */
-function pxKey(o){if(!o||!o.ppv)return null;const n=String(o.title||'').toLowerCase();const k=Object.keys(PX_KEY).find(k=>n===k||n.startsWith(k));return k?PX_KEY[k]:null}
+function pxKey(o){if(!o||!o.ppv)return null;const n=String(o.title||'').toLowerCase();const M=typeof S!=='undefined'&&S&&S.as?PX_ASKEY:PX_KEY;const k=Object.keys(M).find(k=>n===k||n.startsWith(k));return k?M[k]:null}
 function pxApply(o){pxClear();const k=pxKey(o);if(!k)return;const t=PX_T[k],m=document.getElementById('modal');const sh=m&&m.querySelector('.sheet');const v=document.getElementById('srv');if(!sh||!v)return;
  m.classList.add('px-'+k);
  /* the floor grid (Revolution) sits at the bottom of the reveal; everything else is behind the header */
