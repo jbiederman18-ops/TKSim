@@ -91,6 +91,7 @@ function theirActs(w,id){let a='';
  else if(!w.own&&S.phase==='season'&&!onMarket(w))a=`<div class="pf-note"><b>Not on the market</b> · may turn up in a future week</div>`;
  else if(!w.own&&S.phase==='season')a=`${!w.cw&&faLeft(w)?`<div class="pf-note gold">⏳ ${faLeft(w)<=1?'<b>Last week</b> to sign':'On the market '+faLeft(w)+' more weeks'}</div>`:''}${dealQuickNeeded(w)?dealQuickHtml(w):dealNeedsOffer(w)?`<button class="btn" onclick="dealOffer('${id}')">${myBid(id)?'📝 Revise my sealed offer':offerOf(id)?'📝 Send a sealed counter':'📝 Make an offer'} · asks ${money(signCost(w))}</button><div class="muted center tiny">${dealHints(w).join(' · ')}</div>`:`<button class="btn" onclick="sign('${id}')">Sign · ${money(signCost(w))}</button>`}${w.fee?`<div class="muted center tiny">Includes a ${money(w.fee)} development fee.</div>`:''}`;
  else if(w.own&&w.own!=='p'&&S.phase==='season'&&!isChamp(id)&&typeof openTrade==='function')a=`<button class="btn sec" onclick="openTrade('${id}')">🔁 Trade for ${esc(w.name)}</button>`;
+ if(S.phase==='draft'&&inPool(w)&&typeof pairDraftLine==='function')a=pairDraftLine(w)+a;
  if(w.cw&&!w.own)a+=`<div class="row mt"><button class="btn sec" onclick="openCreate('${id}')">✏️ Edit</button><button class="btn sec danger" onclick="delCreated('${id}')">Delete</button></div>`;
  return a?`<div class="pf-act">${a}</div>`:''}
 
