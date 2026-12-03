@@ -88,7 +88,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),l
 .ror{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.ror .num{width:22px;color:var(--gold2);font-weight:800}.rol{flex:1;min-width:0;display:flex;flex-direction:column}.rol small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ror .mini{min-width:40px;font-size:16px}
 .ror .mini:disabled{opacity:.25;cursor:default;pointer-events:none}.ror{transition:background .5s}.ror.moved{background:rgba(242,193,78,.16)}
 
-.flbar{margin-top:10px}.flsep{flex:none;width:1px;background:var(--line);margin:4px 4px}
+.flbar{margin-top:10px}.flsep{flex:none;width:6px}.alsw{display:inline-block;width:9px;height:9px;margin-right:6px;vertical-align:1px;background:var(--face)}.alsw.h{background:var(--heel)}
 .card .chips{padding-left:15px;padding-right:15px;margin:0 -15px;scroll-padding:0 15px}.chips::-webkit-scrollbar{display:none}
 .chip{border:0;text-transform:uppercase;white-space:nowrap;cursor:pointer}
 /* bars */
@@ -610,8 +610,8 @@ body.dragging,body.dragging *{cursor:grabbing!important;-webkit-user-select:none
 .bbs{font:800 12px 'BC','Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--face)}.bbr.hl .bbs{color:var(--heel)}
 .bbo{flex:none;width:28px;text-align:right;font:900 italic 20px 'BC','Barlow Condensed',sans-serif}
 .bbm{flex:none;min-width:46px;text-align:right;font-size:12px;font-weight:700;color:inherit;white-space:nowrap}.bbm.bad{color:var(--bad)}
-.pickin{position:sticky;bottom:max(10px,env(safe-area-inset-bottom));z-index:4;display:flex;align-items:stretch;min-height:46px;margin:14px 0 0;background:#f3efe6;color:#09090b}
-.pickin.flat{position:static;box-shadow:none}/* v372: under the tape, so it never covers Make the pick */
+.pickin{position:sticky;bottom:max(10px,env(safe-area-inset-bottom));z-index:4;display:flex;align-items:stretch;min-height:38px;margin:14px 0 0;background:var(--st1);color:var(--text)}
+.pickin.flat{position:static;box-shadow:none;margin-bottom:18px}/* v372: under the tape, so it never covers Make the pick */
 .pickin .pt{flex:none;display:flex;align-items:center;padding:0 18px 0 12px;font:900 italic 17px 'BC','Barlow Condensed',sans-serif;text-transform:uppercase}
 .pickin .pl{display:flex;align-items:center;padding:4px 10px;font-size:13px;font-weight:700;line-height:1.25}
 /* ===== Base: screens across the app ===== */
@@ -1081,7 +1081,7 @@ html.lk-hy .lvvs{color:#fff}
 html.lk-hy .wd-top.wdt{background:#1a1a1e;clip-path:var(--band);padding-bottom:24px}
 html.lk-hy .wdt .tt-k{color:var(--gold)}
 html.lk-hy .rticks{gap:3px}
-html.lk-hy .rticks i{height:8px;background:var(--s3);clip-path:polygon(3px 0,100% 0,calc(100% - 3px) 100%,0 100%)}
+html.lk-hy .rticks i{height:6px;background:var(--s3)}
 html.lk-hy .rticks i.done{background:var(--gold3)}
 html.lk-hy .rticks i.now{background:var(--gold);box-shadow:none}
 /* ---- title screen: the red banner ---- */
@@ -1189,8 +1189,8 @@ html.lk-hy .wc .askb,html.lk-hy .wc .bkb{border:0}
 html.lk-hy .fav,html.lk-hy .scav,html.lk-hy .lr .fav,html.lk-hy .duo .fav,html.lk-hy .tmrow .tmf .fav{border-radius:0;box-shadow:none;clip-path:var(--sl);border:0}
 html.lk-hy .scav{background:var(--s2)}
 /* ---- rows & tiles inside panels ---- */
-html.lk-hy .bbr,html.lk-hy .dtr{position:relative;border-left:0;background:var(--st1);clip-path:var(--sl);padding-left:16px}
-html.lk-hy .bbr:before,html.lk-hy .dtr:before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:var(--face);clip-path:polygon(5px 0,10px 0,5px 100%,0 100%)}
+html.lk-hy .bbr,html.lk-hy .dtr{position:relative;border-left:0;background:var(--st1);padding-left:16px}
+html.lk-hy .bbr:before,html.lk-hy .dtr:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--face)}
 html.lk-hy .bbr.hl:before,html.lk-hy .dtr.hl:before{background:var(--heel)}
 html.lk-hy .dtr.new{box-shadow:none;background:#2a2412}
 html.lk-hy .lr,html.lk-hy .tp,html.lk-hy .prod,html.lk-hy .sell,html.lk-hy .tmrow,html.lk-hy .gmain,html.lk-hy .gorp,html.lk-hy .scene,html.lk-hy .edi,html.lk-hy .pkbk>summary,html.lk-hy .choice,html.lk-hy .tv-pl,html.lk-hy .tv-gm,html.lk-hy .tv-col,html.lk-hy .rv-seg,html.lk-hy .rv-score,html.lk-hy .twh,html.lk-hy .mpbar{border:0;border-radius:0;box-shadow:none}
@@ -1231,7 +1231,8 @@ html.lk-hy .outcome.no{background:rgba(239,111,102,.16);box-shadow:none}
 html.lk-hy .score>div{background:var(--s2);border:0;clip-path:var(--cut)}
 html.lk-hy .score>div.me{background:#2a2412}
 html.lk-hy .score>div.win{box-shadow:inset 0 3px 0 var(--gold)}
-html.lk-hy .callbar .pt,html.lk-hy .pickin .pt{background:var(--red);color:#fff;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);padding-left:16px}
+html.lk-hy .callbar .pt{background:var(--red);color:#fff;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);padding-left:16px}
+html.lk-hy .pickin .pt{background:var(--red);color:#fff;padding:0 12px;font-size:14px;letter-spacing:.04em}
 html.lk-hy .callq{border-left:0;padding-left:0}
 html.lk-hy .callq b{color:var(--gold);font-style:italic;font-weight:800}
 html.lk-hy .pr-react b{color:var(--gold)}
@@ -1369,3 +1370,6 @@ html.lk-hy #modal:has(#srv) #srv{max-width:640px;margin-left:auto;margin-right:a
 /* v579: league results — each segment's fans and under-the-bar mark sit under its stars; the overnights totals for 3–4 shows */
 .rseg .rsr{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}.rseg .rsfd{display:flex;align-items:center;gap:6px;font-size:13px}.rseg .rsfd .twfi{opacity:1;margin:0}.rseg .rsfd b{font:900 italic 15px/1 'BC',sans-serif}
 .qhleg.many{gap:6px}.qht.n{box-shadow:inset 3px 0 0 var(--c),inset 0 0 0 1px var(--line)}.qht.n span{color:var(--c)}.qht.n b{color:var(--c)}.qht.n.tap.sel{background:#1e1e22}.qht.n.tap.sel::after{border-top-color:var(--c)}
+
+/* draft pin: one flat panel (the cap line isn't a box inside the box) */
+html.lk-hy .dpin .capbox{background:none;clip-path:none;padding:8px 2px 0}

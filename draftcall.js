@@ -16,7 +16,7 @@ let DC_KEY=null, DC_SEEN=0, DC_Q=[], DC_CUR=null, DC_T=null;
 #dcall{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));width:min(460px,calc(100vw - 20px));z-index:38;transform:translate(-50%,-140%);opacity:0;transition:transform .26s cubic-bezier(.2,.8,.25,1),opacity .2s;pointer-events:none}
 #dcall.in{transform:translate(-50%,0);opacity:1;pointer-events:auto;cursor:pointer}
 #dcall .dc-top{display:flex;align-items:stretch;height:26px}
-#dcall .dc-tag{display:flex;align-items:center;padding:0 18px 0 12px;background:var(--red);color:#fff;font:900 italic 15px 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.04em;clip-path:polygon(0 0,100% 0,88% 100%,0 100%)}
+#dcall .dc-tag{display:flex;align-items:center;padding:0 18px 0 12px;background:var(--red);color:#fff;font:900 italic 15px 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.04em}
 #dcall .dc-rd{display:flex;align-items:center;padding:0 10px;margin-left:-6px;background:#111114;color:var(--gold2);font:800 italic 13px 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.08em}
 #dcall .dc-body{display:flex;gap:12px;align-items:center;padding:10px 12px;background:var(--st1);box-shadow:inset 0 0 0 1px var(--gold)}
 #dcall .dc-pic{flex:none;width:58px;height:58px;overflow:hidden;background:#0c0c0e var(--cardbg) center/cover no-repeat;box-shadow:0 0 0 1px #5a4a2e}
