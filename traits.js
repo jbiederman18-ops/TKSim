@@ -236,7 +236,7 @@ function pairBridge(a,b){const g=grpVal(a,b);if(!g.by||g.v<=g.base)return null;i
 function pairCount(w,b){const l=(typeof ownList==='function'?ownList(b||'p'):[]).filter(x=>x.id!==w.id);const c={ok:0,no:0,br:0,n:l.length};
  l.forEach(x=>{const k=pairK(w,x);if(k)c[k]++});return c}
 function pairDraftLine(w){if(!w)return '';const c=pairCount(w,'p');if(!c.n||!(c.no||c.br))return '';
- const p=[];if(c.no)p.push(`<span class="pr-no">${pairIc('no')}</span><span>Clashes with ${c.no} of yours</span>`);if(c.br)p.push(`<span class="pr-br">${pairIc('br')}${c.br} bridged</span>`);
+ const p=[`<span class="pr-no">${pairIc('no')}</span><span>Clashes with ${c.no+c.br} of yours</span>`];if(c.br)p.push(`<span class="pr-br">${pairIc('br')}${c.br===c.no+c.br?(c.br>1?'all bridged':'bridged'):c.br+' bridged'}</span>`);
  return `<div class="prline" aria-label="Crowds this wrestler clashes with on your roster">${p.join('<b>·</b>')}</div>`}
 /* the booked plate: crowd symbols per side joined by the mark, then the bridge in gold */
 function pairPlate(d){try{if(!d||!d.sides||d.sides.length<2)return '';const sides=d.sides.map(s=>s.map(id=>S.w[id]).filter(Boolean));if(sides.some(s=>!s.length))return '';

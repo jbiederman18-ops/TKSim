@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v591';
+const APP_VERSION='v592';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -1304,7 +1304,7 @@ function draftOk(w,b){return capOk(w,b)||capStuck(b)&&mkt(w)<=minTier(b)}
 /* v312: draft prices read as a weekly salary measured against your budget per pick: red = can't take them, gold = costs
    more than your average per remaining pick (the rest of your picks get cheaper), plain = at or under it */
 function perPick(b){const pl=picksLeft(b);return pl>0?capRoom(b)/pl:Infinity}
-function dPrice(w,b){b=b||'p';const c=mkt(w),ok=draftOk(w,b),hi=ok&&c>perPick(b)+.5;return `<span class="${ok?hi?'gold':'':'bad'}">${ok?hi?'▲ ':'':'🚫 '}${money(c)}/wk</span>`}
+function dPrice(w,b){b=b||'p';const c=mkt(w),ok=draftOk(w,b),hi=ok&&c>perPick(b)+.5;return `<span class="${ok?hi?'gold':'':'bad'}">${money(c)}/wk${ok?'':' · over cap'}</span>`}
 /* straight draft: the same order every round (1-2-3, 1-2-3…) */
 function onClock(){const d=S.draft;const o=d.order||(d.order=d.first==='p'?['p','ai']:['ai','p']);return o[d.pick]}
 /* ===================== SCOUTING: developing talent ===================== */
@@ -2610,8 +2610,8 @@ function flIn(e){FL.q=e.value;clearTimeout(flIn.t);flIn.t=setTimeout(()=>{const 
 function flApply(l){const q=FL.q.trim().toLowerCase();return l.filter(w=>(!q||w.name.toLowerCase().includes(q))&&(FL.g==='all'||w.g===FL.g)&&(FL.al==='all'||w.al===FL.al)&&(FL.fg==='all'||typeof fgOf!=='function'||fgOf(w).includes(FL.fg))&&(FL.st==='all'||hasT(w,FL.st))&&(FL.x==='all'||(FL.x==='champ'?isChamp(w.id):FL.x==='inj'?!!w.inj:FL.x==='fresh'?!w.inj&&(w.fat||0)<30:true)))}
 function flBar(o){o=o||{};const c=(k,v,n)=>`<button class="chip ${FL[k]===v?'on':''}" onclick="flSet('${k}','${v}')">${n}</button>`;
  const more=(FL.st!=='all')+(FL.x!=='all');
- return `<div class="flbar"><input id="flq" type="search" placeholder="🔎 Search by name…" value="${esc(FL.q)}" oninput="flIn(this)">
- <div class="chips mt">${c('g','all','All')}${c('g','M','Men')}${c('g','F','Women')}<span class="flsep"></span>${c('al','f','😇 Faces')}${c('al','h','😈 Heels')}${o.status?`<span class="flsep"></span>${c('x','champ','🏆 Champions')}${c('x','fresh','⚡ Fresh')}${c('x','inj','🩹 Injured')}`:''}</div>
+ return `<div class="flbar"><input id="flq" type="search" placeholder="Search by name…" value="${esc(FL.q)}" oninput="flIn(this)">
+ <div class="chips mt">${c('g','all','All')}${c('g','M','Men')}${c('g','F','Women')}<span class="flsep"></span>${c('al','f','<i class="alsw f"></i>Faces')}${c('al','h','<i class="alsw h"></i>Heels')}${o.status?`<span class="flsep"></span>${c('x','champ','🏆 Champions')}${c('x','fresh','⚡ Fresh')}${c('x','inj','🩹 Injured')}`:''}</div>
  ${typeof fgIc==='function'?`<div class="chips mt flfg">${['cas','tech','blood','flip','chaos','und'].map(g=>`<button class="chip fgc ${FL.fg===g?'on':''}" onclick="flSet('fg','${g}')" title="${FG_N[g]}" aria-label="${FG_N[g]} only" aria-pressed="${FL.fg===g?'true':'false'}"><span class="fg-${g}">${fgIc(g)}</span>${FL.fg===g?' '+FG_N[g]:''}</button>`).join('')}</div>`:''}
  <details class="flmore"${FL.st!=='all'?' open':''}><summary>More filters${FL.st!=='all'&&TRAITS[FL.st]?` · ${TRAITS[FL.st].n}`:''}</summary><div class="chips mt">${Object.entries(TRAITS).map(([k,t])=>c('st',k,t.i+' '+t.n)).join('')}</div></details>
  ${FL.q||FL.g!=='all'||FL.al!=='all'||FL.fg!=='all'||more?`<button class="mini mt" onclick="Object.assign(FL,{q:'',g:'all',al:'all',st:'all',x:'all',fg:'all'});render()">✕ Clear filters</button>`:''}</div>`}
@@ -2739,7 +2739,7 @@ function draftView(){const d=S.draft;const oc=onClock();
  <div class="row mt"><button class="btn" style="flex:2" ${oc==='p'&&draftOk(best,'p')?'':'disabled'} onclick="pDraft('${best.id}')">Make the pick</button><button class="btn sec" style="flex:1" onclick="showW('${best.id}')">Details</button></div></div>`:'';
  return `<div class="card phead dhead"><div class="dhd"><div><span class="dk">${d.supp?"WWE Supplemental Draft":"The Draft"}</span><div class="dround dsm">Round ${d.round}<small>of ${d.rounds}</small></div></div>${oc==='p'?'<span class="livebug"><b>● On the clock</b></span>':`<span class="livebug wait"><b>${esc(nameOf(oc))}</b><span>picking…</span></span>`}</div><div class="rticks">${ticks}</div>
  <div class="row mt"><button class="btn sec" ${oc!=='p'?'disabled':''} onclick="autoPick()">Auto-pick</button><button class="btn sec" onclick="simDraft()">${ON()?(S.online.auto&&S.online.auto.p?'🤖 Stop auto-drafting':'Auto-draft me'):'Sim rest'}</button></div></div>
- ${(()=>{const cap=d.cap||d.capB?(()=>{const room=capRoom('p'),pl=picksLeft('p'),stuck=pl>0&&capStuck('p'),cp=d.supp?d.capB.p:d.cap;return `<div class="capbox"><div class="capline"><span>💼 <b class="${stuck?'bad':'gold'}">${money(room)}</b> left of ${money(cp)}/wk</span><span class="muted">${pl<1?'':stuck?'minimum deals from here':pl>1?`~${money(Math.round(room/pl))} a pick`:'last pick'}</span></div><div class="bar"><i style="width:${clamp(payroll('p')/cp*100,0,100)}%"></i></div></div>`})():'';return typeof dcPin==='function'?dcPin(cap):`<div class="muted">You: ${cnt(ownList('p'))}</div>`+cap})()}${dqCard()}
+ ${(()=>{const cap=d.cap||d.capB?(()=>{const room=capRoom('p'),pl=picksLeft('p'),stuck=pl>0&&capStuck('p'),cp=d.supp?d.capB.p:d.cap;return `<div class="capbox"><div class="capline"><span><b class="${stuck?'bad':'gold'}">${money(room)}</b> left of ${money(cp)}/wk</span><span class="muted">${pl<1?'':stuck?'minimum deals from here':pl>1?`~${money(Math.round(room/pl))} a pick`:'last pick'}</span></div><div class="bar"><i style="width:${clamp(payroll('p')/cp*100,0,100)}%"></i></div></div>`})():'';return typeof dcPin==='function'?dcPin(cap):`<div class="muted">You: ${cnt(ownList('p'))}</div>`+cap})()}${dqCard()}
  ${chips('dv',[['pick','Make a pick'],['teams','Draft board']],dv).replace('class="chips"','class="chips dvtab"')}${dv==='teams'?draftTeamsHtml()+(d.log.length?`<div class="pickin"><span class="pt">Pick is in</span><span class="pl">${esc(d.log[0])}</span></div>`:''):`${tape}
  ${d.log.length?`<div class="pickin flat"><span class="pt">Pick is in</span><span class="pl">${esc(d.log[0])}</span></div>`:''}
  ${board.length?`<div class="h small">The big board</div><div class="bboard">${board.map(x=>`<button class="bbr ${x.w.al==='f'?'fc':'hl'}" onclick="showW('${x.w.id}')"><span class="bbk">${x.r}</span><span class="bbn">${esc(x.w.name)}</span><span class="bbs">${x.w.al==='f'?'Face':'Heel'}</span><span class="bbo">${ovr(x.w)}</span><span class="bbm">${dPrice(x.w)}</span></button>`).join('')}</div>`:''}
