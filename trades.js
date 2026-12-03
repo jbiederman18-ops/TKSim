@@ -49,7 +49,7 @@ function valid(t){const A=loc(t.from),B=loc(t.to);
  if(t.cash>0&&S.money[A]<t.cash)return `${nameOf(A)} can't cover ${money(t.cash)}.`;if(t.cash<0&&S.money[B]<-t.cash)return `${nameOf(B)} can't cover ${money(-t.cash)}.`;return ''}
 function move(id,to){const w=S.w[id];const from=w.own;w.own=to;w.deb=AW();w.mor=clamp(w.mor+(w.mor<45?10:-5),0,100);if(typeof mlog==='function')mlog(w,w.mor<45?10:-5,'Traded',false);
  S.training=(S.training||[]).filter(x=>x.id!==id);S.teams.forEach(t=>{if(t.m.includes(id)&&t.m.some(x=>x!==id&&S.w[x]&&S.w[x].own===from))t.m=t.m.filter(x=>x!==id)});S.teams=S.teams.filter(t=>t.m.length>=2);
- if(S.card)['p','ai'].forEach(b=>(S.card[b]||[]).forEach(sl=>{const d=sl&&sl.d;if(d&&((d.sides&&d.sides.flat().includes(id))||d.a===id||d.b===id||d.c===id))sl.d=null}));
+ if(S.card)Object.keys(S.card).forEach(b=>(S.card[b]||[]).forEach(sl=>{const d=sl&&sl.d;if(d&&((d.sides&&d.sides.flat().includes(id))||d.a===id||d.b===id||d.c===id))sl.d=null}));
  if(S.tamp)delete S.tamp[id]}
 function execute(t){const A=loc(t.from),B=loc(t.to);t.give.forEach(id=>move(id,B));t.get.forEach(id=>move(id,A));if(t.cash){S.money[A]-=t.cash;S.money[B]+=t.cash}
  const n=`🔁 TRADE: ${nameOf(A)} sends ${t.give.map(id=>S.w[id].name).join(' & ')||'cash'} to ${nameOf(B)} for ${t.get.map(id=>S.w[id].name).join(' & ')||'cash'}${t.cash?` (${money(Math.abs(t.cash))} to ${nameOf(t.cash>0?B:A)})`:''}.`;news(n);return n}

@@ -633,12 +633,16 @@ function fbApply(b,segs,show,o){const r=fbCalc(b,segs,show,o);const f=S.fb[b],X=
    they just watch the other show. Capped per night. This replaced the flat head-to-head (+4K) and main event war (+3K) bonuses. ---- */
 const FB_SW={cas:.02,tech:.025,blood:.05,flip:.05,chaos:.06},FB_SWGAP={cas:1.5,hc:1.5},FB_SWFULL={cas:8,hc:8};
 function fbDefect(order,out){if(order.length<2||!out.fb)return;const mv={};order.forEach(b=>mv[b]={});
+ /* v587: with three or four shows, each show only loses fans to the shows that beat it, each pair's switch sized by that gap and
+    split across the other shows (so a show loses about as much in a 4-GM night as head-to-head, and the night's best show
+    doesn't take from everyone at once). Two shows work exactly as before. */
  FB_G.forEach(g=>{const r=order.filter(b=>out.fb[b]&&out.fb[b].pct&&out.fb[b].pct[g]!=null);if(r.length<2)return;
-  const W=r.slice().sort((a,b)=>out.fb[b].pct[g]-out.fb[a].pct[g])[0];const pw=out.fb[W].pct[g];
-  r.forEach(L=>{if(L===W)return;const pl=out.fb[L].pct[g],gap=pw-pl;const hc=g!=='cas';
+  const hc=g!=='cas',k=r.length-1,base={};r.forEach(b=>base[b]=S.fb[b][g]);
+  const ws=r.slice().sort((a,b)=>out.fb[b].pct[g]-out.fb[a].pct[g]);
+  r.forEach(L=>{const pl=out.fb[L].pct[g];ws.forEach(W=>{if(W===L)return;const pw=out.fb[W].pct[g],gap=pw-pl;
    if(gap<(hc?FB_SWGAP.hc:FB_SWGAP.cas))return;if(hc&&(pl>=0||pw<=0))return;
-   const n=Math.round(S.fb[L][g]*FB_SW[g]*Math.min(gap,hc?FB_SWFULL.hc:FB_SWFULL.cas)/(hc?FB_SWFULL.hc:FB_SWFULL.cas));if(n<100)return;
-   S.fb[L][g]-=n;S.fb[W][g]+=n;mv[L][g]=(mv[L][g]||0)-n;mv[W][g]=(mv[W][g]||0)+n})});
+   const n=Math.round(base[L]*FB_SW[g]*Math.min(gap,hc?FB_SWFULL.hc:FB_SWFULL.cas)/(hc?FB_SWFULL.hc:FB_SWFULL.cas)/k);if(n<100)return;
+   S.fb[L][g]-=n;S.fb[W][g]+=n;mv[L][g]=(mv[L][g]||0)-n;mv[W][g]=(mv[W][g]||0)+n})})});
  order.forEach(b=>{let T=fbSum(b);if(T<50000){S.fb[b].cas+=50000-T;T=50000}const d=T-S.fans[b];S.fans[b]=T;out.fans[b]=(out.fans[b]||0)+d;const r=out.fb[b];r.sw=mv[b];FB_G.forEach(g=>r.after[g]=S.fb[b][g])});
  const me=order.includes('p')?'p':null;if(!me)return;const won=FB_G.filter(g=>(mv.p[g]||0)>=500),lost=FB_G.filter(g=>(mv.p[g]||0)<=-500);
  const who=g=>{const o=order.filter(b=>b!=='p'&&(mv[b][g]||0)*(mv.p[g]||0)<0);return o.length?o.map(nameOf).join(' and '):'the other shows'};
@@ -777,15 +781,17 @@ function fbCrowdOne(o,br,instant,who){const r=o&&o.fb&&o.fb[br];if(!r||!r.before
  /* v578: the printed fans are in tenths of a K, rounded together so the rows add up to All fans */
  const dd=FB_G.map(dl),tot=dd.reduce((a,x)=>a+x,0),tn=typeof qhTenthsTo==='function'?qhTenthsTo(dd,Math.round(tot/100)):dd.map(x=>Math.round(x/100));
  const k1=t=>(Math.abs(t)/10).toFixed(1)+'K',fk=f=>(Math.abs(f)/1000).toFixed(1)+'K';
- const them=typeof srNm==='function'?srNm(br==='p'?'ai':'p'):'the other show';
+ /* v587: name the show(s) those fans actually went to or came from (with three or four shows it isn't always one rival) */
+ const nmOf=k=>k==='p'&&br!=='p'?'you':(typeof srNm==='function'&&srNm(k))||(typeof nameOf==='function'?nameOf(k):'')||'the other show';
+ const them=(g,d)=>{const ks=Object.keys(o.fb||{}).filter(k=>k!==br&&((o.fb[k].sw||{})[g]||0)*d<0);return ks.length?fbList(ks.map(nmOf)):'the other show'};
  const cvf=(g,p)=>p>0?FB_POOL*FB_SHARE[g]*p/100*(g==='cas'?FB_GKC:FB_GKH):(r.before[g]||0)*p/100;
  const cvAll=FB_HC.reduce((a,g)=>a+((r.cv&&r.cv[g])||0),0);
  /* v578: when a crowd's word and its arrow point opposite ways, say what pulled the arrow the other way */
  const clash=(g,v,d)=>{const good=v[1]==='good',bad=v[1]==='bad';if(!((good&&d<=-100)||(bad&&d>=100)))return '';
   const own=cvf(g,r.pct[g]||0),sw=(r.sw&&r.sw[g])||0,cv=g==='cas'?-cvAll:((r.cv&&r.cv[g])||0),rest=d-own-sw-cv;const ps=[];
-  if(good){if(sw<=-100)ps.push(`${fk(sw)} left for ${them}`);if(cv<=-100)ps.push(`${fk(cv)} converted to other crowds`);if(rest<=-100)ps.push(`${fk(rest)} lost to night-wide changes`);
+  if(good){if(sw<=-100)ps.push(`${fk(sw)} left for ${them(g,sw)}`);if(cv<=-100)ps.push(`${fk(cv)} converted to other crowds`);if(rest<=-100)ps.push(`${fk(rest)} lost to night-wide changes`);
    return ps.length?`The show earned ${fk(own)}, but ${fbList(ps)}.`:''}
-  if(sw>=100)ps.push(`${fk(sw)} came over from ${them}`);if(cv>=100)ps.push(`${fk(cv)} converted in`);if(rest>=100)ps.push(`${fk(rest)} from night-wide bonuses`);
+  if(sw>=100)ps.push(`${fk(sw)} came over from ${them(g,sw)}`);if(cv>=100)ps.push(`${fk(cv)} converted in`);if(rest>=100)ps.push(`${fk(rest)} from night-wide bonuses`);
   return ps.length?`The show lost ${fk(own)}, but ${fbList(ps)}.`:''};
  const rows=FB_G.map((g,k)=>{const v=fbVd(r,g),d=dd[k],t=tn[k],pop=at(FB_REV.p0+k*FB_REV.cell),w=top.includes(g)?why(g):'';const cl=clash(g,v,d);const note=[w,cl].filter(Boolean);return `<div class="srcr2"${at(k*FB_REV.row)}><span class="fgw">${fgLbl(g)}<b class="srv2 ${v[1]}"${pop}>${v[0]}</b></span><em class="srv2 ${!t?'muted':t>0?'good':'bad'}"${pop}>${!t?'steady':(t>0?'▲':'▼')+k1(t)}</em>${note.length?`<span class="srv2 srwyr"${pop}>${note.map(x=>`<i class="srwy">${esc(x)}</i>`).join('')}</span>`:''}</div>`}).join('');
  const tt=tn.reduce((a,x)=>a+x,0);

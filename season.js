@@ -137,7 +137,7 @@ const MANDS={
  tagdef:{n:'Successfully defend a tag title',i:'🤝',ok:b=>Object.values(S.titles).some(t=>t.kind!=='singles'&&t.holders.length&&S.w[t.holders[0]]&&S.w[t.holders[0]].own===b)},
  rookie:{n:'Give a developing prospect a 3★ match',i:'🌱',ok:b=>ownList(b).some(w=>w.rookie&&!w.inj)},
  nosell:{n:"No Sell Out options (sponsors, price hikes, merch blitzes) until the PPV",i:'🙅',ok:()=>true,end:1},
- win2:{n:'Win the ratings war two weeks in a row',i:'📈',ok:()=>!ON()||nSeats()===2||(typeof allIn==='function'&&allIn())},
+ win2:{n:'Win the ratings war two weeks in a row',i:'📈',ok:()=>!ON()||nSeats()===2},
  /* v426: story mandates — the network wants storytelling, and pays more for it */
  arcpay:{n:"Pay off a wrestler's arc",i:'📖',story:1,ok:b=>(b==='p'||ON())&&typeof arcOffer==='function'},
  turn:{n:'Turn someone heel or face',i:'🔄',story:1,ok:b=>b==='p'||ON()},
@@ -161,7 +161,7 @@ function mandCheck(b,inf,rating,show,hourWin,notes){const md=S.mand&&S.mand[b];i
  else if(k==='win2'&&!show.ppv&&hourWin!=null){md.st=hourWin===b?(md.st||0)+1:0;ok=md.st>=2}
  if(ok)mandPay(b,notes,true)}
 /* start of a new week: settle anything that came due, and hand out a new mandate after each PPV */
-function mandTick(notes){if(S.phase!=='season')return;weekTick();S.mand=S.mand||{};brands().forEach(b=>{const md=S.mand[b];if(md&&!md.done&&S.week>md.due)mandPay(b,notes||[],!!MANDS[md.k].end);
+function mandTick(notes){if(S.phase!=='season')return;weekTick();S.mand=S.mand||{};brands().forEach(b=>{let md=S.mand[b];/* v587: winning two nights running is a two-show mandate; a 3–4 GM league that still holds one gets a fresh one */if(md&&!md.done&&md.k==='win2'&&ON()&&nSeats()>2){mandNew(b,notes);md=S.mand[b]}if(md&&!md.done&&S.week>md.due)mandPay(b,notes||[],!!MANDS[md.k].end);
   const cur=S.mand[b];if(!cur||(cur.done&&(S.week===1||PPVS[S.week-1]))||S.week>cur.due)mandNew(b,notes)})}
 function mandCard(){const md=S.mand&&S.mand.p;if(!md||!MANDS[md.k])return '';const left=md.due-S.week;
  return `<div class="card mand"><div class="row sb"><span class="h small" style="margin:0">📺 Network mandate</span>${md.done?`<b class="${md.done==='ok'?'good':'bad'}">${md.done==='ok'?'✅ Delivered':'❌ Missed'}</b>`:`<span class="muted tiny">${left<=0?'Due tonight':`${left} week${left>1?'s':''} left`}</span>`}</div>
