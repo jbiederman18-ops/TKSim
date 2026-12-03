@@ -210,3 +210,52 @@ if(typeof fbCalc==='function'){hookStep('fbCalc','traits.js',{around(_fc,...args
  const hm=segs.filter(sg=>sg&&sg.k==='match'&&sg.st>=TR_HM.min&&sg.ids.some(id=>hasT(S.w[id],'hilite'))).slice(0,TR_HM.cap);
  hm.forEach(sg=>{const i=segs.indexOf(sg);['flip','cas'].forEach(g=>{if(r.pct[g]==null)return;r.pct[g]+=TR_HM[g];if(r.sc&&r.sc[i]){r.sc[i][g]=(r.sc[i][g]||0)+TR_HM[g]}})});
  if(hm.length&&r.wy&&r.wy.flip&&!/viral/.test(r.wy.flip))r.wy.flip+=' · the big spots went viral'}catch(e){}return r}})}
+
+/* ===================== v589: PAIRINGS YOU CAN SEE
+   The crowd matchup (GRP_M) shown where you make the choice, in one mark:
+   - pairK(a,b): 'ok' the crowds click (pairing worth 5+, bridges included), 'no' they clash (a negative pairing nobody's
+     trait bridges), 'br' a clash a trait bridges, '' nothing to say. pairWorst ranks a set: clash, bridged, click, plain.
+   - The draft: the Tale of the tape and a pool wrestler's profile count how many of your roster they click and clash with.
+   - Booking: once a side is picked, each card in the pick sheet carries the mark against everyone across the ring.
+   - The booked plate: each side's crowd symbols joined by the mark, and the trait doing the bridging lit in gold. */
+const PAIR_OK=5,PAIR_RANK={no:3,br:2,ok:1,'':0};
+function pairK(a,b){if(!a||!b)return '';const g=grpVal(a,b);if(g.base<0)return g.by?'br':'no';return g.v>=PAIR_OK?'ok':''}
+function pairWorst(ks){let k='';ks.forEach(x=>{if(PAIR_RANK[x]>PAIR_RANK[k])k=x});return k}
+const PAIR_SVG={ok:'<path d="M9.5 14.5l5 -5"/><path d="M11 6.5l1.3 -1.3a4 4 0 0 1 5.6 5.6l-1.3 1.3"/><path d="M13 17.5l-1.3 1.3a4 4 0 0 1 -5.6 -5.6l1.3 -1.3"/>',
+ no:'<path d="M6 6l12 12"/><path d="M18 6l-12 12"/>'};
+PAIR_SVG.br=PAIR_SVG.ok;
+const PAIR_W={ok:'Clicks',no:'Clash',br:'Bridged'};
+function pairIc(k){return PAIR_SVG[k]?`<svg class="pri" viewBox="0 0 24 24" aria-hidden="true">${PAIR_SVG[k]}</svg>`:''}
+/* the mark on a card in the pick sheet (sits beside the crowd symbols) */
+function pairChip(k){return k?`<i class="prc pr-${k}" title="${PAIR_W[k]}">${pairIc(k)}</i>`:''}
+/* the trait doing the bridging, for a pair */
+function pairBridge(a,b){const g=grpVal(a,b);if(!g.by||g.v<=g.base)return null;if(!(g.base<0||(g.base<PAIR_OK&&g.v>=PAIR_OK)))return null;return g.by}
+/* the draft: against your roster so far */
+function pairCount(w,b){const l=(typeof ownList==='function'?ownList(b||'p'):[]).filter(x=>x.id!==w.id);const c={ok:0,no:0,br:0,n:l.length};
+ l.forEach(x=>{const k=pairK(w,x);if(k)c[k]++});return c}
+function pairDraftLine(w){if(!w)return '';const c=pairCount(w,'p');if(!c.n)return '';
+ const bit=(k,t)=>`<span class="pr-${k}">${pairIc(k)}${t}</span>`;
+ const p=[bit('ok',`Clicks with ${c.ok} of yours`),bit('no',`clashes with ${c.no}`)];if(c.br)p.push(bit('br',`${c.br} bridged`));
+ return `<div class="prline" aria-label="Crowd pairings with your roster">${p.join('<b>·</b>')}</div>`}
+/* the booked plate: crowd symbols per side joined by the mark, then the bridge in gold */
+function pairPlate(d){try{if(!d||!d.sides||d.sides.length<2)return '';const sides=d.sides.map(s=>s.map(id=>S.w[id]).filter(Boolean));if(sides.some(s=>!s.length))return '';
+ const ks=[],br=[];
+ for(let i=0;i<sides.length;i++)for(let j=i+1;j<sides.length;j++)for(const a of sides[i])for(const b of sides[j]){const k=pairK(a,b);ks.push(k);const by=pairBridge(a,b);if(by&&!br.some(x=>x.w.id===by.w.id&&x.t===by.t))br.push(by)}
+ const k=pairWorst(ks);
+ const ic=s=>{const g=[];s.forEach(w=>fgOf(w).forEach(x=>{if(!g.includes(x))g.push(x)}));return `<span class="prs">${g.map(x=>`<i class="fg-${x}">${fgIc(x)}</i>`).join('')}</span>`};
+ const join=sides.length===2?`<span class="prj pr-${k||'n'}">${k?pairIc(k):'<b>·</b>'}</span>`:'<span class="prj pr-n"><b>·</b></span>';
+ const word=k?`<span class="prw pr-${k}">${PAIR_W[k]}${sides.length>2?' '+pairIc(k):''}</span>`:'';
+ const bz=br.slice(0,2).map(x=>`<span class="prb">${TRAITS[x.t].i||''} ${esc(x.w.name.split(' ')[0])}'s ${esc(TRAITS[x.t].n)} bridges it</span>`).join('');
+ return `<div class="prpl" aria-label="How their crowds pair">${sides.map(ic).join(join)}${word}${bz}</div>`}catch(e){return ''}}
+window.pairK=pairK;window.pairWorst=pairWorst;window.pairChip=pairChip;window.pairDraftLine=pairDraftLine;window.pairPlate=pairPlate;window.pairCount=pairCount;
+(function(){const s=document.createElement('style');s.textContent=`
+.pri{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:square;stroke-linejoin:miter;flex:none}
+.pr-ok{color:#7fd67a}.pr-no{color:#ff6b5f}.pr-br{color:var(--gold2)}.pr-n{color:var(--mut)}
+.tkc .tcfg i.prc{background:#000;box-shadow:inset 0 0 0 1px currentColor}.tkc .tcfg i.prc .pri{width:74%;height:74%;margin:0;vertical-align:0}
+.prline{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;margin-top:8px;font:700 12.5px/1.3 'Barlow',sans-serif}.prline>b{color:var(--mut);font-weight:700}.prline .pri{margin-right:3px}
+.tcs .prpl,.prpl{display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px;margin-top:9px;font:800 italic 11px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.prpl .prs{display:inline-flex;gap:2px}.prpl .prs i{display:flex;align-items:center;justify-content:center;width:19px;height:19px;background:#000;box-shadow:inset 0 0 0 1px #4a4128}.prpl .prs .fgi{width:14px;height:14px;margin:0}
+.prpl .prj{display:inline-flex;align-items:center}.prpl .prj .pri{width:16px;height:16px}
+.prpl .prw{margin-left:3px}.prpl .prw .pri{width:13px;height:13px;margin-left:2px}
+.prpl .prb{padding:3px 6px;background:#2a210a;color:var(--gold2);box-shadow:inset 0 0 0 1px var(--gold);letter-spacing:.04em}
+body.tv .prpl{font-size:16px}body.tv .prpl .prs i{width:28px;height:28px}body.tv .prpl .prs .fgi{width:21px;height:21px}`;document.head.appendChild(s)})();

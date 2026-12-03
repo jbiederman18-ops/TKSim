@@ -78,7 +78,7 @@ function tcStrip(w,lit){const v=[['r','R',w.ring],['m','M',w.mic],['p','P',w.pop
 function tcCard(w,o){o=o||{};const [cw,cc]=condOf(w);const t=titlesOf(w.id)[0];const worn=!o.noWear&&(sta(w)<100-FAT_OK||w.inj);
  const cls=['tkc',w.al==='f'?'fc':'hl',t?'ch':'',worn?'worn':'',o.used?'used':'',o.cls||''].join(' ');
  return `<div class="${cls}" data-tcw="${w.id}" ${o.attr||''} tabindex="0" role="button" aria-label="${esc(w.name)}, ring ${Math.round(w.ring)}, mic ${Math.round(w.mic)}, pop ${Math.round(w.pop)}${t?', '+esc(t.n)+' champion':''}${typeof fgWord==='function'?(fgUnd(w)?', undiscovered':', '+esc(fgWord(w))+' fans'):''}, ${cw}${o.tab?', '+esc(o.tab):''}">
- <div class="tcf ${hasPhoto(w)?'ph':''}">${hasPhoto(w)?`<div class="tcp">${portrait(w)}</div>`:`<div class="tcg">${esc(initials(w.name))}</div>`}${o.tab?`<span class="tct ${o.tabc||''}">${esc(o.tab)}</span>`:''}<div class="tcb">${typeof fgTag==='function'&&!o.nofg?fgTag(w,'tcfg'):''}<b class="tcn${(o.name||w.name).length>13?' ln':''}">${esc(o.name||w.name)}</b>${tcStrip(w,o.lit)}<span class="tcc ${cc}">${esc(o.cond||cw)}</span>${t?`<i class="tcbelt">${esc(t.n)}</i>`:''}</div></div>${o.mark||''}</div>`}
+ <div class="tcf ${hasPhoto(w)?'ph':''}">${hasPhoto(w)?`<div class="tcp">${portrait(w)}</div>`:`<div class="tcg">${esc(initials(w.name))}</div>`}${o.tab?`<span class="tct ${o.tabc||''}">${esc(o.tab)}</span>`:''}<div class="tcb">${typeof fgTag==='function'&&!o.nofg?(o.pair&&typeof pairChip==='function'?fgTag(w,'tcfg').replace(/<\/span>$/,pairChip(o.pair)+'</span>'):fgTag(w,'tcfg')):''}<b class="tcn${(o.name||w.name).length>13?' ln':''}">${esc(o.name||w.name)}</b>${tcStrip(w,o.lit)}<span class="tcc ${cc}">${esc(o.cond||cw)}</span>${t?`<i class="tcbelt">${esc(t.n)}</i>`:''}</div></div>${o.mark||''}</div>`}
 window.tcCard=tcCard;
 window.tcMini=w=>w&&on()?`<span class="tcmini">${tcCard(w,{noWear:true})}</span>`:'';
 
@@ -155,7 +155,8 @@ function hand(i,o){o=o||{};const sl=card()[i];if(!sl)return [];const m=cur(i);co
   /* v488: a tag partner (someone already on a team with who they stand beside) leads the partner pick, ahead of the other side's rivals */
   if(tt==='partner'&&anchor&&!inTeam(anchor,w.id)&&tagPals(anchor,w.id)){if(!(r&&r[1]==='must'))r=['Tag champs','gold',56];v+=700}
   else if(tt==='partner'&&anchor&&inTeam(anchor,w.id)){if(!(r&&r[1]==='must'))r=['Team','hot',50+inTeam(anchor,w.id)];v+=300+inTeam(anchor,w.id)*10+((S.teams||[]).some(t=>t.type==='team'&&t.m.length===2&&t.m.includes(anchor)&&t.m.includes(w.id))?400:0)}
-  return {w,r,v}}).sort((a,b)=>b.v-a.v);
+  const pk=!promo&&opps.length&&typeof pairK==='function'?pairWorst(opps.map(o=>pairK(W_(o),w))):'';
+  return {w,r,v,pk}}).sort((a,b)=>b.v-a.v);
  /* at most two Rub tags — past that they keep their place in the order but lose the tab (v384: nobody drops off the list) */
  let rubs=0;const out=[];for(const x of sc){if(x.r&&x.r[0]==='Rub'){if(rubs>=2)x.r=null;else rubs++}out.push(x);if(out.length>=(o.n||TC_HAND))break}
  return out}
@@ -371,7 +372,7 @@ function tcPipLine(d,sh){try{if(!d||typeof mdOf!=='function'||typeof segH!=='fun
  if(d.type==='squash'||d.type==='open'||d.tour||d.nc||d.sides.length<2||d.sides.some(s=>!s.length))return '';
  const x=mdOf(d,sh);if(!x||x.sq||!x.p)return '';const st=stipKey(d),S0=STIPS[st];
  let cost='';if(st!=='std'&&S0){const bits=[];const pr=stipPrice(st,'p');if(pr>0)bits.push(money(pr));if(pr>0&&typeof bgCommit==='function'&&bgCommit(d,'p')){const a=bgAdvEst('p');if(a>0)bits.push(`🏦 Network fronts up to ${money(a)}`)}if((S0.f||0)>=10)bits.push('Very tiring');else if((S0.f||0)>=4)bits.push('Tiring');if((S0.inj||1)>=1.25)bits.push('Injury risk');if(bits.length)cost=`<span class="tcpc">${esc(bits.join(' · '))}</span>`}
- return `<div class="tcpl" aria-label="How the match reads"><span>Talent${segH(x.p.talent)}</span><span>Chem${segH(x.p.chem)}</span><span>Story${segH(x.p.story)}</span><span>Extras${segH(x.p.extras)}</span>${cost}</div>`}catch(e){return ''}}
+ return `${typeof pairPlate==='function'?pairPlate(d):''}<div class="tcpl" aria-label="How the match reads"><span>Talent${segH(x.p.talent)}</span><span>Chem${segH(x.p.chem)}</span><span>Story${segH(x.p.story)}</span><span>Extras${segH(x.p.extras)}</span>${cost}</div>`}catch(e){return ''}}
 function slotHtml(i){const c=card(),sl=c[i];if(xoV(sl))return xoHtml(i);let act=i===TC.act&&!locked();const m=cur(i);const promo=sl.k==='promo';
  const ml=promo?null:(()=>{try{return mLab(c,i)}catch(e){return {}}})();const main=ml&&ml.main,opt=!!sl.opt;
  const tg=act&&TC.open&&TC.mode==='w'&&!TC.rep?targets(i,m):[];const ct=act&&TC.open&&TC.mode==='w'&&!TC.rep?(TC.tg||defTarget(i,m)):null;
@@ -440,7 +441,7 @@ function sheetAnchor(i,m,tg){const sl=card()[i];
  const ids=idsOf(i,m);return ids.length?ids[ids.length-1]:null}
 function xoCards(i,m,tg){const side=(tg&&tg.t)||'a';const A=W_(m.a);
  if(side==='b'){const taken=new Set(card().filter((x,j)=>j!==i&&x.k==='xo'&&x.d).map(x=>x.d.b));
-  return ownList('ai').filter(w=>!w.inj&&!taken.has(w.id)&&(TC.f==='all'||TC.f==='fit'||(TC.f==='ch'?isChamp(w.id):w.al===TC.f))&&tcFgOk(w)).map(w=>{const c=A?chemOpp(A,w):0;return {w,v:c*2+w.pop,r:A?[chemWord(c),c>=6?'hot':'',0]:null}}).sort((a,b)=>b.v-a.v)}
+  return ownList('ai').filter(w=>!w.inj&&!taken.has(w.id)&&(TC.f==='all'||TC.f==='fit'||(TC.f==='ch'?isChamp(w.id):w.al===TC.f))&&tcFgOk(w)).map(w=>{const c=A?chemOpp(A,w):0;return {w,v:c*2+w.pop,r:A?[chemWord(c),c>=6?'hot':'',0]:null,pk:A&&typeof pairK==='function'?pairK(A,w):''}}).sort((a,b)=>b.v-a.v)}
  const used=usedIn('p',i);return ownList('p').filter(w=>!w.inj&&!used.has(w.id)&&(TC.f==='all'||TC.f==='fit'||(TC.f==='ch'?isChamp(w.id):w.al===TC.f))&&tcFgOk(w)).sort((a,b)=>b.pop-a.pop).map(w=>({w,r:isChamp(w.id)?['Champion','gold',0]:w.pop>=85?['Top star','',0]:null}))}
 /* v407: filter the sheet by crowd — one symbol chip per fan group (plus ? for undiscovered). Works alongside Champions /
    Faces / Heels, and only for the slot it was set on: open another slot and everyone's back. */
@@ -462,7 +463,7 @@ function dockHtml(){const i=TC.act;const sl=card()[i];if(!sl||!TC.open){TC.shown
  const tl=targets(i,m);let tg=TC.rep?null:(TC.tg||defTarget(i,m)||(promo||xo?tl[0]:null)||null);if(xo&&!tg)tg={t:TC.rep&&TC.rep===m.a?'a':'b'};
  const [k,t]=sheetTitle(i,m,tg);const used=bookedFor(i);
  const hasX=promo?!!m.a:!!sl.d;
- const lit=promo?'m':xo?'':'r';const pc=(x,n)=>tcCard(x.w,{lit,tab:x.r&&x.r[0]?x.r[0]:'',tabc:x.r?x.r[1]:'',used:used.has(x.w.id),cls:TC.dealt&&n<9?'deal':'',attr:`data-tcpick="${x.w.id}" style="animation-delay:${Math.min(n,8)*30}ms"`});
+ const lit=promo?'m':xo?'':'r';const pc=(x,n)=>tcCard(x.w,{lit,pair:x.pk||'',tab:x.r&&x.r[0]?x.r[0]:'',tabc:x.r?x.r[1]:'',used:used.has(x.w.id),cls:TC.dealt&&n<9?'deal':'',attr:`data-tcpick="${x.w.id}" style="animation-delay:${Math.min(n,8)*30}ms"`});
  let body='';
  const entC=(id,x,o)=>tcCard(W_(id),Object.assign({lit,cls:TC.dealt?'deal':'',attr:`data-tcx="${x}"`},o||{}));
  if(tr&&TC.mode==='w'){const TD=TOURS[sl.d.tour.k];body=`<div class="tcempty">${TD?`${TD.i} ${esc(TD.n)} · ${esc(sl.d.tour.lab)}. `:''}The bracket is set — tap <b>👑 Win</b> under a side on the card to pick who advances. The other tabs set the stipulation, the finish${sl.d.tour.k==='c2'?'':' and any run-in'}.</div>`}
