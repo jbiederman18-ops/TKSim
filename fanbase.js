@@ -441,7 +441,16 @@ function fbSyncAll(){if(S&&S.fans)Object.keys(S.fans).forEach(fbSync)}
 /* one aired (or projected) segment, as the fans see it */
 /* a match as a verdict names it: no winner or finish ("A vs B"), special matches by their own name */
 function fbMatchName(m){try{return typeof isSp==='function'&&isSp(m)?'The '+spName(m).replace(/^the /i,''):m.sides.map(sideName).join(' vs ')}catch(e){return ''}}
-function fbSeg(m,st,me){return {k:'match',ids:m.sides.flat(),n:m.sides.flat().length,stip:stipKey(m),type:m.type,ri:!!(typeof riOn==='function'&&riOn(m)),ric:!!(typeof riProt==='function'&&riProt(m)),fin:typeof finOf==='function'?finOf(m):'clean',st,me:!!me,title:!!m.title,txt:typeof matchText==='function'?matchText(m):'',nm:fbMatchName(m),sn:(()=>{try{return m.sides.map(sideName)}catch(e){return []}})(),h:fbHeat(m)}}
+/* v586: what actually happened in a match, for X Redditino's timeline (the fans post about the real result): who won, how,
+   whether someone ran in or got hurt, whether a belt changed hands, and each side's pronouns (he / she / they for a team) */
+function fbSdG(side){if(!side||side.length!==1)return 't';const w=S.w[side[0]];return w&&w.g==='F'?'f':'m'}
+function fbSegFacts(m){try{const o={sg:m.sides.map(fbSdG),fin:typeof finOf==='function'?finOf(m):'clean'};
+ if(m.winner!=null&&m.sides[m.winner]&&!m.nc)o.w=m.winner;
+ const inj=m.sides.flat().filter(id=>S.w[id]&&S.w[id].inj>0);if(inj.length)o.inj=inj.map(id=>[S.w[id].name,S.w[id].g==='F'?'f':'m']);
+ const t=m.title&&S.titles&&S.titles[m.title];if(t){o.tn=t.n;if(o.w!=null&&typeof AW==='function'&&t.won===AW()&&t.holders.length&&m.sides[o.w].every(id=>t.holders.includes(id)))o.tc=1}
+ const ri=typeof riOn==='function'&&riOn(m);if(ri&&S.w[ri.x])o.rx=[S.w[ri.x].name,S.w[ri.x].g==='F'?'f':'m',m.ri.k];
+ return o}catch(e){return {}}}
+function fbSeg(m,st,me){return {k:'match',ids:m.sides.flat(),n:m.sides.flat().length,stip:stipKey(m),type:m.type,ri:!!(typeof riOn==='function'&&riOn(m)),ric:!!(typeof riProt==='function'&&riProt(m)),fin:typeof finOf==='function'?finOf(m):'clean',st,me:!!me,title:!!m.title,txt:typeof matchText==='function'?matchText(m):'',nm:fbMatchName(m),sn:(()=>{try{return m.sides.map(sideName)}catch(e){return []}})(),h:fbHeat(m),...fbSegFacts(m)}}
 function fbPromo(p,st){return {k:'promo',ids:[p.a,p.b].filter(id=>id&&S.w[id]),st,txt:(S.w[p.a]?S.w[p.a].name:'')+(p.b&&S.w[p.b]?' & '+S.w[p.b].name:'')}}
 /* how much a match speaks to each group: each wrestler gives their share to their group (two groups .6/.4; undiscovered and
    casual draws reach only casuals), the stipulation and multi-person chaos add their group, a run-in feeds Chaos fiends, and a
@@ -541,8 +550,26 @@ function fbTopMoves(r){return FB_G.map(g=>[g,Math.abs(Math.round(r.after[g]-r.be
 function fbNextHtml(r,at){if(!r.nx)return '';const d=g=>r.after[g]-r.before[g];const g=FB_G.filter(g=>d(g)<=-100&&r.nx[g]&&FB_VD[r.vd[g]]!=='good').sort((a,b)=>d(a)-d(b))[0];
  return g?`<div class="srnext"${at||''}><b class="fgw">Next time · ${fgLbl(g)}</b><span>${esc(r.nx[g])}</span></div>`:''}
 /* v505: the segment a crowd's verdict is about, small enough to keep on the result (X Redditino's timeline names its wrestlers) */
-function fbSegBrief(segs,nm){if(!nm)return null;const sg=segs.find(s=>fbSegName(s)===nm);if(!sg)return null;
- const sn=sg.k==='promo'?sg.ids.map(id=>S.w[id]&&S.w[id].name).filter(Boolean):(sg.sn||[]);return {k:sg.k,sn:sn.slice(0,4),st:sg.st,me:!!sg.me,title:!!sg.title,stip:sg.stip||''}}
+function fbSegBrief(segs,nm,x,g){if(!nm)return null;const sg=segs.find(s=>fbSegName(s)===nm);if(!sg)return null;
+ const pr=sg.k==='promo';const sn=pr?sg.ids.map(id=>S.w[id]&&S.w[id].name).filter(Boolean):(sg.sn||[]);
+ const o={k:sg.k,sn:sn.slice(0,4),st:sg.st,me:!!sg.me,title:!!sg.title,stip:sg.stip||''};
+ /* v586: the facts the fans' posts are checked against (fbSegFacts), the crowd's bar, and the pronouns of each name */
+ o.sg=pr?sg.ids.map(id=>S.w[id]&&S.w[id].g==='F'?'f':'m').slice(0,4):(sg.sg||[]).slice(0,4);
+ if(!pr){o.type=sg.type;o.n=sg.n;o.fin=sg.fin||'clean';if(sg.ri)o.ri=1;if(sg.ric)o.ric=1;if(sg.w!=null)o.w=sg.w;if(sg.tc)o.tc=1;if(sg.tn)o.tn=sg.tn;if(sg.inj)o.inj=sg.inj;if(sg.rx)o.rx=sg.rx;if(sg.h)o.h=Math.round(sg.h)}
+ /* the crowd's own wrestler in it (casuals: the biggest star), for posts about that one person */
+ try{const ws=sg.ids.map(id=>S.w[id]).filter(Boolean);const f=g&&g!=='cas'?ws.find(w=>fgOf(w).includes(g)):ws.slice().sort((a,b)=>b.pop-a.pop)[0];if(f)o.f=[f.name,f.g==='F'?'f':'m']}catch(e){}
+ if(x!=null)o.x=Math.round(x*100)/100;return o}
+/* v586: the night as a whole, for posts about the show rather than one match */
+const FB_BLD=['street','lights','texas','barbed','bng','dog','iquit','lms','cage'],FB_WPN=['street','nodq','falls','tables','lights','lms','texas','barbed','bng','anarchy','stampede','dog'];
+function fbShowFacts(segs,show){const ms=segs.filter(s=>s.k==='match');const f={};const on=(k,v)=>{if(v)f[k]=1};
+ on('ppv',show&&show.ppv);on('bld',ms.some(s=>FB_BLD.includes(s.stip)));on('wpn',ms.some(s=>FB_WPN.includes(s.stip)));
+ on('cage',ms.some(s=>s.stip==='cage'||s.stip==='bng'));on('lad',ms.some(s=>s.stip==='ladder'||s.type==='mitb'));on('tbl',ms.some(s=>s.stip==='tables'));on('sub',ms.some(s=>s.stip==='sub'));
+ on('stip',ms.some(s=>s.stip&&s.stip!=='std'));on('multi',ms.some(s=>FB_MULTI[s.type]||s.stip==='tornado'));on('tagm',ms.some(s=>(s.sg||[]).includes('t')));
+ on('ri',ms.some(s=>s.ri));on('ric',ms.some(s=>s.ric));on('scr',ms.some(s=>['cheat','dq','co'].includes(s.fin)));['cheat','dq','co','upset'].forEach(k=>on(k==='upset'?'up':k,ms.some(s=>s.fin===k)));on('cl',ms.length&&ms.every(s=>s.fin==='clean'&&!s.ric));
+ on('title',ms.some(s=>s.title));on('tc',ms.some(s=>s.tc));on('inj',ms.some(s=>s.inj));on('heat',ms.some(s=>(s.h||0)>=FB_STORY0+15));
+ on('promo',segs.some(s=>s.k==='promo'));on('hi',ms.some(s=>s.st>=4));on('lo',ms.length&&ms.every(s=>s.st<3));
+ const gs=ms.flatMap(s=>s.ids.map(id=>S.w[id]&&S.w[id].g==='F'?'f':'m'));on('fem',gs.includes('f'));on('allf',gs.length&&gs.every(g=>g==='f'));on('allm',gs.length&&gs.every(g=>g==='m'));
+ return f}
 /* the show's effect on each group (in %), with the reason. dry = a preview (nothing changes) */
 function fbCalc(b,segs,show,o){o=o||{};const f=fbSync(b);const X0=S.fbx[b],H=S.fbh[b];const res={pct:{},why:{},wy:{},vd:{},nx:{},mt:{},ms:{},E:{},avg:{},conv:{},best:{}};
  /* v462: what each segment did for each crowd (in %), so the quarter-hour reveal can draw the night segment by segment */
@@ -561,7 +588,7 @@ function fbCalc(b,segs,show,o){o=o||{};const f=fbSync(b);const X0=S.fbx[b],H=S.f
   let pen=0;if(g==='tech'){const ri=segs.filter(s=>s.k==='match'&&s.ric).length;const scr=segs.filter(s=>s.k==='match'&&['cheat','dq','co'].includes(s.fin)&&fbExpo(s).tech).length;pen=-(ri*FB_RI_TECH+scr*FB_SCREW_TECH);segs.forEach(s=>{if(s.k!=='match')return;if(s.ric)sc(s,'tech',-FB_RI_TECH);else if(['cheat','dq','co'].includes(s.fin)&&fbExpo(s).tech)sc(s,'tech',-FB_SCREW_TECH)})}
   res.pct[g]=sw+hold+pen;res.E[g]=E;res.avg[g]=sx?ss/sx:null;res.best[g]=l[0]?l[0].sg:null;
   const v=fbVerdict(g,{pc,E,burn,pen,X:X[g],hist,ric:segs.some(s=>s.k==='match'&&s.ric)});
-  res.vd[g]=v.vd;res.wy[g]=res.why[g]=v.why;res.nx[g]=v.nx;res.mt[g]=v.mt;res.ms[g]=fbSegBrief(segs,v.mt);
+  res.vd[g]=v.vd;res.wy[g]=res.why[g]=v.why;res.nx[g]=v.nx;res.mt[g]=v.mt;res.ms[g]=fbSegBrief(segs,v.mt,X[g],g);
   /* the best matches turn casuals into fans of that group */
   let cv=0;l.forEach(x=>{if(x.sg.st>=4&&x.sg.st>X[g])cv+=f.cas*FB_CONV*x.e*(x.sg.st-3.75)/1.25});res.conv[g]=Math.round(cv)});
  /* casuals: tune out unless star power, titles, spectacle and a good show hook them */
@@ -586,11 +613,11 @@ function fbCalc(b,segs,show,o){o=o||{};const f=fbSync(b);const X0=S.fbx[b],H=S.f
  res.nc=o.newch&&segs.length?.6*(up>0?ppvK:1):0;
  res.pct.cas=-FB_DRIFT+up+(segs.length?story:0);res.avg.cas=cw?cav:null;res.E.cas=1;
  const cv=fbCasVerdict({segs,up,story,tp,draws,tl,spec,q:(cav-X.cas)*FB_CAVK});
- res.vd.cas=cv.vd;res.wy.cas=res.why.cas=cv.why;res.nx.cas=cv.nx;res.mt.cas=cv.mt;res.ms.cas=fbSegBrief(segs,cv.mt);
+ res.vd.cas=cv.vd;res.wy.cas=res.why.cas=cv.why;res.nx.cas=cv.nx;res.mt.cas=cv.mt;res.ms.cas=fbSegBrief(segs,cv.mt,X.cas,'cas');res.xs=fbShowFacts(segs,show);
  return res}
 /* apply a show's result: returns what each group did, for the results screen */
 function fbApply(b,segs,show,o){const r=fbCalc(b,segs,show,o);const f=S.fb[b],X=S.fbx[b],H=S.fbh[b];const before=Object.assign({},f);
- const grow=1;/* gains come from the pool and casuals tune out in proportion, so growth levels off by itself (no fanGrowF) */let conv=0;const out={before,after:{},pct:r.pct,why:r.why,wy:r.wy,vd:r.vd,nx:r.nx,mt:r.mt,ms:r.ms,conv:0,flat:0,sc:r.sc,E:r.E,nc:r.nc,arcStory:r.arcStory,bar:r.bar};
+ const grow=1;/* gains come from the pool and casuals tune out in proportion, so growth levels off by itself (no fanGrowF) */let conv=0;const out={before,after:{},pct:r.pct,why:r.why,wy:r.wy,vd:r.vd,nx:r.nx,mt:r.mt,ms:r.ms,conv:0,flat:0,sc:r.sc,E:r.E,nc:r.nc,arcStory:r.arcStory,bar:r.bar,xs:r.xs};
  FB_G.forEach(g=>{const p=r.pct[g];let d=p>0?FB_POOL*FB_SHARE[g]*p/100*(g==='cas'?FB_GKC:FB_GKH)*grow:f[g]*p/100;f[g]=Math.max(0,f[g]+Math.round(d))});
  out.cv={};FB_HC.forEach(g=>{const c=Math.min(r.conv[g],f.cas*.05);if(c>0){out.cv[g]=Math.round(c);f[g]+=Math.round(c);f.cas-=Math.round(c);conv+=Math.round(c)}});
  /* everything else that moves fans on the night (head-to-head, main event war, debuts, chants, 5★ overflow) reaches casuals */
