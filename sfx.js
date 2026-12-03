@@ -176,7 +176,7 @@ wrap('goLive',(f,t,a)=>{const was=typeof LIVE!=='undefined'&&LIVE;const out=f.ap
 let SR_INST=false;
 const TRX=/(NEW|INAUGURAL) .+? CHAMPIONS?:/;
 wrap('srDone',(f,t,a)=>{const it=a[0];const was=it&&it.ok;const out=f.apply(t,a);try{if(it&&!was&&!SR_INST&&(it.s.notes||[]).some(n=>TRX.test(n)))play('newchamp',null,.4)}catch(e){}return out});
-wrap('srFinal',(f,t,a)=>{SR_INST=!!a[0];let out;try{out=f.apply(t,a)}finally{SR_INST=false}try{if(!a[0]&&typeof srNight==='function'&&SRV&&srNight(SRV.o)==='p')play('winner',null,.3)}catch(e){}return out});
+wrap('srFinal',(f,t,a)=>{SR_INST=!!a[0];let out;try{out=f.apply(t,a)}finally{SR_INST=false}try{if(!a[0]&&typeof srNight==='function'&&SRV){const nw=srNight(SRV.o);/* v581: on the party TV every show's win gets the fanfare, not only the first seat's */if(SRV.tv?srKs().includes(nw):nw==='p')play('winner',null,.3)}}catch(e){}return out});
 /* the party-night TV reveal: stars, a title changing hands, the winner on the podium */
 wrap('tvRevealShow',(f,t,a)=>{const st=a[0],inst=a[1];const out=f.apply(t,a);try{if(!inst&&st){const el=document.getElementById(st.id);
   if(el&&el.dataset.st!=null){starRun(+el.dataset.st,.24,.1);if([...el.querySelectorAll('.note')].some(n=>TRX.test(n.textContent)))play('newchamp',null,1.4)}
