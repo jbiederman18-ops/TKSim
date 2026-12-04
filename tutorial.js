@@ -1,6 +1,6 @@
 'use strict';
 /* ===================== ROOKIE GM ORIENTATION =====================
-   A guided tour that spotlights the real screens, plus one-time coach tips the first time something comes up.
+   A guided tour that spotlights the real screens, plus coach tips that come up the first time you open a screen (never again after that, and no tour ever moves you to another tab on its own).
 
    KEEPING IT CURRENT — read this before changing a game system:
    • Every stop lists the systems it explains in `sys`. When you change one of those systems, update the stop's text.
@@ -152,7 +152,10 @@ function tutWeekMark(seed){const l=Array.isArray(tutStore().wk)?tutStore().wk:[]
 /* v541: the tab walkthroughs each game still has coming, as [seed, [tabs]]. Finishing the first-week tour lines up all of
    them; skipping it drops them. A game with no entry has none waiting. */
 const TUT_PAGES=[...new Set(TUT_STEPS.filter(s=>s.page).map(s=>s.page))];
-let TUT_QUIET=null;   /* the tab whose walkthrough just ran: its coach tips wait for the next visit */
+/* v615: a screen gets its walkthrough or coach tips the first time it's opened, and never again. `vis` lists the screens
+   (on this device) that have had that first visit. Nothing in this file ever moves you to another tab on its own. */
+function tutVisited(k){const l=tutStore().vis;return Array.isArray(l)&&l.includes(k)}
+function tutVisit(k){const l=Array.isArray(tutStore().vis)?tutStore().vis:[];if(!l.includes(k))tutPut({vis:l.concat(k)})}
 function tutPagesAll(){const l=tutStore().pg;return Array.isArray(l)?l:[]}
 function tutPagesLeft(seed){const e=tutPagesAll().find(x=>x[0]===seed);return e?e[1]:[]}
 function tutPagesPut(seed,left){tutPut({pg:tutPagesAll().filter(x=>x[0]!==seed).slice(-29).concat([[seed,left]])})}
@@ -180,7 +183,8 @@ function tutPrev(){if(!TUT||TUT.i===0)return;const st=TUT.steps[TUT.i];if(st.aft
 /* move to the stop's screen, find what it points at, skip optional stops whose target isn't on screen */
 function tutShow(dir){if(!TUT)return;const st=TUT.steps[TUT.i];
  if(st.prep)try{st.prep()}catch(e){}
- if(st.tab&&typeof go==='function'&&(tab!==st.tab||st.prep))go(st.tab);
+ /* only a replay the player started from the game menu walks between screens; every automatic tour stays where you are */
+ if(st.tab&&typeof go==='function'&&TUT.back==='menu'&&(tab!==st.tab||st.prep))go(st.tab);
  setTimeout(()=>{if(!TUT||TUT.steps[TUT.i]!==st)return;const el=tutFind(st);
   if(st.sel&&!el&&st.opt){const j=TUT.i+dir;if(j>=0&&j<TUT.steps.length){TUT.i=j;return tutShow(dir)}}
   if(st.sel&&!el&&!st.opt&&!TUT_MISS.includes('target '+st.id))TUT_MISS.push('target '+st.id);
@@ -190,7 +194,7 @@ function tutShow(dir){if(!TUT)return;const st=TUT.steps[TUT.i];
 function tutPaint(st,el){if(!TUT)return;const box=tutEl(),hole=box.querySelector('.tut-hole'),card=box.querySelector('.tut-card');
  const n=TUT.steps.length,i=TUT.i,lab=TUT.track==='draft'?'Draft tour':TUT.track==='reveal'?'Your first show':TUT.track==='tip'?'Coach tip':TUT.page?`The ${TUT.page[0].toUpperCase()+TUT.page.slice(1)} tab`:TUT.ids?"What's new":'Your first week';
  card.innerHTML=`<div class="tut-k"><span>🎓 ${lab}</span>${n>1?`<span>${i+1} / ${n}</span>`:''}</div>${n>1?`<div class="tut-bar"><i style="width:${(i+1)/n*100}%"></i></div>`:''}<div class="tut-t">${typeof st.t==='function'?st.t():st.t}</div><div class="tut-b">${st.b()}</div>
- <div class="tut-row">${n>1?`<button class="tut-skip" onclick="tutEnd(false)">${i===n-1?'':'Skip tour'}</button>`:'<span></span>'}<span class="tut-nav">${i>0?'<button class="mini" onclick="tutPrev()">‹ Back</button>':''}<button class="tut-go" onclick="tutNext()">${i===n-1?(TUT.track==='tip'||TUT.page?'Got it':TUT.track==='reveal'?'Back to the show':'Let\'s go'):'Next ›'}</button></span></div>`;
+ <div class="tut-row">${n>1?`<button class="tut-skip" onclick="tutEnd(false)">${i===n-1?'':(TUT.track==='tip'?'Skip tips':'Skip tour')}</button>`:'<span></span>'}<span class="tut-nav">${i>0?'<button class="mini" onclick="tutPrev()">‹ Back</button>':''}<button class="tut-go" onclick="tutNext()">${i===n-1?(TUT.track==='tip'||TUT.page?'Got it':TUT.track==='reveal'?'Back to the show':'Let\'s go'):'Next ›'}</button></span></div>`;
  box.dataset.id=st.id;tutPlace(el)}
 
 function tutPlace(el){const box=document.getElementById('tut');if(!box||!TUT)return;const hole=box.querySelector('.tut-hole'),card=box.querySelector('.tut-card');
@@ -215,11 +219,12 @@ function tutEnd(done){if(!TUT)return;const T=TUT;TUT=null;tutHide();
  const st=T.steps[T.i];if(st&&st.after)try{st.after()}catch(e){}
  if(T.track==='reveal'){if(T.done)T.done();return}
  /* a tab walkthrough leaves you on that tab; skipping it only skips that tab's */
- if(T.page){TUT_QUIET=T.page;tutPagesPut(T.seed,tutPagesLeft(T.seed).filter(p=>p!==T.page));document.body.classList.remove('lock');
+ if(T.page){tutVisit(T.page);tutPagesPut(T.seed,tutPagesLeft(T.seed).filter(p=>p!==T.page));document.body.classList.remove('lock');
   if(typeof rf!=='undefined')rf=T.rf;if(typeof render==='function')render();return}
  if(T.track==='season'&&!T.ids)tutPagesPut(T.seed,done?TUT_PAGES.slice():[]);
  if(T.track!=='tip'){const o={};o[T.track]=TUT_REV;if(T.track==='season'){if(tutStore().tips===undefined)o.tips=true;if(!T.ids)tutWeekMark(T.seed)}tutPut(o);document.body.classList.remove('lock');
-  if(typeof rf!=='undefined')rf=T.rf;if(T.track==='season'&&typeof go==='function'&&S&&S.phase==='season')go(T.back==='menu'?'menu':'home')
+  if(typeof rf!=='undefined')rf=T.rf;if(T.track==='season')tutVisit('home');
+  if(T.track==='season'&&T.back==='menu'&&typeof go==='function'&&S&&S.phase==='season')go('menu')
   else if(typeof render==='function')render();
   if(!done&&T.track!=='tip')toast('Replay the tour any time from ⚙️ → Rookie orientation.')}}
 
@@ -251,25 +256,25 @@ function tutAuto(){/* v238: a draft-tour offer left unanswered (say, on auto-dra
     weeks of the first year */
  if(S.week<=2&&!(S.season>1)&&tab==='home'&&!tutWeekSeen())return tutStart('season');
  /* took the tour before: offer just the stops that changed since */
- if(st.season>0&&st.season<TUT_REV&&tab==='home'){const ids=TUT_STEPS.filter(s=>s.track==='season'&&s.since>st.season).map(s=>s.id);if(ids.length)return tutOffer('season',ids);tutPut({season:TUT_REV})}
+ if(st.season>0&&st.season<TUT_REV&&tab==='home'){const ids=TUT_STEPS.filter(s=>s.track==='season'&&!s.page&&s.since>st.season).map(s=>s.id);if(ids.length)return tutOffer('season',ids);tutPut({season:TUT_REV})}
  /* each tab's walkthrough, the first time you open it in this game */
  if(tutPagesLeft(S.seed).includes(tab))return tutStart('season',null,tab);
- if(TUT_QUIET&&tab!==TUT_QUIET)TUT_QUIET=null;
- if(TUT_QUIET||!tutTipsOn())return;
+ if(!tutTipsOn())return;
  /* v186: players who took the long tour already saw what the new coach tips teach */
  if(st.season>0&&st.season<18&&!st.mig18){const seen=st.seen||{};TUT_STEPS.filter(s=>s.track==='tip'&&s.since===18).forEach(s=>seen[s.id]=TUT_REV);tutPut({seen,mig18:true});return}
- if(tab==='book'&&tv('curShow',()=>curShow().ppv,false))return tutTip('t.ppv');
- /* tips for a screen fire the first time you visit it */
- if(tab==='titles')return tutTip('t.titles');
- if(tab==='office')return tutTip('t.money');
- if(tab==='roster'&&typeof rf!=='undefined'){if(rf==='fa')return tutTip('t.fa');if(rf==='mine'){const seen=st.seen||{};return tutTip(!seen['t.stars']?'t.stars':'t.morale')}}
- /* the rest come up when they matter, at most one a week so they don't pile up */
- if(st.tipW===AW())return;const seen=st.seen||{};const want=[];
- if(tab==='home'&&S.week>=2)want.push('t.wwe');
- if(tab==='book'&&S.week>=2)want.push('t.card');
- if(tab==='book'&&tv('FAT_OK',()=>ownList('p').some(w=>!w.inj&&sta(w)<100-FAT_OK),false))want.push('t.stam');
- if(tab==='book'&&S.week>=3)want.push('t.flow');
- const id=want.find(x=>!tipSeen(seen,x));if(id){tutPut({tipW:AW()});tutTip(id)}}
+ /* v615: a screen's coach tips come up the first time you open that screen, once, and never on a later visit or week. A tour or
+    walkthrough that ran on the screen counts as that first visit (tutVisit in tutEnd). */
+ const pk=tab==='roster'&&typeof rf!=='undefined'?'roster:'+rf:tab;
+ const ids=({
+  home:()=>['t.wwe'],
+  book:()=>[tv('curShow',()=>curShow().ppv,false)?'t.ppv':null,'t.card','t.flow',tv('FAT_OK',()=>ownList('p').some(w=>!w.inj&&sta(w)<100-FAT_OK),false)?'t.stam':null],
+  titles:()=>['t.titles'],
+  office:()=>['t.money'],
+  'roster:fa':()=>['t.fa'],
+  'roster:mine':()=>['t.stars','t.morale']
+ })[pk];
+ if(!ids||tutVisited(pk))return;
+ tutVisit(pk);tutTips(ids().filter(Boolean))}
 
 /* ---------- v413: the cold open. A brand-new game opens with X Redditino, your Head of PR, waking you up for the draft.
    Plays once per game (remembered on this device by the game's seed), before the draft tour, and holds the draft until
@@ -371,6 +376,11 @@ function tutTip(id,force){if(TUT||TUT_OFFER||(typeof TV!=='undefined'&&TV))retur
  setTimeout(()=>{if(TUT||TUT_OFFER)return;const el=tutFind(step);if(!el){if(!step.opt&&!TUT_MISS.includes('target '+id))TUT_MISS.push('target '+id);return}
   seen[id]=TUT_REV;tutPut({seen});TUT={steps:[step],i:0,track:'tip'};document.addEventListener('keydown',tutKey);
   const r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-90)el.scrollIntoView({block:'center',behavior:'instant'});tutPaint(step,el)},380)}
+
+/* v615: all of a screen's coach tips, one after another, the first time it's opened */
+function tutTips(ids){if(TUT||TUT_OFFER||(typeof TV!=='undefined'&&TV))return;const st=tutStore(),seen=st.seen||{};ids=ids.filter(id=>!tipSeen(seen,id));if(!ids.length)return;
+ setTimeout(()=>{if(TUT||TUT_OFFER)return;const steps=ids.map(id=>TUT_STEPS.find(s=>s.id===id)).filter(s=>s&&tutFind(s));if(!steps.length)return;
+  steps.forEach(s=>{seen[s.id]=TUT_REV});tutPut({seen});TUT={steps,i:0,track:'tip'};document.addEventListener('keydown',tutKey);tutShow(1)},380)}
 
 /* ---------- the first show's reveal ---------- */
 /* Once per new game (remembered by the game's seed), in the week 1 two-show reveal: when your first segment has landed and its line has drawn. Returns a promise that settles when the player is done (the reveal waits on

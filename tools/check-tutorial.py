@@ -244,7 +244,7 @@ async def main(shots):
                         problems.append(f'{sid}: "{m.group(0)}" reads like design notes or history, not a lesson for a new player')
 
             # a returning player who took an older tour is offered just the stops changed since
-            want = await pg.evaluate("TUT_STEPS.filter(s=>s.track==='season'&&s.since===TUT_REV).map(s=>s.id)")
+            want = await pg.evaluate("TUT_STEPS.filter(s=>s.track==='season'&&!s.page&&s.since===TUT_REV).map(s=>s.id)")
             if want:
                 await pg.evaluate("tutPut({season:TUT_REV-1});go('home')"); await pg.wait_for_timeout(1400)
                 got = await pg.evaluate("TUT_OFFER&&TUT_OFFER.ids||null")
@@ -271,6 +271,23 @@ async def main(shots):
                     problems.append('finishing the first-week tour turned coach tips back on after the player turned them off')
             except Exception:
                 problems.append('a second new game on the same device did not get the first-week tour')
+            # coach tips for a screen come up the first time it's opened and never again; a replay of changed stops
+            # never moves you to another tab
+            await pg.evaluate("TUT&&tutEnd(false);tutOfferClose();closeModal();tutPut({tips:true,seen:{},vis:[]});S.seed=S.seed+7;go('home')")
+            await pg.wait_for_timeout(1200)
+            await pg.evaluate("TUT&&tutEnd(false);closeModal();tutPut({vis:[],seen:{}});go('titles')")
+            await pg.wait_for_timeout(1400)
+            if await pg.evaluate("!(TUT&&TUT.track==='tip'&&TUT.steps[0].id==='t.titles')"):
+                problems.append('the Titles coach tip did not come up the first time the screen was opened')
+            await pg.evaluate("TUT&&tutEnd(false);tutPut({seen:{}});go('home')")
+            await pg.wait_for_timeout(700)
+            await pg.evaluate("TUT&&tutEnd(false);go('titles')")
+            await pg.wait_for_timeout(1400)
+            if await pg.evaluate("!!TUT"):
+                problems.append('a coach tip came up on a screen that had already had its first visit')
+            await pg.evaluate("TUT&&tutEnd(false);tutOfferClose();go('home')")
+            if await pg.evaluate("TUT_STEPS.some(s=>s.track==='season'&&!s.page&&s.tab&&s.tab!=='home')"):
+                problems.append("a first-week or what's-new stop sits on another tab, so the tour would have to move you there")
             # a tip seen before its text last changed comes back once; seen after, it stays quiet
             if not await pg.evaluate("""(()=>{const s=TUT_STEPS.find(x=>x.track==='tip'&&x.since>1);if(!s)return true;
                     const o={};o[s.id]=s.since-1;const n={};n[s.id]=s.since;return !tipSeen(o,s.id)&&tipSeen(n,s.id)})()"""):
