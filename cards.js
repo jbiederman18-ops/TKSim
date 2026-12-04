@@ -814,6 +814,10 @@ hookStep('render','cards: card table and Home',{after(){try{attnDown()}catch(e){
 /* a new week or a new game starts a fresh table */
 if(typeof suggestFill==='function'){hookStep('suggestFill','cards.js',{before(ctx){TC.dr={};}})}
 if(typeof clearCard==='function'){hookStep('clearCard','cards.js',{before(ctx){TC.dr={};}})}
+/* v614: a match's chosen shape (Singles, Tag…) is kept by slot number, so it has to travel with the match when the running
+   order changes — otherwise the spot kept its old shape and a singles match swapped into a tag match's spot laid out as a tag. */
+if(typeof slotSwap==='function'){hookStep('slotSwap','cards.js: shapes follow their match',{after(ctx,ok,i,j){if(ok){const a=TC.sh[i],b=TC.sh[j];delete TC.sh[i];delete TC.sh[j];if(b)TC.sh[i]=b;if(a)TC.sh[j]=a}}})}
+if(typeof slotMove==='function'){hookStep('slotMove','cards.js: shapes follow their match',{around(prev,...args){const snap=Object.assign({},TC.sh);let r;try{r=prev.apply(this,args)}finally{if(args[2]||!r){TC.sh={};Object.assign(TC.sh,snap)}}return r}})}
 /* the full editors hand the slot back to the table when they close */
 
 /* ---------------- the office line: a stack of cards ---------------- */
