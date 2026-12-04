@@ -1378,3 +1378,9 @@ html.lk-hy .flbar .flfg .chip.fgc{min-width:44px;padding:0 10px}
 .flbar .flr .flsep{width:4px}.flbar .alsw{margin:0;vertical-align:0}
 .flbar>input{margin-bottom:4px}
 .flbar .flmore .chips{margin-top:6px}
+/* v597: the season line under the night's result */
+html.lk-hy .srseason{display:flex;flex-direction:column;align-items:center;gap:2px;margin:-6px auto 12px;text-align:center}
+html.lk-hy .srseason>span{font:800 11px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#9b978e}
+html.lk-hy .srseason>b{font:800 italic 17px/1.2 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;color:#fff}
+html.lk-hy .srseason .up{color:var(--gold)}
+html.lk-hy .srseason .dn{color:#e5463b}
