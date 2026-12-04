@@ -7,6 +7,10 @@
 (function(){
 function imgOf(url){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url})}
 const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+/* v611: hand a scratch canvas's picture memory back right away. Left for the garbage collector, an All Stars game's
+   laser-grid cards (four scratch canvases per card, hundreds of cards) piled up hundreds of MB on a phone. The finished
+   pictures are untouched — only the scratch work is let go sooner. */
+const drop=(...cs)=>cs.forEach(c=>{try{if(c&&c.width){c.width=0;c.height=0}}catch(e){}});
 /* is this picture already a cut-out? (a meaningful share of see-through pixels) */
 function hasAlpha(c){const d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=16)if(d[i]<200)n++;return n>d.length/16*.04}
 window.photoHasAlpha=hasAlpha;
@@ -50,7 +54,7 @@ function packCut(sub,out){const cw=Math.min(sub.width,PW),ch=Math.round(sub.heig
 async function unpackCut(c){const im=await imgOf(c.replace(/;tk=[a-z0-9]+/,''));const cw=im.naturalWidth||im.width,ch=Math.round((im.naturalHeight||im.height)/2);
  const t=canvas(cw,ch*2),tx=t.getContext('2d');tx.drawImage(im,0,0);const top=tx.getImageData(0,0,cw,ch),bot=tx.getImageData(0,ch,cw,ch).data,d=top.data;
  for(let i=0;i<d.length;i+=4){let a=bot[i];a=a<10?0:a>245?255:a;const k=255/Math.max(a,90);d[i]=Math.min(255,d[i]*k);d[i+1]=Math.min(255,d[i+1]*k);d[i+2]=Math.min(255,d[i+2]*k);d[i+3]=a}
- const o=canvas(cw,ch);o.getContext('2d').putImageData(top,0,0);return o}
+ const o=canvas(cw,ch);o.getContext('2d').putImageData(top,0,0);drop(t);return o}
 const wKey=k=>k&&!/^(cut|belt):/.test(k);
 const hasCut=id=>!!IMG[id]&&cutTk(IMG['cut:'+id])===tkOf(IMG[id]);
 /* before every photo save: file the new cut-outs with their card photos, drop the ones whose photo changed */
@@ -65,10 +69,18 @@ window.photoHasCut=hasCut;
 const GRID={};let GBG=null,GQ=[],GRUN=false;
 function gridBg(){if(!GBG)GBG=imgOf('card-bg-80s.jpg').catch(()=>{GBG=null;return null});return GBG}
 const as90=()=>typeof window.AS90==='function'&&window.AS90();
-function gridUrl(k,c){const g=GRID[k];if(g&&g.c===c)return g.u;if(!GQ.some(q=>q[0]===k))GQ.push([k,c]);if(!GRUN)setTimeout(gridRun,0);return null}
-async function gridRun(){if(GRUN)return;GRUN=true;try{while(GQ.length){const [k,c]=GQ.shift();if(IMG['cut:'+k]!==c)continue;
+function gridUrl(k,c){const g=GRID[k];if(g&&g.c===c)return g.u;return null}
+function gridWant(k){const c=IMG['cut:'+k];if(!c||!hasCut(k))return;const g=GRID[k];if(g&&g.c===c)return;if(!GQ.some(q=>q[0]===k))GQ.push([k,c]);if(!GRUN)setTimeout(gridRun,0)}
+/* v611: a card is rebuilt on the laser grid only when it's on screen or about to scroll on. Building every card a list
+   might show (the All Stars draft board has hundreds) unpacked every cut-out at once and held ~300 MB of pictures on the
+   phone. Same picture, same quality — just made when it's needed. */
+const GIO=typeof IntersectionObserver==='function'?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;GIO.unobserve(e.target);const k=e.target.dataset.c90;if(k)gridWant(k)}),{rootMargin:'900px 0px'}):null;
+function gridWatch(n){try{if(!n||n.nodeType!==1)return;const l=n.matches&&n.matches('img[data-c90]')?[n]:[];n.querySelectorAll&&n.querySelectorAll('img[data-c90]').forEach(i=>l.push(i));
+ l.forEach(i=>{if(GIO)GIO.observe(i);else gridWant(i.dataset.c90)})}catch(e){}}
+if(typeof MutationObserver==='function')new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(gridWatch))).observe(document.documentElement,{childList:true,subtree:true});
+async function gridRun(){if(GRUN)return;GRUN=true;try{while(GQ.length){const [k,c]=GQ.pop()/* newest first: what just scrolled on */;if(IMG['cut:'+k]!==c)continue;
  try{const bg=await gridBg();if(!bg)break;const sub=await unpackCut(c);const cv=composeC(sub,S&&S.w&&S.w[k],bg);
-  const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));if(!b)continue;const u=URL.createObjectURL(b);const old=GRID[k];GRID[k]={c,u};if(old)setTimeout(()=>{try{URL.revokeObjectURL(old.u)}catch(e){}},8000);
+  const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));drop(sub,cv);if(!b)continue;const u=URL.createObjectURL(b);const old=GRID[k];GRID[k]={c,u};if(old)setTimeout(()=>{try{URL.revokeObjectURL(old.u)}catch(e){}},8000);
   document.querySelectorAll('img[data-c90="'+k+'"]').forEach(i=>{i.src=u})}catch(e){console.warn('grid card',e)}
  await new Promise(r=>setTimeout(r,0))}}finally{GRUN=false}}
 hookStep('portrait','cut.js: All Stars cards on the laser grid',{around(p0,...args){const h=p0.apply(this,args);
