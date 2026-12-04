@@ -156,6 +156,10 @@ v501 (budget: stipulations, production, building and office choices need the mon
   you 5.4/1.3 -> 1.6/0.1, rival 9/9.2 -> 2.1/3.3; seasons won 84/62% -> 78/62%, fans and show stars about the same. Hard and
   Easy (16 games) seasons won unchanged. Rows: stips/show, stip $K/wk, B&G price/bank at B&G, B&G you/rival, min bank, weeks red,
   max advance, rival roster/payroll.
+v596 (injury roll on the stamina a wrestler walks in with: injOdds INJ_BASE .004 + Tired /INJ_TIRED 600 + Exhausted /INJ_EXH 120;
+  goal and mandate fans counted on the night), Normal 16 x 2 vs v595: attentive injured/wk .75/.71 -> ~.5/.6, lazy ~1.3/1.9 (rests nobody);
+  seasons won 88/62% -> 100/81% (12-16 games, partly noise). Normal/Hard 12 x 2, fans gained K S1/S2: Hard default+arcs 778/516,
+  no arcs 673/393, engaged no arcs 846/625, engaged+arcs 948/651 — sharp booking is worth about twice what arcs are.
 """
 import argparse, asyncio, json, os, socket, statistics as st, subprocess, sys, tempfile, time
 

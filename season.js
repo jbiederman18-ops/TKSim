@@ -352,7 +352,7 @@ function seasonMigrate(st){if(!st||!st.w||st.v80)return;st.v80=1;const S0=S;S=st
  if(st.phase==='over'&&!st.awards){st.awards=seasonAwards();st.offs=offseasonPlan()}
  /* a save sitting on Forbidden Door week was dealt a TV card before it became a PPV: deal the PPV card */
  if(st.phase==='season'&&!ON()&&st.week===FD_WEEK&&st.card&&st.card.p&&!st.card.p.some(sl=>sl.k==='xo')){st.card={p:newCard().p,ai:null}}
- if(st.phase==='season'||st.phase==='over')news('🆕 New in this version: match finishes, the rub, title reigns, TV specials, tournaments, the Casino Gauntlet, Forbidden Door, network mandates and an offseason. Each season\'s fan war is now decided by fans gained that season. See How to Play.')}finally{S=S0}}
+ if(st.phase==='season'||st.phase==='over')news('🆕 New in this version: match finishes, the rub, title reigns, TV specials, tournaments, the Casino Gauntlet, Forbidden Door, network mandates and an offseason. Each season\'s fan war is decided by total audience. See How to Play.')}finally{S=S0}}
 
 /* ===================== AWARDS & THE OFFSEASON ===================== */
 /* veterans' birth years, so the clock catches up with them over a long save */
