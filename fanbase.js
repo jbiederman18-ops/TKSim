@@ -720,7 +720,8 @@ function fbTag(g,t,bad){return g&&FG_C[g]?`<span class="txc${bad?' no':''}" styl
 function fbStipTag(k){const g=FB_STIP[k];return g?fbTag(g,FB_THIRST[g]):''}
 /* a screwy finish only costs you with Technical fans when the match is one of theirs */
 function fbFinTag(k,d){if(!['cheat','dq','co'].includes(k))return '';try{if(d&&!fbExpo(fbSeg(d,0,false)).tech)return ''}catch(e){}return fbTag('tech','Technical fans hate it',1)}
-function fbRiTag(k){return fbTag('chaos',FB_THIRST.chaos)+(k==='cost'?fbTag('tech','Technical fans hate it',1):'')}
+/* v604: the Technical warning only shows when it would sting: a match-costing run-in in a match that has Technical exposure (fbRiTech > 0) */
+function fbRiTag(k,d){let t=false;if(k==='cost'){try{t=d?fbRiTech({ric:1,...fbSeg(d,0,false)})>0:true}catch(e){t=true}}return fbTag('chaos',FB_THIRST.chaos)+(t?fbTag('tech','Technical fans hate it',1):'')}
 /* the end of the reveal: one line per crowd — how they took it and how many came or went */
 /* v462: the quarter-hour reveal — tonight's fans, segment by segment. Each crowd's real change on the night (before → after,
    switchers included) is shared out: every segment gets what it did for that crowd (fbCalc's sc), the night-wide pieces
