@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v611';
+const APP_VERSION='v612';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -918,7 +918,7 @@ function phWrite(id){const w=S&&S.w&&S.w[id];return phAS()&&phShared(w)?'as:'+id
 /* which saved photo this wrestler's card shows */
 function phKey(w){if(!w)return null;if(phAS()&&IMG['as:'+w.id])return 'as:'+w.id;if(IMG[w.id])return w.id;if(w.pid&&IMG[w.pid])return w.pid;return null}
 const phEra=w=>!!w&&phAS()&&phShared(w)&&!IMG['as:'+w.id]&&!!phKey(w);/* All Stars, still showing their 2026 photo */
-function portrait(w){const pk=phKey(w);if(pk)return `<img src="${IMG[pk]}" data-ph="${w.id}" alt="">`;const rp=repoPhoto(w);if(rp)return `<img src="${rp}" alt="" loading="lazy">`;const sw=w.st==='pw'?42:w.st==='fl'?30:35;const f=w.g==='F';
+function portrait(w){const pk=phKey(w);if(pk)return typeof photoSrc==='function'?`<img src="${photoSrc(pk)}" data-ph="${w.id}" alt="" decoding="async">`:`<img src="${IMG[pk]}" data-ph="${w.id}" alt="">`;const rp=repoPhoto(w);if(rp)return `<img src="${rp}" alt="" loading="lazy">`;const sw=w.st==='pw'?42:w.st==='fl'?30:35;const f=w.g==='F';
  return `<svg viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice"><text x="60" y="64" text-anchor="middle" font-family="Impact,Arial Black,sans-serif" font-size="60" fill="#f3d77a" fill-opacity=".2">${initials(w.name)}</text><g fill="#2b2b30" fill-opacity=".95" stroke="#f3d77a" stroke-opacity=".35" stroke-width="1">${f?'<path d="M60 52c-17 0-25 13-25 28 0 12-3 22-7 32h64c-4-10-7-20-7-32 0-15-8-28-25-28z"/>':''}<circle cx="60" cy="${f?77:75}" r="${f?17:19}"/><path d="M${60-sw} 162C${60-sw} 120 ${60-sw*.55} 102 60 101C${60+sw*.55} 102 ${60+sw} 120 ${60+sw} 162Z"/></g></svg>`}
 let REPO={};
 function repoKey(w){return slug(w.name)}
