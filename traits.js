@@ -26,7 +26,7 @@ function trBridges(w){return (w.tr||[]).filter(t=>trGroupOf(t))}
 function grpVal(a,b){const A=fgOf(a),B=fgOf(b);let base=-99;for(const x of A)for(const y of B)base=Math.max(base,grpPair(x,y));
  let v=base,by=null;
  for(const [w,own,opp] of [[a,A,B],[b,B,A]])for(const t of trBridges(w)){const g=trGroupOf(t);if(own.includes(g))continue;
-  for(const y of opp){const x=(base+grpPair(g,y))/2;if(x>v+1e-9){v=x;by={w,t}}}}
+  for(const y of opp){/* v608: a clash is only bridged by a trait from a crowd the other side gets along with (pairing 5+) */if(base<0&&grpPair(g,y)<5)continue;const x=(base+grpPair(g,y))/2;if(x>v+1e-9){v=x;by={w,t}}}}
  return {base,v,by}}
 window.grpVal=grpVal;
 const GRP_WORD={cas:'Casual',tech:'Technical',blood:'Bloodhound',flip:'Flippy',chaos:'Chaos',und:'Undiscovered'};
