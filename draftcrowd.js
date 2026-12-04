@@ -25,7 +25,6 @@ function dcNeed(b,w){const gs=fgOf(w).filter(g=>DC_G.includes(g));if(!gs.length)
  const mine=ownList(b);let click=0,clash=0;
  if(typeof grpPair==='function')mine.forEach(o=>{let best=-99;fgOf(o).forEach(x=>gs.forEach(y=>best=Math.max(best,grpPair(x,y))));if(best>=5)click++;else if(best<0)clash++});
  v+=Math.min(3,click)*1.2;if(mine.length>=3&&clash>mine.length/2)v-=2.5;
- if(!why&&click>=2)why='clicks with your roster';
  return {v,why}}
 function dcOn(b){return b!=='ai'||(typeof ON==='function'&&ON())}
 function dcTally(b,cls){const c=dcCounts(b),t=dcTargets(b);
@@ -56,7 +55,7 @@ function dcTop(b,skip){try{if(!S.draft)return [];const mine=ownList(b);const all
  let pool=Object.values(S.w).filter(w=>inPool(w)&&w.id!==skip&&capOk(w,b));const inRange=pool.filter(w=>mkt(w)<=allow*DC_TOP_PRICE);if(inRange.length>=3)pool=inRange;
  const wn=mine.filter(w=>w.g==='F').length,needF=mine.length>=3&&wn/mine.length<.3;
  return pool.map(w=>{const n=dcNeed(b,w);let v=dcScore(b,w,allow,mine,n);if(needF&&w.g==='F')v+=6;
-  const why=[];if(n.why&&n.why!=='clicks with your roster')why.push(n.why.replace(/^you need more /,'more ').replace(/^your first /,'first '));if(needF&&w.g==='F')why.push('women\'s division');
+  const why=[];if(n.why)why.push(n.why.replace(/^you need more /,'more ').replace(/^your first /,'first '));if(needF&&w.g==='F')why.push('women\'s division');
   return {w,v,why:why.length?why.join(' · '):'best value in your range'}}).sort((a,c)=>c.v-a.v).slice(0,DC_TOP_N)}catch(e){console.warn('top picks',e);return []}}
 function dcTopHtml(skip){const l=dcTop('p',skip);if(!l.length)return '';
  return `<div class="h small">Top picks for you</div><div class="bboard dctop">${l.map(x=>`<button class="bbr ${x.w.al==='f'?'fc':'hl'}" onclick="showW('${x.w.id}')"><span class="bbn"><b>${esc(x.w.name)}</b><small>${fgOf(x.w).map(g=>`<span class="fg-${g}">${fgIc(g)}</span>`).join('')}${esc(x.why)}</small></span><span class="bbo">${ovr(x.w)}</span><span class="bbm">${dPrice(x.w)}</span></button>`).join('')}</div>`}

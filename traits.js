@@ -231,10 +231,6 @@ function pairIc(k){return PAIR_SVG[k]?`<svg class="pri" viewBox="0 0 24 24" aria
 /* the mark on a card in the pick sheet (sits beside the crowd symbols) */
 function pairChip(k){return k&&k!=='ok'?`<i class="prc pr-${k}" title="${PAIR_W[k]}">${pairIc(k)}</i>`:''}
 /* the trait doing the bridging, for a pair */
-function pairBridge(a,b){const g=grpVal(a,b);if(!g.by||g.v<=g.base)return null;if(!(g.base<0||(g.base<PAIR_OK&&g.v>=PAIR_OK)))return null;return g.by}
-/* the draft: against your roster so far */
-function pairCount(w,b){const l=(typeof ownList==='function'?ownList(b||'p'):[]).filter(x=>x.id!==w.id);const c={ok:0,no:0,br:0,n:l.length};
- l.forEach(x=>{const k=pairK(w,x);if(k)c[k]++});return c}
 /* v600: the draft names who on your roster this wrestler clashes with; a clash a trait bridges isn't a problem, so it isn't listed */
 function pairDraftLine(w){if(!w)return '';const l=(typeof ownList==='function'?ownList('p'):[]).filter(x=>x.id!==w.id&&pairK(w,x)==='no');if(!l.length)return '';
  const nm=l.slice().sort((a,b)=>b.pop-a.pop).map(x=>esc(x.name));const shown=nm.length>3?nm.slice(0,2).concat([`${nm.length-2} more`]):nm;
@@ -242,16 +238,17 @@ function pairDraftLine(w){if(!w)return '';const l=(typeof ownList==='function'?o
  return `<div class="prline" aria-label="Wrestlers on your roster whose crowds clash with this one"><span class="pr-no">${pairIc('no')}</span><span>Clashes with ${txt}</span></div>`}
 /* the booked plate: crowd symbols per side joined by the mark (a clash also says so) */
 function pairPlate(d){try{if(!d||!d.sides||d.sides.length<2)return '';const sides=d.sides.map(s=>s.map(id=>S.w[id]).filter(Boolean));if(sides.some(s=>!s.length))return '';
- const ks=[],br=[];
- for(let i=0;i<sides.length;i++)for(let j=i+1;j<sides.length;j++)for(const a of sides[i])for(const b of sides[j]){const k=pairK(a,b);ks.push(k);const by=pairBridge(a,b);if(by&&!br.some(x=>x.w.id===by.w.id&&x.t===by.t))br.push(by)}
- const k=pairWorst(ks);if(k!=='no'&&k!=='br'&&!br.length)return '';
+ const ks=[];
+ for(let i=0;i<sides.length;i++)for(let j=i+1;j<sides.length;j++)for(const a of sides[i])for(const b of sides[j])ks.push(pairK(a,b));
+ /* v607: the plate only warns — a clash (✕) or a clash a trait bridges (gold link). Pairs that click, even thanks to a trait, show nothing here */
+ const k=pairWorst(ks);if(k!=='no'&&k!=='br')return '';
  const ic=s=>{const g=[];s.forEach(w=>fgOf(w).forEach(x=>{if(!g.includes(x))g.push(x)}));return `<span class="prs">${g.map(x=>`<i class="fg-${x}">${fgIc(x)}</i>`).join('')}</span>`};
  const join=sides.length===2?`<span class="prj pr-${k||'n'}">${k?pairIc(k):'<b>·</b>'}</span>`:'<span class="prj pr-n"><b>·</b></span>';
  /* v599: a bridged pair is just the crowds joined by the gold link — which trait bridges it is in Match details */
  const bz='';
- const word=k&&k!=='br'?`<span class="prw pr-${k}">${PAIR_W[k]}${sides.length>2?' '+pairIc(k):''}</span>`:'';
+ const word=k==='no'?`<span class="prw pr-${k}">${PAIR_W[k]}${sides.length>2?' '+pairIc(k):''}</span>`:'';
  return `<div class="prpl" aria-label="How their crowds pair">${sides.map(ic).join(join)}${word}${bz}</div>`}catch(e){return ''}}
-window.pairK=pairK;window.pairWorst=pairWorst;window.pairChip=pairChip;window.pairDraftLine=pairDraftLine;window.pairPlate=pairPlate;window.pairCount=pairCount;
+window.pairK=pairK;window.pairWorst=pairWorst;window.pairChip=pairChip;window.pairDraftLine=pairDraftLine;window.pairPlate=pairPlate;
 (function(){const s=document.createElement('style');s.textContent=`
 .pri{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:square;stroke-linejoin:miter;flex:none}
 .pr-ok{color:#7fd67a}.pr-no{color:#ff6b5f}.pr-br{color:var(--gold2)}.pr-n{color:var(--mut)}

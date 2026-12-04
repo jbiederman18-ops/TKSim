@@ -548,9 +548,6 @@ function fbCasVerdict(o){const ms=o.segs.filter(s=>s.k==='match');const hot=ms.s
 function fbVd(r,g){if(r.vd&&r.vd[g])return [r.vd[g],FB_VD[r.vd[g]]||''];const w=fbWord(g,r.pct[g]||0)||['','',''];return [w[1],w[2]]}
 /* reasons only for the night's three biggest moves */
 function fbTopMoves(r){return FB_G.map(g=>[g,Math.abs(Math.round(r.after[g]-r.before[g]))]).filter(x=>x[1]>=100).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0])}
-/* Next time: the crowd that lost you the most fans (never one that was happy); nothing when there isn't one */
-function fbNextHtml(r,at){if(!r.nx)return '';const d=g=>r.after[g]-r.before[g];const g=FB_G.filter(g=>d(g)<=-100&&r.nx[g]&&FB_VD[r.vd[g]]!=='good').sort((a,b)=>d(a)-d(b))[0];
- return g?`<div class="srnext"${at||''}><b class="fgw">Next time · ${fgLbl(g)}</b><span>${esc(r.nx[g])}</span></div>`:''}
 /* v505: the segment a crowd's verdict is about, small enough to keep on the result (X Redditino's timeline names its wrestlers) */
 function fbSegBrief(segs,nm,x,g){if(!nm)return null;const sg=segs.find(s=>fbSegName(s)===nm);if(!sg)return null;
  const pr=sg.k==='promo';const sn=pr?sg.ids.map(id=>S.w[id]&&S.w[id].name).filter(Boolean):(sg.sn||[]);
@@ -769,7 +766,7 @@ function fbWhyLine(r,g){return r&&r.wy&&r.wy[g]?`<i class="srwy">${esc(r.wy[g])}
 function fbRevealHtml(o,instant){const r=o&&o.fb&&o.fb.p;if(!r||!r.before||!r.after||!r.pct)return '';const top=fbTopMoves(r);
  const rows=FB_G.map((g,n)=>{const v=fbVd(r,g);const d=Math.round(r.after[g]-r.before[g]);
   return `<div class="srcr"${instant?'':` style="animation-delay:${n*110}ms"`}><span class="fgw">${fgLbl(g)}</span><b class="${v[1]}">${v[0]}</b>${Math.abs(d)<100?'<em class="muted">steady</em>':`<em class="${d>0?'good':'bad'}">${d>0?'▲':'▼'}${fbK(Math.abs(d))}</em>`}${top.includes(g)?fbWhyLine(r,g):''}</div>`}).join('');
- return `<div class="srcrowd${instant?'':' in'}"><div class="srch">How they took your show</div>${rows}${fbNextHtml(r,instant?'':` style="animation-delay:${FB_G.length*110}ms"`)}</div>`}
+ return `<div class="srcrowd${instant?'':' in'}"><div class="srch">How they took your show</div>${rows}</div>`}
 /* the crowd reveal, after both main events and before the winner: one booker's night at a time. The two fan totals above
    the chart switch between them (srWho in index.html). It opens on 'p': the names come up, then each row's verdict and fans. */
 const FB_REV={row:90,cell:200,p0:550};
@@ -842,8 +839,7 @@ hookStep('endWeek','fan groups: weekly',{before(ctx,notes){try{fgWeek(notes)}cat
 .srcr2 .srwyr,.srcr .srwy{grid-column:1/-1}.srcr2 .srwyr .srwy,.srcr .srwy{font-size:13px;line-height:1.3;color:#c9c4bc;margin-top:2px}
 .srcrowd .srcr2{align-items:center;row-gap:0;padding:4px 0}.srcrowd .srcr2 .fgw{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:0 8px}.srcrowd.srone{margin-top:2px;padding-top:6px}.srcrowd .srcr2 .fgw b{margin:0;font-size:16px}.srcrowd .srcr2 .fgw b.good,.srcrowd .srcr b.good{color:var(--good)}.srcrowd .srcr2 .fgw b.bad,.srcrowd .srcr b.bad{color:var(--bad)}
 .srcrowd .srcr2.hd{align-items:end;padding:0 0 2px}.srcrowd .srcr2.tot{padding:6px 0 1px}.srcr2.hd .srch{grid-column:1/-1;text-align:left;color:var(--gold);margin:0;white-space:normal;font-size:11px;letter-spacing:.1em}
-.srnext{margin:6px 0 0;padding:6px 10px;background:#1d1d22}.srnext b{display:block;font-size:12px;margin-bottom:3px}.srnext span{display:block;font:500 14px/1.35 'Barlow',system-ui,sans-serif}
-.srcrowd.in .srnext{opacity:0;animation:srcrIn .3s ease-out forwards}.srcrowd.now .srnext{animation:none!important;opacity:1!important}`;document.head.appendChild(c)})();
+`;document.head.appendChild(c)})();
 Object.assign(window,{fbSync,fbSyncAll,fbSeg,fbPromo,fbCalc,fbApply,fbResultsCard,fbRevealHtml,fbTag,fbStipTag,fbFinTag,fbRiTag,fgAfterShow,fgReinvent,fgReinBack,fgLean,FB_STIP});
 
 (function(){const s=document.createElement('style');s.textContent=`
