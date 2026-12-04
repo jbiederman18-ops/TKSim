@@ -469,6 +469,8 @@ body.tv .card .h.small{font-size:clamp(17px,1.4vw,26px)}
 .rv-many .rv-vs{font-size:clamp(22px,2vw,40px);margin-top:60px}.rv-many .rv-txt{font-size:clamp(15px,1.15vw,24px)}.rv-many .rv-stars{font-size:clamp(20px,1.8vw,36px)}.rv-many .rv-show{font-size:clamp(16px,1.4vw,28px)}
 .rv-pl{display:block;font:800 italic clamp(14px,1.1vw,22px) 'BC',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}.rv-score.win .rv-pl{color:var(--gold)}
 .tv-all .tv-gm b{font-size:clamp(20px,1.8vw,36px)}
+/* 3–4 shows side by side: slimmer VS so each GM's tile has room for its status on one line, tiles the same height */
+.tv-pair.tv-all{gap:8px;align-items:stretch}.tv-all .vs{align-self:center;font-size:clamp(20px,1.7vw,34px)}.tv-all .tv-lock{white-space:nowrap;font-size:.92em}
 /* v242: TV legibility. The live sheet is the phone's own markup (fixed px sizes), so it's scaled as a whole (zoom, fitted to the
    screen by tvFit); small labels get a TV floor; the reveal only shows notes for each show's latest segment and fits the screen */
 body.tv .tv-live-sheet>*:not(.tv-picked){zoom:var(--lz,1.5)}body.tv .tv-live-sheet .choice .muted.tiny,body.tv .tv-live-sheet .choice .tiny{font-size:14px}body.tv .tv-live-sheet .callq,body.tv .tv-live-sheet .lvps{font-size:14px}
@@ -843,6 +845,9 @@ body.tv .twfoot .srx{font-size:15px!important;line-height:1.45;opacity:.85;margi
 .tva-s{color:var(--mut);font-size:clamp(14px,.95vw,20px)}
 .tv-r .rmp{display:flex;gap:.7em}.tv-r .rmp>span{display:inline-flex;align-items:baseline;min-width:2.6em;justify-content:flex-end}.tv-r .rmp i{width:auto;height:auto;border-radius:0;background:none;margin-right:2px;font:900 italic .72em/1 'BC',sans-serif;color:var(--mut)}.tv-r .rmp .hi{color:#fff;font-weight:800}
 .tv-r.new{color:var(--gold2);animation:rise .5s both}
+/* 3–4 GM boards: narrower columns, so the stats tighten up and a long name takes a second line instead of an ellipsis */
+.tv-board.many .tv-r{gap:.45em}.tv-board.many .tv-r .k{width:1.8em}.tv-board.many .tv-r .rmp{gap:.35em}.tv-board.many .tv-r .rmp>span{min-width:2em}
+.tv-board.many .tv-r .n{white-space:normal;line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 body.tv main.tv-main{max-width:1800px}
 body.tv.fs main.tv-main{max-width:none}
 body.tv.fs .tv-top .hud button{transition:opacity .3s}

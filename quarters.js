@@ -169,7 +169,7 @@ body:not(.tv) .srv.qh .twh{gap:5px;padding-top:8px;padding-bottom:8px}
 .qhd.nw{opacity:0;animation:qhPop .35s cubic-bezier(.2,1.6,.4,1) .65s forwards;transform-box:fill-box;transform-origin:center}
 .qhl.sl~.qhd.nw,.qhd.nw.sl{animation-delay:1.55s}
 @keyframes qhPop{from{opacity:0;transform:scale(2.2)}to{opacity:1;transform:none}}
-.qhn{font:900 italic 12px 'BC',sans-serif}.qhn.p{fill:var(--gold)}.qhn.ai{fill:var(--heel)}
+.qhn{font:900 italic 12px 'BC',sans-serif;paint-order:stroke;stroke:#141417;stroke-width:3.5px;stroke-linejoin:round}.qhn.p{fill:var(--gold)}.qhn.ai{fill:var(--heel)}
 .qhn.nw{opacity:0;animation:qhIn .3s ease-out .75s forwards}
 @keyframes qhIn{to{opacity:1}}
 .qhics{position:absolute;left:0;right:0;bottom:3px;height:16px}

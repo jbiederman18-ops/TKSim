@@ -397,7 +397,7 @@ function tvDraft(){const d=S.draft,oc=onClock(),L=d.last&&S.w[d.last],ks=localSe
   <div class="tv-rows">${l.length?l.map(w=>`<div class="tv-r ${w.al==='f'?'fc':'hl'} ${w.id===d.last?'new':''}"><i></i><span class="k">${w.drr?'R'+w.drr:'★'}</span><span class="n">${esc(w.name)}</span>${tvRmp(w)}</div>`).join(''):'<div class="muted">No picks yet</div>'}</div></div>`};
  return `<div class="tv-dtop"><div class="tv-title"><div class="kicker"><i></i>The Draft · Round ${d.round} of ${d.rounds}</div><div class="tv-sub">On the clock</div><div class="hero-t tv-hero tv-clock">${esc(nameOf(oc))}</div></div>
  ${L?`<div class="tv-last">${wcard(L,{on:''})}<div><div class="tv-sub">Just picked</div><b>${esc(L.name)}</b><div class="muted">${esc(nameOf(L.own))} · ${L.al==='f'?'Face':'Heel'}</div><div class="muted tiny" style="opacity:.75">${fgWord(L)}</div></div></div>`:''}</div>
- <div class="tv-board" style="--n:${ks.length}">${ks.map(col).join('')}</div>`}
+ <div class="tv-board${ks.length>2?' many':''}" style="--n:${ks.length}">${ks.map(col).join('')}</div>`}
 /* v351: the draft board shows Ring / Mic / Pop like the cards (v344), best stat in white, instead of one overall */
 function tvRmp(w){const v=[['R',w.ring],['M',w.mic],['P',w.pop]].map(([l,x])=>[l,Math.round(x||0)]);const hi=Math.max(...v.map(x=>x[1]));const one=v.filter(x=>x[1]===hi).length===1;
  return `<span class="o rmp">${v.map(([l,x])=>`<span${one&&x===hi?' class="hi"':''}><i>${l}</i>${x}</span>`).join('')}</span>`}
