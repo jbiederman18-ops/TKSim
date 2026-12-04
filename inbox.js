@@ -267,7 +267,7 @@ function askList(){if(typeof window.attnItems!=='function')return [];const wk=AW
  /* v323: one visit per wrestler — a contract title shot also sits in the title picture, so they'd knock twice */
  {const seen=new Set();l=l.sort((a,b)=>ASK_K.indexOf(askKind(a.id))-ASK_K.indexOf(askKind(b.id))).filter(x=>{const k=(x.who||[])[0];if(seen.has(k))return false;seen.add(k);return true})}
  /* who's waiting is fixed when the week starts — undoing a booking later doesn't send someone to the door */
- if(!S.askWk||S.askWk.w!==wk){S.askWk={w:wk,ids:l.map(x=>x.id)};Object.keys(S.asks).forEach(k=>{if(wk-S.asks[k].w>8)delete S.asks[k]})}
+ if(!S.askWk||S.askWk.w!==wk){S.askWk={w:wk,ids:l.map(x=>x.id)};Object.keys(S.asks).forEach(k=>{if(wk-S.asks[k].w>8){/* v610: in a league, each GM's phone tidies only its own wrestlers' old asks — tidying another GM's raced with their answer */if(ON()){const w=S.w[String(k).replace(/^dealshot/,'')];if(w&&w.own&&w.own!=='p')return}delete S.asks[k]}})}
  const ids=new Set(S.askWk.ids);
  l=l.filter(x=>ids.has(x.id)).sort((a,b)=>(askDue(b)-askDue(a))||(ASK_K.indexOf(askKind(a.id))-ASK_K.indexOf(askKind(b.id))));
  return l.slice(0,Math.max(0,ASK_MAX-answered)).map(x=>{const sy=x.say.find(s=>s&&s[1]&&S.w[s[0]]);return {id:x.id,who:sy[0],line:sy[1],h:x.h,d:x.d,due:askDue(x),it:x}})}

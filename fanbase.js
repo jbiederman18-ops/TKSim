@@ -429,7 +429,7 @@ function fbSpecGroup(w,stip){if(!w||!stip||stip==='std'||typeof favOf!=='functio
 function fbHas(b){return !!(S.fb&&S.fb[b])}
 /* first time a brand is seen (new game after the draft, or an old save): split its fans — mostly casuals, the rest random per
    game, nudged a little toward the groups its roster draws */
-function fbInit(b){S.fb=S.fb||{};S.fbx=S.fbx||{};S.fbh=S.fbh||{};const tot=Math.max(0,S.fans[b]||0);const r=seeded((S.seed||0)+'|fb|'+b);
+function fbInit(b){S.fb=S.fb||{};S.fbx=S.fbx||{};S.fbh=S.fbh||{};const tot=Math.max(0,S.fans[b]||0);const r=seeded((S.seed||0)+'|fb|'+(typeof canonKey==='function'?canonKey(b):b))/* v610: by seat, not by how this phone names it — every phone in a league deals a show the same starting crowd */;
  const cas=.66+r()*.1;const ros=Object.values(S.w).filter(w=>w.own===b);const cnt={};FB_HC.forEach(g=>cnt[g]=0);let n=0;
  ros.forEach(w=>{const gs=fgOf(w);gs.forEach((g,i)=>{if(cnt[g]!=null){cnt[g]+=gs.length>1?(i?.4:.6):1;n++}})});
  const wt={};let ws=0;FB_HC.forEach(g=>{const share=n?cnt[g]/Math.max(1,ros.length):.2;wt[g]=FB_SHARE[g]*(.7+r()*.6)*(1+.5*(share-.2));ws+=wt[g]});
