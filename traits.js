@@ -36,7 +36,7 @@ function grpName(w){const g=fgOf(w);return g.map(x=>GRP_WORD[x]||x).join('/')}
 const TR_ELEM=.5,TR_ELEM_AT=5;
 function trElem(w,base){if(base<TR_ELEM_AT)return false;const own=fgOf(w);return (w.tr||[]).some(t=>own.includes(trGroupOf(t)))}
 function grpParts(a,b){const g=grpVal(a,b);const p=[{t:`${grpName(a)} vs ${grpName(b)}`,v:g.base}];
- if(g.by)p.push({t:`${g.by.w.name.split(' ')[0]}'s ${TRAITS[g.by.t].n} bridges it`,v:Math.round((g.v-g.base)*10)/10});
+ if(g.by)p.push({t:`${g.by.w.name.split(' ')[0]}'s ${TRAITS[g.by.t].n} makes it click`,v:Math.round((g.v-g.base)*10)/10});
  [a,b].forEach(w=>{if(trElem(w,g.base))p.push({t:`${w.name.split(' ')[0]} in their element`,v:TR_ELEM})});return p}
 window.grpParts=grpParts;
 
@@ -245,8 +245,9 @@ function pairPlate(d){try{if(!d||!d.sides||d.sides.length<2)return '';const side
  const k=pairWorst(ks);if(k!=='no'&&k!=='br'&&!br.length)return '';
  const ic=s=>{const g=[];s.forEach(w=>fgOf(w).forEach(x=>{if(!g.includes(x))g.push(x)}));return `<span class="prs">${g.map(x=>`<i class="fg-${x}">${fgIc(x)}</i>`).join('')}</span>`};
  const join=sides.length===2?`<span class="prj pr-${k||'n'}">${k?pairIc(k):'<b>·</b>'}</span>`:'<span class="prj pr-n"><b>·</b></span>';
- const word=k?`<span class="prw pr-${k}">${PAIR_W[k]}${sides.length>2?' '+pairIc(k):''}</span>`:'';
- const bz=br.slice(0,2).map(x=>`<span class="prb">${TRAITS[x.t].i||''} ${esc(x.w.name.split(' ')[0])}'s ${esc(TRAITS[x.t].n)} bridges it</span>`).join('');
+ /* v598: a bridged pair reads as one line: the joined crowds, then who makes it work (no separate "Bridged" label) */
+ const bz=br.slice(0,2).map(x=>`<span class="prb">${TRAITS[x.t].i||''} ${esc(x.w.name.split(' ')[0])}'s ${esc(TRAITS[x.t].n)} makes it click</span>`).join('');
+ const word=k&&!(k==='br'&&bz)?`<span class="prw pr-${k}">${PAIR_W[k]}${sides.length>2?' '+pairIc(k):''}</span>`:'';
  return `<div class="prpl" aria-label="How their crowds pair">${sides.map(ic).join(join)}${word}${bz}</div>`}catch(e){return ''}}
 window.pairK=pairK;window.pairWorst=pairWorst;window.pairChip=pairChip;window.pairDraftLine=pairDraftLine;window.pairPlate=pairPlate;window.pairCount=pairCount;
 (function(){const s=document.createElement('style');s.textContent=`
