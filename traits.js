@@ -238,16 +238,16 @@ function pairCount(w,b){const l=(typeof ownList==='function'?ownList(b||'p'):[])
 function pairDraftLine(w){if(!w)return '';const c=pairCount(w,'p');if(!c.n||!(c.no||c.br))return '';
  const p=[`<span class="pr-no">${pairIc('no')}</span><span>Clashes with ${c.no+c.br} of yours</span>`];if(c.br)p.push(`<span class="pr-br">${pairIc('br')}${c.br===c.no+c.br?(c.br>1?'all bridged':'bridged'):c.br+' bridged'}</span>`);
  return `<div class="prline" aria-label="Crowds this wrestler clashes with on your roster">${p.join('<b>·</b>')}</div>`}
-/* the booked plate: crowd symbols per side joined by the mark, then the bridge in gold */
+/* the booked plate: crowd symbols per side joined by the mark (a clash also says so) */
 function pairPlate(d){try{if(!d||!d.sides||d.sides.length<2)return '';const sides=d.sides.map(s=>s.map(id=>S.w[id]).filter(Boolean));if(sides.some(s=>!s.length))return '';
  const ks=[],br=[];
  for(let i=0;i<sides.length;i++)for(let j=i+1;j<sides.length;j++)for(const a of sides[i])for(const b of sides[j]){const k=pairK(a,b);ks.push(k);const by=pairBridge(a,b);if(by&&!br.some(x=>x.w.id===by.w.id&&x.t===by.t))br.push(by)}
  const k=pairWorst(ks);if(k!=='no'&&k!=='br'&&!br.length)return '';
  const ic=s=>{const g=[];s.forEach(w=>fgOf(w).forEach(x=>{if(!g.includes(x))g.push(x)}));return `<span class="prs">${g.map(x=>`<i class="fg-${x}">${fgIc(x)}</i>`).join('')}</span>`};
  const join=sides.length===2?`<span class="prj pr-${k||'n'}">${k?pairIc(k):'<b>·</b>'}</span>`:'<span class="prj pr-n"><b>·</b></span>';
- /* v598: a bridged pair reads as one line: the joined crowds, then who makes it work (no separate "Bridged" label) */
- const bz=br.slice(0,2).map(x=>`<span class="prb">${TRAITS[x.t].i||''} ${esc(x.w.name.split(' ')[0])}'s ${esc(TRAITS[x.t].n)} makes it click</span>`).join('');
- const word=k&&!(k==='br'&&bz)?`<span class="prw pr-${k}">${PAIR_W[k]}${sides.length>2?' '+pairIc(k):''}</span>`:'';
+ /* v599: a bridged pair is just the crowds joined by the gold link — which trait bridges it is in Match details */
+ const bz='';
+ const word=k&&k!=='br'?`<span class="prw pr-${k}">${PAIR_W[k]}${sides.length>2?' '+pairIc(k):''}</span>`:'';
  return `<div class="prpl" aria-label="How their crowds pair">${sides.map(ic).join(join)}${word}${bz}</div>`}catch(e){return ''}}
 window.pairK=pairK;window.pairWorst=pairWorst;window.pairChip=pairChip;window.pairDraftLine=pairDraftLine;window.pairPlate=pairPlate;window.pairCount=pairCount;
 (function(){const s=document.createElement('style');s.textContent=`
