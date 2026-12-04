@@ -32,7 +32,8 @@ function merge3(base,host,mine,path,conf){
  const k=path[path.length-1],top=path.length===1;
  if(top&&k==='nid')return Math.max(host||0,mine||0);
  if(Array.isArray(host)&&Array.isArray(mine)){
-  if(top&&k==='news'){const seen=new Set((base||[]).map(PJ)),hs=new Set(host.map(PJ));return host.concat(mine.filter(x=>!seen.has(PJ(x))&&!hs.has(PJ(x)))).slice(-80)}
+  if(k==='news'){const seen=new Set((base||[]).map(PJ)),hs=new Set(host.map(PJ));return host.concat(mine.filter(x=>!seen.has(PJ(x))&&!hs.has(PJ(x)))).slice(top?-80:-Math.max(host.length,mine.length))}
+  /* v610: news lists further down (the ROH league's headlines) merge the same way: a call-up from ROH while another phone airs the week used to be a conflict */
   if(top&&(k==='touched'||k==='pseen'))return Array.from(new Set(host.concat(mine))).slice(k==='pseen'?-220:-9999);
   /* tag teams and factions: two GMs can form (or disband) different teams at the same time */
   if(top&&k==='teams')return mergeById(base,host,mine,path,conf);
@@ -52,8 +53,12 @@ function mergeById(base,host,mine,path,conf){const id=x=>x&&x.id;base=Array.isAr
 function noMsg(st){if(st&&st.online)delete st.online.msg;return st}
 
 /* the league version this device's game is built on (kept in memory; set whenever we load or save the league) */
-let MP_BASE=null,MPX=null,MP_HELD=null,MP_TX=false,MP_OFFLINE_TOLD=0,MP_RETRY=0,MP_LAST_TRY=0;
-function mpSetBase(rev,str){MP_BASE=LMP?{code:LMP.code,rev,str}:null}
+let MP_BASE=null,MPX=null,MP_HELD=null,MP_TX=false,MP_OFFLINE_TOLD=0,MP_CONF_TOLD=0,MP_RETRY=0,MP_LAST_TRY=0;
+function mpSetBase(rev,str){MP_BASE=LMP?{code:LMP.code,rev,str}:null;
+ /* v610: a change still waiting to go out keeps the version it's built on on the device, for after a restart. When this phone
+    takes a newer league (a lost race, then the fresh copy), that note has to move with it: after a reload mid-sync the old one
+    made the next save look like it undid everything since, and it tripped over its own league number ("online.rev"). */
+ if(LMP&&rev>=0){const k=mpUnsentKey(LMP.code);if(LS.get(k))LS.set(k,JSON.stringify({rev,str}))}}
 function mpBase(){if(MP_BASE&&LMP&&MP_BASE.code===LMP.code)return MP_BASE;
  /* after a restart: the version an unsent change was based on was kept on the device */
  if(LMP){try{const u=JSON.parse(LS.get(mpUnsentKey(LMP.code))||'null');if(u&&u.str)return MP_BASE={code:LMP.code,rev:u.rev,str:u.str}}catch(e){}}return null}
@@ -116,8 +121,11 @@ async function leaguePush0(retried){
   return mpPushBlind()}
  if(r&&r.conflict){console.warn('league conflict',r.conflict.slice(0,5));
   if(r.d&&r.d.state){mpUnsent(false,code,seq);MP_KEEP=partyMine(PJ(canonState()),me);
-   toast('Someone else got there first — your screen has been refreshed (your card is kept).');
-   if(busy()){mpSetBase(-1,sent);MP_HELD=r.d}else partyAdopt(r.d.state,r.d.rev,r.d)}
+   if(Date.now()-MP_CONF_TOLD>8000){MP_CONF_TOLD=Date.now();toast('Someone else got there first — your screen has been refreshed (your card is kept).')}
+   /* v610: while a sheet is open the fresh league waits (MP_HELD), and this phone stays on the version it was built on.
+      It used to switch its base to the save that was just turned down, so the next save treated those changes as already
+      in the league: a signing, a re-signing or money spent in that save could quietly be undone, or conflict again. */
+   if(busy()){MP_HELD=r.d}else partyAdopt(r.d.state,r.d.rev,r.d)}
   return}
  if(!r||!r.str)return;
  MP_RETRY=0;mpUnsent(false,code,seq);
@@ -133,7 +141,7 @@ async function leaguePush0(retried){
  partyCatchUp()}
 /* offline and not on party night: the old way — queue the write and let Firestore send it when we reconnect */
 function mpPushBlind(){const o=S.online,seq=mpUnsentSeq(LMP.code);o.rev=(o.rev||0)+1;const str=PJ(canonState());saveLocal();
- const f={state:str,rev:o.rev,turn:canonKey(o.turn),msg:o.msg||'',week:S.week,season:S.season,phase:S.phase},code=LMP.code,key=LMP.key;mpSetBase(o.rev,str);
+ const f={state:str,rev:o.rev,turn:canonKey(o.turn),msg:o.msg||'',week:S.week,season:S.season,phase:S.phase},code=LMP.code,key=LMP.key;MP_BASE={code,rev:o.rev,str}/* not mpSetBase: the note on the device keeps the older base until this lands */;
  TKO.push(code,f).then(()=>mpUnsent(false,code,seq)).catch(e=>{console.warn('push failed',e);TKO.claim(code,key).then(()=>TKO.push(code,f)).then(()=>mpUnsent(false,code,seq)).catch(()=>{MP_PENDING=true;toast('Saved on this device — it will sync when you reconnect.')})})}
 /* When a save loses a race (two GMs sign the same free agent at once), the league is reloaded — but the GM's own
    card, lock-in and private plans shouldn't vanish with it. Those are only ever changed by their own phone, so they're
@@ -295,7 +303,7 @@ function tvConnect(){if(!TV)return;if(TV.unsub){TV.unsub();TV.unsub=null}if(TV.s
 /* v262: the TV feed now has its own little document (see online.js pushSide); the league document still carries it for
    phones on older versions or before the rules are published, so the TV uses whichever is newer */
 function tvPickFeed(){const a=TV.mainFeed,b=TV.side&&TV.side.live;TV.feed=!a?(b||null):!b?a:((b.at||0)>=(a.at||0)?b:a)}
-function tvFeedBeatsReveal(){if(TV.reveal&&TV.feed&&TV.feed.html&&S&&TV.feed.week===S.week&&S.online&&S.online.live){if(TV.reveal.t)clearTimeout(TV.reveal.t);TV.reveal=null}}
+function tvFeedBeatsReveal(){if(TV.reveal&&TV.feed&&TV.feed.html&&S&&TV.feed.week===S.week&&S.online&&S.online.live){if(TV.reveal.t)clearTimeout(TV.reveal.t);TV.reveal=null;tvSeenNow()}}
 function tvSide(sd){if(!TV)return;TV.side=sd||null;if(!S)return;tvPickFeed();tvFeedBeatsReveal();try{if(sd&&window.lrfTake)lrfTake(sd)}catch(e){console.warn(e)}tvRefresh()}
 function tvIncoming(d){if(!TV||!d||!d.state)return;if((d.rev||0)<TV.rev&&S)return;
  let st;try{st=JSON.parse(d.state)}catch(e){return}delete st._view;viewFor(st,'s0');dataUpdate(st);ensureTraits(st);
@@ -303,11 +311,18 @@ function tvIncoming(d){if(!TV||!d||!d.state)return;if((d.rev||0)<TV.rev&&S)retur
  const nm=d.names||{},sh=d.shows||{};S.names=S.names||{};for(const k in nm)if(nm[k])S.names[localKey(k)]=nm[k];S.gm=S.names.p||S.gm;
  if(S.online){S.online.show=S.online.show||{};for(const k in sh)if(sh[k])S.online.show[localKey(k)]=cleanShow(sh[k])}
  const k=S.last?(S.last.season||S.season)*100+S.last.week:0;
- if(TV.seen===null)TV.seen=k;
- else if(k>TV.seen){TV.seen=k;if(TV.reveal&&TV.reveal.t)clearTimeout(TV.reveal.t);TV.reveal={key:S.last.season+'-'+S.last.week,pi:0}}
+ /* v610: a TV that reloads (a tap of F5, the PC waking from sleep) picks up where it left off: a week whose reveal it hadn't
+    finished still plays, instead of being skipped as already seen */
+ if(TV.seen===null){const sv=tvSeenGet();TV.seen=sv!=null&&sv<k?sv:k;if(TV.seen===k)tvSeenSave(k)}
+ if(k>TV.seen){TV.seen=k;if(TV.reveal&&TV.reveal.t)clearTimeout(TV.reveal.t);TV.reveal={key:S.last.season+'-'+S.last.week,pi:0}}
  /* a GM started their live segment: that beats replaying last week */
  tvFeedBeatsReveal();
  tvRefresh()}
+const TV_SEEN='tksim_tv_seen';
+/* the last week whose reveal this TV finished, kept for a few hours (one party night) */
+function tvSeenGet(){try{const v=JSON.parse(LS.get(TV_SEEN)||'null');return v&&TV&&v.code===TV.code&&Date.now()-v.at<6*3600e3?v.k:null}catch(e){return null}}
+function tvSeenSave(k){if(TV)LS.set(TV_SEEN,JSON.stringify({code:TV.code,k,at:Date.now()}))}
+function tvSeenNow(){if(TV&&TV.seen!=null)tvSeenSave(TV.seen)}
 function tvEnd(){if(!confirm('Take the league off this screen?'))return;tvStop()}
 function tvStop(){tvFull(false);document.body.style.zoom='';document.body.style.removeProperty('--tvz');if(TV){if(TV.unsub)TV.unsub();if(TV.sideUnsub)TV.sideUnsub();if(TV.reveal&&TV.reveal.t)clearTimeout(TV.reveal.t)}TV=null;LS.del(TV_KEY);document.body.classList.remove('tv');{const ap=document.getElementById('app');if(ap)delete ap.dataset.tvk}
  S=null;try{const a=JSON.parse(LS.get('tksim_active')||'null');const g=a&&LS.get('tksim_game_'+a.code);if(g){LMP={code:a.code,me:a.me,key:a.key};S=JSON.parse(g)}}catch(e){LMP=null}
@@ -475,7 +490,7 @@ function tvRevealNext(){const R=TV&&TV.reveal;if(!R||!R.steps||!document.getElem
  const sp=document.querySelector('#rv .rv-many')?.7:1;R.t=setTimeout(tvRevealNext,st.final?0:Math.round(Math.min(4400,2000+st.n*700)*sp))}
 function tvRevealAdvance(){const R=TV&&TV.reveal;if(!R)return;clearTimeout(R.t);const n=tvRevealPairs().length;
  if(R.pi<n-1){R.pi++;R.si=0;R.built=null;render();return}
- TV.reveal=null;try{SRV=null}catch(e){}window.scrollTo(0,0);render()}
+ TV.reveal=null;tvSeenNow();try{SRV=null}catch(e){}window.scrollTo(0,0);render()}
 function tvRevealSkip(){const R=TV&&TV.reveal;if(!R)return;clearTimeout(R.t);if(R.tw){{const st=document.getElementById('tvtw-stage'),dl=document.getElementById('tvtw-deals');if(st)st.hidden=false;if(dl)dl.hidden=true}if(typeof srOn==='function'&&srOn()&&!SRV.done){R.twTok=(R.twTok||0)+1;srSkip();tvTwFitEnd();R.t=setTimeout(tvRevealAdvance,9000)}else tvRevealAdvance();return}if(!R.steps)return render();
  if(R.si<R.steps.length){while(R.si<R.steps.length){const st=R.steps[R.si++];if(st.fn)st.fn(true);else tvRevealShow(st,true)}const f=document.getElementById('rv-final');if(f)try{f.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}R.t=setTimeout(tvRevealAdvance,9000)}else tvRevealAdvance()}
 
