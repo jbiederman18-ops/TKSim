@@ -31,8 +31,8 @@ const css=`
 #fxo .bm.a{left:5%;animation:fxBeamA 3.2s ease-in-out infinite}#fxo .bm.b{right:5%;animation:fxBeamB 3.2s ease-in-out infinite}
 @keyframes fxBeamA{0%,100%{transform:rotate(-28deg)}50%{transform:rotate(14deg)}}@keyframes fxBeamB{0%,100%{transform:rotate(28deg)}50%{transform:rotate(-14deg)}}
 #fxo.hot .bm{background:linear-gradient(0deg,transparent,rgba(255,120,60,.25) 60%,transparent)}
-.fxspark{position:absolute;bottom:0;width:6px;height:6px;border-radius:50%;background:#ffd36b;box-shadow:0 0 8px #ffb02e;animation:fxSpark 1.6s ease-out both;pointer-events:none}
-@keyframes fxSpark{from{transform:translate(0,0);opacity:1}to{transform:translate(var(--dx),var(--dy));opacity:0}}
+.fxspark{position:absolute;bottom:0;opacity:0;width:6px;height:6px;border-radius:50%;background:#ffd36b;box-shadow:0 0 8px #ffb02e;animation:fxSpark 1.6s ease-out both;pointer-events:none}
+@keyframes fxSpark{0%{transform:translate(0,0);opacity:0}10%{opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
 .fx5{animation:fxShake .5s ease-in-out}@keyframes fxShake{0%,100%{transform:none}20%{transform:translate(-3px,1px) rotate(-.5deg)}40%{transform:translate(3px,-1px) rotate(.5deg)}60%{transform:translate(-2px,0)}80%{transform:translate(2px,0)}}
 .fxstar{position:absolute;font-size:16px;color:#ffe08a;text-shadow:0 0 8px #ffb02e;pointer-events:none;animation:fxStar 1s ease-out both;z-index:5}
 @keyframes fxStar{from{transform:translate(0,0) scale(.4);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1.1);opacity:0}}
@@ -89,7 +89,7 @@ function next(){let o=Q.shift();/* v372: title moments queued by the star reveal
  /* v372: a reveal title moment bows out as soon as the reveal closes */
  const wt=o.rv?setInterval(()=>{if(!(typeof srOn==='function'&&srOn()))close()},250):0}
 window.fxOverlay=overlay;
-function sparks(el,n,hot){for(let i=0;i<n;i++){const s=document.createElement('i');s.className='fxspark';s.style.left=(10+Math.random()*80)+'%';s.style.setProperty('--dx',(Math.random()*160-80)+'px');s.style.setProperty('--dy',-(200+Math.random()*420)+'px');s.style.animationDelay=(Math.random()*1.4)+'s';if(hot)s.style.background='#ff8a3b';el.appendChild(s)}}
+function sparks(el,n,hot){const H=el.clientHeight||innerHeight,W=el.clientWidth||innerWidth;for(let i=0;i<n;i++){const s=document.createElement('i');s.className='fxspark';s.style.left=(10+Math.random()*80)+'%';s.style.setProperty('--dx',(Math.random()*2-1)*Math.min(.12*W,80)+'px');s.style.setProperty('--dy',-H*(.3+Math.random()*.55)+'px');s.style.animationDelay=(Math.random()*1.4)+'s';if(hot)s.style.background='#ff8a3b';el.appendChild(s)}}
 /* fireworks: rockets rise from the bottom and burst into gold, red and white sparks (one canvas, ~3.5s) */
 function fireworks(n){if(RM())return;const old=document.getElementById('fxfw');if(old)old.remove();const c=document.createElement('canvas');c.id='fxfw';const W=innerWidth,H=innerHeight;
  /* v304: on the TV the page is zoomed up (×2 on a 4K set), and 100vw/100vh get zoomed too — the canvas came out four times
