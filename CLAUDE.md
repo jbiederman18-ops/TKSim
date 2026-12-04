@@ -98,7 +98,7 @@ builds on a virtual clock, clicking through the game and comparing every element
 | `challenges.js` | Challenge scenarios |
 | `scenarios.js`, `scenarios2.js`, `scenarios3.js`, `crises2.js` | Content packs (match moments, promo twists, events) |
 | `fx.js`, `sfx.js` | Broadcast effects, sound |
-| `belts.js`, `cut.js` | Belt photos; card photos (cut-outs from Copy Subject set on the backdrop and kept for the All Stars grid — the on-device cut-out tool was removed in v563) |
+| `belts.js`, `cut.js` | Belt photos; card photos (cut-outs from Copy Subject set on the backdrop and kept for the All Stars grid — the on-device cut-out tool was removed in v563). **v612:** All Stars grid cards are built in a background worker (`GW_SRC` in cut.js), which carries its own copy of `unpackCut` + `composeC`/`backdrop` — change the card look in both places; phones without OffscreenCanvas use the main-thread copy |
 | `tutorial.js` | Rookie GM orientation (see below) |
 | `sw.js`, `manifest.webmanifest` | Offline/PWA |
 | `desk.js` | Desktop layout, mouse and keyboard at 1100px+ (v374–v375); big screens (v551): CSS zoom on `<body>` at 1.5× a 1080p window or more, `vuFix` rewrites every vh/vw rule to divide by `--tvz` (TV too), and `pageZ()` turns `getBoundingClientRect()` screen pixels into page pixels — use it whenever a script sets a position from a rect |

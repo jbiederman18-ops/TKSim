@@ -75,14 +75,42 @@ function gridWant(k){const c=IMG['cut:'+k];if(!c||!hasCut(k))return;const g=GRID
    might show (the All Stars draft board has hundreds) unpacked every cut-out at once and held ~300 MB of pictures on the
    phone. Same picture, same quality — just made when it's needed. */
 const GIO=typeof IntersectionObserver==='function'?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;GIO.unobserve(e.target);const k=e.target.dataset.c90;if(k)gridWant(k)}),{rootMargin:'900px 0px'}):null;
+/* v612: with the worker doing the work, every card a list shows is also made quietly in the background (on-screen ones jump
+   the line), so by the time you scroll to a card it's usually ready — no gold flash. A finished card is only a small JPEG. */
+const GQB=[];
+function gridLater(k){if(!gridWorker())return;const c=IMG['cut:'+k];if(!c||!hasCut(k))return;const g=GRID[k];if(g&&g.c===c)return;if(!GQB.some(q=>q[0]===k))GQB.push([k,c]);if(!GRUN)setTimeout(gridRun,0)}
 function gridWatch(n){try{if(!n||n.nodeType!==1)return;const l=n.matches&&n.matches('img[data-c90]')?[n]:[];n.querySelectorAll&&n.querySelectorAll('img[data-c90]').forEach(i=>l.push(i));
- l.forEach(i=>{if(GIO)GIO.observe(i);else gridWant(i.dataset.c90)})}catch(e){}}
+ l.forEach(i=>{if(GIO)GIO.observe(i);else gridWant(i.dataset.c90)});l.forEach(i=>gridLater(i.dataset.c90))}catch(e){}}
 if(typeof MutationObserver==='function')new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(gridWatch))).observe(document.documentElement,{childList:true,subtree:true});
-async function gridRun(){if(GRUN)return;GRUN=true;try{while(GQ.length){const [k,c]=GQ.pop()/* newest first: what just scrolled on */;if(IMG['cut:'+k]!==c)continue;
- try{const bg=await gridBg();if(!bg)break;const sub=await unpackCut(c);const cv=composeC(sub,S&&S.w&&S.w[k],bg);
-  const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));drop(sub,cv);if(!b)continue;const u=URL.createObjectURL(b);const old=GRID[k];GRID[k]={c,u};if(old)setTimeout(()=>{try{URL.revokeObjectURL(old.u)}catch(e){}},8000);
+/* v612: the rebuilding happens off to the side (a background worker), so scrolling, card flips and the reveal never wait on
+   it. Same steps and the same picture as before. A phone that can't do that (before iOS 16.4) builds it here as it always did. */
+const GW_SRC=`let BG=null;
+onmessage=async e=>{const m=e.data;try{if(m.bg){BG=await createImageBitmap(m.bg);return}
+ const im=await createImageBitmap(m.cut);const cw=im.width,ch=Math.round(im.height/2);
+ const t=new OffscreenCanvas(cw,ch*2),tx=t.getContext('2d',{willReadFrequently:true});tx.drawImage(im,0,0);im.close();
+ const top=tx.getImageData(0,0,cw,ch),bot=tx.getImageData(0,ch,cw,ch).data,d=top.data;
+ for(let i=0;i<d.length;i+=4){let a=bot[i];a=a<10?0:a>245?255:a;const k=255/Math.max(a,90);d[i]=Math.min(255,d[i]*k);d[i+1]=Math.min(255,d[i+1]*k);d[i+2]=Math.min(255,d[i+2]*k);d[i+3]=a}
+ const o=new OffscreenCanvas(cw,ch);o.getContext('2d').putImageData(top,0,0);t.width=t.height=0;
+ const c=new OffscreenCanvas(cw,ch),x=c.getContext('2d');
+ if(BG){const iw=BG.width,ih=BG.height,s=Math.max(cw/iw,ch/ih);x.drawImage(BG,(cw-iw*s)/2,(ch-ih*s)/2,iw*s,ih*s)}else{x.fillStyle='#111';x.fillRect(0,0,cw,ch)}
+ x.save();x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=Math.round(cw/16);x.shadowOffsetY=Math.round(cw/90);x.drawImage(o,0,0);x.restore();o.width=o.height=0;
+ const b=await c.convertToBlob({type:'image/jpeg',quality:.9});c.width=c.height=0;postMessage({id:m.id,b})}catch(err){postMessage({id:m.id,err:String(err)})}};`;
+let GW=null,GWOK=null,GWN=0;const GWP={};
+function gridWorker(){if(GWOK!==null)return GWOK?GW:null;
+ try{if(typeof OffscreenCanvas!=='function'||typeof createImageBitmap!=='function'||typeof Worker!=='function'||!OffscreenCanvas.prototype.convertToBlob)throw 0;
+  GW=new Worker(URL.createObjectURL(new Blob([GW_SRC],{type:'text/javascript'})));
+  GW.onmessage=e=>{const p=GWP[e.data.id];if(!p)return;delete GWP[e.data.id];e.data.b?p.res(e.data.b):p.rej(e.data.err)};
+  GW.onerror=()=>{GWOK=false;Object.keys(GWP).forEach(id=>{GWP[id].rej('worker');delete GWP[id]})};
+  fetch('card-bg-80s.jpg').then(r=>r.blob()).then(bg=>GW.postMessage({bg})).catch(()=>{});GWOK=true;return GW}catch(e){GWOK=false;return null}}
+const dataBlob=u=>fetch(u).then(r=>r.blob());
+async function gridBuild(k,c){const w=gridWorker();
+ if(w){try{const cut=await dataBlob(c.replace(/;tk=[a-z0-9]+/,''));return await new Promise((res,rej)=>{const id=++GWN;GWP[id]={res,rej};w.postMessage({id,cut})})}catch(e){/* fall through to the old way */}}
+ const bg=await gridBg();if(!bg)return null;const sub=await unpackCut(c);const cv=composeC(sub,S&&S.w&&S.w[k],bg);
+ const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));drop(sub,cv);return b}
+async function gridRun(){if(GRUN)return;GRUN=true;try{while(GQ.length||GQB.length){const [k,c]=GQ.length?GQ.pop()/* newest first: what just scrolled on */:GQB.shift();if(GRID[k]&&GRID[k].c===c)continue;if(IMG['cut:'+k]!==c)continue;
+ try{const b=await gridBuild(k,c);if(!b)continue;const u=URL.createObjectURL(b);const old=GRID[k];GRID[k]={c,u};if(old)setTimeout(()=>{try{URL.revokeObjectURL(old.u)}catch(e){}},8000);
   document.querySelectorAll('img[data-c90="'+k+'"]').forEach(i=>{i.src=u})}catch(e){console.warn('grid card',e)}
- await new Promise(r=>setTimeout(r,0))}}finally{GRUN=false}}
+ if(!GW)await new Promise(r=>setTimeout(r,0))}}finally{GRUN=false}}
 hookStep('portrait','cut.js: All Stars cards on the laser grid',{around(p0,...args){const h=p0.apply(this,args);
  try{const w=args[0];if(!w||!as90())return h;const k=typeof phKey==='function'?phKey(w):IMG[w.id]?w.id:(w.pid&&IMG[w.pid]?w.pid:null);const c=k&&hasCut(k)&&IMG['cut:'+k];if(!c)return h;
   const u=gridUrl(k,c);return u?h.replace(/src="[^"]*"/,'src="'+u+'"'):h.replace('<img ','<img data-c90="'+k+'" ')}catch(e){return h}}});

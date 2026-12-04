@@ -768,6 +768,9 @@ function endDrag(x,y){const t=hit(x,y);const d=DR;cleanup();SUP=Date.now();
 {const BL={};const blobOf=(id,src)=>{const e=BL[id];if(e&&e.s===src)return e.u;
   try{const c=src.indexOf(',');const meta=src.slice(5,c);if(!/;base64$/.test(meta))return src;const b=atob(src.slice(c+1));const a=new Uint8Array(b.length);for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k);
    const u=URL.createObjectURL(new Blob([a],{type:meta.split(';')[0]||'image/jpeg'}));if(e)setTimeout(()=>{try{URL.revokeObjectURL(e.u)}catch(_){}},8000);BL[id]={s:src,u};return u}catch(_){return src}};
+ /* v612: portrait() asks for the short link directly, instead of writing out the whole photo and swapping it here — on the
+    All Stars draft board that swap was most of the time a redraw took */
+ window.photoSrc=pk=>{const src=IMG[pk];return src&&typeof src==='string'&&src.startsWith('data:')?blobOf(pk,src):src};
  if(typeof portrait==='function'&&typeof IMG!=='undefined'){hookStep('portrait','cards.js',{around(p0,...args){let [w]=args;const h=p0.apply(this,args);
   try{const pk=w&&(typeof phKey==='function'?phKey(w):w.id);const src=pk&&IMG[pk];if(src&&typeof src==='string'&&src.startsWith('data:')&&h.indexOf(src)>=0)return h.replace(`src="${src}"`,`src="${blobOf(pk,src)}" decoding="async"`)}catch(_){}return h}})}}
 if(typeof go==='function'){hookStep('go','cards.js',{before(ctx,t){if(t==='book'&&tab!=='book'){TC.open=false;TC.sel=null}}})}
