@@ -796,10 +796,10 @@ function homeDecks(m){const tl=m.querySelector('.tiles');if(!tl||tl.dataset.tcd)
   t.insertAdjacentHTML('afterbegin',`<span class="tcdk">${pile}</span>`)})}
 function homeWar(m){const n=m.querySelector('.warnames');if(!n||n.dataset.tcd)return;n.dataset.tcd='1';const box=n.closest('.card');const bar=box&&box.querySelector(':scope>.war');
  const pct=bar&&bar.querySelector('i')?parseFloat(bar.querySelector('i').style.width)||50:50;const rows=box?box.querySelectorAll(':scope>.row.sb'):[];
- const wins=`${S.hourWins.p||0}–${S.hourWins.ai||0}`;
+ /* v597: the season lead (total audience) under the rope, not a count of nights won */const ld=(typeof fanWar==='function'?fanWar('p')-fanWar('ai'):0);const wins=Math.abs(ld)<100?'Even':(ld>0?'+':'−')+fmtFans(Math.abs(ld));
  const np=(nm,you)=>`<div class="tcnp ${you?'y':''}"><span>${you?'You':ON()?'Friend':'Rival'}</span><b>${esc(nm)}</b></div>`;
- n.outerHTML=`<div class="tcwar">${np(S.gm,true)}<div class="tcrope"><span>Fan war</span><div class="r"><i style="left:${pct}%"></i></div><b>${wins}</b><span>Ratings wins</span></div>${np(S.rival,false)}</div>`;
- if(bar)bar.remove();const mid=rows[0]&&rows[0].children[1];if(mid&&/Ratings wins/.test(mid.textContent))mid.textContent=''}
+ n.outerHTML=`<div class="tcwar">${np(S.gm,true)}<div class="tcrope"><span>Fan war</span><div class="r"><i style="left:${pct}%"></i></div><b>${wins}</b><span>${Math.abs(ld)<100?'Season race':ld>0?'Your lead':'Behind'}</span></div>${np(S.rival,false)}</div>`;
+ if(bar)bar.remove()}
 function homeMenus(){if(!on()||!S||S.phase!=='season'||typeof tab==='undefined'||tab!=='home')return;const m=document.querySelector('#app main');if(!m)return;homeDecks(m);homeWar(m)}
 /* saved games: each one is a show card */
 function showCard(g,big){const lg=g.k==='league';const wk=g.wk?(lg?`Wk ${Math.min(g.wk,SEASON)}/${SEASON}`:`Wk ${g.wk}`):'';

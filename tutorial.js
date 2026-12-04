@@ -23,7 +23,7 @@
      Appending is how stops drift into patch notes.
    • tools/check-tutorial.py fails on history/design phrasing (TUT_BANNED). If it flags a line, rewrite it, don't
      dodge the pattern. */
-const TUT_REV=107;
+const TUT_REV=108;
 const TUT_KEY='tksim_tut';
 const TUT_WORDS=190;  /* longest a stop may be (checked by tools/check-tutorial.py) */
 const TUT_MISS=[];
@@ -110,8 +110,8 @@ const TUT_STEPS=[
 /* ---- the first show's reveal: it pauses on your first segment while these walk the screen (tutReveal) ---- */
 {id:'r.stars',track:'reveal',since:102,sel:'#tw-pair .twh.p .twhd',sys:['ratings','live','fans'],t:'Star ratings',
  b:()=>`The stars show <b>how good the segment was</b>, up to 5★. Stronger wrestlers, good chemistry, a real story and the right extras (stipulations, title matches and more) all earn more.<br><br>Every crowd expects a number of stars, and that bar climbs as you keep delivering. A segment that lands under it loses fans and wears this mark beside its stars: <span class="twfi" style="opacity:1;vertical-align:middle"><i class="twlo">${typeof QH_LO_IC!=='undefined'?QH_LO_IC:'⬇'}</i></span> Bigger stars, a hot story and a better match lift it back over.`},
-{id:'r.chart',track:'reveal',since:99,sel:'#srv .qhwrap',sys:['shows','fans','rival','goal','live'],t:'The overnights',
- b:()=>`These lines track the <b>fans gained tonight</b>, yours against ${tvRival()}’s. After each segment, a line moves up for fans won or down for fans lost, and its label shows that segment’s change. The totals sit on top.<br><br><b>ME</b> is the main event and <b>🔔</b> covers what moves fans after the final bell. <b>Whoever gains more fans wins the night</b>, so a lower star rating can still win.`},
+{id:'r.chart',track:'reveal',since:108,sel:'#srv .qhwrap',sys:['shows','fans','rival','goal','live'],t:'The overnights',
+ b:()=>`These lines track the <b>fans gained tonight</b>, yours against ${tvRival()}’s. After each segment, a line moves up for fans won or down for fans lost, and its label shows that segment’s change.<br><br><b>ME</b> is the main event and <b>🔔</b> covers what moves fans after the final bell. <b>Whoever gains more fans wins the night</b>, even with a lower star rating.<br><br>The season goes to the <b>bigger total audience</b>. The <b>Season race</b> line under the result shows your lead and what tonight did to it.`},
 
 /* ---- one-time coach tips ---- */
 {id:'t.wwe',track:'tip',opt:true,since:101,sel:'main .card.showcard',sys:['calendar','wwe','rumble','money in the bank'],t:'PPVs',
