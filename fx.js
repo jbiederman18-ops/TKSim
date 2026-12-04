@@ -48,7 +48,7 @@ const css=`
 .wc.ah:after{background:linear-gradient(90deg,rgba(255,70,80,.28),transparent 22%)}
 .bzm{display:inline-block;vertical-align:middle;width:64px;height:6px;border-radius:3px;background:#2a2a30;overflow:hidden;margin-left:6px}.bzm i{display:block;height:100%;background:linear-gradient(90deg,#4aa8ff,#ffcf70 55%,#ff5a36);transition:width .8s}
 .fxl3{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
-.fxl3 .b{position:relative;padding:5px 12px 5px 10px;background:linear-gradient(90deg,#0b0b0d,#1d1a12);border-left:4px solid var(--gold,#d8b449);clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);animation:fxL3 .5s cubic-bezier(.2,1,.3,1) both}
+.fxl3 .b{position:relative;padding:5px 12px 5px 10px;background:linear-gradient(90deg,#0b0b0d,#1d1a12);border-left:4px solid var(--gold,#d8b449);animation:fxL3 .5s cubic-bezier(.2,1,.3,1) both}
 .fxl3 .b:nth-child(2){animation-delay:.12s}.fxl3 .b:nth-child(3){animation-delay:.24s}.fxl3 .b:nth-child(4){animation-delay:.36s}
 .fxl3 .b b{display:block;font:900 italic 15px/1 'BC',Impact,sans-serif;text-transform:uppercase;color:#fff}.fxl3 .b small{display:block;font:700 10px/1.3 'Barlow',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold2,#f6dd8e)}
 @keyframes fxL3{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}

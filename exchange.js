@@ -255,7 +255,7 @@ function exCall(sc,ctx){return sc.ex==='close'?['🎬 Take it home',`How does ${
 .exrope{position:relative;flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12)}
 .exrope u{position:absolute;top:0;bottom:0;background:rgba(216,180,73,.45);border-radius:3px;transition:none}
 .exrope i{position:absolute;top:-5px;bottom:-5px;left:50%;width:2px;margin-left:-1px;background:rgba(255,255,255,.4)}
-.exrope b{position:absolute;top:50%;left:var(--t);width:18px;height:18px;margin:-9px 0 0 -9px;background:var(--gold);transform:skewX(-14deg);box-shadow:0 0 10px rgba(216,180,73,.55);animation:exk .8s cubic-bezier(.3,1.5,.5,1)}
+.exrope b{position:absolute;top:50%;left:var(--t);width:18px;height:18px;margin:-9px 0 0 -9px;background:var(--gold);box-shadow:0 0 10px rgba(216,180,73,.55);animation:exk .8s cubic-bezier(.3,1.5,.5,1)}
 @keyframes exk{from{left:var(--f)}to{left:var(--t)}}
 .exlab{text-align:center;font-size:12px;opacity:.8;margin:2px 0 8px}
 @media (prefers-reduced-motion:reduce){.exrope b{animation:none}}

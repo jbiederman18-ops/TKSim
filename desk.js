@@ -159,7 +159,7 @@ const css2=`
  html body:not(.tv) #modal:not(.lobbyM)>.sheet.sheet:not(.tv-live-sheet):before{display:none}
  body:not(.tv) #modal .chips{flex-wrap:wrap;overflow:visible;row-gap:6px}
  /* 1. the Go live button */
- body:not(.tv) .dkgo{flex:none;height:34px;padding:2px 16px 0;margin:0;border:0;border-radius:0;background:var(--gold2,#f5cf68);color:#141414;font:italic 900 15px/1 'Barlow Condensed','Barlow',sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+ body:not(.tv) .dkgo{flex:none;height:34px;padding:2px 16px 0;margin:0;border:0;border-radius:0;background:var(--gold2,#f5cf68);color:#141414;font:italic 900 15px/1 'Barlow Condensed','Barlow',sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
  body:not(.tv) .dkgo:disabled{background:#2a2a30;color:#77747c;cursor:default}
  body:not(.tv) .dkgo kbd{font:600 10px/1 'Barlow',sans-serif;opacity:.55;margin-left:8px;letter-spacing:0}
  /* 2. Book in two panes */
