@@ -23,7 +23,7 @@
      Appending is how stops drift into patch notes.
    • tools/check-tutorial.py fails on history/design phrasing (TUT_BANNED). If it flags a line, rewrite it, don't
      dodge the pattern. */
-const TUT_REV=106;
+const TUT_REV=107;
 const TUT_KEY='tksim_tut';
 const TUT_WORDS=190;  /* longest a stop may be (checked by tools/check-tutorial.py) */
 const TUT_MISS=[];
@@ -76,8 +76,8 @@ const TUT_STEPS=[
   return `Every wrestler draws one crowd (the very top stars can draw up to 2), shown by the symbol on their card, and each crowd needs a match of its own every week or it drifts away.<br><br><b>A balanced ${n}:</b> about ${k('cas')} ${L('cas')} and about ${k('tech')} each of ${L('tech')}, ${L('blood')}, ${L('flip')} and ${L('chaos')}. Spend the rest on the best talent left. The bar pinned to the top counts yours and how many you want; <b>a red tile is a crowd you're behind on</b>.<br><br>${L('cas')} are by far the biggest crowd and carry your TV money. They tune in for their own stars, big names, titles and spectacle. The other four are smaller, but each of those fans buys more tickets, merch and PPVs.<br><br>Two pairs <b>clash</b> in the ring: ${L('cas')} vs ${L('blood')} and ${L('tech')} vs ${L('chaos')}. Their matches rate lower, though <b>traits</b> can bridge part of the gap. The Tale of the tape shows how many of your roster a wrestler clashes with.<br><br><b>Tap a symbol</b> to see only that crowd's wrestlers.`}},
 {id:'d.div',track:'draft',since:87,sys:['divisions','titles','alignment','stamina'],sel:()=>[...document.querySelectorAll('main .chips')].find(e=>/women/i.test(e.textContent)),t:'Fill your divisions',
  b:()=>`Your show has men's and women's titles, including tag titles, so <b>draft enough women and tag partners</b> to fill both divisions.<br><br>Mix <span class="face">faces</span> and <span class="heel">heels</span>: face vs heel is how feuds catch fire.<br><br>Draft depth, not just headliners: tired stars have bad nights and can be injured more easily.`},
-{id:'d.pick',track:'draft',since:86,sys:['draft'],sel:'main .card.ttape [onclick^="pDraft"]',t:'Make your pick',
- b:()=>`<b>Make the pick</b> drafts the best available wrestler. To take someone else, tap their card and draft them from their profile.<br><br>In a hurry? <b>Auto-pick</b> takes the best fit for the crowds you're short on, and <b>${tv('online',()=>ON()?'Auto-draft me':'Sim rest','Sim rest')}</b> finishes your draft.`},
+{id:'d.pick',track:'draft',since:107,sys:['draft'],sel:'main .card.ttape [onclick^="pDraft"]',t:'Make your pick',
+ b:()=>`<b>Make the pick</b> drafts the best available wrestler. Below it, <b>Top picks for you</b> lists the best fits for the crowds and divisions you still need, at a price you can keep up. To take anyone else, tap their card and draft them from their profile.<br><br>In a hurry? <b>Auto-pick</b> takes the best fit for the crowds you're short on, and <b>${tv('online',()=>ON()?'Auto-draft me':'Sim rest','Sim rest')}</b> finishes your draft.`},
 
 /* ---- the first week: the essentials only — everything else is a coach tip the first time it comes up. v541: the first-week
    tour is your show and a line per tab; a stop with a `page` waits for the first time that tab is opened in a game ---- */
