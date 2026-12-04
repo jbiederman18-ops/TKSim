@@ -99,7 +99,7 @@ const css=`
 .lrf-a.no .lrf-who{background:var(--red);color:#fff}.lrf-a.hid .lrf-who{background:#3a3b42;color:var(--text)}.lrf-a.call .lrf-who{background:#2a2412;color:var(--gold2);box-shadow:inset 0 0 0 1px var(--gold)}
 .lrf-what{font-size:20px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lrf-past{margin-top:12px;display:flex;flex-direction:column;gap:6px}
-.lrf-pr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;font-size:17px;color:var(--mut);padding:7px 14px;background:var(--st2,#101115);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.lrf-pr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;font-size:17px;color:var(--mut);padding:7px 14px;background:var(--st2,#101115)}
 .lrf-pr b{color:var(--text);font-weight:600}.lrf-pr>span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lrf-pr .k{font:800 italic 14px/1 'BC',sans-serif;letter-spacing:.1em;color:var(--gold);text-transform:uppercase}
 .lrf-pr .r{font:800 italic 14px/1 'BC',sans-serif;letter-spacing:.1em;text-transform:uppercase}.lrf-pr .r.yes{color:var(--gold2)}.lrf-pr .r.no{color:var(--bad)}

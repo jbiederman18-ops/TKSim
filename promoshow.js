@@ -242,7 +242,7 @@ psChoose=function(ci){if(!PS||PS.done||PS.q)return;if(PS.reel)return reelPromoCh
 .sd.solo .sdpan{width:100%}
 .sdpan.at-b{transform:translateX(-50%)}
 .sdc{position:relative;flex:1;overflow:hidden;background:radial-gradient(70% 60% at 50% 30%,rgba(255,226,160,.16),transparent 70%),radial-gradient(120% 60% at 50% 125%,rgba(226,51,43,.55),rgba(90,16,8,.25) 45%,transparent 75%)}
-.sdph{position:absolute;left:50%;bottom:0;height:94%;aspect-ratio:3/4;max-width:100%;transform:translateX(-50%);background:#0c0c0e var(--cardbg) center/cover;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%);box-shadow:0 0 0 2px rgba(216,180,73,.5)}
+.sdph{position:absolute;left:50%;bottom:0;height:94%;aspect-ratio:3/4;max-width:100%;transform:translateX(-50%);background:#0c0c0e var(--cardbg) center/cover;box-shadow:0 0 0 2px rgba(216,180,73,.5)}
 .sdph>*{width:100%;height:100%;object-fit:cover;object-position:center 18%;display:block}
 .sdph.talk{animation:sdbob .3s ease-out}.sdph.hit{animation:sdhit .45s ease-out}
 @keyframes sdbob{0%{transform:translateX(-50%) translateY(5px)}100%{transform:translateX(-50%)}}
