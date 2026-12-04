@@ -235,9 +235,11 @@ function pairBridge(a,b){const g=grpVal(a,b);if(!g.by||g.v<=g.base)return null;i
 /* the draft: against your roster so far */
 function pairCount(w,b){const l=(typeof ownList==='function'?ownList(b||'p'):[]).filter(x=>x.id!==w.id);const c={ok:0,no:0,br:0,n:l.length};
  l.forEach(x=>{const k=pairK(w,x);if(k)c[k]++});return c}
-function pairDraftLine(w){if(!w)return '';const c=pairCount(w,'p');if(!c.n||!(c.no||c.br))return '';
- const p=[`<span class="pr-no">${pairIc('no')}</span><span>Clashes with ${c.no+c.br} of yours</span>`];if(c.br)p.push(`<span class="pr-br">${pairIc('br')}${c.br===c.no+c.br?(c.br>1?'all bridged':'bridged'):c.br+' bridged'}</span>`);
- return `<div class="prline" aria-label="Crowds this wrestler clashes with on your roster">${p.join('<b>·</b>')}</div>`}
+/* v600: the draft names who on your roster this wrestler clashes with; a clash a trait bridges isn't a problem, so it isn't listed */
+function pairDraftLine(w){if(!w)return '';const l=(typeof ownList==='function'?ownList('p'):[]).filter(x=>x.id!==w.id&&pairK(w,x)==='no');if(!l.length)return '';
+ const nm=l.slice().sort((a,b)=>b.pop-a.pop).map(x=>esc(x.name));const shown=nm.length>3?nm.slice(0,2).concat([`${nm.length-2} more`]):nm;
+ const txt=shown.length>1?shown.slice(0,-1).join(', ')+' and '+shown[shown.length-1]:shown[0];
+ return `<div class="prline" aria-label="Wrestlers on your roster whose crowds clash with this one"><span class="pr-no">${pairIc('no')}</span><span>Clashes with ${txt}</span></div>`}
 /* the booked plate: crowd symbols per side joined by the mark (a clash also says so) */
 function pairPlate(d){try{if(!d||!d.sides||d.sides.length<2)return '';const sides=d.sides.map(s=>s.map(id=>S.w[id]).filter(Boolean));if(sides.some(s=>!s.length))return '';
  const ks=[],br=[];
