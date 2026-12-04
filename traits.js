@@ -35,8 +35,12 @@ function grpName(w){const g=fgOf(w);return g.map(x=>GRP_WORD[x]||x).join('/')}
 /* a wrestler with a trait from their own crowd is in their element when the pairing already works (TR_ELEM_AT+) */
 const TR_ELEM=.5,TR_ELEM_AT=5;
 function trElem(w,base){if(base<TR_ELEM_AT)return false;const own=fgOf(w);return (w.tr||[]).some(t=>own.includes(trGroupOf(t)))}
-function grpParts(a,b){const g=grpVal(a,b);const p=[{t:`${grpName(a)} vs ${grpName(b)}`,v:g.base}];
- if(g.by)p.push({t:`${g.by.w.name.split(' ')[0]}'s ${TRAITS[g.by.t].n} makes it click`,v:Math.round((g.v-g.base)*10)/10});
+function grpParts(a,b){const g=grpVal(a,b);
+ /* v609: a clash names the two crowds ("Casuals and Bloodhounds clash"); a trait lift reads as a chemistry boost, never "makes it click" */
+ let head=`${grpName(a)} vs ${grpName(b)}`;
+ if(g.base<0){const N=typeof FG_N!=='undefined'?FG_N:GRP_WORD;let cx=null;fgOf(a).forEach(x=>fgOf(b).forEach(y=>{if(!cx&&grpPair(x,y)===g.base)cx=[x,y]}));if(cx)head=`${N[cx[0]]||cx[0]} and ${N[cx[1]]||cx[1]} clash`}
+ const p=[{t:head,v:g.base}];
+ if(g.by)p.push({t:`${g.by.w.name.split(' ')[0]}'s ${TRAITS[g.by.t].n} boosts their chemistry`,v:Math.round((g.v-g.base)*10)/10});
  [a,b].forEach(w=>{if(trElem(w,g.base))p.push({t:`${w.name.split(' ')[0]} in their element`,v:TR_ELEM})});return p}
 window.grpParts=grpParts;
 
