@@ -36,11 +36,9 @@ function dcTally(b,cls){const c=dcCounts(b),t=dcTargets(b);
 function dcShort(b){const own=ownList(b),n=own.length,fin=n+(typeof picksLeft==='function'?picksLeft(b):0),pr=fin?n/fin:0;
  const c=dcCounts(b),t=dcTargets(b),o={};DC_G.forEach(g=>o[g]=c[g]<Math.floor(t[g]*pr+.5));
  const wn=own.filter(w=>w.g==='F').length;o.F=n>=3&&wn/n<.3;return o}
-/* v588: with {need:true} each tile also says how many the finished roster wants ("of 6"); women want 30% of it */
-function dcWantF(b){const fin=ownList(b).length+(typeof picksLeft==='function'?picksLeft(b):0);return Math.ceil(fin*.3)}
-function dcStrip(b,cls,opt){opt=opt||{};const own=ownList(b),c=dcCounts(b),sh=dcShort(b),m=own.filter(w=>w.g==='M').length,f=own.length-m,t=opt.need?dcTargets(b):null;
- const tile=(k,ic,n,ti,want)=>{const left=want!=null?Math.max(0,want-n):0;return `<span class="dcs${sh[k]?' need':''}${n?'':' z'}" title="${ti}: ${n}${want!=null?` of ${want}`:''}${sh[k]?' — short':''}"><span class="dcn">${ic}<b>${n}</b></span>${opt.need?`<small class="dcw${left?'':' ok'}">${want==null?(k==='M'?'men':'new'):left?`of ${want}`:'✓ '+want}</small>`:''}</span>`};
- return `<div class="dcstrip${opt.need?' dcneed':''} ${cls||''}">${tile('M','<i class="dcg">M</i>',m,'Men',null)}${tile('F','<i class="dcg">W</i>',f,'Women',opt.need?dcWantF(b):null)}<span class="dcsep"></span>${DC_G.map(g=>tile(g,`<i class="fg-${g}">${fgIc(g)}</i>`,c[g],FG_N[g],t?t[g]:null)).join('')}${c.und?tile('und',`<i class="fg-und">${fgIc('und')}</i>`,c.und,'Undiscovered',null):''}</div>`}
+function dcStrip(b,cls,opt){opt=opt||{};const own=ownList(b),c=dcCounts(b),sh=dcShort(b),m=own.filter(w=>w.g==='M').length,f=own.length-m;
+ const tile=(k,ic,n,ti)=>`<span class="dcs${sh[k]?' need':''}${n?'':' z'}" title="${ti}: ${n}${sh[k]?' — short':''}"><span class="dcn">${ic}<b>${n}</b></span></span>`;
+ return `<div class="dcstrip${opt.need?' dcneed':''} ${cls||''}">${tile('M','<i class="dcg">M</i>',m,'Men')}${tile('F','<i class="dcg">W</i>',f,'Women')}<span class="dcsep"></span>${DC_G.map(g=>tile(g,`<i class="fg-${g}">${fgIc(g)}</i>`,c[g],FG_N[g])).join('')}${c.und?tile('und',`<i class="fg-und">${fgIc('und')}</i>`,c.und,'Undiscovered'):''}</div>`}
 /* v588: the roster strip and cap room pinned under the top bar on every draft screen (league, solo and the supplemental draft) */
 function dcPin(capHtml){return `<div class="dpin">${dcStrip('p','',{need:true})}${capHtml||''}</div>`}
 function dcPinTop(){const h=document.querySelector('header.top');if(h)document.documentElement.style.setProperty('--toph',h.offsetHeight+'px');const p=document.querySelector('.dpin');if(p)document.documentElement.style.setProperty('--dpinh',p.offsetHeight+'px')}
@@ -87,9 +85,6 @@ body.tv .dcrowd{font-size:18px}
 .dcstrip .dcg{font:800 italic 13px/1 'BC',sans-serif;color:#9a958c;font-style:italic}
 .dcstrip .dcsep{flex:0 0 4px}
 .dcstrip .dcn{display:flex;align-items:center;gap:3px}
-.dcstrip.dcneed .dcs{flex-direction:column;gap:3px;padding:5px 0 4px}
-.dcstrip .dcw{font:700 10px/1 'Barlow',sans-serif;letter-spacing:.04em;color:#e5463b;font-style:normal;white-space:nowrap}
-.dcstrip .dcw.ok{color:#8a857b}.dcstrip .dcs:not(.need) .dcw:not(.ok){color:#b5b0a6}
 .dpin{position:sticky;top:var(--toph,56px);z-index:6;margin:-6px 0 12px;padding:8px 10px 9px;background:#121317;border-bottom:1px solid #2a2a30}
 .dpin .dcstrip{margin:0}
 .dpin .capline{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:13px;margin-top:7px}
