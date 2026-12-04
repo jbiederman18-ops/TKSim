@@ -47,6 +47,19 @@ function dcPin(capHtml){return `<div class="dpin">${dcStrip('p','',{need:true})}
 function dcPinTop(){const h=document.querySelector('header.top');if(h)document.documentElement.style.setProperty('--toph',h.offsetHeight+'px');const p=document.querySelector('.dpin');if(p)document.documentElement.style.setProperty('--dpinh',p.offsetHeight+'px')}
 if(typeof render==='function')hookStep('render','draftcrowd.js: pin height',{after(){try{if(S&&S.phase==='draft')dcPinTop()}catch(e){}}});
 window.addEventListener('resize',()=>{try{if(S&&S.phase==='draft')dcPinTop()}catch(e){}});
+/* how much a GM wants a wrestler right now: talent, upside, crowd needs, over-budget penalty (Auto-pick adds noise) */
+function dcScore(b,w,allow,mine,n){n=n||dcNeed(b,w);return w.pop*.5+w.ring*.35+w.mic*.15+room(w.ring)*UPS_K+(isChamp(w.id)?8:0)+(mine.some(o=>inTeam(o.id,w.id))?6:0)+n.v-Math.max(0,mkt(w)-allow)*.9}
+/* v595: Top picks for you — the draft's short list: the best fits for what your roster still needs, within your price
+   range (about what you have left per pick), ranked like Auto-pick without its dice. Each row says why. */
+const DC_TOP_N=6,DC_TOP_PRICE=1.15;
+function dcTop(b,skip){try{if(!S.draft)return [];const mine=ownList(b);const allow=S.draft.cap||S.draft.capB?capRoom(b)/Math.max(1,picksLeft(b)):Infinity;
+ let pool=Object.values(S.w).filter(w=>inPool(w)&&w.id!==skip&&capOk(w,b));const inRange=pool.filter(w=>mkt(w)<=allow*DC_TOP_PRICE);if(inRange.length>=3)pool=inRange;
+ const wn=mine.filter(w=>w.g==='F').length,needF=mine.length>=3&&wn/mine.length<.3;
+ return pool.map(w=>{const n=dcNeed(b,w);let v=dcScore(b,w,allow,mine,n);if(needF&&w.g==='F')v+=6;
+  const why=[];if(n.why&&n.why!=='clicks with your roster')why.push(n.why.replace(/^you need more /,'more ').replace(/^your first /,'first '));if(needF&&w.g==='F')why.push('women\'s division');
+  return {w,v,why:why.length?why.join(' · '):'best value in your range'}}).sort((a,c)=>c.v-a.v).slice(0,DC_TOP_N)}catch(e){console.warn('top picks',e);return []}}
+function dcTopHtml(skip){const l=dcTop('p',skip);if(!l.length)return '';
+ return `<div class="h small">Top picks for you</div><div class="bboard dctop">${l.map(x=>`<button class="bbr ${x.w.al==='f'?'fc':'hl'}" onclick="showW('${x.w.id}')"><span class="bbn"><b>${esc(x.w.name)}</b><small>${fgOf(x.w).map(g=>`<span class="fg-${g}">${fgIc(g)}</span>`).join('')}${esc(x.why)}</small></span><span class="bbo">${ovr(x.w)}</span><span class="bbm">${dPrice(x.w)}</span></button>`).join('')}</div>`}
 /* draftChoice + crowd needs for human GMs; Auto-pick says why */
 if(typeof draftChoice==='function'){hookStep('draftChoice','draftcrowd.js',{around(dc0,...args){let [brand]=args;
  if(!dcOn(brand)||!S.draft)return dc0.apply(this,args);
@@ -55,17 +68,18 @@ if(typeof draftChoice==='function'){hookStep('draftChoice','draftcrowd.js',{arou
   const allow=S.draft.cap||S.draft.capB?capRoom(brand)/Math.max(1,picksLeft(brand)):Infinity;
   const wn=mine.filter(w=>w.g==='F').length;const needF=mine.length>=3&&wn/mine.length<.3;
   const cand=needF?pool.filter(w=>w.g==='F'):pool;const list=cand.length?cand:pool;
-  let best=null,bv=-1e9,bw='';list.forEach(w=>{const n=dcNeed(brand,w);const v=w.pop*.5+w.ring*.35+w.mic*.15+room(w.ring)*UPS_K+(isChamp(w.id)?8:0)+(mine.some(o=>inTeam(o.id,w.id))?6:0)+n.v+R(0,aiq(brand).noise)-Math.max(0,mkt(w)-allow)*.9;if(v>bv){bv=v;best=w;bw=n.why}});
+  let best=null,bv=-1e9,bw='';list.forEach(w=>{const n=dcNeed(brand,w);const v=dcScore(brand,w,allow,mine,n)+R(0,aiq(brand).noise);if(v>bv){bv=v;best=w;bw=n.why}});
   if(best)window.__dcWhy=bw;return best}catch(e){console.warn('draft crowds',e);return dc0.apply(this,args)}}})}
 if(typeof autoPick==='function'){autoPick=window.autoPick=function(){if(mpLocked())return;if(onClock()!=='p')return;window.__dcWhy='';const c=draftChoice('p');if(!c)return;const why=window.__dcWhy;pDraft(c.id);
  if(c.own==='p')toast(why?`Auto-pick: ${c.name} — ${why}.`:`Auto-pick: ${c.name}.`)}}
-Object.assign(window,{DC_SHARE,dcCounts,dcNeed,dcTally,dcStrip,dcPin,dcPinTop});
+Object.assign(window,{DC_SHARE,dcCounts,dcNeed,dcTally,dcStrip,dcPin,dcPinTop,dcScore,dcTop,dcTopHtml});
 (function(){const s=document.createElement('style');s.textContent=`
 .dcrowd{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12.5px}
 .dcrowd .dct b{margin:0 .3em 0 0;color:#fff;font-weight:800}
 .dcrowd .dct.z{opacity:.45}
 .dteam .dcrowd{margin:6px 0 2px;font-size:11.5px}
 body.tv .dcrowd{font-size:18px}
+.dctop .bbr{min-height:52px;padding-top:7px;padding-bottom:7px}.dctop .bbn{display:flex;flex-direction:column;gap:3px}.dctop .bbn b{font-weight:600}.dctop .bbn small{display:flex;align-items:center;gap:5px;font:600 12px/1.2 'Barlow',sans-serif;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dctop .bbn small .fgi{width:14px;height:14px;margin:0}
 .dcstrip{display:flex;align-items:stretch;gap:4px;margin:10px 0 0;flex-wrap:nowrap}
 .dcstrip .dcs{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:3px;padding:6px 0;background:rgba(0,0,0,.35);border-bottom:2px solid transparent;font:800 italic 16px/1 'BC',sans-serif}
 .dcstrip .dcs b{color:#fff}.dcstrip .dcs.z b{color:#6d6860}
