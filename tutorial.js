@@ -158,6 +158,12 @@ function tutVisited(k){const l=tutStore().vis;return Array.isArray(l)&&l.include
 function tutVisit(k){const l=Array.isArray(tutStore().vis)?tutStore().vis:[];if(!l.includes(k))tutPut({vis:l.concat(k)})}
 function tutPagesAll(){const l=tutStore().pg;return Array.isArray(l)?l:[]}
 function tutPagesLeft(seed){const e=tutPagesAll().find(x=>x[0]===seed);return e?e[1]:[]}
+/* v616: the walkthrough tabs each game has already opened. A walkthrough starts only on a tab's very first open in a game
+   (TUT_FIRST holds that tab for the length of the visit, so a sheet that's up when you arrive delays it without losing it). */
+let TUT_FIRST=null;
+function tutOpenAll(){const l=tutStore().op;return Array.isArray(l)?l:[]}
+function tutOpened(seed){const e=tutOpenAll().find(x=>x[0]===seed);return e?e[1]:[]}
+function tutOpenPut(seed,pages){tutPut({op:tutOpenAll().filter(x=>x[0]!==seed).slice(-29).concat([[seed,pages]])})}
 function tutPagesPut(seed,left){tutPut({pg:tutPagesAll().filter(x=>x[0]!==seed).slice(-29).concat([[seed,left]])})}
 
 /* ---------- the overlay ---------- */
@@ -221,7 +227,7 @@ function tutEnd(done){if(!TUT)return;const T=TUT;TUT=null;tutHide();
  /* a tab walkthrough leaves you on that tab; skipping it only skips that tab's */
  if(T.page){tutVisit(T.page);tutPagesPut(T.seed,tutPagesLeft(T.seed).filter(p=>p!==T.page));document.body.classList.remove('lock');
   if(typeof rf!=='undefined')rf=T.rf;if(typeof render==='function')render();return}
- if(T.track==='season'&&!T.ids)tutPagesPut(T.seed,done?TUT_PAGES.slice():[]);
+ if(T.track==='season'&&!T.ids)tutPagesPut(T.seed,done?TUT_PAGES.filter(p=>!tutOpened(T.seed).includes(p)):[]);
  if(T.track!=='tip'){const o={};o[T.track]=TUT_REV;if(T.track==='season'){if(tutStore().tips===undefined)o.tips=true;if(!T.ids)tutWeekMark(T.seed)}tutPut(o);document.body.classList.remove('lock');
   if(typeof rf!=='undefined')rf=T.rf;if(T.track==='season')tutVisit('home');
   if(T.track==='season'&&T.back==='menu'&&typeof go==='function'&&S&&S.phase==='season')go('menu')
@@ -258,7 +264,7 @@ function tutAuto(){/* v238: a draft-tour offer left unanswered (say, on auto-dra
  /* took the tour before: offer just the stops that changed since */
  if(st.season>0&&st.season<TUT_REV&&tab==='home'){const ids=TUT_STEPS.filter(s=>s.track==='season'&&!s.page&&s.since>st.season).map(s=>s.id);if(ids.length)return tutOffer('season',ids);tutPut({season:TUT_REV})}
  /* each tab's walkthrough, the first time you open it in this game */
- if(tutPagesLeft(S.seed).includes(tab))return tutStart('season',null,tab);
+ if(TUT_FIRST===tab&&tutPagesLeft(S.seed).includes(tab)){TUT_FIRST=null;return tutStart('season',null,tab)}
  if(!tutTipsOn())return;
  /* v186: players who took the long tour already saw what the new coach tips teach */
  if(st.season>0&&st.season<18&&!st.mig18){const seen=st.seen||{};TUT_STEPS.filter(s=>s.track==='tip'&&s.since===18).forEach(s=>seen[s.id]=TUT_REV);tutPut({seen,mig18:true});return}
@@ -404,6 +410,9 @@ function tutMenuCard(){if(!S)return '';const dr=S.phase==='draft',on=tutTipsOn()
  hookStep('render','tutorial: keep the spotlight placed',{after(){
   if(TUT){const st=TUT.steps[TUT.i];setTimeout(()=>{if(TUT&&TUT.steps[TUT.i]===st)tutPlace(tutFind(st))},40)}
   else setTimeout(()=>{try{tutAuto()}catch(e){}},420)}});
+ /* v616: note the first time each game opens a walkthrough tab; leaving a tab ends its first visit */
+ if(typeof go==='function'){hookStep('go','tutorial: first open of a tab',{before(ctx,t){try{if(!S||t===tab)return;TUT_FIRST=null;
+  if(S.phase==='season'&&TUT_PAGES.includes(t)){const o=tutOpened(S.seed);if(!o.includes(t)){tutOpenPut(S.seed,o.concat(t));TUT_FIRST=t}}}catch(e){}}})}
  if(typeof closeModal==='function'){hookStep('closeModal','tutorial.js',{after(ctx,out){try{xrIntroEnd()}catch(e){}return out}})}
  if(typeof segDetails==='function'){hookStep('segDetails','tutorial.js',{after(ctx,out){try{tutTip('t.editor')}catch(e){}return out}})}
  /* v532: the traits tip comes up the first time you open a wrestler's page (showW loads after this file, so watch openModal) */

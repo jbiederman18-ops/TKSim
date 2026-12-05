@@ -157,6 +157,13 @@ async def main(shots):
                     problems.append(f'the {page} walkthrough played twice in one game')
                 await pg.evaluate("TUT&&tutEnd(false);closeModal();go('home')")
 
+            # a walkthrough never starts on a tab the game has already opened, even if it's still queued
+            await pg.evaluate("TUT&&tutEnd(false);closeModal();go('home')"); await pg.wait_for_timeout(500)
+            await pg.evaluate("tutPagesPut(S.seed,['arcs']);tutOpenPut(S.seed,['arcs']);go('arcs')"); await pg.wait_for_timeout(1300)
+            if await pg.evaluate("!!(TUT&&TUT.page==='arcs')"):
+                problems.append('the Arcs walkthrough started on a tab the game had already opened')
+            await pg.evaluate("TUT&&tutEnd(false);closeModal();go('home')")
+
             # coach tips: match details, the PPV card and the results
             await pg.evaluate("go('book')"); await pg.evaluate('suggestFill()'); await pg.wait_for_timeout(300)
             await pg.evaluate("segDetails(S.card.p.map(s=>s.k+(s.d?'1':'')).lastIndexOf('match1'))")
@@ -276,7 +283,10 @@ async def main(shots):
             await pg.evaluate("TUT&&tutEnd(false);tutOfferClose();closeModal();tutPut({tips:true,seen:{},vis:[]});S.seed=S.seed+7;go('home')")
             await pg.wait_for_timeout(1200)
             await pg.evaluate("TUT&&tutEnd(false);closeModal();tutPut({vis:[],seen:{}});go('titles')")
-            await pg.wait_for_timeout(1400)
+            try:
+                await pg.wait_for_function("!!(TUT&&TUT.track==='tip'&&TUT.steps[0].id==='t.titles')", timeout=5000)
+            except Exception:
+                pass
             if await pg.evaluate("!(TUT&&TUT.track==='tip'&&TUT.steps[0].id==='t.titles')"):
                 problems.append('the Titles coach tip did not come up the first time the screen was opened')
             await pg.evaluate("TUT&&tutEnd(false);tutPut({seen:{}});go('home')")
