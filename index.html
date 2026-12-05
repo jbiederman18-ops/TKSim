@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v629';
+const APP_VERSION='v630';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -76,7 +76,7 @@ iquit:{n:'"I Quit"',g:'hard',b:{br:5,te:4,sh:2,pw:1},inj:1.6,f:9,c:15,hb:5,ppv:1
 lms:{n:'Last Man Standing',g:'hard',b:{br:7,pw:6,te:-1},inj:1.8,f:10,c:20,hb:4,ppv:1,d:'Keep them down for a ten count.'},
 texas:{n:'Texas Death Match',g:'hard',b:{br:8,pw:5,te:-1,fl:-1},inj:2,f:12,c:30,hb:5,ppv:1,mt:['singles'],d:'Falls count, then a ten count. A war of attrition.'},
 barbed:{n:'Barbed Wire Deathmatch',g:'hard',b:{br:9,pw:3,sh:1,fl:-3,te:-4},inj:2.5,f:14,c:50,hb:6,ppv:1,dare:1,d:'Barbed wire ropes and explosions. Only for blood feuds — and high injury risk.'},
-ladder:{n:'Ladder',g:'big',b:{fl:7,sh:2,te:-1,pw:-2},inj:2,f:8,c:25,hb:3,dare:1,d:'Climb the ladder to win. Flippy wrestlers and Daredevils steal the show.'},
+ladder:{n:'Ladder',g:'big',b:{fl:7,sh:2,te:-1,pw:-2},inj:2,f:8,c:15,hb:3,dare:1,d:'Climb the ladder to win. Flippy wrestlers and Daredevils steal the show.'},
 cage:{n:'Steel Cage',g:'big',b:{br:5,pw:5,fl:3},inj:1.8,f:8,c:30,hb:4,ppv:1,d:'Locked inside the steel. No escape, no interference.'},
 coffin:{n:'Coffin Match',g:'big',b:{pw:5,sh:5,br:3,te:-2},inj:1.5,f:8,c:40,hb:4,ppv:1,mt:['singles'],d:'Put your opponent in the coffin and close the lid. Pure theatre.'},
 anarchy:{n:'Anarchy in the Arena',g:'big',b:{br:6,sh:4,pw:3,fl:2,te:-2},inj:1.8,f:12,c:80,hb:5,ppv:1,mt:['trios','eight'],d:'Faction war from the moment the bell rings — the whole arena is the ring.'},
@@ -109,7 +109,7 @@ const AIQ={easy:{adj:-.15,smart:0,noise:20,ri:.2,prod:1.6,fa:.9,scout:.06,stip:.
 function aiq(b){return b&&(b!=='ai'||ON())?AIQ.normal:AIQ[(S&&S.diff)||'normal']||AIQ.normal}
 /* the toll of a gimmick match: rough and big stipulations cost more stamina and carry more injury risk, and every stipulation
    costs more money — the crowd bump is steady, so these are what stop you running one in every match */
-const STIP_TOLL={f:1.5,inj:1.3,c:3};  /* v410 */
+const STIP_TOLL={f:1.5,inj:1.3,c:2};  /* v410; v630: price ×3 -> ×2 (since v501 you can only book what's in the bank, so price no longer needs to be the brake) */
 Object.values(STIPS).forEach(v=>{if(v.g==='hard'||v.g==='big'){v.f=Math.round((v.f||0)*STIP_TOLL.f);v.inj=+(1+(v.inj-1)*STIP_TOLL.inj).toFixed(2)}if(v.c)v.c=Math.round(v.c*STIP_TOLL.c)});
 const STIP_COST=Object.fromEntries(Object.entries(STIPS).map(([k,v])=>[k,v.c||0]));
 const PPV_BILL=100,ALLIN_BILL=175;
