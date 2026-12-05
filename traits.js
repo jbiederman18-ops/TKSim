@@ -11,8 +11,8 @@
      each game. The rival and free agents pick for themselves. A coach can open the next slot early.
    w.st stays as hidden build data (durability, portraits, flavor scenes, undiscovered wrestlers' lean); it no longer shows. */
 const TR_TIERS=[70,85],TR_SLOTS=3,TR_HOLD=4,TR_DIP=3,TR_COACH_GAP=12,TR_SBMAX=8,TR_SBK=.6;
-/* v642: Beefy joins (meat slapping meat clicks; big men vs Violent brawlers or flyers work; a Beefy wrestler and a technician just get by). cas stays for old saves only. */
-const GRP_M={cas:{cas:3,tech:3,blood:-4,flip:4,chaos:5},tech:{tech:6,blood:4,flip:6,chaos:-4,beef:2},blood:{blood:6,flip:4,chaos:6,beef:6},flip:{flip:5,chaos:4,beef:5},chaos:{chaos:2,beef:3},beef:{beef:5}};
+/* v642: Beefy joins (meat slapping meat clicks; big men vs Violent brawlers or flyers work). v643: Beefy vs Technical clashes — big men are too inflexible for the holds. cas stays for old saves only. */
+const GRP_M={cas:{cas:3,tech:3,blood:-4,flip:4,chaos:5},tech:{tech:6,blood:4,flip:6,chaos:-4,beef:-4},blood:{blood:6,flip:4,chaos:6,beef:6},flip:{flip:5,chaos:4,beef:5},chaos:{chaos:2,beef:3},beef:{beef:5}};
 const GRP_UND=2;
 window.TR_TIERS=TR_TIERS;window.TR_HOLD=TR_HOLD;
 function grpPair(x,y){if(x==='und'||y==='und'||!x||!y)return GRP_UND;const a=GRP_M[x]&&GRP_M[x][y];return a!=null?a:(GRP_M[y]&&GRP_M[y][x]!=null?GRP_M[y][x]:GRP_UND)}
