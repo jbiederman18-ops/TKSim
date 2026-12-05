@@ -116,7 +116,6 @@ builds on a virtual clock, clicking through the game and comparing every element
 | `budget.js` | The budget: only buy what's in the bank, network advances (v501) |
 | `profile.js` | The wrestler profile sheet (v422) |
 | `friends.js` | Backstage friend groups (v361) |
-| `venues.js` | TV buildings / venue ladder (v364, v424) |
 | `prove.js` | "Prove them wrong" for undrafted signings (v365) |
 | `opps.js` | Opportunities booked on TV from the office door (v454) |
 | `draftcrowd.js` | Crowd tallies and crowd-aware picks in the draft (v443) |

@@ -20,14 +20,12 @@ function bgCommit(m,b){if(!m)return false;if(m.type==='mitb')return true;
 const bgHum=b=>b==='p'||(typeof ON==='function'&&ON());
 const bgMatch=sl=>sl&&sl.k==='match'&&sl.d&&(typeof validMatch!=='function'||validMatch(sl.d));
 const bgPrice=(m,b)=>stipPrice(stipKey(m),b);
-/* this week's building (TV weeks only) */
-function bgRent(b){try{return typeof venueRent==='function'?venueRent(b):0}catch(e){return 0}}
 function bgShow(){try{return curShow()}catch(e){return {ppv:false}}}
 /* production for the budget: what's set for this brand (the offline rival's own pick when it hasn't set one) */
 function bgProd(b,sh){try{const k=(S.prod&&S.prod[b]&&PROD[S.prod[b]])?S.prod[b]:prodOf(b,sh);return prodCost(k,sh,b)}catch(e){return 0}}
 /* what's spoken for tonight: stipulations (minus `skip`), production (unless noProd) and the building */
 function bgSpend(b,card,o){o=o||{};const sh=o.sh||bgShow();let s=0;(card||(S.card&&S.card[b])||[]).forEach(sl=>{if(bgMatch(sl)&&sl.d!==o.skip)s+=bgPrice(sl.d,b)});
- if(!o.noProd)s+=bgProd(b,sh);if(!o.noRent)s+=bgRent(b);return s}
+ if(!o.noProd)s+=bgProd(b,sh);return s}
 /* the offline rival keeps Blood & Guts money aside in the weeks before it */
 /* and it keeps a cushion of RIVAL_CUSHION of a week's payroll, so a bad week doesn't put it in the red */
 let RIVAL_CUSHION=.35;
@@ -35,9 +33,9 @@ function bgReserve(b){if(b!=='ai'||(typeof ON==='function'&&ON())||!S||S.phase!=
 /* this week's bills that a normal show won't cover (payroll and rehab bills beyond the TV deal and a 3½★ night's takings) stay in the bank */
 /* what a week usually brings in: the TV deal plus this brand's usual TV-night takings (tickets, merch, ads; a running average
    of its own shows, or the 3½★ estimate before it has any), minus arena & crew */
-function bgEarn(b){try{const g=S.bgG&&S.bgG[b];if(g==null)return weekEst(b)+bgRent(b);return Math.round(tvSigned(b)+g-opsCost(b))}catch(e){return 0}}
+function bgEarn(b){try{const g=S.bgG&&S.bgG[b];if(g==null)return weekEst(b);return Math.round(tvSigned(b)+g-opsCost(b))}catch(e){return 0}}
 /* what a roster can be paid from each week once the building is paid for (the offline rival signs and re-signs inside it) */
-function bgCap(b){return bgEarn(b)-bgRent(b)}
+function bgCap(b){return bgEarn(b)}
 function bgBills(b){try{if(!S||S.phase!=='season')return 0;return Math.max(0,Math.round(payroll(b)+(typeof medBill==='function'?medBill(b):0)-bgEarn(b)))}catch(e){return 0}}
 /* the offline rival makes room for a star it paid over budget for, or when payroll outgrows what it earns:
    its least valuable wrestler (not a champion, not the one it just kept) goes, while it has more than RIVAL_MIN */
@@ -79,14 +77,14 @@ if(typeof aiProd==='function'){hookStep('aiProd','budget.js',{after(ctx,k,b,show
 /* ---- the show: a last check before the bell, then the network covers whatever a commitment left the bank short ---- */
 function bgCommitCost(b){return ((S.card&&S.card[b])||[]).filter(sl=>bgMatch(sl)&&bgCommit(sl.d,b)).reduce((a,sl)=>a+bgPrice(sl.d,b),0)}
 hookStep('airPair','budget: trim what the bank can\'t cover',{before(ctx){const pre=ctx.pre={};const bl=ctx.bl=typeof brands==='function'?brands():['p','ai'];S.bgcc={};
- try{bl.forEach(b=>{if(!S.card||!S.card[b]||!S.money||S.money[b]==null)return;const dr=bgTrim(b,S.card[b],{noRent:true});if(dr.length)pre[b]=dr;const c=bgCommitCost(b);if(c)S.bgcc[b]=c})}catch(e){console.warn('budget show',e)}},
+ try{bl.forEach(b=>{if(!S.card||!S.card[b]||!S.money||S.money[b]==null)return;const dr=bgTrim(b,S.card[b],{});if(dr.length)pre[b]=dr;const c=bgCommitCost(b);if(c)S.bgcc[b]=c})}catch(e){console.warn('budget show',e)}},
  after(ctx,out){const pre=ctx.pre,bl=ctx.bl;
  try{if(out&&out.cash&&!out.ppv)bl.forEach(b=>{const c=out.cash[b];if(!c||c.tix==null)return;const g=(c.tix||0)+(c.merch||0)+(c.ad||0);S.bgG=S.bgG||{};S.bgG[b]=S.bgG[b]==null?g:Math.round(S.bgG[b]*.75+g*.25)})}catch(e){}
  try{bl.forEach(b=>{if(pre[b]&&bgHum(b)&&out&&out.notes)out.notes.push(`${typeof ON==='function'&&ON()?nameOf(b)+': ':''}💸 Not enough in the bank for everything on the card: ${pre[b].join(', ')} ${pre[b].length>1?'were':'was'} dropped before the show.`)})}catch(e){}}});
 
 /* ---- paying the network back, out of the TV deal, never into the red ---- */
 /* the week's bills, the way endWeek settles them, to see whether a commitment would leave the bank short */
-function bgWeekNet(b){try{return tvSigned(b)-payroll(b)-opsCost(b)-(typeof medBill==='function'?medBill(b):0)-bgRent(b)}catch(e){return 0}}
+function bgWeekNet(b){try{return tvSigned(b)-payroll(b)-opsCost(b)-(typeof medBill==='function'?medBill(b):0)}catch(e){return 0}}
 hookStep('endWeek','budget: network advances',{before(ctx){const adv=ctx.adv={};
  try{const cc=S.bgcc||{};Object.keys(cc).forEach(b=>{if(!S.money||S.money[b]==null)return;const end=(S.money[b]||0)+bgWeekNet(b);const short=Math.min(cc[b],Math.max(0,-end));
   if(short>0){S.money[b]+=short;S.adv=S.adv||{};S.adv[b]=(S.adv[b]||0)+short;adv[b]=short}});delete S.bgcc}catch(e){console.warn('advance',e)}},
@@ -116,5 +114,3 @@ if(typeof crisisChoose==='function'){hookStep('crisisChoose','budget.js',{around
 if(typeof fgAnswer==='function'){hookStep('fgAnswer','budget.js',{around(fa,...args){let [i]=args;try{const x=fgVisit();if(x&&i===0){const c=x.v.d<0?fgCost(x.F,x.A):15;if((S.money.p||0)<c){toast('Not enough in the bank for that.');return ''}}}catch(e){}return fa.apply(this,args)}})}
 if(typeof openFg==='function'){hookStep('openFg','budget.js',{after(ctx,r){try{const x=fgVisit();if(x){const c=x.v.d<0?fgCost(x.F,x.A):15;if((S.money.p||0)<c){const el=document.querySelector('[onclick="fgPick(0)"]');if(el){el.disabled=true;el.style.opacity='.45';const n=document.createElement('div');n.className='muted tiny';n.textContent=`Not enough in the bank (${money(S.money.p||0)}).`;el.appendChild(n)}}}}catch(e){}return r}})}
 
-/* ---- tonight's building comes out of the same money ---- */
-if(typeof venuePick==='function'){hookStep('venuePick','budget.js',{around(vp,...args){let [b,k]=args;try{const V=BLDG.find(v=>v.k===k);if(V&&V.rent&&bgHum(b)&&venOf(b).k!==k&&V.rent>bgLeft(b,null,{noRent:true}))return 'money'}catch(e){}return vp.apply(this,args)}})}
