@@ -283,10 +283,12 @@ async def main(shots):
             await pg.evaluate("TUT&&tutEnd(false);tutOfferClose();closeModal();tutPut({tips:true,seen:{},vis:[]});S.seed=S.seed+7;go('home')")
             await pg.wait_for_timeout(1200)
             await pg.evaluate("TUT&&tutEnd(false);closeModal();tutPut({vis:[],seen:{}});go('titles')")
-            try:
-                await pg.wait_for_function("!!(TUT&&TUT.track==='tip'&&TUT.steps[0].id==='t.titles')", timeout=5000)
-            except Exception:
-                pass
+            # office visitors can be waiting in this stand-in game and hold the tip back: put their sheet away and look again
+            for _ in range(8):
+                if await pg.evaluate("!!(TUT&&TUT.track==='tip'&&TUT.steps[0].id==='t.titles')"):
+                    break
+                await pg.evaluate("document.getElementById('modal').classList.add('hidden');render()")
+                await pg.wait_for_timeout(900)
             if await pg.evaluate("!(TUT&&TUT.track==='tip'&&TUT.steps[0].id==='t.titles')"):
                 problems.append('the Titles coach tip did not come up the first time the screen was opened')
             await pg.evaluate("TUT&&tutEnd(false);tutPut({seen:{}});go('home')")
