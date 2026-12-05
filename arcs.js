@@ -917,7 +917,7 @@ window.ARC_CAST=ARC_CAST;
    time, booked well: the best legal promo type or the plan's best opponent for each stop, one try a week, with the payoff's
    week held back. It assumes rested wrestlers in an ordinary mood and no crowd chant, so offers don't flicker week to week.
    An arc (or a partner choice) under ARC_ODDS_MIN isn't offered. Running arcs are never touched. ---- */
-let ARC_ODDS_MIN=.6;
+let ARC_ODDS_MIN=.85;/* v631: was .6 — the price buys a story you can finish */
 const ARC_OC=new Map();
 /* the stars a promo can land, with chances. The opening sets which calls can come up, so each opening is weighed the way
    openScene picks it and its three calls the way dealChoices fills them (one off the scene's hook, one for their side,
@@ -955,7 +955,9 @@ const aCopy=a=>{const o=Object.assign({},a);for(const k in o)if(Array.isArray(o[
 function aOddsSegs(a,sp){const out=[];const have=id=>{const w=aW(id);return !!(w&&!w.retd)};
  if(sp.kind==='promo'){if(!have(sp.a)||sp.b&&!have(sp.b))return out;const A=aW(sp.a);
   Object.keys(PT).forEach(t=>{const P=PT[t];if(t!==sp.type&&(P.turn||P.champ&&!titlesOf(A.id).length||t==='vignette'&&sp.b))return;if(P.b==='req'&&!sp.b)return;
-   const p={type:t,a:sp.a,b:sp.b||null};const s=aSegPromo(p);s.ppv=false;out.push({s,p})});return out}
+   const p={type:t,a:sp.a,b:sp.b||null};const s=aSegPromo(p);s.ppv=false;out.push({s,p});
+   /* v631: a promo alone can be cut with a helper beside them, either one leading */
+   if(!sp.b&&P.b!=='req'&&!P.champ&&t!=='turn')aMates(sp.a).filter(have).filter(id=>id!==a.b&&id!==a.c).map(aW).sort((x,y)=>y.mic-x.mic).slice(0,2).forEach(H=>[[sp.a,H.id],[H.id,sp.a]].forEach(([x,y])=>{const q={type:t,a:x,b:y};const s2=aSegPromo(q);s2.ppv=false;out.push({s:s2,p:q})}))});return out}
  const core=sp.vs2?sp.vs2.flat():sp.vs?sp.vs.slice():(sp.side||[]).slice();if(!core.length||!core.every(have))return out;
  const stip=sp.stip||'std';const shapes=[];
  if(sp.vs2)shapes.push(sp.vs2.map(x=>x.slice()));else if(sp.vs)shapes.push([[sp.vs[0]],[sp.vs[1]]]);
@@ -973,9 +975,10 @@ function aOddsSegs(a,sp){const out=[];const have=id=>{const w=aW(id);return !!(w
 function aStopOdds(D,a,i){const A=aW(a.a);let plan=null;try{plan=D.plan(a,'build')}catch(e){}if(!plan||!plan.length)return {p:1,a,blind:1};
  const need=aMinAt(D,i)-aEase(A);const rf=aRiseF(A);
  const eng=[];plan.forEach(sp=>aOddsSegs(a,sp).forEach(c=>eng.push(c)));if(!eng.length)return {p:1,a,blind:1};
- const rate=(list,strict)=>{let best=null;const one=c=>{let after=aCopy(a);if(strict){let ok=false;try{ok=!!D.step(c.s,after)}catch(e){}if(!ok)return}
+ const rate=(list,strict)=>{let best=null;const one=c=>{let after=aCopy(a);if(strict){const r=aStepRun(D,c.s,a);if(!r.t)return;after=r.c}
    const bon=i&&!(a.b&&D.bstep!==0&&!c.s.ids.includes(a.b))?ARC_BUILD*i*(1+rf):0;
-   const p=c.p?(d=>d?aAtLeast(d,need-bon):null)(aPromoDist(c.p)):aMatchP(c.m,c.ctx,need-bon);if(p==null)return;if(!best||p>best.p)best={p,a:after}};for(const c of list){one(c);if(best&&best.p>=.97)break}return best};
+   const pb=c.p?aPBFor(a,c.p):null;const nd=pb!=null?Math.min(need,pb):need;
+   const p=c.p?(d=>d?aAtLeast(d,nd-bon):null)(aPromoDist(c.p)):aMatchP(c.m,c.ctx,need-bon);if(p==null)return;if(!best||p>best.p)best={p,a:after}};for(const c of list){one(c);if(best&&best.p>=.97)break}return best};
  /* some stops need a run of segments to pass their own test; those are rated on the plan's segments */
  return rate(eng,true)||rate(eng,false)||{p:1,a,blind:1}}
 function arcOddsOf(k,id,o){const A=aW(id);if(!A)return {odds:0,stops:[]};const v=aVarOf(k);const sl=arcStoryPick(k,id,v,o.b);const SL=sl&&(ARC_STORY[k]||[]).find(x=>x.id===sl);
@@ -991,7 +994,35 @@ function arcOdds(k,id,o){const A=aW(id);if(!A)return 0;const sig=x=>{const w=x&&
  if(ARC_OC.has(key))return ARC_OC.get(key);let v=1;try{v=arcOddsOf(k,id,o).odds}catch(e){console.warn('arc odds',k,e)}
  if(ARC_OC.size>6000)ARC_OC.clear();ARC_OC.set(key,v);return v}
 const aOddsOk=(k,id,o)=>!ARC_ODDS_MIN||arcOdds(k,id,o)>=ARC_ODDS_MIN-1e-9;
-window.arcOdds=arcOdds;window.__arcOdds={of:arcOddsOf,promo:aPromoDist,match:aMatchP,set:v=>{ARC_ODDS_MIN=v;ARC_OC.clear();AP_C.clear()}};
+window.arcOdds=arcOdds;window.__arcOdds={of:arcOddsOf,promo:aPromoDist,match:aMatchP,set:v=>{ARC_ODDS_MIN=v;ARC_OC.clear();AP_C.clear()},get min(){return ARC_ODDS_MIN}};
+/* ---- v631: promo stops by their own standard, helpers on the mic, and growing along the way ----
+   A promo stop's bar is the lower of the stop's own bar and the wrestler's personal mark: the stars their usual promo of that
+   type lands (worked out like the odds above, at the Mic they started the arc with), plus ARC_PBSTR (0: a solid night by their own standard). Promo types that need a
+   second person are judged with that person. A promo stop that wants them alone also counts when a tag partner, faction-mate
+   or known friend stands with them (aStepRun): the helper's Mic lifts the promo, and the bar stays the wrestler's own.
+   Every stop that counts grows the skill it used (ARC_STEPG × the usual training gain: Mic for a promo, In-ring for a match). */
+const ARC_PBSTR=0,ARC_STEPG=2.5;
+function aPB(A,t,mic,b){if(!A||!SCENES[t]||!PT[t])return null;const req=PT[t].b==='req';if(req&&!b)return null;const m0=A.mic;if(mic!=null)A.mic=mic;let d=null;
+ try{d=aPromoDist({type:t,a:A.id,b:req?b:null})}catch(e){d=null}finally{A.mic=m0}if(!d||!d.length)return null;
+ const tw=d.reduce((x,e)=>x+e[1],0);return Math.round((d.reduce((x,e)=>x+e[0]*e[1],0)/tw+ARC_PBSTR)*4)/4}
+/* the bar for a promo segment p in arc a (its own mark, or null when the stop's bar is the lower) */
+function aPBFor(a,p){const A=aW(a.a);if(!A||!p||p.kind&&p.kind!=='promo')return null;const o=p.a===a.a?p.b:p.a;if(p.a!==a.a&&p.b!==a.a)return null;
+ const m=a.m0!=null?a.m0:A.mic-(a.gm||0);return aPB(A,p.type,m,o)}
+const aHelper=(a,id)=>!!id&&id!==a.a&&id!==a.b&&id!==a.c&&aMates(a.a).includes(id);
+/* a build stop's test, on a copy of the arc: {t: it counts, c: the arc as it stands after, help: who stood with them} */
+function aStepRun(D,s,a){const cp=()=>{const c=Object.assign({},a);for(const k in c)if(Array.isArray(c[k]))c[k]=c[k].slice();return c};
+ let c=cp(),t=false;try{t=!!D.step(s,c)}catch(e){t=false}if(t)return {t,c};
+ const o=s.kind==='promo'&&s.b&&s.ids.includes(a.a)?(s.a===a.a?s.b:s.a):null;
+ if(o&&aHelper(a,o)){const c2=cp();let t2=false;try{t2=!!D.step(Object.assign({},s,{a:a.a,b:null,ids:[a.a],sides:[[a.a]]}),c2)}catch(e){t2=false}if(t2)return {t:true,c:c2,help:o}}
+ return {t,c}}
+/* the bar a stop shows: {bar} or, when it takes a promo or a match, {bar, pb: the promo's own mark} */
+function aBar(D,o,i){const A=aW(o.a);const fx=aMinAt(D,i)-aEase(A);let pl=null;try{pl=D.plan(Object.assign({},o,{have:i,st:(o.st||[]).slice(),stage:'build'}),'build')}catch(e){pl=null}
+ const pr=(pl||[]).filter(sp=>sp.kind==='promo');if(!pr.length)return {bar:fx};const pb=Math.min(...pr.map(sp=>{const v=aPBFor(o,sp);return v==null?fx:v}));
+ if(pb>=fx)return {bar:fx};return pr.length===pl.length?{bar:pb}:{bar:fx,pb}}
+const aBarTxt=(D,o,i,f)=>{const b=aBar(D,o,i);return f(b.bar)+(b.pb!=null?` (a promo: ${b.pb}★+)`:'')};
+/* the stop's words with its real bar: a bar written into the words is swapped for it, otherwise it's added in format f */
+function aStopWords(o,D,i,f){const w=arcWords(o,aBuildAt(D,i));if(D.offShow)return w;const RX=/(\d)([¼½¾]?)★\+/;if(RX.test(w))return w.replace(RX,()=>aBarTxt(D,o,i,v=>v+'★+'));return w+aBarTxt(D,o,i,f)}
+window.aStopWords=aStopWords;
 function arcCastList(A,k,role,ex,base){const R=(ARC_CAST[k]||{})[role];if(!R)return [];const l=aRoster([A.id].concat(ex||[])).filter(w=>!arcIn(w.id)&&R.f(A,w)&&(role!=='b'||!!arcStoryPick(k,A.id,null,w.id))).sort((x,y)=>R.r(A,y)-R.r(A,x));
  /* a first choice with a second still to come is judged when the pair is known (arcCard) */
  if(!base||role==='b'&&(ARC_CAST[k]||{}).c)return l.slice(0,6);const out=[];for(const w of l){if(out.length>=6)break;let o=Object.assign({},base,{[role]:w.id});const D=ARCS[k];if(D.recast)try{o=D.recast(A,o)||o}catch(e){}if(aOddsOk(k,A.id,o))out.push(w)}return out}
@@ -1039,7 +1070,7 @@ function arcGain(D,A,a){if(aStar(A)&&D.lane!=='star')return 'A bigger payoff, po
 function arcStart(id,i,cast){if(typeof mpLocked==='function'&&mpLocked())return;const why=arcCanStart(id);if(why)return toast(why);const l=arcOffer(id);let o=typeof i==='number'?l[i]:l.find(x=>x.k===i);if(!o)return;const D=aDK(o.k);
  if(cast){const A0=aW(id);o=Object.assign({},o);['b','c'].forEach(r=>{if(cast[r]&&arcCastList(A0,o.k,r,r==='c'?[cast.b||o.b]:[],Object.assign({},o,r==='c'?{b:cast.b||o.b}:{})).some(w=>w.id===cast[r]))o[r]=cast[r]});if(o.b&&o.c&&o.b===o.c)return toast('Pick two different people.');if(D.recast)try{o=D.recast(A0,o)||o}catch(e){}if(!aOddsOk(o.k,id,o))return toast('That pairing is too much of a long shot. Pick someone else.')}
  const c=aCost(o.k,id,o);if(S.money.p<c)return toast(`This arc costs ${money(c)} up front.`);S.money.p-=c;const A=aW(id);A.arcN=(A.arcN||0)+1;
- const sl0=arcStoryPick(o.k,id,aVarOf(o.k),o.b);const SL0=sl0&&(ARC_STORY[o.k]||[]).find(x=>x.id===sl0);const DR=SL0&&SL0.road?aDK(o.k,null,sl0):D;const need=DR.need2?DR.need2({a:id,g:o.g}):DR.need;const a=Object.assign({rd:SL0&&SL0.road?1:0,id:'a'+Date.now().toString(36)+Math.floor(Math.random()*999),a:id,start:AW(),end:AW()+need+ARC_SLACK,have:0,need,st:[],stage:'build',star:aStar(A)?1:0,cost:c,v:aVarOf(o.k),al0:A.al,fit:arcFitOf(A)===o.k?1:0},o);
+ const sl0=arcStoryPick(o.k,id,aVarOf(o.k),o.b);const SL0=sl0&&(ARC_STORY[o.k]||[]).find(x=>x.id===sl0);const DR=SL0&&SL0.road?aDK(o.k,null,sl0):D;const need=DR.need2?DR.need2({a:id,g:o.g}):DR.need;const a=Object.assign({rd:SL0&&SL0.road?1:0,id:'a'+Date.now().toString(36)+Math.floor(Math.random()*999),a:id,m0:Math.round(A.mic),start:AW(),end:AW()+need+ARC_SLACK,have:0,need,st:[],stage:'build',star:aStar(A)?1:0,cost:c,v:aVarOf(o.k),al0:A.al,fit:arcFitOf(A)===o.k?1:0},o);
  a.sl=arcStoryPick(o.k,id,a.v,a.b);if(!a.sl){S.money.p+=c;A.arcN--;return toast('No storyline fits that pairing.')}try{if(D.setup)D.setup(a,A)}catch(e){console.warn('arc setup',e)}try{const SLx=arcStoryOf(a);if(SLx&&SLx.setup)SLx.setup(a,A)}catch(e){console.warn('arc story setup',e)}a.end=aPPVEnd(aD(a),a.end);arcList().push(a);if(S.arcHand)delete S.arcHand[id];S.arcUsed=S.arcUsed||{};(S.arcUsed[S.season]=S.arcUsed[S.season]||[]).push(o.k);S.arcUsedW=S.arcUsedW||{};{const u=S.arcUsedW[S.season]=S.arcUsedW[S.season]||{};(u[id]=u[id]||[]).push(o.k)}newsP(`📖 ${arcHead(a)||arcLine(a,'start')} (${D.n})`);save();render();arcOpen(id)}
 window.arcStart=arcStart;
 function arcDrop(id){const a=arcOf(id);if(!a)return;if(!confirm(`Drop ${aW(id).name}'s ${aD(a).n} arc? ${aPr(aW(id),"They'll")} be let down.`))return;arcFail(a,[]);S.arcs=arcList().filter(x=>x!==a);save();render();arcOpen(id)}
@@ -1073,20 +1104,24 @@ window.arcPost=function(ap,stars,notes){if(!ap||!ap.seg)return false;const s=ap.
   if((s.arcPay||[]).includes(a)){a.st.push(stars);landed=true;arcFinish(a,s,stars,notes);return}
   if(a.stage!=='build'||!s.ids.includes(a.a)&&!(a.b&&s.ids.includes(a.b)))return;
   /* v478: an arc moves one stop a week; a second qualifying segment the same night says so instead of vanishing */
-  if(a.lastStep===AW()){if(a.have<a.need){const c=Object.assign({},a);for(const k in c)if(Array.isArray(c[k]))c[k]=c[k].slice();let t=false;try{t=!!D.step(s,c)}catch(e){}
+  if(a.lastStep===AW()){if(a.have<a.need){const t=aStepRun(D,s,a).t;
     if(t)notes.push(`📖 ${aW(a.a).name} · ${D.n}: already moved a stop this week. Arcs take one stop a week, so book this again next week.`)}return}
-  const mn=aMinAt(D,a.have)-aEase(aW(a.a));const h0=a.have;let t=false,hit=false;
+  const A=aW(a.a);if(a.m0==null)a.m0=Math.round(A.mic-(a.gm||0));
+  let mn=aMinAt(D,a.have)-aEase(A);const h0=a.have;let t=false,hit=false,help=null;
+  if(s.kind==='promo'){const pb=aPBFor(a,s);if(pb!=null&&pb<mn)mn=pb}
   /* v478: the stop's test runs on a copy. It's kept when the stop counts, or when the test failed (some stops reset on a
      loss/win); a segment that was the right booking but fell under the star bar leaves the arc exactly as it was */
-  {const c=Object.assign({},a);for(const k in c)if(Array.isArray(c[k]))c[k]=c[k].slice();try{t=!!D.step(s,c)}catch(e){t=false}hit=t&&stars>=mn;if(hit||!t)Object.assign(a,c)}
+  {const r=aStepRun(D,s,a);t=r.t;help=r.help||null;hit=t&&stars>=mn;if(hit||!t)Object.assign(a,r.c)}
   if(t&&!hit){const nt=`📖 ${aW(a.a).name} · ${D.n}: the right segment, but ${stars.toFixed(2).replace(/\.?0+$/,'')}★ didn't reach the ${mn}★ this stop needs, so it doesn't count yet.`;notes.push(nt)}
   if((hit||!t)&&a.have<h0)notes.push(`📖 ${aW(a.a).name} · ${D.n}: the run was broken, so it starts over.`);
   if(hit){a.have++;a.st.push(stars);a.lastStep=AW();{const o=sOpps(s,a.a).find(id=>id!==a.b);if(o)(a.so=a.so||[]).push(o)}/* v490: who each stop was against, for the payoff reel */if(D.heatStep&&a.b)try{bumpHeat(a.a,a.b,D.heatStep,[],`${D.n}: the story builds`)}catch(e){}const lab=D.tell&&D.tell[Math.min(a.have-1,D.tell.length-1)];
-   const nt=`📖 ${aW(a.a).name} · ${D.n}: ${lab?lab+' — ':''}step ${a.have} of ${a.need}.${a.have>=a.need&&(!D.ok||D.ok(a))?' The payoff is next.':''}`;notes.push(nt);
+   /* v631: the stop grows the skill it used */
+   let gt='';if(A.own==='p'&&!a.star&&D.lane!=='star'){const pr=s.kind==='promo';const v0=pr?A.mic:A.ring;const g=trainGain(v0,pr?1:0)*ARC_STEPG;if(pr)addM(A,g);else addR(A,g);const d=Math.round(((pr?A.mic:A.ring)-v0)*10)/10;if(d>0){a[pr?'gm':'gr']=(a[pr?'gm':'gr']||0)+d;gt=` ${pr?'Mic':'In-ring'} +${d}.`}}
+   const nt=`📖 ${A.name} · ${D.n}: ${lab?lab+' — ':''}step ${a.have} of ${a.need}${help&&aW(help)?`, with ${aW(help).name} beside ${aPr(A,'them')}`:''}.${gt}${a.have>=a.need&&(!D.ok||D.ok(a))?' The payoff is next.':''}`;notes.push(nt);
    arcEvPut(nt,{aid:a.id,a:a.a,n:D.n,i:D.i,lab:lab||'',have:a.have,need:a.need,what:arcEvWhat(arcWords(a,aBuildAt(D,a.have-1))),head:arcHead(a)||'',next:a.have>=a.need?'pay':''});
    if(a.have>=a.need&&(!D.ok||D.ok(a))){a.stage='pay';a.payFrom=AW()+1}}});
  S.arcs=arcList().filter(a=>!a.done);return landed};
-function arcFinish(a,s,stars,notes){const D=aD(a);const A=aW(a.a);if(a.k==='haircut'&&A)A.wig=1;const c0=A?{r:Math.round(A.ring),m:Math.round(A.mic),p:Math.round(A.pop),rb:!!A.rbDue}:null;let celBrk=0,celBrkA=0,celFans=0;const q=a.st.reduce((x,y)=>x+y,0)/a.st.length;a.q=q>=ARC_GREAT-aEase(A)?'great':'good';a.done=1;
+function arcFinish(a,s,stars,notes){const D=aD(a);const A=aW(a.a);if(a.k==='haircut'&&A)A.wig=1;const c0=A?{r:Math.round(A.ring-(a.gr||0)),m:Math.round(A.mic-(a.gm||0)),p:Math.round(A.pop),rb:!!A.rbDue}:null;/* v631: the climb includes what the stops grew */let celBrk=0,celBrkA=0,celFans=0;const q=a.st.reduce((x,y)=>x+y,0)/a.st.length;a.q=q>=ARC_GREAT-aEase(A)?'great':'good';a.done=1;
  try{if(D.also)D.also(a,s,notes)}catch(e){console.warn('arc payoff',e)}
  try{const SL=arcStoryOf(a);if(SL&&SL.choice){if(!a.choice){const wa=s.win.includes(a.a);const o=SL.choice.find(o=>o.win&&(o.win==='a')===wa)||SL.choice[Math.floor(seeded((S.seed||'')+'|ch|'+a.id)()*SL.choice.length)];a.choice=o.k}const o=SL.choice.find(o=>o.k===a.choice);if(o&&o.fx)o.fx(a,s,notes)}if(SL&&SL.after)SL.after(a,s,notes)}catch(e){console.warn('arc storyline',e)}
  const RW=ARC_BUILDS_B[a.k]&&a.b&&aW(a.b)?aW(a.b):A;const rf=RW&&RW.own==='p'&&!(RW===A&&(a.star||D.lane==='star'))?aRiseF(RW):0;const rp0=RW?(RW.pop||0):0;
@@ -1329,7 +1364,7 @@ window.arcBook=function(id){if(typeof mpLocked==='function'&&mpLocked())return;c
 
 /* ---- the progress display ---- */
 function arcNow(a){const D=aD(a);const o=a;if(a.stage==='pay')return AW()<(a.payFrom||0)?'Payoff next week':`Payoff: ${arcWords(o,D.payoff)}`;
- const lab=D.tell&&D.tell[Math.min(a.have,D.tell.length-1)];const bt=aBuildAt(D,a.have),mn=aMinAt(D,a.have)-aEase(aW(a.a));return `${lab?lab+' · ':''}Next: ${arcWords(o,bt)}${!/★/.test(bt)?` (${mn}★+)`:''}`}
+ const lab=D.tell&&D.tell[Math.min(a.have,D.tell.length-1)];return `${lab?lab+' · ':''}Next: ${aStopWords(o,D,a.have,v=>` (${v}★+)`)}`}
 function arcLeft(a){const l=a.end-AW()+1;return l<=1?'<b class="bad">Last week</b>':`${l} weeks left`}
 /* ---- v433: how arcs look. The storyline leads; the stops are a track you can read at a glance; tapping an arc opens
    the road (every stop, the payoff) and the reward. Arcs have their own tab. ---- */
@@ -1342,7 +1377,7 @@ function arcTrack(n,have,stage,done){let h='<div class="atrk">';for(let i=0;i<n;
  return h+`<i class="arcl ${have>=n?'on':''}"></i><b class="atp ${done?'on':stage==='pay'?'now':''}">★</b></div>`}
 /* the vertical road on an arc's own screen */
 function arcRoad(D,o,n,have,stage,payTxt,wid){let h='<div class="aroad">';const ez=aEase(aW(wid||(o&&o.a)));for(let i=0;i<n;i++){const on=i<have,now=stage==='build'&&i===have;const nm=aStopName(D,i);
-  h+=`<div class="ars ${on?'on':now?'now':''}"><b class="arn"><span>${on?'✓':i+1}</span></b><div class="art"><div class="arh">Stop ${i+1}${nm?` · ${esc(nm)}`:''}${now?' <em>Next</em>':''}</div><div class="ard">${esc(arcWords(o,aBuildAt(D,i)))}${!/★/.test(aBuildAt(D,i))?` · ${aMinAt(D,i)-ez}★ or better`:''}</div></div></div>`}
+  h+=`<div class="ars ${on?'on':now?'now':''}"><b class="arn"><span>${on?'✓':i+1}</span></b><div class="art"><div class="arh">Stop ${i+1}${nm?` · ${esc(nm)}`:''}${now?' <em>Next</em>':''}</div><div class="ard">${esc(aStopWords(o,D,i,v=>` · ${v}★ or better`))}</div></div></div>`}
  return h+`<div class="ars pay ${stage==='pay'?'now':''}"><b class="arn"><span>★</span></b><div class="art"><div class="arh">The payoff${stage==='pay'?' <em>Next</em>':''}</div><div class="ard">${esc(payTxt)}</div></div></div></div>`}
 /* the reward as tags */
 function arcReward(D,A,o){const t=arcGain(D,A,o);const l=[].concat(...t.split(/,\s*(?:and\s+)?|;\s*/).map(x=>x.split(/\s+and\s+(?=[a-z])/))).map(x=>x.trim()).filter(Boolean);
@@ -1612,7 +1647,7 @@ if(typeof attnItems==='function'){hookStep('attnItems','arcs.js',{around(_ai,...
  arcList().filter(a=>aMine(a.a)&&!a.done).forEach(a=>{const D=aD(a);const A=aW(a.a);if(A.inj)return;const pay=a.stage==='pay'&&AW()>=(a.payFrom||0);if(a.stage==='pay'&&!pay)return;
   const left=a.end-AW()+1;const ids=[a.a,a.b,a.c].filter(Boolean);
   const on=c.some(sl=>sl&&sl.d&&(sl.k==='match'?sl.d.sides.flat().includes(a.a):sl.k==='promo'&&(sl.d.a===a.a||sl.d.b===a.a)));
-  out.push({id:'arc'+a.id,g:left<=1?'must':'chance',i:D.i,h:`${A.name} · ${D.n}: ${pay?'the payoff':`step ${a.have+1} of ${a.need}`}`,d:`${arcWords(a,pay?D.payoff:aBuildAt(D,a.have))}${!pay&&!/★/.test(aBuildAt(D,a.have))?` (${aMinAt(D,a.have)-aEase(A)}★+)`:''}. ${left<=1?`Last week — miss it and ${aPr(A,"they're")} let down.`:`${left} weeks left.`}`,
+  out.push({id:'arc'+a.id,g:left<=1?'must':'chance',i:D.i,h:`${A.name} · ${D.n}: ${pay?'the payoff':`step ${a.have+1} of ${a.need}`}`,d:`${pay?arcWords(a,D.payoff):aStopWords(a,D,a.have,v=>` (${v}★+)`)}. ${left<=1?`Last week — miss it and ${aPr(A,"they're")} let down.`:`${left} weeks left.`}`,
    s:D.offShow&&!pay?(on?['w',`On the card: the groundswell needs ${aPr(A,'them')} off it`]:['ok','Kept off the show']):on?['ok','On the card']:[left<=1?'b':'w','Not on the card'],a:on||D.offShow&&!pay?null:['Book it',`arcBook('${a.a}')`,left<=1?1:0],gate:false,who:ids,where:`📖 ${aPr(A,'Their')} arc`,
    chip:i=>{const d=c[i]&&c[i].d;if(!d)return null;const ws=c[i].k==='match'?d.sides.flat():[d.a,d.b];return ws.includes(a.a)?['ok',pay?`${D.n}: the payoff`:`${D.n}: step ${a.have+1}`]:null}})})}catch(e){console.warn('arc checklist',e)}return out}});window.attnItems=attnItems}
 
