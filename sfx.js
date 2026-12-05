@@ -115,6 +115,10 @@ const SND={
  boo:t=>{crowd(t,2.4,.4,.25,{claps:0,whistles:0,pitch:.62})},
  /* solo reveal */
  tug:t=>{noise(t,.5,'bandpass',260,6,.35,.08,180);osc(t,70,.45,'sine',.18,55)},
+ /* v623: an arc pays off — the fanfare over applause, a rising note per point, the breakthrough hit and cheer */
+ arcfan:t=>{[0,.16,.32].forEach(d=>{osc(t+d,N.G4,.14,'sawtooth',.05);osc(t+d,N.G4,.14,'triangle',.09)});chord(t+.48,[N.C5,N.E5,N.G5],.75,'sawtooth',.045);chord(t+.48,[N.C5,N.E5,N.G5],.75,'triangle',.08);osc(t+1.25,N.D5,.18,'triangle',.1);osc(t+1.45,N.E5,.18,'triangle',.1);chord(t+1.65,[N.C5,N.G5,N.C6],1.3,'sawtooth',.045);chord(t+1.65,[N.C5,N.E5,N.G5,N.C6],1.3,'triangle',.09);crowd(t+.3,3.2,.34,.3,{claps:14})},
+ arctick:(t,i)=>{osc(t,660+(i||0)*70,.14,'triangle',.12)},
+ arcbreak:t=>{chord(t,[N.C5,N.E5,N.G5,N.C6],.6,'triangle',.1,.07);thud(t,60,.5,.6);crowd(t+.05,3,.5,.08,{claps:18,whistles:3})},
  winner:t=>{chord(t,[N.G4,N.C5,N.E5],.25,'triangle',.12,.08);chord(t+.32,[N.C5,N.E5,N.G5,N.C6],1.3,'triangle',.11);chord(t+.32,[N.C5,N.G5],1.3,'sawtooth',.04)},
  /* menus */
  tap:t=>{osc(t,1900,.03,'sine',.08);noise(t,.012,'highpass',4000,1,.06)},
