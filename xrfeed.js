@@ -647,8 +647,24 @@ function xrBuild(o,br,own){const r=o.fb[br];const ot=(()=>{const k=Object.keys(o
   if(g)note={g,t:(xrRand(K.LEAD[g])+' '+r.nx[g]+' '+xrRand(K.OFF)).trim()}}
  return {say,posts:list,note,tier,as:K.seen!=='xrSeen'?1:0}}
 /* the timeline, built the first time it's shown and kept on the result */
+/* v622: in an online league the timeline is kept on this phone (keyed by league, week, show and side), not on the shared
+   result: every phone opening the results picked its own posts and saved them to the league at the same moment, and those
+   saves collided ("Someone else got there first") and refreshed everyone's screen. A timeline an older save already
+   carries is still used. */
+const XR_LOC={};
+function xrLocKey(o,br,own){try{if(typeof ON!=='function'||!ON()||typeof LMP==='undefined'||!LMP)return null;const b=typeof canonKey==='function'?canonKey(br):br;
+ /* the show's own crowd numbers identify the result (a result carries no week of its own) */
+ const r=o.fb[br],t=JSON.stringify([r.before,r.after]);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;
+ return `tksim_xr_${LMP.code}_${b}_${own?1:0}_${(h>>>0).toString(36)}`}catch(e){return null}}
+/* only the most recent timelines are kept on the phone */
+function xrLocPut(lk,v){try{localStorage.setItem(lk,JSON.stringify(v));let ix=[];try{ix=JSON.parse(localStorage.getItem('tksim_xr_idx')||'[]')}catch(e){}
+ ix=ix.filter(x=>x!==lk).concat(lk);while(ix.length>24)localStorage.removeItem(ix.shift());localStorage.setItem('tksim_xr_idx',JSON.stringify(ix))}catch(e){}}
 function xrFeed(o,br,own){const r=o&&o.fb&&o.fb[br];if(!r||!r.before||!r.after)return null;const k=own?'xr':'xro';
- if(!r[k]){try{r[k]=xrBuild(o,br,own);if(typeof save==='function')save()}catch(e){console.warn('xr feed',e);return null}}return r[k]}
+ if(r[k])return r[k];
+ const lk=xrLocKey(o,br,own);
+ if(lk){if(XR_LOC[lk])return XR_LOC[lk];try{const v=JSON.parse(localStorage.getItem(lk)||'null');if(v)return XR_LOC[lk]=v}catch(e){}
+  try{const v=XR_LOC[lk]=xrBuild(o,br,own);xrLocPut(lk,v);if(typeof saveLocal==='function')saveLocal();return v}catch(e){console.warn('xr feed',e);return null}}
+ try{r[k]=xrBuild(o,br,own);if(typeof save==='function')save()}catch(e){console.warn('xr feed',e);return null}return r[k]}
 function xrPostHtml(p,i){if(p.c)return xrCallHtml(p,i);return `<div class="xrq" style="--fgc:${FG_C[p.g]}"><div class="xrqh">${fgIc(p.g)}<span class="xrqn">${esc(p.h)}</span><span class="xrqg">${esc(FG_N[p.g])}</span><em>${p.t||''}</em></div><div class="xrqt">${esc(p.x)}</div>${p.m?`<div class="xrqm"><span>♥ <b>${p.m[0]}</b></span><span>↻ <b>${p.m[1]}</b></span></div>`:''}</div>`}
 /* how X Redditino looks reading tonight's timeline: always from your side, so a rival's big night is bad news */
 const XR_MOOD={big:'hype',good:'win',mixed:'meh',bad:'mad',awful:'panic',rbig:'mad',rmixed:'meh',rbad:'win'};
