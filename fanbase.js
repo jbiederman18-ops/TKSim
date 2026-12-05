@@ -398,8 +398,8 @@ window.fgOf=fgOf;window.fgIc=fgIc;window.fgLbl=fgLbl;window.fgKey=fgKey;window.f
    group can grow fast); losses come out of your own group. Numbers are tuned with tools/balance-sweep.py (see its docstring). */
 const FB_G=['cas','tech','blood','flip','chaos'];const FB_HC=['tech','blood','flip','chaos'];
 const FB_POOL=10e6,FB_SHARE={cas:.55,tech:.08,blood:.12,flip:.12,chaos:.13};
-const FB_X0=3.5,FB_XK=.3,FB_XKC=.2;          /* starting expectation and how fast it moves (casuals slower) */
-const FB_PER=5,FB_ME=1.3,FB_W=[1,.55,.3,.2],FB_CAP=1.25; /* % per star of exposure, main event, diminishing returns, cap per match */
+const FB_X0=typeof MB_BAR==='number'?MB_BAR:3.5,FB_XK=.3,FB_XKC=.2;let FB_XHOLD=true;/* v624: every crowd's bar holds at FB_X0 (3½★): solid Basics keep them, story grows them */          /* starting expectation and how fast it moves (casuals slower) */
+let FB_PER=2.5;const FB_ME=1.3,/* v624: FB_PER was 5 — with the bar held at 3½★ (no rising expectations), half the pull per star keeps growth where it was */FB_W=[1,.55,.3,.2],FB_CAP=1.25; /* % per star of exposure, main event, diminishing returns, cap per match */
 const FB_HOLD=2.5,FB_STARVE=4.5;             /* % lost per show without a real match of their own (more when it keeps happening) */
 const FB_GKC=.018,FB_GKH=.065;                  /* share of the pool a +1% show pulls in (gains come from the pool): casuals, hardcore */
 const FB_FED=.25;                            /* a group that gets its own match at about what it expects still grows a little */
@@ -420,7 +420,7 @@ const FB_STIP0=.35,FB_STIP1=0,FB_STIPH=45;
 const FB_PULL={bng:1,barbed:.6,lights:.6,texas:.6};
 const FB_REP=.5;
 /* v405: casuals follow a story — the card's hottest feuds (heat over FB_STORY0) hook them, the top one most (x1.5 on a PPV) */
-let FB_STORY0=10,FB_STORYH=35,FB_STORYW=[1,.6,.4],FB_STORYCAP=1.4,FB_CAVK=2.5;  /* v438: stories hook casuals more (cap was 1, weights [1,.5,.3]); show quality over what they expect a little less (was 3) */  /* v416: was 1.5 — a feud-heavy GM was pulling casuals far past the rival */
+let FB_STORY0=10,FB_STORYH=35,FB_STORYW=[1,.6,.4],FB_STORYCAP=.9,FB_CAVK=1.25;/* v624: were 1.4 and 2.5 — stories now lift the stars themselves, and the bar holds at 3½★ */  /* v438: stories hook casuals more (cap was 1, weights [1,.5,.3]); show quality over what they expect a little less (was 3) */  /* v416: was 1.5 — a feud-heavy GM was pulling casuals far past the rival */
 /* the hottest feud across the sides of a match */
 function fbHeat(m){let x=0;if(!m||!m.sides||typeof heatOf!=='function')return 0;for(let i=0;i<m.sides.length;i++)for(let j=i+1;j<m.sides.length;j++)for(const a of m.sides[i])for(const b of m.sides[j])x=Math.max(x,heatOf(a,b));return x}
 const fbN=g=>FG_N[g];
@@ -477,13 +477,13 @@ function fbMatchGroups(m){const e=fbMatchExpo(m);if(!e)return [];const l=FB_HC.f
 const FB_CAS_LIT=1;
 /* v458: star power is the top four names on the card; a seat nobody's in yet counts as neutral (70), so booking a match while
    the card is still filling up never makes casuals look less hooked than an emptier card did. A full card is unchanged. */
-const FB_TP0=70;
+const FB_TP0=70;let FB_TPK=.12;/* casuals' pull from star power: per popularity point over FB_TP0 (the card's top four) */
 function fbCasHook(c){const sh=typeof curShow==='function'?curShow():{};const segs=[];(c||[]).forEach(sl=>{if(!sl||!sl.d)return;try{if(sl.k==='match'&&Array.isArray(sl.d.sides)&&sl.d.sides.flat().filter(Boolean).length)segs.push(fbSeg(sl.d,3,false));else if(sl.k==='promo'&&sl.d.a)segs.push(fbPromo(sl.d,3))}catch(e){}});
  if(!segs.length)return null;const ids=[...new Set(segs.flatMap(s=>s.ids))];const pops=ids.map(id=>S.w[id]?S.w[id].pop:0).sort((a,b)=>b-a).slice(0,4);const tp=pops.length?(pops.reduce((a,x)=>a+x,0)+FB_TP0*(4-pops.length))/4:0;
  const ms=segs.filter(s=>s.k==='match');const draws=Math.min(1.8,ms.reduce((a,s)=>a+s.ids.filter(id=>S.w[id]&&fgOf(S.w[id]).includes('cas')).length*.6,0));
  const tl=Math.min(1.2,segs.filter(s=>s.title).length*.6);const spec=Math.min(.8,ms.filter(s=>s.stip!=='std'||FB_MULTI[s.type]).length*.4);
  let story=0;ms.map(s=>s.h||0).sort((x,y)=>y-x).slice(0,FB_STORYW.length).forEach((h,i)=>story+=Math.max(0,h-FB_STORY0)/FB_STORYH*FB_STORYW[i]);story=Math.min(FB_STORYCAP,story)*(sh&&sh.ppv?1.5:1);
- const ppvK=sh&&sh.ppv?1.5:sh&&sh.special?1.5:1;let up=(tp-70)*.12+draws+tl+spec;if(up>0)up*=ppvK;return up+story-FB_DRIFT}
+ const ppvK=sh&&sh.ppv?1.5:sh&&sh.special?1.5:1;let up=(tp-FB_TP0)*FB_TPK+draws+tl+spec;if(up>0)up*=ppvK;return up+story-FB_DRIFT}
 window.fbCasHook=fbCasHook;
 /* v455: every light on one scale — the % a crowd would move tonight if each match lands right at what it expects (so how good
    the show turns out never enters). Lit at FB_CAS_LIT% or more, half-lit from 0 (holding steady), dim below (losing them).
@@ -533,7 +533,7 @@ function fbVerdict(g,o){const l=o.pc.map(([sg,c])=>({sg,c}));const want=`They wa
  return {vd:'Loved it',why:`${name(top)} delivered${o.burn<1?', though it’s getting familiar':''}${but}`,nx:o.pen<0?fix:o.burn<1?'Mix up what you give them.':'',mt:name(top)}}
 function fbCasVerdict(o){const ms=o.segs.filter(s=>s.k==='match');const hot=ms.slice().sort((a,b)=>(b.h||0)-(a.h||0))[0];
  if(!o.segs.length)return {vd:'Tuned out',why:'Nothing on TV for them',nx:'Put a show on for them.',mt:''};
- const uu=o.up+o.story,star=(o.tp-70)*.12;const mt=hot?fbSegName(hot):'';
+ const uu=o.up+o.story,star=(o.tp-FB_TP0)*FB_TPK;const mt=hot?fbSegName(hot):'';
  if(uu>=FB_DRIFT){const hooked=uu>=FB_DRIFT+1;
   const best=[['story',o.story],['stars',star],['draws',o.draws],['titles',o.tl],['spec',o.spec],['q',o.q]].sort((a,b)=>b[1]-a[1])[0][0];
   const W={story:[`The feud in ${mt} pulled them in`,'the feuds'],stars:['The star power pulled them in','the star power'],draws:['Their kind of stars drew them in','their favorite stars'],titles:['The title action pulled them in','the title action'],spec:['The big match types pulled them in','the big match types'],q:['A better show than they’ve come to expect','the strong show']}[best];
@@ -566,7 +566,7 @@ function fbShowFacts(segs,show){const ms=segs.filter(s=>s.k==='match');const f={
  on('stip',ms.some(s=>s.stip&&s.stip!=='std'));on('multi',ms.some(s=>FB_MULTI[s.type]||s.stip==='tornado'));on('tagm',ms.some(s=>(s.sg||[]).includes('t')));
  on('ri',ms.some(s=>s.ri));on('ric',ms.some(s=>s.ric));on('scr',ms.some(s=>['cheat','dq','co'].includes(s.fin)));['cheat','dq','co','upset'].forEach(k=>on(k==='upset'?'up':k,ms.some(s=>s.fin===k)));on('cl',ms.length&&ms.every(s=>s.fin==='clean'&&!s.ric));
  on('title',ms.some(s=>s.title));on('tc',ms.some(s=>s.tc));on('inj',ms.some(s=>s.inj));on('heat',ms.some(s=>(s.h||0)>=FB_STORY0+15));
- on('promo',segs.some(s=>s.k==='promo'));on('hi',ms.some(s=>s.st>=4));on('lo',ms.length&&ms.every(s=>s.st<3));
+ on('promo',segs.some(s=>s.k==='promo'));on('hi',ms.some(s=>s.st>=4+MB_SHIFT));on('lo',ms.length&&ms.every(s=>s.st<3+MB_SHIFT));
  const gs=ms.flatMap(s=>s.ids.map(id=>S.w[id]&&S.w[id].g==='F'?'f':'m'));on('fem',gs.includes('f'));on('allf',gs.length&&gs.every(g=>g==='f'));on('allm',gs.length&&gs.every(g=>g==='m'));
  return f}
 /* the show's effect on each group (in %), with the reason. dry = a preview (nothing changes) */
@@ -574,7 +574,7 @@ function fbCalc(b,segs,show,o){o=o||{};const f=fbSync(b);const X0=S.fbx[b],H=S.f
  /* v462: what each segment did for each crowd (in %), so the quarter-hour reveal can draw the night segment by segment */
  res.sc=segs.map(()=>({}));
  const sc=(sg,g,v)=>{const i=segs.indexOf(sg);if(i>=0&&isFinite(v))res.sc[i][g]=(res.sc[i][g]||0)+v};
- const X={};FB_G.forEach(g=>X[g]=X0[g]||FB_X0);   /* v491: every brand is judged only by what it has delivered, on every difficulty */
+ const X={};FB_G.forEach(g=>X[g]=FB_XHOLD?FB_X0:(X0[g]||FB_X0));   /* v491: every brand is judged only by what it has delivered, on every difficulty */
  const ppvK=show&&show.ppv?(o.allin?2:1.5):show&&show.special?1.5:1;
  const per={};FB_HC.forEach(g=>per[g]=[]);
  const last=(S.fbls&&S.fbls[b])||[];segs.forEach(sg=>{if(sg.k==='match')sg.rep=!!(sg.stip&&sg.stip!=='std'&&last.includes(sg.stip))});
@@ -589,7 +589,7 @@ function fbCalc(b,segs,show,o){o=o||{};const f=fbSync(b);const X0=S.fbx[b],H=S.f
   const v=fbVerdict(g,{pc,E,burn,pen,X:X[g],hist,ric:segs.some(s=>s.k==='match'&&fbRiTech(s)>0)});
   res.vd[g]=v.vd;res.wy[g]=res.why[g]=v.why;res.nx[g]=v.nx;res.mt[g]=v.mt;res.ms[g]=fbSegBrief(segs,v.mt,X[g],g);
   /* the best matches turn casuals into fans of that group */
-  let cv=0;l.forEach(x=>{if(x.sg.st>=4&&x.sg.st>X[g])cv+=f.cas*FB_CONV*x.e*(x.sg.st-3.75)/1.25});res.conv[g]=Math.round(cv)});
+  let cv=0;l.forEach(x=>{if(x.sg.st>=4+MB_SHIFT&&x.sg.st>X[g])cv+=f.cas*FB_CONV*x.e*(x.sg.st-3.75-MB_SHIFT)/(1.25-MB_SHIFT)});/* v624: the conversion bar moved up with the star scale (MB_SHIFT) */res.conv[g]=Math.round(cv)});
  /* casuals: tune out unless star power, titles, spectacle and a good show hook them */
  const ids=[...new Set(segs.flatMap(s=>s.ids))];const pops=ids.map(id=>S.w[id]?S.w[id].pop:0).sort((a,b)=>b-a).slice(0,4);const tp=pops.length?(pops.reduce((a,x)=>a+x,0)+FB_TP0*(4-pops.length))/4:0;
  const draws=Math.min(1.8,segs.filter(s=>s.k==='match').reduce((a,s)=>a+s.ids.filter(id=>S.w[id]&&fgOf(S.w[id]).includes('cas')).length*.6,0));
@@ -597,10 +597,10 @@ function fbCalc(b,segs,show,o){o=o||{};const f=fbSync(b);const X0=S.fbx[b],H=S.f
  let cs=0,cw=0;segs.forEach((s,i)=>{const w=s.me?1.6:1;cs+=s.st*w;cw+=w});const cav=cw?cs/cw:0;
  const hs=segs.filter(s=>s.k==='match').map(s=>s.h||0).sort((x,y)=>y-x);let story=0;hs.slice(0,FB_STORYW.length).forEach((h,i)=>story+=Math.max(0,h-FB_STORY0)/FB_STORYH*FB_STORYW[i]);
  story=Math.min(FB_STORYCAP,story)*(show&&show.ppv?1.5:1);res.story=story;
- let up=(tp-70)*.12+draws+tl+spec+(cav-X.cas)*FB_CAVK;if(!segs.length)up=0;if(up>0)up*=ppvK;
+ let up=(tp-FB_TP0)*FB_TPK+draws+tl+spec+(cav-X.cas)*FB_CAVK;if(!segs.length)up=0;if(up>0)up*=ppvK;
  /* v462: the same casual hooks, segment by segment (the tune-out drift and a new champion's bump belong to the whole night) */
  if(segs.length){const k=up>0?ppvK:1,cs2=(sg,v,w)=>sc(sg,'cas',v,w);
-  ids.map(id=>({id,p:S.w[id]?S.w[id].pop:0})).sort((a,b)=>b.p-a.p).slice(0,4).forEach(x=>{const sg=segs.find(s=>s.ids.includes(x.id));if(sg)cs2(sg,(x.p-FB_TP0)*.12/4*k)});
+  ids.map(id=>({id,p:S.w[id]?S.w[id].pop:0})).sort((a,b)=>b.p-a.p).slice(0,4).forEach(x=>{const sg=segs.find(s=>s.ids.includes(x.id));if(sg)cs2(sg,(x.p-FB_TP0)*FB_TPK/4*k)});
   const dr=segs.map(s=>s.k==='match'?s.ids.filter(id=>S.w[id]&&fgOf(S.w[id]).includes('cas')).length*.6:0),drT=dr.reduce((a,x)=>a+x,0);segs.forEach((s,i)=>{if(dr[i])cs2(s,dr[i]*Math.min(1,1.8/drT)*k)});
   const tN=segs.filter(s=>s.title).length;segs.forEach(s=>{if(s.title)cs2(s,.6*Math.min(1,1.2/(tN*.6))*k)});
   const spN=segs.filter(s=>s.k==='match'&&(s.stip!=='std'||FB_MULTI[s.type])).length;segs.forEach(s=>{if(s.k==='match'&&(s.stip!=='std'||FB_MULTI[s.type]))cs2(s,.4*Math.min(1,.8/(spN*.4))*k)});
@@ -621,7 +621,8 @@ function fbApply(b,segs,show,o){const r=fbCalc(b,segs,show,o);const f=S.fb[b],X=
  out.cv={};FB_HC.forEach(g=>{const c=Math.min(r.conv[g],f.cas*.05);if(c>0){out.cv[g]=Math.round(c);f[g]+=Math.round(c);f.cas-=Math.round(c);conv+=Math.round(c)}});
  /* everything else that moves fans on the night (head-to-head, main event war, debuts, chants, 5★ overflow) reaches casuals */
  const flat=Math.round(o.flat||0);if(flat){if(flat>0)f.cas+=Math.round(flat*(flat>0?grow:1));else f.cas=Math.max(0,f.cas+flat)}
- FB_HC.forEach(g=>{H[g]=[r.E[g]].concat(H[g]||[]).slice(0,3);if(r.avg[g]!=null)X[g]+=FB_XK*(r.avg[g]-X[g])});if(r.avg.cas!=null)X.cas+=FB_XKC*(r.avg.cas-X.cas);
+ FB_HC.forEach(g=>{H[g]=[r.E[g]].concat(H[g]||[]).slice(0,3);if(!FB_XHOLD&&r.avg[g]!=null)X[g]+=FB_XK*(r.avg[g]-X[g])});if(!FB_XHOLD&&r.avg.cas!=null)X.cas+=FB_XKC*(r.avg.cas-X.cas);
+ if(FB_XHOLD)FB_G.forEach(g=>X[g]=FB_X0);
  FB_G.forEach(g=>X[g]=clamp(X[g],2.5,4.6));
  S.fbls=S.fbls||{};S.fbls[b]=segs.filter(sg=>sg.k==='match'&&sg.stip&&sg.stip!=='std').map(sg=>sg.stip);
  let T=fbSum(b);if(T<50000){f.cas+=50000-T;T=50000}S.fans[b]=T;FB_G.forEach(g=>out.after[g]=f[g]);out.conv=conv;try{fbMoodAdd(b,{pct:r.pct,before})}catch(e){}return out}

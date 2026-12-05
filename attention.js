@@ -394,7 +394,8 @@ const pipH=(n,q)=>{if(q)return '<span class="pips q">? ? ? ? ?</span>';n=clamp(M
 window.pipH=pipH;
 /* v190: match ingredients are a segmented meter in gold, wrestler stats stay as silver dots — two shapes, two colors,
    so it's clear which numbers describe the match and which describe a wrestler */
-const segH=(n,q)=>{if(q)return '<span class="pipm q">'+'<i></i>'.repeat(5)+'</span>';n=clamp(Math.round(n),0,5);return `<span class="pipm">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(5-n)}</span>`};
+/* v624: bar marks the pip that meets what the crowd expects (Basics: the 4th) */
+const segH=(n,q,bar)=>{if(q)return '<span class="pipm q">'+'<i></i>'.repeat(5)+'</span>';n=clamp(Math.round(n),0,5);return `<span class="pipm">${Array.from({length:5},(_,i)=>`<i class="${i<n?'on':''}${bar&&i===bar-1?' bar':''}"></i>`).join('')}</span>`};
 window.segH=segH;
 const statP=v=>clamp(Math.round((v-55)/8),1,5);
 window.statP=statP;
@@ -402,16 +403,16 @@ const chemP=c=>c>=10?5:c>=6?4:c>=3?3:c>=0?2:1;
 const L=w=>w.name.split(' ').slice(-1)[0];
 /* the four ingredients of a match */
 function mdOf(m,sh){const r=rateMatch(m,{ppv:sh.ppv,allin:sh.ppv&&SUPER(S.week),preview:true});if(!r.bd||isSq(m))return {r,sq:true};
- /* v392: parts are found by name — they used to be read by position, which drifted as parts were added (morale,
-    locker room, prove them wrong), so the story and extras pips were reading the wrong rows */
- const P=r.bd.parts;const FIX={chem:0,spark:1,heat:2,stip:3,title:4,chaos:5,role:6,traits:7};const NM={mom:'Momentum',occ:'The occasion',ri:'Run-in',boil:'Boiling over',promise:'Promise payoff',hype:'Hyped on the mic tonight'};
- const ix=k=>FIX[k]!=null?FIX[k]:k==='fin'?P.findIndex(p=>p[0]===FINS[finOf(m)].n):P.findIndex(p=>p[0]===NM[k]);
+ /* v392: parts are found by name. v624: each part carries its bucket (b Basics, s Story, n Big night, c Condition) */
+ const P=r.bd.parts;const NM={chem:'Crowd matchup & alignment',spark:'How they actually clicked',heat:'Feud heat',stip:'Stipulation',title:'Title on the line',chaos:'Multi-person chaos',traits:'Traits',mom:'Momentum',occ:'The occasion',ri:'Run-in',boil:'Boiling over',promise:'Promise payoff',hype:'Hyped on the mic tonight'};
+ const ix=k=>k==='role'?2:k==='fin'?P.findIndex(p=>p[0]===FINS[finOf(m)].n):P.findIndex(p=>p[0]===NM[k]);
  const v=k=>{const i=ix(k);return (i>=0&&P[i]&&P[i][1])||0};
  const ws=m.sides.flat().map(id=>S.w[id]).filter(Boolean);
- const story=v('heat')+v('title')+v('boil')+v('promise')+v('hype')+Math.max(0,v('mom'));
+ const sum=k=>P.filter(x=>x[2]===k).reduce((a,x)=>a+x[1],0);
+ const bS=uRaw(r.bd.base+sum('b')),sS=sum('s')/STAR_PER,nS=P.filter(x=>x[2]==='n').reduce((a,x)=>a+Math.max(0,x[1]),0)/STAR_PER;
  const pos=['stip','chaos','role','traits','fin','occ','ri'].map(k=>{const i=ix(k);return [k,v(k),i>=0&&P[i]?P[i][0]:'']});
- const extras=pos.reduce((a,x)=>a+Math.max(0,x[1]),0);
- const p={talent:clamp(Math.round((r.bd.base-44)/4),1,5),chem:chemP(r.chem),story:story<=.5?0:clamp(Math.ceil(story/2.2),1,5),extras:clamp(Math.round(extras/1.5),0,5)};
+ /* Basics: 4 pips is what the crowd expects (MB_BAR); Story fills by 0.3★ (5 = the most a story adds); Big night by 0.15★ */
+ const p={basics:bS<MB_BAR-1?1:bS<MB_BAR-.5?2:bS<MB_BAR-.05?3:bS<MB_BAR+.4?4:5,story:sS<=.05?0:clamp(Math.ceil(sS/.3),1,5),big:nS<=.05?0:clamp(Math.ceil(nS/.15),1,5)};
  const back=[];
  const tired=ws.filter(w=>sta(w)<100-FAT_OK);if(tired.length)back.push(['b',`${tired.map(L).join(', ')} ${tired.length>1?'are':'is'} tired — a little slower tonight`]);
  const spent=ws.filter(w=>sta(w)>=100-FAT_OK&&sta(w)-fatGain(w,m,sh.ppv)<100-FAT_RISK);if(spent.length)back.push(['w',`${spent.map(L).join(', ')} will be spent after this`]);
@@ -422,13 +423,14 @@ function mdOf(m,sh){const r=rateMatch(m,{ppv:sh.ppv,allin:sh.ppv&&SUPER(S.week),
  if(r.stale)back.push(['w','The feud is stale and cooling']);
  ws.filter(w=>w.mor<SIT_MOR).forEach(w=>back.push(['w',`${L(w)} is unhappy and may go off-script`]));
  /* the why behind each row */
- const big=ws.length>2;const top=ws.slice().sort((a,b)=>b.pop-a.pop);
- const talentW=p.talent>=5?(big?`${top.slice(0,2).map(w=>w.name).join(' and ')} carry it`:'Two of your best workers and biggest names'):p.talent>=4?'Strong workers the crowd knows':p.talent>=3?'Good hands, mid-card names':'Still building in the ring and with the fans';
+ const big=ws.length>2;const top=ws.slice().sort((a,b)=>b.ring-a.ring);
+ const rg=ws.reduce((a,w)=>a+w.ring,0)/Math.max(1,ws.length),weakR=rg<80,weakM=r.chem<6;
+ const talentW=p.basics>=5?(big?`${top.slice(0,2).map(w=>w.name).join(' and ')} carry it, and the matchup clicks`:'Great workers in a matchup that clicks'):p.basics>=4?'Solid basics: what the crowd expects':`Under what the crowd expects — ${weakR&&weakM?'still building in the ring, and the matchup doesn\'t click':weakR?'still building in the ring':weakM?'the matchup doesn\'t click':'close, but not quite there'}`;
  const h=Math.round(r.heat);const fi=(()=>{let b=null;for(let i=0;i<m.sides.length;i++)for(let j=i+1;j<m.sides.length;j++)for(const a of m.sides[i])for(const c of m.sides[j]){const f=feudInfo(a,c);if(f&&(!b||f.h>b.h))b=f}return b})();
  const fh=fi?Math.round(fi.h):0;const storyW=[fi?(fi.h>=35?`Hot feud (heat ${fh}) — ready to pay off`:fi.h>=8?`${fi.t>=0?FTIER[fi.t][1].replace(/^[🔥 ]+/,''):'A feud is starting'} (heat ${fh}). A promo builds it`:`Seeds planted (heat ${fh})`):'No feud between them yet',
   m.title&&S.titles[m.title]?`${S.titles[m.title].n} title on the line`:'',v('promise')?'Delivers a promised match':'',v('boil')?'Boiling over after weeks of talk':'',v('hype')?'Built up on the mic earlier tonight':'',v('mom')>.3?'On a hot streak':''].filter(Boolean).join(' · ');
  const sk=stipKey(m);const ex=pos.filter(x=>x[1]>.2).map(x=>x[0]==='stip'?`${STIPS[sk].n} suits them`:x[0]==='occ'?(sh.ppv?'The big-show crowd':'A special occasion'):x[0]==='fin'?`${x[2]} adds drama`:x[2]);
- let extrasW=ex.length?ex.join(' · '):'Standard match, clean finish';
+ let extrasW=ex.length?ex.join(' · '):'A regular TV match';
  if(sk==='std'&&!m.tour&&!isSp(m)&&m.type!=='gauntlet'){const best=Object.entries(STIPS).filter(([k,s])=>k!=='std'&&stipOk(k,m.type,sh.ppv)).map(([k,s])=>[k,ws.reduce((a,w)=>a+stipBon(w,k,false),0)/ws.length]).sort((a,b)=>b[1]-a[1])[0];if(best&&best[1]>=3)extrasW+=` · ${STIPS[best[0]].n} would suit them`}
  return {r,p,back,talentW,storyW,extrasW}}
 window.mdOf=mdOf;
@@ -439,7 +441,7 @@ function swingWhy(m){const l=[];try{const sk=stipKey(m);if(sk!=='std'&&STIPS[sk]
  else if(m.sides.some(sd=>sd.length>1&&sd.some((a,x)=>sd.some((b,y)=>y>x&&a&&b&&!metPair(a,b)))))l.push('a new team')}catch(e){}return l}
 function swingRow(m,r){const sw=r.sw||3;const k=sw<=4.5?['Safe','good']:sw<=7.5?['Risky','warnt']:['Playing with fire','bad'];const why=swingWhy(m);
  return `<div class="row sb" style="padding-top:10px;margin-top:4px;border-top:1px solid var(--line)"><span class="muted">Swing</span><span><span class="tg ${k[1]}">${k[0]}</span>${why.length?` <span class="muted tiny">${esc(why.join(', '))}</span>`:` <span class="muted tiny">lands close to what's on paper</span>`}</span></div>`}
-const row=(k,pp,why,help,q)=>`<div class="drow"><span class="k">${k}${help?` <button class="qm" onclick="${help}" aria-label="How ${k.toLowerCase()} works">?</button>`:''}</span>${segH(pp,q)}<span class="w">${why}</span></div>`;
+const row=(k,pp,why,help,q,bar)=>`<div class="drow"><span class="k">${k}${help?` <button class="qm" onclick="${help}" aria-label="How ${k.toLowerCase()} works">?</button>`:''}</span>${segH(pp,q,bar)}<span class="w">${why}</span></div>`;
 const chipRow=(lab,l,g)=>l.length?`<div class="drow2"><span class="k ${g?'g':''}">${lab}</span><span>${l.map(([k,t])=>`<span class="tg ${k==='ok'?'good':k==='b'?'bad':'warnt'}" style="margin:2px 4px 2px 0">${k==='ok'?'✓ ':k==='b'?'✗ ':''}${esc(t)}</span>`).join('')}</span></div>`:'';
 /* chips for a segment that isn't saved yet: try it on the card for a moment */
 function chipsWith(i,seg){const c=S.card&&S.card.p;if(!c||i==null||!c[i])return [];const sv=c[i];let out=[];c[i]=Object.assign({},sv,{d:seg});
@@ -451,44 +453,45 @@ window.matchDetails=function(m,sh,i){const d=mdOf(m,sh);const r=d.r;
  if(ws.length>=2&&ws[0][0]&&ws[1][0]){const a=ws[0][0],b=ws[1][0];chem=partsHtml(chemParts(a,b))+(metPair(a.id,b.id)?'':NEWPAIR)}
  const req=chipsWith(i,m);
  return `<div class="det"><div class="dh">Match details</div>
- ${row('Talent',d.p.talent,esc(d.talentW))}
- ${row('Chemistry',d.p.chem,chem||esc(chemWord(r.chem)),ws[0][0]?`styChart('${ws[0][0].id}','segDetails(${i})')`:null)}
+ ${row('Basics',d.p.basics,`${esc(d.talentW)}${chem?`<br>${chem}`:''}`,ws[0][0]?`styChart('${ws[0][0].id}','segDetails(${i})')`:null,0,4)}
  ${row('Story',d.p.story,esc(d.storyW))}
- ${row('Extras',d.p.extras,esc(d.extrasW))}
+ ${row('Big night',d.p.big,esc(d.extrasW))}
  ${chipRow('Requests',req,1)}${chipRow('Holding back',d.back)}
  ${swingRow(m,r)}
   <details class="whyd" style="margin-top:8px"><summary>Full chemistry breakdown</summary>${whyMatch(m,sh)}</details></div>`};
 /* the small pip strip on a booked slot */
 window.slotPips=function(m,sh,i){let d;try{d=mdOf(m,sh)}catch(e){return ''}const ch=attnChips(i);
- return `${d.sq?'':`<div class="mpip"><div>Talent${segH(d.p.talent)}</div><div>Chemistry${segH(d.p.chem)}</div><div>Story${segH(d.p.story)}</div><div>Extras${segH(d.p.extras)}</div></div>`}${ch||(!d.sq&&d.back.length)?`<div class="tags">${ch}${d.sq?'':d.back.slice(0,2).map(([k,t])=>`<span class="tg ${k==='b'?'bad':'warnt'}">${esc(t)}</span>`).join('')}</div>`:''}`};
+ return `${d.sq?'':`<div class="mpip m3"><div>Basics${segH(d.p.basics,0,4)}</div><div>Story${segH(d.p.story)}</div><div>Big night${segH(d.p.big)}</div></div>`}${ch||(!d.sq&&d.back.length)?`<div class="tags">${ch}${d.sq?'':d.back.slice(0,2).map(([k,t])=>`<span class="tg ${k==='b'?'bad':'warnt'}">${esc(t)}</span>`).join('')}</div>`:''}`};
 
 /* promos: talent on the mic, how well the segment fits them, the story behind it, and your live calls */
 /* the Talent line reads off the same blend as its pips: both talkers (60/40), the gift of gab, and star power */
-function talkW(A,B,mm,mic,pop,pip){const sp=pop>=80&&mic<80?'star power does the rest':'';
- if(!B){const w=['will struggle out there',"isn't a natural talker yet",'gets by on the mic','is comfortable on the mic','can hold any crowd'][pip-1];return `${A.name} ${w}${sp&&pip>=3?` — ${sp}`:''}`}
+function talkW(A,B,mm,mic,pop,pip){const sp='';/* v624: star power draws fans, not stars */
+ if(!B){const w=['will struggle out there',"isn't a natural talker yet",'gets by on the mic','is solid on the mic: what the crowd expects','can hold any crowd'][pip-1];return `${A.name} ${w}${sp&&pip>=3?` — ${sp}`:''}`}
  const lead=mm(B)>mm(A)?B:A,gap=Math.abs(mm(A)-mm(B));const base=['Neither will connect much',"Neither is a natural talker yet",'They get by on the mic','A good pair on the mic','A pairing that can hold any crowd'][pip-1];
  const bits=[gap>=10?`${lead.name} carries the talking`:'',pip>=3?sp:''].filter(Boolean);return base+(bits.length?' — '+bits.join(', '):'')}
 function pdOf(p){const A=S.w[p.a],B=p.b&&S.w[p.b];if(!A)return null;const mm=w=>w.mic+(hasT(w,'mouth')?8:0);
- const mic=B?mm(A)*.6+mm(B)*.4:mm(A),pop=B?(A.pop+B.pop)/2:A.pop;const t=mic*.45+pop*.3;const h=B?heatOf(A.id,B.id):0;
+ const mic=B?mm(A)*.6+mm(B)*.4:mm(A),pop=B?(A.pop+B.pop)/2:A.pop;const h=B?heatOf(A.id,B.id):0;
+ /* v624: Basics read like a match's — Mic with average calls against the crowd's bar (4 pips) */
+ const bS=PR_K+(mic-85)*.05+PR_CALLS,bp=bS<MB_BAR-1?1:bS<MB_BAR-.5?2:bS<MB_BAR-.05?3:bS<MB_BAR+.4?4:5;const sS=B?Math.min(mbStoryCap(false),heatVal(h,false)/STAR_PER):0;
  const fitT=typeof promoFit==='function'?promoFit(p.type,A,B):'';const f=typeof promoFatigue==='function'&&B?promoFatigue({a:p.a,b:p.b,type:p.type}):{};
  const fit=f.rep?1:fitT?5:(PT[p.type]&&PT[p.type].b==='req'&&!B)?1:3;
  const back=[];if(f.rep)back.push(['b',`${f.msg||'Same segment as last week'} — half heat`]);[A,B].filter(Boolean).filter(w=>w.mor<SIT_MOR).forEach(w=>back.push(['w',`${L(w)} is unhappy and may go off-script`]));
  if(PT[p.type]&&PT[p.type].turn&&typeof turnWhip==='function'&&turnWhip(A))back.push(['b','Turned too recently — fans will have whiplash']);
- return {A,B,h,f,p:{talent:clamp(Math.round((t-40)/5),1,5),fit,story:B?(h<1?0:clamp(Math.ceil(h/20),1,5)):0},
-  talentW:talkW(A,B,mm,mic,pop,clamp(Math.round((t-40)/5),1,5)),
+ return {A,B,h,f,p:{talent:bp,fit,story:sS<=.05?0:clamp(Math.ceil(sS/.3),1,5)},
+  talentW:talkW(A,B,mm,mic,pop,bp),
   fitW:f.rep?'Same pairing and segment as last week':fitT||'Works fine. Nothing about this segment suits them especially',
   storyW:!B?'Solo segment — no rivalry to build':h>=35?`Hot feud (heat ${Math.round(h)})`:h>=1?`Feud heat ${Math.round(h)}`:'No feud between them yet',back}}
 window.pdOf=pdOf;
 const tellSpan=st=>{const t=tellOf(st,1);return `<span class="tell ${t[3]} big">${t[1]} ${t[2]}</span>`};
 window.promoDetails=function(p,i){const d=pdOf(p);if(!d)return '';const req=chipsWith(i,{type:p.type,a:p.a,b:p.b||''});
  return `<div class="det"><div class="dh">Promo details</div>
- ${row('Talent',d.p.talent,esc(d.talentW))}${row('Fit',d.p.fit,esc(d.fitW))}${row('Story',d.p.story,esc(d.storyW))}${chipRow('Requests',req,1)}${chipRow('Holding back',d.back)}</div>`};
+ ${row('Basics',d.p.talent,esc(d.talentW),null,0,4)}${row('Fit',d.p.fit,esc(d.fitW))}${row('Story',d.p.story,esc(d.storyW))}${chipRow('Requests',req,1)}${chipRow('Holding back',d.back)}</div>`};
 window.segDetails=function(i){const sl=S.card&&S.card.p[i];if(!sl||!sl.d)return;const sh=curShow();
  const body=sl.k==='promo'?promoDetails(sl.d,i):matchDetails(sl.d,sh,i);
  openModal(`<div class="row sb"><div class="h mhd" style="margin:0">${sl.k==='promo'?'Promo':(()=>{try{const l=mLab(S.card.p,i);return l.main?'Main event':l.lab}catch(e){return 'Match'}})()}</div><button class="mini" onclick="closeModal()">Close</button></div>${body}
  <button class="btn sec mt" onclick="closeModal();tcGo(${i})">Change it</button>`)};
 window.promoPips=function(p,i){const d=pdOf(p);if(!d)return '';const ch=attnChips(i);
- return `<div class="mpip"><div>Talent${segH(d.p.talent)}</div><div>Fit${segH(d.p.fit)}</div><div>Story${segH(d.p.story)}</div><div>Your calls${pipH(0,1).replace('? ? ? ? ?','? ? ?')}</div></div>${ch||d.back.length?`<div class="tags">${ch}${d.back.slice(0,2).map(([k,t])=>`<span class="tg ${k==='b'?'bad':'warnt'}">${esc(t)}</span>`).join('')}</div>`:''}<div class="tellrow">${tellSpan(promoEst(p))}</div>`};
+ return `<div class="mpip"><div>Basics${segH(d.p.talent,0,4)}</div><div>Fit${segH(d.p.fit)}</div><div>Story${segH(d.p.story)}</div><div>Your calls${pipH(0,1).replace('? ? ? ? ?','? ? ?')}</div></div>${ch||d.back.length?`<div class="tags">${ch}${d.back.slice(0,2).map(([k,t])=>`<span class="tg ${k==='b'?'bad':'warnt'}">${esc(t)}</span>`).join('')}</div>`:''}<div class="tellrow">${tellSpan(promoEst(p))}</div>`};
 
 /* the matchup chart lives in traits.js (v425) */
 })();

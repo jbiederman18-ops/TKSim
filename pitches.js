@@ -8,7 +8,7 @@
 'use strict';
 const PITCH_LEN=3; /* weeks a trial runs */
 const PCH={try:{i:'🧪',n:'Give it a try'},go:{i:'🚀',n:'Go for it'},no:{i:'🤝',n:'Sorry, not right now'}};
-const PSTAR=v=>`${v}★`;
+const PSTAR=v=>`${fracTxt(v+MB_SHIFT)}★`;/* v624: pitch bars sit MB_SHIFT higher since the star scale moved up */
 /* ---- small helpers ---- */
 function pOwn(id){const w=S.w[id];return w&&w.own==='p'?w:null}
 function pLast(w){return w.name.split(' ').slice(-1)[0]}
@@ -246,9 +246,9 @@ function pitchSeg(seg,notes0){const ids=seg.sides.flat().filter(Boolean);ids.for
  const notes={push:t=>{notes0.push(t);S.pitchNews=(S.pitchNews||[]).concat([{w:AW(),t}]).slice(-12)}};
  S.trials=l.filter(t=>{if(!ids.includes(t.a))return true;const P=PITCHES[t.k];if(!P||!pOwn(t.a))return true;
   const side=s=>seg.sides.findIndex(x=>x.includes(s));let hit=false;
-  if(t.goal==='seg')hit=seg.stars>=t.min&&(!t.kind||t.kind===seg.kind);
+  if(t.goal==='seg')hit=seg.stars>=(t.min?t.min+MB_SHIFT:0)&&(!t.kind||t.kind===seg.kind);
   else if(t.goal==='pair')hit=!!t.b&&ids.includes(t.b);
-  else if(t.goal==='team')hit=seg.kind==='match'&&!!t.b&&side(t.a)===side(t.b)&&seg.stars>=t.min;
+  else if(t.goal==='team')hit=seg.kind==='match'&&!!t.b&&side(t.a)===side(t.b)&&seg.stars>=(t.min?t.min+MB_SHIFT:0);
   else if(t.goal==='wins')hit=seg.kind==='match'&&seg.won&&seg.won.includes(t.a);
   else if(t.goal==='me')hit=seg.kind==='match'&&seg.pos==='me';
   else if(t.goal==='title')hit=seg.kind==='match'&&seg.title===t.title;

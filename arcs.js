@@ -8,7 +8,7 @@
    ARC_TEXT holds the story lines each arc plays; any line left out falls back to the default.
    Loaded after traits.js; everything here is only called once the game is running. */
 (function(){'use strict';
-const ARC_SLOTS=2,ARC_STAR=85,ARC_GREAT=3.9,ARC_PAY0=.6,ARC_PAYQ=.4,ARC_PAYMAX=.4,ARC_PAY_PPV=1.25,ARC_PAY_STORY=1.2,
+const ARC_SLOTS=2,ARC_STAR=85,ARC_GREAT=4.4,/* v624: was 3.9 before the star scale moved up (swept to keep great payoffs as common as before) */ARC_PAY0=.9,ARC_PAYQ=.4,ARC_PAYMAX=.35,/* v624: a payoff is worth a feud (+0.9 to +1.25★, more on a PPV), was +0.6 to +1 */ARC_PAY_PPV=1.25,ARC_PAY_STORY=1.2,
  ARC_FANS=12000,ARC_G1=5,ARC_G2=8,ARC_FAIL=10,ARC_SLACK=3,ARC_MIN=2.5,ARC_VIGMIN=2,ARC_BUILD=.25,ARC_PROVE=6,ARC_STORYH=[25,35,45,50],ARC_STORYP=60,
  
  /* v437: arcs are for building people up. The price follows the popularity of whoever the story builds (half price at 45 or under,
@@ -22,7 +22,7 @@ const ARC_H=new WeakMap();
 /* v439: an arc segment hooks the casuals once — as an arc (ARC_CAS a segment, up to ARC_CASCAP) or through the story heat it
    carries in the feud pull, whichever is bigger (ARC_ONCE 0: both, the v438 way). A payoff's fans follow the build: ARC_FBQ0 of
    them at an average build of ARC_FBQLO★ or less, all of them at ARC_GREAT (ARC_FBQ 0: always all). */
-let ARC_ONCE=1,ARC_FBQ=1,ARC_FBQ0=.4,ARC_FBQLO=2.5;window.__arcTune=o=>{if('once' in o)ARC_ONCE=o.once;if('fbq' in o)ARC_FBQ=o.fbq;if('fbq0' in o)ARC_FBQ0=o.fbq0;if('cas' in o)ARC_CAS=o.cas;if('cap' in o)ARC_CASCAP=o.cap};
+let ARC_ONCE=1,ARC_FBQ=1,ARC_FBQ0=.4,ARC_FBQLO=3.25;window.__arcTune=o=>{if('once' in o)ARC_ONCE=o.once;if('fbq' in o)ARC_FBQ=o.fbq;if('fbq0' in o)ARC_FBQ0=o.fbq0;if('cas' in o)ARC_CAS=o.cas;if('cap' in o)ARC_CASCAP=o.cap};
 /* ---- the story lines: {A} is the wrestler, {B}/{C} the others in the arc. Leave a key out to use the default. ---- */
 const ARC_TEXT=window.ARC_TEXT||{};window.ARC_TEXT=ARC_TEXT;
 /* pronouns: {A:they} {B:their} {C:them} … become he/she, his/her, him/her for that wrestler (they when unknown) */
@@ -597,7 +597,7 @@ function aRoadOf(D,SL){const R=SL&&SL.road;if(!R)return D;const X=Object.assign(
 const aBuildAt=(D,i)=>D.builds?D.builds[Math.min(i||0,D.builds.length-1)]:D.build;
 /* a lower-card wrestler's build steps ask a little less of them: up to ARC_EASE ★ off at ARC_EASELO popularity or under, none at ARC_CPMID */
 const aEase=w=>!w?0:Math.round(clamp((ARC_CPMID-(w.pop||0))/(ARC_CPMID-ARC_EASELO),0,1)*ARC_EASE*2)/2;
-const aMinAt=(D,i)=>D.mins&&D.mins[Math.min(i||0,D.mins.length-1)]!=null?D.mins[Math.min(i||0,D.mins.length-1)]:(D.min||ARC_MIN);
+const aMinAt=(D,i)=>(D.mins&&D.mins[Math.min(i||0,D.mins.length-1)]!=null?D.mins[Math.min(i||0,D.mins.length-1)]:(D.min||ARC_MIN))+MB_SHIFT;/* v624: arc star bars sit MB_SHIFT higher since the star scale moved up */
 function aD(a){return aDK(a.k,a.v,a.rd?a.sl:null)}
 window.aDK=aDK;
 const aName=(k,v)=>{const D=aDK(k,v);return D?D.n+(D.vn&&ARC_VARS[k]&&ARC_VARS[k].length>1?` · ${D.vn}`:''):''};
@@ -823,6 +823,11 @@ Object.assign(ARC_STORY,{
    {n:'Taking the fall',b:'A tag loss alongside {B}, who blames {A:them} for it',s:(s,a)=>sSame(s,a.a,a.b)&&sLost(s,a.a),p:a=>[{kind:'match',type:'tag',side:[a.a,a.b],n:2,win:1}]},
    {n:'The last insult',b:'Another Faction Rally with {B}, who belittles {A:them} again',s:(s,a)=>s.kind==='promo'&&s.type==='rally'&&tog(s,a),p:pTog('rally',1)}]}})}
 window.ARC_STORY=ARC_STORY;
+/* v624: arc star bars sit MB_SHIFT higher since the star scale moved up (aMinAt); the written bars ("A 3★+ match") move with them */
+(function(){if(typeof MB_SHIFT!=='number'||!MB_SHIFT)return;const fr={'':0,'¼':.25,'½':.5,'¾':.75};
+ const sh=t=>t.replace(/(\d)(¼|½|¾)?★/g,(_,d,f)=>fracTxt(+d+fr[f||'']+MB_SHIFT)+'★');const seen=new Set();
+ const walk=o=>{if(!o||typeof o!=='object'||seen.has(o))return;seen.add(o);for(const k of Object.keys(o)){const v=o[k];if(typeof v==='string'){if(v.includes('★'))o[k]=sh(v)}else if(v&&typeof v==='object')walk(v)}};
+ walk(ARCS);walk(ARC_STORY)})();
 /* the storyline a run would get: dealt by the game, the arc and the wrestler, so the offer and the run agree. vk: only with that variant */
 function arcStoryPick(k,id,v,b){const A=aW(id),B=b?aW(b):null;const l=(ARC_STORY[k]||[]).filter(x=>(x.vk==null||x.vk===(v!=null?v:aVarOf(k)))&&(!x.need||(()=>{try{return x.need(A,B)}catch(e){return false}})()));if(!l.length)return null;
  const r=seeded((S.seed||'')+'|arcst|'+k+'|'+id+'|'+S.season)();return l[Math.floor(r*l.length)].id}
@@ -930,13 +935,12 @@ function aPromoScenes(p){const sig=id=>{const w=id&&aW(id);return w?[id,Math.rou
  if(AP_C.size>3000)AP_C.clear();AP_C.set(key,out);return out}
 function aPromoDist(p){const A=aW(p.a),B=p.b?aW(p.b):null;if(!SCENES[p.type])return null;let sc;try{sc=aPromoScenes(p)}catch(e){return null}
  const beats=B?(QP_BEATS.duo[p.type]||QP_BEATS.duoDef):QP_BEATS.solo;
- const mm=w=>w.mic+(hasT(w,'mouth')?8:0);const mic=B?mm(A)*.6+mm(B)*.4:mm(A);const pop=B?(A.pop+B.pop)/2:A.pop;const base=(mic*.45+pop*.3)/20;
+ const mm=w=>w.mic+(hasT(w,'mouth')?8:0);const mic=B?mm(A)*.6+mm(B)*.4:mm(A);const base=PR_K+(mic-85)*.05,fh=B?heatVal(heatOf(A.id,B.id),false)/STAR_PER:0;/* v624: the same parts as finalizePromo */
  const dist=new Map();sc.forEach(({w:wt,pr,h})=>{let runs=[{w:wt,score:0,heat:0,miss:0}];
   for(let i=0;i<beats;i++){const q=i&&B?Math.max(.1,pr-QP_ANS):pr,sw=swingOf(q);const n=[];runs.forEach(r=>{
     n.push({w:r.w*q,score:r.score+QP_SC*sw.w/.35,heat:r.heat+QP_HEAT*h,miss:r.miss});
     n.push({w:r.w*(1-q),score:r.score-QP_SC*sw.l/.35,heat:r.heat+QP_HEAT*h*.3,miss:r.miss+1})});runs=n}
-  runs.forEach(r=>{const score=r.score+(p.type==='vignette'?r.miss*.6:0);let v=base+Math.min(.75,r.heat/40);
-   v-=Math.min(1.1,Math.max(0,(5.3-v)*1.5));v+=score*.35+Math.max(0,base-2.7)*PR_TOP;const st=clamp(Math.round(v*4)/4,.5,5);dist.set(st,(dist.get(st)||0)+r.w)})});
+  runs.forEach(r=>{const score=r.score+(p.type==='vignette'?r.miss*.6:0);let v=base+score*.35+Math.min(mbStoryCap(false),fh+Math.min(.75,Math.max(0,r.heat)/40));const st=clamp(Math.round(v*4)/4,.5,5);dist.set(st,(dist.get(st)||0)+r.w)})});
  return [...dist]}
 const aAtLeast=(dist,x)=>dist.reduce((t,d)=>t+(d[0]>=x-1e-9?d[1]:0),0);
 /* the same fixed rolls every time, so a match's odds don't wobble between screens */

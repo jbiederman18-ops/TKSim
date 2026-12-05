@@ -122,20 +122,20 @@ function airXo(order,ctx,vals,extra,out){const segs=[];
   const busy=new Set();((S.card[other])||[]).forEach(x=>{if(x.d&&x.k==='match')x.d.sides.flat().forEach(id=>busy.add(id));if(x.d&&x.k==='chal'&&x.d.c)busy.add(x.d.c)});segs.forEach(s=>s.ids&&s.ids.forEach(id=>busy.add(id)));
   const notes=[];if(!B||B.own!==other||B.inj||busy.has(B.id)){const was=B;B=ownList(other).filter(w=>!w.inj&&!busy.has(w.id)&&w.g===A.g).sort((x,y)=>y.pop-x.pop)[0];if(!B)return;if(was)notes.push(`🔁 ${was.name} couldn't make it — ${B.name} steps up for ${nameOf(other)} instead.`)}
   const m={type:'singles',stip:'std',sides:[[A.id],[B.id]],winner:0,title:'',xo:1};const sc=w=>w.ring*.4+w.pop*.4+(w.mom||0)*2+R(0,25);m.winner=sc(B)>sc(A)?1:0;
-  const res=rateMatch(m,ctx);applyMatch(m,res,Object.assign({},ctx,{pos:'mid'}),notes);const W=S.w[m.sides[m.winner][0]];const L=S.w[m.sides[1-m.winner][0]];/* v106: 4K to the winner's brand; a 4★+ dream match pays the losing brand 2K too */extra[W.own]=(extra[W.own]||0)+4000;const share=res.stars>=4&&L&&L.own&&L.own!==W.own;if(share)extra[L.own]=(extra[L.own]||0)+2000;
+  const res=rateMatch(m,ctx);applyMatch(m,res,Object.assign({},ctx,{pos:'mid'}),notes);const W=S.w[m.sides[m.winner][0]];const L=S.w[m.sides[1-m.winner][0]];/* v106: 4K to the winner's brand; a 4★+ dream match pays the losing brand 2K too */extra[W.own]=(extra[W.own]||0)+4000;const share=res.stars>=4+MB_SHIFT&&L&&L.own&&L.own!==W.own;if(share)extra[L.own]=(extra[L.own]||0)+2000;
   W.pop=clamp(W.pop+2,1,100);vals[b].push(res.stars);segs.push({sd:m.sides.map(x=>x.slice()),wi:m.winner,txt:matchText(m),sub:`${PPVS[FD_WEEK]} dream match · booked by ${nameOf(b)}`,stars:res.stars,notes:[`⚔️ First time ever! ${W.name} wins it for ${nameOf(W.own)} (+4K fans${share?`; a dream match that delivered — ${nameOf(L.own)} gets +2K too`:''}).`].concat(notes),ids:[A.id,B.id]})})});
  if(segs.length)out.blocks.push({brand:'x',label:`⚔️ ${PPVS[FD_WEEK]} dream matches`,segs:segs.map(s=>({txt:s.txt,sub:s.sub,stars:s.stars,notes:s.notes,sd:s.sd,wi:s.wi}))})}
 
 /* ===================== NETWORK MANDATES ===================== */
 /* every PPV cycle the TV network asks each GM for something specific. Deliver for a bonus; miss it and they're disappointed. */
 const MANDS={
- me4:{n:'Headline a TV show with a 4★ main event',i:'🎬',ok:()=>true},
- show4:{n:'Put on a 4★ show',i:'⭐',ok:()=>true},
+ me4:{n:'Headline a TV show with a 4¾★ main event',i:'🎬',ok:()=>true},
+ show4:{n:'Put on a 4¾★ show',i:'⭐',ok:()=>true},
  women2:{n:"Book two women's matches on the same show",i:'💃',ok:b=>ownList(b).filter(w=>w.g==='F'&&!w.inj).length>=4},
  newchamp:{n:'Crown a new champion',i:'👑',ok:()=>true},
  debut:{n:'Debut a new signing',i:'✨',ok:b=>(S.money[b]||0)>300},
  tagdef:{n:'Successfully defend a tag title',i:'🤝',ok:b=>Object.values(S.titles).some(t=>t.kind!=='singles'&&t.holders.length&&S.w[t.holders[0]]&&S.w[t.holders[0]].own===b)},
- rookie:{n:'Give a developing prospect a 3★ match',i:'🌱',ok:b=>ownList(b).some(w=>w.rookie&&!w.inj)},
+ rookie:{n:'Give a developing prospect a 3¾★ match',i:'🌱',ok:b=>ownList(b).some(w=>w.rookie&&!w.inj)},
  nosell:{n:"No Sell Out options (sponsors, price hikes, merch blitzes) until the PPV",i:'🙅',ok:()=>true,end:1},
  win2:{n:'Win the ratings war two weeks in a row',i:'📈',ok:()=>!ON()||nSeats()===2},
  /* v426: story mandates — the network wants storytelling, and pays more for it */
@@ -154,7 +154,7 @@ function mandPay(b,notes,ok){const md=S.mand&&S.mand[b];if(!md||md.done)return;m
  else{S.fans[b]=Math.max(50000,S.fans[b]-MAND_MISS);if(typeof fbSync==='function')try{fbSync(b)}catch(e){}if(mine)notes.push(`📺❌ ${who}Missed the network's mandate — ${MANDS[md.k].n}. They're disappointed (−${fmtFans(MAND_MISS)} fans).`)}}
 /* inf: what happened on this brand's show tonight */
 function mandCheck(b,inf,rating,show,hourWin,notes){const md=S.mand&&S.mand[b];if(!md||md.done)return;const k=md.k;let ok=false;
- if(k==='me4')ok=!show.ppv&&inf.me>=4;else if(k==='show4')ok=rating>=4;else if(k==='women2')ok=inf.women>=2;else if(k==='newchamp')ok=inf.newch;else if(k==='debut')ok=inf.deb;
+ if(k==='me4')ok=!show.ppv&&inf.me>=4.75;else if(k==='show4')ok=rating>=4.75;/* v624: the star scale moved up ½★ (MB_SHIFT) */else if(k==='women2')ok=inf.women>=2;else if(k==='newchamp')ok=inf.newch;else if(k==='debut')ok=inf.deb;
  else if(k==='tagdef')ok=inf.tagdef;else if(k==='rookie')ok=inf.rk;
  else if(k==='arcpay')ok=!!inf.arc;else if(k==='turn')ok=ownList(b).some(w=>w.turnW===AW());else if(k==='feud45'){const h0=new Set(md.h45||[]);ok=mandH45(b).some(x=>!h0.has(x))}
  else if(k==='nosell'){if(inf.sold){mandPay(b,notes,false);return}}
@@ -171,15 +171,15 @@ function mandCard(){const md=S.mand&&S.mand.p;if(!md||!MANDS[md.k])return '';con
  Every week each GM gets one small goal (a little cash and fans, no penalty for missing it), and the crowd starts
  chanting for someone on the roster — book them that week for a pop. */
 const GOALS={
- me4:{n:'Get a 4★ main event',i:'🎬',ok:sh=>!sh.ppv,chk:(f,r)=>f.me>=4},
+ me4:{n:'Get a 4¾★ main event',i:'🎬',ok:sh=>!sh.ppv,chk:(f,r)=>f.me>=4.75},
  title:{n:'Put a title on the line',i:'🏆',ok:(sh,b)=>Object.values(S.titles).some(t=>t.holders.length&&S.w[t.holders[0]]&&S.w[t.holders[0]].own===b),chk:f=>f.title>0},
  women:{n:"Book a women's match",i:'💃',ok:(sh,b)=>ownList(b).filter(w=>w.g==='F'&&!w.inj).length>=2,chk:f=>f.women>=1},
  tag:{n:'Book a tag or trios match',i:'🤝',ok:()=>true,chk:f=>f.tag>0},
  stip:{n:'Book a stipulation match',i:'⛓️',ok:()=>true,chk:f=>f.stip>0},
- promo:{n:'Land a 3½★ promo',i:'🎤',ok:()=>true,chk:f=>f.pr>=3.5},
- show:{n:'Put on a 3½★ show',i:'⭐',ok:()=>true,chk:(f,r)=>r>=3.5},
- floor:{n:'No match under 2½★',i:'🧱',ok:()=>true,chk:f=>f.nm>0&&f.lo>=2.5},
- rookie:{n:'Give a prospect a 3★ match',i:'🌱',ok:(sh,b)=>ownList(b).some(w=>w.rookie&&!w.inj),chk:f=>f.rk}};
+ promo:{n:'Land a 4¼★ promo',i:'🎤',ok:()=>true,chk:f=>f.pr>=4.25},
+ show:{n:'Put on a 4¼★ show',i:'⭐',ok:()=>true,chk:(f,r)=>r>=4.25},
+ floor:{n:'No match under 3¼★',i:'🧱',ok:()=>true,chk:f=>f.nm>0&&f.lo>=3.25},
+ rookie:{n:'Give a prospect a 3¾★ match',i:'🌱',ok:(sh,b)=>ownList(b).some(w=>w.rookie&&!w.inj),chk:f=>f.rk}};
 /* econCap is already in $K: about 5% of a week's cap (≈$20–25K). v95 fix — this used to pay $5M a goal. */
 const goalReward=()=>({cash:Math.max(10,Math.round(econCap()*.05/5)*5),fans:3000});
 /* goals handed out before the fix carried the $5M payout; cap them at the real reward */
@@ -216,7 +216,7 @@ function cardProj(){const sh=curShow();const c=(S.card&&S.card.p)||[];const ctx=
    const mid=clamp((r.lo+r.hi)/2+bump,.25,5),hi=clamp(r.hi+bump,.25,5);P.booked++;if(typeof fbSeg==='function')P.fs.push(fbSeg(m,mid,si===meSlot));P.nm++;mids.push(mid);his.push(hi);
    if(ws.some(w=>w.g==='F'))P.women++;if(m.title)P.title++;if(m.type==='tag'||m.type==='trios'||m.type==='tag8'||m.sides[0].length>1)P.tag++;if(stipKey(m)!=='std')P.stip++;
    P.loMid=Math.min(P.loMid,mid);P.loHi=Math.min(P.loHi,hi);if(si===meSlot)P.me={mid,hi,lo:clamp(r.lo+bump,.25,5)};
-   if(ws.some(w=>w.rookie&&w.own==='p'))P.rk=Math.max(P.rk,tellLv(mid,3)==='y'?2:tellLv(mid,3)==='m'?1:0.5);
+   if(ws.some(w=>w.rookie&&w.own==='p'))P.rk=Math.max(P.rk,tellLv(mid,3.75)==='y'?2:tellLv(mid,3.75)==='m'?1:0.5);
    if(dws.some(w=>w.deb&&w.own==='p'))P.deb=true;
    const t=m.title&&S.titles[m.title];const win=(m.sides[m.winner]||[]).slice().sort().join('|');const f=finOf(m);
    if(t&&t.holders.length&&win){const held=t.holders.slice().sort().join('|');const wo=S.w[(m.sides[m.winner]||[])[0]];
@@ -240,20 +240,20 @@ function starLive(r,th,what){if(!r)return LV('n',`Book ${what} to see a projecti
  const v=tellLv(r.mid,th);return LV(v,v==='m'?tx+' — it could go either way':tx)}
 function goalLive(k){const P=cardProj();if(!P.booked)return LV('n','Nothing booked yet');
  switch(k){
-  case 'me4':return starLive(P.me,4,'your main event');
+  case 'me4':return starLive(P.me,4.75,'your main event');
   case 'title':return P.title?LV('y','A title is on the line'):LV('n','No title match booked');
   case 'women':return P.women?LV('y',`${P.women} women's match${P.women>1?'es':''} booked`):LV('n',"No women's match booked");
   case 'tag':return P.tag?LV('y','Tag/trios match booked'):LV('n','No tag or trios match booked');
   case 'stip':return P.stip?LV('y','Stipulation match booked'):LV('n','No stipulation match booked');
-  case 'promo':{if(P.pr==null)return LV('n','No promo booked');const v=tellLv(P.pr,3.5);return LV(v,`Best promo: ${tellWord(P.pr,1)}${v==='m'?" — promos are live, so it's up to you":''}`)}
-  case 'show':return starLive(P.show,3.5,'the show');
-  case 'floor':{if(!P.nm)return LV('n','No matches booked');const v=tellLv(P.loMid,2.5);return LV(v,`Weakest match: ${tellWord(P.loMid)}${v==='m'?' — could go either way':''}`)}
+  case 'promo':{if(P.pr==null)return LV('n','No promo booked');const v=tellLv(P.pr,4.25);return LV(v,`Best promo: ${tellWord(P.pr,1)}${v==='m'?" — promos are live, so it's up to you":''}`)}
+  case 'show':return starLive(P.show,4.25,'the show');
+  case 'floor':{if(!P.nm)return LV('n','No matches booked');const v=tellLv(P.loMid,3.25);return LV(v,`Weakest match: ${tellWord(P.loMid)}${v==='m'?' — could go either way':''}`)}
   case 'rookie':return P.rk>=2?LV('y','Your prospect looks ready to deliver'):P.rk>=1?LV('m','Your prospect is on the edge'):P.rk?LV('n',"Your prospect's match doesn't look ready"):LV('n','No prospect booked')}
  return LV('x','')}
 function mandLive(md){const P=cardProj();const sh=P.sh;if(!P.booked&&md.k!=='nosell'&&md.k!=='win2')return LV('n','Nothing booked yet');
  switch(md.k){
-  case 'me4':return sh.ppv?LV('x','Only counts on a TV show'):starLive(P.me,4,'your main event');
-  case 'show4':return starLive(P.show,4,'the show');
+  case 'me4':return sh.ppv?LV('x','Only counts on a TV show'):starLive(P.me,4.75,'your main event');
+  case 'show4':return starLive(P.show,4.75,'the show');
   case 'women2':return P.women>=2?LV('y',`${P.women} women's matches booked`):LV('n',`${P.women} of 2 women's matches booked`);
   case 'newchamp':return P.newch?LV('y','A new champion gets crowned'):LV('n','No title change booked');
   case 'debut':return P.deb?LV('y','A new signing debuts'):LV('n','No new signing on the card');
@@ -313,7 +313,7 @@ function suggestCard(){const sh=curShow();const c=JSON.parse(JSON.stringify(S.ca
     stamina since v392, so being in a match tonight doesn't rule anyone out — and always a Backstage Vignette, the solo
     promo that rates best (about +0.1★ over a Callout at every mic level in a quiet-promo sweep) */
  const exP=new Set();c.forEach(sl=>{if(sl.k==='promo'&&sl.d){exP.add(sl.d.a);if(sl.d.b)exP.add(sl.d.b)}});
- const talk=w=>{const mm=w.mic+(hasT(w,'mouth')?8:0);const b0=(mm*.45+w.pop*.3)/20;return 1.115*b0+.438*Math.max(0,b0-2.7)+.313*mm/100};
+ const talk=w=>w.mic+(hasT(w,'mouth')?8:0);/* v624: promos rate on Mic, not popularity */
  c.forEach(sl=>{if(sl.d||sl.k!=='promo'||sl.opt)return;const A=ownList('p').filter(w=>!w.inj&&!exP.has(w.id)).sort((a,b)=>talk(b)-talk(a))[0];
   if(!A)return;sl.d={type:'vignette',a:A.id,b:null,played:false};exP.add(A.id)});
  return c}
