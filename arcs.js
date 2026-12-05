@@ -1088,7 +1088,7 @@ function arcBonus(a,s){const q=a.st.length?a.st.reduce((x,y)=>x+y,0)/a.st.length
 function arcPre(s){const out={seg:s,st:0,pay:[]};arcList().forEach(a=>{if(a.stage!=='pay'||a.done||AW()<(a.payFrom||0)||![a.a,a.b,a.c].some(id=>id&&s.ids.includes(id))||!aMine(a.a))return;const D=aD(a);let ok=false;try{ok=D.pay(s,a)}catch(e){}
   if(ok&&!out.pay.length){out.pay.push(a);out.st+=arcBonus(a,s)}});
  /* the crowd is invested in a story that's building: a little more each step, for a segment with the people in it */
- if(!out.pay.length){let bb=0;arcList().forEach(a=>{if(a.done||a.stage!=='build'||!a.have||!aMine(a.a)||!s.ids.includes(a.a)||a.b&&aD(a).bstep!==0&&!s.ids.includes(a.b))return;bb=Math.max(bb,ARC_BUILD*a.have*(1+aRiseF(aW(a.a))))});out.st+=bb}
+ if(!out.pay.length){let bb=0;arcList().forEach(a=>{if(a.done||a.stage!=='build'||!a.have||!aMine(a.a)||!s.ids.includes(a.a)||a.b&&aD(a).bstep!==0&&!s.ids.includes(a.b))return;const v=ARC_BUILD*a.have*(1+aRiseF(aW(a.a)));if(v>bb){bb=v;out.bld=a}});out.st+=bb}
  s.arcPay=out.pay;return out}
 window.arcMatchPre=function(m,mctx){try{const r=arcPre(aSegMatch(m,mctx&&mctx.pos));const h=arcStoryH(r.seg);if(h)ARC_H.set(m,h);return r}catch(e){console.warn('arcs',e);return null}};
 /* a running arc is a story the casuals follow, like a feud: its heat grows with each step, and the payoff is a big one */
@@ -1188,6 +1188,7 @@ const aBeltLost=a=>!!(a.t2&&!(S.titles[a.t2]&&S.titles[a.t2].holders.includes(a.
 /* the unfinished share of the price: each stop and the payoff count the same */
 function arcRefund(a){return Math.max(0,Math.round((a.cost||0)*(a.need-Math.min(a.have,a.need)+1)/(a.need+1)))}
 function aTitleOf(a){const A=aW(a.a);return `${A?A.name+"'s ":''}${aD(a).n}`}
+window.aTitleOf=aTitleOf;/* v640: Why that rating? names the arc that paid off */
 function arcPutNews(t,notes){newsP(t);if(notes&&!ON())notes.push(t);S.arcNews=(S.arcNews||[]).concat([{w:AW(),t}]).slice(-8)}
 function arcRefundPay(a,why,notes){const r=arcRefund(a);S.money.p+=r;arcPutNews(`📖 ${aTitleOf(a)} arc ends: ${why}. ${money(r)} comes back to you.`,notes)}
 /* the weeks left when the absence began are what a resumed arc gets back */
