@@ -1099,6 +1099,8 @@ html.lk-hy .btn.danger{color:var(--bad)}
 html.lk-hy .btn.live{background:var(--red);color:#fff;text-shadow:none;animation:none}
 html.lk-hy .lvdock .btn.live:disabled{background:var(--s2);color:#77747c;filter:none;opacity:1}
 html.lk-hy .mini{background:var(--s2);box-shadow:none;color:var(--gold2);clip-path:var(--sl)}
+/* v641: the feud board's booking buttons stand out — heat is the biggest boost a match gets */
+html.lk-hy .fbm .mini{background:transparent;box-shadow:inset 0 0 0 1.5px var(--gold);color:var(--gold)}
 html.lk-hy .mini.on{background:var(--gold);color:var(--ink)}
 html.lk-hy .chip,html.lk-hy .crown{background:var(--s2);box-shadow:none;color:#a7a39b;clip-path:var(--slant)}
 html.lk-hy .chip.on,html.lk-hy .crown.on{background:var(--gold);color:var(--ink)}

@@ -226,7 +226,8 @@ document.addEventListener('keydown',e=>{if((e.key!=='g'&&e.key!=='G')||e.ctrlKey
  const b=document.querySelector('header.top .dkgo');if(!b||b.disabled||!desk())return;e.preventDefault();b.click()});
 
 /* 2. Book in two panes */
-const ASIDE=[':scope>.card.attn',':scope>.lvdock',':scope>.card.warn',':scope>.card.prodstrip',':scope>details.prodf',':scope>details.fbd',':scope>details.lrd:not(.fbd)'];
+/* v641: feuds right under Go live and the blockers — heat is the biggest boost a match gets */
+const ASIDE=[':scope>.card.attn',':scope>.lvdock',':scope>.card.warn',':scope>details.fbd',':scope>details.lrd:not(.fbd)',':scope>details.prodf',':scope>.card.prodstrip'];
 function bookPanes(m){if(!m.classList.contains('t-book'))return;
  let L=m.querySelector(':scope>.dkbl'),A=m.querySelector(':scope>.dkba');
  const found=ASIDE.map(s=>m.querySelector(s)||(L&&L.querySelector(s))).filter(Boolean);
