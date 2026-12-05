@@ -383,8 +383,8 @@ const FG_IC={blood:'<path d="M7.502 19.423c2.602 2.105 6.395 2.105 8.996 0c2.602
  chaos:'<path d="M15.349 5.349l3.301 3.301a1.2 1.2 0 0 1 0 1.698l-.972 .972a7.5 7.5 0 1 1 -5 -5l.972 -.972a1.2 1.2 0 0 1 1.698 0l.001 .001"/><path d="M17 7l1.293 -1.293a2.414 2.414 0 0 0 .707 -1.707a1 1 0 0 1 1 -1h1"/><path d="M7 13a3 3 0 0 1 3 -3"/>',
  cas:'<path d="M10 13a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M8 21v-1a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v1"/><path d="M15 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M17 10h2a2 2 0 0 1 2 2v1"/><path d="M5 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M3 13v-1a2 2 0 0 1 2 -2h2"/>',
  und:'<path d="M8 8a3.5 3 0 0 1 3.5 -3h1a3.5 3 0 0 1 3.5 3a3 3 0 0 1 -2 3a3 4 0 0 0 -2 4"/><path d="M12 19l0 .01"/>',
- /* v642: Beefy / Meatheads — a steak: the cut, its fat rim and the bone */
- beef:'<path d="M3 12.5c0 -4.8 4.6 -8 10 -8c4.9 0 8 2.6 8 6c0 2.8 -2 4 -4.6 5.3c-2.3 1.1 -3.5 3.7 -7.2 3.7c-3.6 0 -6.2 -2.6 -6.2 -7z"/><path d="M5.6 12.3c0 -3.3 3.3 -5.4 7.4 -5.4c3.4 0 5.6 1.6 5.6 3.5"/><circle cx="14.5" cy="12.5" r="1.5"/>'};
+ /* v643: Beefy / Meatheads — a steak slab with its bone (Lucide "beef", ISC) */
+ beef:'<circle cx="12.5" cy="8.5" r="2.5"/><path d="M12.5 2a6.5 6.5 0 0 0 -6.22 4.6c-1.1 3.13 -.78 3.9 -3.18 6.08a3 3 0 0 0 1.9 5.32c4 0 8.4 -1.8 11.4 -4.3a6.5 6.5 0 0 0 -3.9 -11.7z"/><path d="M18.5 6l2.19 4.5a6.48 6.48 0 0 1 .31 2a6.49 6.49 0 0 1 -2.6 5.2c-3 2.5 -7.4 4.3 -11.4 4.3a3 3 0 0 1 -2.68 -1.66l-1.92 -3.84"/>'};
 function fgIc(g){return FG_IC[g]?`<svg class="fgi" viewBox="0 0 24 24" aria-hidden="true">${FG_IC[g]}</svg>`:''}
 /* symbol + name, in the crowd's color: the standard label for a crowd anywhere outside a card */
 function fgLbl(g,t){return `<i class="fg-${g}">${fgIc(g)}${t==null?FG_N[g]:t}</i>`}
