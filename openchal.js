@@ -45,7 +45,7 @@ function ocAfter(b,m,res,notes){if(!m.open||!m.open.who)return;const W=S.w[m.ope
  if(m.open.fans)S.fans[b]=Math.max(50000,(S.fans[b]||0)+m.open.fans);
  if(!m.open.fa||W.own)return;const won=m.sides[m.winner]&&m.sides[m.winner].includes(W.id);
  if(m.title&&won&&S.titles[m.title]&&S.titles[m.title].holders.includes(W.id))W.ocKeep=AW();
- if(res.stars>=3||won){S.ocOffer={id:W.id,cost:Math.max(5,Math.round(signCost(W)*OC_OFFER)),w:AW()};
+ if(res.stars>=3+MB_SHIFT||won){S.ocOffer={id:W.id,cost:Math.max(5,Math.round(signCost(W)*OC_OFFER)),w:AW()};
   notes.push(`📝 ${W.name} made an impression. The locker room wants them to stay — you can sign them at a discount (${money(S.ocOffer.cost)}) this week.${W.ocKeep?' They\'re holding your title, so sign them or it will be vacated.':''}`)}
  else notes.push(`👋 ${W.name} heads back to free agency.`)}
 function ocOfferLive(){const o=S.ocOffer;if(!o||!S.w[o.id]||S.w[o.id].own||AW()>o.w+1){if(o)S.ocOffer=null;return null}return o}

@@ -34,7 +34,7 @@ function bout(A,B,title){const fa=f=>{for(const b in (S.farm||{})){const x=S.far
  const d=(score(A)+(ft===A.id?4:0))-(score(B)+(ft===B.id?4:0));const pA=1/(1+Math.exp(-d/9));const aw=Math.random()<pA;const W=aw?A:B,Lo=aw?B:A;
  const st=clamp(Math.round((1+((A.ring+B.ring)/2-42)/11+(Math.random()-.4)*1.2+(title?.4:0))*4)/4,1,5);
  [[W,1],[Lo,0]].forEach(([w,won])=>{if(won){w.rw=(w.rw||0)+1;w.rs=Math.max(0,w.rs||0)+1}else{w.rl=(w.rl||0)+1;w.rs=Math.min(0,w.rs||0)-1}
-  if(!w.house){/* buzz fades 12% a week (rohWeek), so only a real run keeps it hot */let b=w.buzz||0;b+=won?1.1:-.9;if(st>=4.25)b+=.6;if(won&&w.rs>=3)b+=.5;if(title&&won)b+=2.5;w.buzz=clamp(Math.round(b*10)/10,0,15);
+  if(!w.house){/* buzz fades 12% a week (rohWeek), so only a real run keeps it hot */let b=w.buzz||0;b+=won?1.1:-.9;if(st>=4.25+MB_SHIFT)b+=.6;if(won&&w.rs>=3)b+=.5;if(title&&won)b+=2.5;w.buzz=clamp(Math.round(b*10)/10,0,15);
    addR(w,room(w.ring)*.02*(.5+st/4));if(won&&w.pop<ROH_POP_CAP+5)w.pop=Math.min(ROH_POP_CAP+5,w.pop+.4+(title?2:0))}
   else addR(w,room(w.ring)*.01)});
  return {a:A.id,b:B.id,an:A.name,bn:B.name,win:W.id,wn:W.name,st,title:title||null}}
