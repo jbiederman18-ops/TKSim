@@ -403,7 +403,7 @@ const chemP=c=>c>=10?5:c>=6?4:c>=3?3:c>=0?2:1;
 const L=w=>w.name.split(' ').slice(-1)[0];
 /* the four ingredients of a match */
 function mdOf(m,sh){const r=rateMatch(m,{ppv:sh.ppv,allin:sh.ppv&&SUPER(S.week),preview:true});if(!r.bd||isSq(m))return {r,sq:true};
- /* v392: parts are found by name. v624: each part carries its bucket (b Basics, s Story, n Big night, c Condition) */
+ /* v392: parts are found by name. v624: each part carries its bucket (b Basics, s Story, n Spectacle, c Condition) */
  const P=r.bd.parts;const NM={chem:'Crowd matchup & alignment',spark:'How they actually clicked',heat:'Feud heat',stip:'Stipulation',title:'Title on the line',chaos:'Multi-person chaos',traits:'Traits',mom:'Momentum',occ:'The occasion',ri:'Run-in',boil:'Boiling over',promise:'Promise payoff',hype:'Hyped on the mic tonight'};
  const ix=k=>k==='role'?2:k==='fin'?P.findIndex(p=>p[0]===FINS[finOf(m)].n):P.findIndex(p=>p[0]===NM[k]);
  const v=k=>{const i=ix(k);return (i>=0&&P[i]&&P[i][1])||0};
@@ -411,7 +411,7 @@ function mdOf(m,sh){const r=rateMatch(m,{ppv:sh.ppv,allin:sh.ppv&&SUPER(S.week),
  const sum=k=>P.filter(x=>x[2]===k).reduce((a,x)=>a+x[1],0);
  const bS=uRaw(r.bd.base+sum('b')),sS=sum('s')/STAR_PER,nS=P.filter(x=>x[2]==='n').reduce((a,x)=>a+Math.max(0,x[1]),0)/STAR_PER;
  const pos=['stip','chaos','role','traits','fin','occ','ri'].map(k=>{const i=ix(k);return [k,v(k),i>=0&&P[i]?P[i][0]:'']});
- /* Basics: 4 pips is what the crowd expects (MB_BAR); Story fills by 0.3★ (5 = the most a story adds); Big night by 0.15★ */
+ /* Basics: 4 pips is what the crowd expects (MB_BAR); Story fills by 0.3★ (5 = the most a story adds); Spectacle by 0.15★ */
  const p={basics:bS<MB_BAR-1?1:bS<MB_BAR-.5?2:bS<MB_BAR-.05?3:bS<MB_BAR+.4?4:5,story:sS<=.05?0:clamp(Math.ceil(sS/.3),1,5),big:nS<=.05?0:clamp(Math.ceil(nS/.15),1,5)};
  const back=[];
  const tired=ws.filter(w=>sta(w)<100-FAT_OK);if(tired.length)back.push(['b',`${tired.map(L).join(', ')} ${tired.length>1?'are':'is'} tired — a little slower tonight`]);
@@ -455,13 +455,13 @@ window.matchDetails=function(m,sh,i){const d=mdOf(m,sh);const r=d.r;
  return `<div class="det"><div class="dh">Match details</div>
  ${row('Basics',d.p.basics,`${esc(d.talentW)}${chem?`<br>${chem}`:''}`,ws[0][0]?`styChart('${ws[0][0].id}','segDetails(${i})')`:null,0,4)}
  ${row('Story',d.p.story,esc(d.storyW))}
- ${row('Big night',d.p.big,esc(d.extrasW))}
+ ${row('Spectacle',d.p.big,esc(d.extrasW))}
  ${chipRow('Requests',req,1)}${chipRow('Holding back',d.back)}
  ${swingRow(m,r)}
   <details class="whyd" style="margin-top:8px"><summary>Full chemistry breakdown</summary>${whyMatch(m,sh)}</details></div>`};
 /* the small pip strip on a booked slot */
 window.slotPips=function(m,sh,i){let d;try{d=mdOf(m,sh)}catch(e){return ''}const ch=attnChips(i);
- return `${d.sq?'':`<div class="mpip m3"><div>Basics${segH(d.p.basics,0,4)}</div><div>Story${segH(d.p.story)}</div><div>Big night${segH(d.p.big)}</div></div>`}${ch||(!d.sq&&d.back.length)?`<div class="tags">${ch}${d.sq?'':d.back.slice(0,2).map(([k,t])=>`<span class="tg ${k==='b'?'bad':'warnt'}">${esc(t)}</span>`).join('')}</div>`:''}`};
+ return `${d.sq?'':`<div class="mpip m3"><div>Basics${segH(d.p.basics,0,4)}</div><div>Story${segH(d.p.story)}</div><div>Spectacle${segH(d.p.big)}</div></div>`}${ch||(!d.sq&&d.back.length)?`<div class="tags">${ch}${d.sq?'':d.back.slice(0,2).map(([k,t])=>`<span class="tg ${k==='b'?'bad':'warnt'}">${esc(t)}</span>`).join('')}</div>`:''}`};
 
 /* promos: talent on the mic, how well the segment fits them, the story behind it, and your live calls */
 /* the Talent line reads off the same blend as its pips: both talkers (60/40), the gift of gab, and star power */
