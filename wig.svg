@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 470">
+<defs>
+<linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a476ea"/><stop offset=".45" stop-color="#7442c4"/><stop offset="1" stop-color="#4b2389"/></linearGradient>
+<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7d6ff" stop-opacity=".85"/><stop offset="1" stop-color="#b48cf2" stop-opacity=".15"/></linearGradient>
+<radialGradient id="g" cx=".5" cy=".12" r=".5"><stop offset="0" stop-color="#ffffff" stop-opacity=".35"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+</defs>
+<!-- an original long, wavy wig with a centre part; the face shows through the middle -->
+<g fill="url(#h)">
+<path d="M180 4C110 4 64 40 56 100C48 150 70 180 54 220C38 260 24 290 40 330C56 370 22 392 30 430C34 458 64 468 78 450C88 466 112 462 112 440C124 452 142 440 132 420C120 400 112 360 108 320C104 262 98 204 100 152C102 112 130 92 180 88Z"/>
+<path d="M180 4C250 4 296 40 304 100C312 150 290 180 306 220C322 260 336 290 320 330C304 370 338 392 330 430C326 458 296 468 282 450C272 466 248 462 248 440C236 452 218 440 228 420C240 400 248 360 252 320C256 262 262 204 260 152C258 112 230 92 180 88Z"/>
+</g>
+<path d="M56 100C48 150 70 180 54 220C38 260 24 290 40 330C56 370 22 392 30 430" stroke="#3d1b72" stroke-width="2" fill="none" opacity=".35"/>
+<path d="M304 100C312 150 290 180 306 220C322 260 336 290 320 330C304 370 338 392 330 430" stroke="#3d1b72" stroke-width="2" fill="none" opacity=".35"/>
+<!-- the part -->
+<path d="M180 6C178 36 179 64 180 88" stroke="#35166a" stroke-width="3" fill="none" stroke-linecap="round" opacity=".75"/>
+<!-- strands -->
+<g fill="none" stroke="url(#s)" stroke-width="2.6" stroke-linecap="round">
+<path d="M174 12C128 20 90 52 82 104C74 154 92 188 76 228C60 268 50 296 62 334C74 372 50 396 56 430"/>
+<path d="M168 22C134 34 110 64 104 110C98 156 108 196 94 236C82 272 74 300 84 338C94 374 78 400 86 436"/>
+<path d="M160 34C138 50 122 80 118 124C114 170 114 214 112 258C110 300 116 340 112 380"/>
+<path d="M150 18C110 36 78 70 72 124C66 170 80 204 66 244"/>
+<path d="M186 12C232 20 270 52 278 104C286 154 268 188 284 228C300 268 310 296 298 334C286 372 310 396 304 430"/>
+<path d="M192 22C226 34 250 64 256 110C262 156 252 196 266 236C278 272 286 300 276 338C266 374 282 400 274 436"/>
+<path d="M200 34C222 50 238 80 242 124C246 170 246 214 248 258C250 300 244 340 248 380"/>
+<path d="M210 18C250 36 282 70 288 124C294 170 280 204 294 244"/>
+</g>
+<!-- curls at the ends -->
+<g fill="none" stroke="#d7bcff" stroke-width="3" stroke-linecap="round" opacity=".75">
+<path d="M46 436C40 424 50 412 62 418C72 424 68 438 58 438"/>
+<path d="M96 446C90 436 98 426 108 430C116 434 114 446 106 446"/>
+<path d="M314 436C320 424 310 412 298 418C288 424 292 438 302 438"/>
+<path d="M264 446C270 436 262 426 252 430C244 434 246 446 254 446"/>
+<path d="M40 336C32 326 38 312 50 316C60 320 58 334 48 334"/>
+<path d="M320 336C328 326 322 312 310 316C300 320 302 334 312 334"/>
+</g>
+<!-- shine across the crown -->
+<path d="M180 4C110 4 64 40 56 100L304 100C296 40 250 4 180 4Z" fill="url(#g)"/>
+<path d="M118 36C138 20 158 14 172 13" stroke="#f3eaff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".5"/>
+<path d="M244 38C226 24 208 17 194 15" stroke="#f3eaff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".3"/>
+</svg>
