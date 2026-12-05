@@ -1393,4 +1393,3 @@ html.lk-hy .srseason .dn{color:#e5463b}
 html.lk-hy .bdg{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:8px;font-size:13px}
 html.lk-hy .bdg i{font-style:normal;font-size:11.5px}
 html.lk-hy .mpip.m3{grid-template-columns:repeat(3,minmax(0,1fr))}
-html.lk-hy .pipm i.crowd{position:relative}html.lk-hy .pipm i.crowd::after{content:'';position:absolute;right:-2px;top:-3px;bottom:-3px;width:2px;background:var(--gold)}

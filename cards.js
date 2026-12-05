@@ -375,7 +375,7 @@ function tcPipLine(d,sh){try{if(!d||typeof mdOf!=='function'||typeof segH!=='fun
  if(d.type==='squash'||d.type==='open'||d.tour||d.nc||d.sides.length<2||d.sides.some(s=>!s.length))return '';
  const x=mdOf(d,sh);if(!x||x.sq||!x.p)return '';const st=stipKey(d),S0=STIPS[st];
  let cost='';if(st!=='std'&&S0){const bits=[];const pr=stipPrice(st,'p');if(pr>0)bits.push(money(pr));if(pr>0&&typeof bgCommit==='function'&&bgCommit(d,'p')){const a=bgAdvEst('p');if(a>0)bits.push(`🏦 Network fronts up to ${money(a)}`)}if((S0.f||0)>=10)bits.push('Very tiring');else if((S0.f||0)>=4)bits.push('Tiring');if((S0.inj||1)>=1.25)bits.push('Injury risk');if(bits.length)cost=`<span class="tcpc">${esc(bits.join(' · '))}</span>`}
- return `${typeof pairPlate==='function'?pairPlate(d):''}<div class="tcpl" aria-label="How the match reads"><span>Basics${segH(x.p.basics,0,4)}</span><span>Story${segH(x.p.story)}</span><span>Spectacle${segH(x.p.big)}</span>${cost}</div>`}catch(e){return ''}}
+ return `${typeof pairPlate==='function'?pairPlate(d):''}<div class="tcpl" aria-label="How the match reads"><span>Basics${segH(x.p.basics)}</span><span>Story${segH(x.p.story)}</span><span>Spectacle${segH(x.p.big)}</span>${cost}</div>`}catch(e){return ''}}
 function slotHtml(i){const c=card(),sl=c[i];if(xoV(sl))return xoHtml(i);let act=i===TC.act&&!locked();const m=cur(i);const promo=sl.k==='promo';
  const ml=promo?null:(()=>{try{return mLab(c,i)}catch(e){return {}}})();const main=ml&&ml.main,opt=!!sl.opt;
  const tg=act&&TC.open&&TC.mode==='w'&&!TC.rep?targets(i,m):[];const ct=act&&TC.open&&TC.mode==='w'&&!TC.rep?(TC.tg||defTarget(i,m)):null;
