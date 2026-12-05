@@ -1090,7 +1090,7 @@ function buzzOf(b){if(typeof fbBuzz==='function'){const v=fbBuzz(b);if(v!=null)r
 function starPower(b){const l=ownList(b).map(w=>w.pop).sort((x,y)=>y-x).slice(0,6);const t=Object.values(S.titles).filter(t=>t.holders.length&&t.holders.every(id=>S.w[id]&&S.w[id].own===b)).length;/* v168: gold counts as a share of all the titles (each was worth .04 when there were 10), so adding WWE's belts didn't inflate merch */return clamp((l.length?l.reduce((a,x)=>a+x,0)/l.length:40)/70+t*.4/Math.max(10,Object.keys(S.titles).length),.5,1.7)}
 /* v401: tickets follow your live audience — hardcore fans count fully, casuals half (fbAud) — and their mood (buzzOf) */
 function tixRev(b,ppv){return Math.round(econCap()*.18*fanF((typeof fbAud==='function'?fbAud(b,'live'):S.fans[b]))*(.1+.26*buzzOf(b))*(ppv?1.3:1))}
-function merchRev(b,r,ppv){r=Math.max(0,r-MB_SHIFT);/* v624: the star scale moved up */return Math.round(econCap()*.11*starPower(b)*(.3+.2*r)*(ppv?1.2:1)*(typeof fbMerchF==='function'?fbMerchF(b):1))}
+function merchRev(b,r,ppv){r=Math.max(0,r-MB_SHIFT);/* v626: the star scale moved up */return Math.round(econCap()*.11*starPower(b)*(.3+.2*r)*(ppv?1.2:1)*(typeof fbMerchF==='function'?fbMerchF(b):1))}
 function adRev(b,r){r=Math.max(0,r-MB_SHIFT);return Math.round(econCap()*.12*fanF((typeof fbAud==='function'?fbAud(b,'tv'):S.fans[b]))*Math.pow(Math.max(0,r)/3.5,2))}
 const HOUR_BONUS=()=>Math.round(econCap()*.03);
 /* v587: head-to-head, the night's winner takes the ratings bonus. With 3–4 shows it's paid down the placings (1st full, last nothing),
@@ -1199,7 +1199,7 @@ function news(t){S.news.push({w:S.week,t});if(S.news.length>80)S.news.shift()}
 function newsP(t,b){S.news.push({w:S.week,t,by:b||'p'});if(S.news.length>80)S.news.shift()}
 function wireNews(){const tv=typeof TV!=='undefined'&&!!TV;return (S.news||[]).filter(n=>!n.by||(!tv&&(n.by==='p'||!ON())))}
 function inTeam(a,b){let v=0;for(const t of S.teams){if(t.m.includes(a)&&t.m.includes(b))v=Math.max(v,t.type==='team'?6:4)}return v}
-/* v623: face vs heel is the basic story of wrestling, so it's worth the full FVH_V from the first meeting (it was half until they had history, v438) */
+/* v626: face vs heel is the basic story of wrestling, so it's worth the full FVH_V from the first meeting (it was half until they had history, v438) */
 let FVH_V=4;
 function chemParts(a,b){const p=grpParts(a,b);/* v425: fan-group matchup + trait bridge (traits.js), replaces styles */
  /* v438: face vs heel is a story too — full value once the two have some history (heat), half for strangers */
@@ -1231,7 +1231,7 @@ function starQ(v){v=clamp(+v||0,0,5);const f=Math.floor(v+1e-9),r=v-f;return f+(
 function stars(s){const f=Math.floor(s+1e-9),r=s-f;const fr=r>=.74?'¾':r>=.49?'½':r>=.24?'¼':'';return (f?'★'.repeat(f):'')+fr||'¼'}
 function chemWord(c){return c>=10?'Electric':c>=6?'Great':c>=3?'Good':c>=0?'Okay':'Poor'}
 /* v128: booking shows tells, not star math. The exact numbers come out after the show (bdReveal). */
-/* v624: every band ½★ higher (the star scale moved up MB_SHIFT); Solid covers the crowd's 3½★ bar */
+/* v626: every band ½★ higher (the star scale moved up MB_SHIFT); Solid covers the crowd's 3½★ bar */
 const TELLS=[[4.75,'🔥🔥🔥','Could steal the show','good'],[4.25,'🔥🔥','Big-match feel','good'],[3.75,'🔥','Should deliver','good'],[3,'👍','Solid','muted'],[2.25,'😐','Filler','muted'],[-9,'🥶',"Crowd won't care",'bad']];
 /* promos get the same bands, worded for a talking segment */
 const PROMO_TELLS=TELLS.map(t=>t[2]==='Big-match feel'?[t[0],t[1],'Must-see segment',t[3]]:t[2]==='Should deliver'?[t[0],t[1],'Should connect',t[3]]:t);
@@ -1570,7 +1570,7 @@ function chaosB(all,m){const multi=m.type==='triple'||m.type==='four'||m.type===
 const RING_LIFT=2;
 /* v395: a stipulation's style bonus counts STIP_RING Ring points per point (Ring is worth half, so the same as before when
    everyone gets it; more when it's the weaker wrestler's match). */
-const STIP_RING=1;/* v624: was 2; a stipulation is a Spectacle touch, up to about +½★ */
+const STIP_RING=1;/* v626: was 2; a stipulation is a Spectacle touch, up to about +½★ */
 /* v395: hidden specialties (v396: everyone has one, FAV_P 1) — FAV_P of wrestlers are secretly a natural in one stipulation that doesn't suit their style
    (a flyer who shines in a cage). Rolled from the game's seed, so every new game deals them fresh. Worth FAV_B on top of their
    style bonus; nobody knows until they work that stipulation, then it's found for good and shows like any specialty. */
@@ -1591,23 +1591,23 @@ let HEAT_TV=.22,HEAT_PPV=.28;  /* v416: PPV was .35 (v405), .25 before */
 /* v438: stories carry a match. Heat pays on a curve (HEAT_KN knees, HEAT_SL slope per heat point up to each knee, in TV-scale
    raw points; a PPV is ×HEAT_PPV/HEAT_TV): a first spark is worth little, a real rivalry (10–40) the most per point, and a
    blood feud keeps climbing but more slowly.
-   v624: a match is rated in four parts — Basics, Story, Spectacle, Condition (MB_* below). The heat curve is the Story ladder:
+   v626: a match is rated in four parts — Basics, Story, Spectacle, Condition (MB_* below). The heat curve is the Story ladder:
    a spark ~+0.1★, a rivalry (40) +0.75★, a feud (70) +1★, a blood feud (100) +1.25★ on TV (a PPV ×HEAT_PPV/HEAT_TV). */
 let HEAT_KN=[10,40,70,100],HEAT_SL=[.1,.2,.08,.08];
-/* v624: Basics = Ring × MB_RING + MB_K + the crowd matchup. A card of good workers (Ring ~87) in good crowd pairings with face vs
+/* v626: Basics = Ring × MB_RING + MB_K + the crowd matchup. A card of good workers (Ring ~87) in good crowd pairings with face vs
    heel — what an attentive booker puts out — lands at 3½★; Ring 70 workers doing the same at about 2¾★. Popularity is not in
-   it (v623): it draws fans. In raw points (STAR_PER to a star). */
+   it (v626): it draws fans. In raw points (STAR_PER to a star). */
 let MB_RING=.38,MB_K=32.4;
-/* v624: Story (feud heat, an arc payoff, the title, promises, hype, momentum) and the Spectacle (the occasion, a stipulation, the
+/* v626: Story (feud heat, an arc payoff, the title, promises, hype, momentum) and the Spectacle (the occasion, a stipulation, the
    finish, a run-in) together top out at MB_STORY stars on top of the Basics, ×MB_STORY_PPV on a PPV: a solid match plus a great
    story on a big night is a 5★ match, and nothing else gets there. */
 let MB_STORY=1.5,MB_STORY_PPV=1.25;
-/* v624: the bar every crowd judges a segment against (fanbase.js FB_X0): solid Basics hold the crowd, story grows it */
+/* v626: the bar every crowd judges a segment against (fanbase.js FB_X0): solid Basics hold the crowd, story grows it */
 const MB_BAR=3.5;
-/* v624: how far the star scale moved up (an attentive booker's average match went from about 3½★ to 4¼★). Thresholds that judge a match's stars elsewhere
+/* v626: how far the star scale moved up (an attentive booker's average match went from about 3½★ to 4¼★). Thresholds that judge a match's stars elsewhere
    (popularity growth, conversions, great arcs, being featured) move with it. */
 const MB_SHIFT=.75;
-/* v624: a solid night on the new scale, for money estimates (what 3½★ was before) */
+/* v626: a solid night on the new scale, for money estimates (what 3½★ was before) */
 const MB_PAR=3.5+MB_SHIFT;
 const mbStoryCap=ppv=>MB_STORY*(ppv?MB_STORY_PPV:1);
 function heatVal(h,ppv){h=Math.max(0,+h||0);let v=0,lo=0;for(let i=0;i<HEAT_KN.length;i++){const hi=HEAT_KN[i];if(h<=lo)break;v+=(Math.min(h,hi)-lo)*HEAT_SL[i];lo=hi}if(h>lo)v+=(h-lo)*HEAT_SL[HEAT_SL.length-1];return v*(ppv?HEAT_PPV/HEAT_TV:1)}
@@ -1668,18 +1668,18 @@ function rateMatch(m,ctx){ctx=ctx||{};
  let pen=0,penWhy='',stale=false,rep=false,repLight=false,repWhy='',boil=null;
  for(let i=0;i<sides.length;i++)for(let j=i+1;j<sides.length;j++)for(const a of sides[i])for(const b of sides[j]){if(!ctx.ppv&&repMatch(a.id,b.id,m.type)&&(!rep||(repLight&&repFull(a.id,b.id,m.type)))){rep=true;repLight=!repFull(a.id,b.id,m.type);repWhy=`${a.name} vs ${b.name}`}if(!boil&&boilingOver(a.id,b.id))boil=`${a.name} and ${b.name}`;if(isStale(a.id,b.id))stale=true}
  const stipB=(ringS-ring)*.5+(sk!=='std'&&heat>=50?(st.hb==null?3:st.hb):0);
- const t=m.title?S.titles[m.title]:null;const titleB=t?t.prestige*.025:0;/* v624: up to +¼★ (was +½★) */
+ const t=m.title?S.titles[m.title]:null;const titleB=t?t.prestige*.025:0;/* v626: up to +¼★ (was +½★) */
  const multi=m.type==='triple'||m.type==='four'||m.type==='gauntlet'||isSp(m);const typeB=chaosB(all,m);const role=roleMix(all,m);
  const mainSl=isMainSlot(m,ctx);const traitB=mean(w=>(ctx.ppv&&hasT(w,'bigm')?3:0)+((multi||st.dare)&&hasT(w,'dare')?4:0)+(mainSl&&hasT(w,'show')?2:0));
  const fatT=-(()=>{const px=ctx.preview?preFat(m,ctx.ppv):null;return mean(w=>Math.max(0,w.fat+(px&&px[w.id]||0)-FAT_OK))})()*.08;
  const heatT=heatVal(heat,ctx.ppv);const occ=(ctx.ppv?4:0)+(ctx.allin?4:0)+(ctx.special?1:0)+(m.tour?1.5:0)+(m.xo?3:0)+(isSp(m)?1:0);
- /* v623: popularity no longer makes a match better (it draws fans instead, in the fan engine) */
+ /* v626: popularity no longer makes a match better (it draws fans instead, in the fan engine) */
  const base=ring*MB_RING+MB_K;
  /* v80: hot streaks get the crowd invested, the finish shapes how the match lands, and specials/tournaments raise the stakes */
  const momB=mean(w=>w.mom||0)*.15;const finB=finScore(m,heat,ctx);
  const riB=riScore(m),boilB=boil?2.25:0;let prB=0;{const pr=promiseOf(m);if(pr&&sides.flat().every(w=>w.own==='p'))prB=(pr.kind==='contract'?1.8:pr.ppv?1.4:.9)*(pr.spoiled?.5:1)}
  const morT=morPerf(all),lrT=lockerFor(all),owT=owedLift(all,m,ctx),ptT=typeof ptwLift==='function'?ptwLift(all):0,hyT=hypeLift(m);
- /* v624: the four parts. Story and Spectacle together top out at mbStoryCap stars over the Basics: past it, every one of their
+ /* v626: the four parts. Story and Spectacle together top out at mbStoryCap stars over the Basics: past it, every one of their
     lifts is scaled down evenly so the breakdown still adds up. */
  const stP=[['Feud heat',heatT],['Title on the line',titleB],['Boiling over',boilB],['Promise payoff',prB],['Getting what they were owed',owT],['Hyped on the mic tonight',hyT],['Momentum',momB]];
  const nP=[['Stipulation',stipB],[FINS[finOf(m)].n,finB],['The occasion',occ],['Run-in',riB]];
@@ -1693,14 +1693,14 @@ function rateMatch(m,ctx){ctx=ctx||{};
  const det=score;
  if(!ctx.preview)score+=R(-3,3)+(risk?R(-risk,risk):0)+spark;
  const toS=x=>clamp(Math.round(uRaw(x)*4)/4,.25,5);
- /* v624: each part carries its bucket: b Basics, s Story, n Spectacle, c Condition */
+ /* v626: each part carries its bucket: b Basics, s Story, n Spectacle, c Condition */
  const bd={base,det,parts:[['Crowd matchup & alignment',chem,'b'],['How they actually clicked',spark,'b'],[role.t||'Role mix',role.v,'b'],['Multi-person chaos',typeB,'b'],['Traits',traitB,'b']].concat(stP.map(x=>[x[0],x[1],'s']),nP.map(x=>[x[0],x[1],'n']),[['Tired legs',fatT,'c'],['Morale',morT,'c'],['Locker room mood',lrT,'c'],['Prove them wrong',ptT,'c']])};
  const out={stars:toS(score),lo:toS(det-sw),hi:toS(det+sw),sw,risk,unknown:uo+ut,sparks,heat,chem,pen,penWhy,stale,rep,repLight,repWhy,boil,raw:score,momB,finB,role,bd,storyRoom:Math.max(0,capR-Math.max(0,topR))/STAR_PER};
  /* v178: a squash is short — the winner's star power decides it, capped well below a real match (squash.js) */
  return isSq(m)?sqRate(m,out,ctx):out}
 /* v128: the post-show reveal — what each part of the booking was worth, in quarter stars. Booking shows tells, not numbers;
  the numbers come out after the bell. "Luck of the night" is whatever the roll (and rounding) added on top.
- v624: grouped into the four parts every match and promo is rated on — Basics, Story, Spectacle, Condition — the same parts the
+ v626: grouped into the four parts every match and promo is rated on — Basics, Story, Spectacle, Condition — the same parts the
  booking pips show. Each part's lines add up to it, and the parts plus luck add up to the stars on the plate. */
 const MB_G=[['b','Basics'],['s','Story'],['n','Spectacle'],['c','Condition']];
 const MB_BX={'In-match moments':'n','Creative control':'c','House edge':'c','Crowd chant':'n','Fresh return':'n','Debut pop':'n','Story payoff':'s','Arc payoff':'s','Arc building':'s','Money in the Bank cash-in':'n'};
@@ -1715,7 +1715,7 @@ function bdReveal(res){const bd=res&&res.bd;if(!bd)return null;
  const T=uRaw(bd.det),B=uRaw(bR),F=(bd.det-bR)/STAR_PER;const k=Math.abs(F)>.05?(T-B)/F:1;
  const items=bd.parts.map(x=>[x[0],x[2]==='b'?x[1]/STAR_PER:x[1]/STAR_PER*k,x[2]||'n']).concat((res.bdx||[]).map(x=>[x[0],x[1]||0,x[2]]));
  const fin=res.u!=null?res.u:uRaw(res.raw);return mbGroups(items,B,'Ring',fin)}
-/* v578: a promo's "Why that rating?" (v624: in the same four parts as a match) */
+/* v578: a promo's "Why that rating?" (v626: in the same four parts as a match) */
 function promoBd(res,x,fin){const d=res&&res.bd0;if(!d)return null;const items=d.parts.map(y=>[y[0],y[1],y[2]]).concat((x||[]).map(y=>[y[0],y[1]||0,y[2]]));
  const B=d.base+d.parts.filter(y=>y[2]==='b').reduce((a,y)=>a+y[1],0);const o=mbGroups(items,B,'Mic',fin);o.k='promo';return o}
 function bdHtml(bd){if(!bd)return '';const f=d=>`${d>0?'+':'−'}${fracTxt(Math.abs(d))}★`;
@@ -1732,10 +1732,10 @@ const OVF_MAX=2;
 const STAR_BASE=43,STAR_PER=9.5;
 /* v121: the top of the scale is steeper. Past 4★ each extra star takes more (×1/0.6), because a PPV main event between two
  top-of-the-card stars was landing at 5★ almost every time once their popularity topped out. 4★ and under is unchanged. */
-const STAR_TOP=4.5,STAR_TOPK=.35;/* v624: straight up to 4½★, then each extra star takes about three times as much (was 4★ ×.6 and 4½★ ×.25), so 5★ stays about 1 match in 20 */
+const STAR_TOP=4.5,STAR_TOPK=.35;/* v626: straight up to 4½★, then each extra star takes about three times as much (was 4★ ×.6 and 4½★ ×.25), so 5★ stays about 1 match in 20 */
 /* v416: and steeper again past 4½★ (×1/0.25 on top of that): an engaged GM was landing ~1 segment a show at 5★ (37% of PPV segments)
    once feuds got hotter in v405. 4½★ and under is unchanged. */
-const STAR_TOP2=99,STAR_TOPK2=1;/* v624: retired */
+const STAR_TOP2=99,STAR_TOPK2=1;/* v626: retired */
 /* v392: a promo hypes the match — a promo earlier on the same show with wrestlers from two different sides of a match
    (face to face, building it for later in the night) lifts that match a little, once per match. Promos cost no stamina. */
 const HYPE_RAW=2.4;
@@ -1813,7 +1813,7 @@ function applyMatch(m,res,ctx,notes){
   const sq=clamp(res.stars/3.5,.25,1.1);let rub=0;if(won&&!m.nc){const gp=losePop-w.pop;rub=(gp<=0?0:gp<=20?gp/10:Math.min(6,2+(gp-20)/8))*({clean:1,upset:1.4,cheat:.6,dq:.4,co:.4}[fin])*sq}
   /* v129: a match is judged against what's expected at your level — a midcarder in a good-for-them match grows, a star in a dud doesn't.
    Main eventers are still measured against 3★. Losers keep half the credit for a strong showing. */
-  const exp=clamp((w.pop-30)/20,.5,3)+MB_SHIFT;let q=(res.stars-exp)*.8;/* v624: MB_SHIFT — the star scale moved up when solid Basics became 3½★ */if(q>0){q=Math.min(q,1.2);if(!won&&!m.nc)q*=.5}
+  const exp=clamp((w.pop-30)/20,.5,3)+MB_SHIFT;let q=(res.stars-exp)*.8;/* v626: MB_SHIFT — the star scale moved up when solid Basics became 3½★ */if(q>0){q=Math.min(q,1.2);if(!won&&!m.nc)q*=.5}
   {const g=q+(m.nc?0:won?.5*clamp(res.stars/2.5,.3,1)+rub:safe?0:-.4)+(ctx.ppv&&won?1.5:0);w.pop=clamp(w.pop+(g>0?g*(1-w.pop/110)*(hasT(w,'crowd')?1.3:1):g),1,100)}
   if(rub>=1.8&&mine(w.own))notes.push(`📈 The rub: ${w.name} gains big by beating ${S.w[losers.slice().sort((a,b)=>S.w[b].pop-S.w[a].pop)[0]].name}${fin==='upset'?' — what an upset!':''}`);
   /* losing too often costs credibility — unless they're enhancement talent, or the finish protected them */
@@ -2006,7 +2006,7 @@ function bDown(p,ctx,c,ok){return !!(p&&p.type==='attack'&&ok&&!ctx.BGONE&&!(c&&
    little and costs a little; a long shot can be worth up to a full star — and cost up to about ¾★ — but those are
    rare (about 1 option in 100). Safe bet and Good odds average about +0.2★, Risky about +0.15★; long shots are a
    real gamble that costs a little on average. Used for in-match calls with a positive payoff and for every promo call. */
-const PR_K=3.05,PR_CALLS=.45;/* v624: PR_K is a Mic 85 promo's Basics before the calls */
+const PR_K=3.05,PR_CALLS=.45;/* v626: PR_K is a Mic 85 promo's Basics before the calls */
 const SW_W=1.3,SW_L=.85,SW_EXP=1.3;
 function swingOf(p,st){const r=1-clamp(p,.05,.95),k=Math.pow(r,SW_EXP);let w=.15+SW_W*k,l=.06+SW_L*k;if(st!=null&&st>0)w*=.85+.3*Math.min(1,st/.75);return {w:Math.min(1,w),l:Math.min(.9,l)}}
 const riskScaled=c=>!c.always&&!c.flip&&!c.nc&&(c.st||0)>0;
@@ -2029,7 +2029,7 @@ function roll(c,ctx,st){const pr_=chance(c,ctx);const ok=Math.random()<pr_;const
 function finalizePromo(p,ctx,st){const A=ctx.A,B=ctx.B;if(p.type==='turn')st.turn=true;
  /* v142: a vignette is low risk — a missed choice costs a fraction of what it does live in the ring or on the mic */
  if(p.type==='vignette'&&st.miss){st.score+=st.miss*.6;st.pop+=st.miss*.8}const mm=w=>w.mic+(hasT(w,'mouth')?8:0);const mic=B?mm(A)*.6+mm(B)*.4:mm(A);const pop=B?(A.pop+B.pop)/2:A.pop;
- /* v624: a promo is rated in the same four parts as a match. Basics: Mic (85 with average calls is 3½★, 70 about 2¾★) plus how the
+ /* v626: a promo is rated in the same four parts as a match. Basics: Mic (85 with average calls is 3½★, 70 about 2¾★) plus how the
     calls went; popularity draws fans, not stars. Story: the feud they're in plus the heat they stirred up tonight, capped like a match's. */
  const ppvP=typeof curShow==='function'&&!!(curShow()||{}).ppv;
  const micS=PR_K+(mic-85)*.05,callS=st.score*.35;
@@ -2267,7 +2267,7 @@ function airPair(){
   const mIdx=S.card[b].map((sl,i)=>sl.k==='match'&&sl.d&&validMatch(sl.d)&&!sl.d.sides.flat().some(id=>S.w[id].inj)?i:-1).filter(i=>i>=0);
   S.card[b].forEach((sl,si)=>{if(!sl.d)return;
    const shw=show.ppv?show.name:(showNames()[b]||show.name);
-   if(sl.k==='match'){const m=sl.d;spHeal(m);ctx.worked=ctx.worked||new Set();if(validMatch(m)){const hurt=m.sides.flat().filter(id=>S.w[id].inj&&ctx.worked.has(id));if(hurt.length&&(b==='p'||ON()))news(`🚑 ${hurt.map(id=>S.w[id].name).join(' and ')} got hurt earlier tonight, so their second match was scrapped.`)}if(!validMatch(m)||m.sides.flat().some(id=>S.w[id].inj))return;const mctx=Object.assign({},ctx,{pos:mIdx.length>=3&&si===mIdx[mIdx.length-1]?'me':mIdx.length>=3&&si===mIdx[0]?'open':'mid'});const cc=ccFinish(m,b);const res=rateMatch(m,mctx);res.u=uStars(res.raw)+adj(b)+(m.ev?m.ev.stars:0)-(cc?cc.pen:0);res.bdx=[['In-match moments',m.ev?m.ev.stars:0],['Creative control',cc?-cc.pen:0],['House edge',adj(b)]];res.stars=clamp(res.u,.25,5);const notes=m.ev?m.ev.notes.slice():[];if(cc)notes.push(cc.note);dl.on.push(...m.sides.flat());if(si===mIdx[mIdx.length-1])dl.me.push(...m.sides.flat());if(m.title)dl.ttl.push(...m.sides.flat());{const ch=chantHit(b,m.sides.flat());if(ch){res.u+=CHANT_ST;res.stars=clamp(res.u,.25,5);df+=CHANT_FANS;bon('Crowd chant delivered',CHANT_FANS);notes.push(ch);res.bdx.push(['Crowd chant',CHANT_ST])}}{const sh=stashHit(m);if(sh){res.u+=.25;res.stars=clamp(res.u,.25,5);notes.push(sh);res.bdx.push(['Fresh return',.25])}}const ASG=typeof arcMatchPre==='function'?arcMatchPre(m,mctx):null;if(ASG&&ASG.st){/* v624: an arc is Story, inside the same cap as a feud */const av=Math.round(Math.min(ASG.st,res.storyRoom!=null?res.storyRoom:ASG.st)*100)/100;if(av>0){res.u+=av;res.stars=clamp(res.u,.25,5);res.bdx.push([ASG.pay&&ASG.pay.length?'Arc payoff':'Arc building',av,'s'])}}if(res.boil)notes.push(`💥 Boiling over! After weeks of talk, ${res.boil} finally got their hands on each other (+¼★, +50% heat).`);if(res.rep)notes.push(`🔁 ${res.repWhy} again — they met last week, so it builds ${res.repLight?'75% heat (a tag or multi-person rematch is a lighter repeat)':'half heat'}.`);{const db=debut(debutWsOf(m),notes);if(db){res.u+=db;res.stars=clamp(res.u,.25,5);res.bdx.push(['Debut pop',db])}}const txt=matchText(m);SEG={t:`${shw} · ${txt} ${stars(res.stars)}`,win:m.nc?[]:(m.sides[m.winner]||[]),sides:m.sides};const th=m.title&&S.titles[m.title]?S.titles[m.title].holders.join('|'):null;applyMatch(m,res,mctx,notes);if(m.ev)applyEv(m.ev,notes);applyRunIn(m,res,notes);if(m.tour)tourResult(b,m,notes);if(m.type==='gauntlet')gauntletPrize(b,m,notes);if(m.type==='rumble')rumblePrize(b,m,notes);if(m.type==='mitb')mitbPrize(b,m,notes);if(m.cash)try{cashAfter(b,m,res,notes,mctx)}catch(e){console.warn(e)}{const ov=overflowRewards(b,m,res,mctx,notes,OVF_FAN_CAP(show.ppv)*(ctx.allin?1.5:1)-(inf.ovFans||0));if(ov.o){inf.ovf+=ov.o;df+=ov.fans;bon('Instant classic',ov.fans);inf.ovFans=(inf.ovFans||0)+ov.fans}}try{ocAfter(b,m,res,notes)}catch(e){console.warn(e)}try{sqAfter(b,m,res,notes)}catch(e){console.warn(e)}try{pitchSeg({kind:'match',sides:m.sides,stars:res.stars,pos:mctx.pos,title:m.title||null,won:m.nc?[]:m.sides[m.winner]},notes)}catch(e){console.warn(e)}try{if(ASG&&arcPost(ASG,res.stars,notes))inf.arc=true}catch(e){console.warn(e)}SEG=null;segs.push({txt,sub:matchSub(m),stars:res.stars,notes,bd:bdReveal(res),sd:m.sides.map(x=>x.slice()),wi:m.nc?-1:m.winner});v.push(res.stars);if(typeof fbSeg==='function')inf.fs.push(fbSeg(m,res.stars,si===mIdx[mIdx.length-1]));
+   if(sl.k==='match'){const m=sl.d;spHeal(m);ctx.worked=ctx.worked||new Set();if(validMatch(m)){const hurt=m.sides.flat().filter(id=>S.w[id].inj&&ctx.worked.has(id));if(hurt.length&&(b==='p'||ON()))news(`🚑 ${hurt.map(id=>S.w[id].name).join(' and ')} got hurt earlier tonight, so their second match was scrapped.`)}if(!validMatch(m)||m.sides.flat().some(id=>S.w[id].inj))return;const mctx=Object.assign({},ctx,{pos:mIdx.length>=3&&si===mIdx[mIdx.length-1]?'me':mIdx.length>=3&&si===mIdx[0]?'open':'mid'});const cc=ccFinish(m,b);const res=rateMatch(m,mctx);res.u=uStars(res.raw)+adj(b)+(m.ev?m.ev.stars:0)-(cc?cc.pen:0);res.bdx=[['In-match moments',m.ev?m.ev.stars:0],['Creative control',cc?-cc.pen:0],['House edge',adj(b)]];res.stars=clamp(res.u,.25,5);const notes=m.ev?m.ev.notes.slice():[];if(cc)notes.push(cc.note);dl.on.push(...m.sides.flat());if(si===mIdx[mIdx.length-1])dl.me.push(...m.sides.flat());if(m.title)dl.ttl.push(...m.sides.flat());{const ch=chantHit(b,m.sides.flat());if(ch){res.u+=CHANT_ST;res.stars=clamp(res.u,.25,5);df+=CHANT_FANS;bon('Crowd chant delivered',CHANT_FANS);notes.push(ch);res.bdx.push(['Crowd chant',CHANT_ST])}}{const sh=stashHit(m);if(sh){res.u+=.25;res.stars=clamp(res.u,.25,5);notes.push(sh);res.bdx.push(['Fresh return',.25])}}const ASG=typeof arcMatchPre==='function'?arcMatchPre(m,mctx):null;if(ASG&&ASG.st){/* v626: an arc is Story, inside the same cap as a feud */const av=Math.round(Math.min(ASG.st,res.storyRoom!=null?res.storyRoom:ASG.st)*100)/100;if(av>0){res.u+=av;res.stars=clamp(res.u,.25,5);res.bdx.push([ASG.pay&&ASG.pay.length?'Arc payoff':'Arc building',av,'s'])}}if(res.boil)notes.push(`💥 Boiling over! After weeks of talk, ${res.boil} finally got their hands on each other (+¼★, +50% heat).`);if(res.rep)notes.push(`🔁 ${res.repWhy} again — they met last week, so it builds ${res.repLight?'75% heat (a tag or multi-person rematch is a lighter repeat)':'half heat'}.`);{const db=debut(debutWsOf(m),notes);if(db){res.u+=db;res.stars=clamp(res.u,.25,5);res.bdx.push(['Debut pop',db])}}const txt=matchText(m);SEG={t:`${shw} · ${txt} ${stars(res.stars)}`,win:m.nc?[]:(m.sides[m.winner]||[]),sides:m.sides};const th=m.title&&S.titles[m.title]?S.titles[m.title].holders.join('|'):null;applyMatch(m,res,mctx,notes);if(m.ev)applyEv(m.ev,notes);applyRunIn(m,res,notes);if(m.tour)tourResult(b,m,notes);if(m.type==='gauntlet')gauntletPrize(b,m,notes);if(m.type==='rumble')rumblePrize(b,m,notes);if(m.type==='mitb')mitbPrize(b,m,notes);if(m.cash)try{cashAfter(b,m,res,notes,mctx)}catch(e){console.warn(e)}{const ov=overflowRewards(b,m,res,mctx,notes,OVF_FAN_CAP(show.ppv)*(ctx.allin?1.5:1)-(inf.ovFans||0));if(ov.o){inf.ovf+=ov.o;df+=ov.fans;bon('Instant classic',ov.fans);inf.ovFans=(inf.ovFans||0)+ov.fans}}try{ocAfter(b,m,res,notes)}catch(e){console.warn(e)}try{sqAfter(b,m,res,notes)}catch(e){console.warn(e)}try{pitchSeg({kind:'match',sides:m.sides,stars:res.stars,pos:mctx.pos,title:m.title||null,won:m.nc?[]:m.sides[m.winner]},notes)}catch(e){console.warn(e)}try{if(ASG&&arcPost(ASG,res.stars,notes))inf.arc=true}catch(e){console.warn(e)}SEG=null;segs.push({txt,sub:matchSub(m),stars:res.stars,notes,bd:bdReveal(res),sd:m.sides.map(x=>x.slice()),wi:m.nc?-1:m.winner});v.push(res.stars);if(typeof fbSeg==='function')inf.fs.push(fbSeg(m,res.stars,si===mIdx[mIdx.length-1]));
     /* what the show delivered, for the network's mandates and the year-end awards */
     const ws=m.sides.flat().map(id=>S.w[id]);if(ws.some(w=>w.g==='F'))inf.women++;inf.nm++;inf.lo=Math.min(inf.lo,res.stars);if(m.title)inf.title++;if(m.type==='tag'||m.type==='trios'||m.type==='tag8'||m.sides[0].length>1)inf.tag++;if(stipKey(m)!=='std')inf.stip++;if(si===mIdx[mIdx.length-1]){inf.me=res.stars;if(!S.meh)S.meh={};S.meh[b]=((S.meh[b]||[]).filter(x=>AW()-x.w<4).concat([{w:AW(),ids:m.sides.flat()}]))}if(res.stars>=3+MB_SHIFT&&ws.some(w=>w.rookie&&w.own===b))inf.rk=true;
     if(th!=null){const t=S.titles[m.title];const now=t.holders.join('|');if(now!==th&&t.holders.length&&S.w[t.holders[0]].own===b)inf.newch=true;if(now===th&&t.kind!=='singles'&&!m.nc&&t.holders.length&&S.w[t.holders[0]].own===b)inf.tagdef=true}
@@ -2355,7 +2355,7 @@ function marketTick(notes,first){if(!S.fa)S.fa={};const now=AW();
    so climbing from 90 to 100 takes about three times as long as it used to. Losses aren't touched.
  - Upkeep: wrestlers at 85+ slip a little in any week they weren't featured — no main event, no PPV win, no 3½★+ match or promo.
    Carrying a lower name in a decent multi-person match counts for half. */
-const TOP_K1=.4,TOP_K2=.22,UPKEEP_AT=85,UPKEEP_TOP=90,UPKEEP_TOP_ST=4.75;/* v624: was 4 before the star scale moved up (MB_SHIFT) */  /* v424: at UPKEEP_TOP+ only a main event, a PPV win or a UPKEEP_TOP_ST★ match holds it */
+const TOP_K1=.4,TOP_K2=.22,UPKEEP_AT=85,UPKEEP_TOP=90,UPKEEP_TOP_ST=4.75;/* v626: was 4 before the star scale moved up (MB_SHIFT) */  /* v424: at UPKEEP_TOP+ only a main event, a PPV win or a UPKEEP_TOP_ST★ match holds it */
 /* v358: no potential. Everyone grows on one shared curve: room to grow shrinks as a skill rises (fast when raw, slow past 80,
    a crawl past 90), so anyone can be built into a top star with time. In-ring at SKILL_AT+ slips a little in any week without a
    match at their level (skillNeed(v)★) or ring training; that upkeep, plus the steep top of the curve, keeps elite numbers rare.
@@ -2992,7 +2992,7 @@ function debutTag(ws,ppv){const d=ws.filter(w=>w&&w.deb);if(!d.length)return '';
    promo still swings about half a star either way with the calls and the crowd. */
 const PEST_T={attack:0,callout:.02,champ:-.005,contract:.071,interview:-.112,rally:-.349,turn:-.169,vignette:-.232};
 function promoEst(p){const A=S.w[p.a],B=p.b&&S.w[p.b];if(!A)return 2;const mm=w=>w.mic+(hasT(w,'mouth')?8:0);const mic=B?mm(A)*.6+mm(B)*.4:mm(A);
- /* v624: the same parts as finalizePromo, with average calls (PR_CALLS) */
+ /* v626: the same parts as finalizePromo, with average calls (PR_CALLS) */
  const fh=B?heatVal(heatOf(A.id,B.id),false)/STAR_PER:0;let s=PR_K+(mic-85)*.05+PR_CALLS+Math.min(mbStoryCap(false),fh+.2)+(PEST_T[p.type]||0);
  if(p.type==='turn'&&typeof turnWhip==='function'&&turnWhip(A))s-=.75;if(B&&p.type==='attack'&&typeof boilingOver==='function'&&boilingOver(p.a,p.b))s+=.25;
  return clamp(Math.round(s*4)/4,.5,5)}

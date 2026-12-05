@@ -398,8 +398,8 @@ window.fgOf=fgOf;window.fgIc=fgIc;window.fgLbl=fgLbl;window.fgKey=fgKey;window.f
    group can grow fast); losses come out of your own group. Numbers are tuned with tools/balance-sweep.py (see its docstring). */
 const FB_G=['cas','tech','blood','flip','chaos'];const FB_HC=['tech','blood','flip','chaos'];
 const FB_POOL=10e6,FB_SHARE={cas:.55,tech:.08,blood:.12,flip:.12,chaos:.13};
-const FB_X0=typeof MB_BAR==='number'?MB_BAR:3.5,FB_XK=.3,FB_XKC=.2;let FB_XHOLD=true;/* v624: every crowd's bar holds at FB_X0 (3½★): solid Basics keep them, story grows them */          /* starting expectation and how fast it moves (casuals slower) */
-let FB_PER=2.5;const FB_ME=1.3,/* v624: FB_PER was 5 — with the bar held at 3½★ (no rising expectations), half the pull per star keeps growth where it was */FB_W=[1,.55,.3,.2],FB_CAP=1.25; /* % per star of exposure, main event, diminishing returns, cap per match */
+const FB_X0=typeof MB_BAR==='number'?MB_BAR:3.5,FB_XK=.3,FB_XKC=.2;let FB_XHOLD=true;/* v626: every crowd's bar holds at FB_X0 (3½★): solid Basics keep them, story grows them */          /* starting expectation and how fast it moves (casuals slower) */
+let FB_PER=2.5;const FB_ME=1.3,/* v626: FB_PER was 5 — with the bar held at 3½★ (no rising expectations), half the pull per star keeps growth where it was */FB_W=[1,.55,.3,.2],FB_CAP=1.25; /* % per star of exposure, main event, diminishing returns, cap per match */
 const FB_HOLD=2.5,FB_STARVE=4.5;             /* % lost per show without a real match of their own (more when it keeps happening) */
 const FB_GKC=.018,FB_GKH=.065;                  /* share of the pool a +1% show pulls in (gains come from the pool): casuals, hardcore */
 const FB_FED=.25;                            /* a group that gets its own match at about what it expects still grows a little */
@@ -420,7 +420,7 @@ const FB_STIP0=.35,FB_STIP1=0,FB_STIPH=45;
 const FB_PULL={bng:1,barbed:.6,lights:.6,texas:.6};
 const FB_REP=.5;
 /* v405: casuals follow a story — the card's hottest feuds (heat over FB_STORY0) hook them, the top one most (x1.5 on a PPV) */
-let FB_STORY0=10,FB_STORYH=35,FB_STORYW=[1,.6,.4],FB_STORYCAP=.9,FB_CAVK=1.25;/* v624: were 1.4 and 2.5 — stories now lift the stars themselves, and the bar holds at 3½★ */  /* v438: stories hook casuals more (cap was 1, weights [1,.5,.3]); show quality over what they expect a little less (was 3) */  /* v416: was 1.5 — a feud-heavy GM was pulling casuals far past the rival */
+let FB_STORY0=10,FB_STORYH=35,FB_STORYW=[1,.6,.4],FB_STORYCAP=.9,FB_CAVK=1.25;/* v626: were 1.4 and 2.5 — stories now lift the stars themselves, and the bar holds at 3½★ */  /* v438: stories hook casuals more (cap was 1, weights [1,.5,.3]); show quality over what they expect a little less (was 3) */  /* v416: was 1.5 — a feud-heavy GM was pulling casuals far past the rival */
 /* the hottest feud across the sides of a match */
 function fbHeat(m){let x=0;if(!m||!m.sides||typeof heatOf!=='function')return 0;for(let i=0;i<m.sides.length;i++)for(let j=i+1;j<m.sides.length;j++)for(const a of m.sides[i])for(const b of m.sides[j])x=Math.max(x,heatOf(a,b));return x}
 const fbN=g=>FG_N[g];
@@ -589,7 +589,7 @@ function fbCalc(b,segs,show,o){o=o||{};const f=fbSync(b);const X0=S.fbx[b],H=S.f
   const v=fbVerdict(g,{pc,E,burn,pen,X:X[g],hist,ric:segs.some(s=>s.k==='match'&&fbRiTech(s)>0)});
   res.vd[g]=v.vd;res.wy[g]=res.why[g]=v.why;res.nx[g]=v.nx;res.mt[g]=v.mt;res.ms[g]=fbSegBrief(segs,v.mt,X[g],g);
   /* the best matches turn casuals into fans of that group */
-  let cv=0;l.forEach(x=>{if(x.sg.st>=4+MB_SHIFT&&x.sg.st>X[g])cv+=f.cas*FB_CONV*x.e*(x.sg.st-3.75-MB_SHIFT)/(1.25-MB_SHIFT)});/* v624: the conversion bar moved up with the star scale (MB_SHIFT) */res.conv[g]=Math.round(cv)});
+  let cv=0;l.forEach(x=>{if(x.sg.st>=4+MB_SHIFT&&x.sg.st>X[g])cv+=f.cas*FB_CONV*x.e*(x.sg.st-3.75-MB_SHIFT)/(1.25-MB_SHIFT)});/* v626: the conversion bar moved up with the star scale (MB_SHIFT) */res.conv[g]=Math.round(cv)});
  /* casuals: tune out unless star power, titles, spectacle and a good show hook them */
  const ids=[...new Set(segs.flatMap(s=>s.ids))];const pops=ids.map(id=>S.w[id]?S.w[id].pop:0).sort((a,b)=>b-a).slice(0,4);const tp=pops.length?(pops.reduce((a,x)=>a+x,0)+FB_TP0*(4-pops.length))/4:0;
  const draws=Math.min(1.8,segs.filter(s=>s.k==='match').reduce((a,s)=>a+s.ids.filter(id=>S.w[id]&&fgOf(S.w[id]).includes('cas')).length*.6,0));

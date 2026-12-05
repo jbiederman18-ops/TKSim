@@ -154,7 +154,7 @@ function mandPay(b,notes,ok){const md=S.mand&&S.mand[b];if(!md||md.done)return;m
  else{S.fans[b]=Math.max(50000,S.fans[b]-MAND_MISS);if(typeof fbSync==='function')try{fbSync(b)}catch(e){}if(mine)notes.push(`📺❌ ${who}Missed the network's mandate — ${MANDS[md.k].n}. They're disappointed (−${fmtFans(MAND_MISS)} fans).`)}}
 /* inf: what happened on this brand's show tonight */
 function mandCheck(b,inf,rating,show,hourWin,notes){const md=S.mand&&S.mand[b];if(!md||md.done)return;const k=md.k;let ok=false;
- if(k==='me4')ok=!show.ppv&&inf.me>=4.75;else if(k==='show4')ok=rating>=4.75;/* v624: the star scale moved up ½★ (MB_SHIFT) */else if(k==='women2')ok=inf.women>=2;else if(k==='newchamp')ok=inf.newch;else if(k==='debut')ok=inf.deb;
+ if(k==='me4')ok=!show.ppv&&inf.me>=4.75;else if(k==='show4')ok=rating>=4.75;/* v626: the star scale moved up ½★ (MB_SHIFT) */else if(k==='women2')ok=inf.women>=2;else if(k==='newchamp')ok=inf.newch;else if(k==='debut')ok=inf.deb;
  else if(k==='tagdef')ok=inf.tagdef;else if(k==='rookie')ok=inf.rk;
  else if(k==='arcpay')ok=!!inf.arc;else if(k==='turn')ok=ownList(b).some(w=>w.turnW===AW());else if(k==='feud45'){const h0=new Set(md.h45||[]);ok=mandH45(b).some(x=>!h0.has(x))}
  else if(k==='nosell'){if(inf.sold){mandPay(b,notes,false);return}}
@@ -313,7 +313,7 @@ function suggestCard(){const sh=curShow();const c=JSON.parse(JSON.stringify(S.ca
     stamina since v392, so being in a match tonight doesn't rule anyone out — and always a Backstage Vignette, the solo
     promo that rates best (about +0.1★ over a Callout at every mic level in a quiet-promo sweep) */
  const exP=new Set();c.forEach(sl=>{if(sl.k==='promo'&&sl.d){exP.add(sl.d.a);if(sl.d.b)exP.add(sl.d.b)}});
- const talk=w=>w.mic+(hasT(w,'mouth')?8:0);/* v624: promos rate on Mic, not popularity */
+ const talk=w=>w.mic+(hasT(w,'mouth')?8:0);/* v626: promos rate on Mic, not popularity */
  c.forEach(sl=>{if(sl.d||sl.k!=='promo'||sl.opt)return;const A=ownList('p').filter(w=>!w.inj&&!exP.has(w.id)).sort((a,b)=>talk(b)-talk(a))[0];
   if(!A)return;sl.d={type:'vignette',a:A.id,b:null,played:false};exP.add(A.id)});
  return c}

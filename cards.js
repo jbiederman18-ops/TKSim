@@ -368,7 +368,7 @@ function xoHtml(i){const sl=card()[i];const d=sl.d;const A=d&&W_(d.a),B=d&&W_(d.
  <div class="tcnum">${i+1}</div>
  <div class="tcin"><div class="tchd"><span class="tclb">${lab}</span>${tl?`<span class="tctl">${tl}</span>`:!A?`<span class="tcbk">Add</span>`:''}${A?`<button class="tcdet" onclick="event.stopPropagation();openXo(${i})">Details</button>`:''}</div>
  ${A&&B?`<div class="tcsum"><b>First time ever</b> · ${esc(nameOf(B.own||'ai'))}'s star · decided in the ring</div><div class="tcmat"><div class="tcside">${tcCard(A,{attr:`data-tcro="${i}"`})}</div><div class="tcvs">vs</div><div class="tcside">${tcCard(B,{attr:`data-tcro="${i}"`})}</div></div>`:`<div class="tcsum">Optional · one of yours vs one of ${esc(S.rival)}'s</div>`}</div></div>`}
-/* v468: the thin pip line under a booked match — Basics / Story / Spectacle (v624; was Talent / Chemistry / Story / Extras) in five coarse steps, the same read as Details but
+/* v468: the thin pip line under a booked match — Basics / Story / Spectacle (v626; was Talent / Chemistry / Story / Extras) in five coarse steps, the same read as Details but
    only what the preview can know (chemistry that hasn't been discovered isn't in it), and no numbers or change markers. A stipulation
    always shows its toll beside it: price, tiredness, injury risk. */
 function tcPipLine(d,sh){try{if(!d||typeof mdOf!=='function'||typeof segH!=='function'||!validMatch(d))return '';

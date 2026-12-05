@@ -394,7 +394,7 @@ const pipH=(n,q)=>{if(q)return '<span class="pips q">? ? ? ? ?</span>';n=clamp(M
 window.pipH=pipH;
 /* v190: match ingredients are a segmented meter in gold, wrestler stats stay as silver dots — two shapes, two colors,
    so it's clear which numbers describe the match and which describe a wrestler */
-/* v624: bar marks the pip that meets what the crowd expects (Basics: the 4th) */
+/* v626: bar marks the pip that meets what the crowd expects (Basics: the 4th) */
 const segH=(n,q,bar)=>{if(q)return '<span class="pipm q">'+'<i></i>'.repeat(5)+'</span>';n=clamp(Math.round(n),0,5);return `<span class="pipm">${Array.from({length:5},(_,i)=>`<i class="${i<n?'on':''}${bar&&i===bar-1?' bar':''}"></i>`).join('')}</span>`};
 window.segH=segH;
 const statP=v=>clamp(Math.round((v-55)/8),1,5);
@@ -403,7 +403,7 @@ const chemP=c=>c>=10?5:c>=6?4:c>=3?3:c>=0?2:1;
 const L=w=>w.name.split(' ').slice(-1)[0];
 /* the four ingredients of a match */
 function mdOf(m,sh){const r=rateMatch(m,{ppv:sh.ppv,allin:sh.ppv&&SUPER(S.week),preview:true});if(!r.bd||isSq(m))return {r,sq:true};
- /* v392: parts are found by name. v624: each part carries its bucket (b Basics, s Story, n Spectacle, c Condition) */
+ /* v392: parts are found by name. v626: each part carries its bucket (b Basics, s Story, n Spectacle, c Condition) */
  const P=r.bd.parts;const NM={chem:'Crowd matchup & alignment',spark:'How they actually clicked',heat:'Feud heat',stip:'Stipulation',title:'Title on the line',chaos:'Multi-person chaos',traits:'Traits',mom:'Momentum',occ:'The occasion',ri:'Run-in',boil:'Boiling over',promise:'Promise payoff',hype:'Hyped on the mic tonight'};
  const ix=k=>k==='role'?2:k==='fin'?P.findIndex(p=>p[0]===FINS[finOf(m)].n):P.findIndex(p=>p[0]===NM[k]);
  const v=k=>{const i=ix(k);return (i>=0&&P[i]&&P[i][1])||0};
@@ -465,13 +465,13 @@ window.slotPips=function(m,sh,i){let d;try{d=mdOf(m,sh)}catch(e){return ''}const
 
 /* promos: talent on the mic, how well the segment fits them, the story behind it, and your live calls */
 /* the Talent line reads off the same blend as its pips: both talkers (60/40), the gift of gab, and star power */
-function talkW(A,B,mm,mic,pop,pip){const sp='';/* v624: star power draws fans, not stars */
+function talkW(A,B,mm,mic,pop,pip){const sp='';/* v626: star power draws fans, not stars */
  if(!B){const w=['will struggle out there',"isn't a natural talker yet",'gets by on the mic','is solid on the mic: what the crowd expects','can hold any crowd'][pip-1];return `${A.name} ${w}${sp&&pip>=3?` — ${sp}`:''}`}
  const lead=mm(B)>mm(A)?B:A,gap=Math.abs(mm(A)-mm(B));const base=['Neither will connect much',"Neither is a natural talker yet",'They get by on the mic','A good pair on the mic','A pairing that can hold any crowd'][pip-1];
  const bits=[gap>=10?`${lead.name} carries the talking`:'',pip>=3?sp:''].filter(Boolean);return base+(bits.length?' — '+bits.join(', '):'')}
 function pdOf(p){const A=S.w[p.a],B=p.b&&S.w[p.b];if(!A)return null;const mm=w=>w.mic+(hasT(w,'mouth')?8:0);
  const mic=B?mm(A)*.6+mm(B)*.4:mm(A),pop=B?(A.pop+B.pop)/2:A.pop;const h=B?heatOf(A.id,B.id):0;
- /* v624: Basics read like a match's — Mic with average calls against the crowd's bar (4 pips) */
+ /* v626: Basics read like a match's — Mic with average calls against the crowd's bar (4 pips) */
  const bS=PR_K+(mic-85)*.05+PR_CALLS,bp=bS<MB_BAR-1?1:bS<MB_BAR-.5?2:bS<MB_BAR-.05?3:bS<MB_BAR+.4?4:5;const sS=B?Math.min(mbStoryCap(false),heatVal(h,false)/STAR_PER):0;
  const fitT=typeof promoFit==='function'?promoFit(p.type,A,B):'';const f=typeof promoFatigue==='function'&&B?promoFatigue({a:p.a,b:p.b,type:p.type}):{};
  const fit=f.rep?1:fitT?5:(PT[p.type]&&PT[p.type].b==='req'&&!B)?1:3;

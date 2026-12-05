@@ -8,7 +8,7 @@
    ARC_TEXT holds the story lines each arc plays; any line left out falls back to the default.
    Loaded after traits.js; everything here is only called once the game is running. */
 (function(){'use strict';
-const ARC_SLOTS=2,ARC_STAR=85,ARC_GREAT=4.4,/* v624: was 3.9 before the star scale moved up (swept to keep great payoffs as common as before) */ARC_PAY0=.9,ARC_PAYQ=.4,ARC_PAYMAX=.35,/* v624: a payoff is worth a feud (+0.9 to +1.25★, more on a PPV), was +0.6 to +1 */ARC_PAY_PPV=1.25,ARC_PAY_STORY=1.2,
+const ARC_SLOTS=2,ARC_STAR=85,ARC_GREAT=4.4,/* v626: was 3.9 before the star scale moved up (swept to keep great payoffs as common as before) */ARC_PAY0=.9,ARC_PAYQ=.4,ARC_PAYMAX=.35,/* v626: a payoff is worth a feud (+0.9 to +1.25★, more on a PPV), was +0.6 to +1 */ARC_PAY_PPV=1.25,ARC_PAY_STORY=1.2,
  ARC_FANS=12000,ARC_G1=5,ARC_G2=8,ARC_FAIL=10,ARC_SLACK=3,ARC_MIN=2.5,ARC_VIGMIN=2,ARC_BUILD=.25,ARC_PROVE=6,ARC_STORYH=[25,35,45,50],ARC_STORYP=60,
  
  /* v437: arcs are for building people up. The price follows the popularity of whoever the story builds (half price at 45 or under,
@@ -597,7 +597,7 @@ function aRoadOf(D,SL){const R=SL&&SL.road;if(!R)return D;const X=Object.assign(
 const aBuildAt=(D,i)=>D.builds?D.builds[Math.min(i||0,D.builds.length-1)]:D.build;
 /* a lower-card wrestler's build steps ask a little less of them: up to ARC_EASE ★ off at ARC_EASELO popularity or under, none at ARC_CPMID */
 const aEase=w=>!w?0:Math.round(clamp((ARC_CPMID-(w.pop||0))/(ARC_CPMID-ARC_EASELO),0,1)*ARC_EASE*2)/2;
-const aMinAt=(D,i)=>(D.mins&&D.mins[Math.min(i||0,D.mins.length-1)]!=null?D.mins[Math.min(i||0,D.mins.length-1)]:(D.min||ARC_MIN))+MB_SHIFT;/* v624: arc star bars sit MB_SHIFT higher since the star scale moved up */
+const aMinAt=(D,i)=>(D.mins&&D.mins[Math.min(i||0,D.mins.length-1)]!=null?D.mins[Math.min(i||0,D.mins.length-1)]:(D.min||ARC_MIN))+MB_SHIFT;/* v626: arc star bars sit MB_SHIFT higher since the star scale moved up */
 function aD(a){return aDK(a.k,a.v,a.rd?a.sl:null)}
 window.aDK=aDK;
 const aName=(k,v)=>{const D=aDK(k,v);return D?D.n+(D.vn&&ARC_VARS[k]&&ARC_VARS[k].length>1?` · ${D.vn}`:''):''};
@@ -823,7 +823,7 @@ Object.assign(ARC_STORY,{
    {n:'Taking the fall',b:'A tag loss alongside {B}, who blames {A:them} for it',s:(s,a)=>sSame(s,a.a,a.b)&&sLost(s,a.a),p:a=>[{kind:'match',type:'tag',side:[a.a,a.b],n:2,win:1}]},
    {n:'The last insult',b:'Another Faction Rally with {B}, who belittles {A:them} again',s:(s,a)=>s.kind==='promo'&&s.type==='rally'&&tog(s,a),p:pTog('rally',1)}]}})}
 window.ARC_STORY=ARC_STORY;
-/* v624: arc star bars sit MB_SHIFT higher since the star scale moved up (aMinAt); the written bars ("A 3★+ match") move with them */
+/* v626: arc star bars sit MB_SHIFT higher since the star scale moved up (aMinAt); the written bars ("A 3★+ match") move with them */
 (function(){if(typeof MB_SHIFT!=='number'||!MB_SHIFT)return;const fr={'':0,'¼':.25,'½':.5,'¾':.75};
  const sh=t=>t.replace(/(\d)(¼|½|¾)?★/g,(_,d,f)=>fracTxt(+d+fr[f||'']+MB_SHIFT)+'★');const seen=new Set();
  const walk=o=>{if(!o||typeof o!=='object'||seen.has(o))return;seen.add(o);for(const k of Object.keys(o)){const v=o[k];if(typeof v==='string'){if(v.includes('★'))o[k]=sh(v)}else if(v&&typeof v==='object')walk(v)}};
@@ -935,7 +935,7 @@ function aPromoScenes(p){const sig=id=>{const w=id&&aW(id);return w?[id,Math.rou
  if(AP_C.size>3000)AP_C.clear();AP_C.set(key,out);return out}
 function aPromoDist(p){const A=aW(p.a),B=p.b?aW(p.b):null;if(!SCENES[p.type])return null;let sc;try{sc=aPromoScenes(p)}catch(e){return null}
  const beats=B?(QP_BEATS.duo[p.type]||QP_BEATS.duoDef):QP_BEATS.solo;
- const mm=w=>w.mic+(hasT(w,'mouth')?8:0);const mic=B?mm(A)*.6+mm(B)*.4:mm(A);const base=PR_K+(mic-85)*.05,fh=B?heatVal(heatOf(A.id,B.id),false)/STAR_PER:0;/* v624: the same parts as finalizePromo */
+ const mm=w=>w.mic+(hasT(w,'mouth')?8:0);const mic=B?mm(A)*.6+mm(B)*.4:mm(A);const base=PR_K+(mic-85)*.05,fh=B?heatVal(heatOf(A.id,B.id),false)/STAR_PER:0;/* v626: the same parts as finalizePromo */
  const dist=new Map();sc.forEach(({w:wt,pr,h})=>{let runs=[{w:wt,score:0,heat:0,miss:0}];
   for(let i=0;i<beats;i++){const q=i&&B?Math.max(.1,pr-QP_ANS):pr,sw=swingOf(q);const n=[];runs.forEach(r=>{
     n.push({w:r.w*q,score:r.score+QP_SC*sw.w/.35,heat:r.heat+QP_HEAT*h,miss:r.miss});
