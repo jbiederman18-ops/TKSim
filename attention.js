@@ -339,13 +339,21 @@ function wkRows(secs){const l=attnItems();
  /* whatever's left of the office's own sections once the line has taken the decisions (followed prospects and the like) */
  secs.filter(x=>['🕵️','⏳','📝','📼','🤝','👀','📣'].includes(x.i)||x.i==='🚑'&&/^Medical/.test(x.t||'')).forEach(x=>(x.rows||[]).forEach((r,j)=>{const t=strip(r);if(t.replace(/<[^>]+>/g,'').trim())add('Front office',x.i+j,x.i,t)}));
  return out}
-/* v499: the crowd's chant gets its own banner on Home and Book, not a line in a dropdown */
-window.chantHero=function(where){if(!S||S.phase!=='season'||typeof mpLockedQuiet==='function'&&mpLockedQuiet())return '';
- if(typeof weekTick==='function'&&(!S.chant||!S.chant.p||S.chant.p.w!==AW()))weekTick();
- const ch=S.chant&&S.chant.p;const w=ch&&S.w[ch.id];if(!w||ch.w!==AW()||ch.hit||w.own!=='p'||w.inj)return '';
+/* v630: the week's banner on Home and Book is the network mandate; when the crowd is chanting for someone (every so
+   often), the chant sits underneath it in the same banner */
+function chantRow(where){if(typeof weekTick==='function'&&(!S.chant||!S.chant.p||S.chant.p.w!==AW()))weekTick();
+ const ch=S.chant&&S.chant.p;const w=ch&&ch.id&&S.w[ch.id];if(!w||ch.w!==AW()||ch.hit||w.own!=='p'||w.inj)return '';
  const on=onCardW(w.id);const b=where==='book'&&!on?bookBtn(w.id,'Book them'):null;
  const act=on?'<span class="chon">✓ On tonight\'s card</span>':where==='home'?`<button class="chbtn" onclick="go('book')">Book ${esc(L(w))} ›</button>`:b?`<button class="chbtn" onclick="${b[1]}">${esc(b[0])}</button>`:'';
- return `<div class="card chanth ${on?'got':''}"><div class="chk">📣 The crowd is chanting</div><div class="chq">${esc(ch.t)}</div><div class="chr"><span class="chf" onclick="showW('${w.id}')">${face(w)}</span><span class="cht"><b>${esc(w.name)}</b><small>On the card: +${CHANT_ST>=.5?'½':'¼'}★, popularity and fans</small>${act}</span></div></div>`};
+ return `<div class="chsub ${on?'got':''}"><div class="chk">📣 The crowd is chanting</div><div class="chq">${esc(ch.t)}</div><div class="chr"><span class="chf" onclick="showW('${w.id}')">${face(w)}</span><span class="cht"><b>${esc(w.name)}</b><small>On the card: +${CHANT_ST>=.5?'½':'¼'}★, popularity and fans</small>${act}</span></div></div>`}
+function mandRow(){const md=S.mand&&S.mand.p;if(!md||typeof MANDS==='undefined'||!MANDS[md.k])return '';
+ /* a mandate the executive hasn't presented at the office door yet stays his to announce */
+ if(typeof mandDue==='function'&&mandDue())return '';const M=MANDS[md.k],left=md.due-S.week;
+ if(md.done)return `<div class="mdh"><div class="chk">📺 Network mandate</div><div class="mdq">${M.i} ${esc(M.n)}</div><div class="mdd ${md.done==='ok'?'good':'bad'}">${md.done==='ok'?`✅ Delivered · +${money(md.cash)}, +${fmtFans(md.fans)} fans`:`❌ Missed · −${fmtFans(MAND_MISS)} fans`}</div></div>`;
+ return `<div class="mdh"><div class="chk">📺 Network mandate · ${left<=0?'Due tonight':`${left} week${left>1?'s':''} left`}</div><div class="mdq">${M.i} ${esc(M.n)}</div><div class="mdd">by ${esc(md.ppv)} · +${money(md.cash)} and +${fmtFans(md.fans)} fans · miss it: −${fmtFans(MAND_MISS)} fans</div>${typeof liveLine==='function'?liveLine(mandLive(md),'This card'):''}</div>`}
+window.mandHero=function(where){if(!S||S.phase!=='season'||typeof mpLockedQuiet==='function'&&mpLockedQuiet())return '';
+ const m=mandRow(),c=chantRow(where);if(!m&&!c)return '';
+ return `<div class="card chanth ${m?'hasm':''} ${c?'hasc':''}">${m}${c}</div>`};
 window.wkTradeX=function(id){openModal(`<div class="h mhd">🔁 Withdraw this trade offer?</div><p class="muted">No answer yet — pulling it back costs nothing.</p><button class="btn" onclick="tradeWithdraw('${id}');closeModal();render()">Withdraw it</button><button class="btn sec" onclick="closeModal()">Keep it on the table</button>`)};
 window.wkFold=function(){S.wkOpen=!S.wkOpen;save();render()};
 window.weekPanel=function(){if(!S||S.phase!=='season'||typeof mpLockedQuiet==='function'&&mpLockedQuiet())return '';let rows=[],l=[];
@@ -376,6 +384,9 @@ window.weekPanel=function(){if(!S||S.phase!=='season'||typeof mpLockedQuiet==='f
 .chanth{border-left:4px solid var(--gold);background:linear-gradient(100deg,rgba(242,193,78,.16),rgba(242,193,78,.03) 70%),var(--card,#17181d)}
 .chanth .chk{font:800 12px 'BC',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold2)}
 .chanth .chq{font:900 italic 30px/1.05 'BC',sans-serif;text-transform:uppercase;margin:4px 0 10px;overflow-wrap:anywhere}
+.chanth .mdq{font:900 italic 26px/1.05 'BC',sans-serif;text-transform:uppercase;margin:4px 0 6px;overflow-wrap:anywhere}
+.chanth .mdd{color:var(--mut);font-size:13px}.chanth .mdd.good{color:var(--good);font-weight:700}.chanth .mdd.bad{color:var(--bad,#e5484d);font-weight:700}.chanth .mdh .glive{margin-top:6px}
+.chanth.hasm .chsub{margin-top:12px;padding-top:10px;border-top:1px solid rgba(242,193,78,.28)}.chanth.hasm .chsub .chq{font-size:22px;margin:2px 0 8px}
 .chanth .chr{display:flex;gap:12px;align-items:center}
 .chanth .chf{flex:none;cursor:pointer}html .chanth .chf .fav,html.lk-hy .chanth .chf .fav,html.tcards.lk-hy .chanth .chf .fav{display:block;width:60px;height:80px;overflow:hidden}.chanth .chf .fav img,.chanth .chf .fav svg{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
 .chanth .cht{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}.chanth .cht b{font-size:16px}.chanth .cht small{color:var(--mut);font-size:12.5px}
