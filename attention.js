@@ -394,8 +394,7 @@ const pipH=(n,q)=>{if(q)return '<span class="pips q">? ? ? ? ?</span>';n=clamp(M
 window.pipH=pipH;
 /* v190: match ingredients are a segmented meter in gold, wrestler stats stay as silver dots — two shapes, two colors,
    so it's clear which numbers describe the match and which describe a wrestler */
-/* v626: bar marks the pip that meets what the crowd expects (Basics: the 4th) */
-const segH=(n,q,bar)=>{if(q)return '<span class="pipm q">'+'<i></i>'.repeat(5)+'</span>';n=clamp(Math.round(n),0,5);return `<span class="pipm">${Array.from({length:5},(_,i)=>`<i class="${i<n?'on':''}${bar&&i===bar-1?' crowd':''}"></i>`).join('')}</span>`};
+const segH=(n,q)=>{if(q)return '<span class="pipm q">'+'<i></i>'.repeat(5)+'</span>';n=clamp(Math.round(n),0,5);return `<span class="pipm">${Array.from({length:5},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`};
 window.segH=segH;
 const statP=v=>clamp(Math.round((v-55)/8),1,5);
 window.statP=statP;
@@ -441,7 +440,7 @@ function swingWhy(m){const l=[];try{const sk=stipKey(m);if(sk!=='std'&&STIPS[sk]
  else if(m.sides.some(sd=>sd.length>1&&sd.some((a,x)=>sd.some((b,y)=>y>x&&a&&b&&!metPair(a,b)))))l.push('a new team')}catch(e){}return l}
 function swingRow(m,r){const sw=r.sw||3;const k=sw<=4.5?['Safe','good']:sw<=7.5?['Risky','warnt']:['Playing with fire','bad'];const why=swingWhy(m);
  return `<div class="row sb" style="padding-top:10px;margin-top:4px;border-top:1px solid var(--line)"><span class="muted">Swing</span><span><span class="tg ${k[1]}">${k[0]}</span>${why.length?` <span class="muted tiny">${esc(why.join(', '))}</span>`:` <span class="muted tiny">lands close to what's on paper</span>`}</span></div>`}
-const row=(k,pp,why,help,q,bar)=>`<div class="drow"><span class="k">${k}${help?` <button class="qm" onclick="${help}" aria-label="How ${k.toLowerCase()} works">?</button>`:''}</span>${segH(pp,q,bar)}<span class="w">${why}</span></div>`;
+const row=(k,pp,why,help,q)=>`<div class="drow"><span class="k">${k}${help?` <button class="qm" onclick="${help}" aria-label="How ${k.toLowerCase()} works">?</button>`:''}</span>${segH(pp,q)}<span class="w">${why}</span></div>`;
 const chipRow=(lab,l,g)=>l.length?`<div class="drow2"><span class="k ${g?'g':''}">${lab}</span><span>${l.map(([k,t])=>`<span class="tg ${k==='ok'?'good':k==='b'?'bad':'warnt'}" style="margin:2px 4px 2px 0">${k==='ok'?'✓ ':k==='b'?'✗ ':''}${esc(t)}</span>`).join('')}</span></div>`:'';
 /* chips for a segment that isn't saved yet: try it on the card for a moment */
 function chipsWith(i,seg){const c=S.card&&S.card.p;if(!c||i==null||!c[i])return [];const sv=c[i];let out=[];c[i]=Object.assign({},sv,{d:seg});
@@ -461,7 +460,7 @@ window.matchDetails=function(m,sh,i){const d=mdOf(m,sh);const r=d.r;
   <details class="whyd" style="margin-top:8px"><summary>Full chemistry breakdown</summary>${whyMatch(m,sh)}</details></div>`};
 /* the small pip strip on a booked slot */
 window.slotPips=function(m,sh,i){let d;try{d=mdOf(m,sh)}catch(e){return ''}const ch=attnChips(i);
- return `${d.sq?'':`<div class="mpip m3"><div>Basics${segH(d.p.basics,0,4)}</div><div>Story${segH(d.p.story)}</div><div>Spectacle${segH(d.p.big)}</div></div>`}${ch||(!d.sq&&d.back.length)?`<div class="tags">${ch}${d.sq?'':d.back.slice(0,2).map(([k,t])=>`<span class="tg ${k==='b'?'bad':'warnt'}">${esc(t)}</span>`).join('')}</div>`:''}`};
+ return `${d.sq?'':`<div class="mpip m3"><div>Basics${segH(d.p.basics)}</div><div>Story${segH(d.p.story)}</div><div>Spectacle${segH(d.p.big)}</div></div>`}${ch||(!d.sq&&d.back.length)?`<div class="tags">${ch}${d.sq?'':d.back.slice(0,2).map(([k,t])=>`<span class="tg ${k==='b'?'bad':'warnt'}">${esc(t)}</span>`).join('')}</div>`:''}`};
 
 /* promos: talent on the mic, how well the segment fits them, the story behind it, and your live calls */
 /* the Talent line reads off the same blend as its pips: both talkers (60/40), the gift of gab, and star power */
@@ -485,13 +484,13 @@ window.pdOf=pdOf;
 const tellSpan=st=>{const t=tellOf(st,1);return `<span class="tell ${t[3]} big">${t[1]} ${t[2]}</span>`};
 window.promoDetails=function(p,i){const d=pdOf(p);if(!d)return '';const req=chipsWith(i,{type:p.type,a:p.a,b:p.b||''});
  return `<div class="det"><div class="dh">Promo details</div>
- ${row('Basics',d.p.talent,esc(d.talentW),null,0,4)}${row('Fit',d.p.fit,esc(d.fitW))}${row('Story',d.p.story,esc(d.storyW))}${chipRow('Requests',req,1)}${chipRow('Holding back',d.back)}</div>`};
+ ${row('Basics',d.p.talent,esc(d.talentW),null)}${row('Fit',d.p.fit,esc(d.fitW))}${row('Story',d.p.story,esc(d.storyW))}${chipRow('Requests',req,1)}${chipRow('Holding back',d.back)}</div>`};
 window.segDetails=function(i){const sl=S.card&&S.card.p[i];if(!sl||!sl.d)return;const sh=curShow();
  const body=sl.k==='promo'?promoDetails(sl.d,i):matchDetails(sl.d,sh,i);
  openModal(`<div class="row sb"><div class="h mhd" style="margin:0">${sl.k==='promo'?'Promo':(()=>{try{const l=mLab(S.card.p,i);return l.main?'Main event':l.lab}catch(e){return 'Match'}})()}</div><button class="mini" onclick="closeModal()">Close</button></div>${body}
  <button class="btn sec mt" onclick="closeModal();tcGo(${i})">Change it</button>`)};
 window.promoPips=function(p,i){const d=pdOf(p);if(!d)return '';const ch=attnChips(i);
- return `<div class="mpip"><div>Basics${segH(d.p.talent,0,4)}</div><div>Fit${segH(d.p.fit)}</div><div>Story${segH(d.p.story)}</div><div>Your calls${pipH(0,1).replace('? ? ? ? ?','? ? ?')}</div></div>${ch||d.back.length?`<div class="tags">${ch}${d.back.slice(0,2).map(([k,t])=>`<span class="tg ${k==='b'?'bad':'warnt'}">${esc(t)}</span>`).join('')}</div>`:''}<div class="tellrow">${tellSpan(promoEst(p))}</div>`};
+ return `<div class="mpip"><div>Basics${segH(d.p.talent)}</div><div>Fit${segH(d.p.fit)}</div><div>Story${segH(d.p.story)}</div><div>Your calls${pipH(0,1).replace('? ? ? ? ?','? ? ?')}</div></div>${ch||d.back.length?`<div class="tags">${ch}${d.back.slice(0,2).map(([k,t])=>`<span class="tg ${k==='b'?'bad':'warnt'}">${esc(t)}</span>`).join('')}</div>`:''}<div class="tellrow">${tellSpan(promoEst(p))}</div>`};
 
 /* the matchup chart lives in traits.js (v425) */
 })();
