@@ -86,7 +86,7 @@ const row=(k,l,v0)=>`<div class="aclr" data-k="${k}"><small>${l}</small><u><i st
 function arcCelPlay(e){return new Promise(res=>{const c=e&&e.cel;const W=c&&S.w[c.a];if(!c||!W){res();return}e.celShown=1;
  const old=document.getElementById('acl');if(old)old.remove();
  const wb=Object.assign({},W,{ring:c.r0,mic:c.m0,pop:c.p0});
- let card='';try{card=typeof tcCard==='function'?tcCard(wb,{noWear:true,nofg:true}):''}catch(x){card=''}
+ let card='';try{card=typeof tcCard==='function'?tcCard(wb,{noWear:true,nofg:true,nowig:true}):''}catch(x){card=''}
  const el=document.createElement('div');el.id='acl';el.setAttribute('role','dialog');el.setAttribute('aria-label',`Arc complete: ${W.name}, ${c.n}`);
  el.innerHTML=`<i class="bm a"></i><i class="bm b"></i><i class="fl"></i><div class="sps"></div><div class="aclw"><div class="aclk">Arc payoff · ${esc2(W.name)}</div><div class="aclh">Arc complete</div><div class="aclnm" hidden><div class="acln">${esc2(c.n)}</div><div class="aclbar"></div></div><div class="aclc" hidden>${card}</div><div class="aclp aclst" hidden>${row('r','RING',c.r0)}${row('m','MIC',c.m0)}${row('p','POP',c.p0)}</div><div class="aclp aclf" hidden><div><div class="t">Fans this arc brought in</div><div class="n">+0</div></div><div class="sp2">${c.fb>0?`<div>During the build <b class="fb">+0</b></div>`:''}<div>Payoff night <b class="fp">+0</b></div></div></div><div class="aclxs"></div><div class="aclgo" hidden><button type="button">Continue</button></div></div><span class="aclskip">Tap to skip</span>`;
  document.body.appendChild(el);
