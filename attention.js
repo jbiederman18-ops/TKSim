@@ -339,12 +339,12 @@ function wkRows(secs){const l=attnItems();
  /* whatever's left of the office's own sections once the line has taken the decisions (followed prospects and the like) */
  secs.filter(x=>['🕵️','⏳','📝','📼','🤝','👀','📣'].includes(x.i)||x.i==='🚑'&&/^Medical/.test(x.t||'')).forEach(x=>(x.rows||[]).forEach((r,j)=>{const t=strip(r);if(t.replace(/<[^>]+>/g,'').trim())add('Front office',x.i+j,x.i,t)}));
  return out}
-/* v630: the week's banner on Home and Book is the network mandate; when the crowd is chanting for someone (every so
+/* v630: the week's banner on Home is the network mandate (the Book screen has them as one-line Goals, v641); when the crowd is chanting for someone (every so
    often), the chant sits underneath it in the same banner */
 function chantRow(where){if(typeof weekTick==='function'&&(!S.chant||!S.chant.p||S.chant.p.w!==AW()))weekTick();
  const ch=S.chant&&S.chant.p;const w=ch&&ch.id&&S.w[ch.id];if(!w||ch.w!==AW()||ch.hit||w.own!=='p'||w.inj)return '';
- const on=onCardW(w.id);const b=where==='book'&&!on?bookBtn(w.id,'Book them'):null;
- const act=on?'<span class="chon">✓ On tonight\'s card</span>':where==='home'?`<button class="chbtn" onclick="go('book')">Book ${esc(L(w))} ›</button>`:b?`<button class="chbtn" onclick="${b[1]}">${esc(b[0])}</button>`:'';
+ const on=onCardW(w.id);
+ const act=on?'<span class="chon">✓ On tonight\'s card</span>':`<button class="chbtn" onclick="go('book')">Book ${esc(L(w))} ›</button>`;
  return `<div class="chsub ${on?'got':''}"><div class="chk">📣 The crowd is chanting</div><div class="chq">${esc(ch.t)}</div><div class="chr"><span class="chf" onclick="showW('${w.id}')">${face(w)}</span><span class="cht"><b>${esc(w.name)}</b><small>On the card: +${CHANT_ST>=.5?'½':'¼'}★, popularity and fans</small>${act}</span></div></div>`}
 function mandRow(){const md=S.mand&&S.mand.p;if(!md||typeof MANDS==='undefined'||!MANDS[md.k])return '';
  /* a mandate the executive hasn't presented at the office door yet stays his to announce */
@@ -354,6 +354,20 @@ function mandRow(){const md=S.mand&&S.mand.p;if(!md||typeof MANDS==='undefined'|
 window.mandHero=function(where){if(!S||S.phase!=='season'||typeof mpLockedQuiet==='function'&&mpLockedQuiet())return '';
  const m=mandRow(),c=chantRow(where);if(!m&&!c)return '';
  return `<div class="card chanth ${m?'hasm':''} ${c?'hasc':''}">${m}${c}</div>`};
+/* v641: the Book screen's Goals panel — the mandate, the crowd's chant and every running arc, one line each, above
+   tonight's card (each line opens the full thing) */
+window.bookGoals=function(){if(!S||S.phase!=='season'||typeof mpLockedQuiet==='function'&&mpLockedQuiet())return '';const rows=[];
+ const md=S.mand&&S.mand.p;if(md&&typeof MANDS!=='undefined'&&MANDS[md.k]&&!(typeof mandDue==='function'&&mandDue())){const M=MANDS[md.k],left=md.due-S.week;
+  if(md.done)rows.push({i:M.i,t:M.n,sub:md.done==='ok'?`Delivered · +${money(md.cash)}, +${fmtFans(md.fans)} fans`:`Missed · −${fmtFans(MAND_MISS)} fans`,right:md.done==='ok'?'✅ Done':'❌ Missed',bad:md.done!=='ok'});
+  else{let lv=null;try{lv=typeof mandLive==='function'?mandLive(md):null}catch(e){}const st={y:'On track',m:'Could happen',n:'Not yet',x:'Not this week'}[lv&&lv.s]||'';
+   rows.push({i:M.i,t:M.n,sub:`${lv&&lv.t?lv.t+' · ':''}by ${md.ppv} · +${money(md.cash)}, +${fmtFans(md.fans)} fans`,right:st,small:left<=0?'Due tonight':`${left} wk${left>1?'s':''} left`,good:lv&&lv.s==='y',bad:left<=0&&!(lv&&lv.s==='y')})}}
+ {if(typeof weekTick==='function'&&(!S.chant||!S.chant.p||S.chant.p.w!==AW()))weekTick();const ch=S.chant&&S.chant.p;const w=ch&&ch.id&&S.w[ch.id];
+  if(w&&ch.w===AW()&&!ch.hit&&w.own==='p'&&!w.inj){const on=onCardW(w.id);const b=on?null:bookBtn(w.id,'Book them');
+   rows.push({i:'📣',t:`“${ch.t}”`,sub:`The crowd wants ${w.name} · on the card: +${CHANT_ST>=.5?'½':'¼'}★, popularity and fans`,face:w.id,btn:on?null:b,right:on?'✓ On the card':'',good:on})}}
+ let A={rows:[],open:0};if(typeof arcGoalRows==='function')A=arcGoalRows();rows.push(...A.rows);
+ if(!rows.length)return '';
+ const row=r=>`<div class="gl ${r.on?'tap':''}"${r.on?` onclick="${r.on}" tabindex="0" role="button"`:''}><span class="gli">${r.face&&S.w[r.face]?`<span class="glf">${face(S.w[r.face])}</span>`:r.i}</span><span class="glt"><b>${esc(r.t)}</b>${r.who?` <em>${esc(r.who)}</em>`:''}<small>${esc(r.sub||'')}</small></span><span class="glr ${r.bad?'bad':r.good?'good':''}">${r.btn?`<button class="chbtn" onclick="event.stopPropagation();${r.btn[1]}">${esc(r.btn[0])}</button>`:esc(r.right||'')}${r.small?`<small>${esc(r.small)}</small>`:''}</span></div>`;
+ return `<div class="card bkgoals"><div class="row sb"><div class="h small" style="margin:0">Goals</div><a href="#" class="tiny" style="color:var(--gold2)" onclick="go('arcs');return false">${A.open>0?`${A.open} open arc slot${A.open>1?'s':''} ›`:'Arcs ›'}</a></div>${rows.map(row).join('')}</div>`};
 window.wkTradeX=function(id){openModal(`<div class="h mhd">🔁 Withdraw this trade offer?</div><p class="muted">No answer yet — pulling it back costs nothing.</p><button class="btn" onclick="tradeWithdraw('${id}');closeModal();render()">Withdraw it</button><button class="btn sec" onclick="closeModal()">Keep it on the table</button>`)};
 window.wkFold=function(){S.wkOpen=!S.wkOpen;save();render()};
 window.weekPanel=function(){if(!S||S.phase!=='season'||typeof mpLockedQuiet==='function'&&mpLockedQuiet())return '';let rows=[],l=[];
@@ -373,7 +387,14 @@ window.weekPanel=function(){if(!S||S.phase!=='season'||typeof mpLockedQuiet==='f
  const tonight=must||ch?`<a href="#" class="wkt ${must?'bad':''}" onclick="go('book');return false"><span>${must?`<b>${must}</b> to handle before you go live`:''}${must&&ch?' · ':''}${ch?`<b>${ch}</b> chance${ch===1?'':'s'} tonight`:''}</span><span>On the Book screen ›</span></a>`:'';
  return `<div class="card wkp" id="wkp"><div class="row sb"><div class="h wkh" style="margin:0">📰 Backstage this week${nNew?` <span class="rdn">${nNew} new</span>`:''}</div><span class="muted tiny">Week ${S.week}${np?` · ${np.in?`${np.in} wk${np.in===1?'':'s'} to ${esc(np.n)}`:`${esc(np.n)} is this week`}`:''}</span></div>
  ${tonight}${body||'<div class="muted" style="margin-top:6px">All quiet backstage.</div>'}${more>0||open&&rows.length>WK_SHOW?`<button class="wkm" onclick="wkFold()">${open?'Show less ▴':`${more} more ▾`}</button>`:''}${cal.length?`<div class="wkc">${cal.map(r=>`<span>${r}</span>`).join('')}</div>`:''}</div>`};
-(function(){const c=document.createElement('style');c.textContent=`.wkp .wkg{margin:12px 0 2px;font:800 11px 'BC',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2)}
+(function(){const c=document.createElement('style');c.textContent=`.bkgoals .gl{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.bkgoals .row+.gl{margin-top:6px}
+.bkgoals .gl.tap{cursor:pointer}.bkgoals .gli{font-size:16px;text-align:center}.bkgoals .glf .fav{width:24px;height:24px;display:block}
+.bkgoals .glt{font-size:14px;line-height:1.25;min-width:0}.bkgoals .glt b{color:var(--text,#fff)}.bkgoals .glt em{font-style:normal;color:var(--mut);font-size:12.5px}
+.bkgoals .glt small{display:block;color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bkgoals .glr{font:800 italic 12px/1.15 'BC',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--gold2);text-align:right;white-space:nowrap}
+.bkgoals .glr small{display:block;color:var(--mut);font-size:11px;margin-top:2px}.bkgoals .glr.bad{color:#ff6b61}.bkgoals .glr.good{color:var(--good)}
+.bkgoals .chbtn{margin:0!important;min-height:30px!important;padding:4px 10px!important;font-size:13px!important}
+.wkp .wkg{margin:12px 0 2px;font:800 11px 'BC',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2)}
 .wkp .wkr{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.35}.wkp .wkg+.wkr{border-top:0}
 .wkp .wki{flex:none;width:20px;text-align:center}.wkp .wkr a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:2px}
 .wkp .wkr a.heel{color:#ff9a90}.wkp .wkr a.face{color:#8cc8ff}
@@ -390,7 +411,7 @@ window.weekPanel=function(){if(!S||S.phase!=='season'||typeof mpLockedQuiet==='f
 .chanth .chr{display:flex;gap:12px;align-items:center}
 .chanth .chf{flex:none;cursor:pointer}html .chanth .chf .fav,html.lk-hy .chanth .chf .fav,html.tcards.lk-hy .chanth .chf .fav{display:block;width:60px;height:80px;overflow:hidden}.chanth .chf .fav img,.chanth .chf .fav svg{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
 .chanth .cht{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}.chanth .cht b{font-size:16px}.chanth .cht small{color:var(--mut);font-size:12.5px}
-.chanth .chbtn{margin-top:4px;min-height:36px;padding:6px 14px;border:0;background:var(--gold);color:#16120a;font:900 italic 15px 'BC',sans-serif;text-transform:uppercase;cursor:pointer}
+.chanth .chbtn,.bkgoals .chbtn{margin-top:4px;min-height:36px;padding:6px 14px;border:0;background:var(--gold);color:#16120a;font:900 italic 15px 'BC',sans-serif;text-transform:uppercase;cursor:pointer}
 .chanth .chon{margin-top:4px;color:var(--good);font-weight:700;font-size:13.5px}
 .wkonly{display:none}.wkp .wkonly{display:inline}
 .wkp .wkc{display:flex;flex-direction:column;gap:3px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut)}`;document.head.appendChild(c)})();
@@ -440,9 +461,9 @@ function mdOf(m,sh){const r=rateMatch(m,{ppv:sh.ppv,allin:sh.ppv&&SUPER(S.week),
  const fh=fi?Math.round(fi.h):0;const storyW=[fi?(fi.h>=35?`Hot feud (heat ${fh}) — ready to pay off`:fi.h>=8?`${fi.t>=0?FTIER[fi.t][1].replace(/^[🔥 ]+/,''):'A feud is starting'} (heat ${fh}). A promo builds it`:`Seeds planted (heat ${fh})`):'No feud between them yet',
   m.title&&S.titles[m.title]?`${S.titles[m.title].n} title on the line`:'',v('promise')?'Delivers a promised match':'',v('boil')?'Boiling over after weeks of talk':'',v('hype')?'Built up on the mic earlier tonight':'',v('mom')>.3?'On a hot streak':''].filter(Boolean).join(' · ');
  const sk=stipKey(m);const ex=pos.filter(x=>x[1]>.2).map(x=>x[0]==='stip'?`${STIPS[sk].n} suits them`:x[0]==='occ'?(sh.ppv?'The big-show crowd':'A special occasion'):x[0]==='fin'?`${x[2]} adds drama`:x[2]);
- let extrasW=ex.length?ex.join(' · '):'A regular TV match';
- if(sk==='std'&&!m.tour&&!isSp(m)&&m.type!=='gauntlet'){const best=Object.entries(STIPS).filter(([k,s])=>k!=='std'&&stipOk(k,m.type,sh.ppv)).map(([k,s])=>[k,ws.reduce((a,w)=>a+stipBon(w,k,false),0)/ws.length]).sort((a,b)=>b[1]-a[1])[0];if(best&&best[1]>=3)extrasW+=` · ${STIPS[best[0]].n} would suit them`}
- return {r,p,back,talentW,storyW,extrasW}}
+ let extrasW=ex.length?ex.join(' · '):'A regular TV match';let sug='';
+ if(sk==='std'&&!m.tour&&!isSp(m)&&m.type!=='gauntlet'){const best=Object.entries(STIPS).filter(([k,s])=>k!=='std'&&stipOk(k,m.type,sh.ppv)).map(([k,s])=>[k,ws.reduce((a,w)=>a+stipBon(w,k,false),0)/ws.length]).sort((a,b)=>b[1]-a[1])[0];if(best&&best[1]>=3){sug=STIPS[best[0]].n;extrasW+=` · ${sug} would suit them`}}
+ return {r,p,back,talentW,storyW,extrasW,fi,ex,sug}}
 window.mdOf=mdOf;
 /* v455: how far the result can land from what's on paper, in the same words as live calls, with what's causing it */
 window.firstMeet=function(m){try{if(!m||!Array.isArray(m.sides)||m.sides.length<2)return false;for(let i=0;i<m.sides.length;i++)for(let j=i+1;j<m.sides.length;j++)for(const a of m.sides[i])for(const b of m.sides[j])if(a&&b&&S.w[a]&&S.w[b]&&!metPair(a,b))return true}catch(e){}return false};

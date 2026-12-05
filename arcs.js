@@ -1414,12 +1414,19 @@ window.arcEvOf=function(note){return (S&&S.arcEv||[]).find(e=>e.t===note)||null}
 window.arcEvHtml=function(e){const A=aW(e.a);let tr='<div class="atrk">';for(let i=0;i<e.need;i++){const on=i<e.have,nw=!e.pay&&i===e.have-1;tr+=(i?`<i class="arcl ${i<e.have?'on':''}"></i>`:'')+`<b class="atn ${on?'on':''}${nw?' new':''}"><span>${on?'✓':i+1}</span></b>`}
  tr+=`<i class="arcl ${e.pay||e.next==='pay'?'on':''}"></i><b class="atn ap ${e.pay?'on new':e.next==='pay'?'now':''}"><span>★</span></b></div>`;
  return `<div class="twarc${e.pay?' pay':''}"><div class="twak">${e.i||'📖'} ${esc(A?A.name:'')} · ${esc(e.n)}${e.pay?'':` · step ${e.have} of ${e.need}`}</div>${e.head?`<div class="twah">${esc(e.head)}</div>`:''}${tr}<div class="twaw">${e.lab?`<b>${esc(e.lab)}.</b> `:''}${esc(e.what||'')}${e.gain?` <span class="twag">${esc(e.gain)}</span>`:e.next==='pay'?' <span class="twag">The payoff is next.</span>':''}</div></div>`};
-/* v454: running arcs on Home and the Book screen — each arc's stops, next step and deadline at a glance */
+/* v454: running arcs on Home — each arc's stops, next step and deadline at a glance */
 window.arcStrip=function(where){try{if(!S||S.phase!=='season'||(typeof TV!=='undefined'&&TV))return '';const l=arcList().filter(a=>aMine(a.a)&&!a.done);
- const open=ARC_SLOTS-l.length;const held=arcHeldRows();if(!l.length&&!held&&where==='book')return '';
+ const open=ARC_SLOTS-l.length;const held=arcHeldRows();
  const due=a=>{const wk=(S.week||1)+(a.end-AW());return `Due by week ${wk}`};
  const rows=l.slice().sort((x,y)=>x.end-y.end).map(a=>`<div class="astrip">${arcRowHtml(a,1)}<div class="asdue ${a.end-AW()<1?'bad':''}">${due(a)}</div></div>`).join('');
  return `<div class="card arcstrip"><div class="row sb"><div class="h small" style="margin:0">📖 Your arcs</div><a href="#" class="tiny" style="color:var(--gold2)" onclick="go('arcs');return false">${open>0?`${open} open slot${open>1?'s':''} ›`:'Arcs ›'}</a></div>${rows+held||`<div class="muted tiny" style="margin-top:6px">No arcs running. Start one on the Arcs tab to build a wrestler up.</div>`}</div>`}catch(e){console.warn('arc strip',e);return ''}};
+/* v641: the Book screen's Goals panel — one line per running arc (its next stop and when it's due), held arcs folded into one line */
+window.arcGoalRows=function(){try{if(!S||S.phase!=='season'||(typeof TV!=='undefined'&&TV))return {rows:[],open:0};const l=arcList().filter(a=>aMine(a.a)&&!a.done).sort((x,y)=>x.end-y.end);
+ const rows=l.map(a=>{const D=aD(a);const pay=a.stage==='pay';const left=a.end-AW();
+  const nx=(pay?'★ Payoff · ':`Stop ${a.have+1}/${a.need} · `)+arcNow(a).replace(/^Payoff: /,'').replace(/Next: /,'');
+  return {i:D.i,t:aName(a.k,a.v),who:aW(a.a).name,sub:nx,on:`arcOpen('${a.a}')`,right:left<1?'Due tonight':`Week ${(S.week||1)+left}`,bad:left<1}});
+ const hd=arcHeld().filter(a=>aMine(a.a));if(hd.length)rows.push({i:'⏸️',t:'On hold',who:'',sub:hd.map(a=>aW(a.a).name).join(', '),on:"go('arcs')",right:''});
+ return {rows,open:ARC_SLOTS-l.length}}catch(e){console.warn('arc goals',e);return {rows:[],open:0}}};
 /* the profile's Arcs row */
 window.arcProfile=function(w){if(!w||w.own!=='p')return '';const a=arcOf(w.id);
  const fk=arcFitKnown(w)?arcFitOf(w):null;const fitRow=fk&&ARCS[fk]?`<div class="pf-row"><span class="pf-l">✨ Made for</span><span class="pf-v">${ARCS[fk].i} ${esc(ARCS[fk].n)}</span></div>`:'';

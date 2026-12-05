@@ -377,7 +377,21 @@ function tcPipLine(d,sh){try{if(!d||typeof mdOf!=='function'||typeof segH!=='fun
  if(d.type==='squash'||d.type==='open'||d.tour||d.nc||d.sides.length<2||d.sides.some(s=>!s.length))return '';
  const x=mdOf(d,sh);if(!x||x.sq||!x.p)return '';const st=stipKey(d),S0=STIPS[st];
  let cost='';if(st!=='std'&&S0){const bits=[];const pr=stipPrice(st,'p');if(pr>0)bits.push(money(pr));if(pr>0&&typeof bgCommit==='function'&&bgCommit(d,'p')){const a=bgAdvEst('p');if(a>0)bits.push(`🏦 Network fronts up to ${money(a)}`)}if((S0.f||0)>=10)bits.push('Very tiring');else if((S0.f||0)>=4)bits.push('Tiring');if((S0.inj||1)>=1.25)bits.push('Injury risk');if(bits.length)cost=`<span class="tcpc">${esc(bits.join(' · '))}</span>`}
- return `${typeof pairPlate==='function'?pairPlate(d):''}<div class="tcpl" aria-label="How the match reads"><span>Basics${segH(x.p.basics)}</span><span>Story${segH(x.p.story)}</span><span>Spectacle${segH(x.p.big)}</span>${cost}</div>`}catch(e){return ''}}
+ const why=tcPipWhy(d,sh,x);const W=(k,i)=>why[i]?`<em class="tcpw ${why[i][2]||''}">${esc(why[i][0])}${why[i][1]?`<small>${esc(why[i][1])}</small>`:''}</em>`:'';
+ return `${typeof pairPlate==='function'?pairPlate(d):''}<div class="tcpl" aria-label="How the match reads"><span>Basics${segH(x.p.basics)}${W('b',0)}</span><span>Story${segH(x.p.story)}${W('s',1)}</span><span>Spectacle${segH(x.p.big)}${W('n',2)}</span>${cost}</div>`}catch(e){return ''}}
+/* v641: one word under each part — what's carrying it (or missing): the crowd pairing, the feud, the spectacle */
+function tcPipWhy(d,sh,x){const out=[];
+ /* Basics: the best pairing across the ring */
+ try{let best=null;for(let i=0;i<d.sides.length;i++)for(let j=i+1;j<d.sides.length;j++)for(const a of d.sides[i])for(const b of d.sides[j]){const A=W_(a),B=W_(b);if(!A||!B||typeof grpVal!=='function')continue;const g=grpVal(A,B);const v=g.base<0?(g.by?g.v:g.base):g.v;if(!best||v>best.v)best={v,A,B,br:g.base<0&&g.by}}
+  if(best){const n=w=>(typeof FG_N!=='undefined'&&FG_N[fgOf(w)[0]])||'';const lab=best.br?['Clash, bridged','w']:best.v>=6?['Dream pairing','g2']:best.v>=4?['Clicks','g1']:best.v>=0?['Fine','']:['Clash','bd'];
+   out[0]=[lab[0],`${n(best.A)} × ${n(best.B)}`,lab[1]]}}catch(e){}
+ /* Story: the hottest feud in the ring, else the title or a promise */
+ const fi=x.fi;const extra=d.title&&S.titles[d.title]?'Title on the line':promiseOf(d)?'A promised match':'';
+ if(fi&&fi.h>=8)out[1]=[fi.t>=0?FTIER[fi.t][1].replace(/^[🔥 ]+/,'').replace('BLOOD FEUD','Blood feud'):'Feud starting',`🔥 ${Math.round(fi.h)}${extra?' · '+extra:''}`,'g2'];
+ else out[1]=extra?[extra,fi?`🔥 ${Math.round(fi.h)}`:'No feud','g1']:['No feud',fi?`🔥 ${Math.round(fi.h)}`:'',''];
+ /* Spectacle: what's adding to it, else the stipulation that would suit them */
+ const ex=x.ex||[];out[2]=ex.length?[ex[0],ex.slice(1).join(' · '),'g1']:['Nothing extra',x.sug?`${x.sug} would suit them`:'',''];
+ return out}
 function slotHtml(i){const c=card(),sl=c[i];if(xoV(sl))return xoHtml(i);let act=i===TC.act&&!locked();const m=cur(i);const promo=sl.k==='promo';
  const ml=promo?null:(()=>{try{return mLab(c,i)}catch(e){return {}}})();const main=ml&&ml.main,opt=!!sl.opt;
  const tg=act&&TC.open&&TC.mode==='w'&&!TC.rep?targets(i,m):[];const ct=act&&TC.open&&TC.mode==='w'&&!TC.rep?(TC.tg||defTarget(i,m)):null;
@@ -417,8 +431,8 @@ function slotHtml(i){const c=card(),sl=c[i];if(xoV(sl))return xoHtml(i);let act=
  const tl=tellFor(i);const pl=!promo&&d&&!empty?tcPipLine(d,curShow()):'';
  return `<div class="tcs ${act?'act':''} ${main?'me':''} ${opt?'opt':''}" data-tcs="${i}" data-dp="slot:${i}">
  <div class="tcnum" data-dg="slot:${i}" title="Hold and drag to move it">${i+1}</div>
- <div class="tcin"><div class="tchd"><span class="tclb">${esc(slotLab(i))}${tr&&TOURS[d.tour.k]?` · ${TOURS[d.tour.k].i} ${esc(TOURS[d.tour.k].n)} ${esc(d.tour.lab)}`:fl&&d.sp&&SPK[d.sp]?` · ${SPK[d.sp].i} ${esc(SPK[d.sp].n)}`:fl&&d.type==='gauntlet'?' · 🎰 Casino Gauntlet':op?' · 🎤 Open challenge':''}${d&&d.stip==='bng'?' · Blood &amp; Guts':''}</span>${tl?`<span class="tctl">${tl}</span>`:empty&&!live?`<span class="tcbk">${opt?'Add':'Book it'}</span>`:''}${!empty?`<button class="tcdet" onclick="event.stopPropagation();segDetails(${i})">Details</button>`:''}</div>
- ${sum}${mat?`<div class="tcmat${many?' many':''}${fld?' fld':''}">${mat}</div>`:''}${mods?`<div class="tcmods">${mods}</div>`:''}${pl}</div></div>`}
+ <div class="tcin"><div class="tchd"><span class="tclb">${esc(slotLab(i))}${tr&&TOURS[d.tour.k]?` · ${TOURS[d.tour.k].i} ${esc(TOURS[d.tour.k].n)} ${esc(d.tour.lab)}`:fl&&d.sp&&SPK[d.sp]?` · ${SPK[d.sp].i} ${esc(SPK[d.sp].n)}`:fl&&d.type==='gauntlet'?' · 🎰 Casino Gauntlet':op?' · 🎤 Open challenge':''}${d&&d.stip==='bng'?' · Blood &amp; Guts':''}</span>${tl?`<span class="tctl">${tl}</span>`:empty&&!live?`<span class="tcbk">${opt?'Add':'Book it'}</span>`:''}${!empty?`<button class="tcdet" onclick="event.stopPropagation();segDetails(${i})">Why?</button>`:''}</div>
+ ${sum}${mat?`<div class="tcmat${many?' many':''}${fld?' fld':''}">${mat}</div>`:''}${pl}${mods?`<div class="tcmods">${mods}</div>`:''}</div></div>`}
 /* the pick sheet (v280): tap a space on the table and the best cards for it slide up; tap one to place it */
 function sheetTitle(i,m,tg){const sl=card()[i];const promo=sl.k==='promo';const L=slotLab(i);
  if(sl.k==='xo')return [L,(tg&&tg.t)==='b'?`${m.a&&W_(m.a)?ln(W_(m.a)):'Yours'} vs… (from ${nameOf('ai')})`:'Your wrestler'];
@@ -784,6 +798,7 @@ function endDrag(x,y){const t=hit(x,y);const d=DR;cleanup();SUP=Date.now();
   try{const pk=w&&(typeof phKey==='function'?phKey(w):w.id);const src=pk&&IMG[pk];if(src&&typeof src==='string'&&src.startsWith('data:')&&h.indexOf(src)>=0)return h.replace(`src="${src}"`,`src="${blobOf(pk,src)}" decoding="async"`)}catch(_){}return h}})}}
 if(typeof go==='function'){hookStep('go','cards.js',{before(ctx,t){if(t==='book'&&tab!=='book'){TC.open=false;TC.sel=null}}})}
 function attnDown(){if(!S||S.phase!=='season'||typeof tab==='undefined'||tab!=='book')return;const m=document.querySelector('#app main');if(!m)return;const a=m.querySelector('.card.attn');if(!a)return;
+ /* v641: right under the feuds, the card's own levers first */const fb=m.querySelector(':scope>details.fbd');if(fb){fb.after(a);return}
  const anchor=m.querySelector('.prodstrip')||m.querySelector('.lvdock')||m.querySelector('.btn.live');if(anchor&&anchor.parentElement)anchor.parentElement.insertBefore(a,anchor)}
 /* Home (v280): tonight's headliners fanned out on the poster, and the hottest wrestlers as a row of cards */
 function homeDeco(){/* v351: never on the party TV — seat p there is just the first GM, and their main event is secret */if(typeof TV!=='undefined'&&TV)return;if(!on()||!S||S.phase!=='season'||typeof tab==='undefined'||tab!=='home')return;const m=document.querySelector('#app main');if(!m||m.querySelector('.tchome'))return;
@@ -907,9 +922,10 @@ html.tcards .tkc{--w:92px;position:relative;flex:none;width:var(--w);aspect-rati
 .tkc .tcw.pin+.tccr{top:12px}
 .tcs .tcsg{display:flex;flex-direction:column;gap:6px;align-items:stretch}.tcs .tcsg .tcside{justify-content:center}
 .tcs .tccol{display:flex;flex-direction:column;gap:5px}
-.tcwin{display:flex;align-items:center;justify-content:center;gap:6px;min-height:30px;padding:0 10px;font:900 italic 13px/1 'BC',sans-serif;letter-spacing:.08em;text-transform:uppercase;background:#141417;color:var(--mut);border:0;box-shadow:inset 0 0 0 1.5px #3d3e46;clip-path:var(--slant);cursor:pointer;touch-action:manipulation}
-.tcwin b{font-size:15px;filter:grayscale(1) brightness(1.2);opacity:.75}.tcwin:not(.on):active{transform:scale(.96)}.tcwin:not(.on):hover,.tcwin:not(.on):focus-visible{color:var(--gold);box-shadow:inset 0 0 0 1.5px var(--gold)}
-.tcwin.on{background:var(--gold);color:#111;box-shadow:none;cursor:default}.tcwin.on b{filter:none;opacity:1}.tcwin:disabled:not(.on){opacity:.5;cursor:default}
+/* v641: the winner is a quiet label under the card — the quality read is what the slot puts first */
+.tcwin{display:flex;align-items:center;justify-content:center;gap:5px;min-height:26px;padding:0 8px;font:900 italic 11px/1 'BC',sans-serif;letter-spacing:.08em;text-transform:uppercase;background:transparent;color:var(--mut);border:0;box-shadow:none;clip-path:var(--slant);cursor:pointer;touch-action:manipulation}
+.tcwin b{font-size:12px;filter:grayscale(1) brightness(1.2);opacity:.75}.tcwin:not(.on):active{transform:scale(.96)}.tcwin:not(.on):hover,.tcwin:not(.on):focus-visible{color:var(--gold);box-shadow:inset 0 0 0 1.5px var(--gold)}
+.tcwin.on{background:transparent;color:var(--gold);box-shadow:none;cursor:default}.tcwin.on b{filter:none;opacity:1}.tcwin:disabled:not(.on){opacity:.5;cursor:default}
 .tcpin{min-height:24px;padding:0 6px;font:800 italic 11px/1 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#141417;color:var(--mut);border:0;box-shadow:inset 0 0 0 1px #3d3e46;clip-path:var(--slant);cursor:pointer;white-space:nowrap;touch-action:manipulation}
 .tcs .tcmat.fld{gap:8px}.tcs .tcmat.fld .tcside{flex:0 0 auto}
 .tcq .tcf{box-shadow:inset 0 0 0 2px var(--gold3);background:repeating-linear-gradient(135deg,#18181c 0 10px,#1d1d22 10px 20px)}.tcq .tcg{font-size:40px;color:var(--gold)}
@@ -919,14 +935,14 @@ html.tcards .tkc{--w:92px;position:relative;flex:none;width:var(--w);aspect-rati
 .tkc:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 /* the table */
 .tcrord{display:flex;flex-direction:column;gap:10px}
-.tcs{position:relative;display:grid;grid-template-columns:30px 1fr;background:#141417;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;transition:box-shadow .2s,background .2s}
+.tcs{position:relative;display:grid;grid-template-columns:16px 1fr;background:#141417;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;transition:box-shadow .2s,background .2s}
 .tcs.act{box-shadow:inset 0 0 0 2px var(--gold)}.tcs.drag-ok{box-shadow:inset 0 0 0 1px rgba(242,193,78,.45)}.tcs.over{box-shadow:inset 0 0 0 3px var(--gold);background:#1d1a12}
-.tcs .tcnum{background:var(--gold);color:#111;font:900 italic 22px/1 'BC',sans-serif;display:flex;align-items:center;justify-content:center;touch-action:none}.tcs.opt .tcnum{background:var(--gold3)}.tcs.me .tcnum{background:var(--red);color:#fff}
+.tcs .tcnum{background:#2a2a30;color:var(--gold);font:900 italic 12px/1 'BC',sans-serif;display:flex;align-items:center;justify-content:center;touch-action:none}.tcs.opt .tcnum{background:#1d1e23}.tcs.me .tcnum{background:var(--red);color:#fff}
 .tcs .tcin{padding:9px 12px 12px;min-width:0}
 .tcs .tchd{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap}.tcs .tctl{order:3;flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap}.tcs .tcmat.many .tkc{--w:62px}.tcs .tcmat.many .tcdrop{width:62px}.tcs .tcmat.many .tcs [data-tcon].over .tcf{box-shadow:inset 0 0 0 3px var(--gold),0 0 0 3px rgba(242,193,78,.35)}.tcs [data-tcon].over{transform:scale(1.05)}
 .tcdrop.mini{width:30px}.tcs .tclb{flex:1;min-width:0;font:800 italic 14px/1.1 'BC',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
 .tcs .tctl .tell{margin:0}.tcs .tcbk{font:800 italic 12px/1 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px 3px;background:var(--gold);color:#111;clip-path:var(--slant)}.tcs.opt .tcbk{background:#1d1e23;color:var(--gold)}
-.tcs .tcdet{font:800 italic 12px/1 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px 4px;background:#1d1e23;color:var(--mut);clip-path:var(--slant);border:0;cursor:pointer}
+.tcs .tcdet{font:800 italic 13px/1 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px 5px;background:transparent;color:var(--gold);box-shadow:inset 0 0 0 1.5px var(--gold);clip-path:var(--slant);border:0;cursor:pointer}
 .tcs .tcsum{font-size:13px;color:var(--mut);margin-top:3px}.tcs .tcsum b{color:var(--text);font-weight:600}
 .tcs .tcmat{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;row-gap:16px;margin-top:14px}
 .tcs .tcside{display:flex;gap:4px;align-items:stretch;position:relative}.tcs .tcside .tkc{--w:76px}
@@ -935,7 +951,10 @@ html.tcards .tkc{--w:92px;position:relative;flex:none;width:var(--w);aspect-rati
 .tcdrop.mini{width:36px;aspect-ratio:auto;font-size:18px}.tcdrop.live{border-color:var(--gold);color:var(--gold);background:rgba(242,193,78,.06);animation:tcpulse 1.1s ease-in-out infinite}.tcdrop.over{background:rgba(242,193,78,.22);border-style:solid}
 @keyframes tcpulse{50%{background:rgba(242,193,78,.15)}}
 .tcs .tcmods{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.tcs .tcpl{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:7px 8px;margin-top:10px;font:800 italic 11px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}.tcs .tcpl>span{display:flex;flex-direction:column;align-items:flex-start;gap:4px}.tcs .tcpl .pipm i{width:11px;height:5px;transition:none}.tcs .tcpl .tcpc{grid-column:1/-1;flex-direction:row;color:var(--gold2);letter-spacing:.04em}
+/* v641: the quality read — right under the wrestlers, in a box of its own, each part with what's carrying it */
+.tcs .tcpl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 10px;margin-top:12px;padding:10px 11px;background:#0c0c0e;box-shadow:inset 0 0 0 1px var(--line);font:800 italic 13px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#e9e9ea}.tcs .tcpl>span{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}.tcs .tcpl .pipm i{width:15px;height:7px;transition:none}
+.tcs .tcpw{display:block;font:700 normal 13px/1.2 'Barlow',sans-serif;letter-spacing:0;text-transform:none;color:var(--mut);overflow-wrap:anywhere}.tcs .tcpw small{display:block;margin-top:2px;font-size:11.5px;font-weight:500;color:var(--mut)}
+.tcs .tcpw.g2{color:var(--good)}.tcs .tcpw.g1{color:#cfe8d8}.tcs .tcpw.w{color:var(--gold2)}.tcs .tcpw.bd{color:#ff6b61}.tcs .tcpl .tcpc{grid-column:1/-1;flex-direction:row;color:var(--gold2);letter-spacing:.04em}
 button.tcm{border:0;margin:0;cursor:pointer;color:inherit;touch-action:manipulation}
 .tctabs{gap:0;padding-bottom:12px}
 .tctab{flex:1 0 auto;background:none;border:0;border-bottom:2px solid var(--line);color:var(--mut);font:800 italic 13px/1 'BC',sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:10px 10px 9px;cursor:pointer}
