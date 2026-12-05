@@ -292,9 +292,9 @@ const ARCS={
   plan:(a,st)=>[{kind:'match',type:'singles',side:[a.a],n:1,oppF:w=>aGrpOf(w).includes('tech'),stip:st==='pay'?(curShow().ppv?'iron':'twoof3'):'std'}],
   win:(a,w,q)=>({ring:1,grp:'tech'})},
  hometown:{lane:'trait',i:'🏠',n:'Hometown Hero',need:3,gets:'A big jump in popularity, and casual fans',
-  d:'Win on TV week after week, then headline in a real building.',build:'A win',payoff:'The main event in the Good Building or bigger, or on a PPV',
+  d:'Win on TV week after week, then headline the show.',build:'A win',payoff:'The main event, or a match on a PPV',
   pick:A=>A.pop<85?{}:null,
-  step:(s,a)=>sWon(s,a.a),pay:(s,a)=>s.kind==='match'&&s.ids.includes(a.a)&&(s.ppv||s.pos==='me'&&typeof venOf==='function'&&venOf('p').k!=='aud'),
+  step:(s,a)=>sWon(s,a.a),pay:(s,a)=>s.kind==='match'&&s.ids.includes(a.a)&&(s.ppv||s.pos==='me'),
   plan:(a,st)=>[{kind:'match',type:'singles',side:[a.a],n:1,win:st==='build'?0:null,main:st==='pay'?1:0}],
   win:(a,w,q)=>({pop:q==='great'?5:3,fans:1.5})},
  breakup:{lane:'trait',i:'💔',n:'Tag Team Breakup',need:3,gets:'Two singles careers: popularity and a feud',
@@ -856,10 +856,10 @@ if(typeof trAdd==='function'){hookStep('trAdd','arcs.js',{around(_ta,...args){le
 /* ---- what's on offer for someone: one Mic, one In-ring, one trait/popularity arc (superstars: three story arcs) ---- */
 /* ---- v430: hands. Each wrestler holds three arcs dealt from who they are: their crowd, face or heel, superstar or not,
    weighted by the size of story the calendar calls for. The story doesn't have to exist first — starting an arc creates it.
-   Each arc still runs once a season across the roster. A few arcs need a bigger stage. ---- */
-const ARC_GATE={hometown:'good',dream:'good',farewell:'arena',lastchase:'arena',retire:'s2'};
-const ARC_GATE_TXT={good:'Needs the Good Building',arena:'Needs the Actual Arena',s2:'Season 2 and later'};
-function arcGateOk(k){const g=ARC_GATE[k];if(!g)return true;if(g==='s2')return S.season>=2;try{return typeof venOwns==='function'&&!!venOwns('p',g)}catch(e){return false}}
+   Each arc still runs once a season across the roster. A few arcs wait for season 2. ---- */
+const ARC_GATE={farewell:'s2',lastchase:'s2',retire:'s2'};
+const ARC_GATE_TXT={s2:'Season 2 and later'};
+function arcGateOk(k){const g=ARC_GATE[k];if(!g)return true;return S.season>=2}
 function arcOpenK(k){return arcGateOk(k)}
 window.arcOpenK=arcOpenK;
 function arcLockTxt(k){return ARC_GATE_TXT[ARC_GATE[k]]||''}
@@ -1485,7 +1485,7 @@ window.arcsView=function(){const l=arcList().filter(a=>aMine(a.a)&&!a.done);cons
  }else{
   const ks=Object.keys(ARCS);const used=ks.filter(k=>arcRan(k)&&!arcRunningK(k)),gate=ks.filter(k=>!arcOpenK(k));
   const li=(k,t)=>`<div class="arcb"><span>${ARCS[k].i} ${esc(ARCS[k].n)}</span>${t?`<small>${esc(t)}</small>`:''}</div>`;
-  const more=used.length||gate.length?`<div class="card"><details class="arcbd"><summary>${used.length} run this season · ${gate.length} waiting on a bigger stage</summary>${used.length?`<div class="arcbh">Run this season · back next season</div>${used.map(k=>li(k,'')).join('')}`:''}${gate.length?`<div class="arcbh">Waiting on a bigger stage</div>${gate.map(k=>li(k,arcLockTxt(k))).join('')}`:''}</details></div>`:'';
+  const more=used.length||gate.length?`<div class="card"><details class="arcbd"><summary>${used.length} run this season · ${gate.length} waiting for season 2</summary>${used.length?`<div class="arcbh">Run this season · back next season</div>${used.map(k=>li(k,'')).join('')}`:''}${gate.length?`<div class="arcbh">Waiting for season 2</div>${gate.map(k=>li(k,arcLockTxt(k))).join('')}`:''}</details></div>`:'';
   body=(ready.length?`<div class="card">${arcRecHtml(ready)}</div>`:'')+`<div class="card arcsav">
   ${ready.length?arcPotGroups(ready):'<div class="muted">No story fits anyone right now. New arcs come after the next PPV.</div>'}</div>`+more;
  }

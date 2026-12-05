@@ -3,7 +3,7 @@
    season and they arrive with a chip on their shoulder: a morale boost on arrival (PTW_MOR), extra fire in their matches
    and promos for their first PTW_WK weeks (PTW_K raw each, two at most per segment, a "Prove them wrong" line in Why that
    rating?), and +PTW_POP popularity for every one of those weeks they get on TV. It makes a lighter draft that fills
-   out in free agency its own path, not just a cheaper version of the draft. Human GMs only. Loaded after venues.js. */
+   out in free agency its own path, not just a cheaper version of the draft. Human GMs only. */
 'use strict';
 let PTW_MOR=10,PTW_WK=4,PTW_K=1,PTW_POP=1;
 const ptwHum=b=>!!b&&(typeof MOR_HUM!=='function'||MOR_HUM(b));

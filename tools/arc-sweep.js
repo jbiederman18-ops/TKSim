@@ -15,7 +15,7 @@ window.ARCSWEEP = async function (opt) {
   if (S.phase !== 'season') return { err: 'not in season: ' + S.phase };
   /* opt.aged: season 2, every building owned, every title held by someone on the roster, some contracts near their end */
   if (opt.aged) {
-    S.season = 2; try { venSt('p').own = BLDG.map(v => v.k) } catch (e) { }
+    S.season = 2;
     const busy = new Set();
     Object.values(S.titles).filter(t => !t.br || t.br === 'p').forEach(t => { const n = t.kind === 'singles' ? 1 : t.kind === 'tag' ? 2 : 3;
       const l = ownList('p').filter(w => w.g === t.g && !busy.has(w.id)).sort(() => Math.random() - .5).slice(0, n);
