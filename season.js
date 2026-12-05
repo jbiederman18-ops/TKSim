@@ -114,7 +114,7 @@ function xoAuto(brand,used,n){const seeded=xoSeeds(brand,used);if(seeded.length>
 function openXo(i){if(mpLocked())return;const sl=S.card.p[i];const used=usedIn('p',i);const other='ai';
  openPicker({title:'Your wrestler',cur:sl.d&&sl.d.a,clear:!!sl.d,g:'all',sort:'ovr',pool:()=>ownList('p').filter(w=>!w.inj&&!used.has(w.id)),info:w=>`${fgWord(w)} · Pop ${Math.round(w.pop)}`,back:()=>{closeModal();render()},
   onPick:a=>{if(!a){S.card.p[i].d=null;save();closeModal();render();return}const A=S.w[a];const taken=new Set(S.card.p.filter((x,j)=>j!==i&&x.k==='xo'&&x.d).map(x=>x.d.b));
-   openPicker({title:`${A.name} vs… (from ${nameOf(other)})`,g:'all',sort:'chem',chem:w=>chemOpp(A,w),pool:()=>ownList(other).filter(w=>!w.inj&&!taken.has(w.id)),info:w=>`<em class="chm ${chemOpp(A,w)>=6?'cg':chemOpp(A,w)>=0?'cn':'cb'}">Chem ${Math.round(chemOpp(A,w))}</em> Pop ${Math.round(w.pop)}`,back:()=>openXo(i),
+   openPicker({title:`${A.name} vs… (from ${nameOf(other)})`,g:'all',sort:'fit',chem:w=>chemOpp(A,w),pool:()=>ownList(other).filter(w=>!w.inj&&!taken.has(w.id)),info:w=>`<em class="chm ${chemOpp(A,w)>=6?'cg':chemOpp(A,w)>=0?'cn':'cb'}">Chem ${Math.round(chemOpp(A,w))}</em> Pop ${Math.round(w.pop)}`,back:()=>openXo(i),
     onPick:b=>{if(!b)return openXo(i);S.card.p[i].d={a,b};save();closeModal();render();toast(`⚔️ Dream match signed: ${A.name} vs ${S.w[b].name}.`)}})}})}
 /* air the dream matches: neither GM controls both sides, so the winner is decided in the ring */
 function airXo(order,ctx,vals,extra,out){const segs=[];

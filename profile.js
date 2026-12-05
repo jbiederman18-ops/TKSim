@@ -73,8 +73,7 @@ function matchups(w){if(!S||S.phase==='rookies'||S.phase==='draft')return '';con
  const line=(o,p)=>{const tot=p.reduce((a,x)=>a+x.v,0);return `<details class="pf-mu"><summary class="pf-row tap"><span class="pf-l">${alSpan(o)}${o.inj?' 🚑':''}</span><span class="pf-v ${tot>=6?'good':tot<0?'bad':''}">${chemWord(tot)}${metPair(w.id,o.id)?'':' <small>on paper</small>'}</span></summary><div class="pf-why">${partsHtml(p)}</div></details>`};
  const sc=f=>mineL.map(o=>{const p=f(w,o);return [o,p,p.reduce((a,x)=>a+x.v,0)]}).sort((a,b)=>b[2]-a[2]);
  const opp=sc(chemParts);const part=w.own&&w.own!=='p'?[]:sc(teamParts).slice(0,2);const bad=opp.length>6?opp.slice(-1).filter(x=>x[2]<0):[];
- return sec(w.own==='p'?'Best matchups':'Against your roster',`${opp.slice(0,3).map(([o,p])=>line(o,p)).join('')}${part.length?`<div class="pf-sub">Tag partners</div>${part.map(([o,p])=>line(o,p)).join('')}`:''}${bad.length?`<div class="pf-sub">Keep apart</div>${bad.map(([o,p])=>line(o,p)).join('')}`:''}`,
-  `<button class="pf-x" onclick="styChart('${w.id}')">${fgWord(w)} · How chemistry works</button>`)}
+ return sec(w.own==='p'?'Best matchups':'Against your roster',`${opp.slice(0,3).map(([o,p])=>line(o,p)).join('')}${part.length?`<div class="pf-sub">Tag partners</div>${part.map(([o,p])=>line(o,p)).join('')}`:''}${bad.length?`<div class="pf-sub">Keep apart</div>${bad.map(([o,p])=>line(o,p)).join('')}`:''}`)}
 
 function traits(w){if(!Array.isArray(w.tr))return '';return sec('Traits',typeof trSlotsHtml==='function'?trSlotsHtml(w):w.tr.filter(t=>TRAITS[t]).map(t=>`<div class="pf-row pf-tr"><span class="pf-l">${TRAITS[t].i} <b>${TRAITS[t].n}</b></span><div class="pf-s">${TRAITS[t].d}</div></div>`).join(''))}
 
