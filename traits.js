@@ -11,7 +11,8 @@
      each game. The rival and free agents pick for themselves. A coach can open the next slot early.
    w.st stays as hidden build data (durability, portraits, flavor scenes, undiscovered wrestlers' lean); it no longer shows. */
 const TR_TIERS=[70,85],TR_SLOTS=3,TR_HOLD=4,TR_DIP=3,TR_COACH_GAP=12,TR_SBMAX=8,TR_SBK=.6;
-const GRP_M={cas:{cas:3,tech:3,blood:-4,flip:4,chaos:5},tech:{tech:6,blood:4,flip:6,chaos:-4},blood:{blood:6,flip:4,chaos:6},flip:{flip:5,chaos:4},chaos:{chaos:2}};
+/* v642: Beefy joins (meat slapping meat clicks; big men vs Violent brawlers or flyers work; a Beefy wrestler and a technician just get by). cas stays for old saves only. */
+const GRP_M={cas:{cas:3,tech:3,blood:-4,flip:4,chaos:5},tech:{tech:6,blood:4,flip:6,chaos:-4,beef:2},blood:{blood:6,flip:4,chaos:6,beef:6},flip:{flip:5,chaos:4,beef:5},chaos:{chaos:2,beef:3},beef:{beef:5}};
 const GRP_UND=2;
 window.TR_TIERS=TR_TIERS;window.TR_HOLD=TR_HOLD;
 function grpPair(x,y){if(x==='und'||y==='und'||!x||!y)return GRP_UND;const a=GRP_M[x]&&GRP_M[x][y];return a!=null?a:(GRP_M[y]&&GRP_M[y][x]!=null?GRP_M[y][x]:GRP_UND)}
@@ -19,7 +20,7 @@ function grpPair(x,y){if(x==='und'||y==='und'||!x||!y)return GRP_UND;const a=GRP
 /* v481: Highlight Machine is a Flippy fans' trait — nobody outside that crowd gets it */
 const trOkFor=(w,t)=>t!=='hilite'||fgOf(w).includes('flip');
 window.trOkFor=trOkFor;
-function trLean(w){const g=fgOf(w)[0];if(g&&g!=='und')return g;const l=typeof fgLean==='function'&&fgLean(w.id);return l||FG_STYLE[w.st]||'cas'}
+function trLean(w){const g=fgOf(w)[0];if(g&&g!=='und')return g;const l=typeof fgLean==='function'&&fgLean(w.id);return l||FG_STYLE[w.st]||'beef'}
 function trGroupOf(t){return TRAITS[t]&&TRAITS[t].g||null}
 function trBridges(w){return (w.tr||[]).filter(t=>trGroupOf(t))}
 /* matchup value for a pair: {base, v, by} — base is the groups' pairing, v includes the best bridge, by is who bridges */
@@ -29,7 +30,7 @@ function grpVal(a,b){const A=fgOf(a),B=fgOf(b);let base=-99;for(const x of A)for
   for(const y of opp){/* v608: a clash is only bridged by a trait from a crowd the other side gets along with (pairing 5+) */if(base<0&&grpPair(g,y)<5)continue;const x=(base+grpPair(g,y))/2;if(x>v+1e-9){v=x;by={w,t}}}}
  return {base,v,by}}
 window.grpVal=grpVal;
-const GRP_WORD={cas:'Casual',tech:'Technical',blood:'Bloodhound',flip:'Flippy',chaos:'Chaos',und:'Undiscovered'};
+const GRP_WORD={cas:'Beefy',tech:'Technical',blood:'Violent',flip:'Flippy',chaos:'Chaotic',beef:'Beefy',und:'Undiscovered'};
 function grpName(w){const g=fgOf(w);return g.map(x=>GRP_WORD[x]||x).join('/')}
 /* chemistry lines for chemParts: the pairing, then the bridge */
 /* a wrestler with a trait from their own crowd is in their element when the pairing already works (TR_ELEM_AT+) */
@@ -38,14 +39,14 @@ function trElem(w,base){if(base<TR_ELEM_AT)return false;const own=fgOf(w);return
 function grpParts(a,b){const g=grpVal(a,b);
  /* v609: a clash names the two crowds ("Casuals and Bloodhounds clash"); a trait lift reads as a chemistry boost, never "makes it click" */
  let head=`${grpName(a)} vs ${grpName(b)}`;
- if(g.base<0){const N=typeof FG_N!=='undefined'?FG_N:GRP_WORD;let cx=null;fgOf(a).forEach(x=>fgOf(b).forEach(y=>{if(!cx&&grpPair(x,y)===g.base)cx=[x,y]}));if(cx)head=`${N[cx[0]]||cx[0]} and ${N[cx[1]]||cx[1]} clash`}
+ if(g.base<0){const N=typeof FG_S!=='undefined'?FG_S:GRP_WORD;let cx=null;fgOf(a).forEach(x=>fgOf(b).forEach(y=>{if(!cx&&grpPair(x,y)===g.base)cx=[x,y]}));if(cx)head=`${N[cx[0]]||cx[0]} and ${N[cx[1]]||cx[1]} clash`}
  const p=[{t:head,v:g.base}];
  if(g.by)p.push({t:`${g.by.w.name.split(' ')[0]}'s ${TRAITS[g.by.t].n} boosts their chemistry`,v:Math.round((g.v-g.base)*10)/10});
  [a,b].forEach(w=>{if(trElem(w,g.base))p.push({t:`${w.name.split(' ')[0]} in their element`,v:TR_ELEM})});return p}
 window.grpParts=grpParts;
 
 /* ---- stipulation fit ---- */
-const STY_OF_G={tech:'te',flip:'fl',chaos:'sh',blood:'br'};
+const STY_OF_G={tech:'te',flip:'fl',chaos:'sh',blood:'br',beef:'pw'};
 function grpStipB(g,k){const st=STIPS[k];if(!st||!st.b)return 0;if(g==='cas')return Math.round(((st.b.pw||0)+(st.b.sh||0))/2);return st.b[STY_OF_G[g]]||0}
 /* base fit from the wrestler's group (best of their groups), before traits and specialties */
 function trStipBase(w,k){const gs=fgOf(w).map(g=>g==='und'?trLean(w):g);let b=-99;gs.forEach(g=>b=Math.max(b,grpStipB(g,k)));return b===-99?0:b}
@@ -98,18 +99,18 @@ Mike Bailey|hilite
 Orange Cassidy|crowd
 Mercedes Moné|bigm
 Britt Baker|mouth`.split('\n').forEach(l=>{const [n,t]=l.split('|');o[slug(n)]=t});return o})();
-const TR_POOL={tech:['ringg','subs','suplex'],blood:['monster','hard','bleed'],chaos:['heatm','mouth','dirty'],flip:['dare','hilite'],cas:['crowd','bigm','show']};
-const TR_UTIL=['story','work','iron','tag','under'];
+const TR_POOL={tech:['ringg','subs','suplex'],blood:['hard','bleed'],chaos:['heatm','mouth','dirty'],flip:['dare','hilite'],beef:['monster','power']};
+const TR_UTIL=['story','work','iron','tag','under','crowd','bigm','show'];/* v642: the star traits (Crowd Favorite, Big Match, Showstopper) are all-rounders now */
 /* how in-character a trait is for a wrestler (stats and how they work) */
 function trFit(w,t){const s=w.st,r=w.ring,m=w.mic,p=w.pop,h=w.al==='h',f=w.al==='f';
  return ({ringg:r>=86?4:r>=78?1.5:.6,subs:(s==='te'?2:1)+(r>=80?.5:0),suplex:s==='br'||s==='pw'?2.5:1.2,
-  monster:s==='pw'?6:s==='br'&&r>=80?1.5:.4,hard:s==='br'?3:1.5,bleed:s==='br'?2.2:1.2,
+  monster:s==='pw'?6:s==='br'&&r>=80?1.5:.4,power:s==='pw'?5:s==='br'?1.5:.5,hard:s==='br'?3:1.5,bleed:s==='br'?2.2:1.2,
   heatm:h?(m>=70?4:2):.5,mouth:m>=85?5:m>=78?2.5:.4,dirty:s==='br'?3:h?2:1.2,
   dare:s==='fl'?4:2,hilite:p>=75?3.5:2,crowd:f?(p>=78?4:2):.3,bigm:p>=85?4:1,show:(s==='sh'?3:1.5)+(m>=80?1:0),
   story:r>=84&&m>=72?4:r>=80?1:.3,work:s==='te'||s==='br'?2:1,iron:w.dur!=null?(w.dur>=80?2.5:w.dur>=60?.8:.3):1,
   tag:typeof S!=='undefined'&&S&&S.teams&&S.teams.some(t=>t.type==='team'&&t.m.includes(w.id))?5:.4,under:s==='fl'?2:f&&p<70?1.5:.3})[t]||.5}
 function trStart(w){if(w.trS&&TRAITS[w.trS])return w.trS;const fx=(typeof S!=='undefined'&&S&&S.as&&typeof asTr==='function'&&asTr(w.id))||TR_START_FIX[w.id]||TR_START_FIX[slug(w.name||'')];if(fx&&TRAITS[fx]&&trOkFor(w,fx))return fx;
- const pool=(TR_POOL[trLean(w)]||TR_POOL.cas).filter(t=>trOkFor(w,t));const r=seeded('trs|'+w.id+'|'+w.name);
+ const pool=(TR_POOL[trLean(w)]||TR_POOL.beef).filter(t=>trOkFor(w,t));const r=seeded('trs|'+w.id+'|'+w.name);
  return pool.map(t=>[t,trFit(w,t)+r()*.3]).sort((a,b)=>b[1]-a[1])[0][0]}
 window.trStart=trStart;
 const trClash=(t,have)=>(t==='monster'&&have.includes('under'))||(t==='under'&&have.includes('monster'));
@@ -149,7 +150,7 @@ window.trDeal=trDeal;
 function trMigrate(st){if(!st||!st.w)return;
  /* v481: anyone outside the Flippy crowd holding Highlight Machine swaps it for a trait from their own crowd */
  if(!st.trv2){Object.values(st.w).forEach(w=>{if(!Array.isArray(w.tr)||!w.tr.includes('hilite')||trOkFor(w,'hilite'))return;
-  const t=(TR_POOL[trLean(w)]||TR_POOL.cas).concat(TR_UTIL).find(x=>TRAITS[x]&&!w.tr.includes(x)&&!trClash(x,w.tr)&&trOkFor(w,x))||null;
+  const t=(TR_POOL[trLean(w)]||TR_POOL.beef).concat(TR_UTIL).find(x=>TRAITS[x]&&!w.tr.includes(x)&&!trClash(x,w.tr)&&trOkFor(w,x))||null;
   w.tr=w.tr.map(x=>x==='hilite'?t:x).filter(Boolean);if(w.trS==='hilite')delete w.trS});st.trv2=1}
  if(st.trv)return;Object.values(st.w).forEach(w=>{if(!Array.isArray(w.tr))return;const s=trStart(w);if(!w.tr.includes(s))w.tr=[s].concat(w.tr.filter(x=>!trClash(x,[s])))});st.trv=1}
 window.trMigrate=trMigrate;
@@ -162,7 +163,7 @@ hookStep('airPair','traits: unlocks and holds',{after(){try{trAuto()}catch(e){co
 function trVisit(){if(!S||!S.w)return null;const l=ownList('p').filter(trOpen).sort((a,b)=>b.pop-a.pop);return l[0]||null}
 window.trVisit=trVisit;
 /* w given: say whether it's their own crowd's trait or one that reaches another group */
-function trDesc(t,w){const T=TRAITS[t];if(!T)return '';const g=T.g;if(!g)return T.d;if(w&&fgOf(w).includes(g))return T.d;return T.d+` Reaches ${FG_N[g]} fans.`}
+function trDesc(t,w){const T=TRAITS[t];if(!T)return '';const g=T.g;if(!g)return T.d;if(w&&fgOf(w).includes(g))return T.d;return T.d+` Reaches the ${FG_N[g]}.`}
 window.trDesc=trDesc;
 function trLine(w){const s=w.tr.length+1,seed=w.id+s;const pk=l=>l[Math.abs([...seed].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,0))%l.length];
  return pk([`I've been putting in the work and the crowd's noticed. I'm ready to add something new. Which way do you want me to go?`,
@@ -201,10 +202,10 @@ function trSlotsHtml(w){const l=(w.tr||[]).filter(t=>TRAITS[t]);const rows=l.map
 window.trSlotsHtml=trSlotsHtml;
 
 /* ---- matchup chart (replaces the style chart), opened from a wrestler's page ---- */
-window.styChart=function(id,back){const w=id&&S.w[id];const ks=['cas','tech','blood','flip','chaos'];const mine=w?fgOf(w):[];
+window.styChart=function(id,back){const w=id&&S.w[id];const ks=['tech','blood','flip','chaos','beef'];const mine=w?fgOf(w):[];
  const word=v=>v>=6?['Clicks','c6']:v>=4?['Good','c4']:v>=2?['Okay','']:v>=0?['Flat','']:['Clash','c0'];back=back||(w?`showW('${id}')`:'closeModal()');
  openModal(`<div class="row sb"><div class="h mhd" style="margin:0">How chemistry works</div><button class="mini" onclick="${back}">Back</button></div>
- <p class="muted tiny">Each wrestler draws a fan group, and some groups' wrestlers are made for each other while others clash. Face vs heel, past matches and traits add on top. A trait that reaches another group carries a wrestler halfway to that group's pairing. First-time pairs are judged on paper until they share a ring.</p>
+ <p class="muted tiny">Each wrestler has a style, and some styles are made for each other while others clash. Face vs heel, past matches and traits add on top. A trait that reaches another style carries a wrestler halfway to that style's pairing. First-time pairs are judged on paper until they share a ring.</p>
  <div style="overflow-x:auto"><table class="stygrid"><tr><th></th>${ks.map(k=>`<th>${GRP_WORD[k]}</th>`).join('')}</tr>${ks.map(x=>`<tr${mine.includes(x)?' class="hr"':''}><th>${GRP_WORD[x]}</th>${ks.map(y=>{const c=word(grpPair(x,y));return `<td class="${c[1]}">${c[0]}</td>`}).join('')}</tr>`).join('')}</table></div>
  ${w?`<p class="tiny muted">Highlighted: ${esc(w.name)} (${esc(fgWord(w))}).</p>`:''}`)};
 

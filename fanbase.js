@@ -6,8 +6,11 @@
    of AEW/ROH/WWE starts with no group and will find one through who they work with (v398). Big indie and international stars
    keep their real identities. Anyone not listed (gimmick prospects, created characters) uses the style rule FG_STYLE.
    Keyed by wrestler id (slug of the original name), so a rebrand keeps the group. */
-const FG_N={cas:'Casuals',tech:'Technical',blood:'Bloodhounds',flip:'Flippy',chaos:'Chaos fiends',und:'Undiscovered'};
-const FG_STYLE={fl:'flip',te:'tech',br:'blood',sh:'chaos',pw:'blood'};
+/* v642: a wrestler's style is how they work (FG_S); the crowd that style serves is its demographic (FG_N). Casuals are the
+   biggest audience but no wrestler's style serves them: they follow star power, spectacle and stories. */
+const FG_N={cas:'Casuals',tech:'Technical Purists',blood:'Bloodhounds',flip:'Flippy Shit Aficionados',chaos:'Chaos Fiends',beef:'Meatheads',und:'Undiscovered'};
+const FG_S={tech:'Technical',blood:'Violent',flip:'Flippy',chaos:'Chaotic',beef:'Beefy',und:'Undiscovered'};
+const FG_STYLE={fl:'flip',te:'tech',br:'blood',sh:'chaos',pw:'beef'};
 const FG_RAW=`Will Ospreay|flip,tech
 Kenny Omega|tech,flip
 Jon Moxley|blood
@@ -28,7 +31,7 @@ Konosuke Takeshita|tech
 Kazuchika Okada|tech
 Andrade El Ídolo|flip
 Daniel Garcia|tech
-Mark Davis|blood
+Mark Davis|beef
 Jack Perry|flip
 Ricochet|flip
 Christian Cage|chaos
@@ -37,59 +40,59 @@ Cash Wheeler|tech
 Dax Harwood|tech
 Matt Jackson|flip
 Nick Jackson|flip
-Brody King|blood
+Brody King|beef
 Bandido|flip
 Gabe Kidd|blood
 Chris Jericho|chaos
-Orange Cassidy|cas
+Orange Cassidy|chaos
 Kyle O'Reilly|tech
 Roderick Strong|tech
 Adam Cole|chaos
 Mark Briscoe|blood
 Tommaso Ciampa|blood
-Samoa Joe|tech
+Samoa Joe|beef
 Hook|blood
 Myron Reed|flip
-Wardlow|cas
+Wardlow|beef
 Josh Alexander|tech
 Hechicero|tech
 Komander|flip
 Mascara Dorada|flip
-Lance Archer|blood
+Lance Archer|beef
 Katsuyori Shibata|tech
 Jay White|chaos
 Eddie Kingston|blood
 Lio Rush|flip
 Mike Bailey|flip
 Francesco Akira|flip
-Bobby Lashley|cas
+Bobby Lashley|beef
 Shelton Benjamin|tech
 Místico|flip
 Tomohiro Ishii|blood
-Brian Cage|cas
+Brian Cage|beef
 Ace Austin|flip
 Juice Robinson|blood
 Austin Gunn|chaos
 Colten Gunn|chaos
 David Finlay|blood
 Clark Connors|blood
-Bishop Kaun|blood
-Toa Liona|blood
+Bishop Kaun|beef
+Toa Liona|beef
 Dezmond Xavier|flip
 Kota Ibushi|flip
 Hologram|flip
-Mercedes Moné|cas
+Mercedes Moné|tech
 Thekla|chaos
-Willow Nightingale|cas
+Willow Nightingale|beef
 Jamie Hayter|blood
 Alex Windsor|tech
-Megan Bayne|blood
-Lena Kross|blood
+Megan Bayne|beef
+Lena Kross|beef
 Persephone|tech
 Maya World|chaos
 Harley Cameron|chaos
 Toni Storm|chaos
-Kris Statlander|tech
+Kris Statlander|beef
 Hikaru Shida|tech
 Julia Hart|chaos
 Skye Blue|flip
@@ -101,7 +104,7 @@ Queen Aminata|blood
 Thunder Rosa|blood
 Serena Deeb|tech
 Penelope Ford|flip
-Britt Baker|cas
+Britt Baker|chaos
 Dani Luna|tech
 Hyan|tech
 Deonna Purrazzo|tech
@@ -125,18 +128,18 @@ Trent Beretta|tech
 John Silver|blood
 Preston Vance|blood
 Lee Johnson|flip
-Jake Doyle|cas
+Jake Doyle|beef
 El Clon|tech
-Luchasaurus|blood
+Luchasaurus|beef
 Johnny TV|chaos
 Mansoor|tech
-Mason Madden|blood
+Mason Madden|beef
 AR Fox|flip
 Anthony Ogogo|und
 Angelo Parker|chaos
 Michael Nakazawa|chaos
 Peter Avalon|und
-Shane Taylor|blood
+Shane Taylor|beef
 Tommy Billington|flip
 Truth Magnum|chaos
 Turbo Floyd|chaos
@@ -179,7 +182,7 @@ Matt Menard|chaos
 Mike Bennett|und
 Nick Comoroto|und
 Ortiz|blood
-Satnam Singh|cas
+Satnam Singh|beef
 Scorpio Sky|tech
 Serpentico|und
 Shawn Dean|und
@@ -200,18 +203,18 @@ Viva Van|und
 Christyan XO|und
 Trish Adora|und
 Isla Dawn|und
-Roman Reigns|cas
-Jey Uso|cas
-Jimmy Uso|cas
-Jacob Fatu|blood
+Roman Reigns|beef
+Jey Uso|flip
+Jimmy Uso|flip
+Jacob Fatu|beef
 Solo Sikoa|chaos
 Seth Rollins|tech
-Bron Breakker|chaos
-Bronson Reed|cas
+Bron Breakker|beef
+Bronson Reed|beef
 Austin Theory|chaos
 Logan Paul|chaos
-LA Knight|cas
-Oba Femi|cas
+LA Knight|chaos
+Oba Femi|beef
 Penta|flip
 Je'Von Evans|flip
 Dominik Mysterio|chaos
@@ -222,45 +225,45 @@ Cruz Del Toro|flip
 Joaquin Wilde|und
 Chad Gable|tech
 El Grande Americano|chaos
-Joe Hendry|cas
+Joe Hendry|chaos
 Ethan Page|chaos
-Rusev|blood
-Otis|cas
+Rusev|beef
+Otis|beef
 Akira Tozawa|flip
-Big Cass|chaos
+Big Cass|beef
 Jacob Kasper|tech
 Drew Kasper|tech
-Royce Keys|cas
+Royce Keys|beef
 Cruz Montana|blood
 Bronco Nima|und
 Lucien Price|und
 Montez Ford|flip
 Angelo Dawkins|tech
-Cody Rhodes|cas
+Cody Rhodes|tech
 CM Punk|tech,chaos
 Sami Zayn|tech
 Randy Orton|tech
 Gunther|tech
-Drew McIntyre|blood
+Drew McIntyre|beef
 Kevin Owens|chaos
 Damian Priest|blood
 Finn Bálor|tech
 The Miz|chaos
-R-Truth|cas
+R-Truth|chaos
 Shinsuke Nakamura|tech
 Kyoki|blood
 Johnny Gargano|tech
 Carmelo Hayes|flip
-Trick Williams|cas
+Trick Williams|flip
 Ricky Saints|chaos
 Rey Fenix|flip
 Axiom|flip
 Nathan Frazer|flip
-Baron Corbin|cas
+Baron Corbin|beef
 Tama Tonga|blood
-Talla Tonga|blood
-Erik|blood
-Ivar|flip
+Talla Tonga|beef
+Erik|beef
+Ivar|beef
 Kit Wilson|chaos
 Elton Prince|chaos
 Matt Cardona|blood
@@ -272,29 +275,29 @@ IYO SKY|flip
 Asuka|tech
 Bayley|tech
 Lyra Valkyria|tech
-Raquel Rodriguez|cas
+Raquel Rodriguez|beef
 Roxanne Perez|tech
 Sol Ruca|flip
 Lola Vice|blood
 Ivy Nile|tech
 Jaida Parker|blood
-Maxxine Dupri|cas
+Maxxine Dupri|chaos
 Naomi|flip
 Charlotte Flair|tech
 Tiffany Stratton|flip
-Jade Cargill|cas
+Jade Cargill|beef
 Bianca Belair|tech
 Rhea Ripley|blood
-Nia Jax|cas
+Nia Jax|beef
 Alexa Bliss|chaos
 Chelsea Green|chaos
 Giulia|blood
-Jordynne Grace|blood
-Nikki Bella|cas
-Brie Bella|cas
+Jordynne Grace|beef
+Nikki Bella|beef
+Brie Bella|tech
 Paige|tech
 Blake Monroe|chaos
-Lash Legend|cas
+Lash Legend|beef
 Michin|blood
 B-Fab|chaos
 Candice LeRae|tech
@@ -303,16 +306,16 @@ Fallon Henley|blood
 Jacy Jayne|chaos
 Lainey Reid|blood
 Kiana James|chaos
-Piper Niven|blood
+Piper Niven|beef
 Leon Slater|flip
 Nic Nemeth|tech
 Frankie Kazarian|tech
 Mance Warner|blood
 Mustafa Ali|flip
 EFFY|blood
-Bear Bronson|blood
-Moose|cas
-Krule|blood
+Bear Bronson|beef
+Moose|beef
+Krule|beef
 1 Called Manders|blood
 Matt Riddle|tech
 Joey Janela|blood
@@ -361,15 +364,17 @@ Galeno del Mal|blood
 Bárbaro Cavernario|blood
 Lady Flammer|flip
 Zeuxis|blood
-Dalys|cas`;
+Dalys|beef`;
 let FG=null;
 function fgMap(){if(FG)return FG;FG={};FG_RAW.trim().split('\n').forEach(l=>{const [n,g]=l.split('|');FG[slug(n.trim())]=g.split(',')});return FG}
 /* groups for a wrestler: ['blood'], ['flip','tech'] or ['und'] */
-function fgOf(w){if(!w)return [];const x=typeof S!=='undefined'&&S&&S.fgx&&S.fgx[w.id];if(x&&x.g)return [x.g];if(w.fgc)return [w.fgc];const g=(S&&S.as&&typeof asFg==='function'&&asFg(w.id))||fgMap()[w.id];if(g)return g;return [FG_STYLE[w.st]||'cas']}
+/* v642: nobody wrestles for the Casuals any more — an old save's or a created wrestler's 'cas' reads as their build's style (Beefy if none) */
+function fgFix(gs,w){return gs.some(g=>g==='cas')?[...new Set(gs.map(g=>g==='cas'?(FG_STYLE[w.st]||'beef'):g))]:gs}
+function fgOf(w){if(!w)return [];const x=typeof S!=='undefined'&&S&&S.fgx&&S.fgx[w.id];if(x&&x.g)return fgFix([x.g],w);if(w.fgc)return fgFix([w.fgc],w);const g=(S&&S.as&&typeof asFg==='function'&&asFg(w.id))||fgMap()[w.id];if(g)return fgFix(g,w);return [FG_STYLE[w.st]||'beef']}
 function fgUnd(w){return fgOf(w)[0]==='und'}
 /* the words on a card or profile: "Bloodhounds", "Flippy · Technical", "Undiscovered" */
-function fgWord(w){return fgOf(w).map(g=>FG_N[g]).join(' · ')}
-const FG_C={cas:'#efe9dc',tech:'#7fa7d6',blood:'#e5463b',flip:'#3fc8b4',chaos:'#b77ee8',und:'#9a958c'};
+function fgWord(w){return fgOf(w).map(g=>FG_S[g]).join(' · ')}
+const FG_C={cas:'#efe9dc',tech:'#7fa7d6',blood:'#e5463b',flip:'#3fc8b4',chaos:'#b77ee8',beef:'#e99a5f',und:'#9a958c'};
 /* v406: every crowd has a symbol (Josh's picks, Nov 22 2026): a drop of blood, a gear, a feather, a bomb, a crowd; undiscovered is a "?".
    Cards show the symbol alone; everywhere else the symbol sits in front of the crowd's name. Tabler outline icons (MIT), drawn in currentColor. */
 const FG_IC={blood:'<path d="M7.502 19.423c2.602 2.105 6.395 2.105 8.996 0c2.602 -2.105 3.262 -5.708 1.566 -8.546l-4.89 -7.26c-.42 -.625 -1.287 -.803 -1.936 -.397a1.376 1.376 0 0 0 -.41 .397l-4.893 7.26c-1.695 2.838 -1.035 6.441 1.567 8.546"/>',
@@ -377,17 +382,19 @@ const FG_IC={blood:'<path d="M7.502 19.423c2.602 2.105 6.395 2.105 8.996 0c2.602
  flip:'<path d="M4 20l10 -10m0 -5v5h5m-9 -1v5h5m-9 -1v5h5m-5 -5l4 -4l4 -4"/><path d="M19 10c.638 -.636 1 -1.515 1 -2.486a3.515 3.515 0 0 0 -3.517 -3.514c-.97 0 -1.847 .367 -2.483 1m-3 13l4 -4l4 -4"/>',
  chaos:'<path d="M15.349 5.349l3.301 3.301a1.2 1.2 0 0 1 0 1.698l-.972 .972a7.5 7.5 0 1 1 -5 -5l.972 -.972a1.2 1.2 0 0 1 1.698 0l.001 .001"/><path d="M17 7l1.293 -1.293a2.414 2.414 0 0 0 .707 -1.707a1 1 0 0 1 1 -1h1"/><path d="M7 13a3 3 0 0 1 3 -3"/>',
  cas:'<path d="M10 13a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M8 21v-1a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v1"/><path d="M15 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M17 10h2a2 2 0 0 1 2 2v1"/><path d="M5 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M3 13v-1a2 2 0 0 1 2 -2h2"/>',
- und:'<path d="M8 8a3.5 3 0 0 1 3.5 -3h1a3.5 3 0 0 1 3.5 3a3 3 0 0 1 -2 3a3 4 0 0 0 -2 4"/><path d="M12 19l0 .01"/>'};
+ und:'<path d="M8 8a3.5 3 0 0 1 3.5 -3h1a3.5 3 0 0 1 3.5 3a3 3 0 0 1 -2 3a3 4 0 0 0 -2 4"/><path d="M12 19l0 .01"/>',
+ /* v642: Beefy / Meatheads — a steak: the cut, its fat rim and the bone */
+ beef:'<path d="M3 12.5c0 -4.8 4.6 -8 10 -8c4.9 0 8 2.6 8 6c0 2.8 -2 4 -4.6 5.3c-2.3 1.1 -3.5 3.7 -7.2 3.7c-3.6 0 -6.2 -2.6 -6.2 -7z"/><path d="M5.6 12.3c0 -3.3 3.3 -5.4 7.4 -5.4c3.4 0 5.6 1.6 5.6 3.5"/><circle cx="14.5" cy="12.5" r="1.5"/>'};
 function fgIc(g){return FG_IC[g]?`<svg class="fgi" viewBox="0 0 24 24" aria-hidden="true">${FG_IC[g]}</svg>`:''}
 /* symbol + name, in the crowd's color: the standard label for a crowd anywhere outside a card */
 function fgLbl(g,t){return `<i class="fg-${g}">${fgIc(g)}${t==null?FG_N[g]:t}</i>`}
 /* the key: all five crowds in a row */
-function fgKey(){return ['cas','tech','blood','flip','chaos'].map(g=>`<span class="fgw fgk">${fgLbl(g)}</span>`).join(' ')}
+function fgKey(){return FB_G.map(g=>`<span class="fgw fgk">${fgLbl(g)}</span>`).join(' ')}
 /* v398: on cards each group is a solid slanted chip (colored text on photos was hard to read); a second group gets its own chip */
 function fgTag(w,cls){const g=fgOf(w);const card=cls==='tcfg';const ln=g[0]==='und'&&!card&&typeof fgLean==='function'?fgLean(w.id):null;
- if(card)return `<span class="fgw tcfg">${g.map(k=>`<i class="fg-${k}" title="${FG_N[k]}">${fgIc(k)}</i>`).join('')}</span>`;
- return `<span class="fgw ${cls||''}">${g.map(k=>fgLbl(k)).join('<b>·</b>')}${ln?`<b>·</b>${fgLbl(ln,'leaning '+FG_N[ln])}`:''}</span>`}
-window.fgOf=fgOf;window.fgIc=fgIc;window.fgLbl=fgLbl;window.fgKey=fgKey;window.fgUnd=fgUnd;window.fgWord=fgWord;window.fgTag=fgTag;
+ if(card)return `<span class="fgw tcfg">${g.map(k=>`<i class="fg-${k}" title="${FG_S[k]}">${fgIc(k)}</i>`).join('')}</span>`;
+ return `<span class="fgw ${cls||''}">${g.map(k=>fgLbl(k,FG_S[k])).join('<b>·</b>')}${ln?`<b>·</b>${fgLbl(ln,'leaning '+FG_S[ln])}`:''}</span>`}
+window.fgOf=fgOf;window.FG_S=FG_S;window.fgIc=fgIc;window.fgLbl=fgLbl;window.fgKey=fgKey;window.fgUnd=fgUnd;window.fgWord=fgWord;window.fgTag=fgTag;
 /* ===================== v399: THE FAN ENGINE =====================
    Your audience is five groups (S.fb[b]); S.fans[b] stays their sum, so everything that reads the total still works.
    Fan changes made anywhere else in the game (promises, sell-outs, debuts, goals…) land on S.fans and fbSync files them:
@@ -396,8 +403,20 @@ window.fgOf=fgOf;window.fgIc=fgIc;window.fgLbl=fgLbl;window.fgKey=fgKey;window.f
    and the match type; a group needs about one real match of its own to hold steady, extra matches for the same group count
    less, and each group's expectations rise toward what it has been getting. Gains come out of the big shared pool (so a small
    group can grow fast); losses come out of your own group. Numbers are tuned with tools/balance-sweep.py (see its docstring). */
-const FB_G=['cas','tech','blood','flip','chaos'];const FB_HC=['tech','blood','flip','chaos'];
-const FB_POOL=10e6,FB_SHARE={cas:.55,tech:.08,blood:.12,flip:.12,chaos:.13};
+const FB_G=['cas','tech','blood','flip','chaos','beef'];const FB_HC=['tech','blood','flip','chaos','beef'];
+const FB_POOL=10e6,FB_SHARE={cas:.55,tech:.07,blood:.1,flip:.1,chaos:.1,beef:.08};
+/* v642: each crowd's personality. bar: where their 3½★ bar sits (Technical Purists are the hardest to please, Meatheads the
+   easiest); k: how hard a show swings them, gains and losses alike (Flippy fans are fickle); hold: how fast they drift off
+   without a match of their own (Technical Purists are the most loyal). */
+const FB_PERS={tech:{bar:.25,k:1,hold:.7},blood:{bar:0,k:1,hold:1},flip:{bar:0,k:1.15,hold:1.3},chaos:{bar:0,k:1,hold:1},beef:{bar:-.25,k:.9,hold:1}};
+const fbP=g=>FB_PERS[g]||{bar:0,k:1,hold:1};
+/* Meatheads are happy just looking at a Beefy wrestler: any Beefy wrestler on the show keeps them from drifting */
+function fbLook(segs){return (segs||[]).some(sg=>(sg.ids||[]).some(id=>S.w[id]&&fgOf(S.w[id]).includes('beef')))}
+/* Meat Madness: three or more wrestlers in one match, every one of them Beefy */
+const FB_MEAT=1.75,FB_MEAT_N=3;
+let FB_FLY1=.65,FB_CHAOS1=.5;/* one flyer / one Chaotic wrestler in a match: most of a full serving */
+function fbMeat(sg){return !!sg&&sg.k==='match'&&(sg.ids||[]).length>=FB_MEAT_N&&sg.ids.every(id=>S.w[id]&&fgOf(S.w[id]).includes('beef'))}
+function fbHoldLoss(g,E,hist,segs){if(E>=1)return 0;if(g==='beef'&&fbLook(segs))return 0;return -(1-E)*((hist[0]!=null&&hist[0]<1)?FB_STARVE:FB_HOLD)*fbP(g).hold}
 const FB_X0=typeof MB_BAR==='number'?MB_BAR:3.5,FB_XK=.3,FB_XKC=.2;let FB_XHOLD=true;/* v626: every crowd's bar holds at FB_X0 (3½★): solid Basics keep them, story grows them */          /* starting expectation and how fast it moves (casuals slower) */
 let FB_PER=2.5;const FB_ME=1.3,/* v626: FB_PER was 5 — with the bar held at 3½★ (no rising expectations), half the pull per star keeps growth where it was */FB_W=[1,.55,.3,.2],FB_CAP=1.25; /* % per star of exposure, main event, diminishing returns, cap per match */
 const FB_HOLD=2.5,FB_STARVE=4.5;             /* % lost per show without a real match of their own (more when it keeps happening) */
@@ -436,7 +455,10 @@ function fbInit(b){S.fb=S.fb||{};S.fbx=S.fbx||{};S.fbh=S.fbh||{};const tot=Math.
  const f={cas:Math.round(tot*cas)};FB_HC.forEach(g=>f[g]=Math.round(tot*(1-cas)*wt[g]/ws));f.cas+=tot-FB_G.reduce((a,g)=>a+f[g],0);
  S.fb[b]=f;S.fbx[b]={};FB_G.forEach(g=>S.fbx[b][g]=FB_X0);S.fbh[b]={}}
 function fbSum(b){const f=S.fb[b];return FB_G.reduce((a,g)=>a+(f[g]||0),0)}
-function fbSync(b){if(!S||!S.fans||S.fans[b]==null)return null;if(!fbHas(b))fbInit(b);const f=S.fb[b];const sum=fbSum(b),T=S.fans[b];const d=Math.round(T-sum);
+function fbSync(b){if(!S||!S.fans||S.fans[b]==null)return null;if(!fbHas(b))fbInit(b);const f=S.fb[b];
+ /* v642: a save from before the Meatheads: some of its casuals turn out to be Meatheads */
+ if(f.beef==null){const m=Math.round((f.cas||0)*.06);f.beef=m;f.cas=(f.cas||0)-m;if(S.fbx&&S.fbx[b])S.fbx[b].beef=FB_X0}
+ const sum=fbSum(b),T=S.fans[b];const d=Math.round(T-sum);
  if(d>0)f.cas+=d;else if(d<0&&sum>0){const k=T/sum;FB_G.forEach(g=>f[g]=Math.round(f[g]*k));f.cas+=Math.round(T-fbSum(b))}
  return f}
 function fbSyncAll(){if(S&&S.fans)Object.keys(S.fans).forEach(fbSync)}
@@ -452,36 +474,51 @@ function fbSegFacts(m){try{const o={sg:m.sides.map(fbSdG),fin:typeof finOf==='fu
  const t=m.title&&S.titles&&S.titles[m.title];if(t){o.tn=t.n;if(o.w!=null&&typeof AW==='function'&&t.won===AW()&&t.holders.length&&m.sides[o.w].every(id=>t.holders.includes(id)))o.tc=1}
  const ri=typeof riOn==='function'&&riOn(m);if(ri&&S.w[ri.x])o.rx=[S.w[ri.x].name,S.w[ri.x].g==='F'?'f':'m',m.ri.k];
  return o}catch(e){return {}}}
-function fbSeg(m,st,me){return {k:'match',ids:m.sides.flat(),n:m.sides.flat().length,stip:stipKey(m),type:m.type,ri:!!(typeof riOn==='function'&&riOn(m)),ric:!!(typeof riProt==='function'&&riProt(m)),fin:typeof finOf==='function'?finOf(m):'clean',st,me:!!me,title:!!m.title,txt:typeof matchText==='function'?matchText(m):'',nm:fbMatchName(m),sn:(()=>{try{return m.sides.map(sideName)}catch(e){return []}})(),h:fbHeat(m),...fbSegFacts(m)}}
+function fbSeg(m,st,me){return {k:'match',ids:m.sides.flat(),n:m.sides.flat().length,stip:stipKey(m),type:m.type,ri:!!(typeof riOn==='function'&&riOn(m)),ric:!!(typeof riProt==='function'&&riProt(m)),fin:typeof finOf==='function'?finOf(m):'clean',sd:m.sides.map(x=>x.slice()),st,me:!!me,title:!!m.title,txt:typeof matchText==='function'?matchText(m):'',nm:fbMatchName(m),sn:(()=>{try{return m.sides.map(sideName)}catch(e){return []}})(),h:fbHeat(m),...fbSegFacts(m)}}
 function fbPromo(p,st){return {k:'promo',ids:[p.a,p.b].filter(id=>id&&S.w[id]),st,txt:(S.w[p.a]?S.w[p.a].name:'')+(p.b&&S.w[p.b]?' & '+S.w[p.b].name:'')}}
 /* how much a match speaks to each group: each wrestler gives their share to their group (two groups .6/.4; undiscovered and
    casual draws reach only casuals), the stipulation and multi-person chaos add their group, a run-in or a screwy finish feeds Chaos fiends, and a
    match where everyone shares one group is purer (x1.4). Capped per match. */
 function fbExpo(sg){const e={};const add=(g,v)=>{if(g&&g!=='cas'&&g!=='und')e[g]=(e[g]||0)+v};
- if(sg.k==='promo'){sg.ids.forEach(id=>{const w=S.w[id];if(w&&fgOf(w).includes('chaos'))add('chaos',.4)});return e}
+ if(sg.k==='promo'){sg.ids.forEach(id=>{const w=S.w[id];if(w&&fgOf(w).includes('chaos'))add('chaos',.6)});return e}/* v642: a Chaotic wrestler's wild promo (was .4) */
  const ws=sg.ids.map(id=>S.w[id]).filter(Boolean);const n=ws.length||1;const tags=[];
  ws.forEach(w=>{const gs=fgOf(w);const t=gs.slice();gs.forEach((g,i)=>add(g,(gs.length>1?(i?.4:.6):1)/n));
   /* v403: a found hidden specialty opens a second crowd — in their specialty match a wrestler also reaches the crowd that
      stipulation speaks to (a flyer who's a natural in a cage brings in Bloodhounds), and counts as theirs for a pure match */
   const sp=fbSpecGroup(w,sg.stip);if(sp&&!gs.includes(sp)){add(sp,1/n);t.push(sp)}tags.push(t)});
  add(FB_STIP[sg.stip],((FB_PULL[sg.stip]||FB_STIP0)+FB_STIP1*Math.min(1,(sg.h||0)/FB_STIPH))*(sg.rep?FB_REP:1));if(FB_MULTI[sg.type])add('flip',.5);if(sg.ri||FB_SCREW.includes(sg.fin))add('chaos',.5);/* v637: a screwy finish feeds Chaos fiends like a run-in (one taste, not both) */
- const hc=tags.map(gs=>gs.filter(g=>FB_HC.includes(g)));if(hc.length>1&&hc.every(x=>x.length)){FB_HC.forEach(g=>{if(hc.every(x=>x.includes(g))&&e[g])e[g]*=1.4})}
- for(const g in e)e[g]=Math.min(FB_CAP,e[g]);return e}
+ const hc=tags.map(gs=>gs.filter(g=>FB_HC.includes(g)));if(hc.length>1&&hc.every(x=>x.length)){FB_HC.forEach(g=>{if(hc.every(x=>x.includes(g))&&e[g])e[g]*=g==='blood'?1.6:1.4})}/* v642: Violent vs Violent is what Bloodhounds crave most */
+ /* v642: each crowd's own taste */
+ const has=g=>tags.filter(t=>t.includes(g)).length,sd=sg.sd||[];
+ /* Technical Purists: only a technician on every side truly satisfies them (tech vs tech, or a tag match with one on each team) */
+ if(e.tech&&sd.length>1&&!sd.every(s=>s.some(id=>S.w[id]&&fgOf(S.w[id]).includes('tech'))))e.tech=Math.min(e.tech,.5);
+ /* Flippy fans: one flyer is enough; several flyers in a multi-person match is a spotfest */
+ const fl=has('flip');if(fl){e.flip=Math.max(e.flip||0,FB_FLY1);if(fl>=2&&(FB_MULTI[sg.type]||sd.length>2))e.flip*=1.3}
+ /* Chaos Fiends: whatever their unpredictable favorites get up to in the ring is nearly a full serving */
+ if(has('chaos'))e.chaos=Math.max(e.chaos||0,FB_CHAOS1);
+ /* Meatheads: a squash is their kind of match; a Meat Madness is their dream */
+ if(sg.type==='squash')add('beef',.5);
+ const meat=fbMeat(sg);if(meat)e.beef=FB_MEAT;
+ for(const g in e)e[g]=Math.min(g==='flip'?1.4:g==='beef'&&meat?FB_MEAT:FB_CAP,e[g]);return e}
 /* v455: coverage while booking — which crowds tonight's card gives a match of its own. Coverage only, never a forecast:
    a crowd is lit once a match reaches it fully, half-lit for a taste, dim with nothing. */
 function fbMatchExpo(m){try{if(!m||!Array.isArray(m.sides)||!m.sides.flat().filter(Boolean).length)return null;return fbExpo(fbSeg(m,3,false))}catch(e){return null}}
-function fbCasOf(m){try{return m.sides.flat().some(id=>S.w[id]&&fgOf(S.w[id]).includes('cas'))||!!m.title}catch(e){return false}}
+/* v642: casuals come for the stars (80+ popularity) and the titles */
+const FB_STAR=80;
+function fbCasOf(m){try{return m.sides.flat().some(id=>S.w[id]&&S.w[id].pop>=FB_STAR)||!!m.title}catch(e){return false}}
 function fbMatchGroups(m){const e=fbMatchExpo(m);if(!e)return [];const l=FB_HC.filter(g=>(e[g]||0)>=.5).sort((x,y)=>e[y]-e[x]);if(fbCasOf(m))l.unshift('cas');return l}
 /* casuals tune in for the whole show: star power, their own draws, titles, spectacle and stories (fbCalc's hooks, minus how
    good the show turns out — that part is never previewed). Lit once the card clears their drift by a real margin. */
 const FB_CAS_LIT=1;
 /* v458: star power is the top four names on the card; a seat nobody's in yet counts as neutral (70), so booking a match while
    the card is still filling up never makes casuals look less hooked than an emptier card did. A full card is unchanged. */
-const FB_TP0=70;let FB_TPK=.12;/* casuals' pull from star power: per popularity point over FB_TP0 (the card's top four) */
+const FB_TP0=70;let FB_TPK=.16;/* v642: was .12 — with no Casual wrestlers, star power is what draws casuals *//* casuals' pull from star power: per popularity point over FB_TP0 (the card's top four) */
+/* v642: spectacle pulls casuals directly (was .4 a match, up to .8, beside Casual wrestlers' own draw) */
+let FB_SPEC=.6,FB_SPECCAP=1.2;
 function fbCasHook(c){const sh=typeof curShow==='function'?curShow():{};const segs=[];(c||[]).forEach(sl=>{if(!sl||!sl.d)return;try{if(sl.k==='match'&&Array.isArray(sl.d.sides)&&sl.d.sides.flat().filter(Boolean).length)segs.push(fbSeg(sl.d,3,false));else if(sl.k==='promo'&&sl.d.a)segs.push(fbPromo(sl.d,3))}catch(e){}});
  if(!segs.length)return null;const ids=[...new Set(segs.flatMap(s=>s.ids))];const pops=ids.map(id=>S.w[id]?S.w[id].pop:0).sort((a,b)=>b-a).slice(0,4);const tp=pops.length?(pops.reduce((a,x)=>a+x,0)+FB_TP0*(4-pops.length))/4:0;
- const ms=segs.filter(s=>s.k==='match');const draws=Math.min(1.8,ms.reduce((a,s)=>a+s.ids.filter(id=>S.w[id]&&fgOf(S.w[id]).includes('cas')).length*.6,0));
- const tl=Math.min(1.2,segs.filter(s=>s.title).length*.6);const spec=Math.min(.8,ms.filter(s=>s.stip!=='std'||FB_MULTI[s.type]).length*.4);
+ const ms=segs.filter(s=>s.k==='match');const draws=0;
+ const tl=Math.min(1.2,segs.filter(s=>s.title).length*.6);const spec=Math.min(FB_SPECCAP,ms.filter(s=>s.stip!=='std'||FB_MULTI[s.type]).length*FB_SPEC);
  let story=0;ms.map(s=>s.h||0).sort((x,y)=>y-x).slice(0,FB_STORYW.length).forEach((h,i)=>story+=Math.max(0,h-FB_STORY0)/FB_STORYH*FB_STORYW[i]);story=Math.min(FB_STORYCAP,story)*(sh&&sh.ppv?1.5:1);
  const ppvK=sh&&sh.ppv?1.5:sh&&sh.special?1.5:1;let up=(tp-FB_TP0)*FB_TPK+draws+tl+spec;if(up>0)up*=ppvK;return up+story-FB_DRIFT}
 window.fbCasHook=fbCasHook;
@@ -497,8 +534,8 @@ function fbHcHook(c,b){b=b||'p';const f=fbSync(b);if(!f)return null;const H=S.fb
  const sh=typeof curShow==='function'?curShow():{};const ppvK=sh&&sh.ppv?1.5:sh&&sh.special?1.5:1;const ms=segs.filter(s=>s.k==='match');
  const out={};FB_HC.forEach(g=>{const l=segs.map(sg=>({e:fbExpo(sg)[g]||0,sg})).filter(x=>x.e>0).sort((x,y)=>y.e-x.e);let E=0,sw=0;
   l.forEach((x,i)=>{if(i>=FB_W.length)return;const ee=x.e*FB_W[i];E+=ee;sw+=ee*FB_FED*FB_PER*(x.sg.me?FB_ME:1)});
-  const hist=H[g]||[];const run=1+(hist[0]>=1.6?1+(hist[1]>=1.6?1:0):0);const burn=E>=1.6?(run>=3?.6:run>=2?.8:1):1;if(sw>0)sw*=burn*ppvK;
-  const hold=E<1?-(1-E)*((hist[0]!=null&&hist[0]<1)?FB_STARVE:FB_HOLD):0;
+  const hist=H[g]||[];const run=1+(hist[0]>=1.6?1+(hist[1]>=1.6?1:0):0);const burn=E>=1.6?(run>=3?.6:run>=2?.8:1):1;if(sw>0)sw*=burn*ppvK*fbP(g).k;
+  const hold=fbHoldLoss(g,E,hist,segs);
   let pen=0;if(g==='tech'){const ri=ms.reduce((a,s)=>a+fbRiTech(s),0);const sc=ms.filter(s=>!s.ric&&['cheat','dq','co'].includes(s.fin)&&fbExpo(s).tech).length;pen=-(ri+sc*FB_SCREW_TECH)}
   out[g]=sw+hold+pen});return out}
 /* v457: a promo's crowds, for the tag under it — Chaos fiends when one's on the mic */
@@ -512,12 +549,13 @@ Object.assign(window,{fbCover,fbCoverHtml,fbGroupsHtml,fbMatchGroups,fbPromoGrou
 /* v500: a crowd's verdict says what happened to them, with one reason that names the cause and one thing to try next time.
    Explanations only: none of this changes how fans are scored. */
 const FB_VD={'Loved it':'good','Hooked':'good','Wanted more':'warn','Watching':'warn','Let down':'bad','Ignored':'bad','Tuned out':'bad'};
-const FB_NONE={tech:'No technical showcase tonight',blood:'No blood or weapons match',flip:'No flyers, ladder or multi-person match',chaos:'No run-ins, screwy finishes, wild brawls or live Chaos mic'};
-const FB_NEXT={tech:'a straight-up technical match with two technicians and a clean finish',blood:'a street fight, a cage or something with blood in it',flip:'high-flyers, a ladder match or a multi-person match',chaos:'a run-in, a screwy finish, a No DQ brawl or a Chaos wrestler with a live mic'};
+const FB_NONE={tech:'No technician vs technician tonight',blood:'No Violent clash or bloody stipulation',flip:'Nobody flying tonight',chaos:'No run-ins, screwy finishes, brawls or wild promos',beef:'No Beefy wrestlers on the show'};
+const FB_NEXT={tech:'technician vs technician, or a tag match with a technician on each team, with a clean finish',blood:'Violent vs Violent, or a stipulation that guarantees blood',flip:'any match with a flyer in it, and a multi-person match full of them is even better',chaos:'a run-in, a screwy finish, a brawl, a wild promo or a Chaotic wrestler in the ring',beef:'a Beefy wrestler in a match, better yet a squash or a Meat Madness (three or more Beefy wrestlers, nobody else)'};
 /* a promo says it's one */
 function fbSegName(sg){return sg.k==='promo'?(sg.txt?sg.txt+'’s promo':'Their promo'):sg.nm||sg.txt||'Their match'}
 function fbVerdict(g,o){const l=o.pc.map(([sg,c])=>({sg,c}));const want=`They want ${FB_NEXT[g]}.`;
  const what=o.ric?'the run-in':'the screwy finish';const fix=o.ric?'Keep run-ins from costing anyone the match.':'Give their kind of match a clean finish.';
+ if(!l.length&&o.look)return {vd:'Watching',why:'A Beefy wrestler on the show was enough to keep them',nx:want,mt:''};
  if(!l.length){if(o.pen<0)return {vd:'Let down',why:`Hated ${what}, with nothing else for them`,nx:fix,mt:''};
   const h=o.hist[0];return {vd:'Ignored',why:FB_NONE[g]+(h===0?'. Second show running':h!=null&&h<1?'. No full serving two shows running':''),nx:want,mt:''}}
  const sum=l.reduce((a,x)=>a+x.c,0);const name=x=>fbSegName(x.sg);
@@ -535,7 +573,7 @@ function fbCasVerdict(o){const ms=o.segs.filter(s=>s.k==='match');const hot=ms.s
  if(!o.segs.length)return {vd:'Tuned out',why:'Nothing on TV for them',nx:'Put a show on for them.',mt:''};
  const uu=o.up+o.story,star=(o.tp-FB_TP0)*FB_TPK;const mt=hot?fbSegName(hot):'';
  if(uu>=FB_DRIFT){const hooked=uu>=FB_DRIFT+1;
-  const best=[['story',o.story],['stars',star],['draws',o.draws],['titles',o.tl],['spec',o.spec],['q',o.q]].sort((a,b)=>b[1]-a[1])[0][0];
+  const best=[['story',o.story],['stars',star],['titles',o.tl],['spec',o.spec],['q',o.q]].sort((a,b)=>b[1]-a[1])[0][0];
   const W={story:[`The feud in ${mt} pulled them in`,'the feuds'],stars:['The star power pulled them in','the star power'],draws:['Their kind of stars drew them in','their favorite stars'],titles:['The title action pulled them in','the title action'],spec:['The big match types pulled them in','the big match types'],q:['A better show than they’ve come to expect','the strong show']}[best];
   return hooked?{vd:'Hooked',why:W[0],nx:'',mt}:{vd:'Watching',why:`Just enough to keep them, mostly for ${W[1]}`,nx:'Give them one more reason to stay: stars, titles, a big stipulation or a hot feud.',mt}}
  const sd=Math.max(0,-star),qd=Math.max(0,-o.q);
@@ -554,7 +592,7 @@ function fbSegBrief(segs,nm,x,g){if(!nm)return null;const sg=segs.find(s=>fbSegN
  const o={k:sg.k,sn:sn.slice(0,4),st:sg.st,me:!!sg.me,title:!!sg.title,stip:sg.stip||''};
  /* v586: the facts the fans' posts are checked against (fbSegFacts), the crowd's bar, and the pronouns of each name */
  o.sg=pr?sg.ids.map(id=>S.w[id]&&S.w[id].g==='F'?'f':'m').slice(0,4):(sg.sg||[]).slice(0,4);
- if(!pr){o.type=sg.type;o.n=sg.n;o.fin=sg.fin||'clean';if(sg.ri)o.ri=1;if(sg.ric)o.ric=1;if(sg.w!=null)o.w=sg.w;if(sg.tc)o.tc=1;if(sg.tn)o.tn=sg.tn;if(sg.inj)o.inj=sg.inj;if(sg.rx)o.rx=sg.rx;if(sg.h)o.h=Math.round(sg.h)}
+ if(!pr){o.type=sg.type;o.n=sg.n;o.fin=sg.fin||'clean';if(sg.ri)o.ri=1;if(sg.ric)o.ric=1;if(sg.w!=null)o.w=sg.w;if(sg.tc)o.tc=1;if(fbMeat(sg))o.meat=1;if(sg.tn)o.tn=sg.tn;if(sg.inj)o.inj=sg.inj;if(sg.rx)o.rx=sg.rx;if(sg.h)o.h=Math.round(sg.h)}
  /* the crowd's own wrestler in it (casuals: the biggest star), for posts about that one person */
  try{const ws=sg.ids.map(id=>S.w[id]).filter(Boolean);const f=g&&g!=='cas'?ws.find(w=>fgOf(w).includes(g)):ws.slice().sort((a,b)=>b.pop-a.pop)[0];if(f)o.f=[f.name,f.g==='F'?'f':'m']}catch(e){}
  if(x!=null)o.x=Math.round(x*100)/100;return o}
@@ -566,7 +604,7 @@ function fbShowFacts(segs,show){const ms=segs.filter(s=>s.k==='match');const f={
  on('stip',ms.some(s=>s.stip&&s.stip!=='std'));on('multi',ms.some(s=>FB_MULTI[s.type]||s.stip==='tornado'));on('tagm',ms.some(s=>(s.sg||[]).includes('t')));
  on('ri',ms.some(s=>s.ri));on('ric',ms.some(s=>s.ric));on('scr',ms.some(s=>['cheat','dq','co'].includes(s.fin)));['cheat','dq','co','upset'].forEach(k=>on(k==='upset'?'up':k,ms.some(s=>s.fin===k)));on('cl',ms.length&&ms.every(s=>s.fin==='clean'&&!s.ric));
  on('title',ms.some(s=>s.title));on('tc',ms.some(s=>s.tc));on('inj',ms.some(s=>s.inj));on('heat',ms.some(s=>(s.h||0)>=FB_STORY0+15));
- on('promo',segs.some(s=>s.k==='promo'));on('hi',ms.some(s=>s.st>=4+MB_SHIFT));on('lo',ms.length&&ms.every(s=>s.st<3+MB_SHIFT));
+ on('promo',segs.some(s=>s.k==='promo'));on('sq',ms.some(s=>s.type==='squash'));on('meat',ms.some(fbMeat));on('beef',fbLook(segs));on('hi',ms.some(s=>s.st>=4+MB_SHIFT));on('lo',ms.length&&ms.every(s=>s.st<3+MB_SHIFT));
  const gs=ms.flatMap(s=>s.ids.map(id=>S.w[id]&&S.w[id].g==='F'?'f':'m'));on('fem',gs.includes('f'));on('allf',gs.length&&gs.every(g=>g==='f'));on('allm',gs.length&&gs.every(g=>g==='m'));
  return f}
 /* the show's effect on each group (in %), with the reason. dry = a preview (nothing changes) */
@@ -574,7 +612,7 @@ function fbCalc(b,segs,show,o){o=o||{};const f=fbSync(b);const X0=S.fbx[b],H=S.f
  /* v462: what each segment did for each crowd (in %), so the quarter-hour reveal can draw the night segment by segment */
  res.sc=segs.map(()=>({}));
  const sc=(sg,g,v)=>{const i=segs.indexOf(sg);if(i>=0&&isFinite(v))res.sc[i][g]=(res.sc[i][g]||0)+v};
- const X={};FB_G.forEach(g=>X[g]=FB_XHOLD?FB_X0:(X0[g]||FB_X0));   /* v491: every brand is judged only by what it has delivered, on every difficulty */
+ const X={};FB_G.forEach(g=>X[g]=FB_XHOLD?FB_X0+(g==='cas'?0:fbP(g).bar):(X0[g]||FB_X0));/* v642: each crowd's own bar */   /* v491: every brand is judged only by what it has delivered, on every difficulty */
  const ppvK=show&&show.ppv?(o.allin?2:1.5):show&&show.special?1.5:1;
  const per={};FB_HC.forEach(g=>per[g]=[]);
  const last=(S.fbls&&S.fbls[b])||[];segs.forEach(sg=>{if(sg.k==='match')sg.rep=!!(sg.stip&&sg.stip!=='std'&&last.includes(sg.stip))});
@@ -582,18 +620,18 @@ function fbCalc(b,segs,show,o){o=o||{};const f=fbSync(b);const X0=S.fbx[b],H=S.f
  FB_HC.forEach(g=>{const l=per[g].sort((a,b)=>b.e-a.e);let E=0,sw=0,ss=0,sx=0;
   const pc=[];l.forEach((x,i)=>{const w=FB_W[Math.min(i,FB_W.length-1)];if(i>=FB_W.length)return;const ee=x.e*w;E+=ee;const c=ee*(x.sg.st-X[g]+FB_FED)*FB_PER*(x.sg.me?FB_ME:1);sw+=c;pc.push([x.sg,c]);ss+=x.sg.st*x.e;sx+=x.e});
   const hist=H[g]||[];const run=1+(hist[0]>=1.6?1+(hist[1]>=1.6?1:0):0);const burn=E>=1.6?(run>=3?.6:run>=2?.8:1):1;
-  const pk=sw>0?burn*ppvK:1;pc.forEach(([sg,c])=>{sc(sg,g,c*pk)});
-  if(sw>0)sw*=burn*ppvK;let hold=0;if(E<1)hold=-(1-E)*((hist[0]!=null&&hist[0]<1)?FB_STARVE:FB_HOLD);
+  const kk=fbP(g).k;const pk=(sw>0?burn*ppvK:1)*kk;pc.forEach(([sg,c])=>{sc(sg,g,c*pk)});
+  sw*=(sw>0?burn*ppvK:1)*kk;const hold=fbHoldLoss(g,E,hist,segs);
   let pen=0;if(g==='tech'){const ri=segs.reduce((a,s)=>a+(s.k==='match'?fbRiTech(s):0),0);const scr=segs.filter(s=>s.k==='match'&&!s.ric&&['cheat','dq','co'].includes(s.fin)&&fbExpo(s).tech).length;pen=-(ri+scr*FB_SCREW_TECH);segs.forEach(s=>{if(s.k!=='match')return;if(s.ric){const r=fbRiTech(s);if(r)sc(s,'tech',-r)}else if(['cheat','dq','co'].includes(s.fin)&&fbExpo(s).tech)sc(s,'tech',-FB_SCREW_TECH)})}
   res.pct[g]=sw+hold+pen;res.E[g]=E;res.avg[g]=sx?ss/sx:null;res.best[g]=l[0]?l[0].sg:null;
-  const v=fbVerdict(g,{pc,E,burn,pen,X:X[g],hist,ric:segs.some(s=>s.k==='match'&&fbRiTech(s)>0)});
+  const v=fbVerdict(g,{pc,E,burn,pen,X:X[g],hist,ric:segs.some(s=>s.k==='match'&&fbRiTech(s)>0),look:g==='beef'&&fbLook(segs)});
   res.vd[g]=v.vd;res.wy[g]=res.why[g]=v.why;res.nx[g]=v.nx;res.mt[g]=v.mt;res.ms[g]=fbSegBrief(segs,v.mt,X[g],g);
   /* the best matches turn casuals into fans of that group */
   let cv=0;l.forEach(x=>{if(x.sg.st>=4+MB_SHIFT&&x.sg.st>X[g])cv+=f.cas*FB_CONV*x.e*(x.sg.st-3.75-MB_SHIFT)/(1.25-MB_SHIFT)});/* v626: the conversion bar moved up with the star scale (MB_SHIFT) */res.conv[g]=Math.round(cv)});
  /* casuals: tune out unless star power, titles, spectacle and a good show hook them */
  const ids=[...new Set(segs.flatMap(s=>s.ids))];const pops=ids.map(id=>S.w[id]?S.w[id].pop:0).sort((a,b)=>b-a).slice(0,4);const tp=pops.length?(pops.reduce((a,x)=>a+x,0)+FB_TP0*(4-pops.length))/4:0;
- const draws=Math.min(1.8,segs.filter(s=>s.k==='match').reduce((a,s)=>a+s.ids.filter(id=>S.w[id]&&fgOf(S.w[id]).includes('cas')).length*.6,0));
- const tl=Math.min(1.2,segs.filter(s=>s.title).length*.6)+(o.newch?.6:0);const spec=Math.min(.8,segs.filter(s=>s.k==='match'&&(s.stip!=='std'||FB_MULTI[s.type])).length*.4);
+ const draws=0;
+ const tl=Math.min(1.2,segs.filter(s=>s.title).length*.6)+(o.newch?.6:0);const spec=Math.min(FB_SPECCAP,segs.filter(s=>s.k==='match'&&(s.stip!=='std'||FB_MULTI[s.type])).length*FB_SPEC);
  let cs=0,cw=0;segs.forEach((s,i)=>{const w=s.me?1.6:1;cs+=s.st*w;cw+=w});const cav=cw?cs/cw:0;
  const hs=segs.filter(s=>s.k==='match').map(s=>s.h||0).sort((x,y)=>y-x);let story=0;hs.slice(0,FB_STORYW.length).forEach((h,i)=>story+=Math.max(0,h-FB_STORY0)/FB_STORYH*FB_STORYW[i]);
  story=Math.min(FB_STORYCAP,story)*(show&&show.ppv?1.5:1);res.story=story;
@@ -601,9 +639,8 @@ function fbCalc(b,segs,show,o){o=o||{};const f=fbSync(b);const X0=S.fbx[b],H=S.f
  /* v462: the same casual hooks, segment by segment (the tune-out drift and a new champion's bump belong to the whole night) */
  if(segs.length){const k=up>0?ppvK:1,cs2=(sg,v,w)=>sc(sg,'cas',v,w);
   ids.map(id=>({id,p:S.w[id]?S.w[id].pop:0})).sort((a,b)=>b.p-a.p).slice(0,4).forEach(x=>{const sg=segs.find(s=>s.ids.includes(x.id));if(sg)cs2(sg,(x.p-FB_TP0)*FB_TPK/4*k)});
-  const dr=segs.map(s=>s.k==='match'?s.ids.filter(id=>S.w[id]&&fgOf(S.w[id]).includes('cas')).length*.6:0),drT=dr.reduce((a,x)=>a+x,0);segs.forEach((s,i)=>{if(dr[i])cs2(s,dr[i]*Math.min(1,1.8/drT)*k)});
   const tN=segs.filter(s=>s.title).length;segs.forEach(s=>{if(s.title)cs2(s,.6*Math.min(1,1.2/(tN*.6))*k)});
-  const spN=segs.filter(s=>s.k==='match'&&(s.stip!=='std'||FB_MULTI[s.type])).length;segs.forEach(s=>{if(s.k==='match'&&(s.stip!=='std'||FB_MULTI[s.type]))cs2(s,.4*Math.min(1,.8/(spN*.4))*k)});
+  const spN=segs.filter(s=>s.k==='match'&&(s.stip!=='std'||FB_MULTI[s.type])).length;segs.forEach(s=>{if(s.k==='match'&&(s.stip!=='std'||FB_MULTI[s.type]))cs2(s,FB_SPEC*Math.min(1,FB_SPECCAP/(spN*FB_SPEC))*k)});
   segs.forEach(s=>{cs2(s,(s.st-X.cas)*(s.me?1.6:1)/cw*FB_CAVK*k)});
   const hm=segs.filter(s=>s.k==='match').sort((x,y)=>(y.h||0)-(x.h||0)).slice(0,FB_STORYW.length);let sr=0;const sv=hm.map((s,i)=>{const v=Math.max(0,(s.h||0)-FB_STORY0)/FB_STORYH*FB_STORYW[i];sr+=v;return v});
   const sk=sr>0?Math.min(FB_STORYCAP,sr)/sr*(show&&show.ppv?1.5:1):0;hm.forEach((s,i)=>{if(sv[i])cs2(s,sv[i]*sk)})}
@@ -631,7 +668,7 @@ function fbApply(b,segs,show,o){const r=fbCalc(b,segs,show,o);const f=S.fb[b],X=
    Casuals switch on any clear gap. Hardcore fans only walk out on a show that let them down tonight (their group went backwards)
    and only toward a show that fed them; Technical fans are the stickiest. Fans keep their group — a Bloodhound stays a Bloodhound,
    they just watch the other show. Capped per night. This replaced the flat head-to-head (+4K) and main event war (+3K) bonuses. ---- */
-const FB_SW={cas:.02,tech:.025,blood:.05,flip:.05,chaos:.06},FB_SWGAP={cas:1.5,hc:1.5},FB_SWFULL={cas:8,hc:8};
+const FB_SW={cas:.035,tech:.025,blood:.05,flip:.06,chaos:.06,beef:.04},FB_SWGAP={cas:1,hc:1.5},FB_SWFULL={cas:8,hc:8};/* v642: casuals switch to a hotter show soonest (were .02 at a 1.5 gap) */
 function fbDefect(order,out){if(order.length<2||!out.fb)return;const mv={};order.forEach(b=>mv[b]={});
  /* v587: with three or four shows, each show only loses fans to the shows that beat it, each pair's switch sized by that gap and
     split across the other shows (so a show loses about as much in a 4-GM night as head-to-head, and the night's best show
@@ -669,9 +706,12 @@ Object.assign(window,{fbDefect,fbHit});
    one more from tickets, merch and PPV buys. Buzz (tickets, filling the building) is the fans' mood: how well your crowds were
    served lately (S.fbm, a running average of tonight's fan-weighted reaction). ---- */
 const FB_C0=.71,FB_AUD={tv:.4,live:2,ppv:1.33};  /* tv: hardcore count .4 of a casual; live: hardcore count 2x a casual; ppv: 1.33x */
+/* v642: what each crowd spends on tickets and merch (live) and PPV buys, against a casual's 1 — Technical Purists spend the most */
+const FB_AUDG={live:{tech:2.8,blood:2,flip:1.8,chaos:1.9,beef:1.8},ppv:{tech:1.5,blood:1.35,flip:1.25,chaos:1.3,beef:1.3}};
 const FB_MOOD_K=.4,FB_BUZZ0=2.9,FB_BUZZK=.22;
-function fbAud(b,k){if(!S||!S.fans||S.fans[b]==null)return 0;if(!fbHas(b))return S.fans[b];fbSync(b);const f=S.fb[b];const hc=FB_HC.reduce((a,g)=>a+f[g],0);const w=FB_AUD[k]||1;
- return Math.round((f.cas+w*hc)/(FB_C0+w*(1-FB_C0)))}
+function fbAud(b,k){if(!S||!S.fans||S.fans[b]==null)return 0;if(!fbHas(b))return S.fans[b];fbSync(b);const f=S.fb[b];const G=FB_AUDG[k],w0=FB_AUD[k]||1;
+ const wg=g=>G?G[g]:w0;const hc=FB_HC.reduce((a,g)=>a+wg(g)*f[g],0);const sh=FB_HC.reduce((a,g)=>a+FB_SHARE[g],0);const w=FB_HC.reduce((a,g)=>a+wg(g)*FB_SHARE[g],0)/sh;
+ return Math.round((f.cas+hc)/(FB_C0+w*(1-FB_C0)))}
 function fbMood(b){return S&&S.fbm&&S.fbm[b]!=null?S.fbm[b]:null}
 function fbBuzz(b){const m=fbMood(b);return m==null?null:clamp(FB_BUZZ0+m*FB_BUZZK,1.5,5)}
 function fbMerchF(b){if(!fbHas(b)||!S.fans[b])return 1;return clamp(Math.sqrt(fbAud(b,'live')/S.fans[b]),.8,1.25)}
@@ -703,8 +743,8 @@ function fbBar(b){if(!S||!S.fans||S.fans[b]==null)return '';const f=fbSync(b);co
  return `<div class="fbbar" title="${FB_G.map(g=>fbN(g)+' '+fmtFans(f[g])).join(' · ')}">${FB_G.map(g=>`<i style="width:${(f[g]/T*100).toFixed(1)}%;background:${FG_C[g]}"></i>`).join('')}</div>`}
 function fbLegend(){return `<div class="fbleg">${FB_G.map(g=>`<span>${fgLbl(g)}</span>`).join('')}</div>`}
 function fbTvCard(){const L=S&&S.last;if(!L||!L.fb)return '';const ks=Object.keys(L.fb).filter(k=>L.fb[k]&&L.fb[k].before);if(!ks.length)return '';
- const rows=ks.sort((a,b)=>S.fans[b]-S.fans[a]).map(k=>{const r=L.fb[k];return `<div class="tv-row fbtv"><b>${esc(nameOf(k))}</b><span>${FB_G.map(g=>{const d=r.after[g]-r.before[g];return Math.abs(d)<500?'':`<span class="fbd">${fgLbl(g)} <b class="${d>0?'good':'bad'}">${d>0?'▲':'▼'}${fbK(Math.abs(d))}</b></span>`}).join('')}</span></div>`}).join('');
- let best=null,worst=null;ks.forEach(k=>FB_G.forEach(g=>{const d=L.fb[k].after[g]-L.fb[k].before[g];if(!best||d>best.d)best={k,g,d};if(!worst||d<worst.d)worst={k,g,d}}));
+ const rows=ks.sort((a,b)=>S.fans[b]-S.fans[a]).map(k=>{const r=L.fb[k];return `<div class="tv-row fbtv"><b>${esc(nameOf(k))}</b><span>${FB_G.map(g=>{const d=(r.after[g]||0)-(r.before[g]||0);return Math.abs(d)<500?'':`<span class="fbd">${fgLbl(g)} <b class="${d>0?'good':'bad'}">${d>0?'▲':'▼'}${fbK(Math.abs(d))}</b></span>`}).join('')}</span></div>`}).join('');
+ let best=null,worst=null;ks.forEach(k=>FB_G.forEach(g=>{const d=(L.fb[k].after[g]||0)-(L.fb[k].before[g]||0);if(!best||d>best.d)best={k,g,d};if(!worst||d<worst.d)worst={k,g,d}}));
  const post=(x,good)=>x&&Math.abs(x.d)>=1000?`<div class="xrp"><span class="fgw">${fgLbl(x.g)}</span> <b>${esc(fbPick(typeof AS90==='function'&&AS90()&&window.XR90?XR90.H[x.g]:FB_HANDLE[x.g],x.k+x.g))}</b><div>${esc(good?`${nameOf(x.k)} was the best show on tv tonight. not close`:`nothing for us on ${nameOf(x.k)} again. changed the channel`)}</div></div>`:'';
  return `<div class="card xred"><div class="xrh"><b>Last week's crowds</b><span>${typeof AS90==='function'&&AS90()?'Fax Hotlineo · the 1-900 hotline':'X Redditino · Head of PR'}</span></div>${rows}${post(best,true)}${post(worst,false)}</div>`}
 Object.assign(window,{fbBar,fbLegend,fbTvCard});
@@ -713,20 +753,20 @@ Object.assign(window,{fbBar,fbLegend,fbTvCard});
 const FB_WORD=[[3,'Eating well tonight','good'],[1,'Happy','good'],[-.5,'Lukewarm',''],[-2,'Only a taste — drifting','warn'],[-99,'Starving — they’re leaving','bad']];
 const FB_CWORD=[[1.5,'Hooked','good'],[.3,'Tuned in','good'],[-1,'Restless',''],[-99,'Changing the channel','bad']];
 function fbWord(g,p){const t=g==='cas'?FB_CWORD:FB_WORD;return t.find(x=>p>=x[0])}
-const FB_THIRST={tech:'Technical fans savor this',blood:'Bloodhounds thirst for this',flip:'Flippy fans live for this',chaos:'Chaos fiends eat this up',cas:'Casuals love the spectacle'};
+const FB_THIRST={tech:'Technical Purists savor this',blood:'Bloodhounds thirst for this',flip:'Flippy fans live for this',chaos:'Chaos Fiends eat this up',beef:'Meatheads love this',cas:'Casuals love the spectacle'};
 function fbTag(g,t,bad){return g&&FG_C[g]?`<span class="txc${bad?' no':''}" style="--fgc:${FG_C[g]}">${fgIc(g)}${t}</span>`:''}
 function fbStipTag(k){const g=FB_STIP[k];return g?fbTag(g,FB_THIRST[g]):''}
 /* a screwy finish only costs you with Technical fans when the match is one of theirs */
-function fbFinTag(k,d){if(!FB_SCREW.includes(k))return '';let t=true;try{if(d&&!fbExpo(fbSeg(d,0,false)).tech)t=false}catch(e){}return fbTag('chaos',FB_THIRST.chaos)+(t?fbTag('tech','Technical fans hate it',1):'')}
+function fbFinTag(k,d){if(!FB_SCREW.includes(k))return '';let t=true;try{if(d&&!fbExpo(fbSeg(d,0,false)).tech)t=false}catch(e){}return fbTag('chaos',FB_THIRST.chaos)+(t?fbTag('tech','Technical Purists hate it',1):'')}
 /* v604: the Technical warning only shows when it would sting: a match-costing run-in in a match that has Technical exposure (fbRiTech > 0) */
-function fbRiTag(k,d){let t=false;if(k==='cost'){try{t=d?fbRiTech({ric:1,...fbSeg(d,0,false)})>0:true}catch(e){t=true}}return fbTag('chaos',FB_THIRST.chaos)+(t?fbTag('tech','Technical fans hate it',1):'')}
+function fbRiTag(k,d){let t=false;if(k==='cost'){try{t=d?fbRiTech({ric:1,...fbSeg(d,0,false)})>0:true}catch(e){t=true}}return fbTag('chaos',FB_THIRST.chaos)+(t?fbTag('tech','Technical Purists hate it',1):'')}
 /* the end of the reveal: one line per crowd — how they took it and how many came or went */
 /* v462: the quarter-hour reveal — tonight's fans, segment by segment. Each crowd's real change on the night (before → after,
    switchers included) is shared out: every segment gets what it did for that crowd (fbCalc's sc), the night-wide pieces
    (casuals tuning out, a crowd left without a match, fans switching shows) are spread evenly, and the shares always add up
    to the crowd's real total. Returns [{t: fans, g: {crowd: fans}, ic: [[crowd, ±1]…]}] in the card's segment order. */
 const FB_IC_MIN=150,FB_IC_REL=.3;  /* a plate shows a crowd once that segment moved it by 150+ fans and by 30%+ of the night's biggest single move */
-const FB_WHO={cas:'Casuals',tech:'Technical fans',blood:'Bloodhounds',flip:'Flippy fans',chaos:'Chaos fiends'};
+const FB_WHO={cas:'Casuals',tech:'Technical Purists',blood:'Bloodhounds',flip:'Flippy fans',chaos:'Chaos Fiends',beef:'Meatheads'};
 function fbSplit(r,n){if(!r||!r.before||!r.after||!n)return null;const sc=r.sc&&r.sc.length===n?r.sc:null;const night={};
  const out=Array.from({length:n},()=>({t:0,g:{},ic:[]}));const sig=Array.from({length:n},()=>({}));
  const bell=[],add=(t,v)=>{if(v)bell.push([t,v])},cvt=r.cv||{},sw=r.sw||{};const cvAll=FB_HC.reduce((a,g)=>a+(cvt[g]||0),0);
@@ -771,7 +811,7 @@ function fbRevealHtml(o,instant){const r=o&&o.fb&&o.fb.p;if(!r||!r.before||!r.af
 /* the crowd reveal, after both main events and before the winner: one booker's night at a time. The two fan totals above
    the chart switch between them (srWho in index.html). It opens on 'p': the names come up, then each row's verdict and fans. */
 const FB_REV={row:90,cell:200,p0:550};
-const FB_REV_MS=FB_REV.p0+6*FB_REV.cell+250;
+const FB_REV_MS=FB_REV.p0+(FB_G.length+1)*FB_REV.cell+250;
 /* br: whose night. who: that booker's name, or empty for your own. A Next time tip only shows on your own. */
 function fbCrowdOne(o,br,instant,who){const r=o&&o.fb&&o.fb[br];if(!r||!r.before||!r.after||!r.pct)return '';
  const dl=g=>Math.round(r.after[g]-r.before[g]);const n=FB_G.length;
@@ -800,8 +840,8 @@ function fbCrowdOne(o,br,instant,who){const r=o&&o.fb&&o.fb[br];if(!r||!r.before
 window.fbCrowdOne=fbCrowdOne;window.FB_REV_MS=FB_REV_MS;
 /* ---- after the show: The fans, then X Redditino (Head of PR) ---- */
 const FB_HANDLE={cas:['@MainEventOnly','@MondayNightMike','@BigNamesOrBust'],tech:['@StarRatingStan','@SellTheLeg','@CagematchReviewer'],
- blood:['@GusherGang','@hardway_or_nothing','@deathmatchonly'],flip:['@DiveTrain','@SpotfestSZN','@clipitall'],chaos:['@CrashTV1999','@RussoWasRight','@runin_enjoyer']};
-const FB_WANT={cas:'bigger stars and title matches',tech:'a straight-up technical match — two technicians, clean finish, no run-ins',blood:'a street fight, a cage, something with blood in it',flip:'high-flyers, a ladder match or a multi-person spotfest',chaos:'run-ins, screwy finishes, a No DQ brawl, a Chaos wrestler with a live mic'};
+ blood:['@GusherGang','@hardway_or_nothing','@deathmatchonly'],flip:['@DiveTrain','@SpotfestSZN','@clipitall'],chaos:['@CrashTV1999','@RussoWasRight','@runin_enjoyer'],beef:['@HossFightHQ','@BigLadsOnly','@MeatMadnessMark']};
+const FB_WANT={cas:'bigger stars and title matches',tech:'technician vs technician — or a tag match with one on each team — clean finish, no run-ins',blood:'a street fight, a cage, something with blood in it',flip:'high-flyers, a ladder match or a multi-person spotfest',chaos:'run-ins, screwy finishes, a brawl, a wild promo, a Chaotic wrestler in the ring',beef:'a Beefy wrestler in a match, a squash or a Meat Madness'};
 function fbPick(a,k){let h=0;const s=String(k)+'|'+AW();for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return a[Math.abs(h)%a.length]}
 const fbK=n=>Math.abs(n)<10000?(Math.abs(n)<100?'0':(n/1000).toFixed(1).replace(/\.0$/,'')+'K'):fmtFans(n);
 function fbResultsCard(o){const r=o&&o.fb&&o.fb.p;if(!r||!r.before)return '';const tb=FB_G.reduce((a,g)=>a+r.before[g],0),ta=FB_G.reduce((a,g)=>a+r.after[g],0);
@@ -832,7 +872,7 @@ function fgReinvent(id,g){const w=S.w[id];if(!w)return;S.fgx=S.fgx||{};const x=S
 /* back from retraining: the new crowd takes effect now */
 function fgReinBack(w){const x=S.fgx&&S.fgx[w.id];const g=x&&x.pend;delete w.rein;w.fat=0;if(x&&g){x.g=g;x.at=AW();delete x.pend;return `🎭 ${w.name} is back, rebuilt for the ${fbN(g)}.`}return `✅ ${w.name} is back.`}
 function fgReinBrief(){if(!S||S.phase!=='season')return [];const ask=Object.values(S.w).filter(fgReinWant).sort((a,b)=>a.mor-b.mor).slice(0,1);
- return ask.map(w=>{const cur=fgOf(w)[0];const opts=FB_G.filter(g=>g!==cur);
+ return ask.map(w=>{const cur=fgOf(w)[0];const opts=FB_HC.filter(g=>g!==cur);
   return {i:'🎭',t:`${w.name} wants a reinvention`,u:false,rows:[`<div class="brow">${esc(w.name)} <span class="fgw">${fgLbl(cur)}</span><br><span class="muted tiny">${w.mor<FB_REIN_MOR?'Miserable':'Off TV for weeks'}. Pick a new crowd and they're gone ${FB_REIN_OUT} weeks relearning how to work, or tell them to stay the course.</span><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">${opts.map(g=>`<button class="mini" onclick="fgReinvent('${w.id}','${g}')">${fbN(g)}</button>`).join('')}<button class="mini ghost" onclick="fgReinvent('${w.id}','no')">Stay the course</button></div></div>`]}})}
 if(typeof briefItems==='function'){hookStep('briefItems','fanbase.js',{around(b0,...args){const s=b0.apply(this,args);try{return fgReinBrief().concat(s)}catch(e){console.warn('rein',e);return s}}})}
 hookStep('endWeek','fan groups: weekly',{before(ctx,notes){try{fgWeek(notes)}catch(e){console.warn('fg week',e)}}});
@@ -846,7 +886,7 @@ Object.assign(window,{fbSync,fbSyncAll,fbSeg,fbPromo,fbCalc,fbApply,fbResultsCar
 (function(){const s=document.createElement('style');s.textContent=`
 .fgw{font:800 italic 1em/1 'BC',sans-serif;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}.fgw b{margin:0 .3em;color:#8a8580;font-weight:700}
 .fgi{display:inline-block;width:1.2em;height:1.2em;margin-right:.25em;vertical-align:-.24em;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.fg-cas{color:#efe9dc}.fg-tech{color:#7fa7d6}.fg-blood{color:#e5463b}.fg-flip{color:#3fc8b4}.fg-chaos{color:#b77ee8}.fg-und{color:#9a958c}
+.fg-cas{color:#efe9dc}.fg-tech{color:#7fa7d6}.fg-blood{color:#e5463b}.fg-flip{color:#3fc8b4}.fg-chaos{color:#b77ee8}.fg-beef{color:#e99a5f}.fg-und{color:#9a958c}
 .tkc .tcfg{display:flex;flex-wrap:wrap;gap:2px 3px;margin-bottom:calc(var(--w)*.035);font-size:calc(var(--w)*.088);text-shadow:none}.tkc .tcfg b{display:none}
 .tkc .tcfg i{display:flex;align-items:center;justify-content:center;width:calc(var(--w)*.2);height:calc(var(--w)*.2);min-width:13px;min-height:13px;background:#000;box-shadow:inset 0 0 0 1px #4a4128}.tkc .tcfg .fgi{width:72%;height:72%;margin:0;stroke-width:2.5}
 .fbres .fbr{display:grid;grid-template-columns:7.2em 1fr;gap:0 10px;align-items:baseline;padding:6px 0;border-top:1px solid rgba(255,255,255,.06)}
@@ -867,7 +907,7 @@ Object.assign(window,{fbSync,fbSyncAll,fbSeg,fbPromo,fbCalc,fbApply,fbResultsCar
 .srcr{display:grid;grid-template-columns:7.4em 1fr auto;gap:8px;align-items:baseline;padding:4px 0;border-top:1px solid rgba(255,255,255,.06)}
 .srcr:first-of-type{border-top:0}.srcr .fgw{font-size:12.5px}.srcr b{font:800 italic 14px/1.1 'BC',sans-serif;text-transform:uppercase}.srcr b.warn{color:var(--gold)}
 .srcr em{font:700 13px 'BC',sans-serif;font-style:normal;white-space:nowrap}
-.crcov{display:grid;grid-template-columns:auto repeat(5,1fr);align-items:center;gap:6px;margin:2px 0 10px}.crcov .crcl{font:800 italic 11px/1.05 'BC',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-right:4px;max-width:5.5em}
+.crcov{display:grid;grid-template-columns:auto repeat(6,1fr);align-items:center;gap:6px;margin:2px 0 10px}.crcov .crcl{font:800 italic 11px/1.05 'BC',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-right:4px;max-width:5.5em}
 .crcov .crc{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:40px;background:#111114;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:background .25s,box-shadow .25s,color .25s}
 .crcov .crc .fgi{display:block;width:18px;height:18px;margin:0;transition:filter .25s,opacity .25s}
 .crcov .crc::after{content:'';display:block;width:16px;height:3px;background:linear-gradient(90deg,var(--lt1,rgba(255,255,255,.14)) 0 7px,transparent 7px 9px,var(--lt2,rgba(255,255,255,.14)) 9px)}

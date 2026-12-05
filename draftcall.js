@@ -59,7 +59,7 @@ function dcScan(){
 function dcSlot(n){const per=Math.max(1,((S.draft&&S.draft.order)||[1,1]).length);return {r:Math.ceil(n/per),p:(n-1)%per+1}}
 
 function dcHtml(x){const w=S.w[x.id];const sl=dcSlot(x.n);
- const fg=typeof fgOf==='function'&&typeof fgIc==='function'?fgOf(w).filter(k=>k!=='und').map(k=>`<span title="${typeof FG_N!=='undefined'?FG_N[k]:''}">${fgIc(k)}</span>`).join(''):'';
+ const fg=typeof fgOf==='function'&&typeof fgIc==='function'?fgOf(w).filter(k=>k!=='und').map(k=>`<span title="${typeof FG_S!=='undefined'?FG_S[k]:''}">${fgIc(k)}</span>`).join(''):'';
  return `<div class="dc-top"><span class="dc-tag">The pick is in</span><span class="dc-rd">Round ${sl.r} · Pick ${sl.p}</span></div>
  <div class="dc-body"><div class="dc-pic a${w.al}">${typeof portrait==='function'?portrait(w):''}</div><div style="min-width:0;flex:1">
  <div class="dc-who">${esc(nameOf(w.own))} select${w.own==='p'?'':'s'}</div><div class="dc-n">${esc(w.name)}</div>

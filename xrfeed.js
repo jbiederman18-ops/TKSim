@@ -16,14 +16,16 @@ const XR_HANDLES={
  tech:['@StarRatingStan','@ChainWrestlingEnjoyer','@JuniorsAt3am','@SellTheLeg','@CagematchReviewer','@psychology_matters','@WONsubscriber','@limbwork','@PuroToTheGrave'],
  blood:['@GusherGang','@ultraviolent_til_death','@LightTubesFTW','@hardway_or_nothing','@BloodAndGutsFan','@FuckThePGEra','@crimsonmask_','@deathmatchonly'],
  flip:['@DiveTrain','@absolute_cinema_','@SpotfestSZN','@630enjoyer','@clipitall','@noselling_idc','@luchafan4life','@AirborneOnly'],
- chaos:['@CrashTV1999','@RussoWasRight','@runin_enjoyer','@SwerveMeBro','@ParkingLotBrawl','@nodq_nightly','@BackstageBrawlFan','@HardcoreTitle24_7']};
+ chaos:['@CrashTV1999','@RussoWasRight','@runin_enjoyer','@SwerveMeBro','@ParkingLotBrawl','@nodq_nightly','@BackstageBrawlFan','@HardcoreTitle24_7'],
+ beef:['@HossFightHQ','@BigLadsOnly','@MeatMadnessMark','@chops_n_lariats','@heavyweight_szn','@ProteinAndPowerbombs','@bigman_wrestling','@SuperheavyEnjoyer']};
 /* v586: every post rewritten so it only says what actually happened. Each line opens with [tags] for what it claims (see
    xrTags: a winner, a run-in, blood, a new champion, the stars...) and names follow their own pronouns ({he:A}, {his:W}…),
    so nobody's called "he" when she's a woman or a team. A line with no tags fits any night, so every bank keeps a few.
    Voices: casuals are clueless bandwagon fans (lowercased, "who won", the famous ones, the group chat); technical fans are
    smug and condescending (star ratings, selling, psychology, Cagematch, "respectfully"); Bloodhounds are dumb, all-caps,
    profane and bloodthirsty, never cute; Flippy fans are hype clip-chasers ("absolute cinema", "cope", rewind it); Chaos fiends
-   want crash TV (run-ins, swerves, screwy finishes, Russo, 1999). Casuals who tuned out say why: hateS (no stars), hateQ (a
+   want crash TV (run-ins, swerves, screwy finishes, Russo, 1999); Meatheads (v642) are gym-brained big-man marks who only
+   care how big everyone is and how hard they hit (hoss fights, chops, lariats, "big man", protein). Casuals who tuned out say why: hateS (no stars), hateQ (a
    weaker show than usual), hateF (no feud), hateT (no title match), hateX (no big match type). New lines go on the end of a
    bank so the recent-post memory (S.xrSeen, by bank position) stays right. */
 const XR_POSTS={
@@ -518,7 +520,67 @@ chaos:{
  swinI:["nothing happened on {OT}. nothing. switched",
   "{OT} was all clean finishes. came here for chaos"],
  swinM:["left {OT} for {M}. chaos over here. good",
-  "came over from {OT} for {M}. worth it"]}};
+  "came over from {OT} for {M}. worth it"]},
+beef:{
+ love:["^HOSS FIGHT SZN. BIG BOYS HITTING EACH OTHER. NOTHING BETTER",
+  "two big lads throwing bombs is the best thing in wrestling and i will not be taking questions",
+  "heavyweight wrestling is so back",
+  "every chop tonight sounded like a car door slamming. perfect show",
+  "watched this with my lifting group. we all stood up for the lariats",
+  "big men doing big man things. that’s the whole review",
+  "the ring was shaking all night. somebody check the ropes",
+  "this is what i pay for. meat",
+  "[*meat] ^MEAT MADNESS. EVERY BIG LAD ON THE ROSTER IN ONE RING. HISTORIC",
+  "[*meat] they put all the big boys in one match and the ring survived. barely. 10/10",
+  "[*sq] squash match tonight. big man eats a jobber in two minutes. cinema",
+  "[*sq] love a good squash. no selling, no comeback, just violence from a large man"],
+ loveM:["[own,m] {F} is the biggest human on this roster and they let {him:F} be big. finally",
+  "[own,m] {F} threw somebody like a duffel bag in {M}. i need to lift more",
+  "[two] {A} vs {B}. two refrigerators fighting. ^HOSS FIGHT",
+  "[two,m] {A} and {B} chopped each other’s chests raw. you could hear it in the parking lot",
+  "[own,m] {F} was enormous tonight and they let {him:F} throw people. as it should be",
+  "[meat] ^{M}. ALL MEAT. NO FILLER",
+  "[meat] {M} was the heaviest match in company history and i felt every bump through my tv",
+  "[sq,w] {W} ran through {L} like a truck. that’s how you book a squash",
+  "[sq,w] {W} squashed {L}. two minutes. didn’t even break a sweat. beautiful",
+  "[meat,tc,w] {W} won the belt in a Meat Madness. biggest man holding the gold. the natural order",
+  "[own,m,hi] {M} was {ST} and {F} was the reason. big man carried"],
+ look:["only got a couple minutes of the big lads tonight but i’ll take it",
+  "[own] {F} was on tv. that’s enough to keep me watching. barely",
+  "saw a big man on my screen. i’m staying. for now",
+  "the big boys showed up but nobody let them hit anyone. next week please"],
+ meh:["not enough big men tonight. way too many little guys",
+  "fine show. could’ve used another 300 pounds",
+  "one hoss fight is not enough. i need three",
+  "show was ok. nobody got lariated inside out though",
+  "[!*sq] no squash all night. let the big guys eat"],
+ mehM:["[own,m] {F} was in {M} and they made {him:F} sell for a cruiserweight. why",
+  "[two] {A} vs {B} was fine but nobody got thrown",
+  "[own,m] {F} spent {M} getting outwrestled. stop booking big men like this",
+  "[m] {M} needed way more beef"],
+ hate:["^NOT ONE BIG MAN GOT TO HIT ANYBODY",
+  "show was all flips and headlocks. where’s the meat",
+  "watched the whole thing and nobody over 250. what are we doing"],
+ hateM:["[own,m] they booked {F} like a midcard nobody in {M}. {he:F} {is:F} 300 pounds of potential",
+  "[own,m] they had {F} in {M} and wasted {him:F}. criminal",
+  "[two] {A} vs {B} and nobody even threw a chop. soft"],
+ ign:["no big men on tv tonight. not one",
+  "zero hoss fights. zero",
+  "where did all the big boys go. did they get cut",
+  "entire show was guys who weigh as much as my leg",
+  "^NO MEAT ON THE CARD. UNWATCHABLE"],
+ sw:["{OT} had the big boys tonight. went there",
+  "switched to {OT}. bigger guys over there",
+  "[*meat] {OT} put all their big lads in one match. obviously i watched that"],
+ swM:["{OT} had {OM}. two big men. easy choice",
+  "watched {OM} on {OT}. you could hear the chops through the screen",
+  "[meat] {OT} ran {OM}. all meat. had to be there"],
+ swin:["left {OT}. nobody over 220 pounds over there",
+  "{OT} was all little guys. came here for the meat"],
+ swinI:["{OT} had zero big men. zero. switched",
+  "nobody big on {OT} tonight. came here"],
+ swinM:["left {OT} for {M}. heavy. good",
+  "came from {OT} for {M}. worth every pound"]},};
 const XR_SAY={
  big:["Boss, we’re trending. Top five in the country.","Mentions are through the roof. Clips are doing big numbers everywhere.",
   "Best night online we’ve had. Sentiment’s almost all positive.","Every clip we posted is past a million views. People want more of this.",
@@ -541,10 +603,11 @@ const XR_ADD={ppv:["Pay-per-view numbers are always louder.","Big show, big time
  lost:["And some of them watched {OT} instead. They’re posting about it.","A chunk of them flipped to {OT}, and they’re saying so."],
  won:["We also picked up some of {OT}’s fans tonight. They’re already posting.","A few of {OT}’s fans came over. They’re posting about it."]};
 /* his "Next week" note: a lead-in in his voice, then the crowd’s tip (r.nx) */
-const XR_LEAD={tech:["The technical fans are loud about this one:","From the workrate crowd:","The tech crowd’s main complaint:"],
+const XR_LEAD={tech:["The Technical Purists are loud about this one:","From the workrate crowd:","The Purists’ main complaint:"],
  blood:["The Bloodhounds, cleaned up:","From the blood crowd:","The Bloodhounds want one thing:"],
  flip:["The Flippy fans keep saying the same thing:","From the high-flyer crowd:","Flippy fans’ main ask:"],
- chaos:["The chaos crowd is asking for this:","From the run-in crowd:","Chaos fiends’ main ask:"],
+ chaos:["The chaos crowd is asking for this:","From the run-in crowd:","Chaos Fiends’ main ask:"],
+ beef:["The Meatheads keep posting the same thing:","From the big-man crowd:","The Meatheads want one thing:"],
  cas:["The casuals keep saying the same thing:","From the casual crowd:","Casuals’ main ask:"]};
 const XR_OFF=["Your call, boss.","","","",""];
 const XR_SEEN_MAX=160;
@@ -568,7 +631,7 @@ function xrFill(t,c){let ok=true;const out=t.replace(/\{(?:(he|him|his|He|His|s|
    cost the match) inj (someone got hurt) title tc (new champion) ret (champion retained) stip (any stipulation) bld (a bloody
    stipulation) wpn (a weapons stipulation) cage lad tbl sub me (main event) hi (4★+) lo (under 3★) five (4¾★+) ab / bel (over /
    under what this crowd expects) heat (a real feud). Night tags (*): ppv bld wpn cage lad tbl stip multi tagm ri ric scr cl title
-   tc inj heat promo hi lo fem allf allm. */
+   tc inj heat promo hi lo fem allf allm sq meat beef. v642 segment tags: sq (a squash) meat (a Meat Madness). */
 function xrTags(t,f){const m=/^\[([^\]]*)\]\s*/.exec(t);if(!m)return t;
  return m[1].split(/[\s,]+/).filter(Boolean).every(k=>{const n=k[0]==='!';const key=n?k.slice(1):k;return n?!f[key]:!!f[key]})?t.slice(m[0].length):null}
 const XR_STIPN=k=>typeof STIPS!=='undefined'&&STIPS[k]?STIPS[k].n.replace(/^"|"$/g,''):'';
@@ -580,7 +643,7 @@ function xrCtx(b,mt,xs,ex){const c={M:mt||null,g:{}},f={};xs=xs||{};for(const k 
    const fin=b.fin||'';on('cl',fin==='clean'&&!b.ric);on('scr',['cheat','dq','co'].includes(fin));on(fin==='upset'?'up':fin,fin&&fin!=='clean');on('ri',b.ri);on('ric',b.ric);
    if(b.w!=null&&sn[b.w]){f.w=1;c.W=sn[b.w];c.g.W=sg[b.w]||'t';if(sn.length===2){c.L=sn[1-b.w];c.g.L=sg[1-b.w]||'t'}}
    on('title',b.title);on('tc',b.tc);on('ret',b.title&&!b.tc&&f.w&&!f.scr);if(b.tn)c.T=b.tn;
-   const st=b.stip||'std';on('stip',st!=='std');on('bld',FB_BLD.includes(st));on('wpn',FB_WPN.includes(st));on('cage',st==='cage'||st==='bng');on('lad',st==='ladder');on('tbl',st==='tables');on('sub',st==='sub');
+   const st=b.stip||'std';on('stip',st!=='std');on('bld',FB_BLD.includes(st));on('wpn',FB_WPN.includes(st));on('cage',st==='cage'||st==='bng');on('lad',st==='ladder');on('tbl',st==='tables');on('sub',st==='sub');on('sq',b.type==='squash');on('meat',b.meat);
    if(st!=='std')c.SP=XR_STIPN(st)||null;
    if(b.inj&&b.inj.length){f.inj=1;c.I=b.inj[0][0];c.g.I=b.inj[0][1]}if(b.rx){c.X=b.rx[0];c.g.X=b.rx[1]}on('heat',(b.h||0)>=35)}
   on('me',b.me);on('hi',b.st>=4+MB_SHIFT);on('lo',b.st<3+MB_SHIFT);on('five',b.st>=4.75);if(b.x!=null){on('ab',b.st>=b.x);on('bel',b.st<b.x)}}
@@ -610,6 +673,7 @@ function xrBuild(o,br,own){const r=o.fb[br];const ot=(()=>{const k=Object.keys(o
   const nx=(r.nx&&r.nx[g])||'';
   if(v==='Loved it')add(g,M?['loveM','love']:['love'],w);
   else if(v==='Wanted more')add(g,M?['mehM','meh']:['meh'],w*.8);
+  else if(v==='Watching')add(g,['look','meh'],w*.6);
   else if(v==='Let down')add(g,g==='tech'&&/run-in/.test(nx)?['runin','hateM','hate']:g==='tech'&&/clean finish/.test(nx)?['screw','hateM','hate']:M?['hateM','hate']:['hate'],w*1.1);
   else if(v==='Ignored')add(g,['ign'],w)});
  /* the loudest crowd gets a second post on a big night */

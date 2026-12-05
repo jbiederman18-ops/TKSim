@@ -6,14 +6,14 @@
      draftChoice for human GMs only (Auto-pick, Sim rest, Auto-draft me); the offline rival drafts as before.
    Weights stay small next to popularity and skill: they decide between wrestlers of similar quality, never take a
    scrub over a star. */
-const DC_G=['cas','tech','blood','flip','chaos'];
-/* Casuals: fbCalc's "draws" — each Casual-group wrestler in a match hooks casuals (+.6, up to 3 a show), on top of
-   top-4 star power, titles, spectacle and story. With rest weeks that wants ~6 of 24. Hardcore crowds ~4 each. */
-const DC_SHARE={cas:.25,tech:.175,blood:.175,flip:.175,chaos:.175};
-const DC_ONE={cas:'Casual',tech:'Technical wrestler',blood:'Bloodhound',flip:'Flippy wrestler',chaos:'Chaos fiend'};
-const DC_MANY={cas:'Casuals',tech:'Technical wrestlers',blood:'Bloodhounds',flip:'Flippy wrestlers',chaos:'Chaos fiends'};
-const DC_FILL={cas:7,tech:9,blood:9,flip:9,chaos:9};
-function dcCounts(b){const c={cas:0,tech:0,blood:0,flip:0,chaos:0,und:0};
+const DC_G=['tech','blood','flip','chaos','beef'];
+/* v642: every wrestler's style serves one crowd (Casuals follow star power, not a style), so the five styles share the roster
+   evenly: ~5 of 24 each. */
+const DC_SHARE={tech:.2,blood:.2,flip:.2,chaos:.2,beef:.2};
+const DC_ONE={tech:'Technical wrestler',blood:'Violent wrestler',flip:'Flippy wrestler',chaos:'Chaotic wrestler',beef:'Beefy wrestler'};
+const DC_MANY={tech:'Technical wrestlers',blood:'Violent wrestlers',flip:'Flippy wrestlers',chaos:'Chaotic wrestlers',beef:'Beefy wrestlers'};
+const DC_FILL={tech:9,blood:9,flip:9,chaos:9,beef:8};
+function dcCounts(b){const c={tech:0,blood:0,flip:0,chaos:0,beef:0,und:0};
  (typeof ownList==='function'?ownList(b):[]).forEach(w=>fgOf(w).forEach(g=>{if(c[g]!=null)c[g]++}));return c}
 function dcTargets(b){const n=ownList(b).length+(typeof picksLeft==='function'?picksLeft(b):0);const t={};
  DC_G.forEach(g=>t[g]=Math.max(2,Math.round(n*DC_SHARE[g])));return t}
@@ -28,7 +28,7 @@ function dcNeed(b,w){const gs=fgOf(w).filter(g=>DC_G.includes(g));if(!gs.length)
  return {v,why}}
 function dcOn(b){return b!=='ai'||(typeof ON==='function'&&ON())}
 function dcTally(b,cls){const c=dcCounts(b),t=dcTargets(b);
- const it=DC_G.map(g=>`<span class="fgw dct${c[g]?'':' z'}" title="${FG_N[g]}: ${c[g]} drafted">${fgLbl(g,`<b>${c[g]}</b>${FG_N[g]}`)}</span>`);
+ const it=DC_G.map(g=>`<span class="fgw dct${c[g]?'':' z'}" title="${FG_S[g]}: ${c[g]} drafted">${fgLbl(g,`<b>${c[g]}</b>${FG_S[g]}`)}</span>`);
  if(c.und)it.push(`<span class="fgw dct" title="Undiscovered: ${c.und} drafted">${fgLbl('und',`<b>${c.und}</b>Undiscovered`)}</span>`);
  return `<div class="dcrowd ${cls||''}">${it.join('')}</div>`}
 /* v444: the compact roster strip — men, women and the five crowds as small tiles, numbers only; tiles you're behind on
@@ -38,7 +38,7 @@ function dcShort(b){const own=ownList(b),n=own.length,fin=n+(typeof picksLeft===
  const wn=own.filter(w=>w.g==='F').length;o.F=n>=3&&wn/n<.3;return o}
 function dcStrip(b,cls,opt){opt=opt||{};const own=ownList(b),c=dcCounts(b),sh=dcShort(b),m=own.filter(w=>w.g==='M').length,f=own.length-m;
  const tile=(k,ic,n,ti)=>`<span class="dcs${sh[k]?' need':''}${n?'':' z'}" title="${ti}: ${n}${sh[k]?' — short':''}"><span class="dcn">${ic}<b>${n}</b></span></span>`;
- return `<div class="dcstrip${opt.need?' dcneed':''} ${cls||''}">${tile('M','<i class="dcg">M</i>',m,'Men')}${tile('F','<i class="dcg">W</i>',f,'Women')}<span class="dcsep"></span>${DC_G.map(g=>tile(g,`<i class="fg-${g}">${fgIc(g)}</i>`,c[g],FG_N[g])).join('')}${c.und?tile('und',`<i class="fg-und">${fgIc('und')}</i>`,c.und,'Undiscovered'):''}</div>`}
+ return `<div class="dcstrip${opt.need?' dcneed':''} ${cls||''}">${tile('M','<i class="dcg">M</i>',m,'Men')}${tile('F','<i class="dcg">W</i>',f,'Women')}<span class="dcsep"></span>${DC_G.map(g=>tile(g,`<i class="fg-${g}">${fgIc(g)}</i>`,c[g],FG_S[g])).join('')}${c.und?tile('und',`<i class="fg-und">${fgIc('und')}</i>`,c.und,'Undiscovered'):''}</div>`}
 /* v588: the roster strip and cap room pinned under the top bar on every draft screen (league, solo and the supplemental draft) */
 function dcPin(capHtml){return `<div class="dpin">${dcStrip('p','',{need:true})}${capHtml||''}</div>`}
 function dcPinTop(){const h=document.querySelector('header.top');if(h)document.documentElement.style.setProperty('--toph',h.offsetHeight+'px');const p=document.querySelector('.dpin');if(p)document.documentElement.style.setProperty('--dpinh',p.offsetHeight+'px')}

@@ -443,7 +443,7 @@ function mdOf(m,sh){const r=rateMatch(m,{ppv:sh.ppv,allin:sh.ppv&&SUPER(S.week),
  const bS=uRaw(r.bd.base+sum('b')),sS=sum('s')/STAR_PER,nS=P.filter(x=>x[2]==='n').reduce((a,x)=>a+Math.max(0,x[1]),0)/STAR_PER;
  const pos=['stip','chaos','role','traits','fin','occ','ri'].map(k=>{const i=ix(k);return [k,v(k),i>=0&&P[i]?P[i][0]:'']});
  /* Basics: 4 pips is what the crowd expects (MB_BAR); Story fills by 0.3★ (5 = the most a story adds); Spectacle by 0.15★ */
- const p={basics:bS<MB_BAR-1?1:bS<MB_BAR-.5?2:bS<MB_BAR-.05?3:bS<MB_BAR+.4?4:5,story:sS<=.05?0:clamp(Math.ceil(sS/.3),1,5),big:nS<=.05?0:clamp(Math.ceil(nS/.15),1,5)};
+ const p={basics:bS<MB_BAR-1?1:bS<MB_BAR-.5?2:bS<MB_BAR-.05?3:bS<MB_BAR+.4?4:5,story:sS<=.05?0:clamp(Math.ceil(sS/.3),1,5),big:nS<=.05?0:clamp(Math.ceil(nS/.15),1,5),star:starP(ws)};
  const back=[];
  const tired=ws.filter(w=>sta(w)<100-FAT_OK);if(tired.length)back.push(['b',`${tired.map(L).join(', ')} ${tired.length>1?'are':'is'} tired — a little slower tonight`]);
  const spent=ws.filter(w=>sta(w)>=100-FAT_OK&&sta(w)-fatGain(w,m,sh.ppv)<100-FAT_RISK);if(spent.length)back.push(['w',`${spent.map(L).join(', ')} will be spent after this`]);
@@ -465,6 +465,14 @@ function mdOf(m,sh){const r=rateMatch(m,{ppv:sh.ppv,allin:sh.ppv&&SUPER(S.week),
  if(sk==='std'&&!m.tour&&!isSp(m)&&m.type!=='gauntlet'){const best=Object.entries(STIPS).filter(([k,s])=>k!=='std'&&stipOk(k,m.type,sh.ppv)).map(([k,s])=>[k,ws.reduce((a,w)=>a+stipBon(w,k,false),0)/ws.length]).sort((a,b)=>b[1]-a[1])[0];if(best&&best[1]>=3){sug=STIPS[best[0]].n;extrasW+=` · ${sug} would suit them`}}
  return {r,p,back,talentW,storyW,extrasW,fi,ex,sug}}
 window.mdOf=mdOf;
+/* v642: Star power — how much a match draws the Casuals. It reads the two biggest names in it (popularity); it never changes
+   the stars, only who tunes in. */
+function starTop(ws){return (ws||[]).slice().sort((a,b)=>b.pop-a.pop)}
+function starV(ws){const t=starTop(ws).map(w=>w.pop);return t.length?(t[0]+(t[1]!=null?t[1]:t[0]))/2:0}
+function starP(ws){const v=starV(ws);return !v?0:v<62?1:v<70?2:v<78?3:v<86?4:5}
+function starW(ws){const t=starTop(ws),p=starP(ws);if(!t.length)return ['',''];const nm=t.slice(0,p>=4?2:1).map(w=>w.name.split(' ').slice(-1)[0]).join(' & ');
+ return [p>=5?'Huge draw':p>=4?'Big draw':p>=3?'Some draw':'Little draw',nm]}
+Object.assign(window,{starP,starW,starV});
 /* v455: how far the result can land from what's on paper, in the same words as live calls, with what's causing it */
 window.firstMeet=function(m){try{if(!m||!Array.isArray(m.sides)||m.sides.length<2)return false;for(let i=0;i<m.sides.length;i++)for(let j=i+1;j<m.sides.length;j++)for(const a of m.sides[i])for(const b of m.sides[j])if(a&&b&&S.w[a]&&S.w[b]&&!metPair(a,b))return true}catch(e){}return false};
 function swingWhy(m){const l=[];try{const sk=stipKey(m);if(sk!=='std'&&STIPS[sk])l.push(STIPS[sk].n);const fn=finOf(m);if(fn!=='clean'&&FINS[fn])l.push(FINS[fn].n.toLowerCase()+' finish');if(riOn(m))l.push('a run-in');
@@ -487,12 +495,13 @@ window.matchDetails=function(m,sh,i){const d=mdOf(m,sh);const r=d.r;
  ${row('Basics',d.p.basics,`${esc(d.talentW)}${chem?`<br>${chem}`:''}`,ws[0][0]?`styChart('${ws[0][0].id}','segDetails(${i})')`:null,0,4)}
  ${row('Story',d.p.story,esc(d.storyW))}
  ${row('Spectacle',d.p.big,esc(d.extrasW))}
+ ${row('Star power',d.p.star,esc((()=>{const s=starW(m.sides.flat().map(id=>S.w[id]).filter(Boolean));return s[0]?`${s[0]} for the Casuals: ${s[1]}`:''})()))}
  ${chipRow('Requests',req,1)}${chipRow('Holding back',d.back)}
  ${swingRow(m,r)}
   <details class="whyd" style="margin-top:8px"><summary>Full chemistry breakdown</summary>${whyMatch(m,sh)}</details></div>`};
 /* the small pip strip on a booked slot */
 window.slotPips=function(m,sh,i){let d;try{d=mdOf(m,sh)}catch(e){return ''}const ch=attnChips(i);
- return `${d.sq?'':`<div class="mpip m3"><div>Basics${segH(d.p.basics)}</div><div>Story${segH(d.p.story)}</div><div>Spectacle${segH(d.p.big)}</div></div>`}${ch||(!d.sq&&d.back.length)?`<div class="tags">${ch}${d.sq?'':d.back.slice(0,2).map(([k,t])=>`<span class="tg ${k==='b'?'bad':'warnt'}">${esc(t)}</span>`).join('')}</div>`:''}`};
+ return `${d.sq?'':`<div class="mpip m4"><div>Basics${segH(d.p.basics)}</div><div>Story${segH(d.p.story)}</div><div>Spectacle${segH(d.p.big)}</div><div>Star power${segH(d.p.star)}</div></div>`}${ch||(!d.sq&&d.back.length)?`<div class="tags">${ch}${d.sq?'':d.back.slice(0,2).map(([k,t])=>`<span class="tg ${k==='b'?'bad':'warnt'}">${esc(t)}</span>`).join('')}</div>`:''}`};
 
 /* promos: talent on the mic, how well the segment fits them, the story behind it, and your live calls */
 /* the Talent line reads off the same blend as its pips: both talkers (60/40), the gift of gab, and star power */
