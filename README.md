@@ -295,6 +295,7 @@ In a solo game on Normal or Hard, the rival plays for fans the way you do. It co
 - **🔗 The link says it (v599).** On a booked plate, a bridged pair is just the two crowd symbols joined by the gold link; Match details names the trait that makes it click.
 - **✕ The draft names the clash (v600).** The Tale of the tape and a draft profile name who on your roster a wrestler clashes with ("Clashes with Kenta Kobashi and Christian", the biggest names first, "and 2 more" past three). A clash a trait bridges isn't listed, so a wrestler whose clashes are all bridged shows nothing.
 - **📸 Shared photos (v601).** Every device picks up the game's shared photo pack on its own a few seconds after launch: card photos, All Stars photos, cut-outs and belts, downloading only what it doesn't have yet. A photo you added yourself always stays. To update the pack, export from Photo Studio and run `python3 tools/photo-pack.py` on the file.
+- **⌨️ Hotseat on one computer (v617).** 2–4 GMs share one computer and take turns at the keyboard: each GM books their show, goes live and locks in, a full-screen curtain hands the keyboard to the next GM, and the week airs when the last one locks in. Start one from **Hotseat** on the setup screen or Your games (on a computer screen). No internet needed; the game is saved on that computer only.
 - **🎓 Walkthroughs only on a tab's first open (v616).** Book, Arcs and Titles walk you through themselves only the first time that game opens them. Replaying the tour or leaving before it starts never brings one back.
 - **🎓 Tours stay put, tips show once per screen (v615).** The "What's new" replay only covers Home stops, so it never jumps you to Book, Arcs or Titles, and finishing a tour leaves you where you are. A screen's coach tips (PPV week, the running order, your crowds, stamina, Titles, Office, Roster, Free agents) now come up together the first time you open that screen, not on later visits or later weeks.
 - **🔀 Match shapes move with their match (v614).** Swapping or reordering matches on the Book screen keeps each match's own shape — a singles match moved into a tag match's spot stays a singles match.
@@ -454,6 +455,16 @@ Party night is a way to play an online league, not a separate game. It uses the 
 - **Staying in sync (v262):** phones and the TV reconnect on their own if the live connection drops, check the league with the server every 15 seconds on party night (and whenever the app comes back to the front), and catch up on any update that arrived while a save was going through — no refreshing to see whose turn it is. A save that hasn't gone through yet is never overwritten by the next update; it's merged in instead. The TV feed (the live GM's screen and office answers) moved to its own small document so it no longer makes every phone re-download the whole league several times a minute — that needs the latest `firebase/firestore.rules` published (until then it falls back to the old way).
 - **The overnights on the TV:** when two shows go head to head, the TV plays the results as the same quarter-hour chart as the solo reveal — it runs itself segment by segment, a couple of seconds apart, with a beat before the main event. Three or four shows play it the same way: each round every show's segment lands in turn, and the night goes to the most fans gained. The TV also updates itself to new versions between segments, so it never runs older code than the phones.
 - Needs the Firebase setup in [ONLINE-SETUP.md](ONLINE-SETUP.md) and an internet connection on every device. No new setup beyond online leagues.
+
+## Hotseat (one computer)
+Two to four GMs share one computer. Each GM runs a show, and you take turns at the keyboard.
+
+- **Start it:** on a computer screen, tap **Hotseat** on the setup screen or in ⇄ Your games, then pick how many GMs, their names, their shows and the roster.
+- **The draft:** everyone watches. The screen switches to whoever is on the clock, pick by pick.
+- **Booking:** when it's your turn, a curtain says **Pass the keyboard to** your name. Everyone else looks away, you press Enter, and you have your own office line, arcs, mandates and card. Book, go live, lock in, and the curtain comes down for the next GM.
+- **The week airs** when the last GM locks in. Everyone gathers round for the results, then the curtain comes down for whoever books first next week. The first booker moves round one seat each week.
+- **With 3 or 4 GMs** every show competes each week, ranked 1st to last, the same as a 3–4 GM league.
+- **Saving:** no internet needed. A hotseat game is saved on that computer only. Put it away from ⚙️ Game menu and pick it back up from ⇄ Your games.
 
 ## Broadcast touches
 - **Title changes** get a full-screen "AND NEW" moment with the real belt (from your belt photos) or a gold nameplate, in the solo results reveal and on the party-night TV.

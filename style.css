@@ -1389,3 +1389,14 @@ html.lk-hy .srseason>span{font:800 11px/1 'BC','Barlow Condensed',sans-serif;let
 html.lk-hy .srseason>b{font:800 italic 17px/1.2 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;color:#fff}
 html.lk-hy .srseason .up{color:var(--gold)}
 html.lk-hy .srseason .dn{color:#e5463b}
+/* v617: hotseat — the curtain between GMs' turns covers the whole screen */
+html.lk-hy .hscur{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:var(--bg) var(--cardbg) center/cover no-repeat}
+html.lk-hy .hscur::before{content:'';position:absolute;inset:0;background:rgba(9,9,10,.82)}
+html.lk-hy .hsci{position:relative;width:min(560px,90vw);padding:34px 32px 28px;background:var(--st1);border-top:4px solid var(--red);text-align:center}
+html.lk-hy .hsk{display:inline-block;margin-bottom:16px;padding:4px 10px 3px;background:var(--red);color:#fff;font:800 italic 14px/1 'BC',sans-serif;text-transform:uppercase;letter-spacing:.04em}
+html.lk-hy .hsl{color:var(--mut);font-size:15px}
+html.lk-hy .hsn{margin:4px 0 6px;color:var(--gold);font:900 italic 64px/1 'BC',sans-serif;text-transform:uppercase;overflow-wrap:anywhere}
+html.lk-hy .hss{margin-bottom:24px;color:var(--text);font:700 18px/1.2 'BC',sans-serif;text-transform:uppercase;letter-spacing:.03em}
+html.lk-hy .hsf{margin-top:12px;color:var(--mut);font-size:13px}
+html.lk-hy .hsgms{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+html.lk-hy .hsgm input+input{margin-top:6px}
