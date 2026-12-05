@@ -112,11 +112,11 @@ const ARCS={
    n.push(`🗡️ ${A.name} turns on ${B.name}!${fr.some(o=>o.id===a.a)?` They were friends backstage, and the locker room takes it hard.`:''}`)},
   win:(a,w,q)=>({mic:1,pop:q==='great'?2:1})},
  voice:{lane:'mic',gets:'Mic',i:'🎙️',n:'Find Your Voice',need:3,
-  d:'Promos against three different people, then call out someone bigger.',build:'A promo at 3★+ with someone new',payoff:'A promo with someone 10+ more popular',
+  d:'Promos against three different people, then call out someone bigger.',build:'A promo at 3★+ with someone new',payoff:'A promo with someone 10+ more popular than {A:they} started (or your biggest star)',
   pick:A=>A.mic<90&&aRoster([A.id]).some(w=>w.pop>=A.pop+10)?{}:null,
   step:(s,a)=>{if(s.kind!=='promo'||!s.b||s.a!==a.a&&s.b!==a.a)return false;const o=s.a===a.a?s.b:s.a;a.opp=a.opp||[];if(a.opp.includes(o))return false;a.opp.push(o);return true},min:3,
-  pay:(s,a)=>{if(s.kind!=='promo'||!s.ids.includes(a.a))return false;const o=s.a===a.a?s.b:s.a;return !!(o&&aW(o)&&aW(o).pop>=aW(a.a).pop+10)},
-  plan:(a,st)=>{const A=aW(a.a);const o=st==='build'?aBest(aRoster([a.a]).filter(w=>!(a.opp||[]).includes(w.id)),w=>w.pop):aBest(aRoster([a.a]).filter(w=>w.pop>=A.pop+10),w=>-w.pop);return o?[{kind:'promo',type:'callout',a:a.a,b:o.id}]:null},
+  pay:(s,a)=>{if(s.kind!=='promo'||!s.ids.includes(a.a))return false;const o=s.a===a.a?s.b:s.a;return !!(o&&aW(o)&&aW(o).pop>=aVoiceBar(a))},
+  plan:(a,st)=>{const A=aW(a.a);const o=st==='build'?aBest(aRoster([a.a]).filter(w=>!(a.opp||[]).includes(w.id)),w=>w.pop):aBest(aRoster([a.a]).filter(w=>w.pop>=aVoiceBar(a)),w=>-w.pop);return o?[{kind:'promo',type:'callout',a:a.a,b:o.id}]:null},
   win:(a,w,q)=>({mic:1.2})},
  mentor:{lane:'ring',gets:'In-ring (more, the bigger the gap), and {B} is happier',i:'🧓',n:'Mentor & Protégé',need:3,
   d:'Learn from a veteran in the ring, then step up against {B:them}.',build:'In a match with {B} (either side)',payoff:'A singles match against {B}',
@@ -1002,6 +1002,12 @@ window.arcOdds=arcOdds;window.__arcOdds={of:arcOddsOf,promo:aPromoDist,match:aMa
    or known friend stands with them (aStepRun): the helper's Mic lifts the promo, and the bar stays the wrestler's own.
    Every stop that counts grows the skill it used (ARC_STEPG × the usual training gain: Mic for a promo, In-ring for a match). */
 const ARC_PBSTR=0,ARC_STEPG=2.5;
+/* v635: a finished build always gets a fair shot at its payoff: at least ARC_PAYWIN weeks from the week it opens
+   (a payoff that needs a PPV still moves on to the next one). Find Your Voice's "someone 10+ more popular" counts from
+   where they started, and never asks for more than the biggest star you have. */
+const ARC_PAYWIN=2;
+function aPayOpen(a,wk){a.stage='pay';a.payFrom=wk+1;a.end=Math.max(a.end,a.payFrom+ARC_PAYWIN-1)}
+function aVoiceBar(a){const A=aW(a.a);if(!A)return 999;const base=Math.min(A.pop,a.p0!=null?a.p0:A.pop)+10;const top=Math.max(0,...aRoster([a.a]).map(w=>w.pop));return Math.min(base,top||base)}
 function aPB(A,t,mic,b){if(!A||!SCENES[t]||!PT[t])return null;const req=PT[t].b==='req';if(req&&!b)return null;const m0=A.mic;if(mic!=null)A.mic=mic;let d=null;
  try{d=aPromoDist({type:t,a:A.id,b:req?b:null})}catch(e){d=null}finally{A.mic=m0}if(!d||!d.length)return null;
  const tw=d.reduce((x,e)=>x+e[1],0);return Math.round((d.reduce((x,e)=>x+e[0]*e[1],0)/tw+ARC_PBSTR)*4)/4}
@@ -1070,7 +1076,7 @@ function arcGain(D,A,a){if(aStar(A)&&D.lane!=='star')return 'A bigger payoff, po
 function arcStart(id,i,cast){if(typeof mpLocked==='function'&&mpLocked())return;const why=arcCanStart(id);if(why)return toast(why);const l=arcOffer(id);let o=typeof i==='number'?l[i]:l.find(x=>x.k===i);if(!o)return;const D=aDK(o.k);
  if(cast){const A0=aW(id);o=Object.assign({},o);['b','c'].forEach(r=>{if(cast[r]&&arcCastList(A0,o.k,r,r==='c'?[cast.b||o.b]:[],Object.assign({},o,r==='c'?{b:cast.b||o.b}:{})).some(w=>w.id===cast[r]))o[r]=cast[r]});if(o.b&&o.c&&o.b===o.c)return toast('Pick two different people.');if(D.recast)try{o=D.recast(A0,o)||o}catch(e){}if(!aOddsOk(o.k,id,o))return toast('That pairing is too much of a long shot. Pick someone else.')}
  const c=aCost(o.k,id,o);if(S.money.p<c)return toast(`This arc costs ${money(c)} up front.`);S.money.p-=c;const A=aW(id);A.arcN=(A.arcN||0)+1;
- const sl0=arcStoryPick(o.k,id,aVarOf(o.k),o.b);const SL0=sl0&&(ARC_STORY[o.k]||[]).find(x=>x.id===sl0);const DR=SL0&&SL0.road?aDK(o.k,null,sl0):D;const need=DR.need2?DR.need2({a:id,g:o.g}):DR.need;const a=Object.assign({rd:SL0&&SL0.road?1:0,id:'a'+Date.now().toString(36)+Math.floor(Math.random()*999),a:id,m0:Math.round(A.mic),start:AW(),end:AW()+need+ARC_SLACK,have:0,need,st:[],stage:'build',star:aStar(A)?1:0,cost:c,v:aVarOf(o.k),al0:A.al,fit:arcFitOf(A)===o.k?1:0},o);
+ const sl0=arcStoryPick(o.k,id,aVarOf(o.k),o.b);const SL0=sl0&&(ARC_STORY[o.k]||[]).find(x=>x.id===sl0);const DR=SL0&&SL0.road?aDK(o.k,null,sl0):D;const need=DR.need2?DR.need2({a:id,g:o.g}):DR.need;const a=Object.assign({rd:SL0&&SL0.road?1:0,id:'a'+Date.now().toString(36)+Math.floor(Math.random()*999),a:id,m0:Math.round(A.mic),p0:Math.round(A.pop),start:AW(),end:AW()+need+ARC_SLACK,have:0,need,st:[],stage:'build',star:aStar(A)?1:0,cost:c,v:aVarOf(o.k),al0:A.al,fit:arcFitOf(A)===o.k?1:0},o);
  a.sl=arcStoryPick(o.k,id,a.v,a.b);if(!a.sl){S.money.p+=c;A.arcN--;return toast('No storyline fits that pairing.')}try{if(D.setup)D.setup(a,A)}catch(e){console.warn('arc setup',e)}try{const SLx=arcStoryOf(a);if(SLx&&SLx.setup)SLx.setup(a,A)}catch(e){console.warn('arc story setup',e)}a.end=aPPVEnd(aD(a),a.end);arcList().push(a);if(S.arcHand)delete S.arcHand[id];S.arcUsed=S.arcUsed||{};(S.arcUsed[S.season]=S.arcUsed[S.season]||[]).push(o.k);S.arcUsedW=S.arcUsedW||{};{const u=S.arcUsedW[S.season]=S.arcUsedW[S.season]||{};(u[id]=u[id]||[]).push(o.k)}newsP(`📖 ${arcHead(a)||arcLine(a,'start')} (${D.n})`);save();render();arcOpen(id)}
 window.arcStart=arcStart;
 function arcDrop(id){const a=arcOf(id);if(!a)return;if(!confirm(`Drop ${aW(id).name}'s ${aD(a).n} arc? ${aPr(aW(id),"They'll")} be let down.`))return;arcFail(a,[]);S.arcs=arcList().filter(x=>x!==a);save();render();arcOpen(id)}
@@ -1119,7 +1125,7 @@ window.arcPost=function(ap,stars,notes){if(!ap||!ap.seg)return false;const s=ap.
    let gt='';if(A.own==='p'&&!a.star&&D.lane!=='star'){const pr=s.kind==='promo';const v0=pr?A.mic:A.ring;const g=trainGain(v0,pr?1:0)*ARC_STEPG;if(pr)addM(A,g);else addR(A,g);const d=Math.round(((pr?A.mic:A.ring)-v0)*10)/10;if(d>0){a[pr?'gm':'gr']=(a[pr?'gm':'gr']||0)+d;gt=` ${pr?'Mic':'In-ring'} +${d}.`}}
    const nt=`📖 ${A.name} · ${D.n}: ${lab?lab+' — ':''}step ${a.have} of ${a.need}${help&&aW(help)?`, with ${aW(help).name} beside ${aPr(A,'them')}`:''}.${gt}${a.have>=a.need&&(!D.ok||D.ok(a))?' The payoff is next.':''}`;notes.push(nt);
    arcEvPut(nt,{aid:a.id,a:a.a,n:D.n,i:D.i,lab:lab||'',have:a.have,need:a.need,what:arcEvWhat(arcWords(a,aBuildAt(D,a.have-1))),head:arcHead(a)||'',next:a.have>=a.need?'pay':''});
-   if(a.have>=a.need&&(!D.ok||D.ok(a))){a.stage='pay';a.payFrom=AW()+1}}});
+   if(a.have>=a.need&&(!D.ok||D.ok(a)))aPayOpen(a,AW())}});
  S.arcs=arcList().filter(a=>!a.done);return landed};
 function arcFinish(a,s,stars,notes){const D=aD(a);const A=aW(a.a);if(a.k==='haircut'&&A)A.wig=1;const c0=A?{r:Math.round(A.ring-(a.gr||0)),m:Math.round(A.mic-(a.gm||0)),p:Math.round(A.pop),rb:!!A.rbDue}:null;/* v631: the climb includes what the stops grew */let celBrk=0,celBrkA=0,celFans=0;const q=a.st.reduce((x,y)=>x+y,0)/a.st.length;a.q=q>=ARC_GREAT-aEase(A)?'great':'good';a.done=1;
  try{if(D.also)D.also(a,s,notes)}catch(e){console.warn('arc payoff',e)}
@@ -1242,6 +1248,8 @@ window.arcHolding={hold:arcHold,blocked:arcBlocked,ready:arcReadyList,week:arcHo
 /* for the sweep bot: hold what's blocked, resume what's ready */
 window.arcAutoHold=function(){let h=0,r=0;arcList().slice().forEach(a=>{if(arcBlocked(a)&&arcHold(a))h++});arcReadyList().forEach(a=>{if(arcResume(a))r++});return {h,r}};
 /* a held story's feud doesn't cool or go stale while it waits (the rival's held stories too, rivalstory.js) */
+/* v635: a deadline that has passed ends the arc as the new week starts, so a story that's out of time never shows as bookable */
+hookStep('endWeek','arcs: deadlines pass',{after(ctx,r,notes){try{if(typeof bothSides==='function')bothSides(arcTick);else arcTick()}catch(e){console.warn('arcs deadline',e)}}});
 hookStep('endWeek','arcs: held stories keep their heat',{before(ctx){const keep=ctx.keep={};
   try{const add=l=>(l||[]).forEach(a=>[a.b,a.foe].forEach(o=>{if(!a.a||!o)return;const k=key(a.a,o);if(S.heat[k]>0&&!keep[k]){const f=S.fs&&S.fs[k];keep[k]={h:S.heat[k],f:!!f};if(f&&f.start!=null)f.start++}}));
    bothSides(()=>add(S.arcHeld));add(S.rvHeld)}catch(e){console.warn('arc hold heat',e)}},
@@ -1261,7 +1269,7 @@ function arcGroundswell(wk,notes){arcList().forEach(a=>{if(a.k!=='groundswell'||
   const seen=S.arcSeenW&&S.arcSeenW.w===wk?S.arcSeenW.ids:[];if(seen.includes(a.a)&&a.sqL!==wk)return;
   a.have++;a.st.push(3.5);a.lastStep=wk;const cost=ARC_GS_COST+1000*a.have;S.fans.p=Math.max(50000,S.fans.p-cost);
   const t=`📣 "WE WANT ${aLast(A).toUpperCase()}!" The groundswell grows (step ${a.have} of ${a.need}, −${fmtFans(cost)} fans).${a.have>=a.need?` Give ${aPr(A,'them')} the big win.`:''}`;newsP(t);if(notes&&!ON())notes.push(t);
-  if(a.have>=a.need){a.stage='pay';a.payFrom=wk+1}})}
+  if(a.have>=a.need)aPayOpen(a,wk)})}
 /* The live reel and the pre-segment sheet use the same decisions and result rules. */
 function arcChoiceOptions(a){return a&&(aD(a).choice||(arcStoryOf(a)||{}).choice)||[]}
 function arcDecisionItems(a){return arcChoiceOptions(a).map(o=>({key:o.k,label:arcWords(a,o.n),info:arcWords(a,o.d)}))}
