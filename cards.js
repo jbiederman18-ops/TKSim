@@ -509,7 +509,11 @@ function decorate(){if(!bookOn())return;sync();const app=document.getElementById
  rord.classList.add('tcrord');if(lk)rord.classList.add('tclock');
  const hd=rord.previousElementSibling;if(hd&&/running order/i.test(hd.textContent))hd.innerHTML=`<div class="h small" style="margin:0">Tonight's card</div><span class="row" style="gap:6px"><button class="mini" onclick="reorderOpen()">Running order</button></span>`;
  if(typeof fbCoverHtml==='function'){try{const old=rord.parentNode.querySelector(':scope>.crcov');const t=document.createElement('template');t.innerHTML=fbCoverHtml(c).trim();if(old)old.replaceWith(t.content.firstChild);else rord.before(t.content.firstChild)}catch(e){console.warn('crowd cover',e)}}
- if(!lk&&TC.act!=null){const main=app.querySelector('main');const old=main.querySelector('#tcdock');if(old)old.remove();main.querySelectorAll('.tcscrim').forEach(x=>x.remove());main.insertAdjacentHTML('beforeend',dockHtml());
+ if(!lk&&TC.act!=null){const main=app.querySelector('main');const old=main.querySelector('#tcdock');
+  /* v620: a redraw that isn't a new slot, tab or filter (on party night: another GM saving) keeps the sheet where you'd scrolled it — it used to jump back to the top */
+  const ob=(old&&old.querySelector('#tcsb'))||TC.sbOld,key=TC.act+'|'+TC.mode+'|'+(TC.tg?JSON.stringify(TC.tg):'')+'|'+(TC.rep||''),keepT=ob&&!TC.dealt&&TC.sbKey===key?(ob.isConnected?ob.scrollTop:TC.sbTop):null;TC.sbKey=key;TC.sbOld=null;
+  if(old)old.remove();main.querySelectorAll('.tcscrim').forEach(x=>x.remove());main.insertAdjacentHTML('beforeend',dockHtml());
+  if(keepT){const nb=document.getElementById('tcsb');if(nb)nb.scrollTop=keepT}
   const pk=document.querySelector('.tcpk.on');if(pk&&pk.scrollIntoView)try{pk.scrollIntoView({inline:'nearest',block:'nearest'})}catch(e){}
   const h=document.getElementById('tchand');if(h){h.scrollLeft=TC.dealt?0:TC.sx;h.addEventListener('scroll',()=>{TC.sx=h.scrollLeft},{passive:true})}TC.dealt=0;
   document.body.classList.add('tcbody')}
@@ -810,7 +814,7 @@ function showCard(g,big){const lg=g.k==='league';const wk=g.wk?(lg?`Wk ${Math.mi
  /* v568: each save shows its own mode's card art: the laser grid for All Stars, the gold one for 2026 */
  return `<span class="tcshow ${lg?'':'solo'} ${big?'cur':''}" style="--cardbg:url(${g.as?'card-bg-80s.jpg':'card-bg.jpg'})"><span class="sb">${lg?'League':'Solo'}<i>${esc(wk)}</i></span><span class="sg">${esc(tcIni(g.t))}</span><span class="sn">${esc(g.t)}</span><span class="sw">${esc(g.sub||'')}</span><span class="st ${st[0]}">${esc(st[1])}</span></span>`}
 window.showCard=showCard;
-hookStep('render','cards: card table and Home',{after(){try{attnDown()}catch(e){}try{decorate()}catch(e){console.error('cards',e)}try{homeDeco()}catch(e){console.error('cards home',e)}try{homeMenus()}catch(e){console.error('cards menus',e)}}});
+hookStep('render','cards: card table and Home',{before(){const b=document.getElementById('tcsb');TC.sbOld=b;TC.sbTop=b?b.scrollTop:0},after(){try{attnDown()}catch(e){}try{decorate()}catch(e){console.error('cards',e)}try{homeDeco()}catch(e){console.error('cards home',e)}try{homeMenus()}catch(e){console.error('cards menus',e)}}});
 /* a new week or a new game starts a fresh table */
 if(typeof suggestFill==='function'){hookStep('suggestFill','cards.js',{before(ctx){TC.dr={};}})}
 if(typeof clearCard==='function'){hookStep('clearCard','cards.js',{before(ctx){TC.dr={};}})}
