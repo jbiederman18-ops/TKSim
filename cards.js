@@ -75,10 +75,13 @@ function condOf(w){if(w.inj)return ['Hurt','b'];const sw=staWord(sta(w));if(sw!=
 function tcStrip(w,lit){const v=[['r','R',w.ring],['m','M',w.mic],['p','P',w.pop]].map(([k,l,x])=>[k,l,Math.round(x)]);const hi=Math.max(...v.map(x=>x[2]));const one=v.filter(x=>x[2]===hi).length===1;
  /* v347: in a pick sheet or on the table, the stat that rates that slot lights up (Ring for a match, Mic for a promo) and the other two dim */
  return `<div class="tkst${lit?' lit':''}">${v.map(([k,l,x])=>`<span class="${lit?(k===lit?'on':''):(one&&x===hi?'hi':'')}"><b>${x}</b><i>${l}</i></span>`).join('')}</div>`}
+/* v625: a New Haircut payoff leaves the wrestler in the purple wig for good (w.wig, or a haircut payoff in the arc log for saves before it was kept) */
+function wigOn(w){return !!(w&&(w.wig||S&&(S.arcLog||[]).some(e=>e.k==='haircut'&&e.a===w.id)))}
+window.wigOn=wigOn;
 function tcCard(w,o){o=o||{};const [cw,cc]=condOf(w);const t=titlesOf(w.id)[0];const worn=!o.noWear&&(sta(w)<100-FAT_OK||w.inj);
  const cls=['tkc',w.al==='f'?'fc':'hl',t?'ch':'',worn?'worn':'',o.used?'used':'',o.cls||''].join(' ');
  return `<div class="${cls}" data-tcw="${w.id}" ${o.attr||''} tabindex="0" role="button" aria-label="${esc(w.name)}, ring ${Math.round(w.ring)}, mic ${Math.round(w.mic)}, pop ${Math.round(w.pop)}${t?', '+esc(t.n)+' champion':''}${typeof fgWord==='function'?(fgUnd(w)?', undiscovered':', '+esc(fgWord(w))+' fans'):''}, ${cw}${o.tab?', '+esc(o.tab):''}">
- <div class="tcf ${hasPhoto(w)?'ph':''}">${hasPhoto(w)?`<div class="tcp">${portrait(w)}</div>`:`<div class="tcg">${esc(initials(w.name))}</div>`}${o.tab?`<span class="tct ${o.tabc||''}">${esc(o.tab)}</span>`:''}<div class="tcb">${typeof fgTag==='function'&&!o.nofg?(o.pair&&typeof pairChip==='function'?fgTag(w,'tcfg').replace(/<\/span>$/,pairChip(o.pair)+'</span>'):fgTag(w,'tcfg')):''}<b class="tcn${(o.name||w.name).length>13?' ln':''}">${esc(o.name||w.name)}</b>${tcStrip(w,o.lit)}<span class="tcc ${cc}">${esc(o.cond||cw)}</span>${t?`<i class="tcbelt">${esc(t.n)}</i>`:''}</div></div>${o.mark||''}</div>`}
+ <div class="tcf ${hasPhoto(w)?'ph':''}">${hasPhoto(w)?`<div class="tcp">${portrait(w)}</div>`:`<div class="tcg">${esc(initials(w.name))}</div>`}${!o.nowig&&wigOn(w)?'<img class="tcwig" src="wig.svg" alt="">':''}${o.tab?`<span class="tct ${o.tabc||''}">${esc(o.tab)}</span>`:''}<div class="tcb">${typeof fgTag==='function'&&!o.nofg?(o.pair&&typeof pairChip==='function'?fgTag(w,'tcfg').replace(/<\/span>$/,pairChip(o.pair)+'</span>'):fgTag(w,'tcfg')):''}<b class="tcn${(o.name||w.name).length>13?' ln':''}">${esc(o.name||w.name)}</b>${tcStrip(w,o.lit)}<span class="tcc ${cc}">${esc(o.cond||cw)}</span>${t?`<i class="tcbelt">${esc(t.n)}</i>`:''}</div></div>${o.mark||''}</div>`}
 window.tcCard=tcCard;
 window.tcMini=w=>w&&on()?`<span class="tcmini">${tcCard(w,{noWear:true})}</span>`:'';
 
@@ -874,7 +877,7 @@ html.tcards .tkc{--w:92px;position:relative;flex:none;width:var(--w);aspect-rati
 .tkc .tcf::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;z-index:4;background:var(--face)}.tkc.hl .tcf::before{background:var(--heel)}
 .tkc.ch .tcf{box-shadow:inset 0 0 0 2px var(--gold),0 6px 14px rgba(0,0,0,.55)}
 .tkc .tcg{position:absolute;right:-6px;top:13%;font:900 italic calc(var(--w)*.62)/.8 'BC',Impact,sans-serif;letter-spacing:-.04em;color:rgba(242,193,78,.13);pointer-events:none}
-.tkc .tcp{position:absolute;inset:0}.tkc .tcp img,.tkc .tcp svg{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
+.tkc .tcp{position:absolute;inset:0}.tkc .tcwig{position:absolute;left:14.5%;top:4%;width:71%;height:auto;z-index:1;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))}.tkc .tcp img,.tkc .tcp svg{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
 .tkc .tcf.ph::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 28%,transparent 50%,rgba(0,0,0,.88) 90%)}
 .tkc .tkst{display:flex;align-items:baseline;gap:calc(var(--w)*.075);margin:calc(var(--w)*.02) 0 0;white-space:nowrap;position:relative;text-shadow:0 1px 0 #000,0 0 6px rgba(0,0,0,.9)}
 .tkc .tkst::before{content:"";position:absolute;left:-12px;right:-6px;top:-4px;bottom:-4px;z-index:-1;background:linear-gradient(90deg,rgba(0,0,0,.62),rgba(0,0,0,.5) 75%,rgba(0,0,0,0));filter:blur(4px);pointer-events:none}
