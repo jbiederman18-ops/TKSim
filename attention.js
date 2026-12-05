@@ -395,7 +395,7 @@ window.pipH=pipH;
 /* v190: match ingredients are a segmented meter in gold, wrestler stats stay as silver dots — two shapes, two colors,
    so it's clear which numbers describe the match and which describe a wrestler */
 /* v626: bar marks the pip that meets what the crowd expects (Basics: the 4th) */
-const segH=(n,q,bar)=>{if(q)return '<span class="pipm q">'+'<i></i>'.repeat(5)+'</span>';n=clamp(Math.round(n),0,5);return `<span class="pipm">${Array.from({length:5},(_,i)=>`<i class="${i<n?'on':''}${bar&&i===bar-1?' bar':''}"></i>`).join('')}</span>`};
+const segH=(n,q,bar)=>{if(q)return '<span class="pipm q">'+'<i></i>'.repeat(5)+'</span>';n=clamp(Math.round(n),0,5);return `<span class="pipm">${Array.from({length:5},(_,i)=>`<i class="${i<n?'on':''}${bar&&i===bar-1?' crowd':''}"></i>`).join('')}</span>`};
 window.segH=segH;
 const statP=v=>clamp(Math.round((v-55)/8),1,5);
 window.statP=statP;
