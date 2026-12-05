@@ -1072,7 +1072,7 @@ html.tcards .bstrip .bsn{display:flex;align-items:center}.tcstk{position:relativ
 .hmup{flex:none;display:flex;flex-direction:column;gap:8px;width:var(--gw);--gw:calc((min(100vw,560px) - 48px)/2);scroll-snap-align:start}.hmup .tcha .btn{font-size:15px;min-height:42px;padding:0 6px}.hmup .tcha .btn.sec{width:42px}
 .hmshelf{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 18px;margin:0 -18px;padding:2px 18px 10px;scrollbar-width:none;--gw:112px}
 .hmsg{position:relative;flex:none;scroll-snap-align:start}.hmmore{position:absolute;right:4px;top:calc(var(--gw)*.23);width:32px;height:28px;padding:0;border:0;border-radius:2px;background:rgba(0,0,0,.6);color:var(--text);font-size:16px;cursor:pointer}
-.hmnews{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.hmnews{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
 .hmnew{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;min-height:84px;padding:12px 4px 10px;border:0;background:#141417;box-shadow:inset 0 0 0 1px var(--line);color:var(--text);font:inherit;text-align:center;cursor:pointer}.hmnew:active{background:#1f2026}
 .hmnew span{font-size:24px;line-height:1}.hmnew b{font:800 italic 14px/1.05 'BC',sans-serif;letter-spacing:.03em;text-transform:uppercase;text-wrap:balance}
 .hmdev{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-top:22px;padding-top:12px;border-top:1px solid var(--line);font:700 11px/1 'BC',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
