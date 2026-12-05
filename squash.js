@@ -31,7 +31,7 @@ function sqStars(m,preview){const W=S.w[m.sides[0][0]],L=S.w[m.sides[1][0]];if(!
 /* rateMatch hook: replace the score with the squash rating, keeping the rest of the result intact */
 function sqRate(m,res,ctx){const u=sqStars(m,ctx&&ctx.preview);const raw=STAR_BASE+u*STAR_PER;
  res.raw=raw;res.stars=clamp(Math.round(u*4)/4,.25,5);res.lo=clamp(Math.round((u-.5)*4)/4,.25,5);res.hi=clamp(Math.round(Math.min(SQ_CAP,u+.5)*4)/4,.25,5);res.sw=.5;res.risk=0;res.sparks=[];res.unknown=0;
- res.bd={base:raw,det:raw,parts:[['Squash',0]]};return res}
+ res.bd={base:raw,det:raw,parts:[['Squash',0]],sq:true,rw:'A squash is short and one-sided, so it tops out around 2½★: the winner\'s star power decides it.'};return res}
 function sqCost(L){return {pop:clamp((L.pop-35)*.08,.3,4),mor:L.pop>=70?12:L.pop>=50?7:4}}
 function sqGain(W,L){const base=L&&L.own?1+Math.max(0,L.pop-45)*.05:1.5;return base*sqMult(W.id)}
 /* before the bell: local talent who got signed (or hurt) in the meantime is swapped for another nobody */
