@@ -65,6 +65,8 @@ function typeFor(sides){const sz=sides.map(s=>s.length);if(sides.length<2||sz.so
  if(sides.length!==2||sz[0]!==sz[1])return null;return sz[0]===2?'tag':sz[0]===3?'trios':sz[0]===4?'eight':null}
 function needTxt(m){const sz=m.sides.map(s=>s.length);if(!sz[0])return 'Play a card to start it';if(sz.some(n=>!n))return 'Needs an opponent';
  if(m.sides.length===2&&sz[0]!==sz[1])return sz[0]<sz[1]?'Needs a partner on the left':'Needs a partner on the right';if(m.sides.length>4)return 'Too many corners';return 'Not a legal match yet'}
+/* v638: what the second promo slot is for */
+function pSecond(t){const P=PT[t]||{};return P.absent?'Who they call out':t==='vignette'?'Partner (optional)':t==='champ'?'Challenger (optional)':P.b==='req'?'Opponent':'Second (optional)'}
 function promoOk(p){return !!(p.a&&PT[p.type]&&(PT[p.type].b!=='req'||p.b))}
 
 /* ---------------- the card ---------------- */
@@ -187,7 +189,7 @@ function shapeOf(i,m){if(TC.sh[i])return TC.sh[i];if(m&&(m.type==='squash'||m.ty
 function shapeDims(k){const x=SHAPES.find(y=>y[0]===k)||SHAPES[0];return [x[2],x[3]]}
 function shapeNext(m,k){const [n,per]=shapeDims(k);/* v328: one whole team, then the next — no bouncing between sides */for(let j=0;j<n;j++){const sd=m.sides[j];if(!sd)return {t:'third'};if(sd.length<per)return sd.length?{t:'partner',i:j}:{t:'side',i:j}}return null}
 function defTarget(i,m){m=m||cur(i);const sl=card()[i];if(sl&&sl.k==='match'&&TC.sh[i])return shapeNext(m,TC.sh[i]);return defTarget0(i,m)}
-window.tcPType=function(k){const i=TC.act;if(i==null||locked()||!PT[k])return;const sl=card()[i];if(!sl||sl.k!=='promo')return;const m=clone(cur(i));m.type=k;commit(i,m);buzz();const sb=document.getElementById('tcsb'),st=sb?sb.scrollTop:0;render();const nb=document.getElementById('tcsb');if(nb)nb.scrollTop=st};
+window.tcPType=function(k){const i=TC.act;if(i==null||locked()||!PT[k])return;const sl=card()[i];if(!sl||sl.k!=='promo')return;const m=clone(cur(i));m.type=k;if(PT[k].b==='no')m.b='';/* v638: an Open Challenge is one wrestler */commit(i,m);buzz();const sb=document.getElementById('tcsb'),st=sb?sb.scrollTop:0;render();const nb=document.getElementById('tcsb');if(nb)nb.scrollTop=st};
 window.tcShape=function(k){const i=TC.act;if(i==null||locked())return;const sl=card()[i];if(!sl||sl.k!=='match')return;const [n,per]=shapeDims(k);
  const m=clone(cur(i));m.sides=m.sides.map(x=>x.filter(Boolean));
  if(m.type==='squash'&&k!=='squash'){m.sides=m.sides.map(x=>x.filter(id=>W_(id)&&W_(id).own==='p'));delete m.loc}/* local talent goes home */
@@ -223,7 +225,7 @@ let PHOLD=0;
 function play(i,id,tg,force){if(locked())return;const sl=card()[i];const w=W_(id);if(!sl||!w||!tableOk(sl))return;
  const m=clone(cur(i));
  if(idsOf(i,m).includes(id))return toast(`${w.name} is already in this ${sl.k==='promo'?'segment':'match'}.`);
- if(sl.k==='promo'){const k=tg&&tg.t==='b'?'b':!m.a?'a':'b';const other=k==='a'?m.b:m.a;
+ if(sl.k==='promo'){const k=PT[m.type]&&PT[m.type].b==='no'?'a':tg&&tg.t==='b'?'b':!m.a?'a':'b';const other=k==='a'?m.b:m.a;
   if(other&&promoPairBooked(other,id,i))return toast(`${w.name} and ${W_(other).name} already share a promo tonight.`);
   m[k]=id;if(k==='a'&&PT[m.type]&&PT[m.type].champ&&!isChamp(id))m.type='callout';
   commit(i,m);TC.sel=null;TC.confirm=null;if(k==='b'||!m.b)TC.mode=m.b?'x':'w';buzz();TC.dealt=1;if(PHOLD){PHOLD=2;return}render();land(i,id);return}
@@ -390,7 +392,7 @@ function slotHtml(i){const c=card(),sl=c[i];if(xoV(sl))return xoHtml(i);let act=
   return c};
  let mat='',many=false;const fld=fl&&sl.d.sides.length>4;/* a Rumble, ladder or gauntlet field: a spread of cards, no vs between each */
  if(promo){mat=(m.a?`<div class="tcside">${onC(m.a)}</div>`:act?`<div class="tcside">${drop({t:'a'},'On the mic')}</div>`:'')
-  +((m.b||(act&&m.a))?`<div class="tcvs">&amp;</div><div class="tcside">${m.b?onC(m.b):drop({t:'b'},PT[m.type]&&PT[m.type].b==='req'?'Opponent':'Second (optional)')}</div>`:'')}
+  +((m.b||(act&&m.a&&!(PT[m.type]&&PT[m.type].b==='no')))?`<div class="tcvs">${PT[m.type]&&PT[m.type].absent?'→':'&amp;'}</div><div class="tcside">${m.b?onC(m.b):drop({t:'b'},pSecond(m.type))}</div>`:'')}
  else if((act&&TC.open)||idsOf(i,m).length){
   if(idsOf(i,m).length>3||(TC.sh[i]&&shapeDims(TC.sh[i])[0]*shapeDims(TC.sh[i])[1]>3))many=true;const act0=act;act=act&&TC.open;
   mat=m.sides.map((s,j)=>{const ps=s.map(onC).join('');const em=!s.length&&(act||idsOf(i,m).length)?drop({t:'side',i:j},j===0?'Pick':'Opponent'):'';

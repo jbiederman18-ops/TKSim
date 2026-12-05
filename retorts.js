@@ -1,5 +1,5 @@
 /* Tony Khan Simulator — back-and-forth promos and the mic drop (v228).
-   In a two-person callout, champion's address, contract signing or sit-down interview, the other wrestler now fires
+   In a Promo Battle, or a two-person Championship Celebration, contract signing or sit-down interview, the other wrestler now fires
    back after your first call, and your next three options answer what they actually said.
 
    How a response is chosen (rtScene):
@@ -22,7 +22,7 @@
 const RT_W=.25;         /* the response beat's weight on heat and popularity against a normal call */
 const RT_SC=1.6;
 const RT_RS=.6;          /* v236: the response beat swings like any call (riskier = bigger either way), at 60% of a full call */        /* its swing on the promo score: +RT_SC×(1−odds) if it lands, −RT_SC×odds if it doesn't */
-const RT_TYPES=['callout','champ','contract','interview'];
+const RT_TYPES=['battle','champ','contract','interview'];
 const MD_SCORE=.3;
 /* v233: once a promo has a back-and-forth, the old random twist is an occasional extra instead of a third beat every time.
    When it's skipped, the response is the closing call and counts as a full call (so ratings and heat hold). Twists that
@@ -536,7 +536,7 @@ function rtScene(p,ctx,st,ai){if(!rtOn(p,ctx)||!st||!st.lastC)return null;
  st.tw=keep?tw:null;if(!keep){ctx.MYST=null;ctx.CD=null}st.rtFull=!keep;return {text:e.t,ch,rt:1,m:e.m,last:!keep}}
 
 /* ---------- the mic drop ---------- */
-function mdOk(p,ctx,st,sc){if(!p||!ctx||!ctx.A||!st||!sc||!sc.ch)return false;if(['turn','vignette'].includes(p.type))return false;
+function mdOk(p,ctx,st,sc){if(!p||!ctx||!ctx.A||!st||!sc||!sc.ch)return false;if(['turn','vignette','openc','callout'].includes(p.type))return false;
  if(sc.x||sc.myst||sc.cd||sc.hj||/\{X\}/.test(sc.text||'')||sc.ch.some(c=>c.drop))return false;
  const oks=st.oks||[];const need=sc.rt?1:st.rtDone?2:1;if(oks.length<need||!oks.every(Boolean))return false;
  if(!st.rtDone&&ctx.A.mic+(hasT(ctx.A,'mouth')?10:0)<68)return false;

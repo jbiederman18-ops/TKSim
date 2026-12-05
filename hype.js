@@ -37,7 +37,7 @@ if(typeof tixRev==='function'){hookStep('tixRev','hype.js',{around(t0,...args){l
 
 /* ---------------- display ---------------- */
 function card(compact){const P=np();if(!P||S.phase!=='season')return '';const v=hype('p');const [ic,wd]=word(v);const h=HY('p');const ann=announced('p',P);const goHome=P.w===S.week+1;const tonight=P.w===S.week;
- const tips=[];if(ann<ANN_MAX)tips.push(`Announce PPV matches with a <b>Contract Signing</b> or a <b>callout</b> (${ann}/${ANN_MAX} announced)`);if(goHome)tips.push('This is the <b>go-home show</b>: feature your PPV names and make it a strong one');
+ const tips=[];if(ann<ANN_MAX)tips.push(`Announce PPV matches with a <b>Contract Signing</b> or a challenge in a <b>Callout</b> (${ann}/${ANN_MAX} announced)`);if(goHome)tips.push('This is the <b>go-home show</b>: feature your PPV names and make it a strong one');
  const rows=(h.log||[]).slice(-3).reverse().map(x=>`<div class="row sb tiny"><span>${esc(x.t)}</span><b class="${x.d>=0?'good':'bad'}">${x.d>=0?'+':''}${x.d}</b></div>`).join('')+(ann?`<div class="row sb tiny"><span>${ann} match${ann>1?'es':''} announced</span><b class="good">+${ann*ANN}</b></div>`:'');
  return `<div class="card"><div class="row sb"><b>${ic} ${tonight?'Tonight':`Road to ${esc(P.n)}`}</b><span class="tg ${v>=60?'good':v<25?'bad':''}">${wd} · ${sell(v)}% sold</span></div>
   <div style="height:8px;border-radius:4px;background:var(--line,#333);overflow:hidden;margin:8px 0"><div data-hyv="${v}" style="height:100%;width:${v}%;background:var(--gold2,#e8c35a)"></div></div>

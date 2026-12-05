@@ -1,5 +1,5 @@
 /* Tony Khan Simulator — the promo exchange (v243).
-   A two-person Callout, Champion's Address, Contract Signing or Sit-Down Interview is now a real back-and-forth.
+   A Promo Battle, or a two-person Championship Celebration, Contract Signing or Sit-Down Interview, is a real back-and-forth.
    After the opening call the other wrestler answers, and you direct your wrestler like a producer in their earpiece:
    pick a tactic (go personal, get in their face, play to the crowd, stay cool, make it about the match, show respect)
    and the wrestler says it in their own voice — the line is written for what the other wrestler just said, and how
@@ -200,7 +200,7 @@ function exStart(p,ctx,st,ai){if(!rtOn(p,ctx)||!st||!st.lastC)return null;
  st.tw=keep?tw:null;if(!keep){ctx.MYST=null;ctx.CD=null}
  if(rtTier(ctx.B)!=='lo'&&Math.random()<EX_TP){st.ex.tUsed=1;return timeScene(ctx,st)}
  return tacScene(p,ctx,st,e,ai)}
-function rtOn(p,ctx){return !!(p&&p.b&&ctx&&ctx.A&&ctx.B&&['callout','champ','contract','interview'].includes(p.type)&&!inTeam(p.a,p.b))}
+function rtOn(p,ctx){return !!(p&&p.b&&ctx&&ctx.A&&ctx.B&&['battle','champ','contract','interview'].includes(p.type)&&!inTeam(p.a,p.b))}
 /* what comes after a call: another answer, a big line, the closer, or the twist in its place. {b:'r'|1, sc} or null when it's over */
 function exNext(p,ctx,st,ai){const x=st.ex;if(!x||x.closed||st.drop)return null;
  if(x.lastC&&x.lastC.ex==='mid'&&!x.timing){const c=x.lastC,ok=x.lastOk;

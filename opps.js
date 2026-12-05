@@ -38,8 +38,8 @@ window.oppChoose=function(i){try{const c=S&&S.crisis;const tg=c&&oppTag(c.k,i);
 window.oppBook=function(id){const o=oppList().find(x=>x.id===id);if(!o)return;try{closeModal()}catch(e){}if(typeof mpLocked==='function'&&mpLocked())return;
  const c=S.card.p;let i=c.findIndex(sl=>sl&&sl.k==='promo'&&!sl.d&&!sl.opt);if(i<0)i=c.findIndex(sl=>sl&&sl.k==='promo'&&!sl.d);
  if(i<0){go('book');return toast('Every promo slot is taken. Swap one out for this.')}
- const ids=[o.a,o.b].filter(Boolean);c[i].d={type:PT[o.pt]&&(PT[o.pt].b!=='req'||o.b)?o.pt:'callout',a:o.a,b:o.b||''};
- if(PT[c[i].d.type].b==='req'&&!c[i].d.b)c[i].d.type='callout';save();if(typeof tab!=='undefined'&&tab!=='book')go('book');else render();toast(`📺 Booked: ${oppNames(o)}. Change the promo type if you like.`)};
+ const ids=[o.a,o.b].filter(Boolean);c[i].d={type:PT[o.pt]&&(PT[o.pt].b!=='req'||o.b)?o.pt:o.b?'callout':'openc',a:o.a,b:PT[o.pt]&&PT[o.pt].b==='no'?'':o.b||''};
+ if(PT[c[i].d.type].b==='req'&&!c[i].d.b)c[i].d.type='openc';save();if(typeof tab!=='undefined'&&tab!=='book')go('book');else render();toast(`📺 Booked: ${oppNames(o)}. Change the promo type if you like.`)};
 
 /* when the promo airs, the answer plays out: the promo's stars decide any roll of the dice in it */
 window.oppSeg=function(b,p,st,notes){if(b!=='p'||!S.opps)return;oppOpen().forEach(o=>{if(o.done||o.due>AW()||!oppHit(o,p))return;const C=CRISES[o.k];if(!C||!C.ch[o.ci])return;
