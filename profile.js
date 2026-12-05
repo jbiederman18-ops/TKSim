@@ -61,8 +61,8 @@ function now(w,id){if(!mine(w))return '';const v=sta(w);const [sw,sc]=staWord(v)
 
 function crowd(w){if(typeof fgOf!=='function')return '';const g=fgOf(w);const want=typeof FB_WANT!=='undefined'?FB_WANT:{};
  const fav=favKnown(w)&&favOf(w)&&STIPS[favOf(w)];
- const body=g[0]==='und'?row(fgTag(w),'Still finding one','muted'):g.map(k=>`<div class="pf-row pf-cr"><span class="fgw">${fgLbl(k)}</span><div class="pf-s">Want ${esc(want[k]||'')}</div></div>`).join('');
- return sec('Their crowd',body+(fav?row('🎯 Natural in',esc(fav.n),'gold'):''))}
+ const body=g[0]==='und'?row(fgTag(w),'Still finding one','muted'):g.map(k=>`<div class="pf-row pf-cr"><span class="fgw">${fgLbl(k,typeof FG_S!=='undefined'?FG_S[k]:null)}</span><div class="pf-s">Draws the ${esc(FG_N[k])}, who want ${esc(want[k]||'')}</div></div>`).join('');
+ return sec('Style',body+(fav?row('🎯 Natural in',esc(fav.n),'gold'):''))}
 
 function feuds(w,id){const l=Object.entries(S.heat||{}).filter(([k,h])=>h>=1&&k.split('|').includes(id)).sort((a,b)=>b[1]-a[1]).slice(0,4);if(!l.length)return '';
  return sec('Feuds',l.map(([k,h])=>{const o=S.w[k.split('|').find(x=>x!==id)];if(!o)return '';const fi=typeof feudInfo==='function'&&w.own==='p'&&o.own==='p'&&feudInfo(id,o.id);

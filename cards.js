@@ -189,6 +189,19 @@ function shapeOf(i,m){if(TC.sh[i])return TC.sh[i];if(m&&(m.type==='squash'||m.ty
 function shapeDims(k){const x=SHAPES.find(y=>y[0]===k)||SHAPES[0];return [x[2],x[3]]}
 function shapeNext(m,k){const [n,per]=shapeDims(k);/* v328: one whole team, then the next — no bouncing between sides */for(let j=0;j<n;j++){const sd=m.sides[j];if(!sd)return {t:'third'};if(sd.length<per)return sd.length?{t:'partner',i:j}:{t:'side',i:j}}return null}
 function defTarget(i,m){m=m||cur(i);const sl=card()[i];if(sl&&sl.k==='match'&&TC.sh[i])return shapeNext(m,TC.sh[i]);return defTarget0(i,m)}
+/* v642: Meat Madness — one tap books every available Beefy wrestler on your roster into one match (biggest names first):
+   3 a triple threat, 4–5 a four-way, 6–7 a trios match, 8+ an 8-man tag. Three or more wrestlers, all Beefy, is a Meat Madness. */
+function meatPool(i){try{const used=bookedFor(i),full=fullIn('p',i);return ownList('p').filter(w=>!w.inj&&!used.has(w.id)&&!full.has(w.id)&&typeof fgOf==='function'&&fgOf(w).includes('beef')).sort((a,b)=>b.pop-a.pop)}catch(e){return []}}
+function isMeat(m){try{const ids=m&&Array.isArray(m.sides)?m.sides.flat().filter(Boolean):[];return ids.length>=3&&ids.every(id=>W_(id)&&fgOf(W_(id)).includes('beef'))}catch(e){return false}}
+window.isMeat=isMeat;
+window.tcMeat=function(){const i=TC.act;if(i==null||locked())return;const sl=card()[i];if(!sl||sl.k!=='match')return;
+ const here=idsOf(i,cur(i)).filter(id=>W_(id)&&fgOf(W_(id)).includes('beef'));const pool=[...new Set(here.concat(meatPool(i).map(w=>w.id)))];const n=pool.length;
+ if(n<3)return toast('A Meat Madness needs three Beefy wrestlers who are free tonight.');
+ const k=n>=8?'eight':n>=6?'trios':n>=4?'four':'triple';const [ns,per]=shapeDims(k);const ids=pool.slice(0,ns*per);
+ const m=clone(cur(i));if(m.type==='squash'||m.type==='open'){m.type='singles';delete m.open;delete m.loc}
+ m.sides=Array.from({length:ns},(_,j)=>per===1?[ids[j]]:ids.filter((_,x)=>x%ns===j));delete m.ri;delete m.pin;if(m.winner==null||m.winner>=ns)m.winner=0;
+ TC.sh[i]=k;commit(i,m);TC.tg=null;TC.rep=null;TC.dealt=0;buzz();const sb=document.getElementById('tcsb'),st=sb?sb.scrollTop:0;render();const nb=document.getElementById('tcsb');if(nb)nb.scrollTop=st;center(i);
+ toast(`Meat Madness: ${ids.length} Beefy wrestlers in one match.`)};
 window.tcPType=function(k){const i=TC.act;if(i==null||locked()||!PT[k])return;const sl=card()[i];if(!sl||sl.k!=='promo')return;const m=clone(cur(i));m.type=k;if(PT[k].b==='no')m.b='';/* v638: an Open Challenge is one wrestler */commit(i,m);buzz();const sb=document.getElementById('tcsb'),st=sb?sb.scrollTop:0;render();const nb=document.getElementById('tcsb');if(nb)nb.scrollTop=st};
 window.tcShape=function(k){const i=TC.act;if(i==null||locked())return;const sl=card()[i];if(!sl||sl.k!=='match')return;const [n,per]=shapeDims(k);
  const m=clone(cur(i));m.sides=m.sides.map(x=>x.filter(Boolean));
@@ -378,12 +391,12 @@ function tcPipLine(d,sh){try{if(!d||typeof mdOf!=='function'||typeof segH!=='fun
  const x=mdOf(d,sh);if(!x||x.sq||!x.p)return '';const st=stipKey(d),S0=STIPS[st];
  let cost='';if(st!=='std'&&S0){const bits=[];const pr=stipPrice(st,'p');if(pr>0)bits.push(money(pr));if(pr>0&&typeof bgCommit==='function'&&bgCommit(d,'p')){const a=bgAdvEst('p');if(a>0)bits.push(`🏦 Network fronts up to ${money(a)}`)}if((S0.f||0)>=10)bits.push('Very tiring');else if((S0.f||0)>=4)bits.push('Tiring');if((S0.inj||1)>=1.25)bits.push('Injury risk');if(bits.length)cost=`<span class="tcpc">${esc(bits.join(' · '))}</span>`}
  const why=tcPipWhy(d,sh,x);const W=(k,i)=>why[i]?`<em class="tcpw ${why[i][2]||''}">${esc(why[i][0])}${why[i][1]?`<small>${esc(why[i][1])}</small>`:''}</em>`:'';
- return `${typeof pairPlate==='function'?pairPlate(d):''}<div class="tcpl" aria-label="How the match reads"><span>Basics${segH(x.p.basics)}${W('b',0)}</span><span>Story${segH(x.p.story)}${W('s',1)}</span><span>Spectacle${segH(x.p.big)}${W('n',2)}</span>${cost}</div>`}catch(e){return ''}}
+ return `${typeof pairPlate==='function'?pairPlate(d):''}<div class="tcpl" aria-label="How the match reads"><span>Basics${segH(x.p.basics)}${W('b',0)}</span><span>Story${segH(x.p.story)}${W('s',1)}</span><span>Spectacle${segH(x.p.big)}${W('n',2)}</span><span>Star power${segH(x.p.star)}${W('p',3)}</span>${cost}</div>`}catch(e){return ''}}
 /* v641: one word under each part — what's carrying it (or missing): the crowd pairing, the feud, the spectacle */
 function tcPipWhy(d,sh,x){const out=[];
  /* Basics: the best pairing across the ring */
  try{let best=null;for(let i=0;i<d.sides.length;i++)for(let j=i+1;j<d.sides.length;j++)for(const a of d.sides[i])for(const b of d.sides[j]){const A=W_(a),B=W_(b);if(!A||!B||typeof grpVal!=='function')continue;const g=grpVal(A,B);const v=g.base<0?(g.by?g.v:g.base):g.v;if(!best||v>best.v)best={v,A,B,br:g.base<0&&g.by}}
-  if(best){const n=w=>(typeof FG_N!=='undefined'&&FG_N[fgOf(w)[0]])||'';const lab=best.br?['Clash, bridged','w']:best.v>=6?['Dream pairing','g2']:best.v>=4?['Clicks','g1']:best.v>=0?['Fine','']:['Clash','bd'];
+  if(best){const n=w=>(typeof FG_S!=='undefined'&&FG_S[fgOf(w)[0]])||'';const lab=best.br?['Clash, bridged','w']:best.v>=6?['Dream pairing','g2']:best.v>=4?['Clicks','g1']:best.v>=0?['Fine','']:['Clash','bd'];
    out[0]=[lab[0],`${n(best.A)} × ${n(best.B)}`,lab[1]]}}catch(e){}
  /* Story: the hottest feud in the ring, else the title or a promise */
  const fi=x.fi;const extra=d.title&&S.titles[d.title]?'Title on the line':promiseOf(d)?'A promised match':'';
@@ -391,6 +404,8 @@ function tcPipWhy(d,sh,x){const out=[];
  else out[1]=extra?[extra,fi?`🔥 ${Math.round(fi.h)}`:'No feud','g1']:['No feud',fi?`🔥 ${Math.round(fi.h)}`:'',''];
  /* Spectacle: what's adding to it, else the stipulation that would suit them */
  const ex=x.ex||[];out[2]=ex.length?[ex[0],ex.slice(1).join(' · '),'g1']:['Nothing extra',x.sug?`${x.sug} would suit them`:'',''];
+ /* v642: Star power: how much it draws the Casuals, and who's drawing them */
+ try{const sw=starW(d.sides.flat().map(id=>W_(id)).filter(Boolean));const p=x.p.star;out[3]=[sw[0],sw[1],p>=4?'g2':p>=3?'g1':'']}catch(e){}
  return out}
 function slotHtml(i){const c=card(),sl=c[i];if(xoV(sl))return xoHtml(i);let act=i===TC.act&&!locked();const m=cur(i);const promo=sl.k==='promo';
  const ml=promo?null:(()=>{try{return mLab(c,i)}catch(e){return {}}})();const main=ml&&ml.main,opt=!!sl.opt;
@@ -464,12 +479,12 @@ function xoCards(i,m,tg){const side=(tg&&tg.t)||'a';const A=W_(m.a);
  const used=usedIn('p',i);return ownList('p').filter(w=>!w.inj&&!used.has(w.id)&&(TC.f==='all'||TC.f==='fit'||(TC.f==='ch'?isChamp(w.id):w.al===TC.f))&&tcFgOk(w)).sort((a,b)=>b.pop-a.pop).map(w=>({w,r:isChamp(w.id)?['Champion','gold',0]:w.pop>=85?['Top star','',0]:null}))}
 /* v407: filter the sheet by crowd — one symbol chip per fan group (plus ? for undiscovered). Works alongside Champions /
    Faces / Heels, and only for the slot it was set on: open another slot and everyone's back. */
-const TC_FG=['cas','tech','blood','flip','chaos','und'];
+const TC_FG=['tech','blood','flip','chaos','beef','und'];
 function tcFgOn(){return TC.fg&&TC.fgAt===TC.act?TC.fg:null}
 function tcGnOn(){return TC.gn&&TC.gnAt===TC.act?TC.gn:null}
 function tcFgOk(w){const g=tcFgOn(),gn=tcGnOn();return (!gn||w.g===gn)&&(!g||typeof fgOf!=='function'||fgOf(w).includes(g))}
 window.tcGn=function(g){TC.gn=tcGnOn()===g?null:g;TC.gnAt=TC.act;TC.mode='w';TC.dealt=1;paint();const b=document.getElementById('tcsb');if(b)b.scrollTop=0};
-function tcFgRow(){if(typeof fgIc!=='function')return '';const g0=tcFgOn(),gn=tcGnOn();return `<div class="tcsc tcfgr"><button class="chip ${gn==='M'?'on':''}" onclick="tcGn('M')" aria-pressed="${gn==='M'?'true':'false'}">Men</button><button class="chip ${gn==='F'?'on':''}" onclick="tcGn('F')" aria-pressed="${gn==='F'?'true':'false'}">Women</button>${TC_FG.map(g=>`<button class="chip fgc ${g0===g?'on':''}" onclick="tcFg('${g}')" title="${FG_N[g]}" aria-label="${FG_N[g]} only" aria-pressed="${g0===g?'true':'false'}"><span class="fg-${g}">${fgIc(g)}</span></button>`).join('')}</div>`}
+function tcFgRow(){if(typeof fgIc!=='function')return '';const g0=tcFgOn(),gn=tcGnOn();return `<div class="tcsc tcfgr"><button class="chip ${gn==='M'?'on':''}" onclick="tcGn('M')" aria-pressed="${gn==='M'?'true':'false'}">Men</button><button class="chip ${gn==='F'?'on':''}" onclick="tcGn('F')" aria-pressed="${gn==='F'?'true':'false'}">Women</button>${TC_FG.map(g=>`<button class="chip fgc ${g0===g?'on':''}" onclick="tcFg('${g}')" title="${FG_S[g]}" aria-label="${FG_S[g]} only" aria-pressed="${g0===g?'true':'false'}"><span class="fg-${g}">${fgIc(g)}</span></button>`).join('')}</div>`}
 window.tcFg=function(g){TC.fg=tcFgOn()===g?null:g;TC.fgAt=TC.act;TC.mode='w';TC.dealt=1;paint();const b=document.getElementById('tcsb');if(b)b.scrollTop=0};
 function sheetCards(i,m,tg){const sl=card()[i];const promo=sl.k==='promo';if(sl.k==='xo')return xoCards(i,m,tg);const anchor=sheetAnchor(i,m,tg);const tt=tg&&tg.t;
  /* v314: wrestlers already booked tonight drop out of the list into an "Already booked" dropdown
@@ -500,7 +515,7 @@ function dockHtml(){const i=TC.act;const sl=card()[i];if(!sl||!TC.open){TC.shown
   const lt=m.type==='squash'&&tg&&tg.t==='side'&&tg.i===1&&!TC.rep?`<div class="tcsf"><button class="btn sec" data-tcx="l:1">🧑‍🔧 Use local enhancement talent — costs nothing</button></div>`:'';
   if(!l.length)body=lt+`<div class="tcempty">Nobody fits that filter tonight.</div>`;
   else if(!xo){const mu=l.filter(x=>!x.bk&&x.r&&x.r[1]==='must'),rest=l.filter(x=>!x.bk&&!(x.r&&x.r[1]==='must')),bk=l.filter(x=>x.bk);let n=0;
-   const RL={fit:'Your roster',ch:'Champions',f:'Faces',h:'Heels'}[TC.f]||'Your roster';const fgL=(tcGnOn()?' · '+(tcGnOn()==='M'?'Men':'Women'):'')+(tcFgOn()?' · '+FG_N[tcFgOn()]:'');
+   const RL={fit:'Your roster',ch:'Champions',f:'Faces',h:'Heels'}[TC.f]||'Your roster';const fgL=(tcGnOn()?' · '+(tcGnOn()==='M'?'Men':'Women'):'')+(tcFgOn()?' · '+FG_S[tcFgOn()]:'');
    body=lt+`<div class="tcgrid">${mu.length?`<div class="tcwhy">Needs you tonight</div>${mu.map(x=>pc(x,n++)).join('')}`:''}${rest.length?`<div class="tcwhy">${RL}${fgL} · best fit first</div>${rest.map(x=>pc(x,n++)).join('')}`:''}${bk.length?`<button class="tcwhy tcab ${TC.ab?'on':''}" onclick="tcAb()" aria-expanded="${TC.ab?'true':'false'}">Already booked tonight · ${bk.length} ${TC.ab?'▴':'▾'}</button>${TC.ab?bk.map(x=>pc(x,n++)).join(''):''}`:''}</div>`}
   else{let n=0;body=lt+`<div class="tcgrid">${l.map(x=>pc(x,n++)).join('')}</div>`}}
  const fc=xo?[['fit','Best fit'],['ch','Champions'],['f','Faces'],['h','Heels'],['all','All']]:[['fit','Everyone'],['ch','Champions'],['f','Faces'],['h','Heels']];
@@ -509,7 +524,7 @@ function dockHtml(){const i=TC.act;const sl=card()[i];if(!sl||!TC.open){TC.shown
  const tT=sl.d&&(titleEts(sl.d).length||sl.d.title)?[['t','Title']]:[];
  const tabL=TC.rep||promo||xo?null:tr?[['w','Bracket'],['x','Stipulation']].concat(tT,[['f','Finish']],sl.d.tour.k==='c2'?[]:[['r','Run-in']]):fl?[['w','Entrants'],['v','Result'],['r','Run-in']]:!sl.d?null:sl.d.type==='squash'?[['w','Wrestlers']].concat(tT.length||sl.d.sides.flat().some(id=>id&&isChamp(id))?[['t','Title']]:[]):sl.d.type==='open'?[['w','Wrestlers'],['x','Stipulation']].concat(tT):[['w','Wrestlers'],['x','Stipulation'],['t','Title'],['f','Finish'],['r','Run-in']];
  const tabs=tabL?tabL.map(([v,n])=>`<button class="tctab ${TC.mode===v?'on':''}" onclick="tcMode('${v}')">${n}</button>`).join(''):'';
- const pA=promo&&m.a?W_(m.a):null;const shc=xo?`<div class="tcshc tcshp">${[['a','Yours',m.a],['b',nameOf('ai')+'’s',m.b]].map(([k,n,id])=>`<button class="chip ${tg&&tg.t===k?'on':''}" onclick="tcXo('${k}')">${esc(n)}${id&&W_(id)?' · '+esc(ln(W_(id))):''}</button>`).join('')}</div>`:sp?'':promo&&!TC.rep?`<div class="tcshc tcshp">${Object.entries(PT).filter(([k,t])=>!t.champ||!pA||isChamp(pA.id)).map(([k,t])=>`<button class="chip ${m.type===k?'on':''}" onclick="tcPType('${k}')">${esc(t.n)}</button>`).join('')}</div>`:!promo&&!TC.rep?`<div class="tcshc tcshp">${SHAPES.map(([k,n])=>`<button class="chip ${shapeOf(i,m)===k?'on':''}" onclick="tcShape('${k}')">${n}</button>`).join('')}</div>`:'';
+ const pA=promo&&m.a?W_(m.a):null;const shc=xo?`<div class="tcshc tcshp">${[['a','Yours',m.a],['b',nameOf('ai')+'’s',m.b]].map(([k,n,id])=>`<button class="chip ${tg&&tg.t===k?'on':''}" onclick="tcXo('${k}')">${esc(n)}${id&&W_(id)?' · '+esc(ln(W_(id))):''}</button>`).join('')}</div>`:sp?'':promo&&!TC.rep?`<div class="tcshc tcshp">${Object.entries(PT).filter(([k,t])=>!t.champ||!pA||isChamp(pA.id)).map(([k,t])=>`<button class="chip ${m.type===k?'on':''}" onclick="tcPType('${k}')">${esc(t.n)}</button>`).join('')}</div>`:!promo&&!TC.rep?`<div class="tcshc tcshp">${SHAPES.map(([k,n])=>`<button class="chip ${shapeOf(i,m)===k?'on':''}" onclick="tcShape('${k}')">${n}</button>`).join('')}${meatPool(i).length>=3?`<button class="chip tcmeat ${isMeat(m)?'on':''}" onclick="tcMeat()"><span class="fg-beef">${typeof fgIc==='function'?fgIc('beef'):''}</span>Meat Madness</button>`:''}</div>`:'';
  const tch=false&&!TC.rep&&TC.mode==='w'&&tl.length>1&&!defTarget(i,m)?`<div class="tcshc">${tl.map((x,j)=>`<button class="chip ${tg&&x.t===tg.t&&x.i===tg.i?'on':''}" onclick="tcTg(${j})">${x.t==='partner'?`+ Partner · ${esc(ln(W_(m.sides[x.i][0])))}`:x.t==='third'?'+ Third corner':x.t==='side'?(x.i?'Right side':'Left side'):'Second'}</button>`).join('')}</div>`:'';
  const cf=TC.confirm&&W_(TC.confirm.id)?`<div class="tccf"><span>${esc(W_(TC.confirm.id).name)} is already in a match tonight. A second match costs ${DD_FAT}× the stamina.</span><button class="mini" onclick="tcNo()">No</button><button class="mini on" onclick="tcYes()">Book twice</button></div>`:'';
  const foot=TC.rep&&W_(TC.rep)?`<div class="tcsf">${fl?`<button class="btn sec" onclick="tcRepX()">Keep ${esc(ln(W_(TC.rep)))}</button>`:`<button class="btn sec" onclick="tcBack()">Send back</button>`}<button class="btn sec" onclick="showW('${TC.rep}')">Details</button></div>`:xo&&sl.d?`<div class="tcsf"><button class="btn sec" onclick="tcXoClear()">Call it off</button></div>`:'';
@@ -952,7 +967,8 @@ html.tcards .tkc{--w:92px;position:relative;flex:none;width:var(--w);aspect-rati
 @keyframes tcpulse{50%{background:rgba(242,193,78,.15)}}
 .tcs .tcmods{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 /* v641: the quality read — right under the wrestlers, in a box of its own, each part with what's carrying it */
-.tcs .tcpl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 10px;margin-top:12px;padding:10px 11px;background:#0c0c0e;box-shadow:inset 0 0 0 1px var(--line);font:800 italic 13px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#e9e9ea}.tcs .tcpl>span{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}.tcs .tcpl .pipm i{width:15px;height:7px;transition:none}
+.tcmeat .fg-beef .fgi{width:14px;height:14px;margin:-2px 4px 0 0;vertical-align:middle}
+.tcs .tcpl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px;margin-top:12px;padding:10px 11px;background:#0c0c0e;box-shadow:inset 0 0 0 1px var(--line);font:800 italic 13px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#e9e9ea}.tcs .tcpl>span{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}.tcs .tcpl .pipm i{width:12px;height:7px;transition:none}
 .tcs .tcpw{display:block;font:700 normal 13px/1.2 'Barlow',sans-serif;letter-spacing:0;text-transform:none;color:var(--mut);overflow-wrap:anywhere}.tcs .tcpw small{display:block;margin-top:2px;font-size:11.5px;font-weight:500;color:var(--mut)}
 .tcs .tcpw.g2{color:var(--good)}.tcs .tcpw.g1{color:#cfe8d8}.tcs .tcpw.w{color:var(--gold2)}.tcs .tcpw.bd{color:#ff6b61}.tcs .tcpl .tcpc{grid-column:1/-1;flex-direction:row;color:var(--gold2);letter-spacing:.04em}
 button.tcm{border:0;margin:0;cursor:pointer;color:inherit;touch-action:manipulation}

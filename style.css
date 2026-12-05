@@ -1405,4 +1405,4 @@ html.lk-hy .bdl.bdl0{margin-top:2px}
 html.lk-hy .bdv{font-weight:800;text-align:right;color:#d8d4ca;white-space:nowrap}
 html.lk-hy .bdv.up{color:var(--good)}html.lk-hy .bdv.dn{color:var(--bad)}
 html.lk-hy .bdtip{margin:6px 0 0 52px;font-size:12px;line-height:1.35;color:var(--gold);}
-html.lk-hy .mpip.m3{grid-template-columns:repeat(3,minmax(0,1fr))}
+html.lk-hy .mpip.m3{grid-template-columns:repeat(3,minmax(0,1fr))}html.lk-hy .mpip.m4{grid-template-columns:repeat(4,minmax(0,1fr))}

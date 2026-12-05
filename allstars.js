@@ -257,31 +257,31 @@ Hiromu Takahashi|M|fl|h|90|82|72
 KENTA|M|br|h|88|70|70
 Brie Bella|F|te|f|65|58|70`;
 /* fan group per wrestler (FG_RAW format) */
-const AS_FG=`Hulk Hogan|cas
+const AS_FG=`Hulk Hogan|beef
 Stone Cold Steve Austin|blood
-The Rock|cas
-John Cena|cas
-Roman Reigns|cas
-Cody Rhodes|cas
+The Rock|chaos
+John Cena|beef
+Roman Reigns|beef
+Cody Rhodes|tech
 The Undertaker|blood
 Ric Flair|tech
-Brock Lesnar|blood
-Sting|cas
+Brock Lesnar|beef
+Sting|blood
 Randy Savage|chaos
-Andre the Giant|cas
-Goldberg|cas
+Andre the Giant|beef
+Goldberg|beef
 Shawn Michaels|flip,tech
 CM Punk|tech,chaos
 MJF|chaos
 Bret Hart|tech
 Triple H|tech
-Ultimate Warrior|cas
+Ultimate Warrior|beef
 Becky Lynch|blood
 Seth Rollins|tech
 Randy Orton|tech
 Rhea Ripley|blood
 Will Ospreay|flip,tech
-Trish Stratus|cas
+Trish Stratus|flip
 Kurt Angle|tech
 Chris Jericho|chaos
 Jon Moxley|blood
@@ -293,84 +293,84 @@ Eddie Guerrero|chaos,tech
 Rey Mysterio|flip
 Mick Foley|blood
 Edge|blood
-Batista|cas
+Batista|beef
 Jeff Hardy|flip
-Dusty Rhodes|cas
+Dusty Rhodes|blood
 Sami Zayn|tech
-Kevin Nash|cas
+Kevin Nash|beef
 Scott Hall|chaos
 Roddy Piper|chaos
 Rob Van Dam|flip
 Bray Wyatt|chaos
 Swerve Strickland|flip
-Mercedes Moné|cas
+Mercedes Moné|tech
 Charlotte Flair|tech
 Bianca Belair|tech
 Toni Storm|chaos
-Booker T|cas
-Diamond Dallas Page|cas
-Big Show|blood
-Kane|blood
+Booker T|flip
+Diamond Dallas Page|chaos
+Big Show|beef
+Kane|beef
 Ted DiBiase|tech
 Jake Roberts|chaos
 Ricky Steamboat|tech
-Drew McIntyre|blood
+Drew McIntyre|beef
 Kevin Owens|chaos
-Samoa Joe|tech
-Big E|cas
-Jey Uso|cas
+Samoa Joe|beef
+Big E|beef
+Jey Uso|flip
 Gunther|tech
 Liv Morgan|chaos
 Shinsuke Nakamura|tech
 Finn Bálor|tech
 AJ Lee|chaos
-Chyna|blood
+Chyna|beef
 Lita|flip
 Owen Hart|tech
 Curt Hennig|tech
 Rick Rude|chaos
-Vader|blood
-Scott Steiner|blood
+Vader|beef
+Scott Steiner|beef
 Rick Steiner|blood
 Arn Anderson|tech
 Tully Blanchard|tech
 Barry Windham|tech
 Magnum T.A.|blood
-Ron Simmons|blood
+Ron Simmons|beef
 Terry Funk|blood
-Davey Boy Smith|blood
-Bam Bam Bigelow|blood
-Junkyard Dog|cas
+Davey Boy Smith|beef
+Bam Bam Bigelow|beef
+Junkyard Dog|beef
 Paul Orndorff|blood
 Bob Backlund|tech
 Harley Race|blood
 Greg Valentine|tech
 Tito Santana|tech
-Hacksaw Jim Duggan|cas
+Hacksaw Jim Duggan|beef
 Sgt. Slaughter|chaos
 Iron Sheik|chaos
-King Kong Bundy|blood
+King Kong Bundy|beef
 Honky Tonk Man|chaos
 Ricky Morton|flip
 Robert Gibson|tech
 Bobby Eaton|tech
-Road Warrior Hawk|blood
-Road Warrior Animal|blood
-Nikita Koloff|blood
-Kerry Von Erich|cas
-Ax|blood
-Smash|blood
+Road Warrior Hawk|beef
+Road Warrior Animal|beef
+Nikita Koloff|beef
+Kerry Von Erich|beef
+Ax|beef
+Smash|beef
 Rick Martel|tech
 Jim Neidhart|blood
 Marty Jannetty|flip
-Sid|blood
-Yokozuna|blood
+Sid|beef
+Yokozuna|beef
 Great Muta|chaos
 Brian Pillman|chaos
 X-Pac|flip
 Goldust|chaos
 Ken Shamrock|blood
-Mark Henry|blood
+Mark Henry|beef
 Road Dogg|chaos
 Billy Gunn|chaos
 Christian|chaos
@@ -391,8 +391,8 @@ Rhyno|blood
 Masato Tanaka|blood
 JBL|chaos
 William Regal|tech
-Umaga|blood
-Bobby Lashley|cas
+Umaga|beef
+Bobby Lashley|beef
 John Morrison|flip
 The Miz|chaos
 Dolph Ziggler|tech
@@ -400,18 +400,18 @@ Kofi Kingston|flip
 Xavier Woods|chaos
 Sheamus|blood
 Claudio Castagnoli|tech
-Braun Strowman|blood
+Braun Strowman|beef
 Ricochet|flip
 Johnny Gargano|tech
 Tommaso Ciampa|blood
 Adam Cole|chaos
-Jimmy Uso|cas
+Jimmy Uso|flip
 Matt Jackson|flip
 Nick Jackson|flip
 Dax Harwood|tech
 Cash Wheeler|tech
 Darby Allin|flip,blood
-Orange Cassidy|cas
+Orange Cassidy|chaos
 Eddie Kingston|blood
 Konosuke Takeshita|tech
 Kazuchika Okada|tech
@@ -419,9 +419,9 @@ Malakai Black|chaos
 Rey Fénix|flip
 PAC|flip
 Penta|flip
-LA Knight|cas
-Bron Breakker|chaos
-Jacob Fatu|blood
+LA Knight|chaos
+Bron Breakker|beef
+Jacob Fatu|beef
 Logan Paul|chaos
 Dominik Mysterio|chaos
 Christopher Daniels|chaos
@@ -431,30 +431,30 @@ Bobby Roode|tech
 James Storm|blood
 Alex Shelley|tech
 Chris Sabin|flip
-Rikishi|cas
-Wendi Richter|cas
+Rikishi|beef
+Wendi Richter|tech
 Sensational Sherri|chaos
 Alundra Blayze|tech
 Bull Nakano|blood
 Luna Vachon|chaos
-Sable|cas
+Sable|chaos
 Ivory|chaos
 Jacqueline|blood
 Jazz|blood
-Torrie Wilson|cas
-Stacy Keibler|cas
+Torrie Wilson|chaos
+Stacy Keibler|chaos
 Molly Holly|tech
 Victoria|blood
 Gail Kim|tech
-Awesome Kong|blood
-Mickie James|cas
+Awesome Kong|beef
+Mickie James|tech
 Melina|chaos
-Beth Phoenix|blood
+Beth Phoenix|beef
 Michelle McCool|chaos
 Natalya|tech
-Candice Michelle|cas
-Eve Torres|cas
-Nikki Bella|cas
+Candice Michelle|chaos
+Eve Torres|tech
+Nikki Bella|beef
 Paige|chaos
 Bayley|tech
 Asuka|tech
@@ -464,17 +464,17 @@ Kairi Sane|flip
 Ronda Rousey|tech
 Naomi|flip
 Tiffany Stratton|flip
-Jade Cargill|cas
+Jade Cargill|beef
 Roxanne Perez|tech
 Stephanie Vaquer|flip
 Taya Valkyrie|chaos
 Athena|blood
-Kelly Kelly|cas
+Kelly Kelly|flip
 Lyra Valkyria|tech
-Antonio Inoki|cas
+Antonio Inoki|tech
 Jumbo Tsuruta|tech
 Genichiro Tenryu|tech
-Riki Choshu|cas
+Riki Choshu|blood
 Tatsumi Fujinami|tech
 Tiger Mask|flip
 Mitsuharu Misawa|tech
@@ -485,13 +485,13 @@ Jushin Thunder Liger|flip,tech
 Shinya Hashimoto|blood
 Masahiro Chono|chaos
 Atsushi Onita|blood
-Hiroshi Tanahashi|cas
+Hiroshi Tanahashi|flip
 Tetsuya Naito|chaos
 Kota Ibushi|flip
 Jun Akiyama|tech
 Minoru Suzuki|blood
-Chigusa Nagayo|cas
-Lioness Asuka|cas
+Chigusa Nagayo|blood
+Lioness Asuka|beef
 Manami Toyota|flip,tech
 Aja Kong|blood
 Akira Hokuto|blood
@@ -505,10 +505,10 @@ Dynamite Kansai|tech
 Mayumi Ozaki|chaos
 Megumi Kudo|blood
 Lady Apache|chaos
-Miss Elizabeth|cas
+Miss Elizabeth|chaos
 Hiromu Takahashi|flip
 KENTA|tech
-Brie Bella|cas`;
+Brie Bella|tech`;
 /* starting trait (TR_START_FIX format) */
 const AS_TR=`Hulk Hogan|show
 Stone Cold Steve Austin|hard

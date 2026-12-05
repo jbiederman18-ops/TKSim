@@ -9,7 +9,8 @@ H:{cas:['Big Mike from Tulsa','Tommy, age 11','A dad in Scranton','Caller from B
  tech:['Gerald, tape trader, Dayton','Newsletter subscriber, Portland','Marty from the dirt sheets','A guy with 400 Japan tapes','Phil, calling collect','Caller who “has notes”','Dennis, Coliseum Video collector','A college kid with a VCR'],
  blood:['Caller from the bingo hall','Skull from South Philly','Some guy screaming in a bar','Unknown caller, Jersey','Razor Ray, Allentown','Caller with no shirt on','A guy named Tank'],
  flip:['Danny from Tijuana','A kid with a backyard ring','Caller with a lucha mask on','Ricky, Cruiserweight fan','Two teens on a cordless phone','Hector, calling from the trampoline'],
- chaos:['Caller from the parking lot','A guy with an nWo shirt','Vince from Stamford (not that one)','Caller who wants a swerve','Bubba, Crash TV fan','Mystery caller, line cut out']},
+ chaos:['Caller from the parking lot','A guy with an nWo shirt','Vince from Stamford (not that one)','Caller who wants a swerve','Bubba, Crash TV fan','Mystery caller, line cut out'],
+ beef:['Big Earl, Amarillo','A guy calling from Gold’s Gym','Moose, bench-press champ of Ohio','Caller eating a whole chicken','Two linemen from the high school','Hank, truck stop in Joplin']},
 P:{
 /* v606: the hotline rewritten to the depth of XR_POSTS (same banks, same [tags] and tokens), every crowd's voice pushed as far
    as the timeline's, in 1-900 call-in form: casuals are excited kids and dads with a VCR (they keep their capitals);
@@ -274,7 +275,27 @@ chaos:{
  swM:["{OT} had {OM}. That was the mess I wanted.","Watched {OM} on {OT}. Pure chaos.","[ri] {OM} on {OT} had {X} running in. Had to watch."],
  swin:["Left {OT}. Too clean over there.","{OT} was so predictable. Came here."],
  swinI:["Nothing happened on {OT}. Nothing. Switched.","{OT} was all clean finishes. Came here for chaos."],
- swinM:["Left {OT} for {M}. Chaos over here. Good.","Came over from {OT} for {M}. Worth it."]}},
+ swinM:["Left {OT} for {M}. Chaos over here. Good.","Came over from {OT} for {M}. Worth it."]},
+beef:{
+ love:["^BIG MEN HITTING EACH OTHER! THAT’S WRESTLING, BROTHER!","Me and the guys at the gym watched the whole thing. We all did push-ups during the commercials.",
+  "Every chop sounded like a shotgun. Best show of the year.","The ring was bouncing all night. I thought the TV was gonna break.",
+  "That’s what I want. Big ol’ boys throwing each other around. Nothing fancy.","My buddy says the little guys are the future. My buddy is wrong.",
+  "[*meat] ^ALL THE BIG BOYS IN ONE MATCH! MEAT MADNESS! I SPILLED MY PROTEIN SHAKE!","[*sq] A squash! Big man, two minutes, done. That’s how you do it."],
+ loveM:["[own,m] {F} is the biggest man in the whole company and tonight everybody knew it.","[two] {A} versus {B}! Two refrigerators fighting! HOSS FIGHT, BROTHER!",
+  "[two,m] {A} and {B} chopped each other so hard I felt it in Amarillo.","[meat] ^{M}! ALL BEEF! NO FILLER!",
+  "[sq,w] {W} squashed {L} like a bug. Beautiful.","[own,m] {F} threw somebody like a sack of feed in {M}. I gotta hit the gym."],
+ look:["Only saw the big fellas for a minute, but I’m still watching.","[own] {F} was on TV. That’s enough to keep me tuned in. For now.",
+  "Big man showed up but never got to hit anybody. Next week, brother."],
+ meh:["Not enough big men tonight. Too many little guys flipping around.","Fine show. Could’ve used another three hundred pounds.","One hoss fight ain’t enough. I need three."],
+ mehM:["[own,m] {F} was in {M} and they had {him:F} sell for a cruiserweight. Why?","[two] {A} versus {B} was alright, but nobody got thrown.","[m] {M} needed way more beef."],
+ hate:["^NOT ONE BIG MAN GOT TO HIT ANYBODY!","All flips and headlocks. Where’s the meat?","Nobody over two-fifty all night. I’m changing it to the monster trucks."],
+ hateM:["[own,m] They had {F} in {M} and wasted {him:F}. Criminal.","[two] {A} versus {B} and nobody threw a single chop. Soft."],
+ ign:["No big men on the show tonight. Not one.","Where’d all the big boys go? Did they get fired?","^NO MEAT ON THE CARD! I’M HANGING UP!"],
+ sw:["{OT} had the big boys tonight. Went there.","Switched to {OT}. Bigger fellas over there."],
+ swM:["{OT} had {OM}. Two big men. Easy choice.","Watched {OM} on {OT}. You could hear the chops through the speakers."],
+ swin:["Left {OT}. Nobody over two hundred pounds over there.","{OT} was all little guys. Came here for the meat."],
+ swinI:["{OT} didn’t have one big man. Not one. Switched.","Nobody big on {OT}. Came over here."],
+ swinM:["Left {OT} for {M}. Heavy. Good.","Came over from {OT} for {M}. Worth every pound."]},},
 SAY:{big:["Boss, the hotline is ringing off the hook. We had to put people on hold.","Every line is lit. I had to borrow phones from accounting.",
   "Best night on the hotline we’ve ever had. The phone company called to ask what’s going on.","The callers love us tonight. I’ve got a whole legal pad of nice things."],
  good:["Good night on the hotline, boss. Mostly happy callers, a couple of complaints.","Calls are solid. Better than last week.","The phones are busy and nobody’s yelling at me. That’s a win."],
@@ -290,7 +311,8 @@ ADD:{ppv:["Pay-per-view nights, the phones never stop.","Big show, big phone bil
 LEAD:{tech:["The tape traders keep calling about this:","From the workrate crowd:","The newsletter guys’ main complaint:"],
  blood:["The Bloodhounds, once I bleeped them:","From the blood crowd:","The Bloodhounds want one thing:"],
  flip:["The Flippy fans keep saying the same thing:","From the high-flyer crowd:","Flippy fans’ main ask:"],
- chaos:["The chaos crowd keeps calling about this:","From the run-in crowd:","Chaos fiends’ main ask:"],
+ chaos:["The chaos crowd keeps calling about this:","From the run-in crowd:","Chaos Fiends’ main ask:"],
+ beef:["The Meatheads keep calling about this:","From the big-man crowd:","The Meatheads want one thing:"],
  cas:["The casuals keep calling about this:","From the casual crowd:","Casuals’ main ask:"]},
 OFF:["Your call, boss.","","","",""]};
 window.XR90=XR90;
