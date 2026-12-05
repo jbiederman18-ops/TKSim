@@ -8,7 +8,7 @@
 'use strict';
 const PITCH_LEN=3; /* weeks a trial runs */
 const PCH={try:{i:'🧪',n:'Give it a try'},go:{i:'🚀',n:'Go for it'},no:{i:'🤝',n:'Sorry, not right now'}};
-const PSTAR=v=>`${fracTxt(v+MB_SHIFT)}★`;/* v624: pitch bars sit MB_SHIFT higher since the star scale moved up */
+const PSTAR=v=>`${fracTxt(v+MB_SHIFT)}★`;/* v626: pitch bars sit MB_SHIFT higher since the star scale moved up */
 /* ---- small helpers ---- */
 function pOwn(id){const w=S.w[id];return w&&w.own==='p'?w:null}
 function pLast(w){return w.name.split(' ').slice(-1)[0]}
