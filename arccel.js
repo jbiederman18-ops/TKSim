@@ -28,6 +28,9 @@ const css=`
 #acl .aclc.shake .tkc{animation:aclShake .5s ease-in-out}
 #acl .aclc.glow .tcf{box-shadow:inset 0 0 0 1px #3a3b42,0 0 26px rgba(242,193,78,.5),0 6px 14px rgba(0,0,0,.55)}
 #acl .aclc .shine{position:absolute;top:-20px;bottom:-20px;left:0;width:70px;z-index:5;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,241,194,.55),transparent);animation:aclShine .7s .1s ease-in-out both}
+#acl .aclc .wig{position:absolute;left:14.5%;top:4%;width:71%;height:auto;z-index:1;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+#acl .aclc .wig.drop{animation:aclWig .85s cubic-bezier(.3,.7,.4,1) both}
+@keyframes aclWig{0%{transform:translateY(-140%) rotate(-14deg)}55%{transform:translateY(4%) rotate(4deg)}75%{transform:translateY(-3%) rotate(-2deg)}100%{transform:none}}
 #acl .aclc .tkst b.up{color:var(--gold2,#f5cf68)}#acl .aclc .tkst b.pp{display:inline-block;animation:aclPop .5s ease-out}
 #acl .stamp{position:absolute;left:-50px;right:-50px;top:40%;text-align:center;z-index:6;pointer-events:none;animation:aclStamp .5s cubic-bezier(.2,.9,.3,1.3) both}
 #acl .stamp span{display:inline-block;background:var(--red,#c8302a);box-shadow:inset 0 0 0 2px var(--gold,#f2c14e),0 6px 14px rgba(0,0,0,.55);padding:7px 18px 5px;font:900 italic 40px/1 'BC',Impact,sans-serif;text-transform:uppercase;color:#fff}
@@ -99,13 +102,15 @@ function arcCelPlay(e){return new Promise(res=>{const c=e&&e.cel;const W=c&&S.w[
    if(f<1)RAF.push(requestAnimationFrame(tick));else ok()};RAF.push(requestAnimationFrame(tick))});
  const count=(sel,to,ms)=>{const b=q(sel);if(!b)return;const t0=performance.now();const tick=now=>{if(closed)return;const f=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-f,3);b.textContent='+'+fk(to*e);if(f<1)RAF.push(requestAnimationFrame(tick))};RAF.push(requestAnimationFrame(tick))};
  const pBase=c.p1-c.bp;
+ /* New Haircut: the new look drops onto their card */
+ const wig=anim=>{if(c.k!=='haircut'||q('.aclc .wig'))return;const f=q('.aclc .tcf');if(!f)return;f.insertAdjacentHTML('beforeend',`<img class="wig${anim?' drop':''}" src="wig.svg" alt="">`);if(anim){const cw=q('.aclc');setTimeout(()=>{if(!closed){cw.classList.remove('shake');void cw.offsetWidth;cw.classList.add('shake');sfx('pop')}},700)}};
  /* the end state, for a tap or reduced motion */
  const finish=()=>{if(done)return;done=true;closed=true;T.forEach(clearTimeout);RAF.forEach(cancelAnimationFrame);closed=false;
   el.classList.add('calm');['.aclnm','.aclc','.aclst','.aclf','.aclgo'].forEach(s=>{const n=q(s);if(n)n.hidden=false});
   [['r',c.r0,c.r1,0],['m',c.m0,c.m1,0],['p',c.p0,c.p1,c.bp]].forEach(([k,a,b,bk])=>{const rw=q(`.aclr[data-k="${k}"]`);if(!rw)return;const sb=stripB(k);if(sb)sb.textContent=b;
    if(b>a){rw.classList.add('on');if(sb)sb.classList.add('up');rw.querySelector('s').style.width=(b-a)+'%';const g=rw.querySelectorAll('.v span');g[0].textContent='+'+(b-a-bk);if(bk)g[1].textContent='+'+bk}rw.querySelector('b').textContent=b});
   if(c.brk&&!q('.stamp'))q('.aclc').insertAdjacentHTML('beforeend','<div class="stamp"><span>Breakthrough!</span></div>');
-  q('.aclf .n').textContent='+'+fk(c.fb+c.fp);if(q('.fb'))q('.fb').textContent='+'+fk(c.fb);q('.fp').textContent='+'+fk(c.fp);chips();const sk=q('.aclskip');if(sk)sk.remove()};
+  wig(false);q('.aclf .n').textContent='+'+fk(c.fb+c.fp);if(q('.fb'))q('.fb').textContent='+'+fk(c.fb);q('.fp').textContent='+'+fk(c.fp);chips();const sk=q('.aclskip');if(sk)sk.remove()};
  const chips=()=>{const x=q('.aclxs');if(x.childNodes.length||!(c.chips||[]).length)return;x.innerHTML=c.chips.map(t=>`<div class="aclp aclx">${esc2(t)}</div>`).join('')};
  const close=()=>{if(el.classList.contains('out'))return;closed=true;T.forEach(clearTimeout);RAF.forEach(cancelAnimationFrame);el.classList.add('out');setTimeout(()=>{el.remove();res()},300)};
  el.addEventListener('click',ev=>{ev.stopPropagation();if(ev.target.closest('.aclgo button')){close();return}if(!done)finish()});
@@ -115,9 +120,10 @@ function arcCelPlay(e){return new Promise(res=>{const c=e&&e.cel;const W=c&&S.w[
  for(let i=0;i<26;i++){const s=document.createElement('i');s.className='sp';s.style.left=(5+Math.random()*90)+'%';s.style.setProperty('--dx',Math.round((Math.random()-.5)*120)+'px');s.style.setProperty('--dy',-Math.round(420+Math.random()*380)+'px');s.style.animationDelay=(Math.random()*.7).toFixed(2)+'s';sps.appendChild(s)}
  at(550,()=>{q('.aclnm').hidden=false});
  at(1050,()=>{q('.aclc').hidden=false});
+ at(1500,()=>wig(true));
  at(1500,()=>{el.classList.add('calm')});
  at(1700,()=>{q('.aclst').hidden=false});
- at(2200,async()=>{
+ at(c.k==='haircut'?2800:2200,async()=>{
   await climb('r',c.r0,c.r1,400+260*(c.r1-c.r0),c.r0);
   await climb('m',c.m0,c.m1,400+260*(c.m1-c.m0),c.m0);
   await climb('p',c.p0,pBase,400+260*(pBase-c.p0),c.p0);if(closed||done)return;
