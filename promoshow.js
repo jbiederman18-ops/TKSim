@@ -78,7 +78,7 @@ const inits=w=>String(w.name||'').split(/\s+/).filter(Boolean).map(x=>x[0]).join
 function corner(w,k){if(!w)return '';const sub=typeof lvSub==='function'?lvSub([w]):'';
  if(typeof cardsOn==='function'&&cardsOn()&&typeof tcCard==='function')return `<div class="sdc c${k}">${typeof foTag==='string'?foTag:''}<div class="sdph tcin" data-i="${esc(inits(w))}">${tcCard(w,{noWear:true,cond:sub||undefined})}</div></div>`;
  return `<div class="sdc c${k}">${typeof foTag==='string'?foTag:''}<div class="sdph" data-i="${esc(inits(w))}">${portrait(w)}</div><div class="sdpl ${w.al==='f'?'fc':'hl'}"><b>${esc(w.name)}</b>${sub?`<span>${esc(sub)}</span>`:''}</div></div>`}
-function stageHtml(){const {ctx}=PS;const cam=PS.cam||'a';const two=!!ctx.B;
+function stageHtml(){const {ctx}=PS;const cam=PS.cam||'a';const two=!!ctx.B&&!ctx.ABS;/* v638: a Callout's target isn't in the building */
  return `<div class="sd${two?(typeof foPose==='function'?' duo':''):' solo'}" id="sd" onclick="sdTap()"><div class="sdpan${cam==='b'&&two?' at-b':''}" id="sdpan">${corner(ctx.A,'a')}${two?corner(ctx.B,'b'):''}</div>
  <div class="sdspeed" id="sdspeed"></div><div class="sdflash" id="sdflash"></div>
  <div class="sdcut" id="sdcut"></div><div class="sdtac" id="sdtac"></div><div class="sdfx" id="sdfx"></div>${typeof adBadge==='function'?adBadge(PS,'promo'):''}</div>`}
@@ -89,7 +89,7 @@ const HOLD='<div class="sdbox k-cam"><div class="sdsay"></div></div><div class="
 function frame(low){openModal(`<div class="sdw">${header()}${stageHtml()}<div id="sdlow">${low||HOLD}</div></div>`,true)}
 function feed(){try{if(PS&&PS.live&&typeof partyFeed==='function'){const b=document.querySelector('#modal .sbody');if(b)partyFeed(b.innerHTML)}}catch(e){}}
 const sleep=ms=>new Promise(r=>setTimeout(r,reduce()?Math.min(ms,60):ms));
-async function panTo(k){if(!PS)return;const ctx=PS.ctx;if(k!=='a'&&k!=='b')return;if(k==='b'&&!ctx.B)return;if(PS.cam===k)return;PS.cam=k;
+async function panTo(k){if(!PS)return;const ctx=PS.ctx;if(k!=='a'&&k!=='b')return;if(k==='b'&&(!ctx.B||ctx.ABS))return;if(PS.cam===k)return;PS.cam=k;
  const p=document.getElementById('sdpan'),sp=document.getElementById('sdspeed');if(!p)return;if(document.querySelector('#sd.duo')){p.classList.toggle('at-b',k==='b');return}
  if(sp)sp.classList.add('on');p.classList.toggle('at-b',k==='b');await sleep(320);if(sp)sp.classList.remove('on')}
 function cutIn(k){const el=document.getElementById('sdcut');if(!el)return;const w=people(PS.ctx)[k];

@@ -113,7 +113,7 @@ const MATCH={
    [['a',"If I move now, are you going to follow me?"],['b',"Do you want me to?"]],
    [['c',"We can go to break whenever they stop looking at each other. I wouldn't count on that being soon."]]]}
 };
-const PROMO_TYPES=new Set(['callout','champ','contract','interview']);
+const PROMO_TYPES=new Set(['battle','champ','contract','interview']);
 const VERBAL=new Set(['mock','flip','brag','defy','personal','threat']);
 const HOSTILE=new Set(['slap','pose','fight','stare']);
 const GRUDGE_SPOTS=new Set(['limb','cheat','floor']);

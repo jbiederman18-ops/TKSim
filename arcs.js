@@ -116,7 +116,7 @@ const ARCS={
   pick:A=>A.mic<90&&aRoster([A.id]).some(w=>w.pop>=A.pop+10)?{}:null,
   step:(s,a)=>{if(s.kind!=='promo'||!s.b||s.a!==a.a&&s.b!==a.a)return false;const o=s.a===a.a?s.b:s.a;a.opp=a.opp||[];if(a.opp.includes(o))return false;a.opp.push(o);return true},min:3,
   pay:(s,a)=>{if(s.kind!=='promo'||!s.ids.includes(a.a))return false;const o=s.a===a.a?s.b:s.a;return !!(o&&aW(o)&&aW(o).pop>=aVoiceBar(a))},
-  plan:(a,st)=>{const A=aW(a.a);const o=st==='build'?aBest(aRoster([a.a]).filter(w=>!(a.opp||[]).includes(w.id)),w=>w.pop):aBest(aRoster([a.a]).filter(w=>w.pop>=aVoiceBar(a)),w=>-w.pop);return o?[{kind:'promo',type:'callout',a:a.a,b:o.id}]:null},
+  plan:(a,st)=>{const A=aW(a.a);const o=st==='build'?aBest(aRoster([a.a]).filter(w=>!(a.opp||[]).includes(w.id)),w=>w.pop):aBest(aRoster([a.a]).filter(w=>w.pop>=aVoiceBar(a)),w=>-w.pop);return o?[{kind:'promo',type:st==='build'?'callout':'battle',a:a.a,b:o.id}]:null},
   win:(a,w,q)=>({mic:1.2})},
  mentor:{lane:'ring',gets:'In-ring (more, the bigger the gap), and {B} is happier',i:'🧓',n:'Mentor & Protégé',need:3,
   d:'Learn from a veteran in the ring, then step up against {B:them}.',build:'In a match with {B} (either side)',payoff:'A singles match against {B}',
@@ -327,7 +327,7 @@ const ARCS={
   d:'Tease a new character in vignettes, then debut it.',build:'A Backstage Vignette',min:ARC_VIGMIN,payoff:'The new character\'s debut (a promo)',
   pick:A=>A.pop<75&&!A.rbArc?{}:null,
   step:(s,a)=>s.kind==='promo'&&s.type==='vignette'&&s.a===a.a,pay:(s,a)=>s.kind==='promo'&&s.a===a.a&&s.type!=='vignette',
-  plan:(a,st)=>[{kind:'promo',type:st==='pay'?'callout':'vignette',a:a.a}],
+  plan:(a,st)=>[{kind:'promo',type:st==='pay'?'openc':'vignette',a:a.a}],
   also:(a,s,n)=>{const w=aW(a.a);w.rbArc=AW();w.rbDue=1;n.push(`🎭 ${w.name} debuts a whole new character. Open ${aPr(w,'their')} profile to name it.`)},
   win:(a,w,q)=>({mic:.8,pop:q==='great'?6:3})},
  lastchase:{lane:'star',i:'⏳',n:'Last Chase',need:3,gets:'A huge payoff and popularity',
@@ -457,7 +457,7 @@ function aStopArc(D){const st=D.stops;const at=a=>st[Math.min((a&&a.have)||0,st.
   payoff:'A triple threat: {A}, {B} and {C}. Then they all break up, or form a throuple',
   pick:A=>aRoster([A.id]).length>=2?{}:null,
   stops:[{n:'The engagement',b:'A Backstage Vignette with {B} and {C}: the proposal',min:2,s:(s,a)=>s.kind==='promo'&&sTog(s,a.b,a.c),p:a=>[{kind:'promo',type:'vignette',a:a.b,b:a.c}]},
-   {n:'Speak now',b:'A promo with {B}: {A} objects. {A:They}\'s been married to {B:them} all along',s:tog,p:pTog('callout')},
+   {n:'Speak now',b:'A promo with {B}: {A} objects. {A:They}\'s been married to {B:them} all along',s:tog,p:pTog('battle')},
    {n:'Married twice',b:'A promo with {C}: and to {C:them} as well',s:(s,a)=>sTog(s,a.a,a.c),p:a=>[{kind:'promo',type:'callout',a:a.a,b:a.c}]}],
   pay:(s,a)=>s.kind==='match'&&s.sides.length===3&&new Set([a.a,a.b,a.c].map(id=>sSide(s,id))).size===3&&![a.a,a.b,a.c].some(id=>sSide(s,id)<0),
   pplan:a=>[{kind:'match',type:'triple',vs2:[[a.a],[a.b],[a.c]]}],
@@ -486,7 +486,7 @@ function aStopArc(D){const st=D.stops;const at=a=>st[Math.min((a&&a.have)||0,st.
   payoff:'A singles match against {B}: the "debut"',
   pick:A=>A.pop<80&&!A.rbArc?{}:null,
   stops:[{n:'The new arrival',b:'A Backstage Vignette: a "new" wrestler arrives',s:vig,p:pVig},
-   {n:'"It\'s the same person!"',b:'A promo with {B}, who insists it\'s {A} with a haircut',s:tog,p:pTog('callout',1)},
+   {n:'"It\'s the same person!"',b:'A promo with {B}, who insists it\'s {A} with a haircut',s:tog,p:pTog('battle',1)},
    {n:'Losing it',b:'In a match with {B} (either side)',s:withB,p:a=>[{kind:'match',type:'singles',vs:[a.a,a.b]}]}],
   pay:(s,a)=>sSingles(s)&&sVs(s,a.a,a.b),pplan:a=>[{kind:'match',type:'singles',vs:[a.a,a.b]}],
   also:(a,s,n)=>{const w=aW(a.a),B=aW(a.b);w.rbArc=AW();w.rbDue=1;bumpHeat(a.a,a.b,a.q==='great'?30:20,[],`${B.name} won't let the haircut go`);mor(B,-4);
@@ -499,7 +499,7 @@ function aStopArc(D){const st=D.stops;const at=a=>st[Math.min((a&&a.have)||0,st.
   stops:[{n:'Presents',b:'A Backstage Vignette: presents for the kids in the crowd',s:vig,p:pVig},
    {n:'Hugs',b:'A match against someone other than {B} (and a loving hug after)',s:(s,a)=>s.kind==='match'&&s.ids.includes(a.a)&&!s.ids.includes(a.b),p:a=>[{kind:'match',type:'singles',side:[a.a],n:1,oppF:w=>w.id!==a.b}]},
    {n:'The soufflé',b:'A Sit-Down Interview: an apology soufflé for everyone {A:they}\'s wronged',s:(s,a)=>s.kind==='promo'&&s.ids.includes(a.a)&&!s.ids.includes(a.b),p:a=>[{kind:'promo',type:'interview',a:a.a}]},
-   {n:'Hmmmmm',b:'A promo with {B}, who\'s suspicious',s:tog,p:pTog('callout',1)}],
+   {n:'Hmmmmm',b:'A promo with {B}, who\'s suspicious',s:tog,p:pTog('battle',1)}],
   pay:(s,a)=>sSame(s,a.a,a.b),pplan:a=>[{kind:'match',type:'tag',side:[a.a,a.b],n:2}],
   choice:[{k:'ruse',n:'🐍 It was all a ruse',d:'{A:They} got close to everyone {B} loves to turn them against {B:them}. Their team loses, {A} stays a heel, and {B} has a blood feud and a locker room that doubts {B:them}.'},
    {k:'real',n:'🤗 It was real',d:'Their team wins. {A} turns face, and {A:they} and {B} become friends.'}],
@@ -703,7 +703,7 @@ Object.assign(ARC_STORY,{
  road('heelturn','watch',{d:"Show off the watch, let it come between {A:them} and {B}, then turn on {B:them}.",stops:[
    {n:'The new watch',b:'A Backstage Vignette: {A:they} shows off the watch',s:vig,p:pVig},
    {n:'Checking the time',b:'On the same side as {B} (a match, or a promo together)',s:(s,a)=>sSame(s,a.a,a.b)||tog(s,a),p:pTag},
-   {n:'Watch over friendship',b:'A promo with {B}, who calls out the watch',s:tog,p:pTog('callout',1)}]});
+   {n:'Watch over friendship',b:'A promo with {B}, who calls out the watch',s:tog,p:pTog('battle',1)}]});
  road('mentor','bastard',{d:"Face the truth with {B}, fight it out, then settle it.",stops:[
    {n:'The secret',b:'A promo with {B}: the truth comes out',s:tog,p:pTog('interview')},
    {n:'Bad blood',b:'In a match with {B} (either side)',s:withB,p:a=>[{kind:'match',type:'singles',vs:[a.a,a.b]}]},
@@ -720,7 +720,7 @@ Object.assign(ARC_STORY,{
   payoff:'Beat someone more popular in a hardcore match',pay:(s,a)=>sWon(s,a.a)&&hard(s)&&sOpps(s,a.a).some(id=>id!==a.b&&aW(id)&&aW(id).pop>aW(a.a).pop),
   pplan:a=>{const A=aW(a.a);return [{kind:'match',type:'singles',side:[a.a],n:1,stip:'street',win:0,oppF:w=>w.id!==a.b&&w.pop>A.pop}]}});
  const home={d:"{B} makes the threat, {A:they} lights the match, then it's settled in the ring.",stops:[
-   {n:'The threat',b:'A promo with {B}, who threatens the baby',s:tog,p:pTog('callout',1)},
+   {n:'The threat',b:'A promo with {B}, who threatens the baby',s:tog,p:pTog('battle',1)},
    {n:'The fire',b:'A Backstage Vignette: {A:they} lights the match',s:vig,p:pVig}]};
  road('stakes','home',home);road('retire','home',home);
  road('stakes','crimes',{d:"Win dirty week after week until the promotion sends {B} to stop {A:them}.",stops:[
@@ -934,10 +934,11 @@ function aPromoScenes(p){const sig=id=>{const w=id&&aW(id);return w?[id,Math.rou
   out.push({w:e.w/tot,pr:av(slots,l=>av(l,c=>chance(c,ctx))),h:av(slots,l=>av(l,c=>c.h||0))});ctx.K=null});
  if(AP_C.size>3000)AP_C.clear();AP_C.set(key,out);return out}
 function aPromoDist(p){const A=aW(p.a),B=p.b?aW(p.b):null;if(!SCENES[p.type])return null;let sc;try{sc=aPromoScenes(p)}catch(e){return null}
- const beats=B?(QP_BEATS.duo[p.type]||QP_BEATS.duoDef):QP_BEATS.solo;
- const mm=w=>w.mic+(hasT(w,'mouth')?8:0);const mic=B?mm(A)*.6+mm(B)*.4:mm(A);const base=PR_K+(mic-85)*.05,fh=B?heatVal(heatOf(A.id,B.id),false)/STAR_PER:0;/* v626: the same parts as finalizePromo */
+ const abs=!!(B&&PT[p.type]&&PT[p.type].absent),face=!!B&&!abs&&p.type!=='vignette';const beats=face?(QP_BEATS.duo[p.type]||QP_BEATS.duoDef):QP_BEATS.solo;
+ /* v638: the same mic as finalizePromo — a Callout is the one talking, a Promo Battle both equally */
+ const mm=w=>w.mic+(hasT(w,'mouth')?8:0);const mic=!B||abs?mm(A):p.type==='battle'?(mm(A)+mm(B))/2:mm(A)*.6+mm(B)*.4;const base=PR_K+(mic-85)*.05,fh=B?heatVal(heatOf(A.id,B.id),false)/STAR_PER:0;/* v626: the same parts as finalizePromo */
  const dist=new Map();sc.forEach(({w:wt,pr,h})=>{let runs=[{w:wt,score:0,heat:0,miss:0}];
-  for(let i=0;i<beats;i++){const q=i&&B?Math.max(.1,pr-QP_ANS):pr,sw=swingOf(q);const n=[];runs.forEach(r=>{
+  for(let i=0;i<beats;i++){const q=i&&face?Math.max(.1,pr-QP_ANS):pr,sw=swingOf(q);const n=[];runs.forEach(r=>{
     n.push({w:r.w*q,score:r.score+QP_SC*sw.w/.35,heat:r.heat+QP_HEAT*h,miss:r.miss});
     n.push({w:r.w*(1-q),score:r.score-QP_SC*sw.l/.35,heat:r.heat+QP_HEAT*h*.3,miss:r.miss+1})});runs=n}
   runs.forEach(r=>{const score=r.score+(p.type==='vignette'?r.miss*.6:0);let v=base+score*.35+Math.min(mbStoryCap(false),fh+Math.min(.75,Math.max(0,r.heat)/40));const st=clamp(Math.round(v*4)/4,.5,5);dist.set(st,(dist.get(st)||0)+r.w)})});
@@ -954,7 +955,7 @@ const aCopy=a=>{const o=Object.assign({},a);for(const k in o)if(Array.isArray(o[
 /* the segments a good booker could use for one line of the arc's plan */
 function aOddsSegs(a,sp){const out=[];const have=id=>{const w=aW(id);return !!(w&&!w.retd)};
  if(sp.kind==='promo'){if(!have(sp.a)||sp.b&&!have(sp.b))return out;const A=aW(sp.a);
-  Object.keys(PT).forEach(t=>{const P=PT[t];if(t!==sp.type&&(P.turn||P.champ&&!titlesOf(A.id).length||t==='vignette'&&sp.b))return;if(P.b==='req'&&!sp.b)return;
+  Object.keys(PT).forEach(t=>{const P=PT[t];if(t!==sp.type&&(P.turn||P.champ&&!titlesOf(A.id).length||t==='vignette'&&sp.b))return;if(P.b==='req'&&!sp.b)return;if(P.b==='no'&&sp.b)return;
    const p={type:t,a:sp.a,b:sp.b||null};const s=aSegPromo(p);s.ppv=false;out.push({s,p});
    /* v631: a promo alone can be cut with a helper beside them, either one leading */
    if(!sp.b&&P.b!=='req'&&!P.champ&&t!=='turn')aMates(sp.a).filter(have).filter(id=>id!==a.b&&id!==a.c).map(aW).sort((x,y)=>y.mic-x.mic).slice(0,2).forEach(H=>[[sp.a,H.id],[H.id,sp.a]].forEach(([x,y])=>{const q={type:t,a:x,b:y};const s2=aSegPromo(q);s2.ppv=false;out.push({s:s2,p:q})}))});return out}
@@ -1345,7 +1346,7 @@ function arcFill(a,c,opt){opt=opt||{};let l=arcPlan(a);{const SL=arcStoryOf(a);i
   if(!l)return -1;if(SL&&SL.stip&&a.stage==='pay'&&STIPS[SL.stip])l=l.map(p=>p.kind==='match'?Object.assign({},p,{stip:SL.stip}):p);
   if(SL&&SL.vary&&a.stage==='build'){const pool=['street','nodq','falls','sub','tables','lms','iquit','cage','twoof3','ladder'].filter(k=>STIPS[k]&&!STIPS[k].ppv&&!(a.stipU||[]).includes(k));const k=pool[0];if(k){l=l.map(p=>p.kind==='match'&&!p.stip?Object.assign({},p,{stip:k}):p);a.stipU=(a.stipU||[]).concat([k])}}}const used=arcUsed(c);const sh=curShow();
  for(const p of l){if(p.ppv&&!sh.ppv)continue;
-  if(p.kind==='promo'){const i=c.findIndex(sl=>sl&&sl.k==='promo'&&!sl.d);if(i<0)continue;if([p.a,p.b].some(id=>id&&(used.has(id)||!aW(id)||aW(id).inj||aW(id).own!=='p')))continue;c[i].d={type:PT[p.type]?p.type:'callout',a:p.a,b:p.b||null,played:false};return i}
+  if(p.kind==='promo'){const i=c.findIndex(sl=>sl&&sl.k==='promo'&&!sl.d);if(i<0)continue;if([p.a,p.b].some(id=>id&&(used.has(id)||!aW(id)||aW(id).inj||aW(id).own!=='p')))continue;c[i].d={type:PT[p.type]?p.type:p.b?'callout':'openc',a:p.a,b:PT[p.type]&&PT[p.type].b==='no'?null:p.b||null,played:false};return i}
   const ms=c.map((sl,i)=>sl&&sl.k==='match'&&!sl.opt?i:-1).filter(i=>i>=0);const main=ms[ms.length-1];const open=ms.filter(i=>!c[i].d);if(!open.length)continue;
   let i=p.main?(open.includes(main)?main:-1):(open.filter(x=>x!==main)[0]!=null?open.filter(x=>x!==main)[0]:open[0]);if(i<0)continue;
   let sides;const core=p.vs2?p.vs2.flat():p.vs?p.vs.slice():p.side.slice();if(core.some(id=>used.has(id)||!arcFit(id)))continue;
@@ -1725,7 +1726,7 @@ for(const k in ARC_STORY)(ARC_STORY[k]||[]).forEach(x=>{const g=ARC_GEN[k+'/'+x.
   d:'{A} is on a quest to claim {B}\'s hometown as {A:their} own. {A:They} claims it on the mic, shows up there like {A:they} grew up on its streets, then takes it from {B} in the main event.',
   payoff:'A singles win over {B} in the main event or on a PPV: the town is {A:theirs}',
   pick:A=>A.pop<ARC_STAR?{}:null,
-  stops:[{n:'Staking a claim',b:'A promo with {B}: {A} says {B:their} hometown is {A:their} hometown now',s:tog,p:pTog('callout')},
+  stops:[{n:'Staking a claim',b:'A promo with {B}: {A} says {B:their} hometown is {A:their} hometown now',s:tog,p:pTog('battle')},
    {n:'Moving in',b:'A Backstage Vignette: {A:they} tours {B}\'s old high school like it was {A:their} own',s:vig,p:pVig},
    {n:'Turf war',b:'A match with {B} (either result)',s:withB,p:a=>[{kind:'match',type:'singles',vs:[a.a,a.b]}]}],
   pay:(s,a)=>sSingles(s)&&sWon(s,a.a)&&sOpps(s,a.a).includes(a.b)&&sBig(s),pplan:a=>[{kind:'match',type:'singles',vs:[a.a,a.b],win:0,main:1}],
@@ -1736,7 +1737,7 @@ for(const k in ARC_STORY)(ARC_STORY[k]||[]).forEach(x=>{const g=ARC_GEN[k+'/'+x.
   payoff:'A Street Fight or bigger against {B}: ceasefire, or total war',
   pick:A=>({}),
   stops:[{n:'Raising the flag',b:'A Backstage Vignette: {A:they} unveils a flag and an anthem',s:vig,p:pVig},
-   {n:'The other side',b:'A promo with {B}, who answers with the enemy\'s flag',s:tog,p:pTog('callout',1)},
+   {n:'The other side',b:'A promo with {B}, who answers with the enemy\'s flag',s:tog,p:pTog('battle',1)},
    {n:'The first strike',b:'A Sneak Attack on {B}',s:(s,a)=>s.kind==='promo'&&s.type==='attack'&&tog(s,a),p:pTog('attack')}],
   pay:(s,a)=>sVs(s,a.a,a.b)&&hard(s),pplan:a=>[{kind:'match',type:'singles',vs:[a.a,a.b],stip:'street'}],
   choice:[{k:'peace',n:'🕊️ Ceasefire',d:'{A} and {B} lower their flags and shake hands: no contest. The feud ends and both gain popularity and chemistry.'},
@@ -1750,7 +1751,7 @@ for(const k in ARC_STORY)(ARC_STORY[k]||[]).forEach(x=>{const g=ARC_GEN[k+'/'+x.
   payoff:'A singles win over {B}: {F} owns {B:their} likeness',
   recast:(A,o)=>{const F=fac(A);return F?Object.assign({},o,{f:F.id,fn:F.n}):o},
   pick:A=>{const F=fac(A);return F?{f:F.id,fn:F.n}:null},
-  stops:[{n:'The challenge',b:'A promo with {B}: "Your face. Our shirts."',s:tog,p:pTog('callout')},
+  stops:[{n:'The challenge',b:'A promo with {B}: "Your face. Our shirts."',s:tog,p:pTog('battle')},
    {n:'The bootleg',b:'A Backstage Vignette: {F}\'s merch table, already selling {B}\'s face',s:vig,p:pVig},
    {n:'The contract',b:'A Contract Signing with {B}: the rights go on the line',s:(s,a)=>s.kind==='promo'&&s.type==='contract'&&tog(s,a),p:pTog('contract')}],
   pay:(s,a)=>sSingles(s)&&sWon(s,a.a)&&sOpps(s,a.a).includes(a.b),pplan:a=>[{kind:'match',type:'singles',vs:[a.a,a.b],win:0}],
@@ -1854,7 +1855,7 @@ Object.assign(ARC_CAST,{
   payoff:'A promo with {B}: the intervention. Sense gets beaten back into {A:them}, or {A:they} finally lays down the track',
   pick:A=>({}),
   stops:[{n:'The demo',b:'A Backstage Vignette: {A:they} plays a few seconds of the demo, then hides the tape',s:vig,p:pVig},
-   {n:'Thieves, all of them',b:'A promo with {B}: {A} accuses {B:them} of trying to steal the song',s:tog,p:pTog('callout')},
+   {n:'Thieves, all of them',b:'A promo with {B}: {A} accuses {B:them} of trying to steal the song',s:tog,p:pTog('battle')},
    {n:'Trust no one',b:'A promo with anyone but {B}: {A:they} accuses them too',s:(s,a)=>s.kind==='promo'&&!!s.b&&s.ids.includes(a.a)&&!s.ids.includes(a.b),
     p:a=>{const o=aBest(aRoster([a.a,a.b]),w=>w.pop+aMate(aW(a.a),w)*2);return o?[{kind:'promo',type:'callout',a:a.a,b:o.id}]:null}}],
   pay:(s,a)=>tog(s,a),pplan:a=>[{kind:'promo',type:'interview',a:a.b,b:a.a}],
@@ -1871,7 +1872,7 @@ Object.assign(ARC_CAST,{
   payoff:'A singles match against {B}: the hat comes off. You decide what\'s under it',
   pick:A=>A.pop<ARC_STAR?{}:null,
   stops:[{n:'Something under there',b:'A Backstage Vignette: {A:they} studies slow-motion footage of {B}\'s hat',s:vig,p:pVig},
-   {n:'The truth is out there',b:'A promo with {B}: {A} tells the world about the mouse. {B} has no idea what {A:they}\'s talking about',s:tog,p:pTog('callout')},
+   {n:'The truth is out there',b:'A promo with {B}: {A} tells the world about the mouse. {B} has no idea what {A:they}\'s talking about',s:tog,p:pTog('battle')},
    {n:'Grab the hat',b:'A Sneak Attack on {B}: {A:they} goes for the hat',s:(s,a)=>s.kind==='promo'&&s.type==='attack'&&tog(s,a),p:pTog('attack')}],
   pay:(s,a)=>sSingles(s)&&sVs(s,a.a,a.b),pplan:a=>[{kind:'match',type:'singles',vs:[a.a,a.b]}],
   choice:[{k:'mouse',n:'🐭 There\'s a mouse',d:'{A} wins. The hat comes off, and there\'s a tiny masked luchador mouse at the controls. {A:They} was right all along.',win:'a'},
@@ -1896,7 +1897,7 @@ Object.assign(ARC_CAST,{
   payoff:'A singles match against {B}: the winner takes the house',
   pick:A=>({}),
   stops:[{n:'For sale',b:'A Backstage Vignette: {A:they} plants the For Sale sign, and finds {B}\'s name on the paperwork',s:vig,p:pVig},
-   {n:'Old roommates',b:'A promo with {B}: {A} confronts {B:them} about the loan',s:tog,p:pTog('callout')},
+   {n:'Old roommates',b:'A promo with {B}: {A} confronts {B:them} about the loan',s:tog,p:pTog('battle')},
    {n:'The stake',b:'A Contract Signing with {B}: both stakes go on the line',s:(s,a)=>s.kind==='promo'&&s.type==='contract'&&tog(s,a),p:pTog('contract')}],
   pay:(s,a)=>sSingles(s)&&sVs(s,a.a,a.b),pplan:a=>[{kind:'match',type:'singles',vs:[a.a,a.b],stip:'ladder'}],
   also:(a,s,n)=>{const A=aW(a.a),B=aW(a.b);a.won=s.win.includes(a.a)?1:s.win.includes(a.b)?-1:0;bumpHeat(a.a,a.b,a.q==='great'?30:20,[],'The house');
