@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v649';
+const APP_VERSION='v650';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -2080,12 +2080,12 @@ function finalizePromo(p,ctx,st){const A=ctx.A,B=ctx.B;if(p.type==='turn')st.tur
  /* v626: a promo is rated in the same four parts as a match. Basics: Mic (85 with average calls is 3½★, 70 about 2¾★) plus how the
     calls went; popularity draws fans, not stars. Story: the feud they're in plus the heat they stirred up tonight, capped like a match's. */
  const ppvP=typeof curShow==='function'&&!!(curShow()||{}).ppv;
- const micS=PR_K+(mic-85)*.05,callS=st.score*.35;
+ const micS=PR_K+(mic-85)*.05+(st.plain?PR_CALLS:0),callS=st.plain?0:st.score*.35;/* v650: with the calls off, Basics carries average calls */
  const fh=B&&A?heatVal(heatOf(A.id,B.id),ppvP)/STAR_PER:0,stir=Math.min(.75,Math.max(0,st.heat)/40);
  const cap=mbStoryCap(ppvP),stUp=fh+stir,stK=stUp>cap?cap/stUp:1;
  const moodP=(morPerf(who)+lockerFor(who)+(typeof ptwLift==='function'?ptwLift(who):0))/STAR_PER;
  let s=micS+callS+(fh+stir)*stK+moodP;
- const bd0={base:micS,parts:[['Their calls',callS,'b'],['Feud heat',fh*stK,'s'],['Heat they stirred up',stir*stK,'s'],['Morale & locker room',moodP,'c']]};
+ const bd0={base:micS,parts:[...(st.plain?[]:[['Their calls',callS,'b']]),['Feud heat',fh*stK,'s'],['Heat they stirred up',stir*stK,'s'],['Morale & locker room',moodP,'c']]};
  /* v640: plain-words reasons for Why that rating? (whyrating.js) */
  if(typeof rwPromo==='function')try{const W=rwPromo(p,ctx,st,mic,who);bd0.parts.forEach(x=>{if(W[x[0]])x[3]=W[x[0]]});bd0.rw=W._ring;bd0.capped=stK<.999;bd0.ppv=ppvP;
   const tp=[];if(mic<85)tp.push('a stronger talker (Mic 85+)');if((st.oks||[]).some(x=>!x))tp.push('calls that suit them (the odds show on each)');bd0.tip=tp}catch(e){console.warn('why',e)}
@@ -2127,7 +2127,21 @@ function quietPromo(p,brand){const ctx=promoCtx(p,brand);ctx.QUIET=1;const ans=p
  /* in a face-to-face promo, every moment after the opener is answering a live opponent — harder to land */
  for(let i=0;i<beats;i++){const q=i&&face?Math.max(.1,pr-QP_ANS):pr,sw=swingOf(q);const ok=Math.random()<q;if(ok){st.score+=QP_SC*sw.w/.35;st.heat+=QP_HEAT*h;st.pop+=pp;st.chem+=cc}else{st.score-=QP_SC*sw.l/.35;st.heat+=QP_HEAT*h*.3;st.pop-=1;st.miss=(st.miss||0)+1}(st.oks=st.oks||[]).push(ok)}
  if(ans){ctx.X=ans;st.hx+=QP_HEAT*9}finalizePromo(p,ctx,st);ctx.X=null;if(p.res){p.res.x=null;p.res.myst=null;p.res.cd=null;p.res.cdh=0;p.res.quiet=1}}
-function runAutoPromo(p,brand){if(brand==='p')return quietPromo(p,brand);return playAutoPromo(p,brand)}
+/* v650: interactive promos — the calls, live or rolled off-camera — are switched off until they're ready. Set PS_ON to true
+   to bring them back (quietPromo / playAutoPromo and the showdown are all kept). With them off, nobody's promo rolls a call,
+   yours or the rival's: a promo rates from the mic (Basics with average calls built in, PR_CALLS, the same number the booking
+   previews use), the feud, and the steady heat that kind of promo stirs up. No calls means no accepted challenges, turns,
+   mystery figures or countdowns from a promo; an Open Challenge is still answered, and a Turn promo still turns. */
+window.PS_ON=false;
+function plainBeats(p,ctx){const face=!!p.b&&!ctx.ABS&&p.type!=='vignette';return {face,n:face?(QP_BEATS.duo[p.type]||QP_BEATS.duoDef):QP_BEATS.solo}}
+function plainPromo(p,brand){const ctx=promoCtx(p,brand);ctx.QUIET=1;const ans=p.type==='openc'?ctx.X:null;ctx.X=null;ctx.MYST=null;ctx.CD=null;const st=newSt();st.plain=1;
+ let ch=[];try{ch=(openScene(p,ctx,1).ch||[]).filter(c=>!c.ch&&!c.turn&&!c.stp&&!c.drop)}catch(e){}
+ if(!ch.length)ch=[{s:'mic',d:.08,h:8,p:2}];const n=ch.length,av=k=>ch.reduce((a,c)=>a+(c[k]||0),0)/n;
+ const pr=ch.reduce((a,c)=>a+chance(c,ctx),0)/n,h=av('h'),pp=av('p'),cc=av('c');const B=plainBeats(p,ctx);
+ /* what that kind of promo stirs up on an average night — no roll, nothing that reads as a call */
+ for(let i=0;i<B.n;i++){const q=i&&B.face?Math.max(.1,pr-QP_ANS):pr;st.heat+=QP_HEAT*h*(q+.3*(1-q));st.pop+=q*pp-(1-q);st.chem+=q*cc}
+ if(ans){ctx.X=ans;st.hx+=QP_HEAT*9}finalizePromo(p,ctx,st);ctx.X=null;if(p.res){p.res.x=null;p.res.myst=null;p.res.cd=null;p.res.cdh=0;p.res.quiet=1;p.res.oks=[]}}
+function runAutoPromo(p,brand){if(!window.PS_ON)return plainPromo(p,brand);if(brand==='p')return quietPromo(p,brand);return playAutoPromo(p,brand)}
 function playAutoPromo(p,brand,quiet){const ctx=promoCtx(p,brand);if(quiet)ctx.QUIET=1;const st=newSt();const c0=aiChoose(openScene(p,ctx,1).ch,ctx);const o0=roll(c0,ctx,st);
  const r=typeof rtScene==='function'?rtScene(p,ctx,st,1):null;
  /* v256: the rival's segments follow the same flow as yours — an opening that ends it ends it, and the twist fits what happened */
@@ -3135,7 +3149,7 @@ function liveNext(){if(!LQ)return;PS=null;ME=null;OCL=null;if(window.msReset)msR
  /* v260: highlight reels — only some segments play out live; the rest resolve quietly and go in the rundown */
  if(it.kind==='seg'||(it.kind==='promo'&&!it.hr)){const m=it.m,p=it.kind==='promo'?S.card.p[it.i].d:null;
   const hr=typeof hrRoll==='function'?hrRoll(it.kind==='promo'?'promo':'match',p||m,it.main):(it.kind==='promo'||it.main);
-  if(p){if(hr){it.hr=1}else{runAutoPromo(p,'p');it.done=1;hrAfter(it);LQ.quiet.push(it);return liveNext()}}
+  if(p){if(hr&&window.PS_ON){it.hr=1}else{runAutoPromo(p,'p');it.done=1;hrAfter(it);LQ.quiet.push(it);return liveNext()}}
   else{if(hr&&typeof msOn==='function'&&msOn(m)){it.kind='ms';it.hr=1;it.reel=hrScene(it,m,'match');it.g=it.reel?matchEvent(m,'p',true,0):msMoment(m,'p',true)}
    else{const g=matchEvent(m,'p',LQ.ppv||it.main,0);
 if(g){it.kind='ev';it.g=g}else{it.done=1;hrAfter(it);LQ.quiet.push(it);return liveNext()}}}

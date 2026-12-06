@@ -953,7 +953,11 @@ function aPromoDist(p){const A=aW(p.a),B=p.b?aW(p.b):null;if(!SCENES[p.type])ret
  const abs=!!(B&&PT[p.type]&&PT[p.type].absent),face=!!B&&!abs&&p.type!=='vignette';const beats=face?(QP_BEATS.duo[p.type]||QP_BEATS.duoDef):QP_BEATS.solo;
  /* v638: the same mic as finalizePromo — a Callout is the one talking, a Promo Battle both equally */
  const mm=w=>w.mic+(hasT(w,'mouth')?8:0);const mic=!B||abs?mm(A):p.type==='battle'?(mm(A)+mm(B))/2:mm(A)*.6+mm(B)*.4;const base=PR_K+(mic-85)*.05,fh=B?heatVal(heatOf(A.id,B.id),false)/STAR_PER:0;/* v626: the same parts as finalizePromo */
- const dist=new Map();sc.forEach(({w:wt,pr,h})=>{let runs=[{w:wt,score:0,heat:0,miss:0}];
+ const dist=new Map();
+ /* v650: with interactive promos off (PS_ON), a promo rolls no calls — the same steady rating as plainPromo */
+ if(!window.PS_ON){sc.forEach(({w:wt,pr,h})=>{let heat=0;for(let i=0;i<beats;i++){const q=i&&face?Math.max(.1,pr-QP_ANS):pr;heat+=QP_HEAT*h*(q+.3*(1-q))}
+   const v=base+PR_CALLS+Math.min(mbStoryCap(false),fh+Math.min(.75,Math.max(0,heat)/40));const st=clamp(Math.round(v*4)/4,.5,5);dist.set(st,(dist.get(st)||0)+wt)});return [...dist]}
+ sc.forEach(({w:wt,pr,h})=>{let runs=[{w:wt,score:0,heat:0,miss:0}];
   for(let i=0;i<beats;i++){const q=i&&face?Math.max(.1,pr-QP_ANS):pr,sw=swingOf(q);const n=[];runs.forEach(r=>{
     n.push({w:r.w*q,score:r.score+QP_SC*sw.w/.35,heat:r.heat+QP_HEAT*h,miss:r.miss});
     n.push({w:r.w*(1-q),score:r.score-QP_SC*sw.l/.35,heat:r.heat+QP_HEAT*h*.3,miss:r.miss+1})});runs=n}
