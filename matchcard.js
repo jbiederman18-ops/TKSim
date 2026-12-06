@@ -74,11 +74,17 @@ function mcHtml(R){const o=R.o;const ks=R.ks.filter(k=>o.blocks.some(b=>b.brand=
    main event's bigger portraits and stars leave less of it), and only a name that can't fit at the smallest size is cut */
 function mcFit(root){root=root||document.getElementById('mc');if(!root)return;root.querySelectorAll('.mcnm b,.mcnm small,.mcch').forEach(e=>{e.style.fontSize='';
  if(!e.clientWidth||e.scrollWidth<=e.clientWidth)return;const min=e.tagName==='B'?11:8;let f=parseFloat(getComputedStyle(e).fontSize);while(f>min&&e.scrollWidth>e.clientWidth){f-=1;e.style.fontSize=f+'px'}})}
-function mcFitSoon(){requestAnimationFrame(()=>mcFit());if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>mcFit())}
+function mcFitSoon(){requestAnimationFrame(()=>{mcFit();mcPaint(document.querySelector('#mc .mcp.on'))});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>mcFit())}
 window.addEventListener('resize',()=>{if(document.getElementById('mc'))mcFit()});
+/* on a TV night the whole reveal screen takes the poster's colours and the poster runs edge to edge; a PPV keeps its own
+   stage (ppvtheme.js), the TV keeps its own picture, and once the posters fold the screen goes back to the game's own */
+const MC_VARS=['--mc-bg','--mc-bg2','--mc-rule','--mc-a','--mc-b'];
+function mcPaint(p){const m=document.getElementById('modal');if(!m)return;const sh=m.querySelector('.sheet');
+ if(!p||!sh||(SRV&&(SRV.tv||SRV.o&&SRV.o.ppv))||!document.getElementById('srv')){m.classList.remove('mcfill');return}
+ MC_VARS.forEach(v=>sh.style.setProperty(v,p.style.getPropertyValue(v)));m.classList.add('mcfill')}
 /* the poster for this show comes up (the others step aside on a phone); true when it changed */
 function mcOn(k){const el=document.getElementById('mc');if(!el)return false;const p=el.querySelector(`.mcp[data-k="${k}"]`);if(!p||p.classList.contains('on'))return false;
- el.querySelectorAll('.mcp.on').forEach(x=>x.classList.remove('on','in'));p.classList.add('on','in');mcFit(p);
+ el.querySelectorAll('.mcp.on').forEach(x=>x.classList.remove('on','in'));p.classList.add('on','in');mcFit(p);mcPaint(p);
  /* the next show's fans so far are measured against the best total already in */
  const R=SRV;if(R&&k!=='x'){const done=R.ks.filter(x=>x!==k&&R.seen.some(it=>it.b.brand===x));const to=p.querySelector('.mcto');
   if(to&&done.length){const best=done.map(x=>[x,R.seen.filter(it=>it.b.brand===x).reduce((a,it)=>a+qhFd(R.o,it),0)]).sort((a,b)=>b[1]-a[1])[0];to.innerHTML=`To beat: ${esc(mcShowOf(best[0]))} ${qhFmt(best[1])}`}}
@@ -90,12 +96,25 @@ function mcCur(h){const el=document.getElementById('mc');if(!el)return;el.queryS
 /* a banner face up with everything showing, straight away */
 function mcSettle(it){const h=srHalfEl(it);if(!h)return;h.classList.remove('drum');h.classList.add('up','dn','nt','now');const sv=h.querySelector('.mcst');if(sv&&!sv.querySelector('.twfg'))sv.innerHTML=srStars(it.s.stars)}
 /* after the last main event: each poster folds to a tile (name and fans tonight) — every show's side by side */
-function mcFold(){const el=document.getElementById('mc');if(!el||el.classList.contains('fold'))return;el.classList.add('fold');el.querySelectorAll('.mcp').forEach(p=>{p.classList.remove('in');p.classList.toggle('on',p.dataset.k!=='x')});el.querySelectorAll('.mcr.cur').forEach(x=>x.classList.remove('cur'))}
+function mcFold(){const el=document.getElementById('mc');if(!el||el.classList.contains('fold'))return;mcPaint(null);el.classList.add('fold');el.querySelectorAll('.mcp').forEach(p=>{p.classList.remove('in');p.classList.toggle('on',p.dataset.k!=='x')});el.querySelectorAll('.mcr.cur').forEach(x=>x.classList.remove('cur'))}
 function mcHint(t){const h=document.getElementById('mc-hint');if(h){h.textContent=t||'';h.hidden=!t}}
-Object.assign(window,{mcHtml,mcOn,mcCur,mcSettle,mcFold,mcHint,mcTheme,mcShow,mcWho,mcFit});
+Object.assign(window,{mcHtml,mcOn,mcCur,mcSettle,mcFold,mcHint,mcTheme,mcShow,mcWho,mcFit,mcPaint});
+if(typeof openModal==='function')hookStep('openModal','matchcard.js: the poster fill',{before(){const m=document.getElementById('modal');if(m)m.classList.remove('mcfill')}});
+if(typeof closeModal==='function')hookStep('closeModal','matchcard.js: the poster fill',{before(){const m=document.getElementById('modal');if(m)m.classList.remove('mcfill')}});
 
 const c=document.createElement('style');c.id='mccss';c.textContent=`
 .mcwrap{position:relative;margin:4px auto 6px;max-width:600px}
+/* the poster fills the screen */
+html.lk-hy #modal.mcfill:has(#srv){background:var(--mc-bg)}
+html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(--mc-bg2) 0,var(--mc-bg) 420px,var(--mc-bg) 100%);transition:background .35s}
+#modal.mcfill .mcp{background:none;box-shadow:none}
+#modal.mcfill .mch{background:none}
+#modal.mcfill .mcft{background:color-mix(in srgb,var(--mc-bg2) 70%,#000)}
+#modal.mcfill .sr-title{color:var(--mc-a)}
+#modal.mcfill .livebug span{background:rgba(0,0,0,.35)}
+#modal.mcfill .twnext,#modal.mcfill .sr-ctl .muted{color:color-mix(in srgb,var(--mc-a) 75%,#fff)}
+#modal.mcfill .sr-ctl .mini{background:rgba(0,0,0,.35)}
+@media (max-width:699px){#modal.mcfill .mcwrap:not(.fold){margin-left:-16px;margin-right:-16px;max-width:none}}
 .srv.mcard .twpair[hidden]{display:none}
 .mcp{display:none;position:relative;background:linear-gradient(180deg,var(--mc-bg2) 0,var(--mc-bg) 140px,var(--mc-bg) 100%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mc-rule) 35%,transparent);color:#fff;overflow:hidden}
 .mcp.on{display:block}
