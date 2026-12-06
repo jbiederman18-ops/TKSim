@@ -383,46 +383,14 @@ function xoHtml(i){const sl=card()[i];const d=sl.d;const A=d&&W_(d.a),B=d&&W_(d.
  <div class="tcnum">${i+1}</div>
  <div class="tcin"><div class="tchd"><span class="tclb">${lab}</span>${tl?`<span class="tctl">${tl}</span>`:!A?`<span class="tcbk">Add</span>`:''}${A?`<button class="tcdet" onclick="event.stopPropagation();openXo(${i})">Details</button>`:''}</div>
  ${A&&B?`<div class="tcsum"><b>First time ever</b> · ${esc(nameOf(B.own||'ai'))}'s star · decided in the ring</div><div class="tcmat"><div class="tcside">${tcCard(A,{attr:`data-tcro="${i}"`})}</div><div class="tcvs">vs</div><div class="tcside">${tcCard(B,{attr:`data-tcro="${i}"`})}</div></div>`:`<div class="tcsum">Optional · one of yours vs one of ${esc(S.rival)}'s</div>`}</div></div>`}
-/* v468: the thin pip line under a booked match — Basics / Story / Spectacle (v626; was Talent / Chemistry / Story / Extras) in five coarse steps, the same read as Details but
+/* v468: the thin pip line under a booked match (v645: pips only — the reasons live in Why? and Details) — Basics / Story / Spectacle (v626; was Talent / Chemistry / Story / Extras) in five coarse steps, the same read as Details but
    only what the preview can know (chemistry that hasn't been discovered isn't in it), and no numbers or change markers. A stipulation
    always shows its toll beside it: price, tiredness, injury risk. */
 function tcPipLine(d,sh){try{if(!d||typeof mdOf!=='function'||typeof segH!=='function'||!validMatch(d))return '';
  if(d.type==='squash'||d.type==='open'||d.tour||d.nc||d.sides.length<2||d.sides.some(s=>!s.length))return '';
  const x=mdOf(d,sh);if(!x||x.sq||!x.p)return '';const st=stipKey(d),S0=STIPS[st];
  let cost='';if(st!=='std'&&S0){const bits=[];const pr=stipPrice(st,'p');if(pr>0)bits.push(money(pr));if(pr>0&&typeof bgCommit==='function'&&bgCommit(d,'p')){const a=bgAdvEst('p');if(a>0)bits.push(`🏦 Network fronts up to ${money(a)}`)}if((S0.f||0)>=10)bits.push('Very tiring');else if((S0.f||0)>=4)bits.push('Tiring');if((S0.inj||1)>=1.25)bits.push('Injury risk');if(bits.length)cost=`<span class="tcpc">${esc(bits.join(' · '))}</span>`}
- const why=tcPipWhy(d,sh,x);const W=(k,i)=>why[i]?`<em class="tcpw ${why[i][2]||''}">${esc(why[i][0])}${why[i][1]?`<small>${esc(why[i][1])}</small>`:''}</em>`:'';
- return `${typeof pairPlate==='function'?pairPlate(d):''}<div class="tcpl" aria-label="How the match reads"><span>Basics${segH(x.p.basics)}${W('b',0)}</span><span>Story${segH(x.p.story)}${W('s',1)}</span><span>Spectacle${segH(x.p.big)}${W('n',2)}</span><span>Star power${segH(x.p.star)}${W('p',3)}</span>${cost}</div>`}catch(e){return ''}}
-/* v641: one word under each part — what's carrying it (or missing): the crowd pairing, the feud, the spectacle.
-   v644: the word always reads the same number as its pips (the headline says how the part reads; the small line says why),
-   so a hot pair in a tag match never reads as a full blood feud over a blended, lower Story. */
-function tcPipWhy(d,sh,x){const out=[];const ws=d.sides.flat().map(id=>W_(id)).filter(Boolean);const multi=ws.length>2;const L=w=>w.name.split(' ').slice(-1)[0];
- /* Basics: at or over the crowd's bar (4+ pips) it names what's carrying it; under it, it says so and names what's holding it back */
- try{let best=null;for(let i=0;i<d.sides.length;i++)for(let j=i+1;j<d.sides.length;j++)for(const a of d.sides[i])for(const b of d.sides[j]){const A=W_(a),B=W_(b);if(!A||!B||typeof grpVal!=='function')continue;const g=grpVal(A,B);const v=g.base<0?(g.by?g.v:g.base):g.v;if(!best||v>best.v)best={v,A,B,br:g.base<0&&g.by}}
-  if(best){const n=w=>(typeof FG_S!=='undefined'&&FG_S[fgOf(w)[0]])||'';const lab=best.br?['Clash, bridged','w']:best.v>=6?['Dream pairing','g2']:best.v>=4?['Clicks','g1']:best.v>=0?['Fine','']:['Clash','bd'];
-   const pb=x.p.basics,grp=`${n(best.A)} × ${n(best.B)}`;
-   if(pb>=4)out[0]=best.v>=4&&!best.br?[lab[0],grp,lab[1]]:[pb>=5?'Great workers':'Solid basics',`${lab[0]} · ${grp}`,'g1'];
-   else{const rg=ws.reduce((a,w)=>a+w.ring,0)/Math.max(1,ws.length),wR=rg<80,wM=((x.r&&x.r.chem)||0)<6;
-    const why=wR&&wM?'Ring and matchup hold it back':wR?'Ring holds it back':wM?(multi&&best.v>=4?'the other pairings don\'t click':'the matchup doesn\'t click'):'just short';
-    out[0]=['Under the bar',`${lab[0]} · ${why}`,'']}}}catch(e){}
- /* Story: the tier of the heat the match actually carries (in a tag or multi-person match, a blend of every pairing across the
-    ring), with the hottest pair named underneath when it runs hotter than the match does */
- try{const he=Math.round((x.r&&x.r.heat)||0);let hp=null;for(let i=0;i<d.sides.length;i++)for(let j=i+1;j<d.sides.length;j++)for(const a of d.sides[i])for(const b of d.sides[j]){const f=feudInfo(a,b);if(f&&(!hp||f.h>hp.h))hp={h:f.h,A:W_(a),B:W_(b)}}
-  const extra=d.title&&S.titles[d.title]?'Title on the line':promiseOf(d)?'A promised match':'';
-  const tier=he>=75?'Blood feud':he>=45?'Full-blown feud':he>=20?'Rivalry brewing':'Feud starting';
-  const team=d.sides.some(sd=>sd.length>1);
-  const blend=multi&&hp&&hp.A&&hp.B&&Math.round(hp.h)-he>=3;
-  /* is the hottest pair the only real feud across the ring? */
-  let others=0;if(blend)for(let i=0;i<d.sides.length;i++)for(let j=i+1;j<d.sides.length;j++)for(const a of d.sides[i])for(const b of d.sides[j]){const f=feudInfo(a,b);if(f&&f.h>=8&&!(W_(a)===hp.A&&W_(b)===hp.B)&&!(W_(a)===hp.B&&W_(b)===hp.A))others++}
-  const heatTxt=blend?`🔥 ${he} ${team?'team heat':'across the ring'}\n${others?'Hottest:':'Only'} ${L(hp.A)} × ${L(hp.B)} 🔥 ${Math.round(hp.h)}`:`🔥 ${he}`;
-  if(he>=8)out[1]=[tier,heatTxt+(extra?' · '+extra:''),'g2'];
-  else if(extra)out[1]=[extra,he>0?heatTxt:'No feud','g1'];
-  else if(x.p.story>0)out[1]=[he>0?'Feud starting':'A little story',he>0?heatTxt:'','g1'];
-  else out[1]=['No feud',he>0?heatTxt:'',''];}catch(e){}
- /* Spectacle: what's adding to it, else the stipulation that would suit them */
- const ex=x.ex||[];out[2]=ex.length?[ex[0],ex.slice(1).join(' · '),'g1']:x.p.big>0?['A little extra','','g1']:['Nothing extra',x.sug?`${x.sug} would suit them`:'',''];
- /* v642: Star power: how much it draws the Casuals, and who's drawing them */
- try{const sw=starW(d.sides.flat().map(id=>W_(id)).filter(Boolean));const p=x.p.star;out[3]=[sw[0],sw[1],p>=4?'g2':p>=3?'g1':'']}catch(e){}
- return out}
+  return `${typeof pairPlate==='function'?pairPlate(d):''}<div class="tcpl" aria-label="How the match reads"><span>Basics${segH(x.p.basics)}</span><span>Story${segH(x.p.story)}</span><span>Spectacle${segH(x.p.big)}</span><span>Star power${segH(x.p.star)}</span>${cost}</div>`}catch(e){return ''}}
 function slotHtml(i){const c=card(),sl=c[i];if(xoV(sl))return xoHtml(i);let act=i===TC.act&&!locked();const m=cur(i);const promo=sl.k==='promo';
  const ml=promo?null:(()=>{try{return mLab(c,i)}catch(e){return {}}})();const main=ml&&ml.main,opt=!!sl.opt;
  const tg=act&&TC.open&&TC.mode==='w'&&!TC.rep?targets(i,m):[];const ct=act&&TC.open&&TC.mode==='w'&&!TC.rep?(TC.tg||defTarget(i,m)):null;
@@ -985,8 +953,7 @@ html.tcards .tkc{--w:92px;position:relative;flex:none;width:var(--w);aspect-rati
 /* v641: the quality read — right under the wrestlers, in a box of its own, each part with what's carrying it */
 .tcmeat .fg-beef .fgi{width:14px;height:14px;margin:-2px 4px 0 0;vertical-align:middle}
 .tcs .tcpl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px;margin-top:12px;padding:10px 11px;background:#0c0c0e;box-shadow:inset 0 0 0 1px var(--line);font:800 italic 13px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#e9e9ea}.tcs .tcpl>span{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}.tcs .tcpl .pipm i{width:12px;height:7px;transition:none}
-.tcs .tcpw{display:block;font:700 normal 13px/1.2 'Barlow',sans-serif;letter-spacing:0;text-transform:none;color:var(--mut);overflow-wrap:anywhere}.tcs .tcpw small{display:block;margin-top:2px;white-space:pre-line;font-size:11.5px;font-weight:500;color:var(--mut)}
-.tcs .tcpw.g2{color:var(--good)}.tcs .tcpw.g1{color:#cfe8d8}.tcs .tcpw.w{color:var(--gold2)}.tcs .tcpw.bd{color:#ff6b61}.tcs .tcpl .tcpc{grid-column:1/-1;flex-direction:row;color:var(--gold2);letter-spacing:.04em}
+.tcs .tcpl .tcpc{grid-column:1/-1;flex-direction:row;color:var(--gold2);letter-spacing:.04em}
 button.tcm{border:0;margin:0;cursor:pointer;color:inherit;touch-action:manipulation}
 .tctabs{gap:0;padding-bottom:12px}
 .tctab{flex:1 0 auto;background:none;border:0;border-bottom:2px solid var(--line);color:var(--mut);font:800 italic 13px/1 'BC',sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:10px 10px 9px;cursor:pointer}

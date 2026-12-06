@@ -458,7 +458,12 @@ function mdOf(m,sh){const r=rateMatch(m,{ppv:sh.ppv,allin:sh.ppv&&SUPER(S.week),
  const rg=ws.reduce((a,w)=>a+w.ring,0)/Math.max(1,ws.length),weakR=rg<80,weakM=r.chem<6;
  const talentW=p.basics>=5?(big?`${top.slice(0,2).map(w=>w.name).join(' and ')} carry it, and the matchup clicks`:'Great workers in a matchup that clicks'):p.basics>=4?'Solid basics: what the crowd expects':`Under what the crowd expects — ${weakR&&weakM?'still building in the ring, and the matchup doesn\'t click':weakR?'still building in the ring':weakM?'the matchup doesn\'t click':'close, but not quite there'}`;
  const h=Math.round(r.heat);const fi=(()=>{let b=null;for(let i=0;i<m.sides.length;i++)for(let j=i+1;j<m.sides.length;j++)for(const a of m.sides[i])for(const c of m.sides[j]){const f=feudInfo(a,c);if(f&&(!b||f.h>b.h))b=f}return b})();
- const fh=fi?Math.round(fi.h):0;const storyW=[fi?(fi.h>=35?`Hot feud (heat ${fh}) — ready to pay off`:fi.h>=8?`${fi.t>=0?FTIER[fi.t][1].replace(/^[🔥 ]+/,''):'A feud is starting'} (heat ${fh}). A promo builds it`:`Seeds planted (heat ${fh})`):'No feud between them yet',
+ const fh=fi?Math.round(fi.h):0;
+ /* v645: in a tag or multi-person match the heat is shared across the ring — say so, with the hottest pair's own heat beside it */
+ const he=Math.round(r.heat||0);let teamW='';if(big&&fi&&fh-he>=3){let hp=null,n=0;for(let i=0;i<m.sides.length;i++)for(let j=i+1;j<m.sides.length;j++)for(const a of m.sides[i])for(const c of m.sides[j]){const f=feudInfo(a,c);if(f&&f.h>=8)n++;if(f&&(!hp||f.h>hp.h))hp={h:f.h,a,c}}
+  const tier=he>=75?'Blood feud':he>=45?'Full-blown feud':he>=20?'Rivalry brewing':'A feud starting';const tm=m.sides.some(s=>s.length>1);
+  teamW=`${tier} — ${tm?'team':'ring'} heat ${he}, shared across everyone in the ring. ${n>1?'Hottest':'Only'} ${L(S.w[hp.a])} vs ${L(S.w[hp.c])} (heat ${fh})${n>1?'':': feud the others too to raise it'}`}
+ const storyW=[teamW?teamW:fi?(fi.h>=35?`Hot feud (heat ${fh}) — ready to pay off`:fi.h>=8?`${fi.t>=0?FTIER[fi.t][1].replace(/^[🔥 ]+/,''):'A feud is starting'} (heat ${fh}). A promo builds it`:`Seeds planted (heat ${fh})`):'No feud between them yet',
   m.title&&S.titles[m.title]?`${S.titles[m.title].n} title on the line`:'',v('promise')?'Delivers a promised match':'',v('boil')?'Boiling over after weeks of talk':'',v('hype')?'Built up on the mic earlier tonight':'',v('mom')>.3?'On a hot streak':''].filter(Boolean).join(' · ');
  const sk=stipKey(m);/* v644: only Spectacle parts, and only ones big enough to light a pip */
  const ex=pos.filter(x=>x[1]>STAR_PER*.05&&['stip','fin','occ','ri'].includes(x[0])).map(x=>x[0]==='stip'?`${STIPS[sk].n} suits them`:x[0]==='occ'?(sh.ppv?'The big-show crowd':'A special occasion'):x[0]==='fin'?`${x[2]} adds drama`:x[2]);
@@ -486,11 +491,24 @@ const chipRow=(lab,l,g)=>l.length?`<div class="drow2"><span class="k ${g?'g':''}
 /* chips for a segment that isn't saved yet: try it on the card for a moment */
 function chipsWith(i,seg){const c=S.card&&S.card.p;if(!c||i==null||!c[i])return [];const sv=c[i];let out=[];c[i]=Object.assign({},sv,{d:seg});
  try{(attnItems()||[]).forEach(x=>{if(!x.chip)return;try{const r=x.chip(i);if(r)out.push(r)}catch(e){}})}catch(e){}finally{c[i]=sv}return out}
+/* v645: every chemistry chip says what earned it, not just a label */
+function chipWhy(x,k){const t=x.t;
+ if(k===0)return x.v<0?t:`${t}: ${x.v>=6?'made for each other':x.v>=4?'they click':x.v>=2?'an okay match':'not much spark'}`;
+ if(t==='Dream match')return 'Dream match: two Ring 85+ workers, so the same side still works';
+ if(t==='Face vs Face'||t==='Heel vs Heel')return `${t}: no good-vs-evil hook`;
+ if(t==='Two Monsters')return 'Two Monsters: neither one wants to sell';
+ if(t==='Daredevil spot-fest')return 'Daredevil spot-fest: two Daredevils raising the stakes';
+ if(t==='Monster vs Underdog')return 'Monster vs Underdog: the classic chase';
+ if(t==='History together')return x.v>=0?'History together: they\'ve clicked before':'History together: they haven\'t clicked before';
+ let m;if((m=t.match(/^(.+) the underdog$/)))return `${m[1]} the underdog: an Underdog against a much bigger star`;
+ if((m=t.match(/^(.+) carries it$/)))return `${m[1]} carries it: a Ring General with 10+ more Ring`;
+ if((m=t.match(/^(.+)'s storytelling$/)))return `${m[1]}'s Storyteller trait`;
+ return t}
 /* v388: the read-only breakdown behind a booked slot's Details button (the old editors are gone) */
 window.matchDetails=function(m,sh,i){const d=mdOf(m,sh);const r=d.r;
  if(d.sq)return `<div class="det"><div class="dh">Match details</div><div class="muted tiny" style="padding:8px 0">A squash is short: the winner's star power decides it.</div></div>`;
  const ws=m.sides.map(s=>s.map(id=>S.w[id]).filter(Boolean));let chem='';
- if(ws.length>=2&&ws[0][0]&&ws[1][0]){const a=ws[0][0],b=ws[1][0];chem=partsHtml(chemParts(a,b))+(metPair(a.id,b.id)?'':NEWPAIR)}
+ if(ws.length>=2&&ws[0][0]&&ws[1][0]){const a=ws[0][0],b=ws[1][0];chem=partsHtml(chemParts(a,b).map((x,k)=>Object.assign({},x,{t:chipWhy(x,k)})))+(metPair(a.id,b.id)?'':NEWPAIR)}
  const req=chipsWith(i,m);
  return `<div class="det"><div class="dh">Match details</div>
  ${row('Basics',d.p.basics,`${esc(d.talentW)}${chem?`<br>${chem}`:''}`,ws[0][0]?`styChart('${ws[0][0].id}','segDetails(${i})')`:null,0,4)}
