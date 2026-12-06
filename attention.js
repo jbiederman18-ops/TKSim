@@ -528,16 +528,17 @@ function talkW(A,B,mm,mic,pop,pip){const sp='';/* v626: star power draws fans, n
  if(!B){const w=['will struggle out there',"isn't a natural talker yet",'gets by on the mic','is solid on the mic: what the crowd expects','can hold any crowd'][pip-1];return `${A.name} ${w}${sp&&pip>=3?` — ${sp}`:''}`}
  const lead=mm(B)>mm(A)?B:A,gap=Math.abs(mm(A)-mm(B));const base=['Neither will connect much',"Neither is a natural talker yet",'They get by on the mic','A good pair on the mic','A pairing that can hold any crowd'][pip-1];
  const bits=[gap>=10?`${lead.name} carries the talking`:'',pip>=3?sp:''].filter(Boolean);return base+(bits.length?' — '+bits.join(', '):'')}
-function pdOf(p){const A=S.w[p.a],B=p.b&&S.w[p.b];if(!A)return null;const mm=w=>w.mic+(hasT(w,'mouth')?8:0);
- const mic=B?mm(A)*.6+mm(B)*.4:mm(A),pop=B?(A.pop+B.pop)/2:A.pop;const h=B?heatOf(A.id,B.id):0;
- /* v626: Basics read like a match's — Mic with average calls against the crowd's bar (4 pips) */
- const bS=PR_K+(mic-85)*.05+PR_CALLS,bp=bS<MB_BAR-1?1:bS<MB_BAR-.5?2:bS<MB_BAR-.05?3:bS<MB_BAR+.4?4:5;const sS=B?Math.min(mbStoryCap(false),heatVal(h,false)/STAR_PER):0;
+function pdOf(p){const A=S.w[p.a],B=p.b&&S.w[p.b];if(!A)return null;const mm=promoMicOf;
+ const solo=!B||!!(PT[p.type]&&PT[p.type].absent);/* a Callout is all on the one talking */
+ const mic=promoMic(p,A,B),pop=solo?A.pop:(A.pop+B.pop)/2;const h=B?heatOf(A.id,B.id):0;
+ /* Basics read like a match's — the Mic against the crowd's bar */
+ const bS=promoBase(mic),bp=bS<MB_BAR-1?1:bS<MB_BAR-.5?2:bS<MB_BAR-.05?3:bS<MB_BAR+.4?4:5;const sS=B?Math.min(mbStoryCap(false),heatVal(h,false)/STAR_PER):0;
  const fitT=typeof promoFit==='function'?promoFit(p.type,A,B):'';const f=typeof promoFatigue==='function'&&B?promoFatigue({a:p.a,b:p.b,type:p.type}):{};
  const fit=f.rep?1:fitT?5:(PT[p.type]&&PT[p.type].b==='req'&&!B)?1:3;
  const back=[];if(f.rep)back.push(['b',`${f.msg||'Same segment as last week'} — half heat`]);[A,B].filter(Boolean).filter(w=>w.mor<SIT_MOR).forEach(w=>back.push(['w',`${L(w)} is unhappy and may go off-script`]));
  if(PT[p.type]&&PT[p.type].turn&&typeof turnWhip==='function'&&turnWhip(A))back.push(['b','Turned too recently — fans will have whiplash']);
  return {A,B,h,f,p:{talent:bp,fit,story:sS<=.05?0:clamp(Math.ceil(sS/.3),1,5)},
-  talentW:talkW(A,B,mm,mic,pop,bp),
+  talentW:talkW(A,solo?null:B,mm,mic,pop,bp),
   fitW:f.rep?'Same pairing and segment as last week':fitT||'Works fine. Nothing about this segment suits them especially',
   storyW:!B?'Solo segment — no rivalry to build':h>=35?`Hot feud (heat ${Math.round(h)})`:h>=1?`Feud heat ${Math.round(h)}`:'No feud between them yet',back}}
 window.pdOf=pdOf;
