@@ -36,7 +36,7 @@ function mcPxKey(o){if(!o||!o.ppv||typeof window.PX_T!=='object')return null;con
 /* the show a block is: its own name (block.sh, or the label's first part for shows aired before it was kept) */
 function mcShow(o,b){if(b.brand==='x')return String(b.label||'Dream matches').replace(/^[^A-Za-z0-9]+/,'');if(o.ppv)return o.title;return b.sh||String(b.label||'').split(' — ')[0]||o.title}
 /* what a poster is called: the show on a TV night; on a PPV every booker runs the same event, so it's whose card it is */
-function mcWho(o,b){if(b.brand==='x'||!o.ppv)return mcShow(o,b);const k=b.brand;return k==='p'&&!(SRV&&SRV.tv)?'Your card':`${srNm(k)}’s card`}
+function mcWho(o,b){if(b.brand==='x'||!o.ppv)return mcShow(o,b);const k=b.brand;const n=String(srNm(k)||'').trim();/* a booker who left their name blank is "You" */return /^you$/i.test(n)?'Your card':`${n}’s card`}
 function mcTheme(o,b){if(b.brand==='x')return MC_TV.dream;const nm=mcShow(o,b);
  if(o.ppv){const k=mcPxKey(o);if(k&&MC_PX[k])return mcPal(MC_PX[k])}
  const tk=MC_TV_KEY[String(nm).toLowerCase()];if(tk)return MC_TV[tk];return mcPal(MC_ANY[mcHash(nm)%MC_ANY.length])}
@@ -68,11 +68,17 @@ function mcPoster(o,k,i){const bi=o.blocks.findIndex(b=>b.brand===k);if(bi<0)ret
  return `<div class="mcp${i?'':' on'}" data-k="${k}" style="${mcVars(t)}"><div class="mch"><div class="mclogo" style="--n:${Math.max(6,nm.length)}">${esc(nm)}</div><div class="mcsub">${sub}</div></div>
  <div class="mcrows">${rows||'<div class="muted center">Nothing aired.</div>'}</div>
  ${k==='x'?'':`<div class="mcft" id="srs-${k}"><span class="mcfl">Fans tonight</span><b>+0</b><em class="mcto"></em></div>`}</div>`}
-function mcHtml(R){const o=R.o;const ks=R.ks.filter(k=>o.blocks.some(b=>b.brand===k));if(o.blocks.some(b=>b.brand==='x'))ks.push('x');R.mck=ks;
+function mcHtml(R){const o=R.o;const ks=R.ks.filter(k=>o.blocks.some(b=>b.brand===k));if(o.blocks.some(b=>b.brand==='x'))ks.push('x');R.mck=ks;mcFitSoon();
  return `<div class="mcwrap${ks.length>2?' many':''}" id="mc" style="--mcn:${ks.length}">${ks.map((k,i)=>mcPoster(o,k,i)).join('')}<div class="mchint" id="mc-hint" hidden></div></div>`}
+/* every name on the card fits its banner: each one steps down a pixel at a time until it's no wider than its space (a
+   main event's bigger portraits and stars leave less of it), and only a name that can't fit at the smallest size is cut */
+function mcFit(root){root=root||document.getElementById('mc');if(!root)return;root.querySelectorAll('.mcnm b,.mcnm small,.mcch').forEach(e=>{e.style.fontSize='';
+ if(!e.clientWidth||e.scrollWidth<=e.clientWidth)return;const min=e.tagName==='B'?11:8;let f=parseFloat(getComputedStyle(e).fontSize);while(f>min&&e.scrollWidth>e.clientWidth){f-=1;e.style.fontSize=f+'px'}})}
+function mcFitSoon(){requestAnimationFrame(()=>mcFit());if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>mcFit())}
+window.addEventListener('resize',()=>{if(document.getElementById('mc'))mcFit()});
 /* the poster for this show comes up (the others step aside on a phone); true when it changed */
 function mcOn(k){const el=document.getElementById('mc');if(!el)return false;const p=el.querySelector(`.mcp[data-k="${k}"]`);if(!p||p.classList.contains('on'))return false;
- el.querySelectorAll('.mcp.on').forEach(x=>x.classList.remove('on','in'));p.classList.add('on','in');
+ el.querySelectorAll('.mcp.on').forEach(x=>x.classList.remove('on','in'));p.classList.add('on','in');mcFit(p);
  /* the next show's fans so far are measured against the best total already in */
  const R=SRV;if(R&&k!=='x'){const done=R.ks.filter(x=>x!==k&&R.seen.some(it=>it.b.brand===x));const to=p.querySelector('.mcto');
   if(to&&done.length){const best=done.map(x=>[x,R.seen.filter(it=>it.b.brand===x).reduce((a,it)=>a+qhFd(R.o,it),0)]).sort((a,b)=>b[1]-a[1])[0];to.innerHTML=`To beat: ${esc(mcShowOf(best[0]))} ${qhFmt(best[1])}`}}
@@ -86,7 +92,7 @@ function mcSettle(it){const h=srHalfEl(it);if(!h)return;h.classList.remove('drum
 /* after the last main event: each poster folds to a tile (name and fans tonight) — every show's side by side */
 function mcFold(){const el=document.getElementById('mc');if(!el||el.classList.contains('fold'))return;el.classList.add('fold');el.querySelectorAll('.mcp').forEach(p=>{p.classList.remove('in');p.classList.toggle('on',p.dataset.k!=='x')});el.querySelectorAll('.mcr.cur').forEach(x=>x.classList.remove('cur'))}
 function mcHint(t){const h=document.getElementById('mc-hint');if(h){h.textContent=t||'';h.hidden=!t}}
-Object.assign(window,{mcHtml,mcOn,mcCur,mcSettle,mcFold,mcHint,mcTheme,mcShow,mcWho});
+Object.assign(window,{mcHtml,mcOn,mcCur,mcSettle,mcFold,mcHint,mcTheme,mcShow,mcWho,mcFit});
 
 const c=document.createElement('style');c.id='mccss';c.textContent=`
 .mcwrap{position:relative;margin:4px auto 6px;max-width:600px}
@@ -141,7 +147,7 @@ const c=document.createElement('style');c.id='mccss';c.textContent=`
 .mcone .mck,.mctx .mck{max-width:150px}
 .mcvs{font:900 italic 20px/1 'BC',sans-serif;text-transform:uppercase;color:var(--mc-b)}
 .mcr.me .mcvs{font-size:26px}
-.mcst .tws{font-size:15px}.mcr.me .mcst .tws{font-size:19px}
+.mcst .tws{font-size:15px}.mcr.me .mcst .tws{font-size:17px}
 /* the crowds it moved, centred under the stars with the segment's total: hidden until the stars are in */
 .mcfx{display:none;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 5px;padding:0 8px 7px;margin-top:-1px}
 .mcr.nt .mcfx{display:flex}
