@@ -392,18 +392,34 @@ function tcPipLine(d,sh){try{if(!d||typeof mdOf!=='function'||typeof segH!=='fun
  let cost='';if(st!=='std'&&S0){const bits=[];const pr=stipPrice(st,'p');if(pr>0)bits.push(money(pr));if(pr>0&&typeof bgCommit==='function'&&bgCommit(d,'p')){const a=bgAdvEst('p');if(a>0)bits.push(`🏦 Network fronts up to ${money(a)}`)}if((S0.f||0)>=10)bits.push('Very tiring');else if((S0.f||0)>=4)bits.push('Tiring');if((S0.inj||1)>=1.25)bits.push('Injury risk');if(bits.length)cost=`<span class="tcpc">${esc(bits.join(' · '))}</span>`}
  const why=tcPipWhy(d,sh,x);const W=(k,i)=>why[i]?`<em class="tcpw ${why[i][2]||''}">${esc(why[i][0])}${why[i][1]?`<small>${esc(why[i][1])}</small>`:''}</em>`:'';
  return `${typeof pairPlate==='function'?pairPlate(d):''}<div class="tcpl" aria-label="How the match reads"><span>Basics${segH(x.p.basics)}${W('b',0)}</span><span>Story${segH(x.p.story)}${W('s',1)}</span><span>Spectacle${segH(x.p.big)}${W('n',2)}</span><span>Star power${segH(x.p.star)}${W('p',3)}</span>${cost}</div>`}catch(e){return ''}}
-/* v641: one word under each part — what's carrying it (or missing): the crowd pairing, the feud, the spectacle */
-function tcPipWhy(d,sh,x){const out=[];
- /* Basics: the best pairing across the ring */
+/* v641: one word under each part — what's carrying it (or missing): the crowd pairing, the feud, the spectacle.
+   v644: the word always reads the same number as its pips (the headline says how the part reads; the small line says why),
+   so a hot pair in a tag match never reads as a full blood feud over a blended, lower Story. */
+function tcPipWhy(d,sh,x){const out=[];const ws=d.sides.flat().map(id=>W_(id)).filter(Boolean);const multi=ws.length>2;const L=w=>w.name.split(' ').slice(-1)[0];
+ /* Basics: at or over the crowd's bar (4+ pips) it names what's carrying it; under it, it says so and names what's holding it back */
  try{let best=null;for(let i=0;i<d.sides.length;i++)for(let j=i+1;j<d.sides.length;j++)for(const a of d.sides[i])for(const b of d.sides[j]){const A=W_(a),B=W_(b);if(!A||!B||typeof grpVal!=='function')continue;const g=grpVal(A,B);const v=g.base<0?(g.by?g.v:g.base):g.v;if(!best||v>best.v)best={v,A,B,br:g.base<0&&g.by}}
   if(best){const n=w=>(typeof FG_S!=='undefined'&&FG_S[fgOf(w)[0]])||'';const lab=best.br?['Clash, bridged','w']:best.v>=6?['Dream pairing','g2']:best.v>=4?['Clicks','g1']:best.v>=0?['Fine','']:['Clash','bd'];
-   out[0]=[lab[0],`${n(best.A)} × ${n(best.B)}`,lab[1]]}}catch(e){}
- /* Story: the hottest feud in the ring, else the title or a promise */
- const fi=x.fi;const extra=d.title&&S.titles[d.title]?'Title on the line':promiseOf(d)?'A promised match':'';
- if(fi&&fi.h>=8)out[1]=[fi.t>=0?FTIER[fi.t][1].replace(/^[🔥 ]+/,'').replace('BLOOD FEUD','Blood feud'):'Feud starting',`🔥 ${Math.round(fi.h)}${extra?' · '+extra:''}`,'g2'];
- else out[1]=extra?[extra,fi?`🔥 ${Math.round(fi.h)}`:'No feud','g1']:['No feud',fi?`🔥 ${Math.round(fi.h)}`:'',''];
+   const pb=x.p.basics,grp=`${n(best.A)} × ${n(best.B)}`;
+   if(pb>=4)out[0]=best.v>=4&&!best.br?[lab[0],grp,lab[1]]:[pb>=5?'Great workers':'Solid basics',`${lab[0]} · ${grp}`,'g1'];
+   else{const rg=ws.reduce((a,w)=>a+w.ring,0)/Math.max(1,ws.length),wR=rg<80,wM=((x.r&&x.r.chem)||0)<6;
+    const why=wR&&wM?'Ring and matchup hold it back':wR?'Ring holds it back':wM?(multi&&best.v>=4?'the other pairings don\'t click':'the matchup doesn\'t click'):'just short';
+    out[0]=['Under the bar',`${lab[0]} · ${why}`,'']}}}catch(e){}
+ /* Story: the tier of the heat the match actually carries (in a tag or multi-person match, a blend of every pairing across the
+    ring), with the hottest pair named underneath when it runs hotter than the match does */
+ try{const he=Math.round((x.r&&x.r.heat)||0);let hp=null;for(let i=0;i<d.sides.length;i++)for(let j=i+1;j<d.sides.length;j++)for(const a of d.sides[i])for(const b of d.sides[j]){const f=feudInfo(a,b);if(f&&(!hp||f.h>hp.h))hp={h:f.h,A:W_(a),B:W_(b)}}
+  const extra=d.title&&S.titles[d.title]?'Title on the line':promiseOf(d)?'A promised match':'';
+  const tier=he>=75?'Blood feud':he>=45?'Full-blown feud':he>=20?'Rivalry brewing':'Feud starting';
+  const team=d.sides.some(sd=>sd.length>1);
+  const blend=multi&&hp&&hp.A&&hp.B&&Math.round(hp.h)-he>=3;
+  /* is the hottest pair the only real feud across the ring? */
+  let others=0;if(blend)for(let i=0;i<d.sides.length;i++)for(let j=i+1;j<d.sides.length;j++)for(const a of d.sides[i])for(const b of d.sides[j]){const f=feudInfo(a,b);if(f&&f.h>=8&&!(W_(a)===hp.A&&W_(b)===hp.B)&&!(W_(a)===hp.B&&W_(b)===hp.A))others++}
+  const heatTxt=blend?`🔥 ${he} ${team?'team heat':'across the ring'}\n${others?'Hottest:':'Only'} ${L(hp.A)} × ${L(hp.B)} 🔥 ${Math.round(hp.h)}`:`🔥 ${he}`;
+  if(he>=8)out[1]=[tier,heatTxt+(extra?' · '+extra:''),'g2'];
+  else if(extra)out[1]=[extra,he>0?heatTxt:'No feud','g1'];
+  else if(x.p.story>0)out[1]=[he>0?'Feud starting':'A little story',he>0?heatTxt:'','g1'];
+  else out[1]=['No feud',he>0?heatTxt:'',''];}catch(e){}
  /* Spectacle: what's adding to it, else the stipulation that would suit them */
- const ex=x.ex||[];out[2]=ex.length?[ex[0],ex.slice(1).join(' · '),'g1']:['Nothing extra',x.sug?`${x.sug} would suit them`:'',''];
+ const ex=x.ex||[];out[2]=ex.length?[ex[0],ex.slice(1).join(' · '),'g1']:x.p.big>0?['A little extra','','g1']:['Nothing extra',x.sug?`${x.sug} would suit them`:'',''];
  /* v642: Star power: how much it draws the Casuals, and who's drawing them */
  try{const sw=starW(d.sides.flat().map(id=>W_(id)).filter(Boolean));const p=x.p.star;out[3]=[sw[0],sw[1],p>=4?'g2':p>=3?'g1':'']}catch(e){}
  return out}
@@ -969,7 +985,7 @@ html.tcards .tkc{--w:92px;position:relative;flex:none;width:var(--w);aspect-rati
 /* v641: the quality read — right under the wrestlers, in a box of its own, each part with what's carrying it */
 .tcmeat .fg-beef .fgi{width:14px;height:14px;margin:-2px 4px 0 0;vertical-align:middle}
 .tcs .tcpl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px;margin-top:12px;padding:10px 11px;background:#0c0c0e;box-shadow:inset 0 0 0 1px var(--line);font:800 italic 13px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#e9e9ea}.tcs .tcpl>span{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}.tcs .tcpl .pipm i{width:12px;height:7px;transition:none}
-.tcs .tcpw{display:block;font:700 normal 13px/1.2 'Barlow',sans-serif;letter-spacing:0;text-transform:none;color:var(--mut);overflow-wrap:anywhere}.tcs .tcpw small{display:block;margin-top:2px;font-size:11.5px;font-weight:500;color:var(--mut)}
+.tcs .tcpw{display:block;font:700 normal 13px/1.2 'Barlow',sans-serif;letter-spacing:0;text-transform:none;color:var(--mut);overflow-wrap:anywhere}.tcs .tcpw small{display:block;margin-top:2px;white-space:pre-line;font-size:11.5px;font-weight:500;color:var(--mut)}
 .tcs .tcpw.g2{color:var(--good)}.tcs .tcpw.g1{color:#cfe8d8}.tcs .tcpw.w{color:var(--gold2)}.tcs .tcpw.bd{color:#ff6b61}.tcs .tcpl .tcpc{grid-column:1/-1;flex-direction:row;color:var(--gold2);letter-spacing:.04em}
 button.tcm{border:0;margin:0;cursor:pointer;color:inherit;touch-action:manipulation}
 .tctabs{gap:0;padding-bottom:12px}
