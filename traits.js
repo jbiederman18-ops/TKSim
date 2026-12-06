@@ -36,8 +36,8 @@ function grpName(w){const g=fgOf(w);return g.map(x=>GRP_WORD[x]||x).join('/')}
 /* a wrestler with a trait from their own crowd is in their element when the pairing already works (TR_ELEM_AT+) */
 const TR_ELEM=.5,TR_ELEM_AT=5;
 function trElem(w,base){if(base<TR_ELEM_AT)return false;const own=fgOf(w);return (w.tr||[]).some(t=>own.includes(trGroupOf(t)))}
-/* v645: the trait behind it, for the words: "Ricochet's High Flyer trait fits their Flippy style" */
-function trElemT(w){const own=fgOf(w);const t=(w.tr||[]).find(t=>own.includes(trGroupOf(t)));return t&&TRAITS[t]?`${TRAITS[t].n} trait fits their ${GRP_WORD[trGroupOf(t)]||''} style`:'trait fits their style'}
+/* v646: the trait behind it, said as what it does for the match: "Ricochet's High Flyer trait boosts the match" */
+function trElemT(w){const own=fgOf(w);const t=(w.tr||[]).find(t=>own.includes(trGroupOf(t)));return `${t&&TRAITS[t]?TRAITS[t].n+' ':''}trait boosts the match`}
 window.trElemT=trElemT;
 function grpParts(a,b){const g=grpVal(a,b);
  /* v609: a clash names the two crowds ("Casuals and Bloodhounds clash"); a trait lift reads as a chemistry boost, never "makes it click" */
