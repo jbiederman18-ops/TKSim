@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v661';
+const APP_VERSION='v662';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -2725,7 +2725,7 @@ function closeModal(){const m=$('#modal');m.classList.add('hidden');m.innerHTML=
  if(!PS&&!ME&&!LQ)setTimeout(afterIdle,60)}
 /* catch up on anything that arrived while a sheet was open */
 function afterIdle(){if(busy())return;
- if(MP_DEFER){const was=MP_DEFER.wasMine;MP_DEFER=null;if(S){render();if(partyOn()){if(partyAfterLoad())return}else if(!was&&myTurn()){toast(`🔔 Your turn, ${S.gm}!`);if(S.phase!=='draft'&&mpUnseen()){mpMarkSeen();showResults();return}}}}
+ if(MP_DEFER){const was=MP_DEFER.wasMine;MP_DEFER=null;if(S){if(typeof mpRedraw==='function')mpRedraw(null);else render();if(partyOn()){if(partyAfterLoad())return}else if(!was&&myTurn()){toast(`🔔 Your turn, ${S.gm}!`);if(S.phase!=='draft'&&mpUnseen()){mpMarkSeen();showResults();return}}}}
  if(CL_DEFER){CL_DEFER=false;cloudCheck()}
  partyCatchUp()}
 let MENU_BACK='home';
@@ -3741,7 +3741,10 @@ function newCode(n){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';const r=
 function canonState(){return toCanon(JSON.parse(JSON.stringify(S)))}
 function joinedCount(){return Object.values(S.names||{}).filter(Boolean).length}
 let mpT=null,MP_PENDING=false,MP_UNSUB=null,MP_HOLD=false;
-function mpSoon(){if(MP_HOLD)return;clearTimeout(mpT);mpT=setTimeout(()=>mpPush(),partyOn()?400:1200)}
+function mpSoon(){if(MP_HOLD)return;clearTimeout(mpT);
+ /* v662: on party night (and booking at the same time) an edit to your own card and plans waits a few seconds (party.js mpOwnOnly) */
+ const own=typeof mpOwnOnly==='function'&&mpOwnOnly();if(own)mpUnsent(true);
+ mpT=setTimeout(()=>mpPush(),own?MP_OWN_WAIT:partyOn()?400:1200)}
 /* upload the shared world; msg is what the next GM's notification says */
 /* The save is merged into the league as it is right now (party.js), so it's safe even when other GMs save at the same time. */
 /* a league change that hasn't reached the server yet is remembered on the device (with the version it was based on),
@@ -3759,15 +3762,15 @@ function mpApplyNames(names,shows){if(!LMP||!S._view)return;if(shows&&S.online){
 function mpLoad(stateStr,names,shows,rev){const st=JSON.parse(stateStr);delete st._view;if(rev==null)rev=(st.online&&st.online.rev)||0;if(st.online)st.online.rev=rev;mpSetBase(rev,stateStr);viewFor(st,LMP.me);S=st;dataUpdate(S);ensureTraits(S);econMigrate(S);feudInit(S);calMigrate(S);titleMigrate(S);cardMigrate();mpApplyNames(names,shows);if(typeof MP_KEEP!=='undefined'&&MP_KEEP)partyReapply()}
 /* a new copy of the world arrived from another GM */
 let MP_WANT=false,MP_DEFER=null;
-function mpIncoming(d){if(!d||!LMP||!S||!ON()||TV)return;if(d.state&&(d.rev||0)>(S.online.rev||0)&&mpHoldIncoming(d))return;const wasMine=myTurn();let changed=false;
+function mpIncoming(d){if(!d||!LMP||!S||!ON()||TV)return;if(d.state&&(d.rev||0)>(S.online.rev||0)&&mpHoldIncoming(d))return;const wasMine=myTurn();let changed=false;const sig0=typeof mpViewSig==='function'?mpViewSig():null;
  /* opened on this device, but the seat was last used on another one (e.g. via cloud save): take it back quietly */
  if(MP_WANT){MP_WANT=false;if(d.uids&&TKO.uid&&d.uids[LMP.me]&&d.uids[LMP.me]!==TKO.uid&&LMP.key)TKO.claim(LMP.code,LMP.key).catch(()=>{})}
  if(d.state&&(d.rev||0)>(S.online.rev||0)){try{mpLoad(d.state,d.names,d.shows,d.rev)}catch(e){console.warn(e);return}changed=true;
 }
  else{const before=JSON.stringify([S.names,S.online.show]);mpApplyNames(d.names,d.shows);if(JSON.stringify([S.names,S.online.show])!==before)changed=true}
  if(!changed)return;saveLocal();mpRemember();
- if(partyOn()&&typeof partyBusy==='function'?partyBusy():busy()){if(!MP_DEFER)MP_DEFER={wasMine};return} /* don't yank a screen out from under someone mid-edit — catch up when it closes */
- render();
+ if(partyOn()&&typeof partyBusy==='function'?partyBusy():busy()){if(!MP_DEFER)MP_DEFER={wasMine};if(partyOn()&&partyLiveTurn()&&!LIVE)toast("🔴 You're live on the TV! Close this to start your show.");return} /* don't yank a screen out from under someone mid-edit — catch up when it closes */
+ if(typeof mpRedraw==='function')mpRedraw(sig0);else render();
  if(partyOn()||simOn()){if(!partyAfterLoad()&&!wasMine&&myTurn()&&S.phase==='season')toast(`🔔 Week ${S.week} is open — book your show, ${S.gm}!`);return}
  if(!wasMine&&myTurn()){toast(`🔔 Your turn, ${S.gm}!`);if(S.phase!=='draft'&&mpUnseen()){mpMarkSeen();showResults()}}}
 function mpConnect(){if(!ON()||!LMP||TV||!mpAvail())return;if(MP_UNSUB){MP_UNSUB();MP_UNSUB=null}MP_WANT=true;

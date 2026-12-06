@@ -120,7 +120,7 @@ if (!cfg.apiKey || !cfg.projectId) {
         const r = fn(snap.data());
         if (r && r.fields) tx.update(ref, { ...r.fields, updated: serverTimestamp() });
         return r;
-      }), 20000);
+      }, { maxAttempts: 8 }), 25000); // v662: several phones save at once on party night — try a few more times before giving up
     },
 
     // ---- Google account ----
