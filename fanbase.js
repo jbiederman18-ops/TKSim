@@ -541,7 +541,7 @@ function fbHcHook(c,b){b=b||'p';const f=fbSync(b);if(!f)return null;const H=S.fb
 /* v457: a promo's crowds, for the tag under it — Chaos fiends when one's on the mic */
 function fbPromoGroups(p){try{if(!p||!p.a||!S.w[p.a])return [];const e=fbExpo(fbPromo(p,3));return FB_HC.filter(g=>(e[g]||0)>0)}catch(e){return []}}
 function fbPromoGroupsHtml(p){const l=fbPromoGroups(p);return l.length?`<span class="crseg">${l.map(g=>`<i class="fg-${g}" title="${FG_N[g]}">${fgIc(g)}</i>`).join('')}</span>`:''}
-/* v653: a hardcore crowd lights fully at FB_HC_LIT% — one real match of its own at the bar (fully reached, not main event) grows
+/* v654: a hardcore crowd lights fully at FB_HC_LIT% — one real match of its own at the bar (fully reached, not main event) grows
    it by FB_FED×FB_PER ≈ .6%, so that's the line; casuals keep FB_CAS_LIT */
 const FB_HC_LIT=.5;
 function fbCover(c){const lv=(v,lit)=>v==null?0:v>=lit?2:v>=0?1:0;const hc=fbHcHook(c)||{};const out={cas:lv(fbCasHook(c),FB_CAS_LIT)};FB_HC.forEach(g=>out[g]=lv(hc[g],FB_HC_LIT));return out}
