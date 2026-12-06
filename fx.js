@@ -131,7 +131,7 @@ window.fxTitle=titleFx;
 window.fxTitleMs=function(notes){const n=(notes||[]).filter(x=>TRX.test(x)).length;return n*(RM()?2130:4330)};
 function segTitles(notes,host){(notes||[]).forEach(n=>{if(TRX.test(n))titleFx(n,true,host||null)})}
 /* solo reveal: when a segment's stars land */
-if(typeof srDone==='function'){hookStep('srDone','fx.js',{around(d0,...args){let [it]=args;const was=it&&it.ok;const out=d0.apply(this,args);try{if(it&&!was&&!MUTE){hit(it);segTitles(it.s&&it.s.notes,typeof srHalfEl==='function'?srHalfEl(it):null)}}catch(e){}return out}})}
+if(typeof srDone==='function'){hookStep('srDone','fx.js',{around(d0,...args){let [it]=args;const was=it&&it.ok;const out=d0.apply(this,args);try{if(it&&!was&&!MUTE){hit(it);segTitles(it.s&&it.s.notes,typeof srFxHost==='function'?srFxHost(it):null)}}catch(e){}return out}})}
 if(typeof srFinal==='function'){hookStep('srFinal','fx.js',{around(f0,...args){let [instant]=args;if(instant)MUTE=true;let out;try{out=f0.apply(this,args)}finally{MUTE=false}
  try{const o=SRV&&SRV.o;if(o&&o.hourWin==='p')setTimeout(()=>fireworks(6),instant?100:900)}catch(e){}return out}})}
 /* party-night TV reveal */

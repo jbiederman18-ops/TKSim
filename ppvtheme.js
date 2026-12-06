@@ -11,7 +11,6 @@ const PX_BASE=`
 #modal[class*="px-"] .sr-top{position:relative;margin:6px 0 14px}
 #modal[class*="px-"] .sr-title{font-size:40px;line-height:.95;letter-spacing:-.01em;margin-top:12px}
 #modal[class*="px-"] .pxtag{margin-top:8px;font:700 11px/1.2 'BC',sans-serif;letter-spacing:.22em;text-transform:uppercase}
-#modal[class*="px-"] .qhchart,#modal[class*="px-"] .qht{background:rgba(10,10,12,.95)}
 #modal[class*="px-"] .twh{background:rgba(12,12,14,.7)}
 `;
 const PX_T={
@@ -26,7 +25,6 @@ rumble:{name:'Royal Rumble',wk:4,css:`
 .px-rumble .pxx b{display:flex;align-items:center;padding:4px 9px;background:#8fb8ff;color:#08101e;font:900 italic 20px/1 'BC',sans-serif}
 .px-rumble .pxx span{display:flex;align-items:center;padding:0 9px;font:700 10px 'BC',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#9fb6da}
 .px-rumble .pxx i{display:flex;align-items:center;padding:0 10px;font:900 italic 22px/1 'BC',sans-serif;color:#ff5a4e;font-style:italic;letter-spacing:.02em;border-left:1px solid #2c4a78}
-.px-rumble .qhchart{box-shadow:inset 0 0 0 1px #24406a}
 .px-rumble .twrd b,.px-rumble .twnext{color:#cfe0ff}
 .px-rumble .winban.w{background:linear-gradient(180deg,#e9f1ff,#8fb8ff);color:#08101e}`,
  deco:`<div class="clk"><span>26</span><span>27</span><span>28</span><span>30</span></div>`,after:`<div class="pxx"><b>#29</b><span>Next entrant</span><i>0:10</i></div>`},
@@ -45,7 +43,6 @@ revolution:{name:'Revolution',wk:8,css:`
 .px-revolution .sr-title{position:relative;z-index:1;font-size:46px;color:#ffd21f;background:linear-gradient(180deg,#fff27a,#ffd21f 45%,#e8a10c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(2px 3px 0 #7a3d00) drop-shadow(0 0 14px rgba(255,190,40,.45));letter-spacing:.01em}
 .px-revolution .livebug b{background:#ffd21f;color:#2a0b52}
 .px-revolution .qhcap span,.px-revolution .twrd b,.px-revolution .twnext{color:#ffe27a}
-.px-revolution .qhchart{box-shadow:inset 0 0 0 1px #4a2378}
 .px-revolution .winban.w{background:linear-gradient(180deg,#fff27a,#ffd21f 55%,#e8a10c);color:#2a0b52;box-shadow:0 0 24px rgba(214,77,255,.6)}`,
  deco:'<div class="hx2"></div><div class="dots"></div><div class="grid"></div><div class="hex"></div>'},
 mania:{name:'WrestleMania',wk:12,css:`
@@ -56,7 +53,6 @@ mania:{name:'WrestleMania',wk:12,css:`
  background-image:radial-gradient(circle,#ffe9a8 2px,transparent 2.6px),radial-gradient(circle,#ffe9a8 2px,transparent 2.6px);background-size:12px 12px;background-position:0 0,0 100%;background-repeat:repeat-x}
 .px-mania .pxtag{color:#d9c3ff}
 .px-mania .livebug b{background:#f5cf68;color:#1b0f33}
-.px-mania .qhchart{box-shadow:inset 0 0 0 1px #3a2a5e}
 .px-mania .winban.w{background:linear-gradient(180deg,#fff1c0,#f5cf68 55%,#b8862a);color:#1b0f33;box-shadow:0 0 28px rgba(245,207,104,.5)}`,deco:''},
 don:{name:'Double or Nothing',wk:16,css:`
 .px-don .sheet{background:radial-gradient(ellipse 120% 380px at 50% 60px,#145236 0,#0b2b1d 55%,#0a0f0c 100%) no-repeat,#0b0c0d}
@@ -68,7 +64,6 @@ don:{name:'Double or Nothing',wk:16,css:`
 .px-don .sr-title{color:#fff5d6;text-shadow:0 0 2px #fff,0 0 8px #ffcf5a,0 0 18px #ff9a2e,0 0 34px rgba(255,90,140,.6)}
 .px-don .pxtag{color:#e8f3ec}
 .px-don .livebug b{background:#f5cf68;color:#0b2b1d}
-.px-don .qhchart{box-shadow:inset 0 0 0 1px #1f5a3e}
 .px-don .winban.w::after{content:'  ×2';color:#0b2b1d}
 .px-don .winban.w{background:#f5cf68;color:#0b2b1d}
 .px-don .winban.l{background:#141414;color:#e8f3ec;box-shadow:inset 0 0 0 2px #c8302a}`,deco:'<div class="chip"></div>'},
@@ -96,7 +91,6 @@ allin:{name:'All In',wk:24,css:`
 .px-allin .sr-title{font-size:58px;color:#fff;letter-spacing:.01em;text-shadow:0 0 30px rgba(200,215,255,.5)}
 .px-allin .pxtag{color:#b9c6ef}
 .px-allin .livebug b{background:#fff;color:#05081a}
-.px-allin .qhchart{box-shadow:inset 0 0 0 1px #1c2550}
 .px-allin .winban.w{background:#fff;color:#05081a;box-shadow:0 0 30px rgba(220,230,255,.45)}`,
  deco:`<div class="lt" style="left:6px"><i></i><i></i><i></i></div><div class="lt" style="right:6px"><i></i><i></i><i></i></div><div class="crowd"></div>`},
 slam:{name:'SummerSlam',wk:28,css:`
@@ -115,7 +109,6 @@ allout:{name:'All Out',wk:32,css:`
 .px-allout .sr-title::after{content:"";display:block;margin:8px auto 0;width:120px;height:4px;background:linear-gradient(90deg,#7fc4ec 0 40%,#e8362a 40% 60%,#7fc4ec 60%)}
 .px-allout .pxtag{color:#a9d8f2}
 .px-allout .livebug b{background:#e8362a;color:#fff}
-.px-allout .qhchart{box-shadow:inset 0 0 0 1px #24384a}
 .px-allout .winban.w{background:#fff;color:#111;box-shadow:inset 0 -4px 0 #7fc4ec}`,deco:'<div class="flag"><b><span>✶</span><span>✶</span><span>✶</span><span>✶</span></b></div>'},
 gear:{name:'Full Gear',wk:36,css:`
 .px-gear .sheet{background:linear-gradient(180deg,#2a1830 0,#6a2420 34px,#c4471f 72px,#f08a38 100px,#f6b85c 114px,#9a5226 126px,#5a3018 160px,#24160c 240px,#120c08 100%)}
@@ -130,7 +123,6 @@ gear:{name:'Full Gear',wk:36,css:`
 .px-gear .sr-title::after{content:"";display:block;margin:6px auto 0;width:150px;height:5px;background:linear-gradient(90deg,#8a5a1c,#ffd84a 50%,#8a5a1c)}
 .px-gear .livebug b{background:#ffd84a;color:#1a120b}
 .px-gear .qhcap span,.px-gear .twrd b{color:#f2d79a}
-.px-gear .qhchart,.px-gear .qht{box-shadow:inset 0 0 0 1px #5a3c22}
 .px-gear .winban.w{background:linear-gradient(180deg,#fff3b0,#ffd84a 50%,#c08a22);color:#1a120b}`,deco:`<div class="mesa"></div><div class="dust"></div><i class="cog" style="left:-46px;top:58px;--d:120px;--c:#7a4422;opacity:0.85"></i><i class="cog" style="left:338px;top:96px;--d:80px;--c:#6a3a1c;opacity:0.75"></i><i class="cog big" style="left:110px;top:-8px;--d:170px;--c:#2c2a2b;opacity:1"></i>`},
 survivor:{name:'Survivor Series',wk:40,css:`
 .px-survivor .sheet{background:linear-gradient(180deg,#16181b 0,#0c0d0f 420px,#0a0a0b)}
@@ -139,7 +131,6 @@ survivor:{name:'Survivor Series',wk:40,css:`
 .px-survivor .sr-title{background:linear-gradient(180deg,#ffffff,#aeb4bd 52%,#eef0f3 53%,#8b9099);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #000)}
 .px-survivor .pxtag{color:#c9ced6}
 .px-survivor .livebug b{background:#c9ced6;color:#111}
-.px-survivor .qhchart,.px-survivor .qht{box-shadow:inset 0 0 0 1px #3a3e45}
 .px-survivor .winban.w{background:linear-gradient(180deg,#fff,#aeb4bd);color:#111}`,deco:''},
 /* All Stars (era90.js AS_PPVS): the same weeks, shows from across wrestling history. as:1 entries are only picked in an
    All Stars game; Money in the Bank and All In keep their own stages there. */
@@ -150,7 +141,6 @@ asrumble:{name:'Royal Rumble',as:1,wk:4,css:`
 .px-asrumble .pxd .clk{position:absolute;left:-6px;right:-6px;top:34px;display:flex;justify-content:space-between;font:900 italic 58px/1 'BC',sans-serif;color:rgba(160,200,255,.08);white-space:nowrap}
 .px-asrumble .sr-title{background:linear-gradient(180deg,#fff 0,#d6e8ff 42%,#2a5bd0 50%,#8fc0ff 62%,#fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(3px 3px 0 #c8102e) drop-shadow(0 0 16px rgba(120,170,255,.4))}
 .px-asrumble .livebug b{background:#c8102e;color:#fff}
-.px-asrumble .qhchart{box-shadow:inset 0 0 0 1px #24408a}
 .px-asrumble .twrd b,.px-asrumble .twnext{color:#cfe0ff}
 .px-asrumble .winban.w{background:linear-gradient(180deg,#fff 0,#cfe2ff 48%,#8fb8ff 52%,#e6f0ff);color:#0d2160;box-shadow:inset 0 -4px 0 #c8102e}`,
  deco:`<div class="clk"><span>27</span><span>28</span><span>29</span><span>30</span></div>`},
@@ -161,7 +151,6 @@ asbrawl:{name:'SuperBrawl',as:1,wk:8,css:`
 .px-asbrawl .pxd::before{top:8px}.px-asbrawl .pxd::after{top:14px;height:3px;background:linear-gradient(90deg,transparent,#d0021b 25%,#d0021b 75%,transparent)}
 .px-asbrawl .sr-title{font-size:50px;background:linear-gradient(180deg,#fff 0,#e6e8ec 40%,#7c828c 50%,#c7cbd2 64%,#fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 1px #000) drop-shadow(2px 3px 0 #000) drop-shadow(0 0 18px rgba(255,255,255,.25))}
 .px-asbrawl .livebug b{background:#d0021b;color:#fff}
-.px-asbrawl .qhchart,.px-asbrawl .qht{box-shadow:inset 0 0 0 1px #3c3f46}
 .px-asbrawl .twrd b,.px-asbrawl .twnext{color:#e6e8ec}
 .px-asbrawl .winban.w{background:linear-gradient(180deg,#fff,#c7cbd2 50%,#8a9099 52%,#e6e8ec);color:#111;box-shadow:inset 0 -4px 0 #d0021b}`,deco:''},
 asmania:{name:'WrestleMania',as:1,wk:12,css:`
@@ -176,7 +165,6 @@ asmania:{name:'WrestleMania',as:1,wk:12,css:`
 .px-asmania .sr-title{display:table;margin:14px auto 0;padding:10px 18px 8px;font-size:48px;color:#fff;background:#0c1f57;text-shadow:2px 2px 0 #c8102e,4px 4px 0 #1d3fa6;box-shadow:0 0 0 3px #f5cf68,0 0 0 6px #c8102e,0 0 0 9px #fff,0 0 0 12px #1d3fa6,0 0 36px 12px rgba(245,207,104,.25)}
 .px-asmania .sr-top{margin-bottom:22px}
 .px-asmania .livebug b{background:#f5cf68;color:#0c1f57}
-.px-asmania .qhchart{box-shadow:inset 0 0 0 1px #2a3f86}
 .px-asmania .qhcap span,.px-asmania .twrd b,.px-asmania .twnext{color:#ffe9a8}
 .px-asmania .winban.w{background:linear-gradient(180deg,#fff1c0,#f5cf68 55%,#c89a2e);color:#0c1f57;box-shadow:inset 0 -4px 0 #c8102e,0 0 26px rgba(245,207,104,.45)}`,
  deco:'<div class="dome"></div><div class="stands"></div><div class="cart"></div>'},
@@ -189,7 +177,6 @@ asslammy:{name:'Slammiversary',as:1,wk:16,css:`
 .px-asslammy .pxd .apron{position:absolute;left:50%;top:40px;width:212px;height:184px;margin-left:-106px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 1px,transparent 1px 12px),radial-gradient(circle,#2a0c10,#140507);box-shadow:none}
 .px-asslammy .sr-title{position:relative;z-index:1;font-size:46px;color:#fff;text-shadow:0 2px 0 #000,0 0 14px rgba(225,37,47,.9),0 0 30px rgba(225,37,47,.5)}
 .px-asslammy .livebug b{background:#e1252f;color:#fff}
-.px-asslammy .qhchart,.px-asslammy .qht{box-shadow:inset 0 0 0 1px #4a1418}
 .px-asslammy .twrd b,.px-asslammy .twnext{color:#ffd0d2}
 .px-asslammy .winban.w{background:#e1252f;color:#fff;box-shadow:inset 0 0 0 2px #fff}`,deco:'<div class="ring"></div><div class="apron"></div>'},
 asheat:{name:'Heat Wave',as:1,wk:28,css:`
@@ -203,7 +190,6 @@ asheat:{name:'Heat Wave',as:1,wk:28,css:`
 .px-asheat .pxd .wire::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 21px,#b9b2a8 21px 23px,transparent 23px 34px);-webkit-mask:linear-gradient(180deg,transparent 2px,#000 2px 10px,transparent 10px);mask:linear-gradient(180deg,transparent 2px,#000 2px 10px,transparent 10px)}
 .px-asheat .sr-title{font-size:52px;background:linear-gradient(180deg,#fff3b0 0,#ffc23a 35%,#ff6a1a 70%,#c8240e 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(2px 3px 0 #000) drop-shadow(0 0 16px rgba(255,110,30,.5))}
 .px-asheat .livebug b{background:#ff6a1a;color:#1a0904}
-.px-asheat .qhchart,.px-asheat .qht{box-shadow:inset 0 0 0 1px #4a2414}
 .px-asheat .twrd b,.px-asheat .twnext{color:#ffd2a8}
 .px-asheat .winban.w{background:linear-gradient(180deg,#ffe07a,#ff8a2a 60%,#d8400e);color:#1a0904}`,
  deco:'<div class="haze"></div><div class="tubes"><i></i><i></i><i></i></div><div class="wire" style="top:0"></div>'},
@@ -217,7 +203,6 @@ asbash:{name:'Bash at the Beach',as:1,wk:32,css:`
 .px-asbash .pxd .stripe{position:absolute;left:0;right:0;top:0;height:8px;background:repeating-linear-gradient(90deg,#ff3fa4 0 24px,#ffd23a 24px 48px,#19d3c5 48px 72px,#fff 72px 96px)}
 .px-asbash .sr-title{font-size:48px;color:#ffe94a;text-shadow:3px 3px 0 #ff3fa4,6px 6px 0 #0b2338}
 .px-asbash .livebug b{background:#ff3fa4;color:#fff}
-.px-asbash .qhchart{box-shadow:inset 0 0 0 1px #1d5b78}
 .px-asbash .qhcap span,.px-asbash .twrd b,.px-asbash .twnext{color:#c9fbff}
 .px-asbash .winban.w{background:#ffe94a;color:#0b2338;box-shadow:inset 0 -4px 0 #ff3fa4}`,
  deco:'<div class="stripe"></div><div class="sun"></div><div class="grid"></div>'},
@@ -230,7 +215,6 @@ ashavoc:{name:'Halloween Havoc',as:1,wk:36,css:`
 .px-ashavoc .pxfl::before{content:"";position:absolute;left:0;right:0;bottom:30px;height:120px;background:radial-gradient(ellipse at 30% 80%,rgba(140,255,120,.16),transparent 60%),radial-gradient(ellipse at 75% 85%,rgba(170,110,255,.2),transparent 60%)}
 .px-ashavoc .sr-title{font-size:48px;background:linear-gradient(180deg,#e8ff9a 0,#9be22a 55%,#4e9a12 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(3px 3px 0 #5a1c8a) drop-shadow(0 0 16px rgba(160,240,60,.35))}
 .px-ashavoc .livebug b{background:#9be22a;color:#1a0a2a}
-.px-ashavoc .qhchart,.px-ashavoc .qht{box-shadow:inset 0 0 0 1px #3c1e5a}
 .px-ashavoc .twrd b,.px-ashavoc .twnext{color:#dcffa0}
 .px-ashavoc .winban.w{background:linear-gradient(180deg,#e8ff9a,#9be22a);color:#1a0a2a;box-shadow:inset 0 -4px 0 #7a2cc0}`,
  deco:'<div class="moon"></div><div class="grid"></div>'},
@@ -241,7 +225,6 @@ asstarr:{name:'Starrcade',as:1,wk:40,css:`
 .px-asstarr .pxd .st{position:absolute;width:var(--s);height:var(--s);background:#f5cf68;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);opacity:var(--o,.8);filter:drop-shadow(0 0 4px #f5cf68)}
 .px-asstarr .sr-title{font-size:52px;background:linear-gradient(180deg,#fff7d0 0,#ffe08a 40%,#c8902a 52%,#ffe9a8 66%,#fff7d0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(2px 3px 0 #2a1a00) drop-shadow(0 0 18px rgba(245,207,104,.45))}
 .px-asstarr .livebug b{background:#f5cf68;color:#0d1030}
-.px-asstarr .qhchart,.px-asstarr .qht{box-shadow:inset 0 0 0 1px #2c3266}
 .px-asstarr .qhcap span,.px-asstarr .twrd b,.px-asstarr .twnext{color:#ffe9a8}
 .px-asstarr .winban.w{background:linear-gradient(180deg,#fff1c0,#f5cf68 55%,#c89a2e);color:#0d1030;box-shadow:0 0 28px rgba(245,207,104,.5)}`,
  deco:'<div class="cage"></div>'+[[6,14,16,.9],[18,58,9,.6],[30,8,12,.75],[70,12,14,.85],[84,60,10,.6],[92,20,18,.9],[52,4,8,.5],[12,100,7,.45],[88,104,8,.45],[40,118,6,.35],[64,96,6,.4]].map(([x,y,s,o])=>`<i class="st" style="left:${x}%;top:${y}px;--s:${s}px;--o:${o}"></i>`).join('')},

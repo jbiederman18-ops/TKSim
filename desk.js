@@ -57,7 +57,6 @@ const css=`
  body:not(.tv) #modal:has(#srv){padding:0}
  body:not(.tv) #modal:has(#srv)>.sheet{max-width:none;max-height:none;height:100vh;padding:28px 32px 26px;box-shadow:none}
  body:not(.tv) #modal:has(#srv) #srv{max-width:960px}
- body:not(.tv) #modal:has(#srv) .srv.qh .qhwrap{max-width:800px}
 }
 /* the pick sheet docks down the right; the card table slides left to make room and stays clickable */
 @media ${MQ}{
