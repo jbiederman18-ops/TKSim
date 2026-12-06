@@ -116,7 +116,8 @@ const c=document.createElement('style');c.id='mccss';c.textContent=`
 .mcfr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;padding:6px 8px 4px;min-height:58px}
 .mcr.me .mcfr{min-height:80px}
 .mcfr.solo{display:block}
-.mcone,.mctx{display:flex;align-items:center;justify-content:space-between;gap:10px}
+/* one side (or none): the stars still sit in the middle, over the crowds */
+.mcone,.mctx{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px}
 .mctx>span{font:800 italic 15px/1.15 'BC',sans-serif;text-transform:uppercase;color:var(--mc-a);text-align:left}
 .mcsd{display:flex;align-items:center;gap:7px;min-width:0}
 .mcsd.r{flex-direction:row-reverse;text-align:right}
@@ -139,8 +140,8 @@ const c=document.createElement('style');c.id='mccss';c.textContent=`
 .mcvs{font:900 italic 20px/1 'BC',sans-serif;text-transform:uppercase;color:var(--mc-b)}
 .mcr.me .mcvs{font-size:26px}
 .mcst .tws{font-size:15px}.mcr.me .mcst .tws{font-size:19px}
-/* the crowds it moved: hidden until the stars are in */
-.mcfx{display:none;align-items:center;flex-wrap:wrap;gap:4px 5px;padding:0 8px 6px}
+/* the crowds it moved, centred under the stars with the segment's total: hidden until the stars are in */
+.mcfx{display:none;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 5px;padding:0 8px 7px;margin-top:-1px}
 .mcr.nt .mcfx{display:flex}
 .mcc{display:inline-flex;align-items:center;gap:3px;padding:2px 6px 2px 4px;background:rgba(0,0,0,.42);box-shadow:inset 2px 0 0 var(--fgc)}
 .mcr.nt:not(.now) .mcc{animation:mcChip .35s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--i) * .12s)}
@@ -149,7 +150,7 @@ const c=document.createElement('style');c.id='mccss';c.textContent=`
 .mcc b{font:900 italic 13px/1 'BC',sans-serif}
 .mcc.up b{color:#6fe39a}.mcc.dn b{color:#ff6b5f}
 .mcc.nil{font:700 10px/1.4 'BC',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.55);box-shadow:none;background:none;padding-left:0}
-.mctot{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font:900 italic 17px/1 'BC',sans-serif;color:#fff}
+.mctot{margin-left:3px;padding-left:8px;box-shadow:inset 1px 0 0 rgba(255,255,255,.22);display:inline-flex;align-items:center;gap:4px;font:900 italic 17px/1 'BC',sans-serif;color:#fff}
 .mctot.good{color:#6fe39a}.mctot.bad{color:#ff6b5f}
 .mctot .twfi{opacity:1;margin:0}
 .mcnote{display:none;padding:0 8px 7px;text-align:left}
