@@ -21,13 +21,14 @@ function qhTenthsTo(vals,target){const x=vals.map(v=>v/100),f=x.map(Math.floor);
 /* v465: after the bell — the night-wide part of each show's fans (block.fn, its receipt block.bell) gets its own last column */
 function qhBn(o,br){const b=o.blocks.find(x=>x.brand===br);return b&&b.fn!=null?(b.fnr!=null?b.fnr:b.fn):null}
 function qhHasBell(o,brs){return (brs||['p','ai']).some(br=>qhBn(o,br)!=null)}
-function qhInit(R,brs,cols,col){brs=brs||R.ks||['p','ai'];col=col||(R.o&&R.o.col)||null;cols=cols||R.rounds.filter(r=>!r.x);const bell=qhHasBell(R.o,brs);const ob=f=>Object.fromEntries(brs.map(b=>[b,f()]));
+function qhInit(R,brs,cols,col){brs=brs||R.ks||['p','ai'];col=col||(R.o&&R.o.col)||null;cols=cols||R.slots||R.rounds.filter(r=>!r.x);const bell=qhHasBell(R.o,brs);const ob=f=>Object.fromEntries(brs.map(b=>[b,f()]));
  R.qh={cols,bell,brs,col:col||null,n:cols.length+(bell?1:0),pts:ob(()=>[{c:0,v:0}]),sum:ob(()=>0),lab:{},ic:ob(()=>({})),lim:2000,shown:null,k:0,fresh:{}};}
 function qhCol(rd){const R=SRV;return R&&R.qh?R.qh.cols.indexOf(rd)+1:0}
-function qhRdOf(it){const ks=SRV.ks||['p','ai'];return SRV.rounds.find(r=>ks.some(k=>r[k]===it))}
+function qhRdOf(it){const ks=SRV.ks||['p','ai'];return (SRV.qh&&SRV.qh.cols||SRV.rounds).find(r=>ks.some(k=>r[k]===it))}
 /* a half landed: that show's line moves one column */
 function qhPush(it){const R=SRV;if(!R||!R.qh||!R.two||!it)return;const br=it.b.brand;if(!R.qh.pts[br])return;const rd=qhRdOf(it);if(!rd)return;
- qhPushAt(br,qhCol(rd),qhFd(R.o,it),it.s.fi)}
+ const c=qhCol(rd),P=R.qh.pts[br];/* v651: slots this show had nothing in hold its line flat */for(let j=P[P.length-1].c+1;j<c;j++)if(R.qh.cols[j-1]&&!R.qh.cols[j-1][br])P.push({c:j,v:R.qh.sum[br],d:null});
+ qhPushAt(br,c,qhFd(R.o,it),it.s.fi)}
 /* a segment landed in column c: that show's line moves there by its fans */
 function qhPushAt(br,c,d,fi){const R=SRV;if(!R||!R.qh||!R.qh.pts[br])return;R.qh.sum[br]+=d;R.qh.pts[br].push({c,v:R.qh.sum[br],d});R.qh.fresh[br]=true;R.qh.lab[br]=c;
  R.qh.ic[br][c]=fi||[];qhDraw()}
