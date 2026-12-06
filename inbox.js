@@ -377,7 +377,8 @@ if(typeof _op==='function')window.openPitch=openPitch=function(){if(!ON_&&allowe
 /* and the line forms by itself whenever Home or Book is on screen with nothing else open — not only the first time
    the briefing would have popped up (the tour and its offers go first) */
 let AUTO_T=0;
-function autoLine(){if(ON_||AUTO_T||!allowed())return;if(typeof tab==='undefined'||(tab!=='home'&&tab!=='book'))return;
+/* v662: never on the back of a redraw a league update caused (party night redraws every phone as the others save) */
+function autoLine(){if(ON_||AUTO_T||!allowed()||typeof RENDER_BG!=='undefined'&&RENDER_BG)return;if(typeof tab==='undefined'||(tab!=='home'&&tab!=='book'))return;
  if(typeof TUT!=='undefined'&&TUT||typeof TUT_OFFER!=='undefined'&&TUT_OFFER)return;if(typeof ME!=='undefined'&&ME||typeof PS!=='undefined'&&PS||typeof LQ!=='undefined'&&LQ)return;
  AUTO_T=setTimeout(()=>{AUTO_T=0;const m=document.getElementById('modal');if(ON_||!m||!m.classList.contains('hidden')||!allowed())return;if(typeof TUT!=='undefined'&&TUT||typeof TUT_OFFER!=='undefined'&&TUT_OFFER)return;if(inboxList().length)openInbox();else tourPrompt()},450)}
 hookStep('render','office line: auto-open',{after(){try{autoLine()}catch(e){}}});

@@ -131,6 +131,13 @@ The tour is written for someone who has never seen the game, its history or its 
 5. Keep every stop under `TUT_WORDS` words (it's a card on a phone) — the full detail goes in `HOWTO`.
 6. Run `python3 tools/check-tutorial.py` (needs `pip install playwright`; set `CHROME_PATH` if Playwright's own Chromium isn't installed). It plays every stop and tip headlessly, checks word counts, flags patch-note/design-note phrasing (`TUT_BANNED`), the "What's new" replay for stops at the current `TUT_REV` and the results tip after a real show, and must pass. GitHub runs it on every push too.
 
+## Party night / online leagues
+`node tools/party/party-sim.cjs` plays a 3-GM party night (three phones + a TV in headless Chromium) against an in-memory
+fake Firestore with network latency; `SCEN=./disturb.cjs`, `./room.cjs`, `./reload.cjs` test redraws, save races and TV lag
+(see the top of `party-sim.cjs`). Run it after any change to league sync, party.js, or anything that redraws or opens a sheet
+on its own. Since v662 a league update redraws a phone only if `mpViewSig` changed (redraws it causes set `RENDER_BG`, so
+nothing auto-opens), and own-card edits wait `MP_OWN_WAIT` before saving (party.js "quiet league updates").
+
 ## Balance sweeps
 `python3 tools/balance-sweep.py --compare <older-commit>` plays full seasons headlessly and prints show ratings, nights and seasons won, fans, money, popularity spread, morale, injuries and errors side by side (~1 min; older commits are fetched automatically). Run it after any change to ratings, fans, money, popularity, stamina, the card or Suggest the rest. Only print the summary lines you need.
 - The default bot is an attentive player: answers the office line, books the Needs your attention must-dos (promises, clauses, title defenses — it crowns vacant belts too — the weekly goal, the chant), then taps Suggest the rest and buys production like the rival. `--lazy` only taps Suggest; `--engaged` books like a sharp rival.

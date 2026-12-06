@@ -114,9 +114,12 @@ async function leaguePush0(retried){
   if(!retried&&m.includes('permission')){/* this seat was last used on another device: take it back, then retry */
    try{await TKO.claim(code,L.key);return leaguePush(true)}catch(e){}}
   if(partyOn()||simOn()){/* party night (and booking at the same time) never writes blind: keep the changes here and merge them in once we're back */
-   const was=MP_PENDING;MP_PENDING=true;if(!was&&!busy())render();if(Date.now()-MP_OFFLINE_TOLD>30000){MP_OFFLINE_TOLD=Date.now();toast('📡 Saved on this phone — it will sync when the connection is back.')}
-   /* still online (a busy moment with every phone saving at once, or a slow answer)? try again in a few seconds, not a minute — the room is waiting */
-   if(navigator.onLine){const n=MP_RETRY=Math.min(MP_RETRY+1,5);setTimeout(()=>{if(MP_PENDING&&!MPX&&!mpT&&(partyOn()||simOn()))mpPush(S.online.msg)},Math.min(30000,1500*2**n))}
+   const was=MP_PENDING;MP_PENDING=true;if(!was&&!busy())mpBarRefresh();
+   /* v662: a save that lost out to the other phones a few times while online is a busy moment, not a lost connection — retry
+      quietly (with a little jitter, so the phones stop colliding) and only mention it if it keeps failing */
+   const n=MP_RETRY=Math.min(MP_RETRY+1,5);
+   if((!navigator.onLine||n>=3)&&Date.now()-MP_OFFLINE_TOLD>30000){MP_OFFLINE_TOLD=Date.now();toast(navigator.onLine?'📡 Still syncing — your changes are saved on this phone.':'📡 Saved on this phone — it will sync when the connection is back.')}
+   if(navigator.onLine)setTimeout(()=>{if(MP_PENDING&&!MPX&&!mpT&&(partyOn()||simOn()))mpPush(S.online.msg)},Math.min(20000,600*2**n+Math.random()*1200))
    return}
   return mpPushBlind()}
  if(r&&r.conflict){console.warn('league conflict',r.conflict.slice(0,5));
@@ -136,8 +139,8 @@ async function leaguePush0(retried){
  else{/* more changes were made while this was sending: fold them in and send again */
   const conf=[];const m=merge3(noMsg(JSON.parse(sent)),noMsg(JSON.parse(r.str)),noMsg(JSON.parse(now)),[],conf);
   if(conf.length||busy()){mpSetBase(-1,sent)}
-  else{partyAdopt(PJ(m),r.rev,r.d,true);mpSetBase(r.rev,r.str);render()}
-  S.online.msg='';mpPush()}
+  else{const sg=mpViewSig();partyAdopt(PJ(m),r.rev,r.d,true);mpSetBase(r.rev,r.str);mpRedraw(sg)}
+  S.online.msg='';if(mpOwnOnly())mpSoon();else mpPush()}
  partyCatchUp()}
 /* offline and not on party night: the old way — queue the write and let Firestore send it when we reconnect */
 function mpPushBlind(){const o=S.online,seq=mpUnsentSeq(LMP.code);o.rev=(o.rev||0)+1;const str=PJ(canonState());saveLocal();
@@ -176,9 +179,56 @@ function partyReapply(){const k=MP_KEEP;MP_KEEP=null;
  if(dropped)setTimeout(()=>toast('Someone else signed a wrestler you had booked — that spot on your card is open again.'),1200);
  return true}
 /* take the league's latest version as this device's game */
-function partyAdopt(str,rev,d,quiet){
+function partyAdopt(str,rev,d,quiet){const sig0=quiet?null:mpViewSig();
  mpLoad(str,d&&d.names,d&&d.shows,rev);saveLocal();mpRemember();if(quiet)return;
- render();partyAfterLoad()}
+ mpRedraw(sig0);partyAfterLoad()}
+/* ===================== quiet league updates (v662) =====================
+   On party night every phone saves as its GM books, and each of those saves used to redraw every other phone from scratch:
+   the whole screen and the open pick sheet were rebuilt every few seconds, a tap landing mid-redraw was lost, and anything
+   that opens itself after a redraw (the office line) popped back up. Most of those saves only change another GM's own
+   card and private plans, which this phone never shows. So:
+   - a league update redraws the screen only if something this phone shows changed (mpViewSig); otherwise only the
+     banner (who's locked in) is refreshed in place;
+   - a redraw caused by a league update is marked RENDER_BG, so nothing opens itself on the back of it;
+   - an edit that only touches this GM's own card and plans waits MP_OWN_WAIT before it's sent (the card is secret until it
+     airs anyway) — every tap used to be a full save of the league, and three phones knocked each other's saves over until
+     the TV was 10–20 seconds behind. A lock-in, or anything shared, still goes out at once;
+   - a league update that arrives while such an edit is waiting is taken as it is, with this GM's own card and plans laid
+     back on top (mpOverlay), instead of forcing a save right then. */
+const MP_OWN=['card','prod','sell','priv','mand','mandBag','farm','hype'],MP_OWN_WAIT=5000;
+let RENDER_BG=false;
+/* what this phone shows: the league minus the other GMs' own cards and plans, their lock-ins (the banner shows those) and bookkeeping */
+function mpViewSig(){if(typeof S==='undefined'||!S)return '';const x={};
+ for(const k in S){if(k==='nid')continue;const v=S[k];
+  if(MP_OWN.includes(k)&&isObj(v)){x[k]=v.p;continue}
+  if(k==='online'&&isObj(v)){const o=Object.assign({},v);delete o.rev;delete o.msg;if(isObj(o.booked))o.booked={p:o.booked.p};x[k]=o;continue}
+  x[k]=v}
+ try{return PJ(x)}catch(e){return ''}}
+function mpRedraw(sig0){if(sig0&&sig0===mpViewSig()){mpBarRefresh();return false}
+ RENDER_BG=true;try{render()}finally{RENDER_BG=false}return true}
+function mpBarRefresh(){try{const b=document.querySelector('#app main .mpbar');if(!b||typeof mpBanner!=='function')return;const t=document.createElement('template');t.innerHTML=mpBanner().trim();const n=t.content.firstElementChild;if(n&&n.outerHTML!==b.outerHTML)b.replaceWith(n)}catch(e){console.warn(e)}}
+/* the league in canonical form, minus this GM's own cards and plans and the bookkeeping */
+function mpSharedSig(c,me){const x=Object.assign({},c);delete x.nid;MP_OWN.forEach(k=>{if(isObj(x[k])){x[k]=Object.assign({},x[k]);delete x[k][me]}});
+ if(isObj(x.online)){x.online=Object.assign({},x.online);delete x.online.rev;delete x.online.msg}return PJ(x)}
+let MP_SH=null;
+/* has this phone changed only its own card and plans since the league version it's built on? */
+function mpOwnOnly(){if(!(partyOn()||simOn())||!LMP)return false;const b=mpBase();if(!b||!b.str)return false;const me=LMP.me;
+ try{if(!MP_SH||MP_SH.str!==b.str||MP_SH.me!==me)MP_SH={str:b.str,me,sig:mpSharedSig(JSON.parse(b.str),me)};return mpSharedSig(canonState(),me)===MP_SH.sig}catch(e){return false}}
+/* a newer league arrived while an own-only edit waits to go out: take it, and put this GM's own card and plans back on top.
+   Only when nobody else touched those (the week didn't air in between) — otherwise the save goes out now and merges as usual. */
+function mpOverlay(d){if(MPX||!mpT||!d||!d.state||busy()||!mpOwnOnly())return false;
+ try{const me=LMP.me,b=mpBase(),base=JSON.parse(b.str),rem=JSON.parse(d.state),mine=canonState();
+  if(rem.week!==mine.week||rem.season!==mine.season||rem.phase!==mine.phase)return false;
+  for(const k of MP_OWN)if(PJ((base[k]||{})[me])!==PJ((rem[k]||{})[me]))return false;
+  for(const k of MP_OWN){const v=(mine[k]||{})[me];if(v===undefined)continue;if(!isObj(rem[k]))rem[k]={};rem[k][me]=v}
+  const sig0=mpViewSig();
+  mpLoad(PJ(rem),d.names,d.shows,d.rev);mpSetBase(d.rev,d.state);saveLocal();mpRemember();
+  mpRedraw(sig0);partyAfterLoad();return true}
+ catch(e){console.warn('overlay',e);return false}}
+/* a held update (a sheet is open) that puts this GM live on the TV: say so, so the room isn't left waiting */
+let PHL=null;
+function partyHeldLive(d){try{if(!partyOn()||(typeof LIVE!=='undefined'&&LIVE)||!d||!d.state)return;const st=JSON.parse(d.state);if(partyLiveNow(st)!==LMP.me)return;
+ const k=st.season*100+st.week;if(PHL===k)return;PHL=k;toast("🔴 You're live on the TV! Close this to start your show.")}catch(e){}}
 /* on party night, a phone that just got a new week's results asks whether to watch the TV or open its own */
 function partyAfterLoad(){if(!S.online.party){if(simOn()&&mpUnseen()){mpMarkSeen();showResults();return true}return false}if(partyLivePrompt())return true;if(S.phase==='draft'||!mpUnseen())return false;mpMarkSeen();partyResultsPrompt();return true}
 /* a newer league arrived while we were busy: apply it now if nothing is in the way */
@@ -188,12 +238,13 @@ function partyBusy(){if(!busy())return false;if(PS||ME||LQ||ED||PE||CE||PK||CF||
 function partyCatchUp(){if(!MP_HELD||MPX||partyBusy())return;const d=MP_HELD;MP_HELD=null;if(typeof mpIncoming==='function')mpIncoming(d)}
 /* mpIncoming asks this first: should this new copy of the league wait? */
 function mpHoldIncoming(d){
+ if(mpOverlay(d))return true;
  if(MPX||mpT){if(!MP_HELD||(d.rev||0)>=(MP_HELD.rev||0))MP_HELD=d;if(mpT&&!MPX)mpPush();return true}
  /* v262: a save that didn't go through yet (busy moment, patchy wifi) must not be wiped by the next league update —
     that dropped a GM's lock-in or card and left the room waiting on them. Hold the update and send now: the save
     merges our changes into the newer league, and the result comes back to this phone. */
  if(MP_PENDING&&(partyOn()||simOn())){if(!MP_HELD||(d.rev||0)>=(MP_HELD.rev||0))MP_HELD=d;if(Date.now()-MP_LAST_TRY>3000)mpPush(S.online.msg);return true}
- if(partyOn()&&partyBusy()){if(!MP_HELD||(d.rev||0)>=(MP_HELD.rev||0))MP_HELD=d;return true}
+ if(partyOn()&&partyBusy()){if(!MP_HELD||(d.rev||0)>=(MP_HELD.rev||0))MP_HELD=d;partyHeldLive(d);return true}
  return false}
 function partyResultsPrompt(){if(!S||!S.last)return;openModal(`<i class="mp-ok" hidden></i><div class="h mhd">📺 Week ${S.last.week} is on!</div><p>Everyone's locked in. Watch the results play out on the TV, or open your own.</p><button class="btn" onclick="showResults()">See my results</button><button class="btn ghost" onclick="closeModal()">I'm watching the TV</button>`)}
 
@@ -250,7 +301,7 @@ function partyBanner(){const o=S.online;let t;
  else if(S.phase==='season'&&o.live){const n=partyLiveNow();t=n==='p'?(LIVE?`🔴 You're live on the TV!${$('#modal').classList.contains('hidden')?` <a href="#" onclick="if(PS)renderPS();else if(ME)renderME();else if(window.renderMS)renderMS();return false" style="color:var(--gold2)">Back to your show</a>`:''}`:`🔴 You're live on the TV! <a href="#" onclick="goLive();return false" style="color:var(--gold2)">Start your show</a>`):n?`📺 ${esc(nameOf(n))} is live on the TV`:'📺 The week is airing'}
  else if(S.phase==='season'){const w=partyWaiting();t=o.booked&&o.booked.p?`✅ Locked in${w.length?' — waiting on '+esc(w.join(', ')):''} · <a href="#" onclick="partyUnlock();return false" style="color:var(--gold2)">Unlock</a>`:`🟡 Book your show${w.length>1?' — still booking: '+esc(w.filter(x=>x!==S.gm).join(', ')):' — everyone else is locked in!'}`}
  else t='🏁 Season over — anyone can start the next one';
- return `<div class="mpbar ${partyMyTurn()?'on':''}">📺 <span><b>${t}</b><br><span class="muted tiny">Party night · league ${esc(LMP.code)}${MP_PENDING?' · 📡 waiting for a connection':''} · <a href="#" onclick="partyToggleForm();return false" style="color:var(--gold2)">end party night</a></span></span></div>`}
+ return `<div class="mpbar ${partyMyTurn()?'on':''}">📺 <span><b>${t}</b><br><span class="muted tiny">Party night · league ${esc(LMP.code)}${MP_PENDING?(navigator.onLine?' · 📡 syncing…':' · 📡 waiting for a connection'):''} · <a href="#" onclick="partyToggleForm();return false" style="color:var(--gold2)">end party night</a></span></span></div>`}
 function partyOfficeCard(){if(!ON()||!LMP)return '';const on=partyOn();
  return `<div class="card"><div class="h small">📺 Party night</div>${on?`<p class="muted" style="margin-top:0">Party night is <b class="gold">on</b>.</p>`:`<p class="muted" style="margin-top:0">Everyone in the same room? Book at once and go live on the TV — same league, same save.</p>`}
  <p class="muted tiny">On the TV: open the game, tap <b>Show a league on this screen</b> and enter <b class="gold">${esc(LMP.code)}</b>.</p>
