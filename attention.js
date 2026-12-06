@@ -441,7 +441,7 @@ function mdOf(m,sh){const r=rateMatch(m,{ppv:sh.ppv,allin:sh.ppv&&SUPER(S.week),
  const ws=m.sides.flat().map(id=>S.w[id]).filter(Boolean);
  const sum=k=>P.filter(x=>x[2]===k).reduce((a,x)=>a+x[1],0);
  const bS=uRaw(r.bd.base+sum('b')),sS=sum('s')/STAR_PER,nS=P.filter(x=>x[2]==='n').reduce((a,x)=>a+Math.max(0,x[1]),0)/STAR_PER;
- const pos=['stip','chaos','role','traits','fin','occ','ri'].map(k=>{const i=ix(k);return [k,v(k),i>=0&&P[i]?P[i][0]:'']});
+ const pos=['stip','chaos','traits','fin','occ','ri'].map(k=>{const i=ix(k);return [k,v(k),i>=0&&P[i]?P[i][0]:'']});
  /* Basics: 4 pips is what the crowd expects (MB_BAR); Story fills by 0.3★ (5 = the most a story adds); Spectacle by 0.15★ */
  const p={basics:bS<MB_BAR-1?1:bS<MB_BAR-.5?2:bS<MB_BAR-.05?3:bS<MB_BAR+.4?4:5,story:sS<=.05?0:clamp(Math.ceil(sS/.3),1,5),big:nS<=.05?0:clamp(Math.ceil(nS/.15),1,5),star:starP(ws)};
  const back=[];
@@ -460,7 +460,8 @@ function mdOf(m,sh){const r=rateMatch(m,{ppv:sh.ppv,allin:sh.ppv&&SUPER(S.week),
  const h=Math.round(r.heat);const fi=(()=>{let b=null;for(let i=0;i<m.sides.length;i++)for(let j=i+1;j<m.sides.length;j++)for(const a of m.sides[i])for(const c of m.sides[j]){const f=feudInfo(a,c);if(f&&(!b||f.h>b.h))b=f}return b})();
  const fh=fi?Math.round(fi.h):0;const storyW=[fi?(fi.h>=35?`Hot feud (heat ${fh}) — ready to pay off`:fi.h>=8?`${fi.t>=0?FTIER[fi.t][1].replace(/^[🔥 ]+/,''):'A feud is starting'} (heat ${fh}). A promo builds it`:`Seeds planted (heat ${fh})`):'No feud between them yet',
   m.title&&S.titles[m.title]?`${S.titles[m.title].n} title on the line`:'',v('promise')?'Delivers a promised match':'',v('boil')?'Boiling over after weeks of talk':'',v('hype')?'Built up on the mic earlier tonight':'',v('mom')>.3?'On a hot streak':''].filter(Boolean).join(' · ');
- const sk=stipKey(m);const ex=pos.filter(x=>x[1]>.2).map(x=>x[0]==='stip'?`${STIPS[sk].n} suits them`:x[0]==='occ'?(sh.ppv?'The big-show crowd':'A special occasion'):x[0]==='fin'?`${x[2]} adds drama`:x[2]);
+ const sk=stipKey(m);/* v644: only Spectacle parts, and only ones big enough to light a pip */
+ const ex=pos.filter(x=>x[1]>STAR_PER*.05&&['stip','fin','occ','ri'].includes(x[0])).map(x=>x[0]==='stip'?`${STIPS[sk].n} suits them`:x[0]==='occ'?(sh.ppv?'The big-show crowd':'A special occasion'):x[0]==='fin'?`${x[2]} adds drama`:x[2]);
  let extrasW=ex.length?ex.join(' · '):'A regular TV match';let sug='';
  if(sk==='std'&&!m.tour&&!isSp(m)&&m.type!=='gauntlet'){const best=Object.entries(STIPS).filter(([k,s])=>k!=='std'&&stipOk(k,m.type,sh.ppv)).map(([k,s])=>[k,ws.reduce((a,w)=>a+stipBon(w,k,false),0)/ws.length]).sort((a,b)=>b[1]-a[1])[0];if(best&&best[1]>=3){sug=STIPS[best[0]].n;extrasW+=` · ${sug} would suit them`}}
  return {r,p,back,talentW,storyW,extrasW,fi,ex,sug}}
