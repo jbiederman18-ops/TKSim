@@ -389,7 +389,7 @@ function xoHtml(i){const sl=card()[i];const d=sl.d;const A=d&&W_(d.a),B=d&&W_(d.
 function tcPipLine(d,sh){try{if(!d||typeof mdOf!=='function'||typeof segH!=='function'||!validMatch(d))return '';
  if(d.type==='squash'||d.type==='open'||d.tour||d.nc||d.sides.length<2||d.sides.some(s=>!s.length))return '';
  const x=mdOf(d,sh);if(!x||x.sq||!x.p)return '';const st=stipKey(d),S0=STIPS[st];
- let cost='';if(st!=='std'&&S0){const bits=[];const pr=stipPrice(st,'p');if(pr>0)bits.push(money(pr));if(pr>0&&typeof bgCommit==='function'&&bgCommit(d,'p')){const a=bgAdvEst('p');if(a>0)bits.push(`🏦 Network fronts up to ${money(a)}`)}if((S0.f||0)>=10)bits.push('Very tiring');else if((S0.f||0)>=4)bits.push('Tiring');if((S0.inj||1)>=1.25)bits.push('Injury risk');if(bits.length)cost=`<span class="tcpc">${esc(bits.join(' · '))}</span>`}
+ let cost='';if(st!=='std'&&S0){const bits=[];const pr=stipPrice(st,'p');if(pr>0)bits.push(money(pr));if(pr>0&&typeof bgCommit==='function'&&bgCommit(d,'p')){const a=bgAdvEst('p');if(a>0)bits.push(`🏦 Network fronts up to ${money(a)}`)}if((S0.f||0)>=10)bits.push('Very tiring');else if((S0.f||0)>=4)bits.push('Tiring');if((S0.inj||1)>=1.25)bits.push('Injury risk');if(bits.length)cost=`<span class="tcpc">${esc(S0.n)}: ${esc(bits.join(' · '))}</span>`}
   return `${typeof pairPlate==='function'?pairPlate(d):''}<div class="tcpl" aria-label="How the match reads"><span>Basics${segH(x.p.basics)}</span><span>Story${segH(x.p.story)}</span><span>Spectacle${segH(x.p.big)}</span><span>Star power${segH(x.p.star)}</span>${cost}</div>`}catch(e){return ''}}
 function slotHtml(i){const c=card(),sl=c[i];if(xoV(sl))return xoHtml(i);let act=i===TC.act&&!locked();const m=cur(i);const promo=sl.k==='promo';
  const ml=promo?null:(()=>{try{return mLab(c,i)}catch(e){return {}}})();const main=ml&&ml.main,opt=!!sl.opt;
@@ -952,8 +952,8 @@ html.tcards .tkc{--w:92px;position:relative;flex:none;width:var(--w);aspect-rati
 .tcs .tcmods{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 /* v641: the quality read — right under the wrestlers, in a box of its own, each part with what's carrying it */
 .tcmeat .fg-beef .fgi{width:14px;height:14px;margin:-2px 4px 0 0;vertical-align:middle}
-.tcs .tcpl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px;margin-top:12px;padding:10px 11px;background:#0c0c0e;box-shadow:inset 0 0 0 1px var(--line);font:800 italic 13px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#e9e9ea}.tcs .tcpl>span{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}.tcs .tcpl .pipm i{width:12px;height:7px;transition:none}
-.tcs .tcpl .tcpc{grid-column:1/-1;flex-direction:row;color:var(--gold2);letter-spacing:.04em}
+.tcs .tcpl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px;margin-top:12px;padding:10px 11px;background:#0c0c0e;box-shadow:inset 0 0 0 1px var(--line);font:800 italic 13px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#e9e9ea}.tcs .tcpl>span{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;white-space:nowrap}.tcs .tcpl>span>.pipm{margin-top:auto;display:flex;width:100%;max-width:68px}.tcs .tcpl>span>.pipm i{flex:1 1 0;min-width:0}.tcs .tcpl .pipm i{width:12px;height:7px;transition:none}
+.tcs .tcpl .tcpc{grid-column:1/-1;display:block;white-space:normal;margin-top:-2px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--gold2);letter-spacing:.04em}
 button.tcm{border:0;margin:0;cursor:pointer;color:inherit;touch-action:manipulation}
 .tctabs{gap:0;padding-bottom:12px}
 .tctab{flex:1 0 auto;background:none;border:0;border-bottom:2px solid var(--line);color:var(--mut);font:800 italic 13px/1 'BC',sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:10px 10px 9px;cursor:pointer}
