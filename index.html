@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v656';
+const APP_VERSION='v657';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -3344,7 +3344,7 @@ function promoReact(st){const t=st>=4.5?['🔥🔥🔥','The building is unglued
  return `<div class="center pr-react"><div class="pr-e">${t[0]}</div><b>${t[1]}</b><div class="muted tiny">Stars come out after the show</div></div>`}
 function lockPromo(){S.card.p[PS.i].d=PS.p;PS=null;save();closeModal();render()}
 
-/* v208: the solo reveal, advanced by tapping. v656: the match card (matchcard.js) — each show's card is a poster in its own
+/* v208: the solo reveal, advanced by tapping. v657: the match card (matchcard.js) — each show's card is a poster in its own
  colours, played one show at a time (v651). Its banners turn over from the bottom (first segment) to the top (main event):
  the wrestlers, the winner, the stars filling in, then the crowds that segment moved with their fans and the show's running
  total. The main event dims the room and holds on a drumroll. After the last one, the bell's receipts, the crowds and the
@@ -3422,13 +3422,13 @@ function srStars(v,cls){v=starQ(v);let h='';for(let i=0;i<5;i++){const x=clamp(v
 function srFillMs(v,main){return Math.ceil(starQ(v)-.001)*(main?360:240)+420}
 /* v312: the empty row uses the same dim background as the fill, so a segment starts empty and fills (the old .gh row was being painted gold) */
 const SR_BG='<i>★</i><i>★</i><i>★</i><i>★</i><i>★</i>',SR_GHOST=`<span class="tws twfill gh"><span class="twbg">${SR_BG}</span></span>`,SR_DRUM='<span class="twdrum"><i>●</i><i>●</i><i>●</i></span>';
-/* v656: the show's name for a booker (the stage's names on the TV) */
+/* v657: the show's name for a booker (the stage's names on the TV) */
 function srNm(br){return SRV&&SRV.nm?(SRV.nm[br]||''):br==='p'?S.gm:br==='ai'?S.rival:''}
 function srNextLabel(){const rd=SRV.rounds[SRV.i],pv=SRV.rounds[SRV.i-1];if(!rd)return '';const k=rd.x?'x':rd.k;const pk=pv?(pv.x?'x':pv.k):null;
  if(pv&&pk!==k)return rd.x?`Tap for ${rd.x.b.label.replace(/^[^A-Za-z0-9]+/,'')} ▸`:`Tap for ${typeof mcShow==='function'?mcShow(SRV.o,rd[k].b):srNm(k)} ▸`;
  if(rd.main)return 'Tap for the main event ▸';const it=rd.x||rd[k];return `Tap for segment ${it.si+1} ▸`}
 function srHint(t){const h=document.getElementById('tw-next');if(SRV&&SRV.tv)t='';/* v264: the TV plays itself — no "Tap for…" */if(h){h.textContent=t||'';h.hidden=!t}}
-/* v656: every round is one segment of one show (rd.k), or a dream match (rd.x) */
+/* v657: every round is one segment of one show (rd.k), or a dream match (rd.x) */
 function srIt(rd){return rd?(rd.x||rd[rd.k]||null):null}
 /* a segment's banner on the match card (matchcard.js) */
 function srHalfEl(it){return it&&document.getElementById(`srw-${it.bi}-${it.si}`)}
@@ -3460,7 +3460,7 @@ function srStageHtml(o,nm,tv){const ks=srKs(o);const all=srRounds(o),slots=all.f
  <div class="sr-ctl" id="sr-ctl">${tv?'':'<span class="muted tiny">Tap anywhere to advance</span>'}<button class="mini" onclick="event.stopPropagation();srSkip()">Skip ▸▸</button></div></div>`}
 function srStage(o){const html=srStageHtml(o);openModal(html)}
 function srWait(ms,tok){return new Promise((res,rej)=>setTimeout(()=>srOn()&&SRV.tok===tok?res():rej(0),ms*(SRV&&SRV.sp||1)))}
-/* v656: a round turns one banner over: it lights up, flips, the winner is marked, the stars fill, then the crowds it moved
+/* v657: a round turns one banner over: it lights up, flips, the winner is marked, the stars fill, then the crowds it moved
    and the show's total. The main event dims the room and holds on a drumroll first. */
 async function srPlay(){const R=SRV,rd=R.rounds[R.i];if(!rd)return srFinal(false);const tok=++R.tok,w=ms=>srWait(ms,tok);R.busy=true;srHint('');
  const it=srIt(rd),main=!!rd.main,v=document.getElementById('srv');
