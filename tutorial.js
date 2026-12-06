@@ -23,7 +23,7 @@
      Appending is how stops drift into patch notes.
    • tools/check-tutorial.py fails on history/design phrasing (TUT_BANNED). If it flags a line, rewrite it, don't
      dodge the pattern. */
-const TUT_REV=116;
+const TUT_REV=117;
 const TUT_KEY='tksim_tut';
 const TUT_WORDS=190;  /* longest a stop may be (checked by tools/check-tutorial.py) */
 const TUT_MISS=[];
@@ -108,10 +108,10 @@ const TUT_STEPS=[
  b:()=>`Pick tonight's <b>🎆 production</b> above Go live. Bigger production lifts the whole show.<br><br>When an arc asks you to decide its ending, you choose right before the payoff.<br><br>At the end of the reveal, tap the rival’s fan total to scout their crowds.`},
 
 /* ---- the first show's reveal: it pauses on your first segment while these walk the screen (tutReveal) ---- */
-{id:'r.stars',track:'reveal',since:110,sel:'#tw-pair .twh.p .twhd',sys:['ratings','live','fans'],t:'Star ratings',
- b:()=>`The stars show <b>how good the segment was</b>, up to 5★. <b>Solid basics</b> (good workers in a matchup that clicks) get you about 3½★. A real story and some spectacle take it the rest of the way.<br><br>Every crowd expects 3½★. A segment that lands under it loses fans and wears this mark beside its stars: <span class="twfi" style="opacity:1;vertical-align:middle"><i class="twlo">${typeof QH_LO_IC!=='undefined'?QH_LO_IC:'⬇'}</i></span> Better workers, a matchup that clicks and a hot story lift it back over.`},
-{id:'r.chart',track:'reveal',since:108,sel:'#srv .qhwrap',sys:['shows','fans','rival','goal','live'],t:'The overnights',
- b:()=>`These lines track the <b>fans gained tonight</b>, yours against ${tvRival()}${ON()?'’':'’s'}. After each segment, a line moves up for fans won or down for fans lost, and its label shows that segment’s change.<br><br><b>ME</b> is the main event and <b>🔔</b> covers what moves fans after the final bell. <b>Whoever gains more fans wins the night</b>, even with a lower star rating.<br><br>The season goes to the <b>bigger total audience</b>. The <b>Season race</b> line under the result shows your lead and what tonight did to it.`},
+{id:'r.stars',track:'reveal',since:110,sel:'#mc .mcr.cur .mcmid',sys:['ratings','live','fans'],t:'Star ratings',
+ b:()=>`The stars show <b>how good the segment was</b>, up to 5★. <b>Solid basics</b> (good workers in a matchup that clicks) get you about 3½★. A real story and some spectacle take it the rest of the way.<br><br>Every crowd expects 3½★. A segment that lands under it loses fans and wears this mark beside its fans: <span class="twfi" style="opacity:1;vertical-align:middle"><i class="twlo">${typeof QH_LO_IC!=='undefined'?QH_LO_IC:'⬇'}</i></span> Better workers, a matchup that clicks and a hot story lift it back over.`},
+{id:'r.chart',track:'reveal',since:117,sel:'#mc .mcr.cur',sys:['shows','fans','rival','goal','live'],t:'The match card',
+ b:()=>`Each show's card plays out as a poster, <b>opener at the bottom, main event at the top</b>. Under the stars, every crowd the segment moved shows the <b>fans won or lost</b>, with its total on the right; your running total is along the bottom. <b>After the bell</b> covers what moves fans beyond the segments.<br><br><b>Whoever gains more fans wins the night</b>, even with a lower star rating. The season goes to the <b>bigger total audience</b>.`},
 
 /* ---- one-time coach tips ---- */
 {id:'t.wwe',track:'tip',opt:true,since:101,sel:'main .card.showcard',sys:['calendar','wwe','rumble','money in the bank'],t:'PPVs',
