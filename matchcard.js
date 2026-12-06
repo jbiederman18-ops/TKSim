@@ -35,6 +35,8 @@ function mcPxKey(o){if(!o||!o.ppv||typeof window.PX_T!=='object')return null;con
  const hit=k=>{const nm=PX_T[k].name.toLowerCase();return n===nm||n.startsWith(nm)};const ks=Object.keys(PX_T);return ks.find(k=>!!PX_T[k].as===!!as&&hit(k))||ks.find(k=>hit(k))||null}
 /* the show a block is: its own name (block.sh, or the label's first part for shows aired before it was kept) */
 function mcShow(o,b){if(b.brand==='x')return String(b.label||'Dream matches').replace(/^[^A-Za-z0-9]+/,'');if(o.ppv)return o.title;return b.sh||String(b.label||'').split(' — ')[0]||o.title}
+/* what a poster is called: the show on a TV night; on a PPV every booker runs the same event, so it's whose card it is */
+function mcWho(o,b){if(b.brand==='x'||!o.ppv)return mcShow(o,b);const k=b.brand;return k==='p'&&!(SRV&&SRV.tv)?'Your card':`${srNm(k)}’s card`}
 function mcTheme(o,b){if(b.brand==='x')return MC_TV.dream;const nm=mcShow(o,b);
  if(o.ppv){const k=mcPxKey(o);if(k&&MC_PX[k])return mcPal(MC_PX[k])}
  const tk=MC_TV_KEY[String(nm).toLowerCase()];if(tk)return MC_TV[tk];return mcPal(MC_ANY[mcHash(nm)%MC_ANY.length])}
@@ -59,9 +61,9 @@ function mcRow(o,b,bi,si,wm){const s=b.segs[si],n=b.segs.length,main=n>1&&si===n
  return `<div class="mcr${main?' me':''}" id="srw-${bi}-${si}" data-k="${bi}-${si}"><div class="mcbk"><span class="mcwm" aria-hidden="true">${wm}</span><b>${main?'Main event':'Segment '+(si+1)}</b>${main?SR_DRUM:''}</div>
  <div class="mcfr${cs&&cs.length>1?'':' solo'}">${face}</div>${mcFans(o,it)}${mcNote(s)}</div>`}
 /* one poster: the show's name, its banners top (main event) to bottom (opener), the night's fans */
-function mcPoster(o,k,i){const bi=o.blocks.findIndex(b=>b.brand===k);if(bi<0)return '';const b=o.blocks[bi],t=mcTheme(o,b),nm=mcShow(o,b);
- const gm=k==='x'?'':srNm(k);const sub=k==='x'?`Week ${o.week}`:`${o.ppv?(/^you$/i.test(gm)?'Your card':esc(gm)+'’s card'):esc(gm)} · Week ${o.week}`;
- const wm=Array(6).fill(esc(nm)).join('<i>·</i>');
+function mcPoster(o,k,i){const bi=o.blocks.findIndex(b=>b.brand===k);if(bi<0)return '';const b=o.blocks[bi],t=mcTheme(o,b),nm=mcWho(o,b);
+ const sub=k==='x'?`Week ${o.week}`:`${esc(o.ppv?o.title:srNm(k))} · Week ${o.week}`;
+ const wm=Array(6).fill(esc(mcShow(o,b))).join('<i>·</i>');
  const rows=b.segs.map((s,si)=>mcRow(o,b,bi,si,wm)).reverse().join('');
  return `<div class="mcp${i?'':' on'}" data-k="${k}" style="${mcVars(t)}"><div class="mch"><div class="mclogo" style="--n:${Math.max(6,nm.length)}">${esc(nm)}</div><div class="mcsub">${sub}</div></div>
  <div class="mcrows">${rows||'<div class="muted center">Nothing aired.</div>'}</div>
@@ -75,7 +77,7 @@ function mcOn(k){const el=document.getElementById('mc');if(!el)return false;cons
  const R=SRV;if(R&&k!=='x'){const done=R.ks.filter(x=>x!==k&&R.seen.some(it=>it.b.brand===x));const to=p.querySelector('.mcto');
   if(to&&done.length){const best=done.map(x=>[x,R.seen.filter(it=>it.b.brand===x).reduce((a,it)=>a+qhFd(R.o,it),0)]).sort((a,b)=>b[1]-a[1])[0];to.innerHTML=`To beat: ${esc(mcShowOf(best[0]))} ${qhFmt(best[1])}`}}
  try{if(!R||!R.tv)el.scrollIntoView({block:'nearest'})}catch(e){}return true}
-function mcShowOf(k){const R=SRV,b=R&&R.o.blocks.find(x=>x.brand===k);return b?mcShow(R.o,b):srNm(k)}
+function mcShowOf(k){const R=SRV,b=R&&R.o.blocks.find(x=>x.brand===k);return b?mcWho(R.o,b):srNm(k)}
 /* the banner being played is lit; the one before it closes its note */
 function mcCur(h){const el=document.getElementById('mc');if(!el)return;el.querySelectorAll('.mcr.cur').forEach(x=>{if(x!==h)x.classList.remove('cur')});if(!h)return;h.classList.add('cur');
  if(!(SRV&&SRV.tv))try{h.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
@@ -84,7 +86,7 @@ function mcSettle(it){const h=srHalfEl(it);if(!h)return;h.classList.remove('drum
 /* after the last main event: each poster folds to a tile (name and fans tonight) — every show's side by side */
 function mcFold(){const el=document.getElementById('mc');if(!el||el.classList.contains('fold'))return;el.classList.add('fold');el.querySelectorAll('.mcp').forEach(p=>{p.classList.remove('in');p.classList.toggle('on',p.dataset.k!=='x')});el.querySelectorAll('.mcr.cur').forEach(x=>x.classList.remove('cur'))}
 function mcHint(t){const h=document.getElementById('mc-hint');if(h){h.textContent=t||'';h.hidden=!t}}
-Object.assign(window,{mcHtml,mcOn,mcCur,mcSettle,mcFold,mcHint,mcTheme,mcShow});
+Object.assign(window,{mcHtml,mcOn,mcCur,mcSettle,mcFold,mcHint,mcTheme,mcShow,mcWho});
 
 const c=document.createElement('style');c.id='mccss';c.textContent=`
 .mcwrap{position:relative;margin:4px auto 6px;max-width:600px}

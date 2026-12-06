@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v658';
+const APP_VERSION='v659';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -3425,7 +3425,7 @@ const SR_BG='<i>★</i><i>★</i><i>★</i><i>★</i><i>★</i>',SR_GHOST=`<span
 /* v657: the show's name for a booker (the stage's names on the TV) */
 function srNm(br){return SRV&&SRV.nm?(SRV.nm[br]||''):br==='p'?S.gm:br==='ai'?S.rival:''}
 function srNextLabel(){const rd=SRV.rounds[SRV.i],pv=SRV.rounds[SRV.i-1];if(!rd)return '';const k=rd.x?'x':rd.k;const pk=pv?(pv.x?'x':pv.k):null;
- if(pv&&pk!==k)return rd.x?`Tap for ${rd.x.b.label.replace(/^[^A-Za-z0-9]+/,'')} ▸`:`Tap for ${typeof mcShow==='function'?mcShow(SRV.o,rd[k].b):srNm(k)} ▸`;
+ if(pv&&pk!==k)return rd.x?`Tap for ${rd.x.b.label.replace(/^[^A-Za-z0-9]+/,'')} ▸`:`Tap for ${typeof mcWho==='function'?mcWho(SRV.o,rd[k].b):srNm(k)} ▸`;
  if(rd.main)return 'Tap for the main event ▸';const it=rd.x||rd[k];return `Tap for segment ${it.si+1} ▸`}
 function srHint(t){const h=document.getElementById('tw-next');if(SRV&&SRV.tv)t='';/* v264: the TV plays itself — no "Tap for…" */if(h){h.textContent=t||'';h.hidden=!t}}
 /* v657: every round is one segment of one show (rd.k), or a dream match (rd.x) */
@@ -3502,7 +3502,7 @@ function srAdvance(){if(!srOn()||SRV.done||(typeof TUT!=='undefined'&&TUT&&TUT.t
 function srTotals(punch){srKs().forEach(br=>{const box=document.getElementById('srs-'+br);if(box){const b=box.querySelector('b');b.textContent=qhFmt(qhTotal(SRV.o,br));if(punch)srKick(b,'punch')}})}
 /* v465: the bell's beat — every show's receipt of what moved its fans beyond the segments; the posters fold to their totals */
 function srBell(inst){const R=SRV;if(!R||!R.bell||R.rung)return false;R.rung=true;const pr=document.getElementById('tw-pair'),lb=document.getElementById('tw-rd');
- if(lb)lb.innerHTML='<b>After the bell</b>';if(pr){pr.hidden=false;pr.className='twpair in'+(srKs().length>2?' many':'');pr.innerHTML=srKs().map(k=>qhBellHtml(k,typeof mcShow==='function'?mcShow(R.o,R.o.blocks.find(b=>b.brand===k)||{brand:k}):srNm(k))).join('')}
+ if(lb)lb.innerHTML='<b>After the bell</b>';if(pr){pr.hidden=false;pr.className='twpair in'+(srKs().length>2?' many':'');pr.innerHTML=srKs().map(k=>qhBellHtml(k,typeof mcWho==='function'?mcWho(R.o,R.o.blocks.find(b=>b.brand===k)||{brand:k}):srNm(k))).join('')}
  mcFold();srTotals(!inst);return true}
 /* v454: once the main events are in, the crowds each show won and lost — then a tap for the night's winner */
 function srCrowdOk(){const R=SRV,o=R&&R.o;return !!(R&&R.two&&!R.tv&&!o.league&&o.fb&&o.fb.p&&o.fb.ai&&typeof fbCrowdOne==='function')}
