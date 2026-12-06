@@ -26,9 +26,8 @@ const both=(ids,p)=>ids.includes(p.a)&&ids.includes(p.b);
 const lead=p=>S.w[p.a].pop<=S.w[p.b].pop?S.w[p.a]:S.w[p.b];
 /* start: pay the same price you would for building that wrestler */
 window.rvArcStart=function(p){const c=cfg();if(!c||!c.arcs||p.arc||S.phase!=='season')return;const cooling=(S.rvEnds||[]).filter(w=>AW()-w<c.rest).length;if(live().length+cooling+heldReady().length>=c.arcs||(S.rvHeld||[]).some(h=>h.a===p.a||h.b===p.a||h.a===p.b||h.b===p.b))return;const w=lead(p);
- const cost=Math.max(5,Math.round(pCost()*3*aPopF(w.pop)/5)*5);if((S.money.ai||0)-cost<(typeof bgReserve==='function'?bgReserve('ai'):0))return;S.money.ai-=cost;p.cost=cost;p.arc=1;p.st=[];p.s0=AW();p.end=AW()+Math.max(RV_NEED+ARC_SLACK,ARC_WEEKS)};
-/* v648: like yours, its payoff waits for the story's fifth week */
-const payOk=p=>AW()>(p.ready||0)&&AW()>=(p.s0!=null?p.s0:-99)+ARC_WEEKS-1;
+ const cost=Math.max(5,Math.round(pCost()*3*aPopF(w.pop)/5)*5);if((S.money.ai||0)-cost<(typeof bgReserve==='function'?bgReserve('ai'):0))return;S.money.ai-=cost;p.cost=cost;p.arc=1;p.st=[];p.s0=AW();p.end=AW()+Math.max(RV_NEED+ARC_SLACK,ARC_WEEKS+1)};
+const payOk=p=>AW()>(p.ready||0);
 /* v507: like you, the rival holds a story when one of its two is unavailable (it always chooses to). It frees the slot,
    keeps the build, and comes back to the next open slot with the weeks it had left (at least one a stop plus the payoff).
    Lose one of them for good and the unfinished share of the price comes back. */
@@ -58,7 +57,7 @@ function settle(segs,ppv){const c=cfg();if(!c)return;
      /* v648: the same quality scale as yours (build and payoff) */const f=Math.round(ARC_FANS*RQ*(1+ARC_RISEF*rf)*fanF()/100)*100;fbHit('ai',[S.w[p.a],S.w[p.b]],f);if(rf>0)popx(A,ARC_RISEPOP*rf*RQ);mor(A,Math.round(8*RQ));p.paid=1;paid=true;ended();
      note(`📖 ${S.rival}: ${S.w[p.a].name} and ${S.w[p.b].name}'s story paid off${great?' in a big way':''} (+${fmtFans(f)} fans).`)}}
   if(paid)continue;
-  if(!built(p)){const s=segs.filter(s=>both(s.ids,p));if(s.length){p.st.push(Math.max(...s.map(x=>x.st)));if(built(p)){p.ready=AW();p.end=Math.max(p.end,AW()+ARC_SLACK+4,(p.s0!=null?p.s0:AW())+ARC_WEEKS)}}}
+  if(!built(p)){const s=segs.filter(s=>both(s.ids,p));if(s.length){p.st.push(Math.max(...s.map(x=>x.st)));if(built(p)){p.ready=AW();p.end=Math.max(p.end,AW()+ARC_SLACK+4)}}}
   if(AW()>=p.end){mor(S.w[p.a],-ARC_FAIL);mor(S.w[p.b],-4);p.arc=0;p.paid=1;ended();note(`📖 ${S.rival} let ${S.w[p.a].name} and ${S.w[p.b].name}'s story fall apart.`)}}
  if(ppv){for(const pr of (S.rvProm||[]).filter(x=>x.due<=AW())){const w=S.w[pr.id];if(!w||w.own!=='ai'||w.inj)continue;
    if(segs.some(s=>s.k==='match'&&s.ids.includes(pr.id))){const f=Math.round(DELIVER_FANS*fanF()/100)*100;fbHit('ai',[w],f);mor(w,4);note(`📖 ${S.rival} kept its promise: ${w.name} got the PPV spot (+${fmtFans(f)} fans).`)}
