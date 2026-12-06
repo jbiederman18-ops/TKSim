@@ -14,7 +14,7 @@ const rvDiff=()=>RV[S.diff]?S.diff:'normal';
 const cfg=()=>{if(!S||(typeof ON==='function'&&ON()))return null;const c=RV[rvDiff()];if(rvDiff()!=='normal'||AW()>=RAMP[1])return c;return AW()<RAMP[0]?{...c,arcs:0,prom:0,goal:0,chant:0}:{...c,arcs:1}};
 window.rvRamp=T=>rvDiff()!=='normal'||AW()>=RAMP[1]?T:{...T,n:AW()<RAMP[0]?0:Math.min(T.n,1)};
 window.RV=RV;
-const {aPopF,aRiseF,aEase,ARC_SLACK,ARC_PAY0,ARC_PAYQ,ARC_PAYMAX,ARC_PAY_PPV,ARC_BUILD,ARC_STORYP,ARC_STORYH,ARC_GREAT,ARC_FBQ0,ARC_FBQLO,ARC_FANS,ARC_RISEF,ARC_RISEPOP,ARC_FAIL}=window.ARC_RULES;
+const {aPopF,aRiseF,aEase,aRQ,ARC_WEEKS,ARC_SLACK,ARC_PAY0,ARC_PAYQ,ARC_PAYMAX,ARC_PAY_PPV,ARC_BUILD,ARC_STORYP,ARC_STORYH,ARC_GREAT,ARC_FBQ0,ARC_FBQLO,ARC_FANS,ARC_RISEF,ARC_RISEPOP,ARC_FAIL}=window.ARC_RULES;
 const ended=()=>{S.rvEnds=(S.rvEnds||[]).concat([AW()]).slice(-6)};
 const note=t=>{S.rvNotes=(S.rvNotes||[]).concat([t]);news(t)};
 const aired=()=>!!window.__rvAir;
@@ -26,7 +26,9 @@ const both=(ids,p)=>ids.includes(p.a)&&ids.includes(p.b);
 const lead=p=>S.w[p.a].pop<=S.w[p.b].pop?S.w[p.a]:S.w[p.b];
 /* start: pay the same price you would for building that wrestler */
 window.rvArcStart=function(p){const c=cfg();if(!c||!c.arcs||p.arc||S.phase!=='season')return;const cooling=(S.rvEnds||[]).filter(w=>AW()-w<c.rest).length;if(live().length+cooling+heldReady().length>=c.arcs||(S.rvHeld||[]).some(h=>h.a===p.a||h.b===p.a||h.a===p.b||h.b===p.b))return;const w=lead(p);
- const cost=Math.max(5,Math.round(pCost()*3*aPopF(w.pop)/5)*5);if((S.money.ai||0)-cost<(typeof bgReserve==='function'?bgReserve('ai'):0))return;S.money.ai-=cost;p.cost=cost;p.arc=1;p.st=[];p.end=AW()+RV_NEED+ARC_SLACK};
+ const cost=Math.max(5,Math.round(pCost()*3*aPopF(w.pop)/5)*5);if((S.money.ai||0)-cost<(typeof bgReserve==='function'?bgReserve('ai'):0))return;S.money.ai-=cost;p.cost=cost;p.arc=1;p.st=[];p.s0=AW();p.end=AW()+Math.max(RV_NEED+ARC_SLACK,ARC_WEEKS)};
+/* v648: like yours, its payoff waits for the story's fifth week */
+const payOk=p=>AW()>(p.ready||0)&&AW()>=(p.s0!=null?p.s0:-99)+ARC_WEEKS-1;
 /* v507: like you, the rival holds a story when one of its two is unavailable (it always chooses to). It frees the slot,
    keeps the build, and comes back to the next open slot with the weeks it had left (at least one a stop plus the payoff).
    Lose one of them for good and the unfinished share of the price comes back. */
@@ -41,7 +43,7 @@ window.rvHoldWeek=function(){const c=cfg();if(!c||!c.arcs||S.phase!=='season')re
  for(const p of heldReady()){if(live().length>=c.arcs)break;S.rvHeld=S.rvHeld.filter(x=>x!==p);p.end=AW()+p.left-1;p.w=AW();delete p.left;
   S.aiProg=[p].concat((S.aiProg||[]).filter(x=>![x.a,x.b].some(i=>i===p.a||i===p.b)))}};
 /* the same star bonus yours get: a little for each build step, a bigger one on the payoff */
-function bonus(kind,ids,ppv){let b=0;for(const p of live()){if(built(p)){if(kind==='match'&&both(ids,p)&&AW()>(p.ready||0)){const q=avg(p.st);let x=ARC_PAY0+clamp((q-3)*ARC_PAYQ,0,ARC_PAYMAX);if(ppv)x*=ARC_PAY_PPV;return {st:Math.round(x*100)/100,pay:p}}}else if(p.st.length&&has(ids,p))b=Math.max(b,ARC_BUILD*p.st.length)}return {st:b,pay:null}}
+function bonus(kind,ids,ppv){let b=0;for(const p of live()){if(built(p)){if(kind==='match'&&both(ids,p)&&payOk(p)){const q=avg(p.st);let x=ARC_PAY0+clamp((q-3)*ARC_PAYQ,0,ARC_PAYMAX);if(ppv)x*=ARC_PAY_PPV;return {st:Math.round(x*100)/100,pay:p}}}else if(p.st.length&&has(ids,p))b=Math.max(b,ARC_BUILD*p.st.length)}return {st:b,pay:null}}
 const HEAT=new WeakMap();
 function pre(obj,kind,ids){if(!aired()||!ids.length||!ids.every(i=>S.w[i]&&S.w[i].own==='ai'))return null;const r=bonus(kind,ids,!!curShow().ppv);const n=r.pay?ARC_STORYP:Math.max(0,...live().filter(p=>p.st.length&&has(ids,p)).map(p=>ARC_STORYH[Math.min(p.st.length,ARC_STORYH.length)-1]));if(n)HEAT.set(obj,n);return r.st?{st:r.st,pay:[]}:null}
 hookStep('arcMatchPre','rivalstory.js',{around(mp,...args){let [m,mctx]=args;const ids=m.sides.flat();return pre(m,'match',ids)||(mp?mp.apply(this,args):null)}});
@@ -52,11 +54,11 @@ const fanF=()=>typeof fanGrowF==='function'?fanGrowF(S.fans.ai):1;
 /* after the rival's show: move its arcs on, pay them off, and settle its promises */
 function settle(segs,ppv){const c=cfg();if(!c)return;
  for(const p of live()){const A=lead(p);let paid=false;
-  if(built(p)&&AW()>(p.ready||0)){const s=segs.find(s=>s.k==='match'&&both(s.ids,p));if(s){const q=avg(p.st);const great=q>=ARC_GREAT-aEase(A);const bq=great?1:ARC_FBQ0+(1-ARC_FBQ0)*clamp((q-ARC_FBQLO)/(ARC_GREAT-aEase(A)-ARC_FBQLO),0,1);const rf=aRiseF(A);
-     const f=Math.round(ARC_FANS*bq*(great?1.3:1)*(1+ARC_RISEF*rf)*fanF()/100)*100;fbHit('ai',[S.w[p.a],S.w[p.b]],f);if(rf>0)popx(A,ARC_RISEPOP*rf*(great?1.25:1));mor(A,great?10:6);p.paid=1;paid=true;ended();
+  if(built(p)&&payOk(p)){const s=segs.find(s=>s.k==='match'&&both(s.ids,p));if(s){const q=avg(p.st.concat([s.st]));const great=q>=ARC_GREAT-aEase(A);const RQ=aRQ(q,A);const rf=aRiseF(A);
+     /* v648: the same quality scale as yours (build and payoff) */const f=Math.round(ARC_FANS*RQ*(1+ARC_RISEF*rf)*fanF()/100)*100;fbHit('ai',[S.w[p.a],S.w[p.b]],f);if(rf>0)popx(A,ARC_RISEPOP*rf*RQ);mor(A,Math.round(8*RQ));p.paid=1;paid=true;ended();
      note(`📖 ${S.rival}: ${S.w[p.a].name} and ${S.w[p.b].name}'s story paid off${great?' in a big way':''} (+${fmtFans(f)} fans).`)}}
   if(paid)continue;
-  if(!built(p)){const s=segs.filter(s=>both(s.ids,p));if(s.length){p.st.push(Math.max(...s.map(x=>x.st)));if(built(p)){p.ready=AW();p.end=Math.max(p.end,AW()+ARC_SLACK+4)}}}
+  if(!built(p)){const s=segs.filter(s=>both(s.ids,p));if(s.length){p.st.push(Math.max(...s.map(x=>x.st)));if(built(p)){p.ready=AW();p.end=Math.max(p.end,AW()+ARC_SLACK+4,(p.s0!=null?p.s0:AW())+ARC_WEEKS)}}}
   if(AW()>=p.end){mor(S.w[p.a],-ARC_FAIL);mor(S.w[p.b],-4);p.arc=0;p.paid=1;ended();note(`📖 ${S.rival} let ${S.w[p.a].name} and ${S.w[p.b].name}'s story fall apart.`)}}
  if(ppv){for(const pr of (S.rvProm||[]).filter(x=>x.due<=AW())){const w=S.w[pr.id];if(!w||w.own!=='ai'||w.inj)continue;
    if(segs.some(s=>s.k==='match'&&s.ids.includes(pr.id))){const f=Math.round(DELIVER_FANS*fanF()/100)*100;fbHit('ai',[w],f);mor(w,4);note(`📖 ${S.rival} kept its promise: ${w.name} got the PPV spot (+${fmtFans(f)} fans).`)}
