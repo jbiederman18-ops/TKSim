@@ -523,7 +523,7 @@ function fbCasHook(c){const sh=typeof curShow==='function'?curShow():{};const se
  const ppvK=sh&&sh.ppv?1.5:sh&&sh.special?1.5:1;let up=(tp-FB_TP0)*FB_TPK+draws+tl+spec;if(up>0)up*=ppvK;return up+story-FB_DRIFT}
 window.fbCasHook=fbCasHook;
 /* v455: every light on one scale — the % a crowd would move tonight if each match lands right at what it expects (so how good
-   the show turns out never enters). Lit at FB_CAS_LIT% or more, half-lit from 0 (holding steady), dim below (losing them).
+   the show turns out never enters). Lit at FB_CAS_LIT% or more (FB_HC_LIT% for the hardcore crowds), half-lit from 0 (holding steady), dim below (losing them).
    For the hardcore crowds that's fbCalc's own sums: exposure × the fed bonus (main event counts extra), the hold/starve loss for
    less than a real match, and Technical fans' run-in and screwy-finish penalty. */
 /* v457: the lights now read the card exactly as the show will — promos count (a Chaos fiend on the mic feeds Chaos fiends),
@@ -541,7 +541,10 @@ function fbHcHook(c,b){b=b||'p';const f=fbSync(b);if(!f)return null;const H=S.fb
 /* v457: a promo's crowds, for the tag under it — Chaos fiends when one's on the mic */
 function fbPromoGroups(p){try{if(!p||!p.a||!S.w[p.a])return [];const e=fbExpo(fbPromo(p,3));return FB_HC.filter(g=>(e[g]||0)>0)}catch(e){return []}}
 function fbPromoGroupsHtml(p){const l=fbPromoGroups(p);return l.length?`<span class="crseg">${l.map(g=>`<i class="fg-${g}" title="${FG_N[g]}">${fgIc(g)}</i>`).join('')}</span>`:''}
-function fbCover(c){const lv=v=>v==null?0:v>=FB_CAS_LIT?2:v>=0?1:0;const hc=fbHcHook(c)||{};const out={cas:lv(fbCasHook(c))};FB_HC.forEach(g=>out[g]=lv(hc[g]));return out}
+/* v653: a hardcore crowd lights fully at FB_HC_LIT% — one real match of its own at the bar (fully reached, not main event) grows
+   it by FB_FED×FB_PER ≈ .6%, so that's the line; casuals keep FB_CAS_LIT */
+const FB_HC_LIT=.5;
+function fbCover(c){const lv=(v,lit)=>v==null?0:v>=lit?2:v>=0?1:0;const hc=fbHcHook(c)||{};const out={cas:lv(fbCasHook(c),FB_CAS_LIT)};FB_HC.forEach(g=>out[g]=lv(hc[g],FB_HC_LIT));return out}
 function fbCoverHtml(c){const v=fbCover(c);const W=['losing them: no real match of their own yet','holding steady','growing: a real match of their own'],WC=['not enough to hold them','just enough to hold them','hooked: stars, titles, spectacle or a story'];const wd=g=>(g==='cas'?WC:W)[v[g]];
  return `<div class="crcov"><span class="crcl">Crowds served</span>${FB_G.map(g=>`<span class="crc l${v[g]} fg-${g}" title="${FG_N[g]}: ${wd(g)}" aria-label="${FG_N[g]}: ${wd(g)}">${fgIc(g)}</span>`).join('')}</div>`}
 function fbGroupsHtml(m){const l=fbMatchGroups(m);return l.length?`<span class="crseg">${l.map(g=>`<i class="fg-${g}" title="${FG_N[g]}">${fgIc(g)}</i>`).join('')}</span>`:''}
