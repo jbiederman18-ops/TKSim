@@ -138,7 +138,7 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mcrows{display:flex;flex-direction:column;perspective:900px;container-type:inline-size;
  --lh:clamp(92px,25cqw,124px);--fw:clamp(80px,25cqw,124px)}
 .mcr{position:relative;background:linear-gradient(90deg,color-mix(in srgb,var(--mc-b) 16%,transparent) 0,transparent 34% 66%,color-mix(in srgb,var(--mc-a) 13%,transparent) 100%),linear-gradient(180deg,color-mix(in srgb,var(--mc-row) 55%,transparent),color-mix(in srgb,var(--mc-row2) 85%,transparent));transition:background .3s}
-.mcr.me{--lh:clamp(116px,32cqw,156px);--fw:clamp(96px,30cqw,150px)}
+.mcr.me{--lh:clamp(116px,32cqw,156px);--fw:clamp(96px,27cqw,150px)}
 .mcr::before,.mcr:last-child::after{content:'';position:absolute;left:0;right:0;top:0;height:2px;z-index:4;pointer-events:none;
  background:linear-gradient(90deg,color-mix(in srgb,var(--mc-rule) 45%,transparent),var(--mc-rule) 18%,color-mix(in srgb,var(--mc-rule) 45%,#fff) 50%,var(--mc-rule) 82%,color-mix(in srgb,var(--mc-rule) 45%,transparent))}
 .mcr:last-child::after{top:auto;bottom:0}
@@ -161,8 +161,8 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mcone,.mctx{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;height:100%}
 .mctx>span{font:800 17px/1.1 var(--mc-f);text-transform:uppercase;color:#fff;text-align:left}
 /* each side: the wrestler stands at the outer edge of the banner, cut off by its bottom rule, the name beside them */
-.mcsd{display:flex;align-items:center;min-width:0;height:100%;padding-left:calc(var(--fw) * .78)}
-.mcsd.r{flex-direction:row-reverse;text-align:right;padding-left:0;padding-right:calc(var(--fw) * .78)}
+.mcsd{display:flex;align-items:center;min-width:0;height:100%;padding-left:calc(var(--fw) * .72)}
+.mcsd.r{flex-direction:row-reverse;text-align:right;padding-left:0;padding-right:calc(var(--fw) * .72)}
 .mcph{position:absolute;top:0;bottom:0;left:0;width:var(--fw);overflow:hidden;pointer-events:none}
 .mcsd.r .mcph{left:auto;right:0}
 .mcfg{position:absolute;left:0;right:0;top:5px;aspect-ratio:3/4}
