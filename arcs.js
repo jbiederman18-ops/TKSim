@@ -3,7 +3,7 @@
    payoff segment. The payoff gets a story bonus on the night (more for a better build), brings in fans, and the wrestler
    comes out of it changed: In-ring or Mic, a trait, a second crowd, a team, a turn, a jump in popularity. Miss the
    deadline and the money's gone and they're let down (morale). Two arcs run at once. Superstars (ARC_STAR popularity)
-   only get story arcs: the payoff, popularity and heat, never In-ring or Mic.
+   only get story arcs: a bigger payoff and popularity on top of the rest of the arc, never In-ring or Mic.
    Arcs are yours alone: the rival doesn't run them, and in a league each GM's arcs are private (PRIV in index.html).
    ARC_TEXT holds the story lines each arc plays; any line left out falls back to the default.
    Loaded after traits.js; everything here is only called once the game is running. */
@@ -102,7 +102,7 @@ const ARCS={
   also:(a,s,n)=>{const A=aW(a.a),B=aW(a.b);if(A.al==='f'){if(typeof pTurn==='function')pTurn(A);else A.al='h'}A.turnW=AW();bumpHeat(a.a,a.b,a.q==='great'?55:35,[],`${A.name} turned on ${B.name}`);mor(B,-6);n.push(`🔄😈 ${A.name} turns on ${B.name}! ${A.name} is a heel now.`)},
   win:(a,w,q)=>({mic:1,pop:q==='great'?3:1.5})},
  faceturn:{lane:'mic',gets:'Mic, popularity and {B} on {A:their} side, as a face',star:1,i:'🛡️',n:'Face Turn',need:3,
-  d:'Keep {A:them} close to a face until {A:they} can\'t stand by any more, then {A:they} stands with {B:them}.',build:'In a segment with {B} (any side)',payoff:'On the same side as {B}: the turn',
+  d:'Keep {A:them} close to a face until {A:they} can\'t stand by anymore, then {A:they} stands with {B:them}.',build:'In a segment with {B} (any side)',payoff:'On the same side as {B}: the turn',
   tell:['Watching','Second thoughts','Enough'],
   pick:A=>{if(A.al!=='h')return null;const B=aBest(aRoster([A.id]).filter(w=>w.al==='f'),w=>w.pop+aMate(A,w)*2);return B?{b:B.id}:null},
   step:(s,a)=>s.ids.includes(a.a)&&s.ids.includes(a.b),pay:(s,a)=>sSame(s,a.a,a.b),
@@ -120,7 +120,7 @@ const ARCS={
    n.push(`🗡️ ${A.name} turns on ${B.name}!${fr.some(o=>o.id===a.a)?` They were friends backstage, and the locker room takes it hard.`:''}`)},
   win:(a,w,q)=>({mic:1,pop:q==='great'?2:1})},
  voice:{lane:'mic',gets:'Mic',i:'🎙️',n:'Find Your Voice',need:3,
-  d:'Promos against three different people, then call out someone bigger.',build:'A promo at 3★+ with someone new',payoff:'A promo with someone 10+ more popular than {A:they} started (or your biggest star)',
+  d:'Promos against three different people, then call out someone bigger.',build:'A promo at 3★+ with someone new',payoff:'A promo with someone 10+ more popular than {A} was at the start (or your biggest star)',
   pick:A=>A.mic<90&&aRoster([A.id]).some(w=>w.pop>=A.pop+10)?{}:null,
   step:(s,a)=>{if(s.kind!=='promo'||!s.b||s.a!==a.a&&s.b!==a.a)return false;const o=s.a===a.a?s.b:s.a;a.opp=a.opp||[];if(a.opp.includes(o))return false;a.opp.push(o);return true},min:3,
   pay:(s,a)=>{if(s.kind!=='promo'||!s.ids.includes(a.a))return false;const o=s.a===a.a?s.b:s.a;return !!(o&&aW(o)&&aW(o).pop>=aVoiceBar(a))},
@@ -131,7 +131,7 @@ const ARCS={
   pick:A=>{const B=aBest(aRoster([A.id]).filter(w=>w.ring>=A.ring+15),w=>w.ring+aMate(A,w));return B?{b:B.id}:null},
   step:(s,a)=>s.kind==='match'&&s.ids.includes(a.a)&&s.ids.includes(a.b),pay:(s,a)=>sSingles(s)&&sVs(s,a.a,a.b),
   plan:(a,st)=>st==='build'?[{kind:'match',type:'tag',side:[a.a,a.b],n:2},{kind:'match',type:'singles',vs:[a.a,a.b]}]:[{kind:'match',type:'singles',vs:[a.a,a.b]}],
-  win:(a,w,q)=>{const B=aW(a.b);const gap=B?Math.max(0,B.ring-w.ring):15;if(B)mor(B,6);return {ring:1+gap/30}}},
+  win:(a,w,q)=>{const B=aW(a.b);const gap=B?Math.max(0,B.ring-w.ring):15;if(B)mor(B,a.sl==='fraud'?-4:6);return {ring:1+gap/30}}},
  gauntlet:{lane:'ring',gets:'In-ring and popularity',i:'🪜',n:'The Road to Dad',need:3,
   d:'Three opponents, each more popular than the last, then a title match.',build:'A singles match against someone more popular than the last one',payoff:'A title match',
   pick:A=>Object.values(S.titles||{}).some(t=>t.kind==='singles'&&t.g===A.g&&t.holders.length&&!t.holders.includes(A.id))?{}:null,
@@ -141,11 +141,11 @@ const ARCS={
    const t=Object.values(S.titles).find(t=>t.kind==='singles'&&t.g===A.g&&t.holders.length===1&&aMine(t.holders[0])&&!aW(t.holders[0]).inj&&t.holders[0]!==a.a);return t?[{kind:'match',type:'singles',vs:[t.holders[0],a.a],title:t.id}]:null},
   win:(a,w,q)=>({ring:1.1,pop:q==='great'?2.5:1})},
  ironman:{lane:'ring',gets:'In-ring, and on a great payoff Iron Body or Workhorse',i:'🔩',n:'Iron Man Run',need:4,
-  d:'A match every single week, then the main event.',build:'A 2¼★+ match this week (weeks in a row)',payoff:'The main event',
+  d:'A match every single week, then the main event.',build:'A 2¼★+ match (no weeks off in between)',payoff:'The main event',
   pick:A=>A.ring<92?{}:null,
   step:(s,a)=>{if(s.kind!=='match'||!s.ids.includes(a.a))return false;if(a.lw!=null&&AW()>a.lw+1){a.have=0;a.st=[]}a.lw=AW();return true},min:2.25,pay:(s,a)=>s.kind==='match'&&s.ids.includes(a.a)&&s.pos==='me',
   plan:(a,st)=>[{kind:'match',type:'singles',side:[a.a],n:1,main:st==='pay'?1:0}],
-  win:(a,w,q)=>{if(q==='great'&&w.tr&&w.tr.length<TR_SLOTS){const t=['iron','work'].find(x=>!w.tr.includes(x));if(t){trAdd(w,t);return {ring:1,trait:t}}}return {ring:1}}},
+  win:(a,w,q)=>{if(q==='great'&&Array.isArray(w.tr)){const t=['iron','work'].find(x=>!w.tr.includes(x)&&TRAITS[x]);if(t&&aGiveTr(w,t))return {ring:1,trait:t}}return {ring:1}}},
  proveit:{lane:'ring',gets:'In-ring, and {G} fans',i:'🥊',n:'Prove It',need:2,bstep:0,
   d:'Win over the crowd that doesn\'t get {A:them}, then face its favorite.',build:'A 1¾★+ match against a {G} wrestler',payoff:'A match against {B}',
   pick:A=>{const g=aGrpOf(A)[0];if(!g)return null;const l=aRoster([A.id]).filter(w=>aGrpOf(w).some(x=>aClash(g,x)));const B=aBest(l,w=>w.pop);return B?{b:B.id,g:aGrpOf(B).find(x=>aClash(g,x))}:null},
@@ -160,22 +160,22 @@ const ARCS={
   pay:(s,a)=>{const A=aW(a.a);return sSingles(s)&&s.ids.includes(a.a)&&sOpps(s,a.a).some(id=>aW(id)&&aW(id).pop>=A.pop+15)},
   plan:(a,st)=>{const A=aW(a.a);return [{kind:'match',type:'singles',side:[a.a],n:1,oppF:w=>w.pop>=A.pop+15,win:st==='build'?1:null}]},
   win:(a,w,q)=>({ring:1,pop:q==='great'?3:1.5})},
- school:{lane:'trait',gets:'{T}',i:'🎓',n:'Schooling',need:3,
+ school:{lane:'trait',gets:'The {T} trait',i:'🎓',n:'Schooling',need:3,
   d:'Learn a new skill the hard way: the same kind of match, again and again.',build:'A {S} match (against at least 2 different people)',payoff:'A {S} match in the main event or on a PPV',
   pick:A=>{if(!Array.isArray(A.tr)||A.tr.length>=TR_SLOTS)return null;let o=[];try{o=trOptions(A,A.tr.length+1)}catch(e){}const t=o.find(t=>aStipFor(t));return t?{t,stip:aStipFor(t)}:null},
   step:(s,a)=>{if(s.kind!=='match'||!s.ids.includes(a.a)||s.stip!==a.stip)return false;a.opp=a.opp||[];sOpps(s,a.a).forEach(id=>{if(!a.opp.includes(id))a.opp.push(id)});return true},ok:a=>(a.opp||[]).length>=2,
   pay:(s,a)=>s.kind==='match'&&s.ids.includes(a.a)&&s.stip===a.stip&&sBig(s),
   plan:(a,st)=>[{kind:'match',type:'singles',side:[a.a],n:1,stip:a.stip,main:st==='pay'?1:0,oppF:w=>!(st==='build'&&(a.opp||[]).length===1&&a.opp.includes(w.id))}],
-  win:(a,w,q)=>{if(q==='great'||!trOpenA(w)){trAdd(w,a.t);return {trait:a.t}}w.trQ=a.t;return {trq:a.t}}},
- tap:{lane:'trait',gets:'Submission Specialist',i:'🦂',n:'Make Them Tap',need:3,
+  win:(a,w,q)=>aGiveTr(w,a.t)?{trait:a.t}:{}},
+ tap:{lane:'trait',gets:'The Submission Specialist trait',i:'🦂',n:'Make Them Tap',need:3,
   d:'Win, win, win, then make a rival tap out in a Submission match.',build:'A win over someone new',payoff:'Win a Submission match against {B}',bstep:0,
   pick:A=>Array.isArray(A.tr)&&A.tr.length<TR_SLOTS&&!A.tr.includes('subs')&&TRAITS.subs?{t:'subs'}:null,
   step:(s,a)=>{if(!sWon(s,a.a))return false;a.opp=a.opp||[];const o=sOpps(s,a.a).filter(id=>!a.opp.includes(id));if(!o.length)return false;a.opp.push(...o);return true},
   pay:(s,a)=>sWon(s,a.a)&&s.stip==='sub'&&['clean','upset'].includes(s.fin)&&sOpps(s,a.a).includes(a.b),
   plan:(a,st)=>{const A=aW(a.a);if(st==='build')return [{kind:'match',type:'singles',side:[a.a],n:1,oppF:w=>!(a.opp||[]).includes(w.id),win:0}];
    return [{kind:'match',type:'singles',vs:[a.a,a.b],stip:'sub',win:0}]},
-  win:(a,w,q)=>{if(q==='great'||!trOpenA(w)){trAdd(w,'subs');return {trait:'subs'}}w.trQ='subs';return {trq:'subs'}}},
- cross:{lane:'trait',gets:'A second crowd: {G}',i:'🌉',n:'Crossover',need:3,
+  win:(a,w,q)=>aGiveTr(w,'subs')?{trait:'subs'}:{}},
+ cross:{lane:'trait',gets:'A second crowd: {G} (a good payoff gets {A:them} halfway there)',i:'🌉',n:'Crossover',need:3,
   d:'Win over a second crowd with good matches against its wrestlers.',build:'A 2½★+ match against a {G} wrestler',payoff:'A match against a {G} wrestler in the main event or on a PPV',
   pick:A=>{const g=aGrpOf(A);if(g.length!==1||A.fg2)return null;const opts=Object.keys(GRP_M).filter(x=>x!=='cas'&&aGood(g[0],x)&&aRoster([A.id]).some(w=>aGrpOf(w).includes(x)));if(!opts.length)return null;const r=seeded((S.seed||'')+'|arcx|'+A.id)();return {g:opts[Math.floor(r*opts.length)]}},
   step:(s,a)=>s.kind==='match'&&s.ids.includes(a.a)&&sOpps(s,a.a).some(id=>aW(id)&&aGrpOf(aW(id)).includes(a.g)),min:2.5,
@@ -214,26 +214,26 @@ const ARCS={
   step:(s,a)=>sLost(s,a.a),min:2,pay:(s,a)=>sWon(s,a.a)&&sOpps(s,a.a).some(id=>aW(id)&&aW(id).pop>=aW(a.a).pop+20),
   plan:(a,st)=>{const A=aW(a.a);return [{kind:'match',type:'singles',side:[a.a],n:1,oppF:w=>w.pop>=A.pop+(st==='pay'?20:5),win:st==='pay'?0:1,fin:st==='pay'?'upset':null}]},
   win:(a,w,q)=>({pop:q==='great'?6:3.5})},
- retire:{lane:'trait',gets:'Popularity and heat, and the loser retires',i:'🪦',n:'Force a Retirement',need:2,
+ retire:{lane:'trait',gets:'Popularity, and the loser retires',i:'🪦',n:'Force a Retirement',need:2,
   d:'Pick a rival, beat {B:them} twice as the feud boils over, then put {B:their} career on the line. The loser retires for good.',build:'A win over {B}; the feud heats up each time',payoff:'A Retirement match against {B}: whoever loses retires',heatStep:15,
   pick:A=>({}),
   step:(s,a)=>sWon(s,a.a)&&sOpps(s,a.a).includes(a.b),pay:(s,a)=>!s.nc&&sSingles(s)&&sVs(s,a.a,a.b),
   plan:(a,st)=>[{kind:'match',type:'singles',vs:[a.a,a.b],win:st==='build'?0:null}],
   also:(a,s,n)=>{const lo=s.win.includes(a.a)?a.b:s.win.includes(a.b)?a.a:null;if(lo)arcRetire(aW(lo),n,`${aW(lo).name} lost the Retirement match and walks away from the ring for good.`);if(lo===a.a)a.lost=1},
-  win:(a,w,q)=>a.lost?{}:({pop:q==='great'?5:3,heat:1})},
- stakes:{lane:'trait',gets:'Popularity for the winner; the loser pays for it',i:'✂️',n:'Stakes Match',need:2,
+  win:(a,w,q)=>a.lost?{lost:1}:({pop:q==='great'?5:3})},
+ stakes:{lane:'trait',gets:'Popularity for the winner; a hit for the loser (popularity and morale)',i:'✂️',n:'Stakes Match',need:2,
   d:'Pick a rival and build it into a feud so big something has to go on the line: the loser pays for it.',build:'Face {B} (a match or a promo); the feud heats up each time',payoff:'A singles match against {B} with the stakes on it',heatStep:15,
   pick:A=>({}),
   step:(s,a)=>sVs(s,a.a,a.b)||sTog(s,a.a,a.b),pay:(s,a)=>{const stip=arcStoryOf(a)?.stip;return !s.nc&&sSingles(s)&&sVs(s,a.a,a.b)&&(!stip||s.stip===stip)},
   plan:(a,st)=>st==='build'?[{kind:'promo',type:'contract',a:a.a,b:a.b},{kind:'match',type:'singles',vs:[a.a,a.b]}]:[{kind:'match',type:'singles',vs:[a.a,a.b]}],
   also:(a,s,n)=>{const wi=s.win.includes(a.a)?a.a:s.win.includes(a.b)?a.b:null;const lo=wi===a.a?a.b:wi===a.b?a.a:null;if(!lo)return;popx(aW(lo),-4);mor(aW(lo),-6);popx(aW(wi),a.q==='great'?5:3);if(lo===a.a)a.lost=1;n.push(`✂️ ${aW(lo).name} lost, and pays the price.`)},
-  win:(a,w,q)=>a.lost?{}:({heat:1})},
+  win:(a,w,q)=>a.lost?{lost:1}:{}},
  torch:{lane:'star',gets:'A big popularity jump for {B}',i:'🔦',n:'Passing the Torch',need:3,
   d:'Work with a rising wrestler, then put {B:them} over clean.',build:'In a match with {B} (either side)',payoff:'{B} beats {A:them} clean in a singles match',
   pick:A=>{const B=aBest(aRoster([A.id]).filter(w=>w.pop<70&&w.pop>=40&&w.g===A.g),w=>w.ring+w.mic/2);return B?{b:B.id}:null},
   step:(s,a)=>s.kind==='match'&&s.ids.includes(a.a)&&s.ids.includes(a.b),pay:(s,a)=>sSingles(s)&&sWon(s,a.b)&&sVs(s,a.a,a.b)&&s.fin==='clean',
   plan:(a,st)=>st==='build'?[{kind:'match',type:'tag',side:[a.a,a.b],n:2}]:[{kind:'match',type:'singles',vs:[a.b,a.a],win:0}],
-  win:(a,w,q)=>{const B=aW(a.b);if(B){popx(B,q==='great'?8:5);mor(B,8)}return {mor:6}}},
+  win:(a,w,q)=>{const B=aW(a.b);if(B){popx(B,q==='great'?8:5);mor(B,8)}return {}}},
  dream:{lane:'star',gets:'Popularity for both',i:'🌟',n:'Dream Match',need:2,
   d:'Two superstars talk their way into the match everyone wants.',build:'A promo with {B}',payoff:'A match against {B} on a PPV',
   pick:A=>{const r=seeded((S.seed||'')+'|dream|'+A.id+'|'+(A.arcN||0));const B=aBest(aRoster([A.id]).filter(w=>w.pop>=ARC_STAR&&!(recentMeets(A.id,w.id)||[]).length),w=>w.pop/10+r()*3);return B?{b:B.id}:null},
@@ -248,7 +248,7 @@ const ARCS={
   also:(a,s,n)=>{arcRetire(aW(a.a),n,`${aW(a.a).name} says goodbye. A legend retires.`);if(typeof hbLog==='function')try{hbLog('farewell',a.a)}catch(e){}},
   win:()=>({fans:2})},
  /* ---- v427: more arcs, so a season's board has room (each runs once a season) ---- */
- shoot:{lane:'mic',star:1,i:'💣',n:'Shoot Promo',need:2,min:3.5,gets:'Mic, popularity and heat with {B}',
+ shoot:{lane:'mic',star:1,i:'💣',n:'Shoot Promo',need:2,min:3.5,gets:'Mic, popularity and heat with {B} (a payoff under 2★ bombs and costs popularity)',
   d:'Blur the line on the mic until the whole building believes it, then aim it at {A:their} rival.',build:'A promo at 3½★+',payoff:'A promo against {B}',
   pick:A=>A.mic>=60?{}:null,bstep:0,
   step:(s,a)=>s.kind==='promo'&&s.ids.includes(a.a),pay:(s,a)=>sTog(s,a.a,a.b),
@@ -304,14 +304,14 @@ const ARCS={
   pick:A=>A.pop<85?{}:null,
   step:(s,a)=>sWon(s,a.a),pay:(s,a)=>s.kind==='match'&&s.ids.includes(a.a)&&(s.ppv||s.pos==='me'),
   plan:(a,st)=>[{kind:'match',type:'singles',side:[a.a],n:1,win:st==='build'?0:null,main:st==='pay'?1:0}],
-  win:(a,w,q)=>({pop:q==='great'?5:3,fans:1.5})},
+  win:(a,w,q)=>({pop:q==='great'?5:3,fans:1.5,cas:1})},
  breakup:{lane:'trait',i:'💔',n:'Tag Team Breakup',need:3,gets:'Two singles careers: popularity and a feud',
   d:'The team is falling apart. Let it, and turn partners into rivals.',build:'Two tag losses together, then a promo together',payoff:'A singles match against {B}',
   pick:A=>{const t=aTeams(A.id).find(t=>t.type==='team'&&t.m.length===2&&t.m.every(aMine));return t?{b:t.m.find(x=>x!==A.id)}:null},
   step:(s,a)=>(a.have||0)<2?sSame(s,a.a,a.b)&&sLost(s,a.a):sTog(s,a.a,a.b),pay:(s,a)=>sSingles(s)&&sVs(s,a.a,a.b),
   plan:(a,st)=>st==='pay'?[{kind:'match',type:'singles',vs:[a.a,a.b]}]:(a.have||0)<2?[{kind:'match',type:'tag',side:[a.a,a.b],n:2,win:1}]:[{kind:'promo',type:'callout',a:a.a,b:a.b}],
-  also:(a,s,n)=>{S.teams=(S.teams||[]).filter(t=>!(t.type==='team'&&t.m.includes(a.a)&&t.m.includes(a.b)));bumpHeat(a.a,a.b,a.q==='great'?50:25,[],'The team split');const wi=s.win[0];if(wi&&aW(wi))popx(aW(wi),3);if(a.q==='great'&&aW(a.b))popx(aW(a.b),2);n.push(`💔 ${aW(a.a).name} and ${aW(a.b).name} are done as a team.`)},
-  win:(a,w,q)=>({pop:q==='great'?2:0})},
+  also:(a,s,n)=>{S.teams=(S.teams||[]).filter(t=>!(t.type==='team'&&t.m.includes(a.a)&&t.m.includes(a.b)));bumpHeat(a.a,a.b,a.q==='great'?50:25,[],'The team split');const wi=s.win[0];if(wi&&aW(wi))popx(aW(wi),3);if(aW(a.b))popx(aW(a.b),a.q==='great'?2:1);n.push(`💔 ${aW(a.a).name} and ${aW(a.b).name} are done as a team.`)},
+  win:(a,w,q)=>({pop:q==='great'?2:1})},
  reunion:{lane:'trait',i:'🔁',n:'Reunion',need:2,gets:'The team back together, with chemistry',
   d:'Old partners find their way back to each other.',build:'A save or a promo with {B}',payoff:'A tag win with {B}',
   pick:A=>({}),
@@ -319,18 +319,18 @@ const ARCS={
   plan:(a,st)=>st==='build'?[{kind:'promo',type:'rally',a:a.a,b:a.b},{kind:'match',type:'tag',side:[a.a,a.b],n:2}]:[{kind:'match',type:'tag',side:[a.a,a.b],n:2,win:0}],
   also:(a,s,n)=>{const nm=`${aLast(aW(a.a))} & ${aLast(aW(a.b))}`;S.teams=S.teams||[];if(!S.teams.some(t=>t.m.includes(a.a)&&t.m.includes(a.b)))S.teams.push({id:'t'+(typeof partyNid==='function'?partyNid():S.nid++),n:nm,type:'team',m:[a.a,a.b]});const k=key(a.a,a.b);S.chem[k]=clamp((S.chem[k]||0)+(a.q==='great'?3:2),-5,6);n.push(`🔁 ${nm} are back together.`)},
   win:(a,w,q)=>({pop:q==='great'?2:1})},
- hardcore:{lane:'trait',i:'🩸',n:'Hardcore Initiation',need:3,gets:'{T}, and Bloodhound fans',
+ hardcore:{lane:'trait',i:'🩸',n:'Hardcore Initiation',need:3,gets:'The {T} trait, and Bloodhound fans',
   d:'Earn your stripes in the rough stuff, then survive a deathmatch.',build:'A hardcore stipulation match (Street Fight, No DQ, Tables…)',payoff:'A deathmatch (Barbed Wire, Texas Death, Lights Out) on a PPV',
   pick:A=>{if(!Array.isArray(A.tr)||A.tr.length>=TR_SLOTS)return null;const t=['bleed','hard'].find(x=>!A.tr.includes(x)&&TRAITS[x]);return t?{t}:null},
   step:(s,a)=>s.kind==='match'&&s.ids.includes(a.a)&&STIPS[s.stip]&&STIPS[s.stip].g==='hard',pay:(s,a)=>s.ppv&&s.ids.includes(a.a)&&['barbed','texas','lights'].includes(s.stip),
   plan:(a,st)=>[{kind:'match',type:'singles',side:[a.a],n:1,stip:st==='pay'?'texas':'street',ppv:st==='pay'?1:0}],
-  win:(a,w,q)=>{if(q==='great'||!trOpenA(w)){trAdd(w,a.t);return {trait:a.t,grp:'blood'}}w.trQ=a.t;return {trq:a.t,grp:'blood'}}},
- flyer:{lane:'trait',i:'🪂',n:'High-Flyer Showcase',need:3,min:2.75,gets:'{T}, and Flippy fans',
+  win:(a,w,q)=>aGiveTr(w,a.t)?{trait:a.t,grp:'blood'}:{grp:'blood'}},
+ flyer:{lane:'trait',i:'🪂',n:'High-Flyer Showcase',need:3,min:2.75,gets:'The {T} trait, and Flippy fans',
   d:'Spotfests and ladders until the highlight reels can\'t keep up.',build:'A 2¾★+ Ladder, Tornado Tag or multi-person match',payoff:'A Ladder match on a PPV',
   pick:A=>{if(!Array.isArray(A.tr)||A.tr.length>=TR_SLOTS)return null;const t=['dare','hilite'].find(x=>!A.tr.includes(x)&&TRAITS[x]&&(typeof trOkFor!=='function'||trOkFor(A,x)));return t?{t}:null},
   step:(s,a)=>s.kind==='match'&&s.ids.includes(a.a)&&(s.stip==='ladder'||s.stip==='tornado'||s.sides.length>=3),pay:(s,a)=>s.ppv&&s.ids.includes(a.a)&&s.stip==='ladder',
   plan:(a,st)=>[{kind:'match',type:'singles',side:[a.a],n:1,stip:'ladder',ppv:st==='pay'?1:0}],
-  win:(a,w,q)=>{if(q==='great'||!trOpenA(w)){trAdd(w,a.t);return {trait:a.t,grp:'flip'}}w.trQ=a.t;return {trq:a.t,grp:'flip'}}},
+  win:(a,w,q)=>aGiveTr(w,a.t)?{trait:a.t,grp:'flip'}:{grp:'flip'}},
  rebrand:{lane:'trait',i:'🎭',n:'Rebrand',need:3,gets:'A new name and look, face or heel, a debut pop and Mic',
   d:'Tease a new character in vignettes, then debut it.',build:'A Backstage Vignette',min:ARC_VIGMIN,payoff:'The new character\'s debut (a promo)',
   pick:A=>A.pop<75&&!A.rbArc?{}:null,
@@ -338,7 +338,7 @@ const ARCS={
   plan:(a,st)=>[{kind:'promo',type:st==='pay'?'openc':'vignette',a:a.a}],
   also:(a,s,n)=>{const w=aW(a.a);w.rbArc=AW();w.rbDue=1;n.push(`🎭 ${w.name} debuts a whole new character. Open ${aPr(w,'their')} profile to name it.`)},
   win:(a,w,q)=>({mic:.8,pop:q==='great'?6:3})},
- lastchase:{lane:'star',i:'⏳',n:'Last Chase',need:3,gets:'A huge payoff and popularity',
+ lastchase:{lane:'star',i:'⏳',n:'Last Chase',need:3,gets:'A huge payoff on the night, and popularity',
   d:'A veteran superstar\'s last run at the gold.',build:'A win over someone 80+ popularity',payoff:'A title match on a PPV',
   pick:A=>S.season>=2&&Object.values(S.titles||{}).some(t=>t.kind==='singles'&&t.g===A.g&&t.holders.length&&!t.holders.includes(A.id))?{}:null,
   step:(s,a)=>sWon(s,a.a)&&sOpps(s,a.a).some(id=>aW(id)&&aW(id).pop>=80),pay:(s,a)=>{
@@ -354,17 +354,17 @@ const ARCS={
   pick:A=>{const t=Object.values(S.titles||{}).find(t=>t.kind==='singles'&&t.holders.length===1&&t.holders[0]===A.id);if(!t)return null;const B=aBest(aRoster([A.id]).filter(w=>w.pop<70&&w.pop>=40&&w.g===A.g),w=>w.ring+w.mic/2);return B?{b:B.id,t2:t.id}:null},
   step:(s,a)=>s.ids.includes(a.a)&&s.ids.includes(a.b),pay:(s,a)=>s.title===a.t2&&sSingles(s)&&sWon(s,a.b)&&sVs(s,a.a,a.b)&&s.fin==='clean'&&!!S.titles[a.t2]?.holders.includes(a.a),
   plan:(a,st)=>st==='build'?[{kind:'match',type:'tag',side:[a.a,a.b],n:2}]:[{kind:'match',type:'singles',vs:[a.b,a.a],title:a.t2,win:0}],
-  win:(a,w,q)=>{const B=aW(a.b);if(B){popx(B,q==='great'?8:5);mor(B,10)}return {mor:6}}},
+  win:(a,w,q)=>{const B=aW(a.b);if(B){popx(B,q==='great'?8:5);mor(B,10)}return {}}},
  invasion:{lane:'star',i:'🚪',n:'Invasion',need:3,gets:'A big payoff, popularity and casual fans',
   d:'Lead the charge in crossover season, then win on the crossover show.',build:'A win or a callout promo (at least 2 wins)',payoff:'A win on the crossover PPV',
   pick:A=>S.season>=2&&(typeof fdSeason!=='function'||fdSeason())?{}:null,
   step:(s,a)=>{if(sWon(s,a.a)){a.wins=(a.wins||0)+1;return true}return s.kind==='promo'&&s.a===a.a},ok:a=>(a.wins||0)>=2,
   pay:(s,a)=>s.ppv&&!!(curShow()&&curShow().fd)&&sWon(s,a.a),
   plan:(a,st)=>[{kind:'match',type:'singles',side:[a.a],n:1,win:0,ppv:st==='pay'?1:0}],
-  win:(a,w,q)=>({pop:q==='great'?2:1,fans:1.5})},
+  win:(a,w,q)=>({pop:q==='great'?2:1,fans:1.5,cas:1})},
 
  /* ---- v429: arcs from Josh's storylines ---- */
- copycat:{lane:'trait',i:'🪞',n:'Copycat',need:3,gets:'Some of {B}\'s popularity and crowd, if it works',
+ copycat:{lane:'trait',i:'🪞',n:'Copycat',need:3,gets:'Popularity if it works (a great payoff also takes some of {B}\'s popularity and crowd)',
   d:'Dress like {B:them}, talk like {B:them}, wrestle like {B:them}, then face the original. It could get {A:them} over, or crash and burn.',build:'A segment dressed as {B} (a promo or a match)',payoff:'A match against {B}',
   pick:A=>{if(A.pop>=80)return null;const B=aBest(aRoster([A.id]).filter(w=>w.pop>=A.pop+10&&w.g===A.g),w=>w.pop);return B?{b:B.id}:null},bstep:0,
   step:(s,a)=>s.ids.includes(a.a),pay:(s,a)=>sVs(s,a.a,a.b),
@@ -372,12 +372,12 @@ const ARCS={
   also:(a,s,n)=>{const A=aW(a.a),B=aW(a.b);const last=a.st[a.st.length-1]||3;if(last<2.5){popx(A,-4);a.bomb=1;n.push(`🪞 ${A.name}'s copycat act crashed and burned.`);return}
    if(a.q==='great'){popx(B,-2);const g=aGrpOf(B)[0];if(g&&!aGrpOf(A).includes(g)&&!A.fg2)A.fg2=g;n.push(`🪞 The crowd is buying ${A.name} as the better version of ${B.name}.`)}},
   win:(a,w,q)=>a.bomb?{}:({pop:q==='great'?5:2.5})},
- transform:{lane:'trait',i:'💪',n:'Transformation',need:4,gets:'{T} and In-ring',
+ transform:{lane:'trait',i:'💪',n:'Transformation',need:4,gets:'The {T} trait, and In-ring',
   d:'A month of backstage promos in the weight room, then {A:they} shows up a different animal.',build:'A Backstage Vignette',min:ARC_VIGMIN,payoff:'A match on a PPV',
   pick:A=>{if(!Array.isArray(A.tr)||A.tr.length>=TR_SLOTS)return null;const t=['monster','hard'].find(x=>!A.tr.includes(x)&&TRAITS[x]&&!(x==='monster'&&A.tr.includes('under')));return t?{t}:null},
   step:(s,a)=>s.kind==='promo'&&s.type==='vignette'&&s.a===a.a,pay:(s,a)=>s.ppv&&s.kind==='match'&&s.ids.includes(a.a),
   plan:(a,st)=>st==='build'?[{kind:'promo',type:'vignette',a:a.a}]:[{kind:'match',type:'singles',side:[a.a],n:1,win:0,ppv:1}],
-  win:(a,w,q)=>{if(q==='great'||!trOpenA(w)){trAdd(w,a.t);return {trait:a.t,ring:.6}}w.trQ=a.t;return {trq:a.t,ring:.4}}},
+  win:(a,w,q)=>aGiveTr(w,a.t)?{trait:a.t,ring:q==='great'?.6:.4}:{ring:q==='great'?.6:.4}},
  factionwar:{lane:'trait',i:'⚔️',n:'Faction War',need:3,gets:'Popularity for the winners, and heat across both factions',
   d:'Two factions go to war: {A:theirs} and {B}\'s. If either doesn\'t have one yet, it forms now. Then they settle it on the biggest stage.',build:'A trios match against {B}\'s side, or a Faction Rally with {A:their} own',payoff:'A multi-person war against {B}\'s side on a PPV',
   pick:A=>aRoster([A.id]).filter(w=>w.g===A.g).length>=5?{}:null,
@@ -402,7 +402,7 @@ const ARCS={
   plan:(a,st)=>st==='pay'?[{kind:'match',type:'singles',side:[a.a],n:1,win:0,main:curShow().ppv?0:1}]:null,
   win:(a,w,q)=>({pop:q==='great'?10:6,fans:3})},
  breakfree:{lane:'mic',i:'⛓️',n:'Breaking Free',need:3,gets:'A face turn, popularity, a big morale lift and a feud with {B}',
-  d:'Weeks of torment at the side of a heel leader, until {A:they} finally turns on {B:them}.',build:'On the same side as {B} (a match, or a promo together)',payoff:'Turns on {B}',
+  d:'Weeks of torment at the side of a heel leader, until {A:they} finally turns on {B:them}.',build:'On the same side as {B} (a match, or a promo together)',payoff:'Side with {B} one last time, then turn on {B:them}',
   pick:A=>({}),
   step:(s,a)=>sSame(s,a.a,a.b)||sTog(s,a.a,a.b),pay:(s,a)=>sSame(s,a.a,a.b)||sTog(s,a.a,a.b),
   plan:(a,st)=>[{kind:'match',type:'tag',side:[a.a,a.b],n:2,win:st==='build'?1:null},{kind:'promo',type:'rally',a:a.b,b:a.a}],
@@ -410,7 +410,7 @@ const ARCS={
    (S.teams||[]).forEach(t=>{if(t.m.includes(a.a)&&t.m.includes(a.b))t.m=t.m.filter(x=>x!==a.a)});S.teams=(S.teams||[]).filter(t=>t.m.length>=2);mor(A,a.q==='great'?12:8);n.push(`⛓️ ${A.name} has had enough, and turns on ${B.name}!`)},
   win:(a,w,q)=>({mic:.8,pop:q==='great'?4:2})},
  sellout:{lane:'trait',i:'💼',n:'The Corporate Offer',need:3,choice:[{k:'sign',n:'💼 Sign',d:'{A:They} shaves {A:their} head in the ring and cuts a live promo selling baby powder, for a top spot. {A:They} turns heel if {A:they} was a face.'},{k:'refuse',n:'✊ Refuse',d:'{A:They} stays true to {A:themself} and the fans. {A:They} turns face if {A:they} was a heel.'}],
-  gets:'Your call at the payoff: a top spot and money (sign), or the fans\' love (refuse)',
+  gets:'Your call at the payoff: a top spot and money as a heel (sign), or the fans\' love as a face (refuse)',
   d:'On the verge of stardom, an evil corporate force comes courting. Right before the payoff, you decide what {A:they} chooses.',build:'A promo (the corporation makes its pitch)',payoff:'A main event or PPV match: the decision',
   pick:A=>A.pop>=50&&A.pop<ARC_STAR?{}:null,
   step:(s,a)=>s.kind==='promo'&&s.ids.includes(a.a),pay:(s,a)=>s.kind==='match'&&s.ids.includes(a.a)&&sBig(s),
@@ -419,7 +419,7 @@ const ARCS={
    if(a.choice==='sign'){if(A.al==='f'){if(typeof pTurn==='function')pTurn(A);else A.al='h'}A.turnW=AW();popx(A,a.q==='great'?8:5);S.money.p+=Math.round(aCost('sellout')*4);mor(A,4);n.push(`💼 ${A.name} signs with the corporation, shaves ${aPr(A,'their')} head in the middle of the ring and cuts a live promo selling baby powder. A top spot awaits.`)}
    else{if(A.al==='h'){if(typeof pTurn==='function')pTurn(A);else A.al='f'}A.turnW=AW();popx(A,a.q==='great'?5:3);mor(A,a.q==='great'?14:8);n.push(`✊ ${A.name} turns the corporation down, and the crowd loves ${aPr(A,'them')} for it.`)}},
   win:(a,w,q)=>a.choice==='refuse'?{fans:2}:{}},
- absolute:{lane:'ring',star:1,i:'👑',n:'Absolute Power',need:3,gets:'Heat, and a big night for whoever wins the final match',
+ absolute:{lane:'ring',star:1,i:'👑',n:'Absolute Power',need:3,gets:'Heat with {B}, and popularity for whoever wins the final match (more if {B} stops {A:them})',
   d:'A champion corrupted by the title will do anything to keep it, until someone has to stop {A:them} at any cost.',build:'A title defense {A:they} wins however {A:they} can (a dirty finish or a run-in counts)',payoff:'A title match against {B} on a PPV',
   pick:A=>{const t=Object.values(S.titles||{}).find(t=>t.kind==='singles'&&t.holders.length===1&&t.holders[0]===A.id);return t?{t2:t.id}:null},
   step:(s,a)=>{if(!(s.kind==='match'&&s.title===a.t2&&sWon(s,a.a)))return false;if((a.have||0)>=1){const A=aW(a.a);if(A.al==='f'){if(typeof pTurn==='function')pTurn(A);else A.al='h';A.turnW=AW()}}return true},
@@ -427,8 +427,8 @@ const ARCS={
   plan:(a,st)=>{const t=S.titles[a.t2];if(!t||!t.holders.includes(a.a))return null;return st==='build'?[{kind:'match',type:'singles',side:[a.a],n:1,oppF:w=>w.id!==a.b,title:a.t2,win:0,fin:'cheat'}]:[{kind:'match',type:'singles',vs:[a.a,a.b],title:a.t2,ppv:1}]},
   also:(a,s,n)=>{const wi=s.win[0];bumpHeat(a.a,a.b,40,[],'Absolute power');if(wi===a.b){popx(aW(a.b),a.q==='great'?8:5);n.push(`👑 ${aW(a.b).name} stops ${aW(a.a).name} at last.`)}else if(wi===a.a){popx(aW(a.a),3);n.push(`👑 Nobody can stop ${aW(a.a).name}. Not yet.`)}},
   win:()=>({})},
- earnfight:{lane:'ring',i:'🪓',n:'The Gauntlet',need:3,heatStep:10,bstep:0,gets:'In-ring, popularity and the beating {B} deserves',
-  d:'You book every stop of the road to {B}.',build:'A win over someone new in a stipulation match, a different stipulation every stop (each stop heats up the feud with {B})',payoff:'A PPV match against {B}',
+ earnfight:{lane:'ring',i:'🪓',n:'The Gauntlet',need:3,heatStep:10,bstep:0,gets:'In-ring, popularity, and {B} at last on a PPV',
+  d:'Win stipulation matches against new opponents, a different stipulation every time, as the feud with {B} heats up. Then face {B:them} on a PPV.',build:'A win over someone new in a stipulation match, a different stipulation every stop (each stop heats up the feud with {B})',payoff:'A PPV match against {B}',
   pick:A=>({}),
   step:(s,a)=>{if(!sWon(s,a.a)||sOpps(s,a.a).includes(a.b))return false;if(!s.stip||s.stip==='std'||(a.stp||[]).includes(s.stip))return false;a.opp=a.opp||[];const o=sOpps(s,a.a).filter(id=>!a.opp.includes(id));if(!o.length)return false;a.opp.push(...o);(a.stp=a.stp||[]).push(s.stip);return true},
   pay:(s,a)=>s.ppv&&sVs(s,a.a,a.b),
@@ -459,7 +459,7 @@ function aStopArc(D){const st=D.stops;const at=a=>st[Math.min((a&&a.have)||0,st.
    {n:'Back to the drawing board',b:'A Backstage Vignette: a move too dangerous for anyone else',s:vig,p:pVig}],
   pay:(s,a)=>sSingles(s)&&sWon(s,a.a)&&sOpps(s,a.a).includes(a.b),pplan:a=>[{kind:'match',type:'singles',vs:[a.a,a.b],win:0}],
   also:(a,s,n)=>{n.push(`🧨 ${aW(a.a).name} hits the move nobody else would dare, and finally beats ${aW(a.b).name}.`)},
-  win:(a,w,q)=>{if(q==='great'&&Array.isArray(w.tr)&&w.tr.length<TR_SLOTS&&!w.tr.includes('dare')&&TRAITS.dare){trAdd(w,'dare');return {ring:1,trait:'dare'}}return {ring:1.2}}},
+  win:(a,w,q)=>{if(q==='great'&&Array.isArray(w.tr)&&!w.tr.includes('dare')&&TRAITS.dare&&aGiveTr(w,'dare'))return {ring:1,trait:'dare'};return {ring:1.2}}},
  wedding:{lane:'trait',star:1,i:'💒',n:'The Wedding',bstep:0,gets:'Popularity and either a three-way feud or a throuple',
   d:'{B} and {C} are getting married, until {A} reveals {A:they}\'s been married to both of them all along. They settle it three ways, then you decide how it ends.',
   payoff:'A triple threat: {A}, {B} and {C}. Then they all break up, or form a throuple',
@@ -509,8 +509,8 @@ function aStopArc(D){const st=D.stops;const at=a=>st[Math.min((a&&a.have)||0,st.
    {n:'The soufflé',b:'A Sit-Down Interview: an apology soufflé for everyone {A:they}\'s wronged',s:(s,a)=>s.kind==='promo'&&s.ids.includes(a.a)&&!s.ids.includes(a.b),p:a=>[{kind:'promo',type:'interview',a:a.a}]},
    {n:'Hmmmmm',b:'A promo with {B}, who\'s suspicious',s:tog,p:pTog('battle',1)}],
   pay:(s,a)=>sSame(s,a.a,a.b),pplan:a=>[{kind:'match',type:'tag',side:[a.a,a.b],n:2}],
-  choice:[{k:'ruse',n:'🐍 It was all a ruse',d:'{A:They} got close to everyone {B} loves to turn them against {B:them}. Their team loses, {A} stays a heel, and {B} has a blood feud and a locker room that doubts {B:them}.'},
-   {k:'real',n:'🤗 It was real',d:'Their team wins. {A} turns face, and {A:they} and {B} become friends.'}],
+  choice:[{k:'ruse',n:'🐍 It was all a ruse',d:'{A} only got close to the people {B} loves so {A:they} could turn them against {B:them}. The team loses, {A} stays a heel, and {B} is left with a blood feud and a locker room that doubts {B:them}.'},
+   {k:'real',n:'🤗 It was real',d:'The team wins. {A} turns face, and {A:they} and {B} become friends.'}],
   also:(a,s,n)=>{const A=aW(a.a),B=aW(a.b);if(!a.choice)a.choice=seeded((S.seed||'')+'|gw|'+a.id)()<.5?'ruse':'real';
    if(a.choice==='ruse'){bumpHeat(a.a,a.b,a.q==='great'?70:50,[],`${A.name}'s kindness was a ruse`);mor(B,-8);(typeof fgFriends==='function'?fgFriends(B):[]).filter(o=>o.id!==a.a).forEach(o=>mor(o,-3));n.push(`🐍 It was all a ruse. ${A.name} turns on ${B.name}, and the people ${B.name} loves aren't so sure about ${aPr(B,'them')} anymore.`)}
    else{turnTo(A,'f');peace(a.a,a.b,'Became friends');chemUp([a.a,a.b],a.q==='great'?3:2);mor(B,6);n.push(`🤗 It was real. ${A.name} is a face now, and ${B.name} finally believes it.`)}},
@@ -577,14 +577,14 @@ const ARC_VARS={
   {vn:'Dream Team',payoff:'A tag win together on a PPV',pay:(s,a)=>s.ppv&&sSame(s,a.a,a.b)&&sWon(s,a.a),
    plan:(a,st)=>st==='build'?[{kind:'promo',type:'rally',a:a.a,b:a.b}]:[{kind:'match',type:'tag',side:[a.a,a.b],n:2,win:0,ppv:1}]}],
  stakes:[{vn:'Pay the Price'},
-  {vn:'Loser Leaves Town',payoff:'A singles match against {B}: the loser leaves for 8 weeks',
+  {vn:'Loser Leaves Town',gets:'Popularity for the winner; the loser leaves town for 8 weeks',payoff:'A singles match against {B}: the loser leaves for 8 weeks',
    also:(a,s,n)=>{const wi=s.win.includes(a.a)?a.a:s.win.includes(a.b)?a.b:null;const lo=wi===a.a?a.b:wi===a.b?a.a:null;if(!lo)return;const L=aW(lo);L.inj=Math.max(L.inj||0,8);L.susp=true;mor(L,-8);popx(aW(wi),a.q==='great'?5:3);if(lo===a.a)a.lost=1;n.push(`🚪 ${L.name} lost, and leaves town for 8 weeks.`)}}],
  cult:[{vn:'The Rally'},
   {vn:'The Uprising',payoff:'A trios win with two of the followers',
    pay:(s,a)=>s.kind==='match'&&sWon(s,a.a)&&(a.opp||[]).filter(id=>aMine(id)&&sSame(s,a.a,id)).length>=2,
    plan:(a,st)=>{if(st==='build')return ARCS.cult.plan(a,st);const f=(a.opp||[]).filter(id=>aMine(id)&&!aW(id).inj).slice(0,2);return f.length===2?[{kind:'match',type:'trios',side:[a.a].concat(f),n:3,win:0}]:null}}],
  retire:[{vn:'Retirement'},
-  {vn:'Absorption',gets:'Popularity and heat, the loser retires, and the winner takes one of the loser\'s traits',
+  {vn:'Absorption',gets:'Popularity, the loser retires, and the winner takes one of the loser\'s traits',
    also:(a,s,n)=>{ARCS.retire.also(a,s,n);const wi=s.win.includes(a.a)?a.a:s.win.includes(a.b)?a.b:null;const lo=wi===a.a?a.b:wi===a.b?a.a:null;if(!wi||!lo)return;const W=aW(wi),L=aW(lo);
     const t=arcAbsorbedTrait(W,L);if(t){W.tr=(W.tr||[]).concat([t]);n.push(`🌀 ${W.name} absorbs ${L.name}'s aura: ${TRAITS[t].i} ${TRAITS[t].n}.`)}}}],
  reunion:[{vn:'Back Together'},
@@ -601,7 +601,7 @@ function aRoadOf(D,SL){const R=SL&&SL.road;if(!R)return D;const X=Object.assign(
   X.builds=st.map(x=>x.b);X.mins=st.map(x=>x.min!=null?x.min:x.s&&x.s.vig?ARC_VIGMIN:ARC_MIN);delete X.min;X.build=st[0].b;if(!R.tell)X.tell=st.map(x=>x.n||'');
   X.step=(s,a)=>at(a).s(s,a);const P=D.plan;X.plan=(a,stg)=>stg==='build'?(at(a).p?at(a).p(a):null):(R.pplan?R.pplan(a):P(a,stg))}
  else if(R.pplan){const P=D.plan;X.plan=(a,stg)=>stg==='build'?P(a,stg):R.pplan(a)}
- if(R.payoff)X.payoff=R.payoff;if(R.pay)X.pay=R.pay;if(R.d)X.d=R.d;return X}
+ if(R.payoff)X.payoff=R.payoff;if(R.gets)X.gets=R.gets;if(R.pay)X.pay=R.pay;if(R.d)X.d=R.d;return X}
 const aBuildAt=(D,i)=>D.builds?D.builds[Math.min(i||0,D.builds.length-1)]:D.build;
 /* a lower-card wrestler's build steps ask a little less of them: up to ARC_EASE ★ off at ARC_EASELO popularity or under, none at ARC_CPMID */
 const aEase=w=>!w?0:Math.round(clamp((ARC_CPMID-(w.pop||0))/(ARC_CPMID-ARC_EASELO),0,1)*ARC_EASE*2)/2;
@@ -692,9 +692,9 @@ Object.assign(ARC_STORY,{
   after:(a,s,n)=>{const A=aW(a.a);if(!A||A.retd)return;arcRetire(A,n,a.choice==='champ'?`${A.name} retires as champion. A legend walks away on top.`:`${A.name} gave it everything, and retires.`)},txt:{}}],
  passtitle:[{id:'worthy',head:'Holder of more world titles than {A:they} can count, {A} can\'t find peace until {B} finally gives {A:them} a fight worth having',txt:{}}],
  invasion:[{id:'brigade',head:'{A} leads a tribal brigade to destroy everything the other show holds dear and become the one true wrestling show',
-  choice:[{k:'knife',n:'🔪 Stick the knife in',d:'Fans walk over from the other show.',fx:(a,s,n)=>{const x=20000;if(S.fans.ai!=null){const t=Math.min(x,Math.max(0,S.fans.ai-50000));fbStory(()=>{S.fans.ai-=t;S.fans.p+=t});n.push(`🔪 ${aW(a.a).name} sticks the knife in: ${fmtFans(t)} fans walk over from ${S.rival||'the other show'}.`)}}},
+  choice:[{k:'knife',n:'🔪 Stick the knife in',d:'Fans walk over from the other show.',fx:(a,s,n)=>{const x=20000;if(S.fans.ai!=null){const t=Math.min(x,Math.max(0,S.fans.ai-50000));fbStory(()=>{S.fans.ai-=t;S.fans.p+=t});n.push(`🔪 ${aW(a.a).name} sticks the knife in: ${fmtFans(t)} fans walk over from ${S.rival||'the other show'}.`)}else{const t=x/2;fbStory(()=>{S.fans.p+=t});n.push(`🔪 ${aW(a.a).name} sticks the knife in: ${fmtFans(t)} fans walk over from the other show.`)}}},
    {k:'peace',n:'🤝 Find common ground',d:'The power of friendship. Your locker room is happier for it.',fx:(a,s,n)=>{ownList('p').forEach(w=>mor(w,4));fbStory(()=>{S.fans.p+=8000});n.push(`🤝 ${aW(a.a).name} finds common ground with the other show. The locker room loves it (+8K fans).`)}}],txt:{}}]});
-(ARC_STORY.shoot=ARC_STORY.shoot||[]).push({id:'fourth',head:'With {A:their} contract running out and nothing left to lose, {A} buries the promotion, the booker, and you, the disgusting pig playing vibecoded wrestling simulators on your phone instead of spending quality time with the people who matter in your life',need:A=>(A.con||99)<=10,
+(ARC_STORY.shoot=ARC_STORY.shoot||[]).push({id:'fourth',head:'With {A:their} contract running out and nothing left to lose, {A} buries the promotion, the booker, and you, the disgusting pig playing vibecoded wrestling simulators on your phone instead of spending quality time with the people who matter in your life',need:A=>(A.con!=null?A.con:99)<=10,
  after:(a,s,n)=>{if(a.bomb)return;const A=aW(a.a);const t=Object.values(S.titles||{}).find(t=>t.kind==='singles'&&t.g===A.g&&t.holders.length&&!t.holders.includes(A.id));if(t&&typeof tpContender==='function'){tpContender(t.id,A.id,null,n);n.push(`🎙️ It got enormously over: ${A.name} is now the number one contender for the ${t.n} title.`)}},txt:{}});
 /* ---- v435: roads that follow the story. A storyline whose arc's stops don't tell its story gets its own stops (and payoff);
    the rest get stop names that match. The reward is always the arc's. ---- */
@@ -723,7 +723,7 @@ Object.assign(ARC_STORY,{
    {n:'Hero worship',b:'A tag match alongside {B}',s:(s,a)=>sSame(s,a.a,a.b),p:pTag},
    {n:'Cracks in the legend',b:'A promo with {B}',s:tog,p:pTog('interview')},
    {n:'The truth',b:'In a match with {B} (either side)',s:withB,p:pTag}],
-  payoff:'A singles match against {B}: expose {B:them}',pay:(s,a)=>sSingles(s)&&sVs(s,a.a,a.b),pplan:a=>[{kind:'match',type:'singles',vs:[a.a,a.b]}]});
+  payoff:'A singles match against {B}: expose {B:them}',gets:'In-ring (more, the bigger the gap), and {B} is exposed',pay:(s,a)=>sSingles(s)&&sVs(s,a.a,a.b),pplan:a=>[{kind:'match',type:'singles',vs:[a.a,a.b]}]});
  road('mentor','violence',{d:"Learn violence from {B} in the rough stuff, then use it on someone bigger.",stops:[
    {n:'The lessons',b:'A tag match alongside {B}',s:(s,a)=>sSame(s,a.a,a.b),p:pTag},
    {n:'First blood',b:'A hardcore stipulation match (Street Fight, No DQ, Tables…)',s:(s,a)=>s.kind==='match'&&s.ids.includes(a.a)&&hard(s),p:a=>[{kind:'match',type:'singles',side:[a.a],n:1,stip:'street',oppF:w=>w.id!==a.b}]},
@@ -849,8 +849,11 @@ function aNoBar(t){return String(t).replace(/\s+at\s+\d[¼½¾]?★\+/g,'').repl
    a wrestler it doesn't fit doesn't get the arc until the next deal */
 const aStFits=(x,A,B)=>!x.need||(()=>{try{return x.need(A,B)}catch(e){return false}})();
 const ARC_SC=new Map();
-function arcStoryCur(k,v){const vv=v!=null?v:aVarOf(k);const all=(ARC_STORY[k]||[]).filter(x=>x.vk==null||x.vk===vv);if(all.length<2)return all.length?all[0].id:null;
- const ro=typeof ownList==='function'?ownList('p').filter(w=>!w.retd):[];const key=[S.seed||'',S.season,S.arcPPV||0,k,vv,AW(),ro.length].join('|');if(ARC_SC.has(key))return ARC_SC.get(key);
+/* v687: each storyline runs once a season across the roster (Pride of the Town: once per wrestler); an arc is offered while one of its storylines is left */
+function arcSLUsed(){const u=new Set(((S.arcUsedSL||{})[S.season]||[]));(S.arcLog||[]).forEach(e=>{if(e.s===S.season&&e.sl)u.add(e.k+':'+e.sl)});arcList().concat(arcHeld()).forEach(a=>{if(a.sl&&aMine(a.a))u.add(a.k+':'+a.sl)});return u}
+function arcSLLeft(k,v){const vv=v!=null?v:aVarOf(k);const all=(ARC_STORY[k]||[]).filter(x=>x.vk==null||x.vk===vv);if(ARC_MANY[k])return all;const u=arcSLUsed();return all.filter(x=>!u.has(k+':'+x.id))}
+function arcStoryCur(k,v){const vv=v!=null?v:aVarOf(k);const all=arcSLLeft(k,vv);if(all.length<2)return all.length?all[0].id:null;
+ const ro=typeof ownList==='function'?ownList('p').filter(w=>!w.retd):[];const key=[S.seed||'',S.season,S.arcPPV||0,k,vv,AW(),ro.length,all.map(x=>x.id).join(',')].join('|');if(ARC_SC.has(key))return ARC_SC.get(key);
  let l=all.filter(x=>!x.need||ro.some(A=>aStFits(x,A,null)||ro.some(B=>B!==A&&aStFits(x,A,B))));if(!l.length)l=all;
  const id=l[Math.floor(seeded((S.seed||'')+'|arcst|'+k+'|'+S.season+'|'+(S.arcPPV||0))()*l.length)].id;if(ARC_SC.size>500)ARC_SC.clear();ARC_SC.set(key,id);return id}
 function arcStoryPick(k,id,v,b){const A=aW(id),B=b?aW(b):null;const cur=arcStoryCur(k,v);const x=cur&&(ARC_STORY[k]||[]).find(y=>y.id===cur);return x&&aStFits(x,A,B)?x.id:null}
@@ -879,7 +882,7 @@ if(typeof trAdd==='function'){hookStep('trAdd','arcs.js',{around(_ta,...args){le
 /* ---- what's on offer for someone: one Mic, one In-ring, one trait/popularity arc (superstars: three story arcs) ---- */
 /* ---- v430: hands. Each wrestler holds three arcs dealt from who they are: their crowd, face or heel, superstar or not,
    weighted by the size of story the calendar calls for. The story doesn't have to exist first — starting an arc creates it.
-   Each arc still runs once a season across the roster. A few arcs wait for season 2. ---- */
+   Each storyline runs once a season across the roster (arcSLUsed, v687). A few arcs wait for season 2. ---- */
 const ARC_GATE={farewell:'s2',lastchase:'s2',retire:'s2'};
 const ARC_GATE_TXT={s2:'Season 2 and later'};
 function arcGateOk(k){const g=ARC_GATE[k];if(!g)return true;return S.season>=2}
@@ -889,14 +892,16 @@ function arcLockTxt(k){return ARC_GATE_TXT[ARC_GATE[k]]||''}
 /* v452: arcs anyone who qualifies can run, each wrestler once a season (Pride of the Town: every wrestler can claim a hometown) */
 const ARC_MANY={townhero:1};
 const arcRanW=(k,id)=>(((S.arcUsedW||{})[S.season]||{})[id]||[]).includes(k);
-function arcRan(k){return !ARC_MANY[k]&&((S.arcUsed||{})[S.season]||[]).includes(k)}
+function arcRan(k){return !ARC_MANY[k]&&!arcSLLeft(k).length}
 const arcRunningK=k=>!ARC_MANY[k]&&arcList().concat(arcHeld()).some(a=>a.k===k&&!a.done&&aMine(a.a));
 /* story size: small arcs early and right after the big shows, big ones on the road to the season's climaxes */
-const ARC_SIZE={heelturn:'s',faceturn:'s',voice:'s',mentor:'s',team:'s',under:'s',trial:'s',school:'s',mouth:'s',ironman:'s',comeback:'s',reunion:'s',hometown:'s',redemption:'s',
- gauntlet:'m',finishstory:'m',betrayal:'m',breakup:'m',stakes:'m',cult:'m',cross:'m',proveit:'m',tap:'m',streak:'m',techshow:'m',shoot:'m',faction:'m',join:'m',rebrand:'m',transform:'m',flyer:'m',hardcore:'m',fightchamp:'m',champvoice:'m',torch:'m',
- groundswell:'m',breakfree:'m',number:'m',haircut:'m',faith:'m',goodwill:'m',wedding:'b',sellout:'b',absolute:'b',earnfight:'m',factionwar:'b',retire:'b',copycat:'b',dream:'b',farewell:'b',lastchase:'b',passtitle:'b',invasion:'b'};
+const ARC_SIZE={heelturn:'s',faceturn:'s',voice:'s',mentor:'s',team:'s',under:'s',trial:'s',school:'s',ironman:'s',comeback:'s',reunion:'s',hometown:'s',redemption:'s',
+ gauntlet:'m',finishstory:'m',betrayal:'m',breakup:'m',stakes:'m',cult:'m',cross:'m',proveit:'m',tap:'m',streak:'m',techshow:'m',shoot:'m',faction:'m',join:'m',rebrand:'m',transform:'m',flyer:'m',hardcore:'m',fightchamp:'m',torch:'m',
+ groundswell:'m',breakfree:'m',number:'m',haircut:'m',faith:'m',goodwill:'m',wedding:'b',sellout:'b',absolute:'b',earnfight:'m',factionwar:'b',retire:'b',copycat:'b',dream:'b',farewell:'b',lastchase:'b',passtitle:'b',invasion:'b',
+ townhero:'m',oil:'s',peace:'s',twitch:'m',demo:'m',mouse:'m',likeness:'m',pain:'m',deed:'m',fan:'m',war:'b',gout:'b'};
 /* the crowd an arc leans toward: three times as likely for a wrestler of that crowd */
-const ARC_LEAN={techshow:'tech',tap:'tech',school:'tech',hardcore:'blood',transform:'blood',flyer:'flip',shoot:'chaos',cult:'chaos',copycat:'chaos',rebrand:'chaos',hometown:'cas',dream:'cas',under:'cas',number:'flip',haircut:'chaos',wedding:'chaos',goodwill:'cas'};
+const ARC_LEAN={techshow:'tech',tap:'tech',school:'tech',hardcore:'blood',transform:'blood',flyer:'flip',shoot:'chaos',cult:'chaos',copycat:'chaos',rebrand:'chaos',hometown:'cas',dream:'cas',under:'cas',number:'flip',haircut:'chaos',wedding:'chaos',goodwill:'cas',
+ townhero:'cas',fan:'cas',pain:'blood',war:'beef',mouse:'chaos',twitch:'chaos',demo:'chaos'};
 const ARC_LEAN_X=3;
 function arcPhase(){const wk=S.week||1;const cl=Object.keys(PPVS).map(Number).filter(w=>/WrestleMania|All In/.test(PPVS[w]));if(!cl.length)cl.push(Math.max(...Object.keys(PPVS).map(Number)));
  const to=cl.filter(w=>w>=wk).map(w=>w-wk)[0],from=cl.filter(w=>w<wk).map(w=>wk-w).pop();let p;
@@ -1018,7 +1023,7 @@ function arcOddsOf(k,id,o){const A=aW(id);if(!A)return {odds:0,stops:[]};const v
  for(let t=0;t<tries;t++){const n=Array(need+1).fill(0);d.forEach((m,h)=>{if(!m)return;if(h===need){n[h]+=m;return}n[h+1]+=m*stops[h];n[run?0:h]+=m*(1-stops[h])});d=n}
  return {odds:d[need],stops}}
 function arcOdds(k,id,o){const A=aW(id);if(!A)return 0;if(!ARC_BARS)return 1;const sig=x=>{const w=x&&aW(x);return w?`${x}:${Math.round(w.pop)}:${Math.round(w.mic)}:${Math.round(w.ring)}`:''};
- const key=[S.seed||'',S.season,AW(),k,sig(id),sig(o.b),sig(o.c),o.t||'',o.g||'',o.stip||'',o.f||'',aRiseF(A)].join('|');
+ const key=[S.seed||'',S.season,AW(),k,sig(id),sig(o.b),sig(o.c),o.t||'',o.g||'',o.stip||'',o.f||'',aRiseF(A),arcStoryCur(k)||''].join('|');
  if(ARC_OC.has(key))return ARC_OC.get(key);let v=1;try{v=arcOddsOf(k,id,o).odds}catch(e){console.warn('arc odds',k,e)}
  if(ARC_OC.size>6000)ARC_OC.clear();ARC_OC.set(key,v);return v}
 const aOddsOk=(k,id,o)=>!ARC_ODDS_MIN||arcOdds(k,id,o)>=ARC_ODDS_MIN-1e-9;
@@ -1062,7 +1067,7 @@ function arcCastList(A,k,role,ex,base){const R=(ARC_CAST[k]||{})[role];if(!R)ret
  if(!base||role==='b'&&(ARC_CAST[k]||{}).c)return l.slice(0,6);const out=[];for(const w of l){if(out.length>=6)break;let o=Object.assign({},base,{[role]:w.id});const D=ARCS[k];if(D.recast)try{o=D.recast(A,o)||o}catch(e){}if(aOddsOk(k,A.id,o))out.push(w)}return out}
 window.arcCastList=arcCastList;
 /* one card: the arc as it would run for them, or null when it can't */
-function arcCard(A,k){if(!arcOpenK(k)||arcRan(k)||arcRunningK(k)||ARC_MANY[k]&&arcRanW(k,A.id))return null;const D=ARCS[k];let p=null;try{p=D.pick(A)}catch(e){p=null}if(!p)return null;
+function arcCard(A,k){if(!arcOpenK(k)||arcRan(k)||ARC_MANY[k]&&arcRanW(k,A.id))return null;const D=ARCS[k];let p=null;try{p=D.pick(A)}catch(e){p=null}if(!p)return null;
  const C=ARC_CAST[k];if(C){for(const r of ['b','c']){if(!C[r])continue;const l=arcCastList(A,k,r,r==='c'&&p.b?[p.b]:[],Object.assign({k,a:A.id},p));if(!p[r]||!l.some(w=>w.id===p[r])){if(!l.length)return null;p[r]=l[0].id}}}
  if(p.b&&p.c&&p.b===p.c)return null;if(D.recast)try{p=D.recast(A,p)||p}catch(e){}
  /* every arc runs with a storyline that fits them (and their partner or rival); none fits, no arc */
@@ -1077,8 +1082,8 @@ function arcDeal(A,n,keep){S.arcHand=S.arcHand||{};A.arcDeal=(A.arcDeal||0)+1;co
  S.arcHand[A.id]={k:out,at:AW(),ppv:S.arcPPV||0,al:A.al,star:aStar(A)?1:0,end:A.arcEnd||0};return out}
 /* the hand they hold now: redealt after a PPV, after one of their arcs ends, or when they turn or become a superstar */
 function arcHand(id){const A=aW(id);if(!A||A.own!=='p')return [];S.arcHand=S.arcHand||{};let h=S.arcHand[id];
- if(!h||h.ppv!==(S.arcPPV||0)||h.al!==A.al||h.star!==(aStar(A)?1:0)||(A.arcEnd||0)>h.end)arcDeal(A,h&&h.extra?4:3),h=S.arcHand[id];
- let cards=h.k.map(k=>arcCard(A,k)).filter(Boolean);const want=h.extra?4:3;
+ if(!h||h.ppv!==(S.arcPPV||0)||h.al!==A.al||h.star!==(aStar(A)?1:0)||(A.arcEnd||0)>h.end)arcDeal(A,3),h=S.arcHand[id];
+ let cards=h.k.map(k=>arcCard(A,k)).filter(Boolean);const want=3;
  if(cards.length<Math.min(want,h.k.length||want)&&h.fill!==AW()){arcDeal(A,want,cards.map(c=>c.k));h=S.arcHand[id];h.fill=AW();cards=h.k.map(k=>arcCard(A,k)).filter(Boolean)}return cards}
 function arcOffer(id){return arcHand(id)}
 window.arcOffer=arcOffer;
@@ -1119,12 +1124,15 @@ window.arcCanStart=arcCanStart;
 function aXFill(t,o){o=o||{};const nm=id=>id&&aW(id)?aW(id).name:'';return String(t==null?'':t).replace(/\{X\}/g,nm(o.foe)||'the wrestler who beat {A:them}').replace(/\{G([123])\}/g,(m,i)=>nm((o.gh||[])[i-1])||'a mystery ghost')}
 function arcWords(o,txt){const nm=id=>id&&aW(id)?aW(id).name:'';txt=aXFill(txt,o);const t=(o.t&&TRAITS[o.t])?TRAITS[o.t].n:'';const st=o.stip&&STIPS[o.stip]?STIPS[o.stip].n:'';const g=o.g&&typeof FG_N!=='undefined'?FG_N[o.g]:o.g||'';
  return aPrFill(txt||'',o).replace(/\{A\}/g,nm(o.a)||'they').replace(/\{S\} match/g,st&&/match$/i.test(st)?st:st+' match').replace(/\{B\}/g,nm(o.b)).replace(/\{C\}/g,nm(o.c)).replace(/\{S\}/g,st).replace(/\{G\}/g,g).replace(/\{F2\}/g,o.fn2||'the other faction').replace(/\{F\}/g,o.fn||'the faction').replace(/\{T\}/g,t)}
-function arcGain(D,A,a){if(aStar(A)&&D.lane!=='star')return 'A bigger payoff, popularity and heat'+(D.k==='heelturn'||D.k==='faceturn'||D.k==='betrayal'?' (and the turn)':'');return arcWords(a||{},D.gets||'')}
+function aStarGets(g){g=String(g||'').replace(/^A lot of In-ring and /,'').replace(/\s*\(or a bit of In-ring and Mic if \{A:their\} slots are full\)/,'')
+ .replace(/^(In-ring|Mic)(\s*\([^)]*\))?(,\s*and\s+|,\s*|\s+and\s+)?/,'').replace(/(,\s*|\s+and\s+)(In-ring|Mic)\b(\s*\([^)]*\))?/g,'').replace(/^,\s*/,'').trim();
+ if(!g)return 'A bigger payoff and popularity';const pop=/popularity/i.test(g);return 'A bigger payoff'+(pop?', ':', popularity, ')+g}
+function arcGain(D,A,a){const st=a&&a.star!=null?!!a.star:aStar(A);return arcWords(a||{},st&&D.lane!=='star'?aStarGets(D.gets):D.gets||'')}
 function arcStart(id,i,cast){if(typeof mpLocked==='function'&&mpLocked())return;const why=arcCanStart(id);if(why)return toast(why);const l=arcOffer(id);let o=typeof i==='number'?l[i]:l.find(x=>x.k===i);if(!o)return;const D=aDK(o.k);
  if(cast){const A0=aW(id);o=Object.assign({},o);['b','c'].forEach(r=>{if(cast[r]&&arcCastList(A0,o.k,r,r==='c'?[cast.b||o.b]:[],Object.assign({},o,r==='c'?{b:cast.b||o.b}:{})).some(w=>w.id===cast[r]))o[r]=cast[r]});if(o.b&&o.c&&o.b===o.c)return toast('Pick two different people.');if(D.recast)try{o=D.recast(A0,o)||o}catch(e){}if(!aOddsOk(o.k,id,o))return toast('That pairing is too much of a long shot. Pick someone else.')}
  const c=aCost(o.k,id,o);if(S.money.p<c)return toast(`This arc costs ${money(c)} up front.`);S.money.p-=c;const A=aW(id);A.arcN=(A.arcN||0)+1;
  const sl0=arcStoryPick(o.k,id,aVarOf(o.k),o.b);const SL0=sl0&&(ARC_STORY[o.k]||[]).find(x=>x.id===sl0);const DR=SL0&&SL0.road?aDK(o.k,null,sl0):D;const need=DR.need2?DR.need2({a:id,g:o.g}):DR.need;const a=Object.assign({rd:SL0&&SL0.road?1:0,id:'a'+Date.now().toString(36)+Math.floor(Math.random()*999),a:id,m0:Math.round(A.mic),p0:Math.round(A.pop),start:AW(),end:AW()+Math.max(need+ARC_SLACK,ARC_WEEKS+1),have:0,need,st:[],stage:'build',star:aStar(A)?1:0,cost:c,v:aVarOf(o.k),al0:A.al,fit:arcFitOf(A)===o.k?1:0},o);
- a.sl=arcStoryPick(o.k,id,a.v,a.b);if(!a.sl){S.money.p+=c;A.arcN--;return toast('No storyline fits that pairing.')}try{if(D.setup)D.setup(a,A)}catch(e){console.warn('arc setup',e)}try{const SLx=arcStoryOf(a);if(SLx&&SLx.setup)SLx.setup(a,A)}catch(e){console.warn('arc story setup',e)}a.end=aPPVEnd(aD(a),a.end);arcList().push(a);if(S.arcHand)delete S.arcHand[id];S.arcUsed=S.arcUsed||{};(S.arcUsed[S.season]=S.arcUsed[S.season]||[]).push(o.k);S.arcUsedW=S.arcUsedW||{};{const u=S.arcUsedW[S.season]=S.arcUsedW[S.season]||{};(u[id]=u[id]||[]).push(o.k)}newsP(`📖 ${arcHead(a)||arcLine(a,'start')} (${D.n})`);save();render();arcOpen(id)}
+ a.sl=arcStoryPick(o.k,id,a.v,a.b);if(!a.sl){S.money.p+=c;A.arcN--;return toast('No storyline fits that pairing.')}try{if(D.setup)D.setup(a,A)}catch(e){console.warn('arc setup',e)}try{const SLx=arcStoryOf(a);if(SLx&&SLx.setup)SLx.setup(a,A)}catch(e){console.warn('arc story setup',e)}a.end=aPPVEnd(aD(a),a.end);arcList().push(a);if(S.arcHand)delete S.arcHand[id];S.arcUsed=S.arcUsed||{};(S.arcUsed[S.season]=S.arcUsed[S.season]||[]).push(o.k);S.arcUsedSL=S.arcUsedSL||{};(S.arcUsedSL[S.season]=S.arcUsedSL[S.season]||[]).push(o.k+':'+a.sl);S.arcUsedW=S.arcUsedW||{};{const u=S.arcUsedW[S.season]=S.arcUsedW[S.season]||{};(u[id]=u[id]||[]).push(o.k)}newsP(`📖 ${arcHead(a)||arcLine(a,'start')} (${D.n})`);save();render();arcOpen(id)}
 window.arcStart=arcStart;
 function arcDrop(id){const a=arcOf(id);if(!a)return;if(!confirm(`Drop ${aW(id).name}'s ${aD(a).n} arc? ${aPr(aW(id),"They'll")} be let down.`))return;arcFail(a,[]);S.arcs=arcList().filter(x=>x!==a);save();render();arcOpen(id)}
 window.arcDrop=arcDrop;
@@ -1174,18 +1182,23 @@ window.arcPost=function(ap,stars,notes){if(!ap||!ap.seg)return false;const s=ap.
    arcEvPut(nt,{aid:a.id,a:a.a,n:D.n,i:D.i,lab:lab||'',have:a.have,need:a.need,what:arcEvWhat(arcWords(a,aBuildAt(D,a.have-1))),head:arcHead(a)||'',next:a.have>=a.need?'pay':'',nx:a.stage==='pay'?aPayWhen(a):''});
    if(a.have>=a.need&&(!D.ok||D.ok(a)))aPayOpen(a,AW())}});
  S.arcs=arcList().filter(a=>!a.done);return landed};
+/* fans for one named crowd (an arc that promises Technical fans, casual fans…), not split across the wrestler's own groups */
+function aFansTo(g,n){try{if(typeof fbSync!=='function'||!fbSync('p')||!S.fb||!S.fb.p||S.fb.p[g]==null){S.fans.p+=n;return}
+ const go=()=>{const f=S.fb.p;f[g]=Math.max(0,(f[g]||0)+Math.round(n));S.fans.p=fbSum('p')};if(typeof fbStory==='function')fbStory(go);else go()}catch(e){S.fans.p+=n}}
+/* the trait an arc promises: it fills an open slot, or goes on top of full ones */
+function aGiveTr(w,t){if(typeof trAdd==='function')trAdd(w,t);return Array.isArray(w.tr)&&w.tr.includes(t)?t:null}
 function arcFinish(a,s,stars,notes){const D=aD(a);const A=aW(a.a);if(a.k==='haircut'&&A)A.wig=1;const c0=A?{r:Math.round(A.ring-(a.gr||0)),m:Math.round(A.mic-(a.gm||0)),p:Math.round(A.pop),rb:!!A.rbDue}:null;/* v631: the climb includes what the stops grew */let celBrk=0,celBrkA=0,celFans=0;const q=a.st.reduce((x,y)=>x+y,0)/a.st.length;a.q=q>=ARC_GREAT-aEase(A)?'great':'good';const RQ=aRQ(q,A);a.rq=Math.round(RQ*100)/100;a.done=1;
  try{if(D.also)D.also(a,s,notes)}catch(e){console.warn('arc payoff',e)}
  try{const SL=arcStoryOf(a);if(SL&&SL.choice){if(!a.choice){const wa=s.win.includes(a.a);const o=SL.choice.find(o=>o.win&&(o.win==='a')===wa)||SL.choice[Math.floor(seeded((S.seed||'')+'|ch|'+a.id)()*SL.choice.length)];a.choice=o.k}const o=SL.choice.find(o=>o.k===a.choice);if(o&&o.fx)o.fx(a,s,notes)}if(SL&&SL.after)SL.after(a,s,notes)}catch(e){console.warn('arc storyline',e)}
  const RW=ARC_BUILDS_B[a.k]&&a.b&&aW(a.b)?aW(a.b):A;const rf=RW&&RW.own==='p'&&!(RW===A&&(a.star||D.lane==='star'))?aRiseF(RW):0;const rp0=RW?(RW.pop||0):0;
- let r={};try{r=D.win(a,A,a.q)||{}}catch(e){console.warn('arc reward',e)}
+ let r={};try{r=D.win?(D.win(a,A,a.q)||{}):{}}catch(e){console.warn('arc reward',e)}
  const story=a.star||D.lane==='star';const parts=[];const FX=a.fit?ARC_FIT:1;if(a.fit){S.arcFitK=S.arcFitK||{};const was=S.arcFitK[a.a];S.arcFitK[a.a]=1;notes.push(`✨ ${was?'':'Found it: '}${A.name} was made for this. ${aName(a.k,a.v)} hits harder with ${aPr(A,'them')}.`)}
  if(!story&&r.ring&&A.own){const g=trainGain(A.ring)*(ARC_BARS?(a.q==='great'?ARC_G2:ARC_G1):ARC_GSTAT*RQ)*r.ring*FX;const v0=A.ring;addR(A,g);if(A.ring>v0)parts.push(`In-ring +${Math.round((A.ring-v0)*10)/10}`)}
  if(!story&&r.mic&&A.own){const g=trainGain(A.mic,1)*(ARC_BARS?(a.q==='great'?ARC_G2:ARC_G1):ARC_GSTAT*RQ)*r.mic*FX;const v0=A.mic;addM(A,g);if(A.mic>v0)parts.push(`Mic +${Math.round((A.mic-v0)*10)/10}`)}
  const pop=Math.round(((r.pop||0)+(story?(ARC_BARS?(a.q==='great'?2:1):1.5*RQ):0))*FX*10)/10;if(pop&&A.own){popx(A,pop);parts.push(`popularity +${pop}`)}
  if(r.bpop&&a.b&&aW(a.b)){popx(aW(a.b),r.bpop);parts.push(`${aW(a.b).name} popularity +${r.bpop}`)}
  /* v437: building someone up — the lower on the card, the bigger the lift; a superstar in the payoff rubs off; an upper-midcarder breaks through */
- if(RW&&RW.own==='p'&&rp0<ARC_STAR&&!(RW===A&&(a.star||D.lane==='star'))){const who=RW===A?'':RW.name+' ';let x=0;const lab=[];
+ if(RW&&RW.own==='p'&&rp0<ARC_STAR&&!(RW===A&&(a.star||D.lane==='star'||r.lost))){const who=RW===A?'':RW.name+' ';let x=0;const lab=[];
   if(rf>0){const v=ARC_RISEPOP*rf*(ARC_BARS?(a.q==='great'?1.25:1):RQ)*FX;if(v>=.1){x+=v;lab.push('on the rise')}}
   const st=s.ids.find(id=>id!==RW.id&&aW(id)&&(aW(id).pop||0)>=ARC_STAR);if(st){x+=ARC_RUB;lab.push(`the rub from ${aW(st).name}`);if(aW(st).own==='p')mor(aW(st),3)}
   /* breakthrough: its own jackpot on top of the capped lift */
@@ -1194,9 +1207,9 @@ function arcFinish(a,s,stars,notes){const D=aD(a);const A=aW(a.a);if(a.k==='hair
  if(r.chem&&a.b){const k=key(a.a,a.b);S.chem[k]=clamp((S.chem[k]||0)+r.chem,-5,6)}
  if(r.trait&&TRAITS[r.trait])parts.push(`${TRAITS[r.trait].i} ${TRAITS[r.trait].n}`);if(r.trq&&TRAITS[r.trq])parts.push(`${TRAITS[r.trq].i} ${TRAITS[r.trq].n} is first in line for ${aPr(A,'their')} next trait slot`);
  if(r.fg2&&typeof FG_N!=='undefined')parts.push(`a second style: ${(typeof FG_S!=='undefined'?FG_S:FG_N)[r.fg2]}`);if(r.fgh&&typeof FG_N!=='undefined')parts.push(`halfway to winning over ${FG_N[r.fgh]}`);
- if(r.grp&&typeof fbHit==='function'&&A.own){try{fbHit('p',[A],Math.round(ARC_FANS*.6))}catch(e){}}
- if(A.own)mor(A,ARC_BARS?(a.q==='great'?10:6):Math.round(8*RQ));
- {const bq=!ARC_BARS?RQ:ARC_FBQ&&a.q!=='great'?ARC_FBQ0+(1-ARC_FBQ0)*clamp((q-ARC_FBQLO)/(ARC_GREAT-aEase(A)-ARC_FBQLO),0,1):1;const f=Math.round(ARC_FANS*(r.fans||1)*bq*(ARC_BARS&&a.q==='great'?1.3:1)*(1+ARC_RISEF*rf)*(typeof fanGrowF==='function'?fanGrowF(S.fans.p):1)/100)*100;if(f>0){const ws=[A,a.b&&aW(a.b)].filter(w=>w&&w.own==='p');try{if(typeof fbHit==='function'&&ws.length)fbHit('p',ws,f);else S.fans.p+=f}catch(e){S.fans.p+=f}celFans=f;parts.push(`+${fmtFans(f)} fans`)}}
+ if(r.grp&&A.own)aFansTo(r.grp,Math.round(ARC_FANS*.6));
+ if(A.own&&!r.lost)mor(A,ARC_BARS?(a.q==='great'?10:6):Math.round(8*RQ));
+ {const bq=!ARC_BARS?RQ:ARC_FBQ&&a.q!=='great'?ARC_FBQ0+(1-ARC_FBQ0)*clamp((q-ARC_FBQLO)/(ARC_GREAT-aEase(A)-ARC_FBQLO),0,1):1;const f=Math.round(ARC_FANS*(r.fans||1)*bq*(ARC_BARS&&a.q==='great'?1.3:1)*(1+ARC_RISEF*rf)*(typeof fanGrowF==='function'?fanGrowF(S.fans.p):1)/100)*100;if(f>0){const ws=[A,a.b&&aW(a.b)].filter(w=>w&&w.own==='p');try{if(r.cas)aFansTo('cas',f);else if(typeof fbHit==='function'&&ws.length)fbHit('p',ws,f);else S.fans.p+=f}catch(e){S.fans.p+=f}celFans=f;parts.push(`+${fmtFans(f)} fans`)}}
  A.arcEnd=AW();A.arcLast=(A.arcLast||[]).concat([a.k]).slice(-4);S.arcLog=(S.arcLog||[]).concat([{s:S.season,w:AW(),k:a.k,v:a.v||0,a:a.a,b:a.b||null,q:a.q,fit:a.fit||0,sl:a.sl||null,...(a.father?{father:a.father}:{}),bb:RW&&RW!==A?RW.id:null}]).slice(-40);S.arcDone=(S.arcDone||0)+1;if(a.q==='great')S.arcGreatN=(S.arcGreatN||0)+1;if(a.q==='great'&&s.ppv&&S.season>=2){S.arcM=S.arcM||{};S.arcM.ppvg=S.arcM.ppvg||AW()}
  {const nt=`📖✅ ${arcLine(a,'pay')} ${arcLine(a,a.q)} ${D.n} ${a.q==='great'?'— a great payoff':'paid off'}${parts.length?': '+parts.join(', '):''}.`;notes.push(nt);
   /* v623: what the arc-complete screen shows (arccel.js): the stats before and after, the breakthrough, the fans and the rest */
@@ -1436,7 +1449,10 @@ function arcRoad(D,o,n,have,stage,payTxt,wid){let h='<div class="aroad">';const 
   h+=`<div class="ars ${on?'on':now?'now':''}"><b class="arn"><span>${on?'✓':i+1}</span></b><div class="art"><div class="arh">Stop ${i+1}${nm?` · ${esc(nm)}`:''}${now?' <em>Next</em>':''}</div><div class="ard">${esc(aStopWords(o,D,i,v=>` · ${v}★ or better`))}</div></div></div>`}
  return h+`<div class="ars pay ${stage==='pay'?'now':''}"><b class="arn"><span>★</span></b><div class="art"><div class="arh">The payoff${stage==='pay'?' <em>Next</em>':''}</div><div class="ard">${esc(payTxt)}</div></div></div></div>`}
 /* the reward as tags */
-function arcReward(D,A,o){const t=arcGain(D,A,o);const l=[].concat(...t.split(/,\s*(?:and\s+)?|;\s*/).map(x=>x.split(/\s+and\s+(?=[a-z])/))).map(x=>x.trim()).filter(Boolean);
+function aChipSplit(t){const out=[];let d=0,cur='';const flush=()=>{cur.split(d?/$^/:/\s+and\s+(?=[a-z])/).forEach(x=>out.push(x));cur=''};
+ const parts=String(t).split(/(\(|\)|;\s*|,\s*(?:and\s+)?)/);let buf='';const segs=[];parts.forEach(x=>{if(x==='(')d++;if(x===')')d--;if(!d&&x!==')'&&/^(;\s*|,\s*(and\s+)?)$/.test(x)){segs.push(buf);buf=''}else buf+=x});segs.push(buf);
+ return [].concat(...segs.map(x=>{const m=[];let dd=0,b='';x.split(/(\(|\)|\s+and\s+(?=[a-z]))/).forEach(y=>{if(y==='(')dd++;if(y===')')dd--;if(!dd&&/^\s+and\s+$/.test(y)){m.push(b);b=''}else b+=y});m.push(b);return m})).map(x=>x.trim()).filter(Boolean)}
+function arcReward(D,A,o){const t=arcGain(D,A,o);const l=aChipSplit(t);
  const RW=ARC_BUILDS_B[D.k]&&o&&o.b&&aW(o.b)?aW(o.b):A;const rise=RW&&!(RW===A&&(aStar(A)||D.lane==='star'))?aRiseF(RW):0;
  const brk=RW&&RW.own==='p'&&RW.pop>=70&&RW.pop<ARC_STAR&&!(RW===A&&(aStar(A)||D.lane==='star'))?`<span class="argt">${RW===A?'A':esc(RW.name)+':'} breakthrough if the payoff lands in the main event or on a PPV</span>`:'';
  const rl=rise>=.5?`${RW===A?'On the rise':esc(RW.name)+' is on the rise'}: a bigger popularity jump and more fans`:rise>0?'A little extra popularity on the way up':'';
@@ -1498,7 +1514,7 @@ function arcOpen(id){const A=aW(id);if(!A)return;const a=arcOf(id);
  const o=arcOffer(id);const rd='';
  const back=`<button class="btn sec" onclick="${tab==='arcs'?'closeModal()':`showW('${id}')`}">Not now</button>`;
  if(!o.length)return openModal(`<div class="h mhd">📖 ${esc(A.name)}</div><p class="muted">No story fits ${esc(A.name)} right now. New arcs come after the next PPV.</p>${rd}${back}`);
- openModal(`<div class="h mhd">📖 ${esc(A.name)}'s arcs</div><p class="muted adsc">${aStar(A)?'Superstar stories: a bigger payoff, popularity and heat.':`Stories that fit who ${aPr(A,'they')} is.`} Assign one, book every stop, land the payoff. New arcs come after the next PPV.</p>
+ openModal(`<div class="h mhd">📖 ${esc(A.name)}'s arcs</div><p class="muted adsc">${aStar(A)?'Superstar stories: a bigger payoff and popularity.':`Stories that fit who ${aPr(A,'they')} is.`} Assign one, book every stop, land the payoff. New arcs come after the next PPV.</p>
  ${o.map(x=>{const D=aDK(x.k,null,arcStoryPick(x.k,id,null,x.b));const c=aCost(x.k,id,x);const n=aStopN(D,id,x);const fit=arcFitKnown(A)&&arcFitOf(A)===x.k;
   return `<button class="arct" onclick="arcCast('${id}','${x.k}')">${aKick(D,x.k,null,`${ARC_LANES[aStar(A)?'star':D.lane]} · ${money(c)}`)}<div class="ahd sm">${esc(aHeadOf(id,x.k,x))}</div>${arcTrack(n,0,'build')}<div class="anx"><span>${n} stop${n>1?'s':''}, then the payoff${fit?' · <b class="gold">✨ Made for this</b>':''}</span><b>›</b></div></button>`}).join('')}
  ${rd}${back}`)}
@@ -1539,7 +1555,7 @@ window.arcsView=function(){const l=arcList().filter(a=>aMine(a.a)&&!a.done);cons
  }else{
   const ks=Object.keys(ARCS);const used=ks.filter(k=>arcRan(k)&&!arcRunningK(k)),gate=ks.filter(k=>!arcOpenK(k));
   const li=(k,t)=>`<div class="arcb"><span>${ARCS[k].i} ${esc(ARCS[k].n)}</span>${t?`<small>${esc(t)}</small>`:''}</div>`;
-  const more=used.length||gate.length?`<div class="card"><details class="arcbd"><summary>${used.length} run this season · ${gate.length} waiting for season 2</summary>${used.length?`<div class="arcbh">Run this season · back next season</div>${used.map(k=>li(k,'')).join('')}`:''}${gate.length?`<div class="arcbh">Waiting for season 2</div>${gate.map(k=>li(k,arcLockTxt(k))).join('')}`:''}</details></div>`:'';
+  const more=used.length||gate.length?`<div class="card"><details class="arcbd"><summary>${used.length} run this season · ${gate.length} waiting for season 2</summary>${used.length?`<div class="arcbh">Every storyline run this season · back next season</div>${used.map(k=>li(k,'')).join('')}`:''}${gate.length?`<div class="arcbh">Waiting for season 2</div>${gate.map(k=>li(k,arcLockTxt(k))).join('')}`:''}</details></div>`:'';
   body=(ready.length?`<div class="card">${arcRecHtml(ready)}</div>`:'')+`<div class="card arcsav">
   ${ready.length?arcPotGroups(ready):'<div class="muted">No story fits anyone right now. New arcs come after the next PPV.</div>'}</div>`+more;
  }
@@ -1588,19 +1604,21 @@ function arcPotGroups(ready){const G={};ready.forEach(({w,o})=>o.forEach(x=>{(G[
 /* v440: this week's pitches. Three wrestler + arc picks, each with the reason it's there; set on Monday, not on every look.
    Leans on need (a contract running out, a breakout window, sitting at home, sinking morale), never on hidden "made for" arcs */
 const ARC_REC_N=3,ARC_REC_CON=8,ARC_REC_BRK=70,ARC_REC_LAST={shoot:1};
+/* the fewest weeks an arc can take: a stop a week, then the payoff (with the storyline's own stops) */
+function aRecWeeks(k,id,x){return aStopN(aDK(k,null,arcStoryPick(k,id,null,x.b)),id,x)+1}
 function arcRecWhy(w,o){const p=w.pop||0;if(p>=ARC_STAR)return null;const ran=(S.arcLog||[]).some(e=>e.s===S.season&&(e.a===w.id||e.bb===w.id));
- const last=o.find(x=>ARC_REC_LAST[x.k]);if(last&&(w.con||99)<=ARC_REC_CON)return {t:'Contract ending',v:100,k:last.k};
+ const con=w.con!=null?w.con:99;if(con<=ARC_REC_CON&&o.some(x=>aRecWeeks(x.k,w.id,x)<=con))return {t:'Contract ending',v:100,con};
  if(p>=ARC_REC_BRK&&!ran)return {t:'Ready to break out',v:80};
  if((w.idle||0)>=2)return {t:'Off TV lately',v:60+(ARC_REC_BRK-p)/2};
- if((w.mor||70)<50)return {t:'Morale slipping',v:55+(ARC_REC_BRK-p)/2};
+ if((w.mor!=null?w.mor:70)<50)return {t:'Morale slipping',v:55+(ARC_REC_BRK-p)/2};
  if(p<60&&!ran)return {t:'Room to grow',v:30+(60-p)};return null}
-function arcRecLand(k,id,x){const D=aDK(k,null,arcStoryPick(k,id,null,x.b));const n=aStopN(D,id,x);const lo=n,hi=Math.max(n+ARC_SLACK,ARC_WEEKS+1);for(let i=lo;i<=hi;i++){const pv=aPPVAt(AW()+i);if(pv)return pv}return null}
+function arcRecLand(k,id,x,max){const D=aDK(k,null,arcStoryPick(k,id,null,x.b));const n=aStopN(D,id,x);const lo=n,hi=Math.min(max!=null?max:99,Math.max(n+ARC_SLACK,ARC_WEEKS+1));for(let i=lo;i<=hi;i++){const pv=aPPVAt(AW()+i);if(pv)return pv}return null}
 function arcRecs(ready){const wk=AW();const cash=()=>(S.money&&S.money.p)||0;const ok=e=>{const w=aW(e.id);if(!w||w.own!=='p'||w.retd||arcIn(w.id)||arcCanStart(w.id))return false;const x=arcOffer(w.id).find(y=>y.k===e.k);return !!x&&aCost(e.k,w.id,x)<=cash()};
  if(S.arcRec&&S.arcRec.w===wk)return S.arcRec.l.filter(ok);
  const r=seeded((S.seed||'')+'|arcrec|'+wk);const out=[],usedK=new Set(),usedW=new Set(),usedT=new Set();
  const cand=ready.map(({w,o})=>({w,o,why:arcRecWhy(w,o)})).filter(c=>c.why).map(c=>Object.assign(c,{j:r()})).sort((p,q)=>q.why.v-p.why.v||p.j-q.j);
- const take=c=>{if(out.length>=ARC_REC_N||usedW.has(c.w.id))return;const l=c.o.filter(x=>!usedK.has(x.k)&&(!c.why.k||x.k===c.why.k)&&aCost(x.k,c.w.id,x)<=cash()).map(x=>({x,s:(arcRecLand(x.k,c.w.id,x)?2:0)+r()})).sort((p,q)=>q.s-p.s);if(!l.length)return;
-  const x=l[0].x;usedK.add(x.k);usedW.add(c.w.id);usedT.add(c.why.t);out.push({id:c.w.id,k:x.k,t:c.why.t,ppv:arcRecLand(x.k,c.w.id,x)})};
+ const take=c=>{if(out.length>=ARC_REC_N||usedW.has(c.w.id))return;const l=c.o.filter(x=>!usedK.has(x.k)&&(c.why.con==null||aRecWeeks(x.k,c.w.id,x)<=c.why.con)&&aCost(x.k,c.w.id,x)<=cash()).map(x=>({x,s:(c.why.con!=null&&ARC_REC_LAST[x.k]?4:0)+(arcRecLand(x.k,c.w.id,x,c.why.con)?2:0)+r()})).sort((p,q)=>q.s-p.s);if(!l.length)return;
+  const x=l[0].x;usedK.add(x.k);usedW.add(c.w.id);usedT.add(c.why.t);out.push({id:c.w.id,k:x.k,t:c.why.t,ppv:arcRecLand(x.k,c.w.id,x,c.why.con)})};
  /* one of each reason first, so the three pitches cover different needs; then the strongest of the rest */
  cand.forEach(c=>{if(!usedT.has(c.why.t))take(c)});cand.forEach(take);
  S.arcRec={w:wk,l:out};return out}
@@ -1787,7 +1805,7 @@ for(const k in ARC_STORY)(ARC_STORY[k]||[]).forEach(x=>{const g=ARC_GEN[k+'/'+x.
    {n:'Turf war',b:'A match with {B} (either result)',s:withB,p:a=>[{kind:'match',type:'singles',vs:[a.a,a.b]}]}],
   pay:(s,a)=>sSingles(s)&&sWon(s,a.a)&&sOpps(s,a.a).includes(a.b)&&sBig(s),pplan:a=>[{kind:'match',type:'singles',vs:[a.a,a.b],win:0,main:1}],
   also:(a,s,n)=>{const A=aW(a.a),B=aW(a.b);if(B&&B.own==='p')mor(B,-4);n.push(`🏙️ ${A.name} stole ${B?B.name+'\'s':'the'} hometown. The town's hero is ${A.name} now, and ${B?B.name:'the rival'} has to find somewhere else to be from.`)},
-  win:(a,w,q)=>({pop:q==='great'?5:3,fans:1.5})},
+  win:(a,w,q)=>({pop:q==='great'?5:3,fans:1.5,cas:1})},
  war:{lane:'mic',i:'🏴',n:'Flags of War',bstep:0,gets:'Mic and popularity, and either peace with {B} or a blood feud',
   d:'{A} and {B} each take up the flag of a nation at war with the other. The anthems, the speeches, the first strike, then a war in the ring. Right before the end, you decide how it ends.',
   payoff:'A Street Fight or bigger against {B}: ceasefire, or total war',
@@ -1816,7 +1834,7 @@ for(const k in ARC_STORY)(ARC_STORY[k]||[]).forEach(x=>{const g=ARC_GEN[k+'/'+x.
    n.push(`👕 ${t?t.n:A.name} owns ${B.name}'s likeness now: your merch is up ${Math.round(x*100)}% for the next ${ARC_LIKE_WK} weeks.`)},
   win:(a,w,q)=>({pop:q==='great'?3:1.5})},
  pain:{lane:'ring',i:'🩹',n:'Through the Pain',bstep:0,gets:'In-ring and popularity, on a great payoff Iron Body, then a week to heal',
-  d:'Try your best to get injured, turn away the doctor, make it worse, then wrestle through it on a big night.',
+  d:'{A} tries {A:their} best to get injured, turns away the doctor, makes it worse, then wrestles through it on a big night.',
   payoff:'The main event or a PPV match: {A:they} wrestles through it',
   pick:A=>!A.inj&&!isChampW(A)?{}:null,
   stops:[{n:'Asking for it',b:'A hardcore or big stipulation match: {A:they} tries {A:their} best to get injured. Costs extra stamina',s:(s,a)=>s.kind==='match'&&s.ids.includes(a.a)&&hard(s),p:a=>[{kind:'match',type:'singles',side:[a.a],n:1,stip:'street'}]},
@@ -1824,7 +1842,7 @@ for(const k in ARC_STORY)(ARC_STORY[k]||[]).forEach(x=>{const g=ARC_GEN[k+'/'+x.
    {n:'Worse',b:'Another hardcore or big stipulation match, worse than the last. Costs extra stamina',s:(s,a)=>s.kind==='match'&&s.ids.includes(a.a)&&hard(s),p:a=>[{kind:'match',type:'singles',side:[a.a],n:1,stip:'nodq'}]}],
   pay:(s,a)=>s.kind==='match'&&s.ids.includes(a.a)&&sBig(s),pplan:a=>[{kind:'match',type:'singles',side:[a.a],n:1,main:1}],
   also:(a,s,n)=>{const A=aW(a.a);A.inj=Math.max(A.inj||0,1);n.push(a.q==='great'?`🩹 ${A.name} wrestles through all of it. People will be talking about this one for years. Now ${aPr(A,'they')} needs a week to heal.`:`🩹 ${A.name} gets through it, somehow, and needs a week to heal.`)},
-  win:(a,w,q)=>{if(q==='great'&&Array.isArray(w.tr)&&w.tr.length<TR_SLOTS&&!w.tr.includes('iron')&&TRAITS.iron){trAdd(w,'iron');return {ring:1,pop:3,trait:'iron'}}return {ring:1,pop:q==='great'?3:1.5}}},
+  win:(a,w,q)=>{if(q==='great'&&Array.isArray(w.tr)&&!w.tr.includes('iron')&&TRAITS.iron&&aGiveTr(w,'iron'))return {ring:1,pop:3,trait:'iron'};return {ring:1,pop:q==='great'?3:1.5}}},
  oil:{lane:'mic',i:'🕎',n:'Festival of Lights',bstep:0,gets:'Mic, popularity and chemistry with {B}',
   d:'{B} knows a thing or two about the Torah, and teaches {A} the true meaning of Hanukkah: the story, the fight of the few against the many, and the miracle of the lights.',
   payoff:'A tag win with {B}: the miracle',
@@ -1937,9 +1955,9 @@ Object.assign(ARC_CAST,{
    if(a.choice==='mouse'){bumpHeat(a.a,a.b,a.q==='great'?35:25,[],'The mouse is real');if(B&&B.own==='p')mor(B,-4);n.push(`🐭 ${A.name} rips the hat off ${B.name}'s head, and there it is: a tiny luchador mouse in a tiny mask, holding tiny reins. The arena loses its mind.`)}
    else{bumpHeat(a.a,a.b,a.q==='great'?60:45,[],'It was just a hat');n.push(`🧢 ${A.name} rips the hat off ${B.name}'s head. Nothing. Just hair. ${A.name} is screaming that ${aPr(A,'they')} saw a tail.`)}},
   win:(a,w,q)=>({mic:1,pop:(q==='great'?2.5:1.5)+(a.choice==='mouse'?1:0)})},
- fan:{lane:'ring',i:'🎟️',n:'Fan From the Crowd',bstep:0,gets:'A lot of In-ring and popularity, and a title shot',
+ fan:{lane:'ring',i:'🎟️',n:'Fan From the Crowd',bstep:0,gets:'A lot of In-ring and popularity, and a shot at the title',
   d:'Nobody backstage will answer {B}\'s open challenge, so {B:they} picks {A} out of the crowd as a fan. {A:They} pulls off the shock win, and now has to learn to be a wrestler, quick, if {A:they} hopes to survive the title shot {A:they} earned.',
-  payoff:'A title match for {B}\'s belt: survive it',
+  payoff:'A title match for {B}\'s belt: win or lose, {A:they} just has to survive it',
   pick:A=>(A.pop||0)<=ARC_FAN_POP?{}:null,
   setup:(a,A)=>{const t=beltOf(a.b);if(t)a.t=t.id},
   stops:[{n:'"Anyone?"',b:'A singles win over {B}: {B:they} issues an open challenge, nobody answers, and {A} hops the rail',s:(s,a)=>sSingles(s)&&sWon(s,a.a)&&sOpps(s,a.a).includes(a.b),p:a=>[{kind:'match',type:'singles',vs:[a.a,a.b],win:0}]},
@@ -1948,7 +1966,7 @@ Object.assign(ARC_CAST,{
   pay:(s,a)=>s.kind==='match'&&!!a.t&&s.title===a.t&&s.ids.includes(a.a),pplan:a=>holderVs(a),
   also:(a,s,n)=>{const A=aW(a.a);const t=S.titles[a.t];n.push(s.win.includes(a.a)?`🎟️ The fan is the ${t?t.n:'new'} champion! Somebody find ${aPr(A,'their')} ticket stub.`:`🎟️ ${A.name} doesn't win, but ${aPr(A,'they')} survives, and the whole building chants for the fan.`)},
   win:(a,w,q)=>({ring:1.5,pop:q==='great'?4:2})},
- deed:{lane:'trait',i:'🏠',n:'Co-Signed',bstep:0,gets:'Popularity, and the house (or a sore loser)',
+ deed:{lane:'trait',i:'🏠',n:'Co-Signed',bstep:0,gets:'Popularity (more if {A:they} wins), and the house (a morale lift for the winner, a blow for the loser)',
   d:'{A} goes to sell {A:their} house and finds out the co-signer on the loan was {B}, {A:their} old roommate. They wrestle for ownership of the home: the loser forfeits their financial stake in the sale.',
   payoff:'A singles match against {B}: the winner takes the house',
   pick:A=>({}),
