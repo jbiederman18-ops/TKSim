@@ -86,10 +86,10 @@ function attnItems(){if(!S||S.phase!=='season')return [];
 
  /* ---------- before you go live ---------- */
  /* v185: slots that still need booking — go-live won't run until every required slot is filled */
- {const emp=c.map((sl,i)=>sl&&!sl.d&&!sl.opt&&(sl.k==='match'||sl.k==='promo')?i:-1).filter(i=>i>=0);
+ {const emp=c.map((sl,i)=>sl&&!slotFull(sl)&&!sl.opt&&(sl.k==='match'||sl.k==='promo')?i:-1).filter(i=>i>=0);
   if(emp.length){const nm=emp.filter(i=>c[i].k==='match').length,np=emp.length-nm;const i0=emp[0];
    const what=[nm?`${nm} match${nm>1?'es':''}`:'',np?`${np} promo${np>1?'s':''}`:''].filter(Boolean).join(' and ');
-   const names=emp.map(i=>c[i].k==='match'?(mLab(c,i).main?'Main event':mLab(c,i).lab):'Promo');
+   const names=emp.map(i=>c[i].k==='match'?(c[i].d&&isSp(c[i].d)?`${spName(c[i].d)} entrants`:mLab(c,i).main?'Main event':mLab(c,i).lab):'Promo');
    add({id:'empty',g:A_MUST,i:'📝',h:`Still to book: ${what}`,d:'',
     s:['b',`Empty: ${names.join(', ')}`],a:[c[i0].k==='match'?'Book a match':'Book a promo',c[i0].k==='match'?`tcSeg(${i0})`:`tcSeg(${i0})`,1],gate:false,where:null})}}
  if(S.crisis&&typeof CRISES!=='undefined'&&CRISES[S.crisis.k]&&S.w[S.crisis.a]&&S.w[S.crisis.a].own==='p'){const C=CRISES[S.crisis.k];
