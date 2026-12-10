@@ -309,7 +309,7 @@ function tips(root){if(!desk()||!S||!S.w)return;(root||document).querySelectorAl
 /* 7. draft */
 function draftCols(m){m.classList.toggle('dkdraft',!!(S&&S.phase==='draft'))}
 
-/* 10. the header never overlaps (v681). The tabs are fixed and centred on the window, but the counters and the header's
+/* 10. the header never overlaps (v682). The tabs are fixed and centred on the window, but the counters and the header's
    Go live button on the right are as wide as their text, so below ~1500px they ran into the last tabs (at 1100px they
    covered Office). The tabs stay centred on the window when they fit, otherwise centre in the gap between the logo and
    the counters; if even that is too narrow they tighten (level 1), then show icons only with the name on hover (level 2). */
@@ -336,7 +336,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* only when the window crosses the desktop width (phones resize constantly as the address bar slides — leave those alone) */
 let rz=0,was=desk();window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const d=desk();if(d===was)return;was=d;if(typeof render==='function'&&S&&!live()&&!modalOpen()&&!document.getElementById('tut'))render()},200)});
 /* 8. big screens (v551). A PC driving a 4K screen at 100% Windows scaling reports a 3840×2160 window, so the desktop
-   layout — built for 1100–1920px — sat in a narrow strip of small text down the middle. At 1.25× a 1080p window or more (v681; was 1.5×, which left a 2560×1440 monitor half empty),
+   layout — built for 1100–1920px — sat in a narrow strip of small text down the middle. At 1.25× a 1080p window or more (v682; was 1.5×, which left a 2560×1440 monitor half empty),
    the whole page is scaled up (CSS zoom on <body>, the same way the party TV is, party.js tvScale) so it reads like a
    1920×1080 screen. Phones, ordinary monitors and 150%/200% scaling come out at 1× and are untouched.
    Under zoom, viewport units (vh, vw…) are scaled along with everything else, so 90vh became 180% of the window; every
