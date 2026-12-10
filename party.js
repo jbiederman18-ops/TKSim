@@ -178,7 +178,7 @@ function partyReapply(){const k=MP_KEEP;MP_KEEP=null;
  return true}
 /* take the league's latest version as this device's game */
 function partyAdopt(str,rev,d,quiet){const sig0=quiet?null:mpViewSig();
- mpLoad(str,d&&d.names,d&&d.shows,rev);saveLocal();mpRemember();if(quiet)return;
+ mpLoad(str,d&&d.names,d&&d.shows,rev,d&&d.brands);saveLocal();mpRemember();if(quiet)return;
  mpRedraw(sig0);partyAfterLoad()}
 /* ===================== quiet league updates (v662) =====================
    On party night every phone saves as its GM books, and each of those saves used to redraw every other phone from scratch:
@@ -234,7 +234,7 @@ function mpOverlay(d){if(MPX||!mpT||!d||!d.state||mpBusy()||!mpOwnOnly())return 
   for(const k of MP_OWN)if(PJ((base[k]||{})[me])!==PJ((rem[k]||{})[me]))return false;
   for(const k of MP_OWN){const v=(mine[k]||{})[me];if(v===undefined)continue;if(!isObj(rem[k]))rem[k]={};rem[k][me]=v}
   const sig0=mpViewSig();
-  mpLoad(PJ(rem),d.names,d.shows,d.rev);mpSetBase(d.rev,d.state);saveLocal();mpRemember();
+  mpLoad(PJ(rem),d.names,d.shows,d.rev,d.brands);mpSetBase(d.rev,d.state);saveLocal();mpRemember();
   mpRedraw(sig0);partyAfterLoad();return true}
  catch(e){console.warn('overlay',e);return false}}
 /* a held update (a sheet is open) that makes it this GM's turn to reveal their show: say so, so the room isn't left waiting */
@@ -277,7 +277,7 @@ function partyRvGo(){closeModal();if(!partyRvMine())return render();const rv=S.o
 let RVP=null;
 function partyRvPrompt(){if(!partyRvMine()||(typeof LIVE!=='undefined'&&LIVE))return false;const k=LMP.code+'|'+partyRv().k;if(RVP===k)return false;RVP=k;
  const sh=(S.online.show||{}).p||showNames().p||'your show';
- openModal(`<i class="mp-ok" hidden></i><div class="h mhd">📺 Your show is up!</div><p>Tap when the TV calls your name and the room is ready: <b>${esc(sh)}</b>'s card turns over on the TV, segment by segment.</p><button class="btn live" onclick="partyRvGo()">Reveal my show ▸</button><button class="btn ghost" onclick="closeModal()">Give me a second</button>`);try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}return true}
+ openModal(`<i class="mp-ok" hidden></i><div class="h mhd">📺 Your show is up!</div><p>Tap when the TV calls your name and the room is ready: <b>${brName('p',sh)}</b>'s card turns over on the TV, segment by segment.</p><button class="btn live" onclick="partyRvGo()">Reveal my show ▸</button><button class="btn ghost" onclick="closeModal()">Give me a second</button>`);try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}return true}
 
 /* ===================== party night on a phone ===================== */
 function partyMyTurn(){const o=S.online||{};if(S.phase==='rookies')return !(o.rk&&o.rk.p);if(S.phase==='draft')return onClock()==='p';if(S.phase==='season')return !(o.booked&&o.booked.p)||partyRvMine();return true}
@@ -386,7 +386,7 @@ function tvIncoming(d){if(!TV||!d||!d.state)return;if((d.rev||0)<TV.rev&&S)retur
  let st;try{st=JSON.parse(d.state)}catch(e){return}delete st._view;viewFor(st,'s0');dataUpdate(st);ensureTraits(st);
  S=st;TV.rev=d.rev||0;TV.status='on';TV.n=d.n||nSeats();TV.mainFeed=d.live||null;tvPickFeed();
  const nm=d.names||{},sh=d.shows||{};S.names=S.names||{};for(const k in nm)if(nm[k])S.names[localKey(k)]=nm[k];S.gm=S.names.p||S.gm;
- if(S.online){S.online.show=S.online.show||{};for(const k in sh)if(sh[k])S.online.show[localKey(k)]=cleanShow(sh[k])}
+ if(S.online){S.online.show=S.online.show||{};for(const k in sh)if(sh[k])S.online.show[localKey(k)]=cleanShow(sh[k]);if(typeof brApply==='function')brApply(d.brands)}
  const k=S.last?(S.last.season||S.season)*100+S.last.week:0;
  /* v610: a TV that reloads (a tap of F5, the PC waking from sleep) picks up where it left off: a week whose reveal it hadn't
     finished still plays, instead of being skipped as already seen */
@@ -479,7 +479,7 @@ function tvLobby(){const n=nSeats(),names=localSeats();
  return `<div class="tv-lobby"><div class="tv-join"><div class="kicker"><i></i>League ${esc(TV.code)} · ${n} GMs</div><div class="hero-t tv-hero">Grab your<br>phones</div>
  <ol class="tv-steps"><li>Open <b>${esc(tvShortUrl())}</b></li><li>Tap <b>Join a league</b></li><li>Enter the code</li></ol><div class="tv-code" style="letter-spacing:.06em">${esc(TV.code)}</div></div>
  <div class="tv-qr">${tvQR()}<div class="muted center">Or scan to join</div></div></div>
- <div class="tv-players">${names.map(k=>S.names&&S.names[k]?`<div class="tv-pl on"><b>${esc(nameOf(k))}</b><span>${esc(showNames()[k]||'')}</span></div>`:`<div class="tv-pl"><b>Open seat</b><span>Waiting for a GM…</span></div>`).join('')}</div>`}
+ <div class="tv-players">${names.map(k=>S.names&&S.names[k]?`<div class="tv-pl on"><b>${esc(nameOf(k))}</b><span>${brName(k,showNames()[k]||'')}</span></div>`:`<div class="tv-pl"><b>Open seat</b><span>Waiting for a GM…</span></div>`).join('')}</div>`}
 function tvRookies(){const o=S.online;const made=Object.values(S.w).filter(w=>w.cw).length;const party=o.party;
  return `<div class="tv-title"><div class="kicker"><i></i>Before the draft · ${tvPartyTag()}</div><div class="hero-t tv-hero">Create your<br>wrestlers</div><p class="muted">Everyone's building original wrestlers on their phones. The draft starts when every GM is ready.${made?` <b class="gold">${made} created so far.</b>`:''}</p></div>
  <div class="tv-players">${localSeats().map(k=>`<div class="tv-pl on ${(o.rk||{})[k]?'ok':''}"><b>${esc(nameOf(k))}</b><span>${(o.rk||{})[k]?'✅ Ready for the draft':'✏️ Creating…'}</span></div>`).join('')}</div>`}
@@ -494,10 +494,10 @@ function tvDraft(){const d=S.draft,oc=onClock(),L=d.last&&S.w[d.last],ks=localSe
 function tvRmp(w){const v=[['R',w.ring],['M',w.mic],['P',w.pop]].map(([l,x])=>[l,Math.round(x||0)]);const hi=Math.max(...v.map(x=>x[1]));const one=v.filter(x=>x[1]===hi).length===1;
  return `<span class="o rmp">${v.map(([l,x])=>`<span${one&&x===hi?' class="hi"':''}><i>${l}</i>${x}</span>`).join('')}</span>`}
 function tvStandings(){const l=localSeats().slice().sort((a,b)=>S.fans[b]-S.fans[a]);
- return `<div class="card"><div class="h small">Standings</div>${l.map((k,i)=>`<div class="tv-row"><span>${['🥇','🥈','🥉','4.'][i]} <b>${esc(nameOf(k))}</b> <span class="muted tiny">${esc(showNames()[k]||'')}</span></span><span><b class="gold">${fmtFans(S.fans[k])}</b> <span class="muted">fans</span></span></div>${typeof fbBar==='function'?fbBar(k):''}`).join('')}${typeof fbLegend==='function'?fbLegend():''}</div>`}
+ return `<div class="card"><div class="h small">Standings</div>${l.map((k,i)=>`<div class="tv-row"><span>${['🥇','🥈','🥉','4.'][i]} <b>${esc(nameOf(k))}</b> <span class="muted tiny">${brName(k,showNames()[k]||'')}</span></span><span><b class="gold">${fmtFans(S.fans[k])}</b> <span class="muted">fans</span></span></div>${typeof fbBar==='function'?fbBar(k):''}`).join('')}${typeof fbLegend==='function'?fbLegend():''}</div>`}
 function tvWeek(){const sh=curShow(),o=S.online;const v=venueOf();const party=o.party;
  const pairs=pairings(S.week,nSeats());
- const gm=s=>{const k=localKey(s),lk=(o.booked||{})[k],up=tvTurns()&&o.turn===k;return `<div class="tv-gm ${lk?'lk':''}${typeof lrfSeat==='function'&&lrfSeat()===s?' office':''}" data-seat="${s}"><div class="tv-show">${esc(sh.ppv?sh.name:showNames()[k]||'')}</div><b>${esc(nameOf(k))}</b><div class="tv-lock">${lk?'✅ Locked in':up?'🟡 Booking now':tvTurns()?'⏳ Waiting for their turn':'✏️ Booking…'}</div></div>`};
+ const gm=s=>{const k=localKey(s),lk=(o.booked||{})[k],up=tvTurns()&&o.turn===k;return `<div class="tv-gm ${lk?'lk':''}${typeof lrfSeat==='function'&&lrfSeat()===s?' office':''}" data-seat="${s}"><div class="tv-show">${sh.ppv?esc(sh.name):brName(k,showNames()[k]||'')}</div><b>${esc(nameOf(k))}</b><div class="tv-lock">${lk?'✅ Locked in':up?'🟡 Booking now':tvTurns()?'⏳ Waiting for their turn':'✏️ Booking…'}</div></div>`};
  return `<div class="tv-grid"><div><div class="card showcard ${sh.ppv?'ppv':''} tv-poster"><div class="wm">${esc(sh.ppv?sh.name:v[1].split(',')[0])}</div><div class="kicker"><i></i>Week ${S.week} of ${SEASON}${sh.ppv?' · Pay-per-view':' · Ratings war'} · ${tvPartyTag()}</div><div class="showname">${esc(sh.ppv?sh.name:'Week '+S.week)}</div><div class="venue">${sh.ppv?'<b>Live on pay-per-view</b>':`<b>${esc(v[0])}</b> · ${esc(v[1])}`}</div></div>
  <div class="tv-match">${allIn()?`<div class="tv-pair tv-all" style="grid-template-columns:repeat(${nSeats()-1},minmax(0,1fr) auto) minmax(0,1fr)">${seatIds().map((k,i)=>(i?'<div class="vs">VS</div>':'')+gm(k)).join('')}</div>`:pairs.map(([a,b])=>b?`<div class="tv-pair">${gm(a)}<div class="vs">VS</div>${gm(b)}</div>`:`<div class="tv-pair bye">${gm(a)}<div class="tv-byetag">Bye week — airs solo</div></div>`).join('')}</div>
  <p class="muted center">${party?'Book on your phones — the results play here.':'Party night is off. Start it from any GM\'s Home screen.'}</p>${typeof lrfHtml==='function'?lrfHtml():''}</div>
@@ -537,7 +537,7 @@ function tvRevealHtml(){const L=S.last,R=TV.reveal,pairs=tvRevealPairs(),pr=pair
  const cols=pr.blocks.filter(b=>b.brand!=='x'),x=pr.blocks.find(b=>b.brand==='x');
  const col=(b,ci)=>`<div class="rv-col"><div class="rv-hd"><div class="rv-show">${esc(b.label)}</div><div class="rv-run" id="rvr${ci}">—</div></div>${b.segs.map((s,si)=>`<div class="rv-seg" id="rv-${ci}-${si}" data-st="${s.stars}"><div class="muted tiny">${si===b.segs.length-1?'<b class="gold">MAIN EVENT</b> · ':''}${esc(s.sub)}</div><div class="rv-txt">${esc(s.txt)}</div><div class="rv-stars">${starMeter(s.stars)}</div>${s.notes.slice(0,3).map(n=>`<div class="note">${esc(n)}</div>`).join('')}</div>`).join('')||'<div class="muted">Nothing aired.</div>'}</div>`;
  const ks=Object.keys(pr.ratings);const best=ks.slice().sort((a,b)=>pr.ratings[b]-pr.ratings[a])[0];const many=ks.length>2,ORD=['1st','2nd','3rd','4th'];
- return `<div id="rv" class="rv"><div class="rv-top"><div class="kicker"><i></i>Week ${L.week} · ${pairs.length>1?`Matchup ${R.pi+1} of ${pairs.length}`:'Results'}</div><div class="showname">${esc(L.ppv?L.title:many?'League night':ks.map(k=>showNames()[k]||nameOf(k)).join(' vs '))}</div></div>
+ return `<div id="rv" class="rv"><div class="rv-top"><div class="kicker"><i></i>Week ${L.week} · ${pairs.length>1?`Matchup ${R.pi+1} of ${pairs.length}`:'Results'}</div><div class="showname">${L.ppv?esc(L.title):many?'League night':ks.map(k=>brName(k,showNames()[k]||nameOf(k))).join(' vs ')}</div></div>
  ${R.pi===0&&L.deals&&L.deals.length?dealRevealHtml(L.deals):''}<div class="rv-cols${many?' rv-many':''}"${cols.length>2?` style="grid-template-columns:repeat(${cols.length-1},minmax(0,1fr) auto) minmax(0,1fr)"`:''}>${cols.map((b,ci)=>(ci?'<div class="vs rv-vs">VS</div>':'')+col(b,ci)).join('')}</div>
  ${x?`<div class="card rv-x"><div class="h small">${esc(x.label)}</div>${x.segs.map((s,si)=>`<div class="rv-seg" id="rv-x-${si}"><div class="rv-txt">${esc(s.txt)}</div><div class="muted tiny">${esc(s.sub)}</div><div class="rv-stars">${starMeter(s.stars)}</div>${s.notes.slice(0,2).map(n=>`<div class="note">${esc(n)}</div>`).join('')}</div>`).join('')}</div>`:''}
  <div class="rv-final" id="rv-final"><div class="rv-scores">${(many?ks.slice().sort((a,b)=>pr.ratings[b]-pr.ratings[a]):ks).map(k=>`<div class="rv-score ${k===best&&ks.length>1?'win':''}">${many&&pr.places&&pr.places[k]?`<small class="rv-pl">${ORD[pr.places[k]-1]}</small>`:''}<span>${esc(nameOf(k))}</span><div class="rv-fs">${starMeter(pr.ratings[k])}</div><b class="${pr.fans[k]>=0?'good':'bad'}">${pr.fans[k]>=0?'+':''}${fmtFans(Math.abs(pr.fans[k])).replace(/^/,pr.fans[k]<0?'−':'')} fans</b></div>`).join('')}</div>
