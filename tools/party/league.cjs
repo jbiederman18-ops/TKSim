@@ -2,12 +2,16 @@
 // (editing the card, opening profiles), then locks in. Checks the waiting-on banner after each lock-in, that the week airs
 // exactly once when the last GM locks in, that every GM's screen opens the results on its own, and that every GM sees
 // the same night (same placings, ratings and fan swings, and the same standings afterwards).
+// v681: the week's reveal plays on every screen, one show at a time — every screen waits before a show until its GM taps
+// Start your reveal (only that GM gets the button); the test checks who is asked, how fast a tap reaches the other screens,
+// and that every screen plays to the end. GOTIT=1: GMs dismiss "Card locked in" (by default they leave it up — the reveal
+// must open over it). AFK=C: that GM never taps in week 2; after the nudge another GM starts it for them.
 module.exports = async ({ P, st, log, sleep, stats }) => {
   const names = Object.keys(P), WEEKS = +(process.env.WEEKS || 3);
   let bad = 0; const fail = (...a) => { bad++; log('!!', ...a) };
   const isRes = pg => pg.evaluate(() => !!document.querySelector('#modal:not(.hidden) .res-hd'));
   const settle = async pg => { for (let i = 0; i < 30; i++) { const open = await pg.evaluate(() => { const m = document.getElementById('modal'); if (m.classList.contains('hidden')) return false;
-      if (m.querySelector('.res-hd')) return false; /* leave the results for the test */
+      if (m.querySelector('.res-hd,#srv')) return false; /* leave the reveal and the results for the test */
       const any = m.querySelector('[onclick*="attnGoAnyway"]'); if (any) { any.click(); return true } /* the go-live checklist: go anyway */
       const c = [...m.querySelectorAll('.choice:not([disabled])')]; if (c.length) { c[0].click(); return true }
       const bt = [...m.querySelectorAll('button:not([disabled])')].filter(b => b.offsetParent && !/ghost/.test(b.className) && !/showResults/.test(b.getAttribute('onclick') || '')); if (bt.length) { bt[0].click(); return true }
@@ -27,17 +31,46 @@ module.exports = async ({ P, st, log, sleep, stats }) => {
       for (let t = 0; t < 20; t++) { await settle(pg);
         const done = await pg.evaluate(wk0 => { if (S.week > wk0 || (S.online.booked && S.online.booked.p)) return true; if (tab !== 'book') go('book'); suggestFill(); goLive(); return S.week > wk0 || !!(S.online.booked && S.online.booked.p) }, wk0);
         if (done) { lockAt[k] = Date.now(); order.push(k); break } await sleep(500) }
-      // a person reads "Card locked in ✓" and taps Got it (LEAVE=1: they leave it up and just wait)
-      if (!process.env.LEAVE) { await sleep(1000 + Math.random() * 2000); await pg.evaluate(() => { const m = document.getElementById('modal'); if (!m.classList.contains('hidden') && /Card locked in/.test(m.textContent)) closeModal() }) }
+      // GOTIT=1: a person reads "Card locked in ✓" and taps Got it (by default they leave it up and just wait)
+      if (process.env.GOTIT) { await sleep(1000 + Math.random() * 2000); await pg.evaluate(() => { const m = document.getElementById('modal'); if (!m.classList.contains('hidden') && /Card locked in/.test(m.textContent)) closeModal() }) }
       if (!lockAt[k]) fail(k, "couldn't lock in"); }));
     log('lock-in order', order.map(k => gmName[k]).join(' → '), 'over', ((Date.now() - t0) / 1000).toFixed(1) + 's');
-    // every desktop: the week airs and the results open on their own
+    // every desktop: the week airs and the reveal opens on its own
     const resAt = {};
-    for (let i = 0; i < 80 && Object.keys(resAt).length < names.length; i++) { for (const k of names) if (!resAt[k]) { const s = await P[k].evaluate(wk0 => ({ wk: S.week, last: S.last && S.last.week }), wk0); if (s.wk > wk0 && await isRes(P[k])) resAt[k] = Date.now() } await sleep(250) }
+    for (let i = 0; i < 80 && Object.keys(resAt).length < names.length; i++) { for (const k of names) if (!resAt[k]) { const s = await P[k].evaluate(wk0 => S.week > wk0 && !!document.querySelector('#modal:not(.hidden) #srv.lgrv'), wk0); if (s) resAt[k] = Date.now() } await sleep(250) }
     const last = order[order.length - 1];
     for (const k of names) { const s = await P[k].evaluate(() => ({ wk: S.week, ph: S.phase, booked: S.online.booked, air: window.__AIR, pend: MP_PENDING }));
-      log(' ', gmName[k], 'week now', s.wk, '· results sheet', resAt[k] ? 'opened ' + (resAt[k] - lockAt[last]) + 'ms after the last lock-in' : 'NEVER opened', '· airShow ran here', s.air, 'times so far');
-      if (s.wk <= wk0) fail(gmName[k], 'still on week', s.wk); if (!resAt[k]) { fail(gmName[k], 'never saw the results'); log('    on screen:', JSON.stringify(await P[k].evaluate(() => ({ tab, modal: document.getElementById('modal').classList.contains('hidden') ? null : document.getElementById('modal').textContent.replace(/\s+/g, ' ').slice(0, 120), unseen: mpUnseen(), defer: MP_DEFER, held: !!MP_HELD, pend: MP_PENDING, bar: (document.querySelector('.mpbar') || {}).textContent })))) } }
+      log(' ', gmName[k], 'week now', s.wk, '· the reveal', resAt[k] ? 'opened ' + (resAt[k] - lockAt[last]) + 'ms after the last lock-in' : 'NEVER opened', '· airShow ran here', s.air, 'times so far');
+      if (s.wk <= wk0) fail(gmName[k], 'still on week', s.wk); if (!resAt[k]) { fail(gmName[k], 'never saw the reveal'); log('    on screen:', JSON.stringify(await P[k].evaluate(() => ({ tab, modal: document.getElementById('modal').classList.contains('hidden') ? null : document.getElementById('modal').textContent.replace(/\s+/g, ' ').slice(0, 120), unseen: mpUnseen(), defer: MP_DEFER, held: !!MP_HELD, pend: MP_PENDING, bar: (document.querySelector('.mpbar') || {}).textContent })))) } }
+    // the reveal, one show at a time
+    const seatOf = {}; for (const k of names) seatOf[await P[k].evaluate(() => LMP.me)] = k;
+    const seats = await P.A.evaluate(() => (lgRv() || {}).seats || []);
+    log('  reveal order', seats.map(s => gmName[seatOf[s]]).join(' → '));
+    if (seats.length !== names.length) fail('reveal order has', seats.length, 'shows');
+    const view = pg => pg.evaluate(() => { const w = document.getElementById('lgrvw'); return { on: !!document.querySelector('#srv.lgrv'), done: !!(SRV && SRV.done), btns: !!document.querySelector('#tw-foot .sr-btns'), wait: w ? w.textContent.replace(/\s+/g, ' ').trim() : null, mine: !!(w && w.querySelector('[onclick="lgRvGo()"]')), forThem: !!(w && w.querySelector('[onclick^="lgRvGo(\'"]')), skip: !(document.getElementById('sr-ctl') || {}).hidden } });
+    for (const seat of seats) { const who = seatOf[seat], afk = process.env.AFK === who && w === 1;
+      let vs; for (let i = 0; i < 400; i++) { vs = await Promise.all(names.map(k => view(P[k]))); if (vs.every(v => v.wait)) break; await sleep(250) }
+      if (!vs.every(v => v.wait)) { fail('not every screen is waiting before', gmName[who] + "'s show", JSON.stringify(vs)); continue }
+      const asked = names.filter((k, i) => vs[i].mine), named = names.filter((k, i) => vs[i].wait.includes(gmName[who]));
+      log('  waiting for', gmName[who], '· Start your reveal shown to', asked.map(k => gmName[k]).join(',') || 'nobody', '· the others name', gmName[who] + ':', named.length === names.length - 1 ? 'yes' : named.map(k => gmName[k]).join(','));
+      if (asked.length !== 1 || asked[0] !== who) fail('Start your reveal went to', asked, 'not', who);
+      if (vs.some(v => v.skip)) fail('Skip is offered while a show is still waiting');
+      if (process.env.SHOT && w === 0) { for (const k of names) await P[k].evaluate(() => { if (typeof TUT !== 'undefined' && TUT) tutEnd(false) }); const other = names.find(k => k !== who); await P[who].screenshot({ path: `${process.env.SHOT}/rv-${seats.indexOf(seat)}-mine.png` }); await P[other].screenshot({ path: `${process.env.SHOT}/rv-${seats.indexOf(seat)}-wait.png` }) }
+      let tapper = who;
+      if (afk) { log('   ', gmName[who], 'is away — waiting for the nudge');
+        const other = names.find(k => k !== who); for (let i = 0; i < 120; i++) { if ((await view(P[other])).forThem) break; await sleep(250) }
+        if (!(await view(P[other])).forThem) { fail('no Start it for them button'); await P[who].evaluate(() => lgRvGo()) } else { tapper = other; await P[other].evaluate(() => document.querySelector('#lgrvw [onclick^="lgRvGo(\'"]').click()) } }
+      else { await sleep(1500 + Math.random() * 1500); await P[who].evaluate(() => document.querySelector('#lgrvw [onclick="lgRvGo()"]').click()) }
+      const tap = Date.now(), started = {};
+      for (let i = 0; i < 80 && Object.keys(started).length < names.length; i++) { for (const k of names) if (!started[k] && !(await view(P[k])).wait) started[k] = Date.now() - tap; await sleep(100) }
+      log('   ', gmName[tapper], 'tapped · the show started on', names.map(k => `${gmName[k]} ${started[k] != null ? started[k] + 'ms' : 'NEVER'}`).join(', '));
+      if (Object.keys(started).length < names.length) fail("a screen didn't start", gmName[who] + "'s show") }
+    const endAt = {}; for (let i = 0; i < 600 && Object.keys(endAt).length < names.length; i++) { for (const k of names) if (!endAt[k] && (await view(P[k])).btns) endAt[k] = Date.now(); await sleep(250) }
+    if (process.env.SHOT && w === 0) await P.A.screenshot({ path: `${process.env.SHOT}/rv-end.png` });
+    const ends = Object.values(endAt); log('  reveal finished on', ends.length, 'of', names.length, 'screens', ends.length ? `(within ${Math.max(...ends) - Math.min(...ends)}ms of each other)` : '');
+    if (ends.length < names.length) fail('the reveal never finished on', names.filter(k => !endAt[k]).map(k => gmName[k]));
+    for (const k of names) await P[k].evaluate(() => { const b = document.querySelector('#tw-foot .sr-btns .btn'); if (b) b.click() });
+    await sleep(500);
     // the same night on every screen
     const nights = {}; for (const k of names) nights[k] = await P[k].evaluate(() => { const L = S.last; if (!L || !L.pairs) return null;
       return JSON.stringify({ wk: L.week, title: L.title, pairs: L.pairs.map(p => ({ rat: Object.fromEntries(Object.entries(p.ratings).map(([k, v]) => [nameOf(k), v]).sort()), fans: Object.fromEntries(Object.entries(p.fans).map(([k, v]) => [nameOf(k), v]).sort()), places: p.places && Object.fromEntries(Object.entries(p.places).map(([k, v]) => [nameOf(k), v]).sort()), win: p.hourWin && nameOf(p.hourWin) })) }) });
