@@ -532,7 +532,7 @@ function pdOf(p){const A=S.w[p.a],B=p.b&&S.w[p.b];if(!A)return null;const mm=pro
  const solo=!B||!!(PT[p.type]&&PT[p.type].absent);/* a Callout is all on the one talking */
  const mic=promoMic(p,A,B),pop=solo?A.pop:(A.pop+B.pop)/2;const h=B?heatOf(A.id,B.id):0;
  /* Basics read like a match's — the Mic against the crowd's bar */
- const bS=promoBase(mic),bp=bS<MB_BAR-1?1:bS<MB_BAR-.5?2:bS<MB_BAR-.05?3:bS<MB_BAR+.4?4:5;const sS=B?Math.min(mbStoryCap(false),heatVal(h,false)/STAR_PER):0;
+ const bS=promoBase(mic),bp=bS<MB_BAR-1?1:bS<MB_BAR-.5?2:bS<MB_BAR-.05?3:bS<MB_BAR+.4?4:5;const sS=B?heatVal(h,false)/STAR_PER:0;
  const fitT=typeof promoFit==='function'?promoFit(p.type,A,B):'';const f=typeof promoFatigue==='function'&&B?promoFatigue({a:p.a,b:p.b,type:p.type}):{};
  const fit=f.rep?1:fitT?5:(PT[p.type]&&PT[p.type].b==='req'&&!B)?1:3;
  const back=[];if(f.rep)back.push(['b',`${f.msg||'Same segment as last week'} — half heat`]);[A,B].filter(Boolean).filter(w=>w.mor<SIT_MOR).forEach(w=>back.push(['w',`${L(w)} is unhappy and may go off-script`]));

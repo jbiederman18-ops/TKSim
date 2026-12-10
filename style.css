@@ -1406,3 +1406,11 @@ html.lk-hy .bdv{font-weight:800;text-align:right;color:#d8d4ca;white-space:nowra
 html.lk-hy .bdv.up{color:var(--good)}html.lk-hy .bdv.dn{color:var(--bad)}
 html.lk-hy .bdtip{margin:6px 0 0 52px;font-size:12px;line-height:1.35;color:var(--gold);}
 html.lk-hy .mpip.m3{grid-template-columns:repeat(3,minmax(0,1fr))}html.lk-hy .mpip.m4{grid-template-columns:repeat(4,minmax(0,1fr))}
+/* v665: stars past 5★ (an instant classic) — gold stars that land after the row fills on the reveal, a tag on the results */
+html.lk-hy .twov{display:inline-flex;align-items:center;gap:1px;margin-left:6px;font-size:.85em;color:#fff}
+html.lk-hy .twov em{font-style:normal;font-weight:900;font-size:.75em;margin-right:1px}
+html.lk-hy .twov i{font-style:normal;display:inline-block}
+html.lk-hy .twfill .twov em,html.lk-hy .twfill .twov i{animation:twOvIn .45s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(1.8s + var(--j,0) * .22s)}
+html.lk-hy .twfill.sl .twov em,html.lk-hy .twfill.sl .twov i{animation-delay:calc(2.5s + var(--j,0) * .22s)}
+@keyframes twOvIn{0%{opacity:0;transform:scale(2.6);filter:brightness(2)}60%{opacity:1}100%{opacity:1;transform:none;filter:none}}
+html.lk-hy .ovtag{margin-left:4px;font-size:.8em;font-weight:900;color:#fff1b8;white-space:nowrap}
