@@ -278,7 +278,8 @@ function extras(i,kind){const sl=card()[i];const m=cur(i);const out=[];const ppv
   /* the Promo type tab: every kind of promo, how many it takes, why it suits these two, and what it does */
   Object.entries(PT).forEach(([k,t])=>{const noCh=t.champ&&A&&!isChamp(A.id);const fit=A&&!noCh?promoFit(k,A,B):'';
    const cast=t.b==='req'?'Two wrestlers':t.b==='no'?'One wrestler':'One or two';
-   out.push({x:`p:${k}`,k:fit?`${cast} · Good fit`:cast,n:t.n,d:noCh?`Only for a champion. ${t.d}`:fit?`${fit.replace(/^\S+\s/,'')} ${t.d}`:t.d,fit:!!fit,dis:noCh,on:m.type===k})});
+   const one=(t.d.match(/^.*?[.!?](?=\s|$)/)||[t.d])[0];/* the first sentence says what it does; the HOWTO has the rest */
+   out.push({x:`p:${k}`,k:fit?`${cast} · Good fit`:cast,n:t.n,d:noCh?`Only for a champion. ${one}`:fit?`${fit.replace(/^\S+\s/,'')} ${one}`:one,fit:!!fit,dis:noCh,on:m.type===k})});
   return out.sort((a,b)=>(b.on-a.on)||(a.dis-b.dis)||(b.fit-a.fit))}
  if(!sl.d)return out;const d=sl.d;
  /* v323: titles have their own tab (kind 't'); the Stipulation tab is only stipulations */
