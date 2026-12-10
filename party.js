@@ -128,12 +128,12 @@ async function leaguePush0(retried){
    /* v610: while a sheet is open the fresh league waits (MP_HELD), and this phone stays on the version it was built on.
       It used to switch its base to the save that was just turned down, so the next save treated those changes as already
       in the league: a signing, a re-signing or money spent in that save could quietly be undone, or conflict again. */
-   if(busy()){MP_HELD=r.d}else partyAdopt(r.d.state,r.d.rev,r.d)}
+   if(mpBusy()){MP_HELD=r.d}else partyAdopt(r.d.state,r.d.rev,r.d)}
   return}
  if(!r||!r.str)return;
  MP_RETRY=0;mpUnsent(false,code,seq);
  const now=PJ(canonState());
- if(now===sent&&!busy()&&!X.again){partyAdopt(r.str,r.rev,r.d)}
+ if(now===sent&&!mpBusy()&&!X.again){partyAdopt(r.str,r.rev,r.d)}
  else if(now===sent&&!X.again){/* a sheet is open: don't swap the game out from under it; catch up when it closes */
   mpSetBase(-1,sent);MP_HELD=Object.assign({},r.d,{state:r.str,rev:r.rev})}
  else{/* more changes were made while this was sending: fold them in and send again */
@@ -205,7 +205,21 @@ function mpViewSig(){if(typeof S==='undefined'||!S)return '';const x={};
   x[k]=v}
  try{return PJ(x)}catch(e){return ''}}
 function mpRedraw(sig0){if(sig0&&sig0===mpViewSig()){mpBarRefresh();return false}
- RENDER_BG=true;try{render()}finally{RENDER_BG=false}return true}
+ RENDER_BG=true;try{render()}finally{RENDER_BG=false}
+ try{mpSheetRefresh();draftClockTell()}catch(e){console.warn(e)}return true}
+/* v663: the draft is spent in wrestlers' profiles. A plain sheet like that used to hold every league update until it closed, so
+   other GMs' picks didn't show, the board behind it went stale, and the GM on the clock didn't find out. During the draft a
+   sheet with nothing being edited in it lets the update through: the board behind it is redrawn and an open profile is
+   redrawn in place (its Draft / queue buttons follow whose turn it is). Editors (creating a wrestler) still hold updates. */
+function mpSheetSafe(){return !!(typeof S!=='undefined'&&S&&S.phase==='draft'&&!PS&&!ME&&!LQ&&!ED&&!PE&&!CE&&!PK&&!CF&&!QP&&!(typeof LIVE!=='undefined'&&LIVE))}
+function mpBusy(){return busy()&&!mpSheetSafe()}
+function mpSheetRefresh(){const m=$('#modal');if(!m||m.classList.contains('hidden')||!mpSheetSafe())return;
+ const id=window.PF_ID;if(!id||!m.querySelector('.pf-foot')||!S.w[id]||typeof showW!=='function')return;
+ const k=DDKEEP;DDKEEP=true;WD_BACK=WBACK;try{showW(id)}finally{DDKEEP=k}}
+/* you just went on the clock in the party-night draft: say so, even over a sheet (a league outside party night says "Your turn") */
+let DCT=null;
+function draftClockTell(){if(!partyOn()||!S||S.phase!=='draft'||!S.draft||onClock()!=='p'||!myTurn())return;const k=S.seed+'|'+(S.draft.supp?'s':'d')+'|'+(S.draft.ids||[]).length;if(DCT===k)return;DCT=k;
+ toast(`🟡 You're on the clock, ${S.gm}!`);try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}
 function mpBarRefresh(){try{const b=document.querySelector('#app main .mpbar');if(!b||typeof mpBanner!=='function')return;const t=document.createElement('template');t.innerHTML=mpBanner().trim();const n=t.content.firstElementChild;if(n&&n.outerHTML!==b.outerHTML)b.replaceWith(n)}catch(e){console.warn(e)}}
 /* the league in canonical form, minus this GM's own cards and plans and the bookkeeping */
 function mpSharedSig(c,me){const x=Object.assign({},c);delete x.nid;MP_OWN.forEach(k=>{if(isObj(x[k])){x[k]=Object.assign({},x[k]);delete x[k][me]}});
@@ -216,7 +230,7 @@ function mpOwnOnly(){if(!(partyOn()||simOn())||!LMP)return false;const b=mpBase(
  try{if(!MP_SH||MP_SH.str!==b.str||MP_SH.me!==me)MP_SH={str:b.str,me,sig:mpSharedSig(JSON.parse(b.str),me)};return mpSharedSig(canonState(),me)===MP_SH.sig}catch(e){return false}}
 /* a newer league arrived while an own-only edit waits to go out: take it, and put this GM's own card and plans back on top.
    Only when nobody else touched those (the week didn't air in between) — otherwise the save goes out now and merges as usual. */
-function mpOverlay(d){if(MPX||!mpT||!d||!d.state||busy()||!mpOwnOnly())return false;
+function mpOverlay(d){if(MPX||!mpT||!d||!d.state||mpBusy()||!mpOwnOnly())return false;
  try{const me=LMP.me,b=mpBase(),base=JSON.parse(b.str),rem=JSON.parse(d.state),mine=canonState();
   if(rem.week!==mine.week||rem.season!==mine.season||rem.phase!==mine.phase)return false;
   for(const k of MP_OWN)if(PJ((base[k]||{})[me])!==PJ((rem[k]||{})[me]))return false;
@@ -234,7 +248,7 @@ function partyAfterLoad(){if(!S.online.party){if(simOn()&&mpUnseen()){mpMarkSeen
 /* a newer league arrived while we were busy: apply it now if nothing is in the way */
 /* v238: a plain party-night notice (Locked in, the week is on) is not "busy": a league update behind it must still land,
    or the first GM to go live sits on "Got it" while the TV waits for them */
-function partyBusy(){if(!busy())return false;if(PS||ME||LQ||ED||PE||CE||PK||CF||QP)return true;const m=$('#modal');return !(m&&m.querySelector('.mp-ok'))}
+function partyBusy(){if(!mpBusy())return false;if(PS||ME||LQ||ED||PE||CE||PK||CF||QP)return true;const m=$('#modal');return !(m&&m.querySelector('.mp-ok'))}
 function partyCatchUp(){if(!MP_HELD||MPX||partyBusy())return;const d=MP_HELD;MP_HELD=null;if(typeof mpIncoming==='function')mpIncoming(d)}
 /* mpIncoming asks this first: should this new copy of the league wait? */
 function mpHoldIncoming(d){

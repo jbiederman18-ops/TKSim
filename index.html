@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v662';
+const APP_VERSION='v663';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -2883,7 +2883,7 @@ function draftView(){const d=S.draft;const oc=onClock();
  ${chips('ds',[['ovr','Overall'],['pop','Popularity'],['ring','In-ring'],['mic','Mic'],['sal','Salary']],ds)}
  <div class="mt">${flBar()}</div>
  <div class="cgrid mt">${pool.length?'':'<p class="muted">Nobody matches those filters.</p>'}${pool.map(w=>wcard(w,{info:[ds==='sal'?'':gridInfo(w,ds),dPrice(w)].filter(Boolean).join(' · ')})).join('')}</div>`}`}
-function pDraft(id){if(mpLocked())return;if(onClock()!=='p')return;const w=S.w[id];if(!w||w.cw||w.rookie)return;if(w&&!draftOk(w,'p'))return toast(`${w.name} doesn't fit under your cap — you need to save room for your remaining picks.`);draftPick(id,'p');closeModal();if(ON())mpDraftStep();render()}
+function pDraft(id){if(mpLocked())return;if(onClock()!=='p')return;const w=S.w[id];if(!w||w.cw||w.rookie)return;if(w.own){closeModal();render();return toast(`${w.name} was just taken by ${nameOf(w.own)}.`)}if(w&&!draftOk(w,'p'))return toast(`${w.name} doesn't fit under your cap — you need to save room for your remaining picks.`);draftPick(id,'p');closeModal();if(ON())mpDraftStep();render()}
 function autoPick(){if(mpLocked())return;if(onClock()!=='p')return;const c=draftChoice('p');if(c)pDraft(c.id)}
 function simDraft(){if(ON()){const o=S.online;o.auto=o.auto||{};
   /* in a league you can switch auto-draft on or off any time, not just when you're on the clock */
@@ -3769,7 +3769,7 @@ function mpIncoming(d){if(!d||!LMP||!S||!ON()||TV)return;if(d.state&&(d.rev||0)>
 }
  else{const before=JSON.stringify([S.names,S.online.show]);mpApplyNames(d.names,d.shows);if(JSON.stringify([S.names,S.online.show])!==before)changed=true}
  if(!changed)return;saveLocal();mpRemember();
- if(partyOn()&&typeof partyBusy==='function'?partyBusy():busy()){if(!MP_DEFER)MP_DEFER={wasMine};if(partyOn()&&partyLiveTurn()&&!LIVE)toast("🔴 You're live on the TV! Close this to start your show.");return} /* don't yank a screen out from under someone mid-edit — catch up when it closes */
+ if(partyOn()&&typeof partyBusy==='function'?partyBusy():typeof mpBusy==='function'?mpBusy():busy()){if(!MP_DEFER)MP_DEFER={wasMine};if(partyOn()&&partyLiveTurn()&&!LIVE)toast("🔴 You're live on the TV! Close this to start your show.");return} /* don't yank a screen out from under someone mid-edit — catch up when it closes */
  if(typeof mpRedraw==='function')mpRedraw(sig0);else render();
  if(partyOn()||simOn()){if(!partyAfterLoad()&&!wasMine&&myTurn()&&S.phase==='season')toast(`🔔 Week ${S.week} is open — book your show, ${S.gm}!`);return}
  if(!wasMine&&myTurn()){toast(`🔔 Your turn, ${S.gm}!`);if(S.phase!=='draft'&&mpUnseen()){mpMarkSeen();showResults()}}}
