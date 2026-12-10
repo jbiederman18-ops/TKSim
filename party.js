@@ -76,7 +76,7 @@ function partyAdvance(st,me){const keep=S,keepTab=typeof tab!=='undefined'?tab:n
    if(S.phase==='draft'){o.turn=onClock();if(o.turn!==was)msg=`Picks are in from the queue — you're on the clock in round ${S.draft.round}.`}
    else if(S.suppEnd){delete S.suppEnd;o.turn='p';msg='The WWE Supplemental Draft is complete — back to booking.'}else{o.booked={};o.order=bookingOrder();o.turn='p';msg='The draft is complete — time to book week 1!'}}
   if(!o.party){/* v126: booking at the same time — the last GM to lock in airs the week right here */
-   if(simOn()&&S.phase==='season'&&localSeats().every(k=>o.booked[k])){const wk=S.week;airShow();o.booked={};o.order=bookingOrder();o.turn='p';msg=`Week ${wk} results are in!`}
+   if(simOn()&&S.phase==='season'&&localSeats().every(k=>o.booked[k])){const wk=S.week;airShow();o.booked={};o.order=bookingOrder();o.turn='p';partyRvSet();msg=`Week ${wk} results are in!`}
    return {st:canonState(),msg}}
   /* everyone's locked in: the week airs, and the TV reveals each show when its GM taps (partyRvSet) */
   if(S.phase==='season'&&localSeats().every(k=>o.booked[k])){const wk=S.week;airShow();o.booked={};o.order=bookingOrder();delete o.live;delete o.lv;partyRvSet();msg=`Week ${wk} is on the TV!`}
@@ -210,7 +210,9 @@ function mpRedraw(sig0){if(sig0&&sig0===mpViewSig()){mpBarRefresh();return false
    sheet with nothing being edited in it lets the update through: the board behind it is redrawn and an open profile is
    redrawn in place (its Draft / queue buttons follow whose turn it is). Editors (creating a wrestler) still hold updates. */
 function mpSheetSafe(){return !!(typeof S!=='undefined'&&S&&S.phase==='draft'&&!PS&&!ME&&!LQ&&!ED&&!PE&&!CE&&!PK&&!CF&&!QP&&!(typeof LIVE!=='undefined'&&LIVE))}
-function mpBusy(){return busy()&&!mpSheetSafe()}
+/* v681: a plain notice ("Card locked in ✓") doesn't hold league updates either: the week's reveal replaces it */
+function mpNoticeOnly(){return !!(!PS&&!ME&&!LQ&&!ED&&!PE&&!CE&&!PK&&!CF&&!QP&&!(typeof LIVE!=='undefined'&&LIVE)&&$('#modal .mp-ok'))}
+function mpBusy(){return busy()&&!mpSheetSafe()&&!mpNoticeOnly()}
 function mpSheetRefresh(){const m=$('#modal');if(!m||m.classList.contains('hidden')||!mpSheetSafe())return;
  const id=window.PF_ID;if(!id||!m.querySelector('.pf-foot')||!S.w[id]||typeof showW!=='function')return;
  const k=DDKEEP;DDKEEP=true;WD_BACK=WBACK;try{showW(id)}finally{DDKEEP=k}}
@@ -243,7 +245,7 @@ function partyHeldLive(d){try{if(!partyOn()||!d||!d.state||!LMP)return;const st=
  if(!o.party||!rv||!L||rv.k!==(L.season||st.season)*100+L.week||(rv.seats||[]).find(s=>!(rv.go||{})[s])!==LMP.me)return;
  if(PHL===rv.k)return;PHL=rv.k;toast('📺 Your show is up on the TV! Close this to reveal it.')}catch(e){}}
 /* on party night, a phone that just got a new week's results asks whether to watch the TV or open its own */
-function partyAfterLoad(){if(!S.online.party){if(simOn()&&mpUnseen()){mpMarkSeen();showResults();return true}return false}if(S.phase==='draft')return false;
+function partyAfterLoad(){if(!S.online.party){if(simOn()&&mpUnseen()){mpMarkSeen();lgReveal();return true}return false}if(S.phase==='draft')return false;
  if(mpUnseen()){mpMarkSeen();if(!partyRvPrompt())partyResultsPrompt();return true}return partyRvPrompt()}
 /* a newer league arrived while we were busy: apply it now if nothing is in the way */
 /* v238: a plain party-night notice (Locked in, the week is on) is not "busy": a league update behind it must still land,
@@ -278,6 +280,61 @@ let RVP=null;
 function partyRvPrompt(){if(!partyRvMine()||(typeof LIVE!=='undefined'&&LIVE))return false;const k=LMP.code+'|'+partyRv().k;if(RVP===k)return false;RVP=k;
  const sh=(S.online.show||{}).p||showNames().p||'your show';
  openModal(`<i class="mp-ok" hidden></i><div class="h mhd">📺 Your show is up!</div><p>Tap when the TV calls your name and the room is ready: <b>${brName('p',sh)}</b>'s card turns over on the TV, segment by segment.</p><button class="btn live" onclick="partyRvGo()">Reveal my show ▸</button><button class="btn ghost" onclick="closeModal()">Give me a second</button>`);try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}return true}
+
+/* ===================== the online-league reveal, one show at a time (v681) =====================
+   An online league away from party night plays the whole night on every GM's own screen: the match card with every show,
+   segment by segment, like the party TV. Before each show turns over, every screen waits for that show's GM to tap Start your
+   reveal (online.rv.go, set when the week airs — the same order party night uses), so the league watches each reveal together.
+   A GM who's away can be started by anyone after LGRV_NUDGE. */
+const LGRV_NUDGE=20000;
+function lgRv(){const o=S&&S.online,rv=o&&!o.party&&o.rv,L=S&&S.last;return rv&&L&&Array.isArray(rv.seats)&&rv.k===(L.season||S.season)*100+L.week?rv:null}
+function lgRvNext(){const rv=lgRv();return rv?rv.seats.find(s=>!(rv.go||{})[s])||null:null}
+function lgRvMine(){return !!(LMP&&simOn()&&lgRvNext()===LMP.me)}
+function lgRvGo(seat){const rv=lgRv();if(!rv||!LMP)return;seat=seat||LMP.me;rv.go=rv.go||{};if(rv.go[seat])return;rv.go[seat]=Date.now();saveLocal();mpPush();mpBarRefresh()}
+let LGR=null;
+function lgRvOn(){return !!(LGR&&srOn()&&SRV&&SRV.lg===LGR)}
+/* the week's results on this screen: the reveal when the week has one, otherwise the results sheet */
+function lgReveal(){const L=S&&S.last,pr=L&&Array.isArray(L.pairs)&&L.pairs.length===1?L.pairs[0]:null;const rv=lgRv();
+ if(!pr||!rv||!tvTwOk(pr))return showResults();
+ const {o,nm}=tvTwPair(L,pr);const R=LGR={k:rv.k,pr};
+ openModal(srStageHtml(o,nm,true));SRV.lg=R;const v=document.getElementById('srv');if(v)v.classList.add('lgrv');
+ try{if(typeof pxApply==='function')pxApply(o)}catch(e){console.warn('ppv theme',e)}
+ lgRvRun(R);return true}
+async function lgRvRun(R){const live=()=>LGR===R&&lgRvOn(),wait=ms=>new Promise(r=>setTimeout(r,ms));
+ const ctl=()=>{const c=document.getElementById('sr-ctl');if(c)c.hidden=!!lgRvNext()};/* Skip only once every show has started */
+ ctl();await wait(900);
+ while(live()&&!SRV.done){const rd=SRV.rounds[SRV.i];ctl();
+  if(rd&&!rd.x&&!SRV.rounds.slice(0,SRV.i).some(r=>!r.x&&r.k===rd.k)){await lgRvWait(R,rd.k,live);if(!live())return;ctl()}
+  if(rd&&rd.main)await wait(900);if(!live())return;
+  try{await srPlay()}catch(e){}
+  if(!live()||SRV.done)break;await wait(SRV.rounds[SRV.i]&&SRV.rounds[SRV.i].main?2800:2100)}
+ if(LGR===R&&srOn())lgRvEnd()}
+/* the TV's ending has no buttons: put the results and a way back under it */
+function lgRvEnd(){const f=document.getElementById('tw-foot');if(!f||f.querySelector('.sr-btns'))return;
+ f.insertAdjacentHTML('beforeend',`<div class="sr-btns"><button class="btn" onclick="event.stopPropagation();showResults()">Full results ▸</button><button class="btn sec" onclick="event.stopPropagation();closeModal();go('home');if(S.crisis)setTimeout(openCrisis,250)">Continue</button></div>`)}
+function lgRvWait(R,k,live){return new Promise(res=>{const seat=tvRvSeat(R.pr,k);
+ const need=()=>{const rv=lgRv();return !!(seat&&rv&&rv.k===R.k&&(rv.seats||[]).includes(seat)&&!(rv.go||{})[seat])};
+ if(!need())return res();
+ try{if(typeof mcOn==='function')mcOn(k)}catch(e){}
+ const t0=Date.now(),el=document.createElement('div');el.className='lgrvw';el.id='lgrvw';el.setAttribute('role','status');el.onclick=e=>e.stopPropagation();
+ let told=false;
+ const draw=()=>{const mine=seat===LMP.me,nmS=esc(nameOf(localKey(seat))),late=Date.now()-t0>LGRV_NUDGE;
+  const h=mine?`<span><b>Your show is up!</b><small>Everyone's watching — start it when you're ready.</small></span><button class="btn live" onclick="lgRvGo()">Start your reveal ▸</button>`
+   :`<span>Waiting for <b>${nmS}</b> to start their reveal…</span>${late?`<button class="mini" onclick="lgRvGo('${seat}')">Start it for ${nmS}</button>`:''}`;
+  if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}
+  if(mine&&!told){told=true;if(window.SFX&&SFX.play)try{SFX.play('confirm')}catch(e){}try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}};
+ draw();const v=document.getElementById('srv');document.getElementById('lgrvw')?.remove();if(v)v.appendChild(el);
+ const done=()=>{clearInterval(iv);el.remove();res()};
+ const iv=setInterval(()=>{if(!live()||!need())return done();draw()},300)})}
+/* the banner: someone's reveal is waiting (yours, or the league's) and the reveal isn't open on this screen */
+function lgRvBar(){if(!lgRv()||lgRvOn())return '';const n=lgRvNext();if(!n)return '';
+ return n===LMP.me?`<div class="mpbar on">🎬 <span><b>Your show is up!</b> Everyone's waiting on your reveal · <a href="#" onclick="lgReveal();return false" style="color:var(--gold2)">Start your reveal</a></span></div>`
+  :`<div class="mpbar">🎬 <span>The week ${S.last.week} reveal is on — up now: <b>${esc(nameOf(localKey(n)))}</b> · <a href="#" onclick="lgReveal();return false" style="color:var(--gold2)">Watch</a></span></div>`}
+(function(){const c=document.createElement('style');c.textContent=`
+.srv.lgrv{cursor:default}
+.lgrvw{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:12px 14px;background:var(--panel,#16161c);border:2px solid var(--gold,#e8b923)}
+.lgrvw span{display:flex;flex-direction:column;gap:2px}.lgrvw small{opacity:.75;font-size:12px}
+.lgrvw .btn{width:auto;margin:0;flex:0 0 auto}.lgrvw .mini{flex:0 0 auto}`;document.head.appendChild(c)})();
 
 /* ===================== party night on a phone ===================== */
 function partyMyTurn(){const o=S.online||{};if(S.phase==='rookies')return !(o.rk&&o.rk.p);if(S.phase==='draft')return onClock()==='p';if(S.phase==='season')return !(o.booked&&o.booked.p)||partyRvMine();return true}
