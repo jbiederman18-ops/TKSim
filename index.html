@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v675';
+const APP_VERSION='v676';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -554,16 +554,16 @@ const FIRST_M=['Jaxon','Rico','Dante','Colt','Mateo','Kai','Axel','Tristan','Van
 
 /* ===================== PROMOS ===================== */
 const PT={
-callout:{n:'Callout',b:'req',absent:true,d:'Grab the mic and call someone out by name. They aren\'t there to answer, so it\'s all on the one talking. Lay down a challenge and the match can get made.'},
-battle:{n:'Promo Battle',b:'req',d:'Two wrestlers face to face, trading shots on the mic. Both mics count, and it stirs up more heat than any other talking segment.'},
-openc:{n:'Open Challenge',b:'no',d:'Take on all comers. Someone from your roster at their level answers live: a new rivalry starts, and their match is promised for next week.'},
-attack:{n:'Sneak Attack',b:'req',d:'Ambush a rival. The most heat of any segment, and it counts as physical contact in a feud.'},
-interview:{n:'Sit-Down Interview',b:'opt',d:'A quiet one-on-one. Lifts morale more than any other segment and sharpens mic skills fastest — the fix for an unhappy wrestler.'},
-contract:{n:'Contract Signing',b:'req',d:'Make the match official. These rarely end peacefully — great before a PPV.'},
-rally:{n:'Faction Rally',b:'opt',d:'Show strength with an ally. Put the bigger star first and their star power rubs off on the other; the group gains chemistry.'},
-champ:{n:'Championship Celebration',b:'opt',champ:true,d:'A champion celebrates the title. When it lands the belt gains prestige. Add a challenger and they crash the party to start a title feud.'},
-turn:{n:'Heel / Face Turn',b:'opt',turn:true,d:'A guaranteed turn when it airs. Add a second wrestler to turn on them (or save them) for big heat. Your choices decide how well it lands.'},
-vignette:{n:'Backstage Vignette',b:'opt',team:true,d:'A pre-taped piece to get a wrestler, or a team, over. Low risk: a missed choice barely hurts. Wrestlers at popularity 60 or below gain extra popularity. Add a partner and the pair builds chemistry.'}};
+callout:{n:'Callout',b:'req',absent:true,s:'Call out a rival who isn\'t there. It\'s all on the talker\'s mic.',d:'Grab the mic and call someone out by name. They aren\'t there to answer, so it\'s all on the one talking. Lay down a challenge and the match can get made.'},
+battle:{n:'Promo Battle',b:'req',s:'Two talkers face to face. Both mics count, for the most heat of any talking promo.',d:'Two wrestlers face to face, trading shots on the mic. Both mics count, and it stirs up more heat than any other talking segment.'},
+openc:{n:'Open Challenge',b:'no',s:'Take on all comers. Someone at their level answers, a rivalry starts and next week\'s match is set.',d:'Take on all comers. Someone from your roster at their level answers live: a new rivalry starts, and their match is promised for next week.'},
+attack:{n:'Sneak Attack',b:'req',s:'Ambush a rival. The most heat of any segment, and it counts as contact in a feud.',d:'Ambush a rival. The most heat of any segment, and it counts as physical contact in a feud.'},
+interview:{n:'Sit-Down Interview',b:'opt',s:'A quiet one-on-one. The biggest morale lift and the fastest mic growth.',d:'A quiet one-on-one. Lifts morale more than any other segment and sharpens mic skills fastest — the fix for an unhappy wrestler.'},
+contract:{n:'Contract Signing',b:'req',s:'Make the match official. It goes on your next PPV card.',d:'Make the match official. These rarely end peacefully — great before a PPV.'},
+rally:{n:'Faction Rally',b:'opt',s:'Show strength with an ally. Put the bigger star first and it rubs off on the other.',d:'Show strength with an ally. Put the bigger star first and their star power rubs off on the other; the group gains chemistry.'},
+champ:{n:'Championship Celebration',b:'opt',champ:true,s:'The champion celebrates. Land it and the belt gains prestige; a challenger starts a title feud.',d:'A champion celebrates the title. When it lands the belt gains prestige. Add a challenger and they crash the party to start a title feud.'},
+turn:{n:'Heel / Face Turn',b:'opt',turn:true,s:'A guaranteed heel or face turn. Add a second wrestler to turn on, or save, for big heat.',d:'A guaranteed turn when it airs. Add a second wrestler to turn on them (or save them) for big heat. Your choices decide how well it lands.'},
+vignette:{n:'Backstage Vignette',b:'opt',team:true,s:'A low-risk pre-taped piece that gets a lesser-known wrestler, or a team, over.',d:'A pre-taped piece to get a wrestler, or a team, over. Low risk: a missed choice barely hurts. Wrestlers at popularity 60 or below gain extra popularity. Add a partner and the pair builds chemistry.'}};
 /* v142: each promo type has its own job, so the picker is a real choice (see applyPromo). Thresholds for those jobs: */
 const PJOB={und:60,rub:8,low:50};
 /* a short, qualitative "why this one" for the promo editor — no numbers, in keeping with tells-not-math */
