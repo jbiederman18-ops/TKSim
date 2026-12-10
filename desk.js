@@ -232,39 +232,55 @@ const st2=document.createElement('style');st2.id='deskcss2';st2.textContent=css2
    ===================================================================================================================== */
 const css3=`
 @media ${MQ}{
- /* one row per segment */
- body:not(.tv) main.t-book .tcs .tcin.dkrow{position:relative;display:grid;grid-template-columns:220px minmax(260px,auto) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:22px;row-gap:6px;align-items:start;padding:11px 92px 12px 16px}
- body:not(.tv) main.t-book .dkrow>.tchd{grid-column:1;grid-row:1}
- body:not(.tv) main.t-book .dkrow>.tchd .tcdet{position:absolute;top:11px;right:16px}
- body:not(.tv) main.t-book .dkrow>.tchd .tcbk{position:absolute;top:50%;right:16px;transform:translateY(-50%)}
+ /* one row per segment: the head across the top, then what it is · the cards · how it reads */
+ body:not(.tv) main.t-book .tcs .tcin.dkrow{display:grid;grid-template-columns:220px auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:28px;row-gap:6px;align-items:center;padding:14px 20px 14px 18px}
+ body:not(.tv) main.t-book .dkrow>.tchd{grid-column:1/-1;grid-row:1;flex-wrap:nowrap}
+ body:not(.tv) main.t-book .dkrow>.tchd .tctl{order:0;flex:none;flex-basis:auto;flex-wrap:nowrap}
+ body:not(.tv) main.t-book .dkrow>.tchd .tcdet{padding:0;background:none;box-shadow:none;clip-path:none;font-size:12px;color:var(--mut);text-decoration:underline;text-underline-offset:3px}
+ body:not(.tv) main.t-book .dkrow>.tchd .tcdet:hover{color:var(--gold);filter:none}
  body:not(.tv) main.t-book .dkrow>.dka{grid-column:1;grid-row:2;min-width:0}
- body:not(.tv) main.t-book .dkrow>.tcmat,body:not(.tv) main.t-book .dkrow>.dkc{grid-row:1/span 2;align-self:center}
- body:not(.tv) main.t-book .tcs .dkrow .tcside .tkc{--w:72px}body:not(.tv) main.t-book .tcs .dkrow .tcdrop{width:72px}body:not(.tv) main.t-book .tcs .dkrow .tcmat.many .tkc{--w:60px}body:not(.tv) main.t-book .tcs .dkrow .tcmat.many .tcdrop{width:60px}
- body:not(.tv) main.t-book .tcs .dkrow .tcwin{min-height:22px}
- /* trios and 8-man tags: how it reads drops under the cards */
- body:not(.tv) main.t-book .dkrow:has(>.tcmat.many .tcside>.tkc:nth-child(3)){grid-template-rows:auto 1fr auto}
- body:not(.tv) main.t-book .dkrow>.tcmat.many:has(.tcside>.tkc:nth-child(3))~.dkc{grid-column:2/-1;grid-row:3;margin-top:4px}
- body:not(.tv) main.t-book .dkrow>.tcmat.many:has(.tcside>.tkc:nth-child(3))~.dkc .tcpl{grid-template-columns:repeat(4,minmax(0,1fr))}
- /* a narrow card column (the roster and the panel both showing on a laptop): how it reads drops under the cards */
+ body:not(.tv) main.t-book .dkrow>.tcmat{grid-column:2;grid-row:2;margin:0;justify-content:flex-start;gap:10px;row-gap:10px}
+ body:not(.tv) main.t-book .dkrow>.dkc{grid-column:3;grid-row:2;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;border-left:1px solid var(--line);padding-left:24px}
+ body:not(.tv) main.t-book .dkrow>.dkc>:not(:first-child){margin-top:8px}
+ /* the cards, big enough to read */
+ body:not(.tv) main.t-book .tcs .dkrow .tcside .tkc{--w:104px}body:not(.tv) main.t-book .tcs .dkrow .tcdrop{width:104px}body:not(.tv) main.t-book .tcs .dkrow .tcdrop.mini{width:36px}
+ body:not(.tv) main.t-book .tcs .dkrow .tcmat.many .tkc{--w:72px}body:not(.tv) main.t-book .tcs .dkrow .tcmat.many .tcdrop{width:72px}
+ body:not(.tv) main.t-book .tcs .dkrow .tcvs{font-size:22px;margin:0 4px}
+ body:not(.tv) main.t-book .tcs .dkrow .tcsg{gap:4px}
+ body:not(.tv) main.t-book .tcs .dkrow .tcwin{min-height:20px;font-size:10.5px}
+ /* what it is: the match type big, who wins under it, then stipulation · finish · run-in as links */
+ body:not(.tv) main.t-book .dkrow>.dka .tcsum{margin:0;font-size:14px}
+ body:not(.tv) main.t-book .dkrow>.dka .tcsum b{display:block;margin-bottom:4px;font:800 italic 20px/1.05 'BC','Barlow Condensed',sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#fff}
+ body:not(.tv) main.t-book .dkrow>.dka .tcmods{display:flex;flex-wrap:wrap;gap:2px 0;margin-top:10px}
+ body:not(.tv) main.t-book .dkrow>.dka .tcmods .tcm{background:none;clip-path:none;padding:2px 0;font:600 12.5px/1.3 'Barlow',sans-serif;letter-spacing:0;text-transform:none;color:#cfc9bc;text-decoration:underline dotted rgba(255,255,255,.25);text-underline-offset:3px}
+ body:not(.tv) main.t-book .dkrow>.dka .tcmods .tcm.q{color:var(--mut)}
+ body:not(.tv) main.t-book .dkrow>.dka .tcmods .tcm.g{background:none;color:var(--gold)}
+ body:not(.tv) main.t-book .dkrow>.dka .tcmods .tcm:hover{color:var(--gold);filter:none}
+ body:not(.tv) main.t-book .dkrow>.dka .tcmods .tcm:not(:last-child):after{content:'·';display:inline-block;margin:0 8px;color:#55524c;text-decoration:none}
+ /* how it reads: the four lines on the row itself, no box */
+ body:not(.tv) main.t-book .dkrow>.dkc .tcpl{margin:0;padding:0;background:none;box-shadow:none;grid-template-columns:1fr;gap:7px;max-width:260px}
+ body:not(.tv) main.t-book .dkrow>.dkc .tcpl>span{flex-direction:row;align-items:center;justify-content:space-between;font-size:13px;color:#a9a397}
+ body:not(.tv) main.t-book .dkrow>.dkc .tcpl .tcpc{max-width:none}
+ /* a promo: its type and what it does */
+ body:not(.tv) main.t-book .dkrow .dkpt b{display:block;margin-bottom:6px;font:800 italic 15px/1.1 'BC','Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--gold)}
+ body:not(.tv) main.t-book .dkrow .dkpt span{display:block;max-width:420px;font-size:13.5px;line-height:1.4;color:#cfc9bc}
+ /* trios, 8-man tags and fields: how it reads goes under the cards, across the width */
+ body:not(.tv) main.t-book .dkrow:has(>.tcmat.fld),body:not(.tv) main.t-book .dkrow:has(>.tcmat.many .tcside>.tkc:nth-child(3)){grid-template-rows:auto auto auto}
+ body:not(.tv) main.t-book .dkrow>.tcmat.fld{grid-column:2/-1}
+ body:not(.tv) main.t-book .dkrow>.tcmat.fld~.dkc,body:not(.tv) main.t-book .dkrow>.tcmat.many:has(.tcside>.tkc:nth-child(3))~.dkc{grid-column:2/-1;grid-row:3;border-left:0;padding-left:0;margin-top:6px}
+ body:not(.tv) main.t-book .dkrow>.tcmat.fld~.dkc .tcpl,body:not(.tv) main.t-book .dkrow>.tcmat.many:has(.tcside>.tkc:nth-child(3))~.dkc .tcpl{grid-template-columns:repeat(4,minmax(0,1fr));max-width:none;gap:7px 24px}
+ body:not(.tv) main.t-book .dkrow>.tcmat.fld~.dkc .tcpl>span,body:not(.tv) main.t-book .dkrow>.tcmat.many:has(.tcside>.tkc:nth-child(3))~.dkc .tcpl>span{justify-content:flex-start;gap:12px}
+ /* a narrow card column (the roster and the pick sheet both open on a laptop): how it reads goes under the cards */
  body:not(.tv) main.t-book .tcs:has(>.dkrow){container-type:inline-size}
  @container (max-width:900px){
-  body:not(.tv) main.t-book .tcs .tcin.dkrow{grid-template-columns:190px minmax(0,1fr);grid-template-rows:auto 1fr auto;padding-right:16px}
-  body:not(.tv) main.t-book .tcs .dkrow>.tchd{padding-right:76px}
-  body:not(.tv) main.t-book .tcs .dkrow>.tcmat{grid-column:2;grid-row:2;align-self:start}
-  body:not(.tv) main.t-book .tcs .dkrow>.dkc{grid-column:1/-1;grid-row:3;margin-top:4px}
-  body:not(.tv) main.t-book .tcs .dkrow>.dkc .tcpl{grid-template-columns:repeat(4,minmax(0,1fr))}
-  body:not(.tv) main.t-book .tcs .dkrow:has(>.tcmat.fld)>.tcmat{grid-column:2}
+  body:not(.tv) main.t-book .tcs .tcin.dkrow{grid-template-columns:190px minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:22px}
+  body:not(.tv) main.t-book .tcs .dkrow>.tcmat{grid-column:2}
+  body:not(.tv) main.t-book .tcs .dkrow>.dkc{grid-column:1/-1;grid-row:3;border-left:0;padding-left:0;margin-top:6px}
+  body:not(.tv) main.t-book .tcs .dkrow>.dkc .tcpl{grid-template-columns:repeat(4,minmax(0,1fr));max-width:none;gap:7px 20px}
+  body:not(.tv) main.t-book .tcs .dkrow>.dkc .tcpl>span{justify-content:flex-start;gap:10px}
+  body:not(.tv) main.t-book .tcs .dkrow>.dkc:has(>.dkpt){grid-column:1;grid-row:2;margin-top:0}
+  body:not(.tv) main.t-book .tcs .dkrow .tcside .tkc{--w:88px}body:not(.tv) main.t-book .tcs .dkrow .tcdrop{width:88px}
  }
- body:not(.tv) main.t-book .dkrow>.dka .tcsum{margin:0}
- body:not(.tv) main.t-book .dkrow>.dka .tcmods{margin-top:8px;gap:4px}
- body:not(.tv) main.t-book .dkrow>.tcmat{grid-column:2;margin:0;justify-content:flex-start;row-gap:10px}
- body:not(.tv) main.t-book .dkrow>.dkc{grid-column:3;min-width:0}
- body:not(.tv) main.t-book .dkrow>.dkc .tcpl{margin-top:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 14px}
- body:not(.tv) main.t-book .dkrow>.dkc>:not(:first-child){margin-top:8px}
- /* a Rumble, ladder or gauntlet field needs the width */
- body:not(.tv) main.t-book .dkrow:has(>.tcmat.fld){grid-template-rows:auto auto auto}
- body:not(.tv) main.t-book .dkrow>.tcmat.fld{grid-column:2/-1;grid-row:1/span 2}
- body:not(.tv) main.t-book .dkrow:has(>.tcmat.fld)>.dkc{grid-column:2/-1;grid-row:3}
  /* Go live lives in the header; the panel keeps the card's status */
  body:not(.tv) main.t-book.dk2>.dkba .lvdock .btn.live{display:none}
  body:not(.tv) main.t-book.dk2>.dkba .lvdock{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#141417;box-shadow:inset 0 0 0 1px var(--line)}
