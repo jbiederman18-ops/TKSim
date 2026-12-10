@@ -133,10 +133,11 @@ The tour is written for someone who has never seen the game, its history or its 
 
 ## Party night / online leagues
 `node tools/party/party-sim.cjs` plays a 3-GM party night (three phones + a TV in headless Chromium) against an in-memory
-fake Firestore with network latency; `SCEN=./disturb.cjs`, `./room.cjs`, `./reload.cjs` test redraws, save races and TV lag
+fake Firestore with network latency; `SCEN=./disturb.cjs`, `./room.cjs`, `./reload.cjs` test redraws, save races and TV lag, and `DRAFT=manual SCEN=./draft.cjs` / `./profile.cjs` the draft
 (see the top of `party-sim.cjs`). Run it after any change to league sync, party.js, or anything that redraws or opens a sheet
 on its own. Since v662 a league update redraws a phone only if `mpViewSig` changed (redraws it causes set `RENDER_BG`, so
-nothing auto-opens), and own-card edits wait `MP_OWN_WAIT` before saving (party.js "quiet league updates").
+nothing auto-opens), and own-card edits wait `MP_OWN_WAIT` before saving (party.js "quiet league updates"). Since v663 a plain sheet doesn't hold league updates during the draft (`mpSheetSafe`/`mpBusy`); an open profile is redrawn in place (`PF_ID`).
+Since v665 party night has no live shows: `partyAdvance` airs the week once every seat is booked and `partyRvSet` writes `S.online.rv` (the seats in reveal order, `go` stamps); the TV's `tvRvWait` holds each show's reveal until that GM taps Reveal my show (`partyRvGo`), or the TV is clicked / Enter pressed. `SCEN=./reveal.cjs` (the default) tests it. The live-feed machinery (`partyFeed`, `tvLive`) is still used by Solo TV.
 
 ## Balance sweeps
 `python3 tools/balance-sweep.py --compare <older-commit>` plays full seasons headlessly and prints show ratings, nights and seasons won, fans, money, popularity spread, morale, injuries and errors side by side (~1 min; older commits are fetched automatically). Run it after any change to ratings, fans, money, popularity, stamina, the card or Suggest the rest. Only print the summary lines you need.
