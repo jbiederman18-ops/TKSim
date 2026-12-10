@@ -55,7 +55,7 @@ module.exports = async ({ P, st, log, sleep, stats }) => {
       log('  waiting for', gmName[who], '· Start your reveal shown to', asked.map(k => gmName[k]).join(',') || 'nobody', '· the others name', gmName[who] + ':', named.length === names.length - 1 ? 'yes' : named.map(k => gmName[k]).join(','));
       if (asked.length !== 1 || asked[0] !== who) fail('Start your reveal went to', asked, 'not', who);
       if (vs.some(v => v.skip)) fail('Skip is offered while a show is still waiting');
-      if (process.env.SHOT && w === 0) { const other = names.find(k => k !== who); await P[who].screenshot({ path: `${process.env.SHOT}/rv-${seats.indexOf(seat)}-mine.png` }); await P[other].screenshot({ path: `${process.env.SHOT}/rv-${seats.indexOf(seat)}-wait.png` }) }
+      if (process.env.SHOT && w === 0) { for (const k of names) await P[k].evaluate(() => { if (typeof TUT !== 'undefined' && TUT) tutEnd(false) }); const other = names.find(k => k !== who); await P[who].screenshot({ path: `${process.env.SHOT}/rv-${seats.indexOf(seat)}-mine.png` }); await P[other].screenshot({ path: `${process.env.SHOT}/rv-${seats.indexOf(seat)}-wait.png` }) }
       let tapper = who;
       if (afk) { log('   ', gmName[who], 'is away — waiting for the nudge');
         const other = names.find(k => k !== who); for (let i = 0; i < 120; i++) { if ((await view(P[other])).forThem) break; await sleep(250) }
