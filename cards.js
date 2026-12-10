@@ -969,10 +969,13 @@ html.tcards .tkc{--w:92px;position:relative;flex:none;width:var(--w);aspect-rati
 .tcdrop{flex:none;width:76px;aspect-ratio:3/4;border:2px dashed #3d3e46;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;font:800 italic 12px/1.1 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);transition:border-color .15s,background .15s,color .15s}
 .tcdrop.mini{width:36px;aspect-ratio:auto;font-size:18px}.tcdrop.live{border-color:var(--gold);color:var(--gold);background:rgba(242,193,78,.06);animation:tcpulse 1.1s ease-in-out infinite}.tcdrop.over{background:rgba(242,193,78,.22);border-style:solid}
 @keyframes tcpulse{50%{background:rgba(242,193,78,.15)}}
-.tcs .tcmods{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-/* v641: the quality read — right under the wrestlers, in a box of its own, each part with what's carrying it */
+.tcs .tcmods{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 0;margin-top:12px}
+/* v689: stipulation · finish · run-in read as links on the row itself (the desktop booking desk's look), a dot between each */
+.tcs .tcm{padding:3px 0;background:none;font:600 13.5px/1.3 'Barlow',sans-serif;letter-spacing:0;text-transform:none;color:#cfc9bc;text-decoration:underline dotted rgba(255,255,255,.3);text-underline-offset:3px}.tcs .tcm.g{color:var(--gold)}.tcs .tcm.q{color:var(--mut)}
+.tcs .tcmods .tcm+.tcm::before{content:'·';display:inline-block;margin:0 9px;color:#55524c;text-decoration:none}
+/* v641: the quality read — right under the wrestlers, straight on the row (v689: no box), each part with what's carrying it */
 .tcmeat .fg-beef .fgi{width:14px;height:14px;margin:-2px 4px 0 0;vertical-align:middle}
-.tcs .tcpl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px;margin-top:12px;padding:10px 11px;background:#0c0c0e;box-shadow:inset 0 0 0 1px var(--line);font:800 italic 13px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#e9e9ea}.tcs .tcpl>span{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;white-space:nowrap}.tcs .tcpl>span>.pipm{margin-top:auto;display:flex;width:100%;max-width:68px}.tcs .tcpl>span>.pipm i{flex:1 1 0;min-width:0}.tcs .tcpl .pipm i{width:12px;height:7px;transition:none}
+.tcs .tcpl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px;margin-top:14px;font:800 italic 13px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#a9a397}.tcs .tcpl>span{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;white-space:nowrap}.tcs .tcpl>span>.pipm{margin-top:auto;display:flex;width:100%;max-width:68px}.tcs .tcpl>span>.pipm i{flex:1 1 0;min-width:0}.tcs .tcpl .pipm i{width:12px;height:7px;transition:none}
 .tcs .tcpl .tcpc{grid-column:1/-1;display:block;white-space:normal;margin-top:-2px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--gold2);letter-spacing:.04em}
 button.tcm{border:0;margin:0;cursor:pointer;color:inherit;touch-action:manipulation}
 .tctabs{gap:0;padding-bottom:12px}
@@ -984,7 +987,7 @@ button.tcm{border:0;margin:0;cursor:pointer;color:inherit;touch-action:manipulat
 .tcgx.tcpt{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.tcgx.tcpt .tx .txd{font-size:12px;line-height:1.3;margin-top:4px}
 .tcnote{grid-column:1/-1;font-size:12px;line-height:1.4}
 .tcnote .chip{margin:0}
-.tcgrid .tkc.pickd{outline:3px solid var(--gold);outline-offset:3px}.tcm{font:800 italic 12px/1 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px 3px 12px;background:#1d1e23;clip-path:var(--slant)}.tcm.g{background:var(--gold);color:#111}.tcm.q{color:var(--mut)}
+.tcgrid .tkc.pickd{outline:3px solid var(--gold);outline-offset:3px}
 .tcrord.tclock .tcs{cursor:default}
 /* the hand */
 .tcdock{position:sticky;bottom:var(--navh,72px);z-index:5;margin:10px -16px 0;padding:14px 0 8px;background:linear-gradient(180deg,rgba(9,9,10,0),var(--bg,#09090a) 14px)}
