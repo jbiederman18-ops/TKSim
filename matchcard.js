@@ -43,11 +43,8 @@ function mcTheme(o,b){if(b.brand==='x')return MC_TV.dream;const nm=mcShow(o,b);
 const mcVars=t=>`--mc-bg:${t.bg};--mc-bg2:${t.bg2};--mc-row:${t.row};--mc-row2:${t.row2};--mc-rule:${t.rule};--mc-a:${t.a};--mc-b:${t.b};--mc-ink:${t.ink};--mc-edge:${t.edge}`;
 /* names the way a poster prints them: the first name small over the last name */
 function mcName(w){const p=String(w.name).trim().split(/\s+/);const last=p.pop();return `${p.length?`<small>${esc(p.join(' '))}</small>`:''}<b${last.length>10?' class="l3"':last.length>7?' class="l2"':''}>${esc(last)}</b>`}
-/* the wrestler standing in the banner, the way a fight poster cuts them out: the kept cut-out (one JPEG, picture over its
-   see-through mask, drawn with a luminance mask) where there is one, otherwise the card photo fading into the banner */
-const MC_MASK=typeof CSS!=='undefined'&&CSS.supports&&CSS.supports('mask-mode','luminance');
-function mcFig(w){const ck=MC_MASK&&typeof cutOf==='function'?cutOf(w):null;const u=ck&&(typeof photoSrc==='function'?photoSrc(ck):IMG[ck]);
- return u?`<span class="mcfg co" style="--cut:url('${u}')"></span>`:`<span class="mcfg">${typeof portrait==='function'?portrait(w):''}</span>`}
+/* the wrestler standing in the banner: everyone's card photo, fading into the banner around them */
+function mcFig(w){return `<span class="mcfg">${typeof portrait==='function'?portrait(w):''}</span>`}
 function mcSide(c,dir){const w=S.w[c.id];if(!w)return '';const t=typeof titlesOf==='function'?titlesOf(c.id)[0]:null;
  return `<div class="mcsd ${dir}${c.r?' r'+c.r:''}"><span class="mcph">${mcFig(w)}<i class="mcwin">WIN</i></span><span class="mcnm">${t?`<em class="mcch">${esc(t.n)}</em>`:''}${mcName(w)}${c.info?`<span class="mcpt">${esc(c.info)}</span>`:''}</span></div>`}
 /* the crowds this segment moved and by how much: only the ones that changed, biggest first, then the segment's total */
@@ -59,18 +56,17 @@ function mcFans(o,it){const s=it.s,tot=qhFd(o,it),g=s.fg;let chips='';
  return `<div class="mcfx">${chips||'<span class="mcc nil">No crowd moved</span>'}<span class="mctot ${tot>0?'good':tot<0?'bad':''}">${lo?`<span class="twfi">${lo}</span>`:''}${qhFmt(tot)}</span></div>`}
 function mcNote(s){const ns=s.notes||[];const ev=typeof arcEvOf==='function'?ns.map(arcEvOf).filter(Boolean):[];const lead=ns.find(n=>!(typeof arcEvOf==='function'&&arcEvOf(n)));
  return lead||ev.length?`<div class="mcnote">${lead?`<div class="twnote">${esc(lead)}</div>`:''}${ev.map(arcEvHtml).join('')}</div>`:''}
-function mcRow(o,b,bi,si,wm){const s=b.segs[si],n=b.segs.length,main=n>1&&si===n-1,cs=srPick(s);const it={s,b,bi,si};
+function mcRow(o,b,bi,si){const s=b.segs[si],n=b.segs.length,main=n>1&&si===n-1,cs=srPick(s);const it={s,b,bi,si};
  const kind=String(s.sub||'').split(' · ').pop()||'';const vs=s.wi==null||s.wi<0?'&amp;':'vs';
  const mid=`<div class="mcmid">${kind?`<span class="mck">${esc(kind)}</span>`:''}${cs&&cs.length>1?`<i class="mcvs">${vs}</i>`:''}<span class="mcst">${SR_GHOST}</span></div>`;
  const face=cs&&cs.length?(cs.length>1?mcSide(cs[0],'l')+mid+mcSide(cs[1],'r'):`<div class="mcone">${mcSide(cs[0],'l')}${mid}</div>`):`<div class="mctx"><span>${esc(s.txt)}</span>${mid}</div>`;
- return `<div class="mcr${main?' me':''}" id="srw-${bi}-${si}" data-k="${bi}-${si}"><div class="mcbk"><span class="mcwm" aria-hidden="true">${wm}</span><b>${main?'Main event':'Segment '+(si+1)}</b>${main?SR_DRUM:''}</div>
+ return `<div class="mcr${main?' me':''}" id="srw-${bi}-${si}" data-k="${bi}-${si}"><div class="mcbk"><i class="mcsil l"></i><i class="mcsil r"></i><span class="mcno" aria-hidden="true">${String(si+1).padStart(2,'0')}</span><b>${main?'Main event':'Segment '+(si+1)}</b>${main?SR_DRUM:''}</div>
  <div class="mcfr${cs&&cs.length>1?'':' solo'}">${face}</div>${mcFans(o,it)}${mcNote(s)}</div>`}
 /* one poster: the show's name, its banners top (main event) to bottom (opener), the night's fans */
 function mcPoster(o,k,i){const bi=o.blocks.findIndex(b=>b.brand===k);if(bi<0)return '';const b=o.blocks[bi],t=mcTheme(o,b),nm=mcWho(o,b);
  const sub=k==='x'?`Week ${o.week}`:`${esc(o.ppv?o.title:srNm(k))} · Week ${o.week}`;
- const wm=Array(6).fill(esc(mcShow(o,b))).join('<i>·</i>');
- const rows=b.segs.map((s,si)=>mcRow(o,b,bi,si,wm)).reverse().join('');
- return `<div class="mcp${i?'':' on'}" data-k="${k}" style="${mcVars(t)}"><div class="mch"><div class="mclogo" style="--n:${Math.max(6,nm.length)}">${esc(nm)}</div><div class="mcsub">${sub}</div></div>
+ const rows=b.segs.map((s,si)=>mcRow(o,b,bi,si)).reverse().join('');
+ return `<div class="mcp${i?'':' on'}" data-k="${k}" style="${mcVars(t)}"><div class="mch" data-nm="${esc(mcShow(o,b))}"><div class="mclogo" style="--n:${Math.max(6,nm.length)}">${esc(nm)}</div><div class="mcsub">${sub}</div></div>
  <div class="mcrows">${rows||'<div class="muted center">Nothing aired.</div>'}</div>
  ${k==='x'?'':`<div class="mcft" id="srs-${k}"><span class="mcfl">Fans tonight</span><b>+0</b><em class="mcto"></em></div>`}</div>`}
 function mcHtml(R){const o=R.o;const ks=R.ks.filter(k=>o.blocks.some(b=>b.brand===k));if(o.blocks.some(b=>b.brand==='x'))ks.push('x');R.mck=ks;mcFitSoon();
@@ -123,14 +119,23 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 #modal.mcfill .sr-ctl .mini{background:rgba(0,0,0,.35)}
 @media (max-width:699px){#modal.mcfill .mcwrap:not(.fold){margin-left:-16px;margin-right:-16px;max-width:none}}
 .srv.mcard .twpair[hidden]{display:none}
-.mcp{display:none;position:relative;--mc-tex:radial-gradient(130% 260px at 50% 0,color-mix(in srgb,var(--mc-b) 24%,transparent),transparent 75%),repeating-linear-gradient(90deg,transparent 0 38px,color-mix(in srgb,var(--mc-a) 5%,transparent) 38px 39px);
- background:var(--mc-tex),linear-gradient(180deg,var(--mc-bg2) 0,var(--mc-bg) 200px,var(--mc-bg) 100%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mc-rule) 35%,transparent);color:#fff;overflow:hidden}
+.mcp{display:none;position:relative;--mc-tex:linear-gradient(180deg,color-mix(in srgb,var(--mc-bg2) 90%,var(--mc-b)) 0,transparent 150px);
+ background:var(--mc-tex),linear-gradient(180deg,var(--mc-bg2) 0,var(--mc-bg) 220px,var(--mc-bg) calc(100% - 160px),var(--mc-bg2) 100%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mc-rule) 35%,transparent);color:#fff;overflow:hidden}
 /* the poster's lettering: heavy, upright, condensed */
 .mcp{--mc-f:'BCU','BC','Barlow Condensed',Impact,sans-serif}
 .mcp.on{display:block}
 .mcp.in{animation:mcIn .45s cubic-bezier(.2,.9,.3,1)}
 @keyframes mcIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.mch{position:relative;padding:16px 12px 12px;text-align:center}
+/* the poster's print: a halftone dot screen top and bottom, a split bar in the show's two colours along the top edge */
+.mcp>*{position:relative;z-index:1}
+.mcp::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(circle,color-mix(in srgb,var(--mc-a) 30%,transparent) 1.1px,transparent 1.7px) 0 0/7px 7px;
+ -webkit-mask:linear-gradient(180deg,#000 0,transparent 170px,transparent calc(100% - 150px),#000 100%);mask:linear-gradient(180deg,#000 0,transparent 170px,transparent calc(100% - 150px),#000 100%)}
+.mch::after{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--mc-b) 0 50%,var(--mc-a) 50% 100%)}
+.mch{position:relative;padding:20px 12px 14px;text-align:center;overflow:hidden}
+/* the show's name again, huge and outlined, behind the logo */
+.mch::before{content:attr(data-nm);position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);font:800 118px/1 var(--mc-f);text-transform:uppercase;letter-spacing:-.01em;white-space:nowrap;
+ color:transparent;-webkit-text-stroke:1.5px color-mix(in srgb,var(--mc-a) 22%,transparent);pointer-events:none}
+.mclogo,.mcsub{position:relative}
 .mclogo{display:inline-block;max-width:100%;font:900 italic min(44px,calc(640px / var(--n)))/.9 'BC',Impact,sans-serif;text-transform:uppercase;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 .08em .04em;
  background:var(--mc-ink);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 var(--mc-edge)) drop-shadow(0 -1px 0 var(--mc-edge))}
 .mcsub{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;font:800 11px/1 var(--mc-f);letter-spacing:.22em;text-transform:uppercase;color:#fff}
@@ -143,13 +148,26 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
  background:linear-gradient(90deg,color-mix(in srgb,var(--mc-rule) 45%,transparent),var(--mc-rule) 18%,color-mix(in srgb,var(--mc-rule) 45%,#fff) 50%,var(--mc-rule) 82%,color-mix(in srgb,var(--mc-rule) 45%,transparent))}
 .mcr:last-child::after{top:auto;bottom:0}
 /* face down: the show's name running across the banner */
-.mcbk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;overflow:hidden;background:var(--mc-row2);z-index:2;transition:opacity .25s .2s}
-.mcwm{position:absolute;left:-30px;right:-30px;top:50%;margin-top:-.5em;font:800 15px/1 var(--mc-f);letter-spacing:.3em;text-transform:uppercase;white-space:nowrap;color:color-mix(in srgb,var(--mc-a) 16%,transparent)}
-.mcwm i{font-style:normal;margin:0 .6em}
-.mcbk b{position:relative;font:800 13px/1 var(--mc-f);letter-spacing:.22em;text-transform:uppercase;color:color-mix(in srgb,var(--mc-a) 60%,transparent);padding:5px 12px;background:var(--mc-row2);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mc-a) 30%,transparent)}
-.mcr.me .mcbk b{font-size:17px;color:var(--mc-a);box-shadow:inset 0 0 0 2px var(--mc-a)}
-.mcbk .twdrum{position:relative;display:none;color:var(--mc-a);background:var(--mc-row2);padding:4px 6px}.mcr.drum .mcbk .twdrum{display:inline-flex}
-.mcr.cur:not(.up) .mcbk{background:color-mix(in srgb,var(--mc-row) 70%,#000);box-shadow:inset 0 0 0 2px var(--mc-a)}
+/* face down: a match still to be announced — two mystery silhouettes where the wrestlers will stand, the banner's number
+   huge and outlined behind its label, on a dot screen that clears toward the middle */
+.mcbk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;overflow:hidden;z-index:2;transition:opacity .25s .2s;
+ background:radial-gradient(42% 90% at 50% 50%,var(--mc-row2) 30%,transparent 100%),radial-gradient(circle,color-mix(in srgb,var(--mc-b) 26%,transparent) 1px,transparent 1.6px) 0 0/6px 6px,var(--mc-row2)}
+.mcsil{position:absolute;top:5px;left:0;width:var(--fw);aspect-ratio:3/4;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--mc-b) 42%,#000) 0,color-mix(in srgb,var(--mc-b) 18%,#000) 75%);
+ -webkit-mask:var(--mc-sil) 50% 0/100% 100% no-repeat;mask:var(--mc-sil) 50% 0/100% 100% no-repeat;transition:background .3s}
+.mcsil.r{left:auto;right:0}
+.mcr{--mc-sil:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 160'%3E%3Ccircle cx='60' cy='50' r='23'/%3E%3Cpath d='M6 160C6 110 28 86 60 84C92 86 114 110 114 160Z'/%3E%3C/svg%3E")}
+.mcno{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:800 calc(var(--lh) * 1.15)/1 var(--mc-f);letter-spacing:-.02em;color:transparent;
+ -webkit-text-stroke:1.5px color-mix(in srgb,var(--mc-a) 26%,transparent);pointer-events:none}
+.mcbk b{position:relative;font:800 13px/1 var(--mc-f);letter-spacing:.2em;text-transform:uppercase;color:#fff;padding:6px 12px 5px;background:color-mix(in srgb,var(--mc-b) 24%,#000);box-shadow:inset 0 0 0 1.5px var(--mc-b)}
+.mcr.me .mcbk b{font-size:18px;padding:7px 16px 6px;color:#111;background:var(--mc-a);box-shadow:none}
+.mcr.me .mcsil{background:linear-gradient(180deg,color-mix(in srgb,var(--mc-a) 40%,#000) 0,color-mix(in srgb,var(--mc-a) 14%,#000) 75%)}
+.mcbk .twdrum{position:relative;display:none;color:var(--mc-a);background:#000;padding:4px 6px}.mcr.drum .mcbk .twdrum{display:inline-flex}
+/* next up: the label lights, the silhouettes step forward */
+.mcr.cur:not(.up) .mcbk{box-shadow:inset 0 0 0 2px var(--mc-a)}
+.mcr.cur:not(.up) .mcbk b{color:#111;background:var(--mc-a);box-shadow:none}
+.mcr.cur:not(.up) .mcsil{background:linear-gradient(180deg,color-mix(in srgb,var(--mc-a) 55%,#000) 0,color-mix(in srgb,var(--mc-a) 20%,#000) 75%)}
+.mcr.cur:not(.up) .mcno{-webkit-text-stroke-color:color-mix(in srgb,var(--mc-a) 45%,transparent)}
 .mcr.up .mcbk{opacity:0;pointer-events:none}
 .mcr.up:not(.now) .mcfr{animation:mcFlip .5s cubic-bezier(.25,.9,.35,1) both;transform-origin:50% 50%;backface-visibility:hidden}
 @keyframes mcFlip{from{transform:rotateX(-92deg);opacity:.3}to{transform:none;opacity:1}}
@@ -165,9 +183,7 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mcsd.r{flex-direction:row-reverse;text-align:right;padding-left:0;padding-right:calc(var(--fw) * .72)}
 .mcph{position:absolute;top:0;bottom:0;left:0;width:var(--fw);overflow:hidden;pointer-events:none}
 .mcsd.r .mcph{left:auto;right:0}
-.mcfg{position:absolute;left:0;right:0;top:5px;aspect-ratio:3/4}
-.mcfg.co{background:var(--cut) 50% 0/100% 200% no-repeat;-webkit-mask:var(--cut) 50% 100%/100% 200% no-repeat;mask:var(--cut) 50% 100%/100% 200% no-repeat luminance}
-.mcfg:not(.co){top:0;bottom:0;aspect-ratio:auto;-webkit-mask:radial-gradient(70% 85% at 50% 30%,#000 50%,transparent 100%);mask:radial-gradient(70% 85% at 50% 30%,#000 50%,transparent 100%)}
+.mcfg{position:absolute;left:0;right:0;top:0;bottom:0;-webkit-mask:radial-gradient(70% 85% at 50% 30%,#000 50%,transparent 100%);mask:radial-gradient(70% 85% at 50% 30%,#000 50%,transparent 100%)}
 .mcfg img,.mcfg svg{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 10%}
 .mcwin{position:absolute;left:0;right:0;bottom:0;width:max-content;margin:0 auto;padding:2px 8px 1px;font:800 11px/1.3 var(--mc-f);letter-spacing:.16em;text-align:center;color:#111;background:var(--mc-a);transform:translateY(110%);transition:transform .3s;z-index:1}
 .mcr.dn .mcsd.rw .mcwin{transform:none}
@@ -227,6 +243,9 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mcwrap.fold .mch{padding:9px 8px 2px}
 .mcwrap.fold .mclogo{font-size:min(26px,calc(300px / var(--n)))}
 .mcwrap.fold .mcsub{margin-top:4px;font-size:9px;letter-spacing:.14em}
+.mcwrap.fold .mcsub::before,.mcwrap.fold .mcsub::after{display:none}
+.mcwrap.fold .mcp::before{opacity:.5}
+.mcwrap.fold .mch::before{font-size:64px}
 .mcwrap.fold .mcft{flex-direction:column;align-items:center;gap:3px;padding:6px 8px 9px;background:none}
 .mcwrap.fold .mcfl{font-size:10px;letter-spacing:.14em;color:rgba(255,255,255,.7)}
 .mcwrap.fold .mcto{display:none}

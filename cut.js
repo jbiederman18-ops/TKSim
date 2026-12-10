@@ -57,8 +57,6 @@ async function unpackCut(c){const im=await imgOf(c.replace(/;tk=[a-z0-9]+/,''));
  const o=canvas(cw,ch);o.getContext('2d').putImageData(top,0,0);drop(t);return o}
 const wKey=k=>k&&!/^(cut|belt):/.test(k);
 const hasCut=id=>!!IMG[id]&&cutTk(IMG['cut:'+id])===tkOf(IMG[id]);
-/* the kept cut-out of the photo this wrestler's card shows (its IMG key), for the reveal's match card (matchcard.js) */
-window.cutOf=w=>{const k=typeof phKey==='function'?phKey(w):null;return k&&hasCut(k)?'cut:'+k:null};
 /* before every photo save: file the new cut-outs with their card photos, drop the ones whose photo changed */
 function cutSync(){try{for(const id in PEND){if(IMG[id]===PEND[id].from){IMG['cut:'+id]=PEND[id].cut;delete PEND[id]}}
  const ks=Object.keys(PEND);if(ks.length>40)ks.slice(0,ks.length-40).forEach(k=>delete PEND[k]);
