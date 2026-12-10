@@ -85,6 +85,7 @@ const SND={
  picked:t=>{noise(t,.08,'lowpass',1800,1,.5);thud(t,110,.18,.5);osc(t+.04,N.G5,.25,'triangle',.12);osc(t+.1,N.C6,.35,'triangle',.1)},
  draft:t=>{knock(t,1);knock(t+.13,.85);bell(t+.42,1560,.16,.9)},
  draftB:t=>{noise(t,.45,'bandpass',500,1.5,.16,.35,3500);osc(t+.42,N.E5,.5,'triangle',.13);osc(t+.42,N.E5*2,.35,'sine',.05);osc(t+.62,N.A5,.9,'triangle',.13);osc(t+.62,N.A5*2,.5,'sine',.05)},
+ ovstar:(t,i)=>{const f=[1046.5,1174.66,1318.51,1567.98,1760,2093,2349.32,2637.02][i||0]||2093;osc(t,f,.5,'triangle',.14);osc(t,f*1.5,.4,'sine',.05)},
  star:(t,i)=>{const f=[N.C5,N.D5,N.E5,N.G5,N.A5][i||0];osc(t,f,.35,'triangle',.16);osc(t,f*2,.22,'sine',.06)},
  roundwin:t=>{crowd(t,1.8,.42,.12);chord(t+.05,[N.E5,N.G5,N.C6],.45,'triangle',.11,.05)},
  overtop:t=>{noise(t,.55,'bandpass',2200,1.4,.32,.05,250);thud(t+.5,48,.6,.75);noise(t+.5,.25,'lowpass',400,1,.35)},

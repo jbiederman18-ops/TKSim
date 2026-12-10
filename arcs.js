@@ -956,12 +956,12 @@ function aPromoDist(p){const A=aW(p.a),B=p.b?aW(p.b):null;if(!SCENES[p.type])ret
  const dist=new Map();
  /* v650: with interactive promos off (PS_ON), a promo rolls no calls — the same steady rating as plainPromo */
  if(!window.PS_ON){sc.forEach(({w:wt,pr,h})=>{let heat=0;for(let i=0;i<beats;i++){const q=i&&face?Math.max(.1,pr-QP_ANS):pr;heat+=QP_HEAT*h*(q+.3*(1-q))}
-   const v=base+Math.min(mbStoryCap(false),fh);const st=clamp(Math.round(v*4)/4,.5,5);dist.set(st,(dist.get(st)||0)+wt)});return [...dist]}
+   const v=base+fh;const st=clamp(Math.round(v*4)/4,.5,5);dist.set(st,(dist.get(st)||0)+wt)});return [...dist]}
  sc.forEach(({w:wt,pr,h})=>{let runs=[{w:wt,score:0,heat:0,miss:0}];
   for(let i=0;i<beats;i++){const q=i&&face?Math.max(.1,pr-QP_ANS):pr,sw=swingOf(q);const n=[];runs.forEach(r=>{
     n.push({w:r.w*q,score:r.score+QP_SC*sw.w/.35,heat:r.heat+QP_HEAT*h,miss:r.miss});
     n.push({w:r.w*(1-q),score:r.score-QP_SC*sw.l/.35,heat:r.heat+QP_HEAT*h*.3,miss:r.miss+1})});runs=n}
-  runs.forEach(r=>{const score=r.score+(p.type==='vignette'?r.miss*.6:0);let v=base+score*.35+Math.min(mbStoryCap(false),fh+Math.min(.75,Math.max(0,r.heat)/40));const st=clamp(Math.round(v*4)/4,.5,5);dist.set(st,(dist.get(st)||0)+r.w)})});
+  runs.forEach(r=>{const score=r.score+(p.type==='vignette'?r.miss*.6:0);let v=base+score*.35+fh+Math.min(.75,Math.max(0,r.heat)/40);const st=clamp(Math.round(v*4)/4,.5,5);dist.set(st,(dist.get(st)||0)+r.w)})});
  return [...dist]}
 const aAtLeast=(dist,x)=>dist.reduce((t,d)=>t+(d[0]>=x-1e-9?d[1]:0),0);
 /* the same fixed rolls every time, so a match's odds don't wobble between screens */
