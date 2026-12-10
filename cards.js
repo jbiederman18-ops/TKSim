@@ -240,7 +240,7 @@ function play(i,id,tg,force){if(locked())return;const sl=card()[i];const w=W_(id
  if(sl.k==='promo'){const k=PT[m.type]&&PT[m.type].b==='no'?'a':tg&&tg.t==='b'?'b':!m.a?'a':'b';const other=k==='a'?m.b:m.a;
   if(other&&promoPairBooked(other,id,i))return toast(`${w.name} and ${W_(other).name} already share a promo tonight.`);
   m[k]=id;if(k==='a'&&PT[m.type]&&PT[m.type].champ&&!isChamp(id))m.type='callout';
-  commit(i,m);TC.sel=null;TC.confirm=null;TC.mode=m.b&&!TC.pts[i]?'x':'w';buzz();TC.dealt=1;if(PHOLD){PHOLD=2;return}render();land(i,id);return}
+  commit(i,m);TC.sel=null;TC.confirm=null;TC.mode=m.a&&!TC.pts[i]?'x':'w';buzz();TC.dealt=1;if(PHOLD){PHOLD=2;return}render();land(i,id);return}
  if(fullIn('p',i).has(id))return toast(`${w.name} can't take another match tonight — ${DD_MAX} is the limit.`);
  if(card().some(o=>o.k==='xo'&&o.d&&o.d.a===id))return toast(`${w.name} is already in the dream match tonight.`);
  if(!force&&usedIn('p',i).has(id)){TC.confirm={i,id,tg};TC.sel=null;render();return}
@@ -275,12 +275,12 @@ function buzz(){try{localStorage.setItem('tksim_tchint',hintN()+1)}catch(e){}try
 /* extras: stipulations, titles, the pin, promo segments */
 function extras(i,kind){const sl=card()[i];const m=cur(i);const out=[];const ppv=ppvNow();
  if(sl.k==='promo'){const A=W_(m.a),B=m.b&&W_(m.b);
-  /* the Promo type tab: every kind of promo, how many it takes, why it suits these two, and what it does */
-  Object.entries(PT).forEach(([k,t])=>{const noCh=t.champ&&A&&!isChamp(A.id);const fit=A&&!noCh?promoFit(k,A,B):'';
+  /* the Promo type tab: every kind of promo, how many it takes and what it does — never which one suits these two (the player works that out) */
+  Object.entries(PT).forEach(([k,t])=>{const noCh=t.champ&&A&&!isChamp(A.id);
    const cast=t.b==='req'?'Two wrestlers':t.b==='no'?'One wrestler':'One or two';
    const one=t.s||(t.d.match(/^.*?[.!?](?=\s|$)/)||[t.d])[0];/* the tile's one-line blurb (PT.s); the HOWTO has the rest */
-   out.push({x:`p:${k}`,k:fit?`${cast} · Good fit`:cast,n:t.n,d:noCh?`Only for a champion. ${one}`:fit?`${fit.replace(/^\S+\s/,'')} ${one}`:one,fit:!!fit,dis:noCh,on:m.type===k})});
-  return out.sort((a,b)=>(b.on-a.on)||(a.dis-b.dis)||(b.fit-a.fit))}
+   out.push({x:`p:${k}`,k:cast,n:t.n,d:noCh?`Only for a champion. ${one}`:one,dis:noCh,on:m.type===k})});
+  return out.sort((a,b)=>(b.on-a.on)||(a.dis-b.dis))}
  if(!sl.d)return out;const d=sl.d;
  /* v323: titles have their own tab (kind 't'); the Stipulation tab is only stipulations */
  if(kind==='t')return titleTiles(d);
@@ -636,7 +636,7 @@ function sheetPick(id){const i=TC.act;if(i==null||locked())return;const before=J
 function afterPick(i,before){if(JSON.stringify(cur(i))===before)return false;TC.tg=null;TC.f='fit';const sl=card()[i];const m=cur(i);
  const pDone=sl.k==='promo'&&(PT[m.type]&&PT[m.type].b==='no'||m.b&&TC.pts[i]);
  const more=roV(sl)?false:sl.k==='promo'?!pDone:TC.sh[i]?!!defTarget(i,m):!sl.d&&!!defTarget(i,m);
- if(more){TC.mode=sl.k==='promo'&&m.b?'x':'w';TC.open=true;TC.dealt=1;render();center(i)}else{TC.open=false;keepPlace(i,render)}return true}
+ if(more){TC.mode=sl.k==='promo'&&m.a&&!TC.pts[i]?'x':'w';/* the first name on the mic turns the sheet to Promo type; a type that needs a second wrestler turns it back */TC.open=true;TC.dealt=1;render();center(i)}else{TC.open=false;keepPlace(i,render)}return true}
 window.tcMode=function(k){TC.mode=k;TC.sel=null;TC.dealt=1;paint();const sb=document.getElementById('tcsb');if(sb)sb.scrollTop=0};
 /* v298: the tags under a booked match open the sheet straight to that tab */
 window.tcAt=function(i,k){if(locked())return tcAct(i);const sl=card()[i];if(!sl||!editOk(sl)||!sl.d)return tcAct(i);TC.act=i;TC.sel=null;TC.confirm=null;TC.tg=null;TC.rep=null;TC.f='fit';if(!roV(sl)&&!TC.sh[i])TC.sh[i]=shapeOf(i,cur(i));TC.mode=k;TC.open=true;TC.dealt=1;render();center(i)};
