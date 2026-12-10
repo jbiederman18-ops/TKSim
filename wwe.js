@@ -202,6 +202,8 @@ const SPK={
  mitb:{n:'Money in the Bank',i:'💼',type:'mitb',g:'M',size:6,min:4,week:MITB_WEEK},
  mitbw:{n:"Women's Money in the Bank",i:'💼',type:'mitb',g:'F',size:5,min:3,week:MITB_WEEK}};
 const isSp=m=>!!m&&(m.type==='rumble'||m.type==='mitb');
+/* a field booked with fewer than this many entrants doesn't go on (an injury on the night can take it one lower) */
+const spMin=m=>Math.max(2,((m&&SPK[m.sp])||{min:3}).min);
 const spName=m=>m&&m.sp&&SPK[m.sp]?SPK[m.sp].n:m&&MT[m.type]?MT[m.type].n:'';
 function spKeysFor(week){return Object.keys(SPK).filter(k=>SPK[k].week===week)}
 /* the brand's entrants: healthy wrestlers of the division who aren't world champions (or already holding a briefcase).
@@ -213,10 +215,22 @@ function spOwed(b){const l=[];if(b==='p'||ON())(typeof duePromises==='function'?
  else{const shots=(S.aiShot&&S.aiShot.week===S.week?[S.aiShot]:[]).concat(spShotsFor(b));if(S.week===ALLIN_WEEK)for(const k in TOURS){const t=tourState(b,k);if(t.shot)shots.push({a:t.shot,title:t.stitle||TOURS[k].prize})}
   shots.forEach(x=>{const t=S.titles[x.title];if(t&&t.holders[0])l.push([x.a,t.holders[0]])})}
  return new Set(l.filter(p=>p.every(id=>{const w=S.w[id];return w&&w.own===b&&!w.inj})).flat())}
+/* who can enter field k for brand b: the division, healthy, not a world champion (or a briefcase holder, for a ladder match) */
+function spCan(b,k,w){const D=SPK[k];if(!D||!w||w.own!==b||w.inj)return false;const any=D.g==='X';if(!any&&w.g!==D.g)return false;
+ if((any?WORLD_T.M.concat(WORLD_T.F):WORLD_T[D.g]).some(id=>S.titles[id]&&S.titles[id].holders[0]===w.id))return false;
+ return !(D.type==='mitb'&&S.mitb&&S.mitb[w.id])}
+function spPool(b,k,used,owed){return ownList(b).filter(w=>spCan(b,k,w)&&!used.has(w.id)&&!(owed&&owed.has(w.id)))
+  .sort((x,y)=>(y.pop*.6+y.ring*.4)-(x.pop*.6+x.ring*.4))}
+/* your own card: the field goes on empty and you pick the entrants (Suggest the rest can top it up) */
+function spEmpty(k){const D=SPK[k];return {type:D.type,stip:D.type==='mitb'?'ladder':'std',sides:[],winner:0,title:'',fin:'clean',sp:k}}
+function spEmptyDue(b){if(!S||S.phase!=='season'||!PPVS[S.week])return [];return spKeysFor(S.week).filter(k=>spPool(b,k,new Set()).length>=SPK[k].min).map(spEmpty)}
+/* top up a field to full size with the best free entrants (Suggest the rest) */
+function spTopUp(b,m,used){const D=m&&SPK[m.sp];if(!D)return;const have=new Set(m.sides.flat());const l=spPool(b,m.sp,new Set([...used,...have]),spOwed(b));
+ while(m.sides.length<D.size&&l.length){const w=l.shift();m.sides.push([w.id]);used.add(w.id)}
+ if(m.winner>=m.sides.length)m.winner=0}
 function spMatch(b,k,used){const D=SPK[k];if(!D)return null;const owed=spOwed(b);
- const any=D.g==='X';const champs=new Set((any?WORLD_T.M.concat(WORLD_T.F):WORLD_T[D.g]).map(id=>S.titles[id]).filter(t=>t&&t.holders.length).map(t=>t.holders[0]));
- const pool=ownList(b).filter(w=>(any||w.g===D.g)&&!w.inj&&!used.has(w.id)&&!owed.has(w.id)&&!champs.has(w.id)&&!(D.type==='mitb'&&S.mitb&&S.mitb[w.id]))
-  .sort((x,y)=>(y.pop*.6+y.ring*.4)-(x.pop*.6+x.ring*.4));
+ const any=D.g==='X';
+ const pool=spPool(b,k,used,owed);
  const n=Math.min(D.size,pool.length);if(n<D.min)return null;
  const hot=w=>ownList(b).some(o=>o.id!==w.id&&!o.inj&&!used.has(o.id)&&heatOf(w.id,o.id)>=30);
  /* the mixed field: each division's two biggest names headline, then enough of each to reach D.each, then the best of the rest */
