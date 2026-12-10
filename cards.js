@@ -436,8 +436,13 @@ function slotHtml(i){const c=card(),sl=c[i];if(xoV(sl))return xoHtml(i);let act=
  const tl=tellFor(i);const pl=!promo&&d&&!empty?tcPipLine(d,curShow()):'';
  return `<div class="tcs ${act?'act':''} ${main?'me':''} ${opt?'opt':''}" data-tcs="${i}" data-dp="slot:${i}">
  <div class="tcnum" data-dg="slot:${i}" title="Hold and drag to move it">${i+1}</div>
- <div class="tcin"><div class="tchd"><span class="tclb">${esc(slotLab(i))}${tr&&TOURS[d.tour.k]?` · ${TOURS[d.tour.k].i} ${esc(TOURS[d.tour.k].n)} ${esc(d.tour.lab)}`:fl&&d.sp&&SPK[d.sp]?` · ${SPK[d.sp].i} ${esc(SPK[d.sp].n)}`:fl&&d.type==='gauntlet'?' · 🎰 Casino Gauntlet':op?' · 🎤 Open challenge':''}${d&&d.stip==='bng'?' · Blood &amp; Guts':''}</span>${tl?`<span class="tctl">${tl}</span>`:empty&&!live?`<span class="tcbk">${opt?'Add':'Book it'}</span>`:''}${!empty?`<button class="tcdet" onclick="event.stopPropagation();segDetails(${i})">Why?</button>`:''}</div>
- ${sum}${mat?`<div class="tcmat${many?' many':''}${fld?' fld':''}">${mat}</div>`:''}${pl}${mods?`<div class="tcmods">${mods}</div>`:''}</div></div>`}
+ <div class="tcin${dkRow()?' dkrow':''}"><div class="tchd"><span class="tclb">${esc(slotLab(i))}${tr&&TOURS[d.tour.k]?` · ${TOURS[d.tour.k].i} ${esc(TOURS[d.tour.k].n)} ${esc(d.tour.lab)}`:fl&&d.sp&&SPK[d.sp]?` · ${SPK[d.sp].i} ${esc(SPK[d.sp].n)}`:fl&&d.type==='gauntlet'?' · 🎰 Casino Gauntlet':op?' · 🎤 Open challenge':''}${d&&d.stip==='bng'?' · Blood &amp; Guts':''}</span>${tl?`<span class="tctl">${tl}</span>`:empty&&!live?`<span class="tcbk">${opt?'Add':'Book it'}</span>`:''}${!empty?`<button class="tcdet" onclick="event.stopPropagation();segDetails(${i})">Why?</button>`:''}</div>
+ ${dkRow()?dkSlot(sum,mat,many,fld,pl,mods,promo&&m.a&&PT[m.type]?PT[m.type]:null):`${sum}${mat?`<div class="tcmat${many?' many':''}${fld?' fld':''}">${mat}</div>`:''}${pl}${mods?`<div class="tcmods">${mods}</div>`:''}`}</div></div>`}
+/* v686: on a computer each segment is one row — what it is on the left, the cards in the middle, how it reads on the right
+   (desk.js lays it out). The head stays first in .tcin, so the left column gets the rest of it. */
+function dkRow(){return typeof deskOn==='function'&&deskOn()}
+function dkSlot(sum,mat,many,fld,pl,mods,pt){sum=String(sum||'').replace('</b> · ','</b>');/* a promo shows its type and what it does on the right */if(pt){mods='';pl=`<div class="dkpt"><b>${esc(pt.n)}</b><span>${esc(pt.s)}</span></div>`}
+ return `${sum||mods?`<div class="dka">${sum}${mods?`<div class="tcmods">${mods}</div>`:''}</div>`:''}${mat?`<div class="tcmat${many?' many':''}${fld?' fld':''}">${mat}</div>`:''}${pl?`<div class="dkc">${pl}</div>`:''}`}
 /* the pick sheet (v280): tap a space on the table and the best cards for it slide up; tap one to place it */
 function sheetTitle(i,m,tg){const sl=card()[i];const promo=sl.k==='promo';const L=slotLab(i);
  if(sl.k==='xo')return [L,(tg&&tg.t)==='b'?`${m.a&&W_(m.a)?ln(W_(m.a)):'Yours'} vs… (from ${nameOf('ai')})`:'Your wrestler'];
@@ -571,6 +576,20 @@ function tcGo(i,ids){try{if(!on()||locked()||!S||S.phase!=='season')return false
  sheetAt(i);for(const id of ids){if(idsOf(i).includes(id))continue;TC.tg=null;sheetPick(id);if(TC.confirm)break}
  if(!TC.open&&!TC.confirm)render();return true}catch(e){console.warn('tcGo',e);return false}}
 window.tcGo=tcGo;
+/* v686: a wrestler dropped on the card from the desktop roster column (desk.js) — the same rules as dropping a card from
+   the hand: on a wrestler to take their place, on a + space to fill it, on a segment for its next open space. A plain
+   drop onto a segment leaves the pick sheet as it was. */
+window.tcDropW=function(el,id){try{if(!on()||locked()||!S||S.phase!=='season'||!el||!W_(id))return false;
+ const c=el.closest('.tcs [data-tcon]');if(c){const j=+c.dataset.tcon;if(!tableOk(card()[j])){toast(`${slotLab(j)} is a special match — click it to book it.`);return true}if(c.dataset.tcw!==id)replaceWith(j,c.dataset.tcw,id);return true}
+ const d=el.closest('.tcdrop');if(d&&!d.classList.contains('ghost')){const tg=JSON.parse(d.dataset.tct);const j=tg.s;delete tg.s;if(TC.act!==j){TC.act=j;TC.mode='w'}play(j,id,tg);return true}
+ const s=el.closest('.tcs');if(!s)return false;const j=+s.dataset.tcs;const sl=card()[j];if(!sl||!editOk(sl))return false;
+ if(!tableOk(sl)){toast(`${slotLab(j)} is a special match — click it to book it.`);return true}
+ if(TC.act!==j){TC.act=j;TC.mode='w';TC.tg=null;TC.rep=null;TC.sel=null;TC.confirm=null;if(TC.open)TC.dealt=1}
+ if(sl.k==='match'&&usedIn('p',j).has(id)&&!idsOf(j).includes(id))TC.open=true;/* the "already wrestling tonight" question is asked in the sheet */
+ if(sl.k==='promo'&&!idsOf(j).length)TC.open=true;/* a promo's first talker opens Promo type */
+ const m=cur(j);const df=defTarget(j,m);if(df){play(j,id,df);return true}
+ if(targets(j,m).length){TC.open=true;TC.sel=id;render();toast('Drop it on + to add a partner or a third.');return true}
+ toast(`${slotLab(j)} is full — drop on someone to swap them.`);return true}catch(e){console.warn('tcDropW',e);return false}};
 {const oMW=window.openMatchWith,oPW=window.openPromoWith,oFB=window.feudBook,oBB=window.bngBook;
  if(oMW)window.openMatchWith=function(i,id){const w=S&&S.w[id];if(!w||w.inj)return;if(fullIn('p',i).has(id))return toast(`${w.name} can't take another match tonight.`);return tcGo(i,[id])||oMW.apply(this,arguments)};
  if(oPW)window.openPromoWith=function(i,id){return tcGo(i,[id])||oPW.apply(this,arguments)};
