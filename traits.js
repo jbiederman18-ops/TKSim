@@ -170,7 +170,7 @@ function trDesc(t,w){const T=TRAITS[t];if(!T)return '';const g=T.g;if(!g)return 
 window.trDesc=trDesc;
 function trLine(w){const s=w.tr.length+1,seed=w.id+s;const pk=l=>l[Math.abs([...seed].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,0))%l.length];
  return pk([`I've been putting in the work and the crowd's noticed. I'm ready to add something new. Which way do you want me to go?`,
-  `Bigger crowds, bigger stage. I've got a few ideas for what I bring next — you're the boss, you pick.`,
+  `I'm pretty sure I've mastered my craft. What more do you need from me?`,
   `I'm not the same wrestler I was when I got here. Tell me what you need from me and I'll make it mine.`])}
 function trChoiceBtns(w,fn){const o=trOptions(w,w.tr.length+1);const K='ABC';
  return o.map((t,i)=>{const T=TRAITS[t];const g=T.g;const own=g&&fgOf(w).includes(g);

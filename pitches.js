@@ -53,8 +53,8 @@ const PITCHES={
   try:{d:x=>`They turn now. Give them ${PITCH_LEN-1} segments at ${PSTAR(3)}+ in ${PITCH_LEN} weeks and it sticks with a popularity boost. If not, they quietly turn back — no whiplash.`,
    start:x=>{pTurn(x.A,true);return {goal:'seg',need:2,min:3,txt:`${PITCH_LEN-1} segments at ${PSTAR(3)}+`,prevT:x.prevT}}},
   go:{d:x=>`They turn for good, starting tonight. They're thrilled — but the crowd might not buy it right away (better odds with a good talker).`,
-   fx:x=>{pTurn(x.A,false);mor(x.A,12);if(Math.random()<.35+x.A.mic/200){popx(x.A,5);return `${x.A.name} is now a ${x.A.al==='f'?'face':'heel'} — and the fans are all in (+5 popularity).`}popx(x.A,-4);return `${x.A.name} is now a ${x.A.al==='f'?'face':'heel'}. The crowd isn't sure yet (−4 popularity), but ${x.A.name} is fired up.`}},
-  ok:t=>{const A=pOwn(t.a);popx(A,4);mor(A,10);return `🔄 The turn clicked: ${A.name} is a ${A.al==='f'?'face':'heel'} for good (+4 popularity).`},
+   fx:x=>{pTurn(x.A,false);mor(x.A,12);if(Math.random()<.35+x.A.mic/200){popx(x.A,2);return `${x.A.name} is now a ${x.A.al==='f'?'face':'heel'} — and the fans are all in (+2 popularity).`}popx(x.A,-2);return `${x.A.name} is now a ${x.A.al==='f'?'face':'heel'}. The crowd isn't sure yet (−2 popularity), but ${x.A.name} is fired up.`}},
+  ok:t=>{const A=pOwn(t.a);popx(A,1.5);mor(A,10);return `🔄 The turn clicked: ${A.name} is a ${A.al==='f'?'face':'heel'} for good (+1½ popularity).`},
   fail:t=>{const A=pOwn(t.a);if(A.al===t.al){A.al=A.al==='f'?'h':'f';A.turnW=t.prevT}mor(A,-4);return `🔄 The turn didn't get a real chance — ${A.name} quietly goes back to being a ${A.al==='f'?'face':'heel'}.`},
   no:3},
  /* v425: never offered now — traits open with popularity and get picked at the office door (traits.js); kept so a trial already running still settles */
@@ -76,13 +76,13 @@ const PITCHES={
    const gs=GIMMICKS.filter(g=>!g.old&&!used.has(g.k)&&g.g===w.g);if(!gs.length)return null;return {a:w.id,gim:pick(gs).k}},
   text:x=>{const g=pGim(x.gim);return [`${esc(x.A.name)} bursts into your office with a sketchbook. "Hear me out: from now on, I'm <b>${esc(g.n)}</b>." ${esc(g.bio)}`]},
   head:x=>`${x.A.name} has a wild new character idea`,
-  try:{d:x=>`They debut the character for ${PITCH_LEN} weeks. Two segments at ${PSTAR(2.5)}+ and it's a hit. If it flops, you quietly drop it (a small popularity hit).`,
-   start:x=>{x.A.gim=x.gim;return {goal:'seg',need:2,min:2.5,gim:x.gim,txt:`2 segments at ${PSTAR(2.5)}+`}}},
-  go:{d:x=>`Commit to the bit, starting tonight. It could be a merch goldmine — or a punchline you're stuck with.`,
-   fx:x=>{x.A.gim=x.gim;const g=pGim(x.gim);if(Math.random()<.45+x.A.mic/400+x.A.pop/400){popx(x.A,8);mor(x.A,15);const c=Math.round(econCap()*.06);S.money.p+=c;return `${x.A.name} debuts as ${g.n} and the crowd loses its mind. The shirts sell out (+8 popularity, +${money(c)}).`}
-    popx(x.A,-5);mor(x.A,6);return `${x.A.name} debuts as ${g.n}. The crowd is… confused (−5 popularity). ${x.A.name} is having the time of their life, though.`}},
-  ok:t=>{const A=pOwn(t.a);popx(A,6);mor(A,12);return `🎭 It's a hit! ${A.name}'s new character is here to stay (+6 popularity).`},
-  fail:t=>{const A=pOwn(t.a);if(A.gim===t.gim)delete A.gim;popx(A,-2);mor(A,-5);return `🎭 The new character never caught on. ${A.name} quietly goes back to their old look.`},
+  try:{d:x=>`They debut as ${pGim(x.gim).n} for ${PITCH_LEN} weeks. Two segments at ${PSTAR(2.5)}+ and the new name sticks. If it flops, they go back to being ${x.A.name} (a small popularity hit).`,
+   start:x=>Object.assign({goal:'seg',need:2,min:2.5,gim:x.gim,txt:`2 segments at ${PSTAR(2.5)}+`},pRebrand(x.A,x.gim))},
+  go:{d:x=>`${x.A.name} becomes ${pGim(x.gim).n} for good, starting tonight. It could be a merch goldmine — or a punchline you're stuck with.`,
+   fx:x=>{const nm0=x.A.name;const g=pGim(x.gim);const hit=Math.random()<.45+x.A.mic/400+x.A.pop/400;pRebrand(x.A,x.gim);if(hit){popx(x.A,3);mor(x.A,15);const c=Math.round(econCap()*.06);S.money.p+=c;return `${nm0} debuts as ${g.n} and the crowd loses its mind. The shirts sell out (+3 popularity, +${money(c)}).`}
+    popx(x.A,-2);mor(x.A,6);return `${nm0} debuts as ${g.n}. The crowd is… confused (−2 popularity). ${x.A.name} is having the time of their life, though.`}},
+  ok:t=>{const A=pOwn(t.a);popx(A,2);mor(A,12);return `🎭 It's a hit! ${A.name} is here to stay (+2 popularity).`},
+  fail:t=>{const A=pOwn(t.a);const nm=A.name;pUnbrand(A,t);popx(A,-1);mor(A,-5);return nm!==A.name?`🎭 ${nm} never caught on. ${A.name} quietly goes back to their old name and look.`:`🎭 The new character never caught on. ${A.name} quietly goes back to their old look.`},
   no:3},
  feud:{cat:'🔥 Feud request',w:2,
   pick:r=>{const l=[];r.forEach(a=>{if(a.pop<45)return;r.forEach(b=>{if(a===b||a.g!==b.g||inTeam(a.id,b.id)||heatOf(a.id,b.id)>=15||beefOf(a.id,b.id)>=BEEF_MIN)return;
@@ -209,6 +209,15 @@ const PITCHES={
   fail:t=>{const A=pOwn(t.a);addBeef(t.a,t.b,10);mor(A,-6);return `🧊 You promised to keep them apart, then put ${A.name} in a segment with ${S.w[t.b]?S.w[t.b].name:'them'}. It made things worse.`},
   no:2}};
 function pGim(k){return (typeof GIMMICKS!=='undefined'&&GIMMICKS.find(g=>g.k===k))||{n:'a brand new character',bio:''}}
+/* a new character is a new name: they wrestle, cut promos and show up everywhere under it (the old one is kept as aka,
+   so history and photos still find them). Returns what's needed to put the old look back if a trial flops. */
+function pRebrand(w,k){const g=pGim(k);const o={nm0:w.name,aka0:w.aka==null?null:w.aka,bio0:w.bio==null?null:w.bio};w.gim=k;
+ const nm=typeof GIMMICKS!=='undefined'&&GIMMICKS.some(x=>x.k===k)?g.n:null;
+ if(nm&&nm!==w.name&&!Object.values(S.w).some(x=>x!==w&&x.name===nm)){w.aka=w.aka||w.name;w.name=nm;news(`🎭 ${o.nm0} is now ${nm}.`)}else o.nm0=null;
+ if(g.bio)w.bio=g.bio;return o}
+function pUnbrand(w,t){if(w.gim===t.gim)delete w.gim;const g=pGim(t.gim);
+ if(t.nm0&&w.name===g.n){w.name=t.nm0;if(t.aka0==null)delete w.aka;else w.aka=t.aka0}
+ if(g.bio&&w.bio===g.bio){if(t.bio0==null)delete w.bio;else w.bio=t.bio0}}
 function pTurn(w,trial){w.al=w.al==='f'?'h':'f';w.turnW=AW();news(`🔄 ${w.name} has turned ${w.al==='f'?'FACE':'HEEL'}${trial?' (trial run)':''}.`)}
 function pCtx(p){const x=Object.assign({},p);x.A=S.w[p.a];x.B=p.b?S.w[p.b]:null;return x}
 /* ---- weekly tick: expire the open pitch, end trials that ran out of time, maybe bring a new pitch ---- */
@@ -228,13 +237,13 @@ function pitchChoices(p){const P=PITCHES[p.k],x=pCtx(p);const A=x.A;const cut=pM
  return [{k:'go',d:P.go.d(x),cost:P.go.cost?P.go.cost():0},{k:'no',d:`${A.name} loses ${cut} morale${A.mor>=75?' (they\'re happy enough to shrug it off)':A.mor<40?' (they\'re already unhappy, so it stings)':''}.`}]}
 function pitchStart(p,spec){const len=spec.len||PITCH_LEN;const t=Object.assign({k:p.k,a:p.a,b:p.b||null,start:AW(),end:AW()+len-1,have:0,al:S.w[p.a].al},spec);S.trials=(S.trials||[]).concat([t]);if(t.goal==='title'&&typeof tpSync==='function')tpSync([]);return t}
 function pitchChoose(k){if(typeof mpLocked==='function'&&mpLocked())return;const p=S.pitch;if(!p||!PITCHES[p.k])return closeModal();const P=PITCHES[p.k];const x=pCtx(p);if(!x.A||x.A.own!=='p'){S.pitch=null;save();return closeModal()}
- let txt='';x.prevT=x.A.turnW;
+ let txt='';x.prevT=x.A.turnW;const hd=P.head(x);/* before the answer changes their name or side */
  if(k==='try'){const sp=P.try.start(x);sp.prevT=x.prevT;const t=pitchStart(p,sp);mor(x.A,4);txt=`${PCH.try.i} Trial on: ${x.A.name} has ${t.end-t.start+1} week${t.end>t.start?'s':''} — the goal is ${t.txt}. Track it on the Book screen's checklist.`}
  else if(k==='go'){if(P.go.cost&&S.money.p<P.go.cost()){toast('Not enough money for that.');return}
   if(P.go.start){const sp=P.go.start(x);const t=pitchStart(p,sp);mor(x.A,10);txt=`${PCH.go.i} Promise made: ${t.txt}. ${x.A.name} is fired up — don't let them down.`}else txt=`${PCH.go.i} ${P.go.fx(x)}`}
  else{const cut=pMorCut(x.A,P.no*3);mor(x.A,-cut);txt=`${PCH.no.i} You tell ${x.A.name} not right now. They understand — mostly (−${cut} morale).`}
  S.pitch=null;S.pitchNews=(S.pitchNews||[]).concat([{w:AW(),t:txt}]).slice(-12);save();render();
- openModal(`<div class="h mhd">📨 ${esc(P.head(x))}</div>${window.picRow?picRow(p.a,p.b):''}<div class="outcome ok">${esc(txt)}</div><button class="btn" onclick="openBrief()">Back to work</button>`)}
+ openModal(`<div class="h mhd">📨 ${esc(hd)}</div>${window.picRow?picRow(p.a,p.b):''}<div class="outcome ok">${esc(txt)}</div><button class="btn" onclick="openBrief()">Back to work</button>`)}
 function openPitch(){const p=S.pitch;if(!p||!PITCHES[p.k])return;const P=PITCHES[p.k],x=pCtx(p);if(!x.A||x.A.own!=='p'||(p.b&&!x.B)){S.pitch=null;save();return}
  const said=P.text(x);const line=said[(p.v!=null?p.v:(p.v=RI(0,said.length-1)))%said.length];
  openModal(`<div class="muted"><span class="live-tag" style="background:var(--gold);color:#111">PITCH</span>${esc(P.cat)} · expires after this week</div><div class="h mhd mt">${esc(P.head(x))}</div><div class="duo" style="align-items:center">${face(x.A)}${x.B?face(x.B):''}</div><p class="scene">${p.k==='wacky'?line:esc(line)}</p>

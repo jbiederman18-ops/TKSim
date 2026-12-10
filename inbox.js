@@ -71,29 +71,7 @@ function inboxList(){if(!allowed())return [];const out=[];
  let secs=[];try{secs=B0?B0():[]}catch(e){console.warn('inbox',e)}
  const order=['tamp','med','trade','cd','oc','tape','callup'];
  secs.map(s=>({s,k:deskKind(s)})).filter(x=>x.k).sort((a,b)=>order.indexOf(a.k)-order.indexOf(b.k)).forEach(({s,k})=>(s.rows||[]).forEach(row=>{if(isAsk(row))out.push({k,row,s})}));
- return lineup(out)}
-/* v341: the line was everyone with something to say, every week, and nothing goes live until it's clear — by mid-season
-   that was 7–11 visits before you could book. Now at most DESK_MAX people get in each week, picked by urgency when the
-   week's line first forms. What can't wait always gets in (a front-office situation, a pitch, a contract on its last
-   show, the trainer). Everyone else waits for a later week — they're still there, in the same order. */
-/* v369: the network exec and friends (a friend's visit, someone who fell out with their group) come right after the
-   front-office business and before contract talks that can still wait, and they keep waiting outside until there's room. */
-const DESK_MAX=4;/* v370: 3 → 4, so the network and friends' visits make it in too */window.DESK_MAX=DESK_MAX;
-function dKey(x){if(x.k==='ahold'||x.k==='aback')return x.k+':'+x.id;if(x.k==='crisis'||x.k==='pitch'||x.k==='net'||x.k==='mand'||x.k==='fg'||x.k==='fgd'||x.k==='tr')return x.k;if(x.k==='agent')return 'ag:'+x.w.id;if(x.k==='ask')return 'ask:'+x.a.id;
- const q=(x.row||'').match(/\('([^']+)'/);if(q)return x.k+':'+q[1];const b=(x.row||'').match(/<b>([^<]+)<\/b>/);return x.k+':'+(b?b[1]:(x.row||'').length)}
-/* v371: the network exec and friends' visits are information you can't get anywhere else, so they always get in too */
-/* v425: a trait slot that opened (one wrestler a week) always gets in */
-const dUrgent=x=>x.k==='ahold'||x.k==='aback'||x.k==='tr'||x.k==='crisis'||x.k==='pitch'||x.k==='med'||x.k==='net'||x.k==='mand'||x.k==='fg'||x.k==='fgd'||(x.k==='agent'&&x.w.con<=1);
-const D_RANK=x=>x.k==='crisis'?0:x.k==='pitch'?1:x.k==='agent'&&x.w.con<=1?2:x.k==='med'?3:x.k==='ahold'?3.2:x.k==='aback'?3.4:x.k==='tamp'?4:x.k==='net'?4.2:x.k==='mand'?4.3:x.k==='fgd'?4.4:x.k==='fg'?4.6:x.k==='tr'?4.8:x.k==='agent'?5:x.k==='ask'&&x.a.due?6:
- ({trade:7,cd:8,oc:8,ask:9,callup:10,tape:11})[x.k]||14;
-function lineup(out){const wk=AW();
- if(!S.deskWk||S.deskWk.w!==wk){const pick=out.map((x,i)=>({x,i})).sort((a,b)=>D_RANK(a.x)-D_RANK(b.x)||a.i-b.i).map(o=>o.x);const keys=[];
-  /* v545: the network's mandate comes on top of the DESK_MAX — it never takes anyone's seat */
-  let seats=0;pick.forEach(x=>{if(x.k==='mand')keys.push(dKey(x));else if(dUrgent(x)||seats<DESK_MAX){keys.push(dKey(x));seats++}});S.deskWk={w:wk,keys}}
- const K=new Set(S.deskWk.keys);
- /* something urgent that turns up mid-week still gets in */
- out.forEach(x=>{const k=dKey(x);if(!K.has(k)&&dUrgent(x)){S.deskWk.keys.push(k);K.add(k)}});
- return out.filter(x=>K.has(dKey(x)))}
+ return out}/* everyone in line gets in the same week */
 window.inboxList=inboxList;
 function qAv(id,on){if(id===NET_WHO)return `<span class="ibx-a ${on?'on':''}">${nexFace(3)}</span>`;const w=S.w[id];if(w)return `<span class="ibx-a ${on?'on':''}">${face(w)}</span>`;const t=/^[A-Za-z]/.test(String(id))?String(id).split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase():id;return `<span class="ibx-a x ${on?'on':''}">${esc(t||'?')}</span>`}
 function head(n,left){let l=[];try{l=inboxList()}catch(e){}const q=l.map((x,i)=>qAv(whoOf(x),i===0)).join('');
