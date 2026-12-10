@@ -46,8 +46,7 @@ function rwMatch(m,ctx,o){const W={};const all=o.all,sides=o.sides,multi=o.multi
  const S_=sides.map(s=>s.map(w=>w.id));
  /* In-ring work */
  {const rs=all.map(w=>`${nm(w)} ${Math.round(w.ring)}`);let t=all.length>4?`Ring averages ${Math.round(all.reduce((a,w)=>a+w.ring,0)/all.length)} across ${all.length} wrestlers.`:`Ring: ${list(rs)}.`;
-  const lo=all.reduce((a,w)=>w.ring<a.ring?w:a,all[0]),hi=all.reduce((a,w)=>w.ring>a.ring?w:a,all[0]);
-  if(o.carry)t+=' In a bigger match the two best workers carry it.';else if(all.length>1&&hi.ring-lo.ring>=8)t+=` A match leans toward its weaker worker, so ${nm(lo)} holds it back.`;
+  if(o.carry)t+=' In a bigger match the two best workers carry it.';
   W._ring=t}
  if(o.spark&&o.sparks.length){const s=o.sparks.slice().sort((a,b)=>Math.abs(b.v)-Math.abs(a.v))[0];const a=S.w[s.a],b=S.w[s.b];
   W['How they actually clicked']=`First time ${s.team?'teaming':'in the ring together'}: ${nm(a)} and ${nm(b)} clicked ${o.spark>0?'better':'worse'} than anyone expected. It counts as their history from now on.`}
@@ -68,7 +67,7 @@ function rwMatch(m,ctx,o){const W={};const all=o.all,sides=o.sides,multi=o.multi
  if(o.momB){const up=all.filter(w=>(w.mom||0)>0),dn=all.filter(w=>(w.mom||0)<0);W.Momentum=o.momB>0?`Coming in on a winning streak: ${list(up.map(nm))}.`:`Coming in cold after losses: ${list(dn.map(nm))}.`}
  /* Spectacle */
  if(o.sk!=='std'){const st=STIPS[o.sk]||{};const fit=all.filter(w=>stipBon(w,o.sk,true)>0),bad=all.filter(w=>stipBon(w,o.sk,true)<0);let t='';
-  if(fit.length)t=`${st.n} suits ${list(fit.map(nm))}. A stipulation lifts the weaker worker most.`;else if(bad.length)t=`${st.n} doesn't suit ${list(bad.map(nm))}.`;else t=`${st.n} doesn't suit anyone in particular here.`;
+  if(fit.length)t=`${st.n} suits ${list(fit.map(nm))}.`;else if(bad.length)t=`${st.n} doesn't suit ${list(bad.map(nm))}.`;else t=`${st.n} doesn't suit anyone in particular here.`;
   if(o.heat>=50)t+=' A feud this hot (50+) sells the gimmick, too.';else if(fit.length)t+=' A feud with 50+ heat would sell the gimmick for more.';
   W.Stipulation=t}
  {const k=finOf(m),f=o.finB,hot=o.heat>=30,blow=ctx.ppv&&o.heat>=35;const L=FINS[k].n;let t='';
