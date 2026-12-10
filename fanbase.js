@@ -477,7 +477,7 @@ function fbSegFacts(m){try{const o={sg:m.sides.map(fbSdG),fin:typeof finOf==='fu
 function fbSeg(m,st,me){return {k:'match',ids:m.sides.flat(),n:m.sides.flat().length,stip:stipKey(m),type:m.type,ri:!!(typeof riOn==='function'&&riOn(m)),ric:!!(typeof riProt==='function'&&riProt(m)),fin:typeof finOf==='function'?finOf(m):'clean',sd:m.sides.map(x=>x.slice()),st,me:!!me,title:!!m.title,txt:typeof matchText==='function'?matchText(m):'',nm:fbMatchName(m),sn:(()=>{try{return m.sides.map(sideName)}catch(e){return []}})(),h:fbHeat(m),...fbSegFacts(m)}}
 function fbPromo(p,st){return {k:'promo',ids:[p.a,p.b].filter(id=>id&&S.w[id]),st,txt:(S.w[p.a]?S.w[p.a].name:'')+(p.b&&S.w[p.b]?' & '+S.w[p.b].name:'')}}
 /* how much a match speaks to each group: each wrestler gives their share to their group (two groups .6/.4; undiscovered and
-   casual draws reach only casuals), the stipulation and multi-person chaos add their group, a run-in or a screwy finish feeds Chaos fiends, and a
+   casual draws reach only casuals), the stipulation adds its group, a run-in or a screwy finish feeds Chaos fiends, and a
    match where everyone shares one group is purer (x1.4). Capped per match. */
 function fbExpo(sg){const e={};const add=(g,v)=>{if(g&&g!=='cas'&&g!=='und')e[g]=(e[g]||0)+v};
  if(sg.k==='promo'){sg.ids.forEach(id=>{const w=S.w[id];if(w&&fgOf(w).includes('chaos'))add('chaos',.6)});return e}/* v642: a Chaotic wrestler's wild promo (was .4) */
@@ -486,7 +486,7 @@ function fbExpo(sg){const e={};const add=(g,v)=>{if(g&&g!=='cas'&&g!=='und')e[g]
   /* v403: a found hidden specialty opens a second crowd — in their specialty match a wrestler also reaches the crowd that
      stipulation speaks to (a flyer who's a natural in a cage brings in Bloodhounds), and counts as theirs for a pure match */
   const sp=fbSpecGroup(w,sg.stip);if(sp&&!gs.includes(sp)){add(sp,1/n);t.push(sp)}tags.push(t)});
- add(FB_STIP[sg.stip],((FB_PULL[sg.stip]||FB_STIP0)+FB_STIP1*Math.min(1,(sg.h||0)/FB_STIPH))*(sg.rep?FB_REP:1));if(FB_MULTI[sg.type])add('flip',.5);if(sg.ri||FB_SCREW.includes(sg.fin))add('chaos',.5);/* v637: a screwy finish feeds Chaos fiends like a run-in (one taste, not both) */
+ add(FB_STIP[sg.stip],((FB_PULL[sg.stip]||FB_STIP0)+FB_STIP1*Math.min(1,(sg.h||0)/FB_STIPH))*(sg.rep?FB_REP:1));if(sg.ri||FB_SCREW.includes(sg.fin))add('chaos',.5);/* v637: a screwy finish feeds Chaos fiends like a run-in (one taste, not both) */
  const hc=tags.map(gs=>gs.filter(g=>FB_HC.includes(g)));if(hc.length>1&&hc.every(x=>x.length)){FB_HC.forEach(g=>{if(hc.every(x=>x.includes(g))&&e[g])e[g]*=g==='blood'?1.6:1.4})}/* v642: Violent vs Violent is what Bloodhounds crave most */
  /* v642: each crowd's own taste */
  const has=g=>tags.filter(t=>t.includes(g)).length,sd=sg.sd||[];
@@ -859,7 +859,7 @@ function fgLock(w,g,why,notes){S.fgx=S.fgx||{};const x=S.fgx[w.id]=S.fgx[w.id]||
 function fgAfterShow(segs,notes){S.fgx=S.fgx||{};segs.filter(s=>s.k==='match').forEach(s=>{const ws=s.ids.map(id=>S.w[id]).filter(Boolean);
  ws.forEach(w=>{if(!fgUnd(w))return;const x=S.fgx[w.id]=S.fgx[w.id]||{l:{},n:0};const others=ws.filter(o=>o!==w&&!fgUnd(o));
   others.forEach(o=>{const gs=fgOf(o).filter(g=>FB_HC.includes(g));gs.forEach((g,i)=>x.l[g]=(x.l[g]||0)+(gs.length>1?(i?.4:.6):1)/Math.max(1,others.length))});
-  const sg=FB_STIP[s.stip];if(sg&&sg!=='cas')x.l[sg]=(x.l[sg]||0)+.5;if(FB_MULTI[s.type])x.l.flip=(x.l.flip||0)+.5;if(s.ri)x.l.chaos=(x.l.chaos||0)+.5;x.n++;
+  const sg=FB_STIP[s.stip];if(sg&&sg!=='cas')x.l[sg]=(x.l[sg]||0)+.5;if(s.ri)x.l.chaos=(x.l.chaos||0)+.5;x.n++;
   const e=Object.entries(x.l).sort((a,b)=>b[1]-a[1]);if(x.n>=FB_FIND&&e[0]&&e[0][1]>=2&&e[0][1]>=(e[1]?e[1][1]:0)*FB_LEAD)fgLock(w,e[0][0],'',notes)})})}
 /* a popularity breakout locks the current lean; warn first, while there's still time to steer them */
 function fgWeek(notes){Object.values(S.w).forEach(w=>{if(!fgUnd(w))return;S.fgx=S.fgx||{};const x=S.fgx[w.id]=S.fgx[w.id]||{l:{},n:0};const ln=fgLean(w.id);

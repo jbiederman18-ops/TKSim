@@ -24,7 +24,8 @@ function trLean(w){const g=fgOf(w)[0];if(g&&g!=='und')return g;const l=typeof fg
 function trGroupOf(t){return TRAITS[t]&&TRAITS[t].g||null}
 function trBridges(w){return (w.tr||[]).filter(t=>trGroupOf(t))}
 /* matchup value for a pair: {base, v, by} — base is the groups' pairing, v includes the best bridge, by is who bridges */
-function grpVal(a,b){const A=fgOf(a),B=fgOf(b);let base=-99;for(const x of A)for(const y of B)base=Math.max(base,grpPair(x,y));
+/* nc: a Rumble or ladder field, where crowds never clash (a clashing pair plays flat) */
+function grpVal(a,b,nc){const A=fgOf(a),B=fgOf(b);let base=-99;for(const x of A)for(const y of B)base=Math.max(base,grpPair(x,y));if(nc&&base<0)base=0;
  let v=base,by=null;
  for(const [w,own,opp] of [[a,A,B],[b,B,A]])for(const t of trBridges(w)){const g=trGroupOf(t);if(own.includes(g))continue;
   for(const y of opp){/* v608: a clash is only bridged by a trait from a crowd the other side gets along with (pairing 5+) */if(base<0&&grpPair(g,y)<5)continue;const x=(base+grpPair(g,y))/2;if(x>v+1e-9){v=x;by={w,t}}}}
@@ -39,7 +40,7 @@ function trElem(w,base){if(base<TR_ELEM_AT)return false;const own=fgOf(w);return
 /* v646: the trait behind it, said as what it does for the match: "Ricochet's High Flyer trait boosts the match" */
 function trElemT(w){const own=fgOf(w);const t=(w.tr||[]).find(t=>own.includes(trGroupOf(t)));return `${t&&TRAITS[t]?TRAITS[t].n+' ':''}trait boosts the match`}
 window.trElemT=trElemT;
-function grpParts(a,b){const g=grpVal(a,b);
+function grpParts(a,b,nc){const g=grpVal(a,b,nc);
  /* v609: a clash names the two crowds ("Casuals and Bloodhounds clash"); a trait lift reads as a chemistry boost, never "makes it click" */
  let head=`${grpName(a)} vs ${grpName(b)}`;
  if(g.base<0){const N=typeof FG_S!=='undefined'?FG_S:GRP_WORD;let cx=null;fgOf(a).forEach(x=>fgOf(b).forEach(y=>{if(!cx&&grpPair(x,y)===g.base)cx=[x,y]}));if(cx)head=`${N[cx[0]]||cx[0]} and ${N[cx[1]]||cx[1]} clash`}
@@ -229,7 +230,7 @@ if(typeof fbCalc==='function'){hookStep('fbCalc','traits.js',{around(_fc,...args
    - The booked plate (v590: only for a clash or a bridge, so it reads as a warning): each side's crowd symbols joined by
      the mark, and the trait doing the bridging lit in gold. */
 const PAIR_OK=5,PAIR_RANK={no:3,br:2,ok:1,'':0};
-function pairK(a,b){if(!a||!b)return '';const g=grpVal(a,b);if(g.base<0)return g.by?'br':'no';return g.v>=PAIR_OK?'ok':''}
+function pairK(a,b,nc){if(!a||!b)return '';const g=grpVal(a,b,nc);if(g.base<0)return g.by?'br':'no';return g.v>=PAIR_OK?'ok':''}
 function pairWorst(ks){let k='';ks.forEach(x=>{if(PAIR_RANK[x]>PAIR_RANK[k])k=x});return k}
 const PAIR_SVG={ok:'<path d="M9.5 14.5l5 -5"/><path d="M11 6.5l1.3 -1.3a4 4 0 0 1 5.6 5.6l-1.3 1.3"/><path d="M13 17.5l-1.3 1.3a4 4 0 0 1 -5.6 -5.6l1.3 -1.3"/>',
  no:'<path d="M6 6l12 12"/><path d="M18 6l-12 12"/>'};
@@ -245,7 +246,7 @@ function pairDraftLine(w){if(!w)return '';const l=(typeof ownList==='function'?o
  const txt=shown.length>1?shown.slice(0,-1).join(', ')+' and '+shown[shown.length-1]:shown[0];
  return `<div class="prline" aria-label="Wrestlers on your roster whose crowds clash with this one"><span class="pr-no">${pairIc('no')}</span><span>Clashes with ${txt}</span></div>`}
 /* the booked plate: crowd symbols per side joined by the mark (a clash also says so) */
-function pairPlate(d){try{if(!d||!d.sides||d.sides.length<2)return '';const sides=d.sides.map(s=>s.map(id=>S.w[id]).filter(Boolean));if(sides.some(s=>!s.length))return '';
+function pairPlate(d){try{if(!d||!d.sides||d.sides.length<2||isSp(d))return '';const sides=d.sides.map(s=>s.map(id=>S.w[id]).filter(Boolean));if(sides.some(s=>!s.length))return '';
  const ks=[];
  for(let i=0;i<sides.length;i++)for(let j=i+1;j<sides.length;j++)for(const a of sides[i])for(const b of sides[j])ks.push(pairK(a,b));
  /* v607: the plate only warns — a clash (✕) or a clash a trait bridges (gold link). Pairs that click, even thanks to a trait, show nothing here */

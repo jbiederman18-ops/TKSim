@@ -289,6 +289,8 @@ function rivalAdHtml(mode){const a=rivalAd();if(!a)return '';const nm=esc(curSho
    Since v352 the game's own match preview (minus stamina and morale) picks the matches. Anything already on the card stays put. */
 function suggestCard(){const sh=curShow();const c=JSON.parse(JSON.stringify(S.card.p));const used=new Set();
  c.forEach(sl=>{if(!sl.d)return;if(sl.k==='match')sl.d.sides.flat().forEach(id=>id&&used.add(id));if(sl.k==='promo'){used.add(sl.d.a);if(sl.d.b)used.add(sl.d.b)}if(sl.k==='chal'&&sl.d.c)used.add(sl.d.c);if(sl.k==='xo')used.add(sl.d.a)});
+ /* a Rumble or ladder field you haven't filled: Suggest tops it up with the best free entrants */
+ c.forEach(sl=>{if(sl.k==='match'&&sl.d&&isSp(sl.d))spTopUp('p',sl.d,used)});
  const W=id=>S.w[id];const ok=id=>{const w=W(id);return !!(w&&w.own==='p'&&!w.inj&&!used.has(id))};
  const mIdx=()=>c.map((sl,i)=>sl.k==='match'&&!sl.opt?i:-1).filter(i=>i>=0);const mainI=()=>{const l=mIdx();return l[l.length-1]};
  const empty=()=>mIdx().filter(i=>!c[i].d);
@@ -324,6 +326,8 @@ function suggestCard(){const sh=curShow();const c=JSON.parse(JSON.stringify(S.ca
    sweep's "engaged booker" bot, so tuning can check that a hands-on GM clearly beats Suggest the rest. */
 function suggestCardEngaged(){const sh=curShow();const c=JSON.parse(JSON.stringify(S.card.p));const used=new Set();
  c.forEach(sl=>{if(!sl.d)return;if(sl.k==='match')sl.d.sides.flat().forEach(id=>id&&used.add(id));if(sl.k==='promo'){used.add(sl.d.a);if(sl.d.b)used.add(sl.d.b)}if(sl.k==='chal'&&sl.d.c)used.add(sl.d.c);if(sl.k==='xo')used.add(sl.d.a)});
+ /* a Rumble or ladder field you haven't filled: Suggest tops it up with the best free entrants */
+ c.forEach(sl=>{if(sl.k==='match'&&sl.d&&isSp(sl.d))spTopUp('p',sl.d,used)});
  const gen=autoBook('p',sh,[...used],{smart:1});const ms=gen.filter(x=>x.k==='match'&&x.d),ps=gen.filter(x=>x.k==='promo'&&x.d);
  const exP=new Set();c.forEach(sl=>{if(sl.k==='promo'&&sl.d){exP.add(sl.d.a);if(sl.d.b)exP.add(sl.d.b)}});
  /* v168: when some slots are already taken (a Rumble, a ladder match, a promised or tournament match), the assistant generates
@@ -337,7 +341,7 @@ function suggestCardEngaged(){const sh=curShow();const c=JSON.parse(JSON.stringi
   else if(sl.k==='xo'){const x=xoAuto('p',used,1)[0];if(x)sl.d=x}});
  /* put the strongest match last and a strong one first */
  return c}
-function suggestFill(){if(mpLocked())return;if(tourPendingList().length)return openTourPick(tourPendingList()[0]);const before=S.card.p.filter(sl=>sl.d).length;S.card.p=suggestCard();const n=S.card.p.filter(sl=>sl.d).length-before;save();render();toast(n?`✨ Booked ${n} segment${n>1?'s':''} — the best matches on paper. Promises, title defenses, feuds and requests are up to you.`:'Nothing left to fill.')}
+function suggestFill(){if(mpLocked())return;if(tourPendingList().length)return openTourPick(tourPendingList()[0]);const before=S.card.p.filter(slotFull).length;S.card.p=suggestCard();const n=S.card.p.filter(slotFull).length-before;save();render();toast(n?`✨ Booked ${n} segment${n>1?'s':''} — the best matches on paper. Promises, title defenses, feuds and requests are up to you.`:'Nothing left to fill.')}
 function clearCard(){if(mpLocked())return;if(!confirm('Clear everything on this card except promised, tournament, Royal Rumble and Money in the Bank matches?'))return;
  S.card.p.forEach(sl=>{if(!sl.d)return;if(sl.k==='match'&&(sl.d.tour||sl.d.sp||promiseOf(sl.d)))return;sl.d=null});save();render()}
 

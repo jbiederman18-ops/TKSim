@@ -14,9 +14,9 @@ function opPairs(sides){const o=[];for(let i=0;i<sides.length;i++)for(let j=i+1;
 /* the crowd matchup, split into the parts the player can act on. Their sum is exactly chem in rateMatch. */
 function rwChem(m,sides,chem){
  const tagT=TAG_T.includes(m.type),tw=tagT?1:.6;const op=opPairs(sides);const on=op.length;
- const C={pair:{v:0,t:[]},al:{v:0,n:0,d:0},hist:{v:0},tr:{v:0,t:[]},team:{v:0,t:[]}};
- op.forEach(([a,b])=>{const gp=grpParts(a,b),cp=chemParts(a,b);
-  C.pair.v+=gp.reduce((s,x)=>s+x.v,0);const g=grpVal(a,b),ex=[];if(g.by)ex.push(`${nm(g.by.w)}'s ${TRAITS[g.by.t].n} trait helps them mesh.`);
+ const C={pair:{v:0,t:[]},al:{v:0,n:0,d:0},hist:{v:0},tr:{v:0,t:[]},team:{v:0,t:[]}};const nc=isSp(m);
+ op.forEach(([a,b])=>{const gp=grpParts(a,b,nc),cp=chemParts(a,b,nc);
+  C.pair.v+=gp.reduce((s,x)=>s+x.v,0);const g=grpVal(a,b,nc),ex=[];if(g.by)ex.push(`${nm(g.by.w)}'s ${TRAITS[g.by.t].n} trait helps them mesh.`);
   const el=[a,b].filter(w=>typeof trElem==='function'&&trElem(w,g.base));el.forEach(w=>ex.push(`${nm(w)}'s ${trElemT(w)}, on top of a pairing that already works.`));
   C.pair.t.push({a,b,base:gp[0].v,head:gp[0].t,ex});
   cp.slice(gp.length).forEach(x=>{if(/^(Face vs|Heel vs|Dream match)/.test(x.t)){C.al.v+=x.v;if(x.v>0)C.al.n++;if(x.t==='Dream match')C.al.d++}else if(x.t==='History together')C.hist.v+=x.v;else{let t=x.t;[a,b].forEach(w=>{const f=w.name.split(' ')[0];if(f!==w.name&&(t.startsWith(f+' ')||t.startsWith(f+"'")))t=w.name+t.slice(f.length)});if(t==='Monster vs Underdog'){const mo=hasT(a,'monster')?a:b;t+=` (${nm(mo)} vs ${nm(mo===a?b:a)})`}else if(t==='Two Monsters'||t==='Daredevil spot-fest')t+=` (${nm(a)} and ${nm(b)})`;C.tr.v+=x.v;C.tr.t.push(t)}});
