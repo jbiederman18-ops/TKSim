@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v683';
+const APP_VERSION='v684';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -3294,7 +3294,7 @@ function whyMatch(m,sh){const ws=m.sides.map(s=>s.map(id=>S.w[id]));let h='';con
   if(mx.length)h+=`<div class="tiny muted" style="margin-top:6px"><b>Multi-person match</b></div><div>${partsHtml(mx)}</div>${all.length>=3&&m.type!=='gauntlet'?'<div class="tiny muted" style="margin-top:4px">Only one loser takes the fall, lower names gain from working with the top star, and the top star does less of the work.</div>':''}`}
  const rr=rateMatch(m,{ppv:sh.ppv,preview:true});if(rr.boil)h+=`<div class="tiny muted" style="margin-top:6px"><b>Bonus</b></div><div><span class="why up">💥 Boiling over ▲</span></div>`;
  if(rr.rep)h+=`<div class="tiny muted" style="margin-top:6px"><b>Repetition</b></div><div><span class="why dn">🔁 Same as last week — ${Math.min(...pairs.map(([a,b])=>repMult(a.id,b.id,m.type)))<.6?'half heat':'75% heat'}</span></div>`;
- return h?`<details class="whyd"><summary>Why?</summary>${h}</details>`:''}
+ return h||'<div class="tiny muted" style="margin-top:6px">Nothing special between these wrestlers either way.</div>'}
 /* ---- generic in-game dropdown: dd(id,{title,sub,opts:[{t,sub,right,tags,on,dis,group,pick}],rerender}) ---- */
 const DDR={},DDP={};let DDO=null,DDKEEP=false;
 function dd(id,o){DDR[id]=o.rerender;DDP[id]=o.opts.map(x=>x.pick);
