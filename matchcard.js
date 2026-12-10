@@ -60,7 +60,7 @@ function mcRow(o,b,bi,si){const s=b.segs[si],n=b.segs.length,main=n>1&&si===n-1,
  const kind=String(s.sub||'').split(' · ').pop()||'';const vs=s.wi==null||s.wi<0?'&amp;':'vs';
  const mid=`<div class="mcmid">${kind?`<span class="mck">${esc(kind)}</span>`:''}${cs&&cs.length>1?`<i class="mcvs">${vs}</i>`:''}<span class="mcst">${SR_GHOST}</span></div>`;
  const face=cs&&cs.length?(cs.length>1?mcSide(cs[0],'l')+mid+mcSide(cs[1],'r'):`<div class="mcone">${mcSide(cs[0],'l')}${mid}</div>`):`<div class="mctx"><span>${esc(s.txt)}</span>${mid}</div>`;
- return `<div class="mcr${main?' me':''}" id="srw-${bi}-${si}" data-k="${bi}-${si}"><div class="mcbk"><i class="mcsil l"></i><i class="mcsil r"></i><span class="mcno" aria-hidden="true">${String(si+1).padStart(2,'0')}</span><b>${main?'Main event':'Segment '+(si+1)}</b>${main?SR_DRUM:''}</div>
+ return `<div class="mcr${main?' me':''}" id="srw-${bi}-${si}" data-k="${bi}-${si}"><div class="mcbk"><span class="mcno" aria-hidden="true">${String(si+1).padStart(2,'0')}</span><b>${main?'Main event':'Segment '+(si+1)}</b>${main?SR_DRUM:''}</div>
  <div class="mcfr${cs&&cs.length>1?'':' solo'}">${face}</div>${mcFans(o,it)}${mcNote(s)}</div>`}
 /* one poster: the show's name, its banners top (main event) to bottom (opener), the night's fans */
 function mcPoster(o,k,i){const bi=o.blocks.findIndex(b=>b.brand===k);if(bi<0)return '';const b=o.blocks[bi],t=mcTheme(o,b),nm=mcWho(o,b);
@@ -147,26 +147,17 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mcr::before,.mcr:last-child::after{content:'';position:absolute;left:0;right:0;top:0;height:2px;z-index:4;pointer-events:none;
  background:linear-gradient(90deg,color-mix(in srgb,var(--mc-rule) 45%,transparent),var(--mc-rule) 18%,color-mix(in srgb,var(--mc-rule) 45%,#fff) 50%,var(--mc-rule) 82%,color-mix(in srgb,var(--mc-rule) 45%,transparent))}
 .mcr:last-child::after{top:auto;bottom:0}
-/* face down: the show's name running across the banner */
-/* face down: a match still to be announced — two mystery silhouettes where the wrestlers will stand, the banner's number
-   huge and outlined behind its label, on a dot screen that clears toward the middle */
+/* face down: a match still to be announced — the banner's number huge and outlined behind its label, on a dot screen that clears toward the middle */
 .mcbk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;overflow:hidden;z-index:2;transition:opacity .25s .2s;
  background:radial-gradient(42% 90% at 50% 50%,var(--mc-row2) 30%,transparent 100%),radial-gradient(circle,color-mix(in srgb,var(--mc-b) 26%,transparent) 1px,transparent 1.6px) 0 0/6px 6px,var(--mc-row2)}
-.mcsil{position:absolute;top:5px;left:0;width:var(--fw);aspect-ratio:3/4;
- background:linear-gradient(180deg,color-mix(in srgb,var(--mc-b) 42%,#000) 0,color-mix(in srgb,var(--mc-b) 18%,#000) 75%);
- -webkit-mask:var(--mc-sil) 50% 0/100% 100% no-repeat;mask:var(--mc-sil) 50% 0/100% 100% no-repeat;transition:background .3s}
-.mcsil.r{left:auto;right:0}
-.mcr{--mc-sil:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 160'%3E%3Ccircle cx='60' cy='50' r='23'/%3E%3Cpath d='M6 160C6 110 28 86 60 84C92 86 114 110 114 160Z'/%3E%3C/svg%3E")}
 .mcno{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:800 calc(var(--lh) * 1.15)/1 var(--mc-f);letter-spacing:-.02em;color:transparent;
  -webkit-text-stroke:1.5px color-mix(in srgb,var(--mc-a) 26%,transparent);pointer-events:none}
 .mcbk b{position:relative;font:800 13px/1 var(--mc-f);letter-spacing:.2em;text-transform:uppercase;color:#fff;padding:6px 12px 5px;background:color-mix(in srgb,var(--mc-b) 24%,#000);box-shadow:inset 0 0 0 1.5px var(--mc-b)}
 .mcr.me .mcbk b{font-size:18px;padding:7px 16px 6px;color:#111;background:var(--mc-a);box-shadow:none}
-.mcr.me .mcsil{background:linear-gradient(180deg,color-mix(in srgb,var(--mc-a) 40%,#000) 0,color-mix(in srgb,var(--mc-a) 14%,#000) 75%)}
 .mcbk .twdrum{position:relative;display:none;color:var(--mc-a);background:#000;padding:4px 6px}.mcr.drum .mcbk .twdrum{display:inline-flex}
-/* next up: the label lights, the silhouettes step forward */
+/* next up: the label and the number light */
 .mcr.cur:not(.up) .mcbk{box-shadow:inset 0 0 0 2px var(--mc-a)}
 .mcr.cur:not(.up) .mcbk b{color:#111;background:var(--mc-a);box-shadow:none}
-.mcr.cur:not(.up) .mcsil{background:linear-gradient(180deg,color-mix(in srgb,var(--mc-a) 55%,#000) 0,color-mix(in srgb,var(--mc-a) 20%,#000) 75%)}
 .mcr.cur:not(.up) .mcno{-webkit-text-stroke-color:color-mix(in srgb,var(--mc-a) 45%,transparent)}
 .mcr.up .mcbk{opacity:0;pointer-events:none}
 .mcr.up:not(.now) .mcfr{animation:mcFlip .5s cubic-bezier(.25,.9,.35,1) both;transform-origin:50% 50%;backface-visibility:hidden}
@@ -174,7 +165,8 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 /* face up */
 .mcfr{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:4px;padding:0 6px;height:var(--lh)}
 .mcfr.solo{display:block}
-.mcfr.solo:has(.mctx){height:auto;min-height:64px;padding:8px 10px}
+/* a segment with no wrestlers keeps the same banner height as the rest, its text centred in it */
+.mcfr.solo:has(.mctx){display:grid;grid-template-columns:minmax(0,1fr);height:auto;min-height:var(--lh);padding:8px 10px}
 /* one side (or none): the stars still sit in the middle, over the crowds */
 .mcone,.mctx{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;height:100%}
 .mctx>span{font:800 17px/1.1 var(--mc-f);text-transform:uppercase;color:#fff;text-align:left}
