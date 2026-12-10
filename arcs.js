@@ -845,8 +845,15 @@ function aNoBar(t){return String(t).replace(/\s+at\s+\d[¼½¾]?★\+/g,'').repl
  const walk=o=>{if(!o||typeof o!=='object'||seen.has(o))return;seen.add(o);for(const k of Object.keys(o)){const v=o[k];if(typeof v==='string'){if(v.includes('★+'))o[k]=aNoBar(v)}else if(v&&typeof v==='object')walk(v)}};
  walk(ARCS);walk(ARC_STORY)})();
 /* the storyline a run would get: dealt by the game, the arc and the wrestler, so the offer and the run agree. vk: only with that variant */
-function arcStoryPick(k,id,v,b){const A=aW(id),B=b?aW(b):null;const l=(ARC_STORY[k]||[]).filter(x=>(x.vk==null||x.vk===(v!=null?v:aVarOf(k)))&&(!x.need||(()=>{try{return x.need(A,B)}catch(e){return false}})()));if(!l.length)return null;
- const r=seeded((S.seed||'')+'|arcst|'+k+'|'+id+'|'+S.season)();return l[Math.floor(r*l.length)].id}
+/* one storyline per arc at a time: the arc's story for this stretch (redrawn after each PPV) is dealt from the ones that fit someone on your roster;
+   a wrestler it doesn't fit doesn't get the arc until the next deal */
+const aStFits=(x,A,B)=>!x.need||(()=>{try{return x.need(A,B)}catch(e){return false}})();
+const ARC_SC=new Map();
+function arcStoryCur(k,v){const vv=v!=null?v:aVarOf(k);const all=(ARC_STORY[k]||[]).filter(x=>x.vk==null||x.vk===vv);if(all.length<2)return all.length?all[0].id:null;
+ const ro=typeof ownList==='function'?ownList('p').filter(w=>!w.retd):[];const key=[S.seed||'',S.season,S.arcPPV||0,k,vv,AW(),ro.length].join('|');if(ARC_SC.has(key))return ARC_SC.get(key);
+ let l=all.filter(x=>!x.need||ro.some(A=>aStFits(x,A,null)||ro.some(B=>B!==A&&aStFits(x,A,B))));if(!l.length)l=all;
+ const id=l[Math.floor(seeded((S.seed||'')+'|arcst|'+k+'|'+S.season+'|'+(S.arcPPV||0))()*l.length)].id;if(ARC_SC.size>500)ARC_SC.clear();ARC_SC.set(key,id);return id}
+function arcStoryPick(k,id,v,b){const A=aW(id),B=b?aW(b):null;const cur=arcStoryCur(k,v);const x=cur&&(ARC_STORY[k]||[]).find(y=>y.id===cur);return x&&aStFits(x,A,B)?x.id:null}
 function arcStoryOf(a){return a&&a.sl?(ARC_STORY[a.k]||[]).find(x=>x.id===a.sl)||null:null}
 function arcHead(a,o){const st=o&&o.id?o:arcStoryOf(a);if(!st)return '';const nm=id=>id&&aW(id)?aW(id).name:'';
  return aPrFill(st.head,a).replace(/\{A\}/g,nm(a.a)).replace(/\{B\}/g,nm(a.b)||'their rival').replace(/\{C\}/g,nm(a.c)).replace(/\{F2\}/g,a.fn2||'the other faction').replace(/\{F\}/g,a.fn||'the other faction')}
@@ -1809,10 +1816,10 @@ for(const k in ARC_STORY)(ARC_STORY[k]||[]).forEach(x=>{const g=ARC_GEN[k+'/'+x.
    n.push(`👕 ${t?t.n:A.name} owns ${B.name}'s likeness now: your merch is up ${Math.round(x*100)}% for the next ${ARC_LIKE_WK} weeks.`)},
   win:(a,w,q)=>({pop:q==='great'?3:1.5})},
  pain:{lane:'ring',i:'🩹',n:'Through the Pain',bstep:0,gets:'In-ring and popularity, on a great payoff Iron Body, then a week to heal',
-  d:'Take the worst of it, turn away the doctor, make it worse, then wrestle through it on a big night.',
+  d:'Try your best to get injured, turn away the doctor, make it worse, then wrestle through it on a big night.',
   payoff:'The main event or a PPV match: {A:they} wrestles through it',
   pick:A=>!A.inj&&!isChampW(A)?{}:null,
-  stops:[{n:'The worst of it',b:'A hardcore or big stipulation match: {A:they} takes the worst of it. Costs extra stamina',s:(s,a)=>s.kind==='match'&&s.ids.includes(a.a)&&hard(s),p:a=>[{kind:'match',type:'singles',side:[a.a],n:1,stip:'street'}]},
+  stops:[{n:'Asking for it',b:'A hardcore or big stipulation match: {A:they} tries {A:their} best to get injured. Costs extra stamina',s:(s,a)=>s.kind==='match'&&s.ids.includes(a.a)&&hard(s),p:a=>[{kind:'match',type:'singles',side:[a.a],n:1,stip:'street'}]},
    {n:'No doctors',b:'A Backstage Vignette: {A:they} turns away the doctor and tapes {A:their} own ribs',s:vig,p:pVig},
    {n:'Worse',b:'Another hardcore or big stipulation match, worse than the last. Costs extra stamina',s:(s,a)=>s.kind==='match'&&s.ids.includes(a.a)&&hard(s),p:a=>[{kind:'match',type:'singles',side:[a.a],n:1,stip:'nodq'}]}],
   pay:(s,a)=>s.kind==='match'&&s.ids.includes(a.a)&&sBig(s),pplan:a=>[{kind:'match',type:'singles',side:[a.a],n:1,main:1}],
