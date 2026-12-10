@@ -1,11 +1,12 @@
 // Party-night harness (v662): 3 phones + 1 TV in headless Chromium against an in-memory fake Firestore with latency.
-//   node tools/party/party-sim.cjs                       three weeks of a party night (weeks.cjs)
+//   node tools/party/party-sim.cjs                       a party night after an auto-draft: booking, lock-ins and the TV reveal (reveal.cjs)
 //   SCEN=./disturb.cjs  — a phone sits on its open pick sheet while the others book: counts its redraws (should be 0)
 //   SCEN=./room.cjs     — human-paced booking; how long the TV takes to show each lock-in, lost save races
 //   SCEN=./reload.cjs   — a phone reloads while a card edit waits to go out: the edit must reach the league
+//   SCEN=./reveal.cjs   — (the default) after everyone locks in, the TV waits before each show for its GM to tap Reveal my show (TVENTER=1: the last GM's show is started with Enter on the TV)
 //   DRAFT=manual SCEN=./draft.cjs   — a hand-made draft, GMs browsing profiles between picks: how long each pick takes to reach every phone (DRAFT_MS caps it)
 //   DRAFT=manual SCEN=./profile.cjs — the GM up next has a profile open: it must switch to Draft and say they're on the clock
-// Env: LAT/JIT network latency + jitter per hop in ms (default 150/250), WEEKS, EVENTS=1 forces live match moments, V=1 prints warnings.
+// Env: LAT/JIT network latency + jitter per hop in ms (default 150/250), WEEKS, V=1 prints warnings.
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path'), http = require('http');
 const ROOT = process.env.ROOT || path.resolve(__dirname, '../..');
@@ -103,7 +104,7 @@ const st = pg => pg.evaluate(() => S ? { ph: S.phase, wk: S.week, rev: S.online 
   }
   for (const k in P) log(k, JSON.stringify(await st(P[k])));
   log('TV', await TVp.evaluate(() => S && [S.phase, S.week, document.getElementById('app').dataset.tvk, TV.rev]));
-  require(path.resolve(__dirname, process.env.SCEN || './weeks.cjs'))({ P, TVp, st, log, sleep, pages, stats, WEEKS }).then(async () => {
+  require(path.resolve(__dirname, process.env.SCEN || './reveal.cjs'))({ P, TVp, st, log, sleep, pages, stats, WEEKS }).then(async () => {
     for (const k in pages) { const p = pages[k]; log(k, 'renders', await p.pg.evaluate(() => window.__R), 'snaps', stats.snaps[k], 'errs', p.errs.length) }
     log('server', JSON.stringify({ writes: stats.writes, commits: stats.commits, stale: stats.stale }));
     await b.close(); srv.close(); process.exit(0) }).catch(async e => { console.error(e); await b.close(); process.exit(1) });
