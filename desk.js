@@ -35,7 +35,7 @@ const css=`
  /* a wider page */
  body:not(.tv) main{max-width:1120px;padding:22px 28px 56px}
 
- body:not(.tv) main.t-book,body:not(.tv) main.t-titles{max-width:var(--dk-book)}
+ body:not(.tv) main.t-book{max-width:var(--dk-book)}
  body:not(.tv) main:not([class*="t-"]){max-width:760px}
  body:not(.tv) main .chips{flex-wrap:wrap;overflow:visible;margin:0;padding:0 0 2px;gap:5px}
  body:not(.tv) main .chips .flsep{display:none}
@@ -206,7 +206,25 @@ const css2=`
  body:not(.tv) main.dkdraft:has(>.ttape)>.ttape{grid-column:1;grid-row:3/span 30;position:sticky;top:calc(var(--toph,60px) + var(--dpinh,70px) + 12px);margin-top:0}
 }
 @media (min-width:1800px){body:not(.tv) main{max-width:1480px}body:not(.tv) main.t-book.dk2{max-width:1400px}body:not(.tv) main.dkdraft:has(>.ttape){max-width:1400px}}
-@media (min-width:1100px) and (max-width:1359px){body:not(.tv) nav.tabs button{padding:0 11px;letter-spacing:.08em}body:not(.tv) .hud .hl{display:none}body:not(.tv) .dkgo kbd{display:none}}`;
+@media (min-width:1100px) and (max-width:1359px){body:not(.tv) nav.tabs button{padding:0 11px;letter-spacing:.08em}body:not(.tv) .hud .hl{display:none}body:not(.tv) .dkgo kbd{display:none}}
+/* 10. tabs placed by fitTabs: --dk-navx is their left edge; dknv1 tightens them, dknv2 shows icons only */
+@media ${MQ}{
+ html[style*="--dk-navx"] body:not(.tv) nav.tabs{left:var(--dk-navx);transform:none!important}
+ html.dknv1 body:not(.tv) nav.tabs button{padding:0 9px;gap:6px;letter-spacing:.05em}
+ html.dknv1 body:not(.tv) .hud .hl,html.dknv1 body:not(.tv) .dkgo kbd{display:none}
+ html.dknv1 body:not(.tv) .dkgo{padding:2px 12px 0}
+ html.dknv2 body:not(.tv) nav.tabs button{font-size:0;letter-spacing:0;padding:0 13px;gap:0}
+ /* 11. Titles uses the page width: the title rows sit two to a line, belts in a fixed slot so the names line up */
+ body:not(.tv) main.t-titles{max-width:1120px}
+ body:not(.tv) main.t-titles .tlist{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px}
+ body:not(.tv) main.t-titles .tlist>:not(.tlrow){grid-column:1/-1}
+ body:not(.tv) main.t-titles .tlist .tlrow:nth-of-type(2){border-top:0}
+ body:not(.tv) main.t-titles .tbi{width:58px}
+ /* 12. Home: with the tiles that repeat the tabs hidden, the ones left share the full width */
+ body:not(.tv) main.t-home .tiles{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+}
+@media (min-width:1700px){body:not(.tv) main.t-titles{max-width:1320px}}
+@media (min-width:1800px){body:not(.tv) main.t-titles{max-width:1480px}}`;
 const st2=document.createElement('style');st2.id='deskcss2';st2.textContent=css2;document.head.appendChild(st2);
 
 const live=()=>(typeof LIVE!=='undefined'&&LIVE)||!!document.getElementById('srv');
@@ -291,8 +309,26 @@ function tips(root){if(!desk()||!S||!S.w)return;(root||document).querySelectorAl
 /* 7. draft */
 function draftCols(m){m.classList.toggle('dkdraft',!!(S&&S.phase==='draft'))}
 
-function layout(){if(!desk())return;const m=mainEl();if(m){try{bookPanes(m)}catch(e){console.warn('dk book',e)}try{rosterTable(m)}catch(e){console.warn('dk roster',e)}try{draftCols(m)}catch(e){}}
- try{goBtn()}catch(e){}try{tips()}catch(e){}}
+/* 10. the header never overlaps (v681). The tabs are fixed and centred on the window, but the counters and the header's
+   Go live button on the right are as wide as their text, so below ~1500px they ran into the last tabs (at 1100px they
+   covered Office). The tabs stay centred on the window when they fit, otherwise centre in the gap between the logo and
+   the counters; if even that is too narrow they tighten (level 1), then show icons only with the name on hover (level 2). */
+const NV=['dknv1','dknv2'];
+function fitTabs(){const R=document.documentElement,n=document.querySelector('nav.tabs'),h=document.querySelector('header.top');
+ const off=()=>{R.classList.remove(...NV);R.style.removeProperty('--dk-navx')};
+ if(!desk()||!n||!h||getComputedStyle(n).display==='none'){off();return}
+ const br=h.querySelector('.brand'),hr=h.querySelector('.hdr-r');if(!br||!hr){off();return}
+ const z=pageZ(),W=innerWidth/z;
+ for(let lv=0;lv<=NV.length;lv++){NV.forEach((c,i)=>R.classList.toggle(c,i<lv));
+  const L=br.getBoundingClientRect().right/z+16,Rt=hr.getBoundingClientRect().left/z-16,w=n.getBoundingClientRect().width/z;
+  const x=Math.min(Math.max(W/2-w/2,L),Rt-w);
+  if(x>=L-0.5||lv===NV.length){R.style.setProperty('--dk-navx',Math.max(L,x).toFixed(1)+'px');return}}}
+window.dkFitTabs=fitTabs;
+window.addEventListener('resize',()=>requestAnimationFrame(()=>{try{fitTabs()}catch(e){}}));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{try{fitTabs()}catch(e){}});
+
+function layout(){if(!desk()){fitTabs();return}const m=mainEl();if(m){try{bookPanes(m)}catch(e){console.warn('dk book',e)}try{rosterTable(m)}catch(e){console.warn('dk roster',e)}try{draftCols(m)}catch(e){}}
+ try{goBtn()}catch(e){}try{tips()}catch(e){}try{fitTabs()}catch(e){}}
 hookStep('render','desktop layout',{after(){layout()}});
 let lq=0;const mo3=new MutationObserver(()=>{if(!lq)lq=requestAnimationFrame(()=>{lq=0;layout()})});
 function watch3(){layout();['app','modal'].forEach(id=>{const n=document.getElementById(id);if(n)mo3.observe(n,{childList:true,subtree:true})})}
@@ -300,13 +336,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* only when the window crosses the desktop width (phones resize constantly as the address bar slides — leave those alone) */
 let rz=0,was=desk();window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const d=desk();if(d===was)return;was=d;if(typeof render==='function'&&S&&!live()&&!modalOpen()&&!document.getElementById('tut'))render()},200)});
 /* 8. big screens (v551). A PC driving a 4K screen at 100% Windows scaling reports a 3840×2160 window, so the desktop
-   layout — built for 1100–1920px — sat in a narrow strip of small text down the middle. At 1.5× a 1080p window or more,
+   layout — built for 1100–1920px — sat in a narrow strip of small text down the middle. At 1.25× a 1080p window or more (v681; was 1.5×, which left a 2560×1440 monitor half empty),
    the whole page is scaled up (CSS zoom on <body>, the same way the party TV is, party.js tvScale) so it reads like a
    1920×1080 screen. Phones, ordinary monitors and 150%/200% scaling come out at 1× and are untouched.
    Under zoom, viewport units (vh, vw…) are scaled along with everything else, so 90vh became 180% of the window; every
    stylesheet rule using them is rewritten once to divide by the page zoom (--tvz, also set by the TV), and pageZ() lets
    the few scripts that place things from getBoundingClientRect() turn screen pixels back into page pixels. */
-const BIGZ=1.5;
+const BIGZ=1.25;
 window.pageZ=()=>+(document.body&&document.body.style.zoom)||1;
 const VU=/(-?\d*\.?\d+)(dvh|svh|lvh|vh|vw|vmin|vmax)\b/g,DONE=new WeakSet();
 function vuRule(r){if(DONE.has(r))return;DONE.add(r);
