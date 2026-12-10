@@ -437,11 +437,12 @@ function slotHtml(i){const c=card(),sl=c[i];if(xoV(sl))return xoHtml(i);let act=
  return `<div class="tcs ${act?'act':''} ${main?'me':''} ${opt?'opt':''}" data-tcs="${i}" data-dp="slot:${i}">
  <div class="tcnum" data-dg="slot:${i}" title="Hold and drag to move it">${i+1}</div>
  <div class="tcin${dkRow()?' dkrow':''}"><div class="tchd"><span class="tclb">${esc(slotLab(i))}${tr&&TOURS[d.tour.k]?` · ${TOURS[d.tour.k].i} ${esc(TOURS[d.tour.k].n)} ${esc(d.tour.lab)}`:fl&&d.sp&&SPK[d.sp]?` · ${SPK[d.sp].i} ${esc(SPK[d.sp].n)}`:fl&&d.type==='gauntlet'?' · 🎰 Casino Gauntlet':op?' · 🎤 Open challenge':''}${d&&d.stip==='bng'?' · Blood &amp; Guts':''}</span>${tl?`<span class="tctl">${tl}</span>`:empty&&!live?`<span class="tcbk">${opt?'Add':'Book it'}</span>`:''}${!empty?`<button class="tcdet" onclick="event.stopPropagation();segDetails(${i})">Why?</button>`:''}</div>
- ${dkRow()?dkSlot(sum,mat,many,fld,pl,mods):`${sum}${mat?`<div class="tcmat${many?' many':''}${fld?' fld':''}">${mat}</div>`:''}${pl}${mods?`<div class="tcmods">${mods}</div>`:''}`}</div></div>`}
+ ${dkRow()?dkSlot(sum,mat,many,fld,pl,mods,promo&&m.a&&PT[m.type]?PT[m.type]:null):`${sum}${mat?`<div class="tcmat${many?' many':''}${fld?' fld':''}">${mat}</div>`:''}${pl}${mods?`<div class="tcmods">${mods}</div>`:''}`}</div></div>`}
 /* v686: on a computer each segment is one row — what it is on the left, the cards in the middle, how it reads on the right
    (desk.js lays it out). The head stays first in .tcin, so the left column gets the rest of it. */
 function dkRow(){return typeof deskOn==='function'&&deskOn()}
-function dkSlot(sum,mat,many,fld,pl,mods){return `${sum||mods?`<div class="dka">${sum}${mods?`<div class="tcmods">${mods}</div>`:''}</div>`:''}${mat?`<div class="tcmat${many?' many':''}${fld?' fld':''}">${mat}</div>`:''}${pl?`<div class="dkc">${pl}</div>`:''}`}
+function dkSlot(sum,mat,many,fld,pl,mods,pt){sum=String(sum||'').replace('</b> · ','</b>');/* a promo shows its type and what it does on the right */if(pt){mods='';pl=`<div class="dkpt"><b>${esc(pt.n)}</b><span>${esc(pt.s)}</span></div>`}
+ return `${sum||mods?`<div class="dka">${sum}${mods?`<div class="tcmods">${mods}</div>`:''}</div>`:''}${mat?`<div class="tcmat${many?' many':''}${fld?' fld':''}">${mat}</div>`:''}${pl?`<div class="dkc">${pl}</div>`:''}`}
 /* the pick sheet (v280): tap a space on the table and the best cards for it slide up; tap one to place it */
 function sheetTitle(i,m,tg){const sl=card()[i];const promo=sl.k==='promo';const L=slotLab(i);
  if(sl.k==='xo')return [L,(tg&&tg.t)==='b'?`${m.a&&W_(m.a)?ln(W_(m.a)):'Yours'} vs… (from ${nameOf('ai')})`:'Your wrestler'];
