@@ -319,7 +319,7 @@ function lgRvWait(R,k,live){return new Promise(res=>{const seat=tvRvSeat(R.pr,k)
  const t0=Date.now(),el=document.createElement('div');el.className='lgrvw';el.id='lgrvw';el.setAttribute('role','status');el.onclick=e=>e.stopPropagation();
  let told=false;
  const draw=()=>{const mine=seat===LMP.me,nmS=esc(nameOf(localKey(seat))),late=Date.now()-t0>LGRV_NUDGE;
-  const h=mine?`<span><b>Your show is up!</b><small>Everyone's watching — start it when you're ready.</small></span><button class="btn live" onclick="lgRvGo()">Start your reveal ▸</button>`
+  const h=mine?`<span class="lgcol"><b>Your show is up!</b><small>Everyone's watching — start it when you're ready.</small></span><button class="btn live" onclick="lgRvGo()">Start your reveal ▸</button>`
    :`<span>Waiting for <b>${nmS}</b> to start their reveal…</span>${late?`<button class="mini" onclick="lgRvGo('${seat}')">Start it for ${nmS}</button>`:''}`;
   if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}
   if(mine&&!told){told=true;if(window.SFX&&SFX.play)try{SFX.play('confirm')}catch(e){}try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}};
@@ -332,8 +332,8 @@ function lgRvBar(){if(!lgRv()||lgRvOn())return '';const n=lgRvNext();if(!n)retur
   :`<div class="mpbar">🎬 <span>The week ${S.last.week} reveal is on — up now: <b>${esc(nameOf(localKey(n)))}</b> · <a href="#" onclick="lgReveal();return false" style="color:var(--gold2)">Watch</a></span></div>`}
 (function(){const c=document.createElement('style');c.textContent=`
 .srv.lgrv{cursor:default}
-.lgrvw{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:12px 14px;background:var(--panel,#16161c);border:2px solid var(--gold,#e8b923)}
-.lgrvw span{display:flex;flex-direction:column;gap:2px}.lgrvw small{opacity:.75;font-size:12px}
+.lgrvw{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:600px;margin:12px auto 0;padding:12px 14px;background:var(--panel,#16161c);border:2px solid var(--gold,#e8b923)}
+.lgrvw .lgcol{display:flex;flex-direction:column;gap:2px}.lgrvw small{opacity:.75;font-size:12px}
 .lgrvw .btn{width:auto;margin:0;flex:0 0 auto}.lgrvw .mini{flex:0 0 auto}`;document.head.appendChild(c)})();
 
 /* ===================== party night on a phone ===================== */
