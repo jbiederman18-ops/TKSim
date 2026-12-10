@@ -991,7 +991,7 @@ html.tcards .tkc{--w:92px;position:relative;flex:none;width:var(--w);aspect-rati
 .tcs .tcmods{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 0;margin-top:12px}
 /* v689: stipulation · finish · run-in read as links on the row itself (the desktop booking desk's look), a dot between each */
 .tcs .tcm{padding:3px 0;background:none;font:600 13.5px/1.3 'Barlow',sans-serif;letter-spacing:0;text-transform:none;color:#cfc9bc;text-decoration:underline dotted rgba(255,255,255,.3);text-underline-offset:3px}.tcs .tcm.g{color:var(--gold)}.tcs .tcm.q{color:var(--mut)}
-.tcs .tcmods .tcm+.tcm::before{content:'·';display:inline-block;margin:0 9px;color:#55524c;text-decoration:none}
+@media (max-width:1099px){.tcs .tcmods .tcm+.tcm::before{content:'·';display:inline-block;margin:0 9px;color:#55524c;text-decoration:none}}/* desk.js puts its dot after each link */
 /* v641: the quality read — right under the wrestlers, straight on the row (v689: no box), each part with what's carrying it */
 .tcmeat .fg-beef .fgi{width:14px;height:14px;margin:-2px 4px 0 0;vertical-align:middle}
 .tcs .tcpl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px;margin-top:14px;font:800 italic 13px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#a9a397}.tcs .tcpl>span{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;white-space:nowrap}.tcs .tcpl>span>.pipm{margin-top:auto;display:flex;width:100%;max-width:68px}.tcs .tcpl>span>.pipm i{flex:1 1 0;min-width:0}.tcs .tcpl .pipm i{width:12px;height:7px;transition:none}
