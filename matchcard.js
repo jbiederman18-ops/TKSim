@@ -39,8 +39,10 @@ function mcShow(o,b){if(b.brand==='x')return String(b.label||'Dream matches').re
 function mcWho(o,b){if(b.brand==='x'||!o.ppv)return mcShow(o,b);const k=b.brand;const n=String(srNm(k)||'').trim();/* a booker who left their name blank is "You" */return /^you$/i.test(n)?'Your card':`${n}’s card`}
 function mcTheme(o,b){if(b.brand==='x')return MC_TV.dream;const nm=mcShow(o,b);
  if(o.ppv){const k=mcPxKey(o);if(k&&MC_PX[k])return mcPal(MC_PX[k])}
+ /* the look its GM picked (brand.js): its colours and its title lettering */
+ const br=typeof brTheme==='function'&&brTheme(b.brand);if(br)return Object.assign(mcPal(br.pal),{tf:br.f,tk:br.k,tl:br.ls});
  const tk=MC_TV_KEY[String(nm).toLowerCase()];if(tk)return MC_TV[tk];return mcPal(MC_ANY[mcHash(nm)%MC_ANY.length])}
-const mcVars=t=>`--mc-bg:${t.bg};--mc-bg2:${t.bg2};--mc-row:${t.row};--mc-row2:${t.row2};--mc-rule:${t.rule};--mc-a:${t.a};--mc-b:${t.b};--mc-ink:${t.ink};--mc-edge:${t.edge}`;
+const mcVars=t=>`--mc-bg:${t.bg};--mc-bg2:${t.bg2};--mc-row:${t.row};--mc-row2:${t.row2};--mc-rule:${t.rule};--mc-a:${t.a};--mc-b:${t.b};--mc-ink:${t.ink};--mc-edge:${t.edge}${t.tf?`;--mc-tf:${t.tf};--mc-tw:400;--mc-ts:normal;--mc-tk:${t.tk};--mc-tl:${t.tl}`:''}`;
 /* names the way a poster prints them: the first name small over the last name */
 function mcName(w){const p=String(w.name).trim().split(/\s+/);const last=p.pop();return `${p.length?`<small>${esc(p.join(' '))}</small>`:''}<b${last.length>10?' class="l3"':last.length>7?' class="l2"':''}>${esc(last)}</b>`}
 /* the wrestler standing in the banner: everyone's card photo, fading into the banner around them */
@@ -133,10 +135,10 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mch::after{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--mc-b) 0 50%,var(--mc-a) 50% 100%)}
 .mch{position:relative;padding:20px 12px 14px;text-align:center;overflow:hidden}
 /* the show's name again, huge and outlined, behind the logo */
-.mch::before{content:attr(data-nm);position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);font:800 118px/1 var(--mc-f);text-transform:uppercase;letter-spacing:-.01em;white-space:nowrap;
+.mch::before{content:attr(data-nm);position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);font:var(--mc-tw,800) 118px/1 var(--mc-tf,var(--mc-f));text-transform:uppercase;letter-spacing:-.01em;white-space:nowrap;
  color:transparent;-webkit-text-stroke:1.5px color-mix(in srgb,var(--mc-a) 22%,transparent);pointer-events:none}
 .mclogo,.mcsub{position:relative}
-.mclogo{display:inline-block;max-width:100%;font:900 italic min(44px,calc(640px / var(--n)))/.9 'BC',Impact,sans-serif;text-transform:uppercase;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 .08em .04em;
+.mclogo{display:inline-block;max-width:100%;font:var(--mc-ts,italic) var(--mc-tw,900) min(44px,calc(640px * var(--mc-tk,1) / var(--n)))/.9 var(--mc-tf,'BC'),Impact,sans-serif;text-transform:uppercase;letter-spacing:var(--mc-tl,.01em);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 .08em .04em;
  background:var(--mc-ink);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 var(--mc-edge)) drop-shadow(0 -1px 0 var(--mc-edge))}
 .mcsub{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;font:800 11px/1 var(--mc-f);letter-spacing:.22em;text-transform:uppercase;color:#fff}
 .mcsub::before,.mcsub::after{content:'';flex:0 1 44px;height:2px;background:var(--mc-b)}
@@ -233,7 +235,7 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mcwrap.fold .mcp[data-k="x"]{display:none}
 .mcwrap.fold .mcrows{display:none}
 .mcwrap.fold .mch{padding:9px 8px 2px}
-.mcwrap.fold .mclogo{font-size:min(26px,calc(300px / var(--n)))}
+.mcwrap.fold .mclogo{font-size:min(26px,calc(300px * var(--mc-tk,1) / var(--n)))}
 .mcwrap.fold .mcsub{margin-top:4px;font-size:9px;letter-spacing:.14em}
 .mcwrap.fold .mcsub::before,.mcwrap.fold .mcsub::after{display:none}
 .mcwrap.fold .mcp::before{opacity:.5}
