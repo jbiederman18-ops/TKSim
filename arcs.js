@@ -694,7 +694,7 @@ Object.assign(ARC_STORY,{
  invasion:[{id:'brigade',head:'{A} leads a tribal brigade to destroy everything the other show holds dear and become the one true wrestling show',
   choice:[{k:'knife',n:'🔪 Stick the knife in',d:'Fans walk over from the other show.',fx:(a,s,n)=>{const x=20000;if(S.fans.ai!=null){const t=Math.min(x,Math.max(0,S.fans.ai-50000));fbStory(()=>{S.fans.ai-=t;S.fans.p+=t});n.push(`🔪 ${aW(a.a).name} sticks the knife in: ${fmtFans(t)} fans walk over from ${S.rival||'the other show'}.`)}else{const t=x/2;fbStory(()=>{S.fans.p+=t});n.push(`🔪 ${aW(a.a).name} sticks the knife in: ${fmtFans(t)} fans walk over from the other show.`)}}},
    {k:'peace',n:'🤝 Find common ground',d:'The power of friendship. Your locker room is happier for it.',fx:(a,s,n)=>{ownList('p').forEach(w=>mor(w,4));fbStory(()=>{S.fans.p+=8000});n.push(`🤝 ${aW(a.a).name} finds common ground with the other show. The locker room loves it (+8K fans).`)}}],txt:{}}]});
-(ARC_STORY.shoot=ARC_STORY.shoot||[]).push({id:'fourth',head:'With {A:their} contract running out and nothing left to lose, {A} buries the promotion, the booker, and you, the disgusting pig playing vibecoded wrestling simulators on your phone instead of spending quality time with the people who matter in your life',need:A=>(A.con||99)<=10,
+(ARC_STORY.shoot=ARC_STORY.shoot||[]).push({id:'fourth',head:'With {A:their} contract running out and nothing left to lose, {A} buries the promotion, the booker, and you, the disgusting pig playing vibecoded wrestling simulators on your phone instead of spending quality time with the people who matter in your life',need:A=>(A.con!=null?A.con:99)<=10,
  after:(a,s,n)=>{if(a.bomb)return;const A=aW(a.a);const t=Object.values(S.titles||{}).find(t=>t.kind==='singles'&&t.g===A.g&&t.holders.length&&!t.holders.includes(A.id));if(t&&typeof tpContender==='function'){tpContender(t.id,A.id,null,n);n.push(`🎙️ It got enormously over: ${A.name} is now the number one contender for the ${t.n} title.`)}},txt:{}});
 /* ---- v435: roads that follow the story. A storyline whose arc's stops don't tell its story gets its own stops (and payoff);
    the rest get stop names that match. The reward is always the arc's. ---- */
@@ -895,11 +895,13 @@ const arcRanW=(k,id)=>(((S.arcUsedW||{})[S.season]||{})[id]||[]).includes(k);
 function arcRan(k){return !ARC_MANY[k]&&!arcSLLeft(k).length}
 const arcRunningK=k=>!ARC_MANY[k]&&arcList().concat(arcHeld()).some(a=>a.k===k&&!a.done&&aMine(a.a));
 /* story size: small arcs early and right after the big shows, big ones on the road to the season's climaxes */
-const ARC_SIZE={heelturn:'s',faceturn:'s',voice:'s',mentor:'s',team:'s',under:'s',trial:'s',school:'s',mouth:'s',ironman:'s',comeback:'s',reunion:'s',hometown:'s',redemption:'s',
- gauntlet:'m',finishstory:'m',betrayal:'m',breakup:'m',stakes:'m',cult:'m',cross:'m',proveit:'m',tap:'m',streak:'m',techshow:'m',shoot:'m',faction:'m',join:'m',rebrand:'m',transform:'m',flyer:'m',hardcore:'m',fightchamp:'m',champvoice:'m',torch:'m',
- groundswell:'m',breakfree:'m',number:'m',haircut:'m',faith:'m',goodwill:'m',wedding:'b',sellout:'b',absolute:'b',earnfight:'m',factionwar:'b',retire:'b',copycat:'b',dream:'b',farewell:'b',lastchase:'b',passtitle:'b',invasion:'b'};
+const ARC_SIZE={heelturn:'s',faceturn:'s',voice:'s',mentor:'s',team:'s',under:'s',trial:'s',school:'s',ironman:'s',comeback:'s',reunion:'s',hometown:'s',redemption:'s',
+ gauntlet:'m',finishstory:'m',betrayal:'m',breakup:'m',stakes:'m',cult:'m',cross:'m',proveit:'m',tap:'m',streak:'m',techshow:'m',shoot:'m',faction:'m',join:'m',rebrand:'m',transform:'m',flyer:'m',hardcore:'m',fightchamp:'m',torch:'m',
+ groundswell:'m',breakfree:'m',number:'m',haircut:'m',faith:'m',goodwill:'m',wedding:'b',sellout:'b',absolute:'b',earnfight:'m',factionwar:'b',retire:'b',copycat:'b',dream:'b',farewell:'b',lastchase:'b',passtitle:'b',invasion:'b',
+ townhero:'m',oil:'s',peace:'s',twitch:'m',demo:'m',mouse:'m',likeness:'m',pain:'m',deed:'m',fan:'m',war:'b',gout:'b'};
 /* the crowd an arc leans toward: three times as likely for a wrestler of that crowd */
-const ARC_LEAN={techshow:'tech',tap:'tech',school:'tech',hardcore:'blood',transform:'blood',flyer:'flip',shoot:'chaos',cult:'chaos',copycat:'chaos',rebrand:'chaos',hometown:'cas',dream:'cas',under:'cas',number:'flip',haircut:'chaos',wedding:'chaos',goodwill:'cas'};
+const ARC_LEAN={techshow:'tech',tap:'tech',school:'tech',hardcore:'blood',transform:'blood',flyer:'flip',shoot:'chaos',cult:'chaos',copycat:'chaos',rebrand:'chaos',hometown:'cas',dream:'cas',under:'cas',number:'flip',haircut:'chaos',wedding:'chaos',goodwill:'cas',
+ townhero:'cas',fan:'cas',pain:'blood',war:'beef',mouse:'chaos',twitch:'chaos',demo:'chaos'};
 const ARC_LEAN_X=3;
 function arcPhase(){const wk=S.week||1;const cl=Object.keys(PPVS).map(Number).filter(w=>/WrestleMania|All In/.test(PPVS[w]));if(!cl.length)cl.push(Math.max(...Object.keys(PPVS).map(Number)));
  const to=cl.filter(w=>w>=wk).map(w=>w-wk)[0],from=cl.filter(w=>w<wk).map(w=>wk-w).pop();let p;
@@ -1080,8 +1082,8 @@ function arcDeal(A,n,keep){S.arcHand=S.arcHand||{};A.arcDeal=(A.arcDeal||0)+1;co
  S.arcHand[A.id]={k:out,at:AW(),ppv:S.arcPPV||0,al:A.al,star:aStar(A)?1:0,end:A.arcEnd||0};return out}
 /* the hand they hold now: redealt after a PPV, after one of their arcs ends, or when they turn or become a superstar */
 function arcHand(id){const A=aW(id);if(!A||A.own!=='p')return [];S.arcHand=S.arcHand||{};let h=S.arcHand[id];
- if(!h||h.ppv!==(S.arcPPV||0)||h.al!==A.al||h.star!==(aStar(A)?1:0)||(A.arcEnd||0)>h.end)arcDeal(A,h&&h.extra?4:3),h=S.arcHand[id];
- let cards=h.k.map(k=>arcCard(A,k)).filter(Boolean);const want=h.extra?4:3;
+ if(!h||h.ppv!==(S.arcPPV||0)||h.al!==A.al||h.star!==(aStar(A)?1:0)||(A.arcEnd||0)>h.end)arcDeal(A,3),h=S.arcHand[id];
+ let cards=h.k.map(k=>arcCard(A,k)).filter(Boolean);const want=3;
  if(cards.length<Math.min(want,h.k.length||want)&&h.fill!==AW()){arcDeal(A,want,cards.map(c=>c.k));h=S.arcHand[id];h.fill=AW();cards=h.k.map(k=>arcCard(A,k)).filter(Boolean)}return cards}
 function arcOffer(id){return arcHand(id)}
 window.arcOffer=arcOffer;
@@ -1602,19 +1604,21 @@ function arcPotGroups(ready){const G={};ready.forEach(({w,o})=>o.forEach(x=>{(G[
 /* v440: this week's pitches. Three wrestler + arc picks, each with the reason it's there; set on Monday, not on every look.
    Leans on need (a contract running out, a breakout window, sitting at home, sinking morale), never on hidden "made for" arcs */
 const ARC_REC_N=3,ARC_REC_CON=8,ARC_REC_BRK=70,ARC_REC_LAST={shoot:1};
+/* the fewest weeks an arc can take: a stop a week, then the payoff (with the storyline's own stops) */
+function aRecWeeks(k,id,x){return aStopN(aDK(k,null,arcStoryPick(k,id,null,x.b)),id,x)+1}
 function arcRecWhy(w,o){const p=w.pop||0;if(p>=ARC_STAR)return null;const ran=(S.arcLog||[]).some(e=>e.s===S.season&&(e.a===w.id||e.bb===w.id));
- const last=o.find(x=>ARC_REC_LAST[x.k]);if(last&&(w.con||99)<=ARC_REC_CON)return {t:'Contract ending',v:100,k:last.k};
+ const con=w.con!=null?w.con:99;if(con<=ARC_REC_CON&&o.some(x=>aRecWeeks(x.k,w.id,x)<=con))return {t:'Contract ending',v:100,con};
  if(p>=ARC_REC_BRK&&!ran)return {t:'Ready to break out',v:80};
  if((w.idle||0)>=2)return {t:'Off TV lately',v:60+(ARC_REC_BRK-p)/2};
- if((w.mor||70)<50)return {t:'Morale slipping',v:55+(ARC_REC_BRK-p)/2};
+ if((w.mor!=null?w.mor:70)<50)return {t:'Morale slipping',v:55+(ARC_REC_BRK-p)/2};
  if(p<60&&!ran)return {t:'Room to grow',v:30+(60-p)};return null}
-function arcRecLand(k,id,x){const D=aDK(k,null,arcStoryPick(k,id,null,x.b));const n=aStopN(D,id,x);const lo=n,hi=Math.max(n+ARC_SLACK,ARC_WEEKS+1);for(let i=lo;i<=hi;i++){const pv=aPPVAt(AW()+i);if(pv)return pv}return null}
+function arcRecLand(k,id,x,max){const D=aDK(k,null,arcStoryPick(k,id,null,x.b));const n=aStopN(D,id,x);const lo=n,hi=Math.min(max!=null?max:99,Math.max(n+ARC_SLACK,ARC_WEEKS+1));for(let i=lo;i<=hi;i++){const pv=aPPVAt(AW()+i);if(pv)return pv}return null}
 function arcRecs(ready){const wk=AW();const cash=()=>(S.money&&S.money.p)||0;const ok=e=>{const w=aW(e.id);if(!w||w.own!=='p'||w.retd||arcIn(w.id)||arcCanStart(w.id))return false;const x=arcOffer(w.id).find(y=>y.k===e.k);return !!x&&aCost(e.k,w.id,x)<=cash()};
  if(S.arcRec&&S.arcRec.w===wk)return S.arcRec.l.filter(ok);
  const r=seeded((S.seed||'')+'|arcrec|'+wk);const out=[],usedK=new Set(),usedW=new Set(),usedT=new Set();
  const cand=ready.map(({w,o})=>({w,o,why:arcRecWhy(w,o)})).filter(c=>c.why).map(c=>Object.assign(c,{j:r()})).sort((p,q)=>q.why.v-p.why.v||p.j-q.j);
- const take=c=>{if(out.length>=ARC_REC_N||usedW.has(c.w.id))return;const l=c.o.filter(x=>!usedK.has(x.k)&&(!c.why.k||x.k===c.why.k)&&aCost(x.k,c.w.id,x)<=cash()).map(x=>({x,s:(arcRecLand(x.k,c.w.id,x)?2:0)+r()})).sort((p,q)=>q.s-p.s);if(!l.length)return;
-  const x=l[0].x;usedK.add(x.k);usedW.add(c.w.id);usedT.add(c.why.t);out.push({id:c.w.id,k:x.k,t:c.why.t,ppv:arcRecLand(x.k,c.w.id,x)})};
+ const take=c=>{if(out.length>=ARC_REC_N||usedW.has(c.w.id))return;const l=c.o.filter(x=>!usedK.has(x.k)&&(c.why.con==null||aRecWeeks(x.k,c.w.id,x)<=c.why.con)&&aCost(x.k,c.w.id,x)<=cash()).map(x=>({x,s:(c.why.con!=null&&ARC_REC_LAST[x.k]?4:0)+(arcRecLand(x.k,c.w.id,x,c.why.con)?2:0)+r()})).sort((p,q)=>q.s-p.s);if(!l.length)return;
+  const x=l[0].x;usedK.add(x.k);usedW.add(c.w.id);usedT.add(c.why.t);out.push({id:c.w.id,k:x.k,t:c.why.t,ppv:arcRecLand(x.k,c.w.id,x,c.why.con)})};
  /* one of each reason first, so the three pitches cover different needs; then the strongest of the rest */
  cand.forEach(c=>{if(!usedT.has(c.why.t))take(c)});cand.forEach(take);
  S.arcRec={w:wk,l:out};return out}
