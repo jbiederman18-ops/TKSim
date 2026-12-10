@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v684';
+const APP_VERSION='v685';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -1749,20 +1749,20 @@ function promoBd(res,x,fin){const d=res&&res.bd0;if(!d)return null;const items=d
  const B=d.base+d.parts.filter(y=>y[2]==='b').reduce((a,y)=>a+y[1],0);const o=mbGroups(items,B,'On the mic',fin,d.rw,1);o.k='promo';o.ppv=!!d.ppv;o.tip=d.tip||[];return o}
 /* v640: Why that rating? reads as plain sentences — the sum on top, then every line with what earned it */
 function bdHtml(bd){if(!bd)return '';const f=d=>`${d>0?'+':'−'}${fracTxt(Math.abs(d))}★`;
- if(bd.v===2){const G=bd.g,gv=k=>(G.find(x=>x.k===k)||{}).v||0,pro=bd.k==='promo',seg=pro?'promo':'match';
+ if(bd.v===2){const G=bd.g,gv=k=>(G.find(x=>x.k===k)||{}).v||0,pro=bd.k==='promo';
   const fin0=bd.fin!=null?bd.fin:G.reduce((a,x)=>a+x.v,0)+(bd.luck||0);
   /* a promo's stars stop at 5★, so what looks like bad luck at 5★ is the cap; a match keeps its extra as an instant classic */
   const cap5=pro&&bd.luck<0&&fin0>=5,luck=cap5?0:bd.luck||0,tot=fin0-(cap5?bd.luck:0);
   const sum=[`Basics ${fracTxt(gv('b'))}★`].concat(G.filter(x=>x.k!=='b'&&x.v).map(x=>`${x.v>0?'+':'−'} ${x.n} ${fracTxt(Math.abs(x.v))}★`),luck?[`${luck>0?'+':'−'} ${pro?'minimum':'luck'} ${fracTxt(Math.abs(luck))}★`]:[]).join(' ');
-  const line=(t,d,r,cls)=>`<div class="bdl${cls?' '+cls:''}"><span class="bdv ${d==null||typeof d==='string'||!d?'':d>0?'up':'dn'}">${d==null?'':typeof d==='string'?d:d?f(d):'0★'}</span><div>${t?`<b>${esc(t)}</b>`:''}${r?`<span>${esc(r)}</span>`:''}</div></div>`;
+  const line=(t,d,r,cls)=>`<div class="bdl${cls?' '+cls:''}"><span class="bdv ${d==null||typeof d==='string'||!d?'':d>0?'up':'dn'}">${d==null?'':typeof d==='string'?d:d?f(d):'0★'}</span><div>${t?`<b>${esc(t)}</b>`:''}${r?String(r).split(' · ').map(x=>`<span>${esc(x)}</span>`).join(''):''}</div></div>`;
   const grp=x=>{const lines=x.k==='b'?[x.p[0]].concat(x.p.slice(1).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))):x.p.slice().sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
    const head=`<div class="bdg"><b>${esc(x.n)}</b><span>${x.k==='b'?fracTxt(x.v)+'★'+`<i class="muted"> · the crowd expects ${fracTxt(MB_BAR)}★</i>`:f(x.v)}</span></div>`;
    const body=lines.map((y,i)=>x.k==='b'&&i===0?line(y[0],fracTxt(Math.max(0,y[1]))+'★',y[2]):line(y[0],y[1],y[2])).join('');
-   const tip=x.k==='b'&&x.v<MB_BAR&&bd.tip&&bd.tip.length?`<div class="bdtip">To reach ${fracTxt(MB_BAR)}★: ${esc(bd.tip.join(', or '))}.</div>`:'';
+   const tip=x.k==='b'&&x.v<MB_BAR&&bd.tip&&bd.tip.length?`<div class="bdtip">For ${fracTxt(MB_BAR)}★: ${esc(bd.tip.join(', '))}</div>`:'';
    return head+body+tip};
-  const noStory=!bd.sq&&!G.some(x=>x.k==='s')?`<div class="bdtip">No story behind this one. A feud, an arc payoff or a title on the line adds to it.</div>`:'';
-  const luckR=luck?`<div class="bdg"><b>${pro?'The ½★ minimum':'Luck of the night'}</b><span>${f(luck)}</span></div>${line('',null,pro?'A promo never rates under ½★.':`Every match swings a little night to night${bd.risk?'. Risky booking (a stipulation, a screwy finish, a run-in, a first meeting or a rookie) swings it further':''}.`,'bdl0')}`:'';
-  const over=tot>5.01?`<div class="bdtip">That's past 5★, the most a ${seg} can show: the extra became an instant-classic bonus.</div>`:'';
+  const noStory=!bd.sq&&!G.some(x=>x.k==='s')?`<div class="bdtip">No story: add a feud, an arc payoff or a title</div>`:'';
+  const luckR=luck?`<div class="bdg"><b>${pro?'The ½★ minimum':'Luck of the night'}</b><span>${f(luck)}</span></div>${line('',null,pro?'promos never rate under ½★':`random night-to-night swing${bd.risk?' · risky booking widens it':''}`,'bdl0')}`:'';
+  const over=tot>5.01?`<div class="bdtip">Past 5★: the extra is an instant-classic bonus</div>`:'';
   return `<details class="whyd bdr"><summary>Why that rating?</summary><div class="bdsum">${esc(sum)} = <b>${fracTxt(tot)}★</b></div>${over}${G.map(grp).join('')}${noStory}${luckR}</details>`}
  if(!bd.p)return '';
  return `<details class="whyd bdr"><summary>Why that rating?</summary><div class="tiny muted" style="margin-top:6px">${bd.k==='promo'?'Talent on the mic':'Talent in the ring'}: <b>${bd.b?fracTxt(bd.b)+'★':'under ¼★'}</b></div><div>${bd.p.slice().sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).map(([t,d])=>`<span class="why ${d>0?'up':'dn'}">${esc(t)} ${f(d)}</span>`).join('')}</div></details>`}
