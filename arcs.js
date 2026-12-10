@@ -849,8 +849,11 @@ function aNoBar(t){return String(t).replace(/\s+at\s+\d[¼½¾]?★\+/g,'').repl
    a wrestler it doesn't fit doesn't get the arc until the next deal */
 const aStFits=(x,A,B)=>!x.need||(()=>{try{return x.need(A,B)}catch(e){return false}})();
 const ARC_SC=new Map();
-function arcStoryCur(k,v){const vv=v!=null?v:aVarOf(k);const all=(ARC_STORY[k]||[]).filter(x=>x.vk==null||x.vk===vv);if(all.length<2)return all.length?all[0].id:null;
- const ro=typeof ownList==='function'?ownList('p').filter(w=>!w.retd):[];const key=[S.seed||'',S.season,S.arcPPV||0,k,vv,AW(),ro.length].join('|');if(ARC_SC.has(key))return ARC_SC.get(key);
+/* v687: each storyline runs once a season across the roster (Pride of the Town: once per wrestler); an arc is offered while one of its storylines is left */
+function arcSLUsed(){const u=new Set(((S.arcUsedSL||{})[S.season]||[]));(S.arcLog||[]).forEach(e=>{if(e.s===S.season&&e.sl)u.add(e.k+':'+e.sl)});arcList().concat(arcHeld()).forEach(a=>{if(a.sl&&aMine(a.a))u.add(a.k+':'+a.sl)});return u}
+function arcSLLeft(k,v){const vv=v!=null?v:aVarOf(k);const all=(ARC_STORY[k]||[]).filter(x=>x.vk==null||x.vk===vv);if(ARC_MANY[k])return all;const u=arcSLUsed();return all.filter(x=>!u.has(k+':'+x.id))}
+function arcStoryCur(k,v){const vv=v!=null?v:aVarOf(k);const all=arcSLLeft(k,vv);if(all.length<2)return all.length?all[0].id:null;
+ const ro=typeof ownList==='function'?ownList('p').filter(w=>!w.retd):[];const key=[S.seed||'',S.season,S.arcPPV||0,k,vv,AW(),ro.length,all.map(x=>x.id).join(',')].join('|');if(ARC_SC.has(key))return ARC_SC.get(key);
  let l=all.filter(x=>!x.need||ro.some(A=>aStFits(x,A,null)||ro.some(B=>B!==A&&aStFits(x,A,B))));if(!l.length)l=all;
  const id=l[Math.floor(seeded((S.seed||'')+'|arcst|'+k+'|'+S.season+'|'+(S.arcPPV||0))()*l.length)].id;if(ARC_SC.size>500)ARC_SC.clear();ARC_SC.set(key,id);return id}
 function arcStoryPick(k,id,v,b){const A=aW(id),B=b?aW(b):null;const cur=arcStoryCur(k,v);const x=cur&&(ARC_STORY[k]||[]).find(y=>y.id===cur);return x&&aStFits(x,A,B)?x.id:null}
@@ -879,7 +882,7 @@ if(typeof trAdd==='function'){hookStep('trAdd','arcs.js',{around(_ta,...args){le
 /* ---- what's on offer for someone: one Mic, one In-ring, one trait/popularity arc (superstars: three story arcs) ---- */
 /* ---- v430: hands. Each wrestler holds three arcs dealt from who they are: their crowd, face or heel, superstar or not,
    weighted by the size of story the calendar calls for. The story doesn't have to exist first — starting an arc creates it.
-   Each arc still runs once a season across the roster. A few arcs wait for season 2. ---- */
+   Each storyline runs once a season across the roster (arcSLUsed, v687). A few arcs wait for season 2. ---- */
 const ARC_GATE={farewell:'s2',lastchase:'s2',retire:'s2'};
 const ARC_GATE_TXT={s2:'Season 2 and later'};
 function arcGateOk(k){const g=ARC_GATE[k];if(!g)return true;return S.season>=2}
@@ -889,7 +892,7 @@ function arcLockTxt(k){return ARC_GATE_TXT[ARC_GATE[k]]||''}
 /* v452: arcs anyone who qualifies can run, each wrestler once a season (Pride of the Town: every wrestler can claim a hometown) */
 const ARC_MANY={townhero:1};
 const arcRanW=(k,id)=>(((S.arcUsedW||{})[S.season]||{})[id]||[]).includes(k);
-function arcRan(k){return !ARC_MANY[k]&&((S.arcUsed||{})[S.season]||[]).includes(k)}
+function arcRan(k){return !ARC_MANY[k]&&!arcSLLeft(k).length}
 const arcRunningK=k=>!ARC_MANY[k]&&arcList().concat(arcHeld()).some(a=>a.k===k&&!a.done&&aMine(a.a));
 /* story size: small arcs early and right after the big shows, big ones on the road to the season's climaxes */
 const ARC_SIZE={heelturn:'s',faceturn:'s',voice:'s',mentor:'s',team:'s',under:'s',trial:'s',school:'s',mouth:'s',ironman:'s',comeback:'s',reunion:'s',hometown:'s',redemption:'s',
@@ -1018,7 +1021,7 @@ function arcOddsOf(k,id,o){const A=aW(id);if(!A)return {odds:0,stops:[]};const v
  for(let t=0;t<tries;t++){const n=Array(need+1).fill(0);d.forEach((m,h)=>{if(!m)return;if(h===need){n[h]+=m;return}n[h+1]+=m*stops[h];n[run?0:h]+=m*(1-stops[h])});d=n}
  return {odds:d[need],stops}}
 function arcOdds(k,id,o){const A=aW(id);if(!A)return 0;if(!ARC_BARS)return 1;const sig=x=>{const w=x&&aW(x);return w?`${x}:${Math.round(w.pop)}:${Math.round(w.mic)}:${Math.round(w.ring)}`:''};
- const key=[S.seed||'',S.season,AW(),k,sig(id),sig(o.b),sig(o.c),o.t||'',o.g||'',o.stip||'',o.f||'',aRiseF(A)].join('|');
+ const key=[S.seed||'',S.season,AW(),k,sig(id),sig(o.b),sig(o.c),o.t||'',o.g||'',o.stip||'',o.f||'',aRiseF(A),arcStoryCur(k)||''].join('|');
  if(ARC_OC.has(key))return ARC_OC.get(key);let v=1;try{v=arcOddsOf(k,id,o).odds}catch(e){console.warn('arc odds',k,e)}
  if(ARC_OC.size>6000)ARC_OC.clear();ARC_OC.set(key,v);return v}
 const aOddsOk=(k,id,o)=>!ARC_ODDS_MIN||arcOdds(k,id,o)>=ARC_ODDS_MIN-1e-9;
@@ -1062,7 +1065,7 @@ function arcCastList(A,k,role,ex,base){const R=(ARC_CAST[k]||{})[role];if(!R)ret
  if(!base||role==='b'&&(ARC_CAST[k]||{}).c)return l.slice(0,6);const out=[];for(const w of l){if(out.length>=6)break;let o=Object.assign({},base,{[role]:w.id});const D=ARCS[k];if(D.recast)try{o=D.recast(A,o)||o}catch(e){}if(aOddsOk(k,A.id,o))out.push(w)}return out}
 window.arcCastList=arcCastList;
 /* one card: the arc as it would run for them, or null when it can't */
-function arcCard(A,k){if(!arcOpenK(k)||arcRan(k)||arcRunningK(k)||ARC_MANY[k]&&arcRanW(k,A.id))return null;const D=ARCS[k];let p=null;try{p=D.pick(A)}catch(e){p=null}if(!p)return null;
+function arcCard(A,k){if(!arcOpenK(k)||arcRan(k)||ARC_MANY[k]&&arcRanW(k,A.id))return null;const D=ARCS[k];let p=null;try{p=D.pick(A)}catch(e){p=null}if(!p)return null;
  const C=ARC_CAST[k];if(C){for(const r of ['b','c']){if(!C[r])continue;const l=arcCastList(A,k,r,r==='c'&&p.b?[p.b]:[],Object.assign({k,a:A.id},p));if(!p[r]||!l.some(w=>w.id===p[r])){if(!l.length)return null;p[r]=l[0].id}}}
  if(p.b&&p.c&&p.b===p.c)return null;if(D.recast)try{p=D.recast(A,p)||p}catch(e){}
  /* every arc runs with a storyline that fits them (and their partner or rival); none fits, no arc */
@@ -1127,7 +1130,7 @@ function arcStart(id,i,cast){if(typeof mpLocked==='function'&&mpLocked())return;
  if(cast){const A0=aW(id);o=Object.assign({},o);['b','c'].forEach(r=>{if(cast[r]&&arcCastList(A0,o.k,r,r==='c'?[cast.b||o.b]:[],Object.assign({},o,r==='c'?{b:cast.b||o.b}:{})).some(w=>w.id===cast[r]))o[r]=cast[r]});if(o.b&&o.c&&o.b===o.c)return toast('Pick two different people.');if(D.recast)try{o=D.recast(A0,o)||o}catch(e){}if(!aOddsOk(o.k,id,o))return toast('That pairing is too much of a long shot. Pick someone else.')}
  const c=aCost(o.k,id,o);if(S.money.p<c)return toast(`This arc costs ${money(c)} up front.`);S.money.p-=c;const A=aW(id);A.arcN=(A.arcN||0)+1;
  const sl0=arcStoryPick(o.k,id,aVarOf(o.k),o.b);const SL0=sl0&&(ARC_STORY[o.k]||[]).find(x=>x.id===sl0);const DR=SL0&&SL0.road?aDK(o.k,null,sl0):D;const need=DR.need2?DR.need2({a:id,g:o.g}):DR.need;const a=Object.assign({rd:SL0&&SL0.road?1:0,id:'a'+Date.now().toString(36)+Math.floor(Math.random()*999),a:id,m0:Math.round(A.mic),p0:Math.round(A.pop),start:AW(),end:AW()+Math.max(need+ARC_SLACK,ARC_WEEKS+1),have:0,need,st:[],stage:'build',star:aStar(A)?1:0,cost:c,v:aVarOf(o.k),al0:A.al,fit:arcFitOf(A)===o.k?1:0},o);
- a.sl=arcStoryPick(o.k,id,a.v,a.b);if(!a.sl){S.money.p+=c;A.arcN--;return toast('No storyline fits that pairing.')}try{if(D.setup)D.setup(a,A)}catch(e){console.warn('arc setup',e)}try{const SLx=arcStoryOf(a);if(SLx&&SLx.setup)SLx.setup(a,A)}catch(e){console.warn('arc story setup',e)}a.end=aPPVEnd(aD(a),a.end);arcList().push(a);if(S.arcHand)delete S.arcHand[id];S.arcUsed=S.arcUsed||{};(S.arcUsed[S.season]=S.arcUsed[S.season]||[]).push(o.k);S.arcUsedW=S.arcUsedW||{};{const u=S.arcUsedW[S.season]=S.arcUsedW[S.season]||{};(u[id]=u[id]||[]).push(o.k)}newsP(`📖 ${arcHead(a)||arcLine(a,'start')} (${D.n})`);save();render();arcOpen(id)}
+ a.sl=arcStoryPick(o.k,id,a.v,a.b);if(!a.sl){S.money.p+=c;A.arcN--;return toast('No storyline fits that pairing.')}try{if(D.setup)D.setup(a,A)}catch(e){console.warn('arc setup',e)}try{const SLx=arcStoryOf(a);if(SLx&&SLx.setup)SLx.setup(a,A)}catch(e){console.warn('arc story setup',e)}a.end=aPPVEnd(aD(a),a.end);arcList().push(a);if(S.arcHand)delete S.arcHand[id];S.arcUsed=S.arcUsed||{};(S.arcUsed[S.season]=S.arcUsed[S.season]||[]).push(o.k);S.arcUsedSL=S.arcUsedSL||{};(S.arcUsedSL[S.season]=S.arcUsedSL[S.season]||[]).push(o.k+':'+a.sl);S.arcUsedW=S.arcUsedW||{};{const u=S.arcUsedW[S.season]=S.arcUsedW[S.season]||{};(u[id]=u[id]||[]).push(o.k)}newsP(`📖 ${arcHead(a)||arcLine(a,'start')} (${D.n})`);save();render();arcOpen(id)}
 window.arcStart=arcStart;
 function arcDrop(id){const a=arcOf(id);if(!a)return;if(!confirm(`Drop ${aW(id).name}'s ${aD(a).n} arc? ${aPr(aW(id),"They'll")} be let down.`))return;arcFail(a,[]);S.arcs=arcList().filter(x=>x!==a);save();render();arcOpen(id)}
 window.arcDrop=arcDrop;
@@ -1550,7 +1553,7 @@ window.arcsView=function(){const l=arcList().filter(a=>aMine(a.a)&&!a.done);cons
  }else{
   const ks=Object.keys(ARCS);const used=ks.filter(k=>arcRan(k)&&!arcRunningK(k)),gate=ks.filter(k=>!arcOpenK(k));
   const li=(k,t)=>`<div class="arcb"><span>${ARCS[k].i} ${esc(ARCS[k].n)}</span>${t?`<small>${esc(t)}</small>`:''}</div>`;
-  const more=used.length||gate.length?`<div class="card"><details class="arcbd"><summary>${used.length} run this season · ${gate.length} waiting for season 2</summary>${used.length?`<div class="arcbh">Run this season · back next season</div>${used.map(k=>li(k,'')).join('')}`:''}${gate.length?`<div class="arcbh">Waiting for season 2</div>${gate.map(k=>li(k,arcLockTxt(k))).join('')}`:''}</details></div>`:'';
+  const more=used.length||gate.length?`<div class="card"><details class="arcbd"><summary>${used.length} run this season · ${gate.length} waiting for season 2</summary>${used.length?`<div class="arcbh">Every storyline run this season · back next season</div>${used.map(k=>li(k,'')).join('')}`:''}${gate.length?`<div class="arcbh">Waiting for season 2</div>${gate.map(k=>li(k,arcLockTxt(k))).join('')}`:''}</details></div>`:'';
   body=(ready.length?`<div class="card">${arcRecHtml(ready)}</div>`:'')+`<div class="card arcsav">
   ${ready.length?arcPotGroups(ready):'<div class="muted">No story fits anyone right now. New arcs come after the next PPV.</div>'}</div>`+more;
  }
