@@ -226,6 +226,92 @@ const css2=`
 @media (min-width:1700px){body:not(.tv) main.t-titles{max-width:1320px}}
 @media (min-width:1800px){body:not(.tv) main.t-titles{max-width:1480px}}`;
 const st2=document.createElement('style');st2.id='deskcss2';st2.textContent=css2;document.head.appendChild(st2);
+/* =====================================================================================================================
+   v686 — the booking desk. Book on a computer: your roster down the left (drag a wrestler onto the card), each segment
+   on one row (what it is · the cards · how it reads), and one Go live button, in the header. Phones never see any of it.
+   ===================================================================================================================== */
+const css3=`
+@media ${MQ}{
+ /* one row per segment */
+ body:not(.tv) main.t-book .tcs .tcin.dkrow{position:relative;display:grid;grid-template-columns:220px minmax(260px,auto) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:22px;row-gap:6px;align-items:start;padding:11px 92px 12px 16px}
+ body:not(.tv) main.t-book .dkrow>.tchd{grid-column:1;grid-row:1}
+ body:not(.tv) main.t-book .dkrow>.tchd .tcdet{position:absolute;top:11px;right:16px}
+ body:not(.tv) main.t-book .dkrow>.tchd .tcbk{position:absolute;top:50%;right:16px;transform:translateY(-50%)}
+ body:not(.tv) main.t-book .dkrow>.dka{grid-column:1;grid-row:2;min-width:0}
+ body:not(.tv) main.t-book .dkrow>.tcmat,body:not(.tv) main.t-book .dkrow>.dkc{grid-row:1/span 2;align-self:center}
+ body:not(.tv) main.t-book .tcs .dkrow .tcside .tkc{--w:72px}body:not(.tv) main.t-book .tcs .dkrow .tcdrop{width:72px}body:not(.tv) main.t-book .tcs .dkrow .tcmat.many .tkc{--w:60px}body:not(.tv) main.t-book .tcs .dkrow .tcmat.many .tcdrop{width:60px}
+ body:not(.tv) main.t-book .tcs .dkrow .tcwin{min-height:22px}
+ /* trios and 8-man tags: how it reads drops under the cards */
+ body:not(.tv) main.t-book .dkrow:has(>.tcmat.many .tcside>.tkc:nth-child(3)){grid-template-rows:auto 1fr auto}
+ body:not(.tv) main.t-book .dkrow>.tcmat.many:has(.tcside>.tkc:nth-child(3))~.dkc{grid-column:2/-1;grid-row:3;margin-top:4px}
+ body:not(.tv) main.t-book .dkrow>.tcmat.many:has(.tcside>.tkc:nth-child(3))~.dkc .tcpl{grid-template-columns:repeat(4,minmax(0,1fr))}
+ /* a narrow card column (the roster and the panel both showing on a laptop): how it reads drops under the cards */
+ body:not(.tv) main.t-book .tcs:has(>.dkrow){container-type:inline-size}
+ @container (max-width:900px){
+  body:not(.tv) main.t-book .tcs .tcin.dkrow{grid-template-columns:190px minmax(0,1fr);grid-template-rows:auto 1fr auto;padding-right:16px}
+  body:not(.tv) main.t-book .tcs .dkrow>.tchd{padding-right:76px}
+  body:not(.tv) main.t-book .tcs .dkrow>.tcmat{grid-column:2;grid-row:2;align-self:start}
+  body:not(.tv) main.t-book .tcs .dkrow>.dkc{grid-column:1/-1;grid-row:3;margin-top:4px}
+  body:not(.tv) main.t-book .tcs .dkrow>.dkc .tcpl{grid-template-columns:repeat(4,minmax(0,1fr))}
+  body:not(.tv) main.t-book .tcs .dkrow:has(>.tcmat.fld)>.tcmat{grid-column:2}
+ }
+ body:not(.tv) main.t-book .dkrow>.dka .tcsum{margin:0}
+ body:not(.tv) main.t-book .dkrow>.dka .tcmods{margin-top:8px;gap:4px}
+ body:not(.tv) main.t-book .dkrow>.tcmat{grid-column:2;margin:0;justify-content:flex-start;row-gap:10px}
+ body:not(.tv) main.t-book .dkrow>.dkc{grid-column:3;min-width:0}
+ body:not(.tv) main.t-book .dkrow>.dkc .tcpl{margin-top:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 14px}
+ body:not(.tv) main.t-book .dkrow>.dkc>:not(:first-child){margin-top:8px}
+ /* a Rumble, ladder or gauntlet field needs the width */
+ body:not(.tv) main.t-book .dkrow:has(>.tcmat.fld){grid-template-rows:auto auto auto}
+ body:not(.tv) main.t-book .dkrow>.tcmat.fld{grid-column:2/-1;grid-row:1/span 2}
+ body:not(.tv) main.t-book .dkrow:has(>.tcmat.fld)>.dkc{grid-column:2/-1;grid-row:3}
+ /* Go live lives in the header; the panel keeps the card's status */
+ body:not(.tv) main.t-book.dk2>.dkba .lvdock .btn.live{display:none}
+ body:not(.tv) main.t-book.dk2>.dkba .lvdock{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#141417;box-shadow:inset 0 0 0 1px var(--line)}
+ body:not(.tv) main.t-book.dk2>.dkba .lvdock .lvst{display:flex;flex-direction:row;align-items:baseline;gap:10px;width:100%;justify-content:space-between}
+ body:not(.tv) .dkgo.rdy:not(:disabled){background:var(--red,#d6392f);color:#fff}
+ /* the roster column */
+ body:not(.tv) main.t-book.dk2>.dkbr{display:none}
+}
+@media (min-width:1400px){
+ body:not(.tv) main.t-book.dk2.dkr{max-width:1760px}
+ body:not(.tv) main.t-book.dk2>.dkbr{display:flex;flex-direction:column;flex:none;width:250px;position:sticky;top:76px;max-height:calc(100vh - 92px);background:#111114;box-shadow:inset 0 0 0 1px var(--line)}
+ body:not(.tv):has(.tcdock.tcsheet) main.t-book.dk2.dkr{max-width:none;margin-left:20px;margin-right:calc(var(--dk-side) + 20px)}
+}
+@media (min-width:1700px){
+ body:not(.tv):has(.tcdock.tcsheet) main.t-book.dk2.dkr{max-width:calc(var(--dk-book) + 274px);margin-left:max(20px,calc((100vw - var(--dk-side) - var(--dk-book) - 274px)/2));margin-right:var(--dk-side)}
+}
+@media ${MQ}{
+ body:not(.tv) .dkbr .dkbrh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:12px 14px 8px}
+ body:not(.tv) .dkbr .dkbrh b{font:800 italic 14px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+ body:not(.tv) .dkbr .dkbrh span{font-size:11.5px;color:var(--mut)}
+ body:not(.tv) .dkbr .dkbrf{display:flex;gap:2px;padding:0 14px 10px;border-bottom:1px solid var(--line)}
+ body:not(.tv) .dkbr .dkbrf button{flex:1;margin:0;padding:6px 0;border:0;border-radius:0;background:#1d1d22;color:#8a857b;font:700 11px/1 'Barlow',sans-serif;letter-spacing:.1em;text-transform:uppercase}
+ body:not(.tv) .dkbr .dkbrf button.on{background:var(--gold2,#f5cf68);color:#141414}
+ body:not(.tv) .dkbr .dkbrl{overflow-y:auto;scrollbar-width:thin;padding:0 0 8px}
+ body:not(.tv) .dkbr .dkbrg{display:flex;justify-content:space-between;padding:12px 14px 5px;font:700 10.5px/1 'Barlow',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#6f6b64}
+ body:not(.tv) .dkbr .dkbrw{display:grid;grid-template-columns:4px minmax(0,1fr) auto;align-items:center;gap:10px;padding:5px 14px 5px 10px;cursor:grab;border-bottom:1px solid #1a1a1e}
+ body:not(.tv) .dkbr .dkbrw:hover{background:#1a1a1f}
+ body:not(.tv) .dkbr .dkbrw:active{cursor:grabbing}
+ body:not(.tv) .dkbr .dkbrw.out{cursor:pointer;opacity:.5}
+ body:not(.tv) .dkbr .dkbrw.bk .nm b{color:#a9a397}
+ body:not(.tv) .dkbr .dkbrw.ing{opacity:.35}
+ body:not(.tv) .dkbr .al{width:4px;align-self:stretch;background:#4a8fe6}body:not(.tv) .dkbr .al.hl{background:#e6463c}
+ body:not(.tv) .dkbr .nm{display:flex;flex-direction:column;gap:3px;min-width:0}
+ body:not(.tv) .dkbr .nm b{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body:not(.tv) .dkbr .nm small{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden}
+ body:not(.tv) .dkbr .nm small .fgi{width:12px;height:12px}
+ body:not(.tv) .dkbr .nm em{font-style:normal;font-weight:700;color:var(--gold2,#f5cf68)}
+ body:not(.tv) .dkbr .nm .tr{color:#e8b04a}body:not(.tv) .dkbr .nm .lo{color:#e6463c}
+ body:not(.tv) .dkbr .sc{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-variant-numeric:tabular-nums}
+ body:not(.tv) .dkbr .sc b{font:800 italic 16px/1 'BC','Barlow Condensed',sans-serif;color:#fff}
+ body:not(.tv) .dkbr .sc small{font-size:10.5px;color:#6f6b64;letter-spacing:.04em}
+ body:not(.tv) .dkbr .sc .slt{font:800 italic 11px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.06em;color:var(--gold)}
+ body.dkdrag main.t-book .tcs{box-shadow:inset 0 0 0 1px rgba(242,193,78,.45)}
+ body.dkdrag main.t-book .tcs.over{box-shadow:inset 0 0 0 3px var(--gold);background:#1d1a12}
+}`;
+const st3=document.createElement('style');st3.id='deskcss3';st3.textContent=css3;document.head.appendChild(st3);
+
 
 const live=()=>(typeof LIVE!=='undefined'&&LIVE)||!!document.getElementById('srv');
 const mainEl=()=>document.querySelector('#app main');
@@ -238,7 +324,7 @@ function goBtn(){const r=document.querySelector('header.top .hdr-r');if(!r)retur
   else{lab='Book the show';act=()=>{go('book');window.scrollTo(0,0)}}}
  if(!lab){if(b)b.remove();return}
  if(!b){b=document.createElement('button');b.className='dkgo';b.onclick=()=>{if(b._a&&!b.disabled)b._a()};const g=r.querySelector('.gsw');r.insertBefore(b,g||null)}
- const html=`${esc(lab)} ▸<kbd>G</kbd>`;if(b.innerHTML!==html)b.innerHTML=html;b.disabled=dis;b._a=act;b.title=`${lab} (G)`}
+ const html=`${esc(lab)} ▸<kbd>G</kbd>`;if(b.innerHTML!==html)b.innerHTML=html;b.disabled=dis;b._a=act;b.title=`${lab} (G)`;b.classList.toggle('rdy',typeof tab!=='undefined'&&tab==='book')}
 document.addEventListener('keydown',e=>{if((e.key!=='g'&&e.key!=='G')||e.ctrlKey||e.metaKey||e.altKey||typing(e.target)||modalOpen()||document.getElementById('tut'))return;
  const b=document.querySelector('header.top .dkgo');if(!b||b.disabled||!desk())return;e.preventDefault();b.click()});
 
@@ -253,8 +339,47 @@ function bookPanes(m){if(!m.classList.contains('t-book'))return;
  found.forEach(n=>A.appendChild(n));
  /* keep the panel in its order even when something was slotted in later (attention lands before production) */
  ASIDE.forEach(s=>{const n=A.querySelector(s);if(n)A.appendChild(n)});
- [...m.children].forEach(n=>{if(n!==L&&n!==A&&n.id!=='tcdock'&&!n.classList.contains('tcscrim')&&!/^(SCRIPT|STYLE)$/.test(n.tagName))L.appendChild(n)});
- if(L.parentNode!==m)m.insertBefore(L,m.firstChild);if(A.parentNode!==m)L.after(A);m.classList.add('dk2')}
+ let R=m.querySelector(':scope>.dkbr');if(!R&&!partyRail()){R=document.createElement('aside');R.className='dkbr';R.setAttribute('aria-label','Your roster')}
+ [...m.children].forEach(n=>{if(n!==L&&n!==A&&n!==R&&n.id!=='tcdock'&&!n.classList.contains('tcscrim')&&!/^(SCRIPT|STYLE)$/.test(n.tagName))L.appendChild(n)});
+ if(L.parentNode!==m)m.insertBefore(L,m.firstChild);if(A.parentNode!==m)L.after(A);m.classList.add('dk2');
+ if(R){if(R.parentNode!==m||R.nextSibling!==L)m.insertBefore(R,L);m.classList.add('dkr');rail(R)}}
+
+/* 13. the roster column (v686): every wrestler you can book, free ones first by popularity. Drag one onto a segment, a
+   + space or a wrestler already on the card (cards.js tcDropW); click for their details. */
+const partyRail=()=>{try{return typeof partyOn==='function'&&partyOn()}catch(e){return false}};
+let RG='';try{RG=localStorage.getItem('dk_rg')||''}catch(e){}
+window.dkRG=g=>{RG=RG===g?'':g;try{localStorage.setItem('dk_rg',RG)}catch(e){}const R=document.querySelector('main .dkbr');if(R)rail(R)};
+function onCard(){const at=new Map();const c=(S.card&&S.card.p)||[];const dr=(window.TCARD&&TCARD.dr)||{};
+ c.forEach((sl,i)=>{const d=sl&&(sl.d||dr[i]);if(!d)return;const ids=Array.isArray(d.sides)?d.sides.flat():[d.a,d.b,d.c];
+  ids.filter(Boolean).forEach(id=>{if(!at.has(id))at.set(id,[]);if(!at.get(id).includes(i))at.get(id).push(i)})});return at}
+function rail(R){if(!S||!S.w)return;const at=onCard();const full=typeof fullIn==='function'?fullIn('p'):new Set();
+ const all=ownList('p').filter(w=>!RG||w.g===RG);
+ const free=[],bk=[],out=[];all.forEach(w=>(w.inj?out:at.has(w.id)?bk:free).push(w));
+ const by=(a,b)=>b.pop-a.pop||a.name.localeCompare(b.name);free.sort(by);bk.sort(by);out.sort(by);
+ const row=w=>{const t=titlesOf(w.id)[0];const s=sta(w);const sw=staWord(s);const sl=at.get(w.id)||[];
+  const fg=typeof fgOf==='function'&&typeof fgIc==='function'?fgOf(w).map(g=>`<span class="fg-${g}">${fgIc(g)}</span>`).join(''):'';
+  const cond=w.inj?`<span class="lo">${w.susp?'Suspended':'Hurt'} ${w.inj}w</span>`:sw==='Fresh'?'':`<span class="${sw==='Tired'?'tr':'lo'}">${sw}</span>`;
+  const tip=w.inj?`${w.name} — out ${w.inj} more week${w.inj>1?'s':''}`:`${w.name} · Ring ${Math.round(w.ring)} · Mic ${Math.round(w.mic)} · Popularity ${Math.round(w.pop)} · Stamina ${s} — drag onto the card, click for details`;
+  return `<div class="dkbrw ${w.inj?'out':''} ${sl.length?'bk':''} ${full.has(w.id)?'ing':''}" data-dkw="${w.id}" draggable="${w.inj?'false':'true'}" onclick="showW('${w.id}')" title="${esc(tip)}"><i class="al ${w.al==='f'?'':'hl'}"></i>
+   <span class="nm"><b>${esc(w.name)}</b><small>${fg}${t?`<em>${esc(t.n)}</em>`:''}${cond}</small></span>
+   <span class="sc">${sl.length?`<span class="slt">${sl.map(i=>'#'+(i+1)).join(' ')}</span>`:''}<b>${Math.round(w.pop)}</b><small>R${Math.round(w.ring)} M${Math.round(w.mic)}</small></span></div>`};
+ const grp=(n,l)=>l.length?`<div class="dkbrg"><span>${n} · ${l.length}</span><span>Pop</span></div>${l.map(row).join('')}`:'';
+ const html=`<div class="dkbrh"><b>Your roster</b><span>Drag onto the card</span></div>
+  <div class="dkbrf" role="group" aria-label="Show">${[['','All'],['M','Men'],['F','Women']].map(([g,n])=>`<button class="${RG===g?'on':''}" aria-pressed="${RG===g}" onclick="dkRG('${g}')">${n}</button>`).join('')}</div>
+  <div class="dkbrl">${grp('Free tonight',free)}${grp('On the card',bk)}${grp('Out',out)}${all.length?'':'<p class="muted" style="padding:12px 14px">Nobody here.</p>'}</div>`;
+ if(R._h===html)return;const l=R.querySelector('.dkbrl');const y=l?l.scrollTop:0;R.innerHTML=html;R._h=html;const l2=R.querySelector('.dkbrl');if(l2)l2.scrollTop=y}
+/* dragging from the column (the browser's own drag and drop: a mouse thing) */
+let DG=null;
+const dgOver=()=>document.querySelectorAll('main.t-book .tcs.over,main.t-book .tcdrop.over,main.t-book .tcs [data-tcon].over').forEach(x=>x.classList.remove('over'));
+const dgEnd=()=>{DG=null;dgOver();document.body.classList.remove('dkdrag')};
+const dgHit=t=>t&&t.closest?(t.closest('.tcs [data-tcon]')||t.closest('.tcdrop:not(.ghost)')||t.closest('main.t-book .tcs')):null;
+document.addEventListener('dragstart',e=>{const r=e.target.closest&&e.target.closest('.dkbr .dkbrw[data-dkw]');if(!r)return;if(r.classList.contains('out')){e.preventDefault();return}
+ DG=r.dataset.dkw;try{e.dataTransfer.setData('text/plain',DG);e.dataTransfer.effectAllowed='copy'}catch(x){}document.body.classList.add('dkdrag')});
+document.addEventListener('dragover',e=>{if(!DG)return;const h=dgHit(e.target);if(!h)return;e.preventDefault();try{e.dataTransfer.dropEffect='copy'}catch(x){}
+ if(!h.classList.contains('over')){dgOver();h.classList.add('over')}});
+document.addEventListener('dragleave',e=>{if(DG&&!e.relatedTarget)dgOver()});
+document.addEventListener('drop',e=>{if(!DG)return;const id=DG,t=e.target;dgEnd();if(!dgHit(t))return;e.preventDefault();if(typeof tcDropW==='function')tcDropW(t,id)});
+document.addEventListener('dragend',dgEnd);
 
 /* 3. roster table */
 let RT=false;try{RT=localStorage.getItem('dk_rtab')==='1'}catch(e){}
