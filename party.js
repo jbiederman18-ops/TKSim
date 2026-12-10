@@ -5,9 +5,9 @@
      happen, and the reveal covers the card.
    - Any screen can be the TV: open the game there, tap "Show a league on this screen" and enter the league code.
      The TV only watches the league. It shows who's still booking and plays each week's results segment by segment.
-   - Once every card is locked in, the GMs go live one at a time: the TV shows that GM's promo beats and match
-     calls as they happen (choices and all), the GM makes the call on their phone while the room shouts advice,
-     and when the last GM wraps up the week airs.
+   - Locking in plays your show on your phone (the rare live call comes up there), and the week airs once every card is in.
+   - The TV then reveals the shows one at a time: before each show's match card turns over it waits for that GM to tap
+     Reveal my show on their phone (online.rv, v664).
    - Turn party night off (or just walk away) and the league carries on as normal league weeks from exactly where it is.
    Because several phones save at the same time, each save is merged into the league as it is right now
    (a 3-way merge against the version that phone started from) inside a Firestore transaction. If two phones
@@ -78,10 +78,8 @@ function partyAdvance(st,me){const keep=S,keepTab=typeof tab!=='undefined'?tab:n
   if(!o.party){/* v126: booking at the same time — the last GM to lock in airs the week right here */
    if(simOn()&&S.phase==='season'&&localSeats().every(k=>o.booked[k])){const wk=S.week;airShow();o.booked={};o.order=bookingOrder();o.turn='p';msg=`Week ${wk} results are in!`}
    return {st:canonState(),msg}}
-  if(S.phase==='season'&&localSeats().every(k=>o.booked[k])){o.lv=o.lv||{};
-   /* everyone's locked in: GMs go live on the TV one at a time, then the week airs */
-   if(!o.live){o.live={order:(o.order&&o.order.length?o.order:bookingOrder()).filter(k=>!o.lv[k])};const n=partyLiveNow();if(n)msg=`🔴 ${nameOf(n)} is live on the TV!`}
-   if(!partyLiveNow()){const wk=S.week;airShow();o.booked={};o.order=bookingOrder();delete o.live;o.lv={};msg=`Week ${wk} results are in!`}}
+  /* everyone's locked in: the week airs, and the TV reveals each show when its GM taps (partyRvSet) */
+  if(S.phase==='season'&&localSeats().every(k=>o.booked[k])){const wk=S.week;airShow();o.booked={};o.order=bookingOrder();delete o.live;delete o.lv;partyRvSet();msg=`Week ${wk} is on the TV!`}
   return {st:canonState(),msg}}
  finally{S=keep;MP_TX=false;if(keepTab!==null)tab=keepTab}}
 
@@ -239,12 +237,14 @@ function mpOverlay(d){if(MPX||!mpT||!d||!d.state||mpBusy()||!mpOwnOnly())return 
   mpLoad(PJ(rem),d.names,d.shows,d.rev);mpSetBase(d.rev,d.state);saveLocal();mpRemember();
   mpRedraw(sig0);partyAfterLoad();return true}
  catch(e){console.warn('overlay',e);return false}}
-/* a held update (a sheet is open) that puts this GM live on the TV: say so, so the room isn't left waiting */
+/* a held update (a sheet is open) that makes it this GM's turn to reveal their show: say so, so the room isn't left waiting */
 let PHL=null;
-function partyHeldLive(d){try{if(!partyOn()||(typeof LIVE!=='undefined'&&LIVE)||!d||!d.state)return;const st=JSON.parse(d.state);if(partyLiveNow(st)!==LMP.me)return;
- const k=st.season*100+st.week;if(PHL===k)return;PHL=k;toast("🔴 You're live on the TV! Close this to start your show.")}catch(e){}}
+function partyHeldLive(d){try{if(!partyOn()||!d||!d.state||!LMP)return;const st=JSON.parse(d.state),o=st.online||{},rv=o.rv,L=st.last;
+ if(!o.party||!rv||!L||rv.k!==(L.season||st.season)*100+L.week||(rv.seats||[]).find(s=>!(rv.go||{})[s])!==LMP.me)return;
+ if(PHL===rv.k)return;PHL=rv.k;toast('📺 Your show is up on the TV! Close this to reveal it.')}catch(e){}}
 /* on party night, a phone that just got a new week's results asks whether to watch the TV or open its own */
-function partyAfterLoad(){if(!S.online.party){if(simOn()&&mpUnseen()){mpMarkSeen();showResults();return true}return false}if(partyLivePrompt())return true;if(S.phase==='draft'||!mpUnseen())return false;mpMarkSeen();partyResultsPrompt();return true}
+function partyAfterLoad(){if(!S.online.party){if(simOn()&&mpUnseen()){mpMarkSeen();showResults();return true}return false}if(S.phase==='draft')return false;
+ if(mpUnseen()){mpMarkSeen();if(!partyRvPrompt())partyResultsPrompt();return true}return partyRvPrompt()}
 /* a newer league arrived while we were busy: apply it now if nothing is in the way */
 /* v238: a plain party-night notice (Locked in, the week is on) is not "busy": a league update behind it must still land,
    or the first GM to go live sits on "Got it" while the TV waits for them */
@@ -260,23 +260,36 @@ function mpHoldIncoming(d){
  if(MP_PENDING&&(partyOn()||simOn())){if(!MP_HELD||(d.rev||0)>=(MP_HELD.rev||0))MP_HELD=d;if(Date.now()-MP_LAST_TRY>3000)mpPush(S.online.msg);return true}
  if(partyOn()&&partyBusy()){if(!MP_HELD||(d.rev||0)>=(MP_HELD.rev||0))MP_HELD=d;partyHeldLive(d);return true}
  return false}
-function partyResultsPrompt(){if(!S||!S.last)return;openModal(`<i class="mp-ok" hidden></i><div class="h mhd">📺 Week ${S.last.week} is on!</div><p>Everyone's locked in. Watch the results play out on the TV, or open your own.</p><button class="btn" onclick="showResults()">See my results</button><button class="btn ghost" onclick="closeModal()">I'm watching the TV</button>`)}
+function partyResultsPrompt(){if(!S||!S.last)return;const n=partyRvNext(),rv=partyRv();
+ const who=n&&rv?`Each GM reveals their show on the TV in turn — <b>${esc(nameOf(localKey(n)))}</b> is up${rv.seats.indexOf(LMP.me)>rv.seats.indexOf(n)?`, and you're ${['','','second','third','fourth'][rv.seats.indexOf(LMP.me)+1]||'later'}`:''}.`:'Watch the results play out on the TV, or open your own.';
+ openModal(`<i class="mp-ok" hidden></i><div class="h mhd">📺 Week ${S.last.week} is on!</div><p>Everyone's locked in. ${who}</p><button class="btn" onclick="showResults()">See my results</button><button class="btn ghost" onclick="closeModal()">I'm watching the TV</button>`)}
+/* ===================== the reveal, one show at a time (v664) =====================
+   Once the week airs, the TV plays each show's match card in turn, and waits before each one until its GM taps Reveal my show.
+   online.rv = {k: the week (season*100+week), seats: the shows in the TV's order (league seats), go: {seat: when they tapped}}.
+   The order is the stage's own (the aired week's blocks), so phones and the TV agree without the TV writing anything. */
+function partyRvSet(){const o=S.online,L=S.last;delete o.rv;if(!L||!Array.isArray(L.pairs)||L.pairs.length!==1||!tvTwOk(L.pairs[0]))return;
+ o.rv={k:(L.season||S.season)*100+L.week,seats:L.pairs[0].blocks.filter(b=>b.brand!=='x').map(b=>canonKey(b.brand)),go:{}}}
+function partyRv(){const o=S&&S.online,rv=o&&o.party&&o.rv,L=S&&S.last;return rv&&L&&Array.isArray(rv.seats)&&rv.k===(L.season||S.season)*100+L.week?rv:null}
+/* the seat whose show the TV reveals next (a league seat), or null */
+function partyRvNext(){const rv=partyRv();return rv?rv.seats.find(s=>!(rv.go||{})[s])||null:null}
+function partyRvMine(){return !!(LMP&&partyOn()&&partyRvNext()===LMP.me)}
+function partyRvGo(){closeModal();if(!partyRvMine())return render();const rv=S.online.rv;rv.go=rv.go||{};rv.go[LMP.me]=Date.now();saveLocal();mpPush();render();toast('📺 Your show is on the TV!')}
+let RVP=null;
+function partyRvPrompt(){if(!partyRvMine()||(typeof LIVE!=='undefined'&&LIVE))return false;const k=LMP.code+'|'+partyRv().k;if(RVP===k)return false;RVP=k;
+ const sh=(S.online.show||{}).p||showNames().p||'your show';
+ openModal(`<i class="mp-ok" hidden></i><div class="h mhd">📺 Your show is up!</div><p>Tap when the TV calls your name and the room is ready: <b>${esc(sh)}</b>'s card turns over on the TV, segment by segment.</p><button class="btn live" onclick="partyRvGo()">Reveal my show ▸</button><button class="btn ghost" onclick="closeModal()">Give me a second</button>`);try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}return true}
 
 /* ===================== party night on a phone ===================== */
-function partyMyTurn(){const o=S.online||{};if(S.phase==='rookies')return !(o.rk&&o.rk.p);if(S.phase==='draft')return onClock()==='p';if(S.phase==='season')return o.live?partyLiveNow()==='p':!(o.booked&&o.booked.p);return true}
-function partyWaiting(){const o=S.online;if(S.phase==='season'&&o.live){const n=partyLiveNow();return n?[nameOf(n)]:[]}return localSeats().filter(k=>S.phase==='rookies'?!(o.rk||{})[k]:!(o.booked||{})[k]).map(nameOf)}
-/* ---- going live on the TV ---- */
+function partyMyTurn(){const o=S.online||{};if(S.phase==='rookies')return !(o.rk&&o.rk.p);if(S.phase==='draft')return onClock()==='p';if(S.phase==='season')return !(o.booked&&o.booked.p)||partyRvMine();return true}
+function partyWaiting(){const o=S.online;return localSeats().filter(k=>S.phase==='rookies'?!(o.rk||{})[k]:!(o.booked||{})[k]).map(nameOf)}
+/* ---- a live show on the TV: solo TV (solotv.js) mirrors your show there as you play it ---- */
 /* whose turn it is to go live (local key), or null */
 function partyLiveNow(st){st=st||S;const o=st.online||{};if(!o.live||!o.party)return null;const lv=o.lv||{};return (o.live.order||[]).find(k=>!lv[k])||null}
 function partyLiveTurn(){return partyOn()&&S.phase==='season'&&partyLiveNow()==='p'}
-/* the Book tab's button: on party night you lock in first and go live later, on the TV */
+/* the Book tab's button: on party night locking in plays your show on your phone; the TV reveals it once everyone's in */
 function partyBookBtn(ready){if(!partyOn())return null;const o=S.online;
- if(partyLiveTurn())return `<button class="btn live" onclick="goLive()">🔴 You're live — start your show ▸</button>`;
- if(o.booked&&o.booked.p){const n=partyLiveNow();return `<div class="card"><b>Card locked in ✓</b><div class="muted">${o.live?(n?`${esc(nameOf(n))} is live on the TV right now.`:'The week is airing.'):"Once everyone's in, each GM goes live on the TV to make their calls — then the week airs."}</div>${o.live?'':`<button class="mini" onclick="partyUnlock()">Unlock</button>`}</div>`}
+ if(o.booked&&o.booked.p)return `<div class="card"><b>Card locked in ✓</b><div class="muted">Once everyone's in, the week airs and each GM reveals their show on the TV.</div><button class="mini" onclick="partyUnlock()">Unlock</button></div>`;
  return `<button class="btn live" ${ready?'':'disabled'} onclick="goLive()">Lock in my card ▸</button>`}
-/* a GM finished their live segment */
-function partyLiveDone(){const o=S.online;o.lv=o.lv||{};o.lv.p=true;partyFeed('');closeModal();save();render();
- const n=(o.live&&o.live.order||[]).find(k=>!o.lv[k]);toast(n?`That's a wrap! ${nameOf(n)} is up next.`:"That's a wrap! The week is airing.")}
 /* mirror what the live GM sees onto the TV (the modal's own HTML, minus private photos) */
 let FEED_T=null,FEED_LAST='';
 /* v129: when the live GM taps a choice, the TV holds that screen for a moment with the pick lit up, then shows how it played out
@@ -284,7 +297,7 @@ let FEED_T=null,FEED_LAST='';
 const PICK_HOLD=1900;let FEED_HOLD=0,FEED_PICK=null;
 /* v262: where TV feed goes — the party league, or a solo game that's on a TV (solotv.js) */
 function tvTarget(){if(typeof S==='undefined'||!S||TV)return null;if(partyOn()&&LMP)return {code:LMP.code,seat:LMP.me};if(typeof stvOn==='function'&&stvOn())return {code:STV.code,seat:'s0'};return null}
-function tvFeedTurn(){return partyLiveTurn()||(typeof stvOn==='function'&&stvOn())}
+function tvFeedTurn(){return typeof stvOn==='function'&&stvOn()}
 function partyFeed(html,now){const tg=tvTarget();if(!tg||!window.TKO||!TKO.ready)return;clearTimeout(FEED_T);
  /* v259: photos are stored on each device, too big to send — keep a placeholder with the wrestler's id and let the TV
     fill it in from its own photos (or the repo's), so party night isn't photo-less */
@@ -301,23 +314,22 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.targ
   c.querySelectorAll('.choice').forEach((x,j)=>x.classList.add(j===i?'picked':'unpicked'));
   const key=(b.querySelector('.key')||{}).textContent||'';const txt=((b.querySelector('.key+div')||b).textContent||'').trim();
   partyFeed(c.innerHTML,true);FEED_HOLD=Date.now()+PICK_HOLD;FEED_PICK={k:key.trim(),t:txt.slice(0,160)}}catch(err){console.warn(err)}},true);
-function partyLivePrompt(){if(!partyLiveTurn()||LIVE)return false;const key=S.season*100+S.week;if(+(LS.get('tksim_livep_'+LMP.code)||0)===key)return false;LS.set('tksim_livep_'+LMP.code,key);
- openModal(`<div class="h mhd">🔴 You're live!</div><p>It's your turn on the TV. Any live call shows there for the room while you make it here.</p><button class="btn live" onclick="closeModal();goLive()">Start my show ▸</button><button class="btn ghost" onclick="closeModal()">Give me a second</button>`);return true}
 function partyLocked(){if(partyMyTurn())return false;
- toast(S.phase==='draft'?`${nameOf(onClock())} is on the clock.`:S.phase==='rookies'?"You're ready — waiting on the others.":'Your card is locked in — eyes on the TV! (Unlock it from the banner to make changes.)');return true}
+ toast(S.phase==='draft'?`${nameOf(onClock())} is on the clock.`:S.phase==='rookies'?"You're ready — waiting on the others.":partyRvMine()?'Your show is up on the TV — tap Reveal my show in the banner.':'Your card is locked in — eyes on the TV! (Unlock it from the banner to make changes.)');return true}
 function partyLockCard(){const o=S.online;o.booked=o.booked||{};o.booked.p=true;const sh=curShow();const left=partyWaiting();
  save();render();
- openModal(`<i class="mp-ok" hidden></i><div class="h mhd">Locked in ✓</div><p>Your ${esc(sh.ppv?sh.name:sh.mine)} card is in.${left.length?` Waiting on <b>${left.map(esc).join(', ')}</b>.`:' You were the last one — time to go live!'}</p><p class="muted">Once everyone's in, each GM goes live on the TV in turn, then the week airs.</p><button class="btn" onclick="closeModal()">Got it</button>`)}
-function partyUnlock(){if(!S||S.phase!=='season'||!partyOn()||S.online.live)return;S.online.booked.p=false;save();render();toast('Unlocked — make your changes, then go live again.')}
+ if(!left.length)return toast("You're the last one in — the week is on the TV!");
+ openModal(`<i class="mp-ok" hidden></i><div class="h mhd">Locked in ✓</div><p>Your ${esc(sh.ppv?sh.name:sh.mine)} card is in. Waiting on <b>${left.map(esc).join(', ')}</b>.</p><p class="muted">Once everyone's in, the week airs and each GM taps to reveal their show on the TV.</p><button class="btn" onclick="closeModal()">Got it</button>`)}
+function partyUnlock(){if(!S||S.phase!=='season'||!partyOn()||!S.online.booked||!S.online.booked.p)return;S.online.booked.p=false;save();render();toast('Unlocked — make your changes, then lock in again.')}
 function partyBanner(){const o=S.online;let t;
  if(S.phase==='rookies')t=o.rk&&o.rk.p?`✅ You're ready — waiting on ${esc(partyWaiting().join(', '))}`:'🟡 Create wrestlers, then continue to the draft';
  else if(S.phase==='draft')t=onClock()==='p'?"🟡 You're on the clock!":`⏳ ${esc(nameOf(onClock()))} is picking`;
- else if(S.phase==='season'&&o.live){const n=partyLiveNow();t=n==='p'?(LIVE?`🔴 You're live on the TV!${$('#modal').classList.contains('hidden')?` <a href="#" onclick="if(PS)renderPS();else if(ME)renderME();else if(window.renderMS)renderMS();return false" style="color:var(--gold2)">Back to your show</a>`:''}`:`🔴 You're live on the TV! <a href="#" onclick="goLive();return false" style="color:var(--gold2)">Start your show</a>`):n?`📺 ${esc(nameOf(n))} is live on the TV`:'📺 The week is airing'}
+ else if(S.phase==='season'&&partyRvMine())t=`📺 Your show is up on the TV! <a href="#" onclick="partyRvGo();return false" style="color:var(--gold2)">Reveal my show</a>`;
  else if(S.phase==='season'){const w=partyWaiting();t=o.booked&&o.booked.p?`✅ Locked in${w.length?' — waiting on '+esc(w.join(', ')):''} · <a href="#" onclick="partyUnlock();return false" style="color:var(--gold2)">Unlock</a>`:`🟡 Book your show${w.length>1?' — still booking: '+esc(w.filter(x=>x!==S.gm).join(', ')):' — everyone else is locked in!'}`}
  else t='🏁 Season over — anyone can start the next one';
  return `<div class="mpbar ${partyMyTurn()?'on':''}">📺 <span><b>${t}</b><br><span class="muted tiny">Party night · league ${esc(LMP.code)}${MP_PENDING?(navigator.onLine?' · 📡 syncing…':' · 📡 waiting for a connection'):''} · <a href="#" onclick="partyToggleForm();return false" style="color:var(--gold2)">end party night</a></span></span></div>`}
 function partyOfficeCard(){if(!ON()||!LMP)return '';const on=partyOn();
- return `<div class="card"><div class="h small">📺 Party night</div>${on?`<p class="muted" style="margin-top:0">Party night is <b class="gold">on</b>.</p>`:`<p class="muted" style="margin-top:0">Everyone in the same room? Book at once and go live on the TV — same league, same save.</p>`}
+ return `<div class="card"><div class="h small">📺 Party night</div>${on?`<p class="muted" style="margin-top:0">Party night is <b class="gold">on</b>.</p>`:`<p class="muted" style="margin-top:0">Everyone in the same room? Book at once and reveal your shows on the TV — same league, same save.</p>`}
  <p class="muted tiny">On the TV: open the game, tap <b>Show a league on this screen</b> and enter <b class="gold">${esc(LMP.code)}</b>.</p>
  <button class="btn ${on?'sec':''}" onclick="partyToggleForm()">${on?'End party night':'📺 Start party night'}</button></div>`}
 /* v259: one tap from the home screen into party night — no trip to the Office, no confirm screen. The code for the TV is right on the button. */
@@ -325,15 +337,15 @@ function partyQuick(){if(!ON()||!LMP||partyOn()||!S||S.phase==='over')return '';
  return `<button class="card otool pqk" onclick="partySet(true);toast('Party night is on — open the game on the TV and enter ${esc(LMP.code)}.')"><span class="oti">📺</span><span class="ott"><b>Start party night</b><span>Everyone books at once · TV code <b class="gold">${esc(LMP.code)}</b></span></span><span class="otc">›</span></button>`}
 function partyToggleForm(){if(!ON()||!LMP)return;const on=partyOn();const sim=S.phase==='season';
  openModal(on?`<div class="h mhd">End party night?</div><p>${sim?'Everyone goes back to booking on their own phone, and the week airs when the last GM locks in.':`The league goes back to taking turns from right here. Anyone who hasn't ${S.phase==='rookies'?'finished creating wrestlers':'locked in'} yet takes their turn whenever they like, with turn alerts as usual.`}</p><button class="btn" onclick="partySet(false)">End party night</button><button class="btn ghost" onclick="closeModal()">Keep partying</button>`
-  :`<div class="h mhd">📺 Start party night?</div><p>Everyone in the room books at once, then GMs go live one at a time on the TV. Same league and save — end it whenever you like.</p><p class="muted">Put the league on a TV: open the game there, tap <b>Show a league on this screen</b> and enter <b class="gold">${esc(LMP.code)}</b>.</p><button class="btn" onclick="partySet(true)">Start party night</button><button class="btn ghost" onclick="closeModal()">Cancel</button>`)}
+  :`<div class="h mhd">📺 Start party night?</div><p>Everyone in the room books at once, then each GM reveals their show on the TV in turn. Same league and save — end it whenever you like.</p><p class="muted">Put the league on a TV: open the game there, tap <b>Show a league on this screen</b> and enter <b class="gold">${esc(LMP.code)}</b>.</p><button class="btn" onclick="partySet(true)">Start party night</button><button class="btn ghost" onclick="closeModal()">Cancel</button>`)}
 function partySet(on){closeModal();if(!ON()||!LMP)return;if(!mpAvail()||!navigator.onLine)return toast('You need a connection to change party night.');
  const o=S.online;o.party=!!on;o.booked=o.booked||{};o.rk=o.rk||{};
-  if(on){news(`📺 Party night! ${localSeats().map(nameOf).join(', ')} are booking together.`);o.msg='';o.lv=Object.assign({},o.booked);delete o.live}
+  if(on){news(`📺 Party night! ${localSeats().map(nameOf).join(', ')} are booking together.`);o.msg='';delete o.lv;delete o.live}
  else{/* back to taking turns: whoever is next in line (and hasn't gone yet) is up */
   if(S.phase==='rookies'){const n=localSeats().find(k=>!o.rk[k]);if(n)o.turn=n}
   else if(S.phase==='draft')o.turn=onClock();
-  else if(S.phase==='season'){/* only GMs who already went live keep their cards locked; the rest go live on their turn */
-   const done=o.lv||{};o.booked={};for(const k in done)if(done[k])o.booked[k]=true;delete o.live;delete o.lv;
+  else if(S.phase==='season'){/* locked-in cards stay locked; everyone else books on their own phone */
+   delete o.live;delete o.lv;delete o.rv;
    const n=(o.order&&o.order.length?o.order:bookingOrder()).find(k=>!o.booked[k]);if(n)o.turn=n}
   delete o.sim;news('📺 Party night is over — back to booking on your own phones.');o.msg='Party night is over — book your show whenever you like.'}
  save();mpPush();render();toast(on?'📺 Party night is on!':'Party night is over — book on your own phones.')}
@@ -590,10 +602,27 @@ async function tvTwRun(R,pr){const tok=R.twTok=(R.twTok||0)+1,live=()=>TV&&TV.re
  if(dl){const n=L.deals.length;for(let i=0;i<n;i++){if(!live())return;const el=document.getElementById('rv-d-'+i);if(el)el.classList.add('on','now');if(window.SFX)SFX.play('confirm');await wait(2600)}
   await wait(1200);if(!live())return;dl.hidden=true;document.getElementById('tvtw-stage').hidden=false}
  fit();await wait(1600);
- while(live()&&!SRV.done){const rd=SRV.rounds[SRV.i];if(rd&&rd.main)await wait(900);if(!live())return;
+ while(live()&&!SRV.done){const rd=SRV.rounds[SRV.i];
+  /* v664: a show's first banner waits for its GM to tap Reveal my show */
+  if(rd&&!rd.x&&!SRV.rounds.slice(0,SRV.i).some(r=>!r.x&&r.k===rd.k)){await tvRvWait(R,pr,rd.k,live);if(!live())return}
+  if(rd&&rd.main)await wait(900);if(!live())return;
   try{await srPlay()}catch(e){}
   if(!live()||SRV.done)break;await wait(SRV.rounds[SRV.i]&&SRV.rounds[SRV.i].main?2800:2100)}
  clearInterval(iv);if(!live())return;tvTwFitEnd();clearTimeout(R.t);R.t=setTimeout(tvRevealAdvance,10000)}
+/* v664: party night reveals one show at a time. Before a show's match card turns over, the TV waits until its GM has tapped
+   Reveal my show (online.rv.go), with that GM's name on screen. A click or Enter on the TV reveals it anyway (a phone that
+   died); a week aired without the reveal order, or a replay, plays straight through. */
+function tvRvSeat(pr,k){const cols=pr.blocks.filter(b=>b.brand!=='x'),i=TW_KS.indexOf(k);return cols[i]?canonKey(cols[i].brand):null}
+function tvRvNeed(R,pr,k){const o=S&&S.online,rv=o&&o.party&&o.rv,L=S&&S.last,seat=tvRvSeat(pr,k);if(!rv||!L||!seat||R.rvGo&&R.rvGo[seat])return null;
+ if(rv.k!==(L.season||S.season)*100+L.week||R.key!==L.season+'-'+L.week||!(rv.seats||[]).includes(seat)||(rv.go||{})[seat])return null;return seat}
+function tvRvWait(R,pr,k,live){return new Promise(res=>{let seat=tvRvNeed(R,pr,k);if(!seat)return res();
+ if(typeof mcOn==='function')try{mcOn(k)}catch(e){}
+ const el=document.createElement('div');el.className='tvrvw';el.id='tvrvw';el.setAttribute('role','status');
+ el.innerHTML=`📱 <span><b>${esc(nameOf(localKey(seat)))}</b>, tap Reveal my show<small>Or click here (or press Enter) to reveal it now</small></span>`;
+ const go=()=>{R.rvGo=R.rvGo||{};R.rvGo[seat]=1};el.onclick=go;const key=e=>{if(e.key==='Enter')go()};document.addEventListener('keydown',key);
+ document.getElementById('tvrvw')?.remove();document.body.appendChild(el);
+ const done=()=>{clearInterval(iv);document.removeEventListener('keydown',key);el.remove();res()};
+ const iv=setInterval(()=>{if(!live()||!tvRvNeed(R,pr,k))done()},300)})}
 /* v581: the final frame (the winner and the best of the night under the main events) is the tallest: shrink it to fit once
    it's drawn, further than mid-show if it has to, whether the show played out or was skipped */
 function tvTwFitEnd(){const go=()=>{const st=document.getElementById('tvtw-stage');if(st&&tvPast(st)){const z=+(st.style.getPropertyValue('--twz')||1.9);tvFit(st,z,.6,'--twz')}};requestAnimationFrame(go);setTimeout(go,700)}
