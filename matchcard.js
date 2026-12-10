@@ -165,7 +165,8 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 /* face up */
 .mcfr{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:4px;padding:0 6px;height:var(--lh)}
 .mcfr.solo{display:block}
-.mcfr.solo:has(.mctx){height:auto;min-height:64px;padding:8px 10px}
+/* a segment with no wrestlers keeps the same banner height as the rest, its text centred in it */
+.mcfr.solo:has(.mctx){display:grid;grid-template-columns:minmax(0,1fr);height:auto;min-height:var(--lh);padding:8px 10px}
 /* one side (or none): the stars still sit in the middle, over the crowds */
 .mcone,.mctx{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;height:100%}
 .mctx>span{font:800 17px/1.1 var(--mc-f);text-transform:uppercase;color:#fff;text-align:left}
