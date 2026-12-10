@@ -1413,7 +1413,8 @@ html.lk-hy .bdsum b{color:var(--gold2)}
 html.lk-hy .bdg{border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:3px;margin-top:12px}
 html.lk-hy .bdl{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:baseline;margin-top:6px;font-size:13px;line-height:1.35}
 html.lk-hy .bdl>div>b{display:block;font-weight:700;color:#fff}
-html.lk-hy .bdl>div>span{display:block;color:#b9b5ab;font-size:12.5px}
+html.lk-hy .bdl>div>span{display:block;color:#b9b5ab;font-size:12.5px;padding-left:11px;text-indent:-11px}
+html.lk-hy .bdl>div>span::before{content:'• ';color:var(--gold2)}
 html.lk-hy .bdl.bdl0{margin-top:2px}
 html.lk-hy .bdv{font-weight:800;text-align:right;color:#d8d4ca;white-space:nowrap}
 html.lk-hy .bdv.up{color:var(--good)}html.lk-hy .bdv.dn{color:var(--bad)}
