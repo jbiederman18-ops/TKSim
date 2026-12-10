@@ -391,6 +391,11 @@ nav.tabs button.on svg{filter:none}
 body.tv{font-size:clamp(16px,1.25vw,24px)}body.tv main.tv-main{padding:clamp(16px,2.2vw,44px) clamp(16px,3vw,60px) 60px}
 .tv-top .hud{gap:10px}.tv-top .hudc{font-size:clamp(13px,1.2vw,22px)}
 .tv-warn{color:var(--ember);font-weight:700;margin-right:6px}
+/* v664: the reveal waits for a GM to tap Reveal my show on their phone */
+.tvrvw{position:fixed;left:50%;bottom:clamp(20px,4vh,60px);transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:.7em;padding:.7em 1.3em;background:#111114;color:var(--text);box-shadow:inset 0 0 0 2px var(--gold);font:800 clamp(20px,2vw,40px)/1.15 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.03em;cursor:pointer;white-space:nowrap;animation:tvrvw 1.6s ease-in-out infinite}
+.tvrvw b{color:var(--gold2)}.tvrvw small{display:block;color:var(--mut);font:600 .45em/1.3 'Barlow',sans-serif;text-transform:none;letter-spacing:0}
+@keyframes tvrvw{50%{box-shadow:inset 0 0 0 2px var(--gold2)}}
+@media (prefers-reduced-motion:reduce){.tvrvw{animation:none}}
 .tv-hero{font-size:clamp(48px,6.4vw,128px)!important;margin:10px 0 14px!important}
 .tv-lobby{display:grid;grid-template-columns:1.4fr 1fr;gap:clamp(20px,4vw,80px);align-items:center;margin-bottom:clamp(16px,3vw,48px)}
 .tv-steps{font-size:clamp(18px,1.7vw,32px);line-height:1.6;margin:0 0 10px;padding-left:1.3em;color:#d7d0c2}
