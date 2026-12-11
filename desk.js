@@ -328,6 +328,64 @@ const css3=`
 }`;
 const st3=document.createElement('style');st3.id='deskcss3';st3.textContent=css3;document.head.appendChild(st3);
 
+/* the reveal (v691): the phone's poster, stacked to fill the window — the main event across the top, the other segments
+   two to a row under it with the opener bottom-left (an odd one out, the segment before the main event, runs full width
+   under it). Every row shares the window's height and everything on a banner grows with it. The hint and Skip sit on the
+   poster's footer. Banners, face-down segments, turn-overs, the drumroll and the crowds are the phone's own. */
+const RV='body:not(.tv) #srv:not(.srtv) .mcwrap:not(.fold)',RH='body:not(.tv) #srv:not(.srtv):has(.mcwrap:not(.fold))';
+const css4=`@media ${MQ}{
+ html body:not(.tv) #modal:has(#srv) #srv:not(.srtv):has(.mcwrap:not(.fold)){max-width:1780px}
+ ${RH} .sr-title{display:none}
+ ${RV}{max-width:1700px;margin-top:2px}
+ ${RV} .mcp.on{display:flex;flex-direction:column;height:calc(100vh - 66px);min-height:560px}
+ ${RV} .mch{flex:none;padding:12px 12px 10px}
+ ${RV} .mclogo{font-size:min(52px,calc(900px * var(--mc-tk,1) / var(--n)))}
+ ${RV} .mch::before{font-size:130px}
+ ${RV} .mcrows{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);direction:rtl}
+ ${RV} .mcrows>*{direction:ltr}
+ ${RV} .mcr.me{grid-column:1/-1}
+ ${RV} .mcrows:has(>.mcr.me:first-child){grid-template-rows:minmax(0,1.35fr)}
+ ${RV} .mcrows:has(>.mcr:last-child:nth-child(even))>.mcr.me+.mcr{grid-column:1/-1}
+ ${RV} .mcr:not(.me){box-shadow:inset 1px 0 0 color-mix(in srgb,var(--mc-rule) 30%,transparent)}
+ ${RV} .mcr{display:flex;flex-direction:column;min-height:0}
+ ${RV} .mcfr{flex:1;height:auto;min-height:0;container-type:size;--fw:min(calc(100cqh * .82),34cqw)}
+ ${RV} .mcr.me .mcfr{--fw:min(calc(100cqh * .85),26cqw)}
+ ${RV} .mcfx,${RV} .mcnote{flex:none}
+ ${RV} .mcnm small{font-size:clamp(13px,12cqh,26px)}
+ ${RV} .mcnm b,${RV} .mcnm b.l2,${RV} .mcnm b.l3{font-size:clamp(20px,24cqh,54px)}
+ ${RV} .mcr.me .mcnm small{font-size:clamp(15px,11cqh,30px)}
+ ${RV} .mcr.me .mcnm b,${RV} .mcr.me .mcnm b.l2,${RV} .mcr.me .mcnm b.l3{font-size:clamp(24px,23cqh,76px)}
+ ${RV} .mcch{font-size:clamp(9px,6cqh,14px)}
+ ${RV} .mcvs{font-size:clamp(24px,26cqh,64px)}
+ ${RV} .mcr.me .mcvs{font-size:clamp(30px,28cqh,96px)}
+ ${RV} .mck{font-size:clamp(9px,6.5cqh,15px);max-width:none}
+ ${RV} .mcst .tws{font-size:clamp(15px,10cqh,26px)}
+ ${RV} .mcr.me .mcst .tws{font-size:clamp(18px,10cqh,34px)}
+ ${RV} .mcwin{font-size:clamp(10px,6cqh,15px)}
+ ${RV} .mctx>span{font-size:clamp(17px,14cqh,36px)}
+ ${RV} .mcno{font-size:min(60cqh,220px)}
+ ${RV} .mcr.me .mcbk b{font-size:clamp(18px,3vh,28px)}
+ /* one wrestler (promos, vignettes): the wrestler, their name and the plate sit together in the middle of the banner */
+ ${RV} .mcone{display:flex;justify-content:center;align-items:center;gap:clamp(24px,6cqw,90px)}
+ ${RV} .mcone>.mcsd{position:relative;flex:none;max-width:60%}
+ ${RV} .mcone .mcnm{flex:none;max-width:calc(100cqw * .6 - var(--fw) * .72)}
+ ${RV} .mcft{flex:none;padding:10px 22px;align-items:center}
+ ${RV} .mcto{margin-left:22px}
+ ${RH} .twfoot{max-width:1700px;margin:-62px auto 0;display:flex;justify-content:flex-end;padding:0 150px 0 0;position:relative;z-index:3;pointer-events:none;min-height:0}
+ ${RH} .twnext{width:auto!important;margin:0!important;font-size:14px;text-align:right}
+ ${RH} .twnext::after{content:'  ·  Space';opacity:.6}
+ ${RH} .sr-ctl{max-width:1700px;margin:-21px auto 0;display:flex;justify-content:flex-end;padding:0 16px;position:relative;z-index:4;background:none}
+ ${RH} .sr-ctl .muted{display:none}
+}`;
+const st4=document.createElement('style');st4.id='deskcss4';st4.textContent=css4;document.head.appendChild(st4);
+/* the reveal says "click" on a computer: its hints were written for a phone ("Tap for segment 2", "Tap anywhere to advance") */
+function clickWords(){const m=document.getElementById('modal');if(!m||!desk()||!document.getElementById('srv'))return;
+ const tw=document.createTreeWalker(m,NodeFilter.SHOW_TEXT);let t;
+ while((t=tw.nextNode())){const o=t.nodeValue;if(!/tap/i.test(o))continue;let n=o.replace(/Tap anywhere to advance/,'Click or press Space to advance');
+  if(t.parentNode&&t.parentNode.closest('#tw-foot,.mchint,#mc'))n=n.replace(/\bTap\b/g,'Click').replace(/\btap\b/g,'click').replace(/\bTAP\b/g,'CLICK');if(n!==o)t.nodeValue=n}}
+let cwQ=false;const mo5=new MutationObserver(()=>{if(cwQ)return;cwQ=true;requestAnimationFrame(()=>{cwQ=false;mo5.disconnect();try{clickWords()}finally{const m=document.getElementById('modal');if(m)mo5.observe(m,{childList:true,subtree:true,characterData:true})}})});
+const mo5go=()=>{const m=document.getElementById('modal');if(m)mo5.observe(m,{childList:true,subtree:true,characterData:true});else setTimeout(mo5go,500)};mo5go();
+
 
 const live=()=>(typeof LIVE!=='undefined'&&LIVE)||!!document.getElementById('srv');
 const mainEl=()=>document.querySelector('#app main');
