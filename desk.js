@@ -488,6 +488,56 @@ function rsCols(){if(!desk())return;const sb=document.querySelector('#modal .sbo
  const m=document.createElement('div');m.className='rsmid';sc.children[0].after(m);
  ['.winban','.rsum','.center'].forEach(q=>{const e=sb.querySelector(':scope>'+q);if(e)m.appendChild(e)})}
 if(typeof showResults==='function')hookStep('showResults','desk.js',{after(){try{rsCols()}catch(e){}}});
+/* Home (v694): a dashboard. The show's banner is one band — its name, city and venue, tonight's headliners, Book the show —
+   and the panels sit in three columns under it: what needs you (the line outside your office, the network mandate,
+   Backstage this week), the war (Brand war, the PPV's hype, the calendar), and the news (Last show, the Wire). Anything
+   else goes to the shortest column. */
+const HM='body:not(.tv) main.t-home:has(>.hcols)';
+const css7=`@media ${MQ}{
+ ${HM}{columns:auto;max-width:1680px}
+ ${HM}>.showcard.hhero{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(260px,340px);column-gap:36px;align-items:start;padding-top:14px;padding-bottom:14px;margin-bottom:14px}
+ ${HM}>.showcard.hhero>*{grid-column:1}
+ ${HM}>.showcard.hhero>.tcfan{grid-column:2;grid-row:1/span 9;align-self:center;margin:0}
+ ${HM}>.showcard.hhero>.btn{grid-column:3;grid-row:1/span 9;align-self:center;margin:0;padding:24px 10px;font-size:24px}
+ ${HM}>.showcard.hhero .ptop{position:static;justify-content:flex-start;gap:16px}
+ ${HM}>.showcard.hhero{min-height:0}
+ ${HM}>.hcols .card.tchome .tcfan,${HM}>.hcols .card.tchome>div:not(.h){zoom:.82}
+ ${HM}>.hcols .tcdecks .tile{min-height:0;padding-top:12px;padding-bottom:12px}
+ ${HM}>.showcard.hhero .showname{margin-top:4px}
+ ${HM}>.hcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+ ${HM}>.hcols>div{display:flex;flex-direction:column;gap:12px;min-width:0}
+ ${HM}>.hcols>div>*{margin:0!important}
+ ${HM} .wkp .wkr{padding:5px 0;font-size:13.5px;line-height:1.3}
+ ${HM} .wkp .wkg{margin-top:9px}
+ ${HM} .wkp .wkc{margin-top:8px;padding-top:6px}
+}
+@media ${MQ} and (max-height:1100px){
+ ${HM}>.showcard.hhero{padding-top:10px;padding-bottom:10px}
+ ${HM}>.showcard.hhero .showname{font-size:44px}
+ ${HM}>.showcard.hhero>.tcfan{zoom:.8}
+ ${HM}>.showcard.hhero .lfl{display:none}
+ ${HM}>.showcard.hhero .livefrom{margin-bottom:0}
+ ${HM} .wkp .wkr{padding:4px 0}
+ ${HM}>.hcols .card.tchome .tcfan,${HM}>.hcols .card.tchome>div:not(.h){zoom:.74}
+ ${HM}>.hcols{gap:12px}
+ ${HM}>.hcols>div{gap:10px}
+}`;
+const st7=document.createElement('style');st7.id='deskcss7';st7.textContent=css7;document.head.appendChild(st7);
+function homeCols(){if(!desk())return;const m=document.querySelector('main.t-home');if(!m||m.querySelector(':scope>.hcols'))return;
+ const hero=m.querySelector(':scope>.showcard');if(!hero)return;hero.classList.add('hhero');
+ const kids=[];for(let e=hero.nextElementSibling;e;e=e.nextElementSibling)if(getComputedStyle(e).display!=='none')kids.push(e);if(!kids.length)return;
+ const W=document.createElement('div');W.className='hcols';const C=[0,1,2].map(i=>{const d=document.createElement('div');d.className='hc'+i;W.appendChild(d);return d});hero.after(W);
+ const col=e=>e.matches('.bstrip,.chanth,.wkp')?0:e.matches('.hyps,.seascal')||e.querySelector(':scope>.tcwar')?1:e.matches('.tcdecks')||e.querySelector(':scope>.news')?2:-1;
+ const ord=e=>e.matches('.bstrip')?-1:e.querySelector(':scope>.tcwar')?0:e.matches('.hyps')?1:e.matches('.seascal')?2:5;
+ const rest=[];kids.forEach(e=>{const k=col(e);if(k<0)rest.push(e);else C[k].appendChild(e)});
+ C.forEach(c=>[...c.children].sort((a,b)=>ord(a)-ord(b)).forEach(e=>c.appendChild(e)));
+ rest.forEach(e=>{const h=C.map(c=>c.offsetHeight);C[h.indexOf(Math.min(...h))].appendChild(e)});
+ /* evening out: while one column runs much longer, a panel that isn't a column's anchor moves to the shortest one */
+ const fixed=e=>e.matches('.bstrip,.wkp,.tcdecks')||!!e.querySelector(':scope>.tcwar,:scope>.news');
+ for(let n=0;n<3;n++){const h=C.map(c=>c.offsetHeight),hi=h.indexOf(Math.max(...h)),lo=h.indexOf(Math.min(...h));if(h[hi]-h[lo]<80)break;
+  let best=null,bestMax=h[hi];[...C[hi].children].filter(e=>!fixed(e)).forEach(e=>{const eh=e.offsetHeight+12,nx=Math.max(h[hi]-eh,h[lo]+eh,...h.filter((_,i)=>i!==hi&&i!==lo));if(nx<bestMax){bestMax=nx;best=e}});
+  if(!best)break;C[lo].appendChild(best)}}
+hookStep('render','desktop Home',{after(){try{homeCols()}catch(e){console.error('desk home',e)}}});
 /* the reveal says "click" on a computer: its hints were written for a phone ("Tap for segment 2", "Tap anywhere to advance") */
 function clickWords(){const m=document.getElementById('modal');if(!m||!desk()||!document.getElementById('srv'))return;
  const tw=document.createTreeWalker(m,NodeFilter.SHOW_TEXT);let t;
