@@ -588,7 +588,6 @@ body.dragging,body.dragging *{cursor:grabbing!important;-webkit-user-select:none
 .glive{margin-top:5px;font-size:12px;line-height:1.35;color:var(--mut)}.glive b{font-size:12px!important;font-weight:700}.glive.y b{color:var(--good)}.glive.m b{color:#e6b640}.glive.n b{color:#c9c2b4}.glive.x b{color:var(--mut)}
 .wkg .row+.row{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)}.wkg b{font-size:15px}.wkc{cursor:pointer}
 /* tonight's card */
-.tcard{cursor:pointer}
 .tc{display:flex;flex-direction:column;gap:4px;margin-top:10px}
 .tcr{display:flex;align-items:center;gap:10px;min-height:36px;padding:5px 12px}
 .tcr .n{flex:none;width:16px;font:900 italic 18px 'BC','Barlow Condensed',sans-serif;color:var(--gold)}.tcr .l{flex:1;min-width:0}

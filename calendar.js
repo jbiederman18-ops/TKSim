@@ -27,10 +27,10 @@ function calWeekNotes(w){const n=[];
 function calCons(w){return (typeof ownList==='function'?ownList('p'):[]).filter(x=>x.con>0&&S.week+x.con-1===w)}
 const calKind=w=>PPVS[w]?(SUPER(w)?'sup':'ppv'):SPECIALS[w]?'spc':'tv';
 /* the Home strip */
-function calStrip(){if(!S||S.phase!=='season')return '';const np=nextPPV();let cells='';
+function calStrip(){if(!S||S.phase!=='season')return '';let cells='';
  for(let w=1;w<=SEASON;w++){const k=calKind(w);const cls=`cw ${k}${w<S.week?' past':''}${w===S.week?' now':''}`;cells+=`<i class="${cls}" title="Week ${w}${PPVS[w]?' · '+PPVS[w]:SPECIALS[w]?' · '+SPECIALS[w]:''}"></i>`}
  const left=SEASON-S.week;
- return `<div class="card seascal" onclick="openCal()" role="button" aria-label="Open the season calendar"><div class="row sb"><span class="h small" style="margin:0">📅 Week ${Math.min(S.week,SEASON)} of ${SEASON}</span><span class="muted tiny">${np?(np.in===0?`<b class="gold">${esc(np.n)} this week</b>`:`<b class="gold">${esc(np.n)}</b> in ${np.in} wk${np.in>1?'s':''}`):''} · ${left?`${left} to go`:'last week'} ▸</span></div><div class="calstrip">${cells}</div></div>`}
+ return `<div class="card seascal" onclick="openCal()" role="button" aria-label="Open the season calendar"><div class="row sb"><span class="h small" style="margin:0">📅 Season calendar</span><span class="muted tiny">${left?`${left} week${left>1?'s':''} to go`:'Last week'} ▸</span></div><div class="calstrip">${cells}</div></div>`}
 /* the full calendar */
 function openCal(){if(!S||!S.w)return;const names=showNames();const out=[],pastOut=[];let lastBlock=-1;
  /* v201: weeks already played fold into one line; quiet weeks are slim rows */
