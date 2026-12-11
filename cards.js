@@ -865,7 +865,7 @@ function homeWar(m){const n=m.querySelector('.warnames');if(!n||n.dataset.tcd)re
  const np=(nm,you)=>{const lb=you?'You':ON()?'Friend':'Rival';return `<div class="tcnp ${you?'y':''}"><span${String(nm||'').trim().toLowerCase()===lb.toLowerCase()?' style="visibility:hidden"':''}>${lb}</span><b>${esc(nm)}</b></div>`};
  n.outerHTML=`<div class="tcwar">${np(S.gm,true)}<div class="tcrope"><span>Fan war</span><div class="r"><i style="left:${pct}%"></i></div><b>${wins}</b><span>${Math.abs(ld)<100?'Season race':ld>0?'Your lead':'Behind'}</span></div>${np(S.rival,false)}</div>`;
  if(bar)bar.remove()}
-function homeMenus(){if(!on()||!S||S.phase!=='season'||typeof tab==='undefined'||tab!=='home')return;const m=document.querySelector('#app main');if(!m)return;homeDecks(m);homeWar(m);homeDedup(m);homeTidy(m)}
+function homeMenus(){if(!on()||!S||S.phase!=='season'||typeof tab==='undefined'||tab!=='home')return;const m=document.querySelector('#app main');if(!m)return;homeDecks(m);homeWar(m);homeTidy(m)}
 /* free agents in Backstage this week: one line per kind, not a row per wrestler */
 function homeTidy(m){const rows=[...m.querySelectorAll('.wkp .wkr')];
  const fold=(re,lab,tail)=>{const l=rows.filter(r=>r.isConnected&&re.test(r.textContent));if(l.length<2)return;
@@ -873,8 +873,7 @@ function homeTidy(m){const rows=[...m.querySelectorAll('.wkp .wkr')];
    return `${a?a.outerHTML:''}${pop?` <span class="muted">${pop}</span>`:''}${fee?` <span class="muted">${fee}</span>`:''}`});
   const n=document.createElement('div');n.className='wkr wkfa';n.innerHTML=`<span><b>${lab}:</b> ${bits.join(', ')}</span>`;l[0].before(n);l.forEach(r=>r.remove())};
  fold(/just hit the market/i,'New on the market, the rival can bid');fold(/last week to sign/i,'Last week to sign',true)}
-/* each wrestler's full card shows once on Home (the first one on the page); later ones keep the photo, the name and the section's own tab */
-function homeDedup(m){const seen=new Set();m.querySelectorAll('.tkc[data-tcw]').forEach(e=>{const id=e.dataset.tcw;if(seen.has(id))e.classList.add('tcdup');else seen.add(id)})}
+
 /* saved games: each one is a show card */
 function showCard(g,big){const lg=g.k==='league';const wk=g.wk?(lg?`Wk ${Math.min(g.wk,SEASON)}/${SEASON}`:`Wk ${g.wk}`):'';
  const st=g.active?['now','Playing now']:g.turn==='mine'?['turn','Your turn']:g.turn==='wait'?['','Waiting']:g.at?['',whenTxt2(g.at)]:['',''];
@@ -943,7 +942,6 @@ html.tcards .tkc{--w:92px;position:relative;flex:none;width:var(--w);aspect-rati
 .tkc .tcg{position:absolute;right:-6px;top:13%;font:900 italic calc(var(--w)*.62)/.8 'BC',Impact,sans-serif;letter-spacing:-.04em;color:rgba(242,193,78,.13);pointer-events:none}
 .tkc .tcp{position:absolute;inset:0}.tkc .tcwig{position:absolute;left:14.5%;top:4%;width:71%;height:auto;z-index:1;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))}.tkc .tcp img,.tkc .tcp svg{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
 .wkp .wkr.wkfa{display:block}.wkp .wkr.wkfa b{font-weight:600;color:#cfc9bc}
-.tkc.tcdup .tcb>:not(.tcn):not(.tcc),.tkc.tcdup:not(.tccon) .tcb>.tcc{display:none}
 .tkc .tcf.ph::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 28%,transparent 50%,rgba(0,0,0,.88) 90%)}
 .tkc .tkst{display:flex;align-items:baseline;gap:calc(var(--w)*.075);margin:calc(var(--w)*.02) 0 0;white-space:nowrap;position:relative;text-shadow:0 1px 0 #000,0 0 6px rgba(0,0,0,.9)}
 .tkc .tkst::before{content:"";position:absolute;left:-12px;right:-6px;top:-4px;bottom:-4px;z-index:-1;background:linear-gradient(90deg,rgba(0,0,0,.62),rgba(0,0,0,.5) 75%,rgba(0,0,0,0));filter:blur(4px);pointer-events:none}
