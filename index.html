@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v712';
+const APP_VERSION='v713';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -2762,7 +2762,7 @@ function flBar(o){o=o||{};const c=(k,v,n)=>`<button class="chip ${FL[k]===v?'on'
  const more=(FL.st!=='all')+(FL.x!=='all');
  return `<div class="flbar"><input id="flq" type="search" placeholder="Search by name…" value="${esc(FL.q)}" oninput="flIn(this)">
  <div class="chips flr">${c('g','all','All')}${c('g','M','Men')}${c('g','F','Women')}<span class="flsep"></span>${c('al','f','<i class="alsw f"></i>Faces')}${c('al','h','<i class="alsw h"></i>Heels')}</div>${o.status?`<div class="chips flr">${c('x','champ','Champions')}${c('x','fresh','Fresh')}${c('x','inj','Injured')}</div>`:''}
- ${typeof fgIc==='function'?`<div class="chips flr flfg">${['tech','blood','flip','chaos','beef','und'].map(g=>`<button class="chip fgc ${FL.fg===g?'on':''}" onclick="flSet('fg','${g}')" title="${FG_S[g]}" aria-label="${FG_S[g]} only" aria-pressed="${FL.fg===g?'true':'false'}"><span class="fg-${g}">${fgIc(g)}</span> ${FL.fg===g?FG_N[g]:FG_S[g]}</button>`).join('')}</div>`:''}
+ ${typeof fgIc==='function'?`<div class="chips flr flfg">${['tech','blood','flip','chaos','beef','und'].map(g=>`<button class="chip fgc ${FL.fg===g?'on':''}" onclick="flSet('fg','${g}')" title="${FG_S[g]}" aria-label="${FG_S[g]} only" aria-pressed="${FL.fg===g?'true':'false'}"><span class="fg-${g}">${fgIc(g)}</span>${FL.fg===g?' '+FG_N[g]:''}</button>`).join('')}</div>`:''}
  <details class="flmore"${FL.st!=='all'?' open':''}><summary>More filters${FL.st!=='all'&&TRAITS[FL.st]?` · ${TRAITS[FL.st].n}`:''}</summary><div class="chips mt">${Object.entries(TRAITS).map(([k,t])=>c('st',k,t.i+' '+t.n)).join('')}</div></details>
  ${FL.q||FL.g!=='all'||FL.al!=='all'||FL.fg!=='all'||more?`<button class="mini mt" onclick="Object.assign(FL,{q:'',g:'all',al:'all',st:'all',x:'all',fg:'all'});render()">✕ Clear filters</button>`:''}</div>`}
 function chips(v,opts,cur){return `<div class="chips">${opts.map(([k,n])=>`<button class="chip ${k===cur?'on':''}" onclick="${v}='${k}';render()">${n}</button>`).join('')}</div>`}
