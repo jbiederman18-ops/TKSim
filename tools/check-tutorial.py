@@ -224,15 +224,19 @@ async def main(shots):
             await pg.evaluate('finishLive()'); await pg.wait_for_timeout(300)
             if await pg.evaluate('AW()') == wk:
                 problems.append('Go live did not air the week-1 show (something at the office door, or the card is not full?)')
-            # the first show's reveal pauses on your first segment for its own stops
-            for _ in range(8):
+            # the first show's reveal pauses on your first segment for its own stops (when the tour has any)
+            has_reveal = await pg.evaluate("TUT_STEPS.some(s=>s.track==='reveal')")
+            for _ in range(8 if has_reveal else 3):
                 await pg.evaluate("typeof SRV!=='undefined'&&SRV&&!SRV.done&&!SRV.busy&&!TUT&&srAdvance()")
                 try:
                     await pg.wait_for_function("!!(TUT&&TUT.track==='reveal')", timeout=9000)
                     break
                 except Exception:
                     pass
-            if await pg.evaluate("!!(TUT&&TUT.track==='reveal')"):
+            if not has_reveal:
+                if await pg.evaluate("!!(TUT&&TUT.track==='reveal')"):
+                    problems.append('the reveal paused for tour stops the tour does not have')
+            elif await pg.evaluate("!!(TUT&&TUT.track==='reveal')"):
                 for _ in range(2):
                     await pg.wait_for_timeout(700)
                     sid = await pg.evaluate("TUT&&TUT.steps[TUT.i].id")
