@@ -89,9 +89,9 @@ function attnItems(){if(!S||S.phase!=='season')return [];
  {const emp=c.map((sl,i)=>sl&&!slotFull(sl)&&!sl.opt&&(sl.k==='match'||sl.k==='promo')?i:-1).filter(i=>i>=0);
   if(emp.length){const nm=emp.filter(i=>c[i].k==='match').length,np=emp.length-nm;const i0=emp[0];
    const what=[nm?`${nm} match${nm>1?'es':''}`:'',np?`${np} promo${np>1?'s':''}`:''].filter(Boolean).join(' and ');
-   const names=emp.map(i=>c[i].k==='match'?(c[i].d&&isSp(c[i].d)?`${spName(c[i].d)} entrants`:mLab(c,i).main?'Main event':mLab(c,i).lab):'Promo');
+   /* the empty slots themselves are right there on the card, so the row just counts them */
    add({id:'empty',g:A_MUST,i:'📝',h:`Still to book: ${what}`,d:'',
-    s:['b',`Empty: ${names.join(', ')}`],a:[c[i0].k==='match'?'Book a match':'Book a promo',c[i0].k==='match'?`tcSeg(${i0})`:`tcSeg(${i0})`,1],gate:false,where:null})}}
+    s:['b',''],a:[c[i0].k==='match'?'Book a match':'Book a promo',c[i0].k==='match'?`tcSeg(${i0})`:`tcSeg(${i0})`,1],gate:false,where:null})}}
  if(S.crisis&&typeof CRISES!=='undefined'&&CRISES[S.crisis.k]&&S.w[S.crisis.a]&&S.w[S.crisis.a].own==='p'){const C=CRISES[S.crisis.k];
   add({id:'crisis',g:A_MUST,i:C.i,h:`${C.good?'An opportunity':'A situation'}: ${C.t}`,d:`${S.w[S.crisis.a].name} is involved. It needs a decision before the show.`,s:['b','Waiting on you'],a:['Decide','openCrisis()',1],gate:false,who:[S.crisis.a],where:'🚨 Backstage'})}
 
@@ -350,7 +350,7 @@ function mandRow(){const md=S.mand&&S.mand.p;if(!md||typeof MANDS==='undefined'|
  /* a mandate the executive hasn't presented at the office door yet stays his to announce */
  if(typeof mandDue==='function'&&mandDue())return '';const M=MANDS[md.k],left=md.due-S.week;
  if(md.done)return `<div class="mdh"><div class="chk">📺 Network mandate</div><div class="mdq">${M.i} ${esc(M.n)}</div><div class="mdd ${md.done==='ok'?'good':'bad'}">${md.done==='ok'?`✅ Delivered · +${money(md.cash)}, +${fmtFans(md.fans)} fans`:`❌ Missed · −${fmtFans(MAND_MISS)} fans`}</div></div>`;
- return `<div class="mdh"><div class="chk">📺 Network mandate · ${left<=0?'Due tonight':`${left} week${left>1?'s':''} left`}</div><div class="mdq">${M.i} ${esc(M.n)}</div><div class="mdd">by ${esc(md.ppv)} · +${money(md.cash)} and +${fmtFans(md.fans)} fans · miss it: −${fmtFans(MAND_MISS)} fans</div>${typeof liveLine==='function'?liveLine(mandLive(md),'This card'):''}</div>`}
+ return `<div class="mdh"><div class="chk">📺 Network mandate · ${left<=0?'Due tonight':`${left} week${left>1?'s':''} left`}</div><div class="mdq">${M.i} ${esc(M.n)}</div><div class="mdd">+${money(md.cash)} and +${fmtFans(md.fans)} fans · miss it: −${fmtFans(MAND_MISS)} fans</div>${typeof liveLine==='function'?liveLine(mandLive(md),'This card'):''}</div>`}
 window.mandHero=function(where){if(!S||S.phase!=='season'||typeof mpLockedQuiet==='function'&&mpLockedQuiet())return '';
  const m=mandRow(),c=chantRow(where);if(!m&&!c)return '';
  return `<div class="card chanth ${m?'hasm':''} ${c?'hasc':''}">${m}${c}</div>`};
@@ -359,11 +359,11 @@ window.mandHero=function(where){if(!S||S.phase!=='season'||typeof mpLockedQuiet=
 window.bookGoals=function(){if(!S||S.phase!=='season'||typeof mpLockedQuiet==='function'&&mpLockedQuiet())return '';const rows=[];
  const md=S.mand&&S.mand.p;if(md&&typeof MANDS!=='undefined'&&MANDS[md.k]&&!(typeof mandDue==='function'&&mandDue())){const M=MANDS[md.k],left=md.due-S.week;
   if(md.done)rows.push({i:M.i,t:M.n,sub:md.done==='ok'?`Delivered · +${money(md.cash)}, +${fmtFans(md.fans)} fans`:`Missed · −${fmtFans(MAND_MISS)} fans`,right:md.done==='ok'?'✅ Done':'❌ Missed',bad:md.done!=='ok'});
-  else{let lv=null;try{lv=typeof mandLive==='function'?mandLive(md):null}catch(e){}const st={y:'On track',m:'Could happen',n:'Not yet',x:'Not this week'}[lv&&lv.s]||'';
-   rows.push({i:M.i,t:M.n,sub:`${lv&&lv.t?lv.t+' · ':''}by ${md.ppv} · +${money(md.cash)}, +${fmtFans(md.fans)} fans`,right:st,small:left<=0?'Due tonight':`${left} wk${left>1?'s':''} left`,good:lv&&lv.s==='y',bad:left<=0&&!(lv&&lv.s==='y')})}}
+  else{let lv=null;try{lv=typeof mandLive==='function'?mandLive(md):null}catch(e){}const st=lv&&lv.s==='n'&&/^Nothing booked/.test(lv.t||'')?'':{y:'On track',m:'Could happen',n:'Not yet',x:'Not this week'}[lv&&lv.s]||'';
+   rows.push({i:M.i,t:M.n,sub:`${lv&&lv.t?lv.t+' · ':''}+${money(md.cash)}, +${fmtFans(md.fans)} fans`,right:st,small:left<=0?'Due tonight':`${left} wk${left>1?'s':''} left`,good:lv&&lv.s==='y',bad:left<=0&&!(lv&&lv.s==='y')})}}
  {if(typeof weekTick==='function'&&(!S.chant||!S.chant.p||S.chant.p.w!==AW()))weekTick();const ch=S.chant&&S.chant.p;const w=ch&&ch.id&&S.w[ch.id];
   if(w&&ch.w===AW()&&!ch.hit&&w.own==='p'&&!w.inj){const on=onCardW(w.id);const b=on?null:bookBtn(w.id,'Book them');
-   rows.push({i:'📣',t:`“${ch.t}”`,sub:`The crowd wants ${w.name} · on the card: +${CHANT_ST>=.5?'½':'¼'}★, popularity and fans`,face:w.id,btn:on?null:b,right:on?'✓ On the card':'',good:on})}}
+   rows.push({i:'📣',t:esc(ch.t),sub:`The crowd wants ${w.name} · on the card: +${CHANT_ST>=.5?'½':'¼'}★, popularity and fans`,face:w.id,btn:on?null:b,right:on?'✓ On the card':'',good:on})}}
  let A={rows:[],open:0};if(typeof arcGoalRows==='function')A=arcGoalRows();rows.push(...A.rows);
  if(!rows.length)return '';
  const row=r=>`<div class="gl ${r.on?'tap':''}"${r.on?` onclick="${r.on}" tabindex="0" role="button"`:''}><span class="gli">${r.face&&S.w[r.face]?`<span class="glf">${face(S.w[r.face])}</span>`:r.i}</span><span class="glt"><b>${esc(r.t)}</b>${r.who?` <em>${esc(r.who)}</em>`:''}<small>${esc(r.sub||'')}</small></span><span class="glr ${r.bad?'bad':r.good?'good':''}">${r.btn?`<button class="chbtn" onclick="event.stopPropagation();${r.btn[1]}">${esc(r.btn[0])}</button>`:esc(r.right||'')}${r.small?`<small>${esc(r.small)}</small>`:''}</span></div>`;
@@ -380,12 +380,12 @@ window.weekPanel=function(){if(!S||S.phase!=='season'||typeof mpLockedQuiet==='f
  /* new rows first within each group, groups in a fixed order */
  const G=['Backstage','Since last week','Front office'];rows.sort((a,b)=>G.indexOf(a.grp)-G.indexOf(b.grp)||(b.nw-a.nw));
  const must=l.filter(x=>x.g===A_MUST&&x.s&&x.s[0]==='b').length,ch=l.filter(x=>x.g===A_CH&&x.s&&x.s[0]!=='ok').length;
- const np=nextPPV();let cal=[];{const c=secs.find(x=>x.i==='🗓️');if(c)cal=c.rows.map(strip).filter(r=>!/injured|suspended/.test(r))}
+ let cal=[];{const c=secs.find(x=>x.i==='🗓️');if(c)cal=c.rows.map(strip).filter(r=>!/injured|suspended/.test(r)&&!/^\s*(📅|👑)/.test(r))}/* the next PPV is on Home's PPV strip and a vacant title has its own line */
  {const b=l.find(x=>x.id==='bng');if(b&&/weeks?$/.test(b.h)||b&&/next week/.test(b.h))cal.unshift(`🩸 <b>${esc(b.h)}</b> — build a faction war with real heat`)}
  const open=!!S.wkOpen,shown=open?rows:rows.slice(0,WK_SHOW),more=rows.length-shown.length,nNew=rows.filter(r=>r.nw).length;
  let g0='';const body=shown.map(r=>{const h=r.grp!==g0?`<div class="wkg">${esc(r.grp)}</div>`:'';g0=r.grp;return `${h}<div class="wkr"><span class="wki">${r.ic}</span><span>${r.html}${r.nw?newH(1):''}</span></div>`}).join('');
  const tonight=must||ch?`<a href="#" class="wkt ${must?'bad':''}" onclick="go('book');return false"><span>${must?`<b>${must}</b> to handle before you go live`:''}${must&&ch?' · ':''}${ch?`<b>${ch}</b> chance${ch===1?'':'s'} tonight`:''}</span><span>On the Book screen ›</span></a>`:'';
- return `<div class="card wkp" id="wkp"><div class="row sb"><div class="h wkh" style="margin:0">📰 Backstage this week${nNew?` <span class="rdn">${nNew} new</span>`:''}</div><span class="muted tiny">Week ${S.week}${np?` · ${np.in?`${np.in} wk${np.in===1?'':'s'} to ${esc(np.n)}`:`${esc(np.n)} is this week`}`:''}</span></div>
+ return `<div class="card wkp" id="wkp"><div class="row sb"><div class="h wkh" style="margin:0">📰 Backstage this week${nNew?` <span class="rdn">${nNew} new</span>`:''}</div></div>
  ${tonight}${body||'<div class="muted" style="margin-top:6px">All quiet backstage.</div>'}${more>0||open&&rows.length>WK_SHOW?`<button class="wkm" onclick="wkFold()">${open?'Show less ▴':`${more} more ▾`}</button>`:''}${cal.length?`<div class="wkc">${cal.map(r=>`<span>${r}</span>`).join('')}</div>`:''}</div>`};
 (function(){const c=document.createElement('style');c.textContent=`.bkgoals .gl{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.bkgoals .row+.gl{margin-top:6px}
 .bkgoals .gl.tap{cursor:pointer}.bkgoals .gli{font-size:16px;text-align:center}.bkgoals .glf .fav{width:24px;height:24px;display:block}

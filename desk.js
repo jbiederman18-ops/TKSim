@@ -148,7 +148,7 @@ const mo2=new MutationObserver(hint);const app=document.getElementById('app');if
      3. Roster: Cards / Table switch. The table lists the same wrestlers in the same order, sortable by column.
      4. Wrestler details from the roster or the draft: ‹ › (or ←/→) step through the list. No phone drag bar on dialogs.
      5. Hover info (mouse only, the browser's own delayed tooltip): stat lines, condition, Wild card.
-     6. Home drops the tiles and the Tonight's card panel that repeat the header tabs.
+     6. Home drops the tiles that repeat the header tabs.
      7. Draft: Tale of the tape pinned on the left, the board beside it.
      8. Dialog chip rows wrap; wider pages on big monitors; the version number sits beside the logo.
    ===================================================================================================================== */
@@ -195,7 +195,7 @@ const css2=`
  body:not(.tv) .dkflip button{margin:0;width:30px;height:30px;padding:0;border:0;background:#2a2a30;color:#fff;font-size:20px;line-height:1}
  body:not(.tv) .dkflip button:disabled{opacity:.3}
  /* 6. Home: the tiles that repeat the header tabs */
- body:not(.tv) main.t-home .tiles>.tile[onclick="go('roster')"],body:not(.tv) main.t-home .tiles>.tile[onclick="go('titles')"],body:not(.tv) main.t-home .tiles>.tile[onclick="go('office')"],body:not(.tv) main.t-home>.card.tcard{display:none}
+ body:not(.tv) main.t-home .tiles>.tile[onclick="go('roster')"],body:not(.tv) main.t-home .tiles>.tile[onclick="go('titles')"],body:not(.tv) main.t-home .tiles>.tile[onclick="go('office')"]{display:none}
  /* v552: page headers (the draft, Roster, Arcs, Titles, Office, Settings and Home's show banner) bleed past the column
     edge on a phone; on a computer they line up with the panels below them */
  body:not(.tv) main>.card.showcard,body:not(.tv) main>.card.phead{margin-left:0;margin-right:0}
@@ -538,8 +538,8 @@ function homeCols(){if(!desk())return;const m=document.querySelector('main.t-hom
   let best=null,bestMax=h[hi];[...C[hi].children].filter(e=>!fixed(e)).forEach(e=>{const eh=e.offsetHeight+12,nx=Math.max(h[hi]-eh,h[lo]+eh,...h.filter((_,i)=>i!==hi&&i!==lo));if(nx<bestMax){bestMax=nx;best=e}});
   if(!best)break;C[lo].appendChild(best)}}
 hookStep('render','desktop Home',{after(){try{homeCols()}catch(e){console.error('desk home',e)}}});
-/* the Office (v695): a short banner (bank, week, fans, payroll), then three columns: the money (Finances, whose own
-   bank/payroll line the banner already shows, and Contracts expiring), the teams and factions, and the tools (Trades, Free
+/* the Office (v695): a short banner (bank, payroll), then three columns: the money (Finances and
+   Contracts expiring), the teams and factions, and the tools (Trades, Free
    agents & prospects, History book, Create a wrestler, Game menu) together in one list. Anything else goes to the
    shortest column. */
 const OF='body:not(.tv) main.t-office:has(>.ocols)';
@@ -550,8 +550,6 @@ const css8=`@media ${MQ}{
  ${OF}>.ocols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,.9fr);gap:14px;align-items:start}
  ${OF}>.ocols>div{display:flex;flex-direction:column;gap:10px;min-width:0}
  ${OF}>.ocols>div>*{margin:0!important}
- ${OF} .ofin>.grid2{display:none}
- ${OF} .ofin>.grid2+.h.small{margin-top:4px}
  ${OF} .ocolh{font:800 italic 13px 'BC','Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#9b978e;padding:2px 2px 0}
 }`;
 const st8=document.createElement('style');st8.id='deskcss8';st8.textContent=css8;document.head.appendChild(st8);
@@ -622,20 +620,16 @@ const css10=`@media ${MQ}{
  ${HC}>.hcols>.hc0>.card.bstrip.hot{box-shadow:inset 3px 0 0 var(--red)!important}
  ${HC}>.hcols>.hc0>.card.warn{border-left:0;padding-top:12px;padding-bottom:12px;font-size:14px}
  ${HC} .wkp>.row.sb>.muted.tiny{display:none}
- ${HC} .wkp .wkc>span.dkx{display:none}
  ${HC}>.hcols>div>.hyps.dkj{margin-bottom:0!important;box-shadow:inset 1px 0 0 var(--line),inset -1px 0 0 var(--line),inset 0 1px 0 var(--line)}
  ${HC}>.hcols>div>.hyps.dkj+.seascal{margin-top:-12px!important;padding-top:4px;box-shadow:inset 1px 0 0 var(--line),inset -1px 0 0 var(--line),inset 0 -1px 0 var(--line)}
  ${HC}>.hcols>div>.hyps.dkj+.seascal>.row.sb{display:none}
  ${HC}>.hcols>div>.hyps.dkj+.seascal .calstrip{margin-top:0}
- ${HC} .tcwar .tcnp>span.dkx{visibility:hidden}
  ${HC} .news.dkx{display:none}
  ${HC}>.hcols .tcdecks .tile:not(.tcdkt):not([onclick="go('office')"]){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:14px;row-gap:2px;min-height:0;padding:12px 16px;text-align:left}
  ${HC}>.hcols .tcdecks .tile:not(.tcdkt)>svg{grid-row:1/3;width:22px;height:22px;margin:0}
  ${HC}>.hcols .tcdecks .tile:not(.tcdkt)>b{grid-column:2;margin:0;font-size:18px;line-height:1}
  ${HC}>.hcols .tcdecks .tile:not(.tcdkt)>span{grid-column:2;margin:0}
  ${HC}>.hcols .tcdecks .tile:not(.tcdkt)>em{display:none}
- ${HC} .wkr.dkfa{display:block}
- ${HC} .wkr.dkfa b{font-weight:600;color:#cfc9bc}
 }`;
 const st10=document.createElement('style');st10.id='deskcss10';st10.textContent=css10;document.head.appendChild(st10);
 function homeCalm(){if(!desk())return;const m=document.querySelector('main.t-home');if(!m)return;const W=m.querySelector(':scope>.hcols');if(!W||W._dk)return;W._dk=1;
@@ -643,24 +637,10 @@ function homeCalm(){if(!desk())return;const m=document.querySelector('main.t-hom
  /* one list: what to do before you go live */
  const warn=W.querySelector('.card.warn');if(warn&&C0&&/vacant/i.test(warn.textContent))C0.appendChild(warn);
  if(C0&&C0.children.length){const h=document.createElement('div');h.className='dkhl';h.textContent='Before you go live';C0.prepend(h)}
- /* Backstage this week: the calendar and the belts to crown are on the page already */
- const wkc=m.querySelector('.wkp .wkc');if(wkc)[...wkc.children].forEach(s=>{if(/^\W*\s*\S.* in \d+ weeks?$/.test(s.textContent.trim())&&m.querySelector('.hyps,.seascal'))s.classList.add('dkx');if(/yours to crown/i.test(s.textContent)&&warn)s.classList.add('dkx')});
- if(wkc&&![...wkc.children].some(s=>!s.classList.contains('dkx')))wkc.style.display='none';
- /* free agents: one line per kind */
- const rows=[...m.querySelectorAll('.wkp .wkr')];
- const fold=(re,lab,tail)=>{const l=rows.filter(r=>r.isConnected&&re.test(r.textContent));if(l.length<2)return;
-  const bits=l.map(r=>{const a=r.querySelector('a');const pop=(r.textContent.match(/POP (\d+)/)||[])[1];const fee=tail?(r.textContent.match(/\(\$[\d.]+[KM]?\)/)||[''])[0]:'';
-   return `${a?a.outerHTML:''}${pop?` <span class="muted">${pop}</span>`:''}${fee?` <span class="muted">${fee}</span>`:''}`});
-  const n=document.createElement('div');n.className='wkr dkfa';n.innerHTML=`<b>${lab}:</b> ${bits.join(', ')}`;l[0].before(n);l.forEach(r=>r.remove())};
- fold(/just hit the market/i,'New on the market, the rival can bid');fold(/last week to sign/i,'Last week to sign',true);
- /* Brand war: no label that repeats the name; no all-zero season line */
- m.querySelectorAll('.tcwar .tcnp').forEach(n=>{const s=n.querySelector(':scope>span'),b=n.querySelector(':scope>b');if(s&&b&&s.textContent.trim().toLowerCase()===b.textContent.trim().toLowerCase())s.classList.add('dkx')});
- m.querySelectorAll('.muted.tiny.center').forEach(e=>{if(/[+−-]0K vs [+−-]?0K/.test(e.textContent))e.style.display='none'});
  /* the PPV's hype and the calendar: one card */
  const hy=m.querySelector('.hcols .hyps'),sc=m.querySelector('.hcols .seascal');if(hy&&sc&&hy.parentNode===sc.parentNode){hy.after(sc);hy.classList.add('dkj')}
- /* the Wire: not what the page already shows, three items */
- const mand=!!m.querySelector('.chanth'),fa=!!m.querySelector('.wkp .wkr a');let k=0;
- m.querySelectorAll('.news').forEach(n=>{const t=n.textContent;if((mand&&/new network mandate/i.test(t))||(fa&&/free agency:/i.test(t))||k>=3)n.classList.add('dkx');else k++})}
+ /* the Wire: three items */
+ let k=0;m.querySelectorAll('.news').forEach(n=>{if(k>=3)n.classList.add('dkx');else k++})}
 hookStep('render','desktop Home: calm',{after(){try{homeCalm()}catch(e){console.error('desk home calm',e)}}});
 /* ---------- Book ---------- */
 const BK='body:not(.tv) main.t-book.dk2';

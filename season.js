@@ -269,7 +269,7 @@ function mandLive(md){const P=cardProj();const sh=P.sh;if(!P.booked&&md.k!=='nos
   case 'turn':return (S.arcs||[]).some(a=>['heelturn','faceturn'].includes(a.k)&&a.stage==='pay'&&(typeof arcPayableNow!=='function'||arcPayableNow(a)))?LV('m','A turn arc is ready for its payoff'):(S.card.p||[]).some(sl=>sl&&sl.k==='promo'&&sl.d&&sl.d.type==='turn')?LV('y','A Heel / Face Turn promo is booked'):LV('n','No turn booked (a turn arc, a turn promo or a run-in turn)');
   case 'feud45':{const top=Object.keys(S.heat||{}).filter(k=>k.split('|').every(id=>S.w[id]&&S.w[id].own==='p')).map(k=>S.heat[k]).filter(h=>h<45).sort((a,b)=>b-a)[0];return LV(top>=35?'m':'n',top?`Hottest feud under 45: ${Math.round(top)}`:'No feud building yet')}}
  return LV('x','')}
-function liveLine(l,pre){if(!l||l.s==='x'&&!l.t)return '';const ic={y:'✅ On track',m:'🤞 Could happen',n:'⏳ Not yet',x:'➖ Not this week'}[l.s];
+function liveLine(l,pre){if(!l||l.s==='x'&&!l.t)return '';/* "Not yet · Nothing booked yet" says it twice */if(l.s==='n'&&/^Nothing booked/.test(l.t||''))return `<div class="glive n"><b>${pre?esc(pre)+': ':''}⏳ ${esc(l.t)}</b></div>`;const ic={y:'✅ On track',m:'🤞 Could happen',n:'⏳ Not yet',x:'➖ Not this week'}[l.s];
  return `<div class="glive ${l.s}"><b>${pre?esc(pre)+': ':''}${ic}</b>${l.t?` · ${esc(l.t)}`:''}</div>`}
 
 /* ===================== ADVERTISED MAIN EVENT & THE MAIN EVENT WAR ===================== */
