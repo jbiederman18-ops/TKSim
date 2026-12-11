@@ -1,7 +1,8 @@
 /* Tony Khan Simulator — suggested tag teams (v227).
    When you keep pairing the same wrestlers in tag or trios matches without making them a team, or an unnamed pairing wins
-   tag or trios gold, the game suggests making it official — with a name ready to edit. Suggestions show in This week (Front office, a news row since v342 — no office visit) and on the Front office's Tag teams & factions card. "Not a team" drops a suggestion; a title
-   win can still bring it back once.
+   tag or trios gold, they come to your office door together and ask for a team name (v709): bestow one (you type it, with
+   ideas to tap) or tell them you don't see it. Either answer moves their morale. Turned down, they don't ask again unless
+   they win gold together.
    State: S.tsug = {c:{key:times teamed}, l:[{k,ids,why,at}], no:[keys dismissed]}.
    Loaded after the main script and attention.js; hooks in by wrapping globals. */
 'use strict';
@@ -38,11 +39,11 @@ function live(){if(!S||!S.tsug)return [];const T=TS();
 window.tsList=live;
 function suggest(ids,why,notes,t,b){const T=TSb(b||'p');const k=kOf(ids);
  if(named(ids))return;const ex=T.l.find(s=>s.k===k);
- if(ex){if(why==='gold'&&ex.why!=='gold'){ex.why='gold';ex.t=t;ex.at=AW();notes.push(`🤝 ${names(ids)} won the ${t} titles without a team name. Their suggested team is waiting in the Front office.`)}return}
+ if(ex){if(why==='gold'&&ex.why!=='gold'){ex.why='gold';ex.t=t;ex.at=AW();notes.push(`🤝 ${names(ids)} won the ${t} titles without a team name. They want a word in your office.`)}return}
  if(why!=='gold'&&T.no.includes(k))return;
  T.no=T.no.filter(x=>x!==k);T.l.push({k,ids:ids.slice(),why,t:t||null,at:AW()});
- notes.push(why==='gold'?`🤝 ${names(ids)} won the ${t} titles without a team name. There's a suggested name waiting in the Front office.`
-  :`🤝 ${names(ids)} have teamed up ${T.c[k]} times. Make it official? There's a suggested name waiting in the Front office.`)}
+ notes.push(why==='gold'?`🤝 ${names(ids)} won the ${t} titles without a team name. They want a word in your office.`
+  :`🤝 ${names(ids)} have teamed up ${T.c[k]} times. Make it official? They want a word in your office.`)}
 
 /* ---------- counting pairings after each match ---------- */
 hookStep('applyMatch','teamsug.js',{around(_apply,...args){let [m,res,ctx,notes]=args;const out=_apply.apply(this,args);
@@ -53,30 +54,42 @@ hookStep('applyMatch','teamsug.js',{around(_apply,...args){let [m,res,ctx,notes]
    else if(T.c[k]>=TS_N)suggest(sd,'pair',notes,null,b)})}}catch(e){console.warn(e)}
  return out}});
 
-/* ---------- making it official ---------- */
-let TSK=null;
-window.tsOpen=function(k){if(typeof mpLocked==='function'&&mpLocked())return;const s=live().find(x=>x.k===k);if(!s)return toast('That team is no longer available.');
- TSK=k;const ideas=nameIdeas(s.ids);TE={id:null,n:ideas[0]||'',type:'team',m:s.ids.slice(),keep:[],ideas};renderTeam()};
-window.tsNo=function(k){const T=TS();T.l=T.l.filter(s=>s.k!==k);if(!T.no.includes(k))T.no.push(k);save();render()};
-hookStep('renderTeam','teamsug.js',{around(_render,...args){_render.apply(this,args);
- if(!TE||!TE.ideas||!TE.ideas.length)return;const inp=document.getElementById('tmName');if(!inp)return;
- const d=document.createElement('div');d.className='chips';d.style.marginTop='6px';d.style.flexWrap='wrap';
- d.innerHTML=`<span class="muted tiny" style="align-self:center;margin-right:4px">Ideas:</span>`+TE.ideas.map((n,i)=>`<button type="button" class="chip ${TE.n===n?'on':''}" onclick="tsIdea(${i})">${esc(n)}</button>`).join('');
- inp.after(d);
- /* the suggested members first, so it's clear who's in it */
- const tl=document.querySelector('#modal .tmlist');if(tl)[...tl.querySelectorAll('.tmrow.on')].reverse().forEach(r=>tl.prepend(r))}});
-window.tsIdea=function(i){if(!TE||!TE.ideas)return;TE.n=TE.ideas[i];renderTeam()};
-hookStep('saveTeam','teamsug.js',{around(_saveT,...args){const k=TE&&TE.ideas?TSK:null;const ids=TE&&TE.m.slice();_saveT.apply(this,args);
- if(k&&!TE&&S.tsug){S.tsug.l=S.tsug.l.filter(s=>s.k!==k&&s.k!==kOf(ids));TSK=null;save();render()}}});
-
-/* ---------- where it shows ---------- */
-function why(s){const T=TS();return s.why==='gold'?`Won the ${esc(s.t||'tag')} titles together`:`Teamed up ${T.c[s.k]||TS_N} times`}
-function rowB(s,close){const c=close?'closeModal();':'';return `<div class="brow" style="margin-bottom:10px"><b>${esc(names(s.ids))}</b><br><span class="muted tiny">${why(s)} · suggested name: ${esc(nameIdeas(s.ids)[0]||'')}</span><div class="row" style="gap:6px;margin-top:6px"><button class="mini" onclick="${c}tsOpen('${s.k}')">Name the team</button><button class="mini ghost" onclick="${c}tsNo('${s.k}')">Not a team</button></div>${close?`<span class="wkonly"> <a href="#" onclick="go('office');return false">Name them in the Front office ›</a></span>`:''}</div>`}
-hookStep('briefItems','teamsug.js',{after(ctx,out){
- try{const l=live();if(l.length)out.push({i:'🤝',t:l.length>1?'Teams in the making':'A team in the making',rows:l.map(s=>rowB(s,true))})}catch(e){console.warn(e)}
- return out}});
-hookStep('officeView','teamsug.js',{after(ctx,h){
- try{const l=live();if(l.length){const at='<button class="btn sec" onclick="openTeam()">';const i=h.indexOf(at);
-  if(i>=0)h=h.slice(0,i)+`<div class="muted tiny" style="margin:4px 0 6px">Suggested — they keep teaming up:</div>`+l.map(s=>rowB(s,false)).join('')+h.slice(i)}}catch(e){console.warn(e)}
- return h}});
+/* ---------- at your office door ---------- */
+/* the pair (or trio) comes in together and asks for a name. Bestow one (typed by you, with ideas to tap) and they walk
+   out a team, happier; tell them you don't see it and they're let down, and they don't ask again unless they win gold. */
+const TS_MOR=3;
+const lead=s=>s.ids.slice().sort((a,b)=>(S.w[b]?S.w[b].pop:0)-(S.w[a]?S.w[a].pop:0))[0];
+function why(s){const T=TS();return s.why==='gold'?`Won the ${s.t||'tag'} titles together`:`Teamed up ${T.c[s.k]||TS_N} times`}
+function tsLine(s){const tri=s.ids.length>2;
+ if(s.why==='gold')return `We've got the gold to prove it. Clearly, we have developed unstoppable chemistry. Grant us our new team identity, oh great booker?`;
+ return `Clearly, we have developed unstoppable chemistry. Grant us our new team identity, oh great booker?${tri?' All three of us agree. For once.':''}`}
+function tsVisit(){const l=live();return l.find(s=>s.ids.every(id=>S.w[id]))||null}
+window.tsVisit=tsVisit;
+window.tsVisitLine=tsLine;
+window.tsVisitLead=lead;
+const btnNext=()=>{const left=typeof inboxList==='function'?inboxList().length:0;const on=typeof inboxCur==='function'&&inboxCur();
+ return `<button class="btn" onclick="closeModal()">${on?(left?`Call in the next one (${left} waiting) ▸`:'Line\'s clear — back to work ▸'):'Back to work'}</button>`};
+function openTsVisit(){const s=tsVisit();if(!s)return closeModal();const ideas=nameIdeas(s.ids);const pics=typeof picRow==='function'?picRow(...s.ids):'';
+ const vo=typeof voiceH==='function'?voiceH(lead(s),tsLine(s)):`<p>${esc(tsLine(s))}</p>`;
+ openModal(`<div class="h mhd mt">🤝 ${esc(names(s.ids))} want a team name</div>${pics}<div class="scene brief ibx">${vo}<div class="brow"><span class="muted tiny">${esc(why(s))}. A named team gets a chemistry boost in tag and trios matches.</span></div></div>
+ <div id="tsAsk"><button class="choice" onclick="tsBestowOpen()"><span class="key"><span>A</span></span><div>🏷️ Bestow them a team name</div><div class="muted tiny">They walk out a team (+${TS_MOR} morale each).</div></button>
+ <button class="choice" onclick="tsPass()"><span class="key"><span>B</span></span><div>🤷 "idk, I don't really see it"</div><div class="muted tiny">They walk out let down (−${TS_MOR} morale each).</div></button></div>
+ <div id="tsNm" hidden><label>Their team name</label><input id="tsName" maxlength="30" placeholder="${esc(ideas[0]||'e.g. The Elite Guard')}" autocomplete="off" onkeydown="if(event.key==='Enter')tsBestow()">
+ ${ideas.length?`<div class="chips" style="margin-top:6px;flex-wrap:wrap"><span class="muted tiny" style="align-self:center;margin-right:4px">Ideas:</span>${ideas.map(n=>`<button type="button" class="chip" onclick="tsIdea(this)">${esc(n)}</button>`).join('')}</div>`:''}
+ <button class="btn mt" onclick="tsBestow()">Make it official</button><button class="btn ghost" onclick="tsBestowBack()">Back</button></div>`)}
+window.openTsVisit=openTsVisit;
+window.tsBestowOpen=function(){const a=document.getElementById('tsAsk'),n=document.getElementById('tsNm');if(!a||!n)return;a.hidden=true;n.hidden=false;const i=document.getElementById('tsName');if(i)i.focus()};
+window.tsBestowBack=function(){const a=document.getElementById('tsAsk'),n=document.getElementById('tsNm');if(!a||!n)return;a.hidden=false;n.hidden=true};
+window.tsIdea=function(el){const i=document.getElementById('tsName');if(!i||!el)return;i.value=el.textContent;i.focus()};
+function done(s,txt,ok){try{save()}catch(e){}try{render()}catch(e){}const pics=typeof picRow==='function'?picRow(...s.ids):'';
+ openModal(`<div class="h mhd">🤝 ${esc(ok?'A new team':names(s.ids))}</div>${pics}<div class="outcome ${ok?'ok':''}">${esc(txt)}</div>${btnNext()}`)}
+window.tsBestow=function(){if(typeof mpLocked==='function'&&mpLocked())return;const s=tsVisit();if(!s)return closeModal();const i=document.getElementById('tsName');
+ const n=String(i&&i.value||'').replace(/\s+/g,' ').trim().slice(0,30);if(!n){if(i)i.focus();return toast('Type the name you\'re bestowing on them.')}
+ if((S.teams||[]).some(t=>t.n.toLowerCase()===n.toLowerCase()))return toast(`There's already a team called ${n}.`);
+ S.teams=S.teams||[];S.teams.push({id:'t'+partyNid(),n,type:'team',m:s.ids.slice()});s.ids.forEach(id=>{const w=S.w[id];if(w)mor(w,TS_MOR)});
+ TS().l=TS().l.filter(x=>x.k!==s.k);news(`🤝 ${n} has formed: ${names(s.ids)}.`);
+ done(s,`"${n}." ${names(s.ids)} look at each other, then at you. "We won't let you down, oh great booker." (+${TS_MOR} morale each)`,true)};
+window.tsPass=function(){if(typeof mpLocked==='function'&&mpLocked())return;const s=tsVisit();if(!s)return closeModal();const T=TS();
+ T.l=T.l.filter(x=>x.k!==s.k);if(!T.no.includes(s.k))T.no.push(s.k);s.ids.forEach(id=>{const w=S.w[id];if(w)mor(w,-TS_MOR)});
+ done(s,`"Oh." ${names(s.ids)} shuffle out without another word. (−${TS_MOR} morale each)${s.why==='gold'?'':' If they ever win gold together, they\'ll be back.'}`,false)};
 })();
