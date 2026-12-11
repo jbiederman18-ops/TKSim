@@ -106,7 +106,27 @@ async def main(shots):
                 await pg.click('#modal button.choice')
             except Exception:
                 problems.append("X Redditino's opening did not play at the start of a new game")
-            # the draft tour starts on its own for a new player
+            # the Coach's cold open plays in front of the draft tour: his line, then your answer on the button
+            try:
+                await pg.wait_for_function("XR_INTRO&&XR_INTRO.kind==='coach'&&!!document.querySelector('#modal[data-xri] #sdbox')", timeout=4000)
+                if await pg.evaluate("!!TUT"):
+                    problems.append('the draft tour started before the Coach finished talking')
+                await pg.wait_for_function("XR_INTRO && !XR_INTRO.busy", timeout=4000)
+                if await pg.evaluate('!!XR_INTRO.typing'):
+                    await pg.click('#modal #sdbox')
+                await pg.wait_for_timeout(300)
+                if (await pg.inner_text('#modal #sdsay')).strip() != (await pg.evaluate('COACH_OPEN')).strip():
+                    problems.append("the Coach's line didn't show in full")
+                await shot('coach-intro')
+                if 'sorry for my hometown' not in await pg.inner_text('#modal button.choice'):
+                    problems.append("the Coach's scene should end on your apology button")
+                if await pg.evaluate("S.draft.ids && S.draft.ids.length > 0"):
+                    problems.append('the rival drafted while the Coach was still talking')
+                await pg.wait_for_timeout(400)
+                await pg.click('#modal button.choice')
+            except Exception:
+                problems.append("the Coach's cold open did not play before the draft tour")
+            # then the draft tour starts on its own
             try:
                 await pg.wait_for_function("!!(TUT&&TUT.track==='draft')", timeout=4000)
                 if await pg.evaluate("(S.draft.ids||[]).length > 0 || (document.getElementById('dcall')||{}).className === 'in'"):
