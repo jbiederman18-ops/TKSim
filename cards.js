@@ -845,9 +845,12 @@ function endDrag(x,y){const t=hit(x,y);const d=DR;cleanup();SUP=Date.now();
  if(typeof portrait==='function'&&typeof IMG!=='undefined'){hookStep('portrait','cards.js',{around(p0,...args){let [w]=args;const h=p0.apply(this,args);
   try{const pk=w&&(typeof phKey==='function'?phKey(w):w.id);const src=pk&&IMG[pk];if(src&&typeof src==='string'&&src.startsWith('data:')&&h.indexOf(src)>=0)return h.replace(`src="${src}"`,`src="${blobOf(pk,src)}" decoding="async"`)}catch(_){}return h}})}}
 if(typeof go==='function'){hookStep('go','cards.js',{before(ctx,t){if(t==='book'&&tab!=='book'){TC.open=false;TC.sel=null}}})}
-function attnDown(){if(!S||S.phase!=='season'||typeof tab==='undefined'||tab!=='book')return;const m=document.querySelector('#app main');if(!m)return;const a=m.querySelector('.card.attn');if(!a)return;
- /* v641: right under the feuds, the card's own levers first */const fb=m.querySelector(':scope>details.fbd');if(fb){fb.after(a);return}
- const anchor=m.querySelector('.prodstrip')||m.querySelector('.lvdock')||m.querySelector('.btn.live');if(anchor&&anchor.parentElement)anchor.parentElement.insertBefore(a,anchor)}
+/* the Book screen's order above the card: the checklist (with the belts to crown under it), then Tonight's card, then
+   Suggest the rest right above the slots. A computer re-lays these out in its own columns (desk.js). */
+function attnDown(){if(!S||S.phase!=='season'||typeof tab==='undefined'||tab!=='book')return;const m=document.querySelector('#app main');if(!m)return;
+ const rd=m.querySelector(':scope>.rord');if(!rd)return;let hd=rd.previousElementSibling;while(hd&&hd.matches('.crcov,.bkacts'))hd=hd.previousElementSibling;
+ const a=m.querySelector(':scope>.card.attn');if(a&&hd&&hd.parentElement===m){m.insertBefore(a,hd);const cw=[...m.querySelectorAll(':scope>.card.warn')].find(w=>/crown/i.test(w.textContent));if(cw)a.after(cw)}
+ const ac=m.querySelector(':scope>.row.bkacts');if(ac&&rd.previousElementSibling!==ac)m.insertBefore(ac,rd)}
 /* Home (v280): tonight's headliners fanned out on the poster, and the hottest wrestlers as a row of cards */
 function homeDeco(){/* v351: never on the party TV — seat p there is just the first GM, and their main event is secret */if(typeof TV!=='undefined'&&TV)return;if(!on()||!S||S.phase!=='season'||typeof tab==='undefined'||tab!=='home')return;const m=document.querySelector('#app main');if(!m||m.querySelector('.tchome'))return;
  const pc=m.querySelector('.card.showcard:not(.compact)');if(!pc)return;const mine=ownList('p');
@@ -890,7 +893,7 @@ function showCard(g,big){const lg=g.k==='league';const wk=g.wk?(lg?`Wk ${Math.mi
  /* v568: each save shows its own mode's card art: the laser grid for All Stars, the gold one for 2026 */
  return `<span class="tcshow ${lg?'':'solo'} ${big?'cur':''}" style="--cardbg:url(${g.as?'card-bg-80s.jpg':'card-bg.jpg'})"><span class="sb">${lg?'League':'Solo'}<i>${esc(wk)}</i></span><span class="sg">${esc(tcIni(g.t))}</span><span class="sn">${esc(g.t)}</span><span class="sw">${esc(g.sub||'')}</span><span class="st ${st[0]}">${esc(st[1])}</span></span>`}
 window.showCard=showCard;
-hookStep('render','cards: card table and Home',{before(){const b=document.getElementById('tcsb');TC.sbOld=b;TC.sbTop=b?b.scrollTop:0},after(){try{attnDown()}catch(e){}try{decorate()}catch(e){console.error('cards',e)}try{homeDeco()}catch(e){console.error('cards home',e)}try{homeMenus()}catch(e){console.error('cards menus',e)}}});
+hookStep('render','cards: card table and Home',{before(){const b=document.getElementById('tcsb');TC.sbOld=b;TC.sbTop=b?b.scrollTop:0},after(){try{decorate()}catch(e){console.error('cards',e)}try{attnDown()}catch(e){}try{homeDeco()}catch(e){console.error('cards home',e)}try{homeMenus()}catch(e){console.error('cards menus',e)}}});
 /* a new week or a new game starts a fresh table */
 if(typeof suggestFill==='function'){hookStep('suggestFill','cards.js',{before(ctx){TC.dr={};}})}
 if(typeof clearCard==='function'){hookStep('clearCard','cards.js',{before(ctx){TC.dr={};}})}
