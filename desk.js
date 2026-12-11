@@ -538,6 +538,38 @@ function homeCols(){if(!desk())return;const m=document.querySelector('main.t-hom
   let best=null,bestMax=h[hi];[...C[hi].children].filter(e=>!fixed(e)).forEach(e=>{const eh=e.offsetHeight+12,nx=Math.max(h[hi]-eh,h[lo]+eh,...h.filter((_,i)=>i!==hi&&i!==lo));if(nx<bestMax){bestMax=nx;best=e}});
   if(!best)break;C[lo].appendChild(best)}}
 hookStep('render','desktop Home',{after(){try{homeCols()}catch(e){console.error('desk home',e)}}});
+/* the Office (v695): a short banner (bank, week, fans, payroll), then three columns: the money (Finances, whose own
+   bank/payroll line the banner already shows, and Contracts expiring), the teams and factions, and the tools (Trades, Free
+   agents & prospects, History book, Create a wrestler, Game menu) together in one list. Anything else goes to the
+   shortest column. */
+const OF='body:not(.tv) main.t-office:has(>.ocols)';
+const css8=`@media ${MQ}{
+ ${OF}{columns:auto;max-width:1680px}
+ ${OF}>.phead.ohero{min-height:0;padding-top:12px;padding-bottom:12px;margin-bottom:14px}
+ ${OF}>.phead.ohero .lfl{display:none}
+ ${OF}>.ocols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,.9fr);gap:14px;align-items:start}
+ ${OF}>.ocols>div{display:flex;flex-direction:column;gap:10px;min-width:0}
+ ${OF}>.ocols>div>*{margin:0!important}
+ ${OF} .ofin>.grid2{display:none}
+ ${OF} .ofin>.grid2+.h.small{margin-top:4px}
+ ${OF} .ocolh{font:800 italic 13px 'BC','Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#9b978e;padding:2px 2px 0}
+}`;
+const st8=document.createElement('style');st8.id='deskcss8';st8.textContent=css8;document.head.appendChild(st8);
+function officeCols(){if(!desk())return;const m=document.querySelector('main.t-office');if(!m||m.querySelector(':scope>.ocols'))return;
+ const hero=m.querySelector(':scope>.phead');if(!hero)return;
+ const kids=[];for(let e=hero.nextElementSibling;e;e=e.nextElementSibling)kids.push(e);if(!kids.length)return;hero.classList.add('ohero');
+ const W=document.createElement('div');W.className='ocols';const C=[0,1,2].map(i=>{const d=document.createElement('div');d.className='oc'+i;W.appendChild(d);return d});hero.after(W);
+ const hd=document.createElement('div');hd.className='ocolh';hd.textContent='Tools';C[2].appendChild(hd);
+ const head=e=>((e.querySelector(':scope>.h.small')||{}).textContent||'').toLowerCase(),rest=[];
+ kids.forEach(e=>{const h=head(e);
+  if(e.matches('.otool,.menu-link'))C[2].appendChild(e);
+  else if(/^finances/.test(h)){e.classList.add('ofin');C[0].appendChild(e)}
+  else if(/^contracts/.test(h))C[0].appendChild(e);
+  else if(/^tag teams/.test(h))C[1].appendChild(e);
+  else rest.push(e)});
+ if(C[2].children.length===1)hd.remove();
+ rest.forEach(e=>{const h=C.map(c=>c.offsetHeight);C[h.indexOf(Math.min(...h))].appendChild(e)})}
+hookStep('render','desktop Office',{after(){try{officeCols()}catch(e){console.error('desk office',e)}}});
 /* the reveal says "click" on a computer: its hints were written for a phone ("Tap for segment 2", "Tap anywhere to advance") */
 function clickWords(){const m=document.getElementById('modal');if(!m||!desk()||!document.getElementById('srv'))return;
  const tw=document.createTreeWalker(m,NodeFilter.SHOW_TEXT);let t;
