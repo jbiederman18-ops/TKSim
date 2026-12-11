@@ -431,6 +431,63 @@ const css5=`@media ${MQ}{
  ${FG} .xrq{padding-top:7px;padding-bottom:7px}
 }`;
 const st5=document.createElement('style');st5.id='deskcss5';st5.textContent=css5;document.head.appendChild(st5);
+/* Full results (v693): the sheet opens to the window. Under the title, the score is a scoreboard (your stars, the verdict
+   with the fans, the night's money and the replay, the other show's stars); then three columns: your show's segments (the
+   other show folded under them), the fans / also this week / box office, and X Redditino's timeline with Continue. Solo
+   nights only; league nights keep the one column. */
+const RS='body:not(.tv) #modal .sbody:has(>.rscols)';
+const css6=`@media ${MQ}{
+ body:not(.tv) #modal:not(.lobbyM)>.sheet:has(>.sbody>.rscols){max-width:1640px;width:calc(100vw - 80px);max-height:calc(100vh - 32px);padding-bottom:16px}
+ ${RS} .res-hd .lfl{display:none}
+ ${RS} .score{gap:18px;align-items:stretch}
+ ${RS} .score>i{display:none}
+ ${RS} .score>div:not(.rsmid){display:flex;flex-direction:column;justify-content:center}
+ ${RS} .score>div:not(.rsmid) span{font-size:15px}
+ ${RS} .score>div:not(.rsmid) .stars{font-size:40px}
+ ${RS} .rsmid{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;align-content:center;gap:6px 16px;padding:10px 6px}
+ ${RS} .rsmid .winban{flex:0 0 auto}
+ ${RS} .score>.rsmid{max-width:680px}
+ ${RS} .rsmid::after{content:'';order:1;flex-basis:100%;height:0}
+ ${RS} .rsmid .rsum,${RS} .rsmid .center{order:2}
+ ${RS} .rsmid .winban{margin:0;font-size:30px}
+ ${RS} .rsmid .rsum,${RS} .rsmid .center{margin:0}
+ ${RS} .rsmid .rsum{font-size:15px}
+ ${RS} .rsmid .rsum i{font:inherit;font-style:normal;color:inherit;opacity:.8}
+ ${RS}>.rscols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr) minmax(0,.95fr);gap:20px;align-items:start}
+ ${RS}>.rscols>div{display:flex;flex-direction:column;gap:12px;min-width:0}
+ ${RS}>.rscols .card,${RS}>.rscols>div>.btn{margin:0}
+ ${RS} .fbres .fbr{grid-template-columns:auto 1fr;column-gap:14px}
+ ${RS} .fbres .fbr small{grid-column:1/-1}
+}
+@media ${MQ} and (max-height:1000px){
+ ${RS} .res-hd{padding:6px 12px 4px;margin-bottom:8px}
+ ${RS} .res-hd .showname{margin:4px 0 0}
+ ${RS} .score{margin:0 0 10px}
+ ${RS} .score>div:not(.rsmid){padding:4px 6px}
+ ${RS} .score>div:not(.rsmid) .stars{font-size:30px}
+ ${RS} .rsmid{padding:4px 6px;gap:4px 16px}
+ ${RS} .rsmid .winban{font-size:24px;padding:5px 22px 3px}
+ ${RS} .rseg{padding-top:7px;padding-bottom:7px}
+ ${RS} .rseg .whyd{margin-top:2px}
+ ${RS} .fbres .fbr{padding:3px 0}
+ ${RS} .fbres .fbr small{line-height:1.3}
+ ${RS} .res-hd .showname{font-size:32px}
+ ${RS} .score>div:not(.rsmid) .stars{font-size:26px}
+ ${RS} .xrfh{padding-top:8px;padding-bottom:4px}
+ ${RS} .xrav.xrm{width:60px;height:60px}
+ ${RS} .xrq{padding-top:6px;padding-bottom:6px}
+ ${RS} .rseg .note{margin-top:2px}
+}`;
+const st6=document.createElement('style');st6.id='deskcss6';st6.textContent=css6;document.head.appendChild(st6);
+function rsCols(){if(!desk())return;const sb=document.querySelector('#modal .sbody');if(!sb||sb.querySelector(':scope>.rscols'))return;
+ const sc=sb.querySelector(':scope>.score');if(!sc||!sb.querySelector(':scope>.res-hd')||!sb.querySelector(':scope>.fbres'))return;
+ const kids=[...sb.children],first=kids.findIndex(e=>e.matches('.card,details.card'));if(first<0)return;
+ const W=document.createElement('div');W.className='rscols';const col=[0,1,2].map(i=>{const d=document.createElement('div');d.className='rsc'+i;W.appendChild(d);return d});
+ sb.insertBefore(W,kids[first]);
+ kids.slice(first).forEach(e=>col[e.matches('.card.mine,.card.theirs')?0:e.matches('.card:has(.xrf),.btn')?2:1].appendChild(e));
+ const m=document.createElement('div');m.className='rsmid';sc.children[0].after(m);
+ ['.winban','.rsum','.center'].forEach(q=>{const e=sb.querySelector(':scope>'+q);if(e)m.appendChild(e)})}
+if(typeof showResults==='function')hookStep('showResults','desk.js',{after(){try{rsCols()}catch(e){}}});
 /* the reveal says "click" on a computer: its hints were written for a phone ("Tap for segment 2", "Tap anywhere to advance") */
 function clickWords(){const m=document.getElementById('modal');if(!m||!desk()||!document.getElementById('srv'))return;
  const tw=document.createTreeWalker(m,NodeFilter.SHOW_TEXT);let t;
