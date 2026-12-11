@@ -442,7 +442,7 @@ function slotHtml(i){const c=card(),sl=c[i];if(xoV(sl))return xoHtml(i);let act=
    (desk.js lays it out). The head stays first in .tcin, so the left column gets the rest of it. */
 function dkRow(){return typeof deskOn==='function'&&deskOn()}
 function dkSlot(sum,mat,many,fld,pl,mods,pt){sum=String(sum||'').replace('</b> · ','</b>');/* a promo shows its type and what it does on the right */if(pt){mods='';pl=`<div class="dkpt"><b>${esc(pt.n)}</b><span>${esc(pt.s)}</span></div>`}
- return `${sum||mods?`<div class="dka">${sum}${mods?`<div class="tcmods">${mods}</div>`:''}</div>`:''}${mat?`<div class="tcmat${many?' many':''}${fld?' fld':''}">${mat}</div>`:''}${pl?`<div class="dkc">${pl}</div>`:''}`}
+ return `${sum||mods?`<div class="dka">${sum}${mods?`<div class="tcmods">${mods}${/class="tcm q"/.test(mods)?'<span class="dkopt" aria-hidden="true">Options</span>':''}</div>`:''}</div>`:''}${mat?`<div class="tcmat${many?' many':''}${fld?' fld':''}">${mat}</div>`:''}${pl?`<div class="dkc">${pl}</div>`:''}`}
 /* the pick sheet (v280): tap a space on the table and the best cards for it slide up; tap one to place it */
 function sheetTitle(i,m,tg){const sl=card()[i];const promo=sl.k==='promo';const L=slotLab(i);
  if(sl.k==='xo')return [L,(tg&&tg.t)==='b'?`${m.a&&W_(m.a)?ln(W_(m.a)):'Yours'} vs… (from ${nameOf('ai')})`:'Your wrestler'];
