@@ -1532,7 +1532,7 @@ window.arcCast=function(id,k,sel){const A=aW(id);const card=arcOffer(id).find(x=
 window.arcOpen=arcOpen;
 /* the Arcs tab */
 /* the Arcs tab: Active (what's running) and Potential (who has a story ready), each led by the wrestler's card */
-let ARC_TABV='act';window.arcTabV=function(v){ARC_TABV=v;render()};
+let ARC_TABV='';window.arcTabV=function(v){ARC_TABV=v;render()};
 const aMini=(id,sm)=>{const w=aW(id);return w&&typeof tcCard==='function'?`<span class="acard${sm===2?' xs':sm?' sm':''}">${tcCard(w,{noWear:true,nofg:!!sm})}${sm===1?`<i>${esc(w.name)}</i>`:''}</span>`:''};
 function arcActHtml(a){const D=aD(a);const A=aW(a.a);const pay=a.stage==='pay';const cast=[a.b,a.c].filter(id=>id&&aW(id));
  return `<button class="aact" onclick="arcOpen('${a.a}')"><div class="acol">${aMini(a.a)}${cast.length?`<div class="awith${cast.length>1?' two':''}"><small>with</small>${cast.map(id=>aMini(id,1)).join('')}</div>`:''}</div>
@@ -1544,7 +1544,9 @@ window.arcsView=function(){const l=arcList().filter(a=>aMine(a.a)&&!a.done);cons
  const open=ARC_SLOTS-l.length;
  const busy=id=>arcList().concat(arcHeld()).some(a=>!a.done&&(a.a===id||a.b===id||a.c===id));
  const ready=ownList('p').filter(w=>!w.retd&&!busy(w.id)&&(!arcCanStart(w.id)||aFull())).map(w=>({w,o:arcOffer(w.id)})).filter(x=>x.o.length).sort((x,y)=>y.w.pop-x.w.pop);
- const v=ARC_TABV==='pot'?'pot':'act';
+ /* with nothing running, the tab opens on Potential (until you pick a view yourself) */
+ const v=ARC_TABV?(ARC_TABV==='pot'?'pot':'act'):(!l.length&&open>0&&ready.length?'pot':'act');
+ const why=l.length?'':`<div class="card arcwhy"><b>Arcs build wrestlers up.</b> <span class="muted">Book a few stops on TV, then the payoff: popularity, fans and a lasting change (a turn, a trait, a new team). ${open} slot${open>1?'s':''} open.</span></div>`;
  const seg=`<div class="aseg"><button class="${v==='act'?'on':''}" onclick="arcTabV('act')">Active <b>${l.length}/${ARC_SLOTS}</b></button><button class="${v==='pot'?'on':''}" onclick="arcTabV('pot')">Potential <b>${ready.length}</b></button></div>`;
  const news_=(S.arcNews||[]).filter(n=>AW()-n.w<=1);
  let body;
@@ -1559,7 +1561,7 @@ window.arcsView=function(){const l=arcList().filter(a=>aMine(a.a)&&!a.done);cons
   body=(ready.length?`<div class="card">${arcRecHtml(ready)}</div>`:'')+`<div class="card arcsav">
   ${ready.length?arcPotGroups(ready):'<div class="muted">No story fits anyone right now. New arcs come after the next PPV.</div>'}</div>`+more;
  }
- return head+seg+body};
+ return head+seg+why+body};
 /* v435: Potential, by arc. Each arc once, with the wrestlers who could run it as small cards; tap it to see each one's story */
 let ARC_POTK=null;window.arcPotK=function(k){ARC_POTK=ARC_POTK===k?null:k;render()};
 const AGP={they:['he','she','your wrestler','he or she'],them:['him','her','them'],their:['his','her','their'],theirs:['his','hers','theirs'],themself:['himself','herself','themself'],themselves:['himself','herself','themselves'],"they're":["he's","she's","they're"],"they've":["he's","she's","they've"],"they'll":["he'll","she'll","they'll"],"they'd":["he'd","she'd","they'd"]};

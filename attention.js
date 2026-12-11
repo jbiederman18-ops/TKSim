@@ -358,7 +358,10 @@ function chantRow(where){if(typeof weekTick==='function'&&(!S.chant||!S.chant.p|
 function mandRow(){const md=S.mand&&S.mand.p;if(!md||typeof MANDS==='undefined'||!MANDS[md.k])return '';
  /* a mandate the executive hasn't presented at the office door yet stays his to announce */
  if(typeof mandDue==='function'&&mandDue())return '';const M=MANDS[md.k],left=md.due-S.week;
- if(md.done)return `<div class="mdh"><div class="chk">📺 Network mandate</div><div class="mdq">${M.i} ${esc(M.n)}</div><div class="mdd ${md.done==='ok'?'good':'bad'}">${md.done==='ok'?`✅ Delivered · +${money(md.cash)}, +${fmtFans(md.fans)} fans`:`❌ Missed · −${fmtFans(MAND_MISS)} fans`}</div></div>`;
+ if(md.done)return `<div class="mdh mds"><div class="chk">📺 Network mandate</div><div class="mdq">${M.i} ${esc(M.n)}</div><div class="mdd ${md.done==='ok'?'good':'bad'}">${md.done==='ok'?`✅ Delivered · +${money(md.cash)}, +${fmtFans(md.fans)} fans`:`❌ Missed · −${fmtFans(MAND_MISS)} fans`}</div></div>`;
+ /* on track: one line; the full banner only while it still needs something from tonight's card */
+ const lv=typeof mandLive==='function'?mandLive(md):null;const wl=left<=0?'Due tonight':`${left} week${left>1?'s':''} left`;
+ if(lv&&lv.s==='y')return `<div class="mdh mds"><div class="chk">📺 Network mandate · ${wl}</div><div class="mdq">${M.i} ${esc(M.n)}</div><div class="mdd good">✅ On track${lv.t?` · ${esc(lv.t)}`:''} · +${money(md.cash)}, +${fmtFans(md.fans)} fans</div></div>`;
  return `<div class="mdh"><div class="chk">📺 Network mandate · ${left<=0?'Due tonight':`${left} week${left>1?'s':''} left`}</div><div class="mdq">${M.i} ${esc(M.n)}</div><div class="mdd">+${money(md.cash)} and +${fmtFans(md.fans)} fans · miss it: −${fmtFans(MAND_MISS)} fans</div>${typeof liveLine==='function'?liveLine(mandLive(md),'This card'):''}</div>`}
 window.mandHero=function(where){if(!S||S.phase!=='season'||typeof mpLockedQuiet==='function'&&mpLockedQuiet())return '';
  const m=mandRow(),c=chantRow(where);if(!m&&!c)return '';
@@ -415,6 +418,7 @@ window.weekPanel=function(){if(!S||S.phase!=='season'||typeof mpLockedQuiet==='f
 .chanth .chk{font:800 12px 'BC',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold2)}
 .chanth .chq{font:900 italic 30px/1.05 'BC',sans-serif;text-transform:uppercase;margin:4px 0 10px;overflow-wrap:anywhere}
 .chanth .mdq{font:900 italic 26px/1.05 'BC',sans-serif;text-transform:uppercase;margin:4px 0 6px;overflow-wrap:anywhere}
+.chanth .mdh.mds .mdq{font-family:inherit;font-style:normal;font-weight:700;font-size:15px;line-height:1.3;text-transform:none;margin:3px 0 2px}.chanth .mdh.mds .mdd{font-weight:600;font-size:12.5px}.chanth.hasm:not(.hasc):has(.mds){border-left-width:3px;background:var(--card,#17181d)}
 .chanth .mdd{color:var(--mut);font-size:13px}.chanth .mdd.good{color:var(--good);font-weight:700}.chanth .mdd.bad{color:var(--bad,#e5484d);font-weight:700}.chanth .mdh .glive{margin-top:6px}
 .chanth.hasm .chsub{margin-top:12px;padding-top:10px;border-top:1px solid rgba(242,193,78,.28)}.chanth.hasm .chsub .chq{font-size:22px;margin:2px 0 8px}
 .chanth .chr{display:flex;gap:12px;align-items:center}
