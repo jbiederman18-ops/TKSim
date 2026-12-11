@@ -378,6 +378,59 @@ const css4=`@media ${MQ}{
  ${RH} .sr-ctl .muted{display:none}
 }`;
 const st4=document.createElement('style');st4.id='deskcss4';st4.textContent=css4;document.head.appendChild(st4);
+/* the results (v692): a scoreboard across the top (both shows' posters, folded to their fans), the verdict and the season
+   race under it, then three columns: how the crowds took your show, X Redditino's timeline, and the best of the night with
+   the ratings and the buttons. Only when the crowds are up (two shows, solo); league nights keep the phone's column. */
+const F='body:not(.tv) #srv:not(.srtv):has(.mcwrap.fold)',FG=F+' #tw-foot:has(>.srcrowd)',FW=F+' .mcwrap.fold';
+const css5=`@media ${MQ}{
+ html body:not(.tv) #modal:has(#srv) #srv:not(.srtv):has(.mcwrap.fold){max-width:1780px}
+ ${F} .sr-title{display:none}
+ ${FW}{max-width:1200px;column-gap:28px}
+ ${FW} .mch{padding:20px 12px 14px}
+ ${FW} .mclogo{font-size:46px}
+ ${FW} .mcsub{font-size:12px;margin-top:6px}
+ ${FW} .mcft{padding:14px 0 16px}
+ ${FW} .mcfl{font-size:13px}
+ ${FW} .mcft b{font-size:64px}
+ ${FW} .mchint{font-size:12px;margin:10px 0 0;width:100%;text-align:center}
+ ${F} #tw-rd:empty{display:none}
+ ${FG}{max-width:1700px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,.85fr);grid-template-rows:auto auto auto auto 1fr;column-gap:28px;align-items:start}
+ ${FG}>.winban{grid-column:1/-1;grid-row:1;font-size:38px;padding:10px 40px 8px;margin:0 auto 8px}
+ ${FG}>.srseason{grid-column:1/-1;grid-row:2;margin:0 auto 18px}
+ ${FG}>.srseason>b{font-size:24px}
+ ${FG}>.srcrowd{grid-column:1/3;grid-row:3/6;max-width:none;width:auto;margin:0;padding:14px 18px 12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:28px;align-content:start;align-items:start}
+ ${FG}>.srcrowd>:not(.xrf){grid-column:1}
+ ${FG}>.srcrowd>.xrf{grid-column:2;grid-row:1/span 40;margin:0}
+ ${FG} .srcr2{padding:9px 0}
+ ${FG} .srcr2 .fgw b{font-size:20px}
+ ${FG} .srcr2 .fgw i{font-size:15px}
+ ${FG} .srcr2 em{font-size:18px}
+ ${FG} .srcr2 .srwy{font-size:15px}
+ ${FG} .srcr2.hd .srch{font-size:13px}
+ ${FG} .srcr2.tot span,${FG} .srcr2.tot b{font-size:20px}
+ ${FG}>.sr-motn{grid-column:3;grid-row:3;margin:0;padding:22px 18px 20px;background:#0f0f12;border-top:2px solid var(--gold);gap:8px}
+ ${FG}>.sr-motn span{font-size:13px}
+ ${FG}>.sr-motn b{font:800 italic 28px/1.1 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;white-space:normal;text-align:center}
+ ${FG}>.sr-motn .tws{font-size:30px}
+ ${FG}>.srx{grid-column:3;grid-row:4;font-size:14px;padding:14px 0 0}
+ ${FG}>.sr-btns{grid-column:3;grid-row:5;grid-template-columns:1fr;margin-top:18px}
+ ${FG}>.sr-btns .btn{padding:16px 8px;font-size:19px}
+}
+@media ${MQ} and (max-height:1000px){
+ ${FW} .mch{padding:10px 12px 8px}
+ ${FW} .mclogo{font-size:34px}
+ ${FW} .mcft{padding:8px 0 10px}
+ ${FW} .mcft b{font-size:46px}
+ ${FW} .mchint{margin-top:6px}
+ ${FG}>.winban{font-size:30px;padding:7px 32px 5px}
+ ${FG}>.srseason{margin-bottom:12px}
+ ${FG}>.srseason>b{font-size:20px}
+ ${FG} .srcr2{padding:6px 0}
+ ${FG} .xrfh{padding-top:8px;padding-bottom:4px}
+ ${FG} .xrav.xrm{width:64px;height:64px}
+ ${FG} .xrq{padding-top:7px;padding-bottom:7px}
+}`;
+const st5=document.createElement('style');st5.id='deskcss5';st5.textContent=css5;document.head.appendChild(st5);
 /* the reveal says "click" on a computer: its hints were written for a phone ("Tap for segment 2", "Tap anywhere to advance") */
 function clickWords(){const m=document.getElementById('modal');if(!m||!desk()||!document.getElementById('srv'))return;
  const tw=document.createTreeWalker(m,NodeFilter.SHOW_TEXT);let t;
