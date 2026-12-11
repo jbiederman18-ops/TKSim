@@ -467,7 +467,9 @@ async function partyWake(){try{if(TV&&'wakeLock' in navigator&&document.visibili
 /* resume the TV after a reload, and open the join form from a ?join=CODE link */
 function tvBoot(){const q=new URLSearchParams(location.search).get('join');
  const c=LS.get(TV_KEY);if(c&&/^[A-Z0-9]{6}$/.test(c)){if(typeof LMP!=='undefined')LMP=null;S=null;TV={code:c,unsub:null,rev:0,seen:null,reveal:null,status:'connecting'};return true}
- if(q){history.replaceState(null,'',location.pathname);setTimeout(()=>{if(typeof mpJoinForm==='function'){mpJoinForm();const i=$('#mpCode');if(i)i.value=q.toUpperCase().slice(0,6)}},300)}
+ if(q){history.replaceState(null,'',location.pathname);const c=q.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+  /* a league this device already plays opens straight away; anyone else gets the join form with the code filled in */
+  setTimeout(()=>{if(typeof mpGames==='function'&&mpGames().some(g=>g.code===c)){if(!(LMP&&LMP.code===c))mpOpen(c)}else if(typeof mpJoinForm==='function')mpJoinForm(c)},300)}
  return false}
 
 function tvRefresh(){if(!TV)return;const R=TV.reveal;if(R&&document.getElementById('rv')&&R.built===R.key+':'+R.pi)return;render()}

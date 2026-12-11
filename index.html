@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v695';
+const APP_VERSION='v696';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -3855,32 +3855,36 @@ function mpHostForm(){if(!mpAvail())return mpNeedSetup();openModal(`<div class="
  <p class="muted tiny">With 3 or 4 GMs every show competes each week, ranked 1st to last. The size is fixed once the league starts.</p>
  ${typeof ROSTERS!=='undefined'?`<label>Roster</label><div class="chips" id="mpRos">${Object.entries(ROSTERS).map(([k,[n]])=>`<button class="chip ${SROS===k?'on':''}" data-k="${k}" onclick="SROS='${k}';document.querySelectorAll('#mpRos .chip').forEach(c=>c.classList.toggle('on',c.dataset.k==='${k}'));document.getElementById('mpRosD').textContent=ROSTERS['${k}'][1]">${esc(n)}</button>`).join('')}</div><p class="muted tiny" id="mpRosD">${esc(ROSTERS[SROS][1])}</p>`:''}
  <button class="btn mt" id="mpGo" onclick="mpHost()">Create league</button><button class="btn ghost" onclick="closeModal()">Cancel</button>`)}
-async function mpHost(){const name=($('#mpName').value||'').trim()||'You';LS.set('tksim_name',name);const show=cleanShow($('#mpShow').value,0);if($('#mpShow').value.trim())LS.set('tksim_show',show);const b=$('#mpGo');b.disabled=true;b.textContent='Creating…';const n=MPN;
+async function mpHost(){const name=($('#mpName').value||'').trim();if(!name){$('#mpName').focus();return toast('Add your GM name — it\'s what the other GMs see.')}LS.set('tksim_name',name);const show=cleanShow($('#mpShow').value,0);if($('#mpShow').value.trim())LS.set('tksim_show',show);const b=$('#mpGo');b.disabled=true;b.textContent='Creating…';const n=MPN;
  try{if(S&&!ON())saveLocal();const code=newCode(6),key=newCode(8);
   LMP={code,me:'s0',key};MP_HOLD=true;newGame(name,'','normal',{n},{as:typeof SROS!=='undefined'&&SROS==='as'});S.online.show.p=show;const look=BRSEL||brDefault();LS.set('tksim_brand',look);S.online.brand={p:look};
   const names={s0:name},shows={s0:show},brands={s0:look};S.online.rev=1;const st0=JSON.stringify(canonState());await TKO.create(code,{n,names,shows,brands,turn:canonKey(S.online.turn),rev:1,state:st0,msg:'',week:1,season:1,phase:S.phase,appUrl:location.href.split(/[?#]/)[0]},key);
   MP_HOLD=false;S.online.rev=1;mpSetBase(1,st0);saveLocal();LS.set('tksim_active',JSON.stringify(LMP));mpRemember();tab='home';ANIM=true;render();mpConnect();mpInvite(true)}
  catch(e){console.warn(e);MP_HOLD=false;LMP=null;S=load();b.disabled=false;b.textContent='Create league';toast(navigator.onLine?"Couldn't create the league — check your Firebase setup.":'You need a connection to create a league.')}}
-function mpJoinForm(){if(!mpAvail())return mpNeedSetup();openModal(`<div class="h mhd">Join a league</div><p class="muted">Enter the 6-letter code your friend sent you. Moving your own seat to a new device? Enter your seat code (it has a dash) instead.</p>
+function mpJoinForm(code){if(!mpAvail())return mpNeedSetup();code=code?mpCodeIn(code):'';openModal(`<div class="h mhd">Join a league</div><p class="muted">${code?`You're joining league <b>${esc(code)}</b>. Add your name and pick your show, then tap Join.`:'Enter the code your friend sent you.'}</p>
+ <label>League code</label><input id="mpCode" maxlength="80" autocapitalize="characters" value="${esc(code)}" placeholder="ABC123" style="text-transform:uppercase;letter-spacing:3px">
  <label>Your GM name</label><input id="mpName" maxlength="24" value="${esc(LS.get('tksim_name')||(S&&!ON()?S.gm:''))}" placeholder="Your name">
  <label>Your show's name</label><input id="mpShow" maxlength="24" value="${esc(LS.get('tksim_show')||'')}" placeholder="e.g. Monday Mayhem">
- <p class="muted tiny" style="margin-top:-4px">Only used when you take a new seat — leave it blank for a classic name.</p>
+ <p class="muted tiny" style="margin-top:-4px">Leave it blank for a classic show name.</p>
  ${brPick({input:'mpShow',name:LS.get('tksim_show')})}
- <label>League code</label><input id="mpCode" maxlength="20" autocapitalize="characters" placeholder="ABC123" style="text-transform:uppercase;letter-spacing:3px">
- <button class="btn mt" id="mpGo" onclick="mpJoin()">Join</button><button class="btn ghost" onclick="closeModal()">Cancel</button>`)}
-async function mpJoin(){const name=($('#mpName').value||'').trim()||'Friend';LS.set('tksim_name',name);const showIn=($('#mpShow').value||'').trim();if(showIn)LS.set('tksim_show',cleanShow(showIn));const raw=($('#mpCode').value||'').trim().toUpperCase().replace(/\s+/g,'');
- const [code,claim]=raw.split('-');if(!/^[A-Z0-9]{6}$/.test(code||''))return toast('Codes look like ABC123.');const b=$('#mpGo');b.disabled=true;b.textContent='Joining…';
- try{const key=claim||newCode(8);const r=claim?await TKO.claim(code,claim):await TKO.join(code,name,key,showIn?cleanShow(showIn):'');
+ <button class="btn mt" id="mpGo" onclick="mpJoin()">Join</button><button class="btn ghost" onclick="closeModal()">Cancel</button>`);if(code&&!$('#mpName').value)setTimeout(()=>{const i=$('#mpName');if(i)i.focus()},350)}
+/* what the player typed or pasted: a code, a seat code, an invite link (?join=CODE) or the whole invite message */
+function mpCodeIn(t){t=String(t||'').toUpperCase();const m=t.match(/[?&]JOIN=([A-Z0-9]{6})\b/)||t.match(/\bCODE:?\s*([A-Z0-9]{6}(?:-[A-Z0-9]{6,12})?)\b/);return m?m[1]:t.trim().replace(/\s+/g,'')}
+async function mpJoin(){const raw=mpCodeIn($('#mpCode').value);
+ const [code,claim]=raw.split('-');if(!/^[A-Z0-9]{6}$/.test(code||'')){$('#mpCode').focus();return toast('League codes are 6 letters and numbers, like ABC123.')}
+ const name=($('#mpName').value||'').trim();if(!name&&!claim){$('#mpName').focus();return toast('Add your GM name — it\'s what the other GMs see.')}if(name)LS.set('tksim_name',name);const showIn=($('#mpShow').value||'').trim();if(showIn)LS.set('tksim_show',cleanShow(showIn));const b=$('#mpGo');b.disabled=true;b.textContent='Joining…';
+ try{const key=claim||newCode(8);const r=claim?await TKO.claim(code,claim):await TKO.join(code,name||'Friend',key,showIn?cleanShow(showIn):'');
   if(S&&!ON())saveLocal();const old=mpGames().find(x=>x.code===code);LMP={code,me:r.seat,key:claim||r.key||(old&&old.key)||key};mpLoad(r.data.state,r.data.names,r.data.shows,r.data.rev,r.data.brands);
   /* a new seat brings its look; one another GM already wears goes to the first look still free */
-  let lookMsg='';if(!claim){const tk=brTaken(r.data.brands,r.seat);let look=BRSEL||brDefault(tk);if(tk.includes(look)){look=brDefault(tk.concat(look));lookMsg=` ${BRANDS[BRSEL].n} was taken, so you wear ${BRANDS[look].n} — change it under Rename.`}
+  let lookMsg='';if(!claim){const tk=brTaken(r.data.brands,r.seat);let look=BRSEL||brDefault(tk);if(tk.includes(look)){look=brDefault(tk.concat(look));lookMsg=` Another GM wears ${BRANDS[BRSEL].n}, so your show wears ${BRANDS[look].n} — change it with Show & look in the Office.`}
    LS.set('tksim_brand',BRSEL||look);S.online.brand=S.online.brand||{};S.online.brand.p=look;TKO.push(code,{['brands.'+r.seat]:look}).catch(e=>console.warn(e))}
   saveLocal();LS.set('tksim_active',JSON.stringify(LMP));mpRemember();closeModal();tab='home';ANIM=true;render();mpConnect();
-  toast(r.seat==='s0'?'Welcome back, commissioner.':`You're in! You book ${showNames().p}.${lookMsg}`);if(!claim&&mpAvail()&&TKO.canAlert())setTimeout(()=>mpAlertsPrompt(),600)}
+  toast(r.seat==='s0'?'Welcome back, commissioner.':claim?`Welcome back! You book ${showNames().p}.`:`You're in! You book ${showNames().p}.${lookMsg}`);if(!claim&&mpAvail()&&TKO.canAlert())setTimeout(()=>mpAlertsPrompt(),600)}
  catch(e){console.warn(e);b.disabled=false;b.textContent='Join';const m=String(e&&e.message||e);toast(m.includes('nogame')?'No league with that code.':m.includes('full')?'That league is full.':m.includes('badkey')?"That seat code doesn't match.":navigator.onLine?"Couldn't join — double-check the code.":'You need a connection to join.')}}
-function mpInviteText(){return `Join my TKSim league! Open ${location.href.split(/[?#]/)[0]} (add it to your home screen), tap "Join a league" and enter code ${LMP.code}.`}
-function mpInvite(first){const open=nSeats()-joinedCount();openModal(`<div class="h mhd">${first?'League created!':'Invite GMs'}</div><p>Send ${nSeats()>2?'your friends':'your friend'} this code. They open the game, tap <b>Join a league</b>, and enter it.${open>0?` <b>${open}</b> seat${open>1?'s':''} open.`:' The league is full.'}</p><div class="mpcode">${LMP.code}</div>
- <button class="btn" onclick="mpShare()">Share invite</button>${first&&TKO.canAlert()?`<button class="btn sec" onclick="mpAlerts()">🔔 Turn on turn alerts</button>`:''}<button class="btn ghost" onclick="closeModal()">${first?'Start creating wrestlers':'Done'}</button>`)}
+function mpJoinUrl(){return location.href.split(/[?#]/)[0]+'?join='+LMP.code}
+function mpInviteText(){return `Join my TKSim league! Tap to join: ${mpJoinUrl()} — or open the game, tap Join a league and enter code ${LMP.code}.`}
+function mpInvite(first){const open=nSeats()-joinedCount();openModal(`<div class="h mhd">${first?'League created!':'Invite GMs'}</div><p>Share the invite with ${nSeats()>2?'your friends':'your friend'}: its link opens the game with this code filled in. They can also tap <b>Join a league</b> and enter it.${open>0?` <b>${open}</b> seat${open>1?'s':''} open.`:' The league is full.'}</p><div class="mpcode">${LMP.code}</div>
+ <button class="btn" onclick="mpShare()">Share invite</button>${first&&TKO.canAlert()?`<button class="btn sec" onclick="mpAlerts()">🔔 Turn on turn alerts</button>`:''}<button class="btn ghost" onclick="closeModal()">${first?'Go to the draft':'Done'}</button>`)}
 async function mpShare(){const t=mpInviteText();try{if(navigator.share){await navigator.share({text:t});return}}catch(e){return}try{await navigator.clipboard.writeText(t);toast('Invite copied — paste it in a text.')}catch(e){toast('Code: '+LMP.code)}}
 function mpAlertsPrompt(){openModal(`<div class="h mhd">Get a ping on your turn?</div><p>Turn alerts send a notification when it's your move.</p>${/iphone|ipad/i.test(navigator.userAgent)&&!navigator.standalone?'<p class="muted">On iPhone, add the game to your Home Screen first (Share → Add to Home Screen), then turn alerts on from there.</p>':''}<button class="btn" onclick="mpAlerts()">🔔 Turn on turn alerts</button><button class="btn ghost" onclick="closeModal()">Not now</button>`)}
 async function mpAlerts(){if(!mpAvail())return mpNeedSetup();
