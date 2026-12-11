@@ -85,13 +85,6 @@ function attnItems(){if(!S||S.phase!=='season')return [];
  const out=[];const sh=curShow();const mine=ownList('p');const c=card();const add=x=>{out.push(x);return x};
 
  /* ---------- before you go live ---------- */
- /* v185: slots that still need booking — go-live won't run until every required slot is filled */
- {const emp=c.map((sl,i)=>sl&&!slotFull(sl)&&!sl.opt&&(sl.k==='match'||sl.k==='promo')?i:-1).filter(i=>i>=0);
-  if(emp.length){const nm=emp.filter(i=>c[i].k==='match').length,np=emp.length-nm;const i0=emp[0];
-   const what=[nm?`${nm} match${nm>1?'es':''}`:'',np?`${np} promo${np>1?'s':''}`:''].filter(Boolean).join(' and ');
-   /* the empty slots themselves are right there on the card, so the row just counts them */
-   add({id:'empty',g:A_MUST,i:'📝',h:`Still to book: ${what}`,d:'',
-    s:['b',''],a:[c[i0].k==='match'?'Book a match':'Book a promo',c[i0].k==='match'?`tcSeg(${i0})`:`tcSeg(${i0})`,1],gate:false,where:null})}}
  if(S.crisis&&typeof CRISES!=='undefined'&&CRISES[S.crisis.k]&&S.w[S.crisis.a]&&S.w[S.crisis.a].own==='p'){const C=CRISES[S.crisis.k];
   add({id:'crisis',g:A_MUST,i:C.i,h:`${C.good?'An opportunity':'A situation'}: ${C.t}`,d:`${S.w[S.crisis.a].name} is involved. It needs a decision before the show.`,s:['b','Waiting on you'],a:['Decide','openCrisis()',1],gate:false,who:[S.crisis.a],where:'🚨 Backstage'})}
 
@@ -274,13 +267,15 @@ function rowHtml(x){return `<div class="atr ${x.s&&x.s[0]==='b'?'bad':''}"><div 
 function attnPanel(){if(!S||S.phase!=='season'||typeof mpLockedQuiet==='function'&&mpLockedQuiet())return '';let l;try{l=attnItems()}catch(e){console.warn(e);return ''}
  if(!OPEN)OPEN={more:false,[A_MUST]:true,[A_CH]:true,[A_MIND]:true,[A_OFF]:true};
  /* on top: only what still blocks a clean go-live. Everything else waits behind one dropdown. */
- const top=l.filter(x=>x.g===A_MUST&&x.s[0]==='b');const rest=l.filter(x=>!top.includes(x));
+ const top=l.filter(x=>x.g===A_MUST&&x.s[0]==='b');
+ /* the card's empty slots show on the Book screen itself; with any left, the panel doesn't call the show ready */
+ const open=((S.card&&S.card.p)||[]).some(sl=>sl&&!slotFull(sl)&&!sl.opt&&(sl.k==='match'||sl.k==='promo'));const rest=l.filter(x=>!top.includes(x));
  const subOf=(g,xs)=>g===A_MUST?'Handled':g===A_CH?`${xs.filter(x=>x.s[0]==='ok').length} of ${xs.length} taken`:g===A_MIND?'Risks on tonight\'s card':'Deadlines that aren\'t on the card';
  const secs=GRP.map(([g,t])=>{const xs=rest.filter(x=>x.g===g);if(!xs.length)return '';
   return `<details class="atg" ${OPEN[g]?'open':''} ontoggle="attnOpen('${g}',this.open)"><summary><span>${t}</span><span class="tiny muted">${subOf(g,xs)}</span></summary><div class="atl">${xs.map(rowHtml).join('')}</div></details>`}).join('');
  const cnt=GRP.map(([g,t])=>{const n=rest.filter(x=>x.g===g).length;return n?`${n} ${g===A_MUST?'handled':g===A_CH?(n>1?'chances':'chance'):g===A_MIND?'to keep in mind':'front office'}`:''}).filter(Boolean).join(' · ');
- return `<div class="card attn"><div class="row sb"><div class="h small" style="margin:0">Needs your attention</div>${top.length?`<span class="tg bad">${top.length} to fix</span>`:'<span class="tg good">Ready</span>'}</div>
- ${top.length?`<div class="atl attop">${top.map(rowHtml).join('')}</div>`:'<div class="muted tiny" style="margin-top:6px">✓ Nothing is blocking tonight\'s show.</div>'}
+ return `<div class="card attn"><div class="row sb"><div class="h small" style="margin:0">Needs your attention</div>${top.length?`<span class="tg bad">${top.length} to fix</span>`:open?'':'<span class="tg good">Ready</span>'}</div>
+ ${top.length?`<div class="atl attop">${top.map(rowHtml).join('')}</div>`:`<div class="muted tiny" style="margin-top:6px">✓ ${open?'Nothing else needs you before the show.':'Nothing is blocking tonight\'s show.'}</div>`}
  ${rest.length?`<details class="atmore" ${OPEN.more?'open':''} ontoggle="attnOpen('more',this.open)"><summary><span>Everything else</span><span class="tiny muted">${cnt}</span></summary>${secs}</details>`:''}
  <div class="tiny muted" style="margin-top:8px"><a href="#" onclick="openBrief();return false" style="color:var(--gold2)">📰 Read this week's news ›</a></div></div>`}
 window.attnPanel=attnPanel;
