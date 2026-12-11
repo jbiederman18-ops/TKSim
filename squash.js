@@ -8,6 +8,7 @@
      • The same wrestler squashing week after week gets less each time: the first squash in a stretch of SQ_WIN weeks is
        full value, then 60%, 30%, then nothing.
      • Backfire: squash someone more popular than the winner and the crowd turns on it — the winner loses ground instead.
+     • v700: a champion can defend their belt in a squash they win, and a run-in can follow one (after the bell: the finish is set).
    Loaded before the main script; everything here only runs once a game is going. */
 'use strict';
 const SQ_WIN=6,SQ_DIM=[1,.6,.3,0],SQ_CAP=2.5;
@@ -35,9 +36,10 @@ function sqRate(m,res,ctx){const u=sqStars(m,ctx&&ctx.preview);const raw=STAR_BA
 function sqCost(L){return {pop:clamp((L.pop-35)*.08,.3,4),mor:L.pop>=70?12:L.pop>=50?7:4}}
 function sqGain(W,L){const base=L&&L.own?1+Math.max(0,L.pop-45)*.05:1.5;return base*sqMult(W.id)}
 /* before the bell: local talent who got signed (or hurt) in the meantime is swapped for another nobody */
-function sqPrep(m,brand,card){if(!isSq(m)||!m.sides)return;m.winner=0;m.fin='clean';m.stip='std';m.title='';delete m.ri;delete m.bo;
+function sqPrep(m,brand,card){if(!isSq(m)||!m.sides)return;m.winner=0;m.fin='clean';m.stip='std';delete m.bo;if(m.ri&&m.ri.k==='cost')m.ri.k='attack';
  const W=S.w[m.sides[0][0]];const lid=m.sides[1][0];const L=lid&&S.w[lid];
- if(m.loc&&(!L||L.inj||(L.own&&L.own!==brand))){const n=sqLocal(W,brand,card,lid);if(n)m.sides[1]=[n.id]}}
+ if(m.loc&&(!L||L.inj||(L.own&&L.own!==brand))){const n=sqLocal(W,brand,card,lid);if(n)m.sides[1]=[n.id]}
+ if(m.title&&!eligibleTitles(m).includes(m.title))m.title=''}
 /* after the match: the winner's push, the loser's cost, and the log that drives diminishing returns */
 function sqAfter(b,m,res,notes){if(!isSq(m)||m.nc)return;const W=S.w[m.sides[0][0]],L=S.w[m.sides[1][0]];if(!W||!L)return;const mine=b==='p'||ON();
  S.sqLog=S.sqLog||{};const k=sqMult(W.id);
