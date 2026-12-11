@@ -358,10 +358,14 @@ if(typeof _op==='function')window.openPitch=openPitch=function(){if(!ON_&&allowe
 /* and the line forms by itself whenever Home or Book is on screen with nothing else open — not only the first time
    the briefing would have popped up (the tour and its offers go first) */
 let AUTO_T=0;
+/* v714: the line opens by itself once a week (the first time Home or Book shows it); after that the strip on Home and
+   Go live bring it up */
+let AUTO_WK='';const autoKey=()=>`${S&&S.week}|${S&&S.gm||''}|${S&&S.rival||''}|${S&&S.season||''}`;
+window.autoLineDue=()=>AUTO_WK!==autoKey();
 /* v662: never on the back of a redraw a league update caused (party night redraws every phone as the others save) */
 function autoLine(){if(ON_||AUTO_T||!allowed()||typeof RENDER_BG!=='undefined'&&RENDER_BG)return;if(typeof tab==='undefined'||(tab!=='home'&&tab!=='book'))return;
  if(typeof TUT!=='undefined'&&TUT||typeof TUT_OFFER!=='undefined'&&TUT_OFFER)return;if(typeof ME!=='undefined'&&ME||typeof PS!=='undefined'&&PS||typeof LQ!=='undefined'&&LQ)return;
- AUTO_T=setTimeout(()=>{AUTO_T=0;const m=document.getElementById('modal');if(ON_||!m||!m.classList.contains('hidden')||!allowed())return;if(typeof TUT!=='undefined'&&TUT||typeof TUT_OFFER!=='undefined'&&TUT_OFFER)return;if(inboxList().length)openInbox();else tourPrompt()},450)}
+ AUTO_T=setTimeout(()=>{AUTO_T=0;const m=document.getElementById('modal');if(ON_||!m||!m.classList.contains('hidden')||!allowed())return;if(typeof TUT!=='undefined'&&TUT||typeof TUT_OFFER!=='undefined'&&TUT_OFFER)return;if(inboxList().length){if(AUTO_WK===autoKey())return;AUTO_WK=autoKey();openInbox()}else tourPrompt()},450)}
 hookStep('render','office line: auto-open',{after(){try{autoLine()}catch(e){}}});
 if(typeof _ob==='function')window.openBrief=openBrief=function(){if(allowed()&&inboxList().length){openInbox();return}if(ON_){ON_=false;N0=0}return _ob.apply(this,arguments)};
 hookStep('closeModal','inbox.js',{around(_cm,...args){const r=_cm.apply(this,args);
@@ -382,7 +386,7 @@ if(typeof goLive==='function'){hookStep('goLive','inbox.js',{around(g0,...args){
  ASK_PEND=null;try{if(!(typeof LIVE!=='undefined'&&LIVE)&&allowed())ASK_PEND=askSnap()}catch(e){}
  return g0.apply(this,args)}})}
 if(typeof finishLive==='function'){hookStep('finishLive','inbox.js',{before(ctx){try{if(ASK_PEND&&typeof LIVE!=='undefined'&&LIVE)askSettle(ASK_PEND)}catch(e){console.warn('asks',e)}ASK_PEND=null;}})}
-if(typeof go==='function'){hookStep('go','inbox.js',{after(ctx,r,t){if(t==='book'&&allowed()){setTimeout(()=>{const m=document.getElementById('modal');if(m&&m.classList.contains('hidden')&&inboxList().length)openInbox()},120)}return r}})}
+if(typeof go==='function'){hookStep('go','inbox.js',{after(ctx,r,t){if(t==='book'&&allowed()){setTimeout(()=>{const m=document.getElementById('modal');if(m&&m.classList.contains('hidden')&&inboxList().length&&AUTO_WK!==autoKey()){AUTO_WK=autoKey();openInbox()}},120)}return r}})}
 /* a strip on Home in case anything is still waiting */
 window.inboxStrip=function(){let n=0;try{n=inboxList().length}catch(e){}if(!n)return '';
  return `<button class="card bstrip hot" onclick="openInbox()"><span class="bsn">${n}</span><span class="bst"><b>🚪 There's a line outside your office</b><span>${n===1?'One person is':n+' people are'} waiting for an answer before the week starts</span></span><span class="bsc">›</span></button>`};
