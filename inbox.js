@@ -55,7 +55,7 @@ function voiceFor(k,row){
  return null}
 const KIND={callup:['📣','Ready for the call-up'],rein:['🎭','Wants a reinvention'],tamp:['🕵️','A word about another offer'],med:['🚑','The trainer, with an update'],trade:['🔁','The rival on the line'],cd:['⏳','The countdown debut, at your door'],oc:['📝','Your open challenger is back'],tape:['📼','A tape on your desk']};
 /* who's standing in line for each one */
-function whoOf(x){if(x.k==='ahold'||x.k==='aback')return x.id;if(x.k==='ask')return x.a.who;if(x.k==='agent')return x.w.id;if(x.k==='crisis')return S.crisis&&S.crisis.a;if(x.k==='pitch')return S.pitch&&S.pitch.a;if(x.k==='tape')return '📼';if(x.k==='net'||x.k==='mand')return NET_WHO;if(x.k==='fg'){const f=fgVisit();return f?f.F.id:'?'}if(x.k==='fgd'){const f=fgDrift();return f?f.A.id:'?'}if(x.k==='tr'){const w=trVisit();return w?w.id:'?'}if(x.k==='trade')return '📞';const v=voiceFor(x.k,x.row);return v?v[0]:'?'}
+function whoOf(x){if(x.k==='ahold'||x.k==='aback')return x.id;if(x.k==='ask')return x.a.who;if(x.k==='agent')return x.w.id;if(x.k==='crisis')return S.crisis&&S.crisis.a;if(x.k==='pitch')return S.pitch&&S.pitch.a;if(x.k==='tape')return '📼';if(x.k==='net'||x.k==='mand')return NET_WHO;if(x.k==='fg'){const f=fgVisit();return f?f.F.id:'?'}if(x.k==='fgd'){const f=fgDrift();return f?f.A.id:'?'}if(x.k==='tr'){const w=trVisit();return w?w.id:'?'}if(x.k==='trade')return '📞';if(x.k==='tsug'){const t=tsVisit();return t?tsVisitLead(t):'?'}const v=voiceFor(x.k,x.row);return v?v[0]:'?'}
 /* ---- what's waiting ---- */
 function inboxList(){if(!allowed())return [];const out=[];
  if(S.crisis&&S.w[S.crisis.a]&&S.w[S.crisis.a].own==='p'&&typeof CRISES!=='undefined'&&CRISES[S.crisis.k])out.push({k:'crisis',open:()=>_oc()});
@@ -66,6 +66,7 @@ function inboxList(){if(!allowed())return [];const out=[];
  try{if(typeof fgVisit==='function'&&fgVisit())out.push({k:'fg',open:()=>window.openFg()})}catch(e){console.warn('inbox friends',e)}
  try{if(typeof fgDrift==='function'&&fgDrift())out.push({k:'fgd',open:openFgd})}catch(e){console.warn('inbox drift',e)}
  try{if(typeof trVisit==='function'&&trVisit())out.push({k:'tr',open:openTr})}catch(e){console.warn('inbox traits',e)}
+ try{if(typeof tsVisit==='function'&&tsVisit())out.push({k:'tsug',open:()=>window.openTsVisit()})}catch(e){console.warn('inbox teams',e)}
  try{agentList().forEach(w=>out.push({k:'agent',w,open:()=>openAgent(w.id)}))}catch(e){console.warn('inbox agents',e)}
  try{askList().forEach(a=>out.push({k:'ask',a,open:()=>openAsk(a.id)}))}catch(e){console.warn('inbox asks',e)}
  let secs=[];try{secs=B0?B0():[]}catch(e){console.warn('inbox',e)}
@@ -328,6 +329,7 @@ function describe(x){const nm=id=>S.w[id]?S.w[id].name:'';
  if(x.k==='fg'){const f=fgVisit();return {k:'fg',kick:'🤝 About a friend',head:`${f.F.name} is looking ${f.v.d<0?'upset':'grateful'}`,w:f.F.id,pic2:f.A.id,tease:1}}
  if(x.k==='fgd'){const f=fgDrift();return {k:'fgd',kick:'💔 A friendship ends',head:`${f.A.name} is looking ${f.v.hot?'heated':'wistful'}`,w:f.A.id,pic2:f.Y.id,tease:1}}
  if(x.k==='tr'){const w=trVisit();return {k:'tr',kick:'✨ A new trait',head:`${w.name} is looking ambitious`,w:w.id,q:trLine(w)}}
+ if(x.k==='tsug'){const t=tsVisit();const a=tsVisitLead(t);return {k:'tsug',kick:'🤝 A team in the making',head:`${t.ids.map(nm).join(' & ')} want a team name`,w:a,pic2:t.ids.find(id=>id!==a)||null,q:tsVisitLine(t)}}
  const [ic,kn]=KIND[x.k]||[x.s.i,x.s.t];const v=voiceFor(x.k,x.row);const who=v&&S.w[v[0]]?v[0]:null;
  const ids=[...new Set((x.row.match(/'[^'\s<>]{1,80}'/g)||[]).flatMap(t=>t.slice(1,-1).split(/[|,]/)).filter(id=>S.w[id]))];
  if(TEASE[x.k]){const id=who||ids[0]||null;const n=id?nm(id):'';
@@ -338,6 +340,7 @@ window.inboxCur=()=>ON_?CUR:null;
 /* v499: big pictures on the screen that follows a decision */
 const picRow=(...ids)=>`<div class="duo ibx-pics">${ids.map(id=>S.w[id]?face(S.w[id]):'').join('')}</div>`;
 window.picRow=picRow;
+window.voiceH=voiceH; /* teamsug.js's visit speaks with the same voice */
 (function(){const c=document.createElement('style');c.textContent=`.duo.ibx-pics{justify-content:center;gap:10px}html .duo.ibx-pics .fav,html.lk-hy .duo.ibx-pics .fav,html.tcards.lk-hy .duo.ibx-pics .fav{width:96px;height:132px;flex:none;overflow:hidden}.duo.ibx-pics .fav img,.duo.ibx-pics .fav svg{width:100%;height:100%;object-fit:cover;object-position:50% 18%}`;document.head.appendChild(c)})();
 window.openInbox=openInbox;
 /* global, and called through window, so other files can add steps to the friend visit (budget.js greys out what you can't afford) */

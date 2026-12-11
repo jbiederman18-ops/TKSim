@@ -3,7 +3,7 @@
    that show's poster in the reveal (matchcard.js mcTheme), and its name wherever the TV and the league card list the
    shows. PPVs keep their own stage and colours (ppvtheme.js), so every GM's PPV card wears the event's look.
    Online, each seat's pick is kept with the league's show names (the league's `brands`, seat → id) and copied into
-   S.online.brand (view keys, like S.online.show) by mpApplyNames; solo games keep it in S.brand.p. A show with no pick
+   S.online.brand (view keys, like S.online.show) by mpApplyNames; any number of GMs can wear the same look; solo games keep it in S.brand.p. A show with no pick
    keeps the look it always had (Dynamite's own, or one picked from its name). */
 (function(){
 /* pal: [page, page 2, accent a (names, logo), accent b (VS, kickers)] as matchcard.js mcPal reads them;
@@ -25,12 +25,12 @@ function brTheme(k){const id=brandOf(k);if(!id)return null;const b=BRANDS[id];re
 function brName(k,txt){const t=esc(txt==null?'':txt);const id=brandOf(k);if(!id)return t;const b=BRANDS[id];return `<span class="brn" style="--br-f:${b.f};--br-a:${b.pal[2]};--br-ls:${b.ls}">${t}</span>`}
 /* ---- the picker: six swatches, each a small poster with the show's name in that look ---- */
 let BRSEL=null;
-function brDefault(taken){const s=LS.get('tksim_brand');if(brOk(s)&&!(taken||[]).includes(s))return s;return BR_IDS.find(id=>!(taken||[]).includes(id))||BR_IDS[0]}
+function brDefault(){const s=LS.get('tksim_brand');return brOk(s)?s:BR_IDS[0]}
 /* classic: solo's extra choice, the show's own look (Dynamite's) */
-/* o: name (the show), input (the name field to follow), taken (other GMs' picks), sel (the current pick), classic (solo) */
-function brPick(o){o=o||{};const taken=o.taken||[];BRSEL=brOk(o.sel)&&!taken.includes(o.sel)?o.sel:o.classic?null:brDefault(taken);
- const nm=String(o.name||'').trim()||'Your show';const sw=id=>{const b=BRANDS[id],t=taken.includes(id);
-  return `<button type="button" class="brsw${BRSEL===id?' on':''}" data-br="${id}" ${t?'disabled':''} aria-pressed="${BRSEL===id}" onclick="brSel('${id}',this)" style="--b0:${b.pal[0]};--b1:${b.pal[1]};--ba:${b.pal[2]};--bb:${b.pal[3]};--bf:${b.f};--bk:${b.k};--bls:${b.ls}"><span class="brsn" style="--bl:${nm.length}">${esc(nm)}</span><span class="brsl">${esc(b.n)}${t?' · taken':''}</span></button>`};
+/* o: name (the show), input (the name field to follow), sel (the current pick), classic (solo) */
+function brPick(o){o=o||{};BRSEL=brOk(o.sel)?o.sel:o.classic?null:brDefault();
+ const nm=String(o.name||'').trim()||'Your show';const sw=id=>{const b=BRANDS[id];
+  return `<button type="button" class="brsw${BRSEL===id?' on':''}" data-br="${id}" aria-pressed="${BRSEL===id}" onclick="brSel('${id}',this)" style="--b0:${b.pal[0]};--b1:${b.pal[1]};--ba:${b.pal[2]};--bb:${b.pal[3]};--bf:${b.f};--bk:${b.k};--bls:${b.ls}"><span class="brsn" style="--bl:${nm.length}">${esc(nm)}</span><span class="brsl">${esc(b.n)}</span></button>`};
  return `<label>Your show's look</label><div class="brpick"${o.input?` data-in="${o.input}"`:''}>${o.classic?`<button type="button" class="brsw brcl${BRSEL===null?' on':''}" data-br="" aria-pressed="${BRSEL===null}" onclick="brSel('',this)"><span class="brsn" style="--bl:${nm.length}">${esc(nm)}</span><span class="brsl">Classic</span></button>`:''}${BR_IDS.map(sw).join('')}</div>`}
 function brSel(id,el){BRSEL=id||null;const p=el&&el.closest('.brpick');if(!p)return;p.querySelectorAll('.brsw').forEach(e=>{const on=(e.dataset.br||null)===BRSEL;e.classList.toggle('on',on);e.setAttribute('aria-pressed',on)})}
 /* the swatches spell out the show's name as it's typed */
@@ -38,8 +38,6 @@ document.addEventListener('input',e=>{const t=e.target;if(!t||!t.id)return;const
  const v=String(e.target.value||'').trim()||'Your show';p.querySelectorAll('.brsn').forEach(x=>{x.textContent=v;x.style.setProperty('--bl',v.length)})});
 /* the league's picks (seat → id) into this device's view; a seat that hasn't picked keeps its show's own look */
 function brApply(brands){if(!brands||typeof S==='undefined'||!S||!S.online)return;S.online.brand=S.online.brand||{};for(const k in brands)if(brOk(brands[k])&&BK.test(k))S.online.brand[localKey(k)]=brands[k]}
-/* the other seats' picks, as the league has them (only one GM per look) */
-function brTaken(brands,me){return Object.entries(brands||{}).filter(([k,v])=>k!==me&&brOk(v)).map(([,v])=>v)}
-Object.assign(window,{BRANDS,brandOf,brTheme,brName,brPick,brSel,brApply,brTaken,brOk,brDefault});
+Object.assign(window,{BRANDS,brandOf,brTheme,brName,brPick,brSel,brApply,brOk,brDefault});
 Object.defineProperty(window,'BRSEL',{get:()=>BRSEL,set:v=>{BRSEL=v}});
 })();
