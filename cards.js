@@ -296,7 +296,6 @@ function extras(i,kind){const sl=card()[i];const m=cur(i);const out=[];const ppv
 function noTitleWhy(d){try{const ws=d.sides.flat().map(W_).filter(Boolean);const gs=new Set(ws.map(w=>w.g).filter(Boolean));
  if(gs.size>1)return 'Intergender matches are non-title.';
  const ch=ws.find(w=>isChamp(w.id));if(ch){const t=titlesOf(ch.id)[0];
-  if(t&&d.type==='squash'&&!(d.sides[0]||[]).includes(ch.id))return `The ${t.n} title is only on the line in a squash the champion wins.`;
   if(t)return typeof kindOk==='function'&&!kindOk(t.kind,d.type)?`The ${t.n} title isn’t defended in ${d.type==='squash'?'a squash':'this kind of match'}.`:`The ${t.n} title can’t be defended here.`}
  return 'No title fits this match.'}catch(e){return 'No title fits this match.'}}
 function titleEts(d){try{return eligibleTitles(d).map(t=>S.titles[t]).filter(Boolean)}catch(e){return []}}

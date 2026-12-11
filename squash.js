@@ -8,7 +8,7 @@
      • The same wrestler squashing week after week gets less each time: the first squash in a stretch of SQ_WIN weeks is
        full value, then 60%, 30%, then nothing.
      • Backfire: squash someone more popular than the winner and the crowd turns on it — the winner loses ground instead.
-     • v700: a champion can defend their belt in a squash they win, and a run-in can follow one (after the bell: the finish is set).
+     • v700: a squash can be for a title (v701: either way — a squashed champion loses it), and a run-in can follow one (after the bell: the finish is set).
    Loaded before the main script; everything here only runs once a game is going. */
 'use strict';
 const SQ_WIN=6,SQ_DIM=[1,.6,.3,0],SQ_CAP=2.5;
