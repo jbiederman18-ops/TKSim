@@ -9,12 +9,12 @@
 /* pal: [page, page 2, accent a (names, logo), accent b (VS, kickers)] as matchcard.js mcPal reads them;
    f: the title font; k: how much bigger (or smaller) than the standard lettering it sets, since the fonts run wide or narrow */
 const BRANDS={
- prime:{n:'Prime Time',d:'Navy and gold, tall headline type',pal:['#0a0f2e','#182660','#f5c542','#4f8cff'],f:"'Anton'",k:1.12,ls:'.02em'},
- inferno:{n:'Inferno',d:'Black-red and fire, heavy slab type',pal:['#170504','#3d0d06','#ff7a1a','#ffd23a'],f:"'Alfa Slab One'",k:.8,ls:'0'},
- neon:{n:'Neon',d:'Violet and electric blue, wide techno type',pal:['#0c0620','#2a1056','#38e1ff','#ff4fd8'],f:"'Russo One'",k:.84,ls:'.01em'},
- steel:{n:'Steel',d:'Gunmetal and red, stencil type',pal:['#0e1013','#2a2f37','#d7dde6','#e2332b'],f:"'Black Ops One'",k:.8,ls:'.01em'},
- varsity:{n:'Varsity',d:'Forest green and cream, college type',pal:['#05140c','#0f3a24','#f1e6c4','#3fd27a'],f:"'Graduate'",k:.8,ls:'.02em'},
- hollywood:{n:'Hollywood',d:'Black and hot pink, marquee type',pal:['#0d070d','#320c2a','#ff4fa3','#ffd36b'],f:"'Bungee'",k:.72,ls:'0'}};
+ prime:{n:'Prime Time',pal:['#0a0f2e','#182660','#f5c542','#4f8cff'],f:"'Anton'",k:1.12,ls:'.02em'},
+ inferno:{n:'Inferno',pal:['#170504','#3d0d06','#ff7a1a','#ffd23a'],f:"'Alfa Slab One'",k:.8,ls:'0'},
+ neon:{n:'Neon',pal:['#0c0620','#2a1056','#38e1ff','#ff4fd8'],f:"'Russo One'",k:.84,ls:'.01em'},
+ steel:{n:'Steel',pal:['#0e1013','#2a2f37','#d7dde6','#e2332b'],f:"'Black Ops One'",k:.8,ls:'.01em'},
+ varsity:{n:'Varsity',pal:['#05140c','#0f3a24','#f1e6c4','#3fd27a'],f:"'Graduate'",k:.8,ls:'.02em'},
+ hollywood:{n:'Hollywood',pal:['#0d070d','#320c2a','#ff4fa3','#ffd36b'],f:"'Bungee'",k:.72,ls:'0'}};
 const BR_IDS=Object.keys(BRANDS);
 function brOk(id){return typeof id==='string'&&!!BRANDS[id]}
 /* a show's pick, by the same keys as showNames() (p = you) */
@@ -31,10 +31,8 @@ function brDefault(taken){const s=LS.get('tksim_brand');if(brOk(s)&&!(taken||[])
 function brPick(o){o=o||{};const taken=o.taken||[];BRSEL=brOk(o.sel)&&!taken.includes(o.sel)?o.sel:o.classic?null:brDefault(taken);
  const nm=String(o.name||'').trim()||'Your show';const sw=id=>{const b=BRANDS[id],t=taken.includes(id);
   return `<button type="button" class="brsw${BRSEL===id?' on':''}" data-br="${id}" ${t?'disabled':''} aria-pressed="${BRSEL===id}" onclick="brSel('${id}',this)" style="--b0:${b.pal[0]};--b1:${b.pal[1]};--ba:${b.pal[2]};--bb:${b.pal[3]};--bf:${b.f};--bk:${b.k};--bls:${b.ls}"><span class="brsn" style="--bl:${nm.length}">${esc(nm)}</span><span class="brsl">${esc(b.n)}${t?' · taken':''}</span></button>`};
- return `<label>Your show's look</label><div class="brpick"${o.input?` data-in="${o.input}"`:''}>${o.classic?`<button type="button" class="brsw brcl${BRSEL===null?' on':''}" data-br="" aria-pressed="${BRSEL===null}" onclick="brSel('',this)"><span class="brsn" style="--bl:${nm.length}">${esc(nm)}</span><span class="brsl">Classic</span></button>`:''}${BR_IDS.map(sw).join('')}</div>
- <p class="muted tiny brdesc">${esc(BRSEL?BRANDS[BRSEL].d:'The show’s own colours')}. Your show’s match card and name on the TV wear it; PPVs bring their own look.</p>`}
-function brSel(id,el){BRSEL=id||null;const p=el&&el.closest('.brpick');if(!p)return;p.querySelectorAll('.brsw').forEach(e=>{const on=(e.dataset.br||null)===BRSEL;e.classList.toggle('on',on);e.setAttribute('aria-pressed',on)});
- const d=p.nextElementSibling;if(d&&d.classList.contains('brdesc'))d.firstChild.textContent=(BRSEL?BRANDS[BRSEL].d:'The show’s own colours')+'. Your show’s match card and name on the TV wear it; PPVs bring their own look.'}
+ return `<label>Your show's look</label><div class="brpick"${o.input?` data-in="${o.input}"`:''}>${o.classic?`<button type="button" class="brsw brcl${BRSEL===null?' on':''}" data-br="" aria-pressed="${BRSEL===null}" onclick="brSel('',this)"><span class="brsn" style="--bl:${nm.length}">${esc(nm)}</span><span class="brsl">Classic</span></button>`:''}${BR_IDS.map(sw).join('')}</div>`}
+function brSel(id,el){BRSEL=id||null;const p=el&&el.closest('.brpick');if(!p)return;p.querySelectorAll('.brsw').forEach(e=>{const on=(e.dataset.br||null)===BRSEL;e.classList.toggle('on',on);e.setAttribute('aria-pressed',on)})}
 /* the swatches spell out the show's name as it's typed */
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.id)return;const p=document.querySelector(`.brpick[data-in="${t.id}"]`);if(!p)return;
  const v=String(e.target.value||'').trim()||'Your show';p.querySelectorAll('.brsn').forEach(x=>{x.textContent=v;x.style.setProperty('--bl',v.length)})});

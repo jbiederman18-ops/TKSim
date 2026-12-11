@@ -209,7 +209,7 @@ window.trSlotsHtml=trSlotsHtml;
 window.styChart=function(id,back){const w=id&&S.w[id];const ks=['tech','blood','flip','chaos','beef'];const mine=w?fgOf(w):[];
  const word=v=>v>=6?['Clicks','c6']:v>=4?['Good','c4']:v>=2?['Okay','']:v>=0?['Flat','']:['Clash','c0'];back=back||(w?`showW('${id}')`:'closeModal()');
  openModal(`<div class="row sb"><div class="h mhd" style="margin:0">How chemistry works</div><button class="mini" onclick="${back}">Back</button></div>
- <p class="muted tiny">Each wrestler has a style, and some styles are made for each other while others clash. Face vs heel, past matches and traits add on top. A trait that reaches another style carries a wrestler halfway to that style's pairing. First-time pairs are judged on paper until they share a ring.</p>
+ <p class="muted tiny">Each wrestler has a style, and some styles are made for each other while others clash. Face vs heel, past matches and traits add on top. Pairs who've never shared a ring are a guess until they do.</p>
  <div style="overflow-x:auto"><table class="stygrid"><tr><th></th>${ks.map(k=>`<th>${GRP_WORD[k]}</th>`).join('')}</tr>${ks.map(x=>`<tr${mine.includes(x)?' class="hr"':''}><th>${GRP_WORD[x]}</th>${ks.map(y=>{const c=word(grpPair(x,y));return `<td class="${c[1]}">${c[0]}</td>`}).join('')}</tr>`).join('')}</table></div>
  ${w?`<p class="tiny muted">Highlighted: ${esc(w.name)} (${esc(fgWord(w))}).</p>`:''}`)};
 

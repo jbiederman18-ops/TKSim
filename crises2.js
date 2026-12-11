@@ -39,7 +39,7 @@ merch:{t:'Sold out',i:'👕',good:true,text:'{A}\'s new shirt sold out at every 
 
 cover:{t:'Magazine cover',i:'📰',good:true,who:r=>{const a=shuf(r.filter(w=>w.pop>=62))[0];return a?[a]:null},
  text:'A major sports magazine wants {A} on the cover of next month\'s issue — but they want an exclusive interview too.',ch:[
- {t:'Do it all',d:'Mainstream exposure. Mic-skill check on the interview.',fx:c=>{if(Math.random()<.35+c.A.mic/150){popx(c.A,2.5);fansx(9000);return `${c.A.name} nails the interview. New fans everywhere (+2½ popularity).`}popx(c.A,2);return `The cover looks great, the interview is forgettable (+2 popularity).`}},
+ {t:'Do it all',d:'Mainstream exposure — if they can handle the interview.',fx:c=>{if(Math.random()<.35+c.A.mic/150){popx(c.A,2.5);fansx(9000);return `${c.A.name} nails the interview. New fans everywhere (+2½ popularity).`}popx(c.A,2);return `The cover looks great, the interview is forgettable (+2 popularity).`}},
  {t:'Cover only — no interview',d:'Safe and good-looking.',fx:c=>{popx(c.A,1.5);fansx(3000);return `A striking cover. People notice (+1½ popularity).`}},
  {t:'Insist they shoot it with a title',d:'Makes the belts look important. {A} gets a little less spotlight.',fx:c=>{const t=Object.values(S.titles).sort((a,b)=>b.prestige-a.prestige)[0];if(t)t.prestige=Math.min(100,t.prestige+4);popx(c.A,2);return `The ${t?t.n:'championship'} gleams on newsstands everywhere.`}}]},
 
@@ -55,7 +55,7 @@ chant:{t:'They won\'t stop chanting',i:'📣',good:true,who:r=>{const a=shuf(r.f
  {t:'Have {A} turn on the fans',d:'A bold heel turn — huge if it works.',fx:c=>{if(c.A.al==='h'){popx(c.A,1.5);return `${c.A.name} was already a heel — now they're one the fans love to hate (+1½ popularity).`}if(Math.random()<.5){c.A.al='h';popx(c.A,2);const n=`🔄 ${c.A.name} has turned HEEL!`;news(n);return `The betrayal stuns everyone. ${n}`}popx(c.A,-1.5);return `The fans refuse to boo. The turn fizzles (-1½ popularity).`}}]},
 
 promo:{t:'The promo idea',i:'🗣️',good:true,text:'{A} came to your office with a promo they swear will "set the building on fire." They\'ve been rehearsing it in the hotel mirror all week.',ch:[
- {t:'Hand them the open mic',d:'Mic-skill check. High ceiling, real risk.',fx:c=>{if(Math.random()<.3+c.A.mic/130){popx(c.A,2);addM(c.A,1);return `It's a career promo. The clip is everywhere by morning (+2 popularity).`}popx(c.A,-2);mor(c.A,-4);return `It runs long and the crowd checks out (-2 popularity).`}},
+ {t:'Hand them the open mic',d:'High ceiling, real risk. Only as good as their mic work.',fx:c=>{if(Math.random()<.3+c.A.mic/130){popx(c.A,2);addM(c.A,1);return `It's a career promo. The clip is everywhere by morning (+2 popularity).`}popx(c.A,-2);mor(c.A,-4);return `It runs long and the crowd checks out (-2 popularity).`}},
  {t:'Polish it with the writers first',d:'Safer, smaller.',fx:c=>{popx(c.A,2);mor(c.A,3);return `A tight, solid segment (+2 popularity).`}},
  {t:'Pass',d:'{A} won\'t love that.',fx:c=>{mor(c.A,-7);return `${c.A.name} folds up the notes and leaves without a word.`}}]},
 
@@ -127,12 +127,12 @@ dirtsheet:{t:'"Difficult to work with"',i:'🗞️',text:'A dirt sheet report cl
 kayfabe:{t:'Caught being nice',i:'🤳',who:r=>{const a=shuf(r.filter(w=>w.al==='h'))[0];return a?[a]:null},
  text:'A fan video shows {A} — one of your most hated heels — happily posing for photos and hugging kids outside the arena. "They\'re actually lovely!" is trending.',ch:[
  {t:'Turn them face',d:'The fans have spoken.',fx:c=>{c.A.al='f';popx(c.A,1.5);const n=`🔄 ${c.A.name} has turned FACE!`;news(n);return `The crowd embraces them immediately. ${n}`}},
- {t:'Have {A} "deny it" on TV',d:'A heel promo about how fake the video is. Mic-skill check.',fx:c=>{if(Math.random()<.35+c.A.mic/150){popx(c.A,2);return `"That was my evil twin." The crowd boos and laughs at the same time (+2 popularity).`}popx(c.A,-1);return `Nobody buys it. The heel act feels a little softer.`}},
+ {t:'Have {A} "deny it" on TV',d:'A heel promo about how fake the video is. Only works if they can sell it.',fx:c=>{if(Math.random()<.35+c.A.mic/150){popx(c.A,2);return `"That was my evil twin." The crowd boos and laughs at the same time (+2 popularity).`}popx(c.A,-1);return `Nobody buys it. The heel act feels a little softer.`}},
  {t:'Ignore it',d:'It blows over.',fx:c=>{mor(c.A,4);return `It's a nice moment and nothing more.`}}]},
 
 snub:{t:'The airport snub',i:'🛄',who:r=>{const a=shuf(r.filter(w=>w.al==='f'))[0];return a?[a]:null},
  text:'A video shows {A}, one of your top fan favorites, brushing past a group of fans at the airport without stopping. {A} says they were about to miss a flight.',ch:[
- {t:'Have them apologize and make it right',d:'Contained. Mic-skill check.',fx:c=>{if(Math.random()<.4+c.A.mic/160){popx(c.A,1);return `${c.A.name} tracks down the fans and invites them to the next show. All is forgiven.`}popx(c.A,-1.5);return `The apology sounds rehearsed. Some fans aren't buying it.`}},
+ {t:'Have them apologize and make it right',d:'Contained — if they can talk their way out of it.',fx:c=>{if(Math.random()<.4+c.A.mic/160){popx(c.A,1);return `${c.A.name} tracks down the fans and invites them to the next show. All is forgiven.`}popx(c.A,-1.5);return `The apology sounds rehearsed. Some fans aren't buying it.`}},
  {t:'Lean in — turn them heel',d:'Big swing.',fx:c=>{if(Math.random()<.55){c.A.al='h';popx(c.A,1.5);const n=`🔄 ${c.A.name} has turned HEEL!`;news(n);return `"I don't owe you anything." The crowd turns instantly. ${n}`}popx(c.A,-2);mor(c.A,-6);return `The turn feels forced. Fans are just confused.`}},
  {t:'Say nothing',d:'It may fade, or snowball.',fx:c=>{if(Math.random()<.5)return `The clip fades out by the weekend.`;popx(c.A,-2);fansx(-5000);return `It snowballs. Fans start chanting at ${c.A.name} during matches.`}}]},
 
