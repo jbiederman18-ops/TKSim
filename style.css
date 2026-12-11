@@ -1016,7 +1016,7 @@ html.lk-hy header.top .hud .hudc:last-of-type b{color:var(--ink)}
 html.lk-hy .hudc em{font-style:inherit;font-weight:800}
 html.lk-hy .hudc em.hlead.up{color:var(--good)}html.lk-hy .hudc em.hlead.dn{color:var(--bad)}html.lk-hy .hudc em.hlead.ev{color:var(--mut)}
 html.lk-hy header.top .hud .hudc em.hnet{color:var(--ink);font-size:.9em}
-html.lk-hy header.top .hud .hudc em.hnet i.hl{margin-left:2px}
+html.lk-hy header.top .hud .hudc em.hnet i.hl{margin-left:0}
 html.lk-hy .crrow .mini{flex:none}
 html.lk-hy main.t-book>.row.bkacts{margin:6px 0 10px!important}
 html.lk-hy .tlrow .trc{display:flex;align-items:center;gap:8px;margin:6px 0 2px}html.lk-hy .tlrow .trp b small{display:block;margin-top:1px;font:700 9px/1 'BC',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
@@ -1449,3 +1449,34 @@ html.lk-hy .brsw.brcl{--b1:#1a1a22;--ba:#f6cf62;--bb:#5bb4ff;--bf:'BC';--bk:1}
 html.lk-hy .brsw.brcl .brsn{font-weight:900;font-style:italic}
 html.lk-hy .brn{font-family:var(--br-f),sans-serif;font-weight:400;font-style:normal;letter-spacing:var(--br-ls,0);text-transform:uppercase;color:var(--br-a)}
 html.lk-hy .brsw.brcl{grid-column:1/-1}
+/* Home on a phone: Roster, Titles and Front office are in the tab bar, so their tiles go; Last show is one slim row */
+@media (max-width:1099px){
+html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick="go('roster')"],html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick="go('titles')"],html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick="go('office')"]{display:none}
+html.lk-hy body:not(.tv) main.t-home .tiles{grid-template-columns:1fr}
+html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick="showResults()"]{height:auto;min-height:0;display:flex;flex-direction:row;align-items:center;gap:12px;padding:12px 14px}
+html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick="showResults()"]>svg{display:block;flex:none;width:22px;height:22px}
+html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick="showResults()"]>b{margin:0;font-size:18px;flex:none}
+html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick="showResults()"]>span{margin:0;flex:1;min-width:0;text-align:right}
+html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick="showResults()"]>em,html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick="showResults()"]::after{display:none}
+}
+/* the production pin: a quiet switch under the three choices */
+html.lk-hy .prodstrip .ppin{display:flex;align-items:center;gap:8px;margin-top:10px;padding:4px 0;border:0;background:none;color:var(--mut);font:inherit;font-size:13px;cursor:pointer;text-align:left}
+html.lk-hy .prodstrip .ppin i{flex:none;position:relative;width:28px;height:16px;background:#2a2b31;box-shadow:inset 0 0 0 1px var(--line)}
+html.lk-hy .prodstrip .ppin i::after{content:'';position:absolute;top:3px;left:3px;width:10px;height:10px;background:var(--mut)}
+html.lk-hy .prodstrip .ppin.on{color:var(--text)}html.lk-hy .prodstrip .ppin.on i{background:var(--gold)}html.lk-hy .prodstrip .ppin.on i::after{left:15px;background:#16120a}
+html.lk-hy .prodstrip .ppin:disabled{opacity:.45;cursor:default}
+/* Arcs on a computer: the storylines and the running arcs sit two to a row; an opened storyline takes the full width */
+@media (min-width:1100px){
+html.lk-hy body:not(.tv) main .arcsav{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;align-items:start}
+html.lk-hy body:not(.tv) main .arcsav>:not(.apg),html.lk-hy body:not(.tv) main .arcsav>.apg.on{grid-column:1/-1}
+html.lk-hy body:not(.tv) main .arcsrun{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;align-items:stretch}
+html.lk-hy body:not(.tv) main .arcsrun>.aact{border-top:0;padding-top:2px}html.lk-hy body:not(.tv) main .arcsrun>.aslot{margin-top:0}
+}
+/* Office: the free-agent market card */
+html.lk-hy .card.ofa{display:block;width:100%;text-align:left;color:var(--text);font:inherit;cursor:pointer}
+html.lk-hy .ofa .ofan{display:flex;align-items:center;gap:12px;margin-top:8px}
+html.lk-hy .ofa .ofan>b{font:900 italic 40px/1 'BC',sans-serif;color:var(--mut)}html.lk-hy .ofa .ofan>b.gold{color:var(--gold2)}
+html.lk-hy .ofa .ofan>span{font-weight:700;font-size:15px}html.lk-hy .ofa .ofan small{display:block;font-weight:400;font-size:12.5px;color:var(--mut);margin-top:2px}
+html.lk-hy .ofa .ofaw{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+html.lk-hy .ofa .ofaw span{padding:4px 8px;background:#16171c;border:1px solid var(--line);font-size:13px;font-weight:600}
+html.lk-hy .ofa .ofaw i{font-style:normal;color:var(--gold2);font-family:'BC',sans-serif;font-weight:800}html.lk-hy .ofa .ofaw small{color:var(--mut);font-weight:400}
