@@ -6,9 +6,12 @@
 //   SCEN=./reveal.cjs   — (the default) after everyone locks in, the TV waits before each show for its GM to tap Reveal my show (TVENTER=1: the last GM's show is started with Enter on the TV)
 //   DRAFT=manual SCEN=./draft.cjs   — a hand-made draft, GMs browsing profiles between picks: how long each pick takes to reach every phone (DRAFT_MS caps it)
 //   DRAFT=manual SCEN=./profile.cjs — the GM up next has a profile open: it must switch to Draft and say they're on the clock
+//   TUTON=1 DRAFT=manual SCEN=./opening.cjs — first-time GMs: the draft-day opening, THE COACH, the draft tour and week 1's tour on every device
 //   GMS=4 PARTY=0 DESK=1 DRAFT=manual SCEN=./draft.cjs  — a 4-GM online league on desktops (no TV): the draft at human pace
 //   GMS=4 PARTY=0 DESK=1 SCEN=./league.cjs              — the same league's weeks: everyone books at once, the last lock-in airs the week, every desktop gets its results
 // Env: LAT/JIT network latency + jitter per hop in ms (default 150/250), WEEKS, V=1 prints warnings.
+//      TUTON=1 first-time GMs (the opening and the Coach's tours play), ALERTS=1 the browser offers turn alerts (the prompt after joining),
+//      AS=1 an All Stars league
 //      GMS number of GMs (2–4, default 3), PARTY=0 an ordinary online league with no TV, DESK=1 desktop windows (1440×900) instead of phones.
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path'), http = require('http');
@@ -58,15 +61,15 @@ async function handle(who, a) {
   return out === undefined ? null : JSON.stringify(out) }
 
 // ---------- pages ----------
-const TUT = JSON.stringify({ draft: 999, season: 999, reveal: 999, tips: false });
+const TUT = process.env.TUTON ? '{}' : JSON.stringify({ draft: 999, season: 999, reveal: 999, tips: false });
 async function mkPage(b, who, uid, vp) {
   const ctx = await b.newContext({ viewport: vp || (DESK ? { width: 1440, height: 900 } : { width: 390, height: 844 }) });
   await ctx.route('**/online.js', r => r.fulfill({ contentType: 'text/javascript', body: FAKE }));
   await ctx.route('**/photos/pack/**', r => r.fulfill({ status: 404, body: '' }));
   await ctx.route('**/sw.js', r => r.fulfill({ status: 404, body: '' }));
   await ctx.exposeBinding('__fb', (src, j) => handle(who, JSON.parse(j)));
-  await ctx.addInitScript(([uid, tut, EVT]) => { window.__UID = uid; window.__EVENTS = EVT; try { if (!localStorage.getItem('tksim_tut')) localStorage.setItem('tksim_tut', tut) } catch (e) { }
-    window.__EV = []; window.__ev = s => { window.__EV.push([Date.now(), s]); if (window.__EV.length > 400) window.__EV.shift() }; }, [uid, TUT, !!process.env.EVENTS]);
+  await ctx.addInitScript(([uid, tut, EVT, AL]) => { window.__UID = uid; window.__EVENTS = EVT; window.__ALERTS = AL; try { if (!localStorage.getItem('tksim_tut')) localStorage.setItem('tksim_tut', tut) } catch (e) { }
+    window.__hc = () => { if (!(typeof XR_INTRO !== 'undefined' && XR_INTRO)) closeModal() }; window.__EV = []; window.__ev = s => { window.__EV.push([Date.now(), s]); if (window.__EV.length > 400) window.__EV.shift() }; }, [uid, TUT, !!process.env.EVENTS, !!process.env.ALERTS]);
   const pg = await ctx.newPage(); const errs = [];
   pg.on('pageerror', e => { errs.push(String(e).slice(0, 300)); log(who, 'PAGEERROR', String(e).slice(0, 300)) });
   pg.on('console', m => { if (m.type() === 'error') { errs.push(m.text().slice(0, 300)); log(who, 'console.error', m.text().slice(0, 200)) } else if (process.env.V && m.type() === 'warning') log(who, 'warn', m.text().slice(0, 200)) });
@@ -77,7 +80,7 @@ async function mkPage(b, who, uid, vp) {
     window.__R = 0; window.__M = []; hookStep('render', 'harness', { before() { window.__R++ } });
     hookStep('openModal', 'harness', { before(ctx, h) { const t = String(h || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 70); window.__M.push(t); window.__ev('modal: ' + t) } });
     if (window.__EVENTS) { const me0 = matchEvent; matchEvent = function (m, b, big, r) { return me0(m, b, big, LIVE ? .8 : r) } }
-    hookStep('closeModal', 'harness', { before() { window.__ev('closeModal') } });
+    hookStep('closeModal', 'harness', { before() { window.__ev('closeModal ' + (S && S.phase) + ' ' + String(new Error().stack).split('\n').slice(2, 9).map(l => l.trim().replace(/http:[^ ]*\//, '')).join(' < ')) } });
   });
   return pg }
 let PORT;
@@ -90,10 +93,10 @@ const st = pg => pg.evaluate(() => S ? { ph: S.phase, wk: S.week, rev: S.online 
   const A = P.A;
   log(GMS, 'GMs on', DESK ? 'desktops' : 'phones', PARTY ? '· party night' : '· online league (no TV)', '· desk layout', await A.evaluate(() => !!(window.deskOn && deskOn())));
   // host
-  await A.evaluate(n => { mpHostForm(); $('#mpName').value = 'Ann'; $('#mpShow').value = 'Ann Show'; MPN = n; return mpHost() }, GMS);
+  await A.evaluate(([n, as]) => { mpHostForm(); $('#mpName').value = 'Ann'; $('#mpShow').value = 'Ann Show'; MPN = n; if (as) SROS = 'as'; return mpHost() }, [GMS, !!process.env.AS]);
   await sleep(800); const code = await A.evaluate(() => LMP.code); log('league', code);
-  await A.evaluate(() => closeModal());
-  for (const [pg, n] of Object.keys(P).slice(1).map((k, i) => [P[k], GM_NAMES[i + 1]])) { await pg.evaluate(([c, n]) => { mpJoinForm(); $('#mpName').value = n; $('#mpShow').value = n + ' TV'; $('#mpCode').value = c; return mpJoin() }, [code, n]); await sleep(300); await pg.evaluate(() => closeModal()) }
+  await A.evaluate(() => __hc());
+  for (const [pg, n] of Object.keys(P).slice(1).map((k, i) => [P[k], GM_NAMES[i + 1]])) { await pg.evaluate(([c, n]) => { mpJoinForm(); $('#mpName').value = n; $('#mpShow').value = n + ' TV'; $('#mpCode').value = c; return mpJoin() }, [code, n]); await sleep(300); await pg.evaluate(() => __hc()) }
   await sleep(1500);
   let TVp = null;
   if (PARTY) { await A.evaluate(() => partySet(true)); await sleep(1500);
@@ -102,12 +105,12 @@ const st = pg => pg.evaluate(() => S ? { ph: S.phase, wk: S.week, rev: S.online 
   log('TV kind', await TVp.evaluate(() => document.getElementById('app').dataset.tvk)) }
   log('seats', JSON.stringify(await A.evaluate(() => localSeats().map(k => nameOf(k)))));
   // rookies: all ready at once
-  await Promise.all(Object.values(P).map(pg => pg.evaluate(() => { closeModal(); rookiesDone() })));
+  await Promise.all(Object.values(P).map(pg => pg.evaluate(() => { __hc(); rookiesDone() })));
   await sleep(3000);
   for (const k in P) log(k, JSON.stringify(await st(P[k])));
   // draft: everyone turns on auto-draft at once (DRAFT=manual leaves the draft to the scenario)
   if (process.env.DRAFT !== 'manual') {
-  await Promise.all(Object.values(P).map(pg => pg.evaluate(() => { closeModal(); if (S.phase === 'draft' && !(S.online.auto && S.online.auto.p)) simDraft() })));
+  await Promise.all(Object.values(P).map(pg => pg.evaluate(() => { __hc(); if (S.phase === 'draft' && !(S.online.auto && S.online.auto.p)) simDraft() })));
   for (let i = 0; i < 40; i++) { await sleep(500); const s = await Promise.all(Object.values(P).map(st)); if (s.every(x => x.ph === 'season')) break }
   }
   for (const k in P) log(k, JSON.stringify(await st(P[k])));

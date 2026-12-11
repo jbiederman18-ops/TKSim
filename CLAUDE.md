@@ -133,7 +133,7 @@ The tour is written for someone who has never seen the game, its history or its 
 
 ## Party night / online leagues
 `node tools/party/party-sim.cjs` plays a 3-GM party night (three phones + a TV in headless Chromium) against an in-memory
-fake Firestore with network latency; `SCEN=./disturb.cjs`, `./room.cjs`, `./reload.cjs` test redraws, save races and TV lag, and `DRAFT=manual SCEN=./draft.cjs` / `./profile.cjs` the draft
+fake Firestore with network latency; `SCEN=./disturb.cjs`, `./room.cjs`, `./reload.cjs` test redraws, save races and TV lag, and `DRAFT=manual SCEN=./draft.cjs` / `./profile.cjs` the draft, `TUTON=1 ALERTS=1 DRAFT=manual SCEN=./opening.cjs` the draft-day opening and the Coach's tours on every GM's device (add `AS=1`, `DESK=1`, `PARTY=0`)
 (see the top of `party-sim.cjs`). Run it after any change to league sync, party.js, or anything that redraws or opens a sheet
 on its own. Since v662 a league update redraws a phone only if `mpViewSig` changed (redraws it causes set `RENDER_BG`, so
 nothing auto-opens), and own-card edits wait `MP_OWN_WAIT` before saving (party.js "quiet league updates"). Since v663 a plain sheet doesn't hold league updates during the draft (`mpSheetSafe`/`mpBusy`); an open profile is redrawn in place (`PF_ID`).

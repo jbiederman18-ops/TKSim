@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v715';
+const APP_VERSION='v716';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -3938,7 +3938,9 @@ function mpInviteText(){return `Join my TKSim league! Tap to join: ${mpJoinUrl()
 function mpInvite(first){const open=nSeats()-joinedCount();openModal(`<div class="h mhd">${first?'League created!':'Invite GMs'}</div><p>Share the invite with ${nSeats()>2?'your friends':'your friend'}: its link opens the game with this code filled in. They can also tap <b>Join a league</b> and enter it.${open>0?` <b>${open}</b> seat${open>1?'s':''} open.`:' The league is full.'}</p><div class="mpcode">${LMP.code}</div>
  <button class="btn" onclick="mpShare()">Share invite</button>${first&&TKO.canAlert()?`<button class="btn sec" onclick="mpAlerts()">🔔 Turn on turn alerts</button>`:''}<button class="btn ghost" onclick="closeModal()">${first?'Go to the draft':'Done'}</button>`)}
 async function mpShare(){const t=mpInviteText();try{if(navigator.share){await navigator.share({text:t});return}}catch(e){return}try{await navigator.clipboard.writeText(t);toast('Invite copied — paste it in a text.')}catch(e){toast('Code: '+LMP.code)}}
-function mpAlertsPrompt(){openModal(`<div class="h mhd">Get a ping on your turn?</div><p>Turn alerts send a notification when it's your move.</p>${/iphone|ipad/i.test(navigator.userAgent)&&!navigator.standalone?'<p class="muted">On iPhone, add the game to your Home Screen first (Share → Add to Home Screen), then turn alerts on from there.</p>':''}<button class="btn" onclick="mpAlerts()">🔔 Turn on turn alerts</button><button class="btn ghost" onclick="closeModal()">Not now</button>`)}
+/* the prompt waits for the draft-day opening and the Coach's tours, week 1's included, to finish (and for any open sheet to close) */
+function mpAlertsWait(){const m=$('#modal');return (typeof XR_INTRO!=='undefined'&&XR_INTRO)||(typeof TUT!=='undefined'&&TUT)||(typeof TUT_OFFER!=='undefined'&&TUT_OFFER)||(typeof draftHold==='function'&&draftHold())||(S&&S.phase==='season'&&S.week<=2&&!(S.season>1)&&typeof tutWeekSeen==='function'&&!tutWeekSeen())||(m&&!m.classList.contains('hidden'))}
+function mpAlertsPrompt(n){if(!ON())return;if(mpAlertsWait()){if((n||0)<400)setTimeout(()=>mpAlertsPrompt((n||0)+1),1500);return}openModal(`<div class="h mhd">Get a ping on your turn?</div><p>Turn alerts send a notification when it's your move.</p>${/iphone|ipad/i.test(navigator.userAgent)&&!navigator.standalone?'<p class="muted">On iPhone, add the game to your Home Screen first (Share → Add to Home Screen), then turn alerts on from there.</p>':''}<button class="btn" onclick="mpAlerts()">🔔 Turn on turn alerts</button><button class="btn ghost" onclick="closeModal()">Not now</button>`)}
 async function mpAlerts(){if(!mpAvail())return mpNeedSetup();
  if(/iphone|ipad/i.test(navigator.userAgent)&&!navigator.standalone)return toast('Add the game to your Home Screen first, then turn alerts on from the installed app.');
  try{await TKO.enableAlerts(LMP.code);toast("🔔 Turn alerts are on for this device.");closeModal();render()}

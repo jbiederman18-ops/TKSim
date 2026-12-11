@@ -314,8 +314,12 @@ function xrStage(){return `<div class="sd solo xr-sd" id="sd" onclick="xrIntroTa
  <div class="sdflash" id="sdflash"></div><div class="sdfx" id="sdfx"></div></div>`}
 function xrBox(){return `<div class="sdbox k-q" id="sdbox" onclick="xrIntroTap()"><div class="sdtab other">${xrWho().n}</div><div class="sdsay" id="sdsay"></div><span class="sdnx" id="sdnx">▼</span></div>`}
 function xrLow(last){return last?`<button class="choice xr-go" id="xriGo" onclick="xrIntroTap()">${xrBtn()}</button>`:`<div class="sdhint" id="xriGo">Tap to continue</div>`}
-function xrIntroPage(){const X=XR_INTRO;if(!X)return;
- openModal(`<div class="sdw xr-w">${typeof liveHd==='function'?(xrCoach()?liveHd('','Rookie orientation','Day one',[],'🎓 Training center'):liveHd('','Draft day','Wake up, boss',[],xrIs90()?'☎️ Incoming call':'📱 Incoming')):''}${xrStage()}${xrBox()}<div id="xriLow">${xrLow(false)}</div></div>`);
+/* XR_OWN: the scene is opening its own sheet. Any other sheet that opens over it (a league's turn-alerts prompt, a notice)
+   pauses the scene instead: it isn't counted as played, and it starts again once that sheet is closed */
+let XR_OWN=false;
+function xrIntroPause(){const X=XR_INTRO;if(!X)return;if(X.iv)clearInterval(X.iv);XR_INTRO=false;const md=document.getElementById('modal');if(md)delete md.dataset.xri}
+function xrIntroPage(){const X=XR_INTRO;if(!X)return;XR_OWN=true;try{
+ openModal(`<div class="sdw xr-w">${typeof liveHd==='function'?(xrCoach()?liveHd('','Rookie orientation','Day one',[],'🎓 Training center'):liveHd('','Draft day','Wake up, boss',[],xrIs90()?'☎️ Incoming call':'📱 Incoming')):''}${xrStage()}${xrBox()}<div id="xriLow">${xrLow(false)}</div></div>`)}finally{XR_OWN=false}
  const m=document.getElementById('modal');if(m)m.dataset.xri='1';
  xrShout(xrCoach()?'Listen up!':'Boss!','',()=>xrType())}
 /* a shout across the stage, with the flash and the shake */
@@ -413,7 +417,11 @@ function tutMenuCard(){if(!S)return '';const dr=S.phase==='draft',on=tutTipsOn()
  /* v616: note the first time each game opens a walkthrough tab; leaving a tab ends its first visit */
  if(typeof go==='function'){hookStep('go','tutorial: first open of a tab',{before(ctx,t){try{if(!S||t===tab)return;TUT_FIRST=null;
   if(S.phase==='season'&&TUT_PAGES.includes(t)){const o=tutOpened(S.seed);if(!o.includes(t)){tutOpenPut(S.seed,o.concat(t));TUT_FIRST=t}}}catch(e){}}})}
- if(typeof closeModal==='function'){hookStep('closeModal','tutorial.js',{after(ctx,out){try{xrIntroEnd()}catch(e){}return out}})}
+ if(typeof closeModal==='function'){hookStep('closeModal','tutorial.js',{after(ctx,out){try{xrIntroEnd()}catch(e){}
+  /* in the draft, the opening and the tour start as soon as the sheet in their way closes (an online league's invite or
+     turn-alerts sheet, or one that paused the opening), not at the next redraw */
+  try{if(S&&S.phase==='draft'&&!XR_INTRO&&!TUT)setTimeout(()=>{try{tutAuto()}catch(e){}},300)}catch(e){}return out}})}
+ if(typeof openModal==='function'){hookStep('openModal','tutorial: another sheet pauses the opening',{before(){try{if(XR_INTRO&&!XR_OWN)xrIntroPause()}catch(e){}}})}
  if(typeof segDetails==='function'){hookStep('segDetails','tutorial.js',{after(ctx,out){try{tutTip('t.editor')}catch(e){}return out}})}
  /* v532: the traits tip comes up the first time you open a wrestler's page (showW loads after this file, so watch openModal) */
  if(typeof openModal==='function'){hookStep('openModal','tutorial: traits tip on a wrestler page',{after(ctx,out){try{if(tutTraitsSec())tutTip('t.traits')}catch(e){}return out}})}
