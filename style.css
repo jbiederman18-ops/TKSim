@@ -1018,6 +1018,7 @@ html.lk-hy .hudc em.hlead.up{color:var(--good)}html.lk-hy .hudc em.hlead.dn{colo
 html.lk-hy header.top .hud .hudc em.hnet{color:var(--ink);font-size:.9em}
 html.lk-hy header.top .hud .hudc em.hnet i.hl{margin-left:2px}
 html.lk-hy .crrow .mini{flex:none}
+html.lk-hy main.t-book>.row.bkacts{margin:6px 0 10px!important}
 html.lk-hy .tlrow .trp .crb{margin-right:10px;align-self:center}
 html.lk-hy .gsw{background:var(--s2);box-shadow:none;color:var(--text)}
 html.lk-hy .gsw.on{background:var(--gold);color:var(--ink)}
