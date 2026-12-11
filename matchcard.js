@@ -118,7 +118,7 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 #modal.mcfill .sr-title{color:var(--mc-a)}
 #modal.mcfill .livebug span{background:rgba(0,0,0,.35)}
 #modal.mcfill .twnext,#modal.mcfill .sr-ctl .muted{color:color-mix(in srgb,var(--mc-a) 75%,#fff)}
-#modal.mcfill .sr-ctl .mini{background:rgba(0,0,0,.35)}
+#modal.mcfill .sr-ctl .mini{background:rgba(0,0,0,.35)}#modal.mcfill .sr-ctl .mini.on{background:var(--gold);color:var(--ink)}
 @media (max-width:699px){#modal.mcfill .mcwrap:not(.fold){margin-left:-16px;margin-right:-16px;max-width:none}}
 .srv.mcard .twpair[hidden]{display:none}
 .mcp{display:none;position:relative;--mc-tex:linear-gradient(180deg,color-mix(in srgb,var(--mc-bg2) 90%,var(--mc-b)) 0,transparent 150px);

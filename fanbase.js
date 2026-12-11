@@ -821,8 +821,9 @@ function fbRevealHtml(o,instant){const r=o&&o.fb&&o.fb.p;if(!r||!r.before||!r.af
    the chart switch between them (srWho in index.html). It opens on 'p': the names come up, then each row's verdict and fans. */
 const FB_REV={row:90,cell:200,p0:550};
 const FB_REV_MS=FB_REV.p0+(FB_G.length+1)*FB_REV.cell+250;
-/* br: whose night. who: that booker's name, or empty for your own. A Next time tip only shows on your own. */
-function fbCrowdOne(o,br,instant,who){const r=o&&o.fb&&o.fb[br];if(!r||!r.before||!r.after||!r.pct)return '';
+/* br: whose night. who: that booker's name, or empty for your own. A Next time tip only shows on your own. step: under All fans,
+   tonight's fans as the segments' step and the after-the-bell step (the reveal's crowd table, quarters.js) */
+function fbCrowdOne(o,br,instant,who,step){const r=o&&o.fb&&o.fb[br];if(!r||!r.before||!r.after||!r.pct)return '';
  const dl=g=>Math.round(r.after[g]-r.before[g]);const n=FB_G.length;
  const at=t=>instant?'':` style="animation-delay:${t}ms"`;
  /* the reasons are worded for the booker reading about their own show */
@@ -845,7 +846,7 @@ function fbCrowdOne(o,br,instant,who){const r=o&&o.fb&&o.fb[br];if(!r||!r.before
   return ps.length?`The show lost ${fk(own)}, but ${fbList(ps)}.`:''};
  const rows=FB_G.map((g,k)=>{const v=fbVd(r,g),d=dd[k],t=tn[k],pop=at(FB_REV.p0+k*FB_REV.cell),w=top.includes(g)?why(g):'';const cl=clash(g,v,d);const note=[w,cl].filter(Boolean);return `<div class="srcr2"${at(k*FB_REV.row)}><span class="fgw">${fgLbl(g)}<b class="srv2 ${v[1]}"${pop}>${v[0]}</b></span><em class="srv2 ${!t?'muted':t>0?'good':'bad'}"${pop}>${!t?'steady':(t>0?'▲':'▼')+k1(t)}</em>${note.length?`<span class="srv2 srwyr"${pop}>${note.map(x=>`<i class="srwy">${esc(x)}</i>`).join('')}</span>`:''}</div>`}).join('');
  const tt=tn.reduce((a,x)=>a+x,0);
- return `<div class="srcrowd srone${instant?'':' in'}" data-br="${br}"><div class="srcr2 hd"><span class="srch">How they took ${who?esc(who)+'’s':'your'} show</span></div>${rows}<div class="srcr2 tot"${at(n*FB_REV.row)}><span>All fans</span><b class="srv2 ${tt>=0?'good':'bad'}"${at(FB_REV.p0+n*FB_REV.cell)}>${tt>=0?'+':'−'}${k1(tt)}</b></div>${typeof xrFeedHtml==='function'?xrFeedHtml(o,br,!who,at(FB_REV_MS-250),who):who?'':fbNextHtml(r,at(FB_REV_MS-250))}</div>`}
+ return `<div class="srcrowd srone${instant?'':' in'}" data-br="${br}"><div class="srcr2 hd"><span class="srch">How they took ${who?esc(who)+'’s':'your'} show</span></div>${rows}<div class="srcr2 tot"${at(n*FB_REV.row)}><span>All fans</span><b class="srv2 ${tt>=0?'good':'bad'}"${at(FB_REV.p0+n*FB_REV.cell)}>${tt>=0?'+':'−'}${k1(tt)}</b></div>${step&&typeof qhBellStep==='function'?qhBellStep(o,br,at(FB_REV.p0+n*FB_REV.cell)):''}${typeof xrFeedHtml==='function'?xrFeedHtml(o,br,!who,at(FB_REV_MS-250),who):who?'':fbNextHtml(r,at(FB_REV_MS-250))}</div>`}
 window.fbCrowdOne=fbCrowdOne;window.FB_REV_MS=FB_REV_MS;
 /* ---- after the show: The fans, then X Redditino (Head of PR) ---- */
 const FB_HANDLE={cas:['@MainEventOnly','@MondayNightMike','@BigNamesOrBust'],tech:['@StarRatingStan','@SellTheLeg','@CagematchReviewer'],
