@@ -1,6 +1,6 @@
 /* Tony Khan Simulator — suggested tag teams (v227).
    When you keep pairing the same wrestlers in tag or trios matches without making them a team, or an unnamed pairing wins
-   tag or trios gold, they come to your office door together and ask for a team name (v709): bestow one (you type it, with
+   tag or trios gold, they come to your office door together and ask for a team name (v711): bestow one (you type it, with
    ideas to tap) or tell them you don't see it. Either answer moves their morale. Turned down, they don't ask again unless
    they win gold together.
    State: S.tsug = {c:{key:times teamed}, l:[{k,ids,why,at}], no:[keys dismissed]}.
