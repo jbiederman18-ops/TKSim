@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v702';
+const APP_VERSION='v703';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -121,25 +121,25 @@ const TIERS={prospect:{n:'Prospect',cost:25,ring:[32,40],mic:[24,34],d:'Raw: a l
 /* v425: traits replace styles (traits.js). g = the fan group a trait reaches (it bridges matchups toward that group);
    sb = stipulation fit it adds (on top of the group's base fit). Slots open with popularity: see TR_TIERS. */
 const TRAITS={
- ringg:{n:'Ring General',i:'🧠',g:'tech',sb:{iron:2,twoof3:1},d:'Carries less skilled opponents to better matches. Suits Iron Man matches.'},
+ ringg:{n:'Ring General',i:'🧠',g:'tech',sb:{iron:2,twoof3:1},d:'Carries lesser workers: +2 chemistry against opponents 10+ points lower in-ring. Suits Iron Man matches.'},
  subs:{n:'Submission Specialist',i:'🦂',g:'tech',sb:{sub:4,iquit:3,twoof3:2,iron:2},d:'Ties people in knots. Thrives in Submission, "I Quit", 2 Out of 3 Falls and Iron Man matches.'},
  suplex:{n:'Suplex Machine',i:'🌀',g:'tech',sb:{twoof3:3,iron:2,lms:2,street:1},d:'Throws everyone around. Thrives in 2 Out of 3 Falls, Iron Man and Last Man Standing.'},
- monster:{n:'Monster',i:'👹',g:'beef',sb:{tables:3,lms:3,cage:2},d:'Dominant force. Electric against Underdogs; two Monsters just bump into each other. Suits Tables, Last Man Standing and cages.'},
+ monster:{n:'Monster',i:'👹',g:'beef',sb:{tables:3,lms:3,cage:2},d:'Dominant force. Electric chemistry against Underdogs (+4); two Monsters just bump into each other (−3). Suits Tables, Last Man Standing and cages.'},
  hard:{n:'Hard Hitter',i:'👊',g:'blood',sb:{street:3,lms:3,dog:3,texas:2,lights:2},d:'Every strike lands. Thrives in Street Fights, Last Man Standing, Dog Collar and Texas Death.'},
  bleed:{n:'Bleeder',i:'🩸',g:'blood',sb:{barbed:4,texas:3,bng:3,lights:3,dog:2,cage:2},d:'Wears the crimson mask. Thrives in deathmatches, Blood & Guts, Lights Out and cages.'},
- heatm:{n:'Heat Magnet',i:'🧲',g:'chaos',sb:{},d:'Feuds and rivalries heat up faster.'},
+ heatm:{n:'Heat Magnet',i:'🧲',g:'chaos',sb:{},d:'Feuds and rivalries heat up 30% faster.'},
  mouth:{n:'Mouthpiece',i:'🎙️',g:'chaos',sb:{iquit:2},d:'Better odds on mic spots and stronger promo ratings. Suits "I Quit" matches.'},
  dirty:{n:'Dirty Brawler',i:'🪑',g:'chaos',sb:{nodq:4,street:3,falls:3,lights:2,anarchy:2},d:'Rakes the eyes when the ref looks away. Thrives in No DQ, Street Fights and Falls Count Anywhere.'},
  power:{n:'Powerhouse',i:'💪',g:'beef',sb:{tables:3,lms:2,stampede:2},d:'Throws people around like luggage. Suits Tables, Last Man Standing and Stadium Stampede.'},
- dare:{n:'Daredevil',i:'🪂',g:'flip',sb:{},d:'Lives for the big spot: shines in Ladder, Tables, Falls Count Anywhere, Barbed Wire, Stadium Stampede, Triple Threat and 4-Way matches, and clicks with other Daredevils. Gets hurt more often.'},
- hilite:{n:'Highlight Machine',i:'🎞️',g:'flip',sb:{ladder:3,tornado:3,falls:2,stampede:2},d:'Flippy fans only. Every big spot goes viral: a great match with them in it hooks extra Flippy fans and casuals. Suits Ladder and Tornado Tag matches.'},
- crowd:{n:'Crowd Favorite',i:'❤️',sb:{},d:'Gains popularity faster from good matches.'},
- bigm:{n:'Big Match',i:'🏟️',sb:{},d:'Rises to the occasion on PPVs.'},
- show:{n:'Showstopper',i:'🎆',sb:{coffin:3,stampede:3,falls:3},d:'Made for the top of the card: better in the main event. Suits Coffin, Stadium Stampede and Falls Count Anywhere.'},
- under:{n:'Underdog',i:'🐶',sb:{},d:'Fans rally behind them, most of all against Monsters and anyone far more popular.'},
- story:{n:'Storyteller',i:'📖',sb:{twoof3:2,iron:1},d:'Knows how to structure a match: clicks a little with every opponent.'},
- tag:{n:'Tag Specialist',i:'🤝',sb:{tornado:2},d:'Clicks with any tag or trios partner.'},
- work:{n:'Workhorse',i:'💪',sb:{iron:2},d:'Wears down much slower from matches.'},
+ dare:{n:'Daredevil',i:'🪂',g:'flip',sb:{},d:'+4 in Ladder, Tables, Falls Count Anywhere, Barbed Wire, Stadium Stampede, Triple Threat and 4-Way matches; +2 chemistry with other Daredevils. Gets hurt more often.'},
+ hilite:{n:'Highlight Machine',i:'🎞️',g:'flip',sb:{ladder:3,tornado:3,falls:2,stampede:2},d:'Flippy fans only. Every big spot goes viral: a 4¼★+ match with them in it hooks extra Flippy fans and casuals. Suits Ladder and Tornado Tag matches.'},
+ crowd:{n:'Crowd Favorite',i:'❤️',sb:{},d:'Gains popularity 30% faster from good matches.'},
+ bigm:{n:'Big Match',i:'🏟️',sb:{},d:'Rises to the occasion: +3 match rating on PPVs.'},
+ show:{n:'Showstopper',i:'🎆',sb:{coffin:3,stampede:3,falls:3},d:'Made for the top of the card: +2 match rating in the main event. Suits Coffin, Stadium Stampede and Falls Count Anywhere.'},
+ under:{n:'Underdog',i:'🐶',sb:{},d:'Fans rally behind them. +4 chemistry against Monsters, +2 against anyone far more popular.'},
+ story:{n:'Storyteller',i:'📖',sb:{twoof3:2,iron:1},d:'Knows how to structure a match. +1 chemistry with every opponent.'},
+ tag:{n:'Tag Specialist',i:'🤝',sb:{tornado:2},d:'+3 chemistry with any tag or trios partner.'},
+ work:{n:'Workhorse',i:'💪',sb:{iron:2},d:'Builds up 40% less fatigue from matches.'},
  iron:{n:'Iron Body',i:'🛡️',sb:{},d:'Much less likely to get injured.'}};
 const hasT=(w,t)=>!!(w&&w.tr&&w.tr.includes(t));
 function seeded(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
