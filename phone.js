@@ -11,6 +11,7 @@
      4. Small buttons get a bigger invisible touch area (header week chip and gear, Details, finish/run-in tags, names in This
         week and on Titles) — nothing moves or changes size.
      5. The smallest card text has a floor: the stamina word, the R/M/P letters and the running-order MATCH/PROMO tags.
+     6. Home: the fan war (who's winning the season) sits right under the show, before the to-dos and the news.
    Loaded last (after desk.js). Nothing here changes how the game plays. */
 'use strict';
 (function(){
@@ -95,4 +96,10 @@ function backStep(){
  return false}
 window.addEventListener('popstate',()=>{armed=false;if(isTV())return;let kept=false;try{kept=backStep()}catch(e){console.warn('back',e);kept=true}if(kept)arm()});
 window.phoneBack=backStep;
+
+/* ---------- 6. the fan war under the show on Home ---------- */
+function homeWarUp(){if(!phone()||typeof tab==='undefined'||tab!=='home')return;const m=document.querySelector('#app main.t-home');if(!m)return;
+ const hero=m.querySelector(':scope>.showcard');const k=m.querySelector(':scope>.card>.tcwar,:scope>.card>.warnames');const war=k&&k.parentElement;
+ if(hero&&war&&hero.nextElementSibling!==war)hero.after(war)}
+if(typeof render==='function')hookStep('render','phone.js',{after(){try{homeWarUp()}catch(e){console.warn('phone home',e)}}});
 })();

@@ -140,6 +140,15 @@ function attnItems(){if(!S||S.phase!=='season')return [];
    say:[[t.a,fill(pickS(SAY['t_'+t.goal]||SAY.t_seg,'tr'+t.a),{B:B?B.name:''})]],request:t.a,askT:'Promised: '+t.txt,
    chip:i=>{const s=sg.find(x=>x.i===i);if(!s)return null;return t.goal==='rest'?(s.k==='match'?['b',`${L(A)} was promised the week off`]:null):t.goal==='avoid'?(B&&together(t.a,t.b)&&together(t.a,t.b).i===i?['b',`${L(A)} wanted to avoid ${L(B)}`]:null):ok?['ok',`Counts toward ${L(A)}'s promise`]:null}})});
 
+ /* belts of yours with no champion yet: book one a week until they're all crowned (go-live doesn't wait on it) */
+ if(typeof inaugList==='function'&&typeof crownCan==='function'){const v=inaugList().filter(crownCan);if(v.length){
+  const tn=c.filter(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.title&&v.some(t=>t.id===sl.d.title));const nx=crownNext();
+  add({id:'inaug',g:A_MUST,i:'👑',h:v.length>1?`${v.length} titles have no champion`:`The ${v[0].n} title has no champion`,
+   d:`Put a belt on the line in any match and the winner is your first champion.${nx?` Next up: ${nx.n}.`:''}`,
+   s:tn.length?['ok',`${tn.length>1?tn.length+' crowned':'One crowned'} tonight`]:['b','No title match tonight'],
+   a:nx?[tn.length?'Book another':'Book a title match',`crownBook('${nx.id}')`,tn.length?0:1]:null,gate:false,where:'🏆 The champions',
+   chip:i=>{const d=c[i]&&c[i].d;return d&&c[i].k==='match'&&d.title&&v.some(t=>t.id===d.title)?['ok','Crowns a champion']:null}})}}
+
  /* v193: the title picture — earned shots coming up soon that still need their feud built */
  if(typeof tpList==='function')tpList().forEach(e=>{if(!tpNeedsBuild(e))return;const C=e.champ[0];const tg=together(e.a,C.id);const behind=e.heat+TP_PACE*e.in<TP_READY;const ep=emptyPromo();
   add({id:'tp'+e.a+e.title,g:A_CH,i:'🎟️',h:`Build ${e.w.name} vs ${C.name}`,d:`${e.lab}: ${e.t.n} title ${e.ppv?'at '+e.ppv:'by week '+e.week}, ${e.in} week${e.in>1?'s':''} away. Heat 🔥${Math.round(e.heat)} — aim for ${TP_READY} before the night. A face-to-face promo builds it without giving the match away.`,

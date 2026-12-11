@@ -1012,6 +1012,13 @@ html.lk-hy .hudc{background:var(--s2);border:0;color:var(--text);font-weight:800
 html.lk-hy .hudc b{color:var(--text)}
 html.lk-hy header.top .hud .hudc:last-of-type{background:var(--gold);color:var(--ink)}
 html.lk-hy header.top .hud .hudc:last-of-type b{color:var(--ink)}
+/* the season race and the week's money trend beside fans and bank */
+html.lk-hy .hudc em{font-style:inherit;font-weight:800}
+html.lk-hy .hudc em.hlead.up{color:var(--good)}html.lk-hy .hudc em.hlead.dn{color:var(--bad)}html.lk-hy .hudc em.hlead.ev{color:var(--mut)}
+html.lk-hy header.top .hud .hudc em.hnet{color:var(--ink);font-size:.9em}
+html.lk-hy header.top .hud .hudc em.hnet i.hl{margin-left:2px}
+html.lk-hy .crrow .mini{flex:none}
+html.lk-hy .tlrow .trp .crb{margin-right:10px;align-self:center}
 html.lk-hy .gsw{background:var(--s2);box-shadow:none;color:var(--text)}
 html.lk-hy .gsw.on{background:var(--gold);color:var(--ink)}
 html.lk-hy .ver{color:#5d5a55}
