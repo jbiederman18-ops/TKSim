@@ -760,6 +760,7 @@ body.tv .twfoot .srx{font-size:15px!important;line-height:1.45;opacity:.85;margi
 .sr-btns .btn{margin:0;padding:12px 8px;font-size:16px}
 .sr-ctl{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
 .sr-ctl .mini{padding:5px 12px}
+.sr-ctl .sr-bt{display:flex;gap:8px;margin-left:auto}
 .sr-rep{margin:-4px 0 12px}
 
 @keyframes srFade{from{opacity:0}to{opacity:1}}

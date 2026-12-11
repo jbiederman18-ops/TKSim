@@ -36,24 +36,36 @@ const QH_ROWS=4,QH_TV_ROWS=6;
 function qhTenths(vals){const x=vals.map(v=>v/100),f=x.map(Math.floor);let need=Math.round(x.reduce((a,v)=>a+v,0))-f.reduce((a,v)=>a+v,0);
  x.map((v,i)=>[v-f[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(need>0){f[i]++;need--}});return f}
 function qhAmt(t){return t?(t>0?'+':'−')+(Math.abs(t)/10).toFixed(1)+'K':'0'}
-function qhBellHtml(br,who){const o=SRV.o,b=o.blocks.find(x=>x.brand===br);
- const head=`<div class="twh ${br} dn nt qhbell"><div class="twhd"><span class="twl">${esc(who)}</span></div>`;
- if(!b||!b.bell)return head+'<div class="qhwhy muted">Nothing else moved</div></div>';
+/* the bell's lines for one show: [label, tenths] (biggest first, as aired), rounded so they add up to the bell's printed step */
+function qhBellRows(o,br){const b=o.blocks.find(x=>x.brand===br);if(!b||!b.bell)return null;
  const them=o.blocks.filter(x=>x.brand!=='x').length>2?'other shows':srNm(br==='p'?'ai':'p');
- const t=qhTenths(b.bell.map(x=>x[1]));const rows=b.bell.map(([l],i)=>[l.replace('{them}',them),t[i]]).filter(x=>x[1]);
- const sum=t.reduce((a,v)=>a+v,0),tv=!!SRV.tv,max=tv?QH_TV_ROWS:QH_ROWS,cut=rows.length>max?max-1:rows.length;
- const row=([l,v])=>`<div class="qhwhy"><span>${esc(l)}</span><b class="${v>0?'good':'bad'}">${qhAmt(v)}</b></div>`;
- const rest=rows.slice(cut),rs=rest.reduce((a,x)=>a+x[1],0);
- const more=!rest.length?'':tv?row([`${rest.length} smaller changes`,rs]):`<details class="qhmore"><summary class="qhwhy"><span>${rest.length} more</span><b class="${rs>0?'good':rs<0?'bad':''}">${qhAmt(rs)}</b></summary>${rest.map(row).join('')}</details>`;
+ const bn=qhBn(o,br),t=bn!=null?qhTenthsTo(b.bell.map(x=>x[1]),Math.round(bn/100)):qhTenths(b.bell.map(x=>x[1]));
+ const rows=b.bell.map(([l],i)=>[l.replace('{them}',them),t[i]]).filter(x=>x[1]);
  const cv=b.conv&&b.conv.length?`<div class="qhcv">Casuals converted, none lost: ${b.conv.map(([g,v])=>`${fbK(v)} to ${esc(FG_N[g])}`).join(', ')}</div>`:'';
- return head+(rows.length?rows.slice(0,cut).map(row).join('')+more+`<div class="qhwhy qhsum"><span>After the bell</span><b class="${sum>0?'good':sum<0?'bad':''}">${qhAmt(sum)}</b></div>`:'<div class="qhwhy muted">Nothing else moved</div>')+cv+'</div>'}
-Object.assign(window,{qhColor,qhBellHtml,qhHasBell,qhLoIcon,qhPlateIcons,qhNight,qhFmt,qhFd,qhTotal,qhTenths,qhTenthsTo});
+ return {rows,sum:t.reduce((a,v)=>a+v,0),cv}}
+const qhRow=([l,v])=>`<div class="qhwhy"><span>${esc(l)}</span><b class="${v>0?'good':'bad'}">${qhAmt(v)}</b></div>`;
+/* the bell's own step on the stage: the show's name and the step's fans head the plate, its lines underneath */
+function qhBellHtml(br,who){const o=SRV.o,x=qhBellRows(o,br);
+ const head=amt=>`<div class="twh ${br} dn nt qhbell"><div class="twhd"><span class="twl">${esc(who)}</span>${amt}</div>`;
+ if(!x||!x.rows.length)return head('')+'<div class="qhwhy muted">Nothing else moved</div></div>';
+ const {rows,sum,cv}=x,tv=!!SRV.tv,max=tv?QH_TV_ROWS:QH_ROWS,cut=rows.length>max?max-1:rows.length;
+ const rest=rows.slice(cut),rs=rest.reduce((a,x)=>a+x[1],0);
+ const more=!rest.length?'':tv?qhRow([`${rest.length} smaller changes`,rs]):`<details class="qhmore"><summary class="qhwhy"><span>${rest.length} more</span><b class="${rs>0?'good':rs<0?'bad':''}">${qhAmt(rs)}</b></summary>${rest.map(qhRow).join('')}</details>`;
+ return head(`<b class="qhbt ${sum>0?'good':sum<0?'bad':''}">${qhAmt(sum)}</b>`)+rows.slice(0,cut).map(qhRow).join('')+more+cv+'</div>'}
+/* the bell inside the crowd table: tonight's fans as two steps, the segments then after the bell, which opens to its lines */
+function qhBellStep(o,br,at){const bn=qhBn(o,br);if(bn==null)return '';const x=qhBellRows(o,br);const tot=Math.round(qhTotal(o,br)/100),bt=Math.round(bn/100),sg=tot-bt;
+ const cl=v=>v>0?'good':v<0?'bad':'';const lines=x&&x.rows.length?x.rows.map(qhRow).join('')+x.cv:'<div class="qhwhy muted">Nothing else moved</div>';
+ return `<details class="qhstep"${at||''}><summary><span>Segments <b class="${cl(sg)}">${qhAmt(sg)}</b></span><span class="qhstb">After the bell <b class="${cl(bt)}">${qhAmt(bt)}</b></span></summary><div class="qhstl">${lines}</div></details>`}
+Object.assign(window,{qhColor,qhBellHtml,qhBellStep,qhBellRows,qhHasBell,qhLoIcon,qhPlateIcons,qhNight,qhFmt,qhFd,qhTotal,qhTenths,qhTenthsTo});
 (function(){const c=document.createElement('style');c.textContent=`
 .qhwhy{display:flex;gap:10px;align-items:baseline;justify-content:space-between;font-size:14px;line-height:1.3;margin:3px 0;text-align:left}.qhwhy span{min-width:0}.qhwhy b{white-space:nowrap;font:900 italic 16px/1 'BC',sans-serif}
-.qhsum{border-top:1px solid var(--line);padding-top:5px;margin-top:5px;font-weight:700}.qhsum b{font-size:19px}
 .qhmore summary{list-style:none;cursor:pointer;color:var(--mut);min-height:28px;margin:0;align-items:center;-webkit-tap-highlight-color:transparent}.qhmore summary::-webkit-details-marker{display:none}
 .qhmore summary span::after{content:' ▾'}.qhmore[open] summary span::after{content:' ▴'}.qhmore[open] summary b{visibility:hidden}
-.twh.qhbell .qhwhy{font-size:13px;margin:1px 0}.twh.qhbell .qhwhy b{font-size:15px}.twh.qhbell .qhsum b{font-size:17px}.twh.qhbell .qhsum{padding-top:4px;margin-top:2px}
+.twh.qhbell .qhwhy{font-size:13px;margin:1px 0}.twh.qhbell .qhwhy b{font-size:15px}
+.twh.qhbell .twhd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.qhbt{font:900 italic 19px/1 'BC',sans-serif;white-space:nowrap}
+.qhstep{margin:2px 0 4px;padding:0 2px}.qhstep summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:32px;cursor:pointer;font:700 11px/1 'BC',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);-webkit-tap-highlight-color:transparent}.qhstep summary::-webkit-details-marker{display:none}
+.qhstep summary b{font:900 italic 15px/1 'BC',sans-serif;letter-spacing:0;margin-left:5px}.qhstb::after{content:' ▾'}.qhstep[open] .qhstb::after{content:' ▴'}
+.qhstl{padding:2px 0 6px 10px;box-shadow:inset 2px 0 0 var(--line)}.qhstl .qhwhy{font-size:13px;margin:2px 0}.qhstl .qhwhy b{font-size:15px}
 body:not(.tv) .srv.mcard .twh.qhbell{gap:1px;padding-top:6px;padding-bottom:6px}
 .qhcv{font-size:12px;line-height:1.3;color:var(--mut);margin-top:3px;text-align:left}
 .qhleg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 6px}
