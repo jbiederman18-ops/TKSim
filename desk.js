@@ -570,6 +570,143 @@ function officeCols(){if(!desk())return;const m=document.querySelector('main.t-o
  if(C[2].children.length===1)hd.remove();
  rest.forEach(e=>{const h=C.map(c=>c.offsetHeight);C[h.indexOf(Math.min(...h))].appendChild(e)})}
 hookStep('render','desktop Office',{after(){try{officeCols()}catch(e){console.error('desk office',e)}}});
+/* =====================================================================================================================
+   v697 — a calmer desk. Yellow is for things you can click: panel labels are small and grey, list rows lose their
+   leading emoji, an empty panel is one line, the toast sits at the bottom of the window, and a match's default options
+   (Standard · Clean finish · No run-in) show only while you point at it.
+   Home says each thing once: the left column is one "Before you go live" list (the office line, the mandate,
+   the chant, Backstage this week, vacant titles); the PPV's hype and the calendar are one card; free agents are one
+   line per kind; the Wire skips what the page already shows and keeps three items.
+   Book: the PPV countdown sits under the show's name, Goals and Production move to the side panel under Needs
+   your attention, the champions to crown fold to one line, Suggest the rest / Clear card stay at the top of the card
+   as you scroll, and every segment but the one you're booking is a compact row.
+   ===================================================================================================================== */
+const CM='body:not(.tv)';
+const css9=`@media ${MQ}{
+ html.lk-hy ${CM} main .card .h.small,html.lk-hy ${CM} main .h.small,html.lk-hy ${CM} main .card .h.wkh,${CM} main .wkg,${CM} main .chk,${CM} .dkbr .dkbrh b,${CM} main .crcov .crcl,html.lk-hy ${CM} main .card.conbar>.row>b,html.lk-hy ${CM} main details.card>summary .h.small{font:700 12px/1.2 'Barlow',sans-serif!important;font-style:normal!important;letter-spacing:.14em!important;text-transform:uppercase;color:#9c978d!important;-webkit-text-fill-color:#9c978d!important}
+ ${CM} main .tcs .tclb{color:#e9e4d8}
+ ${CM} main .tcs .tcnum{color:#8a857b}
+ ${CM} main .wkp .wkr .wki{display:none}
+ ${CM} main .wkp .wkr{display:block}
+ ${CM} #toast,${CM}.tcbody #toast{top:auto!important;bottom:28px!important}
+ ${CM} .dkempty{display:flex;align-items:baseline;gap:12px;padding-top:12px!important;padding-bottom:12px!important}
+ ${CM} .dkempty>.dkel{flex:1;color:var(--mut);font-size:13px}
+ ${CM} .dkempty>a{font-size:12.5px;color:var(--gold2)}
+ /* a match's defaults show while you point at it (or tab into it) */
+ ${CM} main.t-book .tcs:not(:hover):not(:focus-within) .dkrow .tcmods .tcm.q{display:none}
+ ${CM} main.t-book .tcs .dkrow .tcmods .dkopt{display:none;padding:2px 0;font:600 12.5px/1.3 'Barlow',sans-serif;color:var(--mut);text-decoration:underline dotted rgba(255,255,255,.25);text-underline-offset:3px}
+ ${CM} main.t-book .tcs:not(:hover):not(:focus-within) .dkrow .tcmods:not(:has(.tcm:not(.q))) .dkopt{display:inline}
+ ${CM} main.t-book .tcs:not(:hover):not(:focus-within) .dkrow .tcmods .tcm:not(.q):not(:has(~.tcm:not(.q))):after{display:none}
+ ${CM} main.t-book .tcs:is(:hover,:focus-within) .dkrow .tcmods .tcm:not(:has(~.tcm)):after{display:none}
+}`;
+const st9=document.createElement('style');st9.id='deskcss9';st9.textContent=css9;document.head.appendChild(st9);
+/* a leading emoji on a line of text goes (the headline cards keep theirs) */
+const EMO=/^\s*(?:[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}][️‍\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}]*\s*)+/u;
+function unEmo(el){if(!el)return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let t;
+ while((t=w.nextNode())){if(!t.textContent.trim())continue;if(t.parentElement.closest('.muted')&&el.matches('.news')){continue}
+  const s=t.textContent.replace(EMO,m=>/^\s/.test(m)?' ':'');if(s!==t.textContent)t.textContent=s;return}}
+function emptyLine(card,label,text,link){if(!card||card.classList.contains('dkempty'))return;card.classList.add('dkempty');
+ card.innerHTML=`<span class="h small" style="margin:0">${esc(label)}</span><span class="dkel">${esc(text)}</span>${link||''}`}
+function calm(){if(!desk())return;const m=document.querySelector('#app main');if(!m)return;
+ m.querySelectorAll('.wkp .h.wkh,.chk,.news,.wkp .wkr>span:last-child,.card.conbar>.row>b').forEach(unEmo);
+ m.querySelectorAll('.card').forEach(c=>{const h=c.querySelector(':scope>.row.sb>.h.small,:scope>.h.small');if(h&&/hottest feuds/i.test(h.textContent)&&/no feuds yet/i.test(c.textContent))emptyLine(c,'Hottest feuds','None yet')});
+ const arc=m.querySelector('.card.arcstrip');if(arc&&/no arcs running/i.test(arc.textContent))emptyLine(arc,'Your arcs','None running',`<a href="#" onclick="go('arcs');return false">Start one ›</a>`);
+ m.querySelectorAll('details.fbd').forEach(d=>{if(!d._dkc&&/none yet/i.test((d.querySelector('summary')||{}).textContent||'')){d._dkc=1;d.open=false}})}
+hookStep('render','desktop calm',{after(){try{calm()}catch(e){console.error('desk calm',e)}}});
+/* ---------- Home ---------- */
+const HC='body:not(.tv) main.t-home:has(>.hcols)';
+const css10=`@media ${MQ}{
+ ${HC}>.hcols>.hc0{gap:0;background:#121215;box-shadow:inset 0 0 0 1px var(--line)}
+ ${HC}>.hcols>.hc0>.dkhl{padding:14px 16px 10px;font:800 italic 18px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff}
+ ${HC}>.hcols>.hc0>.card{background:none!important;box-shadow:none!important;border-top:1px solid var(--line)}
+ ${HC}>.hcols>.hc0>.card.bstrip.hot{box-shadow:inset 3px 0 0 var(--red)!important}
+ ${HC}>.hcols>.hc0>.card.warn{border-left:0;padding-top:12px;padding-bottom:12px;font-size:14px}
+ ${HC} .wkp>.row.sb>.muted.tiny{display:none}
+ ${HC} .wkp .wkc>span.dkx{display:none}
+ ${HC}>.hcols>div>.hyps.dkj{margin-bottom:0!important;box-shadow:inset 1px 0 0 var(--line),inset -1px 0 0 var(--line),inset 0 1px 0 var(--line)}
+ ${HC}>.hcols>div>.hyps.dkj+.seascal{margin-top:-12px!important;padding-top:4px;box-shadow:inset 1px 0 0 var(--line),inset -1px 0 0 var(--line),inset 0 -1px 0 var(--line)}
+ ${HC}>.hcols>div>.hyps.dkj+.seascal>.row.sb{display:none}
+ ${HC}>.hcols>div>.hyps.dkj+.seascal .calstrip{margin-top:0}
+ ${HC} .tcwar .tcnp>span.dkx{visibility:hidden}
+ ${HC} .news.dkx{display:none}
+ ${HC}>.hcols .tcdecks .tile:not(.tcdkt):not([onclick="go('office')"]){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:14px;row-gap:2px;min-height:0;padding:12px 16px;text-align:left}
+ ${HC}>.hcols .tcdecks .tile:not(.tcdkt)>svg{grid-row:1/3;width:22px;height:22px;margin:0}
+ ${HC}>.hcols .tcdecks .tile:not(.tcdkt)>b{grid-column:2;margin:0;font-size:18px;line-height:1}
+ ${HC}>.hcols .tcdecks .tile:not(.tcdkt)>span{grid-column:2;margin:0}
+ ${HC}>.hcols .tcdecks .tile:not(.tcdkt)>em{display:none}
+ ${HC} .wkr.dkfa{display:block}
+ ${HC} .wkr.dkfa b{font-weight:600;color:#cfc9bc}
+}`;
+const st10=document.createElement('style');st10.id='deskcss10';st10.textContent=css10;document.head.appendChild(st10);
+function homeCalm(){if(!desk())return;const m=document.querySelector('main.t-home');if(!m)return;const W=m.querySelector(':scope>.hcols');if(!W||W._dk)return;W._dk=1;
+ const C0=W.querySelector('.hc0');
+ /* one list: what to do before you go live */
+ const warn=W.querySelector('.card.warn');if(warn&&C0&&/vacant/i.test(warn.textContent))C0.appendChild(warn);
+ if(C0&&C0.children.length){const h=document.createElement('div');h.className='dkhl';h.textContent='Before you go live';C0.prepend(h)}
+ /* Backstage this week: the calendar and the belts to crown are on the page already */
+ const wkc=m.querySelector('.wkp .wkc');if(wkc)[...wkc.children].forEach(s=>{if(/^\W*\s*\S.* in \d+ weeks?$/.test(s.textContent.trim())&&m.querySelector('.hyps,.seascal'))s.classList.add('dkx');if(/yours to crown/i.test(s.textContent)&&warn)s.classList.add('dkx')});
+ if(wkc&&![...wkc.children].some(s=>!s.classList.contains('dkx')))wkc.style.display='none';
+ /* free agents: one line per kind */
+ const rows=[...m.querySelectorAll('.wkp .wkr')];
+ const fold=(re,lab,tail)=>{const l=rows.filter(r=>r.isConnected&&re.test(r.textContent));if(l.length<2)return;
+  const bits=l.map(r=>{const a=r.querySelector('a');const pop=(r.textContent.match(/POP (\d+)/)||[])[1];const fee=tail?(r.textContent.match(/\(\$[\d.]+[KM]?\)/)||[''])[0]:'';
+   return `${a?a.outerHTML:''}${pop?` <span class="muted">${pop}</span>`:''}${fee?` <span class="muted">${fee}</span>`:''}`});
+  const n=document.createElement('div');n.className='wkr dkfa';n.innerHTML=`<b>${lab}:</b> ${bits.join(', ')}`;l[0].before(n);l.forEach(r=>r.remove())};
+ fold(/just hit the market/i,'New on the market, the rival can bid');fold(/last week to sign/i,'Last week to sign',true);
+ /* Brand war: no label that repeats the name; no all-zero season line */
+ m.querySelectorAll('.tcwar .tcnp').forEach(n=>{const s=n.querySelector(':scope>span'),b=n.querySelector(':scope>b');if(s&&b&&s.textContent.trim().toLowerCase()===b.textContent.trim().toLowerCase())s.classList.add('dkx')});
+ m.querySelectorAll('.muted.tiny.center').forEach(e=>{if(/[+−-]0K vs [+−-]?0K/.test(e.textContent))e.style.display='none'});
+ /* the PPV's hype and the calendar: one card */
+ const hy=m.querySelector('.hcols .hyps'),sc=m.querySelector('.hcols .seascal');if(hy&&sc&&hy.parentNode===sc.parentNode){hy.after(sc);hy.classList.add('dkj')}
+ /* the Wire: not what the page already shows, three items */
+ const mand=!!m.querySelector('.chanth'),fa=!!m.querySelector('.wkp .wkr a');let k=0;
+ m.querySelectorAll('.news').forEach(n=>{const t=n.textContent;if((mand&&/new network mandate/i.test(t))||(fa&&/free agency:/i.test(t))||k>=3)n.classList.add('dkx');else k++})}
+hookStep('render','desktop Home: calm',{after(){try{homeCalm()}catch(e){console.error('desk home calm',e)}}});
+/* ---------- Book ---------- */
+const BK='body:not(.tv) main.t-book.dk2';
+const css11=`@media ${MQ}{
+ ${BK}>.dkbl>.showcard+.hyps{margin-top:-12px;box-shadow:inset 1px 0 0 var(--line),inset -1px 0 0 var(--line),inset 0 -1px 0 var(--line)}
+ ${BK}>.dkbl>.showcard .venue.mt{display:none}
+ ${BK}>.dkba:has(>.card.attn)>.lvdock{display:none}
+ ${BK}>.dkba>.card.bkgoals .gl{padding-left:0;padding-right:0}
+ ${BK}>.dkba .dkfold>.h.small{cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;margin:0!important}
+ ${BK}>.dkba .dkfold>.h.small:after{content:'▸';color:var(--mut)}
+ ${BK}>.dkba .dkfold.open>.h.small:after{content:'▾'}
+ ${BK}>.dkba .dkfold:not(.open)>:not(.h){display:none}
+ ${BK}>.dkba .dkfold>.h.small i{font-style:normal;margin-left:auto;margin-right:10px;color:var(--mut);letter-spacing:0;text-transform:none}
+ ${BK}>.dkbl>.row.bkacts{position:sticky;top:60px;z-index:6;margin:0 0 10px!important;padding:8px 0;background:var(--bg);gap:10px}
+ ${BK}>.dkbl>.row.bkacts>.btn{padding-top:9px;padding-bottom:9px;font-size:15px}
+ /* every segment but the one you're booking is a compact row */
+ ${BK} .tcs:not(.act) .tcin.dkrow{padding-top:9px;padding-bottom:9px;row-gap:4px}
+ ${BK} .tcs:not(.act) .dkrow .tcside .tkc{--w:66px}${BK} .tcs:not(.act) .dkrow .tcdrop{width:66px}
+ ${BK} .tcs:not(.act) .dkrow .tcmat.many .tkc{--w:58px}${BK} .tcs:not(.act) .dkrow .tcmat.many .tcdrop{width:58px}
+ ${BK} .tcs:not(.act) .dkrow .tcvs{font-size:17px}
+ ${BK} .tcs:not(.act) .dkrow>.dka .tcsum b{font-size:17px}
+ ${BK} .tcs:not(.act) .dkrow>.dka .tcmods{margin-top:6px}
+ ${BK} .tcs:not(.act) .tcin.dkrow:not(:has(>.tcmat.fld)):not(:has(>.tcmat.many .tcside>.tkc:nth-child(3))){grid-template-columns:180px auto minmax(0,1fr);grid-template-rows:auto auto}
+ ${BK} .tcs:not(.act) .dkrow:not(:has(>.tcmat.fld)):not(:has(>.tcmat.many .tcside>.tkc:nth-child(3)))>.tcmat{grid-column:2}
+ ${BK} .tcs:not(.act) .dkrow:not(:has(>.tcmat.fld)):not(:has(>.tcmat.many .tcside>.tkc:nth-child(3)))>.dkc{grid-column:3;grid-row:2;margin-top:0;border-left:1px solid var(--line);padding-left:18px}
+ ${BK} .tcs:not(.act) .dkrow>.dkc .tcpl{grid-template-columns:repeat(2,max-content);max-width:none;gap:6px 22px}
+ ${BK} .tcs:not(.act) .dkrow>.dkc .tcpl>span{font-size:11px;justify-content:flex-start;gap:8px;white-space:nowrap}
+ ${BK} .tcs:not(.act) .dkrow .tcwin{min-height:16px;font-size:9.5px}
+ ${BK} .tcs:not(.act) .dkrow .dkpt span{font-size:12.5px}
+}`;
+const st11=document.createElement('style');st11.id='deskcss11';st11.textContent=css11;document.head.appendChild(st11);
+let CHMP=false;window.dkChamp=()=>{CHMP=!CHMP;document.querySelectorAll('main.t-book .dkba .dkfold.dkch').forEach(e=>e.classList.toggle('open',CHMP))};
+function bookCalm(m){if(!m.classList.contains('dk2'))return;const L=m.querySelector(':scope>.dkbl'),A=m.querySelector(':scope>.dkba');if(!L||!A)return;
+ /* the PPV countdown under the show's name */
+ const sc=L.querySelector(':scope>.showcard'),hy=L.querySelector(':scope>.hyps');if(sc&&hy&&sc.nextElementSibling!==hy)sc.after(hy);
+ /* Goals and Production under Needs your attention */
+ const at=A.querySelector(':scope>.card.attn'),lv=A.querySelector(':scope>.lvdock');let after=lv||at;
+ const pr=A.querySelector(':scope>.card.prodstrip');if(after&&pr&&after.nextElementSibling!==pr)after.after(pr);if(pr)after=pr;
+ const gl=L.querySelector(':scope>.card.bkgoals')||A.querySelector(':scope>.card.bkgoals');if(after&&gl&&after.nextElementSibling!==gl)after.after(gl);
+ /* the champions to crown: one line until you open it */
+ A.querySelectorAll(':scope>.card.warn').forEach(w=>{const h=w.querySelector(':scope>.h.small');if(!h||w.classList.contains('dkfold')||!/crown/i.test(h.textContent))return;
+  const n=w.querySelectorAll(':scope>.row').length;if(n<3)return;w.classList.add('dkfold','dkch');w.classList.toggle('open',CHMP);
+  h.insertAdjacentHTML('beforeend',`<i>${n}</i>`);h.setAttribute('role','button');h.tabIndex=0;h.onclick=()=>dkChamp();h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();dkChamp()}}});
+ /* Suggest the rest / Clear card at the top of the card */
+ const ac=L.querySelector(':scope>.row.bkacts'),rd=L.querySelector(':scope>.rord');
+ if(ac&&rd){const top=L.querySelector(':scope>.crcov')||rd.previousElementSibling;if(top&&top!==ac&&top.nextElementSibling!==ac)top.after(ac)}}
 /* the reveal says "click" on a computer: its hints were written for a phone ("Tap for segment 2", "Tap anywhere to advance") */
 function clickWords(){const m=document.getElementById('modal');if(!m||!desk()||!document.getElementById('srv'))return;
  const tw=document.createTreeWalker(m,NodeFilter.SHOW_TEXT);let t;
@@ -587,12 +724,15 @@ function goBtn(){const r=document.querySelector('header.top .hdr-r');if(!r)retur
  let lab=null,dis=false,act=null;
  if(desk()&&S&&S.phase==='season'&&!live()){
   if(typeof tab!=='undefined'&&tab==='book'){const lv=document.querySelector('#app main .lvdock .btn.live');if(lv){lab=lv.textContent.replace(/▸/g,'').trim();dis=lv.disabled;act=()=>lv.click()}}
-  else{lab='Book the show';act=()=>{go('book');window.scrollTo(0,0)}}}
+  else if(typeof tab==='undefined'||tab!=='home'){lab='Book the show';act=()=>{go('book');window.scrollTo(0,0)}}}
  if(!lab){if(b)b.remove();return}
  if(!b){b=document.createElement('button');b.className='dkgo';b.onclick=()=>{if(b._a&&!b.disabled)b._a()};const g=r.querySelector('.gsw');r.insertBefore(b,g||null)}
  const html=`${esc(lab)} ▸<kbd>G</kbd>`;if(b.innerHTML!==html)b.innerHTML=html;b.disabled=dis;b._a=act;b.title=`${lab} (G)`;b.classList.toggle('rdy',typeof tab!=='undefined'&&tab==='book')}
 document.addEventListener('keydown',e=>{if((e.key!=='g'&&e.key!=='G')||e.ctrlKey||e.metaKey||e.altKey||typing(e.target)||modalOpen()||document.getElementById('tut'))return;
- const b=document.querySelector('header.top .dkgo');if(!b||b.disabled||!desk())return;e.preventDefault();b.click()});
+ const b=document.querySelector('header.top .dkgo');if(!desk())return;
+ /* Home has no header button (v697): G is its banner's Book the show */
+ if(!b&&typeof tab!=='undefined'&&tab==='home'&&S&&S.phase==='season'&&!live()){e.preventDefault();go('book');window.scrollTo(0,0);return}
+ if(!b||b.disabled)return;e.preventDefault();b.click()});
 
 /* 2. Book in two panes */
 /* v641: feuds right under Go live and the blockers — heat is the biggest boost a match gets */
@@ -718,7 +858,7 @@ window.dkFitTabs=fitTabs;
 window.addEventListener('resize',()=>requestAnimationFrame(()=>{try{fitTabs()}catch(e){}}));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{try{fitTabs()}catch(e){}});
 
-function layout(){if(!desk()){fitTabs();return}const m=mainEl();if(m){try{bookPanes(m)}catch(e){console.warn('dk book',e)}try{rosterTable(m)}catch(e){console.warn('dk roster',e)}try{draftCols(m)}catch(e){}}
+function layout(){if(!desk()){fitTabs();return}const m=mainEl();if(m){try{bookPanes(m)}catch(e){console.warn('dk book',e)}try{bookCalm(m)}catch(e){console.warn('dk book calm',e)}try{rosterTable(m)}catch(e){console.warn('dk roster',e)}try{draftCols(m)}catch(e){}}
  try{goBtn()}catch(e){}try{tips()}catch(e){}try{fitTabs()}catch(e){}}
 hookStep('render','desktop layout',{after(){layout()}});
 let lq=0;const mo3=new MutationObserver(()=>{if(!lq)lq=requestAnimationFrame(()=>{lq=0;layout()})});
