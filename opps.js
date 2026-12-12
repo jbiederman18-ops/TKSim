@@ -17,7 +17,10 @@ const OPP_TV={
  chant:{2:{pt:'callout'}},
  promo:{0:{pt:'callout'},1:{pt:'callout'}},
  award:{0:{pt:'callout'}},
- celeb:{0:{pt:'callout'},1:{pt:'callout'}}
+ celeb:{0:{pt:'callout'},1:{pt:'callout'}},
+ leak:{1:{pt:'callout'}},
+ belt:{1:{pt:'vignette'}},
+ dirtsheet:{1:{pt:'callout'}}
 };
 const OPP_LETDOWN=4;
 function oppList(){return (S.opps=Array.isArray(S.opps)?S.opps:[])}
