@@ -23,7 +23,7 @@
      Appending is how stops drift into patch notes.
    • tools/check-tutorial.py fails on history/design phrasing (TUT_BANNED). If it flags a line, rewrite it, don't
      dodge the pattern. */
-const TUT_REV=123;
+const TUT_REV=124;
 const TUT_KEY='tksim_tut';
 const TUT_WORDS=190;  /* longest a stop may be (checked by tools/check-tutorial.py) */
 const TUT_MISS=[];
@@ -97,8 +97,8 @@ const TUT_STEPS=[
  b:()=>`Story is what lifts a match past 3½★, and most of story is <b>feud heat</b>. Everyone on opposite sides of a match or promo builds heat with each other, fastest with face vs heel, a title on the line or a messy finish. Same pairing two weeks running? Half the heat. What, can you not think of a different match to run, idiot?<br><br>Once a feud passes <b>35 heat</b>, end it with a <b>clean</b> finish: on a PPV for the biggest payoff, or on TV with <b>Make it the blow-off</b>. Go 8 weeks without a PPV match and the feud rots.`},
 {id:'s.suggest',track:'season',since:123,tab:'book',page:'book',opt:true,sel:'main [onclick="suggestFill()"]',sys:['booking'],t:'Need a starting point?',
  b:()=>`<b>Suggest the rest</b> fills your empty slots with the best matches on paper and leaves what you've booked alone. It books from stats only. It won't feed your crowds, keep your promises, build feuds or watch stamina and morale. That’s your job. You know that by now.`},
-{id:'s.live',track:'season',since:123,tab:'book',page:'book',sel:()=>{const b=document.querySelector('main .btn.live');return b&&b.getClientRects().length?b:document.querySelector('header.top .dkgo')},sys:['live','production','fan groups'],t:'Go live',
- b:()=>`Pick tonight's <b>🎆 production</b> above Go live. It lifts the whole show's rating and costs more at PPVs; the switch under it books it every week you can afford it.<br><br>After the reveal, tap ${tvRival()}’s fan total to see which crowds ${ON()?'they are':'they’re'} stealing from you. They deserve it, too, beautiful bastards.`},
+{id:'s.live',track:'season',since:124,tab:'book',page:'book',sel:()=>{const b=document.querySelector('main .btn.live');return b&&b.getClientRects().length?b:document.querySelector('header.top .dkgo')},sys:['live','production','fan groups'],t:'Go live',
+ b:()=>`Pick tonight's <b>🎆 production</b> above Go live. Pyro and spectacle pull in <b>Casuals</b> every show, and the bigger package pulls in more. It's the same bank that pays for arcs, stipulations and free agents, and it costs more at PPVs, so pick what tonight's worth. The switch under it books it every week you can afford it.<br><br>After the reveal, tap ${tvRival()}’s fan total to see which crowds ${ON()?'they are':'they’re'} stealing from you. They deserve it, too, beautiful bastards.`},
 {id:'s.arcs',track:'season',since:123,tab:'arcs',page:'arcs',sel:()=>document.querySelector('main .aseg')||document.querySelector('main .card'),sys:['arcs','stories','development','popularity'],t:'Arcs',
  b:()=>`An arc is a storyline you buy for one wrestler: a few <b>stops</b> to book (a match or a promo) and a <b>payoff</b>. A stop counts the night you book it and grows the skill it used: Mic for a promo, In-ring for a match.<br><br>You get five weeks for the stops, and the payoff opens the week after the last one. Land it before the deadline and it changes them: a turn, a trait, a second crowd, a team, a jump in popularity. Better segments, bigger reward. Miss it and they're let down, and that's your fault.<br><br><b>Arcs lift the lower card most</b>, and cost less for them. Stars at ${tv('ARC_STAR',()=>ARC_STAR,85)}+ get bigger stories but grow less. Everyone is secretly made for one arc: get lucky and run it with them and the rewards’ll make you cry harder than your spouse did on their wedding night knowing they had to be married to a dumbshit like you.`},
 {id:'s.tpic',track:'season',since:123,tab:'titles',page:'titles',sel:'main .card.belt',sys:['titles','prestige'],t:'Crown your champions',
