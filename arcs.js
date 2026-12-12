@@ -188,7 +188,7 @@ const ARCS={
   pick:A=>{const l=aRoster([A.id]).filter(w=>!inTeam(A.id,w.id)&&!arcIn(w.id));const B=aBest(l,w=>{try{return teamParts(A,w).reduce((s,x)=>s+x.v,0)*3+w.pop/10}catch(e){return w.pop/10}});return B?{b:B.id}:null},
   step:(s,a)=>sSame(s,a.a,a.b)&&s.sides.every(x=>x.length===2),min:2.75,pay:(s,a)=>sSame(s,a.a,a.b)&&sWon(s,a.a),
   plan:(a,st)=>[{kind:'match',type:'tag',side:[a.a,a.b],n:2,win:st==='pay'?0:null}],
-  also:(a,s,n)=>{const A=aW(a.a),B=aW(a.b);const nm=`${aLast(A)} & ${aLast(B)}`;S.teams=(S.teams||[]);if(!S.teams.some(t=>t.m.includes(a.a)&&t.m.includes(a.b)))S.teams.push({id:'t'+(typeof partyNid==='function'?partyNid():S.nid++),n:nm,type:'team',m:[a.a,a.b]});
+  also:(a,s,n)=>{const A=aW(a.a),B=aW(a.b);const nm=`${aLast(A)} & ${aLast(B)}`;S.teams=(S.teams||[]);if(!S.teams.some(t=>t.m.includes(a.a)&&t.m.includes(a.b)))S.teams.push({id:'t'+(typeof nextId==='function'?nextId():S.nid++),n:nm,type:'team',m:[a.a,a.b]});
    const k=key(a.a,a.b);S.chem[k]=clamp((S.chem[k]||0)+(a.q==='great'?3:1),-5,6);n.push(`🤝 ${nm} are officially a team.`)},
   win:()=>({})},
  faction:{lane:'trait',gets:'A faction with {B} and {C}',i:'🛡️',n:'Start a Faction',need:3,
@@ -197,7 +197,7 @@ const ARCS={
   step:(s,a)=>sSame(s,a.a,a.b)||sSame(s,a.a,a.c)||sTog(s,a.a,a.b)||sTog(s,a.a,a.c),
   pay:(s,a)=>sSame(s,a.a,a.b)&&sSame(s,a.a,a.c)&&sWon(s,a.a),
   plan:(a,st)=>st==='build'?[{kind:'promo',type:'rally',a:a.a,b:(a.have||0)%2?a.c:a.b},{kind:'match',type:'tag',side:[a.a,(a.have||0)%2?a.c:a.b],n:2}]:[{kind:'match',type:'trios',side:[a.a,a.b,a.c],n:3,win:0}],
-  also:(a,s,n)=>{const A=aW(a.a);const nm=`${aLast(A)}'s crew`;S.teams=S.teams||[];S.teams.push({id:'t'+(typeof partyNid==='function'?partyNid():S.nid++),n:nm,type:'faction',m:[a.a,a.b,a.c]});
+  also:(a,s,n)=>{const A=aW(a.a);const nm=`${aLast(A)}'s crew`;S.teams=S.teams||[];S.teams.push({id:'t'+(typeof nextId==='function'?nextId():S.nid++),n:nm,type:'faction',m:[a.a,a.b,a.c]});
    [[a.a,a.b],[a.a,a.c],[a.b,a.c]].forEach(([x,y])=>{const k=key(x,y);S.chem[k]=clamp((S.chem[k]||0)+(a.q==='great'?2:1),-5,6)});n.push(`🛡️ A new faction is born: ${nm}.`)},
   win:()=>({})},
  join:{lane:'trait',gets:'A place in {F}',i:'🚪',n:'Join a Faction',need:3,bstep:0,
@@ -261,7 +261,7 @@ const ARCS={
   step:(s,a)=>{if(s.kind!=='promo'||!s.b||!s.ids.includes(a.a))return false;const o=s.a===a.a?s.b:s.a;a.opp=a.opp||[];if(a.opp.includes(o))return false;a.opp.push(o);return true},
   pay:(s,a)=>s.kind==='promo'&&s.type==='rally'&&s.ids.includes(a.a)&&(a.opp||[]).some(id=>s.ids.includes(id))&&arcCultFollowers(a,s.ids).length===2,
   plan:(a,st)=>{if(st==='pay'){const f=(a.opp||[]).find(id=>aMine(id)&&!aW(id).inj);return f?[{kind:'promo',type:'rally',a:a.a,b:f}]:null}const A=aW(a.a);const nw=aRoster([a.a]).filter(w=>!(a.opp||[]).includes(w.id));const o=aBest(nw.filter(w=>w.al===A.al&&w.pop<A.pop),w=>w.pop+aMate(A,w)*3)||aBest(nw,w=>-w.pop+aMate(A,w)*3);return o?[{kind:'promo',type:'rally',a:a.a,b:o.id}]:null},
-  also:(a,s,n)=>{const m=[a.a,...arcCultFollowers(a,s.kind==='match'?s.sides[sSide(s,a.a)]:s.ids)];if(m.length<3)return;const nm=`${aLast(aW(a.a))}'s following`;S.teams=S.teams||[];S.teams.push({id:'t'+(typeof partyNid==='function'?partyNid():S.nid++),n:nm,type:'faction',m});
+  also:(a,s,n)=>{const m=[a.a,...arcCultFollowers(a,s.kind==='match'?s.sides[sSide(s,a.a)]:s.ids)];if(m.length<3)return;const nm=`${aLast(aW(a.a))}'s following`;S.teams=S.teams||[];S.teams.push({id:'t'+(typeof nextId==='function'?nextId():S.nid++),n:nm,type:'faction',m});
    for(let i=0;i<m.length;i++)for(let j=i+1;j<m.length;j++){const k=key(m[i],m[j]);S.chem[k]=clamp((S.chem[k]||0)+(a.q==='great'?2:1),-5,6)}n.push(`🕯️ ${nm} is born.`)},
   win:(a,w,q)=>({mic:1})},
  redemption:{lane:'mic',i:'🌅',n:'Redemption Road',need:3,gets:'Mic, popularity and a big morale lift',
@@ -317,7 +317,7 @@ const ARCS={
   pick:A=>({}),
   step:(s,a)=>sTog(s,a.a,a.b)||sSame(s,a.a,a.b),pay:(s,a)=>sSame(s,a.a,a.b)&&sWon(s,a.a),
   plan:(a,st)=>st==='build'?[{kind:'promo',type:'rally',a:a.a,b:a.b},{kind:'match',type:'tag',side:[a.a,a.b],n:2}]:[{kind:'match',type:'tag',side:[a.a,a.b],n:2,win:0}],
-  also:(a,s,n)=>{const nm=`${aLast(aW(a.a))} & ${aLast(aW(a.b))}`;S.teams=S.teams||[];if(!S.teams.some(t=>t.m.includes(a.a)&&t.m.includes(a.b)))S.teams.push({id:'t'+(typeof partyNid==='function'?partyNid():S.nid++),n:nm,type:'team',m:[a.a,a.b]});const k=key(a.a,a.b);S.chem[k]=clamp((S.chem[k]||0)+(a.q==='great'?3:2),-5,6);n.push(`🔁 ${nm} are back together.`)},
+  also:(a,s,n)=>{const nm=`${aLast(aW(a.a))} & ${aLast(aW(a.b))}`;S.teams=S.teams||[];if(!S.teams.some(t=>t.m.includes(a.a)&&t.m.includes(a.b)))S.teams.push({id:'t'+(typeof nextId==='function'?nextId():S.nid++),n:nm,type:'team',m:[a.a,a.b]});const k=key(a.a,a.b);S.chem[k]=clamp((S.chem[k]||0)+(a.q==='great'?3:2),-5,6);n.push(`🔁 ${nm} are back together.`)},
   win:(a,w,q)=>({pop:q==='great'?2:1})},
  hardcore:{lane:'trait',i:'🩸',n:'Hardcore Initiation',need:3,gets:'The {T} trait, and Bloodhound fans',
   d:'Earn your stripes in the rough stuff, then survive a deathmatch.',build:'A hardcore stipulation match (Street Fight, No DQ, Tables…)',payoff:'A deathmatch (Barbed Wire, Texas Death, Lights Out) on a PPV',
@@ -383,7 +383,7 @@ const ARCS={
   pick:A=>aRoster([A.id]).filter(w=>w.g===A.g).length>=5?{}:null,
   setup:(a,A)=>{const own=(t,id,ex)=>(t.type==='faction'||t.type==='trios')&&t.m.includes(id)&&!t.m.includes(ex[0])&&t.m.filter(x=>aMine(x)&&!ex.includes(x)).length>=3;const mk=(L,ex)=>{let F=(S.teams||[]).find(t=>own(t,L.id,ex));if(F)return F;
     const two=aRoster([L.id].concat(ex)).filter(w=>w.g===L.g&&!arcIn(w.id)&&!ex.includes(w.id)).sort((x,y)=>(aMate(L,y)*3+y.pop/10+(y.al===L.al?5:0))-(aMate(L,x)*3+x.pop/10+(x.al===L.al?5:0))).slice(0,2);
-    F={id:'t'+(typeof partyNid==='function'?partyNid():S.nid++),n:`${aLast(L)}'s crew`,type:'faction',m:[L.id].concat(two.map(w=>w.id))};S.teams=(S.teams||[]).concat([F]);newsP(`⚔️ ${F.n} forms around ${L.name}.`);return F};
+    F={id:'t'+(typeof nextId==='function'?nextId():S.nid++),n:`${aLast(L)}'s crew`,type:'faction',m:[L.id].concat(two.map(w=>w.id))};S.teams=(S.teams||[]).concat([F]);newsP(`⚔️ ${F.n} forms around ${L.name}.`);return F};
    const B=aW(a.b);const F=mk(A,[a.b]);const G=mk(B,F.m);a.f=F.id;a.fn=F.n;a.f2=G.id;a.fn2=G.n},
   fm:(a,k)=>{const t=(S.teams||[]).find(t=>t.id===(k===2?a.f2:a.f));if(!t)return [];const l=t.m.filter(aMine);if(k!==2)return l;
    /* v478: someone in both factions fights for {A}'s side, never both sides of the same match */
@@ -445,7 +445,7 @@ function aStopArc(D){const st=D.stops;const at=a=>st[Math.min((a&&a.have)||0,st.
  const withB=(s,a)=>s.kind==='match'&&s.ids.includes(a.a)&&s.ids.includes(a.b);
  const fac=A=>aTeams(A.id).find(t=>(t.type==='faction'||t.type==='trios')&&t.m.filter(id=>id!==A.id&&aMine(id)).length>=2);
  const facM=a=>{const t=(S.teams||[]).find(t=>t.id===a.f);return t?t.m.filter(id=>id!==a.a&&aMine(id)):[]};
- const mkTeam=(n,m,type)=>{S.teams=S.teams||[];const t={id:'t'+(typeof partyNid==='function'?partyNid():S.nid++),n,type,m};S.teams.push(t);return t};
+ const mkTeam=(n,m,type)=>{S.teams=S.teams||[];const t={id:'t'+(typeof nextId==='function'?nextId():S.nid++),n,type,m};S.teams.push(t);return t};
  const chemUp=(m,v)=>{for(let i=0;i<m.length;i++)for(let j=i+1;j<m.length;j++){const k=key(m[i],m[j]);S.chem[k]=clamp((S.chem[k]||0)+v,-5,6)}};
  const peace=(x,y,how)=>{const k=key(x,y);if(S.heat&&S.heat[k]>0&&typeof endFeud==='function')endFeud(k,how,'🤝')};
  const turnTo=(A,al)=>{if(A.al!==al){if(typeof pTurn==='function')pTurn(A);else A.al=al}A.turnW=AW()};
@@ -1502,13 +1502,13 @@ window.arcEvHtml=function(e){const A=aW(e.a);let tr='<div class="atrk">';for(let
  tr+=`<i class="arcl ${e.pay||e.next==='pay'?'on':''}"></i><b class="atn ap ${e.pay?'on new':e.next==='pay'?'now':''}"><span>★</span></b></div>`;
  return `<div class="twarc${e.pay?' pay':''}"><div class="twak">${e.i||'📖'} ${esc(A?A.name:'')} · ${esc(e.n)}${e.pay?'':` · step ${e.have} of ${e.need}`}</div>${e.head?`<div class="twah">${esc(e.head)}</div>`:''}${tr}<div class="twaw">${e.lab?`<b>${esc(e.lab)}.</b> `:''}${esc(e.what||'')}${e.gain?` <span class="twag">${esc(e.gain)}</span>`:e.next==='pay'?` <span class="twag">${esc(e.nx||'The payoff is next.')}</span>`:''}</div></div>`};
 /* v454: running arcs on Home — each arc's stops, next step and deadline at a glance */
-window.arcStrip=function(where){try{if(!S||S.phase!=='season'||(typeof TV!=='undefined'&&TV))return '';const l=arcList().filter(a=>aMine(a.a)&&!a.done);
+window.arcStrip=function(where){try{if(!S||S.phase!=='season')return '';const l=arcList().filter(a=>aMine(a.a)&&!a.done);
  const open=ARC_SLOTS-l.length;const held=arcHeldRows();
  const due=a=>{const wk=(S.week||1)+(a.end-AW());return `Due by week ${wk}`};
  const rows=l.slice().sort((x,y)=>x.end-y.end).map(a=>`<div class="astrip">${arcRowHtml(a,1)}<div class="asdue ${a.end-AW()<1?'bad':''}">${due(a)}</div></div>`).join('');
  return `<div class="card arcstrip"><div class="row sb"><div class="h small" style="margin:0">📖 Your arcs</div><a href="#" class="tiny" style="color:var(--gold2)" onclick="go('arcs');return false">${open>0?`${open} open slot${open>1?'s':''} ›`:'Arcs ›'}</a></div>${rows+held||`<div class="muted tiny" style="margin-top:6px">No arcs running. Start one on the Arcs tab to build a wrestler up.</div>`}</div>`}catch(e){console.warn('arc strip',e);return ''}};
 /* v641: the Book screen's Goals panel — one line per running arc (its next stop and when it's due), held arcs folded into one line */
-window.arcGoalRows=function(){try{if(!S||S.phase!=='season'||(typeof TV!=='undefined'&&TV))return {rows:[],open:0};const l=arcList().filter(a=>aMine(a.a)&&!a.done).sort((x,y)=>x.end-y.end);
+window.arcGoalRows=function(){try{if(!S||S.phase!=='season')return {rows:[],open:0};const l=arcList().filter(a=>aMine(a.a)&&!a.done).sort((x,y)=>x.end-y.end);
  const rows=l.map(a=>{const D=aD(a);const pay=a.stage==='pay';const left=a.end-AW();
   const nx=(pay?'★ Payoff · ':`Stop ${a.have+1}/${a.need} · `)+arcNow(a).replace(/^Payoff: /,'').replace(/Next: /,'');
   const on=arcOnCard(a);

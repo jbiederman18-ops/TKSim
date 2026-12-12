@@ -4,7 +4,7 @@
    fireworks and its own popularity climb. Then the fans the arc brought in (its build steps' segments plus the payoff's
    own fans) and anything else it gave them. A tap jumps to the end; Continue goes back to the reveal.
    The data comes from arcFinish (arcs.js) as the payoff event's `cel`. Payoffs the reveal skipped past play when it ends.
-   Not on the party TV. */
+   */
 'use strict';
 (function(){
 const RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};

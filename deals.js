@@ -165,7 +165,7 @@ function offerOf(id){return S.offers&&S.offers[id]||null}
 /* v126: while another GM is still booking (league weeks booked at the same time, or party night), smaller names don't
    go to whoever taps first: you send a quick sealed offer on standard terms, anyone still booking can counter, and the
    wrestler picks when the week airs (the hotter show usually wins). With nobody left to compete, they sign on the spot. */
-function dealQuickNeeded(w){if(!w||w.own||w.cw||!ON()||S.phase!=='season'||dealNeedsOffer(w)||!(simOn()||partyOn()))return false;
+function dealQuickNeeded(w){if(!w||w.own||w.cw||!ON()||S.phase!=='season'||dealNeedsOffer(w)||!simOn())return false;
  if(offerOf(w.id))return true;const o=S.online||{};return localSeats().some(k=>k!=='p'&&!(o.booked||{})[k])}
 function dealQuick(id){if(mpLocked())return;const w=S.w[id];if(!w||w.own)return;const c=signCost(w);if(S.money.p<c)return toast('Not enough money.');if(ownList('p').length>=30)return toast('Your roster is full (30).');
  if(w.snub&&w.snub[canonKey('p')]>=AW())return toast(`${w.name} isn't taking your calls this week — try again next week.`);
@@ -199,7 +199,7 @@ function renderDeal(){if(!DL)return;const w=S.w[DL.id];if(!w)return closeModal()
  <div class="card"><div class="row sb"><span>How it looks to them</span><b class="${cls==='bad'?'bad':cls==='warnt'?'gold':'good'}">${word}</b></div><div class="muted tiny">${u<.95?"As it stands, they'd likely turn this down.":'They\'d sign this if nobody beats it.'} Bonus due on signing · you have ${money(S.money.p)}.</div></div>
  ${lg}<button class="btn" ${S.money.p<o.bonus?'disabled':''} onclick="dealSend()">${mine?'Update my sealed offer':'Send sealed offer'} · ${money(o.bonus)}</button>${mine?`<button class="btn sec" onclick="dealWithdraw('${DL.id}')">Withdraw my offer</button>`:''}<button class="btn ghost" onclick="DL=null;closeModal()">Cancel</button>`)}
 /* the week a league offer resolves: this week if every other GM can still answer before it airs, otherwise next week */
-function dealDue(){if(!ON()||partyOn())return AW();const o=S.online;const others=localSeats().filter(k=>k!=='p');return others.every(k=>!(o.booked||{})[k])?AW():AW()+1}
+function dealDue(){if(!ON())return AW();const o=S.online;const others=localSeats().filter(k=>k!=='p');return others.every(k=>!(o.booked||{})[k])?AW():AW()+1}
 function dealSend(){if(!DL||mpLocked())return;const w=S.w[DL.id];const o=dlOffer();if(S.money.p<o.bonus)return toast('Not enough money.');if(ownList('p').length>=30)return toast('Your roster is full (30).');
  if(!ON())return dealSolo(w,o);
  S.offers=S.offers||{};const ex=S.offers[w.id];const first=!ex||!Object.keys(ex.by||{}).length;const off=ex||(S.offers[w.id]={due:dealDue(),by:{}});
@@ -289,4 +289,3 @@ function dealBrief(){const sec=[];const nm=w=>`<a href="#" onclick="closeModal()
  const owed=dealOwed().filter(({w,k})=>!w.inj&&(k!=='ppv'||curShow().ppv));
  if(owed.length)sec.push({rep:1,i:'📜',t:'Contract promises',rows:owed.map(({w,k})=>`<div class="brow">${nm(w)} · ${dealTermTxt(w,k)}</div>`)});
  return sec}
-function dealRevealHtml(ds){return `<div class="card rv-deal"><div class="h small">🤝 Signing war</div>${ds.map((d,i)=>`<div class="rv-seg" id="rv-d-${i}"><div class="rv-txt">${esc(d.name)}</div>${d.bids.map(x=>`<div class="${x.b===d.win?'gold':'muted'}" style="font-size:.8em">${x.b===d.win?'✍️ ':''}${esc(nameOf(x.b))}: ${esc(x.s)}</div>`).join('')}<div class="note">${d.win?`${esc(d.name)} signs with ${esc(nameOf(d.win))}${d.why?' — for '+esc(d.why):''}.`:`${esc(d.name)} turned everyone down.`}</div></div>`).join('')}</div>`}

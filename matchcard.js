@@ -4,7 +4,7 @@
    bottom. Every banner starts face down (the show's name running across it). They turn over one at a time from the
    bottom, first segment to main event: the wrestlers come up, the stars fill in, then the crowds that segment moved,
    each with its fans won or lost (only the crowds that changed), and the show's total along the bottom.
-   Shows play one after another (one poster on a phone, all of them side by side on the party TV). After the last main
+   Shows play one after another (one poster at a time). After the last main
    event the posters fold to one tile each — show name and fans tonight — which are the switch between the shows' crowds.
    Each segment's crowds come from airing (seg.fg, fans per crowd in tenths of a K, adding up to seg.fdr). Older shows
    only kept which way each crowd moved (seg.fi), so their banners show arrows instead of numbers. */
@@ -89,7 +89,7 @@ function mcFitSoon(){requestAnimationFrame(()=>{mcFit();mcPaint(document.querySe
  if(document.fonts&&document.fonts.load)document.fonts.load("800 20px BCU").then(()=>mcFit(),()=>{});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>mcFit())}
 window.addEventListener('resize',()=>{if(document.getElementById('mc'))mcFit()});
 /* on a TV night the whole reveal screen takes the poster's colours and the poster runs edge to edge; a PPV keeps its own
-   stage (ppvtheme.js), the TV keeps its own picture, and once the posters fold the screen goes back to the game's own */
+   stage (ppvtheme.js), and once the posters fold the screen goes back to the game's own */
 const MC_VARS=['--mc-bg','--mc-bg2','--mc-rule','--mc-a','--mc-b'];
 function mcPaint(p){const m=document.getElementById('modal');if(!m)return;const sh=m.querySelector('.sheet');
  if(!p||!sh||(SRV&&(SRV.tv&&!SRV.lg||SRV.o&&SRV.o.ppv))||!document.getElementById('srv')){m.classList.remove('mcfill');return}
@@ -260,11 +260,6 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mcp.tap:not(.sel){opacity:.55}
 .mcp.tap.sel::after{content:'';position:absolute;left:50%;bottom:0;margin-left:-7px;border:7px solid transparent;border-bottom-color:var(--mc-a)}
 /* the party TV: every show's poster side by side, played left to right */
-body.tv .tvtw .mcwrap{max-width:none;display:grid;grid-template-columns:repeat(var(--mcn),minmax(0,1fr));gap:14px;align-items:start}
-body.tv .tvtw .mcwrap.many{grid-template-columns:repeat(2,minmax(0,1fr))}
-body.tv .tvtw .mcp{display:block}
-body.tv .tvtw .mcp:not(.on){opacity:.6}
-body.tv .tvtw .mcwrap.fold .mcp{opacity:1}
 @media (prefers-reduced-motion:reduce){.mcp.in,.mcr.up .mcfr,.mcr.nt .mcc,.mcr.flash{animation:none!important}}`;
 document.head.appendChild(c);
 })();

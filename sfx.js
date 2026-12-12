@@ -128,16 +128,14 @@ const SND={
  lockin:t=>{thud(t,95,.2,.6);noise(t,.05,'lowpass',2500,1,.4);noise(t+.07,.04,'highpass',2500,1,.25);osc(t+.16,N.G5,.35,'triangle',.1)},
  nope:t=>{osc(t,N.E4,.13,'triangle',.11);osc(t+.1,N.C4,.22,'triangle',.11)}};
 /* ===================== the game's side ===================== */
-const KEY='tksim_sfx',TVKEY='tksim_tvmute';
+const KEY='tksim_sfx';
 function prefs(){try{const p=JSON.parse(localStorage.getItem(KEY)||'null');return {on:!p||p.on!==false,vol:p&&p.vol!=null?+p.vol:.8}}catch(e){return {on:true,vol:.8}}}
 function setPrefs(p){try{localStorage.setItem(KEY,JSON.stringify(p))}catch(e){}VOL=p.vol;if(M)M.gain.value=p.vol}
 VOL=prefs().vol;
-const isTV=()=>typeof TV!=='undefined'&&!!TV;
-function tvMuted(){try{return localStorage.getItem(TVKEY)==='1'}catch(e){return false}}
-function muted(){const p=prefs();if(!p.on)return true;if(isTV())return tvMuted();try{if(typeof partyOn==='function'&&partyOn())return true;if(typeof stvOn==='function'&&stvOn())return true}catch(e){}return false}
+function muted(){return !prefs().on}
 let UNLOCKED=false;
 function unlock(){if(!ac())return;UNLOCKED=true;loadClips()}
-['pointerdown','keydown','touchend'].forEach(ev=>document.addEventListener(ev,()=>{try{if(!muted()||isTV())unlock()}catch(e){}},{capture:true,passive:true}));
+['pointerdown','keydown','touchend'].forEach(ev=>document.addEventListener(ev,()=>{try{if(!muted())unlock()}catch(e){}},{capture:true,passive:true}));
 /* big sounds don't stack: one new-champion fanfare or crowd pop at a time */
 const GAP={newchamp:4500,podium:4000,roundwin:1400,pop:1500,overtop:1200,swell:2500,onair:2000,bell2:1500},LAST={};
 function play(k,arg,delay){if(muted()||!UNLOCKED||!AC||AC.state!=='running'||!SND[k])return;if(GAP[k]){const t=Date.now()+(delay||0)*1000;if(LAST[k]&&t-LAST[k]<GAP[k])return;LAST[k]=t}if(window.SFX_LOG)SFX_LOG.push(k);try{SND[k](now()+(delay||0),arg)}catch(e){console.warn('sound',k,e)}}
@@ -157,21 +155,17 @@ function matchEnd(){if(Date.now()-THREE<20000)return;play('closebell');play('pop
 const safe=f=>function(){try{return f.apply(this,arguments)}catch(e){console.warn('sound',e)}};
 window.SFX={play:safe(play),stars:safe(starRun),blip:safe(blip),stamp:safe(stamp),three:safe(three),matchEnd:safe(matchEnd),muted:safe(muted),unlock:safe(unlock),
  on:()=>prefs().on,set(on,vol){const p=prefs();if(on!=null)p.on=!!on;if(vol!=null)p.vol=Math.max(0,Math.min(1,+vol));setPrefs(p);if(p.on)unlock()},
- tvMuted,tvToggle(){/* the first tap only wakes the sound up; after that it switches it off and on */
-  if(!(UNLOCKED&&AC&&AC.state==='running')&&!tvMuted()){unlock();setTimeout(()=>{play('bell2');try{render()}catch(e){}},150);return}
-  try{localStorage.setItem(TVKEY,tvMuted()?'0':'1')}catch(e){}unlock();if(!tvMuted())setTimeout(()=>play('bell2'),150);try{render()}catch(e){}},
  ready:()=>UNLOCKED&&!!AC&&AC.state==='running'};
 /* the Game menu card */
 window.sfxCard=function(){const p=prefs();return `<div class="card"><div class="row sb"><div class="h small" style="margin:0">🔊 Sound effects</div><div class="chips" style="margin:0"><button class="chip ${p.on?'on':''}" onclick="SFX.set(true);SFX.play('confirm');render()">On</button><button class="chip ${p.on?'':'on'}" onclick="SFX.set(false);render()">Off</button></div></div>
- ${p.on?`<label class="muted tiny" for="sfxVol" style="display:block;margin-top:10px">Volume</label><input id="sfxVol" type="range" min="0" max="100" value="${Math.round(p.vol*100)}" style="width:100%;accent-color:var(--gold)" oninput="SFX.set(null,this.value/100)" onchange="SFX.play('bell2')">`:''}
- <p class="muted tiny" style="margin:8px 0 0">On party night the TV plays the sound and phones stay quiet.</p></div>`};
+ ${p.on?`<label class="muted tiny" for="sfxVol" style="display:block;margin-top:10px">Volume</label><input id="sfxVol" type="range" min="0" max="100" value="${Math.round(p.vol*100)}" style="width:100%;accent-color:var(--gold)" oninput="SFX.set(null,this.value/100)" onchange="SFX.play('bell2')">`:''}</div>`};
 
 /* ===================== hooks ===================== */
 const wrap=(name,fn)=>{const f0=window[name];if(typeof f0!=='function')return;const w=function(){return fn(f0,this,arguments)};window[name]=w};
 /* menus: a soft tap on buttons, a confirm on decisions, the lock-in thud, a "can't do that" when something's blocked */
-document.addEventListener('click',e=>{if(isTV())return;const b=e.target&&e.target.closest&&e.target.closest('button,.chip,.choice,.tile,.slot');if(b&&!b.disabled)play('tap')},true);
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button,.chip,.choice,.tile,.slot');if(b&&!b.disabled)play('tap')},true);
 ['pitchChoose','crisisChoose','saveCreate','saveTeam'].forEach(n=>wrap(n,(f,t,a)=>{const out=f.apply(t,a);play('confirm');return out}));
-['partyLockCard','mpLockCard','simLockCard'].forEach(n=>wrap(n,(f,t,a)=>{const out=f.apply(t,a);play('lockin');return out}));
+['mpLockCard','simLockCard'].forEach(n=>wrap(n,(f,t,a)=>{const out=f.apply(t,a);play('lockin');return out}));
 wrap('mpLocked',(f,t,a)=>{const out=f.apply(t,a);if(out)play('nope');return out});
 ['sign','callUp'].forEach(n=>wrap(n,(f,t,a)=>{const id=a[0];const was=S&&S.w[id]&&S.w[id].own;const out=f.apply(t,a);try{if(S.w[id]&&S.w[id].own==='p'&&was!=='p')play('signed')}catch(e){}return out}));
 wrap('farmSign',(f,t,a)=>{const out=f.apply(t,a);play('signed');return out});
@@ -181,20 +175,5 @@ wrap('goLive',(f,t,a)=>{const was=typeof LIVE!=='undefined'&&LIVE;const out=f.ap
 let SR_INST=false;
 const TRX=/(NEW|INAUGURAL) .+? CHAMPIONS?:/;
 wrap('srDone',(f,t,a)=>{const it=a[0];const was=it&&it.ok;const out=f.apply(t,a);try{if(it&&!was&&!SR_INST&&(it.s.notes||[]).some(n=>TRX.test(n)))play('newchamp',null,.4)}catch(e){}return out});
-wrap('srFinal',(f,t,a)=>{SR_INST=!!a[0];let out;try{out=f.apply(t,a)}finally{SR_INST=false}try{if(!a[0]&&typeof srNight==='function'&&SRV){const nw=srNight(SRV.o);/* v581: on the party TV every show's win gets the fanfare, not only the first seat's */if(SRV.tv?srKs().includes(nw):nw==='p')play('winner',null,.3)}}catch(e){}return out});
-/* the party-night TV reveal: stars, a title changing hands, the winner on the podium */
-wrap('tvRevealShow',(f,t,a)=>{const st=a[0],inst=a[1];const out=f.apply(t,a);try{if(!inst&&st){const el=document.getElementById(st.id);
-  if(el&&el.dataset.st!=null){starRun(+el.dataset.st,.24,.1);if([...el.querySelectorAll('.note')].some(n=>TRX.test(n.textContent)))play('newchamp',null,1.4)}
-  if(st.final)play('podium',null,.2)}}catch(e){}return out});
-/* the TV following the league: the draft, a GM going live, and the live GM's calls as they're mirrored to the screen */
-let TV_LAST={pick:null,live:null,stamp:'',picked:'',res:''};
-wrap('tvIncoming',(f,t,a)=>{const out=f.apply(t,a);try{if(!isTV()||!S)return out;
-  const pick=S.phase==='draft'&&S.draft?S.draft.last+'@'+(S.draft.log||[]).length:null;if(pick&&TV_LAST.pick&&pick!==TV_LAST.pick)play('draftB');TV_LAST.pick=pick;
-  const live=S.online&&S.online.live&&typeof partyLiveNow==='function'?partyLiveNow():null;if(live&&live!==TV_LAST.live)play('onair');TV_LAST.live=live;
-  const h=TV.feed&&TV.feed.html||'';
-  const pk=(h.match(/class="tv-picked"[\s\S]{0,400}?<\/span><\/span>/)||[''])[0]||((/\bchoice picked\b/.test(h))?h.length+':'+(h.match(/choice picked[\s\S]{0,160}/)||[''])[0]:'');
-  if(pk&&pk!==TV_LAST.picked){if(/class="tv-picked"/.test(pk)&&/three/i.test(pk)&&/Stay down/i.test(pk))three();else if(/\bchoice picked\b/.test(h))play('picked')}TV_LAST.picked=pk;
-  const sm=h.match(/<div class="sdstamp ([^"]+)">([^<]*)<\/div>/);const sk=sm?sm[1]+'|'+sm[2]:'';
-  if(sk&&sk!==TV_LAST.stamp)stamp(sm[2],sm[1],/class="sdw msw/.test(h)?'match':'promo');TV_LAST.stamp=sk;
-  const res=/class="msres"/.test(h)?h.length+'':'';if(res&&!TV_LAST.res)matchEnd();TV_LAST.res=res}catch(e){console.warn(e)}return out});
+wrap('srFinal',(f,t,a)=>{SR_INST=!!a[0];let out;try{out=f.apply(t,a)}finally{SR_INST=false}try{if(!a[0]&&typeof srNight==='function'&&SRV){const nw=srNight(SRV.o);/* v581: on a league reveal every show's win gets the fanfare, not only the first seat's */if(SRV.tv?srKs().includes(nw):nw==='p')play('winner',null,.3)}}catch(e){}return out});
 })();

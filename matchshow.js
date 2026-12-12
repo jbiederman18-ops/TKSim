@@ -387,14 +387,13 @@ function msStage(){const m=MS.m,r=MS.r;const win=(m.sides[m.winner]||[]).map(id=
 function msHead(){return liveHd(MS.show,`${MS.it&&MS.it.main?`Match ${MS.n} · Main event`:`Match ${MS.n} · 🎬 Highlight reel`}`,esc(msTitle(MS.m)),[],'● Live')+msActs()}
 const MS_HOLD='<div class="sdbox k-cam"><div class="sdsay"></div></div><div class="sdhint">&nbsp;</div>';
 function msFrame(low){openModal(`<div class="sdw msw">${msHead()}${msStage()}<div id="sdlow">${low||MS_HOLD}</div></div>`,true)}
-function msFeed(){try{if(typeof partyFeed==='function'&&typeof tvTarget==='function'&&tvTarget()){const b=document.querySelector('#modal .sbody');if(b)partyFeed(b.innerHTML)}}catch(e){}}
 async function msPan(k){if(!MS||(k!=='a'&&k!=='b')||MS.cam===k)return;MS.cam=k;const p=document.getElementById('sdpan'),sp=document.getElementById('sdspeed');if(!p)return;if(document.querySelector('#sd.duo')){p.classList.toggle('at-b',k==='b');return}
  if(sp)sp.classList.add('on');p.classList.toggle('at-b',k==='b');await msSleep(320);if(sp)sp.classList.remove('on')}
 function msShout(s){const fx=document.getElementById('sdfx'),sd=document.getElementById('sd'),fl=document.getElementById('sdflash');if(!fx)return;if(window.SFX)SFX.play('pop');
  fx.innerHTML=`<div class="sdshout ${s[1]||''}"><span>${esc(s[0])}</span></div>`;
  if(fl){fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on')}if(sd&&!msReduce()){sd.classList.remove('shake');void sd.offsetWidth;sd.classList.add('shake')}
  clearTimeout(MS.fxT);MS.fxT=setTimeout(()=>{const f=document.getElementById('sdfx');if(f&&f.querySelector('.sdshout'))f.innerHTML=''},1400)}
-async function msStamp(t,cls,ms){const fx=document.getElementById('sdfx');if(!fx)return;if(window.SFX)SFX.stamp(t,cls,'match');clearTimeout(MS.fxT);fx.innerHTML=`<div class="sdstamp ${cls}">${esc(t)}</div>`;msFeed();await msSleep(ms||850);if(fx.querySelector('.sdstamp'))fx.innerHTML=''}
+async function msStamp(t,cls,ms){const fx=document.getElementById('sdfx');if(!fx)return;if(window.SFX)SFX.stamp(t,cls,'match');clearTimeout(MS.fxT);fx.innerHTML=`<div class="sdstamp ${cls}">${esc(t)}</div>`;await msSleep(ms||850);if(fx.querySelector('.sdstamp'))fx.innerHTML=''}
 /* a line code → a page in the box */
 function msPage(l){const [k,t,sh]=l;const r=MS.r;const text=msFill(t,r);
  const side=k==='A'||k==='qa'?'a':k==='B'||k==='qb'?'b':null;const kind=k==='qa'||k==='qb'?'q':k==='A'||k==='B'?'act':k==='p'||k==='c'?'booth':'cam';
@@ -424,7 +423,7 @@ let MS_PAN=false;
 async function msShow(){const pg=MS.q[MS.qi];if(!pg)return;const low=document.getElementById('sdlow');if(!low){msFrame('');return msShow()}
  /* v256: a tap during the camera whip waits instead of skipping the line that's about to appear */
  if(pg.side){MS_PAN=true;try{await msPan(pg.side)}finally{MS_PAN=false}}const bb=document.getElementById('msbooth');if(bb)bb.classList.toggle('on',pg.kind==='booth');
- if(pg.sh)msShout(pg.sh);/* v261: face-off cards — who's acting lights up (faceoff.js) */if(typeof foPose==='function'){if(pg.hurt)foPose(pg.side,'hurt');else if(pg.kind==='q')foPose(pg.side,'talk');else if(pg.kind==='act'&&pg.side)foPose(pg.side,!MS.res?'move':pg.side==='a'?(MS.res==='no'?'miss':'move'):(MS.res==='no'?'move':'act'),undefined,pg.mv&&Object.assign({},pg.mv,{noPow:!!pg.sh}));else foPose(null)}low.innerHTML=msBox(pg);msFeed();
+ if(pg.sh)msShout(pg.sh);/* v261: face-off cards — who's acting lights up (faceoff.js) */if(typeof foPose==='function'){if(pg.hurt)foPose(pg.side,'hurt');else if(pg.kind==='q')foPose(pg.side,'talk');else if(pg.kind==='act'&&pg.side)foPose(pg.side,!MS.res?'move':pg.side==='a'?(MS.res==='no'?'miss':'move'):(MS.res==='no'?'move':'act'),undefined,pg.mv&&Object.assign({},pg.mv,{noPow:!!pg.sh}));else foPose(null)}low.innerHTML=msBox(pg);
  const spr=pg.side&&document.querySelector(`#sd .c${pg.side} .sdph`);if(spr){spr.classList.remove('talk','hit');void spr.offsetWidth;spr.classList.add(pg.sh?'hit':'talk')}
  const el=document.getElementById('sdsay');const done=()=>{const nx=document.getElementById('sdnx');if(nx)nx.classList.add('on')};if(!el||msReduce())return done();
  const t=el.dataset.t;let i=0;/* v305: the whole line is laid out from the start and the untyped rest stays invisible, so the box never grows and words never hop lines while it types */const A=document.createTextNode(''),H=document.createElement('span');H.className='sdtw';H.textContent=t;el.textContent='';el.append(A,H);const talk=pg.kind==='q'||pg.kind==='booth';const iv=setInterval(()=>{i+=2;A.data=t.slice(0,i);H.firstChild&&(H.firstChild.data=t.slice(i));if(talk&&window.SFX)SFX.blip();if(i>=t.length)fin()},20);
@@ -437,7 +436,7 @@ const msLines=ls=>ls.map(msPage);
 function msMenu(q,sub,items){MS.res=null;return new Promise(res=>{MS.menu={q,sub,items,res};msDrawMenu();if(typeof foPose==='function')foPose(null)})}
 function msDrawMenu(){const M=MS.menu;if(!M)return;const bb=document.getElementById('msbooth');if(bb)bb.classList.remove('on');
  const low=document.getElementById('sdlow');if(!low){msFrame('');return msDrawMenu()}
- low.innerHTML=`<div class="sdmenu">${callBar(M.q,M.sub)}${M.items.map((c,i)=>`<button class="choice" onclick="msPick(${i})"><span class="key"><span>${'ABCDE'[i]}</span></span><div>${esc(c.label)}</div><div class="muted tiny">${c.info}</div></button>`).join('')}</div>`;msFeed()}
+ low.innerHTML=`<div class="sdmenu">${callBar(M.q,M.sub)}${M.items.map((c,i)=>`<button class="choice" onclick="msPick(${i})"><span class="key"><span>${'ABCDE'[i]}</span></span><div>${esc(c.label)}</div><div class="muted tiny">${c.info}</div></button>`).join('')}</div>`}
 function msPick(i){if(!MS||!MS.menu)return;const M=MS.menu;pickFlash(()=>{if(!MS||MS.menu!==M)return;MS.menu=null;M.res(M.items[i])})}
 /* v301: match-showdown swings cut both ways, so the label says so */
 const msSw=w=>swingWord(w).replace(' swing',' swing either way');
@@ -587,7 +586,7 @@ function msAutoReel(m,brand,reel){
 }
 function msDone(){if(!MS)return;MS.fin=1;if(window.SFX)SFX.matchEnd();const m=MS.m;const rows=MS.log.map(e=>`<li><span class="mslab">${esc(e.lab)}</span><span>${esc(e.t)}</span><b class="${e.story?'msst':e.ok?'good':'bad'}">${e.story?'Story':e.ok?'Landed':'Fell short'}</b></li>`).join('');
  const post=MS.log.find(e=>e.story);const res=m.nc?'No contest':`${sideName(m.sides[m.winner])} def. ${m.sides.filter((s,i)=>i!==m.winner).map(sideName).join(', ')}`;
- openModal(`<div class="sdw msw">${msHead()}<div class="msres"><h3>${esc(res)}</h3><ul class="mscalls">${rows}</ul>${post&&post.note?`<div class="muted tiny">${esc(post.note)}</div>`:''}<div class="muted tiny">The stars come in with the results.</div></div><button class="btn" onclick="msNext()">${MS.last?'Finish the show':'Continue the show ▸'}</button></div>`,true);msFeed()}
+ openModal(`<div class="sdw msw">${msHead()}<div class="msres"><h3>${esc(res)}</h3><ul class="mscalls">${rows}</ul>${post&&post.note?`<div class="muted tiny">${esc(post.note)}</div>`:''}<div class="muted tiny">The stars come in with the results.</div></div><button class="btn" onclick="msNext()">${MS.last?'Finish the show':'Continue the show ▸'}</button></div>`,true)}
 function msNext(){if(!MS||!MS.fin)return;MS=null;if(LQ)return liveNext();finishLive()}
 function msStart(it,show,last){const m=it.m;const r=msRoles(m,'p');if(!r.A||!r.B)return false;
  MS={it,m,n:it.n,show,last,r,g:it.g||null,st:{},log:[],cam:'a',act:0};msRun().catch(e=>{console.error(e);if(MS){MS.fin=1;msNext()}});return true}
@@ -612,12 +611,6 @@ Object.assign(window,{MS_CAP,msTap,msPick,msNext,msStart,msAuto,msOn,renderMS,ms
 .msst{color:#cfe0fb}
 .mstell{display:inline-block;font:900 italic 13px/1.2 'BC','Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:1px 7px 2px;clip-path:var(--sl)}
 .mstell.t-safe{background:#2c5d3a;color:#e7f6ea}.mstell.t-risky{background:var(--gold3,#a8842e);color:#16120a}.mstell.t-fire{background:var(--red);color:#fff}
-body.tv .tv-live-sheet .mstell{font-size:18px}
-body.tv .tv-live-sheet .msw .msacts{grid-area:hd;margin-top:56px;align-self:end}
-body.tv .tv-live-sheet .msacts span{font-size:18px}
-body.tv .tv-live-sheet .sdstamp.count{font-size:120px}
 /* v351: the result has no face-off stage, so it spans the sheet instead of leaving the left half empty */
-body.tv .tv-live-sheet .sdw:has(>.msres)>*{grid-column:1/-1}body.tv .tv-live-sheet .sdw>.msres{justify-self:center;width:min(100%,1100px)}
-body.tv .tv-live-sheet .msres h3{font-size:34px}body.tv .tv-live-sheet .mscalls li{font-size:22px;grid-template-columns:120px minmax(0,1fr) auto}
 `;document.head.appendChild(c)})();
 })();

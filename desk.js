@@ -1,6 +1,6 @@
 /* Tony Khan Simulator — desktop layout and mouse & keyboard controls (v374).
    The game was laid out for a phone: one 640px column with a tab bar along the bottom. On a computer screen (1100px and
-   wider, never on the party-night TV) this file:
+   wider) this file:
      Layout   — moves the tabs up into the header, widens the column, puts Home, the Office, Titles and Settings in two
                 columns, opens sheets as centred dialogs instead of bottom sheets, and docks the booking pick sheet down
                 the right side so the card table stays in view (tap another slot on the table to switch to it).
@@ -10,12 +10,12 @@
                 choice (office line, showdowns, live calls); Esc closes the open sheet the
                 same way a click on the dimmed backdrop does; Tab reaches every clickable panel, and Enter or Space
                 presses it. (Already in the game: Space/Enter/→ advance showdowns and the star reveal, Esc closes the
-                pick sheet, ←/→/Enter/Esc drive the tutorial, F toggles fullscreen on the TV.)
+                pick sheet, ←/→/Enter/Esc drive the tutorial.)
    Loaded after cards.js so its styles sit on top. Nothing here changes how the game plays. */
 'use strict';
 (function(){
 const MQ='(min-width:1100px)';
-const desk=()=>window.matchMedia(MQ).matches&&!(typeof TV!=='undefined'&&TV);
+const desk=()=>window.matchMedia(MQ).matches;
 window.deskOn=desk;
 /* the booking sheet is a side panel at this width (cards.js asks, so it centres the slot in the whole window) */
 window.tcSide=desk;
@@ -92,7 +92,7 @@ const typing=t=>!!(t&&(/^(input|textarea|select)$/i.test(t.tagName)||t.isContent
 const modalOpen=()=>{const m=document.getElementById('modal');return !!(m&&!m.classList.contains('hidden'))};
 const TABS=['home','book','roster','arcs','titles','office'];
 document.addEventListener('keydown',e=>{
- if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||typeof TV!=='undefined'&&TV)return;
+ if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey)return;
  if(document.getElementById('tut'))return;/* the tutorial has its own keys */
  if(e.key==='Escape'){
   if(typing(e.target)){e.target.blur();return}
@@ -140,7 +140,7 @@ const hint=()=>{const n=document.querySelector('nav.tabs');if(!n||n.dataset.dkh)
 const mo2=new MutationObserver(hint);const app=document.getElementById('app');if(app)mo2.observe(app,{childList:true});
 
 /* =====================================================================================================================
-   v375 — desktop conventions pass. Same rule as above: only at 1100px+ and never on the TV, so phones never see any of it.
+   v375 — desktop conventions pass. Same rule as above: only at 1100px+, so phones never see any of it.
      1. A Go live button that never moves (header, right side, G to press) — on Book it mirrors the real Go live button,
         anywhere else it takes you to Book.
      2. Book in two panes: the card on the left, the show's health (attention, Go live, flow, production, the bill,
@@ -719,7 +719,7 @@ const TOPL=[':scope>.card.attn',':scope>.lvdock'],TOPR=[':scope>.card.bkgoals','
 const BOTL=[':scope>details.fbd',':scope>details.lrd:not(.fbd)'],BOTR=[':scope>.card.prodstrip',':scope>details.prodf'];
 function bookPanes(m){if(!m.classList.contains('t-book'))return;
  let L=m.querySelector(':scope>.dkbl');if(!L){L=document.createElement('div');L.className='dkbl'}
- let R=m.querySelector(':scope>.dkbr');if(!R&&!partyRail()){R=document.createElement('aside');R.className='dkbr';R.setAttribute('aria-label','Your roster')}
+ let R=m.querySelector(':scope>.dkbr');if(!R){R=document.createElement('aside');R.className='dkbr';R.setAttribute('aria-label','Your roster')}
  [...m.children].forEach(n=>{if(n!==L&&n!==R&&n.id!=='tcdock'&&!n.classList.contains('tcscrim')&&!/^(SCRIPT|STYLE)$/.test(n.tagName))L.appendChild(n)});
  if(L.parentNode!==m)m.insertBefore(L,m.firstChild);m.classList.add('dk2');
  /* two grids, each two stacks; a panel that isn't there leaves its stack shorter */
@@ -731,7 +731,6 @@ function bookPanes(m){if(!m.classList.contains('t-book'))return;
  if(R){if(R.parentNode!==m||R.nextSibling!==L)m.insertBefore(R,L);m.classList.add('dkr');rail(R)}}
 /* 13. the roster column (v686): every wrestler you can book, free ones first by popularity. Drag one onto a segment, a
    + space or a wrestler already on the card (cards.js tcDropW); click for their details. */
-const partyRail=()=>{try{return typeof partyOn==='function'&&partyOn()}catch(e){return false}};
 let RG='';try{RG=localStorage.getItem('dk_rg')||''}catch(e){}
 window.dkRG=g=>{RG=RG===g?'':g;try{localStorage.setItem('dk_rg',RG)}catch(e){}const R=document.querySelector('main .dkbr');if(R)rail(R)};
 function onCard(){const at=new Map();const c=(S.card&&S.card.p)||[];const dr=(window.TCARD&&TCARD.dr)||{};
@@ -849,10 +848,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 let rz=0,was=desk();window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const d=desk();if(d===was)return;was=d;if(typeof render==='function'&&S&&!live()&&!modalOpen()&&!document.getElementById('tut'))render()},200)});
 /* 8. big screens (v551). A PC driving a 4K screen at 100% Windows scaling reports a 3840×2160 window, so the desktop
    layout — built for 1100–1920px — sat in a narrow strip of small text down the middle. At 1.25× a 1080p window or more (v682; was 1.5×, which left a 2560×1440 monitor half empty),
-   the whole page is scaled up (CSS zoom on <body>, the same way the party TV is, party.js tvScale) so it reads like a
+   the whole page is scaled up (CSS zoom on <body>) so it reads like a
    1920×1080 screen. Phones, ordinary monitors and 150%/200% scaling come out at 1× and are untouched.
    Under zoom, viewport units (vh, vw…) are scaled along with everything else, so 90vh became 180% of the window; every
-   stylesheet rule using them is rewritten once to divide by the page zoom (--tvz, also set by the TV), and pageZ() lets
+   stylesheet rule using them is rewritten once to divide by the page zoom (--tvz), and pageZ() lets
    the few scripts that place things from getBoundingClientRect() turn screen pixels back into page pixels. */
 const BIGZ=1.25;
 window.pageZ=()=>+(document.body&&document.body.style.zoom)||1;
@@ -867,7 +866,7 @@ window.vuFix=vuFix;
 let vuOn=false;const mo4=new MutationObserver(()=>{if(vuOn)vuFix()});
 /* once anything is zoomed, keep every stylesheet fixed, including ones scripts add later */
 window.vuStart=()=>{if(vuOn)return;vuOn=true;vuFix();mo4.observe(document.head,{childList:true});if(document.body)mo4.observe(document.body,{childList:true})};
-function bigScale(){if(typeof TV!=='undefined'&&TV)return;const b=document.body;if(!b)return;
+function bigScale(){const b=document.body;if(!b)return;
  const z=desk()?Math.min(innerWidth/1920,innerHeight/1080):1,v=z>=BIGZ?String(Math.round(z*100)/100):'';
  if(v)vuStart();
  if(b.style.zoom!==v){b.style.zoom=v;if(v)b.style.setProperty('--tvz',v);else b.style.removeProperty('--tvz')}}

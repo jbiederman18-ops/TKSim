@@ -53,7 +53,7 @@ function move(id,to){const w=S.w[id];const from=w.own;w.own=to;w.deb=AW();w.mor=
  if(S.tamp)delete S.tamp[id]}
 function execute(t){const A=loc(t.from),B=loc(t.to);t.give.forEach(id=>move(id,B));t.get.forEach(id=>move(id,A));if(t.cash){S.money[A]-=t.cash;S.money[B]+=t.cash}
  const n=`🔁 TRADE: ${nameOf(A)} sends ${t.give.map(id=>S.w[id].name).join(' & ')||'cash'} to ${nameOf(B)} for ${t.get.map(id=>S.w[id].name).join(' & ')||'cash'}${t.cash?` (${money(Math.abs(t.cash))} to ${nameOf(t.cash>0?B:A)})`:''}.`;news(n);return n}
-window.tradeSend=function(){if(typeof mpLocked==='function'&&mpLocked())return;const t={id:'tr'+partyNid(),from:me(),to:TB.to,give:TB.give.slice(),get:TB.get.slice(),cash:TB.cash,at:AW()};
+window.tradeSend=function(){if(typeof mpLocked==='function'&&mpLocked())return;const t={id:'tr'+nextId(),from:me(),to:TB.to,give:TB.give.slice(),get:TB.get.slice(),cash:TB.cash,at:AW()};
  const bad=valid(t);if(bad)return toast(bad);
  if(ON()){S.trades=(S.trades||[]).filter(x=>!(x.from===t.from&&x.to===t.to));S.trades.push(t);news(`🔁 ${S.gm} sent ${nameOf(loc(t.to))} a trade offer.`);save();closeModal();render();toast('Offer sent — it waits outside their office.');return}
  const give=sum(t.give)+Math.max(0,t.cash),get=sum(t.get)+Math.max(0,-t.cash);const need=Math.round(get*(1+margin()));const aiN=ownList('ai').length-t.get.length+t.give.length;
@@ -71,7 +71,7 @@ function rivalOffer(){if(ON()||S.phase!=='season'||S.week<4||S.week>SEASON-3)ret
  const mine=ownList('p').filter(w=>tradable(w)&&w.pop>=50&&w.pop<=82&&!w.inj);const theirs=ownList('ai').filter(w=>tradable(w)&&!w.inj);if(!mine.length||theirs.length<19)return;
  const T=pick(mine);const tw=worth(T);const opts=theirs.filter(w=>worth(w)<=tw*1.05&&worth(w)>=tw*.45&&w.g===T.g);if(!opts.length)return;const O=pick(opts);
  const gap=Math.round(tw*.97)-worth(O);const cash=Math.max(0,Math.round(gap/STEP)*STEP);/* the rival sweetens it with cash (from pays to) */
- S.trades=(S.trades||[]).concat([{id:'tr'+partyNid(),from:'ai',to:'p',give:[O.id],get:[T.id],cash,at:AW()}]);news(`📞 ${S.rival} called about ${T.name}.`)}
+ S.trades=(S.trades||[]).concat([{id:'tr'+nextId(),from:'ai',to:'p',give:[O.id],get:[T.id],cash,at:AW()}]);news(`📞 ${S.rival} called about ${T.name}.`)}
 window.tradeAnswer=function(id,yes){if(typeof mpLocked==='function'&&mpLocked())return;const i=(S.trades||[]).findIndex(t=>t.id===id);if(i<0)return;const t=S.trades[i];
  if(yes){const bad=valid(t);if(bad){S.trades.splice(i,1);save();toast(bad+' The offer is off.');return refresh()}const n=execute(t);toast(n.replace(/^🔁 TRADE: /,''))}
  else news(`🔁 ${nameOf(loc(t.to))} turned down ${nameOf(loc(t.from))}'s trade offer.`);

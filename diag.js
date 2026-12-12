@@ -18,7 +18,7 @@
  window.syncReport=function(){const mins=Math.max(1/60,(Date.now()-T0)/60000);
   const top=Object.entries(WHO).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,n])=>`${n}× ${k}`).join('\n');
   return `TKSim ${typeof APP_VERSION!=='undefined'?APP_VERSION:''} sync check · ${Math.round(mins*10)/10} min open
-league ${typeof LMP!=='undefined'&&LMP?LMP.code+' '+LMP.me:'-'} · ${typeof S!=='undefined'&&S?`wk ${S.week} ${S.phase} rev ${S.online&&S.online.rev} locked ${!!(S.online&&S.online.booked&&S.online.booked.p)}`:''} · party ${typeof partyOn==='function'&&partyOn()} · pending ${typeof MP_PENDING!=='undefined'&&MP_PENDING} · tab ${typeof tab!=='undefined'?tab:''}
+league ${typeof LMP!=='undefined'&&LMP?LMP.code+' '+LMP.me:'-'} · ${typeof S!=='undefined'&&S?`wk ${S.week} ${S.phase} rev ${S.online&&S.online.rev} locked ${!!(S.online&&S.online.booked&&S.online.booked.p)}`:''} · pending ${typeof MP_PENDING!=='undefined'&&MP_PENDING} · tab ${typeof tab!=='undefined'?tab:''}
 redraws ${R} (${Math.round(R/mins)}/min) · league updates ${IN} · saves sent ${PUSH} · lost races ${CONF}
 -- what redraws most --
 ${top}

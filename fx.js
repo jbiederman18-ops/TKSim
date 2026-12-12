@@ -134,9 +134,6 @@ function segTitles(notes,host){(notes||[]).forEach(n=>{if(TRX.test(n))titleFx(n,
 if(typeof srDone==='function'){hookStep('srDone','fx.js',{around(d0,...args){let [it]=args;const was=it&&it.ok;const out=d0.apply(this,args);try{if(it&&!was&&!MUTE){hit(it);segTitles(it.s&&it.s.notes,typeof srFxHost==='function'?srFxHost(it):null)}}catch(e){}return out}})}
 if(typeof srFinal==='function'){hookStep('srFinal','fx.js',{around(f0,...args){let [instant]=args;if(instant)MUTE=true;let out;try{out=f0.apply(this,args)}finally{MUTE=false}
  try{const o=SRV&&SRV.o;if(o&&o.hourWin==='p')setTimeout(()=>fireworks(6),instant?100:900)}catch(e){}return out}})}
-/* party-night TV reveal */
-if(typeof tvRevealShow==='function'){hookStep('tvRevealShow','fx.js',{after(ctx,out,stp,instant){try{if(!instant){const el=document.getElementById(stp.id);if(el){const v=+el.dataset.st;if(v>=5)burst(el);else if(v&&v<2)el.classList.add('fxflat');[...el.querySelectorAll('.note')].forEach(n=>{if(TRX.test(n.textContent))titleFx(n.textContent,false,el)})}
- if(stp.final&&document.querySelector('#rv .rv-score.win'))setTimeout(()=>fireworks(7),600)}}catch(e){}return out}})}
 
 /* ---------------- 3. results that hit ---------------- */
 function burst(el){if(RM()||!el)return;el.classList.remove('fx5');void el.offsetWidth;el.classList.add('fx5');const pos=getComputedStyle(el).position;if(pos==='static')el.style.position='relative';

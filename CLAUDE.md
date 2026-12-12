@@ -15,10 +15,10 @@
 - Big content files (`promos.js`, `scenarios*.js`, `retorts.js`, `gimmicks.js`, `reelcontent.js`, `wrestlervoice.js`) are mostly written lines. Grep for the specific scene or key; don't read them to learn the engine.
 
 ## index.html map (line numbers approximate, as of v509 — grep the section markers for current ones)
-The CSS is in `style.css`. The game has one look: the **Pay-per-view** block (`html.lk-hy …`, the last section). The "Base" sections above it hold only what that look builds on — v510 removed every base declaration the Pay-per-view block overrides. Change the look in the Pay-per-view block, and when you override a base declaration there, delete the base one instead of leaving it underneath. Straight edges everywhere (no slant since v284). Only cards — wrestler cards and mini portraits, belts, saved games — get rounded corners and a drop shadow; panels, buttons, chips, tiles, tabs, plates and sheets are square with flat fills, no soft shadows or glows (v512). No slanted clip-paths or skews anywhere (v594: the --cut/--slant/--sl/--band variables are none, --frame* are straight outlines); tilted cards in a fanned hand, the promo stamp, the X Redditino opening and the PPV themes' art shapes are the only angles. Deliberate exceptions: the crowd lights' lit glow, the Go-live dock fade on phones, the dashed drop slot, the X Redditino opening. Party-night TV CSS is the "Party night: the TV screen" block.
+The CSS is in `style.css`. The game has one look: the **Pay-per-view** block (`html.lk-hy …`, the last section). The "Base" sections above it hold only what that look builds on — v510 removed every base declaration the Pay-per-view block overrides. Change the look in the Pay-per-view block, and when you override a base declaration there, delete the base one instead of leaving it underneath. Straight edges everywhere (no slant since v284). Only cards — wrestler cards and mini portraits, belts, saved games — get rounded corners and a drop shadow; panels, buttons, chips, tiles, tabs, plates and sheets are square with flat fills, no soft shadows or glows (v512). No slanted clip-paths or skews anywhere (v594: the --cut/--slant/--sl/--band variables are none, --frame* are straight outlines); tilted cards in a fanned hand, the promo stamp, the X Redditino opening and the PPV themes' art shapes are the only angles. Deliberate exceptions: the crowd lights' lit glow, the Go-live dock fade on phones, the dashed drop slot, the X Redditino opening.
 | Lines | Section | What's there |
 |---|---|---|
-| 22–37 | `<script>` tags | External files loaded *before* the main script (party, scenarios, season, wwe, deals, promos.js…) |
+| 22–37 | `<script>` tags | External files loaded *before* the main script (leaguesync, scenarios, season, wwe, deals, promos.js…) |
 | 39 | DATA | Roster, titles, PPVs, constants, economy costs |
 | 536 | PROMOS | Promo types (PT), promoFit, voice lines; the scenes themselves are in promos.js |
 | 669 | SITUATIONAL MATCH EVENTS | In-match moment logic (the moments are MEV in promos.js) |
@@ -70,15 +70,13 @@ builds on a virtual clock, clicking through the game and comparing every element
 | File | System |
 |---|---|
 | `cards.js` | Card table: tap-to-pick booking sheet, wrestler cards (v273+). The only Book screen since v338 — it draws over `bookView`'s slots, so the classic slot markup is still the base |
-| `fanbase.js` | Fan groups (v397+) and the fan engine (v399): `FG_RAW` group per wrestler id, `fgOf`/`fgTag`; `S.fb[b]` groups (S.fans stays their sum via `fbSync`), `fbCalc`/`fbApply` per show (called from airPair), Crowd read (`fbCrowdCard`, replaces Show flow), The fans + X Redditino (`fbResultsCard`), undiscovered leans `S.fgx`, reinvention at the office door; v402 `fbAiTune` (offline rival swaps stipulations for its hungriest crowds, wraps autoBook) and `fbBar`/`fbTvCard` (standings bars, party TV crowds) |
+| `fanbase.js` | Fan groups (v397+) and the fan engine (v399): `FG_RAW` group per wrestler id, `fgOf`/`fgTag`; `S.fb[b]` groups (S.fans stays their sum via `fbSync`), `fbCalc`/`fbApply` per show (called from airPair), Crowd read (`fbCrowdCard`, replaces Show flow), The fans + X Redditino (`fbResultsCard`), undiscovered leans `S.fgx`, reinvention at the office door; v402 `fbAiTune` (offline rival swaps stipulations for its hungriest crowds, wraps autoBook) and `fbBar` (standings bars) |
 | `attention.js` | Needs your attention checklist + the This week news panel on Home (v324) |
 | `inbox.js` | The line outside your office (Monday decisions; max `DESK_MAX` a week since v341; the network mandate visit, v542, doesn't count against it since v545) |
 | `season.js` | Season systems, calendar flow |
 | `calendar.js` | Season calendar screen |
 | `wwe.js` | WWE roster, titles, PPVs, supplemental draft |
-| `party.js` | Party night (TV + phones) |
-| `feed.js` | Locker-room feed on party TV |
-| `solotv.js` | Solo TV mode |
+| `leaguesync.js` | Online league sync (3-way merge of every device's save, quiet league updates) and the league reveal (`lgReveal`, `online.rv`). Party night and the TV were removed in v733 |
 | `online.js`, `firebase-config.js`, `ONLINE-SETUP.md` | Firebase sync + turn alerts |
 | `promoshow.js` | Promo showdown (Ace Attorney style) |
 | `exchange.js`, `retorts.js` | Back-and-forth promos, mic drops |
@@ -101,8 +99,8 @@ builds on a virtual clock, clicking through the game and comparing every element
 | `belts.js`, `cut.js` | Belt photos; card photos (cut-outs from Copy Subject set on the backdrop and kept for the All Stars grid — the on-device cut-out tool was removed in v563). **v612:** All Stars grid cards are built in a background worker (`GW_SRC` in cut.js), which carries its own copy of `unpackCut` + `composeC`/`backdrop` — change the card look in both places; phones without OffscreenCanvas use the main-thread copy |
 | `tutorial.js` | Rookie GM orientation (see below) |
 | `sw.js`, `manifest.webmanifest` | Offline/PWA |
-| `desk.js` | Desktop layout, mouse and keyboard at 1100px+ (v374–v375); big screens (v551): CSS zoom on `<body>` at 1.5× a 1080p window or more, `vuFix` rewrites every vh/vw rule to divide by `--tvz` (TV too), and `pageZ()` turns `getBoundingClientRect()` screen pixels into page pixels — use it whenever a script sets a position from a rect |
-| `phone.js` | Phone conventions under 1100px, never on the TV (v377): Go live pinned above the tabs on Book, swipe-down to close sheets, back button closes sheets / goes back a tab, bigger touch areas, minimum card text sizes |
+| `desk.js` | Desktop layout, mouse and keyboard at 1100px+ (v374–v375); big screens (v551): CSS zoom on `<body>` at 1.5× a 1080p window or more, `vuFix` rewrites every vh/vw rule to divide by `--tvz`, and `pageZ()` turns `getBoundingClientRect()` screen pixels into page pixels — use it whenever a script sets a position from a rect |
+| `phone.js` | Phone conventions under 1100px (v377): Go live pinned above the tabs on Book, swipe-down to close sheets, back button closes sheets / goes back a tab, bigger touch areas, minimum card text sizes |
 | `draftcall.js` | "The pick is in" banner for every other GM's draft pick (v412), fed by `S.draft.ids` from `draftPick`; waits while the opening, the draft tour or any sheet is up (`draftHold` in tutorial.js), and steps aside when a sheet opens |
 | `style.css` | All the game's CSS (v509) |
 | `promos.js` | Promo scenes (SCENES), promo twists (TWISTS) and in-match moments (MEV) — plain data, loaded before the main script (v509) |
@@ -131,13 +129,14 @@ The tour is written for someone who has never seen the game, its history or its 
 5. Keep every stop under `TUT_WORDS` words (it's a card on a phone) — the full detail goes in `HOWTO`.
 6. Run `python3 tools/check-tutorial.py` (needs `pip install playwright`; set `CHROME_PATH` if Playwright's own Chromium isn't installed). It plays every stop and tip headlessly, checks word counts, flags patch-note/design-note phrasing (`TUT_BANNED`), the "What's new" replay for stops at the current `TUT_REV` and the results tip after a real show, and must pass. GitHub runs it on every push too.
 
-## Party night / online leagues
-`node tools/party/party-sim.cjs` plays a 3-GM party night (three phones + a TV in headless Chromium) against an in-memory
-fake Firestore with network latency; `SCEN=./disturb.cjs`, `./room.cjs`, `./reload.cjs` test redraws, save races and TV lag, and `DRAFT=manual SCEN=./draft.cjs` / `./profile.cjs` the draft, `TUTON=1 ALERTS=1 DRAFT=manual SCEN=./opening.cjs` the draft-day opening and the Coach's tours on every GM's device (add `AS=1`, `DESK=1`, `PARTY=0`)
-(see the top of `party-sim.cjs`). Run it after any change to league sync, party.js, or anything that redraws or opens a sheet
+## Online leagues
+`node tools/league/league-sim.cjs` plays a 3-GM online league (three phones in headless Chromium) against an in-memory
+fake Firestore with network latency: everyone books at once, the last lock-in airs the week, and every screen plays the
+reveal (`league.cjs`, the default). `SCEN=./disturb.cjs` and `./reload.cjs` test redraws and save races, `DRAFT=manual SCEN=./draft.cjs` / `./profile.cjs` the draft, `TUTON=1 ALERTS=1 DRAFT=manual SCEN=./opening.cjs` the draft-day opening and the Coach's tours on every GM's device (add `AS=1`, `DESK=1`, `GMS=4`)
+(see the top of `league-sim.cjs`). Run it after any change to league sync, leaguesync.js, or anything that redraws or opens a sheet
 on its own. Since v662 a league update redraws a phone only if `mpViewSig` changed (redraws it causes set `RENDER_BG`, so
-nothing auto-opens), and own-card edits wait `MP_OWN_WAIT` before saving (party.js "quiet league updates"). Since v663 a plain sheet doesn't hold league updates during the draft (`mpSheetSafe`/`mpBusy`); an open profile is redrawn in place (`PF_ID`).
-Since v665 party night has no live shows: `partyAdvance` airs the week once every seat is booked and `partyRvSet` writes `S.online.rv` (the seats in reveal order, `go` stamps); the TV's `tvRvWait` holds each show's reveal until that GM taps Reveal my show (`partyRvGo`), or the TV is clicked / Enter pressed. `SCEN=./reveal.cjs` (the default) tests it. The live-feed machinery (`partyFeed`, `tvLive`) is still used by Solo TV.
+nothing auto-opens), and own-card edits wait `MP_OWN_WAIT` before saving (leaguesync.js "quiet league updates"). Since v663 a plain sheet doesn't hold league updates during the draft (`mpSheetSafe`/`mpBusy`); an open profile is redrawn in place (`PF_ID`).
+`mpAdvance` airs the week inside the save of the last GM to lock in and `lgRvSet` writes `S.online.rv` (the seats in reveal order, `go` stamps); every screen's `lgRvWait` holds each show's reveal until that GM taps Start your reveal (`lgRvGo`). `partyRetire` turns a league saved during a party night (pre-v733) back into an ordinary week when it loads.
 
 ## Office-door choices
 `python3 tools/check-choices.py` (~1 min) plays every front-office situation (CRISES) answer by answer on copies of the same mid-season game with the same dice, and flags an answer that is never better than another on average and at worst (DOMINATED), does nothing (FLAT) or matches another (SAME). Run it after adding or changing a situation; every answer should be worth picking. Known exception: Contract demands' "Refuse" (the title-shot promise it loses to binds you to a PPV match, which the tool can't price). Grievances and confrontations need conditions the tool doesn't set up, so they show as "never fit". `--pitches` audits wrestler pitches (no / go / promise kept / promise broken) and `--agents` the agents' contract calls (price now, next week, off the market).

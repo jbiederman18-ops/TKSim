@@ -1,4 +1,4 @@
-// Fake Firebase for the party-night harness: every call goes to the Node side through window.__fb.
+// Fake Firebase for the league harness: every call goes to the Node side through window.__fb.
 const TKO = window.TKO = { configured: false, ready: false };
 const fb = (...a) => window.__fb(JSON.stringify(a)).then(r => r == null ? r : JSON.parse(r));
 let LID = 0; const LIS = window.__LIS = {};
@@ -24,11 +24,9 @@ Object.assign(TKO, {
     throw new Error('aborted');
   },
   listen(code, cb, missing) { const id = window.__UID + 'L' + (++LID); LIS[id] = d => d ? cb(d) : (missing && missing()); fb('listen', g(code), id); return () => { delete LIS[id]; fb('unlisten', id); }; },
-  listenSide(code, cb) { const id = window.__UID + 'L' + (++LID); LIS[id] = d => cb(d); fb('listen', g(code) + '/live/now', id); return () => { delete LIS[id]; fb('unlisten', id); }; },
   sideOK: true,
-  pushSide(code, key, value) { const parts = key.split('.'), obj = {}; let cur = obj; parts.forEach((p, i) => { if (i === parts.length - 1) cur[p] = value; else cur = cur[p] = {}; }); obj.at = Date.now(); return fb('set', g(code) + '/live/now', obj, true); },
   async fetch(code) { const r = await fb('get', g(code)); if (r === 'offline') throw new Error('unavailable'); return r.data; },
-  soloTv: rej, canAlert() { return !!window.__ALERTS; }, alertsOn() { return false; }, enableAlerts: rej,
+  canAlert() { return !!window.__ALERTS; }, alertsOn() { return false; }, enableAlerts: rej,
   cloudGet: rej, cloudPut: rej, cloudGamePut: rej, cloudSlotPut: rej, cloudLeaguesPut: rej, cloudGameDrop: rej, cloudGameList: rej, cloudGameGet: rej, cloudBackup: rej, cloudBackups: async () => [],
   acct: null, acctSignIn: rej, acctSignOut: rej, acctClaim: rej, diagnose: async () => []
 });

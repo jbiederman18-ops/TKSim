@@ -1,26 +1,23 @@
-// Party-night harness (v662): 3 phones + 1 TV in headless Chromium against an in-memory fake Firestore with latency.
-//   node tools/party/party-sim.cjs                       a party night after an auto-draft: booking, lock-ins and the TV reveal (reveal.cjs)
+// League harness: 2–4 GMs (phones or desktops) in headless Chromium against an in-memory fake Firestore with latency.
+//   node tools/league/league-sim.cjs                      a league after an auto-draft: everyone books at once, the last lock-in airs the week, every screen plays the reveal (league.cjs)
 //   SCEN=./disturb.cjs  — a phone sits on its open pick sheet while the others book: counts its redraws (should be 0)
-//   SCEN=./room.cjs     — human-paced booking; how long the TV takes to show each lock-in, lost save races
 //   SCEN=./reload.cjs   — a phone reloads while a card edit waits to go out: the edit must reach the league
-//   SCEN=./reveal.cjs   — (the default) after everyone locks in, the TV waits before each show for its GM to tap Reveal my show (TVENTER=1: the last GM's show is started with Enter on the TV)
 //   DRAFT=manual SCEN=./draft.cjs   — a hand-made draft, GMs browsing profiles between picks: how long each pick takes to reach every phone (DRAFT_MS caps it)
 //   DRAFT=manual SCEN=./profile.cjs — the GM up next has a profile open: it must switch to Draft and say they're on the clock
 //   TUTON=1 DRAFT=manual SCEN=./opening.cjs — first-time GMs: the draft-day opening, THE COACH, the draft tour and week 1's tour on every device
-//   GMS=4 PARTY=0 DESK=1 DRAFT=manual SCEN=./draft.cjs  — a 4-GM online league on desktops (no TV): the draft at human pace
-//   GMS=4 PARTY=0 DESK=1 SCEN=./league.cjs              — the same league's weeks: everyone books at once, the last lock-in airs the week, every desktop gets its results
+//   GMS=4 DESK=1 DRAFT=manual SCEN=./draft.cjs  — a 4-GM league on desktops: the draft at human pace
 // Env: LAT/JIT network latency + jitter per hop in ms (default 150/250), WEEKS, V=1 prints warnings.
 //      TUTON=1 first-time GMs (the opening and the Coach's tours play), ALERTS=1 the browser offers turn alerts (the prompt after joining),
 //      AS=1 an All Stars league
-//      GMS number of GMs (2–4, default 3), PARTY=0 an ordinary online league with no TV, DESK=1 desktop windows (1440×900) instead of phones.
-//      PHONE=C puts those GMs (C, or e.g. CD) on a phone while the rest follow DESK — e.g. GMS=3 PARTY=0 DESK=1 PHONE=C: two desktops and a phone
+//      GMS number of GMs (2–4, default 3), DESK=1 desktop windows (1440×900) instead of phones.
+//      PHONE=C puts those GMs (C, or e.g. CD) on a phone while the rest follow DESK — e.g. GMS=3 DESK=1 PHONE=C: two desktops and a phone
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path'), http = require('http');
 const ROOT = process.env.ROOT || path.resolve(__dirname, '../..');
 const FAKE = fs.readFileSync(path.join(__dirname, 'fakeonline.js'), 'utf8');
 const LAT = +(process.env.LAT || 150), JIT = +(process.env.JIT || 250);
 const WEEKS = +(process.env.WEEKS || 3);
-const GMS = +(process.env.GMS || 3), PARTY = process.env.PARTY !== '0', DESK = !!process.env.DESK;
+const GMS = +(process.env.GMS || 3), DESK = !!process.env.DESK;
 const GM_NAMES = ['Ann', 'Bob', 'Cat', 'Dee'];
 const log = (...a) => console.log(((Date.now() - T0) / 1000).toFixed(1).padStart(6) + 's', ...a);
 const T0 = Date.now();
@@ -85,25 +82,20 @@ async function mkPage(b, who, uid, vp) {
   });
   return pg }
 let PORT;
-const st = pg => pg.evaluate(() => S ? { ph: S.phase, wk: S.week, rev: S.online && S.online.rev, live: S.online && S.online.live ? (typeof partyLiveNow === 'function' ? partyLiveNow() : '?') : null, booked: S.online && S.online.booked, lv: S.online && S.online.lv, R: window.__R, modal: !document.getElementById('modal').classList.contains('hidden'), LIVE: typeof LIVE !== 'undefined' && LIVE, pend: MP_PENDING, held: !!MP_HELD } : null);
+const st = pg => pg.evaluate(() => S ? { ph: S.phase, wk: S.week, rev: S.online && S.online.rev, booked: S.online && S.online.booked, R: window.__R, modal: !document.getElementById('modal').classList.contains('hidden'), LIVE: typeof LIVE !== 'undefined' && LIVE, pend: MP_PENDING, held: !!MP_HELD } : null);
 
 (async () => {
   await new Promise(r => srv.listen(0, '127.0.0.1', r)); PORT = srv.address().port;
   const b = await chromium.launch();
   const P = {}; for (let i = 0; i < GMS; i++) { const k = 'ABCD'[i]; P[k] = await mkPage(b, k, 'u' + k, (process.env.PHONE || '').includes(k) ? { width: 390, height: 844 } : null) }
   const A = P.A;
-  log(GMS, 'GMs on', DESK ? 'desktops' : 'phones', PARTY ? '· party night' : '· online league (no TV)', '· desk layout', await A.evaluate(() => !!(window.deskOn && deskOn())));
+  log(GMS, 'GMs on', DESK ? 'desktops' : 'phones', '· online league', '· desk layout', await A.evaluate(() => !!(window.deskOn && deskOn())));
   // host
   await A.evaluate(([n, as]) => { mpHostForm(); $('#mpName').value = 'Ann'; $('#mpShow').value = 'Ann Show'; MPN = n; if (as) SROS = 'as'; return mpHost() }, [GMS, !!process.env.AS]);
   await sleep(800); const code = await A.evaluate(() => LMP.code); log('league', code);
   await A.evaluate(() => __hc());
   for (const [pg, n] of Object.keys(P).slice(1).map((k, i) => [P[k], GM_NAMES[i + 1]])) { await pg.evaluate(([c, n]) => { mpJoinForm(); $('#mpName').value = n; $('#mpShow').value = n + ' TV'; $('#mpCode').value = c; return mpJoin() }, [code, n]); await sleep(300); await pg.evaluate(() => __hc()) }
   await sleep(1500);
-  let TVp = null;
-  if (PARTY) { await A.evaluate(() => partySet(true)); await sleep(1500);
-  TVp = await mkPage(b, 'TV', 'uTV', { width: 1920, height: 1080 });
-  await TVp.evaluate(c => tvStart(c), code); await sleep(1500);
-  log('TV kind', await TVp.evaluate(() => document.getElementById('app').dataset.tvk)) }
   log('seats', JSON.stringify(await A.evaluate(() => localSeats().map(k => nameOf(k)))));
   // rookies: all ready at once
   await Promise.all(Object.values(P).map(pg => pg.evaluate(() => { __hc(); rookiesDone() })));
@@ -115,8 +107,7 @@ const st = pg => pg.evaluate(() => S ? { ph: S.phase, wk: S.week, rev: S.online 
   for (let i = 0; i < 40; i++) { await sleep(500); const s = await Promise.all(Object.values(P).map(st)); if (s.every(x => x.ph === 'season')) break }
   }
   for (const k in P) log(k, JSON.stringify(await st(P[k])));
-  if (TVp) log('TV', await TVp.evaluate(() => S && [S.phase, S.week, document.getElementById('app').dataset.tvk, TV.rev]));
-  require(path.resolve(__dirname, process.env.SCEN || './reveal.cjs'))({ P, TVp, st, log, sleep, pages, stats, WEEKS }).then(async () => {
+  require(path.resolve(__dirname, process.env.SCEN || './league.cjs'))({ P, st, log, sleep, pages, stats, WEEKS }).then(async () => {
     for (const k in pages) { const p = pages[k]; log(k, 'renders', await p.pg.evaluate(() => window.__R), 'snaps', stats.snaps[k], 'errs', p.errs.length) }
     log('server', JSON.stringify({ writes: stats.writes, commits: stats.commits, stale: stats.stale }));
     await b.close(); srv.close(); process.exit(0) }).catch(async e => { console.error(e); await b.close(); process.exit(1) });

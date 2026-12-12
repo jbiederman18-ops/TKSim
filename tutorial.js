@@ -165,7 +165,7 @@ function tutEl(){let e=document.getElementById('tut');if(!e){e=document.createEl
 function tutHide(){const e=document.getElementById('tut');if(e)e.remove();document.removeEventListener('keydown',tutKey)}
 function tutFind(st){try{if(!st.sel)return null;const e=typeof st.sel==='function'?st.sel():document.querySelector(st.sel);return e&&e.getClientRects().length?e:null}catch(e){return null}}
 
-function tutStart(track,ids,page,cold){if(!S||(typeof TV!=='undefined'&&TV))return;
+function tutStart(track,ids,page,cold){if(!S)return;
  if(track==='draft'&&!ids&&!cold&&S.phase==='draft'&&!TUT){tutOfferClose();if(typeof closeModal==='function'&&!document.getElementById('modal').classList.contains('hidden'))closeModal();return coachIntro(()=>tutStart('draft',undefined,undefined,true))}
  const phaseOk=track==='draft'?S.phase==='draft':S.phase==='season'||S.phase==='over';
  if(!phaseOk&&!ids)return toast(track==='draft'?'The draft tour runs during the draft.':'The tour starts once the draft is done.');
@@ -205,7 +205,7 @@ function tutPlace(el){const box=document.getElementById('tut');if(!box||!TUT)ret
  else{hole.style.cssText='display:none';box.classList.add('nohole')}
  card.classList.toggle('at-top',el?top:false);card.classList.toggle('at-mid',!el);
  /* v374: on a computer screen the card sits beside what it points at when there's room, instead of on top of it */
- let side=null;if(el&&W>=1100&&!(typeof TV!=='undefined'&&TV)){const r=R(el),cw=Math.min(440,W-24)+32;if(W-r.right>=cw)side=Math.round(r.right+16);else if(r.left>=cw)side=Math.round(r.left-cw+16);
+ let side=null;if(el&&W>=1100){const r=R(el),cw=Math.min(440,W-24)+32;if(W-r.right>=cw)side=Math.round(r.right+16);else if(r.left>=cw)side=Math.round(r.left-cw+16);
   /* a tall target leaves no room above or below either: hug the window edge with more space so less of it is covered */
   else if(r.height>H*.45)side=W-r.right>=r.left?Math.round(W-cw+16):16}
  card.classList.toggle('at-side',side!=null);card.style.left=side!=null?side+'px':'';
@@ -240,8 +240,8 @@ function tutDecline(){const o=TUT_OFFER;tutOfferClose();if(!o)return;const p={};
 
 /* who sees what, after every render */
 function tutAuto(){/* v238: a draft-tour offer left unanswered (say, on auto-draft) must not linger into the season or over a live show */
- if(TUT_OFFER&&S&&((TUT_OFFER.track==='draft'&&S.phase!=='draft')||(typeof LIVE!=='undefined'&&LIVE)||(typeof partyLiveTurn==='function'&&partyLiveTurn())))tutOfferClose();
- if(!S||TUT||TUT_OFFER||(typeof TV!=='undefined'&&TV))return;
+ if(TUT_OFFER&&S&&((TUT_OFFER.track==='draft'&&S.phase!=='draft')||(typeof LIVE!=='undefined'&&LIVE)))tutOfferClose();
+ if(!S||TUT||TUT_OFFER)return;
  if(typeof LIVE!=='undefined'&&LIVE)return;const m=document.getElementById('modal');if(m&&!m.classList.contains('hidden'))return;
  const st=tutStore();
  /* v412: the draft tour starts on its own (no offer to wave off), so every new GM drafts knowing what to look for.
@@ -276,10 +276,10 @@ function tutAuto(){/* v238: a draft-tour offer left unanswered (say, on auto-dra
 
 /* ---------- v413: the cold open. A brand-new game opens with X Redditino, your Head of PR, waking you up for the draft.
    Plays once per game (remembered on this device by the game's seed), before the draft tour, and holds the draft until
-   you're up. Not in the WWE supplemental draft, not on the TV, not once you've made a pick. */
+   you're up. Not in the WWE supplemental draft, not once you've made a pick. */
 let XR_INTRO=false;
 function xrIntroSeen(){const l=tutStore().xri;return Array.isArray(l)&&l.includes(S.seed)}
-function xrIntroDue(){return !!(S&&S.phase==='draft'&&S.draft&&!S.draft.supp&&S.season===1&&!(typeof TV!=='undefined'&&TV)
+function xrIntroDue(){return !!(S&&S.phase==='draft'&&S.draft&&!S.draft.supp&&S.season===1
  &&!(typeof draftRoster==='function'&&draftRoster('p').length)&&!xrIntroSeen())}
 function xrIntroLine(){const ss=tv('show names',()=>showNames(),{});
  const rk=ON()?tv('league seats',()=>localSeats().find(k=>k!=='p'),'ai'):'ai';
@@ -367,8 +367,8 @@ html.tcards .xr-ph .tkc .tcp{inset:3% 2% 0 6px}html.tcards .xr-ph .tkc .tcp img{
 
 /* v418: the draft holds still — the rival stays off the clock and "The pick is in" waits — while the opening or the draft tour
    is up, while either is still due to start (the gap of a render or two before tutAuto opens them), and while any sheet is open.
-   Matches tutAuto's own rules for when the opening and the tour start, so the hold always lifts. Never on the TV. */
-function draftHold(){if(!S||S.phase!=='draft'||(typeof TV!=='undefined'&&TV))return false;
+   Matches tutAuto's own rules for when the opening and the tour start,, so the hold always lifts. */
+function draftHold(){if(!S||S.phase!=='draft')return false;
  if(TUT||TUT_OFFER||XR_INTRO)return true;
  const m=document.getElementById('modal');if(m&&!m.classList.contains('hidden'))return true;
  if(xrIntroDue())return true;
@@ -381,21 +381,21 @@ function tipSeen(seen,id){const v=seen[id];if(!v)return false;const s=TUT_STEPS.
 function tutTraitsSec(){const m=document.getElementById('modal');if(!m||m.classList.contains('hidden'))return null;
  return [...m.querySelectorAll('.pf-sec')].find(x=>{const h=x.querySelector('.pf-h');return h&&/^\s*Traits\b/.test(h.textContent)})||null}
 /* a one-time coach tip, shown the first time it applies */
-function tutTip(id,force){if(TUT||TUT_OFFER||(typeof TV!=='undefined'&&TV))return;if(!force&&!tutTipsOn())return;const st=tutStore(),seen=st.seen||{};if(!force&&tipSeen(seen,id))return;
+function tutTip(id,force){if(TUT||TUT_OFFER)return;if(!force&&!tutTipsOn())return;const st=tutStore(),seen=st.seen||{};if(!force&&tipSeen(seen,id))return;
  const step=TUT_STEPS.find(s=>s.id===id);if(!step)return;
  setTimeout(()=>{if(TUT||TUT_OFFER)return;const el=tutFind(step);if(!el){if(!step.opt&&!TUT_MISS.includes('target '+id))TUT_MISS.push('target '+id);return}
   seen[id]=TUT_REV;tutPut({seen});TUT={steps:[step],i:0,track:'tip'};document.addEventListener('keydown',tutKey);
   const r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-90)el.scrollIntoView({block:'center',behavior:'instant'});tutPaint(step,el)},380)}
 
 /* v615: all of a screen's coach tips, one after another, the first time it's opened */
-function tutTips(ids){if(TUT||TUT_OFFER||(typeof TV!=='undefined'&&TV))return;const st=tutStore(),seen=st.seen||{};ids=ids.filter(id=>!tipSeen(seen,id));if(!ids.length)return;
+function tutTips(ids){if(TUT||TUT_OFFER)return;const st=tutStore(),seen=st.seen||{};ids=ids.filter(id=>!tipSeen(seen,id));if(!ids.length)return;
  setTimeout(()=>{if(TUT||TUT_OFFER)return;const steps=ids.map(id=>TUT_STEPS.find(s=>s.id===id)).filter(s=>s&&tutFind(s));if(!steps.length)return;
   steps.forEach(s=>{seen[s.id]=TUT_REV});tutPut({seen});TUT={steps,i:0,track:'tip'};document.addEventListener('keydown',tutKey);tutShow(1)},380)}
 
 /* ---------- the first show's reveal ---------- */
 /* Once per new game (remembered by the game's seed), in the week 1 two-show reveal: when your first segment has landed and its line has drawn. Returns a promise that settles when the player is done (the reveal waits on
-   it), or null when there's nothing to show. Never on the TV. */
-function tutReveal(){if(TUT||!S||(typeof TV!=='undefined'&&TV)||typeof SRV==='undefined'||!SRV||SRV.tv||!SRV.two)return null;
+   it), or null when there's nothing to show. */
+function tutReveal(){if(TUT||!S||typeof SRV==='undefined'||!SRV||SRV.tv||!SRV.two)return null;
  const o=SRV.o;if(!o||o.week!==1||(S.season||1)!==1)return null;
  const seen=Array.isArray(tutStore().rvl)?tutStore().rvl:[];if(seen.includes(S.seed))return null;
  const steps=TUT_STEPS.filter(s=>s.track==='reveal');if(!steps.length||!steps.every(s=>tutFind(s)))return null;

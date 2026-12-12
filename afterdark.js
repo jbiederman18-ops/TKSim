@@ -175,5 +175,5 @@ Object.assign(window,{adReelRomance:ws=>on()&&ws.length>=2&&ws.every(w=>w&&w.oc)
 (function(){const c=document.createElement('style');c.textContent=`
 .sd .adbadge{position:absolute;top:8px;right:10px;z-index:5;pointer-events:none;padding:2px 10px 3px;background:rgba(9,9,11,.82);color:#c9b6ff;font:900 italic 12px 'BC','Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;clip-path:var(--sl);border-left:3px solid #7a5cff}
 .sd .adbadge.sm{color:#ffb3c7;border-color:#e2334b}
-body.tv .tv-live-sheet .sd .adbadge{font-size:18px;padding:4px 14px 5px}`;document.head.appendChild(c)})();
+`;document.head.appendChild(c)})();
 })();
