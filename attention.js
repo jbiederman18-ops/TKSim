@@ -369,16 +369,25 @@ function mandRow(){const md=S.mand&&S.mand.p;if(!md||typeof MANDS==='undefined'|
  const lv=typeof mandLive==='function'?mandLive(md):null;const wl=left<=0?'Due tonight':`${left} week${left>1?'s':''} left`;
  if(lv&&lv.s==='y')return `<div class="mdh mds"><div class="chk">📺 Network mandate · ${wl}</div><div class="mdq">${M.i} ${esc(M.n)}</div><div class="mdd good">✅ On track${lv.t?` · ${esc(lv.t)}`:''} · +${money(md.cash)}, +${fmtFans(md.fans)} fans</div></div>`;
  return `<div class="mdh"><div class="chk">📺 Network mandate · ${left<=0?'Due tonight':`${left} week${left>1?'s':''} left`}</div><div class="mdq">${M.i} ${esc(M.n)}</div><div class="mdd">+${money(md.cash)} and +${fmtFans(md.fans)} fans · miss it: −${fmtFans(MAND_MISS)} fans</div>${typeof liveLine==='function'?liveLine(mandLive(md),'This card'):''}</div>`}
+/* v736: this week's goal sits under the mandate in the week's banner, the same shape */
+function goalRow(){if(typeof weekTick==='function'&&(!S.goal||!S.goal.p||S.goal.p.w!==AW()))weekTick();
+ const g=S.goal&&S.goal.p;if(!g||g.w!==AW()||g.done||typeof GOALS==='undefined'||!GOALS[g.k])return '';const G=GOALS[g.k];
+ let lv=null;try{lv=typeof goalLive==='function'?goalLive(g.k):null}catch(e){}
+ return `<div class="mdh mdg"><div class="chk">🎯 This week's goal</div><div class="mdq">${G.i} ${esc(G.n)}</div><div class="mdd">+${money(goalCash(g))} and +${fmtFans(g.fans)} fans · no penalty for missing it</div>${lv&&typeof liveLine==='function'?liveLine(lv,'This card'):''}</div>`}
 window.mandHero=function(where){if(!S||S.phase!=='season'||typeof mpLockedQuiet==='function'&&mpLockedQuiet())return '';
- const m=mandRow(),c=chantRow(where);if(!m&&!c)return '';
- return `<div class="card chanth ${m?'hasm':''} ${c?'hasc':''}">${m}${c}</div>`};
-/* v641: the Book screen's Goals panel — the mandate, the crowd's chant and every running arc, one line each, above
+ const m=mandRow(),gl=goalRow(),c=chantRow(where);if(!m&&!gl&&!c)return '';
+ return `<div class="card chanth ${m||gl?'hasm':''} ${c?'hasc':''}">${m}${gl}${c}</div>`};
+/* v641: the Book screen's Goals panel — the mandate, this week's goal (v736), the crowd's chant and every running arc, one line each, above
    tonight's card (each line opens the full thing) */
 window.bookGoals=function(){if(!S||S.phase!=='season'||typeof mpLockedQuiet==='function'&&mpLockedQuiet())return '';const rows=[];
  const md=S.mand&&S.mand.p;if(md&&typeof MANDS!=='undefined'&&MANDS[md.k]&&!(typeof mandDue==='function'&&mandDue())){const M=MANDS[md.k],left=md.due-S.week;
   if(md.done)rows.push({i:M.i,t:M.n,sub:md.done==='ok'?`Delivered · +${money(md.cash)}, +${fmtFans(md.fans)} fans`:`Missed · −${fmtFans(MAND_MISS)} fans`,right:md.done==='ok'?'✅ Done':'❌ Missed',bad:md.done!=='ok'});
   else{let lv=null;try{lv=typeof mandLive==='function'?mandLive(md):null}catch(e){}const st=lv&&lv.s==='n'&&/^Nothing booked/.test(lv.t||'')?'':{y:'On track',m:'Could happen',n:'Not yet',x:'Not this week'}[lv&&lv.s]||'';
    rows.push({i:M.i,t:M.n,sub:`${lv&&lv.t?lv.t+' · ':''}+${money(md.cash)}, +${fmtFans(md.fans)} fans`,right:st,small:left<=0?'Due tonight':`${left} wk${left>1?'s':''} left`,good:lv&&lv.s==='y',bad:left<=0&&!(lv&&lv.s==='y')})}}
+ {if(typeof weekTick==='function'&&(!S.goal||!S.goal.p||S.goal.p.w!==AW()))weekTick();const g=S.goal&&S.goal.p;
+  if(g&&g.w===AW()&&!g.done&&typeof GOALS!=='undefined'&&GOALS[g.k]){const G=GOALS[g.k];let lv=null;try{lv=typeof goalLive==='function'?goalLive(g.k):null}catch(e){}
+   const st=lv&&lv.s==='n'&&/^Nothing booked/.test(lv.t||'')?'':{y:'On track',m:'Could happen',n:'Not yet',x:'Not this week'}[lv&&lv.s]||'';
+   rows.push({i:G.i,t:G.n,sub:`${lv&&lv.t?lv.t+' · ':''}+${money(goalCash(g))}, +${fmtFans(g.fans)} fans`,right:st,small:'This week',good:lv&&lv.s==='y'})}}
  {if(typeof weekTick==='function'&&(!S.chant||!S.chant.p||S.chant.p.w!==AW()))weekTick();const ch=S.chant&&S.chant.p;const w=ch&&ch.id&&S.w[ch.id];
   if(w&&ch.w===AW()&&!ch.hit&&w.own==='p'&&!w.inj){const on=onCardW(w.id);const b=on?null:bookBtn(w.id,'Book them');
    rows.push({i:'📣',t:esc(ch.t),sub:`The crowd wants ${w.name} · on the card: +${CHANT_ST>=.5?'½':'¼'}★, popularity and fans`,face:w.id,btn:on?null:b,right:on?'✓ On the card':'',good:on})}}
@@ -425,6 +434,7 @@ window.weekPanel=function(){if(!S||S.phase!=='season'||typeof mpLockedQuiet==='f
 .chanth .chq{font:900 italic 30px/1.05 'BC',sans-serif;text-transform:uppercase;margin:4px 0 10px;overflow-wrap:anywhere}
 .chanth .mdq{font:900 italic 26px/1.05 'BC',sans-serif;text-transform:uppercase;margin:4px 0 6px;overflow-wrap:anywhere}
 .chanth .mdh.mds .mdq{font-family:inherit;font-style:normal;font-weight:700;font-size:15px;line-height:1.3;text-transform:none;margin:3px 0 2px}.chanth .mdh.mds .mdd{font-weight:600;font-size:12.5px}.chanth.hasm:not(.hasc):has(.mds){border-left-width:3px;background:var(--card,#17181d)}
+.chanth .mdh+.mdh{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.chanth .mdh.mdg .mdq{font-family:inherit;font-style:normal;font-weight:700;font-size:15px;line-height:1.3;text-transform:none;margin:3px 0 2px}
 .chanth .mdd{color:var(--mut);font-size:13px}.chanth .mdd.good{color:var(--good);font-weight:700}.chanth .mdd.bad{color:var(--bad,#e5484d);font-weight:700}.chanth .mdh .glive{margin-top:6px}
 .chanth.hasm .chsub{margin-top:12px;padding-top:10px;border-top:1px solid rgba(242,193,78,.28)}.chanth.hasm .chsub .chq{font-size:22px;margin:2px 0 8px}
 .chanth .chr{display:flex;gap:12px;align-items:center}
