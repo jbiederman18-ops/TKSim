@@ -597,8 +597,8 @@ hookStep('render','desktop Office',{after(){try{officeCols()}catch(e){console.er
    the chant, Backstage this week, vacant titles); the PPV's hype and the calendar are one card; free agents are one
    line per kind; the Wire skips what the page already shows and keeps three items.
    Book: the PPV countdown sits under the show's name, Goals and Production move to the side panel under Needs
-   your attention, the champions to crown fold to one line, Suggest the rest / Clear card stay at the top of the card
-   as you scroll, and every segment but the one you're booking is a compact row.
+   your attention, the champions to crown fold to one line, Suggest the rest / Clear card sit on Tonight's card's
+   header line (v736), and every segment but the one you're booking is a compact row.
    ===================================================================================================================== */
 const CM='body:not(.tv)';
 const css9=`@media ${MQ}{
@@ -673,8 +673,6 @@ const css11=`@media ${MQ}{
  ${BK} .dkfold.open>.h.small:after{content:'▾'}
  ${BK} .dkfold:not(.open)>:not(.h){display:none}
  ${BK} .dkfold>.h.small i{font-style:normal;margin-left:auto;margin-right:10px;color:var(--mut);letter-spacing:0;text-transform:none}
- ${BK}>.dkbl>.row.bkacts{position:sticky;top:60px;z-index:6;margin:0 0 10px!important;padding:8px 0;background:var(--bg);gap:10px}
- ${BK}>.dkbl>.row.bkacts>.btn{padding-top:9px;padding-bottom:9px;font-size:15px}
  /* every segment but the one you're booking is a compact row */
  ${BK} .tcs:not(.act) .tcin.dkrow{padding-top:9px;padding-bottom:9px;row-gap:4px}
  ${BK} .tcs:not(.act) .dkrow .tcside .tkc{--w:66px}${BK} .tcs:not(.act) .dkrow .tcdrop{width:66px}
@@ -707,6 +705,57 @@ function bookCalm(m){if(!m.classList.contains('dk2'))return;const L=m.querySelec
  /* Suggest the rest / Clear card right above the slots */
  const ac=L.querySelector(':scope>.row.bkacts'),rd=L.querySelector(':scope>.rord');
  if(ac&&rd){const top=rd.previousElementSibling;if(top&&top!==ac&&top.nextElementSibling!==ac)top.after(ac)}}
+/* v736 — the card comes first. The show's banner is one slim band; Suggest the rest and Clear card are small buttons in
+   line with Tonight's card's header (both stay at the top as you scroll); when nothing needs fixing, Needs your attention and
+   Goals move under the card; booked cards are the roster column's size; and every wrestler in a feud wears its heat on
+   their roster card. */
+const css12=`@media ${MQ}{
+ ${BK}>.dkbl>.showcard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;column-gap:18px;row-gap:2px;min-height:0;padding:12px 20px 14px}
+ ${BK}>.dkbl>.showcard>.ptop{display:contents}
+ ${BK}>.dkbl>.showcard .kicker{grid-column:1/3;grid-row:1;margin:0}
+ ${BK}>.dkbl>.showcard .livebug{grid-column:3;grid-row:1/3;align-self:center}
+ ${BK}>.dkbl>.showcard .showname{grid-column:1;grid-row:2;margin:0;font-size:34px;line-height:1}
+ ${BK}>.dkbl>.showcard .lfs{grid-column:2;grid-row:2;margin:0;font-size:14px}
+ ${BK}>.dkbl>.dkcardh{position:sticky;top:60px;z-index:6;margin:14px 0 0!important;padding:8px 0;background:var(--bg)}
+ ${BK}>.dkbl>.row.bkacts.dkinh{position:sticky;top:60px;z-index:7;width:max-content;margin-left:auto;margin-bottom:8px;padding:0;background:none;align-items:center;gap:8px}
+ ${BK}>.dkbl>.row.bkacts.dkinh .btn{flex:none;width:auto;min-height:0;margin:0;padding:7px 14px;font-size:13px;background:none;color:var(--gold2);box-shadow:inset 0 0 0 1px rgba(245,207,104,.55)}
+ ${BK}>.dkbl>.row.bkacts.dkinh .btn:hover{background:rgba(245,207,104,.1)}
+ ${BK}>.dkbl>.row.bkacts.dkinh .btn.ghost{color:#9c978d;box-shadow:none;text-decoration:underline;text-underline-offset:3px;padding-left:6px;padding-right:6px}
+ ${BK}>.dkbl>.row.bkacts.dkinh .btn.ghost:hover{color:#fff;background:none}
+ ${BK}>.dkbl>.dkcardh+.row.bkacts.dkinh:empty{display:none}
+ ${BK}>.dkbl>.dktop.dklow{margin-top:18px}
+ /* booked cards are the roster column's size (--dkcw, measured from it), in every segment; a crowded match a little smaller */
+ ${BK} .tcs .dkrow .tcside .tkc,${BK} .tcs:not(.act) .dkrow .tcside .tkc{--w:var(--dkcw,120px)}
+ ${BK} .tcs .dkrow .tcdrop:not(.mini),${BK} .tcs:not(.act) .dkrow .tcdrop:not(.mini){width:var(--dkcw,120px)}
+ ${BK} .tcs .dkrow .tcmat.many .tkc,${BK} .tcs:not(.act) .dkrow .tcmat.many .tkc{--w:calc(var(--dkcw,120px)*.72)}
+ ${BK} .tcs .dkrow .tcmat.many .tcdrop:not(.mini),${BK} .tcs:not(.act) .dkrow .tcmat.many .tcdrop:not(.mini){width:calc(var(--dkcw,120px)*.72)}
+ ${BK} .tcs:not(.act) .dkrow .tcvs{font-size:22px}
+ body:not(.tv) .dkbr .tkc{position:relative}
+ body:not(.tv) .dkbr .dkheat{position:absolute;top:6px;right:6px;z-index:3;padding:2px 6px;background:rgba(10,10,12,.85);box-shadow:inset 0 0 0 1px rgba(255,120,60,.6);font:800 12px/1.1 'Barlow',sans-serif;color:#ffb48a;pointer-events:none}
+ body:not(.tv) .dkgo .dkgl{margin-left:8px;font:600 11px/1 'Barlow',sans-serif;letter-spacing:.02em;text-transform:none;font-style:normal}
+}`;
+const st12=document.createElement('style');st12.id='deskcss12';st12.textContent=css12;document.head.appendChild(st12);
+function bookFirst(m){if(!m.classList.contains('dk2'))return;const L=m.querySelector(':scope>.dkbl');if(!L)return;
+ const rc=m.querySelector(':scope>.dkbr .tkc');if(rc&&rc.offsetWidth)m.style.setProperty('--dkcw',rc.offsetWidth+'px');
+ const rd=L.querySelector(':scope>.rord');if(!rd)return;
+ let hd=rd.previousElementSibling;while(hd&&hd.matches('.bkacts'))hd=hd.previousElementSibling;
+ if(hd&&hd.matches('.row.sb')&&/tonight's card/i.test(hd.textContent)){hd.classList.add('dkcardh');
+  /* the buttons keep their own row (cards.js redraws the header's insides), pulled up onto the header's line, left of Running order */
+  const ac=L.querySelector(':scope>.row.bkacts');
+  if(ac){ac.classList.add('dkinh');if(hd.nextElementSibling!==ac)hd.after(ac);if(ac.nextElementSibling!==rd)ac.after(rd);
+   ac.querySelectorAll('.btn').forEach(b=>{const t=b.textContent.replace(EMO,'');if(t!==b.textContent)b.textContent=t});
+   const ro=[...hd.querySelectorAll('button')].pop();ac.style.marginRight=((ro?ro.offsetWidth:0)+16)+'px';ac.style.marginTop=-hd.offsetHeight+'px';ac.style.height=hd.offsetHeight+'px'}
+  else if(hd.nextElementSibling!==rd)rd.before(hd)}
+ /* nothing to fix: what needs you and the goals wait under the card */
+ const tp=L.querySelector(':scope>.dktop'),at=tp&&tp.querySelector('.card.attn');
+ if(tp){const clear=!at||!at.querySelector('.attop');tp.classList.toggle('dklow',clear);
+  if(clear){if(rd.nextElementSibling!==tp)rd.after(tp)}else{const h=L.querySelector(':scope>.dkcardh')||rd;if(h.previousElementSibling!==tp)h.before(tp)}}}
+/* a wrestler in a feud wears its heat on their roster card */
+function railHeat(){const R=document.querySelector('main.t-book .dkbr');if(!R||!S||!S.heat||typeof feudList!=='function')return;
+ const best=new Map();feudList('p').forEach(f=>{if(typeof heatTier==='function'&&heatTier(f.h)<0)return;[[f.a,f.b],[f.b,f.a]].forEach(([x,y])=>{const o=best.get(x.id);if(!o||f.h>o.h)best.set(x.id,{h:f.h,vs:y.name})})});
+ R.querySelectorAll('[data-dkw]').forEach(c=>{const f=best.get(c.dataset.dkw);let b=c.querySelector(':scope>.dkheat');
+  if(!f){if(b)b.remove();return}const t=`🔥 ${Math.round(f.h)}`;if(!b){b=document.createElement('span');b.className='dkheat';c.appendChild(b)}if(b.textContent!==t)b.textContent=t;
+  const tip=`Feud with ${f.vs} · heat ${Math.round(f.h)}`;if(!c.title.includes(tip))c.title=tip+(c.title?' — '+c.title:'')})}
 /* the reveal says "click" on a computer: its hints were written for a phone ("Tap for segment 2", "Tap anywhere to advance") */
 function clickWords(){const m=document.getElementById('modal');if(!m||!desk()||!document.getElementById('srv'))return;
  const tw=document.createTreeWalker(m,NodeFilter.SHOW_TEXT);let t;
@@ -721,13 +770,13 @@ const mainEl=()=>document.querySelector('#app main');
 
 /* 1. the Go live button */
 function goBtn(){const r=document.querySelector('header.top .hdr-r');if(!r)return;let b=r.querySelector('.dkgo');
- let lab=null,dis=false,act=null;
+ let lab=null,dis=false,act=null,sub='';
  if(desk()&&S&&S.phase==='season'&&!live()){
-  if(typeof tab!=='undefined'&&tab==='book'){const lv=document.querySelector('#app main .lvdock .btn.live');if(lv){lab=lv.textContent.replace(/▸/g,'').trim();dis=lv.disabled;act=()=>lv.click()}}
+  if(typeof tab!=='undefined'&&tab==='book'){const lv=document.querySelector('#app main .lvdock .btn.live');if(lv){lab=lv.textContent.replace(/▸/g,'').trim();dis=lv.disabled;act=()=>lv.click();const st=lv.parentElement&&lv.parentElement.querySelector('.lvst b');if(dis&&st&&st.textContent.trim())sub=st.textContent.trim()}}
   else if(typeof tab==='undefined'||tab!=='home'){lab='Book the show';act=()=>{go('book');window.scrollTo(0,0)}}}
  if(!lab){if(b)b.remove();return}
  if(!b){b=document.createElement('button');b.className='dkgo';b.onclick=()=>{if(b._a&&!b.disabled)b._a()};const g=r.querySelector('.gsw');r.insertBefore(b,g||null)}
- const html=`${esc(lab)} ▸<kbd>G</kbd>`;if(b.innerHTML!==html)b.innerHTML=html;b.disabled=dis;b._a=act;b.title=`${lab} (G)`;b.classList.toggle('rdy',typeof tab!=='undefined'&&tab==='book')}
+ const html=`${esc(lab)} ▸${sub?`<span class="dkgl">${esc(sub)}</span>`:''}<kbd>G</kbd>`;if(b.innerHTML!==html)b.innerHTML=html;b.disabled=dis;b._a=act;b.title=sub?`${lab} — ${sub} first`:`${lab} (G)`;b.classList.toggle('rdy',typeof tab!=='undefined'&&tab==='book')}
 document.addEventListener('keydown',e=>{if((e.key!=='g'&&e.key!=='G')||e.ctrlKey||e.metaKey||e.altKey||typing(e.target)||modalOpen()||document.getElementById('tut'))return;
  const b=document.querySelector('header.top .dkgo');if(!desk())return;
  /* Home has no header button (v697): G is its banner's Book the show */
@@ -753,7 +802,7 @@ function bookPanes(m){if(!m.classList.contains('t-book'))return;
 /* 13. the roster column (v686): every wrestler you can book, free ones first by popularity. Drag one onto a segment, a
    + space or a wrestler already on the card (cards.js tcDropW); click for their details. */
 let RG='';try{RG=localStorage.getItem('dk_rg')||''}catch(e){}
-window.dkRG=g=>{RG=RG===g?'':g;try{localStorage.setItem('dk_rg',RG)}catch(e){}const R=document.querySelector('main .dkbr');if(R)rail(R)};
+window.dkRG=g=>{RG=RG===g?'':g;try{localStorage.setItem('dk_rg',RG)}catch(e){}const R=document.querySelector('main .dkbr');if(R)rail(R);try{railHeat()}catch(e){}};
 function onCard(){const at=new Map();const c=(S.card&&S.card.p)||[];const dr=(window.TCARD&&TCARD.dr)||{};
  c.forEach((sl,i)=>{const d=sl&&(sl.d||dr[i]);if(!d)return;const ids=Array.isArray(d.sides)?d.sides.flat():[d.a,d.b,d.c];
   ids.filter(Boolean).forEach(id=>{if(!at.has(id))at.set(id,[]);if(!at.get(id).includes(i))at.get(id).push(i)})});return at}
@@ -761,7 +810,7 @@ function onCard(){const at=new Map();const c=(S.card&&S.card.p)||[];const dr=(wi
    Mic, Stamina or Morale. Drag a card onto the card table (cards.js tcDropW); click it for details. */
 const RCOL=[['pop','Pop'],['ring','Ring'],['mic','Mic'],['sta','Stamina'],['mor','Morale']];
 let RK='pop';try{RK=localStorage.getItem('dk_rk')||'pop'}catch(e){}if(!RCOL.some(x=>x[0]===RK))RK='pop';
-window.dkRK=k=>{RK=k;try{localStorage.setItem('dk_rk',k)}catch(e){}const R=document.querySelector('main .dkbr');if(R)rail(R)};
+window.dkRK=k=>{RK=k;try{localStorage.setItem('dk_rk',k)}catch(e){}const R=document.querySelector('main .dkbr');if(R)rail(R);try{railHeat()}catch(e){}};
 function rail(R){if(!S||!S.w)return;const at=onCard();const full=typeof fullIn==='function'?fullIn('p'):new Set();
  const all=ownList('p').filter(w=>!RG||w.g===RG);
  const free=[],bk=[],out=[];all.forEach(w=>(w.inj?out:at.has(w.id)?bk:free).push(w));
@@ -876,7 +925,7 @@ window.dkFitTabs=fitTabs;
 window.addEventListener('resize',()=>requestAnimationFrame(()=>{try{fitTabs()}catch(e){}}));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{try{fitTabs()}catch(e){}});
 
-function layout(){if(!desk()){fitTabs();return}const m=mainEl();if(m){try{bookPanes(m)}catch(e){console.warn('dk book',e)}try{bookCalm(m)}catch(e){console.warn('dk book calm',e)}try{rosterTable(m)}catch(e){console.warn('dk roster',e)}try{draftCols(m)}catch(e){}try{draftTable(m)}catch(e){console.warn('dk draft table',e)}}
+function layout(){if(!desk()){fitTabs();return}const m=mainEl();if(m){try{bookPanes(m)}catch(e){console.warn('dk book',e)}try{bookCalm(m)}catch(e){console.warn('dk book calm',e)}try{bookFirst(m)}catch(e){console.warn('dk book first',e)}try{railHeat()}catch(e){console.warn('dk rail heat',e)}try{rosterTable(m)}catch(e){console.warn('dk roster',e)}try{draftCols(m)}catch(e){}try{draftTable(m)}catch(e){console.warn('dk draft table',e)}}
  try{goBtn()}catch(e){}try{tips()}catch(e){}try{fitTabs()}catch(e){}}
 hookStep('render','desktop layout',{after(){layout()}});
 let lq=0;const mo3=new MutationObserver(()=>{if(!lq)lq=requestAnimationFrame(()=>{lq=0;layout()})});
