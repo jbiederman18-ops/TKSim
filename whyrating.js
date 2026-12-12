@@ -86,9 +86,11 @@ function rwMatch(m,ctx,o){const W={};const all=o.all,sides=o.sides,multi=o.multi
  /* Condition */
  if(o.fatT){const t=all.filter(w=>w.fat>FAT_OK).sort((a,b)=>b.fat-a.fat);W['Tired legs']=`worn down: ${list(t.map(w=>`${nm(w)} (fatigue ${Math.round(w.fat)})`))}`}
  if(o.morT){const lo=all.filter(w=>(w.mor==null?60:w.mor)<MOR_SLUMP),hi=all.filter(w=>(w.mor==null?60:w.mor)>MOR_FIRE);const p=[];
-  if(lo.length)p.push(`phoning it in: ${list(lo.map(w=>`${nm(w)} (morale ${Math.round(w.mor)})`))}`);if(hi.length)p.push(`fired up: ${list(hi.map(w=>`${nm(w)} (morale ${Math.round(w.mor)})`))}`);
+  const cz=(w,g)=>{const c=typeof moodCause==='function'&&moodCause(w,g);return c?`: ${c}`:''};
+  if(lo.length)p.push(`phoning it in: ${list(lo.map(w=>`${nm(w)} (morale ${Math.round(w.mor)}${cz(w,-1)})`))}`);if(hi.length)p.push(`fired up: ${list(hi.map(w=>`${nm(w)} (morale ${Math.round(w.mor)}${cz(w,1)})`))}`);
   W.Morale=p.join(' · ')}
  if(o.lrT){const w=all.find(w=>w.own);W['Locker room mood']=`roster morale ${Math.round(lockerMood(w.own))} (under ${LR_MID})`}
+ if(o.morT&&typeof moodLine==='function')W._mw=moodLine(all);
  if(o.ptT)W['Prove them wrong']=`undrafted, out to prove it: ${list(all.filter(w=>typeof ptwOn==='function'&&ptwOn(w)).map(nm))}`;
  return W}
 
@@ -97,7 +99,9 @@ function rwPromo(p,ctx,st,mic,who){const W={};const A=ctx.A,B=ctx.B;
  const oks=st.oks||[],ok=oks.filter(Boolean).length;if(oks.length)W['Their calls']=`${ok} of ${oks.length} calls landed`;
  if(B&&A){const h=heatOf(A.id,B.id);if(h>0)W['Feud heat']=`${nm(A)} vs ${nm(B)}: ${tierWord(h)} (heat ${Math.round(h)})`}
  if(st.heat>0)W['Heat they stirred up']='got the crowd heated';
- const l=who.filter(w=>(w.mor==null?60:w.mor)<MOR_SLUMP).map(w=>`${nm(w)} unhappy (morale ${Math.round(w.mor)})`).concat(who.filter(w=>(w.mor==null?60:w.mor)>MOR_FIRE).map(w=>`${nm(w)} fired up (morale ${Math.round(w.mor)})`));
+ const cz=(w,g)=>{const c=typeof moodCause==='function'&&moodCause(w,g);return c?`: ${c}`:''};
+ const l=who.filter(w=>(w.mor==null?60:w.mor)<MOR_SLUMP).map(w=>`${nm(w)} unhappy (morale ${Math.round(w.mor)}${cz(w,-1)})`).concat(who.filter(w=>(w.mor==null?60:w.mor)>MOR_FIRE).map(w=>`${nm(w)} fired up (morale ${Math.round(w.mor)}${cz(w,1)})`));
+ if(typeof moodLine==='function')W._mw=moodLine(who);
  const lr=who[0]&&who[0].own?lockerHit(who[0].own):0;if(lr)l.push(`roster morale ${Math.round(lockerMood(who[0].own))}`);
  if(typeof ptwOn==='function')who.filter(ptwOn).forEach(w=>l.push(`${nm(w)} out to prove them wrong`));
  if(l.length)W['Morale & locker room']=l.join(' · ');
