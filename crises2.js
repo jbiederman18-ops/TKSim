@@ -39,13 +39,13 @@ merch:{t:'Sold out',i:'👕',good:true,text:'{A}\'s new shirt sold out at every 
 
 cover:{t:'Magazine cover',i:'📰',good:true,who:r=>{const a=shuf(r.filter(w=>w.pop>=62))[0];return a?[a]:null},
  text:'A major sports magazine wants {A} on the cover of next month\'s issue — but they want an exclusive interview too.',ch:[
- {t:'Do it all',d:'Mainstream exposure — if they can handle the interview.',fx:c=>{if(Math.random()<.35+c.A.mic/150){popx(c.A,2.5);fansx(9000);return `${c.A.name} nails the interview. New fans everywhere (+2½ popularity).`}popx(c.A,2);return `The cover looks great, the interview is forgettable (+2 popularity).`}},
+ {t:'Do it all',d:'Mainstream exposure — if their mic work holds up in the interview.',fx:c=>{if(Math.random()<.15+c.A.mic/150){popx(c.A,2.5);fansx(9000);return `${c.A.name} nails the interview. New fans everywhere (+2½ popularity).`}popx(c.A,.5);fansx(-2000);return `The cover looks great, but one quote from the interview goes viral for the wrong reasons.`}},
  {t:'Cover only — no interview',d:'Safe and good-looking.',fx:c=>{popx(c.A,1.5);fansx(3000);return `A striking cover. People notice (+1½ popularity).`}},
  {t:'Insist they shoot it with a title',d:'Makes the belts look important. {A} gets a little less spotlight.',fx:c=>{const t=Object.values(S.titles).sort((a,b)=>b.prestige-a.prestige)[0];if(t)t.prestige=Math.min(100,t.prestige+4);popx(c.A,2);return `The ${t?t.n:'championship'} gleams on newsstands everywhere.`}}]},
 
 game:{t:'Video game roster',i:'🎮',good:true,text:'A video game studio wants {A} in the roster of their next wrestling game. They\'re offering a licensing fee.',ch:[
  {t:'Take the deal',d:'Money and a bit of popularity.',fx:c=>{S.money.p+=40;popx(c.A,1.5);mor(c.A,6);return `${c.A.name} is in the game. The entrance animation is spot on (+$40K).`}},
- {t:'Hold out for a cover spot',d:'Bigger payoff — or the studio walks.',fx:c=>{if(Math.random()<.4){S.money.p+=90;popx(c.A,2.5);mor(c.A,10);return `They bite! ${c.A.name} is the cover star (+$90K, +2½ popularity).`}mor(c.A,-6);return `The studio picks someone else. ${c.A.name} isn't in the game at all.`}},
+ {t:'Hold out for a cover spot',d:'Coin flip: a much bigger payday, or the studio walks.',fx:c=>{if(Math.random()<.5){S.money.p+=110;popx(c.A,2.5);mor(c.A,10);return `They bite! ${c.A.name} is the cover star (+$110K, +2½ popularity).`}mor(c.A,-6);return `The studio picks someone else. ${c.A.name} isn't in the game at all.`}},
  {t:'Ask for the whole roster to be included',d:'Less for {A}, a little for everyone.',fx:c=>{S.money.p+=30;ownList('p').forEach(w=>mor(w,2));return `A roster-wide licensing deal. The locker room is buzzing about their ratings.`}}]},
 
 chant:{t:'They won\'t stop chanting',i:'📣',good:true,who:r=>{const a=shuf(r.filter(w=>w.pop>=45&&w.pop<78))[0];return a?[a]:null},
@@ -63,7 +63,7 @@ school:{t:'The training school',i:'🏫',good:true,who:r=>{const a=shuf(r.filter
  text:'{A} wants to open a wrestling school near their home town and is asking if the company will back it.',ch:[
  {t:'Fund it ($40K)',d:'{A} is grateful, and the whole roster sharpens up a little.',fx:c=>{S.money.p-=40;mor(c.A,14);c.A.con+=4;ownList('p').forEach(w=>addR(w,.3));return `The school opens its doors. ${c.A.name} adds a few weeks to their contract out of loyalty.`}},
  {t:'Lend the company name, not money',d:'Free, and it helps a bit.',fx:c=>{mor(c.A,5);popx(c.A,1);return `"An official partner school." ${c.A.name} is pleased enough.`}},
- {t:'Ask them to wait until their contract is up',d:'{A} feels brushed off.',fx:c=>{mor(c.A,-8);return `${c.A.name} nods, but they're clearly frustrated.`}}]},
+ {t:'Ask them to wait until their contract is up',d:'{A} feels brushed off, but adds weeks to stay and open it with you.',fx:c=>{mor(c.A,-8);c.A.con+=6;return `${c.A.name} nods, clearly frustrated, and signs 6 more weeks so they can open it with the company behind them.`}}]},
 
 carpool:{t:'Road warriors',i:'🚐',good:true,need:2,who:r=>pair(r,(a,b)=>a.al===b.al&&a.g===b.g),
  text:'{A} and {B} have been riding together between every town for a month. Their car-ride videos are a hit online.',ch:[
@@ -81,14 +81,14 @@ award:{t:'Fan-voted award',i:'🏅',good:true,who:r=>{const a=r.slice().sort((x,
 rivaldinner:{t:'Spotted at dinner',i:'🍽️',who:r=>{const a=shuf(r.filter(w=>w.pop>=60&&w.con<=14))[0];return a?[a]:null},
  text:'{A} was photographed having dinner with executives from the rival brand. Their contract is up in {CON} weeks.',ch:[
  {t:'Offer an extension now (+10% raise)',d:'Locks them in for 10 more weeks.',fx:c=>{const was=sal(c.A);c.A.sal=Math.round(was*1.1)+1;c.A.con+=10;mor(c.A,10);return `${c.A.name} signs on the spot — salary ${money(was)} → ${money(sal(c.A))}/wk.`}},
- {t:'Call their bluff',d:'Maybe it was just dinner. Maybe not.',fx:c=>{if(Math.random()<.55){mor(c.A,2);return `"It was just dinner," ${c.A.name} says. You believe them. Mostly.`}mor(c.A,-15);return `${c.A.name} feels disrespected. That contract talk is going to be tough.`}},
+ {t:'Call their bluff',d:'Maybe it was just dinner, and they stay at the same money. Maybe not.',fx:c=>{if(Math.random()<.55){mor(c.A,2);c.A.con+=6;return `"It was just dinner," ${c.A.name} says, and signs 6 more weeks at the same money.`}mor(c.A,-15);return `${c.A.name} feels disrespected. That contract talk is going to be tough.`}},
  {t:'Turn it into a "Are they leaving?" storyline',d:'Fans get invested. {A} may not love the speculation.',fx:c=>{popx(c.A,2);fansx(4000);if(Math.random()<.4)mor(c.A,-6);return `Every crowd wants to know if ${c.A.name} is staying. Ratings tick up (+2 popularity).`}}]},
 
 finisher:{t:'Stolen finisher',i:'🌀',need:2,who:r=>pair(r,(a,b)=>a.g===b.g),
  text:'{B} has started using {A}\'s finishing move — and calling it by a different name. {A} found out from a fan.',ch:[
  {t:'Make it a feud: whose move is it?',d:'Strong feud heat.',fx:c=>{const n=[];bumpHeat(c.A.id,c.B.id,20,n,'a stolen finisher');popx(c.A,2);return `${c.A.name} hits ${c.B.name} with "their" move on TV. ${n.join(' ')}`}},
  {t:'Tell {B} to drop it',d:'{A} is happy. {B} sulks.',fx:c=>{mor(c.A,8);mor(c.B,-10);return `${c.B.name} goes back to the drawing board, grumbling.`}},
- {t:'Let both of them use it',d:'{A} won\'t take this well.',fx:c=>{mor(c.A,-12);addBeef(c.A.id,c.B.id,20);return `${c.A.name} is furious and hasn't spoken to ${c.B.name} since.`}}]},
+ {t:'Let both of them use it',d:'{B} keeps the move. {A} won\'t take this well.',fx:c=>{mor(c.A,-8);mor(c.B,8);addBeef(c.A.id,c.B.id,10);return `${c.A.name} is furious and hasn't spoken to ${c.B.name} since.`}}]},
 
 prank:{t:'Prank gone wrong',i:'🧴',need:2,who:r=>pair(r),
  text:'{A} filled {B}\'s boots with shaving cream an hour before {B}\'s match. {B} had to wrestle in sneakers and is not laughing.',ch:[
@@ -100,7 +100,7 @@ critic:{t:'Old school vs new school',i:'🧓',need:2,who:r=>{const v=shuf(r.filt
  text:'{B} told an interviewer that {A}\'s style is "all flips and no psychology." {A} shot back online. The comment sections are a war zone.',ch:[
  {t:'Book it: settle it in the ring',d:'Feud heat and a chance for {A} to prove it.',fx:c=>{const n=[];bumpHeat(c.A.id,c.B.id,18,n,'old school vs new school');popx(c.A,2);return `The debate becomes a storyline. Fans pick sides. ${n.join(' ')}`}},
  {t:'Make {B} mentor {A}',d:'{A} grows as a wrestler — if their pride allows.',fx:c=>{if(Math.random()<.6){addR(c.A,2);chemx(c.A,c.B,2);mor(c.A,4);return `It's awkward at first, then it clicks. ${c.A.name} is visibly improving.`}mor(c.A,-8);mor(c.B,-4);return `Two sessions in, ${c.A.name} walks out. That didn't work.`}},
- {t:'Tell them both to stay off the internet',d:'Calms things down. Nobody is happy.',fx:c=>{mor(c.A,-4);mor(c.B,-4);return `The posts stop. The tension doesn't.`}}]},
+ {t:'Tell them both to stay off the internet',d:'Neither of them is happy. The rest of the locker room is relieved.',fx:c=>{mor(c.A,-3);mor(c.B,-3);ownList('p').forEach(w=>{if(w!==c.A&&w!==c.B)mor(w,2)});return `The posts stop. The tension doesn't, but everyone else can finally scroll in peace.`}}]},
 
 tagspat:{t:'Trouble in the team',i:'💔',need:2,who:r=>{const ids=new Set(r.map(w=>w.id));const t=shuf(S.teams.filter(t=>t.type==='team'&&t.m.length===2&&t.m.every(id=>ids.has(id))))[0];return t?[S.w[t.m[0]],S.w[t.m[1]]]:null},
  text:'{A} and {B} got into a shouting match about who keeps taking the pin. Their partnership is on thin ice.',ch:[
@@ -120,8 +120,8 @@ late:{t:'Late again',i:'⏰',text:'{A} rolled into the arena 40 minutes after ca
  {t:'Bump them down the card',d:'Effective. {A} will feel it.',fx:c=>{popx(c.A,-2);mor(c.A,-12);ownList('p').forEach(w=>{if(w!==c.A)mor(w,1)});return `${c.A.name} is opening the show for a while. The locker room gets the message.`}}]},
 
 dirtsheet:{t:'"Difficult to work with"',i:'🗞️',text:'A dirt sheet report claims {A} is "difficult to work with" and has been refusing finishes. {A} says it\'s all made up.',ch:[
- {t:'Back {A} publicly',d:'{A} is loyal to you for it.',fx:c=>{mor(c.A,12);if(Math.random()<.3){ownList('p').filter(w=>w!==c.A).slice(0,3).forEach(w=>mor(w,-3));return `${c.A.name} is grateful. A few wrestlers mutter that the report wasn't entirely wrong.`}return `${c.A.name} is grateful. The story dies within a week.`}},
- {t:'Have {A} read the report on TV',d:'Fans love when wrestlers mock the dirt sheets.',fx:c=>{popx(c.A,1.5);fansx(3000);return `${c.A.name} reads it out loud and rips it in half. Big pop (+1½ popularity).`}},
+ {t:'Back {A} publicly',d:'{A} is loyal to you for it. Not everyone agrees with you.',fx:c=>{mor(c.A,12);if(Math.random()<.4){ownList('p').filter(w=>w!==c.A).slice(0,4).forEach(w=>mor(w,-4));return `${c.A.name} is grateful. A few wrestlers mutter that the report wasn't entirely wrong.`}return `${c.A.name} is grateful. The story dies within a week.`}},
+ {t:'Have {A} read the report on TV',d:'Fans love when wrestlers mock the dirt sheets — if it doesn\'t look defensive.',fx:c=>{if(Math.random()<.65){popx(c.A,1.5);fansx(3000);return `${c.A.name} reads it out loud and rips it in half. Big pop (+1½ popularity).`}popx(c.A,-1);return `It comes off defensive. Now more people have read the report.`}},
  {t:'Say nothing',d:'People might believe it.',fx:c=>{if(Math.random()<.5)return `Nobody cares by next week.`;popx(c.A,-1.5);mor(c.A,-6);return `The story sticks. ${c.A.name} feels hung out to dry.`}}]},
 
 kayfabe:{t:'Caught being nice',i:'🤳',who:r=>{const a=shuf(r.filter(w=>w.al==='h'))[0];return a?[a]:null},
@@ -132,15 +132,15 @@ kayfabe:{t:'Caught being nice',i:'🤳',who:r=>{const a=shuf(r.filter(w=>w.al===
 
 snub:{t:'The airport snub',i:'🛄',who:r=>{const a=shuf(r.filter(w=>w.al==='f'))[0];return a?[a]:null},
  text:'A video shows {A}, one of your top fan favorites, brushing past a group of fans at the airport without stopping. {A} says they were about to miss a flight.',ch:[
- {t:'Have them apologize and make it right',d:'Contained — if they can talk their way out of it.',fx:c=>{if(Math.random()<.4+c.A.mic/160){popx(c.A,1);return `${c.A.name} tracks down the fans and invites them to the next show. All is forgiven.`}popx(c.A,-1.5);return `The apology sounds rehearsed. Some fans aren't buying it.`}},
+ {t:'Have them apologize and make it right',d:'Contained — if they can talk their way out of it. {A} hates having to.',fx:c=>{mor(c.A,-4);if(Math.random()<.4+c.A.mic/160){popx(c.A,1);return `${c.A.name} tracks down the fans and invites them to the next show. All is forgiven.`}popx(c.A,-1.5);return `The apology sounds rehearsed. Some fans aren't buying it.`}},
  {t:'Lean in — turn them heel',d:'Big swing.',fx:c=>{if(Math.random()<.55){c.A.al='h';popx(c.A,1.5);const n=`🔄 ${c.A.name} has turned HEEL!`;news(n);return `"I don't owe you anything." The crowd turns instantly. ${n}`}popx(c.A,-2);mor(c.A,-6);return `The turn feels forced. Fans are just confused.`}},
- {t:'Say nothing',d:'It may fade, or snowball.',fx:c=>{if(Math.random()<.5)return `The clip fades out by the weekend.`;popx(c.A,-2);fansx(-5000);return `It snowballs. Fans start chanting at ${c.A.name} during matches.`}}]},
+ {t:'Say nothing',d:'{A} appreciates you having their back. It may fade, or snowball.',fx:c=>{mor(c.A,3);if(Math.random()<.5)return `The clip fades out by the weekend.`;popx(c.A,-2);fansx(-5000);return `It snowballs. Fans start chanting at ${c.A.name} during matches.`}}]},
 
 gimmick:{t:'The gimmick pitch',i:'🎭',vars:['a time traveler from 1987 who doesn\'t understand phones','a disgraced game show host','an evil substitute teacher','a medieval knight who refuses to acknowledge cars','a motivational speaker who is clearly not okay','a cowboy who has never seen a horse','a luxury real estate agent who sells "dream homes" in the ring'],
  text:'{A} wants to repackage themselves as {VAR}. They\'ve already ordered the costume.',ch:[
- {t:'Greenlight it',d:'Could be a breakout — or a disaster.',fx:c=>{if(Math.random()<.35+c.A.mic/180){popx(c.A,3);mor(c.A,10);momx(c.A,1);return `Against all odds, it works. Fans are buying the merch (+3 popularity).`}popx(c.A,-2);mor(c.A,4);return `It doesn't land. ${c.A.name} had fun at least (-2 popularity).`}},
+ {t:'Greenlight it',d:'Could be a breakout — or a disaster. Mic work decides it.',fx:c=>{if(Math.random()<.2+c.A.mic/200){popx(c.A,3);mor(c.A,10);momx(c.A,1);return `Against all odds, it works. Fans are buying the merch (+3 popularity).`}popx(c.A,-2);mor(c.A,4);return `It doesn't land. ${c.A.name} had fun at least (-2 popularity).`}},
  {t:'Keep the attitude, ditch the costume',d:'A safer middle ground.',fx:c=>{popx(c.A,2);mor(c.A,3);return `A sharper version of ${c.A.name} debuts. Solid (+2 popularity).`}},
- {t:'Absolutely not',d:'{A} will be disappointed.',fx:c=>{mor(c.A,-9);return `${c.A.name} returns the costume. Grudgingly.`}}]},
+ {t:'Absolutely not',d:'{A} will be disappointed, and pours it into their promos instead.',fx:c=>{mor(c.A,-9);addM(c.A,1);return `${c.A.name} returns the costume. Grudgingly. Their promos get angrier, and better.`}}]},
 
 indie:{t:'Weekend indie booking',i:'🎟️',who:r=>{const a=shuf(r.filter(w=>w.pop<75))[0];return a?[a]:null},
  text:'{A} wants permission to work a big independent show this weekend. It\'s a sold-out crowd and a dream match for them.',ch:[
@@ -150,7 +150,7 @@ indie:{t:'Weekend indie booking',i:'🎟️',who:r=>{const a=shuf(r.filter(w=>w.
 
 retire:{t:'Retirement whispers',i:'🌅',who:r=>{const a=shuf(r.filter(w=>w.pop>=65&&w.ring>=84&&w.con<=12))[0];return a?[a]:null},
  text:'{A} told a podcast they\'ve "been thinking about how many years they have left." The fans are already worried.',ch:[
- {t:'Offer a "final run" storyline',d:'Popularity now; {A} feels honored.',fx:c=>{popx(c.A,2);mor(c.A,10);fansx(5000);return `Every match feels like it could be the last. Crowds are on their feet (+2 popularity).`}},
+ {t:'Offer a "final run" storyline',d:'Popularity now; {A} feels honored and wrestles every match like the last one.',fx:c=>{popx(c.A,2);mor(c.A,10);fansx(5000);c.A.fat=Math.min(100,(c.A.fat||0)+20);return `Every match feels like it could be the last. Crowds are on their feet (+2 popularity).`}},
  {t:'Offer a long extension with a lighter schedule',d:'{A} stays longer and rests more.',fx:c=>{c.A.con+=12;c.A.fat=0;mor(c.A,8);S.money.p-=20;return `${c.A.name} signs 12 more weeks. "I've got more in me."`}},
  {t:'Leave it alone',d:'They might be fine. They might not.',fx:c=>{if(Math.random()<.5){mor(c.A,-6);return `${c.A.name} feels nobody cares if they stay.`}return `It was just podcast talk. ${c.A.name} is fine.`}}]},
 

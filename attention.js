@@ -196,6 +196,15 @@ function attnItems(){if(!S||S.phase!=='season')return [];
   add({id:'mitb'+id,g:A_CH,i:'💼',h:`${w.name} can cash in Money in the Bank`,d:`${left} week${left===1?'':'s'} left. Open any match with one of your world champions and pick the cash-in.`,s:left<=1?['w','Last chance']:['n',`${left} weeks left`],a:null,who:[id],where:'💼 The briefcase',say:[[id,sayW('mitb',w)]]})});
 
  /* ---------- keep in mind ---------- */
+ /* v718: crowds that keep slipping — one row, led by the longest slide, checked against tonight's card */
+ if(typeof fbSliding==='function'){const sl=fbSliding('p');if(sl.length){const v=fbCover(c);const top=sl[0];const nm=g=>FG_N[g];
+  const fed=sl.filter(x=>v[x.g]===2),hold=sl.filter(x=>v[x.g]===1);
+  const gs=sl.map(x=>x.g);const feeds=i=>{const sv=c[i];if(!sv||!sv.d)return [];try{return sv.k==='match'?fbMatchGroups(sv.d):sv.k==='promo'?fbPromoGroups(sv.d):[]}catch(e){return []}};
+  add({id:'slide',g:A_MIND,i:'📉',h:sl.length===1?`${nm(top.g)}: down ${-top.n} shows in a row`:`${sl.length} crowds slipping: ${sl.map(x=>`${nm(x.g)} (${-x.n})`).join(', ')}`,
+   d:`${sl.length===1?'':nm(top.g)+' first: '}${fbSgn(top.sum)} over those shows. They want ${fbWant(top.g)}.`,
+   s:fed.length===sl.length?['ok',sl.length===1?'Fed tonight':'All fed tonight']:fed.length||hold.length?['w',`${fed.length} of ${sl.length} fed tonight`]:['w','Nothing for them on tonight\'s card'],
+   a:['See your crowds','fbCoverHelp()'],gate:false,where:'📉 Your crowds',
+   chip:i=>{const f=feeds(i).filter(g=>gs.includes(g));return f.length?['ok',`Feeds the ${f.map(nm).join(' & ')}`]:null}})}}
  {const seen=new Set();for(let i=0;i<mine.length;i++)for(let j=i+1;j<mine.length;j++){const v=beefOf(mine[i].id,mine[j].id);if(v<25)continue;const A=mine[i],B=mine[j];const tg=together(A.id,B.id);
   add({id:'beef'+key(A.id,B.id),g:A_MIND,i:'☢️',h:`Real heat backstage: ${A.name} and ${B.name}`,d:v>=BEEF_MIN?'Putting them in a ring together could turn ugly.':'Simmering. Keep them apart and it cools off.',
    s:tg?[v>=BEEF_MIN?'b':'w',`Together in ${segName(tg.i)}`]:['ok','Kept apart'],a:tg?['Open it',tg.k==='promo'?`tcSeg(${tg.i})`:`tcSeg(${tg.i})`]:null,gate:false,who:[A.id,B.id],where:'☢️ Catering',
@@ -323,6 +332,10 @@ function wkRows(secs){const l=attnItems();
  /* since last week */
  sec('📬').forEach(x=>x.rows.forEach((r,j)=>add('Since last week','calls'+j,'📬',strip(r))));
  sec('🏟️').forEach(x=>x.rows.forEach((r,j)=>add('Since last week','roh'+j,'🏟️',strip(r))));
+ /* v718: which crowds have been moving the same way for a while */
+ if(typeof fbSliding==='function'){const dn=fbSliding('p'),up=fbGrowing('p');const it=(x,w)=>`${fgLbl(x.g)} ${w} ${Math.abs(x.n)} shows in a row <span class="${x.n<0?'bad':'good'}">(${fbSgn(x.sum)})</span>`;
+  if(dn.length)add('Since last week','slide','📉',`Slipping: ${dn.map(x=>it(x,'down')).join(', ')}. <span class="muted">They want ${esc(fbWant(dn[0].g))}.</span>`,'dn'+dn.map(x=>x.g+x.n).join(','));
+  if(up.length)add('Since last week','grow','📈',`Growing: ${up.map(x=>it(x,'up')).join(', ')}.`,'up'+up.map(x=>x.g+x.n).join(','))}
  /* backstage */
  const sad=l.filter(x=>/^mor/.test(x.id)).map(x=>S.w[x.who[0]]).filter(Boolean).sort((a,b)=>a.mor-b.mor);
  if(sad.length){const off=sad.filter(w=>w.mor<SIT_MOR);add('Backstage','mor','😒',`Unhappy: ${sad.map(w=>`${nmA(w)} <span class="muted">(${esc(moodW(w.mor).toLowerCase())})</span>`).join(', ')}.${off.length?` <span class="bad">${esc(off.map(L).join(' and '))} could go off-script in a match.</span>`:''} A win, a main-event spot or a sit-down interview helps.`,sad.map(w=>w.id+moodW(w.mor)).join(','))}
