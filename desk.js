@@ -58,21 +58,21 @@ const css=`
  body:not(.tv) #modal:has(#srv)>.sheet{max-width:none;max-height:none;height:100vh;padding:28px 32px 26px;box-shadow:none}
  body:not(.tv) #modal:has(#srv) #srv{max-width:960px}
 }
-/* the pick sheet docks down the right; the card table slides left to make room and stays clickable */
+/* the pick sheet docks down the left; the card table slides right to make room and stays clickable */
 @media ${MQ}{
- body:not(.tv) .tcdock.tcsheet{left:auto;right:0;top:60px;bottom:0;width:var(--dk-side);max-width:none;margin:0;height:auto;transform:none;padding-bottom:0;box-shadow:-1px 0 0 var(--gold3)}
+ body:not(.tv) .tcdock.tcsheet{left:0;right:auto;top:60px;bottom:0;width:var(--dk-side);max-width:none;margin:0;height:auto;transform:none;padding-bottom:0;box-shadow:1px 0 0 var(--gold3)}
  body:not(.tv) .tcdock.tcsheet.enter{animation:dkside .28s cubic-bezier(.2,.9,.3,1) both}
  body:not(.tv) .tcdock.tcsheet:not(.tall) .tcsb{padding-bottom:0;overflow-y:auto}
  body:not(.tv) .tcdock.tcsheet .tcpull{display:none}
  body:not(.tv) .tcdock.tcsheet .tcsh{padding-top:14px}
  body:not(.tv) .tcscrim{display:none}
- body:not(.tv):has(.tcdock.tcsheet) main.t-book{margin-left:max(20px,calc((100vw - var(--dk-side) - var(--dk-book))/2));margin-right:var(--dk-side)}
+ body:not(.tv):has(.tcdock.tcsheet) main.t-book{margin-left:var(--dk-side);margin-right:max(20px,calc((100vw - var(--dk-side) - var(--dk-book))/2))}
  html.tcards body:not(.tv) .tcgrid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
  html.tcards body:not(.tv) .tcgrid .tkc{--w:128px}
 }
 /* big monitors */
 @media (min-width:1700px){body:not(.tv){--dk-book:1000px}body:not(.tv) main{max-width:1320px}}
-@keyframes dkside{from{transform:translateX(100%)}}
+@keyframes dkside{from{transform:translateX(-100%)}}
 /* mouse: show what can be clicked */
 @media (hover:hover) and (pointer:fine){
  [onclick],[data-tcs],[data-tcpick],[data-tcx],[data-tcw],.tcdrop,summary,label[for],select{cursor:pointer}
@@ -161,8 +161,8 @@ const css2=`
  body:not(.tv) .dkgo{flex:none;height:34px;padding:2px 16px 0;margin:0;border:0;border-radius:0;background:var(--gold2,#f5cf68);color:#141414;font:italic 900 15px/1 'Barlow Condensed','Barlow',sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
  body:not(.tv) .dkgo:disabled{background:#2a2a30;color:#77747c;cursor:default}
  body:not(.tv) .dkgo kbd{font:600 10px/1 'Barlow',sans-serif;opacity:.55;margin-left:8px;letter-spacing:0}
- /* 2. Book in two panes */
- body:not(.tv) main.t-book.dk2{max-width:1240px;display:flex;gap:24px;align-items:flex-start}
+ /* 2. Book: one wide column (the pick sheet opens beside it) */
+ body:not(.tv) main.t-book.dk2{max-width:1320px;display:flex;gap:24px;align-items:flex-start;--dkcw:128px}
  body:not(.tv) main.t-book.dk2>.dkbl{flex:1;min-width:0}
  body:not(.tv) main.t-book.dk2>.dkbl>.card.showcard{margin-left:0;margin-right:0}
  body:not(.tv):has(.tcdock.tcsheet) main.t-book.dk2{max-width:var(--dk-book)}
@@ -259,7 +259,8 @@ const css2=`
 @media (min-width:1800px){body:not(.tv) main.t-titles{max-width:1480px}}`;
 const st2=document.createElement('style');st2.id='deskcss2';st2.textContent=css2;document.head.appendChild(st2);
 /* =====================================================================================================================
-   v686 — the booking desk. Book on a computer: your roster down the left (drag a wrestler onto the card), each segment
+   v686 — the booking desk. Book on a computer: one wide column (v744: clicking a segment opens the pick sheet down the
+   left — there's no always-open roster column), each segment
    on one row (what it is · the cards · how it reads), and one Go live button, in the header. Phones never see any of it.
    ===================================================================================================================== */
 const css3=`
@@ -319,33 +320,6 @@ const css3=`
  body:not(.tv) main.t-book.dk2 .dktop .lvdock{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#141417;box-shadow:inset 0 0 0 1px var(--line)}
  body:not(.tv) main.t-book.dk2 .dktop .lvdock .lvst{display:flex;flex-direction:row;align-items:baseline;gap:10px;width:100%;justify-content:space-between}
  body:not(.tv) .dkgo.rdy:not(:disabled){background:var(--red,#d6392f);color:#fff}
- /* the roster column */
- body:not(.tv) main.t-book.dk2>.dkbr{display:none}
-}
-@media (min-width:1250px){
- body:not(.tv) main.t-book.dk2.dkr{max-width:1760px}
- body:not(.tv) main.t-book.dk2>.dkbr{display:flex;flex-direction:column;flex:none;width:clamp(380px,28vw,470px);position:sticky;top:76px;max-height:calc(100vh - 92px);background:#111114;box-shadow:inset 0 0 0 1px var(--line)}
- /* the pick sheet is a roster of its own: the column steps aside while it's open */
- body:not(.tv):has(.tcdock.tcsheet) main.t-book.dk2>.dkbr{display:none}
-}
-@media ${MQ}{
- body:not(.tv) .dkbr .dkbrh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:12px 14px 8px}
- body:not(.tv) .dkbr .dkbrh b{font:800 italic 14px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
- body:not(.tv) .dkbr .dkbrh span{font-size:11.5px;color:var(--mut)}
- body:not(.tv) .dkbr .dkbrf{display:flex;gap:2px;padding:0 14px 10px;border-bottom:1px solid var(--line)}
- body:not(.tv) .dkbr .dkbrf button{flex:1;margin:0;padding:6px 0;border:0;border-radius:0;background:#1d1d22;color:#8a857b;font:700 11px/1 'Barlow',sans-serif;letter-spacing:.1em;text-transform:uppercase}
- body:not(.tv) .dkbr .dkbrf button.on{background:var(--gold2,#f5cf68);color:#141414}
- body:not(.tv) .dkbr .dkbrl{overflow-y:auto;scrollbar-width:thin;padding:0 0 8px}
- body:not(.tv) .dkbr .dkbrg{display:flex;justify-content:space-between;padding:12px 14px 5px;font:700 10.5px/1 'Barlow',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#6f6b64}
- body:not(.tv) .dkbr .dkbrs{align-items:center;padding-top:8px}
- body:not(.tv) .dkbr .dkbrs>span{flex:none;margin-right:6px;font:700 10.5px/1 'Barlow',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#6f6b64}
- body:not(.tv) .dkbr .dkbrk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;justify-items:center;padding:4px 12px 10px}
- html.tcards body:not(.tv) .dkbr .dkbrk .tkc{--w:clamp(110px,calc((28vw - 48px)/3),140px);width:var(--w);cursor:grab}
- html.tcards body:not(.tv) .dkbr .dkbrk .tkc:active{cursor:grabbing}
- html.tcards body:not(.tv) .dkbr .dkbrk .tkc[draggable="false"]{cursor:pointer;opacity:.5}
- html.tcards body:not(.tv) .dkbr .dkbrk .tkc.used{opacity:.4}
- body.dkdrag main.t-book .tcs{box-shadow:inset 0 0 0 1px rgba(242,193,78,.45)}
- body.dkdrag main.t-book .tcs.over{box-shadow:inset 0 0 0 3px var(--gold);background:#1d1a12}
 }`;
 const st3=document.createElement('style');st3.id='deskcss3';st3.textContent=css3;document.head.appendChild(st3);
 
@@ -602,7 +576,7 @@ hookStep('render','desktop Office',{after(){try{officeCols()}catch(e){console.er
    ===================================================================================================================== */
 const CM='body:not(.tv)';
 const css9=`@media ${MQ}{
- html.lk-hy ${CM} main .card .h.small,html.lk-hy ${CM} main .h.small,html.lk-hy ${CM} main .card .h.wkh,${CM} main .wkg,${CM} main .chk,${CM} .dkbr .dkbrh b,html.lk-hy ${CM} main .card.conbar>.row>b,html.lk-hy ${CM} main details.card>summary .h.small{font:700 12px/1.2 'Barlow',sans-serif!important;font-style:normal!important;letter-spacing:.14em!important;text-transform:uppercase;color:#9c978d!important;-webkit-text-fill-color:#9c978d!important}
+ html.lk-hy ${CM} main .card .h.small,html.lk-hy ${CM} main .h.small,html.lk-hy ${CM} main .card .h.wkh,${CM} main .wkg,${CM} main .chk,html.lk-hy ${CM} main .card.conbar>.row>b,html.lk-hy ${CM} main details.card>summary .h.small{font:700 12px/1.2 'Barlow',sans-serif!important;font-style:normal!important;letter-spacing:.14em!important;text-transform:uppercase;color:#9c978d!important;-webkit-text-fill-color:#9c978d!important}
  ${CM} main .tcs .tclb{color:#e9e4d8}
  ${CM} main .tcs .tcnum{color:#8a857b}
  ${CM} main .wkp .wkr .wki{display:none}
@@ -745,14 +719,12 @@ const css12=`@media ${MQ}{
  ${BK}>.dkbl>.row.bkacts.dkinh .btn.ghost:hover{color:#fff;background:none}
  ${BK}>.dkbl>.dkcardh+.row.bkacts.dkinh:empty{display:none}
  ${BK}>.dkbl>.dktop.dklow{margin-top:18px}
- /* booked cards are the roster column's size (--dkcw, measured from it), in every segment; a crowded match a little smaller */
+ /* booked cards are one size (--dkcw) in every segment; a crowded match a little smaller */
  ${BK} .tcs .dkrow .tcside .tkc,${BK} .tcs:not(.act) .dkrow .tcside .tkc{--w:var(--dkcw,120px)}
  ${BK} .tcs .dkrow .tcdrop:not(.mini),${BK} .tcs:not(.act) .dkrow .tcdrop:not(.mini){width:var(--dkcw,120px)}
  ${BK} .tcs .dkrow .tcmat.many .tkc,${BK} .tcs:not(.act) .dkrow .tcmat.many .tkc{--w:calc(var(--dkcw,120px)*.72)}
  ${BK} .tcs .dkrow .tcmat.many .tcdrop:not(.mini),${BK} .tcs:not(.act) .dkrow .tcmat.many .tcdrop:not(.mini){width:calc(var(--dkcw,120px)*.72)}
  ${BK} .tcs:not(.act) .dkrow .tcvs{font-size:22px}
- body:not(.tv) .dkbr .tkc{position:relative}
- body:not(.tv) .dkbr .dkheat{position:absolute;top:6px;right:6px;z-index:3;padding:2px 6px;background:rgba(10,10,12,.85);box-shadow:inset 0 0 0 1px rgba(255,120,60,.6);font:800 12px/1.1 'Barlow',sans-serif;color:#ffb48a;pointer-events:none}
  html.lk-hy body:not(.tv) header.top .hud .hudc.dkbank{background:var(--s2);color:var(--text)}
  html.lk-hy body:not(.tv) header.top .hud .hudc.dkbank b{color:var(--text)}
  html.lk-hy body:not(.tv) header.top .hud .hudc.dkbank i.hl{color:var(--mut)}
@@ -764,7 +736,6 @@ const css12=`@media ${MQ}{
 }`;
 const st12=document.createElement('style');st12.id='deskcss12';st12.textContent=css12;document.head.appendChild(st12);
 function bookFirst(m){if(!m.classList.contains('dk2'))return;const L=m.querySelector(':scope>.dkbl');if(!L)return;
- const rc=m.querySelector(':scope>.dkbr .tkc');if(rc&&rc.offsetWidth)m.style.setProperty('--dkcw',rc.offsetWidth+'px');
  const rd=L.querySelector(':scope>.rord');if(!rd)return;
  let hd=rd.previousElementSibling;while(hd&&hd.matches('.bkacts'))hd=hd.previousElementSibling;
  if(hd&&hd.matches('.row.sb')&&/tonight's card/i.test(hd.textContent)){hd.classList.add('dkcardh');
@@ -778,12 +749,6 @@ function bookFirst(m){if(!m.classList.contains('dk2'))return;const L=m.querySele
  const tp=L.querySelector(':scope>.dktop'),at=tp&&tp.querySelector('.card.attn');
  if(tp){const clear=!at||!at.querySelector('.attop');tp.classList.toggle('dklow',clear);
   if(clear){if(rd.nextElementSibling!==tp)rd.after(tp)}else{const h=L.querySelector(':scope>.dkcardh')||rd;if(h.previousElementSibling!==tp)h.before(tp)}}}
-/* a wrestler in a feud wears its heat on their roster card */
-function railHeat(){const R=document.querySelector('main.t-book .dkbr');if(!R||!S||!S.heat||typeof feudList!=='function')return;
- const best=new Map();feudList('p').forEach(f=>{if(typeof heatTier==='function'&&heatTier(f.h)<0)return;[[f.a,f.b],[f.b,f.a]].forEach(([x,y])=>{const o=best.get(x.id);if(!o||f.h>o.h)best.set(x.id,{h:f.h,vs:y.name})})});
- R.querySelectorAll('[data-dkw]').forEach(c=>{const f=best.get(c.dataset.dkw);let b=c.querySelector(':scope>.dkheat');
-  if(!f){if(b)b.remove();return}const t=`🔥 ${Math.round(f.h)}`;if(!b){b=document.createElement('span');b.className='dkheat';c.appendChild(b)}if(b.textContent!==t)b.textContent=t;
-  const tip=`Feud with ${f.vs} · heat ${Math.round(f.h)}`;if(!c.title.includes(tip))c.title=tip+(c.title?' — '+c.title:'')})}
 /* the reveal says "click" on a computer: its hints were written for a phone ("Tap for segment 2", "Tap anywhere to advance") */
 function clickWords(){const m=document.getElementById('modal');if(!m||!desk()||!document.getElementById('srv'))return;
  const tw=document.createTreeWalker(m,NodeFilter.SHOW_TEXT);let t;
@@ -811,59 +776,20 @@ document.addEventListener('keydown',e=>{if((e.key!=='g'&&e.key!=='G')||e.ctrlKey
  if(!b&&typeof tab!=='undefined'&&tab==='home'&&S&&S.phase==='season'&&!live()){e.preventDefault();go('book');window.scrollTo(0,0);return}
  if(!b||b.disabled)return;e.preventDefault();b.click()});
 
-/* 2. Book: the roster on the left, everything else in one column around the card. Above the card, Needs your
+/* 2. Book: one wide column around the card (the pick sheet opens on the left when you click a segment). Above the card, Needs your
    attention beside Goals (and the belts to crown); below it, feuds, the locker room, production and the bill, two by two. */
 const TOPL=[':scope>.card.attn',':scope>.lvdock'],TOPR=[':scope>.card.bkgoals',':scope>.card.warn'];
 const BOTL=[':scope>details.fbd',':scope>details.lrd:not(.fbd)'],BOTR=[':scope>.card.prodstrip',':scope>details.prodf'];
 function bookPanes(m){if(!m.classList.contains('t-book'))return;
  let L=m.querySelector(':scope>.dkbl');if(!L){L=document.createElement('div');L.className='dkbl'}
- let R=m.querySelector(':scope>.dkbr');if(!R){R=document.createElement('aside');R.className='dkbr';R.setAttribute('aria-label','Your roster')}
- [...m.children].forEach(n=>{if(n!==L&&n!==R&&n.id!=='tcdock'&&!n.classList.contains('tcscrim')&&!/^(SCRIPT|STYLE)$/.test(n.tagName))L.appendChild(n)});
+ [...m.children].forEach(n=>{if(n!==L&&n.id!=='tcdock'&&!n.classList.contains('tcscrim')&&!/^(SCRIPT|STYLE)$/.test(n.tagName))L.appendChild(n)});
  if(L.parentNode!==m)m.insertBefore(L,m.firstChild);m.classList.add('dk2');
  /* two grids, each two stacks; a panel that isn't there leaves its stack shorter */
  const grid=(cls,before,l,r)=>{let G=L.querySelector(':scope>.'+cls);if(!G){G=document.createElement('div');G.className=cls;G.innerHTML='<div></div><div></div>'}
   const [a,b]=G.children;l.forEach(q=>{const n=L.querySelector(q);if(n)a.appendChild(n)});r.forEach(q=>{const n=L.querySelector(q);if(n)b.appendChild(n)});
   if(!a.children.length&&!b.children.length){G.remove();return}if(before&&before.parentNode===L)L.insertBefore(G,before);else if(G.parentNode!==L)L.appendChild(G)};
  const rd=L.querySelector(':scope>.rord');let hd=rd&&rd.previousElementSibling;while(hd&&hd.matches('.bkacts'))hd=hd.previousElementSibling;
- grid('dktop',hd,TOPL,TOPR);grid('dkbot',null,BOTL,BOTR);
- if(R){if(R.parentNode!==m||R.nextSibling!==L)m.insertBefore(R,L);m.classList.add('dkr');rail(R)}}
-/* 13. the roster column (v686): every wrestler you can book, free ones first by popularity. Drag one onto a segment, a
-   + space or a wrestler already on the card (cards.js tcDropW); click for their details. */
-let RG='';try{RG=localStorage.getItem('dk_rg')||''}catch(e){}
-window.dkRG=g=>{RG=RG===g?'':g;try{localStorage.setItem('dk_rg',RG)}catch(e){}const R=document.querySelector('main .dkbr');if(R)rail(R);try{railHeat()}catch(e){}};
-function onCard(){const at=new Map();const c=(S.card&&S.card.p)||[];const dr=(window.TCARD&&TCARD.dr)||{};
- c.forEach((sl,i)=>{const d=sl&&(sl.d||dr[i]);if(!d)return;const ids=Array.isArray(d.sides)?d.sides.flat():[d.a,d.b,d.c];
-  ids.filter(Boolean).forEach(id=>{if(!at.has(id))at.set(id,[]);if(!at.get(id).includes(i))at.get(id).push(i)})});return at}
-/* the roster column is the Roster screen's card grid: everyone you can book, free tonight first, sorted by Pop, Ring,
-   Mic, Stamina or Morale. Drag a card onto the card table (cards.js tcDropW); click it for details. */
-const RCOL=[['pop','Pop'],['ring','Ring'],['mic','Mic'],['sta','Stamina'],['mor','Morale']];
-let RK='pop';try{RK=localStorage.getItem('dk_rk')||'pop'}catch(e){}if(!RCOL.some(x=>x[0]===RK))RK='pop';
-window.dkRK=k=>{RK=k;try{localStorage.setItem('dk_rk',k)}catch(e){}const R=document.querySelector('main .dkbr');if(R)rail(R);try{railHeat()}catch(e){}};
-function rail(R){if(!S||!S.w)return;const at=onCard();const full=typeof fullIn==='function'?fullIn('p'):new Set();
- const all=ownList('p').filter(w=>!RG||w.g===RG);
- const free=[],bk=[],out=[];all.forEach(w=>(w.inj?out:at.has(w.id)?bk:free).push(w));
- const val={ring:w=>w.ring,mic:w=>w.mic,pop:w=>w.pop,sta:w=>sta(w),mor:w=>w.mor};
- const by=(a,b)=>val[RK](b)-val[RK](a)||b.pop-a.pop||a.name.localeCompare(b.name);free.sort(by);bk.sort(by);out.sort(by);
- const card=w=>{const sl=at.get(w.id)||[];const tip=w.inj?`${w.name} — out ${w.inj} more week${w.inj>1?'s':''}`:`${w.name} · Stamina ${Math.round(sta(w))} · Morale ${Math.round(w.mor)} — drag onto the card, click for details`;
-  return tcCard(w,{used:full.has(w.id),tab:sl.length?sl.map(i=>'#'+(i+1)).join(' '):'',attr:`data-dkw="${w.id}" draggable="${w.inj?'false':'true'}" onclick="showW('${w.id}')" title="${esc(tip)}"`})};
- const grp=(n,l)=>l.length?`<div class="dkbrg"><span>${n} · ${l.length}</span></div><div class="dkbrk">${l.map(card).join('')}</div>`:'';
- const html=`<div class="dkbrh"><b>Your roster</b><span>Drag onto the card · click for details</span></div>
-  <div class="dkbrf" role="group" aria-label="Show">${[['','All'],['M','Men'],['F','Women']].map(([g,n])=>`<button class="${RG===g?'on':''}" aria-pressed="${RG===g}" onclick="dkRG('${g}')">${n}</button>`).join('')}</div>
-  <div class="dkbrf dkbrs" role="group" aria-label="Sort by"><span>Sort</span>${RCOL.map(([k,n])=>`<button class="${RK===k?'on':''}" aria-pressed="${RK===k}" onclick="dkRK('${k}')">${n}</button>`).join('')}</div>
-  <div class="dkbrl">${grp('Free tonight',free)}${grp('On the card',bk)}${grp('Out',out)}${all.length?'':'<p class="muted" style="padding:12px 14px">Nobody here.</p>'}</div>`;
- if(R._h===html)return;const l=R.querySelector('.dkbrl');const y=l?l.scrollTop:0;R.innerHTML=html;R._h=html;const l2=R.querySelector('.dkbrl');if(l2)l2.scrollTop=y}
-/* dragging from the column (the browser's own drag and drop: a mouse thing) */
-let DG=null;
-const dgOver=()=>document.querySelectorAll('main.t-book .tcs.over,main.t-book .tcdrop.over,main.t-book .tcs [data-tcon].over').forEach(x=>x.classList.remove('over'));
-const dgEnd=()=>{DG=null;dgOver();document.body.classList.remove('dkdrag')};
-const dgHit=t=>t&&t.closest?(t.closest('.tcs [data-tcon]')||t.closest('.tcdrop:not(.ghost)')||t.closest('main.t-book .tcs')):null;
-document.addEventListener('dragstart',e=>{const r=e.target.closest&&e.target.closest('.dkbr [data-dkw]');if(!r)return;if(r.getAttribute('draggable')!=='true'){e.preventDefault();return}
- DG=r.dataset.dkw;try{e.dataTransfer.setData('text/plain',DG);e.dataTransfer.effectAllowed='copy'}catch(x){}document.body.classList.add('dkdrag')});
-document.addEventListener('dragover',e=>{if(!DG)return;const h=dgHit(e.target);if(!h)return;e.preventDefault();try{e.dataTransfer.dropEffect='copy'}catch(x){}
- if(!h.classList.contains('over')){dgOver();h.classList.add('over')}});
-document.addEventListener('dragleave',e=>{if(DG&&!e.relatedTarget)dgOver()});
-document.addEventListener('drop',e=>{if(!DG)return;const id=DG,t=e.target;dgEnd();if(!dgHit(t))return;e.preventDefault();if(typeof tcDropW==='function')tcDropW(t,id)});
-document.addEventListener('dragend',dgEnd);
+ grid('dktop',hd,TOPL,TOPR);grid('dkbot',null,BOTL,BOTR)}
 
 /* 3. roster table */
 let RT=false;try{RT=localStorage.getItem('dk_rtab')==='1'}catch(e){}
@@ -959,7 +885,7 @@ window.dkFitTabs=fitTabs;
 window.addEventListener('resize',()=>requestAnimationFrame(()=>{try{fitTabs()}catch(e){}}));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{try{fitTabs()}catch(e){}});
 
-function layout(){if(!desk()){fitTabs();return}const m=mainEl();if(m){try{bookPanes(m)}catch(e){console.warn('dk book',e)}try{bookCalm(m)}catch(e){console.warn('dk book calm',e)}try{bookFirst(m)}catch(e){console.warn('dk book first',e)}try{railHeat()}catch(e){console.warn('dk rail heat',e)}try{rosterTable(m)}catch(e){console.warn('dk roster',e)}try{draftCols(m)}catch(e){}try{draftTable(m)}catch(e){console.warn('dk draft table',e)}}
+function layout(){if(!desk()){fitTabs();return}const m=mainEl();if(m){try{bookPanes(m)}catch(e){console.warn('dk book',e)}try{bookCalm(m)}catch(e){console.warn('dk book calm',e)}try{bookFirst(m)}catch(e){console.warn('dk book first',e)}try{rosterTable(m)}catch(e){console.warn('dk roster',e)}try{draftCols(m)}catch(e){}try{draftTable(m)}catch(e){console.warn('dk draft table',e)}}
  try{goBtn()}catch(e){}try{tips()}catch(e){}try{hudWords()}catch(e){}try{fitTabs()}catch(e){}}
 hookStep('render','desktop layout',{after(){layout()}});
 let lq=0;const mo3=new MutationObserver(()=>{if(!lq)lq=requestAnimationFrame(()=>{lq=0;layout()})});
