@@ -149,7 +149,7 @@ const mo2=new MutationObserver(hint);const app=document.getElementById('app');if
      4. Wrestler details from the roster or the draft: ‹ › (or ←/→) step through the list. No phone drag bar on dialogs.
      5. Hover info (mouse only, the browser's own delayed tooltip): stat lines, condition, Wild card.
      6. Home drops the tiles that repeat the header tabs.
-     7. Draft: Tale of the tape pinned on the left, the board beside it.
+     7. Draft: the best available as a wide band, Top picks in two columns, everyone available as a table.
      8. Dialog chip rows wrap; wider pages on big monitors; the version number sits beside the logo.
    ===================================================================================================================== */
 const css2=`
@@ -201,13 +201,34 @@ const css2=`
  /* v552: page headers (the draft, Roster, Arcs, Titles, Office, Settings and Home's show banner) bleed past the column
     edge on a phone; on a computer they line up with the panels below them */
  body:not(.tv) main>.card.showcard,body:not(.tv) main>.card.phead{margin-left:0;margin-right:0}
- /* 7. draft: the tale of the tape beside the board */
- body:not(.tv) main.dkdraft:has(>.ttape){max-width:1240px;display:grid;grid-template-columns:400px minmax(0,1fr);column-gap:24px;align-items:start;grid-auto-flow:row dense}
- body:not(.tv) main.dkdraft:has(>.ttape)>*{grid-column:2;min-width:0}
- /* everything above the roster strip (a league's turn bar, the draft header) and the strip itself run full width; the tape
-    takes the left column from the first row under them (dense placement), wherever the strip lands */
- body:not(.tv) main.dkdraft:has(>.ttape)>.dhead,body:not(.tv) main.dkdraft:has(>.ttape)>.dpin,body:not(.tv) main.dkdraft:has(>.ttape)>:has(~.dpin){grid-column:1/-1}
- body:not(.tv) main.dkdraft:has(>.ttape)>.ttape{grid-column:1;grid-row:span 30;position:sticky;top:calc(var(--toph,60px) + var(--dpinh,70px) + 12px);margin-top:0}
+ /* 7. draft (v733): one column. The best available is a wide band above Top picks (two columns), the auto buttons sit small
+    in the header's corner, the roster strip names its tiles, and everyone available can switch to a sortable table (Cards / Table) */
+ body:not(.tv) main.dkdraft .dhead{position:relative}
+ body:not(.tv) main.dkdraft .dhead .dauto{position:absolute;top:16px;right:16px;margin:0;gap:6px}
+ body:not(.tv) main.dkdraft .dhead .dauto .btn{flex:none;width:auto;min-height:0;margin:0;padding:7px 12px;font-size:12px}
+ body:not(.tv) main.dkdraft .dhead:has(.livebug) .dauto{top:auto;bottom:16px}
+ body:not(.tv) main.dkdraft .dcstrip .dcs{gap:6px;padding:7px 0}
+ body:not(.tv) main.dkdraft .dcstrip .dcl{display:inline;font:600 12px/1 'Barlow',sans-serif;font-style:normal;color:#9a958c}
+ body:not(.tv) main.dkdraft .dcstrip .dcs.need .dcl{color:#f0a29b}
+ body:not(.tv) main.dkdraft .dpin .bar{background:#26272d;height:6px}
+ body:not(.tv) main.dkdraft .card.dqe{display:flex;align-items:baseline;gap:14px;padding:10px 16px}
+ body:not(.tv) main.dkdraft .card.ttape{display:grid;grid-template-columns:auto minmax(220px,1.1fr) minmax(260px,1fr) 230px;grid-template-areas:"pic hd g btn" "pic note note btn";column-gap:24px;row-gap:6px;align-items:center;min-height:0;padding:18px 20px}
+ body:not(.tv) main.dkdraft .ttape>*{grid-column:2/4;min-width:0;margin-top:0}
+ body:not(.tv) main.dkdraft .ttape>.tt-bg{display:none}
+ body:not(.tv) main.dkdraft .ttape>.tt-pic{grid-area:pic;position:static}
+ body:not(.tv) main.dkdraft .ttape>.tt-hd{grid-area:hd;min-height:0}
+ body:not(.tv) main.dkdraft .ttape .tt-n,body:not(.tv) main.dkdraft .ttape .tt-s{max-width:none}
+ body:not(.tv) main.dkdraft .ttape>.tt-g{grid-area:g}
+ body:not(.tv) main.dkdraft .ttape>.row.mt{grid-area:btn;flex-direction:column;align-items:stretch;gap:8px}
+ body:not(.tv) main.dkdraft .ttape>.row.mt .btn{flex:none!important;margin:0}
+ body:not(.tv) main.dkdraft .ttape .dpl{display:block;margin-top:3px;font:600 11px/1 'Barlow',sans-serif;letter-spacing:.02em;text-transform:none}
+ body:not(.tv) main.dkdraft .dctop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ body:not(.tv) main.dkdraft .dctop .bbr{margin:0}
+ body:not(.tv) main.dkdraft .dkdv{display:flex;justify-content:space-between;align-items:center;gap:12px}
+ body:not(.tv) main.dkdraft .dkdv>.chips{margin:0}
+ body:not(.tv) main.dkdtab>.cgrid{display:none}
+ body:not(.tv) main.dkdraft .dkrt th{top:calc(var(--toph,60px) + var(--dpinh,70px))}
+ body:not(.tv) .dkrt .fgs{display:inline-flex;gap:3px;margin-left:2px}body:not(.tv) .dkrt .fgs .fgi{width:15px;height:15px;margin:0}
  /* the Draft board: every GM's team side by side */
  body:not(.tv) main.dkdraft{max-width:1240px}
  body:not(.tv) main.dkdraft .dteams{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start}
@@ -216,7 +237,7 @@ const css2=`
  body:not(.tv) main.dkdraft .dtr .dts{max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  body:not(.tv) main.dkdraft .dtr .dtn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
-@media (min-width:1800px){body:not(.tv) main{max-width:1480px}body:not(.tv) main.t-book.dk2{max-width:1400px}body:not(.tv) main.dkdraft,body:not(.tv) main.dkdraft:has(>.ttape){max-width:1400px}}
+@media (min-width:1800px){body:not(.tv) main{max-width:1480px}body:not(.tv) main.t-book.dk2{max-width:1400px}body:not(.tv) main.dkdraft{max-width:1400px}}
 @media (min-width:1100px) and (max-width:1359px){body:not(.tv) nav.tabs button{padding:0 11px;letter-spacing:.08em}body:not(.tv) .hud .hl{display:none}body:not(.tv) .dkgo kbd{display:none}}
 /* 10. tabs placed by fitTabs: --dk-navx is their left edge; dknv1 tightens them, dknv2 shows icons only */
 @media ${MQ}{
@@ -819,6 +840,23 @@ function tips(root){if(!desk()||!S||!S.w)return;(root||document).querySelectorAl
 
 /* 7. draft */
 function draftCols(m){m.classList.toggle('dkdraft',!!(S&&S.phase==='draft'))}
+/* everyone available as cards by default, or a table (Table / Cards switch, remembered). The rows follow the grid's own
+   order and filters; a column header sorts by the draft's own sort (ds), the same as the chips above it */
+let DT=false;try{DT=localStorage.getItem('dk_dtab')==='1'}catch(e){}
+window.dkDT=v=>{DT=!!v;try{localStorage.setItem('dk_dtab',DT?'1':'0')}catch(e){}render()};
+window.dkDS=k=>{ds=k;render()};
+const DCOLS=[['','Wrestler'],['','Crowds'],['ovr','Overall'],['ring','Ring'],['mic','Mic'],['pop','Pop'],['sal','Salary']];
+function draftTable(m){const g=m.querySelector(':scope>.cgrid');const sc=g&&g.previousElementSibling&&g.previousElementSibling.previousElementSibling;
+ m.classList.toggle('dkdtab',!!g&&DT);if(!g)return;
+ if(sc&&sc.classList.contains('chips')&&!sc.parentElement.classList.contains('dkdv')){const w=document.createElement('div');w.className='dkdv';sc.replaceWith(w);w.append(sc);
+  w.insertAdjacentHTML('beforeend',`<div class="dkvw" role="group" aria-label="View"><button class="${DT?'':'on'}" onclick="dkDT(0)">Cards</button><button class="${DT?'on':''}" onclick="dkDT(1)">Table</button></div>`)}
+ const old=m.querySelector(':scope>.dkrt');if(!DT){if(old)old.remove();return}if(old)return;
+ const l=[...g.querySelectorAll(':scope>[data-tcw]')].map(c=>S.w[c.dataset.tcw]).filter(Boolean);
+ const row=w=>{const t=titlesOf(w.id)[0];
+  return `<tr tabindex="0" data-id="${w.id}" onclick="showW('${w.id}')" onkeydown="if(event.key==='Enter'){showW('${w.id}')}"><td><span class="nm"><i class="al ${w.al==='f'?'':'hl'}"></i>${esc(w.name)}${t?` <span class="belt">${esc(t.n)}</span>`:''}</span></td>
+  <td style="text-align:left"><span class="fgs">${fgOf(w).map(x=>`<span class="fg-${x}" title="${esc(FG_S[x]||x)}">${fgIc(x)}</span>`).join('')}</span> <span class="dim">${fgOf(w).map(x=>esc(FG_S[x]||x)).join(' · ')}</span></td>
+  <td class="hi">${ovr(w)}</td><td class="${tone(w.ring)}">${Math.round(w.ring)}</td><td class="${tone(w.mic)}">${Math.round(w.mic)}</td><td class="${tone(w.pop)}">${Math.round(w.pop)}</td><td>${dPrice(w)}</td></tr>`};
+ g.insertAdjacentHTML('afterend',`<table class="dkrt"><thead><tr>${DCOLS.map(([k,n])=>k?`<th class="${k===ds?'on':''}" onclick="dkDS('${k}')">${n}${k===ds?' ▼':''}</th>`:`<th style="cursor:default;text-align:left">${n}</th>`).join('')}</tr></thead><tbody>${l.map(row).join('')}</tbody></table>${l.length?'':'<p class="muted">Nobody matches those filters.</p>'}`)}
 
 /* 10. the header never overlaps (v682). The tabs are fixed and centred on the window, but the counters and the header's
    Go live button on the right are as wide as their text, so below ~1500px they ran into the last tabs (at 1100px they
@@ -838,7 +876,7 @@ window.dkFitTabs=fitTabs;
 window.addEventListener('resize',()=>requestAnimationFrame(()=>{try{fitTabs()}catch(e){}}));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{try{fitTabs()}catch(e){}});
 
-function layout(){if(!desk()){fitTabs();return}const m=mainEl();if(m){try{bookPanes(m)}catch(e){console.warn('dk book',e)}try{bookCalm(m)}catch(e){console.warn('dk book calm',e)}try{rosterTable(m)}catch(e){console.warn('dk roster',e)}try{draftCols(m)}catch(e){}}
+function layout(){if(!desk()){fitTabs();return}const m=mainEl();if(m){try{bookPanes(m)}catch(e){console.warn('dk book',e)}try{bookCalm(m)}catch(e){console.warn('dk book calm',e)}try{rosterTable(m)}catch(e){console.warn('dk roster',e)}try{draftCols(m)}catch(e){}try{draftTable(m)}catch(e){console.warn('dk draft table',e)}}
  try{goBtn()}catch(e){}try{tips()}catch(e){}try{fitTabs()}catch(e){}}
 hookStep('render','desktop layout',{after(){layout()}});
 let lq=0;const mo3=new MutationObserver(()=>{if(!lq)lq=requestAnimationFrame(()=>{lq=0;layout()})});

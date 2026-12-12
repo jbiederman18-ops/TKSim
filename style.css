@@ -962,6 +962,8 @@ html.lk-hy .ttape .dround{color:#fff}
 html.lk-hy .wdt .tt-g div{background:rgba(0,0,0,.32)}
 html.lk-hy .wdt .tt-g small{color:rgba(255,255,255,.75)}
 html.lk-hy .ttape .btn.sec,html.lk-hy .lvhd .btn.sec{background:rgba(0,0,0,.3)}
+/* a pick you can't make yet reads as a plain grey plate with the reason on it, never as a faded gold button */
+html.lk-hy .ttape .btn:not(.sec):disabled{opacity:1;background:#2a2a30;color:#c9c3b6}
 html.lk-hy .lvhd .lvn,html.lk-hy .lvhd .muted{color:#fff}
 html.lk-hy .lvvs{color:#fff}
 html.lk-hy .wd-top.wdt{background:#1a1a1e;clip-path:var(--band);padding-bottom:24px}
