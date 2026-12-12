@@ -38,7 +38,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v733';
+const APP_VERSION='v734';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -2909,9 +2909,9 @@ function draftView(){const d=S.draft;const oc=onClock();
  const ticks=Array.from({length:d.rounds},(_,k)=>`<i class="${k<d.round-1?'done':k===d.round-1?'now':''}"></i>`).join('');
  const tape=best?`<div class="card ttape"><div class="tt-bg">${ovr(best)}</div>${typeof cardsOn==='function'&&cardsOn()&&typeof tcCard==='function'?`<div class="tt-pic tcin" onclick="showW('${best.id}')">${tcCard(best,{noWear:true})}</div>`:`<div class="tt-pic" onclick="showW('${best.id}')">${portrait(best)}</div>`}<div class="tt-hd"><div class="tt-k">Tale of the tape <span class="tt-al ${best.al==='f'?'fc':'hl'}">${best.al==='f'?'Face':'Heel'}</span></div><div class="tt-n">${esc(best.name)}</div><div class="tt-s">Best available${capOk(best,'p')?'':draftOk(best,'p')?' · <span class="gold">minimum deal</span>':' · <span class="bad">over your cap</span>'}</div></div>
  <div class="tt-g"><div><small>Ring</small><b>${Math.round(best.ring)}</b></div><div><small>Mic</small><b>${Math.round(best.mic)}</b></div><div><small>Pop</small><b>${Math.round(best.pop)}</b></div><div><small>Salary/wk</small><b class="gold">${money(mkt(best))}</b></div></div>${typeof pairDraftLine==='function'?pairDraftLine(best):''}${(d.cap||d.capB)&&draftOk(best,'p')?(()=>{const pl=picksLeft('p')-1,left=capRoom('p')-mkt(best);return `<div class="muted tiny" style="margin-top:6px">${pl>0?`After this pick: ${money(Math.max(0,left))}/wk for your other ${pl} pick${pl>1?'s':''} — about ${money(Math.max(0,left)/pl)} each.`:`Your last pick — ${money(Math.max(0,left))}/wk would go unspent.`}</div>`})():''}
- <div class="row mt"><button class="btn" style="flex:2" ${oc==='p'&&draftOk(best,'p')?'':'disabled'} onclick="pDraft('${best.id}')">${oc==='p'?'Make the pick':`${esc(nameOf(oc))} is picking…`}</button><button class="btn sec" style="flex:1" onclick="showW('${best.id}')">Details</button></div></div>`:'';
+ <div class="row mt"><button class="btn" style="flex:2" ${oc==='p'&&draftOk(best,'p')?'':'disabled'} onclick="pDraft('${best.id}')">${dPickLabel(best,oc)}</button><button class="btn sec" style="flex:1" onclick="showW('${best.id}')">Details</button></div></div>`:'';
  return `<div class="card phead dhead${oc==='p'?' mine':''}"><div class="dhd"><div><span class="dk">${d.supp?"WWE Supplemental Draft":"The Draft"}</span><div class="dround dsm">Round ${d.round}<small>of ${d.rounds}</small></div></div>${(d.order||[]).length>1?'':oc==='p'?'<span class="livebug"><b>● On the clock</b></span>':`<span class="livebug wait"><b>${esc(nameOf(oc))}</b><span>picking…</span></span>`}</div><div class="rticks">${ticks}</div>${draftOrderHtml()}
- <div class="row mt"><button class="btn sec" ${oc!=='p'?'disabled':''} onclick="autoPick()">Auto-pick</button><button class="btn sec" onclick="simDraft()">${ON()?(S.online.auto&&S.online.auto.p?'🤖 Stop auto-drafting':'Auto-draft me'):'Sim rest'}</button></div></div>
+ <div class="row mt dauto"><button class="btn sec" ${oc!=='p'?'disabled':''} onclick="autoPick()">Auto-pick</button><button class="btn sec" onclick="simDraft()">${ON()?(S.online.auto&&S.online.auto.p?'🤖 Stop auto-drafting':'Auto-draft me'):'Sim rest'}</button></div></div>
  ${(()=>{const cap=d.cap||d.capB?(()=>{const room=capRoom('p'),pl=picksLeft('p'),stuck=pl>0&&capStuck('p'),cp=d.supp?d.capB.p:d.cap;return `<div class="capbox"><div class="capline"><span><b class="${stuck?'bad':'gold'}">${money(room)}</b> left of ${money(cp)}/wk</span><span class="muted">${pl<1?'':stuck?'minimum deals from here':pl>1?`~${money(Math.round(pickBudget('p')))} this pick`:'last pick'}</span></div><div class="bar"><i style="width:${clamp(payroll('p')/cp*100,0,100)}%"></i></div></div>`})():'';return typeof dcPin==='function'?dcPin(cap):`<div class="muted">You: ${cnt(ownList('p'))}</div>`+cap})()}${dqCard()}
  ${chips('dv',[['pick','Make a pick'],['teams','Draft board']],dv).replace('class="chips"','class="chips dvtab"')}${dv==='teams'?draftTeamsHtml()+(d.log.length?`<div class="pickin"><span class="pt">Pick is in</span><span class="pl">${esc(d.log[0])}</span></div>`:''):`${tape}
  ${d.log.length?`<div class="pickin flat"><span class="pt">Pick is in</span><span class="pl">${esc(d.log[0])}</span></div>`:''}
@@ -2921,6 +2921,12 @@ function draftView(){const d=S.draft;const oc=onClock();
  <div class="mt">${flBar()}</div>
  <div class="cgrid mt">${pool.length?'':'<p class="muted">Nobody matches those filters.</p>'}${pool.map(w=>wcard(w,{info:[ds==='sal'?'':gridInfo(w,ds),dPrice(w)].filter(Boolean).join(' · ')})).join('')}</div>`}`}
 function pDraft(id){if(mpLocked())return;if(onClock()!=='p')return;const w=S.w[id];if(!w||w.cw||w.rookie)return;if(w.own){closeModal();render();return toast(`${w.name} was just taken by ${nameOf(w.own)}.`)}if(w&&!draftOk(w,'p'))return toast(`${w.name} doesn't fit under your cap — you need to save room for your remaining picks.`);draftPick(id,'p');closeModal();if(ON())mpDraftStep();render()}
+/* the pick button says why it can't be pressed: someone else is on the clock (and how long until you are), a seat waiting
+   for a GM, or the wrestler not fitting under your cap */
+function dPickLabel(w,oc){if(oc==='p')return draftOk(w,'p')?'Make the pick':'Over your cap';const d=S.draft,o=d.order||[];let n=0;
+ for(let i=1;i<=o.length*2;i++){const k=o[(d.pick+i)%o.length];if(k==='p'){n=i;break}}
+ const who=ON()&&!(S.names&&S.names[oc])?'Waiting on a GM to join':`${esc(nameOf(oc))} is picking…`;
+ return n?`${who} <small class="dpl">you're ${n===1?'up next':`up in ${n} picks`}</small>`:who}
 function autoPick(){if(mpLocked())return;if(onClock()!=='p')return;const c=draftChoice('p');if(c)pDraft(c.id)}
 function simDraft(){if(ON()){const o=S.online;o.auto=o.auto||{};
   /* in a league you can switch auto-draft on or off any time, not just when you're on the clock */
@@ -3890,6 +3896,7 @@ function dqToggle(id){if(!ON()||S.phase!=='draft')return;const o=S.online;o.dq=o
  saveLocal();mpPush();closeModal();render()}
 function dqMove(id,d){const q=S.online.dq&&S.online.dq.p;if(!q)return;const i=q.indexOf(id),j=i+d;if(i<0||j<0||j>=q.length)return;[q[i],q[j]]=[q[j],q[i]];saveLocal();mpPush();render()}
 function dqCard(){if(!ON()||S.phase!=='draft')return '';const o=S.online;const q=((o.dq&&o.dq.p)||[]).filter(id=>S.w[id]&&!S.w[id].own);if(o.dq&&o.dq.p)o.dq.p=q;
+ if(!q.length)return `<div class="card dqe"><div class="h small" style="margin:0">📋 Your queue <span class="tiny muted">0/10</span></div><p class="muted tiny" style="margin:0">Open any wrestler and tap <b>Add to my queue</b> — your top pick is taken for you when you're on the clock.</p></div>`;
  return `<div class="card"><div class="row sb"><div class="h small" style="margin:0">📋 Your queue</div><span class="tiny muted">${q.length}/10</span></div>
  <p class="muted tiny" style="margin:4px 0 8px">${q.length?"When you're on the clock, the first one still available is picked for you — even with the app closed.":"Open any wrestler and tap <b>Add to my queue</b> — your top pick is taken for you when you're on the clock."}</p>
  ${q.map((id,i)=>{const w=S.w[id];return `<div class="row sb" style="padding:5px 0;border-top:1px solid var(--line)"><span onclick="showW('${id}')"><b>${i+1}.</b> ${esc(w.name)} <span class="muted tiny">${ovr(w)} · ${money(mkt(w))}${draftOk(w,'p')?'':' · <span class="bad">over your cap</span>'}</span></span><span class="row" style="gap:4px">${i?`<button class="mini" onclick="dqMove('${id}',-1)">↑</button>`:''}<button class="mini" onclick="dqToggle('${id}')">✕</button></span></div>`}).join('')}</div>`}
