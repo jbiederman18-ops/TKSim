@@ -91,8 +91,8 @@ const PITCHES={
   head:x=>`${x.A.name} wants a feud with ${x.B.name}`,
   try:{d:x=>`Seed it with a little heat. Put them together (a match or a promo) twice in ${PITCH_LEN} weeks and it takes off.`,
    start:x=>{bumpHeat(x.A.id,x.B.id,12,[],`${x.A.name} asked for it`);return {goal:'pair',need:2,txt:'2 segments together'}}},
-  go:{d:x=>`Start it with a bang: big heat right away and a very happy ${pLast(x.A)}. ${x.B.name} might not love being picked.`,
-   fx:x=>{bumpHeat(x.A.id,x.B.id,28,[],`${x.A.name} asked for it`);mor(x.A,10);let t=`${x.A.name} vs ${x.B.name} is on — and it's already heated.`;if(x.A.al===x.B.al&&Math.random()<.4){mor(x.B,-6);t+=` ${x.B.name} isn't thrilled about it.`}return t}},
+  go:{d:x=>`Start it with a bang: big heat right away and a very happy ${pLast(x.A)}. ${x.B.name} won't love being picked${x.A.al===x.B.al?', least of all by someone on their own side':''}.`,
+   fx:x=>{bumpHeat(x.A.id,x.B.id,28,[],`${x.A.name} asked for it`);mor(x.A,10);let t=`${x.A.name} vs ${x.B.name} is on — and it's already heated.`;if(x.A.al===x.B.al){mor(x.B,-8);t+=` ${x.B.name} isn't thrilled about being picked by someone on their own side.`}else{mor(x.B,-4);t+=` ${x.B.name} would rather have picked their own fight.`}return t}},
   ok:t=>{const A=pOwn(t.a),B=pOwn(t.b);bumpHeat(t.a,t.b,15,[],'the feud took off');mor(A,8);return `🔥 ${A.name} vs ${B.name} took off — this is a real feud now (+15 heat).`},
   fail:t=>{const A=pOwn(t.a);mor(A,-5);return `🔥 ${A.name} never got their shot at ${S.w[t.b]?S.w[t.b].name:'their rival'}.`},
   no:2},
@@ -103,9 +103,10 @@ const PITCHES={
   head:x=>`${x.A.name} wants to team with ${x.B.name}`,
   try:{d:x=>`They team up on a trial basis. Two tag matches together at ${PSTAR(2.75)}+ in ${PITCH_LEN} weeks and they're an official team.`,
    start:x=>{S.teams.push({id:'t'+partyNid(),n:`${pLast(x.A)} & ${pLast(x.B)}`,type:'team',m:[x.A.id,x.B.id],trialOf:x.A.id+'|'+x.B.id});return {goal:'team',need:2,min:2.75,txt:`2 tag matches together at ${PSTAR(2.75)}+`}}},
-  go:{d:x=>`Make it official now: a new tag team with a head start on chemistry. Sometimes partners clash.`,
+  go:{d:x=>`Make it official now: a new tag team with a head start on chemistry. ${(x.A.pop>=x.B.pop?x.A:x.B).name}'s singles run takes a back seat, and sometimes partners clash.`,
    fx:x=>{S.teams.push({id:'t'+partyNid(),n:`${pLast(x.A)} & ${pLast(x.B)}`,type:'team',m:[x.A.id,x.B.id]});const k=key(x.A.id,x.B.id);mor(x.A,8);mor(x.B,8);
-    if(Math.random()<.2){S.chem[k]=clamp((S.chem[k]||0)-1,-5,6);return `${pLast(x.A)} & ${pLast(x.B)} are a team — though they're already arguing about whose entrance music to use.`}S.chem[k]=clamp((S.chem[k]||0)+1.5,-5,6);return `${pLast(x.A)} & ${pLast(x.B)} are officially a team, and they've already got chemistry.`}},
+    const big=x.A.pop>=x.B.pop?x.A:x.B;popx(big,-1);const bk=` ${big.name}'s singles run takes a back seat (−1 popularity).`;
+    if(Math.random()<.2){S.chem[k]=clamp((S.chem[k]||0)-1,-5,6);mor(x.A,-6);mor(x.B,-6);return `${pLast(x.A)} & ${pLast(x.B)} are a team — though they're already arguing about whose entrance music to use.${bk}`}S.chem[k]=clamp((S.chem[k]||0)+1.5,-5,6);return `${pLast(x.A)} & ${pLast(x.B)} are officially a team, and they've already got chemistry.${bk}`}},
   ok:t=>{const tm=pTeamOf(t.a,t.b);if(tm)delete tm.trialOf;const A=pOwn(t.a),B=pOwn(t.b);const k=key(t.a,t.b);S.chem[k]=clamp((S.chem[k]||0)+2,-5,6);mor(A,8);mor(B,8);return `🤝 ${pLast(A)} & ${pLast(B)} are an official team now — and their chemistry is better than ever.`},
   fail:t=>{const tm=pTeamOf(t.a,t.b);if(tm)S.teams=S.teams.filter(x=>x!==tm);const A=pOwn(t.a);mor(A,-4);return `🤝 The ${A.name} and ${S.w[t.b]?S.w[t.b].name:'partner'} team never really got going, so they've gone their separate ways.`},
   no:2},
@@ -219,13 +220,17 @@ function pUnbrand(w,t){if(w.gim===t.gim)delete w.gim;const g=pGim(t.gim);
  if(t.nm0&&w.name===g.n){w.name=t.nm0;if(t.aka0==null)delete w.aka;else w.aka=t.aka0}
  if(g.bio&&w.bio===g.bio){if(t.bio0==null)delete w.bio;else w.bio=t.bio0}}
 function pTurn(w,trial){w.al=w.al==='f'?'h':'f';w.turnW=AW();news(`🔄 ${w.name} has turned ${w.al==='f'?'FACE':'HEEL'}${trial?' (trial run)':''}.`)}
+/* v719: a broken "Go for it" promise costs the wrestler who asked twice what an honest "not right now" would have, after the
+   boost they got for the yes, so saying yes and not delivering is never kinder than saying no */
+function pBroken(t){const P=PITCHES[t.k],A=pOwn(t.a);if(!A)return P.fail(t);const m0=A.mor;const txt=P.fail(t);
+ if(t.big){const want=10+2*pMorCut(A,P.no*3),got=m0-A.mor;if(want>got)mor(A,-(want-got))}return txt}
 function pCtx(p){const x=Object.assign({},p);x.A=S.w[p.a];x.B=p.b?S.w[p.b]:null;return x}
 /* ---- weekly tick: expire the open pitch, end trials that ran out of time, maybe bring a new pitch ---- */
 function pitchTick(notes){if(S.phase!=='season')return;bothSides(()=>pitchTickOne(notes))}
 function pitchTickOne(notes){S.trials=(S.trials||[]).filter(t=>!t.b||S.w[t.b]);if(S.pitch&&S.pitch.b&&!S.w[S.pitch.b])S.pitch=null;
  const p=S.pitch;if(p&&AW()>p.w){const A=S.w[p.a];S.pitch=null;if(A&&A.own==='p'){const P=PITCHES[p.k];mor(A,-pMorCut(A,(P?P.no:2)*3));pNote(notes,`📨 ${A.name} never heard back about their idea and took it as a no.`)}}
  S.trials=S.trials.filter(t=>{const P=PITCHES[t.k];if(!P)return false;if(t.k==='partner'&&!pTeamOf(t.a,t.b))return false;if(!pOwn(t.a)||(t.b&&!pOwn(t.b))){if(t.k==='partner'){const tm=pTeamOf(t.a,t.b);if(tm)S.teams=S.teams.filter(x=>x!==tm)}return false}
-  if(AW()>t.end){const good=t.goal==='rest'||t.goal==='avoid';pNote(notes,good?P.ok(t):P.fail(t));if(!good&&typeof ripple==='function')ripple(S.w[t.a]);return false}return true});
+  if(AW()>t.end){const good=t.goal==='rest'||t.goal==='avoid';pNote(notes,good?P.ok(t):pBroken(t));if(!good&&typeof ripple==='function')ripple(S.w[t.a]);return false}return true});
  if(!S.pitch&&S.week>=2&&S.week<SEASON&&AW()-(S.pitchLast||0)>=1&&Math.random()<pPitchP())pitchGen()}
 /* v153: a pitch can come any week — about every two weeks, more often when people are unhappy */
 function pPitchP(){const up=ownList('p').filter(w=>w.mor<55).length;return Math.min(.9,.45+up*.06)}
