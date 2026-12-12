@@ -6,6 +6,10 @@
 // Start your reveal (only that GM gets the button); the test checks who is asked, how fast a tap reaches the other screens,
 // and that every screen plays to the end. GOTIT=1: GMs dismiss "Card locked in" (by default they leave it up — the reveal
 // must open over it). AFK=C: that GM never taps in week 2; after the nudge another GM starts it for them.
+// Every screen must stay in step: while a show plays, the test samples which segment each screen is on and fails if two
+// screens are more than one segment apart once it has started everywhere. SAVEJAM=1: just before each tap the other GMs
+// save (their upload is in flight when the tap arrives — the tap must still reach them). LATE=B: that GM closes the
+// reveal during the second show and opens it again (Watch) a few seconds later: it must catch up with the others.
 module.exports = async ({ P, st, log, sleep, stats }) => {
   const names = Object.keys(P), WEEKS = +(process.env.WEEKS || 3);
   let bad = 0; const fail = (...a) => { bad++; log('!!', ...a) };
@@ -45,6 +49,7 @@ module.exports = async ({ P, st, log, sleep, stats }) => {
     // the reveal, one show at a time
     const seatOf = {}; for (const k of names) seatOf[await P[k].evaluate(() => LMP.me)] = k;
     const seats = await P.A.evaluate(() => (lgRv() || {}).seats || []);
+    const SRVMAX = await P.A.evaluate(() => SRV ? SRV.rounds.length : 99);
     log('  reveal order', seats.map(s => gmName[seatOf[s]]).join(' → '));
     if (seats.length !== names.length) fail('reveal order has', seats.length, 'shows');
     const view = pg => pg.evaluate(() => { const w = document.getElementById('lgrvw'); return { on: !!document.querySelector('#srv.lgrv'), done: !!(SRV && SRV.done), btns: !!document.querySelector('#tw-foot .sr-btns'), wait: w ? w.textContent.replace(/\s+/g, ' ').trim() : null, mine: !!(w && w.querySelector('[onclick="lgRvGo()"]')), forThem: !!(w && w.querySelector('[onclick^="lgRvGo(\'"]')), skip: !(document.getElementById('sr-ctl') || {}).hidden } });
@@ -60,11 +65,23 @@ module.exports = async ({ P, st, log, sleep, stats }) => {
       if (afk) { log('   ', gmName[who], 'is away — waiting for the nudge');
         const other = names.find(k => k !== who); for (let i = 0; i < 120; i++) { if ((await view(P[other])).forThem) break; await sleep(250) }
         if (!(await view(P[other])).forThem) { fail('no Start it for them button'); await P[who].evaluate(() => lgRvGo()) } else { tapper = other; await P[other].evaluate(() => document.querySelector('#lgrvw [onclick^="lgRvGo(\'"]').click()) } }
-      else { await sleep(1500 + Math.random() * 1500); await P[who].evaluate(() => document.querySelector('#lgrvw [onclick="lgRvGo()"]').click()) }
+      else { await sleep(1500 + Math.random() * 1500);
+        if (process.env.SAVEJAM) { await Promise.all(names.filter(k => k !== who).map(k => P[k].evaluate(() => save()))); await sleep(900) }
+        await P[who].evaluate(() => document.querySelector('#lgrvw [onclick="lgRvGo()"]').click()) }
       const tap = Date.now(), started = {};
       for (let i = 0; i < 80 && Object.keys(started).length < names.length; i++) { for (const k of names) if (!started[k] && !(await view(P[k])).wait) started[k] = Date.now() - tap; await sleep(100) }
       log('   ', gmName[tapper], 'tapped · the show started on', names.map(k => `${gmName[k]} ${started[k] != null ? started[k] + 'ms' : 'NEVER'}`).join(', '));
-      if (Object.keys(started).length < names.length) fail("a screen didn't start", gmName[who] + "'s show") }
+      if (Object.keys(started).length < names.length) fail("a screen didn't start", gmName[who] + "'s show");
+      // in step: which segment each screen is on, until the next show is waiting (or the night is over)
+      const late = process.env.LATE && seats.indexOf(seat) === 1 ? process.env.LATE : null; let spread = 0, back = 0;
+      for (let i = 0; i < 200; i++) { await sleep(400);
+        if (late && i === 5) { log('   ', gmName[late], 'closes the reveal'); await P[late].evaluate(() => closeModal()) }
+        if (late && i === 20) { log('   ', gmName[late], 'opens it again'); back = Date.now(); await P[late].evaluate(() => lgReveal()) }
+        const ix = await Promise.all(names.map(k => P[k].evaluate(() => SRV && document.getElementById('srv') ? { i: SRV.i, done: SRV.done, wait: !!document.getElementById('lgrvw') } : null)));
+        if (late && i > 5 && i < 20) continue; if (back && Date.now() - back < 9000) continue; /* the late screen gets a few seconds to catch up */
+        if (ix.some(x => !x)) continue; if (ix.every(x => x.wait || x.done)) break;
+        const d = Math.max(...ix.map(x => x.done ? SRVMAX : x.i)) - Math.min(...ix.map(x => x.done ? SRVMAX : x.i)); spread = Math.max(spread, d) }
+      log('    screens at most', spread, 'segment(s) apart during the show'); if (spread > 1) fail('screens drifted', spread, 'segments apart in', gmName[who] + "'s show") }
     const endAt = {}; for (let i = 0; i < 600 && Object.keys(endAt).length < names.length; i++) { for (const k of names) if (!endAt[k] && (await view(P[k])).btns) endAt[k] = Date.now(); await sleep(250) }
     if (process.env.SHOT && w === 0) await P.A.screenshot({ path: `${process.env.SHOT}/rv-end.png` });
     const ends = Object.values(endAt); log('  reveal finished on', ends.length, 'of', names.length, 'screens', ends.length ? `(within ${Math.max(...ends) - Math.min(...ends)}ms of each other)` : '');

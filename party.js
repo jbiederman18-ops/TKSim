@@ -251,7 +251,9 @@ function partyAfterLoad(){if(!S.online.party){if(simOn()&&mpUnseen()){mpMarkSeen
 /* v238: a plain party-night notice (Locked in, the week is on) is not "busy": a league update behind it must still land,
    or the first GM to go live sits on "Got it" while the TV waits for them */
 function partyBusy(){if(!mpBusy())return false;if(PS||ME||LQ||ED||PE||CE||PK||CF||QP)return true;const m=$('#modal');return !(m&&m.querySelector('.mp-ok'))}
-function partyCatchUp(){if(!MP_HELD||MPX||partyBusy())return;const d=MP_HELD;MP_HELD=null;if(typeof mpIncoming==='function')mpIncoming(d)}
+/* an online league's reveal (lgRvOn) isn't in the way: the update lands under it (nothing is redrawn until it closes), so a
+   GM's Start your reveal tap reaches this screen even when it came in while this device was saving */
+function partyCatchUp(){if(!MP_HELD||MPX||partyBusy()&&!lgRvBare())return;const d=MP_HELD;MP_HELD=null;if(typeof mpIncoming==='function')mpIncoming(d)}
 /* mpIncoming asks this first: should this new copy of the league wait? */
 function mpHoldIncoming(d){
  if(mpOverlay(d))return true;
@@ -297,24 +299,55 @@ function lgRvOn(){return !!(LGR&&srOn()&&SRV&&SRV.lg===LGR)}
 function lgReveal(){const L=S&&S.last,pr=L&&Array.isArray(L.pairs)&&L.pairs.length===1?L.pairs[0]:null;const rv=lgRv();
  if(!pr||!rv||!tvTwOk(pr))return showResults();
  const {o,nm}=tvTwPair(L,pr);const R=LGR={k:rv.k,pr};
- openModal(srStageHtml(o,nm,true));SRV.lg=R;const v=document.getElementById('srv');if(v)v.classList.add('lgrv');
+ openModal(srStageHtml(o,nm,'lg'));SRV.lg=R;
  try{if(typeof pxApply==='function')pxApply(o)}catch(e){console.warn('ppv theme',e)}
  lgRvRun(R);return true}
+/* every screen keeps to the league's clock: a show starts when its GM taps (online.rv.go), and a screen that's behind
+   (opened late, a phone that slept, a tab in the background) settles segments straight away until it's back in step */
+const LGRV_SLACK=4000,LGRV_LATE=300000;
+function lgRvLive(){return typeof lgRvOn==='function'&&lgRvOn()}
+function lgRvBare(){return !!(lgRvLive()&&!(PS||ME||LQ||ED||PE||CE||PK||CF||QP))}
 async function lgRvRun(R){const live=()=>LGR===R&&lgRvOn(),wait=ms=>new Promise(r=>setTimeout(r,ms));
  const ctl=()=>{const c=document.getElementById('sr-ctl');if(c)c.hidden=!!lgRvNext()};/* Skip only once every show has started */
- ctl();await wait(900);
+ R.t0={};ctl();await wait(900);let cur=null,at=0;
  while(live()&&!SRV.done){const rd=SRV.rounds[SRV.i];ctl();
-  if(rd&&!rd.x&&!SRV.rounds.slice(0,SRV.i).some(r=>!r.x&&r.k===rd.k)){await lgRvWait(R,rd.k,live);if(!live())return;ctl()}
-  if(rd&&rd.main)await wait(900);if(!live())return;
+  if(rd&&!rd.x&&rd.k!==cur&&!SRV.rounds.slice(0,SRV.i).some(r=>!r.x&&r.k===rd.k)){await lgRvWait(R,rd.k,live);if(!live())return;ctl();cur=rd.k;at=0}
+  if(!rd)break;
+  /* behind the league: this segment is already over on the other screens */
+  if(lgRvBehind(R,cur,at)){at+=lgRvEst(rd);lgRvSettle();continue}
+  if(rd.main)await wait(900);if(!live())return;
   try{await srPlay()}catch(e){}
-  if(!live()||SRV.done)break;await wait(SRV.rounds[SRV.i]&&SRV.rounds[SRV.i].main?2800:2100)}
+  if(!live()||SRV.done)break;const est=lgRvEst(rd);if(lgRvBehind(R,cur,at+est)){at+=est;continue}
+  await wait(SRV.rounds[SRV.i]&&SRV.rounds[SRV.i].main?2800:2100);at+=est}
  if(LGR===R&&srOn())lgRvEnd()}
+/* how far into its show the league is (ms since its GM tapped, on this screen's clock) is past where this screen is */
+function lgRvBehind(R,k,at){const t0=k&&R.t0&&R.t0[k];if(!t0)return false;const now=Date.now();
+ /* a later show is already on: everything left of this one is over */
+ const rv=lgRv(),seat=tvRvSeat(R.pr,k),go=rv&&rv.go||{},nx=rv&&rv.seats?rv.seats.slice(rv.seats.indexOf(seat)+1).find(x=>go[x]):null;
+ if(nx&&now-lgRvAt(R,go[nx])>LGRV_SLACK/2)return true;
+ return now-t0-at>LGRV_SLACK}
+/* a tap's time on this screen's clock (the devices' clocks can be a little apart: R.off is how late taps arrive here) */
+function lgRvAt(R,ts){return Math.min(Date.now(),ts+(R.off||0))}
+/* about how long a segment takes to play here, with the wait after it (a little over, so a screen in step never skips) */
+function lgRvEst(rd){const R=SRV,it=srIt(rd);if(!it)return 0;const main=!!rd.main,sp=R.sp||1,s=it.s||{};
+ const anyWin=(srPick(s)||[]).some(x=>x.r==='w'),h=srHalfEl(it);
+ let ms=(main?SR_T.mainHold:SR_T.intro)+SR_T.flip+(anyWin?(main?SR_T.mainSettle:SR_T.settle):SR_T.noWin)+srFillMs(s.stars||0,main)+(main?250:150);
+ if(s.ov>=.25)ms+=Math.round(s.ov*4)*220+300+SR_T.ovf;
+ ms+=(window.fxTitleMs?fxTitleMs(s.notes):0)+(main?SR_T.lineMain:SR_T.line)+(h&&h.querySelector('.twarc')?SR_T.arc:0)+SR_T.after;
+ return Math.round(ms*sp)+(main?900:0)+(main?2800:2100)+200}
+/* a segment shown settled at once (srAdvance's finish-it-now, without the taps) */
+function lgRvSettle(){const R=SRV,rd=R.rounds[R.i];if(!rd)return;R.tok++;const v=document.getElementById('srv');if(v)v.classList.remove('dim');
+ srShow(rd);srLand(rd);R.busy=false;if(R.i>=R.rounds.length-1){srBell(true);return srEnd()}R.i++}
 /* the TV's ending has no buttons: put the results and a way back under it */
 function lgRvEnd(){const f=document.getElementById('tw-foot');if(!f||f.querySelector('.sr-btns'))return;
  f.insertAdjacentHTML('beforeend',`<div class="sr-btns"><button class="btn" onclick="event.stopPropagation();showResults()">Full results ▸</button><button class="btn sec" onclick="event.stopPropagation();closeModal();go('home');if(S.crisis)setTimeout(openCrisis,250)">Continue</button></div>`)}
 function lgRvWait(R,k,live){return new Promise(res=>{const seat=tvRvSeat(R.pr,k);
  const need=()=>{const rv=lgRv();return !!(seat&&rv&&rv.k===R.k&&(rv.seats||[]).includes(seat)&&!(rv.go||{})[seat])};
- if(!need())return res();
+ const start=live=>{const rv=lgRv(),ts=rv&&rv.go&&rv.go[seat],now=Date.now();if(!ts){R.t0[k]=now;return}
+  /* seen as it happened: how late taps reach this screen; already on when we got here: from the tap, unless it's long over */
+  if(live){const d=Math.max(-30000,Math.min(30000,now-ts));R.off=R.off==null?d:Math.min(R.off,d);R.t0[k]=now}
+  else{const t=lgRvAt(R,ts);R.t0[k]=now-t>LGRV_LATE?now:t}};
+ if(!need()){start(false);return res()}
  try{if(typeof mcOn==='function')mcOn(k)}catch(e){}
  const t0=Date.now(),el=document.createElement('div');el.className='lgrvw';el.id='lgrvw';el.setAttribute('role','status');el.onclick=e=>e.stopPropagation();
  let told=false;
@@ -324,8 +357,9 @@ function lgRvWait(R,k,live){return new Promise(res=>{const seat=tvRvSeat(R.pr,k)
   if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}
   if(mine&&!told){told=true;if(window.SFX&&SFX.play)try{SFX.play('confirm')}catch(e){}try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}};
  draw();const v=document.getElementById('srv');document.getElementById('lgrvw')?.remove();if(v)v.appendChild(el);
- const done=()=>{clearInterval(iv);el.remove();res()};
- const iv=setInterval(()=>{if(!live()||!need())return done();draw()},300)})}
+ const done=()=>{clearInterval(iv);el.remove();start(true);res()};
+ /* a league update held back while this device was saving lands now (partyCatchUp) */
+ const iv=setInterval(()=>{if(!live()||!need())return done();if(MP_HELD&&!MPX)try{partyCatchUp()}catch(e){}draw()},300)})}
 /* the banner: someone's reveal is waiting (yours, or the league's) and the reveal isn't open on this screen */
 function lgRvBar(){if(!lgRv()||lgRvOn())return '';const n=lgRvNext();if(!n)return '';
  return n===LMP.me?`<div class="mpbar on">🎬 <span><b>Your show is up!</b> Everyone's waiting on your reveal · <a href="#" onclick="lgReveal();return false" style="color:var(--gold2)">Start your reveal</a></span></div>`
@@ -334,7 +368,9 @@ function lgRvBar(){if(!lgRv()||lgRvOn())return '';const n=lgRvNext();if(!n)retur
 .srv.lgrv{cursor:default}
 .lgrvw{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:600px;margin:12px auto 0;padding:12px 14px;background:var(--panel,#16161c);border:2px solid var(--gold,#e8b923)}
 .lgrvw .lgcol{display:flex;flex-direction:column;gap:2px}.lgrvw small{opacity:.75;font-size:12px}
-.lgrvw .btn{width:auto;margin:0;flex:0 0 auto}.lgrvw .mini{flex:0 0 auto}`;document.head.appendChild(c)})();
+.lgrvw .btn{width:auto;margin:0;flex:0 0 auto}.lgrvw .mini{flex:0 0 auto}
+#srv.lgrv .sr-ctl[hidden]{display:none!important}
+@media (max-width:520px){.lgrvw{flex-wrap:wrap;margin-left:8px;margin-right:8px}.lgrvw>span{flex:1 1 100%}.lgrvw .btn{flex:1 1 100%}}`;document.head.appendChild(c)})();
 
 /* ===================== party night on a phone ===================== */
 function partyMyTurn(){const o=S.online||{};if(S.phase==='rookies')return !(o.rk&&o.rk.p);if(S.phase==='draft')return onClock()==='p';if(S.phase==='season')return !(o.booked&&o.booked.p)||partyRvMine();return true}

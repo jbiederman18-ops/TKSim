@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v727';
+const APP_VERSION='v728';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -3525,14 +3525,16 @@ function srChart(it){if(!it||it.qd||!it.ok)return;it.qd=true;const br=it.b.brand
 /* the running score is the fans each show has gained so far tonight */
 function srScore(br){const t=SRV.seen.filter(x=>x.b.brand===br&&x.qd).reduce((a,x)=>a+qhFd(SRV.o,x),0);return qhFmt(t)}
 function srLand(rd){const it=srIt(rd);if(!it)return;srDone(it);srChart(it);rd.landed=true}
-/* v265: the stage's markup on its own, so the party-night TV can play it too (nm = the shows' GM names, tv = no tapping) */
+/* v265: the stage's markup on its own, so the party-night TV can play it too (nm = the shows' GM names, tv = no tapping;
+   tv 'lg' = an online league's reveal on a GM's own screen: it plays itself in step with the league (party.js lgRvRun) but looks
+   like the phone's or the desktop's own reveal, and keys don't move it) */
 function srStageHtml(o,nm,tv){const ks=srKs(o);const all=srRounds(o),slots=all.filter(r=>!r.x);
  /* v651: show by show — each show's segments in order (its last is its main event), the shared dream matches just before the final main event */
  const rounds=[];ks.forEach(k=>slots.forEach(sl=>{const it=sl[k];if(it)rounds.push({[k]:it,k,main:!!(it.me&&it.b.segs.length>1)})}));
  {const xs=all.filter(r=>r.x),at=rounds.length&&rounds[rounds.length-1].main?rounds.length-1:rounds.length;rounds.splice(at,0,...xs)}
  const two=!!o.ratings&&o.blocks.some(b=>b.brand===ks[1]);
- SRV={o,ks,rounds,slots,i:0,tok:0,busy:false,done:false,seen:[],two,nm:nm||null,tv:!!tv,sp:ks.length>2?.7:1,bell:typeof qhHasBell==='function'&&qhHasBell(o,ks),rung:false,auto:!tv&&srAutoOn()};
- return `<div id="srv" class="srv mcard tw${tv?' srtv':''}" ${tv?'':'onclick="srTap(event)"'}>
+ SRV={o,ks,rounds,slots,i:0,tok:0,busy:false,done:false,seen:[],two,nm:nm||null,tv:!!tv,lg:tv==='lg',sp:ks.length>2?.7:1,bell:typeof qhHasBell==='function'&&qhHasBell(o,ks),rung:false,auto:!tv&&srAutoOn()};
+ return `<div id="srv" class="srv mcard tw${tv==='lg'?' lgrv':tv?' srtv':''}" ${tv?'':'onclick="srTap(event)"'}>
  <div class="sr-top"><span class="livebug"><b>On air</b><span>Week ${o.week}</span></span><div class="sr-title">${esc(o.title)}</div></div>
  ${mcHtml(SRV)}
  <div class="twrd" id="tw-rd"></div>
@@ -3606,7 +3608,7 @@ function srEnd(){if(!srCrowdOk())return srFinal(false);const R=SRV;R.busy=false;
  const pr=document.getElementById('tw-pair'),lb=document.getElementById('tw-rd');if(pr)pr.hidden=true;if(lb)lb.innerHTML='<b>The crowds</b>';
  srTabs();srHint('Tap for the winner ▸')}
 function srTap(e){if(e&&e.target&&e.target.closest('button,a,summary,details,.mcp.tap'))return;srAdvance()}
-document.addEventListener('keydown',e=>{if(!srOn()||SRV.done||(e.target&&e.target.closest&&e.target.closest('button,input,textarea,.mcp.tap')))return;if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();srAdvance()}});
+document.addEventListener('keydown',e=>{if(!srOn()||SRV.done||SRV.lg||(e.target&&e.target.closest&&e.target.closest('button,input,textarea,.mcp.tap')))return;if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();srAdvance()}});
 /* who won the night: the most fans gained tonight (the show rating breaks a tie). TV weeks carry it as hourWin; PPVs work it out */
 function srNight(o){if(o.hourWin)return o.hourWin;if(typeof qhNight==='function'){const n=qhNight(o);if(n)return n}const r=o.ratings,ks=srKs(o);if(!r||ks.some(k=>r[k]==null))return null;const m=Math.max(...ks.map(k=>r[k])),w=ks.filter(k=>m-r[k]<1e-9);return w.length===1?w[0]:'tie'}
 /* v597: the season line under the night's result — what tonight did to the season race (the bigger total audience wins it) */
