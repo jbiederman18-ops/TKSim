@@ -385,7 +385,7 @@ const F='body:not(.tv) #srv:not(.srtv):has(.mcwrap.fold)',FG=F+' #tw-foot:has(>.
 const css5=`@media ${MQ}{
  html body:not(.tv) #modal:has(#srv) #srv:not(.srtv):has(.mcwrap.fold){max-width:1780px}
  ${F} .sr-title{display:none}
- ${FW}{max-width:1200px;column-gap:28px}
+ ${FW}{max-width:min(1700px,calc(600px * var(--mcn,2)));column-gap:28px;grid-template-columns:repeat(var(--mcn,2),minmax(0,1fr))}
  ${FW} .mch{padding:20px 12px 14px}
  ${FW} .mclogo{font-size:46px}
  ${FW} .mcsub{font-size:12px;margin-top:6px}

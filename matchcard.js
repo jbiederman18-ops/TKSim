@@ -91,7 +91,7 @@ window.addEventListener('resize',()=>{if(document.getElementById('mc'))mcFit()})
    stage (ppvtheme.js), the TV keeps its own picture, and once the posters fold the screen goes back to the game's own */
 const MC_VARS=['--mc-bg','--mc-bg2','--mc-rule','--mc-a','--mc-b'];
 function mcPaint(p){const m=document.getElementById('modal');if(!m)return;const sh=m.querySelector('.sheet');
- if(!p||!sh||(SRV&&(SRV.tv||SRV.o&&SRV.o.ppv))||!document.getElementById('srv')){m.classList.remove('mcfill');return}
+ if(!p||!sh||(SRV&&(SRV.tv&&!SRV.lg||SRV.o&&SRV.o.ppv))||!document.getElementById('srv')){m.classList.remove('mcfill');return}
  MC_VARS.forEach(v=>sh.style.setProperty(v,p.style.getPropertyValue(v)));m.classList.add('mcfill')}
 /* the poster for this show comes up (the others step aside on a phone); true when it changed */
 function mcOn(k){const el=document.getElementById('mc');if(!el)return false;const p=el.querySelector(`.mcp[data-k="${k}"]`);if(!p||p.classList.contains('on'))return false;
@@ -99,11 +99,11 @@ function mcOn(k){const el=document.getElementById('mc');if(!el)return false;cons
  /* the next show's fans so far are measured against the best total already in */
  const R=SRV;if(R&&k!=='x'){const done=R.ks.filter(x=>x!==k&&R.seen.some(it=>it.b.brand===x));const to=p.querySelector('.mcto');
   if(to&&done.length){const best=done.map(x=>[x,R.seen.filter(it=>it.b.brand===x).reduce((a,it)=>a+qhFd(R.o,it),0)]).sort((a,b)=>b[1]-a[1])[0];to.innerHTML=`To beat: ${esc(mcShowOf(best[0]))} ${qhFmt(best[1])}`}}
- try{if(!R||!R.tv)el.scrollIntoView({block:'nearest'})}catch(e){}return true}
+ try{if(!R||!R.tv||R.lg)el.scrollIntoView({block:'nearest'})}catch(e){}return true}
 function mcShowOf(k){const R=SRV,b=R&&R.o.blocks.find(x=>x.brand===k);return b?mcWho(R.o,b):srNm(k)}
 /* the banner being played is lit; the one before it closes its note */
 function mcCur(h){const el=document.getElementById('mc');if(!el)return;el.querySelectorAll('.mcr.cur').forEach(x=>{if(x!==h)x.classList.remove('cur')});if(!h)return;h.classList.add('cur');
- if(!(SRV&&SRV.tv))try{h.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
+ if(!(SRV&&SRV.tv&&!SRV.lg))try{h.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
 /* a banner face up with everything showing, straight away */
 function mcSettle(it){const h=srHalfEl(it);if(!h)return;h.classList.remove('drum');h.classList.add('up','dn','nt','now');const sv=h.querySelector('.mcst');if(sv&&!sv.querySelector('.twfg'))sv.innerHTML=srStars(it.s.stars,'',it.s.ov)}
 /* after the last main event: each poster folds to a tile (name and fans tonight) — every show's side by side */

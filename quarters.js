@@ -48,7 +48,7 @@ const qhRow=([l,v])=>`<div class="qhwhy"><span>${esc(l)}</span><b class="${v>0?'
 function qhBellHtml(br,who){const o=SRV.o,x=qhBellRows(o,br);
  const head=amt=>`<div class="twh ${br} dn nt qhbell"><div class="twhd"><span class="twl">${esc(who)}</span>${amt}</div>`;
  if(!x||!x.rows.length)return head('')+'<div class="qhwhy muted">Nothing else moved</div></div>';
- const {rows,sum,cv}=x,tv=!!SRV.tv,max=tv?QH_TV_ROWS:QH_ROWS,cut=rows.length>max?max-1:rows.length;
+ const {rows,sum,cv}=x,tv=!!(SRV.tv&&!SRV.lg),max=tv?QH_TV_ROWS:QH_ROWS,cut=rows.length>max?max-1:rows.length;
  const rest=rows.slice(cut),rs=rest.reduce((a,x)=>a+x[1],0);
  const more=!rest.length?'':tv?qhRow([`${rest.length} smaller changes`,rs]):`<details class="qhmore"><summary class="qhwhy"><span>${rest.length} more</span><b class="${rs>0?'good':rs<0?'bad':''}">${qhAmt(rs)}</b></summary>${rest.map(qhRow).join('')}</details>`;
  return head(`<b class="qhbt ${sum>0?'good':sum<0?'bad':''}">${qhAmt(sum)}</b>`)+rows.slice(0,cut).map(qhRow).join('')+more+cv+'</div>'}

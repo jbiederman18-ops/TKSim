@@ -13,6 +13,7 @@
 //      TUTON=1 first-time GMs (the opening and the Coach's tours play), ALERTS=1 the browser offers turn alerts (the prompt after joining),
 //      AS=1 an All Stars league
 //      GMS number of GMs (2–4, default 3), PARTY=0 an ordinary online league with no TV, DESK=1 desktop windows (1440×900) instead of phones.
+//      PHONE=C puts those GMs (C, or e.g. CD) on a phone while the rest follow DESK — e.g. GMS=3 PARTY=0 DESK=1 PHONE=C: two desktops and a phone
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path'), http = require('http');
 const ROOT = process.env.ROOT || path.resolve(__dirname, '../..');
@@ -89,7 +90,7 @@ const st = pg => pg.evaluate(() => S ? { ph: S.phase, wk: S.week, rev: S.online 
 (async () => {
   await new Promise(r => srv.listen(0, '127.0.0.1', r)); PORT = srv.address().port;
   const b = await chromium.launch();
-  const P = {}; for (let i = 0; i < GMS; i++) { const k = 'ABCD'[i]; P[k] = await mkPage(b, k, 'u' + k) }
+  const P = {}; for (let i = 0; i < GMS; i++) { const k = 'ABCD'[i]; P[k] = await mkPage(b, k, 'u' + k, (process.env.PHONE || '').includes(k) ? { width: 390, height: 844 } : null) }
   const A = P.A;
   log(GMS, 'GMs on', DESK ? 'desktops' : 'phones', PARTY ? '· party night' : '· online league (no TV)', '· desk layout', await A.evaluate(() => !!(window.deskOn && deskOn())));
   // host
