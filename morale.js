@@ -21,8 +21,28 @@ const HUM=b=>b==='p'||(ON()&&!!b);
 window.MOR_HUM=HUM;
 
 /* ---------------- reasons ---------------- */
-function mlog(w,d,t,apply){if(!w||!d)return;if(apply!==false)w.mor=clamp(w.mor+d,0,100);const wk=AW();const l=w.mw||(w.mw=[]);const e=l.find(x=>x.w===wk&&x.t===t);if(e)e.d=Math.round((e.d+d)*10)/10;else l.push({w:wk,d:Math.round(d*10)/10,t});w.mw=l.filter(x=>wk-x.w<6).slice(-14)}
+function mlog(w,d,t,apply){if(!w||!d)return;if(apply!==false)w.mor=clamp(w.mor+d,0,100);const wk=AW();const l=w.mw||(w.mw=[]);const e=l.find(x=>x.w===wk&&x.t===t);if(e)e.d=Math.round((e.d+d)*10)/10;else l.push({w:wk,d:Math.round(d*10)/10,t});w.mw=l.filter(x=>wk-x.w<MW_KEEP).slice(-MW_MAX)}
 window.mlog=mlog;
+/* why someone is slumping or fired up: the biggest thing in their log pushing that way, a choice you made (an office
+   answer, a pitch, a promise, a contract) ahead of the week-to-week drift (TV time, wins, losses, friends) unless the drift
+   is bigger. "Raise turned down (3 weeks ago)". With tip set, only a choice that tipped them over: without it they'd be
+   back between MOR_SLUMP and MOR_FIRE, where morale does nothing. */
+const MW_KEEP=8,MW_MAX=24,MW_MIN=3;
+const MW_DRIFT=['On TV','Left off TV','No main events lately','Worn down','Underpaid','Wins','Losses','Lost to someone below them','Main event','Wants the spotlight','Lost in a crowded locker room','Walked out','Word gets around'];
+const mwDrift=t=>MW_DRIFT.includes(t)||/^(Happy for |Upset about how )/.test(t);
+function moodCause(w,sg,tip){const wk=AW(),agg={};(w&&w.mw||[]).forEach(x=>{if(Math.sign(x.d)!==sg)return;const a=agg[x.t]||(agg[x.t]={t:x.t,d:0,lo:x.w,hi:x.w});a.d+=x.d;a.lo=Math.min(a.lo,x.w);a.hi=Math.max(a.hi,x.w)});
+ const l=Object.values(agg).filter(a=>Math.abs(a.d)>=1).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)||b.hi-a.hi);if(!l.length)return null;
+ const ch=l.filter(a=>!mwDrift(a.t)&&Math.abs(a.d)>=MW_MIN);let top;
+ if(tip){const m=w.mor-0;top=ch.find(a=>sg<0?m-a.d>=MOR_SLUMP:m-a.d<=MOR_FIRE);if(!top)return null}
+ else top=ch[0]&&Math.abs(ch[0].d)*2>=Math.abs(l[0].d)?ch[0]:l[0];
+ const ago=n=>n<=0?'this week':n===1?'last week':`${n} weeks ago`;
+ const when=top.lo<top.hi?`over the last ${wk-top.lo+1} weeks`:ago(wk-top.hi);return `${top.t} (${when})`}
+window.moodCause=moodCause;
+/* the one line the reveal prints under a segment: a wrestler a choice of yours tipped into phoning it in or going the
+   extra mile, and the choice. "😒 Swerve Strickland phoned it in — Raise turned down (3 weeks ago)" */
+function moodLine(ws){const l=ws.filter(w=>w&&w.mor!=null&&HUM(w.own)&&(w.mor<MOR_SLUMP||w.mor>MOR_FIRE)).map(w=>({w,v:w.mor<MOR_SLUMP?(MOR_SLUMP-w.mor)*MOR_SLUMP_K:(w.mor-MOR_FIRE)*MOR_FIRE_K}))
+  .sort((a,b)=>b.v-a.v);for(const {w} of l){const lo=w.mor<MOR_SLUMP,c=moodCause(w,lo?-1:1,true);if(c)return `${lo?'😒':'🔥'} ${w.name} ${lo?'phoned it in':'went the extra mile'} — ${c}`}return ''}
+window.moodLine=moodLine;
 function moodTop(w,n){const wk=AW();const agg={};(w.mw||[]).forEach(x=>{if(wk-x.w<=4)agg[x.t]=(agg[x.t]||0)+x.d});return Object.entries(agg).filter(([t,d])=>Math.abs(d)>=1).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,n||4)}
 window.moodTop=moodTop;
 const moodWord=m=>m>=80?['😁','Thrilled']:m>=65?['🙂','Happy']:m>=50?['😐','Restless']:m>=35?['😒','Unhappy']:m>=20?['😠','Angry']:['🤬','Ready to walk'];

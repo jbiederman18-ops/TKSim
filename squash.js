@@ -43,12 +43,12 @@ function sqPrep(m,brand,card){if(!isSq(m)||!m.sides)return;m.winner=0;m.fin='cle
 /* after the match: the winner's push, the loser's cost, and the log that drives diminishing returns */
 function sqAfter(b,m,res,notes){if(!isSq(m)||m.nc)return;const W=S.w[m.sides[0][0]],L=S.w[m.sides[1][0]];if(!W||!L)return;const mine=b==='p'||ON();
  S.sqLog=S.sqLog||{};const k=sqMult(W.id);
- if(sqBackfire(W,L)){W.pop=clamp(W.pop-.75,1,100);W.mom=Math.max(-5,(W.mom||0)-1);L.mor=clamp(L.mor-4,0,100);
+ if(sqBackfire(W,L)){W.pop=clamp(W.pop-.75,1,100);W.mom=Math.max(-5,(W.mom||0)-1);morW(L,-4,'Squashed on TV');
   if(mine)notes.push(`😬 The crowd wasn't having it — ${L.name} is the bigger star, and squashing them made ${W.name} look worse, not better.`)}
  else{const g=sqGain(W,L);if(g>0){W.pop=clamp(W.pop+g*(1-W.pop/110),1,100);W.mom=Math.min(5,(W.mom||0)+1);W.mor=clamp(W.mor+3,0,100)}
   if(mine){if(k>=1)notes.push(`💪 ${W.name} ran right through ${L.name}${L.own?'':' (local talent)'} — a statement win that builds them up.`);
    else if(k>0)notes.push(`💪 Another squash for ${W.name}. It still helps, but the crowd has seen this before.`);
    else notes.push(`🥱 ${W.name}'s squashes have stopped meaning anything — give them a real opponent.`)}}
- if(L.own){const c=sqCost(L);L.pop=clamp(L.pop-c.pop,1,100);L.mor=clamp(L.mor-c.mor,0,100);L.mom=Math.max(-5,(L.mom||0)-1);
+ if(L.own){const c=sqCost(L);L.pop=clamp(L.pop-c.pop,1,100);morW(L,-c.mor,'Squashed on TV');L.mom=Math.max(-5,(L.mom||0)-1);
   if(mine)notes.push(L.pop>=60?`⚰️ That was a burial — ${L.name} looked like a nobody out there, and they know it.`:`📉 ${L.name} took a beating that'll take a while to live down.`)}
  (S.sqLog[W.id]=(S.sqLog[W.id]||[]).filter(w=>AW()-w<SQ_WIN)).push(AW())}
