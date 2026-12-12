@@ -21,6 +21,9 @@ module.exports = async ({ P, st, log, sleep, stats }) => {
       const bt = [...m.querySelectorAll('button:not([disabled])')].filter(b => b.offsetParent && !/ghost/.test(b.className) && !/showResults/.test(b.getAttribute('onclick') || '')); if (bt.length) { bt[0].click(); return true }
       closeModal(); return true }); if (!open) return; await sleep(300) } };
   const gmName = {}; for (const k of names) gmName[k] = await P[k].evaluate(() => S.gm);
+  // each GM wears a different show look, so the reveal's posters show whether every screen paints each show in its own GM's look
+  for (const [i, k] of names.entries()) await P[k].evaluate(i => { const id = Object.keys(BRANDS)[i % 6]; S.online.brand.p = id; return TKO.push(LMP.code, { ['brands.' + LMP.me]: id }) }, i);
+  const lookOf = {}; for (const [i, k] of names.entries()) lookOf[await P[k].evaluate(() => S.online.show.p)] = await P[k].evaluate(i => BRANDS[Object.keys(BRANDS)[i % 6]].pal[2], i);
   for (const k of names) await P[k].evaluate(() => { window.__T = []; const t0 = window.toast; window.toast = toast = function (m) { window.__T.push(String(m).slice(0, 120)); return t0.apply(this, arguments) };
     window.__AIR = 0; hookStep('airShow', 'harness', { before() { window.__AIR++ } }) });
   for (let w = 0; w < WEEKS; w++) {
@@ -46,6 +49,10 @@ module.exports = async ({ P, st, log, sleep, stats }) => {
     for (const k of names) { const s = await P[k].evaluate(() => ({ wk: S.week, ph: S.phase, booked: S.online.booked, air: window.__AIR, pend: MP_PENDING }));
       log(' ', gmName[k], 'week now', s.wk, '· the reveal', resAt[k] ? 'opened ' + (resAt[k] - lockAt[last]) + 'ms after the last lock-in' : 'NEVER opened', '· airShow ran here', s.air, 'times so far');
       if (s.wk <= wk0) fail(gmName[k], 'still on week', s.wk); if (!resAt[k]) { fail(gmName[k], 'never saw the reveal'); log('    on screen:', JSON.stringify(await P[k].evaluate(() => ({ tab, modal: document.getElementById('modal').classList.contains('hidden') ? null : document.getElementById('modal').textContent.replace(/\s+/g, ' ').slice(0, 120), unseen: mpUnseen(), defer: MP_DEFER, held: !!MP_HELD, pend: MP_PENDING, bar: (document.querySelector('.mpbar') || {}).textContent })))) } }
+    // every screen paints each show's poster in the look its own GM picked
+    for (const k of names) { const ps = await P[k].evaluate(() => [...document.querySelectorAll('#srv.lgrv #mc .mcp')].map(p => [p.querySelector('.mch').dataset.nm, p.style.getPropertyValue('--mc-a').trim()]));
+      for (const [nm, a] of ps) if (lookOf[nm] && lookOf[nm] !== a) fail(gmName[k], 'paints', nm, 'in', a, '— its GM picked', lookOf[nm]);
+      if (w === 0) log(' ', gmName[k], 'posters:', ps.map(x => x.join(' ')).join(' · ')) }
     // the reveal, one show at a time
     const seatOf = {}; for (const k of names) seatOf[await P[k].evaluate(() => LMP.me)] = k;
     const seats = await P.A.evaluate(() => (lgRv() || {}).seats || []);

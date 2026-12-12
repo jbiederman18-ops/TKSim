@@ -253,6 +253,8 @@ function lgTwPair(L,pr){const cols=pr.blocks.filter(b=>b.brand!=='x'),ks=cols.ma
  const o={week:L.week,season:L.season,ppv:L.ppv,title:L.ppv?L.title:n>2?'League night':`${showNames()[ks[0]]||nameOf(ks[0])} vs ${showNames()[ks[1]]||nameOf(ks[1])}`,notes:L.notes||[],
   blocks:pr.blocks.map(x=>Object.assign({},x,{brand:f(x.brand)})),ratings:by(k=>pr.ratings[k]),fans:by(k=>(pr.fans||{})[k]),hourWin:pr.hourWin?f(pr.hourWin):null};
  if(n>2){o.ks=LG_KS.slice(0,n);o.col=by(qhColor)}
+ /* each show's own look, read before the rename: brandOf('p') on this screen is this GM's show, not the first column */
+ o.look=by(k=>typeof brandOf==='function'?brandOf(k):null);
  return {o,nm:by(nameOf)}}
 function lgRvSeat(pr,k){const cols=pr.blocks.filter(b=>b.brand!=='x'),i=LG_KS.indexOf(k);return cols[i]?canonKey(cols[i].brand):null}
 const LGRV_NUDGE=20000;

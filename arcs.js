@@ -133,11 +133,11 @@ const ARCS={
   plan:(a,st)=>st==='build'?[{kind:'match',type:'tag',side:[a.a,a.b],n:2},{kind:'match',type:'singles',vs:[a.a,a.b]}]:[{kind:'match',type:'singles',vs:[a.a,a.b]}],
   win:(a,w,q)=>{const B=aW(a.b);const gap=B?Math.max(0,B.ring-w.ring):15;if(B)mor(B,a.sl==='fraud'?-4:6);return {ring:1+gap/30}}},
  gauntlet:{lane:'ring',gets:'In-ring and popularity',i:'🪜',n:'The Road to Dad',need:3,
-  d:'Three opponents, each more popular than the last, then a title match.',build:'A singles match against someone more popular than the last one',payoff:'A title match',
+  d:'Beat three opponents, each more popular than the last, then a title match.',build:'A singles win over someone more popular than the last one',payoff:'A title match',
   pick:A=>Object.values(S.titles||{}).some(t=>t.kind==='singles'&&t.g===A.g&&t.holders.length&&!t.holders.includes(A.id))?{}:null,
-  step:(s,a)=>{if(!sSingles(s)||!s.ids.includes(a.a))return false;const o=aW(sOpps(s,a.a)[0]);if(!o)return false;const lp=a.lp!=null?a.lp:aW(a.a).pop-15;if(o.pop<=lp)return false;a.lp=o.pop;if(sWon(s,a.a))a.wins=(a.wins||0)+1;return true},ok:a=>(a.wins||0)>=1,
+  step:(s,a)=>{if(!sSingles(s)||!s.ids.includes(a.a))return false;const o=aW(sOpps(s,a.a)[0]);if(!o)return false;const lp=a.lp!=null?a.lp:aW(a.a).pop-15;if(o.pop<=lp||!sWon(s,a.a))return false;a.lp=o.pop;a.wins=(a.wins||0)+1;return true},
   pay:(s,a)=>s.kind==='match'&&!!s.title&&s.ids.includes(a.a),
-  plan:(a,st)=>{const A=aW(a.a);if(st==='build'){const lp=a.lp!=null?a.lp:A.pop-15;const left=(a.need||3)-(a.have||0);const room=w=>aRoster([a.a]).filter(x=>x.pop>w.pop).length>=left-1;return [{kind:'match',type:'singles',side:[a.a],n:1,oppF:w=>w.pop>lp&&w.pop<=lp+20&&room(w),win:(a.wins||0)?null:0},{kind:'match',type:'singles',side:[a.a],n:1,oppF:w=>w.pop>lp&&room(w),win:(a.wins||0)?null:0},{kind:'match',type:'singles',side:[a.a],n:1,oppF:w=>w.pop>lp,win:(a.wins||0)?null:0}]}
+  plan:(a,st)=>{const A=aW(a.a);if(st==='build'){const lp=a.lp!=null?a.lp:A.pop-15;const left=(a.need||3)-(a.have||0);const room=w=>aRoster([a.a]).filter(x=>x.pop>w.pop).length>=left-1;return [{kind:'match',type:'singles',side:[a.a],n:1,oppF:w=>w.pop>lp&&w.pop<=lp+20&&room(w),win:0},{kind:'match',type:'singles',side:[a.a],n:1,oppF:w=>w.pop>lp&&room(w),win:0},{kind:'match',type:'singles',side:[a.a],n:1,oppF:w=>w.pop>lp,win:0}]}
    const t=Object.values(S.titles).find(t=>t.kind==='singles'&&t.g===A.g&&t.holders.length===1&&aMine(t.holders[0])&&!aW(t.holders[0]).inj&&t.holders[0]!==a.a);return t?[{kind:'match',type:'singles',vs:[t.holders[0],a.a],title:t.id}]:null},
   win:(a,w,q)=>({ring:1.1,pop:q==='great'?2.5:1})},
  ironman:{lane:'ring',gets:'In-ring, and on a great payoff Iron Body or Workhorse',i:'🔩',n:'Iron Man Run',need:4,
@@ -147,11 +147,11 @@ const ARCS={
   plan:(a,st)=>[{kind:'match',type:'singles',side:[a.a],n:1,main:st==='pay'?1:0}],
   win:(a,w,q)=>{if(q==='great'&&Array.isArray(w.tr)){const t=['iron','work'].find(x=>!w.tr.includes(x)&&TRAITS[x]);if(t&&aGiveTr(w,t))return {ring:1,trait:t}}return {ring:1}}},
  proveit:{lane:'ring',gets:'In-ring, and {G} fans',i:'🥊',n:'Prove It',need:2,bstep:0,
-  d:'Win over the crowd that doesn\'t get {A:them}, then face its favorite.',build:'A 1¾★+ match against a {G} wrestler',payoff:'A match against {B}',
+  d:'Win over the crowd that doesn\'t get {A:them}, then face its favorite.',build:'A 1¾★+ win over a {G} wrestler',payoff:'A match against {B}',
   pick:A=>{const g=aGrpOf(A)[0];if(!g)return null;const l=aRoster([A.id]).filter(w=>aGrpOf(w).some(x=>aClash(g,x)));const B=aBest(l,w=>w.pop);return B?{b:B.id,g:aGrpOf(B).find(x=>aClash(g,x))}:null},
   recast:(A,o)=>{const g=aGrpOf(A)[0];const B=aW(o.b);return B?Object.assign({},o,{g:aGrpOf(B).find(x=>aClash(g,x))||o.g}):o},
-  step:(s,a)=>s.kind==='match'&&s.ids.includes(a.a)&&sOpps(s,a.a).some(id=>aW(id)&&aGrpOf(aW(id)).includes(a.g)),min:1.75,pay:(s,a)=>sVs(s,a.a,a.b),
-  plan:(a,st)=>st==='pay'?[{kind:'match',type:'singles',vs:[a.a,a.b]}]:[{kind:'match',type:'singles',side:[a.a],n:1,oppF:w=>w.id!==a.b&&aGrpOf(w).includes(a.g)}],
+  step:(s,a)=>sWon(s,a.a)&&sOpps(s,a.a).some(id=>aW(id)&&aGrpOf(aW(id)).includes(a.g)),min:1.75,pay:(s,a)=>sVs(s,a.a,a.b),
+  plan:(a,st)=>st==='pay'?[{kind:'match',type:'singles',vs:[a.a,a.b]}]:[{kind:'match',type:'singles',side:[a.a],n:1,oppF:w=>w.id!==a.b&&aGrpOf(w).includes(a.g),win:0}],
   win:(a,w,q)=>({ring:1,grp:a.g})},
  trial:{lane:'ring',gets:'In-ring and popularity',i:'🔥',n:'Trial by Fire',need:2,
   d:'Lose to the best and look good doing it, then get the rematch.',build:'A 3★+ loss to someone 15+ more popular',payoff:'A singles match against someone 15+ more popular',
@@ -567,9 +567,9 @@ const ARC_VARS={
   {vn:'Graduation',payoff:'A tag win with {B} on a PPV',pay:(s,a)=>s.ppv&&sSame(s,a.a,a.b)&&sWon(s,a.a),
    plan:(a,st)=>st==='build'?[{kind:'match',type:'tag',side:[a.a,a.b],n:2},{kind:'match',type:'singles',vs:[a.a,a.b]}]:[{kind:'match',type:'tag',side:[a.a,a.b],n:2,win:0,ppv:1}]}],
  gauntlet:[{vn:'One at a Time'},
-  {vn:'Multi-Person Road',build:'A Triple Threat or Four-Way (at least 1 win along the way)',
-   step:(s,a)=>{if(s.kind!=='match'||!s.ids.includes(a.a)||s.sides.length<3)return false;if(sWon(s,a.a))a.wins=(a.wins||0)+1;return true},
-   plan:(a,st)=>{if(st==='build')return [{kind:'match',type:'triple',side:[a.a],ffa:2,win:(a.wins||0)?null:0}];return ARCS.gauntlet.plan(a,st)}}],
+  {vn:'Multi-Person Road',build:'A Triple Threat or Four-Way win',
+   step:(s,a)=>{if(s.kind!=='match'||!s.ids.includes(a.a)||s.sides.length<3||!sWon(s,a.a))return false;a.wins=(a.wins||0)+1;return true},
+   plan:(a,st)=>{if(st==='build')return [{kind:'match',type:'triple',side:[a.a],ffa:2,win:0}];return ARCS.gauntlet.plan(a,st)}}],
  torch:[{vn:'Clean in the Middle'},
   {vn:'The Endorsement',payoff:'A promo with {B}: the handoff',pay:(s,a)=>sTog(s,a.a,a.b),
    plan:(a,st)=>st==='build'?[{kind:'match',type:'tag',side:[a.a,a.b],n:2}]:[{kind:'promo',type:'rally',a:a.a,b:a.b}]}],
@@ -1395,7 +1395,8 @@ window.arcChoose=function(k){
 /* ---- what to book: a slot filled straight from the arc (the Book it button and the sweep bot) ---- */
 function arcPlan(a){const D=aD(a);if(!D||!D.plan||a.done)return null;try{return D.plan(a,a.stage)}catch(e){return null}}
 window.arcPlan=arcPlan;
-function arcUsed(c){const u=new Set();c.forEach(sl=>{if(!sl||!sl.d)return;if(sl.k==='match')sl.d.sides.flat().forEach(id=>u.add(id));if(sl.k==='promo'){u.add(sl.d.a);if(sl.d.b)u.add(sl.d.b)}});return u}
+/* who's already booked: kind 'match' or 'promo' counts only that kind of segment (talking and wrestling on one show is free) */
+function arcUsed(c,kind){const u=new Set();c.forEach(sl=>{if(!sl||!sl.d)return;if(sl.k==='match'&&kind!=='promo')sl.d.sides.flat().forEach(id=>u.add(id));if(sl.k==='promo'&&kind!=='match'){u.add(sl.d.a);if(sl.d.b)u.add(sl.d.b)}});return u}
 function arcFit(id){const w=aW(id);return !!(w&&!w.inj&&w.own==='p'&&(typeof sta!=='function'||typeof FAT_RISK==='undefined'||sta(w)>=100-FAT_RISK))}
 /* the opponents a good booker would pick: the best projected match among the likeliest names */
 function aCombos(l,n){if(n===1)return l.map(x=>[x]);const out=[];const go=(st,acc)=>{if(acc.length===n){out.push(acc.slice());return}for(let i=st;i<l.length;i++){acc.push(l[i]);go(i+1,acc);acc.pop()}};go(0,[]);return out}
@@ -1404,8 +1405,8 @@ function aPickOpp(core,pool,n,p,sh){const top=pool.slice(0,n===1?14:n===2?8:6);i
 /* fill one open slot with the arc's next segment; returns the slot index or -1 */
 function arcFill(a,c,opt){opt=opt||{};let l=arcPlan(a);{const SL=arcStoryOf(a);if(SL&&SL.payPlan&&a.stage==='pay'){try{const pp=SL.payPlan(a);if(pp)l=pp}catch(e){}}
   if(!l)return -1;if(SL&&SL.stip&&a.stage==='pay'&&STIPS[SL.stip])l=l.map(p=>p.kind==='match'?Object.assign({},p,{stip:SL.stip}):p);
-  if(SL&&SL.vary&&a.stage==='build'){const pool=['street','nodq','falls','sub','tables','lms','iquit','cage','twoof3','ladder'].filter(k=>STIPS[k]&&!STIPS[k].ppv&&!(a.stipU||[]).includes(k));const k=pool[0];if(k){l=l.map(p=>p.kind==='match'&&!p.stip?Object.assign({},p,{stip:k}):p);a.stipU=(a.stipU||[]).concat([k])}}}const used=arcUsed(c);const sh=curShow();
- for(const p of l){if(p.ppv&&!sh.ppv)continue;
+  if(SL&&SL.vary&&a.stage==='build'){const pool=['street','nodq','falls','sub','tables','lms','iquit','cage','twoof3','ladder'].filter(k=>STIPS[k]&&!STIPS[k].ppv&&!(a.stipU||[]).includes(k));const k=pool[0];if(k){l=l.map(p=>p.kind==='match'&&!p.stip?Object.assign({},p,{stip:k}):p);a.stipU=(a.stipU||[]).concat([k])}}}const sh=curShow();
+ for(const p of l){if(p.ppv&&!sh.ppv)continue;const used=arcUsed(c,p.kind==='promo'?'promo':'match');
   if(p.kind==='promo'){const i=c.findIndex(sl=>sl&&sl.k==='promo'&&!sl.d);if(i<0)continue;if([p.a,p.b].some(id=>id&&(used.has(id)||!aW(id)||aW(id).inj||aW(id).own!=='p')))continue;c[i].d={type:PT[p.type]?p.type:p.b?'callout':'openc',a:p.a,b:PT[p.type]&&PT[p.type].b==='no'?null:p.b||null,played:false};return i}
   const ms=c.map((sl,i)=>sl&&sl.k==='match'&&!sl.opt?i:-1).filter(i=>i>=0);const main=ms[ms.length-1];const open=ms.filter(i=>!c[i].d);if(!open.length)continue;
   let i=p.main?(open.includes(main)?main:-1):(open.filter(x=>x!==main)[0]!=null?open.filter(x=>x!==main)[0]:open[0]);if(i<0)continue;
@@ -1429,7 +1430,31 @@ function arcFill(a,c,opt){opt=opt||{};let l=arcPlan(a);{const SL=arcStoryOf(a);i
 const _af1=arcFill;function arcFillAll(a,c,opt){const D=aD(a);if(!D.planAll||a.stage!=='build')return _af1(a,c,opt);const l=arcPlan(a);if(!l)return -1;const keep=c.map(sl=>sl&&sl.d);let first=-1;
  for(let k=0;k<l.length;k++){const one=Object.assign({},a);const sv=D.plan;let r;try{D.plan=()=>[l[k]];r=_af1(a,c,opt)}finally{D.plan=sv}if(r<0){c.forEach((sl,i)=>{if(sl)sl.d=keep[i]});return -1}if(first<0)first=r}return first}
 window.arcFill=arcFillAll;
-window.arcBook=function(id){if(typeof mpLocked==='function'&&mpLocked())return;const a=arcOf(id);if(!a)return;if(a.stage==='pay'&&!arcPayableNow(a))return toast(aPayWhen(a));const i=arcFillAll(a,S.card.p);if(i<0)return toast('No open slot fits it — clear a slot, or book it yourself from the steps.');try{closeModal()}catch(e){}save();render();toast(`📖 Booked: ${aD(a).n} for ${aW(id).name}. Change anything you like.`)};
+/* is the arc's next stop (or its payoff) already on this card? Each segment is tested the way it
+   will be scored once it airs (a copy of the arc, so nothing moves) */
+function arcOnCard(a,c){c=c||(S.card&&S.card.p)||[];const D=aD(a);if(!D)return false;const ms=c.map((sl,i)=>sl&&sl.k==='match'&&!sl.opt?i:-1).filter(i=>i>=0);const main=ms[ms.length-1];
+ return c.some((sl,i)=>{if(!sl||!sl.d)return false;const d=sl.d;
+  try{const seg=sl.k==='promo'?aSegPromo(d):sl.k==='match'?aSegMatch(d,i===main?'me':'mid'):null;if(!seg)return false;
+   if(a.stage==='pay'){const p=arcPre(seg).pay;return !!(p&&p.some(x=>x===a||x&&x.a===a.a))}
+   return !!D.step(seg,JSON.parse(JSON.stringify(a)))}catch(e){return false}})}
+window.arcOnCard=arcOnCard;
+/* a full card makes room: one segment gives way (never a title match, a promised match, a challenge or another arc's
+   segment), or the arc's own people come out of whatever they were booked in */
+function arcRoom(a){const c=S.card.p;const ids=[a.a,a.b,a.c].filter(Boolean);const segIds=sl=>!sl||!sl.d?[]:sl.k==='match'?sl.d.sides.flat():sl.k==='promo'?[sl.d.a,sl.d.b]:[];
+ const others=new Set();arcList().forEach(x=>{if(x!==a&&aMine(x.a)&&!x.done)[x.a,x.b,x.c].forEach(id=>id&&others.add(id))});
+ let due=[];try{due=typeof duePromises==='function'?duePromises():[]}catch(e){}
+ const keep=sl=>sl.k==='chal'||!!(sl.d&&sl.d.title)||segIds(sl).some(id=>others.has(id))||(sl.k==='match'&&due.some(pr=>typeof inMatch==='function'&&inMatch(sl.d,pr.a,pr.b)));
+ const try1=drop=>{const c2=c.map(sl=>Object.assign({},sl,{d:sl.d?JSON.parse(JSON.stringify(sl.d)):sl.d}));drop.forEach(j=>{c2[j].d=null});const i=arcFillAll(a,c2);return i<0?null:{c2,i,drop}};
+ const ms=c.map((sl,j)=>sl&&sl.k==='match'&&!sl.opt?j:-1).filter(j=>j>=0);const main=ms[ms.length-1];
+ const mine=c.map((sl,j)=>sl&&sl.d&&!keep(sl)&&segIds(sl).some(id=>ids.includes(id))?j:-1).filter(j=>j>=0);
+ /* one segment gives way, the earliest first and the main event last; then the arc's own people come out of theirs */
+ const free=c.map((sl,j)=>sl&&sl.d&&!keep(sl)?j:-1).filter(j=>j>=0).sort((x,y)=>(x===main)-(y===main)||x-y);
+ let r;for(const j of free){r=try1([j]);if(r)return r}
+ if(mine.length){r=try1(mine);if(r)return r;for(const j of free)if(!mine.includes(j)){r=try1(mine.concat([j]));if(r)return r}}
+ return null}
+window.arcBook=function(id){if(typeof mpLocked==='function'&&mpLocked())return;const a=arcOf(id);if(!a)return;if(a.stage==='pay'&&!arcPayableNow(a))return toast(aPayWhen(a));let i=arcFillAll(a,S.card.p),bumped=0;
+ if(i<0){const r=arcRoom(a);if(!r)return toast('Nothing on the card can make room for it — clear a slot, or book it yourself from the steps.');r.c2.forEach((sl,j)=>{S.card.p[j].d=sl.d});i=r.i;bumped=r.drop.filter(j=>j!==i).length}
+ try{closeModal()}catch(e){}save();render();toast(`📖 Booked: ${aD(a).n} for ${aW(id).name}${bumped?` (${bumped} segment${bumped>1?'s':''} cleared to make room)`:''}. Change anything you like.`)};
 
 /* ---- the progress display ---- */
 function arcNow(a){const D=aD(a);const o=a;if(a.stage==='pay'){if(arcPayableNow(a))return `Payoff: ${arcWords(o,D.payoff)}`;const e=arcPayWk(a);const pv=aNeedsPPV(D)?aPPVAt(e):'';return `Payoff: ${pv?`${pv}, `:''}week ${aSWk(e)} · ${arcWords(o,D.payoff)}`}
@@ -1486,7 +1511,9 @@ window.arcStrip=function(where){try{if(!S||S.phase!=='season'||(typeof TV!=='und
 window.arcGoalRows=function(){try{if(!S||S.phase!=='season'||(typeof TV!=='undefined'&&TV))return {rows:[],open:0};const l=arcList().filter(a=>aMine(a.a)&&!a.done).sort((x,y)=>x.end-y.end);
  const rows=l.map(a=>{const D=aD(a);const pay=a.stage==='pay';const left=a.end-AW();
   const nx=(pay?'★ Payoff · ':`Stop ${a.have+1}/${a.need} · `)+arcNow(a).replace(/^Payoff: /,'').replace(/Next: /,'');
-  return {i:D.i,t:aName(a.k,a.v),who:aW(a.a).name,sub:nx,on:`arcOpen('${a.a}')`,right:left<1?'Due tonight':`Week ${(S.week||1)+left}`,bad:left<1}});
+  const on=arcOnCard(a);
+  const can=!on&&!D.offShow&&!(aW(a.a)||{}).inj&&!arcBlocked(a)&&(!pay||arcPayableNow(a))&&!!arcPlan(a);
+  return {i:D.i,t:aName(a.k,a.v),who:aW(a.a).name,sub:nx,on:`arcOpen('${a.a}')`,btn:can?['Book it',`arcBook('${a.a}')`]:null,right:on?'✓ On the card':left<1?'Due tonight':`Week ${(S.week||1)+left}`,small:can?(left<1?'Due tonight':`Week ${(S.week||1)+left}`):'',good:on,bad:left<1&&!on}});
  const hd=arcHeld().filter(a=>aMine(a.a));if(hd.length)rows.push({i:'⏸️',t:'On hold',who:'',sub:hd.map(a=>aW(a.a).name).join(', '),on:"go('arcs')",right:''});
  return {rows,open:ARC_SLOTS-l.length}}catch(e){console.warn('arc goals',e);return {rows:[],open:0}}};
 /* the profile's Arcs row */
@@ -1729,7 +1756,7 @@ window.arcOfficeCard=function(){return ''};
 if(typeof attnItems==='function'){hookStep('attnItems','arcs.js',{around(_ai,...args){const out=_ai.apply(this,args);try{if(!S||S.phase!=='season')return out;const c=(S.card&&S.card.p)||[];
  arcList().filter(a=>aMine(a.a)&&!a.done).forEach(a=>{const D=aD(a);const A=aW(a.a);if(A.inj)return;const pay=arcPayableNow(a);if(a.stage==='pay'&&!pay)return;
   const left=a.end-AW()+1;const ids=[a.a,a.b,a.c].filter(Boolean);
-  const on=c.some(sl=>sl&&sl.d&&(sl.k==='match'?sl.d.sides.flat().includes(a.a):sl.k==='promo'&&(sl.d.a===a.a||sl.d.b===a.a)));
+  const on=arcOnCard(a,c);
   out.push({id:'arc'+a.id,g:left<=1?'must':'chance',i:D.i,h:`${A.name} · ${D.n}: ${pay?'the payoff':`step ${a.have+1} of ${a.need}`}`,d:`${pay?arcWords(a,D.payoff):aStopWords(a,D,a.have,v=>` (${v}★+)`)}. ${left<=1?`Last week — miss it and ${aPr(A,"they're")} let down.`:`${left} weeks left.`}`,
    s:D.offShow&&!pay?(on?['w',`On the card: the groundswell needs ${aPr(A,'them')} off it`]:['ok','Kept off the show']):on?['ok','On the card']:[left<=1?'b':'w','Not on the card'],a:on||D.offShow&&!pay?null:['Book it',`arcBook('${a.a}')`,left<=1?1:0],gate:false,who:ids,where:`📖 ${aPr(A,'Their')} arc`,
    chip:i=>{const d=c[i]&&c[i].d;if(!d)return null;const ws=c[i].k==='match'?d.sides.flat():[d.a,d.b];return ws.includes(a.a)?['ok',pay?`${D.n}: the payoff`:`${D.n}: step ${a.have+1}`]:null}})})}catch(e){console.warn('arc checklist',e)}return out}});window.attnItems=attnItems}
