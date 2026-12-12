@@ -658,8 +658,29 @@ function homeCalm(){if(!desk())return;const m=document.querySelector('main.t-hom
  if(C0&&C0.children.length){const h=document.createElement('div');h.className='dkhl';h.textContent='Before you go live';C0.prepend(h)}
  /* the PPV's hype and the calendar: one card */
  const hy=m.querySelector('.hcols .hyps'),sc=m.querySelector('.hcols .seascal');if(hy&&sc&&hy.parentNode===sc.parentNode){hy.after(sc);hy.classList.add('dkj')}
- /* the Wire: three items */
- let k=0;m.querySelectorAll('.news').forEach(n=>{if(k>=3)n.classList.add('dkx');else k++})}
+ /* v737: Backstage this week is only what you can act on. Since last week is news: it leads the Wire */
+ const wk=W.querySelector('.card.wkp'),cards=[...m.querySelectorAll('.hcols .card')];
+ const wire=cards.find(c=>/^the wire/i.test((c.querySelector('.h')||{}).textContent||''));
+ let lead=0;
+ if(wk&&wire){const hs=[...wk.querySelectorAll(':scope>.wkg')];const g=hs.find(h=>/since last week/i.test(h.textContent));
+  if(g){const rows=[];let n=g.nextElementSibling;while(n&&n.matches('.wkr')){rows.push(n);n=n.nextElementSibling}
+   const f=wire.querySelector('.news .muted');const wl=f?f.textContent:`W${Math.max(1,S.week-1)}`;const at=wire.querySelector('.news');
+   rows.forEach(r=>{const t=r.querySelector(':scope>span:last-child');const d=document.createElement('div');d.className='news dknew';d.innerHTML=`<span class="muted">${esc(wl)}</span> ${t?t.innerHTML.replace(/<span class="rdn">New<\/span>/,''):''}`;
+    if(at)wire.insertBefore(d,at);else wire.appendChild(d);r.remove();lead++});g.remove()}}
+ /* a stale feud is a tag on its row in Hottest feuds, not a second line here */
+ const hot=cards.find(c=>/^hottest feuds/i.test((c.querySelector('.h')||{}).textContent||''));
+ if(wk&&hot)wk.querySelectorAll(':scope>.wkr').forEach(r=>{const tx=r.textContent;const mm=tx.match(/^\s*\S*\s*(.+?) vs (.+?) (has gone stale|goes stale in (\d+) weeks?)/);if(!mm)return;
+  const row=[...hot.querySelectorAll('.hfr')].find(h=>{const t=(h.querySelector('.hfn')||h).textContent;return t.includes(mm[1].trim())&&t.includes(mm[2].trim())});if(!row)return;
+  const tag=document.createElement('em');tag.className='dkstale';tag.textContent=mm[4]?`stale in ${mm[4]} wk${mm[4]==='1'?'':'s'}`:'stale';tag.title='Pay it off at a PPV or blow it off on TV';
+  const nm=row.querySelector('.hfn');if(nm)nm.appendChild(tag);r.remove()});
+ /* tournaments have their own card */
+ const tours=cards.some(c=>/^tournaments/i.test((c.querySelector('.h')||{}).textContent||''));
+ if(wk&&tours)wk.querySelectorAll('.wkc>span').forEach(x=>{if(/🏆/.test(x.textContent))x.remove()});
+ if(wk){const c=wk.querySelector('.wkc');if(c&&!c.children.length)c.remove();
+  wk.querySelectorAll(':scope>.wkg').forEach(h=>{const n=h.nextElementSibling;if(!n||!n.matches('.wkr'))h.remove()});
+  const nn=wk.querySelectorAll(':scope>.wkr .rdn').length,b=wk.querySelector('.wkh .rdn');if(b){if(nn)b.textContent=`${nn} new`;else b.remove()}}
+ /* the Wire: three items, more when Since last week leads it */
+ let k=0;const cap=Math.max(3,lead+2);m.querySelectorAll('.news').forEach(n=>{if(k>=cap)n.classList.add('dkx');else k++})}
 hookStep('render','desktop Home: calm',{after(){try{homeCalm()}catch(e){console.error('desk home calm',e)}}});
 /* ---------- Book ---------- */
 const BK='body:not(.tv) main.t-book.dk2';
@@ -732,6 +753,13 @@ const css12=`@media ${MQ}{
  ${BK} .tcs:not(.act) .dkrow .tcvs{font-size:22px}
  body:not(.tv) .dkbr .tkc{position:relative}
  body:not(.tv) .dkbr .dkheat{position:absolute;top:6px;right:6px;z-index:3;padding:2px 6px;background:rgba(10,10,12,.85);box-shadow:inset 0 0 0 1px rgba(255,120,60,.6);font:800 12px/1.1 'Barlow',sans-serif;color:#ffb48a;pointer-events:none}
+ html.lk-hy body:not(.tv) header.top .hud .hudc.dkbank{background:var(--s2);color:var(--text)}
+ html.lk-hy body:not(.tv) header.top .hud .hudc.dkbank b{color:var(--text)}
+ html.lk-hy body:not(.tv) header.top .hud .hudc.dkbank i.hl{color:var(--mut)}
+ html.lk-hy body:not(.tv) header.top .hud .hudc.dkbank em.hnet,html.lk-hy body:not(.tv) header.top .hud .hudc.dkbank em.hnet i.hl{color:var(--mut)}
+ html.lk-hy body:not(.tv) header.top .hud .hudc.dkbank em.hnet.dkneg,html.lk-hy body:not(.tv) header.top .hud .hudc.dkbank em.hnet.dkneg i.hl{color:var(--bad)}
+ html.lk-hy body:not(.tv) header.top .hud .hudc.dkbank em.hnet.dkpos,html.lk-hy body:not(.tv) header.top .hud .hudc.dkbank em.hnet.dkpos i.hl{color:var(--good)}
+ body:not(.tv) main.t-home .hfr .dkstale{margin-left:8px;padding:1px 6px;font:700 10.5px/1.4 'Barlow',sans-serif;font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:#e8b04a;box-shadow:inset 0 0 0 1px rgba(232,176,74,.5)}
  body:not(.tv) .dkgo .dkgl{margin-left:8px;font:600 11px/1 'Barlow',sans-serif;letter-spacing:.02em;text-transform:none;font-style:normal}
 }`;
 const st12=document.createElement('style');st12.id='deskcss12';st12.textContent=css12;document.head.appendChild(st12);
@@ -881,6 +909,12 @@ window.dkFlip=d=>{if(!FL||FI<0)return;const j=FI+d;if(j<0||j>=FL.length)return;F
 document.addEventListener('keydown',e=>{if((e.key!=='ArrowLeft'&&e.key!=='ArrowRight')||typing(e.target)||!desk()||!modalOpen()||!document.querySelector('#modal .dkflip'))return;e.preventDefault();dkFlip(e.key==='ArrowLeft'?-1:1)});
 
 /* 5. hover info — the browser's own tooltip, so it only ever shows for a mouse, after a pause */
+/* v737: the top bar spells it out: fans "188K behind" / "279K ahead" the rival, and the bank with its weekly change in red or green */
+function hudWords(){if(!desk())return;const h=document.querySelector('header.top .hud');if(!h)return;
+ const ld=h.querySelector('em.hlead');if(ld&&!ld.dataset.dkw){const t=ld.textContent.trim(),n=t.replace(/^[▲▼]\s*/,'');if(/^[▲▼]/.test(t))ld.textContent=`${n} ${t[0]==='▲'?'ahead':'behind'}`;ld.dataset.dkw=1}
+ const c=[...h.querySelectorAll('.hudc')].find(x=>x.querySelector('em.hnet'));if(c&&!c.dataset.dkw){c.dataset.dkw=1;c.classList.add('dkbank');
+  const b=c.querySelector(':scope>b');if(b&&!c.querySelector('.dkbl2'))b.insertAdjacentHTML('afterend','<i class="hl dkbl2"> BANK</i>');
+  const e=c.querySelector('em.hnet');const t=e.textContent.trim();e.classList.toggle('dkneg',/^[−-]/.test(t));e.classList.toggle('dkpos',/^\+/.test(t));e.title='Change in a typical TV week'}}
 function tips(root){if(!desk()||!S||!S.w)return;(root||document).querySelectorAll('.tkc[data-tcw]:not([data-dkt])').forEach(c=>{const w=S.w[c.dataset.tcw];if(!w)return;c.setAttribute('data-dkt','');
   const st=c.querySelector('.tkst');if(st)st.title=`Ring ${Math.round(w.ring)} · Mic ${Math.round(w.mic)} · Popularity ${Math.round(w.pop)}`;
   const cc=c.querySelector('.tcc');if(cc&&!cc.title)cc.title=w.inj?`Out ${w.inj} more week${w.inj>1?'s':''}`:`Stamina ${Math.round(sta(w))}${w.own==='p'?` · Morale ${Math.round(w.mor)}`:''}`});
@@ -926,7 +960,7 @@ window.addEventListener('resize',()=>requestAnimationFrame(()=>{try{fitTabs()}ca
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{try{fitTabs()}catch(e){}});
 
 function layout(){if(!desk()){fitTabs();return}const m=mainEl();if(m){try{bookPanes(m)}catch(e){console.warn('dk book',e)}try{bookCalm(m)}catch(e){console.warn('dk book calm',e)}try{bookFirst(m)}catch(e){console.warn('dk book first',e)}try{railHeat()}catch(e){console.warn('dk rail heat',e)}try{rosterTable(m)}catch(e){console.warn('dk roster',e)}try{draftCols(m)}catch(e){}try{draftTable(m)}catch(e){console.warn('dk draft table',e)}}
- try{goBtn()}catch(e){}try{tips()}catch(e){}try{fitTabs()}catch(e){}}
+ try{goBtn()}catch(e){}try{tips()}catch(e){}try{hudWords()}catch(e){}try{fitTabs()}catch(e){}}
 hookStep('render','desktop layout',{after(){layout()}});
 let lq=0;const mo3=new MutationObserver(()=>{if(!lq)lq=requestAnimationFrame(()=>{lq=0;layout()})});
 function watch3(){layout();['app','modal'].forEach(id=>{const n=document.getElementById(id);if(n)mo3.observe(n,{childList:true,subtree:true})})}
