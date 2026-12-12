@@ -38,7 +38,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v737';
+const APP_VERSION='v738';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -842,7 +842,7 @@ function oppOf(seat,week,n,st){if(allIn(st)){const ids=Array.from({length:n},(_,
 function mapObj(o,f){if(!o||typeof o!=='object'||Array.isArray(o))return o;const n={};for(const k in o)n[BK.test(k)?f(k):k]=o[k];return n}
 function remapKeys(st,f){const rv=v=>typeof v==='string'&&BK.test(v)?f(v):v;
  Object.values(st.w||{}).forEach(w=>{if(w.own)w.own=rv(w.own)});Object.values(st.titles||{}).forEach(t=>{if(t.br)t.br=rv(t.br)});
- ['fans','fans0','money','hourWins','card','names','priv','prod','debt','sell','sold','fin','mand','tour','goal','chant','tvdeal','farm','hype','spw','view','mandBag','fgm','fgv','fgd','fgdq','fgl','fb','fbx','fbh','fbm','fbt'].forEach(k=>{if(st[k])st[k]=mapObj(st[k],f)});
+ ['fans','fans0','fpre','money','hourWins','card','names','priv','prod','debt','sell','sold','fin','mand','tour','goal','chant','tvdeal','farm','hype','spw','view','mandBag','fgm','fgv','fgd','fgdq','fgl','fb','fbx','fbh','fbm','fbt'].forEach(k=>{if(st[k])st[k]=mapObj(st[k],f)});
  if(st.history)st.history=st.history.map(h=>mapObj(h,f));
  if(st.news)st.news.forEach(n=>{if(n&&n.by)n.by=rv(n.by)});
  if(st.offers)for(const id in st.offers){const x=st.offers[id];if(x&&x.by)x.by=mapObj(x.by,f)}
@@ -2347,6 +2347,8 @@ function autoPromo(brand,ex){ex=ex||new Set();const pp=aiProgPromo(brand,ex);if(
 function airShow(){if(ON())return mpAirWeek();tourAutoPending();const out=airPair();S.showIdx=0;endWeek(out.notes);if(S.phase==='season')freshCards();S.last=out;save();localBackup();return out}
 /* air one head-to-head matchup (or one GM's bye-week show) */
 function airPair(){
+ /* where each show's fans stood before tonight: the top bar's ▲/▼ is the change since then */
+ S.fpre=Object.assign({},S.fans);
  const show=curShow();const ctx={ppv:show.ppv,allin:show.ppv&&SUPER(S.week),name:show.special?show.special+' '+show.name:show.name,special:!!show.special};const bye=ON()&&!S._view.opp;const grp=allIn();
  if(!bye&&!S.card.ai)S.card.ai=autoBook('ai',show,(S.card.p||[]).filter(sl=>sl.k==='xo'&&sl.d).map(sl=>sl.d.b));
  /* v168: the rival decides on the night whether to cash in a Money in the Bank briefcase */
@@ -2779,8 +2781,8 @@ function brandHtml(ver){return `<div class="brand" aria-label="TKSim"><span clas
 function fanLead(){if(!S||!S.fans)return null;const o=Object.keys(S.fans).filter(k=>k!=='p').map(k=>fanWar(k));return o.length?fanWar('p')-Math.max(...o):null}
 /* a typical TV week's money at the par rating: every line of the Office's "A typical TV week", injury bills included */
 function netWeek(r){try{return weekEst('p',r)-payroll('p')-(typeof medBill==='function'?medBill('p'):0)}catch(e){return 0}}
-function hdr(){const on=S&&(S.phase==='season'||S.phase==='over');return `<header class="top">${brandHtml(1)}<div class="hdr-r">${on?`<div class="hud"><span class="hudc cal" onclick="openCal()" role="button" title="Season calendar">WK <b>${Math.min(S.week,SEASON)}</b><i class="hl">/${SEASON}</i></span>${(()=>{const ld=fanLead(),ev=ld==null||Math.abs(ld)<1000;const lt=ld==null?'':ev?'EVEN':(ld>0?'▲':'▼')+fmtFans(Math.abs(ld));
-  return `<span class="hudc" title="${ld==null?'Fans':`Fans · ${ev?'level with':fmtFans(Math.abs(ld))+(ld>0?' ahead of':' behind')} ${ON()?'the leader':'the rival'} in the season race`}"><b>${fmtFans(S.fans.p)}</b><i class="hl"> FANS</i>${lt?` <em class="hlead ${ev?'ev':ld>0?'up':'dn'}">${lt}</em>`:''}</span>`})()}${(()=>{const n=netWeek();
+function hdr(){const on=S&&(S.phase==='season'||S.phase==='over');return `<header class="top">${brandHtml(1)}<div class="hdr-r">${on?`<div class="hud"><span class="hudc cal" onclick="openCal()" role="button" title="Season calendar">WK <b>${Math.min(S.week,SEASON)}</b><i class="hl">/${SEASON}</i></span>${(()=>{const ld=fanLead(),pre=S.fpre&&S.fpre.p,d=pre==null?null:Math.round(S.fans.p-pre),fl=d==null||Math.abs(d)<500;const lt=d==null?'':fl?'±0':(d>0?'▲':'▼')+fmtFans(Math.abs(d));
+  return `<span class="hudc" title="Fans${d==null?'':` · ${fl?'no change':(d>0?'+':'−')+fmtFans(Math.abs(d))} since last week`}${ld==null?'':` · ${Math.abs(ld)<1000?'level with':fmtFans(Math.abs(ld))+(ld>0?' ahead of':' behind')} ${ON()?'the leader':'the rival'} in the season race`}"><b>${fmtFans(S.fans.p)}</b><i class="hl"> FANS</i>${lt?` <em class="hlead ${fl?'ev':d>0?'up':'dn'}">${lt}</em>`:''}</span>`})()}${(()=>{const n=netWeek();
   return `<span class="hudc" title="Bank · ${n>=0?'+':'−'}${money(Math.abs(n))} in a typical TV week"><b>${money(S.money.p)}</b> <em class="hnet"><i class="hl">${n>=0?'+':'−'}${money(Math.abs(n))}/WK</i></em></span>`})()}</div>`:''}${!S?'<button class="gsw" onclick="openGames()" aria-label="Your games" title="Your games">⇄</button>':`<button class="gsw ${tab==='menu'?'on':''}" onclick="go(tab==='menu'?MENU_BACK:'menu')" aria-label="Game menu" title="Game menu">⚙️</button>`}</div></header>`}
 function navView(){return `<nav class="tabs">${[['home','Home'],['book','Book'],['roster','Roster'],...(typeof arcsView==='function'?[['arcs','Arcs']]:[]),['titles','Titles'],['office','Office']].map(([k,n])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')">${ICON[k]}${n}</button>`).join('')}</nav>`}
 /* iOS can leave the page's layout viewport out of step with the screen (most often after the on-screen keyboard

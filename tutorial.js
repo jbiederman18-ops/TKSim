@@ -23,7 +23,7 @@
      Appending is how stops drift into patch notes.
    • tools/check-tutorial.py fails on history/design phrasing (TUT_BANNED). If it flags a line, rewrite it, don't
      dodge the pattern. */
-const TUT_REV=124;
+const TUT_REV=125;
 const TUT_KEY='tksim_tut';
 const TUT_WORDS=190;  /* longest a stop may be (checked by tools/check-tutorial.py) */
 const TUT_MISS=[];
@@ -34,9 +34,27 @@ const tvMoney=n=>tv('money',()=>money(n),'$'+Math.round(n/1000)+'K');
 const tvCap=()=>tv('draft cap',()=>S.draft.cap,0);
 const tvRival=()=>tv('rival name',()=>ON()?'the other GMs':esc(S.rival),'the rival');
 
+/* the style matchups as a chart, straight from the game's table (traits.js GRP_M); no whitespace between cells so the
+   word count reads the prose, not the grid */
+const TUT_CHEM=[[6,'★★','Dream','top'],[5,'★','Great','up'],[4,'✓','Good','up'],[0,'•','Okay','mid'],[-99,'✕','Clash','dn']];
+function tutChemChart(){return tv('chem chart',()=>{const G=['tech','blood','flip','chaos','beef'],tier=v=>TUT_CHEM.find(t=>v>=t[0]);
+ const head=G.map(g=>`<th title="${esc(FG_S[g])}">${fgLbl(g,'')}</th>`).join('');
+ const rows=G.map(a=>`<tr><th>${fgLbl(a,FG_S[a])}</th>${G.map(b=>{const t=tier(grpPair(a,b));return `<td class="tc-${t[3]}" title="${esc(FG_S[a]+' vs '+FG_S[b]+': '+t[2])}">${t[1]}</td>`}).join('')}</tr>`).join('');
+ const key=TUT_CHEM.map(t=>`<span class="tc-${t[3]}">${t[1]} ${t[2]}</span>`).join(' ');
+ return `<table class="tut-chem"><tr><th></th>${head}</tr>${rows}</table><div class="tut-chemk">${key}</div>`},'<br><br>')}
+
 /* ---------- look (theme tokens, so every Look restyles it) ---------- */
 (function(){const c=document.createElement('style');c.id='tutcss';c.textContent=`
 #tut{position:fixed;inset:0;z-index:40;pointer-events:auto}
+#tut{touch-action:none;overscroll-behavior:contain}
+html:has(#tut),html:has(#tut) body{overflow:hidden}
+#tut .tut-card{touch-action:pan-y;overscroll-behavior:contain}
+#tut .tut-card:has(.tut-chem){max-height:74vh}
+#tut .tut-chem{border-collapse:collapse;margin:10px 0 6px;width:100%;font-size:14px;text-align:center}
+#tut .tut-chem th{font-weight:600;padding:3px 2px;white-space:nowrap}#tut .tut-chem tr>th:first-child{text-align:left;font-size:13px}
+#tut .tut-chem td{padding:5px 2px;border:1px solid var(--line);font-weight:800}
+#tut .tc-top{background:rgba(70,170,90,.42);color:#eafbe9}#tut .tc-up{background:rgba(70,170,90,.2);color:#cfe9cf}#tut .tc-mid{color:var(--mut)}#tut .tc-dn{background:rgba(200,60,50,.4);color:#ffd9d4}
+#tut .tut-chemk{display:flex;flex-wrap:wrap;gap:4px;font-size:12px;margin-bottom:8px}#tut .tut-chemk span{padding:1px 6px;border:1px solid var(--line)}
 #tut.nohole{background:rgba(0,0,0,.72);animation:fadein .2s}
 #tut .tut-hole{position:fixed;display:none;border-radius:4px;box-shadow:0 0 0 2px var(--gold),0 0 22px 2px rgba(216,180,73,.45),0 0 0 200vmax rgba(0,0,0,.72);transition:top .28s ease,left .28s ease,width .28s ease,height .28s ease;pointer-events:none}
 #tut .tut-card{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(440px,calc(100vw - 24px));max-height:46vh;overflow:auto;background:linear-gradient(180deg,var(--st1),var(--st2));box-shadow:inset 0 0 0 1px var(--gold),0 18px 50px rgba(0,0,0,.7);clip-path:var(--cut);padding:14px 16px 12px;color:var(--text);animation:tutin .22s ease}
@@ -75,9 +93,9 @@ const TUT_STEPS=[
 {id:'d.crowds',track:'draft',since:123,sys:['fan groups','fans','draft','casuals','roster makeup'],sel:'main .chips.flfg',t:'Draft every crowd',
   b:()=>{const L=g=>tv('fgLbl',()=>fgLbl(g,FG_S[g]),({tech:'Technical',blood:'Violent',flip:'Flippy',chaos:'Chaotic',beef:'Beefy'})[g]),C=g=>tv('FG_N',()=>fgLbl(g),({cas:'Casuals',tech:'Technical Purists',blood:'Bloodhounds',flip:'Flippy Shit Aficionados',chaos:'Chaos Fiends',beef:'Meatheads'})[g]);
   return `See that symbol on every card? That's the crowd they draw (a few versatile stars draw two): ${L('tech')} wrestlers draw ${C('tech')}, ${L('blood')} draw ${C('blood')}, ${L('flip')} draw ${C('flip')}, ${L('chaos')} draw ${C('chaos')} and ${L('beef')} draw ${C('beef')}.<br><br>These crowds are more loyal, more passionate and worth more money than casual fans, and picky as hell. <b>Give these crowds shit and they'll shit right on you, dingus.</b> Don't give them anything and they'll abandon you like your parents should have. Your roster serves all of them.<br><br>Most of your weekly viewers are <b>${C('cas')}</b>. I already said that, but I know you can’t hold a thought in your brain longer than my dumbass goldfish, and that idiot is dumb even for a goldfish. ${C('cas')} want big names and stories, so weigh popularity and mic skill alongside in-ring talent.<br><br>Tap a symbol to see only that crowd's wrestlers.`}},
-{id:'d.chem',track:'draft',since:123,sys:['chemistry','styles','traits','draft','ratings'],sel:'main .chips.flfg',t:'Styles that click',
+{id:'d.chem',track:'draft',since:125,sys:['chemistry','styles','traits','draft','ratings'],sel:'main .chips.flfg',t:'Styles that click',
   b:()=>{const L=g=>tv('fgLbl',()=>fgLbl(g,FG_S[g]),({tech:'Technical',blood:'Violent',flip:'Flippy',chaos:'Chaotic',beef:'Beefy'})[g]);const T=L('tech'),V=L('blood'),F=L('flip'),Ch=L('chaos'),B=L('beef');
-  return `Two great workers with no chemistry will stink up the joint worse than you are stinking up this room right fucking now. Put on some deodorant, Jesus. How the styles fit is a big chunk of every match's rating.<br><br><b>Dream pairings:</b> ${T} vs ${T} or ${F}, and ${V} vs ${V}, ${Ch} or ${B}. ${F} vs ${F} or ${B}, and ${B} vs ${B}, click too. ${Ch} wrestlers click best with ${V} ones, more than with each other.<br><br><b>${T} clashes with ${Ch} and ${B}</b>, and a clash wrecks a match. A <b>trait</b> from a style that complements both sides bridges part of the gap.<br><br>Attend to the fundamentals, shitbird. Book faces against heels and opponents with history together. Pretend you’ve seen a wrestling match before in your fucking life.`}},
+  return `Two great workers with no chemistry will stink up the joint worse than you are stinking up this room right fucking now. Put on some deodorant, Jesus. How the styles fit is a big chunk of every match's rating.${tutChemChart()}A <b>clash</b> wrecks a match. A <b>trait</b> from a style that complements both sides bridges part of the gap.<br><br>Attend to the fundamentals, shitbird. Book faces against heels and opponents with history together. Pretend you’ve seen a wrestling match before in your fucking life.`}},
 {id:'d.div',track:'draft',since:123,sys:['divisions','titles','alignment'],sel:()=>[...document.querySelectorAll('main .chips')].find(e=>/women/i.test(e.textContent)),t:'Fill your divisions',
  b:()=>`Your show has a <b>world, midcard and tag title</b> for the men and for the women, and only wrestlers in a division fight for its belts. Every show needs something for the women's division too. Draft enough women and tag partners to fill both, or enjoy booking a title with nobody to chase it, dumbass.<br><br>Mix <span class="face">faces</span> and <span class="heel">heels</span>. Face vs heel lifts a match and builds feuds fastest.`},
 {id:'d.pick',track:'draft',since:123,sys:['draft'],sel:'main .card.ttape [onclick^="pDraft"]',t:'Make your pick',
@@ -85,8 +103,8 @@ const TUT_STEPS=[
 
 /* ---- the first week: how you win and the office door. A stop with a `page` waits for the first time that tab is opened
    in a game ---- */
-{id:'s.show',track:'season',since:123,tab:'home',sel:'main .card.showcard',sys:['shows','calendar','goal','fans','fan groups','rival','casuals'],t:'How you win',
- b:()=>`Listen up, dickshit. We are at war. Those absolute geniuses at the other station are smarter than you, they have better stars than you, and they’re objectively far hotter than you. Win over their fans and keep our own to win this thing. The <b>▲ or ▼ beside your fans</b> up top is how far ahead or behind you are. Check it.<br><br>Every crowd judges each segment against <b>3½★</b>. Beat it and that crowd grows. Fall short, or leave a crowd nothing on the card, and it wanders off or switches shows. <b>Casuals</b> tune out a little every week unless big names, titles and hot feuds hook them.<br><br>PPVs swing way more fans, and ${tv('Mania',()=>esc(PPVS[WM_WEEK]),'WrestleMania')} and ${tv('All In',()=>esc(PPVS[ALLIN_WEEK]),'All In')} count double. ${tv('next PPV',()=>{const n=nextPPV();return n?`Next up: <b>${esc(n.n)}</b> in ${n.in} week${n.in===1?'':'s'}. Don't piss it away.`:''},'')}`},
+{id:'s.show',track:'season',since:125,tab:'home',sel:'main .card.showcard',sys:['shows','calendar','goal','fans','fan groups','rival','casuals'],t:'How you win',
+ b:()=>`Listen up, dickshit. We are at war. Those absolute geniuses at the other station are smarter than you, they have better stars than you, and they’re objectively far hotter than you. Win over their fans and keep our own to win this thing. The <b>▲ or ▼ beside your fans</b> up top is how many you gained or lost since last week. Check it.<br><br>Every crowd judges each segment against <b>3½★</b>. Beat it and that crowd grows. Fall short, or leave a crowd nothing on the card, and it wanders off or switches shows. <b>Casuals</b> tune out a little every week unless big names, titles and hot feuds hook them.<br><br>PPVs swing way more fans, and ${tv('Mania',()=>esc(PPVS[WM_WEEK]),'WrestleMania')} and ${tv('All In',()=>esc(PPVS[ALLIN_WEEK]),'All In')} count double. ${tv('next PPV',()=>{const n=nextPPV();return n?`Next up: <b>${esc(n.n)}</b> in ${n.in} week${n.in===1?'':'s'}. Don't piss it away.`:''},'')}`},
 {id:'s.door',track:'season',since:123,tab:'home',sel:`nav.tabs button[onclick="go('home')"]`,sys:['office','inbox','promises','pitches','mandates','morale','contracts'],t:'Your office door',
  b:()=>`Every week starts at your office. Wrestlers with pitches and demands, agents, trade offers, the network: they line up outside, and nothing goes live while anybody's still waiting.<br><br><b>What you agree to is a promise</b>, and it lands on the Book screen's checklist. Keep it and that wrestler goes out hungry and brings in fans. Break it and they sour on you, the whole locker room hears about it, and a broken contract term costs you big. Your word is the only thing you've got back there, and yours is worth jack shit so far.<br><br>In week 1 and after every PPV, the network's exec brings a <b>📺 mandate</b> due by the next PPV. Deliver for a big pile of cash and fans; miss it and you lose ${tv('MAND_MISS',()=>fmtFans(MAND_MISS),'8K')} fans.`},
 {id:'s.attn',track:'season',since:123,tab:'book',page:'book',sel:'main .card.attn',sys:['weekly goals','chants','promises','pitches','contracts','titles','morale','backstage heat','briefing','mandates','inbox','arcs'],t:'Needs your attention',
@@ -213,6 +231,7 @@ function tutPlace(el){const box=document.getElementById('tut');if(!box||!TUT)ret
  const low=el&&el.closest('nav.tabs')&&R(el).top>H/2;if(low)card.classList.remove('at-top','at-side');
  card.style.bottom=low?Math.round(H-R(el).top+16)+'px':''}
 
+['scroll','resize'].forEach(ev=>addEventListener(ev,()=>{if(TUT&&document.getElementById('tut'))tutPlace(tutFind(TUT.steps[TUT.i]))},{passive:true}));
 function tutEnd(done){if(!TUT)return;const T=TUT;TUT=null;tutHide();
  const st=T.steps[T.i];if(st&&st.after)try{st.after()}catch(e){}
  if(T.track==='reveal'){if(T.done)T.done();return}
