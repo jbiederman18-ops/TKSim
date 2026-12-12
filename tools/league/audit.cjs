@@ -33,6 +33,9 @@ module.exports = async (h) => {
       out.srvTop = Object.keys(srv);
       // 3. my numbers vs the league copy under my seat
       const me = LMP.me, mine = canonState();
+      /* the recently used X Redditino posts wait on the phone for this GM's next save: compare the rest, and check the phone never loses them */
+      const noSeen = x => { x = Object.assign({}, x); delete x.xrSeen; delete x.faxSeen; return x }; mine.priv = Object.assign({}, mine.priv, { [me]: noSeen((mine.priv || {})[me]) }); srv.priv = Object.assign({}, srv.priv, { [me]: noSeen((srv.priv || {})[me]) });
+      try { const kept = JSON.parse(localStorage.getItem('tksim_xrseen_' + LMP.code + '_' + me) || 'null'); if (kept) ['xrSeen', 'faxSeen'].forEach(f => { const miss = (kept[f] || []).filter(x => !(S[f] || []).includes(x)); if (miss.length) out.own.push(f + ': ' + miss.length + ' posts this phone used are gone') }); out.seenN = (S.xrSeen || []).length } catch (e) { }
       for (const f of ['money', 'fans', 'card', 'prod', 'names', 'debt', 'sell', 'hype', 'goal', 'chant', 'tvdeal', 'fb', 'bgG', 'adv', 'bgcc', 'priv'])
         if (JSON.stringify((mine[f] || {})[me]) !== JSON.stringify((srv[f] || {})[me])) out.own.push(f + (f === 'priv' ? ' [' + Object.keys(Object.assign({}, (mine.priv || {})[me], (srv.priv || {})[me])).filter(x => JSON.stringify(((mine.priv || {})[me] || {})[x]) !== JSON.stringify(((srv.priv || {})[me] || {})[x])).map(x => x + ' phone ' + String(JSON.stringify(((mine.priv || {})[me] || {})[x])).slice(0, 60) + ' · league ' + String(JSON.stringify(((srv.priv || {})[me] || {})[x])).slice(0, 60)).join(' | ') + ']' : '') + ': phone ' + String(JSON.stringify((mine[f] || {})[me])).slice(0, 80) + ' · league ' + String(JSON.stringify((srv[f] || {})[me])).slice(0, 80));
       const myW = Object.values(S.w).filter(w => w.own === 'p').map(w => w.id).sort(), srvW = Object.values(srv.w).filter(w => w.own === me).map(w => w.id).sort();
@@ -45,7 +48,7 @@ module.exports = async (h) => {
       return out });
     log('--- audit', when);
     for (const k of names) { const x = R[k];
-      log(' ', x.gm, '(' + x.me + ')', 'round trip', x.rt.length ? x.rt.length + ' differences' : '✓', '· own numbers vs league', x.own.length ? x.own.length + ' differences' : '✓', '· private plans', x.priv.length ? x.priv.length + ' strays' : '✓');
+      log(' ', x.gm, '(' + x.me + ')', 'round trip', x.rt.length ? x.rt.length + ' differences' : '✓', '· own numbers vs league', x.own.length ? x.own.length + ' differences' : '✓', '· seen posts', x.seenN, '· private plans', x.priv.length ? x.priv.length + ' strays' : '✓');
       x.rt.slice(0, 12).forEach(d => fail(x.gm, 'round trip:', d)); x.own.forEach(d => fail(x.gm, 'vs league:', d)); x.priv.forEach(d => fail(x.gm, 'private plan names another GM\'s wrestler:', d)) }
     const sk = R[names[0]].srvKeys; log('  league copy:', sk.length ? sk.length + ' entries under a phone-only label' : 'no phone-only labels ✓'); sk.slice(0, 25).forEach(d => fail('league copy holds', d));
     // 4. every phone agrees on the shared world (private parts aside)

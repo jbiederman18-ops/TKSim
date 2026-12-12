@@ -728,8 +728,17 @@ function xrFeed(o,br,own){const r=o&&o.fb&&o.fb[br];if(!r||!r.before||!r.after)r
  if(r[k])return r[k];
  const lk=xrLocKey(o,br,own);
  if(lk){if(XR_LOC[lk])return XR_LOC[lk];try{const v=JSON.parse(localStorage.getItem(lk)||'null');if(v)return XR_LOC[lk]=v}catch(e){}
-  try{const v=XR_LOC[lk]=xrBuild(o,br,own);xrLocPut(lk,v);if(typeof saveLocal==='function')saveLocal();return v}catch(e){console.warn('xr feed',e);return null}}
+  try{const v=XR_LOC[lk]=xrBuild(o,br,own);xrLocPut(lk,v);xrSeenKeep();if(typeof saveLocal==='function')saveLocal();return v}catch(e){console.warn('xr feed',e);return null}}
  try{r[k]=xrBuild(o,br,own);if(typeof save==='function')save()}catch(e){console.warn('xr feed',e);return null}return r[k]}
+/* In a league the timeline is built on each phone without a league save (every phone writing during the reveal collided), so the
+   recently used posts only reach the league with this GM's next save — and a league update from another GM in between replaced
+   them with the older copy. This phone keeps its own copy and folds it back in whenever a league update loads. */
+function xrSeenLk(){return typeof LMP!=='undefined'&&LMP&&LMP.code?'tksim_xrseen_'+LMP.code+'_'+LMP.me:null}
+function xrSeenKeep(){const k=xrSeenLk();if(!k||!S)return;try{localStorage.setItem(k,JSON.stringify({xrSeen:S.xrSeen||[],faxSeen:S.faxSeen||[]}))}catch(e){}}
+function xrSeenFold(){const k=xrSeenLk();if(!k||!S||typeof ON!=='function'||!ON())return;let loc=null;try{loc=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}if(!loc)return;
+ ['xrSeen','faxSeen'].forEach(f=>{const l=Array.isArray(loc[f])?loc[f]:[];if(!l.length)return;const g=Array.isArray(S[f])?S[f]:[];
+  const m=g.filter(x=>!l.includes(x)).concat(l);S[f]=m.slice(-XR_SEEN_MAX)})}
+hookStep('mpLoad','xrfeed.js',{after(){try{xrSeenFold()}catch(e){console.warn('xr seen',e)}}});
 function xrPostHtml(p,i){if(p.c)return xrCallHtml(p,i);return `<div class="xrq" style="--fgc:${FG_C[p.g]}"><div class="xrqh">${fgIc(p.g)}<span class="xrqn">${esc(p.h)}</span><span class="xrqg">${esc(FG_N[p.g])}</span><em>${p.t||''}</em></div><div class="xrqt">${esc(p.x)}</div>${p.m?`<div class="xrqm"><span>♥ <b>${p.m[0]}</b></span><span>↻ <b>${p.m[1]}</b></span></div>`:''}</div>`}
 /* how X Redditino looks reading tonight's timeline: always from your side, so a rival's big night is bad news */
 const XR_MOOD={big:'hype',good:'win',mixed:'meh',bad:'mad',awful:'panic',rbig:'mad',rmixed:'meh',rbad:'win'};
