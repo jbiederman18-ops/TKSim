@@ -547,7 +547,6 @@ function decorate(){if(!bookOn())return;sync();const app=document.getElementById
  c.forEach((sl,i)=>{if(!shown(sl))return;const el=rord.querySelector(`[data-dp="slot:${i}"]`);if(!el)return;const t=document.createElement('template');t.innerHTML=slotHtml(i).trim();el.replaceWith(t.content.firstChild)});
  rord.classList.add('tcrord');if(lk)rord.classList.add('tclock');
  const hd=rord.previousElementSibling;if(hd&&/running order/i.test(hd.textContent))hd.innerHTML=`<div class="h small" style="margin:0">Tonight's card</div><span class="row" style="gap:6px"><button class="mini" onclick="reorderOpen()">Running order</button></span>`;
- if(typeof fbCoverHtml==='function'){try{const old=rord.parentNode.querySelector(':scope>.crcov');const t=document.createElement('template');t.innerHTML=fbCoverHtml(c).trim();if(old)old.replaceWith(t.content.firstChild);else rord.before(t.content.firstChild)}catch(e){console.warn('crowd cover',e)}}
  if(!lk&&TC.act!=null){const main=app.querySelector('main');const old=main.querySelector('#tcdock');
   /* v620: a redraw that isn't a new slot, tab or filter (on party night: another GM saving) keeps the sheet where you'd scrolled it — it used to jump back to the top */
   const ob=(old&&old.querySelector('#tcsb'))||TC.sbOld,key=TC.act+'|'+TC.mode+'|'+(TC.tg?JSON.stringify(TC.tg):'')+'|'+(TC.rep||''),keepT=ob&&!TC.dealt&&TC.sbKey===key?(ob.isConnected?ob.scrollTop:TC.sbTop):null;TC.sbKey=key;TC.sbOld=null;
@@ -848,7 +847,7 @@ if(typeof go==='function'){hookStep('go','cards.js',{before(ctx,t){if(t==='book'
 /* the Book screen's order above the card: the checklist (with the belts to crown under it), then Tonight's card, then
    Suggest the rest right above the slots. A computer re-lays these out in its own columns (desk.js). */
 function attnDown(){if(!S||S.phase!=='season'||typeof tab==='undefined'||tab!=='book')return;const m=document.querySelector('#app main');if(!m)return;
- const rd=m.querySelector(':scope>.rord');if(!rd)return;let hd=rd.previousElementSibling;while(hd&&hd.matches('.crcov,.bkacts'))hd=hd.previousElementSibling;
+ const rd=m.querySelector(':scope>.rord');if(!rd)return;let hd=rd.previousElementSibling;while(hd&&hd.matches('.bkacts'))hd=hd.previousElementSibling;
  const a=m.querySelector(':scope>.card.attn');if(a&&hd&&hd.parentElement===m){m.insertBefore(a,hd);const cw=[...m.querySelectorAll(':scope>.card.warn')].find(w=>/crown/i.test(w.textContent));if(cw)a.after(cw)}
  const ac=m.querySelector(':scope>.row.bkacts');if(ac&&rd.previousElementSibling!==ac)m.insertBefore(ac,rd)}
 /* Home (v280): tonight's headliners fanned out on the poster, and the hottest wrestlers as a row of cards */
