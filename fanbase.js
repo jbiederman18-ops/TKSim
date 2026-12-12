@@ -545,16 +545,12 @@ function fbPromoGroupsHtml(p){const l=fbPromoGroups(p);return l.length?`<span cl
    it by FB_FED×FB_PER ≈ .6%, so that's the line; casuals keep FB_CAS_LIT */
 const FB_HC_LIT=.5;
 function fbCover(c){const lv=(v,lit)=>v==null?0:v>=lit?2:v>=0?1:0;const hc=fbHcHook(c)||{};const out={cas:lv(fbCasHook(c),FB_CAS_LIT)};FB_HC.forEach(g=>out[g]=lv(hc[g],FB_HC_LIT));return out}
-const FB_CW=['losing them: no real match of their own yet','holding steady','growing: a real match of their own'],FB_CWC=['not enough to hold them','just enough to hold them','hooked: stars, titles, spectacle or a story'];
-function fbCoverHtml(c){const v=fbCover(c);const W=FB_CW,WC=FB_CWC;const wd=g=>(g==='cas'?WC:W)[v[g]];
- return `<div class="crcov" role="button" tabindex="0" title="What the crowd symbols mean" onclick="fbCoverHelp()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();fbCoverHelp()}"><span class="crcl">Crowds served <b class="crq">ⓘ</b></span>${FB_G.map(g=>{const tr=typeof fbTrend==='function'?fbTrend(g):{n:0};const dn=tr.n<=-FB_TR_RUN;const tw=dn?` · down ${-tr.n} shows in a row`:'';return `<span class="crc l${v[g]} fg-${g}" title="${FG_N[g]}: ${wd(g)}${tw}" aria-label="${FG_N[g]}: ${wd(g)}${tw}">${fgIc(g)}${dn?`<b class="crtr">▼${-tr.n}</b>`:''}</span>`}).join('')}</div>`}
-/* tap the Crowds served row: what each symbol is and where it stands tonight */
-function fbCoverHelp(){const c=S.card&&S.card.p||[];const v=fbCover(c);const st=['Dim','Half-lit','Lit'];
- const rows=FB_G.map(g=>`<div class="row" style="gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)"><span class="crc l${v[g]} fg-${g}" style="flex:none;width:40px">${fgIc(g)}</span><span style="min-width:0"><b>${FG_N[g]}</b> <span class="muted tiny">· ${st[v[g]]}</span><br><span class="tiny muted">${(g==='cas'?FB_CWC:FB_CW)[v[g]]}</span>${(()=>{const tr=fbTrend(g);if(!tr.h.length)return '';return `<br><span class="tiny crsp">Last ${tr.h.length===1?'show':tr.h.length+' shows'}: ${fbTrSpark(tr.h)}</span>${tr.n<=-FB_TR_RUN?`<br><span class="tiny bad">Down ${-tr.n} shows in a row.</span> <span class="tiny">${v[g]===2?'Tonight\'s card should turn it around.':'They want '+esc(fbWant(g))+'.'}</span>`:''}`})()}</span></div>`).join('');
- openModal(`<div class="h mhd">Crowds served</div><p>Your fans are ${FB_G.length} crowds. Each symbol shows how tonight's card treats one of them, if every match lands where that crowd expects: <b>lit</b> means it should grow, <b>half-lit</b> means it should hold, <b>dim</b> means it's slipping.</p><div class="crcov crhelp">${rows}</div><p class="tiny muted">Hardcore crowds need a real match of their own. Casuals follow the card as a whole: big stars, titles, spectacle and hot feuds. The same symbols on a wrestler card show which crowds that wrestler draws.</p><button class="btn ghost" onclick="closeModal()">Close</button>`)}
+/* v728: Your crowds — each crowd's last few shows and, for one that keeps slipping, what it wants (opened from Needs your attention) */
+function fbCoverHelp(){const rows=FB_G.map(g=>{const tr=fbTrend(g);return `<div class="row" style="gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)"><span class="crseg fg-${g}" style="flex:none;width:28px;justify-content:center">${fgIc(g)}</span><span style="min-width:0"><b>${FG_N[g]}</b>${tr.h.length?`<br><span class="tiny crsp">Last ${tr.h.length===1?'show':tr.h.length+' shows'}: ${fbTrSpark(tr.h)}</span>`:''}${tr.n<=-FB_TR_RUN?`<br><span class="tiny bad">Down ${-tr.n} shows in a row.</span> <span class="tiny">They want ${esc(fbWant(g))}.</span>`:''}</span></div>`}).join('');
+ openModal(`<div class="h mhd">Your crowds</div><p>Your fans are ${FB_G.length} crowds. Hardcore crowds need a real match of their own every show. Casuals follow the card as a whole: big stars, titles, spectacle and hot feuds.</p><div>${rows}</div><button class="btn ghost" onclick="closeModal()">Close</button>`)}
 window.fbCoverHelp=fbCoverHelp;
 function fbGroupsHtml(m){const l=fbMatchGroups(m);return l.length?`<span class="crseg">${l.map(g=>`<i class="fg-${g}" title="${FG_N[g]}">${fgIc(g)}</i>`).join('')}</span>`:''}
-Object.assign(window,{fbCover,fbCoverHtml,fbGroupsHtml,fbMatchGroups,fbPromoGroupsHtml});
+Object.assign(window,{fbCover,fbGroupsHtml,fbMatchGroups,fbPromoGroupsHtml});
 /* v500: a crowd's verdict says what happened to them, with one reason that names the cause and one thing to try next time.
    Explanations only: none of this changes how fans are scored. */
 const FB_VD={'Loved it':'good','Hooked':'good','Wanted more':'warn','Watching':'warn','Let down':'bad','Ignored':'bad','Tuned out':'bad'};
@@ -935,16 +931,6 @@ Object.assign(window,{fbSync,fbSyncAll,fbSeg,fbPromo,fbCalc,fbApply,fbResultsCar
 .srcr{display:grid;grid-template-columns:7.4em 1fr auto;gap:8px;align-items:baseline;padding:4px 0;border-top:1px solid rgba(255,255,255,.06)}
 .srcr:first-of-type{border-top:0}.srcr .fgw{font-size:12.5px}.srcr b{font:800 italic 14px/1.1 'BC',sans-serif;text-transform:uppercase}.srcr b.warn{color:var(--gold)}
 .srcr em{font:700 13px 'BC',sans-serif;font-style:normal;white-space:nowrap}
-.crcov{display:grid;grid-template-columns:auto repeat(6,1fr);align-items:center;gap:6px;margin:2px 0 10px}.crcov .crcl{font:800 italic 11px/1.05 'BC',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-right:4px;max-width:5.5em}
-.crcov .crc{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:40px;background:#111114;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:background .25s,box-shadow .25s,color .25s}
-.crcov .crc .fgi{display:block;width:18px;height:18px;margin:0;transition:filter .25s,opacity .25s}
-.crcov .crc::after{content:'';display:block;width:16px;height:3px;background:linear-gradient(90deg,var(--lt1,rgba(255,255,255,.14)) 0 7px,transparent 7px 9px,var(--lt2,rgba(255,255,255,.14)) 9px)}
-.crcov[role=button]{cursor:pointer}.crcov .crcl .crq{font:inherit;font-style:normal;opacity:.8}
-.crcov.crhelp{display:block;margin:6px 0}.crcov.crhelp .crc{height:36px}
-.crcov .crc.l0{color:rgba(255,255,255,.3)}.crcov .crc.l0 .fgi{opacity:.55}
-.crcov .crc.l1{background:color-mix(in srgb,currentColor 9%,#111114);box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 45%,transparent);--lt1:currentColor}.crcov .crc.l1 .fgi{opacity:.85}
-.crcov .crc.l2{background:color-mix(in srgb,currentColor 24%,#111114);box-shadow:inset 0 0 0 2px currentColor,0 0 12px color-mix(in srgb,currentColor 45%,transparent);--lt1:currentColor;--lt2:currentColor}.crcov .crc.l2 .fgi{filter:drop-shadow(0 0 4px currentColor)}
-.crcov .crc .crtr{position:absolute;top:1px;right:2px;font:800 10px/1 'BC',sans-serif;color:#e0574f;letter-spacing:0}
 .crsp b{font:700 11.5px 'BC',sans-serif;margin-right:2px}
 .fbres .fbr small.bad{color:var(--bad);font-weight:700}.fbres .fbr small.good{color:var(--good);font-weight:700}
 .tell.fmeet{color:var(--gold2);background:rgba(216,180,73,.12);box-shadow:inset 0 0 0 1px rgba(216,180,73,.45)}
