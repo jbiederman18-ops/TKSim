@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v728';
+const APP_VERSION='v729';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -104,7 +104,7 @@ function finFits(o,m){const n=finNeeds(o);if(!n||!m)return true;const k=stipKey(
 const MT={singles:{n:'Singles',sides:2,per:1},open:{n:'Open Challenge',sides:2,per:1},tag:{n:'Tag Team',sides:2,per:2},trios:{n:'Trios',sides:2,per:3},triple:{n:'Triple Threat',sides:3,per:1},four:{n:'Fatal 4-Way',sides:4,per:1},eight:{n:'8-Man Tag',sides:2,per:4},gauntlet:{n:'Casino Gauntlet',sides:6,per:1},rumble:{n:'Royal Rumble',sides:10,per:1,sp:1},mitb:{n:'Money in the Bank',sides:6,per:1,sp:1},squash:{n:'Squash',sides:2,per:1}};
 /* ---- economy: production upgrades, stipulation costs and PPV venue bills (all in $K) ---- */
 const PROD={std:{n:'Standard',tv:0,ppv:0,b:0,d:'The usual show. No extra cost.'},plus:{n:'Pyro & video',tv:30,ppv:75,b:.1,cas:1.2,d:'Pyro, entrance videos and hype packages. Draws Casuals and lifts the show rating a little.'},max:{n:'Full spectacle',tv:75,ppv:180,b:.2,cas:2.2,d:'Everything: pyro, LED stage, live band, celebrity cameos. Draws the most Casuals — but it can\'t save a bad card.'}};
-/* v720: production is spectacle, and spectacle draws Casuals: PROD[k].cas is added to the Casuals' pull every show (fbCalc, fbCasHook) */
+/* v720: production is spectacle, and spectacle draws Casuals: PROD[k].cas is added to the Casuals' pull every show (fbCalc) */
 function prodCas(b,sh){try{const k=prodOf(b,sh||curShow());return (PROD[k]&&PROD[k].cas)||0}catch(e){return 0}}
 /* how the rival GM plays at each difficulty: segment edge, draft judgement, run-ins, spending and scouting */
 const AIQ={easy:{adj:-.15,smart:0,noise:20,ri:.2,prod:1.6,fa:.9,scout:.06,stip:.6,tier:'any'},normal:{adj:0,smart:.5,noise:10,ri:.35,prod:1,fa:1,scout:.1,stip:1,tier:'any'},hard:{adj:0,smart:1,noise:4,ri:.5,prod:.7,fa:1.12,scout:.14,stip:1.3,tier:'top'}};
