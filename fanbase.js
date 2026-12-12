@@ -918,7 +918,7 @@ Object.assign(window,{fbSync,fbSyncAll,fbSeg,fbPromo,fbCalc,fbApply,fbResultsCar
 .tkc .tcfg{display:flex;flex-wrap:wrap;gap:2px 3px;margin-bottom:calc(var(--w)*.035);font-size:calc(var(--w)*.088);text-shadow:none}.tkc .tcfg b{display:none}
 .tkc .tcfg i{display:flex;align-items:center;justify-content:center;width:calc(var(--w)*.2);height:calc(var(--w)*.2);min-width:13px;min-height:13px;background:#000;box-shadow:inset 0 0 0 1px #4a4128}.tkc .tcfg .fgi{width:72%;height:72%;margin:0;stroke-width:2.5}
 .fbres .fbr{display:grid;grid-template-columns:7.2em 1fr;gap:0 10px;align-items:baseline;padding:6px 0;border-top:1px solid rgba(255,255,255,.06)}
-.fbres .fbr:first-of-type{border-top:0}.fbres .fbr .fgw{font-size:13px}
+.fbres .fbr:first-of-type{border-top:0}.fbres .fbr .fgw{font-size:13px;white-space:normal;min-width:0;line-height:1.1}@media (max-width:1099px){.fbres .fbr .fgw{grid-row:span 2}}/* a long crowd name (Flippy Shit Aficionados) wraps in its column instead of running into the numbers, beside the line under them */
 .fbres .fbr small{grid-column:2;color:var(--muted,#9a958c);font-size:12.5px}
 .fbres .fbn{font-size:14px}.fbres .fbn b{font-weight:700}
 .xred{border-left:3px solid var(--gold)}.xred .xrh{display:flex;gap:8px;align-items:baseline}.xred .xrh b{font:900 italic 17px/1 'BC',sans-serif;text-transform:uppercase}.xred .xrh span{color:var(--gold);font:700 12px 'BC',sans-serif;letter-spacing:.08em;text-transform:uppercase}
