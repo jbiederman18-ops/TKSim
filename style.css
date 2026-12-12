@@ -603,6 +603,20 @@ body.dragging,body.dragging *{cursor:grabbing!important;-webkit-user-select:none
 .dhead .dk{font:700 13px 'BC','Barlow Condensed',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--gold2)}
 .dround{font:900 italic 60px/.95 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;margin:8px 0}
 .rticks{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin-bottom:8px}
+/* the draft order strip: one tile per GM for this round — picked, on the clock (with the timer), up next */
+.dorder{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:4px 0 2px}
+.do{display:flex;flex-direction:column;gap:2px;min-width:0;padding:8px 10px;background:rgba(0,0,0,.35);border-top:3px solid #2c2e36}
+.do .dol{font:700 11px/1.1 'BC','Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#9a958c}
+.do b{font:900 italic 22px/1 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.do small{font-size:12px;line-height:1.25;color:#b9b4aa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.do.done{opacity:.6}.do.done small{color:var(--good)}
+.do.now{background:#3a1512;border-top-color:var(--red)}.do.now .dol{color:#ff8a7f}
+.do.now.me{background:#3a3110;border-top-color:var(--gold)}.do.now.me .dol,.do.now.me b{color:var(--gold)}
+.do.next{border-top-color:#6d6860}.do.next.me .dol{color:var(--gold2)}
+.do.me:not(.now) b{color:var(--gold2)}
+.dclock{font-variant-numeric:tabular-nums;font-weight:700;color:#fff}
+.dhead.mine{box-shadow:inset 0 4px 0 var(--gold)}
+@media (max-width:600px){.dorder{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}.do{padding:6px 8px}.do b{font-size:18px}}
 .card.ttape{overflow:hidden;min-height:236px;padding:16px}
 .tt-bg{position:absolute;right:-4px;top:-26px;font:900 italic 190px/1 'BC','Barlow Condensed',sans-serif;color:rgba(246,221,142,.08);pointer-events:none}
 .tt-pic{position:absolute;right:14px;top:16px;width:92px;height:122px;overflow:hidden;background:#0b0b0e;cursor:pointer}

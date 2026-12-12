@@ -52,6 +52,10 @@ function dcStrip(b,cls,opt){opt=opt||{};const own=ownList(b),c=dcCounts(b),sh=dc
 function dcPin(capHtml){return `<div class="dpin">${dcStrip('p','',{need:true})}${capHtml||''}</div>`}
 function dcPinTop(){const h=document.querySelector('header.top');if(h)document.documentElement.style.setProperty('--toph',h.offsetHeight+'px');const p=document.querySelector('.dpin');if(p)document.documentElement.style.setProperty('--dpinh',p.offsetHeight+'px')}
 if(typeof render==='function')hookStep('render','draftcrowd.js: pin height',{after(){try{if(S&&S.phase==='draft')dcPinTop()}catch(e){}}});
+/* the browser tab says when it's your pick in a league, so a GM in another tab or window sees it */
+let dcTitle0=null;
+function dcTabTitle(){if(dcTitle0==null)dcTitle0=document.title;let t=dcTitle0;try{if(S&&S.phase==='draft'&&typeof ON==='function'&&ON()&&onClock()==='p')t='● Your pick — '+dcTitle0}catch(e){}if(document.title!==t)document.title=t}
+if(typeof render==='function')hookStep('render','draftcrowd.js: tab title',{after(){try{dcTabTitle()}catch(e){}}});
 window.addEventListener('resize',()=>{try{if(S&&S.phase==='draft')dcPinTop()}catch(e){}});
 /* how much a GM wants a wrestler right now: talent, upside, crowd needs, over-budget penalty (Auto-pick adds noise) */
 function dcScore(b,w,allow,mine,n){n=n||dcNeed(b,w);return w.pop*.5+w.ring*.35+w.mic*.15+room(w.ring)*UPS_K+(isChamp(w.id)?8:0)+(mine.some(o=>inTeam(o.id,w.id))?6:0)+n.v-Math.max(0,mkt(w)-allow)*.9}
