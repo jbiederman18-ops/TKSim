@@ -196,13 +196,11 @@ function attnItems(){if(!S||S.phase!=='season')return [];
   add({id:'mitb'+id,g:A_CH,i:'💼',h:`${w.name} can cash in Money in the Bank`,d:`${left} week${left===1?'':'s'} left. Open any match with one of your world champions and pick the cash-in.`,s:left<=1?['w','Last chance']:['n',`${left} weeks left`],a:null,who:[id],where:'💼 The briefcase',say:[[id,sayW('mitb',w)]]})});
 
  /* ---------- keep in mind ---------- */
- /* v718: crowds that keep slipping — one row, led by the longest slide, checked against tonight's card */
- if(typeof fbSliding==='function'){const sl=fbSliding('p');if(sl.length){const v=fbCover(c);const top=sl[0];const nm=g=>FG_N[g];
-  const fed=sl.filter(x=>v[x.g]===2),hold=sl.filter(x=>v[x.g]===1);
+ /* v718: crowds that keep slipping — one row, led by the longest slide, with what each of them wants */
+ if(typeof fbSliding==='function'){const sl=fbSliding('p');if(sl.length){const top=sl[0];const nm=g=>FG_N[g];
   const gs=sl.map(x=>x.g);const feeds=i=>{const sv=c[i];if(!sv||!sv.d)return [];try{return sv.k==='match'?fbMatchGroups(sv.d):sv.k==='promo'?fbPromoGroups(sv.d):[]}catch(e){return []}};
   add({id:'slide',g:A_MIND,i:'📉',h:sl.length===1?`${nm(top.g)}: down ${-top.n} shows in a row`:`${sl.length} crowds slipping: ${sl.map(x=>`${nm(x.g)} (${-x.n})`).join(', ')}`,
-   d:`${sl.length===1?'':nm(top.g)+' first: '}${fbSgn(top.sum)} over those shows. They want ${fbWant(top.g)}.`,
-   s:fed.length===sl.length?['ok',sl.length===1?'Fed tonight':'All fed tonight']:fed.length||hold.length?['w',`${fed.length} of ${sl.length} fed tonight`]:['w','Nothing for them on tonight\'s card'],
+   d:sl.length===1?`${fbSgn(top.sum)} over those shows. They want ${fbWant(top.g)}.`:sl.map(x=>`${nm(x.g)} want ${fbWant(x.g)}.`).join(' '),
    a:['See your crowds','fbCoverHelp()'],gate:false,where:'📉 Your crowds',
    chip:i=>{const f=feeds(i).filter(g=>gs.includes(g));return f.length?['ok',`Feeds the ${f.map(nm).join(' & ')}`]:null}})}}
  {const seen=new Set();for(let i=0;i<mine.length;i++)for(let j=i+1;j<mine.length;j++){const v=beefOf(mine[i].id,mine[j].id);if(v<25)continue;const A=mine[i],B=mine[j];const tg=together(A.id,B.id);
