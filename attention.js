@@ -407,7 +407,7 @@ window.weekPanel=function(){if(!S||S.phase!=='season'||typeof mpLockedQuiet==='f
  /* new rows first within each group, groups in a fixed order */
  const G=['Backstage','Since last week','Front office'];rows.sort((a,b)=>G.indexOf(a.grp)-G.indexOf(b.grp)||(b.nw-a.nw));
  const must=l.filter(x=>x.g===A_MUST&&x.s&&x.s[0]==='b').length,ch=l.filter(x=>x.g===A_CH&&x.s&&x.s[0]!=='ok').length;
- let cal=[];{const c=secs.find(x=>x.i==='🗓️');if(c)cal=c.rows.map(strip).filter(r=>!/injured|suspended/.test(r)&&!/^\s*(📅|👑)/.test(r))}/* the next PPV is on Home's PPV strip and a vacant title has its own line */
+ let cal=[];{const c=secs.find(x=>x.i==='🗓️');if(c)cal=c.rows.map(strip).filter(r=>!/injured|suspended|retraining/.test(r)&&!/^\s*(📅|👑)/.test(r))}/* the next PPV is on Home's PPV strip, a vacant title has its own line, and who's out (hurt, suspended, retraining) is Backstage's Out: line */
  {const b=l.find(x=>x.id==='bng');if(b&&/weeks?$/.test(b.h)||b&&/next week/.test(b.h))cal.unshift(`🩸 <b>${esc(b.h)}</b> — build a faction war with real heat`)}
  const open=!!S.wkOpen,shown=open?rows:rows.slice(0,WK_SHOW),more=rows.length-shown.length,nNew=rows.filter(r=>r.nw).length;
  let g0='';const body=shown.map(r=>{const h=r.grp!==g0?`<div class="wkg">${esc(r.grp)}</div>`:'';g0=r.grp;return `${h}<div class="wkr"><span class="wki">${r.ic}</span><span>${r.html}${r.nw?newH(1):''}</span></div>`}).join('');
