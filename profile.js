@@ -29,7 +29,7 @@ function hero(w,id){const ts=titlesOf(id).map(t=>t.n);const who=w.own==='p'?'You
  const grow=v=>w.own==='p'?growWord(v):'';
  return `<div class="wd-top wdt pf-hero"><div class="pf-ht">${pic}<div class="pf-id"><div class="tt-k">${who} · <span class="${w.al==='f'?'face':'heel'}">${w.al==='f'?'Face':'Heel'}</span></div>
   <div class="pf-name ${w.name.length>13?'ln':''}">${esc(w.name)}</div><div class="pf-bar"></div>
-  <div class="pf-meta">${w.g==='M'?"Men's":"Women's"} division${typeof fgTag==='function'?` · ${fgTag(w)}`:''}${w.rookie?' · <span class="rk">ROOKIE</span>':''}</div>
+  <div class="pf-meta"><span>${w.g==='M'?"Men's":"Women's"} division</span>${typeof fgTag==='function'?`<span>${fgTag(w).replace(/<b>·<\/b>/g,'</span></span><span><span class="fgw">')}</span>`:''}${w.rookie?'<span class="rk">ROOKIE</span>':''}</div>
   ${ts.length?`<div class="pf-champ">🏆 ${esc(ts.join(', '))} Champion</div>`:''}${w.inj?`<div class="err pf-inj">${w.rein?'🎭 Retraining':w.susp?'⛔ Suspended':'🚑 Injured'} · ${plural(w.inj,'week')}</div>`:''}</div></div>
   <div class="pf-nums">${num('Ring',w.ring,grow(w.ring)+learnTag(w,'r').replace(' · ',' · '))}${num('Mic',w.mic,grow(w.mic)+learnTag(w,'m'))}${num('Pop',w.pop)}</div></div>`}
 
@@ -96,15 +96,20 @@ function theirActs(w,id){let a='';
 
 window.showW=function(id){const w=S.w[id];if(!w)return;window.PF_ID=id;WBACK=WD_BACK;WD_BACK=null;
  const foot=`<div class="pf-foot">${mine(w)?`<button class="pf-x" onclick="offTurnAsk('${id}')">🔄 Turn ${w.al==='f'?'heel':'face'}</button>`:''}<button class="pf-x" onclick="pastePhoto('${id}',()=>showW('${id}'))">📋 Paste photo</button><button class="pf-x" onclick="addPhoto('${id}')">📷 ${typeof phEra==='function'&&phEra(w)?'Add All Stars':hasPhoto(w)?'Change':'Add'} photo</button>${IMG[typeof phWrite==='function'?phWrite(id):id]?`<button class="pf-x" onclick="delPhoto('${id}')">Remove ${typeof phAS==='function'&&phAS()&&phShared(w)?'All Stars ':''}photo</button>`:''}${mine(w)?`<button class="pf-x danger" onclick="release('${id}')">Release</button>`:''}</div>`;
- openModal(`${hero(w,id)}${w.own==='p'?owed(w,id):theirActs(w,id)}${now(w,id)}${crowd(w)}${feuds(w,id)}${matchups(w)}${traits(w)}${contract(w,id)}${career(w)}${foot}<button class="btn ghost" onclick="wBack()">${WBACK?'Back to booking':'Close'}</button>`)};
+ openModal(`${hero(w,id)}${w.own==='p'?owed(w,id):theirActs(w,id)}${now(w,id)}${crowd(w)}${feuds(w,id)}${matchups(w)}${traits(w)}${contract(w,id)}${career(w)}${foot}<button class="btn ghost" onclick="wBack()">${WBACK?'Back to booking':'Close'}</button>`);pfFitSoon()};
+/* the big name keeps whole words: it steps down until its longest word fits the column (Aficionado, Nightingale on a phone) */
+function pfFit(){const e=document.querySelector('#modal .pf-name');if(!e||!e.clientWidth)return;e.style.fontSize='';let f=parseFloat(getComputedStyle(e).fontSize);while(f>18&&e.scrollWidth>e.clientWidth+1){f-=1;e.style.fontSize=f+'px'}}
+function pfFitSoon(){requestAnimationFrame(pfFit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(pfFit)}
+window.addEventListener('resize',()=>{if(document.querySelector('#modal .pf-name'))pfFit()});
 
 const st=document.createElement('style');st.textContent=`
 .wd-top.pf-hero{display:block;padding:16px 14px 26px}
 .pf-ht{display:flex;gap:14px;align-items:flex-start}.pf-id{min-width:0;flex:1}
 .pf-hero .tt-k{font:800 italic 13px/1.2 'BC','Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:2px 0 4px}
-.pf-name{font:900 italic 38px/.95 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.01em;color:var(--text);overflow-wrap:anywhere}.pf-name.ln{font-size:31px}
+.pf-name{font:900 italic 38px/.95 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.01em;color:var(--text);overflow-wrap:normal}.pf-name.ln{font-size:31px}
 .pf-bar{width:64%;max-width:150px;height:5px;background:var(--gold);margin:8px 0 7px}
-.pf-meta{font-size:13.5px;color:var(--mut);line-height:1.5}.pf-meta .fgw{white-space:nowrap}
+/* division · style · rookie: a dot hangs before each one; the one that starts a line falls in the clipped margin, so no line starts or ends on a dot */
+.pf-meta{font-size:13.5px;color:var(--mut);line-height:1.5;display:flex;flex-wrap:wrap;margin-left:-16px;clip-path:inset(-4px -4px -4px 16px)}.pf-meta>span{position:relative;margin-left:16px}.pf-meta>span::before{content:'·';position:absolute;left:-16px;width:16px;text-align:center}.pf-meta .fgw{white-space:nowrap}
 .pf-champ{margin-top:6px;color:var(--gold2);font-weight:700;font-size:14px}.pf-inj{margin-top:6px;font-size:14px}
 .pf-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
 .pf-nums>div{display:flex;flex-direction:column}
