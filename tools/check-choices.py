@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Choice audit: are the office door's answers real choices?
 
+    --pitches  wrestler pitches: "Sorry, not right now" against "Go for it" on the day, and, for a promise, kept and broken
+               (BREAK IT: saying yes and breaking it beats saying no; NOT WORTH IT: keeping it is worth less than no;
+               NO NEVER / GO NEVER: one answer is never worse than the other)
+    --agents   agents' contract calls: the asking price, re-sign fee and how far they'll bend in talks with two shows left
+               and on the last show, and what they'd cost off the market
+
 Plays a few weeks into a season, then for every front-office situation (CRISES: index.html, crises2.js and the packs that
 add to it) takes each answer on its own copy of the same game, with the same dice, many times over. It measures what the
 answer does right away and prints every situation with each answer's average effect.
@@ -79,6 +85,68 @@ async ([only, N, TV]) => {
 }
 '''
 
+JS_PITCH = r'''
+async ([only, N]) => {
+  const base = JSON.stringify(S);
+  const tot = (o) => Object.values(o || {}).reduce((a, v) => a + (+v || 0), 0);
+  const seeded = (s) => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296 };
+  const room = (ids) => { const l = ownList('p').filter(w => !ids.includes(w.id)); return l.reduce((a, w) => a + w.mor, 0) / Math.max(1, l.length) };
+  const snap = (A, B, hk) => ({ fans: (fbSyncAll(), S.fans.p), money: S.money.p, wage: payroll('p'), Amor: S.w[A.id].mor, Apop: S.w[A.id].pop, Bmor: B ? S.w[B.id].mor : 0, Bpop: B ? S.w[B.id].pop : 0,
+    room: room([A.id, B && B.id]), heat: tot(S.heat), beef: tot(S.beef), out: S.w[A.id].inj || 0, tired: S.w[A.id].fat || 0,
+    skill: ownList('p').reduce((t, w) => t + w.ring + w.mic, 0), con: S.w[A.id].con, prestige: 0 });
+  const R0 = Math.random, sv = [window.toast, window.openModal, window.render, window.save, window.closeModal];
+  window.toast = window.openModal = window.render = window.save = window.closeModal = () => {};
+  const res = {};
+  for (const k of Object.keys(PITCHES).filter(k => !only.length || only.includes(k))) {
+    const P = PITCHES[k];
+    const row = { t: k, cat: P.cat, ch: ['no', 'go', 'kept', 'broken'].map(c => ({ t: c, n: 0, sum: {}, lo: {}, hi: {}, later: 0, err: 0, tv: false })), skip: 0, txt: '' };
+    for (let tr = 0; tr < N; tr++) {
+      S = JSON.parse(base); Math.random = seeded(4242 + tr * 7919);
+      const pool = pPool(); let c = null; try { c = pw(k, pool) > 0 ? P.pick(pool) : null } catch (e) {}
+      if (!c) { row.skip++; continue }
+      const p0 = Object.assign({ k, w: AW() }, c); const st = JSON.stringify(S);
+      for (const [i, how] of ['no', 'go', 'kept', 'broken'].entries()) {
+        S = JSON.parse(st); Math.random = seeded(777 + tr * 31);
+        const o = row.ch[i];
+        try {
+          S.pitch = JSON.parse(JSON.stringify(p0)); const x = pCtx(S.pitch); const A = x.A, B = x.B; const hk = B ? key(A.id, B.id) : null;
+          if (P.go.cost && S.money.p < P.go.cost()) S.money.p = P.go.cost() + 1;
+          const m0 = snap(A, B, hk);
+          if (how === 'no') pitchChoose('no');
+          else {
+            const n0 = (S.trials || []).length; pitchChoose('go');
+            const t = (S.trials || []).length > n0 ? S.trials[S.trials.length - 1] : null;
+            if (how !== 'go') { if (!t) { o.n = -1; continue } row.txt = t.txt || '';
+              S.trials = S.trials.filter(z => z !== t);
+              if (how === 'kept') P.ok(t); else { P.fail(t); if (t.goal !== 'rest' && t.goal !== 'avoid' && typeof ripple === 'function') ripple(S.w[t.a]) } }
+            else if (t) row.promise = 1;
+          }
+          const m1 = snap(A, B, hk); o.n++;
+          for (const d in m0) { const v = m1[d] - m0[d]; o.sum[d] = (o.sum[d] || 0) + v; o.lo[d] = Math.min(o.lo[d] ?? v, v); o.hi[d] = Math.max(o.hi[d] ?? v, v) }
+        } catch (e) { o.err++; o.lastErr = String(e && e.message || e) }
+      }
+    }
+    row.ch = row.ch.filter(o => o.n > 0); row.ch.forEach(o => { o.avg = {}; for (const d in o.sum) o.avg[d] = o.sum[d] / o.n; delete o.sum });
+    res[k] = row;
+  }
+  Math.random = R0; [window.toast, window.openModal, window.render, window.save, window.closeModal] = sv; S = JSON.parse(base);
+  return res;
+}
+'''
+
+JS_AGENT = r'''
+() => {
+  const out = [];
+  const base = JSON.stringify(S);
+  ownList('p').filter(w => w.pop >= 55 || isChamp(w.id)).forEach(w0 => {
+    const r = { n: w0.name, pop: Math.round(w0.pop), mor: Math.round(w0.mor), sal: sal(w0) };
+    for (const c of [2, 1]) { S = JSON.parse(base); const w = S.w[w0.id]; w.con = c; r['ask' + c] = askSal(w); r['cost' + c] = resignCost(w); r['len' + c] = typeof negLenient === 'function' ? negLenient(w) : 0 }
+    S = JSON.parse(base); { const w = S.w[w0.id]; w.own = null; w.con = 0; r.mkt = mkt(w); r.sign = signCost(w); r.offer = typeof dealNeedsOffer === 'function' ? !!dealNeedsOffer(w) : null }
+    out.push(r) });
+  S = JSON.parse(base); return out;
+}
+'''
+
 
 def opp_tv():
     """the answers opps.js books as a promo on this week's show (OPP_TV), read from the file"""
@@ -130,6 +198,47 @@ def fmt(o):
     return ', '.join(bits) or '—'
 
 
+def dominates(a, b):
+    """a is at least as good as b on every measure, on average and at worst, and better on one"""
+    def v(o, d): x = o['avg'].get(d, 0) * GOOD[d]; return 0 if abs(x) < EPS[d] else x
+    def worst(o, d): return (o['lo'] if GOOD[d] > 0 else o['hi']).get(d, 0) * GOOD[d]
+    return (all(v(a, d) >= v(b, d) - EPS[d] * .5 for d in DIMS) and any(v(a, d) > v(b, d) + EPS[d] for d in DIMS)
+            and all(worst(a, d) >= worst(b, d) - EPS[d] for d in DIMS))
+
+
+def pitch_report(res):
+    NM = {'no': 'Sorry, not right now', 'go': 'Go for it (on the day)', 'kept': 'Go for it, promise kept', 'broken': 'Go for it, promise broken'}
+    nf = 0
+    for k, row in res.items():
+        ch = {o['t']: o for o in row['ch']}
+        if not ch: print(f"\n{k} · {row['cat']}  [never fit]"); continue
+        fl = []
+        if 'kept' in ch:   # a promise: keeping it costs a slot on the card, so only compare no with the broken promise
+            if dominates(ch['broken'], ch['no']): fl.append(('BREAK IT', 'saying yes and breaking the promise beats saying no'))
+            if dominates(ch['no'], ch['kept']): fl.append(('NOT WORTH IT', 'keeping the promise is worth less than saying no'))
+        elif 'go' in ch and 'no' in ch:
+            if dominates(ch['go'], ch['no']): fl.append(('NO NEVER', '"Go for it" is never worse than "Sorry, not right now"'))
+            if dominates(ch['no'], ch['go']): fl.append(('GO NEVER', '"Sorry, not right now" is never worse than "Go for it"'))
+        nf += bool(fl)
+        print(f"\n{k} · {row['cat']}{('  — promise: ' + row['txt']) if row.get('txt') else ''}")
+        for t in ('no', 'go', 'kept', 'broken'):
+            if t in ch and not (t == 'go' and 'kept' in ch): print(f"  - {NM[t]:<34} {fmt(ch[t])}")
+        for f, t in fl: print(f"  ⚑ {f}: {t}")
+    print(f"\n{len(res)} pitches, {nf} flagged.")
+
+
+def agents_report(rows):
+    print(f"{'wrestler':<24}{'pop':>4}{'mor':>5}{'salary':>8}{'ask, 2 left':>13}{'ask, last':>11}{'re-sign 2':>11}{'re-sign 1':>11}{'market ask':>12}{'sign fee':>10}")
+    for r in sorted(rows, key=lambda r: -r['pop']):
+        print(f"{r['n'][:23]:<24}{r['pop']:>4}{r['mor']:>5}{r['sal']:>8}{r['ask2']:>13}{r['ask1']:>11}{r['cost2']:>11}{r['cost1']:>11}{r['mkt']:>12}{r['sign']:>10}")
+    n = len(rows)
+    up = sum(r['ask1'] > r['ask2'] or r['cost1'] > r['cost2'] or r['len1'] < r['len2'] - 1e-9 for r in rows)
+    cheap = sum(r['mkt'] < r['ask1'] and not r['offer'] for r in rows)
+    print(f"\n{n} wrestlers with an agent call. Waiting a week costs more (asking price, re-sign fee or how far they'll bend in talks) for {up} of them"
+          f"{' — waiting is free, so the screen\'s warning that talks get pricier near the deadline is not true' if up == 0 else ''}.")
+    print(f"Letting them go and signing them back off the market is cheaper than re-signing for {cheap} (no offer needed).")
+
+
 async def main(a):
     from playwright.async_api import async_playwright
     port = free_port()
@@ -147,6 +256,10 @@ async def main(a):
             # a few weeks in, so feuds, morale and money have moved
             for _ in range(a.weeks):
                 await pg.evaluate("S.crisis=null;S.pitch=null;try{closeModal()}catch(e){};suggestFill();try{airPair();endWeek()}catch(e){console.warn(e)};try{closeModal()}catch(e){}")
+            if a.agents:
+                res = await pg.evaluate(JS_AGENT); await b.close(); return agents_report(res)
+            if a.pitches:
+                res = await pg.evaluate(JS_PITCH, [a.only.split(',') if a.only else [], a.trials]); await b.close(); return pitch_report(res)
             res = await pg.evaluate(JS, [a.only.split(',') if a.only else [], a.trials, opp_tv()])
             await b.close()
     finally:
@@ -169,4 +282,6 @@ if __name__ == '__main__':
     ap.add_argument('--only', default=''); ap.add_argument('--trials', type=int, default=30)
     ap.add_argument('--weeks', type=int, default=6); ap.add_argument('--flags', action='store_true')
     ap.add_argument('--json', help='also write the raw numbers here')
+    ap.add_argument('--pitches', action='store_true', help='wrestler pitches instead: no / go / promise kept / promise broken')
+    ap.add_argument('--agents', action='store_true', help="agents' contract calls instead: the price now, next week, and on the market")
     asyncio.run(main(ap.parse_args()))
