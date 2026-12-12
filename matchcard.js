@@ -40,7 +40,8 @@ function mcWho(o,b){if(b.brand==='x'||!o.ppv)return mcShow(o,b);const k=b.brand;
 function mcTheme(o,b){if(b.brand==='x')return MC_TV.dream;const nm=mcShow(o,b);
  if(o.ppv){const k=mcPxKey(o);if(k&&MC_PX[k])return mcPal(MC_PX[k])}
  /* the look its GM picked (brand.js): its colours and its title lettering */
- const br=typeof brTheme==='function'&&brTheme(b.brand);if(br)return Object.assign(mcPal(br.pal),{tf:br.f,tk:br.k,tl:br.ls});
+ /* o.look: the shows' looks by the stage's own keys, when the stage renamed them (p/ai/c/d don't mean this screen's seats there) */
+ const br=o.look?(typeof brThemeId==='function'&&brThemeId(o.look[b.brand])):typeof brTheme==='function'&&brTheme(b.brand);if(br)return Object.assign(mcPal(br.pal),{tf:br.f,tk:br.k,tl:br.ls});
  const tk=MC_TV_KEY[String(nm).toLowerCase()];if(tk)return MC_TV[tk];return mcPal(MC_ANY[mcHash(nm)%MC_ANY.length])}
 const mcVars=t=>`--mc-bg:${t.bg};--mc-bg2:${t.bg2};--mc-row:${t.row};--mc-row2:${t.row2};--mc-rule:${t.rule};--mc-a:${t.a};--mc-b:${t.b};--mc-ink:${t.ink};--mc-edge:${t.edge}${t.tf?`;--mc-tf:${t.tf};--mc-tw:400;--mc-ts:normal;--mc-tk:${t.tk};--mc-tl:${t.tl}`:''}`;
 /* names the way a poster prints them: the first name small over the last name */

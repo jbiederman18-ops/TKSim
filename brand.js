@@ -20,7 +20,9 @@ function brOk(id){return typeof id==='string'&&!!BRANDS[id]}
 /* a show's pick, by the same keys as showNames() (p = you) */
 function brandOf(k){if(typeof S==='undefined'||!S||!k)return null;const m=S.online?S.online.brand:S.brand;const id=m&&m[k];return brOk(id)?id:null}
 /* what the match card paints a show with: its colours and its lettering */
-function brTheme(k){const id=brandOf(k);if(!id)return null;const b=BRANDS[id];return {id,pal:b.pal,f:b.f,k:b.k,ls:b.ls}}
+function brTheme(k){return brThemeId(brandOf(k))}
+/* the same, by the look's id (a reveal that renamed its shows keeps each one's look by id: party.js tvTwPair) */
+function brThemeId(id){if(!brOk(id))return null;const b=BRANDS[id];return {id,pal:b.pal,f:b.f,k:b.k,ls:b.ls}}
 /* a show's name in its own lettering (the TV's lobby, standings and reveal titles, the league card) */
 function brName(k,txt){const t=esc(txt==null?'':txt);const id=brandOf(k);if(!id)return t;const b=BRANDS[id];return `<span class="brn" style="--br-f:${b.f};--br-a:${b.pal[2]};--br-ls:${b.ls}">${t}</span>`}
 /* ---- the picker: six swatches, each a small poster with the show's name in that look ---- */
@@ -38,6 +40,6 @@ document.addEventListener('input',e=>{const t=e.target;if(!t||!t.id)return;const
  const v=String(e.target.value||'').trim()||'Your show';p.querySelectorAll('.brsn').forEach(x=>{x.textContent=v;x.style.setProperty('--bl',v.length)})});
 /* the league's picks (seat → id) into this device's view; a seat that hasn't picked keeps its show's own look */
 function brApply(brands){if(!brands||typeof S==='undefined'||!S||!S.online)return;S.online.brand=S.online.brand||{};for(const k in brands)if(brOk(brands[k])&&BK.test(k))S.online.brand[localKey(k)]=brands[k]}
-Object.assign(window,{BRANDS,brandOf,brTheme,brName,brPick,brSel,brApply,brOk,brDefault});
+Object.assign(window,{BRANDS,brandOf,brTheme,brThemeId,brName,brPick,brSel,brApply,brOk,brDefault});
 Object.defineProperty(window,'BRSEL',{get:()=>BRSEL,set:v=>{BRSEL=v}});
 })();
