@@ -224,13 +224,16 @@ function pTurn(w,trial){w.al=w.al==='f'?'h':'f';w.turnW=AW();news(`🔄 ${w.name
    boost they got for the yes, so saying yes and not delivering is never kinder than saying no */
 function pBroken(t){const P=PITCHES[t.k],A=pOwn(t.a);if(!A)return P.fail(t);const m0=A.mor;const txt=P.fail(t);
  if(t.big){const want=10+2*pMorCut(A,P.no*3),got=m0-A.mor;if(want>got)mor(A,-(want-got))}return txt}
+/* the pitch's topic, for the morale log (the reveal names it when someone phones it in or goes the extra mile) */
+const pTopic=k=>{const c=String(PITCHES[k]&&PITCHES[k].cat||'').replace(/^\S+\s+/,'');return !c?'Their pitch':c==='A problem'?'Their complaint':`${c} pitch`};
+const pWhy=(k,t,f)=>typeof morWhy==='function'?morWhy(`${pTopic(k)}: ${t}`,f):f();
 function pCtx(p){const x=Object.assign({},p);x.A=S.w[p.a];x.B=p.b?S.w[p.b]:null;return x}
 /* ---- weekly tick: expire the open pitch, end trials that ran out of time, maybe bring a new pitch ---- */
 function pitchTick(notes){if(S.phase!=='season')return;bothSides(()=>pitchTickOne(notes))}
 function pitchTickOne(notes){S.trials=(S.trials||[]).filter(t=>!t.b||S.w[t.b]);if(S.pitch&&S.pitch.b&&!S.w[S.pitch.b])S.pitch=null;
- const p=S.pitch;if(p&&AW()>p.w){const A=S.w[p.a];S.pitch=null;if(A&&A.own==='p'){const P=PITCHES[p.k];mor(A,-pMorCut(A,(P?P.no:2)*3));pNote(notes,`📨 ${A.name} never heard back about their idea and took it as a no.`)}}
+ const p=S.pitch;if(p&&AW()>p.w){const A=S.w[p.a];S.pitch=null;if(A&&A.own==='p'){const P=PITCHES[p.k];pWhy(p.k,'you never answered',()=>mor(A,-pMorCut(A,(P?P.no:2)*3)));pNote(notes,`📨 ${A.name} never heard back about their idea and took it as a no.`)}}
  S.trials=S.trials.filter(t=>{const P=PITCHES[t.k];if(!P)return false;if(t.k==='partner'&&!pTeamOf(t.a,t.b))return false;if(!pOwn(t.a)||(t.b&&!pOwn(t.b))){if(t.k==='partner'){const tm=pTeamOf(t.a,t.b);if(tm)S.teams=S.teams.filter(x=>x!==tm)}return false}
-  if(AW()>t.end){const good=t.goal==='rest'||t.goal==='avoid';pNote(notes,good?P.ok(t):pBroken(t));if(!good&&typeof ripple==='function')ripple(S.w[t.a]);return false}return true});
+  if(AW()>t.end){const good=t.goal==='rest'||t.goal==='avoid';pNote(notes,good?pWhy(t.k,'promise kept',()=>P.ok(t)):pWhy(t.k,'promise broken',()=>pBroken(t)));if(!good&&typeof ripple==='function')ripple(S.w[t.a]);return false}return true});
  if(!S.pitch&&S.week>=2&&S.week<SEASON&&AW()-(S.pitchLast||0)>=1&&Math.random()<pPitchP())pitchGen()}
 /* v153: a pitch can come any week — about every two weeks, more often when people are unhappy */
 function pPitchP(){const up=ownList('p').filter(w=>w.mor<55).length;return Math.min(.9,.45+up*.06)}
@@ -243,10 +246,10 @@ function pitchChoices(p){const P=PITCHES[p.k],x=pCtx(p);const A=x.A;const cut=pM
 function pitchStart(p,spec){const len=spec.len||PITCH_LEN;const t=Object.assign({k:p.k,a:p.a,b:p.b||null,start:AW(),end:AW()+len-1,have:0,al:S.w[p.a].al},spec);S.trials=(S.trials||[]).concat([t]);if(t.goal==='title'&&typeof tpSync==='function')tpSync([]);return t}
 function pitchChoose(k){if(typeof mpLocked==='function'&&mpLocked())return;const p=S.pitch;if(!p||!PITCHES[p.k])return closeModal();const P=PITCHES[p.k];const x=pCtx(p);if(!x.A||x.A.own!=='p'){S.pitch=null;save();return closeModal()}
  let txt='';x.prevT=x.A.turnW;const hd=P.head(x);/* before the answer changes their name or side */
- if(k==='try'){const sp=P.try.start(x);sp.prevT=x.prevT;const t=pitchStart(p,sp);mor(x.A,4);txt=`${PCH.try.i} Trial on: ${x.A.name} has ${t.end-t.start+1} week${t.end>t.start?'s':''} — the goal is ${t.txt}. Track it on the Book screen's checklist.`}
+ if(k==='try'){const sp=P.try.start(x);sp.prevT=x.prevT;const t=pitchStart(p,sp);pWhy(p.k,'you gave it a try',()=>mor(x.A,4));txt=`${PCH.try.i} Trial on: ${x.A.name} has ${t.end-t.start+1} week${t.end>t.start?'s':''} — the goal is ${t.txt}. Track it on the Book screen's checklist.`}
  else if(k==='go'){if(P.go.cost&&S.money.p<P.go.cost()){toast('Not enough money for that.');return}
-  if(P.go.start){const sp=P.go.start(x);const t=pitchStart(p,sp);mor(x.A,10);txt=`${PCH.go.i} Promise made: ${t.txt}. ${x.A.name} is fired up — don't let them down.`}else txt=`${PCH.go.i} ${P.go.fx(x)}`}
- else{const cut=pMorCut(x.A,P.no*3);mor(x.A,-cut);txt=`${PCH.no.i} You tell ${x.A.name} not right now. They understand — mostly (−${cut} morale).`}
+  if(P.go.start){const sp=P.go.start(x);const t=pitchStart(p,sp);pWhy(p.k,'you said go for it',()=>mor(x.A,10));txt=`${PCH.go.i} Promise made: ${t.txt}. ${x.A.name} is fired up — don't let them down.`}else txt=`${PCH.go.i} ${pWhy(p.k,'you said go for it',()=>P.go.fx(x))}`}
+ else{const cut=pMorCut(x.A,P.no*3);pWhy(p.k,'you said not right now',()=>mor(x.A,-cut));txt=`${PCH.no.i} You tell ${x.A.name} not right now. They understand — mostly (−${cut} morale).`}
  S.pitch=null;S.pitchNews=(S.pitchNews||[]).concat([{w:AW(),t:txt}]).slice(-12);save();render();
  openModal(`<div class="h mhd">📨 ${esc(hd)}</div>${window.picRow?picRow(p.a,p.b):''}<div class="outcome ok">${esc(txt)}</div><button class="btn" onclick="openBrief()">Back to work</button>`)}
 function openPitch(){const p=S.pitch;if(!p||!PITCHES[p.k])return;const P=PITCHES[p.k],x=pCtx(p);if(!x.A||x.A.own!=='p'||(p.b&&!x.B)){S.pitch=null;save();return}
@@ -268,10 +271,10 @@ function pitchSeg(seg,notes0){const ids=seg.sides.flat().filter(Boolean);ids.for
   else if(t.goal==='title')hit=seg.kind==='match'&&seg.title===t.title;
   else if(t.goal==='ppv')hit=!!(typeof curShow==='function'&&curShow()&&curShow().ppv);
   else if(t.goal==='vs')hit=seg.kind==='match'&&!!t.b&&ids.includes(t.b)&&side(t.a)!==side(t.b);
-  else if(t.goal==='rest'){if(seg.kind!=='match')return true;notes.push(P.fail(t));return false}
-  else if(t.goal==='avoid'){if(t.b&&ids.includes(t.b)){notes.push(P.fail(t));return false}return true}
+  else if(t.goal==='rest'){if(seg.kind!=='match')return true;notes.push(pWhy(t.k,'promise broken',()=>P.fail(t)));return false}
+  else if(t.goal==='avoid'){if(t.b&&ids.includes(t.b)){notes.push(pWhy(t.k,'promise broken',()=>P.fail(t)));return false}return true}
   if(t.k==='turn'&&S.w[t.a].al!==t.al)return false;
-  if(hit){t.have=(t.have||0)+1;if(t.have>=t.need){notes.push(P.ok(t));return false}}return true})}
+  if(hit){t.have=(t.have||0)+1;if(t.have>=t.need){notes.push(pWhy(t.k,'promise kept',()=>P.ok(t)));return false}}return true})}
 /* ---- briefing sections ---- */
 function pitchBrief(){const sec=[];const p=S.pitch;
  if(p&&PITCHES[p.k]&&pOwn(p.a)&&(!p.b||S.w[p.b])){const P=PITCHES[p.k],x=pCtx(p);sec.push({rep:1,i:'📨',t:'A pitch for you',tag:'New',rows:[`<div class="brow pitchrow" onclick="openPitch()"><span>${face(x.A)}</span><span><b>${esc(P.head(x))}</b><br><span class="muted tiny">${esc(P.cat)} · answer this week or they'll take it as a no</span></span><span class="gold">›</span></div>`]})}
