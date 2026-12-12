@@ -118,7 +118,7 @@ async ([only, N]) => {
             const t = (S.trials || []).length > n0 ? S.trials[S.trials.length - 1] : null;
             if (how !== 'go') { if (!t) { o.n = -1; continue } row.txt = t.txt || '';
               S.trials = S.trials.filter(z => z !== t);
-              if (how === 'kept') P.ok(t); else { P.fail(t); if (t.goal !== 'rest' && t.goal !== 'avoid' && typeof ripple === 'function') ripple(S.w[t.a]) } }
+              if (how === 'kept') P.ok(t); else { (typeof pBroken === 'function' ? pBroken(t) : P.fail(t)); if (t.goal !== 'rest' && t.goal !== 'avoid' && typeof ripple === 'function') ripple(S.w[t.a]) } }
             else if (t) row.promise = 1;
           }
           const m1 = snap(A, B, hk); o.n++;

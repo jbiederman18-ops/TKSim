@@ -99,7 +99,7 @@ function openAgent(id){const w=S.w[id];if(!w)return closeModal();const blk=w.neg
  ${blk?`<button class="choice" onclick="agentAnswer('${id}','sign')"><span class="key"><span>A</span></span><div>✍️ Re-sign at their price · ${esc(money(resignCost(w)))}</div><div class="muted tiny">Another ${conTerm(w,'p',w.con)} weeks, no haggling.</div></button>`
   :`<button class="choice" onclick="agentAnswer('${id}','talk')"><span class="key"><span>A</span></span><div>🤝 "Let's talk"</div><div class="muted tiny">Open the negotiation now — money, perks and promises.</div></button>`}
  ${last?`<button class="choice" onclick="agentAnswer('${id}','go')"><span class="key"><span>B</span></span><div>👋 "Let them test the market"</div><div class="muted tiny">${esc(w.name)} becomes a free agent after tonight's show${isChamp(w.id)?' — and their title goes vacant':''}.</div></button>`
-  :`<button class="choice" onclick="agentAnswer('${id}','wait')"><span class="key"><span>B</span></span><div>⏳ "Let's talk next week"</div><div class="muted tiny">They'll be back for the last show. Talks get pricier near the deadline.</div></button>`}`)}
+  :`<button class="choice" onclick="agentAnswer('${id}','wait')"><span class="key"><span>B</span></span><div>⏳ "Let's talk next week"</div><div class="muted tiny">They'll be back for the last show, when they know you're out of time and bend less in talks.</div></button>`}`)}
 window.agentAnswer=function(id,k){if(typeof mpLocked==='function'&&mpLocked())return;const w=S.w[id];if(!w)return closeModal();S.agAsk=S.agAsk||{};S.agAsk[id]=AW();
  if(k==='talk'){save();dealNegotiate(id);return}/* the talks replace this screen; closing them calls in the next one */
  if(k==='sign'){save();resign(id);return}

@@ -250,7 +250,9 @@ function dealNegotiate(id){if(mpLocked())return;const w=S.w[id];if(!w||w.own!=='
  if(w.neg&&w.neg.no&&w.neg.no>AW())return toast(`${w.name} walked away from the table. Try again in week ${wkOf(w.neg.no)}.`);
  if(!w.neg||w.neg.no||w.neg.wk!==AW())w.neg={r:1,wk:AW(),ask:dealAsk(w)};
  DL={id,mode:'neg',bi:2,si:2,ask:w.neg.ask,perks:new Set(w.neg.ask.perks.filter(k=>k!=='cc'||ccRoom(w,'p')))};renderDeal()}
-function negLenient(w){return .06+(w.mor-55)/250+dealShow('p')+(w.con>4?.03:0)-.06*(w.trust||0)-(w.pop>=80?.04:0)}
+/* v719: on their last show they know you're out of time, so they bend less (NEG_LAST) */
+const NEG_LAST=.04;
+function negLenient(w){return .06+(w.mor-55)/250+dealShow('p')+(w.con>4?.03:0)-(w.con<=1?NEG_LAST:0)-.06*(w.trust||0)-(w.pop>=80?.04:0)}
 function negU(w,o,ask){const W=dealWants(w);return 1+(dealRaw(o,ask.bonus,ask.sal)-1)*W.money-.5*dealPerkU(w,ask.perks.filter(k=>!o.perks.includes(k)))}
 function negWord(w,o,ask){if(o.bonus>=ask.bonus&&o.sal>=ask.sal&&ask.perks.every(k=>o.perks.includes(k)))return ['good','They\'ll sign'];const g=negU(w,o,ask)-(1-negLenient(w));const ins=negInsult(w,o,ask);if(g>=-.3&&ins>=.15)return ['bad','Could insult them'];return g>=0?['good','They should take this']:g>=-.12?['warnt','Might counter']:g>=-.3?['warnt','They\'ll push back']:['bad','Likely walks away']}
 function renderNeg(){const w=S.w[DL.id];const ask=DL.ask;const o=dlOffer();const [cls,word]=negWord(w,o,ask);const r=w.neg?w.neg.r:1;
