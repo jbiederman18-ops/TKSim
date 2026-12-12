@@ -507,54 +507,20 @@ function fbMatchExpo(m){try{if(!m||!Array.isArray(m.sides)||!m.sides.flat().filt
 const FB_STAR=80;
 function fbCasOf(m){try{return m.sides.flat().some(id=>S.w[id]&&S.w[id].pop>=FB_STAR)||!!m.title}catch(e){return false}}
 function fbMatchGroups(m){const e=fbMatchExpo(m);if(!e)return [];const l=FB_HC.filter(g=>(e[g]||0)>=.5).sort((x,y)=>e[y]-e[x]);if(fbCasOf(m))l.unshift('cas');return l}
-/* casuals tune in for the whole show: star power, their own draws, titles, spectacle and stories (fbCalc's hooks, minus how
-   good the show turns out — that part is never previewed). Lit once the card clears their drift by a real margin. */
-const FB_CAS_LIT=1;
 /* v458: star power is the top four names on the card; a seat nobody's in yet counts as neutral (70), so booking a match while
    the card is still filling up never makes casuals look less hooked than an emptier card did. A full card is unchanged. */
 const FB_TP0=70;let FB_TPK=.16;/* v642: was .12 — with no Casual wrestlers, star power is what draws casuals *//* casuals' pull from star power: per popularity point over FB_TP0 (the card's top four) */
 /* v642: spectacle pulls casuals directly (was .4 a match, up to .8, beside Casual wrestlers' own draw) */
 let FB_SPEC=.6,FB_SPECCAP=1.2;
-function fbCasHook(c){const sh=typeof curShow==='function'?curShow():{};const segs=[];(c||[]).forEach(sl=>{if(!sl||!sl.d)return;try{if(sl.k==='match'&&Array.isArray(sl.d.sides)&&sl.d.sides.flat().filter(Boolean).length)segs.push(fbSeg(sl.d,3,false));else if(sl.k==='promo'&&sl.d.a)segs.push(fbPromo(sl.d,3))}catch(e){}});
- if(!segs.length)return null;const ids=[...new Set(segs.flatMap(s=>s.ids))];const pops=ids.map(id=>S.w[id]?S.w[id].pop:0).sort((a,b)=>b-a).slice(0,4);const tp=pops.length?(pops.reduce((a,x)=>a+x,0)+FB_TP0*(4-pops.length))/4:0;
- const ms=segs.filter(s=>s.k==='match');const draws=0;
- const tl=Math.min(1.2,segs.filter(s=>s.title).length*.6);const spec=Math.min(FB_SPECCAP,ms.filter(s=>s.stip!=='std'||FB_MULTI[s.type]).length*FB_SPEC);
- let story=0;ms.map(s=>s.h||0).sort((x,y)=>y-x).slice(0,FB_STORYW.length).forEach((h,i)=>story+=Math.max(0,h-FB_STORY0)/FB_STORYH*FB_STORYW[i]);story=Math.min(FB_STORYCAP,story)*(sh&&sh.ppv?1.5:1);
- const ppvK=sh&&sh.ppv?1.5:sh&&sh.special?1.5:1;let up=(tp-FB_TP0)*FB_TPK+draws+tl+spec+(typeof prodCas==='function'?prodCas('p',sh):0);if(up>0)up*=ppvK;return up+story-FB_DRIFT}
-window.fbCasHook=fbCasHook;
-/* v455: every light on one scale — the % a crowd would move tonight if each match lands right at what it expects (so how good
-   the show turns out never enters). Lit at FB_CAS_LIT% or more (FB_HC_LIT% for the hardcore crowds), half-lit from 0 (holding steady), dim below (losing them).
-   For the hardcore crowds that's fbCalc's own sums: exposure × the fed bonus (main event counts extra), the hold/starve loss for
-   less than a real match, and Technical fans' run-in and screwy-finish penalty. */
-/* v457: the lights now read the card exactly as the show will — promos count (a Chaos fiend on the mic feeds Chaos fiends),
-   a stipulation repeated from last week pulls less, and a PPV's boost and a stacked crowd's burnout apply too. */
-function fbHcHook(c,b){b=b||'p';const f=fbSync(b);if(!f)return null;const H=S.fbh[b]||{};const segs=[];let mi=-1;(c||[]).forEach((sl,i)=>{if(sl&&sl.k==='match'&&sl.d&&!sl.opt)mi=i});
- (c||[]).forEach((sl,i)=>{if(!sl||!sl.d)return;try{if(sl.k==='match'&&Array.isArray(sl.d.sides)&&sl.d.sides.flat().filter(Boolean).length)segs.push(fbSeg(sl.d,3,i===mi));else if(sl.k==='promo'&&sl.d.a&&!sl.d.cut)segs.push(fbPromo(sl.d,3))}catch(e){}});
- const last=(S.fbls&&S.fbls[b])||[];segs.forEach(sg=>{if(sg.k==='match')sg.rep=!!(sg.stip&&sg.stip!=='std'&&last.includes(sg.stip))});
- const sh=typeof curShow==='function'?curShow():{};const ppvK=sh&&sh.ppv?1.5:sh&&sh.special?1.5:1;const ms=segs.filter(s=>s.k==='match');
- const out={};FB_HC.forEach(g=>{const l=segs.map(sg=>({e:fbExpo(sg)[g]||0,sg})).filter(x=>x.e>0).sort((x,y)=>y.e-x.e);let E=0,sw=0;
-  l.forEach((x,i)=>{if(i>=FB_W.length)return;const ee=x.e*FB_W[i];E+=ee;sw+=ee*FB_FED*FB_PER*(x.sg.me?FB_ME:1)});
-  const hist=H[g]||[];const run=1+(hist[0]>=1.6?1+(hist[1]>=1.6?1:0):0);const burn=E>=1.6?(run>=3?.6:run>=2?.8:1):1;if(sw>0)sw*=burn*ppvK*fbP(g).k;
-  const hold=fbHoldLoss(g,E,hist,segs);
-  let pen=0;if(g==='tech'){const ri=ms.reduce((a,s)=>a+fbRiTech(s),0);const sc=ms.filter(s=>!s.ric&&['cheat','dq','co'].includes(s.fin)&&fbExpo(s).tech).length;pen=-(ri+sc*FB_SCREW_TECH)}
-  out[g]=sw+hold+pen});return out}
 /* v457: a promo's crowds, for the tag under it — Chaos fiends when one's on the mic */
 function fbPromoGroups(p){try{if(!p||!p.a||!S.w[p.a])return [];const e=fbExpo(fbPromo(p,3));return FB_HC.filter(g=>(e[g]||0)>0)}catch(e){return []}}
 function fbPromoGroupsHtml(p){const l=fbPromoGroups(p);return l.length?`<span class="crseg">${l.map(g=>`<i class="fg-${g}" title="${FG_N[g]}">${fgIc(g)}</i>`).join('')}</span>`:''}
-/* v654: a hardcore crowd lights fully at FB_HC_LIT% — one real match of its own at the bar (fully reached, not main event) grows
-   it by FB_FED×FB_PER ≈ .6%, so that's the line; casuals keep FB_CAS_LIT */
-const FB_HC_LIT=.5;
-function fbCover(c){const lv=(v,lit)=>v==null?0:v>=lit?2:v>=0?1:0;const hc=fbHcHook(c)||{};const out={cas:lv(fbCasHook(c),FB_CAS_LIT)};FB_HC.forEach(g=>out[g]=lv(hc[g],FB_HC_LIT));return out}
-const FB_CW=['losing them: no real match of their own yet','holding steady','growing: a real match of their own'],FB_CWC=['not enough to hold them','just enough to hold them','hooked: stars, titles, spectacle or a story'];
-function fbCoverHtml(c){const v=fbCover(c);const W=FB_CW,WC=FB_CWC;const wd=g=>(g==='cas'?WC:W)[v[g]];
- return `<div class="crcov" role="button" tabindex="0" title="What the crowd symbols mean" onclick="fbCoverHelp()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();fbCoverHelp()}"><span class="crcl">Crowds served <b class="crq">ⓘ</b></span>${FB_G.map(g=>{const tr=typeof fbTrend==='function'?fbTrend(g):{n:0};const dn=tr.n<=-FB_TR_RUN;const tw=dn?` · down ${-tr.n} shows in a row`:'';return `<span class="crc l${v[g]} fg-${g}" title="${FG_N[g]}: ${wd(g)}${tw}" aria-label="${FG_N[g]}: ${wd(g)}${tw}">${fgIc(g)}${dn?`<b class="crtr">▼${-tr.n}</b>`:''}</span>`}).join('')}</div>`}
-/* tap the Crowds served row: what each symbol is and where it stands tonight */
-function fbCoverHelp(){const c=S.card&&S.card.p||[];const v=fbCover(c);const st=['Dim','Half-lit','Lit'];
- const rows=FB_G.map(g=>`<div class="row" style="gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)"><span class="crc l${v[g]} fg-${g}" style="flex:none;width:40px">${fgIc(g)}</span><span style="min-width:0"><b>${FG_N[g]}</b> <span class="muted tiny">· ${st[v[g]]}</span><br><span class="tiny muted">${(g==='cas'?FB_CWC:FB_CW)[v[g]]}</span>${(()=>{const tr=fbTrend(g);if(!tr.h.length)return '';return `<br><span class="tiny crsp">Last ${tr.h.length===1?'show':tr.h.length+' shows'}: ${fbTrSpark(tr.h)}</span>${tr.n<=-FB_TR_RUN?`<br><span class="tiny bad">Down ${-tr.n} shows in a row.</span> <span class="tiny">${v[g]===2?'Tonight\'s card should turn it around.':'They want '+esc(fbWant(g))+'.'}</span>`:''}`})()}</span></div>`).join('');
- openModal(`<div class="h mhd">Crowds served</div><p>Your fans are ${FB_G.length} crowds. Each symbol shows how tonight's card treats one of them, if every match lands where that crowd expects: <b>lit</b> means it should grow, <b>half-lit</b> means it should hold, <b>dim</b> means it's slipping.</p><div class="crcov crhelp">${rows}</div><p class="tiny muted">Hardcore crowds need a real match of their own. Casuals follow the card as a whole: big stars, titles, spectacle and hot feuds. The same symbols on a wrestler card show which crowds that wrestler draws.</p><button class="btn ghost" onclick="closeModal()">Close</button>`)}
+/* v728: Your crowds — each crowd's last few shows and, for one that keeps slipping, what it wants (opened from Needs your attention) */
+function fbCoverHelp(){const rows=FB_G.map(g=>{const tr=fbTrend(g);return `<div class="row" style="gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)"><span class="crseg fg-${g}" style="flex:none;width:28px;justify-content:center">${fgIc(g)}</span><span style="min-width:0"><b>${FG_N[g]}</b>${tr.h.length?`<br><span class="tiny crsp">Last ${tr.h.length===1?'show':tr.h.length+' shows'}: ${fbTrSpark(tr.h)}</span>`:''}${tr.n<=-FB_TR_RUN?`<br><span class="tiny bad">Down ${-tr.n} shows in a row.</span> <span class="tiny">They want ${esc(fbWant(g))}.</span>`:''}</span></div>`}).join('');
+ openModal(`<div class="h mhd">Your crowds</div><p>Your fans are ${FB_G.length} crowds. Hardcore crowds need a real match of their own every show. Casuals follow the card as a whole: big stars, titles, spectacle and hot feuds.</p><div>${rows}</div><button class="btn ghost" onclick="closeModal()">Close</button>`)}
 window.fbCoverHelp=fbCoverHelp;
 function fbGroupsHtml(m){const l=fbMatchGroups(m);return l.length?`<span class="crseg">${l.map(g=>`<i class="fg-${g}" title="${FG_N[g]}">${fgIc(g)}</i>`).join('')}</span>`:''}
-Object.assign(window,{fbCover,fbCoverHtml,fbGroupsHtml,fbMatchGroups,fbPromoGroupsHtml});
+Object.assign(window,{fbGroupsHtml,fbMatchGroups,fbPromoGroupsHtml});
 /* v500: a crowd's verdict says what happened to them, with one reason that names the cause and one thing to try next time.
    Explanations only: none of this changes how fans are scored. */
 const FB_VD={'Loved it':'good','Hooked':'good','Wanted more':'warn','Watching':'warn','Let down':'bad','Ignored':'bad','Tuned out':'bad'};
@@ -935,16 +901,6 @@ Object.assign(window,{fbSync,fbSyncAll,fbSeg,fbPromo,fbCalc,fbApply,fbResultsCar
 .srcr{display:grid;grid-template-columns:7.4em 1fr auto;gap:8px;align-items:baseline;padding:4px 0;border-top:1px solid rgba(255,255,255,.06)}
 .srcr:first-of-type{border-top:0}.srcr .fgw{font-size:12.5px}.srcr b{font:800 italic 14px/1.1 'BC',sans-serif;text-transform:uppercase}.srcr b.warn{color:var(--gold)}
 .srcr em{font:700 13px 'BC',sans-serif;font-style:normal;white-space:nowrap}
-.crcov{display:grid;grid-template-columns:auto repeat(6,1fr);align-items:center;gap:6px;margin:2px 0 10px}.crcov .crcl{font:800 italic 11px/1.05 'BC',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-right:4px;max-width:5.5em}
-.crcov .crc{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:40px;background:#111114;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:background .25s,box-shadow .25s,color .25s}
-.crcov .crc .fgi{display:block;width:18px;height:18px;margin:0;transition:filter .25s,opacity .25s}
-.crcov .crc::after{content:'';display:block;width:16px;height:3px;background:linear-gradient(90deg,var(--lt1,rgba(255,255,255,.14)) 0 7px,transparent 7px 9px,var(--lt2,rgba(255,255,255,.14)) 9px)}
-.crcov[role=button]{cursor:pointer}.crcov .crcl .crq{font:inherit;font-style:normal;opacity:.8}
-.crcov.crhelp{display:block;margin:6px 0}.crcov.crhelp .crc{height:36px}
-.crcov .crc.l0{color:rgba(255,255,255,.3)}.crcov .crc.l0 .fgi{opacity:.55}
-.crcov .crc.l1{background:color-mix(in srgb,currentColor 9%,#111114);box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 45%,transparent);--lt1:currentColor}.crcov .crc.l1 .fgi{opacity:.85}
-.crcov .crc.l2{background:color-mix(in srgb,currentColor 24%,#111114);box-shadow:inset 0 0 0 2px currentColor,0 0 12px color-mix(in srgb,currentColor 45%,transparent);--lt1:currentColor;--lt2:currentColor}.crcov .crc.l2 .fgi{filter:drop-shadow(0 0 4px currentColor)}
-.crcov .crc .crtr{position:absolute;top:1px;right:2px;font:800 10px/1 'BC',sans-serif;color:#e0574f;letter-spacing:0}
 .crsp b{font:700 11.5px 'BC',sans-serif;margin-right:2px}
 .fbres .fbr small.bad{color:var(--bad);font-weight:700}.fbres .fbr small.good{color:var(--good);font-weight:700}
 .tell.fmeet{color:var(--gold2);background:rgba(216,180,73,.12);box-shadow:inset 0 0 0 1px rgba(216,180,73,.45)}

@@ -581,7 +581,7 @@ hookStep('render','desktop Office',{after(){try{officeCols()}catch(e){console.er
    ===================================================================================================================== */
 const CM='body:not(.tv)';
 const css9=`@media ${MQ}{
- html.lk-hy ${CM} main .card .h.small,html.lk-hy ${CM} main .h.small,html.lk-hy ${CM} main .card .h.wkh,${CM} main .wkg,${CM} main .chk,${CM} .dkbr .dkbrh b,${CM} main .crcov .crcl,html.lk-hy ${CM} main .card.conbar>.row>b,html.lk-hy ${CM} main details.card>summary .h.small{font:700 12px/1.2 'Barlow',sans-serif!important;font-style:normal!important;letter-spacing:.14em!important;text-transform:uppercase;color:#9c978d!important;-webkit-text-fill-color:#9c978d!important}
+ html.lk-hy ${CM} main .card .h.small,html.lk-hy ${CM} main .h.small,html.lk-hy ${CM} main .card .h.wkh,${CM} main .wkg,${CM} main .chk,${CM} .dkbr .dkbrh b,html.lk-hy ${CM} main .card.conbar>.row>b,html.lk-hy ${CM} main details.card>summary .h.small{font:700 12px/1.2 'Barlow',sans-serif!important;font-style:normal!important;letter-spacing:.14em!important;text-transform:uppercase;color:#9c978d!important;-webkit-text-fill-color:#9c978d!important}
  ${CM} main .tcs .tclb{color:#e9e4d8}
  ${CM} main .tcs .tcnum{color:#8a857b}
  ${CM} main .wkp .wkr .wki{display:none}
@@ -685,7 +685,7 @@ function bookCalm(m){if(!m.classList.contains('dk2'))return;const L=m.querySelec
   h.insertAdjacentHTML('beforeend',`<i>${n}</i>`);h.setAttribute('role','button');h.tabIndex=0;h.onclick=()=>dkChamp();h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();dkChamp()}}});
  /* Suggest the rest / Clear card right above the slots */
  const ac=L.querySelector(':scope>.row.bkacts'),rd=L.querySelector(':scope>.rord');
- if(ac&&rd){const top=L.querySelector(':scope>.crcov')||rd.previousElementSibling;if(top&&top!==ac&&top.nextElementSibling!==ac)top.after(ac)}}
+ if(ac&&rd){const top=rd.previousElementSibling;if(top&&top!==ac&&top.nextElementSibling!==ac)top.after(ac)}}
 /* the reveal says "click" on a computer: its hints were written for a phone ("Tap for segment 2", "Tap anywhere to advance") */
 function clickWords(){const m=document.getElementById('modal');if(!m||!desk()||!document.getElementById('srv'))return;
  const tw=document.createTreeWalker(m,NodeFilter.SHOW_TEXT);let t;
@@ -726,7 +726,7 @@ function bookPanes(m){if(!m.classList.contains('t-book'))return;
  const grid=(cls,before,l,r)=>{let G=L.querySelector(':scope>.'+cls);if(!G){G=document.createElement('div');G.className=cls;G.innerHTML='<div></div><div></div>'}
   const [a,b]=G.children;l.forEach(q=>{const n=L.querySelector(q);if(n)a.appendChild(n)});r.forEach(q=>{const n=L.querySelector(q);if(n)b.appendChild(n)});
   if(!a.children.length&&!b.children.length){G.remove();return}if(before&&before.parentNode===L)L.insertBefore(G,before);else if(G.parentNode!==L)L.appendChild(G)};
- const rd=L.querySelector(':scope>.rord');let hd=rd&&rd.previousElementSibling;while(hd&&hd.matches('.crcov,.bkacts'))hd=hd.previousElementSibling;
+ const rd=L.querySelector(':scope>.rord');let hd=rd&&rd.previousElementSibling;while(hd&&hd.matches('.bkacts'))hd=hd.previousElementSibling;
  grid('dktop',hd,TOPL,TOPR);grid('dkbot',null,BOTL,BOTR);
  if(R){if(R.parentNode!==m||R.nextSibling!==L)m.insertBefore(R,L);m.classList.add('dkr');rail(R)}}
 /* 13. the roster column (v686): every wrestler you can book, free ones first by popularity. Drag one onto a segment, a
