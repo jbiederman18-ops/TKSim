@@ -1,2 +1,8 @@
 __pycache__/
 *.pyc
+
+# local-only files (never commit)
+node_modules/
+.claude/
+firebase/.firebaserc
+firebase/functions/package-lock.json
