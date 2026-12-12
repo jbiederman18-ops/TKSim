@@ -535,7 +535,7 @@ beef:{
   "[*sq] squash match tonight. big man eats a jobber in two minutes. cinema",
   "[*sq] love a good squash. no selling, no comeback, just violence from a large man"],
  loveM:["[own,m] {F} is the biggest human on this roster and they let {him:F} be big. finally",
-  "[own,m] {F} threw somebody like a duffel bag in {M}. i need to lift more",
+  "[own,m] {F} threw somebody like a duffel bag tonight. i need to lift more",
   "[two] {A} vs {B}. two refrigerators fighting. ^HOSS FIGHT",
   "[two,m] {A} and {B} chopped each other’s chests raw. you could hear it in the parking lot",
   "[own,m] {F} was enormous tonight and they let {him:F} throw people. as it should be",
@@ -554,15 +554,15 @@ beef:{
   "one hoss fight is not enough. i need three",
   "show was ok. nobody got lariated inside out though",
   "[!*sq] no squash all night. let the big guys eat"],
- mehM:["[own,m] {F} was in {M} and they made {him:F} sell for a cruiserweight. why",
+ mehM:["[own,m] they made {F} sell for a cruiserweight. why",
   "[two] {A} vs {B} was fine but nobody got thrown",
-  "[own,m] {F} spent {M} getting outwrestled. stop booking big men like this",
+  "[own,m] {F} got outwrestled start to finish. stop booking big men like this",
   "[m] {M} needed way more beef"],
  hate:["^NOT ONE BIG MAN GOT TO HIT ANYBODY",
   "show was all flips and headlocks. where’s the meat",
   "watched the whole thing and nobody over 250. what are we doing"],
- hateM:["[own,m] they booked {F} like a midcard nobody in {M}. {he:F} {is:F} 300 pounds of potential",
-  "[own,m] they had {F} in {M} and wasted {him:F}. criminal",
+ hateM:["[own,m] they booked {F} like a midcard nobody tonight. {he:F} {is:F} 300 pounds of potential",
+  "[own,m] they had {F} on the card and wasted {him:F}. criminal",
   "[two] {A} vs {B} and nobody even threw a chop. soft"],
  ign:["no big men on tv tonight. not one",
   "zero hoss fights. zero",
@@ -602,13 +602,14 @@ const XR_SAY={
 const XR_ADD={ppv:["Pay-per-view numbers are always louder.","Big show, big timeline.","Everything’s louder on a pay-per-view."],
  lost:["And some of them watched {OT} instead. They’re posting about it.","A chunk of them flipped to {OT}, and they’re saying so."],
  won:["We also picked up some of {OT}’s fans tonight. They’re already posting.","A few of {OT}’s fans came over. They’re posting about it."]};
-/* his "Next week" note: a lead-in in his voice, then the crowd’s tip (r.nx) */
-const XR_LEAD={tech:["The Technical Purists are loud about this one:","From the workrate crowd:","The Purists’ main complaint:"],
- blood:["The Bloodhounds, cleaned up:","From the blood crowd:","The Bloodhounds want one thing:"],
- flip:["The Flippy fans keep saying the same thing:","From the high-flyer crowd:","Flippy fans’ main ask:"],
- chaos:["The chaos crowd is asking for this:","From the run-in crowd:","Chaos Fiends’ main ask:"],
- beef:["The Meatheads keep posting the same thing:","From the big-man crowd:","The Meatheads want one thing:"],
- cas:["The casuals keep saying the same thing:","From the casual crowd:","Casuals’ main ask:"]};
+/* his "Next week" note: a lead-in in his voice, then the crowd’s tip (r.nx). The tip is advice to the GM ("Give them…",
+   "Their match needs…"), so a lead names the crowd it’s about rather than quoting them */
+const XR_LEAD={tech:["About the Technical Purists:","For the workrate crowd:","My note on the Purists:"],
+ blood:["About the Bloodhounds:","For the blood crowd:","My note on the Bloodhounds:"],
+ flip:["About the Flippy fans:","For the high-flyer crowd:","My note on the Flippy fans:"],
+ chaos:["About the Chaos Fiends:","For the run-in crowd:","My note on the Chaos Fiends:"],
+ beef:["About the Meatheads:","For the big-man crowd:","My note on the Meatheads:"],
+ cas:["About the casuals:","For the casual crowd:","My note on the casuals:"]};
 const XR_OFF=["Your call, boss.","","","",""];
 const XR_SEEN_MAX=160;
 /* v560: All Stars games swap X Redditino for Fax Hotlineo and the timeline for calls to the 1-900 hotline (era90.js sets
