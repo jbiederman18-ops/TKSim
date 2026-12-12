@@ -202,12 +202,21 @@ const css2=`
     edge on a phone; on a computer they line up with the panels below them */
  body:not(.tv) main>.card.showcard,body:not(.tv) main>.card.phead{margin-left:0;margin-right:0}
  /* 7. draft: the tale of the tape beside the board */
- body:not(.tv) main.dkdraft:has(>.ttape){max-width:1240px;display:grid;grid-template-columns:400px minmax(0,1fr);column-gap:24px;align-items:start}
+ body:not(.tv) main.dkdraft:has(>.ttape){max-width:1240px;display:grid;grid-template-columns:400px minmax(0,1fr);column-gap:24px;align-items:start;grid-auto-flow:row dense}
  body:not(.tv) main.dkdraft:has(>.ttape)>*{grid-column:2;min-width:0}
- body:not(.tv) main.dkdraft:has(>.ttape)>.dhead,body:not(.tv) main.dkdraft:has(>.ttape)>.dpin{grid-column:1/-1}
- body:not(.tv) main.dkdraft:has(>.ttape)>.ttape{grid-column:1;grid-row:3/span 30;position:sticky;top:calc(var(--toph,60px) + var(--dpinh,70px) + 12px);margin-top:0}
+ /* everything above the roster strip (a league's turn bar, the draft header) and the strip itself run full width; the tape
+    takes the left column from the first row under them (dense placement), wherever the strip lands */
+ body:not(.tv) main.dkdraft:has(>.ttape)>.dhead,body:not(.tv) main.dkdraft:has(>.ttape)>.dpin,body:not(.tv) main.dkdraft:has(>.ttape)>:has(~.dpin){grid-column:1/-1}
+ body:not(.tv) main.dkdraft:has(>.ttape)>.ttape{grid-column:1;grid-row:span 30;position:sticky;top:calc(var(--toph,60px) + var(--dpinh,70px) + 12px);margin-top:0}
+ /* the Draft board: every GM's team side by side */
+ body:not(.tv) main.dkdraft{max-width:1240px}
+ body:not(.tv) main.dkdraft .dteams{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start}
+ body:not(.tv) main.dkdraft .dteams>.dteam{margin:0;min-width:0}
+ body:not(.tv) main.dkdraft .dteam.oc{box-shadow:inset 0 3px 0 var(--red)}
+ body:not(.tv) main.dkdraft .dtr .dts{max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ body:not(.tv) main.dkdraft .dtr .dtn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
-@media (min-width:1800px){body:not(.tv) main{max-width:1480px}body:not(.tv) main.t-book.dk2{max-width:1400px}body:not(.tv) main.dkdraft:has(>.ttape){max-width:1400px}}
+@media (min-width:1800px){body:not(.tv) main{max-width:1480px}body:not(.tv) main.t-book.dk2{max-width:1400px}body:not(.tv) main.dkdraft,body:not(.tv) main.dkdraft:has(>.ttape){max-width:1400px}}
 @media (min-width:1100px) and (max-width:1359px){body:not(.tv) nav.tabs button{padding:0 11px;letter-spacing:.08em}body:not(.tv) .hud .hl{display:none}body:not(.tv) .dkgo kbd{display:none}}
 /* 10. tabs placed by fitTabs: --dk-navx is their left edge; dknv1 tightens them, dknv2 shows icons only */
 @media ${MQ}{
