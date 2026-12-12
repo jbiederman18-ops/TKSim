@@ -13,18 +13,20 @@
    "Upset about how a friend was treated"), so morale never moves for no reason; each shared moment has an FG_REVEAL_P
    chance of naming them (certain by the FG_REVEAL_N-th, or when a star comes to the office), with a This week news line.
    Friends also drift apart: now and then someone falls out with their group (likelier when two of them have real backstage
-   heat), spends FG_ALONE weeks on their own, then finds a different group. Known pairs that split are announced.
+   heat; at most one a week per roster, then none for FG_GAP weeks), spends FG_ALONE weeks on their own, then finds a different group. Known pairs that split are announced.
    Groups are dealt fresh each game (S.seed). New arrivals (free agents, call-ups, trades) find a group a while later, or
    stay loners. The offline rival's locker room keeps its simpler morale. Loaded after morale.js, before inbox.js. */
 'use strict';
 let FG_SHARE=.35;const FG_MIN=3,FG_SIZE=5,FG_LONER=.12,FG_STAR=75,FG_VIS=2,FG_PER=4.5;
 const fgHum=b=>!!b&&(typeof MOR_HUM!=='function'||MOR_HUM(b));
 const fgPair=(a,b)=>a<b?a+'|'+b:b+'|'+a;
-let FG_REVEAL_P=.3,FG_REVEAL_N=3,FG_REVEAL_M=0,FG_SPLIT=.025,FG_SPLIT_HEAT=.3;const FG_ALONE=[5,9];
+let FG_REVEAL_P=.3,FG_REVEAL_N=3,FG_REVEAL_M=0,FG_SPLIT=.009,FG_SPLIT_HEAT=.15;const FG_ALONE=[5,9];
+/* a roster loses at most one friendship a week, and none for FG_GAP weeks after one ends (S.fgl[brand] = that week) */
+const FG_GAP=8;
 /* v369: a visit waits outside the office up to FG_WAIT weeks. A split that never gets its
    visit (it waited too long, or another split came first) still makes the news, so a known friendship never ends silently. */
 const FG_WAIT=4;
-function fgDriftNews(b){const v=S.fgd&&S.fgd[b];if(!v)return;const A=S.w[v.a],Y=S.w[v.y];if(A&&Y&&b==='p')fgNews(`💔 ${A.name} and ${Y.name} aren't friends anymore.`);fgdNext(b)}
+function fgDriftNews(b){const v=S.fgd&&S.fgd[b];if(!v)return;const A=S.w[v.a],Y=S.w[v.y];if(A&&Y&&b==='p'&&A.own==='p')fgNews(`💔 ${A.name} and ${Y.name} aren't friends anymore.`);fgdNext(b)}
 /* v371: splits queue up (one visit a week each) instead of replacing each other */
 function fgdNext(b){const q=S.fgdq&&S.fgdq[b];const n=q&&q.shift();if(n){n.w=AW();S.fgd[b]=n}else if(S.fgd)delete S.fgd[b]}
 /* league news is shared by every GM, so friendships go to the private feed there */
@@ -99,10 +101,11 @@ if(typeof finishDraft==='function'){hookStep('finishDraft','friends.js',{after(c
 /* friends drift apart, and loners find a new crowd */
 function fgChurn(b){if(!fgHum(b)||!S.fg||!S.fgm||!S.fgm[b])return;const wk=AW();const r=ownList(b).filter(w=>fgOn(w.id,b));S.fgf=S.fgf||{};if(S.fgx)Object.keys(S.fgx).forEach(k=>{const x=S.fgx[k];if(x&&x.old!==undefined&&x.back!==undefined){S.fgf[k]=x;delete S.fgx[k]}});
  const groups={};r.forEach(w=>{const g=S.fg[w.id];if(g&&g[0]==='g')(groups[g]=groups[g]||[]).push(w)});
- Object.entries(groups).forEach(([g,m])=>{if(m.length<2)return;let hot=null;
+ S.fgl=S.fgl||{};let quiet=S.fgl[b]!=null&&wk-S.fgl[b]<FG_GAP;
+ Object.entries(groups).forEach(([g,m])=>{if(quiet||m.length<2)return;let hot=null;
   for(let i=0;i<m.length&&!hot;i++)for(let j=i+1;j<m.length;j++)if(typeof beefOf==='function'&&beefOf(m[i].id,m[j].id)>=(typeof BEEF_MIN!=='undefined'?BEEF_MIN:40)){hot=[m[i],m[j]];break}
   if(Math.random()>=(hot?FG_SPLIT_HEAT:FG_SPLIT))return;
-  const top=m.slice().sort((a,c)=>c.pop-a.pop)[0];const pool=hot?hot.filter(w=>w!==top):m.filter(w=>w!==top);const L=pool.length?pick(pool):null;if(!L)return;
+  const top=m.slice().sort((a,c)=>c.pop-a.pop)[0];const pool=hot?hot.filter(w=>w!==top):m.filter(w=>w!==top);const L=pool.length?pick(pool):null;if(!L)return;quiet=true;S.fgl[b]=wk;
   const known=m.filter(o=>o!==L&&fgIsKnown(L.id,o.id));m.forEach(o=>{if(S.fgc)delete S.fgc[fgPair(L.id,o.id)]});
   S.fg[L.id]='l'+(++S.fgN);S.fgf[L.id]={old:g,back:wk+RI(FG_ALONE[0],FG_ALONE[1])};
   /* v364: they come and tell you themselves (inbox.js) — about the friend they were closest to, or the one they fell out with */
