@@ -429,7 +429,7 @@ function slotHtml(i){const c=card(),sl=c[i];if(xoV(sl))return xoHtml(i);let act=
   mods=((fl||sq)&&st==='std'?'':tag('x',st!=='std'&&f.spec.length?'g':st==='std'?'q':'',esc(STIPS[st].n)))+(d.title&&S.titles[d.title]?tag('t','g',`${esc(S.titles[d.title].n)} title`):!fl&&!oc&&d.sides.flat().some(id=>id&&isChamp(id))?tag('t','q','Non-title'):'')
    +(d.nc||fl||sq||oc?'':tag('f',fk==='clean'?'q':'',esc(FINS[fk].n)))+(d.bo&&!fl&&!sq&&!oc?tag('f','g','💥 Blow-off'):'')+(d.cash&&W_(d.cash.a)?tag('f','g',`💼 ${esc(ln(W_(d.cash.a)))} cashes in`):'')+(d.nc||oc||(tr&&d.tour.k==='c2')?'':tag('r',rx?'':'q',rx?`${RUNIN[d.ri.k].i} Run-in · ${esc(ln(rx))}`:'No run-in'))}
  const empty=!idsOf(i,m).length;
- const live=act&&TC.open;const sum=empty&&!live?(opt?`<div class="tcsum">Optional</div>`:'')
+ const live=act&&TC.open;const sum=empty&&!live?''
   
   :!promo&&op&&!empty?`<div class="tcsum"><b>${esc(MT.open.n)}</b> · Someone answers live${m.open&&m.open.hope&&W_(m.open.hope)?` · crowd wants ${esc(W_(m.open.hope).name)}`:''}</div>`
   :!promo&&d&&fl?`<div class="tcsum"><b>${esc(spName(d)||MT[d.type].n)}</b> · ${isSp(d)&&d.sides.length<SPK[d.sp].size?`${d.sides.length} of ${SPK[d.sp].size} entrants${d.sides.length<spMin(d)?` · at least ${spMin(d)}`:''}`:`${d.sides.length} entrants`}${d.sides[d.winner]?` · ${esc(sideName(d.sides[d.winner]))} wins`:''}</div>`
@@ -437,7 +437,7 @@ function slotHtml(i){const c=card(),sl=c[i];if(xoV(sl))return xoHtml(i);let act=
  const tl=tellFor(i);const pl=!promo&&d&&!empty?tcPipLine(d,curShow()):'';
  return `<div class="tcs ${act?'act':''} ${main?'me':''} ${opt?'opt':''}" data-tcs="${i}" data-dp="slot:${i}">
  <div class="tcnum" data-dg="slot:${i}" title="Hold and drag to move it">${i+1}</div>
- <div class="tcin${dkRow()?' dkrow':''}"><div class="tchd"><span class="tclb">${esc(slotLab(i))}${tr&&TOURS[d.tour.k]?` · ${TOURS[d.tour.k].i} ${esc(TOURS[d.tour.k].n)} ${esc(d.tour.lab)}`:fl&&d.sp&&SPK[d.sp]?` · ${SPK[d.sp].i} ${esc(SPK[d.sp].n)}`:fl&&d.type==='gauntlet'?' · 🎰 Casino Gauntlet':op?' · 🎤 Open challenge':''}${d&&d.stip==='bng'?' · Blood &amp; Guts':''}</span>${tl?`<span class="tctl">${tl}</span>`:empty&&!live?`<span class="tcbk">${opt?'Add':'Book it'}</span>`:''}${!empty?`<button class="tcdet" onclick="event.stopPropagation();segDetails(${i})">Why?</button>`:''}</div>
+ <div class="tcin${dkRow()?' dkrow':''}"><div class="tchd"><span class="tclb">${esc(slotLab(i))}${opt&&empty&&!live?' <small class="tcopt">optional</small>':''}${tr&&TOURS[d.tour.k]?` · ${TOURS[d.tour.k].i} ${esc(TOURS[d.tour.k].n)} ${esc(d.tour.lab)}`:fl&&d.sp&&SPK[d.sp]?` · ${SPK[d.sp].i} ${esc(SPK[d.sp].n)}`:fl&&d.type==='gauntlet'?' · 🎰 Casino Gauntlet':op?' · 🎤 Open challenge':''}${d&&d.stip==='bng'?' · Blood &amp; Guts':''}</span>${tl?`<span class="tctl">${tl}</span>`:empty&&!live?`<span class="tcbk">${opt?'Add':'Book it'}</span>`:''}${!empty?`<button class="tcdet" onclick="event.stopPropagation();segDetails(${i})">Why?</button>`:''}</div>
  ${dkRow()?dkSlot(sum,mat,many,fld,pl,mods,promo&&m.a&&PT[m.type]?PT[m.type]:null):`${sum}${mat?`<div class="tcmat${many?' many':''}${fld?' fld':''}">${mat}</div>`:''}${pl}${mods?`<div class="tcmods">${mods}</div>`:''}`}</div></div>`}
 /* v686: on a computer each segment is one row — what it is on the left, the cards in the middle, how it reads on the right
    (desk.js lays it out). The head stays first in .tcin, so the left column gets the rest of it. */
@@ -994,14 +994,14 @@ html.tcards .tkc{--w:92px;position:relative;flex:none;width:var(--w);aspect-rati
 .tkc.pinned .tcf{box-shadow:inset 0 0 0 2px var(--red),0 6px 14px rgba(0,0,0,.55)}.tkc.pinned .tcp,.tkc.pinned .tcg{filter:saturate(.5) brightness(.8)}
 .tkc:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 /* the table */
-.tcrord{display:flex;flex-direction:column;gap:10px}
+.tcrord{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
 .tcs{position:relative;display:grid;grid-template-columns:16px 1fr;background:#141417;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;transition:box-shadow .2s,background .2s}
 .tcs.act{box-shadow:inset 0 0 0 2px var(--gold)}.tcs.drag-ok{box-shadow:inset 0 0 0 1px rgba(242,193,78,.45)}.tcs.over{box-shadow:inset 0 0 0 3px var(--gold);background:#1d1a12}
 .tcs .tcnum{background:#2a2a30;color:var(--gold);font:900 italic 12px/1 'BC',sans-serif;display:flex;align-items:center;justify-content:center;touch-action:none}.tcs.opt .tcnum{background:#1d1e23}.tcs.me .tcnum{background:var(--red);color:#fff}
 .tcs .tcin{padding:9px 12px 12px;min-width:0}
 .tcs .tchd{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap}.tcs .tctl{order:3;flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap}.tcs .tcmat.many .tkc{--w:62px}.tcs .tcmat.many .tcdrop{width:62px}.tcs .tcmat.many .tcs [data-tcon].over .tcf{box-shadow:inset 0 0 0 3px var(--gold),0 0 0 3px rgba(242,193,78,.35)}.tcs [data-tcon].over{transform:scale(1.05)}
 .tcdrop.mini{width:30px}.tcs .tclb{flex:1;min-width:0;font:800 italic 14px/1.1 'BC',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
-.tcs .tctl .tell{margin:0}.tcs .tcbk{font:800 italic 12px/1 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px 3px;background:var(--gold);color:#111;clip-path:var(--slant)}.tcs.opt .tcbk{background:#1d1e23;color:var(--gold)}
+.tcs .tctl .tell{margin:0}.tcs .tcbk{font:800 italic 12px/1 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px 3px;background:var(--gold);color:#111;clip-path:var(--slant)}.tcs.opt .tcbk{background:none;color:var(--gold);box-shadow:inset 0 0 0 1.5px var(--gold)}.tcs .tcopt{font:500 12px/1 'Barlow',sans-serif;letter-spacing:0;text-transform:none;color:var(--mut);margin-left:4px}
 .tcs .tcdet{font:800 italic 13px/1 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px 5px;background:transparent;color:var(--gold);box-shadow:inset 0 0 0 1.5px var(--gold);clip-path:var(--slant);border:0;cursor:pointer}
 .tcs .tcsum{font-size:13px;color:var(--mut);margin-top:3px}.tcs .tcsum b{color:var(--text);font-weight:600}
 .tcs .tcmat{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;row-gap:16px;margin-top:14px}
