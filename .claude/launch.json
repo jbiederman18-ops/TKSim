@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "tksim",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-c", "import os,sys;os.chdir(sys.argv[1]);from http.server import test,SimpleHTTPRequestHandler as H;test(H,port=8765,bind='127.0.0.1')", "/private/tmp/claude-501/s/463618348133/scratchpad/site"],
+      "port": 8765
+    }
+  ]
+}
