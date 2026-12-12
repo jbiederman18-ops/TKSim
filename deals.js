@@ -64,11 +64,11 @@ function dealTermTxt(w,k){const d=w.deal||{};
  return '📺 On every PPV card this season'}
 /* v354: a broken contract term pays out — their agent invokes the clause (BREACH_PAY weeks of salary) */
 let BREACH_PAY=6;
-function breach(w,b,what,notes){w.mor=clamp(w.mor-15,0,100);w.trust=(w.trust||0)+1;const owe=BREACH_PAY&&S.money&&S.money[b]!=null?Math.round(sal(w)*BREACH_PAY):0;if(owe){S.money[b]-=owe;what+=` (their agent collects ${money(owe)})`}
+function breach(w,b,what,notes){morW(w,-15,'Contract promise broken');w.trust=(w.trust||0)+1;const owe=BREACH_PAY&&S.money&&S.money[b]!=null?Math.round(sal(w)*BREACH_PAY):0;if(owe){S.money[b]-=owe;what+=` (their agent collects ${money(owe)})`}
  if(typeof ripple==='function')ripple(w,b);const n=`💔 ${w.name}: ${what} — that was in the contract (morale −15${w.trust>=2?', and they\'re losing trust in '+nameOf(b):''}).`;notes.push(n);if(b==='p'||ON())news(n);
  if(w.trust>=3&&Math.random()<.5)leave(w,`😤 ${w.name} walked out on ${nameOf(b)} after one broken promise too many.`,notes)}
 /* a promise kept: they're happier, and a little trust comes back */
-function kept(w,what,notes){w.mor=clamp(w.mor+6,0,100);if(w.trust)w.trust--;notes.push(`✅ ${w.name} ${what} (morale +6).`)}
+function kept(w,what,notes){morW(w,6,'Contract promise kept');if(w.trust)w.trust--;notes.push(`✅ ${w.name} ${what} (morale +6).`)}
 /* after a brand's show airs: who main-evented, who had a title match, who was on the card */
 function dealAir(b,info,show,notes){if(!(b==='p'||ON()))return;const now=AW();
  ownList(b).forEach(w=>{const d=w.deal;if(!d)return;
@@ -136,7 +136,7 @@ function ccFinish(m,b){if(!(b==='p'||ON()))return null;
   S.ccOwe=(S.ccOwe||[]).filter(x=>x.a!==w.id).concat([{a:w.id,k:d.k,b:d.b,made:AW(),by:d.k==='big'?AW()+CC_BIG:ccBy().wk}])});
  const l=ccLosers(m,b);if(!l.length)return null;const w=l.sort((x,y)=>y.pop-x.pop)[0];
  if(!m._hrFinal&&Math.random()<.5){m.winner=m.sides.findIndex(s=>s.includes(w.id));return {pen:.25,note:`🎬 Creative control: ${w.name} refused the finish and went over instead (−¼★).`}}
- w.mor=clamp(w.mor-18,0,100);w.trust=(w.trust||0)+1;return {pen:0,note:`🎬 ${w.name} did the job under protest — they have creative control and you overruled them (morale −18).`}}
+ morW(w,-18,'You overruled their creative control');w.trust=(w.trust||0)+1;return {pen:0,note:`🎬 ${w.name} did the job under protest — they have creative control and you overruled them (morale −18).`}}
 function ccIssues(c){return (c||[]).filter(sl=>sl&&sl.k==='match'&&sl.d).flatMap(sl=>ccLosers(sl.d,'p').map(w=>({w,m:sl.d})))}
 /* checked when you lock in or go live: talk them round, change the card, or go live anyway */
 function ccGate(c){if(GL_OK){GL_OK=false;return false}const l=ccIssues(c);if(!l.length)return false;openModal(ccNegHtml(true));return true}
@@ -268,17 +268,17 @@ function negSend(){if(!DL||mpLocked())return;const w=S.w[DL.id];const ask=DL.ask
  const all=o.bonus>=ask.bonus&&o.sal>=ask.sal&&ask.perks.every(k=>o.perks.includes(k));
  /* v319: decide the insult up front — it was read before it was declared, so any offer short of everything threw and did nothing */
  const insulted=!all&&Math.random()<negInsult(w,o,ask);
- if(all||(u>=need&&!insulted)){S.money.p-=o.bonus;w.sal=o.sal;w.con=Math.max(0,w.con)+conTerm(w,'p',w.con);w.mor=clamp(w.mor+(all?12:6),0,100);delete w.neg;dealTerms(w,o.perks);
+ if(all||(u>=need&&!insulted)){S.money.p-=o.bonus;w.sal=o.sal;w.con=Math.max(0,w.con)+conTerm(w,'p',w.con);morW(w,all?12:6,'Re-signed');delete w.neg;dealTerms(w,o.perks);
   news(`✍️ ${w.name} re-signed with ${S.gm}.`);save();render();
   return openModal(`<div class="h mhd">🤝 Deal done</div><p><b>${esc(w.name)}</b> is signed through ${w.con} more weeks at ${money(w.sal)}/wk.</p>${o.perks.length?`<p class="muted tiny">In the contract: ${o.perks.map(k=>PERKS[k].i+' '+PERKS[k].n).join(', ')}. You'll see what's owed on the Book screen.</p>`:''}<button class="btn" onclick="closeModal()">OK</button>`)}
  if(!insulted&&u>=need-.3&&r<3){/* they meet you partway: split the money and dig in on the demand they care about most */
   const W=dealWants(w);const dropped=ask.perks.filter(k=>!o.perks.includes(k)).sort((a,b)=>W[b]-W[a]);const keep=dropped.filter((k,j)=>W[k]>=1.15&&(j===0||k==='cc')).slice(0,2);
   const extra=dropped.length>keep.length?1.1:1;
   const nx={bonus:Math.max(o.bonus,Math.round((ask.bonus+o.bonus)/2*extra)),sal:Math.max(o.sal,Math.round((ask.sal+o.sal)/2*extra)),perks:o.perks.filter(k=>ask.perks.includes(k)).concat(keep)};
-  w.neg={r:r+1,wk:AW(),ask:nx};w.mor=clamp(w.mor-2,0,100);save();
+  w.neg={r:r+1,wk:AW(),ask:nx};morW(w,-2,'Contract talks dragged on');save();
   DL={id:w.id,mode:'neg',bi:2,si:2,ask:nx,perks:new Set(nx.perks)};renderDeal();
   return toast(`${w.name} came back with a counter${keep.length?` — they won't budge on ${PERKS[keep[0]].n.toLowerCase()}`:''}.`)}
- w.neg={no:AW()+2};w.mor=clamp(w.mor-(insulted?10:6),0,100);save();render();
+ w.neg={no:AW()+2};morW(w,-(insulted?10:6),insulted?'Insulted by your contract offer':'Contract talks fell through');save();render();
  openModal(`<div class="h mhd">🚪 ${esc(w.name)} walks away</div><p>${insulted?'They took that offer as an insult. ':'They\'re not taking that. '}${w.con<=2?"Their contract is almost up — if nothing changes, they'll test free agency.":'You can try again in two weeks, but they won\'t come cheaper.'}</p><p class="muted tiny">Morale −${insulted?10:6}.</p><button class="btn" onclick="closeModal()">OK</button>`)}
 
 /* ---------- briefing section ---------- */

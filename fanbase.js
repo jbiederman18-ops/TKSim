@@ -894,7 +894,7 @@ const FB_REIN_WK=6,FB_REIN_MOR=35,FB_REIN_OUT=4;
 function fgReinWant(w){if(!w||w.own!=='p'||w.inj||fgUnd(w))return false;const x=S.fgx&&S.fgx[w.id];if(x&&x.ask&&AW()-x.ask<(x.did?40:20))return false;if(w.rein||w.inj||w.con<=FB_REIN_OUT+1)return false;try{if(isChamp(w.id)||(typeof arcIn==='function'&&arcIn(w.id))||inFeud(w.id))return false}catch(e){}if(x&&x.g&&x.at&&AW()-x.at<10)return false;
  return (S.week-(w.last||0))>=FB_REIN_WK&&S.week>FB_REIN_WK||w.mor<FB_REIN_MOR}
 function fgReinvent(id,g){const w=S.w[id];if(!w)return;S.fgx=S.fgx||{};const x=S.fgx[id]=S.fgx[id]||{l:{},n:0};x.ask=AW();
- if(g&&g!=='no'){x.pend=g;x.did=1;w.inj=Math.max(w.inj||0,FB_REIN_OUT);w.susp=true;w.rein=1;w.mor=clamp(w.mor+8,0,100);news(`🎭 ${w.name} is away for ${FB_REIN_OUT} weeks, relearning how to work for the ${fbN(g)}.`)}else{w.mor=clamp(w.mor-4,0,100);news(`🎭 You told ${w.name} to stay the course.`)}
+ if(g&&g!=='no'){x.pend=g;x.did=1;w.inj=Math.max(w.inj||0,FB_REIN_OUT);w.susp=true;w.rein=1;morW(w,8,'You let them reinvent themselves');news(`🎭 ${w.name} is away for ${FB_REIN_OUT} weeks, relearning how to work for the ${fbN(g)}.`)}else{morW(w,-4,'Told to stay the course');news(`🎭 You told ${w.name} to stay the course.`)}
  try{save()}catch(e){}try{if(typeof closeModal==='function')closeModal()}catch(e){}try{render()}catch(e){}}
 /* back from retraining: the new crowd takes effect now */
 function fgReinBack(w){const x=S.fgx&&S.fgx[w.id];const g=x&&x.pend;delete w.rein;w.fat=0;if(x&&g){x.g=g;x.at=AW();delete x.pend;return `🎭 ${w.name} is back, rebuilt for the ${fbN(g)}.`}return `✅ ${w.name} is back.`}
