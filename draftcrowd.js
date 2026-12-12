@@ -40,7 +40,7 @@ function dcShort(b){const own=ownList(b),n=own.length,fin=n+(typeof picksLeft===
    roster strip opens the board filtered to it (tap it again to clear). */
 let dtf='all';
 function dcHas(w,f){return !f||f==='all'?true:f==='M'||f==='F'?w.g===f:fgOf(w).includes(f)}
-function dcF(k){if(typeof TV!=='undefined'&&TV)return;dtf=dtf===k&&dv==='teams'?'all':k;dv='teams';render()}
+function dcF(k){dtf=dtf===k&&dv==='teams'?'all':k;dv='teams';render()}
 function dcFilterName(f,n){const one=n===1;return f==='M'?(one?'man':'men'):f==='F'?(one?'woman':'women'):(one?DC_ONE[f]:DC_MANY[f])||(FG_S[f]?FG_S[f]+(one?' wrestler':' wrestlers'):'wrestlers')}
 function dcFilterChips(){const own=ownList('p'),c=dcCounts('p'),m=own.filter(w=>w.g==='M').length;
  const o=[['all','All'],['M',`Men ${m}`],['F',`Women ${own.length-m}`]].concat(DC_G.map(g=>[g,`${FG_S[g]} ${c[g]}`]));if(c.und)o.push(['und',`Undiscovered ${c.und}`]);
@@ -88,13 +88,12 @@ Object.assign(window,{dcHas,dcF,dcFilterChips,dcFilterName,DC_SHARE,dcCounts,dcN
 .dcrowd .dct b{margin:0 .3em 0 0;color:#fff;font-weight:800}
 .dcrowd .dct.z{opacity:.45}
 .dteam .dcrowd{margin:6px 0 2px;font-size:11.5px}
-body.tv .dcrowd{font-size:18px}
 .dctop .bbr{min-height:52px;padding-top:7px;padding-bottom:7px}.dctop .bbn{display:flex;flex-direction:column;gap:3px}.dctop .bbn b{font-weight:600}.dctop .bbn small{display:flex;align-items:center;gap:5px;font:600 12px/1.2 'Barlow',sans-serif;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dctop .bbn small .fgi{width:14px;height:14px;margin:0}
 .dcstrip{display:flex;align-items:stretch;gap:4px;margin:10px 0 0;flex-wrap:nowrap}
 .dcstrip .dcs{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:3px;padding:6px 0;background:rgba(0,0,0,.35);border-bottom:2px solid transparent;font:800 italic 16px/1 'BC',sans-serif}
 .dcstrip .dcs b{color:#fff}.dcstrip .dcs.z b{color:#6d6860}
 .dcstrip .dcs.need{background:rgba(229,70,59,.14);border-bottom-color:#e5463b}
-.dcstrip .dcs{cursor:pointer}.dcstrip .dcs.on{background:#2a2412;border-bottom-color:var(--gold2)}body.tv .dcstrip .dcs{cursor:default}
+.dcstrip .dcs{cursor:pointer}.dcstrip .dcs.on{background:#2a2412;border-bottom-color:var(--gold2)}
 .dtfc{margin:0 0 10px}
 .dcstrip .dcs .fgi{width:17px;height:17px;margin:0;vertical-align:0}
 .dcstrip .dcg{font:800 italic 13px/1 'BC',sans-serif;color:#9a958c;font-style:italic}
@@ -104,11 +103,9 @@ body.tv .dcrowd{font-size:18px}
 .dpin .dcstrip{margin:0}
 .dpin .capline{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:13px;margin-top:7px}
 .dpin .capline .bar{flex:1}
-body.tv .dpin{position:static}
 .dteam .dcstrip{margin:6px 0 4px}.dteam .dcstrip .dcs{font-size:14px;padding:4px 0}
 .dhead .dhd{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
 .dhead .dround.dsm{font-size:38px;margin:2px 0 6px;white-space:nowrap}.dhead .dround.dsm small{font-size:.5em;margin-left:.25em;-webkit-text-fill-color:#8a8580;color:#8a8580}
 .dhead .capline{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:14px}
 .dhead .capbox .bar{margin-top:6px}
-body.tv .dcstrip .dcs{font-size:24px}body.tv .dcstrip .dcs .fgi{width:26px;height:26px}
 `;document.head.appendChild(s)})();

@@ -146,7 +146,7 @@ window.farmSign=function(reg,i,dest){if(mpLocked())return;const l=board(reg),w=l
  if(dest==='aew'&&ownList('p').length>=30)return toast('Your roster is full (30).');
  if(dest==='roh'&&farmL('p').length>=FARM_MAX)return toast(`Your ROH roster is full (${FARM_MAX}).`);
  if(w.real&&taken(w.id))return toast(`${w.name} just signed elsewhere.`);
- S.money.p-=c;l.splice(i,1);if(!w.real)w.id='rk'+partyNid();w.fee=0;w.con=w.real?40:52;w.mor=85;
+ S.money.p-=c;l.splice(i,1);if(!w.real)w.id='rk'+nextId();w.fee=0;w.con=w.real?40:52;w.mor=85;
  const where=REG[reg].i;
  if(dest==='roh'){toFarm(w,'p');news(`${where} ${S.gm} signed ${w.name} to an ROH developmental deal.`);toast(`${w.name} joins your ROH roster.`)}
  else{w.own='p';w.sal=mkt(w);w.deb=AW();S.w[w.id]=w;reunite(w.id);news(`${where} ${S.gm} signed ${w.name} straight to the AEW roster.`);toast(`${w.name} signed! Put them on TV soon for a debut pop.`)}

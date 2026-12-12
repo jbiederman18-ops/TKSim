@@ -16,8 +16,7 @@
 'use strict';
 (function(){
 const MQ='(max-width:1099px)';
-const isTV=()=>typeof TV!=='undefined'&&!!TV;
-const phone=()=>window.matchMedia(MQ).matches&&!isTV();
+const phone=()=>window.matchMedia(MQ).matches;
 
 const css=`
 @media ${MQ}{
@@ -82,7 +81,7 @@ if(typeof go==='function'){hookStep('go','phone.js',{before(ctx,t){
   try{if(!BACKING&&typeof tab!=='undefined'&&tab&&tab!==t&&typeof S!=='undefined'&&S){TABS.push(tab);if(TABS.length>30)TABS.shift()}}catch(e){}
   }})}
 let armed=false;
-function arm(){if(armed||isTV())return;try{history.pushState({tkb:1},'',location.href);armed=true}catch(e){}}
+function arm(){if(armed)return;try{history.pushState({tkb:1},'',location.href);armed=true}catch(e){}}
 /* browsers only honour a back-button guard the page set up after the player has touched it */
 ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,arm,{capture:true,passive:true}));
 function backStep(){
@@ -94,7 +93,7 @@ function backStep(){
  while(TABS.length){const p=TABS.pop();if(p&&p!==tab){BACKING=true;try{go(p)}finally{BACKING=false}return true}}
  if(tab!=='home'){BACKING=true;try{go('home')}finally{BACKING=false}return true}
  return false}
-window.addEventListener('popstate',()=>{armed=false;if(isTV())return;let kept=false;try{kept=backStep()}catch(e){console.warn('back',e);kept=true}if(kept)arm()});
+window.addEventListener('popstate',()=>{armed=false;let kept=false;try{kept=backStep()}catch(e){console.warn('back',e);kept=true}if(kept)arm()});
 window.phoneBack=backStep;
 
 /* ---------- 6. the fan war under the show on Home ---------- */

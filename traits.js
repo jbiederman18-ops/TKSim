@@ -268,4 +268,4 @@ window.pairK=pairK;window.pairWorst=pairWorst;window.pairChip=pairChip;window.pa
 .prpl .prj{display:inline-flex;align-items:center}.prpl .prj .pri{width:16px;height:16px}
 .prpl .prw{margin-left:3px}.prpl .prw .pri{width:13px;height:13px;margin-left:2px}
 .prpl .prb{padding:3px 6px;background:#2a210a;color:var(--gold2);box-shadow:inset 0 0 0 1px var(--gold);letter-spacing:.04em}
-body.tv .prpl{font-size:16px}body.tv .prpl .prs i{width:28px;height:28px}body.tv .prpl .prs .fgi{width:21px;height:21px}`;document.head.appendChild(s)})();
+`;document.head.appendChild(s)})();

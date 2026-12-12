@@ -110,11 +110,6 @@ Object.assign(window,{foPose,foTag,foKind});
 .sd.duo .sdc.hurt .sdph{filter:none;box-shadow:0 0 0 3px var(--bad)}
 .sd.duo .sdc.hurt .sdph::after{content:'🩹 Hurt';position:absolute;left:0;right:0;top:44%;text-align:center;font:900 italic 16px/1 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;background:rgba(255,106,85,.92);color:#16120a;padding:5px 0 4px}
 .sd.duo .sdcut{top:auto;bottom:22%;right:50%;transform:translateX(50%);z-index:5}
-body.tv .tv-live-sheet .sd.duo{aspect-ratio:16/11}
-body.tv .tv-live-sheet .sd.duo .sdph{height:auto!important;max-width:none!important;width:70%}
-body.tv .tv-live-sheet .sd.duo .sdc{filter:none!important}
-body.tv .tv-live-sheet .sd.duo .sdact{font-size:22px;padding:6px 14px 5px}
-body.tv .tv-live-sheet .sd.duo .sdpl b{font-size:24px}
 @media (prefers-reduced-motion:reduce){html .sd.duo .sdc.sdc.sdc .sdph{animation:none!important;transition:none!important}}
 /* ---- v306: the cards act the moves out. Each card's own --dir points at the other card ---- */
 .sd.duo .sdc.on .sdph{z-index:2}.sd.duo .sdc.k-fly .sdph,.sd.duo .sdc.k-spear .sdph,.sd.duo .sdc.k-pin .sdph,.sd.duo .sdc.k-hold .sdph{z-index:4}
@@ -185,5 +180,4 @@ body.tv .tv-live-sheet .sd.duo .sdpl b{font-size:24px}
 .fofx.p-strike{animation-delay:.12s}.fofx.p-weapon{animation-delay:.32s;--burst:#f3efe6;color:var(--red)}.fofx.p-spear{animation-delay:.34s;--burst:var(--red);color:#fff}.fofx.p-slam{animation-delay:.58s;--burst:var(--red);color:#fff}.fofx.p-fly{animation-delay:.66s}.fofx.p-flymiss{animation-delay:.7s;--burst:#3a3c44;color:#e6e6e6}
 .fofx.fin{--burst:var(--gold);color:#16120a;font-size:clamp(28px,9vw,48px)}.fofx.fin.long{font-size:clamp(20px,6.4vw,34px)}
 @keyframes foPow{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-8deg)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(-6deg)}70%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-4deg)}100%{opacity:0;transform:translate(-50%,-60%) scale(.95) rotate(-4deg)}}
-body.tv .tv-live-sheet .fofx{font-size:56px}body.tv .tv-live-sheet .fofx.long{font-size:42px}
 @media (prefers-reduced-motion:reduce){html .sd.duo .sdpan{animation:none!important}html .fofx{display:none}}`;document.head.appendChild(c)})();

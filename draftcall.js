@@ -32,7 +32,6 @@ let DC_KEY=null, DC_SEEN=0, DC_Q=[], DC_CUR=null, DC_T=null;
 `;document.head.appendChild(c)})();
 
 function dcEl(){let e=document.getElementById('dcall');if(!e){e=document.createElement('div');e.id='dcall';e.setAttribute('role','status');e.setAttribute('aria-live','polite');e.onclick=dcSkip;document.body.appendChild(e)}return e}
-function dcOff(){return typeof TV!=='undefined'&&TV}
 /* v418: same hold as the rival's clock — the opening, the draft tour (up or still to come) and any open sheet */
 /* v420: and for the first moment after launch, when Your games may be about to open over the game that loaded */
 const DC_BOOT=Date.now(),DC_BOOT_WAIT=700;
@@ -40,7 +39,7 @@ function dcBusy(){if(Date.now()-DC_BOOT<DC_BOOT_WAIT)return true;return typeof d
 
 /* look for picks we haven't announced yet */
 function dcScan(){
- if(!S||S.phase!=='draft'||!S.draft||dcOff()){if(DC_KEY!==null){DC_KEY=null;DC_Q=[];dcHide()}return}
+ if(!S||S.phase!=='draft'||!S.draft){if(DC_KEY!==null){DC_KEY=null;DC_Q=[];dcHide()}return}
  const d=S.draft,ids=d.ids||[],key=`${S.seed}|${S.season||1}|${d.supp?'s':'d'}`/* v418: by game, not GM name — a new game under the same name started from the old one's count */;
  if(key!==DC_KEY||ids.length<DC_SEEN){
   /* first look at this draft: only what came in since your own last pick */

@@ -1,4 +1,4 @@
-// GMS=4 PARTY=0 DESK=1 SCEN=./league.cjs — an ordinary online league (no TV): every GM books at the same time at a human pace
+// GMS=4 DESK=1 SCEN=./league.cjs (the default) — an online league: every GM books at the same time at a human pace
 // (editing the card, opening profiles), then locks in. Checks the waiting-on banner after each lock-in, that the week airs
 // exactly once when the last GM locks in, that every GM's screen opens the results on its own, and that every GM sees
 // the same night (same placings, ratings and fan swings, and the same standings afterwards).

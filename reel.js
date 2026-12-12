@@ -121,7 +121,7 @@ Object.assign(window,{hrPlan,hrDemand,hrBlood,hrArc,hrCap,hrStart,hrRoll,hrAfter
 .hrl{font:900 italic 13px/1 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--gold2);letter-spacing:.04em}
 .hrt{min-width:0;display:flex;flex-direction:column}.hrt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hrt small{color:var(--mut)}
 .hrd{font-size:16px;color:var(--mut)}.hrd.up{color:#4cd07d}.hrd.dn{color:#ff6a55}
-body.tv .hrbug{font-size:18px}body.tv .hrbar{height:14px}`;document.head.appendChild(c)})();
+`;document.head.appendChild(c)})();
 
 function hrArcDecision(a){
  const lines=ARC_REEL_END[a?.k];

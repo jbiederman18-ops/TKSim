@@ -1,5 +1,5 @@
 // TUTON=1 DRAFT=manual SCEN=./opening.cjs — first-time GMs on every device (add ALERTS=1 for the turn-alerts prompt a real
-// browser shows after joining, DESK=1 for desktops, PARTY=0 for a league with no TV). Each GM must get the draft-day opening
+// browser shows after joining, DESK=1 for desktops). Each GM must get the draft-day opening
 // (X Redditino, or Fax Hotlineo in All Stars) played to the end by tapping, then THE COACH, then the draft tour; once the
 // draft is done, week 1's tour. The turn-alerts prompt must wait until the opening and the tour are over.
 module.exports = async ({ P, log, sleep, st }) => {

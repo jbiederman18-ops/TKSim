@@ -75,7 +75,7 @@ function tapeGen(){const r=Math.random();let w=null,from='';
  if(!w&&r<.45){w=genProspect();delete w.bio;delete w.gim;from=pick(ORGS)}
  if(!w&&r<.75){w=rohGen();from='ROH tryouts'}
  if(!w){w=intlGen();if(w)from=INTL[w.from].n}
- if(!w)return null;if(!w.real)w.id='tp'+partyNid();w.from0=from;return w}
+ if(!w)return null;if(!w.real)w.id='tp'+nextId();w.from0=from;return w}
 function tapeTick(notes){if(S.phase!=='season'||S.week<2)return;const a=AW();S.tapes=(S.tapes||[]).filter(t=>{if(a-t.at>=3){return false}/* v341: three weeks, so a tape that waits a week for a spot at the door is still there */return true});S.follow=S.follow||[];
  /* the watchlist: updates every 3 weeks, and after a while someone else may sign them */
  S.follow=S.follow.filter(f=>{const w=f.w;if(w.real&&taken(w.id))return false;
@@ -92,13 +92,13 @@ function tapeRow(t,i){const w=t.w;const T=TIERS[w.tier]||TIERS.prospect;const c=
   <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="mini" onclick="tapeAct(${i},'no')">Pass</button><button class="mini" onclick="tapeAct(${i},'follow')">👀 Keep following</button><button class="mini" ${S.money.p<c||full?'disabled':''} onclick="tapeAct(${i},'roh')">🏟️ Sign to ROH · ${money(c)}${full?' (full)':''}</button></div></div>`}
 window.tapeAct=function(i,k){if(typeof mpLocked==='function'&&mpLocked())return;const t=(S.tapes||[])[i];if(!t)return;const w=t.w;
  if(k==='roh'){const c=signCostF(w);if(S.money.p<c)return toast('Not enough money.');if(farmL('p').length>=FARM_MAX)return toast(`Your ROH roster is full (${FARM_MAX}).`);if(w.real&&taken(w.id))return toast(`${w.name} already signed elsewhere.`);
-  S.money.p-=c;if(!w.real)w.id='rk'+partyNid();w.fee=0;w.con=w.real?40:52;w.mor=85;toFarm(w,'p');news(`📼 ${S.gm} signed ${w.name} off their ${t.kind==='email'?'email':'tape'} to an ROH deal.`);toast(`${w.name} joins your ROH roster.`)}
+  S.money.p-=c;if(!w.real)w.id='rk'+nextId();w.fee=0;w.con=w.real?40:52;w.mor=85;toFarm(w,'p');news(`📼 ${S.gm} signed ${w.name} off their ${t.kind==='email'?'email':'tape'} to an ROH deal.`);toast(`${w.name} joins your ROH roster.`)}
  else if(k==='follow'){S.follow=S.follow||[];if(S.follow.length>=MAX_FOLLOW)return toast(`You're following ${MAX_FOLLOW} already — drop someone from the watchlist on the ROH screen.`);S.follow.push({w,since:AW(),last:AW()});toast(`Following ${w.name}. They'll send updates.`)}
  S.tapes.splice(i,1);save();render()};
 window.followAct=function(i,k){if(typeof mpLocked==='function'&&mpLocked())return;const f=(S.follow||[])[i];if(!f)return;const w=f.w;
  if(k==='keep'){f.seen=AW();save();render();return}
  if(k==='roh'){const c=signCostF(w);if(S.money.p<c)return toast('Not enough money.');if(farmL('p').length>=FARM_MAX)return toast(`Your ROH roster is full (${FARM_MAX}).`);
-  S.money.p-=c;if(!w.real)w.id='rk'+partyNid();w.fee=0;w.con=w.real?40:52;w.mor=85;toFarm(w,'p');news(`👀 ${S.gm} signed ${w.name} to an ROH deal after following them for ${AW()-f.since} weeks.`);toast(`${w.name} joins your ROH roster.`)}
+  S.money.p-=c;if(!w.real)w.id='rk'+nextId();w.fee=0;w.con=w.real?40:52;w.mor=85;toFarm(w,'p');news(`👀 ${S.gm} signed ${w.name} to an ROH deal after following them for ${AW()-f.since} weeks.`);toast(`${w.name} joins your ROH roster.`)}
  S.follow.splice(i,1);save();render()};
 function followRow(f,i){const w=f.w;const c=signCostF(w);const full=farmL('p').length>=FARM_MAX;
  return `<div class="brow"><b>👀 ${esc(w.name)}</b> <span class="muted tiny">· following ${AW()-f.since} wk</span><br><span class="muted tiny">RNG ${Math.round(w.ring)} · MIC ${Math.round(w.mic)} · ${fgWord(w)}${f.n?' · '+esc(f.n):''}</span>

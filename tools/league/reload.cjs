@@ -1,5 +1,5 @@
 // A edits its card (own-only, so it waits), then reloads before it's sent: the edit must still reach the league.
-module.exports = async ({ P, TVp, st, log, sleep, pages, stats }) => {
+module.exports = async ({ P, st, log, sleep, pages, stats }) => {
   const { A, B } = P;
   const settle = async pg => { for (let i = 0; i < 30; i++) { const open = await pg.evaluate(() => { const m = document.getElementById('modal'); if (m.classList.contains('hidden')) return false;
       const c = [...m.querySelectorAll('.choice:not([disabled])')]; if (c.length) { c[0].click(); return true }

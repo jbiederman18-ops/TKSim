@@ -36,7 +36,7 @@ const W_=id=>S&&S.w[id];
 const ln=w=>w.name.split(' ').slice(-1)[0];
 const clone=o=>JSON.parse(JSON.stringify(o));
 function locked(){try{return !!((typeof mpLockedQuiet==='function'&&mpLockedQuiet())||(ON()&&S.online&&S.online.booked&&S.online.booked.p)||LIVE)}catch(e){return false}}
-function bookOn(){return on()&&S&&S.phase==='season'&&typeof tab!=='undefined'&&tab==='book'&&!(typeof TV!=='undefined'&&TV)}
+function bookOn(){return on()&&S&&S.phase==='season'&&typeof tab!=='undefined'&&tab==='book'}
 
 /* which slots play as a table: promos, and matches that aren't one of the special kinds */
 function plain(m){return !!m&&Array.isArray(m.sides)&&!m.tour&&!(typeof isSp==='function'&&isSp(m))&&m.type!=='gauntlet'&&!!MT[m.type]}
@@ -851,7 +851,7 @@ function attnDown(){if(!S||S.phase!=='season'||typeof tab==='undefined'||tab!=='
  const a=m.querySelector(':scope>.card.attn');if(a&&hd&&hd.parentElement===m){m.insertBefore(a,hd);const cw=[...m.querySelectorAll(':scope>.card.warn')].find(w=>/crown/i.test(w.textContent));if(cw)a.after(cw)}
  const ac=m.querySelector(':scope>.row.bkacts');if(ac&&rd.previousElementSibling!==ac)m.insertBefore(ac,rd)}
 /* Home (v280): tonight's headliners fanned out on the poster, and the hottest wrestlers as a row of cards */
-function homeDeco(){/* v351: never on the party TV — seat p there is just the first GM, and their main event is secret */if(typeof TV!=='undefined'&&TV)return;if(!on()||!S||S.phase!=='season'||typeof tab==='undefined'||tab!=='home')return;const m=document.querySelector('#app main');if(!m||m.querySelector('.tchome'))return;
+function homeDeco(){if(!on()||!S||S.phase!=='season'||typeof tab==='undefined'||tab!=='home')return;const m=document.querySelector('#app main');if(!m||m.querySelector('.tchome'))return;
  const pc=m.querySelector('.card.showcard:not(.compact)');if(!pc)return;const mine=ownList('p');
  let ids=[];try{const c=card();const mi=mainMi(c);const d=c[mi]&&c[mi].d;if(d&&d.sides)ids=d.sides.flat()}catch(e){}
  ids=ids.filter(id=>W_(id)).slice(0,3);if(ids.length<3)mine.filter(w=>!w.inj&&!ids.includes(w.id)).sort((a,b)=>b.pop-a.pop).slice(0,3-ids.length).forEach(w=>ids.push(w.id));
@@ -938,12 +938,6 @@ const mo=new MutationObserver(()=>{try{lineDeck()}catch(e){}});
 function watch(){const m=document.getElementById('modal');if(m)mo.observe(m,{childList:true,subtree:true});else setTimeout(watch,300)}
 watch();
 
-/* ---------------- party-night TV: face-down cards on each GM's table ---------------- */
-if(typeof tvWeek==='function'){hookStep('tvWeek','cards.js',{around(tw,...args){let h=tw.apply(this,args);if(!on())return h;let n=5;try{n=cardOf(curShow().ppv).length}catch(e){}
- return h.replace(/(<div class="tv-gm ([^"]*)"[\s\S]*?<div class="tv-lock">[\s\S]*?<\/div>)/g,(all,blk,cls)=>{const lk=/\blk\b/.test(cls);
-  /* v351: one face-down card per segment that GM actually booked (an empty optional slot isn't a card) */
-  let m=n;try{const sd=(blk.match(/data-seat="([^"]+)"/)||[])[1];const c=sd&&S.card&&S.card[localKey(sd)];if(Array.isArray(c))m=c.filter(sl=>sl&&sl.d).length||n}catch(e){}
-  return blk+`<div class="tvpile ${lk?'lk':''}">${Array.from({length:lk?m:1},(_,k)=>`<i style="animation-delay:${k*90}ms"></i>`).join('')}</div>`})}})}
 
 /* ---------------- styles ---------------- */
 const css=document.createElement('style');css.textContent=`
@@ -1112,10 +1106,6 @@ html.tcards.lk-hy .twh.dn .twpl.rw .tww{transform:none;animation:none}
 html.tcards.lk-hy .twh.dn .twpl.rl{filter:none;opacity:.5;transform:none}
 html.tcards.lk-hy .tws{text-shadow:none;color:var(--gold)}
 /* party TV */
-.tvpile{display:flex;justify-content:center;gap:4px;margin-top:8px;min-height:30px}
-.tvpile i{display:block;width:22px;height:30px;background:#0c0c0e var(--cardbg) center/cover;box-shadow:inset 0 0 0 1px var(--gold3);animation:tvslam .35s cubic-bezier(.2,1.3,.4,1) both}
-.tvpile:not(.lk) i{animation:tvbob 1.4s ease-in-out infinite}
-@keyframes tvslam{from{opacity:0;transform:translateY(-40%) scale(1.5) rotate(-8deg)}}@keyframes tvbob{50%{transform:translateY(-4px) rotate(-3deg)}}
 /* every tile, avatar and sheet in the card style (v280) */
 html.tcards .cgrid{gap:16px 10px;justify-items:center}html.tcards .cgrid .tkc{--w:min(28vw,124px);width:var(--w)}
 html.tcards .eslot .tkc{--w:min(30vw,112px);width:var(--w);margin:0 auto}html.tcards .vscol .tkc{--w:min(30vw,112px);width:var(--w);margin:0 auto}
@@ -1201,7 +1191,6 @@ html.tcards #modal .sdmenu .choice{display:grid;grid-template-columns:30px minma
 html.tcards #modal .sdmenu .choice .key{position:static;grid-row:1/3;width:30px;height:30px;display:flex;align-items:center;justify-content:center;margin:0;clip-path:none;border-radius:2px}
 html.tcards #modal .sdmenu .choice>div:first-of-type{font-size:15px;line-height:1.25}
 html.tcards #modal .sdmenu .choice .muted.tiny{font-size:11.5px;line-height:1.3;margin:0}
-html.tcards .tv-last .tkc{--w:180px;width:var(--w)}
 /* roster, titles and home in cards (v280) */
 .tcrg{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 10px;justify-items:center;margin-top:12px}html.tcards .tcrg .tkc{--w:min(28vw,124px);width:var(--w)}
 @media(min-width:620px){.tcrg{grid-template-columns:repeat(5,1fr)}html.tcards .tcrg .tkc{--w:112px}}
@@ -1240,7 +1229,7 @@ html.tcards .tcgrid .tkc{--w:min(29vw,118px);--w:min(calc((100cqw - 40px)/3),150
 .tcsheet .tccf{margin:0 16px 10px}
 .tcdrop{cursor:pointer;flex-direction:column;gap:4px}.tcdrop b{font:900 26px/1 'BC',sans-serif;color:var(--gold)}.tcdrop.mini b{font-size:20px}
 .tcs .tcside .tkc{--w:84px}.tcs .tcdrop{width:84px}.tcs .tcdrop.mini{width:36px}.tcs .tcmat.many .tcdrop{width:62px}
-@media (prefers-reduced-motion:reduce){.tcscrim,.tcdock.tcsheet,.tkc,.tx,.tchand .tkc.deal,.tvpile i,html.tcards .twpair .twh[data-k]{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){.tcscrim,.tcdock.tcsheet,.tkc,.tx,.tchand .tkc.deal,html.tcards .twpair .twh[data-k]{animation:none!important;transition:none!important}}
 `;document.head.appendChild(css);
 window.TCARD=TC;
 })();

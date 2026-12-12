@@ -1,5 +1,5 @@
 // A sits on the Book screen with the pick sheet open and scrolled; B and C keep booking (each tap is a save).
-module.exports = async ({ P, TVp, st, log, sleep, pages, stats }) => {
+module.exports = async ({ P, st, log, sleep, pages, stats }) => {
   const { A, B, C } = P;
   const settle = async pg => { for (let i = 0; i < 30; i++) { const open = await pg.evaluate(() => { const m = document.getElementById('modal'); if (m.classList.contains('hidden')) return false;
       const c = [...m.querySelectorAll('.choice:not([disabled])')]; if (c.length) { c[0].click(); return true }

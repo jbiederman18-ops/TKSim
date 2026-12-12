@@ -86,7 +86,7 @@ function done(s,txt,ok){try{save()}catch(e){}try{render()}catch(e){}const pics=t
 window.tsBestow=function(){if(typeof mpLocked==='function'&&mpLocked())return;const s=tsVisit();if(!s)return closeModal();const i=document.getElementById('tsName');
  const n=String(i&&i.value||'').replace(/\s+/g,' ').trim().slice(0,30);if(!n){if(i)i.focus();return toast('Type the name you\'re bestowing on them.')}
  if((S.teams||[]).some(t=>t.n.toLowerCase()===n.toLowerCase()))return toast(`There's already a team called ${n}.`);
- S.teams=S.teams||[];S.teams.push({id:'t'+partyNid(),n,type:'team',m:s.ids.slice()});s.ids.forEach(id=>{const w=S.w[id];if(w)mor(w,TS_MOR)});
+ S.teams=S.teams||[];S.teams.push({id:'t'+nextId(),n,type:'team',m:s.ids.slice()});s.ids.forEach(id=>{const w=S.w[id];if(w)mor(w,TS_MOR)});
  TS().l=TS().l.filter(x=>x.k!==s.k);news(`🤝 ${n} has formed: ${names(s.ids)}.`);
  done(s,`"${n}." ${names(s.ids)} look at each other, then at you. "We won't let you down, oh great booker." (+${TS_MOR} morale each)`,true)};
 window.tsPass=function(){if(typeof mpLocked==='function'&&mpLocked())return;const s=tsVisit();if(!s)return closeModal();const T=TS();

@@ -87,7 +87,6 @@ function header(){const {scene,ctx}=PS;const lab=PS.reel?(PS.beat?'The payoff':'
 /* an empty box holds the space while the stage plays something, so the sheet doesn't jump */
 const HOLD='<div class="sdbox k-cam"><div class="sdsay"></div></div><div class="sdhint">&nbsp;</div>';
 function frame(low){openModal(`<div class="sdw">${header()}${stageHtml()}<div id="sdlow">${low||HOLD}</div></div>`,true)}
-function feed(){try{if(PS&&PS.live&&typeof partyFeed==='function'){const b=document.querySelector('#modal .sbody');if(b)partyFeed(b.innerHTML)}}catch(e){}}
 const sleep=ms=>new Promise(r=>setTimeout(r,reduce()?Math.min(ms,60):ms));
 async function panTo(k){if(!PS)return;const ctx=PS.ctx;if(k!=='a'&&k!=='b')return;if(k==='b'&&(!ctx.B||ctx.ABS))return;if(PS.cam===k)return;PS.cam=k;
  const p=document.getElementById('sdpan'),sp=document.getElementById('sdspeed');if(!p)return;if(document.querySelector('#sd.duo')){p.classList.toggle('at-b',k==='b');return}
@@ -95,7 +94,7 @@ async function panTo(k){if(!PS)return;const ctx=PS.ctx;if(k!=='a'&&k!=='b')retur
 function cutIn(k){const el=document.getElementById('sdcut');if(!el)return;const w=people(PS.ctx)[k];
  el.innerHTML=(k==='x'||k==='h')&&w?`<div class="sdci">${typeof cardsOn==='function'&&cardsOn()&&typeof tcCard==='function'?`<div class="sdph tcin" data-i="${esc(inits(w))}">${tcCard(w,{noWear:true})}</div>`:`<div class="sdph" data-i="${esc(inits(w))}">${portrait(w)}</div>`}<b>${esc(short(w))}</b></div>`:''}
 async function shout(t,kind){const fx=document.getElementById('sdfx'),sd=document.getElementById('sd'),fl=document.getElementById('sdflash');if(!fx)return;
- fx.innerHTML=`<div class="sdshout ${kind||''}"><span>${esc(t)}</span></div>`;feed();
+ fx.innerHTML=`<div class="sdshout ${kind||''}"><span>${esc(t)}</span></div>`;
  if(fl){fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on')}
  if(sd&&!reduce()){sd.classList.remove('shake');void sd.offsetWidth;sd.classList.add('shake')}
  await sleep(950);fx.innerHTML=''}
@@ -114,7 +113,7 @@ async function showPage(){const pg=PS.q[PS.qi];if(!pg)return;
  if(pg.side==='a'||pg.side==='b'){PANNING=true;try{await panTo(pg.side)}finally{PANNING=false}}cutIn(pg.side);
  const fx=document.getElementById('sdfx');
  if(pg.stamp&&fx){fx.innerHTML=`<div class="sdstamp ${pg.ok?'ok':'no'}">${pg.ok?'It lands':'Not quite'}</div>`;if(window.SFX)SFX.stamp('',pg.ok?'ok':'no','promo')}
- if(typeof foPose==='function'){if(pg.q!=null&&(pg.side==='a'||pg.side==='b'))foPose(pg.side,'talk');else if(pg.act!=null&&(pg.side==='a'||pg.side==='b'))foPose(pg.side,'act');else foPose(null)}low.innerHTML=boxHtml(pg);feed();
+ if(typeof foPose==='function'){if(pg.q!=null&&(pg.side==='a'||pg.side==='b'))foPose(pg.side,'talk');else if(pg.act!=null&&(pg.side==='a'||pg.side==='b'))foPose(pg.side,'act');else foPose(null)}low.innerHTML=boxHtml(pg);
  const spr=pg.side&&document.querySelector(`#sd .c${pg.side} .sdph`);if(spr){spr.classList.remove('talk','hit');void spr.offsetWidth;spr.classList.add(pg.q!=null?'talk':'hit')}
  const el=document.getElementById('sdsay');if(!el||reduce())return done();
  const t=el.dataset.t;let i=0;/* v305: the whole line is laid out from the start and the untyped rest stays invisible, so the box never grows and words never hop lines while it types */const A=document.createTextNode(''),H=document.createElement('span');H.className='sdtw';H.textContent=t;el.textContent='';el.append(A,H);
@@ -291,36 +290,11 @@ psChoose=function(ci){if(!PS||PS.done||PS.q)return;if(PS.reel)return reelPromoCh
 .sdhint{margin:6px 0 0;text-align:center;font-size:12px;color:var(--mut)}
 .sdmenu{margin-top:14px}
 @media (prefers-reduced-motion:reduce){.sdpan{transition:none}.sd *,.sd{animation:none!important}}
-body.tv .sdhint{display:none}
 /* v251: the showdown on the party TV — the live sheet takes the whole width, the stage sits on the left with both
    wrestlers in frame (whoever isn't talking dims) and the words get the right-hand side in big type, so the whole
    thing fits a 1080p picture without scrolling */
-body.tv .tv-grid:has(.tv-live-sheet .sdw){grid-template-columns:minmax(0,1fr)}
-body.tv .tv-grid:has(.tv-live-sheet .sdw)>div+div{display:none}
-body.tv .tv-live-sheet .sdw{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-areas:"hd hd" "st lo";column-gap:28px;align-items:start}
-body.tv .tv-live-sheet .sdw>.lvhd{grid-area:hd;margin-bottom:12px}
-body.tv .tv-live-sheet .sd{grid-area:st;margin:0;aspect-ratio:16/10}
-body.tv .tv-live-sheet #sdlow{grid-area:lo;min-width:0}
-body.tv .tv-live-sheet .sdpan{width:100%;transform:none!important}
-body.tv .tv-live-sheet .sd:not(.solo) .sdc{flex:1 1 50%}
-body.tv .tv-live-sheet .sd:not(.solo) .sdph{height:86%;max-width:94%}
-body.tv .tv-live-sheet .sdpan .sdc{transition:filter .3s}
-body.tv .tv-live-sheet .sdpan.at-b .ca,body.tv .tv-live-sheet .sdpan:not(.at-b) .cb{filter:brightness(.38) saturate(.4)}
-body.tv .tv-live-sheet .sd:not(.solo) .sdpl b{font-size:16px}
-body.tv .tv-live-sheet .sdspeed{display:none}
-body.tv .tv-live-sheet .sdbox{margin-top:0;min-height:0;padding:30px 22px 26px}
-body.tv .tv-live-sheet .sdsay{font-size:34px;line-height:1.35;min-height:0}
-body.tv .tv-live-sheet .sdbox.k-act .sdsay,body.tv .tv-live-sheet .sdbox.k-cam .sdsay,body.tv .tv-live-sheet .sdbox.k-res .sdsay{font-size:28px}
-body.tv .tv-live-sheet .sdtab{font-size:24px}
-body.tv .tv-live-sheet .sdbox:has(.sdtab) .sdsay{margin-top:14px}
-body.tv .tv-live-sheet .sdmenu .callq{font-size:20px}body.tv .tv-live-sheet .sdmenu .choice{font-size:22px;padding-top:14px;padding-bottom:14px}body.tv .tv-live-sheet .sdmenu .choice .muted.tiny{font-size:16px}
-body.tv .tv-live-sheet .sdmenu{margin-top:0}
-body.tv .tv-live-sheet:has(.sdw)>.tv-picked{zoom:.75}
 /* the ✓ PICKED badge sits on the right of the chosen call — keep the call's words clear of it */
-body.tv .tv-live-sheet .choice.picked{padding-right:8.5em}
-body.tv .tv-live-sheet #sdlow>.sdbox:has(.sdsay:empty){visibility:hidden}
-body.tv .tv-live-sheet .sdfx .sdshout span{font-size:72px}
-body.tv .tv-live-sheet .sdph:empty::after,.sdph:empty::after{content:attr(data-i);position:absolute;inset:0;display:grid;place-items:center;font:900 italic 64px 'BC','Barlow Condensed',sans-serif;color:rgba(216,180,73,.55)}
+.sdph:empty::after{content:attr(data-i);position:absolute;inset:0;display:grid;place-items:center;font:900 italic 64px 'BC','Barlow Condensed',sans-serif;color:rgba(216,180,73,.55)}
 `;document.head.appendChild(c)})();
 
 Object.assign(window,{bubbleParse,sdTap,promoPages:pagesOf,promoAttempt:attempt});

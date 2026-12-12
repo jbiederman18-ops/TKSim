@@ -67,7 +67,7 @@ school:{t:'The training school',i:'🏫',good:true,who:r=>{const a=shuf(r.filter
 
 carpool:{t:'Road warriors',i:'🚐',good:true,need:2,who:r=>pair(r,(a,b)=>a.al===b.al&&a.g===b.g),
  text:'{A} and {B} have been riding together between every town for a month. Their car-ride videos are a hit online.',ch:[
- {t:'Make them a tag team',d:'Instant chemistry.',fx:c=>{const nm=pick(['The Long Haul','Mile Markers','Rest Stop Legends','Shotgun Rules','The Detour']);S.teams.push({id:'t'+partyNid(),n:nm,type:'team',m:[c.A.id,c.B.id]});chemx(c.A,c.B,3);return `"${nm}" are official. They already finish each other's sentences.`}},
+ {t:'Make them a tag team',d:'Instant chemistry.',fx:c=>{const nm=pick(['The Long Haul','Mile Markers','Rest Stop Legends','Shotgun Rules','The Detour']);S.teams.push({id:'t'+nextId(),n:nm,type:'team',m:[c.A.id,c.B.id]});chemx(c.A,c.B,3);return `"${nm}" are official. They already finish each other's sentences.`}},
  {t:'Plant the seeds of a betrayal',d:'A slow burn — one of them will turn on the other someday.',fx:c=>{chemx(c.A,c.B,2);addBeef(c.A.id,c.B.id,10);popx(c.A,1);popx(c.B,1);return `The cameras keep rolling on their friendship. Fans have no idea what's coming.`}},
  {t:'Put their videos on the company channel',d:'Popularity for both.',fx:c=>{popx(c.A,1.5);popx(c.B,1.5);fansx(3000);return `The car rides become a weekly web series (+1½ popularity each).`}}]},
 
