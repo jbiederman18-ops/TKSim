@@ -44,10 +44,15 @@ function mcTheme(o,b){if(b.brand==='x')return MC_TV.dream;const nm=mcShow(o,b);
  const tk=MC_TV_KEY[String(nm).toLowerCase()];if(tk)return MC_TV[tk];return mcPal(MC_ANY[mcHash(nm)%MC_ANY.length])}
 const mcVars=t=>`--mc-bg:${t.bg};--mc-bg2:${t.bg2};--mc-row:${t.row};--mc-row2:${t.row2};--mc-rule:${t.rule};--mc-a:${t.a};--mc-b:${t.b};--mc-ink:${t.ink};--mc-edge:${t.edge}${t.tf?`;--mc-tf:${t.tf};--mc-tw:400;--mc-ts:normal;--mc-tk:${t.tk};--mc-tl:${t.tl}`:''}`;
 /* names the way a poster prints them: the first name small over the last name */
-function mcName(w){const p=String(w.name).trim().split(/\s+/);const last=p.pop();return `${p.length?`<small>${esc(p.join(' '))}</small>`:''}<b${last.length>10?' class="l3"':last.length>7?' class="l2"':''}>${esc(last)}</b>`}
+function mcName(w){const p=String(w.name).trim().split(/\s+/);let last=p.pop();/* a particle stays with the name it belongs to: Andrade / El Ídolo */while(p.length>1&&/^(el|la|los|las|de|del|da|di|do|dos|van|von|der|le|du|st\.?)$/i.test(p[p.length-1]))last=p.pop()+' '+last;return `${p.length?`<small>${esc(p.join(' '))}</small>`:''}<b${last.length>10?' class="l3"':last.length>7?' class="l2"':''}>${esc(last)}</b>`}
 /* the wrestler standing in the banner: everyone's card photo, fading into the banner around them */
 function mcFig(w){return `<span class="mcfg">${typeof portrait==='function'?portrait(w):''}</span>`}
-function mcSide(c,dir){const w=S.w[c.id];if(!w)return '';const t=typeof titlesOf==='function'?titlesOf(c.id)[0]:null;
+/* the belt over a name is the one they walked in with: titles as they stood before the show (airPair's result keeps them as ch0, and that result becomes S.last),
+   so a new champion isn't crowned on the banner before the result turns over */
+hookStep('airPair','matchcard: belts before the show',{before(ctx){const h=ctx.ch0={};try{for(const k in S.titles)h[k]=(S.titles[k].holders||[]).slice()}catch(e){}},
+ after(ctx,out){try{if(out&&typeof out==='object')out.ch0=ctx.ch0}catch(e){}}});
+function mcBelt(id,o){const h=o&&o.ch0;if(!h)return typeof titlesOf==='function'?titlesOf(id)[0]:null;const k=Object.keys(h).find(k=>S.titles[k]&&h[k].includes(id));return k?S.titles[k]:null}
+function mcSide(c,dir,o){const w=S.w[c.id];if(!w)return '';const t=mcBelt(c.id,o);
  return `<div class="mcsd ${dir}${c.r?' r'+c.r:''}"><span class="mcph">${mcFig(w)}<i class="mcwin">WIN</i></span><span class="mcnm">${t?`<em class="mcch">${esc(t.n)}</em>`:''}${mcName(w)}${c.info?`<span class="mcpt">${esc(c.info)}</span>`:''}</span></div>`}
 /* the crowds this segment moved and by how much: only the ones that changed, biggest first, then the segment's total */
 function mcFans(o,it){const s=it.s,tot=qhFd(o,it),g=s.fg;let chips='';
@@ -61,7 +66,7 @@ function mcNote(s){const ns=s.notes||[];const ev=typeof arcEvOf==='function'?ns.
 function mcRow(o,b,bi,si){const s=b.segs[si],n=b.segs.length,main=n>1&&si===n-1,cs=srPick(s);const it={s,b,bi,si};
  const kind=String(s.sub||'').split(' · ').pop()||'';const vs=s.wi==null||s.wi<0?'&amp;':'vs';
  const mid=`<div class="mcmid">${kind?`<span class="mck">${esc(kind)}</span>`:''}${cs&&cs.length>1?`<i class="mcvs">${vs}</i>`:''}<span class="mcst">${SR_GHOST}</span></div>`;
- const face=cs&&cs.length?(cs.length>1?mcSide(cs[0],'l')+mid+mcSide(cs[1],'r'):`<div class="mcone">${mcSide(cs[0],'l')}${mid}</div>`):`<div class="mctx"><span>${esc(s.txt)}</span>${mid}</div>`;
+ const face=cs&&cs.length?(cs.length>1?mcSide(cs[0],'l',o)+mid+mcSide(cs[1],'r',o):`<div class="mcone">${mcSide(cs[0],'l',o)}${mid}</div>`):`<div class="mctx"><span>${esc(s.txt)}</span>${mid}</div>`;
  return `<div class="mcr${main?' me':''}" id="srw-${bi}-${si}" data-k="${bi}-${si}"><div class="mcbk"><span class="mcno" aria-hidden="true">${String(si+1).padStart(2,'0')}</span><b>${main?'Main event':'Segment '+(si+1)}</b>${main?SR_DRUM:''}</div>
  <div class="mcfr${cs&&cs.length>1?'':' solo'}">${face}</div>${mcFans(o,it)}${mcNote(s)}</div>`}
 /* one poster: the show's name, its banners top (main event) to bottom (opener), the night's fans */
@@ -76,7 +81,7 @@ function mcHtml(R){const o=R.o;const ks=R.ks.filter(k=>o.blocks.some(b=>b.brand=
 /* every name on the card fits its banner: each one steps down a pixel at a time until it's no wider than its space (a
    main event's bigger portraits and stars leave less of it), and only a name that can't fit at the smallest size is cut */
 function mcFit(root){root=root||document.getElementById('mc');if(!root)return;root.querySelectorAll('.mcnm b,.mcnm small,.mcch').forEach(e=>{e.style.fontSize='';
- if(!e.clientWidth||e.scrollWidth<=e.clientWidth)return;const min=e.tagName==='B'?11:8;let f=parseFloat(getComputedStyle(e).fontSize);while(f>min&&e.scrollWidth>e.clientWidth){f-=1;e.style.fontSize=f+'px'}
+ if(!e.clientWidth||e.scrollWidth<=e.clientWidth)return;const min=e.tagName==='B'?9:8;let f=parseFloat(getComputedStyle(e).fontSize);while(f>min&&e.scrollWidth>e.clientWidth){f-=1;e.style.fontSize=f+'px'}
  /* widths are measured in whole pixels: one more step clears the fraction that's left over */if(f>min)e.style.fontSize=Math.max(min,f-1)+'px'})}
 function mcFitSoon(){requestAnimationFrame(()=>{mcFit();mcPaint(document.querySelector('#mc .mcp.on'))});/* the poster's own lettering may still be on its way the first time: fit again once it's in */
  if(document.fonts&&document.fonts.load)document.fonts.load("800 20px BCU").then(()=>mcFit(),()=>{});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>mcFit())}
@@ -171,10 +176,14 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mcfr.solo:has(.mctx){display:grid;grid-template-columns:minmax(0,1fr);height:auto;min-height:var(--lh);padding:8px 10px}
 /* one side (or none): the stars still sit in the middle, over the crowds */
 .mcone,.mctx{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;height:100%}
+/* with one name, the empty side gives most of its room to that name, so a long one (Nightingale, Aficionado) fits on a phone */
+.mcone{grid-template-columns:minmax(0,1fr) auto minmax(0,.6fr)}
 .mctx>span{font:800 17px/1.1 var(--mc-f);text-transform:uppercase;color:#fff;text-align:left}
 /* each side: the wrestler stands at the outer edge of the banner, cut off by its bottom rule, the name beside them */
 .mcsd{display:flex;align-items:center;min-width:0;height:100%;padding-left:calc(var(--fw) * .72)}
 .mcsd.r{flex-direction:row-reverse;text-align:right;padding-left:0;padding-right:calc(var(--fw) * .72)}
+/* on a phone the name tucks further over its portrait (and the main event's portraits are a little narrower), so a long name stays readable */
+@container (max-width:380px){.mcr.me{--fw:clamp(80px,26cqw,150px)}.mcsd{padding-left:calc(var(--fw) * .58)}.mcsd.r{padding-left:0;padding-right:calc(var(--fw) * .58)}}
 .mcph{position:absolute;top:0;bottom:0;left:0;width:var(--fw);overflow:hidden;pointer-events:none}
 .mcsd.r .mcph{left:auto;right:0}
 .mcfg{position:absolute;left:0;right:0;top:0;bottom:0;-webkit-mask:radial-gradient(70% 85% at 50% 30%,#000 50%,transparent 100%);mask:radial-gradient(70% 85% at 50% 30%,#000 50%,transparent 100%)}

@@ -253,12 +253,13 @@ const css3=`
  /* what it is: the match type big, who wins under it, then stipulation · finish · run-in as links */
  body:not(.tv) main.t-book .dkrow>.dka .tcsum{margin:0;font-size:14px}
  body:not(.tv) main.t-book .dkrow>.dka .tcsum b{display:block;margin-bottom:4px;font:800 italic 20px/1.05 'BC','Barlow Condensed',sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#fff}
- body:not(.tv) main.t-book .dkrow>.dka .tcmods{display:flex;flex-wrap:wrap;gap:2px 0;margin-top:10px}
- body:not(.tv) main.t-book .dkrow>.dka .tcmods .tcm{background:none;clip-path:none;padding:2px 0;font:600 12.5px/1.3 'Barlow',sans-serif;letter-spacing:0;text-transform:none;color:#cfc9bc;text-decoration:underline dotted rgba(255,255,255,.25);text-underline-offset:3px}
+ body:not(.tv) main.t-book .dkrow>.dka .tcmods{display:flex;flex-wrap:wrap;gap:2px 0;margin-top:10px;margin-left:-20px;clip-path:inset(-8px -8px -8px 20px)}
+ /* a dot hangs before each link; the one that starts a line falls in the clipped margin, so no line starts or ends on a dot */
+ body:not(.tv) main.t-book .dkrow>.dka .tcmods .tcm{background:none;clip-path:none;padding:2px 0;font:600 12.5px/1.3 'Barlow',sans-serif;letter-spacing:0;text-transform:none;color:#cfc9bc;text-decoration:underline dotted rgba(255,255,255,.25);text-underline-offset:3px;position:relative;margin-left:20px}
  body:not(.tv) main.t-book .dkrow>.dka .tcmods .tcm.q{color:var(--mut)}
  body:not(.tv) main.t-book .dkrow>.dka .tcmods .tcm.g{background:none;color:var(--gold)}
  body:not(.tv) main.t-book .dkrow>.dka .tcmods .tcm:hover{color:var(--gold);filter:none}
- body:not(.tv) main.t-book .dkrow>.dka .tcmods .tcm:not(:last-child):after{content:'·';display:inline-block;margin:0 8px;color:#55524c;text-decoration:none}
+ body:not(.tv) main.t-book .dkrow>.dka .tcmods .tcm::before{content:'·';position:absolute;left:-20px;width:20px;text-align:center;color:#55524c;text-decoration:none}
  /* how it reads: the four lines on the row itself, no box */
  body:not(.tv) main.t-book .dkrow>.dkc .tcpl{margin:0;padding:0;background:none;box-shadow:none;grid-template-columns:1fr;gap:7px;max-width:260px}
  body:not(.tv) main.t-book .dkrow>.dkc .tcpl>span{flex-direction:row;align-items:center;justify-content:space-between;font-size:13px;color:#a9a397}
@@ -582,10 +583,8 @@ const css9=`@media ${MQ}{
  ${CM} .dkempty>a{font-size:12.5px;color:var(--gold2)}
  /* a match's defaults show while you point at it (or tab into it) */
  ${CM} main.t-book .tcs:not(:hover):not(:focus-within) .dkrow .tcmods .tcm.q{display:none}
- ${CM} main.t-book .tcs .dkrow .tcmods .dkopt{display:none;padding:2px 0;font:600 12.5px/1.3 'Barlow',sans-serif;color:var(--mut);text-decoration:underline dotted rgba(255,255,255,.25);text-underline-offset:3px}
+ ${CM} main.t-book .tcs .dkrow .tcmods .dkopt{display:none;margin-left:20px;padding:2px 0;font:600 12.5px/1.3 'Barlow',sans-serif;color:var(--mut);text-decoration:underline dotted rgba(255,255,255,.25);text-underline-offset:3px}
  ${CM} main.t-book .tcs:not(:hover):not(:focus-within) .dkrow .tcmods:not(:has(.tcm:not(.q))) .dkopt{display:inline}
- ${CM} main.t-book .tcs:not(:hover):not(:focus-within) .dkrow .tcmods .tcm:not(.q):not(:has(~.tcm:not(.q))):after{display:none}
- ${CM} main.t-book .tcs:is(:hover,:focus-within) .dkrow .tcmods .tcm:not(:has(~.tcm)):after{display:none}
 }`;
 const st9=document.createElement('style');st9.id='deskcss9';st9.textContent=css9;document.head.appendChild(st9);
 /* a leading emoji on a line of text goes (the headline cards keep theirs) */
@@ -658,6 +657,11 @@ const css11=`@media ${MQ}{
  ${BK} .tcs:not(.act) .dkrow:not(:has(>.tcmat.fld)):not(:has(>.tcmat.many .tcside>.tkc:nth-child(3)))>.dkc{grid-column:3;grid-row:2;margin-top:0;border-left:1px solid var(--line);padding-left:18px}
  ${BK} .tcs:not(.act) .dkrow>.dkc .tcpl{grid-template-columns:repeat(2,max-content);max-width:none;gap:6px 22px}
  ${BK} .tcs:not(.act) .dkrow>.dkc .tcpl>span{font-size:11px;justify-content:flex-start;gap:8px;white-space:nowrap}
+ /* side by side, the labels share a column so the pips start in a line: Basics and Spectacle on the left, Story and Star power on the right */
+ ${BK} .tcs:not(.act) .dkrow:not(:has(>.tcmat.fld)):not(:has(>.tcmat.many .tcside>.tkc:nth-child(3)))>.dkc .tcpl{grid-template-columns:repeat(4,max-content);column-gap:8px;align-items:center}
+ ${BK} .tcs:not(.act) .dkrow:not(:has(>.tcmat.fld)):not(:has(>.tcmat.many .tcside>.tkc:nth-child(3)))>.dkc .tcpl>span:not(.tcpc){display:contents}
+ ${BK} .tcs:not(.act) .dkrow:not(:has(>.tcmat.fld)):not(:has(>.tcmat.many .tcside>.tkc:nth-child(3)))>.dkc .tcpl>span:not(.tcpc)>.pipm{width:68px}
+ ${BK} .tcs:not(.act) .dkrow:not(:has(>.tcmat.fld)):not(:has(>.tcmat.many .tcside>.tkc:nth-child(3)))>.dkc .tcpl>span:nth-child(odd):not(.tcpc)>.pipm{margin-right:14px}
  ${BK} .tcs:not(.act) .dkrow .tcwin{min-height:16px;font-size:9.5px}
  ${BK} .tcs:not(.act) .dkrow .dkpt span{font-size:12.5px}
 }`;

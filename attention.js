@@ -489,7 +489,7 @@ function mdOf(m,sh){const r=rateMatch(m,{ppv:sh.ppv,allin:sh.ppv&&SUPER(S.week),
  const sk=stipKey(m);/* v644: only Spectacle parts, and only ones big enough to light a pip */
  const ex=pos.filter(x=>x[1]>STAR_PER*.05&&['stip','fin','occ','ri'].includes(x[0])).map(x=>x[0]==='stip'?`${STIPS[sk].n} suits them`:x[0]==='occ'?(sh.ppv?'The big-show crowd':'A special occasion'):x[0]==='fin'?`${x[2]} adds drama`:x[2]);
  let extrasW=ex.length?ex.join(' · '):'A regular TV match';let sug='';
- if(sk==='std'&&!m.tour&&!isSp(m)&&m.type!=='gauntlet'){const best=Object.entries(STIPS).filter(([k,s])=>k!=='std'&&stipOk(k,m.type,sh.ppv)).map(([k,s])=>[k,ws.reduce((a,w)=>a+stipBon(w,k,false),0)/ws.length]).sort((a,b)=>b[1]-a[1])[0];if(best&&best[1]>=3){sug=STIPS[best[0]].n;extrasW+=` · ${sug} would suit them`}}
+ if(sk==='std'&&!m.tour&&!isSp(m)&&m.type!=='gauntlet'){const best=Object.entries(STIPS).filter(([k,s])=>k!=='std'&&stipOk(k,m.type,sh.ppv)).map(([k,s])=>[k,ws.reduce((a,w)=>a+stipBon(w,k,false),0)/ws.length]).sort((a,b)=>b[1]-a[1])[0];if(best&&best[1]>=3){sug=STIPS[best[0]].n;extrasW+=` · a stipulation that suits them: ${sug}`}}
  return {r,p,back,talentW,storyW,extrasW,fi,ex,sug}}
 window.mdOf=mdOf;
 /* v642: Star power — how much a match draws the Casuals. It reads the two biggest names in it (popularity); it never changes
@@ -538,7 +538,7 @@ window.matchDetails=function(m,sh,i){const d=mdOf(m,sh);const r=d.r;
  ${row('Star power',d.p.star,esc((()=>{const s=starW(m.sides.flat().map(id=>S.w[id]).filter(Boolean));return s[0]?`${s[0]} for the Casuals: ${s[1]}`:''})()))}
  ${chipRow('Requests',req,1)}${chipRow('Holding back',d.back)}
  ${swingRow(m,r)}
-  <details class="whyd" style="margin-top:8px"><summary>Full chemistry breakdown</summary>${whyMatch(m,sh)}</details></div>`};
+  ${ws.length>2||ws.some(s=>s.length>1)?`<details class="whyd" style="margin-top:8px"><summary>Full chemistry breakdown</summary>${whyMatch(m,sh)}</details>`:''}</div>`};/* one on one, Basics already lists every chip */
 /* the small pip strip on a booked slot */
 window.slotPips=function(m,sh,i){let d;try{d=mdOf(m,sh)}catch(e){return ''}const ch=attnChips(i);
  return `${d.sq?'':`<div class="mpip m4"><div>Basics${segH(d.p.basics)}</div><div>Story${segH(d.p.story)}</div><div>Spectacle${segH(d.p.big)}</div><div>Star power${segH(d.p.star)}</div></div>`}${ch||(!d.sq&&d.back.length)?`<div class="tags">${ch}${d.sq?'':d.back.slice(0,2).map(([k,t])=>`<span class="tg ${k==='b'?'bad':'warnt'}">${esc(t)}</span>`).join('')}</div>`:''}`};

@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v721';
+const APP_VERSION='v722';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -1238,7 +1238,7 @@ function money(k){const s=k<0?'-':'';const a=Math.abs(k);return a>=1000?s+'$'+(a
 function fmtFans(n){return n>=1e6?(n/1e6).toFixed(2)+'M':Math.round(n/1000)+'K'}
 /* the score on the quarter step stars() writes (rounded down, never under ¼), for the drawn stars */
 function starQ(v){v=clamp(+v||0,0,5);const f=Math.floor(v+1e-9),r=v-f;return f+(r>=.74?.75:r>=.49?.5:r>=.24?.25:0)||.25}
-function stars(s){const f=Math.floor(s+1e-9),r=s-f;const fr=r>=.74?'¾':r>=.49?'½':r>=.24?'¼':'';return (f?'★'.repeat(f):'')+fr||'¼'}
+function stars(s){const f=Math.floor(s+1e-9),r=s-f;const fr=r>=.74?'¾':r>=.49?'½':r>=.24?'¼':'';return f?'★'.repeat(f)+fr:(fr||'¼')+'★'}/* under 1★ the fraction carries a star of its own: ½★, not a bare ½ */
 function chemWord(c){return c>=10?'Electric':c>=6?'Great':c>=3?'Good':c>=0?'Okay':'Poor'}
 /* v128: booking shows tells, not star math. The exact numbers come out after the show (bdReveal). */
 /* v626: every band ½★ higher (the star scale moved up MB_SHIFT); Solid covers the crowd's 3½★ bar */
@@ -1757,7 +1757,7 @@ function bdHtml(bd){if(!bd)return '';const f=d=>`${d>0?'+':'−'}${fracTxt(Math.
   const fin0=bd.fin!=null?bd.fin:G.reduce((a,x)=>a+x.v,0)+(bd.luck||0);
   /* a promo's stars stop at 5★, so what looks like bad luck at 5★ is the cap; a match keeps its extra as an instant classic */
   const cap5=pro&&bd.luck<0&&fin0>=5,luck=cap5?0:bd.luck||0,tot=fin0-(cap5?bd.luck:0);
-  const sum=[`Basics ${fracTxt(gv('b'))}★`].concat(G.filter(x=>x.k!=='b'&&x.v).map(x=>`${x.v>0?'+':'−'} ${x.n} ${fracTxt(Math.abs(x.v))}★`),luck?[`${luck>0?'+':'−'} ${pro?'minimum':'luck'} ${fracTxt(Math.abs(luck))}★`]:[]).join(' ');
+  const sumL=[`Basics ${fracTxt(gv('b'))}★`].concat(G.filter(x=>x.k!=='b'&&x.v).map(x=>`${x.v>0?'+':'−'} ${x.n} ${fracTxt(Math.abs(x.v))}★`),luck?[`${luck>0?'+':'−'} ${pro?'minimum':'luck'} ${fracTxt(Math.abs(luck))}★`]:[]);const sum=sumL.join(' ');
   const line=(t,d,r,cls)=>`<div class="bdl${cls?' '+cls:''}"><span class="bdv ${d==null||typeof d==='string'||!d?'':d>0?'up':'dn'}">${d==null?'':typeof d==='string'?d:d?f(d):'0★'}</span><div>${t?`<b>${esc(t)}</b>`:''}${r?String(r).split(' · ').map(x=>`<span>${esc(x)}</span>`).join(''):''}</div></div>`;
   const grp=x=>{const lines=x.k==='b'?[x.p[0]].concat(x.p.slice(1).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))):x.p.slice().sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
    const head=`<div class="bdg"><b>${esc(x.n)}</b><span>${x.k==='b'?fracTxt(x.v)+'★'+`<i class="muted"> · the crowd expects ${fracTxt(MB_BAR)}★</i>`:f(x.v)}</span></div>`;
@@ -1767,7 +1767,7 @@ function bdHtml(bd){if(!bd)return '';const f=d=>`${d>0?'+':'−'}${fracTxt(Math.
   const noStory=!bd.sq&&!G.some(x=>x.k==='s')?`<div class="bdtip">No story: add a feud, an arc payoff or a title</div>`:'';
   const luckR=luck?`<div class="bdg"><b>${pro?'The ½★ minimum':'Luck of the night'}</b><span>${f(luck)}</span></div>${line('',null,pro?'promos never rate under ½★':`random night-to-night swing${bd.risk?' · risky booking widens it':''}`,'bdl0')}`:'';
   const over=tot>5.01?`<div class="bdtip">Past 5★: the extra is an instant-classic bonus</div>`:'';
-  return `<details class="whyd bdr"><summary>Why that rating?</summary><div class="bdsum">${esc(sum)} = <b>${fracTxt(tot)}★</b></div>${over}${G.map(grp).join('')}${noStory}${luckR}</details>`}
+  return `<details class="whyd bdr"><summary>Why that rating?</summary>${sumL.length>1?`<div class="bdsum">${esc(sum)} = <b>${fracTxt(tot)}★</b></div>`:''}${over}${G.map(grp).join('')}${noStory}${luckR}</details>`}
  if(!bd.p)return '';
  return `<details class="whyd bdr"><summary>Why that rating?</summary><div class="tiny muted" style="margin-top:6px">${bd.k==='promo'?'Talent on the mic':'Talent in the ring'}: <b>${bd.b?fracTxt(bd.b)+'★':'under ¼★'}</b></div><div>${bd.p.slice().sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).map(([t,d])=>`<span class="why ${d>0?'up':'dn'}">${esc(t)} ${f(d)}</span>`).join('')}</div></details>`}
 /* ===================== 5★ OVERFLOW (v95) =====================
@@ -3599,7 +3599,7 @@ function srNight(o){if(o.hourWin)return o.hourWin;if(typeof qhNight==='function'
 function srSeason(o){const w=o&&o.war,ks=srKs(o).filter(k=>w&&w[k]!=null);if(ks.length<2)return '';const R=SRV||{};const me=!R.tv&&ks.includes('p')?'p':null;
  const nm=k=>k===me?'You':esc(srNm(k)||'');const srt=ks.slice().sort((a,b)=>w[b]-w[a]);const top=srt[0],gap=w[top]-w[srt[1]];let t;
  if(ks.length===2){const other=ks.find(k=>k!==(me||ks[0]));const mine=me||ks[0];const lead=w[mine]-w[other],sw=Math.round(qhTotal(o,mine)-qhTotal(o,other));
-  const swT=Math.abs(sw)<100?'':` <span class="${(sw>0)===(lead>=0)?'up':'dn'}">(${sw>0?'+':'−'}${fmtFans(Math.abs(sw))} tonight)</span>`;
+  const swT=Math.abs(sw)<100?'':` <span class="${(sw>0)===(lead>=0)?'up':'dn'}">(${sw>0?(me?'you':nm(mine)):nm(other)} won tonight by ${fmtFans(Math.abs(sw))})</span>`;/* who gained on whom, not a sign to read from the leader's side */
   t=Math.abs(lead)<100?`Dead even on total audience${swT}`:lead>0?`${me?'You lead':nm(mine)+' leads'} by ${fmtFans(lead)}${swT}`:`${nm(other)} leads by ${fmtFans(-lead)}${swT}`}
  else{const i=me?srt.indexOf(me):-1;t=me?(i===0?`You're 1st, ${fmtFans(gap)} ahead of ${nm(srt[1])}`:`You're ${['1st','2nd','3rd','4th'][i]}, ${fmtFans(w[top]-w[me])} behind ${nm(top)}`):`${nm(top)} leads by ${fmtFans(gap)}`}
  return `<div class="srseason"><span>Season race</span><b>${t}</b></div>`}

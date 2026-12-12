@@ -575,7 +575,7 @@ function fbVerdict(g,o){const l=o.pc.map(([sg,c])=>({sg,c}));const want=`They wa
  if(o.pen<0&&(short||-o.pen>=sum))return {vd:'Let down',why:short?`${name(low)} fell short, and they hated ${what}`:`Liked ${name(top)}, but hated ${what}`,nx:fix,mt:name(top)};
  const but=o.pen<0?`, but hated ${what}`:'';
  if(short)return {vd:'Let down',why:`${name(low)} wasn’t good enough for them${but}`,nx:'Their match needs to be better. Pick the pairing that will earn the most stars.',mt:name(low)};
- if(o.E<1)return {vd:'Wanted more',why:o.pen<0?`Only a taste, and they hated ${what}`:`${name(top)} only gave them a taste`,nx:o.pen<0?fix:`Give them a fuller serving: ${FB_NEXT[g]}.`,mt:name(top)};
+ if(o.E<1)return {vd:'Wanted more',why:o.pen<0?`Only a taste, and they hated ${what}`:`${name(top)} only gave them a taste`,nx:o.pen<0?fix:`Give them a fuller serving, like ${FB_NEXT[g]}.`,mt:name(top)};
  if(gap<0)return {vd:'Wanted more',why:`${name(top)} came close, but they expect better${but}`,nx:o.pen<0?fix:'Their match needs to be a little better.',mt:name(top)};
  return {vd:'Loved it',why:`${name(top)} delivered${o.burn<1?', though it’s getting familiar':''}${but}`,nx:o.pen<0?fix:o.burn<1?'Mix up what you give them.':'',mt:name(top)}}
 function fbCasVerdict(o){const ms=o.segs.filter(s=>s.k==='match');const hot=ms.slice().sort((a,b)=>(b.h||0)-(a.h||0))[0];
