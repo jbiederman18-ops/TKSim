@@ -692,16 +692,19 @@ const inBook=()=>bookOn()&&!locked();
    on another wrestler to trade places, or anywhere outside the card to send it back), hold and let go = details. */
 const HOLD=260;
 document.addEventListener('pointerdown',e=>{if(!inBook()||(e.pointerType==='mouse'&&e.button!==0))return;
- if(e.target.closest('.tccr,.tcwin,.tcpin'))return;const hc=e.target.closest('#tchand [data-tcw],#tchand .tx');const tc=e.target.closest('.tcs [data-tcon]');if(!hc&&!tc)return;
+ if(e.target.closest('.tccr,.tcwin,.tcpin'))return;const pk=e.pointerType==='mouse'&&e.target.closest('#tcdock [data-tcpick]');/* a computer drags roster cards straight out of the pick sheet */
+ const hc=pk||e.target.closest('#tchand [data-tcw],#tchand .tx');const tc=!hc&&e.target.closest('.tcs [data-tcon]');if(!hc&&!tc)return;
  const el=hc||tc;const h=document.getElementById('tchand');cancelAnimationFrame(MOM);
- PD={el,id:el.dataset.tcw,x2:el.dataset.tcx,x:e.clientX,y:e.clientY,pid:e.pointerId,hand:!!hc,on:tc?+tc.dataset.tcon:null,sl:h?h.scrollLeft:0,lx:e.clientX,lt:Date.now(),v:0};
+ PD={el,id:pk?el.dataset.tcpick:el.dataset.tcw,pk:!!pk,x2:el.dataset.tcx,x:e.clientX,y:e.clientY,pid:e.pointerId,hand:!!hc,on:tc?+tc.dataset.tcon:null,sl:h?h.scrollLeft:0,lx:e.clientX,lt:Date.now(),v:0};
  if(tc&&!tableOk(card()[+tc.dataset.tcon]))PD.nd=true;/* v321: a field's entrants are tapped to swap, never dragged */
  clearTimeout(LP);
- if(PD.id&&PD.hand)LP=setTimeout(()=>{if(PD){PD.long=true;buzz()}},480);
+ if(PD.id&&PD.hand&&!PD.pk)LP=setTimeout(()=>{if(PD){PD.long=true;buzz()}},480);
  if(PD.id&&!PD.hand)LP=setTimeout(()=>{if(!PD)return;buzz();if(PD.nd){PD.long=true;return}startDrag({clientX:PD.x,clientY:PD.y},true)},HOLD)},true);
 document.addEventListener('pointermove',e=>{
  if(DR){e.preventDefault();moveDrag(e.clientX,e.clientY);return}
  if(!PD||e.pointerId!==PD.pid)return;const dx=e.clientX-PD.x,dy=e.clientY-PD.y;if(Math.hypot(dx,dy)>8){clearTimeout(LP);PD.long=false}
+ /* a mouse just drags: any direction picks the card up (a table card is lifted, as if held) */
+ if(e.pointerType==='mouse'){if(PD.nd||PD.scrub)return;if(Math.hypot(dx,dy)>6){e.preventDefault();startDrag(e,!PD.hand)}return}
  if(PD.hand){const h=document.getElementById('tchand');
   if(PD.scrub){e.preventDefault();if(h)h.scrollLeft=PD.sl-dx;const t=Date.now();PD.v=(e.clientX-PD.lx)/Math.max(1,t-PD.lt);PD.lx=e.clientX;PD.lt=t;return}
   if(dy<-8&&Math.abs(dy)>=Math.abs(dx)*.45){startDrag(e);return}
@@ -709,7 +712,7 @@ document.addEventListener('pointermove',e=>{
  else{if(PD.nd){if(Math.hypot(dx,dy)>12)PD=null;return}if(Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)){PD.flick=true;startDrag(e)}else if(Math.abs(dy)>12){clearTimeout(LP);PD=null}}},{passive:false});
 /* once a card is picked up the page must not scroll under the finger (iOS needs this on touchmove) */
 document.addEventListener('touchmove',e=>{if(DR)e.preventDefault()},{passive:false});
-document.addEventListener('pointerup',e=>{clearTimeout(LP);if(DR){endDrag(e.clientX,e.clientY);return}if(!PD)return;const p=PD;PD=null;
+document.addEventListener('pointerup',e=>{clearTimeout(LP);if(DR){endDrag(e.clientX,e.clientY);return}if(!PD)return;const p=PD;PD=null;if(p.pk)return;/* a plain click on a pick-sheet card is handled by its click */
  if(p.scrub){SUP=Date.now();let v=p.v*16;const h=document.getElementById('tchand');const step=()=>{if(Math.abs(v)<.4||!h)return;h.scrollLeft-=v;TC.sx=h.scrollLeft;v*=.93;MOM=requestAnimationFrame(step)};MOM=requestAnimationFrame(step);return}
  if(Date.now()-SUP<300)return;SUP=Date.now();
  if(p.long&&p.id)return showW(p.id);
@@ -781,7 +784,7 @@ function endDrag(x,y){const t=hit(x,y);const d=DR;cleanup();SUP=Date.now();
  const j=t?(t.dataset.tcpk!=null?+t.dataset.tcpk:t.dataset.tcs!=null?+t.dataset.tcs:null):null;
  if(j!=null){const sl=card()[j];if(!tableOk(sl)){TC.sel=null;render();return toast(`${slotLab(j)} is a special match — tap it to book it.`)}
   if(j!==TC.act){TC.act=j;TC.mode='w';TC.open=true}const m=cur(j);const df=defTarget(j,m);if(df)return play(j,d.id,df);if(targets(j,m).length){TC.sel=d.id;render();return toast('Drop it on + to add a partner or a third.')}TC.sel=null;render();return toast(`${slotLab(j)} is full — drop it on someone to swap them.`)}
- if(d.vy<-.45||(d.y-y)>90){const m=cur(TC.act);const df=defTarget(TC.act,m);if(df)return play(TC.act,d.id,df)}
+ if(!d.pk&&(d.vy<-.45||(d.y-y)>90)){const m=cur(TC.act);const df=defTarget(TC.act,m);if(df)return play(TC.act,d.id,df)}
  TC.sel=null;render()}
 
 /* swipe the hand up to open it, down to put it away */
