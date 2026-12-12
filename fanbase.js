@@ -520,7 +520,7 @@ function fbCasHook(c){const sh=typeof curShow==='function'?curShow():{};const se
  const ms=segs.filter(s=>s.k==='match');const draws=0;
  const tl=Math.min(1.2,segs.filter(s=>s.title).length*.6);const spec=Math.min(FB_SPECCAP,ms.filter(s=>s.stip!=='std'||FB_MULTI[s.type]).length*FB_SPEC);
  let story=0;ms.map(s=>s.h||0).sort((x,y)=>y-x).slice(0,FB_STORYW.length).forEach((h,i)=>story+=Math.max(0,h-FB_STORY0)/FB_STORYH*FB_STORYW[i]);story=Math.min(FB_STORYCAP,story)*(sh&&sh.ppv?1.5:1);
- const ppvK=sh&&sh.ppv?1.5:sh&&sh.special?1.5:1;let up=(tp-FB_TP0)*FB_TPK+draws+tl+spec;if(up>0)up*=ppvK;return up+story-FB_DRIFT}
+ const ppvK=sh&&sh.ppv?1.5:sh&&sh.special?1.5:1;let up=(tp-FB_TP0)*FB_TPK+draws+tl+spec+(typeof prodCas==='function'?prodCas('p',sh):0);if(up>0)up*=ppvK;return up+story-FB_DRIFT}
 window.fbCasHook=fbCasHook;
 /* v455: every light on one scale — the % a crowd would move tonight if each match lands right at what it expects (so how good
    the show turns out never enters). Lit at FB_CAS_LIT% or more (FB_HC_LIT% for the hardcore crowds), half-lit from 0 (holding steady), dim below (losing them).
@@ -582,8 +582,8 @@ function fbCasVerdict(o){const ms=o.segs.filter(s=>s.k==='match');const hot=ms.s
  if(!o.segs.length)return {vd:'Tuned out',why:'Nothing on TV for them',nx:'Put a show on for them.',mt:''};
  const uu=o.up+o.story,star=(o.tp-FB_TP0)*FB_TPK;const mt=hot?fbSegName(hot):'';
  if(uu>=FB_DRIFT){const hooked=uu>=FB_DRIFT+1;
-  const best=[['story',o.story],['stars',star],['titles',o.tl],['spec',o.spec],['q',o.q]].sort((a,b)=>b[1]-a[1])[0][0];
-  const W={story:[`The feud in ${mt} pulled them in`,'the feuds'],stars:['The star power pulled them in','the star power'],draws:['Their kind of stars drew them in','their favorite stars'],titles:['The title action pulled them in','the title action'],spec:['The big match types pulled them in','the big match types'],q:['A better show than they’ve come to expect','the strong show']}[best];
+  const best=[['story',o.story],['stars',star],['titles',o.tl],['spec',o.spec],['prod',o.prod||0],['q',o.q]].sort((a,b)=>b[1]-a[1])[0][0];
+  const W={story:[`The feud in ${mt} pulled them in`,'the feuds'],stars:['The star power pulled them in','the star power'],draws:['Their kind of stars drew them in','their favorite stars'],titles:['The title action pulled them in','the title action'],spec:['The big match types pulled them in','the big match types'],q:['A better show than they’ve come to expect','the strong show'],prod:['The production pulled them in','the production']}[best];
   return hooked?{vd:'Hooked',why:W[0],nx:'',mt}:{vd:'Watching',why:`Just enough to keep them, mostly for ${W[1]}`,nx:'Give them one more reason to stay: stars, titles, a big stipulation or a hot feud.',mt}}
  const sd=Math.max(0,-star),qd=Math.max(0,-o.q);
  if(qd>=.4&&qd>=sd)return {vd:'Tuned out',why:o.tp>=70?'The stars were there, but the show wasn’t up to your usual':'The show wasn’t up to your usual and lacked star power',nx:'Win them back with a stronger show, especially the main event.',mt};
@@ -644,20 +644,22 @@ function fbCalc(b,segs,show,o){o=o||{};const f=fbSync(b);const X0=S.fbx[b],H=S.f
  let cs=0,cw=0;segs.forEach((s,i)=>{const w=s.me?1.6:1;cs+=s.st*w;cw+=w});const cav=cw?cs/cw:0;
  const hs=segs.filter(s=>s.k==='match').map(s=>s.h||0).sort((x,y)=>y-x);let story=0;hs.slice(0,FB_STORYW.length).forEach((h,i)=>story+=Math.max(0,h-FB_STORY0)/FB_STORYH*FB_STORYW[i]);
  story=Math.min(FB_STORYCAP,story)*(show&&show.ppv?1.5:1);res.story=story;
- let up=(tp-FB_TP0)*FB_TPK+draws+tl+spec+(cav-X.cas)*FB_CAVK;if(!segs.length)up=0;if(up>0)up*=ppvK;
+ const pdc=segs.length&&typeof prodCas==='function'?prodCas(b,show):0;res.prod=pdc;
+ let up=(tp-FB_TP0)*FB_TPK+draws+tl+spec+pdc+(cav-X.cas)*FB_CAVK;if(!segs.length)up=0;if(up>0)up*=ppvK;
  /* v462: the same casual hooks, segment by segment (the tune-out drift and a new champion's bump belong to the whole night) */
  if(segs.length){const k=up>0?ppvK:1,cs2=(sg,v,w)=>sc(sg,'cas',v,w);
   ids.map(id=>({id,p:S.w[id]?S.w[id].pop:0})).sort((a,b)=>b.p-a.p).slice(0,4).forEach(x=>{const sg=segs.find(s=>s.ids.includes(x.id));if(sg)cs2(sg,(x.p-FB_TP0)*FB_TPK/4*k)});
   const tN=segs.filter(s=>s.title).length;segs.forEach(s=>{if(s.title)cs2(s,.6*Math.min(1,1.2/(tN*.6))*k)});
   const spN=segs.filter(s=>s.k==='match'&&(s.stip!=='std'||FB_MULTI[s.type])).length;segs.forEach(s=>{if(s.k==='match'&&(s.stip!=='std'||FB_MULTI[s.type]))cs2(s,FB_SPEC*Math.min(1,FB_SPECCAP/(spN*FB_SPEC))*k)});
   segs.forEach(s=>{cs2(s,(s.st-X.cas)*(s.me?1.6:1)/cw*FB_CAVK*k)});
+  if(pdc)segs.forEach(s=>cs2(s,pdc/segs.length*k));/* the production is in every entrance */
   const hm=segs.filter(s=>s.k==='match').sort((x,y)=>(y.h||0)-(x.h||0)).slice(0,FB_STORYW.length);let sr=0;const sv=hm.map((s,i)=>{const v=Math.max(0,(s.h||0)-FB_STORY0)/FB_STORYH*FB_STORYW[i];sr+=v;return v});
   const sk=sr>0?Math.min(FB_STORYCAP,sr)/sr*(show&&show.ppv?1.5:1):0;hm.forEach((s,i)=>{if(sv[i])cs2(s,sv[i]*sk)})}
  /* v578: the stars each segment has to reach to satisfy the crowd it mainly serves (a crowd it gives a real share to, else casuals) */
  res.bar=segs.map(sg=>{let g='cas',m=.5;const e=fbExpo(sg);FB_HC.forEach(h=>{if((e[h]||0)>=m){m=e[h];g=h}});return {g,b:X[g]}});
  res.nc=o.newch&&segs.length?.6*(up>0?ppvK:1):0;
  res.pct.cas=-FB_DRIFT+up+(segs.length?story:0);res.avg.cas=cw?cav:null;res.E.cas=1;
- const cv=fbCasVerdict({segs,up,story,tp,draws,tl,spec,q:(cav-X.cas)*FB_CAVK});
+ const cv=fbCasVerdict({segs,up,story,tp,draws,tl,spec,prod:pdc,q:(cav-X.cas)*FB_CAVK});
  res.vd.cas=cv.vd;res.wy.cas=res.why.cas=cv.why;res.nx.cas=cv.nx;res.mt.cas=cv.mt;res.ms.cas=fbSegBrief(segs,cv.mt,X.cas,'cas');res.xs=fbShowFacts(segs,show);
  return res}
 /* apply a show's result: returns what each group did, for the results screen */
