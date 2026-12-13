@@ -45,7 +45,7 @@ function tpCases(){if(!S||!S.mitb)return [];return Object.keys(S.mitb).map(id=>S
 /* how the build is going: [kind, text] with kinds ok / w / b / n like the checklist */
 function tpStat(e){if(e.vacant)return ['n','Vacant — book them in a match for it'];if(e.away)return ['n','The rival holds it — this one is a PPV title challenge'];
  const h=e.heat;if(h>=TP_READY)return ['ok','💥 Hot enough to pay off'];
- if(e.in==null)return h>=20?['ok','Rivalry brewing — pick a PPV for it']:['n','No date yet — pick a PPV and build to it'];
+ if(e.in==null)return h>=FEUD_BREW?['ok','Rivalry brewing — pick a PPV for it']:['n','No date yet — pick a PPV and build to it'];
  if(e.in<=0)return ['b',`Cold — it's tonight at 🔥${Math.round(h)}`];
  return h+TP_PACE*e.in>=TP_READY?['ok',`On track · ${e.in} week${e.in>1?'s':''} to build`]:['b',`Behind · ${e.in} week${e.in>1?'s':''} left — build it every week`]}
 function tpWhen(e){if(e.in==null)return 'No date';const w=e.in===0?'Tonight':e.in===1?'Next week':`In ${e.in} weeks`;return e.ppv?`${e.ppv} · ${w}`:e.by!=null?`By week ${e.by} · ${w}`:`Week ${e.week} · ${w}`}

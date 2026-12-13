@@ -27,7 +27,7 @@ function build(notes){const sh=curShow();const P=np();if(!P)return;const wk=S.we
     if(b==='p'||ON()){const [ic,wd]=word(v);const who=ON()?nameOf(b)+"'s ":'';const n=v>=55?`${ic} ${who}${sh.name}: ${wd.toLowerCase()} — ${sell(v)}% of seats sold, and the hot build brought ${fans.toLocaleString()} extra fans.`:v<45?`${ic} ${who}${sh.name}: ${wd.toLowerCase()} — only ${sell(v)}% of seats sold after a cold build (${fans.toLocaleString()} fans).`:`${ic} ${who}${sh.name}: ${wd.toLowerCase()} — ${sell(v)}% of seats sold. A middling build (${fans>=0?'+':''}${fans.toLocaleString()} fans).`;notes.push(n);news(n)}}
    return}
   const r=last&&last[b];if(r!=null)addL(h,(r-3-MB_SHIFT)*6,r>=3+MB_SHIFT?'A good show':'A flat show');
-  try{const hot=(S.touched||[]).filter(k=>(S.heat[k]||0)>=35&&k.split('|').some(id=>S.w[id]&&S.w[id].own===b)).length;if(hot)addL(h,Math.min(8,hot*2),`${hot} hot feud${hot>1?'s':''} kept going`)}catch(e){}
+  try{const hot=(S.touched||[]).filter(k=>(S.heat[k]||0)>=FEUD_PAY&&k.split('|').some(id=>S.w[id]&&S.w[id].own===b)).length;if(hot)addL(h,Math.min(8,hot*2),`${hot} hot feud${hot>1?'s':''} kept going`)}catch(e){}
   if(P.w===wk+1&&r!=null){if(r>=3.5+MB_SHIFT)addL(h,10,'Strong go-home show');else if(r<2.75+MB_SHIFT)addL(h,-8,'Flat go-home show')}});}
 /* reset after the PPV: the next build starts fresh */
 function reset(){const P=np();brands().forEach(b=>{const h=HY(b);if(h.paid&&(!P||h.paid<S.week)){S.hype[b]={v:START,log:[]}}})}

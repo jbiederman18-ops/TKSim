@@ -233,7 +233,7 @@ function attnItems(){if(!S||S.phase!=='season')return [];
    say:[[w.id,x.k==='big'?'I did the job for you. Now I want my moment.':`I laid down for ${B?B.name:'them'}. You said I'd get it back.`]],chip:i=>ok&&sg.some(z=>z.i===i)?['ok',`Pays ${L(w)} back`]:null})});
  /* feuds going stale */
  let nStale=0;const isHot=()=>false;
- for(const k of Object.keys(S.heat).sort((x,y)=>{const fx=S.fs&&S.fs[x],fy=S.fs&&S.fs[y];return (fx?fx.start:1e9)-(fy?fy.start:1e9)})){const f=S.fs&&S.fs[k];if(isHot(k)||nStale>=2)continue;const [a,b]=k.split('|');const A=S.w[a],B=S.w[b];if(!f||f.paid||!A||!B||A.own!=='p'||B.own!=='p'||S.heat[k]<20)continue;const age=AW()-f.start;if(!f.stale&&age<5)continue;const left=8-age;nStale++;
+ for(const k of Object.keys(S.heat).sort((x,y)=>{const fx=S.fs&&S.fs[x],fy=S.fs&&S.fs[y];return (fx?fx.start:1e9)-(fy?fy.start:1e9)})){const f=S.fs&&S.fs[k];if(isHot(k)||nStale>=2)continue;const [a,b]=k.split('|');const A=S.w[a],B=S.w[b];if(!f||f.paid||!A||!B||A.own!=='p'||B.own!=='p'||S.heat[k]<FEUD_BREW)continue;const age=AW()-f.start;if(!f.stale&&age<5)continue;const left=8-age;nStale++;
   add({id:'stale'+k,g:A_MIND,i:'🥱',h:`${A.name} vs ${B.name} ${f.stale?'has gone stale':`goes stale in ${Math.max(1,left)} week${left===1?'':'s'}`}`,d:f.stale?'Blow it off on TV (any stale feud can be), pay it off at a PPV, or freshen it with a gimmick match.':'Pay it off at a PPV, or keep it fresh with a big TV moment — a gimmick match, or taking it to the next level.',s:against(a,b)?['ok','On tonight\'s card']:['n','Not tonight'],a:null,gate:false,who:[a,b],where:'🥱 The crowd is restless',
    say:[[a,fill(pickS(SAY.stale,'stale'+k),{B:B.name})]]})}
 
@@ -490,9 +490,9 @@ function mdOf(m,sh){const r=rateMatch(m,{ppv:sh.ppv,allin:sh.ppv&&SUPER(S.week),
  const fh=fi?Math.round(fi.h):0;
  /* v645: in a tag or multi-person match the heat is shared across the ring — say so, with the hottest pair's own heat beside it */
  const he=Math.round(r.heat||0);let teamW='';if(big&&fi&&fh-he>=3){let hp=null,n=0;for(let i=0;i<m.sides.length;i++)for(let j=i+1;j<m.sides.length;j++)for(const a of m.sides[i])for(const c of m.sides[j]){const f=feudInfo(a,c);if(f&&f.h>=8)n++;if(f&&(!hp||f.h>hp.h))hp={h:f.h,a,c}}
-  const tier=he>=75?'Blood feud':he>=45?'Full-blown feud':he>=20?'Rivalry brewing':'A feud starting';const tm=m.sides.some(s=>s.length>1);
+  const tier=heatName(he);const tm=m.sides.some(s=>s.length>1);
   teamW=`${tier} — ${tm?'team':'ring'} heat ${he}, shared across everyone in the ring. ${n>1?'Hottest':'Only'} ${L(S.w[hp.a])} vs ${L(S.w[hp.c])} (heat ${fh})${n>1?'':': feud the others too to raise it'}`}
- const storyW=[teamW?teamW:fi?(fi.h>=35?`Hot feud (heat ${fh}) — ready to pay off`:fi.h>=8?`${fi.t>=0?FTIER[fi.t][1].replace(/^[🔥 ]+/,''):'A feud is starting'} (heat ${fh}). A promo builds it`:`Seeds planted (heat ${fh})`):'No feud between them yet',
+ const storyW=[teamW?teamW:fi?(fi.h>=FEUD_PAY?`${heatName(fi.h)} (heat ${fh}) — ready to pay off`:`${heatName(fi.h)} (heat ${fh}). A promo builds it`):'No feud between them yet',
   m.title&&S.titles[m.title]?`${S.titles[m.title].n} title on the line`:'',v('promise')?'Delivers a promised match':'',v('boil')?'Boiling over after weeks of talk':'',v('hype')?'Built up on the mic earlier tonight':'',v('mom')>.3?'On a hot streak':''].filter(Boolean).join(' · ');
  const sk=stipKey(m);/* v644: only Spectacle parts, and only ones big enough to light a pip */
  const ex=pos.filter(x=>x[1]>STAR_PER*.05&&['stip','fin','occ','ri'].includes(x[0])).map(x=>x[0]==='stip'?`${STIPS[sk].n} suits them`:x[0]==='occ'?(sh.ppv?'The big-show crowd':'A special occasion'):x[0]==='fin'?`${x[2]} adds drama`:x[2]);
@@ -567,7 +567,7 @@ function pdOf(p){const A=S.w[p.a],B=p.b&&S.w[p.b];if(!A)return null;const mm=pro
  if(PT[p.type]&&PT[p.type].turn&&typeof turnWhip==='function'&&turnWhip(A))back.push(['b','Turned too recently — fans will have whiplash']);
  return {A,B,h,f,p:{talent:bp,story:sS<=.05?0:clamp(Math.ceil(sS/.3),1,5)},
   talentW:talkW(A,solo?null:B,mm,mic,pop,bp),
-  storyW:!B?'Solo segment — no rivalry to build':h>=35?`Hot feud (heat ${Math.round(h)})`:h>=1?`Feud heat ${Math.round(h)}`:'No feud between them yet',back}}
+  storyW:!B?'Solo segment — no rivalry to build':h>=FEUD_BREW?`${heatName(h)} (heat ${Math.round(h)})`:h>=1?`Feud heat ${Math.round(h)}`:'No feud between them yet',back}}
 window.pdOf=pdOf;
 const tellSpan=st=>{const t=tellOf(st,1);return `<span class="tell ${t[3]} big">${t[1]} ${t[2]}</span>`};
 window.promoDetails=function(p,i){const d=pdOf(p);if(!d)return '';const req=chipsWith(i,{type:p.type,a:p.a,b:p.b||''});

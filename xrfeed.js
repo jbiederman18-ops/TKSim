@@ -646,7 +646,7 @@ function xrCtx(b,mt,xs,ex){const c={M:mt||null,g:{}},f={};xs=xs||{};for(const k 
    on('title',b.title);on('tc',b.tc);on('ret',b.title&&!b.tc&&f.w&&!f.scr);if(b.tn)c.T=b.tn;
    const st=b.stip||'std';on('stip',st!=='std');on('bld',FB_BLD.includes(st));on('wpn',FB_WPN.includes(st));on('cage',st==='cage'||st==='bng');on('lad',st==='ladder');on('tbl',st==='tables');on('sub',st==='sub');on('sq',b.type==='squash');on('meat',b.meat);
    if(st!=='std')c.SP=XR_STIPN(st)||null;
-   if(b.inj&&b.inj.length){f.inj=1;c.I=b.inj[0][0];c.g.I=b.inj[0][1]}if(b.rx){c.X=b.rx[0];c.g.X=b.rx[1]}on('heat',(b.h||0)>=35)}
+   if(b.inj&&b.inj.length){f.inj=1;c.I=b.inj[0][0];c.g.I=b.inj[0][1]}if(b.rx){c.X=b.rx[0];c.g.X=b.rx[1]}on('heat',(b.h||0)>=FEUD_PAY)}
   on('me',b.me);on('hi',b.st>=4+MB_SHIFT);on('lo',b.st<3+MB_SHIFT);on('five',b.st>=4.75);if(b.x!=null){on('ab',b.st>=b.x);on('bel',b.st<b.x)}}
  /* "guys" only when it is all men: women on an all-women card, people otherwise */
  c.guys=xs.allm?'guys':xs.allf?'women':'people';

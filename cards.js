@@ -150,7 +150,7 @@ function hand(i,o){o=o||{};const sl=card()[i];if(!sl)return [];const m=cur(i);co
  const tt=tg&&tg.t;const opps=promo?(anchor?[anchor]:[]):oppsOf(m,tg,anchor);
  const sc=pool.map(w=>{let r=why(w,anchor,i,am,tt);let rv=null;
   if(!(r&&r[1]==='must')){let bh=0,bo=null;for(const o of opps){const h=heatOf(o,w.id);if(h>bh){bh=h;bo=o}}
-   if(bh>=5){const nm=opps.length>1&&bo!==anchor&&W_(bo)?' · '+ln(W_(bo)):'';rv=[heatLbl(bh)+nm,'feud',bh>=20?55+bh/4:38+bh/3];if(!(r&&r[1]==='feud'&&r[2]>=rv[2]&&bo===anchor&&tt!=='partner'))r=rv}}
+   if(bh>=5){const nm=opps.length>1&&bo!==anchor&&W_(bo)?' · '+ln(W_(bo)):'';rv=[heatLbl(bh)+nm,'feud',bh>=FEUD_BREW?55+bh/4:38+bh/3];if(!(r&&r[1]==='feud'&&r[2]>=rv[2]&&bo===anchor&&tt!=='partner'))r=rv}}
   let v=(r?r[2]:0);
   v+=promo?(w.mic-70)/3:(ovr(w)-75)/3;if(anchor&&!promo)v+=Math.max(-6,Math.min(10,chemOpp(W_(anchor),w)));
   if(promo&&anchor)v+=Math.min(12,heatOf(anchor,w.id)/4);

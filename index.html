@@ -38,7 +38,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v745';
+const APP_VERSION='v746';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -1168,10 +1168,14 @@ function boilingOver(a,b){const k=key(a,b),now=AW();const wks=new Set(((S.ph&&S.
 function feudOf(a,b){return S.fs&&S.fs[key(a,b)]}
 function isStale(a,b){const f=feudOf(a,b);return !!(f&&f.stale)}
 const FTIER=[[20,'🔥 Rivalry brewing'],[45,'🔥🔥 Full-blown feud'],[75,'🔥🔥🔥 BLOOD FEUD']];
+/* The one place feud heat lines live: under FTIER[0] is Seeds planted, and a feud can be blown off once it's a Full-blown feud (FEUD_PAY) */
+const FEUD_BREW=FTIER[0][0],FEUD_PAY=FTIER[1][0];
 /* v100: is this wrestler already in a feud (rivalry heat 20+) with anyone outside these people? Surprise run-ins and
  interruptions only come from wrestlers who are free, so nobody gets pulled out of their own story */
 function inFeud(id,except){except=except||[];for(const k in S.heat){if(S.heat[k]<20)continue;const [a,b]=k.split('|');if(a!==id&&b!==id)continue;const o=a===id?b:a;if(!except.includes(o)&&S.w[o]&&S.w[o].own)return true}return false}
 function heatTier(h){let t=-1;FTIER.forEach(([v],i)=>{if(h>=v)t=i});return t}
+/* The tier's name in plain words: Seeds planted, Rivalry brewing, Full-blown feud, Blood feud */
+function heatName(h){const t=heatTier(h);if(t<0)return 'Seeds planted';const n=FTIER[t][1].replace(/^[🔥 ]+/,'');return n[0]+n.slice(1).toLowerCase()}
 /* feud status for the booking screens: how hot, how long it has run, and when it goes stale */
 function feudInfo(a,b){const h=heatOf(a,b);if(h<1)return null;const f=feudOf(a,b);const age=f?AW()-f.start:0;return {h,t:heatTier(h),age,left:f&&!f.paid&&!f.stale?Math.max(0,8-age):null,stale:!!(f&&f.stale),paid:!!(f&&f.paid)}}
 function feudTag(fi){if(!fi)return '';if(fi.stale)return '🥱 Stale — cooling fast: blow it off on TV, pay it off at a PPV or freshen it with a gimmick match';if(fi.t<0)return 'Seeds planted — keep building';if(fi.paid)return '✅ Paid off';
@@ -1841,7 +1845,7 @@ function finWhy(m,k){if(k==='clean')return '';if(m&&m.type==='squash')return 'A 
  if(k==='co'&&!['std','sub','tornado'].includes(stipKey(m)))return 'This stipulation has no ringside count-out finish';
  return ''}
 function finOf(m){const k=m&&m.fin;return k&&FINS[k]&&!finWhy(m,k)?k:'clean'}
-function finScore(m,heat,ctx){const k=finOf(m);const hot=heat>=30;const blow=ctx.ppv&&heat>=35;
+function finScore(m,heat,ctx){const k=finOf(m);const hot=heat>=30;const blow=ctx.ppv&&heat>=FEUD_PAY;
  if(k==='clean')return blow?1:0;
  if(k==='cheat')return blow?-1.5:hot?0:-1;
  if(k==='upset')return m.sides[m.winner].some(id=>hasT(S.w[id],'under'))?.5:-.5;
@@ -1913,7 +1917,7 @@ function applyMatch(m,res,ctx,notes){
    if(fin==='clean'&&!m.tour&&last&&last.c&&last.x!==wid&&AW()-last.w<=4){g*=.6;if(!said.has(k)&&mine(A.own))notes.push(`⚖️ Trading wins: ${A.name} and ${B.name} keep beating each other — 50/50 booking is cooling this feud off.`)}
    S.h2h[k]=l.concat([{w:AW(),x:wid,c:fin==='clean'?1:0}]).slice(-4)}
   /* v349: a stale feud can be blown off on TV at any heat — a soft nudge, not a dead end */
-  const tvBo=!ctx.ppv&&m.bo&&((S.heat[k]||0)>=35||isStale(a,b))&&!((S.fs&&S.fs[k]||{}).paid);
+  const tvBo=!ctx.ppv&&m.bo&&((S.heat[k]||0)>=FEUD_PAY||isStale(a,b))&&!((S.fs&&S.fs[k]||{}).paid);
   /* v168: a Rumble or a ladder match builds rivalries — it never settles one, even on a PPV. v181: neither does the Casino Gauntlet */
   if((!ctx.ppv||isSp(m)||m.type==='gauntlet')&&!tvBo&&!(isSq(m)&&(!A.own||!B.own)))bumpHeat(a,b,g,said.has(k)?[]:notes,why.join(', ')||(first?'their first encounter':'the rivalry grows'));
   else if(tvBo){const f=S.fs&&S.fs[k];const h=S.heat[k]||0;const show=ctx.name||'TV';
@@ -1922,15 +1926,15 @@ function applyMatch(m,res,ctx,notes){
     if(!said.has(k))notes.push(`😈 No closure on ${show}: ${A.name} vs ${B.name} was meant to end tonight, but ${m.nc?'nobody won':'that finish settled nothing'}. The feud rolls on — fans will want it on PPV now.`)}
    else{const gim=stipKey(m)!=='std';const W=win.includes(a)?A:win.includes(b)?B:null;
     const n=`💥 Feud blown off on ${show}: ${A.name} vs ${B.name}${gim?` ended inside a ${STIPS[stipKey(m)].n}`:' settled it on free TV'}${W?` — ${W.name} gets the last word`:''}. The feud is over.`;notes.push(n);news(n);
-    const lo=h<35;[A,B].forEach(w=>w.mor=clamp(w.mor+(gim?5:3)-(lo?1:0),0,100));if(W)W.pop=clamp(W.pop+(gim?1.5:1)*(lo?.5:1),1,100);fhLog(a,b,{n:`Settled on ${show}${gim?` (${STIPS[stipKey(m)].n})`:''}`});endFeud(k,`Blown off on ${show}${W?` — ${W.name} got the last word`:''}`,'💥')}}
+    const lo=h<FEUD_PAY;[A,B].forEach(w=>w.mor=clamp(w.mor+(gim?5:3)-(lo?1:0),0,100));if(W)W.pop=clamp(W.pop+(gim?1.5:1)*(lo?.5:1),1,100);fhLog(a,b,{n:`Settled on ${show}${gim?` (${STIPS[stipKey(m)].n})`:''}`});endFeud(k,`Blown off on ${show}${W?` — ${W.name} got the last word`:''}`,'💥')}}
   else{const f=S.fs&&S.fs[k];const h=S.heat[k]||0;
    /* a dirty finish on the big night leaves it unsettled — fans will want a rematch */
-   if(h>=35&&!(f&&f.paid)&&!m.nc&&(m.ev?.feudUnsettled||fin!=='clean'&&fin!=='upset')){S.heat[k]=Math.round(h*.75);if(f){f.start=AW();f.stale=false;f.pk=heatTier(S.heat[k]||0)}fhLog(a,b,{ic:'😈',n:`${m.ev?.feudUnsettled?'Disputed finish':FINS[fin].n} at ${ctx.name||'the PPV'} — it isn't settled`,h:S.heat[k]});touch(k);
+   if(h>=FEUD_PAY&&!(f&&f.paid)&&!m.nc&&(m.ev?.feudUnsettled||fin!=='clean'&&fin!=='upset')){S.heat[k]=Math.round(h*.75);if(f){f.start=AW();f.stale=false;f.pk=heatTier(S.heat[k]||0)}fhLog(a,b,{ic:'😈',n:`${m.ev?.feudUnsettled?'Disputed finish':FINS[fin].n} at ${ctx.name||'the PPV'} — it isn't settled`,h:S.heat[k]});touch(k);
     if(!said.has(k))notes.push(`😈 ${m.ev?.feudUnsettled?'Disputed finish':FINS[fin].n}! ${A.name} vs ${B.name} isn't settled — fans wanted closure, and the feud rolls on into a new chapter.`)}
    /* the blow-off: a hot feud settled on PPV is over — cleared from the books, with a boost for everyone involved */
-   else if(h>=35&&!(f&&f.paid)&&!m.nc){const W=win.includes(a)?A:win.includes(b)?B:null;const n=`💥 Feud blown off: ${A.name} vs ${B.name} delivered on the big stage${W?` — ${W.name} gets the last word`:''}. The feud is over.`;notes.push(n);news(n);
+   else if(h>=FEUD_PAY&&!(f&&f.paid)&&!m.nc){const W=win.includes(a)?A:win.includes(b)?B:null;const n=`💥 Feud blown off: ${A.name} vs ${B.name} delivered on the big stage${W?` — ${W.name} gets the last word`:''}. The feud is over.`;notes.push(n);news(n);
     [A,B].forEach(w=>w.mor=clamp(w.mor+6,0,100));if(W)W.pop=clamp(W.pop+2,1,100);fhLog(a,b,{n:`Settled at ${ctx.name||'the PPV'}`});endFeud(k,`Blown off at ${ctx.name||'a PPV'}${W?` — ${W.name} got the last word`:''}`,'💥')}
-   else if(h>0){S.heat[k]=Math.round(h*.5);fhLog(a,b,{ic:'📖',n:m.nc&&h>=35?`No clean finish at ${ctx.name||'the PPV'} — a new chapter begins`:`Clashed at ${ctx.name||'the PPV'} before it was hot enough to end — a new chapter begins`,h:S.heat[k]});if(f&&!f.paid){f.start=AW();f.stale=false;f.pk=heatTier(S.heat[k]||0)}if(m.nc&&h>=35)notes.push(`🚫 No clean finish — ${A.name} vs ${B.name} isn't settled yet. A new chapter begins.`);else if(h>=20&&(A.own==='p'||B.own==='p'))notes.push(`📖 ${A.name} vs ${B.name} wasn't hot enough to end it here — the story continues into a new chapter.`);touch(k)}}
+   else if(h>0){S.heat[k]=Math.round(h*.5);fhLog(a,b,{ic:'📖',n:m.nc&&h>=FEUD_PAY?`No clean finish at ${ctx.name||'the PPV'} — a new chapter begins`:`Clashed at ${ctx.name||'the PPV'} before it was hot enough to end — a new chapter begins`,h:S.heat[k]});if(f&&!f.paid){f.start=AW();f.stale=false;f.pk=heatTier(S.heat[k]||0)}if(m.nc&&h>=35)notes.push(`🚫 No clean finish — ${A.name} vs ${B.name} isn't settled yet. A new chapter begins.`);else if(h>=20&&(A.own==='p'||B.own==='p'))notes.push(`📖 ${A.name} vs ${B.name} wasn't hot enough to end it here — the story continues into a new chapter.`);touch(k)}}
   /* v349: a big TV moment keeps a feud fresh — a gimmick match between them restarts the stale clock */
   if(!ctx.ppv&&!tvBo&&!isSp(m)&&m.type!=='gauntlet'&&!isSq(m)&&stipKey(m)!=='std'){const f=S.fs&&S.fs[k];if(f&&!f.paid&&(S.heat[k]||0)>=20){const was=f.stale;f.start=AW();f.stale=false;f.pk=Math.max(f.pk||0,heatTier(S.heat[k]||0));fhLog(a,b,{ic:'🔄',n:`${STIPS[stipKey(m)].n} on ${ctx.name||'TV'} — the feud feels fresh again`,h:S.heat[k]});if(was&&!said.has(k)&&(A.own==='p'||B.own==='p'))notes.push(`🔄 Fresh again: the ${STIPS[stipKey(m)].n} got fans back into ${A.name} vs ${B.name}.`)}}
   said.add(k);
@@ -2262,7 +2266,7 @@ function autoBook(brand,show,extUsed,opt){opt=opt||{};
  const fresh=()=>{const all=roster();const r=all.filter(w=>!rest.has(w.id));const f=r.filter(w=>w.fat<FAT_RISK);return f.length>=6?f:r.length>=6?r:all};
  /* how the match ends: heels cheat to win, underdogs steal it, hot feuds get DQs on TV — and blow-offs on PPV end clean */
  const pickFin=m=>{let h=0,n=0;for(let i=0;i<m.sides.length;i++)for(let j=i+1;j<m.sides.length;j++)for(const a of m.sides[i])for(const b of m.sides[j]){h+=heatOf(a,b);n++}h=n?h/n:0;
-  if(show.ppv&&h>=35&&Math.random()<.5+smart*.5)return 'clean';const o=[];if(!finWhy(m,'upset'))o.push(['upset',.5]);if(!finWhy(m,'cheat')&&h>=15)o.push(['cheat',.35]);if(!show.ppv&&h>=30&&!finWhy(m,'dq'))o.push(['dq',.15]);if(!show.ppv&&h>=30&&!finWhy(m,'co'))o.push(['co',.08]);
+  if(show.ppv&&h>=FEUD_PAY&&Math.random()<.5+smart*.5)return 'clean';const o=[];if(!finWhy(m,'upset'))o.push(['upset',.5]);if(!finWhy(m,'cheat')&&h>=15)o.push(['cheat',.35]);if(!show.ppv&&h>=30&&!finWhy(m,'dq'))o.push(['dq',.15]);if(!show.ppv&&h>=30&&!finWhy(m,'co'))o.push(['co',.08]);
   for(const [k,p] of o)if(Math.random()<p)return k;return 'clean'};
  const winPick=(m,t)=>{let bs=-1e9;m.sides.forEach((s,i)=>{const ws=s.map(x=>S.w[x]);let v=avg(ws.map(w=>w.pop+(w.mom||0)*3+room(w.ring)*UPS_W*smart))+R(0,22);
   if(t&&t.holders.length&&t.holders.every(hh=>s.includes(hh)))v+=6+(t.won!=null&&AW()-t.won<3?25*smart:0);if(v>bs){bs=v;m.winner=i}});m.fin=pickFin(m)};
@@ -3319,7 +3323,7 @@ function openFeud(a,b){const A=S.w[a],B=S.w[b];if(!A||!B)return;const fi=feudInf
  const l=(S.fh&&S.fh[key(a,b)])||[];const [x,y]=fhRec(l,a,b);const segs=new Set(l.filter(t=>t.seg).map(t=>t.w+t.seg)).size;
  const hs=l.filter(t=>t.h!=null);const peak=hs.reduce((m,t)=>t.h>(m?m.h:-1)?t:m,null);
  const curve=hs.length>1?`<div class="card mt"><div class="row sb"><div class="h small" style="margin:0">Heat over time</div>${peak?`<span class="muted tiny">peak ${peak.h} · W${peak.wk}</span>`:''}</div><div class="fcurve">${hs.slice(-24).map(t=>`<i style="height:${Math.max(6,Math.min(100,t.h))}%" class="${t.h>=35?'hot':''}" title="W${t.wk} · ${t.h}"></i>`).join('')}</div><div class="row sb muted tiny"><span>S${hs[Math.max(0,hs.length-24)].s} W${hs[Math.max(0,hs.length-24)].wk}</span><span>S${hs[hs.length-1].s} W${hs[hs.length-1].wk}</span></div></div>`:'';
- const blow=`<div class="card fdec ${fi.h>=35?'go':''}"><div class="h small">Blow it off</div><div class="muted tiny">${fi.h>=35?`Book them on <b>${np?esc(np.n):'the next PPV'}</b>${np&&np.in?` (${np.in} wk${np.in>1?'s':''})`:''} — it ends for good: both get a morale boost and the winner gets the last word.`:`Build it to 35+ heat, then book them on a PPV to end it for good.`}</div>${on?'<div class="good tiny" style="margin-top:4px">✓ On tonight\'s card</div>':mine?`<button class="btn mt" onclick="closeModal();feudBook('match','${a}','${b}')">Book the match</button>`:''}</div>`;
+ const blow=`<div class="card fdec ${fi.h>=FEUD_PAY?'go':''}"><div class="h small">Blow it off</div><div class="muted tiny">${fi.h>=FEUD_PAY?`Book them on <b>${np?esc(np.n):'the next PPV'}</b>${np&&np.in?` (${np.in} wk${np.in>1?'s':''})`:''} — it ends for good: both get a morale boost and the winner gets the last word.`:`Build it to 35+ heat, then book them on a PPV to end it for good.`}</div>${on?'<div class="good tiny" style="margin-top:4px">✓ On tonight\'s card</div>':mine?`<button class="btn mt" onclick="closeModal();feudBook('match','${a}','${b}')">Book the match</button>`:''}</div>`;
  const cut=mine?`<div class="card fdec"><div class="h small">✂️ Cut your losses</div><div class="muted tiny">Ends it now${c.st?' — fans mind less, it\'s gone stale':''}. Fans <b class="bad">−${fmtFans(c.fans)}</b> · morale <b class="bad">−${c.mor}</b> each · pop <b class="bad">−${c.pop}</b>${c.pr.length?` · cancels the ${c.pr[0].kind==='contract'?'contracted':'promised'} match`:''}</div><button class="btn sec danger mt" onclick="cutFeud('${a}','${b}')">Drop the feud</button></div>`:'';
  const last=l.slice(-4).reverse();
  openModal(`<div class="h mhd">${fi.t>=0?FTIER[fi.t][1]:'👀 Seeds planted'}</div><div class="row sb"><span class="frow">${face(A)}${face(B)}<span>${alSpan(A)} <span class="muted">vs</span> ${alSpan(B)}</span></span><span class="fh t${fi.t+1}">🔥 ${Math.round(fi.h)}</span></div><div class="bar heat"><i style="width:${fi.h}%"></i></div>
@@ -3342,7 +3346,7 @@ function lockerRoom(){const used=usedIn('p');const uc=new Map();S.card.p.forEach
 /* v388: the card table is the only booking screen — the old match and promo editors are retired */
 function openMatch(i){if(mpLocked())return;if(typeof tcGo==='function'&&tcGo(i))return;toast('That segment can\'t be changed right now.')}
 /* v152: blow a hot feud off on weekly TV */
-function boPairs(m){const out=[];if(!m||!m.sides||m.sides.length<2)return out;for(let i=0;i<m.sides.length;i++)for(let j=i+1;j<m.sides.length;j++)m.sides[i].forEach(a=>m.sides[j].forEach(b=>{if(!a||!b||!S.w[a]||!S.w[b])return;const fi=feudInfo(a,b);if(fi&&(fi.h>=35||fi.stale)&&!fi.paid)out.push([a,b,fi.h])}));return out}
+function boPairs(m){const out=[];if(!m||!m.sides||m.sides.length<2)return out;for(let i=0;i<m.sides.length;i++)for(let j=i+1;j<m.sides.length;j++)m.sides[i].forEach(a=>m.sides[j].forEach(b=>{if(!a||!b||!S.w[a]||!S.w[b])return;const fi=feudInfo(a,b);if(fi&&(fi.h>=FEUD_PAY||fi.stale)&&!fi.paid)out.push([a,b,fi.h])}));return out}
 function whyMatch(m,sh){const ws=m.sides.map(s=>s.map(id=>S.w[id]));let h='';const pairs=[];
  for(let i=0;i<ws.length;i++)for(let j=i+1;j<ws.length;j++)for(const a of ws[i])for(const b of ws[j])pairs.push([a,b]);
  pairs.slice(0,4).forEach(([a,b])=>{const nw=!metPair(a.id,b.id);h+=`<div class="tiny muted" style="margin-top:6px"><b>${esc(a.name)} × ${esc(b.name)}</b>${nw?' · on paper':''}</div><div>${partsHtml(chemParts(a,b))}${nw?NEWPAIR:''}</div>`});

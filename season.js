@@ -142,11 +142,11 @@ const MANDS={
  /* v648: an arc's payoff waits for its fifth week, so the network only asks when a running arc can pay off by the PPV */
  arcpay:{n:"Pay off a wrestler's arc",i:'📖',story:1,ok:(b,np)=>(b==='p'||ON())&&typeof arcOffer==='function'&&(typeof arcPayBy!=='function'||!!np&&arcPayBy(b,np.w))},
  turn:{n:'Turn someone heel or face',i:'🔄',story:1,ok:b=>b==='p'||ON()},
- feud45:{n:'Build a feud to a full-blown feud (45 heat)',i:'🔥',story:1,ok:()=>true}};
+ feud45:{get n(){return `Build a feud to a full-blown feud (${FEUD_PAY} heat)`},i:'🔥',story:1,ok:()=>true}};
 /* v426: mandates matter more — a bigger reward, a bigger miss, and story mandates come up more often and pay extra */
 const MAND_CASH=.4,MAND_FANS=14000,MAND_MISS=8000,MAND_STORY=1.3,MAND_STORY_W=2;
 const mandReward=k=>{const x=MANDS[k]&&MANDS[k].story?MAND_STORY:1;return {cash:Math.round(econCap()*MAND_CASH*x),fans:Math.round(MAND_FANS*x/1000)*1000}};
-function mandH45(b){return Object.keys(S.heat||{}).filter(k=>S.heat[k]>=45&&k.split('|').some(id=>S.w[id]&&S.w[id].own===b))}
+function mandH45(b){return Object.keys(S.heat||{}).filter(k=>S.heat[k]>=FEUD_PAY&&k.split('|').some(id=>S.w[id]&&S.w[id].own===b))}
 function mandNew(b,notes){const np=nextPPVAfter(S.week-1);if(!np)return;S.mand=S.mand||{};const last=S.mand[b]&&S.mand[b].k;
  const l=Object.keys(MANDS).filter(k=>k!==last&&MANDS[k].ok(b,np));if(!l.length)return;const k=wpick(l,k=>MANDS[k].story?MAND_STORY_W:1);const rw=mandReward(k);
  S.mand[b]={k,due:np.w,ppv:np.n,cash:rw.cash,fans:rw.fans,st:0};if(k==='feud45')S.mand[b].h45=mandH45(b);if(b==='p'||ON()){const n=`📺 New network mandate: ${MANDS[k].n} by ${np.n} (+${money(rw.cash)}, +${fmtFans(rw.fans)} fans).`;newsP(n,b);if(notes&&!ON())notes.push(n)}}
@@ -267,7 +267,7 @@ function mandLive(md){const P=cardProj();const sh=P.sh;if(!P.booked&&md.k!=='nos
   case 'arcpay':{const l=(S.arcs||[]).filter(a=>a.stage==='pay'&&S.w[a.a]&&S.w[a.a].own==='p'&&(typeof arcPayableNow!=='function'||arcPayableNow(a)));if(!(S.arcs||[]).length)return LV('n','No arc running — start one from a wrestler\'s profile');if(!l.length){const w=(S.arcs||[]).filter(a=>!a.done&&S.w[a.a]&&S.w[a.a].own==='p'&&typeof aPayWhen==='function').map(a=>arcPayWk(a)).sort((x,y)=>x-y)[0];return LV('m',w!=null?`No payoff can air tonight — the next opens week ${S.week+w-AW()}`:'An arc is still building')}
    const on=l.some(a=>(S.card.p||[]).some(sl=>sl&&sl.d&&(sl.k==='match'?sl.d.sides.flat().includes(a.a):sl.d.a===a.a||sl.d.b===a.a)));return on?LV('m','An arc payoff could be on the card — it has to fit the payoff'):LV('n','An arc is ready for its payoff')}
   case 'turn':return (S.arcs||[]).some(a=>['heelturn','faceturn'].includes(a.k)&&a.stage==='pay'&&(typeof arcPayableNow!=='function'||arcPayableNow(a)))?LV('m','A turn arc is ready for its payoff'):(S.card.p||[]).some(sl=>sl&&sl.k==='promo'&&sl.d&&sl.d.type==='turn')?LV('y','A Heel / Face Turn promo is booked'):LV('n','No turn booked (a turn arc, a turn promo or a run-in turn)');
-  case 'feud45':{const top=Object.keys(S.heat||{}).filter(k=>k.split('|').every(id=>S.w[id]&&S.w[id].own==='p')).map(k=>S.heat[k]).filter(h=>h<45).sort((a,b)=>b-a)[0];return LV(top>=35?'m':'n',top?`Hottest feud under 45: ${Math.round(top)}`:'No feud building yet')}}
+  case 'feud45':{const top=Object.keys(S.heat||{}).filter(k=>k.split('|').every(id=>S.w[id]&&S.w[id].own==='p')).map(k=>S.heat[k]).filter(h=>h<FEUD_PAY).sort((a,b)=>b-a)[0];return LV(top>=FEUD_PAY-10?'m':'n',top?`Hottest feud under ${FEUD_PAY}: ${Math.round(top)}`:'No feud building yet')}}
  return LV('x','')}
 function liveLine(l,pre){if(!l||l.s==='x'&&!l.t)return '';/* "Not yet · Nothing booked yet" says it twice */if(l.s==='n'&&/^Nothing booked/.test(l.t||''))return `<div class="glive n"><b>${pre?esc(pre)+': ':''}⏳ ${esc(l.t)}</b></div>`;const ic={y:'✅ On track',m:'🤞 Could happen',n:'⏳ Not yet',x:'➖ Not this week'}[l.s];
  return `<div class="glive ${l.s}"><b>${pre?esc(pre)+': ':''}${ic}</b>${l.t?` · ${esc(l.t)}`:''}</div>`}
@@ -474,7 +474,7 @@ function conWhen(w){return w.con<=1?'after this show':w.con===2?"after next week
 /* what walks out the door with them — said wherever a deal is about to end */
 function conStakes(w){const out=[];const ts=titlesOf(w.id);if(ts.length)out.push(`they hold the ${ts.map(t=>t.n).join(' and ')} title${ts.length>1?'s':''} — ${ts.length>1?'they\'re':'it\'s'} vacated if they leave`);
  if(S.mitb&&S.mitb[w.id])out.push('the Money in the Bank briefcase goes with them');
- let hot=null;for(const k in S.heat){if(S.heat[k]<35)continue;const [a,b]=k.split('|');const o=a===w.id?b:b===w.id?a:null;if(o&&S.w[o]&&S.w[o].own==='p'&&(!hot||S.heat[k]>hot[1]))hot=[o,S.heat[k]]}
+ let hot=null;for(const k in S.heat){if(S.heat[k]<FEUD_PAY)continue;const [a,b]=k.split('|');const o=a===w.id?b:b===w.id?a:null;if(o&&S.w[o]&&S.w[o].own==='p'&&(!hot||S.heat[k]>hot[1]))hot=[o,S.heat[k]]}
  if(hot)out.push(`their feud with ${S.w[hot[0]].name} ends unpaid`);
  return out.length?out.join('; ').replace(/^./,c=>c.toUpperCase())+'.':''}
 function conTxt(w){return w.con<=1?'last show':`${Math.max(0,w.con)} wk${w.con===1?'':'s'} left`}
@@ -504,8 +504,8 @@ function briefItems(){const mine=ownList('p');const sec=cdBrief().concat(typeof 
  bf.sort((a,b)=>b[2]-a[2]);
  if(bf.length)sec.push({rep:1,i:'☢️',t:'Backstage drama',u:bf.some(x=>x[2]>=BEEF_MIN),rows:bf.slice(0,4).map(([A,B,v])=>`<div class="brow">${nm(A)} & ${nm(B)} · real heat <b class="${v>=BEEF_MIN?'bad':''}">${v}</b><br><span class="muted tiny">${v>=BEEF_MIN?'Putting them in a ring together could turn ugly':'Simmering — keep them apart and it will cool off'}</span></div>`)});
  /* feuds going stale */
- const fs=[];for(const k in S.heat){const f=S.fs&&S.fs[k];const [a,b]=k.split('|');const A=S.w[a],B=S.w[b];if(!f||f.paid||!A||!B||(A.own!=='p'&&B.own!=='p')||S.heat[k]<20)continue;const age=AW()-f.start;if(f.stale||age>=5)fs.push({A,B,h:S.heat[k],left:8-age,stale:f.stale})}
- if(fs.length){const np=nextPPV();sec.push({rep:1,i:'🥱',t:'Feuds that need a payoff',u:fs.some(x=>x.stale),rows:fs.sort((a,b)=>a.left-b.left).slice(0,5).map(x=>`<div class="brow">${nm(x.A)} vs ${nm(x.B)} · heat <b>${Math.round(x.h)}</b><br><span class="muted tiny">${x.stale?'Already stale and cooling fast':`Goes stale in ${Math.max(1,x.left)} week${x.left===1?'':'s'}`}${x.stale?' — blow it off on TV, freshen it with a gimmick match'+(np&&x.h>=35?`, or end it at ${esc(np.n)}${np.in?` (${np.in} wk${np.in===1?'':'s'})`:' (this week)'}`:''):np?(x.h>=35?` — blow it off at ${esc(np.n)}${np.in?` (${np.in} wk${np.in===1?'':'s'})`:' (this week)'}`:` — build it past 35 to end it at ${esc(np.n)}, or keep it fresh with a gimmick match`):''}</span></div>`)})}
+ const fs=[];for(const k in S.heat){const f=S.fs&&S.fs[k];const [a,b]=k.split('|');const A=S.w[a],B=S.w[b];if(!f||f.paid||!A||!B||(A.own!=='p'&&B.own!=='p')||S.heat[k]<FEUD_BREW)continue;const age=AW()-f.start;if(f.stale||age>=5)fs.push({A,B,h:S.heat[k],left:8-age,stale:f.stale})}
+ if(fs.length){const np=nextPPV();sec.push({rep:1,i:'🥱',t:'Feuds that need a payoff',u:fs.some(x=>x.stale),rows:fs.sort((a,b)=>a.left-b.left).slice(0,5).map(x=>`<div class="brow">${nm(x.A)} vs ${nm(x.B)} · heat <b>${Math.round(x.h)}</b><br><span class="muted tiny">${x.stale?'Already stale and cooling fast':`Goes stale in ${Math.max(1,x.left)} week${x.left===1?'':'s'}`}${x.stale?' — blow it off on TV, freshen it with a gimmick match'+(np&&x.h>=FEUD_PAY?`, or end it at ${esc(np.n)}${np.in?` (${np.in} wk${np.in===1?'':'s'})`:' (this week)'}`:''):np?(x.h>=FEUD_PAY?` — blow it off at ${esc(np.n)}${np.in?` (${np.in} wk${np.in===1?'':'s'})`:' (this week)'}`:` — build it past 35 to end it at ${esc(np.n)}, or keep it fresh with a gimmick match`):''}</span></div>`)})}
  /* calendar */
  const cal=[];{const l=cdLeft();if(l!=null&&S.w[S.cdown.a])cal.push(`⏳ The countdown from ${esc(S.w[S.cdown.a].name)}'s promo hits zero ${l?`in <b>${l} week${l>1?'s':''}</b>`:'<b>after this show</b>'}`)}const np=nextPPV();if(np)cal.push(`📅 <b>${esc(np.n)}</b> ${np.in?`in ${np.in} week${np.in===1?'':'s'}`:'is <b>this week</b>'}`);
  for(const k in TOURS){const D=TOURS[k];const first=tourFirst(D);const d=first-S.week;if(d>=0&&d<=3)cal.push(`${D.i} <b>${esc(D.n)}</b> ${d?`starts in ${d} week${d===1?'':'s'} — pick your field`:'starts <b>this week</b>'}`);else if(S.week>first&&S.week<=D.final)cal.push(`${D.i} <b>${esc(D.n)}</b> is under way${S.week===D.final?' — the final is this week':''}`)}

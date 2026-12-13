@@ -75,7 +75,7 @@ function rwMatch(m,ctx,o){const W={};const all=o.all,sides=o.sides,multi=o.multi
   if(fit.length)t=`${st.n} suits ${list(fit.map(nm))}`;else if(bad.length)t=`${st.n} doesn't suit ${list(bad.map(nm))}`;else t=`${st.n} suits nobody here`;
   if(o.heat>=50)t+=' · hot feud (50+) sells it';else if(fit.length)t+=' · 50+ heat would sell it more';
   W.Stipulation=t}
- {const k=finOf(m),f=o.finB,hot=o.heat>=30,blow=ctx.ppv&&o.heat>=35;const L=FINS[k].n;let t='';
+ {const k=finOf(m),f=o.finB,hot=o.heat>=30,blow=ctx.ppv&&o.heat>=FEUD_PAY;const L=FINS[k].n;let t='';
   if(k==='clean')t=blow?'clean PPV payoff to a hot feud (35+)':'';
   else if(k==='upset'){const u=(m.sides[m.winner]||[]).map(id=>S.w[id]).find(w=>hasT(w,'under'));t=f>0?`Underdog ${nm(u)} stole it`:'upset without an Underdog: a fluke'}
   else t=blow?'hot PPV feud wanted a clean finish':hot?'cheap finish, softened by a hot feud (30+)':'cheap finish, no feud behind it';
