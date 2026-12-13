@@ -905,7 +905,7 @@ if(typeof suggestFill==='function'){hookStep('suggestFill','cards.js',{before(ct
 if(typeof clearCard==='function'){hookStep('clearCard','cards.js',{before(ctx){TC.dr={};}})}
 /* v614: a match's chosen shape (Singles, Tag…) is kept by slot number, so it has to travel with the match when the running
    order changes — otherwise the spot kept its old shape and a singles match swapped into a tag match's spot laid out as a tag.
-   v750: so does everything else the table keeps by slot number: a half-built segment (TC.dr), a promo's type pick (TC.pts)
+   v751: so does everything else the table keeps by slot number: a half-built segment (TC.dr), a promo's type pick (TC.pts)
    and the open slot (TC.act). A half-built promo left behind in a match's spot broke the whole table. */
 const SLOT_KEYS=['sh','dr','pts'];
 function slotKeep(){const o={act:TC.act};SLOT_KEYS.forEach(k=>o[k]=Object.assign({},TC[k]));return o}
