@@ -336,7 +336,7 @@ function xrStage(){return `<div class="sd solo xr-sd" id="sd" onclick="xrIntroTa
  <div class="sdph tcin xr-ph" id="xrPh"><div class="tkc"><div class="tcf ph"><div class="tcp"><img src="${xrWho().img}" alt=""></div><div class="tcb"><b class="tcn">${xrWho().n}</b><span class="tcc t">${xrWho().r}</span></div></div></div></div></div></div>
  <div class="sdflash" id="sdflash"></div><div class="sdfx" id="sdfx"></div></div>`}
 function xrBox(){return `<div class="sdbox k-q" id="sdbox" onclick="xrIntroTap()"><div class="sdtab other">${xrWho().n}</div><div class="sdsay" id="sdsay"></div><span class="sdnx" id="sdnx">▼</span></div>`}
-function xrLow(last){return last?`<button class="choice xr-go" id="xriGo" onclick="xrIntroTap()">${xrBtn()}</button>`:`<div class="sdhint" id="xriGo">Tap to continue</div>`}
+function xrLow(last){const X=XR_INTRO;if(last&&X&&X.choices&&!X.picked)return X.choices.map((c,i)=>`<button class="choice xr-go"${i?'':' id="xriGo"'} onclick="event.stopPropagation();xrChoose(${i})"><span class="key"><span>${'AB'[i]||''}</span></span><div>${esc(c.label)}</div></button>`).join('');return last?`<button class="choice xr-go" id="xriGo" onclick="xrIntroTap()">${xrBtn()}</button>`:`<div class="sdhint" id="xriGo">Tap to continue</div>`}
 /* XR_OWN: the scene is opening its own sheet. Any other sheet that opens over it (a league's turn-alerts prompt, a notice)
    pauses the scene instead: it isn't counted as played, and it starts again once that sheet is closed */
 let XR_OWN=false;
@@ -366,9 +366,12 @@ function xrType(){const X=XR_INTRO;if(!X)return;const el=document.getElementById
  let i=0;X.typing=fin;X.iv=setInterval(()=>{i+=2;A.data=t.slice(0,i);if(H.firstChild)H.firstChild.data=t.slice(i);try{if(window.SFX)SFX.blip()}catch(e){}if(i>=t.length)fin()},20)}
 window.xrIntroTap=function(){const X=XR_INTRO;if(!X||X.busy)return;
  if(X.typing)return X.typing();
- if(X.i>=X.lines.length-1){X.busy=true;return xrShout(X.go||(xrCoach()?'Move it!':"Let's go!"),'gold',()=>xrIntroDone())}
+ if(X.i>=X.lines.length-1){if(X.choices&&!X.picked)return;X.busy=true;return xrShout(X.go||(xrCoach()?'Move it!':"Let's go!"),'gold',()=>xrIntroDone())}
  X.i++;xrType()};
 window.xrIntroNext=window.xrIntroTap;
+/* a scene with choices ({label, then:[lines], end}) waits on its last line for one; the speaker answers it, then the scene ends */
+window.xrChoose=function(i){const X=XR_INTRO;const c=X&&X.choices&&X.choices[i];if(!c||X.picked||X.busy||X.typing)return;X.picked=i+1;X.lines=X.lines.concat(c.then||[]);if(c.end)X.reply=c.end;
+ if(X.i>=X.lines.length-1){X.busy=true;return xrShout(X.go||"Let's go!",'gold',()=>xrIntroDone())}X.i++;xrType()};
 /* a cutscene in the same style for any other file: {who:{n,r,img},lines,reply,shout,go,hd:[title,sub,tag],then} */
 window.storyScene=function(o){if(XR_INTRO||typeof openModal!=='function'){if(o&&o.then)o.then();return}XR_INTRO=Object.assign({kind:'story',i:0},o);xrIntroPage()};
 /* however the sheet closes (the button, swipe-down, back, tapping outside), the opening counts as played and the draft

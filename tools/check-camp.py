@@ -10,6 +10,7 @@ skipped. Corduroy's stops follow the tutorial's rules: under TUT_WORDS words, no
     python3 tools/check-camp.py            # add --shots DIR to save a screenshot of every stop
 """
 import asyncio, os, re, subprocess, sys, time, socket, argparse, importlib.util
+PICK = int(os.environ.get('CAMP_PICK', '0'))  # which reply to pick at the end of the opening scene
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 spec = importlib.util.spec_from_file_location('ct', os.path.join(ROOT, 'tools', 'check-tutorial.py'))
@@ -58,6 +59,9 @@ async def main(shots):
                 for _ in range(40):
                     if not await ev("!!XR_INTRO"):
                         return
+                    if await ev("!!(XR_INTRO&&XR_INTRO.choices&&!XR_INTRO.picked&&XR_INTRO.i>=XR_INTRO.lines.length-1&&!XR_INTRO.typing)"):
+                        await shot(what + ' choice')
+                        await ev(f"xrChoose({PICK})"); await pg.wait_for_timeout(250); continue
                     await ev("XR_INTRO&&!XR_INTRO.busy&&xrIntroTap()"); await pg.wait_for_timeout(250)
                 problems.append(f'{what}: the scene never finished')
 
@@ -86,6 +90,11 @@ async def main(shots):
             if 'Training camp' not in await ev("setupView()"):
                 problems.append('the New game screen has no Training camp row')
             await ev("campStart()")
+            try:
+                await pg.wait_for_function("!!(XR_INTRO&&XR_INTRO.kind==='cold')", timeout=4000)
+                await pg.wait_for_timeout(3000); await shot('cold open')
+            except Exception:
+                problems.append('the cold open did not play')
             await scene('opening')
             if await ev("!(S.camp&&S.phase==='season'&&S.week===1&&ownList('p').length>=12)"):
                 problems.append('campStart did not set up a drafted week-1 game')

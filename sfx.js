@@ -24,6 +24,11 @@ function osc(t,f,dur,type,vol,f2){const o=AC.createOscillator(),g=AC.createGain(
 function noiseBuf(sec){const b=AC.createBuffer(1,Math.ceil(AC.sampleRate*sec),AC.sampleRate),d=b.getChannelData(0);let p=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;p=.97*p+.03*w;d[i]=w*.5+p*3}return b}
 function noise(t,dur,ftype,freq,q,vol,att,f2){const n=AC.createBufferSource();n.buffer=noiseBuf(dur+.1);const f=AC.createBiquadFilter();f.type=ftype;f.frequency.setValueAtTime(freq,t);if(f2)f.frequency.exponentialRampToValueAtTime(f2,t+dur);f.Q.value=q||1;
  const g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+(att||.005));g.gain.exponentialRampToValueAtTime(.0004,t+dur);n.connect(f);f.connect(g);g.connect(M);n.start(t);n.stop(t+dur+.1)}
+/* a cartoon scream from down the hall: a sawtooth with a shaky voice through a vowel filter */
+function scream(t,f0,f1,dur,vol,out){const o=AC.createOscillator(),lfo=AC.createOscillator(),lg=AC.createGain(),bp=AC.createBiquadFilter(),g=AC.createGain();
+ o.type='sawtooth';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);lfo.frequency.value=6+Math.random()*2;lg.gain.value=f0*.05;lfo.connect(lg);lg.connect(o.frequency);
+ bp.type='bandpass';bp.frequency.value=1000;bp.Q.value=2.2;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.07);g.gain.setValueAtTime(vol,t+dur*.65);g.gain.exponentialRampToValueAtTime(.0004,t+dur);
+ o.connect(bp);bp.connect(g);g.connect(out||M);o.start(t);lfo.start(t);o.stop(t+dur+.05);lfo.stop(t+dur+.05)}
 function thud(t,f,dur,vol){osc(t,f*2.4,dur,'sine',vol,f)}
 /* the ring bell: a struck tone with inharmonic partials */
 function bell(t,base,vol,len){[[1,1],[2.76,.45],[5.4,.22],[8.9,.1]].forEach(([m,g])=>osc(t,base*m,m===1?(len||1.6):.7,'sine',(vol||.3)*g));noise(t,.03,'highpass',3000,1,.2)}
@@ -92,6 +97,13 @@ const SND={
  podium:t=>{const s=[N.C5,N.E5,N.G5,N.C6];s.forEach((f,i)=>{osc(t+i*.14,f,.5,'sawtooth',.05);osc(t+i*.14,f,.5,'triangle',.1)});chord(t+.6,[N.C5,N.E5,N.G5,N.C6],1.6,'sawtooth',.045);chord(t+.6,[N.C5,N.E5,N.G5,N.C6],1.6,'triangle',.08);crowd(t+.5,3,.38,.25)},
  newchamp:t=>{bell(t,1180,.32,.8);bell(t+.2,1180,.32,.8);bell(t+.4,1180,.32,1.4);chord(t+.75,[N.Bb3*2,N.D5,N.F4*2],.9,'sawtooth',.05,.0);chord(t+1.0,[N.C5,N.E5,N.G5,N.C6],1.5,'sawtooth',.05);chord(t+1.0,[N.C5,N.G5,N.C6],1.5,'triangle',.09);crowd(t+.85,3.4,.48,.1,{claps:18})},
  /* your live show */
+ /* Training camp's cold open: something terrible in the loading dock, then the screaming backstage */
+ crunch:t=>{noise(t,1.1,'lowpass',180,1,.35,.4);osc(t,42,1.2,'sawtooth',.09,38);
+  const h=t+1.05;thud(h,52,.7,.95);noise(h,.5,'lowpass',900,1,.6);for(let i=0;i<9;i++)noise(h+.04+i*.055+Math.random()*.03,.05,'bandpass',1400+Math.random()*2600,3,.45);
+  noise(h+.1,.9,'bandpass',600,6,.22,.02,240);thud(h+.32,40,.8,.6);noise(h+.5,1.2,'lowpass',260,1,.25,.05)},
+ horror:t=>{const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1700;lp.connect(M);
+  [[0,780,430,1.5,.16],[.35,980,600,1.3,.11],[.8,640,380,1.7,.13],[1.3,1100,700,1.1,.08]].forEach(([d,f0,f1,dur,vol])=>scream(t+d,f0,f1,dur,vol,lp));
+  sample(t+.2,BOO,.32,{dur:2.6,rate:.82,att:.3})},
  blip:t=>{for(let i=0;i<14;i++)if(i%3!==2)osc(t+i*.045,640+((i*37)%5)*28,.035,'square',.045)},
  hitbeat:t=>{noise(t,.18,'highpass',1200,1,.35);thud(t,140,.25,.6);osc(t+.02,N.A5,.18,'square',.05)},
  landed:t=>{osc(t,N.E5,.16,'triangle',.15);osc(t+.08,N.A5,.3,'triangle',.15);crowd(t+.05,1.3,.26,.1,{whistles:0})},

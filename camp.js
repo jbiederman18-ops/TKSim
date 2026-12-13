@@ -163,7 +163,7 @@ const A_=ASSIST;
 const tgt=(...sels)=>()=>{for(const s of sels){const e=typeof s==='function'?s():document.querySelector(s);if(e&&e.getClientRects().length)return e}return null};
 const campEl=tgt('main .card.cmp');
 const CAMP_S={
- 'a.w1':{who:A_,sel:campEl,t:'The boss\'s clipboard',b:()=>`Okay. Breathe. The boss ran every week off one clipboard, and it's yours: <b>this checklist</b>. Each line ticks itself the moment tonight's card handles it. Lines marked <b>⏳</b> are judged by how the show goes. Tap any line to see why it matters.<br><br>Week one is the basics: answer everyone at your office door, crown a world champion, give every crowd something and put your biggest star last.<br><br>Our head trainer is going to explain how we win. He's… a lot. He loved the boss very much. Just nod.`},
+ 'a.w1':{who:A_,sel:campEl,t:'The boss\'s clipboard',b:()=>`Okay. Breathe. The Boss's clipboard was doing most of the work anyway. I've always figured it was the real Booker and he was just the meat suit bringing his ideas into action. Anyway, it's yours now: <b>The Checklist</b>. Each line ticks itself the moment tonight's card handles it. Lines marked <b>⏳</b> are judged by how the show goes. Tap any line to see why it matters.<br><br>Week one is the basics: answer everyone at your office door, crown a world champion, give every crowd something and put your biggest star last.<br><br>Our head trainer is going to explain how we win. He's… he's great. You'll love him.`},
  'a.book1':{who:A_,t:'Where the show gets made',b:()=>`This is the <b>Book</b> screen. Tonight is ${tvc(()=>cardMatches(false),3)} matches and 2 promos, top to bottom in the order they air.<br><br>Fill the empty slots, watch the checklist tick, and when it's all green, hit <b>Go live</b>. The Coach will walk you through a match. I'll be right here. Holding the clipboard. Not panicking.`},
  'a.goals':{who:A_,sel:tgt('main .card.bkgoals','main .card.chanth'),opt:true,t:'What the network wants',b:()=>{const md=S.mand&&S.mand.p;const M=md&&MANDS[md.k];return `The <b>Goals</b> panel. Up top is the <b>📺 network mandate</b>${M?`: <b>${esc(M.n)}</b>, due at the Royal Rumble`:''}. Deliver it and the network pays ${md?tvc(()=>money(md.cash),'cash'):'cash'} and ${md?fansTxt(md.fans)+' fans':'fans'}. Miss it and we lose ${fansTxt(tvc(()=>MAND_MISS,8000))} fans. The boss taped it to his monitor.<br><br>The <b>weekly goal</b> is a bonus with no penalty. When the crowd chants for someone, put them anywhere on the card for a pop.`}},
  'a.w2':{who:A_,sel:campEl,t:'Week two: stories',b:()=>`Good news: the network didn't notice anything. Bad news: a show with no stories is a show nobody comes back to.<br><br>Story is what lifts a match past ${fr(bar())}★, and most of story is <b>feud heat</b>, the 🔥 on a card. 🔥 is a rivalry brewing (${lvl(0)}), 🔥🔥 a full-blown feud (${lvl(1)}), 🔥🔥🔥 a blood feud (${lvl(2)}).<br><br>Pick the two or three rivalries you want to pay off at the Rumble and keep them going, in the ring one week and face to face on the mic the next. Promos cost no stamina, so the tired ones can still talk.<br><br>A tip for next week: start one pair who haven't wrestled on the mic tonight, and keep them out of the ring.`},
@@ -260,11 +260,24 @@ window.campCareer=function(sure){if(!sure&&!confirm('Start your career? A new ga
  save();closeModal();tab='home';render();try{loadRepoPhotos()}catch(e){}};
 
 /* ---------------- starting it ---------------- */
-function openScene(){storyScene({who:ASSIST,shout:'You!',go:'Showtime!',hd:['Before the show','Section 112, row F','🎟️ In the stands'],reply:'😬 "I… guess I\'m booking a wrestling show?"',
- lines:[`Excuse me. Excuse me! You, in the aisle seat! You look like someone who reads the terms and conditions. I need you. Right now. Please.`,
-  `I'm Corduroy. Corduroy Blouse. Yes, really. I'm the boss's executive assistant. He's our general manager. Was. There was an incident in the loading dock forty minutes ago. A steamroller. Nobody saw it coming, which, honestly, is hard to do with a steamroller.`,
-  `The show goes live tonight, the Royal Rumble is ${CAMP_N} weeks out, and the network pulls the plug if they find out nobody's in charge. You were the most professional-looking person in this arena.`,
-  `That's a lanyard from a dentists' convention? Perfect. Nobody will check. I'll walk you through everything he did, week by week. Come on, the headset's still warm.`],
+/* the cold open: a dark arena, an awful crunch, then screaming from backstage — and then Corduroy finds you */
+function coldOpen(){if(typeof openModal!=='function')return openScene();
+ openModal(`<div class="sdw xr-w cmp-cold" onclick="campCold()">${typeof liveHd==='function'?liveHd('','Before the show','Section 112, row F',[],'🎟️ In the stands'):''}<div class="cmp-dark"><p class="cmp-cap" id="cmpCap">Thirty minutes to showtime. The arena is filling up.</p><p class="cmp-sfx" id="cmpSfx"></p></div></div>`);
+ const X={kind:'cold',then:()=>openScene(),t:[]};XR_INTRO=X;
+ const at=(ms,f)=>X.t.push(setTimeout(()=>{if(XR_INTRO===X)try{f()}catch(e){}},ms));
+ const cap=(id,t,cl)=>{const e=document.getElementById(id);if(e){e.textContent=t;e.className=id==='cmpSfx'?'cmp-sfx on'+(cl?' '+cl:''):'cmp-cap'}};
+ at(900,()=>{try{SFX.play('crunch')}catch(e){}cap('cmpSfx','*CRRRUNCH*','shake')});
+ at(2600,()=>{try{SFX.play('horror')}catch(e){}cap('cmpSfx','*screaming, from somewhere backstage*','')});
+ at(3400,()=>cap('cmpCap','Somebody is running up the aisle. Toward you.'));
+ at(5600,()=>campCold())}
+window.campCold=function(){const X=XR_INTRO;if(!X||X.kind!=='cold')return;X.t.forEach(clearTimeout);XR_INTRO=false;openScene()};
+function openScene(){storyScene({who:ASSIST,shout:'You!',go:'Showtime!',hd:['Before the show','Section 112, row F','🎟️ In the stands'],
+ lines:[`Excuse me. Excuse me! You, in the aisle seat! You look responsible. I need you. Right now. Please.`,
+  `I'm Corduroy. Corduroy Blouse. Yes, really. I'm The Boss's executive assistant. He's our general manager. Was. There was a steamroller incident. No time.`,
+  `The show goes live tonight, the Royal Rumble is ${CAMP_N} weeks out, and the network pulls the plug if they find out nobody's in charge.`,
+  `Take this clipboard please, I beg you. I beg you. You're going to be fine. There's no steamroller there anymore. It's fine. I'll walk you through everything he did, week by week. His headphones I think are intact, let's just pop them on and get you booking.`],
+ choices:[{label:'What are you talking about?',end:'🎧 Put the headphones on',then:[`Get your ass backstage and book this show or I will tell them you were driving that steamroller.`]},
+  {label:"Of course, let's rock!",end:'🎧 Put the headphones on',then:[`Thank you, thank you, thank you! Let's go!`]}],
  then:()=>{try{render()}catch(e){}}})}
 window.campStart=function(){const g=(($('#gmName')||{}).value||'').trim()||'You';const rv=(($('#rvName')||{}).value||'').trim()||'The Rival Office';
  newGame(g,rv,'easy');
@@ -277,7 +290,7 @@ window.campStart=function(){const g=(($('#gmName')||{}).value||'').trim()||'You'
  try{tutWeekMark(S.seed);tutPut({tips:true});tutPagesPut(S.seed,['arcs'])}catch(e){}
  S.news=[];news(`🎓 ${g} has been pulled out of the stands to run the show after the boss's unexpected steamroller incident. The Royal Rumble is ${CAMP_N} weeks away.`);
  save();try{closeModal()}catch(e){}tab='home';render();try{loadRepoPhotos()}catch(e){}
- setTimeout(openScene,60)};
+ setTimeout(coldOpen,60)};
 
 /* ---------------- hooks ---------------- */
 hookStep('render','camp: lessons, tips and report cards',{after(){setTimeout(()=>{try{campAuto()}catch(e){console.warn('camp',e)}},260)}});
@@ -292,6 +305,10 @@ if(typeof setupView==='function')hookStep('setupView','camp.js',{around(s0,...ar
  return out.replace('<!--setup-rows-->',row+'<!--setup-rows-->')}});
 
 (function(){const c=document.createElement('style');c.textContent=`
+.cmp-dark{background:#000;min-height:260px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;padding:24px;text-align:center;cursor:pointer}
+.cmp-cap{color:var(--mut);font-size:15px;margin:0;animation:sdin .6s ease-out}.cmp-sfx{margin:0;font:800 italic 30px 'BC',sans-serif;letter-spacing:.06em;color:#fff;opacity:0;text-transform:uppercase}
+.cmp-sfx.on{opacity:1;animation:sdin .3s ease-out}.cmp-sfx.on:not(.shake){font-size:17px;color:#e66;text-transform:none}.cmp-sfx.shake{animation:cmpShake .5s linear}
+@keyframes cmpShake{0%,100%{transform:none}20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-2px)}}
 .card.cmp .cmp-k{font:800 italic 12px 'BC',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold2)}
 .card.cmp .cmp-dots{display:flex;gap:5px}.card.cmp .cmp-dots i{width:22px;height:6px;background:var(--line)}.card.cmp .cmp-dots i.on{background:var(--gold)}.card.cmp .cmp-dots i.done{background:var(--good)}
 .card.cmp .cmp-bar{height:3px;background:var(--line);margin-top:8px}.card.cmp .cmp-bar i{display:block;height:100%;background:var(--gold)}
