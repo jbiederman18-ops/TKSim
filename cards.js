@@ -277,12 +277,13 @@ function buzz(){try{localStorage.setItem('tksim_tchint',hintN()+1)}catch(e){}try
 function extras(i,kind){const sl=card()[i];const m=cur(i);const out=[];const ppv=ppvNow();
  if(sl.k==='promo'){const A=W_(m.a),B=m.b&&W_(m.b);
   /* the Promo type tab: every kind of promo, how many it takes and what it does — never which one suits these two (the player works that out) */
-  Object.entries(PT).forEach(([k,t])=>{const noCh=t.champ&&A&&!isChamp(A.id);
-   const cast=t.b==='req'?'Two wrestlers':t.b==='no'?'One wrestler':'One or two';
+  Object.entries(PT).forEach(([k,t])=>{if(t.opp&&!(typeof oppTypeOk==='function'&&oppTypeOk(k,m.a)))return;/* office-door promo types: only for whoever owes one this week (opps.js) */
+   const noCh=t.champ&&A&&!isChamp(A.id);
+   const cast=t.opp?'📺 This week only':t.b==='req'?'Two wrestlers':t.b==='no'?'One wrestler':'One or two';
    const one=t.s||(t.d.match(/^.*?[.!?](?=\s|$)/)||[t.d])[0];/* the tile's one-line blurb (PT.s); the HOWTO has the rest */
    const hy=k==='contract'&&typeof hypeSign==='function'?hypeSign('p'):null;const hyT=hy?hy.add?` 🎟️ +${hy.add} hype for ${hy.ppv}.`:` ${hy.ppv} already has ${hy.max} announced.`:'';
-   out.push({x:`p:${k}`,k:cast,n:t.n,d:noCh?`Only for a champion. ${one}`:one+hyT,dis:noCh,on:m.type===k})});
-  return out.sort((a,b)=>(b.on-a.on)||(a.dis-b.dis))}
+   out.push({x:`p:${k}`,k:cast,n:t.n,d:noCh?`Only for a champion. ${one}`:one+hyT,dis:noCh,on:m.type===k,ow:t.opp?1:0})});
+  return out.sort((a,b)=>(b.on-a.on)||(a.dis-b.dis)||(b.ow-a.ow))}
  if(!sl.d)return out;const d=sl.d;
  /* v323: titles have their own tab (kind 't'); the Stipulation tab is only stipulations */
  if(kind==='t')return titleTiles(d);

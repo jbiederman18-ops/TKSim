@@ -987,7 +987,7 @@ const aCopy=a=>{const o=Object.assign({},a);for(const k in o)if(Array.isArray(o[
 /* the segments a good booker could use for one line of the arc's plan */
 function aOddsSegs(a,sp){const out=[];const have=id=>{const w=aW(id);return !!(w&&!w.retd)};
  if(sp.kind==='promo'){if(!have(sp.a)||sp.b&&!have(sp.b))return out;const A=aW(sp.a);
-  Object.keys(PT).forEach(t=>{const P=PT[t];if(t!==sp.type&&(P.turn||P.champ&&!titlesOf(A.id).length||t==='vignette'&&sp.b))return;if(P.b==='req'&&!sp.b)return;if(P.b==='no'&&sp.b)return;
+  Object.keys(PT).forEach(t=>{const P=PT[t];if(P.opp)return;if(t!==sp.type&&(P.turn||P.champ&&!titlesOf(A.id).length||t==='vignette'&&sp.b))return;if(P.b==='req'&&!sp.b)return;if(P.b==='no'&&sp.b)return;
    const p={type:t,a:sp.a,b:sp.b||null};const s=aSegPromo(p);s.ppv=false;out.push({s,p});
    /* v631: a promo alone can be cut with a helper beside them, either one leading */
    if(!sp.b&&P.b!=='req'&&!P.champ&&t!=='turn')aMates(sp.a).filter(have).filter(id=>id!==a.b&&id!==a.c).map(aW).sort((x,y)=>y.mic-x.mic).slice(0,2).forEach(H=>[[sp.a,H.id],[H.id,sp.a]].forEach(([x,y])=>{const q={type:t,a:x,b:y};const s2=aSegPromo(q);s2.ppv=false;out.push({s:s2,p:q})}))});return out}
