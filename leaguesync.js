@@ -303,7 +303,7 @@ function lgRvEst(rd){const R=SRV,it=srIt(rd);if(!it)return 0;const main=!!rd.mai
  let ms=(main?SR_T.mainHold:SR_T.intro)+SR_T.flip+(anyWin?(main?SR_T.mainSettle:SR_T.settle):SR_T.noWin)+srFillMs(s.stars||0,main)+(main?250:150);
  if(s.ov>=.25)ms+=Math.round(s.ov*4)*220+300+SR_T.ovf;
  ms+=(window.fxTitleMs?fxTitleMs(s.notes):0)+(main?SR_T.lineMain:SR_T.line)+(h&&h.querySelector('.twarc')?SR_T.arc:0)+SR_T.after;
- return Math.round(ms*sp)+(main?900:0)+(main?2800:2100)+200}
+ return Math.round(ms*sp)+(main?900:0)+(main?2800:2100)+200+(typeof arcPayIn==='function'&&arcPayIn(s.notes)?arcCelLgMs:0)}
 /* a segment shown settled at once (srAdvance's finish-it-now, without the taps) */
 function lgRvSettle(){const R=SRV,rd=R.rounds[R.i];if(!rd)return;R.tok++;const v=document.getElementById('srv');if(v)v.classList.remove('dim');
  srShow(rd);srLand(rd);R.busy=false;if(R.i>=R.rounds.length-1){srBell(true);return srEnd()}R.i++}

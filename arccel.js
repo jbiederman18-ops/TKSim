@@ -83,7 +83,12 @@ window.arcCelOf=celOf;
 /* one stat row: label, bar (old value + gain), number with its gain */
 const row=(k,l,v0)=>`<div class="aclr" data-k="${k}"><small>${l}</small><u><i style="width:${v0}%"></i><s style="left:${v0}%;width:0"></s><em style="left:${v0}%"></em></u><span class="v"><b>${v0}</b><span></span><span class="bk"></span></span></div>`;
 
-function arcCelPlay(e){return new Promise(res=>{const c=e&&e.cel;const W=c&&S.w[c.a];if(!c||!W){res();return}e.celShown=1;
+/* v752: in an online league the reveal keeps to the league's clock, so the celebration plays by itself for a set time
+   (a tap jumps to the end, Continue closes it early) and every screen holds that long on a payoff segment (leaguesync.js lgRvEst) */
+const ARC_CEL_LG=9000,ARC_CEL_LG_END=7000;window.arcCelLgMs=ARC_CEL_LG;
+/* a segment's notes hold an arc payoff (anyone's: every league screen holds on it, not only the arc owner's) */
+window.arcPayIn=notes=>(notes||[]).some(t=>/^📖✅/.test(String(t||'')));
+function arcCelPlay(e,opt){opt=opt||{};return new Promise(res=>{const c=e&&e.cel;const W=c&&S.w[c.a];if(!c||!W){res();return}e.celShown=1;
  const old=document.getElementById('acl');if(old)old.remove();
  const wb=Object.assign({},W,{ring:c.r0,mic:c.m0,pop:c.p0});
  let card='';try{card=typeof tcCard==='function'?tcCard(wb,{noWear:true,nofg:true,nowig:true}):''}catch(x){card=''}
@@ -114,6 +119,8 @@ function arcCelPlay(e){return new Promise(res=>{const c=e&&e.cel;const W=c&&S.w[
  const chips=()=>{const x=q('.aclxs');if(x.childNodes.length||!(c.chips||[]).length)return;x.innerHTML=c.chips.map(t=>`<div class="aclp aclx">${esc2(t)}</div>`).join('')};
  const close=()=>{if(el.classList.contains('out'))return;closed=true;T.forEach(clearTimeout);RAF.forEach(cancelAnimationFrame);el.classList.add('out');setTimeout(()=>{el.remove();res()},300)};
  el.addEventListener('click',ev=>{ev.stopPropagation();if(ev.target.closest('.aclgo button')){close();return}if(!done)finish()});
+ /* the league's timed version: lands on the end state, then closes itself (these timers outlive finish(), which clears T) */
+ if(opt.auto){setTimeout(()=>{if(!closed&&!done)finish()},Math.min(ARC_CEL_LG_END,opt.auto-1000));setTimeout(close,opt.auto-300)}
  if(RM()){finish();return}
  /* the show */
  sfx('arcfan');q('.fl').classList.add('go');
@@ -141,6 +148,6 @@ function arcCelPlay(e){return new Promise(res=>{const c=e&&e.cel;const W=c&&S.w[
 window.arcCelPlay=arcCelPlay;
 
 /* payoffs the reveal skipped past (Skip, or a tap that landed the segment) play once it ends */
-hookStep('srFinal','arccel: payoffs not yet celebrated',{after(){try{const R=SRV;if(!R||R.tv||!R.o)return;const left=[];(R.o.blocks||[]).forEach(b=>(b.segs||[]).forEach(s=>{const e=celOf(s.notes);if(e&&!left.includes(e))left.push(e)}));
+hookStep('srFinal','arccel: payoffs not yet celebrated',{after(){try{const R=SRV;if(!R||R.tv&&!R.lg||!R.o)return;const left=[];(R.o.blocks||[]).forEach(b=>(b.segs||[]).forEach(s=>{const e=celOf(s.notes);if(e&&!left.includes(e))left.push(e)}));
  if(left.length)setTimeout(async()=>{for(const e of left)await arcCelPlay(e)},400)}catch(e){console.warn('arc cel',e)}}});
 })();
