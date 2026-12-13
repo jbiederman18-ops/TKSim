@@ -77,7 +77,11 @@ const fk=v=>{v=Math.max(0,Math.round(v||0));return typeof fmtFans==='function'?f
 const esc2=t=>typeof esc==='function'?esc(t):String(t||'');
 
 /* the payoff event for a segment's notes, if it's one of yours that hasn't been celebrated */
-function celOf(notes){if(typeof window.arcEvOf!=='function')return null;for(const t of notes||[]){const e=arcEvOf(t);if(e&&e.pay&&e.cel&&!e.celShown){const w=S&&S.w&&S.w[e.cel.a];if(w&&w.own==='p')return e}}return null}
+/* v753: in an online league every screen plays every GM's payoff, from the segment's copy (seg.cel, arcs.js); once per screen */
+const LG_SHOWN=new Set();
+function celOf(notes,seg){
+ if(seg&&seg.cel&&SRV&&SRV.lg){const c=seg.cel,o=SRV.o||{};if(!S||!S.w||!S.w[c.a])return null;const k=[o.season,o.week,c.a,c.k,c.n].join('|');return LG_SHOWN.has(k)?null:{cel:c,lgk:k}}
+ if(typeof window.arcEvOf!=='function')return null;for(const t of notes||[]){const e=arcEvOf(t);if(e&&e.pay&&e.cel&&!e.celShown){const w=S&&S.w&&S.w[e.cel.a];if(w&&w.own==='p')return e}}return null}
 window.arcCelOf=celOf;
 
 /* one stat row: label, bar (old value + gain), number with its gain */
@@ -88,12 +92,14 @@ const row=(k,l,v0)=>`<div class="aclr" data-k="${k}"><small>${l}</small><u><i st
 const ARC_CEL_LG=9000,ARC_CEL_LG_END=7000;window.arcCelLgMs=ARC_CEL_LG;
 /* a segment's notes hold an arc payoff (anyone's: every league screen holds on it, not only the arc owner's) */
 window.arcPayIn=notes=>(notes||[]).some(t=>/^📖✅/.test(String(t||'')));
-function arcCelPlay(e,opt){opt=opt||{};return new Promise(res=>{const c=e&&e.cel;const W=c&&S.w[c.a];if(!c||!W){res();return}e.celShown=1;
+function arcCelPlay(e,opt){opt=opt||{};return new Promise(res=>{const c=e&&e.cel;const W=c&&S.w[c.a];if(!c||!W){res();return}e.celShown=1;if(e.lgk)LG_SHOWN.add(e.lgk);
+ /* someone else's arc (a league): their name on it */
+ const who=W.own&&W.own!=='p'&&typeof nameOf==='function'?nameOf(W.own):'';
  const old=document.getElementById('acl');if(old)old.remove();
  const wb=Object.assign({},W,{ring:c.r0,mic:c.m0,pop:c.p0});
  let card='';try{card=typeof tcCard==='function'?tcCard(wb,{noWear:true,nofg:true,nowig:true}):''}catch(x){card=''}
- const el=document.createElement('div');el.id='acl';el.setAttribute('role','dialog');el.setAttribute('aria-label',`Arc complete: ${W.name}, ${c.n}`);
- el.innerHTML=`<i class="bm a"></i><i class="bm b"></i><i class="fl"></i><div class="sps"></div><div class="aclw"><div class="aclk">Arc payoff · ${esc2(W.name)}</div><div class="aclh">Arc complete</div><div class="aclnm" hidden><div class="acln">${esc2(c.n)}</div><div class="aclbar"></div></div><div class="aclc" hidden>${card}</div><div class="aclp aclst" hidden>${row('r','RING',c.r0)}${row('m','MIC',c.m0)}${row('p','POP',c.p0)}</div><div class="aclp aclf" hidden><div><div class="t">Fans this arc brought in</div><div class="n">+0</div></div><div class="sp2">${c.fb>0?`<div>During the build <b class="fb">+0</b></div>`:''}<div>Payoff night <b class="fp">+0</b></div></div></div><div class="aclxs"></div><div class="aclgo" hidden><button type="button">Continue</button></div></div><span class="aclskip">Tap to skip</span>`;
+ const el=document.createElement('div');el.id='acl';el.setAttribute('role','dialog');el.setAttribute('aria-label',`Arc complete: ${who?who+"'s ":''}${W.name}, ${c.n}`);
+ el.innerHTML=`<i class="bm a"></i><i class="bm b"></i><i class="fl"></i><div class="sps"></div><div class="aclw"><div class="aclk">${who?`${esc2(who)}'s arc payoff`:'Arc payoff'} · ${esc2(W.name)}</div><div class="aclh">Arc complete</div><div class="aclnm" hidden><div class="acln">${esc2(c.n)}</div><div class="aclbar"></div></div><div class="aclc" hidden>${card}</div><div class="aclp aclst" hidden>${row('r','RING',c.r0)}${row('m','MIC',c.m0)}${row('p','POP',c.p0)}</div><div class="aclp aclf" hidden><div><div class="t">Fans this arc brought in</div><div class="n">+0</div></div><div class="sp2">${c.fb>0?`<div>During the build <b class="fb">+0</b></div>`:''}<div>Payoff night <b class="fp">+0</b></div></div></div><div class="aclxs"></div><div class="aclgo" hidden><button type="button">Continue</button></div></div><span class="aclskip">Tap to skip</span>`;
  document.body.appendChild(el);
  const q=s=>el.querySelector(s);const sps=q('.sps');const T=[];let RAF=[];let done=false,closed=false;
  const at=(ms,f)=>T.push(setTimeout(()=>{if(!closed)try{f()}catch(x){console.warn('arc cel',x)}},ms));
@@ -148,6 +154,6 @@ function arcCelPlay(e,opt){opt=opt||{};return new Promise(res=>{const c=e&&e.cel
 window.arcCelPlay=arcCelPlay;
 
 /* payoffs the reveal skipped past (Skip, or a tap that landed the segment) play once it ends */
-hookStep('srFinal','arccel: payoffs not yet celebrated',{after(){try{const R=SRV;if(!R||R.tv&&!R.lg||!R.o)return;const left=[];(R.o.blocks||[]).forEach(b=>(b.segs||[]).forEach(s=>{const e=celOf(s.notes);if(e&&!left.includes(e))left.push(e)}));
+hookStep('srFinal','arccel: payoffs not yet celebrated',{after(){try{const R=SRV;if(!R||R.tv&&!R.lg||!R.o)return;const left=[];(R.o.blocks||[]).forEach(b=>(b.segs||[]).forEach(s=>{const e=celOf(s.notes,s);if(e&&!left.includes(e))left.push(e)}));
  if(left.length)setTimeout(async()=>{for(const e of left)await arcCelPlay(e)},400)}catch(e){console.warn('arc cel',e)}}});
 })();

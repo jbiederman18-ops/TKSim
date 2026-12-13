@@ -1215,7 +1215,7 @@ function arcFinish(a,s,stars,notes){const D=aD(a);const A=aW(a.a);if(a.k==='hair
   /* v623: what the arc-complete screen shows (arccel.js): the stats before and after, the breakthrough, the fans and the rest */
   let cel=null;try{if(c0&&aMine(a.a)){const chips=parts.filter(t=>!/^(In-ring|Mic|popularity) \+|^\+.* fans$/.test(t));if(A.rbDue&&!c0.rb)chips.push('🎭 A new character to name on '+aPr(A,'their')+' profile');
    cel={a:a.a,k:a.k,n:D.n,i:D.i||'📖',q:a.q,r0:c0.r,m0:c0.m,p0:c0.p,r1:Math.round(A.ring),m1:Math.round(A.mic),p1:Math.round(A.pop),brk:celBrk,bp:celBrkA,fb:Math.round(a.bf||0),fp:celFans,chips}}}catch(e){console.warn('arc cel',e)}
-  arcEvPut(nt,{a:a.a,n:D.n,i:D.i,lab:a.q==='great'?'A great payoff':'Paid off',have:a.need,need:a.need,pay:1,what:arcLine(a,'pay'),head:arcHead(a)||'',gain:parts.join(', '),...(cel?{cel}:{})})}
+  arcEvPut(nt,{a:a.a,n:D.n,i:D.i,lab:a.q==='great'?'A great payoff':'Paid off',have:a.need,need:a.need,pay:1,what:arcLine(a,'pay'),head:arcHead(a)||'',gain:parts.join(', '),...(cel?{cel}:{})});if(cel)ARC_CELQ.push({t:nt,cel:JSON.parse(JSON.stringify(cel))})}
  newsP(`📖 ${A.name}'s ${D.n} paid off${a.q==='great'?' in a big way':''}.`)}
 function arcFail(a,notes){S.arcFailN=(S.arcFailN||0)+1;{const A0=aW(a.a);if(A0){A0.arcEnd=AW();A0.arcLast=(A0.arcLast||[]).concat([a.k]).slice(-4)}}S.arcFailK=S.arcFailK||{};const fk=a.k+':'+a.stage+':'+a.have;S.arcFailK[fk]=(S.arcFailK[fk]||0)+1;const A=aW(a.a);if(A&&A.own==='p'){mor(A,-(a.star?ARC_FAIL+2:ARC_FAIL));if(a.b&&aW(a.b)&&aW(a.b).own==='p')mor(aW(a.b),-4)}a.done=1;const t=`📖❌ ${arcLine(a,'fail')} (${aD(a).n})`;newsP(t);if(notes&&!ON())notes.push(t);S.arcNews=(S.arcNews||[]).concat([{w:AW(),t}]).slice(-8)}
 /* the deadline, and arcs whose people are gone: checked when a show is about to air */
@@ -1319,6 +1319,11 @@ hookStep('endWeek','arcs: held stories keep their heat',{before(ctx){const keep=
    bothSides(()=>arcHoldWeek(Array.isArray(notes)?notes:null));if(typeof rvHoldWeek==='function')rvHoldWeek()}catch(e){console.warn('arc hold',e)}}});
 /* the arc rules the offline rival's arcs share (rivalstory.js) */
 window.ARC_RULES={aPopF,aRiseF,aEase,aRQ,ARC_WEEKS,get ARC_BARS(){return ARC_BARS},ARC_SLACK,ARC_PAY0,ARC_PAYQ,ARC_PAYMAX,ARC_PAY_PPV,ARC_BUILD,ARC_STORYP,ARC_STORYH,ARC_GREAT,ARC_FBQ0,ARC_FBQLO,ARC_FANS,ARC_RISEF,ARC_RISEPOP,ARC_FAIL};
+/* v753: every payoff's Arc complete data rides on its segment in the week's results (seg.cel), so in an online league every
+   GM's screen can play it, whoever's arc it is (arccel.js). Built where the payoff lands, under whichever GM's view airs it */
+const ARC_CELQ=[];
+hookStep('airPair','arcs: payoffs ride on their segment',{before(){ARC_CELQ.length=0},after(ctx,r){try{if(!ARC_CELQ.length||!r||!r.blocks)return;
+ ARC_CELQ.forEach(q=>{for(const b of r.blocks)for(const sg of b.segs||[])if((sg.notes||[]).includes(q.t)){sg.cel=q.cel;return}})}catch(e){console.warn('arc cel',e)}finally{ARC_CELQ.length=0}}});
 hookStep('airPair','arcs: tick, groundswell, unlocks',{before(ctx){const th=ctx.th={};try{if(typeof bothSides==='function')bothSides(arcTick);else arcTick();S.injSeen=S.injSeen||{};ownList('p').forEach(w=>{if(w.inj)S.injSeen[w.id]=AW()});th.__ppv=!!(curShow()&&curShow().ppv);th.__w=AW();}catch(e){console.warn('arcs',e)}},
  after(ctx,r){const th=ctx.th;try{if(th.__ppv)S.arcPPV=(S.arcPPV||0)+1;/* v582: every GM's groundswell steps in a league, not only the GM whose phone airs the week */if(typeof bothSides==='function')bothSides(()=>arcGroundswell(th.__w,r&&r.notes));else arcGroundswell(th.__w,r&&r.notes);arcUnlockTick(r&&r.notes)}catch(e){console.warn('arcs',e)}
   /* v623: the fans each build step's segment drew add up on its arc, for the arc-complete screen */
