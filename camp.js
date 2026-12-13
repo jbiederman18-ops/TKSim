@@ -1,7 +1,7 @@
 /* Tony Khan Simulator — Training camp: "The steamroller incident".
    A first-time player's sandbox. You're pulled out of the stands before a show by Corduroy Blouse, executive assistant to
-   the late GM Hal Brubaker (an unexpected steamroller incident), and run his promotion for four weeks: three TV shows and
-   the Royal Rumble. Then the board hires you, every handshake contract dies with Brubaker, and your career starts with a
+   the late GM, known only as the boss (an unexpected steamroller incident), and run his promotion for four weeks: three TV shows and
+   the Royal Rumble. Then the board hires you, every handshake contract dies with the boss, and your career starts with a
    real draft.
    • campStart()   — from the New game screen: a solo game on Easy, the draft auto-picked for both sides, the
                      network mandate set to "Build a full-blown feud" (the month's lesson), the opening cutscene.
@@ -24,7 +24,6 @@ const BLOW=35;                                           /* heat a feud needs fo
 const MIC_OK=70;                                         /* a promo needs a talker */
 const ASSIST={n:'Corduroy Blouse',r:'Executive Assistant',img:'corduroy.webp'};
 const COACH={n:'THE COACH',r:'Head Trainer',img:'coach.webp'};
-const LATE='Hal Brubaker';
 const C=()=>S&&S.camp&&!ON()?S.camp:null;
 const ACT=()=>{const c=C();return c&&c.st==='on'?c:null};
 const store=()=>{try{return JSON.parse(localStorage.getItem(CAMP_KEY)||'{}')||{}}catch(e){return {}}};
@@ -164,17 +163,17 @@ const A_=ASSIST;
 const tgt=(...sels)=>()=>{for(const s of sels){const e=typeof s==='function'?s():document.querySelector(s);if(e&&e.getClientRects().length)return e}return null};
 const campEl=tgt('main .card.cmp');
 const CAMP_S={
- 'a.w1':{who:A_,sel:campEl,t:'Mr. Brubaker\'s clipboard',b:()=>`Okay. Breathe. ${LATE} ran every week off one clipboard, and it's yours: <b>this checklist</b>. Each line ticks itself the moment tonight's card handles it. Lines marked <b>⏳</b> are judged by how the show goes. Tap any line to see why it matters.<br><br>Week one is the basics: answer everyone at your office door, crown a world champion, give every crowd something and put your biggest star last.<br><br>Our head trainer is going to explain how we win. He's… a lot. He loved Mr. Brubaker very much. Just nod.`},
+ 'a.w1':{who:A_,sel:campEl,t:'The boss\'s clipboard',b:()=>`Okay. Breathe. The boss ran every week off one clipboard, and it's yours: <b>this checklist</b>. Each line ticks itself the moment tonight's card handles it. Lines marked <b>⏳</b> are judged by how the show goes. Tap any line to see why it matters.<br><br>Week one is the basics: answer everyone at your office door, crown a world champion, give every crowd something and put your biggest star last.<br><br>Our head trainer is going to explain how we win. He's… a lot. He loved the boss very much. Just nod.`},
  'a.book1':{who:A_,t:'Where the show gets made',b:()=>`This is the <b>Book</b> screen. Tonight is ${tvc(()=>cardMatches(false),3)} matches and 2 promos, top to bottom in the order they air.<br><br>Fill the empty slots, watch the checklist tick, and when it's all green, hit <b>Go live</b>. The Coach will walk you through a match. I'll be right here. Holding the clipboard. Not panicking.`},
- 'a.goals':{who:A_,sel:tgt('main .card.bkgoals','main .card.chanth'),opt:true,t:'What the network wants',b:()=>{const md=S.mand&&S.mand.p;const M=md&&MANDS[md.k];return `The <b>Goals</b> panel. Up top is the <b>📺 network mandate</b>${M?`: <b>${esc(M.n)}</b>, due at the Royal Rumble`:''}. Deliver it and the network pays ${md?tvc(()=>money(md.cash),'cash'):'cash'} and ${md?fansTxt(md.fans)+' fans':'fans'}. Miss it and we lose ${fansTxt(tvc(()=>MAND_MISS,8000))} fans. Mr. Brubaker taped it to his monitor.<br><br>The <b>weekly goal</b> is a bonus with no penalty. When the crowd chants for someone, put them anywhere on the card for a pop.`}},
+ 'a.goals':{who:A_,sel:tgt('main .card.bkgoals','main .card.chanth'),opt:true,t:'What the network wants',b:()=>{const md=S.mand&&S.mand.p;const M=md&&MANDS[md.k];return `The <b>Goals</b> panel. Up top is the <b>📺 network mandate</b>${M?`: <b>${esc(M.n)}</b>, due at the Royal Rumble`:''}. Deliver it and the network pays ${md?tvc(()=>money(md.cash),'cash'):'cash'} and ${md?fansTxt(md.fans)+' fans':'fans'}. Miss it and we lose ${fansTxt(tvc(()=>MAND_MISS,8000))} fans. The boss taped it to his monitor.<br><br>The <b>weekly goal</b> is a bonus with no penalty. When the crowd chants for someone, put them anywhere on the card for a pop.`}},
  'a.w2':{who:A_,sel:campEl,t:'Week two: stories',b:()=>`Good news: the network didn't notice anything. Bad news: a show with no stories is a show nobody comes back to.<br><br>Story is what lifts a match past ${fr(bar())}★, and most of story is <b>feud heat</b>, the 🔥 on a card. 🔥 is a rivalry brewing (${lvl(0)}), 🔥🔥 a full-blown feud (${lvl(1)}), 🔥🔥🔥 a blood feud (${lvl(2)}).<br><br>Pick the two or three rivalries you want to pay off at the Rumble and keep them going, in the ring one week and face to face on the mic the next. Promos cost no stamina, so the tired ones can still talk.<br><br>A tip for next week: start one pair who haven't wrestled on the mic tonight, and keep them out of the ring.`},
- 'a.w3':{who:A_,sel:tgt('main .card.hyps',campEl),t:'Week three: the go-home show',b:()=>`The Rumble is next week, and this is how many seats we sell: the <b>🎟️ hype meter</b>. Good shows push it up. Every match you <b>announce</b> for the Rumble adds ${tvc(()=>HYPE_ANN[0],6)}, up to ${tvc(()=>HYPE_ANN[1],4)} matches: book a <b>Contract Signing</b> promo and that match is official.<br><br>Tonight is the <b>go-home show</b>. A ${fr(goHome())}★ night adds a big chunk of hype; a flat one costs us.<br><br>Mr. Brubaker's favorite trick: two rivals who <b>talk without touching</b>. Promos in two different weeks and no match between them for 4 weeks, and when they finally fight they're <b>boiling over</b>: +¼★ and a lot more heat. Pick a pair who haven't wrestled yet.`},
+ 'a.w3':{who:A_,sel:tgt('main .card.hyps',campEl),t:'Week three: the go-home show',b:()=>`The Rumble is next week, and this is how many seats we sell: the <b>🎟️ hype meter</b>. Good shows push it up. Every match you <b>announce</b> for the Rumble adds ${tvc(()=>HYPE_ANN[0],6)}, up to ${tvc(()=>HYPE_ANN[1],4)} matches: book a <b>Contract Signing</b> promo and that match is official.<br><br>Tonight is the <b>go-home show</b>. A ${fr(goHome())}★ night adds a big chunk of hype; a flat one costs us.<br><br>The boss's favorite trick: two rivals who <b>talk without touching</b>. Promos in two different weeks and no match between them for 4 weeks, and when they finally fight they're <b>boiling over</b>: +¼★ and a lot more heat. Pick a pair who haven't wrestled yet.`},
  'a.sign':{who:A_,t:'Making it official',b:()=>`To announce a Rumble match: tap a promo slot, pick <b>Contract Signing</b>, then your two rivals. When it airs, the match goes on the Rumble card by itself, and the fans start buying tickets for it.<br><br>Pick rivals you'll keep apart until the Rumble. Signings rarely end peacefully, which is the point.`},
- 'a.w4':{who:A_,sel:campEl,t:'Rumble night',b:()=>{const D=tvc(()=>SPK.rr,{size:10,each:3});return `This is it. Mr. Brubaker would have loved this. Probably from the front row, in a very nice shirt.<br><br>The <b>Royal Rumble</b> is one match for everyone: ${D.size} wrestlers, men and women, at least ${D.each} of each. World champions sit it out, and so does anyone in a title match tonight. The winner gets +3 popularity and a WrestleMania shot at your world champion.<br><br>A Rumble builds rivalries but never settles one. Your big feud gets its own match tonight: ${BLOW}+ heat, a <b>clean</b> finish. Pay off every promise on the card, and spend on production. Tonight is what it's for.`}},
+ 'a.w4':{who:A_,sel:campEl,t:'Rumble night',b:()=>{const D=tvc(()=>SPK.rr,{size:10,each:3});return `This is it. The boss would have loved this. Probably from the front row, in a very nice shirt.<br><br>The <b>Royal Rumble</b> is one match for everyone: ${D.size} wrestlers, men and women, at least ${D.each} of each. World champions sit it out, and so does anyone in a title match tonight. The winner gets +3 popularity and a WrestleMania shot at your world champion.<br><br>A Rumble builds rivalries but never settles one. Your big feud gets its own match tonight: ${BLOW}+ heat, a <b>clean</b> finish. Pay off every promise on the card, and spend on production. Tonight is what it's for.`}},
  'a.rumble':{who:A_,sel:tgt(()=>[...document.querySelectorAll('main .slot, main .tcs')].find(e=>/Rumble/i.test(e.textContent)),campEl),t:'Picking the field',b:()=>`Open the Rumble and use its <b>Entrants</b> tab: tap a wrestler to put them in, tap again to take them out. Once the field is full it moves to <b>Winner</b>.<br><br>Pick a winner across the face/heel line from your world champion of their division, so WrestleMania starts as a real fight. The last one eliminated gets a little boost too, so give that spot to someone on the rise.`},
- 'k.promise':{who:A_,t:'You made a promise',b:()=>`You said yes, so it's a <b>promise</b>. It sits on your checklist and on the Book screen until it's done.<br><br>Keep it and that wrestler goes out hungry and brings in fans. Break it and they sour on you, the whole locker room hears about it, and breaking a contract term pays out six weeks of their salary. Friends backstage take it personally too.<br><br>Mr. Brubaker never broke a promise. That we know of.`},
+ 'k.promise':{who:A_,t:'You made a promise',b:()=>`You said yes, so it's a <b>promise</b>. It sits on your checklist and on the Book screen until it's done.<br><br>Keep it and that wrestler goes out hungry and brings in fans. Break it and they sour on you, the whole locker room hears about it, and breaking a contract term pays out six weeks of their salary. Friends backstage take it personally too.<br><br>The boss never broke a promise. That we know of.`},
  'k.heat':{who:A_,t:'Something\'s brewing',b:()=>{const h=myHeat()[0];return `${h?`<b>${nm(h.a)}</b> and <b>${nm(h.b)}</b> have`:'Two of yours have'} a rivalry brewing 🔥. That's money.<br><br>Keep them crossing paths and it grows: a full-blown feud at ${lvl(1)}, a blood feud at ${lvl(2)}. Settle it with a <b>clean</b> finish at ${BLOW}+ heat, on a PPV for the biggest payoff. Leave a feud 8 weeks without a PPV match and it rots.`}},
- 'k.door':{who:A_,sel:tgt(`nav.tabs button[onclick="go('home')"]`),t:'Someone\'s at the door',b:()=>`People line up outside your office at the start of every week: wrestlers with pitches and demands, agents, the network. Nothing goes live until everyone has an answer, and every answer moves somebody's morale.<br><br>Mr. Brubaker said yes to almost everything. Then he wrote it all down. Write it all down.`}};
+ 'k.door':{who:A_,sel:tgt(`nav.tabs button[onclick="go('home')"]`),t:'Someone\'s at the door',b:()=>`People line up outside your office at the start of every week: wrestlers with pitches and demands, agents, the network. Nothing goes live until everyone has an answer, and every answer moves somebody's morale.<br><br>The boss said yes to almost everything. Then he wrote it all down. Write it all down.`}};
 window.CAMP_S=CAMP_S;
 const stepOf=id=>{const s=CAMP_S[id]||(typeof TUT_STEPS!=='undefined'&&TUT_STEPS.find(x=>x.id===id));if(!s)return null;return Object.assign({id,who:s.who||COACH},s)};
 /* the lesson plan: what plays on Home at the start of each week (brief) and the first time Book opens that week (book) */
@@ -226,7 +225,7 @@ hookStep('airPair','camp: the report',{before(ctx){try{if(!ACT()||S.week>CAMP_N)
   if(wk>=CAMP_N){c.st='done';const n=campScore();const st=store();keep({done:1,best:Math.max(st.best||0,n.pct)})}}catch(e){console.warn('camp',e)}}});
 
 function campScore(){const c=C();let hit=0,all=0;for(const w in (c&&c.log)||{}){const res=c.log[w].res||{};for(const id in res){const s=res[id];if(!s||s.ok===null)continue;all++;if(s.ok)hit++}}return {hit,all,pct:all?Math.round(hit/all*100):0}}
-const verdict=p=>p>=90?'Mr. Brubaker would have cried. He cried a lot, but still.':p>=70?'That\'s a real show. The network is very calm about it. I am very calm about it.':p>=45?'We got through it. Nobody walked out. Mostly.':'Okay. Okay okay okay. We learn. We regroup. I have a stress ball.';
+const verdict=p=>p>=90?'The boss would have cried. He cried a lot, but still.':p>=70?'That\'s a real show. The network is very calm about it. I am very calm about it.':p>=45?'We got through it. Nobody walked out. Mostly.':'Okay. Okay okay okay. We learn. We regroup. I have a stress ball.';
 function repRows(wk){const L=C().log[wk];return CAMP_WK[wk].tasks.map(id=>{const s=L.res[id];if(!s||s.ok===null)return '';const T=CAMP_T[id];
  return `<div class="cmp-rr ${s.ok?'ok':'no'}"><span class="cmp-i">${s.ok?'✅':'❌'}</span><span class="cmp-t"><b>${T.i} ${esc(T.t)}</b><small>${s.d||''}</small>${s.ok?'':`<em>${esc(T.why)}</em>`}</span></span></div>`}).join('')}
 function campReport(wk){const c=C();const L=c&&c.log[wk];if(!L)return;const res=Object.values(L.res).filter(s=>s&&s.ok!==null);const hit=res.filter(s=>s.ok).length;const pct=res.length?hit/res.length*100:0;
@@ -249,34 +248,34 @@ window.campGrad=function(){const c=C();if(!c)return;const sc=campScore();
 
 /* ---------------- the job offer and the career ---------------- */
 window.campOffer=function(){storyScene({who:ASSIST,shout:'Psst!',go:'Draft day!',hd:['The morning after','The Royal Rumble','📋 Board meeting'],reply:'🤝 "Where do I sign?"',
- lines:[`You did it. The Rumble's in the books, and the network had no idea Mr. Brubaker was… you know. Flat.`,
+ lines:[`You did it. The Rumble's in the books, and the network had no idea the boss was… you know. Flat.`,
   `Okay, they know. Somebody posted the loading dock footage. But the board watched the last four weeks, and they want you. Permanently. General manager. Your name on the door.`,
-  `One small thing. Every contract in this building was a handshake deal with Mr. Brubaker, and those went into the ground with him. The whole roster's a free agent.`,
+  `One small thing. Every contract in this building was a handshake deal with the boss, and those went into the ground with him. The whole roster's a free agent.`,
   `So tomorrow is draft day. Your draft. Your roster. And the rival's going to be in the room too. I've already ordered you a lanyard. A real one.`],
  then:()=>campCareer(true)})};
 window.campCareer=function(sure){if(!sure&&!confirm('Start your career? A new game on Normal begins at the draft. This camp game stays in Your games.'))return;
- const g=S.gm,r=S.rival==='The Brubaker Estate'?'The Rival Office':S.rival;keep({done:1});
+ const g=S.gm,r=S.rival;keep({done:1});
  newGame(g,r,'normal');try{tutWeekMark(S.seed);tutPut({tips:true});tutPagesPut(S.seed,['arcs'])}catch(e){}
- news(`🎓 ${g} takes over as general manager after a month in the chair. Every handshake deal died with ${LATE}: today, the whole roster is up for grabs.`);
+ news(`🎓 ${g} takes over as general manager after a month in the chair. Every handshake deal died with the old boss: today, the whole roster is up for grabs.`);
  save();closeModal();tab='home';render();try{loadRepoPhotos()}catch(e){}};
 
 /* ---------------- starting it ---------------- */
 function openScene(){storyScene({who:ASSIST,shout:'You!',go:'Showtime!',hd:['Before the show','Section 112, row F','🎟️ In the stands'],reply:'😬 "I… guess I\'m booking a wrestling show?"',
  lines:[`Excuse me. Excuse me! You, in the aisle seat! You look like someone who reads the terms and conditions. I need you. Right now. Please.`,
-  `I'm Corduroy. Corduroy Blouse. Yes, really. Mr. ${LATE.split(' ')[1]}'s executive assistant. He's our general manager. Was. There was an incident in the loading dock forty minutes ago. A steamroller. Nobody saw it coming, which, honestly, is hard to do with a steamroller.`,
+  `I'm Corduroy. Corduroy Blouse. Yes, really. I'm the boss's executive assistant. He's our general manager. Was. There was an incident in the loading dock forty minutes ago. A steamroller. Nobody saw it coming, which, honestly, is hard to do with a steamroller.`,
   `The show goes live tonight, the Royal Rumble is ${CAMP_N} weeks out, and the network pulls the plug if they find out nobody's in charge. You were the most professional-looking person in this arena.`,
   `That's a lanyard from a dentists' convention? Perfect. Nobody will check. I'll walk you through everything he did, week by week. Come on, the headset's still warm.`],
  then:()=>{try{render()}catch(e){}}})}
 window.campStart=function(){const g=(($('#gmName')||{}).value||'').trim()||'You';const rv=(($('#rvName')||{}).value||'').trim()||'The Rival Office';
  newGame(g,rv,'easy');
- /* Brubaker's roster: the draft picks itself for both sides */
+ /* the boss's roster: the draft picks itself for both sides */
  let guard=0;while(S.phase==='draft'&&guard++<400){const b=onClock();const ch=draftChoice(b);if(!ch){finishDraft();break}draftPick(ch.id,b)}
  if(S.phase==='draft')finishDraft();
  S.camp={st:'on',log:{},tips:{},br:0,bk:0};
  /* the month's mandate is the month's lesson: build a full-blown feud by the Rumble */
  try{const md=S.mand&&S.mand.p;if(md&&MANDS.feud45&&md.k!=='feud45'){md.k='feud45';const rw=mandReward('feud45');md.cash=rw.cash;md.fans=rw.fans;md.h45=mandH45('p')}}catch(e){console.warn(e)}
  try{tutWeekMark(S.seed);tutPut({tips:true});tutPagesPut(S.seed,['arcs'])}catch(e){}
- S.news=[];news(`🎓 ${g} has been pulled out of the stands to run the show after GM ${LATE}'s unexpected steamroller incident. The Royal Rumble is ${CAMP_N} weeks away.`);
+ S.news=[];news(`🎓 ${g} has been pulled out of the stands to run the show after the boss's unexpected steamroller incident. The Royal Rumble is ${CAMP_N} weeks away.`);
  save();try{closeModal()}catch(e){}tab='home';render();try{loadRepoPhotos()}catch(e){}
  setTimeout(openScene,60)};
 
