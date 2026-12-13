@@ -25,7 +25,7 @@ module.exports = async ({ P, st, log, sleep, stats }) => {
   for (const [i, k] of names.entries()) await P[k].evaluate(i => { const id = Object.keys(BRANDS)[i % 6]; S.online.brand.p = id; return TKO.push(LMP.code, { ['brands.' + LMP.me]: id }) }, i);
   const lookOf = {}; for (const [i, k] of names.entries()) lookOf[await P[k].evaluate(() => S.online.show.p)] = await P[k].evaluate(i => BRANDS[Object.keys(BRANDS)[i % 6]].pal[2], i);
   for (const k of names) await P[k].evaluate(() => { window.__T = []; const t0 = window.toast; window.toast = toast = function (m) { window.__T.push(String(m).slice(0, 120)); return t0.apply(this, arguments) };
-    window.__AIR = 0; hookStep('airShow', 'harness', { before() { window.__AIR++ } }) });
+    window.__AIR = 0; if (!window.__AIRH) { window.__AIRH = 1; hookStep('airShow', 'harness', { before() { window.__AIR++ } }) } });
   for (let w = 0; w < WEEKS; w++) {
     const wk0 = await P.A.evaluate(() => S.week), t0 = Date.now();
     log('=== week', wk0, (await P.A.evaluate(() => curShow().ppv ? curShow().name : 'TV')), '— everyone books');
