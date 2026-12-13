@@ -211,9 +211,9 @@ function tutShow(dir){if(!TUT)return;const st=TUT.steps[TUT.i];
   tutPaint(st,el)},st.tab?260:30)}
 
 function tutPaint(st,el){if(!TUT)return;const box=tutEl(),hole=box.querySelector('.tut-hole'),card=box.querySelector('.tut-card');
- const n=TUT.steps.length,i=TUT.i,lab=TUT.track==='draft'?'Draft tour':TUT.track==='reveal'?'Your first show':TUT.track==='tip'?'Coach tip':TUT.page?`The ${TUT.page[0].toUpperCase()+TUT.page.slice(1)} tab`:TUT.ids?"What's new":'Your first week';
- card.innerHTML=`<div class="tut-k"><span>🎓 ${lab}</span>${n>1?`<span>${i+1} / ${n}</span>`:''}</div>${n>1?`<div class="tut-bar"><i style="width:${(i+1)/n*100}%"></i></div>`:''}<div class="tut-hd"><img class="tut-av" src="coach.webp" alt="THE COACH"><div class="tut-t">${typeof st.t==='function'?st.t():st.t}</div></div><div class="tut-b">${st.b()}</div>
- <div class="tut-row">${n>1?`<button class="tut-skip" onclick="tutEnd(false)">${i===n-1?'':(TUT.track==='tip'?'Skip tips':'Skip tour')}</button>`:'<span></span>'}<span class="tut-nav">${i>0?'<button class="mini" onclick="tutPrev()">‹ Back</button>':''}<button class="tut-go" onclick="tutNext()">${i===n-1?(TUT.track==='tip'||TUT.page?'Got it':TUT.track==='reveal'?'Back to the show':'Yes, Coach!'):'Next ›'}</button></span></div>`;
+ const n=TUT.steps.length,i=TUT.i,lab=TUT.label?TUT.label:TUT.track==='draft'?'Draft tour':TUT.track==='reveal'?'Your first show':TUT.track==='tip'?'Coach tip':TUT.page?`The ${TUT.page[0].toUpperCase()+TUT.page.slice(1)} tab`:TUT.ids?"What's new":'Your first week';
+ card.innerHTML=`<div class="tut-k"><span>🎓 ${lab}</span>${n>1?`<span>${i+1} / ${n}</span>`:''}</div>${n>1?`<div class="tut-bar"><i style="width:${(i+1)/n*100}%"></i></div>`:''}<div class="tut-hd"><img class="tut-av" src="${(st.who||TUT.who||{}).img||'coach.webp'}" alt="${esc((st.who||TUT.who||{}).n||'THE COACH')}"><div class="tut-t">${typeof st.t==='function'?st.t():st.t}</div></div><div class="tut-b">${st.b()}</div>
+ <div class="tut-row">${n>1?`<button class="tut-skip" onclick="tutEnd(false)">${i===n-1?'':(TUT.track==='tip'?'Skip tips':'Skip tour')}</button>`:'<span></span>'}<span class="tut-nav">${i>0?'<button class="mini" onclick="tutPrev()">‹ Back</button>':''}<button class="tut-go" onclick="tutNext()">${i===n-1?(TUT.last||(TUT.track==='tip'||TUT.page?'Got it':TUT.track==='reveal'?'Back to the show':'Yes, Coach!')):'Next ›'}</button></span></div>`;
  box.dataset.id=st.id;tutPlace(el)}
 
 function tutPlace(el){const box=document.getElementById('tut');if(!box||!TUT)return;const hole=box.querySelector('.tut-hole'),card=box.querySelector('.tut-card');
@@ -238,6 +238,7 @@ function tutPlace(el){const box=document.getElementById('tut');if(!box||!TUT)ret
 function tutEnd(done){if(!TUT)return;const T=TUT;TUT=null;tutHide();
  const st=T.steps[T.i];if(st&&st.after)try{st.after()}catch(e){}
  if(T.track==='reveal'){if(T.done)T.done();return}
+ if(T.track==='camp'){if(T.done)try{T.done(done)}catch(e){console.warn(e)}return}
  /* a tab walkthrough leaves you on that tab; skipping it only skips that tab's */
  if(T.page){tutVisit(T.page);tutPagesPut(T.seed,tutPagesLeft(T.seed).filter(p=>p!==T.page));document.body.classList.remove('lock');
   if(typeof rf!=='undefined')rf=T.rf;if(typeof render==='function')render();return}
@@ -329,8 +330,8 @@ const xrIs90=()=>typeof AS90==='function'&&AS90();
 const xrRM=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 /* the cutscene's speaker: X Redditino (Fax Hotlineo in All Stars), or the Coach who runs the Rookie orientation */
 const xrCoach=()=>!!(XR_INTRO&&XR_INTRO.kind==='coach');
-function xrWho(){return xrCoach()?{n:'THE COACH',r:'Head Trainer',img:'coach.webp'}:xrIs90()?{n:'Fax Hotlineo',r:'Head of PR',img:'fax-hotlineo.webp'}:{n:'X Redditino',r:'Head of PR',img:'x-redditino.webp'}}
-function xrBtn(){return xrCoach()?`<span class="key"><span>A</span></span><div>😰 "${esc(COACH_REPLY)}"</div>`:`<span class="key"><span>A</span></span><div>✨ "Let's go make some magic."</div>`}
+function xrWho(){if(XR_INTRO&&XR_INTRO.who)return XR_INTRO.who;return xrCoach()?{n:'THE COACH',r:'Head Trainer',img:'coach.webp'}:xrIs90()?{n:'Fax Hotlineo',r:'Head of PR',img:'fax-hotlineo.webp'}:{n:'X Redditino',r:'Head of PR',img:'x-redditino.webp'}}
+function xrBtn(){if(XR_INTRO&&XR_INTRO.reply)return `<span class="key"><span>A</span></span><div>${esc(XR_INTRO.reply)}</div>`;return xrCoach()?`<span class="key"><span>A</span></span><div>😰 "${esc(COACH_REPLY)}"</div>`:`<span class="key"><span>A</span></span><div>✨ "Let's go make some magic."</div>`}
 function xrStage(){return `<div class="sd solo xr-sd" id="sd" onclick="xrIntroTap()"><div class="sdpan" id="sdpan"><div class="sdc ca xr-c">
  <div class="sdph tcin xr-ph" id="xrPh"><div class="tkc"><div class="tcf ph"><div class="tcp"><img src="${xrWho().img}" alt=""></div><div class="tcb"><b class="tcn">${xrWho().n}</b><span class="tcc t">${xrWho().r}</span></div></div></div></div></div></div>
  <div class="sdflash" id="sdflash"></div><div class="sdfx" id="sdfx"></div></div>`}
@@ -341,9 +342,9 @@ function xrLow(last){return last?`<button class="choice xr-go" id="xriGo" onclic
 let XR_OWN=false;
 function xrIntroPause(){const X=XR_INTRO;if(!X)return;if(X.iv)clearInterval(X.iv);XR_INTRO=false;const md=document.getElementById('modal');if(md)delete md.dataset.xri}
 function xrIntroPage(){const X=XR_INTRO;if(!X)return;XR_OWN=true;try{
- openModal(`<div class="sdw xr-w">${typeof liveHd==='function'?(xrCoach()?liveHd('','Rookie orientation','Day one',[],'🎓 Training center'):liveHd('','Draft day','Wake up, boss',[],xrIs90()?'☎️ Incoming call':'📱 Incoming')):''}${xrStage()}${xrBox()}<div id="xriLow">${xrLow(false)}</div></div>`)}finally{XR_OWN=false}
+ openModal(`<div class="sdw xr-w">${typeof liveHd==='function'?(X.hd?liveHd('',X.hd[0],X.hd[1],[],X.hd[2]):xrCoach()?liveHd('','Rookie orientation','Day one',[],'🎓 Training center'):liveHd('','Draft day','Wake up, boss',[],xrIs90()?'☎️ Incoming call':'📱 Incoming')):''}${xrStage()}${xrBox()}<div id="xriLow">${xrLow(false)}</div></div>`)}finally{XR_OWN=false}
  const m=document.getElementById('modal');if(m)m.dataset.xri='1';
- xrShout(xrCoach()?'Listen up!':'Boss!','',()=>xrType())}
+ xrShout(X.shout||(xrCoach()?'Listen up!':'Boss!'),'',()=>xrType())}
 /* a shout across the stage, with the flash and the shake */
 function xrShout(t,kind,then){const fx=document.getElementById('sdfx'),sd=document.getElementById('sd'),fl=document.getElementById('sdflash');
  if(!fx||xrRM()){if(then)then();return}
@@ -365,12 +366,14 @@ function xrType(){const X=XR_INTRO;if(!X)return;const el=document.getElementById
  let i=0;X.typing=fin;X.iv=setInterval(()=>{i+=2;A.data=t.slice(0,i);if(H.firstChild)H.firstChild.data=t.slice(i);try{if(window.SFX)SFX.blip()}catch(e){}if(i>=t.length)fin()},20)}
 window.xrIntroTap=function(){const X=XR_INTRO;if(!X||X.busy)return;
  if(X.typing)return X.typing();
- if(X.i>=X.lines.length-1){X.busy=true;return xrShout(xrCoach()?'Move it!':"Let's go!",'gold',()=>xrIntroDone())}
+ if(X.i>=X.lines.length-1){X.busy=true;return xrShout(X.go||(xrCoach()?'Move it!':"Let's go!"),'gold',()=>xrIntroDone())}
  X.i++;xrType()};
 window.xrIntroNext=window.xrIntroTap;
+/* a cutscene in the same style for any other file: {who:{n,r,img},lines,reply,shout,go,hd:[title,sub,tag],then} */
+window.storyScene=function(o){if(XR_INTRO||typeof openModal!=='function'){if(o&&o.then)o.then();return}XR_INTRO=Object.assign({kind:'story',i:0},o);xrIntroPage()};
 /* however the sheet closes (the button, swipe-down, back, tapping outside), the opening counts as played and the draft
    tour starts right away, even on a device that has seen it before */
-function xrIntroEnd(){if(!XR_INTRO)return;if(XR_INTRO.kind==='coach'){const then=XR_INTRO.then;XR_INTRO=false;const md=document.getElementById('modal');if(md)delete md.dataset.xri;if(then)try{then()}catch(e){}return}XR_INTRO=false;const md=document.getElementById('modal');if(md)delete md.dataset.xri;const l=tutStore().xri;const seen=Array.isArray(l)?l.slice(-30):[];if(S&&!seen.includes(S.seed))seen.push(S.seed);tutPut({xri:seen});
+function xrIntroEnd(){if(!XR_INTRO)return;if(XR_INTRO.then){const then=XR_INTRO.then;XR_INTRO=false;const md=document.getElementById('modal');if(md)delete md.dataset.xri;if(then)try{then()}catch(e){}return}XR_INTRO=false;const md=document.getElementById('modal');if(md)delete md.dataset.xri;const l=tutStore().xri;const seen=Array.isArray(l)?l.slice(-30):[];if(S&&!seen.includes(S.seed))seen.push(S.seed);tutPut({xri:seen});
  if(S&&S.phase==='draft'&&S.draft&&!S.draft.supp&&!TUT){try{tutStart('draft')}catch(e){}}
  if(!TUT)setTimeout(()=>{try{tutAuto()}catch(e){}},250)}
 /* closing the sheet ends the scene (the closeModal hook); end it here only if that didn't, and never end a scene it started */

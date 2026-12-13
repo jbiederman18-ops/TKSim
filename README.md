@@ -109,6 +109,20 @@ Now and then a countdown clock appears during a solo promo. Three weeks later a 
 - **Teams reunite.** Sign or call up both halves of a real ROH team (Top Flight, the Von Erichs, Premier Athletes…) and they're a team again on your roster.
 - Works in online leagues too: every GM has their own ROH roster.
 
+## Training camp
+New here? Tap **🎓 Training camp** on the new-game screen. Before a show, Darlene Pruitt, executive assistant to general manager Hal Brubaker, pulls you out of the stands: Brubaker has just met with an unexpected steamroller incident, and you look like the most professional person in the arena. You run his promotion for four weeks: three TV shows and the Royal Rumble, on Easy, with a roster picked for you.
+
+Each week has a **checklist** on Home and on the Book screen. Lines tick themselves as tonight's card handles them, ⏳ lines are judged by the show, and tapping a line says why it pays:
+
+| Week | Lesson | On the checklist |
+|---|---|---|
+| 1 | Learn the card | Answer your office door, crown a world champion, a face vs heel match, a match for every crowd, your biggest star in the main event, real talkers on the mic, beat 3½★ |
+| 2 | Build stories | Crown another champion, keep a rivalry going, a face and a heel face to face on the mic, no reruns of last week's matches, nobody tired in a match, keep tonight's promises, a rivalry reaches 🔥 |
+| 3 | The go-home show | Announce a Rumble match with a Contract Signing, two rivals talk without touching (boiling over), a strong go-home show, a feud at 35+ heat |
+| 4 | The Royal Rumble | Fill the Rumble, a winner across the face/heel line from your world champion, blow off a 35+ heat feud with a clean finish, production, the network mandate, win the night |
+
+Darlene and THE COACH brief you at the start of each week, walk you through the Book screen the first time you open it that week, and step in the first time something new comes up (a promise, a brewing rivalry, tired wrestlers, the Titles screen). After every show a **report card** shows what you hit and what each miss cost. After the Rumble you get a graduation report with the lessons to take into your career, the board offers you the job, and since every contract was a handshake deal with Brubaker, your career starts at a real draft on Normal. The camp save stays in Your games if you want to keep playing it.
+
 ## Challenge scenarios
 Tap **🎯 Challenge scenarios** on the new-game screen for a solo season with one goal and a deadline:
 
@@ -379,6 +393,7 @@ In a solo game on Normal or Hard, the rival plays for fans the way you do. It co
 - **🎺 Arc complete in online leagues (v752).** When one of your arcs pays off in a league week, the Arc complete screen now plays by itself right after that segment's reveal: the stats climb, then it closes on its own (tap to jump to the end, or Continue to close it early). Every GM's screen holds on that segment for the same few seconds so the league stays in step, and a payoff your screen skipped past while catching up plays once the reveal ends.
 - **🎺 Everyone sees the Arc complete (v753).** In an online league, every GM's screen plays the Arc complete screen for every payoff that night, whoever's arc it is, with that GM's name on it: the stats climbing, any breakthrough and the fans it brought in.
 - **🎓 Tours stay closed (v754).** On a phone whose storage is full or blocked, THE COACH's week 1 tour (and every other tour and tip) kept coming back after you closed it, every time the screen redrew — in an online league, every league update. The game now remembers what you've seen for the rest of the session even when the phone can't save it, and makes room in storage first.
+- **🎓 Training camp (v755).** A first-time player's month on the job. Pulled out of the stands by Darlene Pruitt after GM Hal Brubaker's unexpected steamroller incident, you book three TV shows and the Royal Rumble with a weekly checklist that ticks itself as you book, a briefing from Darlene and THE COACH each week, tips the first time something comes up, and a report card after every show. After the Rumble the board hires you and your career starts at the draft. Start it from the new-game screen.
 - **🥱 Seen it lately (v748).** Crowds tire of a gimmick they keep getting. Over a show's last 4 shows (tonight's other matches included), the first 2 run-ins, cheap finishes of one kind (heel shenanigans, DQ, count-out) or uses of one stipulation pay in full; the third pays 60% and any more 25%: less of the stipulation's and run-in's stars (a **Seen it lately** line in the rating) and less of the extra feud heat. Tired gimmicks show **🥱 Seen it** on the segment and on their tiles. Blow-offs, PPV matches in a feud hot enough to pay off, Rumbles, ladders, gauntlets and squashes are exempt. The rival plays by the same rules.
 - **🔓 Unlock after locking in (v747).** In an online league, **🔓 Unlock to make changes** opens your card again while anyone else is still booking.
 - **📋 Your queued pick was taken (v747).** In a league draft, another GM's pick-is-in banner says **📋 From your queue** when they take someone you'd queued, and Your queue keeps the name struck through with who took them.

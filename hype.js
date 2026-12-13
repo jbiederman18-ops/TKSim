@@ -10,6 +10,7 @@
 'use strict';
 (function(){
 const START=30,ANN=6,ANN_MAX=4;
+window.HYPE_ANN=[ANN,ANN_MAX];/* training camp quotes these */
 function HY(b){S.hype=S.hype||{};return S.hype[b]=S.hype[b]||{v:START,log:[]}}
 function np(){return PPVS[S.week]?{w:S.week,n:PPVS[S.week]}:nextPPVAfter(S.week)}
 function announced(b,P){if(!P)return 0;if(b==='ai'&&!ON())return {easy:0,normal:0,hard:1}[S.diff]||0;/* the rival advertises its card; harder rivals build better */let n=0;try{if(b==='p'||!ON())n=(S.promises||[]).filter(pr=>pr.week===P.w&&(pr.kind==='contract'||pr.kind==='callout')).length}catch(e){}return Math.min(ANN_MAX,n)}

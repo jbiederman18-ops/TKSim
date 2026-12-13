@@ -2,7 +2,7 @@ name: Check the tutorial
 on:
   push:
     branches: [main]
-    paths: ['index.html', '*.js', '*.css', '*.png', '*.jpg', 'tools/check-tutorial.py', 'tools/check-boot.py']
+    paths: ['index.html', '*.js', '*.css', '*.png', '*.jpg', 'tools/check-tutorial.py', 'tools/check-camp.py', 'tools/check-boot.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,3 +16,4 @@ jobs:
       - run: pip install playwright && python -m playwright install --with-deps chromium
       - run: python tools/check-boot.py
       - run: python tools/check-tutorial.py
+      - run: python tools/check-camp.py

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260">
+<!-- Darlene Pruitt, executive assistant (Training camp). A stand-in portrait: swap for real art when there is some. -->
+<rect width="200" height="260" fill="none"/>
+<path d="M20 260c4-52 34-80 80-80s76 28 80 80z" fill="#2d3a55"/>
+<path d="M78 182l22 34 22-34z" fill="#f2efe8"/>
+<path d="M96 196h8l4 64h-16z" fill="#b8323a"/>
+<rect x="84" y="150" width="32" height="34" rx="6" fill="#d9a882"/>
+<ellipse cx="100" cy="112" rx="44" ry="52" fill="#e6b896"/>
+<path d="M54 116c-6-58 28-78 52-76 34 2 50 28 44 70-6-18-18-34-34-38-20 10-44 14-62 44z" fill="#6b3f2a"/>
+<path d="M146 108c8 26 4 50-8 66l-4-40zM54 108c-8 26-2 50 8 64l4-40z" fill="#6b3f2a"/>
+<circle cx="83" cy="114" r="11" fill="none" stroke="#222" stroke-width="3"/><circle cx="117" cy="114" r="11" fill="none" stroke="#222" stroke-width="3"/><path d="M94 114h12" stroke="#222" stroke-width="3"/>
+<circle cx="83" cy="115" r="3.5" fill="#222"/><circle cx="117" cy="115" r="3.5" fill="#222"/>
+<path d="M72 96l18 4M128 96l-18 4" stroke="#6b3f2a" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="100" cy="146" rx="9" ry="7" fill="#7a2f2f"/>
+<path d="M50 104c0-40 22-62 50-62s50 22 50 62" fill="none" stroke="#222" stroke-width="5"/>
+<rect x="40" y="98" width="14" height="26" rx="5" fill="#222"/><path d="M48 124c0 22 14 30 34 30" fill="none" stroke="#222" stroke-width="3"/><circle cx="84" cy="154" r="4" fill="#222"/>
+<rect x="128" y="196" width="50" height="64" rx="3" fill="#a77a43"/><rect x="134" y="206" width="38" height="50" fill="#fbf8f0"/><rect x="146" y="192" width="14" height="8" rx="2" fill="#888"/>
+<path d="M140 218h26M140 228h22M140 238h26" stroke="#9aa" stroke-width="3"/>
+</svg>
