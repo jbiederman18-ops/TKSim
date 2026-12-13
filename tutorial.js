@@ -152,8 +152,11 @@ const TUT_STEPS=[
 ];
 
 /* ---------- saved progress (per device, never in the game save) ---------- */
-function tutStore(){try{return JSON.parse(localStorage.getItem(TUT_KEY))||{}}catch(e){return {}}}
-function tutPut(o){try{localStorage.setItem(TUT_KEY,JSON.stringify(Object.assign(tutStore(),o)))}catch(e){}}
+/* what the player has seen lives in localStorage, with a copy in memory: a phone whose storage is full (or blocked) still
+   remembers for the session, so a closed tour doesn't reopen at the next redraw */
+let TUT_MEM=null;
+function tutStore(){if(TUT_MEM)return JSON.parse(TUT_MEM);try{return JSON.parse(localStorage.getItem(TUT_KEY))||{}}catch(e){return {}}}
+function tutPut(o){TUT_MEM=JSON.stringify(Object.assign(tutStore(),o));try{if(typeof lsPut==='function')lsPut(TUT_KEY,TUT_MEM);else localStorage.setItem(TUT_KEY,TUT_MEM)}catch(e){}}
 function tutTipsOn(){return tutStore().tips===true}
 /* the games that have had their first-week tour */
 function tutWeekSeen(){const l=tutStore().wk;return Array.isArray(l)&&l.includes(S.seed)}
