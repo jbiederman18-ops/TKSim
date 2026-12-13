@@ -15,6 +15,10 @@ function np(){return PPVS[S.week]?{w:S.week,n:PPVS[S.week]}:nextPPVAfter(S.week)
 function announced(b,P){if(!P)return 0;if(b==='ai'&&!ON())return {easy:0,normal:0,hard:1}[S.diff]||0;/* the rival advertises its card; harder rivals build better */let n=0;try{if(b==='p'||!ON())n=(S.promises||[]).filter(pr=>pr.week===P.w&&(pr.kind==='contract'||pr.kind==='callout')).length}catch(e){}return Math.min(ANN_MAX,n)}
 function hype(b){const h=HY(b);return clamp(Math.round(h.v+announced(b,np())*ANN),0,100)}
 window.hypeOf=hype;
+/* what a Contract Signing (or a callout to the PPV) booked tonight adds to the next PPV's hype once it airs */
+window.hypeSign=function(b){const P=typeof nextPPVAfter==='function'?nextPPVAfter(S.week):null;if(!P)return null;const n=announced(b||'p',P);return {ppv:P.n,n,max:ANN_MAX,add:n<ANN_MAX?ANN:0}};
+const signTxt=b=>{const x=window.hypeSign(b);return !x?'':x.add?` 🎟️ +${x.add} hype for ${x.ppv}.`:` (${x.ppv} already has ${x.max} matches announced: no more hype from signings.)`};
+window.hypeSignTxt=signTxt;
 const word=v=>v>=80?['🔥','Sold out']:v>=60?['🎟️','Selling fast']:v>=40?['🙂','Steady']:v>=25?['😐','Slow']:['🥶','Empty seats'];
 const sell=v=>Math.round(45+v*.55);
 function addL(h,d,t){if(!d)return;h.v=clamp(h.v+d,0,100);if(Math.round(d))h.log=(h.log||[]).concat([{d:Math.round(d),t}]).slice(-6)}

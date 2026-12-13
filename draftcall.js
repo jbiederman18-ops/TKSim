@@ -25,6 +25,7 @@ let DC_KEY=null, DC_SEEN=0, DC_Q=[], DC_CUR=null, DC_T=null;
 #dcall .dc-who{font-size:12.5px;font-weight:700;color:var(--gold2);text-transform:uppercase;letter-spacing:.06em}
 #dcall .dc-n{font:900 italic 25px/1.02 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--text);margin:1px 0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #dcall .dc-s{font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+#dcall .dc-q{margin-left:6px;padding:1px 6px;background:var(--red);color:#fff;letter-spacing:.02em}
 #dcall .dc-s b{color:var(--text)}#dcall .dc-s .gold{color:var(--gold2);font-weight:700}
 #dcall .dc-n,#dcall .dc-s{animation:dcline .32s ease both}#dcall .dc-s{animation-delay:.08s}
 @keyframes dcline{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
@@ -61,7 +62,7 @@ function dcHtml(x){const w=S.w[x.id];const sl=dcSlot(x.n);
  const fg=typeof fgOf==='function'&&typeof fgIc==='function'?fgOf(w).filter(k=>k!=='und').map(k=>`<span title="${typeof FG_S!=='undefined'?FG_S[k]:''}">${fgIc(k)}</span>`).join(''):'';
  return `<div class="dc-top"><span class="dc-tag">The pick is in</span><span class="dc-rd">Round ${sl.r} · Pick ${sl.p}</span></div>
  <div class="dc-body"><div class="dc-pic a${w.al}">${typeof portrait==='function'?portrait(w):''}</div><div style="min-width:0;flex:1">
- <div class="dc-who">${esc(nameOf(w.own))} select${w.own==='p'?'':'s'}</div><div class="dc-n">${esc(w.name)}</div>
+ <div class="dc-who">${esc(nameOf(w.own))} select${w.own==='p'?'':'s'}${typeof dqWasQueued==='function'&&w.own!=='p'&&dqWasQueued(x.id)?' <span class="dc-q">📋 From your queue</span>':''}</div><div class="dc-n">${esc(w.name)}</div>
  <div class="dc-s"><span>Ring <b>${Math.round(w.ring)}</b></span><span>Mic <b>${Math.round(w.mic)}</b></span><span>Pop <b>${Math.round(w.pop)}</b></span>${fg?`<span>${fg}</span>`:''}<span class="gold">${money(w.sal||mkt(w))}/wk</span></div></div></div>`}
 
 function dcNext(){if(DC_CUR||!DC_Q.length)return;if(dcBusy()){clearTimeout(DC_T);DC_T=setTimeout(dcNext,600);return}

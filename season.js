@@ -231,7 +231,7 @@ function cardProj(){const sh=curShow();const c=(S.card&&S.card.p)||[];const ctx=
    st=clamp(st,.5,5);P.booked++;if(typeof fbPromo==='function')P.fs.push(fbPromo(p,st));P.pr=Math.max(P.pr||0,st);mids.push(st);his.push(st);
    if(ids.some(id=>S.w[id]&&S.w[id].deb&&S.w[id].own==='p'))P.deb=true}});
  if(mids.length){const wavg=v=>{let s=0,ws=0;v.forEach((x,i)=>{const w=i===v.length-1?1.6:1;s+=x*w;ws+=w});return s/ws};
-  const pk=prodOf('p',sh);const pb=PROD[pk]&&PROD[pk].b||0;
+  const pk=prodOf('p',sh);const pb=typeof prodB==='function'?prodB(pk,sh):(PROD[pk]&&PROD[pk].b||0);
   P.show={mid:clamp(wavg(mids)+pb,0,5),hi:clamp(wavg(his)+pb,0,5)}}
  return P}
 /* status: y = on track, m = could go either way, n = not yet, x = doesn't apply this week */

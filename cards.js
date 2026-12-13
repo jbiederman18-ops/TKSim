@@ -70,7 +70,7 @@ function pSecond(t){const P=PT[t]||{};return P.absent?'Who they call out':t==='v
 function promoOk(p){return !!(p.a&&PT[p.type]&&(PT[p.type].b!=='req'||p.b))}
 
 /* ---------------- the card ---------------- */
-function condOf(w){if(w.inj)return ['Hurt','b'];const sw=staWord(sta(w));if(sw!=='Fresh')return [sw,sw==='Tired'?'t':'b'];
+function condOf(w){if(w.inj)return [w.angle!=null&&AW()<w.angle+2?'Off TV (angle)':'Hurt','b'];const sw=staWord(sta(w));if(sw!=='Fresh')return [sw,sw==='Tired'?'t':'b'];
  if(w.own==='p'&&typeof moodWord==='function'&&w.mor<50)return [moodWord(w.mor)[1],w.mor<35?'b':'t'];return ['Fresh','']}
 /* v344: the stat strip — Ring, Mic and Pop instead of one overall, since matches run on Ring (and Pop) and promos on Mic (and Pop).
  v346: photo shows further down behind the text (lighter, lower fade; shadowed text) and tighter spacing. v345: one plain line under the name (no boxes over the photo); the best stat is bold white (gold stays for champions), none on a tie. */
@@ -280,7 +280,8 @@ function extras(i,kind){const sl=card()[i];const m=cur(i);const out=[];const ppv
   Object.entries(PT).forEach(([k,t])=>{const noCh=t.champ&&A&&!isChamp(A.id);
    const cast=t.b==='req'?'Two wrestlers':t.b==='no'?'One wrestler':'One or two';
    const one=t.s||(t.d.match(/^.*?[.!?](?=\s|$)/)||[t.d])[0];/* the tile's one-line blurb (PT.s); the HOWTO has the rest */
-   out.push({x:`p:${k}`,k:cast,n:t.n,d:noCh?`Only for a champion. ${one}`:one,dis:noCh,on:m.type===k})});
+   const hy=k==='contract'&&typeof hypeSign==='function'?hypeSign('p'):null;const hyT=hy?hy.add?` 🎟️ +${hy.add} hype for ${hy.ppv}.`:` ${hy.ppv} already has ${hy.max} announced.`:'';
+   out.push({x:`p:${k}`,k:cast,n:t.n,d:noCh?`Only for a champion. ${one}`:one+hyT,dis:noCh,on:m.type===k})});
   return out.sort((a,b)=>(b.on-a.on)||(a.dis-b.dis))}
  if(!sl.d)return out;const d=sl.d;
  /* v323: titles have their own tab (kind 't'); the Stipulation tab is only stipulations */
@@ -423,7 +424,7 @@ function slotHtml(i){const c=card(),sl=c[i];if(xoV(sl))return xoHtml(i);let act=
    return `<div class="tcsg"><div class="tcside">${ps}${em}${pt}</div><button class="tcwin ${wn?'on':''}" ${can&&!wn?'':'disabled'} data-tccr="${i}:${j}" aria-pressed="${wn}" aria-label="${wn?esc(sideName(s))+(tr?' advances':' wins'):'Make '+esc(sideName(s))+' the winner'}"><b>👑</b>${wn?(tr?'Advances':'Wins'):'Win'}</button></div>`}).join(fld?'':'<div class="tcvs">vs</div>')
    +(TC.sh[i]?Array.from({length:Math.max(0,shapeDims(TC.sh[i])[0]-m.sides.length)},(x,q)=>`<div class="tcvs">vs</div><div class="tcside">${drop({t:'third'},m.sides.length+q===2?'Third':'Fourth')}</div>`).join(''):tg.find(t=>t.t==='third')?`<div class="tcvs">vs</div><div class="tcside">${drop({t:'third'},'Third')}</div>`:'');act=act0}
  const d=sl.d;let mods='';
- if(promo&&m.a&&PT[m.type])mods=`<span class="tcm g">${esc(PT[m.type].n)}</span>`;
+ if(promo&&m.a&&PT[m.type]){mods=`<span class="tcm g">${esc(PT[m.type].n)}</span>`;const hy=m.type==='contract'&&m.b&&typeof hypeSign==='function'?hypeSign('p'):null;if(hy&&hy.add)mods+=`<span class="tcm g">🎟️ +${hy.add} hype · ${esc(hy.ppv)}</span>`}
  if(!promo&&d){const st=stipKey(d);const f=stipFits(STIPS[st],d);const tap=editOk(sl)&&!locked();const sq=d.type==='squash',oc=d.type==='open';
   const tag=(k,cls,txt)=>tap?`<button type="button" class="tcm ${cls}" data-tcm="${i}|${k}">${txt}</button>`:`<span class="tcm ${cls}">${txt}</span>`;
   const fk=typeof finOf==='function'?finOf(d):'clean';const rx=d.ri&&RUNIN[d.ri.k]&&d.ri.x&&W_(d.ri.x);

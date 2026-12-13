@@ -277,8 +277,8 @@ const ARCS={
   plan:(a,st)=>{const A=aW(a.a);return [{kind:'match',type:'singles',side:[a.a],n:1,win:0,main:st==='pay'&&!curShow().ppv?1:0,oppF:st==='pay'?w=>w.pop>A.pop:w=>w.pop<=A.pop+5}].concat(st==='pay'?[]:[{kind:'match',type:'singles',side:[a.a],n:1,win:0}])},
   win:(a,w,q)=>({ring:1,pop:q==='great'?4:2})},
  comeback:{lane:'ring',i:'🩹',n:'Comeback',need:2,min:3,gets:'In-ring, popularity and a big morale lift',
-  d:'A storyline injury takes {A:them} off TV for two weeks. Then the comeback, better than ever.',build:'A 3★+ match',payoff:'A PPV win',
-  pick:A=>!A.inj&&!isChampW(A)?{}:null,setup:(a,A)=>{A.inj=Math.max(A.inj||0,2);A.angle=AW();a.end+=2;newsP(`🩹 ${A.name} is "injured" in an angle and off TV for two weeks. The comeback starts after.`)},
+  d:'A storyline injury takes {A:them} off TV for two weeks. Then the comeback, better than ever.',build:'A 3★+ match',payoff:'A PPV win',offTV:2,
+  pick:A=>!A.inj&&!isChampW(A)?{}:null,setup:(a,A)=>{A.inj=Math.max(A.inj||0,2);A.angle=AW();a.end+=2;newsP(`🩹 ${A.name} is "injured" in an angle: off TV for two weeks, back for week ${S.week+2}. The comeback starts then.`)},
   step:(s,a)=>s.kind==='match'&&s.ids.includes(a.a),pay:(s,a)=>s.ppv&&sWon(s,a.a),
   plan:(a,st)=>[{kind:'match',type:'singles',side:[a.a],n:1,win:st==='pay'?0:null,ppv:st==='pay'?1:0}],
   also:(a)=>{mor(aW(a.a),a.q==='great'?12:6)},win:(a,w,q)=>({ring:1,pop:q==='great'?3:1.5})},
@@ -1534,6 +1534,7 @@ function arcOpen(id){const A=aW(id);if(!A)return;const a=arcOf(id);
   ${arcTrack(a.need,a.have,a.stage)}
   <div class="asec">The road</div>${arcRoad(D,a,a.need,a.have,a.stage,aPayTxt(D,a,sl))}
   <div class="asec">The reward</div>${arcReward(D,A,a)}
+  ${aPlanned(A)&&A.inj>0?`<div class="aleft bad">🩹 Off TV with the storyline injury: back for week ${S.week+A.inj}. The road starts then.</div>`:''}
   <div class="aleft ${a.end-AW()<1?'bad':''}">${arcLeft(a).replace(/<[^>]+>/g,'')} · miss it and ${esc(A.name)} is let down</div>
   ${arcBlocked(a)?`<div class="aleft bad">${esc(arcOutList(a).map(aOutTxt).join(' · '))}</div>${arcHoldChoices(a)}`:`${can&&(a.stage!=='pay'||arcPayableNow(a))?`<button class="btn" onclick="arcBook('${id}')">Book ${a.stage==='pay'?'the payoff':`stop ${a.have+1}`} tonight</button>`:a.stage==='pay'?`<div class="aleft">${esc(aPayWhen(a))}</div>`:''}
   <button class="btn ghost" onclick="arcDrop('${id}')">Drop the arc</button>`}<button class="btn sec" onclick="${tab==='arcs'?'closeModal()':`showW('${id}')`}">Back</button>`)}
@@ -1555,6 +1556,7 @@ window.arcCast=function(id,k,sel){const A=aW(id);const card=arcOffer(id).find(x=
  ${roles.map(r=>{const l=arcCastList(A,k,r,r==='c'?[sel.b]:[],Object.assign({},card,sel));return `<div class="asec">${esc(arcWords(o,C[r].lab))}</div><div class="arccastl">${l.map(w=>row(r,w)).join('')}</div>`}).join('')}
  <div class="asec">The road · ${n} stop${n>1?'s':''} in ${ARC_WEEKS} weeks · payoff by ${(()=>{const e=aPPVEnd(D,AW()+Math.max(n+ARC_SLACK,ARC_WEEKS+1));const pv=aNeedsPPV(D)?aPPVAt(e):'';return pv?`${pv}, week ${aSWk(e)}`:`week ${aSWk(e)}`})()}</div>${arcRoad(D,o,n,0,'',aPayTxt(D,o,sl),id)}
  <div class="asec">The reward</div>${arcReward(D,A,o)}
+ ${ARCS[k]&&ARCS[k].offTV?`<div class="aleft bad">🩹 Assigning this takes ${esc(A.name)} off TV right away: an injury angle keeps ${aGen('{A:them}',A.g)} off your shows for ${ARCS[k].offTV} weeks (back for week ${S.week+ARCS[k].offTV}).</div>`:''}
  ${aFull()?`<button class="btn" disabled>Both arc slots are busy</button>`:`<button class="btn" ${S.money.p<c?'disabled':''} onclick="window.__arcSel=null;arcStart('${id}','${k}',{b:'${sel.b||''}',c:'${sel.c||''}'})">Assign this arc · ${money(c)}</button>`}<button class="btn sec" onclick="window.__arcSel=null;arcOpen('${id}')">Back</button>`)};
 window.arcOpen=arcOpen;
 /* the Arcs tab */
