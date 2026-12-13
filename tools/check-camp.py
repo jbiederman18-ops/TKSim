@@ -4,7 +4,7 @@
 Checks: the opening scene plays, every week's briefing and Book walkthrough come up on their own and find what they
 point at, each week's checklist reads tonight's card without errors, four shows air, a report card follows each one,
 the graduation report and the board's offer play, and "Start draft day" lands in a real draft with the first-week tour
-skipped. Darlene's stops follow the tutorial's rules: under TUT_WORDS words, no patch-note phrasing (TUT_BANNED).
+skipped. Corduroy's stops follow the tutorial's rules: under TUT_WORDS words, no patch-note phrasing (TUT_BANNED).
 
     pip install playwright && python3 -m playwright install chromium
     python3 tools/check-camp.py            # add --shots DIR to save a screenshot of every stop
@@ -162,7 +162,7 @@ async def main(shots):
             if not await ev("tutWeekSeen()"):
                 problems.append("the career game will replay the first-week tour the camp already taught")
 
-            # Darlene's stops follow the tutorial's writing rules
+            # Corduroy's stops follow the tutorial's writing rules
             for sid, words, txt in await ev("""Object.entries(CAMP_S).map(([id,s])=>{const d=document.createElement('div');let t='';try{t=s.b()}catch(e){t='ERR '+e}d.innerHTML=t;
                     return [id,d.textContent.split(/\\s+/).filter(Boolean).length,(typeof s.t==='function'?s.t():s.t)+' '+d.textContent]})"""):
                 if words > await ev('TUT_WORDS'):

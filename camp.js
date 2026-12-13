@@ -1,5 +1,5 @@
 /* Tony Khan Simulator — Training camp: "The steamroller incident".
-   A first-time player's sandbox. You're pulled out of the stands before a show by Darlene Pruitt, executive assistant to
+   A first-time player's sandbox. You're pulled out of the stands before a show by Corduroy Blouse, executive assistant to
    the late GM Hal Brubaker (an unexpected steamroller incident), and run his promotion for four weeks: three TV shows and
    the Royal Rumble. Then the board hires you, every handshake contract dies with Brubaker, and your career starts with a
    real draft.
@@ -10,7 +10,7 @@
    • Lessons: a briefing on Home at the start of each week, a Book walkthrough the first time Book opens that week, and
      one-time tips when something first comes up (a promise, a brewing rivalry, tired wrestlers, the Titles screen).
      They play in the tutorial overlay (TUT track 'camp'); some stops are THE COACH's own (TUT_STEPS), the rest are
-     Darlene's (CAMP_S). The regular first-week tour is skipped in a camp game, and in the career game it starts.
+     Corduroy's (CAMP_S). The regular first-week tour is skipped in a camp game, and in the career game it starts.
    • After every show, a report card: what you hit, what you missed and what each miss cost. After the Rumble, the
      graduation report, the board's offer and campCareer() — a Normal game that starts at the draft.
    State: S.camp {st:'on'|'done', log:{wk:{t:[[id,ok,detail]],r,g,ga,seen}}, br, bk, tips:{}} — in the save. Per device:
@@ -22,7 +22,7 @@ const CAMP_KEY='tksim_camp';
 const CAMP_N=typeof RR_WEEK==='number'?RR_WEEK:4;     /* the camp runs up to and including the Rumble */
 const BLOW=35;                                           /* heat a feud needs for a PPV blow-off (THE COACH's "35+") */
 const MIC_OK=70;                                         /* a promo needs a talker */
-const ASSIST={n:'Darlene Pruitt',r:'Executive Assistant',img:'assistant.svg'};
+const ASSIST={n:'Corduroy Blouse',r:'Executive Assistant',img:'corduroy.webp'};
 const COACH={n:'THE COACH',r:'Head Trainer',img:'coach.webp'};
 const LATE='Hal Brubaker';
 const C=()=>S&&S.camp&&!ON()?S.camp:null;
@@ -158,7 +158,7 @@ function campCard(where){const c=C();if(!c)return '';
 window.campCard=campCard;
 
 /* ---------------- the lessons ----------------
-   Darlene's stops (CAMP_S) and THE COACH's (TUT_STEPS, by id) in the tutorial overlay. A stop with a target the screen
+   Corduroy's stops (CAMP_S) and THE COACH's (TUT_STEPS, by id) in the tutorial overlay. A stop with a target the screen
    doesn't show sits in the middle of the screen. */
 const A_=ASSIST;
 const tgt=(...sels)=>()=>{for(const s of sels){const e=typeof s==='function'?s():document.querySelector(s);if(e&&e.getClientRects().length)return e}return null};
@@ -263,7 +263,7 @@ window.campCareer=function(sure){if(!sure&&!confirm('Start your career? A new ga
 /* ---------------- starting it ---------------- */
 function openScene(){storyScene({who:ASSIST,shout:'You!',go:'Showtime!',hd:['Before the show','Section 112, row F','🎟️ In the stands'],reply:'😬 "I… guess I\'m booking a wrestling show?"',
  lines:[`Excuse me. Excuse me! You, in the aisle seat! You look like someone who reads the terms and conditions. I need you. Right now. Please.`,
-  `I'm Darlene, Mr. ${LATE.split(' ')[1]}'s executive assistant. He's our general manager. Was. There was an incident in the loading dock forty minutes ago. A steamroller. Nobody saw it coming, which, honestly, is hard to do with a steamroller.`,
+  `I'm Corduroy. Corduroy Blouse. Yes, really. Mr. ${LATE.split(' ')[1]}'s executive assistant. He's our general manager. Was. There was an incident in the loading dock forty minutes ago. A steamroller. Nobody saw it coming, which, honestly, is hard to do with a steamroller.`,
   `The show goes live tonight, the Royal Rumble is ${CAMP_N} weeks out, and the network pulls the plug if they find out nobody's in charge. You were the most professional-looking person in this arena.`,
   `That's a lanyard from a dentists' convention? Perfect. Nobody will check. I'll walk you through everything he did, week by week. Come on, the headset's still warm.`],
  then:()=>{try{render()}catch(e){}}})}
