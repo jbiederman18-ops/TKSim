@@ -210,6 +210,9 @@ const css2=`
  body:not(.tv) main.dkdraft .dcstrip .dcs{gap:6px;padding:7px 0}
  body:not(.tv) main.dkdraft .dcstrip .dcl{display:inline;font:600 12px/1 'Barlow',sans-serif;font-style:normal;color:#9a958c}
  body:not(.tv) main.dkdraft .dcstrip .dcs.need .dcl{color:#f0a29b}
+ /* the tile names show only where the strip has room for them (the pinned strip, not a Draft board team column) */
+ body:not(.tv) main.dkdraft .dcstrip{container-type:inline-size}
+ @container (max-width:860px){body:not(.tv) main.dkdraft .dcstrip .dcs .dcl{display:none}}
  body:not(.tv) main.dkdraft .dpin .bar{background:#26272d;height:6px}
  body:not(.tv) main.dkdraft .card.dqe{display:flex;align-items:baseline;gap:14px;padding:10px 16px}
  body:not(.tv) main.dkdraft .card.ttape{display:grid;grid-template-columns:auto minmax(220px,1.1fr) minmax(260px,1fr) 230px;grid-template-areas:"pic hd g btn" "pic note note btn";column-gap:24px;row-gap:6px;align-items:center;min-height:0;padding:18px 20px}
@@ -295,6 +298,7 @@ const css3=`
  body:not(.tv) main.t-book .dkrow>.dkc .tcpl{margin:0;padding:0;background:none;box-shadow:none;grid-template-columns:1fr;gap:7px;max-width:260px}
  body:not(.tv) main.t-book .dkrow>.dkc .tcpl>span{flex-direction:row;align-items:center;justify-content:space-between;font-size:13px;color:#a9a397}
  body:not(.tv) main.t-book .dkrow>.dkc .tcpl .tcpc{max-width:none}
+ body:not(.tv) main.t-book .dkrow>.dkc .tcpl>span>.pipm{flex:0 1 68px;min-width:0}
  /* a promo: its type and what it does */
  body:not(.tv) main.t-book .dkrow .dkpt b{display:block;margin-bottom:6px;font:800 italic 15px/1.1 'BC','Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--gold)}
  body:not(.tv) main.t-book .dkrow .dkpt span{display:block;max-width:420px;font-size:13.5px;line-height:1.4;color:#cfc9bc}
@@ -311,7 +315,8 @@ const css3=`
   body:not(.tv) main.t-book .tcs .dkrow>.tcmat{grid-column:2}
   body:not(.tv) main.t-book .tcs .dkrow>.dkc{grid-column:1/-1;grid-row:3;border-left:0;padding-left:0;margin-top:6px}
   body:not(.tv) main.t-book .tcs .dkrow>.dkc .tcpl{grid-template-columns:repeat(4,minmax(0,1fr));max-width:none;gap:7px 20px}
-  body:not(.tv) main.t-book .tcs .dkrow>.dkc .tcpl>span{justify-content:flex-start;gap:10px}
+  body:not(.tv) main.t-book .tcs .dkrow>.dkc .tcpl>span{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px}
+  body:not(.tv) main.t-book .tcs .dkrow>.dkc .tcpl>span>.pipm{width:100%}
   body:not(.tv) main.t-book .tcs .dkrow>.dkc:has(>.dkpt){grid-column:1;grid-row:2;margin-top:0}
   body:not(.tv) main.t-book .tcs .dkrow .tcside .tkc{--w:88px}body:not(.tv) main.t-book .tcs .dkrow .tcdrop{width:88px}
  }
@@ -345,7 +350,11 @@ const css4=`@media ${MQ}{
  ${RV} .mcr{display:flex;flex-direction:column;min-height:0}
  ${RV} .mcfr{flex:1;height:auto;min-height:0;container-type:size;--fw:min(calc(100cqh * .82),34cqw)}
  ${RV} .mcr.me .mcfr{--fw:min(calc(100cqh * .85),26cqw)}
- ${RV} .mcfx,${RV} .mcnote{flex:none}
+ ${RV} .mcfx{flex:none}
+ /* what a segment did (its note, an arc step) opens over the next banner up, so its own banner keeps its size; the main event's opens downward */
+ ${RV} .mcr.cur.nt:has(.mcnote){z-index:7}
+ ${RV} .mcnote{position:absolute;left:0;right:0;bottom:100%;max-height:min(60vh,420px);overflow:auto;padding:10px 12px 10px;background:color-mix(in srgb,var(--mc-row2) 88%,#000);box-shadow:inset 0 2px 0 var(--mc-a)}
+ ${RV} .mcr.me .mcnote{bottom:auto;top:100%;box-shadow:inset 0 -2px 0 var(--mc-a)}
  ${RV} .mcnm small{font-size:clamp(13px,12cqh,26px)}
  ${RV} .mcnm b,${RV} .mcnm b.l2,${RV} .mcnm b.l3{font-size:clamp(20px,24cqh,54px)}
  ${RV} .mcr.me .mcnm small{font-size:clamp(15px,11cqh,30px)}
@@ -686,6 +695,13 @@ const css11=`@media ${MQ}{
  ${BK} .tcs:not(.act) .dkrow:not(:has(>.tcmat.fld)):not(:has(>.tcmat.many .tcside>.tkc:nth-child(3)))>.dkc .tcpl>span:not(.tcpc)>.pipm{width:68px}
  ${BK} .tcs:not(.act) .dkrow:not(:has(>.tcmat.fld)):not(:has(>.tcmat.many .tcside>.tkc:nth-child(3)))>.dkc .tcpl>span:nth-child(odd):not(.tcpc)>.pipm{margin-right:14px}
  ${BK} .tcs:not(.act) .dkrow .tcwin{min-height:16px;font-size:9.5px}
+ /* a narrow card column (the pick sheet open on a laptop): how it reads goes under the cards, across the row, so the pips stay in the box */
+ @container (max-width:900px){
+  ${BK} .tcs:not(.act) .dkrow:not(:has(>.tcmat.fld)):not(:has(>.tcmat.many .tcside>.tkc:nth-child(3))){grid-template-rows:auto auto auto}
+  ${BK} .tcs:not(.act) .dkrow:not(:has(>.tcmat.fld)):not(:has(>.tcmat.many .tcside>.tkc:nth-child(3)))>.dkc{grid-column:1/-1;grid-row:3;border-left:0;padding-left:0;margin-top:4px}
+  ${BK} .tcs:not(.act) .dkrow:not(:has(>.tcmat.fld)):not(:has(>.tcmat.many .tcside>.tkc:nth-child(3)))>.dkc .tcpl{grid-template-columns:repeat(4,max-content minmax(16px,68px));column-gap:8px}
+  ${BK} .tcs:not(.act) .dkrow:not(:has(>.tcmat.fld)):not(:has(>.tcmat.many .tcside>.tkc:nth-child(3)))>.dkc .tcpl>span:not(.tcpc)>.pipm{width:100%}
+ }
  ${BK} .tcs:not(.act) .dkrow .dkpt span{font-size:12.5px}
 }`;
 const st11=document.createElement('style');st11.id='deskcss11';st11.textContent=css11;document.head.appendChild(st11);

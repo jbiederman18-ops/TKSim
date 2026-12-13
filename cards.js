@@ -55,7 +55,7 @@ function tableOk(sl){if(!sl)return false;if(sl.k==='promo')return true;if(sl.k!=
 function slotLab(i){const c=card(),sl=c[i];if(!sl)return '';if(sl.k==='promo')return sl.opt?'Bonus promo':'Promo';if(sl.k==='xo')return 'Dream match';if(sl.k==='chal')return 'Challenge';try{const ml=mLab(c,i);return ml.main?'Main event':ml.lab}catch(e){return 'Match'}}
 
 /* the working model of a slot: a half-built match lives in TC.dr until it's legal, then it goes on the card */
-function cur(i){const sl=card()[i];if(!sl)return null;if(TC.dr[i])return TC.dr[i];
+function cur(i){const sl=card()[i];if(!sl)return null;if(TC.dr[i]){if(Array.isArray(TC.dr[i].sides)===(sl.k==='match'))return TC.dr[i];delete TC.dr[i]}
  if(sl.k==='promo')return sl.d?{type:sl.d.type,a:sl.d.a,b:sl.d.b||''}:{type:'callout',a:'',b:''};
  if(sl.k==='xo')return sl.d?{a:sl.d.a,b:sl.d.b}:{a:'',b:''};
  return sl.d?clone(sl.d):{type:'singles',stip:'std',sides:[[],[]],winner:0,title:''}}
@@ -548,7 +548,7 @@ function pickAct(){const c=card();if(TC.act!=null&&c[TC.act]&&editOk(c[TC.act]))
  TC.act=empty.length?(empty.includes(mi)?mi:empty[0]):(ok.includes(mi)?mi:ok[0])}
 function decorate(){if(!bookOn())return;sync();const app=document.getElementById('app');const rord=app&&app.querySelector('main .rord');if(!rord)return;
  const lk=locked();pickAct();const c=card();
- c.forEach((sl,i)=>{if(!shown(sl))return;const el=rord.querySelector(`[data-dp="slot:${i}"]`);if(!el)return;const t=document.createElement('template');t.innerHTML=slotHtml(i).trim();el.replaceWith(t.content.firstChild)});
+ c.forEach((sl,i)=>{if(!shown(sl))return;const el=rord.querySelector(`[data-dp="slot:${i}"]`);if(!el)return;let h;try{h=slotHtml(i)}catch(e){console.error('cards slot',i,e);delete TC.dr[i];delete TC.sh[i];delete TC.pts[i];try{h=slotHtml(i)}catch(e2){return}}const t=document.createElement('template');t.innerHTML=h.trim();el.replaceWith(t.content.firstChild)});
  rord.classList.add('tcrord');if(lk)rord.classList.add('tclock');
  const hd=rord.previousElementSibling;if(hd&&/running order/i.test(hd.textContent))hd.innerHTML=`<div class="h small" style="margin:0">Tonight's card</div><span class="row" style="gap:6px"><button class="mini" onclick="reorderOpen()">Running order</button></span>`;
  if(!lk&&TC.act!=null){const main=app.querySelector('main');const old=main.querySelector('#tcdock');
@@ -904,9 +904,16 @@ hookStep('render','cards: card table and Home',{before(){const b=document.getEle
 if(typeof suggestFill==='function'){hookStep('suggestFill','cards.js',{before(ctx){TC.dr={};}})}
 if(typeof clearCard==='function'){hookStep('clearCard','cards.js',{before(ctx){TC.dr={};}})}
 /* v614: a match's chosen shape (Singles, Tag…) is kept by slot number, so it has to travel with the match when the running
-   order changes — otherwise the spot kept its old shape and a singles match swapped into a tag match's spot laid out as a tag. */
-if(typeof slotSwap==='function'){hookStep('slotSwap','cards.js: shapes follow their match',{after(ctx,ok,i,j){if(ok){const a=TC.sh[i],b=TC.sh[j];delete TC.sh[i];delete TC.sh[j];if(b)TC.sh[i]=b;if(a)TC.sh[j]=a}}})}
-if(typeof slotMove==='function'){hookStep('slotMove','cards.js: shapes follow their match',{around(prev,...args){const snap=Object.assign({},TC.sh);let r;try{r=prev.apply(this,args)}finally{if(args[2]||!r){TC.sh={};Object.assign(TC.sh,snap)}}return r}})}
+   order changes — otherwise the spot kept its old shape and a singles match swapped into a tag match's spot laid out as a tag.
+   v750: so does everything else the table keeps by slot number: a half-built segment (TC.dr), a promo's type pick (TC.pts)
+   and the open slot (TC.act). A half-built promo left behind in a match's spot broke the whole table. */
+const SLOT_KEYS=['sh','dr','pts'];
+function slotKeep(){const o={act:TC.act};SLOT_KEYS.forEach(k=>o[k]=Object.assign({},TC[k]));return o}
+function slotBack(o){TC.act=o.act;SLOT_KEYS.forEach(k=>{TC[k]={};Object.assign(TC[k],o[k])})}
+if(typeof slotSwap==='function'){hookStep('slotSwap','cards.js: shapes follow their match',{after(ctx,ok,i,j){if(!ok)return;
+ SLOT_KEYS.forEach(k=>{const o=TC[k],a=o[i],b=o[j];delete o[i];delete o[j];if(b!=null)o[i]=b;if(a!=null)o[j]=a});
+ if(TC.act===i)TC.act=j;else if(TC.act===j)TC.act=i}})}
+if(typeof slotMove==='function'){hookStep('slotMove','cards.js: shapes follow their match',{around(prev,...args){const snap=slotKeep();let r;try{r=prev.apply(this,args)}finally{if(args[2]||!r)slotBack(snap)}return r}})}
 /* the full editors hand the slot back to the table when they close */
 
 /* ---------------- the office line: a stack of cards ---------------- */
