@@ -91,9 +91,12 @@ window.fdOf=fdOf;window.fdLine=fdLine;window.fdEnd=fdEnd;window.fdEndKeys=fdEndK
 /* ---------- the rules ---------- */
 /* heat that would make it a blood feud stops just short of it until the feud has a direction */
 const CAP_SAID={};
-window.fdCap=function(k,before,h,notes){if(h<FD_AT||before>=FD_AT||fdOf(k))return h;
- if(notes&&CAP_SAID[k]!==AW()&&!(S.fs&&S.fs[k]&&S.fs[k].dirNo)){CAP_SAID[k]=AW();const [a,b]=k.split('|');const A=W(a),B=W(b);if(A&&B&&(mineW(A)||mineW(B)))notes.push(`🧭 ${A.name} vs ${B.name} can't get any hotter until it has a direction: what they're fighting over, and how it ends.`)}
- return Math.min(h,FD_CAP)};
+/* the reveal says a feud is ready to be unleashed (once a show) when it first reaches FD_ASK, or when it hits the cap */
+const fdRdyNote=(k,notes,cap)=>{if(!notes||CAP_SAID[k]===AW()||(S.fs&&S.fs[k]&&S.fs[k].dirNo))return;const [a,b]=k.split('|');const A=W(a),B=W(b);if(!A||!B||!(mineW(A)||mineW(B)))return;
+ CAP_SAID[k]=AW();notes.push(`🩸 Blood feud ready to be unleashed: ${A.name} vs ${B.name}${cap?". It can't get any hotter until you give it a direction":''}`)};
+window.fdCap=function(k,before,h,notes){if(fdOf(k)||before>=FD_AT)return h;
+ if(h<FD_AT){if(before<FD_ASK&&h>=FD_ASK)fdRdyNote(k,notes,0);return h}
+ fdRdyNote(k,notes,1);return Math.min(h,FD_CAP)};
 /* does this match meet the ending? A decisive finish, the two on opposite sides, one of them winning, and the ending itself */
 function fdMet(d,m,fin,win,th){if(!m||!m.sides||m.nc||(m.ev&&m.ev.feudUnsettled)||(fin!=='clean'&&fin!=='upset'))return false;
  const sa=side(m,d.a),sb=side(m,d.b);if(sa<0||sb<0||sa===sb)return false;const wa=win.includes(d.a),wb=win.includes(d.b);if(wa===wb)return false;
