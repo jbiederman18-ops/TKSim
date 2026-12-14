@@ -52,6 +52,13 @@ const FD_DIRS=[
  {t:'{A} slurped down the whole noodle when trying to Lady and the Tramp it with {B}.',r:'spag'},
  {t:'{A} shot {B} with a gun and isn\'t sorry about it.',r:'off',rn:'Ambulance match'}];
 window.FD_DIRS=FD_DIRS;window.FD_STIPS=FD_STIPS;
+/* a match the GM names for a write-in direction: its own STIPS entry (fdx_<pair>), at a set price, re-made from S.fs on load */
+const FD_OWN_C=20,FD_OWN_B={sh:3,br:3,pw:1,fl:1,te:1};window.FD_OWN_C=FD_OWN_C;
+const ownKey=k=>'fdx_'+String(k).replace(/[^A-Za-z0-9]/g,'_');
+function fdReg(st){st=st||S;if(!st||!st.fs)return;for(const k in st.fs){const d=st.fs[k]&&st.fs[k].dir;if(!d||!/^fdx_/.test(d.r||'')||!d.sn)continue;
+ if(!STIPS[d.r]||STIPS[d.r].n!==d.sn){STIPS[d.r]={n:d.sn,i:'✍️',g:'feud',fd:1,own:1,inj:1.3,f:6,c:FD_OWN_C,hb:5,b:Object.assign({},FD_OWN_B),d:'A match made for this feud.'};STIP_COST[d.r]=FD_OWN_C}}}
+window.fdReg=fdReg;
+const isM=r=>!!(FD_STIPS[r]||/^fdx_/.test(r||'')&&STIPS[r]);
 
 const W=id=>S&&S.w&&S.w[id];
 const fill=(t,a,b)=>{const A=W(a),B=W(b);return String(t||'').replace(/\{([AB]):([A-Za-z']+)\}/g,(m,k,wd)=>typeof aPr==='function'?aPr(k==='A'?A:B,wd):wd).replace(/\{A\}/g,A?A.name:'').replace(/\{B\}/g,B?B.name:'')};
@@ -65,7 +72,7 @@ function titleHeld(a,b){const t=Object.values(S.titles||{}).find(t=>t.holders&&t
 function fdLine(d){return d.i>=0&&FD_DIRS[d.i]?fill(FD_DIRS[d.i].t,d.a,d.b):String(d.t||'')}
 /* the ending in plain words: its icon, its name and exactly what has to happen */
 function fdEnd(d){const A=W(d.a),B=W(d.b);if(!A||!B)return {i:'',n:'',d:''};const r=d.r,D=d.i>=0?FD_DIRS[d.i]:null,nm=D&&D.rn,dec='clean or with an upset';
- if(FD_STIPS[r]){const n=STIPS[r].n;return {i:STIPS[r].i,n,d:`Only a ${n} ends it. Book ${A.name} vs ${B.name} in one (it opens up for these two only) and finish it ${dec}.`}}
+ if(isM(r)||/^fdx_/.test(r||'')){const n=d.sn||STIPS[r].n;return {i:STIPS[r]?STIPS[r].i:'✍️',n,d:`Only a ${n} ends it. Book ${A.name} vs ${B.name} in one (it opens up for these two only) and finish it ${dec}.`}}
  if(r==='turn'){const tw=w=>`${w.name} turns ${w.al==='f'?'heel':'face'}`;return {i:'🔄',n:nm||'The loser turns',d:`Book ${A.name} vs ${B.name}. Whoever loses ${dec} turns: if ${A.name} loses, ${tw(A)}; if ${B.name} loses, ${tw(B)}. Then it's over.`}}
  if(r==='off')return {i:'🚑',n:nm||'The loser is written off TV',d:`Book ${A.name} vs ${B.name}. Whoever loses ${dec} is written off TV for ${FD_OFF} weeks, and the feud is over.`};
  if(r==='title'){const th=titleHeld(d.a,d.b);return {i:'🏆',n:nm||'A title changes hands',d:th?`Book ${A.name} vs ${B.name} with the ${th.t.n} title on the line. If ${W(th.o).name} wins it ${dec}, the feud is over.`:`One of them has to win a title from the other, ${dec}. Neither holds one right now.`}}
@@ -83,7 +90,7 @@ window.fdCap=function(k,before,h,notes){if(h<FD_AT||before>=FD_AT||fdOf(k))retur
 /* does this match meet the ending? A decisive finish, the two on opposite sides, one of them winning, and the ending itself */
 function fdMet(d,m,fin,win,th){if(!m||!m.sides||m.nc||(m.ev&&m.ev.feudUnsettled)||(fin!=='clean'&&fin!=='upset'))return false;
  const sa=side(m,d.a),sb=side(m,d.b);if(sa<0||sb<0||sa===sb)return false;const wa=win.includes(d.a),wb=win.includes(d.b);if(wa===wb)return false;
- if(FD_STIPS[d.r])return stipKey(m)===d.r;if(d.r==='turn'||d.r==='off')return true;
+ if(isM(d.r))return stipKey(m)===d.r;if(d.r==='turn'||d.r==='off')return true;
  if(d.r==='title'){const t=m.title&&S.titles[m.title];if(!t)return false;return (th||t.holders).includes(wa?d.b:d.a)}
  return false}
 /* applyMatch's feud loop: 0 = no direction (the usual rules), 1 = it has one and this isn't the ending (heat only), 2 = the ending (fdSettle ends it) */
@@ -99,10 +106,13 @@ function fdSettle(m,ctx,notes,th){if(!m||!m.sides||!S.fs)return;const fin=m.nc?'
   let x='';
   if(d.r==='turn'){if(typeof pTurn==='function')pTurn(Lo);else{Lo.al=Lo.al==='f'?'h':'f';Lo.turnW=AW()}x=` ${Lo.name} has turned ${Lo.al==='f'?'face':'heel'}.`}
   if(d.r==='off'){Lo.inj=Math.max(Lo.inj||0,FD_OFF);Lo.away=true;x=` ${Lo.name} is written off TV for ${FD_OFF} weeks.`}
-  const n=`💥 Feud settled on ${show}: ${Wi.name} vs ${Lo.name}${FD_STIPS[d.r]?` ended in the ${E.n}`:` — ${E.n.toLowerCase()}`}, and ${Wi.name} gets the last word.${x} The feud is over.`;
+  const n=`💥 Feud settled on ${show}: ${Wi.name} vs ${Lo.name}${isM(d.r)?` ended in the ${E.n}`:` — ${E.n.toLowerCase()}`}, and ${Wi.name} gets the last word.${x} The feud is over.`;
   notes.push(n);news(n);fhLog(d.a,d.b,{n:`Settled on ${show}: ${E.n}`});
   /* the night it ends, the ending is no secret: it plays in its own box under this segment's banner */
   S.fdEv=(S.fdEv||[]).filter(e=>AW()-e.w<=1);S.fdEv.push({w:AW(),t:n,end:1,s:fdLine(d),e:`${E.i} ${E.n}`,x:`${Wi.name} gets the last word.${x}`});endFeud(k,`Settled on ${show} (${E.n}) — ${Wi.name} got the last word`,'💥')})}
+hookStep('render','feuddir.js: named matches',{before(){try{fdReg()}catch(e){}}});
+hookStep('airPair','feuddir.js: named matches',{before(){try{fdReg()}catch(e){}}});
+hookStep('feudInit','feuddir.js: named matches',{after(c,r,st){try{fdReg(st)}catch(e){}}});
 hookStep('applyMatch','feuddir.js: endings',{before(c,m){c.th=m&&m.title&&S.titles[m.title]?S.titles[m.title].holders.slice():null},
  after(c,r,m,res,ctx,notes){try{fdSettle(m,ctx||{},notes||[],c.th)}catch(e){console.warn('feud ending',e)}}});
 
@@ -116,25 +126,30 @@ window.fdOpen=function(a,b,sw){if(!S)return;const k=key(a,b);const f=S.fs&&S.fs[
  if(sw==null)sw=A0.al==='f'&&B0.al==='h'?true:A0.al===B0.al?seeded(String(S.seed||0)+'|fdr|'+k)()<.5:false;
  const x=sw?b:a,y=sw?a:b,X=W(x),Y=W(y);FDV={k,a,b,x,y,sw};
  const row=i=>{const D=FD_DIRS[i];const E=fdEnd({a:x,b:y,i,r:D.r});return `<div class="card fdopt"><div class="fdsen">${esc(fill(D.t,x,y))}</div><div class="fdend"><b>${E.i} Ends with: ${esc(E.n)}</b><div class="muted tiny">${esc(E.d)}</div></div><button class="btn mt" onclick="fdPick(${i})">Pick this</button></div>`};
- const ek=fdEndKeys(x,y);const e0=fdEnd({a:x,b:y,i:-1,r:ek[0]});
+ const ek=fdEndKeys(x,y);const e0={d:fdOwnTxt(X,Y)};
  openModal(`<div class="h mhd">🧭 Give the feud a direction</div><div class="row sb"><span class="frow">${face(X)}${face(Y)}<span>${alSpan(X)} <span class="muted">vs</span> ${alSpan(Y)}</span></span><span class="fh t2">🔥 ${Math.round(heatOf(a,b))}</span></div>
- <p class="muted">To become a blood feud, this one needs a direction: what they're fighting over. It decides the <b>only</b> way the feud can end. Your next show announces the story to everyone; how it ends stays your secret.</p>
+ <p class="muted">To become a blood feud, this one needs a direction: what they're fighting over. It decides the <b>only</b> way the feud can end. Your next show announces the story to everyone.</p>
  <div class="center"><button class="mini" onclick="fdOpen('${a}','${b}',${!sw})">⇄ Swap who did it to whom</button></div>
  ${fdOpts(k).map(row).join('')}
  <div class="card fdopt"><div class="h small">✍️ Write your own</div><input id="fdTxt" class="mt" maxlength="140" placeholder="${esc(X.name)} keyed ${esc(Y.name)}'s car.">
- <label class="mt">How it ends</label><select id="fdEnd" class="mt" onchange="fdEndShow()">${ek.map(r=>{const E=fdEnd({a:x,b:y,i:-1,r});return `<option value="${r}">${E.i} ${esc(E.n)}</option>`}).join('')}</select>
+ <label class="mt">How it ends</label><select id="fdEnd" class="mt" onchange="fdEndShow()"><option value="own">✍️ Name your own match (${money(Math.round(FD_OWN_C*sizeF('p')))} to book)</option>${ek.map(r=>{const E=fdEnd({a:x,b:y,i:-1,r});return `<option value="${r}">${E.i} ${esc(E.n)}</option>`}).join('')}</select>
+ <input id="fdSn" class="mt" maxlength="40" placeholder="Name the match, e.g. Car Wash Carnage">
  <div class="muted tiny mt" id="fdEndD">${esc(e0.d)}</div><button class="btn mt" onclick="fdPick(-1)">Pick this</button></div>
  <div class="row" style="gap:8px"><button class="btn ghost" onclick="closeModal()">Not yet</button><button class="btn ghost" onclick="fdNo('${a}','${b}')">No thanks</button></div>`)};
 /* no thanks: it stays a full-blown feud (capped below a blood feud) and stops asking; its feud sheet can still set a direction */
 window.fdNo=function(a,b){if(!S)return;if(typeof mpLocked==='function'&&mpLocked())return toast('Your card is locked in.');const f=S.fs&&S.fs[key(a,b)];const c=document.getElementById('fdclash');if(c)c.remove();if(!f)return;f.dirNo=AW();
  save();closeModal();if(typeof render==='function')render();toast('No blood feud. It stays a full-blown feud; set their direction from its feud sheet any time.')};
-window.fdEndShow=function(){const s=document.getElementById('fdEnd'),o=document.getElementById('fdEndD');if(!s||!o||!FDV)return;o.textContent=fdEnd({a:FDV.x,b:FDV.y,i:-1,r:s.value}).d};
+function fdOwnTxt(A,B){return `Only the match you name ends it. Booking it costs ${money(Math.round(FD_OWN_C*sizeF('p')))}. Book ${A.name} vs ${B.name} in it (it opens up for these two only) and finish it clean or with an upset.`}
+window.fdEndShow=function(){const s=document.getElementById('fdEnd'),o=document.getElementById('fdEndD'),n=document.getElementById('fdSn');if(!s||!o||!FDV)return;const own=s.value==='own';if(n)n.hidden=!own;
+ o.textContent=own?fdOwnTxt(W(FDV.x),W(FDV.y)):fdEnd({a:FDV.x,b:FDV.y,i:-1,r:s.value}).d};
 window.fdPick=function(i){if(!FDV||!S)return;if(typeof mpLocked==='function'&&mpLocked())return toast('Your card is locked in.');const {k,x,y}=FDV;const f=S.fs&&S.fs[k];if(!f||f.dir){closeModal();return}
  let d;if(i>=0){const D=FD_DIRS[i];if(!D)return;d={a:x,b:y,i,r:D.r}}
  else{const el=document.getElementById('fdTxt');const t=(el&&el.value||'').trim().replace(/\s+/g,' ').slice(0,140);if(t.length<6)return toast('Write what they\'re fighting over first.');
-  const r=(document.getElementById('fdEnd')||{}).value;if(!fdEndKeys(x,y).includes(r))return;d={a:x,b:y,i:-1,t:/[.!?"”]$/.test(t)?t:t+'.',r}}
- d.w=AW();f.dir=d;fhLog(x,y,{ic:'🧭',n:'A direction: '+fdLine(d)});FDV=null;
- save();closeModal();if(typeof render==='function')render();toast('🩸 The blood feud is unleashed. Your next show announces it; only you know how it ends.')};
+  let r=(document.getElementById('fdEnd')||{}).value;let sn='';
+  if(r==='own'){const ne=document.getElementById('fdSn');sn=(ne&&ne.value||'').trim().replace(/\s+/g,' ').slice(0,40);if(sn.length<3)return toast('Name the match that ends it.');r=ownKey(k)}
+  else if(!fdEndKeys(x,y).includes(r))return;d={a:x,b:y,i:-1,t:/[.!?"”]$/.test(t)?t:t+'.',r};if(sn)d.sn=sn}
+ d.w=AW();f.dir=d;fdReg();fhLog(x,y,{ic:'🧭',n:'A direction: '+fdLine(d)});FDV=null;
+ save();closeModal();if(typeof render==='function')render();toast('🩸 The blood feud is unleashed. Your next show announces it.')};
 
 /* the rival (and pairs no GM owns) pick their own, always one that ends in a match they can book */
 function fdAuto(){if(!S||!S.heat||!S.fs)return;const all=FD_DIRS.map((D,i)=>i).filter(i=>FD_STIPS[FD_DIRS[i].r]);
@@ -145,7 +160,7 @@ hookStep('endWeek','feuddir.js: the rival picks',{after(){try{fdAuto()}catch(e){
 /* the rival books the ending on a PPV (or once the feud has gone stale) when the two already meet on its card */
 hookStep('autoBook','feuddir.js: endings on the card',{after(c,card,brand,show){try{if(brand!=='ai'||ON()||!Array.isArray(card)||!show)return;
  card.forEach(sl=>{if(!sl||sl.k!=='match'||!sl.d||!sl.d.sides||sl.d.tour||SP_STIP[sl.d.type])return;const m=sl.d;
-  for(const p of pairs(m)){const d=fdOf(p);if(!d||!FD_STIPS[d.r]||side(m,d.a)===side(m,d.b))continue;if(!show.ppv&&!isStale(d.a,d.b))continue;m.stip=d.r;if(m.fin&&m.fin!=='clean'&&m.fin!=='upset')m.fin='clean';break}})}catch(e){console.warn('feud endings',e)}}});
+  for(const p of pairs(m)){const d=fdOf(p);if(!d||!isM(d.r)||side(m,d.a)===side(m,d.b))continue;if(!show.ppv&&!isStale(d.a,d.b))continue;m.stip=d.r;if(m.fin&&m.fin!=='clean'&&m.fin!=='upset')m.fin='clean';break}})}catch(e){console.warn('feud endings',e)}}});
 
 /* ---------- announcing it ---------- */
 /* the picker's next show: under the banner of a segment with both of them (or one of them, or the opener) */
@@ -161,7 +176,7 @@ function fdAnnounce(out){if(!out||!out.blocks||!S.fs)return;
   d.rv=AW();news(`📖 ${A.name} vs ${B.name}: ${line}`);if(bl.brand==='p'||ON())newsP(`🧭 Only you know how ${A.name} vs ${B.name} ends: ${E.i} ${E.n}.`,bl.brand)}}
 hookStep('airPair','feuddir.js: storylines',{after(c,out){try{fdAnnounce(out)}catch(e){console.warn('feud storylines',e)}}});
 window.fdEvOf=t=>(S&&S.fdEv||[]).find(e=>e.t===t)||null;
-window.fdEvHtml=e=>e.end?`<div class="twarc fdst pay"><div class="twak">💥 The blood feud is over</div><div class="twah">${esc(e.s)}</div><div class="twaw">How it ended: <span class="twag">${esc(e.e)}</span>. ${esc(e.x||'')}</div></div>`:`<div class="twarc fdst"><div class="twak">🩸 A blood feud is born</div><div class="twah">${esc(e.s)}</div><div class="twaw">How it ends is a secret.</div></div>`;
+window.fdEvHtml=e=>e.end?`<div class="twarc fdst pay"><div class="twak">💥 The blood feud is over</div><div class="twah">${esc(e.s)}</div><div class="twaw">How it ended: <span class="twag">${esc(e.e)}</span>. ${esc(e.x||'')}</div></div>`:`<div class="twarc fdst"><div class="twak">🩸 A blood feud is born</div><div class="twah">${esc(e.s)}</div></div>`;
 
 /* ---------- on screen ---------- */
 /* the feud sheet: the direction and its ending, or the button to pick one */
@@ -181,7 +196,7 @@ window.fdAttn=function(add,x){if(!S||!S.heat||!S.fs)return;
  for(const k in S.heat){const h=S.heat[k]||0;const [a,b]=k.split('|');const A=W(a),B=W(b);if(!A||!B||!(A.own==='p'||B.own==='p')||!S.fs[k])continue;const d=fdOf(k);
   if(!d&&h>=FD_ASK&&h<FD_AT&&!S.fs[k].dirNo){const cap=h>=FD_CAP-.5;
    add({id:'fd'+k,g:'office',i:'🧭',h:`Unleash the blood feud: ${A.name} vs ${B.name}`,d:`Pick what they're fighting over and how it ends.${cap?' It can\'t get any hotter until you do.':` It can't become a blood feud (🔥${FD_AT}) until you do.`}`,s:['w',cap?'Stuck below a blood feud':'Undecided'],a:['Unleash it',`fdUnleash('${a}','${b}')`,1],gate:false,who:[a,b],where:null})}
-  else if(d&&FD_STIPS[d.r]&&x&&x.against){const sg=x.against(d.a,d.b);if(!sg)continue;const on=stipKey(sg.d)===d.r;const n=STIPS[d.r].n;
+  else if(d&&isM(d.r)&&x&&x.against){const sg=x.against(d.a,d.b);if(!sg)continue;const on=stipKey(sg.d)===d.r;const n=STIPS[d.r].n;
    add({id:'fde'+k,g:'chance',i:STIPS[d.r].i,h:on?`${A.name} vs ${B.name} ends tonight in the ${n}`:`End ${A.name} vs ${B.name} tonight: make it the ${n}`,d:on?'A clean win or an upset settles the feud.':`They meet tonight, but only the ${n} ends their feud.`,s:[on?'ok':'w',on?'Booked':'Not the ending match'],a:on?null:['Open it',`tcSeg(${sg.i})`],gate:false,who:[a,b],where:null})}}};
 
 /* ---------- unleashing it: the simmer, the clash ---------- */
