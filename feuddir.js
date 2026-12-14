@@ -21,20 +21,24 @@ Object.assign(window,{FD_AT,FD_CAP,FD_ASK,FD_OFF});
 const FD_STIPS={
  bday:{n:'Birthday Brawl',i:'🎂',b:{sh:5,br:3},d:'Party hats, streamers and a sheet cake that won\'t survive the night.'},
  bake:{n:'Bake-Off Brawl',i:'🍌',b:{sh:4,br:3,te:1},d:'Two ovens, one ring and flour everywhere.'},
- play:{n:'Playground Rules',i:'🛝',b:{fl:4,sh:3,br:1},d:'Monkey bars, a slide and a sandbox. No grown-ups allowed.'},
+ play:{n:'Battle for Timmy\'s Soul',i:'🧒',b:{sh:5,br:2,te:1},d:'Timmy sits ringside with a juice box. Whoever wins raises him.'},
  band:{n:'Battle of the Bands',i:'🎸',b:{sh:6,br:2},d:'Amps on the apron and a drum kit waiting to be thrown.'},
  lumber:{n:'Flannel Lumberjack Match',i:'🐻',b:{pw:5,br:4},d:'Burly men in flannel around the ring throw anyone who leaves it back in.'},
  storm:{n:'Storm Chaser Match',i:'🌪️',b:{br:4,pw:3,sh:2},d:'Wind machines, rain from the rafters and a weather map behind the ring.'},
- prom:{n:'Prom Night Match',i:'👑',b:{sh:5,te:2,fl:1},d:'Tuxedos, a punch bowl and a crown for whoever is left standing.'},
+ prom:{n:'Prom Fight',i:'👑',b:{sh:5,te:2,fl:1},d:'Tuxedos, a punch bowl and a crown for whoever is left standing.'},
  scaff:{n:'Scaffold Match',i:'🪂',b:{fl:5,sh:3,pw:-1},d:'Twenty feet up on a scaffold. Send them off it to win.'},
  makeover:{n:'Home Makeover Match',i:'🛋️',b:{sh:4,br:4},d:'A living room built around the ring, and everything in it breaks.'},
- dance:{n:'Dance-Off Brawl',i:'🕺',b:{sh:6,fl:2},d:'A dance-off first, then a fight.'},
+ dance:{n:'Dance-Off',i:'🕺',b:{sh:6,fl:2},d:'A dance-off first, then a fight.'},
  spag:{n:'Spaghetti Mayhem',i:'🍝',b:{br:4,sh:4,fl:1},d:'A ring full of noodles and sauce. Nobody keeps their footing.'},
- brawl:{n:'Parking Lot Brawl',i:'👊',b:{br:7,pw:3,te:-2},d:'Out in the parking lot, between the cars.'}};
+ brawl:{n:'Parking Lot Brawl',i:'👊',b:{br:7,pw:3,te:-2},d:'Out in the parking lot, between the cars.'},
+ duel:{n:'The Duel',i:'🤠',b:{te:4,sh:4,br:1},d:'Back to back, ten paces, then all bets are off.'},
+ beat:{n:'Playground Beatdown',i:'🛝',b:{br:5,fl:3,sh:1},d:'Swings, a slide and one very suspicious teeter-totter.'},
+ delete:{n:'Fight for the Right of Deletion',i:'🗑️',b:{te:4,sh:3,br:2},d:'The listicle hangs above the ring. Whoever wins decides if it stays up.'}};
 Object.entries(FD_STIPS).forEach(([k,s])=>{STIPS[k]=Object.assign({g:'feud',fd:1,inj:1.3,f:6,c:10,hb:5},s);STIP_COST[k]=STIPS[k].c});
 FIN_NOPIN.add('scaff');FIN_NOTAP.add('scaff');
 
-/* the directions: {A} did it to {B}. r: how it ends (an FD_STIPS key, or 'turn' / 'off'); rn: that ending's name here */
+/* the directions: {A} did it to {B}. r: how it ends (an FD_STIPS key, or 'turn' / 'heel' / 'off'); rn: that ending's name here;
+   need(A,B): only offered when it holds. New ones go on the end: saves keep a direction by its index */
 const FD_DIRS=[
  {t:'{A} threw {B} a birthday bash, but forgot {B} is a Jehovah\'s Witness.',r:'bday'},
  {t:'{A} ate {B}\'s last slice of banana bread.',r:'bake'},
@@ -43,14 +47,16 @@ const FD_DIRS=[
  {t:'{A}\'s garage band covered {B}\'s song without asking.',r:'band'},
  {t:'{A} did a borderline insensitive portrayal of {B}\'s culture at a Halloween party.',r:'turn',rn:'Sensitivity training'},
  {t:'{A} called {B} a twink, but {B} identifies more as a bear.',r:'lumber'},
- {t:'{A}\'s shockingly accurate weather predictions on TikTok are making licensed meteorologist {B} look bad by comparison.',r:'storm'},
+ {t:'{A}\'s shockingly accurate weather predictions on TikTok are making licensed meteorologist {B} look bad by comparison.',r:'heel',need:(A,B)=>A.al==='f'||B.al==='f'},
  {t:'{A} and {B} went to the same high school, and {A} won\'t stop bringing up how badly {B} embarrassed {B:themself} at prom.',r:'prom'},
  {t:'{A} bought {B} skydiving lessons for {B:their} anniversary, knowing {B:they\'re} scared of heights.',r:'scaff'},
  {t:'Word got back to {B} that {A} called {B:their} interior design choices "cheugy" after a dinner party.',r:'makeover'},
  {t:'{A}\'s "mating dance" at the bar toward {B}\'s partner was a little much.',r:'dance'},
  {t:'{A} was really just feeling like kicking {B}\'s ass.',r:'brawl'},
  {t:'{A} slurped down the whole noodle when trying to Lady and the Tramp it with {B}.',r:'spag'},
- {t:'{A} shot {B} with a gun and isn\'t sorry about it.',r:'off',rn:'Ambulance match'}];
+ {t:'{A} shot {B} with a gun and isn\'t sorry about it.',r:'duel'},
+ {t:'{A} went so hard on the teeter-totter that it sent {B} off the chair, and {B} will not be convinced it was an accident.',r:'beat'},
+ {t:'{A} put {B} at the top of a rather unflattering Buzzfeed listicle.',r:'delete'}];
 window.FD_DIRS=FD_DIRS;window.FD_STIPS=FD_STIPS;
 /* a match the GM names for a write-in direction: its own STIPS entry (fdx_<pair>), at a set price, re-made from S.fs on load */
 const FD_OWN_C=20,FD_OWN_B={sh:3,br:3,pw:1,fl:1,te:1};window.FD_OWN_C=FD_OWN_C;
@@ -74,12 +80,13 @@ function fdLine(d){return d.i>=0&&FD_DIRS[d.i]?fill(FD_DIRS[d.i].t,d.a,d.b):Stri
 function fdEnd(d){const A=W(d.a),B=W(d.b);if(!A||!B)return {i:'',n:'',d:''};const r=d.r,D=d.i>=0?FD_DIRS[d.i]:null,nm=D&&D.rn,dec='clean or with an upset';
  if(isM(r)||/^fdx_/.test(r||'')){const n=d.sn||STIPS[r].n;return {i:STIPS[r]?STIPS[r].i:'✍️',n,d:`Only a ${n} ends it. Book ${A.name} vs ${B.name} in one (it opens up for these two only) and finish it ${dec}.`}}
  if(r==='turn'){const tw=w=>`${w.name} turns ${w.al==='f'?'heel':'face'}`;return {i:'🔄',n:nm||'The loser turns',d:`Book ${A.name} vs ${B.name}. Whoever loses ${dec} turns: if ${A.name} loses, ${tw(A)}; if ${B.name} loses, ${tw(B)}. Then it's over.`}}
+ if(r==='heel'){const tw=w=>w.al==='f'?`${w.name} turns heel`:`${w.name}, already a heel, just gets nastier`;return {i:'😈',n:nm||'Heel turn',d:`Book ${A.name} vs ${B.name}. Whoever loses ${dec} turns heel: if ${A.name} loses, ${tw(A)}; if ${B.name} loses, ${tw(B)}. Then it's over.`}}
  if(r==='off')return {i:'🚑',n:nm||'The loser is written off TV',d:`Book ${A.name} vs ${B.name}. Whoever loses ${dec} is written off TV for ${FD_OFF} weeks, and the feud is over.`};
  if(r==='title'){const th=titleHeld(d.a,d.b);return {i:'🏆',n:nm||'A title changes hands',d:th?`Book ${A.name} vs ${B.name} with the ${th.t.n} title on the line. If ${W(th.o).name} wins it ${dec}, the feud is over.`:`One of them has to win a title from the other, ${dec}. Neither holds one right now.`}}
  return {i:'',n:'',d:''}}
 /* the endings you can give a direction in your own words */
-function fdEndKeys(a,b){return Object.keys(FD_STIPS).concat(['turn','off'],titleHeld(a,b)?['title']:[])}
-window.fdOf=fdOf;window.fdLine=fdLine;window.fdEnd=fdEnd;
+function fdEndKeys(a,b){const A=W(a),B=W(b);return Object.keys(FD_STIPS).concat(['turn'],A&&B&&(A.al==='f'||B.al==='f')?['heel']:[],['off'],titleHeld(a,b)?['title']:[])}
+window.fdOf=fdOf;window.fdLine=fdLine;window.fdEnd=fdEnd;window.fdEndKeys=fdEndKeys;
 
 /* ---------- the rules ---------- */
 /* heat that would make it a blood feud stops just short of it until the feud has a direction */
@@ -90,7 +97,7 @@ window.fdCap=function(k,before,h,notes){if(h<FD_AT||before>=FD_AT||fdOf(k))retur
 /* does this match meet the ending? A decisive finish, the two on opposite sides, one of them winning, and the ending itself */
 function fdMet(d,m,fin,win,th){if(!m||!m.sides||m.nc||(m.ev&&m.ev.feudUnsettled)||(fin!=='clean'&&fin!=='upset'))return false;
  const sa=side(m,d.a),sb=side(m,d.b);if(sa<0||sb<0||sa===sb)return false;const wa=win.includes(d.a),wb=win.includes(d.b);if(wa===wb)return false;
- if(isM(d.r))return stipKey(m)===d.r;if(d.r==='turn'||d.r==='off')return true;
+ if(isM(d.r))return stipKey(m)===d.r;if(d.r==='turn'||d.r==='heel'||d.r==='off')return true;
  if(d.r==='title'){const t=m.title&&S.titles[m.title];if(!t)return false;return (th||t.holders).includes(wa?d.b:d.a)}
  return false}
 /* applyMatch's feud loop: 0 = no direction (the usual rules), 1 = it has one and this isn't the ending (heat only), 2 = the ending (fdSettle ends it) */
@@ -104,9 +111,10 @@ function fdSettle(m,ctx,notes,th){if(!m||!m.sides||!S.fs)return;const fin=m.nc?'
   const E=fdEnd(d),ppv=!!ctx.ppv,show=ctx.name||(ppv?'the PPV':'TV');
   [Wi,Lo].forEach(w=>w.mor=clamp(w.mor+(ppv?6:5),0,100));Wi.pop=clamp(Wi.pop+(ppv?2:1.5),1,100);
   let x='';
+  if(d.r==='heel'){if(Lo.al==='f'){if(typeof pTurn==='function')pTurn(Lo);else{Lo.al='h';Lo.turnW=AW()}x=` ${Lo.name} has turned heel.`}else x=` ${Lo.name} only gets nastier.`}
   if(d.r==='turn'){if(typeof pTurn==='function')pTurn(Lo);else{Lo.al=Lo.al==='f'?'h':'f';Lo.turnW=AW()}x=` ${Lo.name} has turned ${Lo.al==='f'?'face':'heel'}.`}
   if(d.r==='off'){Lo.inj=Math.max(Lo.inj||0,FD_OFF);Lo.away=true;x=` ${Lo.name} is written off TV for ${FD_OFF} weeks.`}
-  const n=`💥 Feud settled on ${show}: ${Wi.name} vs ${Lo.name}${isM(d.r)?` ended in the ${E.n}`:` — ${E.n.toLowerCase()}`}, and ${Wi.name} gets the last word.${x} The feud is over.`;
+  const n=`💥 Feud settled on ${show}: ${Wi.name} vs ${Lo.name}${isM(d.r)?` ended in ${/^The /.test(E.n)?E.n:'the '+E.n}`:` — ${E.n.toLowerCase()}`}, and ${Wi.name} gets the last word.${x} The feud is over.`;
   notes.push(n);news(n);fhLog(d.a,d.b,{n:`Settled on ${show}: ${E.n}`});
   /* the night it ends, the ending is no secret: it plays in its own box under this segment's banner */
   S.fdEv=(S.fdEv||[]).filter(e=>AW()-e.w<=1);S.fdEv.push({w:AW(),t:n,end:1,s:fdLine(d),e:`${E.i} ${E.n}`,x:`${Wi.name} gets the last word.${x}`});endFeud(k,`Settled on ${show} (${E.n}) — ${Wi.name} got the last word`,'💥')})}
@@ -119,7 +127,7 @@ hookStep('applyMatch','feuddir.js: endings',{before(c,m){c.th=m&&m.title&&S.titl
 /* ---------- picking one ---------- */
 /* directions another feud is using right now aren't offered again while enough others are left */
 function fdUsed(){const u=new Set();for(const k in (S.fs||{})){const d=S.fs[k]&&S.fs[k].dir;if(d&&d.i>=0)u.add(d.i)}return u}
-function fdOpts(k){const r=seeded(String(S.seed||0)+'|fd|'+k+'|'+AW());const u=fdUsed();let ix=FD_DIRS.map((_,i)=>i);if(ix.length-u.size>=FD_N)ix=ix.filter(i=>!u.has(i));for(let i=ix.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[ix[i],ix[j]]=[ix[j],ix[i]]}return ix.slice(0,FD_N)}
+function fdOpts(k){const r=seeded(String(S.seed||0)+'|fd|'+k+'|'+AW());const u=fdUsed();const [pa,pb]=String(k).split('|');let ix=FD_DIRS.map((_,i)=>i).filter(i=>!FD_DIRS[i].need||FD_DIRS[i].need(W(pa),W(pb)));if(ix.length-[...u].filter(i=>ix.includes(i)).length>=FD_N)ix=ix.filter(i=>!u.has(i));for(let i=ix.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[ix[i],ix[j]]=[ix[j],ix[i]]}return ix.slice(0,FD_N)}
 window.fdOpts=fdOpts;let FDV=null;
 window.fdOpen=function(a,b,sw){if(!S)return;const k=key(a,b);const f=S.fs&&S.fs[k];const A0=W(a),B0=W(b);if(!A0||!B0||!f||!heatOf(a,b))return toast('That feud is already over.');
  if(fdOf(k))return openFeud(a,b);
