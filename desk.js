@@ -493,9 +493,9 @@ function rsCols(){if(!desk())return;const sb=document.querySelector('#modal .sbo
  ['.winban','.rsum','.center'].forEach(q=>{const e=sb.querySelector(':scope>'+q);if(e)m.appendChild(e)})}
 if(typeof showResults==='function')hookStep('showResults','desk.js',{after(){try{rsCols()}catch(e){}}});
 /* Home (v694): a dashboard. The show's banner is one band — its name, city and venue, tonight's headliners, Book the show —
-   and the panels sit in three columns under it: what needs you (the line outside your office, the network mandate,
-   Backstage this week), the war (Brand war, the PPV's hype, the calendar), and the news (Last show, the Wire). Anything
-   else goes to the shortest column. */
+   and the panels sit in three columns under it: the standings and the Wire; what needs you (the line outside your office,
+   Contract countdown, Backstage this week); the PPV's hype and the calendar (with last week's show). Anything else goes
+   to the shortest column. */
 const HM='body:not(.tv) main.t-home:has(>.hcols)';
 const css7=`@media ${MQ}{
  ${HM}{columns:auto;max-width:1680px}
@@ -531,13 +531,13 @@ function homeCols(){if(!desk())return;const m=document.querySelector('main.t-hom
  const hero=m.querySelector(':scope>.showcard');if(!hero)return;hero.classList.add('hhero');
  const kids=[];for(let e=hero.nextElementSibling;e;e=e.nextElementSibling)if(getComputedStyle(e).display!=='none')kids.push(e);if(!kids.length)return;
  const W=document.createElement('div');W.className='hcols';const C=[0,1,2].map(i=>{const d=document.createElement('div');d.className='hc'+i;W.appendChild(d);return d});hero.after(W);
- const col=e=>e.matches('.bstrip,.chanth,.wkp')?0:e.matches('.hyps,.seascal')||e.querySelector(':scope>.tcwar')?1:e.matches('.tcdecks')||e.querySelector(':scope>.news')?2:-1;
- const ord=e=>e.matches('.bstrip')?-1:e.querySelector(':scope>.tcwar')?0:e.matches('.hyps')?1:e.matches('.seascal')?2:5;
+ const col=e=>e.querySelector(':scope>.tcwar,:scope>.warnames,:scope>.news')?0:e.matches('.bstrip,.conbar,.wkp')?1:e.matches('.hyps,.seascal,.tcdecks')?2:-1;
+ const ord=e=>e.matches('.bstrip')?-1:e.querySelector(':scope>.tcwar,:scope>.warnames')?0:e.querySelector(':scope>.news')?1:e.matches('.conbar,.hyps')?1:e.matches('.wkp,.seascal')?2:5;
  const rest=[];kids.forEach(e=>{const k=col(e);if(k<0)rest.push(e);else C[k].appendChild(e)});
  C.forEach(c=>[...c.children].sort((a,b)=>ord(a)-ord(b)).forEach(e=>c.appendChild(e)));
  rest.forEach(e=>{const h=C.map(c=>c.offsetHeight);C[h.indexOf(Math.min(...h))].appendChild(e)});
  /* evening out: while one column runs much longer, a panel that isn't a column's anchor moves to the shortest one */
- const fixed=e=>e.matches('.bstrip,.wkp,.tcdecks')||!!e.querySelector(':scope>.tcwar,:scope>.news');
+ const fixed=e=>e.matches('.bstrip,.conbar,.wkp,.seascal,.tcdecks')||!!e.querySelector(':scope>.tcwar,:scope>.warnames,:scope>.news');
  for(let n=0;n<3;n++){const h=C.map(c=>c.offsetHeight),hi=h.indexOf(Math.max(...h)),lo=h.indexOf(Math.min(...h));if(h[hi]-h[lo]<80)break;
   let best=null,bestMax=h[hi];[...C[hi].children].filter(e=>!fixed(e)).forEach(e=>{const eh=e.offsetHeight+12,nx=Math.max(h[hi]-eh,h[lo]+eh,...h.filter((_,i)=>i!==hi&&i!==lo));if(nx<bestMax){bestMax=nx;best=e}});
   if(!best)break;C[lo].appendChild(best)}}
@@ -616,11 +616,11 @@ hookStep('render','desktop calm',{after(){try{calm()}catch(e){console.error('des
 /* ---------- Home ---------- */
 const HC='body:not(.tv) main.t-home:has(>.hcols)';
 const css10=`@media ${MQ}{
- ${HC}>.hcols>.hc0{gap:0;background:#121215;box-shadow:inset 0 0 0 1px var(--line)}
- ${HC}>.hcols>.hc0>.dkhl{padding:14px 16px 10px;font:800 italic 18px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff}
- ${HC}>.hcols>.hc0>.card{background:none!important;box-shadow:none!important;border-top:1px solid var(--line)}
- ${HC}>.hcols>.hc0>.card.bstrip.hot{box-shadow:inset 3px 0 0 var(--red)!important}
- ${HC}>.hcols>.hc0>.card.warn{border-left:0;padding-top:12px;padding-bottom:12px;font-size:14px}
+ ${HC}>.hcols>.hc1{gap:0;background:#121215;box-shadow:inset 0 0 0 1px var(--line)}
+ ${HC}>.hcols>.hc1>.dkhl{padding:14px 16px 10px;font:800 italic 18px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff}
+ ${HC}>.hcols>.hc1>.card{background:none!important;box-shadow:none!important;border-top:1px solid var(--line)}
+ ${HC}>.hcols>.hc1>.card.bstrip.hot{box-shadow:inset 3px 0 0 var(--red)!important}
+ ${HC}>.hcols>.hc1>.card.warn{border-left:0;padding-top:12px;padding-bottom:12px;font-size:14px}
  ${HC} .wkp>.row.sb>.muted.tiny{display:none}
  ${HC}>.hcols>div>.hyps.dkj{margin-bottom:0!important;box-shadow:inset 1px 0 0 var(--line),inset -1px 0 0 var(--line),inset 0 1px 0 var(--line)}
  ${HC}>.hcols>div>.hyps.dkj+.seascal{margin-top:-12px!important;padding-top:4px;box-shadow:inset 1px 0 0 var(--line),inset -1px 0 0 var(--line),inset 0 -1px 0 var(--line)}
@@ -635,7 +635,7 @@ const css10=`@media ${MQ}{
 }`;
 const st10=document.createElement('style');st10.id='deskcss10';st10.textContent=css10;document.head.appendChild(st10);
 function homeCalm(){if(!desk())return;const m=document.querySelector('main.t-home');if(!m)return;const W=m.querySelector(':scope>.hcols');if(!W||W._dk)return;W._dk=1;
- const C0=W.querySelector('.hc0');
+ const C0=W.querySelector('.hc1');
  /* one list: what to do before you go live */
  const warn=W.querySelector('.card.warn');if(warn&&C0&&/vacant/i.test(warn.textContent))C0.appendChild(warn);
  if(C0&&C0.children.length){const h=document.createElement('div');h.className='dkhl';h.textContent='Before you go live';C0.prepend(h)}

@@ -857,15 +857,13 @@ function attnDown(){if(!S||S.phase!=='season'||typeof tab==='undefined'||tab!=='
  const rd=m.querySelector(':scope>.rord');if(!rd)return;let hd=rd.previousElementSibling;while(hd&&hd.matches('.bkacts'))hd=hd.previousElementSibling;
  const a=m.querySelector(':scope>.card.attn');if(a&&hd&&hd.parentElement===m){m.insertBefore(a,hd);const cw=[...m.querySelectorAll(':scope>.card.warn')].find(w=>/crown/i.test(w.textContent));if(cw)a.after(cw)}
  const ac=m.querySelector(':scope>.row.bkacts');if(ac&&rd.previousElementSibling!==ac)m.insertBefore(ac,rd)}
-/* Home (v280): tonight's headliners fanned out on the poster, and the hottest wrestlers as a row of cards */
+/* Home (v280): tonight's headliners fanned out on the poster */
 function homeDeco(){if(!on()||!S||S.phase!=='season'||typeof tab==='undefined'||tab!=='home')return;const m=document.querySelector('#app main');if(!m||m.querySelector('.tchome'))return;
  const pc=m.querySelector('.card.showcard:not(.compact)');if(!pc)return;const mine=ownList('p');
  let ids=[];try{const c=card();const mi=mainMi(c);const d=c[mi]&&c[mi].d;if(d&&d.sides)ids=d.sides.flat()}catch(e){}
  ids=ids.filter(id=>W_(id)).slice(0,3);if(ids.length<3)mine.filter(w=>!w.inj&&!ids.includes(w.id)).sort((a,b)=>b.pop-a.pop).slice(0,3-ids.length).forEach(w=>ids.push(w.id));
  if(ids.length){const f=document.createElement('div');f.className='tcfan tchome';f.innerHTML=ids.map(id=>tcCard(W_(id),{noWear:true,attr:`onclick="showW('${id}')"`})).join('');const b=pc.querySelector(':scope>.btn');if(b)b.before(f);else pc.appendChild(f)}
- const hot=mine.filter(w=>!w.inj&&(w.mom||0)>0).sort((a,b)=>(b.mom||0)-(a.mom||0)||b.pop-a.pop).slice(0,8);
- if(hot.length>=3){const c=document.createElement('div');c.className='card tchome';c.innerHTML=`<div class="h small">Hottest right now</div><div class="tcrow">${hot.map(w=>tcCard(w,{tab:`▲ ${w.mom}`,tabc:'hot',noWear:true,attr:`onclick="showW('${w.id}')"`})).join('')}</div>`;
-  const cal=m.querySelector('.seascal')||pc;cal.after(c)}}
+}
 
 /* ---------------- menus as cards (v284): Home's tiles become decks, the brand war a face-off, saved games show cards ---------------- */
 const tcIni=n=>String(n||'').split(/\s+/).filter(Boolean).map(x=>x[0]).join('').slice(0,2).toUpperCase();

@@ -26,11 +26,11 @@ function calWeekNotes(w){const n=[];
 /* your wrestlers whose last week under contract falls in week w (this season) */
 function calCons(w){return (typeof ownList==='function'?ownList('p'):[]).filter(x=>x.con>0&&S.week+x.con-1===w)}
 const calKind=w=>PPVS[w]?(SUPER(w)?'sup':'ppv'):SPECIALS[w]?'spc':'tv';
-/* the Home strip */
-function calStrip(){if(!S||S.phase!=='season')return '';let cells='';
+/* the Home strip; last: last week's result (Home), a row that opens the results */
+function calStrip(last){if(!S||S.phase!=='season')return '';let cells='';
  for(let w=1;w<=SEASON;w++){const k=calKind(w);const cls=`cw ${k}${w<S.week?' past':''}${w===S.week?' now':''}`;cells+=`<i class="${cls}" title="Week ${w}${PPVS[w]?' · '+PPVS[w]:SPECIALS[w]?' · '+SPECIALS[w]:''}"></i>`}
  const left=SEASON-S.week;
- return `<div class="card seascal" onclick="openCal()" role="button" aria-label="Open the season calendar"><div class="row sb"><span class="h small" style="margin:0">📅 Season calendar</span><span class="muted tiny">${left?`${left} week${left>1?'s':''} to go`:'Last week'} ▸</span></div><div class="calstrip">${cells}</div></div>`}
+ return `<div class="card seascal" onclick="openCal()" role="button" aria-label="Open the season calendar"><div class="row sb"><span class="h small" style="margin:0">📅 Season calendar</span><span class="muted tiny">${left?`${left} week${left>1?'s':''} to go`:'Last week'} ▸</span></div><div class="calstrip">${cells}</div>${last?`<button class="callast" onclick="event.stopPropagation();showResults()"><span class="h small" style="margin:0">Last week</span><span>${last} ›</span></button>`:''}</div>`}
 /* the full calendar */
 function openCal(){if(!S||!S.w)return;const names=showNames();const out=[],pastOut=[];let lastBlock=-1;
  /* v201: weeks already played fold into one line; quiet weeks are slim rows */
@@ -49,6 +49,7 @@ function openCal(){if(!S||!S.w)return;const names=showNames();const out=[],pastO
  setTimeout(()=>{const el=document.querySelector('#modal .calrow.now');if(el&&el.scrollIntoView)el.scrollIntoView({block:'center'})},60)}
 /* styles */
 (function(){const css=`.seascal{cursor:pointer}
+.seascal .callast{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin-top:10px;padding:8px 0 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .calstrip{display:flex;gap:2px;align-items:flex-end;height:22px;margin-top:8px}
 .calstrip.big{height:28px;margin:0 0 10px}
 .calstrip .cw{flex:1;height:45%;background:#3a3c44;border-radius:2px;min-width:0}
