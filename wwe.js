@@ -356,6 +356,9 @@ function ppvFit(c){if(!Array.isArray(c))return null;const tpl=emptyCard(true);co
  /* v558: a card still holding the two old Rumbles is re-dealt with the single one */
  const two=need.includes('rr')&&has.has('rrw');
  if(!two&&sig(c)===sig(tpl)&&need.every(k=>has.has(k)))return null;
+ /* v767: a PPV card dealt before the optional promos only gains the empty promo slots — its matches stay in their running order */
+ {const np=a=>a.filter(x=>x&&x.k!=='promo');if(!two&&need.every(k=>has.has(k))&&sig(np(c))===sig(np(tpl))){const mq=np(c).filter(x=>x.k==='match'),xq=np(c).filter(x=>x.k==='xo'),pq=c.filter(x=>x&&x.k==='promo'&&x.d);
+  return {c:tpl.map(x=>x.k==='match'?mq.shift():x.k==='xo'?xq.shift():Object.assign({},x,{d:(pq.shift()||{}).d||null})),drop:pq.length,sp:0,quiet:1}}}
  const slots=tpl.map((x,i)=>x.k==='match'?i:-1).filter(i=>i>=0);
  const spOld=c.filter(x=>x&&x.k==='match'&&x.d&&x.d.sp&&need.includes(x.d.sp)&&!(two&&x.d.sp==='rr')).map(x=>x.d);
  const reg=c.filter(x=>x&&x.k==='match'&&x.d&&!x.d.sp);const last=reg[reg.length-1];
@@ -373,7 +376,8 @@ function ppvFit(c){if(!Array.isArray(c))return null;const tpl=emptyCard(true);co
  /* your old main event stays the main event when there's no men's match to close the show */
  const free=slots.filter(i=>!out[i].d);keep.forEach((m,j)=>{if(free[j]!=null)out[free[j]].d=m});
  const xo=c.filter(x=>x&&x.k==='xo'&&x.d);const ox=out.filter(x=>x.k==='xo');xo.forEach((x,j)=>{if(ox[j])ox[j].d=x.d});
- const drop=reg.length-keep.length+Math.max(0,xo.length-ox.length);
+ const pr=c.filter(x=>x&&x.k==='promo'&&x.d);const op=out.filter(x=>x.k==='promo');pr.forEach((x,j)=>{if(op[j])op[j].d=x.d});
+ const drop=reg.length-keep.length+Math.max(0,xo.length-ox.length)+Math.max(0,pr.length-op.length);
  return {c:out,drop,sp:sp.length}}
 function ppvMigrate(){if(!S||S.phase!=='season'||!S.card)return;
  /* promises made for a PPV under its old name show the new one */
@@ -383,5 +387,5 @@ function ppvMigrate(){if(!S||S.phase!=='season'||!S.card)return;
   /* (a roster too thin for a Rumble re-deals to the same card every time — only act on a real change) */
   if(r&&JSON.stringify(r.c)!==JSON.stringify(S.card.p)){S.card.p=r.c;
    const sh=PPVS[S.week];const what=r.sp?(S.week===RR_WEEK?'the Royal Rumble is':S.week===MITB_WEEK?'the Money in the Bank ladder matches are':'it\'s')+' on the card now':'the card has been reset to the new layout';
-   setTimeout(()=>toast(`This week is ${sh} on the new calendar — ${what}${r.drop?`. ${r.drop} booked match${r.drop>1?'es':''} came off to make room`:''}.`),1200)}}
+   if(!r.quiet)setTimeout(()=>toast(`This week is ${sh} on the new calendar — ${what}${r.drop?`. ${r.drop} booked match${r.drop>1?'es':''} came off to make room`:''}.`),1200)}}
  if(!ON()&&S.card.ai&&(S.card.ai.some(sl=>sl&&sl.d&&sl.d.sp==='rrw')||spKeysFor(S.week).some(k=>!S.card.ai.some(sl=>sl&&sl.d&&sl.d.sp===k))))try{const a=autoBook('ai',curShow(),null);if(a.some(sl=>sl&&sl.d&&sl.d.sp))S.card.ai=a}catch(e){console.warn(e)}}

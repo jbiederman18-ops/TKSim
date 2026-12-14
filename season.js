@@ -337,7 +337,7 @@ function suggestCardEngaged(){const sh=curShow();const c=JSON.parse(JSON.stringi
   const keep=ms.slice().sort((a,b)=>sc.get(b)-sc.get(a)).slice(0,empty.length).sort((a,b)=>sc.get(a)-sc.get(b));
   const order=keep.length>=3?[keep[keep.length-2]].concat(keep.slice(0,-2),[keep[keep.length-1]]):keep;ms.splice(0,ms.length,...order)}}
  c.forEach(sl=>{if(sl.d)return;if(sl.k==='match'){if(sl.opt)return;const x=ms.shift();if(x)sl.d=x.d}
-  else if(sl.k==='promo'){let x=ps.shift();while(x&&(exP.has(x.d.a)||x.d.b&&exP.has(x.d.b)))x=ps.shift();const p=x?x.d:autoPromo('p',exP);if(p){delete p.res;p.played=false;sl.d=p;exP.add(p.a);if(p.b)exP.add(p.b)}}
+  else if(sl.k==='promo'){if(sl.opt&&sh.ppv)return;let x=ps.shift();while(x&&(exP.has(x.d.a)||x.d.b&&exP.has(x.d.b)))x=ps.shift();const p=x?x.d:autoPromo('p',exP);if(p){delete p.res;p.played=false;sl.d=p;exP.add(p.a);if(p.b)exP.add(p.b)}}
   else if(sl.k==='xo'){const x=xoAuto('p',used,1)[0];if(x)sl.d=x}});
  /* put the strongest match last and a strong one first */
  return c}
