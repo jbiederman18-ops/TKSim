@@ -5,7 +5,7 @@
 // v762: the week's reveal plays straight through on each GM's screen, on their own time (nobody waits for another GM);
 // the test checks that every screen's reveal moves on its own and plays to the end. GOTIT=1: GMs dismiss "Card locked in"
 // (by default they leave it up — the reveal must open over it). LATE=B: that GM closes the reveal part-way; Home must offer
-// Watch the reveal, which opens it again.
+// Watch the reveal, which opens it again. FAST=1: every GM taps Faster in week 1 (it stays on, so week 2 plays fast).
 module.exports = async ({ P, st, log, sleep, stats }) => {
   const names = Object.keys(P), WEEKS = +(process.env.WEEKS || 3);
   let bad = 0; const fail = (...a) => { bad++; log('!!', ...a) };
@@ -54,6 +54,10 @@ module.exports = async ({ P, st, log, sleep, stats }) => {
     if (seats.length !== names.length) fail('reveal order has', seats.length, 'shows');
     const view = pg => pg.evaluate(() => ({ on: !!document.querySelector('#srv.lgrv'), done: !!(SRV && SRV.done), btns: !!document.querySelector('#tw-foot .sr-btns'), i: SRV ? SRV.i : -1, skip: !(document.getElementById('sr-ctl') || {}).hidden, bar: (document.querySelector('.mpbar') || {}).textContent || '' }));
     { const vs = await Promise.all(names.map(k => view(P[k]))); if (vs.some(v => !v.skip)) fail('Skip is not offered on every screen');
+      if (!(await Promise.all(names.map(k => P[k].evaluate(() => !!document.getElementById('lg-fast'))))).every(Boolean)) fail('Faster is not offered on every screen');
+      // FAST=1: every GM taps Faster; the reveal's pace must quicken
+      if (process.env.FAST && w === 0) for (const k of names) { const r = await P[k].evaluate(() => { const a = SRV.sp; document.getElementById('lg-fast').click(); return [a, SRV.sp, !!document.querySelector('#lg-fast.on')] });
+        log('   ', gmName[k], 'Faster: pace', r[0], '→', r[1]); if (!(r[1] < r[0]) || !r[2]) fail('Faster did not speed up', gmName[k]) }
       await sleep(6000); const vs2 = await Promise.all(names.map(k => view(P[k])));
       log('  segments after 6s:', names.map((k, i) => `${gmName[k]} ${vs[i].i}→${vs2[i].i}`).join(', '));
       if (vs2.some((v, i) => !v.done && v.i <= vs[i].i)) fail('a reveal is not moving on its own') }

@@ -264,13 +264,20 @@ function lgRvOn(){return !!(LGR&&srOn()&&SRV&&SRV.lg===LGR)}
 function lgReveal(){const L=S&&S.last,pr=L&&Array.isArray(L.pairs)&&L.pairs.length===1?L.pairs[0]:null;const rv=lgRv();
  if(!pr||!rv||!lgTwOk(pr))return showResults();
  const {o,nm}=lgTwPair(L,pr);const R=LGR={k:rv.k,pr};
- openModal(srStageHtml(o,nm,'lg'));SRV.lg=R;
+ openModal(srStageHtml(o,nm,'lg'));SRV.lg=R;R.sp0=SRV.sp;lgRvSpeed();
+ {const bt=document.querySelector('#sr-ctl .sr-bt');if(bt)bt.insertAdjacentHTML('afterbegin',lgRvFastBtn())}
  try{if(typeof pxApply==='function')pxApply(o)}catch(e){console.warn('ppv theme',e)}
  lgRvRun(R);return true}
 function lgRvLive(){return typeof lgRvOn==='function'&&lgRvOn()}
 function lgRvBare(){return !!(lgRvLive()&&!(PS||ME||LQ||ED||PE||CE||PK||CF||QP))}
+/* Faster: an optional quicker pace for the whole reveal, kept on this device until it's turned off */
+const LGRV_FAST=.55,LGRV_FAST_KEY='tksim_lgfast';
+function lgRvFast(){try{return localStorage.getItem(LGRV_FAST_KEY)==='1'}catch(e){return false}}
+function lgRvSpeed(){const R=LGR;if(R&&SRV&&SRV.lg===R)SRV.sp=(R.sp0||1)*(lgRvFast()?LGRV_FAST:1)}
+function lgRvFastBtn(){const on=lgRvFast();return `<button class="mini lgfast${on?' on':''}" id="lg-fast" aria-pressed="${on}" onclick="event.stopPropagation();lgRvFastT()">${on?'Faster ✓':'Faster ⏩'}</button>`}
+function lgRvFastT(){try{localStorage.setItem(LGRV_FAST_KEY,lgRvFast()?'0':'1')}catch(e){}lgRvSpeed();const b=document.getElementById('lg-fast');if(b)b.outerHTML=lgRvFastBtn()}
 /* the reveal plays itself, segment after segment, at the stage's own pace (Skip jumps to the end) */
-async function lgRvRun(R){const live=()=>LGR===R&&lgRvOn(),wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function lgRvRun(R){const live=()=>LGR===R&&lgRvOn(),wait=ms=>new Promise(r=>setTimeout(r,ms*(lgRvFast()?LGRV_FAST:1)));
  await wait(900);
  while(live()&&!SRV.done){const rd=SRV.rounds[SRV.i];if(!rd)break;
   if(rd.main)await wait(900);if(!live())return;
@@ -286,6 +293,7 @@ function lgRvBar(){if(!lgRv()||lgRvOn()||lgRvWatched())return '';
  return `<div class="mpbar on">🎬 <span><b>Week ${S.last.week} results are in!</b> · <a href="#" onclick="lgReveal();return false" style="color:var(--gold2)">Watch the reveal</a></span></div>`}
 (function(){const c=document.createElement('style');c.textContent=`
 .srv.lgrv{cursor:default}
+#srv.lgrv .lgfast.on{background:var(--gold2,#f5cf68);color:#141414}
 `;document.head.appendChild(c)})();
 
 /* open the join form (or the league itself) from a ?join=CODE link */
