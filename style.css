@@ -1333,38 +1333,46 @@ html.lk-hy .fdopt select{width:100%;padding:10px;background:#16171c;color:#fff;b
 html.lk-hy .fdopt input{width:100%}
 /* v759: unleashing a blood feud — the simmer (Your feuds, Home, the feud sheet) and the card clash. The red glow here is
    deliberate, like the crowd lights: it's the one thing on screen that should look like it's about to boil over. */
-@keyframes fdSimmer{0%,100%{box-shadow:inset 0 0 0 1px #c2361a,0 0 10px 1px rgba(220,40,20,.35),inset 0 0 18px rgba(255,70,20,.10)}50%{box-shadow:inset 0 0 0 1px #ff5a2a,0 0 24px 5px rgba(255,70,20,.6),inset 0 0 28px rgba(255,90,30,.24)}}
-@keyframes fdShake{0%,84%,100%{transform:none}86%{transform:translate(-2px,1px) rotate(-.4deg)}88%{transform:translate(2px,-1px) rotate(.4deg)}90%{transform:translate(-2px,0)}92%{transform:translate(2px,1px) rotate(.3deg)}94%{transform:translate(-1px,-1px)}96%{transform:translate(1px,0)}}
-@keyframes fdEmber{0%{background-position:0 100%}100%{background-position:0 0}}
-html.lk-hy .fdsim,html.lk-hy .card.fdsim{clip-path:none!important;overflow:visible;animation:fdSimmer 2.4s ease-in-out infinite,fdShake 3.2s linear infinite!important;background-image:linear-gradient(0deg,rgba(150,20,10,.28),rgba(150,20,10,0) 60%)}
+/* the glow sits on its own layer and only its opacity moves (no repaints); the tremble is a few small, eased sways */
+@keyframes fdSimmer{0%,100%{opacity:.45}50%{opacity:1}}
+@keyframes fdTremble{0%,78%,100%{transform:translate3d(0,0,0)}81%{transform:translate3d(-1.5px,0,0)}84%{transform:translate3d(1.5px,0,0)}87%{transform:translate3d(-1px,0,0)}90%{transform:translate3d(1px,0,0)}93%{transform:translate3d(-.5px,0,0)}96%{transform:translate3d(.5px,0,0)}}
+html.lk-hy .fdsim,html.lk-hy .card.fdsim{position:relative;clip-path:none!important;overflow:visible;box-shadow:inset 0 0 0 1px #e2401c;animation:fdTremble 4s ease-in-out infinite!important;will-change:transform;background-image:linear-gradient(0deg,rgba(150,20,10,.28),rgba(150,20,10,0) 60%)}
+html.lk-hy .fdsim::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px #ff6a35,0 0 22px 4px rgba(255,70,20,.55),inset 0 0 26px rgba(255,90,30,.22);animation:fdSimmer 2.6s ease-in-out infinite;will-change:opacity}
 html.lk-hy .fdunl{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0 2px;padding:10px 12px;background:linear-gradient(90deg,#3a0c08,#1c0a0a 70%);border:1px solid #e2401c;color:#fff;text-align:left;cursor:pointer;font:inherit}
 html.lk-hy .fdunl .fdunk{font:900 italic 13px/1.1 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#ff6a3d;flex:0 0 auto}
 html.lk-hy .fdunl .fdunn{flex:1;font-weight:700;font-size:14px}html.lk-hy .fdunl .fdunn i{color:var(--mut);font-weight:400}
 html.lk-hy .fdunl .fdunh{font:800 14px 'BC',sans-serif;color:#ff8a4c}
 html.lk-hy .fdunl.big{flex-wrap:wrap;padding:14px}html.lk-hy .fdunl.big .fdunk{flex-basis:100%;font-size:18px}html.lk-hy .fdunl.big .fdunn{font-size:16px}
 html.lk-hy .fdhome{padding:4px 12px 12px}html.lk-hy .fdhome .fdunl{border:0;background:none;padding:10px 0 0}html.lk-hy .fdhome .fdunl+.fdunl{border-top:1px solid rgba(226,64,28,.4)}
-.fdclash{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(circle at 50% 45%,#4a0d08 0,#140405 55%,#050203 100%);overflow:hidden;cursor:pointer}
-.fdclash .fdcl-emb{position:absolute;inset:0;background:repeating-radial-gradient(circle at 50% 120%,rgba(255,80,20,.10) 0 2px,transparent 2px 14px);background-size:100% 200%;animation:fdEmber 4s linear infinite;opacity:.7;pointer-events:none}
-.fdclash .fdcl-cards{position:relative;display:flex;align-items:center;justify-content:center;height:min(52vh,300px);width:100%}
-.fdclash .fdcl-c{position:relative;width:min(38vw,170px);z-index:2}.fdclash .fdcl-c .tkc{width:100%;margin:0}
-.fdclash .fdcl-c.l{animation:fdInL .78s cubic-bezier(.55,0,.9,.4) both}.fdclash .fdcl-c.r{animation:fdInR .78s cubic-bezier(.55,0,.9,.4) both}
-@keyframes fdInL{0%{transform:translateX(-80vw) rotate(-24deg)}100%{transform:translateX(12px) rotate(-7deg)}}
-@keyframes fdInR{0%{transform:translateX(80vw) rotate(24deg)}100%{transform:translateX(-12px) rotate(7deg)}}
-.fdclash.hit .fdcl-c.l{animation:fdRecL .9s ease-out both}.fdclash.hit .fdcl-c.r{animation:fdRecR .9s ease-out both}
-@keyframes fdRecL{0%{transform:translateX(12px) rotate(-7deg)}25%{transform:translateX(-14px) rotate(-11deg)}100%{transform:translateX(-4px) rotate(-8deg)}}
-@keyframes fdRecR{0%{transform:translateX(-12px) rotate(7deg)}25%{transform:translateX(14px) rotate(11deg)}100%{transform:translateX(4px) rotate(8deg)}}
-.fdclash .fdcl-x{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px;border-radius:50%;z-index:3;opacity:0;background:radial-gradient(circle,#fff 0,#ffd27a 30%,#ff4a1c 60%,transparent 72%)}
-.fdclash.hit .fdcl-x{animation:fdBurst .7s ease-out both}
-@keyframes fdBurst{0%{opacity:1;transform:scale(1)}40%{opacity:1;transform:scale(22)}100%{opacity:0;transform:scale(34)}}
-.fdclash.hit{animation:fdQuake .5s linear both}
-@keyframes fdQuake{0%,100%{transform:none}15%{transform:translate(-9px,5px)}30%{transform:translate(8px,-6px)}45%{transform:translate(-6px,-3px)}60%{transform:translate(5px,4px)}80%{transform:translate(-2px,1px)}}
-.fdclash .fdcl-t{text-align:center;color:#fff;z-index:4;opacity:0;transform:scale(1.6);padding:0 18px}
-.fdclash.hit .fdcl-t{animation:fdStamp .45s .25s cubic-bezier(.2,1.4,.5,1) both}
-@keyframes fdStamp{to{opacity:1;transform:none}}
+/* the clash is one timeline: each card flies in, hits at 0.7s, recoils and settles in a single animation; the impact flash,
+   the shake and the title hang off that same clock by their delays. Tapping (.done) jumps everything to its end. */
+.fdclash{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(circle at 50% 45%,#4a0d08 0,#140405 55%,#050203 100%);overflow:hidden;cursor:pointer;animation:fdFadeIn .25s ease-out both}
+@keyframes fdFadeIn{from{opacity:0}to{opacity:1}}
+.fdclash .fdcl-emb{position:absolute;left:0;right:0;top:0;height:200%;background:repeating-radial-gradient(circle at 50% 100%,rgba(255,80,20,.10) 0 2px,transparent 2px 14px);opacity:.7;pointer-events:none;animation:fdRise 8s linear infinite;will-change:transform}
+@keyframes fdRise{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-50%,0)}}
+.fdclash .fdcl-cards{position:relative;display:flex;align-items:center;justify-content:center;height:min(52vh,300px);width:100%;animation:fdQuake .55s .7s both}
+.fdclash .fdcl-c{position:relative;width:min(38vw,170px);z-index:2;will-change:transform}.fdclash .fdcl-c .tkc{width:100%;margin:0}
+.fdclash .fdcl-c.l{animation:fdClashL 1.5s both}.fdclash .fdcl-c.r{animation:fdClashR 1.5s both}
+@keyframes fdClashL{0%{transform:translate3d(-80vw,0,0) rotate(-22deg);animation-timing-function:cubic-bezier(.5,0,.85,.35)}
+ 47%{transform:translate3d(14px,0,0) rotate(-6deg);animation-timing-function:cubic-bezier(.15,.7,.35,1)}
+ 66%{transform:translate3d(-16px,-4px,0) rotate(-11deg);animation-timing-function:cubic-bezier(.45,0,.35,1)}
+ 100%{transform:translate3d(-4px,0,0) rotate(-8deg)}}
+@keyframes fdClashR{0%{transform:translate3d(80vw,0,0) rotate(22deg);animation-timing-function:cubic-bezier(.5,0,.85,.35)}
+ 47%{transform:translate3d(-14px,0,0) rotate(6deg);animation-timing-function:cubic-bezier(.15,.7,.35,1)}
+ 66%{transform:translate3d(16px,-4px,0) rotate(11deg);animation-timing-function:cubic-bezier(.45,0,.35,1)}
+ 100%{transform:translate3d(4px,0,0) rotate(8deg)}}
+@keyframes fdQuake{0%{transform:translate3d(0,0,0)}12%{transform:translate3d(-7px,3px,0)}28%{transform:translate3d(6px,-3px,0)}46%{transform:translate3d(-4px,2px,0)}66%{transform:translate3d(2px,-1px,0)}84%{transform:translate3d(-1px,0,0)}100%{transform:translate3d(0,0,0)}}
+.fdclash .fdcl-x{position:absolute;left:50%;top:50%;width:640px;height:640px;margin:-320px;z-index:3;pointer-events:none;opacity:0;background:radial-gradient(circle,rgba(255,255,255,.95) 0,rgba(255,210,122,.8) 12%,rgba(255,74,28,.55) 30%,rgba(255,74,28,0) 60%);animation:fdBurst .8s .69s cubic-bezier(.2,.8,.3,1) both;will-change:transform,opacity}
+@keyframes fdBurst{0%{opacity:0;transform:scale(.08)}12%{opacity:1}100%{opacity:0;transform:scale(1.15)}}
+.fdclash .fdcl-t{text-align:center;color:#fff;z-index:4;padding:0 18px;animation:fdStamp .5s 1s cubic-bezier(.2,1.25,.45,1) both;will-change:transform,opacity}
+@keyframes fdStamp{from{opacity:0;transform:scale(1.5)}to{opacity:1;transform:scale(1)}}
 .fdclash .fdcl-t small{display:block;font:800 italic 14px 'BC',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#ff7a45}
 .fdclash .fdcl-t b{display:block;font:900 italic clamp(30px,9vw,54px)/1 'BC',sans-serif;text-transform:uppercase;letter-spacing:.02em;text-shadow:0 0 18px rgba(255,60,20,.7)}
 .fdclash .fdcl-t em{display:block;font:700 italic 14px 'BC',sans-serif;color:var(--mut);margin:4px 0;text-transform:uppercase}
-.fdclash .fdcl-go{z-index:4;opacity:0;display:flex;flex-direction:column;gap:8px;width:min(80vw,320px)}.fdclash .fdcl-go .btn{width:100%;margin:0;padding:12px 20px}.fdclash.hit .fdcl-go{animation:fdStamp .4s 1s ease-out both;transform:none}
-.fdclash.out{opacity:0;transition:opacity .25s}
-.fdclash.still *,.fdclash.still{animation:none!important;opacity:1!important}.fdclash.still .fdcl-x{display:none}
-@media (prefers-reduced-motion:reduce){html.lk-hy .fdsim,html.lk-hy .card.fdsim{animation:fdSimmer 2.4s ease-in-out infinite!important}}
+.fdclash .fdcl-go{z-index:4;display:flex;flex-direction:column;gap:8px;width:min(80vw,320px);animation:fdUp .45s 1.55s ease-out both}.fdclash .fdcl-go .btn{width:100%;margin:0;padding:12px 20px}
+@keyframes fdUp{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+.fdclash.done .fdcl-c,.fdclash.done .fdcl-cards,.fdclash.done .fdcl-x,.fdclash.done .fdcl-t,.fdclash.done .fdcl-go{animation-delay:-9s!important}
+.fdclash.out{opacity:0;transition:opacity .25s ease-out}
+.fdclash.still,.fdclash.still *{animation:none!important}.fdclash.still .fdcl-x{display:none}
+.fdclash.still .fdcl-c.l{transform:translate3d(-4px,0,0) rotate(-8deg)}.fdclash.still .fdcl-c.r{transform:translate3d(4px,0,0) rotate(8deg)}
+@media (prefers-reduced-motion:reduce){html.lk-hy .fdsim,html.lk-hy .card.fdsim{animation:none!important}}

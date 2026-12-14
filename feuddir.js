@@ -220,9 +220,9 @@ window.fdUnleash=function(a,b){const A=W(a),B=W(b);if(!A||!B)return;FD_SEEN=Date
  el.innerHTML=`<div class="fdcl-emb"></div><div class="fdcl-cards"><div class="fdcl-c l">${cardOf(A)}</div><div class="fdcl-x"></div><div class="fdcl-c r">${cardOf(B)}</div></div>
  <div class="fdcl-t"><small>Unleash the blood feud between</small><b>${esc(A.name)}</b><em>and</em><b>${esc(B.name)}</b></div>
  <div class="fdcl-go"><button class="btn" onclick="event.stopPropagation();fdClashGo()">Set their direction ▸</button><button class="btn ghost" onclick="event.stopPropagation();fdNo('${a}','${b}')">No thanks</button></div>`;
- el.onclick=()=>el.classList.add('hit');el.dataset.a=a;el.dataset.b=b;document.body.appendChild(el);
- if(window.SFX&&SFX.play&&!red){SFX.play('overtop');setTimeout(()=>{if(document.getElementById('fdclash'))SFX.play('door')},900)}
- setTimeout(()=>el.classList.add('hit'),red?0:780)};
+ el.onclick=()=>el.classList.add('done');el.dataset.a=a;el.dataset.b=b;document.body.appendChild(el);
+ /* the impact sound lands with the cards (0.7s into the clash) */
+ if(window.SFX&&SFX.play&&!red){SFX.play('overtop');setTimeout(()=>{const c=document.getElementById('fdclash');if(c&&!c.classList.contains('done'))SFX.play('door')},700)}};
 window.fdClashGo=function(){const el=document.getElementById('fdclash');if(!el)return;
  const a=el.dataset.a,b=el.dataset.b;el.classList.add('out');setTimeout(()=>el.remove(),250);fdOpen(a,b)};
 })();
