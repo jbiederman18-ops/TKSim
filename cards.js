@@ -222,11 +222,11 @@ function commit(i,m){const sl=card()[i];const ppv=ppvNow();
   if(m.sides.every(s=>s.length)){if(m.title&&!eligibleTitles(m).includes(m.title))m.title='';sl.d=m;delete TC.dr[i]}else{TC.dr[i]=m;sl.d=null}save();return}
  if(sl.k==='match'&&m.type==='open'){const a=(m.sides[0]||[]).filter(Boolean)[0]||'';m.sides=[a?[a]:[],['']];m.winner=0;m.fin='clean';delete m.ri;delete m.ev;m.open=m.open||{};
   const I=W_(a);if(I){if(m.open.for!==I.id){let h=null;try{h=ocHope(I,'p',card().map((x,j)=>j===i?null:x))}catch(e){}m.open.for=I.id;m.open.hope=h?h.id:null}
-   if(m.title&&!eligibleTitles(m).includes(m.title))m.title='';if(!stipOk(m.stip||'std','open',ppv))m.stip='std';sl.d=m;delete TC.dr[i]}else{m.sides=[[],['']];TC.dr[i]=m;sl.d=null}save();return}
+   if(m.title&&!eligibleTitles(m).includes(m.title))m.title='';if(!stipOk(m.stip||'std','open',ppv,m))m.stip='std';sl.d=m;delete TC.dr[i]}else{m.sides=[[],['']];TC.dr[i]=m;sl.d=null}save();return}
  if(sl.k==='promo'){if(promoOk(m)){sl.d={type:m.type,a:m.a,b:m.b||null};delete TC.dr[i]}else{TC.dr[i]=m;if(sl.d)sl.d=null}save();return}
  m.sides=m.sides.map(s=>s.filter(Boolean));if(m.sides.length>2)m.sides=m.sides.filter(s=>s.length);while(m.sides.length<2)m.sides.push([]);
  const ty=typeFor(m.sides);
- if(ty){m.type=ty;if(!stipOk(m.stip||'std',ty,ppv))m.stip='std';if(m.winner==null||m.winner>=m.sides.length)m.winner=0;
+ if(ty){m.type=ty;if(!stipOk(m.stip||'std',ty,ppv,m))m.stip='std';if(m.winner==null||m.winner>=m.sides.length)m.winner=0;
   if(m.title&&!eligibleTitles(m).includes(m.title))m.title='';
   if(m.ri){const all=m.sides.flat();if(!all.includes(m.ri.t)||all.includes(m.ri.x))delete m.ri}
   if(m.pin&&!pinCands(m).includes(m.pin))delete m.pin;delete m.ev;
@@ -287,9 +287,9 @@ function extras(i,kind){const sl=card()[i];const m=cur(i);const out=[];const ppv
  if(!sl.d)return out;const d=sl.d;
  /* v323: titles have their own tab (kind 't'); the Stipulation tab is only stipulations */
  if(kind==='t')return titleTiles(d);
- const stips=Object.entries(STIPS).filter(([k,s])=>stipOk(k,d.type,ppv)&&!bngLock(s,d)).map(([k,s])=>{const f=stipFits(s,d,ppv);const pr=stipPrice(k,'p');
+ const stips=Object.entries(STIPS).filter(([k,s])=>stipOk(k,d.type,ppv,d)&&!bngLock(s,d)).map(([k,s])=>{const f=stipFits(s,d,ppv);const pr=stipPrice(k,'p');
   const fitN=k!=='std'&&f.spec.length;const poor=typeof bgCanStip==='function'&&stipKey(d)!==k&&!bgCanStip('p',d,k);let adv=0;if(pr&&typeof bgCommit==='function'&&bgCommit(Object.assign({},d,{stip:k}),'p')){const lf=bgLeft('p',null,{skip:d});if(pr>lf)adv=pr-Math.max(0,lf)}
-  return {x:`s:${k}`,dis:poor,k:pr?`Stipulation · ${money(pr)}${adv?' · 🏦 Network advance':''}`:'Stipulation',n:s.n,d:poor?`Not enough in the bank (${money(Math.max(0,bgLeft('p',null,{skip:d})))} left tonight).`:adv?`You're ${money(adv)} short. The network fronts up to that (less if tonight's takings cover some) and takes it back out of your TV deal.`:fitN?`Suits ${shortNames(f.spec).replace(/&amp;/g,'&')}.`:f.tough.length&&k!=='std'?`Tough for ${shortNames(f.tough).replace(/&amp;/g,'&')}.`:s.d.split('.')[0]+'.'+(k!=='std'&&typeof seenTile==='function'?seenTile('s:'+k,d):''),c:typeof fbStipTag==='function'?fbStipTag(k):'',fit:!!fitN,on:stipKey(d)===k,o:fitN?2:k==='std'?1:f.tough.length?-1:0}});
+  return {x:`s:${k}`,dis:poor,k:pr?`Stipulation · ${money(pr)}${adv?' · 🏦 Network advance':''}`:'Stipulation',n:s.n,d:poor?`Not enough in the bank (${money(Math.max(0,bgLeft('p',null,{skip:d})))} left tonight).`:adv?`You're ${money(adv)} short. The network fronts up to that (less if tonight's takings cover some) and takes it back out of your TV deal.`:fitN?`Suits ${shortNames(f.spec).replace(/&amp;/g,'&')}.`:f.tough.length&&k!=='std'?`Tough for ${shortNames(f.tough).replace(/&amp;/g,'&')}.`:(s.fd?'💥 Ends their feud. ':'')+s.d.split('.')[0]+'.'+(k!=='std'&&typeof seenTile==='function'?seenTile('s:'+k,d):''),c:typeof fbStipTag==='function'?fbStipTag(k):'',fit:!!fitN,on:stipKey(d)===k,o:s.fd?3:fitN?2:k==='std'?1:f.tough.length?-1:0}});
  stips.sort((a,b)=>(b.on-a.on)||(a.dis-b.dis)||(b.o-a.o));out.push(...stips);
 
  return out}

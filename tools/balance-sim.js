@@ -67,6 +67,10 @@ window.SIM = async function (opt) {
     /* 3½ · v426: each running arc's next step (or its payoff), the way the checklist's Book it does it */
     step('arcs', () => { if (typeof arcAutoHold === 'function' && opt.hold !== false) arcAutoHold(); if (typeof arcFill !== 'function') return; (S.arcs || []).forEach(a => { if (a.done || !W(a.a) || W(a.a).own !== 'p') return; if (a.stage === 'pay' && AW() < (a.payFrom || 0)) return;
       if (onCard(a.a)) return; const i = arcFill(a, c); if (i >= 0) { const sl = c[i]; if (sl.k === 'match') sl.d.sides.flat().forEach(id => used.add(id)); else { used.add(sl.d.a); if (sl.d.b) used.add(sl.d.b) } n++ } }) });
+    /* 3¾ · v759: a feud that needs a direction gets one (the first offered that ends in a match), and on a PPV a directed feud gets its ending */
+    step('directions', () => { if (typeof fdOpen !== 'function') return; for (const k in (S.fs || {})) { const f = S.fs[k]; const [a, b] = k.split('|'); if (!f || !W(a) || !W(b) || W(a).own !== 'p' || W(b).own !== 'p') continue; const h = S.heat[k] || 0;
+      if (!f.dir && h >= FD_ASK && h < FD_AT) { const l = fdOpts(k); fdOpen(a, b); fdPick(l.find(i => FD_STIPS[FD_DIRS[i].r]) ?? l[0]); try { closeModal() } catch (e) { } }
+      else if (f.dir && sh.ppv && ok(a) && ok(b)) { const i = slotFor(false); if (i >= 0) put(i, 'singles', [[a], [b]], { stip: FD_STIPS[f.dir.r] ? f.dir.r : 'std' }) } } });
     /* 4 · titles: crown your vacant belts (every new game starts with them vacant), then the most overdue defense (up to 3 on a PPV) */
     step('defenses', () => { const mine = t => !t.br || t.br === 'p';
       const vac = Object.values(S.titles).filter(t => !t.holders.length && mine(t) && (t.kind === 'singles' || t.kind === 'tag'));

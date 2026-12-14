@@ -259,6 +259,8 @@ function attnItems(){if(!S||S.phase!=='season')return [];
  {const T=S.tamp||{};const n=typeof tampOpen==='function'?tampOpen().length:Object.keys(T).filter(id=>S.w[id]&&S.w[id].own==='p'&&!T[id].let&&!T[id].calm).length;if(n)add({id:'tamp',g:A_OFF,i:'🕵️',h:`${n} tampering rumor${n>1?'s':''}`,d:'The rival is courting someone on your roster.',s:['w','Undecided'],a:['Decide','openBrief()'],gate:false,where:null})}
  if(typeof cdOfferLive==='function'&&cdOfferLive())add({id:'cdoffer',g:A_OFF,i:'⏳',h:'A signing offer from the countdown debut',d:'They\'re waiting outside your office.',s:['w','Undecided'],a:['Decide','openBrief()'],gate:false,where:null});
  if(typeof ocOfferLive==='function'&&ocOfferLive())add({id:'ocoffer',g:A_OFF,i:'📝',h:'Someone impressed in your open challenge',d:'They\'re waiting outside your office.',s:['w','Undecided'],a:['Decide','openBrief()'],gate:false,where:null});
+ /* v759: feuds that need a direction, and a directed feud's ending when the two meet tonight (feuddir.js) */
+ if(typeof fdAttn==='function')try{fdAttn(add,{against})}catch(e){console.warn(e)}
  /* a chance is never a blocker: "not yet" there is just worth a look */
  out.forEach(x=>{if(x.g===A_CH&&x.s&&x.s[0]==='b')x.s=['w',x.s[1]]});
  /* v322: a request you said yes to at your office door (inbox.js) sits on top until it's on tonight's card */

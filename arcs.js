@@ -1829,7 +1829,7 @@ for(const k in ARC_STORY)(ARC_STORY[k]||[]).forEach(x=>{const g=ARC_GEN[k+'/'+x.
  const RIV=()=>typeof FTIER!=='undefined'?FTIER[0][0]:20;
  const rivals=A=>Object.keys(S.heat||{}).filter(k=>S.heat[k]>=RIV()&&k.split('|').includes(A.id));
  /* chat's stipulations: TV-legal singles stipulations, dealt by the game and the wrestler */
- const chatStips=(A,n)=>{const pool=Object.keys(STIPS).filter(k=>k!=='std'&&!STIPS[k].ppv&&!STIPS[k].once&&(!STIPS[k].mt||STIPS[k].mt.includes('singles')));const r=seeded((S.seed||'')+'|chat|'+A.id+'|'+S.season+'|'+(A.arcN||0));
+ const chatStips=(A,n)=>{const pool=Object.keys(STIPS).filter(k=>k!=='std'&&!STIPS[k].ppv&&!STIPS[k].once&&!STIPS[k].fd&&(!STIPS[k].mt||STIPS[k].mt.includes('singles')));const r=seeded((S.seed||'')+'|chat|'+A.id+'|'+S.season+'|'+(A.arcN||0));
   const l=pool.slice();for(let i=l.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l.slice(0,n)};
  Object.assign(ARCS,{
  townhero:{lane:'trait',i:'🏙️',n:'Pride of the Town',bstep:0,gets:'A big jump in popularity, and casual fans',

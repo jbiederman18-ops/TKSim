@@ -62,9 +62,12 @@ function mcFans(o,it){const s=it.s,tot=qhFd(o,it),g=s.fg;let chips='';
  else if(s.fi&&s.fi.length&&typeof fgIc==='function')chips=s.fi.map(([k,v],i)=>`<span class="mcc ${v>0?'up':'dn'}" style="--fgc:${FG_C[k]||'#fff'};--i:${i}" title="${esc(FG_N[k]||k)}">${fgIc(k)}<b>${v>0?'▲':'▼'}</b></span>`).join('');
  const lo=typeof qhLoIcon==='function'?qhLoIcon(s):'';
  return `<div class="mcfx">${chips||'<span class="mcc nil">No crowd moved</span>'}<span class="mctot ${tot>0?'good':tot<0?'bad':''}">${lo?`<span class="twfi">${lo}</span>`:''}${qhFmt(tot)}</span></div>`}
-function mcNote(s){const ns=s.notes||[];const ev=typeof arcEvOf==='function'?ns.map(arcEvOf).filter(Boolean):[];const lead=ns.find(n=>!(typeof arcEvOf==='function'&&arcEvOf(n)));
+function mcNote(s){const ns=s.notes||[];const ev=typeof arcEvOf==='function'?ns.map(arcEvOf).filter(Boolean):[];
+ /* v759: a new feud storyline announced on this segment (feuddir.js) plays in its own box, like an arc step */
+ const fdo=typeof window.fdEvOf==='function'?window.fdEvOf:()=>null;const fe=ns.map(fdo).filter(Boolean);
+ const lead=ns.find(n=>!(typeof arcEvOf==='function'&&arcEvOf(n))&&!fdo(n));
  const mw=s.bd&&s.bd.mw;
- return lead||ev.length||mw?`<div class="mcnote">${lead?`<div class="twnote">${esc(lead)}</div>`:''}${mw?`<div class="twnote mwhy">${esc(mw)}</div>`:''}${ev.map(arcEvHtml).join('')}</div>`:''}
+ return lead||ev.length||mw||fe.length?`<div class="mcnote">${lead?`<div class="twnote">${esc(lead)}</div>`:''}${mw?`<div class="twnote mwhy">${esc(mw)}</div>`:''}${ev.map(arcEvHtml).join('')}${fe.map(window.fdEvHtml).join('')}</div>`:''}
 function mcRow(o,b,bi,si){const s=b.segs[si],n=b.segs.length,main=n>1&&si===n-1,cs=srPick(s);const it={s,b,bi,si};
  const kind=String(s.sub||'').split(' · ').pop()||'';const vs=s.wi==null||s.wi<0?'&amp;':'vs';
  const mid=`<div class="mcmid">${kind?`<span class="mck">${esc(kind)}</span>`:''}${cs&&cs.length>1?`<i class="mcvs">${vs}</i>`:''}<span class="mcst">${SR_GHOST}</span></div>`;

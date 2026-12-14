@@ -163,7 +163,7 @@ function hrTitleText(m){
 function hrScene(it,d,kind,why=LQ?.hrWhy,ppv=LQ?.ppv){
  if(why==='blood'){
   const pair=hrBloodPair(d,ppv);if(!pair)return null;
-  const stip=stipKey(d),[opens]=BLOOD_REEL[stip],blowoff=BLOOD_BLOWOFF[stip];
+  const stip=BLOOD_REEL[stipKey(d)]?stipKey(d):'std',[opens]=BLOOD_REEL[stip],blowoff=BLOOD_BLOWOFF[stip];
   const log=(S.fh?.[key(pair.a,pair.b)]||[]).filter(row=>row.n||row.seg);
   const i=RI(0,opens.length-1);
   const beat=log[[0,Math.floor(log.length/2),log.length-1][i]];
