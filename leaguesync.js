@@ -3,7 +3,7 @@
    into the league as it is right now (a 3-way merge against the version that device started from) inside a Firestore
    transaction. If two devices change the same shared thing at once (say, both sign the same free agent), the first one
    wins and the other is refreshed. The week airs inside the save of the last GM to lock in, and every GM's screen then
-   plays the week's reveal together (online.rv). */
+   plays the week's reveal whenever they open it (online.rv). */
 'use strict';
 const PJ=x=>JSON.stringify(x);
 /* leftovers of retired features on this device (the old party mode, the party-night TV) */
@@ -224,8 +224,7 @@ function mpAfterLoad(){if(simOn()&&mpUnseen()){mpMarkSeen();lgReveal();return tr
 /* a newer league arrived while we were busy: apply it now if nothing is in the way */
 /* a plain notice (Locked in) is not "busy": a league update behind it must still land */
 function mpBusyHard(){if(!mpBusy())return false;if(PS||ME||LQ||ED||PE||CE||PK||CF||QP)return true;const m=$('#modal');return !(m&&m.querySelector('.mp-ok'))}
-/* an online league's reveal (lgRvOn) isn't in the way: the update lands under it (nothing is redrawn until it closes), so a
-   GM's Start your reveal tap reaches this screen even when it came in while this device was saving */
+/* an online league's reveal (lgRvOn) isn't in the way: the update lands under it (nothing is redrawn until it closes) */
 function mpCatchUp(){if(!MP_HELD||MPX||mpBusyHard()&&!lgRvBare())return;const d=MP_HELD;MP_HELD=null;if(typeof mpIncoming==='function')mpIncoming(d)}
 /* mpIncoming asks this first: should this new copy of the league wait? */
 function mpHoldIncoming(d){
@@ -236,16 +235,14 @@ function mpHoldIncoming(d){
     merges our changes into the newer league, and the result comes back to this phone. */
  if(MP_PENDING&&simOn()){if(!MP_HELD||(d.rev||0)>=(MP_HELD.rev||0))MP_HELD=d;if(Date.now()-MP_LAST_TRY>3000)mpPush(S.online.msg);return true}
  return false}
-/* the week's reveal order: online.rv = {k: the week (season*100+week), seats: the shows in the stage's order (league seats),
-   go: {seat: when its GM tapped Start your reveal}}. The order is the stage's own (the aired week's blocks), so every screen agrees. */
+/* the week's reveal: online.rv = {k: the week (season*100+week), seats: the shows in the stage's order (league seats)}.
+   The order is the stage's own (the aired week's blocks), so every screen agrees. */
 function lgRvSet(){const o=S.online,L=S.last;delete o.rv;if(!L||!Array.isArray(L.pairs)||L.pairs.length!==1||!lgTwOk(L.pairs[0]))return;
- o.rv={k:(L.season||S.season)*100+L.week,seats:L.pairs[0].blocks.filter(b=>b.brand!=='x').map(b=>canonKey(b.brand)),go:{}}}
+ o.rv={k:(L.season||S.season)*100+L.week,seats:L.pairs[0].blocks.filter(b=>b.brand!=='x').map(b=>canonKey(b.brand))}}
 
-/* ===================== the online-league reveal, one show at a time (v681) =====================
-   An online league plays the whole night on every GM's own screen: the match card with every show, segment by segment.
-   Before each show turns over, every screen waits for that show's GM to tap Start your reveal (online.rv.go, set when the
-   week airs), so the league watches each reveal together.
-   A GM who's away can be started by anyone after LGRV_NUDGE. */
+/* ===================== the online-league reveal, on each GM's own time (v762) =====================
+   An online league plays the whole night on the screen of whoever opens it: the match card with every show, segment by
+   segment, straight through, with Skip. Nobody waits on anyone: each GM watches when it suits them, then books the next week. */
 function lgTwOk(pr){const cols=(pr.blocks||[]).filter(b=>b.brand!=='x');return typeof srStageHtml==='function'&&cols.length>=2&&cols.length<=4&&Object.keys(pr.ratings||{}).length===cols.length}
 /* the matchup as the solo stage expects it: the shows in order are 'p', 'ai', then 'c' and 'd' for a third and fourth */
 const LG_KS=['p','ai','c','d'];
@@ -256,12 +253,11 @@ function lgTwPair(L,pr){const cols=pr.blocks.filter(b=>b.brand!=='x'),ks=cols.ma
  /* each show's own look, read before the rename: brandOf('p') on this screen is this GM's show, not the first column */
  o.look=by(k=>typeof brandOf==='function'?brandOf(k):null);
  return {o,nm:by(nameOf)}}
-function lgRvSeat(pr,k){const cols=pr.blocks.filter(b=>b.brand!=='x'),i=LG_KS.indexOf(k);return cols[i]?canonKey(cols[i].brand):null}
-const LGRV_NUDGE=20000;
 function lgRv(){const o=S&&S.online,rv=o&&o.rv,L=S&&S.last;return rv&&L&&Array.isArray(rv.seats)&&rv.k===(L.season||S.season)*100+L.week?rv:null}
-function lgRvNext(){const rv=lgRv();return rv?rv.seats.find(s=>!(rv.go||{})[s])||null:null}
-function lgRvMine(){return !!(LMP&&simOn()&&lgRvNext()===LMP.me)}
-function lgRvGo(seat){const rv=lgRv();if(!rv||!LMP)return;seat=seat||LMP.me;rv.go=rv.go||{};if(rv.go[seat])return;rv.go[seat]=Date.now();saveLocal();mpPush();mpBarRefresh()}
+/* this device has watched the week's reveal to the end (or skipped it) */
+function lgRvSeenKey(){return mpSeenKey()+'_rv'}
+function lgRvWatched(){const rv=lgRv();return !rv||+(LS.get(lgRvSeenKey())||0)>=rv.k}
+function lgRvMarkWatched(){const rv=lgRv();if(rv)LS.set(lgRvSeenKey(),rv.k)}
 let LGR=null;
 function lgRvOn(){return !!(LGR&&srOn()&&SRV&&SRV.lg===LGR)}
 /* the week's results on this screen: the reveal when the week has one, otherwise the results sheet */
@@ -271,75 +267,26 @@ function lgReveal(){const L=S&&S.last,pr=L&&Array.isArray(L.pairs)&&L.pairs.leng
  openModal(srStageHtml(o,nm,'lg'));SRV.lg=R;
  try{if(typeof pxApply==='function')pxApply(o)}catch(e){console.warn('ppv theme',e)}
  lgRvRun(R);return true}
-/* every screen keeps to the league's clock: a show starts when its GM taps (online.rv.go), and a screen that's behind
-   (opened late, a phone that slept, a tab in the background) settles segments straight away until it's back in step */
-const LGRV_SLACK=4000,LGRV_LATE=300000;
 function lgRvLive(){return typeof lgRvOn==='function'&&lgRvOn()}
 function lgRvBare(){return !!(lgRvLive()&&!(PS||ME||LQ||ED||PE||CE||PK||CF||QP))}
+/* the reveal plays itself, segment after segment, at the stage's own pace (Skip jumps to the end) */
 async function lgRvRun(R){const live=()=>LGR===R&&lgRvOn(),wait=ms=>new Promise(r=>setTimeout(r,ms));
- const ctl=()=>{const c=document.getElementById('sr-ctl');if(c)c.hidden=!!lgRvNext()};/* Skip only once every show has started */
- R.t0={};ctl();await wait(900);let cur=null,at=0;
- while(live()&&!SRV.done){const rd=SRV.rounds[SRV.i];ctl();
-  if(rd&&!rd.x&&rd.k!==cur&&!SRV.rounds.slice(0,SRV.i).some(r=>!r.x&&r.k===rd.k)){await lgRvWait(R,rd.k,live);if(!live())return;ctl();cur=rd.k;at=0}
-  if(!rd)break;
-  /* behind the league: this segment is already over on the other screens */
-  if(lgRvBehind(R,cur,at)){at+=lgRvEst(rd);lgRvSettle();continue}
+ await wait(900);
+ while(live()&&!SRV.done){const rd=SRV.rounds[SRV.i];if(!rd)break;
   if(rd.main)await wait(900);if(!live())return;
   try{await srPlay()}catch(e){}
-  if(!live()||SRV.done)break;const est=lgRvEst(rd);if(lgRvBehind(R,cur,at+est)){at+=est;continue}
-  await wait(SRV.rounds[SRV.i]&&SRV.rounds[SRV.i].main?2800:2100);at+=est}
+  if(!live()||SRV.done)break;
+  await wait(SRV.rounds[SRV.i]&&SRV.rounds[SRV.i].main?2800:2100)}
  if(LGR===R&&srOn())lgRvEnd()}
-/* how far into its show the league is (ms since its GM tapped, on this screen's clock) is past where this screen is */
-function lgRvBehind(R,k,at){const t0=k&&R.t0&&R.t0[k];if(!t0)return false;const now=Date.now();
- /* a later show is already on: everything left of this one is over */
- const rv=lgRv(),seat=lgRvSeat(R.pr,k),go=rv&&rv.go||{},nx=rv&&rv.seats?rv.seats.slice(rv.seats.indexOf(seat)+1).find(x=>go[x]):null;
- if(nx&&now-lgRvAt(R,go[nx])>LGRV_SLACK/2)return true;
- return now-t0-at>LGRV_SLACK}
-/* a tap's time on this screen's clock (the devices' clocks can be a little apart: R.off is how late taps arrive here) */
-function lgRvAt(R,ts){return Math.min(Date.now(),ts+(R.off||0))}
-/* about how long a segment takes to play here, with the wait after it (a little over, so a screen in step never skips) */
-function lgRvEst(rd){const R=SRV,it=srIt(rd);if(!it)return 0;const main=!!rd.main,sp=R.sp||1,s=it.s||{};
- const anyWin=(srPick(s)||[]).some(x=>x.r==='w'),h=srHalfEl(it);
- let ms=(main?SR_T.mainHold:SR_T.intro)+SR_T.flip+(anyWin?(main?SR_T.mainSettle:SR_T.settle):SR_T.noWin)+srFillMs(s.stars||0,main)+(main?250:150);
- if(s.ov>=.25)ms+=Math.round(s.ov*4)*220+300+SR_T.ovf;
- ms+=(window.fxTitleMs?fxTitleMs(s.notes):0)+(main?SR_T.lineMain:SR_T.line)+(h&&h.querySelector('.twarc')?SR_T.arc:0)+SR_T.after;
- return Math.round(ms*sp)+(main?900:0)+(main?2800:2100)+200+(typeof arcPayIn==='function'&&arcPayIn(s.notes)?arcCelLgMs:0)}
-/* a segment shown settled at once (srAdvance's finish-it-now, without the taps) */
-function lgRvSettle(){const R=SRV,rd=R.rounds[R.i];if(!rd)return;R.tok++;const v=document.getElementById('srv');if(v)v.classList.remove('dim');
- srShow(rd);srLand(rd);R.busy=false;if(R.i>=R.rounds.length-1){srBell(true);return srEnd()}R.i++}
 /* the stage's ending has no buttons here: put the results and a way back under it */
-function lgRvEnd(){const f=document.getElementById('tw-foot');if(!f||f.querySelector('.sr-btns'))return;
+function lgRvEnd(){lgRvMarkWatched();const f=document.getElementById('tw-foot');if(!f||f.querySelector('.sr-btns'))return;
  f.insertAdjacentHTML('beforeend',`<div class="sr-btns"><button class="btn" onclick="event.stopPropagation();showResults()">Full results ▸</button><button class="btn sec" onclick="event.stopPropagation();closeModal();go('home');if(S.crisis)setTimeout(openCrisis,250)">Continue</button></div>`)}
-function lgRvWait(R,k,live){return new Promise(res=>{const seat=lgRvSeat(R.pr,k);
- const need=()=>{const rv=lgRv();return !!(seat&&rv&&rv.k===R.k&&(rv.seats||[]).includes(seat)&&!(rv.go||{})[seat])};
- const start=live=>{const rv=lgRv(),ts=rv&&rv.go&&rv.go[seat],now=Date.now();if(!ts){R.t0[k]=now;return}
-  /* seen as it happened: how late taps reach this screen; already on when we got here: from the tap, unless it's long over */
-  if(live){const d=Math.max(-30000,Math.min(30000,now-ts));R.off=R.off==null?d:Math.min(R.off,d);R.t0[k]=now}
-  else{const t=lgRvAt(R,ts);R.t0[k]=now-t>LGRV_LATE?now:t}};
- if(!need()){start(false);return res()}
- try{if(typeof mcOn==='function')mcOn(k)}catch(e){}
- const t0=Date.now(),el=document.createElement('div');el.className='lgrvw';el.id='lgrvw';el.setAttribute('role','status');el.onclick=e=>e.stopPropagation();
- let told=false;
- const draw=()=>{const mine=seat===LMP.me,nmS=esc(nameOf(localKey(seat))),late=Date.now()-t0>LGRV_NUDGE;
-  const h=mine?`<span class="lgcol"><b>Your show is up!</b><small>Everyone's watching — start it when you're ready.</small></span><button class="btn live" onclick="lgRvGo()">Start your reveal ▸</button>`
-   :`<span>Waiting for <b>${nmS}</b> to start their reveal…</span>${late?`<button class="mini" onclick="lgRvGo('${seat}')">Start it for ${nmS}</button>`:''}`;
-  if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}
-  if(mine&&!told){told=true;if(window.SFX&&SFX.play)try{SFX.play('confirm')}catch(e){}try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}};
- draw();const v=document.getElementById('srv');document.getElementById('lgrvw')?.remove();if(v)v.appendChild(el);
- const done=()=>{clearInterval(iv);el.remove();start(true);res()};
- /* a league update held back while this device was saving lands now (mpCatchUp) */
- const iv=setInterval(()=>{if(!live()||!need())return done();if(MP_HELD&&!MPX)try{mpCatchUp()}catch(e){}draw()},300)})}
-/* the banner: someone's reveal is waiting (yours, or the league's) and the reveal isn't open on this screen */
-function lgRvBar(){if(!lgRv()||lgRvOn())return '';const n=lgRvNext();if(!n)return '';
- return n===LMP.me?`<div class="mpbar on">🎬 <span><b>Your show is up!</b> Everyone's waiting on your reveal · <a href="#" onclick="lgReveal();return false" style="color:var(--gold2)">Start your reveal</a></span></div>`
-  :`<div class="mpbar">🎬 <span>The week ${S.last.week} reveal is on — up now: <b>${esc(nameOf(localKey(n)))}</b> · <a href="#" onclick="lgReveal();return false" style="color:var(--gold2)">Watch</a></span></div>`}
+/* the banner: the week's reveal is waiting for you and isn't open on this screen */
+function lgRvBar(){if(!lgRv()||lgRvOn()||lgRvWatched())return '';
+ return `<div class="mpbar on">🎬 <span><b>Week ${S.last.week} results are in!</b> · <a href="#" onclick="lgReveal();return false" style="color:var(--gold2)">Watch the reveal</a></span></div>`}
 (function(){const c=document.createElement('style');c.textContent=`
 .srv.lgrv{cursor:default}
-.lgrvw{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:600px;margin:12px auto 0;padding:12px 14px;background:var(--panel,#16161c);border:2px solid var(--gold,#e8b923)}
-.lgrvw .lgcol{display:flex;flex-direction:column;gap:2px}.lgrvw small{opacity:.75;font-size:12px}
-.lgrvw .btn{width:auto;margin:0;flex:0 0 auto}.lgrvw .mini{flex:0 0 auto}
-#srv.lgrv .sr-ctl[hidden]{display:none!important}
-@media (max-width:520px){.lgrvw{flex-wrap:wrap;margin-left:8px;margin-right:8px}.lgrvw>span{flex:1 1 100%}.lgrvw .btn{flex:1 1 100%}}`;document.head.appendChild(c)})();
+`;document.head.appendChild(c)})();
 
 /* open the join form (or the league itself) from a ?join=CODE link */
 function joinBoot(){const q=new URLSearchParams(location.search).get('join');

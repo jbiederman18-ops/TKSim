@@ -87,8 +87,8 @@ window.arcCelOf=celOf;
 /* one stat row: label, bar (old value + gain), number with its gain */
 const row=(k,l,v0)=>`<div class="aclr" data-k="${k}"><small>${l}</small><u><i style="width:${v0}%"></i><s style="left:${v0}%;width:0"></s><em style="left:${v0}%"></em></u><span class="v"><b>${v0}</b><span></span><span class="bk"></span></span></div>`;
 
-/* v752: in an online league the reveal keeps to the league's clock, so the celebration plays by itself for a set time
-   (a tap jumps to the end, Continue closes it early) and every screen holds that long on a payoff segment (leaguesync.js lgRvEst) */
+/* v752: an online league's reveal plays itself, so the celebration plays by itself for a set time
+   (a tap jumps to the end, Continue closes it early) and the reveal holds that long on a payoff segment */
 const ARC_CEL_LG=9000,ARC_CEL_LG_END=7000;window.arcCelLgMs=ARC_CEL_LG;
 /* a segment's notes hold an arc payoff (anyone's: every league screen holds on it, not only the arc owner's) */
 window.arcPayIn=notes=>(notes||[]).some(t=>/^📖✅/.test(String(t||'')));
