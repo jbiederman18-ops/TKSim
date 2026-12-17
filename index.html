@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v780';
+const APP_VERSION='v781';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -845,7 +845,7 @@ function oppOf(seat,week,n,st){if(allIn(st)){const ids=Array.from({length:n},(_,
 function mapObj(o,f){if(!o||typeof o!=='object'||Array.isArray(o))return o;const n={};for(const k in o)n[BK.test(k)?f(k):k]=o[k];return n}
 function remapKeys(st,f){const rv=v=>typeof v==='string'&&BK.test(v)?f(v):v;
  Object.values(st.w||{}).forEach(w=>{if(w.own)w.own=rv(w.own)});Object.values(st.titles||{}).forEach(t=>{if(t.br)t.br=rv(t.br)});
- ['fans','fans0','fpre','bgG','adv','bgcc','meh','tvThin','fbls','money','hourWins','card','names','priv','prod','debt','sell','sold','fin','mand','tour','goal','chant','tvdeal','farm','hype','spw','view','mandBag','fgm','fgv','fgd','fgdq','fgl','fb','fbx','fbh','fbm','fbt','seen'].forEach(k=>{if(st[k])st[k]=mapObj(st[k],f)});
+ ['fans','fans0','fpre','bgG','adv','advWk','bgcc','meh','tvThin','fbls','money','hourWins','card','names','priv','prod','debt','sell','sold','fin','mand','tour','goal','chant','tvdeal','farm','hype','spw','view','mandBag','fgm','fgv','fgd','fgdq','fgl','fb','fbx','fbh','fbm','fbt','seen'].forEach(k=>{if(st[k])st[k]=mapObj(st[k],f)});
  if(st.history)st.history=st.history.map(h=>mapObj(h,f));
  if(st.news)st.news.forEach(n=>{if(n&&n.by)n.by=rv(n.by)});
  if(st.offers)for(const id in st.offers){const x=st.offers[id];if(x&&x.by)x.by=mapObj(x.by,f)}
@@ -866,7 +866,7 @@ function toCanon(st){const v=st._view;if(!v)return st;stashPriv(st);remapKeys(st
 /* per-GM values kept by seat in a league save: the budget's (takings average, network advance, tonight's commitments), recent main eventers (meh),
    the light-draft cut to the first TV deal (tvThin) and last show's stipulations (fbls). A save from before they were mapped may hold them under one
    phone's own 'p'/'ai', which belong to no seat: those are dropped (the seat-labelled ones were right and stay; the rest rebuild within a few shows) */
-function bgSeatFix(st){['bgG','adv','bgcc','meh','tvThin','fbls','seen'].forEach(k=>{const o=st[k];if(o&&typeof o==='object'){delete o.p;delete o.ai}})}
+function bgSeatFix(st){['bgG','adv','advWk','bgcc','meh','tvThin','fbls','seen'].forEach(k=>{const o=st[k];if(o&&typeof o==='object'){delete o.p;delete o.ai}})}
 function toView(st,me,opp){bgSeatFix(st);remapKeys(st,k=>k===me?'p':k===opp?'ai':k);liftPriv(st);st._view={me,opp};const nm=st.names||{};st.gm=nm.p||'You';st.rival=opp?(nm.ai||'Waiting for a GM'):'Bye week';return st}
 function viewFor(st,me){return toView(st,me,oppOf(me,st.week,nSeats(st),st))}
 function relocal(){if(!ON()||!S._view)return;const me=S._view.me;toCanon(S);viewFor(S,me)}
@@ -3239,10 +3239,12 @@ const BOOK_CMP=false;
 let PRODO=false;
 /* v237: production sits right above Go live, always open, so it's part of every booking — and a pin keeps your pick
    for every TV show (or every PPV) until you change it, whenever the bank can cover it */
-function prodStrip(sh){if(!S||S.phase!=='season')return '';const k=prodOf('p',sh);const bank=S.money.p-stipCost(S.card.p);const kind=sh.ppv?'ppv':'tv';const pin=S.prodPin&&S.prodPin[kind];
+/* what's left tonight for production once the stipulations and the week's bills are set aside (setProd's rule) */
+function prodRoom(){return typeof bgLeft==='function'?bgLeft('p',null,{noProd:true}):(S.money.p||0)-stipCost(S.card&&S.card.p)}
+function prodStrip(sh){if(!S||S.phase!=='season')return '';const k=prodOf('p',sh);const bank=prodRoom();const kind=sh.ppv?'ppv':'tv';const pin=S.prodPin&&S.prodPin[kind];
  const up=Object.keys(PROD).filter(id=>id!=='std'&&bank>=prodCost(id,sh));const locked=mpLockedQuiet()||(ON()&&S.online&&S.online.booked&&S.online.booked.p);
- return `<div class="card prodstrip ${k==='std'&&up.length?'nudge':''}"><div class="row sb" style="gap:8px"><div class="h small" style="margin:0">🎆 Production</div></div>
- <div class="pstr">${Object.entries(PROD).map(([id,p])=>{const c=prodCost(id,sh);const ok=id==='std'||bank>=c;return `<button class="pso ${k===id?'on':''}" ${ok&&!locked?'':'disabled'} onclick="setProd('${id}')"><b>${esc(p.n)}</b><span>${c?money(c):'Free'}</span><small>${p.cas?`${sh.ppv&&p.buys?`+${Math.round(p.buys*100)}% PPV buys<br>`:`${p.cas>=2?'Medium':'Small'} casual boost<br>`}+${prodB(id,sh)}★ show`:'No boost'}</small></button>`}).join('')}</div>
+ return `<div class="card prodstrip ${k==='std'&&up.length?'nudge':''}"><div class="row sb" style="gap:8px"><div class="h small" style="margin:0">🎆 Production</div>${typeof advTag==='function'?advTag():''}</div>
+ <div class="pstr">${Object.entries(PROD).map(([id,p])=>{const c=prodCost(id,sh);const ok=id==='std'||bank>=c;return `<button class="pso ${k===id?'on':''} ${ok?'':'dis'}" ${locked?'disabled':''}${ok?'':` aria-disabled="true" title="Not enough in the bank.${typeof advHint==='function'?advHint(c-bank):''}"`} onclick="setProd('${id}')"><b>${esc(p.n)}</b><span>${c?money(c):'Free'}</span><small>${p.cas?`${sh.ppv&&p.buys?`+${Math.round(p.buys*100)}% PPV buys<br>`:`${p.cas>=2?'Medium':'Small'} casual boost<br>`}+${prodB(id,sh)}★ show`:'No boost'}</small></button>`}).join('')}</div>
  <button class="ppin ${pin?'on':''}" role="switch" aria-checked="${pin?'true':'false'}" ${locked?'disabled':''} onclick="prodPinTog()"><i></i>${pin?`Every ${sh.ppv?'PPV':'TV show'} gets ${esc(PROD[pin].n)}`:`Use this for every ${sh.ppv?'PPV':'TV show'}`}</button>
  </div>`}
 function prodPinTog(){if(mpLocked())return;const sh=curShow();const kind=sh.ppv?'ppv':'tv';S.prodPin=S.prodPin||{};
@@ -3253,17 +3255,17 @@ function prodPinApply(){if(!S||!S.prodPin||S.phase!=='season')return;const sh=cu
  const c=prodCost(k,sh);const room=typeof bgLeft==='function'?bgLeft('p',null,{noProd:true}):(S.money.p||0)-stipCost(S.card&&S.card.p);if(room>=c)S.prod.p=k;else{const lo=Object.keys(PROD).filter(id=>id!=='std'&&PROD[id].b<PROD[k].b&&room>=prodCost(id,sh)).pop();if(lo)S.prod.p=lo}}
 function prodFold(sh){const k=prodOf('p',sh);const on=sellOf('p',sh);const pc=prodCost(k,sh);
  return `<details class="card rfold prodf" ${PRODO?'open':''} ontoggle="PRODO=this.open"><summary><span class="row sb" style="flex:1;gap:8px"><span class="h small" style="margin:0">The bill &amp; sell-outs</span><span class="muted tiny">${on.length?`<b class="warnt">${on.length} sell-out${on.length>1?'s':''}</b>`:'no sell-outs'}</span></span></summary>${prodCard(sh).replace(/^<div class="card">/,'<div>')}</details>`}
-function prodCard(sh){const k=prodOf('p',sh);const sc=stipCost(S.card.p);const bank=S.money.p;const pc=prodCost(k,sh);
+function prodCard(sh){const k=prodOf('p',sh);const sc=stipCost(S.card.p);const bank=S.money.p;const pc=prodCost(k,sh);const room=prodRoom();
  const est=sh.ppv?ppvGross(typeof fbAud==='function'?fbAud('p','ppv'):S.fans.p,MB_PAR,SUPER(S.week)):0;
- return `<div class="card"><div class="row sb"><div class="h small" style="margin:0">Production</div><span class="muted tiny">Bank <b class="${bank<0?'bad':'gold'}">${money(bank)}</b></span></div>
- <div class="prods">${Object.entries(PROD).map(([id,p])=>{const c=prodCost(id,sh);const ok=id==='std'||bank-sc>=c;return `<button class="prod ${k===id?'on':''}" ${ok?'':'disabled'} onclick="setProd('${id}')"><b>${p.n}</b><span>${c?money(c):'Free'}</span><small>${p.cas?`${sh.ppv&&p.buys?`+${Math.round(p.buys*100)}% PPV buys<br>`:`${p.cas>=2?'Medium':'Small'} casual boost<br>`}+${prodB(id,sh)}★ show`:'No boost'}</small></button>`}).join('')}</div>
+ return `<div class="card"><div class="row sb"><div class="h small" style="margin:0">Production</div><span class="muted tiny">${typeof advTag==='function'?advTag()+' ':''}Bank <b class="${bank<0?'bad':'gold'}">${money(bank)}</b></span></div>
+ <div class="prods">${Object.entries(PROD).map(([id,p])=>{const c=prodCost(id,sh);const ok=id==='std'||room>=c;return `<button class="prod ${k===id?'on':''} ${ok?'':'dis'}"${ok?'':` aria-disabled="true" title="Not enough in the bank.${typeof advHint==='function'?advHint(c-room):''}"`} onclick="setProd('${id}')"><b>${p.n}</b><span>${c?money(c):'Free'}</span><small>${p.cas?`${sh.ppv&&p.buys?`+${Math.round(p.buys*100)}% PPV buys<br>`:`${p.cas>=2?'Medium':'Small'} casual boost<br>`}+${prodB(id,sh)}★ show`:'No boost'}</small></button>`}).join('')}</div>
  <div class="muted tiny" style="margin-top:8px">${esc(PROD[k].d)}</div>
  <div class="bill mt"><div class="row sb"><span>Stipulations</span><b>${sc?'−'+money(sc):'$0K'}</b></div><div class="row sb"><span>Production</span><b>${pc?'−'+money(pc):'$0K'}</b></div>${sh.ppv?`<div class="row sb"><span>Venue bill</span><b>−${money(ppvBill('p',SUPER(S.week)))}</b></div><div class="row sb"><span>PPV buys <span class="muted tiny">(at ${fracTxt(MB_PAR)}★ — better shows sell more)</span></span><b class="good">~+${money(est)}</b></div>`:`<div class="row sb"><span>Ads <span class="muted tiny">(at ${fracTxt(MB_PAR)}★ — better shows earn more)</span></span><b class="good">~+${money(adRev('p',MB_PAR))}</b></div>`}<div class="row sb"><span>Tickets <span class="muted tiny">(buzz ${fracTxt(Math.round(buzzOf('p')*4)/4)}★)</span></span><b class="good">+${money(tixRev('p',sh.ppv))}</b></div><div class="row sb"><span>Merch <span class="muted tiny">(at ${fracTxt(MB_PAR)}★)</span></span><b class="good">~+${money(merchRev('p',MB_PAR,sh.ppv))}</b></div></div>${sellCard(sh)}</div>`}
 function sellCard(sh){const on=(S.sell&&S.sell.p)||[];const est={tix:tixRev('p',sh.ppv),merch:merchRev('p',MB_PAR,sh.ppv),ad:adRev('p',MB_PAR)};const bl=backlash('p');
  const l=Object.entries(SELL).filter(([k,o])=>o[sh.ppv?'ppv':'tv']);
  return `<div class="h small mt" style="font-size:15px">Sell out </div><div class="sells">${l.map(([k,o])=>`<button class="sell ${on.includes(k)?'on':''}" onclick="setSell('${k}')"><span class="si">${o.i}</span><span class="st"><b>${o.n}</b><small>${esc(o.d)}</small></span><span class="sv"><b class="good">+${money(sellCash(k,est))}</b><small class="bad">${o.fan?'−'+sellFans(k,'p').toLocaleString()+' fans':'Hurts the show a little'}</small></span></button>`).join('')}</div>${bl>1?`<div class="muted tiny" style="margin-top:6px">Fans have noticed a pattern: sell-outs cost ${Math.round((bl-1)*100)}% more fans right now.</div>`:''}`}
 function setSell(k){if(mpLocked()||(ON()&&(S.online.booked||{}).p))return;if(!S.sell)S.sell={};const l=S.sell.p=(S.sell.p||[]).slice();const i=l.indexOf(k);if(i>=0)l.splice(i,1);else l.push(k);save();render()}
-function setProd(id){if(mpLocked()||(ON()&&(S.online.booked||{}).p))return;const sh=curShow();if(id!=='std'&&(typeof bgLeft==='function'?bgLeft('p',null,{noProd:true}):S.money.p-stipCost(S.card.p))<prodCost(id,sh))return toast("You can't afford that production tonight.");if(!S.prod)S.prod={};S.prod.p=id;save();render()}
+function setProd(id){if(mpLocked()||(ON()&&(S.online.booked||{}).p))return;const sh=curShow();if(id!=='std'&&prodRoom()<prodCost(id,sh)){if(typeof advTap!=='function')return toast("You can't afford that production tonight.");if(!advTap('prod:'+id,prodCost(id,sh)-prodRoom(),PROD[id].n))return}if(!S.prod)S.prod={};S.prod.p=id;save();render()}
 let LQ=null;
 let LIVE=false;
 function goLive(){if(LIVE||mpLocked())return;if(S.crisis)return openCrisis();if(tourPendingList().length)return openTourPick(tourPendingList()[0]);const c=S.card.p;if(!c.every(sl=>sl.k==='chal'||sl.opt||slotFull(sl)))return;const sh=curShow();{const pk=prodOf('p',sh);if(pk!=='std'&&(typeof bgLeft==='function'?bgLeft('p',null,{noProd:true}):S.money.p-stipCost(c))<prodCost(pk,sh)){S.prod.p='std';save();render();return toast('You can no longer afford that production — switched to Standard.')}

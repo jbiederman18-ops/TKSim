@@ -293,7 +293,7 @@ function extras(i,kind){const sl=card()[i];const m=cur(i);const out=[];const ppv
  if(kind==='t')return titleTiles(d);
  const stips=Object.entries(STIPS).filter(([k,s])=>stipOk(k,d.type,ppv,d)&&!bngLock(s,d)).map(([k,s])=>{const f=stipFits(s,d,ppv);const pr=stipPrice(k,'p');
   const fitN=k!=='std'&&f.spec.length;const poor=typeof bgCanStip==='function'&&stipKey(d)!==k&&!bgCanStip('p',d,k);let adv=0;if(pr&&typeof bgCommit==='function'&&bgCommit(Object.assign({},d,{stip:k}),'p')){const lf=bgLeft('p',null,{skip:d});if(pr>lf)adv=pr-Math.max(0,lf)}
-  return {x:`s:${k}`,dis:poor,k:pr?`Stipulation · ${money(pr)}${adv?' · 🏦 Network advance':''}`:'Stipulation',n:s.n,d:poor?`Not enough in the bank (${money(Math.max(0,bgLeft('p',null,{skip:d})))} left tonight).`:adv?`You're ${money(adv)} short. The network fronts up to that (less if tonight's takings cover some) and takes it back out of your TV deal.`:fitN?`Suits ${shortNames(f.spec).replace(/&amp;/g,'&')}.`:f.tough.length&&k!=='std'?`Tough for ${shortNames(f.tough).replace(/&amp;/g,'&')}.`:(s.fd?'💥 Ends their feud. ':'')+s.d.split('.')[0]+'.'+(k!=='std'&&typeof seenTile==='function'?seenTile('s:'+k,d):''),c:typeof fbStipTag==='function'?fbStipTag(k):'',fit:!!fitN,on:stipKey(d)===k,o:s.fd?3:fitN?2:k==='std'?1:f.tough.length?-1:0}});
+  return {x:`s:${k}`,dis:poor,k:pr?`Stipulation · ${money(pr)}${adv?' · 🏦 Network advance':''}`:'Stipulation',n:s.n,d:poor?`Not enough in the bank (${money(Math.max(0,bgLeft('p',null,{skip:d})))} left tonight).${typeof advHint==='function'?advHint(pr-bgLeft('p',null,{skip:d})):''}`:adv?`You're ${money(adv)} short. The network fronts up to that (less if tonight's takings cover some) and takes it back out of your TV deal.`:fitN?`Suits ${shortNames(f.spec).replace(/&amp;/g,'&')}.`:f.tough.length&&k!=='std'?`Tough for ${shortNames(f.tough).replace(/&amp;/g,'&')}.`:(s.fd?'💥 Ends their feud. ':'')+s.d.split('.')[0]+'.'+(k!=='std'&&typeof seenTile==='function'?seenTile('s:'+k,d):''),c:typeof fbStipTag==='function'?fbStipTag(k):'',fit:!!fitN,on:stipKey(d)===k,o:s.fd?3:fitN?2:k==='std'?1:f.tough.length?-1:0}});
  stips.sort((a,b)=>(b.on-a.on)||(a.dis-b.dis)||(b.o-a.o));out.push(...stips);
 
  return out}
@@ -377,7 +377,7 @@ function applyX(i,x){if(locked())return;const sl=card()[i];const [k,v]=[x.slice(
   /* v672: the type is the promo's last step — once it's complete the sheet closes; otherwise it goes back for the wrestler it needs */
   if(promoOk(m)){TC.open=false;keepPlace(i,render)}else{TC.mode='w';TC.dealt=1;render()}return}
  const d=sl.d;if(!d)return;
- if(k==='s'){if(typeof bgCanStip==='function'&&stipKey(d)!==v&&!bgCanStip('p',d,v))return toast(`Not enough in the bank for ${STIPS[v]?STIPS[v].n:'that'} tonight.`);d.stip=v}
+ if(k==='s'){if(typeof bgCanStip==='function'&&stipKey(d)!==v&&!bgCanStip('p',d,v)){const nm=STIPS[v]?STIPS[v].n:'that';if(typeof advTap!=='function')return toast(`Not enough in the bank for ${nm} tonight.`);if(!advTap(`s:${i}:${v}`,stipPrice(v,'p')-bgLeft('p',null,{skip:d}),nm))return}d.stip=v}
  if(k==='t'){d.title=d.title===v?'':v;if(d.title)0}
  if(k==='n')d.pin=v;
  delete d.ev;save();buzz();render()}
