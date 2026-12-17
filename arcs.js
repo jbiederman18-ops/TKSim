@@ -1111,9 +1111,15 @@ function aPayWhen(a){const e=arcPayWk(a);const pv=aNeedsPPV(aD(a))?aPPVAt(e):'';
  if(e<=AW())return pv?`The payoff is tonight at ${pv}.`:'The payoff is tonight.';
  if(e===AW()+1)return pv?`The payoff is next week at ${pv}.`:'The payoff is next week.';
  return pv?`The payoff is at ${pv}, week ${wk}.`:`The payoff opens in week ${wk}.`}
-/* can this GM's running arcs land a payoff by season week dueWk? (the network only asks for one that can) */
+/* can this GM land an arc payoff by season week dueWk, with a week to spare? (the network only asks when one can) A running
+   arc counts when its stops finish a week before the deadline (or its payoff is already open); with a slot free, so does
+   an arc on offer that's short enough to start this week and still leave that week. A fresh 3-stop arc needs the whole
+   window, so it doesn't count. */
 function arcPayBy(b,dueWk){if(!S||!Array.isArray(S.arcs))return false;const due=AW()+(dueWk-S.week);
- const mine=S.arcs.filter(a=>!a.done&&S.w[a.a]&&S.w[a.a].own===b);return mine.some(a=>arcPayWk(a)<=due)||mine.length<ARC_SLOTS&&due-AW()>=2}
+ const fits=a=>arcPayWk(a)<=due&&(a.stage==='pay'||AW()+Math.max(1,(a.need||0)-(a.have||0))<=due-1);
+ const mine=S.arcs.filter(a=>!a.done&&S.w[a.a]&&S.w[a.a].own===b);if(mine.some(fits))return true;
+ if(mine.length>=ARC_SLOTS||typeof ownList!=='function')return false;
+ return ownList(b).some(w=>!w.inj&&!arcCanStart(w.id)&&arcHand(w.id).some(o=>{const D=ARCS[o.k];return !!D&&fits(Object.assign({},o,{need:D.need||(D.stops||[]).length,have:0,stage:'build'}))}))}
 Object.assign(window,{arcPayWk,arcPayableNow,arcPayBy,aPayWhen});
 function aPPVEnd(D,end,st){st=st||S;if(!aNeedsPPV(D))return end;const wkOf=e=>st.week+e-(awBase(st)+st.week);
  if(/crossover/i.test(D.payoff))return wkOf(end)<FD_WEEK?end+FD_WEEK-wkOf(end):end;

@@ -129,40 +129,47 @@ function airXo(order,ctx,vals,extra,out){const segs=[];
 /* ===================== NETWORK MANDATES ===================== */
 /* every PPV cycle the TV network asks each GM for something specific. Deliver for a bonus; miss it and they're disappointed. */
 const MANDS={
- me4:{n:'Headline a TV show with a 4¾★ main event',i:'🎬',ok:()=>true},
- show4:{n:'Put on a 4¾★ show',i:'⭐',ok:()=>true},
- women2:{n:"Book two women's matches on the same show",i:'💃',ok:b=>ownList(b).filter(w=>w.g==='F'&&!w.inj).length>=4},
+ me4:{n:'Headline a TV show with a 4¾★ main event',i:'🎬',t:1.5,ok:()=>true},
+ show4:{n:'Put on a 4½★ show',i:'⭐',t:1.5,ok:()=>true},
+ women2:{n:"Book two women's matches on the same show",i:'💃',t:.75,ok:b=>ownList(b).filter(w=>w.g==='F'&&!w.inj).length>=4},
  newchamp:{n:'Crown a new champion',i:'👑',ok:()=>true},
  debut:{n:'Debut a new signing',i:'✨',ok:b=>(S.money[b]||0)>300},
  tagdef:{n:'Successfully defend a tag title',i:'🤝',ok:b=>Object.values(S.titles).some(t=>t.kind!=='singles'&&t.holders.length&&S.w[t.holders[0]]&&S.w[t.holders[0]].own===b)},
  rookie:{n:'Give a developing prospect a 3¾★ match',i:'🌱',ok:b=>ownList(b).some(w=>w.rookie&&!w.inj)},
- nosell:{n:"No Sell Out options (sponsors, price hikes, merch blitzes) until the PPV",i:'🙅',ok:()=>true,end:1},
- win2:{n:'Win the ratings war two weeks in a row',i:'📈',ok:()=>!ON()||nSeats()===2},
+ /* retired: it paid for doing nothing. Kept so a save that holds one still settles it; never handed out */
+ nosell:{n:"No Sell Out options (sponsors, price hikes, merch blitzes) until the PPV",i:'🙅',ok:()=>false,end:1},
+ /* the audience gained from the day it's handed out (md.f0) to the PPV night, MAND_GROW of it */
+ grow:{get n(){return `Add ${fmtFans(MAND_GROW)} fans to your audience`},i:'📡',t:1.5,ok:()=>true},
+ win2:{n:'Win the ratings war two weeks in a row',i:'📈',t:1.5,ok:()=>!ON()||nSeats()===2},
  /* v426: story mandates — the network wants storytelling, and pays more for it */
  /* v648: an arc's payoff waits for its fifth week, so the network only asks when a running arc can pay off by the PPV */
  arcpay:{n:"Pay off a wrestler's arc",i:'📖',story:1,ok:(b,np)=>(b==='p'||ON())&&typeof arcOffer==='function'&&(typeof arcPayBy!=='function'||!!np&&arcPayBy(b,np.w))},
- turn:{n:'Turn someone heel or face',i:'🔄',story:1,ok:b=>b==='p'||ON()},
+ turn:{n:'Turn someone heel or face',i:'🔄',story:1,t:.75,ok:b=>b==='p'||ON()},
  feud45:{get n(){return `Build a feud to a full-blown feud (${FEUD_PAY} heat)`},i:'🔥',story:1,ok:()=>true}};
 /* v426: mandates matter more — a bigger reward, a bigger miss, and story mandates come up more often and pay extra */
-const MAND_CASH=.4,MAND_FANS=14000,MAND_MISS=8000,MAND_STORY=1.3,MAND_STORY_W=2;
-const mandReward=k=>{const x=MANDS[k]&&MANDS[k].story?MAND_STORY:1;return {cash:Math.round(econCap()*MAND_CASH*x),fans:Math.round(MAND_FANS*x/1000)*1000}};
+/* t: the mandate's difficulty tier. The reward scales with how often a player delivers it (×.75 for the ones nearly
+   everybody does, ×1.5 for the ones most miss) */
+const MAND_CASH=.4,MAND_FANS=14000,MAND_MISS=8000,MAND_STORY=1.3,MAND_STORY_W=2,MAND_GROW=90000;
+const mandReward=k=>{const M=MANDS[k];const x=(M&&M.story?MAND_STORY:1)*(M&&M.t||1);return {cash:Math.round(econCap()*MAND_CASH*x),fans:Math.round(MAND_FANS*x/1000)*1000}};
 function mandH45(b){return Object.keys(S.heat||{}).filter(k=>S.heat[k]>=FEUD_PAY&&k.split('|').some(id=>S.w[id]&&S.w[id].own===b))}
 function mandNew(b,notes){const np=nextPPVAfter(S.week-1);if(!np)return;S.mand=S.mand||{};const last=S.mand[b]&&S.mand[b].k;
  const l=Object.keys(MANDS).filter(k=>k!==last&&MANDS[k].ok(b,np));if(!l.length)return;const k=wpick(l,k=>MANDS[k].story?MAND_STORY_W:1);const rw=mandReward(k);
- S.mand[b]={k,due:np.w,ppv:np.n,cash:rw.cash,fans:rw.fans,st:0};if(k==='feud45')S.mand[b].h45=mandH45(b);if(b==='p'||ON()){const n=`📺 New network mandate: ${MANDS[k].n} by ${np.n} (+${money(rw.cash)}, +${fmtFans(rw.fans)} fans).`;newsP(n,b);if(notes&&!ON())notes.push(n)}}
+ S.mand[b]={k,due:np.w,ppv:np.n,cash:rw.cash,fans:rw.fans,st:0};if(k==='feud45')S.mand[b].h45=mandH45(b);if(k==='grow')S.mand[b].f0=S.fans[b]||0;if(b==='p'||ON()){const n=`📺 New network mandate: ${MANDS[k].n} by ${np.n} (+${money(rw.cash)}, +${fmtFans(rw.fans)} fans).`;newsP(n,b);if(notes&&!ON())notes.push(n)}}
 function mandPay(b,notes,ok){const md=S.mand&&S.mand[b];if(!md||md.done)return;md.done=ok?'ok':'fail';const mine=b==='p'||ON();const who=ON()?nameOf(b)+': ':'';
  if(ok){S.money[b]+=md.cash;S.fans[b]+=md.fans;if(mine)notes.push(`📺✅ ${who}Mandate delivered — ${MANDS[md.k].n}. The network is thrilled (+${money(md.cash)}, +${fmtFans(md.fans)} fans).`)}
  else{S.fans[b]=Math.max(50000,S.fans[b]-MAND_MISS);if(typeof fbSync==='function')try{fbSync(b)}catch(e){}if(mine)notes.push(`📺❌ ${who}Missed the network's mandate — ${MANDS[md.k].n}. They're disappointed (−${fmtFans(MAND_MISS)} fans).`)}}
+const mandGrown=(b,md)=>Math.max(0,(S.fans[b]||0)-(md.f0||0));
 /* inf: what happened on this brand's show tonight */
 function mandCheck(b,inf,rating,show,hourWin,notes){const md=S.mand&&S.mand[b];if(!md||md.done)return;const k=md.k;let ok=false;
- if(k==='me4')ok=!show.ppv&&inf.me>=4.75;else if(k==='show4')ok=rating>=4.75;/* v626: the star scale moved up ½★ (MB_SHIFT) */else if(k==='women2')ok=inf.women>=2;else if(k==='newchamp')ok=inf.newch;else if(k==='debut')ok=inf.deb;
+ if(k==='me4')ok=!show.ppv&&inf.me>=4.75;else if(k==='show4')ok=rating>=4.5;/* v626: the star scale moved up ½★ (MB_SHIFT) */else if(k==='women2')ok=inf.women>=2;else if(k==='newchamp')ok=inf.newch;else if(k==='debut')ok=inf.deb;
  else if(k==='tagdef')ok=inf.tagdef;else if(k==='rookie')ok=inf.rk;
  else if(k==='arcpay')ok=!!inf.arc;else if(k==='turn')ok=ownList(b).some(w=>w.turnW===AW());else if(k==='feud45'){const h0=new Set(md.h45||[]);ok=mandH45(b).some(x=>!h0.has(x))}
  else if(k==='nosell'){if(inf.sold){mandPay(b,notes,false);return}}
+ else if(k==='grow')ok=mandGrown(b,md)>=MAND_GROW;
  else if(k==='win2'&&!show.ppv&&hourWin!=null){md.st=hourWin===b?(md.st||0)+1:0;ok=md.st>=2}
  if(ok)mandPay(b,notes,true)}
 /* start of a new week: settle anything that came due, and hand out a new mandate after each PPV */
-function mandTick(notes){if(S.phase!=='season')return;weekTick();S.mand=S.mand||{};brands().forEach(b=>{let md=S.mand[b];/* v587: winning two nights running is a two-show mandate; a 3–4 GM league that still holds one gets a fresh one */if(md&&!md.done&&md.k==='win2'&&ON()&&nSeats()>2){mandNew(b,notes);md=S.mand[b]}if(md&&!md.done&&S.week>md.due)mandPay(b,notes||[],!!MANDS[md.k].end);
+function mandTick(notes){if(S.phase!=='season')return;weekTick();S.mand=S.mand||{};brands().forEach(b=>{let md=S.mand[b];/* v587: winning two nights running is a two-show mandate; a 3–4 GM league that still holds one gets a fresh one */if(md&&!md.done&&md.k==='win2'&&ON()&&nSeats()>2){mandNew(b,notes);md=S.mand[b]}if(md&&!md.done&&S.week>md.due)mandPay(b,notes||[],md.k==='grow'?mandGrown(b,md)>=MAND_GROW:!!MANDS[md.k].end);
   const cur=S.mand[b];if(!cur||(cur.done&&(S.week===1||PPVS[S.week-1]))||S.week>cur.due)mandNew(b,notes)})}
 function mandCard(){const md=S.mand&&S.mand.p;if(!md||!MANDS[md.k])return '';const left=md.due-S.week;
  return `<div class="card mand"><div class="row sb"><span class="h small" style="margin:0">📺 Network mandate</span>${md.done?`<b class="${md.done==='ok'?'good':'bad'}">${md.done==='ok'?'✅ Delivered':'❌ Missed'}</b>`:`<span class="muted tiny">${left<=0?'Due tonight':`${left} week${left>1?'s':''} left`}</span>`}</div>
@@ -253,16 +260,17 @@ function goalLive(k){const P=cardProj();if(!P.booked)return LV('n','Nothing book
   case 'floor':{if(!P.nm)return LV('n','No matches booked');const v=tellLv(P.loMid,3.25);return LV(v,`Weakest match: ${tellWord(P.loMid)}${v==='m'?' — could go either way':''}`)}
   case 'rookie':return P.rk>=2?LV('y','Your prospect looks ready to deliver'):P.rk>=1?LV('m','Your prospect is on the edge'):P.rk?LV('n',"Your prospect's match doesn't look ready"):LV('n','No prospect booked')}
  return LV('x','')}
-function mandLive(md){const P=cardProj();const sh=P.sh;if(!P.booked&&md.k!=='nosell'&&md.k!=='win2')return LV('n','Nothing booked yet');
+function mandLive(md){const P=cardProj();const sh=P.sh;if(!P.booked&&md.k!=='nosell'&&md.k!=='win2'&&md.k!=='grow')return LV('n','Nothing booked yet');
  switch(md.k){
   case 'me4':return sh.ppv?LV('x','Only counts on a TV show'):starLive(P.me,4.75,'your main event');
-  case 'show4':return starLive(P.show,4.75,'the show');
+  case 'show4':return starLive(P.show,4.5,'the show');
   case 'women2':return P.women>=2?LV('y',`${P.women} women's matches booked`):LV('n',`${P.women} of 2 women's matches booked`);
   case 'newchamp':return P.newch?LV('y','A new champion gets crowned'):LV('n','No title change booked');
   case 'debut':return P.deb?LV('y','A new signing debuts'):LV('n','No new signing on the card');
   case 'tagdef':return P.tagdef?LV('y','Your tag champs retain'):LV('n','No tag title defense booked');
   case 'rookie':return P.rk>=2?LV('y','Your prospect looks ready to deliver'):P.rk>=1?LV('m','Your prospect is on the edge'):LV('n',P.rk?"Your prospect's match doesn't look ready":'No prospect booked');
   case 'nosell':return sellOf('p',sh).length?LV('n',"You've sold out this week — it'll count against you"):LV('y','No sell-outs — keep it that way');
+  case 'grow':{const g=mandGrown('p',md);return g>=MAND_GROW?LV('y','Target reached — it pays out tonight'):LV(g>=MAND_GROW*.6?'m':'n',`${fmtFans(g)} of ${fmtFans(MAND_GROW)} gained so far — tonight's fans count`)}
   case 'win2':return sh.ppv?LV('x','No ratings war on PPV weeks'):LV('m',`Streak ${md.st||0}/2${P.show?` · your show: ${tellWord(P.show.mid)}`:''} — it comes down to the rival`);
   case 'arcpay':{const l=(S.arcs||[]).filter(a=>a.stage==='pay'&&S.w[a.a]&&S.w[a.a].own==='p'&&(typeof arcPayableNow!=='function'||arcPayableNow(a)));if(!(S.arcs||[]).length)return LV('n','No arc running — start one from a wrestler\'s profile');if(!l.length){const w=(S.arcs||[]).filter(a=>!a.done&&S.w[a.a]&&S.w[a.a].own==='p'&&typeof aPayWhen==='function').map(a=>arcPayWk(a)).sort((x,y)=>x-y)[0];return LV('m',w!=null?`No payoff can air tonight — the next opens week ${S.week+w-AW()}`:'An arc is still building')}
    const on=l.some(a=>(S.card.p||[]).some(sl=>sl&&sl.d&&(sl.k==='match'?sl.d.sides.flat().includes(a.a):sl.d.a===a.a||sl.d.b===a.a)));return on?LV('m','An arc payoff could be on the card — it has to fit the payoff'):LV('n','An arc is ready for its payoff')}
