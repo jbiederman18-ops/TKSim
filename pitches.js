@@ -46,7 +46,7 @@ function pTeamOf(a,b){return S.teams.find(t=>t.trialOf===a+'|'+b)}
 /* ---- the pitch types. pick(pool) → context or null; text uses {A} {B} {X}. try() returns a trial; go() returns the result text ---- */
 const PITCHES={
  turn:{cat:'🎭 New direction',w:2,
-  pick:r=>{const l=r.filter(w=>!turnWhip(w)&&w.pop>=35&&(w.mor<65||w.pop<75));return l.length?{a:pick(l).id}:null},
+  pick:r=>{const l=r.filter(w=>!turnWhip(w)&&w.pop>=35&&(w.mor<65||w.pop<75)&&!(S.arcs||[]).some(x=>!x.done&&x.a===w.id));return l.length?{a:pick(l).id}:null},
   text:x=>x.A.al==='f'?[`"I'm tired of smiling for the cameras. The fans think they know me — let me show them who I really am."`,`"Being the good guy isn't working. I want to go heel. Trust me, I've got a nasty streak nobody's seen."`]
    :[`"Have you heard the crowd lately? They're starting to cheer me. Let me turn and give them what they want."`,`"I'm done being the bad guy. I think I can be the hero this place needs."`],
   head:x=>`${x.A.name} wants to turn ${x.A.al==='f'?'heel':'face'}`,

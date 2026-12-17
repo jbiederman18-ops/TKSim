@@ -25,7 +25,7 @@ let ARC_CAS=.5,ARC_CASCAP=1;
    little: aRQ scales the stat growth, popularity, breakthrough, morale and fans from ARC_RQ0× (a build averaging ARC_QLO★ or
    less) to ARC_RQ1× (ARC_GREAT★), ARC_GSTAT× the usual training gain in the middle. A great build also earns each arc's own
    top perk (its "great payoff" line). */
-let ARC_BARS=0;const ARC_WEEKS=5,ARC_QLO=2.5,ARC_RQ0=.75,ARC_RQ1=1.25,ARC_GSTAT=6.5;
+let ARC_BARS=0;const ARC_WEEKS=5,ARC_QLO=2.5,ARC_RQ0=.75,ARC_RQ1=1.25,ARC_GSTAT=10;
 const ARC_H=new WeakMap();
 /* v439: an arc segment hooks the casuals once — as an arc (ARC_CAS a segment, up to ARC_CASCAP) or through the story heat it
    carries in the feud pull, whichever is bigger (ARC_ONCE 0: both, the v438 way). A payoff's fans follow the build: ARC_FBQ0 of
@@ -72,6 +72,8 @@ function aClash(x,y){return typeof grpPair==='function'&&grpPair(x,y)<0}
 function aGood(x,y){return typeof grpPair==='function'&&grpPair(x,y)>=4&&x!==y}
 function aStipFor(t){const sb=TRAITS[t]&&TRAITS[t].sb;if(!sb)return null;const l=Object.entries(sb).filter(([k])=>STIPS[k]&&!STIPS[k].ppv&&!STIPS[k].once&&(!STIPS[k].mt||STIPS[k].mt.includes('singles'))).sort((a,b)=>b[1]-a[1]);return l.length?l[0][0]:null}
 
+/* an arc's turn: they end up on that side, and a turn they pitched and are still trialling is settled by it, so it can't undo the story later */
+function aTurnTo(A,al){if(!A)return;if(A.al!==al){if(typeof pTurn==='function')pTurn(A);else A.al=al}A.turnW=AW();if(Array.isArray(S.trials))S.trials=S.trials.filter(t=>!(t.k==='turn'&&t.a===A.id))}
 /* ---- a segment as the arcs see it ---- */
 function aSegMatch(m,pos){const sh=typeof curShow==='function'?curShow():{};const win=m.nc?[]:(m.sides[m.winner]||[]);
  return {kind:'match',type:m.type,stip:typeof stipKey==='function'?stipKey(m):(m.stip||'std'),sides:m.sides,ids:m.sides.flat().filter(Boolean),win,fin:typeof finOf==='function'?finOf(m):'clean',pos:pos||'mid',ppv:!!(sh&&sh.ppv),title:m.title||null,nc:!!m.nc,...(()=>{const r=typeof riOn==='function'?riOn(m):null;return {ri:!!r,rix:r?r.X.id:null,rit:r?r.T.id:null,rik:r?r.k:null}})()}}
@@ -99,7 +101,7 @@ const ARCS={
   pick:A=>{if(A.al!=='f')return null;const l=aMates(A.id).map(aW).filter(w=>w&&w.al==='f'&&!w.inj);const B=aBest(l.length?l:aRoster([A.id]).filter(w=>w.al==='f'),w=>aMate(A,w)*3+w.pop/10+(l.includes(w)?50:0));return B?{b:B.id}:null},
   step:(s,a)=>sSame(s,a.a,a.b)||sTog(s,a.a,a.b),pay:(s,a)=>sSame(s,a.a,a.b),
   plan:(a,st)=>st==='build'?[{kind:'promo',type:'rally',a:a.a,b:a.b},{kind:'match',type:'tag',side:[a.a,a.b],n:2}]:[{kind:'match',type:'tag',side:[a.a,a.b],n:2}],
-  also:(a,s,n)=>{const A=aW(a.a),B=aW(a.b);if(A.al==='f'){if(typeof pTurn==='function')pTurn(A);else A.al='h'}A.turnW=AW();bumpHeat(a.a,a.b,a.q==='great'?55:35,[],`${A.name} turned on ${B.name}`);mor(B,-6);n.push(`🔄😈 ${A.name} turns on ${B.name}! ${A.name} is a heel now.`)},
+  also:(a,s,n)=>{const A=aW(a.a),B=aW(a.b);aTurnTo(A,'h');bumpHeat(a.a,a.b,a.q==='great'?55:35,[],`${A.name} turned on ${B.name}`);mor(B,-6);n.push(`🔄😈 ${A.name} turns on ${B.name}! ${A.name} is a heel now.`)},
   win:(a,w,q)=>({mic:1,pop:q==='great'?3:1.5})},
  faceturn:{lane:'mic',gets:'Mic, popularity and {B} on {A:their} side, as a face',star:1,i:'🛡️',n:'Face Turn',need:3,
   d:'Keep {A:them} close to a face until {A:they} can\'t stand by anymore, then {A:they} stands with {B:them}.',build:'In a segment with {B} (any side)',payoff:'On the same side as {B}: the turn',
@@ -107,7 +109,7 @@ const ARCS={
   pick:A=>{if(A.al!=='h')return null;const B=aBest(aRoster([A.id]).filter(w=>w.al==='f'),w=>w.pop+aMate(A,w)*2);return B?{b:B.id}:null},
   step:(s,a)=>s.ids.includes(a.a)&&s.ids.includes(a.b),pay:(s,a)=>sSame(s,a.a,a.b),
   plan:(a,st)=>st==='build'?[{kind:'match',type:'singles',vs:[a.a,a.b]},{kind:'promo',type:'callout',a:a.a,b:a.b}]:[{kind:'match',type:'tag',side:[a.a,a.b],n:2}],
-  also:(a,s,n)=>{const A=aW(a.a),B=aW(a.b);if(A.al==='h'){if(typeof pTurn==='function')pTurn(A);else A.al='f'}A.turnW=AW();const k=key(a.a,a.b);S.chem[k]=clamp((S.chem[k]||0)+2,-5,6);n.push(`🔄🛡️ ${A.name} stands with ${B.name}! ${A.name} is a face now.`)},
+  also:(a,s,n)=>{const A=aW(a.a),B=aW(a.b);aTurnTo(A,'f');const k=key(a.a,a.b);S.chem[k]=clamp((S.chem[k]||0)+2,-5,6);n.push(`🔄🛡️ ${A.name} stands with ${B.name}! ${A.name} is a face now.`)},
   win:(a,w,q)=>({mic:1,pop:q==='great'?3:1.5})},
  betrayal:{lane:'mic',gets:'Mic, popularity and a blood feud with {B}',star:1,i:'🗡️',n:'Betrayal',need:3,
   d:'Two heels on top of the world, until one of them wants it all.',build:'On the same side as {B} (at least one win along the way)',payoff:'Team with {B}, then turn on {B:them}',
@@ -377,7 +379,7 @@ const ARCS={
   pick:A=>{if(!Array.isArray(A.tr)||A.tr.length>=TR_SLOTS)return null;const t=['monster','hard'].find(x=>!A.tr.includes(x)&&TRAITS[x]&&!(x==='monster'&&A.tr.includes('under')));return t?{t}:null},
   step:(s,a)=>s.kind==='promo'&&s.type==='vignette'&&s.a===a.a,pay:(s,a)=>s.ppv&&s.kind==='match'&&s.ids.includes(a.a),
   plan:(a,st)=>st==='build'?[{kind:'promo',type:'vignette',a:a.a}]:[{kind:'match',type:'singles',side:[a.a],n:1,win:0,ppv:1}],
-  win:(a,w,q)=>aGiveTr(w,a.t)?{trait:a.t,ring:q==='great'?.6:.4}:{ring:q==='great'?.6:.4}},
+  win:(a,w,q)=>aGiveTr(w,a.t)?{trait:a.t,ring:q==='great'?1:.75}:{ring:q==='great'?1:.75}},
  factionwar:{lane:'trait',i:'⚔️',n:'Faction War',need:3,gets:'Popularity for the winners, and heat across both factions',
   d:'Two factions go to war: {A:theirs} and {B}\'s. If either doesn\'t have one yet, it forms now. Then they settle it on the biggest stage.',build:'A trios match against {B}\'s side, or a Faction Rally with {A:their} own',payoff:'A multi-person war against {B}\'s side on a PPV',
   pick:A=>aRoster([A.id]).filter(w=>w.g===A.g).length>=5?{}:null,
@@ -406,7 +408,7 @@ const ARCS={
   pick:A=>({}),
   step:(s,a)=>sSame(s,a.a,a.b)||sTog(s,a.a,a.b),pay:(s,a)=>sSame(s,a.a,a.b)||sTog(s,a.a,a.b),
   plan:(a,st)=>[{kind:'match',type:'tag',side:[a.a,a.b],n:2,win:st==='build'?1:null},{kind:'promo',type:'rally',a:a.b,b:a.a}],
-  also:(a,s,n)=>{const A=aW(a.a),B=aW(a.b);if(A.al==='h'){if(typeof pTurn==='function')pTurn(A);else A.al='f'}A.turnW=AW();bumpHeat(a.a,a.b,a.q==='great'?60:40,[],`${A.name} broke free of ${B.name}`);
+  also:(a,s,n)=>{const A=aW(a.a),B=aW(a.b);aTurnTo(A,'f');bumpHeat(a.a,a.b,a.q==='great'?60:40,[],`${A.name} broke free of ${B.name}`);
    (S.teams||[]).forEach(t=>{if(t.m.includes(a.a)&&t.m.includes(a.b))t.m=t.m.filter(x=>x!==a.a)});S.teams=(S.teams||[]).filter(t=>t.m.length>=2);mor(A,a.q==='great'?12:8);n.push(`⛓️ ${A.name} has had enough, and turns on ${B.name}!`)},
   win:(a,w,q)=>({mic:.8,pop:q==='great'?4:2})},
  sellout:{lane:'trait',i:'💼',n:'The Corporate Offer',need:3,choice:[{k:'sign',n:'💼 Sign',d:'{A:They} shaves {A:their} head in the ring and cuts a live promo selling baby powder, for a top spot. {A:They} turns heel if {A:they} was a face.'},{k:'refuse',n:'✊ Refuse',d:'{A:They} stays true to {A:themself} and the fans. {A:They} turns face if {A:they} was a heel.'}],
@@ -416,13 +418,13 @@ const ARCS={
   step:(s,a)=>s.kind==='promo'&&s.ids.includes(a.a),pay:(s,a)=>s.kind==='match'&&s.ids.includes(a.a)&&sBig(s),
   plan:(a,st)=>st==='build'?[{kind:'promo',type:'interview',a:a.a}]:[{kind:'match',type:'singles',side:[a.a],n:1,main:curShow().ppv?0:1}],
   also:(a,s,n)=>{const A=aW(a.a);if(!a.choice)a.choice=seeded((S.seed||'')+'|sell|'+a.id)()<.5?'sign':'refuse';
-   if(a.choice==='sign'){if(A.al==='f'){if(typeof pTurn==='function')pTurn(A);else A.al='h'}A.turnW=AW();popx(A,a.q==='great'?8:5);S.money.p+=Math.round(aCost('sellout')*4);mor(A,4);n.push(`💼 ${A.name} signs with the corporation, shaves ${aPr(A,'their')} head in the middle of the ring and cuts a live promo selling baby powder. A top spot awaits.`)}
-   else{if(A.al==='h'){if(typeof pTurn==='function')pTurn(A);else A.al='f'}A.turnW=AW();popx(A,a.q==='great'?5:3);mor(A,a.q==='great'?14:8);n.push(`✊ ${A.name} turns the corporation down, and the crowd loves ${aPr(A,'them')} for it.`)}},
+   if(a.choice==='sign'){aTurnTo(A,'h');popx(A,a.q==='great'?8:5);S.money.p+=Math.round(aCost('sellout')*4);mor(A,4);n.push(`💼 ${A.name} signs with the corporation, shaves ${aPr(A,'their')} head in the middle of the ring and cuts a live promo selling baby powder. A top spot awaits.`)}
+   else{aTurnTo(A,'f');popx(A,a.q==='great'?5:3);mor(A,a.q==='great'?14:8);n.push(`✊ ${A.name} turns the corporation down, and the crowd loves ${aPr(A,'them')} for it.`)}},
   win:(a,w,q)=>a.choice==='refuse'?{fans:2}:{}},
  absolute:{lane:'ring',star:1,i:'👑',n:'Absolute Power',need:3,gets:'Heat with {B}, and popularity for whoever wins the final match (more if {B} stops {A:them})',
   d:'A champion corrupted by the title will do anything to keep it, until someone has to stop {A:them} at any cost.',build:'A title defense {A:they} wins however {A:they} can (a dirty finish or a run-in counts)',payoff:'A title match against {B} on a PPV',
   pick:A=>{const t=Object.values(S.titles||{}).find(t=>t.kind==='singles'&&t.holders.length===1&&t.holders[0]===A.id);return t?{t2:t.id}:null},
-  step:(s,a)=>{if(!(s.kind==='match'&&s.title===a.t2&&sWon(s,a.a)))return false;if((a.have||0)>=1){const A=aW(a.a);if(A.al==='f'){if(typeof pTurn==='function')pTurn(A);else A.al='h';A.turnW=AW()}}return true},
+  step:(s,a)=>{if(!(s.kind==='match'&&s.title===a.t2&&sWon(s,a.a)))return false;if((a.have||0)>=1){const A=aW(a.a);if(A.al==='f')aTurnTo(A,'h')}return true},
   pay:(s,a)=>s.ppv&&s.title===a.t2&&sVs(s,a.a,a.b)&&!!S.titles[a.t2]?.holders.includes(a.a),
   plan:(a,st)=>{const t=S.titles[a.t2];if(!t||!t.holders.includes(a.a))return null;return st==='build'?[{kind:'match',type:'singles',side:[a.a],n:1,oppF:w=>w.id!==a.b,title:a.t2,win:0,fin:'cheat'}]:[{kind:'match',type:'singles',vs:[a.a,a.b],title:a.t2,ppv:1}]},
   also:(a,s,n)=>{const wi=s.win[0];bumpHeat(a.a,a.b,40,[],'Absolute power');if(wi===a.b){popx(aW(a.b),a.q==='great'?8:5);n.push(`👑 ${aW(a.b).name} stops ${aW(a.a).name} at last.`)}else if(wi===a.a){popx(aW(a.a),3);n.push(`👑 Nobody can stop ${aW(a.a).name}. Not yet.`)}},
@@ -448,7 +450,7 @@ function aStopArc(D){const st=D.stops;const at=a=>st[Math.min((a&&a.have)||0,st.
  const mkTeam=(n,m,type)=>{S.teams=S.teams||[];const t={id:'t'+(typeof nextId==='function'?nextId():S.nid++),n,type,m};S.teams.push(t);return t};
  const chemUp=(m,v)=>{for(let i=0;i<m.length;i++)for(let j=i+1;j<m.length;j++){const k=key(m[i],m[j]);S.chem[k]=clamp((S.chem[k]||0)+v,-5,6)}};
  const peace=(x,y,how)=>{const k=key(x,y);if(S.heat&&S.heat[k]>0&&typeof endFeud==='function')endFeud(k,how,'🤝')};
- const turnTo=(A,al)=>{if(A.al!==al){if(typeof pTurn==='function')pTurn(A);else A.al=al}A.turnW=AW()};
+ const turnTo=aTurnTo;
  Object.assign(ARCS,{
  number:{lane:'ring',i:'🧨',n:'Got Your Number',bstep:0,gets:'In-ring, and on a great payoff Daredevil',
   d:'{B} has {A:their} number. {A:They} loses to {B:them} again and again, until {A:they} comes up with a move too dangerous for anyone else to try. Then {A:they} tries it.',
@@ -1187,14 +1189,19 @@ function aFansTo(g,n){try{if(typeof fbSync!=='function'||!fbSync('p')||!S.fb||!S
  const go=()=>{const f=S.fb.p;f[g]=Math.max(0,(f[g]||0)+Math.round(n));S.fans.p=fbSum('p')};if(typeof fbStory==='function')fbStory(go);else go()}catch(e){S.fans.p+=n}}
 /* the trait an arc promises: it fills an open slot, or goes on top of full ones */
 function aGiveTr(w,t){if(typeof trAdd==='function')trAdd(w,t);return Array.isArray(w.tr)&&w.tr.includes(t)?t:null}
+/* the skill a payoff promises: ARC_GSTAT weeks of training for someone still learning, and never less than ARC_STATG points,
+   so an established star feels it too; it closes at most ARC_STATTOP of the gap to 99. Story, not training: no
+   learning-speed roll and no per-gain cap */
+const ARC_STATG=5,ARC_STATTOP=.6;
+function aStatUp(v,tg,rq,mult){v=+v||0;if(v>=99)return 0;const g=Math.max(ARC_STATG,tg*ARC_GSTAT)*rq*mult;return Math.max(0,Math.min(g,(99-v)*ARC_STATTOP))}
 function arcFinish(a,s,stars,notes){const D=aD(a);const A=aW(a.a);if(a.k==='haircut'&&A)A.wig=1;const c0=A?{r:Math.round(A.ring-(a.gr||0)),m:Math.round(A.mic-(a.gm||0)),p:Math.round(A.pop),rb:!!A.rbDue}:null;/* v631: the climb includes what the stops grew */let celBrk=0,celBrkA=0,celFans=0;const q=a.st.reduce((x,y)=>x+y,0)/a.st.length;a.q=q>=ARC_GREAT-aEase(A)?'great':'good';const RQ=aRQ(q,A);a.rq=Math.round(RQ*100)/100;a.done=1;
  try{if(D.also)D.also(a,s,notes)}catch(e){console.warn('arc payoff',e)}
  try{const SL=arcStoryOf(a);if(SL&&SL.choice){if(!a.choice){const wa=s.win.includes(a.a);const o=SL.choice.find(o=>o.win&&(o.win==='a')===wa)||SL.choice[Math.floor(seeded((S.seed||'')+'|ch|'+a.id)()*SL.choice.length)];a.choice=o.k}const o=SL.choice.find(o=>o.k===a.choice);if(o&&o.fx)o.fx(a,s,notes)}if(SL&&SL.after)SL.after(a,s,notes)}catch(e){console.warn('arc storyline',e)}
  const RW=ARC_BUILDS_B[a.k]&&a.b&&aW(a.b)?aW(a.b):A;const rf=RW&&RW.own==='p'&&!(RW===A&&(a.star||D.lane==='star'))?aRiseF(RW):0;const rp0=RW?(RW.pop||0):0;
  let r={};try{r=D.win?(D.win(a,A,a.q)||{}):{}}catch(e){console.warn('arc reward',e)}
  const story=a.star||D.lane==='star';const parts=[];const FX=a.fit?ARC_FIT:1;if(a.fit){S.arcFitK=S.arcFitK||{};const was=S.arcFitK[a.a];S.arcFitK[a.a]=1;notes.push(`✨ ${was?'':'Found it: '}${A.name} was made for this. ${aName(a.k,a.v)} hits harder with ${aPr(A,'them')}.`)}
- if(!story&&r.ring&&A.own){const g=trainGain(A.ring)*(ARC_BARS?(a.q==='great'?ARC_G2:ARC_G1):ARC_GSTAT*RQ)*r.ring*FX;const v0=A.ring;addR(A,g);if(A.ring>v0)parts.push(`In-ring +${Math.round((A.ring-v0)*10)/10}`)}
- if(!story&&r.mic&&A.own){const g=trainGain(A.mic,1)*(ARC_BARS?(a.q==='great'?ARC_G2:ARC_G1):ARC_GSTAT*RQ)*r.mic*FX;const v0=A.mic;addM(A,g);if(A.mic>v0)parts.push(`Mic +${Math.round((A.mic-v0)*10)/10}`)}
+ if(r.ring&&A.own){const v0=A.ring;A.ring=v0+aStatUp(v0,trainGain(v0),ARC_BARS?(a.q==='great'?ARC_G2:ARC_G1)/ARC_GSTAT:RQ,r.ring*FX);if(A.ring>v0){A.gx=(A.gx||0)+1;parts.push(`In-ring +${Math.round((A.ring-v0)*10)/10}`)}}
+ if(r.mic&&A.own){const v0=A.mic;A.mic=v0+aStatUp(v0,trainGain(v0,1),ARC_BARS?(a.q==='great'?ARC_G2:ARC_G1)/ARC_GSTAT:RQ,r.mic*FX);if(A.mic>v0){A.gx=(A.gx||0)+1;parts.push(`Mic +${Math.round((A.mic-v0)*10)/10}`)}}
  const pop=Math.round(((r.pop||0)+(story?(ARC_BARS?(a.q==='great'?2:1):1.5*RQ):0))*FX*10)/10;if(pop&&A.own){popx(A,pop);parts.push(`popularity +${pop}`)}
  if(r.bpop&&a.b&&aW(a.b)){popx(aW(a.b),r.bpop);parts.push(`${aW(a.b).name} popularity +${r.bpop}`)}
  /* v437: building someone up — the lower on the card, the bigger the lift; a superstar in the payoff rubs off; an upper-midcarder breaks through */
@@ -1209,7 +1216,7 @@ function arcFinish(a,s,stars,notes){const D=aD(a);const A=aW(a.a);if(a.k==='hair
  if(r.fg2&&typeof FG_N!=='undefined')parts.push(`a second style: ${(typeof FG_S!=='undefined'?FG_S:FG_N)[r.fg2]}`);if(r.fgh&&typeof FG_N!=='undefined')parts.push(`halfway to winning over ${FG_N[r.fgh]}`);
  if(r.grp&&A.own)aFansTo(r.grp,Math.round(ARC_FANS*.6));
  if(A.own&&!r.lost)mor(A,ARC_BARS?(a.q==='great'?10:6):Math.round(8*RQ));
- {const bq=!ARC_BARS?RQ:ARC_FBQ&&a.q!=='great'?ARC_FBQ0+(1-ARC_FBQ0)*clamp((q-ARC_FBQLO)/(ARC_GREAT-aEase(A)-ARC_FBQLO),0,1):1;const f=Math.round(ARC_FANS*(r.fans||1)*bq*(ARC_BARS&&a.q==='great'?1.3:1)*(1+ARC_RISEF*rf)*(typeof fanGrowF==='function'?fanGrowF(S.fans.p):1)/100)*100;if(f>0){const ws=[A,a.b&&aW(a.b)].filter(w=>w&&w.own==='p');try{if(r.cas)aFansTo('cas',f);else if(typeof fbHit==='function'&&ws.length)fbHit('p',ws,f);else S.fans.p+=f}catch(e){S.fans.p+=f}celFans=f;parts.push(`+${fmtFans(f)} fans`)}}
+ {const bq=!ARC_BARS?RQ:ARC_FBQ&&a.q!=='great'?ARC_FBQ0+(1-ARC_FBQ0)*clamp((q-ARC_FBQLO)/(ARC_GREAT-aEase(A)-ARC_FBQLO),0,1):1;const f=Math.round(ARC_FANS*(r.fans||1)*bq*(ARC_BARS&&a.q==='great'?1.3:1)*(1+ARC_RISEF*rf)*(typeof fanGrowF==='function'?Math.sqrt(fanGrowF(S.fans.p)):1)/100)*100;if(f>0){const ws=[A,a.b&&aW(a.b)].filter(w=>w&&w.own==='p');try{if(r.cas)aFansTo('cas',f);else if(typeof fbHit==='function'&&ws.length)fbHit('p',ws,f);else S.fans.p+=f}catch(e){S.fans.p+=f}celFans=f;parts.push(`+${fmtFans(f)} fans`)}}
  A.arcEnd=AW();A.arcLast=(A.arcLast||[]).concat([a.k]).slice(-4);S.arcLog=(S.arcLog||[]).concat([{s:S.season,w:AW(),k:a.k,v:a.v||0,a:a.a,b:a.b||null,q:a.q,fit:a.fit||0,sl:a.sl||null,...(a.father?{father:a.father}:{}),bb:RW&&RW!==A?RW.id:null}]).slice(-40);S.arcDone=(S.arcDone||0)+1;if(a.q==='great')S.arcGreatN=(S.arcGreatN||0)+1;if(a.q==='great'&&s.ppv&&S.season>=2){S.arcM=S.arcM||{};S.arcM.ppvg=S.arcM.ppvg||AW()}
  {const nt=`📖✅ ${arcLine(a,'pay')} ${arcLine(a,a.q)} ${D.n} ${a.q==='great'?'— a great payoff':'paid off'}${parts.length?': '+parts.join(', '):''}.`;notes.push(nt);
   /* v623: what the arc-complete screen shows (arccel.js): the stats before and after, the breakthrough, the fans and the rest */
