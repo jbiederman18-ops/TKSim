@@ -83,6 +83,8 @@ hookStep('airPair','budget: trim what the bank can\'t cover',{before(ctx){const 
  try{bl.forEach(b=>{if(!S.card||!S.card[b]||!S.money||S.money[b]==null)return;const dr=bgTrim(b,S.card[b],{});if(dr.length)pre[b]=dr;const c=bgCommitCost(b);if(c)S.bgcc[b]=c})}catch(e){console.warn('budget show',e)}},
  after(ctx,out){const pre=ctx.pre,bl=ctx.bl;
  try{if(out&&out.cash&&!out.ppv)bl.forEach(b=>{const c=out.cash[b];if(!c||c.tix==null)return;const g=(c.tix||0)+(c.merch||0)+(c.ad||0);S.bgG=S.bgG||{};S.bgG[b]=S.bgG[b]==null?g:Math.round(S.bgG[b]*.75+g*.25)})}catch(e){}
+ /* what each show spends on production and stipulations, kept apart for TV nights and PPVs (bgSpendAvg) */
+ try{if(out&&out.cash)bl.forEach(b=>{const c=out.cash[b];if(!c||c.stip==null)return;const v=(c.stip||0)+(c.prod||0),k=out.ppv?'ppv':'tv';S.bgS=S.bgS||{};const o=S.bgS[b]=S.bgS[b]||{};o[k]=o[k]==null?v:Math.round(o[k]*(k==='ppv'?.5:.75)+v*(k==='ppv'?.5:.25))})}catch(e){}
  try{bl.forEach(b=>{if(pre[b]&&bgHum(b)&&out&&out.notes)out.notes.push(`${typeof ON==='function'&&ON()?nameOf(b)+': ':''}💸 Not enough in the bank for everything on the card: ${pre[b].join(', ')} ${pre[b].length>1?'were':'was'} dropped before the show.`)})}catch(e){}}});
 
 /* ---- paying the network back, out of the TV deal, never into the red ---- */
@@ -105,20 +107,54 @@ function bgTvNight(b,r){try{const g=S.bgG&&S.bgG[b];if(r==null&&g!=null)return g
 function bgPpvNight(b,r){try{r=r==null?MB_PAR:r;let t=tixRev(b,true)+merchRev(b,r,true)+ppvGross((typeof fbAud==='function'?fbAud(b,'ppv'):S.fans[b]),r,false);const T=econCap()*REV_CAP_PPV;if(t>T)t=T+(t-T)*REV_KEEP;return Math.round(t-ppvBill(b,false))}catch(e){return 0}}
 /* rehab bills over the next month: each injured wrestler's bill for the weeks they're still out (at most a month) */
 function bgMedMonth(b){try{if(typeof medBill!=='function'||!medBill(b))return 0;return Math.round(ownList(b).filter(w=>w.inj>0&&!w.susp&&!w.away).reduce((a,w)=>a+sal(w)*INJ_BILL*Math.min(MO,w.inj),0))}catch(e){return 0}}
-/* the month: TV deal every week, three TV nights, one PPV night, arena & crew, payroll and rehab. net = payroll room.
-   Production, stipulations and selling out come out of each show on top; the viewership bonus comes on top too. */
-function bgMonth(b,r){try{const m={tv:tvSigned(b)*MO,tvn:bgTvNight(b,r)*(MO-1),ppv:bgPpvNight(b,r),ops:opsCost(b)*MO,pay:payroll(b)*MO,med:bgMedMonth(b)};
- m.net=m.tv+m.tvn+m.ppv-m.ops-m.pay-m.med;return m}catch(e){return {tv:0,tvn:0,ppv:0,ops:0,pay:0,med:0,net:0}}}
+/* the rating a forecast is built on: the average of this brand's last BG_RECENT shows, to the nearest ¼★ (the par rating
+   before it has any). Every line of the month uses the same one, so the forecast never mixes your own record with a guess. */
+const BG_RECENT=4;  /* howto.js's money paragraph quotes it */
+function bgRate(b){try{const h=(S.history||[]).filter(x=>x[b]!=null).slice(-BG_RECENT);if(!h.length)return MB_PAR;return Math.round(h.reduce((a,x)=>a+x[b],0)/h.length*4)/4}catch(e){return MB_PAR}}
+/* what a show usually spends on production and stipulations: running averages of TV nights and PPVs (S.bgS), fed by airPair */
+function bgSpendAvg(b,ppv){const o=S.bgS&&S.bgS[b];const v=o&&o[ppv?'ppv':'tv'];return v==null?0:v}
+/* the TV deal next season, at today's audience: renegotiated from the fanbase, with no new-company bonus or light-draft cut */
+function bgNextTv(b){try{return tvIncome(typeof fbAud==='function'?fbAud(b,'tv'):S.fans[b])}catch(e){return tvSigned(b)}}
+/* the month: TV deal every week, the viewership bonus, three TV nights and one PPV night at the same rating (bgRate unless
+   r is given), what your shows usually spend on production and stipulations, arena & crew, payroll and rehab. net = what a
+   typical month leaves over. nextNet: the same month next season, the TV deal renegotiated at today's audience (the
+   viewership bonus starts again from zero, and season 1's new-company bonus is gone). Selling out isn't counted. */
+function bgMonth(b,r){try{const at=r==null?bgRate(b):r;const m={r:at,tv:tvSigned(b)*MO,vb:tvBonus(b)*MO,tvn:bgTvNight(b,at)*(MO-1),ppv:bgPpvNight(b,at),
+  spend:Math.round(bgSpendAvg(b,false)*(MO-1)+bgSpendAvg(b,true)),ops:opsCost(b)*MO,pay:payroll(b)*MO,med:bgMedMonth(b)};
+ m.net=m.tv+m.vb+m.tvn+m.ppv-m.spend-m.ops-m.pay-m.med;m.nextTv=bgNextTv(b)*MO;m.nextNet=m.net-m.tv-m.vb+m.nextTv;return m}
+ catch(e){return {r:MB_PAR,tv:0,vb:0,tvn:0,ppv:0,spend:0,ops:0,pay:0,med:0,net:0,nextTv:0,nextNet:0}}}
 function payRoom(b){return bgMonth(b||'p').net}
 const sgnMoney=v=>`${v>=0?'+':'−'}${money(Math.abs(Math.round(v)))}`;
+/* the next PPV's week (this one when tonight is a PPV), or the season's last week when none is left */
+function bgPpvWk(){for(let w=S.week;w<=SEASON;w++)if(PPVS[w])return w;return SEASON}
+/* the bank after the next PPV, and after the viewership check the network brings the week after it: tonight's card as
+   booked, then every week to the PPV at your recent rating (bgRate) and your usual production and stipulations, the TV
+   deal, payroll, arena & crew, rehab bills and advance repayments as endWeek settles them. r: the rating to assume. */
+function bgProject(b,r){try{if(!S||S.phase!=='season')return null;b=b||'p';const at=r==null?bgRate(b):r;const P=bgPpvWk();let bank=S.money[b]||0,owe=(S.adv&&S.adv[b])||0;
+ const inj=ownList(b).filter(w=>w.inj>0&&!w.susp&&!w.away).map(w=>({n:w.inj,c:sal(w)*INJ_BILL}));const hum=typeof MOR_HUM!=='function'||MOR_HUM(b);
+ const tv=tvSigned(b),vb=tvBonus(b),pay=payroll(b),ops=opsCost(b);let view=hum?((S.view&&S.view[b]&&S.view[b].amt)||0):0;
+ for(let w=S.week;w<=P;w++){const ppv=!!PPVS[w];
+  bank+=(ppv?bgPpvNight(b,at):bgTvNight(b,at))-(w===S.week?bgSpend(b):bgSpendAvg(b,ppv));
+  const k=w-S.week,med=INJ_BILL&&hum?inj.reduce((a,x)=>a+(x.n>k?x.c:0),0):0;
+  bank+=tv+(hum?0:vb)-pay-ops-med;if(hum)view+=vb;
+  if(owe>0){const p=Math.max(0,Math.min(owe,Math.round(tv*ADV_CUT),Math.floor(bank)));bank-=p;owe-=p}}
+ return {bank:Math.round(bank+view),view:Math.round(view),wk:P,ppv:PPVS[P]||'the season finale',owe:Math.round(owe)}}catch(e){return null}}
+window.bgProject=bgProject;window.bgRate=bgRate;window.bgPpvWk=bgPpvWk;
 /* what a contract does to the budget: dSal = the change in weekly salary, bonus = due on signing */
-function roomCard(dSal,bonus,o){o=o||{};const r0=payRoom('p'),r1=r0-dSal*MO,bank=S.money.p||0;const cls=v=>v>=0?'good':'bad';
- return `<div class="card"><div class="row sb"><span>Payroll room</span><span><b class="${cls(r0)}">${sgnMoney(r0)}</b> → <b class="${cls(r1)}">${sgnMoney(r1)}</b>/mo</span></div>
- <div class="muted tiny">${dSal?`This deal is ${sgnMoney(dSal*MO)}/mo on your payroll${o.now!=null?` (they make ${moSal(o.now)} now)`:''}. `:'No change to your payroll. '}${r1<0?`<b class="bad">You'd lose about ${money(-r1)} in a typical month</b> (3 TV shows and a PPV at ${fracTxt(MB_PAR)}★) before production and stipulations.`:`A typical month (3 TV shows and a PPV) still leaves ${money(r1)} for production, stipulations and signings.`}</div>
+function roomCard(dSal,bonus,o){o=o||{};const M=bgMonth('p'),r0=M.net,r1=r0-dSal*MO,n1=M.nextNet-dSal*MO,bank=S.money.p||0;const cls=v=>v>=0?'good':'bad';
+ return `<div class="card"><div class="row sb"><span>Left over a month</span><span><b class="${cls(r0)}">${sgnMoney(r0)}</b> → <b class="${cls(r1)}">${sgnMoney(r1)}</b>/mo</span></div>
+ ${S.phase==='season'&&Math.abs(M.nextNet-M.net)>=5?`<div class="row sb"><span class="muted tiny">Next season, at today's audience</span><span class="tiny"><b class="${cls(n1)}">${sgnMoney(n1)}</b>/mo</span></div>`:''}
+ <div class="muted tiny">${dSal?`This deal is ${sgnMoney(dSal*MO)}/mo on your payroll${o.now!=null?` (they make ${moSal(o.now)} now)`:''}. `:'No change to your payroll. '}${r1<0?`<b class="bad">You'd lose about ${money(-r1)} in a typical month</b> (3 TV shows and a PPV at ${fracTxt(M.r)}★, with your usual production and stipulations).`:`A typical month (3 TV shows and a PPV at ${fracTxt(M.r)}★, with your usual production and stipulations) still leaves ${money(r1)}.`}${tvLaunch('p')&&n1<r1?` The ${moSal(tvLaunch('p'))} new-company bonus ends with season ${S.season}.`:''}</div>
  ${bonus?`<div class="row sb" style="margin-top:4px"><span class="tiny">Bonus due on signing</span><span class="tiny">${money(bonus)} of ${money(bank)} in the bank → <b class="${cls(bank-bonus)}">${money(bank-bonus)}</b></span></div>`:''}</div>`}
 /* one line for a quick re-sign button */
-function roomAfter(dSal){const r=payRoom('p')-dSal*MO;return `<span class="${r>=0?'muted':'bad'} tiny">Payroll room after: ${sgnMoney(r)}/mo</span>`}
+function roomAfter(dSal){const r=payRoom('p')-dSal*MO;return `<span class="${r>=0?'muted':'bad'} tiny">Left over a month after: ${sgnMoney(r)}</span>`}
 window.bgMonth=bgMonth;window.payRoom=payRoom;window.roomCard=roomCard;window.roomAfter=roomAfter;window.bgTvNight=bgTvNight;window.bgPpvNight=bgPpvNight;
+
+/* ---- two PPVs before the season ends: what next season's TV deal looks like at today's audience ---- */
+const BG_WARN=SEASON-7;   /* the week that starts right after the third-last PPV */
+hookStep('endWeek','budget: next season\'s TV deal',{after(ctx,r,notes){try{if(ON()||S.phase!=='season'||S.week!==BG_WARN||!Array.isArray(notes))return;
+ const M=bgMonth('p'),l=tvLaunch('p');const n=`📺 Two PPVs left in season ${S.season}. Next season the TV deal is renegotiated at your audience: about ${moSal(bgNextTv('p'))} at today's fans${l?`, and the ${moSal(l)} new-company bonus ends`:''}${M.vb?`, with the viewership bonus starting again from zero`:''}. A typical month would leave ${sgnMoney(M.nextNet)} (${sgnMoney(M.net)} now). Contracts you sign or re-sign now carry into it.`;
+ notes.push(n);news(n)}catch(e){console.warn('next season',e)}}});
 
 /* ---- the Office: what's owed to the network ---- */
 if(typeof finCard==='function'){hookStep('finCard','budget.js',{after(ctx,h){try{const o=S.adv&&S.adv.p,a=bgAdvEst('p');let x='';

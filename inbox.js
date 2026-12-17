@@ -55,7 +55,7 @@ function voiceFor(k,row){
  return null}
 const KIND={callup:['📣','Ready for the call-up'],rein:['🎭','Wants a reinvention'],tamp:['🕵️','A word about another offer'],med:['🚑','The trainer, with an update'],trade:['🔁','The rival on the line'],cd:['⏳','The countdown debut, at your door'],oc:['📝','Your open challenger is back'],tape:['📼','A tape on your desk']};
 /* who's standing in line for each one */
-function whoOf(x){if(x.k==='ahold'||x.k==='aback')return x.id;if(x.k==='ask')return x.a.who;if(x.k==='agent')return x.w.id;if(x.k==='crisis')return S.crisis&&S.crisis.a;if(x.k==='pitch')return S.pitch&&S.pitch.a;if(x.k==='tape')return '📼';if(x.k==='net'||x.k==='mand')return NET_WHO;if(x.k==='fg'){const f=fgVisit();return f?f.F.id:'?'}if(x.k==='fgd'){const f=fgDrift();return f?f.A.id:'?'}if(x.k==='tr'){const w=trVisit();return w?w.id:'?'}if(x.k==='trade')return '📞';if(x.k==='tsug'){const t=tsVisit();return t?tsVisitLead(t):'?'}const v=voiceFor(x.k,x.row);return v?v[0]:'?'}
+function whoOf(x){if(x.k==='ahold'||x.k==='aback')return x.id;if(x.k==='ask')return x.a.who;if(x.k==='agent')return x.w.id;if(x.k==='crisis')return S.crisis&&S.crisis.a;if(x.k==='pitch')return S.pitch&&S.pitch.a;if(x.k==='tape')return '📼';if(x.k==='net'||x.k==='mand'||x.k==='bone')return NET_WHO;if(x.k==='fg'){const f=fgVisit();return f?f.F.id:'?'}if(x.k==='fgd'){const f=fgDrift();return f?f.A.id:'?'}if(x.k==='tr'){const w=trVisit();return w?w.id:'?'}if(x.k==='trade')return '📞';if(x.k==='tsug'){const t=tsVisit();return t?tsVisitLead(t):'?'}const v=voiceFor(x.k,x.row);return v?v[0]:'?'}
 /* ---- what's waiting ---- */
 function inboxList(){if(!allowed())return [];const out=[];
  if(S.crisis&&S.w[S.crisis.a]&&S.w[S.crisis.a].own==='p'&&typeof CRISES!=='undefined'&&CRISES[S.crisis.k])out.push({k:'crisis',open:()=>_oc()});
@@ -63,6 +63,7 @@ function inboxList(){if(!allowed())return [];const out=[];
  try{if(typeof arcDeskList==='function')arcDeskList().forEach(x=>out.push({k:x.k,id:x.id,open:()=>arcDeskOpen(x.k,x.id)}))}catch(e){console.warn('inbox arcs',e)}
  try{if(netDue())out.push({k:'net',open:openNet})}catch(e){console.warn('inbox net',e)}
  try{if(mandDue())out.push({k:'mand',open:openMand})}catch(e){console.warn('inbox mandate',e)}
+ try{if(boneDue())out.push({k:'bone',open:openBone})}catch(e){console.warn('inbox rescue',e)}
  try{if(typeof fgVisit==='function'&&fgVisit())out.push({k:'fg',open:()=>window.openFg()})}catch(e){console.warn('inbox friends',e)}
  try{if(typeof fgDrift==='function'&&fgDrift())out.push({k:'fgd',open:openFgd})}catch(e){console.warn('inbox drift',e)}
  try{if(typeof trVisit==='function'&&trVisit())out.push({k:'tr',open:openTr})}catch(e){console.warn('inbox traits',e)}
@@ -95,7 +96,7 @@ function openAgent(id){const w=S.w[id];if(!w)return closeModal();const blk=w.neg
  const ask=blk?`They walked away from talks — only a re-sign at their price works now (${money(resignCost(w))}).`:`They want about ${moSal(askSal(w))}${typeof dealWantList==='function'&&dealWantList(w).length&&w.pop>=58?', plus a say in things':''}.`;
  openModal(`<div class="h mhd mt">✍️ ${last?'Last show on the contract':'Two shows left on the contract'}</div><div class="duo" style="align-items:center">${face(w)}</div>
  <div class="scene brief ibx">${line?voiceH(`${w.name}'s agent`,line):''}<div class="brow"><span class="muted tiny">${esc(ask)}${st?' '+esc(st.replace(/^./,c=>c.toUpperCase()))+'.':''}</span></div></div>
- <div class="muted tiny" style="margin:8px 0">${esc(w.name)} · ${typeof attnMood==='function'?esc(attnMood(w.mor)):'morale '+Math.round(w.mor)} · POP ${Math.round(w.pop)} · ${w.al==='f'?'Face':'Heel'} · makes ${moSal(sal(w))} · payroll room ${typeof payRoom==='function'?sgnMoney(payRoom('p'))+'/mo':'—'}</div>
+ <div class="muted tiny" style="margin:8px 0">${esc(w.name)} · ${typeof attnMood==='function'?esc(attnMood(w.mor)):'morale '+Math.round(w.mor)} · POP ${Math.round(w.pop)} · ${w.al==='f'?'Face':'Heel'} · makes ${moSal(sal(w))} · ${typeof payRoom==='function'?sgnMoney(payRoom('p'))+' left over a month':''}</div>
  ${blk?`<button class="choice" onclick="agentAnswer('${id}','sign')"><span class="key"><span>A</span></span><div>✍️ Re-sign at their price · ${esc(money(resignCost(w)))}</div><div class="muted tiny">Another ${conTerm(w,'p',w.con)} weeks at ${moSal(askSal(w))}, no haggling.</div>${typeof roomAfter==='function'?roomAfter(askSal(w)-sal(w)):''}</button>`
   :`<button class="choice" onclick="agentAnswer('${id}','talk')"><span class="key"><span>A</span></span><div>🤝 "Let's talk"</div><div class="muted tiny">Open the negotiation now — money, perks and promises.</div></button>`}
  ${last?`<button class="choice" onclick="agentAnswer('${id}','go')"><span class="key"><span>B</span></span><div>👋 "Let them test the market"</div><div class="muted tiny">${esc(w.name)} becomes a free agent after tonight's show${isChamp(w.id)?' — and their title goes vacant':''}.</div></button>`
@@ -188,6 +189,36 @@ function openMand(){if(!mandDue())return closeModal();const md=S.mand.p,M=MANDS[
  openModal(`<div class="h mhd mt">${PH90()?'☎️ The network, on line one: a new mandate':'📺 New network mandate'}</div>${nexBoard(mandMood(md))}<div class="scene brief ibx">${voiceH(NET_WHO,mandLine(md),nexPick(md.k+md.due),mandMood(md))}<div class="brow"><div>${M.i} <b>${esc(M.n)}</b> by ${esc(md.ppv)}</div><div class="muted tiny" style="margin-top:6px">${left<=0?'Due tonight':`Week ${md.due} · ${left+1} shows, counting tonight's`}. Deliver: +${esc(money(md.cash))} and ${esc(fmtFans(md.fans))} fans. Miss it: −${esc(fmtFans(MAND_MISS))} fans.</div></div></div>
  <button class="choice" onclick="mandAccept()"><span class="key"><span>A</span></span><div>🙇 "${esc(mandReply(md))}"</div></button>`)}
 window.mandAccept=function(){if(typeof mpLocked==='function'&&mpLocked())return;if(!mandDue())return closeModal();S.mand.p.seen=1;save();try{render()}catch(e){}closeModal()};
+/* ---- v785: in the red, the network throws you a bone. While your bank is past the overdraft line (inRed) the executive
+   comes to the door, at most once every BONE_GAP weeks, with two ways out: the network buys out one of your contracts (one
+   of the two biggest salaries without a title: BONE_BUY months of their pay to you, and their salary is off your payroll),
+   or fronts BONE_ADV weeks of your TV deal at a steep BONE_FEE, repaid out of the TV deal like any advance (ADV_CUT a week).
+   Or you turn it down and fix it yourself. Every answer is certain: the cost is the wrestler, the fee, or the red. */
+const BONE_GAP=4,BONE_BUY=1,BONE_ADV=2,BONE_FEE=.25;  /* howto.js's money paragraph quotes these four */
+function boneDue(){if(!S||S.phase!=='season'||typeof inRed!=='function'||!inRed('p'))return false;const o=S.bone&&S.bone.p;return !(o!=null&&AW()-o<BONE_GAP)}
+function boneBuys(){return ownList('p').filter(w=>!isChamp(w.id)&&!w.away).sort((a,b)=>sal(b)-sal(a)).slice(0,2)}
+const boneBuyAmt=w=>Math.round(sal(w)*MO*BONE_BUY);
+function boneAdv(){const a=Math.round(tvSigned('p')*BONE_ADV);return {amt:a,owe:Math.round(a*(1+BONE_FEE))}}
+function boneLine(){const sd='bone'+AW();if(PH90())return pickL([`I'm calling because accounting called me. Your checks are bouncing, and bouncing checks are bad for our show. Let's fix it.`,
+  `Look, nobody upstairs wants to read about your payroll in the newspaper. I've got two ideas. Grab a pen.`],sd);
+ return pickL([`So. Accounting tells me your paychecks are bouncing. That's your little problem, and it's about to be ours. Here's what we can do.`,
+  `I'm not here to yell. The board did enough of that this morning. Your bank's in the red, and we'd like our show to have wrestlers on it. Two options.`,
+  `Consider this the network being generous, which, between us, it almost never is. Pick one.`],sd)}
+function openBone(){if(!boneDue())return closeModal();const bank=S.money.p||0,red=redLine('p'),A=boneAdv(),aft=v=>v>=-red?`<b class="good">out of the red</b>`:`<b class="bad">still in the red</b>`;
+ const L=['A','B','C','D'];let i=0;const key=()=>`<span class="key"><span>${L[i++]}</span></span>`;
+ openModal(`<div class="h mhd mt">${PH90()?'☎️ The network, on line one':'📺 The network, at your door'}</div>${nexBoard('down')}<div class="scene brief ibx">${voiceH(NET_WHO,boneLine(),nexPick('bone'+AW()),'down')}<div class="brow"><span class="muted tiny">Bank ${esc(money(bank))}. Paychecks clear down to −${esc(money(red))}; past that, morale drops every week, you can't sign anyone, and after 3 weeks wrestlers walk out.</span></div></div>
+ ${boneBuys().map(w=>{const c=boneBuyAmt(w);return `<button class="choice" onclick="boneAnswer('buy','${w.id}')">${key()}<div>🤝 "Take ${esc(w.name)}'s contract" · +${esc(money(c))}</div><div class="muted tiny">The network buys them out: ${esc(money(c))} to you and ${esc(moSal(sal(w)))} off your payroll. They're gone, and free to sign anywhere. Bank after: ${esc(money(bank+c))}, ${aft(bank+c)}.</div></button>`}).join('')}
+ <button class="choice" onclick="boneAnswer('adv')">${key()}<div>🏦 "Front me ${esc(money(A.amt))}" · you owe ${esc(money(A.owe))}</div><div class="muted tiny">${Math.round(BONE_FEE*100)}% on top, paid back out of your TV deal (up to ${Math.round(ADV_CUT*100)}% a week) on top of anything you already owe. Bank after: ${esc(money(bank+A.amt))}, ${aft(bank+A.amt)}.</div></button>
+ <button class="choice" onclick="boneAnswer('no')">${key()}<div>🙅 "I'll handle it myself"</div><div class="muted tiny">Free. You stay in the red until the shows earn you out of it. The network asks again in ${BONE_GAP} weeks if you're still there.</div></button>`)}
+window.boneAnswer=function(k,id){if(typeof mpLocked==='function'&&mpLocked())return;if(!boneDue())return closeModal();S.bone=S.bone||{};S.bone.p=AW();let t='';
+ if(k==='buy'){const w=S.w[id];if(!w||w.own!=='p'||!boneBuys().includes(w))return closeModal();const c=boneBuyAmt(w);S.money.p+=c;leave(w,`🤝 The network bought out ${w.name}'s contract from ${S.gm||'you'} for ${money(c)}. ${w.name} is a free agent.`,[]);
+  t=`The exec makes a call, and by lunch ${w.name}'s contract belongs to the network. ${money(c)} lands in your account.`}
+ else if(k==='adv'){const A=boneAdv();S.money.p+=A.amt;S.adv=S.adv||{};S.adv.p=(S.adv.p||0)+A.owe;news(`🏦 The network fronted ${S.gm||'you'} ${money(A.amt)} to cover payroll. ${money(A.owe)} comes back out of the TV deal.`);
+  t=`"Don't make me come back here." ${money(A.amt)} is in the bank. You owe the network ${money(S.adv.p)}, out of your TV deal.`}
+ else t=`"Your funeral." The exec leaves the card on your desk anyway.`;
+ save();try{render()}catch(e){}const left=inboxList().length;
+ openModal(`<div class="h mhd">${PH90()?'☎️':'📺'} The network</div><div class="outcome ${k==='no'?'':'ok'}">${esc(t)}</div>
+ <button class="btn" onclick="closeModal()">${ON_?(left?`Call in the next one (${left} waiting) ▸`:'Line\'s clear — back to work ▸'):'Back to work'}</button>`)};
 /* ---- v361: a top star at the door about a friend (friends.js). Backstage friend groups are secret; this is one of the
    ways you find out. Angry about a broken promise: smooth it over with a bonus for the friend (most of the hit undone) or
    call it business (it lingers). Thankful for a kept promise or a title win: take them both to dinner, or just say thanks. */
@@ -320,6 +351,7 @@ function describe(x){const nm=id=>S.w[id]?S.w[id].name:'';
  if(x.k==='pitch'){const p=S.pitch,P=PITCHES[p.k],c=pCtx(p);return {k:'pitch',kick:P.cat,head:P.head(c),w:p.a,w2:p.b||null}}
  if(x.k==='ahold'||x.k==='aback')return {k:x.k,kick:'📖 A story',head:x.k==='ahold'?'A storyline is in question':'A storyline is ready to return',w:null,tease:1};
  if(x.k==='net')return {k:'net',kick:NET_HD(),head:'A check for the viewership',w:null,tease:1};
+ if(x.k==='bone')return {k:'bone',kick:NET_HD(),head:'The network has a way out of the red',w:null,tease:1};
  /* v552: a mandate plays for the room (it's on the Wire anyway): what the network wants, their pitch, and the GM's yes-man reply */
  if(x.k==='mand'){const md=S.mand&&S.mand.p,M=md&&MANDS[md.k];if(!M)return {k:'mand',kick:NET_HD(),head:'A new network mandate',w:null,tease:1};
   return {k:'mand',kick:PH90()?'☎️ A new network mandate, by phone':'📺 A new network mandate',head:`${M.n} by ${md.ppv}`,w:null,q:mandLine(md),nex:nexPick(md.k+md.due),nm:typeof mandMood==='function'?mandMood(md):'calm'}}

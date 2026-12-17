@@ -138,7 +138,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),l
 .prod b{font-size:14px;line-height:1.1}.prod span{color:var(--gold2);font-weight:700}.prod small{color:var(--mut);font-size:12px}
 .sells{display:flex;flex-direction:column;gap:6px;margin-top:6px}.sell{display:flex;gap:10px;align-items:center;text-align:left;color:var(--text);padding:8px 10px;cursor:pointer;font:inherit}.sell .si{font-size:20px}.sell .st{flex:1;min-width:0;display:flex;flex-direction:column}.sell .st small{color:var(--mut);font-size:12px}.sell .sv{display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;font-size:13px}.sell .sv small{font-size:12px}
 .prod:disabled,.prod.dis{opacity:.4;cursor:not-allowed}
-.bill{border-top:1px solid var(--line);padding-top:8px;font-size:14px}.bill .row{margin:3px 0;gap:10px}.bill b{text-align:right}
+.bill{border-top:1px solid var(--line);padding-top:8px;font-size:14px}.bill .row{margin:3px 0;gap:10px}.bill b{text-align:right;white-space:nowrap}
 .capbox{padding:8px 10px}.capbox .tiny{margin-top:4px}
 
 .news{padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:14px}
@@ -399,7 +399,7 @@ nav.tabs button.on svg{filter:none}
 .mpbar{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;margin-bottom:12px;font-size:14px;line-height:1.35}.mpbar.on{border-color:var(--gold3)}.mpbar b{color:var(--gold2)}.hdr-r{display:flex;align-items:center;gap:6px;min-width:0}
 /* never let the page pan sideways: the header gives way on narrow phones as the numbers grow */
 html,body{overflow-x:clip}
-.hudc i.hl{font-style:normal}
+.hudc i.hl,.hudc i.hlf{font-style:normal}
 @media (max-width:440px){.hudc i.hl{display:none}.hudc b:after{content:' 👥';font-size:.85em}.hud .hudc:nth-child(1) b:after,.hud .hudc:nth-child(3) b:after{content:none}}
 @media (max-width:400px){.brand{gap:4px}header.top{padding-left:12px;padding-right:12px}}@media (max-width:370px){.hud .hudc:nth-child(2) b:after{content:none}}@media (max-width:350px){.hudc{padding:4px 5px;font-size:12px}}
 @media (max-width:350px){.logo{font-size:20px}}
@@ -879,6 +879,7 @@ html.lk-hy .hudc{background:var(--s2);border:0;color:var(--text);font-weight:800
 html.lk-hy .hudc b{color:var(--text)}
 html.lk-hy header.top .hud .hudc:last-of-type{background:var(--gold);color:var(--ink)}
 html.lk-hy header.top .hud .hudc:last-of-type b{color:var(--ink)}
+html.lk-hy header.top .hud .hudc.hneg,html.lk-hy header.top .hud .hudc.hneg b,html.lk-hy header.top .hud .hudc.hneg em.hnet{background:var(--bad);color:#fff}
 /* the season race and the week's money trend beside fans and bank */
 html.lk-hy .hudc em{font-style:inherit;font-weight:800}
 html.lk-hy .hudc em.hlead.up{color:var(--good)}html.lk-hy .hudc em.hlead.dn{color:var(--bad)}html.lk-hy .hudc em.hlead.ev{color:var(--mut)}

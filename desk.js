@@ -851,17 +851,16 @@ window.dkFlip=d=>{if(!FL||FI<0)return;const j=FI+d;if(j<0||j>=FL.length)return;F
 document.addEventListener('keydown',e=>{if((e.key!=='ArrowLeft'&&e.key!=='ArrowRight')||typing(e.target)||!desk()||!modalOpen()||!document.querySelector('#modal .dkflip'))return;e.preventDefault();dkFlip(e.key==='ArrowLeft'?-1:1)});
 
 /* 5. hover info — the browser's own tooltip, so it only ever shows for a mouse, after a pause */
-/* v737: the top bar spells it out: fans "188K behind" / "279K ahead" the rival, and the bank with its weekly change in red or green */
+/* v737: the top bar spells it out: fans "188K behind" / "279K ahead" the rival, and what's left for this show with a typical month's change in red or green */
 function hudWords(){if(!desk())return;const h=document.querySelector('header.top .hud');if(!h)return;
  const ld=h.querySelector('em.hlead');if(ld&&!ld.dataset.dkw){const t=ld.textContent.trim(),n=t.replace(/^[▲▼]\s*/,'');if(/^[▲▼]/.test(t))ld.textContent=`${n} ${t[0]==='▲'?'ahead':'behind'}`;ld.dataset.dkw=1}
  const c=[...h.querySelectorAll('.hudc')].find(x=>x.querySelector('em.hnet'));if(c&&!c.dataset.dkw){c.dataset.dkw=1;c.classList.add('dkbank');
-  const b=c.querySelector(':scope>b');if(b&&!c.querySelector('.dkbl2'))b.insertAdjacentHTML('afterend','<i class="hl dkbl2"> BANK</i>');
-  const e=c.querySelector('em.hnet');const t=e.textContent.trim();e.classList.toggle('dkneg',/^[−-]/.test(t));e.classList.toggle('dkpos',/^\+/.test(t));e.title='Change in a typical TV week'}}
+  const e=c.querySelector('em.hnet');const t=e.textContent.trim();e.classList.toggle('dkneg',/^[−-]/.test(t));e.classList.toggle('dkpos',/^\+/.test(t));e.title='Left over in a typical month'}}
 function tips(root){if(!desk()||!S||!S.w)return;(root||document).querySelectorAll('.tkc[data-tcw]:not([data-dkt])').forEach(c=>{const w=S.w[c.dataset.tcw];if(!w)return;c.setAttribute('data-dkt','');
   const st=c.querySelector('.tkst');if(st)st.title=`Ring ${Math.round(w.ring)} · Mic ${Math.round(w.mic)} · Popularity ${Math.round(w.pop)}`;
   const cc=c.querySelector('.tcc');if(cc&&!cc.title)cc.title=w.inj?`Out ${w.inj} more week${w.inj>1?'s':''}`:`Stamina ${Math.round(sta(w))}${w.own==='p'?` · Morale ${Math.round(w.mor)}`:''}`});
  (root||document).querySelectorAll('.tell.wild:not([title])').forEach(t=>t.title='Wild card: this one could land well above or below the guess');
- const hc=document.querySelectorAll('header.top .hudc');if(hc[2]&&!hc[2].title)hc[2].title='Bank'}
+ const hc=document.querySelectorAll('header.top .hudc');if(hc[2]&&!hc[2].title)hc[2].title='Left for this show'}
 
 /* 7. draft */
 function draftCols(m){m.classList.toggle('dkdraft',!!(S&&S.phase==='draft'))}
