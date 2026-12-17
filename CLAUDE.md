@@ -59,20 +59,11 @@ v510 converted the old wrappers mechanically, so their label is the file name.
 - Left hand-wrapped on purpose (the wrapper's saved copy is used elsewhere, or the name is local): `toast` (index.html,
   cards.js), `roll` (exchange.js), `card` (index.html, a local).
 
-## Proving a refactor changes nothing
-For cleanup that shouldn't change play (moving code, hookStep conversions, removing dead code or CSS), run
-`python3 tools/check-same.py <older-commit>`: it plays the same seeded games (~30 weeks, five seeds and difficulties) in both
-builds and compares the final save byte for byte. It must say "Same game ✓" (`--strip 'JS'` drops a field you removed on
-purpose from the save copy first). The balance sweep only shows "within noise", so it can't prove a refactor is safe; use it
-for real gameplay changes. For CSS or screen-code cleanup, also compare the screens: v510 used a side-by-side run of both
-builds on a virtual clock, clicking through the game and comparing every element's HTML and computed style after each click —
-`python3 tools/check-screens.py <older-commit>` (~5 min a walk; it must say "Same screens ✓").
-
 ## External files
 | File | System |
 |---|---|
 | `cards.js` | Card table: tap-to-pick booking sheet, wrestler cards (v273+). The only Book screen since v338 — it draws over `bookView`'s slots, so the classic slot markup is still the base |
-| `fanbase.js` | Fan groups (v397+) and the fan engine (v399): `FG_RAW` group per wrestler id, `fgOf`/`fgTag`; `S.fb[b]` groups (S.fans stays their sum via `fbSync`), `fbCalc`/`fbApply` per show (called from airPair), Crowd read (`fbCrowdCard`, replaces Show flow), The fans + X Redditino (`fbResultsCard`), undiscovered leans `S.fgx`, reinvention at the office door; v402 `fbAiTune` (offline rival swaps stipulations for its hungriest crowds, wraps autoBook) and `fbBar` (standings bars) |
+| `fanbase.js` | Fan groups and the fan engine (`fgOf`, `S.fb`, `fbCalc`/`fbApply` from airPair, Crowd read, X Redditino results). Details: docs/systems.md |
 | `attention.js` | Needs your attention checklist + the This week news panel on Home (v324) |
 | `inbox.js` | The line outside your office (Monday decisions; max `DESK_MAX` a week since v341; the network mandate visit, v542, doesn't count against it since v545) |
 | `season.js` | Season systems, calendar flow |
@@ -98,7 +89,7 @@ builds on a virtual clock, clicking through the game and comparing every element
 | `challenges.js` | Challenge scenarios |
 | `scenarios.js`, `scenarios2.js`, `scenarios3.js`, `crises2.js` | Content packs (match moments, promo twists, events) |
 | `fx.js`, `sfx.js` | Broadcast effects, sound |
-| `belts.js`, `cut.js` | Belt photos; card photos (cut-outs from Copy Subject set on the backdrop and kept for the All Stars grid — the on-device cut-out tool was removed in v563). **v612:** All Stars grid cards are built in a background worker (`GW_SRC` in cut.js), which carries its own copy of `unpackCut` + `composeC`/`backdrop` — change the card look in both places; phones without OffscreenCanvas use the main-thread copy |
+| `belts.js`, `cut.js` | Belt photos; card photos. All Stars grid cards are built in a worker (`GW_SRC`) with its own copy of the card drawing — change the card look in both places (docs/systems.md) |
 | `tutorial.js` | Rookie GM orientation (see below) |
 | `sw.js`, `manifest.webmanifest` | Offline/PWA |
 | `desk.js` | Desktop layout, mouse and keyboard at 1100px+ (v374–v375); big screens (v551): CSS zoom on `<body>` at 1.5× a 1080p window or more, `vuFix` rewrites every vh/vw rule to divide by `--tvz`, and `pageZ()` turns `getBoundingClientRect()` screen pixels into page pixels — use it whenever a script sets a position from a rect |
@@ -111,7 +102,7 @@ builds on a virtual clock, clicking through the game and comparing every element
 | `arcs.js` | Wrestler arcs: board, stops, payoffs, held stories (v426+) |
 | `rivalstory.js` | The offline rival's arcs and promises (v492) |
 | `xrfeed.js` | X Redditino's timeline after the reveal (v505) |
-| `era90.js` | All Stars' 80s/90s skin (v560): `html.as90` swaps `--cardbg` to the laser grid (`card-bg-80s.jpg`) and the board images (`netboard90*`, `netexecs90*`); `XR90` = Fax Hotlineo's 1-900 hotline calls, read by xrfeed.js through `xrSk()`. Photos: cut.js keeps each wrestler's cut-out (`IMG['cut:'+id]`) and rebuilds the card on the laser grid while `html.as90` is on. Card backgrounds everywhere use `var(--cardbg)`, never `url(card-bg.jpg)` |
+| `era90.js` | All Stars' 80s/90s skin (`html.as90`), Fax Hotlineo (`XR90`). Card backgrounds always use `var(--cardbg)`, never `url(card-bg.jpg)`. Details: docs/systems.md |
 | `quarters.js` | Quarter-hour ratings — the reveal's scoreboard (v462) |
 | `ppvtheme.js` | Each PPV's own reveal stage (v506) |
 | `budget.js` | The budget: only buy what's in the bank, network advances (v501) |
@@ -121,8 +112,16 @@ builds on a virtual clock, clicking through the game and comparing every element
 | `opps.js` | Opportunities booked on TV from the office door (v454) |
 | `draftcrowd.js` | Crowd tallies and crowd-aware picks in the draft (v443) |
 | `wrestlervoice.js` | Original promo lines for roster wrestlers |
-| `feuddir.js` | Feud directions (v759): a feud reaches blood feud (🔥75) only with a direction — `FD_DIRS` (what they're fighting over) each with one ending: a feud match (`FD_STIPS`, added to STIPS with `fd:1`, bookable only for that pair via `fdStipOk`) or an outcome (turn / written off / title). Heat caps at `FD_CAP` (`fdCap` in bumpHeat/applyEv); `fdLock` in applyMatch's feud loop blocks every other blow-off; `fdSettle` ends it. A write-in can end in a match the GM names: its own STIPS entry `fdx_<pair>` (`d.sn`, price `FD_OWN_C`), re-made from `S.fs` by `fdReg` on render/airPair/feudInit. The Unleash the Blood Feud boxes (Home, Your feuds) and card clash (`fdUnleash`); the storyline plays in the reveal (`fdEvHtml` via matchcard.js `mcNote`). The ending stays secret from other GMs |
-| `camp.js`, `corduroy.webp` | Training camp (v755): the first-time player's 4 weeks to the Royal Rumble, framed as Corduroy Blouse (executive assistant, portrait `corduroy.webp`) pulling you out of the stands after The Boss's (the late GM, never named) steamroller incident. Weekly checklist `CAMP_WK` → `CAMP_T` (live/post checks), lessons `PLAN` (Corduroy's `CAMP_S` stops + THE COACH's `TUT_STEPS` by id, played in the tutorial overlay as track `camp`), report cards, graduation, `campCareer()` starts a Normal game at the draft. Scenes use `storyScene()` (tutorial.js). When you change a system a checklist line or stop describes, update it too, and run `python3 tools/check-camp.py` (~2 min) |
+| `feuddir.js` | Feud directions: a blood feud needs a direction, each with one ending (feud match or outcome); `fdCap`, `fdLock`, `fdSettle`. Details: docs/systems.md |
+| `camp.js`, `corduroy.webp` | Training camp, the first-time player's 4 weeks to the Royal Rumble. When you change a system a camp checklist line or stop describes, update it too and run `python3 tools/check-camp.py` (~2 min). Details: docs/systems.md |
+
+## Checks to run (how to use each: docs/checks.md — read its section before running one)
+| When | Run | Must say |
+|---|---|---|
+| Cleanup that shouldn't change play (moving code, hookStep conversions, dead code/CSS) | `python3 tools/check-same.py <older-commit>` (+ `tools/check-screens.py` for CSS or screen code) | "Same game ✓" / "Same screens ✓" |
+| Any change to ratings, fans, money, popularity, stamina, the card or Suggest the rest | `python3 tools/balance-sweep.py --compare <older-commit>` | compare with the docstring baselines |
+| League sync, leaguesync.js, or anything that redraws or opens a sheet on its own; a new per-GM object | `node tools/league/league-sim.cjs`, `GMS=4 SCEN=./audit.cjs` | a new per-GM object needs `remapKeys`, or `PRIV` *and* `liftPriv` |
+| Adding or changing an office-door situation, pitch or agent call | `python3 tools/check-choices.py` | no DOMINATED / FLAT / SAME answers |
 
 ## Keep the tutorial current (required for every gameplay change)
 The Rookie GM orientation lives in `tutorial.js`. When you change, add or remove a game system:
@@ -133,20 +132,3 @@ The tour is written for someone who has never seen the game, its history or its 
 4. Update the matching paragraph in `HOWTO` (howto.js) and the README's player guide, by the same rules: describe the game as it is, with no version tags, "no longer", "there's no…" or design rationale. Version history belongs only in the README's changelog entries.
 5. Keep every stop under `TUT_WORDS` words (it's a card on a phone) — the full detail goes in `HOWTO`.
 6. Run `python3 tools/check-tutorial.py` (needs `pip install playwright`; set `CHROME_PATH` if Playwright's own Chromium isn't installed). It plays every stop and tip headlessly, checks word counts, flags patch-note/design-note phrasing (`TUT_BANNED`), the "What's new" replay for stops at the current `TUT_REV` and the results tip after a real show, and must pass. GitHub runs it on every push too.
-
-## Online leagues
-`node tools/league/league-sim.cjs` plays a 3-GM online league (three phones in headless Chromium) against an in-memory
-fake Firestore with network latency: everyone books at once, the last lock-in airs the week, and every screen plays the
-reveal (`league.cjs`, the default). `SCEN=./disturb.cjs` and `./reload.cjs` test redraws and save races, `DRAFT=manual SCEN=./draft.cjs` / `./profile.cjs` the draft, `TUTON=1 ALERTS=1 DRAFT=manual SCEN=./opening.cjs` the draft-day opening and the Coach's tours on every GM's device (add `AS=1`, `DESK=1`, `GMS=4`)
-(see the top of `league-sim.cjs`). `GMS=4 SCEN=./audit.cjs` checks that no GM's data leaks into another's: each phone's game must survive the trip to the seat-labelled league copy and back, the league copy must hold nothing under a phone's own `p`/`ai`, and every phone must agree on the shared world — a new per-GM object (keyed by brand) needs adding to `remapKeys`, or to `PRIV` *and* `liftPriv`. Run it after any change to league sync, leaguesync.js, or anything that redraws or opens a sheet
-on its own. Since v662 a league update redraws a phone only if `mpViewSig` changed (redraws it causes set `RENDER_BG`, so
-nothing auto-opens), and own-card edits wait `MP_OWN_WAIT` before saving (leaguesync.js "quiet league updates"). Since v663 a plain sheet doesn't hold league updates during the draft (`mpSheetSafe`/`mpBusy`); an open profile is redrawn in place (`PF_ID`).
-`mpAdvance` airs the week inside the save of the last GM to lock in and `lgRvSet` writes `S.online.rv` (the seats in reveal order, `go` stamps); every screen's `lgRvWait` holds each show's reveal until that GM taps Start your reveal (`lgRvGo`). `partyRetire` turns a league saved during a party night (pre-v733) back into an ordinary week when it loads.
-
-## Office-door choices
-`python3 tools/check-choices.py` (~1 min) plays every front-office situation (CRISES) answer by answer on copies of the same mid-season game with the same dice, and flags an answer that is never better than another on average and at worst (DOMINATED), does nothing (FLAT) or matches another (SAME). Run it after adding or changing a situation; every answer should be worth picking. Known exception: Contract demands' "Refuse" (the title-shot promise it loses to binds you to a PPV match, which the tool can't price). Grievances and confrontations need conditions the tool doesn't set up, so they show as "never fit". `--pitches` audits wrestler pitches (no / go / promise kept / promise broken) and `--agents` the agents' contract calls (price now, next week, off the market).
-
-## Balance sweeps
-`python3 tools/balance-sweep.py --compare <older-commit>` plays full seasons headlessly and prints show ratings, nights and seasons won, fans, money, popularity spread, morale, injuries and errors side by side (~1 min; older commits are fetched automatically). Run it after any change to ratings, fans, money, popularity, stamina, the card or Suggest the rest. Only print the summary lines you need.
-- The default bot is an attentive player: answers the office line, books the Needs your attention must-dos (promises, clauses, title defenses — it crowns vacant belts too — the weekly goal, the chant), then taps Suggest the rest and buys production like the rival. `--lazy` only taps Suggest; `--engaged` books like a sharp rival.
-- Baselines and known issues are in the script's docstring — compare against them rather than against old targets.
