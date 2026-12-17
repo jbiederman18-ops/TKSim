@@ -161,6 +161,9 @@ v596 (injury roll on the stamina a wrestler walks in with: injOdds INJ_BASE .004
   goal and mandate fans counted on the night), Normal 16 x 2 vs v595: attentive injured/wk .75/.71 -> ~.5/.6, lazy ~1.3/1.9 (rests nobody);
   seasons won 88/62% -> 100/81% (12-16 games, partly noise). Normal/Hard 12 x 2, fans gained K S1/S2: Hard default+arcs 778/516,
   no arcs 673/393, engaged no arcs 846/625, engaged+arcs 948/651 — sharp booking is worth about twice what arcs are.
+v780 (RED_GRACE .15: missed payroll only past 15% of a week's payroll under zero; voluntary network advances, ADV_MAX 1 week of TV,
+  ADV_FEE 10%, which the bots don't take), Normal 16 x 2 vs v779: weeks red you 1.5/0 -> 0.3/0, rival 1.5/1.9 -> 0.1/0.2; show stars, fans,
+  morale and seasons won (1/.88 -> 1/.81) within noise.
 """
 import argparse, asyncio, json, os, socket, statistics as st, subprocess, sys, tempfile, time
 

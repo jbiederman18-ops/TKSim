@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v779';
+const APP_VERSION='v780';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -1097,6 +1097,10 @@ function tvDeal(b){return tvSigned(b)+tvBonus(b)}
 /* a bigger company costs more to run: bigger arenas, more crew, more travel */
 /* v354: injuries cost money — doctors, rehab and travel for the injured (human GMs only; INJ_BILL of their salary a week on top of it; v771: 1 → .35) */
 let INJ_BILL=.35;
+/* v780: a small overdraft is forgiven: missed payroll (morale, walk-outs) only starts more than RED_GRACE of a week's payroll under zero */
+let RED_GRACE=.15;
+function redLine(b){return Math.round(payroll(b)*RED_GRACE)}
+function inRed(b){return ((S.money&&S.money[b])||0)<-redLine(b)}
 function medBill(b){if(!INJ_BILL||!(typeof MOR_HUM!=='function'||MOR_HUM(b)))return 0;return Math.round(ownList(b).filter(w=>w.inj>0&&!w.susp&&!w.away).reduce((a,w)=>a+sal(w)*INJ_BILL,0))}
 function opsCost(b){return Math.round(econCap()*.22*Math.max(0,fanF(S.fans[b]||0)-1))}
 /* PPV buys: bigger fanbases buy more, and better shows sell a lot more */
@@ -2557,9 +2561,10 @@ function endWeek(notes){
  if(!S.tvdeal&&S.phase==='season'&&S.week>1)news('💼 Front office update: TV deals are now signed for a season at a time, and arena & crew costs and PPV venue bills grow with your fanbase. See the Office.');S.tvdeal=S.tvdeal||{};brands().forEach(b=>{if(S.tvdeal[b]==null)S.tvdeal[b]=tvIncome(S.fans[b]);/* v356: a human GM's viewership bonus isn't wired with the deal — it builds up, and the network's executive brings it to your office after each PPV */
   const hum=typeof MOR_HUM!=='function'||MOR_HUM(b),vb=tvBonus(b);if(hum&&vb>0){S.view=S.view||{};const v=S.view[b]=S.view[b]||{amt:0,wks:0};v.amt+=vb;v.wks++}/* v371: due after every PPV, even one where the audience dipped */if(hum&&PPVS[S.week]&&S.view&&S.view[b]&&S.view[b].amt>0)S.view[b].due=1;
   const inc=tvSigned(b)+(hum?0:vb),pay=payroll(b),ops=opsCost(b),med=medBill(b);S.money[b]+=inc-pay-ops-med;if(!S.fin)S.fin={};S.fin[b]={tv:inc,pay,ops,med};
-  if(S.money[b]>=0){S.debt[b]=0;return}
+  const me=b==='p'||ON();
+  if(!inRed(b)){S.debt[b]=0;if(S.money[b]<0&&me)notes.push(`🏦 ${ON()?nameOf(b)+' is':'You\'re'} overdrawn by ${money(-S.money[b])}. Paychecks still clear down to −${money(redLine(b))}; past that you're in the red and morale slips.`);return}
   /* in the red: morale sinks, and after a few weeks unpaid wrestlers start walking out */
-  const wk=S.debt[b]=(S.debt[b]||0)+1;const me=b==='p'||ON();ownList(b).forEach(w=>morW(w,-(wk>=3?4:2),'Missed payroll'));
+  const wk=S.debt[b]=(S.debt[b]||0)+1;ownList(b).forEach(w=>morW(w,-(wk>=3?4:2),'Missed payroll'));
   if(me)notes.push(`💸 ${ON()?nameOf(b)+' is':'You are'} in the red (${money(S.money[b])}) — ${wk>=3?`week ${wk}: paychecks are bouncing and wrestlers are ready to walk.`:wk===2?'morale is slipping. One more week and wrestlers start walking out.':'morale is slipping. You can\'t sign or re-sign anyone until you\'re back in the black.'}`);
   if(wk>=3&&Math.random()<.45){const c=ownList(b).filter(w=>w.mor<60&&!isChamp(w.id)).sort((x,y)=>sal(y)-sal(x))[0];if(c)leave(c,`💸 ${c.name} walked out on ${nameOf(b)} over missed paychecks.`,me?notes:[])}});
  const aiN=ownList('ai').length;
@@ -2989,7 +2994,7 @@ function feudList(b){return Object.entries(S.heat).map(([k,h])=>{const [a,c]=k.s
 function pageHead(kick,title,right,o){o=o||{};return `<div class="card phead"><div class="ptop"><span class="dk">${kick}</span>${o.tag?`<span class="livebug"><b>${o.tag}</b>${o.tag2?`<span>${o.tag2}</span>`:''}</span>`:''}</div><div class="phrow"><div class="dround">${title}</div>${right?`<div class="phr">${right}</div>`:''}</div>${o.sub?`<div class="lfl"></div><div class="lfs">${o.sub}</div>`:''}</div>`}
 function homeView(){const sh=curShow();const np=nextPPV();const gp=fanWar('p'),ga=fanWar('ai'),gg=fanGain('p'),gg2=fanGain('ai');/* v226: the knot is pulled toward whoever is ahead — left for you, right for the rival (same as the star reveal) */const pp=clamp(50-(gp-ga)/(Math.abs(gp)+Math.abs(ga)+20000)*150,3,97);const mine=ownList('p');const al=[];
  {const v=inaugList();if(v.length){const nx=crownNext();al.push(`👑 ${v.length} title${v.length>1?'s have':' has'} no champion yet. Put one on the line in any match and the winner is your first champion. <a href="#" onclick="${nx?`crownBook('${nx.id}')`:"go('book')"};return false" style="color:var(--gold2)">${nx?`Book the ${esc(nx.n)} title ›`:'Book now'}</a>`)}}
- if(S.money.p<0)al.push(`💸 You're in the red (${money(S.money.p)}) — wrestlers' morale is slipping. See the Office.`);
+ if(inRed('p'))al.push(`💸 You're in the red (${money(S.money.p)}) — wrestlers' morale is slipping. See the Office.`);else if(S.money.p<0)al.push(`🏦 You're overdrawn (${money(S.money.p)}). Paychecks clear down to −${money(redLine('p'))}; below that, morale slips. See the Office.`);
  /* v234: pitches, situations and signing offers line up outside your office now (inbox.js) — Home shows one strip if any are waiting */
   /* injuries, moods, fatigue and free agents are in the This week panel (weekPanel); only things it doesn't cover stay here */
  const fs=feudList('p').slice(0,5);
@@ -3767,7 +3772,7 @@ function faOfficeCard(){const mk=Object.values(S.w).filter(w=>!w.own&&!w.cw&&onM
  return `<button class="card ofa" onclick="rf='fa';go('roster')"><div class="row sb" style="gap:10px"><div class="h small" style="margin:0">🔎 Free agents &amp; prospects</div><span class="gold">›</span></div>
  <div class="ofan"><b class="${good.length?'gold':''}">${good.length}</b><span>${good.length===1?'good signing':'good signings'} you can afford<small>${mk.length} on the market${last?` · <span class="warnt">${last} leaving after this week</span>`:''}${pr?` · ${pr} prospect${pr>1?'s':''}, new board in ${scoutLeft()} wk${scoutLeft()>1?'s':''}`:''}</small></span></div>
  ${good.length?`<div class="ofaw">${good.slice(0,3).map(w=>`<span>${esc(w.name)} <i>${Math.round(ovr(w))}</i> <small>${money(signCost(w))}</small></span>`).join('')}</div>`:''}</button>`}
-function finCard(){const bs=S.sold&&S.sold.p||0;const M=bgMonth('p');const sg=v=>`<b class="${v>=0?'good':'bad'}">${v>=0?'+':'−'}${money(Math.abs(v))}</b>`;
+function finCard(){const bs=S.sold&&S.sold.p||0;const dt=(S.debt&&S.debt.p)||0;const M=bgMonth('p');const sg=v=>`<b class="${v>=0?'good':'bad'}">${v>=0?'+':'−'}${money(Math.abs(v))}</b>`;
  const row=(l,v,sub)=>`<div class="row sb"><span>${l}${sub?` <span class="muted tiny">${sub}</span>`:''}</span><b class="${v>=0?'good':'bad'}">${v>=0?'+':'−'}${money(Math.abs(v))}</b></div>`;
  const real=S.bgG&&S.bgG.p!=null,bz=buzzOf('p'),sp=starPower('p'),hurt=ownList('p').filter(w=>w.inj>0&&!w.susp&&!w.away).length,bon=tvBonus('p');
  return `<div class="card"><div class="h small">Finances</div>
@@ -3777,8 +3782,8 @@ function finCard(){const bs=S.sold&&S.sold.p||0;const M=bgMonth('p');const sg=v=
  <details class="ohow"><summary>What a TV night brings in</summary><div class="bill">${row('Tickets',tixRev('p',false),`buzz ${fracTxt(Math.round(bz*4)/4)}★`)}${row('Merch',merchRev('p',MB_PAR,false),`stars ×${sp.toFixed(2)}`)}${row('Ads',adRev('p',MB_PAR),`at ${fracTxt(MB_PAR)}★`)}</div></details>
  ${bs?`<div class="card warn mt" style="padding:8px">💰 Fans have noticed you selling out — the next sell-out costs ${Math.round((backlash('p')-1)*100)}% more fans. It fades a week at a time when you stop.</div>`:''}
  <details class="ohow"><summary>How money works</summary>${(()=>{const wg=Math.round((wageF('p')-1)*100),vz=Math.round((sizeF('p')-1)*100);return wg>0||vz>0?`<div class="muted tiny" style="margin-bottom:6px">🏟️ <b>Big-company costs</b> at ${fmtFans(S.fans.p)} fans: new and renewed contracts ask <b>+${wg}%</b>, production and stipulations cost <b>+${vz}%</b>, and one show's box office only stretches so far.</div>`:''})()}
- <div class="muted tiny">The TV deal is set for a season and renegotiated with your fanbase (in season 1 it includes a weekly new-company bonus); as your audience grows during the season the network adds a viewership bonus, which its executive brings to your office the week after each PPV. Tickets follow your last 3 shows. Great shows pay: tickets follow your buzz, merch follows your stars and the show, and ads follow the rating (plus a bonus for winning the night). PPVs add buys and a bigger gate. Production, stipulations and the PPV venue come out of each show; payroll and the TV deal settle at the end of every week, so TV weeks run at a loss and the PPV makes it back — judge the month, not the week. Need cash fast? <b>Sell out</b> on the Book screen — at the cost of fans.</div></details>
- ${S.money.p<0?`<div class="err mt">💸 In the red${dt?` for ${dt} week${dt>1?'s':''}`:''}. Morale drops every week, you can't sign or re-sign anyone, and after 3 weeks unhappy wrestlers start walking out.</div>`:''}</div>`}
+ <div class="muted tiny">The TV deal is set for a season and renegotiated with your fanbase (in season 1 it includes a weekly new-company bonus); as your audience grows during the season the network adds a viewership bonus, which its executive brings to your office the week after each PPV. Tickets follow your last 3 shows. Great shows pay: tickets follow your buzz, merch follows your stars and the show, and ads follow the rating (plus a bonus for winning the night). PPVs add buys and a bigger gate. Production, stipulations and the PPV venue come out of each show; payroll and the TV deal settle at the end of every week, so TV weeks run at a loss and the PPV makes it back — judge the month, not the week. Need cash fast? Ask the network for an <b>advance</b> (it charges a fee), or <b>sell out</b> on the Book screen — at the cost of fans.</div></details>
+ ${inRed('p')?`<div class="err mt">💸 In the red${dt?` for ${dt} week${dt>1?'s':''}`:''}. Morale drops every week, you can't sign or re-sign anyone, and after 3 weeks unhappy wrestlers start walking out.</div>`:S.money.p<0?`<div class="card warn mt" style="padding:8px">🏦 Overdrawn by ${money(-S.money.p)}. Paychecks still clear down to −${money(redLine('p'))}; past that you're in the red and morale slips every week.</div>`:''}</div>`}
 /* v103: team & faction editor — tap wrestlers to pick them (selected ones light up), and edit existing teams too */
 let TE=null;
 const TE_MAX={team:3,faction:6};

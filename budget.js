@@ -8,7 +8,10 @@
    Being in the red now only comes from what you owe (payroll, rehab bills, breach payouts): that's what costs morale. */
 'use strict';
 const ADV_CUT=.35;   /* share of the weekly TV deal that repays a network advance */
-const BG_RESERVE=4;  /* the offline rival starts saving for Blood & Guts this many weeks out */
+const BG_RESERVE=4;
+/* v780: you can ask the network for an advance any week of the season: up to ADV_MAX of a week's TV deal owed at once,
+   with ADV_FEE on top, repaid the same way as the big-match advances (ADV_CUT of the TV deal a week) */
+const ADV_MAX=1,ADV_FEE=.1;  /* the offline rival starts saving for Blood & Guts this many weeks out */
 
 /* ---- commitments: booked whatever the bank says ---- */
 function bgArcStips(a){const out=[];try{const l=(typeof arcPlan==='function'?arcPlan(a):null)||[];l.forEach(p=>{if(p&&p.stip)out.push(p.stip)});
@@ -121,7 +124,22 @@ window.bgMonth=bgMonth;window.payRoom=payRoom;window.roomCard=roomCard;window.ro
 if(typeof finCard==='function'){hookStep('finCard','budget.js',{after(ctx,h){try{const o=S.adv&&S.adv.p,a=bgAdvEst('p');let x='';
  if(a>0)x+=`<div class="tiny mt">🏦 Tonight's card costs ${money(a)} more than your budget. The network fronts up to that for the big match (less if tonight's takings cover some) and takes it back out of your TV deal (up to ${Math.round(ADV_CUT*100)}% a week).</div>`;
  if(o>0)x+=`<div class="muted tiny mt">🏦 Owed to the network: <b>${money(o)}</b>, repaid from the TV deal (up to ${Math.round(ADV_CUT*100)}% a week).</div>`;
+ if(S.phase==='season'&&advRoom('p')>=5)x+=`<div class="row sb mt"><span class="muted tiny">Short on cash? The network can front you up to ${money(advRoom('p'))} (${Math.round(ADV_FEE*100)}% fee).</span><button class="mini" onclick="advAsk()">🏦 Advance</button></div>`;
  if(x&&typeof h==='string')h=h.replace(/<\/div>\s*$/,x+'</div>')}catch(e){}return h}})}
+
+/* ---- asking the network for an advance (human GMs) ---- */
+/* the most you can take now: what keeps everything you owe the network (fee included) within ADV_MAX of a week's TV deal */
+function advRoom(b){b=b||'p';try{if(!S||S.phase!=='season')return 0;const cap=Math.round(tvSigned(b)*ADV_MAX),owe=(S.adv&&S.adv[b])||0;return Math.max(0,Math.floor((cap-owe)/(1+ADV_FEE)/5)*5)}catch(e){return 0}}
+function advAsk(){if(typeof mpLocked==='function'&&mpLocked())return;const r=advRoom('p');if(r<5)return toast('The network won\'t front you any more until you pay some back.');
+ const opts=[...new Set([.25,.5,1].map(f=>Math.max(5,Math.floor(r*f/5)*5)))].filter(v=>v<=r);
+ openModal(`<div class="h mhd">🏦 Ask the network for an advance</div>
+ <div class="muted">The network fronts you cash now and takes it back out of your TV deal, up to ${Math.round(ADV_CUT*100)}% of it a week (never into the red). It charges <b>${Math.round(ADV_FEE*100)}%</b> on top. You can owe up to ${money(Math.round(tvSigned('p')*ADV_MAX))}, a week of your TV deal${(S.adv&&S.adv.p)?`; you owe ${money(S.adv.p)} now`:''}.</div>
+ <div class="mt">${opts.map(v=>`<button class="choice" onclick="advTake(${v})"><b>Take ${money(v)}</b><div class="muted tiny">You pay back ${money(Math.round(v*(1+ADV_FEE)))}</div></button>`).join('')}</div>
+ <button class="btn sec mt" onclick="closeModal()">Not now</button>`)}
+function advTake(v){if(typeof mpLocked==='function'&&mpLocked())return;v=Math.round(+v||0);if(v<=0||v>advRoom('p'))return toast('The network won\'t front that much.');
+ const owe=Math.round(v*(1+ADV_FEE));S.money.p=(S.money.p||0)+v;S.adv=S.adv||{};S.adv.p=(S.adv.p||0)+owe;
+ if(typeof save==='function')save();closeModal();render();toast(`🏦 The network fronted you ${money(v)}. You owe it ${money(S.adv.p)}.`)}
+window.advRoom=advRoom;window.advAsk=advAsk;window.advTake=advTake;
 
 /* ---- office choices that cost money need it in the bank ---- */
 function bgOptCost(o,x){const t=(o.t||'')+' '+(o.d||'');if(/\{COST\}/.test(t)&&x&&x.cost)return x.cost;const m=t.match(/\(\$(\d+(?:\.\d+)?)(K|M)\)/);return m?Math.round(+m[1]*(m[2]==='M'?1000:1)):0}
