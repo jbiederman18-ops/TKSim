@@ -8,7 +8,7 @@
    (fdSettle, an applyMatch step). Feuds that were already blood feuds before this existed keep the old rules.
    S.fs[pair].dir = {a,b: who did what to whom, i: FD_DIRS index (-1 = the GM's own words in t), r: the ending's key,
                      w: the week it was picked, rv: the week a show announced it, auto: picked by the rival}
-   The picker's next show announces it: the sentence plays under a segment's banner in the reveal (fdEvHtml, read by
+   The first show that books either of them announces it: the sentence plays under that segment's banner in the reveal (fdEvHtml, read by
    matchcard.js's mcNote) on every GM's screen, and it goes on the Wire. The offline rival (and pairs no GM owns) pick their
    own, always an ending match, and the rival books it on PPVs (autoBook step).
    Loaded after the main script. */
@@ -151,7 +151,7 @@ window.fdOpen=function(a,b,sw){if(!S)return;const k=key(a,b);const f=S.fs&&S.fs[
  const row=i=>{const D=FD_DIRS[i];const E=fdEnd(fdDirOf(i,x,y,k));return `<div class="fdopt"><div class="fdsen">${esc(fill(D.t,x,y))}</div><div class="fdend"><small>${E.i} Ends with</small><b>${esc(E.n)}</b><div class="muted tiny">${esc(E.d)}</div></div><button class="btn mt" onclick="fdPick(${i})">Pick this</button></div>`};
  const ek=fdEndKeys(x,y);const e0={d:fdOwnTxt(X,Y)};
  openModal(`<div class="fdpick"><div class="fdph"><small>🩸 Unleash the blood feud</small><div class="fdpv"><span class="fdpw">${face(X)}<b>${esc(X.name)}</b></span><em>vs</em><span class="fdpw r"><b>${esc(Y.name)}</b>${face(Y)}</span></div><span class="fdph-h">🔥 ${Math.round(heatOf(a,b))}</span></div>
- <p class="muted fdpi">Pick what they're fighting over. It decides the <b>only</b> way the feud can end, and your next show announces the story to everyone.</p>
+ <p class="muted fdpi">Pick what they're fighting over. It decides the <b>only</b> way the feud can end, and the first segment you book with either of them announces the story to everyone.</p>
  <button class="fdpsw" onclick="fdOpen('${a}','${b}',${!sw})">⇄ Swap who did it to whom</button>
  ${fdOpts(k).map(row).join('')}
  <div class="fdopt own"><div class="fdpk">✍️ Write your own</div><input id="fdTxt" class="mt" maxlength="140" placeholder="${esc(X.name)} keyed ${esc(Y.name)}'s car.">
@@ -172,7 +172,7 @@ window.fdPick=function(i){if(!FDV||!S)return;if(typeof mpLocked==='function'&&mp
   if(r==='own'){const ne=document.getElementById('fdSn');sn=(ne&&ne.value||'').trim().replace(/\s+/g,' ').slice(0,40);if(sn.length<3)return toast('Name the match that ends it.');r=ownKey(k)}
   else if(!fdEndKeys(x,y).includes(r))return;d={a:x,b:y,i:-1,t:/[.!?"”]$/.test(t)?t:t+'.',r};if(sn)d.sn=sn}
  d.w=AW();f.dir=d;fdReg();fhLog(x,y,{ic:'🧭',n:'A direction: '+fdLine(d)});FDV=null;
- save();closeModal();if(typeof render==='function')render();toast('🩸 The blood feud is unleashed. Your next show announces it.')};
+ save();closeModal();if(typeof render==='function')render();toast('🩸 The blood feud is unleashed. Book either of them to announce it.')};
 
 /* the rival (and pairs no GM owns) pick their own, always one that ends in a match they can book */
 function fdAuto(){if(!S||!S.heat||!S.fs)return;const all=FD_DIRS.map((D,i)=>i).filter(i=>FD_STIPS[FD_DIRS[i].r]);
@@ -186,12 +186,14 @@ hookStep('autoBook','feuddir.js: endings on the card',{after(c,card,brand,show){
   for(const p of pairs(m)){const d=fdOf(p);if(!d||!isM(d.r)||side(m,d.a)===side(m,d.b))continue;if(!show.ppv&&!isStale(d.a,d.b))continue;m.stip=d.r;if(m.fin&&m.fin!=='clean'&&m.fin!=='upset')m.fin='clean';break}})}catch(e){console.warn('feud endings',e)}}});
 
 /* ---------- announcing it ---------- */
-/* the picker's next show: under the banner of a segment with both of them (or one of them, or the opener) */
+/* the first show that books either of them announces it, under the banner of a segment with both of them (or one of them);
+   a show without them says nothing yet */
 function fdAnnounce(out){if(!out||!out.blocks||!S.fs)return;
  for(const k in S.fs){const d=S.fs[k]&&S.fs[k].dir;if(!d||d.rv)continue;const A=W(d.a),B=W(d.b);if(!A||!B){d.rv=AW();continue}
-  const bl=out.blocks.find(b=>b.brand&&b.brand!=='x'&&b.segs&&b.segs.length&&(A.own===b.brand||B.own===b.brand));if(!bl)continue;
-  const has=(s,id)=>(s.sd||[]).flat().includes(id);
-  const seg=bl.segs.find(s=>has(s,d.a)&&has(s,d.b))||bl.segs.find(s=>has(s,d.a)||has(s,d.b))||bl.segs[0];
+  const has=(s,id)=>(s.sd||[]).flat().includes(id);let bl=null,seg=null;
+  for(const both of [true,false]){for(const b of out.blocks){if(!b.brand||b.brand==='x'||!b.segs||!(A.own===b.brand||B.own===b.brand))continue;
+    const s=b.segs.find(s=>both?has(s,d.a)&&has(s,d.b):has(s,d.a)||has(s,d.b));if(s){bl=b;seg=s;break}}if(seg)break}
+  if(!seg)continue;
   const E=fdEnd(d),line=fdLine(d),note=`📖 New storyline: ${line}`;
   seg.notes=(seg.notes||[]).concat([note]);
   S.fdEv=(S.fdEv||[]).filter(e=>AW()-e.w<=1);S.fdEv.push({w:AW(),t:note,s:line});

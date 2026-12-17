@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v777';
+const APP_VERSION='v778';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -3533,8 +3533,8 @@ function srQuake(n){srKick(document.getElementById('srv'),n>1?'quake2':'quake')}
 function srStars(v,cls,ov){v=starQ(v);let h='';for(let i=0;i<5;i++){const x=clamp(v-i,0,1);if(x<=0)break;h+=x<1?`<i class="pt" style="--i:${i};--f:${x.toFixed(2)}">★</i>`:`<i style="--i:${i}">★</i>`}
  const lab=stars(v)+(ov>=.25?`, and ${fracTxt(ov)} past 5`:'');
  return cls&&/fill/.test(cls)?`<span class="tws twfill ${cls}" role="img" aria-label="${lab}"><span class="twbg">${SR_BG}</span><span class="twfg">${h}</span>${srOv(ov)}</span>`:`<span class="tws ${cls||''}" role="img" aria-label="${lab}">${h}${srOv(ov)}</span>`}
-/* v667: the stars past 5★ (an instant classic): gold stars that land after the row fills, one per quarter */
-function srOv(ov){if(!(ov>=.25))return '';const n=Math.round(ov*4);let h='';for(let i=0;i<n;i++)h+=`<i style="--j:${i}">★</i>`;return `<span class="twov" aria-hidden="true"><em>+</em>${h}</span>`}
+/* v667: the stars past 5★ (an instant classic): gold stars that land after the row fills, a whole star per star and a cut star for the quarters left */
+function srOv(ov){if(!(ov>=.25))return '';const q=Math.round(ov*4)/4;let h='';for(let i=0;i<q;i++){const x=Math.min(1,q-i);h+=x<1?`<i class="pt" style="--j:${i};--f:${x.toFixed(2)}">★</i>`:`<i style="--j:${i}">★</i>`}return `<span class="twov" aria-hidden="true"><em>+</em>${h}</span>`}
 /* v211: how long a row takes to fill, star by star */
 function srFillMs(v,main){return Math.ceil(starQ(v)-.001)*(main?360:240)+420}
 /* v312: the empty row uses the same dim background as the fill, so a segment starts empty and fills (the old .gh row was being painted gold) */
