@@ -33,19 +33,24 @@ const FD_STIPS={
  brawl:{n:'Parking Lot Brawl',i:'👊',b:{br:7,pw:3,te:-2},d:'Out in the parking lot, between the cars.'},
  duel:{n:'The Duel',i:'🤠',b:{te:4,sh:4,br:1},d:'Back to back, ten paces, then all bets are off.'},
  beat:{n:'Playground Beatdown',i:'🛝',b:{br:5,fl:3,sh:1},d:'Swings, a slide and one very suspicious teeter-totter.'},
- delete:{n:'Fight for the Right of Deletion',i:'🗑️',b:{te:4,sh:3,br:2},d:'The listicle hangs above the ring. Whoever wins decides if it stays up.'}};
+ delete:{n:'Fight for the Right of Deletion',i:'🗑️',b:{te:4,sh:3,br:2},d:'The listicle hangs above the ring. Whoever wins decides if it stays up.'},
+ peak:{n:'Race to the Peak',i:'🏔️',b:{fl:4,pw:3,sh:2},d:'A climbing wall over the ring and a flag at the top. Plant it to win.'},
+ pole:{n:'Anthony on a Pole Match',i:'🐕',b:{sh:5,fl:3},d:'Anthony waits in his carrier atop a pole in the corner. Whoever brings him down takes him home.'},
+ music:{n:'Music Mayhem',i:'🎷',b:{sh:5,br:3,te:1},d:'Instruments in every corner, and every one of them is a weapon.'},
+ library:{n:'Rumble at the Library',i:'📚',b:{br:4,te:3,sh:2},d:'Tall shelves, heavy encyclopedias and a globe nobody can agree on.'}};
 Object.entries(FD_STIPS).forEach(([k,s])=>{STIPS[k]=Object.assign({g:'feud',fd:1,inj:1.3,f:6,c:10,hb:5},s);STIP_COST[k]=STIPS[k].c});
-FIN_NOPIN.add('scaff');FIN_NOTAP.add('scaff');
+['scaff','peak','pole'].forEach(k=>{FIN_NOPIN.add(k);FIN_NOTAP.add(k)});
 
 /* the directions: {A} did it to {B}. r: how it ends (an FD_STIPS key, or 'turn' / 'heel' / 'off'); rn: that ending's name here;
-   need(A,B): only offered when it holds. New ones go on the end: saves keep a direction by its index */
+   need(A,B): only offered when it holds; own(A,B): the ending is a match named for the pair (an fdx_ entry, like a write-in),
+   with its icon oi and line od. New ones go on the end: saves keep a direction by its index */
 const FD_DIRS=[
  {t:'{A} threw {B} a birthday bash, but forgot {B} is a Jehovah\'s Witness.',r:'bday'},
  {t:'{A} ate {B}\'s last slice of banana bread.',r:'bake'},
  {t:'{A} secretly raised {B}\'s child to be a bit of a rascal.',r:'play'},
  {t:'{A} freed {B} from jail, but {B} was having a nice time in there.',r:'off',rn:'Loser goes back to jail'},
  {t:'{A}\'s garage band covered {B}\'s song without asking.',r:'band'},
- {t:'{A} did a borderline insensitive portrayal of {B}\'s culture at a Halloween party.',r:'turn',rn:'Sensitivity training'},
+ {t:'{B} carried {A} to the top of Mount Everest after {A:they} passed out, and now {A} is convinced {B} was trying to steal {A:their} mountaineering glory.',r:'peak'},
  {t:'{A} called {B} a twink, but {B} identifies more as a bear.',r:'lumber'},
  {t:'{A}\'s shockingly accurate weather predictions on TikTok are making licensed meteorologist {B} look bad by comparison.',r:'heel',need:(A,B)=>A.al==='f'||B.al==='f'},
  {t:'{A} and {B} went to the same high school, and {A} won\'t stop bringing up how badly {B} embarrassed {B:themself} at prom.',r:'prom'},
@@ -56,14 +61,21 @@ const FD_DIRS=[
  {t:'{A} slurped down the whole noodle when trying to Lady and the Tramp it with {B}.',r:'spag'},
  {t:'{A} shot {B} with a gun and isn\'t sorry about it.',r:'duel'},
  {t:'{A} went so hard on the teeter-totter that it sent {B} off the chair, and {B} will not be convinced it was an accident.',r:'beat'},
- {t:'{A} put {B} at the top of a rather unflattering Buzzfeed listicle.',r:'delete'}];
+ {t:'{A} put {B} at the top of a rather unflattering Buzzfeed listicle.',r:'delete'},
+ {t:'{A} hired {B} to watch {A:their} dog, Anthony, over the holidays, and {B} fell in love with the dog and won\'t give him up.',r:'pole'},
+ {t:'{A} played a fleshy clarinet made from {B}\'s wife, and {B} took exception to that.',r:'music'},
+ {t:'{A} really, really, really, really, really doesn\'t like {B}.',own:(A,B)=>`Kill ${B.name} Deathmatch`,oi:'🔪',od:'Barbed wire, thumbtacks and a lot of pent-up feelings.'},
+ {t:'{A}\'s souped-up monster truck guzzles gas and flies right in the face of {B}\'s environmentalist movement.',r:'brawl'},
+ {t:'{B} has finally had enough of arguing with {A} about whether the earth is flat.',r:'library'}];
 window.FD_DIRS=FD_DIRS;window.FD_STIPS=FD_STIPS;
 /* a match the GM names for a write-in direction: its own STIPS entry (fdx_<pair>), at a set price, re-made from S.fs on load */
 const FD_OWN_C=20,FD_OWN_B={sh:3,br:3,pw:1,fl:1,te:1};window.FD_OWN_C=FD_OWN_C;
 const ownKey=k=>'fdx_'+String(k).replace(/[^A-Za-z0-9]/g,'_');
 function fdReg(st){st=st||S;if(!st||!st.fs)return;for(const k in st.fs){const d=st.fs[k]&&st.fs[k].dir;if(!d||!/^fdx_/.test(d.r||'')||!d.sn)continue;
- if(!STIPS[d.r]||STIPS[d.r].n!==d.sn){STIPS[d.r]={n:d.sn,i:'✍️',g:'feud',fd:1,own:1,inj:1.3,f:6,c:FD_OWN_C,hb:5,b:Object.assign({},FD_OWN_B),d:'A match made for this feud.'};STIP_COST[d.r]=FD_OWN_C}}}
+ if(!STIPS[d.r]||STIPS[d.r].n!==d.sn){STIPS[d.r]={n:d.sn,i:d.si||'✍️',g:'feud',fd:1,own:1,inj:1.3,f:6,c:FD_OWN_C,hb:5,b:Object.assign({},FD_OWN_B),d:d.sd||'A match made for this feud.'};STIP_COST[d.r]=FD_OWN_C}}}
 window.fdReg=fdReg;
+/* a picked list direction as a stored one: own() ones get the pair's named match */
+const fdDirOf=(i,x,y,k)=>{const D=FD_DIRS[i];if(!D)return null;if(!D.own)return {a:x,b:y,i,r:D.r};return {a:x,b:y,i,r:ownKey(k),sn:D.own(W(x),W(y)).slice(0,40),si:D.oi,sd:D.od}};
 const isM=r=>!!(FD_STIPS[r]||/^fdx_/.test(r||'')&&STIPS[r]);
 
 const W=id=>S&&S.w&&S.w[id];
@@ -78,7 +90,7 @@ function titleHeld(a,b){const t=Object.values(S.titles||{}).find(t=>t.holders&&t
 function fdLine(d){return d.i>=0&&FD_DIRS[d.i]?fill(FD_DIRS[d.i].t,d.a,d.b):String(d.t||'')}
 /* the ending in plain words: its icon, its name and exactly what has to happen */
 function fdEnd(d){const A=W(d.a),B=W(d.b);if(!A||!B)return {i:'',n:'',d:''};const r=d.r,D=d.i>=0?FD_DIRS[d.i]:null,nm=D&&D.rn,dec='clean or with an upset';
- if(isM(r)||/^fdx_/.test(r||'')){const n=d.sn||STIPS[r].n;return {i:STIPS[r]?STIPS[r].i:'✍️',n,d:`Only a ${n} ends it. Book ${A.name} vs ${B.name} in one (it opens up for these two only) and finish it ${dec}.`}}
+ if(isM(r)||/^fdx_/.test(r||'')){const n=d.sn||STIPS[r].n;return {i:STIPS[r]?STIPS[r].i:d.si||'✍️',n,d:`Only a ${n} ends it. Book ${A.name} vs ${B.name} in one (it opens up for these two only) and finish it ${dec}.`}}
  if(r==='turn'){const tw=w=>`${w.name} turns ${w.al==='f'?'heel':'face'}`;return {i:'🔄',n:nm||'The loser turns',d:`Book ${A.name} vs ${B.name}. Whoever loses ${dec} turns: if ${A.name} loses, ${tw(A)}; if ${B.name} loses, ${tw(B)}. Then it's over.`}}
  if(r==='heel'){const tw=w=>w.al==='f'?`${w.name} turns heel`:`${w.name}, already a heel, just gets nastier`;return {i:'😈',n:nm||'Heel turn',d:`Book ${A.name} vs ${B.name}. Whoever loses ${dec} turns heel: if ${A.name} loses, ${tw(A)}; if ${B.name} loses, ${tw(B)}. Then it's over.`}}
  if(r==='off')return {i:'🚑',n:nm||'The loser is written off TV',d:`Book ${A.name} vs ${B.name}. Whoever loses ${dec} is written off TV for ${FD_OFF} weeks, and the feud is over.`};
@@ -136,17 +148,17 @@ window.fdOpen=function(a,b,sw){if(!S)return;const k=key(a,b);const f=S.fs&&S.fs[
  if(fdOf(k))return openFeud(a,b);
  if(sw==null)sw=A0.al==='f'&&B0.al==='h'?true:A0.al===B0.al?seeded(String(S.seed||0)+'|fdr|'+k)()<.5:false;
  const x=sw?b:a,y=sw?a:b,X=W(x),Y=W(y);FDV={k,a,b,x,y,sw};
- const row=i=>{const D=FD_DIRS[i];const E=fdEnd({a:x,b:y,i,r:D.r});return `<div class="card fdopt"><div class="fdsen">${esc(fill(D.t,x,y))}</div><div class="fdend"><b>${E.i} Ends with: ${esc(E.n)}</b><div class="muted tiny">${esc(E.d)}</div></div><button class="btn mt" onclick="fdPick(${i})">Pick this</button></div>`};
+ const row=i=>{const D=FD_DIRS[i];const E=fdEnd(fdDirOf(i,x,y,k));return `<div class="fdopt"><div class="fdsen">${esc(fill(D.t,x,y))}</div><div class="fdend"><small>${E.i} Ends with</small><b>${esc(E.n)}</b><div class="muted tiny">${esc(E.d)}</div></div><button class="btn mt" onclick="fdPick(${i})">Pick this</button></div>`};
  const ek=fdEndKeys(x,y);const e0={d:fdOwnTxt(X,Y)};
- openModal(`<div class="h mhd">🧭 Give the feud a direction</div><div class="row sb"><span class="frow">${face(X)}${face(Y)}<span>${alSpan(X)} <span class="muted">vs</span> ${alSpan(Y)}</span></span><span class="fh t2">🔥 ${Math.round(heatOf(a,b))}</span></div>
- <p class="muted">To become a blood feud, this one needs a direction: what they're fighting over. It decides the <b>only</b> way the feud can end. Your next show announces the story to everyone.</p>
- <div class="center"><button class="mini" onclick="fdOpen('${a}','${b}',${!sw})">⇄ Swap who did it to whom</button></div>
+ openModal(`<div class="fdpick"><div class="fdph"><small>🩸 Unleash the blood feud</small><div class="fdpv"><span class="fdpw">${face(X)}<b>${esc(X.name)}</b></span><em>vs</em><span class="fdpw r"><b>${esc(Y.name)}</b>${face(Y)}</span></div><span class="fdph-h">🔥 ${Math.round(heatOf(a,b))}</span></div>
+ <p class="muted fdpi">Pick what they're fighting over. It decides the <b>only</b> way the feud can end, and your next show announces the story to everyone.</p>
+ <button class="fdpsw" onclick="fdOpen('${a}','${b}',${!sw})">⇄ Swap who did it to whom</button>
  ${fdOpts(k).map(row).join('')}
- <div class="card fdopt"><div class="h small">✍️ Write your own</div><input id="fdTxt" class="mt" maxlength="140" placeholder="${esc(X.name)} keyed ${esc(Y.name)}'s car.">
+ <div class="fdopt own"><div class="fdpk">✍️ Write your own</div><input id="fdTxt" class="mt" maxlength="140" placeholder="${esc(X.name)} keyed ${esc(Y.name)}'s car.">
  <label class="mt">How it ends</label><select id="fdEnd" class="mt" onchange="fdEndShow()"><option value="own">✍️ Name your own match (${money(Math.round(FD_OWN_C*sizeF('p')))} to book)</option>${ek.map(r=>{const E=fdEnd({a:x,b:y,i:-1,r});return `<option value="${r}">${E.i} ${esc(E.n)}</option>`}).join('')}</select>
  <input id="fdSn" class="mt" maxlength="40" placeholder="Name the match, e.g. Car Wash Carnage">
  <div class="muted tiny mt" id="fdEndD">${esc(e0.d)}</div><button class="btn mt" onclick="fdPick(-1)">Pick this</button></div>
- <div class="row" style="gap:8px"><button class="btn ghost" onclick="closeModal()">Not yet</button><button class="btn ghost" onclick="fdNo('${a}','${b}')">No thanks</button></div>`)};
+ <div class="row fdpno"><button class="btn ghost" onclick="closeModal()">Not yet</button><button class="btn ghost" onclick="fdNo('${a}','${b}')">No thanks</button></div></div>`)};
 /* no thanks: it stays a full-blown feud (capped below a blood feud) and stops asking; its feud sheet can still set a direction */
 window.fdNo=function(a,b){if(!S)return;if(typeof mpLocked==='function'&&mpLocked())return toast('Your card is locked in.');const f=S.fs&&S.fs[key(a,b)];const c=document.getElementById('fdclash');if(c)c.remove();if(!f)return;f.dirNo=AW();
  save();closeModal();if(typeof render==='function')render();toast('No blood feud. It stays a full-blown feud; set their direction from its feud sheet any time.')};
@@ -154,7 +166,7 @@ function fdOwnTxt(A,B){return `Only the match you name ends it. Booking it costs
 window.fdEndShow=function(){const s=document.getElementById('fdEnd'),o=document.getElementById('fdEndD'),n=document.getElementById('fdSn');if(!s||!o||!FDV)return;const own=s.value==='own';if(n)n.hidden=!own;
  o.textContent=own?fdOwnTxt(W(FDV.x),W(FDV.y)):fdEnd({a:FDV.x,b:FDV.y,i:-1,r:s.value}).d};
 window.fdPick=function(i){if(!FDV||!S)return;if(typeof mpLocked==='function'&&mpLocked())return toast('Your card is locked in.');const {k,x,y}=FDV;const f=S.fs&&S.fs[k];if(!f||f.dir){closeModal();return}
- let d;if(i>=0){const D=FD_DIRS[i];if(!D)return;d={a:x,b:y,i,r:D.r}}
+ let d;if(i>=0){d=fdDirOf(i,x,y,k);if(!d)return}
  else{const el=document.getElementById('fdTxt');const t=(el&&el.value||'').trim().replace(/\s+/g,' ').slice(0,140);if(t.length<6)return toast('Write what they\'re fighting over first.');
   let r=(document.getElementById('fdEnd')||{}).value;let sn='';
   if(r==='own'){const ne=document.getElementById('fdSn');sn=(ne&&ne.value||'').trim().replace(/\s+/g,' ').slice(0,40);if(sn.length<3)return toast('Name the match that ends it.');r=ownKey(k)}

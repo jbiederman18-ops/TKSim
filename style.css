@@ -1329,8 +1329,29 @@ html.lk-hy .ofa .ofaw i{font-style:normal;color:var(--gold2);font-family:'BC',sa
 html.lk-hy .fdecs .fddir,html.lk-hy .fdecs .fdwide{grid-column:1/-1}
 html.lk-hy .fdsen{font-size:15px;font-weight:600;line-height:1.35;color:#fff;margin-top:4px}
 html.lk-hy .fdend{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}html.lk-hy .fdend b{color:var(--gold2);font-size:13px}
-html.lk-hy .fdopt select{width:100%;padding:10px;background:#16171c;color:#fff;border:1px solid var(--line);font:inherit;border-radius:0}
-html.lk-hy .fdopt input{width:100%}
+/* the picker (fdOpen) wears the blood feud's colours: the clash's dark red, its red edges and orange condensed kickers */
+html.lk-hy .sheet:has(.fdpick){background:linear-gradient(180deg,#2a0907 0,#140606 220px,#100506 100%);border-top-color:#e2401c}
+html.lk-hy .fdph{position:relative;margin:-2px 0 0;padding:4px 0 14px;border-bottom:1px solid rgba(226,64,28,.45);text-align:center}
+html.lk-hy .fdph small{display:block;font:900 italic 14px/1.1 'BC',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#ff6a3d}
+html.lk-hy .fdpv{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+html.lk-hy .fdpw{display:flex;align-items:center;gap:8px;min-width:0}
+html.lk-hy .fdpv b{font:900 italic clamp(20px,6vw,28px)/1 'BC',sans-serif;text-transform:uppercase;letter-spacing:.02em;color:#fff}
+html.lk-hy .fdpv em{font:700 italic 14px 'BC',sans-serif;text-transform:uppercase;color:var(--mut)}
+html.lk-hy .fdph-h{position:absolute;top:2px;right:0;font:800 15px 'BC',sans-serif;color:#ff8a4c}
+html.lk-hy .fdpi{margin:12px 0 0;text-align:center}
+html.lk-hy .fdpsw{display:block;margin:10px auto 4px;padding:6px 12px;background:none;border:1px solid rgba(226,64,28,.6);color:#ff8a4c;font:800 italic 13px 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+html.lk-hy .fdopt{margin:10px 0 0;padding:14px;background:linear-gradient(90deg,#3a0c08,#1c0a0a 70%);border:1px solid rgba(226,64,28,.55);border-left:4px solid #e2401c}
+html.lk-hy .fdopt .fdsen{margin-top:0}
+html.lk-hy .fdopt .fdend{border-top-color:rgba(226,64,28,.4)}
+html.lk-hy .fdopt .fdend small,html.lk-hy .fdopt .fdpk{display:block;font:900 italic 12px/1.2 'BC',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#ff6a3d}
+html.lk-hy .fdopt .fdpk{font-size:15px}
+html.lk-hy .fdopt .fdend b{display:block;font:900 italic 19px/1.1 'BC',sans-serif;text-transform:uppercase;color:#fff;margin:2px 0 4px}
+html.lk-hy .fdopt .btn{background:#e2401c;color:#fff;padding:11px 14px 9px;font-size:17px}
+html.lk-hy .fdopt.own{background:#16090a;border-left-color:#7a2414}
+html.lk-hy .fdopt label{display:block;font-size:12.5px;color:var(--mut)}
+html.lk-hy .fdopt select,html.lk-hy .fdopt input:not([type=range]):not([type=checkbox]):not([type=radio]){width:100%;padding:10px 10px 10px 14px;background-color:#1c0d0c;color:#fff;border:1px solid rgba(226,64,28,.45);font:inherit;border-radius:0}
+html.lk-hy .fdopt select:focus,html.lk-hy .fdopt input:focus{background-color:#26100e;box-shadow:inset 0 -3px 0 #e2401c}
+html.lk-hy .fdpno{gap:8px;margin-top:12px}html.lk-hy .fdpno .btn{margin:0;background:#1c0d0c;color:var(--text);border:1px solid rgba(226,64,28,.35)}
 /* v759: unleashing a blood feud — the simmer (Your feuds, Home, the feud sheet) and the card clash. The red glow here is
    deliberate, like the crowd lights: it's the one thing on screen that should look like it's about to boil over. */
 /* the glow sits on its own layer and only its opacity moves (no repaints); the tremble is a few small, eased sways */
