@@ -1,5 +1,5 @@
 # Kept out of searches (ripgrep / Claude Code Grep) — huge single-line files that flood results.
-# Git still tracks them; this only affects search.
-photos/pack/
+# Git still tracks them; this only affects search. build/ holds the photo pack before it's uploaded.
+build/
 firebase-sdk.js
 vendor/

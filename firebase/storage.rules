@@ -1,0 +1,8 @@
+rules_version = '2';
+// Firebase Storage: only the shared photo pack (pack/, written by tools/photo-pack.py and uploaded by hand) is
+// readable, by anyone; nothing can be written from a browser. packsync.js downloads it.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /pack/{file} { allow read; }
+  }
+}

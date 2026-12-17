@@ -7,7 +7,8 @@
 ## Read the code cheaply (important — this repo is big)
 `index.html` is ~700KB (~170k tokens). Never read it whole.
 - Fonts live in `fonts/` (v290), all CSS in `style.css` and the promo scenes / promo twists / match moments (SCENES, TWISTS, MEV) in `promos.js` (v509), and the ⚙️ player guide (`HOWTO`) in `howto.js` (v773) — never inline them back into index.html.
-- `.ignore` keeps `photos/pack/`, `firebase-sdk.js` and `vendor/` out of Grep (multi-MB single lines); search them only by explicit path.
+- `.ignore` keeps `build/`, `firebase-sdk.js` and `vendor/` out of Grep (multi-MB single lines); search them only by explicit path.
+- The shared photo pack lives in Firebase Storage (`pack/` in the bucket, public read via `firebase/storage.rules`), never in the repo (v775). `tools/photo-pack.py` writes it to `build/pack/` (gitignored); `packsync.js` downloads it with `packUrl()`.
 - Find code with Grep first (function name, a UI string, or a section marker below), then Read only that line range (`offset`/`limit`, ~50–150 lines).
 - Section markers look like `/* ===================== NAME`. Grep `/\* =====` to get current line numbers — the ranges below drift as code changes.
 - Most newer systems live in their own `.js` file. Check the file table before touching `index.html`.

@@ -3,16 +3,20 @@
 
     python3 tools/photo-pack.py path/to/tksim-photos-578.json
 
-Writes photos/pack/index.json plus chunk files (~6 MB each, named by content hash so a browser never serves a stale
+Writes build/pack/index.json plus chunk files (~6 MB each, named by content hash so a browser never serves a stale
 one). packsync.js on each device reads the index and downloads only the chunks holding photos it doesn't have yet.
 Each photo in the index carries a hash of its data URL (FNV-1a, same as packHash in packsync.js), which is how a
 device tells "already have it", "an older pack version I can replace" and "the player's own photo, leave it" apart.
-Re-run with a newer export to replace the pack; old chunks are removed.
+Re-run with a newer export to replace the pack; old chunks are removed from build/pack/.
+
+The pack is served from Firebase Storage, not the repo (build/ is gitignored). After running this, upload it:
+Firebase console -> Storage -> Files -> pack/ : upload every file in build/pack/ (index.json last, so no device
+reads an index whose chunks aren't there yet), then delete the p-*.json files that aren't in build/pack/ any more.
 """
 import json, os, sys, hashlib
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-OUT = os.path.join(ROOT, 'photos', 'pack')
+OUT = os.path.join(ROOT, 'build', 'pack')
 CHUNK = 6_000_000
 
 
@@ -52,6 +56,7 @@ def main(path):
         index['chunks'].append({'f': name, 'h': {k: fnv(v) for k, v in c.items()}})
     open(os.path.join(OUT, 'index.json'), 'w', encoding='utf8').write(json.dumps(index, separators=(',', ':')))
     print(f"{len(img)} photos in {len(chunks)} chunks, {sum(len(v) for v in img.values())/1e6:.1f} MB")
+    print(f"Now upload everything in {OUT} to the pack/ folder in Firebase Storage (index.json last).")
 
 
 if __name__ == '__main__':

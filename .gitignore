@@ -6,3 +6,7 @@ node_modules/
 .claude/
 firebase/.firebaserc
 firebase/functions/package-lock.json
+
+# the photo pack before it is uploaded to Firebase Storage (tools/photo-pack.py)
+build/
+.DS_Store
