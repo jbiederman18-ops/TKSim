@@ -80,7 +80,7 @@ award:{t:'Fan-voted award',i:'🏅',good:true,who:r=>{const a=r.slice().sort((x,
 /* ---------------- front office situations ---------------- */
 rivaldinner:{t:'Spotted at dinner',i:'🍽️',who:r=>{const a=shuf(r.filter(w=>w.pop>=60&&w.con<=14))[0];return a?[a]:null},
  text:'{A} was photographed having dinner with executives from the rival brand. Their contract is up in {CON} weeks.',ch:[
- {t:'Offer an extension now (+10% raise)',d:'Locks them in for 10 more weeks.',fx:c=>{const was=sal(c.A);c.A.sal=Math.round(was*1.1)+1;c.A.con+=10;mor(c.A,10);return `${c.A.name} signs on the spot — salary ${money(was)} → ${money(sal(c.A))}/wk.`}},
+ {t:'Offer an extension now (+10% raise)',d:'Locks them in for 10 more weeks.',fx:c=>{const was=sal(c.A);c.A.sal=Math.round(was*1.1)+1;c.A.con+=10;mor(c.A,10);return `${c.A.name} signs on the spot — salary ${moSal(was)} → ${moSal(sal(c.A))}.`}},
  {t:'Call their bluff',d:'Maybe it was just dinner, and they stay at the same money. Maybe not.',fx:c=>{if(Math.random()<.55){mor(c.A,2);c.A.con+=6;return `"It was just dinner," ${c.A.name} says, and signs 6 more weeks at the same money.`}mor(c.A,-15);return `${c.A.name} feels disrespected. That contract talk is going to be tough.`}},
  {t:'Turn it into a "Are they leaving?" storyline',d:'Fans get invested. {A} may not love the speculation.',fx:c=>{popx(c.A,2);fansx(4000);if(Math.random()<.4)mor(c.A,-6);return `Every crowd wants to know if ${c.A.name} is staying. Ratings tick up (+2 popularity).`}}]},
 

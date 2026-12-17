@@ -95,6 +95,28 @@ hookStep('endWeek','budget: network advances',{before(ctx){const adv=ctx.adv={};
   const pay=Math.max(0,Math.min(owe,Math.round(tv*ADV_CUT),Math.floor(S.money[b]||0)));S.money[b]-=pay;S.adv[b]=owe-pay;if(S.adv[b]<=0)delete S.adv[b];
   if(pay&&bgHum(b)&&Array.isArray(notes))notes.push(`🏦 ${typeof ON==='function'&&ON()?nameOf(b)+' paid':'You paid'} the network back ${money(pay)}${S.adv[b]?` (${money(S.adv[b])} to go)`:' — all square'}.`)})}catch(e){console.warn('advance',e)}}});
 
+/* ---- a month of money: three TV weeks and a PPV, the way they settle ---- */
+/* what a TV night brings in (tickets, merch, ads): this brand's running average, or the estimate at rating r */
+function bgTvNight(b,r){try{const g=S.bgG&&S.bgG[b];if(r==null&&g!=null)return g;r=r==null?MB_PAR:r;let t=tixRev(b,false)+merchRev(b,r,false)+adRev(b,r);const T=econCap()*REV_CAP_TV;if(t>T)t=T+(t-T)*REV_KEEP;return Math.round(t)}catch(e){return 0}}
+/* what a PPV night brings in (buys, gate, merch) after the venue bill, at rating r */
+function bgPpvNight(b,r){try{r=r==null?MB_PAR:r;let t=tixRev(b,true)+merchRev(b,r,true)+ppvGross((typeof fbAud==='function'?fbAud(b,'ppv'):S.fans[b]),r,false);const T=econCap()*REV_CAP_PPV;if(t>T)t=T+(t-T)*REV_KEEP;return Math.round(t-ppvBill(b,false))}catch(e){return 0}}
+/* rehab bills over the next month: each injured wrestler's bill for the weeks they're still out (at most a month) */
+function bgMedMonth(b){try{if(typeof medBill!=='function'||!medBill(b))return 0;return Math.round(ownList(b).filter(w=>w.inj>0&&!w.susp&&!w.away).reduce((a,w)=>a+sal(w)*INJ_BILL*Math.min(MO,w.inj),0))}catch(e){return 0}}
+/* the month: TV deal every week, three TV nights, one PPV night, arena & crew, payroll and rehab. net = payroll room.
+   Production, stipulations and selling out come out of each show on top; the viewership bonus comes on top too. */
+function bgMonth(b,r){try{const m={tv:tvSigned(b)*MO,tvn:bgTvNight(b,r)*(MO-1),ppv:bgPpvNight(b,r),ops:opsCost(b)*MO,pay:payroll(b)*MO,med:bgMedMonth(b)};
+ m.net=m.tv+m.tvn+m.ppv-m.ops-m.pay-m.med;return m}catch(e){return {tv:0,tvn:0,ppv:0,ops:0,pay:0,med:0,net:0}}}
+function payRoom(b){return bgMonth(b||'p').net}
+const sgnMoney=v=>`${v>=0?'+':'−'}${money(Math.abs(Math.round(v)))}`;
+/* what a contract does to the budget: dSal = the change in weekly salary, bonus = due on signing */
+function roomCard(dSal,bonus,o){o=o||{};const r0=payRoom('p'),r1=r0-dSal*MO,bank=S.money.p||0;const cls=v=>v>=0?'good':'bad';
+ return `<div class="card"><div class="row sb"><span>Payroll room</span><span><b class="${cls(r0)}">${sgnMoney(r0)}</b> → <b class="${cls(r1)}">${sgnMoney(r1)}</b>/mo</span></div>
+ <div class="muted tiny">${dSal?`This deal is ${sgnMoney(dSal*MO)}/mo on your payroll${o.now!=null?` (they make ${moSal(o.now)} now)`:''}. `:'No change to your payroll. '}${r1<0?`<b class="bad">You'd lose about ${money(-r1)} in a typical month</b> (3 TV shows and a PPV at ${fracTxt(MB_PAR)}★) before production and stipulations.`:`A typical month (3 TV shows and a PPV) still leaves ${money(r1)} for production, stipulations and signings.`}</div>
+ ${bonus?`<div class="row sb" style="margin-top:4px"><span class="tiny">Bonus due on signing</span><span class="tiny">${money(bonus)} of ${money(bank)} in the bank → <b class="${cls(bank-bonus)}">${money(bank-bonus)}</b></span></div>`:''}</div>`}
+/* one line for a quick re-sign button */
+function roomAfter(dSal){const r=payRoom('p')-dSal*MO;return `<span class="${r>=0?'muted':'bad'} tiny">Payroll room after: ${sgnMoney(r)}/mo</span>`}
+window.bgMonth=bgMonth;window.payRoom=payRoom;window.roomCard=roomCard;window.roomAfter=roomAfter;window.bgTvNight=bgTvNight;window.bgPpvNight=bgPpvNight;
+
 /* ---- the Office: what's owed to the network ---- */
 if(typeof finCard==='function'){hookStep('finCard','budget.js',{after(ctx,h){try{const o=S.adv&&S.adv.p,a=bgAdvEst('p');let x='';
  if(a>0)x+=`<div class="tiny mt">🏦 Tonight's card costs ${money(a)} more than your budget. The network fronts up to that for the big match (less if tonight's takings cover some) and takes it back out of your TV deal (up to ${Math.round(ADV_CUT*100)}% a week).</div>`;

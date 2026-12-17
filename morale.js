@@ -89,7 +89,7 @@ function away(w,n){w.inj=Math.max(w.inj||0,n);w.susp=true;w.away=1}
 const GRV={
 g_pay:{t:'Pay grievance',i:'💵',who:()=>null,
  text:"{A}'s agent is on the phone. {A} is unhappy and feels underpaid — they want a 20% raise, starting this week.",ch:[
- {t:'Give them the raise',d:'+20% salary for the rest of the deal. A big morale boost.',fx:c=>{const inc=Math.max(1,Math.round(sal(c.A)*.2));c.A.sal=sal(c.A)+inc;mlog(c.A,15,'Got a raise');return `${c.A.name} gets a ${money(inc)}/wk raise and is all smiles.`}},
+ {t:'Give them the raise',d:'+20% salary for the rest of the deal. A big morale boost.',fx:c=>{const inc=Math.max(1,Math.round(sal(c.A)*.2));c.A.sal=sal(c.A)+inc;mlog(c.A,15,'Got a raise');return `${c.A.name} gets a ${moSal(inc)} raise and is all smiles.`}},
  {t:'Offer a one-time bonus ({COST})',d:'Cheaper in the long run. Takes the edge off.',fx:c=>{S.money.p-=c.cost;mlog(c.A,8,'One-time bonus');return `${c.A.name} takes the bonus. It'll do — for now.`}},
  {t:'Not right now',d:"They'll take it badly, and it may escalate.",fx:c=>{mlog(c.A,-6,'Raise turned down');c.A.grv=(c.A.grv||0)+1;return `${c.A.name} hangs up without saying goodbye.`}}]},
 g_threat:{t:'Walkout threat',i:'🚪',who:()=>null,

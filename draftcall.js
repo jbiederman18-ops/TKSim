@@ -63,7 +63,7 @@ function dcHtml(x){const w=S.w[x.id];const sl=dcSlot(x.n);
  return `<div class="dc-top"><span class="dc-tag">The pick is in</span><span class="dc-rd">Round ${sl.r} · Pick ${sl.p}</span></div>
  <div class="dc-body"><div class="dc-pic a${w.al}">${typeof portrait==='function'?portrait(w):''}</div><div style="min-width:0;flex:1">
  <div class="dc-who">${esc(nameOf(w.own))} select${w.own==='p'?'':'s'}${typeof dqWasQueued==='function'&&w.own!=='p'&&dqWasQueued(x.id)?' <span class="dc-q">📋 From your queue</span>':''}</div><div class="dc-n">${esc(w.name)}</div>
- <div class="dc-s"><span>Ring <b>${Math.round(w.ring)}</b></span><span>Mic <b>${Math.round(w.mic)}</b></span><span>Pop <b>${Math.round(w.pop)}</b></span>${fg?`<span>${fg}</span>`:''}<span class="gold">${money(w.sal||mkt(w))}/wk</span></div></div></div>`}
+ <div class="dc-s"><span>Ring <b>${Math.round(w.ring)}</b></span><span>Mic <b>${Math.round(w.mic)}</b></span><span>Pop <b>${Math.round(w.pop)}</b></span>${fg?`<span>${fg}</span>`:''}<span class="gold">${moSal(w.sal||mkt(w))}</span></div></div></div>`}
 
 function dcNext(){if(DC_CUR||!DC_Q.length)return;if(dcBusy()){clearTimeout(DC_T);DC_T=setTimeout(dcNext,600);return}
  const x=DC_Q.shift();if(!S||!S.w[x.id])return dcNext();DC_CUR=x;const e=dcEl();

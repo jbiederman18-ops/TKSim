@@ -66,7 +66,8 @@ def report(res, log):
         for w in marks:
             W = [l[w - 1] for l in L if len(l) >= w]
             if not W: continue
-            row.append(f"w{w}: ${m([x['m'] for x in W], 0)} {m([x['r'] for x in W if x['r'] is not None])}★ red {round(100 * sum(1 for x in W if x['m'] < 0) / len(W))}%")
+            rm = [x['room'] for x in W if x.get('room') is not None]
+            row.append(f"w{w}: ${m([x['m'] for x in W], 0)} {m([x['r'] for x in W if x['r'] is not None])}★ red {round(100 * sum(1 for x in W if x['m'] < 0) / len(W))}%" + (f" room {m(rm, 0)}/mo" if rm else ''))
         print(f'{n:>9} ' + ' | '.join(row))
         first = [l[:log] for l in L]
         print(f"{'':>9} first {log} wks: ★ {m([x['r'] for l in first for x in l if x['r'] is not None])}  nights won {m([x['won'] for l in first for x in l])}  "

@@ -79,14 +79,14 @@ function traits(w){if(!Array.isArray(w.tr))return '';return sec('Traits',typeof 
 
 function contract(w,id){const teams=S.teams.filter(t=>t.m.includes(id)).map(t=>t.n);const m=w.mom||0;
  const rec=`${w.w}–${w.l}${m>=2?' <small class="good">on a roll</small>':m<=-2?' <small class="bad">cold</small>':''}`;
- return sec(w.own?'Contract':'Asking',`${w.own?row('Weeks left',w.con,w.con<=8?'warnt':''):''}${row(w.own?'Salary':'Asking',`${money(sal(w))}/wk`,'',w.own&&Math.abs(mkt(w)-sal(w))>=2?`Worth ${money(mkt(w))} now`:'')}${inS()?row('Record',rec):''}${teams.length?row('Teams',esc(teams.join(', '))):''}`)}
+ return sec(w.own?'Contract':'Asking',`${w.own?row('Weeks left',w.con,w.con<=8?'warnt':''):''}${row(w.own?'Salary':'Asking',`${moSal(sal(w))}`,'',w.own&&Math.abs(mkt(w)-sal(w))>=2?`Worth ${moSal(mkt(w))} now`:'')}${inS()?row('Record',rec):''}${teams.length?row('Teams',esc(teams.join(', '))):''}`)}
 
 function career(w){if(!inS()||typeof careerHtml!=='function')return '';const h=careerHtml(w);if(!h)return '';
  return `<details class="pf-sec pf-car"><summary class="pf-h"><span>Career</span><i>›</i></summary>${h}</details>`}
 
 /* what you'd do about someone who isn't yours */
 function theirActs(w,id){let a='';
- if(S.phase==='draft'){if(inPool(w)&&ON()&&onClock()!=='p'&&!w.cw&&!w.rookie)a=`<button class="btn ${dqHas(id)?'sec':''}" onclick="dqToggle('${id}')">${dqHas(id)?'Remove from my queue':'➕ Add to my queue'}</button>`;else if(inPool(w)&&onClock()==='p')a=draftOk(w,'p')?`<button class="btn" onclick="pDraft('${id}')">Draft ${esc(w.name)} · ${money(mkt(w))}/wk</button>`:`<div class="err center">🚫 ${money(mkt(w))}/wk doesn't fit — you have ${money(capRoom('p'))} of cap room for ${picksLeft('p')} picks.</div>`}
+ if(S.phase==='draft'){if(inPool(w)&&ON()&&onClock()!=='p'&&!w.cw&&!w.rookie)a=`<button class="btn ${dqHas(id)?'sec':''}" onclick="dqToggle('${id}')">${dqHas(id)?'Remove from my queue':'➕ Add to my queue'}</button>`;else if(inPool(w)&&onClock()==='p')a=draftOk(w,'p')?`<button class="btn" onclick="pDraft('${id}')">Draft ${esc(w.name)} · ${moSal(mkt(w))}</button>`:`<div class="err center">🚫 ${moSal(mkt(w))} doesn't fit — you have ${moSal(capRoom('p'))} of cap room for ${picksLeft('p')} picks.</div>`}
  else if(!w.own&&S.phase==='season'&&!onMarket(w))a=`<div class="pf-note"><b>Not on the market</b> · may turn up in a future week</div>`;
  else if(!w.own&&S.phase==='season')a=`${!w.cw&&faLeft(w)?`<div class="pf-note gold">⏳ ${faLeft(w)<=1?'<b>Last week</b> to sign':'On the market '+faLeft(w)+' more weeks'}</div>`:''}${dealQuickNeeded(w)?dealQuickHtml(w):dealNeedsOffer(w)?`<button class="btn" onclick="dealOffer('${id}')">${myBid(id)?'📝 Revise my sealed offer':offerOf(id)?'📝 Send a sealed counter':'📝 Make an offer'} · asks ${money(signCost(w))}</button><div class="muted center tiny">${dealHints(w).join(' · ')}</div>`:`<button class="btn" onclick="sign('${id}')">Sign · ${money(signCost(w))}</button>`}${w.fee?`<div class="muted center tiny">Includes a ${money(w.fee)} development fee.</div>`:''}`;
  else if(w.own&&w.own!=='p'&&S.phase==='season'&&!isChamp(id)&&typeof openTrade==='function')a=`<button class="btn sec" onclick="openTrade('${id}')">🔁 Trade for ${esc(w.name)}</button>`;

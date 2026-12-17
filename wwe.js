@@ -328,7 +328,7 @@ function suppRounds(){return Math.max(1,Math.min(SUPP_ROUNDS,Math.floor(suppPool
    money still trends up. */
 function suppBudget(r){const n=brands().length;const top=suppPool().map(w=>mkt(w)).sort((a,b)=>b-a).slice(0,n*r);return Math.round(top.reduce((a,b)=>a+b,0)/n*SUPP_BUD)}
 function suppCard(){if(!suppDue())return '';const n=suppPool().length,r=suppRounds();const ord=suppOrder();
- return `<div class="card warn"><b>🌍 WWE Supplemental Draft</b><div class="muted" style="margin:4px 0 8px">${n} WWE wrestlers are sitting in free agency. Hold a one-time supplemental draft for them: ${r} rounds, ${ord[0]==='p'?'you pick first (you\'re behind in the fan war)':`${esc(nameOf(ord[0]))} picks first (they're behind in the fan war)`}, with ${money(suppBudget(r))}/wk to spend on top of your payroll. Anyone not picked stays a free agent.</div>
+ return `<div class="card warn"><b>🌍 WWE Supplemental Draft</b><div class="muted" style="margin:4px 0 8px">${n} WWE wrestlers are sitting in free agency. Hold a one-time supplemental draft for them: ${r} rounds, ${ord[0]==='p'?'you pick first (you\'re behind in the fan war)':`${esc(nameOf(ord[0]))} picks first (they're behind in the fan war)`}, with ${moSal(suppBudget(r))} to spend on top of your payroll. Anyone not picked stays a free agent.</div>
  <div class="row" style="gap:8px"><button class="btn" style="flex:1" onclick="startSupp()">Start the draft</button><button class="btn sec" style="flex:1" onclick="skipSupp()">Skip it</button></div></div>`}
 function suppOrder(){return brands().slice().sort((a,b)=>((S.fans&&S.fans[a])||0)-((S.fans&&S.fans[b])||0))}
 function startSupp(){if(typeof mpLocked==='function'&&mpLocked())return;if(!suppDue())return;

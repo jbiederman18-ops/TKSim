@@ -210,7 +210,7 @@ window.SIM = async function (opt) {
       cur.injP += owned('p').filter(w => w.inj > 0).length; cur.injAI += owned('ai').filter(w => w.inj > 0).length;
       cur.weeks++;
       if (S.season === 1 && wlog.length < (opt.logWeeks || 0)) { const fa = Object.values(S.w).filter(w => !w.own && onMarket(w)).sort((a, b) => b.pop - a.pop)[0];
-        wlog.push({ w: wlog.length + 1, ppv: !!sh.ppv, m: S.money.p, mai: S.money.ai, r: o && o.ratings ? o.ratings.p : null, rai: o && o.ratings ? o.ratings.ai : null, won: o && o.hourWin === 'p' ? 1 : 0, f: S.fans.p, fai: S.fans.ai,
+        wlog.push({ w: wlog.length + 1, room: typeof payRoom === "function" ? payRoom("p") : null, ppv: !!sh.ppv, m: S.money.p, mai: S.money.ai, r: o && o.ratings ? o.ratings.p : null, rai: o && o.ratings ? o.ratings.ai : null, won: o && o.hourWin === 'p' ? 1 : 0, f: S.fans.p, fai: S.fans.ai,
           mor: owned('p').reduce((a, w) => a + w.mor, 0) / Math.max(1, owned('p').length), pay: payroll('p'), debt: (S.debt && S.debt.p) || 0, n: owned('p').length, faTop: fa ? fa.pop : 0, signed, fin: S.fin && S.fin.p, cash: o && o.cash && o.cash.p && { tix: o.cash.p.tix, merch: o.cash.p.merch, ad: o.cash.p.ad, gate: o.cash.p.gate || 0, spons: o.cash.p.spons, bill: o.cash.p.bill || 0, prod: o.cash.p.prod || 0, stip: o.cash.p.stip || 0, ceil: o.cash.p.ceil || 0, net: o.cash.p.net }, rs: resigned, fa$: faSpend }) }
       const bad = nanScan(); if (bad.length) errs.push('NaN: ' + bad.slice(0, 5).join(','));
     } catch (e) { errs.push((e && e.stack || String(e)).split('\n').slice(0, 2).join(' ')); cur.errs++; if (cur.errs > 5) break }
