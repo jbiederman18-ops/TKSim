@@ -6,7 +6,8 @@
 
 ## Read the code cheaply (important — this repo is big)
 `index.html` is ~700KB (~170k tokens). Never read it whole.
-- Fonts live in `fonts/` (v290), all CSS in `style.css` and the promo scenes / promo twists / match moments (SCENES, TWISTS, MEV) in `promos.js` (v509) — never inline them back into index.html.
+- Fonts live in `fonts/` (v290), all CSS in `style.css` and the promo scenes / promo twists / match moments (SCENES, TWISTS, MEV) in `promos.js` (v509), and the ⚙️ player guide (`HOWTO`) in `howto.js` (v773) — never inline them back into index.html.
+- `.ignore` keeps `photos/pack/`, `firebase-sdk.js` and `vendor/` out of Grep (multi-MB single lines); search them only by explicit path.
 - Find code with Grep first (function name, a UI string, or a section marker below), then Read only that line range (`offset`/`limit`, ~50–150 lines).
 - Section markers look like `/* ===================== NAME`. Grep `/\* =====` to get current line numbers — the ranges below drift as code changes.
 - Most newer systems live in their own `.js` file. Check the file table before touching `index.html`.
@@ -104,6 +105,7 @@ builds on a virtual clock, clicking through the game and comparing every element
 | `draftcall.js` | "The pick is in" banner for every other GM's draft pick (v412), fed by `S.draft.ids` from `draftPick`; waits while the opening, the draft tour or any sheet is up (`draftHold` in tutorial.js), and steps aside when a sheet opens |
 | `style.css` | All the game's CSS (v509) |
 | `promos.js` | Promo scenes (SCENES), promo twists (TWISTS) and in-match moments (MEV) — plain data, loaded before the main script (v509) |
+| `howto.js` | The ⚙️ "How it all works" player guide: `howtoHtml()` returns it, and index.html builds `const HOWTO=howtoHtml();` where it used to be defined, so its `${…}` constants read the same (v773) |
 | `traits.js` | Traits and fan-group matchups (v425) |
 | `arcs.js` | Wrestler arcs: board, stops, payoffs, held stories (v426+) |
 | `rivalstory.js` | The offline rival's arcs and promises (v492) |
@@ -127,7 +129,7 @@ The tour is written for someone who has never seen the game, its history or its 
 1. Find the stops whose `sys` tags cover that system and **rewrite** them from scratch for a first-time player (and `sel` if the screen changed) — never append the change to the old text. Add a new stop only if a new system is essential to winning.
 2. Pull numbers from the game with `tv()` (e.g. `cardMatches`, `SEASON`, `PPVS`, `FAT_OK`, `UPKEEP_AT`, `FTIER`) instead of typing them.
 3. If returning players should see the change, bump `TUT_REV` and set that stop's `since` to the new value — they get a short "What's new" replay of just those stops.
-4. Update the matching paragraph in `HOWTO` (index.html) and the README's player guide, by the same rules: describe the game as it is, with no version tags, "no longer", "there's no…" or design rationale. Version history belongs only in the README's changelog entries.
+4. Update the matching paragraph in `HOWTO` (howto.js) and the README's player guide, by the same rules: describe the game as it is, with no version tags, "no longer", "there's no…" or design rationale. Version history belongs only in the README's changelog entries.
 5. Keep every stop under `TUT_WORDS` words (it's a card on a phone) — the full detail goes in `HOWTO`.
 6. Run `python3 tools/check-tutorial.py` (needs `pip install playwright`; set `CHROME_PATH` if Playwright's own Chromium isn't installed). It plays every stop and tip headlessly, checks word counts, flags patch-note/design-note phrasing (`TUT_BANNED`), the "What's new" replay for stops at the current `TUT_REV` and the results tip after a real show, and must pass. GitHub runs it on every push too.
 

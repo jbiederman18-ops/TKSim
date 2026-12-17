@@ -9,7 +9,7 @@
      tools/check-tutorial.py fails until the stop is fixed.
    • Bump TUT_REV and set the stop's `since` to it when a change is worth re-showing. Players who already took the
      tour get a "what's new" replay of just those stops.
-   • Keep each stop under TUT_WORDS words — it's a card on a phone. The full detail belongs in HOWTO (the ⚙️ rulebook).
+   • Keep each stop under TUT_WORDS words — it's a card on a phone. The full detail belongs in HOWTO (the ⚙️ rulebook, howto.js).
    • Run `python3 tools/check-tutorial.py` — it plays every stop and tip in a headless browser and fails on any
      missing target, stale value, stop over the word limit, or text that reads like patch notes.
    WRITING A STOP — the reader has never seen this game, its changelog or its design notes:
