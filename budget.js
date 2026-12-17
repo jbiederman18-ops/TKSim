@@ -48,12 +48,23 @@ function aiMakeRoom(keep,notes,max){max=max||2;let n=0;const fa=aiq('ai').fa;
   leave(w,`📝 ${S.rival} let ${w.name} go to make room on its payroll. ${w.name} is now a free agent.`,notes||[]);n++}return n}
 window.aiMakeRoom=aiMakeRoom;window.bgReserve=bgReserve;window.bgCap=bgCap;window.bgEarn=bgEarn;
 /* money left for tonight */
-function bgLeft(b,card,o){return (S.money&&S.money[b]||0)-bgSpend(b,card,o)-bgBills(b)-((o&&o.res===false)?0:bgReserve(b))}
+function bgLeft(b,card,o){return (S.money&&S.money[b]||0)+bgQuick(b,o)-bgSpend(b,card,o)-bgBills(b)-((o&&o.res===false)?0:bgReserve(b))}
+/* ---- quick cash (v787): sponsored segments and the sportsbook sponsor pay by the size of the company, not by the show, so
+   their money counts toward tonight's card the moment they're switched on (the rest of the sell-outs come out of tonight's
+   takings, after the show). It lands in the bank with the night's other money, at the amount the budget counted (BG_QC).
+   Only GMs' own sell-outs count: the offline rival decides its sell-outs on the night. o.sellOff leaves one out,
+   o.noQuick all of them. */
+const SELL_NOW=['spons','shill'];
+const sellNow=k=>SELL_NOW.includes(k);
+let BG_QC=null;
+function bgQuickOf(b,sh){try{if(!bgHum(b)||!S.sell||!S.sell[b])return [];return sellOf(b,sh||bgShow()).filter(sellNow)}catch(e){return []}}
+function bgQuick(b,o){o=o||{};if(o.noQuick)return 0;try{return bgQuickOf(b,o.sh).filter(k=>k!==o.sellOff).reduce((a,k)=>a+sellCash(k,{},b),0)}catch(e){return 0}}
+window.SELL_NOW=SELL_NOW;window.sellNow=sellNow;window.bgQuick=bgQuick;
 /* can this match take stipulation k? */
 function bgCanStip(b,m,k,card){if(!m)return true;const pr=stipPrice(k,b);if(!pr)return true;const t=Object.assign({},m,{stip:k});if(bgCommit(t,b))return true;
  return pr<=bgLeft(b,card,{skip:m})}
 /* roughly how much of tonight's commitments the network would have to front if the show were booked as it stands */
-function bgAdvEst(b){try{const cc=bgCommitCost(b);if(!cc)return 0;const other=bgSpend(b)-cc;const avail=Math.max(0,(S.money[b]||0)-other-bgBills(b));return Math.max(0,cc-avail)}catch(e){return 0}}
+function bgAdvEst(b){try{const cc=bgCommitCost(b);if(!cc)return 0;const other=bgSpend(b)-cc;const avail=Math.max(0,(S.money[b]||0)+bgQuick(b)-other-bgBills(b));return Math.max(0,cc-avail)}catch(e){return 0}}
 window.bgAdvEst=bgAdvEst;
 window.bgCanStip=bgCanStip;window.bgBills=bgBills;window.bgLeft=bgLeft;window.bgCommit=bgCommit;window.bgSpend=bgSpend;
 
@@ -79,6 +90,11 @@ if(typeof aiProd==='function'){hookStep('aiProd','budget.js',{after(ctx,k,b,show
 
 /* ---- the show: a last check before the bell, then the network covers whatever a commitment left the bank short ---- */
 function bgCommitCost(b){return ((S.card&&S.card[b])||[]).filter(sl=>bgMatch(sl)&&bgCommit(sl.d,b)).reduce((a,sl)=>a+bgPrice(sl.d,b),0)}
+/* quick cash pays tonight what the budget counted when the card was booked */
+hookStep('sellCash','budget: quick cash',{around(prev,k,c,b){const q=BG_QC&&BG_QC[b||'p'];if(q&&q[k]!=null)return q[k];return prev.call(this,k,c,b)}});
+hookStep('airPair','budget: quick cash',{around(prev,...args){const q={};
+ try{(typeof brands==='function'?brands():['p','ai']).forEach(b=>{const l=bgQuickOf(b);if(l.length){q[b]={};l.forEach(k=>q[b][k]=sellCash(k,{},b))}})}catch(e){console.warn('quick cash',e)}
+ BG_QC=q;try{return prev.apply(this,args)}finally{BG_QC=null}}});
 hookStep('airPair','budget: trim what the bank can\'t cover',{before(ctx){const pre=ctx.pre={};const bl=ctx.bl=typeof brands==='function'?brands():['p','ai'];S.bgcc={};
  try{bl.forEach(b=>{if(!S.card||!S.card[b]||!S.money||S.money[b]==null)return;const dr=bgTrim(b,S.card[b],{});if(dr.length)pre[b]=dr;const c=bgCommitCost(b);if(c)S.bgcc[b]=c})}catch(e){console.warn('budget show',e)}},
  after(ctx,out){const pre=ctx.pre,bl=ctx.bl;
@@ -140,7 +156,7 @@ function bgProject(b,r){try{if(!S||S.phase!=='season')return null;b=b||'p';const
  const inj=ownList(b).filter(w=>w.inj>0&&!w.susp&&!w.away).map(w=>({n:w.inj,c:sal(w)*INJ_BILL}));const hum=typeof MOR_HUM!=='function'||MOR_HUM(b);
  const tv=tvSigned(b),vb=tvBonus(b),pay=payroll(b),ops=opsCost(b);let view=hum?((S.view&&S.view[b]&&S.view[b].amt)||0):0;
  for(let w=S.week;w<=P;w++){const ppv=!!PPVS[w];
-  bank+=(ppv?bgPpvNight(b,at):bgTvNight(b,at))-(w===S.week?bgSpend(b):bgSpendAvg(b,ppv));
+  bank+=(ppv?bgPpvNight(b,at):bgTvNight(b,at))-(w===S.week?bgSpend(b)-bgQuick(b):bgSpendAvg(b,ppv));
   const k=w-S.week,med=INJ_BILL&&hum?inj.reduce((a,x)=>a+(x.n>k?x.c:0),0):0;
   bank+=tv+(hum?0:vb)-pay-ops-med;if(hum)view+=vb;
   if(owe>0){const p=Math.max(0,Math.min(owe,Math.round(tv*ADV_CUT),Math.floor(bank)));bank-=p;owe-=p}}
@@ -192,8 +208,10 @@ function advTap(key,need,what){if(typeof mpLocked==='function'&&mpLocked())retur
  if(why){toast(`Not enough in the bank for ${what}.${why==='off'?'':' '+why}`);return false}
  const owe=Math.round(need*(1+ADV_FEE)),now=Date.now();
  if(!(ADV_TAP&&ADV_TAP.k===key&&now-ADV_TAP.t<ADV_TAP_MS)){ADV_TAP={k:key,t:now};toast(`Short ${money(need)} for ${what}. Tap again: the network fronts it, you pay back ${money(owe)}.`);return false}
- ADV_TAP=null;S.money.p=(S.money.p||0)+need;S.adv=S.adv||{};S.adv.p=(S.adv.p||0)+owe;S.advWk=S.advWk||{};S.advWk.p=AW();
- setTimeout(()=>toast(`🏦 The network fronted ${money(need)} for ${what}. You owe it ${money(S.adv.p)}, out of your TV deal.`),0);return true}
+ ADV_TAP=null;advTake(need,what);return true}
+/* the network fronts `need` now (rounded up, ADV_FEE on top), no questions asked: the caller has checked advWhy */
+function advTake(need,what){need=advRound(need);const owe=Math.round(need*(1+ADV_FEE));S.money.p=(S.money.p||0)+need;S.adv=S.adv||{};S.adv.p=(S.adv.p||0)+owe;S.advWk=S.advWk||{};S.advWk.p=AW();
+ setTimeout(()=>toast(`🏦 The network fronted ${money(need)} for ${what}. You owe it ${money(S.adv.p)}, out of your TV deal.`),0)}
 window.advWhy=advWhy;window.advLeft=advLeft;window.advTag=advTag;window.advOk=advOk;window.advHint=advHint;window.advTap=advTap;
 
 /* ---- office choices that cost money need it in the bank ---- */
@@ -209,3 +227,35 @@ if(typeof crisisChoose==='function'){hookStep('crisisChoose','budget.js',{around
 if(typeof fgAnswer==='function'){hookStep('fgAnswer','budget.js',{around(fa,...args){let [i]=args;try{const x=fgVisit();if(x&&i===0){const c=x.v.d<0?fgCost(x.F,x.A):15;if((S.money.p||0)<c&&!advTap('fg',c-(S.money.p||0),'that'))return ''}}catch(e){}return fa.apply(this,args)}})}
 if(typeof openFg==='function'){hookStep('openFg','budget.js',{after(ctx,r){try{const x=fgVisit();if(x){const c=x.v.d<0?fgCost(x.F,x.A):15;if((S.money.p||0)<c){const el=document.querySelector('[onclick="fgPick(0)"]');if(el){el.classList.add('dis');el.setAttribute('aria-disabled','true');el.style.opacity='.45';const n=document.createElement('div');n.className='muted tiny';n.textContent=`Not enough in the bank (${money(S.money.p||0)}).${advHint(c-(S.money.p||0))}`;el.appendChild(n)}}}}catch(e){}return r}})}
 
+/* ---- switching a quick-cash sell-out off (v787) ---- */
+/* its money leaves tonight's budget at once. If the card no longer fits, a sheet lists what it was paying for: cut
+   stipulations or production until it fits, have the network front the rest, or keep the sell-out. Commitments (Blood &
+   Guts on its night, Money in the Bank, an arc's stipulation) aren't on the list: the network covers those on the night. */
+let SOFF=null;
+function sellOffItems(){const sh=bgShow(),out=[];
+ ((S.card&&S.card.p)||[]).forEach((sl,i)=>{if(!bgMatch(sl)||bgCommit(sl.d,'p'))return;const pr=bgPrice(sl.d,'p');const k=stipKey(sl.d);
+  if(pr>0)out.push({i,pr,n:STIPS[k]?STIPS[k].n:'Stipulation',w:(sl.d.sides||[]).map(sideName).join(' vs ')})});
+ const pk=prodOf('p',sh);if(pk!=='std'){const pc=prodCost(pk,sh);if(pc>0)out.push({prod:true,pr:pc,n:PROD[pk].n})}
+ return out}
+function sellOffShort(k){return Math.max(0,Math.ceil(-bgLeft('p',null,{sellOff:k})))}
+function sellOffLocked(){return (typeof mpLocked==='function'&&mpLocked())||(typeof ON==='function'&&ON()&&((S.online&&S.online.booked)||{}).p)}
+function sellOffDone(){const k=SOFF;SOFF=null;if(!k||!S.sell||!S.sell.p)return;S.sell.p=S.sell.p.filter(x=>x!==k);closeModal();save();render();
+ toast(`${SELL[k].n} switched off. Tonight's card fits the bank.`)}
+function sellOffSheet(){const k=SOFF;if(!k||!SELL[k])return;const short=sellOffShort(k),it=sellOffItems();if(!short||!it.length)return sellOffDone();
+ const o=SELL[k],q=sellCash(k,{},'p'),need=advRound(short),adv=advOk(need);
+ openModal(`<div class="muted"><span class="live-tag">THE BILL</span>${esc(bgShow().name||'Tonight')}</div><div class="h mhd mt">Switch off ${o.i} ${esc(o.n)}?</div>
+ <p class="scene">Its ${money(q)} is paying for tonight's card. Without it you're <b class="bad">${money(short)} short</b>, so you can no longer afford everything below. Cut something until it fits${adv?', have the network front the rest':''}, or keep the sell-out.</p>
+ ${it.map((x,j)=>`<button class="choice" onclick="sellOffCut(${j})"><span class="key"><span>✂️</span></span><div>${x.prod?`Standard production instead of ${esc(x.n)}`:`${esc(x.w)}: standard match instead of ${esc(x.n)}`}</div><div class="muted tiny">Saves ${money(x.pr)}${x.pr>=short?' · enough on its own':''}</div></button>`).join('')}
+ ${adv?`<button class="choice" onclick="sellOffAdv()"><span class="key"><span>🏦</span></span><div>Have the network front ${money(need)}</div><div class="muted tiny">You pay back ${money(Math.round(need*(1+ADV_FEE)))} out of your TV deal · ${advLeftTxt(advLeft('p'))}</div></button>`:''}
+ <button class="choice" onclick="sellOffKeep()"><span class="key"><span>💵</span></span><div>Keep ${esc(o.n)} on</div><div class="muted tiny">${money(q)} stays in tonight's budget</div></button>`)}
+function sellOffOpen(k){SOFF=k;sellOffSheet()}
+function sellOffCut(j){if(sellOffLocked())return;const x=sellOffItems()[j];if(!x)return sellOffSheet();
+ if(x.prod){S.prod=S.prod||{};S.prod.p='std'}else{const sl=S.card.p[x.i];if(sl&&sl.d)sl.d.stip='std'}
+ toast(x.prod?`Standard production tonight (saves ${money(x.pr)}).`:`${x.w}: standard match (saves ${money(x.pr)}).`);save();sellOffSheet()}
+function sellOffAdv(){if(sellOffLocked()||!SOFF)return;const short=sellOffShort(SOFF);if(!short)return sellOffDone();const need=advRound(short);if(!advOk(need))return sellOffSheet();
+ advTake(need,'tonight\'s card');sellOffDone()}
+function sellOffKeep(){SOFF=null;closeModal()}
+if(typeof setSell==='function')hookStep('setSell','budget: quick cash',{around(prev,k){
+ try{if(!sellOffLocked()&&sellNow(k)&&S.sell&&(S.sell.p||[]).includes(k)&&S.phase==='season'&&sellOffShort(k)>0&&sellOffItems().length)return sellOffOpen(k)}catch(e){console.warn('sell-off',e)}
+ return prev.call(this,k)}});
+window.advTake=advTake;window.sellOffOpen=sellOffOpen;window.sellOffCut=sellOffCut;window.sellOffAdv=sellOffAdv;window.sellOffKeep=sellOffKeep;
