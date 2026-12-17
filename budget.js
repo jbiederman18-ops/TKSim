@@ -124,6 +124,12 @@ function bgMonth(b,r){try{const at=r==null?bgRate(b):r;const m={r:at,tv:tvSigned
  m.net=m.tv+m.vb+m.tvn+m.ppv-m.spend-m.ops-m.pay-m.med;m.nextTv=bgNextTv(b)*MO;m.nextNet=m.net-m.tv-m.vb+m.nextTv;return m}
  catch(e){return {r:MB_PAR,tv:0,vb:0,tvn:0,ppv:0,spend:0,ops:0,pay:0,med:0,net:0,nextTv:0,nextNet:0}}}
 function payRoom(b){return bgMonth(b||'p').net}
+/* how much worse next season's month is than this one, when it's worse by more than BG_NEXT_K of a month's income (else 0).
+   A growing company's renegotiated deal more than replaces the viewership bonus, so next season only shows when the
+   audience hasn't grown enough to cover what the new deal loses (season 1's new-company bonus, above all) */
+const BG_NEXT_K=.05;
+function bgNextDrop(M){const d=M.net-M.nextNet,inc=M.tv+M.vb+M.tvn+M.ppv;return S&&S.phase==='season'&&d>BG_NEXT_K*inc?Math.round(d):0}
+window.bgNextDrop=bgNextDrop;
 const sgnMoney=v=>`${v>=0?'+':'−'}${money(Math.abs(Math.round(v)))}`;
 /* the next PPV's week (this one when tonight is a PPV), or the season's last week when none is left */
 function bgPpvWk(){for(let w=S.week;w<=SEASON;w++)if(PPVS[w])return w;return SEASON}
@@ -143,17 +149,17 @@ window.bgProject=bgProject;window.bgRate=bgRate;window.bgPpvWk=bgPpvWk;
 /* what a contract does to the budget: dSal = the change in weekly salary, bonus = due on signing */
 function roomCard(dSal,bonus,o){o=o||{};const M=bgMonth('p'),r0=M.net,r1=r0-dSal*MO,n1=M.nextNet-dSal*MO,bank=S.money.p||0;const cls=v=>v>=0?'good':'bad';
  return `<div class="card"><div class="row sb"><span>Left over a month</span><span><b class="${cls(r0)}">${sgnMoney(r0)}</b> → <b class="${cls(r1)}">${sgnMoney(r1)}</b>/mo</span></div>
- ${S.phase==='season'&&Math.abs(M.nextNet-M.net)>=5?`<div class="row sb"><span class="muted tiny">Next season, at today's audience</span><span class="tiny"><b class="${cls(n1)}">${sgnMoney(n1)}</b>/mo</span></div>`:''}
- <div class="muted tiny">${dSal?`This deal is ${sgnMoney(dSal*MO)}/mo on your payroll${o.now!=null?` (they make ${moSal(o.now)} now)`:''}. `:'No change to your payroll. '}${r1<0?`<b class="bad">You'd lose about ${money(-r1)} in a typical month</b> (3 TV shows and a PPV at ${fracTxt(M.r)}★, with your usual production and stipulations).`:`A typical month (3 TV shows and a PPV at ${fracTxt(M.r)}★, with your usual production and stipulations) still leaves ${money(r1)}.`}${tvLaunch('p')&&n1<r1?` The ${moSal(tvLaunch('p'))} new-company bonus ends with season ${S.season}.`:''}</div>
+ ${bgNextDrop(M)?`<div class="row sb"><span class="muted tiny">Next season, at today's audience</span><span class="tiny"><b class="${cls(n1)}">${sgnMoney(n1)}</b>/mo</span></div>`:''}
+ <div class="muted tiny">${dSal?`This deal is ${sgnMoney(dSal*MO)}/mo on your payroll${o.now!=null?` (they make ${moSal(o.now)} now)`:''}. `:'No change to your payroll. '}${r1<0?`<b class="bad">You'd lose about ${money(-r1)} in a typical month</b> (3 TV shows and a PPV at ${fracTxt(M.r)}★, with your usual production and stipulations).`:`A typical month (3 TV shows and a PPV at ${fracTxt(M.r)}★, with your usual production and stipulations) still leaves ${money(r1)}.`}${bgNextDrop(M)?` Your audience hasn't grown enough yet for next season's TV deal to cover ${tvLaunch('p')?`the ${moSal(tvLaunch('p'))} new-company bonus that ends with season ${S.season}`:`this season's`}.`:''}</div>
  ${bonus?`<div class="row sb" style="margin-top:4px"><span class="tiny">Bonus due on signing</span><span class="tiny">${money(bonus)} of ${money(bank)} in the bank → <b class="${cls(bank-bonus)}">${money(bank-bonus)}</b></span></div>`:''}</div>`}
 /* one line for a quick re-sign button */
 function roomAfter(dSal){const r=payRoom('p')-dSal*MO;return `<span class="${r>=0?'muted':'bad'} tiny">Left over a month after: ${sgnMoney(r)}</span>`}
 window.bgMonth=bgMonth;window.payRoom=payRoom;window.roomCard=roomCard;window.roomAfter=roomAfter;window.bgTvNight=bgTvNight;window.bgPpvNight=bgPpvNight;
 
-/* ---- two PPVs before the season ends: what next season's TV deal looks like at today's audience ---- */
+/* ---- two PPVs before the season ends: a heads-up when next season's month looks worse than this one (bgNextDrop) ---- */
 const BG_WARN=SEASON-7;   /* the week that starts right after the third-last PPV */
 hookStep('endWeek','budget: next season\'s TV deal',{after(ctx,r,notes){try{if(ON()||S.phase!=='season'||S.week!==BG_WARN||!Array.isArray(notes))return;
- const M=bgMonth('p'),l=tvLaunch('p');const n=`📺 Two PPVs left in season ${S.season}. Next season the TV deal is renegotiated at your audience: about ${moSal(bgNextTv('p'))} at today's fans${l?`, and the ${moSal(l)} new-company bonus ends`:''}${M.vb?`, with the viewership bonus starting again from zero`:''}. A typical month would leave ${sgnMoney(M.nextNet)} (${sgnMoney(M.net)} now). Contracts you sign or re-sign now carry into it.`;
+ const M=bgMonth('p'),l=tvLaunch('p'),d=bgNextDrop(M);if(!d)return;const n=`📺 Two PPVs left in season ${S.season}, and your audience hasn't grown enough to keep next season's money where it is. The TV deal is renegotiated at your audience: about ${moSal(bgNextTv('p'))} at today's fans${l?`, without the ${moSal(l)} new-company bonus`:''}. A typical month would leave ${sgnMoney(M.nextNet)} (${sgnMoney(M.net)} now). Grow the audience before the season ends, or go easy on contracts that carry into next season.`;
  notes.push(n);news(n)}catch(e){console.warn('next season',e)}}});
 
 /* ---- the Office: what's owed to the network ---- */
