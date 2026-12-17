@@ -4,13 +4,14 @@
    (one entry a show, recorded after airPair): run-ins ('ri', any kind), cheap finishes ('f:cheat', 'f:dq', 'f:co'; a clean
    win or an upset never wears out) and stipulations ('s:<stip>').
    A match's use of a gimmick counts the shows in that window plus tonight's other matches with it. The first SEEN_FREE
-   uses pay in full; the next pays SEEN_K[0], any after that SEEN_K[1]. It cuts:
+   uses pay in full (SEEN_FREE_RI for run-ins, v784); the next pays SEEN_K[0], any after that SEEN_K[1]. It cuts:
      • stars: the positive Stipulation and Run-in lines lose that share, shown as its own "Seen it lately" line
      • heat: a run-in's heat, and the extra heat a cheap finish adds (FIN_HEAT above 1)
    Exempt: a blow-off, a PPV match in a feud hot enough to pay off (FEUD_PAY+), the Rumbles / ladders / gauntlets (their
    stipulation comes with the match) and squashes.
    S.seen is per brand, so it is in remapKeys (league saves keep it by seat). */
-const SEEN_N=4,SEEN_FREE=2,SEEN_K=[.6,.25];
+const SEEN_N=4,SEEN_FREE=2,SEEN_FREE_RI=3,SEEN_K=[.6,.25];
+const seenFree=k=>k==='ri'?SEEN_FREE_RI:SEEN_FREE;
 const SEEN_FIN=['cheat','dq','co'];
 function seenKeys(m){const out=[];if(!m||!m.sides)return out;
  try{if(typeof riOn==='function'&&riOn(m))out.push('ri')}catch(e){}
@@ -27,24 +28,24 @@ function seenN(m,k,b){b=b||seenBrand(m);if(!b||!S)return 0;
  const sig=JSON.stringify(m.sides);const card=(S.card&&S.card[b])||[];
  const now=card.filter(sl=>sl&&sl.k==='match'&&sl.d&&sl.d!==m&&JSON.stringify(sl.d.sides)!==sig&&(typeof validMatch!=='function'||validMatch(sl.d))&&seenKeys(sl.d).includes(k)).length;
  return past+now}
-const seenK=n=>n<SEEN_FREE?1:SEEN_K[Math.min(n-SEEN_FREE,SEEN_K.length-1)];
+const seenK=(n,k)=>{const f=seenFree(k);return n<f?1:SEEN_K[Math.min(n-f,SEEN_K.length-1)]};
 /* the share a gimmick still pays in this match (1 = full) */
-function seenMul(m,k,ppv,heat){if(seenExempt(m,ppv,heat))return 1;return seenK(seenN(m,k))}
+function seenMul(m,k,ppv,heat){if(seenExempt(m,ppv,heat))return 1;return seenK(seenN(m,k),k)}
 window.seenMul=seenMul;
 /* stars: what the worn-out gimmicks take off the match (rateMatch adds it as the "Seen it lately" line) */
 window.seenCut=function(m,ctx,heat,parts){if(seenExempt(m,ctx&&ctx.ppv,heat))return null;let lost=0;const why=[];
- seenKeys(m).forEach(k=>{const v=k==='ri'?parts.ri:k.startsWith('s:')?parts.st:0;if(!(v>0))return;const n=seenN(m,k);const mul=seenK(n);if(mul>=1)return;
+ seenKeys(m).forEach(k=>{const v=k==='ri'?parts.ri:k.startsWith('s:')?parts.st:0;if(!(v>0))return;const n=seenN(m,k);const mul=seenK(n,k);if(mul>=1)return;
   lost+=v*(1-mul);why.push(`${seenLab(k)}: ${n} already in the last ${SEEN_N} shows and tonight`)});
  return lost>0?{lost,why:`the crowd has seen a lot of ${why.join('; ')}`}:null};
 /* heat: the share of a run-in's heat, or of a cheap finish's extra heat, that still lands */
 window.seenHeat=function(m,k,ppv,heat){try{return seenMul(m,k,ppv,heat)}catch(e){return 1}};
 /* booking: the worn-out gimmicks in a match, for the tag on its slot */
 window.seenTags=function(m,ppv){if(!m||!S||!S.card)return [];let heat=0;try{const s=m.sides;if(s.length>=2&&s[0][0]&&s[1][0])heat=heatOf(s[0][0],s[1][0])}catch(e){}
- if(seenExempt(m,ppv,heat))return [];return seenKeys(m).map(k=>{const n=seenN(m,k);return {k,n,lab:seenLab(k),mul:seenK(n)}}).filter(x=>x.mul<1)};
+ if(seenExempt(m,ppv,heat))return [];return seenKeys(m).map(k=>{const n=seenN(m,k);return {k,n,lab:seenLab(k),mul:seenK(n,k)}}).filter(x=>x.mul<1)};
 /* a gimmick's tile: how worn it is for this brand before you pick it (the matches already on tonight's card count) */
 window.seenTile=function(k,m){if(!S)return '';const b='p';const mm=m||{sides:[[]]};const past=((S.seen&&S.seen[b])||[]).slice(-SEEN_N).reduce((a,e)=>a+((e&&e[k])||0),0);
  const sig=m?JSON.stringify(m.sides):'';const now=((S.card&&S.card[b])||[]).filter(sl=>sl&&sl.k==='match'&&sl.d&&sl.d!==mm&&JSON.stringify(sl.d.sides)!==sig&&seenKeys(sl.d).includes(k)).length;
- const n=past+now;return n>=SEEN_FREE?` 🥱 The crowd's seen ${n} lately: it pays ${Math.round(seenK(n)*100)}% here.`:''};
+ const n=past+now;return n>=seenFree(k)?` 🥱 The crowd's seen ${n} lately: it pays ${Math.round(seenK(n,k)*100)}% here.`:''};
 /* record tonight's gimmicks once the shows have aired (the card is still there until freshCards) */
 function seenRecord(){if(!S||!S.card)return;S.seen=S.seen||{};
  for(const b in S.card){const c=S.card[b];if(!Array.isArray(c))continue;const e={};
