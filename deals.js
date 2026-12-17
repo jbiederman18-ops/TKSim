@@ -29,6 +29,9 @@ const DL_BONUS=[.8,1,1.25,1.5],DL_SAL=[.9,1,1.2,1.4],NG_BONUS=[.7,.85,1,1.2,1.4]
 const NG_TOP=2,NG_OFFEND=.9;
 function negRefused(){return !!DL&&DL.mode==='neg'&&DL.ask.perks.some(k=>!DL.perks.has(k))}
 function negInsult(w,o,ask){const raw=dealRaw(o,ask.bonus,ask.sal);if(raw>=NG_OFFEND)return 0;return clamp((NG_OFFEND-raw)*1.4*(1+(55-w.mor)/100)+(w.pop>=80?.08:0)+.04*(w.trust||0),0,.5)}
+/* an offer can only offend when the read of the room warns it could (NG_WARN or more), and then at that chance */
+const NG_WARN=.15;
+function negRisk(w,o,ask){if(o.bonus>=ask.bonus&&o.sal>=ask.sal&&ask.perks.every(k=>o.perks.includes(k)))return 0;const i=negInsult(w,o,ask);return i>=NG_WARN?i:0}
 let DL=null,GL_OK=false,DEAL_OUT=[];
 
 /* ---------- what a wrestler wants (the same for everyone, every time) ---------- */
@@ -254,7 +257,7 @@ function dealNegotiate(id){if(mpLocked())return;const w=S.w[id];if(!w||w.own!=='
 const NEG_LAST=.04;
 function negLenient(w){return .06+(w.mor-55)/250+dealShow('p')+(w.con>4?.03:0)-(w.con<=1?NEG_LAST:0)-.06*(w.trust||0)-(w.pop>=80?.04:0)}
 function negU(w,o,ask){const W=dealWants(w);return 1+(dealRaw(o,ask.bonus,ask.sal)-1)*W.money-.5*dealPerkU(w,ask.perks.filter(k=>!o.perks.includes(k)))}
-function negWord(w,o,ask){if(o.bonus>=ask.bonus&&o.sal>=ask.sal&&ask.perks.every(k=>o.perks.includes(k)))return ['good','They\'ll sign'];const g=negU(w,o,ask)-(1-negLenient(w));const ins=negInsult(w,o,ask);if(g>=-.3&&ins>=.15)return ['bad','Could insult them'];return g>=0?['good','They should take this']:g>=-.12?['warnt','Might counter']:g>=-.3?['warnt','They\'ll push back']:['bad','Likely walks away']}
+function negWord(w,o,ask){if(o.bonus>=ask.bonus&&o.sal>=ask.sal&&ask.perks.every(k=>o.perks.includes(k)))return ['good','They\'ll sign'];const g=negU(w,o,ask)-(1-negLenient(w));if(negRisk(w,o,ask))return ['bad',g>=-.3?'Could insult them':'Insulting — likely walks away'];if(g>=0)return ['good','They should take this'];if((w.neg&&w.neg.r||1)>=3)return ['bad','Final round — they\'ll walk'];return g>=-.12?['warnt','Might counter']:g>=-.3?['warnt','They\'ll push back']:['bad','Likely walks away']}
 function renderNeg(){const w=S.w[DL.id];const ask=DL.ask;const o=dlOffer();const [cls,word]=negWord(w,o,ask);const r=w.neg?w.neg.r:1;
  openModal(`<div class="h mhd">✍️ Re-signing ${esc(w.name)}</div><div class="muted">${Math.max(0,w.con)} week${w.con===1?'':'s'} left · morale ${Math.round(w.mor)}${w.trust?` · ${w.trust} broken promise${w.trust>1?'s':''}`:''}${r>1?` · round ${r} of 3`:''}</div>
  <div class="card"><div class="h small">${r>1?'Their counter':'Their demands'}</div><div>💰 ${money(ask.bonus)} to sign · ${moSal(ask.sal)} for ${conTerm(w,'p',w.con)} weeks</div>${ask.perks.map(k=>`<div>${PERKS[k].i} ${PERKS[k].n}</div>`).join('')||'<div class="muted tiny">No special demands.</div>'}</div>
@@ -267,7 +270,7 @@ function negSend(){if(!DL||mpLocked())return;const w=S.w[DL.id];const ask=DL.ask
  const u=negU(w,o,ask),need=1-negLenient(w);const r=w.neg?w.neg.r:1;DL=null;
  const all=o.bonus>=ask.bonus&&o.sal>=ask.sal&&ask.perks.every(k=>o.perks.includes(k));
  /* v319: decide the insult up front — it was read before it was declared, so any offer short of everything threw and did nothing */
- const insulted=!all&&Math.random()<negInsult(w,o,ask);
+ const insulted=!all&&Math.random()<negRisk(w,o,ask);
  if(all||(u>=need&&!insulted)){S.money.p-=o.bonus;w.sal=o.sal;w.con=Math.max(0,w.con)+conTerm(w,'p',w.con);morW(w,all?12:6,'Re-signed');delete w.neg;dealTerms(w,o.perks);
   news(`✍️ ${w.name} re-signed with ${S.gm}.`);save();render();
   return openModal(`<div class="h mhd">🤝 Deal done</div><p><b>${esc(w.name)}</b> is signed through ${w.con} more weeks at ${moSal(w.sal)}.</p>${o.perks.length?`<p class="muted tiny">In the contract: ${o.perks.map(k=>PERKS[k].i+' '+PERKS[k].n).join(', ')}. You'll see what's owed on the Book screen.</p>`:''}<button class="btn" onclick="closeModal()">OK</button>`)}
