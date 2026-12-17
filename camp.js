@@ -122,7 +122,7 @@ const CAMP_T={
  prod:{i:'🎆',t:'Buy production for the PPV',why:'Pyro and spectacle lift the show\'s stars, pull in Casuals and sell extra PPV buys. It costs more at a PPV and pays more there too.',
   live(){const k=tvc(()=>prodOf('p',curShow()),'std');return k!=='std'?{ok:true,d:esc(tvc(()=>PROD[k].n,k))}:{ok:false,d:'Pick it above Go live'}}},
  mand:{i:'📺',t:'Deliver the network mandate',why:`The network pays cash and fans for its mandate, and docks ${fansTxt(tvc(()=>MAND_MISS,8000))} fans if you miss it.`,
-  live(){const md=S.mand&&S.mand.p;if(!md||!MANDS[md.k])return {ok:null};if(md.done)return {ok:md.done==='ok',d:md.done==='ok'?'Delivered':'Missed'};let lv=null;try{lv=mandLive(md)}catch(e){}return {ok:false,d:`${esc(MANDS[md.k].n)}${lv&&lv.t?' · '+esc(lv.t):''}`}},
+  live(){const md=S.mand&&S.mand.p;if(!md||!MANDS[md.k])return {ok:null};if(md.done)return {ok:md.done==='ok',d:md.done==='ok'?'Delivered':md.done==='off'?'Called off':'Missed'};let lv=null;try{lv=mandLive(md)}catch(e){}return {ok:false,d:`${esc(MANDS[md.k].n)}${lv&&lv.t?' · '+esc(lv.t):''}`}},
   post(r){return r.mand==='ok'?{ok:true,d:'Delivered'}:{ok:false,d:'Not delivered'}}},
  night:{i:'🥇',t:'Win the night',why:'Whoever gains more fans wins the night, and PPVs swing far more fans than TV.',
   post(r){return {ok:r.gain>r.gainAi,d:`+${fansTxt(r.gain)} vs the rival's +${fansTxt(r.gainAi)}`}}}};

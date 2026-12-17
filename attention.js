@@ -360,7 +360,7 @@ function wkRows(secs){const l=attnItems();
    tonight's card (each line opens the full thing) */
 window.bookGoals=function(){if(!S||S.phase!=='season'||typeof mpLockedQuiet==='function'&&mpLockedQuiet())return '';const rows=[];
  const md=S.mand&&S.mand.p;if(md&&typeof MANDS!=='undefined'&&MANDS[md.k]&&!(typeof mandDue==='function'&&mandDue())){const M=MANDS[md.k],left=md.due-S.week;
-  if(md.done)rows.push({i:M.i,t:M.n,sub:md.done==='ok'?`Delivered · +${money(md.cash)}, +${fmtFans(md.fans)} fans`:`Missed · −${fmtFans(MAND_MISS)} fans`,right:md.done==='ok'?'✅ Done':'❌ Missed',bad:md.done!=='ok'});
+  if(md.done)rows.push({i:M.i,t:M.n,sub:md.done==='ok'?`Delivered · +${money(md.cash)}, +${fmtFans(md.fans)} fans`:md.done==='off'?"Called off: it couldn't be done any more":`Missed · −${fmtFans(MAND_MISS)} fans`,right:md.done==='ok'?'✅ Done':md.done==='off'?'➖ Off':'❌ Missed',bad:md.done==='fail'});
   else{let lv=null;try{lv=typeof mandLive==='function'?mandLive(md):null}catch(e){}const st=lv&&lv.s==='n'&&/^Nothing booked/.test(lv.t||'')?'':{y:'On track',m:'Could happen',n:'Not yet',x:'Not this week'}[lv&&lv.s]||'';
    rows.push({i:M.i,t:M.n,sub:`${lv&&lv.t?lv.t+' · ':''}+${money(md.cash)}, +${fmtFans(md.fans)} fans`,right:st,small:left<=0?'Due tonight':`${left} wk${left>1?'s':''} left`,good:lv&&lv.s==='y',bad:left<=0&&!(lv&&lv.s==='y')})}}
  {if(typeof weekTick==='function'&&(!S.goal||!S.goal.p||S.goal.p.w!==AW()))weekTick();const g=S.goal&&S.goal.p;
