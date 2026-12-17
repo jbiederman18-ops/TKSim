@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#09090b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v778';
+const APP_VERSION='v779';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -1456,6 +1456,9 @@ function cardMigrate(){if(!S||S.phase!=='season'||!S.card)return;const sh=curSho
  if(!ON()&&S.card.ai){const r=cardFit(S.card.ai,false);if(r.c!==S.card.ai){try{S.card.ai=autoBook('ai',sh,null)}catch(e){S.card.ai=r.c}}}
  if(drop)setTimeout(()=>toast(`TV shows are 3 matches now — ${drop} booked segment${drop>1?'s were':' was'} taken off this week's card.`),1200)}
 const fixedK=sl=>!!sl&&(sl.k==='chal'||sl.k==='xo');
+/* slots the running order can't move: a challenge holds its spot. Dream matches move like any segment — pinning them split the
+   Survivor Series card into three pieces nothing could cross */
+const pinK=sl=>!!sl&&sl.k==='chal';
 /* ---- stamina: matches drain it, a week off (or a promo-only week) restores it ---- */
 /* v424: tiredness bites — matches drain more and a week of work barely recovers, so stars need real rest weeks */
 const FAT_MT={singles:18,triple:16,four:14,tag:12,trios:11,eight:10,gauntlet:11,rumble:9,mitb:11},FAT_OK=35,FAT_RISK=55,REC_WORK=7,REC_REST=22,FAT_PPV=6;  /* was singles 16 … REC_WORK 10, REC_REST 25, PPV +4 */
@@ -2836,6 +2839,10 @@ function pinNav(){const n=document.querySelector('nav.tabs');if(!n)return;if(n.s
 let NAVH_LAST=0;
 function navH(){const n=document.querySelector('nav.tabs');if(!n)return;const top=n.getBoundingClientRect().top;if(top<window.innerHeight/2){if(NAVH_LAST!==-1){NAVH_LAST=-1;document.documentElement.style.setProperty('--navh','0px')}return}/* v374: on a computer the tabs sit in the header *//* v380: from the bar's own size, not its on-screen spot — iOS reports a shifted spot mid-bounce, which lifted Go live */const h=Math.max(0,Math.round(n.offsetHeight+(parseFloat(getComputedStyle(n).bottom)||0)));if(h&&h<200&&NAVH_LAST!==h){NAVH_LAST=h;document.documentElement.style.setProperty('--navh',h+'px')}}
 window.addEventListener('resize',()=>{try{navH()}catch(e){}});
+/* the page never zooms. Zoomed in (a stray pinch, or iOS zooming to a text box), the tab bar and Go live slid along with the
+   page and a swipe panned the zoomed view instead of scrolling it. maximum-scale stops the text-box zoom; iOS Safari ignores it
+   for a pinch, so the pinch gesture itself is cancelled there */
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 if(typeof window!=='undefined'){const vv=window.visualViewport;if(vv){vv.addEventListener('resize',pinNav);vv.addEventListener('scroll',pinNav)}window.addEventListener('scroll',pinNav,{passive:true});window.addEventListener('orientationchange',()=>setTimeout(pinNav,300));document.addEventListener('focusin',pinNav);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(pinNav,60)});
  document.addEventListener('focusout',e=>{if(!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target&&e.target.tagName||''))return;setTimeout(()=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))return;window.scrollTo(window.scrollX,window.scrollY);pinNav()},120);setTimeout(pinNav,500)})}
 let R_TAB=null;
@@ -3110,7 +3117,7 @@ function dgEnd(){if(!DG)return;clearTimeout(DG.t);cancelAnimationFrame(DG.raf);d
 const dgP=s=>{const p=s.split(':');return {t:p[0],a:p.slice(1)}};
 function dgOk(s,d){const A=dgP(s),B=dgP(d);if(s===d)return false;const tourAt=x=>(x.t==='w'||x.t==='pw')&&S.card.p[+x.a[0]]&&S.card.p[+x.a[0]].d&&S.card.p[+x.a[0]].d.tour;if(tourAt(A)||tourAt(B))return false;
  if(A.t==='ed')return B.t==='ed';if(A.t==='pe')return B.t==='pe';if(B.t==='ed'||B.t==='pe')return false;
- if(A.t==='slot'){const j=B.a[0];return j!==A.a[0]&&S.card.p[+j]&&!fixedK(S.card.p[+j])&&slotMoveOk(+A.a[0],+j)}
+ if(A.t==='slot'){const j=B.a[0];return j!==A.a[0]&&S.card.p[+j]&&!pinK(S.card.p[+j])&&slotMoveOk(+A.a[0],+j)}
  if(A.t==='lr')return B.t==='w'||B.t==='pw'||(B.t==='slot'&&S.card.p[+B.a[0]]&&!S.card.p[+B.a[0]].d&&!fixedK(S.card.p[+B.a[0]]));
  return B.t==='w'||B.t==='pw'}
 /* v259: the main event always stays booked when segments are dragged. Trading it with a promo, or with an empty match slot,
@@ -3119,7 +3126,7 @@ function mainMi(c){const ms=c.map((x,j)=>x&&x.k==='match'?j:-1).filter(j=>j>=0);
 /* v267: any match can move anywhere. The last match slot is always the main event, so moving a match onto it makes that
    match the main event (and the old main event takes its old spot). Two matches trade bookings; a match and a promo trade
    places (the bonus promo keeps its optional flag with it). */
-function slotSwap(i,j){const card=S.card.p;if(i===j||!card[i]||!card[j]||fixedK(card[i])||fixedK(card[j]))return false;
+function slotSwap(i,j){const card=S.card.p;if(i===j||!card[i]||!card[j]||pinK(card[i])||pinK(card[j]))return false;
  if(card[i].k==='match'&&card[j].k==='match'){const x=card[i].d;card[i].d=card[j].d;card[j].d=x}else{const x=card[i];card[i]=card[j];card[j]=x}save();return true}
 /* v272: drag a segment up or down the running order and it slots in there — everything in between slides over
    (the same as tapping the move arrows that many times). A move that would leave the card illegal is undone. */
@@ -3136,7 +3143,7 @@ function dgSlide(a,b){const els=[...document.querySelectorAll('.rord [data-dp^="
 function reorderOpen(){if(mpLocked())return;const c=S.card.p;
  const row=(sl,i)=>{const lab=sl.k==='match'?mLab(c,i).lab:sl.k==='promo'?(sl.opt?'Bonus promo':'Promo'):sl.k==='xo'?'Dream match':'Challenge';
   const who=sl.d?(sl.k==='match'&&sl.d.sides?sl.d.sides.map(sd=>sd.filter(Boolean).map(id=>S.w[id]&&S.w[id].name).join(' & ')||'TBD').join(' vs '):sl.k==='promo'?[sl.d.a,sl.d.b].filter(Boolean).map(id=>S.w[id]&&S.w[id].name).join(' & '):''):'Empty';
-  const can=d=>{const j=i+d;return j>=0&&j<c.length&&!fixedK(sl)&&!fixedK(c[j])};
+  const can=d=>{const j=i+d;return j>=0&&j<c.length&&!pinK(sl)&&!pinK(c[j])};
   return `<div class="ror"><span class="num">${i+1}</span><span class="rol"><b>${esc(lab)}</b><small class="muted">${esc(who)}</small></span><button class="mini" ${can(-1)?'':'disabled'} onclick="reorderMove(${i},-1)" aria-label="Move up">▲</button><button class="mini" ${can(1)?'':'disabled'} onclick="reorderMove(${i},1)" aria-label="Move down">▼</button></div>`};
  openModal(`<div class="h mhd">Running order</div>${c.map(row).join('')}<button class="btn mt" onclick="closeModal();render()">Done</button>`)}
 /* v266: keep the list where it was after each move, and briefly light up the row that moved */
@@ -3215,7 +3222,7 @@ function bookView(){const sh=curShow();cardTidy(S.card.p);const c=S.card.p;const
    return `<button class="slot done${me}${sl.d.stip==='bng'?' bngs':''}" ${dgA(i)} onclick="openMatch(${i})">${GRIP}<span class="num">${i+1}</span><div class="lbl">${lbl}${sl.d.stip==='bng'?' · <b class="bngt">🩸 Blood &amp; Guts</b>':''}${sl.d.tour&&TOURS[sl.d.tour.k]?` · ${TOURS[sl.d.tour.k].i} ${esc(TOURS[sl.d.tour.k].n)} ${esc(sl.d.tour.lab)}`:''}${pr?(pr.kind==='contract'?' · Contracted':pr.kind==='shot'?' · Earned title shot':' · Promised'):''}</div>${skinOn()&&!isSp(sl.d)?(BOOK_CMP?hyCpFace(sl.d,i):hyFace(sl.d,i)):`<div><b>${sl.d.tour?vsLine(sl.d):vsLineD(sl.d,i)}</b></div>`}${slotTags(sl.d,sh.ppv)}<div class="muted">${esc(matchSub(sl.d))} · Winner: ${esc(sideName(sl.d.sides[sl.d.winner]))}</div>${typeof slotPips==='function'?slotPips(sl.d,sh,i):''}<div class="tellrow">${tellHtml(r)}</div></button>`}
   if(sl.k==='promo'){if(!sl.d)return `<button class="slot ${sl.opt?'opt':''}" ${dgA(i)} onclick="openPromo(${i})">${GRIP}<span class="num">${i+1}</span><div class="lbl">${sl.opt?'Bonus promo (optional)':'Promo segment'}</div><div class="add">+ Book a promo${sl.opt?' — or leave it empty':''}</div></button>`;
    const p=sl.d;const pdb=debutTag([S.w[p.a],p.b&&S.w[p.b]].filter(Boolean),sh.ppv);return `<button class="slot done" ${dgA(i)} onclick="openPromo(${i})">${GRIP}<span class="num">${i+1}</span><div class="lbl">Promo · ${PT[p.type].n}</div>${skinOn()?(BOOK_CMP?hyCpPromo(p,i):hyPromo(p,i)):`<div><b>${dnm(S.w[p.a],`pw:${i}:a`)}${p.b&&S.w[p.b]?' <span class="muted">&amp;</span> '+dnm(S.w[p.b],`pw:${i}:b`):''}</b></div>`}${(p.b&&S.w[p.b]&&heatOf(p.a,p.b)>=1)||pdb?`<div class="tags">${pdb}${p.b&&S.w[p.b]&&heatOf(p.a,p.b)>=1?`<span class="fdt t${heatTier(heatOf(p.a,p.b))+1}">Heat ${Math.round(heatOf(p.a,p.b))}</span>`:''}</div>`:''}${typeof promoPips==='function'?promoPips(p,i):''}</button>`}
-  if(sl.k==='xo'){const d=sl.d;return `<button class="slot ${d?'done':'opt'}" data-dp="slot:${i}" onclick="openXo(${i})"><span class="num">${i+1}</span><div class="lbl">⚔️ ${esc(PPVS[FD_WEEK])} dream match (optional)</div>${d&&S.w[d.a]&&S.w[d.b]?`<div><b>${alSpan(S.w[d.a])} <span class="muted">vs</span> ${alSpan(S.w[d.b])}</b></div><div class="muted">First time ever · ${esc(nameOf(S.w[d.b].own||'ai'))}'s star · the winner is decided in the ring</div>`:`<div class="add">+ Pick one of yours vs one of ${esc(S.rival)}'s</div>`}</button>`}
+  if(sl.k==='xo'){const d=sl.d;return `<button class="slot ${d?'done':'opt'}" ${dgA(i)} onclick="openXo(${i})">${GRIP}<span class="num">${i+1}</span><div class="lbl">⚔️ ${esc(PPVS[FD_WEEK])} dream match (optional)</div>${d&&S.w[d.a]&&S.w[d.b]?`<div><b>${alSpan(S.w[d.a])} <span class="muted">vs</span> ${alSpan(S.w[d.b])}</b></div><div class="muted">First time ever · ${esc(nameOf(S.w[d.b].own||'ai'))}'s star · the winner is decided in the ring</div>`:`<div class="add">+ Pick one of yours vs one of ${esc(S.rival)}'s</div>`}</button>`}
   return ''}
  const um=unmetPromises(c);return `${inaugCard()}${poster(sh,sh.ppv?`<div class="venue mt">Your full PPV card</div>`:'',{kick:`Now booking · Week ${S.week}`,compact:true})}${bngHero(sh)}${typeof bookGoals==='function'&&S.phase==='season'?bookGoals():''}${typeof attnPanel==='function'&&S.phase==='season'?attnPanel():`${um.length?`<div class="card warn">${um.map(pr=>`<div>⚠️ Fans were ${pr.kind==='contract'?'contracted':'promised'} <b>${esc(S.w[pr.a].name)} vs ${esc(S.w[pr.b].name)}</b> this week. Skip it and you'll lose fans and morale.</div>`).join('')}</div>`:''}${rivalAdHtml('line')}${weekGoalsCard()}${mandCard()}${dealBookCard(c)}${typeof conBook==='function'?conBook():''}${typeof mitbBook==='function'?mitbBook():''}`}<div class="row sb" style="margin-top:14px"><div class="h small" style="margin:0">The running order</div></div><div class="rord ${BOOK_PIPS?'pips':''}">${slots}</div><div class="row bkacts" style="gap:8px;margin-top:4px">${c.some(sl=>!sl.d&&!sl.opt)||c.some(sl=>!sl.d&&sl.k==='promo')?`<button class="btn" style="margin:0" onclick="suggestFill()">✨ Suggest the rest</button>`:''}${c.some(sl=>sl.d&&!(sl.k==='match'&&(sl.d.tour||promiseOf(sl.d))))?`<button class="btn ghost" style="margin:0" onclick="clearCard()">Clear card</button>`:''}</div>${typeof venueTonight==='function'?venueTonight(sh):''}${feudBoard()}${lockerRoom()}${prodFold(sh)}
  ${ON()&&(S.online.booked||{}).p?`<div class="card"><b>Card locked in ✓</b><div class="muted">${allIn()?`It airs when everyone's locked in${(w=>w.length?` — still booking: ${w.map(k=>esc(nameOf(k))).join(', ')}`:'')(localSeats().filter(k=>k!=='p'&&!(S.online.booked||{})[k]))}.`:`It airs when ${esc(S.rival)} books ${sh.ppv?'theirs':esc(sh.theirs)}.`}</div>${simOn()&&simWaiting().some(k=>k!=='p')?`<button class="btn ghost" style="margin-top:8px" onclick="simUnlock()">🔓 Unlock to make changes</button>`:''}</div>`:`${prodStrip(sh)}<div class="lvdock"><div class="lvst">${ready?'<b class="good">Card full</b>':`<b>${c.filter(sl=>!slotFull(sl)&&!sl.opt&&sl.k!=='chal').length} to book</b>`}<span>${(()=>{let n=0;try{n=attnItems().filter(x=>x.g==='must'&&x.s[0]==='b').length}catch(e){}return n?`${n} to fix`:'Ready'})()}</span></div><button class="btn live" ${ready&&myTurn()?'':'disabled'} onclick="goLive()">${ON()&&!S.online.booked.ai?'Go live & lock in ▸':'Go live ▸'}</button></div>`}`}

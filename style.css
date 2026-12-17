@@ -21,7 +21,7 @@ html,body{overflow-anchor:none}/* v314: whole-screen redraws confused scroll anc
 @font-face{font-family:'Barlow';src:url(fonts/barlow-700.woff2) format('woff2');font-weight:700;font-style:normal;font-display:swap}
 *{box-sizing:border-box}
 html,body{margin:0;color:var(--text);font-family:'Barlow',-apple-system,Segoe UI,Roboto,sans-serif;font-weight:500;font-size:15px;line-height:1.4;-webkit-tap-highlight-color:transparent}
-html{background:var(--bg);touch-action:manipulation}
+html{background:var(--bg);touch-action:pan-x pan-y}
 body{min-height:100vh}
 body.lock{overflow:hidden}
 #app{position:relative;z-index:1}

@@ -55,7 +55,9 @@ function tableOk(sl){if(!sl)return false;if(sl.k==='promo')return true;if(sl.k!=
 function slotLab(i){const c=card(),sl=c[i];if(!sl)return '';if(sl.k==='promo')return sl.opt?'Bonus promo':'Promo';if(sl.k==='xo')return 'Dream match';if(sl.k==='chal')return 'Challenge';try{const ml=mLab(c,i);return ml.main?'Main event':ml.lab}catch(e){return 'Match'}}
 
 /* the working model of a slot: a half-built match lives in TC.dr until it's legal, then it goes on the card */
-function cur(i){const sl=card()[i];if(!sl)return null;if(TC.dr[i]){if(Array.isArray(TC.dr[i].sides)===(sl.k==='match'))return TC.dr[i];delete TC.dr[i]}
+/* a draft only lives in an empty slot. If the slot has a booking anyway, something off the table put it there (Book it on an arc,
+   an opportunity, Suggest the rest…): that booking wins, and the slot's old draft and shape go */
+function cur(i){const sl=card()[i];if(!sl)return null;if(TC.dr[i]&&sl.d){delete TC.dr[i];delete TC.sh[i]}if(TC.dr[i]){if(Array.isArray(TC.dr[i].sides)===(sl.k==='match'))return TC.dr[i];delete TC.dr[i]}
  if(sl.k==='promo')return sl.d?{type:sl.d.type,a:sl.d.a,b:sl.d.b||''}:{type:'callout',a:'',b:''};
  if(sl.k==='xo')return sl.d?{a:sl.d.a,b:sl.d.b}:{a:'',b:''};
  return sl.d?clone(sl.d):{type:'singles',stip:'std',sides:[[],[]],winner:0,title:''}}
@@ -392,7 +394,7 @@ function xoHtml(i){const sl=card()[i];const d=sl.d;const A=d&&W_(d.a),B=d&&W_(d.
  
  const lab=`Dream match · ⚔️ ${esc(PPVS[FD_WEEK]||'')}`;
  return `<div class="tcs opt ${i===TC.act&&TC.open&&!locked()?'act':''}" data-tcs="${i}" data-dp="slot:${i}">
- <div class="tcnum">${i+1}</div>
+ <div class="tcnum" data-dg="slot:${i}" title="Hold and drag to move it">${i+1}</div>
  <div class="tcin"><div class="tchd"><span class="tclb">${lab}</span>${tl?`<span class="tctl">${tl}</span>`:!A?`<span class="tcbk">Add</span>`:''}${A?`<button class="tcdet" onclick="event.stopPropagation();openXo(${i})">Details</button>`:''}</div>
  ${A&&B?`<div class="tcsum"><b>First time ever</b> · ${esc(nameOf(B.own||'ai'))}'s star · decided in the ring</div><div class="tcmat"><div class="tcside">${tcCard(A,{attr:`data-tcro="${i}"`})}</div><div class="tcvs">vs</div><div class="tcside">${tcCard(B,{attr:`data-tcro="${i}"`})}</div></div>`:`<div class="tcsum">Optional · one of yours vs one of ${esc(S.rival)}'s</div>`}</div></div>`}
 /* v468: the thin pip line under a booked match (v645: pips only — the reasons live in Why? and Details) — Basics / Story / Spectacle (v626; was Talent / Chemistry / Story / Extras) in five coarse steps, the same read as Details but
