@@ -110,11 +110,26 @@ function mcShowOf(k){const R=SRV,b=R&&R.o.blocks.find(x=>x.brand===k);return b?m
 function mcCur(h){const el=document.getElementById('mc');if(!el)return;el.querySelectorAll('.mcr.cur').forEach(x=>{if(x!==h)x.classList.remove('cur')});if(!h)return;h.classList.add('cur');
  if(!(SRV&&SRV.tv&&!SRV.lg))try{h.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
 /* a banner face up with everything showing, straight away */
-function mcSettle(it){const h=srHalfEl(it);if(!h)return;h.classList.remove('drum');h.classList.add('up','dn','nt','now');const sv=h.querySelector('.mcst');if(sv&&!sv.querySelector('.twfg'))sv.innerHTML=srStars(it.s.stars,'',it.s.ov)}
+function mcSettle(it){const h=srHalfEl(it);if(!h)return;h.classList.remove('drum');h.classList.add('up','dn','nt','now');mcKeepSoon(h);const sv=h.querySelector('.mcst');if(sv&&!sv.querySelector('.twfg'))sv.innerHTML=srStars(it.s.stars,'',it.s.ov)}
 /* after the last main event: each poster folds to a tile (name and fans tonight) — every show's side by side */
 function mcFold(){const el=document.getElementById('mc');if(!el||el.classList.contains('fold'))return;mcPaint(null);el.classList.add('fold');el.querySelectorAll('.mcp').forEach(p=>{p.classList.remove('in');p.classList.toggle('on',p.dataset.k!=='x')});el.querySelectorAll('.mcr.cur').forEach(x=>x.classList.remove('cur'))}
+/* v774: once a segment's results are in (its crowds, note, arc step, stat changes), the whole banner and everything under
+   it is scrolled into the part of the screen you can actually see, and it stays there until you tap on. The reveal's sheet
+   runs past the bottom of the screen (room to swipe it down), so the sheet's own box can't be trusted for "visible". */
+function mcKeep(h){if(!h||!h.isConnected||(SRV&&SRV.tv&&!SRV.lg))return;const sh=h.closest('.sheet');if(!sh)return;
+ const z=typeof window.pageZ==='function'?window.pageZ():1,sr=sh.getBoundingClientRect(),vh=window.visualViewport?visualViewport.height:innerHeight;
+ const vt=Math.max(sr.top,0)+8,vb=Math.min(sr.bottom,vh)-8;let t=h.getBoundingClientRect().top,b=h.getBoundingClientRect().bottom;
+ const n=h.querySelector('.mcnote');if(n&&n.offsetParent){const r=n.getBoundingClientRect();t=Math.min(t,r.top);b=Math.max(b,r.bottom)}
+ let d=b>vb?b-vb:0;if(t-d<vt)d=t-vt;/* taller than the screen: its top goes to the top, the rest a scroll away */
+ if(Math.abs(d)>=2)try{sh.scrollBy({top:d/z,behavior:'smooth'})}catch(e){sh.scrollTop+=d/z}}
+function mcKeepSoon(h){if(!h)return;requestAnimationFrame(()=>mcKeep(h));setTimeout(()=>mcKeep(h),600)/* again once an arc step has opened */}
+if(typeof srChart==='function')hookStep('srChart','matchcard.js: keep the results in view',{after(c,out,it){try{if(typeof srHalfEl==='function')mcKeepSoon(srHalfEl(it))}catch(e){console.warn(e)}}});
+/* autoplay: how much longer to hold on a banner so its note, arc step and stat changes can be read (about 260 words a minute,
+   less the time the round already gave them) */
+function mcReadMs(){const n=document.querySelector('#mc .mcr.cur.nt .mcnote');if(!n||!n.offsetParent)return 0;
+ const w=(n.innerText||'').split(/\s+/).filter(Boolean).length;return Math.max(0,Math.min(6000,w*230-2500))}
 function mcHint(t){const h=document.getElementById('mc-hint');if(h){h.textContent=t||'';h.hidden=!t}}
-Object.assign(window,{mcHtml,mcOn,mcCur,mcSettle,mcFold,mcHint,mcTheme,mcShow,mcWho,mcFit,mcPaint});
+Object.assign(window,{mcKeep,mcReadMs,mcHtml,mcOn,mcCur,mcSettle,mcFold,mcHint,mcTheme,mcShow,mcWho,mcFit,mcPaint});
 if(typeof openModal==='function')hookStep('openModal','matchcard.js: the poster fill',{before(){const m=document.getElementById('modal');if(m)m.classList.remove('mcfill')}});
 if(typeof closeModal==='function')hookStep('closeModal','matchcard.js: the poster fill',{before(){const m=document.getElementById('modal');if(m)m.classList.remove('mcfill')}});
 

@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v773';
+const APP_VERSION='v774';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -3549,7 +3549,7 @@ function srHint(t){const h=document.getElementById('tw-next');if(SRV&&SRV.tv)t='
    is kept on this device */
 const SR_AUTO={seg:450,bell:4000,crowd:8000},SR_AUTO_KEY='tksim_srauto';
 function srAutoOn(){try{return localStorage.getItem(SR_AUTO_KEY)==='1'}catch(e){return false}}
-function srAutoNext(){const R=SRV;if(!R||R.tv||R.done||!R.auto)return;clearTimeout(R.at);const tok=R.tok,ms=R.crowd?SR_AUTO.crowd:R.bellWait?SR_AUTO.bell:SR_AUTO.seg;
+function srAutoNext(){const R=SRV;if(!R||R.tv||R.done||!R.auto)return;clearTimeout(R.at);const tok=R.tok,ms=R.crowd?SR_AUTO.crowd:R.bellWait?SR_AUTO.bell:SR_AUTO.seg+(typeof mcReadMs==='function'?mcReadMs():0);/* v774: long enough to read what landed under the banner */
  R.at=setTimeout(()=>{if(srOn()&&SRV===R&&R.auto&&!R.done&&!R.busy&&R.tok===tok)srAdvance()},ms)}
 function srAutoBtn(){const on=!!(SRV&&SRV.auto);return `<button class="mini srauto${on?' on':''}" id="sr-auto" aria-pressed="${on}" onclick="event.stopPropagation();srAutoT()">${on?'Autoplay on ❚❚':'Autoplay ▶'}</button>`}
 function srAutoT(){const R=SRV;if(!R||R.tv)return;R.auto=!R.auto;try{localStorage.setItem(SR_AUTO_KEY,R.auto?'1':'0')}catch(e){}

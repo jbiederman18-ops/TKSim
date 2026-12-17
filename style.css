@@ -1415,3 +1415,5 @@ html.lk-hy .fdhome{padding:4px 12px 12px}html.lk-hy .fdhome .fdunl{border:0;back
 .sxn.pop{animation:sxPop .22s cubic-bezier(.2,1.6,.4,1)}
 @keyframes sxPop{from{transform:scale(1.35)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.sxn.pop{animation:none}}
+/* on a computer the results open in a panel over the banner above: the stat changes go two to a line so a busy segment still fits in one view (v774) */
+@media (min-width:1100px){body:not(.tv) #srv:not(.srtv) .mcwrap:not(.fold) .mcsx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
