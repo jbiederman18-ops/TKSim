@@ -1417,3 +1417,10 @@ html.lk-hy .fdhome{padding:4px 12px 12px}html.lk-hy .fdhome .fdunl{border:0;back
 @media (prefers-reduced-motion:reduce){.sxn.pop{animation:none}}
 /* on a computer the results open in a panel over the banner above: the stat changes go two to a line so a busy segment still fits in one view (v774) */
 @media (min-width:1100px){body:not(.tv) #srv:not(.srtv) .mcwrap:not(.fold) .mcsx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+/* v776: a segment's lines stay up under its banner for the rest of the reveal; its bigger boxes (arc step, feud storyline, stat changes) close when the next segment plays */
+.mcr.nt .mcnote:has(.twnote){display:block}
+.mcr.nt:not(.cur) .mcnote>:not(.twnote){display:none!important}
+.mcr.nt:not(.cur) .mcnote{padding-bottom:6px}
+/* on a computer the playing segment's results open over the banner above; a finished segment keeps its lines in a slim strip under its own banner */
+@media (min-width:1100px){body:not(.tv) #srv:not(.srtv) .mcwrap:not(.fold) .mcr.nt:not(.cur) .mcnote{position:static;flex:none;max-height:none;overflow:visible;padding:3px 10px 5px;background:rgba(0,0,0,.4);box-shadow:none}
+ body:not(.tv) #srv:not(.srtv) .mcwrap:not(.fold) .mcr.nt:not(.cur) .mcnote .twnote{font-size:11.5px;line-height:1.3}}
