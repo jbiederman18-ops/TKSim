@@ -67,7 +67,8 @@ function mcNote(s){const ns=s.notes||[];const ev=typeof arcEvOf==='function'?ns.
  const fdo=typeof window.fdEvOf==='function'?window.fdEvOf:()=>null;const fe=ns.map(fdo).filter(Boolean);
  const lead=ns.find(n=>!(typeof arcEvOf==='function'&&arcEvOf(n))&&!fdo(n));
  const mw=s.bd&&s.bd.mw;
- return lead||ev.length||mw||fe.length?`<div class="mcnote">${lead?`<div class="twnote">${esc(lead)}</div>`:''}${mw?`<div class="twnote mwhy">${esc(mw)}</div>`:''}${ev.map(arcEvHtml).join('')}${fe.map(window.fdEvHtml).join('')}</div>`:''}
+ /* v772: the stats this segment moved, counted up or down with the reason (statpop.js) */const sx=typeof window.sxHtml==='function'?window.sxHtml(s):'';
+ return lead||ev.length||mw||fe.length||sx?`<div class="mcnote">${lead?`<div class="twnote">${esc(lead)}</div>`:''}${mw?`<div class="twnote mwhy">${esc(mw)}</div>`:''}${sx}${ev.map(arcEvHtml).join('')}${fe.map(window.fdEvHtml).join('')}</div>`:''}
 function mcRow(o,b,bi,si){const s=b.segs[si],n=b.segs.length,main=n>1&&si===n-1,cs=srPick(s);const it={s,b,bi,si};
  const kind=String(s.sub||'').split(' · ').pop()||'';const vs=s.wi==null||s.wi<0?'&amp;':'vs';
  const mid=`<div class="mcmid">${kind?`<span class="mck">${esc(kind)}</span>`:''}${cs&&cs.length>1?`<i class="mcvs">${vs}</i>`:''}<span class="mcst">${SR_GHOST}</span></div>`;

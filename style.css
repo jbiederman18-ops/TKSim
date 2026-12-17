@@ -1397,3 +1397,21 @@ html.lk-hy .fdhome{padding:4px 12px 12px}html.lk-hy .fdhome .fdunl{border:0;back
 .fdclash.still,.fdclash.still *{animation:none!important}.fdclash.still .fdcl-x{display:none}
 .fdclash.still .fdcl-c.l{transform:translate3d(-4px,0,0) rotate(-8deg)}.fdclash.still .fdcl-c.r{transform:translate3d(4px,0,0) rotate(8deg)}
 @media (prefers-reduced-motion:reduce){html.lk-hy .fdsim,html.lk-hy .card.fdsim{animation:none!important}}
+
+/* ===================== STAT CHANGES IN THE REVEAL (statpop.js, v772): under a match card banner, each wrestler whose numbers moved, each number and why */
+.mcsx{display:flex;flex-direction:column;gap:5px;padding:7px 0 4px}
+.sxr{padding:6px 8px 7px;border-radius:0;background:rgba(255,255,255,.05);box-shadow:inset 3px 0 0 var(--mc-a,#fff)}
+.sxw{display:block;font:800 15px/1.1 var(--mc-f,'BC'),sans-serif;text-transform:uppercase;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sxl{display:flex;align-items:center;gap:10px;margin-top:4px}
+.sxt{flex:1 1 auto;min-width:0}
+.sxs{display:block;font:700 10px/1.2 'BC',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.sxy{display:block;margin-top:1px;font:500 12px/1.3 'Barlow',sans-serif;color:rgba(255,255,255,.8)}
+.sxv{flex:none;display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap}
+.sxv s{font:700 13px/1 var(--mc-f,'BC'),sans-serif;color:rgba(255,255,255,.45);text-decoration:none}
+.sxv i{font-style:normal;font-size:10px}
+.sxl.up .sxv i,.sxl.up .sxn{color:#6fe39a}.sxl.dn .sxv i,.sxl.dn .sxn{color:#ff6b5f}
+.sxn{display:inline-block;min-width:2ch;text-align:right;font:800 24px/1 var(--mc-f,'BC'),sans-serif}
+.sxn.tick{color:#fff!important}
+.sxn.pop{animation:sxPop .22s cubic-bezier(.2,1.6,.4,1)}
+@keyframes sxPop{from{transform:scale(1.35)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.sxn.pop{animation:none}}
