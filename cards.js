@@ -158,6 +158,8 @@ function hand(i,o){o=o||{};const sl=card()[i];if(!sl)return [];const m=cur(i);co
   /* v341: once one side is picked, their rivals lead the best fits (hottest first) — rating, chemistry and tiredness only
      order the rest. Not for a tag partner: that's who stands with them, not across from them. */
   if(rv)v+=200;
+  /* v768: talk gets stale — a pair that has only talked for weeks, and anyone on the mic every week, get a warning tab */
+  if(promo&&typeof talkRun==='function'){const pt=(m&&m.type)||(sl.d&&sl.d.type);if(anchor&&!PHYS_PT.includes(pt)&&talkRun(anchor,w.id)>=TALK_FREE)r=['All talk lately','stale',0];if(micRun(w.id)>=MIC_FREE){r=['Overexposed','stale',0];v-=30}}
   /* v488: a tag partner (someone already on a team with who they stand beside) leads the partner pick, ahead of the other side's rivals */
   if(tt==='partner'&&anchor&&!inTeam(anchor,w.id)&&tagPals(anchor,w.id)){if(!(r&&r[1]==='must'))r=['Tag champs','gold',56];v+=700}
   else if(tt==='partner'&&anchor&&inTeam(anchor,w.id)){if(!(r&&r[1]==='must'))r=['Team','hot',50+inTeam(anchor,w.id)];v+=300+inTeam(anchor,w.id)*10+((S.teams||[]).some(t=>t.type==='team'&&t.m.length===2&&t.m.includes(anchor)&&t.m.includes(w.id))?400:0)}
@@ -972,7 +974,7 @@ html.tcards .tkc{--w:92px;position:relative;flex:none;width:var(--w);aspect-rati
 .tkc .tkst+.tcc{margin-top:calc(var(--w)*.025)}.tkc .tcc{text-shadow:0 1px 0 #000,0 0 6px rgba(0,0,0,.9)}
 .tcs .tcmat.many .tkc .tkst,.tlrow .tkc .tkst,.twcd .tkc .tkst{display:none}
 .tkc .tct{position:absolute;left:5px;top:6px;z-index:3;max-width:calc(100% - 5px);font:800 italic calc(var(--w)*.105)/1.15 'BC',sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:2px 10px 2px 6px;background:#1e1e22;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.tkc .tct.must{background:var(--gold);color:#111}.tkc .tct.feud{background:var(--red);color:#fff}.tkc .tct.hot{background:#22382a;color:var(--good)}.tkc .tct.rub{background:#2a2a40;color:#b9b6ff}.tkc .tct.gold{background:#2c2410;color:var(--gold2)}
+.tkc .tct.must{background:var(--gold);color:#111}.tkc .tct.feud{background:var(--red);color:#fff}.tkc .tct.hot{background:#22382a;color:var(--good)}.tkc .tct.rub{background:#2a2a40;color:#b9b6ff}.tkc .tct.gold{background:#2c2410;color:var(--gold2)}.tkc .tct.stale{background:#3a2c14;color:#f0b25a}
 .tkc .tcb{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:0 5px 6px 9px}
 .tkc .tcn{display:block;font:900 italic calc(var(--w)*.15)/.92 'BC',sans-serif;text-transform:uppercase;letter-spacing:.005em;text-wrap:balance;overflow-wrap:anywhere;text-shadow:0 1px 0 #000}.tkc .tcn.ln{font-size:calc(var(--w)*.135)}
 .tkc .tcc{display:block;margin-top:3px;font:700 calc(var(--w)*.11)/1 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--good)}.tkc .tcc.t{color:var(--gold)}.tkc .tcc.b{color:var(--bad)}
