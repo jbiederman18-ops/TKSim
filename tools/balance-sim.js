@@ -79,7 +79,9 @@ window.SIM = async function (opt) {
       for (const t of vac) { if (k >= max) break; if (c.some(sl => sl.k === 'match' && sl.d && sl.d.title === t.id)) continue; const i = slotFor(false); if (i < 0) break;
         let sides = null;
         if (t.kind === 'singles') { const l = pool(t.g); const o = l[0] && oppFor(l[0].id, [], t.g); if (o) sides = [[l[0].id], [o.id]] }
-        else { const tm = S.teams.map(tt => tt.m.filter(id => ok(id) && W(id).g === t.g && fit(W(id)))).filter(a => a.length >= 2).map(a => a.slice(0, 2)); const b = tm[0] && tm.find(a => !a.some(id => tm[0].includes(id))); if (b) sides = [tm[0], b] }
+        else { const tm = S.teams.map(tt => tt.m.filter(id => ok(id) && W(id).g === t.g && fit(W(id)))).filter(a => a.length >= 2).map(a => a.slice(0, 2)); const b = tm[0] && tm.find(a => !a.some(id => tm[0].includes(id))); if (b) sides = [tm[0], b];
+          /* no two named teams in the division: two pairs of its best healthy wrestlers (unnamed pairs can win tag gold) */
+          else { const l = pool(t.g).slice(0, 4).map(w => w.id); if (l.length === 4) sides = [[l[0], l[3]], [l[1], l[2]]] } }
         if (sides && eligibleTitles({ type: sides[0].length > 1 ? 'tag' : 'singles', sides }).includes(t.id)) { put(i, sides[0].length > 1 ? 'tag' : 'singles', sides, { title: t.id }); k++ } }
       for (const t of idle) { if (k >= max) break; if (c.some(sl => sl.k === 'match' && sl.d && sl.d.title === t.id)) continue; if (!t.holders.every(ok)) continue;
         const per = t.holders.length; const i = slotFor(false); if (i < 0) break;
@@ -97,6 +99,9 @@ window.SIM = async function (opt) {
       if (md.k === 'women2') { for (let k = 0; k < 2; k++) { const cnt = c.filter(sl => sl.k === 'match' && sl.d && sl.d.sides.flat().every(id => W(id) && W(id).g === 'F')).length; if (cnt >= 2) break; const l = pool('F'); const i = slotFor(false); if (i < 0 || l.length < 2) break; const o = oppFor(l[0].id, [], 'F'); if (o) put(i, 'singles', [[l[0].id], [o.id]]); else break } }
       if (md.k === 'newchamp' && !has(m => m.title)) { const t = Object.values(S.titles).filter(t => t.kind === 'singles' && t.holders.length === 1 && ok(t.holders[0]) && (!t.br || t.br === 'p')).sort((a, b) => (a.last || 0) - (b.last || 0))[0]; const i = slotFor(false); if (t && i >= 0) { const o = oppFor(t.holders[0], [], t.g); if (o) put(i, 'singles', [[t.holders[0]], [o.id]], { title: t.id, win: 1 }) } }
       if (md.k === 'tagdef' && !has(m => m.title && S.titles[m.title] && S.titles[m.title].kind !== 'singles')) { const t = Object.values(S.titles).find(t => t.kind !== 'singles' && t.holders.length && t.holders.every(ok)); const i = slotFor(false); if (t && i >= 0) { const opp = pool(t.g, t.holders).slice(0, t.holders.length).map(w => w.id); if (opp.length === t.holders.length) put(i, t.holders.length === 2 ? 'tag' : 'trios', [t.holders.slice(), opp], { title: t.id, win: 0 }) } }
+      if (md.k === 'debut' && !has(m => m.sides.flat().some(id => W(id) && W(id).deb === AW()))) { let r = ownList('p').find(w => w.deb === AW() && ok(w.id));
+        if (!r && ownList('p').length < 30) { const fa = Object.values(S.w).filter(w => onMarket(w) && !w.retd && !w.inj && !dealNeedsOffer(w) && signCost(w) <= S.money.p).sort((a, b) => b.pop - a.pop)[0]; if (fa) { sign(fa.id); if (fa.own === 'p') { r = fa; fa.deb = AW() } } }
+        const i = slotFor(false); if (r && i >= 0) { const o = oppFor(r.id); if (o) put(i, 'singles', [[r.id], [o.id]]) } }
       if (md.k === 'rookie' && !has(m => m.sides.flat().some(id => W(id) && W(id).rookie))) { const r = ownList('p').find(w => w.rookie && ok(w.id) && fit(w)); const i = slotFor(false); if (r && i >= 0) { const o = oppFor(r.id); if (o) put(i, 'singles', [[r.id], [o.id]]) } } });
     /* 6 · the crowd's chant: a spot in a match */
     step('chant', () => { const ch = S.chant && S.chant.p; if (ch && ch.w === AW() && !ch.hit && ok(ch.id) && !onCard(ch.id) && fit(W(ch.id))) { const i = slotFor(false); const o = oppFor(ch.id); if (i >= 0 && o) put(i, 'singles', [[ch.id], [o.id]]) } });
@@ -148,6 +153,9 @@ window.SIM = async function (opt) {
       /* v425: a trait slot opened on your roster: take the option from their own group (the first one) */
       if (typeof trVisit === 'function') { let g = 0; while (trVisit() && g++ < 12) { try { trAnswer(opt.trPick || 0) } catch (e) { errs.push('traits ' + e.message); break } } }
       if (typeof fgVisit === 'function' && fgVisit()) { const f = fgVisit(); try { fgAnswer(f.v.d < 0 && opt.checklist && !(opt.skip || []).length ? 0 : 1) } catch (e) { errs.push('friends ' + e.message) } }
+      /* v542: the network's mandate visit (an acknowledgement) · v711: a pairing asking for a team name gets one from the attentive bot */
+      if (typeof mandAccept === 'function' && S.mand && S.mand.p && !S.mand.p.seen && !S.mand.p.done) { try { mandAccept() } catch (e) { errs.push('mandate ' + e.message) } }
+      if (opt.checklist && typeof tsVisit === 'function') { let g = 0; while (tsVisit() && g++ < 6) { try { openTsVisit(); const i = document.getElementById('tsName'); if (!i) break; i.value = 'Team ' + nextId(); tsBestow() } catch (e) { errs.push('teams ' + e.message); break } } try { closeModal() } catch (e) { } }
       if (typeof fgDrift === 'function' && fgDrift()) { try { fgDriftAnswer() } catch (e) { errs.push('drift ' + e.message) } }
       // v424: buildings unlock once and are booked show by show — unlock the next one when the bank can carry it and buzz would fill it,
       // then book the biggest one tonight's buzz should fill and the bank can pay for; a top star asking for a bigger room gets a yes when affordable
@@ -166,13 +174,13 @@ window.SIM = async function (opt) {
           const w = l[0]; if (!w) break; const o = arcOffer(w.id); if (!o.length) { w.arcN = (w.arcN || 0) + 1; continue } const i = opt.arcPick != null ? Math.min(opt.arcPick, o.length - 1) : Math.floor(Math.random() * o.length);
           const m0 = S.money.p; arcStart(w.id, i); try { closeModal() } catch (e) { } if (S.money.p < m0) { cur.arcPop.push(w.pop); cur.arcCost += m0 - S.money.p; cur.arcS = (cur.arcS || 0) + 1; cur.arcK = cur.arcK || {}; cur.arcK[o[i].k] = (cur.arcK[o[i].k] || 0) + 1 } else break } } catch (e) { errs.push('arcs ' + e.message) } }
       // contracts: same rule the offline rival uses
-      owned('p').forEach(w => { if (w.con <= 1) { const c = resignCost(w); if (S.money.p >= c && w.mor > 25) { S.money.p -= c; resigned += c; w.sal = askSal(w); w.con += 26 } } });
+      owned('p').forEach(w => { if (w.con <= 1) { const c = resignCost(w); if (S.money.p >= c && w.mor > 25) { const m0 = S.money.p; resign(w.id); resigned += m0 - S.money.p } } });
       // free agency: top up a thin roster from the market
       /* opt.invest: spend the bank on the best free agent the weekly budget can carry (sealed-bid stars at their asking price) */
       if (opt.invest && S.phase === 'season' && owned('p').length < 30) { const room = weekEst('p') * opt.invest - payroll('p');
         const fa = Object.values(S.w).filter(w => !w.own && !w.inj && onMarket(w) && mkt(w) <= room).sort((a, b) => b.pop - a.pop)[0];
         if (fa && fa.pop >= 60 && S.money.p - signCost(fa) >= econCap() * 1.5) { faSpend += signCost(fa); S.money.p -= signCost(fa); fa.sal = mkt(fa); fa.own = 'p'; fa.con = 26; fa.mor = 80; fa.fee = 0; fa.deb = AW(); signed++ } }
-      if (owned('p').length < 22) { const fa = Object.values(S.w).filter(w => !w.own && onMarket(w) && !dealNeedsOffer(w)).sort((a, b) => ovr(b) - ovr(a))[0]; if (fa && S.money.p > signCost(fa) * 3) { S.money.p -= signCost(fa); fa.sal = mkt(fa); fa.own = 'p'; fa.con = 26; fa.mor = 80; fa.fee = 0 } }
+      if (owned('p').length < 22) { const fa = Object.values(S.w).filter(w => !w.own && onMarket(w) && !dealNeedsOffer(w)).sort((a, b) => ovr(b) - ovr(a))[0]; if (fa && S.money.p > signCost(fa) * 3) sign(fa.id) }
       // book: the checklist first, then the assistant
       if (typeof tourAutoPending === 'function') tourAutoPending();
       if (opt.checklist) cur.checklist += bookChecklist();

@@ -164,6 +164,14 @@ v596 (injury roll on the stamina a wrestler walks in with: injOdds INJ_BASE .004
 v780 (RED_GRACE .15: missed payroll only past 15% of a week's payroll under zero; voluntary network advances, ADV_MAX 1 week of TV,
   ADV_FEE 10%, which the bots don't take), Normal 16 x 2 vs v779: weeks red you 1.5/0 -> 0.3/0, rival 1.5/1.9 -> 0.1/0.2; show stars, fans,
   morale and seasons won (1/.88 -> 1/.81) within noise.
+v787 sim refresh (tools only): an office-door and checklist audit found the attentive bot left vacant tag belts empty (women's
+  tag ~54% of weeks: it only crowned named teams and never named the pairs that asked), never delivered "Debut a new signing",
+  and re-signed/signed with hand-written fields (26-week terms, no re-sign morale). Now: unnamed pairs contest vacant tag belts,
+  the debut mandate signs and books a free agent, pairs asking for a team name get one (+3 morale), re-signs and signings go
+  through the game's resign()/sign(), and the mandate visit is acknowledged. Still unanswered by every bot (as before): prospect
+  tapes, reinvention requests, trade offers, medical calls (they heal normally) and tampering (only bites if a contract runs out).
+  24 games x 2 seasons, seasons won S1/S2, old sim -> new: Normal default 96/88% -> 96/96%, Hard 88/79% -> 92/88%; engaged 100/100%
+  and lazy 0/0% on both. Fans, stars and morale within noise.
 """
 import argparse, asyncio, json, os, socket, statistics as st, subprocess, sys, tempfile, time
 
