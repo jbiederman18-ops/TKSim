@@ -39,7 +39,7 @@ let DL=null,GL_OK=false,DEAL_OUT=[];
    holds the salary for longer; a shorter one is cheap to sign. Wrestlers judge the bonus against that length. */
 const lenX=o=>conLen(o&&o.len).x;
 /* releasing someone pays out REL_PAY of their salary for each week left on the contract, counting at most REL_WKS weeks
-   (v826: a cut costs at most REL_PAY*REL_WKS weeks of salary, so spending the bank to win never leaves a bad deal uncuttable).
+   (v827: a cut costs at most REL_PAY*REL_WKS weeks of salary, so spending the bank to win never leaves a bad deal uncuttable).
    Human GMs only; the offline rival's cuts are its own affair. */
 let REL_PAY=.3,REL_WKS=8;
 const relWks=n=>Math.min(REL_WKS,Math.max(0,n||0));
