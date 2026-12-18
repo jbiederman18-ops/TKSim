@@ -1,8 +1,8 @@
 /* Tony Khan Simulator — this season's cards (v836).
    Every show that airs is kept, trimmed, in S.showLog (key season*100+week): each matchup's cards with every segment's
    line, stars and headline note, the ratings, fans and the night's winner. Only the current season is kept.
-   A row on Home's calendar card opens the list; each week folds open to its full card.
-   The log is captured on save() as soon as a new S.last appears (the week just aired: S.last.week===S.week-1), so it
+   A row on Home's calendar card (always there in season) opens the list; each week folds open to its full card.
+   The log is captured on save() and when Home draws the calendar card, as soon as a new S.last appears (the week just aired: S.last.week===S.week-1), so it
    works the same solo and in a league (where it's shared, remapped by seat like S.last). Nothing in play reads it. */
 'use strict';
 (function(){
@@ -45,7 +45,7 @@ function openShowLog(){const l=slWeeks();
   <button class="btn" onclick="closeModal()">Close</button>`)}
 window.openShowLog=openShowLog;
 /* Home: a row on the calendar card, under Last week */
-if(typeof calStrip==='function')hookStep('calStrip','showlog.js',{after(ctx,r){if(!r||typeof r!=='string')return;const n=slWeeks().length;if(!n)return;
- const row=`<button class="callast slopen" onclick="event.stopPropagation();openShowLog()"><span class="h small" style="margin:0">This season's cards</span><span>${n} show${n>1?'s':''} ›</span></button>`;
+if(typeof calStrip==='function')hookStep('calStrip','showlog.js',{after(ctx,r){if(!r||typeof r!=='string')return;try{slCapture()}catch(e){}const n=slWeeks().length;
+ const row=`<button class="callast slopen" onclick="event.stopPropagation();openShowLog()"><span class="h small" style="margin:0">This season's cards</span><span>${n?`${n} show${n>1?'s':''}`:'None yet'} ›</span></button>`;
  return r.replace(/<\/div>$/,row+'</div>')}});
 })();
