@@ -82,6 +82,7 @@ v510 converted the old wrappers mechanically, so their label is the file name.
 | `morale.js`, `pitches.js` | Morale, wrestler pitches/grievances |
 | `deals.js` | Contracts with strings, negotiation |
 | `frontoffice.js`, `trades.js` | Tampering, injury decisions, trades |
+| `gotaway.js` | The ones that got away: `w.bye[seat]` remembers how a wrestler left a GM; nightly callbacks (`S.byeHit`), the grudge price (`byeGrudge`, read by `mkt`), homecomings, the season-end recap (v825) |
 | `farm.js`, `rohleague.js`, `gimmicks.js` | ROH farm, prospect tapes, gimmick prospects |
 | `rebrand.js` | Fresh-start sheet (new ring name, face/heel) before a call-up or an ROH signing (v341) |
 | `history.js`, `hype.js`, `titlepic.js` | History book, PPV build-up, title picture |

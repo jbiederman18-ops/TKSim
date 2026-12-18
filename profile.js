@@ -79,7 +79,7 @@ function traits(w){if(!Array.isArray(w.tr))return '';return sec('Traits',typeof 
 
 function contract(w,id){const teams=S.teams.filter(t=>t.m.includes(id)).map(t=>t.n);const m=w.mom||0;
  const rec=`${w.w}–${w.l}${m>=2?' <small class="good">on a roll</small>':m<=-2?' <small class="bad">cold</small>':''}`;
- return sec(w.own?'Contract':'Asking',`${w.own?row('Weeks left',w.con,w.con<=8?'warnt':''):''}${row(w.own?'Salary':'Asking',`${moSal(sal(w))}`,'',w.own&&Math.abs(mkt(w)-sal(w))>=2?`Worth ${moSal(mkt(w))} now`:'')}${inS()?row('Record',rec):''}${teams.length?row('Teams',esc(teams.join(', '))):''}`)}
+ return sec(w.own?'Contract':'Asking',`${w.own?row('Weeks left',w.con,w.con<=8?'warnt':''):''}${row(w.own?'Salary':'Asking',`${moSal(sal(w))}`,'',w.own&&Math.abs(mkt(w)-sal(w))>=2?`Worth ${moSal(mkt(w))} now`:'')}${typeof byeRow==='function'?byeRow(w):''}${inS()?row('Record',rec):''}${teams.length?row('Teams',esc(teams.join(', '))):''}`)}
 
 function career(w){if(!inS()||typeof careerHtml!=='function')return '';const h=careerHtml(w);if(!h)return '';
  return `<details class="pf-sec pf-car"><summary class="pf-h"><span>Career</span><i>›</i></summary>${h}</details>`}

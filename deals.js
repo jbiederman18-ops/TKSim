@@ -74,7 +74,7 @@ function dealShow(b){const ks=brands();const a=avg(ks.map(k=>S.fans[k]||0))||1;r
 function dealRaw(o,B0,S0){return .5*o.bonus/Math.max(1,B0)+.5*o.sal/Math.max(1,S0)}
 function dealPerkU(w,perks){const W=dealWants(w);return (perks||[]).reduce((s,k)=>s+(PERKS[k]?PERKS[k].v*W[k]:0),0)}
 /* how good a free-agent offer looks to them (1 = a fair market deal from an average show) */
-function dealU(w,o,b){const W=dealWants(w);return 1+(dealRaw(o,signCost(w)*lenX(o),mkt(w))-1)*W.money+dealPerkU(w,o.perks)+dealShow(b)}
+function dealU(w,o,b){const W=dealWants(w);const g=grudgeF(w,b)/grudgeF(w,'p');/* asking prices are read at yours: a grudge only counts against the GM it's about */return 1+(dealRaw(o,signCost(w)*g*lenX(o),mkt(w)*g)-1)*W.money+dealPerkU(w,o.perks)+dealShow(b)}
 const dealWord=u=>u<.9?['bad','Not interested']:u<1?['warnt','Lukewarm']:u<1.15?['good','Interested']:['good','Very interested'];
 function dealSum(o){return `${money(o.bonus)} bonus · ${moSal(o.sal)} · ${conLen(o.len).r.join('–')} weeks${(o.perks||[]).length?' · '+o.perks.map(k=>PERKS[k].i+' '+PERKS[k].n).join(' · '):''}`}
 
@@ -222,7 +222,7 @@ function renderDeal(){if(!DL)return;const w=S.w[DL.id];if(!w)return closeModal()
  const others=ofr?Object.keys(ofr.by||{}).filter(k=>k!=='p'):[];const due=ofr?wkOf(ofr.due):dealDue();
  const lg=ON()?`<p class="muted tiny">Sealed bid — other GMs get one counter, and ${esc(w.name)} picks when week ${due} airs.${others.length?` <b class="gold">${others.length} other offer${others.length>1?'s are':' is'} in.</b>`:''}</p>`:`<p class="muted tiny">Sealed bid: ${esc(S.rival)} may make an offer too. ${esc(w.name)} picks the best package — money isn't everything.</p>`;
  openModal(`<div class="h mhd">Offer to ${esc(w.name)}</div><div class="muted">POP ${Math.round(w.pop)} · asking ${money(Math.round(signCost(w)*lenX(DL)))} up front and ${moSal(mkt(w))}</div>
- <div class="tags" style="margin:8px 0">${dealHints(w).map(h=>`<span class="tg">${h}</span>`).join(' ')}</div>
+ <div class="tags" style="margin:8px 0">${dealHints(w).map(h=>`<span class="tg">${h}</span>`).join(' ')}</div>${typeof byeMood==='function'&&byeMood(w)?`<p class="muted tiny">${esc(byeMood(w))}</p>`:''}
  ${dlLenHtml(w,o.sal,0)}
  <div class="h small mt">Signing bonus</div>${dlChips(DL_BONUS,DL.bi,'bi',signCost(w)*lenX(DL),'')}
  <div class="h small mt">Salary</div>${dlChips(DL_SAL,DL.si,'si',mkt(w),'/mo')}
@@ -240,10 +240,10 @@ function dealSend(){if(!DL||mpLocked())return;const w=S.w[DL.id];const o=dlOffer
 function dealWithdraw(id){if(mpLocked())return;const o=offerOf(id);if(!o||!o.by.p)return;delete o.by.p;if(!Object.keys(o.by).length)delete S.offers[id];DL=null;save();closeModal();render();toast('Offer withdrawn.')}
 
 /* solo: the rival may bid too; the wrestler picks right away */
-function dealAiBid(w){if(ownList('ai').length>=30||w.pop<60)return null;const c=signCost(w);if(S.money.ai<c)return null;
+function dealAiBid(w){if(ownList('ai').length>=30||w.pop<60)return null;const g=grudgeF(w,'p'),c=Math.round(signCost(w)/g);if(S.money.ai<c)return null;
  if(Math.random()>clamp((w.pop-50)/45,.12,.8))return null;const W=dealWants(w);const smart=(aiq('ai').smart||0)*.5+.35;
  const perks=PERK_K.filter(k=>W[k]>=1.05&&Math.random()<smart&&(k!=='cc'||Math.random()<.45));
- const o={bonus:Math.round(c*R(.95,1.35)),sal:Math.round(mkt(w)*R(.95,1.25)),perks};if(S.money.ai<o.bonus)o.bonus=S.money.ai;return o}
+ const o={bonus:Math.round(c*R(.95,1.35)),sal:Math.round(mkt(w)/g*R(.95,1.25)),perks};if(S.money.ai<o.bonus)o.bonus=S.money.ai;return o}
 function dealWhy(w,win,lose){if(!lose)return '';const W=dealWants(w);const rw=dealRaw(win.o,signCost(w)*lenX(win.o),mkt(w)),rl=dealRaw(lose.o,signCost(w)*lenX(lose.o),mkt(w));
  const pk=PERK_K.filter(k=>win.o.perks.includes(k)&&!lose.o.perks.includes(k)).sort((a,b)=>W[b]-W[a])[0];
  if(pk&&W[pk]>=1)return `the ${PERKS[pk].n.toLowerCase()}`;if(rw>rl+.05)return 'the bigger paycheck';if(dealShow(win.b)>dealShow(lose.b)+.02)return 'the hotter show';if(win.o.quick&&lose.o.quick)return 'a gut feeling — it was that close';return 'the better overall package'}

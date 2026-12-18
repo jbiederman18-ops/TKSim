@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v824';
+const APP_VERSION='v825';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -1051,7 +1051,9 @@ const mkt0=w=>Math.max(4,Math.round(1+w.pop*w.pop/375+Math.max(0,w.ring-50)*.1))
  signed keep their salary until they come up for renewal, so this phases in. */
 let WAGE_K=.6;
 function wageF(b){if(b==='ai'&&!ON())return 1;/* the offline rival runs a bigger roster and re-signs more; it doesn't pay the big-company premium */const f=S&&S.fans&&b&&S.fans[b];return f?1+WAGE_K*Math.max(0,fanF(f)-1):1}
-const mkt=(w,b)=>Math.max(4,Math.round(mkt0(w)*wageF(b||w.own||'p')));
+/* v825: a free agent you parted with on bad terms asks you for more (gotaway.js) */
+const grudgeF=(w,b)=>!w.own&&w.bye&&typeof byeGrudge==='function'?byeGrudge(w,b||'p'):1;
+const mkt=(w,b)=>Math.max(4,Math.round(mkt0(w)*wageF(b||w.own||'p')*grudgeF(w,b)));
 const sal=w=>w.own&&w.sal!=null?w.sal:mkt(w);
 const val=w=>ovr(w)+room(w.ring)*UPS_K;
 const ownList=b=>Object.values(S.w).filter(w=>w.own===b);
@@ -3502,6 +3504,7 @@ function showResults(rv){let o=S.last;if(!o)return;let rest=[];
  ${(()=>{/* v201: the night at a glance under the score; each segment leads with its headline note, the rest fold away */
   const fan=(v)=>`<b class="${v>=0?'good':'bad'}">${v>=0?'+':'−'}${fmtFans(Math.abs(v))}</b>`;const c=o.cash&&o.cash.p;
   return `<div class="rsum">${o.fans&&o.fans.p!=null&&!lgCrowds(o,ok)?`<span>Fans ${fan(o.fans.p)}${ok&&!many&&o.fans[ok]!=null?` <i>vs ${esc(rvN)} ${o.fans[ok]>=0?'+':'−'}${fmtFans(Math.abs(o.fans[ok]))}</i>`:''}</span>`:''}${c?`<span>Show net <b class="${c.net>=0?'good':'bad'}">${c.net>=0?'+':'−'}${money(Math.abs(c.net))}</b></span>`:''}</div>`})()}
+ ${typeof byeCard==='function'?byeCard(o):''}
  ${typeof fbResultsCard==='function'&&!o.league?fbResultsCard(o):''}
  ${(()=>{const shown=new Set();const segRow=(b,s)=>{const ns=s.notes||[];ns.forEach(n=>shown.add(n));const lead=ns[0],rest=ns.slice(1);
    return `<div class="seg rseg ${s===best?'best':''}">${s===best?'<span class="motn">Best of the night</span>':''}<div class="rst"><div class="rsw"><div class="muted tiny">${esc(s.sub)}</div><div class="rsn">${esc(s.txt)}</div></div><div class="rsr"><div class="stars">${stars(s.stars)}${s.ov>=.25?`<span class="ovtag">+${fracTxt(s.ov)}★</span>`:''}</div>${o.league&&s.fd!=null&&typeof qhPlateIcons==='function'?`<div class="rsfd">${qhPlateIcons(s)}<b class="${qhFd(o,{s,b})>=0?'good':'bad'}">${qhFmt(qhFd(o,{s,b}))}</b></div>`:''}</div></div>${lead?`<div class="note">${esc(lead)}</div>`:''}${s.bd&&s.bd.mw?`<div class="note mwhy">${esc(s.bd.mw)}</div>`:''}${typeof sxWhyHtml==='function'?sxWhyHtml(s):''}${rest.length?`<details class="rsx"><summary>+${rest.length} more</summary>${rest.map(n=>`<div class="note">${esc(n)}</div>`).join('')}</details>`:''}${b.brand==='p'?bdHtml(s.bd):''}</div>`};
@@ -4686,6 +4689,7 @@ function hyTidy(root){if(!skinOn()||!root)return;root.querySelectorAll('.small,.
 <script src="rivalstory.js"></script>
 <script src="inbox.js"></script>
 <script src="era90.js"></script>
+<script src="gotaway.js"></script>
 <script src="sfx.js"></script>
 <script src="arccel.js"></script>
 <script src="cards.js"></script>

@@ -47,7 +47,7 @@ function valid(t){const A=loc(t.from),B=loc(t.to);
  if(ownList(A).length-t.give.length+t.get.length>30)return `${nameOf(A)} would have more than 30 wrestlers.`;
  if(ownList(B).length-t.get.length+t.give.length>30)return `${nameOf(B)} would have more than 30 wrestlers.`;
  if(t.cash>0&&S.money[A]<t.cash)return `${nameOf(A)} can't cover ${money(t.cash)}.`;if(t.cash<0&&S.money[B]<-t.cash)return `${nameOf(B)} can't cover ${money(-t.cash)}.`;return ''}
-function move(id,to){const w=S.w[id];const from=w.own;w.own=to;w.deb=AW();w.mor=clamp(w.mor+(w.mor<45?10:-5),0,100);if(typeof mlog==='function')mlog(w,w.mor<45?10:-5,'Traded',false);
+function move(id,to){const w=S.w[id];const from=w.own;if(typeof byeNote==='function')byeNote(w,from,'trade');w.own=to;w.deb=AW();w.mor=clamp(w.mor+(w.mor<45?10:-5),0,100);if(typeof mlog==='function')mlog(w,w.mor<45?10:-5,'Traded',false);
  S.training=(S.training||[]).filter(x=>x.id!==id);S.teams.forEach(t=>{if(t.m.includes(id)&&t.m.some(x=>x!==id&&S.w[x]&&S.w[x].own===from))t.m=t.m.filter(x=>x!==id)});S.teams=S.teams.filter(t=>t.m.length>=2);
  if(S.card)Object.keys(S.card).forEach(b=>(S.card[b]||[]).forEach(sl=>{const d=sl&&sl.d;if(d&&((d.sides&&d.sides.flat().includes(id))||d.a===id||d.b===id||d.c===id))sl.d=null}));
  if(S.tamp)delete S.tamp[id]}
