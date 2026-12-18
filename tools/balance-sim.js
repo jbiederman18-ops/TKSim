@@ -96,12 +96,12 @@ window.SIM = async function (opt) {
       if (g.k === 'title' && !has(m => m.title)) { const t = Object.values(S.titles).find(t => t.kind === 'singles' && t.holders.length === 1 && ok(t.holders[0])); const i = slotFor(false); if (t && i >= 0) { const o = oppFor(t.holders[0], [], t.g); if (o) put(i, 'singles', [[t.holders[0]], [o.id]], { title: t.id }) } }
       if (g.k === 'rookie' && !has(m => m.sides.flat().some(id => W(id) && W(id).rookie))) { const r = ownList('p').find(w => w.rookie && ok(w.id) && fit(w)); const i = slotFor(false); if (r && i >= 0) { const o = oppFor(r.id); if (o) put(i, 'singles', [[r.id], [o.id]]) } } });
     /* 5½ · v426: a network mandate to turn someone, due tonight and no turn arc paying it off: a Heel / Face Turn promo */
-    /* the network mandate, the way an attentive player chases it (opt.mandates false: never). Live mandates (season.js MANDS,
-       the ones without off:1): a star bar (me4 a 4¾★ TV main event, show4 a 4½★ show) and win2 (two ratings-war wins) get
-       the best singles main event the healthy roster can draw, with its best stipulation the budget can pay for, every week
-       until it's delivered; feud45 books the hottest feud of yours still under FEUD_PAY every week; arcpay is the arcs step's
-       payoff; grow has nothing to book. The roster mandates (women2, newchamp, tagdef, debut, rookie) are booked every week
-       until delivered too; turn waits for its last week or two (a turn arc may pay it off first). */
+    /* the network mandate, the way an attentive player chases it (opt.mandates false: never), every week until it's delivered.
+       me4 books the pair the network named (md.pair, with its stipulation md.stip) as the main event, moving whatever was there;
+       feud45 books the feud it named (md.fk) on every TV show (a match when both are fit, a callout either way); show4 and win2
+       (no longer handed out offline) get the best singles main event it can draw; arcpay is the arcs step's payoff; grow has
+       nothing to book. The roster mandates (women2, newchamp, tagdef, debut, rookie: a prospect's win) are booked until
+       delivered too; turn waits for its last week or two (a turn arc may pay it off first). */
     step('mandate', () => { const md = S.mand && S.mand.p; if (!md || md.done || opt.mandates === false || md.due < S.week) return;
       if (md.k === 'me4' && sh.ppv) return;
       /* me4: the pair the network named (md.pair, the surest one when it was handed out) if both are fit, else the surest now */

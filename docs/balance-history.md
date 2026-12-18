@@ -175,3 +175,17 @@ v795 (Hard rival's wrestlers pitch: main event / featured promo / feud on the pl
   engaged 97/97/94%; rival fans gained ~685-770K — within noise of v792. Pitches move the rival's locker room more than its fans:
   the deliveries (~28K a season) are about what re-shuffling its card for them costs. Normal unchanged (16 x 2 within noise).
 ```
+
+v831 sim refresh (tools only) and baseline. The mandate step now chases every live mandate (it knew turn and the roster ones):
+  the best singles main event it can draw for me4 / show4 / win2, the hottest feud of its own (a match and a callout) for feud45,
+  and new champions, tag defenses and debuts from the week they're handed out (moving tag champions out of other matches);
+  rows 'mandates offered/met' and a per-mandate line (met/offered, all seasons) follow the table. 16 games x 3 seasons each:
+  Normal, seasons won S1/S2/S3 (fans gained K, S1): lazy 0/0/0% (190), rookie 25/38/25% (627), moderate 75/75/62% (778),
+                default 100/100/88% (975), engaged 100/100/100% (1091); rival fans gained ~520-850K.
+  Hard:   lazy 0/0/0% (192), rookie 0/6/12% (588), moderate 75/88/69% (835), default 75/88/75% (935), engaged 100/100/100% (1080);
+                rival ~580-970K.
+  Mandates met a season (of ~11-12): default ~7.5-8.8, engaged ~8.3-8.8, moderate ~6.3-7.8, rookie ~4-5.4, lazy ~1-1.6; the rival
+  ~5-6.5 on every difficulty. Per mandate (default bot, Normal, met/offered): turn 62/69, tagdef 34/37, newchamp 34/40, women2 31/35,
+  arcpay 66/82, debut 29/36, feud45 56/73, win2 28/38, me4 25/36, show4 17/40, grow 9/52 (tools/check-mandates.py tests each one).
+  Known: the rival delivers almost no debut (4/50) or rookie (1/31) mandates — rivalstory.js mandChase has no step for debut,
+  me4, show4, win2, feud45 or grow; and the rival spends ~1-5.5 weeks a season in the red on Hard (S2 worst), the player ~0.

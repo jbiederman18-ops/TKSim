@@ -27,13 +27,17 @@ nothing auto-opens), and own-card edits wait `MP_OWN_WAIT` before saving (league
 `python3 tools/balance-sweep.py --compare <older-commit>` plays full seasons headlessly and prints show ratings, nights and seasons won, fans, money, popularity spread, morale, injuries and errors side by side (~1 min; older commits are fetched automatically). Run it after any change to ratings, fans, money, popularity, stamina, the card or Suggest the rest. Only print the summary lines you need.
 - The default bot is an attentive player: answers the office line, books the Needs your attention must-dos (promises, clauses, title defenses — it crowns vacant belts too — the weekly goal, the network mandate, the chant), then taps Suggest the rest and buys production like the rival. `--lazy` only taps Suggest; `--engaged` books like a sharp rival; `--rookie` / `--moderate` do part of the checklist. Rows 'mandates offered/met' and a per-mandate line under the table show how often each side delivers its mandates.
 - What no bot does: sell-outs (sponsors, gear, gimmicks), trades, prospect tapes, reinventions, medical calls and tampering — a change to those systems doesn't show in the sweep.
-- The current baseline (v831) and known issues are in the script's docstring; older baselines are in docs/balance-history.md.
+- To try a setting before writing it in: `--pre NAME=JS` adds a default-bot variant with that JS run on the page first (e.g. `--pre "fa1=AIQ.hard.fa=1"`, repeatable), and `--all-pre JS` runs it for every variant of this checkout (with `--rookie --moderate`, a setting on every skill level). Use 24–32 games when choosing between settings: at 16, seasons won move ±12%.
+- The current baseline (v836) and known issues are in the script's docstring; older baselines are in docs/balance-history.md.
 
 ## Network mandates
 `python3 tools/check-mandates.py` (~2 min) tests the rule that every mandate the network hands out can be delivered: at 12
 points across two seasons it hands out each mandate whose `ok()` lets it through, on a copy of the game, and plays to its PPV
 with the attentive bot chasing it. NEVER (offered, never delivered) is a broken gate; UNCERTAIN (under 80% delivered) means the
-mandate leans on luck or skill rather than a booking choice. `--idle` adds a bot that doesn't chase, to show what comes free.
+mandate leans on luck or skill rather than a booking choice. `--idle` adds a bot that doesn't chase, to show what comes free;
+`--misses` lists the misses of every mandate, with the last live line before its deadline (a ready payoff or a signing the bot
+left off the card is the bot's miss, not the mandate's). A mandate with a sure booking names it when it's handed out (season.js
+`mandHow`); the bot books that, so keep the two in step.
 Run it after adding or changing a mandate (season.js MANDS) or what a mandate's `ok()` reads.
 
 ## Arcs and the draft
