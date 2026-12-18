@@ -1419,9 +1419,9 @@ html.lk-hy .fdhome{padding:4px 12px 12px}html.lk-hy .fdhome .fdunl{border:0;back
 .rsxs{margin-top:2px}
 .rsxl i{font-style:normal;font-size:.8em}
 .rsxl.up i,.rsxl.up .rsxn{color:#6fe39a}.rsxl.dn i,.rsxl.dn .rsxn{color:#ff6b5f}
-/* v776: a segment's lines stay up under its banner for the rest of the reveal; its bigger boxes (arc step, feud storyline, stat changes) close when the next segment plays */
-.mcr.nt .mcnote:has(.twnote){display:block}
-.mcr.nt:not(.cur) .mcnote>:not(.twnote){display:none!important}
+/* v776: a segment's lines and its stat ticks (v813) stay up under its banner for the rest of the reveal; its bigger boxes (arc step, feud storyline) close when the next segment plays */
+.mcr.nt .mcnote:has(.twnote,.mcsxs){display:block}
+.mcr.nt:not(.cur) .mcnote>:not(.twnote,.mcsxs){display:none!important}
 .mcr.nt:not(.cur) .mcnote{padding-bottom:6px}
 /* on a computer the playing segment's results open over the banner above; a finished segment keeps its lines in a slim strip under its own banner */
 @media (min-width:1100px){body:not(.tv) #srv:not(.srtv) .mcwrap:not(.fold) .mcr.nt:not(.cur) .mcnote{position:static;flex:none;max-height:none;overflow:visible;padding:3px 10px 5px;background:rgba(0,0,0,.4);box-shadow:none}
