@@ -93,7 +93,7 @@ function agentList(){const wk=AW();S.agAsk=S.agAsk||{};Object.keys(S.agAsk).forE
 function openAgent(id){const w=S.w[id];if(!w)return closeModal();const blk=w.neg&&w.neg.no>AW();const last=w.con<=1;
  const line=typeof sayW==='function'?sayW(last?'agent_last':'agent_urgent',w,{A:w.name}):'';
  const st=typeof conStakes==='function'?conStakes(w):'';
- const ask=blk?`They walked away from talks — only a re-sign at their price works now (${money(resignCost(w))}).`:`They want about ${moSal(askSal(w))}${typeof dealWantList==='function'&&dealWantList(w).length&&w.pop>=58?', plus a say in things':''}.`;
+ const ask=blk?`They walked away from talks — only a re-sign at their price works now (${money(resignCost(w))}).`:`They want about ${moSal(askSal(w))}${typeof dealWantList==='function'&&dealWantList(w).length&&w.pop>=58?', plus a say in things':''}.${(typeof negMoodTip==='function'?negMoodTip(w):'')}`;
  openModal(`<div class="h mhd mt">✍️ ${last?'Last show on the contract':'Two shows left on the contract'}</div><div class="duo" style="align-items:center">${face(w)}</div>
  <div class="scene brief ibx">${line?voiceH(`${w.name}'s agent`,line):''}<div class="brow"><span class="muted tiny">${esc(ask)}${st?' '+esc(st.replace(/^./,c=>c.toUpperCase()))+'.':''}</span></div></div>
  <div class="muted tiny" style="margin:8px 0">${esc(w.name)} · ${typeof attnMood==='function'?esc(attnMood(w.mor)):'morale '+Math.round(w.mor)} · POP ${Math.round(w.pop)} · ${w.al==='f'?'Face':'Heel'} · makes ${moSal(sal(w))} · ${typeof payRoom==='function'?sgnMoney(payRoom('p'))+' left over a month':''}</div>

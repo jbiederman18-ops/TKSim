@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v827';
+const APP_VERSION='v828';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -1062,9 +1062,17 @@ const heatOf=(a,b)=>S.heat[key(a,b)]||0;
 const titlesOf=id=>Object.values(S.titles).filter(t=>t.holders.includes(id));
 const isChamp=id=>titlesOf(id).length>0;
 const signCost=(w,b)=>mkt(w,b)*6+(w.fee||0);
-/* re-signing: they ask for at least their market value (never a pay cut), unhappy wrestlers ask for more */
-const askSal=w=>Math.max(sal(w),Math.round(mkt(w)*(w.mor<30?1.25:1)));
-const resignCost=w=>askSal(w)*4*(w.mor<30?2:1);
+/* re-signing: they ask for at least their market value (never a pay cut). One price everywhere — the briefing, the office
+   door, "re-sign at their price" and the opening demand at the table all read askX. Morale moves it smoothly: content
+   (MOR_ASK0) is the market price, every point below adds MOR_ASK_LO, every point above takes off MOR_ASK_HI. Stars ask
+   more; a hot show asks less (dealShow, deals.js). */
+const MOR_ASK0=65,MOR_ASK_LO=.006,MOR_ASK_HI=.003;
+const morAsk=w=>{const m=w&&w.mor!=null?w.mor:MOR_ASK0;return m<MOR_ASK0?1+(MOR_ASK0-m)*MOR_ASK_LO:1-(m-MOR_ASK0)*MOR_ASK_HI};
+const popAsk=w=>1+(w.pop>=80?.15:w.pop>=70?.08:0);
+const showAsk=w=>typeof dealShow==='function'&&S&&S.fans?1-dealShow(w.own||'p')*.5:1;
+const askX=w=>morAsk(w)*popAsk(w)*showAsk(w);
+const askSal=w=>Math.max(sal(w),Math.round(mkt(w)*askX(w)));
+const resignCost=w=>askSal(w)*4;
 /* the weekly salary cap for the draft: most GMs can't afford an all-star roster. v168: it's set by the AEW market (WWE's wrestlers compete for the same budget rather
  than raising it). The whole economy scales with the cap, so letting WWE's megastars lift it inflated every bank by 30–60%
  a season; this keeps the cap, and the money, exactly where AEW's roster put them. */
@@ -3769,7 +3777,7 @@ function officeView(){const inc=tvDeal('p'),pay=payroll('p');const dt=(S.debt&&S
  const nw=payRoom('p');const lf=typeof bgLeft==='function'&&S.phase==='season'?Math.round(bgLeft('p')):null;const oh=pageHead('Front office',`<span class="${S.money.p<0?'neg':''}">${money(S.money.p)}</span>`,`<b>${money(pay*MO)}</b><small>Payroll / mo</small>`,{sub:`Bank${lf!=null?` · <b class="${lf>=0?'good':'bad'}">${money(lf)}</b> left for this show`:''} · <b class="${nw>=0?'good':'bad'}">${sgnMoney(nw)}</b> left over a month`});
  const tr=S.training.map(t=>S.w[t.id]?`<div class="row sb" style="margin-bottom:6px"><span>${esc(S.w[t.id].name)} · ${t.f==='ring'?'In-ring':'Mic'}</span><button class="mini" onclick="untrain('${t.id}')">Remove</button></div>`:'').join('');
  return `${oh}${finCard()}
- <div class="card"><div class="h small">Contracts expiring</div>${exp.length?exp.map(w=>`<div class="row sb" style="margin-bottom:6px"><span onclick="showW('${w.id}')">${typeof tcMini==='function'?tcMini(w)+' ':''}${esc(w.name)} · <b class="${w.con<=2?'bad':''}">${w.con} wk</b>${w.mor<30?' 😠':''}<br>${typeof roomAfter==='function'?roomAfter(askSal(w)-sal(w)):''}</span><button class="mini" onclick="resign('${w.id}')">Re-sign ${money(resignCost(w))}${askSal(w)>sal(w)?` · ${moSal(askSal(w))}`:''}</button></div>`).join(''):'<div class="muted">None in the next 6 weeks.</div>'}<details class="ohow"><summary>How re-signing works</summary><div class="muted tiny">Re-signing costs a month of the new salary up front. Under each name: what a typical month leaves over once they sign at their price. Wrestlers ask for their market value (never a pay cut); unhappy ones ask for more.</div></details></div>
+ <div class="card"><div class="h small">Contracts expiring</div>${exp.length?exp.map(w=>`<div class="row sb" style="margin-bottom:6px"><span onclick="showW('${w.id}')">${typeof tcMini==='function'?tcMini(w)+' ':''}${esc(w.name)} · <b class="${w.con<=2?'bad':''}">${w.con} wk</b>${typeof negMoodTip==='function'&&negMoodTip(w)?`<br><span class="muted tiny">${negMoodTip(w).trim()}</span>`:''}<br>${typeof roomAfter==='function'?roomAfter(askSal(w)-sal(w)):''}</span><button class="mini" onclick="resign('${w.id}')">Re-sign ${money(resignCost(w))}${askSal(w)>sal(w)?` · ${moSal(askSal(w))}`:''}</button></div>`).join(''):'<div class="muted">None in the next 6 weeks.</div>'}<details class="ohow"><summary>How re-signing works</summary><div class="muted tiny">Re-signing costs a month of the new salary up front. Under each name: what a typical month leaves over once they sign at their price. Wrestlers ask for their market value (never a pay cut). Happy wrestlers ask for less and unhappy ones for more; stars ask for more; a hot show brings every price down.</div></details></div>
  ${typeof arcOfficeCard==='function'?arcOfficeCard():''}
  ${(()=>{const l=createdFA();return l.length?`<div class="card"><div class="row sb"><div class="h small" style="margin:0">Created wrestlers</div><button class="mini" onclick="openCreate()">+ Create</button></div><div class="muted tiny" style="margin:4px 0 8px">${l.length} waiting in free agency — only you can sign them.</div><div class="cgrid">${l.map(w=>wcard(w,{info:'Sign · '+money(signCost(w))})).join('')}</div></div>`:`<button class="card otool" onclick="openCreate()"><span class="oti">✏️</span><span class="ott"><b>Create a wrestler</b><span>Original wrestlers join free agency until you sign them</span></span><span class="otc">›</span></button>`})()}
  <div class="card mt menu-link" onclick="go('menu')"><div class="row sb"><span><b>⚙️ Game menu</b><br><span class="muted tiny">Switch games, Photo Studio, saves & backups, online play, how to play</span></span><span class="gold">›</span></div></div>`}
