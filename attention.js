@@ -95,7 +95,7 @@ function attnItems(){if(!S||S.phase!=='season')return [];
  tourPendingList().forEach(k=>{const D=TOURS[k];add({id:'tourpick'+k,g:A_MUST,i:D.i,h:`${D.n} starts tonight: pick your field`,d:`Choose the four ${D.g==='M'?'men':'women'} who enter. Their first matches go on tonight's card.`,s:['b','Not picked'],a:['Pick the four',`openTourPick('${k}')`,1],gate:false,where:null})});
  /* the weeks before: a heads-up, until the field is picked */
  Object.keys(TOURS).forEach(k=>{const D=TOURS[k];const first=tourFirst(D);const away=first-S.week;if(away<1||away>3||!tourCanPick(k))return;const t=tourState('p',k);
-  add({id:'toursoon'+k,g:A_MIND,i:D.i,h:`The ${D.n} starts ${away===1?'next week':'in '+away+' weeks'}`,d:`Four ${D.g==='M'?'men':'women'} · ${D.rr?'round robin':'knockout'} · ${tourPrizeTxt('p',k)}. Pick your field and seeding so the first matches are the ones you want.`,s:t.pick?['ok','Field picked']:['n','Week '+first],a:[t.pick?'Change the field':'Pick the four',`openTourPick('${k}')`,t.pick?0:1],gate:false,where:null})});
+  add({id:'toursoon'+k,g:A_MIND,i:D.i,h:`The ${D.n} starts ${away===1?'next week':'in '+away+' weeks'}`,d:`Four ${D.g==='M'?'men':'women'} · ${D.rr?'round robin':'knockout'} · ${tourPrizeTxt('p',k)}. The bracket on Home shows the field as it stands: tap anyone to swap them.`,s:t.pick?['ok','Field picked']:['n','Week '+first],a:['See the bracket',`go('home')`,t.pick?0:1],gate:false,where:null})});
 
  /* promised and contracted matches due tonight */
  (typeof duePromises==='function'?duePromises():[]).forEach(pr=>{const A=S.w[pr.a],B=S.w[pr.b];if(!A||!B||A.own!=='p'||B.own!=='p')return;

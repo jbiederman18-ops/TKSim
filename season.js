@@ -92,7 +92,12 @@ function tourCard(b){b=b||'p';const l=[];for(const k in TOURS){const D=TOURS[k];
   const tag=t.win?'Champion':pend?'Starts tonight':away>0?`In ${away} week${away>1?'s':''}`:S.week===D.final?'Final tonight':tonight?'Tonight':'Running';
   const sched=D.rr?`Round robin · weeks ${D.rr[0]}–${D.rr[2]} · top two meet at ${tourWkName(D.final)}`:`Knockout · semi-finals week ${D.semi} · final at ${tourWkName(D.final)}`;
   let body='';
-  if(pend||!ent||!ent.length){body=`<div class="tbcall ${pend?'now':''}"><b>${pend?`Name your four ${D.g==='M'?'men':'women'} before the show.`:t.pick?'':`Pick four ${D.g==='M'?'men':'women'}.`}</b>${pend?'':` Unpicked, your four best are entered at week ${first}.`}</div>`}
+  if(can){const f=tourField(k);const sp=j=>tourSpotBtn(k,j,f[j],false,`openTourSpot('${k}',${j})`);
+   const note=pend?`<div class="tbcall now"><b>Starts tonight.</b> Lock in these four or tap anyone to swap them.</div>`:`<div class="tiny muted tbnote">${t.pick?'Your field. Tap anyone to swap them.':`Your four best, as it stands. Tap anyone to swap them; unchanged, this is the field at week ${first}.`}</div>`;
+   if(D.rr)body=`${note}<div class="tpblock">${[0,1,2,3].map(sp).join('')}</div><div class="tiny muted">Everyone meets everyone · 3 points a win</div>${tourRRWeeks(k,f)}${tourFinalBox(k,f)}`;
+   else{const semi=(i,j)=>`<div class="tpsemi">${sp(i)}<div class="tpvs">vs</div>${sp(j)}${tpPips(tpRead(k,f[i],f[j],D.semi),false)}</div>`;
+    body=`${note}<div class="tbl">Semi-finals · week ${D.semi}${D.semi===S.week?' · tonight':''}</div><div class="tpbr">${semi(0,3)}${semi(1,2)}</div>${tourFinalBox(k,f)}`}}
+  else if(pend||!ent||!ent.length){body=`<div class="tbcall ${pend?'now':''}"><b>${pend?`Name your four ${D.g==='M'?'men':'women'} before the show.`:t.pick?'':`Pick four ${D.g==='M'?'men':'women'}.`}</b>${pend?'':` Unpicked, your four best are entered at week ${first}.`}</div>`}
   else if(D.rr){const tb=S.week>=first?c2Table(t):ent.map(id=>({id,p:0}));const wins=id=>t.res.filter(r=>r.lab==='Block'&&r.w===id).length,played=id=>t.res.filter(r=>r.lab==='Block'&&(r.a===id||r.b===id)).length;
    body=`<div class="tbtab">${tb.map((r,i)=>`<div class="tbrow ${i===1?'cut':''} ${t.win===r.id?'won':''}"><span class="tbn">${i+1}</span>${tourMini(r.id)}<span class="tbwl">${wins(r.id)}–${played(r.id)-wins(r.id)}</span><b class="tbp">${r.p}</b></div>`).join('')}</div><div class="tiny muted">Top two go to the final</div>`}
   else{const res=lab=>t.res.filter(r=>r.lab===lab);const s=res('Semi'),f=res('Final')[0];
@@ -103,9 +108,9 @@ function tourCard(b){b=b||'p';const l=[];for(const k in TOURS){const D=TOURS[k];
   /* this week's matches, so it's clear what's already on tonight's card */
   const now=ent&&ent.length===4&&!pend?tourPairs(b).filter(x=>x.k===k):[];
   const tn=now.length?`<div class="tbnow"><span class="tbl">On tonight's card</span>${now.map(x=>`<div>${esc(S.w[x.a]?S.w[x.a].name:'?')} vs ${esc(S.w[x.b]?S.w[x.b].name:'?')}${x.lab==='Final'?' · Final':''}</div>`).join('')}</div>`:'';
-  const pickBtn=can?`<button class="btn ${pend||(!t.pick&&away<=1)?'':'sec'}" onclick="openTourPick('${k}')">${t.pick?'Change your field':pend?'Pick the four now':'Pick your field'}</button>`:'';
+  const pickBtn=pend?`<button class="btn" onclick="tourLockAuto('${k}')" ${tourField(k).every(Boolean)?'':'disabled'}>Lock in these four</button>`:'';
   l.push(`<div class="card tourbox ${pend?'urgent':''}"><div class="tbhd"><span class="tbic">${D.i}</span><div class="tbt"><div class="tbk">Tournament</div><div class="tbname">${esc(D.n)}</div></div><span class="tg ${pend?'bad':tonight?'warn':''}">${tag}</span></div>
-   <div class="tiny muted">${esc(sched)}</div><div class="tbprize">🏆 ${t.win?`<b>${esc(S.w[t.win]?S.w[t.win].name:'')}</b> wins it`:esc(tourPrizeTxt(b,k))}</div>${body}${tn}${pickBtn}</div>`)}
+   <div class="tiny muted">${esc(sched)}</div>${can?'':`<div class="tbprize">🏆 ${t.win?`<b>${esc(S.w[t.win]?S.w[t.win].name:'')}</b> wins it`:esc(tourPrizeTxt(b,k))}</div>`}${body}${tn}${pickBtn}</div>`)}
  return l.join('')}
 
 /* ===================== CASINO GAUNTLET ===================== */
@@ -492,13 +497,21 @@ function tpRead(k,a,b,w){try{if(!a||!b||!S.w[a]||!S.w[b])return null;const m=tou
  if(!x||x.sq||!x.p)return null;return {p:x.p,s:x.r&&x.r.stars||0}}catch(e){return null}}
 function tpPips(x,short){if(!x)return `<span class="tpq muted tiny">${short?'':'Fill both spots to see the match'}</span>`;
  return `<span class="tpq">${[['Basics',x.p.basics],['Story',x.p.story],['Spectacle',x.p.big],['Star power',x.p.star]].slice(0,short?2:4).map(([n,v])=>`<span>${n}${segH(v)}</span>`).join('')}</span>`}
-function tpSpot(j){const D=TOURS[TP.k];const id=TP.sel[j];const w=id&&S.w[id];const on=TP.at===j;
- return `<button class="tpspot ${on?'on':''} ${w?'':'empty'}" onclick="tpAt(${j})" aria-pressed="${on}">${w?`${face(w)}<span class="tpsn"><b class="${w.al==='f'?'face':'heel'}">${esc(w.name)}</b><small>Ring ${Math.round(w.ring)} · Pop ${Math.round(w.pop)}</small></span>`:`<span class="tpsn"><b>+</b><small>${D.rr?'Entrant':'Seed #'+(j+1)}</small></span>`}${D.rr?'':`<i class="tpseed">#${j+1}</i>`}</button>`}
+/* the rest of the tournament after the first round, from a field in seed order: the final for a knockout, every block week for a round robin */
+const tlast=id=>id&&S.w[id]?S.w[id].name.split(' ').slice(-1)[0]:'?';
+function tourFinalBox(k,f){const D=TOURS[k];const who=D.rr?['1st in the block','2nd in the block']:[`Winner of ${tlast(f[0])} / ${tlast(f[3])}`,`Winner of ${tlast(f[1])} / ${tlast(f[2])}`];
+ return `<div class="tparrow" aria-hidden="true">▼</div><div class="tpfinal"><div class="tbl">Final · ${esc(tourWkName(D.final))}</div><div class="tpfm"><span>${esc(who[0])}</span><i>vs</i><span>${esc(who[1])}</span></div>${!D.rr&&f.every(Boolean)?(()=>{/* you pick who advances, so the final can be any of four pairings: show the best one on paper */
+  const best=[[0,1],[0,2],[3,1],[3,2]].map(([a,b])=>({a:f[a],b:f[b],x:tpRead(k,f[a],f[b],D.final)})).filter(o=>o.x).sort((p,q)=>q.x.s-p.x.s)[0];
+  return best?`<div class="tpbest"><span class="tiny muted">Best final on paper: <b>${esc(tlast(best.a))} vs ${esc(tlast(best.b))}</b></span>${tpPips(best.x,false)}</div>`:''})():''}<div class="tbprize">🏆 ${esc(tourPrizeTxt('p',k))}</div></div>`}
+function tourRRWeeks(k,f){const D=TOURS[k];return `<div class="tpsched">${D.rr.map((w,n)=>`<div class="tpwk"><div class="tbl">Week ${w}${w===S.week?' · tonight':''}</div>${RR4[n].map(([i,j])=>`<div class="tpm"><span>${f[i]&&S.w[f[i]]?esc(S.w[f[i]].name):'?'} <i>vs</i> ${f[j]&&S.w[f[j]]?esc(S.w[f[j]].name):'?'}</span>${tpPips(tpRead(k,f[i],f[j],w),false)}</div>`).join('')}</div>`).join('')}</div>`}
+function tpSpot(j){return tourSpotBtn(TP.k,j,TP.sel[j],TP.at===j,`tpAt(${j})`)}
+function tourSpotBtn(k,j,id,on,act){const D=TOURS[k];const w=id&&S.w[id];
+ return `<button class="tpspot ${on?'on':''} ${w?'':'empty'}" ${act?`onclick="${act}"`:'disabled'} aria-pressed="${on}" aria-label="${D.rr?'Entrant':'Seed #'+(j+1)}${w?': '+esc(w.name)+(act?', tap to change':''):''}">${w?`${face(w)}<span class="tpsn"><b class="${w.al==='f'?'face':'heel'}">${esc(w.name)}</b><small>Ring ${Math.round(w.ring)} · Pop ${Math.round(w.pop)}</small></span>`:`<span class="tpsn"><b>+</b><small>${D.rr?'Entrant':'Seed #'+(j+1)}</small></span>`}${D.rr?'':`<i class="tpseed">#${j+1}</i>`}</button>`}
 function tpBracket(){const D=TOURS[TP.k];const k=TP.k,s=TP.sel;
  if(D.rr){const rows=D.rr.map((w,n)=>`<div class="tpwk"><div class="tbl">Week ${w}</div>${RR4[n].map(([i,j])=>`<div class="tpm"><span>${s[i]&&S.w[s[i]]?esc(S.w[s[i]].name):'?'} <i>vs</i> ${s[j]&&S.w[s[j]]?esc(S.w[s[j]].name):'?'}</span>${tpPips(tpRead(k,s[i],s[j],w),false)}</div>`).join('')}</div>`).join('');
-  return `<div class="tpblock">${[0,1,2,3].map(tpSpot).join('')}</div><div class="tpsched">${rows}</div><div class="tiny muted">Everyone meets everyone · 3 points a win · top two meet at ${esc(tourWkName(D.final))}</div>`}
+  return `<div class="tpblock">${[0,1,2,3].map(tpSpot).join('')}</div><div class="tiny muted">Everyone meets everyone · 3 points a win</div>${tourRRWeeks(k,s)}${tourFinalBox(k,s)}`}
  const semi=(i,j)=>`<div class="tpsemi">${tpSpot(i)}<div class="tpvs">vs</div>${tpSpot(j)}${tpPips(tpRead(k,s[i],s[j],D.semi),false)}</div>`;
- return `<div class="tbl">Semi-finals · week ${D.semi}</div><div class="tpbr">${semi(0,3)}${semi(1,2)}</div><div class="tiny muted">Winners meet in the final at ${esc(tourWkName(D.final))}</div>`}
+ return `<div class="tbl">Semi-finals · week ${D.semi}</div><div class="tpbr">${semi(0,3)}${semi(1,2)}</div>${tourFinalBox(k,s)}`}
 function renderTourPick(){const D=TOURS[TP.k];const now=S.week===tourFirst(D)&&!!(S.card&&S.card.p);const ct=D.title&&S.titles[D.title];const pz=tourPz('p',TP.k);
  const at=TP.at;const foes=tpFoes(TP.k,at).map(j=>TP.sel[j]).filter(Boolean);const fw=D.rr?D.rr[0]:D.semi;
  const l=ownList('p').filter(w=>w.g===D.g).map(w=>{const rs=foes.filter(f=>f!==w.id).map(f=>tpRead(TP.k,w.id,f,fw)).filter(Boolean);
@@ -509,6 +522,9 @@ function renderTourPick(){const D=TOURS[TP.k];const now=S.week===tourFirst(D)&&!
   return `<button class="lr tprow ${dis?'out':''} ${on?'in':''}" ${dis?'disabled':''} onclick="tpToggle('${w.id}')">${face(w)}<span class="lrn"><b class="${w.al==='f'?'face':'heel'}">${esc(w.name)}</b><span class="muted tiny">${fgWord(w)} · Ring ${Math.round(w.ring)} · Pop ${Math.round(w.pop)}${champ?` · 🏆 ${esc(ct.n)} champ`:''}${isPz?` · holds the ${esc(pz.n)} title`:''}</span>${!dis&&avg?`<span class="tpvsr tiny"><span class="muted">vs ${esc(fn.join(', '))}</span>${tpPips(avg,true)}</span>`:''}${tpPlans(w).map(x=>`<span class="tiny warn" style="display:block">${x}</span>`).join('')}</span><span class="lrs">${w.inj?'OUT':on?`<b class="gold">${D.rr?'IN':'#'+(i+1)}</b>`:''}</span></button>`};
  const n=TP.sel.filter(Boolean).length,ready=n===4;
  const head=at==null?'Tap a spot to fill it':D.rr?`Entrant ${at+1}${fn.length?` · sorted by how they match up with ${esc(fn.join(', '))}`:''}`:`Seed #${at+1}${fn.length?` · faces ${esc(fn.join(', '))} in the semi-final`:''}`;
+ if(TP.spot){const cw=TP.sel[at]&&S.w[TP.sel[at]];openModal(`<div class="tphd"><div class="h mhd">${D.i} ${esc(D.n)}</div><div class="tiny muted">${D.rr?'Round robin entrant':`Seed #${at+1}`}${fn.length?` · ${D.rr?'meets':'faces'} ${esc(fn.join(', '))}${D.rr?'':' in the semi-final'}`:''}</div></div>
+  <div class="tplh tiny muted">Sorted by how they match up. Tap one to put them in${cw?` for ${esc(cw.name)}`:''}${D.rr?'':'; someone already in the field swaps spots'}.</div>
+  <div>${l.map(row).join('')}</div><button class="btn ghost" onclick="TP=null;closeModal()">${cw?`Keep ${esc(cw.name)}`:'Cancel'}</button>`);return}
  openModal(`<div class="tphd"><div class="h mhd">${D.i} ${esc(D.n)}</div><div class="tbprize">🏆 ${esc(tourPrizeTxt('p',TP.k))}</div>${ct&&ct.holders.length&&S.w[ct.holders[0]]&&S.w[ct.holders[0]].own==='p'?`<div class="tiny muted">Leave your ${esc(ct.n)} champion out and the final isn't for the title.</div>`:''}</div>
  <div class="card tpbox">${tpBracket()}</div>
  <div class="row sb tplh"><b class="tiny">${head}</b><button class="mini" onclick="tpAuto()">Auto-pick</button></div>
@@ -522,15 +538,24 @@ const tpLaterKey=k=>`${S.seed||''}:${S.gm}:${S.season}:${S.week}:${k}`;
 function tpLater(){if(TP&&tourPending(TP.k))TP_LATER[tpLaterKey(TP.k)]=1;TP=null;closeModal();render()}
 function tourPrompt(){const k=tourPendingList().find(k=>!TP_LATER[tpLaterKey(k)]);if(!k)return false;openTourPick(k);return true}
 /* a wrestler goes in the spot you're filling; one already in the field swaps places with whoever is there */
-function tpToggle(id){if(!TP)return;let at=TP.at;const i=TP.sel.indexOf(id);
+function tpToggle(id){if(!TP)return;let at=TP.at;const i=TP.sel.indexOf(id);if(TP.spot&&i===at){TP=null;return closeModal()}
  if(at==null)at=TP.sel.indexOf(null);if(at<0||at==null){if(i>=0){TP.sel[i]=null;TP.at=i;return renderTourPick()}return toast('Four is a full field. Tap a spot to change who fills it.')}
  if(i===at){TP.sel[at]=null;return renderTourPick()}
  const was=TP.sel[at];TP.sel[at]=id;if(i>=0)TP.sel[i]=was||null;
+ if(TP.spot&&TP.sel.every(Boolean))return tpSave();
  const nx=TP.sel.indexOf(null);TP.at=nx>=0?nx:null;renderTourPick()}
-function tpAuto(){const D=TOURS[TP.k];const pz=tourPz('p',TP.k);const champ=pz&&pz.holders[0];const ct=D.title&&S.titles[D.title];const sel=[];
+/* the four who'd be entered if you changed nothing (the same rule as the first week's auto-entry) */
+function tourAutoField(k){const D=TOURS[k];const pz=tourPz('p',k);const champ=pz&&pz.holders[0];const ct=D.title&&S.titles[D.title];const sel=[];
  const th=ct&&ct.holders[0]&&S.w[ct.holders[0]];if(th&&th.own==='p'&&!th.inj&&th.g===D.g)sel.push(th.id);
  ownList('p').filter(w=>w.g===D.g&&!w.inj&&w.id!==champ).sort((x,y)=>(y.pop+y.ring)-(x.pop+x.ring)).forEach(w=>{if(sel.length<4&&!sel.includes(w.id))sel.push(w.id)});
- while(sel.length<4)sel.push(null);TP.sel=sel;TP.at=sel.indexOf(null)>=0?sel.indexOf(null):null;renderTourPick()}
+ while(sel.length<4)sel.push(null);return sel}
+/* the field as it stands: yours if you picked one, otherwise the four best */
+function tourField(k){const t=tourState('p',k);if(t.pick&&t.ent&&t.ent.length===4){const f=t.ent.map(id=>S.w[id]&&S.w[id].own==='p'?id:null);return f}return tourAutoField(k)}
+/* take the field shown on Home as it is */
+function tourLockAuto(k){if(mpLocked()||!tourCanPick(k))return;const f=tourField(k);if(!f.every(Boolean))return toast('Tap the empty spots to fill the field first.');TP={k,sel:f.slice(),at:null};tpSave()}
+/* tap a spot in the Home box: just that spot's choices, and a tap saves the field */
+function openTourSpot(k,j){if(mpLocked())return;if(!tourCanPick(k))return toast('That field is already set.');TP={k,sel:tourField(k).slice(),at:j,spot:1};renderTourPick()}
+function tpAuto(){const sel=tourAutoField(TP.k);TP.sel=sel;TP.at=sel.indexOf(null)>=0?sel.indexOf(null):null;renderTourPick()}
 function tpSave(){if(!TP||TP.sel.filter(Boolean).length!==4)return;const k=TP.k,D=TOURS[k];const t=tourState('p',k);t.ent=TP.sel.slice();t.pick=1;t.lock=S.week>=tourFirst(D)?1:0;TP=null;
  const msg=[];if(S.week===tourFirst(D)&&S.card&&S.card.p)msg.push(...tourReslot(k));
  news(`${D.i} ${S.gm} set the ${D.n} field: ${t.ent.map(id=>S.w[id].name).join(', ')}.`);save();closeModal();render();toast(`${D.i} Field locked in.${msg.length?' '+msg.join(' '):''}`)}
