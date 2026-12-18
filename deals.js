@@ -36,22 +36,25 @@ let DL=null,GL_OK=false,DEAL_OUT=[];
 
 /* ---------- v824: how long a deal runs, and what it costs to end one ---------- */
 /* you pick the length when you make an offer or re-sign: a longer deal asks for a bigger bonus up front (CON_LENS[k].x) and
-   holds the salary for longer; a shorter one is cheap to sign and cheap to end. Wrestlers judge the bonus against that length. */
+   holds the salary for longer; a shorter one is cheap to sign. Wrestlers judge the bonus against that length. */
 const lenX=o=>conLen(o&&o.len).x;
-/* releasing someone pays out REL_PAY of the salary left on their contract (human GMs; the offline rival's cuts are its own affair) */
-let REL_PAY=.3;
+/* releasing someone pays out REL_PAY of their salary for each week left on the contract, counting at most REL_WKS weeks
+   (v827: a cut costs at most REL_PAY*REL_WKS weeks of salary, so spending the bank to win never leaves a bad deal uncuttable).
+   Human GMs only; the offline rival's cuts are its own affair. */
+let REL_PAY=.3,REL_WKS=8;
+const relWks=n=>Math.min(REL_WKS,Math.max(0,n||0));
 const relRate=w=>sal(w)*REL_PAY;
-const relCost=w=>w&&w.own?Math.round(relRate(w)*Math.max(0,w.con||0)):0;
-window.relRate=relRate;window.relCost=relCost;
+const relCost=w=>w&&w.own?Math.round(relRate(w)*relWks(w.con)):0;
+window.relRate=relRate;window.relCost=relCost;window.relWks=relWks;
 function dlLenHtml(w,s,left){const k0=DL.len||'std';
- const d={short:'Smaller bonus, and cheap to end. They ask again soon, at whatever they\'re worth by then.',std:'The usual bonus.',long:'Bigger bonus. Their salary is locked in for longer, and so are you.'};
+ const d={short:'Smaller bonus. They ask again soon, at whatever they\'re worth by then.',std:'The usual bonus.',long:'Bigger bonus. Their salary is locked in for longer.'};
  return `<div class="h small mt">Length</div>${Object.keys(CON_LENS).map(k=>{const n=conTerm(w,'p',left,k);
   return `<button class="choice ${k0===k?'on':''}" aria-pressed="${k0===k}" onclick="dlSet('len','${k}')" style="${k0===k?'box-shadow:inset 0 0 0 2px var(--gold)':''}"><span class="key"><span>${k0===k?'✓':'📅'}</span></span><div><b>${n} ${left>0?'more ':''}weeks</b><div class="muted tiny">${d[k]}</div></div></button>`}).join('')}
- <div class="muted tiny" style="margin-top:6px">Release them the day they sign and you'd pay out ${money(Math.round(s*REL_PAY*(Math.max(0,left)+conTerm(w,'p',left,k0))))}.</div>`}
+ <div class="muted tiny" style="margin-top:6px">Release them the day they sign and you'd pay out ${money(Math.round(s*REL_PAY*relWks(Math.max(0,left)+conTerm(w,'p',left,k0))))}.</div>`}
 /* the Release button: what it costs, what it frees up, then the decision */
 function releaseAsk(id){if(mpLocked())return;const w=S.w[id];if(!w||w.own!=='p')return;const c=relCost(w),bank=S.money.p||0,short=Math.max(0,c-bank),n=Math.max(0,w.con||0);
  openModal(`<div class="h mhd">Release ${esc(w.name)}?</div><p class="muted">${n} week${n===1?'':'s'} left at ${moSal(sal(w))}. They become a free agent, and the rival can sign them.${isChamp(id)?' Their title goes vacant.':''}</p>
- <div class="card"><div class="row sb"><span>Contract payout</span><b class="${c?'bad':''}">${money(c)}</b></div><div class="muted tiny">${Math.round(REL_PAY*100)}% of the salary left on their deal. It shrinks every week.</div>
+ <div class="card"><div class="row sb"><span>Contract payout</span><b class="${c?'bad':''}">${money(c)}</b></div><div class="muted tiny">${Math.round(REL_PAY*100)}% of their salary for each week left on the deal, up to ${REL_WKS} weeks.${n<REL_WKS?' It shrinks every week from here.':''}</div>
  <div class="row sb" style="margin-top:4px"><span class="tiny">Bank after</span><b class="tiny ${bank-c<0?'bad':''}">${money(bank-c)}</b></div>${typeof roomAfter==='function'?roomAfter(-sal(w)):''}</div>
  <button class="btn ${short?'dis':''}" ${short?'aria-disabled="true" style="opacity:.45"':''} onclick="releaseGo('${id}')">Release · ${money(c)}</button>${short?`<div class="muted tiny center">Not enough in the bank.${typeof advHint==='function'?advHint(short):''}</div>`:''}
  <button class="btn ghost" onclick="closeModal()">Keep them</button>`)}
