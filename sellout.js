@@ -140,14 +140,25 @@ function soHtml(w,id){if(!inS()||w.own!=='p')return '';return `<section class="p
 window.soHtml=soHtml;
 
 const stepH=(n,t)=>`<div class="muted tiny" style="letter-spacing:.08em;text-transform:uppercase">Sell out a wrestler · step ${n} of 3</div><div class="h mhd">${t}</div>`;
+/* the confirm screen: every change as its own line, grouped by when it happens */
 function soAsk(id,k,m){const w=S.w[id];if(!w)return;const why=soBlock(w,k);if(why){toast(why);return}const br=soBrand(w);const pay=soPay(w,k);
- const what=k==='spot'?`${esc(w.name)} reads a ${esc(br.b)} ad in their next segment, which rates ${fracTxt(SO_SPOT_ST)}★ lower.`:k==='gear'?`${esc(poss(br.b))} logo goes on ${esc(poss(w.name))} gear for the next ${SO_GEAR_SHOWS} shows. Their merch counts for ${Math.round(SO.gear.merch*100)}% meanwhile.`:
-  `${esc(w.name)} becomes <b>${esc(gimName(w,br))}</b>, the brand's walking mascot, for ${soWeeks(w,k)} weeks. Their merch counts for ${Math.round(SO.gim.merch*100)}% meanwhile. When it ends they get their name back and win back ${Math.round(SO_BACK*100)}% of the popularity it cost.`;
- openModal(`${m?stepH(3,`${SO[k].i} ${SO[k].n} for ${esc(w.name)}`):`<div class="h mhd">${SO[k].i} ${SO[k].n}</div>`}<p class="scene">${what}</p>
-  <div class="pf-row"><span class="pf-l">${soLogo(br)} pays now</span><span class="pf-v good">+${money(pay)}</span></div>
-  <div class="pf-row"><span class="pf-l">Popularity</span><span class="pf-v bad">−${fx1(soPopLoss(w,k))}</span></div>
-  <div class="pf-row"><span class="pf-l">Morale</span><span class="pf-v bad">−${soMorLoss(w,k)}</span><div class="pf-s">${esc(w.name)} is at ${Math.round(w.mor)}.${k!=='spot'?` Under ${SO_MELT} while the deal runs, they trash the sponsor.`:''}</div></div>
-  ${k!=='spot'?`<div class="pf-row"><span class="pf-l">Sell-out backlash</span><span class="pf-v warnt">+1</span><div class="pf-s">Sponsored segments and other sell-outs cost more fans tonight.</div></div>`:''}
+ const L=soPopLoss(w,k),M=soMorLoss(w,k),p0=Math.round(w.pop),m0=Math.round(w.mor),p1=Math.round(Math.max(1,w.pop-L)),m1=Math.max(0,m0-M);
+ const it=(l,v,c,sub)=>`<div class="pf-row"><span class="pf-l">${l}</span>${v!=null?`<span class="pf-v ${c||''}">${v}</span>`:''}${sub?`<div class="pf-s">${sub}</div>`:''}</div>`;
+ const grp=(h,rows)=>`<div class="pf-sub so-when">${h}</div>${rows.join('')}`;
+ const wk=soWeeks(w,k),span=k==='gear'?`${wk} shows`:`${wk} weeks`,merch=SO[k].merch!=null?Math.round(SO[k].merch*100):100;
+ const now=[it(`${soLogo(br)} pays`,`+${money(pay)}`,'good'),it('Popularity',`${p0} → ${p1}`,'bad'),it('Morale',`${m0} → ${m1}`,'bad',k!=='spot'&&m1<SO_MELT?`Under ${SO_MELT}: they'll trash the sponsor this week, and it takes back half.`:'')];
+ if(k==='gim')now.push(it('Ring name',soLogo({b:gimName(w,br),f:br.f})));
+ if(k!=='spot')now.push(it('Sell-out backlash','+1','warnt','Tonight\'s sell-outs cost more fans'));
+ let body;
+ if(k==='spot')body=grp('Right now',now)+grp('Their next segment',[it('Reads the ad on air',`−${fracTxt(SO_SPOT_ST)}★`,'bad')]);
+ else{const during=[k==='gim'?it(`Wrestles as ${soLogo({b:gimName(w,br),f:br.f})}`):it(`${soLogo(br)} on their gear`),
+   it('Their merch counts for',`${merch}%`,'bad'),
+   it(`If morale drops under ${SO_MELT}`,'Sponsor pulls out','warnt','and takes back half of what\'s left'),
+   it('Buy out any time','Repay what\'s left')];
+  const after=k==='gim'?[it('Ring name back',esc(w.name)),it('Popularity back',`+${fx1(L*SO_BACK)}`,'good'),it('Morale',`+10`,'good'),it('Merch','Back to normal','good')]:
+   [it('Logo comes off'),it('Merch','Back to normal','good')];
+  body=grp('Right now',now)+grp(`For the next ${span}`,during)+grp(`After ${span}`,after)}
+ openModal(`${m?stepH(3,`${SO[k].i} ${SO[k].n} for ${esc(w.name)}`):`<div class="h mhd">${SO[k].i} ${SO[k].n} for ${esc(w.name)}</div>`}${body}
   <div class="pf-act"><button class="btn" onclick="soSign('${id}','${k}'${m?',1':''})">Sign the deal · +${money(pay)}</button><button class="btn ghost" onclick="${m?`soPick('${id}')`:`showW('${id}')`}">${m?'Back: pick another deal':'Not now'}</button></div>`)}
 function soSign(id,k,m){if(typeof mpLocked==='function'&&mpLocked())return;const w=S.w[id];if(!w||soBlock(w,k))return m?soPick(id):showW(id);const r=soApply(w,k);save();render();
  openModal(`<div class="h mhd">${SO[k].i} Deal signed</div>${window.picRow?picRow(id):''}<div class="outcome ok">${esc(r.t)}</div><div class="muted tiny center">−${fx1(r.L)} popularity · −${r.M} morale</div>${m?`<button class="btn" onclick="closeModal()">Back to booking</button>`:`<button class="btn" onclick="showW('${id}')">Back to ${esc(w.name)}</button>`}`)}
