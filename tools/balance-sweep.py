@@ -183,6 +183,10 @@ v792 (Hard rival plays for every fan, no bonus stars: drafts for crowds, arcs on
   rival arcs paid ~12.5 a season, was ~8.5; mandates delivered ~7, was ~1-2). Normal (unchanged rules): rookie 31/38/50%, moderate
   94/66/62%, default 91/84/72%, engaged 100% — fans gained match v787 within a few K, so the win-rate moves are noise.
   What the expert still has that the rival doesn't: wrestlers' pitches kept (~5K fans a week with arcs), more mandates and per-crowd booking.
+v793 (Hard rival's wrestlers pitch: main event / featured promo / feud on the player's Go-for-it terms, ~11 yeses, ~8 kept, ~2 broken,
+  ~7 deliveries a season), 32 games x 3 seasons, Hard seasons won S1/S2/S3: rookie 22/22/19%, moderate 53/50/56%, default 88/66/62%,
+  engaged 97/97/94%; rival fans gained ~685-770K — within noise of v792. Pitches move the rival's locker room more than its fans:
+  the deliveries (~28K a season) are about what re-shuffling its card for them costs. Normal unchanged (16 x 2 within noise).
 """
 import argparse, asyncio, json, os, socket, statistics as st, subprocess, sys, tempfile, time
 
