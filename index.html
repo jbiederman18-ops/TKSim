@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v813';
+const APP_VERSION='v814';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -125,26 +125,26 @@ const TIERS={prospect:{n:'Prospect',cost:25,ring:[32,40],mic:[24,34],d:'Raw: a l
 /* v425: traits replace styles (traits.js). g = the fan group a trait reaches (it bridges matchups toward that group);
    sb = stipulation fit it adds (on top of the group's base fit). Slots open with popularity: see TR_TIERS. */
 const TRAITS={
- ringg:{n:'Ring General',i:'🧠',g:'tech',sb:{iron:2,twoof3:1},d:'Carries lesser workers: +2 chemistry against opponents 10+ points lower in-ring. Suits Iron Man matches.'},
+ ringg:{n:'Ring General',i:'🧠',g:'tech',sb:{iron:2,twoof3:1},d:'Carries lesser workers: +3 chemistry against opponents 8+ points lower in-ring. Thrives in Iron Man matches.'},
  subs:{n:'Submission Specialist',i:'🦂',g:'tech',sb:{sub:4,iquit:3,twoof3:2,iron:2},d:'Ties people in knots. Thrives in Submission, "I Quit", 2 Out of 3 Falls and Iron Man matches.'},
  suplex:{n:'Suplex Machine',i:'🌀',g:'tech',sb:{twoof3:3,iron:2,lms:2,street:1},d:'Throws everyone around. Thrives in 2 Out of 3 Falls, Iron Man and Last Man Standing.'},
- monster:{n:'Monster',i:'👹',g:'beef',sb:{tables:3,lms:3,cage:2},d:'Dominant force. Electric chemistry against Underdogs (+4); two Monsters just bump into each other (−3). Suits Tables, Last Man Standing and cages.'},
+ monster:{n:'Monster',i:'👹',g:'beef',sb:{tables:3,lms:3,cage:2},d:'Dominant force. Electric chemistry against Underdogs (+4); two Monsters just bump into each other (−3). Thrives in Tables, Last Man Standing and cages.'},
  hard:{n:'Hard Hitter',i:'👊',g:'blood',sb:{street:3,lms:3,dog:3,texas:2,lights:2},d:'Every strike lands. Thrives in Street Fights, Last Man Standing, Dog Collar and Texas Death.'},
  bleed:{n:'Bleeder',i:'🩸',g:'blood',sb:{barbed:4,texas:3,bng:3,lights:3,dog:2,cage:2},d:'Wears the crimson mask. Thrives in deathmatches, Blood & Guts, Lights Out and cages.'},
  heatm:{n:'Heat Magnet',i:'🧲',g:'chaos',sb:{},d:'Feuds and rivalries heat up 30% faster.'},
- mouth:{n:'Mouthpiece',i:'🎙️',g:'chaos',sb:{iquit:2},d:'Better odds on mic spots and stronger promo ratings. Suits "I Quit" matches.'},
+ mouth:{n:'Mouthpiece',i:'🎙️',g:'chaos',sb:{iquit:2},d:'+8 Mic in promos and +10 on the odds of mic spots. Thrives in "I Quit" matches.'},
  dirty:{n:'Dirty Brawler',i:'🪑',g:'chaos',sb:{nodq:4,street:3,falls:3,lights:2,anarchy:2},d:'Rakes the eyes when the ref looks away. Thrives in No DQ, Street Fights and Falls Count Anywhere.'},
- power:{n:'Powerhouse',i:'💪',g:'beef',sb:{tables:3,lms:2,stampede:2},d:'Throws people around like luggage. Suits Tables, Last Man Standing and Stadium Stampede.'},
+ power:{n:'Powerhouse',i:'💪',g:'beef',sb:{tables:3,lms:2,stampede:2},d:'Throws people around like luggage. Thrives in Tables, Last Man Standing and Stadium Stampede.'},
  dare:{n:'Daredevil',i:'🪂',g:'flip',sb:{},d:'+4 in Ladder, Tables, Falls Count Anywhere, Barbed Wire, Stadium Stampede, Triple Threat and 4-Way matches; +2 chemistry with other Daredevils. Gets hurt more often.'},
- hilite:{n:'Highlight Machine',i:'🎞️',g:'flip',sb:{ladder:3,tornado:3,falls:2,stampede:2},d:'Flippy fans only. Every big spot goes viral: a 4¼★+ match with them in it hooks extra Flippy fans and casuals. Suits Ladder and Tornado Tag matches.'},
- crowd:{n:'Crowd Favorite',i:'❤️',sb:{},d:'Gains popularity 30% faster from good matches.'},
- bigm:{n:'Big Match',i:'🏟️',sb:{},d:'Rises to the occasion: +3 match rating on PPVs.'},
- show:{n:'Showstopper',i:'🎆',sb:{coffin:3,stampede:3,falls:3},d:'Made for the top of the card: +2 match rating in the main event. Suits Coffin, Stadium Stampede and Falls Count Anywhere.'},
- under:{n:'Underdog',i:'🐶',sb:{},d:'Fans rally behind them. +4 chemistry against Monsters, +2 against anyone far more popular.'},
- story:{n:'Storyteller',i:'📖',sb:{twoof3:2,iron:1},d:'Knows how to structure a match. +1 chemistry with every opponent.'},
- tag:{n:'Tag Specialist',i:'🤝',sb:{tornado:2},d:'+3 chemistry with any tag or trios partner.'},
- work:{n:'Workhorse',i:'💪',sb:{iron:2},d:'Builds up 40% less fatigue from matches.'},
- iron:{n:'Iron Body',i:'🛡️',sb:{},d:'Much less likely to get injured.'}};
+ hilite:{n:'Highlight Machine',i:'🎞️',g:'flip',sb:{ladder:3,tornado:3,falls:2,stampede:2},d:'Flippy fans only. Every big spot goes viral: a 4¼★+ match with them in it hooks extra Flippy fans and casuals. Thrives in Ladder and Tornado Tag matches.'},
+ crowd:{n:'Crowd Favorite',i:'❤️',sb:{},d:'Gains popularity 30% faster from good matches, and a 4¼★+ match or promo with them in it hooks extra casual fans.'},
+ bigm:{n:'Big Match',i:'🏟️',sb:{},d:'Rises to the occasion: +5 match rating on PPVs.'},
+ show:{n:'Showstopper',i:'🎆',sb:{coffin:3,stampede:3,falls:3},d:'Made for the top of the card: +4 match rating in the main event. Thrives in Coffin, Stadium Stampede and Falls Count Anywhere.'},
+ under:{n:'Underdog',i:'🐶',sb:{},d:'Fans rally behind them. +4 chemistry against Monsters, +2 against anyone 10+ points more popular, and upset wins land better.'},
+ story:{n:'Storyteller',i:'📖',sb:{twoof3:2,iron:1},d:'Knows how to structure a match. +1 chemistry with every opponent. Thrives in 2 Out of 3 Falls.'},
+ tag:{n:'Tag Specialist',i:'🤝',sb:{tornado:2},d:'+5 chemistry with any tag or trios partner. Thrives in Tornado Tag.'},
+ work:{n:'Workhorse',i:'💪',sb:{iron:2},d:'Builds up 40% less fatigue from matches. Thrives in Iron Man matches.'},
+ iron:{n:'Iron Body',i:'🛡️',sb:{},d:'Much less likely to get injured, and back from an injury in half the time.'}};
 const hasT=(w,t)=>!!(w&&w.tr&&w.tr.includes(t));
 function seeded(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
 /* v359: the roll is seeded with the game too (S.seed), so each new game hands out a different but still in-character pair of
@@ -553,7 +553,7 @@ const durWord=d=>d>=85?'Iron':d>=70?'Durable':d>=50?'Average':d>=35?'Injury-pron
 /* stamina drain: 95 → ×0.82, 60 → ×1, 15 → ×1.23 · injury odds: 95 → ×0.3, 60 → ×1, 35 → ×2.4, 15 → ×3.5 */
 const durFat=w=>1+(60-durOf(w))/190;
 const durInj=w=>clamp(Math.pow(2,(60-durOf(w))/20),.3,3.5);
-const durWeeks=w=>{const d=durOf(w);return d>=85?RI(1,4):d<35?RI(4,9):d<50?RI(3,7):RI(2,6)};
+const durWeeks=w=>{const d=durOf(w);const n=d>=85?RI(1,4):d<35?RI(4,9):d<50?RI(3,7):RI(2,6);return hasT(w,'iron')?Math.ceil(n/2):n};
 const FIRST_M=['Jaxon','Rico','Dante','Colt','Mateo','Kai','Axel','Tristan','Vance','Zeke','Brody','Cade','Diego','Emmett','Gunner','Hector','Idris','Jett','Knox','Leon','Marcus','Nico','Omar','Rhys','Soren','Tate','Wes'],FIRST_F=['Nova','Raven','Sadie','Lux','Jade','Aria','Kenzie','Roxy','Stella','Vega','Bianca','Cleo','Dahlia','Ember','Harley','Ivy','Juno','Kira','Luna','Mila','Nyla','Piper','Quinn','Sloane','Tess','Zara'],LAST=['Vale','Steele','Cruz','Blackwood','Kane','Rivers','Stone','Hayes','Voss','Maddox','Archer','Bishop','Castillo','Drake','Everett','Frost','Graves','Hale','Knight','Lockhart','Mercer','Navarro','Pierce','Reyes','Sterling','Thorne','Wilder'];
 
 /* ===================== PROMOS ===================== */
@@ -1231,8 +1231,8 @@ function chemParts(a,b,nc){const p=grpParts(a,b,nc);/* v425: fan-group matchup +
  const h=S.chem[key(a.id,b.id)]||0;if(Math.abs(h)>=.1)p.push({t:'History together',v:Math.round(h*10)/10});
  if((hasT(a,'monster')&&hasT(b,'under'))||(hasT(a,'under')&&hasT(b,'monster')))p.push({t:'Monster vs Underdog',v:4});
  if(hasT(a,'monster')&&hasT(b,'monster'))p.push({t:'Two Monsters',v:-3});
- [[a,b],[b,a]].forEach(([x,y])=>{if(hasT(x,'under')&&!hasT(y,'monster')&&y.pop-x.pop>=15)p.push({t:`${x.name.split(' ')[0]} the underdog`,v:2});
-  if(hasT(x,'ringg')&&x.ring-y.ring>=10)p.push({t:`${x.name.split(' ')[0]} carries it`,v:2});
+ [[a,b],[b,a]].forEach(([x,y])=>{if(hasT(x,'under')&&!hasT(y,'monster')&&y.pop-x.pop>=10)p.push({t:`${x.name.split(' ')[0]} the underdog`,v:2});
+  if(hasT(x,'ringg')&&x.ring-y.ring>=8)p.push({t:`${x.name.split(' ')[0]} carries it`,v:3});
   if(hasT(x,'story'))p.push({t:`${x.name.split(' ')[0]}'s storytelling`,v:1})});
  if(hasT(a,'dare')&&hasT(b,'dare'))p.push({t:'Daredevil spot-fest',v:2});
  return p}
@@ -1241,7 +1241,7 @@ function tourAl(a,b){return a.al===b.al?(a.ring>=85&&b.ring>=85?2:4):0}
 function chemOpp(a,b,nc){return chemParts(a,b,nc).reduce((s,x)=>s+x.v,0)}
 function teamParts(a,b){const p=[];const t=inTeam(a.id,b.id);if(t)p.push({t:t>=6?'Established tag team':'Faction mates',v:t});
  const h=(S.chem[key(a.id,b.id)]||0)*.5;if(Math.abs(h)>=.1)p.push({t:'History together',v:Math.round(h*10)/10});
- const ts=(hasT(a,'tag')?3:0)+(hasT(b,'tag')?3:0);if(ts)p.push({t:'Tag Specialist',v:ts});
+ const ts=(hasT(a,'tag')?5:0)+(hasT(b,'tag')?5:0);if(ts)p.push({t:'Tag Specialist',v:ts});
  if(a.gim&&b.gim&&GIM[a.gim]&&GIM[a.gim].pal===b.gim)p.push({t:'Best friends (they were made for each other)',v:5});
  if(a.al===b.al)p.push({t:'Same alignment',v:1});if(heatOf(a.id,b.id)>=15)p.push({t:'Feuding partners',v:-3});return p}
 function chemTeam(a,b){return teamParts(a,b).reduce((s,x)=>s+x.v,0)}
@@ -1713,7 +1713,7 @@ function rateMatch(m,ctx){ctx=ctx||{};
  const stipB=(ringS-ring)*.5+(sk!=='std'&&heat>=50?(st.hb==null?3:st.hb):0);
  const t=m.title?S.titles[m.title]:null;const titleB=t?t.prestige*.025:0;/* v626: up to +¼★ (was +½★) */
  const multi=m.type==='triple'||m.type==='four'||m.type==='gauntlet'||isSp(m);const typeB=chaosB(all,m);const sameB=crowdShare(sides);
- const mainSl=isMainSlot(m,ctx);const traitB=mean(w=>(ctx.ppv&&hasT(w,'bigm')?3:0)+((multi||st.dare)&&hasT(w,'dare')?4:0)+(mainSl&&hasT(w,'show')?2:0));
+ const mainSl=isMainSlot(m,ctx);const traitB=mean(w=>(ctx.ppv&&hasT(w,'bigm')?5:0)+((multi||st.dare)&&hasT(w,'dare')?4:0)+(mainSl&&hasT(w,'show')?4:0)+trStipFlat(w,sk));
  const fatT=-(()=>{const px=ctx.preview?preFat(m,ctx.ppv):null;return mean(w=>Math.max(0,w.fat+(px&&px[w.id]||0)-FAT_OK))})()*.08;
  const heatT=heatVal(heat,ctx.ppv);const occ=(ctx.ppv?4:0)+(ctx.allin?4:0)+(ctx.special?1:0)+(m.tour?1.5:0)+(m.xo?3:0)+(isSp(m)?1:0);
  /* v626: popularity no longer makes a match better (it draws fans instead, in the fan engine) */
@@ -3399,7 +3399,7 @@ function whyMatch(m,sh){const ws=m.sides.map(s=>s.map(id=>S.w[id]));let h='';con
  for(let i=0;i<ws.length;i++)for(let j=i+1;j<ws.length;j++)for(const a of ws[i])for(const b of ws[j])pairs.push([a,b]);
  pairs.slice(0,4).forEach(([a,b])=>{const nw=!metPair(a.id,b.id);h+=`<div class="tiny muted" style="margin-top:6px"><b>${esc(a.name)} × ${esc(b.name)}</b>${nw?' · on paper':''}</div><div>${partsHtml(chemParts(a,b))}${nw?NEWPAIR:''}</div>`});
  ws.forEach(s=>{for(let i=0;i<s.length;i++)for(let j=i+1;j<s.length;j++){const p=teamParts(s[i],s[j]);const nw=!metPair(s[i].id,s[j].id);if(p.length||nw)h+=`<div class="tiny muted" style="margin-top:6px"><b>${esc(s[i].name)} & ${esc(s[j].name)}</b> (partners)</div><div>${partsHtml(p)}${nw?NEWPAIR:''}</div>`}});
- const multi=m.type==='triple'||m.type==='four';const tb=[];if(m.tour){let tv=0;for(let i=0;i<ws.length;i++)for(let j=i+1;j<ws.length;j++)for(const a of ws[i])for(const b of ws[j])tv=Math.max(tv,tourAl(a,b));if(tv)tb.push({t:'🏆 Tournament — alignment doesn\'t matter',v:tv})}ws.flat().forEach(w=>{if(sh.ppv&&hasT(w,'bigm'))tb.push({t:`🏟️ ${w.name} Big Match`,v:3});if((multi||(STIPS[stipKey(m)]||{}).dare)&&hasT(w,'dare'))tb.push({t:`🪂 ${w.name} Daredevil`,v:4})});
+ const multi=m.type==='triple'||m.type==='four';const tb=[];if(m.tour){let tv=0;for(let i=0;i<ws.length;i++)for(let j=i+1;j<ws.length;j++)for(const a of ws[i])for(const b of ws[j])tv=Math.max(tv,tourAl(a,b));if(tv)tb.push({t:'🏆 Tournament — alignment doesn\'t matter',v:tv})}ws.flat().forEach(w=>{if(sh.ppv&&hasT(w,'bigm'))tb.push({t:`🏟️ ${w.name} Big Match`,v:5});{const sf=trStipFlat(w,stipKey(m));if(sf)tb.push({t:`${w.name} thrives in ${(STIPS[stipKey(m)]||{}).n||'this match'}`,v:sf})}if((multi||(STIPS[stipKey(m)]||{}).dare)&&hasT(w,'dare'))tb.push({t:`🪂 ${w.name} Daredevil`,v:4})});
  if(tb.length)h+=`<div class="tiny muted" style="margin-top:6px"><b>Trait boosts</b></div><div>${partsHtml(tb)}</div>`;
  {const all=ws.flat();const sb=crowdShare(ws),cb=chaosB(all,m);const mx=[];if(sb)mx.push({t:'Opponents share a crowd',v:sb>=1.5?4:1});if(cb)mx.push({t:'Flippy wrestlers and Chaos fiends bring chaos',v:cb>=2.5?4:1});if(all.length>=3&&m.type!=='gauntlet')mx.push({t:'The top two names carry the crowd',v:0});
   if(mx.length)h+=`<div class="tiny muted" style="margin-top:6px"><b>Multi-person match</b></div><div>${partsHtml(mx)}</div>${all.length>=3&&m.type!=='gauntlet'?'<div class="tiny muted" style="margin-top:4px">Only one loser takes the fall, lower names gain from working with the top star, and the top star does less of the work.</div>':''}`}
