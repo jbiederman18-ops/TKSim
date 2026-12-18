@@ -370,8 +370,10 @@ function suggestCardEngaged(){const sh=curShow();const c=JSON.parse(JSON.stringi
  /* put the strongest match last and a strong one first */
  return c}
 function suggestFill(){if(mpLocked())return;if(tourPendingList().length)return openTourPick(tourPendingList()[0]);const before=S.card.p.filter(slotFull).length;S.card.p=suggestCard();const n=S.card.p.filter(slotFull).length-before;save();render();toast(n?`✨ Booked ${n} segment${n>1?'s':''} — the best matches on paper. Promises, title defenses, feuds and requests are up to you.`:'Nothing left to fill.')}
-function clearCard(){if(mpLocked())return;if(!confirm('Clear everything on this card except promised, tournament, Royal Rumble and Money in the Bank matches?'))return;
- S.card.p.forEach(sl=>{if(!sl.d)return;if(sl.k==='match'&&(sl.d.tour||sl.d.sp||promiseOf(sl.d)))return;sl.d=null});save();render()}
+/* what Clear card and a segment's own clear button may empty: anything booked except promised, tournament, Royal Rumble and Money in the Bank matches */
+function slotClearable(sl){return !!(sl&&sl.d&&!(sl.k==='match'&&(sl.d.tour||sl.d.sp||promiseOf(sl.d))))}
+function clearCard(){if(mpLocked()||!S.card.p.some(slotClearable))return;if(!confirm('Clear everything on this card except promised, tournament, Royal Rumble and Money in the Bank matches?'))return;
+ S.card.p.forEach(sl=>{if(slotClearable(sl))sl.d=null});save();render()}
 
 
 /* ===================== SEASON SCORING ===================== */

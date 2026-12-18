@@ -274,6 +274,8 @@ const css3=`
  body:not(.tv) main.t-book .dkrow>.tchd .tctl{order:0;flex:none;flex-basis:auto;flex-wrap:nowrap}
  body:not(.tv) main.t-book .dkrow>.tchd .tcdet{padding:0;background:none;box-shadow:none;clip-path:none;font-size:12px;color:var(--mut);text-decoration:underline;text-underline-offset:3px}
  body:not(.tv) main.t-book .dkrow>.tchd .tcdet:hover{color:var(--gold);filter:none}
+ body:not(.tv) main.t-book .dkrow>.tchd .tcclr{width:auto;height:auto;margin-left:4px;padding:0 2px;background:none;font-size:13px;color:var(--mut)}
+ body:not(.tv) main.t-book .dkrow>.tchd .tcclr:hover{color:#e5463b}
  body:not(.tv) main.t-book .dkrow>.dka{grid-column:1;grid-row:2;min-width:0}
  body:not(.tv) main.t-book .dkrow>.tcmat{grid-column:2;grid-row:2;margin:0;justify-content:flex-start;gap:10px;row-gap:10px}
  body:not(.tv) main.t-book .dkrow>.dkc{grid-column:3;grid-row:2;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;border-left:1px solid var(--line);padding-left:24px}

@@ -53,6 +53,8 @@ const editOk=sl=>!!sl&&(tableOk(sl)||roV(sl)||xoV(sl));
 const spG=sl=>sl&&sl.k==='match'&&sl.d&&sl.d.sp&&SPK[sl.d.sp]&&SPK[sl.d.sp].g!=='X'?SPK[sl.d.sp].g:null;
 function tableOk(sl){if(!sl)return false;if(sl.k==='promo')return true;if(sl.k!=='match')return false;return !sl.d||plain(sl.d)}
 function slotLab(i){const c=card(),sl=c[i];if(!sl)return '';if(sl.k==='promo')return sl.opt?'Bonus promo':'Promo';if(sl.k==='xo')return 'Dream match';if(sl.k==='chal')return 'Challenge';try{const ml=mLab(c,i);return ml.main?'Main event':ml.lab}catch(e){return 'Match'}}
+/* a segment's own clear button (slotClearable in season.js decides which can go) */
+window.clearSeg=function(i){if(mpLocked())return;const sl=card()[i];if(!slotClearable(sl))return;const lb=slotLab(i);if(TC.open)tcShut();sl.d=null;save();render();toast(`${lb} cleared.`)};
 
 /* the working model of a slot: a half-built match lives in TC.dr until it's legal, then it goes on the card */
 /* a draft only lives in an empty slot. If the slot has a booking anyway, something off the table put it there (Book it on an arc,
@@ -445,7 +447,7 @@ function slotHtml(i){const c=card(),sl=c[i];if(xoV(sl))return xoHtml(i);let act=
  const tl=tellFor(i);const pl=!promo&&d&&!empty?tcPipLine(d,curShow()):'';
  return `<div class="tcs ${act?'act':''} ${main?'me':''} ${opt?'opt':''}" data-tcs="${i}" data-dp="slot:${i}">
  <div class="tcnum" data-dg="slot:${i}" title="Hold and drag to move it">${i+1}</div>
- <div class="tcin${dkRow()?' dkrow':''}"><div class="tchd"><span class="tclb">${esc(slotLab(i))}${opt&&empty&&!live?' <small class="tcopt">optional</small>':''}${tr&&TOURS[d.tour.k]?` · ${TOURS[d.tour.k].i} ${esc(TOURS[d.tour.k].n)} ${esc(d.tour.lab)}`:fl&&d.sp&&SPK[d.sp]?` · ${SPK[d.sp].i} ${esc(SPK[d.sp].n)}`:fl&&d.type==='gauntlet'?' · 🎰 Casino Gauntlet':op?' · 🎤 Open challenge':''}${d&&d.stip==='bng'?' · Blood &amp; Guts':''}</span>${tl?`<span class="tctl">${tl}</span>`:empty&&!live?`<span class="tcbk">${opt?'Add':'Book it'}</span>`:''}${!empty?`<button class="tcdet" onclick="event.stopPropagation();segDetails(${i})">Why?</button>`:''}</div>
+ <div class="tcin${dkRow()?' dkrow':''}"><div class="tchd"><span class="tclb">${esc(slotLab(i))}${opt&&empty&&!live?' <small class="tcopt">optional</small>':''}${tr&&TOURS[d.tour.k]?` · ${TOURS[d.tour.k].i} ${esc(TOURS[d.tour.k].n)} ${esc(d.tour.lab)}`:fl&&d.sp&&SPK[d.sp]?` · ${SPK[d.sp].i} ${esc(SPK[d.sp].n)}`:fl&&d.type==='gauntlet'?' · 🎰 Casino Gauntlet':op?' · 🎤 Open challenge':''}${d&&d.stip==='bng'?' · Blood &amp; Guts':''}</span>${tl?`<span class="tctl">${tl}</span>`:empty&&!live?`<span class="tcbk">${opt?'Add':'Book it'}</span>`:''}${!empty?`<button class="tcdet" onclick="event.stopPropagation();segDetails(${i})">Why?</button>`:''}${!empty&&typeof slotClearable==='function'&&slotClearable(card()[i])?`<button class="tcclr" onclick="event.stopPropagation();clearSeg(${i})" aria-label="Clear ${esc(slotLab(i))}" title="Clear this segment">✕</button>`:''}</div>
  ${dkRow()?dkSlot(sum,mat,many,fld,pl,mods,promo&&m.a&&PT[m.type]?PT[m.type]:null):`${sum}${mat?`<div class="tcmat${many?' many':''}${fld?' fld':''}">${mat}</div>`:''}${pl}${mods?`<div class="tcmods">${mods}</div>`:''}`}</div></div>`}
 /* v686: on a computer each segment is one row — what it is on the left, the cards in the middle, how it reads on the right
    (desk.js lays it out). The head stays first in .tcin, so the left column gets the rest of it. */
@@ -1011,6 +1013,7 @@ html.tcards .tkc{--w:92px;position:relative;flex:none;width:var(--w);aspect-rati
 .tcs .tchd{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap}.tcs .tctl{order:3;flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap}.tcs .tcmat.many .tkc{--w:62px}.tcs .tcmat.many .tcdrop{width:62px}.tcs .tcmat.many .tcs [data-tcon].over .tcf{box-shadow:inset 0 0 0 3px var(--gold),0 0 0 3px rgba(242,193,78,.35)}.tcs [data-tcon].over{transform:scale(1.05)}
 .tcdrop.mini{width:30px}.tcs .tclb{flex:1;min-width:0;font:800 italic 14px/1.1 'BC',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
 .tcs .tctl .tell{margin:0}.tcs .tcbk{font:800 italic 12px/1 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px 3px;background:var(--gold);color:#111;clip-path:var(--slant)}.tcs.opt .tcbk{background:none;color:var(--gold);box-shadow:inset 0 0 0 1.5px var(--gold)}.tcs .tcopt{font:500 12px/1 'Barlow',sans-serif;letter-spacing:0;text-transform:none;color:var(--mut);margin-left:4px}
+.tcs .tcclr{flex:none;width:28px;height:26px;margin-left:6px;padding:0;border:0;background:var(--s2,#26262b);color:#9c978d;font:700 13px/1 sans-serif;cursor:pointer}.tcs .tcclr:active{color:#fff}
 .tcs .tcdet{font:800 italic 13px/1 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px 5px;background:transparent;color:var(--gold);box-shadow:inset 0 0 0 1.5px var(--gold);clip-path:var(--slant);border:0;cursor:pointer}
 .tcs .tcsum{font-size:13px;color:var(--mut);margin-top:3px}.tcs .tcsum b{color:var(--text);font-weight:600}
 .tcs .tcmat{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;row-gap:16px;margin-top:14px}
