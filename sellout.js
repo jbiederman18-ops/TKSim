@@ -19,9 +19,11 @@
    GM's deals ('p'). Loaded last; hooks endWeek, starPower and crisisFill with hookStep. */
 'use strict';
 (function(){
-const SO={spot:{n:'Promo spot',i:'🎙️',pay:.5,pop:1,mor:4},
- gear:{n:'Sponsored gear',i:'👕',pay:3,pop:3,mor:10,merch:.6},
- gim:{n:'Brand gimmick',i:'🏷️',pay:6,pop:8,mor:20,merch:.25}};
+const SO={spot:{n:'Promo spot',i:'🎙️',pay:.17,pop:1,mor:4},
+ gear:{n:'Sponsored gear',i:'👕',pay:1,pop:3,mor:10,merch:.6},
+ gim:{n:'Brand gimmick',i:'🏷️',pay:2,pop:8,mor:20,merch:.25}};
+/* while gear or a gimmick runs: popularity can't climb past where the deal left it (w.so.cap), and morale gains come in at SO_MOR_UP */
+const SO_MOR_UP=.5;
 const SO_STAR=80,SO_STARK=.025,SO_HEEL=.85,SO_GEAR_SHOWS=4,SO_GIM_MIN=12,SO_BACK=.4,SO_DOOR=1.25,SO_SPOT_ST=.25;
 /* the sponsors: a brand gimmick renames the wrestler after the brand itself */
 const SO_BR=[{b:"Big Mama's Cornish Hens and Industrial Supplies"},
@@ -80,7 +82,7 @@ function soApply(w,k,o){o=o||{};const b='p',br=o.br||soBrand(w);const pay=Math.r
  w.soAt=AW();
  let t;
  if(k==='spot'){w.soSpot={b:br.b,at:AW()};t=`🎙️ ${w.name} will read an ad for ${br.b} in their next segment (+${money(pay)}).`}
- else{const wk=soWeeks(w,k);w.so={k,b:br.b,pay,at:AW(),end:AW()+wk-1,wk,pl:L};
+ else{const wk=soWeeks(w,k);w.so={k,b:br.b,pay,at:AW(),end:AW()+wk-1,wk,pl:L,cap:Math.round(w.pop*10)/10};
   if(k==='gim'){w.so.old=w.name;w.name=gimName(w,br);t=`🏷️ ${w.so.old} is now ${w.name} (+${money(pay)}).`}
   else t=`👕 ${w.name} wears ${br.b} on their gear for the next ${wk} shows (+${money(pay)}).`;
   if(!S.sold)S.sold={};S.sold[b]=(S.sold[b]||0)+1}
@@ -101,6 +103,14 @@ hookStep('endWeek','sellout.js',{before(ctx,notes){try{if(!inS())return;const n=
  Object.values(S.w).forEach(w=>{if(w.soSpot&&(w.last===S.week||w.own!=='p'))delete w.soSpot;const s=w.so;if(!s)return;
   if(w.own!=='p'){if(!ON()||!w.own)soEnd(w,'left',null);return}
   if(AW()>=s.end)soEnd(w,'done',n)})}catch(e){console.warn('sellout',e)}}});
+
+/* a running deal holds them back: no climbing past the cap, morale gains at SO_MOR_UP. Wraps the show and the week's end,
+   where popularity and morale move; registered after the deal-ending step so a deal that ends this week isn't held. */
+const soHold={before(ctx){ctx.h=[];try{ownList('p').forEach(w=>{if(w.so)ctx.h.push([w,w.pop,w.mor])})}catch(e){}},
+ after(ctx){(ctx.h||[]).forEach(([w,p,m])=>{if(!w.so||w.own!=='p')return;const cap=Math.max(w.so.cap!=null?w.so.cap:p,p);if(w.pop>cap)w.pop=cap;
+  if(w.mor>m)w.mor=Math.round((m+(w.mor-m)*SO_MOR_UP)*10)/10})}};
+hookStep('airPair','sellout.js: deal holds them back',soHold);
+hookStep('endWeek','sellout.js: deal holds them back',soHold);
 
 /* merch: a sponsored wrestler's popularity counts for less toward star power while the deal runs */
 hookStep('starPower','sellout.js',{around(prev,...args){const b=args[0];const ch=[];try{ownList(b).forEach(w=>{if(w.so&&SO[w.so.k].merch!=null){ch.push([w,w.pop]);w.pop=w.pop*SO[w.so.k].merch}})}catch(e){}
@@ -124,7 +134,7 @@ const fx1=v=>(Math.round(v*10)/10).toString();
 function soRows(w,id,m){const s=w.so;let body='';const M=m?',1':'';
  if(w.soSpot)body+=`<div class="pf-row"><span class="pf-l">🎙️ Ad to read · ${esc(w.soSpot.b)}</span><span class="pf-v warnt">−${fracTxt(SO_SPOT_ST)}★</span><div class="pf-s">Their next segment rates a little lower while they read it.</div></div>`;
  if(s){const left=soLeft(w);
-  body+=`<div class="pf-row"><span class="pf-l">${SO[s.k].i} ${SO[s.k].n} · ${soLogo(s.b)}${s.old?`<br><small>Real name: ${esc(s.old)}</small>`:''}</span><span class="pf-v">${left} show${left===1?'':'s'} left</span><div class="pf-s">Paid ${money(s.pay)}. Their merch counts for ${Math.round(SO[s.k].merch*100)}% while it runs.</div></div>`}
+  body+=`<div class="pf-row"><span class="pf-l">${SO[s.k].i} ${SO[s.k].n} · ${soLogo(s.b)}${s.old?`<br><small>Real name: ${esc(s.old)}</small>`:''}</span><span class="pf-v">${left} show${left===1?'':'s'} left</span><div class="pf-s">Paid ${money(s.pay)}. While it runs, their popularity can't climb past ${Math.round(s.cap!=null?s.cap:w.pop)}, morale recovers ${Math.round(SO_MOR_UP*100)}% as fast and their merch counts for ${Math.round(SO[s.k].merch*100)}%.</div></div>`}
  else{body+=Object.keys(SO).map(k=>{const why=soBlock(w,k);const pay=soPay(w,k);
    return `<div class="pf-row${why?' pf-lock':' tap'}"${why?'':` onclick="soAsk('${id}','${k}'${M})"`}><span class="pf-l">${SO[k].i} ${SO[k].n}</span><span class="pf-v ${why?'':'good'}">+${money(pay)}</span><div class="pf-s">${why?esc(why):`−${fx1(soPopLoss(w,k))} popularity · −${soMorLoss(w,k)} morale${k==='spot'?` · next segment −${fracTxt(SO_SPOT_ST)}★`:k==='gear'?` · ${SO_GEAR_SHOWS} shows`:k==='gim'?` · ${soWeeks(w,k)} weeks, new ring name`:''}`}</div></div>`}).join('')}
  return body}
@@ -145,6 +155,7 @@ function soAsk(id,k,m){const w=S.w[id];if(!w)return;const why=soBlock(w,k);if(wh
  let body;
  if(k==='spot')body=grp('Right now',now)+grp('Their next segment',[it('Reads the ad on air',`−${fracTxt(SO_SPOT_ST)}★`,'bad')]);
  else{const during=[k==='gim'?it(`Wrestles as ${soLogo(gimName(w,br))}`):it(`${soLogo(br)} on their gear`),
+   it('Popularity can\'t climb past',`${p1}`,'bad'),it('Morale recovers',`${Math.round(SO_MOR_UP*100)}% as fast`,'bad'),
    it('Their merch counts for',`${merch}%`,'bad')];
   body=grp('Right now',now)+grp(`For the next ${span}`,during)}
  openModal(`${m?stepH(3,`${SO[k].i} ${SO[k].n} for ${esc(w.name)}`):`<div class="h mhd">${SO[k].i} ${SO[k].n} for ${esc(w.name)}</div>`}${body}
