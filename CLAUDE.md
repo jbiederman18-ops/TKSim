@@ -1,7 +1,7 @@
 # TKSim — notes for Claude
 
 - Push updates straight to `main` (no pull requests).
-- Every release: bump `VERSION` in `sw.js` and `APP_VERSION` in `index.html` to match (e.g. `aegm-v131` / `v131`), and add any new file to `FILES` in `sw.js`. `python3 tools/check-boot.py` checks both (GitHub runs it on every push).
+- Every release: bump `VERSION` in `sw.js` and `APP_VERSION` in `index.html` to match (e.g. `aegm-v131` / `v131`), and add any new file to `FILES` in `sw.js`. `python3 tools/check-boot.py` checks both and boots the game on a phone, a desktop and the All Stars roster (GitHub runs it on every push).
 - Never commit screenshots or mockups to the repo root — check-boot fails on any root image nothing uses.
 
 ## Read the code cheaply (important — this repo is big)
@@ -120,9 +120,13 @@ v510 converted the old wrappers mechanically, so their label is the file name.
 | When | Run | Must say |
 |---|---|---|
 | Cleanup that shouldn't change play (moving code, hookStep conversions, dead code/CSS) | `python3 tools/check-same.py <older-commit>` (+ `tools/check-screens.py` for CSS or screen code) | "Same game ✓" / "Same screens ✓" |
-| Any change to ratings, fans, money, popularity, stamina, the card or Suggest the rest | `python3 tools/balance-sweep.py --compare <older-commit>` | compare with the docstring baselines |
+| Any change to ratings, fans, money, popularity, stamina, the card or Suggest the rest | `python3 tools/balance-sweep.py --compare <older-commit>` | compare with the newest docstring baseline |
 | League sync, leaguesync.js, or anything that redraws or opens a sheet on its own; a new per-GM object | `node tools/league/league-sim.cjs`, `GMS=4 SCEN=./audit.cjs` | a new per-GM object needs `remapKeys`, or `PRIV` *and* `liftPriv` |
-| Adding or changing an office-door situation, pitch or agent call | `python3 tools/check-choices.py` | no DOMINATED / FLAT / SAME answers |
+| The season end, the offseason redraft, or anything a new season resets | `SCEN=./season.cjs node tools/league/league-sim.cjs` (+ check-same, which plays 50 weeks) | "Season check passed ✓" |
+| Adding or changing an office-door situation, pitch or agent call | `python3 tools/check-choices.py` (`--pitches`, `--agents`, `--visitors` for the rest of the line) | no DOMINATED / FLAT / SAME answers beyond the docstring's known ones |
+| Adding or changing a network mandate (season.js `MANDS`) | `python3 tools/check-mandates.py` | no NEVER; any UNCERTAIN is a mandate that leans on luck |
+| Arcs (arcs.js) | `python3 tools/arc-sweep.py`, `AGED=1 python3 tools/arc-sweep.py` | no impossible / planGap lines |
+| The draft or the redraft | `python3 tools/draft-sweep.py` | compare with the docstring baseline |
 
 ## Keep the tutorial current (required for every gameplay change)
 The Rookie GM orientation lives in `tutorial.js`. When you change, add or remove a game system:

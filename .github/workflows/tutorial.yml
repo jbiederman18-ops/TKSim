@@ -2,7 +2,7 @@ name: Check the tutorial
 on:
   push:
     branches: [main]
-    paths: ['index.html', '*.js', '*.css', '*.png', '*.jpg', 'tools/check-tutorial.py', 'tools/check-camp.py', 'tools/check-boot.py']
+    paths: ['index.html', '*.js', '*.css', '*.png', '*.jpg', '*.jpeg', '*.gif', '*.webp', '*.svg', '*.webmanifest', 'fonts/**', 'sfx/**', 'tools/check-tutorial.py', 'tools/check-camp.py', 'tools/check-boot.py']
   workflow_dispatch:
 permissions:
   contents: read

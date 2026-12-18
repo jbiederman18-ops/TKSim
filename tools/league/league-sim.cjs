@@ -7,6 +7,8 @@
 //   TUTON=1 DRAFT=manual SCEN=./opening.cjs — first-time GMs: the draft-day opening, THE COACH, the draft tour and week 1's tour on every device
 //   GMS=4 SCEN=./audit.cjs — every GM's data stays their own: the round trip to the league copy, no phone-only labels online, every phone agrees
 //   GMS=4 DESK=1 DRAFT=manual SCEN=./draft.cjs  — a 4-GM league on desktops: the draft at human pace
+//   SCEN=./season.cjs — the season's last week, then season 2 through the offseason redraft: every phone and the league copy agree on the rosters, and season 2 airs
+// A scenario also gets db: { get(path), write(path, fn) } to read or change the league copy on the fake server directly.
 // Env: LAT/JIT network latency + jitter per hop in ms (default 150/250), WEEKS, V=1 prints warnings.
 //      TUTON=1 first-time GMs (the opening and the Coach's tours play), ALERTS=1 the browser offers turn alerts (the prompt after joining),
 //      AS=1 an All Stars league
@@ -108,7 +110,7 @@ const st = pg => pg.evaluate(() => S ? { ph: S.phase, wk: S.week, rev: S.online 
   for (let i = 0; i < 40; i++) { await sleep(500); const s = await Promise.all(Object.values(P).map(st)); if (s.every(x => x.ph === 'season')) break }
   }
   for (const k in P) log(k, JSON.stringify(await st(P[k])));
-  require(path.resolve(__dirname, process.env.SCEN || './league.cjs'))({ P, st, log, sleep, pages, stats, WEEKS }).then(async () => {
+  require(path.resolve(__dirname, process.env.SCEN || './league.cjs'))({ P, st, log, sleep, pages, stats, WEEKS, db: { get: p => docs.has(p) ? clone(docs.get(p).data) : null, write } }).then(async () => {
     for (const k in pages) { const p = pages[k]; log(k, 'renders', await p.pg.evaluate(() => window.__R), 'snaps', stats.snaps[k], 'errs', p.errs.length) }
     log('server', JSON.stringify({ writes: stats.writes, commits: stats.commits, stale: stats.stale }));
     await b.close(); srv.close(); process.exit(0) }).catch(async e => { console.error(e); await b.close(); process.exit(1) });
