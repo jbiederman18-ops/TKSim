@@ -1,4 +1,4 @@
-/* Tony Khan Simulator — this season's cards (v836).
+/* Tony Khan Simulator — this season's cards (v838).
    Every show that airs is kept, trimmed, in S.showLog (key season*100+week): each matchup's cards with every segment's
    line, stars and headline note, the ratings, fans and the night's winner. Only the current season is kept.
    A row on Home's calendar card (always there in season) opens the list; each week folds open to its full card.
