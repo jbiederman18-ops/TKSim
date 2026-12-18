@@ -25,21 +25,17 @@ const SO={spot:{n:'Promo spot',i:'🎙️',pay:.5,pop:1,mor:4},
  gear:{n:'Sponsored gear',i:'👕',pay:3,pop:3,mor:10,merch:.6},
  gim:{n:'Brand gimmick',i:'🏷️',pay:6,pop:8,mor:20,merch:.25}};
 const SO_STAR=80,SO_STARK=.025,SO_HEEL=.85,SO_GEAR_SHOWS=4,SO_GIM_MIN=12,SO_BACK=.4,SO_MELT=35,SO_DOOR=1.25,SO_SPOT_ST=.25;
-/* fictional sponsors: a brand gimmick renames the wrestler after the brand itself */
-const SO_BR=[{b:'Turbo Cola'},
- {b:'MegaMart'},
- {b:'CrunchKing Cereal'},
- {b:'Vroom Auto Insurance'},
- {b:'SnoozeCo Mattresses'},
- {b:'BurgerBarn'},
- {b:'GlowPhone'},
- {b:'Kwik Loans'},
- {b:"Big Mama's Cornish Hens and Industrial Supplies"},
+/* the sponsors: a brand gimmick renames the wrestler after the brand itself */
+const SO_BR=[{b:"Big Mama's Cornish Hens and Industrial Supplies"},
  {b:'Stoolebarre Powder Emporium'},
  {b:"Sally's Germ Palace"},
  {b:"Oh No! It's Cereal!"},
  {b:'Buy My Car! I Am Tired of My Car!'},
- {b:"Peeping Perry's Nudist Colony"}];
+ {b:"Peeping Perry's Nudist Colony"},
+ {b:'JoshChat'},
+ {b:'Dyson'},
+ {b:'The Big Bang Theory, on TBS'},
+ {b:"Denny's Discount Firefighters"}];
 window.SO=SO;window.SO_BR=SO_BR;
 
 const inS=()=>S&&S.phase==='season';

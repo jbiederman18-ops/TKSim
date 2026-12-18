@@ -113,7 +113,7 @@ function mandChase(card,show){const c=cfg();const md=S.mand&&S.mand.ai;if(!c||!c
  else if(md.k==='rookie'&&!ms.some(s=>s.d.sides.flat().some(i=>S.w[i].rookie))){const r=l.find(w=>w.rookie);const sl=free(card)[0];if(r&&sl){const keep=sl.d.sides.flat().find(i=>S.w[i].g===r.g)||sl.d.sides[0][0];redo(sl.d,[[r.id],[keep]])}}
  else if(md.k==='turn'&&md.due===S.week&&!ownList('ai').some(w=>w.turnW===AW())){const u=onCard(card);const w=ownList('ai').filter(w=>!w.inj&&w.pop<80&&!u.has(w.id)&&!isChamp(w.id)).sort((a,b)=>b.mic-a.mic)[0];
   const sl=card.find(sl=>sl&&sl.k==='promo'&&!sl.opt&&!(sl.d&&sl.d.b&&(S.aiProg||[]).some(p=>key(p.a,p.b)===key(sl.d.a,sl.d.b))));if(w&&sl){const q={type:'turn',a:w.id,b:null};runAutoPromo(q,'ai');sl.d=q}}}
-/* ---- v793: the rival's wrestlers pitch ideas too (Hard). The same three asks as yours, with your "Go for it" terms: a main
+/* ---- v795: the rival's wrestlers pitch ideas too (Hard). The same three asks as yours, with your "Go for it" terms: a main
    event within 2 weeks, a featured promo within 2 weeks, or a feud started hot. It says yes when the wrestler is healthy,
    no otherwise (morale, as yours). While a pitch is open, each show its wrestler works a match brings DELIVER_FANS, up to 3 a
    show, as yours do, for the pitch's whole term; kept, the wrestler gets your morale and popularity; broken, your morale hit and the locker room hears
