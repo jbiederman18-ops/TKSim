@@ -28,7 +28,10 @@ const SO_STAR=80,SO_STARK=.025,SO_HEEL=.85,SO_GEAR_SHOWS=4,SO_GIM_MIN=12,SO_BACK
 /* fictional sponsors and the mascot name each one gives a wrestler ({L}: the last word of their ring name) */
 const SO_BR=[{b:'Turbo Cola',g:'Turbo {L}'},{b:'MegaMart',g:'Mega {L}'},{b:'CrunchKing Cereal',g:'{L} the Cruncher'},
  {b:'Vroom Auto Insurance',g:'Vroom {L}'},{b:'SnoozeCo Mattresses',g:'{L} Snooze'},{b:'BurgerBarn',g:'Big Barn {L}'},
- {b:'GlowPhone',g:'{L} Glow'},{b:'Kwik Loans',g:'Kwik {L}'}];
+ {b:'GlowPhone',g:'{L} Glow'},{b:'Kwik Loans',g:'Kwik {L}'},
+ {b:"Big Mama's Cornish Hens and Industrial Supplies",g:'{L} the Hen'},{b:'Stoolebarre Powder Emporium',g:'Powdered {L}'},
+ {b:"Sally's Germ Palace",g:'Germy {L}'},{b:"Oh No! It's Cereal!",g:"Oh No! It's {L}!"},
+ {b:'Buy My Car! I Am Tired of My Car!',g:'Used Car {L}'},{b:"Peeping Perry's Nudist Colony",g:'Barely {L}'}];
 window.SO=SO;window.SO_BR=SO_BR;
 
 const inS=()=>S&&S.phase==='season';
