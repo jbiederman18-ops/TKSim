@@ -1423,8 +1423,8 @@ html.lk-hy .fdhome{padding:4px 12px 12px}html.lk-hy .fdhome .fdunl{border:0;back
 .mcr.nt .mcnote:has(.twnote,.mcsxs){display:block}
 .mcr.nt:not(.cur) .mcnote>:not(.twnote,.mcsxs){display:none!important}
 .mcr.nt:not(.cur) .mcnote{padding-bottom:6px}
-/* on a computer the playing segment's results open over the banner above; a finished segment keeps its lines in a slim strip under its own banner */
-@media (min-width:1100px){body:not(.tv) #srv:not(.srtv) .mcwrap:not(.fold) .mcr.nt:not(.cur) .mcnote{position:static;flex:none;max-height:none;overflow:visible;padding:3px 10px 5px;background:rgba(0,0,0,.4);box-shadow:none}
+/* on a computer a finished segment keeps its lines in a slim strip under its own banner */
+@media (min-width:1100px){body:not(.tv) #srv:not(.srtv) .mcwrap:not(.fold) .mcr.nt:not(.cur) .mcnote{padding:3px 10px 5px}
  body:not(.tv) #srv:not(.srtv) .mcwrap:not(.fold) .mcr.nt:not(.cur) .mcnote .twnote{font-size:11.5px;line-height:1.3}}
 /* sponsor names in their own lettering (sellout.js soLogo) */
 .solg-big{display:block;font-size:1.25em;line-height:1.15;margin-bottom:4px;color:var(--gold)}

@@ -353,10 +353,10 @@ const css4=`@media ${MQ}{
  ${RV} .mcfr{flex:1;height:auto;min-height:0;container-type:size;--fw:min(calc(100cqh * .82),34cqw)}
  ${RV} .mcr.me .mcfr{--fw:min(calc(100cqh * .85),26cqw)}
  ${RV} .mcfx{flex:none}
- /* what a segment did (its note, an arc step) opens over the next banner up, so its own banner keeps its size; the main event's opens downward */
- ${RV} .mcr.cur.nt:has(.mcnote){z-index:7}
- ${RV} .mcnote{position:absolute;left:0;right:0;bottom:100%;max-height:min(60vh,420px);overflow:auto;padding:10px 12px 10px;background:color-mix(in srgb,var(--mc-row2) 88%,#000);box-shadow:inset 0 2px 0 var(--mc-a)}
- ${RV} .mcr.me .mcnote{bottom:auto;top:100%;box-shadow:inset 0 -2px 0 var(--mc-a)}
+ /* what a segment did (its note, stat changes, an arc step) sits under its own wrestlers: the banner gives up room for it
+    (never below half its row) and a long one scrolls in its own space, so nothing covers another segment */
+ ${RV} .mcfr{flex:1 1 0;min-height:50%}
+ ${RV} .mcnote{position:static;flex:0 1 auto;min-height:0;overflow:auto;padding:4px 12px 6px}
  ${RV} .mcnm small{font-size:clamp(13px,12cqh,26px)}
  ${RV} .mcnm b,${RV} .mcnm b.l2,${RV} .mcnm b.l3{font-size:clamp(20px,24cqh,54px)}
  ${RV} .mcr.me .mcnm small{font-size:clamp(15px,11cqh,30px)}
