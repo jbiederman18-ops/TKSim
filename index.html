@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v814';
+const APP_VERSION='v815';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -128,7 +128,7 @@ const TRAITS={
  ringg:{n:'Ring General',i:'🧠',g:'tech',sb:{iron:2,twoof3:1},d:'Carries lesser workers: +3 chemistry against opponents 8+ points lower in-ring. Thrives in Iron Man matches.'},
  subs:{n:'Submission Specialist',i:'🦂',g:'tech',sb:{sub:4,iquit:3,twoof3:2,iron:2},d:'Ties people in knots. Thrives in Submission, "I Quit", 2 Out of 3 Falls and Iron Man matches.'},
  suplex:{n:'Suplex Machine',i:'🌀',g:'tech',sb:{twoof3:3,iron:2,lms:2,street:1},d:'Throws everyone around. Thrives in 2 Out of 3 Falls, Iron Man and Last Man Standing.'},
- monster:{n:'Monster',i:'👹',g:'beef',sb:{tables:3,lms:3,cage:2},d:'Dominant force. Electric chemistry against Underdogs (+4); two Monsters just bump into each other (−3). Thrives in Tables, Last Man Standing and cages.'},
+ monster:{n:'Monster',i:'👹',g:'beef',sb:{tables:3,lms:3,cage:2},d:'Dominant force. Electric chemistry against Underdogs (+4) and +2 against anyone 10+ points less popular; two Monsters just bump into each other (−3). Their squashes rate ¼★ higher. Thrives in Tables, Last Man Standing and cages.'},
  hard:{n:'Hard Hitter',i:'👊',g:'blood',sb:{street:3,lms:3,dog:3,texas:2,lights:2},d:'Every strike lands. Thrives in Street Fights, Last Man Standing, Dog Collar and Texas Death.'},
  bleed:{n:'Bleeder',i:'🩸',g:'blood',sb:{barbed:4,texas:3,bng:3,lights:3,dog:2,cage:2},d:'Wears the crimson mask. Thrives in deathmatches, Blood & Guts, Lights Out and cages.'},
  heatm:{n:'Heat Magnet',i:'🧲',g:'chaos',sb:{},d:'Feuds and rivalries heat up 30% faster.'},
@@ -1232,6 +1232,7 @@ function chemParts(a,b,nc){const p=grpParts(a,b,nc);/* v425: fan-group matchup +
  if((hasT(a,'monster')&&hasT(b,'under'))||(hasT(a,'under')&&hasT(b,'monster')))p.push({t:'Monster vs Underdog',v:4});
  if(hasT(a,'monster')&&hasT(b,'monster'))p.push({t:'Two Monsters',v:-3});
  [[a,b],[b,a]].forEach(([x,y])=>{if(hasT(x,'under')&&!hasT(y,'monster')&&y.pop-x.pop>=10)p.push({t:`${x.name.split(' ')[0]} the underdog`,v:2});
+  if(hasT(x,'monster')&&!hasT(y,'monster')&&!hasT(y,'under')&&x.pop-y.pop>=10)p.push({t:`${x.name.split(' ')[0]} the monster`,v:2});
   if(hasT(x,'ringg')&&x.ring-y.ring>=8)p.push({t:`${x.name.split(' ')[0]} carries it`,v:3});
   if(hasT(x,'story'))p.push({t:`${x.name.split(' ')[0]}'s storytelling`,v:1})});
  if(hasT(a,'dare')&&hasT(b,'dare'))p.push({t:'Daredevil spot-fest',v:2});

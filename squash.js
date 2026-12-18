@@ -28,6 +28,7 @@ function sqStars(m,preview){const W=S.w[m.sides[0][0]],L=S.w[m.sides[1][0]];if(!
  let u=1+(W.pop-40)/40+(W.ring-60)/80+(W.mom||0)*.05;
  if(sqBackfire(W,L))u-=.75;else if(L.own&&L.pop>=70&&L.al==='f')u-=.25;/* fans don't love watching a favorite flattened */
  if(sqMult(W.id)<1)u-=.25*(1-sqMult(W.id));/* the act gets old */
+ if(typeof hasT==='function'&&hasT(W,'monster'))u+=.25;/* a Monster flattening someone is what the crowd came for */
  if(!preview)u+=R(-.25,.25);return clamp(u,.5,SQ_CAP)}
 /* rateMatch hook: replace the score with the squash rating, keeping the rest of the result intact */
 function sqRate(m,res,ctx){const u=sqStars(m,ctx&&ctx.preview);const raw=STAR_BASE+u*STAR_PER;
