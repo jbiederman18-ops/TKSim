@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v825';
+const APP_VERSION='v826';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -1420,7 +1420,7 @@ function newCard(){if(typeof tpSync==='function')try{tpSync([])}catch(e){console
  /* v122: on 3-match TV, tournament matches go on first so promises can't crowd them into a forfeit */
  const placeTour=()=>tourDue('p',new Set([...used].filter(id=>!inShot.has(id))),[]).forEach(m=>{if(f>bk)return;const i=slots[bk--];c[i].d=m;m.sides.flat().forEach(id=>inTour.add(id))});
  if(!ppv)placeTour();
- duePromises().sort((x,y)=>(x.kind==='contract'||x.kind==='shot'?2:x.ppv?1:0)-(y.kind==='contract'||y.kind==='shot'?2:y.ppv?1:0)).forEach(pr=>{const A=S.w[pr.a],B=S.w[pr.b];if(!A||!B||A.own!=='p'||B.own!=='p'||f>bk||used.has(pr.a)||used.has(pr.b)||!pr.title&&(inTour.has(pr.a)||inTour.has(pr.b)))return;
+ duePromises().sort((x,y)=>(x.kind==='contract'||x.kind==='shot'?2:x.ppv?1:0)-(y.kind==='contract'||y.kind==='shot'?2:y.ppv?1:0)).forEach(pr=>{const A=S.w[pr.a],B=S.w[pr.b];if(!A||!B||A.own!=='p'||B.own!=='p'||A.inj||B.inj||f>bk||used.has(pr.a)||used.has(pr.b)||!pr.title&&(inTour.has(pr.a)||inTour.has(pr.b)))return;
   const m={type:'singles',stip:pr.stip||'std',sides:[[pr.a],[pr.b]],winner:0,title:''};const et=eligibleTitles(m).filter(t=>S.titles[t].kind==='singles'&&S.titles[t].holders.length);if(pr.title&&et.includes(pr.title))m.title=pr.title;else if(et.length)m.title=et[0];
   const i=(pr.kind==='contract'||pr.kind==='shot'||pr.ppv)?slots[bk--]:slots[f++];c[i].d=m;used.add(pr.a);used.add(pr.b);if(pr.title){inShot.add(pr.a);inShot.add(pr.b)}});
  /* tournament matches are locked onto the card: you decide who advances */
@@ -1428,9 +1428,13 @@ function newCard(){if(typeof tpSync==='function')try{tpSync([])}catch(e){console
  inTour.forEach(id=>used.add(id));
  if(S.week===FD_WEEK)xoSeeds('p',used).forEach(x=>{const sl=c.find(q=>q.k==='xo'&&!q.d);if(sl)sl.d=x});
  return {p:c,ai:null}}
+/* an earned title shot (or a contract's shot) the challenger or champion is too hurt to work moves to the first PPV after they're back:
+ hurt for k more weeks on show night means cleared for week S.week+k */
+function shotLater(pr,k){let w=S.week+Math.max(1,k);while(w<=SEASON&&!PPVS[w])w++;if(w>SEASON)return false;pr.week=w;pr.ppv=PPVS[w];return true}
 function settlePromises(out){duePromises().forEach(pr=>{const A=S.w[pr.a],B=S.w[pr.b];if(!A||!B)return;const what=pr.kind==='contract'?'contracted':'promised';
   const kept=S.card.p.some(sl=>sl.k==='match'&&sl.d&&validMatch(sl.d)&&inMatch(sl.d,pr.a,pr.b)&&(!pr.title||sl.d.title===pr.title)&&!sl.d.sides.flat().some(id=>S.w[id].inj));
   if(kept){if(pr.kind==='callout'){bumpHeat(pr.a,pr.b,6,out.notes,'promise kept')}deliverFans('p','promise',A,out.notes);out.notes.push(`✅ Promise kept: ${A.name} vs ${B.name} happened as ${what}.`)}
+  else if(pr.kind==='shot'&&(A.inj||B.inj)&&A.own==='p'&&B.own==='p'&&shotLater(pr,Math.max(A.inj||0,B.inj||0))){const n=`🩹 ${A.name} vs ${B.name}${pr.title&&S.titles[pr.title]?` for the ${S.titles[pr.title].n} title`:''} is postponed — ${(A.inj?A:B).name} is hurt. The earned shot moves to ${pr.ppv}.`;out.notes.push(n);news(n)}
   else if(A.inj||B.inj||A.own!=='p'||B.own!=='p'){out.notes.push(`📋 ${A.name} vs ${B.name} was called off — ${A.inj||B.inj?'injury':'roster change'}. Fans understand.`)}
   else{[A,B].forEach(w=>{morW(w,-(pr.kind==='contract'?12:6),`Broken promise: ${A.name} vs ${B.name}`);w.pop=clamp(w.pop-(pr.kind==='contract'?3:1.5),1,100)});ripple(A,'p');
    const n=`💔 Broken promise: fans were ${what} ${A.name} vs ${B.name}${pr.title&&S.titles[pr.title]?` for the ${S.titles[pr.title].n} title`:''} and didn't get it (backstage morale and popularity take the hit, not the ratings).`;out.notes.push(n);news(n)}});
