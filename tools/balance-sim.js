@@ -147,7 +147,10 @@ window.SIM = async function (opt) {
   for (let wk = 0; wk < opt.weeks; wk++) {
     try {
       if (S.phase === 'over') {
-        cur.end = snapshot(); seasons.push(cur); nextSeason(); closeModal(); startSeason(); continue;
+        cur.end = snapshot(); seasons.push(cur); nextSeason(); closeModal();
+        /* the offseason redraft (redraft.js): both sides swap with the game's own picker */
+        { let g = 0; while (S.phase === 'draft' && g++ < 400) { const b = onClock(); const c = draftChoice(b); if (!c) { finishDraft(); break } draftPick(c.id, b) } closeModal() }
+        startSeason(); continue;
       }
       // the office line
       if (S.crisis) { cur.crises++; try { const C = CRISES[S.crisis.k]; if (C) { const x = crisisCtx(); /* v499: only what the bank can pay for */ const l = typeof bgOptCost === 'function' ? C.ch.filter(o => { const c = bgOptCost(o, x); return !c || c <= S.money.p }) : C.ch; const L = l.length ? l : C.ch; L[Math.floor(Math.random() * L.length)].fx(x) } } catch (e) { errs.push('crisis ' + e.message) } S.crisis = null }
