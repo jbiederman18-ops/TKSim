@@ -25,20 +25,29 @@ const SO={spot:{n:'Promo spot',i:'🎙️',pay:.5,pop:1,mor:4},
  gear:{n:'Sponsored gear',i:'👕',pay:3,pop:3,mor:10,merch:.6},
  gim:{n:'Brand gimmick',i:'🏷️',pay:6,pop:8,mor:20,merch:.25}};
 const SO_STAR=80,SO_STARK=.025,SO_HEEL=.85,SO_GEAR_SHOWS=4,SO_GIM_MIN=12,SO_BACK=.4,SO_MELT=35,SO_DOOR=1.25,SO_SPOT_ST=.25;
-/* fictional sponsors and the mascot name each one gives a wrestler ({L}: the last word of their ring name) */
-const SO_BR=[{b:'Turbo Cola',g:'Turbo {L}'},{b:'MegaMart',g:'Mega {L}'},{b:'CrunchKing Cereal',g:'{L} the Cruncher'},
- {b:'Vroom Auto Insurance',g:'Vroom {L}'},{b:'SnoozeCo Mattresses',g:'{L} Snooze'},{b:'BurgerBarn',g:'Big Barn {L}'},
- {b:'GlowPhone',g:'{L} Glow'},{b:'Kwik Loans',g:'Kwik {L}'},
- {b:"Big Mama's Cornish Hens and Industrial Supplies",g:'{L} the Hen'},{b:'Stoolebarre Powder Emporium',g:'Powdered {L}'},
- {b:"Sally's Germ Palace",g:'Germy {L}'},{b:"Oh No! It's Cereal!",g:"Oh No! It's {L}!"},
- {b:'Buy My Car! I Am Tired of My Car!',g:'Used Car {L}'},{b:"Peeping Perry's Nudist Colony",g:'Barely {L}'}];
+/* fictional sponsors: a brand gimmick renames the wrestler after the brand itself */
+const SO_BR=[{b:'Turbo Cola'},
+ {b:'MegaMart'},
+ {b:'CrunchKing Cereal'},
+ {b:'Vroom Auto Insurance'},
+ {b:'SnoozeCo Mattresses'},
+ {b:'BurgerBarn'},
+ {b:'GlowPhone'},
+ {b:'Kwik Loans'},
+ {b:"Big Mama's Cornish Hens and Industrial Supplies"},
+ {b:'Stoolebarre Powder Emporium'},
+ {b:"Sally's Germ Palace"},
+ {b:"Oh No! It's Cereal!"},
+ {b:'Buy My Car! I Am Tired of My Car!'},
+ {b:"Peeping Perry's Nudist Colony"}];
 window.SO=SO;window.SO_BR=SO_BR;
 
 const inS=()=>S&&S.phase==='season';
 const brIx=(w,salt)=>{let h=0;const s=w.id+'|'+AW()+'|'+(salt||'');for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)%SO_BR.length};
 const soBrand=w=>SO_BR[brIx(w)];
-const lastW=n=>{const p=String(n).replace(/"[^"]*"/g,'').trim().split(/\s+/);return p[p.length-1]||n};
-const gimName=(w,br)=>br.g.replace('{L}',lastW(w.name));
+/* the gimmick's ring name is the brand's whole name; a second wrestler wearing the same brand at once gets II, III… */
+const gimName=(w,br)=>{const used=new Set(Object.values(S.w).filter(x=>x!==w&&x.so&&x.so.old).map(x=>x.name));let n=br.b,i=2;
+ while(used.has(n))n=`${br.b} ${['II','III','IV','V','VI'][i-2]||i}`,i++;return n};
 
 /* what a deal pays and costs */
 function soPay(w,k,b){const base=sellCash('spons',{},b||w.own||'p');const p=w.pop;
@@ -70,7 +79,7 @@ function soApply(w,k,o){o=o||{};const b='p',br=o.br||soBrand(w);const pay=Math.r
  let t;
  if(k==='spot'){w.soSpot={b:br.b,at:AW()};t=`🎙️ ${w.name} will read an ad for ${br.b} in their next segment (+${money(pay)}).`}
  else{const wk=soWeeks(w,k);w.so={k,b:br.b,pay,at:AW(),end:AW()+wk-1,wk,pl:L};
-  if(k==='gim'){w.so.old=w.name;w.name=gimName(w,br);t=`🏷️ ${w.so.old} is now ${w.name}, brought to you by ${br.b} (+${money(pay)}).`}
+  if(k==='gim'){w.so.old=w.name;w.name=gimName(w,br);t=`🏷️ ${w.so.old} is now ${w.name} (+${money(pay)}).`}
   else t=`👕 ${w.name} wears ${br.b} on their gear for the next ${wk} shows (+${money(pay)}).`;
   if(!S.sold)S.sold={};S.sold[b]=(S.sold[b]||0)+1}
  news(t);return {t,pay,L,M}}
@@ -129,7 +138,7 @@ window.soHtml=soHtml;
 const stepH=(n,t)=>`<div class="muted tiny" style="letter-spacing:.08em;text-transform:uppercase">Sell out a wrestler · step ${n} of 3</div><div class="h mhd">${t}</div>`;
 function soAsk(id,k,m){const w=S.w[id];if(!w)return;const why=soBlock(w,k);if(why){toast(why);return}const br=soBrand(w);const pay=soPay(w,k);
  const what=k==='spot'?`${esc(w.name)} reads a ${esc(br.b)} ad in their next segment, which rates ${fracTxt(SO_SPOT_ST)}★ lower.`:k==='gear'?`${esc(br.b)}'s logo goes on ${esc(w.name)}'s gear for the next ${SO_GEAR_SHOWS} shows. Their merch counts for ${Math.round(SO.gear.merch*100)}% meanwhile.`:
-  `${esc(w.name)} becomes <b>${esc(gimName(w,br))}</b>, ${esc(br.b)}'s mascot, for ${soWeeks(w,k)} weeks. Their merch counts for ${Math.round(SO.gim.merch*100)}% meanwhile. When it ends they get their name back and win back ${Math.round(SO_BACK*100)}% of the popularity it cost.`;
+  `${esc(w.name)} becomes <b>${esc(gimName(w,br))}</b>, the brand's walking mascot, for ${soWeeks(w,k)} weeks. Their merch counts for ${Math.round(SO.gim.merch*100)}% meanwhile. When it ends they get their name back and win back ${Math.round(SO_BACK*100)}% of the popularity it cost.`;
  openModal(`${m?stepH(3,`${SO[k].i} ${SO[k].n} for ${esc(w.name)}`):`<div class="h mhd">${SO[k].i} ${SO[k].n}</div>`}<p class="scene">${what}</p>
   <div class="pf-row"><span class="pf-l">${esc(br.b)} pays now</span><span class="pf-v good">+${money(pay)}</span></div>
   <div class="pf-row"><span class="pf-l">Popularity</span><span class="pf-v bad">−${fx1(soPopLoss(w,k))}</span></div>
