@@ -99,7 +99,7 @@ const TUT_STEPS=[
 {id:'d.div',track:'draft',since:123,sys:['divisions','titles','alignment'],sel:()=>[...document.querySelectorAll('main .chips')].find(e=>/women/i.test(e.textContent)),t:'Fill your divisions',
  b:()=>`Your show has a <b>world, midcard and tag title</b> for the men and for the women, and only wrestlers in a division fight for its belts. Every show needs something for the women's division too. Draft enough women and tag partners to fill both, or enjoy booking a title with nobody to chase it, dumbass.<br><br>Mix <span class="face">faces</span> and <span class="heel">heels</span>. Face vs heel lifts a match and builds feuds fastest.`},
 {id:'d.pick',track:'draft',since:123,sys:['draft'],sel:'main .card.ttape [onclick^="pDraft"]',t:'Make your pick',
- b:()=>`<b>Make the pick</b> takes the best wrestler on the board. <b>Top picks for you</b> lists the best fits for the crowds and divisions you're short on. Want someone else? Tap their card and draft them from their profile.<br><br>A price marked ▲ is above your average budget per pick. 🚫 won't fit under your cap, so quit staring at it.<br><br>Too chickenshit to choose? <b>Auto-pick</b> takes the best fit for you, and <b>${tv('online',()=>ON()?'Auto-draft me':'Sim rest','Sim rest')}</b> finishes your draft. Get on the clock.`},
+ b:()=>`<b>Make the pick</b> takes the best wrestler on the board you can afford. <b>Top picks for you</b> lists the best fits for the crowds and divisions you're short on. Want someone else? Tap their card and draft them from their profile. Reach way down the board and I'll put the best one left next to your guy, so you see exactly what you're passing on.<br><br>A price marked ▲ is above your average budget per pick. 🚫 won't fit under your cap, so quit staring at it.<br><br>Too chickenshit to choose? <b>Auto-pick</b> takes the best fit for you, and <b>${tv('online',()=>ON()?'Auto-draft me':'Sim rest','Sim rest')}</b> finishes your draft. Get on the clock.`},
 
 /* ---- the first week: how you win and the office door. A stop with a `page` waits for the first time that tab is opened
    in a game ---- */
@@ -271,7 +271,7 @@ function tutAuto(){/* v238: a draft-tour offer left unanswered (say, on auto-dra
     Skip tour is still there, and finishing or skipping it marks it done on this device. Not in the WWE supplemental draft,
     and not for someone who has already started picking. */
  if(xrIntroDue())return xrIntro();
- if(S.phase==='draft'&&!(st.draft>0)&&S.draft&&!S.draft.supp&&!(typeof draftRoster==='function'&&draftRoster('p').length))return tutStart('draft');
+ if(S.phase==='draft'&&!(st.draft>0)&&S.draft&&!S.draft.supp&&!S.draft.rd&&!(typeof draftRoster==='function'&&draftRoster('p').length))return tutStart('draft');
  if(S.phase!=='season'||typeof tab==='undefined')return;
  /* every new game, once (remembered by the game's seed, so having taken it in another game doesn't count): the first two
     weeks of the first year */
@@ -302,7 +302,7 @@ function tutAuto(){/* v238: a draft-tour offer left unanswered (say, on auto-dra
    you're up. Not in the WWE supplemental draft, not once you've made a pick. */
 let XR_INTRO=false;
 function xrIntroSeen(){const l=tutStore().xri;return Array.isArray(l)&&l.includes(S.seed)}
-function xrIntroDue(){return !!(S&&S.phase==='draft'&&S.draft&&!S.draft.supp&&S.season===1
+function xrIntroDue(){return !!(S&&S.phase==='draft'&&S.draft&&!S.draft.supp&&!S.draft.rd&&S.season===1
  &&!(typeof draftRoster==='function'&&draftRoster('p').length)&&!xrIntroSeen())}
 function xrIntroLine(){const ss=tv('show names',()=>showNames(),{});
  const rk=ON()?tv('league seats',()=>localSeats().find(k=>k!=='p'),'ai'):'ai';
@@ -377,7 +377,7 @@ window.storyScene=function(o){if(XR_INTRO||typeof openModal!=='function'){if(o&&
 /* however the sheet closes (the button, swipe-down, back, tapping outside), the opening counts as played and the draft
    tour starts right away, even on a device that has seen it before */
 function xrIntroEnd(){if(!XR_INTRO)return;if(XR_INTRO.then){const then=XR_INTRO.then;XR_INTRO=false;const md=document.getElementById('modal');if(md)delete md.dataset.xri;if(then)try{then()}catch(e){}return}XR_INTRO=false;const md=document.getElementById('modal');if(md)delete md.dataset.xri;const l=tutStore().xri;const seen=Array.isArray(l)?l.slice(-30):[];if(S&&!seen.includes(S.seed))seen.push(S.seed);tutPut({xri:seen});
- if(S&&S.phase==='draft'&&S.draft&&!S.draft.supp&&!TUT){try{tutStart('draft')}catch(e){}}
+ if(S&&S.phase==='draft'&&S.draft&&!S.draft.supp&&!S.draft.rd&&!TUT){try{tutStart('draft')}catch(e){}}
  if(!TUT)setTimeout(()=>{try{tutAuto()}catch(e){}},250)}
 /* closing the sheet ends the scene (the closeModal hook); end it here only if that didn't, and never end a scene it started */
 window.xrIntroDone=function(){const X=XR_INTRO;if(X&&X.iv)clearInterval(X.iv);if(typeof closeModal==='function')closeModal();if(XR_INTRO===X)xrIntroEnd()};
@@ -400,7 +400,7 @@ function draftHold(){if(!S||S.phase!=='draft')return false;
  if(TUT||TUT_OFFER||XR_INTRO)return true;
  const m=document.getElementById('modal');if(m&&!m.classList.contains('hidden'))return true;
  if(xrIntroDue())return true;
- return !(tutStore().draft>0)&&!!S.draft&&!S.draft.supp&&!(typeof draftRoster==='function'&&draftRoster('p').length)}
+ return !(tutStore().draft>0)&&!!S.draft&&!S.draft.supp&&!S.draft.rd&&!(typeof draftRoster==='function'&&draftRoster('p').length)}
 window.draftHold=draftHold;
 
 /* v350: a tip counts as seen only if it was seen after its text last changed (its `since`), so a reworded tip comes up again once */
