@@ -39,7 +39,11 @@ const SO_BR=[{b:'Turbo Cola'},
  {b:"Sally's Germ Palace"},
  {b:"Oh No! It's Cereal!"},
  {b:'Buy My Car! I Am Tired of My Car!'},
- {b:"Peeping Perry's Nudist Colony"}];
+ {b:"Peeping Perry's Nudist Colony"},
+ {b:'JoshChat'},
+ {b:'Dyson'},
+ {b:'The Big Bang Theory, on TBS'},
+ {b:"Denny's Discount Firefighters"}];
 window.SO=SO;window.SO_BR=SO_BR;
 
 const inS=()=>S&&S.phase==='season';
