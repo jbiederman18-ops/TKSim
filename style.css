@@ -1437,3 +1437,17 @@ html.lk-hy .hco .cotools{display:grid;grid-template-columns:repeat(2,minmax(0,1f
 html.lk-hy .hco .cotools .otool{margin:0;padding:10px 12px;gap:10px}
 html.lk-hy .hco .cotools .ott span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.lk-hy .hco .cotools .otc{display:none}
+/* Home: the PPV's hype heads the season card (hype.js homeHype, v819) */
+html.lk-hy .seascal .hyhome{margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+html.lk-hy .seascal .hyhome>summary{display:block;list-style:none;cursor:pointer}
+html.lk-hy .seascal .hyhome>summary::-webkit-details-marker{display:none}
+html.lk-hy .seascal .hyk{display:block;font:800 11px 'BC',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+html.lk-hy .seascal .hyt{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:2px}
+html.lk-hy .seascal .hyn{font:900 italic 26px/1.05 'BC',sans-serif;text-transform:uppercase;color:#fff;min-width:0}
+html.lk-hy .seascal .hyt .tg{flex:none;margin:0}
+html.lk-hy .seascal .hym{display:block;height:10px;margin:10px 0 6px;background:#2a2b31}
+html.lk-hy .seascal .hym i{display:block;height:100%;background:var(--gold2)}
+html.lk-hy .seascal .hyf{display:flex;justify-content:space-between;gap:10px}
+html.lk-hy .seascal .hyw{color:var(--gold2);font-weight:700}html.lk-hy .seascal .hyw::after{content:' ▾'}
+html.lk-hy .seascal .hyhome[open] .hyw::after{content:' ▴'}
+html.lk-hy .seascal .hyd{margin-top:8px}

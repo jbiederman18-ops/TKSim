@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v818';
+const APP_VERSION='v819';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -1220,7 +1220,7 @@ function news(t){S.news.push({w:S.week,t});if(S.news.length>80)S.news.shift()}
    their own phone's Wire, never on the other GMs' phones. by follows the seat through remapKeys. */
 function newsP(t,b){S.news.push({w:S.week,t,by:b||'p'});if(S.news.length>80)S.news.shift()}
 /* the Wire is news: echoes of your own answers at the office door stay off it */
-/* v818: the Wire is league news: the free-agent market lives on Home's Your company card and the network's mandate on Book's Goals */
+/* v818: the Dirtsheet (the Wire until v819) is league news: the free-agent market lives on Home's Your company card and the network's mandate on Book's Goals */
 const WIRE_OWN=/^🎭 You told .* to stay the course\.$|^🤝 .* came to the office about |^🆕 Free agency:|^📺 New network mandate/,WIRE_HOME=8;
 function wireNews(){return (S.news||[]).filter(n=>(!n.by||n.by==='p'||!ON())&&!WIRE_OWN.test(n.t||''))}
 function inTeam(a,b){let v=0;for(const t of S.teams){if(t.m.includes(a)&&t.m.includes(b))v=Math.max(v,t.type==='team'?6:4)}return v}
@@ -3013,8 +3013,8 @@ function homeView(){const sh=curShow();const np=nextPPV();const gp=fanWar('p'),g
  <!--home-mid-->${typeof companyCard==='function'?companyCard():''}
  ${(S.promises||[]).length?`<div class="card"><div class="h small">Booked &amp; promised</div>${S.promises.slice().sort((a,b)=>a.week-b.week).map(pr=>S.w[pr.a]&&S.w[pr.b]?`<div class="row sb" style="margin:5px 0"><span class="frow">${face(S.w[pr.a])}${face(S.w[pr.b])}<span>${pr.kind==='contract'?'📜':pr.kind==='shot'?'🎟️':'🎯'} ${esc(S.w[pr.a].name)} vs ${esc(S.w[pr.b].name)}${pr.title&&S.titles[pr.title]?' · '+esc(S.titles[pr.title].n)+' title':''}${pr.stip&&pr.stip!=='std'?' · '+STIPS[pr.stip].n:''}</span></span><span class="muted tiny">${pr.week===S.week?'<b class="gold">This week</b>':pr.ppv?esc(pr.ppv):'Week '+pr.week}</span></div>`:'').join('')}</div>`:''}<div class="tiles">${tile("go('roster')",ICON.roster,'Roster',`${mine.length} signed · ${mine.filter(w=>w.inj).length} injured`,mine.length)}${tile("go('titles')",ICON.titles,'Titles',`You hold ${held} of ${Object.keys(S.titles).length}${typeof tpTileTxt==='function'?tpTileTxt():''}`,held)}${tile("go('office')",ICON.office,'Front Office',`Payroll room ${typeof payRoom==='function'?sgnMoney(payRoom('p')):''}/mo`,'$')}${S.last?'':tile("tutStart('season')",ICON.star,'How to Play','Take the 2-minute tour','?')}</div>
  ${typeof calStrip==='function'?calStrip(lastWk):''}${tourCard('p')}${typeof suppCard==='function'?suppCard():''}${rivalAdHtml()}
- <div class="card hwire"><div class="row sb"><div class="h small" style="margin:0">The Wire</div>${wireNews().length>WIRE_HOME?`<a href="#" class="tiny" style="color:var(--gold2)" onclick="openWire();return false">Show all ›</a>`:''}</div><div class="muted tiny" style="margin:2px 0 4px">News from around the league</div>${wireNews().slice(-WIRE_HOME).reverse().map(n=>`<div class="news"><span class="muted">W${n.w}</span> ${esc(n.t)}</div>`).join('')||'<div class="muted">Quiet so far. Signings, title changes, turns and a report on every show land here.</div>'}</div>`}
-function openWire(){openModal(`<div class="h mhd">The Wire</div>${wireNews().slice(-40).reverse().map(n=>`<div class="news"><span class="muted">W${n.w}</span> ${esc(n.t)}</div>`).join('')}<button class="btn ghost" onclick="closeModal()">Close</button>`)}
+ <div class="card hwire"><div class="row sb"><div class="h small" style="margin:0">The Dirtsheet</div>${wireNews().length>WIRE_HOME?`<a href="#" class="tiny" style="color:var(--gold2)" onclick="openWire();return false">Show all ›</a>`:''}</div><div class="muted tiny" style="margin:2px 0 4px">News from around the league</div>${wireNews().slice(-WIRE_HOME).reverse().map(n=>`<div class="news"><span class="muted">W${n.w}</span> ${esc(n.t)}</div>`).join('')||'<div class="muted">Quiet so far. Signings, title changes, turns and a report on every show land here.</div>'}</div>`}
+function openWire(){openModal(`<div class="h mhd">The Dirtsheet</div>${wireNews().slice(-40).reverse().map(n=>`<div class="news"><span class="muted">W${n.w}</span> ${esc(n.t)}</div>`).join('')}<button class="btn ghost" onclick="closeModal()">Close</button>`)}
 
 /* titles still waiting for their first champion */
 function inaugList(){return S&&S.titles?Object.values(S.titles).filter(t=>t.inaug&&!t.holders.length&&(!t.br||t.br==='p')):[]}

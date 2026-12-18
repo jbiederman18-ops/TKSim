@@ -9,7 +9,7 @@
    S.fs[pair].dir = {a,b: who did what to whom, i: FD_DIRS index (-1 = the GM's own words in t), r: the ending's key,
                      w: the week it was picked, rv: the week a show announced it, auto: picked by the rival}
    The first show that books either of them announces it: the sentence plays under that segment's banner in the reveal (fdEvHtml, read by
-   matchcard.js's mcNote) on every GM's screen, and it goes on the Wire. The offline rival (and pairs no GM owns) pick their
+   matchcard.js's mcNote) on every GM's screen, and it goes on the Dirtsheet. The offline rival (and pairs no GM owns) pick their
    own, always an ending match, and the rival books it on PPVs (autoBook step).
    Loaded after the main script. */
 'use strict';

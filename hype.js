@@ -53,10 +53,17 @@ window.hypeCard=card;
 function slim(){const P=np();if(!P||S.phase!=='season')return '';const v=hype('p');const [ic,wd]=word(v);const tonight=P.w===S.week;const full=card(false);
  const body=full.replace(/^<div class="card">[\s\S]*?<div class="muted tiny">/,'<div class="muted tiny">').replace(/<\/div>$/,'');
  return `<details class="card rfold hyps"><summary><b style="flex:none">${ic} ${tonight?'Tonight':esc(P.n)}</b><span class="hyl muted tiny" style="flex:none">Hype</span><span class="hyb" title="PPV hype ${v}/100: it sets ticket sales and brings extra fans on the night" role="img" aria-label="PPV hype ${v} of 100"><i data-hyv="${v}" style="width:${v}%"></i></span><span class="tg ${v>=60?'good':v<25?'bad':''}" style="flex:none">${wd}${tonight?'':` · ${P.w-S.week} wk${P.w-S.week>1?'s':''} to go`}</span></summary>${body}</details>`}
-/* v818: on Home the hype line sits inside the season calendar card, under the strip (it doesn't open the calendar) */
-if(typeof homeView==='function'){hookStep('homeView','hype.js',{around(h0,...args){const out=h0.apply(this,args);let k='';try{k=slim()}catch(e){}if(!k)return out;
- const c=out.indexOf('<div class="calstrip">'),e=c<0?-1:out.indexOf('</div>',c);
- if(e>=0)return out.slice(0,e+6)+k.replace('<details class="card rfold hyps">','<details class="rfold hyps hyin" onclick="event.stopPropagation()">')+out.slice(e+6);
+/* v819: on Home the PPV's hype heads the season card, above the calendar: the PPV's name, how it's selling, a full-width
+   meter, and what's driving it on tap (tapping it doesn't open the calendar) */
+function homeHype(){const P=np();if(!P||S.phase!=='season')return '';const v=hype('p');const [ic,wd]=word(v);const tonight=P.w===S.week,left=P.w-S.week;
+ const body=card(false).replace(/^<div class="card">[\s\S]*?<div class="muted tiny">[\s\S]*?<\/div>/,'').replace(/<\/div>$/,'');
+ return `<details class="hyhome" onclick="event.stopPropagation()"><summary><span class="hyk">${tonight?'Tonight':`Road to · ${left} wk${left>1?'s':''}`}</span>
+  <span class="hyt"><b class="hyn">${ic} ${esc(P.n)}</b><span class="tg ${v>=60?'good':v<25?'bad':''}">${wd} · ${sell(v)}% sold</span></span>
+  <span class="hym" title="PPV hype ${v}/100: it sets ticket sales and brings extra fans on the night" role="img" aria-label="PPV hype ${v} of 100"><i style="width:${v}%"></i></span>
+  <span class="hyf muted tiny"><span>Hype ${v}/100</span><span class="hyw">What's driving it</span></span></summary>${body.trim()?`<div class="hyd">${body}</div>`:''}</details>`}
+if(typeof homeView==='function'){hookStep('homeView','hype.js',{around(h0,...args){const out=h0.apply(this,args);let k='';try{k=homeHype()}catch(e){console.warn('home hype',e)}if(!k)return out;
+ const c=out.indexOf('<div class="card seascal"'),e=c<0?-1:out.indexOf('>',c);
+ if(e>=0)return out.slice(0,e+1)+k+out.slice(e+1);
  const m=out.indexOf('<!--home-mid-->');return m<0?out+k:out.slice(0,m)+k+out.slice(m)}})}
 if(typeof bookView==='function'){hookStep('bookView','hype.js',{around(b0,...args){const out=b0.apply(this,args);let k='';try{k=slim()}catch(e){}if(!k)return out;/* right under the show poster: before the card holding this week's goal, or the running order */const nb=out.indexOf('Now booking');const g=nb<0?-1:out.indexOf('<div class="card',nb);const i=g;return i<0?k+out:out.slice(0,i)+k+out.slice(i)}})}
 })();

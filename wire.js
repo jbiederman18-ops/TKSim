@@ -1,7 +1,9 @@
-/* Tony Khan Simulator — the Wire's show reports (v818).
-   The Wire on Home reads like a dirtsheet: signings, releases, walkouts, injuries, turns and title changes already land in
+/* Tony Khan Simulator — the Dirtsheet's show reports (v818; the Wire until v819).
+   The Dirtsheet on Home is league news: signings, releases, walkouts, injuries, turns and title changes already land in
    S.news, and after every week each show gets a report of its own: how the night went, who headlined and the match of the
-   night. Head-to-head games only (a league's GMs each see their own reveal). Loaded after the main script. */
+   night. In a league (v819) airPair runs once per pairing inside asPair, where S.gm, S.rival and showNames() are that
+   pairing's two GMs, so every GM's show gets its report on the device that airs the week; a seat on a bye has no show.
+   Loaded after the main script. */
 'use strict';
 (function(){
 const MAIN_RE=/ def\. | vs\.? |draw/i;
@@ -14,7 +16,7 @@ function report(bl,show,r){const segs=(bl&&bl.segs||[]).filter(s=>s&&s.txt&&s.st
  if(main)t+=` ${main.txt} headlined (${st(main.stars)}).`;
  if(best&&best.stars>=3.75&&(!main||best.stars>main.stars))t+=` ${MAIN_RE.test(best.txt)?'Match':'Segment'} of the night: ${best.txt}${best.sub&&!MAIN_RE.test(best.txt)?` (${best.sub.split(' · ')[0]})`:''}, ${st(best.stars)}.`;
  return t}
-hookStep('airPair','wire.js: show reports',{before(ctx){ctx.wk=S.week;ctx.sh=curShow()},after(ctx,L){try{if(ON()||!L||!L.blocks||!L.ratings)return;
+hookStep('airPair','wire.js: show reports',{before(ctx){ctx.wk=S.week;ctx.sh=curShow()},after(ctx,L){try{if(!L||!L.blocks||!L.ratings)return;
  const sh=ctx.sh||{},nm=showNames();
  ['p','ai'].forEach(b=>{const bl=L.blocks.find(x=>x.brand===b);const show=sh.ppv?`${b==='p'?S.gm:S.rival}'s ${sh.name}`:(b==='p'?sh.mine||nm.p:sh.theirs||nm.ai);
   const t=report(bl,show,L.ratings[b]);if(t){S.news.push({w:ctx.wk,t});if(S.news.length>80)S.news.shift()}})}catch(e){console.warn('wire report',e)}}});
