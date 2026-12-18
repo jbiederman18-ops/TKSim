@@ -185,7 +185,7 @@ function trAnswer(i){const w=trVisit();if(!w)return null;const t=trOptions(w,w.t
 window.trAnswer=trAnswer;
 window.trPick=function(i){if(typeof mpLocked==='function'&&mpLocked())return;const w0=trVisit();const pics=w0&&window.picRow?picRow(w0.id):'';const t=trAnswer(i);if(!t)return closeModal();try{save()}catch(e){}try{render()}catch(e){}
  const left=typeof inboxList==='function'?inboxList().length:0;const on=typeof inboxCur==='function'&&inboxCur();
- openModal(`<div class="h mhd">✨ New edge</div>${pics}<div class="outcome ok">${esc(t)}</div>
+ openModal(`<div class="h mhd">New edge</div>${pics}<div class="outcome ok">${esc(t)}</div>
  <button class="btn" onclick="closeModal()">${on?(left?`Call in the next one (${left} waiting) ▸`:'Line\'s clear — back to work ▸'):'Back to work'}</button>`)};
 
 /* ---- a coach opens the next slot early ---- */
@@ -196,7 +196,7 @@ window.trCoach=function(id){if(typeof mpLocked==='function'&&mpLocked())return;c
  openModal(`<div class="h mhd mt">🎓 A specialist coach for ${esc(w.name)}</div><p class="muted">${money(c)} for a week with a specialist. Pick what they work on.</p>${trChoiceBtns(w,'trCoachPick')}<button class="btn ghost" onclick="showW('${id}')">Not now</button>`);window.__trCo=id};
 window.trCoachPick=function(i){const w=S.w[window.__trCo];if(!trCoachOk(w))return closeModal();const t=trOptions(w,w.tr.length+1)[i];if(!t)return closeModal();
  S.money.p-=trCoachCost();w.trCo=1;trAdd(w,t);mor(w,4);news(`🎓 ${w.name} adds ${TRAITS[t].i} ${TRAITS[t].n} after a week with a specialist.`);save();render();
- openModal(`<div class="h mhd">🎓 New edge</div><div class="outcome ok">${esc(w.name)} comes back with ${TRAITS[t].i} ${TRAITS[t].n}.</div><button class="btn" onclick="closeModal()">Back to work</button>`)};
+ openModal(`<div class="h mhd">New edge</div><div class="outcome ok">${esc(w.name)} comes back with ${TRAITS[t].i} ${TRAITS[t].n}.</div><button class="btn" onclick="closeModal()">Back to work</button>`)};
 
 /* ---- profile: the three slots ---- */
 function trSlotsHtml(w){const l=(w.tr||[]).filter(t=>TRAITS[t]);const rows=l.map(t=>`<div class="pf-row pf-tr"><span class="pf-l">${TRAITS[t].i} <b>${TRAITS[t].n}</b></span><div class="pf-s">${esc(trDesc(t,w))}</div></div>`);

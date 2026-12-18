@@ -529,7 +529,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;-webkit-user-select:none
 .bbo{flex:none;width:28px;text-align:right;font:900 italic 20px 'BC','Barlow Condensed',sans-serif}
 .bbm{flex:none;min-width:46px;text-align:right;font-size:12px;font-weight:700;color:inherit;white-space:nowrap}.bbm.bad{color:var(--bad)}
 .pickin{position:sticky;bottom:max(10px,env(safe-area-inset-bottom));z-index:4;display:flex;align-items:stretch;min-height:38px;margin:14px 0 0;background:var(--st1);color:var(--text)}
-.pickin.flat{position:static;box-shadow:none;margin-bottom:18px}/* v372: under the tape, so it never covers Make the pick */
+
 .pickin .pt{flex:none;display:flex;align-items:center;padding:0 18px 0 12px;font:900 italic 17px 'BC','Barlow Condensed',sans-serif;text-transform:uppercase}
 .pickin .pl{display:flex;align-items:center;padding:4px 10px;font-size:13px;font-weight:700;line-height:1.25}
 /* ===== Base: screens across the app ===== */
@@ -885,7 +885,7 @@ html.lk-hy .hudc em{font-style:inherit;font-weight:800}
 html.lk-hy .hudc em.hlead.up{color:var(--good)}html.lk-hy .hudc em.hlead.dn{color:var(--bad)}html.lk-hy .hudc em.hlead.ev{color:var(--mut)}
 html.lk-hy header.top .hud .hudc em.hnet{color:var(--ink);font-size:.9em}
 html.lk-hy header.top .hud .hudc em.hnet i.hl{margin-left:0}
-html.lk-hy .crrow .mini{flex:none}
+
 html.lk-hy main.t-book>.row.bkacts{margin:6px 0 10px!important}
 html.lk-hy .tlrow .trc{display:flex;align-items:center;gap:8px;margin:6px 0 2px}html.lk-hy .tlrow .trp b small{display:block;margin-top:1px;font:700 9px/1 'BC',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
 html.lk-hy .gsw{background:var(--s2);box-shadow:none;color:var(--text)}
@@ -1112,6 +1112,7 @@ html.lk-hy .choice{background:#1a1a1e;clip-path:var(--cut);padding-left:16px;gri
 html.lk-hy .choice:active{background:#232328}
 html.lk-hy .choice .key{transform:none;width:36px;height:32px;background:var(--gold);color:var(--ink);clip-path:var(--slant)}
 html.lk-hy .choice .key span{transform:none}
+html.lk-hy .choice.solo{grid-template-columns:1fr}html.lk-hy .choice.solo .key{display:none}
 html.lk-hy .sbody .choice.picked{background:#2e2812;box-shadow:none;border:0}
 html.lk-hy .sbody .choice.picked::after{background:var(--gold);clip-path:var(--sl)}
 html.lk-hy .ppick{border:0;background:#2a2412;clip-path:var(--cut);padding-left:16px}

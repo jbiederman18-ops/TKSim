@@ -71,7 +71,7 @@ window.CHALS=CHALS;
 
 /* ---------------- starting one ---------------- */
 window.openChallenges=function(){const rec=store();
- openModal(`<div class="h mhd">🎯 Challenge scenarios</div><p class="muted" style="margin-top:0">A solo season with one goal and a deadline. Win or lose, the save keeps going as a normal game afterward.</p>
+ openModal(`<div class="h mhd">Challenge scenarios</div><p class="muted" style="margin-top:0">A solo season with one goal and a deadline. Win or lose, the save keeps going as a normal game afterward.</p>
  ${CHALS.map(c=>{const r=rec[c.id];return `<div class="card"><div class="row sb"><b>${c.i} ${esc(c.t)}</b>${r&&r.won?`<span class="tg good">✅ Beaten · wk ${r.wk}</span>`:r?'<span class="tg">Tried</span>':''}</div>
   <p class="muted" style="margin:6px 0">${esc(c.d)}</p><div><b class="gold">Goal:</b> ${c.goal}</div><div class="muted tiny" style="margin-top:4px">${DIFFS[c.diff][0]} · deadline week ${c.by}${c.by===ALLIN_WEEK?' (All In)':c.by===SEASON?` (${PPVS[SEASON]})`:''}</div>
   <button class="btn" style="margin-top:10px" onclick="chalStart('${c.id}')">Start</button></div>`}).join('')}
@@ -106,7 +106,7 @@ if(typeof leave==='function'){hookStep('leave','challenges.js',{before(ctx,w,msg
 /* ---------------- Make a Star: choose the project ---------------- */
 window.chalPick=function(){const c=C();if(!c)return;let l=mineL().filter(w=>w.pop<=50&&!w.inj);if(!l.length)l=mineL().slice().sort((a,b)=>a.pop-b.pop).slice(0,3);
  l.sort((a,b)=>a.pop-b.pop||b.ring-a.ring);
- openModal(`<div class="h mhd">⭐ Choose your project</div><p class="muted" style="margin-top:0">Get them to 75 popularity by All In.</p>
+ openModal(`<div class="h mhd">Choose your project</div><p class="muted" style="margin-top:0">Get them to 75 popularity by All In.</p>
  ${l.map(w=>`<div class="prow">${face(w)}<div class="wl"><div class="wn">${esc(w.name)}</div><div class="muted tiny">Popularity ${Math.round(w.pop)} · Ring ${Math.round(w.ring)} · Mic ${Math.round(w.mic)} · ${fgWord(w)}</div></div><button class="mini" onclick="chalPicked('${w.id}')">Pick</button></div>`).join('')}
  <button class="btn ghost" onclick="closeModal()">Later</button>`)};
 window.chalPicked=function(id){const c=C(),w=S.w[id];if(!c||!w)return;c.a=id;c.p0=Math.round(w.pop);delete c.need;news(`⭐ ${S.gm} has made ${w.name} their personal project. The goal: 75 popularity by All In.`);save();closeModal();render()};

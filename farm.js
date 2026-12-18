@@ -175,7 +175,7 @@ window.farmRelease=function(id){const f=F('p'),w=f.r[id];if(!w)return;if(!confir
 window.farmExc=function(id,k){const f=F('p'),w=f.r[id];if(!w||!EXC[k])return;if(w.exc)return;if(w.done)return toast(`${w.name} has already been on excursion.`);
  w.exc={k,until:AW()+EXC_WK};if(f.feat===id)f.feat=null;news(`✈️ ${w.name} is off on a ${EXC_WK}-week excursion to ${EXC[k].n}.`);save();closeModal();render()};
 window.farmExcPick=function(id){const w=F('p').r[id];if(!w)return;
- openModal(`<div class="h mhd">✈️ Excursion</div><p class="muted" style="margin-top:0">${esc(w.name)} leaves for ${EXC_WK} weeks and comes back better, with a fresh look. Once per career.</p>
+ openModal(`<div class="h mhd">Excursion</div><p class="muted" style="margin-top:0">${esc(w.name)} leaves for ${EXC_WK} weeks and comes back better, with a fresh look. Once per career.</p>
  ${Object.entries(EXC).map(([k,x])=>`<div class="card"><b>${x.f} ${x.n}</b><div class="muted" style="margin:4px 0 8px">${x.d}</div><button class="btn" onclick="farmExc('${id}','${k}')">Send to ${x.n}</button></div>`).join('')}
  <button class="btn ghost" onclick="closeModal()">Not yet</button>`)};
 
@@ -218,7 +218,7 @@ function farmCard(w){const f=F('p');const ft=f.feat===w.id;const X=w.exc&&EXC[w.
   <div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap">${X?'':`<button class="mini" onclick="callUp('${w.id}')">📣 Call up</button>`}${X||w.inj?'':`<button class="mini" onclick="farmFeature('${w.id}')">${ft?'Unfeature':'⭐ Feature'}</button>`}${X||w.done?'':`<button class="mini" onclick="farmExcPick('${w.id}')">✈️ Excursion</button>`}${w.con<=8?`<button class="mini" onclick="farmExtend('${w.id}')">✍️ Extend ${money(fsal(w)*4)}</button>`:''}<button class="mini" onclick="farmRelease('${w.id}')">Release</button></div></div>`}
 function farmView(){const l=farmL('p').sort((a,b)=>b.ring-a.ring);const pay=l.reduce((x,w)=>x+(w.fsal||fsal(w)),0);
  const cand=ownList('p').filter(downOk);
- return `${pageHead('Ring of Honor','ROH',`<b>${money(pay)}</b><small>ROH payroll / wk</small>`,{sub:`${l.length}/${FARM_MAX} wrestlers · develop on ROH TV every week`})}${chips('rf',[['mine','Mine'],['rival','Rival'],['fa','Free agents'],['roh','🏟️ ROH'],['all','All']],rf)}
+ return `${pageHead('Ring of Honor','ROH',`<b>${money(pay*MO)}</b><small>ROH payroll / mo</small>`,{sub:`${l.length}/${FARM_MAX} wrestlers · develop on ROH TV every week`})}${chips('rf',[['mine','Mine'],['rival','Rival'],['fa','Free agents'],['roh','🏟️ ROH'],['all','All']],rf)}
  <div class="card mt"><div class="muted">Room for ${FARM_MAX}, growing weekly on ROH TV without using AEW spots. <b>⭐ Feature</b> to grow faster (popularity up to ${ROH_POP_CAP}) · <b>✈️ Excursion</b> for a bigger jump.</div>
  <button class="btn sec" style="margin-top:10px" onclick="rf='fa';SREG_SET('roh')">🔎 Scout new talent</button></div>
  ${l.length?l.map(farmCard).join(''):'<p class="muted center">Nobody on ROH yet. Sign prospects to ROH from Scouting, or send a rookie down.</p>'}

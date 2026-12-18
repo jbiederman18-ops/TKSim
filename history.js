@@ -75,7 +75,7 @@ function hofTab(){const l=(S.hof2||[]).slice().reverse();const me=typeof canonKe
  ${(S.retired||[]).length?`<div class="card"><div class="h small">🎖️ Retired</div>${S.retired.slice().reverse().map(r=>`<div class="row sb tiny" style="margin:3px 0"><span>${esc(r.n)}</span><span class="muted">Season ${r.s}</span></div>`).join('')}</div>`:''}`}
 window.openHistory=function(t){if(t)HT=t;if(!S||!S.w)return;
  const tabs=[['titles','🏆 Titles'],['records','📊 Records'],['awards','🎖️ Awards'],['hof','🏛️ Hall of Fame']];
- openModal(`<div class="h mhd">📖 History book</div><div class="chips">${tabs.map(([k,n])=>`<button class="chip ${HT===k?'on':''}" onclick="openHistory('${k}')">${n}</button>`).join('')}</div><div class="mt">${HT==='titles'?titlesTab():HT==='records'?recordsTab():HT==='awards'?awardsTab():hofTab()}</div>
+ openModal(`<div class="h mhd">History book</div><div class="chips">${tabs.map(([k,n])=>`<button class="chip ${HT===k?'on':''}" onclick="openHistory('${k}')">${n}</button>`).join('')}</div><div class="mt">${HT==='titles'?titlesTab():HT==='records'?recordsTab():HT==='awards'?awardsTab():hofTab()}</div>
  <button class="btn ghost" onclick="closeModal()">Close</button>`,true)};
 window.HT_SET=k=>{HT=k};
 

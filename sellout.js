@@ -174,7 +174,7 @@ function soMenu(){if(!inS())return;const wb=soWeekBlock(),br=soWeekBrand();const
   const why=!w.so&&w.soSpot?'🎙️ Ad to read':'';
   return wcard(w,{why,info:w.so?`Signed · ${soLeft(w)} show${soLeft(w)===1?'':'s'} left`:best?`up to +${money(best)}`:'No deal fits',on:`soPick('${w.id}')`})}).join('');
  openModal(`${stepH(1,`<span class="solg-big">${soLogo(br)}</span>offered to sponsor a wrestler`)}
-  ${wb?`<div class="pf-note warnt" style="margin:8px 0">🚫 ${esc(wb)}. You can still look.</div>`:''}<div class="cgrid mt">${cards}</div><button class="btn ghost mt" onclick="closeModal()">Back to booking</button>`)}
+  ${wb?`<div class="pf-note warnt" style="margin:8px 0">🚫 ${esc(wb)}. You can still look.</div>`:''}<div class="cgrid mt">${cards}</div><button class="btn ghost mt" onclick="closeModal()">Close</button>`)}
 /* step 2: which deal */
 function soPick(id){const w=S.w[id];if(!w||w.own!=='p')return soMenu();const br=soWeekBrand();
  openModal(`${stepH(2,`Which deal for ${esc(w.name)}?`)}${w.so?'':`<div class="solg-sub">${soLogo(br)}</div>`}<div class="pf-sec" style="margin-top:8px">${soRows(w,id,1)}</div>

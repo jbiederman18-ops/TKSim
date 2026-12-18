@@ -851,9 +851,9 @@ window.dkFlip=d=>{if(!FL||FI<0)return;const j=FI+d;if(j<0||j>=FL.length)return;F
 document.addEventListener('keydown',e=>{if((e.key!=='ArrowLeft'&&e.key!=='ArrowRight')||typing(e.target)||!desk()||!modalOpen()||!document.querySelector('#modal .dkflip'))return;e.preventDefault();dkFlip(e.key==='ArrowLeft'?-1:1)});
 
 /* 5. hover info — the browser's own tooltip, so it only ever shows for a mouse, after a pause */
-/* v737: the top bar spells it out: fans "188K behind" / "279K ahead" the rival, and what's left for this show with a typical month's change in red or green */
+/* v737: the top bar spells it out: fans "+6K this week" (the arrow is the change since last week, as on phones), and what's left for this show with a typical month's change in red or green */
 function hudWords(){if(!desk())return;const h=document.querySelector('header.top .hud');if(!h)return;
- const ld=h.querySelector('em.hlead');if(ld&&!ld.dataset.dkw){const t=ld.textContent.trim(),n=t.replace(/^[▲▼]\s*/,'');if(/^[▲▼]/.test(t))ld.textContent=`${n} ${t[0]==='▲'?'ahead':'behind'}`;ld.dataset.dkw=1}
+ const ld=h.querySelector('em.hlead');if(ld&&!ld.dataset.dkw){const t=ld.textContent.trim(),n=t.replace(/^[▲▼]\s*/,'');if(/^[▲▼]/.test(t))ld.textContent=`${t[0]==='▲'?'+':'−'}${n} this week`;ld.dataset.dkw=1}
  const c=[...h.querySelectorAll('.hudc')].find(x=>x.querySelector('em.hnet'));if(c&&!c.dataset.dkw){c.dataset.dkw=1;c.classList.add('dkbank');
   const e=c.querySelector('em.hnet');const t=e.textContent.trim();e.classList.toggle('dkneg',/^[−-]/.test(t));e.classList.toggle('dkpos',/^\+/.test(t));e.title='Left over in a typical month'}}
 function tips(root){if(!desk()||!S||!S.w)return;(root||document).querySelectorAll('.tkc[data-tcw]:not([data-dkt])').forEach(c=>{const w=S.w[c.dataset.tcw];if(!w)return;c.setAttribute('data-dkt','');

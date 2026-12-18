@@ -1309,7 +1309,7 @@ window.arcHoldPick=function(id,k){if(typeof mpLocked==='function'&&mpLocked())re
  else if(k==='wait'){if(a.held)a.held.later=AW()}
  save();try{render()}catch(e){}
  const msg={hold:'The story waits for them.',resume:'The story is back on.',drop:'The story is over, and the unfinished part of the price is back in the bank.',keep:'The deadline stands.',wait:'It stays on hold for now.'}[k];
- openModal(`<div class="h mhd">📖 ${esc(aD(a).n)}</div>${aCards(a)}<div class="outcome ok">${esc(msg)}</div><button class="btn" onclick="closeModal()">Done</button>`)};
+ openModal(`<div class="h mhd">${esc(aD(a).n)}</div>${aCards(a)}<div class="outcome ok">${esc(msg)}</div><button class="btn" onclick="closeModal()">Done</button>`)};
 /* the office line: a new absence to decide on, or a held arc ready to come back to an open slot */
 window.arcDeskList=function(){if(!S||S.phase!=='season')return [];const out=arcList().filter(a=>arcBlocked(a)&&!(a.blk&&a.blk.keep)).map(a=>({k:'ahold',id:a.a}));
  if(aRunN()<ARC_SLOTS)arcReadyList().filter(a=>a.held.later!==AW()).forEach(a=>out.push({k:'aback',id:a.a}));return out};
@@ -1393,7 +1393,7 @@ if(typeof liveNext==='function'){hookStep('liveNext','arcs.js',{around(next,...a
    const options=a&&a.k==='gauntlet'&&a.sl==='father'&&!a.father?arcFatherChoices(a):[];
    if(options.length){
     arcPendingFather={it,a};const name=esc(aW(a.a).name);
-    return openModal(`<div class="h mhd">🧬 ${name}: the envelope</div><p class="muted">The title match is in the books. An envelope comes down to ringside with the name of ${name}'s true father. Who's in it?</p>
+    return openModal(`<div class="h mhd">${name}: the envelope</div><p class="muted">The title match is in the books. An envelope comes down to ringside with the name of ${name}'s true father. Who's in it?</p>
     ${options.map((id,i)=>arcDecisionBtn(`arcFatherChoose('${id}')`,aW(id).name,'Reveal as the father',i)).join('')}`,true);
    }
   }
@@ -1559,8 +1559,8 @@ function arcOpen(id){const A=aW(id);if(!A)return;const a=arcOf(id);
  const why=arcCanStart(id);const full=aFull();if(why&&!full){toast(why);return}
  const o=arcOffer(id);const rd='';
  const back=`<button class="btn sec" onclick="${tab==='arcs'?'closeModal()':`showW('${id}')`}">Not now</button>`;
- if(!o.length)return openModal(`<div class="h mhd">📖 ${esc(A.name)}</div><p class="muted">No story fits ${esc(A.name)} right now. New arcs come after the next PPV.</p>${rd}${back}`);
- openModal(`<div class="h mhd">📖 ${esc(A.name)}'s arcs</div><p class="muted adsc">${aStar(A)?'Superstar stories: a bigger payoff and popularity.':`Stories that fit who ${aPr(A,'they')} is.`} Assign one, book every stop, land the payoff. New arcs come after the next PPV.</p>
+ if(!o.length)return openModal(`<div class="h mhd">${esc(A.name)}</div><p class="muted">No story fits ${esc(A.name)} right now. New arcs come after the next PPV.</p>${rd}${back}`);
+ openModal(`<div class="h mhd">${esc(A.name)}'s arcs</div><p class="muted adsc">${aStar(A)?'Superstar stories: a bigger payoff and popularity.':`Stories that fit who ${aPr(A,'they')} is.`} Assign one, book every stop, land the payoff. New arcs come after the next PPV.</p>
  ${o.map(x=>{const D=aDK(x.k,null,arcStoryPick(x.k,id,null,x.b));const c=aCost(x.k,id,x);const n=aStopN(D,id,x);const fit=arcFitKnown(A)&&arcFitOf(A)===x.k;
   return `<button class="arct" onclick="arcCast('${id}','${x.k}')">${aKick(D,x.k,null,`${ARC_LANES[aStar(A)?'star':D.lane]} · ${money(c)}`)}<div class="ahd sm">${esc(aHeadOf(id,x.k,x))}</div>${arcTrack(n,0,'build')}<div class="anx"><span>${n} stop${n>1?'s':''}, then the payoff${fit?' · <b class="gold">✨ Made for this</b>':''}</span><b>›</b></div></button>`}).join('')}
  ${rd}${back}`)}
@@ -1586,14 +1586,14 @@ function arcActHtml(a){const D=aD(a);const A=aW(a.a);const pay=a.stage==='pay';c
  <div class="abody">${aKick(D,a.k,a.v,`${ARC_LANES[a.star?'star':D.lane]}`)}<div class="ahd sm">${esc(arcHead(a)||D.d)}</div>${arcTrack(a.need,a.have,a.stage)}
  <div class="anx"><span>${pay?'★ Payoff':`Stop ${a.have+1} of ${a.need}`}: ${esc(arcNow(a).replace(/^Payoff: /,'').replace(/Next: /,''))}</span></div><div class="aleft2 ${a.end-AW()<1?'bad':''}">${arcLeft(a).replace(/<[^>]+>/g,'')}</div></div></button>`}
 window.arcsView=function(){const l=arcList().filter(a=>aMine(a.a)&&!a.done);const ph=arcPhase();
- const head=typeof pageHead==='function'?pageHead('Storylines','Arcs',`<b>${l.length}/${ARC_SLOTS}</b><small>Running</small>`,{sub:`Stories lean ${ph.b>=2?'big and season-defining':ph.s>=2.5?'small, fresh starts':'mid-sized'} right now: ${esc(ph.t)}`}):'';
+ const head=typeof pageHead==='function'?pageHead('Storylines','Arcs',`<b>${l.length}/${ARC_SLOTS}</b><small>Running</small>`,{sub:`${esc(ph.t.charAt(0).toUpperCase()+ph.t.slice(1))}: ${ph.b>=2?'big, season-defining stories':ph.s>=2.5?'small stories':'mid-sized stories'} fit best`}):'';
  if(S.phase!=='season')return head+`<div class="card"><div class="muted">Arcs start once the season is under way.</div></div>`;
  const open=ARC_SLOTS-l.length;
  const busy=id=>arcList().concat(arcHeld()).some(a=>!a.done&&(a.a===id||a.b===id||a.c===id));
  const ready=ownList('p').filter(w=>!w.retd&&!busy(w.id)&&(!arcCanStart(w.id)||aFull())).map(w=>({w,o:arcOffer(w.id)})).filter(x=>x.o.length).sort((x,y)=>y.w.pop-x.w.pop);
  /* with nothing running, the tab opens on Potential (until you pick a view yourself) */
  const v=ARC_TABV?(ARC_TABV==='pot'?'pot':'act'):(!l.length&&open>0&&ready.length?'pot':'act');
- const why=l.length?'':`<div class="card arcwhy"><b>Arcs build wrestlers up.</b> <span class="muted">Book a few stops on TV, then the payoff: popularity, fans and a lasting change (a turn, a trait, a new team). ${open} slot${open>1?'s':''} open.</span></div>`;
+ const why=l.length?'':`<div class="card arcwhy"><b>Arcs build wrestlers up.</b> <span class="muted">Book a few stops on TV, then the payoff: popularity, fans and a lasting change (a turn, a trait, a new team).</span></div>`;
  const seg=`<div class="aseg"><button class="${v==='act'?'on':''}" onclick="arcTabV('act')">Active <b>${l.length}/${ARC_SLOTS}</b></button><button class="${v==='pot'?'on':''}" onclick="arcTabV('pot')">Potential <b>${ready.length}</b></button></div>`;
  const news_=(S.arcNews||[]).filter(n=>AW()-n.w<=1);
  let body;

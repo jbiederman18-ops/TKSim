@@ -82,7 +82,7 @@ window.tsBestowOpen=function(){const a=document.getElementById('tsAsk'),n=docume
 window.tsBestowBack=function(){const a=document.getElementById('tsAsk'),n=document.getElementById('tsNm');if(!a||!n)return;a.hidden=false;n.hidden=true};
 window.tsIdea=function(el){const i=document.getElementById('tsName');if(!i||!el)return;i.value=el.textContent;i.focus()};
 function done(s,txt,ok){try{save()}catch(e){}try{render()}catch(e){}const pics=typeof picRow==='function'?picRow(...s.ids):'';
- openModal(`<div class="h mhd">🤝 ${esc(ok?'A new team':names(s.ids))}</div>${pics}<div class="outcome ${ok?'ok':''}">${esc(txt)}</div>${btnNext()}`)}
+ openModal(`<div class="h mhd">${esc(ok?'A new team':names(s.ids))}</div>${pics}<div class="outcome ${ok?'ok':''}">${esc(txt)}</div>${btnNext()}`)}
 window.tsBestow=function(){if(typeof mpLocked==='function'&&mpLocked())return;const s=tsVisit();if(!s)return closeModal();const i=document.getElementById('tsName');
  const n=String(i&&i.value||'').replace(/\s+/g,' ').trim().slice(0,30);if(!n){if(i)i.focus();return toast('Type the name you\'re bestowing on them.')}
  if((S.teams||[]).some(t=>t.n.toLowerCase()===n.toLowerCase()))return toast(`There's already a team called ${n}.`);

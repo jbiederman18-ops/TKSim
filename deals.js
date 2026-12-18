@@ -119,7 +119,7 @@ function ccNegHtml(gate,only){const c=S.card.p||[];const l=[];c.forEach((sl,i)=>
   const ids=m.sides.flat().length>=3&&typeof pinOf==='function'?[pinOf(m)].filter(Boolean):m.sides.flatMap((s,j)=>j===m.winner?[]:s);
   ids.map(id=>S.w[id]).filter(w=>w&&w.own==='p'&&ccOn(w)&&!w.inj&&(!only||w.id===only)).forEach(w=>l.push(ccRow(i,m,w,gate)))});
  const open=ccIssues(c).length;
- return `<div class="h mhd">🎬 Creative control</div>${l.join('')||'<div class="muted">Nobody with creative control is booked to lose.</div>'}
+ return `<div class="h mhd">Creative control</div>${l.join('')||'<div class="muted">Nobody with creative control is booked to lose.</div>'}
  ${gate?(open?`<button class="btn" onclick="closeModal();go('book')">Change the card</button><button class="btn sec" onclick="GL_OK=true;closeModal();goLive()">Go live anyway</button>`:`<button class="btn" onclick="GL_OK=true;closeModal();goLive()">Go live ▸</button><button class="btn sec" onclick="closeModal()">Back</button>`):`<button class="btn" onclick="closeModal();render()">Done</button>`}`}
 function ccTalk(i,id){openModal(ccNegHtml(false,id))}
 function ccTry(i,id,k,gate){if(mpLocked&&mpLocked())return;const sl=S.card.p[i];const m=sl&&sl.d;const w=S.w[id];if(!m||!w||ccWhy(m,w,k))return;
@@ -194,7 +194,7 @@ function renderDeal(){if(!DL)return;const w=S.w[DL.id];if(!w)return closeModal()
  const o=dlOffer(),u=dealU(w,o,'p'),[cls,word]=dealWord(u);const W=dealWants(w);const mine=myBid(DL.id),ofr=offerOf(DL.id);
  const others=ofr?Object.keys(ofr.by||{}).filter(k=>k!=='p'):[];const due=ofr?wkOf(ofr.due):dealDue();
  const lg=ON()?`<p class="muted tiny">Sealed bid — other GMs get one counter, and ${esc(w.name)} picks when week ${due} airs.${others.length?` <b class="gold">${others.length} other offer${others.length>1?'s are':' is'} in.</b>`:''}</p>`:`<p class="muted tiny">Sealed bid: ${esc(S.rival)} may make an offer too. ${esc(w.name)} picks the best package — money isn't everything.</p>`;
- openModal(`<div class="h mhd">📝 Offer to ${esc(w.name)}</div><div class="muted">POP ${Math.round(w.pop)} · asking ${money(signCost(w))} up front and ${moSal(mkt(w))}</div>
+ openModal(`<div class="h mhd">Offer to ${esc(w.name)}</div><div class="muted">POP ${Math.round(w.pop)} · asking ${money(signCost(w))} up front and ${moSal(mkt(w))}</div>
  <div class="tags" style="margin:8px 0">${dealHints(w).map(h=>`<span class="tg">${h}</span>`).join(' ')}</div>
  <div class="h small mt">Signing bonus</div>${dlChips(DL_BONUS,DL.bi,'bi',signCost(w),'')}
  <div class="h small mt">Salary</div>${dlChips(DL_SAL,DL.si,'si',mkt(w),'/mo')}
@@ -259,7 +259,7 @@ function negLenient(w){return .06+(w.mor-55)/250+dealShow('p')+(w.con>4?.03:0)-(
 function negU(w,o,ask){const W=dealWants(w);return 1+(dealRaw(o,ask.bonus,ask.sal)-1)*W.money-.5*dealPerkU(w,ask.perks.filter(k=>!o.perks.includes(k)))}
 function negWord(w,o,ask){if(o.bonus>=ask.bonus&&o.sal>=ask.sal&&ask.perks.every(k=>o.perks.includes(k)))return ['good','They\'ll sign'];const g=negU(w,o,ask)-(1-negLenient(w));if(negRisk(w,o,ask))return ['bad',g>=-.3?'Could insult them':'Insulting — likely walks away'];if(g>=0)return ['good','They should take this'];if((w.neg&&w.neg.r||1)>=3)return ['bad','Final round — they\'ll walk'];return g>=-.12?['warnt','Might counter']:g>=-.3?['warnt','They\'ll push back']:['bad','Likely walks away']}
 function renderNeg(){const w=S.w[DL.id];const ask=DL.ask;const o=dlOffer();const [cls,word]=negWord(w,o,ask);const r=w.neg?w.neg.r:1;
- openModal(`<div class="h mhd">✍️ Re-signing ${esc(w.name)}</div><div class="muted">${Math.max(0,w.con)} week${w.con===1?'':'s'} left · morale ${Math.round(w.mor)}${w.trust?` · ${w.trust} broken promise${w.trust>1?'s':''}`:''}${r>1?` · round ${r} of 3`:''}</div>
+ openModal(`<div class="h mhd">Re-signing ${esc(w.name)}</div><div class="muted">${Math.max(0,w.con)} week${w.con===1?'':'s'} left · morale ${Math.round(w.mor)}${w.trust?` · ${w.trust} broken promise${w.trust>1?'s':''}`:''}${r>1?` · round ${r} of 3`:''}</div>
  <div class="card"><div class="h small">${r>1?'Their counter':'Their demands'}</div><div>💰 ${money(ask.bonus)} to sign · ${moSal(ask.sal)} for ${conTerm(w,'p',w.con)} weeks</div>${ask.perks.map(k=>`<div>${PERKS[k].i} ${PERKS[k].n}</div>`).join('')||'<div class="muted tiny">No special demands.</div>'}</div>
  <div class="h small mt">Signing bonus</div>${dlChips(NG_BONUS,DL.bi,'bi',ask.bonus,'',negRefused()?null:NG_TOP)}
  <div class="h small mt">Salary</div>${dlChips(NG_SAL,DL.si,'si',ask.sal,'/mo',negRefused()?null:NG_TOP)}${negRefused()?`<div class="muted tiny" style="margin-top:6px">Refusing a demand? Offer more than they asked to make up for it.</div>`:''}
@@ -273,7 +273,7 @@ function negSend(){if(!DL||mpLocked())return;const w=S.w[DL.id];const ask=DL.ask
  const insulted=!all&&Math.random()<negRisk(w,o,ask);
  if(all||(u>=need&&!insulted)){S.money.p-=o.bonus;w.sal=o.sal;w.con=Math.max(0,w.con)+conTerm(w,'p',w.con);morW(w,all?12:6,'Re-signed');delete w.neg;dealTerms(w,o.perks);
   news(`✍️ ${w.name} re-signed with ${S.gm}.`);save();render();
-  return openModal(`<div class="h mhd">🤝 Deal done</div><p><b>${esc(w.name)}</b> is signed through ${w.con} more weeks at ${moSal(w.sal)}.</p>${o.perks.length?`<p class="muted tiny">In the contract: ${o.perks.map(k=>PERKS[k].i+' '+PERKS[k].n).join(', ')}. You'll see what's owed on the Book screen.</p>`:''}<button class="btn" onclick="closeModal()">OK</button>`)}
+  return openModal(`<div class="h mhd">Deal done</div><p><b>${esc(w.name)}</b> is signed through ${w.con} more weeks at ${moSal(w.sal)}.</p>${o.perks.length?`<p class="muted tiny">In the contract: ${o.perks.map(k=>PERKS[k].i+' '+PERKS[k].n).join(', ')}. You'll see what's owed on the Book screen.</p>`:''}<button class="btn" onclick="closeModal()">OK</button>`)}
  if(!insulted&&u>=need-.3&&r<3){/* they meet you partway: split the money and dig in on the demand they care about most */
   const W=dealWants(w);const dropped=ask.perks.filter(k=>!o.perks.includes(k)).sort((a,b)=>W[b]-W[a]);const keep=dropped.filter((k,j)=>W[k]>=1.15&&(j===0||k==='cc')).slice(0,2);
   const extra=dropped.length>keep.length?1.1:1;
@@ -282,7 +282,7 @@ function negSend(){if(!DL||mpLocked())return;const w=S.w[DL.id];const ask=DL.ask
   DL={id:w.id,mode:'neg',bi:2,si:2,ask:nx,perks:new Set(nx.perks)};renderDeal();
   return toast(`${w.name} came back with a counter${keep.length?` — they won't budge on ${PERKS[keep[0]].n.toLowerCase()}`:''}.`)}
  w.neg={no:AW()+2};morW(w,-(insulted?10:6),insulted?'Insulted by your contract offer':'Contract talks fell through');save();render();
- openModal(`<div class="h mhd">🚪 ${esc(w.name)} walks away</div><p>${insulted?'They took that offer as an insult. ':'They\'re not taking that. '}${w.con<=2?"Their contract is almost up — if nothing changes, they'll test free agency.":'You can try again in two weeks, but they won\'t come cheaper.'}</p><p class="muted tiny">Morale −${insulted?10:6}.</p><button class="btn" onclick="closeModal()">OK</button>`)}
+ openModal(`<div class="h mhd">${esc(w.name)} walks away</div><p>${insulted?'They took that offer as an insult. ':'They\'re not taking that. '}${w.con<=2?"Their contract is almost up — if nothing changes, they'll test free agency.":'You can try again in two weeks, but they won\'t come cheaper.'}</p><p class="muted tiny">Morale −${insulted?10:6}.</p><button class="btn" onclick="closeModal()">OK</button>`)}
 
 /* ---------- briefing section ---------- */
 function dealBrief(){const sec=[];const nm=w=>`<a href="#" onclick="closeModal();showW('${w.id}');return false">${esc(w.name)}</a>`;

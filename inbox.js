@@ -77,7 +77,7 @@ function inboxList(){if(!allowed())return [];const out=[];
 window.inboxList=inboxList;
 function qAv(id,on){if(id===NET_WHO)return `<span class="ibx-a ${on?'on':''}">${nexFace(3)}</span>`;const w=S.w[id];if(w)return `<span class="ibx-a ${on?'on':''}">${face(w)}</span>`;const t=/^[A-Za-z]/.test(String(id))?String(id).split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase():id;return `<span class="ibx-a x ${on?'on':''}">${esc(t||'?')}</span>`}
 function head(n,left){let l=[];try{l=inboxList()}catch(e){}const q=l.map((x,i)=>qAv(whoOf(x),i===0)).join('');
- return `<div class="ibx-k"><span class="live-tag" style="background:var(--gold);color:#111">🚪 YOUR OFFICE</span>${left>1?`${left} waiting outside`:'Last one in line'} · ${n} of ${n+left-1}</div>${q?`<div class="ibx-q">${q}</div>`:''}`}
+ return `<div class="ibx-k"><span class="live-tag" style="background:var(--gold);color:#111">🚪 YOUR OFFICE</span>${left>1?`${n} of ${n+left-1} · ${left-1} more waiting`:n>1?'Last one in line':''}</div>${q?`<div class="ibx-q">${q}</div>`:''}`}
 function voiceH(sp,line,ex,mood){const w=S.w[sp];const av=sp===NET_WHO?`<span class="scav">${nexFace(ex,mood)}</span>`:w?`<span class="scav">${face(w)}</span>`:`<span class="scav x">${esc(String(sp).replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).map(x=>x[0]).join('').slice(0,2).toUpperCase()||'?')}</span>`;
  return `<div class="scs">${av}<div class="scq"><b class="${w?(w.al==='h'?'heel':'face'):''}">${esc(w?w.name:sp===NET_WHO?NEX_NAMES[((ex|0)%NEX_N+NEX_N)%NEX_N]+' from the network':sp)}</b><q>${esc(line)}</q></div></div>`}
 function deskPage(x,pos,left){const [ic,nm]=KIND[x.k]||[x.s.i,x.s.t];const v=voiceFor(x.k,x.row);
@@ -106,7 +106,7 @@ window.agentAnswer=function(id,k){if(typeof mpLocked==='function'&&mpLocked())re
  if(k==='sign'){save();resign(id);return}
  if(k==='go'){const a=AW();if(!S.conAck||S.conAck.wk!==a)S.conAck={wk:a,ids:[]};if(!S.conAck.ids.includes(id))S.conAck.ids.push(id)}
  save();try{render()}catch(e){}const left=inboxList().length;
- openModal(`<div class="h mhd">✍️ ${esc(w.name)}</div>${picRow(w.id)}<div class="outcome">${esc(k==='go'?`The agent nods. After tonight, ${w.name} is a free agent — anyone can bid, you included.`:`"Next week, then. Don't make us wait longer than that."`)}</div>
+ openModal(`<div class="h mhd">${esc(w.name)}</div>${picRow(w.id)}<div class="outcome">${esc(k==='go'?`The agent nods. After tonight, ${w.name} is a free agent — anyone can bid, you included.`:`"Next week, then. Don't make us wait longer than that."`)}</div>
  <button class="btn" onclick="closeModal()">${ON_?(left?`Call in the next one (${left} waiting) ▸`:'Line\'s clear — back to work ▸'):'Back to work'}</button>`)};
 /* ---- v356: the network's executive. Your viewership bonus (tvBonus: the network's share of your audience growing past
    what the TV deal was signed for) builds up every week, and the week after each PPV the network's executive comes to the
@@ -236,7 +236,7 @@ function openFg(){const f=fgVisit();if(!f)return closeModal();const {v,F,A}=f;co
  :`<button class="choice" onclick="fgPick(0)"><span class="key"><span>A</span></span><div>🍽️ "Dinner's on me, bring ${esc(firstName(A))}" · −${esc(money(15))}</div><div class="muted tiny">A little more goodwill for both.</div></button>
  <button class="choice" onclick="fgPick(1)"><span class="key"><span>B</span></span><div>🙂 "Glad to hear it"</div><div class="muted tiny">Free.</div></button>`}`)}
 window.fgPick=function(i){if(typeof mpLocked==='function'&&mpLocked())return;const f0=fgVisit();const pics=f0?picRow(f0.F.id,f0.A.id):'';const t=fgAnswer(i);if(!t)return closeModal();try{render()}catch(e){}const left=inboxList().length;
- openModal(`<div class="h mhd">🤝 Backstage</div>${pics}<div class="outcome ok">${esc(t)}</div>
+ openModal(`<div class="h mhd">Backstage</div>${pics}<div class="outcome ok">${esc(t)}</div>
  <button class="btn" onclick="closeModal()">${ON_?(left?`Call in the next one (${left} waiting) ▸`:'Line\'s clear — back to work ▸'):'Back to work'}</button>`)};
 /* ---- v364: a friendship ends, and they come tell you. If you knew they were friends, you offer condolences; if you
    didn't, well: "Wait, you were friends?" */
@@ -246,7 +246,7 @@ function openFgd(){const f=fgDrift();if(!f)return closeModal();const {v,A,Y}=f,y
  openModal(`<div class="h mhd mt">💔 ${esc(A.name)} is looking ${v.hot?'heated':'wistful'}</div><div class="scene brief ibx">${voiceH(A.id,line)}</div>
  <button class="choice" onclick="fgdPick()"><span class="key"><span>A</span></span><div>${v.known?`😔 "I'm sorry to hear that. I know you two were close."`:`🤨 "Wait, you were friends?"`}</div></button>`)}
 window.fgdPick=function(){if(typeof mpLocked==='function'&&mpLocked())return;const f0=fgDrift();const pics=f0?picRow(f0.A.id,f0.Y.id):'';const t=fgDriftAnswer();if(!t)return closeModal();try{render()}catch(e){}const left=inboxList().length;
- openModal(`<div class="h mhd">💔 Backstage</div>${pics}<div class="outcome ok">${esc(t)}</div>
+ openModal(`<div class="h mhd">Backstage</div>${pics}<div class="outcome ok">${esc(t)}</div>
  <button class="btn" onclick="closeModal()">${ON_?(left?`Call in the next one (${left} waiting) ▸`:'Line\'s clear — back to work ▸'):'Back to work'}</button>`)};
 /* ---- v322: requests. The briefing has wrestlers asking for things in their own words — a title shot they're owed, a
    contract clause, a win they were promised for doing the job, a feud that needs its ending — but they only ever said it
@@ -427,3 +427,5 @@ window.inboxStrip=function(){let n=0;try{n=inboxList().length}catch(e){}if(!n)re
 #modal .ibx-q{display:flex;align-items:center;gap:6px;margin:6px 0 10px;flex-wrap:wrap}#modal .ibx-a{width:34px;height:34px;overflow:hidden;opacity:.5;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--line);font-weight:800;font-size:13px}#modal .ibx-a.on{opacity:1;width:42px;height:42px;outline:2px solid var(--gold)}#modal .ibx-a img,#modal .ibx-a .face{width:100%;height:100%;object-fit:cover}.nexav.m-party{background-image:url(netexecs-party.webp)}.nexav.m-happy{background-image:url(netexecs-happy.webp)}.nexav.m-down{background-image:url(netexecs-down.webp)}#modal .nexboard.m-party{background-image:url(netboard-party.webp)}#modal .nexboard.m-happy{background-image:url(netboard-happy.webp)}#modal .nexboard.m-down{background-image:url(netboard-down.webp)}.nexav{display:block;width:100%;height:100%;background:#111 url(netexecs.webp) 0 0/800% 100% no-repeat}#modal .nexboard{width:min(100%,560px);aspect-ratio:1200/594;background:#111 url(netboard.webp) center/cover no-repeat;margin:4px auto 10px;box-shadow:inset 0 0 0 1px var(--line)}#modal .ibx-d{font-size:11px;color:var(--mut);margin-left:4px;order:-1;display:none}
 #modal .ibx .brow{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}#modal .ibx .scs+.brow{margin-top:12px}`;document.head.appendChild(c)})();
 })();
+/* a sheet with only one lettered answer drops the letter: an "A" with no "B" reads like a missing option */
+if(typeof openModal==='function')hookStep('openModal','inbox.js: a lone answer has no letter',{after(){try{const c=document.querySelectorAll('#modal .choice');if(c.length!==1)return;const k=c[0].querySelector('.key span');if(k&&/^[A-D]$/.test(k.textContent.trim()))c[0].classList.add('solo')}catch(e){}}});
