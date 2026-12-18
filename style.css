@@ -1341,16 +1341,18 @@ html.lk-hy .fdph-h{position:absolute;top:2px;right:0;font:800 15px 'BC',sans-ser
 html.lk-hy .fdpi{margin:12px 0 0;text-align:center}
 html.lk-hy .fdpsw{display:block;margin:10px auto 4px;padding:6px 12px;background:none;border:1px solid rgba(226,64,28,.6);color:#ff8a4c;font:800 italic 13px 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
 html.lk-hy .fdopt{margin:10px 0 0;padding:14px;background:linear-gradient(90deg,#3a0c08,#1c0a0a 70%);border:1px solid rgba(226,64,28,.55);border-left:4px solid #e2401c}
-html.lk-hy .fdopt .fdsen{margin-top:0}
+html.lk-hy .fdopt .fdsen{margin-top:0;font-size:19px;font-weight:700;line-height:1.3}
 html.lk-hy .fdopt .fdend{border-top-color:rgba(226,64,28,.4)}
 html.lk-hy .fdopt .fdend small,html.lk-hy .fdopt .fdpk{display:block;font:900 italic 12px/1.2 'BC',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#ff6a3d}
+html.lk-hy .fdopt .fdend small{display:inline;font-size:11px;color:#c9573a}
 html.lk-hy .fdopt .fdpk{font-size:15px}
-html.lk-hy .fdopt .fdend b{display:block;font:900 italic 19px/1.1 'BC',sans-serif;text-transform:uppercase;color:#fff;margin:2px 0 4px}
+html.lk-hy .fdopt .fdend b{display:inline;font:800 italic 14px/1.2 'BC',sans-serif;text-transform:uppercase;letter-spacing:.03em;color:#ffb38a;margin-left:4px}html.lk-hy .fdopt .fdend .tiny{margin-top:3px}
 html.lk-hy .fdopt .btn{background:#e2401c;color:#fff;padding:11px 14px 9px;font-size:17px}
 html.lk-hy .fdopt.own{background:#16090a;border-left-color:#7a2414}
 html.lk-hy .fdopt label{display:block;font-size:12.5px;color:var(--mut)}
-html.lk-hy .fdopt select,html.lk-hy .fdopt input:not([type=range]):not([type=checkbox]):not([type=radio]){width:100%;padding:10px 10px 10px 14px;background-color:#1c0d0c;color:#fff;border:1px solid rgba(226,64,28,.45);font:inherit;border-radius:0}
-html.lk-hy .fdopt select:focus,html.lk-hy .fdopt input:focus{background-color:#26100e;box-shadow:inset 0 -3px 0 #e2401c}
+html.lk-hy .fdopt select,html.lk-hy .fdopt textarea,html.lk-hy .fdopt input:not([type=range]):not([type=checkbox]):not([type=radio]){width:100%;padding:10px 10px 10px 14px;background-color:#1c0d0c;color:#fff;border:1px solid rgba(226,64,28,.45);font:inherit;border-radius:0}
+html.lk-hy .fdopt textarea{display:block;resize:none;overflow:hidden;line-height:1.35;min-height:64px}
+html.lk-hy .fdopt select:focus,html.lk-hy .fdopt textarea:focus,html.lk-hy .fdopt input:focus{background-color:#26100e;box-shadow:inset 0 -3px 0 #e2401c}
 html.lk-hy .fdpno{gap:8px;margin-top:12px}html.lk-hy .fdpno .btn{margin:0;background:#1c0d0c;color:var(--text);border:1px solid rgba(226,64,28,.35)}
 /* v759: unleashing a blood feud — the simmer (Your feuds, Home, the feud sheet) and the card clash. The red glow here is
    deliberate, like the crowd lights: it's the one thing on screen that should look like it's about to boil over. */

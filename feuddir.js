@@ -154,7 +154,7 @@ window.fdOpen=function(a,b,sw){if(!S)return;const k=key(a,b);const f=S.fs&&S.fs[
  <p class="muted fdpi">Pick what they're fighting over. It decides the <b>only</b> way the feud can end, and the first segment you book with either of them announces the story to everyone.</p>
  <button class="fdpsw" onclick="fdOpen('${a}','${b}',${!sw})">⇄ Swap who did it to whom</button>
  ${fdOpts(k).map(row).join('')}
- <div class="fdopt own"><div class="fdpk">✍️ Write your own</div><input id="fdTxt" class="mt" maxlength="140" placeholder="${esc(X.name)} keyed ${esc(Y.name)}'s car.">
+ <div class="fdopt own"><div class="fdpk">✍️ Write your own</div><textarea id="fdTxt" class="mt" rows="2" maxlength="140" oninput="this.style.height='auto';this.style.height=this.scrollHeight+2+'px'" placeholder="${esc(X.name)} keyed ${esc(Y.name)}'s car."></textarea>
  <label class="mt">How it ends</label><select id="fdEnd" class="mt" onchange="fdEndShow()"><option value="own">✍️ Name your own match (${money(Math.round(FD_OWN_C*sizeF('p')))} to book)</option>${ek.map(r=>{const E=fdEnd({a:x,b:y,i:-1,r});return `<option value="${r}">${E.i} ${esc(E.n)}</option>`}).join('')}</select>
  <input id="fdSn" class="mt" maxlength="40" placeholder="Name the match, e.g. Car Wash Carnage">
  <div class="muted tiny mt" id="fdEndD">${esc(e0.d)}</div><button class="btn mt" onclick="fdPick(-1)">Pick this</button></div>
