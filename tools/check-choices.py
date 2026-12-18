@@ -6,6 +6,19 @@
                NO NEVER / GO NEVER: one answer is never worse than the other)
     --agents   agents' contract calls: the asking price, re-sign fee and how far they'll bend in talks with two shows left
                and on the last show, and what they'd cost off the market
+    --visitors every other visitor in the office line (inboxList): the network's rescue offer when you're in the red, arc
+               holds, friend groups, trait slots, team names, and the desk's call-ups, reinventions, tampering, medical calls,
+               trades, countdown debuts, open challengers and tapes. It plays --visit-weeks on and, whenever one is waiting,
+               takes each of its buttons on a copy of the game (up to --cases visits a kind; answers grouped by their first line
+               with names and amounts taken out). Every answer's later cost is out of its sight, so these are known and fine:
+               med Rush back over Let it heal (re-injury risk), Surgery (healing for good); tamp Let them go and Negotiate
+               (the contract running out; talks open a sheet); tape Pass / Keep following / Sign (a later tape; signing opens
+               talks); bone I'll handle it myself (the weeks in the red); trade Decline; rein's crowds read SAME (they differ
+               later). Read the rest — and any ERR — as real.
+
+Situations that another system raises (grievances: a wrestler under 55 morale; confrontations: two of yours with CF_MIN+
+beef) or that need a rare roster (Retirement whispers), and the raise and beef pitches, are staged on the copy when the
+test game doesn't have them: the output marks them [staged].
 
 Plays a few weeks into a season, then for every front-office situation (CRISES: index.html, crises2.js and the packs that
 add to it) takes each answer on its own copy of the same game, with the same dice, many times over. It measures what the
@@ -14,6 +27,7 @@ answer does right away and prints every situation with each answer's average eff
     python3 tools/check-choices.py                  # every situation (~1 min)
     python3 tools/check-choices.py --only fight,award --trials 60
     python3 tools/check-choices.py --flags          # only the situations it flags
+    python3 tools/check-choices.py --visitors       # every other office visitor (~1 min)
 
 Flags:
   DOMINATED  an answer is no better than another on every measure, on average and at worst, and worse on at least one,
@@ -32,10 +46,10 @@ popularity, everyone else's morale, the roster's In-ring + Mic, A's contract len
 import argparse, asyncio, json, os, re, socket, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DIMS = ['fans', 'money', 'wage', 'Amor', 'Apop', 'Bmor', 'Bpop', 'room', 'heat', 'beef', 'out', 'tired', 'skill', 'con', 'prestige']
-GOOD = {'fans': 1, 'money': 1, 'Amor': 1, 'Apop': 1, 'Bmor': 1, 'Bpop': 1, 'room': 1, 'heat': 1, 'beef': -1, 'out': -1, 'wage': -1, 'tired': -1, 'skill': 1, 'con': 1, 'prestige': 1}
+DIMS = ['fans', 'money', 'wage', 'Amor', 'Apop', 'Bmor', 'Bpop', 'room', 'heat', 'beef', 'out', 'tired', 'skill', 'con', 'prestige', 'red']
+GOOD = {'fans': 1, 'money': 1, 'Amor': 1, 'Apop': 1, 'Bmor': 1, 'Bpop': 1, 'room': 1, 'heat': 1, 'beef': -1, 'out': -1, 'wage': -1, 'tired': -1, 'skill': 1, 'con': 1, 'prestige': 1, 'red': -1}
 # how big a change has to be to count (anything under it is noise)
-EPS = {'fans': 300, 'money': 2, 'Amor': 1, 'Apop': .3, 'Bmor': 1, 'Bpop': .3, 'room': .05, 'heat': 1, 'beef': 2, 'out': .1, 'wage': .5, 'tired': 3, 'skill': .3, 'con': .5, 'prestige': 1}
+EPS = {'fans': 300, 'money': 2, 'Amor': 1, 'Apop': .3, 'Bmor': 1, 'Bpop': .3, 'room': .05, 'heat': 1, 'beef': 2, 'out': .1, 'wage': .5, 'tired': 3, 'skill': .3, 'con': .5, 'prestige': 1, 'red': .5}
 
 JS = r'''
 async ([only, N, TV]) => {
@@ -47,6 +61,15 @@ async ([only, N, TV]) => {
   const seeded = (s) => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296 };
   const R0 = Math.random, toast0 = window.toast, modal0 = window.openModal;
   window.toast = () => {}; window.openModal = () => {};
+  /* the stage each situation needs, the way the game raises it: a grievance comes from a wrestler under 55 morale
+     (grvPick; a walkout from one whose walkRisk is due), a confrontation from two of yours with CF_MIN+ beef (cfPair),
+     retirement whispers from a 65+ popularity, 84+ in-ring veteran with 12 or fewer weeks left */
+  const pick1 = r => r.slice().sort(() => Math.random() - .5)[0];
+  const grv = r => { const a = pick1(r); if (!a) return null; a.mor = Math.min(a.mor, 35); return [a] };
+  const STAGE = { g_pay: grv, g_threat: grv, g_shoot: grv, g_press: grv,
+    g_walk: r => { const p = grv(r); if (p) p[0].walkRisk = AW(); return p },
+    confront: r => { const l = r.slice().sort(() => Math.random() - .5); const a = l[0], b = l.find(w => w !== a && w.g === a.g); if (!a || !b) return null; S.beef = S.beef || {}; S.beef[key(a.id, b.id)] = Math.max(beefOf(a.id, b.id), (typeof CF_MIN !== 'undefined' ? CF_MIN : 40) + 10); return [a, b] },
+    retire: r => { const a = pick1(r); if (!a) return null; a.pop = Math.max(a.pop, 70); a.ring = Math.max(a.ring, 86); a.con = Math.min(a.con, 8); return [a] } };
   for (const k of ks) {
     const C = CRISES[k]; if (!C || !Array.isArray(C.ch)) continue;
     const row = { t: C.t, good: !!C.good, ch: C.ch.map((o, i) => ({ t: o.t, d: o.d || '', tv: !!(TV[k] && TV[k].includes(i)), n: 0, sum: {}, lo: {}, hi: {}, later: 0, err: 0 })), skip: 0 };
@@ -56,7 +79,10 @@ async ([only, N, TV]) => {
         let A, B;
         try {
           const r = ownList('p').filter(w => !w.inj);
-          if (typeof C.who === 'function') { const p = C.who(r); if (!p) { row.skip++; continue } [A, B] = p }
+          if (typeof C.who === 'function') { let p = C.who(r);
+            /* situations another system raises (grievances, confrontations) or that need a rare roster: set the stage on this copy */
+            if (!p && STAGE[k]) { p = STAGE[k](r); if (p) row.staged = 1 }
+            if (!p) { row.skip++; continue } [A, B] = p }
           else { const sh = r.slice().sort(() => Math.random() - .5); A = sh[0]; B = C.need ? sh[1] : null }
           if (!A || (C.need && !B)) { row.skip++; continue }
           S.crisis = { k, a: A.id, b: B ? B.id : null, w: S.week, tal: Math.floor(Math.random() * 100) };
@@ -96,13 +122,22 @@ async ([only, N]) => {
     skill: ownList('p').reduce((t, w) => t + w.ring + w.mic, 0), con: S.w[A.id].con, prestige: 0 });
   const R0 = Math.random, sv = [window.toast, window.openModal, window.render, window.save, window.closeModal];
   window.toast = window.openModal = window.render = window.save = window.closeModal = () => {};
+  const PSTAGE = {
+    /* a raise: worth 15%+ more on the market than they're paid, 60+ popularity, room under the cap (pRaiseOK) */
+    raise: pool => { const w = pool.filter(w => w.pop >= 60).sort(() => Math.random() - .5)[0]; if (!w) return false; w.sal = Math.round(mkt(w) / 1.3);
+      /* a mid-season roster usually sits at the cap: lift this copy's cap just enough for the raise to fit */
+      S.cap = Math.max(econCap(), payroll('p') + pRaiseAmt(w) + 1); return true },
+    /* a beef: two of yours with 20+ beef, the unhappier one asks */
+    beef: pool => { const l = pool.slice().sort(() => Math.random() - .5); const a = l[0], b = l[1]; if (!a || !b) return false; S.beef = S.beef || {}; S.beef[key(a.id, b.id)] = 35; a.mor = Math.min(a.mor, b.mor); return true } };
   const res = {};
   for (const k of Object.keys(PITCHES).filter(k => !only.length || only.includes(k))) {
     const P = PITCHES[k];
     const row = { t: k, cat: P.cat, ch: ['no', 'go', 'kept', 'broken'].map(c => ({ t: c, n: 0, sum: {}, lo: {}, hi: {}, later: 0, err: 0, tv: false })), skip: 0, txt: '' };
     for (let tr = 0; tr < N; tr++) {
       S = JSON.parse(base); Math.random = seeded(4242 + tr * 7919);
-      const pool = pPool(); let c = null; try { c = pw(k, pool) > 0 ? P.pick(pool) : null } catch (e) {}
+      let pool = pPool(); let c = null; try { c = pw(k, pool) > 0 ? P.pick(pool) : null } catch (e) {}
+      /* pitches the mid-season test game rarely sets up: give one wrestler the reason to ask (row.staged) */
+      if (!c && PSTAGE[k]) { try { if (PSTAGE[k](pool)) { pool = pPool(); c = pw(k, pool) > 0 ? P.pick(pool) : null; if (c) row.staged = 1 } } catch (e) {} }
       if (!c) { row.skip++; continue }
       const p0 = Object.assign({ k, w: AW() }, c); const st = JSON.stringify(S);
       for (const [i, how] of ['no', 'go', 'kept', 'broken'].entries()) {
@@ -144,6 +179,61 @@ JS_AGENT = r'''
     S = JSON.parse(base); { const w = S.w[w0.id]; w.own = null; w.con = 0; r.mkt = mkt(w); r.sign = signCost(w); r.offer = typeof dealNeedsOffer === 'function' ? !!dealNeedsOffer(w) : null }
     out.push(r) });
   S = JSON.parse(base); return out;
+}
+'''
+
+
+JS_VISIT = r'''
+async ([weeks, N, only]) => {
+  /* every other visitor in the office line (inbox.js inboxList): the rescue offer, arc holds, friend groups, trait slots,
+     team names, and the desk's call-ups, reinventions, tampering, medical calls, trades, countdown debuts, open challengers
+     and tapes. Plays the game on week by week; whenever one is waiting, it takes each of its buttons on a copy of the game */
+  const SKIP = new Set(['crisis', 'pitch', 'agent', 'ask', 'mand', 'net']);   /* audited elsewhere, or a one-button acknowledgement */
+  const tot = (o) => Object.values(o || {}).reduce((a, v) => a + (+v || 0), 0);
+  const seeded = (s) => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296 };
+  const room = (ids) => { const l = ownList('p').filter(w => !ids.includes(w.id)); return l.reduce((a, w) => a + w.mor, 0) / Math.max(1, l.length) };
+  /* money is the bank less what's owed to the network (an advance is money you pay back with a fee) */
+  const snap = (A) => ({ fans: (fbSyncAll(), S.fans.p), money: S.money.p - ((S.adv && S.adv.p) || 0), wage: payroll('p'), Amor: A ? S.w[A].mor : 0, Apop: A ? S.w[A].pop : 0, Bmor: 0, Bpop: 0,
+    room: room([A]), heat: tot(S.heat), beef: tot(S.beef), out: A ? (S.w[A].inj || 0) + (S.w[A].own === 'p' ? 0 : 9) : 0, tired: A ? S.w[A].fat || 0 : 0,
+    skill: ownList('p').reduce((t, w) => t + w.ring + w.mic, 0), con: A ? S.w[A].con || 0 : 0, prestige: 0, red: typeof inRed === 'function' && inRed('p') ? 1 : 0,
+    later: JSON.stringify([S.promises, S.trials, S.opps, S.teams, S.arcs, S.farm, S.roh, A && S.w[A] && [S.w[A].al, S.w[A].tr, S.w[A].own, S.w[A].name]]) });
+  const R0 = Math.random, sv = [window.toast, window.openModal, window.render, window.save, window.closeModal];
+  let html = ''; window.toast = window.render = window.save = window.closeModal = () => {}; window.openModal = h => { html += h };
+  /* a button's answer is its first line (choice buttons: key letter, title, then a muted description) */
+  const label = b => { const c = b.cloneNode(true); c.querySelectorAll('.key,.muted').forEach(e => e.remove()); return c.textContent.replace(/\s+/g, ' ').trim().slice(0, 70) };
+  const btns = h => { const d = document.createElement('div'); d.innerHTML = h; return [...d.querySelectorAll('[onclick]')].map(b => ({ t: label(b), js: b.getAttribute('onclick') }))
+    .filter(b => b.t && !/^(closeModal\(\)|go\(|tab=|showW\(|openProfile|inboxNext\(|event\.stopPropagation\(\);?closeModal)/.test(b.js) && !/^(Later|Back|Close|Not now|✕)$/i.test(b.t)) };
+  const res = {}, seen = {};
+  const play = () => { S.crisis = null; S.pitch = null; try { suggestFill() } catch (e) { } try { airPair(); endWeek() } catch (e) { console.warn(e) } };
+  for (let wk = 0; wk < weeks && S.phase === 'season'; wk++) {
+    /* the rescue offer only comes when the bank is in the red: put it there on a copy every few weeks */
+    const real = JSON.stringify(S);
+    for (const red of [false, wk % 4 === 1]) { if (red === true) S.money.p = -(typeof redLine === 'function' ? redLine('p') : 100) - 50; else if (red !== false) continue;
+      let list = []; try { list = inboxList() } catch (e) { }
+      for (const x of list) { if (SKIP.has(x.k) || (only.length && !only.includes(x.k))) continue;
+        let who = null; try { who = whoOf(x) } catch (e) { }
+        /* a desk row names its wrestler in its links (showW('id')) or its buttons' arguments, not in whoOf */
+        if (!S.w[who] && x.row) { const m = [...String(x.row).matchAll(/'([^'\s]+)'/g)].map(m => m[1]).find(id => S.w[id]); if (m) who = m }
+        const A = S.w[who] ? who : null;
+        const id = x.k + '|' + (A || x.id || ''); if (seen[id] != null && wk - seen[id] < 4) continue; seen[id] = wk;
+        const row = res[x.k] = res[x.k] || { t: (typeof KIND !== 'undefined' && KIND[x.k] ? KIND[x.k].join(' ') : x.k), good: false, ch: [], skip: 0, cases: 0 };
+        if (row.cases >= N) continue;
+        const st = JSON.stringify(S); html = ''; try { if (x.row) html = x.row; else x.open() } catch (e) { row.skip++; continue }
+        const B = btns(html); if (!B.length) { row.skip++; continue } row.cases++;
+        /* group answers by what they are, not by tonight's names and amounts */
+        /* a short ring name (Rush, MJF) only when it reads as a name: "MJF's", not "Rush back" */
+        const names = Object.values(S.w).filter(w => w.own === 'p' && html.includes(w.name)).map(w => w.name).sort((a, b) => b.length - a.length);
+        B.forEach(b => { names.forEach(n => { if (n.length > 4 || b.t.includes(n + "'s")) b.t = b.t.split(n).join('{W}') }); b.t = b.t.replace(/\$[\d.,]+[KM]?/g, '$X').replace(/\d+(\.\d+)?/g, 'N').slice(0, 60) });
+        for (const b of B) { let o = row.ch.find(c => c.t === b.t); if (!o) { o = { t: b.t, n: 0, sum: {}, lo: {}, hi: {}, later: 0, err: 0, tv: false, more: 0 }; row.ch.push(o) }
+          S = JSON.parse(st); Math.random = seeded(1234 + wk * 7919);
+          try { html = ''; if (!x.row) x.open(); html = ''; const m0 = snap(A); (new Function(b.js)).call(document.body); const m1 = snap(A); o.n++; if (html) o.more++;
+            for (const d in m0) if (d !== 'later') { const v = m1[d] - m0[d]; o.sum[d] = (o.sum[d] || 0) + v; o.lo[d] = Math.min(o.lo[d] ?? v, v); o.hi[d] = Math.max(o.hi[d] ?? v, v) }
+            if (m1.later !== m0.later) o.later++ } catch (e) { o.err++; o.lastErr = String(e && e.message || e) } }
+        Math.random = R0; S = JSON.parse(st) } }
+    S = JSON.parse(real); play() }
+  for (const k in res) res[k].ch.forEach(o => { o.avg = {}; for (const d in o.sum) o.avg[d] = o.sum[d] / Math.max(1, o.n); o.later = o.later / Math.max(1, o.n); o.more = o.more / Math.max(1, o.n); delete o.sum });
+  Math.random = R0; [window.toast, window.openModal, window.render, window.save, window.closeModal] = sv;
+  return res;
 }
 '''
 
@@ -220,7 +310,7 @@ def pitch_report(res):
             if dominates(ch['go'], ch['no']): fl.append(('NO NEVER', '"Go for it" is never worse than "Sorry, not right now"'))
             if dominates(ch['no'], ch['go']): fl.append(('GO NEVER', '"Sorry, not right now" is never worse than "Go for it"'))
         nf += bool(fl)
-        print(f"\n{k} · {row['cat']}{('  — promise: ' + row['txt']) if row.get('txt') else ''}")
+        print(f"\n{k} · {row['cat']}{('  — promise: ' + row['txt']) if row.get('txt') else ''}{'  [staged]' if row.get('staged') else ''}")
         for t in ('no', 'go', 'kept', 'broken'):
             if t in ch and not (t == 'go' and 'kept' in ch): print(f"  - {NM[t]:<34} {fmt(ch[t])}")
         for f, t in fl: print(f"  ⚑ {f}: {t}")
@@ -260,7 +350,10 @@ async def main(a):
                 res = await pg.evaluate(JS_AGENT); await b.close(); return agents_report(res)
             if a.pitches:
                 res = await pg.evaluate(JS_PITCH, [a.only.split(',') if a.only else [], a.trials]); await b.close(); return pitch_report(res)
-            res = await pg.evaluate(JS, [a.only.split(',') if a.only else [], a.trials, opp_tv()])
+            if a.visitors:
+                res = await pg.evaluate(JS_VISIT, [a.visit_weeks, a.cases, a.only.split(',') if a.only else []])
+            else:
+                res = await pg.evaluate(JS, [a.only.split(',') if a.only else [], a.trials, opp_tv()])
             await b.close()
     finally:
         srv.terminate()
@@ -270,9 +363,10 @@ async def main(a):
         fl = flags(row)
         if a.flags and not fl: continue
         nf += bool(fl)
-        print(f"\n{k} · {row['t']}{' (opportunity)' if row['good'] else ''}{f'  [never fit {row["skip"]}x]' if row['skip'] else ''}")
+        print(f"\n{k} · {row['t']}{' (opportunity)' if row['good'] else ''}{'  [staged]' if row.get('staged') else ''}{f'  [never fit {row["skip"]}x]' if row['skip'] else ''}")
+        if a.visitors: print(f"  ({row['cases']} visits)")
         for o in row['ch']:
-            print(f"  - {o['t'][:60]:<60} {fmt(o)}")
+            print(f"  - {o['t'][:60]:<60} {fmt(o)}" + ('  (opens a sheet)' if o.get('more', 0) >= .5 else ''))
         for f, t in fl: print(f"  ⚑ {f}: {t}")
     print(f"\n{len(res)} situations, {nf} flagged.")
 
@@ -284,4 +378,6 @@ if __name__ == '__main__':
     ap.add_argument('--json', help='also write the raw numbers here')
     ap.add_argument('--pitches', action='store_true', help='wrestler pitches instead: no / go / promise kept / promise broken')
     ap.add_argument('--agents', action='store_true', help="agents' contract calls instead: the price now, next week, and on the market")
+    ap.add_argument('--visitors', action='store_true', help='every other office visitor instead: rescue offer, arc holds, friends, traits, team names, call-ups, reinventions, tampering, medical, trades, debuts, open challengers, tapes')
+    ap.add_argument('--visit-weeks', type=int, default=34, help='with --visitors: weeks to play on, collecting visitors'); ap.add_argument('--cases', type=int, default=8, help='with --visitors: visits per kind')
     asyncio.run(main(ap.parse_args()))

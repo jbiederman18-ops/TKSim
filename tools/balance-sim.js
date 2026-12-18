@@ -5,7 +5,7 @@
      (otherwise a gentle no); expiring contracts are re-signed by the offline rival's rule
    • the checklist (v352, opt.checklist): before tapping Suggest the rest it books what the Needs your attention list
      asks for — promised and contracted matches, contract clauses, pitch trials, the most overdue title defense, the
-     weekly goal and the crowd's chant. Since v265 Suggest the rest ignores all of that on purpose, so a bot that only
+     weekly goal, the network mandate (every live one in season.js MANDS, booked until delivered) and the crowd's chant. Since v265 Suggest the rest ignores all of that on purpose, so a bot that only
      taps Suggest breaks every promise and its morale and fans fall well below any real player's. opt.checklist=false
      keeps that "lazy" GM for comparison.
    • stamina: anyone close to injury risk sits the week out (Suggest stopped protecting tired wrestlers in v353)
@@ -96,14 +96,46 @@ window.SIM = async function (opt) {
       if (g.k === 'title' && !has(m => m.title)) { const t = Object.values(S.titles).find(t => t.kind === 'singles' && t.holders.length === 1 && ok(t.holders[0])); const i = slotFor(false); if (t && i >= 0) { const o = oppFor(t.holders[0], [], t.g); if (o) put(i, 'singles', [[t.holders[0]], [o.id]], { title: t.id }) } }
       if (g.k === 'rookie' && !has(m => m.sides.flat().some(id => W(id) && W(id).rookie))) { const r = ownList('p').find(w => w.rookie && ok(w.id) && fit(w)); const i = slotFor(false); if (r && i >= 0) { const o = oppFor(r.id); if (o) put(i, 'singles', [[r.id], [o.id]]) } } });
     /* 5½ · v426: a network mandate to turn someone, due tonight and no turn arc paying it off: a Heel / Face Turn promo */
-    /* the network mandate, the way an attentive player chases it in its last week or two (opt.mandates false: never) */
-    step('mandate', () => { const md = S.mand && S.mand.p; if (!md || md.done || opt.mandates === false || md.due - S.week > 1) return; const has = f => c.some(sl => sl.k === 'match' && sl.d && f(sl.d));
+    /* the network mandate, the way an attentive player chases it (opt.mandates false: never). Live mandates (season.js MANDS,
+       the ones without off:1): a star bar (me4 a 4¾★ TV main event, show4 a 4½★ show) and win2 (two ratings-war wins) get
+       the best singles main event the healthy roster can draw, with its best stipulation the budget can pay for, every week
+       until it's delivered; feud45 books the hottest feud of yours still under FEUD_PAY every week; arcpay is the arcs step's
+       payoff; grow has nothing to book. The roster mandates (women2, newchamp, tagdef, debut, rookie) are booked every week
+       until delivered too; turn waits for its last week or two (a turn arc may pay it off first). */
+    step('mandate', () => { const md = S.mand && S.mand.p; if (!md || md.done || opt.mandates === false || md.due < S.week) return;
+      if (md.k === 'me4' && sh.ppv) return;
+      if (['me4', 'show4', 'win2'].includes(md.k) && !(md.k === 'win2' && sh.ppv)) { const i = slotFor(true); if (i < 0) return; const top = pool().slice(0, 10); let best = null, bv = -1e9;
+        top.forEach(x => top.forEach(y => { if (y === x || y.g !== x.g || inTeam(x.id, y.id)) return; let st = 'std'; try { st = bestStip(x, y) } catch (e) { }
+          [st, 'std'].forEach(k => { if (k !== 'std' && !(stipOk(k, 'singles', !!sh.ppv) && stipPrice(k, 'p') <= (typeof bgLeft === 'function' ? bgLeft('p', c, { noProd: true }) : S.money.p))) return;
+            let v = -1e9; try { const r = rateMatch({ type: 'singles', stip: k, sides: [[x.id], [y.id]], winner: 0, title: '' }, { ppv: sh.ppv, preview: true }); v = (r.lo + r.hi) / 2 } catch (e) { }
+            if (v > bv) { bv = v; best = [x.id, y.id, k] } }) }));
+        if (best) put(i, 'singles', [[best[0]], [best[1]]], { stip: best[2] }); return }
+      if (md.k === 'feud45') { const k = Object.keys(S.heat || {}).filter(k => (S.heat[k] || 0) < FEUD_PAY && k.split('|').every(id => ok(id) && fit(W(id)) && W(id).g === W(k.split('|')[0]).g) && !inTeam(...k.split('|'))).sort((a, b) => S.heat[b] - S.heat[a])[0];
+        if (k) { const [a, b] = k.split('|'); const i = slotFor(false); if (i >= 0) put(i, 'singles', [[a], [b]]);
+          /* and a callout between them in an open promo spot */
+          const sl = c.find(x => x.k === 'promo' && !x.opt && !x.d); if (sl && i >= 0) { sl.d = { type: 'callout', a: W(a).mic >= W(b).mic ? a : b, b: W(a).mic >= W(b).mic ? b : a, played: false }; n++ } } return }
+      if (md.k === 'turn' && md.due - S.week > 1) return; const has = f => c.some(sl => sl.k === 'match' && sl.d && f(sl.d));
       if (md.k === 'turn' && md.due === S.week && !(S.arcs || []).some(a => ['heelturn', 'faceturn'].includes(a.k) && a.stage === 'pay')) { const w = ownList('p').filter(x => ok(x.id) && x.pop < 80 && !onCard(x.id)).sort((a, b) => b.mic - a.mic)[0]; const sl = c.find(x => x.k === 'promo' && !x.d); if (w && sl) { sl.d = { type: 'turn', a: w.id, b: null, played: false }; used.add(w.id); n++ } }
       if (md.k === 'women2') { for (let k = 0; k < 2; k++) { const cnt = c.filter(sl => sl.k === 'match' && sl.d && sl.d.sides.flat().every(id => W(id) && W(id).g === 'F')).length; if (cnt >= 2) break; const l = pool('F'); const i = slotFor(false); if (i < 0 || l.length < 2) break; const o = oppFor(l[0].id, [], 'F'); if (o) put(i, 'singles', [[l[0].id], [o.id]]); else break } }
-      if (md.k === 'newchamp' && !has(m => m.title)) { const t = Object.values(S.titles).filter(t => t.kind === 'singles' && t.holders.length === 1 && ok(t.holders[0]) && (!t.br || t.br === 'p')).sort((a, b) => (a.last || 0) - (b.last || 0))[0]; const i = slotFor(false); if (t && i >= 0) { const o = oppFor(t.holders[0], [], t.g); if (o) put(i, 'singles', [[t.holders[0]], [o.id]], { title: t.id, win: 1 }) } }
-      if (md.k === 'tagdef' && !has(m => m.title && S.titles[m.title] && S.titles[m.title].kind !== 'singles')) { const t = Object.values(S.titles).find(t => t.kind !== 'singles' && t.holders.length && t.holders.every(ok)); const i = slotFor(false); if (t && i >= 0) { const opp = pool(t.g, t.holders).slice(0, t.holders.length).map(w => w.id); if (opp.length === t.holders.length) put(i, t.holders.length === 2 ? 'tag' : 'trios', [t.holders.slice(), opp], { title: t.id, win: 0 }) } }
-      if (md.k === 'debut' && !has(m => m.sides.flat().some(id => W(id) && W(id).deb === AW()))) { let r = ownList('p').find(w => w.deb === AW() && ok(w.id));
-        if (!r && ownList('p').length < 30) { const fa = Object.values(S.w).filter(w => onMarket(w) && !w.retd && !w.inj && !dealNeedsOffer(w) && signCost(w) <= S.money.p).sort((a, b) => b.pop - a.pop)[0]; if (fa) { sign(fa.id); if (fa.own === 'p') { r = fa; fa.deb = AW() } } }
+      /* the game's own live line says whether tonight's card already delivers it */
+      const done = () => { try { return mandLive(md).s === 'y' } catch (e) { return false } };
+      const tm = () => c.filter(sl => sl.k === 'match' && sl.d && sl.d.title && S.titles[sl.d.title]);
+      if (md.k === 'newchamp' && !done()) {
+        /* a title match already on the card: the challenger of yours wins it */
+        for (const sl of tm()) { const T = S.titles[sl.d.title]; if (T.kind !== 'singles') continue; const i = sl.d.sides.findIndex(sd => !sd.includes(T.holders[0]) && sd.every(id => W(id) && W(id).own === 'p')); if (i >= 0) { const w0 = sl.d.winner; sl.d.winner = i; if (done()) break; sl.d.winner = w0 } }
+        if (!done()) { const t = Object.values(S.titles).filter(t => t.kind === 'singles' && (!t.br || t.br === 'p') && !tm().some(sl => sl.d.title === t.id) && (t.holders.length ? t.holders.length === 1 && ok(t.holders[0]) : true)).sort((a, b) => (a.last || 0) - (b.last || 0))[0]; const i = slotFor(false);
+          if (t && i >= 0) { if (t.holders.length) { const o = oppFor(t.holders[0], [], t.g); if (o) put(i, 'singles', [[t.holders[0]], [o.id]], { title: t.id, win: 1 }) } else { const l = pool(t.g); const o = l[0] && oppFor(l[0].id, [], t.g); if (o) put(i, 'singles', [[l[0].id], [o.id]], { title: t.id, win: 0 }) } } } }
+      if (md.k === 'tagdef' && !done()) {
+        for (const sl of tm()) { const T = S.titles[sl.d.title]; if (T.kind === 'singles') continue; const i = sl.d.sides.findIndex(sd => T.holders.every(id => sd.includes(id))); if (i >= 0) { sl.d.winner = i; if (done()) break } }
+        /* the champions are in another (non-title) match, or the card is full: clear that match, the way a player would move them */
+        const clear = sl => { sl.d.sides.flat().forEach(id => used.delete(id)); sl.d = null };
+        if (!done()) { const t0 = Object.values(S.titles).find(t => t.kind !== 'singles' && t.holders.length && t.holders.every(id => W(id) && W(id).own === 'p' && !W(id).inj) && !tm().some(sl => sl.d.title === t.id));
+          if (t0) { c.forEach(sl => { if (sl.k === 'match' && sl.d && !sl.d.title && sl.d.sides.flat().some(id => t0.holders.includes(id))) clear(sl) });
+            if (slotFor(false) < 0) { const sl = c.find((sl, i) => sl.k === 'match' && !sl.opt && sl.d && !sl.d.title && i !== mainI()); if (sl) clear(sl) } } }
+        if (!done()) { const t = Object.values(S.titles).find(t => t.kind !== 'singles' && t.holders.length && t.holders.every(ok) && !tm().some(sl => sl.d.title === t.id)); const i = slotFor(false); if (t && i >= 0) { const opp = pool(t.g, t.holders).slice(0, t.holders.length).map(w => w.id); if (opp.length === t.holders.length) put(i, t.holders.length === 2 ? 'tag' : 'trios', [t.holders.slice(), opp], { title: t.id, win: 0 }) } } }
+      /* a signing who hasn't debuted yet (w.deb) on the card; sign the best free agent the bank can pay for if there's none */
+      if (md.k === 'debut' && !done()) { let r = ownList('p').find(w => w.deb && ok(w.id));
+        if (!r && ownList('p').length < 30) { const fa = Object.values(S.w).filter(w => onMarket(w) && !w.retd && !w.inj && !dealNeedsOffer(w) && signCost(w) <= S.money.p).sort((a, b) => b.pop - a.pop)[0]; if (fa) { sign(fa.id); if (fa.own === 'p') { r = fa; if (!fa.deb) fa.deb = AW() } } }
         const i = slotFor(false); if (r && i >= 0) { const o = oppFor(r.id); if (o) put(i, 'singles', [[r.id], [o.id]]) } }
       if (md.k === 'rookie' && !has(m => m.sides.flat().some(id => W(id) && W(id).rookie))) { const r = ownList('p').find(w => w.rookie && ok(w.id) && fit(w)); const i = slotFor(false); if (r && i >= 0) { const o = oppFor(r.id); if (o) put(i, 'singles', [[r.id], [o.id]]) } } });
     /* 6 · the crowd's chant: a spot in a match */
@@ -124,7 +156,8 @@ window.SIM = async function (opt) {
     S.pitch = null; try { closeModal() } catch (e) { }
   };
 
-  newGame('Bot', 'Rival', opt.diff, null, { as: !!opt.as });
+  /* opt.from (check-mandates.py): carry on from a saved game (JSON of S) instead of starting a new one */
+  if (opt.from) S = JSON.parse(opt.from); else newGame('Bot', 'Rival', opt.diff, null, { as: !!opt.as });
   // draft: both sides use the game's own draft picker
   /* opt.draft (draft-sweep.py): how the bot spends its cap. 'auto' = the game's picker; 'random' = any wrestler that fits; 'stars' = the most popular
      wrestler that fits every pick, cheap fill at the end; a number (e.g. .7) = the game's picker held to that share of the cap */
@@ -141,8 +174,16 @@ window.SIM = async function (opt) {
   const C0 = o => { try { const c = (S.last || o).cash.ai; return [c.tix + c.merch + c.ad + (c.gate || 0), c.stip, c.prod, c.bill || 0].map(Math.round) } catch (e) { return null } };
   const seasons = [];
   let cur = null;
+  /* network mandates offered and settled, per season (both sides): mandNew hands one out, mandPay settles it ('ok' / 'fail').
+     The game's two functions are wrapped once per page; each SIM call points the wrapper at its own counter. */
+  const mdSeen = new WeakSet(); /* each mandate counts once as offered, in the season it's first seen (the one a game starts with too) */
+  const mdCount = () => { if (!cur) return; for (const b of ['p', 'ai']) { const md = S.mand && S.mand[b]; if (md && !md.done && !mdSeen.has(md)) { mdSeen.add(md); const k = 'md' + b; cur[k] = cur[k] || {}; (cur[k][md.k] = cur[k][md.k] || [0, 0, 0])[0]++ } } };
+  window.__mdOn = { count: mdCount, pay: (b, ok) => { mdCount(); const md = S.mand && S.mand[b]; if (cur && md && !md.done) { const k = 'md' + b; cur[k] = cur[k] || {}; (cur[k][md.k] = cur[k][md.k] || [0, 0, 0])[ok ? 1 : 2]++ } } };
+  if (!window.__mdWrap && typeof mandPay === 'function' && typeof mandNew === 'function') { window.__mdWrap = 1; const mp0 = mandPay, mn0 = mandNew;
+    mandNew = function (b) { const r = mn0.apply(this, arguments); window.__mdOn.count(); return r };
+    mandPay = function (b, notes, ok) { window.__mdOn.pay(b, ok); return mp0.apply(this, arguments) } }
   const startSeason = () => { cur = { hr0: window.hrN || 0, hrb0: window.hrNb || 0, arc0: [S.arcDone || 0, S.arcGreatN || 0, S.arcFailN || 0, S.arcBrkN || 0], season: S.season, weeks: 0, rp: [], rai: [], wins: 0, injP: 0, injAI: 0, promoStars: [], matchStars: [], fans0: { p: S.fans.p, ai: S.fans.ai }, pop0: Object.fromEntries(owned('p').map(w => [w.id, w.pop])), arcPop: [], arcCost: 0, crises: 0, errs: 0, titleChanges: 0, checklist: 0, cl: {}, rested: 0 } };
-  startSeason();
+  startSeason(); mdCount();
 
   for (let wk = 0; wk < opt.weeks; wk++) {
     try {
@@ -150,7 +191,7 @@ window.SIM = async function (opt) {
         cur.end = snapshot(); seasons.push(cur); nextSeason(); closeModal();
         /* the offseason redraft (redraft.js): both sides swap with the game's own picker */
         { let g = 0; while (S.phase === 'draft' && g++ < 400) { const b = onClock(); const c = draftChoice(b); if (!c) { finishDraft(); break } draftPick(c.id, b) } closeModal() }
-        startSeason(); continue;
+        startSeason(); mdCount(); continue;
       }
       // the office line
       if (S.crisis) { cur.crises++; try { const C = CRISES[S.crisis.k]; if (C) { const x = crisisCtx(); /* v499: only what the bank can pay for */ const l = typeof bgOptCost === 'function' ? C.ch.filter(o => { const c = bgOptCost(o, x); return !c || c <= S.money.p }) : C.ch; const L = l.length ? l : C.ch; L[Math.floor(Math.random() * L.length)].fx(x) } } catch (e) { errs.push('crisis ' + e.message) } S.crisis = null }
@@ -218,7 +259,7 @@ window.SIM = async function (opt) {
         const ms = c.filter(sl => sl.d && sl.k === 'match'); ms.forEach((sl, j) => { const m = sl.d, main = j === ms.length - 1; if (!validMatch(m)) return;
           if (main && typeof msOn === 'function' && msOn(m)) return msAuto(m, 'p', true); const ev = matchEvent(m, 'p', sh.ppv || main, main ? .65 : 0); if (ev) runEvAI(ev, m) }) }
       const before = Object.fromEntries(Object.values(S.titles).map(t => [t.id, t.holders.join('|')]));
-      const w0 = S.week, bankPre = S.money.p, aiPre = S.money.ai, aiEst = weekEst('ai'), aiPay = payroll('ai'); const out = airShow(); cur.aiW = cur.aiW || []; cur.aiW.push([w0, Math.round(aiEst), aiPay, Math.round(S.money.ai - aiPre), owned('ai').length, Math.round(tvSigned('ai')), C0(out), S.fin && S.fin.ai, (typeof F==='function'&&F('ai')&&F('ai').r)?Object.keys(F('ai').r).length:null]);
+      const w0 = S.week, bankPre = S.money.p, aiPre = S.money.ai, aiEst = weekEst('ai'), aiPay = payroll('ai'); if (typeof opt.beforeAir === 'function') opt.beforeAir(); const out = airShow(); cur.aiW = cur.aiW || []; cur.aiW.push([w0, Math.round(aiEst), aiPay, Math.round(S.money.ai - aiPre), owned('ai').length, Math.round(tvSigned('ai')), C0(out), S.fin && S.fin.ai, (typeof F==='function'&&F('ai')&&F('ai').r)?Object.keys(F('ai').r).length:null]);
       const o = S.last || out;
       Object.values(S.titles).forEach(t => { if (before[t.id] && t.holders.join('|') !== before[t.id]) cur.titleChanges++ });
       if (o && o.fb) { cur.fbd = cur.fbd || {}; for (const b of ['p', 'ai']) { const r = o.fb[b]; if (!r || !r.before) continue; for (const g in r.after) { const k = b + '.' + g; cur.fbd[k] = (cur.fbd[k] || 0) + r.after[g] - r.before[g] } } }

@@ -11,29 +11,28 @@ with the same rules the offline rival uses, so differences between versions show
     python3 tools/balance-sweep.py --lazy                # also a GM who only taps Suggest and ignores the checklist
     python3 tools/balance-sweep.py --frugal              # the bot never buys production (it does by default, like the rival)
 
-The default bot clears the Needs your attention checklist (promises, clauses, defenses, the weekly goal), answers the
-office line, then taps Suggest the rest — an attentive player who leaves the creative booking to the assistant.
+The default bot clears the Needs your attention checklist (promises, clauses, defenses, the weekly goal, the network
+mandate), answers the office line, then taps Suggest the rest — an attentive player who leaves the creative booking to the
+assistant.
 --compare runs the same bot on both builds, so it is meaningful from v260 (highlight reels) on.
 
 --diff normal runs one difficulty; a variant's 'pre' script runs before the bot (handy for testing a constant).
 
-Current baseline (compare new numbers against these; every older run, v354-v787, is in docs/balance-history.md — read it
+Current baseline (compare new numbers against these; every older run, v354-v795, is in docs/balance-history.md — read it
 only when you need an old number):
-v787 skill levels (--rookie, --moderate; ROOKIE / MODERATE below), 32 games x 3 seasons, seasons won S1/S2/S3 (fans gained K, S1):
-  Normal: lazy 0/0/0% (162), rookie 50/47/56% (601), moderate 94/75/78% (784), default 97/84/78% (894), engaged 100/100/100% (1045).
-  Hard:   lazy 0/0/0% (171), rookie 19/16/22% (603), moderate 66/69/66% (778), default 91/88/69% (905), engaged 97/100/97% (1055).
-  The rival's fans gained barely move with the opponent (Normal ~510-740K, Hard ~615-820K): Hard is ~+100K a season, so it
-  bites hardest on the rookie and moderate players, who gain ~600-780K.
-v792 (Hard rival plays for every fan, no bonus stars: drafts for crowds, arcs on your bank rule, payoffs booked when built, every
-  PPV promise kept, chases its network mandate), 32 games x 3 seasons, seasons won S1/S2/S3 (rival fans gained K, S1):
-  Hard: lazy 0/0/0%, rookie 16/16/25%, moderate 47/53/38%, default 84/75/44%, engaged 100/100/88% (rival ~700-770K, was ~615-720K;
-  rival arcs paid ~12.5 a season, was ~8.5; mandates delivered ~7, was ~1-2). Normal (unchanged rules): rookie 31/38/50%, moderate
-  94/66/62%, default 91/84/72%, engaged 100% — fans gained match v787 within a few K, so the win-rate moves are noise.
-  What the expert still has that the rival doesn't: wrestlers' pitches kept (~5K fans a week with arcs), more mandates and per-crowd booking.
-v795 (Hard rival's wrestlers pitch: main event / featured promo / feud on the player's Go-for-it terms, ~11 yeses, ~8 kept, ~2 broken,
-  ~7 deliveries a season), 32 games x 3 seasons, Hard seasons won S1/S2/S3: rookie 22/22/19%, moderate 53/50/56%, default 88/66/62%,
-  engaged 97/97/94%; rival fans gained ~685-770K — within noise of v792. Pitches move the rival's locker room more than its fans:
-  the deliveries (~28K a season) are about what re-shuffling its card for them costs. Normal unchanged (16 x 2 within noise).
+v831 sim refresh (tools only) and baseline. The mandate step now chases every live mandate (it knew turn and the roster ones):
+  the best singles main event it can draw for me4 / show4 / win2, the hottest feud of its own (a match and a callout) for feud45,
+  and new champions, tag defenses and debuts from the week they're handed out (moving tag champions out of other matches);
+  rows 'mandates offered/met' and a per-mandate line (met/offered, all seasons) follow the table. 16 games x 3 seasons each:
+  Normal, seasons won S1/S2/S3 (fans gained K, S1): lazy 0/0/0% (190), rookie 25/38/25% (627), moderate 75/75/62% (778),
+                default 100/100/88% (975), engaged 100/100/100% (1091); rival fans gained ~520-850K.
+  Hard:   lazy 0/0/0% (192), rookie 0/6/12% (588), moderate 75/88/69% (835), default 75/88/75% (935), engaged 100/100/100% (1080);
+                rival ~580-970K.
+  Mandates met a season (of ~11-12): default ~7.5-8.8, engaged ~8.3-8.8, moderate ~6.3-7.8, rookie ~4-5.4, lazy ~1-1.6; the rival
+  ~5-6.5 on every difficulty. Per mandate (default bot, Normal, met/offered): turn 62/69, tagdef 34/37, newchamp 34/40, women2 31/35,
+  arcpay 66/82, debut 29/36, feud45 56/73, win2 28/38, me4 25/36, show4 17/40, grow 9/52 (tools/check-mandates.py tests each one).
+  Known: the rival delivers almost no debut (4/50) or rookie (1/31) mandates — rivalstory.js mandChase has no step for debut,
+  me4, show4, win2, feud45 or grow; and the rival spends ~1-5.5 weeks a season in the red on Hard (S2 worst), the player ~0.
 """
 import argparse, asyncio, json, os, socket, statistics as st, subprocess, sys, tempfile, time
 
@@ -116,11 +115,23 @@ def table(results):
                          'stips/show you': m([s.get('stipP', 0) / s['weeks'] for s in S]), 'stip $K/wk you': m([s.get('stipPc', 0) / s['weeks'] for s in S]), 'stip $K/wk rival': m([s.get('stipAIc', 0) / s['weeks'] for s in S]),
                          'B&G price': m([s.get('bngPrice', 0) for s in S if s.get('bngPrice')]), 'bank at B&G': m([s.get('bankBng', 0) for s in S if s.get('bngPrice')]), 'B&G you': m([s.get('bngPc', 0) for s in S]), 'B&G rival': m([s.get('bngAI', 0) for s in S]), 'min bank you': m([s.get('minBank', 0) for s in S]), 'min bank rival': m([s.get('minBankAI', 0) for s in S]),
                          'rival roster': m([s['aiW'][-1][4] for s in S if s.get('aiW')]), 'rival payroll': m([s['aiW'][-1][2] for s in S if s.get('aiW')]), 'weeks red you': m([s.get('redWk', 0) for s in S]), 'weeks red rival': m([s.get('redWkAI', 0) for s in S]), 'max advance you': m([s.get('adv', 0) for s in S]), 'max advance rival': m([s.get('advAI', 0) for s in S]),
+                         'mandates offered you': m([sum(v[0] for v in (s.get('mdp') or {}).values()) for s in S]), 'mandates met you': m([sum(v[1] for v in (s.get('mdp') or {}).values()) for s in S]),
+                         'mandates offered rival': m([sum(v[0] for v in (s.get('mdai') or {}).values()) for s in S]), 'mandates met rival': m([sum(v[1] for v in (s.get('mdai') or {}).values()) for s in S]),
                          'buzz you': m([e['buzz']['p'] for e in E if e.get('buzz')]), 'buzz rival': m([e['buzz']['ai'] for e in E if e.get('buzz')]),
                          'errors': errs})
     if not rows: print('no complete seasons'); return
     keys = list(dict.fromkeys(k for r in rows for k in r))
     for k in keys: print(f'{k:>20} ' + ' '.join(f'{str(r.get(k, "-")):>16}' for r in rows))
+    # each network mandate: how often it was handed out and how often it was delivered (you / rival), all seasons together
+    print()
+    for key in sorted(results):
+        for side, lbl in (('mdp', 'you'), ('mdai', 'rival')):
+            T = {}
+            for g in results[key]:
+                for s in g['seasons']:
+                    for k, v in (s.get(side) or {}).items():
+                        t = T.setdefault(k, [0, 0, 0]); t[0] += v[0]; t[1] += v[1]; t[2] += v[2]
+            if T: print(f'mandates {key} {lbl}: ' + ' · '.join(f'{k} {v[1]}/{v[0]}' for k, v in sorted(T.items())))
     bad = [e for G in results.values() for g in G for e in g['errs'] + g['perr']]
     print('\nerrors:', len(bad)); [print('  ' + e) for e in bad[:10]]
 

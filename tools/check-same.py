@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Same-game check: proves a cleanup changed nothing about how the game plays.
 
-    python3 tools/check-same.py <older-commit> [--weeks 30]
+    python3 tools/check-same.py <older-commit> [--weeks 50]
 
-Plays the same seeded games (Math.random and the clock are fixed, then reseeded right before the run) in an older commit
+Plays the same seeded games (Math.random and the clock are fixed, then reseeded right before the run) for 50 weeks,
+across a season end and the offseason redraft, in an older commit
 and in this checkout with tools/balance-sim.js, and compares the final save byte for byte (S.fmt, the save-format stamp,
 is ignored). Use it for refactors that must not change play: moving code, hookStep conversions, removing dead code.
 Gameplay or balance changes will (correctly) show DIFFERENT — use tools/balance-sweep.py for those.
@@ -46,7 +47,7 @@ async def play(p, port, seed, diff, engaged, weeks, sim, strip=''):
 
 
 async def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('commit'); ap.add_argument('--weeks', type=int, default=30); ap.add_argument('--strip', default='')
+    ap = argparse.ArgumentParser(); ap.add_argument('commit'); ap.add_argument('--weeks', type=int, default=50); ap.add_argument('--strip', default='')
     a = ap.parse_args()
     from playwright.async_api import async_playwright
     old = tempfile.mkdtemp(prefix='tksim-old-')

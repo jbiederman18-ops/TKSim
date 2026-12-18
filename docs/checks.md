@@ -4,8 +4,8 @@ CLAUDE.md's "Checks to run" table says when to run each; this is how they work.
 
 ## Proving a refactor changes nothing
 For cleanup that shouldn't change play (moving code, hookStep conversions, removing dead code or CSS), run
-`python3 tools/check-same.py <older-commit>`: it plays the same seeded games (~30 weeks, five seeds and difficulties) in both
-builds and compares the final save byte for byte. It must say "Same game ✓" (`--strip 'JS'` drops a field you removed on
+`python3 tools/check-same.py <older-commit>`: it plays the same seeded games (50 weeks — across a season end and the offseason redraft — five seeds and
+difficulties) in both builds and compares the final save byte for byte. It must say "Same game ✓" (`--strip 'JS'` drops a field you removed on
 purpose from the save copy first). The balance sweep only shows "within noise", so it can't prove a refactor is safe; use it
 for real gameplay changes. For CSS or screen-code cleanup, also compare the screens: v510 used a side-by-side run of both
 builds on a virtual clock, clicking through the game and comparing every element's HTML and computed style after each click —
@@ -21,12 +21,26 @@ nothing auto-opens), and own-card edits wait `MP_OWN_WAIT` before saving (league
 `mpAdvance` airs the week inside the save of the last GM to lock in and `lgRvSet` writes `S.online.rv` (the seats in reveal order, `go` stamps); every screen's `lgRvWait` holds each show's reveal until that GM taps Start your reveal (`lgRvGo`). `partyRetire` turns a league saved during a party night (pre-v733) back into an ordinary week when it loads.
 
 ## Office-door choices
-`python3 tools/check-choices.py` (~1 min) plays every front-office situation (CRISES) answer by answer on copies of the same mid-season game with the same dice, and flags an answer that is never better than another on average and at worst (DOMINATED), does nothing (FLAT) or matches another (SAME). Run it after adding or changing a situation; every answer should be worth picking. Known exception: Contract demands' "Refuse" (the title-shot promise it loses to binds you to a PPV match, which the tool can't price). Grievances and confrontations need conditions the tool doesn't set up, so they show as "never fit". `--pitches` audits wrestler pitches (no / go / promise kept / promise broken) and `--agents` the agents' contract calls (price now, next week, off the market).
+`python3 tools/check-choices.py` (~1 min) plays every front-office situation (CRISES) answer by answer on copies of the same mid-season game with the same dice, and flags an answer that is never better than another on average and at worst (DOMINATED), does nothing (FLAT) or matches another (SAME). Run it after adding or changing a situation; every answer should be worth picking. Known exception: Contract demands' "Refuse" (the title-shot promise it loses to binds you to a PPV match, which the tool can't price). Grievances, confrontations, Retirement whispers and the raise and beef pitches are staged on the copy when the test game doesn't have them (marked [staged]). `--pitches` audits wrestler pitches (no / go / promise kept / promise broken) and `--agents` the agents' contract calls (price now, next week, off the market). `--visitors` audits every other visitor in the office line — the rescue offer, arc holds, friend groups, trait slots, team names, call-ups, reinventions, tampering, medical calls, trades, countdown debuts, open challengers and tapes — by taking each button on a copy; its docstring lists the flags that are only a later cost the tool can't see.
 
 ## Balance sweeps
 `python3 tools/balance-sweep.py --compare <older-commit>` plays full seasons headlessly and prints show ratings, nights and seasons won, fans, money, popularity spread, morale, injuries and errors side by side (~1 min; older commits are fetched automatically). Run it after any change to ratings, fans, money, popularity, stamina, the card or Suggest the rest. Only print the summary lines you need.
-- The default bot is an attentive player: answers the office line, books the Needs your attention must-dos (promises, clauses, title defenses — it crowns vacant belts too — the weekly goal, the chant), then taps Suggest the rest and buys production like the rival. `--lazy` only taps Suggest; `--engaged` books like a sharp rival.
-- Baselines and known issues are in the script's docstring — compare against them rather than against old targets.
+- The default bot is an attentive player: answers the office line, books the Needs your attention must-dos (promises, clauses, title defenses — it crowns vacant belts too — the weekly goal, the network mandate, the chant), then taps Suggest the rest and buys production like the rival. `--lazy` only taps Suggest; `--engaged` books like a sharp rival; `--rookie` / `--moderate` do part of the checklist. Rows 'mandates offered/met' and a per-mandate line under the table show how often each side delivers its mandates.
+- What no bot does: sell-outs (sponsors, gear, gimmicks), trades, prospect tapes, reinventions, medical calls and tampering — a change to those systems doesn't show in the sweep.
+- The current baseline (v831) and known issues are in the script's docstring; older baselines are in docs/balance-history.md.
+
+## Network mandates
+`python3 tools/check-mandates.py` (~2 min) tests the rule that every mandate the network hands out can be delivered: at 12
+points across two seasons it hands out each mandate whose `ok()` lets it through, on a copy of the game, and plays to its PPV
+with the attentive bot chasing it. NEVER (offered, never delivered) is a broken gate; UNCERTAIN (under 80% delivered) means the
+mandate leans on luck or skill rather than a booking choice. `--idle` adds a bot that doesn't chase, to show what comes free.
+Run it after adding or changing a mandate (season.js MANDS) or what a mandate's `ok()` reads.
+
+## Arcs and the draft
+`python3 tools/arc-sweep.py` (add `AGED=1` for a season-2 game with every title held) walks every arc's stops and payoff
+for every wrestler it's offered to: it must report no impossible stop and no planGap (a stop Book it can't book). Run it
+after changing arcs.js. `python3 tools/draft-sweep.py` compares draft strategies (the game's picker, stars, random, money
+held back) across seasons with the offseason redraft; baselines are in its docstring.
 
 ## Known failures
 Failures that happen on main before any change, so they're not yours to debug unless that's the task. Add one here (check, setup, what it says, since which version) when you confirm it on the commit before yours; remove it when it's fixed.

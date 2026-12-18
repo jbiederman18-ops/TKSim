@@ -159,4 +159,19 @@ v787 sim refresh (tools only): an office-door and checklist audit found the atte
   tapes, reinvention requests, trade offers, medical calls (they heal normally) and tampering (only bites if a contract runs out).
   24 games x 2 seasons, seasons won S1/S2, old sim -> new: Normal default 96/88% -> 96/96%, Hard 88/79% -> 92/88%; engaged 100/100%
   and lazy 0/0% on both. Fans, stars and morale within noise.
+v787 skill levels (--rookie, --moderate; ROOKIE / MODERATE below), 32 games x 3 seasons, seasons won S1/S2/S3 (fans gained K, S1):
+  Normal: lazy 0/0/0% (162), rookie 50/47/56% (601), moderate 94/75/78% (784), default 97/84/78% (894), engaged 100/100/100% (1045).
+  Hard:   lazy 0/0/0% (171), rookie 19/16/22% (603), moderate 66/69/66% (778), default 91/88/69% (905), engaged 97/100/97% (1055).
+  The rival's fans gained barely move with the opponent (Normal ~510-740K, Hard ~615-820K): Hard is ~+100K a season, so it
+  bites hardest on the rookie and moderate players, who gain ~600-780K.
+v792 (Hard rival plays for every fan, no bonus stars: drafts for crowds, arcs on your bank rule, payoffs booked when built, every
+  PPV promise kept, chases its network mandate), 32 games x 3 seasons, seasons won S1/S2/S3 (rival fans gained K, S1):
+  Hard: lazy 0/0/0%, rookie 16/16/25%, moderate 47/53/38%, default 84/75/44%, engaged 100/100/88% (rival ~700-770K, was ~615-720K;
+  rival arcs paid ~12.5 a season, was ~8.5; mandates delivered ~7, was ~1-2). Normal (unchanged rules): rookie 31/38/50%, moderate
+  94/66/62%, default 91/84/72%, engaged 100% — fans gained match v787 within a few K, so the win-rate moves are noise.
+  What the expert still has that the rival doesn't: wrestlers' pitches kept (~5K fans a week with arcs), more mandates and per-crowd booking.
+v795 (Hard rival's wrestlers pitch: main event / featured promo / feud on the player's Go-for-it terms, ~11 yeses, ~8 kept, ~2 broken,
+  ~7 deliveries a season), 32 games x 3 seasons, Hard seasons won S1/S2/S3: rookie 22/22/19%, moderate 53/50/56%, default 88/66/62%,
+  engaged 97/97/94%; rival fans gained ~685-770K — within noise of v792. Pitches move the rival's locker room more than its fans:
+  the deliveries (~28K a season) are about what re-shuffling its card for them costs. Normal unchanged (16 x 2 within noise).
 ```
