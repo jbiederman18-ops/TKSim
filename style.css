@@ -19,14 +19,6 @@ html,body{overflow-anchor:none}/* v314: whole-screen redraws confused scroll anc
 @font-face{font-family:'Graduate';src:url(fonts/graduate.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Bungee';src:url(fonts/bungee.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Barlow';src:url(fonts/barlow-700.woff2) format('woff2');font-weight:700;font-style:normal;font-display:swap}
-@font-face{font-family:'Rye';src:url(fonts/rye.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:'Abril Fatface';src:url(fonts/abrilfatface.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:'Creepster';src:url(fonts/creepster.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:'Luckiest Guy';src:url(fonts/luckiestguy.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:'Permanent Marker';src:url(fonts/permanentmarker.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:'Pacifico';src:url(fonts/pacifico.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:'Fredoka';src:url(fonts/fredoka.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}
-@font-face{font-family:'Bangers';src:url(fonts/bangers.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
 *{box-sizing:border-box}
 html,body{margin:0;color:var(--text);font-family:'Barlow',-apple-system,Segoe UI,Roboto,sans-serif;font-weight:500;font-size:15px;line-height:1.4;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);touch-action:pan-x pan-y}
@@ -1437,8 +1429,6 @@ html.lk-hy .fdhome{padding:4px 12px 12px}html.lk-hy .fdhome .fdunl{border:0;back
 @media (min-width:1100px){body:not(.tv) #srv:not(.srtv) .mcwrap:not(.fold) .mcr.nt:not(.cur) .mcnote{position:static;flex:none;max-height:none;overflow:visible;padding:3px 10px 5px;background:rgba(0,0,0,.4);box-shadow:none}
  body:not(.tv) #srv:not(.srtv) .mcwrap:not(.fold) .mcr.nt:not(.cur) .mcnote .twnote{font-size:11.5px;line-height:1.3}}
 /* sponsor names in their own lettering (sellout.js soLogo) */
-.solg{font-style:normal;font-weight:400;text-transform:none;letter-spacing:0}
-.solg[style*=Fredoka]{font-weight:600}
 .solg-big{display:block;font-size:1.25em;line-height:1.15;margin-bottom:4px;color:var(--gold)}
 .solg-sub{font-size:20px;color:var(--gold);margin:2px 0 6px}
 .pf-sub.so-when{margin:18px 0 2px}

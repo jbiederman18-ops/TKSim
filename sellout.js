@@ -24,19 +24,19 @@ const SO={spot:{n:'Promo spot',i:'🎙️',pay:.5,pop:1,mor:4},
  gim:{n:'Brand gimmick',i:'🏷️',pay:6,pop:8,mor:20,merch:.25}};
 const SO_STAR=80,SO_STARK=.025,SO_HEEL=.85,SO_GEAR_SHOWS=4,SO_GIM_MIN=12,SO_BACK=.4,SO_DOOR=1.25,SO_SPOT_ST=.25;
 /* the sponsors: a brand gimmick renames the wrestler after the brand itself */
-const SO_BR=[{b:"Big Mama's Cornish Hens and Industrial Supplies",f:'Rye'},
- {b:'Stoolebarre Powder Emporium',f:'Abril Fatface'},
- {b:"Sally's Germ Palace",f:'Creepster'},
- {b:"Oh No! It's Cereal!",f:'Luckiest Guy'},
- {b:'Buy My Car! I Am Tired of My Car!',f:'Permanent Marker'},
- {b:"Peeping Perry's Nudist Colony",f:'Pacifico'},
- {b:'JoshChat',f:'Fredoka'},
- {b:'Dyson',f:'Russo One'},
- {b:'The Big Bang Theory, on TBS',f:'Bangers'},
- {b:"Denny's Discount Firefighters",f:'Bungee'}];
+const SO_BR=[{b:"Big Mama's Cornish Hens and Industrial Supplies"},
+ {b:'Stoolebarre Powder Emporium'},
+ {b:"Sally's Germ Palace"},
+ {b:"Oh No! It's Cereal!"},
+ {b:'Buy My Car! I Am Tired of My Car!'},
+ {b:"Peeping Perry's Nudist Colony"},
+ {b:'JoshChat'},
+ {b:'Dyson'},
+ {b:'The Big Bang Theory, on TBS'},
+ {b:"Denny's Discount Firefighters"}];
 window.SO=SO;window.SO_BR=SO_BR;
-/* a sponsor's name in its own lettering (f: its font, in style.css; .solg keeps it upright and in its own case) */
-const soLogo=br=>{const x=typeof br==='string'?(SO_BR.find(y=>y.b===br)||{b:br}):br;return x.f?`<span class="solg" style="font-family:'${x.f}',sans-serif">${esc(x.b)}</span>`:esc(x.b)};
+/* a sponsor's name as the screens show it */
+const soLogo=br=>esc(typeof br==='string'?br:br.b);
 window.soLogo=soLogo;
 const poss=n=>/s$/i.test(n)?n+"'":n+"'s";
 
@@ -139,12 +139,12 @@ function soAsk(id,k,m){const w=S.w[id];if(!w)return;const why=soBlock(w,k);if(wh
  const grp=(h,rows)=>`<div class="pf-sub so-when">${h}</div>${rows.join('')}`;
  const wk=soWeeks(w,k),span=k==='gear'?`${wk} shows`:`${wk} weeks`,merch=SO[k].merch!=null?Math.round(SO[k].merch*100):100;
  const now=[it(`${soLogo(br)} pays`,`+${money(pay)}`,'good'),it('Popularity',`${p0} → ${p1}`,'bad'),it('Morale',`${m0} → ${m1}`,'bad')];
- if(k==='gim')now.push(it('Ring name',soLogo({b:gimName(w,br),f:br.f})));
+ if(k==='gim')now.push(it('Ring name',soLogo(gimName(w,br))));
  if(k!=='spot'){const b0=Math.round((backlash('p')-1)*100),b1=Math.round(.3*Math.min(6,((S.sold&&S.sold.p)||0)+1)*100);
   if(b1>b0)now.push(it('Fans notice you selling out',`${b0?`+${b0}% → `:''}+${b1}%`,'bad','more fans lost to your next company sell-out'))}
  let body;
  if(k==='spot')body=grp('Right now',now)+grp('Their next segment',[it('Reads the ad on air',`−${fracTxt(SO_SPOT_ST)}★`,'bad')]);
- else{const during=[k==='gim'?it(`Wrestles as ${soLogo({b:gimName(w,br),f:br.f})}`):it(`${soLogo(br)} on their gear`),
+ else{const during=[k==='gim'?it(`Wrestles as ${soLogo(gimName(w,br))}`):it(`${soLogo(br)} on their gear`),
    it('Their merch counts for',`${merch}%`,'bad')];
   body=grp('Right now',now)+grp(`For the next ${span}`,during)}
  openModal(`${m?stepH(3,`${SO[k].i} ${SO[k].n} for ${esc(w.name)}`):`<div class="h mhd">${SO[k].i} ${SO[k].n} for ${esc(w.name)}</div>`}${body}
