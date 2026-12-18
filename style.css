@@ -1525,3 +1525,6 @@ html.lk-hy .tourbox .tpsched{margin-top:4px}
 @media (min-width:900px){html.lk-hy .tpsched{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
 html.lk-hy .tpbest{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
 html.lk-hy .tpbest>.tiny{font-size:13px;color:#d8d4cb}
+html.lk-hy .tpprev{margin:10px 0;padding:10px 12px;font-size:14px;line-height:1.5}
+html.lk-hy .tpprev .tpcut{margin-top:6px;font-size:13px}
+html.lk-hy .tpprev .tpcut.warn{color:#e6b640}html.lk-hy .tpprev .tpcut.bad{color:var(--bad)}
