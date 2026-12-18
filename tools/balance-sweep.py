@@ -20,7 +20,7 @@ assistant.
 
 Current baseline (compare new numbers against these; every older run, v354-v831, is in docs/balance-history.md — read it
 only when you need an old number):
-v836 certain mandates, rival mandate steps and money, Easy/Normal retune. 16 games x 2 seasons, --rookie --moderate, seasons
+v837 certain mandates, rival mandate steps and money, Easy/Normal retune. 16 games x 2 seasons, --rookie --moderate, seasons
   won S1/S2 (fans gained K, S1):
   Easy:   rookie 50/56% (680), moderate 100/100% (892), default 100/100% (1019); rival ~540-650K.
   Normal: rookie 25/12% (636), moderate 56/56% (861), default 88/88% (981); rival ~730-840K. (32 games: moderate 84/66%.)

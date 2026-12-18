@@ -28,7 +28,7 @@ nothing auto-opens), and own-card edits wait `MP_OWN_WAIT` before saving (league
 - The default bot is an attentive player: answers the office line, books the Needs your attention must-dos (promises, clauses, title defenses — it crowns vacant belts too — the weekly goal, the network mandate, the chant), then taps Suggest the rest and buys production like the rival. `--lazy` only taps Suggest; `--engaged` books like a sharp rival; `--rookie` / `--moderate` do part of the checklist. Rows 'mandates offered/met' and a per-mandate line under the table show how often each side delivers its mandates.
 - What no bot does: sell-outs (sponsors, gear, gimmicks), trades, prospect tapes, reinventions, medical calls and tampering — a change to those systems doesn't show in the sweep.
 - To try a setting before writing it in: `--pre NAME=JS` adds a default-bot variant with that JS run on the page first (e.g. `--pre "fa1=AIQ.hard.fa=1"`, repeatable), and `--all-pre JS` runs it for every variant of this checkout (with `--rookie --moderate`, a setting on every skill level). Use 24–32 games when choosing between settings: at 16, seasons won move ±12%.
-- The current baseline (v836) and known issues are in the script's docstring; older baselines are in docs/balance-history.md.
+- The current baseline (v837) and known issues are in the script's docstring; older baselines are in docs/balance-history.md.
 
 ## Network mandates
 `python3 tools/check-mandates.py` (~2 min) tests the rule that every mandate the network hands out can be delivered: at 12
@@ -48,4 +48,4 @@ held back) across seasons with the offseason redraft; baselines are in its docst
 
 ## Known failures
 Failures that happen on main before any change, so they're not yours to debug unless that's the task. Add one here (check, setup, what it says, since which version) when you confirm it on the commit before yours; remove it when it's fixed.
-- (none recorded yet)
+- `GMS=4 SCEN=./audit.cjs node tools/league/league-sim.cjs` (v835): intermittent — some runs end "AUDIT FOUND 2–4 PROBLEM(S)" from the week-1 audit (`!! phones disagree on hype` / `farm`, `!! <GM> vs league: hype … · league undefined`, `priv [opps …]`); a rerun of the same commit can pass.
