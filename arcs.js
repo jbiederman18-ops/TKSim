@@ -907,7 +907,7 @@ const ARC_LEAN={techshow:'tech',tap:'tech',school:'tech',hardcore:'blood',transf
 const ARC_LEAN_X=3;
 function arcPhase(){const wk=S.week||1;const cl=Object.keys(PPVS).map(Number).filter(w=>/WrestleMania|All In/.test(PPVS[w]));if(!cl.length)cl.push(Math.max(...Object.keys(PPVS).map(Number)));
  const to=cl.filter(w=>w>=wk).map(w=>w-wk)[0],from=cl.filter(w=>w<wk).map(w=>wk-w).pop();let p;
- if(to!=null&&to<=6)p={s:.8,m:1.3,b:2.5,t:'the road to the big show'};else if(from!=null&&from<=3)p={s:2.5,m:1,b:.4,t:'fresh starts after the big show'};else if(wk<=8)p={s:3,m:1,b:.3,t:'the start of the season'};else p={s:1.3,m:2,b:.8,t:'the middle of the season'};
+ if(to!=null&&to<=6)p={s:.8,m:1.3,b:2.5,t:'the road to the big show'};else if(from!=null&&from<=3)p={s:2.5,m:1,b:.4,t:'after the big show'};else if(wk<=8)p={s:3,m:1,b:.3,t:'the start of the season'};else p={s:1.3,m:2,b:.8,t:'the middle of the season'};
  if(S.season>=2)p=Object.assign({},p,{b:p.b*1.3,m:p.m*1.1});return p}
 window.arcPhase=arcPhase;
 function arcWeight(k,A){const ph=arcPhase();let w=ph[ARC_SIZE[k]||'m'];const l=ARC_LEAN[k];if(l&&aGrpOf(A).includes(l))w*=ARC_LEAN_X;if((A.arcLast||[]).includes(k))w*=.3;return w}
@@ -1586,7 +1586,7 @@ function arcActHtml(a){const D=aD(a);const A=aW(a.a);const pay=a.stage==='pay';c
  <div class="abody">${aKick(D,a.k,a.v,`${ARC_LANES[a.star?'star':D.lane]}`)}<div class="ahd sm">${esc(arcHead(a)||D.d)}</div>${arcTrack(a.need,a.have,a.stage)}
  <div class="anx"><span>${pay?'★ Payoff':`Stop ${a.have+1} of ${a.need}`}: ${esc(arcNow(a).replace(/^Payoff: /,'').replace(/Next: /,''))}</span></div><div class="aleft2 ${a.end-AW()<1?'bad':''}">${arcLeft(a).replace(/<[^>]+>/g,'')}</div></div></button>`}
 window.arcsView=function(){const l=arcList().filter(a=>aMine(a.a)&&!a.done);const ph=arcPhase();
- const head=typeof pageHead==='function'?pageHead('Storylines','Arcs',`<b>${l.length}/${ARC_SLOTS}</b><small>Running</small>`,{sub:`${esc(ph.t.charAt(0).toUpperCase()+ph.t.slice(1))}: ${ph.b>=2?'big, season-defining stories':ph.s>=2.5?'small stories':'mid-sized stories'} fit best`}):'';
+ const head=typeof pageHead==='function'?pageHead('Storylines','Arcs',`<b>${l.length}/${ARC_SLOTS}</b><small>Running</small>`,{sub:`${esc(ph.t.charAt(0).toUpperCase()+ph.t.slice(1))}: mostly ${ph.b>=2?'big, season-defining stories':ph.s>=2.5?'small stories':'mid-sized stories'} on offer`}):'';
  if(S.phase!=='season')return head+`<div class="card"><div class="muted">Arcs start once the season is under way.</div></div>`;
  const open=ARC_SLOTS-l.length;
  const busy=id=>arcList().concat(arcHeld()).some(a=>!a.done&&(a.a===id||a.b===id||a.c===id));
