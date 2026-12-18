@@ -26,17 +26,21 @@ const SO={spot:{n:'Promo spot',i:'🎙️',pay:.5,pop:1,mor:4},
  gim:{n:'Brand gimmick',i:'🏷️',pay:6,pop:8,mor:20,merch:.25}};
 const SO_STAR=80,SO_STARK=.025,SO_HEEL=.85,SO_GEAR_SHOWS=4,SO_GIM_MIN=12,SO_BACK=.4,SO_MELT=35,SO_DOOR=1.25,SO_SPOT_ST=.25;
 /* the sponsors: a brand gimmick renames the wrestler after the brand itself */
-const SO_BR=[{b:"Big Mama's Cornish Hens and Industrial Supplies"},
- {b:'Stoolebarre Powder Emporium'},
- {b:"Sally's Germ Palace"},
- {b:"Oh No! It's Cereal!"},
- {b:'Buy My Car! I Am Tired of My Car!'},
- {b:"Peeping Perry's Nudist Colony"},
- {b:'JoshChat'},
- {b:'Dyson'},
- {b:'The Big Bang Theory, on TBS'},
- {b:"Denny's Discount Firefighters"}];
+const SO_BR=[{b:"Big Mama's Cornish Hens and Industrial Supplies",f:'Rye'},
+ {b:'Stoolebarre Powder Emporium',f:'Abril Fatface'},
+ {b:"Sally's Germ Palace",f:'Creepster'},
+ {b:"Oh No! It's Cereal!",f:'Luckiest Guy'},
+ {b:'Buy My Car! I Am Tired of My Car!',f:'Permanent Marker'},
+ {b:"Peeping Perry's Nudist Colony",f:'Pacifico'},
+ {b:'JoshChat',f:'Fredoka'},
+ {b:'Dyson',f:'Russo One'},
+ {b:'The Big Bang Theory, on TBS',f:'Bangers'},
+ {b:"Denny's Discount Firefighters",f:'Bungee'}];
 window.SO=SO;window.SO_BR=SO_BR;
+/* a sponsor's name in its own lettering (f: its font, in style.css; .solg keeps it upright and in its own case) */
+const soLogo=br=>{const x=typeof br==='string'?(SO_BR.find(y=>y.b===br)||{b:br}):br;return x.f?`<span class="solg" style="font-family:'${x.f}',sans-serif">${esc(x.b)}</span>`:esc(x.b)};
+window.soLogo=soLogo;
+const poss=n=>/s$/i.test(n)?n+"'":n+"'s";
 
 const inS=()=>S&&S.phase==='season';
 const brIx=(w,salt)=>{let h=0;const s=w.id+'|'+AW()+'|'+(salt||'');for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)%SO_BR.length};
@@ -127,7 +131,7 @@ const fx1=v=>(Math.round(v*10)/10).toString();
 function soRows(w,id,m){const s=w.so;let body='';const M=m?',1':'';
  if(w.soSpot)body+=`<div class="pf-row"><span class="pf-l">🎙️ Ad to read · ${esc(w.soSpot.b)}</span><span class="pf-v warnt">−${fracTxt(SO_SPOT_ST)}★</span><div class="pf-s">Their next segment rates a little lower while they read it.</div></div>`;
  if(s){const left=soLeft(w),owe=soRefund(w,1);
-  body+=`<div class="pf-row"><span class="pf-l">${SO[s.k].i} ${SO[s.k].n} · ${esc(s.b)}${s.old?`<br><small>Real name: ${esc(s.old)}</small>`:''}</span><span class="pf-v">${left} show${left===1?'':'s'} left</span><div class="pf-s">Paid ${money(s.pay)}. Their merch counts for ${Math.round(SO[s.k].merch*100)}% while it runs. Under ${SO_MELT} morale they'll trash the sponsor, who pulls out and takes back half of what's left.</div></div>
+  body+=`<div class="pf-row"><span class="pf-l">${SO[s.k].i} ${SO[s.k].n} · ${soLogo(s.b)}${s.old?`<br><small>Real name: ${esc(s.old)}</small>`:''}</span><span class="pf-v">${left} show${left===1?'':'s'} left</span><div class="pf-s">Paid ${money(s.pay)}. Their merch counts for ${Math.round(SO[s.k].merch*100)}% while it runs. Under ${SO_MELT} morale they'll trash the sponsor, who pulls out and takes back half of what's left.</div></div>
   <div class="pf-act"><button class="btn sec" onclick="soBuyAsk('${id}'${M})">Buy out the deal · repay ${money(owe)}</button></div>`}
  else{body+=Object.keys(SO).map(k=>{const why=soBlock(w,k);const pay=soPay(w,k);
    return `<div class="pf-row${why?' pf-lock':' tap'}"${why?'':` onclick="soAsk('${id}','${k}'${M})"`}><span class="pf-l">${SO[k].i} ${SO[k].n}</span><span class="pf-v ${why?'':'good'}">+${money(pay)}</span><div class="pf-s">${why?esc(why):`−${fx1(soPopLoss(w,k))} popularity · −${soMorLoss(w,k)} morale${k==='spot'?` · next segment −${fracTxt(SO_SPOT_ST)}★`:k==='gear'?` · ${SO_GEAR_SHOWS} shows`:k==='gim'?` · ${soWeeks(w,k)} weeks, new ring name`:''}`}</div></div>`}).join('')}
@@ -137,10 +141,10 @@ window.soHtml=soHtml;
 
 const stepH=(n,t)=>`<div class="muted tiny" style="letter-spacing:.08em;text-transform:uppercase">Sell out a wrestler · step ${n} of 3</div><div class="h mhd">${t}</div>`;
 function soAsk(id,k,m){const w=S.w[id];if(!w)return;const why=soBlock(w,k);if(why){toast(why);return}const br=soBrand(w);const pay=soPay(w,k);
- const what=k==='spot'?`${esc(w.name)} reads a ${esc(br.b)} ad in their next segment, which rates ${fracTxt(SO_SPOT_ST)}★ lower.`:k==='gear'?`${esc(br.b)}'s logo goes on ${esc(w.name)}'s gear for the next ${SO_GEAR_SHOWS} shows. Their merch counts for ${Math.round(SO.gear.merch*100)}% meanwhile.`:
+ const what=k==='spot'?`${esc(w.name)} reads a ${esc(br.b)} ad in their next segment, which rates ${fracTxt(SO_SPOT_ST)}★ lower.`:k==='gear'?`${esc(poss(br.b))} logo goes on ${esc(poss(w.name))} gear for the next ${SO_GEAR_SHOWS} shows. Their merch counts for ${Math.round(SO.gear.merch*100)}% meanwhile.`:
   `${esc(w.name)} becomes <b>${esc(gimName(w,br))}</b>, the brand's walking mascot, for ${soWeeks(w,k)} weeks. Their merch counts for ${Math.round(SO.gim.merch*100)}% meanwhile. When it ends they get their name back and win back ${Math.round(SO_BACK*100)}% of the popularity it cost.`;
  openModal(`${m?stepH(3,`${SO[k].i} ${SO[k].n} for ${esc(w.name)}`):`<div class="h mhd">${SO[k].i} ${SO[k].n}</div>`}<p class="scene">${what}</p>
-  <div class="pf-row"><span class="pf-l">${esc(br.b)} pays now</span><span class="pf-v good">+${money(pay)}</span></div>
+  <div class="pf-row"><span class="pf-l">${soLogo(br)} pays now</span><span class="pf-v good">+${money(pay)}</span></div>
   <div class="pf-row"><span class="pf-l">Popularity</span><span class="pf-v bad">−${fx1(soPopLoss(w,k))}</span></div>
   <div class="pf-row"><span class="pf-l">Morale</span><span class="pf-v bad">−${soMorLoss(w,k)}</span><div class="pf-s">${esc(w.name)} is at ${Math.round(w.mor)}.${k!=='spot'?` Under ${SO_MELT} while the deal runs, they trash the sponsor.`:''}</div></div>
   ${k!=='spot'?`<div class="pf-row"><span class="pf-l">Sell-out backlash</span><span class="pf-v warnt">+1</span><div class="pf-s">Sponsored segments and other sell-outs cost more fans tonight.</div></div>`:''}
@@ -162,16 +166,16 @@ function soMenu(){if(!inS())return;const wb=soWeekBlock(),br=soWeekBrand();const
  const cards=l.map(w=>{const best=soBest(w);
   const why=!w.so&&w.soSpot?'🎙️ Ad to read':'';
   return wcard(w,{why,info:w.so?`Signed · ${soLeft(w)} show${soLeft(w)===1?'':'s'} left`:best?`up to +${money(best)}`:'No deal fits',on:`soPick('${w.id}')`})}).join('');
- openModal(`${stepH(1,`${esc(br.b)} offered to sponsor a wrestler`)}<p class="scene">Pick who. ${esc(br.b)} pays up front, straight into tonight's budget: the bigger the star, the more they pay, and the more it costs that wrestler in popularity and morale. A new sponsor calls every week.</p>
+ openModal(`${stepH(1,`<span class="solg-big">${soLogo(br)}</span>offered to sponsor a wrestler`)}
   ${wb?`<div class="pf-note warnt" style="margin:8px 0">🚫 ${esc(wb)}. You can still look.</div>`:''}<div class="cgrid mt">${cards}</div><button class="btn ghost mt" onclick="closeModal()">Back to booking</button>`)}
 /* step 2: which deal */
 function soPick(id){const w=S.w[id];if(!w||w.own!=='p')return soMenu();const br=soWeekBrand();
- openModal(`${stepH(2,`Which deal for ${esc(w.name)}?`)}<p class="scene">${esc(br.b)}'s three offers. ${esc(w.name)} is at popularity ${Math.round(w.pop)} and morale ${Math.round(w.mor)}${w.al==='h'?'; brands pay heels a little less':''}.</p><div class="pf-sec" style="margin-top:8px">${soRows(w,id,1)}</div>
+ openModal(`${stepH(2,`Which deal for ${esc(w.name)}?`)}${w.so?'':`<div class="solg-sub">${soLogo(br)}</div>`}<div class="pf-sec" style="margin-top:8px">${soRows(w,id,1)}</div>
   <button class="btn ghost mt" onclick="soMenu()">Back: pick someone else</button>`)}
 /* the menu's own button, under the company sell-outs */
 hookStep('sellCard','sellout.js',{after(ctx,html){if(typeof html!=='string'||!inS())return;try{
  const l=ownList('p');const best=l.reduce((a,w)=>Math.max(a,soBest(w)),0);const run=l.filter(w=>w.so||w.soSpot).length;const wb=soWeekBlock();
- return html+`<div class="row sb mt"><b class="tiny">🤝 Sell out a wrestler</b><span class="muted tiny">Paid now · costs them, not your fans</span></div><div class="sells"><button class="sell" onclick="soMenu()"><span class="si">💼</span><span class="st"><b>Sell out a wrestler</b><small>${esc(wb||`This week: ${soWeekBrand().b} wants to sponsor one of your wrestlers.`)}${run?` ${run} deal${run===1?'':'s'} running.`:''}</small></span><span class="sv"><b class="good">${best&&!wb?`up to +${money(best)} now`:'See deals'}</b><small class="bad">Their popularity &amp; morale</small></span></button></div>`}catch(e){console.warn('sellout menu',e)}}});
+ return html+`<div class="row sb mt"><b class="tiny">🤝 Sell out a wrestler</b><span class="muted tiny">Paid now · costs them, not your fans</span></div><div class="sells"><button class="sell" onclick="soMenu()"><span class="si">💼</span><span class="st"><b>Sell out a wrestler</b><small>${wb?esc(wb):`This week: ${soLogo(soWeekBrand())}`}${run?` ${run} deal${run===1?'':'s'} running.`:''}</small></span><span class="sv"><b class="good">${best&&!wb?`up to +${money(best)} now`:'See deals'}</b><small class="bad">Their popularity &amp; morale</small></span></button></div>`}catch(e){console.warn('sellout menu',e)}}});
 Object.assign(window,{soAsk,soSign,soBuyAsk,soBuy,soBlock,soMenu,soPick});
 
 /* ---------------- the brand rep at the office door ---------------- */
