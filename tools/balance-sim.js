@@ -126,12 +126,14 @@ window.SIM = async function (opt) {
 
   newGame('Bot', 'Rival', opt.diff, null, { as: !!opt.as });
   // draft: both sides use the game's own draft picker
-  /* opt.draft (draft-sweep.py): how the bot spends its cap. 'auto' = the game's picker; 'stars' = the most popular
+  /* opt.draft (draft-sweep.py): how the bot spends its cap. 'auto' = the game's picker; 'random' = any wrestler that fits; 'stars' = the most popular
      wrestler that fits every pick, cheap fill at the end; a number (e.g. .7) = the game's picker held to that share of the cap */
   const dr = opt.draft == null ? 'auto' : opt.draft;
   if (typeof dr === 'number' && S.draft) S.draft.capB = { p: Math.round(S.draft.cap * dr), ai: S.draft.cap };
   const starPick = () => { const mine = ownList('p'), needF = mine.length >= 3 && mine.filter(w => w.g === 'F').length / mine.length < .3; let l = Object.values(S.w).filter(w => inPool(w) && draftOk(w, 'p')); if (needF && l.some(w => w.g === 'F')) l = l.filter(w => w.g === 'F'); return l.sort((a, b) => b.pop - a.pop || mkt(a) - mkt(b))[0] };
-  let g = 0; while (S.phase === 'draft' && g++ < 2000) { const b = onClock(); const c = b === 'p' && dr === 'stars' ? starPick() || draftChoice(b) : draftChoice(b); if (!c) { finishDraft(); break } draftPick(c.id, b) }
+  /* 'random': a newcomer's draft — any wrestler that fits the pick, ignoring popularity, price and fit (keeps a third women like starPick) */
+  const randPick = () => { const mine = ownList('p'), needF = mine.length >= 3 && mine.filter(w => w.g === 'F').length / mine.length < .3; let l = Object.values(S.w).filter(w => inPool(w) && draftOk(w, 'p')); if (needF && l.some(w => w.g === 'F')) l = l.filter(w => w.g === 'F'); return l[Math.floor(Math.random() * l.length)] };
+  let g = 0; while (S.phase === 'draft' && g++ < 2000) { const b = onClock(); const c = b === 'p' && dr === 'stars' ? starPick() || draftChoice(b) : b === 'p' && dr === 'random' ? randPick() || draftChoice(b) : draftChoice(b); if (!c) { finishDraft(); break } draftPick(c.id, b) }
   const draftOut = { payroll: payroll('p'), cap: econCap(), draftCap: S.draft && S.draft.cap, bank: S.money.p, top6: ownList('p').map(w => w.pop).sort((a, b) => b - a).slice(0, 6).reduce((a, x) => a + x, 0) / 6, n80: ownList('p').filter(w => w.pop >= 80).length, aiPay: payroll('ai'), aiBank: S.money.ai };
   if (S.draft) delete S.draft.capB;
   const wlog = []; let signed = 0, resigned = 0, faSpend = 0;

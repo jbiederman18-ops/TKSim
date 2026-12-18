@@ -9,14 +9,14 @@ on free agents once the bank can carry them — the "build down the line" plan.
     python3 tools/draft-sweep.py                     # 16 games per strategy, Normal, 1 season + early-week table
     python3 tools/draft-sweep.py --diff hard --games 24 --seasons 2
 
-Strategies: auto (the game's own picker), stars (most popular wrestler that fits each pick), cap .85 / .7 / .55
+Strategies: auto (the game's own picker), random (any wrestler that fits each pick: a newcomer's draft), stars (most popular wrestler that fits each pick), cap .85 / .7 / .55
 (the game's picker held to that share of the draft cap, banking the rest: 4 weeks of the unused cap at the draft's end).
 """
 import argparse, asyncio, json, os, socket, statistics as st, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SIM = open(os.path.join(ROOT, 'tools', 'balance-sim.js')).read()
-STRATS = {'stars': 'stars', 'auto': 'auto', 'cap .85': .85, 'cap .7': .7, 'cap .55': .55}
+STRATS = {'stars': 'stars', 'auto': 'auto', 'random': 'random', 'cap .85': .85, 'cap .7': .7, 'cap .55': .55}
 
 
 def port():
