@@ -279,7 +279,9 @@ function cashAfter(b,m,res,notes,ctx){const c=m.cash;if(!c)return;const A=S.w[c.
  if(A.inj||A.own!==b||!C||C.id===A.id||C.own!==b||!m.sides.flat().includes(C.id)){if(mine)notes.push(`💼 ${A.name} had the briefcase ready, but the moment passed${!C||C.id===A.id?' — the title changed hands in that match':A.inj?' — they got hurt':''}. They keep it for another night.`);delete m.cash;return}
  delete S.mitb[A.id];notes.push(`💼 CASH-IN! ${A.name}'s music hits — they hand the referee the briefcase and go straight after ${C.inj?'an injured':'a worn-out'} ${C.name}!`);
  const cm={type:'singles',stip:'std',sides:[[A.id],[C.id]],winner:c.w?0:1,title:t.id,fin:'clean',quick:1,cashin:1};
- applyMatch(cm,{stars:c.w?3.75:3,sparks:[],rep:false},{ppv:false,name:ctx&&ctx.name,pos:'mid'},notes);
+ /* the feud log credits the cash-in's winner, as its own match */
+ const seg0=typeof SEG!=='undefined'?SEG:null;if(seg0)SEG={t:`${seg0.t} · 💼 Cash-in: ${A.name} vs ${C.name}`,i:seg0.i?seg0.i+'c':undefined,win:cm.sides[cm.winner],sides:cm.sides};
+ try{applyMatch(cm,{stars:c.w?3.75:3,sparks:[],rep:false},{ppv:false,name:ctx&&ctx.name,pos:'mid'},notes)}finally{if(seg0)SEG=seg0}
  if(c.w){bump(.5);A.pop=clamp(A.pop+2,1,100);news(`💼 ${A.name} cashed in Money in the Bank and won the ${t.n} title from ${C.name}!`)}
  else{bump(.25);A.mor=clamp(A.mor-4,0,100);const n=`🛡️ ${C.name} survives the cash-in! ${A.name}'s briefcase is gone, and the champion walks out with the ${t.n} title.`;notes.push(n);news(n)}}
 /* the rival cashes in when the moment is right — more often on PPVs, and before the year runs out */
