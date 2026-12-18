@@ -3,8 +3,8 @@
      🎙️ Promo spot      — they read an ad in their next segment (w.soSpot), which rates SO_SPOT_ST★ lower. A little
                           money, a small hit.
      👕 Sponsored gear  — a logo on their gear for SO_GEAR_SHOWS shows. Their merch counts for less while it runs.
-     🏷️ Brand gimmick   — repackaged as a brand's mascot (a new ring name) for the rest of the season (at least
-                          SO_GIM_MIN weeks). Big money, a big hit, and their merch counts for almost nothing. When it ends
+     🏷️ Brand gimmick   — repackaged as a brand's mascot (a new ring name) for SO_GIM_WK weeks.
+                          Big money, a big hit, and their merch counts for almost nothing. When it ends
                           they get their name back and win back part of the popularity it cost.
    The money is paid up front, into the bank, so it counts toward tonight's card at once (budget.js reads S.money).
    Pay = the Sponsored segments payment (sellCash 'spons': grows with the company) × the deal × (pop/75)², with a star
@@ -24,7 +24,7 @@ const SO={spot:{n:'Promo spot',i:'🎙️',pay:.17,pop:1,mor:4},
  gim:{n:'Brand gimmick',i:'🏷️',pay:1,pop:8,mor:20,merch:.25}};
 /* while gear or a gimmick runs: popularity can't climb past where the deal left it (w.so.cap), and morale gains come in at SO_MOR_UP */
 const SO_MOR_UP=.5,SO_SLIDE=.25;   /* and popularity slides SO_SLIDE a week, the cap sliding with it */
-const SO_STAR=80,SO_STARK=.025,SO_HEEL=.85,SO_GEAR_SHOWS=4,SO_GIM_MIN=12,SO_BACK=.4,SO_DOOR=1.25,SO_SPOT_ST=.25;
+const SO_STAR=80,SO_STARK=.025,SO_HEEL=.85,SO_GEAR_SHOWS=4,SO_GIM_WK=12,SO_BACK=.4,SO_DOOR=1.25,SO_SPOT_ST=.25;
 /* the sponsors: a brand gimmick renames the wrestler after the brand itself */
 const SO_BR=[{b:"Big Mama's Cornish Hens and Industrial Supplies"},
  {b:'Stoolebarre Powder Emporium'},
@@ -59,7 +59,7 @@ function soPay(w,k,b){const base=sellCash('spons',{},b||w.own||'p');const p=w.po
  return Math.max(1,Math.round(base*SO[k].pay*Math.pow(p/75,2)*(1+SO_STARK*Math.max(0,p-SO_STAR))*(w.al==='h'?SO_HEEL:1)))}
 const soPopLoss=(w,k)=>Math.round(SO[k].pop*Math.min(w.pop,80)/80*10)/10;
 const soMorLoss=(w,k)=>Math.round(SO[k].mor*(.5+.5*Math.min(w.pop,90)/75));
-const soWeeks=(w,k)=>k==='gear'?SO_GEAR_SHOWS:k==='gim'?Math.max(SO_GIM_MIN,SEASON-S.week+1):0;
+const soWeeks=(w,k)=>k==='gear'?SO_GEAR_SHOWS:k==='gim'?SO_GIM_WK:0;
 window.soPay=soPay;
 
 /* why a deal can't be signed right now ('' if it can) */
