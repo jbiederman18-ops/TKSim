@@ -6,7 +6,10 @@
 (function(){
 /* arcs: slots · rest: weeks a slot waits after an arc ends · prom: standing PPV-spot promises · goal/chant: how often its
    booking goes after the week's goal and the crowd's chant */
-const RV={easy:{arcs:0,rest:0,prom:0,goal:0,chant:0},normal:{arcs:2,rest:8,prom:1,goal:.3,chant:.3},hard:{arcs:2,rest:0,prom:2,goal:.9,chant:.9}};
+/* v788, Hard only: pay: books each arc's payoff as soon as it's built and never leaves a promised wrestler off the PPV ·
+   mand: works toward its own network mandate the way you do (the results say when it delivers one) ·
+   bank: starts an arc on your rule (its price in the bank), not keeping its usual cushion on top */
+const RV={easy:{arcs:0,rest:0,prom:0,goal:0,chant:0,pay:0,mand:0,bank:0},normal:{arcs:2,rest:8,prom:1,goal:.3,chant:.3,pay:0,mand:0,bank:0},hard:{arcs:2,rest:0,prom:2,goal:.9,chant:.9,pay:1,mand:1,bank:1}};
 const RV_NEED=3;
 /* on Normal the rival eases in during your first season: nothing extra before week RAMP[0], one story until week RAMP[1] */
 const RAMP=[7,15];
@@ -26,8 +29,10 @@ const both=(ids,p)=>ids.includes(p.a)&&ids.includes(p.b);
 const lead=p=>S.w[p.a].pop<=S.w[p.b].pop?S.w[p.a]:S.w[p.b];
 /* start: pay the same price you would for building that wrestler */
 window.rvArcStart=function(p){const c=cfg();if(!c||!c.arcs||p.arc||S.phase!=='season')return;const cooling=(S.rvEnds||[]).filter(w=>AW()-w<c.rest).length;if(live().length+cooling+heldReady().length>=c.arcs||(S.rvHeld||[]).some(h=>h.a===p.a||h.b===p.a||h.a===p.b||h.b===p.b))return;const w=lead(p);
- const cost=Math.max(5,Math.round(pCost()*3*aPopF(w.pop)/5)*5);if((S.money.ai||0)-cost<(typeof bgReserve==='function'?bgReserve('ai'):0))return;S.money.ai-=cost;p.cost=cost;p.arc=1;p.st=[];p.s0=AW();p.end=AW()+Math.max(RV_NEED+ARC_SLACK,ARC_WEEKS+1)};
+ const cost=Math.max(5,Math.round(pCost()*3*aPopF(w.pop)/5)*5);if((S.money.ai||0)-cost<(c.bank?0:typeof bgReserve==='function'?bgReserve('ai'):0))return;S.money.ai-=cost;p.cost=cost;p.arc=1;p.st=[];p.s0=AW();p.end=AW()+Math.max(RV_NEED+ARC_SLACK,ARC_WEEKS+1)};
 const payOk=p=>AW()>(p.ready||0);
+/* v788: an arc whose payoff the rival books as soon as it can (Hard) */
+window.rvPayReady=p=>{const c=cfg();return !!(c&&c.pay&&p&&p.arc&&!p.paid&&p.st&&built(p)&&payOk(p))};
 /* v507: like you, the rival holds a story when one of its two is unavailable (it always chooses to). It frees the slot,
    keeps the build, and comes back to the next open slot with the weeks it had left (at least one a stop plus the payoff).
    Lose one of them for good and the unfinished share of the price comes back. */
@@ -77,7 +82,7 @@ function plain(card){const prog=new Set((S.aiProg||[]).flatMap(p=>[p.a,p.b]).con
 const sum=sl=>sl.d.sides.flat().reduce((x,i)=>x+S.w[i].pop,0);
 const onCard=card=>new Set(card.flatMap(sl=>!sl||!sl.d?[]:sl.k==='match'?sl.d.sides.flat():[sl.d.a,sl.d.b]).filter(Boolean));
 const fit=card=>{const u=onCard(card);return Object.values(S.w).filter(w=>w.own==='ai'&&!w.inj&&w.fat<FAT_RISK&&!u.has(w.id)).sort((a,b)=>b.pop-a.pop)};
-const redo=(m,sides,type)=>{m.sides=sides;m.type=type||'singles';m.winner=S.w[sides[0][0]].pop+R(0,22)>=S.w[sides[1][0]].pop+R(0,22)?0:1;m.fin='clean';delete m.pin};
+const redo=(m,sides,type)=>{m._rv=1;m.sides=sides;m.type=type||'singles';m.winner=S.w[sides[0][0]].pop+R(0,22)>=S.w[sides[1][0]].pop+R(0,22)?0:1;m.fin='clean';delete m.pin};
 function chase(card,show){const c=cfg();if(!c)return;weekTick();
  const ch=S.chant&&S.chant.ai;if(ch&&ch.w===AW()&&c.chant&&tried(ch,c.chant)&&!onCard(card).has(ch.id)){const w=S.w[ch.id];if(w&&w.own==='ai'&&!w.inj&&w.fat<FAT_RISK)
    for(const sl of plain(card)){const ids=sl.d.sides.flat();const out=ids.filter(i=>S.w[i].g===w.g).sort((a,b)=>S.w[a].pop-S.w[b].pop)[0];if(out){redo(sl.d,[[w.id],[ids.find(i=>i!==out)]]);ch.mine=1;break}}}
@@ -89,6 +94,28 @@ function chase(card,show){const c=cfg();if(!c)return;weekTick();
  else if(g.k==='title'&&!ms.some(s=>s.d.title)){const u=onCard(card);for(const t of Object.values(S.titles)){const h=t.holders[0];if(t.kind!=='singles'||!h||!S.w[h]||S.w[h].own!=='ai'||S.w[h].inj||u.has(h))continue;const o=l.find(w=>w.g===t.g&&w.id!==h&&!titlesOf(w.id).some(x=>x.kind==='singles'));if(o){redo(m,[[h],[o.id]]);m.title=t.id;break}}}
  else if(g.k==='stip'&&!ms.some(s=>s.d.stip&&s.d.stip!=='std')){const k=['nodq','street','ladder','sub','tables'].find(k=>stipOk(k,m.type,!!show.ppv)&&stipPrice(k,'ai')*2<=(S.money.ai||0)&&(typeof bgLeft!=='function'||stipPrice(k,'ai')<=bgLeft('ai',card,{noProd:true})));if(k)m.stip=k}}
 hookStep('autoBook','rivalstory.js',{after(ctx,card,brand,show){if(brand==='ai'&&show&&S.phase==='season'){try{chase(card,show)}catch(e){console.warn('rival goals',e)}}return card}});
+/* v788: on Hard the rival keeps every PPV promise (the promised wrestler takes a spot in an ordinary match) and works toward
+   its network mandate in the last two weeks before it's due, by changing ordinary matches and promos on its card */
+const free=card=>plain(card).filter(sl=>!sl.d._rv);
+function keep(card,show){const c=cfg();if(!c||!c.pay||!show.ppv)return;const u=onCard(card);
+ for(const pr of (S.rvProm||[]).filter(x=>x.due<=AW()&&!u.has(x.id))){const w=S.w[pr.id];if(!w||w.own!=='ai'||w.inj)continue;
+  for(const sl of free(card)){const ids=sl.d.sides.flat();const out=ids.filter(i=>S.w[i].g===w.g&&!(S.rvProm||[]).some(x=>x.id===i)).sort((a,b)=>S.w[a].pop-S.w[b].pop)[0];if(out){redo(sl.d,[[w.id],[ids.find(i=>i!==out)]]);u.add(w.id);break}}}}
+function mandChase(card,show){const c=cfg();const md=S.mand&&S.mand.ai;if(!c||!c.mand||!md||md.done||md.due-S.week>1||md.due<S.week)return;
+ const ms=card.filter(sl=>sl&&sl.k==='match'&&sl.d);const l=fit(card);
+ if(md.k==='women2'){let n=ms.filter(s=>s.d.sides.flat().every(i=>S.w[i].g==='F')).length;const f=l.filter(w=>w.g==='F');for(const sl of free(card)){if(n>=2||f.length<2)break;if(sl.d.sides.flat().every(i=>S.w[i].g==='F'))continue;redo(sl.d,[[f.shift().id],[f.shift().id]]);n++}}
+ else if(md.k==='newchamp'&&!ms.some(s=>s.d.title)){const sl=free(card)[0];if(!sl)return;for(const t of Object.values(S.titles)){if(t.kind!=='singles'||t.br&&t.br!=='ai')continue;const h=t.holders[0];
+   if(h&&(!S.w[h]||S.w[h].own!=='ai'||S.w[h].inj||onCard(card).has(h)))continue;const o=l.filter(w=>w.g===t.g&&w.id!==h&&!titlesOf(w.id).some(x=>x.kind==='singles'));if(h?!o.length:o.length<2)continue;
+   redo(sl.d,h?[[h],[o[0].id]]:[[o[0].id],[o[1].id]]);sl.d.title=t.id;sl.d.winner=h?1:0;break}}
+ else if(md.k==='tagdef'&&!ms.some(s=>s.d.title&&S.titles[s.d.title]&&S.titles[s.d.title].kind!=='singles')){const sl=free(card)[0];if(!sl)return;const u=onCard(card);
+  const t=Object.values(S.titles).find(t=>t.kind==='tag'&&t.holders.length===2&&t.holders.every(i=>S.w[i]&&S.w[i].own==='ai'&&!S.w[i].inj&&!u.has(i)));if(!t)return;
+  const o=l.filter(w=>w.g===t.g&&!t.holders.includes(w.id)).slice(0,2);if(o.length<2)return;redo(sl.d,[t.holders.slice(),o.map(w=>w.id)],'tag');sl.d.title=t.id;sl.d.winner=0}
+ else if(md.k==='rookie'&&!ms.some(s=>s.d.sides.flat().some(i=>S.w[i].rookie))){const r=l.find(w=>w.rookie);const sl=free(card)[0];if(r&&sl){const keep=sl.d.sides.flat().find(i=>S.w[i].g===r.g)||sl.d.sides[0][0];redo(sl.d,[[r.id],[keep]])}}
+ else if(md.k==='turn'&&md.due===S.week&&!ownList('ai').some(w=>w.turnW===AW())){const u=onCard(card);const w=ownList('ai').filter(w=>!w.inj&&w.pop<80&&!u.has(w.id)&&!isChamp(w.id)).sort((a,b)=>b.mic-a.mic)[0];
+  const sl=card.find(sl=>sl&&sl.k==='promo'&&!sl.opt&&!(sl.d&&sl.d.b&&(S.aiProg||[]).some(p=>key(p.a,p.b)===key(sl.d.a,sl.d.b))));if(w&&sl){const q={type:'turn',a:w.id,b:null};runAutoPromo(q,'ai');sl.d=q}}}
+hookStep('autoBook','rivalstory.js hard',{after(ctx,card,brand,show){if(brand==='ai'&&show&&S.phase==='season'){try{keep(card,show);mandChase(card,show)}catch(e){console.warn('rival mandate',e)}}return card}});
+/* the rival's network mandate, when it delivers one (every difficulty): you see it in the results */
+hookStep('mandPay','rivalstory.js',{around(mp,...args){let [b,notes,ok]=args;const md=S.mand&&S.mand[b];const fresh=b==='ai'&&md&&!md.done&&ok&&!ON()&&MANDS[md.k];const r=mp.apply(this,args);
+ if(fresh){const t=`📺 ${S.rival} delivered its network mandate: ${MANDS[md.k].n} (+${fmtFans(md.fans)} fans).`;if(window.__rvAir)note(t);else news(t)}return r}});
 hookStep('goalCheck','rivalstory.js',{around(gc,...args){let [b]=args;const g=S.goal&&S.goal[b],was=g&&g.done;if(b==='ai'&&g&&cfg()&&!tried(g,cfg().goal))return;const r=gc.apply(this,args);if(b==='ai'&&cfg()&&g&&!was&&g.done){fbSync('ai');note(`🎯 ${S.rival} hit its weekly goal: ${GOALS[g.k].n} (+${fmtFans(g.fans)} fans).`)}return r}});
 hookStep('airPair','rival story notes',{around(prev,...args){let out;S.rvNotes=[];window.__rvAir=1;try{out=prev.apply(this,args)}finally{window.__rvAir=0}if(out&&out.notes&&S.rvNotes.length)out.notes.push(...S.rvNotes);S.rvNotes=[];return out}});
 hookStep('fbApply','rivalstory.js',{after(ctx,r,b,segs,show,o){if(b==='ai'&&cfg()){try{settle(segs,!!(show&&show.ppv))}catch(e){console.warn('rival story',e)}}return r}});

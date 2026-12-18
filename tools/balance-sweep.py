@@ -177,6 +177,12 @@ v787 skill levels (--rookie, --moderate; ROOKIE / MODERATE below), 32 games x 3 
   Hard:   lazy 0/0/0% (171), rookie 19/16/22% (603), moderate 66/69/66% (778), default 91/88/69% (905), engaged 97/100/97% (1055).
   The rival's fans gained barely move with the opponent (Normal ~510-740K, Hard ~615-820K): Hard is ~+100K a season, so it
   bites hardest on the rookie and moderate players, who gain ~600-780K.
+v788 (Hard rival plays for every fan, no bonus stars: drafts for crowds, arcs on your bank rule, payoffs booked when built, every
+  PPV promise kept, chases its network mandate), 32 games x 3 seasons, seasons won S1/S2/S3 (rival fans gained K, S1):
+  Hard: lazy 0/0/0%, rookie 16/16/25%, moderate 47/53/38%, default 84/75/44%, engaged 100/100/88% (rival ~700-770K, was ~615-720K;
+  rival arcs paid ~12.5 a season, was ~8.5; mandates delivered ~7, was ~1-2). Normal (unchanged rules): rookie 31/38/50%, moderate
+  94/66/62%, default 91/84/72%, engaged 100% — fans gained match v787 within a few K, so the win-rate moves are noise.
+  What the expert still has that the rival doesn't: wrestlers' pitches kept (~5K fans a week with arcs), more mandates and per-crowd booking.
 """
 import argparse, asyncio, json, os, socket, statistics as st, subprocess, sys, tempfile, time
 

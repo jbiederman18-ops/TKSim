@@ -26,7 +26,8 @@ function dcNeed(b,w){const gs=fgOf(w).filter(g=>DC_G.includes(g));if(!gs.length)
  if(typeof grpPair==='function')mine.forEach(o=>{let best=-99;fgOf(o).forEach(x=>gs.forEach(y=>best=Math.max(best,grpPair(x,y))));if(best>=5)click++;else if(best<0)clash++});
  v+=Math.min(3,click)*1.2;if(mine.length>=3&&clash>mine.length/2)v-=2.5;
  return {v,why}}
-function dcOn(b){return b!=='ai'||(typeof ON==='function'&&ON())}
+/* v788: the offline rival drafts for its crowds too on Hard */
+function dcOn(b){return b!=='ai'||(typeof ON==='function'&&ON())||(typeof S!=='undefined'&&S&&S.diff==='hard')}
 function dcTally(b,cls){const c=dcCounts(b),t=dcTargets(b);
  const it=DC_G.map(g=>`<span class="fgw dct${c[g]?'':' z'}" title="${FG_S[g]}: ${c[g]} drafted">${fgLbl(g,`<b>${c[g]}</b>${FG_S[g]}`)}</span>`);
  if(c.und)it.push(`<span class="fgw dct" title="Undiscovered: ${c.und} drafted">${fgLbl('und',`<b>${c.und}</b>Undiscovered`)}</span>`);

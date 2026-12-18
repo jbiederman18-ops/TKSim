@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v787';
+const APP_VERSION='v788';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -2329,7 +2329,7 @@ function autoBook(brand,show,extUsed,opt){opt=opt||{};
   shots.forEach(x=>{const t=S.titles[x.title];const h=t&&t.holders[0];const busy=id=>used.has(id)&&!inTour.has(id);if(!h||busy(h)||busy(x.a)||!S.w[h]||S.w[h].own!==brand||S.w[h].inj||!S.w[x.a]||S.w[x.a].own!==brand||S.w[x.a].inj||card.length>=nM)return;mk('singles',[[h],[x.a]],t.id)})}
  if(brand==='ai'&&typeof rvPromise==='function'&&!show.ppv)rvPromise();
  if(aiStory(brand))for(const p of aiProgs()){if(card.length>=nM-(show.ppv?0:1))break;const A=S.w[p.a],B=S.w[p.b];if(A.inj||B.inj||used.has(p.a)||used.has(p.b)||rest.has(p.a)&&!show.ppv||rest.has(p.b)&&!show.ppv)continue;
-  if(show.ppv){if(AW()-p.w<AIP_BUILD)continue}else if(A.fat>=FAT_RISK||B.fat>=FAT_RISK||recentMeets(p.a,p.b).some(w=>AW()-w<3)||Math.random()>aiStory(brand).tv)continue;
+  if(show.ppv){if(AW()-p.w<AIP_BUILD)continue}else if(A.fat>=FAT_RISK||B.fat>=FAT_RISK||!(typeof rvPayReady==='function'&&rvPayReady(p))&&(recentMeets(p.a,p.b).some(w=>AW()-w<3)||Math.random()>aiStory(brand).tv))continue;
   const t=Object.values(S.titles).find(t=>t.kind==='singles'&&t.g===A.g&&t.holders.length&&(t.holders[0]===p.a||t.holders[0]===p.b)&&show.ppv);mk('singles',[[p.a],[p.b]],t?t.id:'')}
  const teamUnits=(pool,per,exclude)=>S.teams.map(tt=>tt.m.filter(id=>pool.some(w=>w.id===id)&&!(exclude||[]).includes(id))).filter(a=>a.length>=per).map(a=>a.slice(0,per));
  const tl=shuffle(Object.values(S.titles).filter(t=>t.holders.length&&t.holders.every(h=>S.w[h]&&S.w[h].own===brand&&S.w[h].inj===0)&&(show.ppv||S.week-t.last>=3||Math.random()<.25)));
