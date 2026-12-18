@@ -114,19 +114,21 @@ v510 converted the old wrappers mechanically, so their label is the file name.
 | `draftcrowd.js` | Crowd tallies and crowd-aware picks in the draft (v443) |
 | `wrestlervoice.js` | Original promo lines for roster wrestlers |
 | `feuddir.js` | Feud directions: a blood feud needs a direction, each with one ending (feud match or outcome); `fdCap`, `fdLock`, `fdSettle`. Details: docs/systems.md |
-| `camp.js`, `corduroy.webp` | Training camp, the first-time player's 4 weeks to the Royal Rumble. When you change a system a camp checklist line or stop describes, update it too and run `python3 tools/check-camp.py` (~2 min). Details: docs/systems.md |
+| `camp.js`, `corduroy.webp` | Training camp, the first-time player's 4 weeks to the Royal Rumble. When you change a system a camp checklist line or stop describes, update it too and run `python3 tools/check-camp.py` (~2 min; GitHub also runs it on every push). Details: docs/systems.md |
 
 ## Checks to run (how to use each: docs/checks.md — read its section before running one)
 | When | Run | Must say |
 |---|---|---|
 | Cleanup that shouldn't change play (moving code, hookStep conversions, dead code/CSS) | `python3 tools/check-same.py <older-commit>` (+ `tools/check-screens.py` for CSS or screen code) | "Same game ✓" / "Same screens ✓" |
-| Any change to ratings, fans, money, popularity, stamina, the card or Suggest the rest | `python3 tools/balance-sweep.py --compare <older-commit>` | compare with the newest docstring baseline |
+| Any change to ratings, fans, money, popularity, stamina, the card or Suggest the rest | `python3 tools/balance-sweep.py --compare <older-commit>` | compare with the current baseline in its docstring (v831). The default size (10 games × 2 seasons, ~1 min) is enough; go bigger, or to more difficulties, only when a difference you care about is close |
 | League sync, leaguesync.js, or anything that redraws or opens a sheet on its own; a new per-GM object | `node tools/league/league-sim.cjs`, `GMS=4 SCEN=./audit.cjs` | a new per-GM object needs `remapKeys`, or `PRIV` *and* `liftPriv` |
-| The season end, the offseason redraft, or anything a new season resets | `SCEN=./season.cjs node tools/league/league-sim.cjs` (+ check-same, which plays 50 weeks) | "Season check passed ✓" |
+| The season end, the offseason redraft, or anything a new season resets | `GMS=4 SCEN=./redraft.cjs node tools/league/league-sim.cjs` (+ check-same, which plays 50 weeks) | no `!!` lines |
 | Adding or changing an office-door situation, pitch or agent call | `python3 tools/check-choices.py` (`--pitches`, `--agents`, `--visitors` for the rest of the line) | no DOMINATED / FLAT / SAME answers beyond the docstring's known ones |
 | Adding or changing a network mandate (season.js `MANDS`) | `python3 tools/check-mandates.py` | no NEVER; any UNCERTAIN is a mandate that leans on luck |
 | Arcs (arcs.js) | `python3 tools/arc-sweep.py`, `AGED=1 python3 tools/arc-sweep.py` | no impossible / planGap lines |
 | The draft or the redraft | `python3 tools/draft-sweep.py` | compare with the docstring baseline |
+
+Run only the checks your change's row calls for; anything else is GitHub's job. GitHub runs check-boot, check-tutorial and check-camp on every push to main, so locally run check-boot always, check-tutorial only when you changed `tutorial.js` or a stop's screen, and check-camp only when you changed `camp.js` or a system a camp line describes. Don't print whole check outputs: grep or tail for the summary lines. If a league sim or other check fails on something your change doesn't touch, run it once on the commit before yours; if it fails there too it's pre-existing — add it to "Known failures" in docs/checks.md and move on rather than debugging it (unless that's the task).
 
 ## Keep the tutorial current (required for every gameplay change)
 The Rookie GM orientation lives in `tutorial.js`. When you change, add or remove a game system:
@@ -136,4 +138,4 @@ The tour is written for someone who has never seen the game, its history or its 
 3. If returning players should see the change, bump `TUT_REV` and set that stop's `since` to the new value — they get a short "What's new" replay of just those stops.
 4. Update the matching paragraph in `HOWTO` (howto.js) and the README's player guide, by the same rules: describe the game as it is, with no version tags, "no longer", "there's no…" or design rationale. Version history belongs only in the README's changelog entries.
 5. Keep every stop under `TUT_WORDS` words (it's a card on a phone) — the full detail goes in `HOWTO`.
-6. Run `python3 tools/check-tutorial.py` (needs `pip install playwright`; set `CHROME_PATH` if Playwright's own Chromium isn't installed). It plays every stop and tip headlessly, checks word counts, flags patch-note/design-note phrasing (`TUT_BANNED`), the "What's new" replay for stops at the current `TUT_REV` and the results tip after a real show, and must pass. GitHub runs it on every push too.
+6. Run `python3 tools/check-tutorial.py` (needs `pip install playwright`; set `CHROME_PATH` if Playwright's own Chromium isn't installed). It plays every stop and tip headlessly, checks word counts, flags patch-note/design-note phrasing (`TUT_BANNED`), the "What's new" replay for stops at the current `TUT_REV` and the results tip after a real show, and must pass. Run it locally when you changed `tutorial.js` or a screen a stop points at; otherwise GitHub's run on the push covers it.
