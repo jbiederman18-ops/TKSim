@@ -237,7 +237,7 @@ hookStep('feudBoard','feuddir.js: ready to unleash',{after(c,r){const l=fdReady(
 let FD_SEEN=0;window.fdBoardOpen=function(){if(Date.now()-FD_SEEN<1500)return;const f=fdReady()[0];if(f)fdUnleash(f.a,f.b)};
 /* Home: only while one is ready */
 hookStep('homeView','feuddir.js: ready to unleash',{after(c,r){const l=fdReady();if(!l.length||typeof r!=='string')return;const box=`<div class="card fdsim fdhome">${l.slice(0,2).map(f=>unlRow(f,true)).join('')}</div>`;
- const i=r.indexOf('<div class="tiles">');return i<0?box+r:r.slice(0,i)+box+r.slice(i)}});
+ const i=r.indexOf('<!--home-mid-->');return i<0?box+r:r.slice(0,i)+box+r.slice(i)}});
 /* the clash: their cards fly in from both sides and slam together, then the title stamps in */
 window.fdUnleash=function(a,b){const A=W(a),B=W(b);if(!A||!B)return;FD_SEEN=Date.now();const old=document.getElementById('fdclash');if(old)old.remove();
  const red=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;const cardOf=w=>typeof tcCard==='function'?tcCard(w,{noWear:true,nofg:true}):face(w);

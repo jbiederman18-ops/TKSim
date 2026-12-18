@@ -297,7 +297,7 @@ hookStep('render','camp: lessons, tips and report cards',{after(){setTimeout(()=
 /* closing the results (or any sheet) doesn't redraw: look again once it's gone */
 if(typeof closeModal==='function')hookStep('closeModal','camp: after a sheet closes',{after(ctx,out){if(C())setTimeout(()=>{try{campAuto()}catch(e){console.warn('camp',e)}},320);return out}});
 if(typeof homeView==='function')hookStep('homeView','camp.js',{around(h0,...args){const out=h0.apply(this,args);let k='';try{k=campCard('home')}catch(e){console.warn(e)}if(!k)return out;
- const i=out.indexOf('<div class="tiles">');return i<0?k+out:out.slice(0,i)+k+out.slice(i)}});
+ const i=out.indexOf('<!--home-mid-->');return i<0?k+out:out.slice(0,i)+k+out.slice(i)}});
 if(typeof bookView==='function')hookStep('bookView','camp.js',{around(b0,...args){const out=b0.apply(this,args);let k='';try{if(S.phase==='season')k=campCard('book')}catch(e){console.warn(e)}if(!k)return out;
  for(const m of ['<div class="card bkgoals','<div class="card attn','<div class="row sb" style="margin-top:14px">']){const i=out.indexOf(m);if(i>=0)return out.slice(0,i)+k+out.slice(i)}return k+out}});
 if(typeof setupView==='function')hookStep('setupView','camp.js',{around(s0,...args){const out=s0.apply(this,args);const first=!tvc(()=>gamesList().length,0);

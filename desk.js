@@ -494,10 +494,10 @@ function rsCols(){if(!desk())return;const sb=document.querySelector('#modal .sbo
  const m=document.createElement('div');m.className='rsmid';sc.children[0].after(m);
  ['.winban','.rsum','.center'].forEach(q=>{const e=sb.querySelector(':scope>'+q);if(e)m.appendChild(e)})}
 if(typeof showResults==='function')hookStep('showResults','desk.js',{after(){try{rsCols()}catch(e){}}});
-/* Home (v694): a dashboard. The show's banner is one band — its name, city and venue, tonight's headliners, Book the show —
-   and the panels sit in three columns under it: the standings and the Wire; what needs you (the line outside your office,
-   Contract countdown, Backstage this week); the PPV's hype and the calendar (with last week's show). Anything else goes
-   to the shortest column. */
+/* Home (v694, two columns since v818): a dashboard. The show's banner is one band — its name, city and venue, tonight's
+   headliners, Book the show — and the panels sit in two columns under it: on the left what you act on (the line outside
+   your office, Backstage this week, Contract countdown, Your company, promised matches); on the right what you keep an eye
+   on (the brand war, the season calendar with the PPV's hype, tournaments, the Wire). */
 const HM='body:not(.tv) main.t-home:has(>.hcols)';
 const css7=`@media ${MQ}{
  ${HM}{columns:auto;max-width:1680px}
@@ -510,7 +510,7 @@ const css7=`@media ${MQ}{
  ${HM}>.hcols .card.tchome .tcfan,${HM}>.hcols .card.tchome>div:not(.h){zoom:.82}
  ${HM}>.hcols .tcdecks .tile{min-height:0;padding-top:12px;padding-bottom:12px}
  ${HM}>.showcard.hhero .showname{margin-top:4px}
- ${HM}>.hcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+ ${HM}>.hcols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
  ${HM}>.hcols>div{display:flex;flex-direction:column;gap:12px;min-width:0}
  ${HM}>.hcols>div>*{margin:0!important}
  ${HM} .wkp .wkr{padding:5px 0;font-size:13.5px;line-height:1.3}
@@ -532,28 +532,21 @@ const st7=document.createElement('style');st7.id='deskcss7';st7.textContent=css7
 function homeCols(){if(!desk())return;const m=document.querySelector('main.t-home');if(!m||m.querySelector(':scope>.hcols'))return;
  const hero=m.querySelector(':scope>.showcard');if(!hero)return;hero.classList.add('hhero');
  const kids=[];for(let e=hero.nextElementSibling;e;e=e.nextElementSibling)if(getComputedStyle(e).display!=='none')kids.push(e);if(!kids.length)return;
- const W=document.createElement('div');W.className='hcols';const C=[0,1,2].map(i=>{const d=document.createElement('div');d.className='hc'+i;W.appendChild(d);return d});hero.after(W);
- const col=e=>e.querySelector(':scope>.tcwar,:scope>.warnames,:scope>.news')?0:e.matches('.bstrip,.conbar,.wkp')?1:e.matches('.hyps,.seascal,.tcdecks')?2:-1;
- const ord=e=>e.matches('.bstrip')?-1:e.querySelector(':scope>.tcwar,:scope>.warnames')?0:e.querySelector(':scope>.news')?1:e.matches('.conbar,.hyps')?1:e.matches('.wkp,.seascal')?2:5;
- const rest=[];kids.forEach(e=>{const k=col(e);if(k<0)rest.push(e);else C[k].appendChild(e)});
- C.forEach(c=>[...c.children].sort((a,b)=>ord(a)-ord(b)).forEach(e=>c.appendChild(e)));
- rest.forEach(e=>{const h=C.map(c=>c.offsetHeight);C[h.indexOf(Math.min(...h))].appendChild(e)});
- /* evening out: while one column runs much longer, a panel that isn't a column's anchor moves to the shortest one */
- const fixed=e=>e.matches('.bstrip,.conbar,.wkp,.seascal,.tcdecks')||!!e.querySelector(':scope>.tcwar,:scope>.warnames,:scope>.news');
- for(let n=0;n<3;n++){const h=C.map(c=>c.offsetHeight),hi=h.indexOf(Math.max(...h)),lo=h.indexOf(Math.min(...h));if(h[hi]-h[lo]<80)break;
-  let best=null,bestMax=h[hi];[...C[hi].children].filter(e=>!fixed(e)).forEach(e=>{const eh=e.offsetHeight+12,nx=Math.max(h[hi]-eh,h[lo]+eh,...h.filter((_,i)=>i!==hi&&i!==lo));if(nx<bestMax){bestMax=nx;best=e}});
-  if(!best)break;C[lo].appendChild(best)}}
+ const W=document.createElement('div');W.className='hcols';const C=[0,1].map(i=>{const d=document.createElement('div');d.className='hc'+i;W.appendChild(d);return d});hero.after(W);
+ const watch=e=>!!e.querySelector(':scope>.tcwar,:scope>.warnames')||e.matches('.seascal,.hwire,.hyps')||/^(tournament|bye week|league standings|online league)/i.test(((e.querySelector('.h')||{}).textContent||'').trim());
+ const ord=e=>e.matches('.bstrip')?0:e.matches('.wkp')?1:e.matches('.conbar')?2:e.matches('.hco')?4:e.querySelector(':scope>.tcwar,:scope>.warnames')?0:e.matches('.seascal,.hyps')?1:e.matches('.hwire')?3:e.matches('.tiles')?6:2;
+ kids.forEach(e=>C[watch(e)?1:0].appendChild(e));
+ C.forEach(c=>[...c.children].sort((a,b)=>ord(a)-ord(b)).forEach(e=>c.appendChild(e)))}
 hookStep('render','desktop Home',{after(){try{homeCols()}catch(e){console.error('desk home',e)}}});
-/* the Office (v695): a short banner (bank, payroll), then three columns: the money (Finances and
-   Contracts expiring), the teams and factions, and the tools (Trades, Free
-   agents & prospects, History book, Create a wrestler, Game menu) together in one list. Anything else goes to the
-   shortest column. */
+/* the Office (v695; two columns since v818, when the roster tools moved to Home's Your company card): a short banner
+   (bank, payroll), then Finances on the left and Contracts expiring with the tools (Create a wrestler, Game menu) on the
+   right. Anything else goes to the shorter column. */
 const OF='body:not(.tv) main.t-office:has(>.ocols)';
 const css8=`@media ${MQ}{
  ${OF}{columns:auto;max-width:1680px}
  ${OF}>.phead.ohero{min-height:0;padding-top:12px;padding-bottom:12px;margin-bottom:14px}
  ${OF}>.phead.ohero .lfl{display:none}
- ${OF}>.ocols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,.9fr);gap:14px;align-items:start}
+ ${OF}>.ocols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start}
  ${OF}>.ocols>div{display:flex;flex-direction:column;gap:10px;min-width:0}
  ${OF}>.ocols>div>*{margin:0!important}
  ${OF} .ocolh{font:800 italic 13px 'BC','Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#9b978e;padding:2px 2px 0}
@@ -562,16 +555,15 @@ const st8=document.createElement('style');st8.id='deskcss8';st8.textContent=css8
 function officeCols(){if(!desk())return;const m=document.querySelector('main.t-office');if(!m||m.querySelector(':scope>.ocols'))return;
  const hero=m.querySelector(':scope>.phead');if(!hero)return;
  const kids=[];for(let e=hero.nextElementSibling;e;e=e.nextElementSibling)kids.push(e);if(!kids.length)return;hero.classList.add('ohero');
- const W=document.createElement('div');W.className='ocols';const C=[0,1,2].map(i=>{const d=document.createElement('div');d.className='oc'+i;W.appendChild(d);return d});hero.after(W);
- const hd=document.createElement('div');hd.className='ocolh';hd.textContent='Tools';C[2].appendChild(hd);
+ const W=document.createElement('div');W.className='ocols';const C=[0,1].map(i=>{const d=document.createElement('div');d.className='oc'+i;W.appendChild(d);return d});hero.after(W);
+ const hd=document.createElement('div');hd.className='ocolh';hd.textContent='Tools';const tools=[];
  const head=e=>((e.querySelector(':scope>.h.small')||{}).textContent||'').toLowerCase(),rest=[];
  kids.forEach(e=>{const h=head(e);
-  if(e.matches('.otool,.menu-link'))C[2].appendChild(e);
+  if(e.matches('.otool,.menu-link'))tools.push(e);
   else if(/^finances/.test(h)){e.classList.add('ofin');C[0].appendChild(e)}
-  else if(/^contracts/.test(h))C[0].appendChild(e);
-  else if(/^tag teams/.test(h))C[1].appendChild(e);
+  else if(/^contracts/.test(h))C[1].appendChild(e);
   else rest.push(e)});
- if(C[2].children.length===1)hd.remove();
+ if(tools.length){C[1].appendChild(hd);tools.forEach(e=>C[1].appendChild(e))}
  rest.forEach(e=>{const h=C.map(c=>c.offsetHeight);C[h.indexOf(Math.min(...h))].appendChild(e)})}
 hookStep('render','desktop Office',{after(){try{officeCols()}catch(e){console.error('desk office',e)}}});
 /* =====================================================================================================================
@@ -618,17 +610,6 @@ hookStep('render','desktop calm',{after(){try{calm()}catch(e){console.error('des
 /* ---------- Home ---------- */
 const HC='body:not(.tv) main.t-home:has(>.hcols)';
 const css10=`@media ${MQ}{
- ${HC}>.hcols>.hc1{gap:0;background:#121215;box-shadow:inset 0 0 0 1px var(--line)}
- ${HC}>.hcols>.hc1>.dkhl{padding:14px 16px 10px;font:800 italic 18px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff}
- ${HC}>.hcols>.hc1>.card{background:none!important;box-shadow:none!important;border-top:1px solid var(--line)}
- ${HC}>.hcols>.hc1>.card.bstrip.hot{box-shadow:inset 3px 0 0 var(--red)!important}
- ${HC}>.hcols>.hc1>.card.warn{border-left:0;padding-top:12px;padding-bottom:12px;font-size:14px}
- ${HC} .wkp>.row.sb>.muted.tiny{display:none}
- ${HC}>.hcols>div>.hyps.dkj{margin-bottom:0!important;box-shadow:inset 1px 0 0 var(--line),inset -1px 0 0 var(--line),inset 0 1px 0 var(--line)}
- ${HC}>.hcols>div>.hyps.dkj+.seascal{margin-top:-12px!important;padding-top:4px;box-shadow:inset 1px 0 0 var(--line),inset -1px 0 0 var(--line),inset 0 -1px 0 var(--line)}
- ${HC}>.hcols>div>.hyps.dkj+.seascal>.row.sb{display:none}
- ${HC}>.hcols>div>.hyps.dkj+.seascal .calstrip{margin-top:0}
- ${HC} .news.dkx{display:none}
  ${HC}>.hcols .tcdecks .tile:not(.tcdkt):not([onclick="go('office')"]){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:14px;row-gap:2px;min-height:0;padding:12px 16px;text-align:left}
  ${HC}>.hcols .tcdecks .tile:not(.tcdkt)>svg{grid-row:1/3;width:22px;height:22px;margin:0}
  ${HC}>.hcols .tcdecks .tile:not(.tcdkt)>b{grid-column:2;margin:0;font-size:18px;line-height:1}
@@ -636,37 +617,6 @@ const css10=`@media ${MQ}{
  ${HC}>.hcols .tcdecks .tile:not(.tcdkt)>em{display:none}
 }`;
 const st10=document.createElement('style');st10.id='deskcss10';st10.textContent=css10;document.head.appendChild(st10);
-function homeCalm(){if(!desk())return;const m=document.querySelector('main.t-home');if(!m)return;const W=m.querySelector(':scope>.hcols');if(!W||W._dk)return;W._dk=1;
- const C0=W.querySelector('.hc1');
- /* one list: what to do before you go live */
- const warn=W.querySelector('.card.warn');if(warn&&C0&&/vacant/i.test(warn.textContent))C0.appendChild(warn);
- if(C0&&C0.children.length){const h=document.createElement('div');h.className='dkhl';h.textContent='Before you go live';C0.prepend(h)}
- /* the PPV's hype and the calendar: one card */
- const hy=m.querySelector('.hcols .hyps'),sc=m.querySelector('.hcols .seascal');if(hy&&sc&&hy.parentNode===sc.parentNode){hy.after(sc);hy.classList.add('dkj')}
- /* v737: Backstage this week is only what you can act on. Since last week is news: it leads the Wire */
- const wk=W.querySelector('.card.wkp'),cards=[...m.querySelectorAll('.hcols .card')];
- const wire=cards.find(c=>/^the wire/i.test((c.querySelector('.h')||{}).textContent||''));
- let lead=0;
- if(wk&&wire){const hs=[...wk.querySelectorAll(':scope>.wkg')];const g=hs.find(h=>/since last week/i.test(h.textContent));
-  if(g){const rows=[];let n=g.nextElementSibling;while(n&&n.matches('.wkr')){rows.push(n);n=n.nextElementSibling}
-   const f=wire.querySelector('.news .muted');const wl=f?f.textContent:`W${Math.max(1,S.week-1)}`;const at=wire.querySelector('.news');
-   rows.forEach(r=>{const t=r.querySelector(':scope>span:last-child');const d=document.createElement('div');d.className='news dknew';d.innerHTML=`<span class="muted">${esc(wl)}</span> ${t?t.innerHTML.replace(/<span class="rdn">New<\/span>/,''):''}`;
-    if(at)wire.insertBefore(d,at);else wire.appendChild(d);r.remove();lead++});g.remove()}}
- /* a stale feud is a tag on its row in Hottest feuds, not a second line here */
- const hot=cards.find(c=>/^hottest feuds/i.test((c.querySelector('.h')||{}).textContent||''));
- if(wk&&hot)wk.querySelectorAll(':scope>.wkr').forEach(r=>{const tx=r.textContent;const mm=tx.match(/^\s*\S*\s*(.+?) vs (.+?) (has gone stale|goes stale in (\d+) weeks?)/);if(!mm)return;
-  const row=[...hot.querySelectorAll('.hfr')].find(h=>{const t=(h.querySelector('.hfn')||h).textContent;return t.includes(mm[1].trim())&&t.includes(mm[2].trim())});if(!row)return;
-  const tag=document.createElement('em');tag.className='dkstale';tag.textContent=mm[4]?`stale in ${mm[4]} wk${mm[4]==='1'?'':'s'}`:'stale';tag.title='Pay it off at a PPV or blow it off on TV';
-  const nm=row.querySelector('.hfn');if(nm)nm.appendChild(tag);r.remove()});
- /* tournaments have their own card */
- const tours=cards.some(c=>/^tournaments/i.test((c.querySelector('.h')||{}).textContent||''));
- if(wk&&tours)wk.querySelectorAll('.wkc>span').forEach(x=>{if(/🏆/.test(x.textContent))x.remove()});
- if(wk){const c=wk.querySelector('.wkc');if(c&&!c.children.length)c.remove();
-  wk.querySelectorAll(':scope>.wkg').forEach(h=>{const n=h.nextElementSibling;if(!n||!n.matches('.wkr'))h.remove()});
-  const nn=wk.querySelectorAll(':scope>.wkr .rdn').length,b=wk.querySelector('.wkh .rdn');if(b){if(nn)b.textContent=`${nn} new`;else b.remove()}}
- /* the Wire: three items, more when Since last week leads it */
- let k=0;const cap=Math.max(3,lead+2);m.querySelectorAll('.news').forEach(n=>{if(k>=cap)n.classList.add('dkx');else k++})}
-hookStep('render','desktop Home: calm',{after(){try{homeCalm()}catch(e){console.error('desk home calm',e)}}});
 /* ---------- Book ---------- */
 const BK='body:not(.tv) main.t-book.dk2';
 const css11=`@media ${MQ}{

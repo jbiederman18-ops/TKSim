@@ -1324,13 +1324,6 @@ html.lk-hy body:not(.tv) main .arcsrun{display:grid;grid-template-columns:1fr 1f
 html.lk-hy body:not(.tv) main .arcsrun>.aact{border-top:0;padding-top:2px}html.lk-hy body:not(.tv) main .arcsrun>.aslot{margin-top:0}
 }
 /* Office: the free-agent market card */
-html.lk-hy .card.ofa{display:block;width:100%;text-align:left;color:var(--text);font:inherit;cursor:pointer}
-html.lk-hy .ofa .ofan{display:flex;align-items:center;gap:12px;margin-top:8px}
-html.lk-hy .ofa .ofan>b{font:900 italic 40px/1 'BC',sans-serif;color:var(--mut)}html.lk-hy .ofa .ofan>b.gold{color:var(--gold2)}
-html.lk-hy .ofa .ofan>span{font-weight:700;font-size:15px}html.lk-hy .ofa .ofan small{display:block;font-weight:400;font-size:12.5px;color:var(--mut);margin-top:2px}
-html.lk-hy .ofa .ofaw{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-html.lk-hy .ofa .ofaw span{padding:4px 8px;background:#16171c;border:1px solid var(--line);font-size:13px;font-weight:600}
-html.lk-hy .ofa .ofaw i{font-style:normal;color:var(--gold2);font-family:'BC',sans-serif;font-weight:800}html.lk-hy .ofa .ofaw small{color:var(--mut);font-weight:400}
 /* v759: feud directions (feuddir.js) — the picker, the feud sheet's direction card and the storyline under a banner in the reveal */
 html.lk-hy .fdecs .fddir,html.lk-hy .fdecs .fdwide{grid-column:1/-1}
 html.lk-hy .fdsen{font-size:15px;font-weight:600;line-height:1.35;color:#fff;margin-top:4px}
@@ -1430,3 +1423,17 @@ html.lk-hy .fdhome{padding:4px 12px 12px}html.lk-hy .fdhome .fdunl{border:0;back
 .solg-big{display:block;font-size:1.25em;line-height:1.15;margin-bottom:4px;color:var(--gold)}
 .solg-sub{font-size:20px;color:var(--gold);margin:2px 0 6px}
 .pf-sub.so-when{margin:18px 0 2px}
+/* Home's Your company card (homeco.js, v818) */
+html.lk-hy .hco .cosec{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+html.lk-hy .hco .coh{font:800 13px 'BC',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2)}
+html.lk-hy .hco .row.sb a{color:var(--gold2)}
+html.lk-hy .hco .cosub{margin-top:2px}
+html.lk-hy .hco .cofa{margin-top:8px}
+html.lk-hy .hco .corow{display:flex;justify-content:space-between;gap:10px;margin-top:10px;padding:9px 11px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:13px}
+html.lk-hy .hco .corow span:last-child{color:var(--gold2);font-weight:700;white-space:nowrap}
+html.lk-hy .hco .coteams{margin-top:8px;flex-wrap:wrap;overflow:visible}
+html.lk-hy .hco .cotools .ott em{font-style:normal;font-weight:700}
+html.lk-hy .hco .cotools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+html.lk-hy .hco .cotools .otool{margin:0;padding:10px 12px;gap:10px}
+html.lk-hy .hco .cotools .ott span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.lk-hy .hco .cotools .otc{display:none}

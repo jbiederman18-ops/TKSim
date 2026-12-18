@@ -87,8 +87,5 @@ if(typeof briefItems==='function'){hookStep('briefItems','trades.js',{after(ctx,
  if(out.length)sec.push({i:'🔁',t:'Your trade offers',rows:out.map(t=>`<div class="brow">Waiting on <b>${esc(nameOf(loc(t.to)))}</b>: ${t.give.map(id=>S.w[id]?esc(S.w[id].name):'?').join(' & ')||'cash'} for ${t.get.map(id=>S.w[id]?esc(S.w[id].name):'?').join(' & ')||'cash'} <button class="mini" onclick="tradeWithdraw('${t.id}')">Withdraw</button></div>`)})}catch(e){console.warn(e)}return sec}})}
 
 /* ---------------- entry points ---------------- */
-if(typeof officeView==='function'){hookStep('officeView','trades.js',{around(o0,...args){const out=o0.apply(this,args);const n=(S.trades||[]).filter(t=>t.to===me()).length;
- const b=`<button class="card otool" onclick="openTrade()"><span class="oti">🔁</span><span class="ott"><b>Trades</b><span>Up to two wrestlers each way, plus cash · champions can't move${n?` · <b class="gold">${n} offer${n>1?'s':''} waiting</b>`:''}</span></span><span class="otc">›</span></button>`;
- const i=out.indexOf('<button class="card otool"');return i<0?out+b:out.slice(0,i)+b+out.slice(i)}})}
 
 })();

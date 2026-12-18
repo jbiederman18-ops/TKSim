@@ -123,7 +123,7 @@ window.chalResult=function(){const c=C();if(!c)return;const sc=CH(c.id);c.seen=1
  openModal(`<div class="h mhd">${c.st==='won'?'🎉 Challenge complete':'Challenge over'}</div><p style="font-size:1.1em"><b>${sc.i} ${esc(sc.t)}</b></p>
  <p class="muted">${c.st==='won'?`You did it in week ${c.at}.`:esc(c.why||'')}</p><button class="btn" onclick="closeModal()">Keep playing</button>`)};
 if(typeof homeView==='function'){hookStep('homeView','challenges.js',{around(h0,...args){const out=h0.apply(this,args);let k='';try{k=card();const c=C();if(c&&c.st!=='on'&&!c.seen)setTimeout(()=>{try{chalResult()}catch(e){}},400)}catch(e){}
- if(!k)return out;const i=out.indexOf('<div class="tiles">');return i<0?k+out:out.slice(0,i)+k+out.slice(i)}})}
+ if(!k)return out;const i=out.indexOf('<!--home-mid-->');return i<0?k+out:out.slice(0,i)+k+out.slice(i)}})}
 if(typeof setupView==='function'){hookStep('setupView','challenges.js',{around(s0,...args){const out=s0.apply(this,args);
  const row=`<button class="card otool" onclick="openChallenges()"><span class="oti">🎯</span><span class="ott"><b>Challenge scenarios</b><span>A solo season with one goal and a deadline</span></span><span class="otc">›</span></button>`;return out.replace('<!--setup-rows-->',row+'<!--setup-rows-->')}})}
 })();
