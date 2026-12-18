@@ -9,6 +9,10 @@
 (function(){
 const SX_MAX=4;/* rows under one banner, biggest changes first */
 const SX_N={p:'Popularity',r:'Ring',m:'Mic'};
+/* a row gets the full box only when the stat really moved (a whole point or more in this one segment) for a reason worth
+   reading; a small drift that just tips over a whole number, or a routine reason, is a small tick beside the name (v810) */
+const SX_BIG=1;
+const SX_FILL=/^(|A win|A loss|A flat night|A strong showing, even in defeat|The reps add up week after week|They pick things up fast|Time on the mic adds up|Interviews sharpen the mic|Fans warmed to them on the mic|The promo cost them with the crowd|The vignette built them up)\.?( |$)/;
 let PEND=null;/* the segment being measured: {notes, ids, pre, why(id,stat,pre,post)} */
 const rd=v=>Math.round(+v||0);
 const snap=ids=>{const o={};ids.forEach(id=>{const w=S.w[id];if(w)o[id]={p:w.pop,r:w.ring,m:w.mic,k:w.strk||0}});return o};
@@ -19,8 +23,9 @@ const two=l=>l.filter(Boolean).slice(0,2).map(t=>cap(t)+'.').join(' ');/* the tw
 /* close the segment being measured: every whole-number change, with its reason */
 function sxClose(){const P=PEND;PEND=null;if(!P||!P.notes)return;const rows=[];
  try{P.ids.forEach(id=>{const w=S.w[id],a=P.pre[id];if(!w||!a)return;const post={p:w.pop,r:w.ring,m:w.mic,k:w.strk||0};
-  ['p','r','m'].forEach(k=>{const x=rd(a[k]),y=rd(post[k]);if(x===y)return;rows.push([id,k,x,y,P.why(id,k,a,post)||''])})});
-  rows.sort((x,y)=>Math.abs(y[3]-y[2])-Math.abs(x[3]-x[2]));
+  ['p','r','m'].forEach(k=>{const x=rd(a[k]),y=rd(post[k]);if(x===y)return;const why=P.why(id,k,a,post)||'';
+   rows.push([id,k,x,y,why,Math.abs((+post[k]||0)-(+a[k]||0))>=SX_BIG&&!SX_FILL.test(why)?1:0])})});
+  rows.sort((x,y)=>(y[5]-x[5])||(Math.abs(y[3]-y[2])-Math.abs(x[3]-x[2])));
   if(rows.length)P.notes._sx=rows.slice(0,SX_MAX)}catch(e){console.warn('statpop',e)}}
 
 /* why a match moved someone */
@@ -70,12 +75,16 @@ hookStep('tourSweep','statpop.js: end of the card',{before(){sxClose()}});
 hookStep('airPair','statpop.js: rows onto the segments',{before(){PEND=null},after(c,out){sxClose();try{(out&&out.blocks||[]).forEach(b=>(b.segs||[]).forEach(s=>{if(s.notes&&s.notes._sx){s.sx=s.notes._sx;delete s.notes._sx}}))}catch(e){console.warn('statpop',e)}}});
 
 /* the rows under a banner: the number shows the final value, and the reveal counts it from the old one (sxPlay) */
-function sxHtml(s){const l=s&&s.sx;if(!Array.isArray(l)||!l.length)return '';const by=[];
+function sxHtml(s){const all=s&&s.sx;if(!Array.isArray(all)||!all.length)return '';const by=[];
+ const l=all.filter(r=>r[5]!==0),sm=all.filter(r=>r[5]===0&&S.w[r[0]]);/* rows saved before v810 have no flag: full box */
+ const tiny=sm.length?`<div class="mcsxs">${sm.map(([id,k,a,b])=>{const up=b>a;
+  return `<span class="sxc ${up?'up':'dn'}"><b>${esc(S.w[id].name)}</b> ${SX_N[k]||k} <b class="sxn" data-a="${a}" data-b="${b}">${b}</b><i>${up?'▲':'▼'}</i></span>`}).join('')}</div>`:'';
+ if(!l.length)return tiny;
  l.forEach(r=>{if(!S.w[r[0]])return;let g=by.find(x=>x.id===r[0]);if(!g)by.push(g={id:r[0],l:[]});g.l.push(r)});
  return `<div class="mcsx">${by.map(g=>`<div class="sxr"><b class="sxw">${esc(S.w[g.id].name)}</b>${g.l.map(([id,k,a,b,why])=>{const up=b>a;
-  return `<div class="sxl ${up?'up':'dn'}"><div class="sxt"><span class="sxs">${SX_N[k]||k}</span>${why?`<span class="sxy">${esc(why)}</span>`:''}</div><span class="sxv"><s>${a}</s><i>${up?'▲':'▼'}</i><b class="sxn" data-a="${a}" data-b="${b}">${b}</b></span></div>`}).join('')}</div>`).join('')}</div>`}
+  return `<div class="sxl ${up?'up':'dn'}"><div class="sxt"><span class="sxs">${SX_N[k]||k}</span>${why?`<span class="sxy">${esc(why)}</span>`:''}</div><span class="sxv"><s>${a}</s><i>${up?'▲':'▼'}</i><b class="sxn" data-a="${a}" data-b="${b}">${b}</b></span></div>`}).join('')}</div>`).join('')}</div>`+tiny}
 /* counts each number from where it was to where it is, one step at a time, once the banner's crowds are in */
-function sxPlay(h){if(!h||h.dataset.sxp)return;h.dataset.sxp='1';const ns=[...h.querySelectorAll('.mcsx .sxn')];if(!ns.length)return;
+function sxPlay(h){if(!h||h.dataset.sxp)return;h.dataset.sxp='1';const ns=[...h.querySelectorAll('.mcsx .sxn,.mcsxs .sxn')];if(!ns.length)return;
  const red=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(red)return;
  ns.forEach((n,i)=>{const a=+n.dataset.a,b=+n.dataset.b,d=b>a?1:-1,steps=Math.abs(b-a),gap=Math.max(90,Math.min(260,900/steps));let v=a;n.textContent=a;n.classList.add('tick');
   const t0=350+i*250;for(let j=1;j<=steps;j++)setTimeout(()=>{v+=d;if(!n.isConnected)return;n.textContent=v;n.classList.remove('pop');void n.offsetWidth;n.classList.add('pop');if(v===b)n.classList.remove('tick')},t0+j*gap)})}

@@ -1421,6 +1421,12 @@ html.lk-hy .fdhome{padding:4px 12px 12px}html.lk-hy .fdhome .fdunl{border:0;back
 .sxn.pop{animation:sxPop .22s cubic-bezier(.2,1.6,.4,1)}
 @keyframes sxPop{from{transform:scale(1.35)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.sxn.pop{animation:none}}
+.mcsxs{display:flex;flex-wrap:wrap;gap:4px 12px;padding:5px 0 2px}
+.sxc{display:inline-flex;align-items:baseline;gap:4px;font:600 12px/1.2 'Barlow',sans-serif;color:rgba(255,255,255,.6);white-space:nowrap}
+.sxc>b:first-child{font:700 12px/1.2 'BC',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+.sxc .sxn{min-width:0;font:800 14px/1 var(--mc-f,'BC'),sans-serif}
+.sxc i{font-style:normal;font-size:9px}
+.sxc.up .sxn,.sxc.up i{color:#6fe39a}.sxc.dn .sxn,.sxc.dn i{color:#ff6b5f}
 /* on a computer the results open in a panel over the banner above: the stat changes go two to a line so a busy segment still fits in one view (v774) */
 @media (min-width:1100px){body:not(.tv) #srv:not(.srtv) .mcwrap:not(.fold) .mcsx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 /* v776: a segment's lines stay up under its banner for the rest of the reveal; its bigger boxes (arc step, feud storyline, stat changes) close when the next segment plays */
