@@ -9,7 +9,10 @@
    Loaded after the main script; hooks in by wrapping globals like tutorial.js does. */
 'use strict';
 (function(){
-const FARM_MAX=8,EXC_WK=10,ROH_POP_CAP=45;
+const FARM_MAX=8,EXC_WK=10,ROH_POP_CAP=50;
+/* v815: ROH pay has no $4K floor (half the wrestler's raw value, $1K minimum), and signing to ROH costs ROH_SIGN_X of the
+   fee plus a month of ROH pay, so a prospect costs about half as much on ROH as on AEW. */
+const ROH_SIGN_X=.75;
 /* real ROH-level talent on today's AEW/ROH roster who aren't in the main game: name|g|style|align|ring|mic|pop|pot (pot ignored since v358) */
 const ROH_REAL=`Dalton Castle|M|sh|f|72|78|42|74
 QT Marshall|M|sh|h|66|76|40|68
@@ -117,7 +120,7 @@ let SREG='indie',FSEL=null;
 /* ---------------- state ---------------- */
 function F(b){S.farm=S.farm||{};return S.farm[b]=S.farm[b]||{r:{},feat:null}}
 const farmL=b=>Object.values(F(b).r);
-const fsal=w=>Math.max(2,Math.round(mkt(w)*.5));
+const fsal=w=>Math.max(1,Math.round((1+w.pop*w.pop/375+Math.max(0,w.ring-50)*.1)*wageF(w.own||'p')*.5));
 const taken=id=>!!S.w[id]||Object.values(S.farm||{}).some(f=>f&&f.r&&f.r[id]);
 window.farmList=farmL;
 function toFarm(w,b){w.own=null;delete w.sal;w.fsal=fsal(w);w.mor=Math.max(w.mor||0,80);w.fat=0;if(!w.con||w.con<20)w.con=40;F(b).r[w.id]=w}
@@ -138,11 +141,11 @@ function boards(){reprice();const s=S.scout;if(!s)return;
  if(!s.kn&&s.l){s.kn=1;const k=known('indie',Math.random()<.5?1:2);k.forEach(w=>{let i=s.l.findIndex(x=>!x.gim&&!x.real);if(i<0)i=s.l.length-1;if(i>=0)s.l[i]=w;else s.l.push(w)})}}
 if(typeof scoutTick==='function'){hookStep('scoutTick','farm.js',{around(s0,...args){const before=S&&S.scout;const out=s0.apply(this,args);try{if(S.scout&&S.scout!==before)boards()}catch(e){console.warn('farm boards',e)}return out}})}
 function board(reg){boards();const s=S.scout;return !s?[]:reg==='indie'?s.l:s[reg]||[]}
-const signCostF=w=>w.fee+mkt(w)*4;
+const signCostF=(w,dest)=>dest==='aew'?w.fee+mkt(w)*4:Math.round(w.fee*ROH_SIGN_X)+fsal(w)*4;
 
 window.farmSign=function(reg,i,dest){if(mpLocked())return;const l=board(reg),w=l[i];if(!w)return;
  if(reg==='indie'&&dest==='aew'&&!w.real)return signProspect(i);
- const c=signCostF(w);if(S.money.p<c)return toast('Not enough money.');if(S.money.p<0)return toast("You can't sign anyone while you're in the red.");
+ const c=signCostF(w,dest);if(S.money.p<c)return toast('Not enough money.');if(S.money.p<0)return toast("You can't sign anyone while you're in the red.");
  if(dest==='aew'&&ownList('p').length>=30)return toast('Your roster is full (30).');
  if(dest==='roh'&&farmL('p').length>=FARM_MAX)return toast(`Your ROH roster is full (${FARM_MAX}).`);
  if(w.real&&taken(w.id))return toast(`${w.name} just signed elsewhere.`);
@@ -188,7 +191,7 @@ function farmWeek(notes){if(!S.farm)return;const a=AW();
     if(a>=w.exc.until){w.ring=Math.min(99,w.ring+2);w.mic=Math.min(99,w.mic+1);if(X.dur)w.dur=Math.min(95,(w.dur||60)+X.dur);w.back=X.pop;w.done=1;delete w.exc;w.mor=clamp(w.mor+10,0,100);
      if(mine){const n=`✈️ ${w.name} is back from ${X.n} — and looks like a different wrestler. Call them up while the buzz is fresh.`;news(n);notes.push(n)}}}
    else if(w.inj>0){w.inj--}
-   else{const ft=f.feat===w.id;/* v155: most growth now comes from working the ROH show (rohleague.js); this is the coaching on top */addR(w,Math.max(.2*Math.min(1,room(w.ring)/8),room(w.ring)*(ft?.035:.025)));addM(w,Math.max(.15*Math.min(1,room(w.mic)/8),room(w.mic)*(ft?.035:.02)));
+   else{const ft=f.feat===w.id;/* v155: most growth now comes from working the ROH show (rohleague.js); this is the coaching on top */addR(w,Math.max(.2*Math.min(1,room(w.ring)/8),room(w.ring)*(ft?.045:.035)));addM(w,Math.max(.15*Math.min(1,room(w.mic)/8),room(w.mic)*(ft?.04:.025)));
     if(ft&&w.pop<ROH_POP_CAP)w.pop=Math.min(ROH_POP_CAP,w.pop+.3);
     if(Math.random()<.015){w.inj=RI(1,3);if(mine){const n=`🩹 ${w.name} got banged up on ROH TV — out ${w.inj} week${w.inj>1?'s':''}.`;notes.push(n)}}}
    if(w.con<=0&&!w.exc){delete f.r[w.id];if(f.feat===w.id)f.feat=null;if(mine){const n=`📝 ${w.name}'s ROH deal ran out and they left.`;news(n);notes.push(n)}}
@@ -199,15 +202,15 @@ hookStep('endWeek','farm: weekly',{after(ctx,r,notes){try{farmWeek(notes||[])}ca
 /* ---------------- views ---------------- */
 function regionChips(){return `<div class="chips">${Object.entries(REG).map(([k,r])=>`<button class="chip ${SREG===k?'on':''}" onclick="SREG_SET('${k}')">${r.i} ${r.n} · ${board(k).length}</button>`).join('')}</div>`}
 window.SREG_SET=k=>{SREG=k;render();setTimeout(()=>{const e=document.getElementById('faPros');if(e)e.scrollIntoView({block:'start'})},0)};
-function prospectCard(w,i){const T=TIERS[w.tier]||TIERS.prospect;const c=signCostF(w);const full=farmL('p').length>=FARM_MAX;const poor=S.money.p<c;
+function prospectCard(w,i){const T=TIERS[w.tier]||TIERS.prospect;const cA=signCostF(w,'aew'),cR=signCostF(w,'roh');const full=farmL('p').length>=FARM_MAX;
  const from=w.org?`${w.from&&INTL[w.from]?INTL[w.from].f+' ':''}${esc(w.org)} · `:w.reg==='intl'&&INTL[w.from]?`${INTL[w.from].f} ${INTL[w.from].n} · `:w.real?'🏟️ ROH roster · ':'';
  return `<div class="card scout${w.gim?' gimc':''}"><div class="row sb"><span class="frow">${face(w)}<span><b>${alSpan(w)}</b><br><span class="muted tiny">${from}${w.g==='M'?"Men's":"Women's"} · ${fgWord(w)} · ${w.al==='f'?'Face':'Heel'}</span></span></span><span class="tg ${w.tier==='gen'?'good':w.tier==='bluechip'?'warnt':''}">${w.pwi?`PWI 500 #${w.pwi}`:w.real?'Known name':T.n}</span></div>
   <div class="pln"><span><b>${growWord(w.ring)}</b></span><span>RNG ${Math.round(w.ring)} · MIC ${Math.round(w.mic)} · POP ${Math.round(w.pop)}</span></div>
   ${(w.tr||[]).length?`<div class="tags" style="margin-top:4px">${w.tr.map(t=>TRAITS[t]?`<span class="tg">${TRAITS[t].i} ${esc(TRAITS[t].n)}</span>`:'').join('')}</div>`:''}
-  <div class="row" style="gap:8px;margin-top:8px;align-items:center"><button class="mini on" ${poor?'disabled':''} onclick="farmSign('${SREG}',${i},'aew')">Sign to AEW</button><button class="mini" ${poor||full?'disabled':''} onclick="farmSign('${SREG}',${i},'roh')">To ROH${full?' (full)':''}</button><span class="muted tiny" style="margin-left:auto;text-align:right">${money(c)}<br>${money(w.fee)} fee + 4 wks</span></div></div>`}
+  <div class="row" style="gap:8px;margin-top:8px;align-items:center"><button class="mini on" ${S.money.p<cA?'disabled':''} onclick="farmSign('${SREG}',${i},'aew')">AEW · ${money(cA)}</button><button class="mini" ${S.money.p<cR||full?'disabled':''} onclick="farmSign('${SREG}',${i},'roh')">ROH · ${money(cR)}${full?' (full)':''}</button><span class="muted tiny" style="margin-left:auto;text-align:right">Fee + 4 wks' pay<br>ROH pay ${moSal(fsal(w))}</span></div></div>`}
 function scoutHub(){scoutFresh();const s=S.scout;if(!s)return '';boards();const n=scoutLeft();const l=board(SREG);
  return `<div class="card mt" id="faPros" style="scroll-margin-top:70px"><div class="row sb"><div class="h small" style="margin:0">🔎 Scouting</div><span class="muted tiny">New boards in ${n} wk${n>1?'s':''}</span></div>
-  <div class="muted tiny" style="margin:4px 0 8px">ROH roster ${farmL('p').length}/${FARM_MAX} · <details class="ohow" style="display:inline"><summary>AEW or ROH?</summary><span class="muted tiny">${REG[SREG].d} <b>AEW</b>: bookable now. <b>ROH</b>: half salary, develops, call up any time.</span></details></div>${regionChips()}</div>
+  <div class="muted tiny" style="margin:4px 0 8px">ROH roster ${farmL('p').length}/${FARM_MAX} · <details class="ohow" style="display:inline"><summary>AEW or ROH?</summary><span class="muted tiny">${REG[SREG].d} <b>AEW</b>: bookable now. <b>ROH</b>: cheaper to sign and pay, develops, call up any time.</span></details></div>${regionChips()}</div>
   ${l.length?l.map(prospectCard).join(''):'<p class="muted center">You signed everyone on this board. New names arrive soon.</p>'}<button class="btn sec" onclick="openCreate()">✏️ Design your own prospect</button>`}
 if(typeof faProspects==='function'){faProspects=function(){try{return scoutHub()}catch(e){console.warn(e);return ''}}}
 
@@ -215,6 +218,7 @@ function farmCard(w){const f=F('p');const ft=f.feat===w.id;const X=w.exc&&EXC[w.
  const st=X?`<span class="tg">✈️ ${X.n} · back in ${Math.max(0,w.exc.until-AW())} wk</span>`:w.inj?`<span class="tg bad">🩹 Out ${w.inj} wk</span>`:w.back?'<span class="tg good">✈️ Back from excursion</span>':ready?'<span class="tg good">🔥 Ready for AEW</span>':'';
  return `<div class="card${ft?' good':''}"><div class="row sb"><span class="frow">${face(w)}<span><b>${esc(w.name)}</b>${ft?' <span class="tg warnt">⭐ Featured</span>':''}<br><span class="muted tiny">${w.g==='M'?"Men's":"Women's"} · ${fgWord(w)} · ${w.al==='f'?'Face':'Heel'} · ${moSal(w.fsal||fsal(w))} · ${w.con} wk left</span></span></span>${st}</div>
   <div class="grid2" style="margin-top:8px"><div><span class="muted tiny">In-ring</span><br><b>${Math.round(w.ring)}</b> <span class="muted tiny">· ${growWord(w.ring)}</span></div><div><span class="muted tiny">Mic · Popularity</span><br><b>${Math.round(w.mic)}</b> · <b>${Math.round(w.pop)}</b></div></div>
+  <div class="tiny" style="margin-top:6px">📣 Call up today: <b>${moSal(mkt(w))}</b> on AEW for the ${w.con} weeks left on their deal, however big they get.</div>
   <div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap">${X?'':`<button class="mini" onclick="callUp('${w.id}')">📣 Call up</button>`}${X||w.inj?'':`<button class="mini" onclick="farmFeature('${w.id}')">${ft?'Unfeature':'⭐ Feature'}</button>`}${X||w.done?'':`<button class="mini" onclick="farmExcPick('${w.id}')">✈️ Excursion</button>`}${w.con<=8?`<button class="mini" onclick="farmExtend('${w.id}')">✍️ Extend ${money(fsal(w)*4)}</button>`:''}<button class="mini" onclick="farmRelease('${w.id}')">Release</button></div></div>`}
 function farmView(){const l=farmL('p').sort((a,b)=>b.ring-a.ring);const pay=l.reduce((x,w)=>x+(w.fsal||fsal(w)),0);
  const cand=ownList('p').filter(downOk);
