@@ -140,14 +140,13 @@ function soAsk(id,k,m){const w=S.w[id];if(!w)return;const why=soBlock(w,k);if(wh
  const wk=soWeeks(w,k),span=k==='gear'?`${wk} shows`:`${wk} weeks`,merch=SO[k].merch!=null?Math.round(SO[k].merch*100):100;
  const now=[it(`${soLogo(br)} pays`,`+${money(pay)}`,'good'),it('Popularity',`${p0} → ${p1}`,'bad'),it('Morale',`${m0} → ${m1}`,'bad')];
  if(k==='gim')now.push(it('Ring name',soLogo({b:gimName(w,br),f:br.f})));
- if(k!=='spot')now.push(it('Sell-out backlash','+1','warnt','Tonight\'s sell-outs cost more fans'));
+ if(k!=='spot'){const b0=Math.round((backlash('p')-1)*100),b1=Math.round(.3*Math.min(6,((S.sold&&S.sold.p)||0)+1)*100);
+  if(b1>b0)now.push(it('Fans notice you selling out',`${b0?`+${b0}% → `:''}+${b1}%`,'bad','more fans lost to your next company sell-out'))}
  let body;
  if(k==='spot')body=grp('Right now',now)+grp('Their next segment',[it('Reads the ad on air',`−${fracTxt(SO_SPOT_ST)}★`,'bad')]);
  else{const during=[k==='gim'?it(`Wrestles as ${soLogo({b:gimName(w,br),f:br.f})}`):it(`${soLogo(br)} on their gear`),
    it('Their merch counts for',`${merch}%`,'bad')];
-  const after=k==='gim'?[it('Ring name back',esc(w.name)),it('Popularity back',`+${fx1(L*SO_BACK)}`,'good'),it('Morale',`+10`,'good'),it('Merch','Back to normal','good')]:
-   [it('Logo comes off'),it('Merch','Back to normal','good')];
-  body=grp('Right now',now)+grp(`For the next ${span}`,during)+grp(`After ${span}`,after)}
+  body=grp('Right now',now)+grp(`For the next ${span}`,during)}
  openModal(`${m?stepH(3,`${SO[k].i} ${SO[k].n} for ${esc(w.name)}`):`<div class="h mhd">${SO[k].i} ${SO[k].n} for ${esc(w.name)}</div>`}${body}
   <div class="pf-act"><button class="btn" onclick="soSign('${id}','${k}'${m?',1':''})">Sign the deal · +${money(pay)}</button><button class="btn ghost" onclick="${m?`soPick('${id}')`:`showW('${id}')`}">${m?'Back: pick another deal':'Not now'}</button></div>`)}
 function soSign(id,k,m){if(typeof mpLocked==='function'&&mpLocked())return;const w=S.w[id];if(!w||soBlock(w,k))return m?soPick(id):showW(id);const r=soApply(w,k);save();render();
