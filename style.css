@@ -356,6 +356,7 @@ nav.tabs button.on svg{filter:none}
 .fb{padding:10px 0 8px}.fb+.fb{border-top:1px solid var(--line)}.fb:first-of-type{margin-top:4px}
 .fb.hot .bar.heat>i{box-shadow:0 0 10px rgba(255,122,46,.6)}
 .fbn{font-weight:700;font-size:14.5px}
+.fbw{margin-top:3px}
 .fbm{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:6px}
 .fbm .mini{padding:6px 9px 5px;font-size:12px}
 .lrd>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}.lrd>summary::-webkit-details-marker{display:none}.lrd>summary>.muted{margin-left:auto;text-align:right}
