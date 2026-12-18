@@ -1,7 +1,7 @@
 /* ===================== STAT CHANGES IN THE REVEAL (v772) =====================
    When a segment moves a wrestler's popularity, ring or mic past a whole number, the reveal shows it under that banner:
-   the number counts up or down, and a line says why (a losing streak, a win over a bigger name, a better worker to learn
-   from, too many weeks on the mic…).
+   a short line with the name and the number, which ticks up or down (v812). The reason (a losing streak, a win over a
+   bigger name, a better worker to learn from, too many weeks on the mic…) is in the full results, under the segment.
    Each match or promo is measured on its own: applyMatch / applyPromo take a "before" picture of everyone in it, and the
    segment is closed at the start of the next one (or the end of that show's card), so a wrestler booked twice tonight
    shows each segment's own change. The rows ride on the segment's notes array until airPair hands the night back, then
@@ -9,10 +9,6 @@
 (function(){
 const SX_MAX=4;/* rows under one banner, biggest changes first */
 const SX_N={p:'Popularity',r:'Ring',m:'Mic'};
-/* a row gets the full box only when the stat really moved (a whole point or more in this one segment) for a reason worth
-   reading; a small drift that just tips over a whole number, or a routine reason, is a small tick beside the name (v810) */
-const SX_BIG=1;
-const SX_FILL=/^(|A win|A loss|A flat night|A strong showing, even in defeat|The reps add up week after week|They pick things up fast|Time on the mic adds up|Interviews sharpen the mic|Fans warmed to them on the mic|The promo cost them with the crowd|The vignette built them up)\.?( |$)/;
 let PEND=null;/* the segment being measured: {notes, ids, pre, why(id,stat,pre,post)} */
 const rd=v=>Math.round(+v||0);
 const snap=ids=>{const o={};ids.forEach(id=>{const w=S.w[id];if(w)o[id]={p:w.pop,r:w.ring,m:w.mic,k:w.strk||0}});return o};
@@ -23,9 +19,8 @@ const two=l=>l.filter(Boolean).slice(0,2).map(t=>cap(t)+'.').join(' ');/* the tw
 /* close the segment being measured: every whole-number change, with its reason */
 function sxClose(){const P=PEND;PEND=null;if(!P||!P.notes)return;const rows=[];
  try{P.ids.forEach(id=>{const w=S.w[id],a=P.pre[id];if(!w||!a)return;const post={p:w.pop,r:w.ring,m:w.mic,k:w.strk||0};
-  ['p','r','m'].forEach(k=>{const x=rd(a[k]),y=rd(post[k]);if(x===y)return;const why=P.why(id,k,a,post)||'';
-   rows.push([id,k,x,y,why,Math.abs((+post[k]||0)-(+a[k]||0))>=SX_BIG&&!SX_FILL.test(why)?1:0])})});
-  rows.sort((x,y)=>(y[5]-x[5])||(Math.abs(y[3]-y[2])-Math.abs(x[3]-x[2])));
+  ['p','r','m'].forEach(k=>{const x=rd(a[k]),y=rd(post[k]);if(x===y)return;rows.push([id,k,x,y,P.why(id,k,a,post)||''])})});
+  rows.sort((x,y)=>Math.abs(y[3]-y[2])-Math.abs(x[3]-x[2]));
   if(rows.length)P.notes._sx=rows.slice(0,SX_MAX)}catch(e){console.warn('statpop',e)}}
 
 /* why a match moved someone */
@@ -74,22 +69,20 @@ hookStep('applyPromo','statpop.js: before',{before(c,p,notes){sxClose();try{if(!
 hookStep('tourSweep','statpop.js: end of the card',{before(){sxClose()}});
 hookStep('airPair','statpop.js: rows onto the segments',{before(){PEND=null},after(c,out){sxClose();try{(out&&out.blocks||[]).forEach(b=>(b.segs||[]).forEach(s=>{if(s.notes&&s.notes._sx){s.sx=s.notes._sx;delete s.notes._sx}}))}catch(e){console.warn('statpop',e)}}});
 
-/* the rows under a banner: the number shows the final value, and the reveal counts it from the old one (sxPlay) */
-function sxHtml(s){const all=s&&s.sx;if(!Array.isArray(all)||!all.length)return '';const by=[];
- const l=all.filter(r=>r[5]!==0),sm=all.filter(r=>r[5]===0&&S.w[r[0]]);/* rows saved before v810 have no flag: full box */
- const tiny=sm.length?`<div class="mcsxs">${sm.map(([id,k,a,b])=>{const up=b>a;
-  return `<span class="sxc ${up?'up':'dn'}"><b>${esc(S.w[id].name)}</b> ${SX_N[k]||k} <b class="sxn" data-a="${a}" data-b="${b}">${b}</b><i>${up?'▲':'▼'}</i></span>`}).join('')}</div>`:'';
- if(!l.length)return tiny;
- l.forEach(r=>{if(!S.w[r[0]])return;let g=by.find(x=>x.id===r[0]);if(!g)by.push(g={id:r[0],l:[]});g.l.push(r)});
- return `<div class="mcsx">${by.map(g=>`<div class="sxr"><b class="sxw">${esc(S.w[g.id].name)}</b>${g.l.map(([id,k,a,b,why])=>{const up=b>a;
-  return `<div class="sxl ${up?'up':'dn'}"><div class="sxt"><span class="sxs">${SX_N[k]||k}</span>${why?`<span class="sxy">${esc(why)}</span>`:''}</div><span class="sxv"><s>${a}</s><i>${up?'▲':'▼'}</i><b class="sxn" data-a="${a}" data-b="${b}">${b}</b></span></div>`}).join('')}</div>`).join('')}</div>`+tiny}
+/* the reveal: one short line under the banner, the number shows the final value and ticks from the old one (sxPlay) */
+function sxHtml(s){const l=s&&Array.isArray(s.sx)?s.sx.filter(r=>S.w[r[0]]):[];if(!l.length)return '';
+ return `<div class="mcsxs">${l.map(([id,k,a,b])=>{const up=b>a;
+  return `<span class="sxc ${up?'up':'dn'}"><b>${esc(S.w[id].name)}</b> ${SX_N[k]||k} <b class="sxn" data-a="${a}" data-b="${b}">${b}</b><i>${up?'▲':'▼'}</i></span>`}).join('')}</div>`}
+/* the full results: every change with its reason, under the segment */
+function sxWhyHtml(s){const l=s&&Array.isArray(s.sx)?s.sx.filter(r=>S.w[r[0]]):[];if(!l.length)return '';
+ return `<div class="rsxs">${l.map(([id,k,a,b,why])=>{const up=b>a;
+  return `<div class="note rsxl ${up?'up':'dn'}"><b>${esc(S.w[id].name)}</b> · ${SX_N[k]||k} ${a} <i>${up?'▲':'▼'}</i> <b class="rsxn">${b}</b>${why?` — ${esc(why)}`:''}</div>`}).join('')}</div>`}
 /* counts each number from where it was to where it is, one step at a time, once the banner's crowds are in */
-function sxPlay(h){if(!h||h.dataset.sxp)return;h.dataset.sxp='1';const ns=[...h.querySelectorAll('.mcsx .sxn,.mcsxs .sxn')];if(!ns.length)return;
+function sxPlay(h){if(!h||h.dataset.sxp)return;h.dataset.sxp='1';const ns=[...h.querySelectorAll('.mcsxs .sxn')];if(!ns.length)return;
  const red=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(red)return;
  ns.forEach((n,i)=>{const a=+n.dataset.a,b=+n.dataset.b,d=b>a?1:-1,steps=Math.abs(b-a),gap=Math.max(90,Math.min(260,900/steps));let v=a;n.textContent=a;n.classList.add('tick');
   const t0=350+i*250;for(let j=1;j<=steps;j++)setTimeout(()=>{v+=d;if(!n.isConnected)return;n.textContent=v;n.classList.remove('pop');void n.offsetWidth;n.classList.add('pop');if(v===b)n.classList.remove('tick')},t0+j*gap)})}
-if(typeof SR_T==='object'&&SR_T)SR_T.sx=1800;/* the reveal holds this long on a banner with stat changes */
 if(typeof srChart==='function')hookStep('srChart','statpop.js: count the numbers',{after(c,out,it){try{if(it&&typeof srHalfEl==='function')sxPlay(srHalfEl(it))}catch(e){console.warn('statpop',e)}}});
-Object.assign(window,{sxHtml,sxPlay});
+Object.assign(window,{sxHtml,sxWhyHtml,sxPlay});
 
 })();

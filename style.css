@@ -1404,19 +1404,8 @@ html.lk-hy .fdhome{padding:4px 12px 12px}html.lk-hy .fdhome .fdunl{border:0;back
 .fdclash.still .fdcl-c.l{transform:translate3d(-4px,0,0) rotate(-8deg)}.fdclash.still .fdcl-c.r{transform:translate3d(4px,0,0) rotate(8deg)}
 @media (prefers-reduced-motion:reduce){html.lk-hy .fdsim,html.lk-hy .card.fdsim{animation:none!important}}
 
-/* ===================== STAT CHANGES IN THE REVEAL (statpop.js, v772): under a match card banner, each wrestler whose numbers moved, each number and why */
-.mcsx{display:flex;flex-direction:column;gap:5px;padding:7px 0 4px}
-.sxr{padding:6px 8px 7px;border-radius:0;background:rgba(255,255,255,.05);box-shadow:inset 3px 0 0 var(--mc-a,#fff)}
-.sxw{display:block;font:800 15px/1.1 var(--mc-f,'BC'),sans-serif;text-transform:uppercase;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sxl{display:flex;align-items:center;gap:10px;margin-top:4px}
-.sxt{flex:1 1 auto;min-width:0}
-.sxs{display:block;font:700 10px/1.2 'BC',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6)}
-.sxy{display:block;margin-top:1px;font:500 12px/1.3 'Barlow',sans-serif;color:rgba(255,255,255,.8)}
-.sxv{flex:none;display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap}
-.sxv s{font:700 13px/1 var(--mc-f,'BC'),sans-serif;color:rgba(255,255,255,.45);text-decoration:none}
-.sxv i{font-style:normal;font-size:10px}
-.sxl.up .sxv i,.sxl.up .sxn{color:#6fe39a}.sxl.dn .sxv i,.sxl.dn .sxn{color:#ff6b5f}
-.sxn{display:inline-block;min-width:2ch;text-align:right;font:800 24px/1 var(--mc-f,'BC'),sans-serif}
+/* ===================== STAT CHANGES (statpop.js): a short ticking line under a match card banner in the reveal; the reasons are in the full results (.rsxl) */
+.sxn{display:inline-block}
 .sxn.tick{color:#fff!important}
 .sxn.pop{animation:sxPop .22s cubic-bezier(.2,1.6,.4,1)}
 @keyframes sxPop{from{transform:scale(1.35)}to{transform:none}}
@@ -1424,11 +1413,12 @@ html.lk-hy .fdhome{padding:4px 12px 12px}html.lk-hy .fdhome .fdunl{border:0;back
 .mcsxs{display:flex;flex-wrap:wrap;gap:4px 12px;padding:5px 0 2px}
 .sxc{display:inline-flex;align-items:baseline;gap:4px;font:600 12px/1.2 'Barlow',sans-serif;color:rgba(255,255,255,.6);white-space:nowrap}
 .sxc>b:first-child{font:700 12px/1.2 'BC',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.85)}
-.sxc .sxn{min-width:0;font:800 14px/1 var(--mc-f,'BC'),sans-serif}
+.sxc .sxn{font:800 14px/1 var(--mc-f,'BC'),sans-serif}
 .sxc i{font-style:normal;font-size:9px}
 .sxc.up .sxn,.sxc.up i{color:#6fe39a}.sxc.dn .sxn,.sxc.dn i{color:#ff6b5f}
-/* on a computer the results open in a panel over the banner above: the stat changes go two to a line so a busy segment still fits in one view (v774) */
-@media (min-width:1100px){body:not(.tv) #srv:not(.srtv) .mcwrap:not(.fold) .mcsx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+.rsxs{margin-top:2px}
+.rsxl i{font-style:normal;font-size:.8em}
+.rsxl.up i,.rsxl.up .rsxn{color:#6fe39a}.rsxl.dn i,.rsxl.dn .rsxn{color:#ff6b5f}
 /* v776: a segment's lines stay up under its banner for the rest of the reveal; its bigger boxes (arc step, feud storyline, stat changes) close when the next segment plays */
 .mcr.nt .mcnote:has(.twnote){display:block}
 .mcr.nt:not(.cur) .mcnote>:not(.twnote){display:none!important}
