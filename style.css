@@ -906,7 +906,8 @@ html.lk-hy .card.belt.top .h{background:none;-webkit-background-clip:border-box;
 html.lk-hy .small,html.lk-hy .h.small{font:800 15px/1.2 'BC','Barlow Condensed',sans-serif!important;font-style:italic!important;letter-spacing:.04em;text-transform:uppercase;color:var(--text)}
 html.lk-hy .small:before{display:none}
 html.lk-hy .side,html.lk-hy .rib,html.lk-hy .capbox,html.lk-hy .proj,html.lk-hy .mu,html.lk-hy .scout{background:#0f0f12;border:0;border-radius:0;clip-path:var(--cut)}
-html.lk-hy .bkacts .btn{flex:1.5;white-space:nowrap;font-size:15px;min-height:0;padding:8px 10px}html.lk-hy .bkacts .btn.ghost{flex:1;background:var(--s2);color:var(--text)}
+html.lk-hy .bkacts .btn{flex:1.5;white-space:nowrap;font-size:15px;min-height:0;padding:8px 10px}
+@media (max-width:1099px){html.lk-hy .bkacts .btn{height:36px;line-height:1;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:6px}}/* a fixed height: the ✨ would make Suggest the rest taller than Clear card */html.lk-hy .bkacts .btn.ghost{flex:1;background:var(--s2);color:var(--text)}
 html.lk-hy .seg.best{margin:4px -15px;padding:10px 25px;background:#211d12;box-shadow:none;clip-path:var(--cut)}
 html.lk-hy .motn{color:var(--gold)}
 /* ---- the show banner: full width, solid brand color, slanted bottom edge ---- */
