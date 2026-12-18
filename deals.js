@@ -299,11 +299,11 @@ const negPct=x=>Math.round(Math.abs(x)*100)+'%';
 /* the Read of the room, line by line: everything that moves their price or how far they'll bend, exactly as negSend reads it */
 function negWhy(w){const l=[],m=Math.round(w.mor),mx=morAsk(w)-1,mw=typeof moodWord==='function'?moodWord(w.mor):['','Morale'],ml=NEG_MOR(w),sh=dealShow('p'),sx=showAsk(w)-1;
  const add=(i,t,d,c)=>l.push({i,t,d,c});
- add(mw[0],`${mw[1]} (morale ${m})`,[Math.abs(mx)>=.005?`asking ${negPct(mx)} ${mx>0?'more':'less'}`:'asking the market price',Math.abs(ml)>=.005?`bends ${negPct(ml)} ${ml>0?'more':'less'}`:''].filter(Boolean).join(', '),mx>.005?'bad':mx<-.005?'good':'');
- if(Math.abs(sh)>=.005)add(sh>0?'🔥':'🧊',sh>0?'Your show is hot':'Your show is behind',`asking ${negPct(sx)} ${sx>0?'more':'less'}, bends ${negPct(sh)} ${sh>0?'more':'less'}`,sh>0?'good':'bad');
- if(w.pop>=70)add('⭐',w.pop>=80?'Top star':'Big name',`asking ${negPct(popAsk(w)-1)} more${w.pop>=80?`, bends ${negPct(NEG_STAR)} less`:''}`,'bad');
- if(w.trust)add('💔',`${w.trust} broken promise${w.trust>1?'s':''}`,`bends ${negPct(NEG_TRUST*w.trust)} less, and lowballs offend them more`,'bad');
- if(w.con>4)add('📅','Plenty of time left',`bends ${negPct(NEG_TIME)} more`,'good');else if(w.con<=1)add('⏳','Last show on their deal',`they know you're out of time: bends ${negPct(NEG_LAST)} less`,'bad');
+ add(mw[0],`${mw[1]} (morale ${m})`,[Math.abs(mx)>=.005?`asking ${negPct(mx)} ${mx>0?'more':'less'}`:'asking the market price',Math.abs(ml)>=.005?(ml>0?'more likely to take a deal':'more likely to walk away'):''].filter(Boolean).join(', '),mx>.005?'bad':mx<-.005?'good':'');
+ if(Math.abs(sh)>=.005)add(sh>0?'🔥':'🧊',sh>0?'Your show is hot':'Your show is behind',`asking ${negPct(sx)} ${sx>0?'more':'less'}, ${sh>0?'more likely to take a deal':'more likely to walk away'}`,sh>0?'good':'bad');
+ if(w.pop>=70)add('⭐',w.pop>=80?'Top star':'Big name',`asking ${negPct(popAsk(w)-1)} more${w.pop>=80?', more likely to walk away':''}`,'bad');
+ if(w.trust)add('💔',`${w.trust} broken promise${w.trust>1?'s':''}`,'more likely to walk away, and lowballs offend them more','bad');
+ if(w.con>4)add('📅','Plenty of time left','more likely to take a deal','good');else if(w.con<=1)add('⏳','Last show on their deal','they know you\'re out of time: more likely to walk away','bad');
  return l}
 function negWhyHtml(w,refused){const r=negRoom(w),nd=negNeed(w,refused||[]);
  return `${negWhy(w).map(x=>`<div class="row sb" style="gap:8px;margin-top:4px"><span class="tiny">${x.i} ${esc(x.t)}</span><span class="tiny ${x.c==='bad'?'bad':x.c==='good'?'good':'muted'}" style="text-align:right">${esc(x.d)}</span></div>`).join('')}
