@@ -190,18 +190,18 @@ hookStep('autoBook','feuddir.js: endings on the card',{after(c,card,brand,show){
    a show without them says nothing yet */
 function fdAnnounce(out){if(!out||!out.blocks||!S.fs)return;
  for(const k in S.fs){const d=S.fs[k]&&S.fs[k].dir;if(!d||d.rv)continue;const A=W(d.a),B=W(d.b);if(!A||!B){d.rv=AW();continue}
-  const has=(s,id)=>(s.sd||[]).flat().includes(id);let bl=null,seg=null;
+  const has=(s,id)=>(s.sd||[]).flat().includes(id);let bl=null,seg=null,two=false;
   for(const both of [true,false]){for(const b of out.blocks){if(!b.brand||b.brand==='x'||!b.segs||!(A.own===b.brand||B.own===b.brand))continue;
-    const s=b.segs.find(s=>both?has(s,d.a)&&has(s,d.b):has(s,d.a)||has(s,d.b));if(s){bl=b;seg=s;break}}if(seg)break}
+    const s=b.segs.find(s=>both?has(s,d.a)&&has(s,d.b):has(s,d.a)||has(s,d.b));if(s){bl=b;seg=s;two=both;break}}if(seg)break}
   if(!seg)continue;
   const E=fdEnd(d),line=fdLine(d),note=`📖 New storyline: ${line}`;
   seg.notes=(seg.notes||[]).concat([note]);
-  S.fdEv=(S.fdEv||[]).filter(e=>AW()-e.w<=1);S.fdEv.push({w:AW(),t:note,s:line});
+  S.fdEv=(S.fdEv||[]).filter(e=>AW()-e.w<=1);S.fdEv.push({w:AW(),t:note,s:line,v:two?'':`${A.name} vs ${B.name}`});
   /* the Wire tells everyone the story; how it ends stays with the GM who picked it */
   d.rv=AW();news(`📖 ${A.name} vs ${B.name}: ${line}`);if(bl.brand==='p'||ON())newsP(`🧭 Only you know how ${A.name} vs ${B.name} ends: ${E.i} ${E.n}.`,bl.brand)}}
 hookStep('airPair','feuddir.js: storylines',{after(c,out){try{fdAnnounce(out)}catch(e){console.warn('feud storylines',e)}}});
 window.fdEvOf=t=>(S&&S.fdEv||[]).find(e=>e.t===t)||null;
-window.fdEvHtml=e=>e.end?`<div class="twarc fdst pay"><div class="twak">💥 The blood feud is over</div><div class="twah">${esc(e.s)}</div><div class="twaw">How it ended: <span class="twag">${esc(e.e)}</span>. ${esc(e.x||'')}</div></div>`:`<div class="twarc fdst"><div class="twak">🩸 A blood feud is born</div><div class="twah">${esc(e.s)}</div></div>`;
+window.fdEvHtml=e=>e.end?`<div class="twarc fdst pay"><div class="twak">💥 The blood feud is over</div><div class="twah">${esc(e.s)}</div><div class="twaw">How it ended: <span class="twag">${esc(e.e)}</span>. ${esc(e.x||'')}</div></div>`:`<div class="twarc fdst"><div class="twak">🩸 A blood feud is born${e.v?` — ${esc(e.v)}`:''}</div><div class="twah">${esc(e.s)}</div></div>`;
 
 /* ---------- on screen ---------- */
 /* the feud sheet: the direction and its ending, or the button to pick one */
