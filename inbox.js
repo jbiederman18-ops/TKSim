@@ -77,7 +77,7 @@ function inboxList(){if(!allowed())return [];const out=[];
 window.inboxList=inboxList;
 function qAv(id,on){if(id===NET_WHO)return `<span class="ibx-a ${on?'on':''}">${nexFace(3)}</span>`;const w=S.w[id];if(w)return `<span class="ibx-a ${on?'on':''}">${face(w)}</span>`;const t=/^[A-Za-z]/.test(String(id))?String(id).split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase():id;return `<span class="ibx-a x ${on?'on':''}">${esc(t||'?')}</span>`}
 function head(n,left){let l=[];try{l=inboxList()}catch(e){}const q=l.map((x,i)=>qAv(whoOf(x),i===0)).join('');
- return `<div class="ibx-k"><span class="live-tag" style="background:var(--gold);color:#111">🚪 YOUR OFFICE</span>${left>1?`${n} of ${n+left-1} · ${left-1} more waiting`:n>1?'Last one in line':''}</div>${q?`<div class="ibx-q">${q}</div>`:''}`}
+ return `<div class="ibx-k"><button class="ibx-out" onclick="inboxStepOut()">Step out ›</button><span class="live-tag" style="background:var(--gold);color:#111">🚪 YOUR OFFICE</span>${left>1?`${n} of ${n+left-1} · ${left-1} more waiting`:n>1?'Last one in line':''}</div>${q?`<div class="ibx-q">${q}</div>`:''}`}
 function voiceH(sp,line,ex,mood){const w=S.w[sp];const av=sp===NET_WHO?`<span class="scav">${nexFace(ex,mood)}</span>`:w?`<span class="scav">${face(w)}</span>`:`<span class="scav x">${esc(String(sp).replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).map(x=>x[0]).join('').slice(0,2).toUpperCase()||'?')}</span>`;
  return `<div class="scs">${av}<div class="scq"><b class="${w?(w.al==='h'?'heel':'face'):''}">${esc(w?w.name:sp===NET_WHO?NEX_NAMES[((ex|0)%NEX_N+NEX_N)%NEX_N]+' from the network':sp)}</b><q>${esc(line)}</q></div></div>`}
 function deskPage(x,pos,left){const [ic,nm]=KIND[x.k]||[x.s.i,x.s.t];const v=voiceFor(x.k,x.row);
@@ -369,6 +369,9 @@ function describe(x){const nm=id=>S.w[id]?S.w[id].name:'';
   return {k:x.k,kick:`${ic} ${kn}`,head,w:x.k==='trade'||x.k==='tape'?null:id,tease:1}}
  const id=who||ids[0]||null;return {k:x.k,kick:`${ic} ${kn}`,head:x.k==='cd'?`${nm(id)} is at the door`:x.k==='oc'?`${nm(id)} wants a contract`:kn,w:id,q:v?v[1]:''}}
 window.inboxCur=()=>ON_?CUR:null;
+/* Step out: close the door and look around the game. Everyone stays in line: the strip on Home calls them back in, and
+   Go live brings the line back up, since nothing goes live with anyone unanswered */
+window.inboxStepOut=function(){ON_=false;N0=0;CUR=null;closeModal();try{render()}catch(e){}};
 /* v499: big pictures on the screen that follows a decision */
 const picRow=(...ids)=>`<div class="duo ibx-pics">${ids.map(id=>S.w[id]?face(S.w[id]):'').join('')}</div>`;
 window.picRow=picRow;
@@ -421,8 +424,9 @@ if(typeof finishLive==='function'){hookStep('finishLive','inbox.js',{before(ctx)
 if(typeof go==='function'){hookStep('go','inbox.js',{after(ctx,r,t){if(t==='book'&&allowed()){setTimeout(()=>{const m=document.getElementById('modal');if(m&&m.classList.contains('hidden')&&inboxList().length&&AUTO_WK!==autoKey()){AUTO_WK=autoKey();openInbox()}},120)}return r}})}
 /* a strip on Home in case anything is still waiting */
 window.inboxStrip=function(){let n=0;try{n=inboxList().length}catch(e){}if(!n)return '';
- return `<button class="card bstrip hot" onclick="openInbox()"><span class="bsn">${n}</span><span class="bst"><b>🚪 There's a line outside your office</b><span>${n===1?'One person is':n+' people are'} waiting for an answer before the week starts</span></span><span class="bsc">›</span></button>`};
+ return `<button class="card bstrip hot" onclick="openInbox()"><span class="bsn">${n}</span><span class="bst"><b>🚪 There's a line outside your office</b><span>${n===1?'One person is':n+' people are'} waiting · answer them all before you go live</span></span><span class="bsc">›</span></button>`};
 (function(){const c=document.createElement('style');c.textContent=`#modal .fgwhy{margin:10px 0 4px;padding:8px 10px;background:#0f0f12;border-left:3px solid var(--red);font-size:14px;line-height:1.35}#modal .fgwhy b{display:block;font:700 10px 'BC',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-bottom:3px}
+#modal .ibx-k .ibx-out{float:right;background:none;border:1px solid var(--line);color:var(--gold2);font:700 12px 'Barlow',sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;margin:-2px 0 0 8px;cursor:pointer}
 #modal .ibx-k{font-size:12px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
 #modal .ibx-q{display:flex;align-items:center;gap:6px;margin:6px 0 10px;flex-wrap:wrap}#modal .ibx-a{width:34px;height:34px;overflow:hidden;opacity:.5;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--line);font-weight:800;font-size:13px}#modal .ibx-a.on{opacity:1;width:42px;height:42px;outline:2px solid var(--gold)}#modal .ibx-a img,#modal .ibx-a .face{width:100%;height:100%;object-fit:cover}.nexav.m-party{background-image:url(netexecs-party.webp)}.nexav.m-happy{background-image:url(netexecs-happy.webp)}.nexav.m-down{background-image:url(netexecs-down.webp)}#modal .nexboard.m-party{background-image:url(netboard-party.webp)}#modal .nexboard.m-happy{background-image:url(netboard-happy.webp)}#modal .nexboard.m-down{background-image:url(netboard-down.webp)}.nexav{display:block;width:100%;height:100%;background:#111 url(netexecs.webp) 0 0/800% 100% no-repeat}#modal .nexboard{width:min(100%,560px);aspect-ratio:1200/594;background:#111 url(netboard.webp) center/cover no-repeat;margin:4px auto 10px;box-shadow:inset 0 0 0 1px var(--line)}#modal .ibx-d{font-size:11px;color:var(--mut);margin-left:4px;order:-1;display:none}
 #modal .ibx .brow{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}#modal .ibx .scs+.brow{margin-top:12px}`;document.head.appendChild(c)})();
