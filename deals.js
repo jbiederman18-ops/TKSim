@@ -28,7 +28,7 @@ const DL_BONUS=[.8,1,1.25,1.5],DL_SAL=[.9,1,1.2,1.4],NG_BONUS=[.7,.85,1,1.2,1.4]
 /* v315: re-signing — pay over the ask to buy out a demand you refuse; lowballs can offend anyone; counters dig in on what they care about */
 const NG_TOP=2,NG_OFFEND=.9;
 function negRefused(){return !!DL&&DL.mode==='neg'&&DL.ask.perks.some(k=>!DL.perks.has(k))}
-function negInsult(w,o,ask){const raw=dealRaw(o,ask.bonus,ask.sal);if(raw>=NG_OFFEND)return 0;return clamp((NG_OFFEND-raw)*1.4*(1+(55-w.mor)/100)+(w.pop>=80?.08:0)+.04*(w.trust||0),0,.5)}
+function negInsult(w,o,ask){const raw=dealRaw(o,ask.bonus,ask.sal);if(raw>=NG_OFFEND)return 0;return clamp((NG_OFFEND-raw)*1.4*(1+(NG_TOUCHY-w.mor)/100)+(w.pop>=80?.08:0)+.04*(w.trust||0),0,.5)}
 /* an offer can only offend when the read of the room warns it could (NG_WARN or more), and then at that chance */
 const NG_WARN=.15;
 function negRisk(w,o,ask){if(o.bonus>=ask.bonus&&o.sal>=ask.sal&&ask.perks.every(k=>o.perks.includes(k)))return 0;const i=negInsult(w,o,ask);return i>=NG_WARN?i:0}
@@ -286,8 +286,12 @@ function dealNegotiate(id){if(mpLocked())return;const w=S.w[id];if(!w||w.own!=='
  DL={id,mode:'neg',bi:2,si:2,len:CON_LENS[w.neg.len]?w.neg.len:'std',ask:w.neg.ask,perks:new Set(w.neg.ask.perks.filter(k=>k!=='cc'||ccRoom(w,'p')))};renderDeal()}
 /* v719: on their last show they know you're out of time, so they bend less (NEG_LAST) */
 const NEG_LAST=.04;
-const NEG_MOR=w=>(w.mor-55)/250,NEG_TRUST=.06,NEG_STAR=.04,NEG_TIME=.03;
-function negLenient(w){return .06+NEG_MOR(w)+dealShow('p')+(w.con>4?NEG_TIME:0)-(w.con<=1?NEG_LAST:0)-NEG_TRUST*(w.trust||0)-(w.pop>=80?NEG_STAR:0)}
+/* morale's part is read from the same neutral point as the price (MOR_ASK0); NEG_BASE() carries the rest (read at call time: index.html defines MOR_ASK0 after this file loads), so the sum is
+   exactly .06+(mor-55)/250 as before */
+const NEG_MOR=w=>(w.mor-MOR_ASK0)/250,NEG_BASE=()=>.06+(MOR_ASK0-55)/250,NEG_TRUST=.06,NEG_STAR=.04,NEG_TIME=.03;
+/* lowballs offend more below this morale (negInsult) */
+const NG_TOUCHY=55;
+function negLenient(w){return NEG_BASE()+NEG_MOR(w)+dealShow('p')+(w.con>4?NEG_TIME:0)-(w.con<=1?NEG_LAST:0)-NEG_TRUST*(w.trust||0)-(w.pop>=80?NEG_STAR:0)}
 /* how far under their ask (bonus and salary together) an offer can come and still be taken, with every demand agreed */
 const negRoom=w=>negLenient(w)/Math.max(.01,dealWants(w).money);
 /* what refusing a demand adds to the offer they need, as a share of their ask (bonus and salary together) */
@@ -299,10 +303,10 @@ const negPct=x=>Math.round(Math.abs(x)*100)+'%';
 /* the Read of the room, line by line: everything that moves their price or how far they'll bend, exactly as negSend reads it */
 function negWhy(w){const l=[],m=Math.round(w.mor),mx=morAsk(w)-1,mw=typeof moodWord==='function'?moodWord(w.mor):['','Morale'],ml=NEG_MOR(w),sh=dealShow('p'),sx=showAsk(w)-1;
  const add=(i,t,d,c)=>l.push({i,t,d,c});
- add(mw[0],`${mw[1]} (morale ${m})`,[Math.abs(mx)>=.005?`asking ${negPct(mx)} ${mx>0?'more':'less'}`:'asking the market price',Math.abs(ml)>=.005?(ml>0?'more likely to take a deal':'more likely to walk away'):''].filter(Boolean).join(', '),mx>.005?'bad':mx<-.005?'good':'');
+ add(mw[0],`${mw[1]} (morale ${m})`,[Math.abs(mx)>=.005?`asking ${negPct(mx)} ${mx>0?'more':'less'}`:'asking the market price',Math.abs(ml)>=.005?(ml>0?'more likely to take a deal':'more likely to walk away'):'',ml<=-.005?'and lowballs offend them more':''].filter(Boolean).join(', ').replace(/, and /,' and '),mx>.005?'bad':mx<-.005?'good':'');
  if(Math.abs(sh)>=.005)add(sh>0?'🔥':'🧊',sh>0?'Your show is hot':'Your show is behind',`asking ${negPct(sx)} ${sx>0?'more':'less'}, ${sh>0?'more likely to take a deal':'more likely to walk away'}`,sh>0?'good':'bad');
- if(w.pop>=70)add('⭐',w.pop>=80?'Top star':'Big name',`asking ${negPct(popAsk(w)-1)} more${w.pop>=80?', more likely to walk away':''}`,'bad');
- if(w.trust)add('💔',`${w.trust} broken promise${w.trust>1?'s':''}`,'more likely to walk away, and lowballs offend them more','bad');
+ if(w.pop>=70)add('⭐',w.pop>=80?'Top star':'Big name',`asking ${negPct(popAsk(w)-1)} more${w.pop>=80?', more likely to walk away and lowballs offend them more':''}`,'bad');
+ if(w.trust)add('💔',`${w.trust} broken promise${w.trust>1?'s':''}`,'more likely to walk away and lowballs offend them more','bad');
  if(w.con>4)add('📅','Plenty of time left','more likely to take a deal','good');else if(w.con<=1)add('⏳','Last show on their deal','they know you\'re out of time: more likely to walk away','bad');
  return l}
 function negWhyHtml(w,refused){const r=negRoom(w),nd=negNeed(w,refused||[]);
