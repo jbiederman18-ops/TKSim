@@ -120,7 +120,7 @@ v510 converted the old wrappers mechanically, so their label is the file name.
 | When | Run | Must say |
 |---|---|---|
 | Cleanup that shouldn't change play (moving code, hookStep conversions, dead code/CSS) | `python3 tools/check-same.py <older-commit>` (+ `tools/check-screens.py` for CSS or screen code) | "Same game ✓" / "Same screens ✓" |
-| Any change to ratings, fans, money, popularity, stamina, the card or Suggest the rest | `python3 tools/balance-sweep.py --compare <older-commit>` | compare with the current baseline in its docstring (v831). The default size (10 games × 2 seasons, ~1 min) is enough; go bigger, or to more difficulties, only when a difference you care about is close |
+| Any change to ratings, fans, money, popularity, stamina, the card or Suggest the rest | `python3 tools/balance-sweep.py --compare <older-commit>` | compare with the current baseline in its docstring (v837). The default size (10 games × 2 seasons, ~1 min) is enough; go bigger, or to more difficulties, only when a difference you care about is close |
 | League sync, leaguesync.js, or anything that redraws or opens a sheet on its own; a new per-GM object | `node tools/league/league-sim.cjs`, `GMS=4 SCEN=./audit.cjs` | a new per-GM object needs `remapKeys`, or `PRIV` *and* `liftPriv` |
 | The season end, the offseason redraft, or anything a new season resets | `GMS=4 SCEN=./redraft.cjs node tools/league/league-sim.cjs` (+ check-same, which plays 50 weeks) | no `!!` lines |
 | Adding or changing an office-door situation, pitch or agent call | `python3 tools/check-choices.py` (`--pitches`, `--agents`, `--visitors` for the rest of the line) | no DOMINATED / FLAT / SAME answers beyond the docstring's known ones |

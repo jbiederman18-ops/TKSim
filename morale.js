@@ -96,7 +96,7 @@ g_threat:{t:'Walkout threat',i:'🚪',who:()=>null,
  text:'{A} storms into your office: "I\'m not happy here. Fix it, or I\'m not showing up next week."',ch:[
  {t:'Sit down and hear them out',d:'Usually clears the air. Usually.',fx:c=>{if(Math.random()<.75){mlog(c.A,12,'Cleared the air');return `You talk it through. ${c.A.name} leaves your office feeling heard.`}mlog(c.A,3,'Cleared the air');return `${c.A.name} listens, nods — and leaves unconvinced.`}},
  {t:'Give them a paid week off',d:"They miss next week's show and come back refreshed.",fx:c=>{away(c.A,1);c.A.fat=0;mlog(c.A,15,'Paid week off');return `${c.A.name} takes a week at home. They'll be back recharged.`}},
- {t:'Call their bluff',d:'Show them who runs this place. They might really walk.',fx:c=>{mlog(c.A,-4,'Bluff called');if(Math.random()<.5){c.A.walkRisk=AW()+2;return `${c.A.name} walks out of your office without a word. That didn't look like a bluff.`}return `${c.A.name} backs down. For now.`}}]},
+ {t:'Call their bluff',d:'The locker room sees who runs this place. {A} might really walk.',fx:c=>{mlog(c.A,-4,'Bluff called');others(c.A).forEach(w=>mor(w,2));if(Math.random()<.5){c.A.walkRisk=AW()+2;return `${c.A.name} walks out of your office without a word. That didn't look like a bluff — but the rest of the locker room got the message.`}return `${c.A.name} backs down, and the rest of the locker room got the message.`}}]},
 g_walk:{t:'Walkout',i:'🧳',who:()=>null,
  text:"{A} didn't show up today. Their bags are gone from the locker room and they aren't answering calls.",ch:[
  {t:'Give them space',d:"They'll be gone about 3 weeks, then come back calmer.",fx:c=>{away(c.A,3);c.A.mor=Math.max(c.A.mor,50);mlog(c.A,1,'Walked out',false);delete c.A.walkRisk;return `${c.A.name} is gone for now. Word is they'll be back in about three weeks.`}},
@@ -111,7 +111,7 @@ g_press:{t:'Grievances at the media scrum',i:'🎙️',who:()=>null,
  text:'At the post-show media scrum, {A} used their time at the podium to air grievances: no creative input, no direction, and a management team that "doesn\'t know what it has."',ch:[
  {t:'Respond publicly',d:'Fans love the drama. {A} won\'t.',fx:c=>{fansx(4000);mlog(c.A,-8,'You fired back publicly');return `Your response goes viral (+4K fans). ${c.A.name} is seething.`}},
  {t:'Call them in for a private meeting',d:'Takes the heat out of it.',fx:c=>{mlog(c.A,10,'Private meeting');return `Behind closed doors, you and ${c.A.name} clear the air.`}},
- {t:'Laugh it off',d:'Costs a little goodwill with sponsors ($50K).',fx:c=>{S.money.p-=50;mlog(c.A,3,'You laughed it off');return `You shrug it off on social media. Sponsors aren't amused (−$50K), but it blows over.`}}]}};
+ {t:'Laugh it off',d:'Fans like a boss who can take a joke. {A} feels brushed off.',fx:c=>{fansx(2000);mlog(c.A,-2,'You laughed it off');return `You shrug it off on social media, and fans love it (+2K fans). ${c.A.name} feels brushed off.`}}]}};
 Object.assign(CRISES,GRV);
 window.GRV=GRV;
 

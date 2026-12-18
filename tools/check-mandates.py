@@ -16,7 +16,7 @@ injuries put out of reach).
 Flags:
   NEVER       offered and never delivered — the gate lets through mandates that can't be done
   UNCERTAIN   delivered under 80% of the time by a bot that chases it — it leans on luck or skill, not on a booking choice
-A miss names what the mandate's live line said on its last night (mandLive), so you can see whether the bot or the
+A miss names what the mandate's live line said on the last night it counted (mandLive), so you can see whether the bot or the
 mandate is at fault. The bot is a fair player, not a perfect one: read UNCERTAIN as "look at this", not as proof.
 Needs: pip install playwright (set CHROME_PATH if Playwright's own Chromium isn't installed).
 """
@@ -56,7 +56,7 @@ async ([diff, points, only, idle]) => {
           /* play to the PPV one week at a time, so the live line on the last night can be read before it airs */
           let ref = JSON.stringify(S);
           for (let i = 0; i < weeks; i++) {
-            const peek = () => { const cur = S.mand && S.mand.p; if (cur && cur.k === k && !cur.done && S.week === due) { try { const l = mandLive(cur); said = l && l.t || '' } catch (e) { } } };
+            const peek = () => { const cur = S.mand && S.mand.p; if (cur && cur.k === k && !cur.done && S.week <= due) { try { const l = mandLive(cur); if (l && l.s !== 'x') said = `week ${S.week}: ${l.t || ''}` } catch (e) { } } };
             const r = await SIM({ ...base, from: ref, weeks: 1, mandates: chase ? undefined : false, beforeAir: peek }); out.errs.push(...r.errs);
             const m = (r.seasons || []).map(s => (s.mdp || {})[k]).filter(Boolean);
             if (m.some(x => x[1])) { res = 'ok'; break }
@@ -116,6 +116,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--games', type=int, default=4); ap.add_argument('--diff', default='normal', choices=['easy', 'normal', 'hard'])
     ap.add_argument('--only', help='comma-separated mandate keys'); ap.add_argument('--idle', action='store_true', help='also a bot that never chases mandates')
+    ap.add_argument('--misses', action='store_true', help='list misses for every mandate, not only flagged ones')
     a = ap.parse_args()
     t = time.time(); res = asyncio.run(run(a))
     cases = [c for r in res for c in r['cases']]; errs = [e for r in res for e in r['errs']]
@@ -133,9 +134,9 @@ def main():
             flagged += bool(flag)
             rate = f"{round(100 * n['ok'] / done)}%" if done else '—'
             print(f"  {k:<9} offered {len(G):>3}/{len(C):<3}  delivered {n['ok']:>3}  missed {n['miss']:>3}  called off {n['off']:>2}  {rate:>5}  {flag}")
-            if chase and flag:
+            if chase and (flag or a.misses):
                 for c in [c for c in G if c.get('res') == 'miss'][:3]:
-                    print(f"      missed: season {c['sn']} week {c['wk']}" + (f" — on the night: {c['said']}" if c['said'] else ''))
+                    print(f"      missed: season {c['sn']} week {c['wk']}" + (f" — last live line, {c['said']}" if c['said'] else ''))
         print()
     print('errors:', len(errs)); [print('  ' + e) for e in errs[:10]]
     print(f"{len(keys)} mandates, {flagged} flagged.")
