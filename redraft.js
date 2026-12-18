@@ -37,7 +37,7 @@ function rdStart(p){const bs=brands(),cap=Math.round(capFor(bs.length)*CAP_X),ca
  S.draft={rd:{n:p.n,used:{},done:{},got:{},sent:{},back:{}},round:1,pick:0,at:Date.now(),order:p.ord,rounds:Math.max(...p.ord.map(b=>p.n[b])),log:[],capB,pk:(S.draft&&S.draft.pk)||0,prev:S.draft||null};
  S.phase='draft';dv='pick';
  news(`🔄 The offseason redraft is on: ${p.ord.map(b=>`${nameOf(b)} ${p.n[b]} swaps`).join(', ')}. ${nameOf(p.ord[0])} picks first.`);
- save();tab='home';if(ON()){S.online.auto=S.online.auto||{};if(onClock()!=='p')mpPass(`The offseason redraft is on — you're on the clock.`,onClock());else mpPush()}render()}
+ save();tab='home';if(ON()){/* season 1's auto-draft and pick queues don't carry over: every GM decides their own swaps */S.online.auto={};S.online.dq={};if(onClock()!=='p')mpPass(`The offseason redraft is on — you're on the clock.`,onClock());else mpPush()}render()}
 function rdFinish(){const d=S.draft,r=d.rd,n=[];
  brands().forEach(b=>{const got=(r.got[b]||[]).map(id=>S.w[id]).filter(w=>w&&w.own===b),sent=(r.sent[b]||[]).map(id=>S.w[id]).filter(Boolean);
   got.forEach(w=>{w.pop0=w.pop;w.mor=Math.max(w.mor||0,75);w.deb=AW()});

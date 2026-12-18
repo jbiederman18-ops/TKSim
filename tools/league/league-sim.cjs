@@ -6,6 +6,7 @@
 //   DRAFT=manual SCEN=./profile.cjs — the GM up next has a profile open: it must switch to Draft and say they're on the clock
 //   TUTON=1 DRAFT=manual SCEN=./opening.cjs — first-time GMs: the draft-day opening, THE COACH, the draft tour and week 1's tour on every device
 //   GMS=4 SCEN=./audit.cjs — every GM's data stays their own: the round trip to the league copy, no phone-only labels online, every phone agrees
+//   GMS=4 SCEN=./redraft.cjs — the offseason redraft: the season ends, every GM taps Start Season at once, they swap (one on auto-draft, one stops early), every phone must agree, then the audit and week 1
 //   GMS=4 DESK=1 DRAFT=manual SCEN=./draft.cjs  — a 4-GM league on desktops: the draft at human pace
 // Env: LAT/JIT network latency + jitter per hop in ms (default 150/250), WEEKS, V=1 prints warnings.
 //      TUTON=1 first-time GMs (the opening and the Coach's tours play), ALERTS=1 the browser offers turn alerts (the prompt after joining),
