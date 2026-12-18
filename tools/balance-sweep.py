@@ -172,11 +172,25 @@ v787 sim refresh (tools only): an office-door and checklist audit found the atte
   tapes, reinvention requests, trade offers, medical calls (they heal normally) and tampering (only bites if a contract runs out).
   24 games x 2 seasons, seasons won S1/S2, old sim -> new: Normal default 96/88% -> 96/96%, Hard 88/79% -> 92/88%; engaged 100/100%
   and lazy 0/0% on both. Fans, stars and morale within noise.
+v787 skill levels (--rookie, --moderate; ROOKIE / MODERATE below), 32 games x 3 seasons, seasons won S1/S2/S3 (fans gained K, S1):
+  Normal: lazy 0/0/0% (162), rookie 50/47/56% (601), moderate 94/75/78% (784), default 97/84/78% (894), engaged 100/100/100% (1045).
+  Hard:   lazy 0/0/0% (171), rookie 19/16/22% (603), moderate 66/69/66% (778), default 91/88/69% (905), engaged 97/100/97% (1055).
+  The rival's fans gained barely move with the opponent (Normal ~510-740K, Hard ~615-820K): Hard is ~+100K a season, so it
+  bites hardest on the rookie and moderate players, who gain ~600-780K.
 """
 import argparse, asyncio, json, os, socket, statistics as st, subprocess, sys, tempfile, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SIM = open(os.path.join(ROOT, 'tools', 'balance-sim.js')).read()
+
+
+# skill levels: the chance each checklist step gets done in a week (balance-sim.js opt.stepP), plus resting and arcs.
+# The default bot does every step every week and picks opponents with the match preview (an expert's discipline);
+# --engaged books hands-on on top of that; --lazy does none of it.
+ROOKIE = {'stepP': {'promises': .7, 'clauses': .5, 'trials': .4, 'arcs': .8, 'directions': .5, 'defenses': .6, 'goal': .2, 'mandate': .2, 'chant': .2, 'promos': .3},
+          'restP': .5, 'arcSlots': 1}
+MODERATE = {'stepP': {'promises': .95, 'clauses': .85, 'trials': .7, 'arcs': .95, 'directions': .8, 'defenses': .8, 'goal': .5, 'mandate': .6, 'chant': .5, 'promos': .6},
+            'restP': .85, 'arcSlots': 2}
 
 
 def port():
@@ -263,6 +277,8 @@ def main():
     ap.add_argument('--lazy', action='store_true', help='also a GM who only taps Suggest the rest and ignores the checklist')
     ap.add_argument('--allstars', action='store_true', help='also the default bot on the All Stars roster')
     ap.add_argument('--noarcs', action='store_true', help='also the default bot without arcs (it keeps two running otherwise)')
+    ap.add_argument('--rookie', action='store_true', help='also a first-season player: keeps most promises, books about half of the rest of the checklist, rests half the tired, one arc, picks opponents by popularity')
+    ap.add_argument('--moderate', action='store_true', help='also a regular player: handles most of the checklist but not all, rests most of the tired, two arcs, picks opponents by popularity')
     ap.add_argument('--arclow', action='store_true', help='also the default bot giving arcs to its least popular wrestlers first (it picks upper-midcard first otherwise)')
     a = ap.parse_args()
     variants = {'current': {'dir': ROOT}}
@@ -271,6 +287,8 @@ def main():
     if a.allstars: variants['allstars'] = {'dir': ROOT, 'opt': {'as': True}}
     if a.noarcs: variants['noarcs'] = {'dir': ROOT, 'opt': {'arcs': False}}
     if a.arclow: variants['arclow'] = {'dir': ROOT, 'opt': {'arcLow': True}}
+    if a.rookie: variants['rookie'] = {'dir': ROOT, 'crude': True, 'opt': ROOKIE}
+    if a.moderate: variants['moderate'] = {'dir': ROOT, 'crude': True, 'opt': MODERATE}
     if a.engaged and a.noarcs: variants['engaged-noarcs'] = {'dir': ROOT, 'engaged': True, 'opt': {'arcs': False}}
     wt = None
     if a.compare:

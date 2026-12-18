@@ -11,6 +11,9 @@
    • stamina: anyone close to injury risk sits the week out (Suggest stopped protecting tired wrestlers in v353)
    • the card: Suggest the rest (or the old hands-on assistant with opt.engaged), then calls made by the rival's rules
    • money: production bought the way the rival buys it (opt.spend, on by default in the sweep)
+   Skill levels (balance-sweep.py --rookie / --moderate): opt.stepP gives each checklist step a chance to be done in a week
+   (a step left out of it is always done), opt.restP the chance a tired wrestler gets rested, opt.arcSlots how many arcs it keeps
+   running (default 2); with opt.crude it picks opponents by popularity, heat and chemistry instead of the match preview.
    For digging into a result: opt.skip leaves out checklist steps by name (promises, clauses, trials, defenses, goal, chant,
    promos) and opt.pitch forces one answer to every pitch ('try', 'go' or 'no'); each season reports cl, the must-dos booked. */
 window.SIM = async function (opt) {
@@ -48,7 +51,7 @@ window.SIM = async function (opt) {
     const put = (i, type, sides, o) => { o = o || {}; c[i].d = { type, stip: o.stip || 'std', sides, winner: winner(sides, o.win), title: o.title || '' }; sides.flat().forEach(id => used.add(id)); n++ };
     const slotFor = main => { const e = empty(); if (!e.length) return -1; const mi = mainI(); if (main) return e.includes(mi) ? mi : -1; const nm = e.filter(i => i !== mi); return nm.length ? nm[0] : e[0] };
     const singlesTitle = (a, b) => (eligibleTitles({ type: 'singles', sides: [[a], [b]] }).filter(t => S.titles[t].kind === 'singles' && S.titles[t].holders.length))[0] || '';
-    const step = (name, f) => { if ((opt.skip || []).includes(name)) return; const n0 = n; try { f() } catch (e) { errs.push('checklist ' + name + ': ' + e.message) } if (n > n0) cur.cl[name] = (cur.cl[name] || 0) + n - n0 };
+    const step = (name, f) => { if ((opt.skip || []).includes(name)) return; if (opt.stepP && Math.random() >= (opt.stepP[name] ?? 1)) return; const n0 = n; try { f() } catch (e) { errs.push('checklist ' + name + ': ' + e.message) } if (n > n0) cur.cl[name] = (cur.cl[name] || 0) + n - n0 };
     /* 1 · promised and contracted matches due tonight */
     step('promises', () => duePromises().forEach(pr => { if (!ok(pr.a) || !ok(pr.b)) return; const big = pr.kind === 'contract' || pr.kind === 'shot' || pr.ppv; let i = slotFor(big); if (i < 0) i = slotFor(false); if (i < 0) return;
       const t = pr.title && S.titles[pr.title] && S.titles[pr.title].holders.length ? pr.title : singlesTitle(pr.a, pr.b); put(i, 'singles', [[pr.a], [pr.b]], { stip: pr.stip || 'std', title: t }) }));
@@ -170,7 +173,7 @@ window.SIM = async function (opt) {
       /* v426: arcs — keep both slots busy (opt.arcs false: never). Picks someone who isn't in one yet, mid-card first
          (opt.arcStars: superstars too), and takes a random one of the three on offer (opt.arcPick: always that option) */
       if (typeof arcOffer === 'function' && opt.checklist && opt.arcs !== false && S.phase === 'season') { try { let g = 0;
-        while ((S.arcs || []).filter(a => W0(a.a)).length < 2 && g++ < 6) { const l = owned('p').filter(w => !w.inj && !arcCanStart(w.id) && (opt.arcStars || w.pop < 85)).sort((a, b) => opt.arcLow ? a.pop - b.pop + Math.random() * 10 - 5 : (b.pop < 85 ? b.pop : 0) - (a.pop < 85 ? a.pop : 0) + Math.random() * 20 - 10);
+        while ((S.arcs || []).filter(a => W0(a.a)).length < (opt.arcSlots ?? 2) && g++ < 6) { const l = owned('p').filter(w => !w.inj && !arcCanStart(w.id) && (opt.arcStars || w.pop < 85)).sort((a, b) => opt.arcLow ? a.pop - b.pop + Math.random() * 10 - 5 : (b.pop < 85 ? b.pop : 0) - (a.pop < 85 ? a.pop : 0) + Math.random() * 20 - 10);
           const w = l[0]; if (!w) break; const o = arcOffer(w.id); if (!o.length) { w.arcN = (w.arcN || 0) + 1; continue } const i = opt.arcPick != null ? Math.min(opt.arcPick, o.length - 1) : Math.floor(Math.random() * o.length);
           const m0 = S.money.p; arcStart(w.id, i); try { closeModal() } catch (e) { } if (S.money.p < m0) { cur.arcPop.push(w.pop); cur.arcCost += m0 - S.money.p; cur.arcS = (cur.arcS || 0) + 1; cur.arcK = cur.arcK || {}; cur.arcK[o[i].k] = (cur.arcK[o[i].k] || 0) + 1 } else break } } catch (e) { errs.push('arcs ' + e.message) } }
       // contracts: same rule the offline rival uses
@@ -185,7 +188,7 @@ window.SIM = async function (opt) {
       if (typeof tourAutoPending === 'function') tourAutoPending();
       if (opt.checklist) cur.checklist += bookChecklist();
       // stamina (v353: Suggest no longer protects tired wrestlers): the attentive bot sits anyone near injury risk out
-      const rested = opt.checklist && !(opt.skip || []).includes('rest') && typeof FAT_RISK !== 'undefined' ? owned('p').filter(w => !w.inj && sta(w) < 100 - FAT_RISK) : [];
+      const rested = opt.checklist && !(opt.skip || []).includes('rest') && typeof FAT_RISK !== 'undefined' ? owned('p').filter(w => !w.inj && sta(w) < 100 - FAT_RISK && Math.random() < (opt.restP ?? 1)) : [];
       rested.forEach(w => w.own = 'rest');
       try { if (opt.engaged && typeof suggestCardEngaged === 'function') S.card.p = suggestCardEngaged(); else suggestFill() } finally { rested.forEach(w => w.own = 'p') }
       cur.rested += rested.length;
