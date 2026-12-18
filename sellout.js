@@ -11,9 +11,7 @@
    premium above SO_STAR so a top star is worth selling; heels get SO_HEEL of it (brands want them less). Popularity lost
    scales up to 80 and holds there: above 80 the game's own climb (popClimb) already makes each point cost a star far more.
    One deal a week across your roster; none while the network's No Sell Out mandate is live. One sponsor a week
-   (soWeekBrand) makes every offer from the menu and the profile; the office door's rep brings their own. Gear and gimmicks can be bought out early by paying back the unearned share. A wrestler with a running deal
-   who drops under SO_MELT morale trashes the sponsor in public: the sponsor pulls out and takes back half the unearned
-   share. Gear and gimmick deals also add to the sell-out backlash (S.sold) that makes tonight's sell-outs cost more fans.
+   (soWeekBrand) makes every offer from the menu and the profile; the office door's rep brings their own. A signed deal runs its full length. Gear and gimmick deals also add to the sell-out backlash (S.sold) that makes tonight's sell-outs cost more fans.
    A brand rep also turns up at the office door now and then (CRISES.brandrep) with a deal for one of your wrestlers,
    at SO_DOOR × the usual price. The Book screen's Sell out menu (sellCard) has a Sell out a wrestler button that
    walks you through it: who (soMenu), which deal (soPick), sign (soAsk).
@@ -24,7 +22,7 @@
 const SO={spot:{n:'Promo spot',i:'🎙️',pay:.5,pop:1,mor:4},
  gear:{n:'Sponsored gear',i:'👕',pay:3,pop:3,mor:10,merch:.6},
  gim:{n:'Brand gimmick',i:'🏷️',pay:6,pop:8,mor:20,merch:.25}};
-const SO_STAR=80,SO_STARK=.025,SO_HEEL=.85,SO_GEAR_SHOWS=4,SO_GIM_MIN=12,SO_BACK=.4,SO_MELT=35,SO_DOOR=1.25,SO_SPOT_ST=.25;
+const SO_STAR=80,SO_STARK=.025,SO_HEEL=.85,SO_GEAR_SHOWS=4,SO_GIM_MIN=12,SO_BACK=.4,SO_DOOR=1.25,SO_SPOT_ST=.25;
 /* the sponsors: a brand gimmick renames the wrestler after the brand itself */
 const SO_BR=[{b:"Big Mama's Cornish Hens and Industrial Supplies",f:'Rye'},
  {b:'Stoolebarre Powder Emporium',f:'Abril Fatface'},
@@ -88,26 +86,21 @@ function soApply(w,k,o){o=o||{};const b='p',br=o.br||soBrand(w);const pay=Math.r
   if(!S.sold)S.sold={};S.sold[b]=(S.sold[b]||0)+1}
  news(t);return {t,pay,L,M}}
 
-/* end a deal: natural (the run is over), buyout (you pay back the unearned share), melt (the sponsor pulls out) */
+/* end a deal: done (the run is over) or left (the wrestler left your roster) */
 function soLeft(w){const s=w.so;return s?Math.max(0,s.end-AW()+1):0}
-function soRefund(w,share){const s=w.so;if(!s||!s.wk)return 0;return Math.round(s.pay*Math.min(1,soLeft(w)/s.wk)*share)}
 function soEnd(w,how,notes){const s=w.so;if(!s)return '';const mineW=w.own==='p';let t='';
- const owe=how==='buyout'?soRefund(w,1):how==='melt'?soRefund(w,.5):0;
- if(owe&&mineW)S.money.p-=owe;
  if(s.k==='gim'){const now=w.name;if(s.old)w.name=s.old;
-  if(how==='melt')t=`💥 ${w.name} tore into ${s.b} on live TV. The sponsor pulled out of the gimmick${owe?` and wants ${money(owe)} back`:''}. ${now} is gone; ${w.name} is back.`;
-  else{const back=Math.round((s.pl||0)*SO_BACK*10)/10;w.pop=clamp(w.pop+back,1,100);
+  const back=Math.round((s.pl||0)*SO_BACK*10)/10;w.pop=clamp(w.pop+back,1,100);
    if(typeof mlog==='function')mlog(w,10,'Free of the sponsor gimmick');else w.mor=clamp(w.mor+10,0,100);
-   t=`🆓 Free at last: ${now} is ${w.name} again${how==='buyout'?` (you paid ${s.b} back ${money(owe)})`:''}. The crowd welcomes them back (+${back} popularity).`}}
- else t=how==='melt'?`💥 ${w.name} trashed ${s.b} in an interview. The sponsor pulled the gear deal${owe?` and wants ${money(owe)} back`:''}.`:
-  how==='buyout'?`👕 ${w.name}'s ${s.b} gear deal is bought out (−${money(owe)}).`:`👕 ${w.name}'s ${s.b} gear deal is over.`;
+   t=`🆓 Free at last: ${now} is ${w.name} again. The crowd welcomes them back (+${back} popularity).`}
+ else t=`👕 ${w.name}'s ${s.b} gear deal is over.`;
  delete w.so;if(mineW||ON()){news(t);if(notes)notes.push(t)}return t}
 
-/* the week ends: deals that ran out, deals on wrestlers who left, sponsors pulling out of an unhappy wrestler */
+/* the week ends: deals that ran out, deals on wrestlers who left */
 hookStep('endWeek','sellout.js',{before(ctx,notes){try{if(!inS())return;const n=notes||[];
  Object.values(S.w).forEach(w=>{if(w.soSpot&&(w.last===S.week||w.own!=='p'))delete w.soSpot;const s=w.so;if(!s)return;
   if(w.own!=='p'){if(!ON()||!w.own)soEnd(w,'left',null);return}
-  if(AW()>=s.end)soEnd(w,'done',n);else if(w.mor<SO_MELT)soEnd(w,'melt',n)})}catch(e){console.warn('sellout',e)}}});
+  if(AW()>=s.end)soEnd(w,'done',n)})}catch(e){console.warn('sellout',e)}}});
 
 /* merch: a sponsored wrestler's popularity counts for less toward star power while the deal runs */
 hookStep('starPower','sellout.js',{around(prev,...args){const b=args[0];const ch=[];try{ownList(b).forEach(w=>{if(w.so&&SO[w.so.k].merch!=null){ch.push([w,w.pop]);w.pop=w.pop*SO[w.so.k].merch}})}catch(e){}
@@ -130,9 +123,8 @@ hookStep('finalizePromo','sellout.js',{after(ctx,r,p){try{const res=p&&p.res;if(
 const fx1=v=>(Math.round(v*10)/10).toString();
 function soRows(w,id,m){const s=w.so;let body='';const M=m?',1':'';
  if(w.soSpot)body+=`<div class="pf-row"><span class="pf-l">🎙️ Ad to read · ${esc(w.soSpot.b)}</span><span class="pf-v warnt">−${fracTxt(SO_SPOT_ST)}★</span><div class="pf-s">Their next segment rates a little lower while they read it.</div></div>`;
- if(s){const left=soLeft(w),owe=soRefund(w,1);
-  body+=`<div class="pf-row"><span class="pf-l">${SO[s.k].i} ${SO[s.k].n} · ${soLogo(s.b)}${s.old?`<br><small>Real name: ${esc(s.old)}</small>`:''}</span><span class="pf-v">${left} show${left===1?'':'s'} left</span><div class="pf-s">Paid ${money(s.pay)}. Their merch counts for ${Math.round(SO[s.k].merch*100)}% while it runs. Under ${SO_MELT} morale they'll trash the sponsor, who pulls out and takes back half of what's left.</div></div>
-  <div class="pf-act"><button class="btn sec" onclick="soBuyAsk('${id}'${M})">Buy out the deal · repay ${money(owe)}</button></div>`}
+ if(s){const left=soLeft(w);
+  body+=`<div class="pf-row"><span class="pf-l">${SO[s.k].i} ${SO[s.k].n} · ${soLogo(s.b)}${s.old?`<br><small>Real name: ${esc(s.old)}</small>`:''}</span><span class="pf-v">${left} show${left===1?'':'s'} left</span><div class="pf-s">Paid ${money(s.pay)}. Their merch counts for ${Math.round(SO[s.k].merch*100)}% while it runs.</div></div>`}
  else{body+=Object.keys(SO).map(k=>{const why=soBlock(w,k);const pay=soPay(w,k);
    return `<div class="pf-row${why?' pf-lock':' tap'}"${why?'':` onclick="soAsk('${id}','${k}'${M})"`}><span class="pf-l">${SO[k].i} ${SO[k].n}</span><span class="pf-v ${why?'':'good'}">+${money(pay)}</span><div class="pf-s">${why?esc(why):`−${fx1(soPopLoss(w,k))} popularity · −${soMorLoss(w,k)} morale${k==='spot'?` · next segment −${fracTxt(SO_SPOT_ST)}★`:k==='gear'?` · ${SO_GEAR_SHOWS} shows`:k==='gim'?` · ${soWeeks(w,k)} weeks, new ring name`:''}`}</div></div>`}).join('')}
  return body}
@@ -146,15 +138,13 @@ function soAsk(id,k,m){const w=S.w[id];if(!w)return;const why=soBlock(w,k);if(wh
  const it=(l,v,c,sub)=>`<div class="pf-row"><span class="pf-l">${l}</span>${v!=null?`<span class="pf-v ${c||''}">${v}</span>`:''}${sub?`<div class="pf-s">${sub}</div>`:''}</div>`;
  const grp=(h,rows)=>`<div class="pf-sub so-when">${h}</div>${rows.join('')}`;
  const wk=soWeeks(w,k),span=k==='gear'?`${wk} shows`:`${wk} weeks`,merch=SO[k].merch!=null?Math.round(SO[k].merch*100):100;
- const now=[it(`${soLogo(br)} pays`,`+${money(pay)}`,'good'),it('Popularity',`${p0} → ${p1}`,'bad'),it('Morale',`${m0} → ${m1}`,'bad',k!=='spot'&&m1<SO_MELT?`Under ${SO_MELT}: they'll trash the sponsor this week, and it takes back half.`:'')];
+ const now=[it(`${soLogo(br)} pays`,`+${money(pay)}`,'good'),it('Popularity',`${p0} → ${p1}`,'bad'),it('Morale',`${m0} → ${m1}`,'bad')];
  if(k==='gim')now.push(it('Ring name',soLogo({b:gimName(w,br),f:br.f})));
  if(k!=='spot')now.push(it('Sell-out backlash','+1','warnt','Tonight\'s sell-outs cost more fans'));
  let body;
  if(k==='spot')body=grp('Right now',now)+grp('Their next segment',[it('Reads the ad on air',`−${fracTxt(SO_SPOT_ST)}★`,'bad')]);
  else{const during=[k==='gim'?it(`Wrestles as ${soLogo({b:gimName(w,br),f:br.f})}`):it(`${soLogo(br)} on their gear`),
-   it('Their merch counts for',`${merch}%`,'bad'),
-   it(`If morale drops under ${SO_MELT}`,'Sponsor pulls out','warnt','and takes back half of what\'s left'),
-   it('Buy out any time','Repay what\'s left')];
+   it('Their merch counts for',`${merch}%`,'bad')];
   const after=k==='gim'?[it('Ring name back',esc(w.name)),it('Popularity back',`+${fx1(L*SO_BACK)}`,'good'),it('Morale',`+10`,'good'),it('Merch','Back to normal','good')]:
    [it('Logo comes off'),it('Merch','Back to normal','good')];
   body=grp('Right now',now)+grp(`For the next ${span}`,during)+grp(`After ${span}`,after)}
@@ -162,10 +152,6 @@ function soAsk(id,k,m){const w=S.w[id];if(!w)return;const why=soBlock(w,k);if(wh
   <div class="pf-act"><button class="btn" onclick="soSign('${id}','${k}'${m?',1':''})">Sign the deal · +${money(pay)}</button><button class="btn ghost" onclick="${m?`soPick('${id}')`:`showW('${id}')`}">${m?'Back: pick another deal':'Not now'}</button></div>`)}
 function soSign(id,k,m){if(typeof mpLocked==='function'&&mpLocked())return;const w=S.w[id];if(!w||soBlock(w,k))return m?soPick(id):showW(id);const r=soApply(w,k);save();render();
  openModal(`<div class="h mhd">${SO[k].i} Deal signed</div>${window.picRow?picRow(id):''}<div class="outcome ok">${esc(r.t)}</div><div class="muted tiny center">−${fx1(r.L)} popularity · −${r.M} morale</div>${m?`<button class="btn" onclick="closeModal()">Back to booking</button>`:`<button class="btn" onclick="showW('${id}')">Back to ${esc(w.name)}</button>`}`)}
-function soBuyAsk(id,m){const w=S.w[id];if(!w||!w.so)return;const owe=soRefund(w,1);
- openModal(`<div class="h mhd">Buy out ${esc(w.so.b)}</div><p class="scene">Pay back ${money(owe)}, the share of the deal still to run.${w.so.k==='gim'?` ${esc(w.name)} gets their name back and wins back ${Math.round(SO_BACK*100)}% of the popularity it cost.`:''}</p>
-  <div class="pf-act"><button class="btn" onclick="soBuy('${id}'${m?',1':''})">Buy it out · −${money(owe)}</button><button class="btn ghost" onclick="${m?`soPick('${id}')`:`showW('${id}')`}">Keep the deal</button></div>`)}
-function soBuy(id,m){if(typeof mpLocked==='function'&&mpLocked())return;const w=S.w[id];const back=()=>m?soPick(id):showW(id);if(!w||!w.so)return back();soEnd(w,'buyout');save();render();back()}
 
 /* ---------------- the walkthrough from the Book screen's Sell out menu ---------------- */
 /* a reason no deal can be signed this week, whoever it's for ('' if one can) */
@@ -187,7 +173,7 @@ function soPick(id){const w=S.w[id];if(!w||w.own!=='p')return soMenu();const br=
 hookStep('sellCard','sellout.js',{after(ctx,html){if(typeof html!=='string'||!inS())return;try{
  const l=ownList('p');const best=l.reduce((a,w)=>Math.max(a,soBest(w)),0);const run=l.filter(w=>w.so||w.soSpot).length;const wb=soWeekBlock();
  return html+`<div class="row sb mt"><b class="tiny">🤝 Sell out a wrestler</b><span class="muted tiny">Paid now · costs them, not your fans</span></div><div class="sells"><button class="sell" onclick="soMenu()"><span class="si">💼</span><span class="st"><b>Sell out a wrestler</b><small>${wb?esc(wb):`This week: ${soLogo(soWeekBrand())}`}${run?` ${run} deal${run===1?'':'s'} running.`:''}</small></span><span class="sv"><b class="good">${best&&!wb?`up to +${money(best)} now`:'See deals'}</b><small class="bad">Their popularity &amp; morale</small></span></button></div>`}catch(e){console.warn('sellout menu',e)}}});
-Object.assign(window,{soAsk,soSign,soBuyAsk,soBuy,soBlock,soMenu,soPick});
+Object.assign(window,{soAsk,soSign,soBlock,soMenu,soPick});
 
 /* ---------------- the brand rep at the office door ---------------- */
 if(typeof CRISES!=='undefined')CRISES.brandrep={t:'A brand rep is waiting',i:'💼',good:true,vars:SO_BR.map(x=>x.b),
