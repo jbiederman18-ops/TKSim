@@ -1529,3 +1529,12 @@ html.lk-hy .tpbest>.tiny{font-size:13px;color:#d8d4cb}
 html.lk-hy .tpprev{margin:10px 0;padding:10px 12px;font-size:14px;line-height:1.5}
 html.lk-hy .tpprev .tpcut{margin-top:6px;font-size:13px}
 html.lk-hy .tpprev .tpcut.warn{color:#e6b640}html.lk-hy .tpprev .tpcut.bad{color:var(--bad)}
+/* this season's cards (showlog.js) */
+html.lk-hy .slwk>summary .slwn{flex:0 0 auto;font:800 12px 'BC',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+html.lk-hy .slwk>summary .sltt{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.lk-hy .slwk>summary .sltt i{font:800 10px 'BC',sans-serif;letter-spacing:.1em;color:var(--gold);font-style:normal}
+html.lk-hy .slwk>summary .slst{flex:0 0 auto;font-size:13px;white-space:nowrap}
+html.lk-hy .slwk .slfacts{margin:0 0 8px}
+html.lk-hy .slwk .slmine{margin-bottom:8px}
+html.lk-hy .slwk .slthem{margin:6px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+html.lk-hy .slwk>.mini{margin-top:8px}

@@ -44,4 +44,4 @@ held back) across seasons with the offseason redraft; baselines are in its docst
 
 ## Known failures
 Failures that happen on main before any change, so they're not yours to debug unless that's the task. Add one here (check, setup, what it says, since which version) when you confirm it on the commit before yours; remove it when it's fixed.
-- (none recorded yet)
+- `GMS=4 SCEN=./audit.cjs node tools/league/league-sim.cjs` (v835): intermittent — some runs end "AUDIT FOUND 2–4 PROBLEM(S)" from the week-1 audit (`!! phones disagree on hype` / `farm`, `!! <GM> vs league: hype … · league undefined`, `priv [opps …]`); a rerun of the same commit can pass.
