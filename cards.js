@@ -191,7 +191,7 @@ function targets(i,m){const sl=card()[i];m=m||cur(i);
  return t}
 /* match shapes (v287): pick Singles, Tag, Trios, Triple threat or Four-way and the table lays out every space; the sheet fills them in turn */
 const SHAPES=[['singles','Singles',2,1],['tag','Tag',2,2],['trios','Trios',2,3],['eight','8-man tag',2,4],['triple','Triple threat',3,1],['four','Four-way',4,1],['squash','Squash',2,1],['open','Open challenge',1,1]];
-function shapeOf(i,m){if(TC.sh[i])return TC.sh[i];if(m&&(m.type==='squash'||m.type==='open'))return m.type;const ty=typeFor(m.sides);if(ty&&SHAPES.some(x=>x[0]===ty))return ty;
+function shapeOf(i,m){if(m&&m.type==='gauntlet')return 'gauntlet';if(TC.sh[i])return TC.sh[i];if(m&&(m.type==='squash'||m.type==='open'))return m.type;const ty=typeFor(m.sides);if(ty&&SHAPES.some(x=>x[0]===ty))return ty;
  const n=m.sides.filter(x=>x.length).length,per=Math.max(1,...m.sides.map(x=>x.length));return n>=4?'four':n===3?'triple':per>=4?'eight':per>=3?'trios':per===2?'tag':'singles'}
 function shapeDims(k){const x=SHAPES.find(y=>y[0]===k)||SHAPES[0];return [x[2],x[3]]}
 function shapeNext(m,k){const [n,per]=shapeDims(k);/* v328: one whole team, then the next — no bouncing between sides */for(let j=0;j<n;j++){const sd=m.sides[j];if(!sd)return {t:'third'};if(sd.length<per)return sd.length?{t:'partner',i:j}:{t:'side',i:j}}return null}
@@ -209,7 +209,18 @@ window.tcMeat=function(){const i=TC.act;if(i==null||locked())return;const sl=car
  m.sides=Array.from({length:ns},(_,j)=>per===1?[ids[j]]:ids.filter((_,x)=>x%ns===j));delete m.ri;delete m.pin;if(m.winner==null||m.winner>=ns)m.winner=0;
  TC.sh[i]=k;commit(i,m);TC.tg=null;TC.rep=null;TC.dealt=0;buzz();const sb=document.getElementById('tcsb'),st=sb?sb.scrollTop:0;render();const nb=document.getElementById('tcsb');if(nb)nb.scrollTop=st;center(i);
  toast(`Meat Madness: ${ids.length} Beefy wrestlers in one match.`)};
+/* the Casino Gauntlet: six of yours enter one at a time and the winner earns a title shot at the next PPV. Whoever is in the
+   match already stays in; the rest of the six are your best free wrestlers of the same division. Tap an entrant to swap them. */
+function gauntPool(i,g){try{const used=bookedFor(i),full=fullIn('p',i);return ownList('p').filter(w=>!w.inj&&!used.has(w.id)&&!full.has(w.id)&&(!g||w.g===g)).sort((a,b)=>b.pop-a.pop)}catch(e){return []}}
+window.tcGauntlet=function(){const i=TC.act;if(i==null||locked())return;const sl=card()[i];if(!sl||sl.k!=='match')return;
+ const m=clone(cur(i));const here=idsOf(i,m).filter(id=>W_(id)&&W_(id).own==='p');const g=here.length?W_(here[0]).g:((gauntPool(i,'M').length>=6)?'M':'F');
+ const ids=here.filter(id=>W_(id).g===g).slice(0,6);gauntPool(i,g).forEach(w=>{if(ids.length<6&&!ids.includes(w.id))ids.push(w.id)});
+ if(ids.length<6)return toast(`A Casino Gauntlet needs six ${g==='F'?'women':'men'} who are free tonight.`);
+ m.type='gauntlet';m.stip='std';m.sides=ids.map(id=>[id]);m.winner=0;m.fin='clean';m.title='';['ri','pin','bo','open','loc','ev','cash'].forEach(k=>delete m[k]);
+ delete TC.sh[i];commit(i,m);TC.tg=null;TC.rep=null;TC.mode='w';TC.dealt=0;buzz();render();center(i);
+ toast('🎰 Casino Gauntlet: tap an entrant to swap them. The winner earns a title shot at the next PPV.')};
 window.tcShape=function(k){const i=TC.act;if(i==null||locked())return;const sl=card()[i];if(!sl||sl.k!=='match')return;const [n,per]=shapeDims(k);
+ if(cur(i)&&cur(i).type==='gauntlet'){const g=clone(cur(i));g.type='singles';g.sides=g.sides.slice(0,n).map(x=>x.slice(0,per));g.winner=0;commit(i,g)}
  const m=clone(cur(i));m.sides=m.sides.map(x=>x.filter(Boolean));
  if(m.type==='squash'&&k!=='squash'){m.sides=m.sides.map(x=>x.filter(id=>W_(id)&&W_(id).own==='p'));delete m.loc}/* local talent goes home */
  const before=idsOf(i,m).length;m.sides=m.sides.slice(0,n).map(x=>x.slice(0,per));while(m.sides.length<2)m.sides.push([]);
@@ -403,7 +414,7 @@ function xoHtml(i){const sl=card()[i];const d=sl.d;const A=d&&W_(d.a),B=d&&W_(d.
    only what the preview can know (chemistry that hasn't been discovered isn't in it), and no numbers or change markers. A stipulation
    always shows its toll beside it: price, tiredness, injury risk. */
 function tcPipLine(d,sh){try{if(!d||typeof mdOf!=='function'||typeof segH!=='function'||!validMatch(d))return '';
- if(d.type==='squash'||d.type==='open'||d.tour||d.nc||d.sides.length<2||d.sides.some(s=>!s.length))return '';
+ if(d.type==='squash'||d.type==='open'||d.nc||d.sides.length<2||d.sides.some(s=>!s.length))return '';
  const x=mdOf(d,sh);if(!x||x.sq||!x.p)return '';const st=stipKey(d),S0=STIPS[st];
  let cost='';if(st!=='std'&&S0){const bits=[];const pr=stipPrice(st,'p');if(pr>0)bits.push(money(pr));if(pr>0&&typeof bgCommit==='function'&&bgCommit(d,'p')){const a=bgAdvEst('p');if(a>0)bits.push(`🏦 Network fronts up to ${money(a)}`)}if((S0.f||0)>=10)bits.push('Very tiring');else if((S0.f||0)>=4)bits.push('Tiring');if((S0.inj||1)>=1.25)bits.push('Injury risk');if(bits.length)cost=`<span class="tcpc">${esc(S0.n)}: ${esc(bits.join(' · '))}</span>`}
   return `${typeof pairPlate==='function'?pairPlate(d):''}<div class="tcpl" aria-label="How the match reads"><span>Basics${segH(x.p.basics)}</span><span>Story${segH(x.p.story)}</span><span>Spectacle${segH(x.p.big)}</span><span>Star power${segH(x.p.star)}</span>${cost}</div>`}catch(e){return ''}}
@@ -539,7 +550,7 @@ function dockHtml(){const i=TC.act;const sl=card()[i];if(!sl||!TC.open){TC.shown
  const tT=sl.d&&(titleEts(sl.d).length||sl.d.title)?[['t','Title']]:[];
  const tabL=TC.rep||xo?null:promo?[['w','Wrestlers'],['x','Promo type']]:tr?[['w','Bracket'],['x','Stipulation']].concat(tT,[['f','Finish']],sl.d.tour.k==='c2'?[]:[['r','Run-in']]):fl?[['w','Entrants'],['v',isSp(sl.d)?'Winner':'Result'],['r','Run-in']]:!sl.d?null:sl.d.type==='squash'?[['w','Wrestlers']].concat(tT.length||sl.d.sides.flat().some(id=>id&&isChamp(id))?[['t','Title']]:[],[['r','Run-in']]):sl.d.type==='open'?[['w','Wrestlers'],['x','Stipulation']].concat(tT):[['w','Wrestlers'],['x','Stipulation'],['t','Title'],['f','Finish'],['r','Run-in']];
  const tabs=tabL?tabL.map(([v,n])=>`<button class="tctab ${TC.mode===v?'on':''}" onclick="tcMode('${v}')">${n}</button>`).join(''):'';
- const shc=xo?`<div class="tcshc tcshp">${[['a','Yours',m.a],['b',nameOf('ai')+'’s',m.b]].map(([k,n,id])=>`<button class="chip ${tg&&tg.t===k?'on':''}" onclick="tcXo('${k}')">${esc(n)}${id&&W_(id)?' · '+esc(ln(W_(id))):''}</button>`).join('')}</div>`:sp||promo?'':!TC.rep&&!TC.rep?`<div class="tcshc tcshp">${SHAPES.map(([k,n])=>`<button class="chip ${shapeOf(i,m)===k?'on':''}" onclick="tcShape('${k}')">${n}</button>`).join('')}${meatPool(i).length>=3?`<button class="chip tcmeat ${isMeat(m)?'on':''}" onclick="tcMeat()"><span class="fg-beef">${typeof fgIc==='function'?fgIc('beef'):''}</span>Meat Madness</button>`:''}</div>`:'';
+ const shc=xo?`<div class="tcshc tcshp">${[['a','Yours',m.a],['b',nameOf('ai')+'’s',m.b]].map(([k,n,id])=>`<button class="chip ${tg&&tg.t===k?'on':''}" onclick="tcXo('${k}')">${esc(n)}${id&&W_(id)?' · '+esc(ln(W_(id))):''}</button>`).join('')}</div>`:(sp&&!(fl&&sl.d.type==='gauntlet'))||promo?'':!TC.rep&&!TC.rep?`<div class="tcshc tcshp">${SHAPES.map(([k,n])=>`<button class="chip ${shapeOf(i,m)===k?'on':''}" onclick="tcShape('${k}')">${n}</button>`).join('')}<button class="chip ${m&&m.type==='gauntlet'?'on':''}" onclick="tcGauntlet()">🎰 Casino Gauntlet</button>${meatPool(i).length>=3?`<button class="chip tcmeat ${isMeat(m)?'on':''}" onclick="tcMeat()"><span class="fg-beef">${typeof fgIc==='function'?fgIc('beef'):''}</span>Meat Madness</button>`:''}</div>`:'';
  const tch=false&&!TC.rep&&TC.mode==='w'&&tl.length>1&&!defTarget(i,m)?`<div class="tcshc">${tl.map((x,j)=>`<button class="chip ${tg&&x.t===tg.t&&x.i===tg.i?'on':''}" onclick="tcTg(${j})">${x.t==='partner'?`+ Partner · ${esc(ln(W_(m.sides[x.i][0])))}`:x.t==='third'?'+ Third corner':x.t==='side'?(x.i?'Right side':'Left side'):'Second'}</button>`).join('')}</div>`:'';
  const cf=TC.confirm&&W_(TC.confirm.id)?`<div class="tccf"><span>${esc(W_(TC.confirm.id).name)} is already in a match tonight. A second match costs ${DD_FAT}× the stamina.</span><button class="mini" onclick="tcNo()">No</button><button class="mini on" onclick="tcYes()">Book twice</button></div>`:'';
  const foot=TC.rep&&W_(TC.rep)?`<div class="tcsf">${fl?`<button class="btn sec" onclick="tcRepX()">Keep ${esc(ln(W_(TC.rep)))}</button>${isSp(sl.d)?`<button class="btn sec" onclick="tcRepOut()">Take out</button>`:''}`:`<button class="btn sec" onclick="tcBack()">Send back</button>`}<button class="btn sec" onclick="showW('${TC.rep}')">Details</button></div>`:xo&&sl.d?`<div class="tcsf"><button class="btn sec" onclick="tcXoClear()">Call it off</button></div>`:'';

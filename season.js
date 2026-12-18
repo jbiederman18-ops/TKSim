@@ -78,16 +78,35 @@ function tourResult(b,m,notes){const x=Object.assign({},m.tour,{a:m.sides[0][0],
  const w=m.nc?[x.a,x.b].sort((p,q)=>S.w[q].pop-S.w[p].pop)[0]:m.sides[m.winner][0];tourRecord(b,x,w,notes,m.nc?'the officials send them through after the no-contest':'')}
 /* anything still owed after the show (a match that couldn't happen) is settled by forfeit */
 function tourSweep(b,notes){tourPairs(b).forEach(x=>{const ok=[x.a,x.b].map(id=>S.w[id]).filter(w=>w&&w.own===b&&!w.inj);tourRecord(b,x,(ok.length?ok.sort((p,q)=>q.pop-p.pop)[0]:S.w[x.a]||S.w[x.b]).id,notes,'by forfeit')})}
+/* the tournament box on Home: from three weeks out until the final, near the top. Before it starts it counts down and asks
+   for your field; once it's running it shows the bracket (or the block table) with this week's matches */
+const tourWkName=w=>PPVS[w]?`${PPVS[w]} (week ${w})`:`week ${w}`;
+function tourPrizeTxt(b,k){const D=TOURS[k];if(D.prize){const pz=tourPz(b,k);const h=pz&&pz.holders[0]&&S.w[pz.holders[0]];return pz?`${pz.n} title shot at ${PPVS[ALLIN_WEEK]}${h?` vs ${h.name}`:''}`:'A world title shot'}
+ const ct=D.title&&S.titles[D.title];return ct?`The ${ct.n} title${ct.holders[0]&&S.w[ct.holders[0]]?` (${S.w[ct.holders[0]].name} defends it in the final if entered)`:''}`:'Bragging rights and a big push'}
+/* the matches a tournament holds in a given week, from a field in seed order */
+function tourWeekPairs(k,w){const D=TOURS[k];if(D.rr){const n=D.rr.indexOf(w);return n>=0?RR4[n]:[]}return w===D.semi?[[0,3],[1,2]]:[]}
+function tourMini(id,cls){const w=S.w[id];return w?`<span class="tbw ${cls||''}">${face(w)}<b class="${w.al==='f'?'face':'heel'}">${esc(w.name.split(' ').slice(-1)[0])}</b></span>`:`<span class="tbw tbd"><b>TBD</b></span>`}
 function tourCard(b){b=b||'p';const l=[];for(const k in TOURS){const D=TOURS[k];const first=tourFirst(D);if(S.week>D.final||S.week<first-3)continue;
   const t=tourState(b,k);const pend=b==='p'&&tourPending(k);const ent=pend?null:S.week>=first?tourEnt(b,k):t.ent;const can=b==='p'&&tourCanPick(k);
-  const pickBtn=can?`<button class="btn sec" style="margin:8px 0 0" onclick="openTourPick('${k}')">${t.pick?'✏️ Change your field':'🎯 Pick your field'}</button>`:'';
-  let body='';if(pend){body=`<div class="tiny warn">Starts tonight. Name your four ${D.g==='M'?'men':'women'} before the show.</div>`}
-  else if(!ent||!ent.length){body=`<div class="muted tiny">Starts week ${first}. Pick the four ${D.g==='M'?'men':'women'} you want in it${S.week<first?` before week ${first}`:''} — or your four best will be entered automatically.</div>`}
-  else if(S.week<first){body=`<div class="tiny">${D.rr?'Your field':'Your bracket'} (starts week ${first}):${ent.map((id,i)=>`<div>${D.rr?'•':i+1+'.'} ${S.w[id]?esc(S.w[id].name):'?'}</div>`).join('')}${D.rr?'':`<div class="muted" style="margin-top:2px">Semi-finals: 1 vs 4 · 2 vs 3</div>`}</div>`}
-  else if(D.rr){const tb=c2Table(t);body=`<div class="tiny">${tb.map((r,i)=>`<div class="row sb"><span>${i+1}. ${S.w[r.id]?esc(S.w[r.id].name):'?'}</span><b>${r.p} pts</b></div>`).join('')}</div>`}
-  else{body=`<div class="tiny">${t.res.length?t.res.map(r=>`<div>${esc(r.lab==='Semi'?'Semi-final':r.lab)}: <b>${S.w[r.w]?esc(S.w[r.w].name):'?'}</b> def. ${S.w[r.w===r.a?r.b:r.a]?esc(S.w[r.w===r.a?r.b:r.a].name):'?'}</div>`).join(''):`Semi-finals: ${esc(S.w[ent[0]].name)} vs ${esc(S.w[ent[3]].name)} · ${esc(S.w[ent[1]].name)} vs ${esc(S.w[ent[2]].name)}`}</div>`}
-  l.push(`<div class="mur"><div class="muh">${D.i} ${esc(D.n)}${t.win?` · 🏆 ${esc(S.w[t.win]?S.w[t.win].name:'')}`:''}</div>${body}<div class="tiny muted" style="margin-top:4px">${esc(D.d)}</div>${pickBtn}</div>`)}
- return l.length?`<div class="card"><div class="h small">Tournaments</div>${l.join('')}</div>`:''}
+  const away=first-S.week;const tonight=(D.rr&&D.rr.includes(S.week))||S.week===D.semi||S.week===D.final;
+  const tag=t.win?'Champion':pend?'Starts tonight':away>0?`In ${away} week${away>1?'s':''}`:S.week===D.final?'Final tonight':tonight?'Tonight':'Running';
+  const sched=D.rr?`Round robin · weeks ${D.rr[0]}–${D.rr[2]} · top two meet at ${tourWkName(D.final)}`:`Knockout · semi-finals week ${D.semi} · final at ${tourWkName(D.final)}`;
+  let body='';
+  if(pend||!ent||!ent.length){body=`<div class="tbcall ${pend?'now':''}"><b>${pend?`Name your four ${D.g==='M'?'men':'women'} before the show.`:t.pick?'':`Pick four ${D.g==='M'?'men':'women'}.`}</b>${pend?'':` Unpicked, your four best are entered at week ${first}.`}</div>`}
+  else if(D.rr){const tb=S.week>=first?c2Table(t):ent.map(id=>({id,p:0}));const wins=id=>t.res.filter(r=>r.lab==='Block'&&r.w===id).length,played=id=>t.res.filter(r=>r.lab==='Block'&&(r.a===id||r.b===id)).length;
+   body=`<div class="tbtab">${tb.map((r,i)=>`<div class="tbrow ${i===1?'cut':''} ${t.win===r.id?'won':''}"><span class="tbn">${i+1}</span>${tourMini(r.id)}<span class="tbwl">${wins(r.id)}–${played(r.id)-wins(r.id)}</span><b class="tbp">${r.p}</b></div>`).join('')}</div><div class="tiny muted">Top two go to the final</div>`}
+  else{const res=lab=>t.res.filter(r=>r.lab===lab);const s=res('Semi'),f=res('Final')[0];
+   const mt=(a,bb,r)=>`<div class="tbm">${tourMini(a,r?(r.w===a?'win':'out'):'')}<i>vs</i>${tourMini(bb,r?(r.w===bb?'win':'out'):'')}</div>`;
+   const semi=(i,j,n)=>{const r=s.find(x=>x.id.endsWith(':Semi:'+n));return mt(ent[i],ent[j],r)};
+   const fa=s.find(x=>x.id.endsWith(':Semi:0')),fb=s.find(x=>x.id.endsWith(':Semi:1'));
+   body=`<div class="tbbr"><div class="tbcol"><div class="tbl">Semi-finals · week ${D.semi}</div>${semi(0,3,0)}${semi(1,2,1)}</div><div class="tbcol fin"><div class="tbl">Final · ${esc(PPVS[D.final]||'week '+D.final)}</div>${mt(fa?fa.w:null,fb?fb.w:null,f)}</div></div>`}
+  /* this week's matches, so it's clear what's already on tonight's card */
+  const now=ent&&ent.length===4&&!pend?tourPairs(b).filter(x=>x.k===k):[];
+  const tn=now.length?`<div class="tbnow"><span class="tbl">On tonight's card</span>${now.map(x=>`<div>${esc(S.w[x.a]?S.w[x.a].name:'?')} vs ${esc(S.w[x.b]?S.w[x.b].name:'?')}${x.lab==='Final'?' · Final':''}</div>`).join('')}</div>`:'';
+  const pickBtn=can?`<button class="btn ${pend||(!t.pick&&away<=1)?'':'sec'}" onclick="openTourPick('${k}')">${t.pick?'Change your field':pend?'Pick the four now':'Pick your field'}</button>`:'';
+  l.push(`<div class="card tourbox ${pend?'urgent':''}"><div class="tbhd"><span class="tbic">${D.i}</span><div class="tbt"><div class="tbk">Tournament</div><div class="tbname">${esc(D.n)}</div></div><span class="tg ${pend?'bad':tonight?'warn':''}">${tag}</span></div>
+   <div class="tiny muted">${esc(sched)}</div><div class="tbprize">🏆 ${t.win?`<b>${esc(S.w[t.win]?S.w[t.win].name:'')}</b> wins it`:esc(tourPrizeTxt(b,k))}</div>${body}${tn}${pickBtn}</div>`)}
+ return l.join('')}
 
 /* ===================== CASINO GAUNTLET ===================== */
 /* six enter one at a time; the winner earns a title shot at the next PPV */
@@ -444,8 +463,6 @@ function offseasonHtml(){const o=S.offs;if(!o)return '';const nm=id=>S.w[id]?esc
 function tourCanPick(k){const D=TOURS[k];if(!D||!S||S.phase!=='season')return false;const first=tourFirst(D);const t=tourState('p',k);
  return S.week>=first-3&&S.week<=first&&!t.res.length}
 let TP=null;
-function openTourPick(k){if(mpLocked())return;if(!tourCanPick(k))return toast('That field is already set.');const t=tourState('p',k);
- TP={k,sel:(t.ent||[]).filter(id=>S.w[id]&&S.w[id].own==='p')};renderTourPick()}
 /* what a wrestler is already down for, so the field can be picked around your plans */
 function tpPlans(w){const out=[];
  const on=((S.card&&S.card.p)||[]).map((sl,i)=>{if(!sl.d||sl.k!=='match'||sl.d.tour&&sl.d.tour.k===TP.k||!(sl.d.sides||[]).flat().includes(w.id))return '';return `On tonight's card: ${esc(vsLine(sl.d))}`}).filter(Boolean);
@@ -462,25 +479,59 @@ function tpPreview(){const ms=tpRound(TP.k,TP.sel);const slots=tourSlots(TP.k,ms
  const kept=c.filter((sl,i)=>sl.k==='match'&&sl.d&&!slots.includes(i)&&!(sl.d.tour&&sl.d.tour.k===TP.k)).flatMap(sl=>(sl.d.sides||[]).flat());
  const twice=TP.sel.filter(id=>kept.includes(id)&&ms.some(m=>m.sides.flat().includes(id))).map(id=>esc(S.w[id].name));
  return `<div class="card"><div class="tiny muted">Tonight</div>${ms.map(m=>`<div class="tiny"><b>${esc(vsLine(m))}</b></div>`).join('')}${out.map(d=>{const pr=promiseOf(d);return `<div class="tiny ${pr?'bad':'warn'}" style="margin-top:6px">Takes the place of ${esc(vsLine(d))}${pr?` — a ${pr.kind==='contract'?'contracted':'promised'} match. Skipping it costs fans and morale.`:'.'}</div>`}).join('')}${twice.length?`<div class="tiny warn" style="margin-top:6px">Wrestling twice tonight: ${twice.join(', ')}.</div>`:''}</div>`}
+/* the picker (v821): the bracket (or block) on top with a spot per entrant and the quality of every match it makes, the roster
+   below. Tap a spot, then a wrestler; each wrestler shows how they'd match up with whoever that spot faces. */
+function openTourPick(k,at){if(mpLocked())return;if(!tourCanPick(k))return toast('That field is already set.');const t=tourState('p',k);
+ const sel=(t.ent||[]).map(id=>S.w[id]&&S.w[id].own==='p'?id:null).slice(0,4);while(sel.length<4)sel.push(null);
+ TP={k,sel,at:at!=null?at:Math.max(0,sel.indexOf(null))};renderTourPick()}
+/* who a spot faces, in the order the matches come */
+function tpFoes(k,at){const D=TOURS[k];if(D.rr)return [0,1,2,3].filter(j=>j!==at);return [[0,3],[1,2]].map(p=>p[0]===at?p[1]:p[1]===at?p[0]:-1).filter(j=>j>=0)}
+function tpShow(k,w){return {ppv:!!PPVS[w]}}
+/* the read on one pairing: the same pips the card table shows */
+function tpRead(k,a,b,w){try{if(!a||!b||!S.w[a]||!S.w[b])return null;const m=tourMatch({k,id:`${k}:${S.season}:pv:${a}:${b}`,lab:'Block',a,b});const x=mdOf(m,tpShow(k,w));
+ if(!x||x.sq||!x.p)return null;return {p:x.p,s:x.r&&x.r.stars||0}}catch(e){return null}}
+function tpPips(x,short){if(!x)return `<span class="tpq muted tiny">${short?'':'Fill both spots to see the match'}</span>`;
+ return `<span class="tpq">${[['Basics',x.p.basics],['Story',x.p.story],['Spectacle',x.p.big],['Star power',x.p.star]].slice(0,short?2:4).map(([n,v])=>`<span>${n}${segH(v)}</span>`).join('')}</span>`}
+function tpSpot(j){const D=TOURS[TP.k];const id=TP.sel[j];const w=id&&S.w[id];const on=TP.at===j;
+ return `<button class="tpspot ${on?'on':''} ${w?'':'empty'}" onclick="tpAt(${j})" aria-pressed="${on}">${w?`${face(w)}<span class="tpsn"><b class="${w.al==='f'?'face':'heel'}">${esc(w.name)}</b><small>Ring ${Math.round(w.ring)} · Pop ${Math.round(w.pop)}</small></span>`:`<span class="tpsn"><b>+</b><small>${D.rr?'Entrant':'Seed #'+(j+1)}</small></span>`}${D.rr?'':`<i class="tpseed">#${j+1}</i>`}</button>`}
+function tpBracket(){const D=TOURS[TP.k];const k=TP.k,s=TP.sel;
+ if(D.rr){const rows=D.rr.map((w,n)=>`<div class="tpwk"><div class="tbl">Week ${w}</div>${RR4[n].map(([i,j])=>`<div class="tpm"><span>${s[i]&&S.w[s[i]]?esc(S.w[s[i]].name):'?'} <i>vs</i> ${s[j]&&S.w[s[j]]?esc(S.w[s[j]].name):'?'}</span>${tpPips(tpRead(k,s[i],s[j],w),false)}</div>`).join('')}</div>`).join('');
+  return `<div class="tpblock">${[0,1,2,3].map(tpSpot).join('')}</div><div class="tpsched">${rows}</div><div class="tiny muted">Everyone meets everyone · 3 points a win · top two meet at ${esc(tourWkName(D.final))}</div>`}
+ const semi=(i,j)=>`<div class="tpsemi">${tpSpot(i)}<div class="tpvs">vs</div>${tpSpot(j)}${tpPips(tpRead(k,s[i],s[j],D.semi),false)}</div>`;
+ return `<div class="tbl">Semi-finals · week ${D.semi}</div><div class="tpbr">${semi(0,3)}${semi(1,2)}</div><div class="tiny muted">Winners meet in the final at ${esc(tourWkName(D.final))}</div>`}
 function renderTourPick(){const D=TOURS[TP.k];const now=S.week===tourFirst(D)&&!!(S.card&&S.card.p);const ct=D.title&&S.titles[D.title];const pz=tourPz('p',TP.k);
- const l=ownList('p').filter(w=>w.g===D.g).sort((a,b)=>(a.inj?1:0)-(b.inj?1:0)||(b.pop+b.ring)-(a.pop+a.ring));
- const row=w=>{const i=TP.sel.indexOf(w.id);const on=i>=0;const champ=ct&&ct.holders.includes(w.id);const isPz=pz&&pz.holders.includes(w.id);const dis=w.inj||isPz;
-  return `<button class="lr ${dis?'out':''}" style="width:100%;margin:4px 0;${on?'box-shadow:inset 0 0 0 2px var(--gold);background:rgba(232,190,90,.12)':''}" ${dis?'disabled':''} onclick="tpToggle('${w.id}')">${face(w)}<span class="lrn"><b class="${w.al==='f'?'face':'heel'}">${esc(w.name)}</b><span class="muted tiny">${fgWord(w)} · Pop ${Math.round(w.pop)} · Ring ${Math.round(w.ring)}${champ?` · 🏆 ${esc(ct.n)} champ`:''}${isPz?` · already ${esc(pz.n)} champ`:''}</span>${tpPlans(w).map(x=>`<span class="tiny warn" style="display:block">${x}</span>`).join('')}</span><span class="lrs">${w.inj?'OUT':on?`<b class="gold">${D.rr?'✓ IN':'#'+(i+1)}</b>`:''}</span></button>`};
- const ready=TP.sel.length===4;
- openModal(`<div class="h mhd">${D.i} ${esc(D.n)}</div><p class="muted" style="margin-top:0">Pick four ${D.g==='M'?'men':'women'}. ${D.rr?'Everyone wrestles everyone once (3 points a win); the top two meet in the final.':'Tap them in seeding order: #1 meets #4 and #2 meets #3 in the semi-finals.'}${ct&&ct.holders.length&&S.w[ct.holders[0]].own==='p'?` Leave your ${esc(ct.n)} champion out and the final won't be for the title.`:''}</p>
- <div class="card"><div class="row sb"><b>${TP.sel.length} of 4 picked</b><button class="mini" onclick="tpAuto()">Auto-pick</button></div>${TP.sel.length?`<div class="tiny" style="margin-top:6px">${TP.sel.map((id,i)=>`${D.rr?'':(i+1)+'. '}${esc(S.w[id].name)}`).join(D.rr?' · ':' &nbsp; ')}</div>`:''}</div>
+ const at=TP.at;const foes=tpFoes(TP.k,at).map(j=>TP.sel[j]).filter(Boolean);const fw=D.rr?D.rr[0]:D.semi;
+ const l=ownList('p').filter(w=>w.g===D.g).map(w=>{const rs=foes.filter(f=>f!==w.id).map(f=>tpRead(TP.k,w.id,f,fw)).filter(Boolean);
+   const avg=rs.length?{p:{basics:rs.reduce((a,x)=>a+x.p.basics,0)/rs.length,story:rs.reduce((a,x)=>a+x.p.story,0)/rs.length},s:rs.reduce((a,x)=>a+x.s,0)/rs.length}:null;return {w,avg}})
+  .sort((a,b)=>(a.w.inj?1:0)-(b.w.inj?1:0)||(b.avg?b.avg.s:-9)-(a.avg?a.avg.s:-9)||(b.w.pop+b.w.ring)-(a.w.pop+a.w.ring));
+ const fn=foes.filter(f=>S.w[f]).map(f=>S.w[f].name.split(' ').slice(-1)[0]);
+ const row=({w,avg})=>{const i=TP.sel.indexOf(w.id);const on=i>=0;const champ=ct&&ct.holders.includes(w.id);const isPz=pz&&pz.holders.includes(w.id);const dis=w.inj||isPz;
+  return `<button class="lr tprow ${dis?'out':''} ${on?'in':''}" ${dis?'disabled':''} onclick="tpToggle('${w.id}')">${face(w)}<span class="lrn"><b class="${w.al==='f'?'face':'heel'}">${esc(w.name)}</b><span class="muted tiny">${fgWord(w)} · Ring ${Math.round(w.ring)} · Pop ${Math.round(w.pop)}${champ?` · 🏆 ${esc(ct.n)} champ`:''}${isPz?` · holds the ${esc(pz.n)} title`:''}</span>${!dis&&avg?`<span class="tpvsr tiny"><span class="muted">vs ${esc(fn.join(', '))}</span>${tpPips(avg,true)}</span>`:''}${tpPlans(w).map(x=>`<span class="tiny warn" style="display:block">${x}</span>`).join('')}</span><span class="lrs">${w.inj?'OUT':on?`<b class="gold">${D.rr?'IN':'#'+(i+1)}</b>`:''}</span></button>`};
+ const n=TP.sel.filter(Boolean).length,ready=n===4;
+ const head=at==null?'Tap a spot to fill it':D.rr?`Entrant ${at+1}${fn.length?` · sorted by how they match up with ${esc(fn.join(', '))}`:''}`:`Seed #${at+1}${fn.length?` · faces ${esc(fn.join(', '))} in the semi-final`:''}`;
+ openModal(`<div class="tphd"><div class="h mhd">${D.i} ${esc(D.n)}</div><div class="tbprize">🏆 ${esc(tourPrizeTxt('p',TP.k))}</div>${ct&&ct.holders.length&&S.w[ct.holders[0]]&&S.w[ct.holders[0]].own==='p'?`<div class="tiny muted">Leave your ${esc(ct.n)} champion out and the final isn't for the title.</div>`:''}</div>
+ <div class="card tpbox">${tpBracket()}</div>
+ <div class="row sb tplh"><b class="tiny">${head}</b><button class="mini" onclick="tpAuto()">Auto-pick</button></div>
  <div>${l.map(row).join('')}</div>
- ${now&&ready?tpPreview():''}<button class="btn" ${ready?'':'disabled'} onclick="tpSave()">Lock in the field</button><button class="btn ghost" onclick="tpLater()">${tourPending(TP.k)?'Decide later':'Cancel'}</button>`)}
+ ${now&&ready?tpPreview():''}<button class="btn" ${ready?'':'disabled'} onclick="tpSave()">${ready?'Lock in the field':`${n} of 4 picked`}</button><button class="btn ghost" onclick="tpLater()">${tourPending(TP.k)?'Decide later':'Cancel'}</button>`)}
+function tpAt(j){if(!TP)return;TP.at=TP.at===j&&TP.sel[j]?(TP.sel[j]=null,j):j;renderTourPick()}
+/* a wrestler goes in the spot you're filling; one already in the field swaps places with whoever is there */
 /* "Decide later" keeps the prompt from reopening on its own this week; Book's checklist and Go live still bring it up */
 let TP_LATER={};
 const tpLaterKey=k=>`${S.seed||''}:${S.gm}:${S.season}:${S.week}:${k}`;
 function tpLater(){if(TP&&tourPending(TP.k))TP_LATER[tpLaterKey(TP.k)]=1;TP=null;closeModal();render()}
 function tourPrompt(){const k=tourPendingList().find(k=>!TP_LATER[tpLaterKey(k)]);if(!k)return false;openTourPick(k);return true}
-function tpToggle(id){const i=TP.sel.indexOf(id);if(i>=0)TP.sel.splice(i,1);else if(TP.sel.length<4)TP.sel.push(id);else return toast('Four is a full field — tap someone to take them out first.');renderTourPick()}
+/* a wrestler goes in the spot you're filling; one already in the field swaps places with whoever is there */
+function tpToggle(id){if(!TP)return;let at=TP.at;const i=TP.sel.indexOf(id);
+ if(at==null)at=TP.sel.indexOf(null);if(at<0||at==null){if(i>=0){TP.sel[i]=null;TP.at=i;return renderTourPick()}return toast('Four is a full field. Tap a spot to change who fills it.')}
+ if(i===at){TP.sel[at]=null;return renderTourPick()}
+ const was=TP.sel[at];TP.sel[at]=id;if(i>=0)TP.sel[i]=was||null;
+ const nx=TP.sel.indexOf(null);TP.at=nx>=0?nx:null;renderTourPick()}
 function tpAuto(){const D=TOURS[TP.k];const pz=tourPz('p',TP.k);const champ=pz&&pz.holders[0];const ct=D.title&&S.titles[D.title];const sel=[];
  const th=ct&&ct.holders[0]&&S.w[ct.holders[0]];if(th&&th.own==='p'&&!th.inj&&th.g===D.g)sel.push(th.id);
- ownList('p').filter(w=>w.g===D.g&&!w.inj&&w.id!==champ).sort((x,y)=>(y.pop+y.ring)-(x.pop+x.ring)).forEach(w=>{if(sel.length<4&&!sel.includes(w.id))sel.push(w.id)});TP.sel=sel;renderTourPick()}
-function tpSave(){if(!TP||TP.sel.length!==4)return;const k=TP.k,D=TOURS[k];const t=tourState('p',k);t.ent=TP.sel.slice();t.pick=1;t.lock=S.week>=tourFirst(D)?1:0;TP=null;
+ ownList('p').filter(w=>w.g===D.g&&!w.inj&&w.id!==champ).sort((x,y)=>(y.pop+y.ring)-(x.pop+x.ring)).forEach(w=>{if(sel.length<4&&!sel.includes(w.id))sel.push(w.id)});
+ while(sel.length<4)sel.push(null);TP.sel=sel;TP.at=sel.indexOf(null)>=0?sel.indexOf(null):null;renderTourPick()}
+function tpSave(){if(!TP||TP.sel.filter(Boolean).length!==4)return;const k=TP.k,D=TOURS[k];const t=tourState('p',k);t.ent=TP.sel.slice();t.pick=1;t.lock=S.week>=tourFirst(D)?1:0;TP=null;
  const msg=[];if(S.week===tourFirst(D)&&S.card&&S.card.p)msg.push(...tourReslot(k));
  news(`${D.i} ${S.gm} set the ${D.n} field: ${t.ent.map(id=>S.w[id].name).join(', ')}.`);save();closeModal();render();toast(`${D.i} Field locked in.${msg.length?' '+msg.join(' '):''}`)}
 /* the first round goes onto this week's card (replacing the old field's matches if the field changed) */
