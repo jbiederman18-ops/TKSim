@@ -16,7 +16,7 @@ mandate), answers the office line, then taps Suggest the rest — an attentive p
 assistant.
 --compare runs the same bot on both builds, so it is meaningful from v260 (highlight reels) on.
 
---diff normal runs one difficulty; a variant's 'pre' script runs before the bot (handy for testing a constant).
+--diff normal runs one difficulty; a variant's 'pre' script runs before the bot: --pre NAME=JS adds one (handy for testing a constant).
 
 Current baseline (compare new numbers against these; every older run, v354-v795, is in docs/balance-history.md — read it
 only when you need an old number):
@@ -38,6 +38,7 @@ import argparse, asyncio, json, os, socket, statistics as st, subprocess, sys, t
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SIM = open(os.path.join(ROOT, 'tools', 'balance-sim.js')).read()
+ALLPRE = ''  # --all-pre
 
 
 # skill levels: the chance each checklist step gets done in a week (balance-sim.js opt.stepP), plus resting and arcs.
@@ -75,6 +76,7 @@ async def run(variants, games, weeks, spend=True, diffs=('easy', 'normal', 'hard
                     pg.on('dialog', lambda d: asyncio.ensure_future(d.dismiss()))
                     try:
                         await pg.goto(f"http://127.0.0.1:{v['port']}/index.html"); await pg.wait_for_timeout(800)
+                        if ALLPRE and v.get('dir') == ROOT: await pg.add_script_tag(content=ALLPRE)
                         if v.get('pre'): await pg.add_script_tag(content=v['pre'])
                         await pg.add_script_tag(content=SIM)
                         r = await pg.evaluate(f"SIM({{diff:'{diff}',weeks:{weeks},spend:{str(spend).lower()},engaged:{str(v.get('engaged', False)).lower()},crude:{str(v.get('crude', False)).lower()},checklist:{str(v.get('checklist', True)).lower()},skip:{json.dumps(v.get('skip', []))},pitch:{json.dumps(v.get('pitch'))},...{json.dumps(v.get('opt', {}))}}})")
@@ -150,6 +152,8 @@ def main():
     ap.add_argument('--moderate', action='store_true', help='also a regular player: handles most of the checklist but not all, rests most of the tired, two arcs, picks opponents by popularity')
     ap.add_argument('--arclow', action='store_true', help='also the default bot giving arcs to its least popular wrestlers first (it picks upper-midcard first otherwise)')
     ap.add_argument('--lengths', action='store_true', help='also the default bot re-signing everyone to short deals, and to long ones')
+    ap.add_argument('--all-pre', default='', metavar='JS', help='JS run on the page first for every variant (try a setting on every skill level)')
+    ap.add_argument('--pre', action='append', default=[], metavar='NAME=JS', help='also the default bot with JS run on the page first (e.g. --pre "fa1=AIQ.hard.fa=1"); repeatable')
     ap.add_argument('--reckless', action='store_true', help='also a GM who chases every big free agent 40%% over on salary and cuts people to make room (with --compare, on both builds)')
     a = ap.parse_args()
     variants = {'current': {'dir': ROOT}}
@@ -162,6 +166,8 @@ def main():
     if a.moderate: variants['moderate'] = {'dir': ROOT, 'crude': True, 'opt': MODERATE}
     if a.engaged and a.noarcs: variants['engaged-noarcs'] = {'dir': ROOT, 'engaged': True, 'opt': {'arcs': False}}
     if a.lengths: variants['short'] = {'dir': ROOT, 'opt': {'len': 'short'}}; variants['long'] = {'dir': ROOT, 'opt': {'len': 'long'}}
+    global ALLPRE; ALLPRE = a.all_pre
+    for x in a.pre: n, _, js = x.partition('='); variants[n] = {'dir': ROOT, 'pre': js}
     if a.reckless: variants['reckless'] = {'dir': ROOT, 'opt': {'reckless': True}}
     wt = None
     if a.compare:

@@ -104,13 +104,28 @@ window.SIM = async function (opt) {
        until delivered too; turn waits for its last week or two (a turn arc may pay it off first). */
     step('mandate', () => { const md = S.mand && S.mand.p; if (!md || md.done || opt.mandates === false || md.due < S.week) return;
       if (md.k === 'me4' && sh.ppv) return;
+      /* me4: the pair the network named (md.pair, the surest one when it was handed out) if both are fit, else the surest now */
+      /* a player chasing it makes room: the pair comes out of any other match and the main event moves down (or off) the card */
+      const free = id => { const w = W(id); return !!(w && w.own === 'p' && !w.inj) };
+      if (md.k === 'me4' && (md.pair || []).length === 2 && md.pair.every(free)) { const P = md.pair; const mi = mainI();
+        if (!(c[mi] && c[mi].d && c[mi].d.type === 'singles' && P.every(id => c[mi].d.sides.flat().includes(id)))) {
+          c.forEach((sl, j) => { if (j !== mi && sl.k === 'match' && sl.d && sl.d.sides.flat().some(id => P.includes(id))) { sl.d.sides.flat().forEach(id => used.delete(id)); sl.d = null } });
+          c.forEach(sl => { if (sl.k === 'promo' && sl.d && (P.includes(sl.d.a) || P.includes(sl.d.b))) { [sl.d.a, sl.d.b].forEach(id => id && used.delete(id)); sl.d = null } });
+          if (c[mi] && c[mi].d) { const d = c[mi].d; c[mi].d = null; const e = empty().filter(j => j !== mi)[0]; if (e != null) c[e].d = d; else d.sides.flat().forEach(id => used.delete(id)) }
+          P.forEach(id => used.delete(id)); const st = md.stip && md.stip !== 'std' && stipPrice(md.stip, 'p') <= S.money.p ? md.stip : 'std'; put(mi, 'singles', [[P[0]], [P[1]]], { stip: st }) } return }
       if (['me4', 'show4', 'win2'].includes(md.k) && !(md.k === 'win2' && sh.ppv)) { const i = slotFor(true); if (i < 0) return; const top = pool().slice(0, 10); let best = null, bv = -1e9;
         top.forEach(x => top.forEach(y => { if (y === x || y.g !== x.g || inTeam(x.id, y.id)) return; let st = 'std'; try { st = bestStip(x, y) } catch (e) { }
           [st, 'std'].forEach(k => { if (k !== 'std' && !(stipOk(k, 'singles', !!sh.ppv) && stipPrice(k, 'p') <= (typeof bgLeft === 'function' ? bgLeft('p', c, { noProd: true }) : S.money.p))) return;
-            let v = -1e9; try { const r = rateMatch({ type: 'singles', stip: k, sides: [[x.id], [y.id]], winner: 0, title: '' }, { ppv: sh.ppv, preview: true }); v = (r.lo + r.hi) / 2 } catch (e) { }
+            let v = -1e9; try { const r = rateMatch({ type: 'singles', stip: k, sides: [[x.id], [y.id]], winner: 0, title: '' }, { ppv: sh.ppv, preview: true }); v = md.k === 'me4' ? r.lo : (r.lo + r.hi) / 2 } catch (e) { }
             if (v > bv) { bv = v; best = [x.id, y.id, k] } }) }));
         if (best) put(i, 'singles', [[best[0]], [best[1]]], { stip: best[2] }); return }
-      if (md.k === 'feud45') { const k = Object.keys(S.heat || {}).filter(k => (S.heat[k] || 0) < FEUD_PAY && k.split('|').every(id => ok(id) && fit(W(id)) && W(id).g === W(k.split('|')[0]).g) && !inTeam(...k.split('|'))).sort((a, b) => S.heat[b] - S.heat[a])[0];
+      /* feud45: the feud the network named (md.fk) every TV week: out of their other segments, a match between them when both are
+         fit, and a callout either way (a promo costs no stamina) */
+      if (md.k === 'feud45' && md.fk && md.fk.split('|').every(free) && !sh.ppv) { const P = md.fk.split('|');
+        c.forEach(sl => { if (!sl.d) return; const ids = sl.k === 'match' ? sl.d.sides.flat() : [sl.d.a, sl.d.b]; if (ids.some(id => P.includes(id))) { ids.forEach(id => id && used.delete(id)); sl.d = null } });
+        const i = P.every(id => fit(W(id))) ? slotFor(false) : -1; if (i >= 0) put(i, 'singles', [[P[0]], [P[1]]]);
+        const sl = c.find(x => x.k === 'promo' && !x.opt && !x.d); const [a, b] = W(P[0]).mic >= W(P[1]).mic ? P : [P[1], P[0]]; if (sl) { sl.d = { type: 'callout', a, b, played: false }; used.add(a); used.add(b); n++ } return }
+      if (md.k === 'feud45') { const fk = null; const k = fk || Object.keys(S.heat || {}).filter(k => (S.heat[k] || 0) < FEUD_PAY && k.split('|').every(id => ok(id) && fit(W(id)) && W(id).g === W(k.split('|')[0]).g) && !inTeam(...k.split('|'))).sort((a, b) => S.heat[b] - S.heat[a])[0];
         if (k) { const [a, b] = k.split('|'); const i = slotFor(false); if (i >= 0) put(i, 'singles', [[a], [b]]);
           /* and a callout between them in an open promo spot */
           const sl = c.find(x => x.k === 'promo' && !x.opt && !x.d); if (sl && i >= 0) { sl.d = { type: 'callout', a: W(a).mic >= W(b).mic ? a : b, b: W(a).mic >= W(b).mic ? b : a, played: false }; n++ } } return }
@@ -137,7 +152,10 @@ window.SIM = async function (opt) {
       if (md.k === 'debut' && !done()) { let r = ownList('p').find(w => w.deb && ok(w.id));
         if (!r && ownList('p').length < 30) { const fa = Object.values(S.w).filter(w => onMarket(w) && !w.retd && !w.inj && !dealNeedsOffer(w) && signCost(w) <= S.money.p).sort((a, b) => b.pop - a.pop)[0]; if (fa) { sign(fa.id); if (fa.own === 'p') { r = fa; if (!fa.deb) fa.deb = AW() } } }
         const i = slotFor(false); if (r && i >= 0) { const o = oppFor(r.id); if (o) put(i, 'singles', [[r.id], [o.id]]) } }
-      if (md.k === 'rookie' && !has(m => m.sides.flat().some(id => W(id) && W(id).rookie))) { const r = ownList('p').find(w => w.rookie && ok(w.id) && fit(w)); const i = slotFor(false); if (r && i >= 0) { const o = oppFor(r.id); if (o) put(i, 'singles', [[r.id], [o.id]]) } } });
+      /* rookie: a prospect of yours wins — one already on the card gets the win, or one goes on to win */
+      if (md.k === 'rookie' && !done()) { const sl = c.find(sl => sl.k === 'match' && sl.d && !sl.d.title && sl.d.sides.some(sd => sd.some(id => W(id) && W(id).rookie && W(id).own === 'p')));
+        if (sl) sl.d.winner = sl.d.sides.findIndex(sd => sd.some(id => W(id) && W(id).rookie && W(id).own === 'p'));
+        if (!done()) { const r = ownList('p').find(w => w.rookie && ok(w.id) && fit(w)); const i = slotFor(false); if (r && i >= 0) { const o = oppFor(r.id); if (o) put(i, 'singles', [[r.id], [o.id]], { win: 0 }) } } } });
     /* 6 · the crowd's chant: a spot in a match */
     step('chant', () => { const ch = S.chant && S.chant.p; if (ch && ch.w === AW() && !ch.hit && ok(ch.id) && !onCard(ch.id) && fit(W(ch.id))) { const i = slotFor(false); const o = oppFor(ch.id); if (i >= 0 && o) put(i, 'singles', [[ch.id], [o.id]]) } });
     /* 7 · promos a trial asks for */
