@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v819';
+const APP_VERSION='v820';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -1221,7 +1221,7 @@ function news(t){S.news.push({w:S.week,t});if(S.news.length>80)S.news.shift()}
 function newsP(t,b){S.news.push({w:S.week,t,by:b||'p'});if(S.news.length>80)S.news.shift()}
 /* the Wire is news: echoes of your own answers at the office door stay off it */
 /* v818: the Dirtsheet (the Wire until v819) is league news: the free-agent market lives on Home's Your company card and the network's mandate on Book's Goals */
-const WIRE_OWN=/^🎭 You told .* to stay the course\.$|^🤝 .* came to the office about |^🆕 Free agency:|^📺 New network mandate/,WIRE_HOME=8;
+const WIRE_OWN=/^🎭 You told .* to stay the course\.$|^🤝 .* came to the office about |^🆕 Free agency:|^📺 New network mandate|^🆕 New in this version:/,WIRE_HOME=8;/* v820: the old v80 save-migration note, still in some saves */
 function wireNews(){return (S.news||[]).filter(n=>(!n.by||n.by==='p'||!ON())&&!WIRE_OWN.test(n.t||''))}
 function inTeam(a,b){let v=0;for(const t of S.teams){if(t.m.includes(a)&&t.m.includes(b))v=Math.max(v,t.type==='team'?6:4)}return v}
 /* v626: face vs heel is the basic story of wrestling, so it's worth the full FVH_V from the first meeting (it was half until they had history, v438) */
