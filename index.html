@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v823';
+const APP_VERSION='v824';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -1307,10 +1307,13 @@ const START_BANK=350,DRAFT_CON=[16,52];
    so contracts that ran out together don't stay bunched forever (every deal used to be exactly 26 weeks). left = weeks
    already on the deal being extended. Ties go to the length closest to 26. */
 const CON_LEN=[20,32];
+/* v824: the length you pick for a deal: its range of weeks, the length it aims for and what it does to the signing bonus (about in step with the weeks) */
+const CON_LENS={short:{r:[12,16],mid:14,x:.6},std:{r:CON_LEN,mid:26,x:1},long:{r:[40,52],mid:46,x:1.6}};
+const conLen=k=>CON_LENS[k]||CON_LENS.std;
 /* draft deals stay random (16–52 weeks) but take the least crowded of four draws, so season one's re-signings don't bunch */
 function draftCon(w,b){const others=Object.values(S.w).filter(x=>x!==w&&x.own===b&&x.con>0);let best=0,bs=1e9;for(let i=0;i<4;i++){const e=RI(DRAFT_CON[0],DRAFT_CON[1]);const c=others.reduce((a,x)=>a+(x.con===e?2:Math.abs(x.con-e)===1?1:0),0);if(c<bs){bs=c;best=e}}return best}
-function conTerm(w,b,left){left=Math.max(0,left||0);const others=Object.values(S.w).filter(x=>x!==w&&x.own===b&&x.con>0);let best=26,bs=1e9;
- for(let n=CON_LEN[0];n<=CON_LEN[1];n++){const e=left+n;const crowd=others.reduce((a,x)=>a+(x.con===e?2:Math.abs(x.con-e)===1?1:0),0);const sc=crowd*10+Math.abs(n-26);if(sc<bs){bs=sc;best=n}}
+function conTerm(w,b,left,len){const L=conLen(len);left=Math.max(0,left||0);const others=Object.values(S.w).filter(x=>x!==w&&x.own===b&&x.con>0);let best=L.mid,bs=1e9;
+ for(let n=L.r[0];n<=L.r[1];n++){const e=left+n;const crowd=others.reduce((a,x)=>a+(x.con===e?2:Math.abs(x.con-e)===1?1:0),0);const sc=crowd*10+Math.abs(n-L.mid);if(sc<bs){bs=sc;best=n}}
  return best}
 function startDraft(){S.phase='draft';const ord=shuffle(brands().slice());const base=capFor(ord.length);S.cap=Math.round(base*ECON_X);S.draft={round:1,pick:0,at:Date.now(),order:ord,rounds:ord.length>2?20:24,log:[],cap:Math.round(base*CAP_X)};S.suppDone=1;save()}
 /* ---- draft salary cap ---- */
@@ -3726,7 +3729,8 @@ function train(id,f){if(typeof arcOpen==='function')return arcOpen(id);if(mpLock
 function untrain(id){if(mpLocked())return;S.training=S.training.filter(x=>x.id!==id);save();render()}
 function sign(id){if(mpLocked())return;const w=S.w[id];if(!onMarket(w))return toast(`${w.name} isn't on the market right now.`);const c=signCost(w);if(S.money.p<c)return toast('Not enough money.');if(ownList('p').length>=30)return toast('Your roster is full (30).');if(dealNeedsOffer(w))return dealOffer(id);if(dealQuickNeeded(w))return dealQuick(id);S.money.p-=c;w.sal=mkt(w);w.own='p';w.con=conTerm(w,'p',0);w.mor=80;w.fee=0;if(S.phase==='season')w.deb=AW();news(`✍️ ${S.gm} signed free agent ${w.name}.`);save();closeModal();render();toast(w.deb?`${w.name} signed! Put them on a show in the next few weeks for a debut pop.`:`${w.name} signed!`)}
 function resign(id){if(mpLocked())return;const w=S.w[id];const c=resignCost(w);if(S.money.p<c)return toast('Not enough money.');const was=sal(w);S.money.p-=c;w.sal=askSal(w);w.con+=conTerm(w,'p',w.con);morW(w,10,'Re-signed');save();closeModal();render();toast(`${w.name} re-signed through ${w.con} more weeks${w.sal>was?` at ${moSal(w.sal)}`:''}.`)}
-function release(id){if(mpLocked())return;const w=S.w[id];if(!confirm(`Release ${w.name}?`))return;const n=[];leave(w,`👋 ${S.gm} released ${w.name}.`,n);Object.values(S.titles).forEach(t=>{if(t.holders.includes(id)){t.holders=[];news(`🏆 The ${t.n} title has been vacated.`)}});save();closeModal();render()}
+/* v824: the sheet that asks first is releaseAsk (deals.js); this pays out the contract and lets them go */
+function release(id){if(mpLocked())return;const w=S.w[id];if(!w||w.own!=='p')return;const c=relCost(w);if((S.money.p||0)<c)return toast('Not enough money.');S.money.p-=c;const n=[];leave(w,`👋 ${S.gm} released ${w.name}${c?` and paid out ${money(c)} of their contract`:''}.`,n);Object.values(S.titles).forEach(t=>{if(t.holders.includes(id)){t.holders=[];news(`🏆 The ${t.n} title has been vacated.`)}});save();closeModal();render()}
 
 function titlesView(){const tl=Object.values(S.titles);const own=t=>{const h=t.holders.map(x=>S.w[x]).filter(Boolean);return h.length?h[0].own:null};const nY=tl.filter(t=>own(t)==='p').length,nR=tl.filter(t=>own(t)&&own(t)!=='p').length,vY=tl.filter(t=>!own(t)&&t.br==='p').length;
  /* v201: one compact row per title — holder, reign, last defense, prestige — yours open, the rival's folded */

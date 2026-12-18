@@ -177,7 +177,12 @@ window.SIM = async function (opt) {
           const w = l[0]; if (!w) break; const o = arcOffer(w.id); if (!o.length) { w.arcN = (w.arcN || 0) + 1; continue } const i = opt.arcPick != null ? Math.min(opt.arcPick, o.length - 1) : Math.floor(Math.random() * o.length);
           const m0 = S.money.p; arcStart(w.id, i); try { closeModal() } catch (e) { } if (S.money.p < m0) { cur.arcPop.push(w.pop); cur.arcCost += m0 - S.money.p; cur.arcS = (cur.arcS || 0) + 1; cur.arcK = cur.arcK || {}; cur.arcK[o[i].k] = (cur.arcK[o[i].k] || 0) + 1 } else break } } catch (e) { errs.push('arcs ' + e.message) } }
       // contracts: same rule the offline rival uses
-      owned('p').forEach(w => { if (w.con <= 1) { const c = resignCost(w); if (S.money.p >= c && w.mor > 25) { const m0 = S.money.p; resign(w.id); resigned += m0 - S.money.p } } });
+      owned('p').forEach(w => { if (w.con <= 1) { /* opt.len: every re-sign at that length, at the asking price */ const L = opt.len && typeof CON_LENS !== 'undefined' ? CON_LENS[opt.len].x : 1; const c = Math.round(resignCost(w) * L); if (S.money.p >= c && w.mor > 25) { const m0 = S.money.p; if (opt.len) { S.money.p -= c; w.sal = askSal(w); w.con = Math.max(0, w.con) + conTerm(w, 'p', w.con, opt.len); mor(w, 10) } else resign(w.id); resigned += m0 - S.money.p } } });
+      /* opt.reckless (v824): chases the biggest name it can pay the bonus for, whatever it does to payroll (40% over on salary), and once the roster is full cuts its least popular wrestler who isn't a champion if it can cover the payout */
+      if (opt.reckless && S.phase === 'season') { try { const rc = w => typeof relCost === 'function' ? relCost(w) : 0;
+        const fa = Object.values(S.w).filter(w => !w.own && !w.inj && !w.cw && onMarket(w) && w.pop >= 65 && signCost(w) * 1.25 <= S.money.p).sort((a, b) => b.pop - a.pop)[0];
+        if (fa) { if (owned('p').length >= 30) { const c = owned('p').filter(w => !isChamp(w.id)).sort((a, b) => a.pop - b.pop)[0]; if (c && S.money.p - rc(c) >= signCost(fa) * 1.25) { cur.payout = (cur.payout || 0) + rc(c); cur.cuts = (cur.cuts || 0) + 1; release(c.id) } }
+          if (owned('p').length < 30) { const o = { bonus: Math.round(signCost(fa) * 1.25), sal: Math.round(mkt(fa) * 1.4), perks: [], len: 'std' }; faSpend += o.bonus; dealSign(fa, 'p', o); signed++ } } } catch (e) { errs.push('reckless ' + e.message) } }
       // free agency: top up a thin roster from the market
       /* opt.invest: spend the bank on the best free agent the weekly budget can carry (sealed-bid stars at their asking price) */
       if (opt.invest && S.phase === 'season' && owned('p').length < 30) { const room = weekEst('p') * opt.invest - payroll('p');

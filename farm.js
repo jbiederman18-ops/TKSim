@@ -158,7 +158,7 @@ window.farmSign=function(reg,i,dest){if(mpLocked())return;const l=board(reg),w=l
 /* ---------------- moving between AEW and ROH ---------------- */
 window.callUp=function(id){if(mpLocked())return;const f=F('p'),w=f.r[id];if(!w)return;if(S.phase!=='season'&&S.phase!=='over')return toast('Call-ups happen once the season is under way.');
  if(w.exc)return toast(`${w.name} is still on excursion.`);if(ownList('p').length>=30)return toast('Your AEW roster is full (30).');
- delete f.r[id];if(f.feat===id)f.feat=null;const back=w.back;delete w.back;delete w.fsal;
+ delete f.r[id];if(f.feat===id)f.feat=null;const back=w.back;delete w.back;delete w.fsal;delete w.aewCon;
  w.own='p';w.sal=mkt(w);w.deb=AW();w.mor=clamp(w.mor+10,0,100);w.pop=clamp(w.pop+(back?back:3),1,100);S.w[id]=w;
  reunite(id);news(back?`✈️ ${w.name} is back from excursion and called up to AEW — fans can't wait to see what's changed.`:`📣 ${w.name} has been called up from ROH to AEW.`);
  save();render();toast(`${w.name} called up! Book them in the next few weeks for a debut pop.`)};
@@ -172,9 +172,9 @@ window.sendDown=function(id){if(mpLocked())return;const w=S.w[id];if(!downOk(w))
  if(!confirm(`Send ${w.name} to ROH? They leave the AEW roster (and any team, feud or booked match) to develop on ROH TV at half salary.`))return;
  const keepW=JSON.parse(JSON.stringify(w));
  if(S.card)['p','ai'].forEach(b=>(S.card[b]||[]).forEach(sl=>{const d=sl.d;if(d&&((d.sides&&d.sides.flat().includes(id))||d.a===id||d.b===id||d.c===id))sl.d=null}));
- purgeW(id);toFarm(keepW,'p');news(`🏟️ ${keepW.name} was sent down to ROH to develop.`);save();closeModal();render();toast(`${keepW.name} is on your ROH roster.`)};
+ const aew={c:relRate(keepW),end:AW()+Math.max(0,keepW.con||0)};purgeW(id);toFarm(keepW,'p');if(F('p').r[id])F('p').r[id].aewCon=aew;/* v824: cutting them from ROH still pays out the AEW deal they came down on */news(`🏟️ ${keepW.name} was sent down to ROH to develop.`);save();closeModal();render();toast(`${keepW.name} is on your ROH roster.`)};
 window.farmFeature=function(id){const f=F('p');f.feat=f.feat===id?null:id;save();render()};
-window.farmRelease=function(id){const f=F('p'),w=f.r[id];if(!w)return;if(!confirm(`Release ${w.name} from ROH?`))return;delete f.r[id];if(f.feat===id)f.feat=null;news(`📝 ${S.gm} released ${w.name} from ROH.`);save();render()};
+window.farmRelease=function(id){const f=F('p'),w=f.r[id];if(!w)return;const c=w.aewCon?Math.round(w.aewCon.c*Math.max(0,w.aewCon.end-AW())):0;if((S.money.p||0)<c)return toast(`Not enough in the bank: releasing ${w.name} pays out ${money(c)} of the deal they came down on.`);if(!confirm(`Release ${w.name} from ROH?${c?` You pay out ${money(c)} of the deal they came down on.`:''}`))return;S.money.p-=c;delete f.r[id];if(f.feat===id)f.feat=null;news(`📝 ${S.gm} released ${w.name} from ROH.`);save();render()};
 window.farmExc=function(id,k){const f=F('p'),w=f.r[id];if(!w||!EXC[k])return;if(w.exc)return;if(w.done)return toast(`${w.name} has already been on excursion.`);
  w.exc={k,until:AW()+EXC_WK};if(f.feat===id)f.feat=null;news(`✈️ ${w.name} is off on a ${EXC_WK}-week excursion to ${EXC[k].n}.`);save();closeModal();render()};
 window.farmExcPick=function(id){const w=F('p').r[id];if(!w)return;
