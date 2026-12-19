@@ -405,10 +405,10 @@ window.fgOf=fgOf;window.FG_S=FG_S;window.fgIc=fgIc;window.fgLbl=fgLbl;window.fgK
    group can grow fast); losses come out of your own group. Numbers are tuned with tools/balance-sweep.py (see its docstring). */
 const FB_G=['cas','tech','blood','flip','chaos','beef'];const FB_HC=['tech','blood','flip','chaos','beef'];
 const FB_POOL=10e6,FB_SHARE={cas:.55,tech:.07,blood:.1,flip:.1,chaos:.1,beef:.08};
-/* v642: each crowd's personality. bar: where their 3½★ bar sits (Technical Purists are the hardest to please, Meatheads the
+/* v642: each crowd's personality. bar: where their 3½★ bar sits (v861: Technical Purists at 3½★ like the rest, Meatheads the
    easiest); k: how hard a show swings them, gains and losses alike (Flippy fans are fickle); hold: how fast they drift off
    without a match of their own (Technical Purists are the most loyal). */
-const FB_PERS={tech:{bar:.25,k:1,hold:.7},blood:{bar:0,k:1,hold:1},flip:{bar:0,k:1.15,hold:1.3},chaos:{bar:0,k:1,hold:1},beef:{bar:-.25,k:.9,hold:1}};
+const FB_PERS={tech:{bar:0,k:1,hold:.7},blood:{bar:0,k:1,hold:1},flip:{bar:0,k:1.15,hold:1.3},chaos:{bar:0,k:1,hold:1},beef:{bar:-.25,k:.9,hold:1}};
 const fbP=g=>FB_PERS[g]||{bar:0,k:1,hold:1};
 /* Meatheads are happy just looking at a Beefy wrestler: any Beefy wrestler on the show keeps them from drifting */
 function fbLook(segs){return (segs||[]).some(sg=>(sg.ids||[]).some(id=>S.w[id]&&fgOf(S.w[id]).includes('beef')))}
