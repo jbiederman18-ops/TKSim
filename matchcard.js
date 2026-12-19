@@ -53,8 +53,8 @@ function mcFig(w){return `<span class="mcfg">${typeof portrait==='function'?port
 hookStep('airPair','matchcard: belts before the show',{before(ctx){const h=ctx.ch0={};try{for(const k in S.titles)h[k]=(S.titles[k].holders||[]).slice()}catch(e){}},
  after(ctx,out){try{if(out&&typeof out==='object')out.ch0=ctx.ch0}catch(e){}}});
 function mcBelt(id,o){const h=o&&o.ch0;if(!h)return typeof titlesOf==='function'?titlesOf(id)[0]:null;const k=Object.keys(h).find(k=>S.titles[k]&&h[k].includes(id));return k?S.titles[k]:null}
-function mcSide(c,dir,o){const w=S.w[c.id];if(!w)return '';const t=mcBelt(c.id,o);
- return `<div class="mcsd ${dir}${c.r?' r'+c.r:''}"><span class="mcph">${mcFig(w)}<i class="mcwin">WIN</i></span><span class="mcnm">${t?`<em class="mcch">${esc(t.n)}</em>`:''}${mcName(w)}${c.info?`<span class="mcpt">${esc(c.info)}</span>`:''}</span></div>`}
+function mcSide(c,dir,o,s){const w=S.w[c.id];if(!w)return '';const t=mcBelt(c.id,o);
+ return `<div class="mcsd ${dir}${c.r?' r'+c.r:''}"><span class="mcph">${mcFig(w)}<i class="mcwin">WIN</i>${typeof window.sxStrip==='function'?window.sxStrip(s,c.id):''}</span><span class="mcnm">${t?`<em class="mcch">${esc(t.n)}</em>`:''}${mcName(w)}${c.info?`<span class="mcpt">${esc(c.info)}</span>`:''}</span></div>`}
 /* the crowds this segment moved and by how much: only the ones that changed, biggest first, then the segment's total */
 function mcFans(o,it){const s=it.s,tot=qhFd(o,it),g=s.fg;let chips='';
  if(g&&typeof g==='object'&&typeof fgIc==='function'){chips=Object.keys(g).filter(k=>Math.round(Math.abs(g[k])/100)>0&&FG_C[k]).sort((a,b)=>Math.abs(g[b])-Math.abs(g[a]))
@@ -72,7 +72,7 @@ function mcNote(s){const ns=s.notes||[];const ev=typeof arcEvOf==='function'?ns.
 function mcRow(o,b,bi,si){const s=b.segs[si],n=b.segs.length,main=n>1&&si===n-1,cs=srPick(s);const it={s,b,bi,si};
  const kind=String(s.sub||'').split(' · ').pop()||'';const vs=s.wi==null||s.wi<0?'&amp;':'vs';
  const mid=`<div class="mcmid">${kind?`<span class="mck">${esc(kind)}</span>`:''}${cs&&cs.length>1?`<i class="mcvs">${vs}</i>`:''}<span class="mcst">${SR_GHOST}</span></div>`;
- const face=cs&&cs.length?(cs.length>1?mcSide(cs[0],'l',o)+mid+mcSide(cs[1],'r',o):`<div class="mcone">${mcSide(cs[0],'l',o)}${mid}</div>`):`<div class="mctx"><span>${esc(s.txt)}</span>${mid}</div>`;
+ const face=cs&&cs.length?(cs.length>1?mcSide(cs[0],'l',o,s)+mid+mcSide(cs[1],'r',o,s):`<div class="mcone">${mcSide(cs[0],'l',o,s)}${mid}</div>`):`<div class="mctx"><span>${esc(s.txt)}</span>${mid}</div>`;
  return `<div class="mcr${main?' me':''}" id="srw-${bi}-${si}" data-k="${bi}-${si}"><div class="mcbk"><span class="mcno" aria-hidden="true">${String(si+1).padStart(2,'0')}</span><b>${main?'Main event':'Segment '+(si+1)}</b>${main?SR_DRUM:''}</div>
  <div class="mcfr${cs&&cs.length>1?'':' solo'}">${face}</div>${mcFans(o,it)}${mcNote(s)}</div>`}
 /* one poster: the show's name, its banners top (main event) to bottom (opener), the night's fans */
@@ -211,6 +211,19 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mcfg img,.mcfg svg{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 10%}
 .mcwin{position:absolute;left:0;right:0;bottom:0;width:max-content;margin:0 auto;padding:2px 8px 1px;font:800 11px/1.3 var(--mc-f);letter-spacing:.16em;text-align:center;color:#111;background:var(--mc-a);transform:translateY(110%);transition:transform .3s;z-index:1}
 .mcr.dn .mcsd.rw .mcwin{transform:none}
+/* the wrestler's Ring, Mic and Popularity along the bottom of their photo; the WIN tag rises above it. Until the segment's
+   results are in, a stat that will move shows the number it started at; then it ticks to the new one and flashes (statpop.js) */
+.mcsv{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;padding:2px 1px 1px;background:#000c;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--mc-rule) 45%,transparent)}
+.mcsv>span{flex:1 1 0;min-width:0;display:flex;align-items:baseline;justify-content:center;gap:1px}
+.mcsv b{font:800 12px/1.15 var(--mc-f);color:#fff}
+.mcsv i{font:700 7px/1 'BC',sans-serif;font-style:normal;letter-spacing:.06em;color:rgba(255,255,255,.55)}
+.mcr:not(.nt) .mcsv .sxn{font-size:0}.mcr:not(.nt) .mcsv .sxn::after{content:attr(data-a);font-size:12px}
+.mcr.nt .mcsv .up b{color:#6fe39a}.mcr.nt .mcsv .dn b{color:#ff6b5f}
+.mcsv .land{animation:mcsvUp 1.2s ease-out}.mcsv .dn.land{animation-name:mcsvDn}
+@keyframes mcsvUp{0%{background:#6fe39a88}100%{background:transparent}}
+@keyframes mcsvDn{0%{background:#ff6b5f88}100%{background:transparent}}
+.mcph:has(.mcsv) .mcwin{bottom:16px;opacity:0;transition:transform .3s,opacity .2s}
+.mcr.dn .mcsd.rw .mcph .mcwin{opacity:1}
 .mcr.dn .mcsd.rl .mcfg{filter:grayscale(.7) brightness(.6);transition:filter .4s}
 .mcr.dn .mcsd.rl .mcnm{opacity:.6;transition:opacity .4s}
 .mcnm{position:relative;z-index:1;flex:1 1 0;display:flex;flex-direction:column;min-width:0;line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 10px rgba(0,0,0,.7)}
@@ -279,6 +292,6 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mcp.tap:not(.sel){opacity:.55}
 .mcp.tap.sel::after{content:'';position:absolute;left:50%;bottom:0;margin-left:-7px;border:7px solid transparent;border-bottom-color:var(--mc-a)}
 /* the party TV: every show's poster side by side, played left to right */
-@media (prefers-reduced-motion:reduce){.mcp.in,.mcr.up .mcfr,.mcr.nt .mcc,.mcr.flash{animation:none!important}}`;
+@media (prefers-reduced-motion:reduce){.mcp.in,.mcr.up .mcfr,.mcr.nt .mcc,.mcr.flash,.mcsv .land{animation:none!important}}`;
 document.head.appendChild(c);
 })();
