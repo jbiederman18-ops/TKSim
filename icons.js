@@ -498,11 +498,16 @@ function iconEl(k,raw){
  const u=document.createElementNS(NS,'use');u.setAttribute('href','#'+sym(k));s.appendChild(u);if(COL[k])fresh.push([s,COL[k]]);return s}
 /* an icon takes its own colour unless it sits on a light fill (a gold button, a pale card), where it keeps its text's colour */
 let fresh=[];
-function lightBehind(el){for(let x=el,i=0;x&&x.nodeType===1&&i<10;x=x.parentElement,i++){const m=/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(getComputedStyle(x).backgroundColor);
- if(m&&(m[4]===undefined||+m[4]>.5))return (.2126*m[1]+.7152*m[2]+.0722*m[3])/255>.55}return false}
+/* relative luminance of a colour, and the colour behind an element (the first fill up its parents that isn't see-through) */
+const lum=([r,g,b])=>[r,g,b].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}).reduce((t,v,i)=>t+v*[.2126,.7152,.0722][i],0);
+const hexRgb=h=>{const m=/#([0-9a-f]{6})/i.exec(h);if(!m)return null;const n=parseInt(m[1],16);return [n>>16,n>>8&255,n&255]};
+function fillBehind(el){for(let x=el,i=0;x&&x.nodeType===1&&i<10;x=x.parentElement,i++){const m=/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(getComputedStyle(x).backgroundColor);
+ if(m&&(m[4]===undefined||+m[4]>.5))return [+m[1],+m[2],+m[3]]}return null}
+/* an icon keeps its text's colour on a light fill, or where its own colour wouldn't stand out from the fill (orange fire on a red banner) */
+function inkOn(bg,c){if(!bg)return false;const L=lum(bg);if(L>.3)return true;const ic=hexRgb(c);if(!ic)return false;const I=lum(ic);return (Math.max(I,L)+.05)/(Math.min(I,L)+.05)<2.4}
 function tint(){if(!fresh.length)return;const l=fresh;fresh=[];const seen=new Map();
- const light=l.map(([s])=>{const p=s.parentElement;if(!p||!s.isConnected)return null;if(!seen.has(p))seen.set(p,lightBehind(p));return seen.get(p)});
- l.forEach(([s,c],i)=>{if(light[i]===null)return;if(light[i])s.classList.add('gi-ink');else s.style.color=c})}
+ const bg=l.map(([s])=>{const p=s.parentElement;if(!p||!s.isConnected)return undefined;if(!seen.has(p))seen.set(p,fillBehind(p));return seen.get(p)});
+ l.forEach(([s,c],i)=>{if(bg[i]===undefined)return;if(inkOn(bg[i],c))s.classList.add('gi-ink');else s.style.color=c})}
 /* the key a match draws with */
 function keyOf(m){RX.lastIndex=0;const x=RX.exec(m);if(!x)return null;return x[1]||x[2]||'?'}
 function strip(s){if(typeof s!=='string'||!TEST.test(s))return s;return s.replace(RX,'').replace(/[\uFE0F\u200D]/g,'').replace(/^\s+/,'').replace(/ {2,}/g,' ')}
