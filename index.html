@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v870';
+const APP_VERSION='v871';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -1061,7 +1061,9 @@ const payroll=b=>ownList(b).reduce((s,w)=>s+sal(w),0);
 const heatOf=(a,b)=>S.heat[key(a,b)]||0;
 const titlesOf=id=>Object.values(S.titles).filter(t=>t.holders.includes(id));
 const isChamp=id=>titlesOf(id).length>0;
-const signCost=(w,b)=>mkt(w,b)*6+(w.fee||0);
+/* a free agent's signing bonus: FA_BONUS weeks of their salary (plus any fee), for every GM and the rival alike */
+let FA_BONUS=6;
+const signCost=(w,b)=>mkt(w,b)*FA_BONUS+(w.fee||0);
 /* re-signing: they ask for at least their market value (never a pay cut). One price everywhere — the briefing, the office
    door, "re-sign at their price" and the opening demand at the table all read askX. Morale moves it smoothly: content
    (MOR_ASK0) is the market price, every point below adds MOR_ASK_LO, every point above takes off MOR_ASK_HI. Stars ask

@@ -48,10 +48,10 @@ hookStep('applyMatch','gotaway.js',{before(ctx,m){const t=m&&m.title&&S.titles[m
  if(c&&c.ppv&&c.pos==='me')m.sides.flat().forEach(id=>{ev().ppv[id]=c.name||PPVS[S.week]||'the PPV'})}catch(e){console.warn('gotaway match',e)}}});
 hookStep('airPair','gotaway.js',{before(ctx){ctx.d=Object.values(S.w).filter(w=>w.deb&&w.bye).map(w=>w.id)},after(ctx){ctx.d.forEach(id=>{const w=S.w[id];if(w&&w.own&&!w.deb)ev().deb.add(id)})}});
 
-/* what gets said: how they left, then what they just did. {A} them, {T} their new boss, {B} the belt, {E} the show, {C} the
-   payout, {W} the week they left, {P} / {Q} popularity then and now. A line with a token that has nothing to say is skipped. */
+/* what gets said: how they left, then what they just did. {A} them, {T} their new boss, {B} the belt, {E} the show, {C} what the
+   network paid you, {W} the week they left, {P} / {Q} popularity then and now. A line with a token that has nothing to say is skipped. */
 const LEFT={
- cut:['You paid {C} to make {A} go away.','You told {A} to clear out their locker.','In week {W} you decided {A} wasn\'t worth the money.'],
+ cut:['You told {A} to clear out their locker.','In week {W} you decided {A} wasn\'t worth the money.'],
  let:['{A}\'s contract ran out, and you let it.','{A} tested the market in week {W}. You were fine with that.','You had {A}\'s signature in reach and let the clock run down.'],
  poach:['The rumors about {A} were true.','{T} was in {A}\'s ear for weeks, and you knew.','{A} left you for {T} the day the deal was up.'],
  unpaid:['{A} walked out when your paychecks bounced.','You couldn\'t pay {A}. Somebody else could.'],
