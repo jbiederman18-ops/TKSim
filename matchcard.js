@@ -220,6 +220,9 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mcsv .hi b{font-weight:900;font-size:13.5px}
 .mcr:not(.nt) .mcsv .sxn{font-size:0}.mcr:not(.nt) .mcsv .sxn::after{content:attr(data-a);font-size:12px}.mcr:not(.nt) .mcsv .hi .sxn::after{font-size:13.5px}
 .mcr.nt .mcsv .up b{color:#6fe39a}.mcr.nt .mcsv .dn b{color:#ff6b5f}
+/* the same strip inline, after a name on the line under the banner (the wrestlers a banner doesn't picture) */
+.mcsv.inl{position:static;display:inline-flex;gap:4px;padding:0;background:none;text-shadow:none}
+.mcsv.inl b{font-size:14px}.mcsv.inl .hi b{font-size:15px}.mcsv.inl i{font-size:9px}
 .mcsv .land{animation:mcsvUp 1.2s ease-out}.mcsv .dn.land{animation-name:mcsvDn}
 @keyframes mcsvUp{0%{background:#6fe39a88}100%{background:transparent}}
 @keyframes mcsvDn{0%{background:#ff6b5f88}100%{background:transparent}}

@@ -75,14 +75,22 @@ hookStep('airPair','statpop.js: rows onto the segments',{before(){PEND=null},aft
 /* the reveal: the wrestlers pictured on a banner carry their Ring, Mic and Popularity on their photo (sxStrip); a stat
    that moved ticks from the old number to the new one and flashes green or red (sxPlay) */
 /* it reads like the strip on a wrestler card (cards.js tcStrip): letter then number, the best stat a size up */
-function sxStrip(s,id){const v=s&&s.sv&&s.sv[id];if(!v)return '';const hi=Math.max(v[3],v[4],v[5]),one=[v[3],v[4],v[5]].filter(x=>x===hi).length===1;
- return `<span class="mcsv">${['R','M','P'].map((l,i)=>{const a=v[i],b=v[i+3],h=one&&b===hi?' hi':'';if(a===b)return `<span class="${h}"><i>${l}</i><b>${b}</b></span>`;
+function sxStrip(s,id,inl){const v=s&&s.sv&&s.sv[id];if(!v)return '';const hi=Math.max(v[3],v[4],v[5]),one=[v[3],v[4],v[5]].filter(x=>x===hi).length===1;
+ return `<span class="mcsv${inl?' inl':''}">${['R','M','P'].map((l,i)=>{const a=v[i],b=v[i+3],h=one&&b===hi?' hi':'';if(a===b)return `<span class="${h}"><i>${l}</i><b>${b}</b></span>`;
   return `<span class="${b>a?'up':'dn'}${h}"><i>${l}</i><b class="sxn" data-a="${a}" data-b="${b}">${b}</b></span>`}).join('')}</span>`}
 /* whoever isn't pictured (a tag partner, the rest of a multi-person match) gets one short line under the banner instead */
 function sxPic(s){if(!s||!s.sv||typeof srPick!=='function')return [];try{return (srPick(s)||[]).map(c=>c.id).filter(id=>s.sv[id])}catch(e){return []}}
-function sxHtml(s){const pic=sxPic(s);const l=s&&Array.isArray(s.sx)?s.sx.filter(r=>S.w[r[0]]&&!pic.includes(r[0])):[];if(!l.length)return '';
- return `<div class="mcsxs">${l.map(([id,k,a,b])=>{const up=b>a;
-  return `<span class="sxc ${up?'up':'dn'}"><b>${esc(S.w[id].name)}</b> ${SX_N[k]||k} <b class="sxn" data-a="${a}" data-b="${b}">${b}</b><i>${up?'▲':'▼'}</i></span>`}).join('')}</div>`}
+/* one entry per wrestler, in the same lettering as the photo strips: their name, then Ring, Mic and Popularity with the ones
+   that moved ticking and flashing green or red. Biggest change first. A show aired before the three stats were kept on the
+   segment (no s.sv) shows just the stats that moved. */
+function sxHtml(s){const pic=sxPic(s);let l=[];
+ if(s&&s.sv){l=Object.keys(s.sv).filter(id=>S.w[id]&&!pic.includes(id)).map(id=>{const v=s.sv[id];return [id,Math.max(...[0,1,2].map(i=>Math.abs(v[i+3]-v[i])))]})
+   .filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(([id])=>[id,sxStrip(s,id,1)])}
+ else if(s&&Array.isArray(s.sx)){const by={};s.sx.forEach(([id,k,a,b])=>{if(!S.w[id])return;(by[id]=by[id]||{})[k]=[a,b]});
+  l=Object.keys(by).map(id=>[id,`<span class="mcsv inl">${['r','m','p'].filter(k=>by[id][k]).map(k=>{const [a,b]=by[id][k];
+   return `<span class="${b>a?'up':'dn'}"><i>${k.toUpperCase()}</i><b class="sxn" data-a="${a}" data-b="${b}">${b}</b></span>`}).join('')}</span>`])}
+ if(!l.length)return '';
+ return `<div class="mcsxs">${l.map(([id,st])=>`<span class="sxc"><b>${esc(S.w[id].name)}</b>${st}</span>`).join('')}</div>`}
 /* the full results: every change with its reason, under the segment */
 function sxWhyHtml(s){const l=s&&Array.isArray(s.sx)?s.sx.filter(r=>S.w[r[0]]):[];if(!l.length)return '';
  return `<div class="rsxs">${l.map(([id,k,a,b,why])=>{const up=b>a;

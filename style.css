@@ -1407,7 +1407,7 @@ html.lk-hy .fdhome{padding:4px 12px 12px}html.lk-hy .fdhome .fdunl{border:0;back
 @keyframes sxPop{from{transform:scale(1.35)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.sxn.pop{animation:none}}
 .mcsxs{display:flex;flex-wrap:wrap;gap:4px 12px;padding:5px 0 2px}
-.sxc{display:inline-flex;align-items:baseline;gap:4px;font:600 12px/1.2 'Barlow',sans-serif;color:rgba(255,255,255,.6);white-space:nowrap}
+.sxc{display:inline-flex;align-items:baseline;gap:7px;font:600 12px/1.2 'Barlow',sans-serif;color:rgba(255,255,255,.6);white-space:nowrap}
 .sxc>b:first-child{font:700 12px/1.2 'BC',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.85)}
 .sxc .sxn{font:800 14px/1 var(--mc-f,'BC'),sans-serif}
 .sxc i{font-style:normal;font-size:9px}
