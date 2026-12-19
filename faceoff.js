@@ -108,7 +108,7 @@ Object.assign(window,{foPose,foTag,foKind});
 .sd.duo .sdc.miss .sdph{filter:grayscale(.6) brightness(.8);animation:foMiss .6s forwards!important}
 @keyframes foMiss{40%{transform:translateX(calc(-50% + var(--dir)*16%)) rotate(calc(var(--dir)*6deg))}100%{transform:translateX(-50%) translateY(8px) rotate(calc(var(--dir)*-2deg)) scale(.97)}}
 .sd.duo .sdc.hurt .sdph{filter:none;box-shadow:0 0 0 3px var(--bad)}
-.sd.duo .sdc.hurt .sdph::after{content:'🩹 Hurt';position:absolute;left:0;right:0;top:44%;text-align:center;font:900 italic 16px/1 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;background:rgba(255,106,85,.92);color:#16120a;padding:5px 0 4px}
+.sd.duo .sdc.hurt .sdph::after{content:'Hurt';position:absolute;left:0;right:0;top:44%;text-align:center;font:900 italic 16px/1 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;background:rgba(255,106,85,.92);color:#16120a;padding:5px 0 4px}
 .sd.duo .sdcut{top:auto;bottom:22%;right:50%;transform:translateX(50%);z-index:5}
 @media (prefers-reduced-motion:reduce){html .sd.duo .sdc.sdc.sdc .sdph{animation:none!important;transition:none!important}}
 /* ---- v306: the cards act the moves out. Each card's own --dir points at the other card ---- */

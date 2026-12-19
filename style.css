@@ -401,7 +401,7 @@ nav.tabs button.on svg{filter:none}
 /* never let the page pan sideways: the header gives way on narrow phones as the numbers grow */
 html,body{overflow-x:clip}
 .hudc i.hl,.hudc i.hlf{font-style:normal}
-@media (max-width:440px){.hudc i.hl{display:none}.hudc b:after{content:' 👥';font-size:.85em}.hud .hudc:nth-child(1) b:after,.hud .hudc:nth-child(3) b:after{content:none}}
+@media (max-width:440px){.hudc i.hl{display:none}.hud .hudc:nth-child(1) b:after,.hud .hudc:nth-child(3) b:after{content:none}}
 @media (max-width:400px){.brand{gap:4px}header.top{padding-left:12px;padding-right:12px}}@media (max-width:370px){.hud .hudc:nth-child(2) b:after{content:none}}@media (max-width:350px){.hudc{padding:4px 5px;font-size:12px}}
 @media (max-width:350px){.logo{font-size:20px}}
 .gorp{display:flex;gap:10px;align-items:flex-start;margin:10px 0 4px;padding:10px}.gorp>.fav,.gorp>img,.gorp>span:first-child{flex:none}
@@ -1551,3 +1551,6 @@ html.lk-hy .fnight .fnnew{margin-top:10px;font-size:14px;line-height:1.35}
 :is(#tut,#modal) .tut-chemk{display:flex;flex-wrap:wrap;gap:4px;font-size:12px;margin-bottom:8px}:is(#tut,#modal) .tut-chemk span{padding:1px 6px;border:1px solid var(--line)}
 :is(#tut,#modal) .tut-chem tr.hr>th{color:var(--gold2)}:is(#tut,#modal) .tut-chem tr.hr>th,:is(#tut,#modal) .tut-chem tr.hr>td{box-shadow:inset 0 0 0 999px rgba(212,175,55,.12)}
 .mini.mxb{display:inline-flex;align-items:center;justify-content:center;padding-left:10px;padding-right:10px}.mini.mxb svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.4;flex:none}
+/* the game's own icons in place of emoji (icons.js): line drawings in the colour of the text around them */
+html.lk-hy svg.gi{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.24em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;overflow:visible;flex:none}
+@media (max-width:440px){html.lk-hy .hudc b:after{content:'';display:inline-block;width:1em;height:1em;margin-left:.25em;vertical-align:-.15em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='8' r='3.5'/%3E%3Cpath d='M2.5 20c.5-4 3.2-6 6.5-6s6 2 6.5 6'/%3E%3Ccircle cx='17' cy='9' r='2.8'/%3E%3Cpath d='M16.5 14c3 0 4.8 1.8 5.2 5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='8' r='3.5'/%3E%3Cpath d='M2.5 20c.5-4 3.2-6 6.5-6s6 2 6.5 6'/%3E%3Ccircle cx='17' cy='9' r='2.8'/%3E%3Cpath d='M16.5 14c3 0 4.8 1.8 5.2 5'/%3E%3C/svg%3E") center/contain no-repeat}}
