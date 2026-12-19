@@ -347,6 +347,13 @@ const css4=`@media ${MQ}{
  ${RV} .mcrows>*{direction:ltr}
  /* each banner's width is laid out for this show's card (matchcard.js mcLayout); mini cards stand in one line */
  ${RV} .mcr{grid-column:span var(--cs,24)}
+ /* a banner with room between its sides: its crowds and note sit there under the stars, and the banner keeps its full height */
+ ${RV} .mcr.mid{position:relative}
+ ${RV} .mcr.mid .mcfr{min-height:100%}
+ ${RV} .mcr.mid .mcmid{align-self:start;margin-top:clamp(8px,7cqh,30px)}
+ ${RV} .mcr.mid>.mcres{display:flex;flex-direction:column;align-items:center;position:absolute;left:50%;bottom:clamp(6px,4cqh,18px);transform:translateX(-50%);z-index:3;width:max-content;max-width:min(620px,40%);pointer-events:none}
+ ${RV} .mcr.mid .mcfx{background:none;box-shadow:none;padding:4px 0}
+ ${RV} .mcr.mid .mcnote{background:none;text-align:center;padding:2px 0 0;overflow:visible}
  ${RV} .mcsd.tag.g2{flex-wrap:nowrap}
  ${RV} .mcsd.tag{width:fit-content;max-width:100%}${RV} .mcsd.tag.r{margin-left:auto}
  ${RV} .mcsd.tag>.mcmi{flex:0 1 auto;width:var(--fw);height:100%}
@@ -377,6 +384,13 @@ const css4=`@media ${MQ}{
  ${RV} .mcfr .mcsv .hi b,${RV} .mcr:not(.nt) .mcfr .mcsv .hi .sxn::after{font-size:calc(var(--sxn) * 1.12)}
  ${RV} .mcr:not(.nt) .mcfr .mcsv .sxn{font-size:0}
  ${RV} .mcfr .mcsv i{font-size:calc(var(--sxn) * .66)}
+ /* a narrow mini card shrinks its stats to fit its own width */
+ ${RV} .mcmi{container-type:inline-size}
+ ${RV} .mcsd.tag .mcsv{gap:min(clamp(5px,3cqh,12px),4cqw)}
+ ${RV} .mcsd.tag .mcsv b,${RV} .mcr:not(.nt) .mcsd.tag .mcsv .sxn::after{font-size:min(var(--sxn),17cqw)}
+ ${RV} .mcsd.tag .mcsv .hi b,${RV} .mcr:not(.nt) .mcsd.tag .mcsv .hi .sxn::after{font-size:min(calc(var(--sxn) * 1.12),19cqw)}
+ ${RV} .mcr:not(.nt) .mcsd.tag .mcsv .sxn{font-size:0}
+ ${RV} .mcsd.tag .mcsv i{font-size:min(calc(var(--sxn) * .66),11cqw)}
  ${RV} .mcph:has(.mcsv) .mcwin,${RV} .mcmn{bottom:calc(var(--sxn) * 1.15 + 4px)}
  ${RV} .mcmn b{font-size:clamp(14px,10cqh,26px)}
  ${RV} .mcxc>b{font-size:17px}

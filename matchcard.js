@@ -96,14 +96,14 @@ function mcRow(o,b,bi,si){const s=b.segs[si],n=b.segs.length,main=n>1&&si===n-1,
  const mid=`<div class="mcmid">${kind?`<span class="mck">${esc(kind)}</span>`:''}${cs&&cs.length>1?`<i class="mcvs">${vs}</i>`:''}<span class="mcst">${SR_GHOST}</span></div>`;
  const face=cs&&cs.length?(cs.length>1?mcSide(cs[0],'l',o,s)+mid+mcSide(cs[1],'r',o,s):`<div class="mcone">${mcSide(cs[0],'l',o,s)}${mid}</div>`):`<div class="mctx"><span>${esc(s.txt)}</span>${mid}</div>`;
  return `<div class="mcr${main?' me':''}" id="srw-${bi}-${si}" data-k="${bi}-${si}"><div class="mcbk"><span class="mcno" aria-hidden="true">${String(si+1).padStart(2,'0')}</span><b>${main?'Main event':'Segment '+(si+1)}</b>${main?SR_DRUM:''}</div>
- <div class="mcfr${cs&&cs.length>1?'':' solo'}">${face}</div>${mcFans(o,it)}${mcNote(s)}</div>`}
+ <div class="mcfr${cs&&cs.length>1?'':' solo'}">${face}</div><div class="mcres">${mcFans(o,it)}${mcNote(s)}</div></div>`}
 function mcRowT(o,b,bi,si,s,n,main,T){const it={s,b,bi,si},sd=T.sides;
  const kind=String(s.sub||'').split(' · ').pop()||'';const vs=s.wi==null||s.wi<0?'&amp;':'vs';
  const mid=`<div class="mcmid">${kind?`<span class="mck">${esc(kind)}</span>`:''}${sd.length>1?`<i class="mcvs">${vs}</i>`:''}<span class="mcst">${SR_GHOST}</span></div>`;
  const side=x=>x.ids.length>1?mcTag(x,o,s):mcSide({id:x.ids[0],r:x.r},x.d,o,s);
  const face=sd.length?(sd.length>1?side(sd[0])+mid+side(sd[1]):`<div class="mcone">${side(sd[0])}${mid}</div>`):`<div class="mctx"><span>${esc(s.txt)}</span>${mid}</div>`;
  return `<div class="mcr${main?' me':''}${sd.some(x=>x.ids.length>2)?' two':''}" id="srw-${bi}-${si}" data-k="${bi}-${si}"><div class="mcbk"><span class="mcno" aria-hidden="true">${String(si+1).padStart(2,'0')}</span><b>${main?'Main event':'Segment '+(si+1)}</b>${main?SR_DRUM:''}</div>
- <div class="mcfr${sd.length>1?'':' solo'}">${face}</div>${mcRest(T.ex,s)}${mcFans(o,it)}${mcNote(s)}</div>`}
+ <div class="mcfr${sd.length>1?'':' solo'}">${face}</div>${mcRest(T.ex,s)}<div class="mcres">${mcFans(o,it)}${mcNote(s)}</div></div>`}
 /* one poster: the show's name, its banners top (main event) to bottom (opener), the night's fans */
 /* v851: on a computer (desk.js) each show's poster is laid out for the card that was booked, like a puzzle. Every banner
    asks for the room its wrestlers need (mcNeed, in "photo widths": a side of one stands with its name beside it, a side of
@@ -113,24 +113,27 @@ function mcRowT(o,b,bi,si,s,n,main,T){const it={s,b,bi,si},sd=T.sides;
 /* the room each banner needs, in photo widths: a side of one is its photo and name (2), a side of two to four a mini card
    each, the plate and stars between them (1.1) */
 function mcNeed(s){const T=mcTeams(s);const n=T?T.sides.map(x=>x.ids.length):(srPick(s)||[]).map(()=>1);
- if(!n.length)return {w:3,big:false};return {w:n.reduce((a,k)=>a+(k<=1?2:k),0)+1.1,big:n.some(k=>k>2)}}
+ if(!n.length)return {w:3,big:false};return {w:n.reduce((a,k)=>a+(k<=1?2:k),0)+1.1,big:n.some(k=>k>2),two:n.length===2}}
 /* how many photo widths fit across a row when the poster has r rows: the rows share the poster's height (the main event's
    row a third taller), a photo is .82 of its banner's height, and each banner gives ~56px to its crowds and note */
-function mcCap(r,main){const W=Math.min(1700,(window.innerWidth||1400)*.96),H=Math.max(420,(window.innerHeight||900)-230);
- const h=H/(r+(main?.35:0))-56;return W/Math.max(40,.82*h)}
+function mcWH(){return [Math.min(1700,(window.innerWidth||1400)*.96),Math.max(420,(window.innerHeight||900)-230)]}
+function mcCap(r,main){const [W,H]=mcWH();const h=H/(r+(main?.35:0))-56;return W/Math.max(40,.82*h)}
 function mcPack(ix,b,cap){const n=b.segs.length,rows=[];let cur=null;
  ix.forEach(si=>{const main=n>1&&si===n-1,nd=mcNeed(b.segs[si]);
   if(main||!cur||cur.w+nd.w>cap){cur={it:[],w:0,main,big:false};rows.push(cur)}
-  cur.it.push({si,w:nd.w});cur.w+=nd.w;cur.big=cur.big||nd.big;if(main)cur=null});return rows}
+  cur.it.push({si,w:nd.w,two:nd.two});cur.w+=nd.w;cur.big=cur.big||nd.big;if(main)cur=null});return rows}
 function mcLayout(b){const ix=b.segs.map((s,si)=>si).reverse(),n=b.segs.length,hasMain=n>1;
  /* the fewest rows that hold the card: try 1, 2, 3… rows until packing at that row height needs no more rows than that */
  let rows=null;for(let r=1;r<=n;r++){const t=mcPack(ix,b,mcCap(r-(hasMain?1:0),hasMain));if(t.length<=r){rows=t;break}}
  rows=rows||mcPack(ix,b,99);
- const cs={};rows.forEach(r=>{let left=24;r.it.forEach((x,k)=>{const c=k===r.it.length-1?left:Math.max(4,Math.round(24*x.w/r.w));cs[x.si]=c;left-=c})});
- return {cs,gr:rows.map(r=>r.main?'minmax(0,1.35fr)':r.big?'minmax(0,1.15fr)':'minmax(0,1fr)').join(' ')}}
+ const cs={},mid={};rows.forEach(r=>{let left=24;r.it.forEach((x,k)=>{const c=k===r.it.length-1?left:Math.max(4,Math.round(24*x.w/r.w));cs[x.si]=c;left-=c})});
+ /* a two-sided banner with room to spare between its sides shows its crowds and note there, under the stars, instead of in a strip below */
+ const [W,H]=mcWH(),fr=rows.reduce((a,r)=>a+(r.main?1.35:r.big?1.15:1),0);
+ rows.forEach(r=>{const fw=.82*H*(r.main?1.35:r.big?1.15:1)/fr;r.it.forEach(x=>{if(x.two&&W*cs[x.si]/24-x.w*fw>=280)mid[x.si]=1})});
+ return {cs,mid,gr:rows.map(r=>r.main?'minmax(0,1.35fr)':r.big?'minmax(0,1.15fr)':'minmax(0,1fr)').join(' ')}}
 function mcPoster(o,k,i){const bi=o.blocks.findIndex(b=>b.brand===k);if(bi<0)return '';const b=o.blocks[bi],t=mcTheme(o,b),nm=mcWho(o,b);
  const sub=k==='x'?`Week ${o.week}`:`${esc(o.ppv?o.title:srNm(k))} · Week ${o.week}`;
- const L=mcLayout(b);const rows=b.segs.map((s,si)=>mcRow(o,b,bi,si).replace('<div class="mcr',`<div style="--cs:${L.cs[si]}" class="mcr`)).reverse().join('');
+ const L=mcLayout(b);const rows=b.segs.map((s,si)=>mcRow(o,b,bi,si).replace('<div class="mcr',`<div style="--cs:${L.cs[si]}" class="mcr${L.mid[si]?' mid':''}`)).reverse().join('');
  return `<div class="mcp${i?'':' on'}" data-k="${k}" style="${mcVars(t)}"><div class="mch" data-nm="${esc(mcShow(o,b))}"><div class="mclogo" style="--n:${Math.max(6,nm.length)}">${esc(nm)}</div><div class="mcsub">${sub}</div></div>
  <div class="mcrows" style="--mcgr:${L.gr}">${rows||'<div class="muted center">Nothing aired.</div>'}</div>
  ${k==='x'?'':`<div class="mcft" id="srs-${k}"><span class="mcfl">Fans tonight</span><b>+0</b><em class="mcto"></em></div>`}</div>`}
@@ -332,6 +335,7 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mctot{margin-left:3px;padding-left:8px;box-shadow:inset 1px 0 0 rgba(255,255,255,.22);display:inline-flex;align-items:center;gap:4px;font:800 19px/1 var(--mc-f);color:#fff}
 .mctot.good{color:#6fe39a}.mctot.bad{color:#ff6b5f}
 .mctot .twfi{opacity:1;margin:0}
+.mcres{display:contents}
 .mcnote{display:none;padding:2px 10px 8px;text-align:left;background:rgba(0,0,0,.4)}
 .mcr.cur.nt .mcnote{display:block}
 .mcnote .twnote{opacity:1;white-space:normal;color:rgba(255,255,255,.78)}
