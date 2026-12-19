@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v850';
+const APP_VERSION='v851';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -2916,9 +2916,9 @@ ${n?row('⇄','Your games',`${n} saved game${n===1?'':'s'} · pick one up where 
 <button class="btn sec" onclick="cloudLinkForm()">☁️ Load my cloud save</button></div>
 ${mpSetupCard()}`}
 let SDIFF='normal';
-const DIFFS={easy:['Easy','The rival runs stories and goes after a few of the same bonuses you do, at an easy pace.'],normal:['Normal','An even fight for the fans: the rival goes after its weekly goals and its network mandate too.'],hard:['Hard','The rival books like a pro: rests stars before PPVs, builds to payoffs, protects its champions and books for every crowd it can.']};
+const DIFFS={easy:['Easy'],normal:['Normal'],hard:['Hard']};
 function diffDD(){const keepIn=()=>{const g=$('#gmName'),r=$('#rvName');const gv=g&&g.value,rv=r&&r.value;render();const g2=$('#gmName'),r2=$('#rvName');if(g2&&gv!=null)g2.value=gv;if(r2&&rv!=null)r2.value=rv};
- return dd('diff',{title:DIFFS[SDIFF][0],sub:DIFFS[SDIFF][1],rerender:keepIn,opts:Object.entries(DIFFS).map(([k,[n,d]])=>({t:n,sub:d,on:k===SDIFF,pick:()=>{SDIFF=k;keepIn()}}))})}
+ return dd('diff',{title:DIFFS[SDIFF][0],rerender:keepIn,opts:Object.entries(DIFFS).map(([k,[n]])=>({t:n,on:k===SDIFF,pick:()=>{SDIFF=k;keepIn()}}))})}
 function startGame(){const g=($('#gmName').value||'').trim()||'You';const r=($('#rvName').value||'').trim()||'The Rival Office';newGame(g,r,SDIFF,null,{as:SROS==='as'});if(BRSEL)S.brand={p:BRSEL};tab='home';render();loadRepoPhotos()}
 let CF=null;
 function openCreate(id){if(mpLocked())return;DDO=null;const w=id&&S.w[id];
