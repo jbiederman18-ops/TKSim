@@ -6,7 +6,8 @@
      assigned). Nothing is saved: it comes off by itself when the arc pays off, fails or is dropped.
    - PAY: put on at the payoff and saved on the wrestler (w.gear = {prop: last absolute week, or 0 for good}).
      arcFinish (arcs.js) calls propsPay, and the arc-complete screen (arccel.js) takes the arc's props off and drops the new ones on.
-   Buying an arc that brings props on from the start pops the wrestler's card up over the arc's sheet and drops them on (propsPop).
+   Buying an arc that brings props on from the start pops the cards it dresses up over the arc's sheet (the wrestler, and the
+   rival for the mouse arc) and drops them on (propsPop).
    Any other prop new to a card drops on the first time this screen shows that card (propsWatch: a stop airing, a payoff on someone else).
    One prop per slot; a running arc's prop covers a saved one in the same slot. The New Haircut wig is w.wig (cards.js wigOn).
    */
@@ -70,7 +71,7 @@ const DUR=[
  {k:'redemption',sl:'balloon',from:2,p:'wigred'},                /* "Their hair is red now" */
  {k:'redemption',sl:'tape',from:3,p:'scissors'},                 /* "The hair goes" */
  {k:'crayon',p:'crayon'},                                        /* the magic crayon is the premise */
- {k:'daddy',from:1,p:'teddy'},                                   /* "a 7-year-old turns up at the door" */
+ {k:'daddy',p:'teddy'},                                          /* the kid arrives with the arc */
  {k:'sellout',p:'briefcase'},                                    /* being courted */
  {k:'voice',sl:'taxidermy',p:'squirrel'},                        /* already deep into it: "shows off the latest specimen" */
  {k:'wedding',who:'b',from:1,p:'ring'},{k:'wedding',who:'c',from:1,p:'ring'},  /* the engagement */
@@ -181,28 +182,34 @@ function propsPay(a){const A=(S.w||{})[a.a];if(!A)return null;
  const r={was,off:off.filter(p=>!on.includes(p)),on:on.filter(p=>!was.includes(p))};r.on.forEach(p=>seen(A.id,p,1));return r.off.length||r.on.length?r:null}
 /* ---- buying an arc: when it brings props on from the start, the wrestler's card pops up over the arc's sheet and they drop on.
    A tap (or Esc / Enter) closes it early; it closes itself after a couple of seconds. ---- */
-function propsPop(w,was,add,a){const old=document.getElementById('prpop');if(old)old.remove();
- const D=a&&typeof ARCS!=='undefined'&&ARCS[a.k]||{};const rm=RMq();
- let card='';try{card=typeof tcCard==='function'?tcCard(w,{noWear:true,props:was}):''}catch(e){return}if(!card)return;
- const el=document.createElement('div');el.id='prpop';el.setAttribute('role','dialog');el.setAttribute('aria-label',`New arc: ${w.name}${D.n?', '+D.n:''}`);
- el.innerHTML=`<div class="ppw"><div class="ppk">New arc · ${esc(w.name)}</div>${D.n?`<div class="ppn">${D.i||'📖'} ${esc(D.n)}</div>`:''}<div class="ppc">${card}</div><div class="ppt">Tap to continue</div></div>`;
+function propsPop(list,a){const old=document.getElementById('prpop');if(old)old.remove();
+ const D=a&&typeof ARCS!=='undefined'&&ARCS[a.k]||{};const rm=RMq();const A=a&&S.w[a.a];
+ /* one card per dressed wrestler, the arc's own wrestler first; for the mouse arc that's the rival getting the hat */
+ const cards=list.map(x=>{try{return typeof tcCard==='function'?`<div class="ppc">${tcCard(x.w,{noWear:true,props:x.was})}</div>`:''}catch(e){return ''}});if(!cards.some(Boolean))return;
+ const el=document.createElement('div');el.id='prpop';el.setAttribute('role','dialog');el.setAttribute('aria-label',`New arc: ${A?A.name:''}${D.n?', '+D.n:''}`);
+ el.innerHTML=`<div class="ppw"><div class="ppk">New arc${A?' · '+esc(A.name):''}</div>${D.n?`<div class="ppn">${D.i||'📖'} ${esc(D.n)}</div>`:''}<div class="ppcs${list.length>1?' two':''}">${cards.join('')}</div><div class="ppt">Tap to continue</div></div>`;
  document.body.appendChild(el);let shut=false;const T=[];
  const close=()=>{if(shut)return;shut=true;T.forEach(clearTimeout);removeEventListener('keydown',key,true);el.classList.add('out');setTimeout(()=>el.remove(),260)};
  const key=e=>{if(e.key==='Escape'||e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();close()}};
  el.addEventListener('click',e=>{e.stopPropagation();close()});addEventListener('keydown',key,true);
- const f=el.querySelector('.tcf');if(!f){close();return}
- const put=anim=>{const sl=new Set(add.map(p=>PROPS[p]&&PROPS[p].s));f.querySelectorAll('.tcpr').forEach(x=>{const P=PROPS[x.dataset.p];if(P&&sl.has(P.s))x.remove()});
-  const h=add.map((p,i)=>propHtml(p,anim?'drop':'')).join('');const nb=f.querySelector('.tcb');if(nb)nb.insertAdjacentHTML('beforebegin',h);else f.insertAdjacentHTML('beforeend',h);
-  if(anim)f.querySelectorAll('.tcpr.drop').forEach((x,i)=>{x.style.animationDelay=(i*.12)+'s'})};
- if(rm){put(false);T.push(setTimeout(close,2200));return}
- /* the pictures decode while the card pops up, so the drop never waits on them */
- const ready=Promise.all(add.map(p=>{const P=PROPS[p];if(!P||!P.f)return null;const i=new Image();i.src=P.f;return i.decode?i.decode().catch(()=>{}):null}));
- T.push(setTimeout(()=>ready.then(()=>{if(shut)return;put(true);T.push(setTimeout(()=>{const c=el.querySelector('.ppc');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');try{if(typeof sfx==='function')sfx('pop')}catch(e){}},700+(add.length-1)*120))}),480));
- T.push(setTimeout(close,2900+(add.length-1)*120))}
+ const boxes=[...el.querySelectorAll('.ppc')];
+ const put=(x,c,anim,d0)=>{const f=c.querySelector('.tcf');if(!f)return;const sl=new Set(x.add.map(p=>PROPS[p]&&PROPS[p].s));f.querySelectorAll('.tcpr').forEach(y=>{const P=PROPS[y.dataset.p];if(P&&sl.has(P.s))y.remove()});
+  const h=x.add.map(p=>propHtml(p,anim?'drop':'')).join('');const nb=f.querySelector('.tcb');if(nb)nb.insertAdjacentHTML('beforebegin',h);else f.insertAdjacentHTML('beforeend',h);
+  if(anim)f.querySelectorAll('.tcpr.drop').forEach((y,i)=>{y.style.animationDelay=(d0+i*.12)+'s'})};
+ const n=list.reduce((t,x)=>t+x.add.length,0);
+ if(rm){list.forEach((x,k)=>put(x,boxes[k],false,0));T.push(setTimeout(close,2400));return}
+ /* the pictures decode while the cards pop up, so the drop never waits on them */
+ const ready=Promise.all([].concat(...list.map(x=>x.add)).map(p=>{const P=PROPS[p];if(!P||!P.f)return null;const i=new Image();i.src=P.f;return i.decode?i.decode().catch(()=>{}):null}));
+ T.push(setTimeout(()=>ready.then(()=>{if(shut)return;let d=0;list.forEach((x,k)=>{const c=boxes[k];if(!c)return;put(x,c,true,d);
+   T.push(setTimeout(()=>{c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');if(!k)try{if(typeof sfx==='function')sfx('pop')}catch(e){}},700+(d+(x.add.length-1)*.12)*1000));d+=x.add.length*.12+.25})}),480));
+ T.push(setTimeout(close,2900+n*150+(list.length-1)*250))}
+/* the arc just bought: what it puts on each person in it from the start, against what they wore before */
 if(typeof hookStep==='function')hookStep('arcStart','props.js: the card pops up',{
- before(ctx,id){const w=S&&S.w&&S.w[id];ctx.n=Array.isArray(S.arcs)?S.arcs.length:0;ctx.was=w?propsOf(w):[]},
- after(ctx,r,id){try{const w=S&&S.w&&S.w[id];if(!w||!Array.isArray(S.arcs)||S.arcs.length<=ctx.n)return;const now=propsOf(w),add=now.filter(p=>!ctx.was.includes(p)&&!PROPS[p].fx);if(!add.length)return;
-  add.forEach(p=>seen(w.id,p,1));propsPop(w,ctx.was,add,S.arcs[S.arcs.length-1])}catch(e){console.warn('props pop',e)}}});
+ before(ctx){ctx.n=Array.isArray(S.arcs)?S.arcs.length:0},
+ after(ctx,r,id){try{if(!Array.isArray(S.arcs)||S.arcs.length<=ctx.n)return;const a=S.arcs[S.arcs.length-1];if(!a||a.a!==id)return;
+  const list=[...new Set([a.a,a.b,a.c].filter(Boolean))].map(x=>{const w=S.w[x];if(!w)return null;const was=propsOf(w,{skip:a}),now=propsOf(w);
+   const add=durOf(a,x,0).filter(p=>now.includes(p)&&!was.includes(p)&&!PROPS[p].fx);return add.length?{w,was,add}:null}).filter(Boolean);
+  if(!list.length)return;list.forEach(x=>x.add.forEach(p=>seen(x.w.id,p,1)));propsPop(list,a)}catch(e){console.warn('props pop',e)}}});
 Object.assign(window,{propsPop,propsWatch,PROPS,propsOf,propsSlot,propsHtml,propHtml,propsPay});
 const css=`.tkc .tcpr{position:absolute;height:auto;z-index:1;pointer-events:none;transform:rotate(var(--r,0deg));filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))}
 .tkc .tcfx{inset:0;filter:none;transform:none}
@@ -214,7 +221,8 @@ const css=`.tkc .tcpr{position:absolute;height:auto;z-index:1;pointer-events:non
 #prpop .ppw{display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px}
 #prpop .ppk{font:700 11px/1 'BC',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut,#a3a09a)}
 #prpop .ppn{font:900 italic 30px/1 'BC',Impact,sans-serif;text-transform:uppercase;color:#fff;animation:ppSlam .4s .05s cubic-bezier(.2,.9,.3,1.2) both}
-#prpop .ppc{margin-top:10px}
+#prpop .ppcs{display:flex;gap:14px;margin-top:10px;justify-content:center}
+#prpop .ppcs.two .tkc{--w:min(190px,40vw)}
 #prpop .ppc .tkc{--w:210px;cursor:pointer;animation:ppIn .5s .1s cubic-bezier(.2,.9,.3,1.25) both;will-change:transform}
 #prpop .ppc.shake .tkc{animation:prShake .5s ease-in-out}
 #prpop .tcpr.drop{animation:prDrop .85s cubic-bezier(.3,.7,.4,1) both;will-change:transform,opacity}
