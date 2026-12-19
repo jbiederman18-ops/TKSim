@@ -55,7 +55,7 @@ function slim(){const P=np();if(!P||S.phase!=='season')return '';const v=hype('p
  return `<details class="card rfold hyps"><summary><b style="flex:none">${ic} ${tonight?'Tonight':esc(P.n)}</b><span class="hyl muted tiny" style="flex:none">Hype</span><span class="hyb" title="PPV hype ${v}/100: it sets ticket sales and brings extra fans on the night" role="img" aria-label="PPV hype ${v} of 100"><i data-hyv="${v}" style="width:${v}%"></i></span><span class="tg ${v>=60?'good':v<25?'bad':''}" style="flex:none">${wd}${tonight?'':` · ${P.w-S.week} wk${P.w-S.week>1?'s':''} to go`}</span></summary>${body}</details>`}
 /* v819: on Home the PPV's hype heads the season card, above the calendar: the PPV's name, how it's selling, a full-width
    meter, and what's driving it on tap (tapping it doesn't open the calendar) */
-function homeHype(){const P=np();if(!P||S.phase!=='season')return '';const v=hype('p');const [ic,wd]=word(v);const tonight=P.w===S.week,left=P.w-S.week;
+function homeHype(){const P=np();if(!P||S.phase!=='season'||(typeof homeHas==='function'&&!homeHas('cal')))return '';const v=hype('p');const [ic,wd]=word(v);const tonight=P.w===S.week,left=P.w-S.week;
  const body=card(false).replace(/^<div class="card">[\s\S]*?<div class="muted tiny">[\s\S]*?<\/div>/,'').replace(/<\/div>$/,'');
  return `<details class="hyhome" onclick="event.stopPropagation()"><summary><span class="hyk">${tonight?'Tonight':`Road to · ${left} wk${left>1?'s':''}`}</span>
   <span class="hyt"><b class="hyn">${ic} ${esc(P.n)}</b><span class="tg ${v>=60?'good':v<25?'bad':''}">${wd} · ${sell(v)}% sold</span></span>

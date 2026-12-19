@@ -101,7 +101,7 @@ window.phoneBack=backStep;
    Under the show and the line outside your office: the standings, Road to (the calendar card with the PPV's hype),
    Contract countdown, Your company, Backstage this week, then anything else Home shows this week (tournaments,
    promised matches, the camp…) in the order it was built, and the Dirtsheet last. */
-const homeRank=e=>e.matches('.bstrip')?0:
+const homeRank=e=>e.matches('.bstrip')?0:e.matches('.fnight')?.5:
  e.querySelector(':scope>.tcwar,:scope>.warnames')||/^(bye week|league standings|online league)/i.test(((e.querySelector('.h')||{}).textContent||'').trim())?1:
  e.matches('.seascal,.hyps')?2:e.matches('.conbar')?3:e.matches('.hco')?4:e.matches('.wkp')?5:e.matches('.hwire')?9:6;
 function homeOrder(){if(!phone()||typeof tab==='undefined'||tab!=='home')return;const m=document.querySelector('#app main.t-home');if(!m)return;

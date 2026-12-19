@@ -178,7 +178,7 @@ window.CAMP_S=CAMP_S;
 const stepOf=id=>{const s=CAMP_S[id]||(typeof TUT_STEPS!=='undefined'&&TUT_STEPS.find(x=>x.id===id));if(!s)return null;return Object.assign({id,who:s.who||COACH},s)};
 /* the lesson plan: what plays on Home at the start of each week (brief) and the first time Book opens that week (book) */
 const PLAN={
- 1:{brief:['a.w1','s.show','t.wwe','s.door'],book:['a.book1','a.goals','s.buzz','t.flow','t.card','s.live']},
+ 1:{brief:['a.w1','r.win','t.wwe','s.door'],book:['a.book1','a.goals','s.buzz','t.flow','t.card','s.live']},
  2:{brief:['a.w2'],book:['s.feuds','t.stam']},
  3:{brief:['a.w3'],book:['a.sign']},
  4:{brief:['a.w4','t.ppv'],book:['a.rumble','s.live']}};
