@@ -1,17 +1,28 @@
-/* Tony Khan Simulator — a glimpse at what each kind of promo is good for, on its tile in the Promo type tab (v865).
-   General on purpose: a few words each, no numbers, and nothing worked out for the pair picked. Words only: the bars (pips)
-   elsewhere rate what you've booked, so they'd read wrong here. A line starting with * is what that kind of promo does best (gold).
-   Some / Big / Most heat follow the order the game really stirs it up in (plainPromo: QP_BEATS, QP_HX); keep them matching
-   when you change how much heat a kind of promo builds. solo / duo replace a tile's list when one or two wrestlers are picked. */
+/* Tony Khan Simulator — a glimpse at what each kind of promo is good for, on its tile in the Promo type tab (v866).
+   General on purpose: no numbers, and nothing worked out for the pair picked. Heat is one to three flames, always the first
+   line, so tiles compare at a glance; under it, a flat icon and a word for anything else that kind of promo does. Icons are drawn here (no emojis, and no bars: those rate what you've booked).
+   The flames follow the order the game really stirs heat up in (plainPromo: QP_BEATS, QP_HX); keep them matching when you
+   change how much heat a kind of promo builds. solo / duo replace a tile's list when one or two wrestlers are picked. */
 'use strict';
 (function(){
-const FX={callout:['Some heat'],battle:['Big heat'],openc:['*Sets up a match','Some heat'],attack:['*Most heat'],
- interview:{solo:['*Best for morale','*Grows mic skill'],duo:['*Best for morale','*Grows mic skill','Big heat']},
- contract:['*Builds PPV hype','Big heat'],
- rally:{solo:['*Lifts faction morale'],duo:['*Builds chemistry']},
- champ:{solo:['*Builds title prestige'],duo:['*Builds title prestige','Some heat']},
- turn:{solo:['*Switches sides'],duo:['*Switches sides','Big heat']},
- vignette:{solo:['*Builds popularity'],duo:['*Builds popularity','Builds chemistry']}};
-window.promoChips=function(type,b){const f=FX[type];if(!f)return '';const l=Array.isArray(f)?f:b?f.duo:f.solo;
- return `<span class="txfx">${l.map(t=>t[0]==='*'?`<b class="top">${t.slice(1)}</b>`:`<b>${t}</b>`).join('')}</span>`};
+const P={
+ flame:'<path d="M12.6 1.5c.6 3.6-1.2 5.300-3 7.300C7.900 10.700 5.500 12.800 5.500 16.200 5.500 20 8.400 22.500 12 22.500s6.500-2.500 6.500-6.300c0-2.900-1.400-5-2.700-6.700-.2 1.500-.8 2.600-1.900 3.300.5-4.200-.1-8.400-1.300-11.300z"/>',
+ ticket:'<path d="M2 6h20v4a2 2 0 0 0 0 4v4H2v-4a2 2 0 0 0 0-4zm12.200 2v2h1.800V8zm0 3v2h1.800v-2zm0 3v2h1.800v-2z" fill-rule="evenodd"/>',
+ smile:'<path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM7.200 8.200h2.600v3H7.200zm7 0h2.600v3h-2.600zM6.500 13.500h11a5.500 5.200 0 0 1-11 0z"/>',
+ mic:'<path d="M12 1.500a4 4 0 0 0-4 4v6a4 4 0 0 0 8 0v-6a4 4 0 0 0-4-4zM4.500 10.500h2.200v1a5.300 5.300 0 0 0 10.600 0v-1h2.200v1a7.500 7.500 0 0 1-6.400 7.400v1.600H17v2H7v-2h3.900v-1.600a7.500 7.500 0 0 1-6.400-7.400z"/>',
+ link:'<path fill-rule="evenodd" d="M8.500 5.500a6.500 6.500 0 1 0 3.500 12 6.500 6.500 0 1 0 0-11 6.500 6.500 0 0 0-3.500-1zm0 2.300a4.200 4.200 0 0 1 1.700.4 6.500 6.500 0 0 0 0 7.600 4.200 4.200 0 1 1-1.700-8zm7 0a4.200 4.200 0 1 1-1.700 8 6.500 6.500 0 0 0 0-7.600 4.200 4.200 0 0 1 1.700-.4z"/>',
+ crown:'<path d="M2 6l5 4.500L12 3l5 7.500L22 6l-2 11H4zM4 18.800h16V21H4z"/>',
+ swap:'<path d="M15 2.500l6.500 5-6.500 5V9H3V6h12zM9 11.500V15h12v3H9v3.500l-6.500-5z"/>',
+ crowd:'<path d="M12 4a3.600 3.600 0 1 1 0 7.200A3.600 3.600 0 0 1 12 4zM5 7.500a2.600 2.600 0 1 1 0 5.200 2.600 2.600 0 0 1 0-5.200zm14 0a2.600 2.600 0 1 1 0 5.200 2.600 2.600 0 0 1 0-5.200zM6.800 20c0-4.400 2-7.300 5.200-7.300s5.200 2.900 5.200 7.300zM.8 20c0-3.600 1.400-6 4-6 .7 0 1.300.2 1.800.5-1 1.500-1.500 3.400-1.500 5.500zm18.100 0c0-2.100-.5-4-1.500-5.500.5-.3 1.100-.5 1.800-.5 2.600 0 4 2.400 4 6z"/>',
+ cal:'<path fill-rule="evenodd" d="M6 1.500h2.500V4h7V1.500H18V4h4v18H2V4h4zM4.300 9.500v10.200h15.400V9.500zM7 12h4v4H7z"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
+const MOR=['smile','Morale'],MIC=['mic','Mic skill'],CH=['link','Chemistry'],PR=['crown','Prestige'],TU=['swap','Switches sides'],POP=['crowd','Popularity'];
+/* [flames, ...what else it does] */
+const FX={callout:[1],battle:[2],openc:[1,['cal','Sets up a match']],attack:[3],
+ interview:{solo:[0,MOR,MIC],duo:[2,MOR,MIC]},contract:[2,['ticket','PPV hype']],
+ rally:{solo:[0,['smile','Faction morale']],duo:[0,CH]},champ:{solo:[0,PR],duo:[1,PR]},
+ turn:{solo:[0,TU],duo:[2,TU]},vignette:{solo:[0,POP],duo:[0,POP,CH]}};
+const HW=['','Some heat','Big heat','The most heat'];
+window.promoChips=function(type,b){const f=FX[type];if(!f)return '';const [h,...l]=Array.isArray(f)?f:b?f.duo:f.solo;
+ return `<span class="txfx">${h?`<b class="fxh" aria-label="${HW[h]}"><span>${svg('flame').repeat(h)}</span>Heat</b>`:''}${l.map(([i,t])=>`<b>${svg(i)}${t}</b>`).join('')}</span>`};
 })();
