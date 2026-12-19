@@ -32,5 +32,5 @@ const TW=['','A little','More','A lot'];
 window.titleChips=function(T){if(!T||typeof presTier!=='function')return '';const t=presTier(T),n=t==='Legendary'?3:t==='Prestigious'?2:1;
  const up=l=>`<b class="fxu" role="img" aria-label="${TW[n]} ${l.toLowerCase()}">${l}<span>${svg('up').repeat(n)}</span></b>`;
  const f=typeof TITLE_FAT!=='undefined'?Math.round((TITLE_FAT-1)*100):0;
- return `<span class="txfx">${up('Match quality')}${up('Casual fans')}${f?`<b>${svg('bolt')}+${f}% stamina: they leave it all in the ring</b>`:''}</span>`};
+ return `<span class="txfx">${up('Match quality')}${up('Casual fans')}${f?`<b>${svg('bolt')}+${f}% stamina</b><i class="fxs">They leave it all in the ring</i>`:''}</span>`};
 })();

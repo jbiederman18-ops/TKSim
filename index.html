@@ -40,7 +40,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v879';
+const APP_VERSION='v880';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -1509,7 +1509,7 @@ const staWord=v=>v>=100-FAT_OK?'Fresh':v>=100-FAT_RISK?'Tired':'Exhausted';
 /* v128: in a match with 3+ people the top star can take a breather while everyone else works */
 function restsStar(w,m){const f=(m.sides||[]).flat().filter(id=>id&&S.w[id]);if(f.length<3||m.type==='gauntlet'||m.type==='rumble'||!f.includes(w.id))return false;return f.slice().sort((a,b)=>S.w[b].pop-S.w[a].pop)[0]===w.id}
 /* a title match is fought harder: everyone in it spends TITLE_FAT× the stamina (the cost of putting a belt on the line, shown on the Title tab) */
-let TITLE_FAT=1.2;
+let TITLE_FAT=1.15;  /* let, so a sweep can try others; 15% measured as the smallest cost that changes booking (v880) */
 function fatGain(w,m,ppv){return Math.round(((FAT_MT[m.type]||14)+((STIPS[stipKey(m)]||{}).f||0)+(ppv?FAT_PPV:0))*(m.title?TITLE_FAT:1)*(hasT(w,'work')?.6:1)*durFat(w)*(restsStar(w,m)?.7:1))}
 /* double duty: a wrestler can work up to DD_MAX matches on one show; every match after the first drains DD_FAT× the stamina.
    Forbidden Door dream matches stay one-and-done. */
