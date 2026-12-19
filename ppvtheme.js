@@ -1,7 +1,7 @@
 /* v506: PPV reveals. Each pay-per-view's reveal gets its own stage, styled after the real show's look: Royal Rumble's
    entrant numbers, Revolution's neon hexagon and grid, WrestleMania's marquee, Double or Nothing's felt, neon and hanging
    casino chip, Money in the Bank's ladders and briefcase, All In's stadium lights, SummerSlam's sunset, All Out's
-   Chicago stripes and stars, Full Gear's desert sunset and gold-rimmed gear, Survivor Series' WarGames cage.
+   Chicago stripes and stars, Full Gear's desert sunset and gold-rimmed gear.
    Only the stage changes: the fonts, plates, chart lines and straight edges stay the game's own. Picked by the show's
    name (o.title), so a PPV that isn't listed keeps the standard reveal. Static; nothing here animates. */
 (function(){
@@ -124,14 +124,6 @@ gear:{name:'Full Gear',wk:36,css:`
 .px-gear .livebug b{background:#ffd84a;color:#1a120b}
 .px-gear .qhcap span,.px-gear .twrd b{color:#f2d79a}
 .px-gear .winban.w{background:linear-gradient(180deg,#fff3b0,#ffd84a 50%,#c08a22);color:#1a120b}`,deco:`<div class="mesa"></div><div class="dust"></div><i class="cog" style="left:-46px;top:58px;--d:120px;--c:#7a4422;opacity:0.85"></i><i class="cog" style="left:338px;top:96px;--d:80px;--c:#6a3a1c;opacity:0.75"></i><i class="cog big" style="left:110px;top:-8px;--d:170px;--c:#2c2a2b;opacity:1"></i>`},
-survivor:{name:'Survivor Series',wk:40,css:`
-.px-survivor .sheet{background:linear-gradient(180deg,#16181b 0,#0c0d0f 420px,#0a0a0b)}
-.px-survivor .pxd{height:360px;background:repeating-linear-gradient(90deg,transparent 0 17px,rgba(205,210,218,.16) 17px 19px),repeating-linear-gradient(45deg,transparent 0 9px,rgba(205,210,218,.07) 9px 10px),repeating-linear-gradient(-45deg,transparent 0 9px,rgba(205,210,218,.07) 9px 10px);-webkit-mask:linear-gradient(180deg,#000 30%,transparent);mask:linear-gradient(180deg,#000 30%,transparent)}
-.px-survivor .pxd::after{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(180deg,#c9ced6,#6b7079)}
-.px-survivor .sr-title{background:linear-gradient(180deg,#ffffff,#aeb4bd 52%,#eef0f3 53%,#8b9099);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #000)}
-.px-survivor .pxtag{color:#c9ced6}
-.px-survivor .livebug b{background:#c9ced6;color:#111}
-.px-survivor .winban.w{background:linear-gradient(180deg,#fff,#aeb4bd);color:#111}`,deco:''},
 /* All Stars (AS_PPV_NAMES, yearcal.js): the same PPVs, shows from across wrestling history. as:1 entries are only picked in an
    All Stars game; Money in the Bank and All In keep their own stages there. */
 asrumble:{name:'Royal Rumble',as:1,wk:4,css:`

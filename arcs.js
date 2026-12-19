@@ -357,13 +357,6 @@ const ARCS={
   step:(s,a)=>s.ids.includes(a.a)&&s.ids.includes(a.b),pay:(s,a)=>s.title===a.t2&&sSingles(s)&&sWon(s,a.b)&&sVs(s,a.a,a.b)&&s.fin==='clean'&&!!S.titles[a.t2]?.holders.includes(a.a),
   plan:(a,st)=>st==='build'?[{kind:'match',type:'tag',side:[a.a,a.b],n:2}]:[{kind:'match',type:'singles',vs:[a.b,a.a],title:a.t2,win:0}],
   win:(a,w,q)=>{const B=aW(a.b);if(B){popx(B,q==='great'?8:5);mor(B,10)}return {}}},
- invasion:{lane:'star',i:'🚪',n:'Invasion',need:3,gets:'A big payoff, popularity and casual fans',
-  d:'Lead the charge in crossover season, then win on the crossover show.',build:'A win or a callout promo (at least 2 wins)',payoff:'A win on the crossover PPV',
-  pick:A=>S.season>=2&&(typeof fdSeason!=='function'||fdSeason())?{}:null,
-  step:(s,a)=>{if(sWon(s,a.a)){a.wins=(a.wins||0)+1;return true}return s.kind==='promo'&&s.a===a.a},ok:a=>(a.wins||0)>=2,
-  pay:(s,a)=>s.ppv&&!!(curShow()&&curShow().fd)&&sWon(s,a.a),
-  plan:(a,st)=>[{kind:'match',type:'singles',side:[a.a],n:1,win:0,ppv:st==='pay'?1:0}],
-  win:(a,w,q)=>({pop:q==='great'?2:1,fans:1.5,cas:1})},
 
  /* ---- v429: arcs from Josh's storylines ---- */
  copycat:{lane:'trait',i:'🪞',n:'Copycat',need:3,gets:'Popularity if it works (a great payoff also takes some of {B}\'s popularity and crowd)',
@@ -692,10 +685,7 @@ Object.assign(ARC_STORY,{
  lastchase:[{id:'hangup',head:'Ready to hang it up after a long career, {A} has one last thing to do: squash that stupid little fucker holding the world title, then retire in peace',
   choice:[{k:'champ',n:'👑 Retire as champion',d:'{A:They} wins the title tonight, then walks away on top.',win:'a'},{k:'fall',n:'🙇 Go out on {A:their} back',d:'{A:They} loses tonight, then retires.',win:'b'}],
   after:(a,s,n)=>{const A=aW(a.a);if(!A||A.retd)return;arcRetire(A,n,a.choice==='champ'?`${A.name} retires as champion. A legend walks away on top.`:`${A.name} gave it everything, and retires.`)},txt:{}}],
- passtitle:[{id:'worthy',head:'Holder of more world titles than {A:they} can count, {A} can\'t find peace until {B} finally gives {A:them} a fight worth having',txt:{}}],
- invasion:[{id:'brigade',head:'{A} leads a tribal brigade to destroy everything the other show holds dear and become the one true wrestling show',
-  choice:[{k:'knife',n:'🔪 Stick the knife in',d:'Fans walk over from the other show.',fx:(a,s,n)=>{const x=20000;if(S.fans.ai!=null){const t=Math.min(x,Math.max(0,S.fans.ai-50000));fbStory(()=>{S.fans.ai-=t;S.fans.p+=t});n.push(`🔪 ${aW(a.a).name} sticks the knife in: ${fmtFans(t)} fans walk over from ${S.rival||'the other show'}.`)}else{const t=x/2;fbStory(()=>{S.fans.p+=t});n.push(`🔪 ${aW(a.a).name} sticks the knife in: ${fmtFans(t)} fans walk over from the other show.`)}}},
-   {k:'peace',n:'🤝 Find common ground',d:'The power of friendship. Your locker room is happier for it.',fx:(a,s,n)=>{ownList('p').forEach(w=>mor(w,4));fbStory(()=>{S.fans.p+=8000});n.push(`🤝 ${aW(a.a).name} finds common ground with the other show. The locker room loves it (+8K fans).`)}}],txt:{}}]});
+ passtitle:[{id:'worthy',head:'Holder of more world titles than {A:they} can count, {A} can\'t find peace until {B} finally gives {A:them} a fight worth having',txt:{}}],});
 (ARC_STORY.shoot=ARC_STORY.shoot||[]).push({id:'fourth',head:'With {A:their} contract running out and nothing left to lose, {A} buries the promotion, the booker, and you, the disgusting pig playing vibecoded wrestling simulators on your phone instead of spending quality time with the people who matter in your life',need:A=>(A.con!=null?A.con:99)<=10,
  after:(a,s,n)=>{if(a.bomb)return;const A=aW(a.a);const t=Object.values(S.titles||{}).find(t=>t.kind==='singles'&&t.g===A.g&&t.holders.length&&!t.holders.includes(A.id));if(t&&typeof tpContender==='function'){tpContender(t.id,A.id,null,n);n.push(`🎙️ It got enormously over: ${A.name} is now the number one contender for the ${t.n} title.`)}},txt:{}});
 /* ---- v435: roads that follow the story. A storyline whose arc's stops don't tell its story gets its own stops (and payoff);
@@ -899,7 +889,7 @@ const arcRunningK=k=>!ARC_MANY[k]&&arcList().concat(arcHeld()).some(a=>a.k===k&&
 /* story size: small arcs early and right after the big shows, big ones on the road to the season's climaxes */
 const ARC_SIZE={heelturn:'s',faceturn:'s',voice:'s',mentor:'s',team:'s',under:'s',trial:'s',school:'s',ironman:'s',comeback:'s',reunion:'s',hometown:'s',redemption:'s',
  gauntlet:'m',finishstory:'m',betrayal:'m',breakup:'m',stakes:'m',cult:'m',cross:'m',proveit:'m',tap:'m',streak:'m',techshow:'m',shoot:'m',faction:'m',join:'m',rebrand:'m',transform:'m',flyer:'m',hardcore:'m',fightchamp:'m',torch:'m',
- groundswell:'m',breakfree:'m',number:'m',haircut:'m',faith:'m',goodwill:'m',wedding:'b',sellout:'b',absolute:'b',earnfight:'m',factionwar:'b',retire:'b',copycat:'b',dream:'b',farewell:'b',lastchase:'b',passtitle:'b',invasion:'b',
+ groundswell:'m',breakfree:'m',number:'m',haircut:'m',faith:'m',goodwill:'m',wedding:'b',sellout:'b',absolute:'b',earnfight:'m',factionwar:'b',retire:'b',copycat:'b',dream:'b',farewell:'b',lastchase:'b',passtitle:'b',
  townhero:'m',oil:'s',peace:'s',twitch:'m',demo:'m',mouse:'m',likeness:'m',pain:'m',deed:'m',fan:'m',war:'b',gout:'b'};
 /* the crowd an arc leans toward: three times as likely for a wrestler of that crowd */
 const ARC_LEAN={techshow:'tech',tap:'tech',school:'tech',hardcore:'blood',transform:'blood',flyer:'flip',shoot:'chaos',cult:'chaos',copycat:'chaos',rebrand:'chaos',hometown:'cas',dream:'cas',under:'cas',number:'flip',haircut:'chaos',wedding:'chaos',goodwill:'cas',
@@ -1093,19 +1083,18 @@ function arcUnlockTick(notes){S.arcSeen=S.arcSeen||[];const now=Object.keys(ARC_
  if(nw.length&&S.arcSeen.length+Object.keys(ARC_GATE).length>0&&S.arcSeenInit){const t=`📖 Bigger stories open up: ${nw.map(k=>ARCS[k].i+' '+ARCS[k].n).join(', ')} can now be assigned.`;newsP(t);if(notes&&!ON())notes.push(t)}S.arcSeen=now;S.arcSeenInit=1}
 window.arcUnlockTick=arcUnlockTick;
 /* v498: a payoff that only works on a PPV gets a deadline that lands on one, so the window can't close between PPVs.
-   Runs on start, on load (rescues runs already in a save) and before the deadline check. The crossover payoff waits
-   for this season's crossover PPV and never carries into another year. */
+   Runs on start, on load (rescues runs already in a save) and before the deadline check. */
 const aNeedsPPV=D=>{const t=String(D&&D.payoff||'');return /PPV/.test(t)&&!/main event/i.test(t)};
 /* v648: when a payoff can really air. arcPayWk: the earliest week (absolute) it can — the stops left at one a week, never
-   before the arc's fifth week, and on a PPV (the crossover PPV for a crossover) when the payoff needs one. arcPayableNow:
+   before the arc's fifth week, and on a PPV when the payoff needs one. arcPayableNow:
    tonight can be it. Nothing asks for a payoff (Book it, the checklist, the network) before then. */
 const aSWk=e=>S.week+e-AW();
 const aPPVAt=e=>{const w=aSWk(e);return PPVS[((w-1)%SEASON+SEASON)%SEASON+1]||''};
 function arcPayWk(a){const D=aD(a);let w=a.stage==='pay'?Math.max(a.payFrom||0,AW()):AW()+Math.max(1,(a.need||0)-(a.have||0));
- if(!aNeedsPPV(D))return w;if(/crossover/i.test(D.payoff))return aSWk(w)<FD_WEEK?w+FD_WEEK-aSWk(w):w;
+ if(!aNeedsPPV(D))return w;
  for(let e=w;e<w+SEASON;e++)if(aPPVAt(e))return e;return w}
 function arcPayableNow(a){if(!a||a.stage!=='pay'||a.done||AW()<(a.payFrom||0))return false;const D=aD(a);if(!aNeedsPPV(D))return true;
- const sh=typeof curShow==='function'?curShow():null;if(!sh||!sh.ppv)return false;return !/crossover/i.test(D.payoff)||S.week===FD_WEEK}
+ const sh=typeof curShow==='function'?curShow():null;return !!(sh&&sh.ppv)}
 /* "The payoff opens in week 14." / "The payoff is at Full Gear, week 36." / "The payoff is next week." */
 function aPayWhen(a){const e=arcPayWk(a);const pv=aNeedsPPV(aD(a))?aPPVAt(e):'';const wk=aSWk(e);
  if(e<=AW())return pv?`The payoff is tonight at ${pv}.`:'The payoff is tonight.';
@@ -1122,7 +1111,6 @@ function arcPayBy(b,dueWk){if(!S||!Array.isArray(S.arcs))return false;const due=
  return ownList(b).some(w=>!w.inj&&!arcCanStart(w.id)&&arcHand(w.id).some(o=>{const D=ARCS[o.k];return !!D&&fits(Object.assign({},o,{need:D.need||(D.stops||[]).length,have:0,stage:'build'}))}))}
 Object.assign(window,{arcPayWk,arcPayableNow,arcPayBy,aPayWhen});
 function aPPVEnd(D,end,st){st=st||S;if(!aNeedsPPV(D))return end;const wkOf=e=>st.week+e-(awBase(st)+st.week);
- if(/crossover/i.test(D.payoff))return wkOf(end)<FD_WEEK?end+FD_WEEK-wkOf(end):end;
  for(let e=end;e<end+SEASON;e++)if(PPVS[((wkOf(e)-1)%SEASON+SEASON)%SEASON+1])return e;return end}
 function arcCanStart(id){const A=aW(id);if(!A||A.own!=='p'||A.retd)return 'Not on your roster';if(S.phase!=='season')return 'Arcs start once the season is under way';if(arcOf(id))return `${A.name} is already in an arc`;if(arcHeldOf(id))return `${A.name}'s arc is on hold`;
  const run=arcList().filter(a=>aMine(a.a)).length;if(run>=ARC_SLOTS)return `You have ${ARC_SLOTS} arcs running. Finish one first`;

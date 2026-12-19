@@ -1,17 +1,17 @@
 /* Tony Khan Simulator — the season calendar (v182).
    Where you are in the year and what's coming: a strip of all the weeks on the Home screen (PPVs in gold, TV specials
    marked, this week outlined), and a full calendar from the Home strip or the WK counter in the header — every PPV with
-   what's special about it, TV specials, tournament rounds, crossover season, promised matches and your contracts
+   what's special about it, TV specials, tournament rounds, promised matches and your contracts
    running out. Loaded before the main script; everything here only runs once a game is going. */
 'use strict';
-const CAL_WWE=new Set(['Royal Rumble','WrestleMania','Money in the Bank','SummerSlam','Survivor Series']);
+const CAL_WWE=new Set(['Royal Rumble','WrestleMania','Money in the Bank','SummerSlam']);
 /* what's special about each PPV, by week */
 function calPPVNote(w){const n=[];
  if(w===RR_WEEK)n.push("An intergender Royal Rumble — the winner earns a world title shot in their division at "+(PPVS[WM_WEEK]||'WrestleMania'));
  if(w===WM_WEEK)n.push('Supershow — the Rumble winner gets their title shot');
  if(w===MITB_WEEK)n.push("Men's and women's ladder matches for the briefcase");
  if(w===ALLIN_WEEK)n.push('Supershow — the Owen Hart Cup winners get their title shots');
- if(w===FD_WEEK)n.push('Crossover dream matches between the brands · the year ends here');
+ if(w===SEASON)n.push('The year ends here');
  return n}
 /* everything else that happens in a week */
 function calWeekNotes(w){const n=[];
@@ -19,7 +19,6 @@ function calWeekNotes(w){const n=[];
   if(D.rr&&D.rr.includes(w))n.push(`${D.i} ${D.n} block matches`);
   if(D.semi===w)n.push(`${D.i} ${D.n} semi-finals`);
   if(D.final===w)n.push(`${D.i} ${D.n} final`)}
- if(!PPVS[w]&&w<FD_WEEK){let fd=true;for(let k=w;k<FD_WEEK;k++)if(PPVS[k]){fd=false;break}if(fd)n.push('⚔️ Crossover season — rival stars can invade')}
  if(typeof BNG_WEEK!=='undefined'&&w===BNG_WEEK)n.push('🩸 Blood & Guts — two rings, one double cage, once a year (trios or 8-man, one per card)');
  (S.promises||[]).filter(pr=>pr.week===w&&S.w[pr.a]&&S.w[pr.b]).forEach(pr=>n.push(`${pr.kind==='contract'?'📜':pr.kind==='shot'?'🎟️':'🎯'} ${S.w[pr.a].name} vs ${S.w[pr.b].name}`));
  return n}

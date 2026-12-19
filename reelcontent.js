@@ -344,12 +344,6 @@ const ARC_REEL={
   f:['{B} has won it clean. Everyone looks to {A} before the belt is handed over.',
    ['Hand {B} the belt','{A} picks up the belt and puts it in {B}’s hands. The referee steps back.','{A} picks up the belt and gives it to {B}. {B} isn’t sure what to say.'],
    ['Leave {B} alone with the gold','{A} looks at the belt once, then steps through the ropes and leaves {B} in the ring.','{A} steps through the ropes. {B} looks back.']]},
- invasion:{
-  t:'Tonight is the crossover show itself, and {A} has to win.',
-  h:['Both shows’ fans can hear each other across the building.',
-   ['Answer the other show’s chant','The fans backing the other show get loud. {A} answers them in the ring, at full speed.','The other show’s fans get loud. {A} answers, a step slow.'],
-   ['Turn their chant against them','{A} answers the rival chant with a move straight from their own star’s playbook. The other side falls quiet.','{A} answers the chant with a stolen move. The other side gets louder.']],
-  f:['{A} has won for the home show. The other side is waiting to see what happens next.']},
  copycat:{
   t:'Tonight the copy faces the original.',
   h:['They both go for the same move. The crowd looks from one to the other.',
@@ -667,8 +661,6 @@ const ARC_REEL_END={
   war:'The bell settles the match. Neither flag goes down. {A} and {B} go straight back after each other, and people from both sides have to pull them apart.'},
  lastchase:{champ:'{A} holds up the title and asks for the mic. “I came back for one last shot. I’m retiring as champion.”',
   fall:'{A} asks for the mic. “That was my last shot. It was my last match, too.” The audience stays up while {A} takes the long walk out.'},
- invasion:{knife:'{A} gives the signal after the bell. The brigade jumps the opposing side. {A} tells the camera they came to win over the rival show’s fans, and they’re willing to take the whole show apart to do it.',
-  peace:'{A} goes to the other corner and holds out a hand. {O} takes it. {A} tells the crowd both shows gave them a match worth coming back for.'}
 };
 
 /* One entry per storyline. r is the recap that opens the reel: it names what this run has been building, in the order it
@@ -829,7 +821,6 @@ const ARC_REEL_STORY={
    ['Let the new voice out first','“You spent weeks asking what was in here. I was waiting for you to come close enough to hear.”','“You spent weeks asking what was in here.” The box muffles it.']]},
  'lastchase/hangup':{r:'Ready to hang it up after a long career, {A} has one last thing to do: squash that stupid little fucker holding the world title, then retire in peace.'},
  'passtitle/worthy':{r:'Holder of more world titles than {A:they} can count, {A} couldn’t find peace until someone gave {A:them} a real fight. {A} spent weeks building {B} into that someone.'},
- 'invasion/brigade':{r:'{A} has been leading a tribal brigade to destroy everything the other show holds dear and become the one true wrestling show.'},
  'copycat/copy':{r:'{A} started dressing exactly like {B}: the gear, the catchphrases, the moves, everything.'},
  'transform/bulk':{r:'{A} spent a full month of television bulking up in backstage promos.',t:'Tonight {A} walks out on PPV looking like a different animal.'},
  'factionwar/holy':{r:'A holy war broke out between {F} and {F2}, fought through weeks of rallies and trios matches.'},

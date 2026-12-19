@@ -27,7 +27,7 @@ window.ARCSWEEP = async function (opt) {
   const roster = () => ownList('p').filter(w => !w.inj && !w.retd);
   const copyA = a => { const o = Object.assign({}, a); for (const k in o) if (Array.isArray(o[k])) o[k] = o[k].slice(); return o };
   const PTK = Object.keys(PT).filter(k => !PT[k].opp); const FK = Object.keys(FINS); const RK = Object.keys(RUNIN);
-  const ppvWeeks = Object.keys(PPVS).map(Number).filter(w => w !== RR_WEEK && w !== MITB_WEEK && w !== FD_WEEK).sort((a, b) => a - b);
+  const ppvWeeks = Object.keys(PPVS).map(Number).filter(w => w !== RR_WEEK && w !== MITB_WEEK).sort((a, b) => a - b);
   const tvAfter = w => { while (PPVS[w]) w++; return Math.min(w, SEASON) };
   const W = id => S.w[id];
 

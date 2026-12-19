@@ -21,7 +21,7 @@ const MC_TV_KEY={dynamite:'dynamite',collision:'collision',rampage:'rampage','ri
 const MC_PX={rumble:['#081428','#10294a','#8fb8ff','#ff5a4e'],revolution:['#120626','#2c0c55','#ea6bff','#38d6ff'],mania:['#0d0a22','#26164a','#ffd36b','#9b7bff'],
  don:['#04170f','#0b3322','#56e6a0','#ff4fc0'],mitb:['#06150c','#103020','#5ed68a','#e9c45c'],allin:['#070b22','#141d4e','#7d97ff','#ffffff'],
  slam:['#1e0a18','#4a1426','#ffa040','#ff5a86'],allout:['#08121b','#14273a','#ff3b30','#7cc8ff'],gear:['#160d06','#3a2410','#eeb050','#d0582c'],
- survivor:['#0c0e11','#22262c','#d4dbe4','#e2332b'],asrumble:['#081430','#14306a','#7aa4ff','#ffd34a'],asbrawl:['#0d0e11','#262a31','#c9ced8','#e2332b'],
+ asrumble:['#081430','#14306a','#7aa4ff','#ffd34a'],asbrawl:['#0d0e11','#262a31','#c9ced8','#e2332b'],
  asmania:['#080c26','#16245e','#5d84ff','#ff4545'],asslammy:['#160506','#3a0b0f','#ff3b3b','#f2f2f2'],asheat:['#1a0703','#45160a','#ff7a30','#ffd23a'],
  asbash:['#04141c','#0c3446','#45d6ff','#ffd23a'],ashavoc:['#12081a','#2c1042','#ff8a24','#a95cff'],asstarr:['#0a0b1e','#1d2150','#f4d672','#6f7cff']};
 /* any other show name gets one of these, always the same one for that name */

@@ -2,8 +2,8 @@
    A save's calendar is data, S.cal: how many weeks the year runs (len), which PPV airs on which week (ppv: week → key),
    the TV specials (sp: week → name), Blood & Guts' week (bng) and the week of each tournament's final (tour).
    Every calendar name the game reads is a global getter on it, worked out once per calendar and look:
-     SEASON (the year's length), PPVS (week → name), SPECIALS, RR_WEEK, WM_WEEK, MITB_WEEK, ALLIN_WEEK, BNG_WEEK and
-     FD_WEEK (the crossover PPV's week), plus calTour(k) for TOURS (season.js).
+     SEASON (the year's length), PPVS (week → name), SPECIALS, RR_WEEK, WM_WEEK, MITB_WEEK, ALLIN_WEEK, BNG_WEEK,
+     plus calTour(k) for TOURS (season.js).
    So a loaded save, a league update or a new year changes the calendar everywhere at once. A PPV that isn't on the year's
    calendar has no week (its *_WEEK is undefined, so `S.week===X_WEEK` is never true).
    calYear(st) builds a year's calendar: a new game and every new year (nextSeason) store one in S.cal. A save without
@@ -13,16 +13,16 @@
 'use strict';
 (function(){
 const PPV_NAMES={rumble:'Royal Rumble',revolution:'Revolution',mania:'WrestleMania',don:'Double or Nothing',mitb:'Money in the Bank',
- allin:'All In',slam:'SummerSlam',allout:'All Out',gear:'Full Gear',survivor:'Survivor Series'};
+ allin:'All In',slam:'SummerSlam',allout:'All Out',gear:'Full Gear',worlds:'Worlds End'};
 /* All Stars: the same PPVs, named for shows from across wrestling history */
 const AS_PPV_NAMES={rumble:'Royal Rumble',revolution:'SuperBrawl',mania:'WrestleMania',don:'Slammiversary',mitb:'Money in the Bank',
- allin:'All In',slam:'Heat Wave',allout:'Bash at the Beach',gear:'Halloween Havoc',survivor:'Starrcade'};
+ allin:'All In',slam:'Heat Wave',allout:'Bash at the Beach',gear:'Halloween Havoc',worlds:'Starrcade'};
 const CAL_CLASSIC=Object.freeze({len:40,
- ppv:Object.freeze({4:'rumble',8:'revolution',12:'mania',16:'don',20:'mitb',24:'allin',28:'slam',32:'allout',36:'gear',40:'survivor'}),
+ ppv:Object.freeze({4:'rumble',8:'revolution',12:'mania',16:'don',20:'mitb',24:'allin',28:'slam',32:'allout',36:'gear',40:'worlds'}),
  sp:Object.freeze({2:'Grand Slam',6:'Spring BreakThru',14:'Summer Blockbuster',18:'Beach Break',22:'Blood & Guts',34:'Fright Night',38:'Winter Is Coming'}),
  bng:22,tour:Object.freeze({ohc:16,ohcw:16,c2:36})});
 /* the PPV keys and what each one is for */
-const CAL_WK={RR_WEEK:'rumble',WM_WEEK:'mania',MITB_WEEK:'mitb',ALLIN_WEEK:'allin',FD_WEEK:'survivor'};
+const CAL_WK={RR_WEEK:'rumble',WM_WEEK:'mania',MITB_WEEK:'mitb',ALLIN_WEEK:'allin'};
 
 function calYear(st){const c=CAL_CLASSIC;return {len:c.len,ppv:Object.assign({},c.ppv),sp:Object.assign({},c.sp),bng:c.bng,tour:Object.assign({},c.tour)}}
 

@@ -14,7 +14,7 @@ module.exports = async ({ P, st, log, sleep, stats }) => {
       if (m.querySelector('.res-hd,#srv')) return false; /* leave the reveal and the results for the test */
       const any = m.querySelector('[onclick*="attnGoAnyway"]'); if (any) { any.click(); return true } /* the go-live checklist: go anyway */
       const c = [...m.querySelectorAll('.choice:not([disabled])')]; if (c.length) { c[0].click(); return true }
-      const bt = [...m.querySelectorAll('button:not([disabled])')].filter(b => b.offsetParent && !/ghost/.test(b.className) && !/showResults/.test(b.getAttribute('onclick') || '')); if (bt.length) { bt[0].click(); return true }
+      const bt = [...m.querySelectorAll('button:not([disabled])')].filter(b => b.offsetParent && !/ghost/.test(b.className) && !/showResults|inboxStepOut/.test(b.getAttribute('onclick') || '')); /* answer the visitor: "Step out" leaves them waiting at the door, and go-live sends you back */ if (bt.length) { bt[0].click(); return true }
       closeModal(); return true }); if (!open) return; await sleep(300) } };
   const gmName = {}; for (const k of names) gmName[k] = await P[k].evaluate(() => S.gm);
   // each GM wears a different show look, so the reveal's posters show whether every screen paints each show in its own GM's look

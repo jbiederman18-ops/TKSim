@@ -3,7 +3,7 @@ module.exports = async ({ P, st, log, sleep, pages, stats }) => {
   const { A, B, C } = P;
   const settle = async pg => { for (let i = 0; i < 30; i++) { const open = await pg.evaluate(() => { const m = document.getElementById('modal'); if (m.classList.contains('hidden')) return false;
       const c = [...m.querySelectorAll('.choice:not([disabled])')]; if (c.length) { c[0].click(); return true }
-      const bt = [...m.querySelectorAll('button:not([disabled])')].filter(b => b.offsetParent && !/ghost/.test(b.className)); if (bt.length) { bt[0].click(); return true }
+      const bt = [...m.querySelectorAll('button:not([disabled])')].filter(b => b.offsetParent && !/ghost/.test(b.className) && !/inboxStepOut/.test(b.getAttribute('onclick') || '')); /* answer the visitor: "Step out" leaves them at the door */ if (bt.length) { bt[0].click(); return true }
       closeModal(); return true }); if (!open) return; await sleep(300) } };
   for (const pg of [A, B, C]) { await settle(pg); await pg.evaluate(() => go('book')); await sleep(500); await settle(pg) }
   await A.evaluate(() => { window.__DIFF = {}; const walk = (a, b, p, out, d) => { if (JSON.stringify(a) === JSON.stringify(b)) return; if (d > 3 || !a || !b || typeof a !== 'object' || typeof b !== 'object') { out.push(p); return } for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) walk(a[k], b[k], p + '.' + k, out, d + 1) };

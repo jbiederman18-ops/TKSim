@@ -213,7 +213,7 @@ function hrScene(it,d,kind,why=LQ?.hrWhy,ppv=LQ?.ppv){
  let finish=side(part('f'));
  if(seg&&['proveit','cross'].includes(a.k)&&HR_CROWD_HEAT[a.g])heat=HR_CROWD_HEAT[a.g];
  const afterBell=seg&&(variant==='postrunin'||['heelturn','betrayal','breakfree'].includes(a.k)&&runIn?.X.id!==a.a);
- const finishBeforeCall=['sellout','invasion','torch','passtitle','groundswell','redemption','townhero','peace','likeness','retire','farewell','haircut'].includes(a.k);
+ const finishBeforeCall=['sellout','torch','passtitle','groundswell','redemption','townhero','peace','likeness','retire','farewell','haircut'].includes(a.k);
  return {a,cast,open,heat,fin:finish,variant,afterBell,finishBeforeCall,
   result:[story.end,a.k==='stakes'&&def.vn==='Loser Leaves Town'?'{L} is gone for eight weeks.':''].filter(Boolean),
   decision:!a.choice&&hrArcDecision(a),father:hrFatherPayoff(a)};

@@ -1,5 +1,5 @@
 /* Tony Khan Simulator — season systems (v80).
-   Tournaments (Continental Classic, Owen Hart Cups), the Casino Gauntlet, Forbidden Door dream matches,
+   Tournaments (Continental Classic, Owen Hart Cups), the Casino Gauntlet,
    network mandates, card suggestions, season scoring and the offseason.
    Loaded before index.html's main script; everything here runs lazily, so it can use the main script's helpers. */
 'use strict';
@@ -127,32 +127,14 @@ function gauntletPrize(b,m,notes){if(m.nc)return;const W=S.w[m.sides[m.winner][0
  if(b==='p'){addPromise({kind:'shot',a:W.id,b:h.id,week:np.w,ppv:np.n,title:t.id,why:'Casino Gauntlet winner'});notes.push(`🎰 ${W.name} wins the Casino Gauntlet and earns a ${t.n} title shot against ${h.name} at ${np.n}!`)}
  else{S.aiShot={a:W.id,title:t.id,week:np.w};if(mine)notes.push(`🎰 ${W.name} wins the Casino Gauntlet and earns a ${t.n} title shot at ${np.n}!`)}}
 
-/* ===================== FORBIDDEN DOOR: crossover dream matches ===================== */
-const otherBrand=b=>b==='p'?'ai':'p';
-/* v239: in an all-compete league each brand's dream matches are against its nominal rival (the next seat round) */
-const xoOther=b=>typeof allIn==='function'&&allIn()?localKey(oppOf(canonKey(b),S.week,nSeats())):otherBrand(b);
-/* v124: grudges from invasions this Forbidden Door season (both wrestlers still healthy and on opposite brands) */
-function xoSeeds(brand,used){const out=[];(S.xoSeed||[]).filter(x=>AW()-x.w<=4).slice().reverse().forEach(x=>{const A=S.w[x.a],B=S.w[x.b];
- if(out.length>=2||!A||!B||A.own!==brand||!B.own||B.own===brand||A.inj||B.inj||used.has(A.id)||out.some(o=>o.a===x.a||o.b===x.b))return;out.push({a:x.a,b:x.b});used.add(x.a)});return out}
-function xoAuto(brand,used,n){const seeded=xoSeeds(brand,used);if(seeded.length>=n)return seeded.slice(0,n);const other=xoOther(brand);const theirs=new Set();((S.card&&S.card[other])||[]).forEach(sl=>{if(!sl.d)return;if(sl.k==='match')sl.d.sides.flat().forEach(id=>theirs.add(id));if(sl.k==='chal'&&sl.d.c)theirs.add(sl.d.c);if(sl.k==='xo'){theirs.add(sl.d.a);theirs.add(sl.d.b)}});
- const mineL=ownList(brand).filter(w=>!w.inj&&!used.has(w.id)).sort((a,b)=>b.pop-a.pop);const opp=ownList(other).filter(w=>!w.inj&&!theirs.has(w.id));const out=[];
- out.push(...seeded);mineL.splice(0,mineL.length,...mineL.filter(w=>!seeded.some(x=>x.a===w.id)));
- for(const A of mineL){if(out.length>=n)break;const c=opp.filter(o=>o.g===A.g&&!out.some(x=>x.b===o.id)).sort((x,y)=>(chemOpp(A,y)*2+y.pop)-(chemOpp(A,x)*2+x.pop))[0];if(c){out.push({a:A.id,b:c.id});used.add(A.id)}}
- return out}
-function openXo(i){if(mpLocked())return;const sl=S.card.p[i];const used=usedIn('p',i);const other='ai';
- openPicker({title:'Your wrestler',cur:sl.d&&sl.d.a,clear:!!sl.d,g:'all',sort:'ovr',pool:()=>ownList('p').filter(w=>!w.inj&&!used.has(w.id)),info:w=>`${fgWord(w)} · Pop ${Math.round(w.pop)}`,back:()=>{closeModal();render()},
-  onPick:a=>{if(!a){S.card.p[i].d=null;save();closeModal();render();return}const A=S.w[a];const taken=new Set(S.card.p.filter((x,j)=>j!==i&&x.k==='xo'&&x.d).map(x=>x.d.b));
-   openPicker({title:`${A.name} vs… (from ${nameOf(other)})`,g:'all',sort:'fit',chem:w=>chemOpp(A,w),pool:()=>ownList(other).filter(w=>!w.inj&&!taken.has(w.id)),info:w=>`<em class="chm ${chemOpp(A,w)>=6?'cg':chemOpp(A,w)>=0?'cn':'cb'}">Chem ${Math.round(chemOpp(A,w))}</em> Pop ${Math.round(w.pop)}`,back:()=>openXo(i),
-    onPick:b=>{if(!b)return openXo(i);S.card.p[i].d={a,b};save();closeModal();render();toast(`⚔️ Dream match signed: ${A.name} vs ${S.w[b].name}.`)}})}})}
-/* air the dream matches: neither GM controls both sides, so the winner is decided in the ring */
-function airXo(order,ctx,vals,extra,out){const segs=[];
- order.forEach(b=>{const other=xoOther(b);(S.card[b]||[]).forEach(sl=>{if(sl.k!=='xo'||!sl.d)return;const A=S.w[sl.d.a];let B=S.w[sl.d.b];if(!A||A.own!==b||A.inj)return;
-  const busy=new Set();((S.card[other])||[]).forEach(x=>{if(x.d&&x.k==='match')x.d.sides.flat().forEach(id=>busy.add(id));if(x.d&&x.k==='chal'&&x.d.c)busy.add(x.d.c)});segs.forEach(s=>s.ids&&s.ids.forEach(id=>busy.add(id)));
-  const notes=[];if(!B||B.own!==other||B.inj||busy.has(B.id)){const was=B;B=ownList(other).filter(w=>!w.inj&&!busy.has(w.id)&&w.g===A.g).sort((x,y)=>y.pop-x.pop)[0];if(!B)return;if(was)notes.push(`🔁 ${was.name} couldn't make it — ${B.name} steps up for ${nameOf(other)} instead.`)}
-  const m={type:'singles',stip:'std',sides:[[A.id],[B.id]],winner:0,title:'',xo:1};const sc=w=>w.ring*.4+w.pop*.4+(w.mom||0)*2+R(0,25);m.winner=sc(B)>sc(A)?1:0;
-  const res=rateMatch(m,ctx);applyMatch(m,res,Object.assign({},ctx,{pos:'mid'}),notes);const W=S.w[m.sides[m.winner][0]];const L=S.w[m.sides[1-m.winner][0]];/* v106: 4K to the winner's brand; a 4★+ dream match pays the losing brand 2K too */extra[W.own]=(extra[W.own]||0)+4000;const share=res.stars>=4+MB_SHIFT&&L&&L.own&&L.own!==W.own;if(share)extra[L.own]=(extra[L.own]||0)+2000;
-  W.pop=clamp(W.pop+2,1,100);vals[b].push(res.stars);segs.push({sd:m.sides.map(x=>x.slice()),wi:m.winner,txt:matchText(m),sub:`${PPVS[FD_WEEK]} dream match · booked by ${nameOf(b)}`,stars:res.stars,notes:[`⚔️ First time ever! ${W.name} wins it for ${nameOf(W.own)} (+4K fans${share?`; a dream match that delivered — ${nameOf(L.own)} gets +2K too`:''}).`].concat(notes),ids:[A.id,B.id]})})});
- if(segs.length)out.blocks.push({brand:'x',label:`⚔️ ${PPVS[FD_WEEK]} dream matches`,segs:segs.map(s=>({txt:s.txt,sub:s.sub,stars:s.stars,notes:s.notes,sd:s.sd,wi:s.wi}))})}
+/* ===================== THE CROSSOVER SHOW IS GONE (v894) =====================
+   The year used to end on a crossover PPV with dream matches against the rival's stars, and rival invasions in the weeks
+   before it. On load (dataUpdate) a save loses its dream-match slots, invasion grudges and Invasion arcs. */
+function crossGone(st){if(!st||!st.w)return;delete st.xoSeed;
+ const cards=[st.card].concat(st.priv?Object.values(st.priv).map(p=>p&&p.card):[]);
+ cards.forEach(c=>{if(c&&typeof c==='object')for(const b in c)if(Array.isArray(c[b]))c[b]=c[b].filter(sl=>!sl||sl.k!=='xo')});
+ const gone=x=>x&&x.k==='invasion';const keep=l=>Array.isArray(l)?l.filter(x=>!gone(x)):l;
+ [st].concat(st.priv?Object.values(st.priv).filter(Boolean):[]).forEach(o=>{if(o.arcs)o.arcs=keep(o.arcs);if(o.arcHeld)o.arcHeld=keep(o.arcHeld)})}
 
 /* ===================== NETWORK MANDATES ===================== */
 /* every PPV cycle the TV network asks each GM for something specific. Deliver for a bonus; miss it and they're disappointed. */
@@ -379,7 +361,7 @@ function rivalAdHtml(mode){const a=rivalAd();if(!a)return '';const nm=esc(curSho
    handle, and so is building and paying off feuds (it counts a feud's current heat, nothing more). Every match it books is a plain singles match with a clean finish and no title on the line.
    Since v352 the game's own match preview (minus stamina and morale) picks the matches. Anything already on the card stays put. */
 function suggestCard(){const sh=curShow();const c=JSON.parse(JSON.stringify(S.card.p));const used=new Set();
- c.forEach(sl=>{if(!sl.d)return;if(sl.k==='match')sl.d.sides.flat().forEach(id=>id&&used.add(id));if(sl.k==='promo'){used.add(sl.d.a);if(sl.d.b)used.add(sl.d.b)}if(sl.k==='chal'&&sl.d.c)used.add(sl.d.c);if(sl.k==='xo')used.add(sl.d.a)});
+ c.forEach(sl=>{if(!sl.d)return;if(sl.k==='match')sl.d.sides.flat().forEach(id=>id&&used.add(id));if(sl.k==='promo'){used.add(sl.d.a);if(sl.d.b)used.add(sl.d.b)}if(sl.k==='chal'&&sl.d.c)used.add(sl.d.c)});
  /* a Rumble or ladder field you haven't filled: Suggest tops it up with the best free entrants */
  c.forEach(sl=>{if(sl.k==='match'&&sl.d&&isSp(sl.d))spTopUp('p',sl.d,used)});
  const W=id=>S.w[id];const ok=id=>{const w=W(id);return !!(w&&w.own==='p'&&!w.inj&&!used.has(id))};
@@ -416,7 +398,7 @@ function suggestCard(){const sh=curShow();const c=JSON.parse(JSON.stringify(S.ca
 /* the old assistant: books like a sharp rival (stips, finishes, run-ins, the title challenge). Kept for the balance
    sweep's "engaged booker" bot, so tuning can check that a hands-on GM clearly beats Suggest the rest. */
 function suggestCardEngaged(){const sh=curShow();const c=JSON.parse(JSON.stringify(S.card.p));const used=new Set();
- c.forEach(sl=>{if(!sl.d)return;if(sl.k==='match')sl.d.sides.flat().forEach(id=>id&&used.add(id));if(sl.k==='promo'){used.add(sl.d.a);if(sl.d.b)used.add(sl.d.b)}if(sl.k==='chal'&&sl.d.c)used.add(sl.d.c);if(sl.k==='xo')used.add(sl.d.a)});
+ c.forEach(sl=>{if(!sl.d)return;if(sl.k==='match')sl.d.sides.flat().forEach(id=>id&&used.add(id));if(sl.k==='promo'){used.add(sl.d.a);if(sl.d.b)used.add(sl.d.b)}if(sl.k==='chal'&&sl.d.c)used.add(sl.d.c)});
  /* a Rumble or ladder field you haven't filled: Suggest tops it up with the best free entrants */
  c.forEach(sl=>{if(sl.k==='match'&&sl.d&&isSp(sl.d))spTopUp('p',sl.d,used)});
  const gen=autoBook('p',sh,[...used],{smart:1});const ms=gen.filter(x=>x.k==='match'&&x.d),ps=gen.filter(x=>x.k==='promo'&&x.d);
@@ -428,8 +410,7 @@ function suggestCardEngaged(){const sh=curShow();const c=JSON.parse(JSON.stringi
   const keep=ms.slice().sort((a,b)=>sc.get(b)-sc.get(a)).slice(0,empty.length).sort((a,b)=>sc.get(a)-sc.get(b));
   const order=keep.length>=3?[keep[keep.length-2]].concat(keep.slice(0,-2),[keep[keep.length-1]]):keep;ms.splice(0,ms.length,...order)}}
  c.forEach(sl=>{if(sl.d)return;if(sl.k==='match'){if(sl.opt)return;const x=ms.shift();if(x)sl.d=x.d}
-  else if(sl.k==='promo'){if(sl.opt&&sh.ppv)return;let x=ps.shift();while(x&&(exP.has(x.d.a)||x.d.b&&exP.has(x.d.b)))x=ps.shift();const p=x?x.d:autoPromo('p',exP);if(p){delete p.res;p.played=false;sl.d=p;exP.add(p.a);if(p.b)exP.add(p.b)}}
-  else if(sl.k==='xo'){const x=xoAuto('p',used,1)[0];if(x)sl.d=x}});
+  else if(sl.k==='promo'){if(sl.opt&&sh.ppv)return;let x=ps.shift();while(x&&(exP.has(x.d.a)||x.d.b&&exP.has(x.d.b)))x=ps.shift();const p=x?x.d:autoPromo('p',exP);if(p){delete p.res;p.played=false;sl.d=p;exP.add(p.a);if(p.b)exP.add(p.b)}}});
  /* put the strongest match last and a strong one first */
  return c}
 function suggestFill(){if(mpLocked())return;if(tourPendingList().length)return openTourPick(tourPendingList()[0]);const before=S.card.p.filter(slotFull).length;S.card.p=suggestCard();const n=S.card.p.filter(slotFull).length-before;save();render();toast(n?`✨ Booked ${n} segment${n>1?'s':''} — the best matches on paper. Promises, title defenses, feuds and requests are up to you.`:'Nothing left to fill.')}
@@ -450,8 +431,6 @@ function seasonMigrate(st){if(!st||!st.w||st.v80)return;st.v80=1;const S0=S;S=st
  if(!st.fans0){st.fans0={};for(const b in st.fans)st.fans0[b]=st.season===1?250000:st.fans[b]}
  if(st.phase==='season'&&!st.mand)mandTick();
  if(st.phase==='over'&&!st.awards){st.awards=seasonAwards();st.offs=offseasonPlan()}
- /* a save sitting on Forbidden Door week was dealt a TV card before it became a PPV: deal the PPV card */
- if(st.phase==='season'&&!ON()&&st.week===FD_WEEK&&st.card&&st.card.p&&!st.card.p.some(sl=>sl.k==='xo')){st.card={p:newCard().p,ai:null}}
  }finally{S=S0}}
 
 /* ===================== AWARDS & THE OFFSEASON ===================== */

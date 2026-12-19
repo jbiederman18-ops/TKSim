@@ -66,7 +66,7 @@ v510 converted the old wrappers mechanically, so their label is the file name.
 | `fanbase.js` | Fan groups and the fan engine (`fgOf`, `S.fb`, `fbCalc`/`fbApply` from airPair, Crowd read, X Redditino results). Details: docs/systems.md |
 | `attention.js` | Needs your attention checklist + the This week news panel on Home (v324) |
 | `inbox.js` | The line outside your office (Monday decisions; max `DESK_MAX` a week since v341; the network mandate visit, v542, doesn't count against it since v545) |
-| `yearcal.js` | The year's calendar (v893): `S.cal` (length, PPV keys by week, specials, Blood & Guts, tournament finals), built by `calYear()` at a new game and in `nextSeason`. `SEASON`, `PPVS`, `SPECIALS`, `RR_WEEK`, `WM_WEEK`, `MITB_WEEK`, `ALLIN_WEEK`, `BNG_WEEK`, `FD_WEEK` are global getters on it (never declare them again); `calTour(k)` feeds `TOURS`. A save without `S.cal` reads `CAL_CLASSIC`. All Stars' names: `AS_PPV_NAMES` |
+| `yearcal.js` | The year's calendar (v893): `S.cal` (length, PPV keys by week, specials, Blood & Guts, tournament finals), built by `calYear()` at a new game and in `nextSeason`. `SEASON`, `PPVS`, `SPECIALS`, `RR_WEEK`, `WM_WEEK`, `MITB_WEEK`, `ALLIN_WEEK`, `BNG_WEEK` are global getters on it (never declare them again); `calTour(k)` feeds `TOURS`. A save without `S.cal` reads `CAL_CLASSIC`. All Stars' names: `AS_PPV_NAMES` |
 | `season.js` | Season systems, calendar flow |
 | `calendar.js` | Season calendar screen |
 | `wwe.js` | WWE roster, titles, PPVs, supplemental draft |

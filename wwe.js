@@ -359,8 +359,8 @@ function ppvFit(c){if(!Array.isArray(c))return null;const tpl=emptyCard(true);co
  const two=need.includes('rr')&&has.has('rrw');
  if(!two&&sig(c)===sig(tpl)&&need.every(k=>has.has(k)))return null;
  /* v767: a PPV card dealt before the optional promos only gains the empty promo slots — its matches stay in their running order */
- {const np=a=>a.filter(x=>x&&x.k!=='promo');if(!two&&need.every(k=>has.has(k))&&sig(np(c))===sig(np(tpl))){const mq=np(c).filter(x=>x.k==='match'),xq=np(c).filter(x=>x.k==='xo'),pq=c.filter(x=>x&&x.k==='promo'&&x.d);
-  return {c:tpl.map(x=>x.k==='match'?mq.shift():x.k==='xo'?xq.shift():Object.assign({},x,{d:(pq.shift()||{}).d||null})),drop:pq.length,sp:0,quiet:1}}}
+ {const np=a=>a.filter(x=>x&&x.k!=='promo');if(!two&&need.every(k=>has.has(k))&&sig(np(c))===sig(np(tpl))){const mq=np(c).filter(x=>x.k==='match'),pq=c.filter(x=>x&&x.k==='promo'&&x.d);
+  return {c:tpl.map(x=>x.k==='match'?mq.shift():Object.assign({},x,{d:(pq.shift()||{}).d||null})),drop:pq.length,sp:0,quiet:1}}}
  const slots=tpl.map((x,i)=>x.k==='match'?i:-1).filter(i=>i>=0);
  const spOld=c.filter(x=>x&&x.k==='match'&&x.d&&x.d.sp&&need.includes(x.d.sp)&&!(two&&x.d.sp==='rr')).map(x=>x.d);
  const reg=c.filter(x=>x&&x.k==='match'&&x.d&&!x.d.sp);const last=reg[reg.length-1];
@@ -377,7 +377,6 @@ function ppvFit(c){if(!Array.isArray(c))return null;const tpl=emptyCard(true);co
  sp.forEach(m=>{const D=SPK[m.sp];if(f>bk)return;const i=D&&D.g!=='F'?slots[bk--]:slots[f++];out[i].d=m});
  /* your old main event stays the main event when there's no men's match to close the show */
  const free=slots.filter(i=>!out[i].d);keep.forEach((m,j)=>{if(free[j]!=null)out[free[j]].d=m});
- const xo=c.filter(x=>x&&x.k==='xo'&&x.d);const ox=out.filter(x=>x.k==='xo');xo.forEach((x,j)=>{if(ox[j])ox[j].d=x.d});
  const pr=c.filter(x=>x&&x.k==='promo'&&x.d);const op=out.filter(x=>x.k==='promo');pr.forEach((x,j)=>{if(op[j])op[j].d=x.d});
  const drop=reg.length-keep.length+Math.max(0,xo.length-ox.length)+Math.max(0,pr.length-op.length);
  return {c:out,drop,sp:sp.length}}

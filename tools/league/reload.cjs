@@ -3,7 +3,7 @@ module.exports = async ({ P, st, log, sleep, pages, stats }) => {
   const { A, B } = P;
   const settle = async pg => { for (let i = 0; i < 30; i++) { const open = await pg.evaluate(() => { const m = document.getElementById('modal'); if (m.classList.contains('hidden')) return false;
       const c = [...m.querySelectorAll('.choice:not([disabled])')]; if (c.length) { c[0].click(); return true }
-      const bt = [...m.querySelectorAll('button:not([disabled])')].filter(b => b.offsetParent && !/ghost/.test(b.className)); if (bt.length) { bt[0].click(); return true }
+      const bt = [...m.querySelectorAll('button:not([disabled])')].filter(b => b.offsetParent && !/ghost/.test(b.className) && !/inboxStepOut/.test(b.getAttribute('onclick') || '')); /* answer the visitor: "Step out" leaves them at the door */ if (bt.length) { bt[0].click(); return true }
       closeModal(); return true }); if (!open) return; await sleep(300) } };
   await settle(A); await A.evaluate(() => go('book')); await settle(A); await sleep(3000);
   const card = await A.evaluate(() => { suggestFill(); return { own: mpOwnOnly(), pending: !!mpT, card: JSON.stringify(S.card.p.map(s => s.d && s.d.sides)) } });

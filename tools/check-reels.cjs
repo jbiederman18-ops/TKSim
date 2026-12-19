@@ -47,7 +47,6 @@ js(`   window.reelFixture = (k, story, kind, type, stip='std', ppv=false) => {
     if(k==='voice'){A.pop=45;B.pop=80;promo.a=a;promo.b=b;promo.type='callout'}
     if(k==='lastchase'){const title=Object.values(S.titles).find(t=>t.kind==='singles'&&t.g===A.g);title.holders=[b];match.title=title.id;match.winner=1}
     if(k==='sellout'){B.pop=60;A.al='f'}
-    if(k==='invasion')S.week=FD_WEEK;
     const d=kind==='promo'?promo:match;
     S.card={p:[{k:kind,d}],ai:[]};
     window.reelTest={a,b,c,D,E,F,arc,match,promo,d,kind};
@@ -80,7 +79,6 @@ const cases=[
  ['goodwill','souffle','match','tag','std',false,[['ruse',1,false],['real',0,false]]],
  ['war','flags','match','singles','street',false,[['war',0,false],['peace',0,true]]],
  ['lastchase','hangup','match','singles','std',true,[['champ',0,false],['fall',1,false]]],
- ['invasion','brigade','match','singles','std',true,[['knife',0,false],['peace',0,false]]]
 ];
 function fixture(args){return js('reelFixture(...'+JSON.stringify(args)+')')}
 const fixtureName=role=>js(`S.w[reelTest[${JSON.stringify(role)}]].name`);
