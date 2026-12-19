@@ -217,11 +217,14 @@ const mandBelt=(t,b)=>t.br?t.br===b:!t.holders.length||!!(S.w[t.holders[0]]&&S.w
 function mandGrowNeed(b,old){if(!old||old.f0==null)return MAND_GROW;const g=(S.fans[b]||0)-old.f0;return Math.max(40000,Math.min(150000,Math.round(g*1.1/5000)*5000))}
 /* t: the mandate's difficulty tier. The reward scales with how often a player delivers it (×.75 for the ones nearly
    everybody does, ×1.5 for the ones most miss) */
+const MAND_FIRST='newchamp';
 const MAND_CASH=.4,MAND_FANS=14000,MAND_MISS=8000,MAND_STORY=1.3,MAND_STORY_W=2,MAND_GROW=75000;
 const mandReward=k=>{const M=MANDS[k];const x=(M&&M.story?MAND_STORY:1)*(M&&M.t||1);return {cash:Math.round(econCap()*MAND_CASH*x),fans:Math.round(MAND_FANS*x/1000)*1000}};
 function mandH45(b){return Object.keys(S.heat||{}).filter(k=>S.heat[k]>=FEUD_PAY&&k.split('|').some(id=>S.w[id]&&S.w[id].own===b))}
 function mandNew(b,notes){const np=nextPPVAfter(S.week-1);if(!np)return;S.mand=S.mand||{};const old=S.mand[b],last=old&&old.k;
- const l=Object.keys(MANDS).filter(k=>k!==last&&MANDS[k].ok(b,np));if(!l.length)return;const k=wpick(l,k=>MANDS[k].story?MAND_STORY_W:1);if(!MANDS[k])return;const rw=mandReward(k);
+ const l=Object.keys(MANDS).filter(k=>k!==last&&MANDS[k].ok(b,np));if(!l.length)return;
+ /* a new career's first mandate is about what week 1 teaches, crowning the first champions, whenever a vacant belt can be crowned */
+ const k=S.week===1&&!(S.season>1)&&l.includes(MAND_FIRST)?MAND_FIRST:wpick(l,k=>MANDS[k].story?MAND_STORY_W:1);if(!MANDS[k])return;const rw=mandReward(k);
  S.mand[b]={k,due:np.w,ppv:np.n,cash:rw.cash,fans:rw.fans,st:0,f0:S.fans[b]||0};if(k==='feud45'){S.mand[b].h45=mandH45(b);const f=mandFeud(b,np);if(f)S.mand[b].fk=f.k}if(k==='me4'){const o=mandBest(b);if(o.m){S.mand[b].pair=o.m.sides.flat();S.mand[b].stip=o.m.stip}}if(k==='grow')S.mand[b].need=mandGrowNeed(b,old);if(b==='p'||ON()){const n=`📺 New network mandate: ${MANDS[k].n} by ${np.n} (+${money(rw.cash)}, +${fmtFans(rw.fans)} fans).`;newsP(n,b);if(notes&&!ON())notes.push(n)}}
 function mandPay(b,notes,ok){const md=S.mand&&S.mand[b];if(!md||md.done)return;md.done=ok?'ok':'fail';const mine=b==='p'||ON();const who=ON()?nameOf(b)+': ':'';
  if(ok){S.money[b]+=md.cash;S.fans[b]+=md.fans;if(mine)notes.push(`📺✅ ${who}Mandate delivered — ${MANDS[md.k].n}. The network is thrilled (+${money(md.cash)}, +${fmtFans(md.fans)} fans).`)}

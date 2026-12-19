@@ -518,6 +518,7 @@ const css7=`@media ${MQ}{
  ${HM}>.showcard.hhero .showname{margin-top:4px}
  ${HM}>.hcols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
  ${HM}>.hcols>div{display:flex;flex-direction:column;gap:12px;min-width:0}
+ ${HM}>.hcols:has(.fnight){grid-template-columns:minmax(0,1fr);max-width:860px;margin:0 auto}
  ${HM}>.hcols>div>*{margin:0!important}
  ${HM} .wkp .wkr{padding:5px 0;font-size:13.5px;line-height:1.3}
  ${HM} .wkp .wkg{margin-top:9px}
@@ -540,7 +541,7 @@ function homeCols(){if(!desk())return;const m=document.querySelector('main.t-hom
  const kids=[];for(let e=hero.nextElementSibling;e;e=e.nextElementSibling)if(getComputedStyle(e).display!=='none')kids.push(e);if(!kids.length)return;
  const W=document.createElement('div');W.className='hcols';const C=[0,1].map(i=>{const d=document.createElement('div');d.className='hc'+i;W.appendChild(d);return d});hero.after(W);
  const watch=e=>!!e.querySelector(':scope>.tcwar,:scope>.warnames')||e.matches('.seascal,.hwire,.hyps')||/^(tournament|bye week|league standings|online league)/i.test(((e.querySelector('.h')||{}).textContent||'').trim());
- const ord=e=>e.matches('.bstrip')?0:e.matches('.wkp')?1:e.matches('.conbar')?2:e.matches('.hco')?4:e.querySelector(':scope>.tcwar,:scope>.warnames')?0:e.matches('.seascal,.hyps')?1:e.matches('.hwire')?3:e.matches('.tiles')?6:2;
+ const ord=e=>e.matches('.bstrip')?0:e.matches('.fnight')?.5:e.matches('.wkp')?1:e.matches('.conbar')?2:e.matches('.hco')?4:e.querySelector(':scope>.tcwar,:scope>.warnames')?0:e.matches('.seascal,.hyps')?1:e.matches('.hwire')?3:e.matches('.tiles')?6:2;
  kids.forEach(e=>C[watch(e)?1:0].appendChild(e));
  C.forEach(c=>[...c.children].sort((a,b)=>ord(a)-ord(b)).forEach(e=>c.appendChild(e)))}
 hookStep('render','desktop Home',{after(){try{homeCols()}catch(e){console.error('desk home',e)}}});
