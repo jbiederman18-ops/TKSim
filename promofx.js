@@ -1,11 +1,12 @@
 /* Tony Khan Simulator — a glimpse at what each kind of promo is good for, on its tile in the Promo type tab (v866).
-   General on purpose: no numbers, and nothing worked out for the pair picked. Heat is the game's own orange heat tag (.fdt,
-   the one feuds wear), Low to Max and fainter to solid, always the first line, so tiles compare at a glance; under it, a flat icon and a word for anything else that kind of promo does. Icons are drawn here (no emojis, and no bars: those rate what you've booked).
-   The levels follow the order the game really stirs heat up in (plainPromo: QP_BEATS, QP_HX); keep them matching when you
+   General on purpose: no numbers, and nothing worked out for the pair picked. Heat is one to three up arrows for how much that
+   kind of promo raises it, in the feuds' orange, always the first line, so tiles compare at a glance; under it, a flat icon and a word for anything else that kind of promo does. Icons are drawn here (no emojis, and no bars: those rate what you've booked).
+   The arrows follow the order the game really stirs heat up in (plainPromo: QP_BEATS, QP_HX); keep them matching when you
    change how much heat a kind of promo builds. solo / duo replace a tile's list when one or two wrestlers are picked. */
 'use strict';
 (function(){
 const P={
+ up:'<path d="M12 4l10 16H2z"/>',
  ticket:'<path d="M2 6h20v4a2 2 0 0 0 0 4v4H2v-4a2 2 0 0 0 0-4zm12.200 2v2h1.800V8zm0 3v2h1.800v-2zm0 3v2h1.800v-2z" fill-rule="evenodd"/>',
  smile:'<path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM7.200 8.200h2.600v3H7.200zm7 0h2.600v3h-2.600zM6.500 13.500h11a5.500 5.200 0 0 1-11 0z"/>',
  mic:'<path d="M12 1.500a4 4 0 0 0-4 4v6a4 4 0 0 0 8 0v-6a4 4 0 0 0-4-4zM4.500 10.500h2.200v1a5.300 5.300 0 0 0 10.600 0v-1h2.200v1a7.500 7.500 0 0 1-6.400 7.400v1.600H17v2H7v-2h3.900v-1.600a7.500 7.500 0 0 1-6.400-7.400z"/>',
@@ -16,12 +17,12 @@ const P={
  cal:'<path fill-rule="evenodd" d="M6 1.500h2.500V4h7V1.500H18V4h4v18H2V4h4zM4.300 9.500v10.200h15.400V9.500zM7 12h4v4H7z"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
 const MOR=['smile','Morale'],MIC=['mic','Mic skill'],CH=['link','Chemistry'],PR=['crown','Prestige'],TU=['swap','Switches sides'],POP=['crowd','Popularity'];
-/* [heat: 0 none, 1 low, 2 high, 3 max, ...what else it does] */
+/* [heat arrows, 0 to 3, ...what else it does] */
 const FX={callout:[1],battle:[2],openc:[1,['cal','Sets up a match']],attack:[3],
  interview:{solo:[0,MOR,MIC],duo:[2,MOR,MIC]},contract:[2,['ticket','PPV hype']],
  rally:{solo:[0,['smile','Faction morale']],duo:[0,CH]},champ:{solo:[0,PR],duo:[1,PR]},
  turn:{solo:[0,TU],duo:[1,TU]},vignette:{solo:[0,POP],duo:[0,POP,CH]}};
-const HW=['','Low heat','High heat','Max heat'];
+const HW=['','Builds some heat','Builds more heat','Builds the most heat'];
 window.promoChips=function(type,b){const f=FX[type];if(!f)return '';const [h,...l]=Array.isArray(f)?f:b?f.duo:f.solo;
- return `<span class="txfx">${h?`<span class="fdt t${h}">${HW[h]}</span>`:''}${l.map(([i,t])=>`<b>${svg(i)}${t}</b>`).join('')}</span>`};
+ return `<span class="txfx">${h?`<b class="fxh" role="img" aria-label="${HW[h]}">Heat<span>${svg('up').repeat(h)}</span></b>`:''}${l.map(([i,t])=>`<b>${svg(i)}${t}</b>`).join('')}</span>`};
 })();
