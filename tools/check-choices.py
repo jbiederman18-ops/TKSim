@@ -61,15 +61,7 @@ async ([only, N, TV]) => {
   const seeded = (s) => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296 };
   const R0 = Math.random, toast0 = window.toast, modal0 = window.openModal;
   window.toast = () => {}; window.openModal = () => {};
-  /* the stage each situation needs, the way the game raises it: a grievance comes from a wrestler under 55 morale
-     (grvPick; a walkout from one whose walkRisk is due), a confrontation from two of yours with CF_MIN+ beef (cfPair),
-     retirement whispers from a 65+ popularity, 84+ in-ring veteran with 12 or fewer weeks left */
-  const pick1 = r => r.slice().sort(() => Math.random() - .5)[0];
-  const grv = r => { const a = pick1(r); if (!a) return null; a.mor = Math.min(a.mor, 35); return [a] };
-  const STAGE = { g_pay: grv, g_threat: grv, g_shoot: grv, g_press: grv,
-    g_walk: r => { const p = grv(r); if (p) p[0].walkRisk = AW(); return p },
-    confront: r => { const l = r.slice().sort(() => Math.random() - .5); const a = l[0], b = l.find(w => w !== a && w.g === a.g); if (!a || !b) return null; S.beef = S.beef || {}; S.beef[key(a.id, b.id)] = Math.max(beefOf(a.id, b.id), (typeof CF_MIN !== 'undefined' ? CF_MIN : 40) + 10); return [a, b] },
-    retire: r => { const a = pick1(r); if (!a) return null; a.pop = Math.max(a.pop, 70); a.ring = Math.max(a.ring, 86); a.con = Math.min(a.con, 8); return [a] } };
+  /*STAGE*/
   for (const k of ks) {
     const C = CRISES[k]; if (!C || !Array.isArray(C.ch)) continue;
     const row = { t: C.t, good: !!C.good, ch: C.ch.map((o, i) => ({ t: o.t, d: o.d || '', tv: !!(TV[k] && TV[k].includes(i)), n: 0, sum: {}, lo: {}, hi: {}, later: 0, err: 0 })), skip: 0 };
@@ -110,6 +102,33 @@ async ([only, N, TV]) => {
   return res;
 }
 '''
+
+# shared with check-later.py: how a situation's stage is set, and how a visitor's buttons are read and grouped
+STAGE_JS = r'''
+  /* the stage each situation needs, the way the game raises it: a grievance comes from a wrestler under 55 morale
+     (grvPick; a walkout from one whose walkRisk is due), a confrontation from two of yours with CF_MIN+ beef (cfPair),
+     retirement whispers from a 65+ popularity, 84+ in-ring veteran with 12 or fewer weeks left */
+  const pick1 = r => r.slice().sort(() => Math.random() - .5)[0];
+  const grv = r => { const a = pick1(r); if (!a) return null; a.mor = Math.min(a.mor, 35); return [a] };
+  const STAGE = { g_pay: grv, g_threat: grv, g_shoot: grv, g_press: grv,
+    g_walk: r => { const p = grv(r); if (p) p[0].walkRisk = AW(); return p },
+    confront: r => { const l = r.slice().sort(() => Math.random() - .5); const a = l[0], b = l.find(w => w !== a && w.g === a.g); if (!a || !b) return null; S.beef = S.beef || {}; S.beef[key(a.id, b.id)] = Math.max(beefOf(a.id, b.id), (typeof CF_MIN !== 'undefined' ? CF_MIN : 40) + 10); return [a, b] },
+    retire: r => { const a = pick1(r); if (!a) return null; a.pop = Math.max(a.pop, 70); a.ring = Math.max(a.ring, 86); a.con = Math.min(a.con, 8); return [a] } };
+'''
+BTNS_JS = r'''
+  /* a button's answer is its first line (choice buttons: key letter, title, then a muted description) */
+  const label = b => { const c = b.cloneNode(true); c.querySelectorAll('.key,.muted').forEach(e => e.remove()); return c.textContent.replace(/\s+/g, ' ').trim().slice(0, 70) };
+  const btns = h => { const d = document.createElement('div'); d.innerHTML = h; return [...d.querySelectorAll('[onclick]')].map(b => ({ t: label(b), js: b.getAttribute('onclick') }))
+    .filter(b => b.t && !/^(closeModal\(\)|go\(|tab=|showW\(|openProfile|inboxNext\(|event\.stopPropagation\(\);?closeModal)/.test(b.js) && !/^(Later|Back|Close|Not now|✕)$/i.test(b.t)) };
+  /* group answers by what they are, not by tonight's names and amounts */
+  const normBtns = (B, html) => {
+    /* a short ring name (Rush, MJF) only when it reads as a name: "MJF's", not "Rush back" */
+    const names = Object.values(S.w).filter(w => w.own === 'p' && html.includes(w.name)).map(w => w.name).sort((a, b) => b.length - a.length);
+    B.forEach(b => { names.forEach(n => { if (n.length > 4 || b.t.includes(n + "'s")) b.t = b.t.split(n).join('{W}') }); b.t = b.t.replace(/\$[\d.,]+[KM]?/g, '$X').replace(/\d+(\.\d+)?/g, 'N').slice(0, 60) });
+  };
+'''
+JS = JS.replace('  /*STAGE*/\n', STAGE_JS.lstrip('\n'))
+
 
 JS_PITCH = r'''
 async ([only, N]) => {
@@ -199,10 +218,7 @@ async ([weeks, N, only]) => {
     later: JSON.stringify([S.promises, S.trials, S.opps, S.teams, S.arcs, S.farm, S.roh, A && S.w[A] && [S.w[A].al, S.w[A].tr, S.w[A].own, S.w[A].name]]) });
   const R0 = Math.random, sv = [window.toast, window.openModal, window.render, window.save, window.closeModal];
   let html = ''; window.toast = window.render = window.save = window.closeModal = () => {}; window.openModal = h => { html += h };
-  /* a button's answer is its first line (choice buttons: key letter, title, then a muted description) */
-  const label = b => { const c = b.cloneNode(true); c.querySelectorAll('.key,.muted').forEach(e => e.remove()); return c.textContent.replace(/\s+/g, ' ').trim().slice(0, 70) };
-  const btns = h => { const d = document.createElement('div'); d.innerHTML = h; return [...d.querySelectorAll('[onclick]')].map(b => ({ t: label(b), js: b.getAttribute('onclick') }))
-    .filter(b => b.t && !/^(closeModal\(\)|go\(|tab=|showW\(|openProfile|inboxNext\(|event\.stopPropagation\(\);?closeModal)/.test(b.js) && !/^(Later|Back|Close|Not now|✕)$/i.test(b.t)) };
+  /*BTNS*/
   const res = {}, seen = {};
   const play = () => { S.crisis = null; S.pitch = null; try { suggestFill() } catch (e) { } try { airPair(); endWeek() } catch (e) { console.warn(e) } };
   for (let wk = 0; wk < weeks && S.phase === 'season'; wk++) {
@@ -220,10 +236,7 @@ async ([weeks, N, only]) => {
         if (row.cases >= N) continue;
         const st = JSON.stringify(S); html = ''; try { if (x.row) html = x.row; else x.open() } catch (e) { row.skip++; continue }
         const B = btns(html); if (!B.length) { row.skip++; continue } row.cases++;
-        /* group answers by what they are, not by tonight's names and amounts */
-        /* a short ring name (Rush, MJF) only when it reads as a name: "MJF's", not "Rush back" */
-        const names = Object.values(S.w).filter(w => w.own === 'p' && html.includes(w.name)).map(w => w.name).sort((a, b) => b.length - a.length);
-        B.forEach(b => { names.forEach(n => { if (n.length > 4 || b.t.includes(n + "'s")) b.t = b.t.split(n).join('{W}') }); b.t = b.t.replace(/\$[\d.,]+[KM]?/g, '$X').replace(/\d+(\.\d+)?/g, 'N').slice(0, 60) });
+        normBtns(B, html);
         for (const b of B) { let o = row.ch.find(c => c.t === b.t); if (!o) { o = { t: b.t, n: 0, sum: {}, lo: {}, hi: {}, later: 0, err: 0, tv: false, more: 0 }; row.ch.push(o) }
           S = JSON.parse(st); Math.random = seeded(1234 + wk * 7919);
           try { html = ''; if (!x.row) x.open(); html = ''; const m0 = snap(A); (new Function(b.js)).call(document.body); const m1 = snap(A); o.n++; if (html) o.more++;
@@ -237,6 +250,7 @@ async ([weeks, N, only]) => {
 }
 '''
 
+JS_VISIT = JS_VISIT.replace('  /*BTNS*/\n', BTNS_JS.lstrip('\n'))
 
 def opp_tv():
     """the answers opps.js books as a promo on this week's show (OPP_TV), read from the file"""
