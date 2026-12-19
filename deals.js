@@ -50,9 +50,9 @@ function dlLenHtml(w,s,left){const k0=DL.len||'std';
  return `<div class="h small mt">Length</div><div class="chips" style="flex-wrap:wrap">${Object.keys(CON_LENS).map(k=>`<button class="chip ${k0===k?'on':''}" aria-pressed="${k0===k}" onclick="dlSet('len','${k}')">${conTerm(w,'p',left,k)} wks</button>`).join('')}</div>`}
 /* the Release button: what it costs, what it frees up, then the decision */
 function releaseAsk(id){if(mpLocked())return;const w=S.w[id];if(!w||w.own!=='p')return;const c=relCost(w),bank=S.money.p||0,short=Math.max(0,c-bank),n=Math.max(0,w.con||0);
- openModal(`<div class="h mhd">Release ${esc(w.name)}?</div><p class="muted">${n} week${n===1?'':'s'} left at ${moSal(sal(w))}. They become a free agent, and the rival can sign them.${isChamp(id)?' Their title goes vacant.':''}</p>
- <div class="card"><div class="row sb"><span>Contract payout</span><b class="${c?'bad':''}">${money(c)}</b></div><div class="muted tiny">${Math.round(REL_PAY*100)}% of their salary for each week left on the deal, up to ${REL_WKS} weeks.${n<REL_WKS?' It shrinks every week from here.':''}</div>
- <div class="row sb" style="margin-top:4px"><span class="tiny">Bank after</span><b class="tiny ${bank-c<0?'bad':''}">${money(bank-c)}</b></div>${typeof roomAfter==='function'?roomAfter(-sal(w)):''}</div>
+ openModal(`<div class="h mhd">Release ${esc(w.name)}?</div><p class="muted">${n} week${n===1?'':'s'} left at ${moSal(sal(w))}${isChamp(id)?' · <b class="bad">their title goes vacant</b>':''}</p>
+ <div class="card"><div class="row sb"><span>Contract payout</span><b class="${c?'bad':''}">${money(c)}</b></div>
+ <div class="row sb" style="margin-top:4px"><span class="tiny">Bank after</span><b class="tiny ${bank-c<0?'bad':''}">${money(bank-c)}</b></div>${typeof payRoom==='function'?(r=>`<div class="row sb"><span class="tiny">Left over a month after</span><b class="tiny ${r<0?'bad':'good'}">${sgnMoney(r)}</b></div>`)(payRoom('p')+sal(w)*MO):''}</div>
  <button class="btn ${short?'dis':''}" ${short?'aria-disabled="true" style="opacity:.45"':''} onclick="releaseGo('${id}')">Release · ${money(c)}</button>${short?`<div class="muted tiny center">Not enough in the bank.${typeof advHint==='function'?advHint(short):''}</div>`:''}
  <button class="btn ghost" onclick="closeModal()">Keep them</button>`)}
 function releaseGo(id){if(mpLocked())return;const w=S.w[id];if(!w||w.own!=='p')return closeModal();const short=relCost(w)-(S.money.p||0);
