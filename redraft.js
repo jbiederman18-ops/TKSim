@@ -1,6 +1,6 @@
 'use strict';
 /* ===================== THE OFFSEASON REDRAFT (v828) =====================
-   Before every season after the first, each GM can swap part of their roster on the normal draft screen. Every pick
+   Before every year after the first, each GM can swap part of their roster on the normal draft screen. Every pick
    is a swap: take someone from the pool (everyone unsigned, plus whoever has been sent back) and send one of your own
    back into it, or stop swapping. Nobody can take a wrestler off another GM's roster.
    - Order and swaps come from last season's fans gained: the GM who gained the most picks last and gets RD_SLOTS.lead

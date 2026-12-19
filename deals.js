@@ -21,7 +21,7 @@ const PERKS={
  cc:{i:'🎬',n:'Creative control',d:"They won't agree to lose. Book them to lose and they'll fight the finish.",v:.22},
  me:{i:'⭐',n:'Main event spots',d:'The main event in 2 of their first 4 shows.',v:.14},
  shot:{i:'🏆',n:'Title shot',d:'A title match by an upcoming PPV.',v:.16},
- ppv:{i:'📺',n:'Every PPV',d:'On every PPV card for the rest of the season.',v:.08}};
+ ppv:{i:'📺',n:'Every PPV',d:'On every PPV card for the rest of the year.',v:.08}};
 const PERK_K=['cc','me','shot','ppv'];
 function perkDesc(k){if(k!=='shot')return PERKS[k].d;const wk=wkOf(dealShotBy());return `A title match by ${PPVS[wk]?PPVS[wk]+' (week '+wk+')':'week '+wk}.`}
 const DL_BONUS=[.8,1,1.25,1.5],DL_SAL=[.9,1,1.2,1.4],NG_BONUS=[.7,.85,1,1.2,1.4],NG_SAL=[.85,.93,1,1.1,1.2];
@@ -79,7 +79,7 @@ function dealTermTxt(w,k){const d=w.deal||{};
  if(k==='cc')return `🎬 Creative control — won't agree to lose${d.cc>1?' (until week '+wkOf(d.cc)+')':''}`;
  if(k==='me')return `⭐ Main event ${d.me.need-d.me.got} more time${d.me.need-d.me.got>1?'s':''} by week ${wkOf(d.me.by)}`;
  if(k==='shot'){const wk=wkOf(d.shot.by);return `🏆 A title match by ${PPVS[wk]?esc(PPVS[wk])+' (week '+wk+')':'week '+wk}`}
- return '📺 On every PPV card this season'}
+ return '📺 On every PPV card this year'}
 /* v354: a broken contract term pays out — their agent invokes the clause (BREACH_PAY weeks of salary) */
 let BREACH_PAY=6;
 function breach(w,b,what,notes){morW(w,-15,'Contract promise broken');w.trust=(w.trust||0)+1;const owe=BREACH_PAY&&S.money&&S.money[b]!=null?Math.round(sal(w)*BREACH_PAY):0;if(owe){S.money[b]-=owe;what+=` (their agent collects ${money(owe)})`}

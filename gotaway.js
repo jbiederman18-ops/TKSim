@@ -39,7 +39,7 @@ function byeMood(w){const y=mineBye(w);if(!y||w.own||!fresh(y))return '';
   :`🏠 You parted on good terms. ${AW()-y.a>=HOME_WK?'Their first night back would be a homecoming, with a bigger crowd reaction.':'No hard feelings on the price.'}`}
 window.byeMood=byeMood;
 window.byeRow=function(w){const y=mineBye(w);if(!y||w.own==='p')return '';const m=byeMood(w);
- return `<div class="pf-row"><span class="pf-l">Left you</span><span class="pf-v">Week ${y.wk}${y.s!==S.season?`, season ${y.s}`:''} · ${HOW[y.how]}</span><div class="pf-s">${y.pop} popularity then, ${Math.round(w.pop)} now${m?`<br>${esc(m)}`:''}</div></div>`};
+ return `<div class="pf-row"><span class="pf-l">Left you</span><span class="pf-v">Week ${y.wk}${y.s!==S.season?`, year ${y.s}`:''} · ${HOW[y.how]}</span><div class="pf-s">${y.pop} popularity then, ${Math.round(w.pop)} now${m?`<br>${esc(m)}`:''}</div></div>`};
 
 /* ---------- the night: who did what ---------- */
 let EV=null;const ev=()=>{const k=S.season+'.'+S.week;if(!EV||EV.k!==k)EV={k,deb:new Set(),ttl:{},ppv:{}};return EV};
@@ -82,7 +82,7 @@ function byeNight(){S.byeHit={};seats().forEach(seat=>{let best=null;
   kindsOf(w,y).forEach(k=>{const r=[-ORD.indexOf(k),w.pop];if(!best||r[0]>best.r[0]||r[0]===best.r[0]&&r[1]>best.r[1])best={w,y,k,r}})});
  if(!best)return;const {w,y,k}=best,e=ev();y.f[k]=S.season;const c={A:w.name,T:nameOf(w.own),B:e.ttl[w.id],E:e.ppv[w.id],C:y.c,W:y.s===S.season?String(y.wk):'',P:String(y.pop),Q:String(Math.round(w.pop))};
  const t=fill(LEFT[y.how]||LEFT.let,c)+' '+fill(DID[k],c),fans=shuffle(FANS[k].slice()).slice(0,2).map(([g,x])=>{const loud=!/[a-z]/.test(x),p=fill([x],c);return [g,loud?p.toUpperCase():p]});
- S.byeHit[seat]={id:w.id,k,t,fans,s:S.season,wk:S.week,sub:`Left in ${y.s===S.season?'':`season ${y.s}, `}week ${y.wk} · ${HOW[y.how]} · ${y.pop} popularity then, ${Math.round(w.pop)} now`};
+ S.byeHit[seat]={id:w.id,k,t,fans,s:S.season,wk:S.week,sub:`Left in ${y.s===S.season?'':`year ${y.s}, `}week ${y.wk} · ${HOW[y.how]} · ${y.pop} popularity then, ${Math.round(w.pop)} now`};
  newsP(`${HEAD[k].split(' ')[0]} ${t}`,localKey(seat))});EV=null;
  /* back on the show they left, and seen there: the slate is clean */
  Object.values(S.w).forEach(w=>{if(!w.bye)return;if(w.own&&!w.deb)delete w.bye[canonKey(w.own)];if(!Object.keys(w.bye).length)delete w.bye})}
@@ -96,8 +96,8 @@ hookStep('xrBuild','gotaway.js',{after(ctx,r,o,br,own){try{const h=own&&r&&hitFo
  const l=h.fans.map(([g,x],i)=>{const H=(call?XR90.H:XR_HANDLES)[g],p={g,h:pick(H),x:g==='cas'&&!call?x.toLowerCase():x,t:call?'Line '+RI(1,6):RI(2,9)+'m'};
   if(call){p.c=1;p.m=['0:'+RI(20,59)]}else{const n=RI(900,6000);p.m=[xrNum(n),xrNum(n*.12)]}return p});
  r.posts.splice(1,0,l[0]);if(l[1])r.posts.push(l[1])}catch(e){console.warn('gotaway feed',e)}}});
-/* season's end: the goodbyes that went worst and best for you */
-function byeSeason(){const seat=canonKey('p');return Object.values(S.w).map(w=>({w,y:byeOf(w,seat)})).filter(({w,y})=>y&&w.own&&canonKey(w.own)!==seat&&(y.s===S.season||Object.values(y.f).includes(S.season))&&(w.pop>=BYE_POP||y.pop>=BYE_POP||y.ch))
+/* season's end: the goodbyes that went worst and best for you (those this season, and earlier ones back in the story this year) */
+function byeSeason(){const seat=canonKey('p');return Object.values(S.w).map(w=>({w,y:byeOf(w,seat)})).filter(({w,y})=>y&&w.own&&canonKey(w.own)!==seat&&((y.s===S.season&&y.wk>=seasonSpan().from)||Object.values(y.f).includes(S.season))&&(w.pop>=BYE_POP||y.pop>=BYE_POP||y.ch))
   .map(x=>Object.assign(x,{d:Math.round(x.w.pop)-x.y.pop,v:x.w.pop-x.y.pop+(x.y.f.ttl===S.season?15:0)+(x.y.f.ppv===S.season?8:0)})).sort((a,b)=>b.v-a.v)}
 window.byeRecap=function(){const l=byeSeason();if(!l.length)return '';
  const row=(x,lab,c)=>`<div class="row sb" style="margin:8px 0;gap:10px" onclick="showW('${x.w.id}')"><span class="row" style="gap:10px;align-items:center">${face(x.w)}<span>${lab?`<span class="muted tiny">${lab}</span><br>`:''}<b>${esc(x.w.name)}</b><br><span class="muted tiny">${HOW[x.y.how]} in week ${x.y.wk}${x.y.f.ttl===S.season?` · won a title for ${esc(nameOf(x.w.own))}`:x.y.f.ppv===S.season?` · main-evented a PPV for ${esc(nameOf(x.w.own))}`:` · now with ${esc(nameOf(x.w.own))}`}</span></span></span><span class="${c}">${x.y.pop} → ${Math.round(x.w.pop)}</span></div>`;
