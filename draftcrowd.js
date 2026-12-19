@@ -77,7 +77,7 @@ function dcWhyMore(w,allow,mine,n){const out=[];const t=titlesOf(w.id)[0];if(t)o
  const st=[['pop','biggest star','draw'],['ring','best in-ring worker','in-ring'],['mic','best talker','talker']].map(([k,one,top])=>({k,one,top,r:rk(k)})).sort((a,b)=>a.r-b.r)[0];
  if(st.r===1&&!tie(st.k))out.push(`${st.one} left`);else if(st.r<=5)out.push(`top-5 ${st.top} left`);
  else if(w.g==='F'){const r=1+left.filter(x=>x.g==='F'&&ovr(x)>ovr(w)).length;if(r<=3)out.push(r===1?'best woman left':`top-3 woman left`)}
- if(isFinite(allow)){const c=mkt(w),d=Math.round(allow-c);if(d>=2)out.push(`${money(d)} under this pick's budget`);else if(d<=-2)out.push(`${money(-d)} over this pick's budget`)}
+ if(isFinite(allow)&&!(S.draft&&S.draft.rd)){const c=mkt(w),d=Math.round(allow-c);if(d>=2)out.push(`${money(d)} under this pick's budget`);else if(d<=-2)out.push(`${money(-d)} over this pick's budget`)}
  return out.slice(0,n)}
 function dcTopHtml(skip){const l=dcTop('p',skip);if(!l.length)return '';
  return `<div class="h small dcth">Top picks for you <span>best fits for your roster, in order</span></div><div class="bboard dctop">${l.map((x,i)=>`<button class="bbr ${x.w.al==='f'?'fc':'hl'}" onclick="showW('${x.w.id}')"><span class="bbk">${i+1}</span><span class="bbn"><b>${esc(x.w.name)}</b><small>${fgOf(x.w).map(g=>`<span class="fg-${g}">${fgIc(g)}</span>`).join('')}${esc(x.why)}</small></span><span class="bbo">${ovr(x.w)}</span><span class="bbm">${dPrice(x.w)}</span></button>`).join('')}</div>`}

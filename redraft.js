@@ -24,6 +24,10 @@ function rdCanBack(w,b){const r=S.draft&&S.draft.rd;return !!(r&&w&&w.own===b&&!
 function rdBacks(b){return ownList(b).filter(w=>rdCanBack(w,b))}
 function rdFits(b,w,y){return payroll(b)-sal(y)+mkt(w)<=(S.draft.capB[b]||0)}
 /* who goes back for w: the least valuable one that keeps payroll under the cap, from the same division when possible */
+/* the most a swap can bring in: the room left plus the biggest salary you're allowed to send back */
+function rdMaxIn(b){const r=(S.draft.capB[b]||0)-payroll(b),l=rdBacks(b);return l.length?r+Math.max(...l.map(sal)):null}
+function rdCapTxt(stuck){const m=rdMaxIn('p');
+ return m==null?`<b class="bad">Nobody left you can send back</b>`:`Swap in up to <b class="${stuck?'bad':'gold'}">${moSal(m)}</b> · cap ${moSal(S.draft.capB.p)}`}
 function rdBackFor(b,w){const l=rdBacks(b).filter(y=>rdFits(b,w,y));if(!l.length)return null;const same=l.filter(y=>y.g===w.g);
  return (same.length?same:l).sort((x,y)=>rdVal(x)-rdVal(y))[0]}
 function rdChoice(b){if(rdLeft(b)<1)return {id:RD_PASS};let best=null,bv=RD_GAIN;const nz=aiq(b).noise*.3;
@@ -52,6 +56,8 @@ function rdFinish(){const d=S.draft,r=d.rd,n=[];
 hookStep('nextSeason','redraft.js',{before(ctx){try{ctx.p=S&&S.phase==='over'&&!S.brk&&!(typeof mpLocked==='function'&&mpLocked())?rdPlan():null}catch(e){console.warn('redraft plan',e)}},
  after(ctx){try{if(ctx.p&&!window.RD_OFF&&S.phase==='season'&&S.week===1)rdStart(ctx.p)}catch(e){console.warn('redraft',e)}}});
 hookStep('picksLeft','redraft.js',{around(prev,...a){return S.draft&&S.draft.rd?rdLeft(a[0]):prev.apply(this,a)}});
+/* a swap's budget is what it can bring in (Top picks' price range and the pool's gold prices read it) */
+hookStep('pickBudget','redraft.js',{around(prev,...a){if(!(S.draft&&S.draft.rd))return prev.apply(this,a);const m=rdMaxIn(a[0]);return m==null?0:m}});
 hookStep('capReserve','redraft.js',{around(prev,...a){return S.draft&&S.draft.rd?0:prev.apply(this,a)}});
 hookStep('capOk','redraft.js',{around(prev,...a){const [w,b]=a;if(!(S.draft&&S.draft.rd))return prev.apply(this,a);
  return rdBacks(b).some(y=>rdFits(b,w,y))}});
@@ -75,6 +81,7 @@ hookStep('pDraft','redraft.js',{around(prev,...a){const [id]=a;if(!rdOn())return
  if(mpLocked()||onClock()!=='p')return;const r=S.draft.rd;
  if(id===RD_PASS){draftPick(RD_PASS,'p');closeModal();if(ON())mpDraftStep();render();return}
  const w=S.w[id];if(!w||w.own||!inPool(w))return prev.apply(this,a);
+ if(!capOk(w,'p'))return toast(`Nobody you can send back frees enough room for ${w.name} under your ${moSal(S.draft.capB.p)} cap.`);
  const y=S.w[r.back.p];if(rdCanBack(y,'p')&&rdFits('p',w,y))return prev.apply(this,a);
  rdBackSheet(id)}});
 function rdBackSheet(id){const w=S.w[id];const rec=rdBackFor('p',w);
