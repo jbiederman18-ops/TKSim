@@ -28,8 +28,8 @@ const css=`
 #acl .aclc.shake .tkc{animation:aclShake .5s ease-in-out}
 #acl .aclc.glow .tcf{box-shadow:inset 0 0 0 1px #3a3b42,0 0 26px rgba(242,193,78,.5),0 6px 14px rgba(0,0,0,.55)}
 #acl .aclc .shine{position:absolute;top:-20px;bottom:-20px;left:0;width:70px;z-index:5;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,241,194,.55),transparent);animation:aclShine .7s .1s ease-in-out both}
-#acl .aclc .tcpr.drop{animation:aclWig .85s cubic-bezier(.3,.7,.4,1) both}
-#acl .aclc .tcpr.off{animation:aclOff .6s ease-in both}
+#acl .aclc .tcpr.drop{animation:aclWig .85s cubic-bezier(.3,.7,.4,1) both;will-change:transform}
+#acl .aclc .tcpr.off{animation:aclOff .6s ease-in both;will-change:transform,opacity}
 @keyframes aclWig{0%{transform:translateY(-140%) rotate(-14deg)}55%{transform:translateY(4%) rotate(calc(var(--r,0deg) + 4deg))}75%{transform:translateY(-3%) rotate(calc(var(--r,0deg) - 2deg))}100%{transform:rotate(var(--r,0deg))}}
 @keyframes aclOff{0%{transform:rotate(var(--r,0deg))}25%{transform:translateY(8%) rotate(var(--r,0deg))}100%{transform:translateY(-170%) rotate(40deg);opacity:0}}
 #acl .aclc .tkst b.up{color:var(--gold2,#f5cf68)}#acl .aclc .tkst b.pp{display:inline-block;animation:aclPop .5s ease-out}
@@ -99,6 +99,8 @@ function arcCelPlay(e,opt){opt=opt||{};return new Promise(res=>{const c=e&&e.cel
  const old=document.getElementById('acl');if(old)old.remove();
  /* the arc's props: what they wore going in (was), what comes off with the payoff (off), what goes on (on). An arc with no props of its own has no pr: they wear what they wear now (a payoff from before arc props: the New Haircut wig drops on) */
  const PR=c.pr||{was:null,off:[],on:c.k==='haircut'?['wig']:[]};if(!PR.was)PR.was=typeof propsOf==='function'?propsOf(W).filter(p=>!PR.on.includes(p)):[];
+ /* the new look's pictures decode now, well before they drop at 1.5s */
+ PR.on.forEach(p=>{const P=window.PROPS&&PROPS[p];if(P&&P.f){const i=new Image();i.src=P.f;if(i.decode)i.decode().catch(()=>{})}});
  const wb=Object.assign({},W,{ring:c.r0,mic:c.m0,pop:c.p0});
  let card='';try{card=typeof tcCard==='function'?tcCard(wb,{noWear:true,nofg:true,props:PR.was}):''}catch(x){card=''}
  const el=document.createElement('div');el.id='acl';el.setAttribute('role','dialog');el.setAttribute('aria-label',`Arc complete: ${who?who+"'s ":''}${W.name}, ${c.n}`);

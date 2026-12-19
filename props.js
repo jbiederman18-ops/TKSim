@@ -146,14 +146,23 @@ function propsHtml(w,o){o=o||{};if(o.nowig)return '';if(o.props)return o.props.m
  SEEN[w.id].forEach(p=>{if(!l.includes(p))SEEN[w.id].delete(p)});
  return l.map(p=>propHtml(p,SEEN[w.id].has(p)||PROPS[p].fx?'':'pnew',w.id)).join('')}
 const RMq=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
-function propsWatch(){if(document.hidden)return;const l=document.querySelectorAll('.tcpr.pnew');if(!l.length)return;const vw=innerWidth,vh=innerHeight,go=[];
- l.forEach(el=>{const id=el.dataset.w,p=el.dataset.p;if(seen(id,p)){el.classList.remove('pnew');return}
-  const card=el.closest('.tkc'),r=(card||el).getBoundingClientRect();if(!card||r.width<2)return;
-  const x=r.left+r.width/2,y=r.top+r.height*.35;if(x<0||y<0||x>=vw||y>=vh)return;
-  const top=document.elementFromPoint(x,y);if(top&&card.contains(top))go.push(el)});
- go.forEach(el=>{seen(el.dataset.w,el.dataset.p,1);el.classList.remove('pnew');if(RMq())return;el.classList.add('drop');
-  const f=el.closest('.tcf');setTimeout(()=>{if(!f||!f.isConnected)return;f.classList.remove('prshake');void f.offsetWidth;f.classList.add('prshake');try{if(typeof sfx==='function')sfx('pop')}catch(e){}},700)})}
-setInterval(propsWatch,300);
+/* a card counts as seen when any of three points down its middle is the card itself (not off screen, not under a sheet) */
+function cardShown(card,vw,vh){const r=card.getBoundingClientRect();if(r.width<2||r.bottom<=0||r.top>=vh||r.right<=0||r.left>=vw)return false;const x=Math.min(vw-1,Math.max(0,r.left+r.width/2));
+ return [.3,.5,.7].some(f=>{const y=r.top+r.height*f;if(y<0||y>=vh)return false;const t=document.elementFromPoint(x,y);return !!(t&&card.contains(t))})}
+/* a .pnew prop is hidden until it drops: its picture decodes first, so the fall never waits on it; several cards drop a beat apart, with one pop */
+function propsWatch(){WQ=0;if(document.hidden)return;const l=document.querySelectorAll('.tcpr.pnew');if(!l.length)return;const vw=innerWidth,vh=innerHeight,go=[],cards=new Map();
+ l.forEach(el=>{const id=el.dataset.w,p=el.dataset.p;if(seen(id,p)){el.classList.remove('pnew');return}const card=el.closest('.tkc');if(!card)return;
+  if(!cards.has(card))cards.set(card,cardShown(card,vw,vh));if(cards.get(card))go.push(el)});
+ if(!go.length)return;const rm=RMq();let n=0;const shook=new Set();
+ go.forEach(el=>{seen(el.dataset.w,el.dataset.p,1);el.classList.remove('pnew');el.classList.add('pwait');const f=el.closest('.tcf'),card=el.closest('.tkc');const i=[...cards.keys()].indexOf(card);
+  const start=()=>{el.classList.remove('pwait');if(rm||!el.isConnected)return;el.style.animationDelay=(i*.09)+'s';el.classList.add('drop');
+   el.addEventListener('animationend',()=>{el.classList.remove('drop');el.style.animationDelay=''},{once:true});
+   if(f&&!shook.has(f)){shook.add(f);setTimeout(()=>{if(!f.isConnected)return;f.classList.remove('prshake');void f.offsetWidth;f.classList.add('prshake');f.addEventListener('animationend',()=>f.classList.remove('prshake'),{once:true});if(!n++)try{if(typeof sfx==='function')sfx('pop')}catch(e){}},700+i*90)}};
+  (el.decode?el.decode():Promise.resolve()).then(start,start)})}
+/* checked right after the page changes (a redraw, a sheet closing), on scroll, and every half second for anything else */
+let WQ=0;const wq=()=>{if(!WQ){WQ=1;requestAnimationFrame(propsWatch)}};
+if(typeof MutationObserver==='function')new MutationObserver(wq).observe(document.documentElement,{childList:true,subtree:true});
+addEventListener('scroll',wq,{passive:true,capture:true});setInterval(wq,500);
 /* the payoff: saves the new gear. Returns what the arc-complete screen animates for the wrestler: off (the arc's own props,
    coming off) and on (new ones, dropping on). Called by arcFinish after a.choice is settled. */
 /* saves a prop (until = last week, 0 = for good). Something for good replaces whatever was in its slot; something for a few
@@ -171,7 +180,9 @@ function propsPay(a){const A=(S.w||{})[a.a];if(!A)return null;
 Object.assign(window,{propsWatch,PROPS,propsOf,propsSlot,propsHtml,propHtml,propsPay});
 const css=`.tkc .tcpr{position:absolute;height:auto;z-index:1;pointer-events:none;transform:rotate(var(--r,0deg));filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))}
 .tkc .tcfx{inset:0;filter:none;transform:none}
-.tkc .tcpr.drop{animation:prDrop .85s cubic-bezier(.3,.7,.4,1) both}
+.tkc .tcpr.pnew,.tkc .tcpr.pwait{visibility:hidden}
+.tkc .tcpr.drop{animation:prDrop .85s cubic-bezier(.3,.7,.4,1) both;will-change:transform,opacity}
+.tkc .tcf.prshake{will-change:transform}
 .tkc .tcf.prshake{animation:prShake .5s ease-in-out}
 @keyframes prDrop{0%{transform:translateY(-160%) rotate(-14deg);opacity:0}15%{opacity:1}55%{transform:translateY(4%) rotate(calc(var(--r,0deg) + 4deg))}75%{transform:translateY(-3%) rotate(calc(var(--r,0deg) - 2deg))}100%{transform:rotate(var(--r,0deg))}}
 @keyframes prShake{20%{transform:translateX(-3%) rotate(-1.5deg)}40%{transform:translateX(3%) rotate(1.5deg)}60%{transform:translateX(-2%) rotate(-.8deg)}80%{transform:translateX(1%)}}
