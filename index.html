@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v862';
+const APP_VERSION='v863';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -3753,8 +3753,8 @@ function train(id,f){if(typeof arcOpen==='function')return arcOpen(id);if(mpLock
 function untrain(id){if(mpLocked())return;S.training=S.training.filter(x=>x.id!==id);save();render()}
 function sign(id){if(mpLocked())return;const w=S.w[id];if(!onMarket(w))return toast(`${w.name} isn't on the market right now.`);const c=signCost(w);if(S.money.p<c)return toast('Not enough money.');if(ownList('p').length>=30)return toast('Your roster is full (30).');if(dealNeedsOffer(w))return dealOffer(id);if(dealQuickNeeded(w))return dealQuick(id);S.money.p-=c;w.sal=mkt(w);w.own='p';w.con=conTerm(w,'p',0);w.mor=80;w.fee=0;if(S.phase==='season')w.deb=AW();news(`✍️ ${S.gm} signed free agent ${w.name}.`);save();closeModal();render();toast(w.deb?`${w.name} signed! Put them on a show in the next few weeks for a debut pop.`:`${w.name} signed!`)}
 function resign(id){if(mpLocked())return;const w=S.w[id];const c=resignCost(w);if(S.money.p<c)return toast('Not enough money.');const was=sal(w);S.money.p-=c;w.sal=askSal(w);w.con+=conTerm(w,'p',w.con);morW(w,10,'Re-signed');save();closeModal();render();toast(`${w.name} re-signed through ${w.con} more weeks${w.sal>was?` at ${moSal(w.sal)}`:''}.`)}
-/* v824: the sheet that asks first is releaseAsk (deals.js); this pays out the contract and lets them go */
-function release(id){if(mpLocked())return;const w=S.w[id];if(!w||w.own!=='p')return;const c=relCost(w);if((S.money.p||0)<c)return toast('Not enough money.');S.money.p-=c;const n=[];leave(w,`👋 ${S.gm} released ${w.name}${c?` and paid out ${money(c)} of their contract`:''}.`,n);Object.values(S.titles).forEach(t=>{if(t.holders.includes(id)){t.holders=[];news(`🏆 The ${t.n} title has been vacated.`)}});save();closeModal();render()}
+/* the sheet that asks first is releaseAsk (deals.js); this lets them go */
+function release(id){if(mpLocked())return;const w=S.w[id];if(!w||w.own!=='p')return;const n=[];leave(w,`👋 ${S.gm} released ${w.name}.`,n);Object.values(S.titles).forEach(t=>{if(t.holders.includes(id)){t.holders=[];news(`🏆 The ${t.n} title has been vacated.`)}});save();closeModal();render()}
 
 function titlesView(){const tl=Object.values(S.titles);const own=t=>{const h=t.holders.map(x=>S.w[x]).filter(Boolean);return h.length?h[0].own:null};const nY=tl.filter(t=>own(t)==='p').length,nR=tl.filter(t=>own(t)&&own(t)!=='p').length,vY=tl.filter(t=>!own(t)&&t.br==='p').length;
  /* v201: one compact row per title — holder, reign, last defense, prestige — yours open, the rival's folded */

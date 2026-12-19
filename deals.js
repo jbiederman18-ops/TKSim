@@ -34,29 +34,19 @@ const NG_WARN=.15;
 function negRisk(w,o,ask){if(o.bonus>=ask.bonus&&o.sal>=ask.sal&&ask.perks.every(k=>o.perks.includes(k)))return 0;const i=negInsult(w,o,ask);return i>=NG_WARN?i:0}
 let DL=null,GL_OK=false,DEAL_OUT=[];
 
-/* ---------- v824: how long a deal runs, and what it costs to end one ---------- */
+/* ---------- v824: how long a deal runs ---------- */
 /* you pick the length when you make an offer or re-sign: a longer deal asks for a bigger bonus up front (CON_LENS[k].x) and
    holds the salary for longer; a shorter one is cheap to sign. Wrestlers judge the bonus against that length. */
 const lenX=o=>conLen(o&&o.len).x;
-/* releasing someone pays out REL_PAY of their salary for each week left on the contract, counting at most REL_WKS weeks
-   (v827: a cut costs at most REL_PAY*REL_WKS weeks of salary, so spending the bank to win never leaves a bad deal uncuttable).
-   Human GMs only; the offline rival's cuts are its own affair. */
-let REL_PAY=.3,REL_WKS=8;
-const relWks=n=>Math.min(REL_WKS,Math.max(0,n||0));
-const relRate=w=>sal(w)*REL_PAY;
-const relCost=w=>w&&w.own?Math.round(relRate(w)*relWks(w.con)):0;
-window.relRate=relRate;window.relCost=relCost;window.relWks=relWks;
 function dlLenHtml(w,s,left){const k0=DL.len||'std';
  return `<div class="h small mt">Length</div><div class="chips" style="flex-wrap:wrap">${Object.keys(CON_LENS).map(k=>`<button class="chip ${k0===k?'on':''}" aria-pressed="${k0===k}" onclick="dlSet('len','${k}')">${conTerm(w,'p',left,k)} wks</button>`).join('')}</div>`}
-/* the Release button: what it costs, what it frees up, then the decision */
-function releaseAsk(id){if(mpLocked())return;const w=S.w[id];if(!w||w.own!=='p')return;const c=relCost(w),bank=S.money.p||0,short=Math.max(0,c-bank),n=Math.max(0,w.con||0);
+/* the Release button: what it frees up, then the decision (releasing is free) */
+function releaseAsk(id){if(mpLocked())return;const w=S.w[id];if(!w||w.own!=='p')return;const n=Math.max(0,w.con||0);
  openModal(`<div class="h mhd">Release ${esc(w.name)}?</div><p class="muted">${n} week${n===1?'':'s'} left at ${moSal(sal(w))}${isChamp(id)?' · <b class="bad">their title goes vacant</b>':''}</p>
- <div class="card"><div class="row sb"><span>Contract payout</span><b class="${c?'bad':''}">${money(c)}</b></div>
- <div class="row sb" style="margin-top:4px"><span class="tiny">Bank after</span><b class="tiny ${bank-c<0?'bad':''}">${money(bank-c)}</b></div>${typeof payRoom==='function'?(r=>`<div class="row sb"><span class="tiny">Left over a month after</span><b class="tiny ${r<0?'bad':'good'}">${sgnMoney(r)}</b></div>`)(payRoom('p')+sal(w)*MO):''}</div>
- <button class="btn ${short?'dis':''}" ${short?'aria-disabled="true" style="opacity:.45"':''} onclick="releaseGo('${id}')">Release · ${money(c)}</button>${short?`<div class="muted tiny center">Not enough in the bank.${typeof advHint==='function'?advHint(short):''}</div>`:''}
+ ${typeof payRoom==='function'?(r=>`<div class="card"><div class="row sb"><span class="tiny">Left over a month after</span><b class="tiny ${r<0?'bad':'good'}">${sgnMoney(r)}</b></div></div>`)(payRoom('p')+sal(w)*MO):''}
+ <button class="btn" onclick="releaseGo('${id}')">Release</button>
  <button class="btn ghost" onclick="closeModal()">Keep them</button>`)}
-function releaseGo(id){if(mpLocked())return;const w=S.w[id];if(!w||w.own!=='p')return closeModal();const short=relCost(w)-(S.money.p||0);
- if(short>0&&!(typeof advTap==='function'&&advTap('rel:'+id,short,`${w.name}'s payout`)))return;release(id)}
+function releaseGo(id){if(mpLocked())return;const w=S.w[id];if(!w||w.own!=='p')return closeModal();release(id)}
 window.releaseAsk=releaseAsk;window.releaseGo=releaseGo;
 
 /* ---------- what a wrestler wants (the same for everyone, every time) ---------- */
