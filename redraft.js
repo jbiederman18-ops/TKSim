@@ -86,7 +86,7 @@ hookStep('pDraft','redraft.js',{around(prev,...a){const [id]=a;if(!rdOn())return
  rdBackSheet(id)}});
 function rdBackSheet(id){const w=S.w[id];const rec=rdBackFor('p',w);
  const l=rdBacks('p').sort((x,y)=>(y.g===w.g)-(x.g===w.g)||rdVal(x)-rdVal(y));
- openModal(`<div class="h">Who goes back?</div><p class="muted">${esc(w.name)} joins you at ${moSal(mkt(w))}. Pick who goes back into the pool. They leave for free.</p>
+ openModal(`<div class="h">Who goes back?</div><p class="muted">${esc(w.name)} joins you at ${moSal(mkt(w))}. Pick who goes back into the pool and frees up their cap room.</p>
  ${l.map(y=>{const ok=rdFits('p',w,y);return `<button class="card otool" ${ok?`onclick="rdBack('${id}','${y.id}')"`:'disabled'} style="width:100%;text-align:left${ok?'':';opacity:.5'}"><span class="ott"><b>${esc(y.name)}${rec&&y.id===rec.id?' <span class="tg good">Suggested</span>':''}</b><span>${y.g==='M'?"Men's":"Women's"} · RNG ${Math.round(y.ring)} · MIC ${Math.round(y.mic)} · POP ${Math.round(y.pop)} · ${moSal(sal(y))}${ok?'':' · over your cap'}</span></span></button>`}).join('')||'<p class="muted">Nobody on your roster can go back (champions, rookies and wrestlers in your arcs stay).</p>'}
  <button class="btn sec" style="margin-top:8px" onclick="closeModal()">Cancel</button>`)}
 function rdBack(id,yid){if(!rdOn())return;S.draft.rd.back.p=yid;closeModal();pDraft(id,1)}
@@ -99,7 +99,7 @@ function rdHead(){const d=S.draft,r=d.rd;
  /* why you got your swaps and your place in the order */
  const at=d.order.indexOf('p'),slot=at===d.order.length-1?'last':at===0?'first':['first','second','third'][at],sw=`${r.n.p} swap${r.n.p===1?'':'s'}`,sn=r.sn||seasonNo()-1;
  const why=!r.lead||at<0?'':r.lead==='p'?`You gained the most fans in Season ${sn}, so you get ${sw} and pick ${slot}.`:`${esc(nameOf(r.lead))} gained the most fans in Season ${sn}, so you get ${sw} and pick ${slot}.`;
- return `<div class="card"><div class="h small">🔄 Offseason redraft</div><div class="muted tiny" style="margin:4px 0 8px">Each pick swaps one of yours for someone in the pool. Whoever you send back frees up their cap room, with no contract to pay out. Champions, rookies, created wrestlers and anyone in your arcs stay.${why?` ${why}`:''}</div>
+ return `<div class="card"><div class="h small">🔄 Offseason redraft</div><div class="muted tiny" style="margin:4px 0 8px">Each pick swaps one of yours for someone in the pool. Whoever you send back frees up their cap room. Champions, rookies, created wrestlers and anyone in your arcs stay.${why?` ${why}`:''}</div>
  <div class="tags" style="margin:0">${d.order.map(row).join('')}</div>
  ${rdLeft('p')>0?`<button class="btn sec" style="margin-top:8px" ${onClock()==='p'?'':'disabled'} onclick="rdDone()">Done swapping</button>`:''}</div>`}
 hookStep('draftView','redraft.js',{after(ctx,h){try{if(S.draft&&S.draft.rd)return rdHead()+h}catch(e){console.warn('redraft view',e)}}});
