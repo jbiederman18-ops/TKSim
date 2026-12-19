@@ -3,7 +3,7 @@
 
 Checks: the draft tour and first-week tour start on their own for a new player, each tab's walkthrough starts on its first visit and plays once, every stop finds what it points at,
 every live number in the text still resolves (TUT_MISS is empty), each coach tip fires (the results tip after a real
-show), no stop is longer than TUT_WORDS, returning players get a "What's new" replay of the stops changed since their
+show), no stop is longer than TUT_WORDS or dated past TUT_REV, returning players get a "What's new" replay of the stops changed since their
 version, a reworded tip comes back once, and nothing throws.
 
     pip install playwright && python3 -m playwright install chromium
@@ -258,6 +258,10 @@ async def main(shots):
             else:
                 problems.append("t.results: the Why that rating? tip did not appear after the first show")
             await pg.evaluate("typeof closeModal==='function'&&closeModal()"); await pg.wait_for_timeout(300)
+
+            # a stop dated past TUT_REV can never be marked seen (tipSeen), so it comes back on every visit
+            for sid, since, rev in await pg.evaluate("TUT_STEPS.filter(s=>s.since>TUT_REV).map(s=>[s.id,s.since,TUT_REV])"):
+                problems.append(f'{sid}: since:{since} is past TUT_REV ({rev}) — bump TUT_REV, or it shows again every time')
 
             # every stop fits on a phone card
             for sid, words, cap in await pg.evaluate("""TUT_STEPS.map(s=>{const d=document.createElement('div');d.innerHTML=s.b();
