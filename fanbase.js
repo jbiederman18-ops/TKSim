@@ -474,7 +474,7 @@ function fbSegFacts(m){try{const o={sg:m.sides.map(fbSdG),fin:typeof finOf==='fu
  const t=m.title&&S.titles&&S.titles[m.title];if(t){o.tn=t.n;if(o.w!=null&&typeof AW==='function'&&t.won===AW()&&t.holders.length&&m.sides[o.w].every(id=>t.holders.includes(id)))o.tc=1}
  const ri=typeof riOn==='function'&&riOn(m);if(ri&&S.w[ri.x])o.rx=[S.w[ri.x].name,S.w[ri.x].g==='F'?'f':'m',m.ri.k];
  return o}catch(e){return {}}}
-function fbSeg(m,st,me){return {k:'match',ids:m.sides.flat(),n:m.sides.flat().length,stip:stipKey(m),type:m.type,ri:!!(typeof riOn==='function'&&riOn(m)),ric:!!(typeof riProt==='function'&&riProt(m)),fin:typeof finOf==='function'?finOf(m):'clean',sd:m.sides.map(x=>x.slice()),st,me:!!me,title:!!m.title,txt:typeof matchText==='function'?matchText(m):'',nm:fbMatchName(m),sn:(()=>{try{return m.sides.map(sideName)}catch(e){return []}})(),h:fbHeat(m),...fbSegFacts(m)}}
+function fbSeg(m,st,me){return {k:'match',ids:m.sides.flat(),n:m.sides.flat().length,stip:stipKey(m),type:m.type,ri:!!(typeof riOn==='function'&&riOn(m)),ric:!!(typeof riProt==='function'&&riProt(m)),fin:typeof finOf==='function'?finOf(m):'clean',sd:m.sides.map(x=>x.slice()),st,me:!!me,title:!!m.title,tpf:m.title&&S.titles&&S.titles[m.title]&&typeof presF==='function'?presF(S.titles[m.title]):1,txt:typeof matchText==='function'?matchText(m):'',nm:fbMatchName(m),sn:(()=>{try{return m.sides.map(sideName)}catch(e){return []}})(),h:fbHeat(m),...fbSegFacts(m)}}
 function fbPromo(p,st){return {k:'promo',ids:[p.a,p.b].filter(id=>id&&S.w[id]),st,txt:(S.w[p.a]?S.w[p.a].name:'')+(p.b&&S.w[p.b]?' & '+S.w[p.b].name:'')}}
 /* how much a match speaks to each group: each wrestler gives their share to their group (two groups .6/.4; undiscovered and
    casual draws reach only casuals), the stipulation adds its group, a run-in or a screwy finish feeds Chaos fiends, and a
@@ -606,7 +606,9 @@ function fbCalc(b,segs,show,o){o=o||{};const f=fbSync(b);const X0=S.fbx[b],H=S.f
  /* casuals: tune out unless star power, titles, spectacle and a good show hook them */
  const ids=[...new Set(segs.flatMap(s=>s.ids))];const pops=ids.map(id=>S.w[id]?S.w[id].pop:0).sort((a,b)=>b-a).slice(0,4);const tp=pops.length?(pops.reduce((a,x)=>a+x,0)+FB_TP0*(4-pops.length))/4:0;
  const draws=0;
- const tl=Math.min(1.2,segs.filter(s=>s.title).length*.6)+(o.newch?.6:0);const spec=Math.min(FB_SPECCAP,segs.filter(s=>s.k==='match'&&(s.stip!=='std'||FB_MULTI[s.type])).length*FB_SPEC);
+ /* title matches hook casuals (the two biggest belts count), scaled by each belt's prestige, and so does a new champion */
+ const tpfOf=s=>s.tpf==null?1:s.tpf,tSegs=segs.filter(s=>s.title),tTop=tSegs.map(tpfOf).sort((x,y)=>y-x).slice(0,2),tAll=tSegs.reduce((a,s)=>a+tpfOf(s),0),ncF=o.newch?(o.newch===true?1:+o.newch):0;
+ const tl=tTop.reduce((a,x)=>a+.6*x,0)+.6*ncF;const spec=Math.min(FB_SPECCAP,segs.filter(s=>s.k==='match'&&(s.stip!=='std'||FB_MULTI[s.type])).length*FB_SPEC);
  let cs=0,cw=0;segs.forEach((s,i)=>{const w=s.me?1.6:1;cs+=s.st*w;cw+=w});const cav=cw?cs/cw:0;
  const hs=segs.filter(s=>s.k==='match').map(s=>s.h||0).sort((x,y)=>y-x);let story=0;hs.slice(0,FB_STORYW.length).forEach((h,i)=>story+=Math.max(0,h-FB_STORY0)/FB_STORYH*FB_STORYW[i]);
  story=Math.min(FB_STORYCAP,story)*(show&&show.ppv?1.5:1);res.story=story;
@@ -615,7 +617,7 @@ function fbCalc(b,segs,show,o){o=o||{};const f=fbSync(b);const X0=S.fbx[b],H=S.f
  /* v462: the same casual hooks, segment by segment (the tune-out drift and a new champion's bump belong to the whole night) */
  if(segs.length){const k=up>0?ppvK:1,cs2=(sg,v,w)=>sc(sg,'cas',v,w);
   ids.map(id=>({id,p:S.w[id]?S.w[id].pop:0})).sort((a,b)=>b.p-a.p).slice(0,4).forEach(x=>{const sg=segs.find(s=>s.ids.includes(x.id));if(sg)cs2(sg,(x.p-FB_TP0)*FB_TPK/4*k)});
-  const tN=segs.filter(s=>s.title).length;segs.forEach(s=>{if(s.title)cs2(s,.6*Math.min(1,1.2/(tN*.6))*k)});
+  const tTl=tTop.reduce((a,x)=>a+x,0);segs.forEach(s=>{if(s.title)cs2(s,.6*tpfOf(s)*(tAll?tTl/tAll:1)*k)});
   const spN=segs.filter(s=>s.k==='match'&&(s.stip!=='std'||FB_MULTI[s.type])).length;segs.forEach(s=>{if(s.k==='match'&&(s.stip!=='std'||FB_MULTI[s.type]))cs2(s,FB_SPEC*Math.min(1,FB_SPECCAP/(spN*FB_SPEC))*k)});
   segs.forEach(s=>{cs2(s,(s.st-X.cas)*(s.me?1.6:1)/cw*FB_CAVK*k)});
   if(pdc)segs.forEach(s=>cs2(s,pdc/segs.length*k));/* the production is in every entrance */
@@ -623,7 +625,7 @@ function fbCalc(b,segs,show,o){o=o||{};const f=fbSync(b);const X0=S.fbx[b],H=S.f
   const sk=sr>0?Math.min(FB_STORYCAP,sr)/sr*(show&&show.ppv?1.5:1):0;hm.forEach((s,i)=>{if(sv[i])cs2(s,sv[i]*sk)})}
  /* v578: the stars each segment has to reach to satisfy the crowd it mainly serves (a crowd it gives a real share to, else casuals) */
  res.bar=segs.map(sg=>{let g='cas',m=.5;const e=fbExpo(sg);FB_HC.forEach(h=>{if((e[h]||0)>=m){m=e[h];g=h}});return {g,b:X[g]}});
- res.nc=o.newch&&segs.length?.6*(up>0?ppvK:1):0;
+ res.nc=o.newch&&segs.length?.6*ncF*(up>0?ppvK:1):0;
  res.pct.cas=-FB_DRIFT+up+(segs.length?story:0);res.avg.cas=cw?cav:null;res.E.cas=1;
  const cv=fbCasVerdict({segs,up,story,tp,draws,tl,spec,prod:pdc,q:(cav-X.cas)*FB_CAVK});
  res.vd.cas=cv.vd;res.wy.cas=res.why.cas=cv.why;res.nx.cas=cv.nx;res.mt.cas=cv.mt;res.ms.cas=fbSegBrief(segs,cv.mt,X.cas,'cas');res.xs=fbShowFacts(segs,show);

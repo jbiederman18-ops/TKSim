@@ -64,7 +64,7 @@ function rwMatch(m,ctx,o){const W={};const all=o.all,sides=o.sides,multi=o.multi
  /* Story */
  if(o.heat>0){let bp=null,bh=-1;opPairs(sides).forEach(([a,b])=>{const h=heatOf(a.id,b.id);if(h>bh){bh=h;bp=[a,b]}});
   if(bp)W['Feud heat']=`${nm(bp[0])} vs ${nm(bp[1])}: ${tierWord(bh)} (heat ${Math.round(bh)})${ctx.ppv?' · PPV boost':''}`}
- if(m.title&&S.titles[m.title]){const T=S.titles[m.title];W['Title on the line']=`${T.n} (prestige ${Math.round(T.prestige)})`}
+ if(m.title&&S.titles[m.title]){const T=S.titles[m.title];W['Title on the line']=`${T.n} (${typeof presTier==='function'?presTier(T).toLowerCase()+' belt':'prestige '+Math.round(T.prestige)})`}
  if(o.boil)W['Boiling over']=`${o.boil} finally got hands on each other`;
  if(o.prB){const pr=promiseOf(m);W['Promise payoff']=`promised match${pr&&pr.kind==='contract'?' (contract)':pr&&pr.ppv?' (PPV)':''} delivered`}
  if(o.owT){const g={};all.forEach(w=>{const k=owedWhy(w,m,ctx);if(k)(g[k]=g[k]||[]).push(nm(w))});W['Getting what they were owed']=Object.keys(g).map(k=>`${list(g[k])} ${DELIVER_TXT[k]||'got what they were owed'}`).join(' · ')}

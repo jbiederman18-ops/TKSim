@@ -324,7 +324,8 @@ function titleTiles(d){const ets=titleEts(d);if(!ets.length)return [];const ids=
  ets.forEach(T=>{const on=d.title===T.id;const ch=T.holders.map(h=>W_(h)).filter(Boolean);
   const ow=owed.find(e=>e.title===T.id&&ids.includes(e.a));
   const why=ow?`Pays off ${ln(ow.w)}'s title shot (${ow.lab.toLowerCase()}).`:!ch.length?'The winner takes the belt.':ch.every(c=>ids.includes(c.id))?`${ch.map(ln).join(' & ')} defends.`:'Counts as a title defense.';
-  out.push({x:`t:${T.id}`,k:ch.length?(ow?'Owed title shot':'Championship'):'Vacant title',n:ch.length?`${T.n} on the line`:`Crown the first ${T.n} champion`,d:on?why+' Tap for non-title.':why,fit:!!ow,on})});
+  const pw=typeof presTier==='function'?` ${presTier(T)} belt: ${presWhy(T).charAt(0).toLowerCase()+presWhy(T).slice(1)}`:'';
+  out.push({x:`t:${T.id}`,k:ch.length?(ow?'Owed title shot':'Championship'):'Vacant title',n:ch.length?`${T.n} on the line`:`Crown the first ${T.n} champion`,d:(on?why+' Tap for non-title.':why)+pw,fit:!!ow,on})});
  return out}
 /* v338: the Finish tab also carries the TV blow-off and Money in the Bank cash-ins, which used to live only in the full
    match editor. Same rules as the editor (boPairs / boRow, cashOpts / cashRow). */
