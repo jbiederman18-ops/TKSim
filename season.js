@@ -427,7 +427,7 @@ function clearCard(){if(mpLocked()||!S.card.p.some(slotClearable))return;if(!con
 const fanWar=b=>Math.round(S.fans[b]||0);
 const fanGain=b=>Math.round((S.fans[b]||0)-((S.fans0&&S.fans0[b])!=null?S.fans0[b]:250000));
 /* mid: season two of a year (v895) — the TV deals run the whole year, and a title shot already promised for it stands */
-function seasonStart(mid){S.fans0={};brands().forEach(b=>S.fans0[b]=S.fans[b]);if(!mid){const old=S.tvdeal||{};S.tvdeal={};brands().forEach(b=>S.tvdeal[b]=tvIncome(typeof fbAud==='function'?fbAud(b,'tv'):S.fans[b]));const b0=brands()[0];if(old[b0]!=null&&old[b0]!==S.tvdeal[b0])news(`📺 New TV deals for Season ${seasonNo()}: ${brands().map(b=>`${nameOf(b)} ${moSal(S.tvdeal[b])}`).join(', ')}.`)}Object.values(S.w).forEach(w=>{w.pop0=w.pop;w.w0=w.w||0;w.l0=w.l||0});S.tagW={};S.bestP=null;S.mand={};if(!mid||!S.aiShot||S.aiShot.week<=S.week)S.aiShot=null}
+function seasonStart(mid){S.fans0={};brands().forEach(b=>S.fans0[b]=S.fans[b]);if(!mid){S.fansY={};brands().forEach(b=>S.fansY[b]=S.fans[b])}if(!mid){const old=S.tvdeal||{};S.tvdeal={};brands().forEach(b=>S.tvdeal[b]=tvIncome(typeof fbAud==='function'?fbAud(b,'tv'):S.fans[b]));const b0=brands()[0];if(old[b0]!=null&&old[b0]!==S.tvdeal[b0])news(`📺 New TV deals for Season ${seasonNo()}: ${brands().map(b=>`${nameOf(b)} ${moSal(S.tvdeal[b])}`).join(', ')}.`)}Object.values(S.w).forEach(w=>{w.pop0=w.pop;w.w0=w.w||0;w.l0=w.l||0});S.tagW={};S.bestP=null;S.mand={};if(!mid||!S.aiShot||S.aiShot.week<=S.week)S.aiShot=null}
 function seasonMigrate(st){if(!st||!st.w||st.v80)return;st.v80=1;const S0=S;S=st;try{
  if(!st.fans0){st.fans0={};for(const b in st.fans)st.fans0[b]=st.season===1?250000:st.fans[b]}
  if(st.phase==='season'&&!st.mand)mandTick();

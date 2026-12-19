@@ -1,11 +1,13 @@
 'use strict';
 /* ===================== THE OFFSEASON REDRAFT (v828) =====================
-   Before every season after the first, each GM can swap part of their roster on the normal draft screen. Every pick
+   Before every year after the first, each GM can swap part of their roster on the normal draft screen. Every pick
    is a swap: take someone from the pool (everyone unsigned, plus whoever has been sent back) and send one of your own
    back into it, or stop swapping. Nobody can take a wrestler off another GM's roster.
-   - Order and swaps come from last season's fans gained: the GM who gained the most picks last and gets RD_SLOTS.lead
-     swaps; everyone else gets RD_SLOTS.mid, or RD_SLOTS.far when they gained under RD_FAR of the leader's total.
-   - Sending someone back is free (no contract payout). It goes through leave(), so "the ones that got away" remembers it
+   - Order and swaps come from the fans each GM gained over the whole year, both seasons (rdGain, from S.fansY, taken by
+     seasonStart at the start of each year): the GM who gained the most picks last and gets RD_SLOTS.lead swaps; everyone
+     else gets RD_SLOTS.mid, or RD_SLOTS.far when they gained under RD_FAR of the leader's total. A save from before
+     S.fansY counts the last season (fanGain) until its next year starts.
+   - Sending someone back frees up their cap room. It goes through leave(), so "the ones that got away" remembers it
      as a fair parting.
    - Payroll can rise to the season-one draft cap (capFor × CAP_X), or stay where it is if it's already above that.
    - Champions, rookies, created wrestlers, anyone in one of your arcs and anyone taken in this redraft stay put.
@@ -16,9 +18,11 @@ const RD_SLOTS={lead:3,mid:6,far:8},RD_ROOM=10,RD_FAR=.75,RD_GAIN=3,RD_PASS='__r
 function rdOn(){return !!(S&&S.phase==='draft'&&S.draft&&S.draft.rd)}
 /* the draft's own value of a wrestler (draftChoice's, without the noise) */
 function rdVal(w){return w.pop*.5+w.ring*.35+w.mic*.15+room(w.ring)*UPS_K}
-function rdPlan(){const bs=brands(),g={};bs.forEach(b=>g[b]=fanGain(b));const ord=bs.slice().sort((a,b)=>g[a]-g[b]);
+/* fans gained this year, both seasons */
+function rdGain(b){return S.fansY&&S.fansY[b]!=null?Math.round((S.fans[b]||0)-S.fansY[b]):fanGain(b)}
+function rdPlan(){const bs=brands(),g={};bs.forEach(b=>g[b]=rdGain(b));const ord=bs.slice().sort((a,b)=>g[a]-g[b]);
  const lead=ord[ord.length-1],top=g[lead],n={};
- ord.forEach(b=>n[b]=b===lead?RD_SLOTS.lead:top>0&&g[b]<top*RD_FAR?RD_SLOTS.far:RD_SLOTS.mid);return {ord,n,lead}}
+ ord.forEach(b=>n[b]=b===lead?RD_SLOTS.lead:top>0&&g[b]<top*RD_FAR?RD_SLOTS.far:RD_SLOTS.mid);return {ord,n,lead,yr:!!S.fansY}}
 function rdLeft(b){const r=S.draft&&S.draft.rd;if(!r||r.done[b])return 0;return Math.max(0,(r.n[b]||0)-(r.used[b]||0))}
 function rdCanBack(w,b){const r=S.draft&&S.draft.rd;return !!(r&&w&&w.own===b&&!w.rookie&&!w.cw&&!isChamp(w.id)&&!(r.got[b]||[]).includes(w.id)&&!(b==='p'&&typeof arcIn==='function'&&arcIn(w.id)))}
 function rdBacks(b){return ownList(b).filter(w=>rdCanBack(w,b))}
@@ -38,7 +42,7 @@ function rdNext(d){const r=d.rd,act=b=>rdLeft(b)>0;if(!d.order.some(act)){finish
  let g=0;while(!act(d.order[d.pick])&&g++<64){d.pick++;if(d.pick>=d.order.length){d.pick=0;d.round++}}
  d.rounds=Math.max(d.rounds,d.round);d.at=Date.now()}
 function rdStart(p){const bs=brands(),cap=Math.round(capFor(bs.length)*CAP_X),capB={},per=window.RD_ROOM!=null?window.RD_ROOM:RD_ROOM;bs.forEach(b=>capB[b]=Math.round(Math.max(payroll(b),cap)+p.n[b]*per));
- S.draft={rd:{n:p.n,lead:p.lead,sn:seasonNo()-1,used:{},done:{},got:{},sent:{},back:{}},round:1,pick:0,at:Date.now(),order:p.ord,rounds:Math.max(...p.ord.map(b=>p.n[b])),log:[],capB,pk:(S.draft&&S.draft.pk)||0,prev:S.draft||null};
+ S.draft={rd:{n:p.n,lead:p.lead,sn:seasonNo()-1,yr:p.yr,used:{},done:{},got:{},sent:{},back:{}},round:1,pick:0,at:Date.now(),order:p.ord,rounds:Math.max(...p.ord.map(b=>p.n[b])),log:[],capB,pk:(S.draft&&S.draft.pk)||0,prev:S.draft||null};
  S.phase='draft';dv='pick';
  news(`🔄 The offseason redraft is on: ${p.ord.map(b=>`${nameOf(b)} ${p.n[b]} swaps`).join(', ')}. ${nameOf(p.ord[0])} picks first.`);
  save();tab='home';if(ON()){/* season 1's auto-draft and pick queues don't carry over: every GM decides their own swaps */S.online.auto={};S.online.dq={};if(onClock()!=='p')mpPass(`The offseason redraft is on — you're on the clock.`,onClock());else mpPush()}render()}
@@ -97,8 +101,8 @@ hookStep('dPickLabel','redraft.js',{after(ctx,r,w,oc){if(rdOn()&&oc==='p'&&r==='
 function rdHead(){const d=S.draft,r=d.rd;
  const row=b=>`<span class="tg${b==='p'?' good':''}">${esc(nameOf(b))}: ${r.done[b]?'done':`${rdLeft(b)} of ${r.n[b]} swaps left`}</span>`;
  /* why you got your swaps and your place in the order */
- const at=d.order.indexOf('p'),slot=at===d.order.length-1?'last':at===0?'first':['first','second','third'][at],sw=`${r.n.p} swap${r.n.p===1?'':'s'}`,sn=r.sn||seasonNo()-1;
- const why=!r.lead||at<0?'':r.lead==='p'?`You gained the most fans in Season ${sn}, so you get ${sw} and pick ${slot}.`:`${esc(nameOf(r.lead))} gained the most fans in Season ${sn}, so you get ${sw} and pick ${slot}.`;
+ const at=d.order.indexOf('p'),slot=at===d.order.length-1?'last':at===0?'first':['first','second','third'][at],sw=`${r.n.p} swap${r.n.p===1?'':'s'}`,sn=r.sn||seasonNo()-1,when=r.yr?`across Seasons ${sn-1} and ${sn}`:`in Season ${sn}`;
+ const why=!r.lead||at<0?'':r.lead==='p'?`You gained the most fans ${when}, so you get ${sw} and pick ${slot}.`:`${esc(nameOf(r.lead))} gained the most fans ${when}, so you get ${sw} and pick ${slot}.`;
  return `<div class="card"><div class="h small">🔄 Offseason redraft</div><div class="muted tiny" style="margin:4px 0 8px">Each pick swaps one of yours for someone in the pool. Whoever you send back frees up their cap room. Champions, rookies, created wrestlers and anyone in your arcs stay.${why?` ${why}`:''}</div>
  <div class="tags" style="margin:0">${d.order.map(row).join('')}</div>
  ${rdLeft('p')>0?`<button class="btn sec" style="margin-top:8px" ${onClock()==='p'?'':'disabled'} onclick="rdDone()">Done swapping</button>`:''}</div>`}

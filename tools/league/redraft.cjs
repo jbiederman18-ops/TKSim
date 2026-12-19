@@ -14,10 +14,10 @@ module.exports = async (h) => {
     fail('timed out waiting for', what); for (const k of names) log('   ', k, JSON.stringify(await h.st(P[k]))); return false };
 
   // ---- 1. fast-forward: the season is over, with these standings ----
-  await P.A.evaluate(G => { closeModal(); brands().forEach(b => { S.fans[b] = (S.fans0[b] || 0) + (G[nameOf(b)] || 500000) });
+  await P.A.evaluate(G => { closeModal(); brands().forEach(b => { S.fans[b] = ((S.fansY || S.fans0)[b] || 0) + (G[nameOf(b)] || 500000) });
     S.week = SEASON + 1; S.phase = 'over'; S.awards = seasonAwards(); S.offs = offseasonPlan(); mpPush('🏁 Season 1 is over!') }, GAIN);
   if (!await waitAll(() => S.phase === 'over', 30000, 'every phone at the season\'s end')) return;
-  log('season over on every phone; fans gained', JSON.stringify(await P.B.evaluate(() => Object.fromEntries(brands().map(b => [nameOf(b), fanGain(b)])))));
+  log('season over on every phone; fans gained', JSON.stringify(await P.B.evaluate(() => Object.fromEntries(brands().map(b => [nameOf(b), rdGain(b)])))));
 
   // ---- 2. everyone taps Start Season at once ----
   await Promise.all(names.map(async k => { await sleep(Math.random() * 300); await P[k].evaluate(() => { closeModal(); nextSeason() }) }));

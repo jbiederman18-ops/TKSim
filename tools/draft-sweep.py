@@ -14,7 +14,10 @@ Strategies: auto (the game's own picker), random (any wrestler that fits each pi
 
 The offseason redraft (redraft.js) runs between seasons for both sides. To measure without it, pass --pre with a file
 holding `window.RD_OFF=1`; `window.RD_ROOM=<$K/wk per swap>` tries another payroll allowance.
-Baseline (v828, Normal, 32 games, --seasons 3, seasons won S1/S2/S3):
+Seasons are 16 weeks, two a year; the redraft runs before S3.
+Baseline (v901, Normal, 24 games, --strats auto,random --seasons 4, seasons won S1/S2/S3; S4 doesn't finish):
+    auto .88/.88/.50   random .58/.71/.21   (v900, the redraft on Season 2's fans only: auto .75/.83/.42, random .62/.58/.12)
+Older baseline (v828, 40-week seasons, 32 games, --seasons 3):
     redraft off   auto .97/.69/.41   random .75/.22/.22
     RD_ROOM 10    auto .97/.69/.66   random .72/.50/.50   <- shipped
     RD_ROOM 20    auto .97/.78/.59   random .62/.72/.53   (a bad draft stops mattering)
@@ -83,7 +86,7 @@ def report(res, log):
     print('\nSEASONS')
     for n, G in res.items():
         for sn in (1, 2, 3):
-            S = [s for g in G for s in g['seasons'] if s['season'] == sn and s['weeks'] >= 38]
+            S = [s for g in G for s in g['seasons'] if s['season'] == sn and s['weeks'] >= 15]
             if not S: continue
             E = [s['end'] for s in S]
             print(f"{n:>9} S{sn} n={len(S)}  ★ {m([st.mean(s['rp']) for s in S])} vs {m([st.mean(s['rai']) for s in S])}  nights {m([s['wins'] / s['weeks'] for s in S])}  "
@@ -108,7 +111,7 @@ def main():
         keep = [x.strip() for x in a.strats.split(',')]
         for k in list(STRATS):
             if k not in keep: del STRATS[k]
-    t = time.time(); res = asyncio.run(run(a.games, a.seasons * 41, a.diff, a.invest, a.log, pre))
+    t = time.time(); res = asyncio.run(run(a.games, a.seasons * 17, a.diff, a.invest, a.log, pre))
     print(f'{sum(len(v) for v in res.values())} games in {round(time.time() - t)}s ({a.diff})\n'); report(res, a.log)
     if a.dump: json.dump(res, open(a.dump, 'w'))
 
