@@ -77,14 +77,14 @@ function mcNote(s){const ns=s.notes||[];const ev=typeof arcEvOf==='function'?ns.
 function mcTeams(s){if(!s||!s.sv||!S.w)return null;const by=x=>x.filter(id=>S.w[id]).sort((a,b)=>S.w[b].pop-S.w[a].pop);
  const sd=(s.sd||[]).map(by),wi=s.wi==null?-1:s.wi;let sides=[];const ex=[];
  if(sd.length<=2){sides=sd.map((x,i)=>({ids:x,r:wi<0?'':wi===i?'w':'l'})).filter(x=>x.ids.length);if(wi>0)sides.sort((a,b)=>(a.r==='w'?0:1)-(b.r==='w'?0:1))}
- else{const W=sd[wi]||sd[0],ot=by(sd.filter(x=>x!==W).flat());sides=[{ids:W,r:wi>=0?'w':''},{ids:ot.slice(0,1),r:wi>=0?'l':''}].filter(x=>x.ids.length);
-  ot.slice(1).forEach(id=>ex.push({id,d:'r',r:wi>=0?'l':''}))}
- sides.forEach((x,i)=>{x.d=i?'r':'l';x.ids.slice(2).forEach(id=>ex.splice(i?ex.length:0,0,{id,d:x.d,r:x.r}));x.ids=x.ids.slice(0,2)});
+ else{const W=sd[wi]||sd[0],ot=by(sd.filter(x=>x!==W).flat());sides=[{ids:W,r:wi>=0?'w':''},{ids:ot,r:wi>=0?'l':''}].filter(x=>x.ids.length)}
+ /* up to four a side, two to a row: a side of three or four makes the whole banner two rows tall */
+ sides.forEach((x,i)=>{x.d=i?'r':'l';x.ids.slice(4).forEach(id=>ex.splice(i?ex.length:0,0,{id,d:x.d,r:x.r}));x.ids=x.ids.slice(0,4)});
  const seen=new Set([...sides.flatMap(x=>x.ids),...ex.map(x=>x.id)]);Object.keys(s.sv).forEach(id=>{if(!seen.has(id)&&S.w[id])ex.push({id,d:sides.length?'r':'l',r:''})});
  return {sides,ex}}
 const mcSx=(s,id,inl)=>typeof window.sxStrip==='function'?window.sxStrip(s,id,inl):'';
 /* a side of two: a mini card each, the bigger name on the outside */
-function mcTag(x,o,s){return `<div class="mcsd ${x.d} tag${x.r?' r'+x.r:''}">${x.ids.map(id=>{const w=S.w[id],t=mcBelt(id,o);
+function mcTag(x,o,s){return `<div class="mcsd ${x.d} tag${x.ids.length>2?' g2':''}${x.r?' r'+x.r:''}">${x.ids.map(id=>{const w=S.w[id],t=mcBelt(id,o);
  return `<span class="mcmi"><span class="mcph">${mcFig(w)}${mcSx(s,id)}</span><span class="mcmn">${t?`<em class="mcch">${esc(t.n)}</em>`:''}<b>${esc(mcSplit(w)[1])}</b></span></span>`}).join('')}<i class="mcwin">WIN</i></div>`}
 /* the rest of the match, along the bottom of the banner under their own side; a big match lists the ones whose stats moved */
 function mcRest(ex,s){if(!ex.length)return '';let l=ex,more=0;
@@ -102,7 +102,7 @@ function mcRowT(o,b,bi,si,s,n,main,T){const it={s,b,bi,si},sd=T.sides;
  const mid=`<div class="mcmid">${kind?`<span class="mck">${esc(kind)}</span>`:''}${sd.length>1?`<i class="mcvs">${vs}</i>`:''}<span class="mcst">${SR_GHOST}</span></div>`;
  const side=x=>x.ids.length>1?mcTag(x,o,s):mcSide({id:x.ids[0],r:x.r},x.d,o,s);
  const face=sd.length?(sd.length>1?side(sd[0])+mid+side(sd[1]):`<div class="mcone">${side(sd[0])}${mid}</div>`):`<div class="mctx"><span>${esc(s.txt)}</span>${mid}</div>`;
- return `<div class="mcr${main?' me':''}" id="srw-${bi}-${si}" data-k="${bi}-${si}"><div class="mcbk"><span class="mcno" aria-hidden="true">${String(si+1).padStart(2,'0')}</span><b>${main?'Main event':'Segment '+(si+1)}</b>${main?SR_DRUM:''}</div>
+ return `<div class="mcr${main?' me':''}${sd.some(x=>x.ids.length>2)?' two':''}" id="srw-${bi}-${si}" data-k="${bi}-${si}"><div class="mcbk"><span class="mcno" aria-hidden="true">${String(si+1).padStart(2,'0')}</span><b>${main?'Main event':'Segment '+(si+1)}</b>${main?SR_DRUM:''}</div>
  <div class="mcfr${sd.length>1?'':' solo'}">${face}</div>${mcRest(T.ex,s)}${mcFans(o,it)}${mcNote(s)}</div>`}
 /* one poster: the show's name, its banners top (main event) to bottom (opener), the night's fans */
 function mcPoster(o,k,i){const bi=o.blocks.findIndex(b=>b.brand===k);if(bi<0)return '';const b=o.blocks[bi],t=mcTheme(o,b),nm=mcWho(o,b);
@@ -260,6 +260,10 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mcmn{position:absolute;left:0;right:0;bottom:17px;z-index:2;display:flex;flex-direction:column;align-items:center;padding:0 2px;line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 8px rgba(0,0,0,.8)}
 .mcmn b{max-width:100%;font:800 clamp(11px,3.4cqw,16px)/1 var(--mc-f);text-transform:uppercase;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mcmn .mcch{max-width:100%;font-size:8px;margin-bottom:1px}
+/* three or four a side: the banner is two rows tall, the mini cards two to a row from the outer edge */
+.mcr.two .mcfr{height:calc(var(--lh) * 2)}
+.mcsd.tag.g2{flex-wrap:wrap;align-content:stretch;row-gap:2px}
+.mcsd.tag.g2>.mcmi{flex:0 0 calc(50% - 1px);max-width:var(--fw);height:calc(50% - 1px)}
 .mcsd.tag>.mcwin{top:3px;bottom:auto;z-index:3;transform:translateY(-140%)}
 .mcr.dn .mcsd.rl .mcmn{opacity:.6;transition:opacity .4s}
 /* the rest of the match: a row along the bottom of the banner, each name with its stats, under their own side */
