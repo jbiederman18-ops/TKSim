@@ -26,11 +26,14 @@ const FX={callout:[2],battle:[3],openc:[1,['cal','Sets up a match']],attack:[4],
 const HW=['','Builds some heat','Builds more heat','Builds a lot of heat','Builds the most heat'];
 window.promoChips=function(type,b){const f=FX[type];if(!f)return '';const [h,...l]=Array.isArray(f)?f:b?f.duo:f.solo;
  return `<span class="txfx">${h?`<b class="fxh" role="img" aria-label="${HW[h]}">Heat<span>${svg('up').repeat(h)}</span></b>`:''}${l.map(([i,t])=>`<b>${svg(i)}${t}</b>`).join('')}</span>`};
-/* the Title tab: what putting this belt on the line does, at a glance — up arrows by the belt's standing (presTier) for the
-   match and the casual fans, and the stamina it costs everyone in the match (TITLE_FAT) */
-const TW=['','A little','More','A lot'];
-window.titleChips=function(T){if(!T||typeof presTier!=='function')return '';const t=presTier(T),n=t==='Legendary'?3:t==='Prestigious'?2:1;
- const up=l=>`<b class="fxu" role="img" aria-label="${TW[n]} ${l.toLowerCase()}">${l}<span>${svg('up').repeat(n)}</span></b>`;
+/* the Title tab: what putting this belt on the line does, at a glance. Arrows are in proportion to the most a belt can give
+   (prestige 100 = three), worked out from the engine's own formulas — titleBon for the match, presF for the casual fans —
+   so they follow the math if it changes. The match bonus runs down to almost nothing; the fan draw never drops below a
+   third. Then the stamina everyone in the match spends (TITLE_FAT). */
+const TW=['Barely any','A little','More','A lot'];
+window.titleChips=function(T){if(!T||typeof presF!=='function'||typeof titleBon!=='function')return '';const top={prestige:100};
+ const n=(v,mx)=>Math.max(0,Math.min(3,Math.round(3*v/mx)));
+ const row=(l,k)=>`<b class="fxu" role="img" aria-label="${TW[k]} ${l==='Match'?'lift to the match':'casual fans'}">${l}<span>${k?svg('up').repeat(k):'–'}</span></b>`;
  const f=typeof TITLE_FAT!=='undefined'?Math.round((TITLE_FAT-1)*100):0;
- return `<span class="txfx">${up('Match quality')}${up('Casual fans')}${f?`<b>${svg('bolt')}+${f}% stamina</b><i class="fxs">They leave it all in the ring</i>`:''}</span>`};
+ return `<span class="txfx">${row('Match',n(titleBon(T),titleBon(top)))}${row('Casuals',n(presF(T),presF(top)))}${f?`<b>${svg('bolt')}+${f}% stamina</b><i class="fxs">They leave it all in the ring</i>`:''}</span>`};
 })();

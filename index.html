@@ -40,7 +40,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v880';
+const APP_VERSION='v881';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -1741,7 +1741,7 @@ function rateMatch(m,ctx){ctx=ctx||{};
  let pen=0,penWhy='',stale=false,rep=false,repLight=false,repWhy='',boil=null;
  for(let i=0;i<sides.length;i++)for(let j=i+1;j<sides.length;j++)for(const a of sides[i])for(const b of sides[j]){if(!ctx.ppv&&repMatch(a.id,b.id,m.type)&&(!rep||(repLight&&repFull(a.id,b.id,m.type)))){rep=true;repLight=!repFull(a.id,b.id,m.type);repWhy=`${a.name} vs ${b.name}`}if(!boil&&boilingOver(a.id,b.id))boil=`${a.name} and ${b.name}`;if(isStale(a.id,b.id))stale=true}
  const stipB=(ringS-ring)*.5+(sk!=='std'&&heat>=50?(st.hb==null?3:st.hb):0);
- const t=m.title?S.titles[m.title]:null;const titleB=t?t.prestige*.025:0;/* v626: up to +¼★ (was +½★) */
+ const t=m.title?S.titles[m.title]:null;const titleB=titleBon(t);/* v626: up to +¼★ (was +½★) */
  const multi=m.type==='triple'||m.type==='four'||m.type==='gauntlet'||isSp(m);const typeB=chaosB(all,m);const sameB=crowdShare(sides);
  const mainSl=isMainSlot(m,ctx);const traitB=mean(w=>(ctx.ppv&&hasT(w,'bigm')?5:0)+((multi||st.dare)&&hasT(w,'dare')?4:0)+(mainSl&&hasT(w,'show')?4:0)+trStipFlat(w,sk));
  const fatT=-(()=>{const px=ctx.preview?preFat(m,ctx.ppv):null;return mean(w=>Math.max(0,w.fat+(px&&px[w.id]||0)-FAT_OK))})()*.08;
@@ -1860,6 +1860,8 @@ function prestUp(t,g){if(g>0)g*=clamp((105-t.prestige)/40,.1,1);t.prestige=clamp
    1 at PRES_MID, where a held belt sits on average in play (balance-sim: mean ~83, middle 80% 65–97), so on average it pays what a title always did */
 const PRES_MID=84;
 function presF(t){return t?clamp((t.prestige||0)/PRES_MID,.4,1.2):1}
+/* a title match's bonus to the rating (raw, ×10 = stars): up to +¼★ for a belt at 100. The Title tab's arrows (promofx.js) read this and presF */
+function titleBon(t){return t?(t.prestige||0)*.025:0}
 const PRES_T=[[92,'Legendary'],[78,'Prestigious'],[60,'Respected'],[40,'Modest'],[0,'Tarnished']];
 function presTier(t){const p=t?t.prestige||0:0;return PRES_T.find(x=>p>=x[0])[1]}
 /* what the belt's standing does, in words: for the Title tab, the title rows and the results */
