@@ -1,5 +1,5 @@
 /* Tony Khan Simulator — a glimpse at what each kind of promo is good for, on its tile in the Promo type tab (v866).
-   General on purpose: no numbers, and nothing worked out for the pair picked. Heat is one to three up arrows for how much that
+   General on purpose: no numbers, and nothing worked out for the pair picked. Heat is one to four up arrows for how much that
    kind of promo raises it, in the feuds' orange, always the first line, so tiles compare at a glance; under it, a flat icon and a word for anything else that kind of promo does. Icons are drawn here (no emojis, and no bars: those rate what you've booked).
    The arrows follow the order the game really stirs heat up in (plainPromo: QP_BEATS, QP_HX); keep them matching when you
    change how much heat a kind of promo builds. solo / duo replace a tile's list when one or two wrestlers are picked. */
@@ -17,12 +17,12 @@ const P={
  cal:'<path fill-rule="evenodd" d="M6 1.500h2.500V4h7V1.500H18V4h4v18H2V4h4zM4.300 9.500v10.200h15.400V9.500zM7 12h4v4H7z"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
 const MOR=['smile','Morale'],MIC=['mic','Mic skill'],CH=['link','Chemistry'],PR=['crown','Prestige'],TU=['swap','Switches sides'],POP=['crowd','Popularity'];
-/* [heat arrows, 0 to 3, ...what else it does] */
-const FX={callout:[1],battle:[2],openc:[1,['cal','Sets up a match']],attack:[3],
- interview:{solo:[0,MOR,MIC],duo:[2,MOR,MIC]},contract:[2,['ticket','PPV hype']],
- rally:{solo:[0,['smile','Faction morale']],duo:[0,CH]},champ:{solo:[0,PR],duo:[1,PR]},
- turn:{solo:[0,TU],duo:[1,TU]},vignette:{solo:[0,POP],duo:[0,POP,CH]}};
-const HW=['','Builds some heat','Builds more heat','Builds the most heat'];
+/* [heat arrows, 0 to 4: about one for every 9 heat it adds to a new feud on average, ...what else it does] */
+const FX={callout:[2],battle:[3],openc:[1,['cal','Sets up a match']],attack:[4],
+ interview:{solo:[0,MOR,MIC],duo:[3,MOR,MIC]},contract:[3,['ticket','PPV hype']],
+ rally:{solo:[0,['smile','Faction morale']],duo:[0,CH]},champ:{solo:[0,PR],duo:[2,PR]},
+ turn:{solo:[0,TU],duo:[2,TU]},vignette:{solo:[0,POP],duo:[0,POP,CH]}};
+const HW=['','Builds some heat','Builds more heat','Builds a lot of heat','Builds the most heat'];
 window.promoChips=function(type,b){const f=FX[type];if(!f)return '';const [h,...l]=Array.isArray(f)?f:b?f.duo:f.solo;
  return `<span class="txfx">${h?`<b class="fxh" role="img" aria-label="${HW[h]}">Heat<span>${svg('up').repeat(h)}</span></b>`:''}${l.map(([i,t])=>`<b>${svg(i)}${t}</b>`).join('')}</span>`};
 })();

@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v872';
+const APP_VERSION='v873';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -2217,9 +2217,9 @@ function aiChoose(ch,ctx){if(ctx&&ctx.QUIET){const safe=ch.filter(c=>!c.ch&&!c.t
    bring out a mystery figure, start a countdown or bring in a third wrestler — those only come from calls you make.
    QP_BEATS = how many moments a promo has (solo / face to face), matched to how many calls a played promo makes. */
 const QP_BEATS={solo:2,duo:{battle:3,contract:3,interview:3},duoDef:2},QP_HEAT=.7,QP_SC=1,QP_ANS=.2;
-/* heat by kind of promo, set so the average amounts sit at one, two or three arrows on the Promo type tiles (promofx.js):
-   a sneak attack builds the most, about two thirds of that is two arrows, about a third to two fifths is one */
-const QP_HX={attack:1.7,callout:.82,turn:.82,champ:.82};
+/* extra heat by kind of promo: a sneak attack stirs up the most of any segment. The arrows on the Promo type tiles
+   (promofx.js) follow these averages, so measure again and update them there when this or QP_BEATS changes. */
+const QP_HX={attack:1.7};
 function quietPromo(p,brand){const ctx=promoCtx(p,brand);ctx.QUIET=1;const ans=p.type==='openc'?ctx.X:null;ctx.X=null;ctx.MYST=null;ctx.CD=null;const st=newSt();
  let ch=[];try{ch=(openScene(p,ctx,1).ch||[]).filter(c=>!c.ch&&!c.turn&&!c.stp&&!c.drop)}catch(e){}
  if(!ch.length)ch=[{s:'mic',d:.08,h:8,p:2}];const n=ch.length,av=k=>ch.reduce((a,c)=>a+(c[k]||0),0)/n;
