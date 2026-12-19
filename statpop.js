@@ -1,7 +1,7 @@
 /* ===================== STAT CHANGES IN THE REVEAL (v772) =====================
    When a segment moves a wrestler's popularity, ring or mic past a whole number, the reveal shows it under that banner:
-   the number ticks up or down on the strip of stats on that wrestler's banner photo or mini card (v843, v849), or on the
-   row of names along the bottom of the banner for anyone past two a side (v849). The reason (a losing streak, a win over a
+   the number ticks up or down on the strip of stats over that wrestler's banner photo (v843), or, for anyone the banner
+   doesn't picture, on a short line with the name and the number (v812). The reason (a losing streak, a win over a
    bigger name, a better worker to learn from, too many weeks on the mic…) is in the full results, under the segment.
    Each match or promo is measured on its own: applyMatch / applyPromo take a "before" picture of everyone in it, and the
    segment is closed at the start of the next one (or the end of that show's card), so a wrestler booked twice tonight
@@ -75,12 +75,12 @@ hookStep('airPair','statpop.js: rows onto the segments',{before(){PEND=null},aft
 /* the reveal: the wrestlers pictured on a banner carry their Ring, Mic and Popularity on their photo (sxStrip); a stat
    that moved ticks from the old number to the new one and flashes green or red (sxPlay) */
 /* it reads like the strip on a wrestler card (cards.js tcStrip): letter then number, the best stat a size up */
-function sxStrip(s,id,inl){const v=s&&s.sv&&s.sv[id];if(!v)return '';const hi=Math.max(v[3],v[4],v[5]),one=[v[3],v[4],v[5]].filter(x=>x===hi).length===1;
- return `<span class="mcsv${inl?' inl':''}">${['R','M','P'].map((l,i)=>{const a=v[i],b=v[i+3],h=one&&b===hi?' hi':'';if(a===b)return `<span class="${h}"><i>${l}</i><b>${b}</b></span>`;
+function sxStrip(s,id){const v=s&&s.sv&&s.sv[id];if(!v)return '';const hi=Math.max(v[3],v[4],v[5]),one=[v[3],v[4],v[5]].filter(x=>x===hi).length===1;
+ return `<span class="mcsv">${['R','M','P'].map((l,i)=>{const a=v[i],b=v[i+3],h=one&&b===hi?' hi':'';if(a===b)return `<span class="${h}"><i>${l}</i><b>${b}</b></span>`;
   return `<span class="${b>a?'up':'dn'}${h}"><i>${l}</i><b class="sxn" data-a="${a}" data-b="${b}">${b}</b></span>`}).join('')}</span>`}
-/* everyone in a segment with kept stats is on its banner (matchcard.js mcTeams); a show aired before they were kept gets
-   one short line under the banner instead */
-function sxHtml(s){if(s&&s.sv)return '';const l=s&&Array.isArray(s.sx)?s.sx.filter(r=>S.w[r[0]]):[];if(!l.length)return '';
+/* whoever isn't pictured (a tag partner, the rest of a multi-person match) gets one short line under the banner instead */
+function sxPic(s){if(!s||!s.sv||typeof srPick!=='function')return [];try{return (srPick(s)||[]).map(c=>c.id).filter(id=>s.sv[id])}catch(e){return []}}
+function sxHtml(s){const pic=sxPic(s);const l=s&&Array.isArray(s.sx)?s.sx.filter(r=>S.w[r[0]]&&!pic.includes(r[0])):[];if(!l.length)return '';
  return `<div class="mcsxs">${l.map(([id,k,a,b])=>{const up=b>a;
   return `<span class="sxc ${up?'up':'dn'}"><b>${esc(S.w[id].name)}</b> ${SX_N[k]||k} <b class="sxn" data-a="${a}" data-b="${b}">${b}</b><i>${up?'▲':'▼'}</i></span>`}).join('')}</div>`}
 /* the full results: every change with its reason, under the segment */

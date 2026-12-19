@@ -45,8 +45,7 @@ function mcTheme(o,b){if(b.brand==='x')return MC_TV.dream;const nm=mcShow(o,b);
  const tk=MC_TV_KEY[String(nm).toLowerCase()];if(tk)return MC_TV[tk];return mcPal(MC_ANY[mcHash(nm)%MC_ANY.length])}
 const mcVars=t=>`--mc-bg:${t.bg};--mc-bg2:${t.bg2};--mc-row:${t.row};--mc-row2:${t.row2};--mc-rule:${t.rule};--mc-a:${t.a};--mc-b:${t.b};--mc-ink:${t.ink};--mc-edge:${t.edge}${t.tf?`;--mc-tf:${t.tf};--mc-tw:400;--mc-ts:normal;--mc-tk:${t.tk};--mc-tl:${t.tl}`:''}`;
 /* names the way a poster prints them: the first name small over the last name */
-function mcSplit(w){const p=String(w.name).trim().split(/\s+/);let last=p.pop();/* a particle stays with the name it belongs to: Andrade / El Ídolo */while(p.length>1&&/^(el|la|los|las|de|del|da|di|do|dos|van|von|der|le|du|st\.?)$/i.test(p[p.length-1]))last=p.pop()+' '+last;return [p,last]}
-function mcName(w){const [p,last]=mcSplit(w);return `${p.length?`<small>${esc(p.join(' '))}</small>`:''}<b${last.length>10?' class="l3"':last.length>7?' class="l2"':''}>${esc(last)}</b>`}
+function mcName(w){const p=String(w.name).trim().split(/\s+/);let last=p.pop();/* a particle stays with the name it belongs to: Andrade / El Ídolo */while(p.length>1&&/^(el|la|los|las|de|del|da|di|do|dos|van|von|der|le|du|st\.?)$/i.test(p[p.length-1]))last=p.pop()+' '+last;return `${p.length?`<small>${esc(p.join(' '))}</small>`:''}<b${last.length>10?' class="l3"':last.length>7?' class="l2"':''}>${esc(last)}</b>`}
 /* the wrestler standing in the banner: everyone's card photo, fading into the banner around them */
 function mcFig(w){return `<span class="mcfg">${typeof portrait==='function'?portrait(w):''}</span>`}
 /* the belt over a name is the one they walked in with: titles as they stood before the show (airPair's result keeps them as ch0, and that result becomes S.last),
@@ -70,78 +69,24 @@ function mcNote(s){const ns=s.notes||[];const ev=typeof arcEvOf==='function'?ns.
  const mw=s.bd&&s.bd.mw;
  /* v772: the stats this segment moved, counted up or down with the reason (statpop.js) */const sx=typeof window.sxHtml==='function'?window.sxHtml(s):'';
  return lead||ev.length||mw||fe.length||sx?`<div class="mcnote">${lead?`<div class="twnote">${esc(lead)}</div>`:''}${mw?`<div class="twnote mwhy">${esc(mw)}</div>`:''}${sx}${ev.map(arcEvHtml).join('')}${fe.map(window.fdEvHtml).join('')}</div>`:''}
-/* v849: everyone in a segment is on its banner, each with their own Ring, Mic and Popularity (statpop.js keeps them as s.sv).
-   A side of one is the big poster layout; a side of two or more pictures its two biggest names as mini cards (photo, last
-   name, stats); everyone else (the third of a trios team, the rest of a multi-person match) gets a row along the bottom of
-   the banner. Shows aired before the stats were kept (no s.sv) use srPick's one-a-side layout. */
-function mcTeams(s){if(!s||!s.sv||!S.w)return null;const by=x=>x.filter(id=>S.w[id]).sort((a,b)=>S.w[b].pop-S.w[a].pop);
- const sd=(s.sd||[]).map(by),wi=s.wi==null?-1:s.wi;let sides=[];const ex=[];
- if(sd.length<=2){sides=sd.map((x,i)=>({ids:x,r:wi<0?'':wi===i?'w':'l'})).filter(x=>x.ids.length);if(wi>0)sides.sort((a,b)=>(a.r==='w'?0:1)-(b.r==='w'?0:1))}
- else{const W=sd[wi]||sd[0],ot=by(sd.filter(x=>x!==W).flat());sides=[{ids:W,r:wi>=0?'w':''},{ids:ot,r:wi>=0?'l':''}].filter(x=>x.ids.length)}
- /* up to four a side, two to a row: a side of three or four makes the whole banner two rows tall */
- sides.forEach((x,i)=>{x.d=i?'r':'l';x.ids.slice(4).forEach(id=>ex.splice(i?ex.length:0,0,{id,d:x.d,r:x.r}));x.ids=x.ids.slice(0,4)});
- const seen=new Set([...sides.flatMap(x=>x.ids),...ex.map(x=>x.id)]);Object.keys(s.sv).forEach(id=>{if(!seen.has(id)&&S.w[id])ex.push({id,d:sides.length?'r':'l',r:''})});
- return {sides,ex}}
-const mcSx=(s,id,inl)=>typeof window.sxStrip==='function'?window.sxStrip(s,id,inl):'';
-/* a side of two: a mini card each, the bigger name on the outside */
-function mcTag(x,o,s){return `<div class="mcsd ${x.d} tag${x.ids.length>2?' g2':''}${x.r?' r'+x.r:''}">${x.ids.map(id=>{const w=S.w[id],t=mcBelt(id,o);
- return `<span class="mcmi"><span class="mcph">${mcFig(w)}${mcSx(s,id)}</span><span class="mcmn">${t?`<em class="mcch">${esc(t.n)}</em>`:''}<b>${esc(mcSplit(w)[1])}</b></span></span>`}).join('')}<i class="mcwin">WIN</i></div>`}
-/* the rest of the match, along the bottom of the banner under their own side; a big match lists the ones whose stats moved */
-function mcRest(ex,s){if(!ex.length)return '';let l=ex,more=0;
- if(ex.length>6){const mv=x=>{const v=s.sv[x.id];return v&&(v[0]!==v[3]||v[1]!==v[4]||v[2]!==v[5])};l=ex.filter(mv).slice(0,6);more=ex.length-l.length}
- const chip=x=>`<span class="mcxc${x.r?' r'+x.r:''}"><b>${esc(mcSplit(S.w[x.id])[1])}</b>${mcSx(s,x.id,1)}</span>`;
- return `<div class="mcxr"><div class="mcxa">${l.filter(x=>x.d==='l').map(chip).join('')}</div><div class="mcxa r">${l.filter(x=>x.d!=='l').map(chip).join('')}${more?`<span class="mcxm">+${more} more</span>`:''}</div></div>`}
-function mcRow(o,b,bi,si){const s=b.segs[si],n=b.segs.length,main=n>1&&si===n-1,T=mcTeams(s);if(T)return mcRowT(o,b,bi,si,s,n,main,T);const cs=srPick(s);const it={s,b,bi,si};
+function mcRow(o,b,bi,si){const s=b.segs[si],n=b.segs.length,main=n>1&&si===n-1,cs=srPick(s);const it={s,b,bi,si};
  const kind=String(s.sub||'').split(' · ').pop()||'';const vs=s.wi==null||s.wi<0?'&amp;':'vs';
  const mid=`<div class="mcmid">${kind?`<span class="mck">${esc(kind)}</span>`:''}${cs&&cs.length>1?`<i class="mcvs">${vs}</i>`:''}<span class="mcst">${SR_GHOST}</span></div>`;
  const face=cs&&cs.length?(cs.length>1?mcSide(cs[0],'l',o,s)+mid+mcSide(cs[1],'r',o,s):`<div class="mcone">${mcSide(cs[0],'l',o,s)}${mid}</div>`):`<div class="mctx"><span>${esc(s.txt)}</span>${mid}</div>`;
  return `<div class="mcr${main?' me':''}" id="srw-${bi}-${si}" data-k="${bi}-${si}"><div class="mcbk"><span class="mcno" aria-hidden="true">${String(si+1).padStart(2,'0')}</span><b>${main?'Main event':'Segment '+(si+1)}</b>${main?SR_DRUM:''}</div>
- <div class="mcfr${cs&&cs.length>1?'':' solo'}">${face}</div><div class="mcres">${mcFans(o,it)}${mcNote(s)}</div></div>`}
-function mcRowT(o,b,bi,si,s,n,main,T){const it={s,b,bi,si},sd=T.sides;
- const kind=String(s.sub||'').split(' · ').pop()||'';const vs=s.wi==null||s.wi<0?'&amp;':'vs';
- const mid=`<div class="mcmid">${kind?`<span class="mck">${esc(kind)}</span>`:''}${sd.length>1?`<i class="mcvs">${vs}</i>`:''}<span class="mcst">${SR_GHOST}</span></div>`;
- const side=x=>x.ids.length>1?mcTag(x,o,s):mcSide({id:x.ids[0],r:x.r},x.d,o,s);
- const face=sd.length?(sd.length>1?side(sd[0])+mid+side(sd[1]):`<div class="mcone">${side(sd[0])}${mid}</div>`):`<div class="mctx"><span>${esc(s.txt)}</span>${mid}</div>`;
- return `<div class="mcr${main?' me':''}${sd.some(x=>x.ids.length>2)?' two':''}" id="srw-${bi}-${si}" data-k="${bi}-${si}"><div class="mcbk"><span class="mcno" aria-hidden="true">${String(si+1).padStart(2,'0')}</span><b>${main?'Main event':'Segment '+(si+1)}</b>${main?SR_DRUM:''}</div>
- <div class="mcfr${sd.length>1?'':' solo'}">${face}</div>${mcRest(T.ex,s)}<div class="mcres">${mcFans(o,it)}${mcNote(s)}</div></div>`}
+ <div class="mcfr${cs&&cs.length>1?'':' solo'}">${face}</div>${mcFans(o,it)}${mcNote(s)}</div>`}
 /* one poster: the show's name, its banners top (main event) to bottom (opener), the night's fans */
-/* v851: on a computer (desk.js) each show's poster is laid out for the card that was booked, like a puzzle. Every banner
-   asks for the room its wrestlers need (mcNeed, in "photo widths": a side of one stands with its name beside it, a side of
-   two to four needs a mini card each, the plate and stars sit between); banners fill rows in running order until the next
-   one wouldn't fit, then each row is stretched to the full width in proportion (24 columns). The main event always has a
-   row of its own, and a row holding a side of three or four stands a little taller. Phones keep one banner under another. */
-/* the room each banner needs, in photo widths: a side of one is its photo and name (2), a side of two to four a mini card
-   each, the plate and stars between them (1.1) */
-function mcNeed(s){const T=mcTeams(s);const n=T?T.sides.map(x=>x.ids.length):(srPick(s)||[]).map(()=>1);
- if(!n.length)return {w:3,big:false};return {w:n.reduce((a,k)=>a+(k<=1?2:k),0)+1.1,big:n.some(k=>k>2),two:n.length===2}}
-/* how many photo widths fit across a row when the poster has r rows: the rows share the poster's height (the main event's
-   row a third taller), a photo is .82 of its banner's height, and each banner gives ~56px to its crowds and note */
-function mcWH(){return [Math.min(1700,(window.innerWidth||1400)*.96),Math.max(420,(window.innerHeight||900)-230)]}
-function mcCap(r,main){const [W,H]=mcWH();const h=H/(r+(main?.35:0))-56;return W/Math.max(40,.82*h)}
-function mcPack(ix,b,cap){const n=b.segs.length,rows=[];let cur=null;
- ix.forEach(si=>{const main=n>1&&si===n-1,nd=mcNeed(b.segs[si]);
-  if(main||!cur||cur.w+nd.w>cap){cur={it:[],w:0,main,big:false};rows.push(cur)}
-  cur.it.push({si,w:nd.w,two:nd.two});cur.w+=nd.w;cur.big=cur.big||nd.big;if(main)cur=null});return rows}
-function mcLayout(b){const ix=b.segs.map((s,si)=>si).reverse(),n=b.segs.length,hasMain=n>1;
- /* the fewest rows that hold the card: try 1, 2, 3… rows until packing at that row height needs no more rows than that */
- let rows=null;for(let r=1;r<=n;r++){const t=mcPack(ix,b,mcCap(r-(hasMain?1:0),hasMain));if(t.length<=r){rows=t;break}}
- rows=rows||mcPack(ix,b,99);
- const cs={},mid={};rows.forEach(r=>{let left=24;r.it.forEach((x,k)=>{const c=k===r.it.length-1?left:Math.max(4,Math.round(24*x.w/r.w));cs[x.si]=c;left-=c})});
- /* a two-sided banner with room to spare between its sides shows its crowds and note there, under the stars, instead of in a strip below */
- const [W,H]=mcWH(),fr=rows.reduce((a,r)=>a+(r.main?1.35:r.big?1.15:1),0);
- rows.forEach(r=>{const fw=.82*H*(r.main?1.35:r.big?1.15:1)/fr;r.it.forEach(x=>{if(x.two&&W*cs[x.si]/24-x.w*fw>=280)mid[x.si]=1})});
- return {cs,mid,gr:rows.map(r=>r.main?'minmax(0,1.35fr)':r.big?'minmax(0,1.15fr)':'minmax(0,1fr)').join(' ')}}
 function mcPoster(o,k,i){const bi=o.blocks.findIndex(b=>b.brand===k);if(bi<0)return '';const b=o.blocks[bi],t=mcTheme(o,b),nm=mcWho(o,b);
  const sub=k==='x'?`Week ${o.week}`:`${esc(o.ppv?o.title:srNm(k))} · Week ${o.week}`;
- const L=mcLayout(b);const rows=b.segs.map((s,si)=>mcRow(o,b,bi,si).replace('<div class="mcr',`<div style="--cs:${L.cs[si]}" class="mcr${L.mid[si]?' mid':''}`)).reverse().join('');
+ const rows=b.segs.map((s,si)=>mcRow(o,b,bi,si)).reverse().join('');
  return `<div class="mcp${i?'':' on'}" data-k="${k}" style="${mcVars(t)}"><div class="mch" data-nm="${esc(mcShow(o,b))}"><div class="mclogo" style="--n:${Math.max(6,nm.length)}">${esc(nm)}</div><div class="mcsub">${sub}</div></div>
- <div class="mcrows" style="--mcgr:${L.gr}">${rows||'<div class="muted center">Nothing aired.</div>'}</div>
+ <div class="mcrows">${rows||'<div class="muted center">Nothing aired.</div>'}</div>
  ${k==='x'?'':`<div class="mcft" id="srs-${k}"><span class="mcfl">Fans tonight</span><b>+0</b><em class="mcto"></em></div>`}</div>`}
 function mcHtml(R){const o=R.o;const ks=R.ks.filter(k=>o.blocks.some(b=>b.brand===k));if(o.blocks.some(b=>b.brand==='x'))ks.push('x');R.mck=ks;mcFitSoon();
  return `<div class="mcwrap${ks.length>2?' many':''}" id="mc" style="--mcn:${ks.length}">${ks.map((k,i)=>mcPoster(o,k,i)).join('')}<div class="mchint" id="mc-hint" hidden></div></div>`}
 /* every name on the card fits its banner: each one steps down a pixel at a time until it's no wider than its space (a
    main event's bigger portraits and stars leave less of it), and only a name that can't fit at the smallest size is cut */
-function mcFit(root){root=root||document.getElementById('mc');if(!root)return;root.querySelectorAll('.mcnm b,.mcnm small,.mcch,.mcmn b,.mcxc>b').forEach(e=>{e.style.fontSize='';
+function mcFit(root){root=root||document.getElementById('mc');if(!root)return;root.querySelectorAll('.mcnm b,.mcnm small,.mcch').forEach(e=>{e.style.fontSize='';
  if(!e.clientWidth||e.scrollWidth<=e.clientWidth)return;const min=e.tagName==='B'?9:8;let f=parseFloat(getComputedStyle(e).fontSize);while(f>min&&e.scrollWidth>e.clientWidth){f-=1;e.style.fontSize=f+'px'}
  /* widths are measured in whole pixels: one more step clears the fraction that's left over */if(f>min)e.style.fontSize=Math.max(min,f-1)+'px'})}
 function mcFitSoon(){requestAnimationFrame(()=>{mcFit();mcPaint(document.querySelector('#mc .mcp.on'))});/* the poster's own lettering may still be on its way the first time: fit again once it's in */
@@ -278,29 +223,6 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mcsv .land{animation:mcsvUp 1.2s ease-out}.mcsv .dn.land{animation-name:mcsvDn}
 @keyframes mcsvUp{0%{background:#6fe39a88}100%{background:transparent}}
 @keyframes mcsvDn{0%{background:#ff6b5f88}100%{background:transparent}}
-/* a side of two: mini cards side by side from the outer edge, each with its last name over its stats; one WIN for the team, from the top */
-.mcsd.tag{position:relative;padding:0!important;gap:2px;align-items:stretch;justify-content:flex-start}
-.mcmi{position:relative;flex:0 1 var(--fw);min-width:0;height:100%}
-.mcsd.tag .mcph{width:100%;left:0;right:0}
-.mcsd.tag .mcsv{gap:3px}
-.mcmn{position:absolute;left:0;right:0;bottom:17px;z-index:2;display:flex;flex-direction:column;align-items:center;padding:0 2px;line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 8px rgba(0,0,0,.8)}
-.mcmn b{max-width:100%;font:800 clamp(11px,3.4cqw,16px)/1 var(--mc-f);text-transform:uppercase;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mcmn .mcch{max-width:100%;font-size:8px;margin-bottom:1px}
-/* three or four a side: the banner is two rows tall, the mini cards two to a row from the outer edge */
-.mcr.two .mcfr{height:calc(var(--lh) * 2)}
-.mcsd.tag.g2{flex-wrap:wrap;align-content:stretch;row-gap:2px}
-.mcsd.tag.g2>.mcmi{flex:0 0 calc(50% - 1px);max-width:var(--fw);height:calc(50% - 1px)}
-.mcsd.tag>.mcwin{top:3px;bottom:auto;z-index:3;transform:translateY(-140%)}
-.mcr.dn .mcsd.rl .mcmn{opacity:.6;transition:opacity .4s}
-/* the rest of the match: a row along the bottom of the banner, each name with its stats, under their own side */
-.mcxr{display:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 10px;padding:4px 8px;background:rgba(0,0,0,.3);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--mc-rule) 25%,transparent)}
-.mcr.up .mcxr{display:grid}
-.mcxa{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}.mcxa.r{align-items:flex-end}
-.mcxc{display:inline-flex;align-items:baseline;gap:6px;max-width:100%;min-width:0}
-.mcxc>b{min-width:0;font:800 13px/1.15 var(--mc-f);text-transform:uppercase;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mcsv.inl{position:static;flex:none;padding:0;gap:4px;background:none}
-.mcr.dn .mcxc.rl{opacity:.6}
-.mcxm{font:700 10px/1.3 'BC',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.55)}
 .mcph:has(.mcsv) .mcwin{bottom:17px;opacity:0;transition:transform .3s,opacity .2s}
 .mcr.dn .mcsd.rw .mcph .mcwin{opacity:1}
 .mcr.dn .mcsd.rl .mcfg{filter:grayscale(.7) brightness(.6);transition:filter .4s}
@@ -335,7 +257,6 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mctot{margin-left:3px;padding-left:8px;box-shadow:inset 1px 0 0 rgba(255,255,255,.22);display:inline-flex;align-items:center;gap:4px;font:800 19px/1 var(--mc-f);color:#fff}
 .mctot.good{color:#6fe39a}.mctot.bad{color:#ff6b5f}
 .mctot .twfi{opacity:1;margin:0}
-.mcres{display:contents}
 .mcnote{display:none;padding:2px 10px 8px;text-align:left;background:rgba(0,0,0,.4)}
 .mcr.cur.nt .mcnote{display:block}
 .mcnote .twnote{opacity:1;white-space:normal;color:rgba(255,255,255,.78)}
