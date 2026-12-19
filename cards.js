@@ -297,8 +297,8 @@ function extras(i,kind){const sl=card()[i];const m=cur(i);const out=[];const ppv
   Object.entries(PT).forEach(([k,t])=>{if(t.opp&&!(typeof oppTypeOk==='function'&&oppTypeOk(k,m.a)))return;/* office-door promo types: only for whoever owes one this week (opps.js) */
    const noCh=t.champ&&A&&!isChamp(A.id);
    const cast=t.opp?'📺 This week only':t.b==='req'?'Two wrestlers':t.b==='no'?'One wrestler':'One or two';
-   const one=t.s||(t.d.match(/^.*?[.!?](?=\s|$)/)||[t.d])[0];/* one-line blurb, shown only where the name and icons don't say it; the HOWTO has the rest */
-   out.push({x:`p:${k}`,k:cast,n:t.n,d:noCh?'Only for a champion':k==='openc'?'Random opponent':t.opp?one:'',c:noCh||typeof promoChips!=='function'?'':promoChips(k,m.b),dis:noCh,on:m.type===k,ow:t.opp?1:0})});
+   const one=t.s||(t.d.match(/^.*?[.!?](?=\s|$)/)||[t.d])[0];/* the tile's flavor line (PT.s): under 25 characters so it stays on one row; the HOWTO has the rest */
+   out.push({x:`p:${k}`,k:cast,n:t.n,d:noCh?'Only for a champion':one,c:noCh||typeof promoChips!=='function'?'':promoChips(k,m.b),dis:noCh,on:m.type===k,ow:t.opp?1:0})});
   return out.sort((a,b)=>(b.on-a.on)||(a.dis-b.dis)||(b.ow-a.ow))}
  if(!sl.d)return out;const d=sl.d;
  /* v323: titles have their own tab (kind 't'); the Stipulation tab is only stipulations */
