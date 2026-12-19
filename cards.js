@@ -1049,9 +1049,7 @@ button.tcm{border:0;margin:0;cursor:pointer;color:inherit;touch-action:manipulat
 .tcgx.lo .tx{aspect-ratio:auto;min-height:92px}
 .tcgx.lo .tx .txd{margin-top:6px}
 .tcgx.tcpt{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.tcgx.tcpt .tx .txd{font-size:12px;line-height:1.3;margin-top:4px}
-.txfx{display:flex;flex-direction:column;gap:5px;margin-top:auto;padding-top:8px}.fxr{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:13px}
-.fxr b{font:800 italic 13px/1 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase}.fxm{display:flex;gap:3px;flex:none}.fxm i{width:15px;height:7px;background:#2a2a30}.fxm i.on{background:var(--gold)}
-.tx.on .fxr b{color:#1a1406}.tx.on .fxm i{background:rgba(26,20,6,.22)}.tx.on .fxm i.on{background:#1a1406}
+.txfx{display:flex;flex-direction:column;gap:5px;margin-top:auto;padding-top:8px}.txfx b{font:800 italic 14px/1 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase}.txfx b.top{color:var(--gold)}.tx.on .txfx b{color:#1a1406}
 .tcnote{grid-column:1/-1;font-size:12px;line-height:1.4}
 .tcnote .chip{margin:0}
 .tcgrid .tkc.pickd{outline:3px solid var(--gold);outline-offset:3px}
