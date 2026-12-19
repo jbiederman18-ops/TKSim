@@ -6,13 +6,13 @@
 
 /* ===================== TOURNAMENTS ===================== */
 const TOURS={
- /* v168: the Continental Classic ends at Full Gear (a save that was already in its closing weeks when the calendar changed finishes that year's on the old schedule) */
- c2:{n:'Continental Classic',i:'♾️',g:'M',title:'cont',get rr(){return ccLate()?[37,38,39]:[33,34,35]},get final(){return ccLate()?40:36},
+ /* the week of each final is the year's calendar (calTour, yearcal.js). v168: the Continental Classic ends at Full Gear (a save that was already in its closing weeks when the calendar changed finishes that year's on the old schedule) */
+ c2:{n:'Continental Classic',i:'♾️',g:'M',title:'cont',get rr(){const f=this.final;return [f-3,f-2,f-1]},get final(){return ccLate()?40:calTour('c2')},
   get d(){return `${typeof S!=='undefined'&&S&&S.titles&&!S.titles.cont?'A round robin.':'Round robin for the Continental title.'} Four of your best men wrestle three weeks of block matches (3 points a win, Continental Crown rules: no run-ins), and the top two meet at ${PPVS[this.final]}.`}},
  /* v168: the Owen Hart Cups end at Double or Nothing */
- ohc:{n:'Owen Hart Cup',i:'🏆',g:'M',prize:'world',semi:13,final:16,
+ ohc:{n:'Owen Hart Cup',i:'🏆',g:'M',prize:'world',get semi(){return this.final-3},get final(){return calTour('ohc')},
   d:"Knockout bracket for four of your best men. The winner earns a world title shot at All In against your own show's champion."},
- ohcw:{n:"Women's Owen Hart Cup",i:'🏆',g:'F',prize:'wworld',semi:14,final:16,
+ ohcw:{n:"Women's Owen Hart Cup",i:'🏆',g:'F',prize:'wworld',get semi(){return this.final-2},get final(){return calTour('ohcw')},
   d:"Knockout bracket for four of your best women. The winner earns a women's world title shot at All In against your own show's champion."}};
 /* v197: belts never leave their show, so a tournament's world-title prize is the winner's own show's best world title of the division */
 function tourPz(b,k){const D=TOURS[k];if(!D||!D.prize)return null;const pz=S.titles[D.prize];if(pz&&(!pz.br||pz.br===b))return pz;

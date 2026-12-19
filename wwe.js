@@ -187,7 +187,7 @@ function wweIds(){if(!WWE_IDS)WWE_IDS=new Set(WWE_RAW.trim().split('\n').map(l=>
 function isWWE(w){if(typeof S!=='undefined'&&S&&S.as)return false;/* All Stars: one draft pool */return !!w&&!w.cw&&!w.rookie&&wweIds().has(w.id)}
 
 /* ===================== CALENDAR ===================== */
-const RR_WEEK=4,WM_WEEK=12,MITB_WEEK=20;
+/* RR_WEEK, WM_WEEK and MITB_WEEK are the year's calendar (yearcal.js) */
 /* the world titles of each division: what the Rumble winner challenges for and what a briefcase can be cashed in on */
 const WORLD_T={M:['world','wwe','whc','rohw'],F:['wworld','wwew','wwewc','rohww']};/* v583: rohw/rohww are league belts (LEAGUE_T), only in 3–4 GM leagues that need them */
 

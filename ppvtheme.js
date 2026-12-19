@@ -132,7 +132,7 @@ survivor:{name:'Survivor Series',wk:40,css:`
 .px-survivor .pxtag{color:#c9ced6}
 .px-survivor .livebug b{background:#c9ced6;color:#111}
 .px-survivor .winban.w{background:linear-gradient(180deg,#fff,#aeb4bd);color:#111}`,deco:''},
-/* All Stars (era90.js AS_PPVS): the same weeks, shows from across wrestling history. as:1 entries are only picked in an
+/* All Stars (AS_PPV_NAMES, yearcal.js): the same PPVs, shows from across wrestling history. as:1 entries are only picked in an
    All Stars game; Money in the Bank and All In keep their own stages there. */
 asrumble:{name:'Royal Rumble',as:1,wk:4,css:`
 .px-asrumble .sheet{background:linear-gradient(180deg,#0d2160 0,#081440 260px,#070b1c 420px,#0a0b10 100%)}

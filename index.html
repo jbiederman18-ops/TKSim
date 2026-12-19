@@ -21,6 +21,7 @@
 <div id="toast"></div>
 <script src="icons.js"></script>
 <script src="firebase-config.js"></script>
+<script src="yearcal.js"></script>
 <script src="leaguesync.js"></script>
 <script src="scenarios.js"></script>
 <script src="scenarios2.js"></script>
@@ -40,20 +41,14 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v892';
-/* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
-   winner) ends after the last PPV, then the calendar rolls into a new year.
-   v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
-const SEASON=40,ALLIN_WEEK=24,OLD_SEASON=24;
-/* v169: the supershows — WrestleMania (WWE's climax, week 12) and All In (AEW's, week 24): hotter crowds, double the fan swing, bigger gates and venues */
+const APP_VERSION='v893';
+/* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK,
+   FD_WEEK (the crossover PPV) and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
+   v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
+   v232: Blood & Guts happens once a year — only on its TV special, and only once per card. */
+const OLD_SEASON=24;
+/* v169: the supershows — WrestleMania and All In: hotter crowds, double the fan swing, bigger gates and venues */
 const SUPER=w=>w===ALLIN_WEEK||(typeof WM_WEEK!=='undefined'&&w===WM_WEEK);
-const PPVS={4:'Royal Rumble',8:'Revolution',12:'WrestleMania',16:'Double or Nothing',20:'Money in the Bank',24:'All In',28:'SummerSlam',32:'All Out',36:'Full Gear',40:'Survivor Series'};
-/* v80: themed TV specials between PPVs — hotter crowds, bigger fan swings, better gates */
-const SPECIALS={2:'Grand Slam',6:'Spring BreakThru',14:'Summer Blockbuster',18:'Beach Break',22:'Blood & Guts',34:'Fright Night',38:'Winter Is Coming'};
-/* v232: Blood & Guts happens once a year, like the real one — only on this TV special, and only once per card */
-const BNG_WEEK=22;
-/* v168: the crossover PPV (dream matches between brands, invasions in the weeks before it) is Survivor Series */
-const FD_WEEK=40;
 /* absolute week across seasons: seasons used to be 24 weeks, so each save carries its own running base */
 function awBase(st){st=st||S;return st.awb!=null?st.awb:(st.season-1)*OLD_SEASON}
 const STYLE_N={fl:'High-Flyer',te:'Technician',br:'Brawler',pw:'Powerhouse',sh:'Showman'};
@@ -1297,7 +1292,7 @@ function sgn(n){n=Math.round(n*10)/10;return (n>0?'+':'')+n}
 /* ===================== SETUP ===================== */
 function newGame(gm,rival,diff,online,opt){
  const AS=!!(opt&&opt.as);
- S={v:1,nid:1,seed:Math.floor(Math.random()*1e9),season:1,week:1,showIdx:0,phase:'draft',gm,rival,diff,w:{},titles:{},teams:[],heat:{},chem:{},touched:[],fans:{p:250000,ai:250000},money:{p:START_BANK,ai:1000},news:[],last:null,history:[],hourWins:{p:0,ai:0},best:null,training:[],card:null,draft:null,econ:1,v111:1,cal2:1,awb:0};
+ S={v:1,nid:1,seed:Math.floor(Math.random()*1e9),season:1,cal:calYear(),week:1,showIdx:0,phase:'draft',gm,rival,diff,w:{},titles:{},teams:[],heat:{},chem:{},touched:[],fans:{p:250000,ai:250000},money:{p:START_BANK,ai:1000},news:[],last:null,history:[],hourWins:{p:0,ai:0},best:null,training:[],card:null,draft:null,econ:1,v111:1,cal2:1,awb:0};
  if(AS){S.as=1;asRoster(S)}else RAW.trim().split('\n').forEach(l=>{const x=mkW(l.trim());S.w[x.id]=x});
  /* every title starts vacant: the first champions are crowned on TV (the real-life holders are ignored) */
  /* …and every belt starts at its slot's fixed prestige (presStart), the same on every show: the player builds it from there */
@@ -3886,7 +3881,7 @@ function overView(){if(ON()&&nSeats()>2)return mpOverView();const win=fanWar('p'
  ${mvp&&mvp.pop-mvp.pop0>0?`<div class="mt"><span class="muted">Breakout star</span><br><b>${esc(mvp.name)}</b> (+${Math.round(mvp.pop-mvp.pop0)} popularity)</div>`:''}${top?`<div class="mt"><span class="muted">Top star</span><br><b>${esc(top.name)}</b></div>`:''}</div>
  ${seasonWhy()}${awardsHtml()}${offseasonHtml()}
  <button class="btn" onclick="nextSeason()">Start Season ${S.season+1}</button><p class="muted center">Everything carries over, your audience included — next season's fan war picks up where this one left off.</p>`}
-function nextSeason(){if(mpLocked())return;S.awb=awBase()+S.week-1;S.season++;S.week=1;S.showIdx=0;S.phase='season';for(const k in S.hourWins)S.hourWins[k]=0;S.best=null;S.promises=[];if(S.priv)for(const k in S.priv)if(S.priv[k])S.priv[k].promises=[];if(ON()){relocal();S.online.booked={};S.online.order=bookingOrder()}S.fa={};marketTick(undefined,true);{const n=[];offseasonApply(n)}seasonStart();freshCards();mandTick();news(`🎉 Season ${S.season} begins — a new year on the road to All In. First stop: ${PPVS[4]}.`);save();go('home')}
+function nextSeason(){if(mpLocked())return;S.awb=awBase()+S.week-1;S.season++;S.cal=calYear(S);S.week=1;S.showIdx=0;S.phase='season';for(const k in S.hourWins)S.hourWins[k]=0;S.best=null;S.promises=[];if(S.priv)for(const k in S.priv)if(S.priv[k])S.priv[k].promises=[];if(ON()){relocal();S.online.booked={};S.online.order=bookingOrder()}S.fa={};marketTick(undefined,true);{const n=[];offseasonApply(n)}seasonStart();freshCards();mandTick();news(`🎉 Season ${S.season} begins — a new year on the road to All In. First stop: ${PPVS[4]}.`);save();go('home')}
 
 /* ===================== ONLINE LEAGUE: turns, sync, invites ===================== */
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{lsPut(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
