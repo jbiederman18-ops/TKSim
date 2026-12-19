@@ -1542,6 +1542,8 @@ html.lk-hy .fnight .fnt{flex:1;min-width:0;display:flex;flex-direction:column;ga
 html.lk-hy .fnight .fnt b{font-weight:700}
 html.lk-hy .fnight .fnt span{font-size:13px;color:var(--mut);line-height:1.3}
 html.lk-hy .fnight .fnc{color:var(--gold2);font-weight:700}
+html.lk-hy .fnight .fnnew{margin-top:10px;font-size:14px;line-height:1.35}
+html.lk-hy .fnight .fnnew .hnew{margin:0 4px 0 0}
 /* the style matchup chart (traits.js chemChart): the tour and the Matchups sheet */
 :is(#tut,#modal) .tut-chem{border-collapse:collapse;margin:10px 0 6px;width:100%;font-size:14px;text-align:center}
 :is(#tut,#modal) .tut-chem th{font-weight:600;padding:3px 2px;white-space:nowrap}:is(#tut,#modal) .tut-chem tr>th:first-child{text-align:left;font-size:13px}
