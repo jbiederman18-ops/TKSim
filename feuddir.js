@@ -109,6 +109,8 @@ const fdRdyNote=(k,notes,cap)=>{if(!notes||CAP_SAID[k]===AW()||(S.fs&&S.fs[k]&&S
 window.fdCap=function(k,before,h,notes){if(fdOf(k)||before>=FD_AT)return h;
  if(h<FD_AT){if(before<FD_ASK&&h>=FD_ASK)fdRdyNote(k,notes,0);return h}
  fdRdyNote(k,notes,1);return Math.min(h,FD_CAP)};
+/* where fdCap would stop the heat, without announcing anything (for previews) */
+window.fdPeek=(k,before,h)=>fdOf(k)||before>=FD_AT||h<FD_AT?h:Math.min(h,FD_CAP);
 /* does this match meet the ending? A decisive finish, the two on opposite sides, one of them winning, and the ending itself */
 function fdMet(d,m,fin,win,th){if(!m||!m.sides||m.nc||(m.ev&&m.ev.feudUnsettled)||(fin!=='clean'&&fin!=='upset'))return false;
  const sa=side(m,d.a),sb=side(m,d.b);if(sa<0||sb<0||sa===sb)return false;const wa=win.includes(d.a),wb=win.includes(d.b);if(wa===wb)return false;

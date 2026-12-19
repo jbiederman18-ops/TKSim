@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v862';
+const APP_VERSION='v863';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -559,15 +559,15 @@ const FIRST_M=['Jaxon','Rico','Dante','Colt','Mateo','Kai','Axel','Tristan','Van
 /* ===================== PROMOS ===================== */
 const PT={
 callout:{n:'Callout',b:'req',absent:true,s:'Call out a rival who isn\'t there.',d:'Grab the mic and call someone out by name. They aren\'t there to answer, so it\'s all on the one talking. Lay down a challenge and the match can get made.'},
-battle:{n:'Promo Battle',b:'req',s:'Two talkers face to face, for the most heat of any talking promo.',d:'Two wrestlers face to face, trading shots on the mic. Both mics count, and it stirs up more heat than any other talking segment.'},
+battle:{n:'Promo Battle',b:'req',s:'Two talkers face to face.',d:'Two wrestlers face to face, trading shots on the mic. Both mics count, and it stirs up more heat than any other talking segment.'},
 openc:{n:'Open Challenge',b:'no',s:'Take on all comers.',d:'Take on all comers. Someone from your roster at their level answers live: a new rivalry starts, and their match is promised for next week.'},
 attack:{n:'Sneak Attack',b:'req',s:'Ambush a rival.',d:'Ambush a rival. The most heat of any segment, and it counts as physical contact in a feud.'},
 interview:{n:'Sit-Down Interview',b:'opt',s:'A quiet one-on-one.',d:'A quiet one-on-one. Lifts morale more than any other segment and sharpens mic skills fastest — the fix for an unhappy wrestler.'},
-contract:{n:'Contract Signing',b:'req',s:'Make the match official.',d:'Make the match official. These rarely end peacefully — great before a PPV.'},
+contract:{n:'Contract Signing',b:'req',s:'Make the PPV match official.',d:'Make the match official. These rarely end peacefully — great before a PPV.'},
 rally:{n:'Faction Rally',b:'opt',s:'Show strength with an ally.',d:'Show strength with an ally. Put the bigger star first and their star power rubs off on the other; the group gains chemistry.'},
 champ:{n:'Championship Celebration',b:'opt',champ:true,s:'The champion celebrates.',d:'A champion celebrates the title. When it lands the belt gains prestige. Add a challenger and they crash the party to start a title feud.'},
 turn:{n:'Heel / Face Turn',b:'opt',turn:true,s:'A guaranteed heel or face turn.',d:'A guaranteed turn when it airs. Add a second wrestler to turn on them (or save them) for big heat. Your choices decide how well it lands.'},
-vignette:{n:'Backstage Vignette',b:'opt',team:true,s:'A low-risk pre-taped piece that gets a lesser-known wrestler, or a team, over.',d:'A pre-taped piece to get a wrestler, or a team, over. Low risk: a missed choice barely hurts. Wrestlers at popularity 60 or below gain extra popularity. Add a partner and the pair builds chemistry.'}};
+vignette:{n:'Backstage Vignette',b:'opt',team:true,s:'Build up a newer name or a team.',d:'A pre-taped piece to get a wrestler, or a team, over. Low risk: a missed choice barely hurts. Wrestlers at popularity 60 or below gain extra popularity. Add a partner and the pair builds chemistry.'}};
 /* v142: each promo type has its own job, so the picker is a real choice (see applyPromo). Thresholds for those jobs: */
 const PJOB={und:60,rub:8,low:50};
 /* Promo scenes. Each scene deals 3 choices from a bigger pool so segments don't repeat.
@@ -1186,6 +1186,8 @@ function feudOf(a,b){return S.fs&&S.fs[key(a,b)]}
 function isStale(a,b){const f=feudOf(a,b);return !!(f&&f.stale)}
 const FTIER=[[20,'🔥 Rivalry brewing'],[45,'🔥🔥 Full-blown feud'],[75,'🔥🔥🔥 BLOOD FEUD']];
 /* The one place feud heat lines live: under FTIER[0] is Seeds planted, and a feud can be blown off once it's a Full-blown feud (FEUD_PAY) */
+/* the PPV hype a signed match is worth at each feud level, coldest first (hype.js) */
+const HYPE_V=[3,5,8,12];
 const FEUD_BREW=FTIER[0][0],FEUD_PAY=FTIER[1][0];
 /* v100: is this wrestler already in a feud (rivalry heat 20+) with anyone outside these people? Surprise run-ins and
  interruptions only come from wrestlers who are free, so nobody gets pulled out of their own story */
@@ -2213,6 +2215,8 @@ function aiChoose(ch,ctx){if(ctx&&ctx.QUIET){const safe=ch.filter(c=>!c.ch&&!c.t
    bring out a mystery figure, start a countdown or bring in a third wrestler — those only come from calls you make.
    QP_BEATS = how many moments a promo has (solo / face to face), matched to how many calls a played promo makes. */
 const QP_BEATS={solo:2,duo:{battle:3,contract:3,interview:3},duoDef:2},QP_HEAT=.7,QP_SC=1,QP_ANS=.2;
+/* extra heat by kind of promo: a sneak attack stirs up the most of any segment */
+const QP_HX={attack:1.7};
 function quietPromo(p,brand){const ctx=promoCtx(p,brand);ctx.QUIET=1;const ans=p.type==='openc'?ctx.X:null;ctx.X=null;ctx.MYST=null;ctx.CD=null;const st=newSt();
  let ch=[];try{ch=(openScene(p,ctx,1).ch||[]).filter(c=>!c.ch&&!c.turn&&!c.stp&&!c.drop)}catch(e){}
  if(!ch.length)ch=[{s:'mic',d:.08,h:8,p:2}];const n=ch.length,av=k=>ch.reduce((a,c)=>a+(c[k]||0),0)/n;
@@ -2233,7 +2237,7 @@ function plainPromo(p,brand){const ctx=promoCtx(p,brand);ctx.QUIET=1;const ans=p
  if(!ch.length)ch=[{s:'mic',d:.08,h:8,p:2}];const n=ch.length,av=k=>ch.reduce((a,c)=>a+(c[k]||0),0)/n;
  const pr=ch.reduce((a,c)=>a+chance(c,ctx),0)/n,h=av('h'),pp=av('p'),cc=av('c');const B=plainBeats(p,ctx);
  /* what that kind of promo stirs up on an average night — no roll, nothing that reads as a call */
- for(let i=0;i<B.n;i++){const q=i&&B.face?Math.max(.1,pr-QP_ANS):pr;st.heat+=QP_HEAT*h*(q+.3*(1-q));st.pop+=q*pp-(1-q);st.chem+=q*cc}
+ for(let i=0;i<B.n;i++){const q=i&&B.face?Math.max(.1,pr-QP_ANS):pr;st.heat+=QP_HEAT*(QP_HX[p.type]||1)*h*(q+.3*(1-q));st.pop+=q*pp-(1-q);st.chem+=q*cc}
  if(ans){ctx.X=ans;st.hx+=QP_HEAT*9}finalizePromo(p,ctx,st);ctx.X=null;if(p.res){p.res.x=null;p.res.myst=null;p.res.cd=null;p.res.cdh=0;p.res.quiet=1;p.res.oks=[]}}
 function runAutoPromo(p,brand){if(!window.PS_ON)return plainPromo(p,brand);if(brand==='p')return quietPromo(p,brand);return playAutoPromo(p,brand)}
 function playAutoPromo(p,brand,quiet){const ctx=promoCtx(p,brand);if(quiet)ctx.QUIET=1;const st=newSt();const c0=aiChoose(openScene(p,ctx,1).ch,ctx);const o0=roll(c0,ctx,st);
@@ -2247,6 +2251,8 @@ function playAutoPromo(p,brand,quiet){const ctx=promoCtx(p,brand);if(quiet)ctx.Q
  if(r&&!st.tw){if(!(typeof mdAI==='function'&&mdAI(p,ctx,st,r)))roll(aiChoose(r.ch,ctx),ctx,st);finalizePromo(p,ctx,st);return}
  if(r)roll(aiChoose(r.ch,ctx),ctx,st);
  const tw=r?st.tw:pickTwist(p,ctx,1);if(!(typeof mdAI==='function'&&mdAI(p,ctx,st,tw)))roll(aiChoose(tw.ch,ctx),ctx,st);finalizePromo(p,ctx,st)}
+/* the pair's heat once this segment's heat is on it */
+function signHeat(p,r){const h=heatOf(p.a,p.b),x=r.heat>0?addHeat(h,r.heat*(hasT(S.w[p.a],'heatm')||hasT(S.w[p.b],'heatm')?1.3:1)):h;return typeof fdPeek==='function'?fdPeek(key(p.a,p.b),h,x):x}
 function applyPromo(p,notes){const r=p.res;const A=S.w[p.a];if(!A||!r)return;
  if(r.cd&&A.own==='p'&&typeof cdStart==='function')cdStart(r.cd,p.a,r.cdh,notes);
  if(r.myst&&S.w[r.myst]&&!(S.myst&&S.myst.x)){S.myst={x:r.myst,a:p.a,at:AW()};const n=`🕵️ A mysterious figure appeared during ${A.name}'s promo. Nobody knows who it was — yet.`;news(n);notes.push(n)}
@@ -2256,7 +2262,7 @@ function applyPromo(p,notes){const r=p.res;const A=S.w[p.a];if(!A||!r)return;
   if(r.boil)notes.push(`💥 Boiling over! After weeks of talk, ${A.name} and ${B.name} finally came to blows.`);
   if(r.boost&&!r.bf&&!r.boil)notes.push(`📺 ${r.streak?`Week ${r.streak+1} of the build`:'Back-and-forth'}: ${A.name} vs ${B.name} keeps rolling (+${r.boost}% heat)`);
   if(A.own==='p'&&B.own==='p'){
-   if(p.type==='contract'){const np=nextPPVAfter(S.week);if(np){const st=r.stip?bestStip(A,B):'std';const hyT=typeof hypeSignTxt==='function'?hypeSignTxt('p'):'';addPromise({kind:'contract',a:p.a,b:p.b,week:np.w,stip:st,ppv:np.n});notes.push(`📜 Signed: ${A.name} vs ${B.name}${st!=='std'?' ('+STIPS[st].n+')':''} is official for ${np.n}. It'll be waiting on your card.${hyT}`)}}
+   if(p.type==='contract'){const np=nextPPVAfter(S.week);if(np){const st=r.stip?bestStip(A,B):'std';const hyT=typeof hypeSignTxt==='function'?hypeSignTxt('p',p.a,p.b,signHeat(p,r)):'';addPromise({kind:'contract',a:p.a,b:p.b,week:np.w,stip:st,ppv:np.n});notes.push(`📜 Signed: ${A.name} vs ${B.name}${st!=='std'?' ('+STIPS[st].n+')':''} is official for ${np.n}. It'll be waiting on your card.${hyT}`)}}
    else if(r.chal&&S.week<SEASON){const np=nextPPVAfter(S.week);const toPPV=p.chalFor==='ppv'&&np;const pr={kind:'callout',a:p.a,b:p.b,week:toPPV?np.w:S.week+1};if(toPPV||PPVS[S.week+1])pr.ppv=toPPV?np.n:PPVS[S.week+1];addPromise(pr);notes.push(`🎯 Challenge accepted: ${A.name} vs ${B.name} is promised for ${whenTxt(pr)}.`)}}
   if(r.bf)notes.push(`↔️ Back-and-forth: ${A.name} fires back at ${B.name} — the build to ${r.bf} keeps rolling (+${r.boost}% heat).`);
   if(!S.pl)S.pl={};S.pl[k]=p.a}
@@ -3461,7 +3467,7 @@ function openPromo(i){openMatch(i)}
 function promoPairBooked(a,b,except){return (S.card.p||[]).some((sl,i)=>i!==except&&sl.k==='promo'&&sl.d&&sl.d.b&&key(sl.d.a,sl.d.b)===key(a,b))}
 function renderPS(){const {scene,ctx}=PS;
  if(PS.done){const r=PS.p.res;return openModal(`${liveHd(PS.live&&LQ?LQ.show:'',PT[PS.p.type].n,'Segment complete',[[ctx.A],[ctx.ABS?null:ctx.B]],PS.live?'Final':'Preview')}${promoReact(r.stars)}${(()=>{const y=promoWhy(PS.p,ctx.A,ctx.B,r);return y?`<p class="muted center" style="margin:-4px 0 10px">${esc(y)}</p>`:''})()}${r.log.map((l,i)=>`<p class="log ${r.oks&&r.oks[i]===true?'ok':r.oks&&r.oks[i]===false?'no':''}">${r.oks&&r.oks[i]===true?'✅ ':r.oks&&r.oks[i]===false?'❌ ':''}${esc(l)}</p>`).join('')}
-  <div class="card"><div class="muted tiny">When the show wraps:</div><div>Popularity ${sgn(r.pop)}</div>${PS.p.b?`<div>Feud heat with ${esc(ctx.B.name)} ${sgn(r.heat)}</div>`:''}${r.x?`<div>🔥 New rivalry with ${esc(S.w[r.x].name)} ${sgn(r.hx)}</div>`:''}${r.chem?`<div>Team chemistry ${sgn(r.chem)}</div>`:''}${r.turn?'<div>🔄 Alignment turn when this airs!</div>':''}${r.rep?'<div class="bad">🔁 Same segment as last week — half heat.</div>':''}${r.boil?'<div class="good">💥 Boiling over — a bigger reaction and +50% heat.</div>':''}${r.boost&&!r.bf?`<div class="good">📺 ${r.streak?`Week ${r.streak+1} of a steady build`:'Back-and-forth'} — +${r.boost}% heat.</div>`:''}${PS.p.type==='contract'&&PS.p.b?(()=>{const np=nextPPVAfter(S.week);return np?`<div class="gold">📜 When this airs, ${esc(ctx.A.name)} vs ${esc(ctx.B.name)}${r.stip?' ('+STIPS[bestStip(ctx.A,ctx.B)].n+')':''} becomes official for ${esc(np.n)} and is pre-booked on that card.${(()=>{const x=typeof hypeSign==='function'&&hypeSign('p');return x&&x.add?` <b>🎟️ +${x.add} hype for ${esc(x.ppv)}.</b>`:''})()}</div>`:''})():''}${r.chal&&PS.p.b&&PS.p.type!=='contract'&&S.week<SEASON?(()=>{const np=nextPPVAfter(S.week);const both=np&&np.w>S.week+1;const cf=PS.p.chalFor||'next';return `<div class="gold">🎯 When this airs, ${esc(ctx.A.name)} vs ${esc(ctx.B.name)} is promised for <b>${cf==='ppv'&&np?esc(np.n):PPVS[S.week+1]?esc(PPVS[S.week+1])+' (next week)':'next week'}</b> — deliver it or fans will notice.</div>${both?`<div class="muted tiny" style="margin-top:8px">Set the match for:</div><div class="chips" style="margin-top:4px"><button class="chip ${cf==='next'?'on':''}" onclick="PS.p.chalFor='next';renderPS()">Next week</button><button class="chip ${cf==='ppv'?'on':''}" onclick="PS.p.chalFor='ppv';renderPS()">${esc(np.n)} · in ${np.w-S.week} wks</button></div>${cf==='ppv'?`<div class="muted tiny" style="margin-top:6px">Build it with promos and stablemate matches — save the match itself for the PPV.</div>`:''}`:''}`})():''}${r.bf?`<div class="good">↔️ Back-and-forth promo in the build to ${esc(r.bf)} — +${r.boost}% heat.</div>`:''}</div>
+  <div class="card"><div class="muted tiny">When the show wraps:</div><div>Popularity ${sgn(r.pop)}</div>${PS.p.b?`<div>Feud heat with ${esc(ctx.B.name)} ${sgn(r.heat)}</div>`:''}${r.x?`<div>🔥 New rivalry with ${esc(S.w[r.x].name)} ${sgn(r.hx)}</div>`:''}${r.chem?`<div>Team chemistry ${sgn(r.chem)}</div>`:''}${r.turn?'<div>🔄 Alignment turn when this airs!</div>':''}${r.rep?'<div class="bad">🔁 Same segment as last week — half heat.</div>':''}${r.boil?'<div class="good">💥 Boiling over — a bigger reaction and +50% heat.</div>':''}${r.boost&&!r.bf?`<div class="good">📺 ${r.streak?`Week ${r.streak+1} of a steady build`:'Back-and-forth'} — +${r.boost}% heat.</div>`:''}${PS.p.type==='contract'&&PS.p.b?(()=>{const np=nextPPVAfter(S.week);return np?`<div class="gold">📜 When this airs, ${esc(ctx.A.name)} vs ${esc(ctx.B.name)}${r.stip?' ('+STIPS[bestStip(ctx.A,ctx.B)].n+')':''} becomes official for ${esc(np.n)} and is pre-booked on that card.${(()=>{const x=typeof hypeSign==='function'&&hypeSign('p',ctx.A.id,ctx.B.id,signHeat(PS.p,r));return x&&x.add?` <b>🎟️ +${x.add} hype for ${esc(x.ppv)}.</b>`:''})()}</div>`:''})():''}${r.chal&&PS.p.b&&PS.p.type!=='contract'&&S.week<SEASON?(()=>{const np=nextPPVAfter(S.week);const both=np&&np.w>S.week+1;const cf=PS.p.chalFor||'next';return `<div class="gold">🎯 When this airs, ${esc(ctx.A.name)} vs ${esc(ctx.B.name)} is promised for <b>${cf==='ppv'&&np?esc(np.n):PPVS[S.week+1]?esc(PPVS[S.week+1])+' (next week)':'next week'}</b> — deliver it or fans will notice.</div>${both?`<div class="muted tiny" style="margin-top:8px">Set the match for:</div><div class="chips" style="margin-top:4px"><button class="chip ${cf==='next'?'on':''}" onclick="PS.p.chalFor='next';renderPS()">Next week</button><button class="chip ${cf==='ppv'?'on':''}" onclick="PS.p.chalFor='ppv';renderPS()">${esc(np.n)} · in ${np.w-S.week} wks</button></div>${cf==='ppv'?`<div class="muted tiny" style="margin-top:6px">Build it with promos and stablemate matches — save the match itself for the PPV.</div>`:''}`:''}`})():''}${r.bf?`<div class="good">↔️ Back-and-forth promo in the build to ${esc(r.bf)} — +${r.boost}% heat.</div>`:''}</div>
   <button class="btn" onclick="${PS.live?'liveNext()':'lockPromo()'}">${PS.live?(PS.last?'Finish the show':'Continue the show ▸'):'Lock it in'}</button>`)}
  if(PS.beat===1&&!PS.out&&!PS.gor&&PS.scene.x&&ctx.X)return openModal(liveHd(PS.live&&LQ?LQ.show:'','Promo · Gorilla',esc(PT[PS.p.type].n),[[ctx.A],[ctx.ABS?null:ctx.B]],'🎧 Gorilla')+gorPitch(ctx.X,`during ${ctx.A.name}'s promo`,'psGor'));
  /* v228: a mic drop can be offered on the twist when every call so far has landed (retorts.js) */
@@ -4698,6 +4704,7 @@ function hyTidy(root){if(!skinOn()||!root)return;root.querySelectorAll('.small,.
 <script src="history.js"></script>
 <script src="trades.js"></script>
 <script src="hype.js"></script>
+<script src="promofx.js"></script>
 <script src="seenit.js"></script>
 <script src="teamsug.js"></script>
 <script src="tutorial.js"></script>

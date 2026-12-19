@@ -2,23 +2,40 @@
    Every PPV has a hype meter (0–100) that each brand builds over the weeks before it:
      • every TV show adds hype for a good night and costs some for a bad one
      • hot feuds (35+ heat) you kept going this week add a little each
-     • matches you've announced for the PPV — Contract Signings and callouts booked for that PPV — add a lot (up to 4)
+     • matches you've announced for the PPV (Contract Signings) add more the hotter their feud is, 3 to 12 each (up to 4)
      • the go-home show (the TV show right before the PPV) is big: a strong one adds a lot, a flat one costs you
    On the night, hype moves ticket sales (−15% to +15%) and the crowd: a hot build brings extra fans, a cold one costs some.
    Then the meter resets for the next PPV. Shown on Home and the Book screen, with the sell-through and what's driving it.
    Loaded after the main script; hooks in by wrapping globals. */
 'use strict';
 (function(){
-const START=30,ANN=6,ANN_MAX=4;
-window.HYPE_ANN=[ANN,ANN_MAX];/* training camp quotes these */
+const START=30,ANN_MAX=4;
+/* a signed match sells the PPV by how hot its feud is right now, so it keeps growing after the ink dries: one step per feud tier */
+const ANN_V=HYPE_V,ANN_AI=6;
+const annV=h=>ANN_V[FTIER.filter(t=>(h||0)>=t[0]).length];
+window.HYPE_ANN=[ANN_V[0],ANN_MAX,ANN_V[3]];/* training camp and the player guide quote these */
 function HY(b){S.hype=S.hype||{};return S.hype[b]=S.hype[b]||{v:START,log:[]}}
 function np(){return PPVS[S.week]?{w:S.week,n:PPVS[S.week]}:nextPPVAfter(S.week)}
-function announced(b,P){if(!P)return 0;if(b==='ai'&&!ON())return {easy:0,normal:0,hard:1}[S.diff]||0;/* the rival advertises its card; harder rivals build better */let n=0;try{if(b==='p'||!ON())n=(S.promises||[]).filter(pr=>pr.week===P.w&&(pr.kind==='contract'||pr.kind==='callout')).length}catch(e){}return Math.min(ANN_MAX,n)}
-function hype(b){const h=HY(b);return clamp(Math.round(h.v+announced(b,np())*ANN),0,100)}
+/* the matches announced for P: their feud keys (the rival offline just advertises its card; harder rivals build better) */
+const annK=(b,P)=>P&&(b==='p'||!ON())&&b!=='ai'?(S.promises||[]).filter(pr=>pr.week===P.w&&(pr.kind==='contract'||pr.kind==='callout')).map(pr=>key(pr.a,pr.b)):[];
+const aiAnn=b=>b==='ai'&&!ON()?{easy:0,normal:0,hard:1}[S.diff]||0:0;
+function announced(b,P){return P?Math.min(ANN_MAX,aiAnn(b)+annK(b,P).length):0}
+/* the hottest ANN_MAX of them count */
+const annSum=hs=>hs.map(annV).sort((x,y)=>y-x).slice(0,ANN_MAX).reduce((a,x)=>a+x,0);
+const heats=ks=>ks.map(k=>(S.heat&&S.heat[k])||0);
+function annPts(b,P){return P?aiAnn(b)*ANN_AI+annSum(heats(annK(b,P))):0}
+function hype(b){const h=HY(b);return clamp(Math.round(h.v+(h.annW===S.week?h.ann:annPts(b,np()))),0,100)}
 window.hypeOf=hype;
-/* what a Contract Signing (or a callout to the PPV) booked tonight adds to the next PPV's hype once it airs */
-window.hypeSign=function(b){const P=typeof nextPPVAfter==='function'?nextPPVAfter(S.week):null;if(!P)return null;const n=announced(b||'p',P);return {ppv:P.n,n,max:ANN_MAX,add:n<ANN_MAX?ANN:0}};
-const signTxt=b=>{const x=window.hypeSign(b);return !x?'':x.add?` 🎟️ +${x.add} hype for ${x.ppv}.`:` (${x.ppv} already has ${x.max} matches announced: no more hype from signings.)`};
+/* PPV night pays on the build as it stood at the bell: the promises are settled and the feuds blown off before the takings are counted */
+hookStep('airPair','hype.js: lock in the build at the bell',{before(){try{if(!PPVS[S.week])return;const P=np();brands().forEach(b=>{const h=HY(b);const v=ON()&&b!=='p'&&typeof fromSeat==='function'?fromSeat(b,()=>annPts('p',P)):annPts(b,P);h.ann=v;h.annW=S.week})}catch(e){console.warn('hype lock',e)}}});
+/* what a Contract Signing booked tonight adds to the next PPV's hype once it airs. heat: the pair's heat after the segment.
+   With no pair yet, add is the least it can be and hi the most. */
+window.hypeSign=function(b,x,y,heat){const P=typeof nextPPVAfter==='function'?nextPPVAfter(S.week):null;if(!P)return null;const ks=annK(b||'p',P),n=Math.min(ANN_MAX,ks.length);const o={ppv:P.n,n,max:ANN_MAX,add:0};
+ const gain=h=>annSum(heats(ks).concat([h]))-annSum(heats(ks));
+ if(!x||!y)return Object.assign(o,{add:gain(0),hi:gain(100)});
+ const k=key(x,y);if(ks.includes(k))return Object.assign(o,{had:1});
+ return Object.assign(o,{add:gain(heat==null?(S.heat&&S.heat[k])||0:heat)})};
+const signTxt=(b,x,y,heat)=>{const s=window.hypeSign(b,x,y,heat);return !s?'':s.add?` 🎟️ +${s.add} hype for ${s.ppv}.`:s.had?` (Already announced for ${s.ppv}.)`:` (${s.ppv} already has ${s.max} matches announced: no more hype from signings.)`};
 window.hypeSignTxt=signTxt;
 const word=v=>v>=80?['🔥','Sold out']:v>=60?['🎟️','Selling fast']:v>=40?['🙂','Steady']:v>=25?['😐','Slow']:['🥶','Empty seats'];
 const sell=v=>Math.round(45+v*.55);
@@ -42,8 +59,8 @@ if(typeof tixRev==='function'){hookStep('tixRev','hype.js',{around(t0,...args){l
 
 /* ---------------- display ---------------- */
 function card(compact){const P=np();if(!P||S.phase!=='season')return '';const v=hype('p');const [ic,wd]=word(v);const h=HY('p');const ann=announced('p',P);const goHome=P.w===S.week+1;const tonight=P.w===S.week;
- const tips=[];if(ann<ANN_MAX)tips.push(`Announce PPV matches with a <b>Contract Signing</b> or a challenge in a <b>Callout</b> (${ann}/${ANN_MAX} announced)`);if(goHome)tips.push('This is the <b>go-home show</b>: feature your PPV names and make it a strong one');
- const rows=(h.log||[]).slice(-3).reverse().map(x=>`<div class="row sb tiny"><span>${esc(x.t)}</span><b class="${x.d>=0?'good':'bad'}">${x.d>=0?'+':''}${x.d}</b></div>`).join('')+(ann?`<div class="row sb tiny"><span>${ann} match${ann>1?'es':''} announced</span><b class="good">+${ann*ANN}</b></div>`:'');
+ const tips=[];if(ann<ANN_MAX)tips.push(`Announce PPV matches with a <b>Contract Signing</b> (${ann}/${ANN_MAX} announced). The hotter the feud, the more hype`);if(goHome)tips.push('This is the <b>go-home show</b>: feature your PPV names and make it a strong one');
+ const rows=(h.log||[]).slice(-3).reverse().map(x=>`<div class="row sb tiny"><span>${esc(x.t)}</span><b class="${x.d>=0?'good':'bad'}">${x.d>=0?'+':''}${x.d}</b></div>`).join('')+(ann?`<div class="row sb tiny"><span>${ann} match${ann>1?'es':''} announced</span><b class="good">+${annPts('p',P)}</b></div>`:'');
  return `<div class="card"><div class="row sb"><b>${ic} ${tonight?'Tonight':`Road to ${esc(P.n)}`}</b><span class="tg ${v>=60?'good':v<25?'bad':''}">${wd} · ${sell(v)}% sold</span></div>
   <div style="height:8px;border-radius:4px;background:var(--line,#333);overflow:hidden;margin:8px 0"><div data-hyv="${v}" style="height:100%;width:${v}%;background:var(--gold2,#e8c35a)"></div></div>
   <div class="muted tiny">Hype ${v}/100 · ${tonight?'it pays off tonight: ticket sales and extra fans':`${P.w-S.week} week${P.w-S.week>1?'s':''} to go`}</div>
