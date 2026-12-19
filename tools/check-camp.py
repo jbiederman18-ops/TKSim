@@ -16,11 +16,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 spec = importlib.util.spec_from_file_location('ct', os.path.join(ROOT, 'tools', 'check-tutorial.py'))
 ct = importlib.util.module_from_spec(spec); spec.loader.exec_module(ct)
 
+# Answers whatever sheet is up. Never with the office's "Step out": the visitor stays in line and Go live brings them straight
+# back, so stepping out loops forever (this failed the check whenever a prospect tape turned up).
 SETTLE = """(()=>{const m=document.getElementById('modal');if(m.classList.contains('hidden'))return 0;
  if(m.querySelector('.res-hd,#srv'))return 0;if(/report card|Graduation report/.test(m.textContent))return 0;if(m.dataset.xri)return 0;
  const any=m.querySelector('[onclick*="attnGoAnyway"]');if(any){any.click();return 1}
  const c=[...m.querySelectorAll('.choice:not([disabled])')];if(c.length){c[c.length-1].click();return 1}
- const bt=[...m.querySelectorAll('button:not([disabled])')].filter(b=>b.offsetParent&&!/ghost/.test(b.className));if(bt.length){bt[0].click();return 1}
+ const bt=[...m.querySelectorAll('button:not([disabled])')].filter(b=>b.offsetParent&&!/ghost/.test(b.className)&&!/inboxStepOut/.test(b.getAttribute('onclick')||''));if(bt.length){bt[0].click();return 1}
  closeModal();return 1})()"""
 
 
