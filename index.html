@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v850';
+const APP_VERSION='v852';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -2916,9 +2916,9 @@ ${n?row('⇄','Your games',`${n} saved game${n===1?'':'s'} · pick one up where 
 <button class="btn sec" onclick="cloudLinkForm()">☁️ Load my cloud save</button></div>
 ${mpSetupCard()}`}
 let SDIFF='normal';
-const DIFFS={easy:['Easy','The rival runs stories and goes after a few of the same bonuses you do, at an easy pace.'],normal:['Normal','An even fight for the fans: the rival goes after its weekly goals and its network mandate too.'],hard:['Hard','The rival books like a pro: rests stars before PPVs, builds to payoffs, protects its champions and books for every crowd it can.']};
+const DIFFS={easy:['Easy'],normal:['Normal'],hard:['Hard']};
 function diffDD(){const keepIn=()=>{const g=$('#gmName'),r=$('#rvName');const gv=g&&g.value,rv=r&&r.value;render();const g2=$('#gmName'),r2=$('#rvName');if(g2&&gv!=null)g2.value=gv;if(r2&&rv!=null)r2.value=rv};
- return dd('diff',{title:DIFFS[SDIFF][0],sub:DIFFS[SDIFF][1],rerender:keepIn,opts:Object.entries(DIFFS).map(([k,[n,d]])=>({t:n,sub:d,on:k===SDIFF,pick:()=>{SDIFF=k;keepIn()}}))})}
+ return dd('diff',{title:DIFFS[SDIFF][0],rerender:keepIn,opts:Object.entries(DIFFS).map(([k,[n]])=>({t:n,on:k===SDIFF,pick:()=>{SDIFF=k;keepIn()}}))})}
 function startGame(){const g=($('#gmName').value||'').trim()||'You';const r=($('#rvName').value||'').trim()||'The Rival Office';newGame(g,r,SDIFF,null,{as:SROS==='as'});if(BRSEL)S.brand={p:BRSEL};tab='home';render();loadRepoPhotos()}
 let CF=null;
 function openCreate(id){if(mpLocked())return;DDO=null;const w=id&&S.w[id];
@@ -2992,7 +2992,7 @@ function draftView(){const d=S.draft;const oc=onClock();
  <div class="row mt"><button class="btn" style="flex:2" ${oc==='p'&&draftOk(best,'p')?'':'disabled'} onclick="pDraft('${best.id}')">${dPickLabel(best,oc)}</button><button class="btn sec" style="flex:1" onclick="showW('${best.id}')">Details</button></div></div>`:'';
  return `<div class="card phead dhead${oc==='p'?' mine':''}"><div class="dhd"><div><span class="dk">${d.supp?"WWE Supplemental Draft":d.rd?"Offseason Redraft":"The Draft"}</span><div class="dround dsm">Round ${d.round}<small>of ${d.rounds}</small></div></div>${(d.order||[]).length>1?'':oc==='p'?'<span class="livebug"><b>● On the clock</b></span>':`<span class="livebug wait"><b>${esc(nameOf(oc))}</b><span>picking…</span></span>`}</div><div class="rticks">${ticks}</div>${draftOrderHtml()}
  <div class="row mt dauto"><button class="btn sec" ${oc!=='p'?'disabled':''} onclick="autoPick()">Auto-pick</button><button class="btn sec" onclick="simDraft()">${ON()?(S.online.auto&&S.online.auto.p?'🤖 Stop auto-drafting':'Auto-draft me'):'Sim rest'}</button></div></div>
- ${(()=>{const cap=d.cap||d.capB?(()=>{const room=capRoom('p'),pl=picksLeft('p'),stuck=pl>0&&capStuck('p'),cp=d.capB?d.capB.p:d.cap;return `<div class="capbox"><div class="capline"><span><b class="${stuck?'bad':'gold'}">${money(room*MO)}</b> left of ${moSal(cp)}</span><span class="muted">${d.rd?(pl?`${pl} swap${pl>1?'s':''} left`:''):pl<1?'':stuck?'minimum deals from here':pl>1?`~${moSal(pickBudget('p'))} this pick`:'last pick'}</span></div><div class="bar"><i style="width:${clamp(payroll('p')/cp*100,0,100)}%"></i></div>${!d.supp&&typeof payRoom==='function'&&ownList('p').length>=6?(()=>{const full=payRoom('p')-Math.max(0,room)*MO;return `<div class="muted tiny" style="margin-top:4px">${pl>0?'Spend it all and a':'A'} typical month (3 TV shows and a PPV) ${full>=0?`leaves <b class="good">${money(full)}</b>`:`runs <b class="bad">${money(-full)}</b> short`} once the roster is paid.</div>`})():''}</div>`})():'';return typeof dcPin==='function'?dcPin(cap):`<div class="muted">You: ${cnt(ownList('p'))}</div>`+cap})()}${dqCard()}
+ ${(()=>{const cap=d.cap||d.capB?(()=>{const room=capRoom('p'),pl=picksLeft('p'),stuck=pl>0&&capStuck('p'),cp=d.capB?d.capB.p:d.cap;return `<div class="capbox"><div class="capline"><span><b class="${stuck?'bad':'gold'}">${money(room*MO)}</b> left of ${moSal(cp)}</span><span class="muted">${d.rd?(pl?`${pl} swap${pl>1?'s':''} left`:''):pl<1?'':stuck?'minimum deals from here':pl>1?`~${moSal(pickBudget('p'))} this pick`:'last pick'}</span></div><div class="bar"><i style="width:${clamp(payroll('p')/cp*100,0,100)}%"></i></div></div>`})():'';return typeof dcPin==='function'?dcPin(cap):`<div class="muted">You: ${cnt(ownList('p'))}</div>`+cap})()}${dqCard()}
  ${chips('dv',[['pick','Make a pick'],['teams','Draft board']],dv).replace('class="chips"','class="chips dvtab"')}${dv==='teams'?draftTeamsHtml()+(d.log.length?`<div class="pickin"><span class="pt">Pick is in</span><span class="pl">${esc(d.log[0])}</span></div>`:''):`${tape}
  
  ${typeof dcTopHtml==='function'?dcTopHtml(best&&best.id):''}
