@@ -40,7 +40,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v883';
+const APP_VERSION='v884';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -1869,13 +1869,14 @@ function titleBon(t){return t?(t.prestige||0)*.025:0}
    so no one starts with better gold. Trios belts start with the tag titles. TITLES' last column is real-life standing, kept for reference only */
 const PRES_START={world:60,mid:50,tag:50};
 function presStart(t){const s=titleSlot(t);return PRES_START[s?s.replace(/[MF]$/,''):'tag']}
-/* the Title tab's arrows (promofx.js): 0–3, in proportion to the most a belt can give (prestige 100 = three), from the
-   engine's own formulas — titleBon for the match, presF for the casual fans (which never drops below a third) */
-function presArrows(t){const top={prestige:100},n=(v,mx)=>Math.max(0,Math.min(3,Math.round(3*v/mx)));return {m:n(titleBon(t),titleBon(top)),c:n(presF(t),presF(top))}}
-/* a belt's standing in words follows its match arrows, so a tier always shows the same arrows: three arrows split at 92
-   (Legendary, the very top) from Prestigious. A new belt starts Respected (presStart) */
-const PRES_T={3:'Prestigious',2:'Respected',1:'Modest',0:'Tarnished'};
-function presTier(t){const a=presArrows(t);return a.m===3&&(t&&t.prestige||0)>=92?'Legendary':PRES_T[a.m]}
+/* the Title tab's arrows (promofx.js): 0–4, in proportion to the most a belt can give (prestige 100 = four), from the
+   engine's own formulas — titleBon for the match, presF for the casual fans (which never drops below one arrow) */
+const PRES_ARROWS=4;
+function presArrows(t){const top={prestige:100},n=(v,mx)=>Math.max(0,Math.min(PRES_ARROWS,Math.round(PRES_ARROWS*v/mx)));return {m:n(titleBon(t),titleBon(top)),c:n(presF(t),presF(top))}}
+/* a belt's standing in words is its match arrows, so each step up a standing is one more arrow (Legendary 88+, Prestigious
+   63+, Respected 38+, Modest 13+). A new belt starts Respected (presStart) */
+const PRES_T={4:'Legendary',3:'Prestigious',2:'Respected',1:'Modest',0:'Tarnished'};
+function presTier(t){return PRES_T[presArrows(t).m]}
 /* what the belt's standing does, in words: for the title rows and the results */
 const PRES_WHY={Legendary:'Near the most a belt can give: lifts the match, makes its winner a much bigger star and draws the most casual fans.',
  Prestigious:'Lifts the match, makes its winner a star and draws plenty of casual fans.',Respected:'Gives the match, the winner and the casual fans a fair lift.',
@@ -2045,7 +2046,7 @@ function applyMatch(m,res,ctx,notes){
    const pf=presF(t),tier=presTier(t);const gain=(ina?7:potato?2:4+Math.min(3,prevDef))*pf;if(potato){t.prestige=clamp(t.prestige-8,10,100)}
    t.holders=win.slice();t.since=S.week;t.won=AW();t.def=0;win.forEach(id=>{const w=S.w[id];w.pop=clamp(w.pop+gain,1,100);w.mor=clamp(w.mor+8,0,100)});
    const n=ina?`👑 INAUGURAL ${t.n.toUpperCase()} CHAMPION${win.length>1?'S':''}: ${sideName(win)} make${win.length>1?'':'s'} history!`:`🏆 NEW ${t.n.toUpperCase()} CHAMPION${win.length>1?'S':''}: ${sideName(win)}${prevDef>=3?` — ending a ${prevDef}-defense reign`:''}!`;notes.push(n);news(n);
-   if(!potato)notes.push(tier==='Legendary'||tier==='Prestigious'?`✨ The ${t.n} is a ${tier.toLowerCase()} belt — winning it makes ${sideName(win)} ${tier==='Legendary'?'a much bigger star':'a real star'}, and casual fans tune in to see the new champ.`:tier==='Modest'||tier==='Tarnished'?`The ${t.n} title doesn't carry much weight right now, so winning it does little for ${sideName(win)}. Defend it in good matches to build it back up.`:`The ${t.n} title gives ${sideName(win)} a boost.`);
+   if(!potato)notes.push(tier==='Legendary'||tier==='Prestigious'?`✨ The ${t.n} is a ${tier.toLowerCase()} belt — winning it makes ${sideName(win)} ${tier==='Legendary'?'a much bigger star':'a star'}, and casual fans tune in to see the new champ.`:tier==='Modest'||tier==='Tarnished'?`The ${t.n} title doesn't carry much weight right now, so winning it does little for ${sideName(win)}. Defend it in good matches to build it back up.`:`The ${t.n} title gives ${sideName(win)} a boost.`);
    if(typeof tpSync==='function')try{tpSync(notes)}catch(e){console.warn(e)}
    if(potato)notes.push(`🥔 Hot potato: the ${t.n} title changed hands again after only ${reign} week${reign===1?'':'s'}. Fans are starting to think it doesn't mean much (−8 prestige).`)}
   else{t.def=(t.def||0)+1;if(res.stars>=3+MB_SHIFT)prestUp(t,1);const pf=presF(t);win.forEach(id=>{const w=S.w[id];w.pop=clamp(w.pop+.5*pf,1,100)});

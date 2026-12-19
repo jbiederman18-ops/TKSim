@@ -27,8 +27,8 @@ const HW=['','Builds some heat','Builds more heat','Builds a lot of heat','Build
 window.promoChips=function(type,b){const f=FX[type];if(!f)return '';const [h,...l]=Array.isArray(f)?f:b?f.duo:f.solo;
  return `<span class="txfx">${h?`<b class="fxh" role="img" aria-label="${HW[h]}">Heat<span>${svg('up').repeat(h)}</span></b>`:''}${l.map(([i,t])=>`<b>${svg(i)}${t}</b>`).join('')}</span>`};
 /* the Title tab: what putting this belt on the line does, at a glance. Arrows are in proportion to the most a belt can give
-   (prestige 100 = three), worked out by presArrows (index.html) from the engine's own formulas, so they follow the math if it changes. Then the stamina everyone in the match spends (TITLE_FAT). */
-const TW=['Barely any','A little','More','A lot'];
+   (prestige 100 = four), worked out by presArrows (index.html) from the engine's own formulas, so they follow the math if it changes. Then the stamina everyone in the match spends (TITLE_FAT). */
+const TW=['Barely any','A little','Some','More','The most'];
 window.titleChips=function(T){if(!T||typeof presArrows!=='function')return '';const a=presArrows(T);
  const row=(l,k)=>`<b class="fxu" role="img" aria-label="${TW[k]} ${l==='Match'?'lift to the match':'casual fans'}">${l}<span>${k?svg('up').repeat(k):'–'}</span></b>`;
  const f=typeof TITLE_FAT!=='undefined'?Math.round((TITLE_FAT-1)*100):0;
