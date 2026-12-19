@@ -775,11 +775,6 @@ span.smeter.smeter{position:relative;display:inline-block;line-height:1;letter-s
 
 
 .wc .askb{position:absolute;left:0;right:0;top:58px;z-index:3;background:rgba(40,30,8,.9);border-block:1px solid var(--gold);color:var(--gold2);font:800 10px/1.15 'BC',Impact,sans-serif;text-transform:uppercase;letter-spacing:.05em;text-align:center;padding:3px 4px}
-.stygrid{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
-.stygrid th,.stygrid td{border:1px solid var(--line);padding:6px 3px;text-align:center}
-.stygrid th{color:var(--gold);font-size:11px}
-.stygrid tr.hr th,.stygrid tr.hr td{background:rgba(212,175,55,.14)}
-.stygrid .c6{color:var(--good);font-weight:800}.stygrid .c4{color:var(--good)}.stygrid .c0{color:var(--bad)}
 .scene{padding:11px 13px;margin-bottom:10px}
 .scs{display:flex;gap:10px;align-items:flex-start;margin-top:8px}
 .scav{flex:none;width:40px;height:40px;overflow:hidden;display:grid;place-items:center}
@@ -1127,7 +1122,6 @@ html.lk-hy .pr-react b{color:var(--gold)}
 html.lk-hy #toast,html.lk-hy #upd{background:var(--s2);box-shadow:inset 0 -3px 0 var(--gold)}
 html.lk-hy #tut .tut-card{background:#1a1a1e;box-shadow:inset 0 3px 0 var(--gold),0 18px 50px rgba(0,0,0,.7)}
 html.lk-hy #tut .tut-hole{border-radius:0}
-html.lk-hy .stygrid td.hi{outline-color:var(--gold)}
 /* ---- the solo star reveal ---- */
 html.lk-hy .twh{background:var(--st1);clip-path:var(--cut);padding-left:16px}
 html.lk-hy .twh.p{box-shadow:inset 0 3px 0 var(--gold)}html.lk-hy .twh.x{box-shadow:inset 0 3px 0 var(--red)}
@@ -1534,3 +1528,11 @@ html.lk-hy .slwk .slfacts{margin:0 0 8px}
 html.lk-hy .slwk .slmine{margin-bottom:8px}
 html.lk-hy .slwk .slthem{margin:6px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
 html.lk-hy .slwk>.mini{margin-top:8px}
+/* the style matchup chart (traits.js chemChart): the tour and the Matchups sheet */
+:is(#tut,#modal) .tut-chem{border-collapse:collapse;margin:10px 0 6px;width:100%;font-size:14px;text-align:center}
+:is(#tut,#modal) .tut-chem th{font-weight:600;padding:3px 2px;white-space:nowrap}:is(#tut,#modal) .tut-chem tr>th:first-child{text-align:left;font-size:13px}
+:is(#tut,#modal) .tut-chem td{padding:5px 2px;border:1px solid var(--line);font-weight:800}
+:is(#tut,#modal) .tc-top{background:rgba(70,170,90,.42);color:#eafbe9}:is(#tut,#modal) .tc-up{background:rgba(70,170,90,.2);color:#cfe9cf}:is(#tut,#modal) .tc-mid{color:var(--mut)}:is(#tut,#modal) .tc-dn{background:rgba(200,60,50,.4);color:#ffd9d4}
+:is(#tut,#modal) .tut-chemk{display:flex;flex-wrap:wrap;gap:4px;font-size:12px;margin-bottom:8px}:is(#tut,#modal) .tut-chemk span{padding:1px 6px;border:1px solid var(--line)}
+:is(#tut,#modal) .tut-chem tr.hr>th{color:var(--gold2)}:is(#tut,#modal) .tut-chem tr.hr>th,:is(#tut,#modal) .tut-chem tr.hr>td{box-shadow:inset 0 0 0 999px rgba(212,175,55,.12)}
+.mini.mxb{display:inline-flex;align-items:center;gap:6px}.mini.mxb svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;flex:none}

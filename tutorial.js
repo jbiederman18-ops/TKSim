@@ -34,14 +34,8 @@ const tvMoney=n=>tv('money',()=>money(n),'$'+Math.round(n/1000)+'K');
 const tvCap=()=>tv('draft cap',()=>S.draft.cap,0);
 const tvRival=()=>tv('rival name',()=>ON()?'the other GMs':esc(S.rival),'the rival');
 
-/* the style matchups as a chart, straight from the game's table (traits.js GRP_M); no whitespace between cells so the
-   word count reads the prose, not the grid */
-const TUT_CHEM=[[6,'★★','Dream','top'],[5,'★','Great','up'],[4,'✓','Good','up'],[0,'•','Okay','mid'],[-99,'✕','Clash','dn']];
-function tutChemChart(){return tv('chem chart',()=>{const G=['tech','blood','flip','chaos','beef'],tier=v=>TUT_CHEM.find(t=>v>=t[0]);
- const head=G.map(g=>`<th title="${esc(FG_S[g])}">${fgLbl(g,'')}</th>`).join('');
- const rows=G.map(a=>`<tr><th>${fgLbl(a,FG_S[a])}</th>${G.map(b=>{const t=tier(grpPair(a,b));return `<td class="tc-${t[3]}" title="${esc(FG_S[a]+' vs '+FG_S[b]+': '+t[2])}">${t[1]}</td>`}).join('')}</tr>`).join('');
- const key=TUT_CHEM.map(t=>`<span class="tc-${t[3]}">${t[1]} ${t[2]}</span>`).join(' ');
- return `<table class="tut-chem"><tr><th></th>${head}</tr>${rows}</table><div class="tut-chemk">${key}</div>`},'<br><br>')}
+/* the style matchups as a chart (traits.js chemChart, straight from GRP_M) */
+function tutChemChart(){return tv('chem chart',()=>chemChart(),'<br><br>')}
 
 /* ---------- look (theme tokens, so every Look restyles it) ---------- */
 (function(){const c=document.createElement('style');c.id='tutcss';c.textContent=`
@@ -50,11 +44,6 @@ function tutChemChart(){return tv('chem chart',()=>{const G=['tech','blood','fli
 html:has(#tut),html:has(#tut) body{overflow:hidden}
 #tut .tut-card{touch-action:pan-y;overscroll-behavior:contain}
 #tut .tut-card:has(.tut-chem){max-height:74vh}
-#tut .tut-chem{border-collapse:collapse;margin:10px 0 6px;width:100%;font-size:14px;text-align:center}
-#tut .tut-chem th{font-weight:600;padding:3px 2px;white-space:nowrap}#tut .tut-chem tr>th:first-child{text-align:left;font-size:13px}
-#tut .tut-chem td{padding:5px 2px;border:1px solid var(--line);font-weight:800}
-#tut .tc-top{background:rgba(70,170,90,.42);color:#eafbe9}#tut .tc-up{background:rgba(70,170,90,.2);color:#cfe9cf}#tut .tc-mid{color:var(--mut)}#tut .tc-dn{background:rgba(200,60,50,.4);color:#ffd9d4}
-#tut .tut-chemk{display:flex;flex-wrap:wrap;gap:4px;font-size:12px;margin-bottom:8px}#tut .tut-chemk span{padding:1px 6px;border:1px solid var(--line)}
 #tut.nohole{background:rgba(0,0,0,.72);animation:fadein .2s}
 #tut .tut-hole{position:fixed;display:none;border-radius:4px;box-shadow:0 0 0 2px var(--gold),0 0 22px 2px rgba(216,180,73,.45),0 0 0 200vmax rgba(0,0,0,.72);transition:top .28s ease,left .28s ease,width .28s ease,height .28s ease;pointer-events:none}
 #tut .tut-card{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(440px,calc(100vw - 24px));max-height:46vh;overflow:auto;background:linear-gradient(180deg,var(--st1),var(--st2));box-shadow:inset 0 0 0 1px var(--gold),0 18px 50px rgba(0,0,0,.7);clip-path:var(--cut);padding:14px 16px 12px;color:var(--text);animation:tutin .22s ease}

@@ -210,12 +210,20 @@ function trSlotsHtml(w){const l=(w.tr||[]).filter(t=>TRAITS[t]);const rows=l.map
  return rows.join('')}
 window.trSlotsHtml=trSlotsHtml;
 
-/* ---- matchup chart (replaces the style chart), opened from a wrestler's page ---- */
-window.styChart=function(id,back){const w=id&&S.w[id];const ks=['tech','blood','flip','chaos','beef'];const mine=w?fgOf(w):[];
- const word=v=>v>=6?['Clicks','c6']:v>=4?['Good','c4']:v>=2?['Okay','']:v>=0?['Flat','']:['Clash','c0'];back=back||(w?`showW('${id}')`:'closeModal()');
- openModal(`<div class="row sb"><div class="h mhd" style="margin:0">How chemistry works</div><button class="mini" onclick="${back}">Back</button></div>
+/* ---- the style matchup chart: one builder for the tour (tutorial.js) and the chart sheet (Matchups on the Book screen,
+   ? by Basics in Match details). No whitespace between cells so the tour's word count reads the prose, not the grid.
+   hi: crowds whose rows are highlighted (a wrestler's own) ---- */
+const CHEM_T=[[6,'★★','Dream','top'],[5,'★','Great','up'],[4,'✓','Good','up'],[0,'•','Okay','mid'],[-99,'✕','Clash','dn']];
+function chemChart(hi){hi=hi||[];const G=['tech','blood','flip','chaos','beef'],tier=v=>CHEM_T.find(t=>v>=t[0]);
+ const head=G.map(g=>`<th title="${esc(FG_S[g])}">${fgLbl(g,'')}</th>`).join('');
+ const rows=G.map(a=>`<tr${hi.includes(a)?' class="hr"':''}><th>${fgLbl(a,FG_S[a])}</th>${G.map(b=>{const t=tier(grpPair(a,b));return `<td class="tc-${t[3]}" title="${esc(FG_S[a]+' vs '+FG_S[b]+': '+t[2])}">${t[1]}</td>`}).join('')}</tr>`).join('');
+ const key=CHEM_T.map(t=>`<span class="tc-${t[3]}">${t[1]} ${t[2]}</span>`).join(' ');
+ return `<table class="tut-chem"><tr><th></th>${head}</tr>${rows}</table><div class="tut-chemk">${key}</div>`}
+window.chemChart=chemChart;
+window.styChart=function(id,back){const w=id&&S.w[id];back=back||(w?`showW('${id}')`:'closeModal()');
+ openModal(`<div class="row sb"><div class="h mhd" style="margin:0">Style matchups</div><button class="mini" onclick="${back}">${w?'Back':'Close'}</button></div>
  <p class="muted tiny">Each wrestler has a style, and some styles are made for each other while others clash. Face vs heel, past matches and traits add on top. Pairs who've never shared a ring are a guess until they do.</p>
- <div style="overflow-x:auto"><table class="stygrid"><tr><th></th>${ks.map(k=>`<th>${GRP_WORD[k]}</th>`).join('')}</tr>${ks.map(x=>`<tr${mine.includes(x)?' class="hr"':''}><th>${GRP_WORD[x]}</th>${ks.map(y=>{const c=word(grpPair(x,y));return `<td class="${c[1]}">${c[0]}</td>`}).join('')}</tr>`).join('')}</table></div>
+ <div style="overflow-x:auto">${chemChart(w?fgOf(w):[])}</div>
  ${w?`<p class="tiny muted">Highlighted: ${esc(w.name)} (${esc(fgWord(w))}).</p>`:''}`)};
 
 /* v481: Highlight Machine — every big spot ends up on social media: a 3½★+ match with one in it hooks extra Flippy fans and casuals */

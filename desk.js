@@ -713,11 +713,11 @@ function bookFirst(m){if(!m.classList.contains('dk2'))return;const L=m.querySele
  const rd=L.querySelector(':scope>.rord');if(!rd)return;
  let hd=rd.previousElementSibling;while(hd&&hd.matches('.bkacts'))hd=hd.previousElementSibling;
  if(hd&&hd.matches('.row.sb')&&/tonight's card/i.test(hd.textContent)){hd.classList.add('dkcardh');
-  /* the buttons keep their own row (cards.js redraws the header's insides), pulled up onto the header's line, left of Running order */
+  /* the buttons keep their own row (cards.js redraws the header's insides), pulled up onto the header's line, left of Crowd chart and Running order */
   const ac=L.querySelector(':scope>.row.bkacts');
   if(ac){ac.classList.add('dkinh');if(hd.nextElementSibling!==ac)hd.after(ac);if(ac.nextElementSibling!==rd)ac.after(rd);
    ac.querySelectorAll('.btn').forEach(b=>{const t=b.textContent.replace(EMO,'');if(t!==b.textContent)b.textContent=t});
-   const ro=[...hd.querySelectorAll('button')].pop();ac.style.marginRight=((ro?ro.offsetWidth:0)+16)+'px';ac.style.marginTop=-hd.offsetHeight+'px';ac.style.height=hd.offsetHeight+'px'}
+   const ro=hd.querySelector(':scope>span.row')||[...hd.querySelectorAll('button')].pop();ac.style.marginRight=((ro?ro.offsetWidth:0)+16)+'px';ac.style.marginTop=-hd.offsetHeight+'px';ac.style.height=hd.offsetHeight+'px'}
   else if(hd.nextElementSibling!==rd)rd.before(hd)}
  /* nothing to fix: what needs you and the goals wait under the card */
  const tp=L.querySelector(':scope>.dktop'),at=tp&&tp.querySelector('.card.attn');
