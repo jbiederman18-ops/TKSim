@@ -173,9 +173,9 @@ function roomAfter(dSal){const r=payRoom('p')-dSal*MO;return `<span class="${r>=
 window.bgMonth=bgMonth;window.payRoom=payRoom;window.roomCard=roomCard;window.roomAfter=roomAfter;window.bgTvNight=bgTvNight;window.bgPpvNight=bgPpvNight;
 
 /* ---- two PPVs before the season ends: a heads-up when next season's month looks worse than this one (bgNextDrop) ---- */
-const BG_WARN=SEASON-7;   /* the week that starts right after the third-last PPV */
-hookStep('endWeek','budget: next season\'s TV deal',{after(ctx,r,notes){try{if(ON()||S.phase!=='season'||S.week!==BG_WARN||!Array.isArray(notes))return;
- const M=bgMonth('p'),l=tvLaunch('p'),d=bgNextDrop(M);if(!d)return;const n=`📺 Two PPVs left in season ${S.season}, and your audience hasn't grown enough to keep next season's money where it is. The TV deal is renegotiated at your audience: about ${moSal(bgNextTv('p'))} at today's fans${l?`, without the ${moSal(l)} new-company bonus`:''}. A typical month would leave ${sgnMoney(M.nextNet)} (${sgnMoney(M.net)} now). Grow the audience before the season ends, or go easy on contracts that carry into next season.`;
+const BG_WARN=()=>SEASON-7;   /* the week that starts right after the year's third-last PPV */
+hookStep('endWeek','budget: next season\'s TV deal',{after(ctx,r,notes){try{if(ON()||S.phase!=='season'||S.week!==BG_WARN()||!Array.isArray(notes))return;
+ const M=bgMonth('p'),l=tvLaunch('p'),d=bgNextDrop(M);if(!d)return;const n=`📺 Two PPVs left in the year, and your audience hasn't grown enough to keep next year's money where it is. The TV deal is renegotiated at your audience: about ${moSal(bgNextTv('p'))} at today's fans${l?`, without the ${moSal(l)} new-company bonus`:''}. A typical month would leave ${sgnMoney(M.nextNet)} (${sgnMoney(M.net)} now). Grow the audience before the season ends, or go easy on contracts that carry into next season.`;
  notes.push(n);news(n)}catch(e){console.warn('next season',e)}}});
 
 /* ---- the Office: what's owed to the network ---- */

@@ -9,7 +9,7 @@
    The night's callback is S.byeHit[seat], read by the results card, X Redditino (xrBuild) and the Dirtsheet.
    Loaded after the main script and after everything that steps into leave(). */
 'use strict';
-const BYE_WK=SEASON,BYE_POP=60,BYE_UP=10,BYE_DOWN=8,BYE_GRUDGE=.1,HOME_WK=8,HOME_X=1.5;
+const BYE_POP=60,BYE_UP=10,BYE_DOWN=8,BYE_GRUDGE=.1,HOME_WK=8,HOME_X=1.5;
 (function(){
 const BAD=['cut','unpaid','promise','quit'];
 const HOW={cut:'released',let:'deal ran out',poach:'poached',unpaid:'walked out unpaid',promise:'walked out over broken promises',quit:'asked to leave',buy:'contract bought out',trade:'traded away'};
@@ -17,7 +17,7 @@ const human=b=>b==='p'||!!(b&&ON());
 const seats=()=>ON()?seatIds():['p'];
 const byeOf=(w,seat)=>w&&w.bye&&w.bye[seat]||null;
 const mineBye=w=>byeOf(w,canonKey('p'));
-const fresh=y=>!!y&&AW()-y.a<=BYE_WK;
+const fresh=y=>!!y&&AW()-y.a<=SEASON;/* a year (BYE_WK in the notes above) */
 const gold=w=>isChamp(w.id)||Object.values(S.lin||{}).some(l=>(l||[]).some(r=>(r.h||[]).includes(w.id)));
 
 /* ---------- they leave ---------- */

@@ -94,7 +94,7 @@ function tourEditBody(k,inSheet){const D=TOURS[k];const t=tourState('p',k);const
  if(D.rr)return `${note}<div class="tpblock">${[0,1,2,3].map(sp).join('')}</div><div class="tiny muted">Everyone meets everyone · 3 points a win</div>${tourRRWeeks(k,f)}${tourFinalBox(k,f)}`;
  const semi=(i,j)=>`<div class="tpsemi">${sp(i)}<div class="tpvs">vs</div>${sp(j)}${tpPips(tpRead(k,f[i],f[j],D.semi),false)}</div>`;
  return `${note}<div class="tbl">Semi-finals · week ${D.semi}${D.semi===S.week?' · tonight':''}</div><div class="tpbr">${semi(0,3)}${semi(1,2)}</div>${tourFinalBox(k,f)}`}
-function tourCard(b){b=b||'p';const l=[];for(const k in TOURS){const D=TOURS[k];const first=tourFirst(D);if(S.week>D.final||S.week<first-3)continue;
+function tourCard(b){b=b||'p';const l=[];for(const k in TOURS){const D=TOURS[k];const first=tourFirst(D);if(D.final==null||S.week>D.final||S.week<first-3)continue;
   const t=tourState(b,k);const pend=b==='p'&&tourPending(k);const ent=pend?null:S.week>=first?tourEnt(b,k):t.ent;const can=b==='p'&&tourCanPick(k);
   const away=first-S.week;const tonight=(D.rr&&D.rr.includes(S.week))||S.week===D.semi||S.week===D.final;
   const tag=t.win?'Champion':pend?'Starts tonight':away>0?`In ${away} week${away>1?'s':''}`:S.week===D.final?'Final tonight':tonight?'Tonight':'Running';
@@ -426,7 +426,8 @@ function clearCard(){if(mpLocked()||!S.card.p.some(slotClearable))return;if(!con
    have — so holding a lead is the work, and counting only gains punished whoever had built one. fanGain stays for display. */
 const fanWar=b=>Math.round(S.fans[b]||0);
 const fanGain=b=>Math.round((S.fans[b]||0)-((S.fans0&&S.fans0[b])!=null?S.fans0[b]:250000));
-function seasonStart(){S.fans0={};brands().forEach(b=>S.fans0[b]=S.fans[b]);{const old=S.tvdeal||{};S.tvdeal={};brands().forEach(b=>S.tvdeal[b]=tvIncome(typeof fbAud==='function'?fbAud(b,'tv'):S.fans[b]));const b0=brands()[0];if(old[b0]!=null&&old[b0]!==S.tvdeal[b0])news(`📺 New TV deals for Season ${S.season}: ${brands().map(b=>`${nameOf(b)} ${moSal(S.tvdeal[b])}`).join(', ')}.`)}Object.values(S.w).forEach(w=>{w.pop0=w.pop;w.w0=w.w||0;w.l0=w.l||0});S.tagW={};S.bestP=null;S.mand={};S.aiShot=null}
+/* mid: season two of a year (v895) — the TV deals run the whole year, and a title shot already promised for it stands */
+function seasonStart(mid){S.fans0={};brands().forEach(b=>S.fans0[b]=S.fans[b]);if(!mid){const old=S.tvdeal||{};S.tvdeal={};brands().forEach(b=>S.tvdeal[b]=tvIncome(typeof fbAud==='function'?fbAud(b,'tv'):S.fans[b]));const b0=brands()[0];if(old[b0]!=null&&old[b0]!==S.tvdeal[b0])news(`📺 New TV deals for Season ${seasonNo()}: ${brands().map(b=>`${nameOf(b)} ${moSal(S.tvdeal[b])}`).join(', ')}.`)}Object.values(S.w).forEach(w=>{w.pop0=w.pop;w.w0=w.w||0;w.l0=w.l||0});S.tagW={};S.bestP=null;S.mand={};if(!mid||!S.aiShot||S.aiShot.week<=S.week)S.aiShot=null}
 function seasonMigrate(st){if(!st||!st.w||st.v80)return;st.v80=1;const S0=S;S=st;try{
  if(!st.fans0){st.fans0={};for(const b in st.fans)st.fans0[b]=st.season===1?250000:st.fans[b]}
  if(st.phase==='season'&&!st.mand)mandTick();
@@ -446,15 +447,16 @@ function seasonAwards(){const all=Object.values(S.w).filter(w=>w.own);const sc=w
  const br=top(all,w=>w.pop-(w.pop0||w.pop));if(br&&br.pop-(br.pop0||br.pop)>=5)add('Breakout Star','🚀',br,`+${Math.round(br.pop-br.pop0)} popularity`);
  const rk=top(all.filter(w=>w.rookie&&w.ring>=45),w=>w.pop-(w.pop0||w.pop)+w.ring*.1);if(rk)add('Rookie of the Year','🌱',rk,`In-ring ${Math.round(rk.ring)}, popularity ${Math.round(rk.pop)}`);
  const tg=Object.entries(S.tagW||{}).sort((a,b)=>b[1]-a[1])[0];
- let feud=null;(S.fha||[]).filter(f=>f.s===S.season).forEach(f=>{const pk=Math.max(0,...f.l.map(x=>x.h||0));if(!feud||pk>feud.pk)feud={a:f.a,b:f.b,pk,how:f.how}});for(const k in S.heat){if(!feud||S.heat[k]>feud.pk){const [a,b]=k.split('|');feud={a,b,pk:S.heat[k],how:'Still going'}}}
- return {s:S.season,list:A,motY:S.best,poty:S.bestP||null,tag:tg&&tg[1]>=3?{ids:tg[0].split('|'),n:tg[1]}:null,feud:feud&&S.w[feud.a]&&S.w[feud.b]?feud:null}}
+ let feud=null;(S.fha||[]).filter(f=>f.s===S.season&&(f.wk==null||f.wk>=seasonSpan().from)).forEach(f=>{const pk=Math.max(0,...f.l.map(x=>x.h||0));if(!feud||pk>feud.pk)feud={a:f.a,b:f.b,pk,how:f.how}});for(const k in S.heat){if(!feud||S.heat[k]>feud.pk){const [a,b]=k.split('|');feud={a,b,pk:S.heat[k],how:'Still going'}}}
+ return {s:seasonNo(),list:A,motY:S.best,poty:S.bestP||null,tag:tg&&tg[1]>=3?{ids:tg[0].split('|'),n:tg[1]}:null,feud:feud&&S.w[feud.a]&&S.w[feud.b]?feud:null}}
 /* what the offseason will bring: decided when the season ends, so the GM can see it coming */
 function offseasonPlan(){const ret=[],dec=[],call=[];
  Object.values(S.w).forEach(w=>{const a=ageOf(w,S.season+1);if(a==null)return;if(Math.random()<retireOdds(w))ret.push(w.id);else if(a>=40)dec.push({id:w.id,d:a>=50?3:a>=45?2:1})});
  Object.values(S.w).forEach(w=>{if(w.own&&w.rookie&&w.ring>=60)call.push(w.id)});
  return {ret,dec,call}}
-function offseasonApply(notes){const o=S.offs||{ret:[],dec:[],call:[]};const A=S.awards;
- if(A){A.list.forEach(x=>{const w=S.w[x.id];if(w){w.pop=clamp(w.pop+2,1,100);w.mor=clamp(w.mor+10,0,100)}});(S.hof=S.hof||[]).push({s:A.s,l:A.list.map(x=>({t:x.t,n:S.w[x.id]?S.w[x.id].name:'?'}))})}
+/* the award winners' boost and the awards' page in the history book: at the end of every season */
+function awardsApply(){const A=S.awards;if(!A)return;A.list.forEach(x=>{const w=S.w[x.id];if(w){w.pop=clamp(w.pop+2,1,100);w.mor=clamp(w.mor+10,0,100)}});(S.hof=S.hof||[]).push({s:A.s,l:A.list.map(x=>({t:x.t,n:S.w[x.id]?S.w[x.id].name:'?'}))})}
+function offseasonApply(notes){const o=S.offs||{ret:[],dec:[],call:[]};awardsApply();
  o.dec.forEach(x=>{const w=S.w[x.id];if(!w)return;w.ring=Math.max(40,w.ring-x.d)});
  o.call.forEach(id=>{const w=S.w[id];if(!w||!w.own)return;w.rookie=false;w.pop=clamp(w.pop+6,1,100);w.mor=clamp(w.mor+10,0,100);w.deb=AW();news(`📣 ${w.name} has been called up from developmental — expect a big debut.`)});
  o.ret.forEach(id=>{const w=S.w[id];if(!w)return;const n=`🎖️ ${w.name} has retired. Thank you for the memories.`;news(n);(S.retired=S.retired||[]).push({n:w.name,s:S.season});purgeW(id)});

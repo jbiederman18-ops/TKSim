@@ -44,14 +44,14 @@ if(typeof purgeW==='function'){hookStep('purgeW','history.js',{around(p0,...args
 function reigns(id){let n=0,wk=0;for(const tid in (S.lin||{}))(S.lin[tid]||[]).forEach(r=>{if(r.h.includes(id)){n++;wk+=((r.end?r.end.a:AW())-r.a)}});return {n,wk}}
 function legacy(w){const c=w.cr||{};const r=reigns(w.id);return Math.round(r.n*12+r.wk*.4+(c.five||0)*4+(c.me||0)+(c.ppvW||0)*2+(c.pk||w.pop||0)/4+(w.pop>=90?10:0))}
 window.legacyOf=legacy;
-function snap(w,why){const c=w.cr||{};const r=reigns(w.id);return {id:w.id,n:w.name,s:S.season,why,leg:legacy(w),rec:`${c.w||0}–${c.l||0}`,reigns:r.n,five:c.five||0,me:c.me||0,pk:c.pk||Math.round(w.pop)}}
+function snap(w,why){const c=w.cr||{};const r=reigns(w.id);return {id:w.id,n:w.name,s:seasonNo(),why,leg:legacy(w),rec:`${c.w||0}–${c.l||0}`,reigns:r.n,five:c.five||0,me:c.me||0,pk:c.pk||Math.round(w.pop)}}
 const HOF_AUTO=45;
 function inducted(id){return (S.hof2||[]).some(x=>x.id===id)}
 if(typeof offseasonApply==='function'){hookStep('offseasonApply','history.js',{around(o0,...args){try{H();const o=S.offs||{};const cls=[];
   (o.ret||[]).forEach(id=>{const w=S.w[id];if(w&&!inducted(id)&&legacy(w)>=HOF_AUTO)cls.push(snap(w,'Inducted on retirement'))});
   cls.forEach(x=>{S.hof2.push(x);news(`🏛️ Hall of Fame: ${x.n} is inducted, class of Season ${x.s}.`)})}catch(e){console.warn(e)}
  const out=o0.apply(this,args);try{delete S.hofPick}catch(e){}return out}})}
-window.hofPick=function(id){if(typeof mpLocked==='function'&&mpLocked())return;H();if(S.phase!=='over')return toast('Hall of Fame picks happen at the end of the year.');if(S.hofPick&&S.hofPick[canonKey('p')])return toast("You've made your pick this year.");
+window.hofPick=function(id){if(typeof mpLocked==='function'&&mpLocked())return;H();if(S.phase!=='over'||S.brk)return toast('Hall of Fame picks happen at the end of the year.');if(S.hofPick&&S.hofPick[canonKey('p')])return toast("You've made your pick this year.");
  const w=S.w[id];if(!w||inducted(id))return;S.hofPick=S.hofPick||{};S.hofPick[typeof canonKey==='function'?canonKey('p'):'p']=1;const x=snap(w,`${S.gm}'s pick`);S.hof2.push(x);news(`🏛️ Hall of Fame: ${S.gm} inducts ${w.name} into the class of Season ${S.season}.`);save();openHistory('hof')};
 
 /* ---------------- the book ---------------- */
@@ -68,7 +68,7 @@ function recordsTab(){const all=Object.values(S.w).filter(w=>w.cr&&w.cr.m);
  return top(w=>w.cr.w,'🏅 Most wins')+top(w=>{const r=reigns(w.id);return r.n},'🏆 Most title reigns')+top(w=>w.cr.five,'✨ Most 5★ matches')+top(w=>w.cr.me,'⭐ Most main events')+top(w=>w.cr.ppvW,'📺 Most PPV wins')+top(w=>legacy(w),'🏛️ Biggest legacies')+
  (bm.length?`<div class="card"><div class="h small">🎬 Greatest matches</div>${bm.map(w=>`<div class="brow"><div>${esc(w.cr.best.t)}</div><div class="row sb tiny"><span class="muted">${when(w.cr.best)}${w.cr.best.show?' · '+esc(w.cr.best.show):''}</span><span class="stars">${stars(Math.min(5,w.cr.best.st))}</span></div></div>`).join('')}</div>`:'')}
 function awardsTab(){const l=(S.hof||[]).slice().reverse();return l.length?l.map(y=>`<div class="card"><div class="h small">🏆 Season ${y.s} awards</div>${(y.l||[]).map(x=>`<div class="row sb tiny" style="margin:3px 0"><span class="muted">${esc(x.t)}</span><b>${esc(x.n)}</b></div>`).join('')}</div>`).join(''):'<div class="card"><div class="muted">The first year-end awards come after '+PPVS[SEASON]+'.</div></div>'}
-function hofTab(){const l=(S.hof2||[]).slice().reverse();const me=typeof canonKey==='function'?canonKey('p'):'p';const can=S.phase==='over'&&!(S.hofPick&&S.hofPick[me]);
+function hofTab(){const l=(S.hof2||[]).slice().reverse();const me=typeof canonKey==='function'?canonKey('p'):'p';const can=S.phase==='over'&&!S.brk&&!(S.hofPick&&S.hofPick[me]);
  const cand=can?Object.values(S.w).filter(w=>w.cr&&!inducted(w.id)).sort((a,b)=>legacy(b)-legacy(a)).slice(0,8):[];
  return `${can?`<div class="card warn"><b>🏛️ Your Hall of Fame pick</b><div class="muted" style="margin:4px 0 8px">One induction of your own for this year's class — anyone, active or retired.</div>${cand.map(w=>`<div class="prow">${face(w)}<div class="wl"><div class="wn">${esc(w.name)}</div><div class="muted tiny">Legacy ${legacy(w)} · ${w.cr.w}–${w.cr.l} · ${reigns(w.id).n} title reign${reigns(w.id).n===1?'':'s'}</div></div><button class="mini" onclick="hofPick('${w.id}')">Induct</button></div>`).join('')}</div>`:''}
  ${l.length?l.map(x=>`<div class="card"><div class="row sb"><b>🏛️ ${esc(x.n)}</b><span class="muted tiny">Class of Season ${x.s}</span></div><div class="tiny" style="margin-top:4px">${esc(x.rec)} · ${x.reigns} title reign${x.reigns===1?'':'s'} · ${x.five} five-star match${x.five===1?'':'es'} · ${x.me} main events · peak popularity ${x.pk}</div><div class="muted tiny">${esc(x.why)} · legacy ${x.leg}</div></div>`).join(''):`<div class="card"><div class="muted">The Hall of Fame is empty. At each year-end, retiring wrestlers with a big enough legacy are inducted, and you get one pick of your own.</div></div>`}

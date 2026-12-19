@@ -200,7 +200,7 @@ window.SIM = async function (opt) {
   if (!window.__mdWrap && typeof mandPay === 'function' && typeof mandNew === 'function') { window.__mdWrap = 1; const mp0 = mandPay, mn0 = mandNew;
     mandNew = function (b) { const r = mn0.apply(this, arguments); window.__mdOn.count(); return r };
     mandPay = function (b, notes, ok) { window.__mdOn.pay(b, ok); return mp0.apply(this, arguments) } }
-  const startSeason = () => { cur = { hr0: window.hrN || 0, hrb0: window.hrNb || 0, arc0: [S.arcDone || 0, S.arcGreatN || 0, S.arcFailN || 0, S.arcBrkN || 0], season: S.season, weeks: 0, rp: [], rai: [], wins: 0, injP: 0, injAI: 0, promoStars: [], matchStars: [], fans0: { p: S.fans.p, ai: S.fans.ai }, pop0: Object.fromEntries(owned('p').map(w => [w.id, w.pop])), arcPop: [], arcCost: 0, crises: 0, errs: 0, titleChanges: 0, checklist: 0, cl: {}, rested: 0 } };
+  const startSeason = () => { cur = { hr0: window.hrN || 0, hrb0: window.hrNb || 0, arc0: [S.arcDone || 0, S.arcGreatN || 0, S.arcFailN || 0, S.arcBrkN || 0], season: typeof seasonNo === 'function' ? seasonNo() : S.season, weeks: 0, rp: [], rai: [], wins: 0, injP: 0, injAI: 0, promoStars: [], matchStars: [], fans0: { p: S.fans.p, ai: S.fans.ai }, pop0: Object.fromEntries(owned('p').map(w => [w.id, w.pop])), arcPop: [], arcCost: 0, crises: 0, errs: 0, titleChanges: 0, checklist: 0, cl: {}, rested: 0 } };
   startSeason(); mdCount();
 
   for (let wk = 0; wk < opt.weeks; wk++) {

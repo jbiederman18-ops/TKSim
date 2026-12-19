@@ -41,7 +41,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v894';
+const APP_VERSION='v895';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -1285,7 +1285,7 @@ function sgn(n){n=Math.round(n*10)/10;return (n>0?'+':'')+n}
 /* ===================== SETUP ===================== */
 function newGame(gm,rival,diff,online,opt){
  const AS=!!(opt&&opt.as);
- S={v:1,nid:1,seed:Math.floor(Math.random()*1e9),season:1,cal:calYear(),week:1,showIdx:0,phase:'draft',gm,rival,diff,w:{},titles:{},teams:[],heat:{},chem:{},touched:[],fans:{p:250000,ai:250000},money:{p:START_BANK,ai:1000},news:[],last:null,history:[],hourWins:{p:0,ai:0},best:null,training:[],card:null,draft:null,econ:1,v111:1,cal2:1,awb:0};
+ S={v:1,nid:1,seed:Math.floor(Math.random()*1e9),season:1,week:1,showIdx:0,phase:'draft',gm,rival,diff,w:{},titles:{},teams:[],heat:{},chem:{},touched:[],fans:{p:250000,ai:250000},money:{p:START_BANK,ai:1000},news:[],last:null,history:[],hourWins:{p:0,ai:0},best:null,training:[],card:null,draft:null,econ:1,v111:1,cal2:1,awb:0};S.cal=calYear(S);
  if(AS){S.as=1;asRoster(S)}else RAW.trim().split('\n').forEach(l=>{const x=mkW(l.trim());S.w[x.id]=x});
  /* every title starts vacant: the first champions are crowned on TV (the real-life holders are ignored) */
  /* …and every belt starts at its slot's fixed prestige (presStart), the same on every show: the player builds it from there */
@@ -2620,7 +2620,9 @@ function endWeek(notes){
   if(pickFa){const c=signCost(pickFa,'ai');if(S.money.ai>=c*(aiN<20?1:1.5)+(aiN<20?0:econCap())&&(aiN<20||payroll('ai')+mkt(pickFa,'ai')<=(typeof bgCap==='function'?bgCap('ai'):weekEst('ai'))*aiq('ai').fa)){S.money.ai-=c;pickFa.sal=mkt(pickFa,'ai');pickFa.own='ai';pickFa.con=RI(20,40);pickFa.mor=75;pickFa.deb=AW();const n=`✍️ ${S.rival} signed free agent ${pickFa.name}.`;news(n);notes.push(n)}}}
  try{dealResolveAll(notes)}catch(e){console.warn(e);DEAL_OUT=[]}
  S.week++;mystTick(notes);if(typeof cdTick==='function')cdTick(notes);
- if(S.week>SEASON){S.phase='over';news(`🏁 Season ${S.season} is over!`);S.awards=seasonAwards();S.offs=offseasonPlan()}
+ if(S.week>SEASON){S.phase='over';S.brk=null;news(`🏁 Season ${seasonNo()} is over!`);S.awards=seasonAwards();S.offs=offseasonPlan()}
+ /* v895: season one ends at the year's midpoint: its awards and verdict, then season two picks up the same year */
+ else if(SEASON_MID&&S.week===SEASON_MID+1){marketTick(notes);bothSides(()=>scoutTick());aiScout(notes);S.phase='over';S.brk='mid';news(`🏁 Season ${seasonNo()} is over!`);S.awards=seasonAwards();S.offs=null}
  else{marketTick(notes);crisisTick(notes);try{pitchTick(notes)}catch(e){console.warn(e)}bothSides(()=>scoutTick());aiScout(notes);mandTick(notes)}}
 
 /* ===================== FRONT OFFICE CRISES (fictional, randomly generated) ===================== */
@@ -3787,7 +3789,7 @@ function titlesView(){const tl=Object.values(S.titles);const own=t=>{const h=t.h
  +`<div class="card belt tlist mine"><div class="row sb"><div class="h small" style="margin:0">Your titles</div><span class="muted tiny">tap one for its lineage</span></div>${mine.map(row).join('')||'<div class="muted">None right now.</div>'}</div>`
  +(rest.length?`<details class="card rfold tlist"><summary><span class="row sb" style="flex:1;gap:8px"><span class="h small" style="margin:0">${ON()?'Other shows’ titles':'Rival’s titles'}</span><span class="muted tiny">${rest.length} · ${esc(rest.slice(0,3).map(t=>t.n).join(', '))}${rest.length>3?'…':''}</span></span></summary>${rest.map(row).join('')}</details>`:'')}
 function titleHow(){openModal(`<div class="h mhd">How titles work</div><p><b>Gold makes a star.</b> Winning a belt makes the new champion more popular and lifts their spirits, and taking it from a long-reigning champion makes them even bigger. Every defense adds a little more. Champions are happy without a weekly spotlight.</p><p><b>Gold draws a crowd.</b> Casual fans tune in for title matches, and a new champion being crowned brings in more. A champion on your roster also sells merch.</p><p><b>The bigger the belt, the bigger all of it.</b> A legendary belt lifts any match it's on, makes its winner a much bigger star and draws more casual fans than a tarnished one. Each belt's standing is on its row, from Tarnished to Legendary.</p><p><b>Look after your belts.</b> Great title matches build a belt up. Bad ones, a belt nobody defends for a while, or a belt passed around within a few weeks wear it down.</p><p>The titles are split evenly between the shows, and each brand crowns its own champions. Men's and women's belts stay in their division, so intergender matches are non-title. If a champion leaves your show, the title is vacated. Tap any title for its full lineage in the history book.</p><button class="btn ghost" onclick="closeModal()">Close</button>`)}
-const HOWTO=howtoHtml();/* the player guide is in howto.js */
+/* the player guide is in howto.js, built when the menu opens so it reads the save's own calendar */
 /* the rival scouts too: harder rivals invest in better prospects more often */
 function aiScout(notes){if(ON())return;const q=aiq();const aiN=ownList('ai').length;if(aiN>=28||Math.random()>q.scout)return;const w=genProspect();if(q.tier==='top'&&w.tier==='prospect'){w.tier='bluechip';w.fee=TIERS.bluechip.cost}
  const c=w.fee+mkt(w)*4;if(S.money.ai<c*3)return;S.money.ai-=c;w.id='rk'+nextId();w.own='ai';w.con=52;w.sal=mkt(w);w.fee=0;S.w[w.id]=w;const n=`🌱 ${S.rival} signed ${(t=>/prospect/.test(t)?t:t+' prospect')(TIERS[w.tier].n.toLowerCase())} ${w.name}.`;news(n);notes.push(n)}
@@ -3798,7 +3800,7 @@ function menuView(){
  <button class="card otool mt" onclick="openStudio()"><span class="oti">📷</span><span class="ott"><b>Photo Studio</b><span>${Object.values(S.w).filter(hasPhoto).length} of ${Object.keys(S.w).length} wrestlers have photos · import, checklist, photo packs</span></span><span class="otc">›</span></button>
  ${savesCard()}${typeof sfxCard==='function'?sfxCard():''}${typeof adCard==='function'?adCard():''}${mpOfficeCard()}
  ${typeof tutMenuCard==='function'?tutMenuCard():''}
- <details class="card"><summary class="h small">How it all works</summary>${HOWTO}</details>
+ <details class="card"><summary class="h small">How it all works</summary>${howtoHtml()}</details>
  <button class="btn sec mt" onclick="go(MENU_BACK==='menu'?'home':MENU_BACK)">‹ Back to the game</button>`}
 function officeView(){const inc=tvDeal('p'),pay=payroll('p');const dt=(S.debt&&S.debt.p)||0;const exp=ownList('p').filter(w=>w.con<=6).sort((a,b)=>a.con-b.con);
  const nw=payRoom('p');const lf=typeof bgLeft==='function'&&S.phase==='season'?Math.round(bgLeft('p')):null;const oh=pageHead('Front office',`<span class="${S.money.p<0?'neg':''}">${money(S.money.p)}</span>`,`<b>${money(pay*MO)}</b><small>Payroll / mo</small>`,{sub:`Bank${lf!=null?` · <b class="${lf>=0?'good':'bad'}">${money(lf)}</b> left for this show`:''} · <b class="${nw>=0?'good':'bad'}">${sgnMoney(nw)}</b> left over a month`});
@@ -3847,25 +3849,30 @@ function saveTeam(){if(mpLocked())return;const n=(TE.n||'').trim();const type=TE
  TE=null;save();closeModal();render()}
 function delTeam(id){if(mpLocked())return;const t=S.teams.find(x=>x.id===id);if(!t||!confirm(`Disband ${t.n}?`))return;S.teams=S.teams.filter(x=>x.id!==id);news(`💔 ${t.n} has disbanded.`);save();render()}
 /* v186: a few plain lines on where the season was won and lost, from the weekly ratings and the state of the roster */
-function seasonWhy(){const h=S.history.filter(x=>x.s===S.season&&x.p!=null&&x.ai!=null);if(h.length<4)return '';const out=[];
+function seasonWhy(){const h=S.history.filter(x=>inSeason(x)&&x.p!=null&&x.ai!=null);if(h.length<4)return '';const out=[];
  const part=f=>{const l=h.filter(f);return l.length?{p:avg(l.map(x=>x.p)),ai:avg(l.map(x=>x.ai)),n:l.length}:null};
  const tv=part(x=>!PPVS[x.w]),pv=part(x=>!!PPVS[x.w]);const cmp=(a,lab)=>{if(!a)return;const d=a.p-a.ai;
   out.push(Math.abs(d)<.15?`${lab}: dead even (${stars(a.p)} vs ${stars(a.ai)}).`:d>0?`${lab}: you had the better shows (${stars(a.p)} vs ${stars(a.ai)}).`:`${lab}: ${esc(S.rival)} had the better shows (${stars(a.ai)} vs your ${stars(a.p)}).`)};
  cmp(tv,'Weekly TV');cmp(pv,'Pay-per-views');
  const half=Math.floor(h.length/2),a1=avg(h.slice(0,half).map(x=>x.p)),a2=avg(h.slice(half).map(x=>x.p));
- if(a2-a1>=.25)out.push(`Your shows got better as the year went on (${stars(a1)} → ${stars(a2)}).`);else if(a1-a2>=.25)out.push(`Your shows slipped in the second half (${stars(a1)} → ${stars(a2)}) — tired, unhappy or departed talent usually explains it.`);
+ if(a2-a1>=.25)out.push(`Your shows got better as the season went on (${stars(a1)} → ${stars(a2)}).`);else if(a1-a2>=.25)out.push(`Your shows slipped in the second half (${stars(a1)} → ${stars(a2)}) — tired, unhappy or departed talent usually explains it.`);
  const full=(S.draft&&S.draft.rounds)||24;const n=ownList('p').length;if(n<Math.round(full*.75))out.push(`You finished with ${n} wrestler${n===1?'':'s'} after drafting ${full} — a thin roster makes every card harder to fill.`);
- const mine=ownList('p');if(mine.length){const m=avg(mine.map(w=>w.mor));if(m<50)out.push(`The average mood in your locker room at year's end: ${attnMood(m).toLowerCase()}. Unhappy wrestlers have worse nights.`)}
+ const mine=ownList('p');if(mine.length){const m=avg(mine.map(w=>w.mor));if(m<50)out.push(`The average mood in your locker room at season's end: ${attnMood(m).toLowerCase()}. Unhappy wrestlers have worse nights.`)}
  return out.length?`<div class="card"><div class="h small">Where the season was won and lost</div>${out.map(x=>`<div class="tiny" style="margin:6px 0">${x}</div>`).join('')}</div>`:''}
 function overView(){if(ON()&&nSeats()>2)return mpOverView();const win=fanWar('p')>=fanWar('ai');const mine=ownList('p');const mvp=mine.slice().sort((a,b)=>(b.pop-b.pop0)-(a.pop-a.pop0))[0];const top=mine.slice().sort((a,b)=>ovr(b)-ovr(a))[0];
- const avgR=b=>{const h=S.history.filter(x=>x.s===S.season);return h.length?avg(h.map(x=>x[b])):0};
- return `<div class="card showcard ppv center"><div class="muted">Season ${S.season} complete</div><div class="showname" style="--n:${lw(win?'You won the fan war!':esc(S.rival)+' wins')}">${win?'You won the fan war!':esc(S.rival)+' wins'}</div><div class="big mt">${fmtFans(fanWar('p'))} <span class="muted">vs</span> ${fmtFans(fanWar('ai'))}</div><div class="muted tiny">Total audience · this season ${fanGain('p')>=0?'+':'−'}${fmtFans(Math.abs(fanGain('p')))} vs ${fanGain('ai')>=0?'+':'−'}${fmtFans(Math.abs(fanGain('ai')))}</div></div>
+ const avgR=b=>{const h=S.history.filter(inSeason);return h.length?avg(h.map(x=>x[b])):0};
+ return `<div class="card showcard ppv center"><div class="muted">Season ${seasonNo()} complete</div><div class="showname" style="--n:${lw(win?'You won the fan war!':esc(S.rival)+' wins')}">${win?'You won the fan war!':esc(S.rival)+' wins'}</div><div class="big mt">${fmtFans(fanWar('p'))} <span class="muted">vs</span> ${fmtFans(fanWar('ai'))}</div><div class="muted tiny">Total audience · this season ${fanGain('p')>=0?'+':'−'}${fmtFans(Math.abs(fanGain('p')))} vs ${fanGain('ai')>=0?'+':'−'}${fmtFans(Math.abs(fanGain('ai')))}</div></div>
  <div class="card"><div class="row sb"><span>Nights won</span><b>${S.hourWins.p} – ${S.hourWins.ai}</b></div><div class="row sb"><span>Avg rating</span><b><span class="stars">${stars(avgR('p'))}</span> vs <span class="stars">${stars(avgR('ai'))}</span></b></div>
  ${S.best?`<div class="mt"><span class="muted">Match of the year</span><br>${esc(S.best.t)} <span class="stars">${stars(S.best.s)}</span> <span class="muted">(${esc(S.best.show)}, W${S.best.w})</span></div>`:''}
  ${mvp&&mvp.pop-mvp.pop0>0?`<div class="mt"><span class="muted">Breakout star</span><br><b>${esc(mvp.name)}</b> (+${Math.round(mvp.pop-mvp.pop0)} popularity)</div>`:''}${top?`<div class="mt"><span class="muted">Top star</span><br><b>${esc(top.name)}</b></div>`:''}</div>
  ${seasonWhy()}${awardsHtml()}${offseasonHtml()}
- <button class="btn" onclick="nextSeason()">Start Season ${S.season+1}</button><p class="muted center">Everything carries over, your audience included — next season's fan war picks up where this one left off.</p>`}
-function nextSeason(){if(mpLocked())return;S.awb=awBase()+S.week-1;S.season++;S.cal=calYear(S);S.week=1;S.showIdx=0;S.phase='season';for(const k in S.hourWins)S.hourWins[k]=0;S.best=null;S.promises=[];if(S.priv)for(const k in S.priv)if(S.priv[k])S.priv[k].promises=[];if(ON()){relocal();S.online.booked={};S.online.order=bookingOrder()}S.fa={};marketTick(undefined,true);{const n=[];offseasonApply(n)}seasonStart();freshCards();mandTick();news(`🎉 Season ${S.season} begins — a new year on the road to All In. First stop: ${PPVS[4]}.`);save();go('home')}
+ <button class="btn" onclick="nextSeason()">Start Season ${seasonNo()+1}</button><p class="muted center">${seasonNextTxt()}</p>`}
+function seasonNextTxt(){return S.brk==='mid'?`Everything carries over, your audience included — Season ${seasonNo()+1} runs from ${PPVS[nextPPVAfter(S.week-1)?nextPPVAfter(S.week-1).w:SEASON]} to ${PPVS[SEASON]}, and the year ends there.`:"Everything carries over, your audience included — next season's fan war picks up where this one left off."}
+/* v895: the midpoint of a two-season year: award winners get their boost, the scoreboard starts over, the year carries on */
+function midSeason(){if(mpLocked())return;awardsApply();S.awards=null;S.sn=seasonNo()+1;S.brk=null;S.phase='season';for(const k in S.hourWins)S.hourWins[k]=0;S.best=null;
+ if(ON()){relocal();S.online.booked={};S.online.order=bookingOrder()}seasonStart(true);freshCards();mandTick();const np=nextPPVAfter(S.week-1);
+ news(`🎉 Season ${seasonNo()} begins — the road to ${PPVS[SEASON]}.${np?` First stop: ${np.n}.`:''}`);save();go('home')}
+function nextSeason(){if(S.brk==='mid')return midSeason();if(mpLocked())return;S.awb=awBase()+S.week-1;S.sn=seasonNo()+1;S.brk=null;S.season++;S.cal=calYear(S);S.week=1;S.showIdx=0;S.phase='season';for(const k in S.hourWins)S.hourWins[k]=0;S.best=null;S.promises=[];if(S.priv)for(const k in S.priv)if(S.priv[k])S.priv[k].promises=[];if(ON()){relocal();S.online.booked={};S.online.order=bookingOrder()}S.fa={};marketTick(undefined,true);{const n=[];offseasonApply(n)}seasonStart();freshCards();mandTick();{const np=nextPPVAfter(0);news(`🎉 Season ${seasonNo()} begins — a new year${SEASON_MID?` on the road to ${PPVS[SEASON_MID]}`:''}.${np?` First stop: ${np.n}.`:''}`)}save();go('home')}
 
 /* ===================== ONLINE LEAGUE: turns, sync, invites ===================== */
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{lsPut(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -4067,12 +4074,12 @@ function mpAirWeek(){const wk=S.week,show=curShow();const L={week:wk,season:S.se
  L.deals=(DEAL_OUT||[]).map(dealLocal);DEAL_OUT=[];const g=localKey;L.pairs.forEach(p=>{if(p.places)p.places=mapObj(p.places,g);p.fans=mapObj(p.fans,g);if(p.fb)p.fb=mapObj(p.fb,g);p.ratings=mapObj(p.ratings,g);if(p.cash)p.cash=mapObj(p.cash,g);if(p.hourWin)p.hourWin=g(p.hourWin);p.blocks.forEach(b=>{if(b.brand!=='x')b.brand=g(b.brand)})});
  S.last=L;save();return L}
 function mpOverView(){const l=localSeats().slice().sort((a,b)=>fanWar(b)-fanWar(a));const top=l[0];const mine=ownList('p');const mvp=mine.slice().sort((a,b)=>(b.pop-b.pop0)-(a.pop-a.pop0))[0];
- return `<div class="card showcard ppv center"><div class="muted">Season ${S.season} complete</div><div class="showname" style="--n:${lw(top==='p'?'You won the league!':esc(nameOf(top))+' wins the league')}">${top==='p'?'You won the league!':esc(nameOf(top))+' wins the league'}</div></div>
+ return `<div class="card showcard ppv center"><div class="muted">Season ${seasonNo()} complete</div><div class="showname" style="--n:${lw(top==='p'?'You won the league!':esc(nameOf(top))+' wins the league')}">${top==='p'?'You won the league!':esc(nameOf(top))+' wins the league'}</div></div>
  <div class="card"><div class="h small">Final standings</div>${l.map((k,i)=>`<div class="row sb" style="margin:6px 0"><span>${['🥇','🥈','🥉','4.'][i]} <b class="${k==='p'?'gold':''}">${esc(nameOf(k))}</b></span><span>${fmtFans(fanWar(k))} <span class="muted">· ${fanGain(k)>=0?'+':'−'}${fmtFans(Math.abs(fanGain(k)))} this season</span></span></div>`).join('')}
  ${S.best?`<div class="mt"><span class="muted">Match of the year</span><br>${esc(S.best.t)} <span class="stars">${stars(S.best.s)}</span> <span class="muted">(${esc(S.best.show)}, W${S.best.w})</span></div>`:''}
  ${mvp?`<div class="mt"><span class="muted">Your breakout star</span><br><b>${esc(mvp.name)}</b> (+${Math.round(mvp.pop-mvp.pop0)} popularity)</div>`:''}</div>
  ${awardsHtml()}${offseasonHtml()}
- <button class="btn" ${myTurn()?'':'disabled'} onclick="nextSeason()">Start Season ${S.season+1}</button><p class="muted center">Everything carries over, your audience included — next season's fan war picks up where this one left off.</p>`}
+ <button class="btn" ${myTurn()?'':'disabled'} onclick="nextSeason()">Start Season ${seasonNo()+1}</button><p class="muted center">${seasonNextTxt()}</p>`}
 
 /* ===================== CLOUD SAVE & BACKUPS =====================
  Your solo save (and your list of online leagues) can live in the cloud under a private sync code.
@@ -4084,7 +4091,7 @@ function cloudCfg(){try{return JSON.parse(LS.get('tksim_cloud')||'null')}catch(e
 function cloudSet(c){if(c)LS.set('tksim_cloud',JSON.stringify(c));else LS.del('tksim_cloud')}
 function cloudOn(){return !!(cloudCfg()&&mpAvail()&&TKO.cloudPut)}
 function fmtCode(id){return id.replace(/(.{4})(?=.)/g,'$1-')}
-function saveLabel(st){return st&&st.w?`${st.gm||'You'} · Season ${st.season}, ${st.phase==='season'||st.phase==='over'?'Week '+Math.min(st.week,SEASON):st.phase==='draft'?'draft':'setup'}`:'No solo game'}
+function saveLabel(st){return st&&st.w?`${st.gm||'You'} · Season ${seasonNo(st)}, ${st.phase==='season'||st.phase==='over'?'Week '+Math.min(st.week,SEASON):st.phase==='draft'?'draft':'setup'}`:'No solo game'}
 function whenTxt2(t){if(!t)return 'never';const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString([],{month:'short',day:'numeric'})+' '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
 /* the solo save as it sits on this device (works even while an online league is open) */
 function soloState(){if(S&&!ON())return S;try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){return null}}
@@ -4192,7 +4199,7 @@ function savesCard(){const cc=cloudCard().replace(/<div class="h small">Cloud sa
  const dev=`<div class="sdev"><div class="k tiny">📱 This device</div><div class="muted tiny" style="margin:2px 0 6px">Everything saves here automatically. <b>Back up all</b> makes one file with every game, league seat and photo — keep it in Files before deleting the app.</div><div class="row"><button class="btn sec" onclick="backupAll()">Back up all</button><button class="btn sec" onclick="restoreAll()">Restore</button></div><div class="row"><button class="btn sec" onclick="exportSave()">Export this game</button>${ON()?'':'<button class="btn sec" onclick="importSave()">Import</button>'}</div>${ON()?'':'<button class="btn ghost danger" onclick="resetGame()">Start a new game</button>'}</div>`;
  return cc.replace(/<\/div>\s*$/,dev+'</div>')}
 function soloTitle(st){return st&&st.w?`${st.gm||'You'} vs ${st.rival||'The Rival Office'}`:'Solo game'}
-function stageTxt(st){return !st||!st.w?'':st.phase==='draft'?`Season ${st.season} · Draft`:st.phase==='rookies'?`Season ${st.season} · Creating wrestlers`:st.phase==='over'?`Season ${st.season} · Complete`:`Season ${st.season} · Week ${Math.min(st.week,SEASON)}`}
+function stageTxt(st){return !st||!st.w?'':st.phase==='draft'?`Season ${seasonNo(st)} · Draft`:st.phase==='rookies'?`Season ${seasonNo(st)} · Creating wrestlers`:st.phase==='over'?`Season ${seasonNo(st)} · Complete`:`Season ${seasonNo(st)} · Week ${Math.min(st.week,SEASON)}`}
 function gamesList(){const out=[];const cur=soloState();
  if(cur&&cur.w)out.push({k:'solo',id:soloSid(),t:soloTitle(cur),sub:stageTxt(cur),at:soloMeta().at,active:!ON(),cur:1,as:cur.as?1:0,fans:cur.fans&&cur.fans.p,wk:cur.phase==='season'?cur.week:null});
  shelfList().forEach(x=>out.push({k:'solo',id:x.id,t:x.t||x.label,sub:x.sub||'',at:x.at,as:x.as?1:0}));shelfAsFill();

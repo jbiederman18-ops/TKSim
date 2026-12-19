@@ -281,6 +281,8 @@ function openScene(){storyScene({who:ASSIST,shout:'You!',go:'Showtime!',hd:['Bef
  then:()=>{try{render()}catch(e){}}})}
 window.campStart=function(){const g=(($('#gmName')||{}).value||'').trim()||'You';const rv=(($('#rvName')||{}).value||'').trim()||'The Rival Office';
  newGame(g,rv,'easy');
+ /* the camp month runs to the Royal Rumble on week 4: the classic calendar (yearcal.js); the career game gets the year's own */
+ S.cal=JSON.parse(JSON.stringify(CAL_CLASSIC));
  /* The Boss's roster: the draft picks itself for both sides */
  let guard=0;while(S.phase==='draft'&&guard++<400){const b=onClock();const ch=draftChoice(b);if(!ch){finishDraft();break}draftPick(ch.id,b)}
  if(S.phase==='draft')finishDraft();

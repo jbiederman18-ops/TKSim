@@ -49,7 +49,7 @@ function rdFinish(){const d=S.draft,r=d.rd,n=[];
  freshCards();news('📋 The redraft is complete. Week 1 is here!');save()}
 
 /* ---- the draft engine, in redraft mode ---- */
-hookStep('nextSeason','redraft.js',{before(ctx){try{ctx.p=S&&S.phase==='over'&&!(typeof mpLocked==='function'&&mpLocked())?rdPlan():null}catch(e){console.warn('redraft plan',e)}},
+hookStep('nextSeason','redraft.js',{before(ctx){try{ctx.p=S&&S.phase==='over'&&!S.brk&&!(typeof mpLocked==='function'&&mpLocked())?rdPlan():null}catch(e){console.warn('redraft plan',e)}},
  after(ctx){try{if(ctx.p&&!window.RD_OFF&&S.phase==='season'&&S.week===1)rdStart(ctx.p)}catch(e){console.warn('redraft',e)}}});
 hookStep('picksLeft','redraft.js',{around(prev,...a){return S.draft&&S.draft.rd?rdLeft(a[0]):prev.apply(this,a)}});
 hookStep('capReserve','redraft.js',{around(prev,...a){return S.draft&&S.draft.rd?0:prev.apply(this,a)}});

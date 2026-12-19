@@ -10,9 +10,12 @@ function calPPVNote(w){const n=[];
  if(w===RR_WEEK)n.push("An intergender Royal Rumble — the winner earns a world title shot in their division at "+(PPVS[WM_WEEK]||'WrestleMania'));
  if(w===WM_WEEK)n.push('Supershow — the Rumble winner gets their title shot');
  if(w===MITB_WEEK)n.push("Men's and women's ladder matches for the briefcase");
- if(w===ALLIN_WEEK)n.push('Supershow — the Owen Hart Cup winners get their title shots');
- if(w===SEASON)n.push('The year ends here');
+ if(w===ALLIN_WEEK)n.push(typeof calTour==='function'&&calTour('ohc')!=null?'Supershow — the Owen Hart Cup winners get their title shots':'Supershow');
+ if(w===SEASON)n.push(SEASON_MID?`Season ${calSeasonOf(w)} ends here, and the year with it: awards, then the offseason`:'The year ends here');
+ else if(w===SEASON_MID)n.push(`Season ${calSeasonOf(w)} ends here: awards and the verdict, then season ${calSeasonOf(w)+1} carries on`);
  return n}
+/* the player's number of the season week w falls in */
+const calSeasonOf=w=>seasonNo()+(SEASON_MID?(w>SEASON_MID?1:0)-(seasonSpan().from>1?1:0):0);
 /* everything else that happens in a week */
 function calWeekNotes(w){const n=[];
  if(typeof TOURS!=='undefined')for(const k in TOURS){const D=TOURS[k];
@@ -43,7 +46,7 @@ function openCal(){if(!S||!S.w)return;const names=showNames();const out=[],pastO
   const plain=!ppv&&!sp&&(!notes.length||past)&&!now;
   dst.push(`<div class="calrow ${k}${past?' past':''}${now?' now':''}${plain?' plain':''}"><div class="calwk">W${w}</div><div class="calbody"><div class="row sb" style="gap:8px"><b class="${ppv?'gold':''}">${ppv?(SUPER(w)?'🌟 ':'🏆 '):sp?'📺 ':''}${ppv?esc(ppv):name}</b><span class="muted tiny" style="flex:none">${now?'<b class="gold">This week</b>':past?'':away===1?'Next week':`In ${away} wks`}</span></div>${ppv?`<div class="tiny muted">${CAL_WWE.has(ppv)?'WWE':'AEW'} pay-per-view</div>`:''}${notes.length&&!past?notes.map(x=>`<div class="tiny">${esc(x)}</div>`).join(''):''}</div></div>`)}
  const np=nextPPV();
- openModal(`<div class="h mhd">Season ${S.season} calendar</div><div class="muted" style="margin:-4px 0 8px">Week ${Math.min(S.week,SEASON)} of ${SEASON}${np?` · next PPV: <b class="gold">${esc(np.n)}</b>${np.in?` in ${np.in} week${np.in>1?'s':''}`:' this week'}`:''}. After week ${SEASON} the year ends: awards, then the offseason.</div><div class="calstrip big">${Array.from({length:SEASON},(_,i)=>{const w=i+1;return `<i class="cw ${calKind(w)}${w<S.week?' past':''}${w===S.week?' now':''}"></i>`}).join('')}</div><div class="callist">${pastOut.length?`<details class="calpast"><summary><span>Weeks 1–${S.week-1}</span><span class="muted tiny">${esc(Object.entries(PPVS).filter(([w])=>+w<S.week).map(([,n])=>n).join(' · ')||'played')}</span></summary>${pastOut.join('')}</details>`:''}${out.join('')}</div><button class="btn ghost mt" onclick="closeModal()">Close</button>`);
+ openModal(`<div class="h mhd">${SEASON_MID?`Seasons ${calSeasonOf(1)} and ${calSeasonOf(SEASON)}`:`Season ${seasonNo()}`} calendar</div><div class="muted" style="margin:-4px 0 8px">Week ${Math.min(S.week,SEASON)} of ${SEASON}${np?` · next PPV: <b class="gold">${esc(np.n)}</b>${np.in?` in ${np.in} week${np.in>1?'s':''}`:' this week'}`:''}${SEASON_MID?`. Week ${SEASON_MID} ends one season (awards and the verdict); after week ${SEASON} the year ends: awards, then the offseason.`:`. After week ${SEASON} the year ends: awards, then the offseason.`}</div><div class="calstrip big">${Array.from({length:SEASON},(_,i)=>{const w=i+1;return `<i class="cw ${calKind(w)}${w<S.week?' past':''}${w===S.week?' now':''}"></i>`}).join('')}</div><div class="callist">${pastOut.length?`<details class="calpast"><summary><span>Weeks 1–${S.week-1}</span><span class="muted tiny">${esc(Object.entries(PPVS).filter(([w])=>+w<S.week).map(([,n])=>n).join(' · ')||'played')}</span></summary>${pastOut.join('')}</details>`:''}${out.join('')}</div><button class="btn ghost mt" onclick="closeModal()">Close</button>`);
  /* open on this week, not week 1 */
  setTimeout(()=>{const el=document.querySelector('#modal .calrow.now');if(el&&el.scrollIntoView)el.scrollIntoView({block:'center'})},60)}
 /* styles */

@@ -1089,7 +1089,7 @@ const aNeedsPPV=D=>{const t=String(D&&D.payoff||'');return /PPV/.test(t)&&!/main
    before the arc's fifth week, and on a PPV when the payoff needs one. arcPayableNow:
    tonight can be it. Nothing asks for a payoff (Book it, the checklist, the network) before then. */
 const aSWk=e=>S.week+e-AW();
-const aPPVAt=e=>{const w=aSWk(e);return PPVS[((w-1)%SEASON+SEASON)%SEASON+1]||''};
+const aPPVAt=e=>calPpvAt(aSWk(e));/* past the year's end it reads next year's calendar (yearcal.js) */
 function arcPayWk(a){const D=aD(a);let w=a.stage==='pay'?Math.max(a.payFrom||0,AW()):AW()+Math.max(1,(a.need||0)-(a.have||0));
  if(!aNeedsPPV(D))return w;
  for(let e=w;e<w+SEASON;e++)if(aPPVAt(e))return e;return w}
@@ -1111,7 +1111,7 @@ function arcPayBy(b,dueWk){if(!S||!Array.isArray(S.arcs))return false;const due=
  return ownList(b).some(w=>!w.inj&&!arcCanStart(w.id)&&arcHand(w.id).some(o=>{const D=ARCS[o.k];return !!D&&fits(Object.assign({},o,{need:D.need||(D.stops||[]).length,have:0,stage:'build'}))}))}
 Object.assign(window,{arcPayWk,arcPayableNow,arcPayBy,aPayWhen});
 function aPPVEnd(D,end,st){st=st||S;if(!aNeedsPPV(D))return end;const wkOf=e=>st.week+e-(awBase(st)+st.week);
- for(let e=end;e<end+SEASON;e++)if(PPVS[((wkOf(e)-1)%SEASON+SEASON)%SEASON+1])return e;return end}
+ for(let e=end;e<end+SEASON;e++)if(calPpvAt(wkOf(e)))return e;return end}
 function arcCanStart(id){const A=aW(id);if(!A||A.own!=='p'||A.retd)return 'Not on your roster';if(S.phase!=='season')return 'Arcs start once the season is under way';if(arcOf(id))return `${A.name} is already in an arc`;if(arcHeldOf(id))return `${A.name}'s arc is on hold`;
  const run=arcList().filter(a=>aMine(a.a)).length;if(run>=ARC_SLOTS)return `You have ${ARC_SLOTS} arcs running. Finish one first`;
  if(run+arcReadyList().length>=ARC_SLOTS)return 'A held arc is ready for the open slot. Resume it or drop it first';return ''}

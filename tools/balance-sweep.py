@@ -18,6 +18,9 @@ assistant.
 
 --diff normal runs one difficulty; a variant's 'pre' script runs before the bot: --pre NAME=JS adds one (handy for testing a constant).
 
+v895: a season is 16 weeks (two a year), so --compare against v894 or older sets a 16-week season beside a 40-week one;
+six normal games then: you won every season, ~400-430K fans a season, 4-5 mandates offered, 0 errors.
+
 Current baseline (compare new numbers against these; every older run, v354-v831, is in docs/balance-history.md — read it
 only when you need an old number):
 v837 certain mandates, rival mandate steps and money, Easy/Normal retune. 16 games x 2 seasons, --rookie --moderate, seasons
@@ -91,7 +94,7 @@ def table(results):
     for key in sorted(results):
         G = results[key]; errs = sum(len(g['errs']) + len(g['perr']) for g in G)
         for sn in (1, 2, 3):
-            S = [s for g in G for s in g['seasons'] if s['season'] == sn and s['weeks'] >= 38]
+            S = [s for g in G for s in g['seasons'] if s['season'] == sn and s['weeks'] >= 14]
             if not S: continue
             E = [s['end'] for s in S]
             rows.append({'variant|difficulty': key, 'season': sn, 'n': len(S),
