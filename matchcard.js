@@ -213,16 +213,17 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mcr.dn .mcsd.rw .mcwin{transform:none}
 /* the wrestler's Ring, Mic and Popularity along the bottom of their photo; the WIN tag rises above it. Until the segment's
    results are in, a stat that will move shows the number it started at; then it ticks to the new one and flashes (statpop.js) */
-.mcsv{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;padding:2px 1px 1px;background:#000c;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--mc-rule) 45%,transparent)}
-.mcsv>span{flex:1 1 0;min-width:0;display:flex;align-items:baseline;justify-content:center;gap:1px}
-.mcsv b{font:800 12px/1.15 var(--mc-f);color:#fff}
-.mcsv i{font:700 7px/1 'BC',sans-serif;font-style:normal;letter-spacing:.06em;color:rgba(255,255,255,.55)}
-.mcr:not(.nt) .mcsv .sxn{font-size:0}.mcr:not(.nt) .mcsv .sxn::after{content:attr(data-a);font-size:12px}
+.mcsv{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;justify-content:center;align-items:baseline;gap:5px;padding:9px 2px 2px;white-space:nowrap;background:linear-gradient(0deg,rgba(0,0,0,.78),rgba(0,0,0,.5) 60%,rgba(0,0,0,0));text-shadow:0 1px 0 #000,0 0 6px rgba(0,0,0,.9)}
+.mcsv>span{flex:none;display:inline-flex;align-items:baseline;padding:0 1px}
+.mcsv i{font:900 italic 8px/1 'BC',sans-serif;color:#d8d4cc;margin-right:1px}
+.mcsv b{font:800 italic 12px/1 'BC',sans-serif;color:#fff}
+.mcsv .hi b{font-weight:900;font-size:13.5px}
+.mcr:not(.nt) .mcsv .sxn{font-size:0}.mcr:not(.nt) .mcsv .sxn::after{content:attr(data-a);font-size:12px}.mcr:not(.nt) .mcsv .hi .sxn::after{font-size:13.5px}
 .mcr.nt .mcsv .up b{color:#6fe39a}.mcr.nt .mcsv .dn b{color:#ff6b5f}
 .mcsv .land{animation:mcsvUp 1.2s ease-out}.mcsv .dn.land{animation-name:mcsvDn}
 @keyframes mcsvUp{0%{background:#6fe39a88}100%{background:transparent}}
 @keyframes mcsvDn{0%{background:#ff6b5f88}100%{background:transparent}}
-.mcph:has(.mcsv) .mcwin{bottom:16px;opacity:0;transition:transform .3s,opacity .2s}
+.mcph:has(.mcsv) .mcwin{bottom:17px;opacity:0;transition:transform .3s,opacity .2s}
 .mcr.dn .mcsd.rw .mcph .mcwin{opacity:1}
 .mcr.dn .mcsd.rl .mcfg{filter:grayscale(.7) brightness(.6);transition:filter .4s}
 .mcr.dn .mcsd.rl .mcnm{opacity:.6;transition:opacity .4s}
