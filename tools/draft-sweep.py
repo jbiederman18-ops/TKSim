@@ -15,7 +15,7 @@ Strategies: auto (the game's own picker), random (any wrestler that fits each pi
 The offseason redraft (redraft.js) runs between seasons for both sides. To measure without it, pass --pre with a file
 holding `window.RD_OFF=1`; `window.RD_ROOM=<$K/wk per swap>` tries another payroll allowance.
 Seasons are 16 weeks, two a year; the redraft runs before S3.
-Baseline (v901, Normal, 24 games, --strats auto,random --seasons 4, seasons won S1/S2/S3; S4 doesn't finish):
+Baseline (v902, Normal, 24 games, --strats auto,random --seasons 4, seasons won S1/S2/S3; S4 doesn't finish):
     auto .88/.88/.50   random .58/.71/.21   (v900, the redraft on Season 2's fans only: auto .75/.83/.42, random .62/.58/.12)
 Older baseline (v828, 40-week seasons, 32 games, --seasons 3):
     redraft off   auto .97/.69/.41   random .75/.22/.22

@@ -876,7 +876,7 @@ if(typeof trAdd==='function'){hookStep('trAdd','arcs.js',{around(_ta,...args){le
    weighted by the size of story the calendar calls for. The story doesn't have to exist first — starting an arc creates it.
    Each storyline runs once a season across the roster (arcSLUsed, v687). A few arcs wait for season 2. ---- */
 const ARC_GATE={farewell:'s2',lastchase:'s2',retire:'s2'};
-const ARC_GATE_TXT={s2:'Season 2 and later'};
+const ARC_GATE_TXT={s2:'Year 2 and later'};
 function arcGateOk(k){const g=ARC_GATE[k];if(!g)return true;return S.season>=2}
 function arcOpenK(k){return arcGateOk(k)}
 window.arcOpenK=arcOpenK;
@@ -1276,7 +1276,7 @@ function aHeldTxt(a){const out=arcOutList(a);if(out.length)return out.map(aOutTx
  return aRunN()<ARC_SLOTS?`Everyone's back. Resume within ${aWaitLeft(a)} week${aWaitLeft(a)===1?'':'s'}.`:'Everyone\'s back. It takes the next open slot.'}
 const aHoldNote=a=>`Keeps your finished stops. Frees the slot, and its feud won't cool. When everyone's back it gets the next open slot, with ${Math.max((a.blk?a.blk.left:a.end-AW()+1),a.need-Math.min(a.have,a.need)+1)} weeks to finish${aNeedsPPV(aD(a))?' (more if needed to reach a PPV)':''}.`;
 function aChoice(key,fn,t,d){return `<button class="choice" onclick="${fn}"><span class="key"><span>${key}</span></span><div>${t}</div><div class="muted tiny">${esc(d)}</div></button>`}
-const aDropNote=a=>`${money(arcRefund(a))} back for the unfinished part. No one is let down. This arc can't run again this season.`;
+const aDropNote=a=>`${money(arcRefund(a))} back for the unfinished part. No one is let down. This arc can't run again this year.`;
 /* the choice, as the office visit shows it and as the arc's own screen does */
 function arcHoldChoices(a,office){const hold=!aBeltLost(a);const k=['A','B','C'];let i=0;
  return (hold?aChoice(k[i++],`arcHoldPick('${a.a}','hold')`,'⏸️ "Hold the story"',aHoldNote(a)):'')
@@ -1593,7 +1593,7 @@ window.arcsView=function(){const l=arcList().filter(a=>aMine(a.a)&&!a.done);
  }else{
   const ks=Object.keys(ARCS);const used=ks.filter(k=>arcRan(k)&&!arcRunningK(k)),gate=ks.filter(k=>!arcOpenK(k));
   const li=(k,t)=>`<div class="arcb"><span>${ARCS[k].i} ${esc(ARCS[k].n)}</span>${t?`<small>${esc(t)}</small>`:''}</div>`;
-  const more=used.length||gate.length?`<div class="card"><details class="arcbd"><summary>${used.length} run this season · ${gate.length} waiting for season 2</summary>${used.length?`<div class="arcbh">Every storyline run this season · back next season</div>${used.map(k=>li(k,'')).join('')}`:''}${gate.length?`<div class="arcbh">Waiting for season 2</div>${gate.map(k=>li(k,arcLockTxt(k))).join('')}`:''}</details></div>`:'';
+  const more=used.length||gate.length?`<div class="card"><details class="arcbd"><summary>${used.length} run this year · ${gate.length} waiting for year 2</summary>${used.length?`<div class="arcbh">Every storyline run this year · back next year</div>${used.map(k=>li(k,'')).join('')}`:''}${gate.length?`<div class="arcbh">Waiting for year 2</div>${gate.map(k=>li(k,arcLockTxt(k))).join('')}`:''}</details></div>`:'';
   body=(ready.length?`<div class="card">${arcRecHtml(ready)}</div>`:'')+`<div class="card arcsav">
   ${ready.length?arcPotGroups(ready):'<div class="muted">No story fits anyone right now. New arcs come after the next PPV.</div>'}</div>`+more;
  }

@@ -442,10 +442,10 @@ function retireOdds(w){const a=ageOf(w);if(a==null)return 0;const d=durOf(w);let
 function seasonAwards(){const all=Object.values(S.w).filter(w=>w.own);const sc=w=>(w.pop-(w.pop0||w.pop))*1.2+((w.w||0)-(w.w0||0))*.8-((w.l||0)-(w.l0||0))*.3+(isChamp(w.id)?6:0)+w.pop*.15;
  const top=(l,f)=>l.slice().sort((a,b)=>f(b)-f(a))[0];const A=[];const add=(t,i,w,why)=>{if(w)A.push({t,i,id:w.id,own:w.own,why})};
  const m=top(all.filter(w=>w.g==='M'),sc),f=top(all.filter(w=>w.g==='F'),sc);
- add('Wrestler of the Year','🏅',m,m&&`${(m.w||0)-(m.w0||0)}–${(m.l||0)-(m.l0||0)} this season, popularity ${Math.round(m.pop)}`);
- add("Women's Wrestler of the Year",'🏅',f,f&&`${(f.w||0)-(f.w0||0)}–${(f.l||0)-(f.l0||0)} this season, popularity ${Math.round(f.pop)}`);
+ add('Wrestler of the Season','🏅',m,m&&`${(m.w||0)-(m.w0||0)}–${(m.l||0)-(m.l0||0)} this season, popularity ${Math.round(m.pop)}`);
+ add("Women's Wrestler of the Season",'🏅',f,f&&`${(f.w||0)-(f.w0||0)}–${(f.l||0)-(f.l0||0)} this season, popularity ${Math.round(f.pop)}`);
  const br=top(all,w=>w.pop-(w.pop0||w.pop));if(br&&br.pop-(br.pop0||br.pop)>=5)add('Breakout Star','🚀',br,`+${Math.round(br.pop-br.pop0)} popularity`);
- const rk=top(all.filter(w=>w.rookie&&w.ring>=45),w=>w.pop-(w.pop0||w.pop)+w.ring*.1);if(rk)add('Rookie of the Year','🌱',rk,`In-ring ${Math.round(rk.ring)}, popularity ${Math.round(rk.pop)}`);
+ const rk=top(all.filter(w=>w.rookie&&w.ring>=45),w=>w.pop-(w.pop0||w.pop)+w.ring*.1);if(rk)add('Rookie of the Season','🌱',rk,`In-ring ${Math.round(rk.ring)}, popularity ${Math.round(rk.pop)}`);
  const tg=Object.entries(S.tagW||{}).sort((a,b)=>b[1]-a[1])[0];
  let feud=null;(S.fha||[]).filter(f=>f.s===S.season&&(f.wk==null||f.wk>=seasonSpan().from)).forEach(f=>{const pk=Math.max(0,...f.l.map(x=>x.h||0));if(!feud||pk>feud.pk)feud={a:f.a,b:f.b,pk,how:f.how}});for(const k in S.heat){if(!feud||S.heat[k]>feud.pk){const [a,b]=k.split('|');feud={a,b,pk:S.heat[k],how:'Still going'}}}
  return {s:seasonNo(),list:A,motY:S.best,poty:S.bestP||null,tag:tg&&tg[1]>=3?{ids:tg[0].split('|'),n:tg[1]}:null,feud:feud&&S.w[feud.a]&&S.w[feud.b]?feud:null}}
@@ -468,10 +468,10 @@ function purgeW(id){const st=S;if(!st.w[id])return;Object.values(st.titles||{}).
  if(st.crisis&&(st.crisis.a===id||st.crisis.b===id))st.crisis=null;if(st.fha)st.fha=st.fha.filter(f=>f.a!==id&&f.b!==id)}
 function awardsHtml(){const A=S.awards;if(!A)return '';const nm=id=>S.w[id]?esc(S.w[id].name):'?';const mark=b=>b?`<span class="tg ${b==='p'?'good':''}">${b==='p'?'You':esc(nameOf(b))}</span>`:'';
  return `<div class="card"><div class="h small">🏆 Season ${A.s} awards</div>${A.list.map(x=>`<div class="row sb" style="margin:6px 0"><span>${x.i} <span class="muted tiny">${esc(x.t)}</span><br><b>${nm(x.id)}</b> ${mark(x.own)}<br><span class="muted tiny">${esc(x.why||'')}</span></span></div>`).join('')}
- ${A.tag?`<div style="margin:6px 0">🤝 <span class="muted tiny">Tag Team of the Year</span><br><b>${A.tag.ids.map(nm).join(' & ')}</b> <span class="muted tiny">· ${A.tag.n} wins together</span></div>`:''}
- ${A.feud?`<div style="margin:6px 0">🔥 <span class="muted tiny">Feud of the Year</span><br><b>${nm(A.feud.a)} vs ${nm(A.feud.b)}</b> <span class="muted tiny">· peaked at ${Math.round(A.feud.pk)} heat · ${esc(A.feud.how)}</span></div>`:''}
- ${A.motY?`<div style="margin:6px 0">⭐ <span class="muted tiny">Match of the Year</span><br>${esc(A.motY.t)} <span class="stars">${stars(A.motY.s)}</span></div>`:''}
- ${A.poty?`<div style="margin:6px 0">🎤 <span class="muted tiny">Promo of the Year</span><br>${esc(A.poty.t)} <span class="stars">${stars(A.poty.s)}</span></div>`:''}
+ ${A.tag?`<div style="margin:6px 0">🤝 <span class="muted tiny">Tag Team of the Season</span><br><b>${A.tag.ids.map(nm).join(' & ')}</b> <span class="muted tiny">· ${A.tag.n} wins together</span></div>`:''}
+ ${A.feud?`<div style="margin:6px 0">🔥 <span class="muted tiny">Feud of the Season</span><br><b>${nm(A.feud.a)} vs ${nm(A.feud.b)}</b> <span class="muted tiny">· peaked at ${Math.round(A.feud.pk)} heat · ${esc(A.feud.how)}</span></div>`:''}
+ ${A.motY?`<div style="margin:6px 0">⭐ <span class="muted tiny">Match of the Season</span><br>${esc(A.motY.t)} <span class="stars">${stars(A.motY.s)}</span></div>`:''}
+ ${A.poty?`<div style="margin:6px 0">🎤 <span class="muted tiny">Promo of the Season</span><br>${esc(A.poty.t)} <span class="stars">${stars(A.poty.s)}</span></div>`:''}
  <div class="muted tiny">Award winners start next season with a popularity and morale boost.</div></div>`}
 function offseasonHtml(){const o=S.offs;if(!o)return '';const nm=id=>S.w[id]?esc(S.w[id].name):'?';const own=id=>S.w[id]&&S.w[id].own;
  const exp=ownList('p').filter(w=>w.con<=10).sort((a,b)=>a.con-b.con);
@@ -479,7 +479,7 @@ function offseasonHtml(){const o=S.offs;if(!o)return '';const nm=id=>S.w[id]?esc
  return `<div class="card"><div class="h small">📋 The offseason</div>
  ${ret.length?`<div class="mur"><div class="muh">🎖️ Retirements</div>${ret.map(id=>`<div class="tiny">${nm(id)} <span class="muted">(age ${ageOf(S.w[id],S.season+1)}${own(id)?' · '+esc(nameOf(own(id))):''})</span> is hanging up the boots.</div>`).join('')}</div>`:''}
  ${dec.length?`<div class="mur"><div class="muh">⏳ Father Time</div>${dec.map(x=>`<div class="tiny">${nm(x.id)} loses ${x.d} in-ring (age ${ageOf(S.w[x.id],S.season+1)}).</div>`).join('')}</div>`:''}
- ${call.length?`<div class="mur"><div class="muh">📣 Called up from developmental</div>${call.map(id=>`<div class="tiny">${nm(id)} — debut buzz and a popularity bump next season.</div>`).join('')}</div>`:''}
+ ${call.length?`<div class="mur"><div class="muh">📣 Called up from developmental</div>${call.map(id=>`<div class="tiny">${nm(id)} — debut buzz and a popularity bump next year.</div>`).join('')}</div>`:''}
  <div class="mur"><div class="muh">✍️ Contracts expiring soon</div>${exp.length?exp.map(w=>`<div class="row sb" style="margin:4px 0"><span class="tiny"><b>${esc(w.name)}</b> · ${Math.max(0,w.con)} wk${w.con===1?'':'s'} left · asks ${moSal(askSal(w))} · ${typeof roomAfter==='function'?roomAfter(askSal(w)-sal(w)):''}</span><button class="mini" onclick="resign('${w.id}')">Re-sign ${money(resignCost(w))}</button></div>`).join(''):(ownList('p').length<Math.round(((S.draft&&S.draft.rounds)||24)*.75)?`<div class="tiny bad">No deals ending — but your roster is down to ${ownList('p').length}. Sign free agents before the new season.</div>`:'<div class="tiny muted">Nobody — your roster is locked up.</div>')}</div>
  ${!ret.length&&!dec.length&&!call.length?'<div class="tiny muted">A quiet offseason: no retirements or call-ups this year.</div>':''}</div>`}
 

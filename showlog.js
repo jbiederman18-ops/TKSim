@@ -24,7 +24,7 @@ hookStep('save','showlog.js',{before(){try{slCapture()}catch(e){console.warn('sh
 hookStep('remapKeys','showlog.js',{after(ctx,st,s0,f){try{const lg=s0&&s0.showLog;if(!lg)return;const rv=v=>typeof v==='string'&&BK.test(v)?f(v):v;
  for(const k in lg)(lg[k].pairs||[]).forEach(o=>{o.ratings=mapObj(o.ratings,f);o.fans=mapObj(o.fans,f);if(o.places)o.places=mapObj(o.places,f);if(o.cash)o.cash=mapObj(o.cash,f);if(o.hourWin)o.hourWin=rv(o.hourWin);(o.blocks||[]).forEach(b=>b.brand=rv(b.brand))})}catch(e){console.warn('showlog',e)}}});
 
-function slWeeks(){const lg=(S&&S.showLog)||{};return Object.keys(lg).filter(k=>Math.floor(+k/100)===S.season).sort((a,b)=>b-a).map(k=>lg[k])}
+function slWeeks(){const lg=(S&&S.showLog)||{};return Object.keys(lg).filter(k=>Math.floor(+k/100)===S.season&&+k%100>=seasonSpan().from).sort((a,b)=>b-a).map(k=>lg[k])}
 function minePair(e){return (e.pairs||[]).find(p=>(p.blocks||[]).some(b=>b.brand==='p'))||null}
 const ORD=['1st','2nd','3rd','4th'];
 function verdict(e,p){const R=p.ratings||{},pl=p.places&&p.places.p,n=p.places?Object.keys(p.places).length:0;

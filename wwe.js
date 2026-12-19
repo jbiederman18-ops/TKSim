@@ -311,7 +311,7 @@ function wweData(st){if(!st||!st.w)return;const T=st.titles=st.titles||{};
  if(st.phase==='season'&&st.week>=33)st.ccLate=st.season;
  st.news=st.news||[];
  if(added.length)st.news.push({w:st.week,t:`🏆 WWE's world titles have arrived: ${added.map(t=>t.n).join(', ')} — all vacant, ${brs.length===2?'two for each brand':'split between the brands'}. Crown your first champions on TV.`});
- if(st.phase==='season'||st.phase==='over')st.news.push({w:st.week,t:`📅 New calendar: the year now alternates AEW and WWE's biggest shows — ${Object.values(PPVS).join(', ')}. The Royal Rumble earns a WrestleMania title shot, Money in the Bank hands out a briefcase, and Survivor Series is the crossover show (and the end of the year).`})}
+ if(st.phase==='season'||st.phase==='over')st.news.push({w:st.week,t:`📅 New calendar: the year now alternates AEW and WWE's biggest shows — ${Object.values(PPVS).join(', ')}. The Royal Rumble earns a WrestleMania title shot, Money in the Bank hands out a briefcase, and ${PPVS[SEASON]} ends the year.`})}
 
 /* ===================== v177: THE WWE SUPPLEMENTAL DRAFT (saves from before the WWE update) =====================
    A save that started before v168 got the WWE roster dumped into free agency. Once, it can hold a supplemental draft
