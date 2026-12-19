@@ -303,7 +303,7 @@ function mitbBook(){if(!S.mitb)return '';const l=Object.keys(S.mitb).map(id=>S.w
    the weeks don't change (a PPV every 4 weeks, All In still midyear), only which show each PPV is. */
 function wweData(st){if(!st||!st.w)return;const T=st.titles=st.titles||{};
  const brs=[...new Set(Object.values(T).map(t=>t.br).filter(Boolean))];const score=b=>Object.values(T).filter(t=>t.br===b).reduce((a,t)=>a+(t.prestige||0),0);
- const added=[];TITLES.forEach(([id,n,kind,g,h,pr])=>{if(T[id])return;T[id]={id,n,kind,g,holders:[],prestige:pr,since:0,last:0,inaug:1};added.push(T[id])});
+ const added=[];TITLES.forEach(([id,n,kind,g,h,pr])=>{if(T[id])return;T[id]={id,n,kind,g,holders:[],prestige:typeof presStart==='function'?presStart({id,kind,g}):pr,since:0,last:0,inaug:1};added.push(T[id])});
  if(brs.length===2){[['wwe','whc'],['wwew','wwewc']].forEach(([hi,lo])=>{if(!T[hi]||!T[lo]||!added.includes(T[hi])||!added.includes(T[lo]))return;const lowB=brs.slice().sort((x,y)=>score(x)-score(y))[0];T[hi].br=lowB;T[lo].br=brs.find(b=>b!==lowB)})}
  added.filter(t=>!t.br).sort((a,b)=>b.prestige-a.prestige).forEach(t=>{if(brs.length)t.br=brs.slice().sort((x,y)=>score(x)-score(y))[0]});
  st.teams=st.teams||[];WWE_TEAMS.forEach(([n,type,m])=>{if(st.teams.some(t=>t.n===n))return;const mm=m.filter(id=>st.w[id]);if(mm.length<2)return;const own=new Set(mm.map(id=>st.w[id].own||''));if(own.size>1)return;st.nid=st.nid||1;st.teams.push({id:'t'+(st.nid++),n,type,m:mm})});
