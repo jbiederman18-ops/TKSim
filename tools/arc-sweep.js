@@ -128,7 +128,7 @@ window.ARCSWEEP = async function (opt) {
             if (!hit) { dead = true; break }
             Object.assign(a, hit); a.have = i + 1; a.st.push(3.5);
           }
-          if (!dead) {
+          if (!dead && !D.autoPay) { // The Tax Dog: the payoff happens by itself on the next show (arcTaxDog)
             if (D.ok && !D.ok(a)) out.push(Object.assign({ kind: 'okFail', msg: 'all stops done but ok() false' }, tag));
             a.stage = 'pay'; a.payFrom = 0; S.week = tvAfter(savedWeek + a.need);
             const payT = s => passPay(D, a, s);

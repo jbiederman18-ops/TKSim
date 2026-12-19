@@ -1129,7 +1129,7 @@ function arcCanStart(id){const A=aW(id);if(!A||A.own!=='p'||A.retd)return 'Not o
  if(run+arcReadyList().length>=ARC_SLOTS)return 'A held arc is ready for the open slot. Resume it or drop it first';return ''}
 window.arcCanStart=arcCanStart;
 /* v461: {X} = whoever beat them at the start of this road (a.foe); {G1}-{G3} = the wrestlers cast as the three ghosts (a.gh) */
-function aXFill(t,o){o=o||{};const nm=id=>id&&aW(id)?aW(id).name:'';return String(t==null?'':t).replace(/\{X\}/g,nm(o.foe)||'the wrestler who beat {A:them}').replace(/\{G([123])\}/g,(m,i)=>nm((o.gh||[])[i-1])||'a mystery ghost')}
+function aXFill(t,o){o=o||{};const nm=id=>id&&aW(id)?aW(id).name:'';return String(t==null?'':t).replace(/\{X\}/g,nm(o.foe)||'the wrestler who beat {A:them}').replace(/\{G([123])\}/g,(m,i)=>nm((o.gh||[])[i-1])||(o.k==='mystery'?'a suspect':'a mystery ghost')).replace(/\{K\}/g,nm(o.killer)||'the killer')}
 function arcWords(o,txt){const nm=id=>id&&aW(id)?aW(id).name:'';txt=aXFill(txt,o);const t=(o.t&&TRAITS[o.t])?TRAITS[o.t].n:'';const st=o.stip&&STIPS[o.stip]?STIPS[o.stip].n:'';const g=o.g&&typeof FG_N!=='undefined'?FG_N[o.g]:o.g||'';
  return aPrFill(txt||'',o).replace(/\{A\}/g,nm(o.a)||'they').replace(/\{S\} match/g,st&&/match$/i.test(st)?st:st+' match').replace(/\{B\}/g,nm(o.b)).replace(/\{C\}/g,nm(o.c)).replace(/\{S\}/g,st).replace(/\{G\}/g,g).replace(/\{F2\}/g,o.fn2||'the other faction').replace(/\{F\}/g,o.fn||'the faction').replace(/\{T\}/g,t)}
 function aStarGets(g){g=String(g||'').replace(/^A lot of In-ring and /,'').replace(/\s*\(or a bit of In-ring and Mic if \{A:their\} slots are full\)/,'')
@@ -1554,6 +1554,7 @@ function arcOpen(id){const A=aW(id);if(!A)return;const a=arcOf(id);
   <div class="asec">The reward</div>${arcReward(D,A,a)}
   ${aPlanned(A)&&A.inj>0?`<div class="aleft bad">🩹 Off TV with the storyline injury: back for week ${S.week+A.inj}. The road starts then.</div>`:''}
   <div class="aleft ${a.end-AW()<1?'bad':''}">${arcLeft(a).replace(/<[^>]+>/g,'')} · miss it and ${esc(A.name)} is let down</div>
+  ${typeof arcRevealHtml==='function'?arcRevealHtml(a):''}
   ${arcBlocked(a)?`<div class="aleft bad">${esc(arcOutList(a).map(aOutTxt).join(' · '))}</div>${arcHoldChoices(a)}`:`${can&&(a.stage!=='pay'||arcPayableNow(a))?`<button class="btn" onclick="arcBook('${id}')">Book ${a.stage==='pay'?'the payoff':`stop ${a.have+1}`} tonight</button>`:a.stage==='pay'?`<div class="aleft">${esc(aPayWhen(a))}</div>`:''}
   <button class="btn ghost" onclick="arcDrop('${id}')">Drop the arc</button>`}<button class="btn sec" onclick="${tab==='arcs'?'closeModal()':`showW('${id}')`}">Back</button>`)}
  const why=arcCanStart(id);const full=aFull();if(why&&!full){toast(why);return}
@@ -1585,8 +1586,8 @@ function arcActHtml(a){const D=aD(a);const A=aW(a.a);const pay=a.stage==='pay';c
  return `<button class="aact" onclick="arcOpen('${a.a}')"><div class="acol">${aMini(a.a)}${cast.length?`<div class="awith${cast.length>1?' two':''}"><small>with</small>${cast.map(id=>aMini(id,1)).join('')}</div>`:''}</div>
  <div class="abody">${aKick(D,a.k,a.v,`${ARC_LANES[a.star?'star':D.lane]}`)}<div class="ahd sm">${esc(arcHead(a)||D.d)}</div>${arcTrack(a.need,a.have,a.stage)}
  <div class="anx"><span>${pay?'★ Payoff':`Stop ${a.have+1} of ${a.need}`}: ${esc(arcNow(a).replace(/^Payoff: /,'').replace(/Next: /,''))}</span></div><div class="aleft2 ${a.end-AW()<1?'bad':''}">${arcLeft(a).replace(/<[^>]+>/g,'')}</div></div></button>`}
-window.arcsView=function(){const l=arcList().filter(a=>aMine(a.a)&&!a.done);const ph=arcPhase();
- const head=typeof pageHead==='function'?pageHead('Storylines','Arcs',`<b>${l.length}/${ARC_SLOTS}</b><small>Running</small>`,{sub:`${esc(ph.t.charAt(0).toUpperCase()+ph.t.slice(1))}: mostly ${ph.b>=2?'big, season-defining stories':ph.s>=2.5?'small stories':'mid-sized stories'} on offer`}):'';
+window.arcsView=function(){const l=arcList().filter(a=>aMine(a.a)&&!a.done);
+ const head=typeof pageHead==='function'?pageHead('Storylines','Arcs',`<b>${l.length}/${ARC_SLOTS}</b><small>Running</small>`):'';
  if(S.phase!=='season')return head+`<div class="card"><div class="muted">Arcs start once the season is under way.</div></div>`;
  const open=ARC_SLOTS-l.length;
  const busy=id=>arcList().concat(arcHeld()).some(a=>!a.done&&(a.a===id||a.b===id||a.c===id));
@@ -1774,7 +1775,7 @@ window.arcOfficeCard=function(){return ''};
 
 /* ---- the Book screen checklist: each arc's next step ---- */
 if(typeof attnItems==='function'){hookStep('attnItems','arcs.js',{around(_ai,...args){const out=_ai.apply(this,args);try{if(!S||S.phase!=='season')return out;const c=(S.card&&S.card.p)||[];
- arcList().filter(a=>aMine(a.a)&&!a.done).forEach(a=>{const D=aD(a);const A=aW(a.a);if(A.inj)return;const pay=arcPayableNow(a);if(a.stage==='pay'&&!pay)return;
+ arcList().filter(a=>aMine(a.a)&&!a.done).forEach(a=>{const D=aD(a);const A=aW(a.a);if(A.inj)return;const pay=arcPayableNow(a);if(a.stage==='pay'&&(!pay||D.autoPay))return;
   const left=a.end-AW()+1;const ids=[a.a,a.b,a.c].filter(Boolean);
   const on=arcOnCard(a,c);
   out.push({id:'arc'+a.id,g:left<=1?'must':'chance',i:D.i,h:`${A.name} · ${D.n}: ${pay?'the payoff':`step ${a.have+1} of ${a.need}`}`,d:`${pay?arcWords(a,D.payoff):aStopWords(a,D,a.have,v=>` (${v}★+)`)}. ${left<=1?`Last week — miss it and ${aPr(A,"they're")} let down.`:`${left} weeks left.`}`,
@@ -2081,4 +2082,177 @@ Object.assign(ARC_CAST,{
   mouse:{b:{lab:'Who the mouse is piloting',f:(A,w)=>(w.pop||0)>=(A.pop||0)+5,r:(A,w)=>aHeat(A.id,w.id)*2+w.pop+(aGrpOf(w).includes('flip')?15:0)}},
   fan:{b:{lab:'The champion who picks {A:them} out of the crowd',f:(A,w)=>{const t=beltOf(w.id);return !!t&&t.g===A.g&&(w.pop||0)>=(A.pop||0)+20},r:(A,w)=>w.pop}},
   deed:{b:{lab:'The old roommate who co-signed',f:(A,w)=>true,r:(A,w)=>aHeat(A.id,w.id)*2+Math.abs(aMate(A,w))*3+w.pop/5}}})}
+/* ---- v842: Josh's seventh round. Five new arcs with their own roads, and the storylines that only renamed an arc's
+   generic stops get stops that tell their story ---- */
+{const vig=(s,a)=>s.kind==='promo'&&s.type==='vignette'&&s.a===a.a;vig.vig=1;const pVig=a=>[{kind:'promo',type:'vignette',a:a.a}];
+ const tog=(s,a)=>sTog(s,a.a,a.b);const pTog=(t,bFirst)=>a=>[{kind:'promo',type:t,a:bFirst?a.b:a.a,b:bFirst?a.a:a.b}];
+ const pTag=a=>[{kind:'match',type:'tag',side:[a.a,a.b],n:2}];
+ const pro=(t)=>(s,a)=>s.kind==='promo'&&s.type===t&&s.ids.includes(a.a);
+ const iv=pro('interview');const pIv=a=>[{kind:'promo',type:'interview',a:a.a}];
+ const vigB=(s,a)=>s.kind==='promo'&&s.type==='vignette'&&tog(s,a);const pVigB=a=>[{kind:'promo',type:'vignette',a:a.a,b:a.b}];
+ const peace=(x,y,how)=>{const k=key(x,y);if(S.heat&&S.heat[k]>0&&typeof endFeud==='function')endFeud(k,how,'🤝')};
+ const chemUp=(x,y,v)=>{const k=key(x,y);S.chem[k]=clamp((S.chem[k]||0)+v,-5,6)};
+ /* Murder Mystery: three suspects, all faces, dealt when the arc starts; the one you name as the killer turns heel */
+ const susOk=id=>!!id&&aMine(id)&&!aW(id).retd;
+ const sus=(a,i)=>{const g=(a.gh||[])[i];return susOk(g)&&!aW(g).inj&&aW(g).al==='f'?g:null};
+ const anyFace=a=>(aBest(aRoster([a.a]).filter(w=>w.al==='f'),w=>w.pop+(w.g===aW(a.a).g?100:0))||{}).id||null;
+ const susIs=(s,a,i)=>{const g=sus(a,i);return g?s.ids.includes(g):s.ids.some(id=>id!==a.a&&aW(id)&&aW(id).al==='f')};
+ function mysterySuspects(a){let l=(a.gh||[]).filter(id=>susOk(id)&&!aW(id).inj&&aW(id).al==='f');if(!l.length)l=aRoster([a.a]).filter(w=>w.al==='f').sort((x,y)=>y.pop-x.pop).slice(0,3).map(w=>w.id);return l}
+ const killerOf=a=>a.killer&&susOk(a.killer)?a.killer:null;
+ function mysteryReveal(a,kid,notes){const A=aW(a.a),K=aW(kid);if(!A||!K)return;a.killer=kid;aTurnTo(K,'h');try{bumpHeat(a.a,kid,25,[],'The murder')}catch(e){}
+  const t=`🔪 ${K.name} did it! ${A.name} reveals the killer from the murder mystery party, and ${K.name} is a heel now.`;newsP(t);if(notes)notes.push(t)}
+ window.arcNameKiller=function(wid,kid){const a=arcOf(wid);if(!a||a.k!=='mystery'||a.stage!=='pay'||killerOf(a)||!mysterySuspects(a).includes(kid))return;mysteryReveal(a,kid,null);save();arcOpen(wid)};
+ window.arcRevealHtml=function(a){if(!a||a.k!=='mystery'||a.stage!=='pay'||killerOf(a))return '';const A=aW(a.a);
+  return `<div class="asec">🔎 The reveal</div><p class="muted tiny">Who did it? The one you name turns heel, and ${esc(A.name)} brings them to justice in the payoff.</p>`
+   +mysterySuspects(a).map((id,i)=>arcDecisionBtn(`arcNameKiller('${a.a}','${id}')`,`🔪 ${aW(id).name}`,`Reveal ${aW(id).name} as the killer`,i)).join('')};
+ /* The Tax Dog: no one books it. The week the payoff opens, the IRS sends THE TAX DOG to the next show */
+ function arcTaxDog(notes){arcList().forEach(a=>{if(a.k!=='taxdog'||a.done||a.stage!=='pay'||!aMine(a.a)||AW()<(a.payFrom||0))return;const A=aW(a.a);if(!A||A.retd)return;
+   const s={kind:'match',type:'squash',stip:'std',sides:[['taxdog'],[a.a]],ids:[a.a],win:['taxdog'],fin:'clean',pos:'mid',ppv:false,nc:false};
+   const t=`🐕 The IRS has sent THE TAX DOG. It squashes ${A.name} in under a minute and drags ${aPr(A,'them')} out of the building by the boot.`;if(Array.isArray(notes))notes.push(t);newsP(t);
+   arcFinish(a,s,0,Array.isArray(notes)?notes:[])});S.arcs=arcList().filter(a=>!a.done)}
+ hookStep('airPair','arcs: the Tax Dog',{after(ctx,r){try{const n=r&&r.notes;if(typeof bothSides==='function')bothSides(()=>arcTaxDog(n));else arcTaxDog(n)}catch(e){console.warn('arcs tax dog',e)}}});
+ Object.assign(ARCS,{
+ mystery:{lane:'mic',star:1,i:'🔪',n:'Murder Mystery',bstep:0,gets:'Mic and popularity, and the killer you name turns heel',
+  d:'Someone turns up dead at {A}\'s murder mystery party. {A:They} questions three suspects, all faces, one at a time. Then you name the killer, who turns heel, and {A} brings them to justice in the ring.',
+  payoff:'Name the killer on this arc\'s screen, then beat {K} in a singles match: justice',
+  pick:A=>aRoster([A.id]).filter(w=>w.al==='f').length>=3?{}:null,
+  setup:(a,A)=>{const r=seeded((S.seed||'')+'|mystery|'+a.id);let l=aRoster([a.a]).filter(w=>w.al==='f'&&!arcIn(w.id));const sd=l.filter(w=>w.g===A.g);if(sd.length>=3)l=sd;const gh=[];while(gh.length<3&&l.length)gh.push(l.splice(Math.floor(r()*l.length),1)[0].id);a.gh=gh},
+  stops:[{n:'The body',b:'A Backstage Vignette: the lights come back on at {A}\'s murder mystery party, and someone is dead',s:vig,p:pVig},
+   {n:'Suspect one',b:'A Sit-Down Interview with {G1}: where were you when the lights went out?',s:(s,a)=>iv(s,a)&&susIs(s,a,0),p:a=>{const g=sus(a,0)||anyFace(a);return g?[{kind:'promo',type:'interview',a:a.a,b:g}]:null}},
+   {n:'Suspect two',b:'A Promo Battle with {G2}: the alibi falls apart',s:(s,a)=>pro('battle')(s,a)&&susIs(s,a,1),p:a=>{const g=sus(a,1)||anyFace(a);return g?[{kind:'promo',type:'battle',a:a.a,b:g}]:null}},
+   {n:'Suspect three',b:'A match against {G3}, the last suspect, who won\'t say a word',s:(s,a)=>{const g=sus(a,2);return g?sVs(s,a.a,g):s.kind==='match'&&sOpps(s,a.a).some(id=>aW(id)&&aW(id).al==='f')},p:a=>{const g=sus(a,2)||anyFace(a);return g?[{kind:'match',type:'singles',vs:[a.a,g]}]:null}}],
+  pay:(s,a)=>{if(!sSingles(s)||!sWon(s,a.a))return false;const k=killerOf(a);return k?sOpps(s,a.a).includes(k):sOpps(s,a.a).some(id=>mysterySuspects(a).includes(id))},
+  pplan:a=>{const k=killerOf(a)||mysterySuspects(a)[0];return k?[{kind:'match',type:'singles',vs:[a.a,k],win:0}]:null},
+  also:(a,s,n)=>{const A=aW(a.a);if(!killerOf(a)){const k=sOpps(s,a.a).find(id=>mysterySuspects(a).includes(id));if(k)mysteryReveal(a,k,n)}const K=aW(a.killer);
+   if(K)n.push(`🔪⚖️ Justice: ${A.name} beats ${K.name}, the killer, in the middle of the ring. Case closed.`)},
+  win:(a,w,q)=>({mic:1,pop:q==='great'?3:2})},
+ daddy:{lane:'mic',i:'🧸',n:'Big Daddy',bstep:0,gets:'Mic and popularity: the kid stays (morale) or goes home (the crowd\'s sympathy: more fans)',
+  d:'A 7-year-old turns up in {A}\'s life. It\'s rough at first, then they get the hang of each other, until {B}, the kid\'s real parent, comes back. Right before the end, you decide who the kid goes home with.',
+  payoff:'A singles match against {B}, the kid\'s real parent: who the kid goes home with',
+  pick:A=>({}),
+  stops:[{n:'Special delivery',b:'A Backstage Vignette: a 7-year-old turns up at {A}\'s locker room door',s:vig,p:pVig},
+   {n:'Tough at first',b:'A loss: {A:they} can\'t keep one eye on the kid and the other on {A:their} opponent',s:(s,a)=>sLost(s,a.a),p:a=>[{kind:'match',type:'singles',side:[a.a],n:1,win:1,oppF:w=>w.id!==a.b}]},
+   {n:'Taking care of each other',b:'A Sit-Down Interview: {A:they} and the kid talk about what they\'ve learned from each other',s:iv,p:pIv},
+   {n:'Going great',b:'A win, with the kid up on {A:their} shoulders after the bell',s:(s,a)=>sWon(s,a.a),p:a=>[{kind:'match',type:'singles',side:[a.a],n:1,win:0,oppF:w=>w.id!==a.b}]}],
+  pay:(s,a)=>sSingles(s)&&sVs(s,a.a,a.b),pplan:a=>[{kind:'match',type:'singles',vs:[a.a,a.b]}],
+  choice:[{k:'stays',n:'🧸 The kid stays',d:'{A} wins, and the kid stays with {A:them}. {A:They}\'s never been happier.',win:'a'},
+   {k:'home',n:'👋 The kid goes home',d:'{B} wins, and the kid goes home with {B:them}. {A} is heartbroken, and the crowd feels it with {A:them}: more fans.',win:'b'}],
+  also:(a,s,n)=>{const A=aW(a.a),B=aW(a.b);if(!a.choice)a.choice=s.win.includes(a.a)?'stays':'home';
+   if(a.choice==='stays'){mor(A,6);try{bumpHeat(a.a,a.b,a.q==='great'?35:25,[],'Custody of the kid')}catch(e){}n.push(`🧸 ${A.name} beats ${B.name}. The kid runs into the ring and jumps into ${A.name}'s arms. They're staying together.`)}
+   else{mor(A,-3);peace(a.a,a.b,'The kid went home');chemUp(a.a,a.b,1);n.push(`👋 ${B.name} wins. The kid hugs ${A.name} goodbye and goes home with ${aPr(B,'their')} real parent. There isn't a dry eye in the building.`)}},
+  win:(a,w,q)=>a.choice==='home'?{mic:1,pop:q==='great'?2:1.5,fans:1.6}:{mic:1,pop:q==='great'?3:2}},
+ taxdog:{lane:'trait',i:'🐕',n:'The Tax Dog',bstep:0,autoPay:1,gets:'Popularity, and a brand-new identity: a new ring name, face or heel',
+  d:'Years of unpaid taxes catch up with {A}. {A:They} scrambles to make it right, but it\'s too late: the IRS sends THE TAX DOG, who squashes {A:them}, and {A:they} has to start over under a new identity.',
+  payoff:'THE TAX DOG: the IRS books the match itself on your next show (nothing to book). Then {A:they} needs a new identity',
+  pick:A=>!A.rbDue?{}:null,
+  stops:[{n:'Seven years of letters',b:'A Backstage Vignette: a shoebox full of unopened letters from the IRS',s:vig,p:pVig},
+   {n:'Creative accounting',b:'A Sit-Down Interview: {A:they} explains why {A:their} tanning bed and {A:their} boat are business expenses',s:iv,p:pIv},
+   {n:'Scrambling',b:'A win: every cent of the purse goes to the IRS. It isn\'t enough',s:(s,a)=>sWon(s,a.a),p:a=>[{kind:'match',type:'singles',side:[a.a],n:1,win:0}]}],
+  pay:()=>false,pplan:()=>null,
+  also:(a,s,n)=>{const w=aW(a.a);w.rbArc=AW();w.rbDue=1;n.push(`🕶️ ${w.name} is gone. Nobody has seen ${aPr(w,'them')}. There is, however, a new wrestler in the locker room. Open ${aPr(w,'their')} profile to name the new identity.`)},
+  win:(a,w,q)=>({pop:q==='great'?4:2.5})},
+ crayon:{lane:'ring',i:'🖍️',n:'The Purple Crayon',bstep:0,gets:'In-ring and popularity, and {B}\'s respect (chemistry and morale)',
+  d:'{A}\'s purple crayon can draw anything: a door, a table, a ladder. But it can\'t draw what {A:they} wants most, the respect of {B}, {A:their} mentor. That {A:they}\'ll have to earn.',
+  payoff:'A singles match against {B}: no crayon, just wrestling. Respect, earned',
+  pick:A=>({}),
+  stops:[{n:'The crayon',b:'A Backstage Vignette: {A:they} draws a door on the wall, and walks right through it',s:vig,p:pVig},
+   {n:'Drawing a table',b:'A Tables or Ladder match: {A:they} draws the table (or the ladder)',s:(s,a)=>s.kind==='match'&&s.ids.includes(a.a)&&(s.stip==='tables'||s.stip==='ladder'),p:a=>[{kind:'match',type:'singles',side:[a.a],n:1,stip:'tables',oppF:w=>w.id!==a.b}]},
+   {n:'Not impressed',b:'A promo with {B}: {A:they} draws {B:them} a portrait. {B:They} doesn\'t even look at it',s:tog,p:pTog('interview')}],
+  pay:(s,a)=>sSingles(s)&&sVs(s,a.a,a.b),pplan:a=>[{kind:'match',type:'singles',vs:[a.a,a.b]}],
+  also:(a,s,n)=>{const A=aW(a.a),B=aW(a.b);peace(a.a,a.b,'Respect, earned');chemUp(a.a,a.b,a.q==='great'?3:2);mor(A,6);if(B&&B.own==='p')mor(B,3);
+   n.push(`🖍️ After the bell, ${B.name} offers ${A.name} a handshake. ${A.name} drops the purple crayon. ${aPr(A,'They')} didn't need it.`)},
+  win:(a,w,q)=>({ring:1,pop:q==='great'?2.5:1.5})},
+ pills:{lane:'mic',i:'💊',n:'New Pills',bstep:0,gets:'Mic, popularity and a steadier mood (morale)',
+  d:'New pills give {A} a solid baseline, and {A:they} finally starts making real progress in therapy: steady in the ring, open on the mic, then a big night that shows it.',
+  payoff:'A win in the main event or on a PPV: the work shows',
+  pick:A=>({}),
+  stops:[{n:'The prescription',b:'A Backstage Vignette: {A:they} picks up the new prescription',s:vig,p:pVig},
+   {n:'A solid baseline',b:'A match with a clean finish, win or lose: no shortcuts, no run-ins',s:(s,a)=>s.kind==='match'&&s.ids.includes(a.a)&&s.fin==='clean'&&!s.ri&&!s.nc,p:a=>[{kind:'match',type:'singles',side:[a.a],n:1}]},
+   {n:'Real progress',b:'A Sit-Down Interview: {A:they} talks openly about therapy',s:iv,p:pIv}],
+  pay:(s,a)=>sWon(s,a.a)&&sBig(s),pplan:a=>[{kind:'match',type:'singles',side:[a.a],n:1,win:0,main:1}],
+  also:(a,s,n)=>{const A=aW(a.a);mor(A,8);n.push(`💊 ${A.name} is doing the work, and it shows.`)},
+  win:(a,w,q)=>({mic:1,pop:q==='great'?3:1.5})}});
+ ['mystery','daddy','taxdog','crayon','pills'].forEach(k=>{aStopArc(ARCS[k]);ARCS[k].k=k});
+ Object.assign(ARC_STORY,{
+  mystery:[{id:'party',hook:'Murder mystery',head:'{A}’s murder mystery party goes horribly wrong as someone turns up dead. Now it’s up to {A:them} to investigate a series of suspects before the culprit is revealed and brought to justice in the ring.',txt:{}}],
+  daddy:[{id:'kid',hook:'Big Daddy',head:'{A} finds {A:themself} unexpectedly in possession of a 7-year-old child. It’s tough at first, but they learn to take care of each other. Things are going great, until the kid’s real parent comes back into the picture.',txt:{}}],
+  taxdog:[{id:'irs',hook:'The Tax Dog',head:'{A}’s years of tax evasion finally comes to light, and now {A:they} must scramble to fix things with the IRS before the IRS sends the TAX DOG',txt:{}}],
+  crayon:[{id:'crayon',hook:'Purple crayon',head:'{A}’s magic purple crayon seems to be able to draw anything, but it can’t seem to draw the one thing {A:they} actually wants: the respect of {A:their} mentor',txt:{}}],
+  pills:[{id:'pills',hook:'New pills',head:'{A} starts some new pills and it really helps {A:them} find a solid baseline to start making real progress in {A:their} therapy',txt:{}}]});
+ Object.assign(ARC_SIZE,{mystery:'m',daddy:'m',taxdog:'m',crayon:'s',pills:'s'});
+ Object.assign(ARC_LEAN,{mystery:'chaos',daddy:'cas',taxdog:'chaos'});
+ Object.assign(ARC_CAST,{
+  daddy:{b:{lab:'The kid\'s real parent',f:(A,w)=>true,r:(A,w)=>aHeat(A.id,w.id)*2+w.pop}},
+  crayon:{b:{lab:'The mentor whose respect {A:they} wants',f:(A,w)=>(w.ring||0)>=(A.ring||0)+10||(w.pop||0)>=(A.pop||0)+10,r:(A,w)=>w.ring+aMate(A,w)*3}}});
+
+ /* ---- storylines that only renamed their arc's stops get stops that tell the story (the arc's payoff stays) ---- */
+ const SL=(k,id)=>(ARC_STORY[k]||[]).find(x=>x.id===id)||{};
+ const road=(k,id,r)=>{const x=SL(k,id);if(x.id)x.road=r};
+ const facM=a=>{const t=(S.teams||[]).find(t=>t.id===a.f);return t?t.m.filter(id=>id!==a.a&&aMine(id)):[]};
+ const facUp=a=>facM(a).filter(id=>!aW(id).inj);
+ const withF=t=>(s,a)=>s.kind==='promo'&&(!t||s.type===t)&&facM(a).some(id=>sTog(s,a.a,id));
+ const sameF=(s,a)=>facM(a).some(id=>sSame(s,a.a,id));
+ const pF=(t)=>a=>{const m=facUp(a);return m.length?[{kind:'promo',type:t,a:a.a,b:m[0]}]:null};
+ const pSameF=a=>{const m=facUp(a);return m.length?[{kind:'match',type:'tag',side:[a.a,m[0]],n:2}]:null};
+ const pWin=a=>[{kind:'match',type:'singles',side:[a.a],n:1,win:0}];
+ road('faceturn','love',{tell:['Stolen glances','Torn','Love wins'],stops:[
+   {n:'Stolen glances',b:'A Backstage Vignette with {B}: their eyes meet across the locker room',s:vigB,p:pVigB},
+   {n:'Torn',b:'A match against {B}: {A:they} can\'t bring {A:themself} to hurt {B:them}',s:(s,a)=>sVs(s,a.a,a.b),p:a=>[{kind:'match',type:'singles',vs:[a.a,a.b]}]},
+   {n:'Love wins',b:'A Sit-Down Interview with {B}: {A:they} admits how {A:they} feels',s:(s,a)=>iv(s,a)&&tog(s,a),p:pTog('interview')}]});
+ road('voice','stutter',{tell:['First words','Finding a rhythm','Speaking up'],stops:[
+   {n:'First words',b:'A Backstage Vignette: speech therapy, one word at a time',s:vig,p:pVig},
+   {n:'Finding a rhythm',b:'A Sit-Down Interview: slow, but {A:they} gets every word out',s:iv,p:pIv},
+   {n:'Speaking up',b:'A Callout: {A:they} calls someone out without a single stumble',s:(s,a)=>s.kind==='promo'&&s.type==='callout'&&s.a===a.a,
+    p:a=>{const o=aBest(aRoster([a.a]),w=>w.pop);return o?[{kind:'promo',type:'callout',a:a.a,b:o.id}]:null}}]});
+ road('join','love',{tell:['Crossing paths','Falling','Welcome to the family'],stops:[
+   {n:'Crossing paths',b:'A Backstage Vignette with someone in {F}: their eyes meet across catering',s:(s,a)=>s.kind==='promo'&&s.type==='vignette'&&s.a===a.a&&facM(a).some(id=>s.ids.includes(id)),p:a=>{const m=facUp(a);return m.length?[{kind:'promo',type:'vignette',a:a.a,b:m[0]}]:null}},
+   {n:'Falling',b:'A Sit-Down Interview with someone in {F}: {A:they} can\'t stop smiling',s:withF('interview'),p:pF('interview')},
+   {n:'Welcome to the family',b:'On the same side as someone in {F} in a match: {F} makes room',s:sameF,p:pSameF}]});
+ road('join','cultjoin',{tell:['The pamphlet','The recruiter','The initiation'],stops:[
+   {n:'The pamphlet',b:'A Backstage Vignette: {A:they} reads {F}\'s pamphlet, twice',s:vig,p:pVig},
+   {n:'The recruiter',b:'A Sit-Down Interview with someone in {F}: the pitch',s:withF('interview'),p:pF('interview')},
+   {n:'The initiation',b:'On the same side as someone in {F} in a match: the initiation',s:sameF,p:pSameF}]});
+ road('stakes','dog',{tell:['The dinner','Unforgivable'],stops:[
+   {n:'The dinner',b:'A Promo Battle with {B}, who tells {A} what was really in the stew',s:(s,a)=>pro('battle')(s,a)&&tog(s,a),p:pTog('battle',1)},
+   {n:'Unforgivable',b:'A Sneak Attack on {B}',s:(s,a)=>s.kind==='promo'&&s.type==='attack'&&tog(s,a),p:pTog('attack')}]});
+ road('stakes','custody',{tell:['The bombshell','Fit to be a father'],stops:[
+   {n:'The bombshell',b:'A Sit-Down Interview: the DNA results are in',s:iv,p:pIv},
+   {n:'Fit to be a father',b:'A Contract Signing with {B}: custody goes on the line',s:(s,a)=>s.kind==='promo'&&s.type==='contract'&&tog(s,a),p:pTog('contract')}]});
+ road('torch','movie',{tell:['Casting call','Rehearsals','The handoff'],stops:[
+   {n:'Casting call',b:'A Backstage Vignette: {A:they} gets the part',s:vig,p:pVig},
+   {n:'Rehearsals',b:'A tag match alongside {B}: {A:they} shows {B:them} the ropes',s:(s,a)=>sSame(s,a.a,a.b),p:pTag},
+   {n:'The handoff',b:'A match against {B}: one last test before filming starts',s:(s,a)=>sVs(s,a.a,a.b),p:a=>[{kind:'match',type:'singles',vs:[a.a,a.b]}]}]});
+ road('dream','catering',{tell:['The promise','The catering ban'],stops:[
+   {n:'The promise',b:'A promo with {B}: they promise the crowd the best match it\'s ever seen',s:tog,p:pTog('interview')},
+   {n:'The catering ban',b:'A Promo Battle with {B}: {A} finds out who filed the complaint',s:(s,a)=>pro('battle')(s,a)&&tog(s,a),p:pTog('battle')}]});
+ road('shoot','fourth',{stops:[
+   {n:'Nothing to lose',b:'A Sit-Down Interview that goes off-script: {A:their} contract, the promotion, the booker',s:iv,p:pIv},
+   {n:'Burying everyone',b:'A Callout: {A:they} calls out the person holding the phone',s:(s,a)=>s.kind==='promo'&&s.type==='callout'&&s.a===a.a,
+    p:a=>{const o=aBest(aRoster([a.a]),w=>w.pop);return o?[{kind:'promo',type:'callout',a:a.a,b:o.id}]:null}}]});
+ road('hometown','proveit',{tell:['Making moves','Calling home','Booking the flight'],stops:[
+   {n:'Making moves',b:'A win: one rung up the card',s:(s,a)=>sWon(s,a.a),p:pWin},
+   {n:'Calling home',b:'A Backstage Vignette: {A:they} calls home and stretches the truth a little',s:vig,p:pVig},
+   {n:'Booking the flight',b:'Another win, so it\'s actually true now',s:(s,a)=>sWon(s,a.a),p:pWin}]});
+ road('reunion','toxic',{tell:['Sparks','Back together'],stops:[
+   {n:'Sparks',b:'A Backstage Vignette with {B}: the old spark',s:vigB,p:pVigB},
+   {n:'Back together',b:'Run in to save {B} after a match',s:(s,a)=>s.rix===a.a&&s.rik==='save'&&s.ids.includes(a.b),p:a=>[{kind:'match',type:'singles',side:[a.b],n:1,oppF:w=>w.id!==a.a,ri:{x:a.a,t:'$opp',k:'save'}}]}]});
+ road('passtitle','worthy',{stops:[
+   {n:'Nobody left',b:'A title defense win over anyone but {B}: too easy',s:(s,a)=>!!a.t2&&s.title===a.t2&&sWon(s,a.a)&&!s.ids.includes(a.b),p:a=>[{kind:'match',type:'singles',side:[a.a],n:1,title:a.t2,win:0,oppF:w=>w.id!==a.b}]},
+   {n:'Someone worth it',b:'A promo with {B}, who steps up',s:tog,p:pTog('battle',1)},
+   {n:'Sizing up',b:'A tag match alongside {B}: {A:they} sees what {B:they}\'s got',s:(s,a)=>sSame(s,a.a,a.b),p:pTag}]});
+ road('copycat','copy',{tell:['The outfit','The catchphrases','The moves'],stops:[
+   {n:'The outfit',b:'A Backstage Vignette: {A:they} shows up in {B}\'s gear',s:vig,p:pVig},
+   {n:'The catchphrases',b:'A promo (not a vignette): {B}\'s catchphrases, word for word',s:(s,a)=>s.kind==='promo'&&s.ids.includes(a.a)&&s.type!=='vignette',p:pTog('callout')},
+   {n:'The moves',b:'A match against anyone but {B}: every move is {B}\'s',s:(s,a)=>s.kind==='match'&&s.ids.includes(a.a)&&!s.ids.includes(a.b),p:a=>[{kind:'match',type:'singles',side:[a.a],n:1,oppF:w=>w.id!==a.b}]}]});
+ road('sellout','corp',{stops:[
+   {n:'The limo',b:'A Backstage Vignette: a limo, a man in a suit, a business card',s:vig,p:pVig},
+   {n:'The offer',b:'A Sit-Down Interview: {A:they} reads the corporation\'s offer out loud',s:iv,p:pIv},
+   {n:'Second thoughts',b:'A promo with a friend: {A:they} asks what {A:they} should do',s:(s,a)=>s.kind==='promo'&&!!s.b&&s.ids.includes(a.a)&&s.type!=='attack',
+    p:a=>{const A=aW(a.a);const o=aBest(aRoster([a.a]),w=>aMate(A,w)*3+(aMates(a.a).includes(w.id)?20:0)+w.pop/20);return o?[{kind:'promo',type:'interview',a:a.a,b:o.id}]:null}}]});
+ const vigs=(k,id,l)=>road(k,id,{tell:l.map(x=>x[0]),stops:l.map(([n,b])=>({n,b:'A Backstage Vignette: '+b,s:vig,p:pVig}))});
+ vigs('rebrand','dream',[['Falling asleep','{A:they} dozes off in the locker room'],['Deeper','a dream inside the dream'],['Lucid','{A:they} realizes {A:they}\'s dreaming']]);
+ vigs('rebrand','shadow',[['Into the dark','{A:they} steps into the shadow realm'],['Stranger','{A:they} comes back, and something is off'],['Stranger still','{A:they} answers questions nobody asked']]);
+ vigs('rebrand','box',[['The box arrives','a big mysterious box is wheeled into the arena'],['Something moves','something moves inside the box'],['It opens soon','the box starts counting down']]);
+ vigs('transform','bulk',[['Bulking','{A:they} eats six chicken breasts on camera'],['Bigger','the weight room at 4 a.m.'],['Bigger still','{A:their} gear doesn\'t fit anymore'],['Unrecognizable','nobody recognizes {A:them} in the hallway']]);
+}
 })();
