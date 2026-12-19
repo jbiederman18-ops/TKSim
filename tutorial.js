@@ -93,7 +93,7 @@ const TUT_STEPS=[
 /* ---- the first week: the first night and the office door. A stop with a `page` waits for the first time that tab is opened
    in a game ---- */
 {id:'s.show',track:'season',since:125,tab:'home',sel:()=>document.querySelector('main .card.fnight')||document.querySelector('main .card.showcard'),sys:['shows','goal','fans','first night','titles','office'],t:'Your first night',
- b:()=>`Listen up, dickshit. We are at war with ${tvRival()}, and the score is <b>fans</b>. Whoever gains more of them each week wins the night. Whoever has the bigger audience at the end of the season wins the whole damn thing.<br><br>Tonight takes four things, and this checklist ticks them off as you go: answer whoever's at your office door, <b>crown your first champion</b>, fill the card and go live. Tap a line and it takes you there.<br><br>Every belt starts vacant. Put one on a match and the winner is your champion. Titles make any match bigger.<br><br>The three on the poster are your biggest draws. Put them where it counts. The rest of Home fills in once you've got a show under your belt.`},
+ b:()=>`Listen up, dickshit. We are at war with ${tvRival()}, and the score is <b>fans</b>. Whoever gains more of them each week wins the night. Whoever has the bigger audience at the end of the season wins the whole damn thing.<br><br>Tonight takes four things, and this checklist ticks them off as you go: answer whoever's at your office door, <b>crown your first champion</b>, fill the card and ${tv('online',()=>ON(),false)?'lock it in':'go live'}. Tap a line and it takes you there.<br><br>Every belt starts vacant. Put one on a match and the winner is your champion. Titles make any match bigger.<br><br>The three on the poster are your biggest draws. Put them where it counts. The rest of Home fills in once you've got a show under your belt.`},
 {id:'s.door',track:'season',since:123,tab:'home',sel:`nav.tabs button[onclick="go('home')"]`,sys:['office','inbox','promises','pitches','mandates','morale','contracts'],t:'Your office door',
  b:()=>`Every week starts at your office. Wrestlers with pitches and demands, agents, trade offers, the network: they line up outside. <b>Step out</b> to look around first, but nothing goes live while anybody's still waiting.<br><br><b>What you agree to is a promise</b>, and it lands on the Book screen's checklist. Keep it and that wrestler goes out hungry and brings in fans. Break it and they sour on you, the whole locker room hears about it, and a broken contract term costs you big. Your word is the only thing you've got back there, and yours is worth jack shit so far.<br><br>In week 1 and after every PPV, the network's exec brings a <b>📺 mandate</b> due by the next PPV. Deliver for a big pile of cash and fans; miss it and you lose ${tv('MAND_MISS',()=>fmtFans(MAND_MISS),'8K')} fans.`},
 {id:'s.attn',track:'season',since:123,tab:'book',page:'book',sel:'main .card.attn',sys:['weekly goals','chants','promises','pitches','contracts','titles','morale','backstage heat','briefing','mandates','inbox','arcs'],t:'Needs your attention',
@@ -278,6 +278,8 @@ function tutAuto(){/* v238: a draft-tour offer left unanswered (say, on auto-dra
  if(st.season>0&&st.season<18&&!st.mig18){const seen=st.seen||{};TUT_STEPS.filter(s=>s.track==='tip'&&s.since===18).forEach(s=>seen[s.id]=TUT_REV);tutPut({seen,mig18:true});return}
  /* v615: a screen's coach tips come up the first time you open that screen, once, and never on a later visit or week. A tour or
     walkthrough that ran on the screen counts as that first visit (tutVisit in tutEnd). */
+ /* how crowds judge a segment, on Home after the first show, for a GM whose reveal didn't pause for it (an online league's) */
+ if(tab==='home'&&S.week>=2&&S.week<=3&&!(S.season>1)&&!(S.camp&&S.camp.st==='on')&&!tipSeen(st.seen||{},'r.win'))return tutTips(['r.win']);
  /* the second visit to Book, once a show has aired: feuds, the next thing that wins fans */
  if(tab==='book'&&S.week>=2&&!(S.camp&&S.camp.st==='on')&&tutVisited('book')&&!tutVisited('book:2')){tutVisit('book:2');return tutTips(['s.feuds'])}
  const pk=tab==='roster'&&typeof rf!=='undefined'?'roster:'+rf:tab;
@@ -422,7 +424,7 @@ function tutReveal(){if(TUT||!S||typeof SRV==='undefined'||!SRV||SRV.tv||!SRV.tw
  const o=SRV.o;if(!o||o.week!==1||(S.season||1)!==1)return null;
  const seen=Array.isArray(tutStore().rvl)?tutStore().rvl:[];if(seen.includes(S.seed))return null;
  const steps=TUT_STEPS.filter(s=>s.track==='reveal');if(!steps.length||!steps.every(s=>tutFind(s)))return null;
- tutPut({rvl:seen.slice(-29).concat(S.seed)});tutOfferClose();
+ tutPut({rvl:seen.slice(-29).concat(S.seed)});{const sn=tutStore().seen||{};sn['r.win']=TUT_REV;tutPut({seen:sn})}tutOfferClose();
  return new Promise(done=>{TUT={steps,i:0,track:'reveal',done};document.addEventListener('keydown',tutKey);tutShow(1)})}
 window.tutReveal=tutReveal;
 
