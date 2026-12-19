@@ -1209,7 +1209,6 @@ html.tcards .lvp.tcl{background:none;box-shadow:none;padding:0;align-items:cente
 html.tcards .lvp.tcl .lvpn{font-size:15px;text-align:center}
 html.tcards .twpl .tcmini{margin-right:8px}html.tcards .twpl .tcmini .tkc{--w:34px;width:34px}
 html.tcards .tt-pic.tcin{width:auto;height:auto;overflow:visible;clip-path:none;background:none}html.tcards .tt-pic.tcin .tkc{--w:96px}html.tcards .ttape .tt-bg{display:none}
-html.tcards .dtr .tcmini{margin-right:6px}
 /* showdowns on a phone (v289): a shorter stage, cards sized to sit inside it, decisions as compact stacked rows */
 html.tcards #modal .sd .sdph.tcin{left:50%;bottom:6%;top:auto;height:82%;width:auto;max-width:90%;aspect-ratio:5/7;transform:translateX(-50%);clip-path:none;box-shadow:none;background:none;overflow:visible}
 html.tcards #modal .sd .sdph.tcin>.tkc{--w:130px;width:auto;height:100%;max-width:100%;aspect-ratio:5/7}

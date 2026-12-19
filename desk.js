@@ -237,8 +237,6 @@ const css2=`
  body:not(.tv) main.dkdraft .dteams{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start}
  body:not(.tv) main.dkdraft .dteams>.dteam{margin:0;min-width:0}
  body:not(.tv) main.dkdraft .dteam.oc{box-shadow:inset 0 3px 0 var(--red)}
- body:not(.tv) main.dkdraft .dtr .dts{max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- body:not(.tv) main.dkdraft .dtr .dtn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
 @media (min-width:1800px){body:not(.tv) main{max-width:1480px}body:not(.tv) main.t-book.dk2{max-width:1400px}body:not(.tv) main.dkdraft{max-width:1400px}}
 @media (min-width:1100px) and (max-width:1359px){body:not(.tv) nav.tabs button{padding:0 11px;letter-spacing:.08em}body:not(.tv) .hud .hl{display:none}body:not(.tv) .dkgo kbd{display:none}}

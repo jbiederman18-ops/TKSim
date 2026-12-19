@@ -725,16 +725,10 @@ span.smeter.smeter{position:relative;display:inline-block;line-height:1;letter-s
 /* v127: draft board */
 .dteam{padding-bottom:10px}
 .dteam.oc{box-shadow:inset 0 0 0 1px var(--gold3)}
-.dtl{display:flex;flex-direction:column;gap:3px;margin-top:10px}
-.dtr{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:0 10px;border:0;color:var(--text);text-align:left;cursor:pointer;font-family:'Barlow',sans-serif}
-.dtr.hl{border-left-color:var(--heel)}
+.dtl{margin:10px 0 0}
 .dtr.new{animation:rise .5s both}
-.dtr.new .dtn{color:var(--gold2)}
-.dtk{flex:none;width:30px;font:900 italic 15px 'BC','Barlow Condensed',sans-serif;color:var(--gold)}
-.dtn{flex:1;min-width:0;font:800 italic 17px 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dts{flex:none;font-size:11px;color:var(--mut);opacity:.75}
+.dtr.new .bbn b{color:var(--gold2)}
 .flmore{margin-top:6px}.flmore>summary{cursor:pointer;font-size:12px;color:var(--mut);list-style:none;padding:4px 0}.flmore>summary::-webkit-details-marker{display:none}.flmore>summary::after{content:' ▾'}.flmore[open]>summary::after{content:' ▴'}
-.dto{flex:none;width:26px;text-align:right;font:900 italic 17px 'BC','Barlow Condensed',sans-serif}
 /* v183: Needs your attention, match/promo details, story briefing */
 .atg{margin-top:8px}
 .attop .atr:first-child{border-top:0}
@@ -1082,9 +1076,9 @@ html.lk-hy .wc .askb,html.lk-hy .wc .bkb{border:0}
 html.lk-hy .fav,html.lk-hy .scav,html.lk-hy .lr .fav,html.lk-hy .duo .fav,html.lk-hy .tmrow .tmf .fav{border-radius:0;box-shadow:none;clip-path:var(--sl);border:0}
 html.lk-hy .scav{background:var(--s2)}
 /* ---- rows & tiles inside panels ---- */
-html.lk-hy .bbr,html.lk-hy .dtr{position:relative;border-left:0;background:var(--st1);padding-left:16px}
-html.lk-hy .bbr:before,html.lk-hy .dtr:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--face)}
-html.lk-hy .bbr.hl:before,html.lk-hy .dtr.hl:before{background:var(--heel)}
+html.lk-hy .bbr{position:relative;border-left:0;background:var(--st1);padding-left:16px}
+html.lk-hy .bbr:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--face)}
+html.lk-hy .bbr.hl:before{background:var(--heel)}
 html.lk-hy .dtr.new{box-shadow:none;background:#2a2412}
 html.lk-hy .lr,html.lk-hy .tp,html.lk-hy .prod,html.lk-hy .sell,html.lk-hy .tmrow,html.lk-hy .gmain,html.lk-hy .gorp,html.lk-hy .scene,html.lk-hy .edi,html.lk-hy .pkbk>summary,html.lk-hy .choice,html.lk-hy .twh,html.lk-hy .mpbar{border:0;border-radius:0;box-shadow:none}
 html.lk-hy .lr,html.lk-hy .tp,html.lk-hy .prod,html.lk-hy .sell,html.lk-hy .tmrow,html.lk-hy .gmain,html.lk-hy .pkbk>summary{background:var(--s2);clip-path:var(--sl)}

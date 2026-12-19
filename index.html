@@ -39,7 +39,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v854';
+const APP_VERSION='v855';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -2971,7 +2971,7 @@ function draftTeamsHtml(){const d=S.draft,oc=onClock(),bs=brands().slice().sort(
  return (typeof dcFilterChips==='function'?dcFilterChips():'')+'<div class="dteams">'+bs.map(b=>{const all=draftRoster(b),l=flt?all.filter(w=>dcHas(w,flt)):all;
   return `<div class="card dteam ${b===oc?'oc':''}"><div class="row sb"><div class="h small" style="margin:0">${b==='p'?'You':esc(nameOf(b))}</div>${b===oc?`<span class="livebug"><b>● On the clock</b></span>`:''}</div>
   <div class="muted tiny">${all.length} picked${flt?` · ${l.length} ${esc(dcFilterName(flt,l.length))}`:''} · payroll ${moSal(payroll(b))}${d.cap?` · ${money(capRoom(b)*MO)} cap room`:''}</div>${typeof dcStrip==='function'?dcStrip(b):''}
-  <div class="dtl">${l.length?l.map(w=>`<button class="dtr ${w.al==='f'?'fc':'hl'} ${w.id===d.last?'new':''}" onclick="showW('${w.id}')"><span class="dtk">${w.drr?'R'+w.drr:'★'}</span><span class="dtn">${esc(w.name)}</span><span class="dts">${fgWord(w)}</span><span class="dto">${ovr(w)}</span></button>`).join(''):`<div class="muted">${flt&&all.length?`No ${esc(dcFilterName(flt))} yet.`:'No picks yet.'}</div>`}</div></div>`}).join('')+'</div>'}
+  <div class="bboard dtl">${l.length?l.map(w=>`<button class="bbr dtr ${w.al==='f'?'fc':'hl'} ${w.id===d.last?'new':''}" onclick="showW('${w.id}')"><span class="bbk">${w.drr?'R'+w.drr:'★'}</span><span class="bbn"><b>${esc(w.name)}</b><small>${fgOf(w).filter(g=>g!=='und').map(g=>`<span class="fg-${g}">${fgIc(g)}</span>`).join('')}Ring ${Math.round(w.ring)} · Mic ${Math.round(w.mic)} · Pop ${Math.round(w.pop)}</small></span><span class="bbo">${ovr(w)}</span><span class="bbm">${moSal(sal(w))}</span></button>`).join(''):`<div class="muted">${flt&&all.length?`No ${esc(dcFilterName(flt))} yet.`:'No picks yet.'}</div>`}</div></div>`}).join('')+'</div>'}
 /* the draft order for this round: who has picked (and who they took), who's on the clock and for how long, who's next,
    and who has auto-draft on — so everyone can see whose turn it is at a glance */
 function draftOrderHtml(){const d=S.draft,o=d.order||[],oc=onClock(),auto=ON()&&S.online&&S.online.auto||{};if(o.length<2)return '';
