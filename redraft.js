@@ -94,20 +94,5 @@ function rdHead(){const d=S.draft,r=d.rd;
  ${rdLeft('p')>0?`<button class="btn sec" style="margin-top:8px" ${onClock()==='p'?'':'disabled'} onclick="rdDone()">Done swapping</button>`:''}</div>`}
 hookStep('draftView','redraft.js',{after(ctx,h){try{if(S.draft&&S.draft.rd)return rdHead()+h}catch(e){console.warn('redraft view',e)}}});
 
-/* ---- picking far below the best on the board (any draft): ask first ---- */
-const DW_GAP=12,DW_KEY='tksim_dwarn';
-function dwOff(){try{return localStorage.getItem(DW_KEY)==='off'}catch(e){return false}}
-hookStep('pDraft','redraft.js warn',{around(prev,...a){const [id,force]=a;const d=S.draft,w=S.w[id];
- if(force||window.__dwSkip||!d||!w||w.own||dwOff()||onClock()!=='p'||(typeof mpLocked==='function'&&mpLocked())||!draftOk(w,'p'))return prev.apply(this,[id]);
- /* the same Best available the Tale of the tape shows */
- const best=Object.values(S.w).filter(x=>inPool(x)&&draftOk(x,'p')).sort((x,y)=>ovr(y)-ovr(x)||y.pop-x.pop)[0];
- if(!best||best.id===id||ovr(best)-ovr(w)<DW_GAP)return prev.apply(this,[id]);
- const save$=mkt(best)-mkt(w);
- openModal(`<div class="h">Sure about ${esc(w.name)}?</div><p>${esc(best.name)} is still on the board: RNG ${Math.round(best.ring)} · MIC ${Math.round(best.mic)} · POP ${Math.round(best.pop)}. ${esc(w.name)} is RNG ${Math.round(w.ring)} · MIC ${Math.round(w.mic)} · POP ${Math.round(w.pop)}${save$>0?`, and costs ${moSal(save$)} less`:''}.</p>
- <div class="row" style="gap:8px"><button class="btn" style="flex:1" onclick="closeModal();pDraft('${best.id}',1)">Take ${esc(best.name)}</button><button class="btn sec" style="flex:1" onclick="closeModal();pDraft('${id}',1)">Take ${esc(w.name)}</button></div>
- <button class="mini" style="margin-top:10px" onclick="dwStop('${id}')">Don't ask me again</button>`)}});
-/* Auto-pick is the game's own choice: never ask about it */
-if(typeof autoPick==='function'){const ap0=autoPick;autoPick=window.autoPick=function(){window.__dwSkip=1;try{return ap0.apply(this,arguments)}finally{window.__dwSkip=0}}}
-function dwStop(id){try{lsPut(DW_KEY,'off')}catch(e){}closeModal();pDraft(id,1)}
 
-Object.assign(window,{rdOn,rdVal,rdPlan,rdLeft,rdCanBack,rdBacks,rdBackFor,rdChoice,rdStart,rdFinish,rdBack,rdDone,rdBackSheet,rdHead,dwStop,RD_SLOTS,RD_PASS});
+Object.assign(window,{rdOn,rdVal,rdPlan,rdLeft,rdCanBack,rdBacks,rdBackFor,rdChoice,rdStart,rdFinish,rdBack,rdDone,rdBackSheet,rdHead,RD_SLOTS,RD_PASS});

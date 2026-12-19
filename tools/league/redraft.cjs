@@ -47,8 +47,7 @@ module.exports = async (h) => {
       await pg.evaluate(id => pDraft(id), id); await sleep(700);
       let done = false;
       for (let i = 0; i < 3 && !done; i++) { const t = await sheet(pg); sheets[t.replace(/ .*$/, '')] = (sheets[t.replace(/ .*$/, '')] || 0) + (t ? 1 : 0);
-        if (/^Sure about/.test(t)) { await pg.click('#modal .btn >> nth=0'); await sleep(700) }
-        else if (/^Who goes back/.test(t)) { const sug = await pg.$('#modal button.otool:has(.tg.good)'); await (sug || await pg.$('#modal button.otool:not([disabled])')).click(); await sleep(700); done = true }
+        if (/^Who goes back/.test(t)) { const sug = await pg.$('#modal button.otool:has(.tg.good)'); await (sug || await pg.$('#modal button.otool:not([disabled])')).click(); await sleep(700); done = true }
         else done = true }
       if (k === 'B') swaps.B++ } };
   const t0 = Date.now();
