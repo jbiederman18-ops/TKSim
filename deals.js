@@ -47,8 +47,7 @@ const relRate=w=>sal(w)*REL_PAY;
 const relCost=w=>w&&w.own?Math.round(relRate(w)*relWks(w.con)):0;
 window.relRate=relRate;window.relCost=relCost;window.relWks=relWks;
 function dlLenHtml(w,s,left){const k0=DL.len||'std';
- return `<div class="h small mt">Length</div><div class="chips" style="flex-wrap:wrap">${Object.keys(CON_LENS).map(k=>`<button class="chip ${k0===k?'on':''}" aria-pressed="${k0===k}" onclick="dlSet('len','${k}')">${conTerm(w,'p',left,k)} wks</button>`).join('')}</div>
- <div class="muted tiny" style="margin-top:6px">Release them the day they sign and you'd pay out ${money(Math.round(s*REL_PAY*relWks(Math.max(0,left)+conTerm(w,'p',left,k0))))}.</div>`}
+ return `<div class="h small mt">Length</div><div class="chips" style="flex-wrap:wrap">${Object.keys(CON_LENS).map(k=>`<button class="chip ${k0===k?'on':''}" aria-pressed="${k0===k}" onclick="dlSet('len','${k}')">${conTerm(w,'p',left,k)} wks</button>`).join('')}</div>`}
 /* the Release button: what it costs, what it frees up, then the decision */
 function releaseAsk(id){if(mpLocked())return;const w=S.w[id];if(!w||w.own!=='p')return;const c=relCost(w),bank=S.money.p||0,short=Math.max(0,c-bank),n=Math.max(0,w.con||0);
  openModal(`<div class="h mhd">Release ${esc(w.name)}?</div><p class="muted">${n} week${n===1?'':'s'} left at ${moSal(sal(w))}. They become a free agent, and the rival can sign them.${isChamp(id)?' Their title goes vacant.':''}</p>
@@ -301,11 +300,11 @@ const negPct=x=>Math.round(Math.abs(x)*100)+'%';
 /* the Read of the room, line by line: everything that moves their price or how far they'll bend, exactly as negSend reads it */
 function negWhy(w){const l=[],m=Math.round(w.mor),mx=morAsk(w)-1,mw=typeof moodWord==='function'?moodWord(w.mor):['','Morale'],ml=NEG_MOR(w),sh=dealShow('p'),sx=showAsk(w)-1;
  const add=(i,t,d,c)=>l.push({i,t,d,c});
- add(mw[0],`${mw[1]} (morale ${m})`,[Math.abs(mx)>=.005?`asking ${negPct(mx)} ${mx>0?'more':'less'}`:'asking the market price',Math.abs(ml)>=.005?(ml>0?'more likely to take a deal':'more likely to walk away'):'',ml<=-.005?'and lowballs offend them more':''].filter(Boolean).join(', ').replace(/, and /,' and '),mx>.005?'bad':mx<-.005?'good':'');
- if(Math.abs(sh)>=.005)add(sh>0?'🔥':'🧊',sh>0?'Your show is hot':'Your show is behind',`asking ${negPct(sx)} ${sx>0?'more':'less'}, ${sh>0?'more likely to take a deal':'more likely to walk away'}`,sh>0?'good':'bad');
- if(w.pop>=70)add('⭐',w.pop>=80?'Top star':'Big name',`asking ${negPct(popAsk(w)-1)} more${w.pop>=80?', more likely to walk away and lowballs offend them more':''}`,'bad');
- if(w.trust)add('💔',`${w.trust} broken promise${w.trust>1?'s':''}`,'more likely to walk away and lowballs offend them more','bad');
- if(w.con>4)add('📅','Plenty of time left','more likely to take a deal','good');else if(w.con<=1)add('⏳','Last show on their deal','they know you\'re out of time: more likely to walk away','bad');
+ add(mw[0],`${mw[1]} (morale ${m})`,[Math.abs(mx)>=.005?`${mx>0?'+':'−'}${negPct(mx)} ask`:'market price',Math.abs(ml)>=.005?(ml>0?'deals easier':'walks easier'):'',ml<=-.005?'lowballs sting':''].filter(Boolean).join(' · '),mx>.005?'bad':mx<-.005?'good':'');
+ if(Math.abs(sh)>=.005)add(sh>0?'🔥':'🧊',sh>0?'Your show is hot':'Your show is behind',`${sx>0?'+':'−'}${negPct(sx)} ask · ${sh>0?'deals easier':'walks easier'}`,sh>0?'good':'bad');
+ if(w.pop>=70)add('⭐',w.pop>=80?'Top star':'Big name',`+${negPct(popAsk(w)-1)} ask${w.pop>=80?' · walks easier · lowballs sting':''}`,'bad');
+ if(w.trust)add('💔',`${w.trust} broken promise${w.trust>1?'s':''}`,'walks easier · lowballs sting','bad');
+ if(w.con>4)add('📅','Plenty of time left','deals easier','good');else if(w.con<=1)add('⏳','Last show on their deal','walks easier','bad');
  return l}
 function negWhyHtml(w,refused){const r=negRoom(w),nd=negNeed(w,refused||[]);
  return `${negWhy(w).map(x=>`<div class="row sb" style="gap:8px;margin-top:4px"><span class="tiny">${x.i} ${esc(x.t)}</span><span class="tiny ${x.c==='bad'?'bad':x.c==='good'?'good':'muted'}" style="text-align:right">${esc(x.d)}</span></div>`).join('')}
@@ -322,7 +321,7 @@ function negWord(w,o,ask){if(o.bonus>=ask.bonus&&o.sal>=ask.sal&&ask.perks.every
  return rk?['bad',`They'll counter — or walk out insulted (${odds})`]:['warnt','They\'ll counter']}
 function renderNeg(){const w=S.w[DL.id];const ask=negAsk();const o=dlOffer();const [cls,word]=negWord(w,o,ask);const r=w.neg?w.neg.r:1;
  openModal(`<div class="h mhd">Re-signing ${esc(w.name)}</div><div class="muted">${Math.max(0,w.con)} week${w.con===1?'':'s'} left · morale ${Math.round(w.mor)}${w.trust?` · ${w.trust} broken promise${w.trust>1?'s':''}`:''}${r>1?` · round ${r} of 3`:''}</div>
- <div class="card"><div class="h small">${r>1?'Their counter':'Their demands'}</div><div>💰 ${money(ask.bonus)} to sign · ${moSal(ask.sal)} for ${conTerm(w,'p',w.con,DL.len)} more weeks</div>${ask.perks.map(k=>`<div>${PERKS[k].i} ${PERKS[k].n}</div>`).join('')||'<div class="muted tiny">No special demands.</div>'}</div>
+ <div class="card"><div class="h small">${r>1?'Their counter':'Their ask'}</div><div>💰 ${money(ask.bonus)} to sign · ${moSal(ask.sal)} for ${conTerm(w,'p',w.con,DL.len)} more weeks</div></div>
  ${dlLenHtml(w,o.sal,w.con)}
  <div class="h small mt">Signing bonus</div>${dlChips(NG_BONUS,DL.bi,'bi',ask.bonus,'',negRefused()?null:NG_TOP)}
  <div class="h small mt">Salary</div>${dlChips(NG_SAL,DL.si,'si',ask.sal,'/mo',negRefused()?null:NG_TOP)}${negRefused()?`<div class="muted tiny" style="margin-top:6px">Refusing a demand? Offer more than they asked to make up for it.</div>`:''}
