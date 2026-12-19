@@ -110,15 +110,24 @@ function mcRowT(o,b,bi,si,s,n,main,T){const it={s,b,bi,si},sd=T.sides;
    two to four needs a mini card each, the plate and stars sit between); banners fill rows in running order until the next
    one wouldn't fit, then each row is stretched to the full width in proportion (24 columns). The main event always has a
    row of its own, and a row holding a side of three or four stands a little taller. Phones keep one banner under another. */
-const MC_ROW=12;
+/* the room each banner needs, in photo widths: a side of one is its photo and name (2), a side of two to four a mini card
+   each, the plate and stars between them (1.1) */
 function mcNeed(s){const T=mcTeams(s);const n=T?T.sides.map(x=>x.ids.length):(srPick(s)||[]).map(()=>1);
- if(!n.length)return {w:4,big:false};const side=k=>k<=1?2.4:k;return {w:n.reduce((a,k)=>a+side(k),0)+1.4+(n.length===1?.8:0),big:n.some(k=>k>2)}}
-function mcLayout(b){const ix=b.segs.map((s,si)=>si).reverse(),n=b.segs.length,rows=[];let cur=null;
+ if(!n.length)return {w:3,big:false};return {w:n.reduce((a,k)=>a+(k<=1?2:k),0)+1.1,big:n.some(k=>k>2)}}
+/* how many photo widths fit across a row when the poster has r rows: the rows share the poster's height (the main event's
+   row a third taller), a photo is .82 of its banner's height, and each banner gives ~56px to its crowds and note */
+function mcCap(r,main){const W=Math.min(1700,(window.innerWidth||1400)*.96),H=Math.max(420,(window.innerHeight||900)-230);
+ const h=H/(r+(main?.35:0))-56;return W/Math.max(40,.82*h)}
+function mcPack(ix,b,cap){const n=b.segs.length,rows=[];let cur=null;
  ix.forEach(si=>{const main=n>1&&si===n-1,nd=mcNeed(b.segs[si]);
-  if(main||!cur||cur.w+nd.w>MC_ROW){cur={it:[],w:0,main,big:false};rows.push(cur)}
-  cur.it.push({si,w:nd.w});cur.w+=nd.w;cur.big=cur.big||nd.big;if(main)cur=null});
- const cs={};rows.forEach(r=>{let left=24;r.it.forEach((x,k)=>{const c=k===r.it.length-1?left:Math.max(5,Math.round(24*x.w/r.w));cs[x.si]=c;left-=c})});
- return {cs,gr:rows.map(r=>r.main?'minmax(0,1.35fr)':r.big?'minmax(0,1.2fr)':'minmax(0,1fr)').join(' ')}}
+  if(main||!cur||cur.w+nd.w>cap){cur={it:[],w:0,main,big:false};rows.push(cur)}
+  cur.it.push({si,w:nd.w});cur.w+=nd.w;cur.big=cur.big||nd.big;if(main)cur=null});return rows}
+function mcLayout(b){const ix=b.segs.map((s,si)=>si).reverse(),n=b.segs.length,hasMain=n>1;
+ /* the fewest rows that hold the card: try 1, 2, 3… rows until packing at that row height needs no more rows than that */
+ let rows=null;for(let r=1;r<=n;r++){const t=mcPack(ix,b,mcCap(r-(hasMain?1:0),hasMain));if(t.length<=r){rows=t;break}}
+ rows=rows||mcPack(ix,b,99);
+ const cs={};rows.forEach(r=>{let left=24;r.it.forEach((x,k)=>{const c=k===r.it.length-1?left:Math.max(4,Math.round(24*x.w/r.w));cs[x.si]=c;left-=c})});
+ return {cs,gr:rows.map(r=>r.main?'minmax(0,1.35fr)':r.big?'minmax(0,1.15fr)':'minmax(0,1fr)').join(' ')}}
 function mcPoster(o,k,i){const bi=o.blocks.findIndex(b=>b.brand===k);if(bi<0)return '';const b=o.blocks[bi],t=mcTheme(o,b),nm=mcWho(o,b);
  const sub=k==='x'?`Week ${o.week}`:`${esc(o.ppv?o.title:srNm(k))} · Week ${o.week}`;
  const L=mcLayout(b);const rows=b.segs.map((s,si)=>mcRow(o,b,bi,si).replace('<div class="mcr',`<div style="--cs:${L.cs[si]}" class="mcr`)).reverse().join('');
