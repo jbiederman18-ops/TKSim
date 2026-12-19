@@ -47,9 +47,7 @@ const relRate=w=>sal(w)*REL_PAY;
 const relCost=w=>w&&w.own?Math.round(relRate(w)*relWks(w.con)):0;
 window.relRate=relRate;window.relCost=relCost;window.relWks=relWks;
 function dlLenHtml(w,s,left){const k0=DL.len||'std';
- const d={short:'Smaller bonus. They ask again soon, at whatever they\'re worth by then.',std:'The usual bonus.',long:'Bigger bonus. Their salary is locked in for longer.'};
- return `<div class="h small mt">Length</div>${Object.keys(CON_LENS).map(k=>{const n=conTerm(w,'p',left,k);
-  return `<button class="choice ${k0===k?'on':''}" aria-pressed="${k0===k}" onclick="dlSet('len','${k}')" style="${k0===k?'box-shadow:inset 0 0 0 2px var(--gold)':''}"><span class="key"><span>${k0===k?'✓':'📅'}</span></span><div><b>${n} ${left>0?'more ':''}weeks</b><div class="muted tiny">${d[k]}</div></div></button>`}).join('')}
+ return `<div class="h small mt">Length</div><div class="chips" style="flex-wrap:wrap">${Object.keys(CON_LENS).map(k=>`<button class="chip ${k0===k?'on':''}" aria-pressed="${k0===k}" onclick="dlSet('len','${k}')">${conTerm(w,'p',left,k)} wks</button>`).join('')}</div>
  <div class="muted tiny" style="margin-top:6px">Release them the day they sign and you'd pay out ${money(Math.round(s*REL_PAY*relWks(Math.max(0,left)+conTerm(w,'p',left,k0))))}.</div>`}
 /* the Release button: what it costs, what it frees up, then the decision */
 function releaseAsk(id){if(mpLocked())return;const w=S.w[id];if(!w||w.own!=='p')return;const c=relCost(w),bank=S.money.p||0,short=Math.max(0,c-bank),n=Math.max(0,w.con||0);
@@ -311,7 +309,7 @@ function negWhy(w){const l=[],m=Math.round(w.mor),mx=morAsk(w)-1,mw=typeof moodW
  return l}
 function negWhyHtml(w,refused){const r=negRoom(w),nd=negNeed(w,refused||[]);
  return `${negWhy(w).map(x=>`<div class="row sb" style="gap:8px;margin-top:4px"><span class="tiny">${x.i} ${esc(x.t)}</span><span class="tiny ${x.c==='bad'?'bad':x.c==='good'?'good':'muted'}" style="text-align:right">${esc(x.d)}</span></div>`).join('')}
- <div class="tiny" style="margin-top:6px">${refused&&refused.length?(nd>NG_MAXRAW-1?`Refusing ${refused.length>1?'those demands':'that demand'} costs more than the top offer covers — they'll only sign with it agreed.`:nd>.005?`With what you've refused, they'll want an offer at least <b>${negPct(nd)} over their ask</b> (bonus and salary together).`:nd<-.005?`Even with what you've refused, they'll take an offer up to <b>${negPct(nd)} under their ask</b>.`:`With what you've refused, they'll want their full ask.`):r>.005?`With every demand agreed, they'll take an offer up to <b>${negPct(r)} under their ask</b> (bonus and salary together).`:`They won't take less than their full ask.`}</div>`}
+ <div class="tiny" style="margin-top:6px">${refused&&refused.length?(nd>NG_MAXRAW-1?`Refusing ${refused.length>1?'those demands':'that demand'} costs more than the top offer covers — they'll only sign with it agreed.`:nd>.005?`With what you've refused, they'll want an offer at least <b>${negPct(nd)} over their ask</b> (bonus and salary together).`:nd<-.005?`Even with what you've refused, they'll take an offer up to <b>${negPct(nd)} under their ask</b>.`:`With what you've refused, they'll want their full ask.`):r>.005?'':`They won't take less than their full ask.`}</div>`}
 /* before talks: one line on how their mood is moving the price, when it is */
 function negMoodTip(w){if(!w||w.own!=='p')return '';const mx=morAsk(w)-1;if(Math.abs(mx)<.03)return '';const mw=typeof moodWord==='function'?moodWord(w.mor):['',''];
  return mx>0?` ${mw[0]} ${mw[1]} (morale ${Math.round(w.mor)}): asking ${negPct(mx)} more than if they were happy${w.con>1?' — lift their mood before talks to bring it down':''}.`:` ${mw[0]} ${mw[1]} here: asking ${negPct(mx)} less.`}
