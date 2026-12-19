@@ -1,10 +1,9 @@
 /* Tony Khan Simulator — Home for a brand-new GM (v857; the Road to the Rumble, v862).
    A new career's Home grows with the GM instead of opening with everything at once.
-   • Week 1, before the first show airs: "Your first night" — the show, the line at the door, a checklist (answer the door,
-     crown a champion, fill the card, go live). Nothing else.
-   • Weeks 2 to the Rumble: the same card becomes "Road to the Rumble", a checklist for each week (RTR), headed by the
-     Home card that's new that week. Every line is a booking choice, so it can always be ticked. The week after the
-     Rumble it signs off.
+   • Week 1, before the first show airs: "Your first night" — the show, the line at the door, a checklist (crown a champion,
+     fill the card, go live). The office door prompts for itself, so it has no line. Nothing else.
+   • Weeks 2 to the Rumble: the same card becomes "Road to the Rumble", a checklist for each week (RTR).
+     Every line is a booking choice, so it can always be ticked. The week after the Rumble it signs off.
    • The other Home cards turn up one step at a time (HOME_AT), with a "New" tag that week: the brand war (or league
      standings) and Backstage this week once a show has aired, Road to the Rumble and the calendar for the go-home show,
      free agents and the Dirtsheet after the Rumble, then trades, scouting, ROH and teams, then the History book.
@@ -13,7 +12,7 @@
    Loaded after homeco.js. */
 'use strict';
 /* the week each Home card first shows in a new career */
-const HOME_AT={war:2,cal:3,fa:5,wire:5,scout:6,teams:6,trades:6,hist:7};
+const HOME_AT={war:2,wk:2,cal:3,fa:5,wire:5,scout:6,teams:6,trades:6,hist:7};
 function homeEarly(){if(typeof S==='undefined'||!S||S.phase!=='season'||(S.season||1)>1)return false;
  if(S.camp&&S.camp.st==='on')return false;if(S.chal)return false;return true}
 function homeHas(k){return !homeEarly()||S.week>=(HOME_AT[k]||1)}
@@ -37,9 +36,7 @@ function myHeat_(){const o=[];for(const k in (S.heat||{})){const [a,b]=k.split('
 const meet_=(a,b)=>matches_().some(m=>typeof inMatch==='function'&&inMatch(m,a,b))||promos_().some(p=>p.b&&(p.a===a&&p.b===b||p.a===b&&p.b===a));
 const BLOW_=()=>typeof FEUD_PAY==='number'?FEUD_PAY:45;   /* a Full-blown feud: the heat a clean finish settles */
 
-/* the lines everyone's week shares: the door first, booking and going live last */
-function doorLine(){let n=0;try{n=typeof inboxList==='function'?inboxList().length:0}catch(e){}
- return {ok:!n,t:'Answer your office door',s:n?`${n===1?'One person is':n+' people are'} waiting. Every answer moves somebody's morale.`:'Everyone has an answer.',on:n?'openInbox()':''}}
+/* the line every week ends on: booking and going live */
 function cardFull(){const c=card_();return !!c.length&&c.every(sl=>sl&&(sl.k==='chal'||sl.opt||(typeof slotFull==='function'&&slotFull(sl))))}
 function liveLine(lead,tip){const on=typeof ON==='function'&&ON(),locked=on&&!!((S.online||{}).booked||{}).p;
  const c=card_().filter(sl=>sl&&sl.k!=='chal'&&!sl.opt),left=c.filter(sl=>!(typeof slotFull==='function'&&slotFull(sl))).length;
@@ -52,7 +49,7 @@ function fnSteps(){const vac=tid=>!!tid&&S.titles[tid]&&!S.titles[tid].holders.l
  const crowned=card_().some(sl=>sl&&sl.k==='match'&&sl.d&&vac(sl.d.title));
  const full=cardFull();
  const nx=typeof crownNext==='function'?crownNext():null;const md=S.mand&&S.mand.p;const net=md&&!md.done&&md.k==='newchamp';
- return [doorLine(),
+ return [
   {ok:crowned,t:'Crown your first champion',s:`Put a vacant title on a match. The winner is your champion${net?', and the network wants one by '+esc(md.ppv):''}.`,on:crowned?'':nx?`crownBook('${nx.id}')`:"go('book')"},
   {ok:full,t:'Fill the card',s:`${typeof cardMatches==='function'?cardMatches(false):3} matches and the promos. Face against heel, and a match for every crowd.`,on:full?'':"go('book')"},
   liveLine(false,'Beat 3½★ in a segment and its crowd grows.')]}
@@ -73,22 +70,19 @@ function lnBlow(){const B=BLOW_(),hot=myHeat_(),ready=hot.filter(x=>x.h>=B);
 function lnCrown(){const v=typeof inaugList==='function'?inaugList().filter(t=>typeof crownCan!=='function'||crownCan(t)):[];if(!v.length)return null;
  const m=matches_().find(m=>m.title&&v.some(t=>t.id===m.title));const nx=typeof crownNext==='function'?crownNext():null;
  return {ok:!!m,t:'Crown a vacant belt',s:m?`The ${esc(S.titles[m.title].n)} title is on the line.`:`${v.length} of your belts still ${v.length>1?'have':'has'} no champion. A PPV is the place to crown one.`,on:m?'':nx?`crownBook('${nx.id}')`:"go('book')"}}
-/* what's new on Home each week, at the head of that week's list */
-const RTR_NEW={2:()=>typeof ON==='function'&&ON()&&typeof nSeats==='function'&&nSeats()>2?['League standings','see where night one left everyone']:['Brand war','see how night one went'],
- 3:()=>['Road to the Rumble','good TV and announced matches build hype, and hype sells the PPV']};
 function rtrLines(){const w=S.week,rr=RTR_END();
- if(w===rr)return [doorLine(),lnBlow(),lnCrown(),liveLine(true,'PPVs swing far more fans than TV.')];
- if(w===rr-1)return [doorLine(),lnHot(),lnSign(),liveLine(true,'The last show before a PPV adds the most hype.')];
- return [doorLine(),lnFeud(),liveLine(true)]}
+ if(w===rr)return [lnBlow(),lnCrown(),liveLine(true,'PPVs swing far more fans than TV.')];
+ if(w===rr-1)return [lnHot(),lnSign(),liveLine(true,'The last show before a PPV adds the most hype.')];
+ return [lnFeud(),liveLine(true)]}
 
 const row=(x,i,nxt)=>`<${x.on?'button':'div'} class="fnrow${x.ok?' done':''}${i===nxt?' next':''}"${x.on?` onclick="${x.on}"`:''}><span class="fnn">${x.ok?'✓':i+1}</span><span class="fnt"><b>${x.t}</b><span>${x.s}</span></span>${x.on?'<span class="fnc">›</span>':''}</${x.on?'button':'div'}>`;
 const list=st=>{st=st.filter(Boolean);const nxt=st.findIndex(x=>!x.ok);return `<div class="fnl">${st.map((x,i)=>row(x,i,nxt)).join('')}</div>`};
 const vs=()=>typeof ON==='function'&&ON()?'the other GMs':esc(S.rival||'the rival');
 window.firstNightCard=function(){if(!homeEarly())return '';const w=S.week,rr=RTR_END();
  if(w===1)return `<div class="card fnight fn1"><div class="h small" style="margin:0">Your first night</div><div class="muted tiny" style="margin:2px 0 0">Win more fans than ${vs()} this week</div>${list(fnSteps())}</div>`;
- if(w<=rr){const n=RTR_NEW[w]&&RTR_NEW[w]();const ppv=esc((typeof PPVS!=='undefined'&&PPVS[rr])||'the Rumble');
+ if(w<=rr){const ppv=esc((typeof PPVS!=='undefined'&&PPVS[rr])||'the Rumble');
   return `<div class="card fnight"><div class="h small" style="margin:0">${w===rr?`${ppv} night`:`Road to ${ppv}`}</div><div class="muted tiny" style="margin:2px 0 0">${w===rr?'Your first PPV':`${rr-w} week${rr-w>1?'s':''} to ${ppv}`}</div>
-  ${n?`<div class="fnnew"><span class="hnew">New</span> <b>${n[0]}</b> on Home: ${n[1]}.</div>`:''}${list(rtrLines())}</div>`}
+  ${list(rtrLines())}</div>`}
  if(w===rr+1){const ppv=esc((typeof PPVS!=='undefined'&&PPVS[rr])||'the Rumble');
-  return `<div class="card fnight"><div class="h small" style="margin:0">You made it through ${ppv}</div><div class="fnnew">From here, <b>Backstage this week</b> lists what needs you before each show. New on Home: <b>free agents</b> and <b>the Dirtsheet</b>.</div></div>`}
+  return `<div class="card fnight"><div class="h small" style="margin:0">You made it through ${ppv}</div><div class="fnnew">From here, <b>Backstage this week</b> lists what needs you before each show.</div></div>`}
  return ''};
