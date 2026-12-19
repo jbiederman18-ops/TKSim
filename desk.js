@@ -346,8 +346,13 @@ const css4=`@media ${MQ}{
  ${RV} .mcrows{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);direction:rtl}
  ${RV} .mcrows>*{direction:ltr}
  ${RV} .mcr.me{grid-column:1/-1}
+ /* three or four wrestlers a side: the banner takes a whole row and its mini cards stand in one line, as tall as a tag team's;
+    an odd banner out takes a whole row too (matchcard.js mcWide) */
+ ${RV} .mcr.two,${RV} .mcr.wd{grid-column:1/-1}
+ ${RV} .mcsd.tag.g2{flex-wrap:nowrap}
+ ${RV} .mcsd.tag{width:fit-content;max-width:100%}${RV} .mcsd.tag.r{margin-left:auto}
+ ${RV} .mcsd.tag>.mcmi{flex:0 1 auto;width:var(--fw);height:100%}
  ${RV} .mcrows:has(>.mcr.me:first-child){grid-template-rows:minmax(0,1.35fr)}
- ${RV} .mcrows:has(>.mcr:last-child:nth-child(even))>.mcr.me+.mcr{grid-column:1/-1}
  ${RV} .mcr:not(.me){box-shadow:inset 1px 0 0 color-mix(in srgb,var(--mc-rule) 30%,transparent)}
  ${RV} .mcr{display:flex;flex-direction:column;min-height:0}
  ${RV} .mcfr{flex:1;height:auto;min-height:0;container-type:size;--fw:min(calc(100cqh * .82),34cqw)}

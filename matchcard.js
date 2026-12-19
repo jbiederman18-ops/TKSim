@@ -105,9 +105,14 @@ function mcRowT(o,b,bi,si,s,n,main,T){const it={s,b,bi,si},sd=T.sides;
  return `<div class="mcr${main?' me':''}${sd.some(x=>x.ids.length>2)?' two':''}" id="srw-${bi}-${si}" data-k="${bi}-${si}"><div class="mcbk"><span class="mcno" aria-hidden="true">${String(si+1).padStart(2,'0')}</span><b>${main?'Main event':'Segment '+(si+1)}</b>${main?SR_DRUM:''}</div>
  <div class="mcfr${sd.length>1?'':' solo'}">${face}</div>${mcRest(T.ex,s)}${mcFans(o,it)}${mcNote(s)}</div>`}
 /* one poster: the show's name, its banners top (main event) to bottom (opener), the night's fans */
+/* on a computer the banners sit two to a row (desk.js): the main event and a banner of three or four a side take a whole row,
+   and in each run of banners between those, an odd one out takes a whole row too (the first of the run), so no gap is left */
+function mcWide(rows){const full=r=>/^<div class="mcr( me| two|[^"]* two)/.test(r);let run=[];const out=rows.slice();
+ const end=()=>{if(run.length%2)out[run[0]]=out[run[0]].replace('<div class="mcr','<div class="mcr wd');run=[]};
+ rows.forEach((r,i)=>{if(full(r))end();else run.push(i)});end();return out}
 function mcPoster(o,k,i){const bi=o.blocks.findIndex(b=>b.brand===k);if(bi<0)return '';const b=o.blocks[bi],t=mcTheme(o,b),nm=mcWho(o,b);
  const sub=k==='x'?`Week ${o.week}`:`${esc(o.ppv?o.title:srNm(k))} · Week ${o.week}`;
- const rows=b.segs.map((s,si)=>mcRow(o,b,bi,si)).reverse().join('');
+ const rows=mcWide(b.segs.map((s,si)=>mcRow(o,b,bi,si)).reverse()).join('');
  return `<div class="mcp${i?'':' on'}" data-k="${k}" style="${mcVars(t)}"><div class="mch" data-nm="${esc(mcShow(o,b))}"><div class="mclogo" style="--n:${Math.max(6,nm.length)}">${esc(nm)}</div><div class="mcsub">${sub}</div></div>
  <div class="mcrows">${rows||'<div class="muted center">Nothing aired.</div>'}</div>
  ${k==='x'?'':`<div class="mcft" id="srs-${k}"><span class="mcfl">Fans tonight</span><b>+0</b><em class="mcto"></em></div>`}</div>`}
