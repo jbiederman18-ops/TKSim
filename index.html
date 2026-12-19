@@ -40,7 +40,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v878';
+const APP_VERSION='v879';
 /* v113: a rolling year — a PPV every 4 weeks. All In is the midyear supershow; the season (awards, offseason, fan-war
    winner) ends after the last PPV, then the calendar rolls into a new year.
    v168: the WWE update — the year alternates the biggest AEW and WWE PPVs, from the Royal Rumble to Survivor Series. */
@@ -1854,12 +1854,14 @@ const uAdd=(u,d)=>uTop(uTopInv(u)+d);
 const uStars=raw=>Math.round(uRaw(raw)*4)/4;
 /* v121: prestige gains taper off near the top (a title at 95 barely moves; one at 60 moves freely), so every belt doesn't pin at 100 */
 function prestUp(t,g){if(g>0)g*=clamp((105-t.prestige)/40,.1,1);t.prestige=clamp(t.prestige+g,10,100);return g}
-/* a belt's prestige scales what it does: the champion's popularity jump, each defense, and the casual fans a title match draws (fanbase.js) — about 1 at 75 */
-function presF(t){return t?clamp((t.prestige||0)/75,.4,1.35):1}
-const PRES_T=[[90,'Legendary'],[75,'Prestigious'],[55,'Respected'],[35,'Modest'],[0,'Tarnished']];
+/* a belt's prestige scales what it does: the champion's popularity jump, each defense, and the casual fans a title match draws (fanbase.js).
+   1 at PRES_MID, where a held belt sits on average in play (balance-sim: mean ~83, middle 80% 65–97), so on average it pays what a title always did */
+const PRES_MID=84;
+function presF(t){return t?clamp((t.prestige||0)/PRES_MID,.4,1.2):1}
+const PRES_T=[[92,'Legendary'],[78,'Prestigious'],[60,'Respected'],[40,'Modest'],[0,'Tarnished']];
 function presTier(t){const p=t?t.prestige||0:0;return PRES_T.find(x=>p>=x[0])[1]}
 /* what the belt's standing does, in words: for the Title tab, the title rows and the results */
-function presWhy(t){const p=t?t.prestige||0:0;return p>=90?'Lifts the match a lot, makes its winner a big star and pulls in the casual fans.':p>=75?'Lifts the match, makes its winner a star and draws casual fans.':p>=55?'Gives the match, the winner and the crowd a fair lift.':p>=35?'Adds little to the match, the winner or the crowd until it\'s rebuilt.':'Barely matters to anyone until it\'s rebuilt.'}
+function presWhy(t){const p=t?t.prestige||0:0;return p>=92?'Lifts the match a lot, makes its winner a big star and pulls in the casual fans.':p>=78?'Lifts the match, makes its winner a star and draws casual fans.':p>=60?'Gives the match, the winner and the crowd a fair lift.':p>=40?'Adds little to the match, the winner or the crowd until it\'s rebuilt.':'Barely matters to anyone until it\'s rebuilt.'}
 function ovfOf(u){return clamp((u||0)-5,0,OVF_MAX)}
 function ovfWord(o,kind){return o>=1.5?'All-time classic':o>=.75?'Instant classic':`${kind==='promo'?'Promo':'Match'} of the Night material`}
 /* v105: the fan bonus is small and capped per show — the show rating already counts those stars */
@@ -2024,7 +2026,7 @@ function applyMatch(m,res,ctx,notes){
    const pf=presF(t),tier=presTier(t);const gain=(ina?7:potato?2:4+Math.min(3,prevDef))*pf;if(potato){t.prestige=clamp(t.prestige-8,10,100)}
    t.holders=win.slice();t.since=S.week;t.won=AW();t.def=0;win.forEach(id=>{const w=S.w[id];w.pop=clamp(w.pop+gain,1,100);w.mor=clamp(w.mor+8,0,100)});
    const n=ina?`👑 INAUGURAL ${t.n.toUpperCase()} CHAMPION${win.length>1?'S':''}: ${sideName(win)} make${win.length>1?'':'s'} history!`:`🏆 NEW ${t.n.toUpperCase()} CHAMPION${win.length>1?'S':''}: ${sideName(win)}${prevDef>=3?` — ending a ${prevDef}-defense reign`:''}!`;notes.push(n);news(n);
-   if(!potato)notes.push(pf>=1?`✨ The ${t.n} is a ${tier.toLowerCase()} belt — winning it makes ${sideName(win)} ${pf>=1.2?'a much bigger star':'a bigger star'}, and casual fans tune in to see the new champ.`:pf<.75?`The ${t.n} title doesn't carry much weight right now, so winning it does little for ${sideName(win)}. Defend it in good matches to build it back up.`:`The ${t.n} title gives ${sideName(win)} a solid boost.`);
+   if(!potato)notes.push(tier==='Legendary'||tier==='Prestigious'?`✨ The ${t.n} is a ${tier.toLowerCase()} belt — winning it makes ${sideName(win)} ${tier==='Legendary'?'a much bigger star':'a real star'}, and casual fans tune in to see the new champ.`:tier==='Modest'||tier==='Tarnished'?`The ${t.n} title doesn't carry much weight right now, so winning it does little for ${sideName(win)}. Defend it in good matches to build it back up.`:`The ${t.n} title gives ${sideName(win)} a solid boost.`);
    if(typeof tpSync==='function')try{tpSync(notes)}catch(e){console.warn(e)}
    if(potato)notes.push(`🥔 Hot potato: the ${t.n} title changed hands again after only ${reign} week${reign===1?'':'s'}. Fans are starting to think it doesn't mean much (−8 prestige).`)}
   else{t.def=(t.def||0)+1;if(res.stars>=3+MB_SHIFT)prestUp(t,1);const pf=presF(t);win.forEach(id=>{const w=S.w[id];w.pop=clamp(w.pop+.5*pf,1,100)});

@@ -606,9 +606,10 @@ function fbCalc(b,segs,show,o){o=o||{};const f=fbSync(b);const X0=S.fbx[b],H=S.f
  /* casuals: tune out unless star power, titles, spectacle and a good show hook them */
  const ids=[...new Set(segs.flatMap(s=>s.ids))];const pops=ids.map(id=>S.w[id]?S.w[id].pop:0).sort((a,b)=>b-a).slice(0,4);const tp=pops.length?(pops.reduce((a,x)=>a+x,0)+FB_TP0*(4-pops.length))/4:0;
  const draws=0;
- /* title matches hook casuals (the two biggest belts count), scaled by each belt's prestige, and so does a new champion */
- const tpfOf=s=>s.tpf==null?1:s.tpf,tSegs=segs.filter(s=>s.title),tTop=tSegs.map(tpfOf).sort((x,y)=>y-x).slice(0,2),tAll=tSegs.reduce((a,s)=>a+tpfOf(s),0),ncF=o.newch?(o.newch===true?1:+o.newch):0;
- const tl=tTop.reduce((a,x)=>a+.6*x,0)+.6*ncF;const spec=Math.min(FB_SPECCAP,segs.filter(s=>s.k==='match'&&(s.stip!=='std'||FB_MULTI[s.type])).length*FB_SPEC);
+ /* title matches hook casuals: up to two count, scaled by the average prestige of all of tonight's title matches (an average,
+    not the two biggest, so a card with many title matches isn't judged by its best belts); a new champion too, by that belt's prestige */
+ const tpfOf=s=>s.tpf==null?1:s.tpf,tSegs=segs.filter(s=>s.title),tAll=tSegs.reduce((a,s)=>a+tpfOf(s),0),tK=tSegs.length?Math.min(2,tSegs.length)/tSegs.length:0,ncF=o.newch?(o.newch===true?1:+o.newch):0;
+ const tl=.6*tAll*tK+.6*ncF;const spec=Math.min(FB_SPECCAP,segs.filter(s=>s.k==='match'&&(s.stip!=='std'||FB_MULTI[s.type])).length*FB_SPEC);
  let cs=0,cw=0;segs.forEach((s,i)=>{const w=s.me?1.6:1;cs+=s.st*w;cw+=w});const cav=cw?cs/cw:0;
  const hs=segs.filter(s=>s.k==='match').map(s=>s.h||0).sort((x,y)=>y-x);let story=0;hs.slice(0,FB_STORYW.length).forEach((h,i)=>story+=Math.max(0,h-FB_STORY0)/FB_STORYH*FB_STORYW[i]);
  story=Math.min(FB_STORYCAP,story)*(show&&show.ppv?1.5:1);res.story=story;
@@ -617,7 +618,7 @@ function fbCalc(b,segs,show,o){o=o||{};const f=fbSync(b);const X0=S.fbx[b],H=S.f
  /* v462: the same casual hooks, segment by segment (the tune-out drift and a new champion's bump belong to the whole night) */
  if(segs.length){const k=up>0?ppvK:1,cs2=(sg,v,w)=>sc(sg,'cas',v,w);
   ids.map(id=>({id,p:S.w[id]?S.w[id].pop:0})).sort((a,b)=>b.p-a.p).slice(0,4).forEach(x=>{const sg=segs.find(s=>s.ids.includes(x.id));if(sg)cs2(sg,(x.p-FB_TP0)*FB_TPK/4*k)});
-  const tTl=tTop.reduce((a,x)=>a+x,0);segs.forEach(s=>{if(s.title)cs2(s,.6*tpfOf(s)*(tAll?tTl/tAll:1)*k)});
+  segs.forEach(s=>{if(s.title)cs2(s,.6*tpfOf(s)*tK*k)});
   const spN=segs.filter(s=>s.k==='match'&&(s.stip!=='std'||FB_MULTI[s.type])).length;segs.forEach(s=>{if(s.k==='match'&&(s.stip!=='std'||FB_MULTI[s.type]))cs2(s,FB_SPEC*Math.min(1,FB_SPECCAP/(spN*FB_SPEC))*k)});
   segs.forEach(s=>{cs2(s,(s.st-X.cas)*(s.me?1.6:1)/cw*FB_CAVK*k)});
   if(pdc)segs.forEach(s=>cs2(s,pdc/segs.length*k));/* the production is in every entrance */
