@@ -191,8 +191,8 @@ function attnItems(){if(!S||S.phase!=='season')return [];
  if(ch&&ch.w===AW()&&!ch.hit&&S.w[ch.id]&&S.w[ch.id].own==='p'&&!S.w[ch.id].inj){const w=S.w[ch.id];const on=onCardW(w.id);
   add({id:'chant',g:A_CH,i:'📣',h:`The crowd is chanting for ${w.name}`,d:`Put them anywhere on the card for a pop: +${CHANT_ST>=.5?'½':'¼'}★, popularity and fans.`,s:on?['ok','On the card']:['w','Not on the card'],a:on?null:bookBtn(w.id,'Book them'),who:[w.id],where:'📣 The fans',
    say:[['Fan forums',fill(pickS(SAY.chant,'chant'),{n:ch.t})]],chip:i=>segs(w.id).some(x=>x.i===i)?['ok','The crowd gets its wish']:null})}
- {const a=typeof rivalAd==='function'?rivalAd():null;if(a){const P=cardProj();const mine2=P.me?P.me.mid:null;const theirs=(a.lo+a.hi)/2;
-  add({id:'rival',g:A_CH,i:'📻',h:`Beat ${sh.theirs||'the rival'}'s main event for +3K fans`,d:`${vsLine(a.m)} · ${tellWord(theirs)}`,s:mine2==null?['n','Book your main event to compare']:tellStar(mine2)>=tellStar(theirs)?['ok',`Yours: ${tellWord(mine2)}`]:['w',`Yours: ${tellWord(mine2)}`],a:null,where:'📻 Across the dial',
+ {const a=typeof rivalAd==='function'?rivalAd():null;if(a){const P=cardProj();
+  add({id:'rival',g:A_CH,i:'📻',h:`Beat ${sh.theirs||'the rival'}'s main event for +3K fans`,d:vsLine(a.m),s:rivalCmp(P.me,a),a:null,where:'📻 Across the dial',
    say:[['The dirt sheets',`${sh.theirs||'The other show'} goes big this week: ${vsLine(a.m)}.`]]})}}
  /* Money in the Bank */
  if(S.mitb)Object.keys(S.mitb).forEach(id=>{const w=S.w[id];if(!w||w.own!=='p'||w.inj)return;const x=S.mitb[id];const left=SEASON-(AW()-x.aw);

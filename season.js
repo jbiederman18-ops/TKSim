@@ -289,20 +289,20 @@ function weekGoalsCard(){if(S.phase!=='season')return '';if(!S.goal||!S.goal.p||
  Reads the card as it's booked right now and says whether the weekly goal and the network mandate are on track.
  Matches use their projected range, promos a guess from mic skill, the show the same weighting the ratings use. */
 function cardProj(){const sh=curShow();const c=(S.card&&S.card.p)||[];const ctx={ppv:sh.ppv,allin:sh.ppv&&SUPER(S.week),preview:true};
- const P={sh,booked:0,me:null,women:0,title:0,tag:0,stip:0,pr:null,nm:0,loMid:5,loHi:5,rk:0,newch:false,tagdef:false,deb:false,show:null,fs:[]};
+ const P={sh,booked:0,me:null,women:0,title:0,tag:0,stip:0,pr:null,nm:0,loMid:5,loLo:5,loHi:5,rk:0,newch:false,tagdef:false,deb:false,show:null,fs:[]};
  const ch=S.chant&&S.chant.p&&S.chant.p.w===AW()?S.chant.p.id:null;let chUsed=false;const stUsed=new Set();
  const meSlot=c.map((sl,i)=>sl.k==='match'?i:-1).filter(i=>i>=0).pop();
- const mids=[],his=[];
+ const mids=[],half=[];
  c.forEach((sl,si)=>{if(!sl.d||fixedK(sl))return;
   if(sl.k==='match'){const m=sl.d;if(!validMatch(m))return;const ids=m.sides.flat();const ws=ids.map(id=>S.w[id]);if(ws.some(w=>w.inj))return;
    const r=rateMatch(m,ctx);const dws=typeof debutWsOf==='function'?debutWsOf(m).filter(Boolean):ws;let bump=Math.min(1,dws.filter(w=>w.deb).reduce((a,w)=>a+debutStars(w,sh.ppv),0));if(ch&&!chUsed&&ids.includes(ch)){bump+=CHANT_ST;chUsed=true}
    /* v350: a chair stashed under the ring comes out in that wrestler's next match (+¼★ live, see stashHit) — count it here too */
    {const sid=ids.find(id=>S.stash&&S.stash[id]!=null&&S.stash[id]<AW()&&AW()-S.stash[id]<=10&&!stUsed.has(id));if(sid){bump+=.25;stUsed.add(sid)}}
-   const mid=clamp((r.lo+r.hi)/2+bump,.25,5),hi=clamp(r.hi+bump,.25,5);P.booked++;if(typeof fbSeg==='function')P.fs.push(fbSeg(m,mid,si===meSlot));P.nm++;mids.push(mid);his.push(hi);
+   const mid=clamp((r.lo+r.hi)/2+bump,.25,5),hi=clamp(r.hi+bump,.25,5),lo=clamp(r.lo+bump,.25,5);P.booked++;if(typeof fbSeg==='function')P.fs.push(fbSeg(m,mid,si===meSlot));P.nm++;mids.push(mid);half.push((hi-lo)/2);
    if(ws.some(w=>w.g==='F'))P.women++;if(m.title)P.title++;if(m.type==='tag'||m.type==='trios'||m.type==='tag8'||m.sides[0].length>1)P.tag++;if(stipKey(m)!=='std')P.stip++;
-   P.loMid=Math.min(P.loMid,mid);P.loHi=Math.min(P.loHi,hi);if(si===meSlot)P.me={mid,hi,lo:clamp(r.lo+bump,.25,5)};
+   P.loMid=Math.min(P.loMid,mid);P.loLo=Math.min(P.loLo,lo);P.loHi=Math.min(P.loHi,hi);if(si===meSlot)P.me={mid,hi,lo};
    if((m.sides[m.winner]||[]).some(id=>S.w[id]&&S.w[id].rookie&&S.w[id].own==='p'))P.rkw=true;
-   if(ws.some(w=>w.rookie&&w.own==='p'))P.rk=Math.max(P.rk,tellLv(mid,3.75)==='y'?2:tellLv(mid,3.75)==='m'?1:0.5);
+   if(ws.some(w=>w.rookie&&w.own==='p'))P.rk=Math.max(P.rk,{y:2,m:1,n:.5}[rangeLv({lo,hi},3.75)]);
    if(dws.some(w=>w.deb&&w.own==='p'))P.deb=true;
    const t=m.title&&S.titles[m.title];const win=(m.sides[m.winner]||[]).slice().sort().join('|');const f=finOf(m);
    if(t&&t.holders.length&&win){const held=t.holders.slice().sort().join('|');const wo=S.w[(m.sides[m.winner]||[])[0]];
@@ -311,19 +311,23 @@ function cardProj(){const sh=curShow();const c=(S.card&&S.card.p)||[];const ctx=
    else if(t&&!t.holders.length&&win){const wo=S.w[(m.sides[m.winner]||[])[0]];if(wo&&wo.own==='p')P.newch=true}}
   else if(sl.k==='promo'){const p=sl.d;if(!S.w[p.a])return;let st=p.res?p.res.stars:promoEst(p);const ids=[p.a,p.b].filter(Boolean);
    st+=Math.min(1,ids.map(id=>S.w[id]).filter(w=>w&&w.deb).reduce((a,w)=>a+debutStars(w,sh.ppv),0));if(ch&&!chUsed&&ids.includes(ch)){st+=CHANT_ST;chUsed=true}
-   st=clamp(st,.5,5);P.booked++;if(typeof fbPromo==='function')P.fs.push(fbPromo(p,st));P.pr=Math.max(P.pr||0,st);mids.push(st);his.push(st);
+   st=clamp(st,.5,5);P.booked++;if(typeof fbPromo==='function')P.fs.push(fbPromo(p,st));P.pr=Math.max(P.pr||0,st);mids.push(st);half.push(PROMO_SW);
    if(ids.some(id=>S.w[id]&&S.w[id].deb&&S.w[id].own==='p'))P.deb=true}});
  if(mids.length){const wavg=v=>{let s=0,ws=0;v.forEach((x,i)=>{const w=i===v.length-1?1.6:1;s+=x*w;ws+=w});return s/ws};
   const pk=prodOf('p',sh);const pb=typeof prodB==='function'?prodB(pk,sh):(PROD[pk]&&PROD[pk].b||0);
-  P.show={mid:clamp(wavg(mids)+pb,0,5),hi:clamp(wavg(his)+pb,0,5)}}
+  const m=wavg(mids)+pb,ws=mids.length+.6;
+  /* every segment rolls its own luck, so the show's swing is much narrower than everything going wrong or right at once */
+  const sw=Math.sqrt(half.reduce((s,x,i)=>s+Math.pow(x*(i===half.length-1?1.6:1),2),0))/ws;
+  P.show={mid:clamp(m,0,5),lo:clamp(m-sw,0,5),hi:clamp(m+sw,0,5)}}
  return P}
 /* status: y = on track, m = could go either way, n = not yet, x = doesn't apply this week */
 const LV=(s,t)=>({s,t});
-/* v136: the verdict comes from the tell's whole star range, not the exact projection — so ✅/🤞/⏳ never says more than
- the 🔥 already does. A tell entirely past the bar is on track, one the bar falls inside could go either way. */
-function tellLv(x,th){const [lo,hi]=tellBand(x);return lo>=th?'y':hi>th?'m':'n'}
-function starLive(r,th,what){if(!r)return LV('n',`Book ${what} to see a projection`);const tx=`${what[0].toUpperCase()+what.slice(1)}: ${tellWord(r.mid)}`;
- const v=tellLv(r.mid,th);return LV(v,v==='m'?tx+' — it could go either way':tx)}
+/* the verdict comes from the range the booking can really land in: all of it at or past the bar is on track, part of it
+ could happen, none of it isn't there yet. The line says it in words, never in stars. */
+const PROMO_SW=0;/* a promo has no luck in it: promoEst is what airs */
+function rangeLv(r,th){return r.lo>=th?'y':r.hi>=th?'m':'n'}
+const rangeTx=(v,what)=>`${what[0].toUpperCase()+what.slice(1)} ${v==='y'?'looks strong enough':v==='m'?'could get there on a good night':"isn't strong enough yet"}`;
+function starLive(r,th,what){if(!r)return LV('n',`Book ${what} to see a projection`);const v=rangeLv(r,th);return LV(v,rangeTx(v,what))}
 function goalLive(k){const P=cardProj();if(!P.booked)return LV('n','Nothing booked yet');
  switch(k){
   case 'me4':return starLive(P.me,4.75,'your main event');
@@ -331,9 +335,9 @@ function goalLive(k){const P=cardProj();if(!P.booked)return LV('n','Nothing book
   case 'women':return P.women?LV('y',`${P.women} women's match${P.women>1?'es':''} booked`):LV('n',"No women's match booked");
   case 'tag':return P.tag?LV('y','Tag/trios match booked'):LV('n','No tag or trios match booked');
   case 'stip':return P.stip?LV('y','Stipulation match booked'):LV('n','No stipulation match booked');
-  case 'promo':{if(P.pr==null)return LV('n','No promo booked');const v=tellLv(P.pr,4.25);return LV(v,`Best promo: ${tellWord(P.pr,1)}${v==='m'?" — promos are live, so it's up to you":''}`)}
+  case 'promo':{if(P.pr==null)return LV('n','No promo booked');const v=rangeLv({lo:P.pr-PROMO_SW,hi:P.pr+PROMO_SW},4.25);return LV(v,rangeTx(v,'your best promo'))}
   case 'show':return starLive(P.show,4.25,'the show');
-  case 'floor':{if(!P.nm)return LV('n','No matches booked');const v=tellLv(P.loMid,3.25);return LV(v,`Weakest match: ${tellWord(P.loMid)}${v==='m'?' — could go either way':''}`)}
+  case 'floor':{if(!P.nm)return LV('n','No matches booked');const v=rangeLv({lo:P.loLo,hi:P.loHi},3.25);return LV(v,rangeTx(v,'your weakest match'))}
   case 'rookie':return P.rk>=2?LV('y','Your prospect looks ready to deliver'):P.rk>=1?LV('m','Your prospect is on the edge'):P.rk?LV('n',"Your prospect's match doesn't look ready"):LV('n','No prospect booked')}
  return LV('x','')}
 function mandLive(md){const P=cardProj();const sh=P.sh;if(!P.booked&&md.k!=='nosell'&&md.k!=='win2'&&md.k!=='grow')return LV('n','Nothing booked yet');
@@ -347,7 +351,7 @@ function mandLive(md){const P=cardProj();const sh=P.sh;if(!P.booked&&md.k!=='nos
   case 'rookie':return P.rkw?LV('y','Your prospect is booked to win'):LV('n',P.rk?'Your prospect is booked to lose':'No prospect booked');
   case 'nosell':return sellOf('p',sh).length?LV('n',"You've sold out this week — it'll count against you"):LV('y','No sell-outs — keep it that way');
   case 'grow':{const g=mandGrown('p',md),N=md.need||MAND_GROW;return g>=N?LV('y','Target reached — it pays out tonight'):LV(g>=N*.6?'m':'n',`${fmtFans(g)} of ${fmtFans(N)} gained so far — tonight's fans count`)}
-  case 'win2':return sh.ppv?LV('x','No ratings war on PPV weeks'):LV('m',`Streak ${md.st||0}/2${P.show?` · your show: ${tellWord(P.show.mid)}`:''} — it comes down to the rival`);
+  case 'win2':return sh.ppv?LV('x','No ratings war on PPV weeks'):LV('m',`Streak ${md.st||0}/2 — it comes down to the rival`);
   case 'arcpay':{const l=(S.arcs||[]).filter(a=>a.stage==='pay'&&S.w[a.a]&&S.w[a.a].own==='p'&&(typeof arcPayableNow!=='function'||arcPayableNow(a)));if(!(S.arcs||[]).length)return LV('n','No arc running — start one from a wrestler\'s profile');if(!l.length){const w=(S.arcs||[]).filter(a=>!a.done&&S.w[a.a]&&S.w[a.a].own==='p'&&typeof aPayWhen==='function').map(a=>arcPayWk(a)).sort((x,y)=>x-y)[0];return LV('m',w!=null?`No payoff can air tonight — the next opens week ${S.week+w-AW()}`:'An arc is still building')}
    const on=l.some(a=>(S.card.p||[]).some(sl=>sl&&sl.d&&(sl.k==='match'?sl.d.sides.flat().includes(a.a):sl.d.a===a.a||sl.d.b===a.a)));return on?LV('m','An arc payoff could be on the card — it has to fit the payoff'):LV('n','An arc is ready for its payoff')}
   case 'turn':return (S.arcs||[]).some(a=>['heelturn','faceturn'].includes(a.k)&&a.stage==='pay'&&(typeof arcPayableNow!=='function'||arcPayableNow(a)))?LV('m','A turn arc is ready for its payoff'):(S.card.p||[]).some(sl=>sl&&sl.k==='promo'&&sl.d&&sl.d.type==='turn')?LV('y','A Heel / Face Turn promo is booked'):LV('n','No turn booked (a turn arc, a turn promo or a run-in turn)');
@@ -360,9 +364,11 @@ function liveLine(l,pre){if(!l||l.s==='x'&&!l.t)return '';/* "Not yet · Nothing
 /* ===================== ADVERTISED MAIN EVENT & THE MAIN EVENT WAR ===================== */
 function rivalAd(){if(!ON()||!S.card||!S.card.ai||curShow().ppv)return null;/* booking at the same time: cards stay secret until the week airs */if(simOn())return null;if(ON()&&!(S.online.booked&&S.online.booked.ai))return null;
  const ms=S.card.ai.filter(sl=>sl.k==='match'&&sl.d&&validMatch(sl.d));const me=ms[ms.length-1];if(!me)return null;const r=rateMatch(me.d,{preview:true});return {m:me.d,lo:r.lo,hi:r.hi}}
+/* your main event against the advertised one, from both ranges */
+function rivalCmp(me,a){return !me?['n','Book your main event to compare']:me.lo>=a.hi?['ok','Yours looks stronger']:me.hi<=a.lo?['w','Theirs looks stronger']:(me.lo+me.hi)/2>=(a.lo+a.hi)/2?['ok','Close, yours has the edge']:['w','Close, theirs has the edge']}
 function rivalAdHtml(mode){const a=rivalAd();if(!a)return '';const nm=esc(curShow().theirs||'show');
- if(mode==='line')return `<div class="rivalad"><div class="lft">Rival ad · ${nm}</div><div class="lfc">${esc(vsLine(a.m))}</div><div class="lfs">${esc(a.m.title&&S.titles[a.m.title]?S.titles[a.m.title].n+' title':MT[a.m.type].n)} · ${esc(tellWord((a.lo+a.hi)/2))} · beat it for +3K fans</div></div>`;
- return `<div class="card dial"><div class="dk">Across the dial<b>${nm}</b></div><div class="dm"><div class="dv">${esc(vsLine(a.m))}</div><div class="tiny muted" style="margin-top:3px">${esc(a.m.title&&S.titles[a.m.title]?S.titles[a.m.title].n+' title':MT[a.m.type].n)} · ${esc(tellWord((a.lo+a.hi)/2))} · beat it for +3K fans</div></div></div>`}
+ if(mode==='line')return `<div class="rivalad"><div class="lft">Rival ad · ${nm}</div><div class="lfc">${esc(vsLine(a.m))}</div><div class="lfs">${esc(a.m.title&&S.titles[a.m.title]?S.titles[a.m.title].n+' title':MT[a.m.type].n)} · beat it for +3K fans</div></div>`;
+ return `<div class="card dial"><div class="dk">Across the dial<b>${nm}</b></div><div class="dm"><div class="dv">${esc(vsLine(a.m))}</div><div class="tiny muted" style="margin-top:3px">${esc(a.m.title&&S.titles[a.m.title]?S.titles[a.m.title].n+' title':MT[a.m.type].n)} · beat it for +3K fans</div></div></div>`}
 
 /* ===================== SUGGEST A CARD ===================== */
 /* the GM's assistant books the empty slots — keeps everything you've already booked, promised or entered in a tournament */

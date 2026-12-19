@@ -293,13 +293,12 @@ function buzz(){try{localStorage.setItem('tksim_tchint',hintN()+1)}catch(e){}try
 /* extras: stipulations, titles, the pin, promo segments */
 function extras(i,kind){const sl=card()[i];const m=cur(i);const out=[];const ppv=ppvNow();
  if(sl.k==='promo'){const A=W_(m.a),B=m.b&&W_(m.b);
-  /* the Promo type tab: every kind of promo, how many it takes and what it does — never which one suits these two (the player works that out) */
+  /* the Promo type tab: every kind of promo, how many it takes and what that kind of promo is good for in general (promofx.js) — never which one suits these two (the player works that out) */
   Object.entries(PT).forEach(([k,t])=>{if(t.opp&&!(typeof oppTypeOk==='function'&&oppTypeOk(k,m.a)))return;/* office-door promo types: only for whoever owes one this week (opps.js) */
    const noCh=t.champ&&A&&!isChamp(A.id);
    const cast=t.opp?'📺 This week only':t.b==='req'?'Two wrestlers':t.b==='no'?'One wrestler':'One or two';
-   const one=t.s||(t.d.match(/^.*?[.!?](?=\s|$)/)||[t.d])[0];/* the tile's one-line blurb (PT.s); the HOWTO has the rest */
-   const hy=k==='contract'&&typeof hypeSign==='function'?hypeSign('p'):null;const hyT=hy?hy.add?` 🎟️ +${hy.add} hype for ${hy.ppv}.`:` ${hy.ppv} already has ${hy.max} announced.`:'';
-   out.push({x:`p:${k}`,k:cast,n:t.n,d:noCh?`Only for a champion. ${one}`:one+hyT,dis:noCh,on:m.type===k,ow:t.opp?1:0})});
+   const one=t.s||(t.d.match(/^.*?[.!?](?=\s|$)/)||[t.d])[0];/* one-line blurb, shown only where the name and icons don't say it; the HOWTO has the rest */
+   out.push({x:`p:${k}`,k:cast,n:t.n,d:noCh?'Only for a champion':k==='openc'?'Random opponent':t.opp?one:'',c:noCh||typeof promoChips!=='function'?'':promoChips(k,m.b),dis:noCh,on:m.type===k,ow:t.opp?1:0})});
   return out.sort((a,b)=>(b.on-a.on)||(a.dis-b.dis)||(b.ow-a.ow))}
  if(!sl.d)return out;const d=sl.d;
  /* v323: titles have their own tab (kind 't'); the Stipulation tab is only stipulations */
@@ -442,7 +441,7 @@ function slotHtml(i){const c=card(),sl=c[i];if(xoV(sl))return xoHtml(i);let act=
    return `<div class="tcsg"><div class="tcside">${ps}${em}${pt}</div><button class="tcwin ${wn?'on':''}" ${can&&!wn?'':'disabled'} data-tccr="${i}:${j}" aria-pressed="${wn}" aria-label="${wn?esc(sideName(s))+(tr?' advances':' wins'):'Make '+esc(sideName(s))+' the winner'}"><b>👑</b>${wn?(tr?'Advances':'Wins'):'Win'}</button></div>`}).join(fld?'':'<div class="tcvs">vs</div>')
    +(TC.sh[i]?Array.from({length:Math.max(0,shapeDims(TC.sh[i])[0]-m.sides.length)},(x,q)=>`<div class="tcvs">vs</div><div class="tcside">${drop({t:'third'},m.sides.length+q===2?'Third':'Fourth')}</div>`).join(''):tg.find(t=>t.t==='third')?`<div class="tcvs">vs</div><div class="tcside">${drop({t:'third'},'Third')}</div>`:'');act=act0}
  const d=sl.d;let mods='';
- if(promo&&m.a&&PT[m.type]){mods=`<span class="tcm g">${esc(PT[m.type].n)}</span>`;const hy=m.type==='contract'&&m.b&&typeof hypeSign==='function'?hypeSign('p'):null;if(hy&&hy.add)mods+=`<span class="tcm g">🎟️ +${hy.add} hype · ${esc(hy.ppv)}</span>`}
+ if(promo&&m.a&&PT[m.type]){mods=`<span class="tcm g">${esc(PT[m.type].n)}</span>`;const hy=m.type==='contract'&&m.b&&!m.played&&typeof hypeSign==='function'?hypeSign('p',m.a,m.b):null;if(hy&&hy.add)mods+=`<span class="tcm g">🎟️ Hype for ${esc(hy.ppv)}</span>`}
  if(!promo&&d){const st=stipKey(d);const f=stipFits(STIPS[st],d);const tap=editOk(sl)&&!locked();const sq=d.type==='squash',oc=d.type==='open';
   const tag=(k,cls,txt)=>tap?`<button type="button" class="tcm ${cls}" data-tcm="${i}|${k}">${txt}</button>`:`<span class="tcm ${cls}">${txt}</span>`;
   const fk=typeof finOf==='function'?finOf(d):'clean';const rx=d.ri&&RUNIN[d.ri.k]&&d.ri.x&&W_(d.ri.x);
@@ -1050,6 +1049,7 @@ button.tcm{border:0;margin:0;cursor:pointer;color:inherit;touch-action:manipulat
 .tcgx.lo .tx{aspect-ratio:auto;min-height:92px}
 .tcgx.lo .tx .txd{margin-top:6px}
 .tcgx.tcpt{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.tcgx.tcpt .tx .txd{font-size:12px;line-height:1.3;margin-top:4px}
+.tcgx.tcpt .tx{min-height:78px}.txfx{display:flex;flex-direction:column;gap:7px;padding-top:6px}.txfx b{display:flex;align-items:center;gap:7px;font-size:13px;line-height:1;font-weight:600}.txfx svg{width:17px;height:17px;flex:none;fill:var(--gold)}.fxh span{display:flex;gap:1px}.txfx .fxh svg{fill:var(--ember)}.tx.on .txfx b{color:#1a1406}.tx.on .txfx b svg{fill:#1a1406}.tcgx.tcpt .txd:empty{display:none}
 .tcnote{grid-column:1/-1;font-size:12px;line-height:1.4}
 .tcnote .chip{margin:0}
 .tcgrid .tkc.pickd{outline:3px solid var(--gold);outline-offset:3px}
