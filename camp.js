@@ -1,7 +1,7 @@
 /* Tony Khan Simulator — Training camp: "The steamroller incident".
    A first-time player's sandbox. You're pulled out of the stands before a show by Corduroy Blouse, executive assistant to
    the late GM, known only as the boss (an unexpected steamroller incident), and run his promotion for four weeks: three TV shows and
-   the Royal Rumble. Then the board hires you, every handshake contract dies with the boss, and your career starts with a
+   the year's first PPV (a plain one, drawn like any year's: yearcal.js). Then the board hires you, every handshake contract dies with the boss, and your career starts with a
    real draft.
    • campStart()   — from the New game screen: a solo game on Easy, the draft auto-picked for both sides, the
                      network mandate set to "Build a full-blown feud" (the month's lesson), the opening cutscene.
@@ -11,7 +11,7 @@
      one-time tips when something first comes up (a promise, a brewing rivalry, tired wrestlers, the Titles screen).
      They play in the tutorial overlay (TUT track 'camp'); some stops are THE COACH's own (TUT_STEPS), the rest are
      Corduroy's (CAMP_S). The regular first-week tour is skipped in a camp game, and in the career game it starts.
-   • After every show, a report card: what you hit, what you missed and what each miss cost. After the Rumble, the
+   • After every show, a report card: what you hit, what you missed and what each miss cost. After the PPV, the
      graduation report, the board's offer and campCareer() — a Normal game that starts at the draft.
    State: S.camp {st:'on'|'done', log:{wk:{t:[[id,ok,detail]],r,g,ga,seen}}, br, bk, tips:{}} — in the save. Per device:
    localStorage tksim_camp {done, best}.
@@ -19,7 +19,8 @@
 'use strict';
 (function(){
 const CAMP_KEY='tksim_camp';
-const CAMP_N=typeof RR_WEEK==='number'?RR_WEEK:4;     /* the camp runs up to and including the Rumble */
+const CAMP_N=4;                                         /* the camp runs up to and including the year's first PPV (calFirst, yearcal.js) */
+const ppvN=()=>tvc(()=>PPVS[CAMP_N],'')||'the PPV';       /* its name */
 const BLOW=35;                                           /* heat a feud needs for a PPV blow-off (THE COACH's "35+") */
 const MIC_OK=70;                                         /* a promo needs a talker */
 const ASSIST={n:'Corduroy Blouse',r:'Executive Assistant',img:'corduroy.webp'};
@@ -62,7 +63,7 @@ const CAMP_T={
  crown:{i:'👑',t:'Crown a champion',why:'Belts start vacant. A champion gives the Casuals a title to care about, every defense builds the belt, and the Rumble winner\'s prize is a shot at your world champion.',
   live(){const v=tvc(()=>inaugList().map(t=>t.id),[]);if(!v.length)return {ok:null};const m=matches().find(m=>m.title&&v.includes(m.title));
    return m?{ok:true,d:`The ${esc(S.titles[m.title].n)} title is on the line`}:{ok:false,d:`${v.length} belt${v.length>1?'s':''} without a champion`,a:['Titles',go_('titles')]}}},
- world:{i:'🌍',t:'Crown a world champion',why:'The Royal Rumble winner earns a WrestleMania shot at your world champion. With the world title vacant, the winner has nobody to challenge.',
+ world:{i:'🌍',t:'Crown a world champion',why:'Your world champion is the prize every big story chases: the Royal Rumble winner earns a WrestleMania shot at them. With the world title vacant, nobody has anything to chase.',
   live(){const v=tvc(()=>inaugList().filter(t=>WORLD_T.M.concat(WORLD_T.F).includes(t.id)).map(t=>t.id),[]);
    const held=tvc(()=>WORLD_T.M.concat(WORLD_T.F).some(id=>S.titles[id]&&S.titles[id].holders.length&&Wr(S.titles[id].holders[0])&&Wr(S.titles[id].holders[0]).own==='p'),false);
    const m=matches().find(m=>m.title&&v.includes(m.title));if(m)return {ok:true,d:`The ${esc(S.titles[m.title].n)} title is on the line`};
@@ -96,9 +97,9 @@ const CAMP_T={
    const miss=d.filter(pr=>!matches().some(m=>inMatch(m,pr.a,pr.b)&&(!pr.title||m.title===pr.title)));return miss.length?{ok:false,d:`Not booked: ${miss.map(pr=>nm(pr.a)+' vs '+nm(pr.b)).join(', ')}`}:{ok:true,d:`${d.length} promised match${d.length>1?'es':''} booked`}}},
  brew:{i:'🌡️',t:`A rivalry reaches ${lvl(0)} heat (🔥 brewing)`,why:'A rivalry brewing is the first step toward a PPV payoff. Face vs heel, titles on the line and messy finishes build it fastest.',
   post(){const h=myHeat()[0];return h&&h.h>=lvl(0)?{ok:true,d:`${nm(h.a)} and ${nm(h.b)}: 🔥${Math.round(h.h)}`}:{ok:false,d:h?`Hottest is 🔥${Math.round(h.h)}`:'No rivalries yet'}}},
- sign:{i:'✍️',t:'Announce a Rumble match with a Contract Signing',why:`Every match you announce for the PPV adds ${tvc(()=>HYPE_ANN[0],3)} to ${tvc(()=>HYPE_ANN[2],12)} hype, more the hotter the feud (up to ${tvc(()=>HYPE_ANN[1],4)} matches), and hype sells seats and brings fans on the night.`,
+ sign:{i:'✍️',get t(){return `Announce a ${ppvN()} match with a Contract Signing`},why:`Every match you announce for the PPV adds ${tvc(()=>HYPE_ANN[0],3)} to ${tvc(()=>HYPE_ANN[2],12)} hype, more the hotter the feud (up to ${tvc(()=>HYPE_ANN[1],4)} matches), and hype sells seats and brings fans on the night.`,
   live(){const p=promos().find(p=>p.type==='contract'&&p.b);const pend=(S.promises||[]).filter(pr=>pr.kind==='contract'&&pr.week===CAMP_N);
-   return p?{ok:true,d:`${nm(p.a)} vs ${nm(p.b)} goes on the Rumble card`}:pend.length?{ok:true,d:`${pend.length} match${pend.length>1?'es':''} already signed`}:{ok:false,d:'Tap a promo slot and pick Contract Signing'}}},
+   return p?{ok:true,d:`${nm(p.a)} vs ${nm(p.b)} goes on the ${ppvN()} card`}:pend.length?{ok:true,d:`${pend.length} match${pend.length>1?'es':''} already signed`}:{ok:false,d:'Tap a promo slot and pick Contract Signing'}}},
  boil:{i:'💥',t:'Two rivals talk without touching',why:'Rivals who cut promos in two different weeks with no match between them for 4 weeks are boiling over: when they finally fight, the match gets +¼★ and 1.5× heat.',
   live(){const now=AW();const p=promos().find(p=>p.b&&((S.ph&&S.ph[key(p.a,p.b)])||[]).some(w=>w<now&&now-w<=4)&&!matches().some(m=>inMatch(m,p.a,p.b))&&!tvc(()=>feudPhysical(p.a,p.b,4),false));
    if(p)return {ok:true,d:`${nm(p.a)} and ${nm(p.b)}: their second promo, no match`};
@@ -106,16 +107,11 @@ const CAMP_T={
    return {ok:false,d:near?`${nm(near.a)} and ${nm(near.b)} wrestled in the last 4 weeks: pick a pair who haven't`:'A second promo for two rivals who had one before, with no match between them in the last 4 weeks'}}},
  gohome:{i:'🏠',t:`A strong go-home show (${fr(goHome())}★)`,why:`The last TV show before a PPV matters most: ${fr(goHome())}★ or better adds a big chunk of hype, and a flat one costs some.`,
   post(r){return {ok:r.rating>=goHome(),d:`${fr(Math.round(r.rating*4)/4)}★ show`}}},
- ready:{i:'🎯',t:`A feud ready for the Rumble (${BLOW}+ heat)`,why:`A PPV match pays off a feud at ${BLOW}+ heat with a clean finish: the biggest payoff in the game. Below that, the match rates on its Basics alone.`,
+ ready:{i:'🎯',get t(){return `A feud ready for ${ppvN()} (${BLOW}+ heat)`},why:`A PPV match pays off a feud at ${BLOW}+ heat with a clean finish: the biggest payoff in the game. Below that, the match rates on its Basics alone.`,
   post(){const h=myHeat()[0];return h&&h.h>=BLOW?{ok:true,d:`${nm(h.a)} and ${nm(h.b)}: 🔥${Math.round(h.h)}`}:{ok:false,d:h?`Hottest is 🔥${Math.round(h.h)}`:'No rivalries yet'}}},
- rumble:{i:'🏟️',t:'Fill the Royal Rumble',why:'The Rumble locks onto every card. A short field doesn\'t go on, and its entrants are the rivalries of the next month.',
-  live(){const m=card().map(sl=>sl&&sl.d).find(d=>d&&d.type==='rumble');if(!m)return {ok:null};const n=(m.sides||[]).filter(s=>s&&s[0]).length;const need=tvc(()=>spMin(m),6);
-   return n>=need?{ok:true,d:`${n} entrants`}:{ok:false,d:`${n} of at least ${need} entrants`}}},
- rwin:{i:'🏆',t:'Pick a Rumble winner across the line from your champion',why:'The winner earns a WrestleMania shot at your world champion of their division. A face winner against a heel champion (or the other way round) starts that match as a real fight.',
-  live(){const m=card().map(sl=>sl&&sl.d).find(d=>d&&d.type==='rumble');if(!m)return {ok:null};const w=Wr((m.sides[m.winner]||[])[0]);if(!w)return {ok:false,d:'No winner picked yet'};
-   const t=tvc(()=>worldFor(w.g,'p',false,w.id),null);const ch=t&&Wr(t.holders[0]);if(!ch)return {ok:false,d:`${esc(w.name)} wins, but your ${w.g==='F'?'women\'s ':''}world title is vacant: no WrestleMania match`};
-   return opp(w.id,ch.id)?{ok:true,d:`${esc(w.name)} (${w.al==='h'?'heel':'face'}) goes after ${esc(ch.name)} (${ch.al==='h'?'heel':'face'})`}:{ok:false,d:`${esc(w.name)} and champion ${esc(ch.name)} are both ${w.al==='h'?'heels':'faces'}`}}},
- blow:{i:'🧨',t:`Blow off a ${BLOW}+ heat feud with a clean finish`,why:'On a PPV, feud heat counts for far more, and a clean finish settles it for the biggest payoff. The Rumble builds rivalries but never settles one, so give your feud its own match.',
+ belt:{i:'🏆',t:'Put a title on the line',why:'A title match lifts the card and draws the Casuals, and a PPV is the biggest stage there is: a great defense builds the belt, and a new champion gets more popular.',
+  live(){const m=matches().find(m=>m.title&&S.titles[m.title]);return m?{ok:true,d:`The ${esc(S.titles[m.title].n)} title is on the line`}:{ok:false,d:'No title match booked yet',a:['Titles',go_('titles')]}}},
+ blow:{i:'🧨',t:`Blow off a ${BLOW}+ heat feud with a clean finish`,why:'On a PPV, feud heat counts for far more, and a clean finish settles it for the biggest payoff.',
   live(){const hot=myHeat().filter(x=>x.h>=BLOW);if(!hot.length)return {ok:false,d:'No feud is at '+BLOW+' heat yet'};
    const m=matches().find(m=>!sp(m)&&pairs(m).some(([a,b])=>heatOf(a,b)>=BLOW));if(!m)return {ok:false,d:`${nm(hot[0].a)} vs ${nm(hot[0].b)} (🔥${Math.round(hot[0].h)}) isn't booked`};
    const cl=(m.fin||'clean')==='clean';return cl?{ok:true,d:'Booked with a clean finish'}:{ok:false,d:'Booked, but with a screwy finish: it won\'t settle'}}},
@@ -133,7 +129,7 @@ const CAMP_WK={
  1:{n:'Learn the card',tasks:['door','world','fh','crowds','star','mic','bar']},
  2:{n:'Build stories',tasks:['door','crown','feud','f2f','norep','fresh','prom','brew']},
  3:{n:'The go-home show',tasks:['door','sign','boil','norep','fresh','prom','gohome','ready']},
- 4:{n:'The Royal Rumble',tasks:['door','rumble','rwin','blow','prom','prod','fresh','mand','night']}};
+ 4:{get n(){return ppvN()},tasks:['door','belt','blow','prom','prod','fresh','mand','night']}};
 window.CAMP_WK=CAMP_WK;
 
 function rowState(id,res){const T=CAMP_T[id];if(res&&res[id])return res[id];
@@ -165,12 +161,12 @@ const campEl=tgt('main .card.cmp');
 const CAMP_S={
  'a.w1':{who:A_,sel:campEl,t:'The Boss\'s clipboard',b:()=>`Okay. Breathe. The Boss's clipboard was doing most of the work anyway. I've always figured it was the real Booker and he was just the meat suit bringing his ideas into action. Anyway, it's yours now: <b>The Checklist</b>. Each line ticks itself the moment tonight's card handles it. Lines marked <b>⏳</b> are judged by how the show goes. Tap any line to see why it matters.<br><br>Week one is the basics: answer everyone at your office door, crown a world champion, give every crowd something and put your biggest star last.<br><br>Our head trainer is going to explain how we win. He's… he's great. You'll love him.`},
  'a.book1':{who:A_,t:'Where the show gets made',b:()=>`This is the <b>Book</b> screen. Tonight is ${tvc(()=>cardMatches(false),3)} matches and 2 promos, top to bottom in the order they air.<br><br>Fill the empty slots, watch the checklist tick, and when it's all green, hit <b>Go live</b>. The Coach will walk you through a match. I'll be right here. Holding the clipboard. Not panicking.`},
- 'a.goals':{who:A_,sel:tgt('main .card.bkgoals'),opt:true,t:'What the network wants',b:()=>{const md=S.mand&&S.mand.p;const M=md&&MANDS[md.k];return `The <b>Goals</b> panel. Up top is the <b>📺 network mandate</b>${M?`: <b>${esc(M.n)}</b>, due at the Royal Rumble`:''}. Deliver it and the network pays ${md?tvc(()=>money(md.cash),'cash'):'cash'} and ${md?fansTxt(md.fans)+' fans':'fans'}. Miss it and we lose ${fansTxt(tvc(()=>MAND_MISS,8000))} fans. The Boss taped it to his monitor.<br><br>The <b>weekly goal</b> is a bonus with no penalty. When the crowd chants for someone, put them anywhere on the card for a pop.`}},
- 'a.w2':{who:A_,sel:campEl,t:'Week two: stories',b:()=>`Good news: the network didn't notice anything. Bad news: a show with no stories is a show nobody comes back to.<br><br>Story is what lifts a match past ${fr(bar())}★, and most of story is <b>feud heat</b>, the 🔥 on a card. 🔥 is a rivalry brewing (${lvl(0)}), 🔥🔥 a full-blown feud (${lvl(1)}), 🔥🔥🔥 a blood feud (${lvl(2)}), once you give it a direction: what they're fighting over, and how it ends.<br><br>Pick the two or three rivalries you want to pay off at the Rumble and keep them going, in the ring one week and face to face on the mic the next. Promos cost no stamina, so the tired ones can still talk.<br><br>A tip for next week: start one pair who haven't wrestled on the mic tonight, and keep them out of the ring.`},
- 'a.w3':{who:A_,sel:tgt('main .card.hyps',campEl),t:'Week three: the go-home show',b:()=>`The Rumble is next week, and this is how many seats we sell: the <b>🎟️ hype meter</b>. Good shows push it up. Every match you <b>announce</b> for the Rumble adds ${tvc(()=>HYPE_ANN[0],3)} to ${tvc(()=>HYPE_ANN[2],12)}, more the hotter the feud, up to ${tvc(()=>HYPE_ANN[1],4)} matches: book a <b>Contract Signing</b> promo and that match is official.<br><br>Tonight is the <b>go-home show</b>. A ${fr(goHome())}★ night adds a big chunk of hype; a flat one costs us.<br><br>The Boss's favorite trick: two rivals who <b>talk without touching</b>. Promos in two different weeks and no match between them for 4 weeks, and when they finally fight they're <b>boiling over</b>: +¼★ and a lot more heat. Pick a pair who haven't wrestled yet.`},
- 'a.sign':{who:A_,t:'Making it official',b:()=>`To announce a Rumble match: tap a promo slot, pick <b>Contract Signing</b>, then your two rivals. When it airs, the match goes on the Rumble card by itself, and the fans start buying tickets for it.<br><br>Pick rivals you'll keep apart until the Rumble. Signings rarely end peacefully, which is the point.`},
- 'a.w4':{who:A_,sel:campEl,t:'Rumble night',b:()=>{const D=tvc(()=>SPK.rr,{size:10,each:3});return `This is it. The Boss would have loved this. Probably from the front row, in a very nice shirt.<br><br>The <b>Royal Rumble</b> is one match for everyone: ${D.size} wrestlers, men and women, at least ${D.each} of each. World champions sit it out, and so does anyone in a title match tonight. The winner gets +3 popularity and a WrestleMania shot at your world champion.<br><br>A Rumble builds rivalries but never settles one. Your big feud gets its own match tonight: ${BLOW}+ heat, a <b>clean</b> finish. Pay off every promise on the card, and spend on production. Tonight is what it's for.`}},
- 'a.rumble':{who:A_,sel:tgt(()=>[...document.querySelectorAll('main .slot, main .tcs')].find(e=>/Rumble/i.test(e.textContent)),campEl),t:'Picking the field',b:()=>`Open the Rumble and use its <b>Entrants</b> tab: tap a wrestler to put them in, tap again to take them out. Once the field is full it moves to <b>Winner</b>.<br><br>Pick a winner across the face/heel line from your world champion of their division, so WrestleMania starts as a real fight. The last one eliminated gets a little boost too, so give that spot to someone on the rise.`},
+ 'a.goals':{who:A_,sel:tgt('main .card.bkgoals'),opt:true,t:'What the network wants',b:()=>{const md=S.mand&&S.mand.p;const M=md&&MANDS[md.k];return `The <b>Goals</b> panel. Up top is the <b>📺 network mandate</b>${M?`: <b>${esc(M.n)}</b>, due at ${ppvN()}`:''}. Deliver it and the network pays ${md?tvc(()=>money(md.cash),'cash'):'cash'} and ${md?fansTxt(md.fans)+' fans':'fans'}. Miss it and we lose ${fansTxt(tvc(()=>MAND_MISS,8000))} fans. The Boss taped it to his monitor.<br><br>The <b>weekly goal</b> is a bonus with no penalty. When the crowd chants for someone, put them anywhere on the card for a pop.`}},
+ 'a.w2':{who:A_,sel:campEl,t:'Week two: stories',b:()=>`Good news: the network didn't notice anything. Bad news: a show with no stories is a show nobody comes back to.<br><br>Story is what lifts a match past ${fr(bar())}★, and most of story is <b>feud heat</b>, the 🔥 on a card. 🔥 is a rivalry brewing (${lvl(0)}), 🔥🔥 a full-blown feud (${lvl(1)}), 🔥🔥🔥 a blood feud (${lvl(2)}), once you give it a direction: what they're fighting over, and how it ends.<br><br>Pick the two or three rivalries you want to pay off at ${ppvN()} and keep them going, in the ring one week and face to face on the mic the next. Promos cost no stamina, so the tired ones can still talk.<br><br>A tip for next week: start one pair who haven't wrestled on the mic tonight, and keep them out of the ring.`},
+ 'a.w3':{who:A_,sel:tgt('main .card.hyps',campEl),t:'Week three: the go-home show',b:()=>`${ppvN()} is next week, our first PPV, and this is how many seats we sell: the <b>🎟️ hype meter</b>. Good shows push it up. Every match you <b>announce</b> for it adds ${tvc(()=>HYPE_ANN[0],3)} to ${tvc(()=>HYPE_ANN[2],12)}, more the hotter the feud, up to ${tvc(()=>HYPE_ANN[1],4)} matches: book a <b>Contract Signing</b> promo and that match is official.<br><br>Tonight is the <b>go-home show</b>. A ${fr(goHome())}★ night adds a big chunk of hype; a flat one costs us.<br><br>The Boss's favorite trick: two rivals who <b>talk without touching</b>. Promos in two different weeks and no match between them for 4 weeks, and when they finally fight they're <b>boiling over</b>: +¼★ and a lot more heat. Pick a pair who haven't wrestled yet.`},
+ 'a.sign':{who:A_,t:'Making it official',b:()=>`To announce a ${ppvN()} match: tap a promo slot, pick <b>Contract Signing</b>, then your two rivals. When it airs, the match goes on the PPV card by itself, and the fans start buying tickets for it.<br><br>Pick rivals you'll keep apart until ${ppvN()}. Signings rarely end peacefully, which is the point.`},
+ 'a.w4':{who:A_,sel:campEl,t:'PPV night',b:()=>`This is it: <b>${ppvN()}</b>, our first PPV. The Boss would have loved this. Probably from the front row, in a very nice shirt.<br><br>A PPV is a bigger card, ${tvc(()=>cardMatches(true),5)} matches, in front of a bigger crowd, and the fans swing far harder than on TV, both ways.<br><br>Your big feud gets its payoff tonight: ${BLOW}+ heat and a <b>clean</b> finish. Put a title on the line, pay off every promise on the card, and spend on production. Tonight is what it's for.`},
+ 'a.belt':{who:A_,sel:tgt('main .slot:not(.done)','main .slot',campEl),t:'Gold on the big stage',b:()=>`Put a belt on one of tonight's matches: open the match and use its <b>Title</b> tab. Your champion defends it, or a vacant belt gets its first champion.<br><br>A face challenging a heel champion, or the other way round, is the match the crowd paid to see.`},
  'k.promise':{who:A_,t:'You made a promise',b:()=>`You said yes, so it's a <b>promise</b>. It sits on your checklist and on the Book screen until it's done.<br><br>Keep it and that wrestler goes out hungry and brings in fans. Break it and they sour on you, the whole locker room hears about it, and breaking a contract term pays out six weeks of their salary. Friends backstage take it personally too.<br><br>The Boss never broke a promise. That we know of.`},
  'k.heat':{who:A_,t:'Something\'s brewing',b:()=>{const h=myHeat()[0];return `${h?`<b>${nm(h.a)}</b> and <b>${nm(h.b)}</b> have`:'Two of yours have'} a rivalry brewing 🔥. That's money.<br><br>Keep them crossing paths and it grows: a full-blown feud at ${lvl(1)}, a blood feud at ${lvl(2)} once it has a direction. Settle it with a <b>clean</b> finish at ${BLOW}+ heat, on a PPV for the biggest payoff. Leave a feud 8 weeks without a PPV match and it rots.`}},
  'k.door':{who:A_,sel:tgt(`nav.tabs button[onclick="go('home')"]`),t:'Someone\'s at the door',b:()=>`People line up outside your office at the start of every week: wrestlers with pitches and demands, agents, the network. Nothing goes live until everyone has an answer, and every answer moves somebody's morale.<br><br>The Boss said yes to almost everything. Then he wrote it all down. Write it all down.`}};
@@ -181,7 +177,7 @@ const PLAN={
  1:{brief:['a.w1','r.win','t.wwe','s.door'],book:['a.book1','a.goals','s.buzz','t.flow','t.card','s.live']},
  2:{brief:['a.w2'],book:['s.feuds','t.stam']},
  3:{brief:['a.w3'],book:['a.sign']},
- 4:{brief:['a.w4','t.ppv'],book:['a.rumble','s.live']}};
+ 4:{brief:['a.w4','t.ppv'],book:['a.belt','s.live']}};
 /* the regular coach tips each lesson already covers, marked seen so they don't come up again */
 function markSeen(list){try{const st=tutStore(),seen=st.seen||{};list.forEach(id=>{if(typeof TUT_STEPS!=='undefined'&&TUT_STEPS.some(s=>s.id===id))seen[id]=TUT_REV});tutPut({seen})}catch(e){}}
 
@@ -247,8 +243,8 @@ window.campGrad=function(){const c=C();if(!c)return;const sc=campScore();
  <button class="btn" onclick="closeModal();campOffer()">What happens now? ▸</button><button class="btn ghost" onclick="closeModal()">Keep playing this promotion</button>`)};
 
 /* ---------------- the job offer and the career ---------------- */
-window.campOffer=function(){storyScene({who:ASSIST,shout:'Psst!',go:'Draft day!',hd:['The morning after','The Royal Rumble','📋 Board meeting'],reply:'🤝 "Where do I sign?"',
- lines:[`You did it. The Rumble's in the books, and the network had no idea The Boss was… you know. Flat.`,
+window.campOffer=function(){storyScene({who:ASSIST,shout:'Psst!',go:'Draft day!',hd:['The morning after',ppvN(),'📋 Board meeting'],reply:'🤝 "Where do I sign?"',
+ lines:[`You did it. ${ppvN()}'s in the books, and the network had no idea The Boss was… you know. Flat.`,
   `Okay, they know. Somebody posted the loading dock footage. But the board watched the last four weeks, and they want you. Permanently. General manager. Your name on the door.`,
   `One small thing. Every contract in this building was a handshake deal with The Boss, and those went into the ground with him. The whole roster's a free agent.`,
   `So tomorrow is draft day. Your draft. Your roster. And the rival's going to be in the room too. I've already ordered you a lanyard. A real one.`],
@@ -274,23 +270,21 @@ window.campCold=function(){const X=XR_INTRO;if(!X||X.kind!=='cold')return;X.t.fo
 function openScene(){storyScene({who:ASSIST,shout:'You!',go:'Showtime!',hd:['Before the show','Section 112, row F','🎟️ In the stands'],
  lines:[`Excuse me. Excuse me! You, in the aisle seat! You look responsible. I need you. Right now. Please.`,
   `I'm Corduroy. Corduroy Blouse. Yes, really. I'm The Boss's executive assistant. He's our general manager. Was. There was a steamroller incident. No time.`,
-  `The show goes live tonight, the Royal Rumble is ${CAMP_N} weeks out, and the network pulls the plug if they find out nobody's in charge.`,
+  `The show goes live tonight, our first PPV is ${CAMP_N} weeks out, and the network pulls the plug if they find out nobody's in charge.`,
   `Take this clipboard please, I beg you. I beg you. You're going to be fine. There's no steamroller there anymore. It's fine. I'll walk you through everything he did, week by week. His headphones I think are intact, let's just pop them on and get you booking.`],
  choices:[{label:'What are you talking about?',end:'🎧 Put the headphones on',then:[`Get your ass backstage and book this show or I will tell them you were driving that steamroller.`]},
   {label:"Of course, let's rock!",end:'🎧 Put the headphones on',then:[`Thank you, thank you, thank you! Let's go!`]}],
  then:()=>{try{render()}catch(e){}}})}
 window.campStart=function(){const g=(($('#gmName')||{}).value||'').trim()||'You';const rv=(($('#rvName')||{}).value||'').trim()||'The Rival Office';
  newGame(g,rv,'easy');
- /* the camp month runs to the Royal Rumble on week 4: the classic calendar (yearcal.js); the career game gets the year's own */
- S.cal=JSON.parse(JSON.stringify(CAL_CLASSIC));
  /* The Boss's roster: the draft picks itself for both sides */
  let guard=0;while(S.phase==='draft'&&guard++<400){const b=onClock();const ch=draftChoice(b);if(!ch){finishDraft();break}draftPick(ch.id,b)}
  if(S.phase==='draft')finishDraft();
  S.camp={st:'on',log:{},tips:{},br:0,bk:0};
- /* the month's mandate is the month's lesson: build a full-blown feud by the Rumble */
+ /* the month's mandate is the month's lesson: build a full-blown feud by the first PPV */
  try{const md=S.mand&&S.mand.p;if(md&&MANDS.feud45&&md.k!=='feud45'){md.k='feud45';const rw=mandReward('feud45');md.cash=rw.cash;md.fans=rw.fans;md.h45=mandH45('p')}}catch(e){console.warn(e)}
  try{tutWeekMark(S.seed);tutPut({tips:true});tutPagesPut(S.seed,['arcs'])}catch(e){}
- S.news=[];news(`🎓 ${g} has been pulled out of the stands to run the show after The Boss's unexpected steamroller incident. The Royal Rumble is ${CAMP_N} weeks away.`);
+ S.news=[];news(`🎓 ${g} has been pulled out of the stands to run the show after The Boss's unexpected steamroller incident. ${ppvN()} is ${CAMP_N} weeks away.`);
  save();try{closeModal()}catch(e){}tab='home';render();try{loadRepoPhotos()}catch(e){}
  setTimeout(coldOpen,60)};
 
@@ -303,7 +297,7 @@ if(typeof homeView==='function')hookStep('homeView','camp.js',{around(h0,...args
 if(typeof bookView==='function')hookStep('bookView','camp.js',{around(b0,...args){const out=b0.apply(this,args);let k='';try{if(S.phase==='season')k=campCard('book')}catch(e){console.warn(e)}if(!k)return out;
  for(const m of ['<div class="card bkgoals','<div class="card attn','<div class="row sb" style="margin-top:14px">']){const i=out.indexOf(m);if(i>=0)return out.slice(0,i)+k+out.slice(i)}return k+out}});
 if(typeof setupView==='function')hookStep('setupView','camp.js',{around(s0,...args){const out=s0.apply(this,args);const first=!tvc(()=>gamesList().length,0);
- const row=`<button class="card otool ${first?'cmp-new':''}" onclick="campStart()"><span class="oti">🎓</span><span class="ott"><b>Training camp${first?' · new here? start here':''}</b><span>Get pulled out of the stands to run a show for ${CAMP_N} weeks, up to the Royal Rumble. Learn the game week by week, then draft your own roster.</span></span><span class="otc">›</span></button>`;
+ const row=`<button class="card otool ${first?'cmp-new':''}" onclick="campStart()"><span class="oti">🎓</span><span class="ott"><b>Training camp${first?' · new here? start here':''}</b><span>Get pulled out of the stands to run a show for ${CAMP_N} weeks, up to its first PPV. Learn the game week by week, then draft your own roster.</span></span><span class="otc">›</span></button>`;
  return out.replace('<!--setup-rows-->',row+'<!--setup-rows-->')}});
 
 (function(){const c=document.createElement('style');c.textContent=`

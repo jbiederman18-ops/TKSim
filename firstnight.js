@@ -1,12 +1,12 @@
-/* Tony Khan Simulator — Home for a brand-new GM (v857; the Road to the Rumble, v862).
+/* Tony Khan Simulator — Home for a brand-new GM (v857; the Road to the first PPV, v862).
    A new career's Home grows with the GM instead of opening with everything at once.
    • Week 1, before the first show airs: "Your first night" — the show, the line at the door, a checklist (crown a champion,
      fill the card, go live). The office door prompts for itself, so it has no line. Nothing else.
-   • Weeks 2 to the Rumble: the same card becomes "Road to the Rumble", a checklist for each week (RTR).
-     Every line is a booking choice, so it can always be ticked. The week after the Rumble it signs off.
+   • Weeks 2 to the year's first PPV (calFirst, yearcal.js: a plain PPV on week 4): the same card becomes "Road to <PPV>",
+     a checklist for each week (RTR). Every line is a booking choice, so it can always be ticked. The week after the PPV it signs off.
    • The other Home cards turn up one step at a time (HOME_AT), with a "New" tag that week: the brand war (or league
-     standings) and Backstage this week once a show has aired, Road to the Rumble and the calendar for the go-home show,
-     free agents and the Dirtsheet after the Rumble, then trades, scouting, ROH and teams, then the History book.
+     standings) and Backstage this week once a show has aired, the calendar for the go-home show,
+     free agents and the Dirtsheet after the first PPV, then trades, scouting, ROH and teams, then the History book.
    Only a game's first season, solo or online (not training camp, which has its own Home, and not a challenge); everywhere else
    homeHas() is always true. homeView (index.html), companyCard (homeco.js) and homeHype (hype.js) ask homeHas().
    Loaded after homeco.js. */
@@ -18,7 +18,7 @@ function homeEarly(){if(typeof S==='undefined'||!S||S.phase!=='season'||(S.seaso
 function homeHas(k){return !homeEarly()||S.week>=(HOME_AT[k]||1)}
 function homeNew(k){return homeEarly()&&S.week>1&&S.week===HOME_AT[k]?' <span class="hnew">New</span>':''}
 function firstNight(){return homeEarly()&&S.week===1}
-const RTR_END=()=>typeof RR_WEEK==='number'?RR_WEEK:4;
+const RTR_END=()=>typeof calFirst==='function'?calFirst():4;
 window.homeEarly=homeEarly;window.homeHas=homeHas;window.homeNew=homeNew;window.firstNight=firstNight;
 
 /* reading tonight's card */
@@ -54,12 +54,12 @@ function fnSteps(){const vac=tid=>!!tid&&S.titles[tid]&&!S.titles[tid].holders.l
   {ok:full,t:'Fill the card',s:`${typeof cardMatches==='function'?cardMatches(false):3} matches and the promos. Face against heel, and a match for every crowd.`,on:full?'':"go('book')"},
   liveLine(false,'Beat 3½★ in a segment and its crowd grows.')]}
 
-/* weeks 2 to the Rumble: each week's lines (a line returning null doesn't apply this week) */
+/* weeks 2 to the first PPV: each week's lines (a line returning null doesn't apply this week) */
 function lnFeud(){const m=matches_().find(m=>!sp_(m)&&pairs_(m).some(([a,b])=>opp_(a,b)));const p=m&&pairs_(m).find(([a,b])=>opp_(a,b));
  return {ok:!!m,t:'Start a feud',s:m?`${nm_(p[0])} vs ${nm_(p[1])}: a face against a heel. Keep putting them together and their heat builds.`:'Book a face against a heel. Rivals build heat every time they meet, and heat is what lifts a match past 3½★.',on:m?'':"go('book')"}}
 function lnHot(){const hot=myHeat_();if(!hot.length)return lnFeud();const on=hot.find(x=>meet_(x.a,x.b));const h=on||hot[0];
  return {ok:!!on,t:'Keep your feud hot',s:`${nm_(h.a)} and ${nm_(h.b)} (🔥${Math.round(h.h)}) ${on?'meet again tonight.':'need to meet again, in a match or face to face on the mic. A different match from last week builds more heat.'}`,on:on?'':"go('book')"}}
-function lnSign(){const rr=RTR_END(),ppv=esc((typeof PPVS!=='undefined'&&PPVS[rr])||'the Rumble');
+function lnSign(){const rr=RTR_END(),ppv=esc((typeof PPVS!=='undefined'&&PPVS[rr])||'the PPV');
  const p=promos_().find(p=>p.type==='contract'&&p.b);const pend=(S.promises||[]).some(pr=>pr.kind==='contract'&&pr.week===rr);
  return {ok:!!(p||pend),t:`Announce a ${ppv} match`,s:p?`${nm_(p.a)} vs ${nm_(p.b)} goes on the ${ppv} card.`:pend?'Your match is signed.':`Book a Contract Signing promo with two rivals. Every match you announce adds hype, and hype sells the PPV.`,on:p||pend?'':"go('book')"}}
 function lnBlow(){const B=BLOW_(),hot=myHeat_(),ready=hot.filter(x=>x.h>=B);
@@ -80,9 +80,9 @@ const list=st=>{st=st.filter(Boolean);const nxt=st.findIndex(x=>!x.ok);return `<
 const vs=()=>typeof ON==='function'&&ON()?'the other GMs':esc(S.rival||'the rival');
 window.firstNightCard=function(){if(!homeEarly())return '';const w=S.week,rr=RTR_END();
  if(w===1)return `<div class="card fnight fn1"><div class="h small" style="margin:0">Your first night</div><div class="muted tiny" style="margin:2px 0 0">Win more fans than ${vs()} this week</div>${list(fnSteps())}</div>`;
- if(w<=rr){const ppv=esc((typeof PPVS!=='undefined'&&PPVS[rr])||'the Rumble');
+ if(w<=rr){const ppv=esc((typeof PPVS!=='undefined'&&PPVS[rr])||'the PPV');
   return `<div class="card fnight"><div class="h small" style="margin:0">${w===rr?`${ppv} night`:`Road to ${ppv}`}</div><div class="muted tiny" style="margin:2px 0 0">${w===rr?'Your first PPV':`${rr-w} week${rr-w>1?'s':''} to ${ppv}`}</div>
   ${list(rtrLines())}</div>`}
- if(w===rr+1){const ppv=esc((typeof PPVS!=='undefined'&&PPVS[rr])||'the Rumble');
+ if(w===rr+1){const ppv=esc((typeof PPVS!=='undefined'&&PPVS[rr])||'the PPV');
   return `<div class="card fnight"><div class="h small" style="margin:0">You made it through ${ppv}</div><div class="fnnew">From here, <b>Backstage this week</b> lists what needs you before each show.</div></div>`}
  return ''};

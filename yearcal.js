@@ -58,9 +58,11 @@ const inSeason=x=>!!x&&x.s===S.season&&x.w>=seasonSpan().from;
 function calTour(k){const f=calNow().tour[k];return f==null?undefined:f}
 /* the key of the PPV on week w (or undefined) */
 function calKey(w){const c=calNow().c;return c.ppv[w]}
+/* the week of the year's first PPV: where a new career's Road to its first PPV and training camp end */
+function calFirst(){return Math.min(...Object.keys(calNow().c.ppv).map(Number))}
 
 const G=(n,f)=>Object.defineProperty(globalThis,n,{get:f,configurable:true,enumerable:false});
 G('SEASON',()=>calNow().len);G('SEASON_MID',()=>calNow().mid);G('PPVS',()=>calNow().ppvs);G('SPECIALS',()=>calNow().sp);G('BNG_WEEK',()=>calNow().bng);
 Object.keys(CAL_WK).forEach(n=>G(n,()=>calNow().wk[CAL_WK[n]]));
-Object.assign(globalThis,{calYear,calNow,calTour,calKey,calPpvAt,seasonSpan,seasonNo,inSeason,CAL_CLASSIC,PPV_NAMES,AS_PPV_NAMES});
+Object.assign(globalThis,{calYear,calNow,calTour,calKey,calFirst,calPpvAt,seasonSpan,seasonNo,inSeason,CAL_CLASSIC,PPV_NAMES,AS_PPV_NAMES});
 })();

@@ -160,7 +160,7 @@ async def main(shots):
 
             # graduation, the offer, draft day
             if await ev("S.camp&&S.camp.st") != 'done':
-                problems.append('the camp was not marked done after the Rumble')
+                problems.append('the camp was not marked done after its PPV')
             await ev("closeModal();campGrad()"); await pg.wait_for_timeout(400)
             if not await ev("/Graduation report/.test(document.getElementById('modal').textContent)"):
                 problems.append('the graduation report did not open')
