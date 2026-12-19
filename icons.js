@@ -4,7 +4,8 @@
    one <symbol> per icon in a hidden sprite, added the first time that icon is used. Places an <svg> can't go (an <option>, the tab
    title, title=/placeholder= attributes, confirm()/alert()) lose the emoji instead. A typewriter line (.sdtw) types without its
    emoji and gets the icons when it finishes. To add an icon: add the emoji (no FE0F) to G with its drawing; an emoji not in G
-   is drawn as GI_ANY. */
+   is drawn as GI_ANY. Each icon has its own colour (COLS, from the game's palette; K() colours a part of a drawing), except on a
+   light fill, where it keeps the text's colour (.gi-ink). */
 (function(){
 'use strict';
 const F=' fill="currentColor" stroke="none"';
@@ -13,6 +14,7 @@ const p=(d,f)=>`<path d="${d}"${f?F:''}/>`;
 const e=(x,y,rx,ry,f)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"${f?F:''}/>`;
 const r=(x,y,w,h,f,rx)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}"${rx?` rx="${rx}"`:''}${f?F:''}/>`;
 const T=(s,y,sz,x)=>`<text x="${x||12}" y="${y}" font-size="${sz}" font-family="BC,'Barlow Condensed',Impact,sans-serif" font-weight="900" text-anchor="middle"${F}>${s}</text>`;
+const K=(col,s)=>`<g style="color:var(--gx,${col})">${s}</g>`;
 const W=(w,s)=>`<g stroke-width="${w}">${s}</g>`;
 const R=(a,x,y,s)=>`<g transform="rotate(${a} ${x} ${y})">${s}</g>`;
 const M=(x,y,k,s)=>`<g transform="translate(${x} ${y}) scale(${k})">${s}</g>`;
@@ -46,7 +48,7 @@ const env=r(2.5,5.5,19,13,0,1)+p('M3 6.5l9 6.5 9-6.5');
 const book=p('M2.5 5h6a3.5 3.5 0 0 1 3.5 3.5v12a2.8 2.8 0 0 0-2.8-2.8H2.5zM21.5 5h-6A3.5 3.5 0 0 0 12 8.5v12a2.8 2.8 0 0 1 2.8-2.8h6.7z');
 const cal=r(3.5,4.5,17,16.5,0,1.2)+p('M8 2.5v4M16 2.5v4M3.5 9.5h17');
 const globe=c(12,12,9.5)+p('M2.5 12h19M12 2.5c3 2.6 4 6 4 9.5s-1 6.9-4 9.5M12 2.5c-3 2.6-4 6-4 9.5s1 6.9 4 9.5');
-const medal=(n)=>p('M8 2.5l3 6.5M16 2.5l-3 6.5M6.5 2.5h3.5M14 2.5h3.5')+c(12,15,6.2)+T(n,18.4,9);
+const medal=(n)=>K('#5aa8ec',p('M8 2.5l3 6.5M16 2.5l-3 6.5M6.5 2.5h3.5M14 2.5h3.5'))+c(12,15,6.2)+T(n,18.4,9);
 const cam=p('M2.5 8.5a1.5 1.5 0 0 1 1.5-1.5h3l2-3h6l2 3h3a1.5 1.5 0 0 1 1.5 1.5V19a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 19z')+c(12,13.5,3.8);
 const phone=r(6.5,2,11,20,0,1.8)+p('M10.5 18.5h3');
 const tv=r(2.5,6.5,19,13.5,0,1)+p('M7.5 2.5l4.5 4 4.5-4M7 23h10')+r(5.5,9.5,9.5,7.5);
@@ -61,7 +63,7 @@ const plate=c(12,12,9.5);
 
 const G={
 /* ——— most used ——— */
-'🔥':p('M12 2.5c.8 3.6 6 5.8 6 11.5a6 6 0 0 1-12 0c0-3 1.3-5 3-6.3.1 1.9.9 3.2 2.1 3.8C10.6 8.8 10.2 5.6 12 2.5z')+p('M12 21.5a2.6 2.6 0 0 1-2.6-2.6c0-1.6 1.2-2.7 2.6-4.2 1.4 1.5 2.6 2.6 2.6 4.2a2.6 2.6 0 0 1-2.6 2.6z',1),
+'🔥':p('M12 2.5c.8 3.6 6 5.8 6 11.5a6 6 0 0 1-12 0c0-3 1.3-5 3-6.3.1 1.9.9 3.2 2.1 3.8C10.6 8.8 10.2 5.6 12 2.5z')+K('#f5cf68',p('M12 21.5a2.6 2.6 0 0 1-2.6-2.6c0-1.6 1.2-2.7 2.6-4.2 1.4 1.5 2.6 2.6 2.6 4.2a2.6 2.6 0 0 1-2.6 2.6z',1)),
 '🏆':p('M7 3h10v5.5a5 5 0 0 1-10 0z')+p('M7 5H4v1a3.5 3.5 0 0 0 3.5 3.5M17 5h3v1a3.5 3.5 0 0 1-3.5 3.5M12 13.5V17M8.5 17h7l1 4h-9z'),
 '🤝':p('M1.5 10.5L5 7h3.5l3 2M22.5 10.5L19 7h-4.5L10 10.5a1.6 1.6 0 0 0 2.2 2.2L15 10.5l5 4.5')+p('M4.5 12.5l5.5 5.5a1.5 1.5 0 0 0 2.2-2.1M8.5 14l4.2 4.2a1.5 1.5 0 0 0 2.2-2.1L12 13M12 18.5l.8.8a1.5 1.5 0 0 0 2.2-2.1M15 16.2a1.5 1.5 0 0 0 2.2-2.1L15.5 12.4'),
 '📺':tv,
@@ -78,13 +80,13 @@ const G={
 '💼':r(2.5,7,19,13.5,0,1.2)+p('M8.5 7V4.5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1V7M2.5 13h19M10.5 12v2.5h3V12'),
 '🎟':p('M2.5 6.5h19V10a2.2 2.2 0 0 0 0 4.4v3.1h-19v-3.1a2.2 2.2 0 0 0 0-4.4z')+p('M15.5 6.5v2M15.5 11v2M15.5 15.5v2M6 10h6M6 13.5h4'),
 '✍':p('M15 3.5l4.5 4.5L9 18.5H4.5V14zM12.8 5.7l4.5 4.5')+p('M3 21.5c2.5 0 3.5-1.4 5.5-1.4s3 1.4 5.5 1.4 3.5-1.4 6.5-1.4'),
-'⏳':p('M6 2.5h12M6 21.5h12M7.5 2.5v3c0 3.3 4.5 4.6 4.5 6.5s-4.5 3.2-4.5 6.5v3M16.5 2.5v3c0 3.3-4.5 4.6-4.5 6.5s4.5 3.2 4.5 6.5v3')+p('M9 20.5h6l-3-3.2z',1),
+'⏳':p('M6 2.5h12M6 21.5h12M7.5 2.5v3c0 3.3 4.5 4.6 4.5 6.5s-4.5 3.2-4.5 6.5v3M16.5 2.5v3c0 3.3-4.5 4.6-4.5 6.5s4.5 3.2 4.5 6.5v3')+K('#f5cf68',p('M9 20.5h6l-3-3.2z',1)),
 '⭐':star(12,12.6,5,10,4.3),
 '🌟':star(12,12.6,5,7.6,3.3)+p('M12 1v1.5M22.5 9.2l-1.4.5M18.8 21.5l-.9-1.2M5.2 21.5l.9-1.2M1.5 9.2l1.4.5'),
 '✨':spark(9.5,13.5,7.5)+spark(18.5,5.5,3.5)+spark(18.5,18.5,2.6),
 '📣':p('M3 9.5v5h3.5l9 5.5v-16l-9 5.5zM6.5 14.5l1.3 6h3.1l-1.1-5')+p('M18.5 9a4 4 0 0 1 0 6'),
 '🎯':c(12,12,9.5)+c(12,12,5.5)+c(12,12,1.8,1),
-'🚑':p('M2 17.5V7h12v10.5M14 10.5h4l4 4v3h-2M14 17.5h-2M8 17.5h-2')+c(5,18,2)+c(17,18,2)+p('M8 9.2v5M5.5 11.7h5'),
+'🚑':p('M2 17.5V7h12v10.5M14 10.5h4l4 4v3h-2M14 17.5h-2M8 17.5h-2')+c(5,18,2)+c(17,18,2)+K('#ef6f66',p('M8 9.2v5M5.5 11.7h5')),
 '🎭':p('M3 3.5c4 1.6 14 1.6 18 0v7.5a9 9 0 0 1-18 0z')+p('M6.5 9l3 1.2M17.5 9l-3 1.2')+p('M7.5 14.5c2.5 2.6 6.5 2.6 9 0'),
 '😈':c(12,13.5,8.5)+p('M5.6 8.2L4.5 2.5l4 3M18.4 8.2l1.1-5.7-4 3')+p('M7.8 11.5l3 1.2M16.2 11.5l-3 1.2')+p('M8 16a5 5 0 0 0 8 0'),
 '😇':c(12,14,7.5)+e(12,3.8,6,1.8)+p('M8.5 13.5c.7-.9 1.8-.9 2.5 0M13 13.5c.7-.9 1.8-.9 2.5 0')+p('M9 17a4 4 0 0 0 6 0'),
@@ -195,7 +197,7 @@ const G={
 '🔒':r(4.5,10.5,15,11,0,1.5)+p('M8 10.5V7a4 4 0 0 1 8 0v3.5M12 15v2.5'),
 '🔓':r(4.5,10.5,15,11,0,1.5)+p('M8 10.5V7a4 4 0 0 1 7.8-1.3M12 15v2.5'),
 '🧭':c(12,12,9.5)+p('M15.8 8.2l-2.2 5.4-5.4 2.2 2.2-5.4z')+c(12,12,1,1),
-'🏥':r(4,6,16,15.5)+p('M12 9v6M9 12h6M10 21.5v-3h4v3M8 6V3h8v3'),
+'🏥':r(4,6,16,15.5)+K('#ef6f66',p('M12 9v6M9 12h6'))+p('M10 21.5v-3h4v3M8 6V3h8v3'),
 '🛌':p('M2.5 18.5V6.5M2.5 14.5h19v4M21.5 14.5v-2a3 3 0 0 0-3-3h-8v5')+c(6.5,11.5,2)+p('M14 3h3l-3 3h3'),
 '🎮':p('M7 7.5h10a5 5 0 0 1 4.8 6.4l-1.1 3.4a2.4 2.4 0 0 1-4 .9L14.5 16h-5l-2.2 2.2a2.4 2.4 0 0 1-4-.9l-1.1-3.4A5 5 0 0 1 7 7.5z')+p('M7.5 10.5v3.5M5.75 12.25h3.5')+c(15.5,11,1,1)+c(17.5,13,1,1),
 '🌍':globe,'🌏':globe,'🌎':globe,'🌐':globe,
@@ -224,7 +226,7 @@ const G={
 '🚀':p('M12 2c4 3.2 5.2 8 4.2 13H7.8C6.8 10 8 5.2 12 2zM7.8 11.5L5 15.5v3.5l3-2M16.2 11.5l2.8 4v3.5l-3-2M10 18l2 4 2-4')+c(12,9,1.8),
 '🌀':p('M12.5 12.5a1.5 1.5 0 0 1-1.5-2 3 3 0 0 1 4-1.5 4.5 4.5 0 0 1 2 6 6.5 6.5 0 0 1-8.5 2.5 8.5 8.5 0 0 1-3.5-11A10 10 0 0 1 20 3'),
 '🌅':p('M2 17.5h20M5 21h14M6 17.5a6 6 0 0 1 12 0M12 4.5V7.5M4.6 9.6l2.1 2.1M19.4 9.6l-2.1 2.1'),
-'🧨':R(-30,12,12,r(3,10,13,6,0,1)+p('M6.5 10v6M12.5 10v6'))+p('M17.5 10c1-2 2.5-3 4-3')+rays(21.5,5,6,1,2.5),
+'🧨':R(-30,12,12,r(3,10,13,6,0,1)+p('M6.5 10v6M12.5 10v6'))+p('M17.5 10c1-2 2.5-3 4-3')+K('#f5cf68',rays(21.5,5,6,1,2.5)),
 '🐶':p('M6 5.5c-2 0-3.5 2-3.5 5.5 0 2 1 3 2 3l1.5-3M18 5.5c2 0 3.5 2 3.5 5.5 0 2-1 3-2 3L18 11')+p('M6 6.5C7.3 4.8 9.5 4 12 4s4.7.8 6 2.5c.8 1.3 1 3 1 4.5V14a7 7 0 0 1-14 0v-3c0-1.5.2-3.2 1-4.5z')+c(9.5,11,1.1,1)+c(14.5,11,1.1,1)+e(12,15,1.6,1.1,1)+p('M12 16v1.5'),
 '🐕':p('M4 9.5l2-4 2 2h3l3 3h5.5a2 2 0 0 1 2 2V18M4 9.5v3h3.5L9.5 12M7.5 12.5v8M11 13.5v7M18 15v5.5M21.5 15.5v5M21.5 12l1-3'),
 '🐩':p('M4 9.5l2-4 2 2h3l3 3h5.5a2 2 0 0 1 2 2V18M4 9.5v3h3.5L9.5 12M7.5 12.5v8M11 13.5v7M18 15v5.5M21.5 15.5v5'),
@@ -269,8 +271,8 @@ const G={
 '🥋':p('M8.5 3l-6 3.5 2.3 5 3.2-1.4V21h8V10.1l3.2 1.4 2.3-5-6-3.5-3.5 7zM8 14.5h8M11 14.5l-1.5 4M13 14.5l1.5 4'),
 '🪦':p('M6 21.5V9a6 6 0 0 1 12 0v12.5zM3.5 21.5h17M12 8v7M9.5 10.5h5'),
 '⚰':p('M9 2.5h6l3.5 6-3 13h-7l-3-13zM12 7v6.5M9.8 9.2h4.4'),
-'💣':c(10.5,14,7)+p('M15.5 9l2.2-2.2')+rays(19.5,4.5,6,1,2.5),
-'🕯':r(8.5,10.5,7,11)+p('M12 2.5c1.6 2 2.2 3.2 2.2 4.3a2.2 2.2 0 0 1-4.4 0c0-1.1.6-2.3 2.2-4.3zM12 9v1.5'),
+'💣':c(10.5,14,7)+p('M15.5 9l2.2-2.2')+K('#e8662a',rays(19.5,4.5,6,1,2.5)),
+'🕯':r(8.5,10.5,7,11)+K('#e8662a',p('M12 2.5c1.6 2 2.2 3.2 2.2 4.3a2.2 2.2 0 0 1-4.4 0c0-1.1.6-2.3 2.2-4.3zM12 9v1.5')),
 '❤':p(heart),
 '♥':p(heart,1),
 '💖':p(heart)+spark(17.5,5.5,3),
@@ -311,11 +313,11 @@ const G={
 '🐢':p('M4 14.5a8 8 0 0 1 16 0zM2.5 14.5h19M20 14l2-2.5a1.7 1.7 0 0 0-2.8-1.5M6.5 14.5l-1.5 3M17.5 14.5l1.5 3M9 9l3 3 3-3M12 12v2.5'),
 '🦂':p('M8 13.5a4 3 0 1 0 8 0 4 3 0 1 0-8 0M12 10.5c0-3 1.5-6 5-6.5 2.5 0 3.5 2 2.5 4l-2-1M8 12l-4-3-1.5 1.5M16 12l4-3 1.5 1.5M8.5 15.5L5 18.5M15.5 15.5l3.5 3M10 16.5l-1.5 4M14 16.5l1.5 4'),
 '🐎':p('M5 21.5v-6l-2-4 3-4.5 4-3 1.5 2.5h5a5 5 0 0 1 5 5v10M9.5 15.5v6M16 15.5v6M6 7l-2 1'),
-'🇯🇵':r(2,5,20,14,0,1)+c(12,12,3.6,1),
-'🇲🇽':r(2,5,20,14,0,1)+r(2,5,6.67,14,1)+p('M15.33 5v14')+c(12,12,1.6),
-'🇬🇧':r(2,5,20,14,0,1)+p('M2 5l20 14M22 5L2 19')+W(3.4,p('M12 5v14M2 12h20')),
-'🇺🇸':r(2,5,20,14,0,1)+r(2,5,8,6.5,1)+p('M10 8h12M10 11.5h12M2 15h20'),
-'🇨🇦':r(2,5,20,14,0,1)+p('M7 5v14M17 5v14')+star(12,12,5,3,1.4,1),
+'🇯🇵':r(2,5,20,14,0,1)+K('#ef5b52',c(12,12,3.6,1)),
+'🇲🇽':r(2,5,20,14,0,1)+K('#5fcf8c',r(2,5,6.67,14,1))+K('#ef5b52',r(15.33,5,6.67,14,1))+K('#f5cf68',c(12,12,1.6)),
+'🇬🇧':K('#5aa8ec',r(2,5,20,14,0,1)+p('M2 5l20 14M22 5L2 19'))+K('#ef5b52',W(3.4,p('M12 5v14M2 12h20'))),
+'🇺🇸':r(2,5,20,14,0,1)+K('#5aa8ec',r(2,5,8,6.5,1))+K('#ef5b52',p('M10 8h12M10 11.5h12M2 15h20')),
+'🇨🇦':r(2,5,20,14,0,1)+K('#ef5b52',r(2,5,5,14,1)+r(17,5,5,14,1)+star(12,12,5,3,1.4,1)),
 '🟥':r(4,4,16,16,1,1),
 '🟩':r(4,4,16,16,1,1),
 '🟦':r(4,4,16,16,1,1),
@@ -448,9 +450,31 @@ const G={
 '❄':p('M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5'),
 '🌊':p('M2 9c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 14c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2'),
 '🌋':p('M2 21.5L8 10h8l6 11.5zM8 10l2 3 2-1.5 2 1.5 2-3M10 7l-1-3M14 7l1-3M12 6V2'),
-'🍀':c(9,9,3.5)+c(15,9,3.5)+c(9,15,3.5)+c(15,15,3.5)+p('M12 12l6 9.5'),
+'🍀':c(9,9,3.5)+c(15,9,3.5)+c(9,15,3.5)+c(15,15,3.5)+K('#c8874a',p('M12 12l6 9.5')),
 '🌹':p('M12 9.5c-3 0-4.5-2-4.5-4.5 2 0 3 .5 4.5 1.5 1.5-1 2.5-1.5 4.5-1.5 0 2.5-1.5 4.5-4.5 4.5zM12 9.5v12M12 16c-2.5 0-4.5-1-5-3 2.5-.5 4 .5 5 3zM12 14c2.5 0 4-1 4.5-3-2.5-.5-4 .5-4.5 3')
 };
+/* each icon's colour, from the game's palette. An icon not listed here takes the colour of its text. */
+const PAL={gold:'var(--gold2,#f5cf68)',yel:'#f5cf68',ember:'var(--ember,#e8662a)',red:'var(--bad,#ef6f66)',heel:'var(--heel,#ef5b52)',green:'var(--good,#5fcf8c)',
+ face:'var(--face,#5aa8ec)',sky:'#8fc7f2',purple:'#b18cf0',pink:'#f08fb3',brown:'#c8874a',tan:'#e2b07c',steel:'#b9bec8',paper:'#ece4d2',bronze:'#cd8a4e',ice:'#a8dcf0'};
+const COLS={
+ gold:'🏆👑⭐🌟✨🏅🎖🥇🔔🎟🎫💡⚡🔑🗝🪙💲🎉🎊🌙☀🌞💛🎷🎺📯🏵',
+ yel:'🟡🟨🙂😊😀😃😄😁😆😂😐😑😒😮😯😬😏🤫🤨🤔😳😱😎😌😔😣😩😢😭😰😤🤗🤯😵🥱😮‍💨👊✊👋✋🙌☝👍👎🤞🙏💪🤝✍🤳🧑👤👦🧒🧓🧑‍🔧🧑‍🏫🤷🙅🙇💃🕺🚶🏃🧘🤸🏋🤼💇👂🦶🦵🤠🍌',
+ ember:'🔥💥🧨🎆🎇🌅🎃🌋🧡🟠🍕🎪',
+ red:'❌✖🚫⛔🛑🩸💔❤♥🚨📉🔴🟥🎯📣📢❓❗❔🧲🥊📕🍎🌹🚩💢🍖🎈',
+ heel:'😈😠😡🤬👹',
+ green:'✅✔☑📈💵💸💰🌱🌲🌳🍀🔋🟢🟩♻🆓🧪🐢🐍📗➕🌿🔀',
+ face:'😇💧🔄🔁↩📘🆕🆚🔵🟦🛡💎🌊🛌🔊📲🌍🌏🌎🌐🧭🩺🎮💬🗣👀',
+ sky:'☁🌧🌩❄✈🚢🛬🛫🪂🕊🥶🧊🌀🌪',
+ purple:'🎭🕵🟣🎰☢🧩💜🔮👻🧬🎵🎶🎧🎙🎤🌈',
+ pink:'💞💕💗💖🧠🎀💒🎂🎁🌸',
+ brown:'💼🚪🪑📦🐻🐕🐩🐶🧸🎸🥔🧳🛄🪓🪜🔨🍺☕🪵🐎🦅🛋🍝🥋🍽🍴',
+ tan:'🩹📜🏷🪧🐭🦂',
+ steel:'⚙🔧🔩⛓🔗🔒🔓✂🗡🔪⚔🤖📡🏦🏛🏢🏙🏨🏫🏥🪨🗑🪦⚰💀🕶⏸⏭⏩▶⏱⏰⏲⌛⏳🕐⌚📷📸📼🎞📻🖥💻💾⚖🪞🔦📺📱☎📞🏟🚗🚐🚌🚀🔇🔕🛝🕎⛪🌉🏔⛰🧱🧴🧹🎩🔎🔍🎲',
+ paper:'📋📝📄📃📑📰🗞✉📨📬📖📚📅🗓🎬🏁🏳🎓🧾📌📍🗺📁📂🖼🪢🖍✏📏💯🔟🔝🔜🔙⬇⬆➡⬅↔➖🥂🍾🥤💳🎨',
+ bronze:'🥉',ice:'🥈'};
+const COL={};for(const k in COLS)for(const e of COLS[k].replace(/\uFE0F/g,'').match(/\p{RI}\p{RI}|\P{M}\p{M}*(?:\u200D\P{M}\p{M}*)*/gu)||[])COL[e]=PAL[k];
+for(const e of ['🇯🇵','🇲🇽','🇬🇧','🇺🇸','🇨🇦'])COL[e]='#f4f1ea';
+COL['🥈']='#c9ccd3';
 const KEEP_TEXT=/^[▶↔⬇⬆➡⬅♥✔☑✳❤]$/;   /* only an icon when written with FE0F (as text they're the font's glyph) */
 const GI_ANY=star(12,12,4,9,3.5);
 
@@ -471,13 +495,20 @@ function sym(k){
  s.innerHTML=G[k]||GI_ANY;sprite.appendChild(s);return id}
 function iconEl(k,raw){
  const s=document.createElementNS(NS,'svg');s.setAttribute('class','gi');s.setAttribute('aria-hidden','true');s.setAttribute('data-e',raw);
- const u=document.createElementNS(NS,'use');u.setAttribute('href','#'+sym(k));s.appendChild(u);return s}
+ const u=document.createElementNS(NS,'use');u.setAttribute('href','#'+sym(k));s.appendChild(u);if(COL[k])fresh.push([s,COL[k]]);return s}
+/* an icon takes its own colour unless it sits on a light fill (a gold button, a pale card), where it keeps its text's colour */
+let fresh=[];
+function lightBehind(el){for(let x=el,i=0;x&&x.nodeType===1&&i<10;x=x.parentElement,i++){const m=/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(getComputedStyle(x).backgroundColor);
+ if(m&&(m[4]===undefined||+m[4]>.5))return (.2126*m[1]+.7152*m[2]+.0722*m[3])/255>.55}return false}
+function tint(){if(!fresh.length)return;const l=fresh;fresh=[];const seen=new Map();
+ const light=l.map(([s])=>{const p=s.parentElement;if(!p||!s.isConnected)return null;if(!seen.has(p))seen.set(p,lightBehind(p));return seen.get(p)});
+ l.forEach(([s,c],i)=>{if(light[i]===null)return;if(light[i])s.classList.add('gi-ink');else s.style.color=c})}
 /* the key a match draws with */
 function keyOf(m){RX.lastIndex=0;const x=RX.exec(m);if(!x)return null;return x[1]||x[2]||'?'}
 function strip(s){if(typeof s!=='string'||!TEST.test(s))return s;return s.replace(RX,'').replace(/[\uFE0F\u200D]/g,'').replace(/^\s+/,'').replace(/ {2,}/g,' ')}
 window.giStrip=strip;
 /* an emoji drawn as markup, for code that builds an icon on purpose: giHtml('🔥') */
-window.giHtml=function(e){const k=keyOf(e)||e;return `<svg class="gi" aria-hidden="true"><use href="#${sym(G[k]?k:'?')}"/></svg>`};
+window.giHtml=function(e){const k=keyOf(e)||e;return `<svg class="gi" aria-hidden="true"${COL[k]?` style="color:${COL[k]}"`:''}><use href="#${sym(G[k]?k:'?')}"/></svg>`};
 const NOSVG=/^(OPTION|TITLE|SELECT|OPTGROUP)$/,CODE=/^(SCRIPT|STYLE|TEXTAREA|NOSCRIPT|TEMPLATE)$/;
 function doText(t){
  const v=t.nodeValue;if(!v||!TEST.test(v))return;
@@ -506,10 +537,10 @@ const mo=new MutationObserver(list=>{if(busy)return;busy=true;try{for(const m of
  if(m.type==='childList'){m.addedNodes.forEach(n=>{if(n.isConnected)walk(n)})}
  else if(m.type==='characterData'){const t=m.target;if(t.isConnected&&TEST.test(t.nodeValue||''))doText(t)}
  else if(m.type==='attributes'){const el=m.target,v=el.getAttribute(m.attributeName);if(v&&TEST.test(v))el.setAttribute(m.attributeName,strip(v))}}
- }finally{mo.takeRecords();busy=false}});
-function start(){walk(document.documentElement);if(document.title&&TEST.test(document.title))document.title=strip(document.title);
+ tint()}finally{mo.takeRecords();busy=false}});
+function start(){walk(document.documentElement);tint();if(document.title&&TEST.test(document.title))document.title=strip(document.title);
  mo.observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTR})}
-if(document.readyState==='loading'){mo.observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTR});document.addEventListener('DOMContentLoaded',()=>walk(document.body))}else start();
+if(document.readyState==='loading'){mo.observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTR});document.addEventListener('DOMContentLoaded',()=>{walk(document.body);tint()})}else start();
 /* the browser's own dialogs can't draw, so they drop the emoji */
 ['alert','confirm','prompt'].forEach(f=>{const o=window[f];if(typeof o!=='function')return;window[f]=function(msg,...a){return o.call(window,strip(String(msg==null?'':msg)),...a)}});
 window.GI_KEYS=keys;window.GI_DRAW=k=>G[k];
