@@ -105,16 +105,25 @@ function mcRowT(o,b,bi,si,s,n,main,T){const it={s,b,bi,si},sd=T.sides;
  return `<div class="mcr${main?' me':''}${sd.some(x=>x.ids.length>2)?' two':''}" id="srw-${bi}-${si}" data-k="${bi}-${si}"><div class="mcbk"><span class="mcno" aria-hidden="true">${String(si+1).padStart(2,'0')}</span><b>${main?'Main event':'Segment '+(si+1)}</b>${main?SR_DRUM:''}</div>
  <div class="mcfr${sd.length>1?'':' solo'}">${face}</div>${mcRest(T.ex,s)}${mcFans(o,it)}${mcNote(s)}</div>`}
 /* one poster: the show's name, its banners top (main event) to bottom (opener), the night's fans */
-/* on a computer the banners sit two to a row (desk.js): the main event and a banner of three or four a side take a whole row,
-   and in each run of banners between those, an odd one out takes a whole row too (the first of the run), so no gap is left */
-function mcWide(rows){const full=r=>/^<div class="mcr( me| two|[^"]* two)/.test(r);let run=[];const out=rows.slice();
- const end=()=>{if(run.length%2)out[run[0]]=out[run[0]].replace('<div class="mcr','<div class="mcr wd');run=[]};
- rows.forEach((r,i)=>{if(full(r))end();else run.push(i)});end();return out}
+/* v851: on a computer (desk.js) each show's poster is laid out for the card that was booked, like a puzzle. Every banner
+   asks for the room its wrestlers need (mcNeed, in "photo widths": a side of one stands with its name beside it, a side of
+   two to four needs a mini card each, the plate and stars sit between); banners fill rows in running order until the next
+   one wouldn't fit, then each row is stretched to the full width in proportion (24 columns). The main event always has a
+   row of its own, and a row holding a side of three or four stands a little taller. Phones keep one banner under another. */
+const MC_ROW=12;
+function mcNeed(s){const T=mcTeams(s);const n=T?T.sides.map(x=>x.ids.length):(srPick(s)||[]).map(()=>1);
+ if(!n.length)return {w:4,big:false};const side=k=>k<=1?2.4:k;return {w:n.reduce((a,k)=>a+side(k),0)+1.4+(n.length===1?.8:0),big:n.some(k=>k>2)}}
+function mcLayout(b){const ix=b.segs.map((s,si)=>si).reverse(),n=b.segs.length,rows=[];let cur=null;
+ ix.forEach(si=>{const main=n>1&&si===n-1,nd=mcNeed(b.segs[si]);
+  if(main||!cur||cur.w+nd.w>MC_ROW){cur={it:[],w:0,main,big:false};rows.push(cur)}
+  cur.it.push({si,w:nd.w});cur.w+=nd.w;cur.big=cur.big||nd.big;if(main)cur=null});
+ const cs={};rows.forEach(r=>{let left=24;r.it.forEach((x,k)=>{const c=k===r.it.length-1?left:Math.max(5,Math.round(24*x.w/r.w));cs[x.si]=c;left-=c})});
+ return {cs,gr:rows.map(r=>r.main?'minmax(0,1.35fr)':r.big?'minmax(0,1.2fr)':'minmax(0,1fr)').join(' ')}}
 function mcPoster(o,k,i){const bi=o.blocks.findIndex(b=>b.brand===k);if(bi<0)return '';const b=o.blocks[bi],t=mcTheme(o,b),nm=mcWho(o,b);
  const sub=k==='x'?`Week ${o.week}`:`${esc(o.ppv?o.title:srNm(k))} · Week ${o.week}`;
- const rows=mcWide(b.segs.map((s,si)=>mcRow(o,b,bi,si)).reverse()).join('');
+ const L=mcLayout(b);const rows=b.segs.map((s,si)=>mcRow(o,b,bi,si).replace('<div class="mcr',`<div style="--cs:${L.cs[si]}" class="mcr`)).reverse().join('');
  return `<div class="mcp${i?'':' on'}" data-k="${k}" style="${mcVars(t)}"><div class="mch" data-nm="${esc(mcShow(o,b))}"><div class="mclogo" style="--n:${Math.max(6,nm.length)}">${esc(nm)}</div><div class="mcsub">${sub}</div></div>
- <div class="mcrows">${rows||'<div class="muted center">Nothing aired.</div>'}</div>
+ <div class="mcrows" style="--mcgr:${L.gr}">${rows||'<div class="muted center">Nothing aired.</div>'}</div>
  ${k==='x'?'':`<div class="mcft" id="srs-${k}"><span class="mcfl">Fans tonight</span><b>+0</b><em class="mcto"></em></div>`}</div>`}
 function mcHtml(R){const o=R.o;const ks=R.ks.filter(k=>o.blocks.some(b=>b.brand===k));if(o.blocks.some(b=>b.brand==='x'))ks.push('x');R.mck=ks;mcFitSoon();
  return `<div class="mcwrap${ks.length>2?' many':''}" id="mc" style="--mcn:${ks.length}">${ks.map((k,i)=>mcPoster(o,k,i)).join('')}<div class="mchint" id="mc-hint" hidden></div></div>`}
