@@ -519,6 +519,7 @@ A feud only becomes a **🔥🔥🔥 blood feud** (75 heat) once you give it a *
 - **🎯 Draft picks go straight through (v852, v855).** The draft's cap box shows what's left and about what this pick should cost, with no monthly forecast under it, and taking a wrestler well below the best one on the board no longer stops to ask.
 - **✂️ Free releases (v867).** Releasing a wrestler no longer pays out their contract, on the AEW roster or from ROH. Their salary comes off your payroll right away; a wrestler you cut still holds a grudge and asks 10% more to come back for a year.
 - **✂️ Nothing mentions a release payout (v871).** The callbacks for wrestlers you cut no longer say what you paid to let them go.
+- **▲ Heat arrows match the heat (v872).** The arrows on promo tiles line up with the average heat each kind of promo builds. Callouts, Heel / Face Turns and Championship Celebrations build a little less, so they sit clearly at one arrow.
 - **▲ Heat arrows on promo tiles (v870).** Promo tiles show how much heat a kind of promo builds with one to three orange arrows.
 - **🌡️ Heat tags on promo tiles (v869).** Promo tiles show the heat a kind of promo builds with the same orange tag feuds wear: Low heat, High heat or Max heat, fainter to solid.
 - **🎤 A line on every promo tile (v868).** Each tile in the Promo type tab says what that kind of promo is in a few words, above its icons.
