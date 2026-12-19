@@ -368,6 +368,20 @@ const css4=`@media ${MQ}{
  ${RV} .mcst .tws{font-size:clamp(15px,10cqh,26px)}
  ${RV} .mcr.me .mcst .tws{font-size:clamp(18px,10cqh,34px)}
  ${RV} .mcwin{font-size:clamp(10px,6cqh,15px)}
+ /* the stats on the photos and mini cards grow with the banner (statpop.js, matchcard.js); the WIN tag and a mini card's name sit just above them */
+ ${RV} .mcfr{--sxn:clamp(15px,11cqh,28px)}
+ ${RV} .mcfr .mcsv{gap:clamp(5px,3cqh,12px);padding-top:clamp(9px,6cqh,18px)}
+ ${RV} .mcfr .mcsv b,${RV} .mcr:not(.nt) .mcfr .mcsv .sxn::after{font-size:var(--sxn)}
+ ${RV} .mcfr .mcsv .hi b,${RV} .mcr:not(.nt) .mcfr .mcsv .hi .sxn::after{font-size:calc(var(--sxn) * 1.12)}
+ ${RV} .mcr:not(.nt) .mcfr .mcsv .sxn{font-size:0}
+ ${RV} .mcfr .mcsv i{font-size:calc(var(--sxn) * .66)}
+ ${RV} .mcph:has(.mcsv) .mcwin,${RV} .mcmn{bottom:calc(var(--sxn) * 1.15 + 4px)}
+ ${RV} .mcmn b{font-size:clamp(14px,10cqh,26px)}
+ ${RV} .mcxc>b{font-size:17px}
+ ${RV} .mcxc .mcsv b,${RV} .mcr:not(.nt) .mcxc .mcsv .sxn::after{font-size:16px}
+ ${RV} .mcr:not(.nt) .mcxc .mcsv .sxn{font-size:0}
+ ${RV} .mcxc .mcsv i{font-size:10.5px}
+ ${RV} .mcxc .mcsv .hi b,${RV} .mcr:not(.nt) .mcxc .mcsv .hi .sxn::after{font-size:18px}
  ${RV} .mctx>span{font-size:clamp(17px,14cqh,36px)}
  ${RV} .mcno{font-size:min(60cqh,220px)}
  ${RV} .mcr.me .mcbk b{font-size:clamp(18px,3vh,28px)}
