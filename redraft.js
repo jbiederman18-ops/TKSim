@@ -18,7 +18,7 @@ function rdOn(){return !!(S&&S.phase==='draft'&&S.draft&&S.draft.rd)}
 function rdVal(w){return w.pop*.5+w.ring*.35+w.mic*.15+room(w.ring)*UPS_K}
 function rdPlan(){const bs=brands(),g={};bs.forEach(b=>g[b]=fanGain(b));const ord=bs.slice().sort((a,b)=>g[a]-g[b]);
  const lead=ord[ord.length-1],top=g[lead],n={};
- ord.forEach(b=>n[b]=b===lead?RD_SLOTS.lead:top>0&&g[b]<top*RD_FAR?RD_SLOTS.far:RD_SLOTS.mid);return {ord,n}}
+ ord.forEach(b=>n[b]=b===lead?RD_SLOTS.lead:top>0&&g[b]<top*RD_FAR?RD_SLOTS.far:RD_SLOTS.mid);return {ord,n,lead}}
 function rdLeft(b){const r=S.draft&&S.draft.rd;if(!r||r.done[b])return 0;return Math.max(0,(r.n[b]||0)-(r.used[b]||0))}
 function rdCanBack(w,b){const r=S.draft&&S.draft.rd;return !!(r&&w&&w.own===b&&!w.rookie&&!w.cw&&!isChamp(w.id)&&!(r.got[b]||[]).includes(w.id)&&!(b==='p'&&typeof arcIn==='function'&&arcIn(w.id)))}
 function rdBacks(b){return ownList(b).filter(w=>rdCanBack(w,b))}
@@ -38,7 +38,7 @@ function rdNext(d){const r=d.rd,act=b=>rdLeft(b)>0;if(!d.order.some(act)){finish
  let g=0;while(!act(d.order[d.pick])&&g++<64){d.pick++;if(d.pick>=d.order.length){d.pick=0;d.round++}}
  d.rounds=Math.max(d.rounds,d.round);d.at=Date.now()}
 function rdStart(p){const bs=brands(),cap=Math.round(capFor(bs.length)*CAP_X),capB={},per=window.RD_ROOM!=null?window.RD_ROOM:RD_ROOM;bs.forEach(b=>capB[b]=Math.round(Math.max(payroll(b),cap)+p.n[b]*per));
- S.draft={rd:{n:p.n,used:{},done:{},got:{},sent:{},back:{}},round:1,pick:0,at:Date.now(),order:p.ord,rounds:Math.max(...p.ord.map(b=>p.n[b])),log:[],capB,pk:(S.draft&&S.draft.pk)||0,prev:S.draft||null};
+ S.draft={rd:{n:p.n,lead:p.lead,sn:seasonNo()-1,used:{},done:{},got:{},sent:{},back:{}},round:1,pick:0,at:Date.now(),order:p.ord,rounds:Math.max(...p.ord.map(b=>p.n[b])),log:[],capB,pk:(S.draft&&S.draft.pk)||0,prev:S.draft||null};
  S.phase='draft';dv='pick';
  news(`🔄 The offseason redraft is on: ${p.ord.map(b=>`${nameOf(b)} ${p.n[b]} swaps`).join(', ')}. ${nameOf(p.ord[0])} picks first.`);
  save();tab='home';if(ON()){/* season 1's auto-draft and pick queues don't carry over: every GM decides their own swaps */S.online.auto={};S.online.dq={};if(onClock()!=='p')mpPass(`The offseason redraft is on — you're on the clock.`,onClock());else mpPush()}render()}
@@ -96,7 +96,10 @@ function rdDone(){if(!rdOn()||onClock()!=='p')return;if(!confirm('Done swapping?
 hookStep('dPickLabel','redraft.js',{after(ctx,r,w,oc){if(rdOn()&&oc==='p'&&r==='Make the pick')return 'Swap them in'}});
 function rdHead(){const d=S.draft,r=d.rd;
  const row=b=>`<span class="tg${b==='p'?' good':''}">${esc(nameOf(b))}: ${r.done[b]?'done':`${rdLeft(b)} of ${r.n[b]} swaps left`}</span>`;
- return `<div class="card"><div class="h small">🔄 Offseason redraft</div><div class="muted tiny" style="margin:4px 0 8px">Every pick is a swap: take someone from the pool and send one of yours back, for free. Whoever gained the fewest fans last season picks first and gets the most swaps. Payroll can rise to ${moSal(d.capB.p)}. Champions, rookies and wrestlers in your arcs stay.</div>
+ /* why you got your swaps and your place in the order */
+ const at=d.order.indexOf('p'),slot=at===d.order.length-1?'last':at===0?'first':['first','second','third'][at],sw=`${r.n.p} swap${r.n.p===1?'':'s'}`,sn=r.sn||seasonNo()-1;
+ const why=!r.lead||at<0?'':r.lead==='p'?`You gained the most fans in Season ${sn}, so you get ${sw} and pick ${slot}.`:`${esc(nameOf(r.lead))} gained the most fans in Season ${sn}, so you get ${sw} and pick ${slot}.`;
+ return `<div class="card"><div class="h small">🔄 Offseason redraft</div><div class="muted tiny" style="margin:4px 0 8px">Each pick swaps one of yours for someone in the pool. Whoever you send back frees up their cap room, with no contract to pay out. Champions, rookies, created wrestlers and anyone in your arcs stay.${why?` ${why}`:''}</div>
  <div class="tags" style="margin:0">${d.order.map(row).join('')}</div>
  ${rdLeft('p')>0?`<button class="btn sec" style="margin-top:8px" ${onClock()==='p'?'':'disabled'} onclick="rdDone()">Done swapping</button>`:''}</div>`}
 hookStep('draftView','redraft.js',{after(ctx,h){try{if(S.draft&&S.draft.rd)return rdHead()+h}catch(e){console.warn('redraft view',e)}}});
