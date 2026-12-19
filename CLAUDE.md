@@ -115,6 +115,7 @@ v510 converted the old wrappers mechanically, so their label is the file name.
 | `draftcrowd.js` | Crowd tallies and crowd-aware picks in the draft (v443) |
 | `wrestlervoice.js` | Original promo lines for roster wrestlers |
 | `feuddir.js` | Feud directions: a blood feud needs a direction, each with one ending (feud match or outcome); `fdCap`, `fdLock`, `fdSettle`. Details: docs/systems.md |
+| `props.js`, `props/` | Arc props on the wrestler card (v889): `DUR` (on while an arc runs, from a stop) and `PAY` (saved in `w.gear` at the payoff), slots and positions in `PROPS`, `propsPay` from arcFinish, the fly-off / drop-on in arccel.js; a prop new to a card drops on the first time that card is really on screen (`propsWatch`, seen-state per screen, not saved). Pictures are Fluent Emoji (MIT, `props/LICENSE-fluent-emoji.txt`) plus drawn ones |
 | `camp.js`, `corduroy.webp` | Training camp, the first-time player's 4 weeks to the Royal Rumble. When you change a system a camp checklist line or stop describes, update it too and run `python3 tools/check-camp.py` (~2 min; GitHub also runs it on every push). Details: docs/systems.md |
 
 ## Checks to run (how to use each: docs/checks.md — read its section before running one)

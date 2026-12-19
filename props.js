@@ -1,0 +1,180 @@
+/* ===================== ARC PROPS =====================
+   Arcs change how a wrestler looks on their card. A prop is a picture laid over the card photo (props/*.svg): most are
+   Fluent Emoji clipart (MIT, props/LICENSE-fluent-emoji.txt); the wigs, the deerstalker, the pipe and the mustache are drawn.
+   Two kinds:
+   - DUR: on while an arc runs, from the stop that brings it in (a.have = stops aired so far; 0 = from the moment it's
+     assigned). Nothing is saved: it comes off by itself when the arc pays off, fails or is dropped.
+   - PAY: put on at the payoff and saved on the wrestler (w.gear = {prop: last absolute week, or 0 for good}).
+     arcFinish (arcs.js) calls propsPay, and the arc-complete screen (arccel.js) takes the arc's props off and drops the new ones on.
+   A prop that's new to a card drops on the first time this screen shows that card (propsWatch: assigning an arc, a stop airing).
+   One prop per slot; a running arc's prop covers a saved one in the same slot. The New Haircut wig is w.wig (cards.js wigOn).
+   */
+'use strict';
+(function(){
+/* where each prop sits on the card, in % of the card (5:7): x/y = top-left, w = width, r = tilt */
+const PROPS={
+ wig:{f:'wig.svg',s:'hair',x:14.5,y:4,w:71},
+ wigred:{f:'props/wig-red.svg',s:'hair',x:14.5,y:4,w:71},
+ deerstalker:{f:'props/deerstalker.svg',s:'head',x:27,y:6,w:46},
+ cap:{f:'props/billed-cap.svg',s:'head',x:30,y:7,w:40},
+ mortarboard:{f:'props/graduation-cap.svg',s:'head',x:28,y:2,w:44,r:-6},
+ mouse:{f:'props/mouse-face.svg',s:'head',x:37,y:5,w:26,r:8},
+ headset:{f:'props/headphone.svg',s:'head',x:19,y:1,w:62},
+ halo:{f:'props/sparkles.svg',s:'head',x:35,y:0,w:30},
+ mustache:{f:'props/mustache.svg',s:'lip',x:37,y:31,w:26},
+ pipe:{f:'props/pipe.svg',s:'mouth',x:53,y:33,w:30,r:-4},
+ bandage:{f:'props/adhesive-bandage.svg',s:'cheek',x:55,y:27,w:14,r:-20},
+ tie:{f:'props/necktie.svg',s:'chest',x:40,y:42,w:20},
+ beads:{f:'props/prayer-beads.svg',s:'chest',x:36,y:38,w:28},
+ chains:{f:'props/chains.svg',s:'chest',x:36,y:39,w:30},
+ squirrel:{f:'props/chipmunk.svg',s:'shoulder',x:68,y:32,w:28,r:6},
+ balloon:{f:'props/balloon.svg',s:'float',x:68,y:0,w:30,r:8},
+ blood:{f:'props/drop-of-blood.svg',s:'badge',x:56,y:14,w:10,r:10},
+ box:{f:'props/package.svg',s:'cover',x:6,y:2,w:88},
+ /* held items: left of the photo, above the name */
+ envelope:{f:'props/envelope.svg',s:'hand',x:3,y:32,w:30,r:-12},
+ crayon:{f:'props/crayon.svg',s:'hand',x:3,y:32,w:30,r:-8},
+ briefcase:{f:'props/briefcase.svg',s:'hand',x:3,y:32,w:30,r:-6},
+ teddy:{f:'props/teddy-bear.svg',s:'hand',x:3,y:32,w:30,r:-8},
+ saw:{f:'props/carpentry-saw.svg',s:'hand',x:3,y:32,w:32,r:-10},
+ backpack:{f:'props/backpack.svg',s:'hand',x:3,y:32,w:30,r:-6},
+ lotus:{f:'props/lotus.svg',s:'hand',x:3,y:32,w:30},
+ crutch:{f:'props/crutch.svg',s:'hand',x:3,y:32,w:32,r:-4},
+ ticket:{f:'props/admission-tickets.svg',s:'hand',x:3,y:32,w:30,r:-12},
+ phone:{f:'props/mobile-phone.svg',s:'hand',x:3,y:32,w:30,r:-10},
+ tape:{f:'props/videocassette.svg',s:'hand',x:3,y:32,w:30,r:-10},
+ record:{f:'props/optical-disk.svg',s:'hand',x:3,y:32,w:30,r:-10},
+ ham:{f:'props/meat-on-bone.svg',s:'hand',x:3,y:32,w:30,r:-10},
+ telescope:{f:'props/telescope.svg',s:'hand',x:3,y:32,w:32,r:-6},
+ moneybag:{f:'props/money-bag.svg',s:'hand',x:3,y:32,w:30,r:-8},
+ menorah:{f:'props/menorah.svg',s:'hand',x:3,y:32,w:32},
+ scissors:{f:'props/scissors.svg',s:'hand',x:3,y:32,w:30,r:-20},
+ /* worn on the wrist or finger: right, above the name */
+ ring:{f:'props/ring.svg',s:'side',x:72,y:48,w:22,r:12},
+ watch:{f:'props/watch.svg',s:'side',x:72,y:46,w:24,r:12},
+ /* the shadow realm: a dark tint that deepens every week */
+ shadow1:{fx:'shd',s:'tint',o:.3},shadow2:{fx:'shd',s:'tint',o:.55},shadow3:{fx:'shd',s:'tint',o:.8}
+};
+/* the order slots stack in, back to front */
+const SLOTS=['tint','float','hair','head','shoulder','chest','badge','cheek','lip','mouth','hand','side','cover'];
+
+/* While an arc runs. k = arc, sl = storyline (leave out for every storyline), from = stops aired before it goes on,
+   who = a / b / c / killer / f (everyone in the arc's faction), p = the prop (or a function of the arc), if = an extra test */
+const DUR=[
+ {k:'mystery',p:'deerstalker'},{k:'mystery',p:'pipe'},           /* the detective, from the moment it's assigned */
+ {k:'mystery',who:'killer',p:'chains'},                          /* named, waiting for justice */
+ {k:'taxdog',p:'envelope'},                                      /* seven years of IRS letters */
+ {k:'redemption',sl:'balloon',from:1,p:'balloon'},               /* "A loss. Shows up carrying a single balloon" */
+ {k:'redemption',sl:'balloon',from:2,p:'wigred'},                /* "Their hair is red now" */
+ {k:'redemption',sl:'tape',from:3,p:'scissors'},                 /* "The hair goes" */
+ {k:'crayon',p:'crayon'},                                        /* the magic crayon is the premise */
+ {k:'daddy',from:1,p:'teddy'},                                   /* "a 7-year-old turns up at the door" */
+ {k:'sellout',p:'briefcase'},                                    /* being courted */
+ {k:'voice',sl:'taxidermy',p:'squirrel'},                        /* already deep into it: "shows off the latest specimen" */
+ {k:'wedding',who:'b',from:1,p:'ring'},{k:'wedding',who:'c',from:1,p:'ring'},  /* the engagement */
+ {k:'wedding',from:2,p:'ring'},                                  /* "Speak now": married all along */
+ {k:'mouse',who:'b',p:'cap'},                                    /* the hat that's hiding something */
+ {k:'faith',from:1,p:'beads'},                                   /* "The calling: finds religion" */
+ {k:'peace',sl:'wood',from:1,p:'saw'},{k:'peace',sl:'nature',from:1,p:'backpack'},
+ {k:'peace',sl:'nuns',from:1,p:'beads'},{k:'peace',sl:'zen',from:1,p:'lotus'},  /* once they've walked away */
+ {k:'gout',p:'crutch'},                                          /* has gout from the start */
+ {k:'comeback',p:'bandage'},                                     /* the injury comes first */
+ {k:'pain',from:1,p:'bandage'},                                  /* after "Asking for it" */
+ {k:'fan',from:1,p:'ticket'},                                    /* after hopping the rail */
+ {k:'twitch',sl:'twitch',from:1,p:'headset'},{k:'twitch',sl:'fcw',from:1,p:'phone'},  /* once they've gone live */
+ {k:'demo',p:'tape'},                                            /* guarding the demo from the start */
+ {k:'heelturn',sl:'glowbox',from:1,p:'halo'},                    /* after looking in the box */
+ {k:'heelturn',sl:'watch',from:1,p:'watch'},                     /* after showing off the watch */
+ {k:'faceturn',sl:'ham',from:1,p:'ham'},                         /* after the first bite */
+ {k:'team',sl:'stars',from:1,p:'telescope'},                     /* after finding the constellation */
+ {k:'stakes',sl:'crimes',from:1,p:'moneybag'},                   /* after the first crime */
+ {k:'oil',from:3,p:'menorah'},                                   /* "The lights" */
+ {k:'rebrand',sl:'box',p:'box'},                                 /* inside the box until the debut */
+ {k:'rebrand',sl:'shadow',p:a=>'shadow'+Math.min(3,(a.have||0)+1)}  /* stranger every week */
+];
+/* At the payoff. ch = the decision it took (a.choice), wk = weeks it stays (leave out to keep it for good) */
+const PAY=[
+ {k:'taxdog',p:'mustache'},                                      /* the new identity's disguise */
+ {k:'mystery',who:'killer',p:'chains',wk:2},                     /* brought to justice */
+ {k:'redemption',sl:'balloon',p:'wigred'},                       /* the balloon goes; the red hair stays */
+ {k:'crayon',p:'crayon'},
+ {k:'daddy',ch:'stays',p:'teddy'},
+ {k:'sellout',ch:'sign',p:'tie'},
+ {k:'voice',sl:'taxidermy',p:'squirrel'},
+ {k:'wedding',ch:'throuple',p:'ring'},{k:'wedding',ch:'throuple',who:'b',p:'ring'},{k:'wedding',ch:'throuple',who:'c',p:'ring'},
+ {k:'mouse',ch:'mouse',who:'b',p:'mouse'},                       /* the hat comes off, and there's a mouse */
+ {k:'faith',p:'beads'},{k:'faith',ch:'convert',who:'f',p:'beads'},
+ {k:'school',p:'mortarboard',wk:2},                              /* graduation */
+ {k:'hardcore',p:'blood'},
+ {k:'pain',p:'bandage',wk:1},                                    /* a week to heal */
+ {k:'demo',ch:'studio',p:'record'},
+ {k:'heelturn',sl:'watch',p:'watch'},
+ {k:'oil',p:'menorah',wk:1}
+];
+const A_W=()=>{try{return AW()}catch(e){return 0}};
+function whoOf(a,who){
+ if(!who||who==='a')return [a.a];if(who==='b'||who==='c')return a[who]?[a[who]]:[];if(who==='killer')return a.killer?[a.killer]:[];
+ if(who==='f'){const t=(S.teams||[]).find(t=>t.id===a.f);return t?t.m.slice():[]}return []}
+const fits=(r,a)=>r.k===a.k&&(!r.sl||r.sl===a.sl)&&(!r.ch||r.ch===a.choice);
+/* the props an arc has on who right now (have = stops aired) */
+function durOf(a,id,have){const h=have==null?(a.have||0):have;const out=[];
+ DUR.forEach(r=>{if(!fits(r,a)||h<(r.from||0)||!whoOf(a,r.who).includes(id))return;const p=typeof r.p==='function'?r.p(Object.assign({},a,{have:h})):r.p;if(PROPS[p])out.push(p)});return out}
+function gearOf(w){const g=w&&w.gear;const out=[];if(w&&typeof wigOn==='function'&&wigOn(w))out.push('wig');if(!g)return out;const now=A_W();
+ for(const p in g){if(!PROPS[p])continue;if(g[p]&&g[p]<now){delete g[p];continue}out.push(p)}return out}
+/* everything on w's card, one per slot: saved gear first, running arcs on top (opt.skip = an arc to leave out) */
+function propsOf(w,opt){if(!w)return [];opt=opt||{};const l=gearOf(w);
+ try{(Array.isArray(S.arcs)?S.arcs:[]).forEach(a=>{if(a.done||a===opt.skip)return;durOf(a,w.id).forEach(p=>l.push(p));
+  /* a copycat wears whatever the one they copy is wearing */
+  if(a.k==='copycat'&&a.a===w.id&&a.b&&!opt.cc){const B=(S.w||{})[a.b];if(B)propsOf(B,{cc:1}).forEach(p=>l.push(p))}})}catch(e){}
+ return propsSlot(l)}
+/* one per slot (the last one listed wins), back to front */
+function propsSlot(l){const by={};l.forEach(p=>{if(PROPS[p])by[PROPS[p].s]=p});return SLOTS.filter(s=>by[s]).map(s=>by[s])}
+function propHtml(p,cls,wid){const P=PROPS[p];if(!P)return '';const d=`data-p="${p}"${wid?` data-w="${wid}"`:''}`;
+ if(P.fx)return `<i class="tcpr tcfx ${P.fx}${cls?' '+cls:''}" ${d} style="opacity:${P.o}"></i>`;
+ return `<img class="tcpr${cls?' '+cls:''}" ${d} src="${P.f}" alt="" style="left:${P.x}%;top:${P.y}%;width:${P.w}%${P.r?`;--r:${P.r}deg`:''}">`}
+/* ---- new props drop on: a prop this screen hasn't seen on that wrestler's card yet (an arc just assigned, a stop that just
+   aired, someone else's payoff) is drawn with .pnew, and drops on with a shake and a pop the first time the card is really on
+   screen and not under a sheet (propsWatch). What's been seen is kept per screen, not in the save: on loading a game everything
+   it already wears counts as seen. ---- */
+let SEEN=null,SEENK=null;
+function seenInit(){const k=S&&(S.seed||S);if(SEEN&&SEENK===k)return;SEEN={};SEENK=k;for(const id in (S&&S.w||{}))SEEN[id]=new Set(propsOf(S.w[id]))}
+function seen(id,p,set){seenInit();if(set){(SEEN[id]=SEEN[id]||new Set()).add(p);return true}return !!(SEEN[id]&&SEEN[id].has(p))}
+/* the card's overlay: o.props = an exact list, o.nowig = none */
+function propsHtml(w,o){o=o||{};if(o.nowig)return '';if(o.props)return o.props.map(p=>propHtml(p)).join('');
+ const l=propsOf(w);seenInit();if(!SEEN[w.id])SEEN[w.id]=new Set(l);
+ /* something that came off can drop on again later */
+ SEEN[w.id].forEach(p=>{if(!l.includes(p))SEEN[w.id].delete(p)});
+ return l.map(p=>propHtml(p,SEEN[w.id].has(p)||PROPS[p].fx?'':'pnew',w.id)).join('')}
+const RMq=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+function propsWatch(){if(document.hidden)return;const l=document.querySelectorAll('.tcpr.pnew');if(!l.length)return;const vw=innerWidth,vh=innerHeight,go=[];
+ l.forEach(el=>{const id=el.dataset.w,p=el.dataset.p;if(seen(id,p)){el.classList.remove('pnew');return}
+  const card=el.closest('.tkc'),r=(card||el).getBoundingClientRect();if(!card||r.width<2)return;
+  const x=r.left+r.width/2,y=r.top+r.height*.35;if(x<0||y<0||x>=vw||y>=vh)return;
+  const top=document.elementFromPoint(x,y);if(top&&card.contains(top))go.push(el)});
+ go.forEach(el=>{seen(el.dataset.w,el.dataset.p,1);el.classList.remove('pnew');if(RMq())return;el.classList.add('drop');
+  const f=el.closest('.tcf');setTimeout(()=>{if(!f||!f.isConnected)return;f.classList.remove('prshake');void f.offsetWidth;f.classList.add('prshake');try{if(typeof sfx==='function')sfx('pop')}catch(e){}},700)})}
+setInterval(propsWatch,300);
+/* the payoff: saves the new gear. Returns what the arc-complete screen animates for the wrestler: off (the arc's own props,
+   coming off) and on (new ones, dropping on). Called by arcFinish after a.choice is settled. */
+/* saves a prop (until = last week, 0 = for good). Something for good replaces whatever was in its slot; something for a few
+   weeks goes on top and lets it show again after. The New Haircut wig lives in w.wig: -1 once another hairstyle replaces it */
+function gearPut(w,p,until){const g=w.gear=w.gear||{};const sl=PROPS[p].s;const keep=g[p]===0||until===0?0:Math.max(g[p]||0,until);
+ if(until===0){for(const q in g)if(PROPS[q]&&PROPS[q].s===sl)delete g[q];if(sl==='hair')w.wig=p==='wig'?1:-1}
+ if(p==='wig')return;delete g[p];g[p]=keep}
+function propsPay(a){const A=(S.w||{})[a.a];if(!A)return null;
+ const off=durOf(a,a.a,Math.max(a.need||0,a.have||0)),on=[],now=A_W();
+ const was=propsSlot(propsOf(A,{skip:a}).filter(p=>!(a.k==='haircut'&&p==='wig')).concat(off));
+ PAY.forEach(r=>{if(!fits(r,a)||!PROPS[r.p])return;whoOf(a,r.who).forEach(id=>{const w=(S.w||{})[id];if(!w)return;
+  gearPut(w,r.p,r.wk?now+r.wk:0);if(id===a.a)on.push(r.p)})});
+ if(a.k==='haircut'){gearPut(A,'wig',0);on.push('wig')}
+ const r={was,off:off.filter(p=>!on.includes(p)),on:on.filter(p=>!was.includes(p))};r.on.forEach(p=>seen(A.id,p,1));return r.off.length||r.on.length?r:null}
+Object.assign(window,{propsWatch,PROPS,propsOf,propsSlot,propsHtml,propHtml,propsPay});
+const css=`.tkc .tcpr{position:absolute;height:auto;z-index:1;pointer-events:none;transform:rotate(var(--r,0deg));filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))}
+.tkc .tcfx{inset:0;filter:none;transform:none}
+.tkc .tcpr.drop{animation:prDrop .85s cubic-bezier(.3,.7,.4,1) both}
+.tkc .tcf.prshake{animation:prShake .5s ease-in-out}
+@keyframes prDrop{0%{transform:translateY(-160%) rotate(-14deg);opacity:0}15%{opacity:1}55%{transform:translateY(4%) rotate(calc(var(--r,0deg) + 4deg))}75%{transform:translateY(-3%) rotate(calc(var(--r,0deg) - 2deg))}100%{transform:rotate(var(--r,0deg))}}
+@keyframes prShake{20%{transform:translateX(-3%) rotate(-1.5deg)}40%{transform:translateX(3%) rotate(1.5deg)}60%{transform:translateX(-2%) rotate(-.8deg)}80%{transform:translateX(1%)}}
+.tkc .tcfx.shd{background:radial-gradient(ellipse at 50% 30%,rgba(60,0,90,.15),rgba(25,0,45,.95) 75%);mix-blend-mode:multiply}`;
+const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+})();

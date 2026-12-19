@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 70">
+<defs><linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2c18"/><stop offset="1" stop-color="#1e0f06"/></linearGradient></defs>
+<!-- an original big fake handlebar mustache -->
+<path d="M100 18C86 4 62 6 48 18C34 30 20 40 6 30C2 44 18 60 40 58C62 56 84 44 100 34C116 44 138 56 160 58C182 60 198 44 194 30C180 40 166 30 152 18C138 6 114 4 100 18Z" fill="url(#m)" stroke="#120804" stroke-width="3" stroke-linejoin="round"/>
+<path d="M58 22C70 16 84 18 94 26M142 22C130 16 116 18 106 26" stroke="#8a5a34" stroke-width="3" fill="none" opacity=".6" stroke-linecap="round"/>
+</svg>

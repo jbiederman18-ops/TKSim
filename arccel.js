@@ -28,9 +28,10 @@ const css=`
 #acl .aclc.shake .tkc{animation:aclShake .5s ease-in-out}
 #acl .aclc.glow .tcf{box-shadow:inset 0 0 0 1px #3a3b42,0 0 26px rgba(242,193,78,.5),0 6px 14px rgba(0,0,0,.55)}
 #acl .aclc .shine{position:absolute;top:-20px;bottom:-20px;left:0;width:70px;z-index:5;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,241,194,.55),transparent);animation:aclShine .7s .1s ease-in-out both}
-#acl .aclc .wig{position:absolute;left:14.5%;top:4%;width:71%;height:auto;z-index:1;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
-#acl .aclc .wig.drop{animation:aclWig .85s cubic-bezier(.3,.7,.4,1) both}
-@keyframes aclWig{0%{transform:translateY(-140%) rotate(-14deg)}55%{transform:translateY(4%) rotate(4deg)}75%{transform:translateY(-3%) rotate(-2deg)}100%{transform:none}}
+#acl .aclc .tcpr.drop{animation:aclWig .85s cubic-bezier(.3,.7,.4,1) both}
+#acl .aclc .tcpr.off{animation:aclOff .6s ease-in both}
+@keyframes aclWig{0%{transform:translateY(-140%) rotate(-14deg)}55%{transform:translateY(4%) rotate(calc(var(--r,0deg) + 4deg))}75%{transform:translateY(-3%) rotate(calc(var(--r,0deg) - 2deg))}100%{transform:rotate(var(--r,0deg))}}
+@keyframes aclOff{0%{transform:rotate(var(--r,0deg))}25%{transform:translateY(8%) rotate(var(--r,0deg))}100%{transform:translateY(-170%) rotate(40deg);opacity:0}}
 #acl .aclc .tkst b.up{color:var(--gold2,#f5cf68)}#acl .aclc .tkst b.pp{display:inline-block;animation:aclPop .5s ease-out}
 #acl .stamp{position:absolute;left:-50px;right:-50px;top:40%;text-align:center;z-index:6;pointer-events:none;animation:aclStamp .5s cubic-bezier(.2,.9,.3,1.3) both}
 #acl .stamp span{display:inline-block;background:var(--red,#c8302a);box-shadow:inset 0 0 0 2px var(--gold,#f2c14e),0 6px 14px rgba(0,0,0,.55);padding:7px 18px 5px;font:900 italic 40px/1 'BC',Impact,sans-serif;text-transform:uppercase;color:#fff}
@@ -96,8 +97,10 @@ function arcCelPlay(e,opt){opt=opt||{};return new Promise(res=>{const c=e&&e.cel
  /* someone else's arc (a league): their name on it */
  const who=W.own&&W.own!=='p'&&typeof nameOf==='function'?nameOf(W.own):'';
  const old=document.getElementById('acl');if(old)old.remove();
+ /* the arc's props: what they wore going in (was), what comes off with the payoff (off), what goes on (on). An arc with no props of its own has no pr: they wear what they wear now (a payoff from before arc props: the New Haircut wig drops on) */
+ const PR=c.pr||{was:null,off:[],on:c.k==='haircut'?['wig']:[]};if(!PR.was)PR.was=typeof propsOf==='function'?propsOf(W).filter(p=>!PR.on.includes(p)):[];
  const wb=Object.assign({},W,{ring:c.r0,mic:c.m0,pop:c.p0});
- let card='';try{card=typeof tcCard==='function'?tcCard(wb,{noWear:true,nofg:true,nowig:true}):''}catch(x){card=''}
+ let card='';try{card=typeof tcCard==='function'?tcCard(wb,{noWear:true,nofg:true,props:PR.was}):''}catch(x){card=''}
  const el=document.createElement('div');el.id='acl';el.setAttribute('role','dialog');el.setAttribute('aria-label',`Arc complete: ${who?who+"'s ":''}${W.name}, ${c.n}`);
  el.innerHTML=`<i class="bm a"></i><i class="bm b"></i><i class="fl"></i><div class="sps"></div><div class="aclw"><div class="aclk">${who?`${esc2(who)}'s arc payoff`:'Arc payoff'} · ${esc2(W.name)}</div><div class="aclh">Arc complete</div><div class="aclnm" hidden><div class="acln">${esc2(c.n)}</div><div class="aclbar"></div></div><div class="aclc" hidden>${card}</div><div class="aclp aclst" hidden>${row('r','RING',c.r0)}${row('m','MIC',c.m0)}${row('p','POP',c.p0)}</div><div class="aclp aclf" hidden><div><div class="t">Fans this arc brought in</div><div class="n">+0</div></div><div class="sp2">${c.fb>0?`<div>During the build <b class="fb">+0</b></div>`:''}<div>Payoff night <b class="fp">+0</b></div></div></div><div class="aclxs"></div><div class="aclgo" hidden><button type="button">Continue</button></div></div><span class="aclskip">Tap to skip</span>`;
  document.body.appendChild(el);
@@ -113,15 +116,20 @@ function arcCelPlay(e,opt){opt=opt||{};return new Promise(res=>{const c=e&&e.cel
    if(f<1)RAF.push(requestAnimationFrame(tick));else ok()};RAF.push(requestAnimationFrame(tick))});
  const count=(sel,to,ms)=>{const b=q(sel);if(!b)return;const t0=performance.now();const tick=now=>{if(closed)return;const f=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-f,3);b.textContent='+'+fk(to*e);if(f<1)RAF.push(requestAnimationFrame(tick))};RAF.push(requestAnimationFrame(tick))};
  const pBase=c.p1-c.bp;
- /* New Haircut: the new look drops onto their card */
- const wig=anim=>{if(c.k!=='haircut'||q('.aclc .wig'))return;const f=q('.aclc .tcf');if(!f)return;f.insertAdjacentHTML('beforeend',`<img class="wig${anim?' drop':''}" src="wig.svg" alt="">`);if(anim){const cw=q('.aclc');setTimeout(()=>{if(!closed){cw.classList.remove('shake');void cw.offsetWidth;cw.classList.add('shake');sfx('pop')}},700)}};
+ /* the arc's props: off with the old, on with the new look (props.js) */
+ const dress=anim=>{const f=q('.aclc .tcf');if(!f||f.dataset.pr)return;f.dataset.pr=1;const P=window.PROPS||{};
+  /* the arc's props fly off, then the new look drops on (a new prop takes the slot of anything it covers) */
+  const slots=new Set(PR.on.map(p=>P[p]&&P[p].s));
+  f.querySelectorAll('.tcpr').forEach(x=>{const p=x.dataset.p;if(!PR.off.includes(p)&&!(P[p]&&slots.has(P[p].s)))return;if(!anim){x.remove();return}x.classList.add('off');setTimeout(()=>x.remove(),650)});
+  const put=()=>{if(closed&&anim)return;const h=PR.on.map(p=>typeof propHtml==='function'?propHtml(p,anim?'drop':''):'').join('');const nb=f.querySelector('.tcb');if(nb)nb.insertAdjacentHTML('beforebegin',h);else f.insertAdjacentHTML('beforeend',h)};
+  if(!anim){put();return}if(!PR.on.length)return;setTimeout(()=>{put();const cw=q('.aclc');setTimeout(()=>{if(!closed){cw.classList.remove('shake');void cw.offsetWidth;cw.classList.add('shake');sfx('pop')}},700)},PR.off.length?450:0)};
  /* the end state, for a tap or reduced motion */
  const finish=()=>{if(done)return;done=true;closed=true;T.forEach(clearTimeout);RAF.forEach(cancelAnimationFrame);closed=false;
   el.classList.add('calm');['.aclnm','.aclc','.aclst','.aclf','.aclgo'].forEach(s=>{const n=q(s);if(n)n.hidden=false});
   [['r',c.r0,c.r1,0],['m',c.m0,c.m1,0],['p',c.p0,c.p1,c.bp]].forEach(([k,a,b,bk])=>{const rw=q(`.aclr[data-k="${k}"]`);if(!rw)return;const sb=stripB(k);if(sb)sb.textContent=b;
    if(b>a){rw.classList.add('on');if(sb)sb.classList.add('up');rw.querySelector('s').style.width=(b-a)+'%';const g=rw.querySelectorAll('.v span');g[0].textContent='+'+(b-a-bk);if(bk)g[1].textContent='+'+bk}rw.querySelector('b').textContent=b});
   if(c.brk&&!q('.stamp'))q('.aclc').insertAdjacentHTML('beforeend','<div class="stamp"><span>Breakthrough!</span></div>');
-  wig(false);q('.aclf .n').textContent='+'+fk(c.fb+c.fp);if(q('.fb'))q('.fb').textContent='+'+fk(c.fb);q('.fp').textContent='+'+fk(c.fp);chips();const sk=q('.aclskip');if(sk)sk.remove()};
+  dress(false);q('.aclf .n').textContent='+'+fk(c.fb+c.fp);if(q('.fb'))q('.fb').textContent='+'+fk(c.fb);q('.fp').textContent='+'+fk(c.fp);chips();const sk=q('.aclskip');if(sk)sk.remove()};
  const chips=()=>{const x=q('.aclxs');if(x.childNodes.length||!(c.chips||[]).length)return;x.innerHTML=c.chips.map(t=>`<div class="aclp aclx">${esc2(t)}</div>`).join('')};
  const close=()=>{if(el.classList.contains('out'))return;closed=true;T.forEach(clearTimeout);RAF.forEach(cancelAnimationFrame);el.classList.add('out');setTimeout(()=>{el.remove();res()},300)};
  el.addEventListener('click',ev=>{ev.stopPropagation();if(ev.target.closest('.aclgo button')){close();return}if(!done)finish()});
@@ -133,7 +141,7 @@ function arcCelPlay(e,opt){opt=opt||{};return new Promise(res=>{const c=e&&e.cel
  for(let i=0;i<26;i++){const s=document.createElement('i');s.className='sp';s.style.left=(5+Math.random()*90)+'%';s.style.setProperty('--dx',Math.round((Math.random()-.5)*120)+'px');s.style.setProperty('--dy',-Math.round(420+Math.random()*380)+'px');s.style.animationDelay=(Math.random()*.7).toFixed(2)+'s';sps.appendChild(s)}
  at(550,()=>{q('.aclnm').hidden=false});
  at(1050,()=>{q('.aclc').hidden=false});
- at(1500,()=>wig(true));
+ at(1500,()=>dress(true));
  at(1500,()=>{el.classList.add('calm')});
  at(1700,()=>{q('.aclst').hidden=false});
  at(c.k==='haircut'?2800:2200,async()=>{

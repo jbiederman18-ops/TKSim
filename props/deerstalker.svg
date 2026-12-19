@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 130">
+<defs>
+<pattern id="c" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#a07a4c"/><path d="M0 4h16M0 12h16" stroke="#6b4a26" stroke-width="2.5" opacity=".7"/><path d="M4 0v16M12 0v16" stroke="#6b4a26" stroke-width="2.5" opacity=".55"/><path d="M8 0v16" stroke="#d8b47c" stroke-width="1" opacity=".5"/></pattern>
+<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+</defs>
+<!-- an original deerstalker: crown, front and back brims, ear flaps tied up top -->
+<path d="M8 96C22 84 46 82 60 88L58 104C40 104 22 106 8 96Z" fill="url(#c)" stroke="#4a3018" stroke-width="3"/>
+<path d="M192 96C178 84 154 82 140 88L142 104C160 104 178 106 192 96Z" fill="url(#c)" stroke="#4a3018" stroke-width="3"/>
+<path d="M44 96C40 48 64 14 100 12C136 14 160 48 156 96C124 104 76 104 44 96Z" fill="url(#c)" stroke="#4a3018" stroke-width="3.5"/>
+<path d="M44 96C40 48 64 14 100 12C136 14 160 48 156 96C124 104 76 104 44 96Z" fill="url(#s)"/>
+<path d="M100 13C96 40 96 70 100 100" stroke="#4a3018" stroke-width="2.5" fill="none" opacity=".6"/>
+<path d="M56 60C48 72 46 90 50 112C56 120 66 118 70 110C70 92 70 76 70 62Z" fill="url(#c)" stroke="#4a3018" stroke-width="3"/>
+<path d="M144 60C152 72 154 90 150 112C144 120 134 118 130 110C130 92 130 76 130 62Z" fill="url(#c)" stroke="#4a3018" stroke-width="3"/>
+<path d="M66 62C78 40 92 34 100 34M134 62C122 40 108 34 100 34" stroke="#3a2412" stroke-width="3" fill="none" stroke-linecap="round"/>
+<circle cx="100" cy="34" r="5" fill="#3a2412"/>
+</svg>

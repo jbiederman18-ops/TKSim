@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 110">
+<defs>
+<linearGradient id="w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8743a"/><stop offset=".5" stop-color="#8a4a1c"/><stop offset="1" stop-color="#4e260c"/></linearGradient>
+<linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a3e"/><stop offset="1" stop-color="#111"/></linearGradient>
+</defs>
+<!-- an original calabash-style detective pipe: stem from the mouth on the left, bowl curling down to the right -->
+<path d="M6 30C30 28 60 34 84 48L80 58C58 46 30 40 6 40Z" fill="url(#t)" stroke="#000" stroke-width="2"/>
+<path d="M80 46C96 54 108 62 112 76L96 82C92 70 86 62 76 58Z" fill="url(#w)" stroke="#3a1c08" stroke-width="2.5"/>
+<path d="M96 40C92 70 104 104 128 104C148 104 156 80 152 40Z" fill="url(#w)" stroke="#3a1c08" stroke-width="3"/>
+<ellipse cx="124" cy="40" rx="28" ry="8" fill="#2a1608" stroke="#3a1c08" stroke-width="3"/>
+<ellipse cx="124" cy="40" rx="20" ry="4.5" fill="#e0602a" opacity=".85"/>
+<path d="M104 52C104 76 112 94 126 98" stroke="#fff" stroke-width="3" fill="none" opacity=".25" stroke-linecap="round"/>
+<path d="M120 26C112 16 128 10 120 0M134 28C128 20 140 14 134 6" stroke="#ddd" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round"/>
+</svg>
