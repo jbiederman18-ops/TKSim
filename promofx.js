@@ -14,6 +14,7 @@ const P={
  crown:'<path d="M2 6l5 4.500L12 3l5 7.500L22 6l-2 11H4zM4 18.800h16V21H4z"/>',
  swap:'<path d="M15 2.500l6.500 5-6.500 5V9H3V6h12zM9 11.500V15h12v3H9v3.500l-6.500-5z"/>',
  crowd:'<path d="M12 4a3.600 3.600 0 1 1 0 7.200A3.600 3.600 0 0 1 12 4zM5 7.500a2.600 2.600 0 1 1 0 5.200 2.600 2.600 0 0 1 0-5.200zm14 0a2.600 2.600 0 1 1 0 5.200 2.600 2.600 0 0 1 0-5.200zM6.800 20c0-4.400 2-7.300 5.200-7.300s5.200 2.900 5.200 7.300zM.8 20c0-3.600 1.400-6 4-6 .7 0 1.300.2 1.800.5-1 1.500-1.500 3.400-1.500 5.500zm18.100 0c0-2.100-.5-4-1.500-5.500.5-.3 1.100-.5 1.800-.5 2.600 0 4 2.400 4 6z"/>',
+ bolt:'<path d="M14 1.500L4 13.500h6.500L9 22.500l11-13h-6.700z"/>',
  cal:'<path fill-rule="evenodd" d="M6 1.500h2.500V4h7V1.500H18V4h4v18H2V4h4zM4.300 9.500v10.200h15.400V9.500zM7 12h4v4H7z"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
 const MOR=['smile','Morale'],MIC=['mic','Mic skill'],CH=['link','Chemistry'],PR=['crown','Prestige'],TU=['swap','Switches sides'],POP=['crowd','Popularity'];
@@ -25,4 +26,11 @@ const FX={callout:[2],battle:[3],openc:[1,['cal','Sets up a match']],attack:[4],
 const HW=['','Builds some heat','Builds more heat','Builds a lot of heat','Builds the most heat'];
 window.promoChips=function(type,b){const f=FX[type];if(!f)return '';const [h,...l]=Array.isArray(f)?f:b?f.duo:f.solo;
  return `<span class="txfx">${h?`<b class="fxh" role="img" aria-label="${HW[h]}">Heat<span>${svg('up').repeat(h)}</span></b>`:''}${l.map(([i,t])=>`<b>${svg(i)}${t}</b>`).join('')}</span>`};
+/* the Title tab: what putting this belt on the line does, at a glance — up arrows by the belt's standing (presTier) for the
+   match and the casual fans, and the stamina it costs everyone in the match (TITLE_FAT) */
+const TW=['','A little','More','A lot'];
+window.titleChips=function(T){if(!T||typeof presTier!=='function')return '';const t=presTier(T),n=t==='Legendary'?3:t==='Prestigious'?2:1;
+ const up=l=>`<b class="fxu" role="img" aria-label="${TW[n]} ${l.toLowerCase()}">${l}<span>${svg('up').repeat(n)}</span></b>`;
+ const f=typeof TITLE_FAT!=='undefined'?Math.round((TITLE_FAT-1)*100):0;
+ return `<span class="txfx">${up('Match quality')}${up('Casual fans')}${f?`<b>${svg('bolt')}+${f}% stamina: they leave it all in the ring</b>`:''}</span>`};
 })();

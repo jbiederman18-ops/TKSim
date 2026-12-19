@@ -324,8 +324,8 @@ function titleTiles(d){const ets=titleEts(d);if(!ets.length)return [];const ids=
  ets.forEach(T=>{const on=d.title===T.id;const ch=T.holders.map(h=>W_(h)).filter(Boolean);
   const ow=owed.find(e=>e.title===T.id&&ids.includes(e.a));
   const why=ow?`Pays off ${ln(ow.w)}'s title shot (${ow.lab.toLowerCase()}).`:!ch.length?'The winner takes the belt.':ch.every(c=>ids.includes(c.id))?`${ch.map(ln).join(' & ')} defends.`:'Counts as a title defense.';
-  const pw=typeof presTier==='function'?` ${presTier(T)} belt: ${presWhy(T).charAt(0).toLowerCase()+presWhy(T).slice(1)}`:'';
-  out.push({x:`t:${T.id}`,k:ch.length?(ow?'Owed title shot':'Championship'):'Vacant title',n:ch.length?`${T.n} on the line`:`Crown the first ${T.n} champion`,d:(on?why+' Tap for non-title.':why)+pw,fit:!!ow,on})});
+  const tier=typeof presTier==='function'?` · ${presTier(T)} belt`:'';
+  out.push({x:`t:${T.id}`,k:(ch.length?(ow?'Owed title shot':'Championship'):'Vacant title')+tier,n:ch.length?`${T.n} on the line`:`Crown the first ${T.n} champion`,d:on?why+' Tap for non-title.':why,c:typeof titleChips==='function'?titleChips(T):'',fit:!!ow,on})});
  return out}
 /* v338: the Finish tab also carries the TV blow-off and Money in the Bank cash-ins, which used to live only in the full
    match editor. Same rules as the editor (boPairs / boRow, cashOpts / cashRow). */
@@ -1050,7 +1050,7 @@ button.tcm{border:0;margin:0;cursor:pointer;color:inherit;touch-action:manipulat
 .tcgx.lo .tx{aspect-ratio:auto;min-height:92px}
 .tcgx.lo .tx .txd{margin-top:6px}
 .tcgx.tcpt{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.tcgx.tcpt .tx .txd{font-size:12px;line-height:1.3;margin-top:4px}
-.tcgx.tcpt .tx{min-height:78px}.txfx{display:flex;flex-direction:column;gap:7px;padding-top:6px}.txfx b{display:flex;align-items:center;gap:7px;font-size:13px;line-height:1;font-weight:600}.txfx svg{width:17px;height:17px;flex:none;fill:var(--gold)}.txfx b.fxh{color:#ff9a66;font-weight:700;min-height:17px}.fxh span{display:flex;gap:3px}.txfx .fxh svg{width:12px;height:12px;fill:var(--ember)}.tx.on .txfx b{color:#1a1406}.tx.on .txfx b svg{fill:#1a1406}.tcgx.tcpt .txd:empty{display:none}
+.tcgx.tcpt .tx{min-height:78px}.txfx{display:flex;flex-direction:column;gap:7px;padding-top:6px}.txfx b{display:flex;align-items:center;gap:7px;font-size:13px;line-height:1;font-weight:600}.txfx svg{width:17px;height:17px;flex:none;fill:var(--gold)}.txfx b.fxh{color:#ff9a66;font-weight:700;min-height:17px}.fxh span{display:flex;gap:3px}.txfx .fxh svg{width:12px;height:12px;fill:var(--ember)}.txfx b.fxu{font-weight:700;min-height:17px}.fxu span{display:flex;gap:3px}.txfx .fxu svg{width:12px;height:12px}.tx.on .txfx b{color:#1a1406}.tx.on .txfx b svg{fill:#1a1406}.tcgx.tcpt .txd:empty{display:none}
 .tcnote{grid-column:1/-1;font-size:12px;line-height:1.4}
 .tcnote .chip{margin:0}
 .tcgrid .tkc.pickd{outline:3px solid var(--gold);outline-offset:3px}
