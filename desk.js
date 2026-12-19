@@ -518,7 +518,7 @@ const css7=`@media ${MQ}{
  ${HM}>.showcard.hhero .showname{margin-top:4px}
  ${HM}>.hcols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
  ${HM}>.hcols>div{display:flex;flex-direction:column;gap:12px;min-width:0}
- ${HM}>.hcols:has(.fnight){grid-template-columns:minmax(0,1fr);max-width:860px;margin:0 auto}
+ ${HM}>.hcols:has(.fn1){grid-template-columns:minmax(0,1fr);max-width:860px;margin:0 auto}
  ${HM}>.hcols>div>*{margin:0!important}
  ${HM} .wkp .wkr{padding:5px 0;font-size:13.5px;line-height:1.3}
  ${HM} .wkp .wkg{margin-top:9px}
