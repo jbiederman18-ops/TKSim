@@ -325,7 +325,7 @@ function titleTiles(d){const ets=titleEts(d);if(!ets.length)return [];const ids=
   const ow=owed.find(e=>e.title===T.id&&ids.includes(e.a));
   const why=ow?`Pays off ${ln(ow.w)}'s shot.`:!ch.length?'Winner takes the belt.':ch.every(c=>ids.includes(c.id))?`${ch.map(ln).join(' & ')} defends.`:'Counts as a title defense.';
   const tier=typeof presTier==='function'?presTier(T):'';
-  out.push({x:`t:${T.id}`,k:`${tier} belt`,n:T.n,d:on?why+' Tap for non-title.':why,c:typeof titleChips==='function'?titleChips(T):'',fit:!!ow,on})});
+  out.push({x:`t:${T.id}`,k:ow?'Owed title shot':`${tier} belt`,n:T.n,d:on?why+' Tap for non-title.':why,c:typeof titleChips==='function'?titleChips(T):'',fit:!!ow,on})});
  return out}
 /* v338: the Finish tab also carries the TV blow-off and Money in the Bank cash-ins, which used to live only in the full
    match editor. Same rules as the editor (boPairs / boRow, cashOpts / cashRow). */
