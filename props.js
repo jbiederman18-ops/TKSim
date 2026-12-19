@@ -6,30 +6,32 @@
      assigned). Nothing is saved: it comes off by itself when the arc pays off, fails or is dropped.
    - PAY: put on at the payoff and saved on the wrestler (w.gear = {prop: last absolute week, or 0 for good}).
      arcFinish (arcs.js) calls propsPay, and the arc-complete screen (arccel.js) takes the arc's props off and drops the new ones on.
-   A prop that's new to a card drops on the first time this screen shows that card (propsWatch: assigning an arc, a stop airing).
+   Buying an arc that brings props on from the start pops the wrestler's card up over the arc's sheet and drops them on (propsPop).
+   Any other prop new to a card drops on the first time this screen shows that card (propsWatch: a stop airing, a payoff on someone else).
    One prop per slot; a running arc's prop covers a saved one in the same slot. The New Haircut wig is w.wig (cards.js wigOn).
    */
 'use strict';
 (function(){
-/* where each prop sits on the card, in % of the card (5:7): x/y = top-left, w = width, r = tilt */
+/* where each prop sits on the card, in % of the card (5:7): x/y = top-left, w = width, r = tilt. Fitted to real card photos:
+   the top of the head near 4%, the eyes near 22%, the mouth near 35% (the wig's face hole) */
 const PROPS={
  wig:{f:'wig.svg',s:'hair',x:14.5,y:4,w:71},
  wigred:{f:'props/wig-red.svg',s:'hair',x:14.5,y:4,w:71},
- deerstalker:{f:'props/deerstalker.svg',s:'head',x:27,y:6,w:46},
- cap:{f:'props/billed-cap.svg',s:'head',x:30,y:7,w:40},
- mortarboard:{f:'props/graduation-cap.svg',s:'head',x:28,y:2,w:44,r:-6},
- mouse:{f:'props/mouse-face.svg',s:'head',x:37,y:5,w:26,r:8},
- headset:{f:'props/headphone.svg',s:'head',x:19,y:1,w:62},
- halo:{f:'props/sparkles.svg',s:'head',x:35,y:0,w:30},
- mustache:{f:'props/mustache.svg',s:'lip',x:37,y:31,w:26},
- pipe:{f:'props/pipe.svg',s:'mouth',x:53,y:33,w:30,r:-4},
- bandage:{f:'props/adhesive-bandage.svg',s:'cheek',x:55,y:27,w:14,r:-20},
+ deerstalker:{f:'props/deerstalker.svg',s:'head',x:23,y:-5,w:54},
+ cap:{f:'props/billed-cap.svg',s:'head',x:26,y:-2,w:48},
+ mortarboard:{f:'props/graduation-cap.svg',s:'head',x:24,y:-7,w:52,r:-6},
+ mouse:{f:'props/mouse-face.svg',s:'head',x:36,y:-3,w:28,r:8},
+ headset:{f:'props/headphone.svg',s:'head',x:16,y:-5,w:68},
+ halo:{f:'props/sparkles.svg',s:'head',x:34,y:-3,w:32},
+ mustache:{f:'props/mustache.svg',s:'lip',x:35,y:30,w:30},
+ pipe:{f:'props/pipe.svg',s:'mouth',x:52,y:31,w:32,r:-4},
+ bandage:{f:'props/adhesive-bandage.svg',s:'cheek',x:57,y:22,w:15,r:-20},
  tie:{f:'props/necktie.svg',s:'chest',x:40,y:42,w:20},
  beads:{f:'props/prayer-beads.svg',s:'chest',x:36,y:38,w:28},
  chains:{f:'props/chains.svg',s:'chest',x:36,y:39,w:30},
  squirrel:{f:'props/chipmunk.svg',s:'shoulder',x:68,y:32,w:28,r:6},
  balloon:{f:'props/balloon.svg',s:'float',x:68,y:0,w:30,r:8},
- blood:{f:'props/drop-of-blood.svg',s:'badge',x:56,y:14,w:10,r:10},
+ blood:{f:'props/drop-of-blood.svg',s:'badge',x:57,y:9,w:10,r:10},
  box:{f:'props/package.svg',s:'cover',x:6,y:2,w:88},
  /* held items: left of the photo, above the name */
  envelope:{f:'props/envelope.svg',s:'hand',x:3,y:32,w:30,r:-12},
@@ -177,12 +179,50 @@ function propsPay(a){const A=(S.w||{})[a.a];if(!A)return null;
   gearPut(w,r.p,r.wk?now+r.wk:0);if(id===a.a)on.push(r.p)})});
  if(a.k==='haircut'){gearPut(A,'wig',0);on.push('wig')}
  const r={was,off:off.filter(p=>!on.includes(p)),on:on.filter(p=>!was.includes(p))};r.on.forEach(p=>seen(A.id,p,1));return r.off.length||r.on.length?r:null}
-Object.assign(window,{propsWatch,PROPS,propsOf,propsSlot,propsHtml,propHtml,propsPay});
+/* ---- buying an arc: when it brings props on from the start, the wrestler's card pops up over the arc's sheet and they drop on.
+   A tap (or Esc / Enter) closes it early; it closes itself after a couple of seconds. ---- */
+function propsPop(w,was,add,a){const old=document.getElementById('prpop');if(old)old.remove();
+ const D=a&&typeof ARCS!=='undefined'&&ARCS[a.k]||{};const rm=RMq();
+ let card='';try{card=typeof tcCard==='function'?tcCard(w,{noWear:true,props:was}):''}catch(e){return}if(!card)return;
+ const el=document.createElement('div');el.id='prpop';el.setAttribute('role','dialog');el.setAttribute('aria-label',`New arc: ${w.name}${D.n?', '+D.n:''}`);
+ el.innerHTML=`<div class="ppw"><div class="ppk">New arc · ${esc(w.name)}</div>${D.n?`<div class="ppn">${D.i||'📖'} ${esc(D.n)}</div>`:''}<div class="ppc">${card}</div><div class="ppt">Tap to continue</div></div>`;
+ document.body.appendChild(el);let shut=false;const T=[];
+ const close=()=>{if(shut)return;shut=true;T.forEach(clearTimeout);removeEventListener('keydown',key,true);el.classList.add('out');setTimeout(()=>el.remove(),260)};
+ const key=e=>{if(e.key==='Escape'||e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();close()}};
+ el.addEventListener('click',e=>{e.stopPropagation();close()});addEventListener('keydown',key,true);
+ const f=el.querySelector('.tcf');if(!f){close();return}
+ const put=anim=>{const sl=new Set(add.map(p=>PROPS[p]&&PROPS[p].s));f.querySelectorAll('.tcpr').forEach(x=>{const P=PROPS[x.dataset.p];if(P&&sl.has(P.s))x.remove()});
+  const h=add.map((p,i)=>propHtml(p,anim?'drop':'')).join('');const nb=f.querySelector('.tcb');if(nb)nb.insertAdjacentHTML('beforebegin',h);else f.insertAdjacentHTML('beforeend',h);
+  if(anim)f.querySelectorAll('.tcpr.drop').forEach((x,i)=>{x.style.animationDelay=(i*.12)+'s'})};
+ if(rm){put(false);T.push(setTimeout(close,2200));return}
+ /* the pictures decode while the card pops up, so the drop never waits on them */
+ const ready=Promise.all(add.map(p=>{const P=PROPS[p];if(!P||!P.f)return null;const i=new Image();i.src=P.f;return i.decode?i.decode().catch(()=>{}):null}));
+ T.push(setTimeout(()=>ready.then(()=>{if(shut)return;put(true);T.push(setTimeout(()=>{const c=el.querySelector('.ppc');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');try{if(typeof sfx==='function')sfx('pop')}catch(e){}},700+(add.length-1)*120))}),480));
+ T.push(setTimeout(close,2900+(add.length-1)*120))}
+if(typeof hookStep==='function')hookStep('arcStart','props.js: the card pops up',{
+ before(ctx,id){const w=S&&S.w&&S.w[id];ctx.n=Array.isArray(S.arcs)?S.arcs.length:0;ctx.was=w?propsOf(w):[]},
+ after(ctx,r,id){try{const w=S&&S.w&&S.w[id];if(!w||!Array.isArray(S.arcs)||S.arcs.length<=ctx.n)return;const now=propsOf(w),add=now.filter(p=>!ctx.was.includes(p)&&!PROPS[p].fx);if(!add.length)return;
+  add.forEach(p=>seen(w.id,p,1));propsPop(w,ctx.was,add,S.arcs[S.arcs.length-1])}catch(e){console.warn('props pop',e)}}});
+Object.assign(window,{propsPop,propsWatch,PROPS,propsOf,propsSlot,propsHtml,propHtml,propsPay});
 const css=`.tkc .tcpr{position:absolute;height:auto;z-index:1;pointer-events:none;transform:rotate(var(--r,0deg));filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))}
 .tkc .tcfx{inset:0;filter:none;transform:none}
 .tkc .tcpr.pnew,.tkc .tcpr.pwait{visibility:hidden}
 .tkc .tcpr.drop{animation:prDrop .85s cubic-bezier(.3,.7,.4,1) both;will-change:transform,opacity}
 .tkc .tcf.prshake{will-change:transform}
+#prpop{position:fixed;inset:0;z-index:9992;background:rgba(6,6,8,.93);display:flex;align-items:center;justify-content:center;cursor:pointer;animation:ppFade .2s ease-out both}
+#prpop.out{animation:ppFade .25s ease-in reverse both}
+#prpop .ppw{display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px}
+#prpop .ppk{font:700 11px/1 'BC',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut,#a3a09a)}
+#prpop .ppn{font:900 italic 30px/1 'BC',Impact,sans-serif;text-transform:uppercase;color:#fff;animation:ppSlam .4s .05s cubic-bezier(.2,.9,.3,1.2) both}
+#prpop .ppc{margin-top:10px}
+#prpop .ppc .tkc{--w:210px;cursor:pointer;animation:ppIn .5s .1s cubic-bezier(.2,.9,.3,1.25) both;will-change:transform}
+#prpop .ppc.shake .tkc{animation:prShake .5s ease-in-out}
+#prpop .tcpr.drop{animation:prDrop .85s cubic-bezier(.3,.7,.4,1) both;will-change:transform,opacity}
+#prpop .ppt{margin-top:12px;font:600 12px/1 'Barlow',sans-serif;color:var(--mut,#a3a09a);opacity:0;animation:ppFade .3s 1.6s both}
+@keyframes ppFade{from{opacity:0}to{opacity:1}}
+@keyframes ppIn{0%{transform:translateY(40px) scale(.55);opacity:0}60%{transform:translateY(-6px) scale(1.04);opacity:1}100%{transform:none;opacity:1}}
+@keyframes ppSlam{0%{transform:scale(1.5);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#prpop,#prpop *{animation:none!important}#prpop .ppt{opacity:1}}
 .tkc .tcf.prshake{animation:prShake .5s ease-in-out}
 @keyframes prDrop{0%{transform:translateY(-160%) rotate(-14deg);opacity:0}15%{opacity:1}55%{transform:translateY(4%) rotate(calc(var(--r,0deg) + 4deg))}75%{transform:translateY(-3%) rotate(calc(var(--r,0deg) - 2deg))}100%{transform:rotate(var(--r,0deg))}}
 @keyframes prShake{20%{transform:translateX(-3%) rotate(-1.5deg)}40%{transform:translateX(3%) rotate(1.5deg)}60%{transform:translateX(-2%) rotate(-.8deg)}80%{transform:translateX(1%)}}
