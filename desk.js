@@ -703,9 +703,10 @@ const css12=`@media ${MQ}{
  html.lk-hy body:not(.tv) header.top .hud .hudc.dkbank{background:var(--s2);color:var(--text)}
  html.lk-hy body:not(.tv) header.top .hud .hudc.dkbank b{color:var(--text)}
  html.lk-hy body:not(.tv) header.top .hud .hudc.dkbank i.hl{color:var(--mut)}
- html.lk-hy body:not(.tv) header.top .hud .hudc.dkbank em.hnet,html.lk-hy body:not(.tv) header.top .hud .hudc.dkbank em.hnet i.hl{color:var(--mut)}
- html.lk-hy body:not(.tv) header.top .hud .hudc.dkbank em.hnet.dkneg,html.lk-hy body:not(.tv) header.top .hud .hudc.dkbank em.hnet.dkneg i.hl{color:var(--bad)}
- html.lk-hy body:not(.tv) header.top .hud .hudc.dkbank em.hnet.dkpos,html.lk-hy body:not(.tv) header.top .hud .hudc.dkbank em.hnet.dkpos i.hl{color:var(--good)}
+ html.lk-hy body:not(.tv) header.top .hud .hudc.dkbank:not(.hneg) em.hnet,html.lk-hy body:not(.tv) header.top .hud .hudc.dkbank:not(.hneg) em.hnet i.hl{color:var(--mut)}
+ html.lk-hy body:not(.tv) header.top .hud .hudc.dkbank:not(.hneg) em.hnet.dkneg,html.lk-hy body:not(.tv) header.top .hud .hudc.dkbank:not(.hneg) em.hnet.dkneg i.hl{color:var(--bad)}
+ html.lk-hy body:not(.tv) header.top .hud .hudc.dkbank:not(.hneg) em.hnet.dkpos,html.lk-hy body:not(.tv) header.top .hud .hudc.dkbank:not(.hneg) em.hnet.dkpos i.hl{color:var(--good)}
+ html.lk-hy body:not(.tv) header.top .hud .hudc.dkbank.hneg em.hnet i.hl{color:#fff}
  body:not(.tv) main.t-home .hfr .dkstale{margin-left:8px;padding:1px 6px;font:700 10.5px/1.4 'Barlow',sans-serif;font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:#e8b04a;box-shadow:inset 0 0 0 1px rgba(232,176,74,.5)}
  body:not(.tv) .dkgo .dkgl{margin-left:8px;font:600 11px/1 'Barlow',sans-serif;letter-spacing:.02em;text-transform:none;font-style:normal}
 }`;
@@ -810,11 +811,11 @@ window.dkFlip=d=>{if(!FL||FI<0)return;const j=FI+d;if(j<0||j>=FL.length)return;F
 document.addEventListener('keydown',e=>{if((e.key!=='ArrowLeft'&&e.key!=='ArrowRight')||typing(e.target)||!desk()||!modalOpen()||!document.querySelector('#modal .dkflip'))return;e.preventDefault();dkFlip(e.key==='ArrowLeft'?-1:1)});
 
 /* 5. hover info — the browser's own tooltip, so it only ever shows for a mouse, after a pause */
-/* v737: the top bar spells it out: fans "+6K this week" (the arrow is the change since last week, as on phones), and what's left for this show with a typical month's change in red or green */
+/* v737: the top bar spells it out: fans "+6K this week" (the arrow is the change since last week, as on phones), and what's left for this show with a typical month's change: green when it makes money, grey when the bank covers the loss, red when the bank is on course to run out (bgRunway) */
 function hudWords(){if(!desk())return;const h=document.querySelector('header.top .hud');if(!h)return;
  const ld=h.querySelector('em.hlead');if(ld&&!ld.dataset.dkw){const t=ld.textContent.trim(),n=t.replace(/^[▲▼]\s*/,'');if(/^[▲▼]/.test(t))ld.textContent=`${t[0]==='▲'?'+':'−'}${n} this week`;ld.dataset.dkw=1}
  const c=[...h.querySelectorAll('.hudc')].find(x=>x.querySelector('em.hnet'));if(c&&!c.dataset.dkw){c.dataset.dkw=1;c.classList.add('dkbank');
-  const e=c.querySelector('em.hnet');const t=e.textContent.trim();e.classList.toggle('dkneg',/^[−-]/.test(t));e.classList.toggle('dkpos',/^\+/.test(t));e.title='Left over in a typical month'}}
+  const e=c.querySelector('em.hnet');const t=e.textContent.trim();e.classList.toggle('dkneg',e.classList.contains('hrun'));e.classList.toggle('dkpos',/^\+/.test(t))}}
 function tips(root){if(!desk()||!S||!S.w)return;(root||document).querySelectorAll('.tkc[data-tcw]:not([data-dkt])').forEach(c=>{const w=S.w[c.dataset.tcw];if(!w)return;c.setAttribute('data-dkt','');
   const st=c.querySelector('.tkst');if(st)st.title=`Ring ${Math.round(w.ring)} · Mic ${Math.round(w.mic)} · Popularity ${Math.round(w.pop)}`;
   const cc=c.querySelector('.tcc');if(cc&&!cc.title)cc.title=w.inj?`Out ${w.inj} more week${w.inj>1?'s':''}`:`Stamina ${Math.round(sta(w))}${w.own==='p'?` · Morale ${Math.round(w.mor)}`:''}`});

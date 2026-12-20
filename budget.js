@@ -162,6 +162,40 @@ function bgProject(b,r){try{if(!S||S.phase!=='season')return null;b=b||'p';const
   if(owe>0){const p=Math.max(0,Math.min(owe,Math.round(tv*ADV_CUT),Math.floor(bank)));bank-=p;owe-=p}}
  return {bank:Math.round(bank+view),view:Math.round(view),wk:P,ppv:PPVS[P]||'the season finale',owe:Math.round(owe)}}catch(e){return null}}
 window.bgProject=bgProject;window.bgRate=bgRate;window.bgPpvWk=bgPpvWk;
+/* ---- does the bank last? the Finances card's headline (finSay) ----
+   A new company loses money every month by design: the draft cap (CAP_X) sits above the cap the economy runs on (ECON_X), the
+   starting bank covers the gap, and a growing audience closes it around midseason. So the card only warns when the bank is
+   really heading for the red with the audience growing the way it has been. */
+/* weekly growth of the TV audience this year: today's against the one the year's deal was signed at (read back from the deal) */
+function bgPace(b){try{const d=S.tvdeal&&S.tvdeal[b],n=(S.history||[]).filter(x=>x.s===S.season&&x[b]!=null).length;if(d==null||!n)return 0;
+ const f0=250000*Math.pow(Math.max(0,1+(d/econCap()-TV_BASE)/TV_GROW-.6)/.4,2);return (fbAud(b,'tv')-f0)/n}catch(e){return 0}}
+/* weeks until the bank can't cover payroll (past redLine), or 0 when it holds for BG_RUN weeks: every week at the recent
+   rating and usual spending, tickets, ads, buys and the viewership bonus growing with the audience (bgPace) */
+const BG_RUN=4;  /* one PPV cycle: looking 12 weeks out cried wolf in over half of healthy new games */
+function bgRunway(b){try{if(!S||S.phase!=='season')return 0;b=b||'p';const at=bgRate(b),a0=fbAud(b,'tv'),pace=bgPace(b),F0=fanF(a0),d=S.tvdeal&&S.tvdeal[b],red=redLine(b);
+ const mTv=merchRev(b,at,false),mPpv=merchRev(b,at,true),tvn=bgTvNight(b,at),ppv=bgPpvNight(b,at),fix=tvSigned(b)-payroll(b)-opsCost(b),med=bgMedMonth(b)/MO;
+ let bank=S.money[b]||0,view=(S.view&&S.view[b]&&S.view[b].amt)||0,due=0;
+ for(let k=0;k<BG_RUN&&S.week+k<=SEASON;k++){const w=S.week+k,P=!!PPVS[w],f=Math.max(50000,a0+pace*k),x=fanF(f)/F0;bank+=due;due=0;
+  bank+=P?ppv+(ppv-mPpv)*(x-1):tvn+(tvn-mTv)*(x-1);bank-=k?bgSpendAvg(b,P):bgSpend(b)-bgQuick(b);bank+=fix-(k<MO?med:0);
+  if(d!=null)view+=Math.max(0,(tvIncome(f)-d)*TV_VIEW);if(P){due=view;view=0}
+  if(bank<-red)return k+1}
+ return 0}catch(e){return 0}}
+/* the average rating that would break a typical month even, to the next ¼★ (null when 5★ wouldn't) */
+function bgEven(b){for(let r=Math.max(1,bgRate(b));r<=5;r+=.25)if(bgMonth(b,r).net>=0)return r;return null}
+/* the headline: what a typical month does to you, whether the bank covers it, and what to do about it */
+const BG_NEW_WK=12,BG_AIM=[3.75,4];  /* a full-cap company's month usually turns positive around week 8 */
+function finSay(M,pj){const lose=money(-M.net),run=inRed('p')?0:bgRunway('p'),now=S.phase==='season',yng=now&&S.season===1&&S.week<=BG_NEW_WK;
+ const cover=pj&&pj.bank>=0?`Your bank covers you through ${esc(pj.ppv)}, with about ${money(pj.bank)} left. `:pj?`Your bank dips to about ${money(pj.bank)} by ${esc(pj.ppv)}, so go easy on extras. `:'';
+ if(M.net>=0)return {warn:false,h:`You make about ${money(M.net)} a month more than you spend.`,t:'That\'s your room for new contracts and bigger nights.'};
+ if(!run&&!inRed('p')&&yng)return {warn:false,h:`You spend about ${lose} a month more than you make. That's normal for a new company.`,
+  t:`${cover}Growing your audience closes the gap: ${M.r>=BG_AIM[1]?`keep your shows at ${BG_AIM[1]}★ or better`:`aim for ${M.r>=BG_AIM[0]?'':`${fracTxt(BG_AIM[0])}★ shows now and `}${BG_AIM[1]}★ ${M.r>=BG_AIM[0]?'shows ':''}by midseason`}.`};
+ const ev=bgEven('p'),up=ownList('p').filter(w=>w.con<=6),fix=[];
+ fix.push(ev?`average about ${fracTxt(ev)}★`:'grow your audience');
+ if(M.spend>0)fix.push(`trim the ${money(M.spend)} a month you spend on production and stipulations`);
+ if(up.length)fix.push(`let an expiring contract go (${up.length} up within 6 weeks, ${moSal(up.reduce((a,w)=>a+sal(w),0))})`);
+ return {warn:!!run,h:run?`You're on course to miss payroll ${run===1?'this week':`in about ${run} weeks`}.`:`You spend about ${lose} a month more than you make.`,
+  t:`${run?`You spend about ${lose} a month more than you make. `:cover}To close the gap: ${fix.length>1?fix.slice(0,-1).join(', ')+' or '+fix[fix.length-1]:fix[0]}.`}}
+window.bgRunway=bgRunway;window.bgPace=bgPace;window.finSay=finSay;
 /* what a contract does to the budget: dSal = the change in weekly salary, bonus = due on signing */
 function roomCard(dSal,bonus,o){o=o||{};const M=bgMonth('p'),r0=M.net,r1=r0-dSal*MO,n1=M.nextNet-dSal*MO,bank=S.money.p||0;const cls=v=>v>=0?'good':'bad';
  return `<div class="card"><div class="row sb"><span>Left over a month</span><span><b class="${cls(r0)}">${sgnMoney(r0)}</b> → <b class="${cls(r1)}">${sgnMoney(r1)}</b>/mo</span></div>
