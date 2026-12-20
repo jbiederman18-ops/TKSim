@@ -507,9 +507,16 @@ function fbMatchExpo(m){try{if(!m||!Array.isArray(m.sides)||!m.sides.flat().filt
 const FB_STAR=80;
 function fbCasOf(m){try{return m.sides.flat().some(id=>S.w[id]&&S.w[id].pop>=FB_STAR)||!!m.title}catch(e){return false}}
 function fbMatchGroups(m){const e=fbMatchExpo(m);if(!e)return [];const l=FB_HC.filter(g=>(e[g]||0)>=.5).sort((x,y)=>e[y]-e[x]);if(fbCasOf(m))l.unshift('cas');return l}
-/* v458: star power is the top four names on the card; a seat nobody's in yet counts as neutral (70), so booking a match while
+/* v458: the top four names on the card (fbStarPts adds the rest since v907); a seat nobody's in yet counts as neutral (70), so booking a match while
    the card is still filling up never makes casuals look less hooked than an emptier card did. A full card is unchanged. */
-const FB_TP0=70;let FB_TPK=.16;/* v642: was .12 — with no Casual wrestlers, star power is what draws casuals *//* casuals' pull from star power: per popularity point over FB_TP0 (the card's top four) */
+/* v907: star power reaches past the top four. The four biggest names count a quarter each, as before (below 70 they count
+   against you; an empty seat counts 70). Every name after them adds a shrinking share (FB_TPW) of what they bring over 70 and
+   never takes any away, so a deep card of stars draws more casuals and a smaller name further down never costs anything. */
+const FB_TPW=[.25,.25,.25,.25,.2,.16,.12,.09,.07,.05,.04,.03,.02];
+function fbStarW(i,p){return i<4?FB_TPW[i]:p>FB_TP0?(FB_TPW[i]||0):0}
+/* star points over FB_TP0 (a full top four in units of their average) from popularities sorted high to low */
+function fbStarPts(pops){let v=0;pops.forEach((p,i)=>{v+=fbStarW(i,p)*(p-FB_TP0)});return v}
+const FB_TP0=70;let FB_TPK=.16;/* v642: was .12 — with no Casual wrestlers, star power is what draws casuals *//* casuals' pull from star power: per weighted popularity point over FB_TP0 (fbStarPts) */
 /* v642: spectacle pulls casuals directly (was .4 a match, up to .8, beside Casual wrestlers' own draw) */
 let FB_SPEC=.6,FB_SPECCAP=1.2;
 /* v457: a promo's crowds, for the tag under it — Chaos fiends when one's on the mic */
@@ -546,7 +553,7 @@ function fbVerdict(g,o){const l=o.pc.map(([sg,c])=>({sg,c}));const want=`They wa
  return {vd:'Loved it',why:`${name(top)} delivered${o.burn<1?', though it’s getting familiar':''}${but}`,nx:o.pen<0?fix:o.burn<1?'Mix up what you give them.':'',mt:name(top)}}
 function fbCasVerdict(o){const ms=o.segs.filter(s=>s.k==='match');const hot=ms.slice().sort((a,b)=>(b.h||0)-(a.h||0))[0];
  if(!o.segs.length)return {vd:'Tuned out',why:'Nothing on TV for them',nx:'Put a show on for them.',mt:''};
- const uu=o.up+o.story,star=(o.tp-FB_TP0)*FB_TPK;const mt=hot?fbSegName(hot):'';
+ const uu=o.up+o.story,star=(o.sp!=null?o.sp:o.tp-FB_TP0)*FB_TPK;const mt=hot?fbSegName(hot):'';
  if(uu>=FB_DRIFT){const hooked=uu>=FB_DRIFT+1;
   const best=[['story',o.story],['stars',star],['titles',o.tl],['spec',o.spec],['prod',o.prod||0],['q',o.q]].sort((a,b)=>b[1]-a[1])[0][0];
   const W={story:[`The feud in ${mt} pulled them in`,'the feuds'],stars:['The star power pulled them in','the star power'],draws:['Their kind of stars drew them in','their favorite stars'],titles:['The title action pulled them in','the title action'],spec:['The big match types pulled them in','the big match types'],q:['A better show than they’ve come to expect','the strong show'],prod:['The production pulled them in','the production']}[best];
@@ -604,7 +611,7 @@ function fbCalc(b,segs,show,o){o=o||{};const f=fbSync(b);const X0=S.fbx[b],H=S.f
   /* the best matches turn casuals into fans of that group */
   let cv=0;l.forEach(x=>{if(x.sg.st>=4+MB_SHIFT&&x.sg.st>X[g])cv+=f.cas*FB_CONV*x.e*(x.sg.st-3.75-MB_SHIFT)/(1.25-MB_SHIFT)});/* v626: the conversion bar moved up with the star scale (MB_SHIFT) */res.conv[g]=Math.round(cv)});
  /* casuals: tune out unless star power, titles, spectacle and a good show hook them */
- const ids=[...new Set(segs.flatMap(s=>s.ids))];const pops=ids.map(id=>S.w[id]?S.w[id].pop:0).sort((a,b)=>b-a).slice(0,4);const tp=pops.length?(pops.reduce((a,x)=>a+x,0)+FB_TP0*(4-pops.length))/4:0;
+ const ids=[...new Set(segs.flatMap(s=>s.ids))];const popAll=ids.map(id=>S.w[id]?S.w[id].pop:0).sort((a,b)=>b-a),pops=popAll.slice(0,4);const tp=pops.length?(pops.reduce((a,x)=>a+x,0)+FB_TP0*(4-pops.length))/4:0,sp=fbStarPts(popAll);
  const draws=0;
  /* title matches hook casuals: up to two count, scaled by the average prestige of all of tonight's title matches (an average,
     not the two biggest, so a card with many title matches isn't judged by its best belts); a new champion too, by that belt's prestige */
@@ -614,10 +621,10 @@ function fbCalc(b,segs,show,o){o=o||{};const f=fbSync(b);const X0=S.fbx[b],H=S.f
  const hs=segs.filter(s=>s.k==='match').map(s=>s.h||0).sort((x,y)=>y-x);let story=0;hs.slice(0,FB_STORYW.length).forEach((h,i)=>story+=Math.max(0,h-FB_STORY0)/FB_STORYH*FB_STORYW[i]);
  story=Math.min(FB_STORYCAP,story)*(show&&show.ppv?1.5:1);res.story=story;
  const pdc=segs.length&&typeof prodCas==='function'?prodCas(b,show):0;res.prod=pdc;
- let up=(tp-FB_TP0)*FB_TPK+draws+tl+spec+pdc+(cav-X.cas)*FB_CAVK;if(!segs.length)up=0;if(up>0)up*=ppvK;
+ let up=sp*FB_TPK+draws+tl+spec+pdc+(cav-X.cas)*FB_CAVK;if(!segs.length)up=0;if(up>0)up*=ppvK;
  /* v462: the same casual hooks, segment by segment (the tune-out drift and a new champion's bump belong to the whole night) */
  if(segs.length){const k=up>0?ppvK:1,cs2=(sg,v,w)=>sc(sg,'cas',v,w);
-  ids.map(id=>({id,p:S.w[id]?S.w[id].pop:0})).sort((a,b)=>b.p-a.p).slice(0,4).forEach(x=>{const sg=segs.find(s=>s.ids.includes(x.id));if(sg)cs2(sg,(x.p-FB_TP0)*FB_TPK/4*k)});
+  ids.map(id=>({id,p:S.w[id]?S.w[id].pop:0})).sort((a,b)=>b.p-a.p).forEach((x,i)=>{const w=fbStarW(i,x.p),sg=w&&segs.find(s=>s.ids.includes(x.id));if(sg)cs2(sg,(x.p-FB_TP0)*FB_TPK*w*k)});
   segs.forEach(s=>{if(s.title)cs2(s,.6*tpfOf(s)*tK*k)});
   const spN=segs.filter(s=>s.k==='match'&&(s.stip!=='std'||FB_MULTI[s.type])).length;segs.forEach(s=>{if(s.k==='match'&&(s.stip!=='std'||FB_MULTI[s.type]))cs2(s,FB_SPEC*Math.min(1,FB_SPECCAP/(spN*FB_SPEC))*k)});
   segs.forEach(s=>{cs2(s,(s.st-X.cas)*(s.me?1.6:1)/cw*FB_CAVK*k)});
@@ -628,7 +635,7 @@ function fbCalc(b,segs,show,o){o=o||{};const f=fbSync(b);const X0=S.fbx[b],H=S.f
  res.bar=segs.map(sg=>{let g='cas',m=.5;const e=fbExpo(sg);FB_HC.forEach(h=>{if((e[h]||0)>=m){m=e[h];g=h}});return {g,b:X[g]}});
  res.nc=o.newch&&segs.length?.6*ncF*(up>0?ppvK:1):0;
  res.pct.cas=-FB_DRIFT+up+(segs.length?story:0);res.avg.cas=cw?cav:null;res.E.cas=1;
- const cv=fbCasVerdict({segs,up,story,tp,draws,tl,spec,prod:pdc,q:(cav-X.cas)*FB_CAVK});
+ const cv=fbCasVerdict({segs,up,story,tp,sp,draws,tl,spec,prod:pdc,q:(cav-X.cas)*FB_CAVK});
  res.vd.cas=cv.vd;res.wy.cas=res.why.cas=cv.why;res.nx.cas=cv.nx;res.mt.cas=cv.mt;res.ms.cas=fbSegBrief(segs,cv.mt,X.cas,'cas');res.xs=fbShowFacts(segs,show);
  return res}
 /* apply a show's result: returns what each group did, for the results screen */
