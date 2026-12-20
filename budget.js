@@ -45,7 +45,7 @@ function bgBills(b){try{if(!S||S.phase!=='season')return 0;return Math.max(0,Mat
 const RIVAL_MIN=22;
 function aiMakeRoom(keep,notes,max){max=max||2;let n=0;const fa=aiq('ai').fa;
  while(n<max&&payroll('ai')>bgCap('ai')*fa*1.05){const l=ownList('ai').filter(w=>w!==keep&&!isChamp(w.id)&&!w.inj).sort((x,y)=>val(x)-val(y));if(l.length<RIVAL_MIN)break;const w=l[0];if(!w)break;
-  leave(w,`📝 ${S.rival} let ${w.name} go to make room on its payroll. ${w.name} is now a free agent.`,notes||[]);n++}return n}
+  leave(w,`📝 ${S.rival} let ${w.name} go. ${w.name} is now a free agent.`,notes||[]);n++}return n}
 window.aiMakeRoom=aiMakeRoom;window.bgReserve=bgReserve;window.bgCap=bgCap;window.bgEarn=bgEarn;
 /* money left for tonight */
 function bgLeft(b,card,o){return (S.money&&S.money[b]||0)+bgQuick(b,o)-bgSpend(b,card,o)-bgBills(b)-((o&&o.res===false)?0:bgReserve(b))}

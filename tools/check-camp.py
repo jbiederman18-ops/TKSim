@@ -129,9 +129,9 @@ async def main(shots):
                 for _ in range(6):
                     await ev("TUT&&tutEnd(false)")
                     await ev("goLive()"); await pg.wait_for_timeout(300); await settle()
-                    if await ev("!!LIVE||S.week>" + str(w0)):
+                    if await ev("S.week>" + str(w0)):
                         break
-                await ev("LIVE&&finishLive()"); await pg.wait_for_timeout(500)
+                await pg.wait_for_timeout(500)
                 for _ in range(60):
                     st = await ev("({t:TUT&&TUT.track,srv:typeof SRV!=='undefined'&&!!SRV,res:!!document.querySelector('#modal:not(.hidden) .res-hd'),rep:/report card/.test((document.querySelector('#modal:not(.hidden)')||{}).textContent||'')})")
                     if st['rep']:

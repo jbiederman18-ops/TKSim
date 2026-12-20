@@ -65,10 +65,13 @@ function mcFans(o,it){const s=it.s,tot=qhFd(o,it),g=s.fg;let chips='';
 function mcNote(s){const ns=s.notes||[];const ev=typeof arcEvOf==='function'?ns.map(arcEvOf).filter(Boolean):[];
  /* v759: a new feud storyline announced on this segment (feuddir.js) plays in its own box, like an arc step */
  const fdo=typeof window.fdEvOf==='function'?window.fdEvOf:()=>null;const fe=ns.map(fdo).filter(Boolean);
- const lead=ns.find(n=>!(typeof arcEvOf==='function'&&arcEvOf(n))&&!fdo(n));
+ /* v904: what happened in the match (a situation, an approved spot, who answered an open challenge) always tells its story here,
+    with who got hurt in it; otherwise the segment's first note */
+ const big=ns.filter(n=>/^(⚡|🎤)/u.test(n)),hurt=ns.some(n=>n.startsWith('⚡'))?ns.filter(n=>/^(🚑 Serious|🩹)/u.test(n)):[];
+ const leads=big.length?big.concat(hurt):ns.filter(n=>!(typeof arcEvOf==='function'&&arcEvOf(n))&&!fdo(n)).slice(0,1);
  const mw=s.bd&&s.bd.mw;
  /* v772: the stats this segment moved, counted up or down with the reason (statpop.js) */const sx=typeof window.sxHtml==='function'?window.sxHtml(s):'';
- return lead||ev.length||mw||fe.length||sx?`<div class="mcnote">${lead?`<div class="twnote">${esc(lead)}</div>`:''}${mw?`<div class="twnote mwhy">${esc(mw)}</div>`:''}${sx}${ev.map(arcEvHtml).join('')}${fe.map(window.fdEvHtml).join('')}</div>`:''}
+ return leads.length||ev.length||mw||fe.length||sx?`<div class="mcnote">${leads.map(n=>`<div class="twnote">${esc(n)}</div>`).join('')}${mw?`<div class="twnote mwhy">${esc(mw)}</div>`:''}${sx}${ev.map(arcEvHtml).join('')}${fe.map(window.fdEvHtml).join('')}</div>`:''}
 function mcRow(o,b,bi,si){const s=b.segs[si],n=b.segs.length,main=n>1&&si===n-1,cs=srPick(s);const it={s,b,bi,si};
  const kind=String(s.sub||'').split(' · ').pop()||'';const vs=s.wi==null||s.wi<0?'&amp;':'vs';
  const mid=`<div class="mcmid">${kind?`<span class="mck">${esc(kind)}</span>`:''}${cs&&cs.length>1?`<i class="mcvs">${vs}</i>`:''}<span class="mcst">${SR_GHOST}</span></div>`;

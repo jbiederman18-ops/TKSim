@@ -1,7 +1,7 @@
 /* Tony Khan Simulator — the road to the PPV (v159).
    Every PPV has a hype meter (0–100) that each brand builds over the weeks before it:
      • every TV show adds hype for a good night and costs some for a bad one
-     • hot feuds (35+ heat) you kept going this week add a little each
+     • hot feuds (FEUD_PAY, 45+ heat) you kept going this week add a little each
      • matches you've announced for the PPV (Contract Signings) add more the hotter their feud is, 3 to 12 each (up to 4)
      • the go-home show (the TV show right before the PPV) is big: a strong one adds a lot, a flat one costs you
    On the night, hype moves ticket sales (−15% to +15%) and the crowd: a hot build brings extra fans, a cold one costs some.

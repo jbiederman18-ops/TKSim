@@ -21,8 +21,8 @@
 const CAMP_KEY='tksim_camp';
 const CAMP_N=4;                                         /* the camp runs up to and including the year's first PPV (calFirst, yearcal.js) */
 const ppvN=()=>tvc(()=>PPVS[CAMP_N],'')||'the PPV';       /* its name */
-const BLOW=35;                                           /* heat a feud needs for a PPV blow-off (THE COACH's "35+") */
-const MIC_OK=70;                                         /* a promo needs a talker */
+const BLOW=typeof FEUD_PAY==='number'?FEUD_PAY:45;       /* heat a feud needs for a PPV blow-off */
+const MIC_OK=85,MIC_HOT=20;                              /* a promo needs a talker, or a rivalry's heat behind it */
 const ASSIST={n:'Corduroy Blouse',r:'Executive Assistant',img:'corduroy.webp'};
 const COACH={n:'THE COACH',r:'Head Trainer',img:'coach.webp'};
 const C=()=>S&&S.camp&&!ON()?S.camp:null;
@@ -51,6 +51,7 @@ const goHome=()=>3.5+tvc(()=>MB_SHIFT,.75);
 const bar=()=>tvc(()=>MB_BAR,3.5);
 const fr=v=>tvc(()=>fracTxt(v),String(v));
 const fansTxt=n=>tvc(()=>fmtFans(n),Math.round(n/1000)+'K');
+const sgn=n=>(n>=0?'+':'−')+fansTxt(Math.abs(n));
 const go_=(t)=>`go('${t}')`;
 
 /* ---------------- the checklist items ----------------
@@ -68,19 +69,19 @@ const CAMP_T={
    const held=tvc(()=>WORLD_T.M.concat(WORLD_T.F).some(id=>S.titles[id]&&S.titles[id].holders.length&&Wr(S.titles[id].holders[0])&&Wr(S.titles[id].holders[0]).own==='p'),false);
    const m=matches().find(m=>m.title&&v.includes(m.title));if(m)return {ok:true,d:`The ${esc(S.titles[m.title].n)} title is on the line`};
    if(held)return {ok:true,d:'You have a world champion'};return v.length?{ok:false,d:'Your world titles are vacant',a:['Titles',go_('titles')]}:{ok:null}}},
- fh:{i:'⚔️',t:'Book a face vs heel match',why:'Face vs heel lifts a match\'s Basics and builds feud heat 1.4× faster than two faces or two heels.',
+ fh:{i:'⚔️',t:'Book a face vs heel match',why:'Face vs heel lifts a match\'s Basics and builds feud heat nearly twice as fast as two faces or two heels.',
   live(){const m=matches().find(m=>!sp(m)&&pairs(m).some(([a,b])=>opp(a,b)));return m?{ok:true,d:pairs(m).filter(([a,b])=>opp(a,b)).slice(0,1).map(([a,b])=>`${nm(a)} vs ${nm(b)}`)[0]}:{ok:false,d:matches().length?'Every match is face vs face or heel vs heel':'Nothing booked yet'}}},
- crowds:{i:'👥',t:'Give every crowd a match of its own',why:'Each hardcore crowd needs a real match of its own every show, or it shrinks and drifts to the rival. The symbols on a booked match show which crowds it reaches.',
+ crowds:{i:'👥',t:'Give every crowd a match of its own',why:'Each hardcore crowd needs a real match of its own every show, or it shrinks and drifts to the rival. The symbols on a booked match show which crowds it reaches. One wrestler in their style is often only a taste; both sides in their style is a full serving.',
   live(){if(typeof FB_HC==='undefined'||typeof fbMatchGroups!=='function')return {ok:null};
    const have=new Set(ownList('p').filter(w=>!w.inj).flatMap(w=>tvc(()=>fgOf(w),[])).filter(g=>FB_HC.includes(g)));
    const got=new Set(matches().flatMap(m=>tvc(()=>fbMatchGroups(m),[])));const need=[...have];const miss=need.filter(g=>!got.has(g));
    const lab=g=>`${tvc(()=>fgIc(g),'')} ${esc(FG_N[g]||g)}`;
-   return {ok:!miss.length&&need.length>0,d:miss.length?`${need.length-miss.length}/${need.length} · missing ${miss.map(lab).join(', ')}`:`All ${need.length} crowds have a match`}}},
- star:{i:'⭐',t:'Put your biggest star in the main event',why:'The last match is the main event and counts the most. Star power draws the Casuals, who are most of your viewers.',
-  live(){const all=[...new Set(matches().flatMap(ids))].map(Wr);if(!all.length)return {ok:false,d:'Nothing booked yet'};const top=all.sort((a,b)=>b.pop-a.pop)[0];const me=mainEvent();
-   return me&&ids(me).includes(top.id)?{ok:true,d:`${esc(top.name)} (${Math.round(top.pop)} popularity) closes the show`}:{ok:false,d:`${esc(top.name)} is your biggest name tonight, and not in the last match`}}},
- mic:{i:'🎤',t:`Hand the mic to talkers (${MIC_OK}+ Mic)`,why:'A promo\'s stars come from the talker\'s Mic and the feud\'s heat. A mumbler drags the show down.',
-  live(){const p=promos();if(!p.length)return {ok:false,d:'No promos booked yet'};const weak=p.filter(x=>Wr(x.a).mic<MIC_OK);return weak.length?{ok:false,d:`${weak.map(x=>nm(x.a)+' ('+Math.round(Wr(x.a).mic)+')').join(', ')} on the mic`}:{ok:true,d:`${p.length} promo${p.length>1?'s':''}, all with real talkers`}}},
+   return {ok:!miss.length&&need.length>0,d:miss.length?`${need.length-miss.length}/${need.length} · missing ${miss.map(lab).join(', ')}`:`All ${need.length} crowds have something`}}},
+ star:{i:'⭐',t:'Get your biggest star on the show',why:'Big names draw the Casuals, who are most of your viewers, from anywhere on the card. The last match counts the most, so save your best match for it.',
+  live(){const top=ownList('p').filter(w=>!w.inj).sort((a,b)=>b.pop-a.pop)[0];if(!top)return {ok:null};const on=matches().some(m=>ids(m).includes(top.id))||promos().some(p=>p.a===top.id||p.b===top.id);
+   return on?{ok:true,d:`${esc(top.name)} (${Math.round(top.pop)} popularity) is on the card`}:{ok:false,d:`${esc(top.name)} is your biggest name, and not on the card`}}},
+ mic:{i:'🎤',t:`Hand the mic to talkers (${MIC_OK}+ Mic) or a rivalry`,why:'A promo\'s stars come from the talker\'s Mic and the feud\'s heat. Mic 85 is about 3★ on its own, and a rivalry behind it lifts that. A mumbler drags the show down.',
+  live(){const p=promos();if(!p.length)return {ok:false,d:'No promos booked yet'};const weak=p.filter(x=>Wr(x.a).mic<MIC_OK&&!(x.b&&heatOf(x.a,x.b)>=MIC_HOT));return weak.length?{ok:false,d:`${weak.map(x=>nm(x.a)+' ('+Math.round(Wr(x.a).mic)+')').join(', ')} on the mic`}:{ok:true,d:`${p.length} promo${p.length>1?'s':''} worth hearing`}}},
  bar:{i:'📊',t:`Beat ${fr(bar())}★ as a show`,why:`Every crowd judges each segment against ${fr(bar())}★. Beat it and they grow; fall short and they wander off.`,
   post(r){return {ok:r.rating>=bar(),d:`${fr(Math.round(r.rating*4)/4)}★ show`}}},
  feud:{i:'🔥',t:'Keep a rivalry going',why:'Story lifts a match past the bar, and most of story is feud heat. Rivals who keep meeting — in the ring or face to face on the mic — keep building it.',
@@ -107,11 +108,11 @@ const CAMP_T={
    return {ok:false,d:near?`${nm(near.a)} and ${nm(near.b)} wrestled in the last 4 weeks: pick a pair who haven't`:'A second promo for two rivals who had one before, with no match between them in the last 4 weeks'}}},
  gohome:{i:'🏠',t:`A strong go-home show (${fr(goHome())}★)`,why:`The last TV show before a PPV matters most: ${fr(goHome())}★ or better adds a big chunk of hype, and a flat one costs some.`,
   post(r){return {ok:r.rating>=goHome(),d:`${fr(Math.round(r.rating*4)/4)}★ show`}}},
- ready:{i:'🎯',get t(){return `A feud ready for ${ppvN()} (${BLOW}+ heat)`},why:`A PPV match pays off a feud at ${BLOW}+ heat with a clean finish: the biggest payoff in the game. Below that, the match rates on its Basics alone.`,
+ ready:{i:'🎯',get t(){return `A feud ready for ${ppvN()} (${BLOW}+ heat)`},why:`A PPV match pays off a feud at ${BLOW}+ heat with a clean finish: the biggest payoff in the game. Below that, the match settles nothing and the feud loses half its heat.`,
   post(){const h=myHeat()[0];return h&&h.h>=BLOW?{ok:true,d:`${nm(h.a)} and ${nm(h.b)}: 🔥${Math.round(h.h)}`}:{ok:false,d:h?`Hottest is 🔥${Math.round(h.h)}`:'No rivalries yet'}}},
  belt:{i:'🏆',t:'Put a title on the line',why:'A title match lifts the card and draws the Casuals, and a PPV is the biggest stage there is: a great defense builds the belt, and a new champion gets more popular.',
   live(){const m=matches().find(m=>m.title&&S.titles[m.title]);return m?{ok:true,d:`The ${esc(S.titles[m.title].n)} title is on the line`}:{ok:false,d:'No title match booked yet',a:['Titles',go_('titles')]}}},
- blow:{i:'🧨',t:`Blow off a ${BLOW}+ heat feud with a clean finish`,why:'On a PPV, feud heat counts for far more, and a clean finish settles it for the biggest payoff.',
+ blow:{i:'🧨',t:`Blow off a ${BLOW}+ heat feud with a clean finish`,why:'A clean finish on a PPV settles the feud for the biggest payoff there is: a morale boost for both, and the winner gets more popular.',
   live(){const hot=myHeat().filter(x=>x.h>=BLOW);if(!hot.length)return {ok:false,d:'No feud is at '+BLOW+' heat yet'};
    const m=matches().find(m=>!sp(m)&&pairs(m).some(([a,b])=>heatOf(a,b)>=BLOW));if(!m)return {ok:false,d:`${nm(hot[0].a)} vs ${nm(hot[0].b)} (🔥${Math.round(hot[0].h)}) isn't booked`};
    const cl=(m.fin||'clean')==='clean';return cl?{ok:true,d:'Booked with a clean finish'}:{ok:false,d:'Booked, but with a screwy finish: it won\'t settle'}}},
@@ -121,7 +122,7 @@ const CAMP_T={
   live(){const md=S.mand&&S.mand.p;if(!md||!MANDS[md.k])return {ok:null};if(md.done)return {ok:md.done==='ok',d:md.done==='ok'?'Delivered':md.done==='off'?'Called off':'Missed'};let lv=null;try{lv=mandLive(md)}catch(e){}return {ok:false,d:`${esc(MANDS[md.k].n)}${lv&&lv.t?' · '+esc(lv.t):''}`}},
   post(r){return r.mand==='ok'?{ok:true,d:'Delivered'}:{ok:false,d:'Not delivered'}}},
  night:{i:'🥇',t:'Win the night',why:'Whoever gains more fans wins the night, and PPVs swing far more fans than TV.',
-  post(r){return {ok:r.gain>r.gainAi,d:`+${fansTxt(r.gain)} vs the rival's +${fansTxt(r.gainAi)}`}}}};
+  post(r){return {ok:r.gain>r.gainAi,d:`${sgn(r.gain)} vs the rival's ${sgn(r.gainAi)}`}}}};
 window.CAMP_T=CAMP_T;
 /* `post` items show "After the show" while booking; items with both live and post are judged by post */
 
@@ -159,11 +160,11 @@ const A_=ASSIST;
 const tgt=(...sels)=>()=>{for(const s of sels){const e=typeof s==='function'?s():document.querySelector(s);if(e&&e.getClientRects().length)return e}return null};
 const campEl=tgt('main .card.cmp');
 const CAMP_S={
- 'a.w1':{who:A_,sel:campEl,t:'The Boss\'s clipboard',b:()=>`Okay. Breathe. The Boss's clipboard was doing most of the work anyway. I've always figured it was the real Booker and he was just the meat suit bringing his ideas into action. Anyway, it's yours now: <b>The Checklist</b>. Each line ticks itself the moment tonight's card handles it. Lines marked <b>⏳</b> are judged by how the show goes. Tap any line to see why it matters.<br><br>Week one is the basics: answer everyone at your office door, crown a world champion, give every crowd something and put your biggest star last.<br><br>Our head trainer is going to explain how we win. He's… he's great. You'll love him.`},
+ 'a.w1':{who:A_,sel:campEl,t:'The Boss\'s clipboard',b:()=>`Okay. Breathe. The Boss's clipboard was doing most of the work anyway. I've always figured it was the real Booker and he was just the meat suit bringing his ideas into action. Anyway, it's yours now: <b>The Checklist</b>. Each line ticks itself the moment tonight's card handles it. Lines marked <b>⏳</b> are judged by how the show goes. Tap any line to see why it matters.<br><br>Week one is the basics: answer everyone at your office door, crown a world champion, give every crowd something and get your biggest star on the show.<br><br>Our head trainer is going to explain how we win. He's… he's great. You'll love him.`},
  'a.book1':{who:A_,t:'Where the show gets made',b:()=>`This is the <b>Book</b> screen. Tonight is ${tvc(()=>cardMatches(false),3)} matches and 2 promos, top to bottom in the order they air.<br><br>Fill the empty slots, watch the checklist tick, and when it's all green, hit <b>Go live</b>. The Coach will walk you through a match. I'll be right here. Holding the clipboard. Not panicking.`},
  'a.goals':{who:A_,sel:tgt('main .card.bkgoals'),opt:true,t:'What the network wants',b:()=>{const md=S.mand&&S.mand.p;const M=md&&MANDS[md.k];return `The <b>Goals</b> panel. Up top is the <b>📺 network mandate</b>${M?`: <b>${esc(M.n)}</b>, due at ${ppvN()}`:''}. Deliver it and the network pays ${md?tvc(()=>money(md.cash),'cash'):'cash'} and ${md?fansTxt(md.fans)+' fans':'fans'}. Miss it and we lose ${fansTxt(tvc(()=>MAND_MISS,8000))} fans. The Boss taped it to his monitor.<br><br>The <b>weekly goal</b> is a bonus with no penalty. When the crowd chants for someone, put them anywhere on the card for a pop.`}},
  'a.w2':{who:A_,sel:campEl,t:'Week two: stories',b:()=>`Good news: the network didn't notice anything. Bad news: a show with no stories is a show nobody comes back to.<br><br>Story is what lifts a match past ${fr(bar())}★, and most of story is <b>feud heat</b>, the 🔥 on a card. 🔥 is a rivalry brewing (${lvl(0)}), 🔥🔥 a full-blown feud (${lvl(1)}), 🔥🔥🔥 a blood feud (${lvl(2)}), once you give it a direction: what they're fighting over, and how it ends.<br><br>Pick the two or three rivalries you want to pay off at ${ppvN()} and keep them going, in the ring one week and face to face on the mic the next. Promos cost no stamina, so the tired ones can still talk.<br><br>A tip for next week: start one pair who haven't wrestled on the mic tonight, and keep them out of the ring.`},
- 'a.w3':{who:A_,sel:tgt('main .card.hyps',campEl),t:'Week three: the go-home show',b:()=>`${ppvN()} is next week, our first PPV, and this is how many seats we sell: the <b>🎟️ hype meter</b>. Good shows push it up. Every match you <b>announce</b> for it adds ${tvc(()=>HYPE_ANN[0],3)} to ${tvc(()=>HYPE_ANN[2],12)}, more the hotter the feud, up to ${tvc(()=>HYPE_ANN[1],4)} matches: book a <b>Contract Signing</b> promo and that match is official.<br><br>Tonight is the <b>go-home show</b>. A ${fr(goHome())}★ night adds a big chunk of hype; a flat one costs us.<br><br>The Boss's favorite trick: two rivals who <b>talk without touching</b>. Promos in two different weeks and no match between them for 4 weeks, and when they finally fight they're <b>boiling over</b>: +¼★ and a lot more heat. Pick a pair who haven't wrestled yet.`},
+ 'a.w3':{who:A_,sel:tgt('main .card.hyps',campEl),t:'Week three: the go-home show',b:()=>`${ppvN()} is next week, our first PPV, and this is how many seats we sell: the <b>🎟️ hype meter</b>. Good shows push it up. Every match you <b>announce</b> for it adds ${tvc(()=>HYPE_ANN[0],3)} to ${tvc(()=>HYPE_ANN[2],12)}, more the hotter the feud, up to ${tvc(()=>HYPE_ANN[1],4)} matches: book a <b>Contract Signing</b> promo and that match is official.<br><br>Tonight is the <b>go-home show</b>. A ${fr(goHome())}★ night adds a big chunk of hype; a flat one costs us.<br><br>The Boss's favorite trick: two rivals who <b>talk without touching</b>. Promos in two different weeks and no match between them for 4 weeks, and when they finally fight they're <b>boiling over</b>: +¼★ and a lot more heat. Pick a pair who haven't wrestled yet. A signing counts as talking, so it can be the second promo.`},
  'a.sign':{who:A_,t:'Making it official',b:()=>`To announce a ${ppvN()} match: tap a promo slot, pick <b>Contract Signing</b>, then your two rivals. When it airs, the match goes on the PPV card by itself, and the fans start buying tickets for it.<br><br>Pick rivals you'll keep apart until ${ppvN()}. Signings rarely end peacefully, which is the point.`},
  'a.w4':{who:A_,sel:campEl,t:'PPV night',b:()=>`This is it: <b>${ppvN()}</b>, our first PPV. The Boss would have loved this. Probably from the front row, in a very nice shirt.<br><br>A PPV is a bigger card, ${tvc(()=>cardMatches(true),5)} matches, in front of a bigger crowd, and the fans swing far harder than on TV, both ways.<br><br>Your big feud gets its payoff tonight: ${BLOW}+ heat and a <b>clean</b> finish. Put a title on the line, pay off every promise on the card, and spend on production. Tonight is what it's for.`},
  'a.belt':{who:A_,sel:tgt('main .slot:not(.done)','main .slot',campEl),t:'Gold on the big stage',b:()=>`Put a belt on one of tonight's matches: open the match and use its <b>Title</b> tab. Your champion defends it, or a vacant belt gets its first champion.<br><br>A face challenging a heel champion, or the other way round, is the match the crowd paid to see.`},
@@ -227,7 +228,7 @@ function repRows(wk){const L=C().log[wk];return CAMP_WK[wk].tasks.map(id=>{const
 function campReport(wk){const c=C();const L=c&&c.log[wk];if(!L)return;const res=Object.values(L.res).filter(s=>s&&s.ok!==null);const hit=res.filter(s=>s.ok).length;const pct=res.length?hit/res.length*100:0;
  const last=wk>=CAMP_N;const nx=CAMP_WK[wk+1];
  openModal(`<div class="h mhd">Week ${wk} report card</div><div class="cmp-who"><img src="${ASSIST.img}" alt=""><div><b>${esc(ASSIST.n)}</b><span>${esc(verdict(pct))}</span></div></div>
- <div class="cmp-sum"><span><b>${hit}/${res.length}</b>checklist</span><span><b>${fr(Math.round(L.r*4)/4)}★</b>show</span><span><b>${L.g>=0?'+':''}${fansTxt(L.g)}</b>fans</span><span><b>${L.ga>=0?'+':''}${fansTxt(L.ga)}</b>rival</span></div>
+ <div class="cmp-sum"><span><b>${hit}/${res.length}</b>checklist</span><span><b>${fr(Math.round(L.r*4)/4)}★</b>show</span><span><b>${sgn(L.g)}</b>fans</span><span><b>${sgn(L.ga)}</b>rival</span></div>
  ${repRows(wk)}<p class="muted tiny" style="margin-top:10px">Open <b>Why that rating?</b> under any segment in the results to see exactly what lifted or sank it.</p>
  ${last?`<button class="btn" onclick="closeModal();campGrad()">Your graduation report ▸</button>`:`<div class="muted" style="margin:8px 0">Next week: <b>${esc(nx?nx.n:'')}</b></div><button class="btn" onclick="closeModal()">On to week ${wk+1} ▸</button>`}`)}
 window.campReport=campReport;
@@ -238,7 +239,7 @@ window.campGrad=function(){const c=C();if(!c)return;const sc=campScore();
  const war=tvc(()=>fanWar('p')-fanWar('ai'),S.fans.p-S.fans.ai);
  openModal(`<div class="h mhd">Graduation report</div><div class="cmp-who"><img src="${ASSIST.img}" alt=""><div><b>${esc(ASSIST.n)}</b><span>${esc(verdict(sc.pct))}</span></div></div>
  <div class="cmp-sum"><span><b>${sc.hit}/${sc.all}</b>checklist</span><span><b>${sc.pct}%</b>score</span><span><b>${war>=0?'+':'−'}${fansTxt(Math.abs(war))}</b>${war>=0?'ahead':'behind'}</span></div>
- ${wks.map(w=>{const L=c.log[w];const r=Object.values(L.res).filter(s=>s&&s.ok!==null);return `<div class="cmp-rr ok"><span class="cmp-i">${w===CAMP_N?'🏟️':'📺'}</span><span class="cmp-t"><b>Week ${w}: ${esc(CAMP_WK[w].n)}</b><small>${r.filter(s=>s.ok).length}/${r.length} · ${fr(Math.round(L.r*4)/4)}★ · ${L.g>=0?'+':''}${fansTxt(L.g)} fans</small></span></div>`}).join('')}
+ ${wks.map(w=>{const L=c.log[w];const r=Object.values(L.res).filter(s=>s&&s.ok!==null);return `<div class="cmp-rr ok"><span class="cmp-i">${w===CAMP_N?'🏟️':'📺'}</span><span class="cmp-t"><b>Week ${w}: ${esc(CAMP_WK[w].n)}</b><small>${r.filter(s=>s.ok).length}/${r.length} · ${fr(Math.round(L.r*4)/4)}★ · ${sgn(L.g)} fans</small></span></div>`}).join('')}
  ${top.length?`<div class="h small" style="margin-top:12px">Take these into your career</div>${top.map(id=>`<div class="cmp-rr no"><span class="cmp-i">${CAMP_T[id].i}</span><span class="cmp-t"><b>${esc(CAMP_T[id].t)}</b><em>${esc(CAMP_T[id].why)}</em></span></div>`).join('')}`:'<p>You hit everything. Every single box. I need to sit down.</p>'}
  <button class="btn" onclick="closeModal();campOffer()">What happens now? ▸</button><button class="btn ghost" onclick="closeModal()">Keep playing this promotion</button>`)};
 

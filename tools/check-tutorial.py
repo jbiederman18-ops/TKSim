@@ -84,7 +84,7 @@ async def main(shots):
             try:
                 await pg.wait_for_function("XR_INTRO&&!!document.querySelector('#modal[data-xri]')", timeout=4000)
                 pages = await pg.evaluate('XR_INTRO.lines.length')
-                # it plays on the highlight-reel stage: a shout, then each paragraph types out in the dialogue box.
+                # it plays as a cutscene: a shout, then each paragraph types out in the dialogue box.
                 # A tap on the box finishes the line, the next tap moves on; the last page ends on a button.
                 await pg.wait_for_function("!!document.querySelector('#modal #sd') && !!document.querySelector('#modal #sdbox')", timeout=4000)
                 for k in range(pages):
@@ -221,7 +221,6 @@ async def main(shots):
             await pg.evaluate("rf='mine';go('book')"); await pg.wait_for_timeout(400)
             wk = await pg.evaluate('AW()')
             await pg.evaluate('goLive()'); await pg.wait_for_timeout(300)
-            await pg.evaluate('finishLive()'); await pg.wait_for_timeout(300)
             if await pg.evaluate('AW()') == wk:
                 problems.append('Go live did not air the week-1 show (something at the office door, or the card is not full?)')
             # the first show's reveal pauses on your first segment for its own stops (when the tour has any)

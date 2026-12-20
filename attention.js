@@ -191,9 +191,6 @@ function attnItems(){if(!S||S.phase!=='season')return [];
  if(ch&&ch.w===AW()&&!ch.hit&&S.w[ch.id]&&S.w[ch.id].own==='p'&&!S.w[ch.id].inj){const w=S.w[ch.id];const on=onCardW(w.id);
   add({id:'chant',g:A_CH,i:'📣',h:`The crowd is chanting for ${w.name}`,d:`Put them anywhere on the card for a pop: +${CHANT_ST>=.5?'½':'¼'}★, popularity and fans.`,s:on?['ok','On the card']:['w','Not on the card'],a:on?null:bookBtn(w.id,'Book them'),who:[w.id],where:'📣 The fans',
    say:[['Fan forums',fill(pickS(SAY.chant,'chant'),{n:ch.t})]],chip:i=>segs(w.id).some(x=>x.i===i)?['ok','The crowd gets its wish']:null})}
- {const a=typeof rivalAd==='function'?rivalAd():null;if(a){const P=cardProj();
-  add({id:'rival',g:A_CH,i:'📻',h:`Beat ${sh.theirs||'the rival'}'s main event for +3K fans`,d:vsLine(a.m),s:rivalCmp(P.me,a),a:null,where:'📻 Across the dial',
-   say:[['The dirt sheets',`${sh.theirs||'The other show'} goes big this week: ${vsLine(a.m)}.`]]})}}
  /* Money in the Bank */
  if(S.mitb)Object.keys(S.mitb).forEach(id=>{const w=S.w[id];if(!w||w.own!=='p'||w.inj)return;const x=S.mitb[id];const left=SEASON-(AW()-x.aw);
   add({id:'mitb'+id,g:A_CH,i:'💼',h:`${w.name} can cash in Money in the Bank`,d:`${left} week${left===1?'':'s'} left. Open any match with one of your world champions and pick the cash-in.`,s:left<=1?['w','Last chance']:['n',`${left} weeks left`],a:null,who:[id],where:'💼 The briefcase',say:[[id,sayW('mitb',w)]]})});
@@ -260,7 +257,6 @@ function attnItems(){if(!S||S.phase!=='season')return [];
     s:['n','New this week'],a:['See them',`showW('${w.id}')`],gate:false,who:arr.map(x=>x.id),where:'🆕 The free-agent market',say:[[`${w.name}'s agent`,`${w.name} is a free agent as of this week. We're taking offers.`]]})}}
  {const n=(S.injq||[]).filter(q=>S.w[q.id]&&S.w[q.id].own==='p'&&S.w[q.id].inj>0).length;if(n)add({id:'med',g:A_OFF,i:'🚑',h:`${n} medical decision${n>1?'s':''} waiting`,d:'Let it heal, rush them back, or send them for surgery.',s:['w','Undecided'],a:['Decide','openBrief()'],gate:false,where:null})}
  {const T=S.tamp||{};const n=typeof tampOpen==='function'?tampOpen().length:Object.keys(T).filter(id=>S.w[id]&&S.w[id].own==='p'&&!T[id].let&&!T[id].calm).length;if(n)add({id:'tamp',g:A_OFF,i:'🕵️',h:`${n} tampering rumor${n>1?'s':''}`,d:'The rival is courting someone on your roster.',s:['w','Undecided'],a:['Decide','openBrief()'],gate:false,where:null})}
- if(typeof cdOfferLive==='function'&&cdOfferLive())add({id:'cdoffer',g:A_OFF,i:'⏳',h:'A signing offer from the countdown debut',d:'They\'re waiting outside your office.',s:['w','Undecided'],a:['Decide','openBrief()'],gate:false,where:null});
  if(typeof ocOfferLive==='function'&&ocOfferLive())add({id:'ocoffer',g:A_OFF,i:'📝',h:'Someone impressed in your open challenge',d:'They\'re waiting outside your office.',s:['w','Undecided'],a:['Decide','openBrief()'],gate:false,where:null});
  /* v759: feuds that need a direction, and a directed feud's ending when the two meet tonight (feuddir.js) */
  if(typeof fdAttn==='function')try{fdAttn(add,{against})}catch(e){console.warn(e)}
@@ -479,7 +475,7 @@ function starP(ws){const v=starV(ws);return !v?0:v<62?1:v<70?2:v<78?3:v<86?4:5}
 function starW(ws){const t=starTop(ws),p=starP(ws);if(!t.length)return ['',''];const nm=t.slice(0,p>=4?2:1).map(w=>w.name.split(' ').slice(-1)[0]).join(' & ');
  return [p>=5?'Huge draw':p>=4?'Big draw':p>=3?'Some draw':'Little draw',nm]}
 Object.assign(window,{starP,starW,starV});
-/* v455: how far the result can land from what's on paper, in the same words as live calls, with what's causing it */
+/* v455: how far the result can land from what's on paper, with what's causing it */
 window.firstMeet=function(m){try{if(!m||!Array.isArray(m.sides)||m.sides.length<2)return false;for(let i=0;i<m.sides.length;i++)for(let j=i+1;j<m.sides.length;j++)for(const a of m.sides[i])for(const b of m.sides[j])if(a&&b&&S.w[a]&&S.w[b]&&!metPair(a,b))return true}catch(e){}return false};
 function swingWhy(m){const l=[];try{const sk=stipKey(m);if(sk!=='std'&&STIPS[sk])l.push(STIPS[sk].n);const fn=finOf(m);if(fn!=='clean'&&FINS[fn])l.push(FINS[fn].n.toLowerCase()+' finish');if(riOn(m))l.push('a run-in');
  const rk=m.sides.flat().filter(id=>S.w[id]&&S.w[id].rookie).length;if(rk)l.push(rk>1?`${rk} rookies`:'a rookie');if(firstMeet(m))l.push('first meeting');
@@ -522,7 +518,7 @@ window.matchDetails=function(m,sh,i){const d=mdOf(m,sh);const r=d.r;
 window.slotPips=function(m,sh,i){let d;try{d=mdOf(m,sh)}catch(e){return ''}const ch=attnChips(i);
  return `${d.sq?'':`<div class="mpip m4"><div>Basics${segH(d.p.basics)}</div><div>Story${segH(d.p.story)}</div><div>Spectacle${segH(d.p.big)}</div><div>Star power${segH(d.p.star)}</div></div>`}${ch||(!d.sq&&d.back.length)?`<div class="tags">${ch}${d.sq?'':d.back.slice(0,2).map(([k,t])=>`<span class="tg ${k==='b'?'bad':'warnt'}">${esc(t)}</span>`).join('')}</div>`:''}`};
 
-/* promos: talent on the mic, how well the segment fits them, the story behind it, and your live calls */
+/* promos: talent on the mic, how well the segment fits them, the story behind it */
 /* the Talent line reads off the same blend as its pips: both talkers (60/40), the gift of gab, and star power */
 function talkW(A,B,mm,mic,pop,pip){const sp='';/* v626: star power draws fans, not stars */
  if(!B){const w=['will struggle out there',"isn't a natural talker yet",'gets by on the mic','is solid on the mic: what the crowd expects','can hold any crowd'][pip-1];return `${A.name} ${w}${sp&&pip>=3?` — ${sp}`:''}`}

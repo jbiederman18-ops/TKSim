@@ -199,9 +199,9 @@ function mpRedraw(sig0){if(sig0&&sig0===mpViewSig()){mpBarRefresh();return false
    other GMs' picks didn't show, the board behind it went stale, and the GM on the clock didn't find out. During the draft a
    sheet with nothing being edited in it lets the update through: the board behind it is redrawn and an open profile is
    redrawn in place (its Draft / queue buttons follow whose turn it is). Editors (creating a wrestler) still hold updates. */
-function mpSheetSafe(){return !!(typeof S!=='undefined'&&S&&S.phase==='draft'&&!PS&&!ME&&!LQ&&!ED&&!PE&&!CE&&!PK&&!CF&&!QP&&!(typeof LIVE!=='undefined'&&LIVE))}
+function mpSheetSafe(){return !!(typeof S!=='undefined'&&S&&S.phase==='draft'&&!ED&&!PE&&!CE&&!PK&&!CF&&!QP&&!(typeof LIVE!=='undefined'&&LIVE))}
 /* v681: a plain notice ("Card locked in ✓") doesn't hold league updates either: the week's reveal replaces it */
-function mpNoticeOnly(){return !!(!PS&&!ME&&!LQ&&!ED&&!PE&&!CE&&!PK&&!CF&&!QP&&!(typeof LIVE!=='undefined'&&LIVE)&&$('#modal .mp-ok'))}
+function mpNoticeOnly(){return !!(!ED&&!PE&&!CE&&!PK&&!CF&&!QP&&!(typeof LIVE!=='undefined'&&LIVE)&&$('#modal .mp-ok'))}
 function mpBusy(){return busy()&&!mpSheetSafe()&&!mpNoticeOnly()}
 function mpSheetRefresh(){const m=$('#modal');if(!m||m.classList.contains('hidden')||!mpSheetSafe())return;
  const id=window.PF_ID;if(!id||!m.querySelector('.pf-foot')||!S.w[id]||typeof showW!=='function')return;
@@ -229,7 +229,7 @@ function mpOverlay(d){if(MPX||!mpT||!d||!d.state||mpBusy()||!mpOwnOnly())return 
 function mpAfterLoad(){if(simOn()&&mpUnseen()){mpMarkSeen();lgReveal();return true}return false}
 /* a newer league arrived while we were busy: apply it now if nothing is in the way */
 /* a plain notice (Locked in) is not "busy": a league update behind it must still land */
-function mpBusyHard(){if(!mpBusy())return false;if(PS||ME||LQ||ED||PE||CE||PK||CF||QP)return true;const m=$('#modal');return !(m&&m.querySelector('.mp-ok'))}
+function mpBusyHard(){if(!mpBusy())return false;if(ED||PE||CE||PK||CF||QP)return true;const m=$('#modal');return !(m&&m.querySelector('.mp-ok'))}
 /* an online league's reveal (lgRvOn) isn't in the way: the update lands under it (nothing is redrawn until it closes) */
 function mpCatchUp(){if(!MP_HELD||MPX||mpBusyHard()&&!lgRvBare())return;const d=MP_HELD;MP_HELD=null;if(typeof mpIncoming==='function')mpIncoming(d)}
 /* mpIncoming asks this first: should this new copy of the league wait? */
@@ -275,7 +275,7 @@ function lgReveal(){const L=S&&S.last,pr=L&&Array.isArray(L.pairs)&&L.pairs.leng
  try{if(typeof pxApply==='function')pxApply(o)}catch(e){console.warn('ppv theme',e)}
  lgRvRun(R);return true}
 function lgRvLive(){return typeof lgRvOn==='function'&&lgRvOn()}
-function lgRvBare(){return !!(lgRvLive()&&!(PS||ME||LQ||ED||PE||CE||PK||CF||QP))}
+function lgRvBare(){return !!(lgRvLive()&&!(ED||PE||CE||PK||CF||QP))}
 /* Faster: an optional quicker pace for the whole reveal, kept on this device until it's turned off */
 const LGRV_FAST=.55,LGRV_FAST_KEY='tksim_lgfast';
 function lgRvFast(){try{return localStorage.getItem(LGRV_FAST_KEY)==='1'}catch(e){return false}}

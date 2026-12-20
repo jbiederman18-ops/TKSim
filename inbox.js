@@ -19,7 +19,6 @@ const DESK=[            /* briefing sections that are really decisions: one noti
  {k:'tamp',test:s=>s.i==='🕵️'},
  {k:'med',test:s=>s.i==='🚑'&&/^Medical decisions/.test(s.t||'')},
  {k:'trade',test:s=>s.i==='🔁'&&/^Trade offers/.test(s.t||'')},
- {k:'cd',test:s=>s.i==='⏳'},
  {k:'oc',test:s=>s.i==='📝'},
  {k:'tape',test:s=>s.i==='📼'},
  {k:'callup',test:s=>s.i==='📣'},
@@ -48,12 +47,10 @@ function voiceFor(k,row){
  if(k==='trade')return [S.rival,pickL(['I put something on your desk. Have a look before I change my mind.','Fair deal for both of us. You know it is.','I think this helps us both. Let me know by the end of the week.'],row.length)];
  if(k==='rein'){const m=row.match(/fgReinvent\('([^']+)'/);const w=m&&S.w[m[1]];if(!w)return null;return [w.id,`Boss, am I not what you're looking for? If I change myself fundamentally, will that get me booked?`]}
  if(k==='callup'){const m=row.match(/callUp\('([^']+)'\)/);const w=m&&(S.w[m[1]]||(typeof farmList==='function'&&farmList('p').find(x=>x.id===m[1])));return [w?(S.w[w.id]?w.id:w.name):'ROH',w?pickL([`I'm ready. Every week in ROH is a week I'm not on your show.`,`They're chanting my name in ROH. Bring me up and I'll make them chant it on TV.`],w.id):'One of your ROH prospects is ready.']}
- if(k==='cd'){const c=typeof cdOfferLive==='function'&&cdOfferLive();const w=c&&S.w[c.x];if(!w)return null;
-  return [w.id,pickL([`I told you I'd be there when it hit zero. Now let's talk about where I go next.`,`You saw what happened out there. Every company in the business saw it. Make me an offer.`],w.id)]}
  if(k==='oc'){const o=typeof ocOfferLive==='function'&&ocOfferLive();const w=o&&S.w[o.id];if(!w)return null;
   return [w.id,pickL([`You gave me a shot out there. Give me a contract and I'll prove it wasn't a fluke.`,`I answered the challenge. Now I'm asking one: put me on the roster.`],w.id)]}
  return null}
-const KIND={callup:['📣','Ready for the call-up'],rein:['🎭','Wants a reinvention'],tamp:['🕵️','A word about another offer'],med:['🚑','The trainer, with an update'],trade:['🔁','The rival on the line'],cd:['⏳','The countdown debut, at your door'],oc:['📝','Your open challenger is back'],tape:['📼','A tape on your desk']};
+const KIND={callup:['📣','Ready for the call-up'],rein:['🎭','Wants a reinvention'],tamp:['🕵️','A word about another offer'],med:['🚑','The trainer, with an update'],trade:['🔁','The rival on the line'],oc:['📝','Your open challenger is back'],tape:['📼','A tape on your desk']};
 /* who's standing in line for each one */
 function whoOf(x){if(x.k==='ahold'||x.k==='aback'||x.k==='faoff')return x.id;if(x.k==='ask')return x.a.who;if(x.k==='agent')return x.w.id;if(x.k==='crisis')return S.crisis&&S.crisis.a;if(x.k==='pitch')return S.pitch&&S.pitch.a;if(x.k==='tape')return '📼';if(x.k==='net'||x.k==='mand'||x.k==='bone')return NET_WHO;if(x.k==='fg'){const f=fgVisit();return f?f.F.id:'?'}if(x.k==='fgd'){const f=fgDrift();return f?f.A.id:'?'}if(x.k==='tr'){const w=trVisit();return w?w.id:'?'}if(x.k==='trade')return '📞';if(x.k==='tsug'){const t=tsVisit();return t?tsVisitLead(t):'?'}const v=voiceFor(x.k,x.row);return v?v[0]:'?'}
 /* ---- what's waiting ---- */
@@ -72,7 +69,7 @@ function inboxList(){if(!allowed())return [];const out=[];
  try{if(typeof faAskList==='function')faAskList().forEach(id=>out.push({k:'faoff',id,open:()=>window.faAskOpen(id)}))}catch(e){console.warn('inbox fa offers',e)}
  try{askList().forEach(a=>out.push({k:'ask',a,open:()=>openAsk(a.id)}))}catch(e){console.warn('inbox asks',e)}
  let secs=[];try{secs=B0?B0():[]}catch(e){console.warn('inbox',e)}
- const order=['tamp','med','trade','cd','oc','tape','callup'];
+ const order=['tamp','med','trade','oc','tape','callup'];
  secs.map(s=>({s,k:deskKind(s)})).filter(x=>x.k).sort((a,b)=>order.indexOf(a.k)-order.indexOf(b.k)).forEach(({s,k})=>(s.rows||[]).forEach(row=>{if(isAsk(row))out.push({k,row,s})}));
  return out}/* everyone in line gets in the same week */
 window.inboxList=inboxList;
@@ -368,7 +365,7 @@ function describe(x){const nm=id=>S.w[id]?S.w[id].name:'';
  if(TEASE[x.k]){const id=who||ids[0]||null;const n=id?nm(id):'';
   const head=x.k==='tamp'?`${n||'Someone'} got a phone call`:x.k==='med'?`The trainer has news on ${n||'someone'}`:x.k==='trade'?'A trade offer just landed':'A tape landed on the desk';
   return {k:x.k,kick:`${ic} ${kn}`,head,w:x.k==='trade'||x.k==='tape'?null:id,tease:1}}
- const id=who||ids[0]||null;return {k:x.k,kick:`${ic} ${kn}`,head:x.k==='cd'?`${nm(id)} is at the door`:x.k==='oc'?`${nm(id)} wants a contract`:kn,w:id,q:v?v[1]:''}}
+ const id=who||ids[0]||null;return {k:x.k,kick:`${ic} ${kn}`,head:x.k==='oc'?`${nm(id)} wants a contract`:kn,w:id,q:v?v[1]:''}}
 window.inboxCur=()=>ON_?CUR:null;
 /* Step out: close the door and look around the game. Everyone stays in line: the strip on Home calls them back in, and
    Go live brings the line back up, since nothing goes live with anyone unanswered */
@@ -400,7 +397,7 @@ let AUTO_WK='';const autoKey=()=>`${S&&S.week}|${S&&S.gm||''}|${S&&S.rival||''}|
 window.autoLineDue=()=>AUTO_WK!==autoKey();
 /* v662: never on the back of a redraw a league update caused (party night redraws every phone as the others save) */
 function autoLine(){if(ON_||AUTO_T||!allowed()||typeof RENDER_BG!=='undefined'&&RENDER_BG)return;if(typeof tab==='undefined'||(tab!=='home'&&tab!=='book'))return;
- if(typeof TUT!=='undefined'&&TUT||typeof TUT_OFFER!=='undefined'&&TUT_OFFER||typeof XR_INTRO!=='undefined'&&XR_INTRO)return;if(typeof ME!=='undefined'&&ME||typeof PS!=='undefined'&&PS||typeof LQ!=='undefined'&&LQ)return;
+ if(typeof TUT!=='undefined'&&TUT||typeof TUT_OFFER!=='undefined'&&TUT_OFFER||typeof XR_INTRO!=='undefined'&&XR_INTRO)return;
  AUTO_T=setTimeout(()=>{AUTO_T=0;const m=document.getElementById('modal');if(ON_||!m||!m.classList.contains('hidden')||!allowed())return;if(typeof TUT!=='undefined'&&TUT||typeof TUT_OFFER!=='undefined'&&TUT_OFFER||typeof XR_INTRO!=='undefined'&&XR_INTRO)return;if(inboxList().length){if(AUTO_WK===autoKey())return;AUTO_WK=autoKey();openInbox()}else tourPrompt()},450)}
 hookStep('render','office line: auto-open',{after(){try{autoLine()}catch(e){}}});
 if(typeof _ob==='function')window.openBrief=openBrief=function(){if(allowed()&&inboxList().length){openInbox();return}if(ON_){ON_=false;N0=0}return _ob.apply(this,arguments)};

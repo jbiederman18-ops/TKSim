@@ -63,8 +63,10 @@ function lnSign(){const rr=RTR_END(),ppv=esc((typeof PPVS!=='undefined'&&PPVS[rr
  const p=promos_().find(p=>p.type==='contract'&&p.b);const pend=(S.promises||[]).some(pr=>pr.kind==='contract'&&pr.week===rr);
  return {ok:!!(p||pend),t:`Announce a ${ppv} match`,s:p?`${nm_(p.a)} vs ${nm_(p.b)} goes on the ${ppv} card.`:pend?'Your match is signed.':`Book a Contract Signing promo with two rivals. Every match you announce adds hype, and hype sells the PPV.`,on:p||pend?'':"go('book')"}}
 function lnBlow(){const B=BLOW_(),hot=myHeat_(),ready=hot.filter(x=>x.h>=B);
- if(!ready.length){const h=hot[0];if(!h)return lnFeud();const on=meet_(h.a,h.b);
-  return {ok:on,t:'Put your hottest rivalry on the PPV',s:`${nm_(h.a)} vs ${nm_(h.b)} (🔥${Math.round(h.h)}). PPV crowds count feud heat for far more.`,on:on?'':"go('book')"}}
+ if(!ready.length){const h=hot[0];if(!h)return lnFeud();const on=promos_().some(p=>p.b&&(p.a===h.a&&p.b===h.b||p.a===h.b&&p.b===h.a));
+  const pr=(S.promises||[]).some(x=>(x.a===h.a&&x.b===h.b)||(x.a===h.b&&x.b===h.a));
+  if(pr)return {ok:matches_().some(m=>typeof inMatch==='function'&&inMatch(m,h.a,h.b)),t:'Deliver the match you promised',s:`${nm_(h.a)} vs ${nm_(h.b)} is signed. Keeping your word brings in fans.`,on:"go('book')"};
+  return {ok:on,t:'Build your hottest feud',s:`${nm_(h.a)} and ${nm_(h.b)} are at 🔥${Math.round(h.h)} and need ${B}. Put them in a promo tonight and save the match: a PPV match before ${B} halves the heat.`,on:on?'':"go('book')"}}
  const m=matches_().find(m=>!sp_(m)&&pairs_(m).some(([a,b])=>ready.some(x=>(x.a===a&&x.b===b)||(x.a===b&&x.b===a))));const cl=m&&(m.fin||'clean')==='clean';
  return {ok:!!cl,t:'Blow off your feud',s:m?(cl?'Booked with a clean finish: the biggest payoff in the game.':'Booked, but a screwy finish won\'t settle it. Make it clean.'):`${nm_(ready[0].a)} vs ${nm_(ready[0].b)} (🔥${Math.round(ready[0].h)}) in a match with a clean finish: the biggest payoff in the game.`,on:cl?'':"go('book')"}}
 function lnCrown(){const v=typeof inaugList==='function'?inaugList().filter(t=>typeof crownCan!=='function'||crownCan(t)):[];if(!v.length)return null;

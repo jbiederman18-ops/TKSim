@@ -4,10 +4,10 @@
      1. Go live never scrolls away — on Book the real Go live dock ("3 to book · 1 to fix" and the button) is pinned just
         above the tab bar (fixed since v379, so the iOS overscroll bounce can't drag it). It steps aside while the pick sheet is open (that sheet has the bottom).
      2. Swipe a sheet down by its handle to close it — the same as tapping the dimmed area above it. Sheets that can't be
-        dismissed (showdowns, a visitor at the office door) don't show the handle at all.
+        dismissed (a visitor at the office door) don't show the handle at all.
      3. The phone's back button (or back swipe) closes the open sheet, then the pick sheet, then goes back to the screen
         you were on before, then Home. On Home with nothing open, a second press leaves the app as usual. During a live
-        show, a showdown or an office visit, back does nothing.
+        show or an office visit, back does nothing.
      4. Small buttons get a bigger invisible touch area (header week chip and gear, Details, finish/run-in tags, names in This
         week and on Titles) — nothing moves or changes size.
      5. The smallest card text has a floor: the stamina word, the R/M/P letters and the running-order MATCH/PROMO tags.
@@ -50,8 +50,7 @@ const st=document.createElement('style');st.id='phonecss';st.textContent=css;doc
 const modalEl=()=>document.getElementById('modal');
 const modalOpen=()=>{const m=modalEl();return !!m&&!m.classList.contains('hidden')&&!!m.firstElementChild};
 const atDoor=()=>typeof window.inboxCur==='function'&&!!window.inboxCur();
-const busy=()=>(typeof PS!=='undefined'&&PS)||(typeof ME!=='undefined'&&ME);
-const closable=()=>modalOpen()&&!busy()&&!atDoor();
+const closable=()=>modalOpen()&&!atDoor();
 const live=()=>(typeof LIVE!=='undefined'&&LIVE)||!!document.getElementById('srv');
 
 /* the handle shows only where a swipe will work */
@@ -86,7 +85,7 @@ function arm(){if(armed)return;try{history.pushState({tkb:1},'',location.href);a
 /* browsers only honour a back-button guard the page set up after the player has touched it */
 ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,arm,{capture:true,passive:true}));
 function backStep(){
- if(live()||busy())return true;                                   /* mid-show: back does nothing */
+ if(live())return true;                                   /* mid-show: back does nothing */
  if(typeof TUT!=='undefined'&&TUT){try{tutEnd()}catch(e){}return true}
  if(modalOpen()){if(closable())closeModal();return true}           /* an office visit stays put */
  if(document.querySelector('#tcdock.tcsheet')&&typeof window.tcShut==='function'){window.tcShut();return true}

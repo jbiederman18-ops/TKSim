@@ -49,7 +49,7 @@ const CHALS=[
  prog(){const n=C().fives||0;return {txt:`${n} of 12 five-star matches`,pct:pct(n,12)}},
  won(){return (C().fives||0)>=12}},
 {id:'goliath',i:'🪨',t:'David vs. Goliath',diff:'hard',get by(){return SEASON},
- d:'The rival books like a pro, starts with 150K more fans and $1.5M more in the bank.',
+ d:'The rival starts with 150K more fans and $1.5M more in the bank.',
  goal:'Finish the year with more total fans than the rival.',
  setup(){S.fans.ai+=150000},
  afterDraft(){S.money.ai+=1500},

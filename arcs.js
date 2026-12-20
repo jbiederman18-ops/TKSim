@@ -520,7 +520,6 @@ function arcCultFollowers(a,participants){
 function arcAbsorbedTrait(winner,loser){
  return (loser?.tr||[]).find(t=>TRAITS[t]&&!(winner?.tr||[]).includes(t)&&!(typeof trClash==='function'&&trClash(t,winner?.tr||[])))
 }
-/* The same pool is used on camera and when a card airs without live calls. */
 function arcFatherChoices(a){
  const candidates=ownList('p').filter(w=>w.id!==a.a&&w.g==='M'&&!w.retd).map(w=>w.id);
  const random=seeded((S.seed||'')+'|arc-father|'+a.id);
@@ -958,15 +957,7 @@ function aPromoDist(p){const A=aW(p.a),B=p.b?aW(p.b):null;if(!SCENES[p.type])ret
  /* the same mic as finalizePromo — a Callout is the one talking, a Promo Battle both equally */
  const base=promoBase(promoMic(p,A,B)),fh=B?heatVal(heatOf(A.id,B.id),false)/STAR_PER:0;/* v626: the same parts as finalizePromo */
  const dist=new Map();
- /* v650: with interactive promos off (PS_ON), a promo rolls no calls — the same steady rating as plainPromo */
- if(!window.PS_ON){sc.forEach(({w:wt,pr,h})=>{let heat=0;for(let i=0;i<beats;i++){const q=i&&face?Math.max(.1,pr-QP_ANS):pr;heat+=QP_HEAT*h*(q+.3*(1-q))}
-   const v=base+fh;const st=clamp(Math.round(v*4)/4,.5,5);dist.set(st,(dist.get(st)||0)+wt)});return [...dist]}
- sc.forEach(({w:wt,pr,h})=>{let runs=[{w:wt,score:0,heat:0,miss:0}];
-  for(let i=0;i<beats;i++){const q=i&&face?Math.max(.1,pr-QP_ANS):pr,sw=swingOf(q);const n=[];runs.forEach(r=>{
-    n.push({w:r.w*q,score:r.score+QP_SC*sw.w/.35,heat:r.heat+QP_HEAT*h,miss:r.miss});
-    n.push({w:r.w*(1-q),score:r.score-QP_SC*sw.l/.35,heat:r.heat+QP_HEAT*h*.3,miss:r.miss+1})});runs=n}
-  runs.forEach(r=>{const score=r.score+(p.type==='vignette'?r.miss*.6:0);let v=base+score*.35+fh+Math.min(.75,Math.max(0,r.heat)/40);const st=clamp(Math.round(v*4)/4,.5,5);dist.set(st,(dist.get(st)||0)+r.w)})});
- return [...dist]}
+ sc.forEach(({w:wt})=>{const st=clamp(Math.round((base+fh)*4)/4,.5,5);dist.set(st,(dist.get(st)||0)+wt)});return [...dist]}
 const aAtLeast=(dist,x)=>dist.reduce((t,d)=>t+(d[0]>=x-1e-9?d[1]:0),0);
 /* the same fixed rolls every time, so a match's odds don't wobble between screens */
 const AR_ROLLS=(()=>{const r=seeded('arc-odds');return Array.from({length:240},()=>Array.from({length:12},()=>r()))})();
@@ -1152,7 +1143,6 @@ if(typeof fbCalc==='function'){hookStep('fbCalc','arcs.js',{around(_fc,...args){
 window.arcPromoPre=function(p){try{const r=arcPre(aSegPromo(p));const h=arcStoryH(r.seg);if(h)ARC_H.set(p,h);return r}catch(e){console.warn('arcs',e);return null}};
 /* v481: does this segment, as booked, pay off one of your arcs? (highlight reels) — no side effects */
 function arcPayoffFor(kind,d,main){try{return arcPre(kind==='promo'?aSegPromo(d):aSegMatch(d,main?'me':'mid')).pay[0]||null}catch(e){return null}}
-window.arcPaysOff=(kind,d,main)=>!!arcPayoffFor(kind,d,main);
 /* returns true when a payoff landed */
 window.arcPost=function(ap,stars,notes){if(!ap||!ap.seg)return false;const s=ap.seg;let landed=false;
  if(!S.arcSeenW||S.arcSeenW.w!==AW())S.arcSeenW={w:AW(),ids:[]};s.ids.forEach(id=>{if(!S.arcSeenW.ids.includes(id))S.arcSeenW.ids.push(id)});
@@ -1337,7 +1327,7 @@ function arcGroundswell(wk,notes){arcList().forEach(a=>{if(a.k!=='groundswell'||
   a.have++;a.st.push(3.5);a.lastStep=wk;const cost=ARC_GS_COST+1000*a.have;S.fans.p=Math.max(50000,S.fans.p-cost);
   const t=`📣 "WE WANT ${aLast(A).toUpperCase()}!" The groundswell grows (step ${a.have} of ${a.need}, −${fmtFans(cost)} fans).${a.have>=a.need?` Give ${aPr(A,'them')} the big win.`:''}`;newsP(t);if(notes&&!ON())notes.push(t);
   if(a.have>=a.need)aPayOpen(a,wk)})}
-/* The live reel and the pre-segment sheet use the same decisions and result rules. */
+/* How a story ends when its payoff has more than one ending: picked before the show goes live (arcAskPicks). */
 function arcChoiceOptions(a){return a&&(aD(a).choice||(arcStoryOf(a)||{}).choice)||[]}
 function arcDecisionItems(a){return arcChoiceOptions(a).map(o=>({key:o.k,label:arcWords(a,o.n),info:arcWords(a,o.d)}))}
 /* A decision button in the shared .choice layout: the option's leading emoji (or a letter) sits in the key column. */
@@ -1347,57 +1337,31 @@ function arcDecisionBtn(onclick,label,info,i){
  return `<button class="choice" onclick="${onclick}"><span class="key"><span>${key}</span></span><div><b>${esc(text)}</b></div><div class="muted tiny">${esc(info)}</div></button>`}
 window.arcDecisionItems=arcDecisionItems;window.arcDecisionBtn=arcDecisionBtn;
 function arcApplyDecision(a,k,m){
- const o=arcChoiceOptions(a).find(o=>o.k===k);if(!o||a.choice)return;
+ const o=arcChoiceOptions(a).find(o=>o.k===k);if(!o)return;
  a.choice=k;if(!m)return;
- m._hrArc=1;
  m._hrFinal=true;
  if((a.k==='wedding'&&k==='throuple')||(a.k==='war'&&k==='peace')){m.nc=true;return}
  const win=o.win||(a.k==='goodwill'?(k==='real'?'a':'b'):null);
  if(win){const side=m.sides.findIndex(sd=>sd.includes(a.a));if(side>=0){m.winner=win==='a'?side:m.sides.findIndex((_,i)=>i!==side);m.fin='clean';delete m.nc}}
 }
-let arcPendingDecision=null;
-if(typeof liveNext==='function'){hookStep('liveNext','arcs.js',{around(next,...args){
- if(typeof LQ!=='undefined'&&LQ){const it=LQ.items[LQ.k+1];
-  if(it&&!it.arcAsked&&(it.kind==='seg'||it.kind==='promo')){
-   const kind=it.kind==='seg'?'match':'promo',d=it.m||S.card.p[it.i].d;
-   const a=d&&!d.cut&&arcPayoffFor(kind,d,it.main);
-   if(a&&!a.choice&&arcChoiceOptions(a).length&&!(hrPlanned(d)==='arc'&&hrArcDecision(a))){
-    it.arcAsked=1;arcPendingDecision={it,a};
-    const D=aD(a);
-    return openModal(`<div class="h mhd">${D.i} ${esc(aW(a.a).name)}: the decision</div><p class="muted">It all comes down to tonight.</p>
-    ${arcDecisionItems(a).map(({key,label,info},i)=>arcDecisionBtn(`arcChoose('${key}')`,label,info,i)).join('')}`,true);
-   }
-  }
- }
- return next.apply(this,args)
-}})}
-/* The true-father storyline: the envelope opens right after the title match, and you name who's in it. A reel asks this
-   itself; a card that airs without live play falls back to arcSetFather's own pick. */
-let arcPendingFather=null;
-if(typeof liveNext==='function'){hookStep('liveNext','arcs.js',{around(next,...args){
- if(typeof LQ!=='undefined'&&LQ){const it=LQ.items[LQ.k];
-  if(it&&it.m&&it.kind!=='oc'&&!it.reel&&!it.fatherAsked){
-   const a=arcPayoffFor('match',it.m,it.main);
-   const options=a&&a.k==='gauntlet'&&a.sl==='father'&&!a.father?arcFatherChoices(a):[];
-   if(options.length){
-    arcPendingFather={it,a};const name=esc(aW(a.a).name);
-    return openModal(`<div class="h mhd">${name}: the envelope</div><p class="muted">The title match is in the books. An envelope comes down to ringside with the name of ${name}'s true father. Who's in it?</p>
-    ${options.map((id,i)=>arcDecisionBtn(`arcFatherChoose('${id}')`,aW(id).name,'Reveal as the father',i)).join('')}`,true);
-   }
-  }
- }
- return next.apply(this,args)
-}})}
-window.arcFatherChoose=function(id){
- const pending=arcPendingFather;if(!LQ||!pending||LQ.items[LQ.k]!==pending.it||!arcSetFather(pending.a,id))return;
- arcPendingFather=null;pending.it.fatherAsked=1;closeModal();liveNext()
-};
-Object.assign(window,{arcPayoffFor,arcChoiceOptions,arcDecisionItems,arcApplyDecision,arcWords,arcHead,arcStoryOf,arcFatherChoices,arcSetFather,arcAbsorbedTrait,arcChatTrait,arcCultFollowers,aDForReel:aD});
-window.arcChoose=function(k){
- const pending=arcPendingDecision;if(!LQ||!pending||LQ.items[LQ.k+1]!==pending.it||!arcChoiceOptions(pending.a).some(o=>o.k===k))return;
- arcPendingDecision=null;
- const {a,it}=pending;arcApplyDecision(a,k,it.m);it.arcDecision=a;closeModal();liveNext()
-};
+/* Go live asks for tonight's endings first: one sheet per story that pays off on this card (and who the true father is, when
+   that envelope opens tonight). True while a sheet is up; the last pick goes on to the show. The picks are kept for this
+   exact card, so a warning that stops Go live doesn't ask again and a changed card does. */
+let ARC_PK=null;
+function arcPicksDue(card){const ms=card.filter(sl=>sl.k==='match'&&sl.d),l=[];
+ card.forEach(sl=>{const d=sl.d;if(!d)return;const a=arcPayoffFor(sl.k==='match'?'match':'promo',d,sl===ms[ms.length-1]);if(!a)return;
+  if(arcChoiceOptions(a).length)l.push({a,d:sl.k==='match'?d:null,t:'choice'});
+  if(a.k==='gauntlet'&&a.sl==='father'&&arcFatherChoices(a).length)l.push({a,t:'father'})});return l}
+window.arcAskPicks=function(card){const l=arcPicksDue(card);if(!l.length){ARC_PK=null;return false}
+ const sig=AW()+JSON.stringify(card.map(sl=>sl.d&&[sl.k,sl.d.sides,sl.d.winner,sl.d.a,sl.d.b,sl.d.type]));if(!ARC_PK||ARC_PK.sig!==sig)ARC_PK={sig,got:{}};
+ const got=ARC_PK.got,x=l.find(x=>!got[x.a.id+x.t]);
+ if(!x){ARC_PK=null;l.forEach(({a,d,t})=>{const k=got[a.id+t];if(t==='father'){a.father=null;arcSetFather(a,k)}else arcApplyDecision(a,k,d)});return false}
+ const a=x.a,nm=esc(aW(a.a).name),pick=k=>`arcPick('${a.id+x.t}','${k}')`;ARC_PK.k=a.id+x.t;
+ openModal(`<div class="h mhd">${aD(a).i} ${nm}: ${x.t==='father'?'the envelope':'how it ends'}</div><p class="muted">${x.t==='father'?`After tonight's title match, an envelope comes down to ringside with the name of ${nm}'s true father. Who's in it?`:'This story pays off tonight. Pick the ending before you go live.'}</p>
+ ${x.t==='father'?arcFatherChoices(a).map((id,i)=>arcDecisionBtn(pick(id),aW(id).name,'Reveal as the father',i)).join(''):arcDecisionItems(a).map(({key,label,info},i)=>arcDecisionBtn(pick(key),label,info,i)).join('')}
+ <button class="btn ghost" onclick="closeModal()">Back to the card</button>`);return true};
+window.arcPick=function(id,k){if(!ARC_PK||ARC_PK.k!==id)return;ARC_PK.got[id]=k;closeModal();goLive()};
+Object.assign(window,{arcPayoffFor,arcChoiceOptions,arcDecisionItems,arcApplyDecision,arcWords,arcHead,arcStoryOf,arcFatherChoices,arcSetFather,arcAbsorbedTrait,arcChatTrait,arcCultFollowers});
 /* ---- what to book: a slot filled straight from the arc (the Book it button and the sweep bot) ---- */
 function arcPlan(a){const D=aD(a);if(!D||!D.plan||a.done)return null;try{return D.plan(a,a.stage)}catch(e){return null}}
 window.arcPlan=arcPlan;

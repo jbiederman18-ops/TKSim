@@ -1073,7 +1073,6 @@ body.tcdragging{user-select:none;-webkit-user-select:none}.tcs,.tcdock{-webkit-u
 #modal .tcq .ibx-a>*{opacity:0}#modal .tcq .ibx-a.on{display:none}
 .tcstamp{position:absolute;top:18px;z-index:9;font:900 italic 24px/1 'BC',sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:4px 12px;border:3px solid;opacity:0;pointer-events:none;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(0,0,0,.7)}
 .tcstamp.y{left:16px;color:var(--good);transform:rotate(-10deg)}.tcstamp.n{right:16px;color:var(--bad);transform:rotate(10deg)}
-/* live calls */
 /* the reveal: each segment flips over before its stars fill */
 html.tcards .twpair .twh[data-k]{animation:tcflip .5s cubic-bezier(.2,.9,.3,1.1) both;transform-origin:50% 50%;backface-visibility:hidden}
 html.tcards .twpair .twh[data-k]+.twh[data-k]{animation-delay:.12s}
@@ -1180,25 +1179,25 @@ html.tcards.lk-hy .bstrip .bst b{font:900 italic 19px/1 'BC',sans-serif;text-tra
 html.tcards.lk-hy .tile em{color:rgba(242,193,78,.16)}
 .tcrow .tkc.tccon{--w:92px;width:92px}.tcmore{flex:none;width:92px;aspect-ratio:5/7;border:2px dashed #3d3e46;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:800 italic 12px/1.1 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;text-align:center;cursor:pointer;padding:6px}.tcmore b{font-size:24px;color:var(--gold)}
 .tcr .tcrm{display:flex;gap:3px;flex:none;margin-right:10px}.tcr .tcrm .tcmini .tkc{--w:28px;width:28px}
-/* one look everywhere (v282): showdowns, live plates, the reveal, the draft */
+/* one look everywhere (v282): cutscenes, live plates, the reveal, the draft */
 .tcmini{display:inline-flex;flex:none;vertical-align:middle}.tcmini .tkc,html.tcards .tcmini .tkc{--w:30px;width:30px;cursor:inherit;pointer-events:none}.tcmini .tkc .tcb,.tcmini .tkc .tct,.tcmini .tkc .tcbelt,.tcmini .tkc .tcf::after,.tcmini .tkc::after{display:none}.tcmini .tkc .tcf{box-shadow:inset 0 0 0 1px #3a3b42}.tcmini .tkc.ch .tcf{box-shadow:inset 0 0 0 1.5px var(--gold)}.tcmini .tkc .tcf::before{width:3px}
 html.tcards .sdph.tcin{aspect-ratio:5/7;height:92%;background:none;clip-path:none;box-shadow:none;overflow:visible}html.tcards .sdph.tcin>.tkc{--w:150px;width:100%;height:100%;cursor:default}
-html.tcards .sdci .sdph.tcin{height:auto;width:72px;position:relative;left:auto;transform:none}html.tcards .sdci .sdph.tcin>.tkc{--w:72px}
+
 html.tcards .lvp.tcl{background:none;box-shadow:none;padding:0;align-items:center;gap:6px}html.tcards .lvp.tcl .lvcs{display:flex;gap:4px;justify-content:center}html.tcards .lvp.tcl .tkc{--w:88px;width:var(--w);cursor:default}html.tcards .lvfo.many .lvp.tcl .tkc,html.tcards .lvp.tcl .lvcs.n3 .tkc{--w:62px}html.tcards .lvp.tcl .lvcs.n2 .tkc{--w:72px}
 html.tcards .lvp.tcl .lvpn{font-size:15px;text-align:center}
 html.tcards .twpl .tcmini{margin-right:8px}html.tcards .twpl .tcmini .tkc{--w:34px;width:34px}
 html.tcards .tt-pic.tcin{width:auto;height:auto;overflow:visible;clip-path:none;background:none}html.tcards .tt-pic.tcin .tkc{--w:96px}html.tcards .ttape .tt-bg{display:none}
-/* showdowns on a phone (v289): a shorter stage, cards sized to sit inside it, decisions as compact stacked rows */
+/* cutscenes on a phone (v289): a shorter stage, cards sized to sit inside it */
 html.tcards #modal .sd .sdph.tcin{left:50%;bottom:6%;top:auto;height:82%;width:auto;max-width:90%;aspect-ratio:5/7;transform:translateX(-50%);clip-path:none;box-shadow:none;background:none;overflow:visible}
 html.tcards #modal .sd .sdph.tcin>.tkc{--w:130px;width:auto;height:100%;max-width:100%;aspect-ratio:5/7}
 html.tcards #modal .sd.solo .sdph.tcin{height:84%}
 html.tcards #modal .sd .sdc>:not(.sdph){z-index:3}
 @media (max-width:620px){html.tcards #modal .sd{aspect-ratio:16/9}}
-@media (max-width:620px) and (max-height:720px){html.tcards #modal .sd{aspect-ratio:21/9}html.tcards #modal .sdw .lvhd{padding-top:8px;padding-bottom:8px}html.tcards #modal .sdw .lvhd .lvt{font-size:24px;line-height:1}html.tcards #modal .sdmenu .choice{padding:7px 10px;margin-bottom:5px}html.tcards #modal .sdmenu .callbar,html.tcards #modal .sdmenu>div:first-child{margin-bottom:6px}}
-html.tcards #modal .sdmenu .choice{display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:10px;row-gap:2px;align-items:center;margin:0 0 6px;padding:9px 10px;border-radius:3px;clip-path:none;min-height:0}
-html.tcards #modal .sdmenu .choice .key{position:static;grid-row:1/3;width:30px;height:30px;display:flex;align-items:center;justify-content:center;margin:0;clip-path:none;border-radius:2px}
-html.tcards #modal .sdmenu .choice>div:first-of-type{font-size:15px;line-height:1.25}
-html.tcards #modal .sdmenu .choice .muted.tiny{font-size:11.5px;line-height:1.3;margin:0}
+@media (max-width:620px) and (max-height:720px){html.tcards #modal .sd{aspect-ratio:21/9}html.tcards #modal .sdw .lvhd{padding-top:8px;padding-bottom:8px}html.tcards #modal .sdw .lvhd .lvt{font-size:24px;line-height:1}}
+
+
+
+
 /* roster, titles and home in cards (v280) */
 .tcrg{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 10px;justify-items:center;margin-top:12px}html.tcards .tcrg .tkc{--w:min(28vw,124px);width:var(--w)}
 @media(min-width:620px){.tcrg{grid-template-columns:repeat(5,1fr)}html.tcards .tcrg .tkc{--w:112px}}

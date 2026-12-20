@@ -129,7 +129,7 @@ function mandChase(card,show){const c=cfg();const md=S.mand&&S.mand.ai;if(!c||!c
  if(md.k==='feud45'){if(show.ppv||!md.fk)return;const P=md.fk.split('|');if(!P.every(hale)||mandH45('ai').includes(md.fk))return;const u=onCard(card);
   const pl=new Set(plain(card));if(!ms.some(sl=>P.every(id=>sl.d.sides.flat().includes(id)))&&P.every(id=>S.w[id].fat<FAT_RISK)&&!ms.some(sl=>!pl.has(sl)&&sl.d.sides.flat().some(id=>P.includes(id)))){const sl=spare(card).filter(x=>!x.d.sides.flat().some(id=>P.includes(id)))[0]||spare(card)[0];if(sl){pull(P,[sl]);redo(sl.d,[[P[0]],[P[1]]])}}
   if(!card.some(sl=>sl&&sl.k==='promo'&&sl.d&&P.includes(sl.d.a)&&P.includes(sl.d.b))){const sl=card.find(sl=>sl&&sl.k==='promo'&&!sl.opt&&!(sl.d&&sl.d.b&&(S.aiProg||[]).some(p=>key(p.a,p.b)===key(sl.d.a,sl.d.b)))&&!(sl.d&&sl.d.type==='turn'));
-   if(sl){const [a,b]=S.w[P[0]].mic>=S.w[P[1]].mic?P:[P[1],P[0]];const q={type:'callout',a,b};runAutoPromo(q,'ai');sl.d=q}}return}
+   if(sl){const [a,b]=S.w[P[0]].mic>=S.w[P[1]].mic?P:[P[1],P[0]];const q={type:'callout',a,b};plainPromo(q,'ai');sl.d=q}}return}
  /* a signing on the card: one that hasn't debuted, or the best free agent the bank can pay for (keeping its usual cushion) */
  if(md.k==='debut'){let r=ownList('ai').find(w=>w.deb&&!w.inj&&!onCard(card).has(w.id));
   if(!r&&!ms.some(sl=>sl.d.sides.flat().some(id=>S.w[id].deb))&&ownList('ai').length<30){const fa=Object.values(S.w).filter(w=>!w.own&&!w.inj&&!w.cw&&!w.retd&&onMarket(w)&&(S.money.ai||0)-signCost(w,'ai')>=(typeof bgReserve==='function'?bgReserve('ai'):0)).sort((a,b)=>b.pop-a.pop)[0];
@@ -151,7 +151,7 @@ function mandChase(card,show){const c=cfg();const md=S.mand&&S.mand.ai;if(!c||!c
   const has=plain(card).find(sl=>sl.d.sides.some(sd=>sd.some(i=>S.w[i].rookie&&S.w[i].own==='ai')));if(has){has.d.winner=has.d.sides.findIndex(sd=>sd.some(i=>S.w[i].rookie&&S.w[i].own==='ai'));has.d.fin='clean';return}
   const r=l.find(w=>w.rookie);const sl=spare(card)[0];if(r&&sl){const keep=sl.d.sides.flat().find(i=>S.w[i].g===r.g&&!S.w[i].rookie)||l.find(w=>w.g===r.g&&w.id!==r.id)&&l.find(w=>w.g===r.g&&w.id!==r.id).id;if(keep){redo(sl.d,[[r.id],[keep]]);sl.d.winner=0}}}
  else if(md.k==='turn'&&md.due===S.week&&!ownList('ai').some(w=>w.turnW===AW())){const u=onCard(card);const w=ownList('ai').filter(w=>!w.inj&&w.pop<80&&!u.has(w.id)&&!isChamp(w.id)).sort((a,b)=>b.mic-a.mic)[0];
-  const sl=card.find(sl=>sl&&sl.k==='promo'&&!sl.opt&&!(sl.d&&sl.d.b&&(S.aiProg||[]).some(p=>key(p.a,p.b)===key(sl.d.a,sl.d.b))));if(w&&sl){const q={type:'turn',a:w.id,b:null};runAutoPromo(q,'ai');sl.d=q}}}
+  const sl=card.find(sl=>sl&&sl.k==='promo'&&!sl.opt&&!(sl.d&&sl.d.b&&(S.aiProg||[]).some(p=>key(p.a,p.b)===key(sl.d.a,sl.d.b))));if(w&&sl){const q={type:'turn',a:w.id,b:null};plainPromo(q,'ai');sl.d=q}}}
 /* ---- v795: the rival's wrestlers pitch ideas too (Hard). The same three asks as yours, with your "Go for it" terms: a main
    event within 2 weeks, a featured promo within 2 weeks, or a feud started hot. It says yes when the wrestler is healthy,
    no otherwise (morale, as yours). While a pitch is open, each show its wrestler works a match brings DELIVER_FANS, up to 3 a
@@ -174,7 +174,7 @@ function rvPitchBook(card){const c=cfg();if(!c||!c.pitch)return;for(const t of r
  if(t.k==='spot'){const ms=card.filter(sl=>sl&&sl.k==='match'&&!sl.opt&&sl.d);const main=ms[ms.length-1];if(!main)continue;let sl=ms.find(s=>s.d.sides.flat().includes(t.a));
   if(!sl&&!u.has(t.a)&&A.fat<FAT_RISK){sl=free(card).find(s=>s!==main);if(sl){const ids=sl.d.sides.flat();const out=ids.filter(i=>S.w[i].g===A.g).sort((a,b)=>S.w[a].pop-S.w[b].pop)[0];if(out)redo(sl.d,[[t.a],[ids.find(i=>i!==out)]]);else sl=null}}
   if(sl&&sl!==main){const d=sl.d;sl.d=main.d;main.d=d}}
- else if(t.k==='mic'&&!u.has(t.a)){const sl=card.find(sl=>sl&&sl.k==='promo'&&!sl.opt&&!(sl.d&&sl.d.b&&(S.aiProg||[]).some(p=>key(p.a,p.b)===key(sl.d.a,sl.d.b)))&&!(sl.d&&sl.d.type==='turn'));if(sl){const q={type:A.mic>=70?'callout':'interview',a:t.a,b:null};if(q.type==='callout'){const o=ownList('ai').filter(w=>w.g===A.g&&w.id!==t.a&&!u.has(w.id)&&!w.inj)[0];if(o)q.b=o.id;else q.type='interview'}runAutoPromo(q,'ai');sl.d=q}}}}
+ else if(t.k==='mic'&&!u.has(t.a)){const sl=card.find(sl=>sl&&sl.k==='promo'&&!sl.opt&&!(sl.d&&sl.d.b&&(S.aiProg||[]).some(p=>key(p.a,p.b)===key(sl.d.a,sl.d.b)))&&!(sl.d&&sl.d.type==='turn'));if(sl){const q={type:A.mic>=70?'callout':'interview',a:t.a,b:null};if(q.type==='callout'){const o=ownList('ai').filter(w=>w.g===A.g&&w.id!==t.a&&!u.has(w.id)&&!w.inj)[0];if(o)q.b=o.id;else q.type='interview'}plainPromo(q,'ai');sl.d=q}}}}
 /* after the show (settle): deliveries, kept and broken */
 function rvPitchSettle(segs){const c=cfg();if(!c||!c.pitch)return;let n=0;const F=()=>Math.round(DELIVER_FANS*fanF()/100)*100;
  S.rvPitch=rvOpen().filter(t=>{const A=S.w[t.a];const ms=segs.filter(s=>s.ids.includes(t.a));

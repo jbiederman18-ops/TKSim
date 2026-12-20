@@ -7,9 +7,9 @@
      Mouse    — right-click a wrestler card for their details (the mouse version of holding it); hover feedback on buttons, chips, cards and rows; pointer cursors on everything clickable; a mouse wheel
                 scrolls sideways rows (cards, shapes, tabs) without holding Shift.
      Keyboard — 1–6 switch tabs (Home, Book, Roster, Arcs, Titles, Office) and 0 opens Settings; A–E answer a lettered
-                choice (office line, showdowns, live calls); Esc closes the open sheet the
+                choice (the office line, a story's ending); Esc closes the open sheet the
                 same way a click on the dimmed backdrop does; Tab reaches every clickable panel, and Enter or Space
-                presses it. (Already in the game: Space/Enter/→ advance showdowns and the star reveal, Esc closes the
+                presses it. (Already in the game: Space/Enter/→ advance the star reveal, Esc closes the
                 pick sheet, ←/→/Enter/Esc drive the tutorial.)
    Loaded after cards.js so its styles sit on top. Nothing here changes how the game plays. */
 'use strict';
@@ -98,11 +98,11 @@ document.addEventListener('keydown',e=>{
   if(typing(e.target)){e.target.blur();return}
   if(!modalOpen())return;
   const m=document.getElementById('modal');
-  /* the same rule as a click on the dimmed backdrop: never in the middle of a showdown or the star reveal */
-  if(m.classList.contains('lobbyM')||(typeof PS!=='undefined'&&PS)||(typeof ME!=='undefined'&&ME)||(typeof srOn==='function'&&srOn()))return;
+  /* the same rule as a click on the dimmed backdrop: never in the middle of the star reveal */
+  if(m.classList.contains('lobbyM')||(typeof srOn==='function'&&srOn()))return;
   e.preventDefault();e.stopImmediatePropagation();closeModal();return}
  if(typing(e.target)||e.shiftKey)return;
- /* A–E answer a lettered choice (the office line, promo and match showdowns, live calls) */
+ /* A–E answer a lettered choice (the office line, a story's ending) */
  if(/^[a-e]$/i.test(e.key)){const box=document.getElementById('sdbox')||(modalOpen()&&document.getElementById('modal'));if(!box)return;
   const L=e.key.toUpperCase();const c=[...box.querySelectorAll('.choice')].find(x=>{const k=x.querySelector('.key');return k&&k.textContent.trim()===L&&x.offsetParent!==null});
   if(c&&!c.disabled&&!c.classList.contains('dis')){e.preventDefault();e.stopImmediatePropagation();c.click()}return}

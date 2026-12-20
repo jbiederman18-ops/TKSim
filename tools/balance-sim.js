@@ -271,8 +271,8 @@ window.SIM = async function (opt) {
       { const cnt = b => ((S.card[b]) || []).filter(sl => sl && sl.k === 'match' && sl.d && sl.d.stip && sl.d.stip !== 'std').length; cur.stipP = (cur.stipP || 0) + cnt('p'); if (S.week === (typeof BNG_WEEK !== 'undefined' ? BNG_WEEK : -1)) cur.bngP = ((S.card.p || []).some(sl => sl.d && sl.d.stip === 'bng') ? 1 : 0); cur.minBank = Math.min(cur.minBank == null ? 1e9 : cur.minBank, S.money.p); cur.adv0 = cur.adv0 == null ? ((S.adv && S.adv.p) || 0) : cur.adv0 }
       // play the show: promos by the rival's rules; highlight reels decide which matches get calls (v260+)
       const c = S.card.p;
-      c.forEach(sl => { if (sl.d && sl.k === 'promo') { const p = sl.d; delete p.res; p.played = false; if (S.w[p.a] && !S.w[p.a].inj && (!p.b || S.w[p.b] && !S.w[p.b].inj)) runAutoPromo(p, 'p'); else sl.d = null } else if (sl.d && sl.k === 'match') delete sl.d.ev });
-      if (typeof hrAuto === 'function') hrAuto(c, 'p', sh);
+      c.forEach(sl => { if (sl.d && sl.k === 'promo') { const p = sl.d; delete p.res; p.played = false; if (S.w[p.a] && !S.w[p.a].inj && (!p.b || S.w[p.b] && !S.w[p.b].inj)) (typeof runAutoPromo === 'function' ? runAutoPromo : plainPromo)(p, 'p'); else sl.d = null } else if (sl.d && sl.k === 'match') delete sl.d.ev });
+      if (typeof matchMoments === 'function'); /* v904+: the show settles them itself as it airs */ else if (typeof hrAuto === 'function') hrAuto(c, 'p', sh); /* builds before v904 */
       else { /* builds before v260 (for --compare): per-match calls by the rival's rules */
         const ms = c.filter(sl => sl.d && sl.k === 'match'); ms.forEach((sl, j) => { const m = sl.d, main = j === ms.length - 1; if (!validMatch(m)) return;
           if (main && typeof msOn === 'function' && msOn(m)) return msAuto(m, 'p', true); const ev = matchEvent(m, 'p', sh.ppv || main, main ? .65 : 0); if (ev) runEvAI(ev, m) }) }

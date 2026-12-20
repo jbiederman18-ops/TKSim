@@ -112,7 +112,7 @@ window.fdCap=function(k,before,h,notes){if(fdOf(k)||before>=FD_AT)return h;
 /* where fdCap would stop the heat, without announcing anything (for previews) */
 window.fdPeek=(k,before,h)=>fdOf(k)||before>=FD_AT||h<FD_AT?h:Math.min(h,FD_CAP);
 /* does this match meet the ending? A decisive finish, the two on opposite sides, one of them winning, and the ending itself */
-function fdMet(d,m,fin,win,th){if(!m||!m.sides||m.nc||(m.ev&&m.ev.feudUnsettled)||(fin!=='clean'&&fin!=='upset'))return false;
+function fdMet(d,m,fin,win,th){if(!m||!m.sides||m.nc||(fin!=='clean'&&fin!=='upset'))return false;
  const sa=side(m,d.a),sb=side(m,d.b);if(sa<0||sb<0||sa===sb)return false;const wa=win.includes(d.a),wb=win.includes(d.b);if(wa===wb)return false;
  if(isM(d.r))return stipKey(m)===d.r;if(d.r==='turn'||d.r==='heel'||d.r==='off')return true;
  if(d.r==='title'){const t=m.title&&S.titles[m.title];if(!t)return false;return (th||t.holders).includes(wa?d.b:d.a)}

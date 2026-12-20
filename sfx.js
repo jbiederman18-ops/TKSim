@@ -3,7 +3,7 @@
    README). One switch and a volume in the Game menu; the party-night TV has its own mute in its header. On party night the
    phones stay quiet and the TV plays everything, so the room hears one set of sounds. Browsers only allow sound after a
    tap, so it wakes on the first tap anywhere (on the TV, the tap that puts the league on screen).
-   Loaded after the rest of the game; hooks in by wrapping globals, plus a few direct calls in the showdowns and reveals. */
+   Loaded after the rest of the game; hooks in by wrapping globals, plus a few direct calls in the reveals. */
 'use strict';
 (function(){
 let AC=null,M=null,VOL=.8;
@@ -182,7 +182,7 @@ wrap('mpLocked',(f,t,a)=>{const out=f.apply(t,a);if(out)play('nope');return out}
 ['sign','callUp'].forEach(n=>wrap(n,(f,t,a)=>{const id=a[0];const was=S&&S.w[id]&&S.w[id].own;const out=f.apply(t,a);try{if(S.w[id]&&S.w[id].own==='p'&&was!=='p')play('signed')}catch(e){}return out}));
 wrap('farmSign',(f,t,a)=>{const out=f.apply(t,a);play('signed');return out});
 /* your own show going live */
-wrap('goLive',(f,t,a)=>{const was=typeof LIVE!=='undefined'&&LIVE;const out=f.apply(t,a);try{if(!was&&LIVE)play('onair')}catch(e){}return out});
+wrap('finishLive',(f,t,a)=>{try{if(typeof LIVE!=='undefined'&&LIVE)play('onair')}catch(e){}return f.apply(t,a)});
 /* the solo star reveal: a title changing hands, the win */
 let SR_INST=false;
 const TRX=/(NEW|INAUGURAL) .+? CHAMPIONS?:/;

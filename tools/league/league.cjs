@@ -32,7 +32,7 @@ module.exports = async ({ P, st, log, sleep, stats }) => {
         await pg.evaluate(e => { const c = S.card.p; const i = (e * 5) % c.length; if (e % 3 === 2) { const l = ownList('p'); if (l.length) showW(l[e % l.length].id) } else if (c[i].d && c[i].k !== 'chal') { c[i].d = null; save(); render() } else suggestFill() }, e);
         if (e % 3 === 2) { await sleep(800 + Math.random() * 1200); await pg.evaluate(() => closeModal()) } }
       for (let t = 0; t < 20; t++) { await settle(pg);
-        const done = await pg.evaluate(wk0 => { if (S.week > wk0 || (S.online.booked && S.online.booked.p)) return true; if (tab !== 'book') go('book'); suggestFill(); goLive(); return S.week > wk0 || !!(S.online.booked && S.online.booked.p) }, wk0);
+        const done = await pg.evaluate(wk0 => { if (S.week > wk0 || (S.online.booked && S.online.booked.p)) return true; if (tab !== 'book') go('book'); suggestFill(); goLive(); for (let g = 0; g < 8; g++) { const b = document.querySelector('#modal:not(.hidden) [onclick*="arcPick("]'); if (!b) break; b.click() } /* a story's ending, asked before the card locks */ return S.week > wk0 || !!(S.online.booked && S.online.booked.p) }, wk0);
         if (done) { lockAt[k] = Date.now(); order.push(k); break } await sleep(500) }
       // GOTIT=1: a person reads "Card locked in ✓" and taps Got it (by default they leave it up and just wait)
       if (process.env.GOTIT) { await sleep(1000 + Math.random() * 2000); await pg.evaluate(() => { const m = document.getElementById('modal'); if (!m.classList.contains('hidden') && /Card locked in/.test(m.textContent)) closeModal() }) }

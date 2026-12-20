@@ -6,7 +6,7 @@
 
 ## Read the code cheaply (important — this repo is big)
 `index.html` is ~700KB (~170k tokens). Never read it whole.
-- Fonts live in `fonts/` (v290), all CSS in `style.css` and the promo scenes / promo twists / match moments (SCENES, TWISTS, MEV) in `promos.js` (v509), and the ⚙️ player guide (`HOWTO`) in `howto.js` (v773) — never inline them back into index.html.
+- Fonts live in `fonts/` (v290), all CSS in `style.css` and the promo scenes (SCENES) in `promos.js` (v509), and the ⚙️ player guide (`HOWTO`) in `howto.js` (v773) — never inline them back into index.html.
 - `.ignore` keeps `build/`, `firebase-sdk.js` and `vendor/` out of Grep (multi-MB single lines); search them only by explicit path.
 - The shared photo pack lives in Firebase Storage (`pack/` in the bucket, public read via `firebase/storage.rules`), never in the repo (v775). `tools/photo-pack.py` writes it to `build/pack/` (gitignored); `packsync.js` downloads it with `packUrl()`.
 - Find code with Grep first (function name, a UI string, or a section marker below), then Read only that line range (`offset`/`limit`, ~50–150 lines).
@@ -14,7 +14,7 @@
 - Most newer systems live in their own `.js` file. Check the file table before touching `index.html`.
 - `README.md` (~150KB) is player-facing docs. Don't read it for context; Grep for the paragraph you need to update.
 - Skip entirely: `firebase-sdk.js` (bundled SDK), `vendor/`, `tools/icon*.svg`, `photos/`, `sfx/`, root `.png` files.
-- Big content files (`promos.js`, `scenarios*.js`, `retorts.js`, `gimmicks.js`, `reelcontent.js`, `wrestlervoice.js`) are mostly written lines. Grep for the specific scene or key; don't read them to learn the engine.
+- Big content files (`promos.js`, `scenarios*.js`, `gimmicks.js`) are mostly written lines. Grep for the specific scene or key; don't read them to learn the engine.
 
 ## index.html map (line numbers approximate, as of v509 — grep the section markers for current ones)
 The CSS is in `style.css`. The game has one look: the **Pay-per-view** block (`html.lk-hy …`, the last section). The "Base" sections above it hold only what that look builds on — v510 removed every base declaration the Pay-per-view block overrides. Change the look in the Pay-per-view block, and when you override a base declaration there, delete the base one instead of leaving it underneath. Straight edges everywhere (no slant since v284). Only cards — wrestler cards and mini portraits, belts, saved games — get rounded corners and a drop shadow; panels, buttons, chips, tiles, tabs, plates and sheets are square with flat fills, no soft shadows or glows (v512). No slanted clip-paths or skews anywhere (v594: the --cut/--slant/--sl/--band variables are none, --frame* are straight outlines); tilted cards in a fanned hand, the promo stamp, the X Redditino opening and the PPV themes' art shapes are the only angles. Deliberate exceptions: the crowd lights' lit glow, the simmering Unleash the Blood Feud boxes and their card clash (feuddir.js), the Go-live dock fade on phones, the dashed drop slot, the X Redditino opening.
@@ -23,8 +23,7 @@ The CSS is in `style.css`. The game has one look: the **Pay-per-view** block (`h
 | 22–37 | `<script>` tags | External files loaded *before* the main script (leaguesync, scenarios, season, wwe, deals, promos.js…) |
 | 39 | DATA | Roster, titles, PPVs, constants, economy costs |
 | 536 | PROMOS | Promo types (PT), promoFit, voice lines; the scenes themselves are in promos.js |
-| 669 | SITUATIONAL MATCH EVENTS | In-match moment logic (the moments are MEV in promos.js) |
-| 735 | PRODUCER CALLS | |
+| 669 | SITUATIONAL MATCH EVENTS | Match situations (`SIT`, `sitEvent`, `matchMoments`): they resolve on their own as the week airs and show as ⚡ notes in the reveal. Nothing asks the player during a show (v904); arc endings are picked in `arcAskPicks` (arcs.js) before it airs |
 | 772 | HELPERS | incl. `hookStep` / `HOOKS` (see below) |
 | 800 | ONLINE LEAGUES (2–4 GMs) | League rules/data, Photo Studio, revenue, sell-outs, feud engine, feud history |
 | 1183 | SETUP | New game, draft salary cap |
@@ -57,7 +56,7 @@ v510 converted the old wrappers mechanically, so their label is the file name.
   doesn't register. A function private to an IIFE has to be exposed with `window.x=x` *and* called through `window.x()`
   inside its own file, or the file's own calls skip the steps (v511 did this for inbox.js's `openFg`).
 - Left hand-wrapped on purpose (the wrapper's saved copy is used elsewhere, or the name is local): `toast` (index.html,
-  cards.js), `roll` (exchange.js), `card` (index.html, a local).
+  cards.js), `card` (index.html, a local).
 
 ## External files
 | File | System |
@@ -73,14 +72,7 @@ v510 converted the old wrappers mechanically, so their label is the file name.
 | `wwe.js` | WWE roster, titles, PPVs, supplemental draft |
 | `leaguesync.js` | Online league sync (3-way merge of every device's save, quiet league updates) and the league reveal (`lgReveal`, `online.rv`). Party night and the TV were removed in v733 |
 | `online.js`, `firebase-config.js`, `ONLINE-SETUP.md` | Firebase sync + turn alerts |
-| `promoshow.js` | Promo showdown (Ace Attorney style) |
-| `exchange.js`, `retorts.js` | Back-and-forth promos, mic drops |
-| `matchshow.js` | Main-event match showdown |
-| `reel.js`, `reelcontent.js` | Highlight reels and their arc payoff scripts — switched off (`HR_ON=false`, v496) while the dialogue is rewritten; `tools/check-reels.cjs` still tests them |
-| `crowd.js` | Read the Crowd, Crowd Hijack |
-| `faceoff.js` | Face-off cards in showdowns |
 | `backstage.js` | Backstage confrontations, locker room whispers |
-| `afterdark.js` | After Dark toggle |
 | `morale.js`, `pitches.js` | Morale, wrestler pitches/grievances |
 | `deals.js` | Contracts with strings, negotiation |
 | `frontoffice.js`, `trades.js` | Tampering, injury decisions, trades |
@@ -90,7 +82,7 @@ v510 converted the old wrappers mechanically, so their label is the file name.
 | `history.js`, `hype.js`, `titlepic.js` | History book, PPV build-up, title picture |
 | `squash.js`, `openchal.js`, `teamsug.js` | Squash matches, open challenges, suggested tag teams |
 | `challenges.js` | Challenge scenarios |
-| `scenarios.js`, `scenarios2.js`, `scenarios3.js`, `crises2.js` | Content packs (match moments, promo twists, events) |
+| `scenarios.js`, `scenarios2.js`, `crises2.js` | Content packs (promo scenes, events) |
 | `fx.js`, `sfx.js` | Broadcast effects, sound |
 | `belts.js`, `cut.js` | Belt photos; card photos. All Stars grid cards are built in a worker (`GW_SRC`) with its own copy of the card drawing — change the card look in both places (docs/systems.md) |
 | `tutorial.js` | Rookie GM orientation (see below) |
@@ -100,7 +92,7 @@ v510 converted the old wrappers mechanically, so their label is the file name.
 | `draftcall.js` | "The pick is in" banner for every other GM's draft pick (v412), fed by `S.draft.ids` from `draftPick`; waits while the opening, the draft tour or any sheet is up (`draftHold` in tutorial.js), and steps aside when a sheet opens |
 | `icons.js` | The game's drawn icons (v875): loaded first, it swaps every emoji on the page for a line icon (`svg.gi`, a `<use>` of a symbol in `#gisprite`) as the page changes. Keep writing emoji in the game's text; a new emoji needs a drawing in its `G` table (24×24, the tab icons' stroke), or it shows as a plain diamond, and its colour goes in `COLS` (palette names in `PAL`; `K(colour, part)` colours one part of a drawing; on a light fill, or a fill its colour doesn't stand out from, an icon keeps its text's colour). `giStrip(s)` drops emoji where an svg can't go; `giHtml(e)` gives an icon's markup |
 | `style.css` | All the game's CSS (v509) |
-| `promos.js` | Promo scenes (SCENES), promo twists (TWISTS) and in-match moments (MEV) — plain data, loaded before the main script (v509) |
+| `promos.js` | Promo scenes (SCENES) — plain data, loaded before the main script (v509) |
 | `howto.js` | The ⚙️ "How it all works" player guide: `howtoHtml()` returns it, and index.html builds `const HOWTO=howtoHtml();` where it used to be defined, so its `${…}` constants read the same (v773) |
 | `traits.js` | Traits and fan-group matchups (v425) |
 | `arcs.js` | Wrestler arcs: board, stops, payoffs, held stories (v426+) |
@@ -115,7 +107,6 @@ v510 converted the old wrappers mechanically, so their label is the file name.
 | `prove.js` | "Prove them wrong" for undrafted signings (v365) |
 | `opps.js` | Opportunities booked on TV from the office door (v454) |
 | `draftcrowd.js` | Crowd tallies and crowd-aware picks in the draft (v443) |
-| `wrestlervoice.js` | Original promo lines for roster wrestlers |
 | `feuddir.js` | Feud directions: a blood feud needs a direction, each with one ending (feud match or outcome); `fdCap`, `fdLock`, `fdSettle`. Details: docs/systems.md |
 | `props.js`, `props/` | Arc props on the wrestler card (v889): `DUR` (on while an arc runs, from a stop) and `PAY` (saved in `w.gear` at the payoff), slots and positions in `PROPS`, `propsPay` from arcFinish, the fly-off / drop-on in arccel.js; buying an arc that brings props from the start pops the card up (`propsPop`, a hookStep on `arcStart`); any other prop new to a card drops on the first time that card is really on screen (`propsWatch`, seen-state per screen, not saved). Pictures are Fluent Emoji (MIT, `props/LICENSE-fluent-emoji.txt`) plus drawn ones |
 | `camp.js`, `corduroy.webp` | Training camp, the first-time player's 4 weeks to the year's first PPV (a plain one; `calFirst()` in yearcal.js, which also ends firstnight.js's Road to the first PPV). When you change a system a camp checklist line or stop describes, update it too and run `python3 tools/check-camp.py` (~2 min; GitHub also runs it on every push). Details: docs/systems.md |

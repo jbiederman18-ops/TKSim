@@ -9,7 +9,7 @@
                        to build the ones coming up (🎤 Build it books the face-to-face promo)
    Loaded after the main script. */
 'use strict';
-const TP_READY=35,TP_SEED=15,TP_PACE=8,TP_NUDGE=4,TP_CTD_WKS=10;
+const TP_READY=45/* = FEUD_PAY: the heat a title match needs to pay a feud off */,TP_SEED=15,TP_PACE=8,TP_NUDGE=4,TP_CTD_WKS=10;
 /* the payoff week for a deadline: the last PPV on or before it, or the deadline itself if there's no PPV in between */
 function tpPayWeek(by){let p=null;for(let x=S.week;x<=Math.min(by,SEASON);x++)if(PPVS[x])p=x;return p!=null?p:by}
 /* the singles title a contract's "title shot" clause points at: the same one Suggest the rest would book */
@@ -81,7 +81,7 @@ function titlePicCard(){if(!S||S.phase!=='season')return '';const l=tpList(),bc=
  const body=l.length||bc.length?l.map(tpRow).join('')+(bc.length?`<div class="muted tiny" style="margin-top:8px">💼 ${bc.map(w=>esc(w.name)).join(' and ')} ${bc.length>1?'hold':'holds'} Money in the Bank — no build needed, they can cash in any time.</div>`:''):
   `<div class="muted mt">Nobody is owed a title shot right now.</div>`;
  return `<div class="card tpic"><div class="row sb"><div class="h small" style="margin:0">🎟️ Title picture</div><span class="muted tiny">${l.length?`${l.length} shot${l.length>1?'s':''} owed${behind?` · <b class="bad">${behind} behind</b>`:''}`:''}</span></div>
- ${l.length?`<div class="muted tiny" style="margin:4px 0 6px">Build each feud to 🔥${TP_READY} — the gold line — before the night, or the title match falls flat.</div>`:''}${body}</div>`}
+ ${l.length?`<div class="muted tiny" style="margin:4px 0 6px">Build each feud to 🔥${TP_READY} — the gold line — before the night. Any cooler and a PPV title match pays nothing off and halves the heat.</div>`:''}${body}</div>`}
 /* Home tile line */
 function tpTileTxt(){const l=tpList();if(!l.length)return '';const b=l.filter(e=>tpStat(e)[0]==='b').length;return ` · 🎟️ ${l.length} shot${l.length>1?'s':''}${b?` (${b} behind)`:''}`}
 (function(){const st=document.createElement('style');st.textContent=`.tpbar .tpm{position:absolute;top:-3px;bottom:-3px;left:${TP_READY}%;width:2px;background:var(--gold2);border-radius:1px}.tpr.tpbad{border-left:3px solid var(--red);padding-left:8px}.tpic .tpr+.tpr{margin-top:8px}`;document.head.appendChild(st)})();

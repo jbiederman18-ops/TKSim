@@ -80,7 +80,7 @@ async function mkPage(b, who, uid, vp) {
   await pg.evaluate(() => { /* instrument: count renders and modal opens with the caller */
     window.__R = 0; window.__M = []; hookStep('render', 'harness', { before() { window.__R++ } });
     hookStep('openModal', 'harness', { before(ctx, h) { const t = String(h || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 70); window.__M.push(t); window.__ev('modal: ' + t) } });
-    if (window.__EVENTS) { const me0 = matchEvent; matchEvent = function (m, b, big, r) { return me0(m, b, big, LIVE ? .8 : r) } }
+    if (window.__EVENTS) { const se0 = sitEvent; sitEvent = function (m, b) { return se0(m, b) || (Math.random() < .8 ? { k: 'overtime', V: S.w[m.sides[0][0]], O: null } : null) } }
     hookStep('closeModal', 'harness', { before() { window.__ev('closeModal ' + (S && S.phase) + ' ' + String(new Error().stack).split('\n').slice(2, 9).map(l => l.trim().replace(/http:[^ ]*\//, '')).join(' < ')) } });
   });
   return pg }

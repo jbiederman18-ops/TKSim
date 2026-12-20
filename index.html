@@ -25,7 +25,6 @@
 <script src="leaguesync.js"></script>
 <script src="scenarios.js"></script>
 <script src="scenarios2.js"></script>
-<script src="scenarios3.js"></script>
 <script src="gimmicks.js"></script>
 <script src="season.js"></script>
 <script src="wwe.js"></script>
@@ -41,7 +40,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v903';
+const APP_VERSION='v904';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -128,7 +127,7 @@ const TRAITS={
  hard:{n:'Hard Hitter',i:'👊',g:'blood',sb:{street:3,lms:3,dog:3,texas:2,lights:2},d:'Every strike lands. Thrives in Street Fights, Last Man Standing, Dog Collar and Texas Death.'},
  bleed:{n:'Bleeder',i:'🩸',g:'blood',sb:{barbed:4,texas:3,bng:3,lights:3,dog:2,cage:2},d:'Wears the crimson mask. Thrives in deathmatches, Blood & Guts, Lights Out and cages.'},
  heatm:{n:'Heat Magnet',i:'🧲',g:'chaos',sb:{},d:'Feuds and rivalries heat up 30% faster.'},
- mouth:{n:'Mouthpiece',i:'🎙️',g:'chaos',sb:{iquit:2},d:'+8 Mic in promos and +10 on the odds of mic spots. Thrives in "I Quit" matches.'},
+ mouth:{n:'Mouthpiece',i:'🎙️',g:'chaos',sb:{iquit:2},d:'+8 Mic in promos. Thrives in "I Quit" matches.'},
  dirty:{n:'Dirty Brawler',i:'🪑',g:'chaos',sb:{nodq:4,street:3,falls:3,lights:2,anarchy:2},d:'Rakes the eyes when the ref looks away. Thrives in No DQ, Street Fights and Falls Count Anywhere.'},
  power:{n:'Powerhouse',i:'💪',g:'beef',sb:{tables:3,lms:2,stampede:2},d:'Throws people around like luggage. Thrives in Tables, Last Man Standing and Stadium Stampede.'},
  dare:{n:'Daredevil',i:'🪂',g:'flip',sb:{},d:'+4 in Ladder, Tables, Falls Count Anywhere, Barbed Wire, Stadium Stampede, Triple Threat and 4-Way matches; +2 chemistry with other Daredevils. Gets hurt more often.'},
@@ -554,44 +553,23 @@ const FIRST_M=['Jaxon','Rico','Dante','Colt','Mateo','Kai','Axel','Tristan','Van
 
 /* ===================== PROMOS ===================== */
 const PT={
-callout:{n:'Callout',b:'req',absent:true,s:'Call out an absent rival',d:'Grab the mic and call someone out by name. They aren\'t there to answer, so it\'s all on the one talking. Lay down a challenge and the match can get made.'},
+callout:{n:'Callout',b:'req',absent:true,s:'Call out an absent rival',d:'Grab the mic and call someone out by name. They aren\'t there to answer, so it\'s all on the talker\'s mic.'},
 battle:{n:'Promo Battle',b:'req',s:'Face to face on the mic',d:'Two wrestlers face to face, trading shots on the mic. Both mics count, and it stirs up more heat than any other talking segment.'},
-openc:{n:'Open Challenge',b:'no',s:'Random opponent answers',d:'Take on all comers. Someone from your roster at their level answers live: a new rivalry starts, and their match is promised for next week.'},
+openc:{n:'Open Challenge',b:'no',s:'Random opponent answers',d:'Take on all comers. Someone from your roster at their level answers: a new rivalry starts, and their match is promised for next week.'},
 attack:{n:'Sneak Attack',b:'req',s:'Ambush a rival',d:'Ambush a rival. The most heat of any segment, and it counts as physical contact in a feud.'},
 interview:{n:'Sit-Down Interview',b:'opt',s:'A quiet one-on-one',d:'A quiet one-on-one. Lifts morale more than any other segment and sharpens mic skills fastest — the fix for an unhappy wrestler.'},
 contract:{n:'Contract Signing',b:'req',s:'Make the match official',d:'Make the match official. These rarely end peacefully — great before a PPV.'},
 rally:{n:'Faction Rally',b:'opt',s:'Show strength in numbers',d:'Show strength with an ally. Put the bigger star first and their star power rubs off on the other; the group gains chemistry.'},
 champ:{n:'Championship Celebration',b:'opt',champ:true,s:'Show off the title',d:'A champion celebrates the title. When it lands the belt gains prestige. Add a challenger and they crash the party to start a title feud.'},
-turn:{n:'Heel / Face Turn',b:'opt',turn:true,s:'A change of heart',d:'A guaranteed turn when it airs. Add a second wrestler to turn on them (or save them) for big heat. Your choices decide how well it lands.'},
-vignette:{n:'Backstage Vignette',b:'opt',team:true,s:'A pre-taped spotlight',d:'A pre-taped piece to get a wrestler, or a team, over. Low risk: a missed choice barely hurts. Wrestlers at popularity 60 or below gain extra popularity. Add a partner and the pair builds chemistry.'}};
+turn:{n:'Heel / Face Turn',b:'opt',turn:true,s:'A change of heart',d:'A guaranteed turn when it airs. Add a second wrestler to turn on them (or save them) for big heat.'},
+vignette:{n:'Backstage Vignette',b:'opt',team:true,s:'A pre-taped spotlight',d:'A pre-taped piece to get a wrestler, or a team, over. Wrestlers at popularity 60 or below gain extra popularity. Add a partner and the pair builds chemistry.'}};
 /* v142: each promo type has its own job, so the picker is a real choice (see applyPromo). Thresholds for those jobs: */
 const PJOB={und:60,rub:8,low:50};
 /* Promo scenes. Each scene deals 3 choices from a bigger pool so segments don't repeat.
    al:'f'|'h' = only offered when {A} is a face/heel · vs:'f'|'h' = only when {B} is a face/heel · key:1 = always offered
    s = stat tested · d = difficulty · p = popularity · h = heat with {B} · c = chemistry · hx = heat with {X} */
-const DEF_OK=['It lands. The crowd is right there with them.','Clear, simple, and it gets the reaction it needed.','That got a real reaction.'],DEF_NO=['It goes on a beat too long and the crowd drifts.','The words are fine. The crowd just isn\'t buying it.','A stock line at the wrong moment. Mild reaction.'];
-/* v229: promo voices. Every promo option carries up to four lines, picked by who is talking and whether the call landed:
-   g  = landed, great talker (mic 80+, Mouthpiece counts +10) — specific, personal, a pause, a hard last line
-   ok = landed, anyone else — clear and does its job, a stock phrase or two
-   no = missed, average or great talker — competent but long, generic or wrong for the moment
-   b  = missed, weak talker (mic under 60) — tangled words, wrong names, lines that turn on the speaker
-   (missing g/b fall back to ok/no). Scoring never looks at the words. */
-const voiceTier=w=>{if(!w)return 'mid';const m=w.mic+(hasT(w,'mouth')?10:0);return m<60?'lo':m>=80?'hi':'mid'};
-function voiceText(c,ok,w){const t=voiceTier(w);const text=ok?((t==='hi'&&c.g)||c.ok||pick(DEF_OK)):((t==='lo'&&c.b)||c.no||pick(DEF_NO));
- return ok&&c.voice&&typeof voicedPromo==='function'?voicedPromo(text,w,c.voice):text}
-/* v231: match moments have crowd-reaction voices too, picked by how good the wrestler making the call is at what it rolls on.
-   ok = it lands · g = it lands and they're elite at what the call rolls on (MV_CUT): a bigger, more specific reaction
-   no = it misses · b = it misses and they're weak at it: a real botch
-   (missing g/b fall back to ok/no). Scoring never looks at the words. */
-const MV_OK=['It lands, and the crowd is right there with it.','Clean, simple, and it gets the reaction it needed.'],MV_NO=['It doesn\'t quite come off, and the crowd lets it go.','The timing is a beat off and the moment passes.'];
-const MV_CUT={ring:[76,90],mic:[65,95],pop:[65,91]};/* [weak below, elite from] — set against drafted rosters so roughly the top and bottom sixth of a card get the extra voices */
-function mvTier(c,w){if(!w)return 'mid';const k=c.s==='mic'||c.s==='pop'?c.s:'ring';const v=k==='mic'?w.mic+(hasT(w,'mouth')?10:0):w[k];const [lo,hi]=MV_CUT[k];return v<lo?'lo':v>=hi?'hi':'mid'}
-function mvText(c,ok,r,who){const t=mvTier(c,who||r.A);return ok?((t==='hi'&&c.g)||c.ok||pick(MV_OK)):((t==='lo'&&c.b)||c.no||pick(MV_NO))}
-const STAT_ICON={mic:'🎤 Mic',ring:'💪 In-ring',pop:'⭐ Popularity',luck:'🎲 Luck',body:'🩹 Their body',rein:'🎧 Getting through to them',ringO:'💪 Ring work',grit:'🔥 How bad it is between them'};
-
 /* the expanded scenario pack (scenarios.js) */
-if(typeof MEV_MORE!=='undefined'){MEV.push(...MEV_MORE);TWISTS.push(...TWISTS_MORE);
- for(const k in SCENES_MORE)for(const sd in SCENES_MORE[k]){const x=SCENES_MORE[k][sd],b=SCENES[k]&&SCENES[k][sd];if(!b)continue;if(x.texts)b.texts=(b.texts||(b.text?[b.text]:[])).concat(x.texts);if(x.ch)b.ch=b.ch.concat(x.ch)}}
+if(typeof SCENES_MORE!=='undefined'){for(const k in SCENES_MORE)for(const sd in SCENES_MORE[k]){const x=SCENES_MORE[k][sd],b=SCENES[k]&&SCENES[k][sd];if(!b)continue;if(x.texts)b.texts=(b.texts||(b.text?[b.text]:[])).concat(x.texts);if(x.ch)b.ch=b.ch.concat(x.ch)}}
 /* v638: the promo lineup. The face-to-face callout (and every pack's duo callout lines) is the Promo Battle; the solo callout's
    opening is the Open Challenge's; the Callout itself is one-sided (CALLOUT_SCENE, {B} isn't there). A two-person vignette is a
    team (VIG_TEAM replaces the old run-in-backstage duo), and the Championship Celebration gets its party openers. */
@@ -601,88 +579,21 @@ if(typeof CALLOUT_SCENE!=='undefined'){const ad=(b,x)=>{b.texts=(b.texts||[]).co
 /* silly gimmick prospects (gimmicks.js): each brings its own match moment and promo lines */
 const GIM={};
 if(typeof GIMMICKS!=='undefined'){GIMMICKS.forEach(g=>{GIM[g.k]=g;
-  MEV.push({id:'gim:'+g.k,w:14,gim:g.k,text:g.m.t,ch:g.m.ch.concat([
-   {t:'Commit to the bit',s:'pop',d:.1,st:.5,popA:2,ok:'The crowd has no idea what they just watched, and they loved every second of it.',no:'The bit dies in the middle of the ring. So does the crowd.'},
-   {t:'Drop the gimmick and just wrestle',always:1,st:.25,ok:'Surprisingly solid. The crowd is confused, but impressed.'}])});
-  ['openc','vignette','interview'].forEach(t=>{const b=SCENES[t]&&SCENES[t].solo;if(!b)return;b.texts=(b.texts||[]).concat([{gim:g.k,t:g.p.t}]);b.ch=b.ch.concat(g.p.ch.map(c=>Object.assign({gim:g.k},c)))})});
- TWISTS.push({hk:'live',when:'any',gim:'*',w:3,text:"The crowd starts chanting for {A} to 'DO THE BIT! DO THE BIT!'",ch:[{t:'Do the bit',s:'pop',d:.05,p:4,ok:`{A} raises the mic. "You know what to do!" They do the bit. The building shakes.`,g:`{A} holds up a finger. "Wait for it..." Waits longer. Then does the bit, perfectly. The building shakes.`,no:`{A} jumps in. "Okay, okay, here we go!" A little rushed. A good pop, not a great one.`,b:`{A} does the bit. "And then you say — no, then I say—" Gets the ending wrong. The crowd finishes it for them.`},{t:'Refuse — make them want it more',s:'mic',d:.1,p:3,ok:`{A} shakes their head. "Not tonight." The chant gets even louder. Masterful.`,g:`"No." {A} shakes their head. "You haven't earned it tonight." The chant doubles. {A} smiles. "Better." Masterful.`,no:`{A} shakes their head. "Nope." The chant runs out of steam before {A} gives in.`,b:`"No bit tonight!" A long pause. "...Okay, one bit." Then {A} does half of it.`},{t:'Do a completely different bit',s:'luck',d:.1,p:2,ok:`{A} grins. "You want the old one? Here's a new one." Nobody saw that coming. Somehow it works.`,g:`{A} nods like they're about to do it. "Ready?" Then does something completely new, deadpan, start to finish. Somehow it works better.`,no:`{A} tries something new. "Okay, so this one goes—" A confused laugh. They wanted the old one.`,b:`{A} starts a new bit. "So, uh... wait." Forgets it. Does the old one anyway, badly.`}]})}
+  ['openc','vignette','interview'].forEach(t=>{const b=SCENES[t]&&SCENES[t].solo;if(!b)return;b.texts=(b.texts||[]).concat([{gim:g.k,t:g.p.t}]);b.ch=b.ch.concat(g.p.ch.map(c=>Object.assign({gim:g.k},c)))})});}
 function gimProspect(ex){const used=new Set(Object.values(S.w).map(w=>w.gim).filter(Boolean).concat(ex||[]));const seen=S.gimSeen||[];
  const live=GIMMICKS.filter(g=>!g.old);let pool=live.filter(g=>!used.has(g.k)&&!seen.includes(g.k));if(!pool.length)pool=live.filter(g=>!used.has(g.k));if(!pool.length)return null;const g=pick(pool);
  const w=makeRookie(g.n,g.g,g.st,g.al,g.tier);w.gim=g.k;w.bio=g.bio;w.ring=clamp(w.ring+(g.ring||0),20,99);w.mic=clamp(w.mic+(g.mic||0),5,99);w.pop=w.pop0=clamp(w.pop+(g.pop||0),1,100);
  w.tier=g.tier;w.fee=TIERS[g.tier].cost;w.tr=autoTraits(w);S.gimSeen=seen.concat(g.k).slice(-(live.length-3));return w}
-function evRoles(m,brand){const win=m.sides[m.winner];const los=m.sides.filter((s,i)=>i!==m.winner);
- /* v256: the main event showdown names who it's about (m._msr) so its big moment is about the same two people */
- const f=m._msr&&win.includes(m._msr.a)&&los.some(s=>s.includes(m._msr.b))?m._msr:null;const Bs=f?los.find(s=>s.includes(f.b)):pick(los);
- const A=S.w[f?f.a:pick(win)],B=S.w[f?f.b:pick(Bs)];const A2=win.length>1?S.w[win.find(x=>x!==A.id)]:null;
- const used=new Set();(S.card[brand]||[]).forEach(sl=>{if(!sl.d)return;if(sl.k==='match')sl.d.sides.flat().forEach(i=>used.add(i));if(sl.k==='promo'){used.add(sl.d.a);if(sl.d.b)used.add(sl.d.b)}});
- const anyHeel=A.al==='h'||B.al==='h';
- const xs=Object.values(S.w).filter(w=>w.own===brand&&!w.inj&&!used.has(w.id)&&(w.al==='h'||anyHeel)&&!inFeud(w.id,[A.id,B.id,A2&&A2.id].filter(Boolean))).map(w=>[w,heatOf(w.id,B.id)+heatOf(w.id,A.id)+w.pop/4+Math.random()*20]).sort((a,b)=>b[1]-a[1]);
- return {A,B,A2,X:xs.length?xs[0][0]:null,T:m.title?S.titles[m.title].n:'',RIVAL:brand==='p'?S.rival:S.gm,loseIdx:m.sides.indexOf(Bs),MT:m.type,STIP:stipKey(m)}}
-function evFill(t,r){return t.replace(/\{(A2|A|B|X|T|RIVAL|V|O|P)\}/g,(_,k)=>k==='T'||k==='RIVAL'?r[k]:(r[k]?r[k].name:''))}
-function genEvent(m,brand,big,noX){if(m&&m.type==='squash')return null;const r=evRoles(m,brand);if(noX)r.X=null;const bigM=big||!!m.title||heatOf(r.A.id,r.B.id)>=30;
- const opts=MEV.filter(e=>(!e.need||r[e.need])&&(!e.title||m.title)&&(!e.big||bigM)&&okFor(e,r)&&finFits({fin:e.fin,text:e.text},m)&&evChoices(e,m,r).length>=2);if(!opts.length)return null;
- const e=wpick(opts,x=>x.w*(seenP('ev:'+x.id)?.12:1)*(x.al||x.vs?1.3:1));const ch=dealEv(e,m,r);if(brand==='p')noteP(['ev:'+e.id,...ch.map(c=>c.t)]);return {e:Object.assign({},e,{ch}),r}}
-/* faces only go after heels; heels go after anyone. xh: who X hits, xa: X is helping A, xal: X must be that alignment */
-const canHit=(x,t)=>!!(x&&t&&(x.al==='h'||t.al==='h'));
-function evChoices(e,m,r){
- const std=!!(STIPS[stipKey(m)]||STIPS.std).dq;const who=k=>k==='B'?r.B:r.A;
- const locksResult=c=>{
-  if(c.flip||c.nc||c.loseOk||c.loseNo)return true;
-  const win=m.sides[m.winner];
-  return [c.fx,c.okfx,c.nofx].some(fx=>fx&&(fx.flipV||fx.nc||fx.injV&&win?.length===1&&win[0]===r.V?.id));
- };
- const choices=e.ch.filter(c=>(!c.need||r[c.need])&&(!c.dq||std)&&finFits(c,m)&&okFor(c,r)&&(!c.heelA||r.A.al==='h'||!r.B||r.B.al==='h')&&(!c.xh||canHit(r.X,who(c.xh)))&&(!c.xa||r.X&&r.A&&r.X.al===r.A.al)&&(!c.xal||r.X&&r.X.al===c.xal)&&!(m&&m._hrArc&&locksResult(c)));
- if(!choices.length&&e.id?.startsWith('sit:'))return [{
-  t:'Have the official get them back on track',always:1,st:-.5,
-  ok:'The official takes both sides aside. They gather themselves and the match goes ahead.',
-  tip:'Keeps the booked result'
- }];
- return choices
-}
-/* deal 3 options: always one guaranteed-safe call when the event has one, plus a face/heel option when available */
-function dealEv(e,m,r){const el=evChoices(e,m,r);if(el.length<=3)return el;const safe=el.filter(c=>c.always&&!c.flip&&!c.nc);const keep=safe.length?pick(safe):null;
- const dealt=dealChoices(el.map(c=>c===keep?Object.assign({},c,{key:1}):c),r,3);return el.filter(c=>dealt.some(d=>d.t===c.t))}
-function evChance(c,r){return c.always?1:c.s==='body'?clamp(1-injRisk(r.V),.2,.95):c.s==='rein'?reinOdds(r.V):c.s==='ringO'?clamp(.2+(r.O?r.O.ring:50)/100*.7,.15,.9):c.s==='grit'?clamp(.85-beefOf(r.V.id,r.O.id)/200,.3,.8):chance(c,{A:r.A})}
-function evRoll(c,r,m){const ev=evNew(m);ev.hit=true;const pr_=evChance(c,r);const ok=Math.random()<pr_;const sw=riskScaled(c)?swingOf(pr_,c.st):null;
- const who=k=>k==='B'?r.B:r.A;const H=(a,b,h)=>{if(a&&b&&h)ev.heat.push([a.id,b.id,Math.round(h)])};
- const hp=c.hx?[r.X,who(c.hx)]:c.heatT?[r.A,r.A2]:[r.A,r.B];const hv=c.heat||c.heatT||0;
- if(c.fat)m.sides.flat().forEach(id=>ev.fat.push([id,c.fat]));
- if(ok){ev.stars+=sw?sw.w:(c.st||0);H(hp[0],hp[1],hv);if(c.popA)ev.pop.push([r.A.id,c.popA]);if(c.popB)ev.pop.push([r.B.id,c.popB]);if(c.heelA&&r.A.al==='f')ev.pop.push([r.A.id,-1.5]);
-  if(c.chemT&&r.A2)ev.chem.push([r.A.id,r.A2.id,c.chemT]);if(c.nc)m.nc=true;if(c.flip)m.winner=r.loseIdx}
- else{ev.stars-=sw?sw.l:Math.max(.25,Math.abs(c.st||0)*.5);H(hp[0],hp[1],hv*.3)}
- /* v123: consequences that outlast the match. iA/iB = injury chance if the call works, iAn/iBn (or failInj = certain) if it doesn't */
- const ip=ok?{A:c.iA,B:c.iB}:{A:c.failInj==='A'?1:c.iAn,B:c.failInj==='B'?1:c.iBn};
- ['A','B'].forEach(k=>{const w=r[k];if(ip[k]&&w&&Math.random()<ip[k]*injGate(w))ev.inj.push([w.id,injSev(w),1])});
- let flip=ok&&!!c.flip;const lose=ok?c.loseOk:c.loseNo;const dqR=!!(STIPS[stipKey(m)]||STIPS.std).dq;
- if(lose&&!m.nc&&r.loseIdx>=0&&m.winner!==r.loseIdx&&(lose==='pin'||dqR)){m.winner=r.loseIdx;m.fin=lose==='pin'?'clean':lose;flip=true}
- if(ok){if(c.morA)ev.mor.push([r.A.id,c.morA]);if(c.morB)ev.mor.push([r.B.id,c.morB]);
-  if(c.fine){const f=fineAmt();ev.cash.push([r.A.id,-f]);ev.notes.push(`💸 ${r.A.name} is fined ${money(f)} for that.`)}
-  if(c.susp)(ev.susp=ev.susp||[]).push([r.A.id,c.susp+1]);
-  if(c.split&&r.A2)ev.split=[r.A.id,r.A2.id,c.split===2];
-  if(c.rematch&&m.nc&&m.sides.length===2&&m.sides.every(x=>x.length===1))ev.rematch=[r.A.id,r.B.id];
-  if(c.stash)ev.stash=r.A.id}
- const text=evFill(mvText(c,ok,r),r);ev.notes.push(`⚡ ${evFill(c.t,r)} — ${text}`);return {success:ok,text,flip,nc:ok&&c.nc}}
-function aiEv(ch,r){let best=ch[0],bv=-1e9;ch.forEach(c=>{const p=evChance(c,r);const sw=riskScaled(c)?swingOf(p,c.st):null;const v=(sw?p*sw.w-(1-p)*sw.l:p*(c.st||0))+(c.heat||c.heatT||0)/40-(c.flip?.3:0)-(c.loseOk?.3:0)-(c.loseNo?(1-p)*.3:0)-((c.iA||0)+(c.iB||0))*p*.6-((c.failInj?1:0)+(c.iAn||0)+(c.iBn||0))*(1-p)*.6-(c.fine||c.susp?.2:0)+Math.random()*.4;if(v>bv){bv=v;best=c}});return best}
-/* v123: a chair stashed under the ring comes back out in that wrestler's next match (within 10 weeks) */
-function stashHit(m){if(!S.stash)return null;const id=m.sides.flat().find(i=>S.stash[i]!=null&&S.stash[i]<AW());if(!id)return null;const wk=S.stash[id];delete S.stash[id];if(AW()-wk>10||!S.w[id])return null;
- return `🪑 ${S.w[id].name} reaches under the ring for the chair they stashed ${AW()-wk>1?(AW()-wk)+' weeks':'a week'} ago (+¼★).`}
-function applyEv(ev,notes){const evn=(ev.notes||[]).find(n=>n.startsWith('⚡'));ev.heat.forEach(([a,b,h])=>{if(S.w[a]&&S.w[b]&&a!==b){const k=key(a,b);const h0=S.heat[k]||0;S.heat[k]=addHeat(h0,h);if(typeof fdCap==='function')S.heat[k]=fdCap(k,h0,S.heat[k],notes);touch(k);fhLog(a,b,{d:S.heat[k]-h0,h:S.heat[k],n:evn||'a wild moment in the match'})}});
+function applyEv(ev,notes){ev.heat.forEach(([a,b,h])=>{if(S.w[a]&&S.w[b]&&a!==b){const k=key(a,b);const h0=S.heat[k]||0;S.heat[k]=addHeat(h0,h);if(typeof fdCap==='function')S.heat[k]=fdCap(k,h0,S.heat[k],notes);touch(k);fhLog(a,b,{d:S.heat[k]-h0,h:S.heat[k],n:ev.why||'a wild moment in the match'})}});
  ev.pop.forEach(([id,v])=>{const w=S.w[id];if(w)w.pop=clamp(w.pop+v,1,100)});
- ev.chem.forEach(([a,b,v])=>{const k=key(a,b);S.chem[k]=clamp((S.chem[k]||0)+v,-5,6)});
- ev.fat.forEach(([id,v])=>{const w=S.w[id];if(w)w.fat=clamp(w.fat+v,0,100)});
  ev.inj.forEach(([id,wk,sev])=>{const w=S.w[id];if(!w||w.inj)return;if(sev){const n=injNote(w,wk);notes.push(n);if(wk){w.inj=wk;news(n)}return}w.inj=wk;const n=`🚑 ${w.name} was injured and will miss ${wk} weeks.`;notes.push(n);news(n)});
- (ev.susp||[]).forEach(([id,n])=>{const w=S.w[id];if(w&&!w.inj){susp(w,n);const t=`🚫 ${w.name} is suspended for ${n-1>1?(n-1)+' weeks':'a week'}.`;notes.push(t);news(t)}});
- if(ev.split){const [a,b,always]=ev.split;/* the smallest unit they share: a tag team breaks up before a faction loses a member */const t=(S.teams||[]).filter(x=>x.m.includes(a)&&x.m.includes(b)).sort((x,y)=>x.m.length-y.m.length)[0];if(t&&(always||(S.chem[key(a,b)]||0)<=-2)){t.m=t.m.filter(x=>x!==b);if(t.m.length<2)S.teams=S.teams.filter(x=>x!==t);[a,b].forEach(id=>{const w=S.w[id];if(w)w.mor=clamp(w.mor-4,0,100)});
-  const n=t.m.length>=2?`💔 ${S.w[b].name} has walked out on ${t.n}.`:`💔 ${t.n} is finished — ${S.w[a].name} and ${S.w[b].name} have split.`;notes.push(n);news(n)}}
- if(ev.rematch){const [a,b]=ev.rematch;const A=S.w[a],B=S.w[b];if(A&&B&&A.own==='p'&&B.own==='p'&&S.week<SEASON&&!(S.promises||[]).some(x=>key(x.a,x.b)===key(a,b)&&x.week>S.week)){const pr={kind:'callout',a,b,week:S.week+1};if(PPVS[S.week+1])pr.ppv=PPVS[S.week+1];addPromise(pr);notes.push(`📣 Nobody won, and the fans want it settled: ${A.name} vs ${B.name} is promised for ${pr.ppv||'next week'}.`)}}
- if(ev.stash){S.stash=S.stash||{};S.stash[ev.stash]=AW()}
  (ev.beef||[]).forEach(([a,b,v])=>addBeef(a,b,v));
- (ev.mor||[]).forEach(([id,v])=>{const w=S.w[id];if(w)w.mor=clamp(w.mor+v,0,100)});
- (ev.cash||[]).forEach(([id,v])=>{const w=S.w[id];if(w&&w.own&&S.money&&S.money[w.own]!=null)S.money[w.own]+=v})}
+ (ev.mor||[]).forEach(([id,v])=>{const w=S.w[id];if(w)w.mor=clamp(w.mor+v,0,100)})}
 /* ===================== SITUATIONAL MATCH EVENTS =====================
- These come from the wrestlers in the match, not from luck. A tired, fragile wrestler can get hurt mid-match;
- an unhappy one (morale under 30) can go into business for themselves or blow past their time cue and squeeze
- everything after them on the card. Each one puts a hard call in the GM's headset. */
+ Things that go wrong in a match because of who's in it: a tired wrestler runs out of gas, an unhappy one (morale under
+ SIT_MOR) goes off-script, and two people with real backstage heat stop cooperating. All any of them does is cost the match
+ stars. matchMoments settles them as a card airs (every GM's, the same way), and the reveal says so in one short line on that
+ match's banner (mcNote, matchcard.js): what happened, then what it did. */
 const SIT_MOR=30;
 /* ---- real backstage heat (not the storyline kind): rare, slow to fade, and it can boil over when they share a ring ---- */
 const BEEF_MIN=40;
@@ -696,92 +607,30 @@ function injRisk(w){return clamp((((w.fat||0)-30)/100*.9+(60-durOf(w))/100*.8+.0
    w.inj ticks down at the end of the week it happens, so inj N = N-1 shows missed. Low durability raises the serious odds; Iron Man halves them. */
 function injSev(w){const r=Math.random();const maj=clamp(.05*durInj(w)*(hasT(w,'iron')?.5:1),.02,.12);if(r<.15)return 0;if(r<.15+maj)return RI(7,11);return RI(2,3)}
 function injNote(w,wk){return !wk?`😮‍💨 False alarm — ${w.name} was helped to the back but is cleared to compete.`:wk>=7?`🚑 Serious injury: ${w.name} will miss about ${wk-1} weeks.`:`🩹 ${w.name} is banged up and will miss ${wk-1>1?(wk-1)+' weeks':'a week'}.`}
-const fineAmt=()=>Math.max(5,Math.round(econCap()*.04/5)*5);
-const riskWord=p=>p>=.5?'Very high':p>=.35?'High':p>=.2?'Moderate':'Low';
-const reinOdds=w=>clamp(.3+w.mor/100*1.2-(w.pop>=75?.1:0),.15,.8);
-function evNew(m){const e=m.ev||(m.ev={stars:0,heat:[],pop:[],chem:[],inj:[],fat:[],notes:[]});e.mor=e.mor||[];e.cash=e.cash||[];e.beef=e.beef||[];return e}
-function laterSlots(brand,m){const c=S.card[brand]||[];const i=c.findIndex(sl=>sl.d===m);return i<0?[]:c.slice(i+1)}
-function laterMatches(brand,m){return laterSlots(brand,m).filter(sl=>sl.k==='match'&&sl.d&&validMatch(sl.d)&&!sl.d.sides.flat().some(id=>S.w[id].inj)).map(sl=>sl.d)}
-function laterPromo(brand,m){const l=laterSlots(brand,m).filter(sl=>sl.k==='promo'&&sl.d&&!sl.d.cut&&S.w[sl.d.a]&&!S.w[sl.d.a].inj);return (l.find(sl=>sl.opt)||l[l.length-1]||{}).d||null}
-function squeeze(brand,m,n,who){const l=laterMatches(brand,m).slice(0,n);l.forEach(x=>{const e=evNew(x);e.stars-=.25;e.notes.push(`⏱️ Squeezed for time after ${who} went long (−¼★)`)});return l}
-function giveTime(brand,m,who){const l=laterMatches(brand,m);const x=l[l.length-1];if(!x)return null;const e=evNew(x);e.stars+=.25;e.notes.push(`⏱️ Got extra minutes when ${who} went home early (+¼★)`);return x}
+function evNew(m){return m.ev||(m.ev={stars:0,heat:[],pop:[],mor:[],beef:[],inj:[],notes:[]})}
 const SIT={
- hurt:{texts:['{V} lands awkwardly on the apron and doesn\'t get up. The ref is kneeling beside them, talking in their ear — this might be real.','{V} is running on fumes and their body is starting to give out. Every bump is landing a little harder than the last.','{V} grabs their knee after a routine move. The trainer is peeking out from behind the curtain, bag in hand.','{V} comes up from a dive holding their shoulder. The ref looks toward gorilla and touches their earpiece.'],
-  ch:[{t:'Take it home now — go straight to the finish',always:1,st:-.5,ok:'The ref passes the word and the finish comes three minutes early. {V} walks to the back under their own power, and nobody at home can tell.',g:'The ref leans in, {O} adjusts on the fly, and the finish is so smooth nobody watching could tell it was cut short. {V} walks to the back on their own feet.',tip:'Shorter, weaker match · no injury risk'},
-   {t:'Let {V} gut it out and finish as planned',s:'body',st:.5,stNo:-1,okfx:{popV:2,morV:4},nofx:{injV:1},ok:'{V} fights through it, limping, and gets to the finish. The crowd sees a warrior.',g:'{V} waves off the trainer, limps back in, and hits every spot in the finish anyway. The crowd chants "You deserve it!" and gives them a standing ovation on the way out.',no:'Something is badly wrong. The match falls apart and {V} is helped to the back by two trainers.',b:'{V} tries one more move and the leg just gives way under them. The ref throws up the X for real this time, and the arena goes completely quiet.',tip:'Great match if it holds · {V} gets hurt if it doesn\'t'},
-   {t:'Call an audible — {O} carries the rest of the match',s:'ringO',st:.25,stNo:-.5,ok:'{O} takes over and protects {V} all the way to the finish, doing all the work.',g:'{O} takes every bump, calls every spot, and carries {V} through a closing stretch that still gets the crowd on its feet. Nobody outside the locker room will ever know.',no:'The improvised finish is a mess, but {V} makes it out in one piece.',b:'{O} tries to call it on the fly and loses the thread. Two spots get missed, and the finish is a confused roll-up neither of them seems sure about.',tip:'Depends on {O}\'s ring work · no injury risk'},
-   {t:'Wave it off — the doctor stops the match',always:1,st:-.75,fx:{nc:1,heat:10,morV:3},ok:'The bell rings. The doctor helps {V} up the ramp, and the crowd applauds them all the way. They want to see this finished.',g:'The bell rings. {O} stands at the ropes and watches {V} being helped out, then grabs a mic: "This isn\'t over." The crowd roars. They want to see this finished.',tip:'No winner · protects {V} · builds heat'}]},
- gassed:{texts:['{V} is completely gassed. They\'re a step late on every spot and the crowd is starting to notice.','{V} is sucking wind badly, hands on knees between moves. The big spots planned for the finish look dangerous now.','{V} hasn\'t caught their breath in five minutes. A spot gets blown, and a few fans let them know about it.'],
-  ch:[{t:'Slow it down with rest holds',always:1,st:-.25,ok:'Two long rest holds. It drags, but {V} catches their breath.',g:'They slow it down with holds that still tell a story — {O} working a limb, {V} fighting for every inch. The crowd stays with it while {V} gets their breath back.',tip:'Slower match · safe'},
-   {t:'Push through the big spots anyway',s:'body',st:.5,stNo:-.75,nofx:{injV:1},ok:'{V} finds a second wind from somewhere and the finish is great.',g:'{V} finds a second wind from nowhere. Every big spot lands, and the crowd that was groaning is on its feet at the finish.',no:'{V} hits the wall hard — and tweaks something on the way down.',b:'{V} goes for the big spot with nothing left in the legs. It comes up short, they land wrong, and the trainer is out before the bell.',tip:'Could steal the show · injury risk'},
-   {t:'Go home early and give the time to the main event',always:1,st:-.5,need:'MAIN',fx:{give:1},ok:'A quick finish. The main event gets the extra minutes.',g:'A quick, clean finish that doesn\'t feel rushed, and the minutes go straight to the main event. The producers in gorilla exhale.',tip:'Weaker match · +¼★ to your main event'}]},
- business:{texts:['{V} isn\'t happy about losing tonight — they\'re no-selling {O}\'s offense and won\'t go down for the finish. The agents in gorilla are on their feet.','{V} kicks out of the planned finish at one and glares at the hard camera. They\'re going into business for themselves.','{V} keeps shaking off {O}\'s cues and calling their own spots. Commentary has noticed something is off.'],
-  ch:[{t:'Give in — let {V} win',always:1,st:-.25,fx:{flipV:1,morV:15,morO:-8,heat:12,beef:20},ok:'{V} gets their hand raised. {O} storms to the back furious, and the locker room hears about it.',g:'{V} gets their hand raised and plays it like it was the plan all along. {O} storms through the curtain, kicks a garbage can across gorilla, and the whole locker room hears about it.',tip:'Changes the winner · {V} happier · {O} unhappy'},
-   {t:'Send an agent to the curtain to rein {V} in',s:'rein',st:0,stNo:-.75,fx:{morV:-5},nofx:{nc:1,heat:18,fatO:8,beef:15},ok:'{V} looks at the curtain, gets the message, and takes the loss — grudgingly.',no:'{V} ignores the signal. It turns stiff and ugly, and the ref throws the match out.',tip:'Keeps your finish if it works · no contest if it doesn\'t'},
-   {t:'Tell the ref to fast-count {V}',always:1,st:-.5,fx:{morV:-12,heat:8},ok:'1-2-3, faster than any count all night. {V} sits up in disbelief. Nobody in the building buys it — and commentary is already calling it a screwjob.',g:'The ref drops and counts so fast it\'s a blur — 1-2-3 — and calls for the bell before {V} can move. {V} sits up, stares at the ref, then at the curtain. Commentary is already calling it a screwjob.',tip:'Keeps your finish · {V}\'s morale craters'},
-   {t:'Tell {O} to shut {V} down for real',s:'ringO',st:.25,stNo:-.75,okfx:{heat:20,morV:-6,beef:25},nofx:{injO:1,nc:1,heat:20,beef:25},ok:'{O} gives {V} a receipt. It\'s ugly, but the finish holds.',g:'{O} tightens up, lands two stiff shots that make the front row flinch, and takes {V} down for the finish without asking. {V} gets the message. It\'s ugly, but the finish holds.',no:'It gets out of hand and {O} gets hurt in the scuffle.',b:'{O} tries to get stiff and loses control of it. A real scuffle breaks out, {O} lands badly, and the agents have to come out.',tip:'Depends on {O} · {O} could get hurt'}]},
- sabotage:{texts:['{V} and {O} can\'t stand each other for real, and it\'s spilling into the ring. {V} is working stiff and refusing to cooperate.','The locker room knew this pairing was a risk. {V} is going out of their way to make {O} look bad on live TV.','Something is off — {V} just threw a real punch at {O}. The agents in gorilla are on their feet.','{V} refuses to take {O}\'s finisher and just stands there. The ref looks at the hard camera, then at gorilla.'],
-  ch:[{t:'Get them to the finish as fast as possible',always:1,st:-.5,fx:{beef:5},ok:'A short, awkward match. Nobody in the back is surprised.',g:'The ref calls the finish early, they hit it, and it\'s over before anything worse can happen. Short and awkward, but nobody got hurt.',tip:'Weaker match · the real heat lingers'},
-   {t:'Send an agent to the apron to calm {V} down',s:'rein',st:-.25,stNo:-.75,okfx:{beef:-15},nofx:{nc:1,beef:10},ok:'{V} cools off and they get through it like professionals.',no:'{V} won\'t listen. The ref throws it out before it gets worse.',tip:'Can cool things off · no contest if it fails'},
-   {t:'Let them settle it in the ring',s:'grit',st:.75,stNo:-1,okfx:{beef:-25,heat:15},nofx:{injO:1,beef:15},ok:'A stiff, electric fight — the crowd buys every blow, and they shake hands in the back.',no:'It gets ugly for real and {O} gets hurt.',tip:'Could be a classic and clear the air · {O} could get hurt'},
-   {t:'Pull {V} out — referee stoppage',always:1,st:-1,fx:{nc:1,morV:-10,beef:5},ok:'The ref waves it off. The crowd boos the non-finish.',g:'The ref waves it off and the crowd boos, but the agents get both of them through the curtain without another punch thrown. Damage limited.',tip:'No winner · protects {O} · {V} unhappy'}]},
- overtime:{texts:['{V} is ignoring every time cue. The match is well past its slot and they\'re calling spots on the fly to prove a point.','{V} wants to show management what they\'ve been missing — and they are NOT going home on time.','The ref keeps signalling "home" and {V} keeps shaking their head. The show is running long.'],
-  ch:[{t:'Let them cook',always:1,st:.5,fx:{ot:2,morV:6},ok:'It\'s a great match — and everything after it pays for it.',g:'They go twelve minutes long and it\'s the best thing on the show. The crowd chants "Fight forever!" Everything after it will pay for it.',tip:'Better match · {OT}'},
-   {t:'Cut {P}\'s promo to make up the time',always:1,st:.5,need:'P',fx:{cut:1,morV:6},ok:'The match gets its time. {P}\'s segment is scrapped.',g:'The match gets every minute it wanted. Backstage, {P} is told their segment is cut and throws the promo notes in the bin.',tip:'Better match · {P}\'s promo won\'t air ({P} unhappy)'},
-   {t:'Signal the ref to take it home right now',s:'rein',st:-.25,stNo:-.5,fx:{morV:-8},nofx:{ot:1},ok:'{V} reluctantly goes to the finish on time.',no:'{V} blows off the signal and goes long anyway.',tip:'Keeps the show on time if it works'},
-   {t:'Go to commercial and let them finish in the break',always:1,st:-.5,fx:{morV:-4},ok:'The finish happens during the ads. Fans online are furious.',g:'The finish happens during the ads and the show comes back to the winner celebrating. Online, people are furious they missed it.',tip:'Weaker match · the rest of the show is safe'}]}};
-/* does anyone in this match force a situation? the most pressing one wins; returns an event like genEvent's */
+ gassed:{why:'{V} running out of gas',t:'{V} ran out of gas',st:[.25,.5]},
+ business:{why:'{V} going off-script',t:'{V} didn\'t want to lose and went off-script',st:[.25,.5,.5,.75]},
+ overtime:{why:'{V} going off-script',t:'{V} went off-script and ignored the time cues',st:[.25,.5,.5,.75]},
+ sabotage:{why:'real backstage heat boiling over',t:'{V} and {O} wouldn\'t work together',st:[.25,.5,.5,.75]}};
+/* does anyone in this match force a situation? the most pressing one wins: {k, V, O} (what, and who) */
 function sitEvent(m,brand){const all=m.sides.flat().map(id=>S.w[id]);if(!all.length||all.some(w=>!w))return null;const win=m.sides[m.winner]||[];const c=[];
- all.forEach(w=>{const k=injRisk(w);
-  /* v299: only a real disaster in the making stops the show — badly worn down and injury-prone, running on fumes, or miserable */
-  if(w.fat>=FAT_RISK&&k>=.38)c.push({k:'hurt',w,p:clamp(k*.9,.2,.6),sc:k+.2});else if(w.fat>=FAT_RISK+15)c.push({k:'gassed',w,p:.3,sc:.3});
+ all.forEach(w=>{
+  /* v299: only a real disaster in the making — running on fumes, or miserable */
+  if(w.fat>=FAT_RISK+15)c.push({k:'gassed',w,p:.3,sc:.3});
   if(w.mor<SIT_MOR){const p=.12+(SIT_MOR-w.mor)/SIT_MOR*.4;c.push({k:win.includes(w.id)||m.nc?'overtime':Math.random()<.65?'business':'overtime',w,p,sc:.25+(SIT_MOR-w.mor)/60})}});
  for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const bf=beefOf(all[i].id,all[j].id);if(bf>=BEEF_MIN){const [x,y]=all[i].mor<=all[j].mor?[all[i],all[j]]:[all[j],all[i]];c.push({k:'sabotage',w:x,o:y,p:.03+(bf-BEEF_MIN)/60*.09,sc:1})}}
  c.sort((a,b)=>b.sc-a.sc);const hit=c.find(x=>Math.random()<x.p);if(!hit)return null;
- const r=evRoles(m,brand);const V=hit.w;r.V=V;r.brand=brand;const others=all.filter(w=>w!==V);
- const pool=hit.k==='business'?win.map(id=>S.w[id]):others;r.O=hit.o||(pool.length?pool:others).slice().sort((a,b)=>b.ring-a.ring)[0]||null;
- const pr=laterPromo(brand,m);if(pr){r.Pp=pr;r.P=S.w[pr.a]}
- const lm=laterMatches(brand,m);r.MAIN=lm.length?1:0;r.OT=lm.length?`the next ${Math.min(2,lm.length)>1?'2 matches lose':'match loses'} ¼★ each`:'the show overruns ($25K fee)';
- const E=SIT[hit.k];const ch=E.ch.filter(x=>(!x.need||r[x.need])&&(!x.s||x.s!=='ringO'||r.O));
- const info=hit.k==='sabotage'?`☢️ Real backstage heat between ${esc(V.name)} and ${esc(r.O.name)}: <b class="bad">${beefOf(V.id,r.O.id)}</b>`:hit.k==='hurt'||hit.k==='gassed'?`🔋 Stamina ${sta(V)} · 🩹 ${durWord(durOf(V))} · Injury risk <b class="${injRisk(V)>=.35?'bad':''}">${riskWord(injRisk(V))}</b>`:`😠 ${esc(V.name)}'s morale: <b class="bad">${Math.round(V.mor)}</b>`;
- return {e:{id:'sit:'+hit.k,text:pick(E.texts),ch},r,sit:hit.k,info}}
-/* ===================== PRODUCER CALLS (v95) =====================
- You're the producer in gorilla. Every in-match moment is one of four kinds of call a real producer makes:
- calling the big spot, calling the finish, an audible when something goes off the layout, or handling a disaster. */
-const CALLS={
- spot:{i:'🎬',n:'Call the big spot',l:"The match is building. You're in gorilla with the headset on — what spot do you call?"},
- finish:{i:'🏁',n:'Call the finish',l:"They're heading home. Tell the ref how this one ends."},
- audible:{i:'🎧',n:'Audible',l:"That wasn't in the layout. The ref is listening for your call."},
- disaster:{i:'🚨',n:'Disaster in gorilla',l:"Something's gone wrong for real. Everyone in the back is looking at you."}};
-const CALL_OF={finish:'finish',falls:'finish',count10:'finish',iquit:'finish',ropes:'finish',hope:'finish',hope2:'finish',homecrowd:'finish',cowardout:'finish',beg:'finish',
- hurt:'disaster',blood:'disaster',bell:'disaster',
- screwjob:'finish',slowcount:'finish',shoulderup:'finish',collapse:'finish',sleeper:'finish',crookedref:'finish',stretcher:'finish',collide:'disaster',finbotch:'disaster',ringbreak:'disaster',masked:'audible',crowdrival:'audible',ropesnap:'audible',hiddenblade:'audible',ref:'audible',chair:'audible',runin:'audible',invade:'audible',belt:'audible',cheat:'audible',stall:'audible',villains:'audible',miscomm:'audible',partner:'audible',mic2:'audible',twoheels:'audible'};
-function callKind(g){if(g.sit)return 'disaster';return CALL_OF[g.e&&g.e.id]||'spot'}
+ return {k:hit.k,V:hit.w,O:hit.o||null}}
 const qStar=v=>{v=Math.sign(v)*Math.round(Math.abs(v)*4)/4;if(!v)return 'no change';const a=Math.abs(v);const t=a===0?'0':Math.floor(a)?(Math.floor(a)+({0:'',.25:'¼',.5:'½',.75:'¾'}[a%1]||'')):({.25:'¼',.5:'½',.75:'¾'}[a]||a.toFixed(2));return (v>0?'+':v<0?'−':'±')+t+'★'};
-/* v96: a producer goes on feel, not numbers — show the size of the payoff, reveal the exact stars after the call */
-function callStakes(c,g,p){const st=c.st||0;if(p!=null&&riskScaled(c)&&!(g&&g.sit))return swingWord(swingOf(p,st).w);return st>=.5?'🔥 Big payoff':st>0?'👍 Solid':st===0?'🛡️ Plays it safe':'📉 Costs the match'}
-function sitTip(c,r){return c.tip?evFill(c.tip,r).replace('{OT}',r.OT||''):''}
-function sitRoll(c,r,m){const ev=evNew(m);const ok=Math.random()<evChance(c,r);const out={success:ok,flip:false,nc:false,extra:[]};
- const fx=Object.assign({},c.fx||{},(ok?c.okfx:c.nofx)||{});const V=r.V,O=r.O,side=w=>w?m.sides.findIndex(s=>s.includes(w.id)):-1;
- ev.stars+=ok?(c.st||0):(c.stNo!=null?c.stNo:-Math.max(.25,Math.abs(c.st||0)*.5));
- if(fx.morV)ev.mor.push([V.id,fx.morV]);if(fx.morO&&O)ev.mor.push([O.id,fx.morO]);if(fx.popV)ev.pop.push([V.id,fx.popV]);
- if(fx.heat&&O&&side(O)!==side(V))ev.heat.push([V.id,O.id,fx.heat]);if(fx.fatO&&O)ev.fat.push([O.id,fx.fatO]);
- if(fx.beef&&O)ev.beef.push([V.id,O.id,fx.beef]);
- if(fx.flipV){const i=side(V);if(i>=0&&i!==m.winner){m.winner=i;out.flip=true}}
- if(fx.nc){m.nc=true;out.nc=true}
- if(fx.injV){const wk=Math.random()<injGate(V)?injSev(V):0;ev.inj.push([V.id,wk,1]);if(!wk)out.extra.push(`😮‍💨 ${V.name} is shaken up, but it's a false alarm`);else{out.extra.push(`🚑 ${V.name} is hurt and will miss time`);
-  const i=side(V);if(!m.nc&&i===m.winner&&m.sides[i].length===1){const j=side(O)>=0&&side(O)!==i?side(O):m.sides.findIndex((s,x)=>x!==i);m.winner=j;out.flip=true;ev.notes.push(`🛑 ${V.name} couldn't continue — referee stoppage`)}}}
- if(fx.injO&&O){const wk=Math.random()<injGate(O)?injSev(O):0;ev.inj.push([O.id,wk,1]);out.extra.push(wk?`🚑 ${O.name} is hurt and will miss time`:`😮‍💨 ${O.name} is shaken up, but it's a false alarm`)}
- if(fx.ot){const l=squeeze(r.brand,m,fx.ot===1?1:2,V.name);if(l.length)out.extra.push(`⏱️ ${l.length>1?l.length+' later matches get':'The next match gets'} squeezed for time (each one loses a little)`);else{ev.cash.push([V.id,-25]);ev.notes.push('💸 The show overran — $25K overtime fee');out.extra.push('💸 The show overran — $25K overtime fee')}}
- if(fx.give){const x=giveTime(r.brand,m,V.name);if(x)out.extra.push(`⏱️ Extra minutes for ${vsLine(x)} (+¼★)`)}
- if(fx.cut&&r.Pp){r.Pp.cut=true;[r.Pp.a,r.Pp.b].filter(Boolean).forEach(id=>ev.mor.push([id,-6]));ev.notes.push(`✂️ ${r.P.name}'s promo was cut to make time`);out.extra.push(`✂️ ${r.P.name}'s promo is cut from the show`)}
- const text=evFill(mvText(c,ok,r,c.s==='ringO'?r.O:r.V),r);ev.notes.push(`⚡ ${evFill(c.t,r)} — ${text}`);ev.hit=true;return Object.assign(out,{text})}
-/* the AI GM weighs the expected stars against what could go wrong */
-function aiSit(ch,r){let best=ch[0],bv=-1e9;ch.forEach(c=>{const p=evChance(c,r);const no=c.stNo!=null?c.stNo:-Math.max(.25,Math.abs(c.st||0)*.5);const bad=c.nofx&&(c.nofx.injV||c.nofx.injO)?1:0;
-  const v=p*(c.st||0)+(1-p)*(no-bad*.8)+((c.fx||{}).flipV?-.3:0)+Math.random()*.3;if(v>bv){bv=v;best=c}});return best}
-/* one call per match: a situation the wrestlers force takes priority over a random moment */
-function matchEvent(m,brand,big,rate){if(m&&m.type==='squash')return null;const s=sitEvent(m,brand);if(s)return s;return Math.random()<rate?genEvent(m,brand,big):null}
-function runEvAI(g,m){if(g.sit)return sitRoll(aiSit(evChoices(g.e,m,g.r),g.r),g.r,m);return evRoll(aiEv(evChoices(g.e,m,g.r),g.r),g.r,m)}
+const sitFill=(t,g)=>t.replace('{V}',g.V.name).replace('{O}',g.O?g.O.name:'');
+/* the banner's line: what happened, then what it did ("+½★, popularity up") */
+const evLine=(t,st,...x)=>t+': '+[qStar(st),...x.filter(Boolean)].join(', ');
+function sitRoll(g,m){const x=SIT[g.k],ev=evNew(m),st=-pick(x.st);ev.why=sitFill(x.why,g);ev.stars+=st;ev.notes.push('⚡ '+evLine(sitFill(x.t,g),st))}
+/* what happens in this match: at most one moment. backstage.js puts a "settle it in the ring" match and an approved whisper first */
+function matchEvent(m,brand){if(m.type==='squash'||m.open&&m.open.who)return;const g=sitEvent(m,brand);if(g)sitRoll(g,m)}
+/* every match on a card, as it goes on the air (airPair) */
+function matchMoments(card,brand){(card||[]).forEach(sl=>{if(sl&&sl.k==='match'&&sl.d&&validMatch(sl.d)&&!sl.d.sides.flat().some(id=>S.w[id].inj))try{matchEvent(sl.d,brand)}catch(e){console.warn(e)}})}
 /* ===================== HELPERS ===================== */
 /* HOOKS: other files add a step around a core function (endWeek, airPair, render) with hookStep() instead of
    re-wrapping it by hand:  hookStep('endWeek','farm: weekly',{before(ctx,...args){}, after(ctx,result,...args){}})
@@ -845,12 +694,12 @@ function remapKeys(st,f){const rv=v=>typeof v==='string'&&BK.test(v)?f(v):v;
 /* each GM's Performance Center, promises and front-office situations are private to them */
 /* v257: the locker-room whisper roll (wsr), the briefing's "what's new" markers (brSig, brBase) and suggested tag teams (tsug) are each GM's own too — kept
    in the shared save, two GMs booking at the same time changed the same field and one of them was refreshed mid-week */
-const PRIV=['training','arcs','arcHeld','opps','arcEv','arcNews','promises','crisis','scout','pitch','trials','pitchNews','pitchBy','pitchLast','pitchK','ocOffer','cdown','tapes','follow','tamp','injq','wsr','brSig','brBase','tsug','deskWk','askWk','conAck','arcRec','wkSig','wkBase','wkOpen','prodPin','xrSeen','faxSeen'];
+const PRIV=['training','arcs','arcHeld','opps','arcEv','arcNews','promises','crisis','scout','pitch','trials','pitchNews','pitchBy','pitchLast','pitchK','ocOffer','tapes','follow','tamp','injq','wsr','brSig','brBase','tsug','deskWk','askWk','conAck','arcRec','wkSig','wkBase','wkOpen','prodPin','xrSeen','faxSeen'];
 /* v610: what each GM's own screens remember (who's in their office line this week, contract talks they've waved off, their Recommended arcs, the This week panel's new marks, their production pin) is theirs alone. These used to sit on the shared league, so in a league the first GM to open a week set everyone's office line — the others' non-urgent visitors went missing — and every phone raced to write it at once. A stale shared copy from an older save is dropped (the weekly ones rebuild themselves), except the production pin, which is kept. */
 /* v622: X Redditino's / Fax Hotlineo's recently used posts (xrSeen, faxSeen) are each GM's own too: every phone opening the results picked posts and wrote them to the shared league at once, so the saves collided week after week */
 const PRIV_OWN=['deskWk','askWk','conAck','arcRec','wkSig','wkBase','wkOpen','prodPin','xrSeen','faxSeen'];
 function stashPriv(st){st.priv=st.priv||{};const x={};PRIV.forEach(k=>{x[k]=st[k];delete st[k]});st.priv.p=x}
-function liftPriv(st){st.priv=st.priv||{};const x=st.priv.p||{};delete st.priv.p;st.training=Array.isArray(x.training)?x.training:[];st.arcs=Array.isArray(x.arcs)?x.arcs:[];st.arcHeld=Array.isArray(x.arcHeld)?x.arcHeld:[];st.arcNews=Array.isArray(x.arcNews)?x.arcNews:[];st.promises=Array.isArray(x.promises)?x.promises:[];st.crisis=x.crisis||null;st.scout=x.scout||null;st.pitch=x.pitch||null;st.trials=Array.isArray(x.trials)?x.trials:[];st.pitchNews=Array.isArray(x.pitchNews)?x.pitchNews:[];st.pitchBy=x.pitchBy||{};st.pitchLast=x.pitchLast||0;st.pitchK=Array.isArray(x.pitchK)?x.pitchK:[];st.ocOffer=x.ocOffer||null;st.cdown=x.cdown||null;st.tapes=Array.isArray(x.tapes)?x.tapes:[];st.follow=Array.isArray(x.follow)?x.follow:[];st.tamp=x.tamp||{};st.injq=Array.isArray(x.injq)?x.injq:[];st.opps=Array.isArray(x.opps)?x.opps:[];st.arcEv=Array.isArray(x.arcEv)?x.arcEv:[];['wsr','brSig','brBase','tsug'].forEach(k=>{if(k in x){if(x[k]==null)delete st[k];else st[k]=x[k]}});PRIV_OWN.forEach(k=>{if(x[k]!=null)st[k]=x[k];else if(k!=='prodPin'||k in x)delete st[k]})}
+function liftPriv(st){st.priv=st.priv||{};const x=st.priv.p||{};delete st.priv.p;st.training=Array.isArray(x.training)?x.training:[];st.arcs=Array.isArray(x.arcs)?x.arcs:[];st.arcHeld=Array.isArray(x.arcHeld)?x.arcHeld:[];st.arcNews=Array.isArray(x.arcNews)?x.arcNews:[];st.promises=Array.isArray(x.promises)?x.promises:[];st.crisis=x.crisis||null;st.scout=x.scout||null;st.pitch=x.pitch||null;st.trials=Array.isArray(x.trials)?x.trials:[];st.pitchNews=Array.isArray(x.pitchNews)?x.pitchNews:[];st.pitchBy=x.pitchBy||{};st.pitchLast=x.pitchLast||0;st.pitchK=Array.isArray(x.pitchK)?x.pitchK:[];st.ocOffer=x.ocOffer||null;st.tapes=Array.isArray(x.tapes)?x.tapes:[];st.follow=Array.isArray(x.follow)?x.follow:[];st.tamp=x.tamp||{};st.injq=Array.isArray(x.injq)?x.injq:[];st.opps=Array.isArray(x.opps)?x.opps:[];st.arcEv=Array.isArray(x.arcEv)?x.arcEv:[];['wsr','brSig','brBase','tsug'].forEach(k=>{if(k in x){if(x[k]==null)delete st[k];else st[k]=x[k]}});PRIV_OWN.forEach(k=>{if(x[k]!=null)st[k]=x[k];else if(k!=='prodPin'||k in x)delete st[k]})}
 function toCanon(st){const v=st._view;if(!v)return st;stashPriv(st);remapKeys(st,k=>k==='p'?v.me:k==='ai'?(v.opp||k):k);delete st._view;delete st.gm;delete st.rival;return st}
 /* per-GM values kept by seat in a league save: the budget's (takings average, network advance, tonight's commitments), recent main eventers (meh),
    the light-draft cut to the first TV deal (tvThin) and last show's stipulations (fbls). A save from before they were mapped may hold them under one
@@ -882,7 +731,7 @@ function bookingOrder(){const l=localSeats();const i=l.indexOf('p');return l.sli
 function mpInitSeats(n){const ids=Array.from({length:n},(_,i)=>'s'+i);S.fans={};S.money={};S.hourWins={};ids.forEach(k=>{S.fans[k]=250000;S.money[k]=START_BANK;S.hourWins[k]=0});
  S.names={s0:S.gm};S.priv={};PRIV.forEach(k=>delete S[k]);delete S.gm;delete S.rival;
  S.online={n,turn:'s0',rev:0,booked:{},auto:{},rk:{},order:ids.slice(),show:Object.fromEntries(ids.map((k,i)=>[k,SHOWS[i]]))};if(n>2)S.online.all=true;viewFor(S,'s0')}
-let IMG={},PK=null,ME=null;
+let IMG={},PK=null;
 /* Photos live in IndexedDB (hundreds of MB) instead of localStorage (~5 MB, shared with the save). */
 let PDB=null,PSAVED={},IMGREADY=null;
 function idb(){if(PDB)return PDB;PDB=new Promise((res,rej)=>{if(typeof indexedDB==='undefined')return rej('no idb');const r=indexedDB.open('allelitegm',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});return PDB}
@@ -1399,7 +1248,6 @@ function finishDraft(){if(S.draft&&S.draft.supp)return finishSupp();S.phase='sea
 
 /* ===================== SHOWS ===================== */
 function nextPPVAfter(w){for(let x=w+1;x<=SEASON;x++)if(PPVS[x])return {w:x,n:PPVS[x]};return null}
-function bestStip(A,B){let b='std',bv=0;Object.keys(STIPS).filter(o=>o!=='std'&&stipOk(o,'singles',true)).forEach(o=>{const v=(stipBon(A,o,false)+stipBon(B,o,false))/2+(STIPS[o].hb||0)*.5-(STIPS[o].c||0)/25+R(0,1.5);if(v>bv){bv=v;b=o}});return b}
 function addPromise(pr){if(!S.promises)S.promises=[];S.promises=S.promises.filter(x=>!(key(x.a,x.b)===key(pr.a,pr.b)&&x.week===pr.week));S.promises.push(pr);if(pr.title&&typeof tpSync==='function')tpSync([])}
 function pendingPromises(){return (S.promises||[]).filter(x=>x.week>S.week)}
 function teamName(a,b){const t=S.teams.find(t=>t.m.includes(a)&&t.m.includes(b));return t?t.n:''}
@@ -1766,7 +1614,7 @@ function rateMatch(m,ctx){ctx=ctx||{};
  v626: grouped into the four parts every match and promo is rated on — Basics, Story, Spectacle, Condition — the same parts the
  booking pips show. Each part's lines add up to it, and the parts plus luck add up to the stars on the plate. */
 const MB_G=[['b','Basics'],['s','Story'],['n','Spectacle'],['c','Condition']];
-const MB_BX={'In-match moments':'n','Creative control':'c','House edge':'c','Crowd chant':'n','Fresh return':'n','Debut pop':'n','Story payoff':'s','Arc payoff':'s','Arc building':'s','Money in the Bank cash-in':'n'};
+const MB_BX={'In-match moments':'n','Creative control':'c','House edge':'c','Crowd chant':'n','Debut pop':'n','Story payoff':'s','Arc payoff':'s','Arc building':'s','Money in the Bank cash-in':'n'};
 const mbBk=x=>x[2]||MB_BX[x[0]]||'n';const MB_KEEP=['Crowd pairing','Face vs heel'];
 function mbGroups(items,basicsS,basicsLab,fin,rw,pro){const q=x=>Math.round(x*4)/4;const g={};MB_G.forEach(([k])=>g[k]={v:0,p:[]});
  /* v640: each line keeps its plain-words reason (x[3]) */
@@ -1828,7 +1676,7 @@ const STAR_TOP2=5,STAR_TOPK2=.7;/* v765: past 5★ each extra star takes about 1
    (face to face, building it for later in the night) lifts that match a little, once per match. Promos cost no stamina. */
 const HYPE_RAW=2.4;
 const sideIn=(m,id)=>id?m.sides.findIndex(s=>s.includes(id)):-1;
-function hypes(p,m){if(!p||p.cut||!p.a||!p.b||!m||!m.sides)return false;const x=sideIn(m,p.a),y=sideIn(m,p.b);return x>=0&&y>=0&&x!==y}
+function hypes(p,m){if(!p||!p.a||!p.b||!m||!m.sides)return false;const x=sideIn(m,p.a),y=sideIn(m,p.b);return x>=0&&y>=0&&x!==y}
 function hypeLift(m){if(!S||!S.card||!m||!m.sides||isSq(m))return 0;
  for(const b in S.card){const c=S.card[b];if(!Array.isArray(c))continue;const mi=c.findIndex(sl=>sl&&sl.d===m);if(mi<0)continue;
   return c.some((sl,j)=>j<mi&&sl&&sl.k==='promo'&&hypes(sl.d,m))?HYPE_RAW:0}
@@ -1889,7 +1737,7 @@ function ovfPay(b,ws,o,ctx,notes,budget,t,kind){
  How the match ends matters as much as who wins. Clean wins settle feuds; heel shenanigans build heat but leave the loser
  protected; an upset roll-up makes the underdog; DQs and count-outs build the most heat — and titles never change hands on them. */
 const FINS={
- clean:{n:'Clean finish',i:'✅',d:'A decisive win. The only way to truly settle a feud on PPV.'},
+ clean:{n:'Clean finish',i:'✅',d:'A decisive win. Settles a hot feud on a PPV.'},
  cheat:{n:'Heel shenanigans',i:'😈',d:'Feet on the ropes, a low blow, a distracted ref. Builds extra heat and protects the loser — but fans want a payoff eventually.'},
  upset:{n:'Upset roll-up',i:'⚡',d:'Out of nowhere! The underdog steals it. A big boost for the winner, and the loser stays protected.'},
  dq:{n:'Disqualification',i:'🟥',d:'The most heat of all, but a cheap ending unless the feud is already hot. Titles don\'t change hands on a DQ.'},
@@ -1984,19 +1832,19 @@ function applyMatch(m,res,ctx,notes){
   else if((fdL||!ctx.ppv||isSp(m)||m.type==='gauntlet')&&!tvBo&&!(isSq(m)&&(!A.own||!B.own)))bumpHeat(a,b,g,said.has(k)?[]:notes,why.join(', ')||(first?'their first encounter':'the rivalry grows'));
   else if(tvBo){const f=S.fs&&S.fs[k];const h=S.heat[k]||0;const show=ctx.name||'TV';
    /* v152: blowing a feud off on weekly TV — a dirty finish or no contest leaves it unsettled; a clean one ends it, for a smaller reward than a PPV */
-   if(m.nc||m.ev?.feudUnsettled||(fin!=='clean'&&fin!=='upset')){S.heat[k]=Math.round(h*.9);if(f){f.start=AW();f.stale=false;f.pk=heatTier(S.heat[k]||0)}fhLog(a,b,{ic:'😈',n:`Meant to end it on ${show} — ${m.nc?'no contest':m.ev?.feudUnsettled?'disputed finish':FINS[fin].n.toLowerCase()}, so it isn't settled`,h:S.heat[k]});touch(k);
+   if(m.nc||(fin!=='clean'&&fin!=='upset')){S.heat[k]=Math.round(h*.9);if(f){f.start=AW();f.stale=false;f.pk=heatTier(S.heat[k]||0)}fhLog(a,b,{ic:'😈',n:`Meant to end it on ${show} — ${m.nc?'no contest':FINS[fin].n.toLowerCase()}, so it isn't settled`,h:S.heat[k]});touch(k);
     if(!said.has(k))notes.push(`😈 No closure on ${show}: ${A.name} vs ${B.name} was meant to end tonight, but ${m.nc?'nobody won':'that finish settled nothing'}. The feud rolls on — fans will want it on PPV now.`)}
    else{const gim=stipKey(m)!=='std';const W=win.includes(a)?A:win.includes(b)?B:null;
     const n=`💥 Feud blown off on ${show}: ${A.name} vs ${B.name}${gim?` ended inside a ${STIPS[stipKey(m)].n}`:' settled it on free TV'}${W?` — ${W.name} gets the last word`:''}. The feud is over.`;notes.push(n);news(n);
     const lo=h<FEUD_PAY;[A,B].forEach(w=>w.mor=clamp(w.mor+(gim?5:3)-(lo?1:0),0,100));if(W)W.pop=clamp(W.pop+(gim?1.5:1)*(lo?.5:1),1,100);fhLog(a,b,{n:`Settled on ${show}${gim?` (${STIPS[stipKey(m)].n})`:''}`});endFeud(k,`Blown off on ${show}${W?` — ${W.name} got the last word`:''}`,'💥')}}
   else{const f=S.fs&&S.fs[k];const h=S.heat[k]||0;
    /* a dirty finish on the big night leaves it unsettled — fans will want a rematch */
-   if(h>=FEUD_PAY&&!(f&&f.paid)&&!m.nc&&(m.ev?.feudUnsettled||fin!=='clean'&&fin!=='upset')){S.heat[k]=Math.round(h*.75);if(f){f.start=AW();f.stale=false;f.pk=heatTier(S.heat[k]||0)}fhLog(a,b,{ic:'😈',n:`${m.ev?.feudUnsettled?'Disputed finish':FINS[fin].n} at ${ctx.name||'the PPV'} — it isn't settled`,h:S.heat[k]});touch(k);
-    if(!said.has(k))notes.push(`😈 ${m.ev?.feudUnsettled?'Disputed finish':FINS[fin].n}! ${A.name} vs ${B.name} isn't settled — fans wanted closure, and the feud rolls on into a new chapter.`)}
+   if(h>=FEUD_PAY&&!(f&&f.paid)&&!m.nc&&fin!=='clean'&&fin!=='upset'){S.heat[k]=Math.round(h*.75);if(f){f.start=AW();f.stale=false;f.pk=heatTier(S.heat[k]||0)}fhLog(a,b,{ic:'😈',n:`${FINS[fin].n} at ${ctx.name||'the PPV'} — it isn't settled`,h:S.heat[k]});touch(k);
+    if(!said.has(k))notes.push(`😈 ${FINS[fin].n}! ${A.name} vs ${B.name} isn't settled — fans wanted closure, and the feud rolls on into a new chapter.`)}
    /* the blow-off: a hot feud settled on PPV is over — cleared from the books, with a boost for everyone involved */
    else if(h>=FEUD_PAY&&!(f&&f.paid)&&!m.nc){const W=win.includes(a)?A:win.includes(b)?B:null;const n=`💥 Feud blown off: ${A.name} vs ${B.name} delivered on the big stage${W?` — ${W.name} gets the last word`:''}. The feud is over.`;notes.push(n);news(n);
     [A,B].forEach(w=>w.mor=clamp(w.mor+6,0,100));if(W)W.pop=clamp(W.pop+2,1,100);fhLog(a,b,{n:`Settled at ${ctx.name||'the PPV'}`});endFeud(k,`Blown off at ${ctx.name||'a PPV'}${W?` — ${W.name} got the last word`:''}`,'💥')}
-   else if(h>0){S.heat[k]=Math.round(h*.5);fhLog(a,b,{ic:'📖',n:m.nc&&h>=FEUD_PAY?`No clean finish at ${ctx.name||'the PPV'} — a new chapter begins`:`Clashed at ${ctx.name||'the PPV'} before it was hot enough to end — a new chapter begins`,h:S.heat[k]});if(f&&!f.paid){f.start=AW();f.stale=false;f.pk=heatTier(S.heat[k]||0)}if(m.nc&&h>=35)notes.push(`🚫 No clean finish — ${A.name} vs ${B.name} isn't settled yet. A new chapter begins.`);else if(h>=20&&(A.own==='p'||B.own==='p'))notes.push(`📖 ${A.name} vs ${B.name} wasn't hot enough to end it here — the story continues into a new chapter.`);touch(k)}}
+   else if(h>0){S.heat[k]=Math.round(h*.5);fhLog(a,b,{ic:'📖',n:m.nc&&h>=FEUD_PAY?`No clean finish at ${ctx.name||'the PPV'} — a new chapter begins`:`Clashed at ${ctx.name||'the PPV'} before it was hot enough to end — a new chapter begins`,h:S.heat[k]});if(f&&!f.paid){f.start=AW();f.stale=false;f.pk=heatTier(S.heat[k]||0)}if(m.nc&&h>=35)notes.push(`🚫 No clean finish — ${A.name} vs ${B.name} isn't settled yet. A new chapter begins.`);else if(h>=20&&(A.own==='p'||B.own==='p'))notes.push(`📖 ${A.name} vs ${B.name} wasn't hot enough to end here (it takes ${FEUD_PAY} heat) — the feud lost half its heat and rolls on.`);touch(k)}}
   /* v349: a big TV moment keeps a feud fresh — a gimmick match between them restarts the stale clock */
   if(!ctx.ppv&&!tvBo&&!isSp(m)&&m.type!=='gauntlet'&&!isSq(m)&&stipKey(m)!=='std'){const f=S.fs&&S.fs[k];if(f&&!f.paid&&(S.heat[k]||0)>=20){const was=f.stale;f.start=AW();f.stale=false;f.pk=Math.max(f.pk||0,heatTier(S.heat[k]||0));fhLog(a,b,{ic:'🔄',n:`${STIPS[stipKey(m)].n} on ${ctx.name||'TV'} — the feud feels fresh again`,h:S.heat[k]});if(was&&!said.has(k)&&(A.own==='p'||B.own==='p'))notes.push(`🔄 Fresh again: the ${STIPS[stipKey(m)].n} got fans back into ${A.name} vs ${B.name}.`)}}
   said.add(k);
@@ -2050,7 +1898,6 @@ function ocAnswerer(p,brand){const A=S.w[p.a];if(!A)return null;if(p.ans&&S.w[p.
  let l=Object.values(S.w).filter(w=>w.own===(A.own||brand)&&w.id!==A.id&&!w.inj&&!w.retd&&!w.cw&&!inTeam(w.id,A.id));
  const same=l.filter(w=>w.g===A.g);if(same.length)l=same;if(!l.length)return null;
  l.sort((x,y)=>Math.abs(lv(x)-L)-Math.abs(lv(y)-L));const X=pick(l.slice(0,4));p.ans=X.id;return X}
-function fill(s,c){return s.replace(/\{A\}/g,c.A.name).replace(/\{B\}/g,c.B?c.B.name:'').replace(/\{X\}/g,c.X?c.X.name:'').replace(/\{T\}/g,c.T).replace(/\{F\}/g,c.F)}
 /* deal fresh promo options: alignment-specific ones for faces/heels, and recently seen lines come up less often */
 /* who an option fits: alignment (al/vs/nff), styles (sty/bsty/nsty), match type and stipulation (mt/stip/bd), and the
    wrestler's standing (held, fac, star, und, bstar). See scenarios.js for the full list. */
@@ -2097,57 +1944,13 @@ function dealChoices(pool,ctx,n){const el=pool.filter(c=>okFor(c,ctx));const out
  const al=rest().filter(c=>c.al||c.vs);if(out.length<n&&al.length)out.push(wpick(al,w));
  while(out.length<n&&rest().length){const used=new Set(out.map(c=>c.s));out.push(wpick(rest(),c=>w(c)*(used.has(c.s)?.45:1)))}
  return shuffle(out)}
-/* the second beat of a turn segment — replaces the random twist so a turn can't be undone mid-scene */
-const TURN_TWIST={solo:{texts:[{al:'f',t:'The fans are chanting {A}\'s old name, begging them to come back.'},{al:'h',t:'Some fans still aren\'t sure. {A} has one more chance to win them over.'}],ch:[
-{al:'f',t:'Flip off the whole building',s:'luck',d:0,p:2,ok:`{A} flips off the whole building. "That's what I think of every one of you." Pure heat. There's no going back.`,g:`{A} walks slowly around the ring, flipping off every section in turn. At the last section, both hands: "And especially you." Pure heat. No going back.`,no:`{A} flips off the crowd. "Take that!" Half the crowd laughs. Still counts.`,b:`{A} flips them off. "All of y— oh, hi Mom!" Waves at the front row. Half the crowd laughs. Still counts.`},
-{al:'f',t:'Warn the locker room that nobody is safe',s:'mic',d:.1,p:3,x:1,hx:8,ok:`"Nobody in that locker room is safe. Nobody!" {X} glares from the back — they heard it loud and clear.`,g:`"I used to look out for that locker room. I'm done." {A} points at the camera. "Nobody back there is safe. Especially the ones who think they are." {X} glares from the back.`,no:`{A} points at the camera. "Nobody is safe. Not one person in that locker room. I'll start with the—" It runs long. Big words, little follow-through.`,b:`"Nobody is safe! In the locker room. Or — anywhere, really." Big words, little follow-through.`},
-{al:'f',t:'Leave without another word',s:'pop',d:0,p:1,ok:`{A} drops the mic. "Done." Walks to the back without looking up. Chilling in its simplicity.`,g:`{A} drops the mic and steps through the ropes. Over one shoulder: "Goodbye." Walks to the back without once looking up. The music never plays.`,no:`{A} walks off. "...Which way is—" It just looks like they got lost.`,b:`{A} walks off. Tries the door. "Locked? Seriously?" Has to come back. It just looks like they got lost.`},
-{al:'h',t:'Promise to earn their trust one match at a time',s:'mic',d:.05,p:3,ok:`"I know you don't trust me yet. I'll earn it, one match at a time." Humble and sincere. The fans are in.`,g:`"I don't expect you to believe me." {A} looks at the crowd, clearly uncomfortable. "So don't. Just watch. One match at a time." Humble and sincere. The fans are in.`,no:`{A} nods. "I'll earn your trust. One match at a time." Nice words, lukewarm reaction. The crowd has heard it before.`,b:`"I promise to earn your trust. Starting... soon. Next week. One match at a time." Lukewarm reaction.`},
-{al:'h',t:'Call out their old ally {X}',s:'mic',d:.1,p:2,x:1,hx:10,ok:`"{X}, you used to be my friend. Now you're just in my way. Come out here!" {X} storms out. A new rivalry is born.`,g:`"{X}. You used to tell me I'd never make it without you." {A} smiles. "Come find out." {X} storms out. A new rivalry is born.`,no:`{A} points at the curtain. "{X}! Come out here!" {X} doesn't bite. Yet.`,b:`"{X}! Get out here!" Nobody comes. "...{X}?" The crowd chants that {X} isn't here. {X} doesn't bite. Yet.`},
-{al:'h',t:'Celebrate with the front row',s:'pop',d:0,p:2,ok:`{A} hops onto the barricade. "Come on!" High-fives all around.`,g:`{A} leaps onto the barricade and screams with the front row. "THIS IS IT!" Back in the ring, grinning like a kid. High-fives all around.`,no:`{A} heads for the barricade. "Who wants—" Security stops {A} before they reach anyone.`,b:`{A} runs for the front row. "Let's g— OOF." Trips over the barricade. Security helps them up.`}]},
-duo:{texts:[{al:'f',t:'{B} is left alone in the ring as {A} heads up the ramp. Security rushes in.'},{al:'h',t:'{B} looks at {A}, unsure whether to trust them.'}],ch:[
-{al:'f',t:'Come back for one more shot at {B}',s:'ring',d:.1,h:10,p:1,ok:`{A} turns back. "I'm not done with you, {B}!" Officials drag {A} away. The fans want blood.`,g:`{A} reaches the top of the ramp, stops. "One more." Sprints back down. It takes four officials to drag {A} away. The fans want blood.`,no:`{A} spins around. "One more—" Security walls off the ring.`,b:`{A} stops on the ramp. "Should I... yeah. No. Yes." Security is already there.`},
-{al:'f',t:'Cut a smug parting shot at {B}',s:'mic',d:.1,h:8,p:2,ok:`{A} turns back on the ramp. "You had it coming. You always did." Every word is a knife.`,g:`{A} walks back to the ropes and looks down at {B}. "You know the worst part? I'm not even angry. You just finally stopped being useful." Every word is a knife.`,no:`{A} turns back with the mic. "You had this com—" {B} turns away before {A} finishes.`,b:`{A} points back at {B}, smugly. "This is what — you get what you... deserve. You deserved it." {B} turns away before {A} finishes.`},
-{al:'f',t:'Walk out with {B}\'s championship — or their jacket',s:'luck',d:0,h:9,p:1,ok:`{A} slings {B}'s jacket over their shoulder. "I'll take this." The ultimate insult.`,g:`{A} puts on {B}'s jacket. "Fits." Walks up the ramp in it, waving with {B}'s sleeve. The ultimate insult.`,no:`{A} grabs the jacket. "Mine now." Drops it on the ramp. Still hurtful.`,b:`{A} picks up the jacket. "Mine. No. Yes." Drops it, picks it up, leaves it. Still hurtful.`},
-{al:'h',t:'Offer {B} a hand up',s:'pop',d:.05,c:3,p:2,ok:`{A} holds out a hand. "Come on. Up." {B} takes it. A new alliance is born.`,g:`{A} stands over {B} and holds out a hand. "I know what I've done. Take it or don't." A long pause. {B} takes it. A new alliance is born.`,no:`{A} offers a hand. "Let me help." {B} hesitates. Trust takes time.`,b:`{A} offers a hand. "Up you— hnngh—" Can't pull {B} up. They both end up sitting. Trust takes time.`},
-{al:'h',t:'Stand guard as {B} recovers',s:'ring',d:0,c:2,p:2,ok:`{A} plants themselves in front of {B}. "Anyone else?" A protector. The crowd loves it.`,g:`{A} stands in front of {B}, turning slowly to face each entrance. "Come on. Try it." Nobody comes. Nobody dares. The crowd loves it.`,no:`{A} guards {B}. "Come on, then!" Nobody comes back out. Anticlimactic.`,b:`{A} faces the ramp. "Nobody gets past me!" The attackers come through the crowd behind them. {A} doesn't notice until it's over.`},
-{al:'h',t:'Tell the crowd why {A} changed',s:'mic',d:.1,p:4,ok:`"I changed because I was tired of being the bad guy. I want to be somebody you can cheer for." The turn is complete.`,g:`"I hurt people because it was easier than letting them hurt me." {A} looks at the floor, then up. "I'm tired. That's it. That's the whole reason." Heartfelt and honest. The turn is complete.`,no:`{A} wipes their eyes. "When I was seven, my grandfather told me... and then in high school... and then last month..." Three stories and a tear, but it lands with most of them.`,b:`"I changed because... people change. And I'm a person. So." It lands with most of them, somehow.`}]}};
-function openScene(p,ctx,ai){const sc=SCENES[p.type];let base=p.b?(sc.duo||sc.solo):(sc.solo||sc.duo);ctx=ctx||promoCtx(p,'p');
- if(p.type==='openc'){const X0=ctx.X;ctx.X=null;const r=openScene0(p,ctx,ai,Object.assign({},base,{ch:base.ch.filter(c=>!c.end&&!c.gone&&!c.x&&!c.ri)}));ctx.X=X0;return r}
- return openScene0(p,ctx,ai,base)}
-function openScene0(p,ctx,ai,base){
+function openScene(p,ctx){const sc=SCENES[p.type];let base=p.b?(sc.duo||sc.solo):(sc.solo||sc.duo);ctx=ctx||promoCtx(p,'p');
+ if(p.type==='openc'){const X0=ctx.X;ctx.X=null;const r=openScene0(p,ctx,Object.assign({},base,{ch:base.ch.filter(c=>!c.end&&!c.gone&&!c.x&&!c.ri)}));ctx.X=X0;return r}
+ return openScene0(p,ctx,base)}
+function openScene0(p,ctx,base){
  const texts=(base.texts||[base.text]).map(t=>typeof t==='string'?{t}:t).filter(o=>okFor(o,ctx));
- const to=wpick(texts,o=>(seenP(o.t)?.03:1)*(o.al||o.vs?2.5:1)*(o.gim?12:1));const tx=to.t;ctx.K=sceneTags(p,to);const ch=dealChoices(base.ch,ctx,3);if(!ai)noteP([tx,...ch.map(c=>c.t)]);return {text:tx,ch}}
-function pickTwist(p,ctx,ai){if(p.type==='openc'&&ctx.X||p.type==='vignette'&&p.b&&ctx.B){const base=p.type==='openc'?OC_ANSWER:VIG_TEAM2;const tx=(base.texts.map(t=>typeof t==='string'?{t}:t).filter(o=>okFor(o,ctx)));const ch=dealChoices(base.ch,ctx,3);if(!ai)noteP(ch.map(c=>c.t));return {text:(tx.length?wpick(tx,o=>seenP(o.t)?.03:1):{t:base.texts[0]}).t,ch,oc:p.type==='openc'?1:0}}
- if(p.type==='turn'){const base=p.b?TURN_TWIST.duo:TURN_TWIST.solo;const tx=base.texts.filter(o=>okFor(o,ctx));const ch=dealChoices(base.ch,ctx,3);if(!ai)noteP(ch.map(c=>c.t));return {text:(tx[0]||base.texts[0]).t,ch}}
- const mx=mystCand(ctx.A);const cx=!ai&&typeof cdCand==='function'?cdCand(ctx.A):null;const needB=t=>/\{B\}/.test(t.text+' '+t.ch.map(c=>c.t+' '+(c.ok||'')).join(' '));
- /* v256: where the twist lands decides which twists can. After a face-to-face exchange (ctx.EXTW) only ones written for the
-    middle of a confrontation (fx); after a sneak attack only ones written for the aftermath of an ambush (atk), and while
-    {B} is down nothing that needs {B} up and talking (atk:'down' is the one written for exactly that) */
- const atk=p.type==='attack',fit=t=>(!ctx.EXTW||!!t.fx)&&(!atk||!!t.atk&&(t.atk!=='down'||!!ctx.BDOWN))&&!(ctx.BDOWN&&needB(t)&&t.atk!=='down');
- let el=TWISTS.filter(t=>(t.when!=='duo'||ctx.B)&&(t.when!=='solo'||!ctx.B)&&okFor(t,ctx)&&(!t.myst||mx)&&(!t.cd||cx)&&!(ctx.BGONE&&needB(t))&&(!t.lastOk||ctx.LASTOK)&&fit(t));
- /* nothing written for the end of an exchange fits: no twist, the closer plays instead */
- if(!el.length&&ctx.EXTW)return null;
- /* (never come up empty: fall back to twists that work anywhere) */
- if(!el.length)el=TWISTS.filter(t=>!t.hk&&!t.myst&&!t.cd&&(t.when!=='duo'||ctx.B)&&(t.when!=='solo'||!ctx.B)&&fit(t)&&!(ctx.BGONE&&needB(t)));
- if(!el.length)el=TWISTS.filter(t=>!t.hk&&!t.myst&&!t.cd&&(t.when!=='duo'||ctx.B)&&(t.when!=='solo'||!ctx.B));
- const t=wpick(el,x=>(x.w||1)*(seenP(x.text)?.03:1)*(x.al||x.vs?1.5:1));const ch=dealChoices(t.ch.map(c=>c.al||!t.al||c.turn||c.t.startsWith('Nobody')||c.t.startsWith('Shake it')?c:Object.assign({},c,{al:t.al})),ctx,3);if(!ai)noteP([t.text,...ch.map(c=>c.t)]);ctx.MYST=t.myst?mx.id:null;ctx.CD=t.cd?cx.id:null;return Object.assign({},t,{ch})}
-/* the mysterious figure is a real free agent from the other side of the face/heel line, revealed a week later.
- One mystery at a time, and not again for 10 weeks after a reveal, so it stays rare. */
-function mystCand(A){if(!A||!S||(S.myst&&S.myst.x)||(S.mystLast&&AW()-S.mystLast<10))return null;
- const l=Object.values(S.w).filter(w=>!w.own&&!w.cw&&!w.rookie&&!w.inj&&w.al!==A.al&&w.pop>=55).sort((a,b)=>b.pop-a.pop).slice(0,8);return l.length?pick(l):null}
-function mystTick(notes){const m=S.myst;if(!m||!m.x||AW()-m.at<2)return;S.myst=null;S.mystLast=AW();const X=S.w[m.x],A=S.w[m.a];if(!X)return;
- let n=`🕵️ Mystery solved: the figure on the stage was ${X.name}!`;
- if(A){n+=` ${X.name} has their sights set on ${A.name}.`;bumpHeat(X.id,A.id,15,notes,'the mystery reveal')}
- if(!X.own){S.fa=S.fa||{};S.fa[X.id]=Math.max(S.fa[X.id]||0,AW()+2);n+=` They're a free agent — on the market for the next 3 weeks.`}
- else n+=` They've signed with ${nameOf(X.own)}.`;news(n);notes.push(n)}
-function newSt(){return {score:0,heat:0,hx:0,pop:0,chem:0,turn:false,log:[]}}
-/* v256: after a sneak attack lands, {B} is down — unless they got away (BGONE) or the option keeps them standing (up) */
-function bDown(p,ctx,c,ok){return !!(p&&p.type==='attack'&&ok&&!ctx.BGONE&&!(c&&c.up))}
-/* v236: risk sets the swing. The lower a call's odds, the more it moves the show either way: a safe bet is worth a
-   little and costs a little; a long shot can be worth up to a full star — and cost up to about ¾★ — but those are
-   rare (about 1 option in 100). Safe bet and Good odds average about +0.2★, Risky about +0.15★; long shots are a
-   real gamble that costs a little on average. Used for in-match calls with a positive payoff and for every promo call. */
+ const to=wpick(texts,o=>(seenP(o.t)?.03:1)*(o.al||o.vs?2.5:1)*(o.gim?12:1));const tx=to.t;ctx.K=sceneTags(p,to);return {text:tx,ch:dealChoices(base.ch,ctx,3)}}
+function newSt(){return {heat:0,hx:0,pop:0,chem:0}}
 /* v652: a promo's stars come from the mic and the feud. Basics is the talker's Mic (85 is PR_K, each point PR_MIC);
    Story is the feud's heat. The heat a promo stirs up builds the feud for next week rather than rating this one. */
 const PR_K=2.95,PR_MIC=.07;
@@ -2156,43 +1959,24 @@ const promoMicOf=w=>w.mic+(hasT(w,'mouth')?8:0);
    counts both equally, any other face-to-face promo is 60/40 for the one who leads it */
 function promoMic(p,A,B){if(!B||PT[p.type]&&PT[p.type].absent)return promoMicOf(A);return p.type==='battle'?(promoMicOf(A)+promoMicOf(B))/2:promoMicOf(A)*.6+promoMicOf(B)*.4}
 const promoBase=mic=>PR_K+(mic-85)*PR_MIC;
-const SW_W=1.3,SW_L=.85,SW_EXP=1.3;
-function swingOf(p,st){const r=1-clamp(p,.05,.95),k=Math.pow(r,SW_EXP);let w=.15+SW_W*k,l=.06+SW_L*k;if(st!=null&&st>0)w*=.85+.3*Math.min(1,st/.75);return {w:Math.min(1,w),l:Math.min(.9,l)}}
-const riskScaled=c=>!c.always&&!c.flip&&!c.nc&&(c.st||0)>0;
-function swingWord(w){return w>=.8?'💥 Huge swing':w>=.55?'🔥 Big swing':w>=.3?'⚖️ Medium swing':'🛡️ Small swing'}
 function chance(c,ctx){const A=ctx.A;const v=c.s==='luck'?60:c.s==='mic'?A.mic+(hasT(A,'mouth')?10:0):c.s==='ring'?A.ring:A.pop;return clamp(.2+v/100*.75-(c.d||0)+(c.al&&c.al===A.al?.06:0),.1,.95)}
-/* v185: why a promo's reaction didn't follow the calls. The reaction is who's out there (mic and star power) plus
-   how the calls went, so good calls with an unknown can still land quietly — say so instead of leaving it a mystery. */
-function promoWhy(p,A,B,r){if(!A||!r||!r.oks||!r.oks.length)return '';const n=r.oks.length,ok=r.oks.filter(Boolean).length;
- const who=B?`${A.name} and ${B.name}`:A.name;const pop=B?(A.pop+B.pop)/2:A.pop,mic=B?(A.mic+B.mic)/2:A.mic;
- const weak=pop<50?`${B?"aren't":"isn't"} known to most fans yet`:mic<65?`${B?"aren't":"isn't"} strong on the mic yet`:'just didn\'t have the crowd hot tonight';
- if(ok===n&&r.stars<2.25)return `Every call landed — the quiet reaction is because ${who} ${weak}.${p.type==='vignette'&&r.pop>0?' Building them up is what a vignette is for, and it worked.':' Bigger names get bigger reactions.'}`;
- if(ok===n&&r.stars<3&&pop<50)return `Every call landed. ${who} ${weak}, so the crowd is still warming up to them.`;
- if(ok===0&&r.stars>=3)return `Nothing went to plan, but ${who}'s star power carried it.`;
- return ''}
-function oddsWord(p){return p>=.8?'Safe bet':p>=.6?'Good odds':p>=.4?'Risky':'Long shot'}
-function roll(c,ctx,st){const pr_=chance(c,ctx);const ok=Math.random()<pr_;const d=c.d||0;
- if(c.cdh)st.cdh=(st.cdh||0)+(ok?c.cdh:0);const sw=swingOf(pr_);if(ok){if(c.ch)st.chal=true;if(c.stp)st.stip=true;st.score+=sw.w/.35;st.heat+=c.h||0;st.hx+=c.hx||0;st.pop+=c.p||0;st.chem+=c.c||0;if(c.turn)st.turn=true}
- else{st.score-=sw.l/.35;st.heat+=(c.h||0)*.3;st.hx+=(c.hx||0)*.3;st.pop-=1;st.miss=(st.miss||0)+1}
- const text=fill(voiceText(c,ok,ctx.A),ctx);st.log.push(fill(c.t,ctx)+' — '+text);(st.oks=st.oks||[]).push(ok);return {success:ok,text}}
-function finalizePromo(p,ctx,st){const A=ctx.A,B=ctx.B;if(p.type==='turn')st.turn=true;
- /* v142: a vignette is low risk — a missed choice costs a fraction of what it does live in the ring or on the mic */
- if(p.type==='vignette'&&st.miss){st.score+=st.miss*.6;st.pop+=st.miss*.8}const abs=!!(B&&ctx.ABS);
+function finalizePromo(p,ctx,st){const A=ctx.A,B=ctx.B;
+ const abs=!!(B&&ctx.ABS);
  const mic=promoMic(p,A,B);const who=B&&!abs?[A,B]:[A];
- /* v652: Basics is the Mic (85 is about 3★, 70 about 2★, 95 about 3¾★), plus how the calls went when calls are on; popularity draws
-    fans, not stars. Story is the feud they're in (with calls on, the heat the calls stirred up counts too). */
+ /* v652: Basics is the Mic (85 is about 3★, 70 about 2★, 95 about 3¾★); popularity draws fans, not stars.
+    Story is the feud they're in. */
  const ppvP=typeof curShow==='function'&&!!(curShow()||{}).ppv;
- const micS=promoBase(mic),callS=st.plain?0:st.score*.35;
- const fh=B&&A?heatVal(heatOf(A.id,B.id),ppvP)/STAR_PER:0,stir=st.plain?0:Math.min(.75,Math.max(0,st.heat)/40);
+ const micS=promoBase(mic);
+ const fh=B&&A?heatVal(heatOf(A.id,B.id),ppvP)/STAR_PER:0;
  const moodP=(morPerf(who)+lockerFor(who)+(typeof ptwLift==='function'?ptwLift(who):0))/STAR_PER;
  const tn=B&&A&&!PHYS_PT.includes(p.type)?talkRun(A.id,B.id):0,talkP=tn>=TALK_FREE?Math.min(TALK_MAX,TALK_ST*(tn-TALK_FREE+1)):0;
- let s=micS+callS+fh+stir+moodP;const talkE=talkP?Math.max(0,s-5)+talkP:0;s-=talkE;
- const bd0={base:micS,parts:[...(st.plain?[]:[['Their calls',callS,'b']]),['Feud heat',fh,'s'],...(st.plain?[]:[['Heat they stirred up',stir,'s']]),['Morale & locker room',moodP,'c'],...(talkE?[['All talk',-talkE,'s',`${tn+1} weeks in a row of ${A.name} and ${B.name} only talking. Fans want to see them fight: a match, a run-in or an attack starts the count over.`]]:[])]};
+ let s=micS+fh+moodP;const talkE=talkP?Math.max(0,s-5)+talkP:0;s-=talkE;
+ const bd0={base:micS,parts:[['Feud heat',fh,'s'],['Morale & locker room',moodP,'c'],...(talkE?[['All talk',-talkE,'s',`${tn+1} weeks in a row of ${A.name} and ${B.name} only talking. Fans want to see them fight: a match, a run-in or an attack starts the count over.`]]:[])]};
  /* v640: plain-words reasons for Why that rating? (whyrating.js) */
  if(typeof rwPromo==='function')try{const W=rwPromo(p,ctx,st,mic,who);bd0.parts.forEach(x=>{if(W[x[0]]&&!x[3])x[3]=W[x[0]]});bd0.rw=W._ring;if(W._mw)bd0.mw=W._mw;bd0.ppv=ppvP;
-  const tp=[];if(mic<85)tp.push('a stronger talker (Mic 85+)');if((st.oks||[]).some(x=>!x))tp.push('calls that suit them (the odds show on each)');bd0.tip=tp}catch(e){console.warn('why',e)}
- if(ctx.QUIET&&p.type!=='turn'){st.chal=false;st.turn=false}p.res={bd0,u:s,talk:talkP?tn+1:0,stars:clamp(Math.round(s*4)/4,.5,5),heat:Math.round(st.heat),hx:Math.round(st.hx),x:ctx.X&&st.hx>0?ctx.X.id:null,myst:ctx.MYST||null,cd:ctx.CD||null,cdh:st.cdh||0,pop:Math.round(st.pop*10)/10,chem:st.chem,turn:st.turn,log:st.log,oks:st.oks||[],chal:!!st.chal,stip:!!st.stip,ans:p.type==='openc'&&ctx.X?ctx.X.id:null};p.played=true;
- if(st.turn&&turnWhip(A)){p.res.whip=turnWhip(A);p.res.stars=clamp(p.res.stars-.75,.5,5);p.res.pop=Math.round((p.res.pop-4)*10)/10}
+  const tp=[];if(mic<85)tp.push('a stronger talker (Mic 85+)');bd0.tip=tp}catch(e){console.warn('why',e)}
+ p.res={bd0,u:s,talk:talkP?tn+1:0,stars:clamp(Math.round(s*4)/4,.5,5),heat:Math.round(st.heat),hx:Math.round(st.hx),pop:Math.round(st.pop*10)/10,chem:st.chem,turn:p.type==='turn',ans:p.type==='openc'&&ctx.X?ctx.X.id:null};p.played=true;
+ if(p.res.turn&&turnWhip(A)){p.res.whip=turnWhip(A);p.res.stars=clamp(p.res.stars-.75,.5,5);p.res.pop=Math.round((p.res.pop-4)*10)/10}
  const f=promoFatigue(p);if(f.rep){p.res.rep=true;p.res.heat=Math.round(p.res.heat*f.boost)}else if(f.boost>1){p.res.boost=Math.round((f.boost-1)*100);p.res.streak=f.streak;if(f.bf)p.res.bf=f.bf;p.res.heat=Math.round(p.res.heat*f.boost)}if(f.boil){p.res.boil=true;p.res.stars=clamp(p.res.stars+.25,.5,5)}}
 /* turning again within 8 weeks gives fans whiplash */
 const TURN_CD=8;
@@ -2202,7 +1986,7 @@ function turnWhip(w){if(!w||w.turnW==null)return 0;const d=AW()-w.turnW;return d
    Rewarded: a steady weekly build toward a PPV or promised match, and alternating who leads (back-and-forth). */
 function promoHist(a,b){return ((S.pht&&S.pht[key(a,b)])||[])}
 function feudPhysical(a,b,wks){const k=key(a,b),now=AW();const near=w=>w<now&&now-w<=wks;
- return ((S.mh&&S.mh[k])||[]).some(near)||((S.mhx&&S.mhx[k])||[]).some(near)||((S.rin&&S.rin[k])||[]).some(near)||promoHist(a,b).some(x=>near(x.w)&&(x.t==='attack'||x.t==='contract'||x.t==='turn'))}
+ return ((S.mh&&S.mh[k])||[]).some(near)||((S.mhx&&S.mhx[k])||[]).some(near)||((S.rin&&S.rin[k])||[]).some(near)||promoHist(a,b).some(x=>near(x.w)&&PHYS_PT.includes(x.t))}
 function promoFatigue(p){if(!p.b)return {pen:0};const k=key(p.a,p.b);const now=AW();
  const hist=promoHist(p.a,p.b).filter(x=>x.w<now);const last=hist[hist.length-1];
  const rep=!!(p.type&&last&&now-last.w===1&&last.t===p.type&&p.type!=='contract');
@@ -2216,71 +2000,36 @@ function promoFatigue(p){if(!p.b)return {pen:0};const k=key(p.a,p.b);const now=A
 /* v768: talk gets stale. The same two trading promos week after week with no match, run-in or attack between them lose
    TALK_ST★ a week from the 4th straight week (up to TALK_MAX); getting physical starts the count over. And a wrestler on the
    mic every week wears the fans out (the stars come off what fans see, so a promo rated past 5★ isn't shielded): from the 4th straight week each promo costs MIC_POP popularity more (up to MIC_POPMAX). */
-const TALK_FREE=3,TALK_ST=.25,TALK_MAX=2,MIC_FREE=3,MIC_POP=1,MIC_POPMAX=3,PHYS_PT=['attack','contract','turn'];
+const TALK_FREE=3,TALK_ST=.25,TALK_MAX=2,MIC_FREE=3,MIC_POP=1,MIC_POPMAX=3,PHYS_PT=['attack'];/* v904: a Contract Signing and a turn are talk, not touching */
 function physAt(a,b,w){const k=key(a,b);return ((S.mh&&S.mh[k])||[]).includes(w)||((S.mhx&&S.mhx[k])||[]).includes(w)||((S.rin&&S.rin[k])||[]).includes(w)||promoHist(a,b).some(x=>x.w===w&&PHYS_PT.includes(x.t))}
 /* how many weeks in a row (before this one) the pair has only talked */
 function talkRun(a,b){if(!a||!b||!S)return 0;const now=AW();if(physAt(a,b,now))return 0;const ph=(S.ph&&S.ph[key(a,b)])||[];let n=0;for(let w=now-1;ph.includes(w)&&!physAt(a,b,w);w--)n++;return n}
 /* how many weeks in a row (before this one) a wrestler has been on the mic, and what this week's promo costs them */
 function micRun(id){const w=S&&S.w[id];const l=(w&&w.mk)||[];const now=AW();let n=0;for(let x=now-1;l.includes(x);x--)n++;return n}
 function micPopCost(id){const n=micRun(id);return n>=MIC_FREE?Math.min(MIC_POPMAX,MIC_POP*(n-MIC_FREE+1)):0}
-/* v309: when one of YOUR promos resolves off-camera, the auto-pick never commits you to anything — no accepted challenges (promised matches) and no turns. Those stay your calls. */
-function aiChoose(ch,ctx){if(ctx&&ctx.QUIET){const safe=ch.filter(c=>!c.ch&&!c.turn);if(safe.length)ch=safe}let best=ch[0],bv=-1e9;ch.forEach(c=>{if(c.turn&&(ctx&&ctx.QUIET||Math.random()>.15))return;const p=chance(c,ctx),sw=swingOf(p);const v=(p*sw.w-(1-p)*sw.l)*3+((c.h||0)+(c.hx||0))/25+(c.p||0)/5;if(v>bv){bv=v;best=c}});return best}
-/* v310: your promos that play out off-camera make no picks at all. Nobody chooses a line for your wrestlers: the segment
-   rates from who's out there (mic, star power), the kind of promo and the feud, plus a few rolls on how well they
-   delivered (the average odds and payoff of what that promo type offers). It can't accept a challenge, turn anyone,
-   bring out a mystery figure, start a countdown or bring in a third wrestler — those only come from calls you make.
-   QP_BEATS = how many moments a promo has (solo / face to face), matched to how many calls a played promo makes. */
-const QP_BEATS={solo:2,duo:{battle:3,contract:3,interview:3},duoDef:2},QP_HEAT=.7,QP_SC=1,QP_ANS=.2;
+/* QP_BEATS: how many moments a promo has (solo / face to face). */
+const QP_BEATS={solo:2,duo:{battle:3,contract:3,interview:3},duoDef:2},QP_HEAT=.7,QP_ANS=.2;
 /* extra heat by kind of promo: a sneak attack stirs up the most of any segment. The arrows on the Promo type tiles
    (promofx.js) follow these averages, so measure again and update them there when this or QP_BEATS changes. */
 const QP_HX={attack:1.7};
-function quietPromo(p,brand){const ctx=promoCtx(p,brand);ctx.QUIET=1;const ans=p.type==='openc'?ctx.X:null;ctx.X=null;ctx.MYST=null;ctx.CD=null;const st=newSt();
- let ch=[];try{ch=(openScene(p,ctx,1).ch||[]).filter(c=>!c.ch&&!c.turn&&!c.stp&&!c.drop)}catch(e){}
- if(!ch.length)ch=[{s:'mic',d:.08,h:8,p:2}];const n=ch.length,av=k=>ch.reduce((a,c)=>a+(c[k]||0),0)/n;
- const pr=ch.reduce((a,c)=>a+chance(c,ctx),0)/n,h=av('h'),pp=av('p'),cc=av('c');
- const face=p.b&&!ctx.ABS&&p.type!=='vignette';const beats=face?(QP_BEATS.duo[p.type]||QP_BEATS.duoDef):QP_BEATS.solo;
- /* in a face-to-face promo, every moment after the opener is answering a live opponent — harder to land */
- for(let i=0;i<beats;i++){const q=i&&face?Math.max(.1,pr-QP_ANS):pr,sw=swingOf(q);const ok=Math.random()<q;if(ok){st.score+=QP_SC*sw.w/.35;st.heat+=QP_HEAT*h;st.pop+=pp;st.chem+=cc}else{st.score-=QP_SC*sw.l/.35;st.heat+=QP_HEAT*h*.3;st.pop-=1;st.miss=(st.miss||0)+1}(st.oks=st.oks||[]).push(ok)}
- if(ans){ctx.X=ans;st.hx+=QP_HEAT*9}finalizePromo(p,ctx,st);ctx.X=null;if(p.res){p.res.x=null;p.res.myst=null;p.res.cd=null;p.res.cdh=0;p.res.quiet=1}}
-/* v650: interactive promos — the calls, live or rolled off-camera — are switched off until they're ready. Set PS_ON to true
-   to bring them back (quietPromo / playAutoPromo and the showdown are all kept). With them off, nobody's promo rolls a call,
-   yours or the rival's: a promo rates from the mic (promoBase, the same number the booking previews use) and the feud;
-   the steady heat that kind of promo stirs up goes onto the feud. No calls means no accepted challenges, turns,
-   mystery figures or countdowns from a promo; an Open Challenge is still answered, and a Turn promo still turns. */
-window.PS_ON=false;
 function plainBeats(p,ctx){const face=!!p.b&&!ctx.ABS&&p.type!=='vignette';return {face,n:face?(QP_BEATS.duo[p.type]||QP_BEATS.duoDef):QP_BEATS.solo}}
-function plainPromo(p,brand){const ctx=promoCtx(p,brand);ctx.QUIET=1;const ans=p.type==='openc'?ctx.X:null;ctx.X=null;ctx.MYST=null;ctx.CD=null;const st=newSt();st.plain=1;
- let ch=[];try{ch=(openScene(p,ctx,1).ch||[]).filter(c=>!c.ch&&!c.turn&&!c.stp&&!c.drop)}catch(e){}
+function plainPromo(p,brand){const ctx=promoCtx(p,brand);const ans=p.type==='openc'?ctx.X:null;ctx.X=null;const st=newSt();
+ let ch=[];try{ch=(openScene(p,ctx).ch||[]).filter(c=>!c.ch&&!c.turn&&!c.stp&&!c.drop)}catch(e){}
  if(!ch.length)ch=[{s:'mic',d:.08,h:8,p:2}];const n=ch.length,av=k=>ch.reduce((a,c)=>a+(c[k]||0),0)/n;
  const pr=ch.reduce((a,c)=>a+chance(c,ctx),0)/n,h=av('h'),pp=av('p'),cc=av('c');const B=plainBeats(p,ctx);
  /* what that kind of promo stirs up on an average night — no roll, nothing that reads as a call */
  for(let i=0;i<B.n;i++){const q=i&&B.face?Math.max(.1,pr-QP_ANS):pr;st.heat+=QP_HEAT*(QP_HX[p.type]||1)*h*(q+.3*(1-q));st.pop+=q*pp-(1-q);st.chem+=q*cc}
- if(ans){ctx.X=ans;st.hx+=QP_HEAT*9}finalizePromo(p,ctx,st);ctx.X=null;if(p.res){p.res.x=null;p.res.myst=null;p.res.cd=null;p.res.cdh=0;p.res.quiet=1;p.res.oks=[]}}
-function runAutoPromo(p,brand){if(!window.PS_ON)return plainPromo(p,brand);if(brand==='p')return quietPromo(p,brand);return playAutoPromo(p,brand)}
-function playAutoPromo(p,brand,quiet){const ctx=promoCtx(p,brand);if(quiet)ctx.QUIET=1;const st=newSt();const c0=aiChoose(openScene(p,ctx,1).ch,ctx);const o0=roll(c0,ctx,st);
- const r=typeof rtScene==='function'?rtScene(p,ctx,st,1):null;
- /* v256: the rival's segments follow the same flow as yours — an opening that ends it ends it, and the twist fits what happened */
- if(!r){const ok0=!!(o0&&o0.success),gn=f=>typeof exGone==='function'&&exGone(c0,ok0,ctx,f);if(st.gone||gn('end')){finalizePromo(p,ctx,st);return}
-  if(gn())ctx.BGONE=1;ctx.LASTOK=ok0;ctx.BDOWN=bDown(p,ctx,c0,ok0)}
- /* v243: the promo exchange (exchange.js) plays every beat for the rival too */
- if(r&&st.ex&&typeof exAuto==='function'){exAuto(p,ctx,st,r);finalizePromo(p,ctx,st);return}
- /* v233: after a response, the twist is only an occasional extra (retorts.js) — otherwise the response closes the promo */
- if(r&&!st.tw){if(!(typeof mdAI==='function'&&mdAI(p,ctx,st,r)))roll(aiChoose(r.ch,ctx),ctx,st);finalizePromo(p,ctx,st);return}
- if(r)roll(aiChoose(r.ch,ctx),ctx,st);
- const tw=r?st.tw:pickTwist(p,ctx,1);if(!(typeof mdAI==='function'&&mdAI(p,ctx,st,tw)))roll(aiChoose(tw.ch,ctx),ctx,st);finalizePromo(p,ctx,st)}
+ if(ans){ctx.X=ans;st.hx+=QP_HEAT*9}finalizePromo(p,ctx,st)}
 /* the pair's heat once this segment's heat is on it */
 function signHeat(p,r){const h=heatOf(p.a,p.b),x=r.heat>0?addHeat(h,r.heat*(hasT(S.w[p.a],'heatm')||hasT(S.w[p.b],'heatm')?1.3:1)):h;return typeof fdPeek==='function'?fdPeek(key(p.a,p.b),h,x):x}
 function applyPromo(p,notes){const r=p.res;const A=S.w[p.a];if(!A||!r)return;
- if(r.cd&&A.own==='p'&&typeof cdStart==='function')cdStart(r.cd,p.a,r.cdh,notes);
- if(r.myst&&S.w[r.myst]&&!(S.myst&&S.myst.x)){S.myst={x:r.myst,a:p.a,at:AW()};const n=`🕵️ A mysterious figure appeared during ${A.name}'s promo. Nobody knows who it was — yet.`;news(n);notes.push(n)}
  if(p.b&&S.w[p.b]){const B=S.w[p.b];const k=key(p.a,p.b);if(!S.ph)S.ph={};S.ph[k]=((S.ph[k]||[]).concat([AW()])).slice(-12);if(!S.pht)S.pht={};S.pht[k]=((S.pht[k]||[]).concat([{w:AW(),t:p.type}])).slice(-6);
   if(r.rep)notes.push(`🔁 ${A.name} and ${B.name} ran the same segment as last week — half heat.`);
   if(r.talk&&(A.own==='p'||B.own==='p'))notes.push(`🥱 All talk: ${r.talk} weeks in a row of ${A.name} and ${B.name} only talking. Fans want to see them fight — a match, a run-in or an attack.`);
   if(r.boil)notes.push(`💥 Boiling over! After weeks of talk, ${A.name} and ${B.name} finally came to blows.`);
   if(r.boost&&!r.bf&&!r.boil)notes.push(`📺 ${r.streak?`Week ${r.streak+1} of the build`:'Back-and-forth'}: ${A.name} vs ${B.name} keeps rolling (+${r.boost}% heat)`);
   if(A.own==='p'&&B.own==='p'){
-   if(p.type==='contract'){const np=nextPPVAfter(S.week);if(np){const st=r.stip?bestStip(A,B):'std';const hyT=typeof hypeSignTxt==='function'?hypeSignTxt('p',p.a,p.b,signHeat(p,r)):'';addPromise({kind:'contract',a:p.a,b:p.b,week:np.w,stip:st,ppv:np.n});notes.push(`📜 Signed: ${A.name} vs ${B.name}${st!=='std'?' ('+STIPS[st].n+')':''} is official for ${np.n}. It'll be waiting on your card.${hyT}`)}}
-   else if(r.chal&&S.week<SEASON){const np=nextPPVAfter(S.week);const toPPV=p.chalFor==='ppv'&&np;const pr={kind:'callout',a:p.a,b:p.b,week:toPPV?np.w:S.week+1};if(toPPV||PPVS[S.week+1])pr.ppv=toPPV?np.n:PPVS[S.week+1];addPromise(pr);notes.push(`🎯 Challenge accepted: ${A.name} vs ${B.name} is promised for ${whenTxt(pr)}.`)}}
+   if(p.type==='contract'){const np=nextPPVAfter(S.week);if(np){const hyT=typeof hypeSignTxt==='function'?hypeSignTxt('p',p.a,p.b,signHeat(p,r)):'';addPromise({kind:'contract',a:p.a,b:p.b,week:np.w,stip:'std',ppv:np.n});notes.push(`📜 Signed: ${A.name} vs ${B.name} is official for ${np.n}. It'll be waiting on your card.${hyT}`)}}}
   if(r.bf)notes.push(`↔️ Back-and-forth: ${A.name} fires back at ${B.name} — the build to ${r.bf} keeps rolling (+${r.boost}% heat).`);
   if(!S.pl)S.pl={};S.pl[k]=p.a}
  if(p.b&&S.w[p.b]&&r.heat>0){pendingPromises().forEach(pr=>{[[pr.a,pr.b],[pr.b,pr.a]].forEach(([me,foe])=>{if(me===p.a&&p.b!==foe&&inTeam(p.b,foe)){const g=bumpHeat(me,foe,r.heat*.5,notes,'proxy war');notes.push(`🔗 ${A.name} goes after ${S.w[foe].name}'s ${teamName(p.b,foe)} partner ${S.w[p.b].name} — ${A.name} vs ${S.w[foe].name} heat +${Math.round(g)}`)}})})}
@@ -2295,14 +2044,12 @@ function applyPromo(p,notes){const r=p.res;const A=S.w[p.a];if(!A||!r)return;
  /* v142: what each type is for */
  if(iv&&A.own==='p')notes.push(`🎙️ ${A.name}${p.b&&S.w[p.b]?' and '+S.w[p.b].name:''} ${lands?'came out of that interview in a great place':'got things off their chest'} — morale up, mic sharper.`);
  if(p.type==='vignette'&&r.pop>0&&A.own==='p'){const B=team&&S.w[p.b];if(B&&(A.pop<=PJOB.und||B.pop<=PJOB.und))notes.push(`🌱 The vignette introduced ${teamName(p.a,p.b)||A.name+' and '+B.name} to a lot of fans.`);else if(!B&&A.pop<=PJOB.und)notes.push(`🌱 The vignette introduced ${A.name} to a lot of fans.`)}
- if(A.own==='p'){const y=promoWhy(p,A,p.b&&S.w[p.b],r);if(y)notes.push('🎤 '+y)}
  if(p.type==='rally'&&lands){const B=p.b&&S.w[p.b];
   if(B&&A.pop-B.pop>=PJOB.rub){const g=Math.min(2.5,(A.pop-B.pop)/10)*clamp(r.stars/3.5,.3,1);B.pop=clamp(B.pop+g*(1-B.pop/110),1,100);if(A.own==='p')notes.push(`🌟 Standing next to ${A.name} made ${B.name} look like a star too.`)}
   else if(!B){const f=S.teams.find(t=>t.m.includes(p.a)&&t.m.length>1);if(f){f.m.forEach(id=>{const w=S.w[id];if(w&&id!==p.a&&w.own===A.own)w.mor=clamp(w.mor+3,0,100)});if(A.own==='p')notes.push(`🤝 ${f.n} looked united behind ${A.name} — the whole group's spirits are up.`)}}}
  if(p.type==='champ'&&lands){const t=titlesOf(p.a)[0];if(t){const g=prestUp(t,(r.stars-2.5)*1.6);if(g>.05&&A.own==='p')notes.push(`🏆 After ${A.name}'s celebration, the ${t.n} title means a little more.`)}}
  if(p.b&&S.w[p.b]){const k=key(p.a,p.b);if(r.heat>0){bumpHeat(p.a,p.b,r.heat*(hasT(A,'heatm')||hasT(S.w[p.b],'heatm')?1.3:1)*1,notes,'after a heated '+PT[p.type].n.toLowerCase())}if(r.chem)S.chem[k]=clamp((S.chem[k]||0)+r.chem*.5,-5,6)}
  if(p.type==='openc'&&r.ans&&S.w[r.ans])ocAnswered(p,A,S.w[r.ans],r,notes);
- else if(r.x&&r.hx>0&&S.w[r.x]){const k=key(p.a,r.x);if(!bumpHeat(p.a,r.x,r.hx*(hasT(A,'heatm')?1.3:1),notes,'after an interruption')||heatTier(S.heat[k])<0)notes.push(`👀 Seeds planted: ${A.name} and ${S.w[r.x].name} have words`)}
  if(r.turn){A.al=A.al==='f'?'h':'f';A.turnW=AW();const n=`🔄 ${A.name} has turned ${A.al==='f'?'FACE':'HEEL'}!`;notes.push(n);news(n);if(r.whip)notes.push(`😵 Fans have whiplash — ${A.name} only turned ${r.whip} week${r.whip>1?'s':''} ago.`)}}
 
 /* v638: an Open Challenge was answered — a rivalry starts, and on your show their match is promised for next week */
@@ -2421,7 +2168,7 @@ function autoBook(brand,show,extUsed,opt){opt=opt||{};
 function aiProgPromo(brand,ex){if(!aiStory(brand)||ex.story)return null;
  const l=aiProgs().filter(p=>!S.w[p.a].inj&&!S.w[p.b].inj&&!ex.has(p.a)&&!ex.has(p.b));if(!l.length)return null;ex.story=1;
  const last=p=>Math.max(0,...promoHist(p.a,p.b).map(x=>x.w));const fresh=l.filter(p=>micRun(p.a)<MIC_FREE&&micRun(p.b)<MIC_FREE);if(!fresh.length){ex.story=0;return null}const p=fresh.slice().sort((x,y)=>last(x)-last(y))[0];const [A,B]=[S.w[p.a],S.w[p.b]].sort((x,y)=>y.mic-x.mic);const lw=promoHist(A.id,B.id).filter(x=>x.w===AW()-1).map(x=>x.t);
- const soon=PPVS[S.week]||PPVS[S.week+1];const stale=talkRun(A.id,B.id)>=TALK_FREE-1;const q={type:soon&&heatOf(A.id,B.id)>35?'contract':stale&&!lw.includes('attack')?'attack':pick(['callout','battle','attack','interview'].filter(t=>!lw.includes(t))),a:A.id,b:B.id};runAutoPromo(q,brand);return q}
+ const soon=PPVS[S.week]||PPVS[S.week+1];const stale=talkRun(A.id,B.id)>=TALK_FREE-1;const q={type:soon&&heatOf(A.id,B.id)>35?'contract':stale&&!lw.includes('attack')?'attack':pick(['callout','battle','attack','interview'].filter(t=>!lw.includes(t))),a:A.id,b:B.id};plainPromo(q,brand);return q}
 function autoPromo(brand,ex){ex=ex||new Set();const pp=aiProgPromo(brand,ex);if(pp)return pp;const r=Object.values(S.w).filter(w=>w.own===brand&&w.inj===0&&!ex.has(w.id));if(!r.length)return null;
  /* v768: nobody talks a 4th straight week (overexposed), and a pair that has only talked for weeks gets physical instead */
  let bp=null,bv=0;for(const k in S.heat){const [a,b]=k.split('|');const A=S.w[a],B=S.w[b];if(A&&B&&A.own===brand&&B.own===brand&&!A.inj&&!B.inj&&!ex.has(a)&&!ex.has(b)&&micRun(a)<MIC_FREE&&micRun(b)<MIC_FREE&&S.heat[k]>bv&&!(aiStory(brand)&&(aiResting(a,b)||(S.aiProg||[]).some(p=>key(p.a,p.b)===k)))){bv=S.heat[k];bp=[A,B]}}
@@ -2437,7 +2184,7 @@ function autoPromo(brand,ex){ex=ex||new Set();const pp=aiProgPromo(brand,ex);if(
   else if(und&&x<.7)p={type:'vignette',a:und.id,b:null};
   else if(isChamp(top.id))p={type:'champ',a:top.id,b:null};
   else{const opp=r.filter(w=>w.id!==top.id&&!inTeam(w.id,top.id));const o=opp.length&&Math.random()<.6?pick(opp.slice(0,8)).id:null;p=o?{type:pick(['callout','battle']),a:top.id,b:o}:{type:brand==='p'?'vignette':'openc',a:top.id,b:null}}}/* v638: Suggest the rest never books you an Open Challenge (it would promise a match) */
- runAutoPromo(p,brand);return p}
+ plainPromo(p,brand);return p}
 
 /* ===================== AIRING ===================== */
 function airShow(){if(ON())return mpAirWeek();tourAutoPending();const out=airPair();S.showIdx=0;endWeek(out.notes);if(S.phase==='season')freshCards();S.last=out;save();localBackup();return out}
@@ -2449,8 +2196,6 @@ function airPair(){
  if(!bye&&!S.card.ai)S.card.ai=autoBook('ai',show,null);
  /* v168: the rival decides on the night whether to cash in a Money in the Bank briefcase */
  if(!ON()&&S.card.ai)try{aiCash('ai',S.card.ai,show)}catch(e){console.warn(e)}
- /* v260: the rival's show rolls for highlight reels too (reel.js) */
- if(!ON())hrAuto(S.card.ai,'ai',show);
  const order=bye?['p']:grp?localSeats():['p','ai'];
  const out={title:show.ppv?show.name:grp?'League night':`${showNames().p}${bye?'':' vs '+showNames().ai}`,week:S.week,ppv:show.ppv,blocks:[],notes:[],fans:{},ratings:{}};
  const adj=b=>b==='ai'&&!ON()?aiq('ai').adj:0;
@@ -2464,17 +2209,18 @@ function airPair(){
  /* each GM's card is aired from their own side, so promises, proxy wars and promo payoffs work for both people online */
  const airCard=b=>{const segs=[],v=[];let df=0;const bx={},bon=(k,n)=>{if(n)bx[k]=(bx[k]||0)+n};const dl={on:[],me:[],ttl:[]};const inf={ovf:0,women:0,me:0,rk:false,deb:false,newch:false,tagdef:false,sold:sellOf(b,show).length>0,title:0,tag:0,stip:0,pr:0,lo:5,nm:0,fs:[]};
   const debut=(ws,notes)=>{const r=debutPop(ws.filter(w=>w&&w.deb),show.ppv);if(r.ws.length)inf.deb=true;r.ws.forEach(w=>{delete w.deb;w.pop=clamp(w.pop+1.5,1,100);w.mor=clamp(w.mor+5,0,100)});df+=r.fans;bon('Debut buzz',r.fans);notes.unshift(...r.notes);return r.stars};
-  S.card[b].forEach(sl=>{if(sl&&sl.k==='match'&&sl.d&&ocPending(sl.d)&&!ocResolve(sl.d,b,true))sl.d=null});
+  S.card[b].forEach(sl=>{if(sl&&sl.k==='match'&&sl.d&&ocPending(sl.d)&&!ocResolve(sl.d,b))sl.d=null});
   S.card[b].forEach(sl=>{if(sl&&sl.k==='match'&&isSq(sl.d))try{sqPrep(sl.d,b,S.card[b].filter(x=>x!==sl))}catch(e){console.warn(e)}});
+  matchMoments(S.card[b],b);
   const mIdx=S.card[b].map((sl,i)=>sl.k==='match'&&sl.d&&validMatch(sl.d)&&!sl.d.sides.flat().some(id=>S.w[id].inj)?i:-1).filter(i=>i>=0);
   S.card[b].forEach((sl,si)=>{if(!sl.d)return;
    const shw=show.ppv?show.name:(showNames()[b]||show.name);
-   if(sl.k==='match'){const m=sl.d;spHeal(m);ctx.worked=ctx.worked||new Set();if(validMatch(m)){const hurt=m.sides.flat().filter(id=>S.w[id].inj&&ctx.worked.has(id));if(hurt.length&&(b==='p'||ON()))news(`🚑 ${hurt.map(id=>S.w[id].name).join(' and ')} got hurt earlier tonight, so their second match was scrapped.`)}if(!validMatch(m)||m.sides.flat().some(id=>S.w[id].inj))return;const mctx=Object.assign({},ctx,{pos:mIdx.length>=3&&si===mIdx[mIdx.length-1]?'me':mIdx.length>=3&&si===mIdx[0]?'open':'mid'});const cc=ccFinish(m,b);const res=rateMatch(m,mctx);res.u=uStars(res.raw)+adj(b)+(m.ev?m.ev.stars:0)-(cc?cc.pen:0);res.bdx=[['In-match moments',m.ev?m.ev.stars:0],['Creative control',cc?-cc.pen:0,'c',cc&&cc.note||''],['House edge',adj(b)]];res.stars=clamp(res.u,.25,5);const notes=m.ev?m.ev.notes.slice():[];if(cc)notes.push(cc.note);dl.on.push(...m.sides.flat());if(si===mIdx[mIdx.length-1])dl.me.push(...m.sides.flat());if(m.title)dl.ttl.push(...m.sides.flat());{const ch=chantHit(b,m.sides.flat());if(ch){res.u+=CHANT_ST;res.stars=clamp(res.u,.25,5);df+=CHANT_FANS;bon('Crowd chant delivered',CHANT_FANS);notes.push(ch);res.bdx.push(['Crowd chant',CHANT_ST])}}{const sh=stashHit(m);if(sh){res.u+=.25;res.stars=clamp(res.u,.25,5);notes.push(sh);res.bdx.push(['Fresh return',.25])}}const ASG=typeof arcMatchPre==='function'?arcMatchPre(m,mctx):null;if(ASG&&ASG.st){const av=Math.round((uAdd(res.u,ASG.st)-res.u)*100)/100;if(av>0){res.u+=av;res.stars=clamp(res.u,.25,5);res.bdx.push([ASG.pay&&ASG.pay.length?'Arc payoff':'Arc building',av,'s',typeof arcWhy==='function'?arcWhy(ASG):''])}}if(res.boil)notes.push(`💥 Boiling over! After weeks of talk, ${res.boil} finally got their hands on each other (+¼★, +50% heat).`);if(res.rep)notes.push(`🔁 ${res.repWhy} again — they met last week, so it builds ${res.repLight?'75% heat (a tag or multi-person rematch is a lighter repeat)':'half heat'}.`);{const db=debut(debutWsOf(m),notes);if(db){res.u+=db;res.stars=clamp(res.u,.25,5);res.bdx.push(['Debut pop',db])}}const txt=matchText(m);SEG={t:`${shw} · ${txt} ${stars(res.stars)}`,i:++SEGN,win:m.nc?[]:(m.sides[m.winner]||[]),sides:m.sides};const th=m.title&&S.titles[m.title]?S.titles[m.title].holders.join('|'):null;applyMatch(m,res,mctx,notes);if(m.ev)applyEv(m.ev,notes);applyRunIn(m,res,notes);if(m.tour)tourResult(b,m,notes);if(m.type==='gauntlet')gauntletPrize(b,m,notes);if(m.type==='rumble')rumblePrize(b,m,notes);if(m.type==='mitb')mitbPrize(b,m,notes);if(m.cash)try{cashAfter(b,m,res,notes,mctx)}catch(e){console.warn(e)}{const ov=overflowRewards(b,m,res,mctx,notes,OVF_FAN_CAP(show.ppv)*(ctx.allin?1.5:1)-(inf.ovFans||0));if(ov.o){res.ovq=ovfQ(ov.o);inf.ovf+=ov.o;df+=ov.fans;bon('Instant classic',ov.fans);inf.ovFans=(inf.ovFans||0)+ov.fans}}try{ocAfter(b,m,res,notes)}catch(e){console.warn(e)}try{sqAfter(b,m,res,notes)}catch(e){console.warn(e)}try{pitchSeg({kind:'match',sides:m.sides,stars:res.stars,pos:mctx.pos,title:m.title||null,won:m.nc?[]:m.sides[m.winner]},notes)}catch(e){console.warn(e)}try{if(ASG&&arcPost(ASG,res.stars,notes))inf.arc=true}catch(e){console.warn(e)}SEG=null;segs.push({txt,sub:matchSub(m),stars:res.stars,ov:res.ovq||0,notes,bd:bdReveal(res),sd:m.sides.map(x=>x.slice()),wi:m.nc?-1:m.winner});v.push(res.stars);if(typeof fbSeg==='function')inf.fs.push(fbSeg(m,res.stars,si===mIdx[mIdx.length-1]));
+   if(sl.k==='match'){const m=sl.d;spHeal(m);ctx.worked=ctx.worked||new Set();if(validMatch(m)){const hurt=m.sides.flat().filter(id=>S.w[id].inj&&ctx.worked.has(id));if(hurt.length&&(b==='p'||ON()))news(`🚑 ${hurt.map(id=>S.w[id].name).join(' and ')} got hurt earlier tonight, so their second match was scrapped.`)}if(!validMatch(m)||m.sides.flat().some(id=>S.w[id].inj))return;const mctx=Object.assign({},ctx,{pos:mIdx.length>=3&&si===mIdx[mIdx.length-1]?'me':mIdx.length>=3&&si===mIdx[0]?'open':'mid'});const cc=ccFinish(m,b);const res=rateMatch(m,mctx);res.u=uStars(res.raw)+adj(b)+(m.ev?m.ev.stars:0)-(cc?cc.pen:0);res.bdx=[['In-match moments',m.ev?m.ev.stars:0],['Creative control',cc?-cc.pen:0,'c',cc&&cc.note||''],['House edge',adj(b)]];res.stars=clamp(res.u,.25,5);const notes=m.ev?m.ev.notes.slice():[];if(cc)notes.push(cc.note);dl.on.push(...m.sides.flat());if(si===mIdx[mIdx.length-1])dl.me.push(...m.sides.flat());if(m.title)dl.ttl.push(...m.sides.flat());{const ch=chantHit(b,m.sides.flat());if(ch){res.u+=CHANT_ST;res.stars=clamp(res.u,.25,5);df+=CHANT_FANS;bon('Crowd chant delivered',CHANT_FANS);notes.push(ch);res.bdx.push(['Crowd chant',CHANT_ST])}}const ASG=typeof arcMatchPre==='function'?arcMatchPre(m,mctx):null;if(ASG&&ASG.st){const av=Math.round((uAdd(res.u,ASG.st)-res.u)*100)/100;if(av>0){res.u+=av;res.stars=clamp(res.u,.25,5);res.bdx.push([ASG.pay&&ASG.pay.length?'Arc payoff':'Arc building',av,'s',typeof arcWhy==='function'?arcWhy(ASG):''])}}if(res.boil)notes.push(`💥 Boiling over! After weeks of talk, ${res.boil} finally got their hands on each other (+¼★, +50% heat).`);if(res.rep)notes.push(`🔁 ${res.repWhy} again — they met last week, so it builds ${res.repLight?'75% heat (a tag or multi-person rematch is a lighter repeat)':'half heat'}.`);{const db=debut(debutWsOf(m),notes);if(db){res.u+=db;res.stars=clamp(res.u,.25,5);res.bdx.push(['Debut pop',db])}}const txt=matchText(m);SEG={t:`${shw} · ${txt} ${stars(res.stars)}`,i:++SEGN,win:m.nc?[]:(m.sides[m.winner]||[]),sides:m.sides};const th=m.title&&S.titles[m.title]?S.titles[m.title].holders.join('|'):null;applyMatch(m,res,mctx,notes);if(m.ev)applyEv(m.ev,notes);applyRunIn(m,res,notes);if(m.tour)tourResult(b,m,notes);if(m.type==='gauntlet')gauntletPrize(b,m,notes);if(m.type==='rumble')rumblePrize(b,m,notes);if(m.type==='mitb')mitbPrize(b,m,notes);if(m.cash)try{cashAfter(b,m,res,notes,mctx)}catch(e){console.warn(e)}{const ov=overflowRewards(b,m,res,mctx,notes,OVF_FAN_CAP(show.ppv)*(ctx.allin?1.5:1)-(inf.ovFans||0));if(ov.o){res.ovq=ovfQ(ov.o);inf.ovf+=ov.o;df+=ov.fans;bon('Instant classic',ov.fans);inf.ovFans=(inf.ovFans||0)+ov.fans}}try{ocAfter(b,m,res,notes)}catch(e){console.warn(e)}try{sqAfter(b,m,res,notes)}catch(e){console.warn(e)}try{pitchSeg({kind:'match',sides:m.sides,stars:res.stars,pos:mctx.pos,title:m.title||null,won:m.nc?[]:m.sides[m.winner]},notes)}catch(e){console.warn(e)}try{if(ASG&&arcPost(ASG,res.stars,notes))inf.arc=true}catch(e){console.warn(e)}SEG=null;segs.push({txt,sub:matchSub(m),stars:res.stars,ov:res.ovq||0,notes,bd:bdReveal(res),sd:m.sides.map(x=>x.slice()),wi:m.nc?-1:m.winner});v.push(res.stars);if(typeof fbSeg==='function')inf.fs.push(fbSeg(m,res.stars,si===mIdx[mIdx.length-1]));
     /* what the show delivered, for the network's mandates and the year-end awards */
     const ws=m.sides.flat().map(id=>S.w[id]);if(ws.some(w=>w.g==='F'))inf.women++;inf.nm++;inf.lo=Math.min(inf.lo,res.stars);if(m.title)inf.title++;if(m.type==='tag'||m.type==='trios'||m.type==='tag8'||m.sides[0].length>1)inf.tag++;if(stipKey(m)!=='std')inf.stip++;if(si===mIdx[mIdx.length-1]){inf.me=res.stars;if(!S.meh)S.meh={};S.meh[b]=((S.meh[b]||[]).filter(x=>AW()-x.w<4).concat([{w:AW(),ids:m.sides.flat()}]))}if(res.stars>=3+MB_SHIFT&&ws.some(w=>w.rookie&&w.own===b))inf.rk=true;if(!m.nc&&(m.sides[m.winner]||[]).some(id=>S.w[id]&&S.w[id].rookie&&S.w[id].own===b))inf.rkw=true;
     if(th!=null){const t=S.titles[m.title];const now=t.holders.join('|');if(now!==th&&t.holders.length&&S.w[t.holders[0]].own===b)inf.newch=Math.max(+inf.newch||0,presF(t));if(now===th&&t.kind!=='singles'&&!m.nc&&t.holders.length&&S.w[t.holders[0]].own===b)inf.tagdef=true}
     if(!m.nc&&(m.type==='tag')){const wk=m.sides[m.winner].slice().sort().join('|');S.tagW=S.tagW||{};S.tagW[wk]=(S.tagW[wk]||0)+1}}
-   else if(sl.k==='promo'&&sl.d.res&&!sl.d.cut){const p=sl.d;const notes=[];const bdx=[];const hxv=adj(b),dbv=debut([S.w[p.a],p.b&&S.w[p.b]],notes);if(hxv)bdx.push(['House edge',hxv]);if(dbv)bdx.push(['Debut pop',dbv]);let st=clamp(p.res.stars+hxv+dbv,.5,5);{const ch=chantHit(b,[p.a,p.b].filter(Boolean));if(ch){bdx.push(['Crowd chant',CHANT_ST]);st=clamp(st+CHANT_ST,.5,5);df+=CHANT_FANS;bon('Crowd chant delivered',CHANT_FANS);notes.push(ch)}}const ASG=typeof arcPromoPre==='function'?arcPromoPre(p):null;if(ASG&&ASG.st){bdx.push([ASG.pay&&ASG.pay.length?'Arc payoff':'Arc building',ASG.st,'s',typeof arcWhy==='function'?arcWhy(ASG):'']);st=clamp(st+ASG.st,.5,5)}inf.pr=Math.max(inf.pr,st);/* v667: past 5★ a promo is an instant classic too */const pu=(p.res.u!=null?p.res.u:p.res.stars)+bdx.reduce((a,x)=>a+(x[1]||0),0);let povq=0;{const ov=promoOverflow(b,p,pu,{ppv:show.ppv,allin:ctx.allin},notes,OVF_FAN_CAP(show.ppv)*(ctx.allin?1.5:1)-(inf.ovFans||0));if(ov.o){povq=ovfQ(ov.o);inf.ovf+=ov.o;df+=ov.fans;bon('Instant classic',ov.fans);inf.ovFans=(inf.ovFans||0)+ov.fans}}dl.on.push(p.a);if(p.b)dl.on.push(p.b);SEG={t:`${shw} · ${PT[p.type].n}: ${S.w[p.a].name}${p.b&&S.w[p.b]?' & '+S.w[p.b].name:''} ${stars(st)}`};applyPromo(p,notes);if(st>=3.5)[p.a,p.b].forEach(id=>{if(id&&S.w[id])S.w[id].feat=AW()});try{pitchSeg({kind:'promo',sides:[[p.a],[p.b].filter(Boolean)],stars:st},notes)}catch(e){console.warn(e)}try{if(ASG&&arcPost(ASG,st,notes))inf.arc=true}catch(e){console.warn(e)}try{if(typeof oppSeg==='function')oppSeg(b,p,st,notes)}catch(e){console.warn(e)}SEG=null;segs.push({sd:[[p.a]].concat(p.b&&S.w[p.b]?[[p.b]]:[]),txt:S.w[p.a].name+(p.b&&S.w[p.b]?' & '+S.w[p.b].name:''),sub:PT[p.type].n,stars:st,ov:povq,notes,bd:promoBd(p.res,bdx,pu>5?pu:st)});v.push(st);if(typeof fbPromo==='function')inf.fs.push(fbPromo(p,st));
+   else if(sl.k==='promo'&&sl.d.res){const p=sl.d;const notes=[];const bdx=[];const hxv=adj(b),dbv=debut([S.w[p.a],p.b&&S.w[p.b]],notes);if(hxv)bdx.push(['House edge',hxv]);if(dbv)bdx.push(['Debut pop',dbv]);let st=clamp(p.res.stars+hxv+dbv,.5,5);{const ch=chantHit(b,[p.a,p.b].filter(Boolean));if(ch){bdx.push(['Crowd chant',CHANT_ST]);st=clamp(st+CHANT_ST,.5,5);df+=CHANT_FANS;bon('Crowd chant delivered',CHANT_FANS);notes.push(ch)}}const ASG=typeof arcPromoPre==='function'?arcPromoPre(p):null;if(ASG&&ASG.st){bdx.push([ASG.pay&&ASG.pay.length?'Arc payoff':'Arc building',ASG.st,'s',typeof arcWhy==='function'?arcWhy(ASG):'']);st=clamp(st+ASG.st,.5,5)}inf.pr=Math.max(inf.pr,st);/* v667: past 5★ a promo is an instant classic too */const pu=(p.res.u!=null?p.res.u:p.res.stars)+bdx.reduce((a,x)=>a+(x[1]||0),0);let povq=0;{const ov=promoOverflow(b,p,pu,{ppv:show.ppv,allin:ctx.allin},notes,OVF_FAN_CAP(show.ppv)*(ctx.allin?1.5:1)-(inf.ovFans||0));if(ov.o){povq=ovfQ(ov.o);inf.ovf+=ov.o;df+=ov.fans;bon('Instant classic',ov.fans);inf.ovFans=(inf.ovFans||0)+ov.fans}}dl.on.push(p.a);if(p.b)dl.on.push(p.b);SEG={t:`${shw} · ${PT[p.type].n}: ${S.w[p.a].name}${p.b&&S.w[p.b]?' & '+S.w[p.b].name:''} ${stars(st)}`};applyPromo(p,notes);if(st>=3.5)[p.a,p.b].forEach(id=>{if(id&&S.w[id])S.w[id].feat=AW()});try{pitchSeg({kind:'promo',sides:[[p.a],[p.b].filter(Boolean)],stars:st},notes)}catch(e){console.warn(e)}try{if(ASG&&arcPost(ASG,st,notes))inf.arc=true}catch(e){console.warn(e)}try{if(typeof oppSeg==='function')oppSeg(b,p,st,notes)}catch(e){console.warn(e)}SEG=null;segs.push({sd:[[p.a]].concat(p.b&&S.w[p.b]?[[p.b]]:[]),txt:S.w[p.a].name+(p.b&&S.w[p.b]?' & '+S.w[p.b].name:''),sub:PT[p.type].n,stars:st,ov:povq,notes,bd:promoBd(p.res,bdx,pu>5?pu:st)});v.push(st);if(typeof fbPromo==='function')inf.fs.push(fbPromo(p,st));
     if(!S.bestP||st>S.bestP.s)S.bestP={s:st,t:`${PT[p.type].n}: ${S.w[p.a].name}${p.b&&S.w[p.b]?' & '+S.w[p.b].name:''} (${shw}, W${S.week})`}}});
   {const tn=[];tourSweep(b,tn);if(tn.length)out.notes.push(...tn)}
   inf.dl=dl;inf.bx=bx;return {segs,v,df,inf}};
@@ -2619,7 +2365,7 @@ function endWeek(notes){
  if(!ON()&&(aiN<20||(aiN<28&&Math.random()<.3))){const fa=Object.values(S.w).filter(w=>!w.own&&!w.inj&&!w.cw&&onMarket(w)).sort((a,b)=>val(b)-val(a));const pickFa=aiN<20?fa.sort((a,b)=>mkt(a)-mkt(b))[0]:fa[0];
   if(pickFa){const c=signCost(pickFa,'ai');if(S.money.ai>=c*(aiN<20?1:1.5)+(aiN<20?0:econCap())&&(aiN<20||payroll('ai')+mkt(pickFa,'ai')<=(typeof bgCap==='function'?bgCap('ai'):weekEst('ai'))*aiq('ai').fa)){S.money.ai-=c;pickFa.sal=mkt(pickFa,'ai');pickFa.own='ai';pickFa.con=RI(20,40);pickFa.mor=75;pickFa.deb=AW();const n=`✍️ ${S.rival} signed free agent ${pickFa.name}.`;news(n);notes.push(n)}}}
  try{dealResolveAll(notes)}catch(e){console.warn(e);DEAL_OUT=[]}
- S.week++;mystTick(notes);if(typeof cdTick==='function')cdTick(notes);
+ S.week++;
  if(S.week>SEASON){S.phase='over';S.brk=null;news(`🏁 Season ${seasonNo()} is over!`);S.awards=seasonAwards();S.offs=offseasonPlan()}
  /* v895: season one ends at the year's midpoint: its awards and verdict, then season two picks up the same year */
  else if(SEASON_MID&&S.week===SEASON_MID+1){marketTick(notes);bothSides(()=>scoutTick());aiScout(notes);S.phase='over';S.brk='mid';news(`🏁 Season ${seasonNo()} is over!`);S.awards=seasonAwards();S.offs=null}
@@ -2779,7 +2525,7 @@ function poster(sh,inner,o){o=o||{};const v=venueOf(sh);const cls=sh.ppv?'ppv':s
  return `<div class="card showcard ${cls}"><div class="wm">${esc(sh.ppv?sh.name:v[1].split(',')[0])}</div><div class="ptop"><div class="kicker"><i></i>${kick}</div><span class="livebug"><b>● Live</b><span>${day}</span></span></div><div class="showname" style="--n:${lw(esc(sh.name))}">${esc(sh.name)}</div>${lf}${inner||''}</div>`}
 function tile(on,icon,t,sub,em){return `<button class="tile" onclick="${on}">${icon}<b>${t}</b><span>${sub}</span><em>${em}</em></button>`}
 let ANIM=true;
-let tab='home',rf='mine',rs='ovr',df='all',ds='ovr',dv='pick',ED=null,PE=null,PS=null,CE=null,aiT=null;
+let tab='home',rf='mine',rs='ovr',df='all',ds='ovr',dv='pick',ED=null,PE=null,CE=null,aiT=null;
 const $=s=>document.querySelector(s);
 function openPicker(o){PK=Object.assign({q:'',g:'all',al:'all',sort:'ovr'},o);renderPicker()}
 function pkList(pool){let l=pool||PK.pool();if(PK.sort==='fit'){if(PK.g!=='all')l=l.filter(w=>w.g===PK.g);if(PK.al&&PK.al!=='all')l=l.filter(w=>w.al===PK.al);if(PK.q){const q=PK.q.toLowerCase();l=l.filter(w=>w.name.toLowerCase().includes(q))}const sc=new Map(l.map(w=>[w.id,pkFit(w)]));return l.sort((a,b)=>sc.get(b.id)-sc.get(a.id)||ovr(b)-ovr(a))}if(PK.g!=='all')l=l.filter(w=>w.g===PK.g);if(PK.al&&PK.al!=='all')l=l.filter(w=>w.al===PK.al);if(PK.sort==='feud'&&PK.feud){const fh=w=>(PK.feud(w)||{h:0}).h;return l.sort((a,b)=>fh(b)-fh(a)||ovr(b)-ovr(a))}if(PK.q){const q=PK.q.toLowerCase();l=l.filter(w=>w.name.toLowerCase().includes(q))}if(PK.sort==='champ')return l.sort((a,b)=>(isChamp(b.id)?1:0)-(isChamp(a.id)?1:0)||ovr(b)-ovr(a));if(PK.sort==='ask'&&typeof attnAskMap==='function'){const am=attnAskMap();return l.sort((a,b)=>(am.has(b.id)?1:0)-(am.has(a.id)?1:0)||ovr(b)-ovr(a))}return PK.sort==='chem'&&PK.chem?l.sort((a,b)=>PK.chem(b)-PK.chem(a)||(PK.feud?((PK.feud(b)||{h:0}).h-(PK.feud(a)||{h:0}).h):0)):PK.sort==='fat'?l.sort((a,b)=>a.fat-b.fat||ovr(b)-ovr(a)):PK.sort==='nophoto'?l.sort((a,b)=>hasPhoto(a)-hasPhoto(b)||b.pop-a.pop):l.sort(sorter(PK.sort))}
@@ -2840,7 +2586,7 @@ function sheetScrollFix(sh){if(!sh)return;let last=-1,raf=0;
 function closeModal(){const m=$('#modal');m.classList.add('hidden');m.innerHTML='';document.body.classList.remove('lock');pageUnlock();
  /* editors are finished once their sheet closes; leaving these set blocked live league updates and cloud loads */
  ED=PE=CE=PK=CF=QP=null;
- if(!PS&&!ME&&!LQ)setTimeout(afterIdle,60)}
+ setTimeout(afterIdle,60)}
 /* catch up on anything that arrived while a sheet was open */
 function afterIdle(){if(busy())return;
  if(MP_DEFER){const was=MP_DEFER.wasMine;MP_DEFER=null;if(S){if(typeof mpRedraw==='function')mpRedraw(null);else render();if(!was&&myTurn()){toast(`🔔 Your turn, ${S.gm}!`);if(S.phase!=='draft'&&mpUnseen()){mpMarkSeen();if(simOn()&&typeof lgReveal==='function')lgReveal();else showResults();return}}}}
@@ -2944,9 +2690,9 @@ function diffDD(){const keepIn=()=>{const g=$('#gmName'),r=$('#rvName');const gv
 function startGame(){const g=($('#gmName').value||'').trim()||'You';const r=($('#rvName').value||'').trim()||'The Rival Office';newGame(g,r,SDIFF,null,{as:SROS==='as'});if(BRSEL)S.brand={p:BRSEL};tab='home';render();loadRepoPhotos()}
 let CF=null;
 function openCreate(id){if(mpLocked())return;DDO=null;const w=id&&S.w[id];
- CF=w?{id,name:w.name,g:w.g,al:w.al,st:w.st,fgc:(w.fgc&&w.fgc!=='cas'?w.fgc:'')||trLean(w),mode:w.rookie?'rookie':'custom',tier:w.tier||'bluechip',dur:Math.round(durOf(w)),ring:Math.round(w.ring),mic:Math.round(w.mic),pop:Math.round(w.pop),tr:(w.tr||[]).slice(),auto:false,oc:!!w.oc,ocT:true}
-  :{id:null,name:'',g:'M',al:'f',st:'fl',fgc:'flip',mode:'rookie',tier:'bluechip',dur:60,ring:75,mic:65,pop:50,tr:[],auto:true,oc:true,ocT:false};renderCreate()}
-function cfSet(k,v){CF[k]=v;if(k==='mode'&&!CF.ocT)CF.oc=v==='rookie';renderCreate()}
+ CF=w?{id,name:w.name,g:w.g,al:w.al,st:w.st,fgc:(w.fgc&&w.fgc!=='cas'?w.fgc:'')||trLean(w),mode:w.rookie?'rookie':'custom',tier:w.tier||'bluechip',dur:Math.round(durOf(w)),ring:Math.round(w.ring),mic:Math.round(w.mic),pop:Math.round(w.pop),tr:(w.tr||[]).slice(),auto:false}
+  :{id:null,name:'',g:'M',al:'f',st:'fl',fgc:'flip',mode:'rookie',tier:'bluechip',dur:60,ring:75,mic:65,pop:50,tr:[],auto:true};renderCreate()}
+function cfSet(k,v){CF[k]=v;renderCreate()}
 /* v425: you pick the starting trait; slots 2 and 3 open with popularity like everyone else's */
 const CF_ST={beef:'pw',cas:'pw',tech:'te',blood:'br',flip:'fl',chaos:'sh'};
 function cfTrait(t){CF.auto=false;CF.tr=CF.tr[0]===t?[]:[t];if(!CF.tr.length)CF.auto=true;renderCreate()}
@@ -2961,7 +2707,6 @@ function renderCreate(){const c=CF;const nm=document.getElementById('cfName');if
  <label>Style</label>${seg('fgc',[['tech','Technical'],['blood','Violent'],['flip','Flippy'],['chaos','Chaotic'],['beef','Beefy']])}
  <div class="muted tiny" style="margin-top:6px">Clicks with: <b class="good">${['tech','blood','flip','chaos','beef'].filter(y=>grpPair(c.fgc,y)>=6).map(y=>FG_S[y]).join(', ')||'—'}</b> · Clashes with: <b class="bad">${['tech','blood','flip','chaos','beef'].filter(y=>grpPair(c.fgc,y)<0).map(y=>FG_S[y]).join(', ')||'—'}</b></div>
  <label>Experience</label>${seg('mode',[['rookie','🌱 Rookie'],['custom','⭐ Established']])}
- <button class="chip ${c.oc?'on':''}" style="margin-top:10px" onclick="CF.oc=!CF.oc;CF.ocT=true;renderCreate()">🎭 Original character</button><div class="muted tiny" style="margin-top:4px">For a made-up character rather than a real wrestler.</div>
  ${c.mode==='rookie'?`${dd('tier',{title:TIERS[c.tier].n,sub:`${TIERS[c.tier].d} · ${money(TIERS[c.tier].cost)} fee`,rerender:renderCreate,opts:Object.entries(TIERS).map(([k,t])=>({t:t.n,right:money(t.cost)+' fee',sub:`${t.d}.`,on:k===c.tier,pick:()=>cfSet('tier',k)}))})}<div class="muted tiny" style="margin-top:6px">Rookies start raw and grow with matches and training — anyone can become a top star. The fee is paid when you sign them.</div>`
   :`<div class="muted tiny" style="margin-top:6px">Set their stats yourself.</div>${cfSlider('ring','In-ring',30,99)}${cfSlider('mic','Mic',20,99)}${cfSlider('pop','Popularity',5,99)}${cfSlider('dur','Durability',10,99)}<div class="muted tiny">Durability: how well their body holds up. Higher means less stamina lost per match and fewer injuries.</div>`}
  <label>Starting trait <span class="muted" style="text-transform:none;letter-spacing:0">(more open at ${TR_TIERS.join(' and ')} popularity)</span></label>
@@ -2973,7 +2718,7 @@ function saveCreate(){const c=CF;c.name=($('#cfName').value||'').trim();if(!c.na
  if(isNew||w.rookie!==(c.mode==='rookie')||(c.mode==='rookie'&&w.tier!==c.tier)){
   c.st=CF_ST[c.fgc]||c.st;if(c.mode==='rookie'){const r=makeRookie(c.name,c.g,c.st,c.al,c.tier);r.tier=c.tier;r.fee=TIERS[c.tier].cost;if(w){r.id=w.id}w=r}
   else{w={id:w?w.id:'cw'+nextId(),name:c.name,g:c.g,st:c.st,al:c.al,own:null,fat:0,inj:0,mor:80,con:0,mom:0,w:0,l:0,last:0,rookie:false}}}
- c.st=CF_ST[c.fgc]||c.st;Object.assign(w,{name:c.name,g:c.g,st:c.st,al:c.al,cw:true,oc:!!c.oc,fgc:c.fgc});
+ c.st=CF_ST[c.fgc]||c.st;Object.assign(w,{name:c.name,g:c.g,st:c.st,al:c.al,cw:true,fgc:c.fgc});
  if(c.mode==='custom'){w.ring=c.ring;w.mic=c.mic;w.pop=c.pop;w.pop0=c.pop;delete w.pot;delete w.potM;w.fee=0;w.rookie=false;w.dur=c.dur}
  if(c.auto||!c.tr.length)delete w.trS;else w.trS=c.tr[0];w.tr=trDeal(w);
  S.w[w.id]=w;if(isNew)news(`🆕 ${w.name} entered the free-agent pool.`);save();CF=null;closeModal();
@@ -3306,39 +3051,17 @@ function sellCard(sh){const on=(S.sell&&S.sell.p)||[];const est={tix:tixRev('p',
  return `<div class="h small mt" style="font-size:15px">Sell out </div>${now.length?`<div class="row sb mt"><b class="tiny">💵 Quick cash</b><span class="muted tiny">In tonight's budget as soon as it's on</span></div><div class="sells">${now.map(btn).join('')}</div>`:''}${aft.length?`<div class="row sb mt"><b class="tiny">🌙 After the show</b><span class="muted tiny">Paid out of tonight's takings</span></div><div class="sells">${aft.map(btn).join('')}</div>`:''}${bl>1?`<div class="muted tiny" style="margin-top:6px">Fans have noticed a pattern: sell-outs cost ${Math.round((bl-1)*100)}% more fans right now.</div>`:''}`}
 function setSell(k){if(mpLocked()||(ON()&&(S.online.booked||{}).p))return;if(!S.sell)S.sell={};const l=S.sell.p=(S.sell.p||[]).slice();const i=l.indexOf(k);if(i>=0)l.splice(i,1);else l.push(k);save();render()}
 function setProd(id){if(mpLocked()||(ON()&&(S.online.booked||{}).p))return;const sh=curShow();if(id!=='std'&&prodRoom()<prodCost(id,sh)){if(typeof advTap!=='function')return toast("You can't afford that production tonight.");if(!advTap('prod:'+id,prodCost(id,sh)-prodRoom(),PROD[id].n))return}if(!S.prod)S.prod={};S.prod.p=id;save();render()}
-let LQ=null;
 let LIVE=false;
 function goLive(){if(LIVE||mpLocked())return;if(S.crisis)return openCrisis();if(tourPendingList().length)return openTourPick(tourPendingList()[0]);const c=S.card.p;if(!c.every(sl=>sl.k==='chal'||sl.opt||slotFull(sl)))return;const sh=curShow();{const pk=prodOf('p',sh);if(pk!=='std'&&(typeof bgLeft==='function'?bgLeft('p',null,{noProd:true}):S.money.p-stipCost(c))<prodCost(pk,sh)){S.prod.p='std';save();render();return toast('You can no longer afford that production — switched to Standard.')}
-  if(typeof bgLeft==='function'&&bgLeft('p',null,{})<0){const ex=(c||[]).filter(sl=>sl&&sl.k==='match'&&sl.d&&stipPrice(stipKey(sl.d),'p')>0&&!bgCommit(sl.d,'p'));if(ex.length)return toast(`Tonight's stipulations cost ${money(-bgLeft('p',null,{noRent:true}))} more than you have in the bank. Swap one out.`)}}if(conGate()||(typeof attnGate==='function'&&attnGate())||ccGate(c))return;const nM=c.filter(sl=>sl.k==='match'&&sl.d).length;const items=[];let j=0;
- c.forEach((sl,i)=>{if(!sl.d)return;
-  if(sl.k==='promo'){const p=sl.d;delete p.res;delete p.cut;p.played=false;if(S.w[p.a]&&!S.w[p.a].inj&&(!p.b||S.w[p.b]&&!S.w[p.b].inj))items.push({kind:'promo',i})}
-  /* v260: every match comes up in running order and rolls for a highlight reel (reel.js) when it's reached */
-  else if(sl.k==='match'){const m=sl.d;delete m.ev;delete m.nc;delete m._hrArc;delete m._hrFinal;j++;const main=j===nM;if(isSq(m))try{sqPrep(m,'p',S.card.p.filter(x=>x!==sl))}catch(e){console.warn(e)}if(ocPending(m)){if(!ocResolve(m,'p',false)){sl.d=null;return}items.push({kind:'oc',m,n:j,main})}items.push({kind:'seg',m,n:j,main})}});
- LIVE=true;if(!items.length)return finishLive();LQ={items,k:-1,show:sh.name,ppv:sh.ppv,crowd:typeof hrStart==='function'?hrStart('p',sh):50,hr:0,quiet:[]};liveNext()}
-function liveNext(){if(!LQ)return;PS=null;ME=null;OCL=null;if(window.msReset)msReset();
- /* v260: the segment that just played moves the crowd */
- {const pv=LQ.items[LQ.k];if(pv&&!pv.done&&(pv.kind==='promo'||pv.m)&&!LQ.items.slice(LQ.k+1).some(x=>x.m===pv.m&&pv.m)){pv.done=1;if(typeof hrAfter==='function')hrAfter(pv)}}
- LQ.k++;const it=LQ.items[LQ.k];/* v312: no wrap-up rundown at the end — the reveal shows how every segment went */
- if(!it){LQ=null;return finishLive()}
- if(it.kind==='promo'&&S.card.p[it.i].d&&S.card.p[it.i].d.cut)return liveNext();
- /* v260: highlight reels — only some segments play out live; the rest resolve quietly and go in the rundown */
- if(it.kind==='seg'||(it.kind==='promo'&&!it.hr)){const m=it.m,p=it.kind==='promo'?S.card.p[it.i].d:null;
-  const hr=typeof hrRoll==='function'?hrRoll(it.kind==='promo'?'promo':'match',p||m,it.main):(it.kind==='promo'||it.main);
-  if(p){if(hr&&window.PS_ON){it.hr=1}else{runAutoPromo(p,'p');it.done=1;hrAfter(it);LQ.quiet.push(it);return liveNext()}}
-  else{if(hr&&typeof msOn==='function'&&msOn(m)){it.kind='ms';it.hr=1;it.reel=hrScene(it,m,'match');it.g=it.reel?matchEvent(m,'p',true,0):msMoment(m,'p',true)}
-   else{const g=matchEvent(m,'p',LQ.ppv||it.main,0);
-if(g){it.kind='ev';it.g=g}else{it.done=1;hrAfter(it);LQ.quiet.push(it);return liveNext()}}}
-  LQ.quiet=[]}
- liveSeg(it)}
-function liveSeg(it){const last=LQ.k===LQ.items.length-1&&!LQ.quiet.length;
- if(it.kind==='oc'){OCL={m:it.m,n:it.n,main:it.main,show:LQ.show,last,out:null};renderOC();return}
- if(it.kind==='ms'&&typeof msStart==='function'){if(!msStart(it,LQ.show,last))liveNext();return}
- if(it.kind==='ev'){ME={q:[it],k:0,out:null,show:LQ.show,last};renderME()}
- else{const p=S.card.p[it.i].d;const ctx=promoCtx(p,'p');PS={i:it.i,p,ctx,st:newSt(),beat:0,scene:openScene(p,ctx),out:null,done:false,live:true,last};PS.reel=hrScene(it,p,'promo');renderPS()}}
-function finishLive(){if(!LIVE)return;LIVE=false;ME=null;PS=null;LQ=null;S.card.p.forEach(sl=>{if(sl.k==='promo'&&sl.d&&!sl.d.res)sl.d=null});if(ON())return mpLockCard();airShow();showResults(true);render()}
-/* Live show header: broadcast tag, segment label, gold title, the wrestlers involved */
+  if(typeof bgLeft==='function'&&bgLeft('p',null,{})<0){const ex=(c||[]).filter(sl=>sl&&sl.k==='match'&&sl.d&&stipPrice(stipKey(sl.d),'p')>0&&!bgCommit(sl.d,'p'));if(ex.length)return toast(`Tonight's stipulations cost ${money(-bgLeft('p',null,{noRent:true}))} more than you have in the bank. Swap one out.`)}}if(conGate()||(typeof attnGate==='function'&&attnGate())||ccGate(c))return;
+ c.forEach(sl=>{if(!sl.d||sl.k!=='match')return;const m=sl.d;delete m.ev;delete m.nc;delete m._hrFinal;if(isSq(m))try{sqPrep(m,'p',c.filter(x=>x!==sl))}catch(e){console.warn(e)}});
+ /* a story that pays off tonight asks for its ending first (arcs.js), and comes back here once it's picked */
+ if(typeof arcAskPicks==='function'&&arcAskPicks(c))return;
+ LIVE=true;c.forEach(sl=>{const p=sl.d;if(!p||sl.k!=='promo')return;delete p.res;p.played=false;if(S.w[p.a]&&!S.w[p.a].inj&&(!p.b||S.w[p.b]&&!S.w[p.b].inj))plainPromo(p,'p')});
+ finishLive()}
+function finishLive(){if(!LIVE)return;LIVE=false;S.card.p.forEach(sl=>{if(sl.k==='promo'&&sl.d&&!sl.d.res)sl.d=null});if(ON())return mpLockCard();airShow();showResults(true);render()}
 function liveHd(show,lab,title,sides,tag,vs){const ss=(sides||[]).map(sd=>sd.filter(Boolean)).filter(sd=>sd.length);
- return `<div class="lvhd"><div class="ptop"><span class="livebug"><b>${tag||'● Live'}</b>${show?`<span>${esc(show)}</span>`:''}</span><span class="lvl">${lab}</span></div><div class="lvt">${title}</div></div>${typeof hrBug==='function'?hrBug():''}${lvPlates(ss,vs)}`}
+ return `<div class="lvhd"><div class="ptop"><span class="livebug"><b>${tag||'● Live'}</b>${show?`<span>${esc(show)}</span>`:''}</span><span class="lvl">${lab}</span></div><div class="lvt">${title}</div></div>${lvPlates(ss,vs)}`}
 /* v225: face-off plates — each side once, under the banner: photos, name, one gold line (title, team or record), face/heel stripe */
 function lvSub(sd){const tl=sd.map(x=>titlesOf(x.id)[0]).find(Boolean);if(tl)return `${tl.n} Champion${sd.length>1?'s':''}`;
  if(sd.length>1){const t=S.teams.find(t=>t.m.length===sd.length&&sd.every(x=>t.m.includes(x.id)));return t?sd.map(x=>x.name.split(' ').slice(-1)[0]).join(' & '):`${sd.length}-person team`}
@@ -3348,30 +3071,6 @@ function lvPlates(ss,vs){if(!ss.length)return '';const n=ss.length,shown=ss.slic
   const two=n===2;return `<div class="lvfo ${two?'two':n===1?'one':n===3?'three':'many'}">${two?plate(shown[0])+`<span class="lvvs">${vs?'VS':'&amp;'}</span>`+plate(shown[1]):shown.map(plate).join('')}${more>0?`<div class="lvmore">+${more} more</div>`:''}</div>`}
  const plate=sd=>{const ph=sd.slice(0,3);return `<div class="lvp ${sd[0].al==='f'?'fc':'hl'}${sd.some(x=>titlesOf(x.id).length)?' ch':''}"><div class="lvph n${ph.length}">${ph.map(w=>`<span class="pic">${portrait(w)}</span>`).join('')}</div><b class="lvpn">${esc(sd.length>1?sideName(sd.map(x=>x.id)):sd[0].name)}</b><span class="lvps">${esc(lvSub(sd))}</span></div>`};
  const two=n===2;return `<div class="lvfo ${two?'two':n===1?'one':n===3?'three':'many'}">${two?plate(shown[0])+`<span class="lvvs">${vs?'VS':'&amp;'}</span>`+plate(shown[1]):shown.map(plate).join('')}${more>0?`<div class="lvmore">+${more} more</div>`:''}</div>`}
-function callBar(t,l){return `<div class="callq"><b>${t}</b><span>${l}</span></div>`}
-function renderME(){const it=ME.q[ME.k];const {m,g}=it;const r=g.r;
- if(!ME.out&&g.e.need==='X'&&r.X&&!g.gor)return openModal(liveHd(ME.show,`Match ${it.n}${it.main?' · Main event':''}`,esc(m.title&&S.titles[m.title]?S.titles[m.title].n+' title':MT[m.type].n),m.sides.map(sd=>sd.map(id=>S.w[id])),'🎧 Gorilla',true)+gorPitch(r.X,`during ${sideName(m.sides[m.winner])} vs ${m.sides.filter((x,i)=>i!==m.winner).map(sideName).join(' vs ')}`,'meGor'));
- const hd=`${liveHd(ME.show,`Match ${it.n}${it.main?' · Main event':''}`,esc(m.title&&S.titles[m.title]?S.titles[m.title].n+' title':MT[m.type].n),m.sides.map(sd=>sd.map(id=>S.w[id])),'',true)}<p class="scene">${esc(evFill(g.e.text,r))}</p>${g.sit?`<div class="note">${g.info}</div>`:''}${typeof rcNote==='function'?rcNote(g):''}`;
- if(ME.out){const o=ME.out;return openModal(hd+pickedStrip(ME.pick)+`<div class="outcome ${o.success?'ok':'no'}">${o.success?'✅':'❌'} ${esc(o.text)}</div>${o.dst!=null?`<div class="note">⭐ Your call: ${qStar(o.dst)} to this match${o.dst>0?' — and it still counts if the match was already headed for 5★':''}</div>`:''}${o.flip?`<div class="note">👑 New winner: ${esc(sideName(m.sides[m.winner]))}</div>`:''}${o.nc?'<div class="note">🚫 The match ends without a winner.</div>':''}${(o.extra||[]).map(x=>`<div class="note">${esc(x)}</div>`).join('')}<button class="btn" onclick="meNext()">${ME.last?'Finish the show':'Continue the show ▸'}</button>`)}
- const ch=evChoices(g.e,m,r);
- const ck=CALLS[callKind(g)];openModal(hd+callBar(`${ck.i} ${ck.n}`,ck.l)+ch.map((c,ci)=>`<button class="choice" onclick="meChoose(${ci})"><span class="key"><span>${'ABCD'[ci]}</span></span><div>${esc(evFill(c.t,r))}</div><div class="muted tiny">${c.al?`<span class="${c.al==='f'?'face':'heel'}">${c.al==='f'?'😇 Face move':'😈 Heel move'}</span> · `:c.heelA&&r.A.al==='f'?'<span class="heel">😈 Dirty — fans won\'t like it from a face</span> · ':''}${c.always?'✅ Guaranteed':STAT_ICON[c.s]+' · '+oddsWord(evChance(c,r))}${c.flip?' · changes the winner':''}${c.nc?' · no winner':''}<br>${callStakes(c,g,c.always?null:evChance(c,r))}${g.sit&&c.tip?` · ${esc(sitTip(c,r))}`:''}${typeof rcTag==='function'?rcTag(c,g):''}</div></button>`).join(''))}
-function meChoose(ci){if(!ME||ME.out)return;pickFlash(p=>{if(!ME||ME.out)return;ME.pick=p;const it=ME.q[ME.k];const ch=evChoices(it.g.e,it.m,it.g.r);const s0=it.m.ev?it.m.ev.stars||0:0;ME.out=it.g.sit?sitRoll(ch[ci],it.g.r,it.m):evRoll(ch[ci],it.g.r,it.m);ME.out.dst=(it.m.ev?it.m.ev.stars||0:0)-s0;renderME()})}
-/* v198: surprise run-ins and interruptions used to just happen, starting a rivalry on their own. Now the wrestler pitches it
- to you in gorilla first — the same moments, no more often. Allow it and the scene plays as before; turn it down and the
- segment goes on without them. Either way it barely moves their morale (they were improvising). */
-const GOR_MOR=2;
-function gorPitch(X,where,fn){const al=X.al==='h'?'heel':'face';return `<div class="gorp">${face(X)}<div><b class="${al}">${esc(X.name)}</b> <span class="muted tiny">· ${X.al==='h'?'😈 Heel':'😇 Face'} · POP ${Math.round(X.pop)}</span><p class="scene" style="margin:6px 0 0">"Boss, let me go out there ${esc(where)}. I've got an idea — I want to start something."</p></div></div>`
- +callBar('🎧 Your call in gorilla','Not on the card — this one is up to you')
- +`<button class="choice" onclick="${fn}(1)"><span class="key"><span>✓</span></span><div>Send them out there</div><div class="muted tiny">They crash the segment and could start a new rivalry · morale +${GOR_MOR}</div></button>`
- +`<button class="choice" onclick="${fn}(0)"><span class="key"><span>✕</span></span><div>Not tonight</div><div class="muted tiny">The segment goes on as booked · morale −${GOR_MOR} (they'll get over it)</div></button>`}
-function gorMor(X,yes,live){if(!X||!live)return;if(typeof mlog==='function')mlog(X,yes?GOR_MOR:-GOR_MOR,yes?'You let them crash a segment':'You turned down their idea in gorilla');else X.mor=clamp(X.mor+(yes?GOR_MOR:-GOR_MOR),0,100)}
-function meGor(yes){if(!ME||ME.out)return;const it=ME.q[ME.k];const g=it.g;const X=g.r.X;gorMor(X,yes,true);
- if(yes){g.gor=1;return renderME()}
- const ng=genEvent(it.m,'p',it.main||!!PPVS[S.week],true);if(ng&&ng.e.need!=='X'){it.g=ng;ng.gor=1;return renderME()}
- meNext()}
-function psGor(yes){if(!PS||PS.out)return;const X=PS.ctx.X;gorMor(X,yes,!!PS.live);PS.gor=1;
- if(!yes){PS.ctx.X=null;PS.scene=pickTwist(PS.p,PS.ctx)}renderPS()}
-function meNext(){if(!ME)return;if(LQ)return liveNext();ME.out=null;ME.k++;if(ME.k>=ME.q.length)finishLive();else renderME()}
 function slotTags(m,ppv){const t=[];{const cc=ccTag(m);if(cc)t.push(cc)}let hb=0;for(let i=0;i<m.sides.length;i++)for(let j=i+1;j<m.sides.length;j++)for(const a of m.sides[i])for(const b of m.sides[j])hb=Math.max(hb,heatOf(a,b));
  {const k=stipKey(m);if(k!=='std'){const f=stipFits(STIPS[k],m);if(f.spec.length)t.push(`<span class="tg spec">⭐ ${esc(STIPS[k].n)}: ${shortNames(f.spec)}'s specialty</span>`)}}
  if(hb>=1){const tr=heatTier(hb);t.push(`<span class="fdt t${tr+1}">Heat ${Math.round(hb)}${tr>=0?' · '+FTIER[tr][1].replace(/^[🔥 ]+/,''):''}</span>`)}
@@ -3415,8 +3114,8 @@ function openFeud(a,b){const A=S.w[a],B=S.w[b];if(!A||!B)return;const fi=feudInf
  /* v201: the two decisions come first, then the heat curve, then the latest of the story (the rest on tap) */
  const l=(S.fh&&S.fh[key(a,b)])||[];const [x,y,lw]=fhRec(l,a,b);const segs=new Set(l.filter(t=>t.seg).map(t=>t.w+t.seg)).size;
  const hs=l.filter(t=>t.h!=null);const peak=hs.reduce((m,t)=>t.h>(m?m.h:-1)?t:m,null);
- const curve=hs.length>1?`<div class="card mt"><div class="row sb"><div class="h small" style="margin:0">Heat over time</div>${peak?`<span class="muted tiny">peak ${peak.h} · W${peak.wk}</span>`:''}</div><div class="fcurve">${hs.slice(-24).map(t=>`<i style="height:${Math.max(6,Math.min(100,t.h))}%" class="${t.h>=35?'hot':''}" title="W${t.wk} · ${t.h}"></i>`).join('')}</div><div class="row sb muted tiny"><span>Y${hs[Math.max(0,hs.length-24)].s} W${hs[Math.max(0,hs.length-24)].wk}</span><span>S${hs[hs.length-1].s} W${hs[hs.length-1].wk}</span></div></div>`:'';
- const blow=`<div class="card fdec ${fi.h>=FEUD_PAY?'go':''}"><div class="h small">Blow it off</div><div class="muted tiny">${fi.h>=FEUD_PAY?`Book them on <b>${np?esc(np.n):'the next PPV'}</b>${np&&np.in?` (${np.in} wk${np.in>1?'s':''})`:''} — it ends for good: both get a morale boost and the winner gets the last word.`:`Build it to 35+ heat, then book them on a PPV to end it for good.`}</div>${on?'<div class="good tiny" style="margin-top:4px">✓ On tonight\'s card</div>':mine?`<button class="btn mt" onclick="closeModal();feudBook('match','${a}','${b}')">Book the match</button>`:''}</div>`;
+ const curve=hs.length>1?`<div class="card mt"><div class="row sb"><div class="h small" style="margin:0">Heat over time</div>${peak?`<span class="muted tiny">peak ${peak.h} · W${peak.wk}</span>`:''}</div><div class="fcurve">${hs.slice(-24).map(t=>`<i style="height:${Math.max(6,Math.min(100,t.h))}%" class="${t.h>=FEUD_PAY?'hot':''}" title="W${t.wk} · ${t.h}"></i>`).join('')}</div><div class="row sb muted tiny"><span>Y${hs[Math.max(0,hs.length-24)].s} W${hs[Math.max(0,hs.length-24)].wk}</span><span>S${hs[hs.length-1].s} W${hs[hs.length-1].wk}</span></div></div>`:'';
+ const blow=`<div class="card fdec ${fi.h>=FEUD_PAY?'go':''}"><div class="h small">Blow it off</div><div class="muted tiny">${fi.h>=FEUD_PAY?`Book them on <b>${np?esc(np.n):'the next PPV'}</b>${np&&np.in?` (${np.in} wk${np.in>1?'s':''})`:''} with a clean finish — it ends for good: both get a morale boost and the winner gets the last word.`:`Build it to ${FEUD_PAY} heat before you book them on a PPV. Any earlier and the match settles nothing and halves the heat.`}</div>${on?'<div class="good tiny" style="margin-top:4px">✓ On tonight\'s card</div>':mine?`<button class="btn mt" onclick="closeModal();feudBook('match','${a}','${b}')">Book the match</button>`:''}</div>`;
  const cut=mine?`<div class="card fdec"><div class="h small">✂️ Cut your losses</div><div class="muted tiny">Ends it now${c.st?' — fans mind less, it\'s gone stale':''}. Fans <b class="bad">−${fmtFans(c.fans)}</b> · morale <b class="bad">−${c.mor}</b> each · pop <b class="bad">−${c.pop}</b>${c.pr.length?` · cancels the ${c.pr[0].kind==='contract'?'contracted':'promised'} match`:''}</div><button class="btn sec danger mt" onclick="cutFeud('${a}','${b}')">Drop the feud</button></div>`:'';
  const last=l.slice(-4).reverse();
  openModal(`<div class="h mhd">${fi.t>=0?FTIER[fi.t][1]:'👀 Seeds planted'}</div><div class="row sb"><span class="frow">${face(A)}${face(B)}<span>${alSpan(A)} <span class="muted">vs</span> ${alSpan(B)}</span></span><span class="fh t${fi.t+1}">🔥 ${Math.round(fi.h)}</span></div><div class="bar heat"><i style="width:${fi.h}%"></i></div>
@@ -3479,44 +3178,6 @@ function shortNames(ws){const n=ws.map(w=>esc(w.name.split(' ').slice(-1)[0]));r
 function openPromo(i){openMatch(i)}
 /* v89: the same two wrestlers can't share two promos on one show */
 function promoPairBooked(a,b,except){return (S.card.p||[]).some((sl,i)=>i!==except&&sl.k==='promo'&&sl.d&&sl.d.b&&key(sl.d.a,sl.d.b)===key(a,b))}
-function renderPS(){const {scene,ctx}=PS;
- if(PS.done){const r=PS.p.res;return openModal(`${liveHd(PS.live&&LQ?LQ.show:'',PT[PS.p.type].n,'Segment complete',[[ctx.A],[ctx.ABS?null:ctx.B]],PS.live?'Final':'Preview')}${promoReact(r.stars)}${(()=>{const y=promoWhy(PS.p,ctx.A,ctx.B,r);return y?`<p class="muted center" style="margin:-4px 0 10px">${esc(y)}</p>`:''})()}${r.log.map((l,i)=>`<p class="log ${r.oks&&r.oks[i]===true?'ok':r.oks&&r.oks[i]===false?'no':''}">${r.oks&&r.oks[i]===true?'✅ ':r.oks&&r.oks[i]===false?'❌ ':''}${esc(l)}</p>`).join('')}
-  <div class="card"><div class="muted tiny">When the show wraps:</div><div>Popularity ${sgn(r.pop)}</div>${PS.p.b?`<div>Feud heat with ${esc(ctx.B.name)} ${sgn(r.heat)}</div>`:''}${r.x?`<div>🔥 New rivalry with ${esc(S.w[r.x].name)} ${sgn(r.hx)}</div>`:''}${r.chem?`<div>Team chemistry ${sgn(r.chem)}</div>`:''}${r.turn?'<div>🔄 Alignment turn when this airs!</div>':''}${r.rep?'<div class="bad">🔁 Same segment as last week — half heat.</div>':''}${r.boil?'<div class="good">💥 Boiling over — a bigger reaction and +50% heat.</div>':''}${r.boost&&!r.bf?`<div class="good">📺 ${r.streak?`Week ${r.streak+1} of a steady build`:'Back-and-forth'} — +${r.boost}% heat.</div>`:''}${PS.p.type==='contract'&&PS.p.b?(()=>{const np=nextPPVAfter(S.week);return np?`<div class="gold">📜 When this airs, ${esc(ctx.A.name)} vs ${esc(ctx.B.name)}${r.stip?' ('+STIPS[bestStip(ctx.A,ctx.B)].n+')':''} becomes official for ${esc(np.n)} and is pre-booked on that card.${(()=>{const x=typeof hypeSign==='function'&&hypeSign('p',ctx.A.id,ctx.B.id,signHeat(PS.p,r));return x&&x.add?` <b>🎟️ +${x.add} hype for ${esc(x.ppv)}.</b>`:''})()}</div>`:''})():''}${r.chal&&PS.p.b&&PS.p.type!=='contract'&&S.week<SEASON?(()=>{const np=nextPPVAfter(S.week);const both=np&&np.w>S.week+1;const cf=PS.p.chalFor||'next';return `<div class="gold">🎯 When this airs, ${esc(ctx.A.name)} vs ${esc(ctx.B.name)} is promised for <b>${cf==='ppv'&&np?esc(np.n):PPVS[S.week+1]?esc(PPVS[S.week+1])+' (next week)':'next week'}</b> — deliver it or fans will notice.</div>${both?`<div class="muted tiny" style="margin-top:8px">Set the match for:</div><div class="chips" style="margin-top:4px"><button class="chip ${cf==='next'?'on':''}" onclick="PS.p.chalFor='next';renderPS()">Next week</button><button class="chip ${cf==='ppv'?'on':''}" onclick="PS.p.chalFor='ppv';renderPS()">${esc(np.n)} · in ${np.w-S.week} wks</button></div>${cf==='ppv'?`<div class="muted tiny" style="margin-top:6px">Build it with promos and stablemate matches — save the match itself for the PPV.</div>`:''}`:''}`})():''}${r.bf?`<div class="good">↔️ Back-and-forth promo in the build to ${esc(r.bf)} — +${r.boost}% heat.</div>`:''}</div>
-  <button class="btn" onclick="${PS.live?'liveNext()':'lockPromo()'}">${PS.live?(PS.last?'Finish the show':'Continue the show ▸'):'Lock it in'}</button>`)}
- if(PS.beat===1&&!PS.out&&!PS.gor&&PS.scene.x&&ctx.X)return openModal(liveHd(PS.live&&LQ?LQ.show:'','Promo · Gorilla',esc(PT[PS.p.type].n),[[ctx.A],[ctx.ABS?null:ctx.B]],'🎧 Gorilla')+gorPitch(ctx.X,`during ${ctx.A.name}'s promo`,'psGor'));
- /* v228: a mic drop can be offered on the twist when every call so far has landed (retorts.js) */
- if((PS.beat===1||PS.beat==='r'&&scene.last)&&!PS.out&&!PS.done&&!scene._md&&typeof mdAdd==='function'){scene._md=1;mdAdd(PS)}
- const hd=`${liveHd(PS.live&&LQ?LQ.show:'',`Promo · ${scene.ex&&typeof exLabel==='function'?exLabel(scene):PS.beat==='r'?(scene.last?'The last word':'The response'):PS.beat?'The twist':'On air'}`,esc(PT[PS.p.type].n),[[ctx.A],[ctx.ABS?null:ctx.B],PS.beat&&ctx.X&&/\{X\}/.test(scene.text)?[ctx.X]:[],scene.hj&&ctx.H?[ctx.H]:[]],PS.live?'● Live':'Preview')}<p class="scene${scene.rt?' rtq':''}">${esc(fill(scene.text,ctx))}</p>`;
- if(PS.out)return openModal(hd+pickedStrip(PS.pick)+`<div class="outcome ${PS.out.success?'ok':'no'}">${PS.out.success?'✅':'❌'} ${esc(PS.out.text)}</div><button class="btn" onclick="psNext()">Continue</button>`);
- openModal(hd+(scene.ex&&typeof exCall==='function'?callBar(...exCall(scene,ctx)):callBar(scene.rt?'Fire back':scene.hj?'👥 The crowd has a mind of its own':'Your call',scene.rt?`What does ${esc(ctx.A.name)} say back?`:`What does ${esc(ctx.A.name)} do?`))+scene.ch.map((c,ci)=>`<button class="choice${c.drop?' mdrop':''}" onclick="psChoose(${ci})"><span class="key"><span>${'ABCD'[ci]}</span></span><div>${esc(fill(c.t,ctx))}</div><div class="muted tiny">${c.al?`<span class="${c.al==='f'?'face':'heel'}">${c.al==='f'?'😇 Face move':'😈 Heel move'}</span> · `:''}${c.always?'✅ Guaranteed':`${STAT_ICON[c.s]} · ${oddsWord(chance(c,ctx))} · ${swingWord(swingOf(chance(c,ctx)).w)}`}${c.tip?` · ${esc(fill(c.tip,ctx))}`:''}${c.turn?' · 🔄 turns them':''}${c.ch?' · 🎯 sets up a match':''}${c.stp?' · adds a stipulation':''}</div></button>`).join(''))}
-/* v132: the "picked" moment, on your own phone — the call you tap lights up for a beat
- (the others dim) before the outcome, and the outcome screen keeps a "You picked" strip on top */
-let PICK_EL=null,PICK_AT=0,PICKING=false;
-document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#modal .choice');if(b){PICK_EL=b;PICK_AT=Date.now()}},true);
-function pickFlash(fn){const b=PICK_EL;PICK_EL=null;const body=b&&b.closest('.sbody');if(PICKING)return;if(!body||Date.now()-PICK_AT>800||!document.body.contains(b))return fn(null);PICKING=true;
- body.classList.add('picking');body.querySelectorAll('.choice').forEach(x=>x.classList.add(x===b?'picked':'unpicked'));
- const p={k:((b.querySelector('.key')||{}).textContent||'').trim(),t:((b.querySelector('.key+div')||b).textContent||'').trim().slice(0,200)};
- const ms=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?350:800;setTimeout(()=>{PICKING=false;fn(p)},ms)}
-function pickedStrip(p){return p&&p.t?`<div class="ppick"><span class="tvp-k">${esc(p.k)}</span><span><small>You picked</small>${esc(p.t)}</span></div>`:''}
-function psChoose(ci){if(!PS||PS.out||PS.done)return;
- /* v243: "Go to the closer" skips ahead without a roll */
- if(PS.scene.ch[ci]&&PS.scene.ch[ci].close&&typeof exClose==='function'){if(exClose(PS))renderPS();return}
- pickFlash(p=>{if(!PS||PS.out||PS.done)return;PS.pick=p;PS.out=roll(PS.scene.ch[ci],PS.ctx,PS.st);renderPS()})}
-/* v228: two-person promos can get a response beat between the opening and the twist (retorts.js), and a mic drop ends the segment early */
-function psNext(){if(!PS||!PS.out)return;PS.out=null;
- if(PS.st.drop){finalizePromo(PS.p,PS.ctx,PS.st);PS.done=true}
- else if(PS.beat===0){const r=typeof rtScene==='function'?rtScene(PS.p,PS.ctx,PS.st):null;const lc=PS.st.lastC,lok=!!(PS.st.oks||[]).slice(-1)[0],gn=f=>typeof exGone==='function'&&exGone(lc,lok,PS.ctx,f);
-  /* v250: nobody answers a wrestler who walked off — the exchange ends, and a twist never needs someone who has left */
-  if(r){PS.beat='r';PS.scene=r}else if(PS.st.gone||gn('end')){finalizePromo(PS.p,PS.ctx,PS.st);PS.done=true}else{if(gn())PS.ctx.BGONE=1;PS.ctx.LASTOK=lok;PS.ctx.BDOWN=bDown(PS.p,PS.ctx,lc,lok);PS.beat=1;PS.scene=pickTwist(PS.p,PS.ctx)}}
- else if(PS.beat==='r'&&PS.st.ex&&typeof exGo==='function'){if(!exGo(PS)){finalizePromo(PS.p,PS.ctx,PS.st);PS.done=true}}
- else if(PS.beat==='r'&&PS.st.tw){PS.beat=1;PS.scene=PS.st.tw}
- else{finalizePromo(PS.p,PS.ctx,PS.st);PS.done=true}renderPS()}
-/* v143: the live promo screen reads the room instead of showing stars — the exact rating comes out in the post-show reveal.
-   Same 🥶 → 🔥🔥🔥 scale as crowd buzz in the match editor. */
-function promoReact(st){const t=st>=4.5?['🔥🔥🔥','The building is unglued']:st>=3.75?['🔥🔥','A huge reaction']:st>=3?['🔥','The crowd is into it']:st>=2.25?['😐','A polite reaction']:['🥶','It fell flat'];
- return `<div class="center pr-react"><div class="pr-e">${t[0]}</div><b>${t[1]}</b><div class="muted tiny">Stars come out after the show</div></div>`}
-function lockPromo(){S.card.p[PS.i].d=PS.p;PS=null;save();closeModal();render()}
-
 /* v208: the solo reveal, advanced by tapping. v657: the match card (matchcard.js) — each show's card is a poster in its own
  colours, played one show at a time (v651). Its banners turn over from the bottom (first segment) to the top (main event):
  the wrestlers, the winner, the stars filling in, then the crowds that segment moved with their fans and the show's running
@@ -3798,7 +3459,7 @@ function menuView(){
  return `${pageHead('Game menu','Settings','',{sub:'Your games, photos, saves, online play and the rulebook.'})}
  <button class="btn" onclick="openGames()">⇄ Switch games</button>
  <button class="card otool mt" onclick="openStudio()"><span class="oti">📷</span><span class="ott"><b>Photo Studio</b><span>${Object.values(S.w).filter(hasPhoto).length} of ${Object.keys(S.w).length} wrestlers have photos · import, checklist, photo packs</span></span><span class="otc">›</span></button>
- ${savesCard()}${typeof sfxCard==='function'?sfxCard():''}${typeof adCard==='function'?adCard():''}${mpOfficeCard()}
+ ${savesCard()}${typeof sfxCard==='function'?sfxCard():''}${mpOfficeCard()}
  ${typeof tutMenuCard==='function'?tutMenuCard():''}
  <details class="card"><summary class="h small">How it all works</summary>${howtoHtml()}</details>
  <button class="btn sec mt" onclick="go(MENU_BACK==='menu'?'home':MENU_BACK)">‹ Back to the game</button>`}
@@ -3976,11 +3637,11 @@ function mpLockCard(){if(simOn())return simLockCard();const o=S.online;const sh=
  const left=o.order.filter(k=>!o.booked[k]).map(nameOf);
  render();openModal(`<div class="h mhd">Card locked in ✓</div><p>Your ${esc(sh.ppv?sh.name:sh.mine)} card is saved. The week airs once ${left.length>1?'the rest of the league books':'<b>'+esc(left[0])+'</b> books'}${left.length>1?` (next up: <b>${esc(left[0])}</b>)`:''}.</p><p class="muted">${mpAvail()&&TKO.alertsOn&&TKO.alertsOn(LMP.code)?'':'Turn on alerts in ⚙️ Game to hear when it\'s your turn.'}</p><button class="btn" onclick="closeModal()">Got it</button>`)}
 
-/* change your mind after locking in: the card opens again (its live segments play again at the next Go live) until the
+/* change your mind after locking in: the card opens again  until the
    week airs. If the last GM locks in first, the week airs with the card as it was. */
 function simUnlock(){if(!ON()||!simOn()||S.phase!=='season'||LIVE)return;const o=S.online;if(!(o.booked||{}).p)return;
  if(!simWaiting().some(k=>k!=='p'))return toast('Everyone is locked in — the week is airing.');
- o.booked.p=false;S.card.p.forEach(sl=>{if(sl&&sl.k==='promo'&&sl.d){delete sl.d.res;delete sl.d.cut;sl.d.played=false}});
+ o.booked.p=false;S.card.p.forEach(sl=>{if(sl&&sl.k==='promo'&&sl.d){delete sl.d.res;sl.d.played=false}});
  mpPush('');closeModal();render();toast('🔓 Card unlocked. Make your changes, then Go live & lock in again.')}
 function simLockCard(){const o=S.online;const sh=curShow();o.booked=o.booked||{};o.booked.p=true;const left=simWaiting().map(nameOf);
  mpPush(`${S.gm} has locked in ${sh.ppv?'their '+sh.name+' card':sh.mine}.`);render();
@@ -4361,7 +4022,7 @@ function cloudPush(){clearTimeout(CL_T);CL_T=null;return syncQ(pushDirty)}
 function cloudSoon(){if(!cloudOn())return;clearTimeout(CL_T);CL_T=setTimeout(cloudPush,2500)}
 
 /* ---- bringing a cloud version onto this device ---- */
-function applyCloud(d,sid,why){if(!ON()&&(PS||ME||LQ||ED||PE||CE))return false;
+function applyCloud(d,sid,why){if(!ON()&&(ED||PE||CE))return false;
  const st=JSON.parse(d.state);const cur=soloState();if(cur&&cur.w)localBackup(why||'Replaced by cloud save',cur,sid);
  try{localStorage.setItem(KEY,d.state)}catch(e){console.warn(e);return false}
  LS.set('tksim_meta',JSON.stringify({at:d.at||Date.now(),sid}));
@@ -4466,7 +4127,7 @@ async function cloudResolve(which){const P=CL_PEND;closeModal();if(!P){CL_PEND=n
 function mpGone(){try{return JSON.parse(LS.get('tksim_gone')||'[]')}catch(e){return []}}
 function mergeLeagues(json){let l=[];try{l=JSON.parse(json||'[]')}catch(e){}if(!l.length)return;const mine=mpGames(),gone=mpGone();l.forEach(g=>{if(g&&g.code&&!gone.includes(g.code)&&!mine.some(x=>x.code===g.code))mine.push(g)});LS.set('tksim_games',JSON.stringify(mine.slice(0,12)))}
 /* something on screen that a save swap would pull out from under the player */
-function busy(){return !!(PS||ME||LQ||ED||PE||CE||PK||CF||QP)||!$('#modal').classList.contains('hidden')}
+function busy(){return !!(ED||PE||CE||PK||CF||QP)||!$('#modal').classList.contains('hidden')}
 
 /* ---- turning it on / linking another device ---- */
 async function cloudEnable(){if(!mpAvail())return mpNeedSetup();const id=newCode(12);cloudSet({id,v:2,lrev:0});LS.del('tksim_lgsent');CL_STATUS='syncing';render();
@@ -4611,7 +4272,7 @@ if(typeof document!=='undefined'&&document.getElementById('app')){
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(shown)return;shown=true;
    const d=document.createElement('div');d.id='upd';d.innerHTML='New version ready <button class="mini" onclick="updNow()">Update</button>';document.body.appendChild(d)})}
  if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const c=e.data&&e.data.tksim==='open'&&e.data.code;if(c&&(!LMP||LMP.code!==c))mpOpen(c)});
- $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!PS&&!ME)closeModal()});
+ $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
  /* a fast double tap shouldn't also hit whatever button appears under the finger on the next screen */
  $('#modal').addEventListener('click',e=>{if(Date.now()-MODAL_AT<260&&e.target.closest&&e.target.closest('button,a,.choice')){e.stopPropagation();e.preventDefault()}},true);
  document.addEventListener('paste',async e=>{if(!QP||!S)return;const f=[...(e.clipboardData&&e.clipboardData.items||[])].find(x=>x.type.startsWith('image/'));if(!f)return;e.preventDefault();const id=QP.ids[QP.i];try{if(await setPhotoFrom(id,{blob:f.getAsFile()})){toast(`📸 Photo added for ${S.w[id].name}.`);quickOk()}}catch(err){toast("That picture couldn't be opened.")}});
@@ -4703,16 +4364,6 @@ function hyTidy(root){if(!skinOn()||!root)return;root.querySelectorAll('.small,.
 <script src="morale.js"></script>
 <script src="friends.js"></script>
 <script src="prove.js"></script>
-<script src="wrestlervoice.js"></script>
-<script src="retorts.js"></script>
-<script src="exchange.js"></script>
-<script src="promoshow.js"></script>
-<script src="crowd.js"></script>
-<script src="matchshow.js"></script>
-<script src="reelcontent.js"></script>
-<script src="reel.js"></script>
-<script src="afterdark.js"></script>
-<script src="faceoff.js"></script>
 <script src="backstage.js"></script>
 <script src="frontoffice.js"></script>
 <script src="titlepic.js"></script>

@@ -272,14 +272,12 @@ function weekGoalsCard(){if(S.phase!=='season')return '';if(!S.goal||!S.goal.p||
  Matches use their projected range, promos a guess from mic skill, the show the same weighting the ratings use. */
 function cardProj(){const sh=curShow();const c=(S.card&&S.card.p)||[];const ctx={ppv:sh.ppv,allin:sh.ppv&&SUPER(S.week),preview:true};
  const P={sh,booked:0,me:null,women:0,title:0,tag:0,stip:0,pr:null,nm:0,loMid:5,loLo:5,loHi:5,rk:0,newch:false,tagdef:false,deb:false,show:null,fs:[]};
- const ch=S.chant&&S.chant.p&&S.chant.p.w===AW()?S.chant.p.id:null;let chUsed=false;const stUsed=new Set();
+ const ch=S.chant&&S.chant.p&&S.chant.p.w===AW()?S.chant.p.id:null;let chUsed=false;
  const meSlot=c.map((sl,i)=>sl.k==='match'?i:-1).filter(i=>i>=0).pop();
  const mids=[],half=[];
  c.forEach((sl,si)=>{if(!sl.d||fixedK(sl))return;
   if(sl.k==='match'){const m=sl.d;if(!validMatch(m))return;const ids=m.sides.flat();const ws=ids.map(id=>S.w[id]);if(ws.some(w=>w.inj))return;
    const r=rateMatch(m,ctx);const dws=typeof debutWsOf==='function'?debutWsOf(m).filter(Boolean):ws;let bump=Math.min(1,dws.filter(w=>w.deb).reduce((a,w)=>a+debutStars(w,sh.ppv),0));if(ch&&!chUsed&&ids.includes(ch)){bump+=CHANT_ST;chUsed=true}
-   /* v350: a chair stashed under the ring comes out in that wrestler's next match (+¼★ live, see stashHit) — count it here too */
-   {const sid=ids.find(id=>S.stash&&S.stash[id]!=null&&S.stash[id]<AW()&&AW()-S.stash[id]<=10&&!stUsed.has(id));if(sid){bump+=.25;stUsed.add(sid)}}
    const mid=clamp((r.lo+r.hi)/2+bump,.25,5),hi=clamp(r.hi+bump,.25,5),lo=clamp(r.lo+bump,.25,5);P.booked++;if(typeof fbSeg==='function')P.fs.push(fbSeg(m,mid,si===meSlot));P.nm++;mids.push(mid);half.push((hi-lo)/2);
    if(ws.some(w=>w.g==='F'))P.women++;if(m.title)P.title++;if(m.type==='tag'||m.type==='trios'||m.type==='tag8'||m.sides[0].length>1)P.tag++;if(stipKey(m)!=='std')P.stip++;
    P.loMid=Math.min(P.loMid,mid);P.loLo=Math.min(P.loLo,lo);P.loHi=Math.min(P.loHi,hi);if(si===meSlot)P.me={mid,hi,lo};
@@ -349,8 +347,8 @@ function rivalAd(){if(!ON()||!S.card||!S.card.ai||curShow().ppv)return null;/* b
 /* your main event against the advertised one, from both ranges */
 function rivalCmp(me,a){return !me?['n','Book your main event to compare']:me.lo>=a.hi?['ok','Yours looks stronger']:me.hi<=a.lo?['w','Theirs looks stronger']:(me.lo+me.hi)/2>=(a.lo+a.hi)/2?['ok','Close, yours has the edge']:['w','Close, theirs has the edge']}
 function rivalAdHtml(mode){const a=rivalAd();if(!a)return '';const nm=esc(curShow().theirs||'show');
- if(mode==='line')return `<div class="rivalad"><div class="lft">Rival ad · ${nm}</div><div class="lfc">${esc(vsLine(a.m))}</div><div class="lfs">${esc(a.m.title&&S.titles[a.m.title]?S.titles[a.m.title].n+' title':MT[a.m.type].n)} · beat it for +3K fans</div></div>`;
- return `<div class="card dial"><div class="dk">Across the dial<b>${nm}</b></div><div class="dm"><div class="dv">${esc(vsLine(a.m))}</div><div class="tiny muted" style="margin-top:3px">${esc(a.m.title&&S.titles[a.m.title]?S.titles[a.m.title].n+' title':MT[a.m.type].n)} · beat it for +3K fans</div></div></div>`}
+ if(mode==='line')return `<div class="rivalad"><div class="lft">Rival ad · ${nm}</div><div class="lfc">${esc(vsLine(a.m))}</div><div class="lfs">${esc(a.m.title&&S.titles[a.m.title]?S.titles[a.m.title].n+' title':MT[a.m.type].n)}</div></div>`;
+ return `<div class="card dial"><div class="dk">Across the dial<b>${nm}</b></div><div class="dm"><div class="dv">${esc(vsLine(a.m))}</div><div class="tiny muted" style="margin-top:3px">${esc(a.m.title&&S.titles[a.m.title]?S.titles[a.m.title].n+' title':MT[a.m.type].n)}</div></div></div>`}
 
 /* ===================== SUGGEST A CARD ===================== */
 /* the GM's assistant books the empty slots — keeps everything you've already booked, promised or entered in a tournament */
@@ -607,7 +605,7 @@ function conGate(){const a=AW();if(!S.conAck||S.conAck.wk!==a)S.conAck={wk:a,ids
  openModal(`<div class="h mhd">Last show on their contract</div><p class="muted" style="margin-top:0">When tonight's show ends, ${l.length>1?'these wrestlers become free agents':'this wrestler becomes a free agent'} unless you re-sign them first.</p>${l.map(w=>{const blk=w.neg&&w.neg.no>a;return `<div class="card warn"><div class="row sb"><span><b>${esc(w.name)}</b> · POP ${Math.round(w.pop)}${isChamp(w.id)?' · 🏆 holds a title':''}<br><span class="muted tiny">${blk?'Walked away from talks — only a re-sign at their price works now':'Wants about '+moSal(askSal(w))}</span></span>${blk?`<button class="mini" onclick="conGateSign('${w.id}')">Re-sign ${money(resignCost(w))}</button>`:`<button class="mini" onclick="closeModal();dealNegotiate('${w.id}')">Negotiate</button>`}</div></div>`}).join('')}
  <button class="btn sec" onclick="S.conAck.ids.push(${l.map(w=>`'${w.id}'`).join(',')});save();closeModal();goLive()">Let ${l.length>1?'them':esc(l[0].name.split(' ')[0])} go · go live</button><button class="btn ghost" onclick="closeModal()">Back</button>`);return true}
 function conGateSign(id){resign(id);if(S.w[id]&&S.w[id].own==='p'&&S.w[id].con>1)goLive()}
-function briefItems(){const mine=ownList('p');const sec=cdBrief().concat(typeof ocBrief==='function'?ocBrief():[]).concat(typeof pitchBrief==='function'?pitchBrief():[]).concat(typeof dealBrief==='function'?dealBrief():[]);const nm=w=>`<a href="#" onclick="closeModal();showW('${w.id}');return false">${esc(w.name)}</a>`;
+function briefItems(){const mine=ownList('p');const sec=(typeof ocBrief==='function'?ocBrief():[]).concat(typeof pitchBrief==='function'?pitchBrief():[]).concat(typeof dealBrief==='function'?dealBrief():[]);const nm=w=>`<a href="#" onclick="closeModal();showW('${w.id}');return false">${esc(w.name)}</a>`;
  /* contracts — v138: always the first section, a longer runway, and a clear countdown on every name */
  const exp=conWatch();
  if(exp.length){const last=exp.filter(w=>w.con<=1).length;sec.unshift({rep:1,i:'✍️',t:last?`Contracts running out · ${last} on their last show`:'Contracts running out',u:exp.some(w=>w.con<=CON_URGENT),con:1,rows:exp.map(w=>{const blk=w.neg&&w.neg.no>AW();
@@ -621,9 +619,9 @@ function briefItems(){const mine=ownList('p');const sec=cdBrief().concat(typeof 
  if(bf.length)sec.push({rep:1,i:'☢️',t:'Backstage drama',u:bf.some(x=>x[2]>=BEEF_MIN),rows:bf.slice(0,4).map(([A,B,v])=>`<div class="brow">${nm(A)} & ${nm(B)} · real heat <b class="${v>=BEEF_MIN?'bad':''}">${v}</b><br><span class="muted tiny">${v>=BEEF_MIN?'Putting them in a ring together could turn ugly':'Simmering — keep them apart and it will cool off'}</span></div>`)});
  /* feuds going stale */
  const fs=[];for(const k in S.heat){const f=S.fs&&S.fs[k];const [a,b]=k.split('|');const A=S.w[a],B=S.w[b];if(!f||f.paid||!A||!B||(A.own!=='p'&&B.own!=='p')||S.heat[k]<FEUD_BREW)continue;const age=AW()-f.start;if(f.stale||age>=5)fs.push({A,B,h:S.heat[k],left:8-age,stale:f.stale})}
- if(fs.length){const np=nextPPV();sec.push({rep:1,i:'🥱',t:'Feuds that need a payoff',u:fs.some(x=>x.stale),rows:fs.sort((a,b)=>a.left-b.left).slice(0,5).map(x=>`<div class="brow">${nm(x.A)} vs ${nm(x.B)} · heat <b>${Math.round(x.h)}</b><br><span class="muted tiny">${x.stale?'Already stale and cooling fast':`Goes stale in ${Math.max(1,x.left)} week${x.left===1?'':'s'}`}${x.stale?' — blow it off on TV, freshen it with a gimmick match'+(np&&x.h>=FEUD_PAY?`, or end it at ${esc(np.n)}${np.in?` (${np.in} wk${np.in===1?'':'s'})`:' (this week)'}`:''):np?(x.h>=FEUD_PAY?` — blow it off at ${esc(np.n)}${np.in?` (${np.in} wk${np.in===1?'':'s'})`:' (this week)'}`:` — build it past 35 to end it at ${esc(np.n)}, or keep it fresh with a gimmick match`):''}</span></div>`)})}
+ if(fs.length){const np=nextPPV();sec.push({rep:1,i:'🥱',t:'Feuds that need a payoff',u:fs.some(x=>x.stale),rows:fs.sort((a,b)=>a.left-b.left).slice(0,5).map(x=>`<div class="brow">${nm(x.A)} vs ${nm(x.B)} · heat <b>${Math.round(x.h)}</b><br><span class="muted tiny">${x.stale?'Already stale and cooling fast':`Goes stale in ${Math.max(1,x.left)} week${x.left===1?'':'s'}`}${x.stale?' — blow it off on TV, freshen it with a gimmick match'+(np&&x.h>=FEUD_PAY?`, or end it at ${esc(np.n)}${np.in?` (${np.in} wk${np.in===1?'':'s'})`:' (this week)'}`:''):np?(x.h>=FEUD_PAY?` — blow it off at ${esc(np.n)}${np.in?` (${np.in} wk${np.in===1?'':'s'})`:' (this week)'}`:` — build it to ${FEUD_PAY} to end it at ${esc(np.n)}, or keep it fresh with a gimmick match`):''}</span></div>`)})}
  /* calendar */
- const cal=[];{const l=cdLeft();if(l!=null&&S.w[S.cdown.a])cal.push(`⏳ The countdown from ${esc(S.w[S.cdown.a].name)}'s promo hits zero ${l?`in <b>${l} week${l>1?'s':''}</b>`:'<b>after this show</b>'}`)}const np=nextPPV();if(np)cal.push(`📅 <b>${esc(np.n)}</b> ${np.in?`in ${np.in} week${np.in===1?'':'s'}`:'is <b>this week</b>'}`);
+ const cal=[];const np=nextPPV();if(np)cal.push(`📅 <b>${esc(np.n)}</b> ${np.in?`in ${np.in} week${np.in===1?'':'s'}`:'is <b>this week</b>'}`);
  for(const k in TOURS){const D=TOURS[k];const first=tourFirst(D);const d=first-S.week;if(d>=0&&d<=3)cal.push(`${D.i} <b>${esc(D.n)}</b> ${d?`starts in ${d} week${d===1?'':'s'} — pick your field`:'starts <b>this week</b>'}`);else if(S.week>first&&S.week<=D.final)cal.push(`${D.i} <b>${esc(D.n)}</b> is under way${S.week===D.final?' — the final is this week':''}`)}
  const vac=Object.values(S.titles).filter(t=>!t.holders.length&&t.br==='p');if(vac.length)cal.push(`👑 Yours to crown: ${vac.map(t=>esc(t.n)).join(', ')}`);
  mine.filter(w=>w.inj).sort((a,b)=>a.inj-b.inj).slice(0,5).forEach(w=>cal.push(`🚑 ${nm(w)} ${w.rein?'is retraining':w.susp?'is suspended':'is injured'} — back in ${w.inj} week${w.inj===1?'':'s'}`));
@@ -663,35 +661,3 @@ function calMigrate(st){if(!st||!st.w||st.cal2)return;st.cal2=1;if(st.awb==null)
  if(st.mand)for(const b in st.mand){const m=st.mand[b];if(m&&typeof m.due==='number')m.due=calMapWeek(m.due)}
  if(st.aiShot)mv(st.aiShot);
  const S0=S;S=st;try{news(`📅 New calendar: the year now runs ${PPVS[4]} → ${PPVS[SEASON]} with a PPV every 4 weeks. All In is the midyear supershow, and the season (awards and offseason) wraps after ${PPVS[SEASON]}. ${st.phase==='season'?`You're now in week ${nw} of ${SEASON}${(()=>{const n=nextPPV();return n?` — next up: ${n.n}${n.in?` in ${n.in} week${n.in>1?'s':''}`:' (this week)'}`:''})()}.`:''}`)}finally{S=S0}}
-
-/* ===================== THE COUNTDOWN (v138) =====================
- The "countdown clock" promo twist now goes somewhere. A clock appears on the big screen during one of your solo
- promos and counts down for CD_WKS weeks (it shows in the This week panel). When it hits zero, a real free agent from the other
- side of the face/heel line debuts and goes after the wrestler who had the mic — instant heat — and you get first
- dibs on signing them that week at a discount. The more the promo hyped the clock, the bigger the debut.
- If you or the rival sign them before the clock runs out, the debut happens anyway — for whoever signed them. */
-const CD_WKS=3,CD_GAP=10;
-function cdCand(A){if(!A||!S||S.cdown||(S.cdLast&&AW()-S.cdLast<CD_GAP))return null;const mx=S.myst&&S.myst.x;
- const l=Object.values(S.w).filter(w=>!w.own&&!w.cw&&!w.rookie&&!w.inj&&w.id!==mx&&w.al!==A.al&&w.pop>=55&&!(typeof onMarket==='function'&&!onMarket(w))).sort((a,b)=>b.pop-a.pop).slice(0,8);return l.length?pick(l):null}
-function cdStart(x,a,h,notes){if(S.cdown||!S.w[x]||!S.w[a])return;S.cdown={x,a,h:Math.max(0,Math.min(3,h||0)),at:AW(),due:AW()+CD_WKS};if(S.fa)S.fa[x]=Math.max(S.fa[x]||0,AW()+CD_WKS+1);
- const n=`⏳ A countdown clock appeared during ${S.w[a].name}'s promo — it hits zero in ${CD_WKS} weeks. Who is it for?`;news(n);notes.push(n)}
-function cdLeft(){const c=S.cdown;return c&&!c.done?Math.max(0,c.due-AW()):null}
-function cdTick(notes){const c=S.cdown;if(!c)return;
- if(c.done){if(AW()>c.done+1){S.cdown=null}return}
- if(AW()<c.due)return;const X=S.w[c.x],A=S.w[c.a];S.cdLast=AW();
- if(!X||X.inj){S.cdown=null;const n=`⏳ The countdown hit zero… and nothing happened. Fans are furious they were left hanging.`;news(n);notes.push(n);if(A&&A.own==='p')A.pop=clamp(A.pop-1,1,100);return}
- const hype=c.h;const heat=14+hype*4;
- if(A&&A.own)bumpHeat(X.id,A.id,heat,notes,'the countdown debut');
- X.pop=clamp(X.pop+1+hype,1,100);
- if(X.own==='p'){X.deb=AW();X.mor=clamp(X.mor+8,0,100);S.cdown=null;const n=`⏳ The countdown hit zero — and it was for your own signing! ${X.name} debuts${A?` and goes right after ${A.name}`:''}. The crowd erupts.`;news(n);notes.push(n);return}
- if(X.own){S.cdown=null;const n=`⏳ The countdown hit zero — ${X.name} debuts for ${nameOf(X.own)}${A?` and lays out ${A.name}`:''}! The rival got there first.`;news(n);notes.push(n);return}
- const cost=Math.max(5,Math.round(signCost(X)*(.8-hype*.08)));c.done=AW();c.cost=cost;if(S.fa)S.fa[X.id]=Math.max(S.fa[X.id]||0,AW()+1);
- const n=`⏳ The countdown hit zero: ${X.name} debuts${A?` and confronts ${A.name}`:''}! They're a free agent — you have first dibs this week (${money(cost)}).`;news(n);notes.push(n)}
-function cdOfferLive(){const c=S.cdown;if(!c||!c.done||AW()>c.done+1)return null;const X=S.w[c.x];if(!X||X.own){S.cdown=null;return null}return c}
-function cdSign(){if(typeof mpLocked==='function'&&mpLocked())return;const c=cdOfferLive();if(!c)return closeModal();const w=S.w[c.x];
- if(ownList('p').length>=30)return toast('Your roster is full (30).');if(S.money.p<c.cost)return toast('Not enough money.');
- S.money.p-=c.cost;w.sal=mkt(w);w.own='p';w.con=conTerm(w,'p',0);w.mor=88;w.fee=0;w.deb=AW();if(S.fa)delete S.fa[w.id];S.cdown=null;
- news(`✍️ ${S.gm} signed ${w.name} after their countdown debut.`);save();closeModal();render();toast(`${w.name} signed!`)}
-function cdPass(){S.cdown=null;save();render();if(typeof openBrief==='function')openBrief()}
-function cdBrief(){const c=cdOfferLive();if(!c)return [];const w=S.w[c.x],A=S.w[c.a];
- return [{i:'⏳',t:'The countdown debut',tag:'This week only',rows:[`<div class="brow"><span><b>${esc(w.name)}</b> · POP ${Math.round(w.pop)} · ${w.al==='f'?'face':'heel'}<br><span class="muted tiny">Debuted ${A?`going after ${esc(A.name)} (a ready-made feud) `:''}· usually ${money(signCost(w))} to sign — yours for ${money(c.cost)}, with debut buzz</span></span><div class="row" style="margin-top:6px"><button class="mini" onclick="cdSign()">Sign ${money(c.cost)}</button><button class="mini" onclick="cdPass()">Pass</button></div></div>`]}]}

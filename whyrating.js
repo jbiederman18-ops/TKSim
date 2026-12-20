@@ -76,11 +76,11 @@ function rwMatch(m,ctx,o){const W={};const all=o.all,sides=o.sides,multi=o.multi
   if(o.heat>=50)t+=' · hot feud (50+) sells it';else if(fit.length)t+=' · 50+ heat would sell it more';
   W.Stipulation=t}
  {const k=finOf(m),f=o.finB,hot=o.heat>=30,blow=ctx.ppv&&o.heat>=FEUD_PAY;const L=FINS[k].n;let t='';
-  if(k==='clean')t=blow?'clean PPV payoff to a hot feud (35+)':'';
+  if(k==='clean')t=blow?'clean PPV payoff to a hot feud ('+FEUD_PAY+'+)':'';
   else if(k==='upset'){const u=(m.sides[m.winner]||[]).map(id=>S.w[id]).find(w=>hasT(w,'under'));t=f>0?`Underdog ${nm(u)} stole it`:'upset without an Underdog: a fluke'}
   else t=blow?'hot PPV feud wanted a clean finish':hot?'cheap finish, softened by a hot feud (30+)':'cheap finish, no feud behind it';
   if(t)W[L]=t}
- {const l=[];if(ctx.allin)l.push('All In, the biggest night of the year');else if(ctx.ppv)l.push('a PPV crowd');if(ctx.special)l.push('a TV special');if(m.tour)l.push('a tournament match');if(m.xo)l.push('a crossover match');if(isSp(m))l.push(`the ${spName(m)}`);
+ {const l=[];if(ctx.allin)l.push(typeof WM_WEEK!=='undefined'&&S.week===WM_WEEK?'WrestleMania, the grandest stage of the year':'All In, the biggest night of the year');else if(ctx.ppv)l.push('a PPV crowd');if(ctx.special)l.push('a TV special');if(m.tour)l.push('a tournament match');if(m.xo)l.push('a crossover match');if(isSp(m))l.push(`the ${spName(m)}`);
   if(l.length)W['The occasion']=l.join(' · ')}
  if(o.riB){const r=riOn(m);W['Run-in']=!r?'':o.riB>=1?`${nm(r.X)} on ${nm(r.T)} paid off their feud (30+)`:o.riB<0?'cheap with DQs on':'fits a no-DQ match'}
  /* Condition */
@@ -96,9 +96,7 @@ function rwMatch(m,ctx,o){const W={};const all=o.all,sides=o.sides,multi=o.multi
 
 function rwPromo(p,ctx,st,mic,who){const W={};const A=ctx.A,B=ctx.B;
  W._ring=`Mic: ${who.map(w=>`${nm(w)} ${Math.round(w.mic)}${hasT(w,'mouth')?` (+8 ${TRAITS.mouth?TRAITS.mouth.n:'trait'})`:''}`).join(', ')}${B&&p.type!=='battle'&&who.length>1?` · ${nm(A)} leads`:''}`;
- const oks=st.oks||[],ok=oks.filter(Boolean).length;if(oks.length)W['Their calls']=`${ok} of ${oks.length} calls landed`;
  if(B&&A){const h=heatOf(A.id,B.id);if(h>0)W['Feud heat']=`${nm(A)} vs ${nm(B)}: ${tierWord(h)} (heat ${Math.round(h)})`}
- if(st.heat>0)W['Heat they stirred up']='got the crowd heated';
  const cz=(w,g)=>{const c=typeof moodCause==='function'&&moodCause(w,g);return c?`: ${c}`:''};
  const l=who.filter(w=>(w.mor==null?60:w.mor)<MOR_SLUMP).map(w=>`${nm(w)} unhappy (morale ${Math.round(w.mor)}${cz(w,-1)})`).concat(who.filter(w=>(w.mor==null?60:w.mor)>MOR_FIRE).map(w=>`${nm(w)} fired up (morale ${Math.round(w.mor)}${cz(w,1)})`));
  if(typeof moodLine==='function')W._mw=moodLine(who);
@@ -107,9 +105,9 @@ function rwPromo(p,ctx,st,mic,who){const W={};const A=ctx.A,B=ctx.B;
  if(l.length)W['Morale & locker room']=l.join(' · ');
  return W}
 
-/* lines added after the rating (live calls, chants, arcs…) that don't carry their own reason */
-const WHY_X={'In-match moments':'your live calls','Crowd chant':'booked who the crowd chanted for',
- 'Fresh return':'back after time away','Debut pop':'a debut',
+/* lines added after the rating (in-match moments, chants, arcs…) that don't carry their own reason */
+const WHY_X={'In-match moments':'how it went on the night','Crowd chant':'booked who the crowd chanted for',
+ 'Debut pop':'a debut',
  'Money in the Bank cash-in':'briefcase cash-in','Arc building':'a step in one of your arcs',
  'Arc payoff':'an arc paid off','Story payoff':'an arc paid off','Creative control':'creative control: fought the finish'};
 function arcWhy(ASG){try{if(typeof aTitleOf!=='function'||!ASG)return '';const a=ASG.pay&&ASG.pay[0];if(a)return `pays off ${aTitleOf(a)}`;
