@@ -1,5 +1,6 @@
 // Push notifications for Tony Khan Simulator online leagues:
-// the GM whose turn it is, the host when someone joins, and everyone when a week's results are in.
+// the GM whose turn it is, the host when someone joins, everyone when a week's results are in, and the other GMs when
+// someone makes the first offer for a free agent (the ping field, faanswer.js).
 const { onDocumentUpdated } = require('firebase-functions/v2/firestore');
 const { initializeApp } = require('firebase-admin/app');
 const { getFirestore } = require('firebase-admin/firestore');
@@ -22,6 +23,11 @@ exports.turnAlert = onDocumentUpdated('games/{code}', async event => {
   const joined = Object.keys(uids).filter(k => uids[k] && !oldUids[k] && k !== 's0');
   const count = Object.values(uids).filter(Boolean).length;
   joined.forEach(k => alerts.push({ seat: 's0', body: `${names[k] || 'A friend'} joined your league (${count}/${after.n || 2} GMs).` }));
+  // a GM's offer to a free agent: the other GMs can counter or let them have the wrestler
+  const ping = after.ping, oldPing = before.ping;
+  if (ping && Array.isArray(ping.to) && ping.body && (!oldPing || oldPing.at !== ping.at)) {
+    ping.to.filter(k => uids[k]).forEach(k => alerts.push({ seat: k, body: String(ping.body).slice(0, 200) }));
+  }
   if (after.week && before.week && after.week !== before.week && after.season === before.season) {
     Object.keys(uids).filter(k => k !== after.turn).forEach(k => alerts.push({ seat: k, body: `Week ${before.week} results are in — see how your show did.` }));
   }

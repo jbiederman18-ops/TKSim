@@ -79,7 +79,10 @@ function mpMergeTx(d,sent,base,me,msg){
  else return {conflict:['nobase'],d};
  const a=mpAdvance(merged,me),out=a.st;out.online.rev=curRev+1;out.online.msg=a.msg||msg||'';
  const str=PJ(out);
- return {fields:{state:str,rev:curRev+1,turn:out.online.turn,msg:out.online.msg,week:out.week,season:out.season,phase:out.phase},str,rev:curRev+1,d}}
+ const fields={state:str,rev:curRev+1,turn:out.online.turn,msg:out.online.msg,week:out.week,season:out.season,phase:out.phase};if(MP_PING)fields.ping=MP_PING;MP_PING_SENT=MP_PING;
+ return {fields,str,rev:curRev+1,d}}
+/* a push for other GMs that isn't about turns: {at, to:[seats], body} (the first offer for a free agent, faanswer.js); firebase/functions sends it */
+let MP_PING=null,MP_PING_SENT=null;
 
 /* send this device's game to the league. Called by mpPush. */
 /* v262: every way out of a save — success, a lost race, no connection — now catches up on a league update that arrived
@@ -116,7 +119,7 @@ async function leaguePush0(retried){
    if(mpBusy()){MP_HELD=r.d}else mpAdopt(r.d.state,r.d.rev,r.d)}
   return}
  if(!r||!r.str)return;
- MP_RETRY=0;mpUnsent(false,code,seq);
+ MP_RETRY=0;mpUnsent(false,code,seq);if(MP_PING&&MP_PING===MP_PING_SENT)MP_PING=null;
  const now=PJ(canonState());
  if(now===sent&&!mpBusy()&&!X.again){mpAdopt(r.str,r.rev,r.d)}
  else if(now===sent&&!X.again){/* a sheet is open: don't swap the game out from under it; catch up when it closes */
@@ -137,7 +140,7 @@ function mpPushBlind(){const o=S.online,seq=mpUnsentSeq(LMP.code);o.rev=(o.rev||
 let MP_KEEP=null;
 function mpMine(str,me){try{const c=JSON.parse(str),o=c.online||{},g=(x,k)=>x&&x[k]!==undefined?JSON.parse(PJ(x[k])):undefined;
  return {code:LMP&&LMP.code,me,season:c.season,week:c.week,phase:c.phase,card:g(c.card,me),prod:g(c.prod,me),sell:g(c.sell,me),priv:g(c.priv,me),booked:g(o.booked,me),rk:g(o.rk,me),auto:g(o.auto,me),
-  offers:Object.fromEntries(Object.entries(c.offers||{}).filter(([,x])=>x&&x.by&&x.by[me]).map(([id,x])=>[id,{due:x.due,bid:JSON.parse(PJ(x.by[me]))}]))}}catch(e){return null}}
+  offers:Object.fromEntries(Object.entries(c.offers||{}).filter(([,x])=>x&&(x.by&&x.by[me]||x.pass&&x.pass[me])).map(([id,x])=>[id,{due:x.due,t0:x.t0,bid:x.by&&x.by[me]?JSON.parse(PJ(x.by[me])):null,pass:!!(x.pass&&x.pass[me])}]))}}catch(e){return null}}
 function mpReapply(){const k=MP_KEEP;MP_KEEP=null;
  if(!k||!LMP||!S||!ON()||k.code!==LMP.code||k.me!==LMP.me||k.season!==S.season||k.week!==S.week||k.phase!==S.phase)return false;
  const o=S.online;o.booked=o.booked||{};o.rk=o.rk||{};o.auto=o.auto||{};
@@ -147,7 +150,10 @@ function mpReapply(){const k=MP_KEEP;MP_KEEP=null;
  if(k.sell!==undefined){S.sell=S.sell||{};S.sell.p=k.sell}
  if(k.rk!==undefined)o.rk.p=k.rk;
  /* sealed offers this GM sent */
- for(const id in k.offers||{}){const w=S.w[id];if(!w||w.own)continue;S.offers=S.offers||{};const x=S.offers[id]||(S.offers[id]={due:k.offers[id].due,by:{}});x.by=x.by||{};x.by.p=k.offers[id].bid}if(k.auto!==undefined)o.auto.p=k.auto;
+ for(const id in k.offers||{}){const w=S.w[id],ko=k.offers[id];if(!w||w.own)continue;S.offers=S.offers||{};
+  /* a pass only stands on an offer that's still open; a bid puts the offer back */
+  if(ko.bid){const x=S.offers[id]||(S.offers[id]={due:ko.due,by:{},t0:ko.t0||Date.now()});x.by=x.by||{};x.by.p=ko.bid}
+  if(ko.pass&&S.offers[id]){const x=S.offers[id];x.pass=x.pass||{};x.pass.p=1}}if(k.auto!==undefined)o.auto.p=k.auto;
  let dropped=false;
  if(Array.isArray(k.card)&&S.phase==='season'){
   const mine=id=>!id||S.w[id]&&S.w[id].own==='p';

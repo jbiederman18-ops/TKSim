@@ -4,7 +4,8 @@
    (a big star wants control, a hungry midcarder wants main events), so the best offer isn't always the biggest one.
    - Free agents (popularity 55+): you send a sealed offer. Solo, the rival may send one too and the wrestler picks on
      the spot. In a league, every other GM can send one sealed counter before the week airs; the wrestler picks when
-     it does (and on party night the TV reveals every offer). Smaller names still sign on the spot.
+     it does. Since v903 the others are asked to counter or pass (faanswer.js): all passes sign them on the spot.
+     Smaller names still sign on the spot.
    - Re-signing: the wrestler makes demands. Agree to some or all, or counter on money. They take it, counter back or
      walk away, depending on their morale, how hot your show is and whether you've kept your word before.
    - Promises are contract terms. Keep them and everyone's happy; break them and morale drops, and a wrestler who's
@@ -33,6 +34,12 @@ function negInsult(w,o,ask){const raw=dealRaw(o,ask.bonus,ask.sal);if(raw>=NG_OF
 const NG_WARN=.15;
 function negRisk(w,o,ask){if(o.bonus>=ask.bonus&&o.sal>=ask.sal&&ask.perks.every(k=>o.perks.includes(k)))return 0;const i=negInsult(w,o,ask);return i>=NG_WARN?i:0}
 let DL=null,GL_OK=false,DEAL_OUT=[];
+/* league: a GM who has locked in their card can still make, answer, revise or withdraw an offer for a free agent before the week airs */
+function dealLocked(){if(ON()&&typeof simOn==='function'&&simOn()&&S.phase==='season'&&!myTurn()&&!(typeof LIVE!=='undefined'&&LIVE))return false;return mpLocked()}
+/* league: you let another GM have this free agent (faanswer.js) */
+function faPassed(id){const o=S.offers&&S.offers[id];return !!(ON()&&o&&o.pass&&o.pass.p)}
+/* league: the first offer for a free agent alerts every other GM (faanswer.js fills this in) */
+function faPing(w,off){if(typeof faPingSend==='function')try{faPingSend(w,off)}catch(e){console.warn('faPing',e)}}
 
 /* ---------- v824: how long a deal runs ---------- */
 /* you pick the length when you make an offer or re-sign: a longer deal asks for a bigger bonus up front (CON_LENS[k].x) and
@@ -185,17 +192,17 @@ function offerOf(id){return S.offers&&S.offers[id]||null}
    wrestler picks when the week airs (the hotter show usually wins). With nobody left to compete, they sign on the spot. */
 function dealQuickNeeded(w){if(!w||w.own||w.cw||!ON()||S.phase!=='season'||dealNeedsOffer(w)||!simOn())return false;
  if(offerOf(w.id))return true;const o=S.online||{};return localSeats().some(k=>k!=='p'&&!(o.booked||{})[k])}
-function dealQuick(id){if(mpLocked())return;const w=S.w[id];if(!w||w.own)return;const c=signCost(w);if(S.money.p<c)return toast('Not enough money.');if(ownList('p').length>=30)return toast('Your roster is full (30).');
+function dealQuick(id){if(dealLocked())return;const w=S.w[id];if(!w||w.own)return;if(faPassed(id))return toast(`You let ${w.name} go this week.`);const c=signCost(w);if(S.money.p<c)return toast('Not enough money.');if(ownList('p').length>=30)return toast('Your roster is full (30).');
  if(w.snub&&w.snub[canonKey('p')]>=AW())return toast(`${w.name} isn't taking your calls this week — try again next week.`);
- S.offers=S.offers||{};const ex=S.offers[id];const off=ex||(S.offers[id]={due:AW(),by:{}});off.by=off.by||{};const counter=Object.keys(off.by).some(k=>k!=='p');
+ S.offers=S.offers||{};const ex=S.offers[id];const off=ex||(S.offers[id]={due:AW(),by:{},t0:Date.now()});off.by=off.by||{};const counter=Object.keys(off.by).some(k=>k!=='p');if(!ex)faPing(w,off);
  off.by.p={bonus:c,sal:mkt(w),perks:[],quick:1,at:Date.now()};S.fa=S.fa||{};S.fa[id]=Math.max(S.fa[id]||0,off.due);
  news(counter?`📨 ${S.gm} sent a counter-offer for ${w.name}.`:`📨 ${S.gm} made an offer to free agent ${w.name}.`);
- save();closeModal();render();toast(`📨 Offer sent. ${w.name} decides when week ${wkOf(off.due)} airs.`)}
+ save();closeModal();render();toast(`📨 Offer sent. ${w.name} decides once every GM has answered, or when week ${wkOf(off.due)} airs.`)}
 function dealQuickHtml(w){const id=w.id,mine=myBid(id),ofr=offerOf(id),others=ofr?Object.keys(ofr.by||{}).filter(k=>k!=='p').length:0;
  const note=`<div class="muted center tiny">${mine?`Your offer is in. ${esc(w.name)} decides when the week airs`:'Another GM is still booking, so this is a sealed offer'}${others?` — <b class="gold">${others} other offer${others>1?'s are':' is'} in</b>`:''}.</div>`;
  return mine?`<button class="btn sec" onclick="dealWithdraw('${id}')">Withdraw my offer</button>${note}`:`<button class="btn" onclick="dealQuick('${id}')">📨 ${others?'Send a counter-offer':'Make an offer'} · ${money(signCost(w))}</button>${note}`}
 function myBid(id){const o=offerOf(id);return o&&o.by&&o.by.p||null}
-function dealOffer(id){if(mpLocked())return;const w=S.w[id];if(!w||w.own)return;if(!onMarket(w)&&!offerOf(id))return toast(`${w.name} isn't on the market right now.`);
+function dealOffer(id){if(dealLocked())return;const w=S.w[id];if(!w||w.own)return;if(!onMarket(w)&&!offerOf(id))return toast(`${w.name} isn't on the market right now.`);if(faPassed(id))return toast(`You let ${w.name} go this week.`);
  if(w.snub&&w.snub[ON()?canonKey('p'):'p']>=AW())return toast(`${w.name} isn't taking your calls this week — try again next week.`);
  const mine=myBid(id);DL={id,mode:'sign',bi:1,si:1,len:mine&&CON_LENS[mine.len]?mine.len:'std',perks:new Set(mine?mine.perks:[])};
  if(mine){DL.bi=Math.max(0,DL_BONUS.findIndex(x=>Math.max(1,Math.round(signCost(w)*lenX(DL)*x))===mine.bonus));DL.si=Math.max(0,DL_SAL.findIndex(x=>Math.round(mkt(w)*x)===mine.sal))}
@@ -210,7 +217,7 @@ function dlChips(arr,cur,key,base,unit,max){return `<div class="chips" style="fl
 function renderDeal(){if(!DL)return;const w=S.w[DL.id];if(!w)return closeModal();if(DL.mode==='neg')return renderNeg();
  const o=dlOffer(),u=dealU(w,o,'p'),[cls,word]=dealWord(u);const W=dealWants(w);const mine=myBid(DL.id),ofr=offerOf(DL.id);
  const others=ofr?Object.keys(ofr.by||{}).filter(k=>k!=='p'):[];const due=ofr?wkOf(ofr.due):dealDue();
- const lg=ON()?`<p class="muted tiny">Sealed bid — ${esc(w.name)} picks when week ${due} airs.${others.length?` <b class="gold">${others.length} other offer${others.length>1?'s are':' is'} in.</b>`:''}</p>`:`<p class="muted tiny">Sealed bid — ${esc(S.rival)} may bid too.</p>`;
+ const lg=ON()?`<p class="muted tiny">Sealed bid — ${others.length?`${esc(w.name)} picks when week ${due} airs.`:`if every other GM lets you have them, ${esc(w.name)} signs right away; otherwise they pick when week ${due} airs.`}${others.length?` <b class="gold">${others.length} other offer${others.length>1?'s are':' is'} in.</b>`:''}</p>`:`<p class="muted tiny">Sealed bid — ${esc(S.rival)} may bid too.</p>`;
  openModal(`<div class="h mhd">Offer to ${esc(w.name)}</div><div class="muted">POP ${Math.round(w.pop)} · asking ${money(Math.round(signCost(w)*lenX(DL)))} up front and ${moSal(mkt(w))}</div>
  <div class="tags" style="margin:8px 0">${dealHints(w).map(h=>`<span class="tg">${h}</span>`).join(' ')}</div>${typeof byeMood==='function'&&byeMood(w)?`<p class="muted tiny">${esc(byeMood(w))}</p>`:''}
  ${dlLenHtml(w,o.sal,0)}
@@ -221,13 +228,13 @@ function renderDeal(){if(!DL)return;const w=S.w[DL.id];if(!w)return closeModal()
  ${lg}<button class="btn" ${S.money.p<o.bonus?'disabled':''} onclick="dealSend()">${mine?'Update my sealed offer':'Send sealed offer'} · ${money(o.bonus)}</button>${mine?`<button class="btn sec" onclick="dealWithdraw('${DL.id}')">Withdraw my offer</button>`:''}<button class="btn ghost" onclick="DL=null;closeModal()">Cancel</button>`)}
 /* the week a league offer resolves: this week if every other GM can still answer before it airs, otherwise next week */
 function dealDue(){if(!ON())return AW();const o=S.online;const others=localSeats().filter(k=>k!=='p');return others.every(k=>!(o.booked||{})[k])?AW():AW()+1}
-function dealSend(){if(!DL||mpLocked())return;const w=S.w[DL.id];const o=dlOffer();if(S.money.p<o.bonus)return toast('Not enough money.');if(ownList('p').length>=30)return toast('Your roster is full (30).');
+function dealSend(){if(!DL||(ON()?dealLocked():mpLocked()))return;const w=S.w[DL.id];const o=dlOffer();if(S.money.p<o.bonus)return toast('Not enough money.');if(ownList('p').length>=30)return toast('Your roster is full (30).');
  if(!ON())return dealSolo(w,o);
- S.offers=S.offers||{};const ex=S.offers[w.id];const first=!ex||!Object.keys(ex.by||{}).length;const off=ex||(S.offers[w.id]={due:dealDue(),by:{}});
+ S.offers=S.offers||{};const ex=S.offers[w.id];const first=!ex||!Object.keys(ex.by||{}).length;const off=ex||(S.offers[w.id]={due:dealDue(),by:{},t0:Date.now()});if(!ex)faPing(w,off);
  off.by.p=Object.assign(o,{at:Date.now()});S.fa=S.fa||{};S.fa[w.id]=Math.max(S.fa[w.id]||0,off.due);
- if(first)news(`📨 ${S.gm} made a sealed offer to free agent ${w.name}. Other GMs can counter before week ${wkOf(off.due)} airs.`);else if(!ex.by.p)news(`📨 ${S.gm} sent a sealed counter for ${w.name}.`);
- DL=null;save();closeModal();render();toast(`📨 Offer sent. ${w.name} decides when week ${wkOf(off.due)} airs.`)}
-function dealWithdraw(id){if(mpLocked())return;const o=offerOf(id);if(!o||!o.by.p)return;delete o.by.p;if(!Object.keys(o.by).length)delete S.offers[id];DL=null;save();closeModal();render();toast('Offer withdrawn.')}
+ if(first)news(`📨 ${S.gm} made a sealed offer to free agent ${w.name}. Other GMs can counter or let ${S.gm} have them.`);else if(!ex.by.p)news(`📨 ${S.gm} sent a sealed counter for ${w.name}.`);
+ DL=null;save();closeModal();render();toast(`📨 Offer sent. ${w.name} decides once every GM has answered, or when week ${wkOf(off.due)} airs.`)}
+function dealWithdraw(id){if(dealLocked())return;const o=offerOf(id);if(!o||!o.by.p)return;delete o.by.p;if(!Object.keys(o.by).length)delete S.offers[id];DL=null;save();closeModal();render();toast('Offer withdrawn.')}
 
 /* solo: the rival may bid too; the wrestler picks right away */
 function dealAiBid(w){if(ownList('ai').length>=30||w.pop<60)return null;const g=grudgeF(w,'p'),c=Math.round(signCost(w)/g);if(S.money.ai<c)return null;
@@ -250,17 +257,20 @@ function dealSolo(w,o){const ai=dealAiBid(w);const bids=[{b:'p',o,u:dealU(w,o,'p
 
 /* league: offers that are due get decided when the week airs (runs inside the airing, so every phone agrees) */
 function dealResolveAll(notes){DEAL_OUT=[];if(!S.offers||!ON())return;const now=AW();
- Object.keys(S.offers).forEach(id=>{const off=S.offers[id];if((off.due||0)>now)return;delete S.offers[id];const w=S.w[id];if(!w)return;
-  if(w.own){return}
+ Object.keys(S.offers).forEach(id=>{const off=S.offers[id];if((off.due||0)>now&&!dealAllIn(off))return;const rec=dealResolveOne(id,notes);if(rec)DEAL_OUT.push(rec)})}
+/* every GM has made an offer or let the others have them (or the time to answer is up): no need to wait past this week's airing */
+function dealAllIn(off){return localSeats().every(k=>off.by&&off.by[k]||off.pass&&off.pass[k])||!!off.t0&&Date.now()-off.t0>=(typeof FA_WAIT_H!=='undefined'?FA_WAIT_H:12)*3600e3}
+/* one offer decided now: at airing (dealResolveAll), or early once every other GM has let the only bidder have them (faanswer.js) */
+function dealResolveOne(id,notes,early){const off=S.offers[id];if(!off)return null;const now=AW();delete S.offers[id];const w=S.w[id];if(!w||w.own)return null;
   const bids=Object.keys(off.by||{}).map(b=>({b,o:off.by[b]})).filter(x=>localSeats().includes(x.b));
   const ok=bids.filter(x=>(S.money[x.b]||0)>=x.o.bonus&&ownList(x.b).length<30);
   ok.forEach(x=>x.u=dealU(w,x.o,x.b)+R(-.02,.02));ok.sort((a,b)=>b.u-a.u||(a.o.at||0)-(b.o.at||0));const top=ok[0];
   const rec={id,name:w.name,bids:bids.map(x=>({b:canonKey(x.b),s:dealSum(x.o)})),win:null,why:''};
   if(top&&(top.u>=.95||top.o.quick)){dealSign(w,top.b,top.o);rec.win=canonKey(top.b);rec.why=bids.length>1?dealWhy(w,top,ok[1]):'';
-   const n=`✍️ ${w.name} signs with ${nameOf(top.b)}${bids.length>1?` — picked from ${bids.length} sealed offers for ${rec.why}`:''}.`;notes.push(n);news(n)}
+   const n=`✍️ ${w.name} signs with ${nameOf(top.b)}${bids.length>1?` — picked from ${bids.length} sealed offers for ${rec.why}`:early?' — nobody else made a counter-offer':''}.`;notes.push(n);news(n)}
   else{const n=`🚫 ${w.name} turned down ${bids.length>1?'every offer':'the offer from '+nameOf(bids[0]&&bids[0].b||'p')} and stays a free agent.`;notes.push(n);news(n);
    bids.forEach(x=>{w.snub=w.snub||{};w.snub[canonKey(x.b)]=now+1})}
-  DEAL_OUT.push(rec)})}
+  return rec}
 function dealLocal(d){return Object.assign({},d,{win:d.win?localKey(d.win):null,bids:d.bids.map(x=>Object.assign({},x,{b:localKey(x.b)}))})}
 
 /* ---------- re-signing: their demands, your answer ---------- */
@@ -339,7 +349,8 @@ function negSend(){if(!DL||mpLocked())return;const w=S.w[DL.id];const ask=negAsk
 /* ---------- briefing section ---------- */
 function dealBrief(){const sec=[];const nm=w=>`<a href="#" onclick="closeModal();showW('${w.id}');return false">${esc(w.name)}</a>`;
  if(S.offers&&ON()){const rows=Object.keys(S.offers).map(id=>{const o=S.offers[id],w=S.w[id];if(!w||w.own)return '';const ks=Object.keys(o.by||{});const mine=!!o.by.p;
-   return `<div class="row sb brow"><span>${nm(w)} · POP ${Math.round(w.pop)}<br><span class="muted tiny">${ks.length} sealed offer${ks.length>1?'s':''}${mine?' (one is yours)':''} · decides when week ${wkOf(o.due)} airs</span></span><button class="mini" onclick="closeModal();dealOffer('${id}')">${mine?'Revise':'Counter'}</button></div>`}).filter(Boolean);
+   const out=!mine&&o.pass&&o.pass.p;
+   return `<div class="row sb brow"><span>${nm(w)} · POP ${Math.round(w.pop)}<br><span class="muted tiny">${ks.length} sealed offer${ks.length>1?'s':''}${mine?' (one is yours)':out?' (you let them go)':''} · decides when week ${wkOf(o.due)} airs</span></span>${out?'':`<button class="mini" onclick="closeModal();dealOffer('${id}')">${mine?'Revise':'Counter'}</button>`}</div>`}).filter(Boolean);
   if(rows.length)sec.push({i:'📨',t:'Sealed offers on the table',u:rows.length&&Object.values(S.offers).some(o=>!o.by.p&&o.due<=AW()),rows})}
  const owed=dealOwed().filter(({w,k})=>!w.inj&&(k!=='ppv'||curShow().ppv));
  if(owed.length)sec.push({rep:1,i:'📜',t:'Contract promises',rows:owed.map(({w,k})=>`<div class="brow">${nm(w)} · ${dealTermTxt(w,k)}</div>`)});

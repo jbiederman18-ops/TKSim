@@ -41,7 +41,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v902';
+const APP_VERSION='v903';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -837,7 +837,7 @@ function remapKeys(st,f){const rv=v=>typeof v==='string'&&BK.test(v)?f(v):v;
  ['fans','fans0','fansY','fpre','bgG','bgS','bone','adv','advWk','bgcc','meh','tvThin','fbls','money','hourWins','card','names','priv','prod','debt','sell','sold','fin','mand','tour','goal','chant','tvdeal','farm','hype','spw','view','mandBag','fgm','fgv','fgd','fgdq','fgl','fb','fbx','fbh','fbm','fbt','seen'].forEach(k=>{if(st[k])st[k]=mapObj(st[k],f)});
  if(st.history)st.history=st.history.map(h=>mapObj(h,f));
  if(st.news)st.news.forEach(n=>{if(n&&n.by)n.by=rv(n.by)});
- if(st.offers)for(const id in st.offers){const x=st.offers[id];if(x&&x.by)x.by=mapObj(x.by,f)}
+ if(st.offers)for(const id in st.offers){const x=st.offers[id];if(x&&x.by)x.by=mapObj(x.by,f);if(x&&x.pass)x.pass=mapObj(x.pass,f)}
  const L=st.last;if(L){if(L.deals)L.deals.forEach(d=>{if(d.win)d.win=rv(d.win);(d.bids||[]).forEach(x=>x.b=rv(x.b))});const one=o=>{if(o.places)o.places=mapObj(o.places,f);o.fans=mapObj(o.fans,f);if(o.fb)o.fb=mapObj(o.fb,f);o.ratings=mapObj(o.ratings,f);if(o.cash)o.cash=mapObj(o.cash,f);if(o.hourWin)o.hourWin=rv(o.hourWin);(o.blocks||[]).forEach(b=>b.brand=rv(b.brand))};if(L.pairs)L.pairs.forEach(one);else one(L)}
  if(st.draft){if(st.draft.first)st.draft.first=rv(st.draft.first);if(st.draft.order)st.draft.order=st.draft.order.map(rv);if(st.draft.capB)st.draft.capB=mapObj(st.draft.capB,f);const rd=st.draft.rd;if(rd)['n','used','done','got','sent','back'].forEach(k=>{if(rd[k])rd[k]=mapObj(rd[k],f)})}
  const o=st.online;if(o){if(o.turn)o.turn=rv(o.turn);['booked','auto','rk','show','brand','dq'].forEach(k=>{if(o[k])o[k]=mapObj(o[k],f)});if(o.order)o.order=o.order.map(rv);}
@@ -4736,6 +4736,7 @@ function hyTidy(root){if(!skinOn()||!root)return;root.querySelectorAll('.small,.
 <script src="arcs.js"></script>
 <script src="rivalstory.js"></script>
 <script src="inbox.js"></script>
+<script src="faanswer.js"></script>
 <script src="era90.js"></script>
 <script src="gotaway.js"></script>
 <script src="sfx.js"></script>
