@@ -192,15 +192,16 @@ function isWWE(w){if(typeof S!=='undefined'&&S&&S.as)return false;/* All Stars: 
 const WORLD_T={M:['world','wwe','whc','rohw'],F:['wworld','wwew','wwewc','rohww']};/* v583: rohw/rohww are league belts (LEAGUE_T), only in 3–4 GM leagues that need them */
 
 /* ===================== ROYAL RUMBLE & MONEY IN THE BANK ===================== */
-/* sp: the special matches that lock onto every brand's card on those PPVs. size: entrants (fewer if the division is thin),
+/* sp: the special matches that lock onto every brand's card on those PPVs (week is a getter: it reads the save's own
+   calendar, which isn't loaded yet when this file runs). size: entrants (fewer if the division is thin),
    min: the fewest it can run with */
 const SPK={
  /* v558: one intergender Rumble (g:'X' = either division), with at least `each` of each when the roster has them */
- rr:{n:'Royal Rumble',i:'🏟️',type:'rumble',g:'X',size:10,min:6,each:3,week:RR_WEEK},
+ rr:{n:'Royal Rumble',i:'🏟️',type:'rumble',g:'X',size:10,min:6,each:3,get week(){return RR_WEEK}},
  /* the old women's Rumble: never dealt (no week), kept so a card locked in before v558 still reads and airs */
  rrw:{n:"Women's Royal Rumble",i:'🏟️',type:'rumble',g:'F',size:6,min:4},
- mitb:{n:'Money in the Bank',i:'💼',type:'mitb',g:'M',size:6,min:4,week:MITB_WEEK},
- mitbw:{n:"Women's Money in the Bank",i:'💼',type:'mitb',g:'F',size:5,min:3,week:MITB_WEEK}};
+ mitb:{n:'Money in the Bank',i:'💼',type:'mitb',g:'M',size:6,min:4,get week(){return MITB_WEEK}},
+ mitbw:{n:"Women's Money in the Bank",i:'💼',type:'mitb',g:'F',size:5,min:3,get week(){return MITB_WEEK}}};
 const isSp=m=>!!m&&(m.type==='rumble'||m.type==='mitb');
 /* a field booked with fewer than this many entrants doesn't go on (an injury on the night can take it one lower) */
 const spMin=m=>Math.max(2,((m&&SPK[m.sp])||{min:3}).min);
