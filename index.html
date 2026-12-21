@@ -40,7 +40,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v920';
+const APP_VERSION='v921';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -1591,6 +1591,9 @@ function rateMatch(m,ctx){ctx=ctx||{};
  const t=m.title?S.titles[m.title]:null;const titleB=titleBon(t);/* v626: up to +¼★ (was +½★) */
  const multi=m.type==='triple'||m.type==='four'||m.type==='gauntlet'||isSp(m);const typeB=chaosB(all,m);const sameB=crowdShare(sides);
  const mainSl=isMainSlot(m,ctx);const traitB=mean(w=>(ctx.ppv&&hasT(w,'bigm')?5:0)+((multi||st.dare)&&hasT(w,'dare')?4:0)+(mainSl&&hasT(w,'show')?4:0)+trStipFlat(w,sk));
+ /* v921: the share of traitB that only the stipulation brings (a trait made for it, a Daredevil in a wild one) shows under
+    Stipulation (Spectacle), so adding a stipulation never moves Basics. Display only: the score still adds traitB whole */
+ const stTr=mean(w=>(!multi&&st.dare&&hasT(w,'dare')?4:0)+trStipFlat(w,sk)),ownTr=mean(w=>(ctx.ppv&&hasT(w,'bigm')?5:0)+(multi&&hasT(w,'dare')?4:0)+(mainSl&&hasT(w,'show')?4:0));
  const fatT=-(()=>{const px=ctx.preview?preFat(m,ctx.ppv):null;return mean(w=>Math.max(0,w.fat+(px&&px[w.id]||0)-FAT_OK))})()*.08;
  const heatT=heatVal(heat,ctx.ppv);const occ=(ctx.ppv?2:0)+(ctx.allin?4:0)+(ctx.special?1:0)+(m.tour?1.5:0)+(isSp(m)?1:0);
  /* v626: popularity no longer makes a match better (it draws fans instead, in the fan engine) */
@@ -1604,7 +1607,7 @@ function rateMatch(m,ctx){ctx=ctx||{};
  const stP=[['Feud heat',heatT],['Title on the line',titleB],['Boiling over',boilB],['Promise payoff',prB],['Getting what they were owed',owT],['Hyped on the mic tonight',hyT],['Momentum',momB]];
  const seenX=typeof seenCut==='function'?seenCut(m,ctx,heat,{st:stipB,ri:riB}):null;
  const nP=[['Stipulation',stipB],[FINS[finOf(m)].n,finB],['The occasion',occ],['Run-in',riB],['Seen it lately',seenX?-seenX.lost:0]];
-  const topR=stP.concat(nP).reduce((a,x)=>a+x[1],0);
+  const topR=stP.concat(nP).reduce((a,x)=>a+x[1],0);nP[0][1]+=stTr;
  let score=base+chem+traitB+typeB+sameB+fatT+morT+lrT+ptT+topR;
  if(m.tour)rep=false;
  /* v128: variance — risky booking widens the range. Unknown chemistry, a gimmick match, a screwy finish, a run-in and green rookies can all hit or miss. */
@@ -1614,10 +1617,10 @@ function rateMatch(m,ctx){ctx=ctx||{};
  if(!ctx.preview)score+=R(-3,3)+(risk?R(-risk,risk):0)+spark;
  const toS=x=>clamp(Math.round(uRaw(x)*4)/4,.25,5);
  /* v626: each part carries its bucket: b Basics, s Story, n Spectacle, c Condition */
- const bd={base,det,parts:[['Crowd matchup & alignment',chem,'b'],['How they actually clicked',spark,'b'],['Opponents share a crowd',sameB,'b'],['Multi-person chaos',typeB,'b'],['Traits',traitB,'b']].concat(stP.map(x=>[x[0],x[1],'s']),nP.map(x=>[x[0],x[1],'n']),[['Tired legs',fatT,'c'],['Morale',morT,'c'],['Locker room mood',lrT,'c'],['Prove them wrong',ptT,'c']])};
+ const bd={base,det,parts:[['Crowd matchup & alignment',chem,'b'],['How they actually clicked',spark,'b'],['Opponents share a crowd',sameB,'b'],['Multi-person chaos',typeB,'b'],['Traits',ownTr,'b']].concat(stP.map(x=>[x[0],x[1],'s']),nP.map(x=>[x[0],x[1],'n']),[['Tired legs',fatT,'c'],['Morale',morT,'c'],['Locker room mood',lrT,'c'],['Prove them wrong',ptT,'c']])};
  /* v640: every line says why, in plain words (whyrating.js) — explanation only, after the numbers are settled */
  if(!ctx.preview&&typeof rwMatch==='function')try{const ch=rwChem(m,sides,chem);bd.parts.splice(0,1,...ch);
-  const W=rwMatch(m,ctx,{all,sides,multi,big,on,carry,sk,st,heat,boil,prB,owT,hyT,momB,finB,riB,fatT,morT,lrT,ptT,traitB,typeB,sameB,spark,sparks,main:mainSl});
+  const W=rwMatch(m,ctx,{all,sides,multi,big,on,carry,sk,st,heat,boil,prB,owT,hyT,momB,finB,riB,fatT,morT,lrT,ptT,traitB:ownTr,typeB,sameB,spark,sparks,main:mainSl});
   bd.parts.forEach(x=>{if(!x[3]&&W[x[0]])x[3]=W[x[0]]});if(seenX){const sp=bd.parts.find(x=>x[0]==='Seen it lately');if(sp)sp[3]=seenX.why}bd.rw=W._ring;if(W._mw)bd.mw=W._mw;bd.ppv=!!ctx.ppv;bd.risk=risk;
   const pv=ch.find(x=>x[0]==='Crowd pairing'),fv=ch.find(x=>x[0]==='Face vs heel'),tp=[];if(pv&&pv[1]<4)tp.push('crowds that click');if(fv&&!fv[1])tp.push('a face against a heel');if(all.some(w=>Math.round(w.ring)<85))tp.push('stronger workers (Ring 85+)');bd.tip=tp}catch(e){console.warn('why',e)}
  const out={stars:toS(score),lo:toS(det-sw),hi:toS(det+sw),sw,risk,unknown:uo+ut,sparks,heat,chem,pen,penWhy,stale,rep,repLight,repWhy,boil,raw:score,momB,finB,bd};

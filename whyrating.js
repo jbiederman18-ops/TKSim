@@ -60,7 +60,7 @@ function rwMatch(m,ctx,o){const W={};const all=o.all,sides=o.sides,multi=o.multi
  if(o.typeB){const f=all.filter(w=>fgOf(w).includes('flip')).length,c=all.filter(w=>fgOf(w).includes('chaos')).length;
   W['Multi-person chaos']=`${list([f?`${f} Flippy`:'',c?`${c} Chaos`:''])} in a multi-person match`}
  if(o.traitB){const l=[],g=(t,ok,say)=>{const ws=all.filter(w=>ok&&hasT(w,t));if(ws.length)l.push(`${TRAITS[t].n}: ${list(ws.map(nm))} (${say})`)};
-  g('bigm',ctx.ppv,'PPV');g('dare',multi||o.st.dare,'wild match');g('show',o.main,'main event');if(o.sk&&o.sk!=='std'&&typeof trStipFlat==='function'){const ws=all.filter(w=>trStipFlat(w,o.sk)>0);if(ws.length)l.push(`${list(ws.map(nm))} thrive${ws.length>1?'':'s'} in ${(STIPS[o.sk]||{}).n||'this match'}`)}W.Traits=l.join(' · ')}
+  g('bigm',ctx.ppv,'PPV');g('dare',multi,'wild match');g('show',o.main,'main event');W.Traits=l.join(' · ')}
  /* Story */
  if(o.heat>0){let bp=null,bh=-1;opPairs(sides).forEach(([a,b])=>{const h=heatOf(a.id,b.id);if(h>bh){bh=h;bp=[a,b]}});
   if(bp)W['Feud heat']=`${nm(bp[0])} vs ${nm(bp[1])}: ${tierWord(bh)} (heat ${Math.round(bh)})${ctx.ppv?' · PPV boost':''}`}
@@ -73,6 +73,8 @@ function rwMatch(m,ctx,o){const W={};const all=o.all,sides=o.sides,multi=o.multi
  /* Spectacle */
  if(o.sk!=='std'){const st=STIPS[o.sk]||{};const fit=all.filter(w=>stipBon(w,o.sk,true)>0),bad=all.filter(w=>stipBon(w,o.sk,true)<0);let t='';
   if(fit.length)t=`${st.n} suits ${list(fit.map(nm))}`;else if(bad.length)t=`${st.n} doesn't suit ${list(bad.map(nm))}`;else t=`${st.n} suits nobody here`;
+  /* v921: traits the stipulation brings out count here, not under Traits */
+  const tw=all.filter(w=>(typeof trStipFlat==='function'&&trStipFlat(w,o.sk)>0)||(!multi&&st.dare&&hasT(w,'dare')));if(tw.length)t+=` · made for ${list(tw.map(nm))}'s traits`;
   if(o.heat>=50)t+=' · hot feud (50+) sells it';else if(fit.length)t+=' · 50+ heat would sell it more';
   W.Stipulation=t}
  {const k=finOf(m),f=o.finB,hot=o.heat>=30,blow=ctx.ppv&&o.heat>=FEUD_PAY;const L=FINS[k].n;let t='';

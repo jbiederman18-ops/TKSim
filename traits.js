@@ -56,7 +56,7 @@ function grpStipB(g,k){const st=STIPS[k];if(!st||!st.b)return 0;if(g==='cas')ret
 function trStipBase(w,k){const gs=fgOf(w).map(g=>g==='und'?trLean(w):g);let b=-99;gs.forEach(g=>b=Math.max(b,grpStipB(g,k)));return b===-99?0:b}
 function trStipTr(w,k){let b=0;(w.tr||[]).forEach(t=>{const s=TRAITS[t]&&TRAITS[t].sb;if(s&&s[k])b+=s[k]});return Math.round(b*TR_SBK)}
 window.trStipBase=trStipBase;window.trStipTr=trStipTr;
-/* a trait made for this stipulation also counts straight in the match (Traits, like Daredevil's +4): its sb value, at most
+/* a trait made for this stipulation also counts straight in the match (under Stipulation, like Daredevil's +4): its sb value, at most
    TR_STIPF a wrestler, so a Submission Specialist in a Submission match is worth about what a Daredevil is in a ladder match */
 const TR_STIPF=4;
 function trStipFlat(w,k){if(!w||!k||k==='std')return 0;let b=0;(w.tr||[]).forEach(t=>{const s=TRAITS[t]&&TRAITS[t].sb;if(s&&s[k])b+=s[k]});return Math.min(TR_STIPF,b)}
