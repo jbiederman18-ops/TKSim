@@ -25,16 +25,16 @@ const CAL_CLASSIC=Object.freeze({len:40,
 const CAL_WK={RR_WEEK:'rumble',WM_WEEK:'mania',MITB_WEEK:'mitb',ALLIN_WEEK:'allin'};
 
 /* v895: a year is two 16-week seasons. v911: season one has Money in the Bank at week 8 and runs to WrestleMania; season
-   two opens with the Royal Rumble at week 20, crowns the Continental Classic at week 24 and runs to All In, where the
-   Rumble winner gets their shot (rrShotWeek, wwe.js). The other four PPVs are drawn from the plain ones, seeded by the
+   two opens with the Continental Classic final at week 20 (v912), holds the Royal Rumble at week 24 and runs to All In,
+   where the Rumble winner gets their shot (rrShotWeek, wwe.js) with one PPV in between. The other four PPVs are drawn from the plain ones, seeded by the
    save's seed and the year, so every phone in a league draws the same year. */
 const CAL_PLAIN=['revolution','don','slam','allout','gear','worlds'];
 const CAL_SP=Object.freeze({2:'Grand Slam',6:'Spring BreakThru',10:'Beach Break',14:'Summer Blockbuster',18:'Fright Night',26:'Blood & Guts',30:'Winter Is Coming'});
 function calRng(a){a=a>>>0||1;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}}
 function calYear(st){st=st||{};const y=st.season||1;const r=calRng((st.seed||0)^Math.imul(y,0x9E3779B1));
  const pool=CAL_PLAIN.slice();for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));const t=pool[i];pool[i]=pool[j];pool[j]=t}
- return {len:32,mid:16,ppv:{4:pool[0],8:'mitb',12:pool[1],16:'mania',20:'rumble',24:pool[2],28:pool[3],32:'allin'},
-  sp:Object.assign({},CAL_SP),bng:26,tour:{c2:24}}}
+ return {len:32,mid:16,ppv:{4:pool[0],8:'mitb',12:pool[1],16:'mania',20:pool[2],24:'rumble',28:pool[3],32:'allin'},
+  sp:Object.assign({},CAL_SP),bng:26,tour:{c2:20}}}
 
 let memo=null;
 function calNow(){const st=typeof S!=='undefined'?S:null;const c=st&&st.cal||CAL_CLASSIC;const as=!!(st&&st.as);
