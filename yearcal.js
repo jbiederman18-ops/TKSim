@@ -56,8 +56,17 @@ function seasonSpan(st){st=st||S;const n=calNow();const w=st.phase==='over'?st.w
 function seasonNo(st){st=st||(typeof S!=='undefined'?S:null);return st?(st.sn||st.season||1):1}
 const inSeason=x=>!!x&&x.s===S.season&&x.w>=seasonSpan().from;
 /* a classic-calendar save that hasn't aired its first PPV yet (week 4 or earlier, offline) takes the new year's calendar now:
-   its first PPV is a plain one. Later saves switch at their next offseason (nextSeason). */
-function calEarly(st){if(!st||!st.w||st.cal||st.online||st.phase==='over'||!(st.week<=4))return;st.cal=calYear(st)}
+   its first PPV is a plain one. Later saves switch at their next offseason (nextSeason).
+   v914: an offline year drawn before v911 (the Rumble at week 8, Money in the Bank at 20) that hasn't reached week 8 takes
+   the v912 layout: Money in the Bank at 8, the Continental Classic final at 20, the Rumble at 24. Weeks 4, 12 and 28 keep
+   their draw (the week-24 draw moves to 20), and promises and mandates due on a moved week take its new name. */
+function calEarly(st){if(!st||!st.w||st.online||st.phase==='over')return;
+ if(!st.cal){if(st.week<=4)st.cal=calYear(st);return}
+ const c=st.cal,p=c.ppv;if(!(c.len===32&&p[8]==='rumble'&&p[20]==='mitb'&&st.week<8))return;
+ st.cal=Object.assign({},c,{ppv:Object.assign({},p,{8:'mitb',20:p[24],24:'rumble'}),tour:{c2:20}});
+ const N=k=>(st.as?AS_PPV_NAMES:PPV_NAMES)[k]||PPV_NAMES[k]||k,moved=w=>w===8||w===20||w===24;
+ (st.promises||[]).forEach(pr=>{if(pr&&pr.ppv&&moved(pr.week))pr.ppv=N(st.cal.ppv[pr.week])});
+ for(const b in st.mand||{}){const md=st.mand[b];if(md&&md.ppv&&moved(md.due))md.ppv=N(st.cal.ppv[md.due])}}
 function calTour(k){const f=calNow().tour[k];return f==null?undefined:f}
 /* the key of the PPV on week w (or undefined) */
 function calKey(w){const c=calNow().c;return c.ppv[w]}
