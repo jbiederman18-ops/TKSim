@@ -2,7 +2,7 @@
    A feud can't become a blood feud (FTIER[2], 🔥75) until it has a direction: what the two are fighting over (FD_DIRS, or
    the GM's own words) and the one way it can end:
      - a match made for it (FD_STIPS, added to STIPS with fd:1 — bookable only between that pair, fdStipOk), or
-     - an outcome: the loser turns, the loser is written off TV for FD_OFF weeks, or a title changes hands.
+     - for a direction in the GM's own words, that or an outcome: the loser turns, the loser is written off TV for FD_OFF weeks, or a title changes hands.
    Without a direction the heat stops at FD_CAP (fdCap, called from bumpHeat and applyEv). With one, nothing else blows the
    feud off (fdLock, read by applyMatch's feud loop); a decisive finish (clean or upset) that meets the ending settles it
    (fdSettle, an applyMatch step). Feuds that were already blood feuds before this existed keep the old rules.
@@ -37,41 +37,105 @@ const FD_STIPS={
  peak:{n:'Race to the Peak',i:'🏔️',b:{fl:4,pw:3,sh:2},d:'A climbing wall over the ring and a flag at the top. Plant it to win.'},
  pole:{n:'Anthony on a Pole Match',i:'🐕',b:{sh:5,fl:3},d:'Anthony waits in his carrier atop a pole in the corner. Whoever brings him down takes him home.'},
  music:{n:'Music Mayhem',i:'🎷',b:{sh:5,br:3,te:1},d:'Instruments in every corner, and every one of them is a weapon.'},
- library:{n:'Rumble at the Library',i:'📚',b:{br:4,te:3,sh:2},d:'Tall shelves, heavy encyclopedias and a globe nobody can agree on.'}};
+ library:{n:'Rumble at the Library',i:'📚',b:{br:4,te:3,sh:2},d:'Tall shelves, heavy encyclopedias and a globe nobody can agree on.'},
+ jail:{n:'Loser Goes Back to Jail Match',i:'⛓️',b:{br:4,sh:4},d:'A jail cell at ringside. The loser spends the night in it.'},
+ jerry:{n:'Justice for Jerry Match',i:'🪦',b:{br:5,sh:4},d:'A framed photo of Jerry Partridge watches from ringside. Ten bells first, then a fight.'},
+ knob:{n:'Doorknob Death',i:'🚪',b:{br:6,pw:3},d:'Locked doors all around the ring and a sack full of doorknobs to swing.'},
+ tattoo:{n:'Tattoo Gun Ladder Match',i:'🪜',b:{fl:5,br:3,pw:-1},d:'A tattoo gun hangs above the ring. Whoever climbs up and grabs it gets to use it.'},
+ court:{n:'Divorce Court Clash',i:'⚖️',b:{sh:5,te:3,br:1},d:'A judge at ringside, a gavel within reach and everything split down the middle.'}};
 Object.entries(FD_STIPS).forEach(([k,s])=>{STIPS[k]=Object.assign({g:'feud',fd:1,inj:1.3,f:6,c:10,hb:5},s);STIP_COST[k]=STIPS[k].c});
-['scaff','peak','pole'].forEach(k=>{FIN_NOPIN.add(k);FIN_NOTAP.add(k)});
+['scaff','peak','pole','tattoo'].forEach(k=>{FIN_NOPIN.add(k);FIN_NOTAP.add(k)});
 
-/* the directions: {A} did it to {B}. r: how it ends (an FD_STIPS key, or 'turn' / 'heel' / 'off'); rn: that ending's name here;
-   need(A,B): only offered when it holds; own(A,B): the ending is a match named for the pair (an fdx_ entry, like a write-in),
-   with its icon oi and line od. New ones go on the end: saves keep a direction by its index */
+/* the directions: {A} did it to {B}. r: the FD_STIPS match that ends it;
+   wa / wb: the blowoff line when A / B wins (a direction in the GM's own words uses fdLast's plain one);
+   own(A,B): the ending is a match named for the pair (an fdx_ entry, like a write-in), with its icon oi and line od. New ones go on the end: saves keep a direction by its index */
 const FD_DIRS=[
- {t:'{A} threw {B} a birthday bash, but forgot {B} is a Jehovah\'s Witness.',r:'bday'},
- {t:'{A} ate {B}\'s last slice of banana bread.',r:'bake'},
- {t:'{A} secretly raised {B}\'s child to be a bit of a rascal.',r:'play'},
- {t:'{A} freed {B} from jail, but {B} was having a nice time in there.',r:'off',rn:'Loser goes back to jail'},
- {t:'{A}\'s garage band covered {B}\'s song without asking.',r:'band'},
- {t:'{B} carried {A} to the top of Mount Everest after {A:they} passed out, and now {A} is convinced {B} was trying to steal {A:their} mountaineering glory.',r:'peak'},
- {t:'{A} called {B} a twink, but {B} identifies more as a bear.',r:'lumber'},
- {t:'{A}\'s shockingly accurate weather predictions on TikTok are making licensed meteorologist {B} look bad by comparison.',r:'heel',need:(A,B)=>A.al==='f'||B.al==='f'},
- {t:'{A} and {B} went to the same high school, and {A} won\'t stop bringing up how badly {B} embarrassed {B:themself} at prom.',r:'prom'},
- {t:'{A} bought {B} skydiving lessons for {B:their} anniversary, knowing {B:they\'re} scared of heights.',r:'scaff'},
- {t:'Word got back to {B} that {A} called {B:their} interior design choices "cheugy" after a dinner party.',r:'makeover'},
- {t:'{A}\'s "mating dance" at the bar toward {B}\'s partner was a little much.',r:'dance'},
- {t:'{A} was really just feeling like kicking {B}\'s ass.',r:'brawl'},
- {t:'{A} slurped down the whole noodle when trying to Lady and the Tramp it with {B}.',r:'spag'},
- {t:'{A} shot {B} with a gun and isn\'t sorry about it.',r:'duel'},
- {t:'{A} went so hard on the teeter-totter that it sent {B} off the chair, and {B} will not be convinced it was an accident.',r:'beat'},
- {t:'{A} put {B} at the top of a rather unflattering Buzzfeed listicle.',r:'delete'},
- {t:'{A} hired {B} to watch {A:their} dog, Anthony, over the holidays, and {B} fell in love with the dog and won\'t give him up.',r:'pole'},
- {t:'{A} played a fleshy clarinet made from {B}\'s wife, and {B} took exception to that.',r:'music'},
- {t:'{A} really, really, really, really, really doesn\'t like {B}.',own:(A,B)=>`Kill ${B.name} Deathmatch`,oi:'🔪',od:'Barbed wire, thumbtacks and a lot of pent-up feelings.'},
- {t:'{A}\'s souped-up monster truck guzzles gas and flies right in the face of {B}\'s environmentalist movement.',r:'brawl'},
- {t:'{B} has finally had enough of arguing with {A} about whether the earth is flat.',r:'library'}];
+ {t:'{A} threw {B} a birthday bash, but forgot {B} is a Jehovah\'s Witness.',r:'bday',
+  wa:'{A} wins, so {B} is getting a party every year, like it or not.',
+  wb:'{B} put {A} face-first through the sheet cake, and nobody is ever singing to {B:them} again.'},
+ {t:'{A} ate {B}\'s last slice of banana bread.',r:'bake',
+  wa:'{A} beat {B} and ate the new loaf too.',
+  wb:'{B} won back {B:their} honor and a fresh loaf, and {A} doesn\'t get a slice.'},
+ {t:'{A} secretly raised {B}\'s child to be a bit of a rascal.',r:'play',
+  wa:'{A} keeps Timmy, who celebrated by kicking {B} in the shin.',
+  wb:'{B} gets {B:their} kid back, and Timmy is grounded until college.'},
+ {t:'{A} freed {B} from jail, but {B} was having a nice time in there.',r:'jail',
+  wa:'{A} sent {B} back to jail for the night, and {B} had a lovely time.',
+  wb:'{B} got {A} locked up for the night. {A} admits the pudding was excellent.'},
+ {t:'{A}\'s garage band covered {B}\'s song without asking.',r:'band',
+  wa:'{A}\'s garage band closed the show with {B}\'s song, and it\'s the better version.',
+  wb:'{B} smashed the last guitar, and {A}\'s garage band has broken up over creative differences.'},
+ {t:'{B} carried {A} to the top of Mount Everest after {A:they} passed out, and now {A} is convinced {B} was trying to steal {A:their} mountaineering glory.',r:'peak',
+  wa:'{A} planted the flag, and nobody had to carry {A:them} this time.',
+  wb:'{B} planted the flag, then carried {A} back down the mountain. Again.'},
+ {t:'{A} called {B} a twink, but {B} identifies more as a bear.',r:'lumber',
+  wa:'The flannel has spoken: {A} won, and {B} is a twink until further notice.',
+  wb:'{B} mauled {A}, and nobody will ever question that {B} is a bear again.'},
+ {t:'{A}\'s shockingly accurate weather predictions on TikTok are making licensed meteorologist {B} look bad by comparison.',r:'storm',
+  wa:'{A} called it: a 100% chance of {B} losing. That license is going in the shredder.',
+  wb:'{B} made landfall on {A}, who never saw it coming. Always trust a licensed meteorologist.'},
+ {t:'{A} and {B} went to the same high school, and {A} won\'t stop bringing up how badly {B} embarrassed {B:themself} at prom.',r:'prom',
+  wa:'{A} took the crown, and now has a second embarrassing night of {B}\'s to bring up forever.',
+  wb:'{B} is finally prom royalty, and {A} is the one going home covered in punch.'},
+ {t:'{A} bought {B} skydiving lessons for {B:their} anniversary, knowing {B:they\'re} scared of heights.',r:'scaff',
+  wa:'{A} threw {B} off the scaffold, and is already shopping for {B}\'s next anniversary.',
+  wb:'{B} conquered {B:their} fear of heights by throwing {A} off one.'},
+ {t:'Word got back to {B} that {A} called {B:their} interior design choices "cheugy" after a dinner party.',r:'makeover',
+  wa:'{A} won, and {B}\'s "Live, Laugh, Love" sign did not survive.',
+  wb:'{B} put {A} through the coffee table, and it really tied the room together.'},
+ {t:'{A}\'s "mating dance" at the bar toward {B}\'s partner was a little much.',r:'dance',
+  wa:'{A} won with the mating dance, and {B}\'s partner is clapping a little too hard.',
+  wb:'{B} shut the mating dance down for good. {A} is banned from the bar and the dance floor.'},
+ {t:'{A} was really just feeling like kicking {B}\'s ass.',r:'brawl',
+  wa:'{A} felt like kicking {B}\'s ass, and then {A} kicked {B}\'s ass.',
+  wb:'{A} felt like kicking {B}\'s ass, but {B} did all the ass-kicking.'},
+ {t:'{A} slurped down the whole noodle when trying to Lady and the Tramp it with {B}.',r:'spag',
+  wa:'{A} buried {B} in pasta and slurped down the last noodle, too.',
+  wb:'{B} beat {A} and finally got a whole noodle of {B:their} own. It was not shared.'},
+ {t:'{A} shot {B} with a gun and isn\'t sorry about it.',r:'duel',
+  wa:'{A} won the duel and still isn\'t sorry about it.',
+  wb:'{B} got even at ten paces, and now {A} is a little bit sorry.'},
+ {t:'{A} went so hard on the teeter-totter that it sent {B} off the chair, and {B} will not be convinced it was an accident.',r:'beat',
+  wa:'{A} launched {B} off the teeter-totter again, and that one was definitely not an accident.',
+  wb:'{B} sent {A} flying off the teeter-totter and swears it was an accident.'},
+ {t:'{A} put {B} at the top of a rather unflattering Buzzfeed listicle.',r:'delete',
+  wa:'{A} won, so the listicle stays up, with tonight added as a bonus entry about {B}.',
+  wb:'{B} deleted the listicle, and most of {A}.'},
+ {t:'{A} hired {B} to watch {A:their} dog, Anthony, over the holidays, and {B} fell in love with the dog and won\'t give him up.',r:'pole',
+  wa:'{A} brought Anthony down and is taking him home. {B} gets him on weekends.',
+  wb:'{B} brought Anthony down and is keeping him. {A} gets a holiday card with a paw print.'},
+ {t:'{A} played a fleshy clarinet made from {B}\'s wife, and {B} took exception to that.',r:'music',
+  wa:'{A} played {B} out of the building on the fleshy clarinet. Nobody enjoyed it.',
+  wb:'{B} silenced the fleshy clarinet for good and is taking {B:their} wife home.'},
+ {t:'{A} really, really, really, really, really doesn\'t like {B}.',own:(A,B)=>`Kill ${B.name} Deathmatch`,oi:'🔪',od:'Barbed wire, thumbtacks and a lot of pent-up feelings.',
+  wa:'{A} won, and still really, really, really doesn\'t like {B}.',
+  wb:'{B} survived the match named after killing {B:them}. {A} really, really doesn\'t like that.'},
+ {t:'{A}\'s souped-up monster truck guzzles gas and flies right in the face of {B}\'s environmentalist movement.',r:'brawl',
+  wa:'{A} beat {B}, then parked the monster truck on {B}\'s hybrid and left the engine running.',
+  wb:'{B} beat {A} and is turning the monster truck into a community garden.'},
+ {t:'{B} has finally had enough of arguing with {A} about whether the earth is flat.',r:'library',
+  wa:'{A} won, so for tonight the earth is whatever shape {A} says it is.',
+  wb:'{B} ended the argument by hitting {A} with the globe.'},
+ {t:'{A} went too far by mocking the death of {B}\'s beloved manager, Jerry Partridge. It\'s up to {B} to avenge Jerry\'s name.',r:'jerry',
+  wa:'{A} won, and there\'s no justice for Jerry tonight. The framed photo looks furious.',
+  wb:'{B} got justice for Jerry. Rest easy, Jerry Partridge.'},
+ {t:'{A} removed all the doorknobs from {B}\'s house, trapping {B:them} inside for weeks.',r:'knob',
+  wa:'{A} won and left with every doorknob in the arena. {B} could be in there for weeks.',
+  wb:'{B} beat {A} with a sack of doorknobs, and every door in {B:their} house opens again.'},
+ {t:'{A} getting a new tattoo that reads "I hate {B}" was all the evidence {B} needed that their friendship really was over.',r:'tattoo',
+  wa:'{A} grabbed the tattoo gun and added a second line: "And I beat {B}, too."',
+  wb:'{B} grabbed the tattoo gun, and {A}\'s tattoo now reads "I hate losing to {B}."'},
+ {t:'{B} bears a shocking resemblance to {A}\'s ex-spouse, and {A} is going to take out years of hurt from that relationship on {B}.',r:'court',
+  wa:'The court rules for {A}, who gets the house, the boat and some closure. {B} never even met the ex.',
+  wb:'Case dismissed: {B} won, and {A} owes {B:them} alimony.'}];
 window.FD_DIRS=FD_DIRS;window.FD_STIPS=FD_STIPS;
 /* a match the GM names for a write-in direction: its own STIPS entry (fdx_<pair>), at a set price, re-made from S.fs on load */
 const FD_OWN_C=20,FD_OWN_B={sh:3,br:3,pw:1,fl:1,te:1};window.FD_OWN_C=FD_OWN_C;
 const ownKey=k=>'fdx_'+String(k).replace(/[^A-Za-z0-9]/g,'_');
-function fdReg(st){st=st||S;if(!st||!st.fs)return;for(const k in st.fs){const d=st.fs[k]&&st.fs[k].dir;if(!d||!/^fdx_/.test(d.r||'')||!d.sn)continue;
+function fdReg(st){st=st||S;if(!st||!st.fs)return;for(const k in st.fs){const d=st.fs[k]&&st.fs[k].dir;
+ /* a feud saved when its direction ended another way (a heel turn, written off TV) takes the match it ends in now */
+ const D=d&&d.i>=0&&FD_DIRS[d.i];if(D&&D.r&&d.r!==D.r)d.r=D.r;
+ if(!d||!/^fdx_/.test(d.r||'')||!d.sn)continue;
  if(!STIPS[d.r]||STIPS[d.r].n!==d.sn){STIPS[d.r]={n:d.sn,i:d.si||'✍️',g:'feud',fd:1,own:1,inj:1.3,f:6,c:FD_OWN_C,hb:5,b:Object.assign({},FD_OWN_B),d:d.sd||'A match made for this feud.'};STIP_COST[d.r]=FD_OWN_C}}}
 window.fdReg=fdReg;
 /* a picked list direction as a stored one: own() ones get the pair's named match */
@@ -88,17 +152,19 @@ const pairs=m=>{const ids=[...new Set((m.sides||[]).flat().filter(Boolean))],out
 /* a title one of them holds and the other doesn't */
 function titleHeld(a,b){const t=Object.values(S.titles||{}).find(t=>t.holders&&t.holders.length&&t.holders.includes(a)!==t.holders.includes(b));return t?{t,h:t.holders.includes(a)?a:b,o:t.holders.includes(a)?b:a}:null}
 function fdLine(d){return d.i>=0&&FD_DIRS[d.i]?fill(FD_DIRS[d.i].t,d.a,d.b):String(d.t||'')}
+/* the blowoff line: the direction's own for whoever won, or the plain one for a direction in the GM's own words */
+function fdLast(d,wid){const D=d.i>=0&&FD_DIRS[d.i],t=D&&(wid===d.a?D.wa:D.wb);return t?fill(t,d.a,d.b):`${W(wid).name} gets the last word.`}
 /* the ending in plain words: its icon, its name and exactly what has to happen */
-function fdEnd(d){const A=W(d.a),B=W(d.b);if(!A||!B)return {i:'',n:'',d:''};const r=d.r,D=d.i>=0?FD_DIRS[d.i]:null,nm=D&&D.rn,dec='clean or with an upset';
+function fdEnd(d){const A=W(d.a),B=W(d.b);if(!A||!B)return {i:'',n:'',d:''};const r=d.r,dec='clean or with an upset';
  if(isM(r)||/^fdx_/.test(r||'')){const n=d.sn||STIPS[r].n;return {i:STIPS[r]?STIPS[r].i:d.si||'✍️',n,d:`Only a ${n} ends it. Book ${A.name} vs ${B.name} in one (it opens up for these two only) and finish it ${dec}.`}}
- if(r==='turn'){const tw=w=>`${w.name} turns ${w.al==='f'?'heel':'face'}`;return {i:'🔄',n:nm||'The loser turns',d:`Book ${A.name} vs ${B.name}. Whoever loses ${dec} turns: if ${A.name} loses, ${tw(A)}; if ${B.name} loses, ${tw(B)}. Then it's over.`}}
- if(r==='heel'){const tw=w=>w.al==='f'?`${w.name} turns heel`:`${w.name}, already a heel, just gets nastier`;return {i:'😈',n:nm||'Heel turn',d:`Book ${A.name} vs ${B.name}. Whoever loses ${dec} turns heel: if ${A.name} loses, ${tw(A)}; if ${B.name} loses, ${tw(B)}. Then it's over.`}}
- if(r==='off')return {i:'🚑',n:nm||'The loser is written off TV',d:`Book ${A.name} vs ${B.name}. Whoever loses ${dec} is written off TV for ${FD_OFF} weeks, and the feud is over.`};
- if(r==='title'){const th=titleHeld(d.a,d.b);return {i:'🏆',n:nm||'A title changes hands',d:th?`Book ${A.name} vs ${B.name} with the ${th.t.n} title on the line. If ${W(th.o).name} wins it ${dec}, the feud is over.`:`One of them has to win a title from the other, ${dec}. Neither holds one right now.`}}
+ if(r==='turn'){const tw=w=>`${w.name} turns ${w.al==='f'?'heel':'face'}`;return {i:'🔄',n:'The loser turns',d:`Book ${A.name} vs ${B.name}. Whoever loses ${dec} turns: if ${A.name} loses, ${tw(A)}; if ${B.name} loses, ${tw(B)}. Then it's over.`}}
+ if(r==='heel'){const tw=w=>w.al==='f'?`${w.name} turns heel`:`${w.name}, already a heel, just gets nastier`;return {i:'😈',n:'Heel turn',d:`Book ${A.name} vs ${B.name}. Whoever loses ${dec} turns heel: if ${A.name} loses, ${tw(A)}; if ${B.name} loses, ${tw(B)}. Then it's over.`}}
+ if(r==='off')return {i:'🚑',n:'The loser is written off TV',d:`Book ${A.name} vs ${B.name}. Whoever loses ${dec} is written off TV for ${FD_OFF} weeks, and the feud is over.`};
+ if(r==='title'){const th=titleHeld(d.a,d.b);return {i:'🏆',n:'A title changes hands',d:th?`Book ${A.name} vs ${B.name} with the ${th.t.n} title on the line. If ${W(th.o).name} wins it ${dec}, the feud is over.`:`One of them has to win a title from the other, ${dec}. Neither holds one right now.`}}
  return {i:'',n:'',d:''}}
 /* the endings you can give a direction in your own words */
 function fdEndKeys(a,b){const A=W(a),B=W(b);return Object.keys(FD_STIPS).concat(['turn'],A&&B&&(A.al==='f'||B.al==='f')?['heel']:[],['off'],titleHeld(a,b)?['title']:[])}
-window.fdOf=fdOf;window.fdLine=fdLine;window.fdEnd=fdEnd;window.fdEndKeys=fdEndKeys;
+window.fdOf=fdOf;window.fdLine=fdLine;window.fdLast=fdLast;window.fdEnd=fdEnd;window.fdEndKeys=fdEndKeys;
 
 /* ---------- the rules ---------- */
 /* heat that would make it a blood feud stops just short of it until the feud has a direction */
@@ -131,10 +197,11 @@ function fdSettle(m,ctx,notes,th){if(!m||!m.sides||!S.fs)return;const fin=m.nc?'
   if(d.r==='heel'){if(Lo.al==='f'){if(typeof pTurn==='function')pTurn(Lo);else{Lo.al='h';Lo.turnW=AW()}x=` ${Lo.name} has turned heel.`}else x=` ${Lo.name} only gets nastier.`}
   if(d.r==='turn'){if(typeof pTurn==='function')pTurn(Lo);else{Lo.al=Lo.al==='f'?'h':'f';Lo.turnW=AW()}x=` ${Lo.name} has turned ${Lo.al==='f'?'face':'heel'}.`}
   if(d.r==='off'){Lo.inj=Math.max(Lo.inj||0,FD_OFF);Lo.away=true;x=` ${Lo.name} is written off TV for ${FD_OFF} weeks.`}
-  const n=`💥 Feud settled on ${show}: ${Wi.name} vs ${Lo.name}${isM(d.r)?` ended in ${/^The /.test(E.n)?E.n:'the '+E.n}`:` — ${E.n.toLowerCase()}`}, and ${Wi.name} gets the last word.${x} The feud is over.`;
+  const last=fdLast(d,wid);
+  const n=`💥 Feud settled on ${show}: ${Wi.name} vs ${Lo.name}${isM(d.r)?` ended in ${/^The /.test(E.n)?E.n:'the '+E.n}`:` — ${E.n.toLowerCase()}`}. ${last}${x} The feud is over.`;
   notes.push(n);news(n);fhLog(d.a,d.b,{n:`Settled on ${show}: ${E.n}`});
   /* the night it ends, the ending is no secret: it plays in its own box under this segment's banner */
-  S.fdEv=(S.fdEv||[]).filter(e=>AW()-e.w<=1);S.fdEv.push({w:AW(),t:n,end:1,s:fdLine(d),e:`${E.i} ${E.n}`,x:`${Wi.name} gets the last word.${x}`});endFeud(k,`Settled on ${show} (${E.n}) — ${Wi.name} got the last word`,'💥')})}
+  S.fdEv=(S.fdEv||[]).filter(e=>AW()-e.w<=1);S.fdEv.push({w:AW(),t:n,end:1,s:fdLine(d),e:`${E.i} ${E.n}`,x:last+x});endFeud(k,`Settled on ${show} (${E.n}) — ${last}`,'💥')})}
 hookStep('render','feuddir.js: named matches',{before(){try{fdReg()}catch(e){}}});
 hookStep('airPair','feuddir.js: named matches',{before(){try{fdReg()}catch(e){}}});
 hookStep('feudInit','feuddir.js: named matches',{after(c,r,st){try{fdReg(st)}catch(e){}}});
@@ -144,7 +211,7 @@ hookStep('applyMatch','feuddir.js: endings',{before(c,m){c.th=m&&m.title&&S.titl
 /* ---------- picking one ---------- */
 /* directions another feud is using right now aren't offered again while enough others are left */
 function fdUsed(){const u=new Set();for(const k in (S.fs||{})){const d=S.fs[k]&&S.fs[k].dir;if(d&&d.i>=0)u.add(d.i)}return u}
-function fdOpts(k){const r=seeded(String(S.seed||0)+'|fd|'+k+'|'+AW());const u=fdUsed();const [pa,pb]=String(k).split('|');let ix=FD_DIRS.map((_,i)=>i).filter(i=>!FD_DIRS[i].need||FD_DIRS[i].need(W(pa),W(pb)));if(ix.length-[...u].filter(i=>ix.includes(i)).length>=FD_N)ix=ix.filter(i=>!u.has(i));for(let i=ix.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[ix[i],ix[j]]=[ix[j],ix[i]]}return ix.slice(0,FD_N)}
+function fdOpts(k){const r=seeded(String(S.seed||0)+'|fd|'+k+'|'+AW());const u=fdUsed();let ix=FD_DIRS.map((_,i)=>i);if(ix.length-[...u].filter(i=>ix.includes(i)).length>=FD_N)ix=ix.filter(i=>!u.has(i));for(let i=ix.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[ix[i],ix[j]]=[ix[j],ix[i]]}return ix.slice(0,FD_N)}
 window.fdOpts=fdOpts;let FDV=null;
 window.fdOpen=function(a,b,sw){if(!S)return;const k=key(a,b);const f=S.fs&&S.fs[k];const A0=W(a),B0=W(b);if(!A0||!B0||!f||!heatOf(a,b))return toast('That feud is already over.');
  if(fdOf(k))return openFeud(a,b);
