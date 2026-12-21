@@ -55,6 +55,9 @@ function seasonSpan(st){st=st||S;const n=calNow();const w=st.phase==='over'?st.w
  return n.mid&&w>n.mid?{from:n.mid+1,to:n.len}:{from:1,to:n.mid||n.len}}
 function seasonNo(st){st=st||(typeof S!=='undefined'?S:null);return st?(st.sn||st.season||1):1}
 const inSeason=x=>!!x&&x.s===S.season&&x.w>=seasonSpan().from;
+/* a classic-calendar save that hasn't aired its first PPV yet (week 4 or earlier, offline) takes the new year's calendar now:
+   its first PPV is a plain one, not the Royal Rumble. Later saves switch at their next offseason (nextSeason). */
+function calEarly(st){if(!st||!st.w||st.cal||st.online||st.phase==='over'||!(st.week<=4))return;st.cal=calYear(st)}
 function calTour(k){const f=calNow().tour[k];return f==null?undefined:f}
 /* the key of the PPV on week w (or undefined) */
 function calKey(w){const c=calNow().c;return c.ppv[w]}
@@ -64,5 +67,5 @@ function calFirst(){return Math.min(...Object.keys(calNow().c.ppv).map(Number))}
 const G=(n,f)=>Object.defineProperty(globalThis,n,{get:f,configurable:true,enumerable:false});
 G('SEASON',()=>calNow().len);G('SEASON_MID',()=>calNow().mid);G('PPVS',()=>calNow().ppvs);G('SPECIALS',()=>calNow().sp);G('BNG_WEEK',()=>calNow().bng);
 Object.keys(CAL_WK).forEach(n=>G(n,()=>calNow().wk[CAL_WK[n]]));
-Object.assign(globalThis,{calYear,calNow,calTour,calKey,calFirst,calPpvAt,seasonSpan,seasonNo,inSeason,CAL_CLASSIC,PPV_NAMES,AS_PPV_NAMES});
+Object.assign(globalThis,{calYear,calNow,calTour,calKey,calFirst,calEarly,calPpvAt,seasonSpan,seasonNo,inSeason,CAL_CLASSIC,PPV_NAMES,AS_PPV_NAMES});
 })();

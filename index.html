@@ -40,7 +40,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v908';
+const APP_VERSION='v909';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -4244,7 +4244,7 @@ if(typeof document!=='undefined'&&document.getElementById('app')){
  {const q=new URLSearchParams(location.search).get('game');BOOT_Q=!!q;if(q&&mpGames().some(g=>g.code===q))LS.set('tksim_active',JSON.stringify(mpGames().find(g=>g.code===q)));
   if(q)history.replaceState(null,'',location.pathname);
   try{const a=JSON.parse(LS.get('tksim_active')||'null');const g=a&&LS.get('tksim_game_'+a.code);if(g){LMP={code:a.code,me:a.me,key:a.key};S=JSON.parse(g)}}catch(e){LMP=null}}
- if(!LMP)S=load();if(S&&(!S.w||!S.phase))S=null;dataUpdate(S);ensureTraits(S);econMigrate(S);feudInit(S);seasonMigrate(S);starMigrate(S);calMigrate(S);titleMigrate(S);if(!ON())showMigrate();else cardMigrate();if(S)saveLocal();
+ if(!LMP)S=load();if(S&&(!S.w||!S.phase))S=null;dataUpdate(S);ensureTraits(S);econMigrate(S);feudInit(S);seasonMigrate(S);starMigrate(S);calMigrate(S);calEarly(S);titleMigrate(S);if(!ON())showMigrate();else cardMigrate();if(S)saveLocal();
  joinBoot();loadImg();bkBoot();
  window.addEventListener('tko-ready',()=>{mpConnect();cloudCheck();render()});if(window.TKO)setTimeout(()=>{mpConnect();cloudCheck()},0);
  let lastCk=Date.now(),hidAt=0;document.addEventListener('visibilitychange',()=>{
