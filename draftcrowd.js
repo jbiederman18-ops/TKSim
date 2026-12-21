@@ -26,8 +26,6 @@ function dcNeed(b,w){const gs=fgOf(w).filter(g=>DC_G.includes(g));if(!gs.length)
  if(typeof grpPair==='function')mine.forEach(o=>{let best=-99;fgOf(o).forEach(x=>gs.forEach(y=>best=Math.max(best,grpPair(x,y))));if(best>=5)click++;else if(best<0)clash++});
  v+=Math.min(3,click)*1.2;if(mine.length>=3&&clash>mine.length/2)v-=2.5;
  return {v,why}}
-/* v792: the offline rival drafts for its crowds too on Hard */
-function dcOn(b){return b!=='ai'||(typeof ON==='function'&&ON())||(typeof S!=='undefined'&&S&&S.diff==='hard')}
 function dcTally(b,cls){const c=dcCounts(b),t=dcTargets(b);
  const it=DC_G.map(g=>`<span class="fgw dct${c[g]?'':' z'}" title="${FG_S[g]}: ${c[g]} drafted">${fgLbl(g,`<b>${c[g]}</b>${FG_S[g]}`)}</span>`);
  if(c.und)it.push(`<span class="fgw dct" title="Undiscovered: ${c.und} drafted">${fgLbl('und',`<b>${c.und}</b>Undiscovered`)}</span>`);
@@ -83,7 +81,7 @@ function dcTopHtml(skip){const l=dcTop('p',skip);if(!l.length)return '';
  return `<div class="h small dcth">Top picks for you <span>best fits for your roster, in order</span></div><div class="bboard dctop">${l.map((x,i)=>`<button class="bbr ${x.w.al==='f'?'fc':'hl'}" onclick="showW('${x.w.id}')"><span class="bbk">${i+1}</span><span class="bbn"><b>${esc(x.w.name)}</b><small>${fgOf(x.w).map(g=>`<span class="fg-${g}">${fgIc(g)}</span>`).join('')}${esc(x.why)}</small></span><span class="bbo">${ovr(x.w)}</span><span class="bbm">${dPrice(x.w)}</span></button>`).join('')}</div>`}
 /* draftChoice + crowd needs for human GMs; Auto-pick says why */
 if(typeof draftChoice==='function'){hookStep('draftChoice','draftcrowd.js',{around(dc0,...args){let [brand]=args;
- if(!dcOn(brand)||!S.draft)return dc0.apply(this,args);
+ if(!S.draft)return dc0.apply(this,args);
  try{let pool=Object.values(S.w).filter(w=>inPool(w));const mine=ownList(brand);
   const fit=pool.filter(w=>capOk(w,brand));pool=fit.length?fit:pool.sort((a,b)=>mkt(a)-mkt(b)).slice(0,1);
   const allow=pickBudget(brand);

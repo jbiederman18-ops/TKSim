@@ -32,7 +32,9 @@ function bgSpend(b,card,o){o=o||{};const sh=o.sh||bgShow();let s=0;(card||(S.car
 /* the offline rival keeps Blood & Guts money aside in the weeks before it */
 /* and it keeps a cushion of RIVAL_CUSHION of a week's payroll, so a bad week doesn't put it in the red */
 let RIVAL_CUSHION=.35;
-function bgReserve(b){if(b!=='ai'||(typeof ON==='function'&&ON())||!S||S.phase!=='season')return 0;const d=BNG_WEEK-S.week;return (d>0&&d<=BG_RESERVE?stipPrice('bng',b):0)+Math.round(payroll(b)*RIVAL_CUSHION)}
+/* v919: on Hard it gambles: it keeps only this share of the cushion and spends the rest on its shows */
+let RIVAL_BOLD=.25;
+function bgReserve(b){if(b!=='ai'||(typeof ON==='function'&&ON())||!S||S.phase!=='season')return 0;const d=BNG_WEEK-S.week;return (d>0&&d<=BG_RESERVE?stipPrice('bng',b):0)+Math.round(payroll(b)*RIVAL_CUSHION*(typeof rvReacts==='function'&&rvReacts()?RIVAL_BOLD:1))+(typeof tradeHeld==='function'?tradeHeld():0)}
 /* this week's bills that a normal show won't cover (payroll and rehab bills beyond the TV deal and a 3½★ night's takings) stay in the bank */
 /* what a week usually brings in: the TV deal plus this brand's usual TV-night takings (tickets, merch, ads; a running average
    of its own shows, or the 3½★ estimate before it has any), minus arena & crew */
@@ -130,7 +132,7 @@ function bgRate(b){try{const h=(S.history||[]).filter(x=>x[b]!=null).slice(-BG_R
 /* what a show usually spends on production and stipulations: running averages of TV nights and PPVs (S.bgS), fed by airPair */
 function bgSpendAvg(b,ppv){const o=S.bgS&&S.bgS[b];const v=o&&o[ppv?'ppv':'tv'];return v==null?0:v}
 /* the TV deal next season, at today's audience: renegotiated from the fanbase, with no new-company bonus or light-draft cut */
-function bgNextTv(b){try{return tvIncome(typeof fbAud==='function'?fbAud(b,'tv'):S.fans[b])}catch(e){return tvSigned(b)}}
+function bgNextTv(b){try{return Math.round(tvIncome(typeof fbAud==='function'?fbAud(b,'tv'):S.fans[b])*tvDiffF(b))}catch(e){return tvSigned(b)}}
 /* the month: TV deal every week, the viewership bonus, three TV nights and one PPV night at the same rating (bgRate unless
    r is given), what your shows usually spend on production and stipulations, arena & crew, payroll and rehab. net = what a
    typical month leaves over. nextNet: the same month next season, the TV deal renegotiated at today's audience (the

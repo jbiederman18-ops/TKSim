@@ -23,14 +23,10 @@ six normal games then: you won every season, ~400-430K fans a season, 4-5 mandat
 
 Current baseline (compare new numbers against these; every older run, v354-v831, is in docs/balance-history.md — read it
 only when you need an old number):
-v837 certain mandates, rival mandate steps and money, Easy/Normal retune. 16 games x 2 seasons, --rookie --moderate, seasons
-  won S1/S2 (fans gained K, S1):
-  Easy:   rookie 50/56% (680), moderate 100/100% (892), default 100/100% (1019); rival ~540-650K.
-  Normal: rookie 25/12% (636), moderate 56/56% (861), default 88/88% (981); rival ~730-840K. (32 games: moderate 84/66%.)
-  Hard:   rookie 0/0% (663), moderate 31/25% (850), default 69/62% (979); rival ~800-950K.
-  Mandates met a season: you ~9.6 (default), ~8.4 (moderate), ~6 (rookie); the rival ~9 on Normal and Hard, ~5.3 on Easy
-  (it doesn't chase them there). Rival weeks in the red: Hard ~0.1-0.4 and Normal ~0-0.6 a season; Easy ~0.3-2.8 (S2 worst:
-  its weaker shows earn less than its drafted payroll; the player gains from it).
+v919 the rival plans its PPVs. 10-20 games, --seasons 1 (41 weeks = two full 16-week seasons), seasons won S1/S2 (small samples, +-10%):
+  Easy:   rookie 80/80%, default 90/100%.   Normal: rookie 0/0%, moderate 36/50%, default 77/77%.
+  Hard:   moderate ~0/17%, default ~18/28%.  Fans gained a season: you ~370-400K (default), the rival ~280/220K Easy, ~350/320K
+  Normal, ~470/380K Hard. Hard's rival is in the red ~0-.4 weeks a season (it keeps a smaller cushion, RIVAL_BOLD).
 """
 import argparse, asyncio, json, os, socket, statistics as st, subprocess, sys, tempfile, time
 

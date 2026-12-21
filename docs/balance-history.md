@@ -189,3 +189,12 @@ v831 sim refresh (tools only) and baseline. The mandate step now chases every li
   arcpay 66/82, debut 29/36, feud45 56/73, win2 28/38, me4 25/36, show4 17/40, grow 9/52 (tools/check-mandates.py tests each one).
   Known: the rival delivers almost no debut (4/50) or rookie (1/31) mandates — rivalstory.js mandChase has no step for debut,
   me4, show4, win2, feud45 or grow; and the rival spends ~1-5.5 weeks a season in the red on Hard (S2 worst), the player ~0.
+
+v837 certain mandates, rival mandate steps and money, Easy/Normal retune. 16 games x 2 seasons, --rookie --moderate, seasons
+  won S1/S2 (fans gained K, S1):
+  Easy:   rookie 50/56% (680), moderate 100/100% (892), default 100/100% (1019); rival ~540-650K.
+  Normal: rookie 25/12% (636), moderate 56/56% (861), default 88/88% (981); rival ~730-840K. (32 games: moderate 84/66%.)
+  Hard:   rookie 0/0% (663), moderate 31/25% (850), default 69/62% (979); rival ~800-950K.
+  Mandates met a season: you ~9.6 (default), ~8.4 (moderate), ~6 (rookie); the rival ~9 on Normal and Hard, ~5.3 on Easy
+  (it doesn't chase them there). Rival weeks in the red: Hard ~0.1-0.4 and Normal ~0-0.6 a season; Easy ~0.3-2.8 (S2 worst:
+  its weaker shows earn less than its drafted payroll; the player gains from it).

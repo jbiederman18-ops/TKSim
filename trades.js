@@ -59,6 +59,8 @@ window.tradeSend=function(){if(typeof mpLocked==='function'&&mpLocked())return;c
  const give=sum(t.give)+Math.max(0,t.cash),get=sum(t.get)+Math.max(0,-t.cash);const need=Math.round(get*(1+margin()));const aiN=ownList('ai').length-t.get.length+t.give.length;
  let out;
  if(aiN<18&&t.give.length<t.get.length)out={k:'no',t:`"We can't spare the bodies right now." ${S.rival} turns it down.`};
+ else if(t.cash<0&&-t.cash>aiCash())out={k:'no',t:`"We don't have that kind of cash to spare." ${S.rival} can put in ${aiCash()?`up to ${money(aiCash())}`:'no cash'} right now.`};
+ else if(!aiFits(t.get,t.give))out={k:'no',t:`"We can't fit that salary on the books." ${S.rival} turns it down.`};
  else if(give>=need)out={k:'yes',t:execute(t)};
  else if(give>=get*.7){const ask=Math.ceil((need-give)/STEP)*STEP;out={k:'counter',ask,t:`"Close. Make it ${money(Math.max(0,t.cash)+ask)} on top and you've got a deal."`}}
  else out={k:'no',t:`"No chance." ${S.rival} isn't interested.`};
@@ -67,9 +69,17 @@ window.tradeSend=function(){if(typeof mpLocked==='function'&&mpLocked())return;c
 window.renderTrade_=()=>renderTrade();
 
 /* ---------------- incoming offers: league GMs, and the offline rival ---------------- */
+/* v919: what the rival can put in a deal: its bank after this week's bills and its usual cushion (bgReserve leaves out money already
+   offered), and a payroll that still fits what it earns with the new contract on it */
+const aiCash=()=>Math.max(0,Math.floor(((S.money.ai||0)-(typeof bgBills==='function'?bgBills('ai'):0)-(typeof bgReserve==='function'?bgReserve('ai'):0))/STEP)*STEP);
+const aiFits=(give,get)=>{const pay=ids=>ids.reduce((a,id)=>a+(S.w[id]?sal(S.w[id]):0),0);const more=pay(get)-pay(give);return more<=0||payroll('ai')+more<=(typeof bgCap==='function'?bgCap('ai'):weekEst('ai'))*1.05};
+/* cash in the rival's offers on your desk: already spoken for (budget.js bgReserve) */
+window.tradeHeld=()=>(S.trades||[]).filter(t=>t.from==='ai').reduce((a,t)=>a+Math.max(0,t.cash),0);
+/* an offer it can no longer make good on is taken back */
+function prune(){if(ON()||!S.trades)return;S.trades=S.trades.filter(t=>t.from!=='ai'||!valid(t))}
 function rivalOffer(){if(ON()||S.phase!=='season'||S.week<4||S.week>SEASON-3)return;if((S.trades||[]).some(t=>t.from==='ai'))return;if(Math.random()>.18)return;
  const mine=ownList('p').filter(w=>tradable(w)&&w.pop>=50&&w.pop<=82&&!w.inj);const theirs=ownList('ai').filter(w=>tradable(w)&&!w.inj);if(!mine.length||theirs.length<19)return;
- const T=pick(mine);const tw=worth(T);const opts=theirs.filter(w=>worth(w)<=tw*1.05&&worth(w)>=tw*.45&&w.g===T.g);if(!opts.length)return;const O=pick(opts);
+ const T=pick(mine);const tw=worth(T);const opts=theirs.filter(w=>worth(w)<=tw*1.05&&worth(w)>=tw*.45&&w.g===T.g&&Math.round((tw*.97-worth(w))/STEP)*STEP<=aiCash()&&aiFits([w.id],[T.id]));if(!opts.length)return;const O=pick(opts);
  const gap=Math.round(tw*.97)-worth(O);const cash=Math.max(0,Math.round(gap/STEP)*STEP);/* the rival sweetens it with cash (from pays to) */
  S.trades=(S.trades||[]).concat([{id:'tr'+nextId(),from:'ai',to:'p',give:[O.id],get:[T.id],cash,at:AW()}]);news(`📞 ${S.rival} called about ${T.name}.`)}
 window.tradeAnswer=function(id,yes){if(typeof mpLocked==='function'&&mpLocked())return;const i=(S.trades||[]).findIndex(t=>t.id===id);if(i<0)return;const t=S.trades[i];
@@ -78,11 +88,11 @@ window.tradeAnswer=function(id,yes){if(typeof mpLocked==='function'&&mpLocked())
  S.trades.splice(i,1);save();refresh()};
 window.tradeWithdraw=function(id){S.trades=(S.trades||[]).filter(t=>t.id!==id);save();refresh()};
 function refresh(){closeModal();render()}
-hookStep('endWeek','trades: expire offers, rival offer',{after(){try{S.trades=(S.trades||[]).filter(t=>AW()-t.at<=(ON()?3:1));rivalOffer()}catch(e){console.warn('trades',e)}}});
+hookStep('endWeek','trades: expire offers, rival offer',{after(){try{S.trades=(S.trades||[]).filter(t=>AW()-t.at<=(ON()?3:1));prune();rivalOffer()}catch(e){console.warn('trades',e)}}});
 function offerRow(t){const giveN=t.give.map(id=>S.w[id]?esc(S.w[id].name):'?').join(' & ')||'cash',getN=t.get.map(id=>S.w[id]?esc(S.w[id].name):'?').join(' & ')||'cash';
  const cash=t.cash?` · ${money(Math.abs(t.cash))} ${t.cash>0?'to you':'from you'}`:'';
  return `<div class="brow"><b>${esc(nameOf(loc(t.from)))}</b> offers <b>${giveN}</b> for your <b>${getN}</b>${cash}<div class="row" style="gap:6px;margin-top:6px"><button class="mini" onclick="tradeAnswer('${t.id}',1)">✅ Accept</button><button class="mini" onclick="tradeAnswer('${t.id}',0)">Decline</button></div></div>`}
-if(typeof briefItems==='function'){hookStep('briefItems','trades.js',{after(ctx,sec){try{const l=(S.trades||[]).filter(t=>t.to===me());const out=(S.trades||[]).filter(t=>t.from===me());
+if(typeof briefItems==='function'){hookStep('briefItems','trades.js',{after(ctx,sec){try{prune();const l=(S.trades||[]).filter(t=>t.to===me());const out=(S.trades||[]).filter(t=>t.from===me());
  if(l.length)sec.unshift({i:'🔁',t:`Trade offers · ${l.length}`,u:1,rows:l.map(offerRow)});
  if(out.length)sec.push({i:'🔁',t:'Your trade offers',rows:out.map(t=>`<div class="brow">Waiting on <b>${esc(nameOf(loc(t.to)))}</b>: ${t.give.map(id=>S.w[id]?esc(S.w[id].name):'?').join(' & ')||'cash'} for ${t.get.map(id=>S.w[id]?esc(S.w[id].name):'?').join(' & ')||'cash'} <button class="mini" onclick="tradeWithdraw('${t.id}')">Withdraw</button></div>`)})}catch(e){console.warn(e)}return sec}})}
 

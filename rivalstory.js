@@ -12,7 +12,7 @@
    bank: starts an arc on your rule (its price in the bank) without keeping its usual cushion on top (off on every level: a
    rival that spends its cushion ends up in the red) ·
    pitch (Hard): its wrestlers pitch ideas too (rvPitch below) */
-const RV={easy:{arcs:2,rest:8,prom:1,goal:.15,chant:.15,pay:0,mand:0,bank:0,pitch:0},normal:{arcs:2,rest:8,prom:1,goal:.5,chant:.5,pay:0,mand:1,bank:0,pitch:0},hard:{arcs:2,rest:0,prom:2,goal:.9,chant:.9,pay:1,mand:1,bank:0,pitch:1}};
+const RV={easy:{arcs:1,rest:8,prom:1,goal:.15,chant:.15,pay:0,mand:0,bank:0,pitch:0},normal:{arcs:2,rest:8,prom:1,goal:.5,chant:.5,pay:0,mand:1,bank:0,pitch:0},hard:{arcs:2,rest:0,prom:2,goal:.9,chant:.9,pay:1,mand:1,bank:0,pitch:1}};
 const RV_NEED=3;
 /* on Easy and Normal the rival eases in during your first year: nothing extra until your first PPV is behind you (week 5 in a
    new year), one story until the second is (week 9), then the full rival. A save still on the 40-week classic year
@@ -21,6 +21,8 @@ const RAMP=()=>window.RV_RAMP||(typeof SEASON_MID==='number'?[calFirst()+1,Objec
 const rvDiff=()=>RV[S.diff]?S.diff:'normal';
 const cfg=()=>{if(!S||(typeof ON==='function'&&ON()))return null;const c=RV[rvDiff()],R=RAMP();if(rvDiff()==='hard'||AW()>=R[1])return c;return AW()<R[0]?{...c,arcs:0,prom:0,goal:0,chant:0}:{...c,arcs:1}};
 window.rvRamp=T=>{const R=RAMP();return rvDiff()==='hard'||AW()>=R[1]?T:{...T,n:AW()<R[0]?0:Math.min(T.n,1)}};
+/* 0: still easing in (nothing extra yet) · 1: half way · 2: the full rival */
+window.rvEase=()=>{const R=RAMP();return rvDiff()==='hard'||AW()>=R[1]?2:AW()<R[0]?0:1};
 window.RV=RV;
 const {aPopF,aRiseF,aEase,aRQ,ARC_WEEKS,ARC_SLACK,ARC_PAY0,ARC_PAYQ,ARC_PAYMAX,ARC_PAY_PPV,ARC_BUILD,ARC_STORYP,ARC_STORYH,ARC_GREAT,ARC_FBQ0,ARC_FBQLO,ARC_FANS,ARC_RISEF,ARC_RISEPOP,ARC_FAIL}=window.ARC_RULES;
 const ended=()=>{S.rvEnds=(S.rvEnds||[]).concat([AW()]).slice(-6)};
@@ -81,8 +83,10 @@ window.rvPromise=function(){const c=cfg();if(!c||!c.prom||S.phase!=='season')ret
    one ordinary match on its card (never a title, program, tournament, promised or stipulation match). ---- */
 window.rvGoals=b=>{const c=cfg();return !!(c&&b==='ai'&&(c.goal||c.chant))};
 const tried=(o,p)=>{if(o.try==null)o.try=Math.random()<p;return o.try};
+/* a PPV match it planned (rivalplan.js) is never changed */
+const kept=m=>!!PPVS[S.week]&&typeof rvPlanned==='function'&&m.sides.length===2&&rvPlanned(m.sides[0][0],m.sides[1][0]);
 function plain(card){const prog=new Set((S.aiProg||[]).flatMap(p=>[p.a,p.b]).concat((S.rvProm||[]).map(x=>x.id)));
- return card.filter(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.type==='singles'&&!sl.d.title&&!sl.d.tour&&!sl.d.ri&&(!sl.d.stip||sl.d.stip==='std')&&!sl.d.sides.flat().some(i=>prog.has(i)))
+ return card.filter(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.type==='singles'&&!sl.d.title&&!sl.d.tour&&!sl.d.ri&&(!sl.d.stip||sl.d.stip==='std')&&!sl.d.sides.flat().some(i=>prog.has(i))&&!kept(sl.d))
   .sort((a,b)=>sum(a)-sum(b))}
 const sum=sl=>sl.d.sides.flat().reduce((x,i)=>x+S.w[i].pop,0);
 const onCard=card=>new Set(card.flatMap(sl=>!sl||!sl.d?[]:sl.k==='match'?sl.d.sides.flat():[sl.d.a,sl.d.b]).filter(Boolean));
@@ -105,7 +109,7 @@ const free=card=>plain(card).filter(sl=>!sl.d._rv);
 /* the mandate can also take a slot the week's goal or the chant changed (never a kept promise, _pr) */
 /* and, last, a singles match of a program that isn't an arc (the program loses a week; never an arc, a title or a promise) */
 const loose=card=>{const arc=new Set(live().flatMap(p=>[p.a,p.b])),pr=new Set((S.rvProm||[]).map(x=>x.id)),pl=new Set(plain(card));
- return card.filter(sl=>sl&&sl.k==='match'&&!sl.opt&&sl.d&&!pl.has(sl)&&sl.d.type==='singles'&&!sl.d.title&&!sl.d.tour&&!sl.d.ri&&(!sl.d.stip||sl.d.stip==='std')&&!sl.d._pr&&!sl.d.sides.flat().some(i=>arc.has(i)||pr.has(i)))};
+ return card.filter(sl=>sl&&sl.k==='match'&&!sl.opt&&sl.d&&!pl.has(sl)&&sl.d.type==='singles'&&!sl.d.title&&!sl.d.tour&&!sl.d.ri&&(!sl.d.stip||sl.d.stip==='std')&&!sl.d._pr&&!kept(sl.d)&&!sl.d.sides.flat().some(i=>arc.has(i)||pr.has(i)))};
 const spare=card=>free(card).concat(plain(card).filter(sl=>sl.d._rv&&!sl.d._pr),loose(card));
 function keep(card,show){const c=cfg();if(!c||!c.pay||!show.ppv)return;const u=onCard(card);
  for(const pr of (S.rvProm||[]).filter(x=>x.due<=AW()&&!u.has(x.id))){const w=S.w[pr.id];if(!w||w.own!=='ai'||w.inj)continue;

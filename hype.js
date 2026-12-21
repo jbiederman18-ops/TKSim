@@ -11,19 +11,18 @@
 (function(){
 const START=30,ANN_MAX=4;
 /* a signed match sells the PPV by how hot its feud is right now, so it keeps growing after the ink dries: one step per feud tier */
-const ANN_V=HYPE_V,ANN_AI=6;
+const ANN_V=HYPE_V;
 const annV=h=>ANN_V[FTIER.filter(t=>(h||0)>=t[0]).length];
 window.HYPE_ANN=[ANN_V[0],ANN_MAX,ANN_V[3]];/* training camp and the player guide quote these */
 function HY(b){S.hype=S.hype||{};return S.hype[b]=S.hype[b]||{v:START,log:[]}}
 function np(){return PPVS[S.week]?{w:S.week,n:PPVS[S.week]}:nextPPVAfter(S.week)}
-/* the matches announced for P: their feud keys (the rival offline just advertises its card; harder rivals build better) */
-const annK=(b,P)=>P&&(b==='p'||!ON())&&b!=='ai'?(S.promises||[]).filter(pr=>pr.week===P.w&&(pr.kind==='contract'||pr.kind==='callout')).map(pr=>key(pr.a,pr.b)):[];
-const aiAnn=b=>b==='ai'&&!ON()?{easy:0,normal:0,hard:1}[S.diff]||0:0;
-function announced(b,P){return P?Math.min(ANN_MAX,aiAnn(b)+annK(b,P).length):0}
+/* the matches announced for P: their feud keys (the offline rival's are the ones it signed, rivalplan.js) */
+const annK=(b,P)=>!P?[]:b==='ai'&&!ON()?(typeof rvSignKeys==='function'?rvSignKeys(P.w):[]):b==='p'||!ON()?(S.promises||[]).filter(pr=>pr.week===P.w&&(pr.kind==='contract'||pr.kind==='callout')).map(pr=>key(pr.a,pr.b)):[];
+function announced(b,P){return P?Math.min(ANN_MAX,annK(b,P).length):0}
 /* the hottest ANN_MAX of them count */
 const annSum=hs=>hs.map(annV).sort((x,y)=>y-x).slice(0,ANN_MAX).reduce((a,x)=>a+x,0);
 const heats=ks=>ks.map(k=>(S.heat&&S.heat[k])||0);
-function annPts(b,P){return P?aiAnn(b)*ANN_AI+annSum(heats(annK(b,P))):0}
+function annPts(b,P){return P?annSum(heats(annK(b,P))):0}
 function hype(b){const h=HY(b);return clamp(Math.round(h.v+(h.annW===S.week?h.ann:annPts(b,np()))),0,100)}
 window.hypeOf=hype;
 /* PPV night pays on the build as it stood at the bell: the promises are settled and the feuds blown off before the takings are counted */
@@ -61,11 +60,11 @@ if(typeof tixRev==='function'){hookStep('tixRev','hype.js',{around(t0,...args){l
 /* ---------------- display ---------------- */
 function card(compact){const P=np();if(!P||S.phase!=='season')return '';const v=hype('p');const [ic,wd]=word(v);const h=HY('p');const ann=announced('p',P);const goHome=P.w===S.week+1;const tonight=P.w===S.week;
  const tips=[];if(ann<ANN_MAX)tips.push(`Announce PPV matches with a <b>Contract Signing</b> (${ann}/${ANN_MAX} announced). The hotter the feud, the more hype`);if(goHome)tips.push('This is the <b>go-home show</b>: feature your PPV names and make it a strong one');
- const rows=(h.log||[]).slice(-3).reverse().map(x=>`<div class="row sb tiny"><span>${esc(x.t)}</span><b class="${x.d>=0?'good':'bad'}">${x.d>=0?'+':''}${x.d}</b></div>`).join('')+(ann?`<div class="row sb tiny"><span>${ann} match${ann>1?'es':''} announced</span><b class="good">+${annPts('p',P)}</b></div>`:'');
+ const theirs=!ON()&&typeof rvAnnounced==='function'?rvAnnounced():[];const rows=(h.log||[]).slice(-3).reverse().map(x=>`<div class="row sb tiny"><span>${esc(x.t)}</span><b class="${x.d>=0?'good':'bad'}">${x.d>=0?'+':''}${x.d}</b></div>`).join('')+(ann?`<div class="row sb tiny"><span>${ann} match${ann>1?'es':''} announced</span><b class="good">+${annPts('p',P)}</b></div>`:'');
  return `<div class="card"><div class="row sb"><b>${ic} ${tonight?'Tonight':`Road to ${esc(P.n)}`}</b><span class="tg ${v>=60?'good':v<25?'bad':''}">${wd} · ${sell(v)}% sold</span></div>
   <div style="height:8px;border-radius:4px;background:var(--line,#333);overflow:hidden;margin:8px 0"><div data-hyv="${v}" style="height:100%;width:${v}%;background:var(--gold2,#e8c35a)"></div></div>
   <div class="muted tiny">Hype ${v}/100 · ${tonight?'it pays off tonight: ticket sales and extra fans':`${P.w-S.week} week${P.w-S.week>1?'s':''} to go`}</div>
-  ${compact?'':`${rows?`<div style="margin-top:6px">${rows}</div>`:''}${!tonight&&tips.length?`<div class="tiny" style="margin-top:6px">${tips.map(t=>'💡 '+t).join('<br>')}</div>`:''}`}</div>`}
+  ${compact?'':`${rows?`<div style="margin-top:6px">${rows}</div>`:''}${theirs.length?`<div class="tiny" style="margin-top:6px">📜 <b>${esc(S.rival)}</b> has signed ${theirs.map(esc).join(' · ')}</div>`:''}${!tonight&&tips.length?`<div class="tiny" style="margin-top:6px">${tips.map(t=>'💡 '+t).join('<br>')}</div>`:''}`}</div>`}
 window.hypeCard=card;
 /* v201: on the Book screen the road to the PPV is one line; what's driving it opens on tap */
 function slim(){const P=np();if(!P||S.phase!=='season')return '';const v=hype('p');const [ic,wd]=word(v);const tonight=P.w===S.week;const full=card(false);

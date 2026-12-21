@@ -97,6 +97,7 @@ v510 converted the old wrappers mechanically, so their label is the file name.
 | `traits.js` | Traits and fan-group matchups (v425) |
 | `arcs.js` | Wrestler arcs: board, stops, payoffs, held stories (v426+) |
 | `rivalstory.js` | The offline rival's arcs and promises (v492) |
+| `rivalplan.js` | The offline rival's PPV plan on Normal and Hard (v919): `S.rvPlan` picks its matches after each PPV, builds, signs and delivers them. `DIFF_RULES` (index.html, by `AIQ`) holds every rule a difficulty changes (new games only, `S.dr`); each must be printed on the picker by `diffWords` — no hidden bonuses. How the rival plays each difficulty: `AIQ`, `AI_STORY`, `RV`, `PLAN` |
 | `xrfeed.js` | X Redditino's timeline after the reveal (v505) |
 | `era90.js` | All Stars' 80s/90s skin (`html.as90`), Fax Hotlineo (`XR90`). Card backgrounds always use `var(--cardbg)`, never `url(card-bg.jpg)`. Details: docs/systems.md |
 | `quarters.js` | Quarter-hour ratings — the reveal's scoreboard (v462) |
@@ -115,7 +116,7 @@ v510 converted the old wrappers mechanically, so their label is the file name.
 | When | Run | Must say |
 |---|---|---|
 | Cleanup that shouldn't change play (moving code, hookStep conversions, dead code/CSS) | `python3 tools/check-same.py <older-commit>` (+ `tools/check-screens.py` for CSS or screen code) | "Same game ✓" / "Same screens ✓" |
-| Any change to ratings, fans, money, popularity, stamina, the card or Suggest the rest | `python3 tools/balance-sweep.py --compare <older-commit>` | compare with the current baseline in its docstring (v837). The default size (10 games × 2 seasons, ~1 min) is enough; go bigger, or to more difficulties, only when a difference you care about is close |
+| Any change to ratings, fans, money, popularity, stamina, the card or Suggest the rest | `python3 tools/balance-sweep.py --compare <older-commit>` | compare with the current baseline in its docstring (v919). The default size (10 games × 2 seasons, ~1 min) is enough; go bigger, or to more difficulties, only when a difference you care about is close |
 | League sync, leaguesync.js, or anything that redraws or opens a sheet on its own; a new per-GM object | `node tools/league/league-sim.cjs`, `GMS=4 SCEN=./audit.cjs` | a new per-GM object needs `remapKeys`, or `PRIV` *and* `liftPriv` |
 | The season end, the offseason redraft, or anything a new season resets | `GMS=4 SCEN=./redraft.cjs node tools/league/league-sim.cjs` (+ check-same, which plays 50 weeks) | no `!!` lines |
 | Adding or changing an office-door situation, pitch or agent call | `python3 tools/check-choices.py` (`--pitches`, `--agents`, `--visitors` for the rest of the line) | no DOMINATED / FLAT / SAME answers beyond the docstring's known ones |
