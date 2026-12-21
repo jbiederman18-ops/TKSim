@@ -15,9 +15,9 @@
 const RV={easy:{arcs:2,rest:8,prom:1,goal:.15,chant:.15,pay:0,mand:0,bank:0,pitch:0},normal:{arcs:2,rest:8,prom:1,goal:.5,chant:.5,pay:0,mand:1,bank:0,pitch:0},hard:{arcs:2,rest:0,prom:2,goal:.9,chant:.9,pay:1,mand:1,bank:0,pitch:1}};
 const RV_NEED=3;
 /* on Easy and Normal the rival eases in during your first year: nothing extra until your first PPV is behind you (week 5 in a
-   new year), one story until the Royal Rumble is (week 9), then the full rival. A save still on the 40-week classic year
+   new year), one story until the second is (week 9), then the full rival. A save still on the 40-week classic year
    keeps weeks 7 and 15. window.RV_RAMP overrides it (balance sweeps) */
-const RAMP=()=>window.RV_RAMP||(typeof SEASON_MID==='number'&&typeof RR_WEEK==='number'?[calFirst()+1,RR_WEEK+1]:[7,15]);
+const RAMP=()=>window.RV_RAMP||(typeof SEASON_MID==='number'?[calFirst()+1,Object.keys(PPVS).map(Number).sort((a,b)=>a-b)[1]+1]:[7,15]);
 const rvDiff=()=>RV[S.diff]?S.diff:'normal';
 const cfg=()=>{if(!S||(typeof ON==='function'&&ON()))return null;const c=RV[rvDiff()],R=RAMP();if(rvDiff()==='hard'||AW()>=R[1])return c;return AW()<R[0]?{...c,arcs:0,prom:0,goal:0,chant:0}:{...c,arcs:1}};
 window.rvRamp=T=>{const R=RAMP();return rvDiff()==='hard'||AW()>=R[1]?T:{...T,n:AW()<R[0]?0:Math.min(T.n,1)}};

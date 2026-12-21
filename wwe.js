@@ -3,8 +3,9 @@
    AEW belts, and the calendar alternates the biggest AEW and WWE PPVs. Royal Rumble and Money in the Bank bring their
    signature matches:
      • Royal Rumble (week RR_WEEK): one intergender Rumble locks onto every brand's card. The winner earns their division's world title
-       shot at WrestleMania — against their own brand's champion (belts never leave their show; if their brand's world titles are vacant they're first in line).
-     • Money in the Bank (week MITB_WEEK): a men's and a women's ladder match. The winner holds the briefcase for a year and
+       shot at the next season finale (rrShotWeek: All In in a 32-week year, WrestleMania in a classic one) — against their own
+       brand's champion (belts never leave their show; if their brand's world titles are vacant they're first in line).
+     • Money in the Bank (week MITB_WEEK): one intergender ladder match (v911). The winner holds the briefcase for a year and
        can cash in on a world champion of their division at any time — booked as its own match, or straight after any match
        the champion is in. Unused briefcases expire at the next Money in the Bank.
    Loaded before index.html's main script: the data is read when the main script builds the roster, and the functions run
@@ -200,8 +201,12 @@ const SPK={
  rr:{n:'Royal Rumble',i:'🏟️',type:'rumble',g:'X',size:10,min:6,each:3,get week(){return RR_WEEK}},
  /* the old women's Rumble: never dealt (no week), kept so a card locked in before v558 still reads and airs */
  rrw:{n:"Women's Royal Rumble",i:'🏟️',type:'rumble',g:'F',size:6,min:4},
- mitb:{n:'Money in the Bank',i:'💼',type:'mitb',g:'M',size:6,min:4,get week(){return MITB_WEEK}},
- mitbw:{n:"Women's Money in the Bank",i:'💼',type:'mitb',g:'F',size:5,min:3,get week(){return MITB_WEEK}}};
+ /* v911: one intergender ladder match, like the Rumble */
+ mitb:{n:'Money in the Bank',i:'💼',type:'mitb',g:'X',size:8,min:4,each:3,get week(){return MITB_WEEK}},
+ /* the old women's ladder match: never dealt (no week), kept so a card locked in before v911 still reads and airs */
+ mitbw:{n:"Women's Money in the Bank",i:'💼',type:'mitb',g:'F',size:5,min:3}};
+/* the week the Rumble winner gets their shot: the first season finale after the Rumble */
+function rrShotWeek(){return [WM_WEEK,ALLIN_WEEK].filter(w=>w>RR_WEEK).sort((a,b)=>a-b)[0]||WM_WEEK}
 const isSp=m=>!!m&&(m.type==='rumble'||m.type==='mitb');
 /* a field booked with fewer than this many entrants doesn't go on (an injury on the night can take it one lower) */
 const spMin=m=>Math.max(2,((m&&SPK[m.sp])||{min:3}).min);
@@ -250,17 +255,17 @@ function spHeal(m){if(!isSp(m)||!m.sides)return;const D=SPK[m.sp]||{min:3};const
 function spw(b){S.spw=S.spw||{};let x=S.spw[b];if(!x||x.s!==S.season)x=S.spw[b]={s:S.season,shot:[]};return x}
 /* the best world title of a division held on brand b (or anywhere but b, with other=true) */
 function worldFor(g,b,other,not){return WORLD_T[g].map(id=>S.titles[id]).filter(t=>t&&t.holders.length===1&&S.w[t.holders[0]]&&t.holders[0]!==not&&(other?S.w[t.holders[0]].own&&S.w[t.holders[0]].own!==b:S.w[t.holders[0]].own===b)).sort((x,y)=>y.prestige-x.prestige)[0]||null}
-function rumblePrize(b,m,notes){if(m.nc)return;const W=S.w[(m.sides[m.winner]||[])[0]];if(!W)return;const mine=b==='p'||ON();const D=SPK[m.sp]||SPK.rr;const wm=PPVS[WM_WEEK]||'WrestleMania';
+function rumblePrize(b,m,notes){if(m.nc)return;const W=S.w[(m.sides[m.winner]||[])[0]];if(!W)return;const mine=b==='p'||ON();const D=SPK[m.sp]||SPK.rr;const sw=rrShotWeek(),wm=PPVS[sw]||'WrestleMania';
  W.pop=clamp(W.pop+3,1,100);W.mor=clamp(W.mor+10,0,100);
  /* v259: the last one eliminated looks like a star too — the runner-up gets a smaller bump instead of nothing */
  {const ru=typeof pinOf==='function'?S.w[pinOf(m)]:null;if(ru&&ru.id!==W.id){ru.pop=clamp(ru.pop+1.5,1,100);ru.mor=clamp(ru.mor+5,0,100);if(b==='p'||ON())notes.push(`🥈 ${ru.name} was the last one eliminated — a strong showing (+1.5 popularity).`)}}
  if(WORLD_T[W.g].some(id=>S.titles[id]&&S.titles[id].holders.includes(W.id))){const n=`${D.i} ${W.name} wins the ${D.n} — as a world champion, they head to ${wm} with all the momentum in the world.`;notes.push(n);news(n);return}
  const own=worldFor(W.g,b,false,W.id);
- if(own){const h=S.w[own.holders[0]];if(b==='p')addPromise({kind:'shot',a:W.id,b:h.id,week:WM_WEEK,ppv:wm,title:own.id,why:'Royal Rumble winner'});else spw(b).shot.push({a:W.id,title:own.id});
+ if(own){const h=S.w[own.holders[0]];if(b==='p')addPromise({kind:'shot',a:W.id,b:h.id,week:sw,ppv:wm,title:own.id,why:'Royal Rumble winner'});else spw(b).shot.push({a:W.id,title:own.id});
   const n=`${D.i} ${W.name} wins the ${D.n}! They'll challenge ${h.name} for the ${own.n} title at ${wm}.${b==='p'&&!ON()?" It'll be waiting on your card.":''}`;notes.push(n);if(mine||W.own==='p')news(n);return}
  const n=`${D.i} ${W.name} wins the ${D.n} — with their show's world titles vacant, they're the favorite to be crowned at ${wm}.`;notes.push(n);news(n)}
-/* WrestleMania: the rival's Rumble winner gets their shot at the rival's own champion */
-function spShotsFor(b){if(S.week!==WM_WEEK)return [];return spw(b).shot.map(x=>{const w=S.w[x.a];if(!w||w.own!==b)return null;const t=S.titles[x.title];const tt=t&&t.holders.length===1&&S.w[t.holders[0]]&&S.w[t.holders[0]].own===b&&t.holders[0]!==w.id?t:worldFor(w.g,b,false,w.id);return tt?{a:w.id,title:tt.id}:null}).filter(Boolean)}
+/* the season finale after the Rumble: the rival's Rumble winner gets their shot at the rival's own champion */
+function spShotsFor(b){if(S.week!==rrShotWeek())return [];return spw(b).shot.map(x=>{const w=S.w[x.a];if(!w||w.own!==b)return null;const t=S.titles[x.title];const tt=t&&t.holders.length===1&&S.w[t.holders[0]]&&S.w[t.holders[0]].own===b&&t.holders[0]!==w.id?t:worldFor(w.g,b,false,w.id);return tt?{a:w.id,title:tt.id}:null}).filter(Boolean)}
 
 /* ---- the briefcase ---- */
 function mitbPrize(b,m,notes){if(m.nc)return;const W=S.w[(m.sides[m.winner]||[])[0]];if(!W)return;S.mitb=S.mitb||{};S.mitb[W.id]={g:W.g,s:S.season,aw:AW(),b};
@@ -388,6 +393,6 @@ function ppvMigrate(){if(!S||S.phase!=='season'||!S.card)return;
  if(S.card.p&&!(ON()&&S.online&&S.online.booked&&S.online.booked.p)){const r=ppvFit(S.card.p);
   /* (a roster too thin for a Rumble re-deals to the same card every time — only act on a real change) */
   if(r&&JSON.stringify(r.c)!==JSON.stringify(S.card.p)){S.card.p=r.c;
-   const sh=PPVS[S.week];const what=r.sp?(S.week===RR_WEEK?'the Royal Rumble is':S.week===MITB_WEEK?'the Money in the Bank ladder matches are':'it\'s')+' on the card now':'the card has been reset to the new layout';
+   const sh=PPVS[S.week];const what=r.sp?(S.week===RR_WEEK?'the Royal Rumble is':S.week===MITB_WEEK?'the Money in the Bank ladder match is':'it\'s')+' on the card now':'the card has been reset to the new layout';
    if(!r.quiet)setTimeout(()=>toast(`This week is ${sh} on the new calendar — ${what}${r.drop?`. ${r.drop} booked match${r.drop>1?'es':''} came off to make room`:''}.`),1200)}}
  if(!ON()&&S.card.ai&&(S.card.ai.some(sl=>sl&&sl.d&&sl.d.sp==='rrw')||spKeysFor(S.week).some(k=>!S.card.ai.some(sl=>sl&&sl.d&&sl.d.sp===k))))try{const a=autoBook('ai',curShow(),null);if(a.some(sl=>sl&&sl.d&&sl.d.sp))S.card.ai=a}catch(e){console.warn(e)}}

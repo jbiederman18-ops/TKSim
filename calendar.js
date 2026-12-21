@@ -7,10 +7,10 @@
 const CAL_WWE=new Set(['Royal Rumble','WrestleMania','Money in the Bank','SummerSlam']);
 /* what's special about each PPV, by week */
 function calPPVNote(w){const n=[];
- if(w===RR_WEEK)n.push("An intergender Royal Rumble — the winner earns a world title shot in their division at "+(PPVS[WM_WEEK]||'WrestleMania'));
- if(w===WM_WEEK)n.push('Supershow — the Rumble winner gets their title shot');
- if(w===MITB_WEEK)n.push("Men's and women's ladder matches for the briefcase");
- if(w===ALLIN_WEEK)n.push(typeof calTour==='function'&&calTour('ohc')!=null?'Supershow — the Owen Hart Cup winners get their title shots':'Supershow');
+ if(w===RR_WEEK)n.push("An intergender Royal Rumble — the winner earns a world title shot in their division at "+(PPVS[rrShotWeek()]||'WrestleMania'));
+ if(w===WM_WEEK)n.push(rrShotWeek()===WM_WEEK?'Supershow — the Rumble winner gets their title shot':'Supershow');
+ if(w===MITB_WEEK)n.push('An intergender ladder match for the briefcase');
+ if(w===ALLIN_WEEK)n.push(rrShotWeek()===ALLIN_WEEK?'Supershow — the Rumble winner gets their title shot':typeof calTour==='function'&&calTour('ohc')!=null?'Supershow — the Owen Hart Cup winners get their title shots':'Supershow');
  if(w===SEASON)n.push(SEASON_MID?`Season ${calSeasonOf(w)} ends here, and the year with it: awards, then the offseason`:'The year ends here');
  else if(w===SEASON_MID)n.push(`Season ${calSeasonOf(w)} ends here: awards and the verdict, then season ${calSeasonOf(w)+1} carries on`);
  return n}

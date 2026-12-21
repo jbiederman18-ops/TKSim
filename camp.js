@@ -64,7 +64,7 @@ const CAMP_T={
  crown:{i:'👑',t:'Crown a champion',why:'Belts start vacant. A champion gives the Casuals a title to care about, every defense builds the belt, and the Rumble winner\'s prize is a shot at your world champion.',
   live(){const v=tvc(()=>inaugList().map(t=>t.id),[]);if(!v.length)return {ok:null};const m=matches().find(m=>m.title&&v.includes(m.title));
    return m?{ok:true,d:`The ${esc(S.titles[m.title].n)} title is on the line`}:{ok:false,d:`${v.length} belt${v.length>1?'s':''} without a champion`,a:['Titles',go_('titles')]}}},
- world:{i:'🌍',t:'Crown a world champion',why:'Your world champion is the prize every big story chases: the Royal Rumble winner earns a WrestleMania shot at them. With the world title vacant, nobody has anything to chase.',
+ world:{i:'🌍',t:'Crown a world champion',why:'Your world champion is the prize every big story chases: the Royal Rumble winner earns a title shot at them. With the world title vacant, nobody has anything to chase.',
   live(){const v=tvc(()=>inaugList().filter(t=>WORLD_T.M.concat(WORLD_T.F).includes(t.id)).map(t=>t.id),[]);
    const held=tvc(()=>WORLD_T.M.concat(WORLD_T.F).some(id=>S.titles[id]&&S.titles[id].holders.length&&Wr(S.titles[id].holders[0])&&Wr(S.titles[id].holders[0]).own==='p'),false);
    const m=matches().find(m=>m.title&&v.includes(m.title));if(m)return {ok:true,d:`The ${esc(S.titles[m.title].n)} title is on the line`};

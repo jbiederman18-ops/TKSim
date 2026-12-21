@@ -40,7 +40,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v910';
+const APP_VERSION='v911';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -1268,8 +1268,8 @@ function newCard(){if(typeof tpSync==='function')try{tpSync([])}catch(e){console
  if(S.promises)S.promises=S.promises.filter(pr=>!pr.void);
  /* a tournament match and a title promise never bump each other: whoever is in both works twice (at DD_FAT stamina) */
  const used=new Set(),inTour=new Set(),inShot=new Set();
- /* v168: the Royal Rumble and Money in the Bank ladder matches lock onto the card — the Rumble and the men's ladder match
-  close the show, the women's ladder match opens it hot (drag them anywhere). Your own fields go on empty: you pick the entrants */
+ /* v168: the Royal Rumble and Money in the Bank ladder matches lock onto the card — intergender fields close the show, an
+  old card's women's ladder match opens it hot (drag them anywhere). Your own fields go on empty: you pick the entrants */
  if(ppv)spEmptyDue('p').forEach(m=>{if(f>bk)return;const i=SPK[m.sp].g!=='F'?slots[bk--]:slots[f++];c[i].d=m});
  /* v122: on 3-match TV, tournament matches go on first so promises can't crowd them into a forfeit */
  const placeTour=()=>tourDue('p',new Set([...used].filter(id=>!inShot.has(id))),[]).forEach(m=>{if(f>bk)return;const i=slots[bk--];c[i].d=m;m.sides.flat().forEach(id=>inTour.add(id))});
@@ -1297,7 +1297,7 @@ function curShow(){if(PPVS[S.week])return {name:PPVS[S.week],ppv:true,mine:PPVS[
 /* TV: 3 matches + 2 promos, plus an optional bonus promo (the '?' slot). PPV: 7 matches + 3 optional promos (v767). v318: the optional bonus match is gone. */
 const CARD_TV=['promo','match','promo','match','promo?','match'],CARD_PPV=['match','promo?','match','match','promo?','match','match','promo?','match'];
 /* v168: the Royal Rumble and Money in the Bank cards are shorter — the Rumble and ladder matches already use much of the roster
- (5 matches at the Royal Rumble, the Rumble included; 6 at Money in the Bank, both ladder matches included) */
+ (5 matches at the Royal Rumble, the Rumble included; 6 at Money in the Bank, the ladder match included) */
 const CARD_RR=['match','promo?','match','match','promo?','match','promo?','match'],CARD_MITB=['match','promo?','match','match','promo?','match','match','promo?','match'];
 const cardOf=ppv=>ppv?(S&&S.week===RR_WEEK?CARD_RR:S&&S.week===MITB_WEEK?CARD_MITB:CARD_PPV):CARD_TV;
 const cardMatches=ppv=>cardOf(ppv).filter(k=>k==='match').length;
