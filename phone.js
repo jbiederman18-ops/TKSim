@@ -81,7 +81,9 @@ if(typeof go==='function'){hookStep('go','phone.js',{before(ctx,t){
   try{if(!BACKING&&typeof tab!=='undefined'&&tab&&tab!==t&&typeof S!=='undefined'&&S){TABS.push(tab);if(TABS.length>30)TABS.shift()}}catch(e){}
   }})}
 let armed=false;
-function arm(){if(armed)return;try{history.pushState({tkb:1},'',location.href);armed=true}catch(e){}}
+/* iOS has no back button, and the guard's history entry is what its edge swipe goes back to: skip it there */
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function arm(){if(armed||IOS)return;try{history.pushState({tkb:1},'',location.href);armed=true}catch(e){}}
 /* browsers only honour a back-button guard the page set up after the player has touched it */
 ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,arm,{capture:true,passive:true}));
 function backStep(){
