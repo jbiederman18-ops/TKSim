@@ -57,7 +57,7 @@ function seasonNo(st){st=st||(typeof S!=='undefined'?S:null);return st?(st.sn||s
 const inSeason=x=>!!x&&x.s===S.season&&x.w>=seasonSpan().from;
 /* a classic-calendar save that hasn't aired its first PPV yet (week 4 or earlier, offline) takes the new year's calendar now:
    its first PPV is a plain one. Later saves switch at their next offseason (nextSeason).
-   v914: an offline year drawn before v911 (the Rumble at week 8, Money in the Bank at 20) that hasn't reached week 8 takes
+   v915: an offline year drawn before v911 (the Rumble at week 8, Money in the Bank at 20) that hasn't reached week 8 takes
    the v912 layout: Money in the Bank at 8, the Continental Classic final at 20, the Rumble at 24. Weeks 4, 12 and 28 keep
    their draw (the week-24 draw moves to 20), and promises and mandates due on a moved week take its new name. */
 function calEarly(st){if(!st||!st.w||st.online||st.phase==='over')return;

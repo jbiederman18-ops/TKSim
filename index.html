@@ -40,7 +40,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v914';
+const APP_VERSION='v915';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -1497,7 +1497,7 @@ function favReveal(m,notes){const k=stipKey(m);if(k==='std'||!m.sides)return;m.s
    match points (STAR_PER to a star). Only human GMs' rosters: the offline rival keeps the old, simpler morale (morale.js). */
 /* how much feud heat lifts a match, per point of heat (TV / PPV) */
 /* v405: feuds carry a match — heat is worth more (was .15/.25) and builds faster (HEAT_GAIN, gains only; the weekly fade is unchanged) */
-let HEAT_TV=.22,HEAT_PPV=.28;  /* v416: PPV was .35 (v405), .25 before */
+let HEAT_TV=.22,HEAT_PPV=.25;  /* v914: PPV was .28 (v416), .35 (v405), .25 before */
 /* v438: stories carry a match. Heat pays on a curve (HEAT_KN knees, HEAT_SL slope per heat point up to each knee, in TV-scale
    raw points; a PPV is ×HEAT_PPV/HEAT_TV): a first spark is worth little, a real rivalry (10–40) the most per point, and a
    blood feud keeps climbing but more slowly.
@@ -1578,7 +1578,7 @@ function rateMatch(m,ctx){ctx=ctx||{};
  const multi=m.type==='triple'||m.type==='four'||m.type==='gauntlet'||isSp(m);const typeB=chaosB(all,m);const sameB=crowdShare(sides);
  const mainSl=isMainSlot(m,ctx);const traitB=mean(w=>(ctx.ppv&&hasT(w,'bigm')?5:0)+((multi||st.dare)&&hasT(w,'dare')?4:0)+(mainSl&&hasT(w,'show')?4:0)+trStipFlat(w,sk));
  const fatT=-(()=>{const px=ctx.preview?preFat(m,ctx.ppv):null;return mean(w=>Math.max(0,w.fat+(px&&px[w.id]||0)-FAT_OK))})()*.08;
- const heatT=heatVal(heat,ctx.ppv);const occ=(ctx.ppv?4:0)+(ctx.allin?4:0)+(ctx.special?1:0)+(m.tour?1.5:0)+(isSp(m)?1:0);
+ const heatT=heatVal(heat,ctx.ppv);const occ=(ctx.ppv?2:0)+(ctx.allin?4:0)+(ctx.special?1:0)+(m.tour?1.5:0)+(isSp(m)?1:0);
  /* v626: popularity no longer makes a match better (it draws fans instead, in the fan engine) */
  const base=ring*MB_RING+MB_K;
  /* v80: hot streaks get the crowd invested, the finish shapes how the match lands, and specials/tournaments raise the stakes */
@@ -1668,7 +1668,7 @@ const OVF_MAX=2;
 const STAR_BASE=43,STAR_PER=9.5;
 /* v121: the top of the scale is steeper. Past 4★ each extra star takes more (×1/0.6), because a PPV main event between two
  top-of-the-card stars was landing at 5★ almost every time once their popularity topped out. 4★ and under is unchanged. */
-const STAR_TOP=4.5,STAR_TOPK=.35;/* v626: straight up to 4½★, then each extra star takes about three times as much (was 4★ ×.6 and 4½★ ×.25), so 5★ stays about 1 match in 20 */
+const STAR_TOP=4.5,STAR_TOPK=.25;/* v626: straight up to 4½★, then each extra star takes more (was 4★ ×.6 and 4½★ ×.25). v914: about four times as much (was ×.35), with the PPV occasion +2 (was +4) and HEAT_PPV .25: a hands-on booker's PPV matches hit 5★ about 1 in 9 (was nearly 1 in 3, about two a card), TV about 1 in 40 */
 /* v416: and steeper again past 4½★ (×1/0.25 on top of that): an engaged GM was landing ~1 segment a show at 5★ (37% of PPV segments)
    once feuds got hotter in v405. 4½★ and under is unchanged. */
 const STAR_TOP2=5,STAR_TOPK2=.7;/* v765: past 5★ each extra star takes about 1.4× as much again, so 6★ and 7★ are rarer (v667's ×.5 made instant classics too rare) */
