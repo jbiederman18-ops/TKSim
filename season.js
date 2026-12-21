@@ -146,13 +146,13 @@ const MANDS={
   /* called off when the pair it was handed out for (md.pair) got hurt or left before the deadline */still:(b,md)=>!md.hurt&&(md.pair||[]).every(id=>S.w[id]&&S.w[id].own===b&&!S.w[id].retd)},
  /* retired: a whole show's rating leans on every segment and the promos played live, so no booking makes it certain */
  show4:{n:'Put on a 4½★ show',i:'⭐',t:1.5,ok:()=>false},
- women2:{off:1,n:"Book two women's matches on the same show",i:'💃',t:.75,ok:b=>ownList(b).filter(w=>w.g==='F'&&!w.inj).length>=4},
+ women2:{off:1,n:"Book two women's matches on the same show",i:'🚺',t:.75,ok:b=>ownList(b).filter(w=>w.g==='F'&&!w.inj).length>=4},
  /* a singles belt on this show, held by one of yours (or vacant), and a healthy wrestler of yours who can take it */
  newchamp:{off:1,n:'Crown a new champion',i:'👑',ok:b=>Object.values(S.titles).some(t=>{if(t.kind!=='singles'||!mandBelt(t,b))return false;const h=t.holders[0]&&S.w[t.holders[0]];
   if(h&&(h.inj||h.own!==b))return false;return ownList(b).some(w=>!w.inj&&!w.retd&&w.g===t.g&&(!h||w.id!==h.id))})},
  /* a free agent this GM can afford, and room on the roster */
  debut:{off:1,n:'Debut a new signing',i:'✨',ok:b=>ownList(b).length<30&&Object.values(S.w).some(w=>onMarket(w)&&!w.retd&&!w.inj&&signCost(w,b)<=(S.money[b]||0))},
- tagdef:{off:1,n:'Successfully defend a tag title',i:'🤝',ok:b=>Object.values(S.titles).some(t=>t.kind!=='singles'&&t.holders.length&&t.holders.every(id=>S.w[id]&&S.w[id].own===b&&!S.w[id].inj))},
+ tagdef:{off:1,n:'Successfully defend a tag title',i:'🙋',ok:b=>Object.values(S.titles).some(t=>t.kind!=='singles'&&t.holders.length&&t.holders.every(id=>S.w[id]&&S.w[id].own===b&&!S.w[id].inj))},
  /* a healthy prospect of this GM's and someone of theirs to beat */
  rookie:{off:1,n:'Give a developing prospect a win',i:'🌱',ok:b=>{const ws=ownList(b).filter(w=>!w.inj&&!w.retd);return ws.some(r=>r.rookie&&ws.some(o=>o!==r&&o.g===r.g))}},
  /* retired: it paid for doing nothing. Kept so a save that holds one still settles it; never handed out */
@@ -238,8 +238,8 @@ function mandCard(){const md=S.mand&&S.mand.p;if(!md||!MANDS[md.k])return '';con
 const GOALS={
  me4:{n:'Get a 4¾★ main event',i:'🎬',ok:sh=>!sh.ppv,chk:(f,r)=>f.me>=4.75},
  title:{n:'Put a title on the line',i:'🏆',ok:(sh,b)=>Object.values(S.titles).some(t=>t.holders.length&&S.w[t.holders[0]]&&S.w[t.holders[0]].own===b),chk:f=>f.title>0},
- women:{n:"Book a women's match",i:'💃',ok:(sh,b)=>ownList(b).filter(w=>w.g==='F'&&!w.inj).length>=2,chk:f=>f.women>=1},
- tag:{n:'Book a tag or trios match',i:'🤝',ok:()=>true,chk:f=>f.tag>0},
+ women:{n:"Book a women's match",i:'🚺',ok:(sh,b)=>ownList(b).filter(w=>w.g==='F'&&!w.inj).length>=2,chk:f=>f.women>=1},
+ tag:{n:'Book a tag or trios match',i:'🙋',ok:()=>true,chk:f=>f.tag>0},
  stip:{n:'Book a stipulation match',i:'⛓️',ok:()=>true,chk:f=>f.stip>0},
  promo:{n:'Land a 4¼★ promo',i:'🎤',ok:()=>true,chk:f=>f.pr>=4.25},
  show:{n:'Put on a 4¼★ show',i:'⭐',ok:()=>true,chk:(f,r)=>r>=4.25},

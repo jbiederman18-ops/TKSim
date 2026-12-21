@@ -143,7 +143,7 @@ const TUT_STEPS=[
 {id:'t.results',track:'tip',since:123,opt:true,sel:'#modal .whyd',sys:['ratings'],t:'Why that rating?',
  b:()=>`Open this under any segment and it tells you exactly why it got its stars: the Basics against the crowd's 3½★ (and what would get you there), the Story, the Spectacle, Condition (tired legs, morale) and the luck of the night. Fastest way to learn what works. Read every damn one.`},
 {id:'t.ppv',track:'tip',since:144,sel:'main .card.showcard',sys:['ppv','feuds','titles','hype'],t:"It's PPV week",
- b:()=>`Game day. Bigger card, bigger crowd, far bigger fan swings. Blow off feuds at ${tv('FEUD_PAY',()=>FEUD_PAY,45)}+ heat with a clean finish. Anything cooler settles nothing and loses half its heat, so save it. And pay off the title shots you owe.<br><br>The 🎟️ <b>hype meter</b> you built pays off tonight in tickets and fans. For the next one: good TV adds hype, announcing PPV matches adds a lot, and the go-home show right before it matters most. Choke and I'll never let you forget it.`}
+ b:()=>`Game day. Bigger card, bigger crowd, far bigger fan swings. Blow off feuds at ${tv('FEUD_PAY',()=>FEUD_PAY,45)}+ heat with a clean finish. Anything cooler settles nothing and loses half its heat, so save it. And pay off the title shots you owe.<br><br>The 📣 <b>hype meter</b> you built pays off tonight in tickets and fans. For the next one: good TV adds hype, announcing PPV matches adds a lot, and the go-home show right before it matters most. Choke and I'll never let you forget it.`}
 ];
 
 /* ---------- saved progress (per device, never in the game save) ---------- */

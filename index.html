@@ -40,7 +40,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v917';
+const APP_VERSION='v918';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -117,29 +117,30 @@ function ppvBill(b,allin){return Math.max(allin?ALLIN_BILL:PPV_BILL,Math.round(e
 /* v221: development fees cut (were 80/180/350) — a raw rookie cost more than a ready-made star (~$120–150K bonus) */
 /* v358: no ceilings — a tier is how polished a rookie starts (and what they cost), not how good they can get */
 const TIERS={prospect:{n:'Prospect',cost:25,ring:[32,40],mic:[24,34],d:'Raw: a long build, cheapest to sign'},bluechip:{n:'Blue-Chip',cost:55,ring:[40,48],mic:[30,40],d:'A solid base: ready a little sooner'},gen:{n:'Generational',cost:90,ring:[48,56],mic:[36,46],d:'Polished already: the head start money can buy'}};
+/* a trait's emoji (i) is only a stand-in: icons.js draws the trait's own icon for it. */
 /* v425: traits replace styles (traits.js). g = the fan group a trait reaches (it bridges matchups toward that group);
    sb = stipulation fit it adds (on top of the group's base fit). Slots open with popularity: see TR_TIERS. */
 const TRAITS={
- ringg:{n:'Ring General',i:'🧠',g:'tech',sb:{iron:2,twoof3:1},d:'Carries lesser workers: +3 chemistry against opponents 8+ points lower in-ring. Thrives in Iron Man matches.'},
- subs:{n:'Submission Specialist',i:'🦂',g:'tech',sb:{sub:4,iquit:3,twoof3:2,iron:2},d:'Ties people in knots. Thrives in Submission, "I Quit", 2 Out of 3 Falls and Iron Man matches.'},
- suplex:{n:'Suplex Machine',i:'🌀',g:'tech',sb:{twoof3:3,iron:2,lms:2,street:1},d:'Throws everyone around. Thrives in 2 Out of 3 Falls, Iron Man and Last Man Standing.'},
+ ringg:{n:'Ring General',i:'🪖',g:'tech',sb:{iron:2,twoof3:1},d:'Carries lesser workers: +3 chemistry against opponents 8+ points lower in-ring. Thrives in Iron Man matches.'},
+ subs:{n:'Submission Specialist',i:'🥨',g:'tech',sb:{sub:4,iquit:3,twoof3:2,iron:2},d:'Ties people in knots. Thrives in Submission, "I Quit", 2 Out of 3 Falls and Iron Man matches.'},
+ suplex:{n:'Suplex Machine',i:'🙃',g:'tech',sb:{twoof3:3,iron:2,lms:2,street:1},d:'Throws everyone around. Thrives in 2 Out of 3 Falls, Iron Man and Last Man Standing.'},
  monster:{n:'Monster',i:'👹',g:'beef',sb:{tables:3,lms:3,cage:2},d:'Dominant force. Electric chemistry against Underdogs (+4) and +2 against anyone 10+ points less popular; two Monsters just bump into each other (−3). Their squashes rate ¼★ higher. Thrives in Tables, Last Man Standing and cages.'},
  hard:{n:'Hard Hitter',i:'👊',g:'blood',sb:{street:3,lms:3,dog:3,texas:2,lights:2},d:'Every strike lands. Thrives in Street Fights, Last Man Standing, Dog Collar and Texas Death.'},
- bleed:{n:'Bleeder',i:'🩸',g:'blood',sb:{barbed:4,texas:3,bng:3,lights:3,dog:2,cage:2},d:'Wears the crimson mask. Thrives in deathmatches, Blood & Guts, Lights Out and cages.'},
+ bleed:{n:'Bleeder',i:'🤕',g:'blood',sb:{barbed:4,texas:3,bng:3,lights:3,dog:2,cage:2},d:'Wears the crimson mask. Thrives in deathmatches, Blood & Guts, Lights Out and cages.'},
  heatm:{n:'Heat Magnet',i:'🧲',g:'chaos',sb:{},d:'Feuds and rivalries heat up 30% faster.'},
- mouth:{n:'Mouthpiece',i:'🎙️',g:'chaos',sb:{iquit:2},d:'+8 Mic in promos. Thrives in "I Quit" matches.'},
- dirty:{n:'Dirty Brawler',i:'🪑',g:'chaos',sb:{nodq:4,street:3,falls:3,lights:2,anarchy:2},d:'Rakes the eyes when the ref looks away. Thrives in No DQ, Street Fights and Falls Count Anywhere.'},
- power:{n:'Powerhouse',i:'💪',g:'beef',sb:{tables:3,lms:2,stampede:2},d:'Throws people around like luggage. Thrives in Tables, Last Man Standing and Stadium Stampede.'},
- dare:{n:'Daredevil',i:'🪂',g:'flip',sb:{},d:'+4 in Ladder, Tables, Falls Count Anywhere, Barbed Wire, Stadium Stampede, Triple Threat and 4-Way matches; +2 chemistry with other Daredevils. Gets hurt more often.'},
+ mouth:{n:'Mouthpiece',i:'👄',g:'chaos',sb:{iquit:2},d:'+8 Mic in promos. Thrives in "I Quit" matches.'},
+ dirty:{n:'Dirty Brawler',i:'🦹',g:'chaos',sb:{nodq:4,street:3,falls:3,lights:2,anarchy:2},d:'Rakes the eyes when the ref looks away. Thrives in No DQ, Street Fights and Falls Count Anywhere.'},
+ power:{n:'Powerhouse',i:'🏋️',g:'beef',sb:{tables:3,lms:2,stampede:2},d:'Throws people around like luggage. Thrives in Tables, Last Man Standing and Stadium Stampede.'},
+ dare:{n:'Daredevil',i:'🧗',g:'flip',sb:{},d:'+4 in Ladder, Tables, Falls Count Anywhere, Barbed Wire, Stadium Stampede, Triple Threat and 4-Way matches; +2 chemistry with other Daredevils. Gets hurt more often.'},
  hilite:{n:'Highlight Machine',i:'🎞️',g:'flip',sb:{ladder:3,tornado:3,falls:2,stampede:2},d:'Flippy fans only. Every big spot goes viral: a 4¼★+ match with them in it hooks extra Flippy fans and casuals. Thrives in Ladder and Tornado Tag matches.'},
- crowd:{n:'Crowd Favorite',i:'❤️',sb:{},d:'Gains popularity 30% faster from good matches, and a 4¼★+ match or promo with them in it hooks extra casual fans.'},
+ crowd:{n:'Crowd Favorite',i:'🫶',sb:{},d:'Gains popularity 30% faster from good matches, and a 4¼★+ match or promo with them in it hooks extra casual fans.'},
  bigm:{n:'Big Match',i:'🏟️',sb:{},d:'Rises to the occasion: +5 match rating on PPVs.'},
- show:{n:'Showstopper',i:'🎆',sb:{coffin:3,stampede:3,falls:3},d:'Made for the top of the card: +4 match rating in the main event. Thrives in Coffin, Stadium Stampede and Falls Count Anywhere.'},
- under:{n:'Underdog',i:'🐶',sb:{},d:'Fans rally behind them. +4 chemistry against Monsters, +2 against anyone 10+ points more popular, and upset wins land better.'},
- story:{n:'Storyteller',i:'📖',sb:{twoof3:2,iron:1},d:'Knows how to structure a match. +1 chemistry with every opponent. Thrives in 2 Out of 3 Falls.'},
- tag:{n:'Tag Specialist',i:'🤝',sb:{tornado:2},d:'+5 chemistry with any tag or trios partner. Thrives in Tornado Tag.'},
- work:{n:'Workhorse',i:'💪',sb:{iron:2},d:'Builds up 40% less fatigue from matches. Thrives in Iron Man matches.'},
- iron:{n:'Iron Body',i:'🛡️',sb:{},d:'Much less likely to get injured, and back from an injury in half the time.'}};
+ show:{n:'Showstopper',i:'🤩',sb:{coffin:3,stampede:3,falls:3},d:'Made for the top of the card: +4 match rating in the main event. Thrives in Coffin, Stadium Stampede and Falls Count Anywhere.'},
+ under:{n:'Underdog',i:'🤏',sb:{},d:'Fans rally behind them. +4 chemistry against Monsters, +2 against anyone 10+ points more popular, and upset wins land better.'},
+ story:{n:'Storyteller',i:'🪄',sb:{twoof3:2,iron:1},d:'Knows how to structure a match. +1 chemistry with every opponent. Thrives in 2 Out of 3 Falls.'},
+ tag:{n:'Tag Specialist',i:'🙋',sb:{tornado:2},d:'+5 chemistry with any tag or trios partner. Thrives in Tornado Tag.'},
+ work:{n:'Workhorse',i:'🐴',sb:{iron:2},d:'Builds up 40% less fatigue from matches. Thrives in Iron Man matches.'},
+ iron:{n:'Iron Body',i:'🦺',sb:{},d:'Much less likely to get injured, and back from an injury in half the time.'}};
 const hasT=(w,t)=>!!(w&&w.tr&&w.tr.includes(t));
 function seeded(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
 /* v359: the roll is seeded with the game too (S.seed), so each new game hands out a different but still in-character pair of
@@ -1430,7 +1431,7 @@ function eligibleTitles(m){if(m.type==='open'){const I=ocIssuer(m);return I?Obje
  return Object.values(S.titles).filter(t=>kindOk(t.kind,m.type)&&okShow(t)&&okDiv(t)&&(t.holders.length?m.sides.some(s=>t.holders.every(h=>s.includes(h))):!t.br||!mb||t.br===mb)).map(t=>t.id)}
 /* ===================== RUN-INS ===================== */
 /* m.ri={k,x,t}: x (not in the match) interferes with t (in the match). k: cost | attack | save */
-const RUNIN={cost:{n:'Costs them the match',i:'💥',lab:'Costs the match for',d:'Interferes so they lose, but the loser stays protected. The most heat — but a screwy finish drags a normal-rules match down unless the feud is already hot.'},attack:{n:'Post-match attack',i:'👊',lab:'Attacks',d:'Jumps them after the bell. Solid heat, and the victim takes extra punishment.'},save:{n:'Makes the save',i:'🛡️',lab:'Runs off',d:'Runs someone off after the match. Less heat, but faces get a pop.'}};
+const RUNIN={cost:{n:'Costs them the match',i:'🏃',lab:'Costs the match for',d:'Interferes so they lose, but the loser stays protected. The most heat — but a screwy finish drags a normal-rules match down unless the feud is already hot.'},attack:{n:'Post-match attack',i:'👊',lab:'Attacks',d:'Jumps them after the bell. Solid heat, and the victim takes extra punishment.'},save:{n:'Makes the save',i:'🛡️',lab:'Runs off',d:'Runs someone off after the match. Less heat, but faces get a pop.'}};
 function riOn(m){const ri=m&&m.ri;if(!ri||!ri.x||!ri.t||!RUNIN[ri.k])return null;const X=S.w[ri.x],T=S.w[ri.t];const all=m.sides.flat();
  if(!X||!T||X.inj||all.includes(ri.x)||!all.includes(ri.t))return null;const o=S.w[all[0]];if(!o||X.own!==o.own)return null;
  let k=ri.k;if(k==='cost'&&(m.nc||m.type==='squash'||(m.sides[m.winner]||[]).includes(ri.t)))k='attack';/* a squash's finish is set: its run-ins come after the bell */return {X,T,k,turn:!!(ri.turn&&riTurnKind(X,T,k))}}
@@ -1449,7 +1450,7 @@ function applyRunIn(m,res,notes){const r=riOn(m);
   const n=X.al==='h'?`🔄💥 ${X.name} has turned HEEL — ${k==='cost'?'costing '+T.name+' the match':'laying out '+T.name}!`:`🔄🛡️ ${X.name} has turned FACE — saving ${saved.length?saved.map(w=>w.name).join(' & '):'the day'} from ${T.name}!`;notes.push(n);news(n);
   X.pop=clamp(X.pop+(wh?-3:X.al==='f'?4:2),1,100);X.mor=clamp(X.mor+5,0,100);saved.forEach(w=>{const ck=key(X.id,w.id);S.chem[ck]=clamp((S.chem[ck]||0)+2,-5,6)});
   if(wh)notes.push(`😵 Fans have whiplash — ${X.name} only turned ${wh} week${wh>1?'s':''} ago.`)}
- const txt=k==='cost'?`💥 Run-in! ${X.name} hits the ring and costs ${T.name} the match`:k==='attack'?`👊 After the bell, ${X.name} jumps ${T.name} and lays them out`:`🛡️ ${X.name} hits the ring and runs off ${T.name}`;
+ const txt=k==='cost'?`🏃 Run-in! ${X.name} hits the ring and costs ${T.name} the match`:k==='attack'?`👊 After the bell, ${X.name} jumps ${T.name} and lays them out`:`🛡️ ${X.name} hits the ring and runs off ${T.name}`;
  notes.push(`${txt}${riRecent(X.id,T.id)?' (🔁 same run-in as last week — half heat)':boilingOver(X.id,T.id)?' (💥 boiling over!)':''}${riTired?' (🥱 the crowd has seen a lot of run-ins lately — less heat)':''} · heat ${Math.round(h0)} → ${Math.round(h1)}`);
  bumpHeat(X.id,T.id,g,notes,'after a run-in');S.rin[kk]=((S.rin[kk]||[]).concat([AW()])).slice(-4);
  X.last=S.week;X.fat=clamp(X.fat+5,0,100);X.mor=clamp(X.mor+3,0,100);
@@ -1852,7 +1853,7 @@ function applyMatch(m,res,ctx,notes){
   S.chem[k]=clamp((S.chem[k]||0)+(res.stars>=3.75+MB_SHIFT?.5:res.stars<2+MB_SHIFT?-1:.15),-5,6)}
  /* v128: first time in the ring together — the spark becomes their chemistry from now on */
  if((res.sparks||[]).length){const sp=res.sparks;sp.forEach(x=>{const k=key(x.a,x.b);S.chem[k]=clamp((S.chem[k]||0)+x.v,-5,6)});
-  if(mine(S.w[pa].own)){const nm=id=>S.w[id].name;sp.filter(x=>x.v>=2.5||x.v<=-1.5).sort((x,y)=>Math.abs(y.v-.5)-Math.abs(x.v-.5)).slice(0,3).forEach(x=>notes.push(x.v>=2.5?`✨ Chemistry discovered: ${nm(x.a)} & ${nm(x.b)} clicked right away${x.team?' as partners':''}.`:x.v<=-1.5?`😬 Chemistry discovered: ${nm(x.a)} & ${nm(x.b)} just didn't click${x.team?' as partners':''}.`:''))}}
+  if(mine(S.w[pa].own)){const nm=id=>S.w[id].name;sp.filter(x=>x.v>=2.5||x.v<=-1.5).sort((x,y)=>Math.abs(y.v-.5)-Math.abs(x.v-.5)).slice(0,3).forEach(x=>notes.push(x.v>=2.5?`⚗️ Chemistry discovered: ${nm(x.a)} & ${nm(x.b)} clicked right away${x.team?' as partners':''}.`:x.v<=-1.5?`⚗️ Chemistry discovered: ${nm(x.a)} & ${nm(x.b)} just didn't click${x.team?' as partners':''}.`:''))}}
  if(S.w[pa].own==='p'){proxyLinks(m).forEach(x=>{const won=m.sides[m.winner].includes(x.me);const g=bumpHeat(x.me,x.foe,(3+Math.max(0,res.stars-2.5)*2)*(won?1.25:.9),notes,'proxy war');const Me=S.w[x.me],F=S.w[x.foe],V=S.w[x.via];notes.push(`🔗 Proxy war: ${Me.name} ${won?'beats':'battles'} ${F.name}'s ${teamName(x.via,x.foe)} partner ${V.name} — ${Me.name} vs ${F.name} heat +${Math.round(g)} ahead of ${whenTxt(x.pr)}`)});
   if(m.type==='singles'&&!m.tour)pendingPromises().forEach(pr=>{if(inMatch(m,pr.a,pr.b)&&!pr.spoiled){pr.spoiled=true;notes.push(`⚠️ You gave away ${S.w[pr.a].name} vs ${S.w[pr.b].name} on free TV before ${whenTxt(pr)} — that payoff will be smaller.`)}})}
  if(hk&&!ctx.ppv&&S.w[pa].own==='p'&&notes.length===n0){const h1=S.heat[hk]||0;const d=Math.round(h1-h0);const A=S.w[pa],B=S.w[pb];
@@ -3729,7 +3730,7 @@ function mpOfficeCard(){if(!ON())return mpSetupCard();const alerts=mpAvail()&&TK
  <button class="btn sec" onclick="mpSolo()">Switch to my solo game</button><button class="btn ghost danger" onclick="mpLeave()">Remove this league from this device</button></div>`}
 /* results for a week with several head-to-head matchups (and maybe a bye) */
 function cashCard(c){if(!c)return '';const row=(l,v,good)=>v?`<div class="row sb"><span>${l}</span><b class="${good?'good':'bad'}">${good?'+':'−'}${money(v)}</b></div>`:'';
- return `<div class="card"><div class="h small">Box office</div><div class="bill" style="border:0;padding:0">${row('Tickets',c.tix,1)}${row('Merch',c.merch,1)}${row('Ad revenue',c.ad,1)}${row('PPV buys',c.gate-(c.hype||0),1)}${row(`🎆 Hype packages · ${esc(PROD[c.pk||'std'].n)}`,c.hype||0,1)}${row('🌟 Instant-classic bonus',c.ovfCash||0,1)}${row('Sell-outs',c.spons,1)}${row('Venue bill',c.bill)}${row(`Production · ${esc(PROD[c.pk||'std'].n)}`,c.prod)}${row('Stipulations',c.stip)}${c.ceil?row('Over a sold-out house (half of it is lost)',c.ceil):''}<div class="row sb" style="border-top:1px solid var(--line);padding-top:6px;margin-top:6px"><span>Show net</span><b class="${c.net>=0?'good':'bad'}">${c.net>=0?'+':'−'}${money(Math.abs(c.net))}</b></div><div class="muted tiny" style="margin-top:4px">The TV deal and payroll settle at the end of the week — see the Office.</div></div></div>`}
+ return `<div class="card"><div class="h small">Box office</div><div class="bill" style="border:0;padding:0">${row('Tickets',c.tix,1)}${row('Merch',c.merch,1)}${row('Ad revenue',c.ad,1)}${row('PPV buys',c.gate-(c.hype||0),1)}${row(`📣 Hype packages · ${esc(PROD[c.pk||'std'].n)}`,c.hype||0,1)}${row('🌟 Instant-classic bonus',c.ovfCash||0,1)}${row('Sell-outs',c.spons,1)}${row('Venue bill',c.bill)}${row(`Production · ${esc(PROD[c.pk||'std'].n)}`,c.prod)}${row('Stipulations',c.stip)}${c.ceil?row('Over a sold-out house (half of it is lost)',c.ceil):''}<div class="row sb" style="border-top:1px solid var(--line);padding-top:6px;margin-top:6px"><span>Show net</span><b class="${c.net>=0?'good':'bad'}">${c.net>=0?'+':'−'}${money(Math.abs(c.net))}</b></div><div class="muted tiny" style="margin-top:4px">The TV deal and payroll settle at the end of the week — see the Office.</div></div></div>`}
 /* air every matchup this week, then advance the week once */
 function mpAirWeek(){const wk=S.week,show=curShow();const L={week:wk,season:S.season,ppv:show.ppv,title:show.ppv?show.name:`Week ${wk} · ${nSeats()>2?'League night':showNames().p+' vs '+showNames().ai}`,pairs:[],notes:[]};
  (allIn()?[seatIds().slice(0,2)]:pairings(wk,nSeats())).forEach(([x,y])=>asPair(x,y,()=>{const out=airPair();const f=k=>k==='p'?x:k==='ai'?(y||k):k;

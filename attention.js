@@ -513,7 +513,7 @@ window.matchDetails=function(m,sh,i){const d=mdOf(m,sh);const r=d.r;
  ${row('Star power',d.p.star,esc((()=>{const s=starW(m.sides.flat().map(id=>S.w[id]).filter(Boolean));return s[0]?`${s[0]} for the Casuals: ${s[1]}`:''})()))}
  ${chipRow('Requests',req,1)}${chipRow('Holding back',d.back)}
  ${swingRow(m,r)}
-  ${ws.length>2||ws.some(s=>s.length>1)?`<details class="whyd" style="margin-top:8px"><summary>Full chemistry breakdown</summary>${whyMatch(m,sh)}</details>`:''}</div>`};/* one on one, Basics already lists every chip */
+  ${ws.length>2||ws.some(s=>s.length>1)?`<details class="whyd" style="margin-top:8px"><summary>⚗️ Full chemistry breakdown</summary>${whyMatch(m,sh)}</details>`:''}</div>`};/* one on one, Basics already lists every chip */
 /* the small pip strip on a booked slot */
 window.slotPips=function(m,sh,i){let d;try{d=mdOf(m,sh)}catch(e){return ''}const ch=attnChips(i);
  return `${d.sq?'':`<div class="mpip m4"><div>Basics${segH(d.p.basics)}</div><div>Story${segH(d.p.story)}</div><div>Spectacle${segH(d.p.big)}</div><div>Star power${segH(d.p.star)}</div></div>`}${ch||(!d.sq&&d.back.length)?`<div class="tags">${ch}${d.sq?'':d.back.slice(0,2).map(([k,t])=>`<span class="tg ${k==='b'?'bad':'warnt'}">${esc(t)}</span>`).join('')}</div>`:''}`};

@@ -35,9 +35,10 @@ window.hypeSign=function(b,x,y,heat){const P=typeof nextPPVAfter==='function'?ne
  if(!x||!y)return Object.assign(o,{add:gain(0),hi:gain(100)});
  const k=key(x,y);if(ks.includes(k))return Object.assign(o,{had:1});
  return Object.assign(o,{add:gain(heat==null?(S.heat&&S.heat[k])||0:heat)})};
-const signTxt=(b,x,y,heat)=>{const s=window.hypeSign(b,x,y,heat);return !s?'':s.add?` 🎟️ +${s.add} hype for ${s.ppv}.`:s.had?` (Already announced for ${s.ppv}.)`:` (${s.ppv} already has ${s.max} matches announced: no more hype from signings.)`};
+const signTxt=(b,x,y,heat)=>{const s=window.hypeSign(b,x,y,heat);return !s?'':s.add?` 📣 +${s.add} hype for ${s.ppv}.`:s.had?` (Already announced for ${s.ppv}.)`:` (${s.ppv} already has ${s.max} matches announced: no more hype from signings.)`};
 window.hypeSignTxt=signTxt;
-const word=v=>v>=80?['🔥','Sold out']:v>=60?['🎟️','Selling fast']:v>=40?['🙂','Steady']:v>=25?['😐','Slow']:['🥶','Empty seats'];
+/* the megaphone gets one more wave of sound per level (icons.js) */
+const word=v=>v>=80?['📣‍🔥','Sold out']:v>=60?['📣‍🎟','Selling fast']:v>=40?['📣‍🙂','Steady']:v>=25?['📣‍😐','Slow']:['📣‍🥶','Empty seats'];
 const sell=v=>Math.round(45+v*.55);
 function addL(h,d,t){if(!d)return;h.v=clamp(h.v+d,0,100);if(Math.round(d))h.log=(h.log||[]).concat([{d:Math.round(d),t}]).slice(-6)}
 
