@@ -40,7 +40,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v919';
+const APP_VERSION='v920';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -118,7 +118,7 @@ function diffRules(){return S&&S.dr&&!ON()&&DIFF_RULES[S.diff]||DIFF_RULES.norma
 function tvDiffF(b){return b==='p'?diffRules().tvp:1}
 function fatDiffF(w){return w&&w.own==='ai'?diffRules().fat:1}
 function tiredSafe(){return !diffRules().tired}
-function diffWords(k){const r=DIFF_RULES[k],pc=x=>Math.round(Math.abs(x-1)*100)+'%';return k==='easy'?`Your TV deal pays ${pc(r.tvp)} more, and only Exhausted wrestlers can get hurt.`:k==='hard'?`The rival plays to win, and its wrestlers tire ${pc(r.fat)} slower than yours.`:'You and the rival play by the same rules.'}
+function diffWords(k){const r=DIFF_RULES[k],pc=x=>Math.round(Math.abs(x-1)*100)+'%';return k==='easy'?`A head start. Your TV deal pays ${pc(r.tvp)} more, and only Exhausted wrestlers can get hurt.`:k==='hard'?`An uphill fight. The rival's wrestlers tire ${pc(r.fat)} slower than yours.`:'An even fight. You and the rival play by the same rules.'}
 /* the toll of a gimmick match: rough and big stipulations cost more stamina and carry more injury risk, and every stipulation
    costs more money — the crowd bump is steady, so these are what stop you running one in every match */
 const STIP_TOLL={f:1.5,inj:1.3,c:2};  /* v410; v630: price ×3 -> ×2 (since v501 you can only book what's in the bank, so price no longer needs to be the brake) */
