@@ -117,7 +117,7 @@ const FD_DIRS=[
   wa:'{A} won, so for tonight the earth is whatever shape {A} says it is.',
   wb:'{B} ended the argument by hitting {A} with the globe.'},
  {t:'{A} went too far by mocking the death of {B}\'s beloved manager, Jerry Partridge. It\'s up to {B} to avenge Jerry\'s name.',r:'jerry',
-  wa:'{A} won, and there\'s no justice for Jerry tonight. The framed photo looks furious.',
+  wa:'{A} won, and there\'s no justice for Jerry tonight.',
   wb:'{B} got justice for Jerry. Rest easy, Jerry Partridge.'},
  {t:'{A} removed all the doorknobs from {B}\'s house, trapping {B:them} inside for weeks.',r:'knob',
   wa:'{A} won and left with every doorknob in the arena. {B} could be in there for weeks.',
