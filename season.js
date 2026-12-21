@@ -270,7 +270,7 @@ function weekGoalsCard(){if(S.phase!=='season')return '';if(!S.goal||!S.goal.p||
 /* ===================== LIVE GOAL TRACKER (v92) =====================
  Reads the card as it's booked right now and says whether the weekly goal and the network mandate are on track.
  Matches use their projected range, promos a guess from mic skill, the show the same weighting the ratings use. */
-function cardProj(){const sh=curShow();const c=(S.card&&S.card.p)||[];const ctx={ppv:sh.ppv,allin:sh.ppv&&SUPER(S.week),preview:true};
+function cardProj(){const sh=curShow();const c=(S.card&&S.card.p)||[];const ctx={ppv:sh.ppv,allin:sh.ppv&&SUPER(S.week),special:!!sh.special,preview:true};
  const P={sh,booked:0,me:null,women:0,title:0,tag:0,stip:0,pr:null,nm:0,loMid:5,loLo:5,loHi:5,rk:0,newch:false,tagdef:false,deb:false,show:null,fs:[]};
  const ch=S.chant&&S.chant.p&&S.chant.p.w===AW()?S.chant.p.id:null;let chUsed=false;
  const meSlot=c.map((sl,i)=>sl.k==='match'?i:-1).filter(i=>i>=0).pop();
@@ -343,7 +343,7 @@ function liveLine(l,pre){if(!l||l.s==='x'&&!l.t)return '';/* "Not yet · Nothing
 
 /* ===================== ADVERTISED MAIN EVENT & THE MAIN EVENT WAR ===================== */
 function rivalAd(){if(!ON()||!S.card||!S.card.ai||curShow().ppv)return null;/* booking at the same time: cards stay secret until the week airs */if(simOn())return null;if(ON()&&!(S.online.booked&&S.online.booked.ai))return null;
- const ms=S.card.ai.filter(sl=>sl.k==='match'&&sl.d&&validMatch(sl.d));const me=ms[ms.length-1];if(!me)return null;const r=rateMatch(me.d,{preview:true});return {m:me.d,lo:r.lo,hi:r.hi}}
+ const ms=S.card.ai.filter(sl=>sl.k==='match'&&sl.d&&validMatch(sl.d));const me=ms[ms.length-1];if(!me)return null;const r=rateMatch(me.d,{special:!!curShow().special,preview:true});return {m:me.d,lo:r.lo,hi:r.hi}}
 /* your main event against the advertised one, from both ranges */
 function rivalCmp(me,a){return !me?['n','Book your main event to compare']:me.lo>=a.hi?['ok','Yours looks stronger']:me.hi<=a.lo?['w','Theirs looks stronger']:(me.lo+me.hi)/2>=(a.lo+a.hi)/2?['ok','Close, yours has the edge']:['w','Close, theirs has the edge']}
 function rivalAdHtml(mode){const a=rivalAd();if(!a)return '';const nm=esc(curShow().theirs||'show');
@@ -513,7 +513,7 @@ function openTourPick(k){if(mpLocked())return;if(!tourCanPick(k))return toast('T
  ${pend?`<button class="btn" ${f.every(Boolean)?'':'disabled'} onclick="tourLockAuto('${k}')">Lock in these four</button><button class="btn ghost" onclick="tpLater()">Decide later</button>`:`<button class="btn" onclick="TP=null;closeModal();render()">Done</button>`}`)}
 /* who a spot faces, in the order the matches come */
 function tpFoes(k,at){const D=TOURS[k];if(D.rr)return [0,1,2,3].filter(j=>j!==at);return [[0,3],[1,2]].map(p=>p[0]===at?p[1]:p[1]===at?p[0]:-1).filter(j=>j>=0)}
-function tpShow(k,w){return {ppv:!!PPVS[w]}}
+function tpShow(k,w){return {ppv:!!PPVS[w],special:!PPVS[w]&&!!SPECIALS[w]}}
 /* the read on one pairing: the same pips the card table shows */
 function tpRead(k,a,b,w){try{if(!a||!b||!S.w[a]||!S.w[b])return null;const m=tourMatch({k,id:`${k}:${S.season}:pv:${a}:${b}`,lab:'Block',a,b});const x=mdOf(m,tpShow(k,w));
  if(!x||x.sq||!x.p)return null;return {p:x.p,s:x.r&&x.r.stars||0}}catch(e){return null}}

@@ -40,7 +40,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v921';
+const APP_VERSION='v922';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -3030,7 +3030,7 @@ function bookView(){const sh=curShow();cardTidy(S.card.p);const c=S.card.p;const
   if(sl.k==='match'){mn++;const ml=mLab(c,i);const lbl=ml.main?`Match ${ml.n} · Main event`:ml.lab;const me=ml.main?' me':'';
    if(!sl.d)return `<button class="slot${me}" ${dgA(i)} onclick="openMatch(${i})">${GRIP}<span class="num">${i+1}</span><div class="lbl">${lbl}</div><div class="add">+ Book a match</div></button>`;
    if(ocPending(sl.d)){const I=ocIssuer(sl.d);const h=sl.d.open&&sl.d.open.hope&&S.w[sl.d.open.hope];return `<button class="slot done${me}" ${dgA(i)} onclick="openMatch(${i})">${GRIP}<span class="num">${i+1}</span><div class="lbl">${lbl} · 🎤 Open challenge</div><div><b>${vsLineD(sl.d,i)}</b></div><div class="muted">${sl.d.title&&S.titles[sl.d.title]?esc(S.titles[sl.d.title].n)+' title on the line · ':''}${stipKey(Object.assign({},sl.d,{type:'singles'}))!=='std'?esc(STIPS[sl.d.stip].n)+' · ':''}Someone answers live${h?` · crowd wants ${esc(h.name)}`:''}</div><div class="stars">?</div></button>`}
-   const r=rateMatch(sl.d,{ppv:sh.ppv,allin:sh.ppv&&SUPER(S.week),preview:true});
+   const r=rateMatch(sl.d,{ppv:sh.ppv,allin:sh.ppv&&SUPER(S.week),special:!!sh.special,preview:true});
    const pr=promiseOf(sl.d);
    return `<button class="slot done${me}${sl.d.stip==='bng'?' bngs':''}" ${dgA(i)} onclick="openMatch(${i})">${GRIP}<span class="num">${i+1}</span><div class="lbl">${lbl}${sl.d.stip==='bng'?' · <b class="bngt">🩸 Blood &amp; Guts</b>':''}${sl.d.tour&&TOURS[sl.d.tour.k]?` · ${TOURS[sl.d.tour.k].i} ${esc(TOURS[sl.d.tour.k].n)} ${esc(sl.d.tour.lab)}`:''}${pr?(pr.kind==='contract'?' · Contracted':pr.kind==='shot'?' · Earned title shot':' · Promised'):''}</div>${skinOn()&&!isSp(sl.d)?(BOOK_CMP?hyCpFace(sl.d,i):hyFace(sl.d,i)):`<div><b>${sl.d.tour?vsLine(sl.d):vsLineD(sl.d,i)}</b></div>`}${slotTags(sl.d,sh.ppv)}<div class="muted">${esc(matchSub(sl.d))} · Winner: ${esc(sideName(sl.d.sides[sl.d.winner]))}</div>${typeof slotPips==='function'?slotPips(sl.d,sh,i):''}<div class="tellrow">${tellHtml(r)}</div></button>`}
   if(sl.k==='promo'){if(!sl.d)return `<button class="slot ${sl.opt?'opt':''}" ${dgA(i)} onclick="openPromo(${i})">${GRIP}<span class="num">${i+1}</span><div class="lbl">${sl.opt?'Bonus promo (optional)':'Promo segment'}</div><div class="add">+ Book a promo${sl.opt?' — or leave it empty':''}</div></button>`;
