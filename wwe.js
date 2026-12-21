@@ -231,7 +231,9 @@ function spPool(b,k,used,owed){return ownList(b).filter(w=>spCan(b,k,w)&&!used.h
 function spEmpty(k){const D=SPK[k];return {type:D.type,stip:D.type==='mitb'?'ladder':'std',sides:[],winner:0,title:'',fin:'clean',sp:k}}
 function spEmptyDue(b){if(!S||S.phase!=='season'||!PPVS[S.week])return [];return spKeysFor(S.week).filter(k=>spPool(b,k,new Set()).length>=SPK[k].min).map(spEmpty)}
 /* top up a field to full size with the best free entrants (Suggest the rest) */
-function spTopUp(b,m,used){const D=m&&SPK[m.sp];if(!D)return;const have=new Set(m.sides.flat());const l=spPool(b,m.sp,new Set([...used,...have]),spOwed(b));
+function spTopUp(b,m,used){const D=m&&SPK[m.sp];if(!D)return;const have=new Set(m.sides.flat());let l=spPool(b,m.sp,new Set([...used,...have]),spOwed(b));
+ /* a mixed field gets the same mix as the rival's: at least D.each of each division when the roster has them (v913) */
+ if(D.g==='X'&&D.each){const cnt=g=>m.sides.flat().filter(id=>S.w[id]&&S.w[id].g===g).length;const need=['M','F'].flatMap(g=>l.filter(w=>w.g===g).slice(0,Math.max(0,D.each-cnt(g))));l=need.concat(l.filter(w=>!need.includes(w)))}
  while(m.sides.length<D.size&&l.length){const w=l.shift();m.sides.push([w.id]);used.add(w.id)}
  if(m.winner>=m.sides.length)m.winner=0}
 function spMatch(b,k,used){const D=SPK[k];if(!D)return null;const owed=spOwed(b);
