@@ -8,6 +8,7 @@ with the same rules the offline rival uses, so differences between versions show
     python3 tools/balance-sweep.py                       # this checkout, 10 games x 2 seasons per difficulty (~1 min)
     python3 tools/balance-sweep.py --compare <commit>    # also run an older commit side by side (fetched if needed)
     python3 tools/balance-sweep.py --engaged             # also a hands-on booker (stips, finishes, run-ins)
+    python3 tools/balance-sweep.py --planner             # also a GM who plans every PPV the way the rival does
     python3 tools/balance-sweep.py --lazy                # also a GM who only taps Suggest and ignores the checklist
     python3 tools/balance-sweep.py --frugal              # the bot never buys production (it does by default, like the rival)
 
@@ -27,6 +28,11 @@ v919 the rival plans its PPVs. 10-20 games, --seasons 1 (41 weeks = two full 16-
   Easy:   rookie 80/80%, default 90/100%.   Normal: rookie 0/0%, moderate 36/50%, default 77/77%.
   Hard:   moderate ~0/17%, default ~18/28%.  Fans gained a season: you ~370-400K (default), the rival ~280/220K Easy, ~350/320K
   Normal, ~470/380K Hard. Hard's rival is in the red ~0-.4 weeks a season (it keeps a smaller cushion, RIVAL_BOLD).
+v932 with --planner (plans its PPVs; closest to a good player), --seasons 1, 20 games (Easy 10), seasons won S1/S2, default -> planner:
+  Easy 90/100 -> 100/100%.   Normal 65/55 -> 90/90%.   Hard 20/25 -> 30/55%.
+  5* PPV main events: default 1-3%, planner 30-64%, the rival 42-86%. 5* across all PPV matches: 3-8%, 19-23%, 12-38%.
+v935 made the climb to 5* steeper (STAR_TOPK .25 -> .18). Normal, old and new side by side, 20 games x 2 seasons with the planner:
+  5* PPV main events: planner 55 -> 25%, the rival 82 -> 51%. Seasons won 35/40 -> 36/40.
 """
 import argparse, asyncio, json, os, socket, statistics as st, subprocess, sys, tempfile, time
 
@@ -103,6 +109,8 @@ def table(results):
                          'pop 90+': m([e['pop90'] for e in E]), 'pop 85+': m([e['pop85'] for e in E]), 'pop 80+': m([e['pop80'] for e in E]),
                          'median pop': m([e['medPop'] for e in E]), 'morale': m([e['mor']['p'] for e in E]),
                          'injured/wk': m([s['injP'] / s['weeks'] for s in S]), 'checklist/wk': m([s.get('checklist', 0) / s['weeks'] for s in S]), 'promo★': m([st.mean(s['promoStars']) for s in S if s['promoStars']]),
+                         **{f'{n} {w}': m([x for s in S for x in [f(q) for q in s.get('ppv' + b, []) if q[1] or n.startswith('PPV 5')]]) for w, b in (('you', 'p'), ('rival', 'ai')) for n, f in (('PPV main★', lambda q: q[0]), ('PPV main 5★', lambda q: q[0] >= 5), ('PPV 5★', lambda q: q[0] >= 5))},
+                         **({'planned/season': m([s.get('planN', 0) for s in S]), 'planned: signed': m([s['planSigned'] / s['planN'] if s.get('planSigned') else 0 for s in S if s.get('planN')]), 'planned: heat': m([s['planHeat'] / s['planN'] for s in S if s.get('planN')])} if any(s.get('planN') for s in S) else {}),
                          'match★': m([st.mean(s['matchStars']) for s in S if s['matchStars']]), 'title changes': m([s['titleChanges'] for s in S]), 'reels you': m([e.get('reels',0) for e in E]), 'reels blood feud': m([e.get('reelsBlood',0) for e in E]),
                          **({('fans ' + g + ' K'): m([e['fb']['p'].get(g, 0) / 1000 for e in E if e.get('fb')]) for g in ('cas', 'tech', 'blood', 'flip', 'chaos', 'beef')} if any(e.get('fb') for e in E) else {}),
                          **({('show gain ' + k): m([e['fbd'].get(k, 0) / 1000 for e in E if e.get('fbd')]) for k in ('p.cas', 'p.tech', 'p.blood', 'p.flip', 'p.chaos', 'p.beef', 'ai.cas', 'ai.tech', 'ai.blood', 'ai.flip', 'ai.chaos', 'ai.beef')} if any(e.get('fbd') for e in E) else {}),
@@ -148,6 +156,7 @@ def main():
     ap.add_argument('--lengths', action='store_true', help='also the default bot re-signing everyone to short deals, and to long ones')
     ap.add_argument('--all-pre', default='', metavar='JS', help='JS run on the page first for every variant (try a setting on every skill level)')
     ap.add_argument('--pre', action='append', default=[], metavar='NAME=JS', help='also the default bot with JS run on the page first (e.g. --pre "fa1=AIQ.hard.fa=1"); repeatable')
+    ap.add_argument('--planner', action='store_true', help='also a GM who plans each PPV: picks its matches early, builds and signs them, books the best one last (with --engaged, a hands-on one too)')
     ap.add_argument('--reckless', action='store_true', help='also a GM who chases every big free agent 40%% over on salary and cuts people to make room (with --compare, on both builds)')
     a = ap.parse_args()
     variants = {'current': {'dir': ROOT}}
@@ -158,6 +167,8 @@ def main():
     if a.arclow: variants['arclow'] = {'dir': ROOT, 'opt': {'arcLow': True}}
     if a.rookie: variants['rookie'] = {'dir': ROOT, 'crude': True, 'opt': ROOKIE}
     if a.moderate: variants['moderate'] = {'dir': ROOT, 'crude': True, 'opt': MODERATE}
+    if a.planner: variants['planner'] = {'dir': ROOT, 'opt': {'plan': True}}
+    if a.engaged and a.planner: variants['engaged-planner'] = {'dir': ROOT, 'engaged': True, 'opt': {'plan': True}}
     if a.engaged and a.noarcs: variants['engaged-noarcs'] = {'dir': ROOT, 'engaged': True, 'opt': {'arcs': False}}
     if a.lengths: variants['short'] = {'dir': ROOT, 'opt': {'len': 'short'}}; variants['long'] = {'dir': ROOT, 'opt': {'len': 'long'}}
     global ALLPRE; ALLPRE = a.all_pre

@@ -14,6 +14,10 @@
    Skill levels (balance-sweep.py --rookie / --moderate): opt.stepP gives each checklist step a chance to be done in a week
    (a step left out of it is always done), opt.restP the chance a tired wrestler gets rested, opt.arcSlots how many arcs it keeps
    running (default 2); with opt.crude it picks opponents by popularity, heat and chemistry instead of the match preview.
+   opt.plan (balance-sweep.py --planner): plans each PPV the way a good player does. As soon as the last PPV is over it picks three
+   matches (stars whose styles click, a face against a heel, heat already there, a belt), keeps each pair apart in the ring, builds
+   them with up to two promos a show, signs them in the last two weeks, rests them on the go-home show, and on the night puts the
+   best one on last with its belt, its feud's ending or the best stipulation the bank covers, after a promo between them when there's a spot.
    For digging into a result: opt.skip leaves out checklist steps by name (promises, clauses, trials, defenses, goal, chant,
    promos) and opt.pitch forces one answer to every pitch ('try', 'go' or 'no'); each season reports cl, the must-dos booked. */
 window.SIM = async function (opt) {
@@ -30,6 +34,43 @@ window.SIM = async function (opt) {
   };
   const owned = b => Object.values(S.w).filter(w => w.own === b);
   const W0 = id => S.w[id] && S.w[id].own === 'p';
+
+  /* opt.plan: the PPV matches it's building, {at: the PPV's week counted from the start of the career, p: [{a, b}]} */
+  let plan = null; const planOld = {};
+  const planPairs = () => plan && plan.at >= AW() ? plan.p : [];
+  const planPick = () => {
+    if (S.phase !== 'season' || PPVS[S.week]) return; const np = nextPPVAfter(S.week); if (!np) { plan = null; return }
+    const at = AW() + np.w - S.week, d = np.w - S.week; if (!plan || plan.at !== at) plan = { at, p: [] };
+    const signed = x => pendingPromises().some(pr => pr.kind === 'contract' && key(pr.a, pr.b) === key(x.a, x.b));
+    const inArc = id => typeof arcIn === 'function' && arcIn(id);
+    plan.p = plan.p.filter(x => [x.a, x.b].every(id => W0(id) && !S.w[id].retd && (signed(x) ? S.w[id].inj <= d : !S.w[id].inj && !inArc(id))));
+    if (d < 3 && plan.p.length) return;
+    /* anyone promised to someone else that night, or in an arc (it has its own payoff), is spoken for */
+    const busy = new Set(plan.p.flatMap(x => [x.a, x.b])); pendingPromises().filter(pr => pr.week === np.w).forEach(pr => { busy.add(pr.a); busy.add(pr.b) });
+    const T = id => titlesOf(id).find(t => t.kind === 'singles');
+    while (plan.p.length < 3) { const l = ownList('p').filter(w => !w.inj && !w.retd && !busy.has(w.id) && !inArc(w.id)).sort((a, b) => b.pop - a.pop).slice(0, 18); let bp = null, bv = -1e9;
+      l.forEach((a, i) => l.slice(i + 1).forEach(b => { if (a.g !== b.g || inTeam(a.id, b.id) || T(a.id) && T(b.id) || AW() - (planOld[key(a.id, b.id)] ?? -99) < 26) return; const t = T(a.id) || T(b.id);
+        const v = (a.pop + b.pop) / 2 + chemOpp(a, b) * 3 + heatOf(a.id, b.id) + (a.al !== b.al ? 8 : 0) + (t ? 6 + (t.prestige || 0) / 12 : 0); if (v > bv) { bv = v; bp = { a: a.id, b: b.id } } }));
+      if (!bp) break; plan.p.push(bp); busy.add(bp.a); busy.add(bp.b) }
+  };
+  /* a TV week's promos for the plan (signings first in the last two weeks), and who sits out: everyone on the go-home show, otherwise
+     one of each pair, so the two never meet before the night */
+  const planTV = () => { const c = S.card.p, d = plan ? plan.at - AW() : 0, sit = []; if (!plan || d <= 0) return sit; const on = id => c.some(sl => sl.d && (sl.k === 'match' ? sl.d.sides.flat().includes(id) : sl.d.a === id || sl.d.b === id));
+    const signed = x => pendingPromises().some(pr => pr.kind === 'contract' && key(pr.a, pr.b) === key(x.a, x.b)); const last = x => promoHist(x.a, x.b).slice(-1)[0] || { w: -9, t: '' };
+    const l = planPairs().filter(x => ![x.a, x.b].some(id => S.w[id].inj || on(id) || micRun(id) >= MIC_FREE)).sort((x, y) => (d <= 2 ? signed(x) - signed(y) : 0) || last(x).w - last(y).w).slice(0, 2);
+    l.forEach(x => { const sl = c.find(sl => sl.k === 'promo' && !sl.d); if (!sl) return; const [A, B] = [S.w[x.a], S.w[x.b]].sort((p, q) => q.mic - p.mic), was = last(x).t;
+      const type = d <= 2 && !signed(x) ? 'contract' : talkRun(A.id, B.id) >= TALK_FREE - 1 && was !== 'attack' ? 'attack' : ['callout', 'battle', 'attack', 'interview'].filter(t => t !== was)[Math.floor(Math.random() * 3)];
+      sl.d = { type, a: A.id, b: B.id, played: false } });
+    planPairs().forEach(x => { const f = [x.a, x.b].filter(id => !on(id)); if (d === 1) sit.push(...f); else if (f.length === 2) sit.push(S.w[x.a].fat >= S.w[x.b].fat ? x.a : x.b) }); return sit };
+  /* the night itself: the planned matches go on, the best last */
+  const planPPV = () => { const c = S.card.p, sh = curShow(); if (!sh.ppv || !plan || plan.at !== AW()) return; const ms = c.filter(sl => sl.k === 'match' && !sl.opt), fixed = sl => sl.d && (isSp(sl.d) || sl.d.tour || sl.d.title && promiseOf(sl.d) && !planPairs().some(x => inMatch(sl.d, x.a, x.b)));
+    const L = planPairs().filter(x => [x.a, x.b].every(id => W0(id) && !S.w[id].inj && !ms.some(sl => fixed(sl) && sl.d.sides.flat().includes(id)))).map(x => { const m = { type: 'singles', stip: 'std', sides: [[x.a], [x.b]], winner: S.w[x.a].pop >= S.w[x.b].pop ? 0 : 1, title: (eligibleTitles({ type: 'singles', sides: [[x.a], [x.b]] }).filter(t => S.titles[t].kind === 'singles' && S.titles[t].holders.length))[0] || '' };
+      const raw = k => rateMatch(Object.assign({}, m, { stip: k }), { ppv: sh.ppv, preview: true }).raw, f = S.fs && S.fs[key(x.a, x.b)], end = f && f.dir && FD_STIPS[f.dir.r] ? f.dir.r : '';
+      const can = k => stipOk(k, 'singles', true, m) && stipPrice(k, 'p') <= bgLeft('p', c, { noProd: true }); let st = end; if (!st) { try { st = bestStip(S.w[x.a], S.w[x.b]) } catch (e) { } if (!st || st === 'std' || !can(st) || raw(st) <= raw('std')) st = 'std' } m.stip = st; return { x, m, v: raw(st) } }).sort((a, b) => b.v - a.v);
+    ms.forEach(sl => { if (sl.d && sl.d.sides && !fixed(sl) && L.some(q => sl.d.sides.flat().some(id => id === q.x.a || id === q.x.b))) sl.d = null });
+    L.forEach((q, i) => { const main = ms[ms.length - 1]; let sl = !i && !fixed(main) ? main : ms.slice().reverse().find(sl => !sl.d && sl !== main) || (!main.d ? main : null); if (!sl) return;
+      if (sl.d) { const e = ms.find(z => !z.d); if (e) e.d = sl.d } sl.d = q.m; planOld[key(q.x.a, q.x.b)] = AW(); cur.planN = (cur.planN || 0) + 1; cur.planHeat = (cur.planHeat || 0) + heatOf(q.x.a, q.x.b); if (promiseOf(q.m)) cur.planSigned = (cur.planSigned || 0) + 1;
+      if (!i) { const pr = c.slice(0, c.indexOf(sl)).find(z => z.k === 'promo' && !z.d); if (pr) { const [A, B] = [S.w[q.x.a], S.w[q.x.b]].sort((a, b) => b.mic - a.mic); pr.d = { type: 'callout', a: A.id, b: B.id, played: false } } } }) };
 
   /* the checklist: the must-dos a player books by hand before tapping Suggest the rest (Suggest's own pre-v265 logic) */
   const bookChecklist = () => {
@@ -257,9 +298,11 @@ window.SIM = async function (opt) {
       if (owned('p').length < 22) { const fa = Object.values(S.w).filter(w => !w.own && onMarket(w) && !dealNeedsOffer(w)).sort((a, b) => ovr(b) - ovr(a))[0]; if (fa && S.money.p > signCost(fa) * 3) sign(fa.id) }
       // book: the checklist first, then the assistant
       if (typeof tourAutoPending === 'function') tourAutoPending();
+      let planSit = []; if (opt.plan) try { planPick(); if (curShow().ppv) planPPV(); else planSit = planTV() } catch (e) { errs.push('plan ' + (e.stack || e).split('\n').slice(0, 2).join(' ')) }
       if (opt.checklist) cur.checklist += bookChecklist();
       // stamina (v353: Suggest no longer protects tired wrestlers): the attentive bot sits anyone near injury risk out
       const rested = opt.checklist && !(opt.skip || []).includes('rest') && typeof FAT_RISK !== 'undefined' ? owned('p').filter(w => !w.inj && sta(w) < 100 - FAT_RISK && Math.random() < (opt.restP ?? 1)) : [];
+      planSit.forEach(id => { const w = S.w[id]; if (w && w.own === 'p' && !rested.includes(w) && !S.card.p.some(sl => sl.d && (sl.d.sides ? sl.d.sides.flat().includes(id) : sl.d.a === id || sl.d.b === id))) rested.push(w) });
       rested.forEach(w => w.own = 'rest');
       try { if (opt.engaged && typeof suggestCardEngaged === 'function') S.card.p = suggestCardEngaged(); else suggestFill() } finally { rested.forEach(w => w.own = 'p') }
       /* book for the trait goals that are running, the way the rival does (opt.stepP.goal: how often; no checklist, never) */
@@ -286,7 +329,9 @@ window.SIM = async function (opt) {
       Object.values(S.titles).forEach(t => { if (before[t.id] && t.holders.join('|') !== before[t.id]) cur.titleChanges++ });
       if (o && o.fb) { cur.fbd = cur.fbd || {}; for (const b of ['p', 'ai']) { const r = o.fb[b]; if (!r || !r.before) continue; for (const g in r.after) { const k = b + '.' + g; cur.fbd[k] = (cur.fbd[k] || 0) + r.after[g] - r.before[g] } } }
       if (o && o.ratings) { if (o.ratings.p != null) cur.rp.push(o.ratings.p); if (o.ratings.ai != null) cur.rai.push(o.ratings.ai); if (o.hourWin === 'p') cur.wins++ }
-      if (o && o.blocks) { const PN = new Set(Object.values(PT).map(x => x.n)); o.blocks.filter(b => b.brand === 'p').forEach(b => b.segs.forEach(s => (PN.has(s.sub) ? cur.promoStars : cur.matchStars).push(s.stars))) }
+      if (o && o.blocks) { const PN = new Set(Object.values(PT).map(x => x.n)); o.blocks.filter(b => b.brand === 'p').forEach(b => b.segs.forEach(s => (PN.has(s.sub) ? cur.promoStars : cur.matchStars).push(s.stars)));
+        /* PPV matches, both sides: [stars, 1 for the main event] */
+        if (sh.ppv) o.blocks.filter(b => b.brand === 'p' || b.brand === 'ai').forEach(b => { const l = b.segs.filter(s => !PN.has(s.sub)); (cur['ppv' + b.brand] = cur['ppv' + b.brand] || []).push(...l.map((s, i) => [s.stars, i === l.length - 1 ? 1 : 0])) }) }
       { const C = o && o.cash || {}; cur.stipPc = (cur.stipPc || 0) + ((C.p && C.p.stip) || 0); cur.stipAIc = (cur.stipAIc || 0) + ((C.ai && C.ai.stip) || 0);
         if (w0 === (typeof BNG_WEEK !== 'undefined' ? BNG_WEEK : -1)) { cur.bngPrice = stipPrice('bng', 'p'); cur.bankBng = bankPre; cur.bngAI = C.ai && C.ai.stip >= stipPrice('bng', 'ai') * .8 ? 1 : 0; cur.bngPc = C.p && C.p.stip >= stipPrice('bng', 'p') * .8 ? 1 : 0 }
         if (S.debt && S.debt.p > 0) { cur.redWk = (cur.redWk || 0) + 1; cur.redLog = cur.redLog || []; if (cur.redLog.length < 30) cur.redLog.push({ w: w0, m: Math.round(S.money.p), pre: Math.round(bankPre), net: C.p ? C.p.net : null, stip: C.p ? C.p.stip : null, prod: C.p ? C.p.prod : null, fin: S.fin && S.fin.p, adv: S.adv && S.adv.p || 0 }) } if (S.debt && S.debt.ai > 0) { cur.redWkAI = (cur.redWkAI || 0) + 1; cur.redLogAI = cur.redLogAI || []; if (cur.redLogAI.length < 30) cur.redLogAI.push({ w: w0, m: Math.round(S.money.ai), net: C.ai ? C.ai.net : null, stip: C.ai ? C.ai.stip : null, prod: C.ai ? C.ai.prod : null, fin: S.fin && S.fin.ai, n: owned('ai').length }) }

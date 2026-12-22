@@ -40,7 +40,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v934';
+const APP_VERSION='v935';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -1685,10 +1685,10 @@ const OVF_MAX=2;
 const STAR_BASE=43,STAR_PER=9.5;
 /* v121: the top of the scale is steeper. Past 4★ each extra star takes more (×1/0.6), because a PPV main event between two
  top-of-the-card stars was landing at 5★ almost every time once their popularity topped out. 4★ and under is unchanged. */
-const STAR_TOP=4.5,STAR_TOPK=.25;/* v626: straight up to 4½★, then each extra star takes more (was 4★ ×.6 and 4½★ ×.25). v914: about four times as much (was ×.35), with the PPV occasion +2 (was +4) and HEAT_PPV .25: a hands-on booker's PPV matches hit 5★ about 1 in 9 (was nearly 1 in 3, about two a card), TV about 1 in 40 */
+const STAR_TOP=4.5,STAR_TOPK=.18;/* v935: about 5½ times as much (was ×.25): a GM who plans every PPV (balance-sweep --planner) got 5★ from half their PPV main events, now about 1 in 4. v626: straight up to 4½★, then each extra star takes more (was 4★ ×.6 and 4½★ ×.25). v914: about four times as much (was ×.35), with the PPV occasion +2 (was +4) and HEAT_PPV .25: a hands-on booker's PPV matches hit 5★ about 1 in 9 (was nearly 1 in 3, about two a card), TV about 1 in 40 */
 /* v416: and steeper again past 4½★ (×1/0.25 on top of that): an engaged GM was landing ~1 segment a show at 5★ (37% of PPV segments)
    once feuds got hotter in v405. 4½★ and under is unchanged. */
-const STAR_TOP2=5,STAR_TOPK2=.7;/* v765: past 5★ each extra star takes about 1.4× as much again, so 6★ and 7★ are rarer (v667's ×.5 made instant classics too rare) */
+const STAR_TOP2=5,STAR_TOPK2=2,STAR_PROMOK2=.7;/* v935: a match that gets past the steeper climb to 5★ gains faster from there (was ×.7), or no match would ever be an instant classic; promos keep ×.7 (STAR_PROMOK2: they don't climb the steep top). v765: past 5★ each extra star takes about 1.4× as much again, so 6★ and 7★ are rarer (v667's ×.5 made instant classics too rare) */
 /* v392: a promo hypes the match — a promo earlier on the same show with wrestlers from two different sides of a match
    (face to face, building it for later in the night) lifts that match a little, once per match. Promos cost no stamina. */
 const HYPE_RAW=2.4;
@@ -1736,7 +1736,7 @@ function ovfWord(o,kind){return o>=1.5?'All-time classic':o>=.75?'Instant classi
 /* v105: the fan bonus is small and capped per show — the show rating already counts those stars */
 const OVF_FAN_CAP=ppv=>ppv?6000:3000;
 /* v667: a promo's stars are already on the star scale (the steep top is a match's; STAR_TOP2 would step both past 5★) */
-function ovfU(u){return u>STAR_TOP2?STAR_TOP2+(u-STAR_TOP2)*STAR_TOPK2:u}
+function ovfU(u){return u>STAR_TOP2?STAR_TOP2+(u-STAR_TOP2)*STAR_PROMOK2:u}
 /* v667: the overflow in quarter stars, as the reveal shows it */
 function ovfQ(o){return Math.min(OVF_MAX,Math.round((o||0)*4)/4)}
 function overflowRewards(b,m,res,ctx,notes,budget){const o=ovfOf(res.u);if(ovfQ(o)<.25)return {o:0,fans:0};
