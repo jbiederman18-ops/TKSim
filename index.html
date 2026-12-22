@@ -40,7 +40,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v939';
+const APP_VERSION='v940';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -696,7 +696,7 @@ function oppOf(seat,week,n,st){if(allIn(st)){const ids=Array.from({length:n},(_,
  for(const [a,b] of pairings(week,n)){if(a===seat)return b;if(b===seat)return a}return null}
 function mapObj(o,f){if(!o||typeof o!=='object'||Array.isArray(o))return o;const n={};for(const k in o)n[BK.test(k)?f(k):k]=o[k];return n}
 function remapKeys(st,f){const rv=v=>typeof v==='string'&&BK.test(v)?f(v):v;
- Object.values(st.w||{}).forEach(w=>{if(w.own)w.own=rv(w.own);if(w.tg&&w.tg.b)w.tg.b=rv(w.tg.b)});Object.values(st.titles||{}).forEach(t=>{if(t.br)t.br=rv(t.br)});
+ Object.values(st.w||{}).forEach(w=>{if(w.own)w.own=rv(w.own);});Object.values(st.titles||{}).forEach(t=>{if(t.br)t.br=rv(t.br)});
  ['fans','fans0','fansY','fpre','bgG','bgS','bone','adv','advWk','bgcc','meh','tvThin','fbls','money','hourWins','card','names','priv','prod','debt','sell','sold','fin','mand','tour','goal','chant','tvdeal','farm','hype','spw','view','mandBag','fgm','fgv','fgd','fgdq','fgl','fb','fbx','fbh','fbm','fbt','seen','trP'].forEach(k=>{if(st[k])st[k]=mapObj(st[k],f)});
  if(st.history)st.history=st.history.map(h=>mapObj(h,f));
  if(st.news)st.news.forEach(n=>{if(n&&n.by)n.by=rv(n.by)});
