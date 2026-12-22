@@ -182,11 +182,11 @@ function soPick(id){const w=S.w[id];if(!w||w.own!=='p')return soMenu();const br=
 /* the menu's own button, under the company sell-outs */
 hookStep('sellCard','sellout.js',{after(ctx,html){if(typeof html!=='string'||!inS())return;try{
  const l=ownList('p');const best=l.reduce((a,w)=>Math.max(a,soBest(w)),0);const run=l.filter(w=>w.so||w.soSpot).length;const wb=soWeekBlock();
- return html+`<div class="row sb mt"><b class="tiny">🤝 Sell out a wrestler</b><span class="muted tiny">Paid now · costs them, not your fans</span></div><div class="sells"><button class="sell" onclick="soMenu()"><span class="si">💼</span><span class="st"><b>Sell out a wrestler</b><small>${wb?esc(wb):`This week: ${soLogo(soWeekBrand())}`}${run?` ${run} deal${run===1?'':'s'} running.`:''}</small></span><span class="sv"><b class="good">${best&&!wb?`up to +${money(best)} now`:'See deals'}</b><small class="bad">Their popularity &amp; morale</small></span></button></div>`}catch(e){console.warn('sellout menu',e)}}});
+ return html+`<div class="row sb mt"><b class="tiny">🤝 Sell out a wrestler</b><span class="muted tiny">Paid now · costs them, not your fans</span></div><div class="sells"><button class="sell" onclick="soMenu()"><span class="si">👔</span><span class="st"><b>Sell out a wrestler</b><small>${wb?esc(wb):`This week: ${soLogo(soWeekBrand())}`}${run?` ${run} deal${run===1?'':'s'} running.`:''}</small></span><span class="sv"><b class="good">${best&&!wb?`up to +${money(best)} now`:'See deals'}</b><small class="bad">Their popularity &amp; morale</small></span></button></div>`}catch(e){console.warn('sellout menu',e)}}});
 Object.assign(window,{soAsk,soSign,soBlock,soMenu,soPick});
 
 /* ---------------- the brand rep at the office door ---------------- */
-if(typeof CRISES!=='undefined')CRISES.brandrep={t:'A brand rep is waiting',i:'💼',good:true,vars:SO_BR.map(x=>x.b),
+if(typeof CRISES!=='undefined')CRISES.brandrep={t:'A brand rep is waiting',i:'👔',good:true,vars:SO_BR.map(x=>x.b),
  who:r=>{if(soNosell()||soDealtThisWeek())return null;const l=shuffle(r.filter(w=>!w.so&&w.pop>=45));return l[0]?[l[0]]:null},
  text:'A rep from {VAR} is in the lobby with a contract already printed. They want {A}, and they\'ll pay over the usual rate to get them this week.',
  ch:[{t:'Put {VAR} on {A}\'s gear',d:'{SO_GEAR}',fx:c=>soDoor(c,'gear')},

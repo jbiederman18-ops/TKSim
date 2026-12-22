@@ -40,10 +40,10 @@ function owed(w,id){if(!mine(w))return '';const r=[];
  (typeof dealActive==='function'?dealActive(w):[]).forEach(k=>{const d=w.deal;
   if(k==='me')r.push(row('⭐ Main events owed',`${d.me.need-d.me.got} · by week ${wkOf(d.me.by)}`));
   else if(k==='shot'){const wk=wkOf(d.shot.by);r.push(row('🏆 Title match owed',`by ${PPVS[wk]?esc(PPVS[wk]):'week '+wk}`))}
-  else if(k==='cc')r.push(row('🎬 Creative control','Won’t take a loss'));
+  else if(k==='cc')r.push(row('🪑 Creative control','Won’t take a loss'));
   else r.push(row('📺 Every PPV card','This year'))});
  (S.promises||[]).filter(pr=>pr.week>=S.week&&(pr.a===id||pr.b===id)).sort((a,b)=>a.week-b.week).forEach(pr=>{const o=S.w[pr.a===id?pr.b:pr.a];
-  r.push(row(`${pr.kind==='shot'?'🎟️ Title shot':'🎯 Promised'}${o?' vs '+esc(o.name):''}`,pr.week===S.week?'Tonight':esc(pr.ppv||'Week '+pr.week),pr.week===S.week?'warnt':''))});
+  r.push(row(`${pr.kind==='shot'?'🏹 Title shot':'🎯 Promised'}${o?' vs '+esc(o.name):''}`,pr.week===S.week?'Tonight':esc(pr.ppv||'Week '+pr.week),pr.week===S.week?'warnt':''))});
  const deal=w.con<=8?`<button class="btn pf-deal" onclick="dealNegotiate('${id}')">✍️ New deal · ${plural(w.con,'week')} left</button>`:'';
  return r.length||deal?sec('Needs you',r.join('')+deal):''}
 

@@ -21,7 +21,7 @@ function faBlock(){if(!has('fa'))return '';const {mk,l,good,last}=faPicks();cons
  ${pick?`<div class="cgrid cofa">${pick}</div>`:'<div class="muted" style="margin-top:6px">Nobody on the market right now. New names arrive most weeks.</div>'}
  ${has('scout')?`<a href="#" class="corow" onclick="rf='fa';go('roster');SREG_SET('indie');return false"><span>🔎 Scouting${pr?` · ${pr} prospect${pr>1?'s':''}, new board in ${scoutLeft()} wk${scoutLeft()>1?'s':''}`:''}</span><span>🏟️ ROH ${farm}/${typeof FARM_MAX!=='undefined'?FARM_MAX:8}${nw('scout')} ›</span></a>`:''}</div>`}
 function teamBlock(){if(!has('teams'))return '';const l=(S.teams||[]).filter(t=>t.m.filter(id=>S.w[id]&&S.w[id].own==='p').length>=2);
- const chip=t=>{const n=t.m.filter(id=>S.w[id]&&S.w[id].own==='p').length;return `<button class="chip" onclick="openTeam('${t.id}')">${t.type==='team'?'🤝':'🛡️'} ${esc(t.n)} <span class="muted">${n}</span>${t.trialOf?' 🧪':''}</button>`};
+ const chip=t=>{const n=t.m.filter(id=>S.w[id]&&S.w[id].own==='p').length;return `<button class="chip" onclick="openTeam('${t.id}')">${t.type==='team'?'🤝':'👪'} ${esc(t.n)} <span class="muted">${n}</span>${t.trialOf?' 🧪':''}</button>`};
  return `<div class="cosec"><div class="row sb"><b class="coh">Tag teams &amp; factions${nw('teams')}</b><span class="muted tiny">${l.length||'None yet'}</span></div>
  <div class="chips coteams">${l.map(chip).join('')}<button class="chip on" onclick="openTeam()">+ New team or faction</button></div></div>`}
 function toolBlock(){const n=(S.trades||[]).filter(t=>t.to===(typeof canonKey==='function'?canonKey('p'):'p')||t.to==='p').length;

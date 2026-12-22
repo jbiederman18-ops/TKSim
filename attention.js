@@ -147,9 +147,9 @@ function attnItems(){if(!S||S.phase!=='season')return [];
 
  /* v193: the title picture — earned shots coming up soon that still need their feud built */
  if(typeof tpList==='function')tpList().forEach(e=>{if(!tpNeedsBuild(e))return;const C=e.champ[0];const tg=together(e.a,C.id);const behind=e.heat+TP_PACE*e.in<TP_READY;const ep=emptyPromo();
-  add({id:'tp'+e.a+e.title,g:A_CH,i:'🎟️',h:`Build ${e.w.name} vs ${C.name}`,d:`${e.lab}: ${e.t.n} title ${e.ppv?'at '+e.ppv:'by week '+e.week}, ${e.in} week${e.in>1?'s':''} away. Heat 🔥${Math.round(e.heat)} — aim for ${TP_READY} before the night. A face-to-face promo builds it without giving the match away.`,
+  add({id:'tp'+e.a+e.title,g:A_CH,i:'🏹',h:`Build ${e.w.name} vs ${C.name}`,d:`${e.lab}: ${e.t.n} title ${e.ppv?'at '+e.ppv:'by week '+e.week}, ${e.in} week${e.in>1?'s':''} away. Heat 🔥${Math.round(e.heat)} — aim for ${TP_READY} before the night. A face-to-face promo builds it without giving the match away.`,
    s:tg?['ok','Together tonight']:[behind?'w':'n',behind?'Running out of time — not together tonight':'Not together tonight'],a:tg?null:[ep>=0?'Book a promo':'Book a match',ep>=0?`feudBook('promo','${e.a}','${C.id}')`:`feudBook('match','${e.a}','${C.id}')`],
-   who:[e.a,C.id],where:'🎟️ The title picture',say:[[e.a,sayW('tp',e.w,{B:C.name,T:e.t.n})]],
+   who:[e.a,C.id],where:'🏹 The title picture',say:[[e.a,sayW('tp',e.w,{B:C.name,T:e.t.n})]],
    chip:i=>segs(e.a).some(x=>x.i===i)&&segs(C.id).some(x=>x.i===i)?['ok',`Building to the ${e.t.n} title`]:null})});
 
  /* titles going stale — v186: one row for all of them, under Keep in mind, led by the most overdue */
@@ -221,7 +221,7 @@ function attnItems(){if(!S||S.phase!=='season')return [];
  mine.filter(w=>typeof ccOn==='function'&&ccOn(w)&&!w.inj).forEach(w=>{const s=segs(w.id).find(x=>x.k==='match');if(!s)return;const m=s.d;
   const pinned=(m.sides.flat().length>=3&&typeof pinOf==='function')?pinOf(m)===w.id:!(m.sides[m.winner]||[]).includes(w.id);const win=!pinned;
   const deal=!win&&typeof ccHeld==='function'&&ccHeld(m,w);
-  add({id:'cc'+w.id,g:win||deal?A_MIND:A_MUST,i:'🎬',h:`${w.name} has creative control`,d:win?'They won\'t agree to lose — booked to win, so no problem.':deal?`They've agreed to do the job: ${m.ccOk[w.id].t}.`:'Booked to lose. Offer them something — a protected finish, a big win later, or their win back — or expect a fight over the finish.',
+  add({id:'cc'+w.id,g:win||deal?A_MIND:A_MUST,i:'🪑',h:`${w.name} has creative control`,d:win?'They won\'t agree to lose — booked to win, so no problem.':deal?`They've agreed to do the job: ${m.ccOk[w.id].t}.`:'Booked to lose. Offer them something — a protected finish, a big win later, or their win back — or expect a fight over the finish.',
    s:win?['ok','Booked to win']:deal?['ok','Agreed to the finish']:['b','Booked to lose — no deal yet'],a:win||deal?null:['Talk to them',`ccTalk(${s.i},'${w.id}')`,1],gate:false,who:[w.id],where:'📜 The fine print',say:[[w.id,sayW('cc',w)]],
    chip:i=>i===s.i&&!win?(deal?['ok',`${L(w)} agreed to the finish`]:['w',`${L(w)} has creative control`]):null})});
  /* wins promised for doing a job */

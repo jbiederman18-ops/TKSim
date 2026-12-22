@@ -292,7 +292,7 @@ function openAsk(id){const a=askList().find(x=>x.id===id);if(!a)return closeModa
  <div class="scene brief ibx">${voiceH(a.who,a.line)}<div class="brow"><span class="muted tiny">${esc(a.d)}</span></div></div>
  <div class="muted tiny" style="margin:8px 0">${esc(w.name)} · ${typeof attnMood==='function'?esc(attnMood(w.mor)):'morale '+Math.round(w.mor)} · POP ${Math.round(w.pop)} · ${w.al==='f'?'Face':'Heel'}</div>
  <button class="choice" onclick="askAnswer('${id}',1)"><span class="key"><span>A</span></span><div>✓ "${esc(K.y)}"</div><div class="muted tiny">${esc(yD)}</div></button>
- ${P?`<button class="choice" onclick="${P.l.length>1?`askShot('${id}')`:`askAnswer('${id}',2)`}"><span class="key"><span>B</span></span><div>🎟️ "You get your shot at ${esc(P.n)}"</div><div class="muted tiny">${esc(`${P.l.length>1?`Pick the title next. The match`:`${w.name} vs ${P.h.name} for the ${P.t.n} title`} goes on your ${P.n} card (${P.in===1?'next week':P.in+' weeks away'}) and counts for the contract${a.due?' — they\'ll wait for it':''}. ${P.l.length>1?'':` Champion: ${rivalLine(P.h.id,w.id)}.`} Leave it off that night and it's a broken contract.`)}</div></button>`:''}
+ ${P?`<button class="choice" onclick="${P.l.length>1?`askShot('${id}')`:`askAnswer('${id}',2)`}"><span class="key"><span>B</span></span><div>🏹 "You get your shot at ${esc(P.n)}"</div><div class="muted tiny">${esc(`${P.l.length>1?`Pick the title next. The match`:`${w.name} vs ${P.h.name} for the ${P.t.n} title`} goes on your ${P.n} card (${P.in===1?'next week':P.in+' weeks away'}) and counts for the contract${a.due?' — they\'ll wait for it':''}. ${P.l.length>1?'':` Champion: ${rivalLine(P.h.id,w.id)}.`} Leave it off that night and it's a broken contract.`)}</div></button>`:''}
  <button class="choice" onclick="askAnswer('${id}',0)"><span class="key"><span>${P?'C':'B'}</span></span><div>✋ ${a.due?'"Not tonight"':'"Not this week"'}</div><div class="muted tiny">${esc(nD)}</div></button>`)}
 window.askShot=function(id){if(typeof mpLocked==='function'&&mpLocked())return;const a=askList().find(x=>x.id===id);const P=a&&askPPV(a);if(!P)return closeModal();const w=S.w[a.who];
  shotPickSheet(w,P.l,`${w.name}'s shot at ${P.n}`,`openAsk('${id}')`,t=>`askAnswer('${id}',2,'${t}')`)};
@@ -302,7 +302,7 @@ window.askAnswer=function(id,yes,tid){if(typeof mpLocked==='function'&&mpLocked(
  if(P&&tid){const t=P.l.find(t=>t.id===tid);if(!t)return closeModal();P.t=t;P.h=S.w[t.holders[0]]}
  S.asks=S.asks||{};S.asks[id]={w:AW(),a:P?'p':yes?'y':'n',due:a.due?1:0};let txt;
  if(P){mor(w,3);addPromise({kind:'shot',a:w.id,b:P.h.id,week:P.wk,ppv:P.n,title:P.t.id,why:'Contract clause'});w.deal.shot.by=Math.max(w.deal.shot.by,awBase()+P.wk);
-  txt=`🎟️ ${w.name} shakes on it: ${w.name} vs ${P.h.name} for the ${P.t.n} title at ${P.n}. It's on the calendar and in the title picture — build the feud before then.`}
+  txt=`🏹 ${w.name} shakes on it: ${w.name} vs ${P.h.name} for the ${P.t.n} title at ${P.n}. It's on the calendar and in the title picture — build the feud before then.`}
  else if(yes){mor(w,3);txt=`✓ ${w.name} walks out fired up. It's at the top of your checklist now — get it on tonight's card.`}
  else{const cut=w.mor>=75?1:w.mor<40?5:3;mor(w,-cut);txt=a.due?`✋ ${w.name} storms out (−${cut} morale). Tonight was the deadline — skipping it still counts against the deal.`:`✋ ${w.name} nods and heads out — not thrilled (−${cut} morale). They'll ask again in a few weeks.`}
  save();try{render()}catch(e){}

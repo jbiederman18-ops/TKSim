@@ -10,9 +10,9 @@ const TOURS={
  c2:{n:'Continental Classic',i:'♾️',g:'M',title:'cont',get rr(){const f=this.final;return [f-3,f-2,f-1]},get final(){return ccLate()?40:calTour('c2')},
   get d(){return `${typeof S!=='undefined'&&S&&S.titles&&!S.titles.cont?'A round robin.':'Round robin for the Continental title.'} Four of your best men wrestle three weeks of block matches (3 points a win, Continental Crown rules: no run-ins), and the top two meet at ${PPVS[this.final]}.`}},
  /* v168: the Owen Hart Cups end at Double or Nothing */
- ohc:{n:'Owen Hart Cup',i:'🏆',g:'M',prize:'world',get semi(){return this.final-3},get final(){return calTour('ohc')},
+ ohc:{n:'Owen Hart Cup',i:'🏺',g:'M',prize:'world',get semi(){return this.final-3},get final(){return calTour('ohc')},
   d:"Knockout bracket for four of your best men. The winner earns a world title shot at All In against your own show's champion."},
- ohcw:{n:"Women's Owen Hart Cup",i:'🏆',g:'F',prize:'wworld',get semi(){return this.final-2},get final(){return calTour('ohcw')},
+ ohcw:{n:"Women's Owen Hart Cup",i:'🏺',g:'F',prize:'wworld',get semi(){return this.final-2},get final(){return calTour('ohcw')},
   d:"Knockout bracket for four of your best women. The winner earns a women's world title shot at All In against your own show's champion."}};
 /* v197: belts never leave their show, so a tournament's world-title prize is the winner's own show's best world title of the division */
 function tourPz(b,k){const D=TOURS[k];if(!D||!D.prize)return null;const pz=S.titles[D.prize];if(pz&&(!pz.br||pz.br===b))return pz;
@@ -65,9 +65,9 @@ function tourRecord(b,x,w,notes,how){const t=tourState(b,x.k);if(t.res.some(r=>r
  if(x.lab!=='Final'||!W)return;
  t.win=w;W.pop=clamp(W.pop+4,1,100);W.mor=clamp(W.mor+10,0,100);const n=`${D.i} ${W.name} wins the ${D.n}!`;news(n);notes.push(n);
  if(!D.prize)return;const pz=tourPz(b,x.k);const h=pz&&pz.holders[0]&&S.w[pz.holders[0]];
- if(!pz||!h||h.own!==b){W.pop=clamp(W.pop+2,1,100);if(mine&&pz&&!h)notes.push(`🎟️ The ${pz.n} title is vacant, so ${W.name} is first in line when it's crowned.`);return}
+ if(!pz||!h||h.own!==b){W.pop=clamp(W.pop+2,1,100);if(mine&&pz&&!h)notes.push(`🏹 The ${pz.n} title is vacant, so ${W.name} is first in line when it's crowned.`);return}
  if(h.id===w){notes.push(`👑 The champion proves the point — ${W.name} already holds the ${pz.n} title.`);return}
- if(b==='p'){addPromise({kind:'shot',a:w,b:h.id,week:ALLIN_WEEK,ppv:PPVS[ALLIN_WEEK],title:pz.id,why:`${D.n} winner`});notes.push(`🎟️ ${W.name} has earned a ${pz.n} title shot against ${h.name} at ${PPVS[ALLIN_WEEK]}.${ON()?'':" It'll be waiting on your card."}`)}else{t.shot=w;t.stitle=pz.id}}
+ if(b==='p'){addPromise({kind:'shot',a:w,b:h.id,week:ALLIN_WEEK,ppv:PPVS[ALLIN_WEEK],title:pz.id,why:`${D.n} winner`});notes.push(`🏹 ${W.name} has earned a ${pz.n} title shot against ${h.name} at ${PPVS[ALLIN_WEEK]}.${ON()?'':" It'll be waiting on your card."}`)}else{t.shot=w;t.stitle=pz.id}}
 function tourMatch(x){const m={type:'singles',stip:'std',sides:[[x.a],[x.b]],winner:0,title:'',tour:{k:x.k,id:x.id,lab:x.lab}};
  if(x.lab==='Final'&&TOURS[x.k].title&&eligibleTitles(m).includes(TOURS[x.k].title))m.title=TOURS[x.k].title;return m}
 /* this week's tournament matches as booked matches; injured entrants forfeit before the show */
@@ -114,7 +114,7 @@ function tourCard(b){b=b||'p';const l=[];for(const k in TOURS){const D=TOURS[k];
   const tn=now.length?`<div class="tbnow"><span class="tbl">On tonight's card</span>${now.map(x=>`<div>${esc(S.w[x.a]?S.w[x.a].name:'?')} vs ${esc(S.w[x.b]?S.w[x.b].name:'?')}${x.lab==='Final'?' · Final':''}</div>`).join('')}</div>`:'';
   const pickBtn=pend?`<button class="btn" onclick="tourLockAuto('${k}')" ${tourField(k).every(Boolean)?'':'disabled'}>Lock in these four</button>`:'';
   l.push(`<div class="card tourbox ${pend?'urgent':''}"><div class="tbhd"><span class="tbic">${D.i}</span><div class="tbt"><div class="tbk">Tournament</div><div class="tbname">${esc(D.n)}</div></div><span class="tg ${pend?'bad':tonight?'warn':''}">${tag}</span></div>
-   <div class="tiny muted">${esc(sched)}</div>${can?'':`<div class="tbprize">🏆 ${t.win?`<b>${esc(S.w[t.win]?S.w[t.win].name:'')}</b> wins it`:esc(tourPrizeTxt(b,k))}</div>`}${body}${tn}${pickBtn}</div>`)}
+   <div class="tiny muted">${esc(sched)}</div>${can?'':`<div class="tbprize">🏺 ${t.win?`<b>${esc(S.w[t.win]?S.w[t.win].name:'')}</b> wins it`:esc(tourPrizeTxt(b,k))}</div>`}${body}${tn}${pickBtn}</div>`)}
  return l.join('')}
 
 /* ===================== CASINO GAUNTLET ===================== */
@@ -240,7 +240,7 @@ const GOALS={
  title:{n:'Put a title on the line',i:'🏆',ok:(sh,b)=>Object.values(S.titles).some(t=>t.holders.length&&S.w[t.holders[0]]&&S.w[t.holders[0]].own===b),chk:f=>f.title>0},
  women:{n:"Book a women's match",i:'🚺',ok:(sh,b)=>ownList(b).filter(w=>w.g==='F'&&!w.inj).length>=2,chk:f=>f.women>=1},
  tag:{n:'Book a tag or trios match',i:'🙋',ok:()=>true,chk:f=>f.tag>0},
- stip:{n:'Book a stipulation match',i:'⛓️',ok:()=>true,chk:f=>f.stip>0},
+ stip:{n:'Book a stipulation match',i:'🥅',ok:()=>true,chk:f=>f.stip>0},
  promo:{n:'Land a 4¼★ promo',i:'🎤',ok:()=>true,chk:f=>f.pr>=4.25},
  show:{n:'Put on a 4¼★ show',i:'⭐',ok:()=>true,chk:(f,r)=>r>=4.25},
  floor:{n:'No match under 3¼★',i:'🧱',ok:()=>true,chk:f=>f.nm>0&&f.lo>=3.25},
@@ -457,7 +457,7 @@ function awardsApply(){const A=S.awards;if(!A)return;A.list.forEach(x=>{const w=
 function offseasonApply(notes){const o=S.offs||{ret:[],dec:[],call:[]};awardsApply();
  o.dec.forEach(x=>{const w=S.w[x.id];if(!w)return;w.ring=Math.max(40,w.ring-x.d)});
  o.call.forEach(id=>{const w=S.w[id];if(!w||!w.own)return;w.rookie=false;w.pop=clamp(w.pop+6,1,100);w.mor=clamp(w.mor+10,0,100);w.deb=AW();news(`📣 ${w.name} has been called up from developmental — expect a big debut.`)});
- o.ret.forEach(id=>{const w=S.w[id];if(!w)return;const n=`🎖️ ${w.name} has retired. Thank you for the memories.`;news(n);(S.retired=S.retired||[]).push({n:w.name,s:S.season});purgeW(id)});
+ o.ret.forEach(id=>{const w=S.w[id];if(!w)return;const n=`🥾 ${w.name} has retired. Thank you for the memories.`;news(n);(S.retired=S.retired||[]).push({n:w.name,s:S.season});purgeW(id)});
  S.offs=null;S.awards=null}
 /* remove a wrestler from the world entirely (retirement), cleaning up everything that points at them */
 function purgeW(id){const st=S;if(!st.w[id])return;Object.values(st.titles||{}).forEach(t=>{if(t.holders.includes(id)){t.holders=[];news(`🏆 The ${t.n} title has been vacated.`)}});
@@ -465,7 +465,7 @@ function purgeW(id){const st=S;if(!st.w[id])return;Object.values(st.titles||{}).
  if(st.fa)delete st.fa[id];st.training=(st.training||[]).filter(t=>t.id!==id);st.promises=(st.promises||[]).filter(p=>p.a!==id&&p.b!==id);if(st.priv)for(const k in st.priv){const x=st.priv[k];if(x){if(x.training)x.training=x.training.filter(t=>t.id!==id);if(x.promises)x.promises=x.promises.filter(p=>p.a!==id&&p.b!==id);if(x.crisis&&(x.crisis.a===id||x.crisis.b===id))x.crisis=null}}
  if(st.crisis&&(st.crisis.a===id||st.crisis.b===id))st.crisis=null;if(st.fha)st.fha=st.fha.filter(f=>f.a!==id&&f.b!==id)}
 function awardsHtml(){const A=S.awards;if(!A)return '';const nm=id=>S.w[id]?esc(S.w[id].name):'?';const mark=b=>b?`<span class="tg ${b==='p'?'good':''}">${b==='p'?'You':esc(nameOf(b))}</span>`:'';
- return `<div class="card"><div class="h small">🏆 Season ${A.s} awards</div>${A.list.map(x=>`<div class="row sb" style="margin:6px 0"><span>${x.i} <span class="muted tiny">${esc(x.t)}</span><br><b>${nm(x.id)}</b> ${mark(x.own)}<br><span class="muted tiny">${esc(x.why||'')}</span></span></div>`).join('')}
+ return `<div class="card"><div class="h small">🏺 Season ${A.s} awards</div>${A.list.map(x=>`<div class="row sb" style="margin:6px 0"><span>${x.i} <span class="muted tiny">${esc(x.t)}</span><br><b>${nm(x.id)}</b> ${mark(x.own)}<br><span class="muted tiny">${esc(x.why||'')}</span></span></div>`).join('')}
  ${A.tag?`<div style="margin:6px 0">🤝 <span class="muted tiny">Tag Team of the Season</span><br><b>${A.tag.ids.map(nm).join(' & ')}</b> <span class="muted tiny">· ${A.tag.n} wins together</span></div>`:''}
  ${A.feud?`<div style="margin:6px 0">🔥 <span class="muted tiny">Feud of the Season</span><br><b>${nm(A.feud.a)} vs ${nm(A.feud.b)}</b> <span class="muted tiny">· peaked at ${Math.round(A.feud.pk)} heat · ${esc(A.feud.how)}</span></div>`:''}
  ${A.motY?`<div style="margin:6px 0">⭐ <span class="muted tiny">Match of the Season</span><br>${esc(A.motY.t)} <span class="stars">${stars(A.motY.s)}</span></div>`:''}
@@ -475,7 +475,7 @@ function offseasonHtml(){const o=S.offs;if(!o)return '';const nm=id=>S.w[id]?esc
  const exp=ownList('p').filter(w=>w.con<=10).sort((a,b)=>a.con-b.con);
  const ret=o.ret.filter(id=>S.w[id]);const dec=o.dec.filter(x=>S.w[x.id]&&own(x.id)==='p');const call=o.call.filter(id=>own(id)==='p');
  return `<div class="card"><div class="h small">📋 The offseason</div>
- ${ret.length?`<div class="mur"><div class="muh">🎖️ Retirements</div>${ret.map(id=>`<div class="tiny">${nm(id)} <span class="muted">(age ${ageOf(S.w[id],S.season+1)}${own(id)?' · '+esc(nameOf(own(id))):''})</span> is hanging up the boots.</div>`).join('')}</div>`:''}
+ ${ret.length?`<div class="mur"><div class="muh">🥾 Retirements</div>${ret.map(id=>`<div class="tiny">${nm(id)} <span class="muted">(age ${ageOf(S.w[id],S.season+1)}${own(id)?' · '+esc(nameOf(own(id))):''})</span> is hanging up the boots.</div>`).join('')}</div>`:''}
  ${dec.length?`<div class="mur"><div class="muh">⏳ Father Time</div>${dec.map(x=>`<div class="tiny">${nm(x.id)} loses ${x.d} in-ring (age ${ageOf(S.w[x.id],S.season+1)}).</div>`).join('')}</div>`:''}
  ${call.length?`<div class="mur"><div class="muh">📣 Called up from developmental</div>${call.map(id=>`<div class="tiny">${nm(id)} — debut buzz and a popularity bump next year.</div>`).join('')}</div>`:''}
  <div class="mur"><div class="muh">✍️ Contracts expiring soon</div>${exp.length?exp.map(w=>`<div class="row sb" style="margin:4px 0"><span class="tiny"><b>${esc(w.name)}</b> · ${Math.max(0,w.con)} wk${w.con===1?'':'s'} left · asks ${moSal(askSal(w))} · ${typeof roomAfter==='function'?roomAfter(askSal(w)-sal(w)):''}</span><button class="mini" onclick="resign('${w.id}')">Re-sign ${money(resignCost(w))}</button></div>`).join(''):(ownList('p').length<Math.round(((S.draft&&S.draft.rounds)||24)*.75)?`<div class="tiny bad">No deals ending — but your roster is down to ${ownList('p').length}. Sign free agents before the new season.</div>`:'<div class="tiny muted">Nobody — your roster is locked up.</div>')}</div>
@@ -489,7 +489,7 @@ let TP=null;
 /* what a wrestler is already down for, so the field can be picked around your plans */
 function tpPlans(w){const out=[];
  const on=((S.card&&S.card.p)||[]).map((sl,i)=>{if(!sl.d||sl.k!=='match'||sl.d.tour&&sl.d.tour.k===TP.k||!(sl.d.sides||[]).flat().includes(w.id))return '';return `On tonight's card: ${esc(vsLine(sl.d))}`}).filter(Boolean);
- let l=[];try{const own=TOURS[TP.k];l=wCommit(w).filter(x=>x.i!=='🏆'&&!(x.tour&&x.t.includes('In the '+own.n+(tourState('p',TP.k).lock?' ·':' field'))))}catch(e){}
+ let l=[];try{const own=TOURS[TP.k];l=wCommit(w).filter(x=>x.i!=='🏆'&&x.i!=='🏺'&&!(x.tour&&x.t.includes('In the '+own.n+(tourState('p',TP.k).lock?' ·':' field'))))}catch(e){}
  return on.concat(l.map(x=>`${x.i} ${x.t}`))}
 /* first-week matches for a field, in the order they're listed on the preview */
 function tpRound(k,ent){const D=TOURS[k];return (D.rr?RR4[0]:[[0,3],[1,2]]).map(([i,j],n)=>tourMatch({k,id:`${k}:${S.season}:${D.rr?'Block':'Semi'}:${D.rr?S.week*10+n:n}`,lab:D.rr?'Block':'Semi-final',a:ent[i],b:ent[j]}))}
@@ -524,7 +524,7 @@ const tlast=id=>id&&S.w[id]?S.w[id].name.split(' ').slice(-1)[0]:'?';
 function tourFinalBox(k,f){const D=TOURS[k];const who=D.rr?['1st in the block','2nd in the block']:[`Winner of ${tlast(f[0])} / ${tlast(f[3])}`,`Winner of ${tlast(f[1])} / ${tlast(f[2])}`];
  return `<div class="tparrow" aria-hidden="true">▼</div><div class="tpfinal"><div class="tbl">Final · ${esc(tourWkName(D.final))}</div><div class="tpfm"><span>${esc(who[0])}</span><i>vs</i><span>${esc(who[1])}</span></div>${!D.rr&&f.every(Boolean)?(()=>{/* you pick who advances, so the final can be any of four pairings: show the best one on paper */
   const best=[[0,1],[0,2],[3,1],[3,2]].map(([a,b])=>({a:f[a],b:f[b],x:tpRead(k,f[a],f[b],D.final)})).filter(o=>o.x).sort((p,q)=>q.x.s-p.x.s)[0];
-  return best?`<div class="tpbest"><span class="tiny muted">Best final on paper: <b>${esc(tlast(best.a))} vs ${esc(tlast(best.b))}</b></span>${tpPips(best.x,false)}</div>`:''})():''}<div class="tbprize">🏆 ${esc(tourPrizeTxt('p',k))}</div></div>`}
+  return best?`<div class="tpbest"><span class="tiny muted">Best final on paper: <b>${esc(tlast(best.a))} vs ${esc(tlast(best.b))}</b></span>${tpPips(best.x,false)}</div>`:''})():''}<div class="tbprize">🏺 ${esc(tourPrizeTxt('p',k))}</div></div>`}
 function tourRRWeeks(k,f){const D=TOURS[k];return `<div class="tpsched">${D.rr.map((w,n)=>`<div class="tpwk"><div class="tbl">Week ${w}${w===S.week?' · tonight':''}</div>${RR4[n].map(([i,j])=>`<div class="tpm"><span>${f[i]&&S.w[f[i]]?esc(S.w[f[i]].name):'?'} <i>vs</i> ${f[j]&&S.w[f[j]]?esc(S.w[f[j]].name):'?'}</span>${tpPips(tpRead(k,f[i],f[j],w),false)}</div>`).join('')}</div>`).join('')}</div>`}
 function tourSpotBtn(k,j,id,on,act){const D=TOURS[k];const w=id&&S.w[id];
  return `<button class="tpspot ${on?'on':''} ${w?'':'empty'}" ${act?`onclick="${act}"`:'disabled'} aria-pressed="${on}" aria-label="${D.rr?'Entrant':'Seed #'+(j+1)}${w?': '+esc(w.name)+(act?', tap to change':''):''}">${w?`${face(w)}<span class="tpsn"><b class="${w.al==='f'?'face':'heel'}">${esc(w.name)}</b><small>Ring ${Math.round(w.ring)} · Pop ${Math.round(w.pop)}</small></span>`:`<span class="tpsn"><b>+</b><small>${D.rr?'Entrant':'Seed #'+(j+1)}</small></span>`}${D.rr?'':`<i class="tpseed">#${j+1}</i>`}</button>`}

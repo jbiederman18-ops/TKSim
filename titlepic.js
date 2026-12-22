@@ -22,7 +22,7 @@ function champRivals(champ,asker){return Object.entries(S.heat||{}).map(([k,h])=
 function rivalLine(champ,asker){const l=champRivals(champ,asker);if(!l.length)return 'No current rivalry';
  return l.slice(0,2).map(r=>`${heatLbl(r.h)} with ${r.me?S.w[asker].name+' (the challenger)':r.o.name}${r.o.own!=='p'?' (not on your roster)':''}${r.stale?' · stale':''}`).join(' · ')+(l.length>2?` · +${l.length-2} more`:'')}
 /* one button per belt: title, champion, and what that champion has going on. call(id) gives the onclick */
-function shotPickSheet(w,belts,head,back,call){openModal(`<div class="h mhd mt">🎟️ Which title?</div><div class="muted tiny" style="margin-bottom:8px">${esc(head)}</div>${belts.map((t,i)=>{const h=S.w[t.holders[0]];return `<button class="choice" onclick="${call(t.id)}"><span class="key"><span>${'ABCDEF'[i]}</span></span><div>${esc(t.n)} title</div><div class="muted tiny"><span class="frow">${face(h)}<span>Champion: <b>${esc(h.name)}</b>${h.inj?' (injured)':''}<br>${esc(rivalLine(h.id,w.id))}</span></span></div></button>`}).join('')}<button class="btn ghost" onclick="${back}">Back</button>`)}
+function shotPickSheet(w,belts,head,back,call){openModal(`<div class="h mhd mt">🏹 Which title?</div><div class="muted tiny" style="margin-bottom:8px">${esc(head)}</div>${belts.map((t,i)=>{const h=S.w[t.holders[0]];return `<button class="choice" onclick="${call(t.id)}"><span class="key"><span>${'ABCDEF'[i]}</span></span><div>${esc(t.n)} title</div><div class="muted tiny"><span class="frow">${face(h)}<span>Champion: <b>${esc(h.name)}</b>${h.inj?' (injured)':''}<br>${esc(rivalLine(h.id,w.id))}</span></span></div></button>`}).join('')}<button class="btn ghost" onclick="${back}">Back</button>`)}
 function tpList(){if(!S||!S.titles||!S.w||S.phase!=='season')return [];const out=[];const seen=new Set();
  const add=e=>{const w=S.w[e.a];const t=S.titles[e.title];if(!w||w.own!=='p'||!t||t.holders.includes(e.a))return;
   const k=e.a+'>'+e.title;if(seen.has(k))return;seen.add(k);
@@ -32,7 +32,7 @@ function tpList(){if(!S||!S.titles||!S.w||S.phase!=='season')return [];const out
   e.heat=e.champ?Math.max(0,...e.champ.flatMap(c=>us.map(u=>heatOf(u,c.id)))):0;
   e.in=e.week!=null?e.week-S.week:null;out.push(e)};
  /* earned and promised shots with a fixed date */
- (S.promises||[]).filter(pr=>(pr.kind==='shot'||pr.kind==='contract')&&pr.week>=S.week&&pr.title).forEach(pr=>add({a:pr.a,title:pr.title,week:pr.week,ppv:pr.ppv||PPVS[pr.week]||'',ic:'🎟️',lab:pr.why||'Earned title shot',fixed:1}));
+ (S.promises||[]).filter(pr=>(pr.kind==='shot'||pr.kind==='contract')&&pr.week>=S.week&&pr.title).forEach(pr=>add({a:pr.a,title:pr.title,week:pr.week,ppv:pr.ppv||PPVS[pr.week]||'',ic:'🏹',lab:pr.why||'Earned title shot',fixed:1}));
  /* "you've got it" — a title match you promised in a pitch */
  (S.trials||[]).filter(t=>t.goal==='title'&&t.title).forEach(t=>{const by=t.end-awBase();const wk=tpPayWeek(by);add({a:t.a,b:t.b||null,title:t.title,week:wk,ppv:PPVS[wk]||'',by,ic:'📨',lab:'You promised it'})});
  /* contract clauses */
@@ -60,8 +60,8 @@ function tpSync(notes){if(!S||!S.titles||!S.w||S.phase!=='season')return;notes=n
  tpList().forEach(e=>{if(!e.champ||e.t.kind!=='singles')return;const C=e.champ[0];const k=e.a+'>'+e.title+'>'+C.id;live.add(k);if(S.tps[k])return;S.tps[k]=AW();
   const hk=key(e.a,C.id);const before=S.heat[hk]||0;if(before>=TP_SEED)return;
   S.heat[hk]=TP_SEED;if(S.touched)touch(hk);
-  fhLog(e.a,C.id,{ic:'🎟️',d:TP_SEED-before,h:TP_SEED,n:`${e.w.name} has a shot coming at ${C.name}'s ${e.t.n} title — the rivalry starts here`});
-  const n=`🎟️ ${e.w.name} has ${C.name} in their sights: a ${e.t.n} title shot ${e.ppv?'at '+e.ppv:e.in!=null?'is coming':'is earned'}, so the rivalry starts now (🔥${TP_SEED}).`;notes.push(n);news(n)});
+  fhLog(e.a,C.id,{ic:'🏹',d:TP_SEED-before,h:TP_SEED,n:`${e.w.name} has a shot coming at ${C.name}'s ${e.t.n} title — the rivalry starts here`});
+  const n=`🏹 ${e.w.name} has ${C.name} in their sights: a ${e.t.n} title shot ${e.ppv?'at '+e.ppv:e.in!=null?'is coming':'is earned'}, so the rivalry starts now (🔥${TP_SEED}).`;notes.push(n);news(n)});
  for(const k in S.tps)if(!live.has(k))delete S.tps[k]}
 /* the pitch said "win two and you're next in line" — and they did */
 function tpContender(tid,a,b,notes){if(!S||!S.titles[tid])return;S.ctd=S.ctd||{};S.ctd[tid]={a,b:b||null,aw:AW()};tpSync(notes||[])}
@@ -80,8 +80,8 @@ function titlePicCard(){if(!S||S.phase!=='season')return '';const l=tpList(),bc=
  const behind=l.filter(e=>tpStat(e)[0]==='b').length;
  const body=l.length||bc.length?l.map(tpRow).join('')+(bc.length?`<div class="muted tiny" style="margin-top:8px">💼 ${bc.map(w=>esc(w.name)).join(' and ')} ${bc.length>1?'hold':'holds'} Money in the Bank — no build needed, they can cash in any time.</div>`:''):
   `<div class="muted mt">Nobody is owed a title shot right now.</div>`;
- return `<div class="card tpic"><div class="row sb"><div class="h small" style="margin:0">🎟️ Title picture</div><span class="muted tiny">${l.length?`${l.length} shot${l.length>1?'s':''} owed${behind?` · <b class="bad">${behind} behind</b>`:''}`:''}</span></div>
+ return `<div class="card tpic"><div class="row sb"><div class="h small" style="margin:0">🏹 Title picture</div><span class="muted tiny">${l.length?`${l.length} shot${l.length>1?'s':''} owed${behind?` · <b class="bad">${behind} behind</b>`:''}`:''}</span></div>
  ${l.length?`<div class="muted tiny" style="margin:4px 0 6px">Build each feud to 🔥${TP_READY} — the gold line — before the night. Any cooler and a PPV title match pays nothing off and halves the heat.</div>`:''}${body}</div>`}
 /* Home tile line */
-function tpTileTxt(){const l=tpList();if(!l.length)return '';const b=l.filter(e=>tpStat(e)[0]==='b').length;return ` · 🎟️ ${l.length} shot${l.length>1?'s':''}${b?` (${b} behind)`:''}`}
+function tpTileTxt(){const l=tpList();if(!l.length)return '';const b=l.filter(e=>tpStat(e)[0]==='b').length;return ` · 🏹 ${l.length} shot${l.length>1?'s':''}${b?` (${b} behind)`:''}`}
 (function(){const st=document.createElement('style');st.textContent=`.tpbar .tpm{position:absolute;top:-3px;bottom:-3px;left:${TP_READY}%;width:2px;background:var(--gold2);border-radius:1px}.tpr.tpbad{border-left:3px solid var(--red);padding-left:8px}.tpic .tpr+.tpr{margin-top:8px}`;document.head.appendChild(st)})();

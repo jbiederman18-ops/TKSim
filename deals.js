@@ -19,7 +19,7 @@ function ccCount(b){return ownList(b).filter(ccOn).length}
 /* a brand can only have so many people with a say in their finishes */
 function ccRoom(w,b){return ccOn(w)&&w.own===b||ccCount(b)<CC_MAX}
 const PERKS={
- cc:{i:'🎬',n:'Creative control',d:"They won't agree to lose. Book them to lose and they'll fight the finish.",v:.22},
+ cc:{i:'🪑',n:'Creative control',d:"They won't agree to lose. Book them to lose and they'll fight the finish.",v:.22},
  me:{i:'⭐',n:'Main event spots',d:'The main event in 2 of their first 4 shows.',v:.14},
  shot:{i:'🏆',n:'Title shot',d:'A title match by an upcoming PPV.',v:.16},
  ppv:{i:'📺',n:'Every PPV',d:'On every PPV card for the rest of the year.',v:.08}};
@@ -83,7 +83,7 @@ function dealTerms(w,perks){const d={};(perks||[]).forEach(k=>{
 function dealActive(w){const d=w&&w.deal;if(!d)return [];const l=[];if(ccOn(w))l.push('cc');if(d.me)l.push('me');if(d.shot)l.push('shot');if(d.ppv===S.season)l.push('ppv');return l}
 const wkOf=aw=>aw-awBase();
 function dealTermTxt(w,k){const d=w.deal||{};
- if(k==='cc')return `🎬 Creative control — won't agree to lose${d.cc>1?' (until week '+wkOf(d.cc)+')':''}`;
+ if(k==='cc')return `🪑 Creative control — won't agree to lose${d.cc>1?' (until week '+wkOf(d.cc)+')':''}`;
  if(k==='me')return `⭐ Main event ${d.me.need-d.me.got} more time${d.me.need-d.me.got>1?'s':''} by week ${wkOf(d.me.by)}`;
  if(k==='shot'){const wk=wkOf(d.shot.by);return `🏆 A title match by ${PPVS[wk]?esc(PPVS[wk])+' (week '+wk+')':'week '+wk}`}
  return '📺 On every PPV card this year'}
@@ -97,7 +97,7 @@ function kept(w,what,notes){morW(w,6,'Contract promise kept');if(w.trust)w.trust
 /* after a brand's show airs: who main-evented, who had a title match, who was on the card */
 function dealAir(b,info,show,notes){if(!(b==='p'||ON()))return;const now=AW();
  ownList(b).forEach(w=>{const d=w.deal;if(!d)return;
-  if(d.cc&&d.cc!==1&&d.cc<now+1&&w.own===b){delete d.cc;notes.push(`🎬 ${w.name}'s creative control clause has run out.`)}
+  if(d.cc&&d.cc!==1&&d.cc<now+1&&w.own===b){delete d.cc;notes.push(`🪑 ${w.name}'s creative control clause has run out.`)}
   /* hurt at the deadline? that's nobody's fault: the clock waits until they're back */
   if(w.inj){if(d.me&&now>=d.me.by)d.me.by=now+w.inj+2;if(d.shot&&now>=d.shot.by)d.shot.by=now+w.inj+3}
   if(d.me){if(info.me.includes(w.id))d.me.got++;if(d.me.got>=d.me.need){kept(w,'got the main event spots they were promised',notes);delete d.me}else if(now>=d.me.by&&w.own===b){delete d.me;breach(w,b,'never got the main event spots they were promised',notes)}}
@@ -119,7 +119,7 @@ const ccDeal=(m,id)=>m&&m.ccOk&&m.ccOk[id];
 function ccLosers(m,b){if(!m||!m.sides||m.nc||m.type==='open'&&!(m.open&&m.open.who))return [];/* v140: in a 3+ person match only the one taking the pin is really losing */const ids=m.sides.flat().length>=3&&typeof pinOf==='function'?[pinOf(m)].filter(Boolean):m.sides.flatMap((s,i)=>i===m.winner?[]:s);return ids.map(id=>S.w[id]).filter(w=>w&&w.own===b&&ccOn(w)&&!w.inj&&!ccHeld(m,w))}
 /* an agreement only holds while the booking still matches it (a protected finish must still be protected) */
 function ccHeld(m,w){const d=ccDeal(m,w.id);if(!d)return false;if(d.k==='prot')return finOf(m)!=='clean';return true}
-function ccTag(m){const l=ccLosers(m,'p');return l.length?`<span class="tg bad">🎬 ${esc(l.map(w=>w.name.split(' ').slice(-1)[0]).join(', '))} won't agree to lose</span>`:''}
+function ccTag(m){const l=ccLosers(m,'p');return l.length?`<span class="tg bad">🪑 ${esc(l.map(w=>w.name.split(' ').slice(-1)[0]).join(', '))} won't agree to lose</span>`:''}
 function ccOpp(m,w){const win=(m.sides[m.winner]||[]).map(id=>S.w[id]).filter(Boolean);return win.sort((a,b)=>b.pop-a.pop)[0]||null}
 /* the finish that protects them in this match, or why there isn't one */
 function ccProtFin(m){const cur=finOf(m);if(cur!=='clean')return {k:cur};const ks=m.title?['cheat','upset']:['cheat','upset','co','dq'];const k=ks.find(k=>FINS[k]&&!finWhy(m,k));
@@ -160,8 +160,8 @@ function ccFinish(m,b){if(!(b==='p'||ON()))return null;
  m.sides.flat().map(id=>S.w[id]).filter(w=>w&&w.own===b&&ccOn(w)&&ccHeld(m,w)).forEach(w=>{const d=ccDeal(m,w.id);const lost=!(m.sides[m.winner]||[]).includes(w.id);if(!lost||d.k==='prot')return;
   S.ccOwe=(S.ccOwe||[]).filter(x=>x.a!==w.id).concat([{a:w.id,k:d.k,b:d.b,made:AW(),by:d.k==='big'?AW()+CC_BIG:ccBy().wk}])});
  const l=ccLosers(m,b);if(!l.length)return null;const w=l.sort((x,y)=>y.pop-x.pop)[0];
- if(!m._hrFinal&&Math.random()<.5){m.winner=m.sides.findIndex(s=>s.includes(w.id));return {pen:.25,note:`🎬 Creative control: ${w.name} refused the finish and went over instead (−¼★).`}}
- morW(w,-18,'You overruled their creative control');w.trust=(w.trust||0)+1;return {pen:0,note:`🎬 ${w.name} did the job under protest — they have creative control and you overruled them (morale −18).`}}
+ if(!m._hrFinal&&Math.random()<.5){m.winner=m.sides.findIndex(s=>s.includes(w.id));return {pen:.25,note:`🪑 Creative control: ${w.name} refused the finish and went over instead (−¼★).`}}
+ morW(w,-18,'You overruled their creative control');w.trust=(w.trust||0)+1;return {pen:0,note:`🪑 ${w.name} did the job under protest — they have creative control and you overruled them (morale −18).`}}
 function ccIssues(c){return (c||[]).filter(sl=>sl&&sl.k==='match'&&sl.d).flatMap(sl=>ccLosers(sl.d,'p').map(w=>({w,m:sl.d})))}
 /* checked when you lock in or go live: talk them round, change the card, or go live anyway */
 function ccGate(c){if(GL_OK){GL_OK=false;return false}const l=ccIssues(c);if(!l.length)return false;openModal(ccNegHtml(true));return true}
@@ -182,7 +182,7 @@ function dealBookCard(c){const sh=curShow();const on=new Set();let meIds=[];cons
   return `<div style="margin:3px 0">${ok?'✅':urgent?'⚠️':'📜'} <b>${esc(w.name)}</b> · ${dealTermTxt(w,k)}${ok?' <span class="muted tiny">— booked tonight</span>':urgent?' <span class="bad tiny">— due tonight</span>':''}</div>`}).filter(Boolean);
  const cc=ownList('p').filter(w=>ccOn(w)&&!w.inj&&on.has(w.id));
  if(!rows.length&&!cc.length)return '';
- return `<div class="card ${rows.some(r=>r.includes('⚠️'))?'warn':''}"><div class="h small">📜 Contract promises</div>${rows.join('')}${cc.length?`<div class="muted tiny" style="margin-top:4px">🎬 Creative control on tonight's card: ${cc.map(w=>esc(w.name)).join(', ')} — book them to win, or expect a fight over the finish.</div>`:''}</div>`}
+ return `<div class="card ${rows.some(r=>r.includes('⚠️'))?'warn':''}"><div class="h small">📜 Contract promises</div>${rows.join('')}${cc.length?`<div class="muted tiny" style="margin-top:4px">🪑 Creative control on tonight's card: ${cc.map(w=>esc(w.name)).join(', ')} — book them to win, or expect a fight over the finish.</div>`:''}</div>`}
 
 /* ---------- making an offer to a free agent ---------- */
 function dealNeedsOffer(w){return !!w&&!w.cw&&w.pop>=OFFER_POP&&S.phase==='season'}
@@ -223,7 +223,7 @@ function renderDeal(){if(!DL)return;const w=S.w[DL.id];if(!w)return closeModal()
  ${dlLenHtml(w,o.sal,0)}
  <div class="h small mt">Signing bonus</div>${dlChips(DL_BONUS,DL.bi,'bi',signCost(w)*lenX(DL),'')}
  <div class="h small mt">Salary</div>${dlChips(DL_SAL,DL.si,'si',mkt(w),'/mo')}
- <div class="h small mt">Promises</div>${PERK_K.map(k=>k==='cc'&&!ccRoom(w,'p')?`<div class="choice" style="opacity:.55"><span class="key"><span>🎬</span></span><div><b>Creative control</b> <span class="muted tiny">full (${CC_MAX} max)</span></div></div>`:`<button class="choice ${DL.perks.has(k)?'on':''}" onclick="dlSet('perk','${k}')" style="${DL.perks.has(k)?'box-shadow:inset 0 0 0 2px var(--gold)':''}"><span class="key"><span>${DL.perks.has(k)?'✓':PERKS[k].i}</span></span><div><b>${PERKS[k].n}</b>${W[k]>=1.05?' <span class="tg good">they want this</span>':''}${DL.perks.has(k)?`<div class="muted tiny">${esc(perkDesc(k))}</div>`:''}</div></button>`).join('')}
+ <div class="h small mt">Promises</div>${PERK_K.map(k=>k==='cc'&&!ccRoom(w,'p')?`<div class="choice" style="opacity:.55"><span class="key"><span>🪑</span></span><div><b>Creative control</b> <span class="muted tiny">full (${CC_MAX} max)</span></div></div>`:`<button class="choice ${DL.perks.has(k)?'on':''}" onclick="dlSet('perk','${k}')" style="${DL.perks.has(k)?'box-shadow:inset 0 0 0 2px var(--gold)':''}"><span class="key"><span>${DL.perks.has(k)?'✓':PERKS[k].i}</span></span><div><b>${PERKS[k].n}</b>${W[k]>=1.05?' <span class="tg good">they want this</span>':''}${DL.perks.has(k)?`<div class="muted tiny">${esc(perkDesc(k))}</div>`:''}</div></button>`).join('')}
  <div class="card"><div class="row sb"><span>How it looks to them</span><b class="${cls==='bad'?'bad':cls==='warnt'?'gold':'good'}">${word}</b></div></div>${typeof roomCard==='function'?roomCard(o.sal,o.bonus):''}
  ${lg}<button class="btn" ${S.money.p<o.bonus?'disabled':''} onclick="dealSend()">${mine?'Update my sealed offer':'Send sealed offer'} · ${money(o.bonus)}</button>${mine?`<button class="btn sec" onclick="dealWithdraw('${DL.id}')">Withdraw my offer</button>`:''}<button class="btn ghost" onclick="DL=null;closeModal()">Cancel</button>`)}
 /* the week a league offer resolves: this week if every other GM can still answer before it airs, otherwise next week */
@@ -329,7 +329,7 @@ function renderNeg(){const w=S.w[DL.id];const ask=negAsk();const o=dlOffer();con
  ${dlLenHtml(w,o.sal,w.con)}
  <div class="h small mt">Signing bonus</div>${dlChips(NG_BONUS,DL.bi,'bi',ask.bonus,'',negRefused()?null:NG_TOP)}
  <div class="h small mt">Salary</div>${dlChips(NG_SAL,DL.si,'si',ask.sal,'/mo',negRefused()?null:NG_TOP)}${negRefused()?`<div class="muted tiny" style="margin-top:6px">Refusing a demand? Offer more than they asked to make up for it.</div>`:''}
- ${ask.perks.includes('cc')&&!ccRoom(w,'p')?`<div class="muted tiny">🎬 You already have ${CC_MAX} wrestlers with creative control, so you can't agree to that one.</div>`:''}${ask.perks.length?`<div class="h small mt">Their demands</div>${ask.perks.map(k=>`<button class="choice" onclick="dlSet('perk','${k}')" style="${DL.perks.has(k)?'box-shadow:inset 0 0 0 2px var(--gold)':''}"><span class="key"><span>${DL.perks.has(k)?'✓':'✕'}</span></span><div><b>${PERKS[k].n}</b> <span class="tg ${DL.perks.has(k)?'good':'bad'}">${DL.perks.has(k)?'Agreed':'Refused'}</span><div class="muted tiny">${esc(perkDesc(k))}${DL.perks.has(k)?'':` Refusing it means they'll want ${negSize(negBuyout(w,k))}more money.`}</div></div></button>`).join('')}`:''}
+ ${ask.perks.includes('cc')&&!ccRoom(w,'p')?`<div class="muted tiny">🪑 You already have ${CC_MAX} wrestlers with creative control, so you can't agree to that one.</div>`:''}${ask.perks.length?`<div class="h small mt">Their demands</div>${ask.perks.map(k=>`<button class="choice" onclick="dlSet('perk','${k}')" style="${DL.perks.has(k)?'box-shadow:inset 0 0 0 2px var(--gold)':''}"><span class="key"><span>${DL.perks.has(k)?'✓':'✕'}</span></span><div><b>${PERKS[k].n}</b> <span class="tg ${DL.perks.has(k)?'good':'bad'}">${DL.perks.has(k)?'Agreed':'Refused'}</span><div class="muted tiny">${esc(perkDesc(k))}${DL.perks.has(k)?'':` Refusing it means they'll want ${negSize(negBuyout(w,k))}more money.`}</div></div></button>`).join('')}`:''}
  <div class="card"><div class="row sb"><span>Read of the room</span><b class="${cls==='bad'?'bad':cls==='warnt'?'gold':'good'}">${word}</b></div>${negWhyHtml(w,ask.perks.filter(k=>!o.perks.includes(k)))}</div>${typeof roomCard==='function'?roomCard(o.sal-sal(w),o.bonus,{now:sal(w)}):''}
  <button class="btn" ${S.money.p<o.bonus?'disabled':''} onclick="negSend()">${o.bonus===ask.bonus&&o.sal===ask.sal&&o.perks.length===ask.perks.length?'Agree to everything':'Send this offer'} · ${money(o.bonus)}</button><button class="btn ghost" onclick="DL=null;closeModal()">Not now</button>`)}
 function negSend(){if(!DL||mpLocked())return;const w=S.w[DL.id];const ask=negAsk();const o=dlOffer();if(S.money.p<o.bonus)return toast('Not enough money.');
