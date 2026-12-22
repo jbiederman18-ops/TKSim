@@ -200,8 +200,8 @@ async def main(shots):
                 visited.append('t.ppv'); await shot('t.ppv'); await pg.evaluate('tutNext()')
             # v186: coach tips that used to be tour stops — each must find its target on its screen
             for tid, prep in [('t.wwe', "go('home')"), ('t.card', "go('book')"), ('t.flow', "go('book')"), ('t.stam', "go('book')"),
-                              ('t.pick', "window.__sn=S.sn;S.sn=2;go('book')"),
-                              ('t.stars', "S.sn=window.__sn;rf='mine';go('roster')"), ('t.traits', "rf='mine';go('roster');showW(ownList('p')[0].id)"), ('t.morale', "rf='mine';go('roster')"), ('t.fa', "rf='fa';go('roster')"),
+                              ('t.pick', "S.trP={...S.trP,p:{n:1,ev:1}};go('book')"),
+                              ('t.stars', "rf='mine';go('roster')"), ('t.traits', "rf='mine';go('roster');showW(ownList('p')[0].id)"), ('t.morale', "rf='mine';go('roster')"), ('t.fa', "rf='fa';go('roster')"),
                               ('t.titles', "go('titles')"), ('t.money', "go('office')")]:
                 await pg.evaluate(prep); await pg.wait_for_timeout(500)
                 if await pg.evaluate('!!TUT'): await pg.evaluate('tutNext()'); await pg.wait_for_timeout(200)

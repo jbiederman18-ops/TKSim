@@ -328,8 +328,8 @@ const strip=h=>String(h).replace(/<button[\s\S]*?<\/button>/g,'').replace(/<div 
 function wkRows(secs){const l=attnItems();
  const sec=i=>secs.filter(x=>x.i===i);const out=[];const add=(grp,k,ic,html,sig)=>out.push({grp,k,ic,html,sig:sig==null?String(html).replace(/<[^>]+>/g,''):sig});
  const mine=ownList('p');
- /* v936: a trait pick of your own just opened (traits.js) */
- {const n=typeof trPickNew==='function'?trPickNew():0;if(n)add('To do','trpick','🎯',`<b>${n>1?`You now have ${n} trait picks`:'You can now pick a trait goal yourself'}</b>, for anyone on your roster. <a href="#" onclick="trFree();return false">Choose someone ›</a>`,'n'+n)}
+ /* a trait pick you just earned (traits.js) */
+ {const n=typeof trPickNew==='function'?trPickNew():0;if(n)add('To do','trpick','🎯',`<b>${n>1?`You have ${n} trait picks to use`:'You have a trait pick to use'}</b>, for anyone on your roster. <a href="#" onclick="trFree();return false">Choose someone ›</a>`,'n'+n+'w'+trPk('p').at)}
  /* since last week */
  sec('📬').forEach(x=>x.rows.forEach((r,j)=>add('Since last week','calls'+j,'📬',strip(r))));
  sec('🏟️').forEach(x=>x.rows.forEach((r,j)=>add('Since last week','roh'+j,'🏟️',strip(r))));
