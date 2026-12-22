@@ -1410,23 +1410,49 @@ function arcOnCard(a,c){c=c||(S.card&&S.card.p)||[];const D=aD(a);if(!D)return f
    if(a.stage==='pay'){const p=arcPre(seg).pay;return !!(p&&p.some(x=>x===a||x&&x.a===a.a))}
    return !!D.step(seg,JSON.parse(JSON.stringify(a)))}catch(e){return false}})}
 window.arcOnCard=arcOnCard;
-/* a full card makes room: one segment gives way (never a title match, a promised match, a challenge or another arc's
-   segment), or the arc's own people come out of whatever they were booked in */
+/* what would have to give way on a full card for the arc's next segment to fit. Nothing is changed: arcFullNote (v937) reads this to
+   tell the GM what to clear. One segment gives way (never a title match, a promised match, a challenge, a tournament match, the
+   Rumble or ladder match, or another arc's segment), or the arc's own people come out of whatever they were booked in.
+   A Rumble or ladder match only gives up the arc's own people from its field, and the main event spot by moving down the card */
 function arcRoom(a){const c=S.card.p;const ids=[a.a,a.b,a.c].filter(Boolean);const segIds=sl=>!sl||!sl.d?[]:sl.k==='match'?sl.d.sides.flat():sl.k==='promo'?[sl.d.a,sl.d.b]:[];
  const others=new Set();arcList().forEach(x=>{if(x!==a&&aMine(x.a)&&!x.done)[x.a,x.b,x.c].forEach(id=>id&&others.add(id))});
  let due=[];try{due=typeof duePromises==='function'?duePromises():[]}catch(e){}
- const keep=sl=>sl.k==='chal'||!!(sl.d&&sl.d.title)||segIds(sl).some(id=>others.has(id))||(sl.k==='match'&&due.some(pr=>typeof inMatch==='function'&&inMatch(sl.d,pr.a,pr.b)));
- const try1=drop=>{const c2=c.map(sl=>Object.assign({},sl,{d:sl.d?JSON.parse(JSON.stringify(sl.d)):sl.d}));drop.forEach(j=>{c2[j].d=null});const i=arcFillAll(a,c2);return i<0?null:{c2,i,drop}};
+ const lock=sl=>!!(sl&&sl.k==='match'&&sl.d&&(sl.d.sp||sl.d.tour));
+ const keep=sl=>sl.k==='chal'||lock(sl)||!!(sl.d&&sl.d.title)||segIds(sl).some(id=>others.has(id))||(sl.k==='match'&&due.some(pr=>typeof inMatch==='function'&&inMatch(sl.d,pr.a,pr.b)));
+ let pull=false,move=-1;
+ const try1=drop=>{const c2=c.map(sl=>Object.assign({},sl,{d:sl.d?JSON.parse(JSON.stringify(sl.d)):sl.d}));drop.forEach(j=>{c2[j].d=null});const out=[];
+  if(pull)c2.forEach(sl=>{if(sl&&sl.k==='match'&&sl.d&&sl.d.sp)ids.forEach(id=>{if(spDrop(sl.d,id))out.push(id)})});
+  if(move>=0){c2[move].d=c2[main].d;c2[main].d=null}
+  const i=arcFillAll(a,c2);return i<0?null:{c2,i,drop,out,moved:move>=0?c2[move].d:null}};
  const ms=c.map((sl,j)=>sl&&sl.k==='match'&&!sl.opt?j:-1).filter(j=>j>=0);const main=ms[ms.length-1];
  const mine=c.map((sl,j)=>sl&&sl.d&&!keep(sl)&&segIds(sl).some(id=>ids.includes(id))?j:-1).filter(j=>j>=0);
  /* one segment gives way, the earliest first and the main event last; then the arc's own people come out of theirs */
  const free=c.map((sl,j)=>sl&&sl.d&&!keep(sl)?j:-1).filter(j=>j>=0).sort((x,y)=>(x===main)-(y===main)||x-y);
- let r;for(const j of free){r=try1([j]);if(r)return r}
- if(mine.length){r=try1(mine);if(r)return r;for(const j of free)if(!mine.includes(j)){r=try1(mine.concat([j]));if(r)return r}}
- return null}
-window.arcBook=function(id){if(typeof mpLocked==='function'&&mpLocked())return;const a=arcOf(id);if(!a)return;if(a.stage==='pay'&&!arcPayableNow(a))return toast(aPayWhen(a));let i=arcFillAll(a,S.card.p),bumped=0;
- if(i<0){const r=arcRoom(a);if(!r)return toast('Nothing on the card can make room for it — clear a slot, or book it yourself from the steps.');r.c2.forEach((sl,j)=>{S.card.p[j].d=sl.d});i=r.i;bumped=r.drop.filter(j=>j!==i).length}
- try{closeModal()}catch(e){}save();render();toast(`📖 Booked: ${aD(a).n} for ${aW(id).name}${bumped?` (${bumped} segment${bumped>1?'s':''} cleared to make room)`:''}. Change anything you like.`)};
+ const go=()=>{let r;for(const j of free){r=try1([j]);if(r)return r}
+  if(mine.length){r=try1(mine);if(r)return r;for(const j of free)if(!mine.includes(j)){r=try1(mine.concat([j]));if(r)return r}}
+  /* a payoff that has to close the show: the locked match in the main event moves to an open spot, or takes another match's */
+  if(lock(c[main])){const to=ms.filter(j=>j!==main&&(!c[j].d||free.includes(j))).sort((x,y)=>!!c[x].d-!!c[y].d||y-x);
+   for(const j of to){move=j;const d=c[j].d?[j]:[];r=try1(d)||(mine.length?try1([...new Set(d.concat(mine))]):null);move=-1;if(r)return r}}
+  return null};
+ let r=go();if(r)return r;
+ if(c.some(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.sp&&segIds(sl).some(id=>ids.includes(id)))){pull=true;r=try1([])||go()}
+ return r}
+/* no room: a notice with what to clear, and the card stays as the GM booked it (v937) */
+function arcFullNote(a){const c=S.card.p,r=arcRoom(a),ids=[a.a,a.b,a.c].filter(Boolean);const nm=l=>l.map(x=>esc(aW(x).name)).join(' and ');
+ const line=sl=>sl.k==='promo'?'a promo':isSp(sl.d)?`the ${esc(spName(sl.d))} match`:esc(vsLine(sl.d));const l=[];
+ if(!r)l.push(`Every segment that could give way is a title match, a promised or tournament match, or part of another arc, or someone the arc needs isn't free tonight. Clear a segment yourself, or book the arc another week.`);
+ else{const ms=c.map((sl,j)=>sl&&sl.k==='match'&&!sl.opt?j:-1).filter(j=>j>=0),main=ms[ms.length-1];let nM=0,nP=0;
+  r.drop.forEach(j=>{const sl=c[j],who=(sl.k==='match'?sl.d.sides.flat():[sl.d.a,sl.d.b]).filter(x=>ids.includes(x));
+   if(who.length)l.push(`<b>${nm(who)}</b> ${who.length>1?'are':'is'} already in ${line(sl)}. Swap them out or clear it.`);
+   else if(j===main&&r.i===main)l.push(`This one needs the <b>main event</b>. Move or clear ${line(sl)}.`);
+   else if(sl.k==='promo')nP++;else nM++});
+  if(r.out.length)l.push(`<b>${nm(r.out)}</b> ${r.out.length>1?'are':'is'} in the ${esc(spName(c.find(sl=>sl&&sl.d&&sl.d.sp).d))} field. Take them out.`);
+  if(r.moved)l.push(`This one needs the <b>main event</b>. Move ${line(c[main])} to another match spot.`);
+  if(nM)l.push(`Every match spot is taken. Clear <b>${nM>1?nM+' matches':'a match'}</b>.`);if(nP)l.push(`Every promo spot is taken. Clear <b>${nP>1?nP+' promos':'a promo'}</b>.`)}
+ openModal(`<div class="h mhd mt">📖 Clear room on the card</div>${aCards(a)}<div class="scene brief ibx"><div class="brow"><b>${esc(aTitleOf(a))}</b> doesn't fit on tonight's card yet.</div>${l.map(x=>`<div class="brow">${x}</div>`).join('')}</div><button class="btn" onclick="closeModal();go('book')">Go to the card</button><button class="btn sec" style="margin-top:8px" onclick="closeModal()">Not now</button>`)}
+window.arcBook=function(id){if(typeof mpLocked==='function'&&mpLocked())return;const a=arcOf(id);if(!a)return;if(a.stage==='pay'&&!arcPayableNow(a))return toast(aPayWhen(a));
+ if(arcFillAll(a,S.card.p)<0)return arcFullNote(a);
+ try{closeModal()}catch(e){}save();render();toast(`📖 Booked: ${aD(a).n} for ${aW(id).name}. Change anything you like.`)};
 
 /* ---- the progress display ---- */
 function arcNow(a){const D=aD(a);const o=a;if(a.stage==='pay'){if(arcPayableNow(a))return `Payoff: ${arcWords(o,D.payoff)}`;const e=arcPayWk(a);const pv=aNeedsPPV(D)?aPPVAt(e):'';return `Payoff: ${pv?`${pv}, `:''}week ${aSWk(e)} · ${arcWords(o,D.payoff)}`}

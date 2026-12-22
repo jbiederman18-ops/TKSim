@@ -171,7 +171,7 @@ window.sendDown=function(id){if(mpLocked())return;const w=S.w[id];if(!downOk(w))
  if(farmL('p').length>=FARM_MAX)return toast(`Your ROH roster is full (${FARM_MAX}).`);
  if(!confirm(`Send ${w.name} to ROH? They leave the AEW roster (and any team, feud or booked match) to develop on ROH TV at half salary.`))return;
  const keepW=JSON.parse(JSON.stringify(w));
- if(S.card)['p','ai'].forEach(b=>(S.card[b]||[]).forEach(sl=>{const d=sl.d;if(d&&((d.sides&&d.sides.flat().includes(id))||d.a===id||d.b===id||d.c===id))sl.d=null}));
+ cardOut(id);
  purgeW(id);toFarm(keepW,'p');news(`🏟️ ${keepW.name} was sent down to ROH to develop.`);save();closeModal();render();toast(`${keepW.name} is on your ROH roster.`)};
 window.farmFeature=function(id){const f=F('p');f.feat=f.feat===id?null:id;save();render()};
 window.farmRelease=function(id){const f=F('p'),w=f.r[id];if(!w)return;if(!confirm(`Release ${w.name} from ROH?`))return;delete f.r[id];if(f.feat===id)f.feat=null;news(`📝 ${S.gm} released ${w.name} from ROH.`);save();render()};

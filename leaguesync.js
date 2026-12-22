@@ -158,6 +158,7 @@ function mpReapply(){const k=MP_KEEP;MP_KEEP=null;
  if(Array.isArray(k.card)&&S.phase==='season'){
   const mine=id=>!id||S.w[id]&&S.w[id].own==='p';
   k.card.forEach(sl=>{if(!sl||!sl.d)return;const d=sl.d;let ok=true;
+   if(isSp(d))d.sides.flat().filter(id=>!mine(id)).forEach(id=>{if(spDrop(d,id))dropped=true});
    if(sl.k==='match'&&d.sides)ok=d.sides.flat().every(mine)||(d.type==='open'&&mine(d.sides[0]&&d.sides[0][0]));
    else if(sl.k==='promo')ok=mine(d.a)&&mine(d.b);
    else if(sl.k==='chal')ok=mine(d.c);
