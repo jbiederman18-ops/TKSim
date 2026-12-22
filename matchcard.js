@@ -171,7 +171,7 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
  background:var(--mc-ink);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 var(--mc-edge)) drop-shadow(0 -1px 0 var(--mc-edge))}
 .mcsub{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;font:800 11px/1 var(--mc-f);letter-spacing:.22em;text-transform:uppercase;color:#fff}
 .mcsub::before,.mcsub::after{content:'';flex:0 1 44px;height:2px;background:var(--mc-b)}
-.mcrows{display:flex;flex-direction:column;perspective:900px;container-type:inline-size;
+.mcrows{display:flex;flex-direction:column;container-type:inline-size;
  --lh:clamp(92px,25cqw,124px);--fw:clamp(80px,25cqw,124px)}
 .mcr{position:relative;background:linear-gradient(90deg,color-mix(in srgb,var(--mc-b) 16%,transparent) 0,transparent 34% 66%,color-mix(in srgb,var(--mc-a) 13%,transparent) 100%),linear-gradient(180deg,color-mix(in srgb,var(--mc-row) 55%,transparent),color-mix(in srgb,var(--mc-row2) 85%,transparent));transition:background .3s}
 .mcr.me{--lh:clamp(116px,32cqw,156px);--fw:clamp(96px,27cqw,150px)}
@@ -191,9 +191,13 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mcr.cur:not(.up) .mcbk b{color:#111;background:var(--mc-a);box-shadow:none}
 .mcr.cur:not(.up) .mcno{-webkit-text-stroke-color:color-mix(in srgb,var(--mc-a) 45%,transparent)}
 .mcr.up .mcbk{opacity:0;pointer-events:none}
-.mcr.up:not(.now) .mcfr{animation:mcFlip .5s cubic-bezier(.25,.9,.35,1) both;transform-origin:50% 50%;backface-visibility:hidden}
-@keyframes mcFlip{from{transform:rotateX(-92deg);opacity:.3}to{transform:none;opacity:1}}
-/* face up */
+/* v942: the turn-over's 3D ends with it. A banner left in its own 3D layer (a held end frame, backface-visibility, perspective on the
+   rows) is repainted in pieces on an iPhone, and thin lines showed through the name and the WIN tag where the pieces met */
+.mcr.up:not(.now) .mcfr{animation:mcFlip .5s cubic-bezier(.25,.9,.35,1) backwards;transform-origin:50% 50%}
+@keyframes mcFlip{from{transform:perspective(900px) rotateX(-90deg);opacity:.3}to{transform:perspective(900px) rotateX(0deg);opacity:1}}
+/* face up. Banner and photo sizes are whole pixels: a part-pixel edge blurs, and leaves a line when only part of it is redrawn */
+@supports (width:round(down,1.5px,1px)){.mcr{--lh:round(down,clamp(92px,25cqw,124px),1px);--fw:round(down,clamp(80px,25cqw,124px),1px)}
+ .mcr.me{--lh:round(down,clamp(116px,32cqw,156px),1px);--fw:round(down,clamp(96px,27cqw,150px),1px)}}
 .mcfr{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:4px;padding:0 6px;height:var(--lh)}
 .mcfr.solo{display:block}
 /* a segment with no wrestlers keeps the same banner height as the rest, its text centred in it */
@@ -208,11 +212,12 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mcsd.r{flex-direction:row-reverse;text-align:right;padding-left:0;padding-right:calc(var(--fw) * .72)}
 /* on a phone the name tucks further over its portrait (and the main event's portraits are a little narrower), so a long name stays readable */
 @container (max-width:380px){.mcr.me{--fw:clamp(80px,26cqw,150px)}.mcsd{padding-left:calc(var(--fw) * .58)}.mcsd.r{padding-left:0;padding-right:calc(var(--fw) * .58)}}
+@supports (width:round(down,1.5px,1px)){@container (max-width:380px){.mcr.me{--fw:round(down,clamp(80px,26cqw,150px),1px)}}}
 .mcph{position:absolute;top:0;bottom:0;left:0;width:var(--fw);overflow:hidden;pointer-events:none}
 .mcsd.r .mcph{left:auto;right:0}
 .mcfg{position:absolute;left:0;right:0;top:0;bottom:0;-webkit-mask:radial-gradient(70% 85% at 50% 30%,#000 50%,transparent 100%);mask:radial-gradient(70% 85% at 50% 30%,#000 50%,transparent 100%)}
 .mcfg img,.mcfg svg{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 10%}
-.mcwin{position:absolute;left:0;right:0;bottom:0;width:max-content;margin:0 auto;padding:2px 8px 1px;font:800 11px/1.3 var(--mc-f);letter-spacing:.16em;text-align:center;color:#111;background:var(--mc-a);transform:translateY(110%);transition:transform .3s;z-index:1}
+.mcwin{position:absolute;left:0;right:0;bottom:0;width:max-content;margin:0 auto;padding:2px 8px 1px;font:800 11px/14px var(--mc-f);letter-spacing:.16em;text-align:center;color:#111;background:var(--mc-a);transform:translateY(20px);transition:transform .3s;z-index:1}
 .mcr.dn .mcsd.rw .mcwin{transform:none}
 /* the wrestler's Ring, Mic and Popularity along the bottom of their photo; the WIN tag rises above it. Until the segment's
    results are in, a stat that will move shows the number it started at; then it ticks to the new one and flashes (statpop.js) */

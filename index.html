@@ -40,7 +40,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v941';
+const APP_VERSION='v942';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -2608,7 +2608,7 @@ function sheetScrollFix(sh){if(!sh)return;let last=-1,raf=0;
  sh.addEventListener('touchstart',()=>{const max=sh.scrollHeight-sh.clientHeight;if(max>2){if(sh.scrollTop<=0)sh.scrollTop=1;else if(sh.scrollTop>=max)sh.scrollTop=max-1}soon()},{passive:true});sh.addEventListener('toggle',soon,true);sh.addEventListener('load',soon,true);
  /* v305: content that grows in steps (a showdown line typing out, cards landing) settles first — one kick once it stops, not a full re-layout every frame */
  let rt=0;if(window.ResizeObserver&&sh.firstElementChild){const ro=new ResizeObserver(()=>{if(!sh.isConnected){ro.disconnect();return}clearTimeout(rt);rt=setTimeout(soon,160)});ro.observe(sh.firstElementChild)}}
-function closeModal(){const m=$('#modal');m.classList.add('hidden');m.innerHTML='';document.body.classList.remove('lock');pageUnlock();
+function closeModal(){const m=$('#modal');/* a text box that goes away with its sheet never reports losing focus on iOS */if(typingNow())setTimeout(navResync,400);m.classList.add('hidden');m.innerHTML='';document.body.classList.remove('lock');pageUnlock();
  /* editors are finished once their sheet closes; leaving these set blocked live league updates and cloud loads */
  ED=PE=CE=PK=CF=QP=null;
  setTimeout(afterIdle,60)}
@@ -2670,7 +2670,11 @@ window.addEventListener('resize',()=>{try{navH()}catch(e){}});
    for a pinch, so the pinch gesture itself is cancelled there */
 document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 if(typeof window!=='undefined'){const vv=window.visualViewport;if(vv){vv.addEventListener('resize',pinNav);vv.addEventListener('scroll',pinNav)}window.addEventListener('scroll',pinNav,{passive:true});window.addEventListener('orientationchange',()=>setTimeout(pinNav,300));document.addEventListener('focusin',pinNav);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(pinNav,60)});
- document.addEventListener('focusout',e=>{if(!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target&&e.target.tagName||''))return;setTimeout(()=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))return;window.scrollTo(window.scrollX,window.scrollY);pinNav()},120);setTimeout(pinNav,500)})}
+ document.addEventListener('focusout',e=>{if(!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target&&e.target.tagName||''))return;setTimeout(()=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))return;navResync();pinNav()},120);setTimeout(pinNav,500)})}
+/* v942: after the on-screen keyboard goes, iOS can leave fixed things (the tab bar, Go live) out of step until the page really scrolls:
+   scrolling to where it already is does nothing, so move it one pixel and back. Touch screens only */
+function navResync(){if(!navigator.maxTouchPoints||LOCK_Y!==null||typingNow())return;const y=window.scrollY,d=y>0?-1:1;window.scrollTo(window.scrollX,y+d);
+ requestAnimationFrame(()=>{if(LOCK_Y===null&&Math.abs(window.scrollY-y-d)<1)window.scrollTo(window.scrollX,y);pinNav()})}
 let R_TAB=null;
 function render(){const app=$('#app');
  if(!S){app.innerHTML=hdr()+`<main class="${ANIM?'enter':''}">${setupView()}</main>`;ANIM=false;return}
@@ -2684,7 +2688,12 @@ function render(){const app=$('#app');
   catch(e){console.error(e);body=`<div class="card"><div class="h small">This screen hit a snag</div><div class="muted">Something on it couldn't be drawn. Your game is safe — try another tab and come back.</div><div class="muted tiny" style="margin-top:6px">${esc(String(e&&e.message||e)).slice(0,160)}</div></div>`}}
  /* v314: a redraw on the same screen keeps your place (changing production used to throw you up the page) */
  const keepY=!ANIM&&R_TAB===tab&&LOCK_Y===null?window.scrollY:null;R_TAB=tab;
- app.innerHTML=hdr()+`<main class="${ANIM?'enter':''} t-${S.phase==='season'||S.phase==='over'?tab:S.phase}">${mpBanner()}${body}</main>`+(S.phase==='season'||S.phase==='over'?navView():'');ANIM=false;
+ const page=hdr()+`<main class="${ANIM?'enter':''} t-${S.phase==='season'||S.phase==='over'?tab:S.phase}">${mpBanner()}${body}</main>`,bar=S.phase==='season'||S.phase==='over',nav=bar&&app.querySelector(':scope>nav.tabs');ANIM=false;
+ /* v942: the tab bar stays the same element through every redraw. iOS can lose its grip on a fixed bar that's swapped for a new one
+    while the page is still gliding, and the new one then scrolls away with the page */
+ if(nav){while(app.firstChild!==nav)app.firstChild.remove();while(nav.nextSibling)nav.nextSibling.remove();nav.insertAdjacentHTML('beforebegin',page);
+  nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.getAttribute('onclick')===`go('${tab}')`))}
+ else app.innerHTML=page+(bar?navView():'');
  if(keepY!=null&&Math.abs(window.scrollY-keepY)>1)window.scrollTo(0,keepY);pinNav();try{briefAuto()}catch(e){}
  /* v412: the rival takes a beat on the clock so its pick reads as a moment. v418: and it waits (draftHold, tutorial.js) while the opening
     or the draft tour is up or still to come, or a sheet is open — it used to pick in the gap before they started */

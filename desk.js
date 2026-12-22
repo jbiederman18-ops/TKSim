@@ -375,7 +375,8 @@ const css4=`@media ${MQ}{
  ${RV} .mck{font-size:clamp(9px,6.5cqh,15px);max-width:none}
  ${RV} .mcst .tws{font-size:clamp(15px,10cqh,26px)}
  ${RV} .mcr.me .mcst .tws{font-size:clamp(18px,10cqh,34px)}
- ${RV} .mcwin{font-size:clamp(10px,6cqh,15px)}
+ ${RV} .mcwin{font-size:clamp(10px,6cqh,15px);line-height:1.3;transform:translateY(110%)}
+ ${RV} .mcr.dn .mcsd.rw .mcwin{transform:none}
  /* the stats on the photos grow with the banner (statpop.js); the WIN tag sits just above them */
  ${RV} .mcfr{--sxn:clamp(15px,11cqh,28px)}
  ${RV} .mcfr .mcsv{gap:clamp(5px,3cqh,12px);padding-top:clamp(9px,6cqh,18px)}
