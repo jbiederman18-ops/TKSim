@@ -360,6 +360,11 @@ const css4=`@media ${MQ}{
     (never below half its row) and a long one scrolls in its own space, so nothing covers another segment */
  ${RV} .mcfr{flex:1 1 0;min-height:50%}
  ${RV} .mcnote{position:static;flex:0 1 auto;min-height:0;overflow:auto;padding:4px 12px 6px}
+ /* an arc step or a blood feud panel shows whole: while its segment plays, its row grows to fit it and the other rows give up the height */
+ ${RV} .mcrows:has(>.mcr.cur.nt .twarc){grid-auto-rows:minmax(min-content,1fr)}
+ ${RV} .mcrows:has(>.mcr.me:first-child):has(>.mcr.cur.nt .twarc){grid-template-rows:minmax(min-content,1.35fr)}
+ ${RV} .mcr.cur.nt:has(.twarc) .mcfr{min-height:96px}
+ ${RV} .mcr.cur.nt:has(.twarc) .mcnote{flex:none;overflow:visible}
  ${RV} .mcnm small{font-size:clamp(13px,12cqh,26px)}
  ${RV} .mcnm b,${RV} .mcnm b.l2,${RV} .mcnm b.l3{font-size:clamp(20px,24cqh,54px)}
  ${RV} .mcr.me .mcnm small{font-size:clamp(15px,11cqh,30px)}
