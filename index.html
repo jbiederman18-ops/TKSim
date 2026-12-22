@@ -40,7 +40,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v924';
+const APP_VERSION='v925';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -2697,17 +2697,17 @@ function render(){const app=$('#app');
 
 function setupView(){const n=shelfList().length?gamesList().length:0;const row=(i,t,d,f)=>`<button class="card otool" onclick="${f}"><span class="oti">${i}</span><span class="ott"><b>${t}</b><span>${d}</span></span><span class="otc">›</span></button>`;
  return `${pageHead('Ratings war','New game')}
-<div class="card"><label>Your GM name</label><input id="gmName" maxlength="24" placeholder="Your name">
-<label>Rival GM name</label><input id="rvName" maxlength="24" value="The Rival Office">
-<label>Roster</label>${rosterDD()}
-<label>Difficulty</label>${diffDD()}
+<div class="ngwrap"><div class="ngmain"><div class="card"><div class="ngr"><div><label>Your GM name</label><input id="gmName" maxlength="24" placeholder="Your name"></div>
+<div><label>Rival GM name</label><input id="rvName" maxlength="24" value="The Rival Office"></div></div>
+<div class="ngr"><div><label>Roster</label>${rosterDD()}</div>
+<div><label>Difficulty</label>${diffDD()}</div></div>
 ${brPick({name:SHOWS[0],classic:true,sel:BRSEL})}
-<button class="btn mt" onclick="startGame()">Start new game</button></div>
-${n?row('⇄','Your games',`${n} saved game${n===1?'':'s'} · pick one up where you left off`,'openGames()'):''}<!--setup-rows-->
+<button class="btn mt" onclick="startGame()">Start new game</button></div></div>
+<div class="ngside">${n?row('⇄','Your games',`${n} saved game${n===1?'':'s'} · pick one up where you left off`,'openGames()'):''}<!--setup-rows-->
 <div class="card"><div class="h small">Saves &amp; backups</div><div class="muted tiny" style="margin:2px 0 8px">Works offline, and progress saves automatically. Bring a game over from another device or a backup file.</div>
 <div class="row"><button class="btn sec" onclick="importSave()">Load save file</button><button class="btn sec" onclick="restoreAll()">Restore backup</button></div>
 <button class="btn sec" onclick="cloudLinkForm()">☁️ Load my cloud save</button></div>
-${mpSetupCard()}`}
+${mpSetupCard()}</div></div>`}
 let SDIFF='normal';
 const DIFFS={easy:['Easy'],normal:['Normal'],hard:['Hard']};
 function diffDD(){const keepIn=()=>{const g=$('#gmName'),r=$('#rvName');const gv=g&&g.value,rv=r&&r.value;render();const g2=$('#gmName'),r2=$('#rvName');if(g2&&gv!=null)g2.value=gv;if(r2&&rv!=null)r2.value=rv};
@@ -3919,7 +3919,7 @@ function openGames(){const l=gamesList();
  const upHd=turns?`Your move${up.length>1?` <span>${turns===up.length?up.length:turns+' waiting on you'}</span>`:''}`:up[0]&&up[0].active?'Now playing':'Jump back in';
  const nw=(i,t,on)=>`<button class="hmnew" onclick="${on}"><span>${i}</span><b>${t}</b></button>`;
  openModal(`<div id="games"><div class="lbtop"><div class="lbbrand">TKSim</div>${l.some(g=>g.active)?'<button class="lbx" onclick="closeModal()" aria-label="Close">✕</button>':''}</div>
- ${inApp()?'':`<div class="note">📱 You're in a browser tab. Games here don't share saves with the home-screen app — to get turn alerts there, tap <b>⋯ → Move</b> on a game.</div>`}
+ ${inApp()||!IOS?'':`<div class="note">📱 You're in a browser tab. Games here don't share saves with the home-screen app — to get turn alerts there, tap <b>⋯ → Move</b> on a game.</div>`}
  <div class="hmmain">${up.length?`<div class="lbsec">${upHd}</div>${up.length===1?gameHero(up[0]):`<div class="hmups">${up.map(gameUp).join('')}</div>`}`:'<div class="hmnone"><b>No games yet</b><span>Start one below.</span></div>'}
  ${rest.length?`<div class="lbsec">Library <span>${rest.length}</span></div><div class="hmshelf">${rest.map(gameShelf).join('')}</div>`:''}</div>
  <div class="hmside"><div class="lbsec">New game</div>

@@ -37,6 +37,11 @@ const css=`
 
  body:not(.tv) main.t-book{max-width:var(--dk-book)}
  body:not(.tv) main:not([class*="t-"]){max-width:760px}
+ /* the New game screen: the form on the left, other ways in (camp, challenges, saves, leagues) down the right */
+ body:not(.tv) main:has(>.ngwrap){max-width:1240px}
+ body:not(.tv) .ngwrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;column-gap:20px;align-items:start}
+ body:not(.tv) .ngmain>.card,body:not(.tv) .ngside>.card:last-child{margin-bottom:0}
+ body:not(.tv) .ngr{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
  body:not(.tv) main .chips{flex-wrap:wrap;overflow:visible;margin:0;padding:0 0 2px;gap:5px}
  body:not(.tv) main .chips .flsep{display:none}
  body:not(.tv) .tcdock.tcsheet .tcsc,body:not(.tv) .tcdock.tcsheet .tcshc{flex-wrap:wrap;overflow:visible;row-gap:6px}
