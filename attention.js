@@ -328,6 +328,8 @@ const strip=h=>String(h).replace(/<button[\s\S]*?<\/button>/g,'').replace(/<div 
 function wkRows(secs){const l=attnItems();
  const sec=i=>secs.filter(x=>x.i===i);const out=[];const add=(grp,k,ic,html,sig)=>out.push({grp,k,ic,html,sig:sig==null?String(html).replace(/<[^>]+>/g,''):sig});
  const mine=ownList('p');
+ /* v936: a trait pick of your own just opened (traits.js) */
+ {const n=typeof trPickNew==='function'?trPickNew():0;if(n)add('To do','trpick','🎯',`<b>${n>1?`You now have ${n} trait picks`:'You can now pick a trait goal yourself'}</b>, for anyone on your roster. <a href="#" onclick="trFree();return false">Choose someone ›</a>`,'n'+n)}
  /* since last week */
  sec('📬').forEach(x=>x.rows.forEach((r,j)=>add('Since last week','calls'+j,'📬',strip(r))));
  sec('🏟️').forEach(x=>x.rows.forEach((r,j)=>add('Since last week','roh'+j,'🏟️',strip(r))));
@@ -370,7 +372,7 @@ window.bookGoals=function(){if(!S||S.phase!=='season'||typeof mpLockedQuiet==='f
    rows.push({i:'📣',t:esc(ch.t),sub:`The crowd wants ${w.name} · on the card: +${CHANT_ST>=.5?'½':'¼'}★, popularity and fans`,face:w.id,btn:on?null:b,right:on?'✓ On the card':'',good:on})}}
  let A={rows:[],open:0};if(typeof arcGoalRows==='function')A=arcGoalRows();rows.push(...A.rows);if(typeof trGoalRows==='function')try{rows.push(...trGoalRows())}catch(e){console.warn('trait goals',e)}
  const tl=typeof trGoalLink==='function'?trGoalLink():'';if(!rows.length&&!tl)return '';
- const row=r=>`<div class="gl ${r.on?'tap':''}"${r.on?` onclick="${r.on}" tabindex="0" role="button"`:''}><span class="gli">${r.face&&S.w[r.face]?`<span class="glf">${face(S.w[r.face])}</span>`:r.i}</span><span class="glt"><b>${esc(r.t)}</b>${r.who?` <em>${esc(r.who)}</em>`:''}<small>${esc(r.sub||'')}</small></span><span class="glr ${r.bad?'bad':r.good?'good':''}">${r.btn?`<button class="chbtn" onclick="event.stopPropagation();${r.btn[1]}">${esc(r.btn[0])}</button>`:esc(r.right||'')}${r.small?`<small>${esc(r.small)}</small>`:''}</span></div>`;
+ const row=r=>`<div class="gl ${r.on?'tap':''} ${r.cls||''}"${r.on?` onclick="${r.on}" tabindex="0" role="button"`:''}><span class="gli">${r.face&&S.w[r.face]?`<span class="glf">${face(S.w[r.face])}</span>`:r.i}</span><span class="glt"><b>${esc(r.t)}</b>${r.who?` <em>${esc(r.who)}</em>`:''}<small>${esc(r.sub||'')}</small></span><span class="glr ${r.bad?'bad':r.good?'good':''}">${r.btn?`<button class="chbtn" onclick="event.stopPropagation();${r.btn[1]}">${esc(r.btn[0])}</button>`:esc(r.right||'')}${r.small?`<small>${esc(r.small)}</small>`:''}</span></div>`;
  return `<div class="card bkgoals"><div class="row sb"><div class="h small" style="margin:0">Goals</div><span style="display:flex;gap:14px">${tl?`<a href="#" class="tiny" style="color:var(--gold2)" onclick="trFree();return false">${tl} ›</a>`:''}<a href="#" class="tiny" style="color:var(--gold2)" onclick="go('arcs');return false">${A.open>0?`${A.open} open arc slot${A.open>1?'s':''} ›`:'Arcs ›'}</a></span></div>${rows.map(row).join('')}</div>`};
 window.wkTradeX=function(id){openModal(`<div class="h mhd">Withdraw this trade offer?</div><p class="muted">No answer yet — pulling it back costs nothing.</p><button class="btn" onclick="tradeWithdraw('${id}');closeModal();render()">Withdraw it</button><button class="btn sec" onclick="closeModal()">Keep it on the table</button>`)};
 window.wkFold=function(){S.wkOpen=!S.wkOpen;save();render()};

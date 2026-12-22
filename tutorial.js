@@ -23,7 +23,7 @@
      Appending is how stops drift into patch notes.
    • tools/check-tutorial.py fails on history/design phrasing (TUT_BANNED). If it flags a line, rewrite it, don't
      dodge the pattern. */
-const TUT_REV=148;
+const TUT_REV=149;
 const TUT_KEY='tksim_tut';
 const TUT_WORDS=190;  /* longest a stop may be (checked by tools/check-tutorial.py) */
 const TUT_MISS=[];
@@ -129,7 +129,9 @@ const TUT_STEPS=[
 {id:'t.stars',track:'tip',opt:true,since:132,sel:()=>{const g=document.querySelector('main .cgrid, main .tcrg');return g&&g.firstElementChild},sys:['popularity','the rub','development'],t:'Making new stars',
  b:()=>`<b>Your top names make the next ones.</b> Beating someone more popular gives a wrestler <b>the rub</b> (that’s a wrestling term, like rubbing off some of their star power, get it? Of course you don’t), and teaming with a star or sharing a multi-person match with one rubs off too. Losing to a top star in a good match costs little; four clean losses in a row and fans stop believing in them.<br><br>In-ring and Mic grow with good matches and promos, and fastest through <b>arcs</b>. In the reveal, every number a segment moved counts up or down under its banner, with the reason beside it.`},
 {id:'t.traits',track:'tip',opt:true,since:148,sel:()=>tutTraitsSec(),sys:['traits','trait goals','chemistry','stipulations'],t:'Traits',
- b:()=>`<b>Traits</b> are special strengths. They change who a wrestler has chemistry with and which stipulations suit them, and some carry perks: a Showstopper shines in the main event, a Workhorse tires less. A trait from another style can bridge a clashing matchup.<br><br>A wrestler can hold ${tv('TR_SLOTS',()=>TR_SLOTS,3)}. To earn one, set a <b>trait goal</b> and book them for it: tag wins with one partner, a few Street Fights, PPV wins in a row. A 🥉 takes a little intention and pays off now and then. A 🥇 takes most of a season of focus and lifts them nearly every time you use it.<br><br>Wrestlers come to your office for one after a big night or a rough patch. Back a big night while it’s fresh and the trait it points to starts about a third done. After your second PPV, you also get <b>your own pick</b>, for anyone, from a profile or <b>Goals</b> on Book. Look for the 🎯 on their cards. A goal you never book is just a wish, dumbass.`},
+ b:()=>`<b>Traits</b> are special strengths. They change who a wrestler has chemistry with and which stipulations suit them, and some carry perks: a Showstopper shines in the main event, a Workhorse tires less. A trait from another style can bridge a clashing matchup.<br><br>A wrestler can hold ${tv('TR_SLOTS',()=>TR_SLOTS,3)}. To earn one, set a <b>trait goal</b> and book them for it: tag wins with one partner, a few Street Fights, PPV wins in a row. A 🥉 takes a little intention and pays off now and then. A 🥇 takes most of a season of focus and lifts them nearly every time you use it.<br><br>Wrestlers come to your office for one after a big night or a rough patch. Back a big night while it’s fresh and the trait it points to starts about a third done. Look for the 🎯 on their cards. A goal you never book is just a wish, dumbass.`},
+{id:'t.pick',track:'tip',opt:true,since:149,sel:'main .bkgoals .trpick',sys:['trait goals'],t:'Your trait pick',
+ b:()=>`This one’s <b>your call</b>. Tap here and give anyone on your roster a trait to go for.<br><br>Think about who you’re building your show around and what they’re missing. Anyone marked 🔥 just had something big happen, and a big night gives the trait it points to a head start.<br><br>Wrestlers keep coming to your office for theirs, so spend this one on your plan.`},
 {id:'t.morale',track:'tip',opt:true,since:139,sel:'main .card.phead',sys:['morale','contracts','promises','grievances','pitches','friends'],t:'Keep them happy',
  b:()=>`Morale shows in their work: below ${tv('MOR_SLUMP',()=>MOR_SLUMP,50)} they phone it in, above ${tv('MOR_FIRE',()=>MOR_FIRE,75)} they go the extra mile. TV time, wins, main events and kept promises lift it; sitting at home, clean losses, exhaustion and low pay drag it down. Tap anyone to see their <b>Mood</b> and why. When one of your calls tips someone over the line, the reveal names it under their segment.<br><br>Mood sets their price too: a happy wrestler asks less when their contract is up and gives more ground at the table, an unhappy one asks more and holds out. Lift someone's mood before their deal ends and you save twice.<br><br>Unhappy wrestlers escalate: raise demands, then walk-out threats, shoot promos on live TV, and finally they tell you to go to hell and walk.<br><br><b>Backstage friends</b> share in each other's wins and take each other's mistreatment personally. Screw over one and their whole crew remembers.`},
 {id:'t.fa',track:'tip',opt:true,since:138,sel:()=>document.querySelector('main .cgrid')||tutCard(/on the market/i),sys:['free agency','offers','contracts','releases','prospects','ROH','farm'],t:'Free agents & prospects',
@@ -284,6 +286,8 @@ function tutAuto(){/* v238: a draft-tour offer left unanswered (say, on auto-dra
  if(tab==='home'&&S.week>=2&&S.week<=3&&!(S.season>1)&&!(S.camp&&S.camp.st==='on')&&!tipSeen(st.seen||{},'r.win'))return tutTips(['r.win']);
  /* the second visit to Book, once a show has aired: feuds, the next thing that wins fans */
  if(tab==='book'&&S.week>=2&&!(S.camp&&S.camp.st==='on')&&tutVisited('book')&&!tutVisited('book:2')){tutVisit('book:2');return tutTips(['s.feuds'])}
+ /* the first time a trait pick of your own is open */
+ if(tab==='book'&&tutVisited('book')&&document.querySelector('main .bkgoals .trpick')&&!tipSeen(st.seen||{},'t.pick'))return tutTips(['t.pick']);
  const pk=tab==='roster'&&typeof rf!=='undefined'?'roster:'+rf:tab;
  const ids=({
   home:()=>['t.wwe'],
