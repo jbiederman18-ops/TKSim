@@ -4,8 +4,8 @@ module.exports = async (h) => {
   const { P, log, sleep } = h; const names = Object.keys(P); let bad = 0; const fail = (...a) => { bad++; log('!!', ...a) };
   const look = k => P[k].evaluate(() => Object.fromEntries(Object.values(S.w).filter(w => w.tg).map(w => [w.id, w.tg.t + ':' + w.tg.n]).sort()));
   const picked = {};
-  await Promise.all(names.map(async k => { picked[k] = await P[k].evaluate(() => { closeModal(); const l = ownList('p').filter(w => trOpen(w) && !w.inj).slice(0, TR_CHASE + 1);
-    const done = l.filter((w, i) => trGoalSet(w, i % 2 ? 'work' : 'story')).map(w => w.id); save(); return { done, tried: l.length } }) }));
+  await Promise.all(names.map(async k => { picked[k] = await P[k].evaluate(() => { closeModal(); S.sn = 2; const l = ownList('p').filter(w => trOpen(w) && !w.inj).slice(0, TR_CHASE + 1);
+    const done = l.filter((w, i) => trGoalSet(w, i % 2 ? 'work' : 'story', i > 1 ? 1 : 0)).map(w => w.id); save(); return { done, tried: l.length } }) }));
   for (const k of names) if (picked[k].done.length !== Math.min(picked[k].tried, 4)) fail(k, 'started', picked[k].done.length, 'goals of', picked[k].tried);
   await sleep(9000);
   const agree = async what => { const v = {}; for (const k of names) v[k] = JSON.stringify(await look(k)); for (const k of names) if (v[k] !== v.A) fail(k, 'disagrees with A', what, v[k], v.A); return JSON.parse(v.A) };
