@@ -15,9 +15,8 @@ It fails on: a trait finished by under 85% (Storyteller 50%) of the wrestlers wh
 one: it never plays a blood feud's own ending (Storyteller), so a straggler there isn't an impossible goal.
 
 Storyteller asks for two finished stories, and the bot never runs an arc for it, so it only has to finish half of those.
-Wrestlers also build toward every other trait meanwhile (w.tp), the way they do in the game.
 
-Current baseline (v931): bronze about 6 weeks, silver 8, gold 12.
+Current baseline (v933, goals started from zero, no head start): bronze about 5 weeks, silver 7, gold 12.
 """
 import argparse, asyncio, collections, json, os, random, socket, statistics as st, subprocess, sys, time
 from playwright.async_api import async_playwright

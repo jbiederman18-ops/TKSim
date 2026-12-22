@@ -358,7 +358,7 @@ function describe(x){const nm=id=>S.w[id]?S.w[id].name:'';
     pic2 is the second card on this screen only: the party TV never learns who's friends with whom. */
  if(x.k==='fg'){const f=fgVisit();return {k:'fg',kick:'🤝 About a friend',head:`${f.F.name} is looking ${f.v.d<0?'upset':'grateful'}`,w:f.F.id,pic2:f.A.id,tease:1}}
  if(x.k==='fgd'){const f=fgDrift();return {k:'fgd',kick:'💔 A friendship ends',head:`${f.A.name} is looking ${f.v.hot?'heated':'wistful'}`,w:f.A.id,pic2:f.Y.id,tease:1}}
- if(x.k==='tr'){const w=trVisit();return {k:'tr',kick:'🎯 A trait goal',head:`${w.name} is looking ambitious`,w:w.id,q:trLine(w)}}
+ if(x.k==='tr'){const w=trVisit();return {k:'tr',kick:'🎯 A trait goal',head:`${w.name} ${trMood(w)}`,w:w.id,q:trLine(w)}}
  if(x.k==='tsug'){const t=tsVisit();const a=tsVisitLead(t);return {k:'tsug',kick:'🤝 A team in the making',head:`${t.ids.map(nm).join(' & ')} want a team name`,w:a,pic2:t.ids.find(id=>id!==a)||null,q:tsVisitLine(t)}}
  const [ic,kn]=KIND[x.k]||[x.s.i,x.s.t];const v=voiceFor(x.k,x.row);const who=v&&S.w[v[0]]?v[0]:null;
  const ids=[...new Set((x.row.match(/'[^'\s<>]{1,80}'/g)||[]).flatMap(t=>t.slice(1,-1).split(/[|,]/)).filter(id=>S.w[id]))];

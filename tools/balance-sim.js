@@ -219,6 +219,8 @@ window.SIM = async function (opt) {
       // v361: a top star at the door about a friend — the attentive bot pays to make a broken promise right, the others brush it off
       /* a wrestler wants a trait goal (traits.js): the one a sensible booker would take (opt.trPick: always that option) */
       if (typeof trVisit === 'function') { let g = 0; while (trVisit() && g++ < 12) { try { const v = trVisit(); trAnswer(opt.trPick != null || typeof trAiGoal !== 'function' ? opt.trPick || 0 : Math.max(0, trOptions(v, v.tr.length + 1).indexOf(trAiGoal(v)))) } catch (e) { errs.push('traits ' + e.message); break } } }
+      /* spare trait-goal spots go the way the rival fills them (an attentive player sets them from Goals); opt.trDoor: only the office door */
+      if (opt.checklist && !opt.trDoor && opt.trPick == null && typeof trAiGoal === 'function' && typeof trGoalSet === 'function') { try { trStall('p'); ownList('p').filter(w => trOpen(w) && !w.inj && !w.retd).sort((a, b) => b.pop - a.pop).forEach(w => { if (trRoom('p') > 0) { const t = trAiGoal(w); if (t) trGoalSet(w, t) } }) } catch (e) { errs.push('trait goals ' + e.message) } }
       if (typeof fgVisit === 'function' && fgVisit()) { const f = fgVisit(); try { fgAnswer(f.v.d < 0 && opt.checklist && !(opt.skip || []).length ? 0 : 1) } catch (e) { errs.push('friends ' + e.message) } }
       /* v542: the network's mandate visit (an acknowledgement) · v711: a pairing asking for a team name gets one from the attentive bot */
       if (typeof mandAccept === 'function' && S.mand && S.mand.p && !S.mand.p.seen && !S.mand.p.done) { try { mandAccept() } catch (e) { errs.push('mandate ' + e.message) } }
