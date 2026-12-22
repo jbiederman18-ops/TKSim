@@ -126,7 +126,9 @@ window.trStart=trStart;
 const trClash=(t,have)=>(t==='monster'&&have.includes('under'))||(t==='under'&&have.includes('monster'));
 /* what an established name already has when a game deals them: from their own group, another group or the all-rounders */
 function trDealOpts(w,slot){const have=w.tr||[];const g=trLean(w);const r=seeded((S&&S.seed||'')+'|tro|'+w.id+'|'+slot);
- const ok=t=>TRAITS[t]&&!have.includes(t)&&!trClash(t,have)&&trOkFor(w,t);
+ /* at most one Gold to start with: a second one has to be earned */
+ const gold=have.some(t=>trTierOf(w,t)===3);
+ const ok=t=>TRAITS[t]&&!have.includes(t)&&!trClash(t,have)&&trOkFor(w,t)&&!(gold&&trTierOf(w,t)===3);
  const pickW=l=>{l=l.filter(ok);if(!l.length)return null;const ws=l.map(t=>trFit(w,t)+.4);let x=r()*ws.reduce((a,b)=>a+b,0);for(let i=0;i<l.length;i++){x-=ws[i];if(x<=0)return l[i]}return l[l.length-1]};
  const out=[];const own=pickW(TR_POOL[g]||[]);if(own)out.push(own);
  const others=Object.keys(TR_POOL).filter(k=>k!==g&&!fgOf(w).includes(k));
