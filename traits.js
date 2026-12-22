@@ -58,9 +58,9 @@ function trStipBase(w,k){const gs=fgOf(w).map(g=>g==='und'?trLean(w):g);let b=-9
 function trStipTr(w,k){let b=0;(w.tr||[]).forEach(t=>{const s=TRAITS[t]&&TRAITS[t].sb;if(s&&s[k])b+=s[k]});return Math.round(b*TR_SBK)}
 window.trStipBase=trStipBase;window.trStipTr=trStipTr;
 /* a trait made for this stipulation also counts straight in the match (under Stipulation, like Daredevil's +4): its sb value,
-   times TR_STIPX for the traits whose stipulations are most of what they do (every bronze one and Highlight Machine), at most TR_STIPF a wrestler */
-const TR_STIPF=8,TR_STIPX=2;
-function trStipFlat(w,k){if(!w||!k||k==='std')return 0;let b=0;(w.tr||[]).forEach(t=>{const s=TRAITS[t]&&TRAITS[t].sb;if(s&&s[k])b+=s[k]*(TR_TIER[t]===1||t==='hilite'?TR_STIPX:1)});return Math.min(TR_STIPF,b)}
+   times TR_STIPX for the traits whose stipulations are most of what they do (TR_STIPD), at most TR_STIPF a wrestler */
+const TR_STIPF=8,TR_STIPX=2,TR_STIPD=['subs','suplex','hard','bleed','dirty','monster','power','hilite'];
+function trStipFlat(w,k){if(!w||!k||k==='std')return 0;let b=0;(w.tr||[]).forEach(t=>{const s=TRAITS[t]&&TRAITS[t].sb;if(s&&s[k])b+=s[k]*(TR_STIPD.includes(t)?TR_STIPX:1)});return Math.min(TR_STIPF,b)}
 window.trStipFlat=trStipFlat;
 
 /* ---- the starting trait: fixed and in character ---- */
@@ -159,10 +159,11 @@ window.trMigrate=trMigrate;
    at: the week it was picked, co: a coach already helped, seen: feuds already counted, p: tag wins by partner, c: a coach's head start,
    wk: the last week they worked}. Counts come from applyMatch, applyPromo, bumpHeat, endFeud and arcFinish as a show airs
    (every show's wrestlers, so a league counts them all on the device that airs the week); trTick after the show hands out what's
-   been earned. Tiers were measured (previews over five drafted rosters): gold is worth about a quarter star or more in many
-   segments, silver less often or less, bronze shows only in its own stipulations. A trait from another crowd is one tier up,
+   been earned. Tiers follow what a trait adds over a season to a wrestler who's used for it, counted in match stars (tools/
+   trait-chase.py measures how long each takes): gold about 2-5 (a promo star is worth two thirds of a match star, a Crowd Favorite's hook
+   about two thirds of a star a night), silver 1-2, bronze under 1. A trait from another crowd is one tier up,
    because it also softens a clash (trBridges). */
-const TR_TIER={mouth:3,bigm:3,show:3,dare:3,work:3,tag:2,ringg:2,under:2,story:2,hilite:2,heatm:2,crowd:2,iron:2,subs:1,suplex:1,hard:1,bleed:1,dirty:1,monster:1,power:1};
+const TR_TIER={mouth:3,crowd:3,tag:3,dare:3,show:3,hilite:2,ringg:2,under:2,bigm:2,story:2,work:2,heatm:2,monster:2,subs:1,suplex:1,hard:1,bleed:1,dirty:1,power:1,iron:1};
 const TR_TN=['','🥉 Bronze','🥈 Silver','🥇 Gold'];
 const TR_WAIT=8,TR_DOOR_AT=3,TR_LESS=8,TR_MORE=10,TR_ROUGH=1.5;
 function trTierOf(w,t){const g=trGroupOf(t);return Math.min(3,(TR_TIER[t]||2)+(g&&w&&!fgOf(w).includes(g)&&trLean(w)!==g?1:0))}
@@ -175,25 +176,30 @@ const trMulti=m=>['triple','four','gauntlet'].includes(m.type)||isSp(m);
 const trMates=(w,f)=>ownList(w.own).filter(o=>o.id!==w.id&&o.g===w.g&&!o.retd&&f(o)).length;
 /* need: how many, by tier. txt(g): the goal in words. m(w,m,c): what a match adds (c: ppv, main, won, and st: everyone's Ring and
    popularity before it). p: what leading a promo adds. ok: whether they can do it on this roster */
-const trStipGoal=t=>({need:[0,2,4,6],txt:g=>`Work ${g.need} matches in a stipulation they thrive in: ${orList(trStips(t).map(k=>STIPS[k].n))}`,m:(w,m)=>!isSq(m)&&trStips(t).includes(stipKey(m))?1:0});
+const trStipGoal=t=>({need:[0,2,3,4],txt:g=>`Work ${g.need} matches in a stipulation they thrive in: ${orList(trStips(t).map(k=>STIPS[k].n))}`,m:(w,m)=>!isSq(m)&&trStips(t).includes(stipKey(m))?1:0});
+/* the opponents these two goals ask for, fixed the day the goal is picked: the wrestler's own rise can't move it out of reach. If
+   the roster changes until fewer than two opponents qualify, the bar moves to where two do (trEase) */
+const trBar=(w,t)=>t==='under'?Math.ceil(w.pop+TR_MORE):Math.floor(w.ring-TR_LESS);
+function trEase(w){const g=w.tg;if(!g||g.bar==null)return;const u=g.t==='under',v=ownList(w.own).filter(o=>o.id!==w.id&&o.g===w.g&&!o.retd).map(o=>u?o.pop:o.ring).sort((a,b)=>u?b-a:a-b);
+ if(v.length>=2)g.bar=u?Math.min(g.bar,Math.floor(v[1])):Math.max(g.bar,Math.ceil(v[1]))}
 const TRG={
- mouth:{need:[0,8,8,8],xn:2,txt:g=>`Lead ${g.need} promos, ${g.xn} of them against someone they have ${trHeatAt()}+ heat with`,p:()=>1,px:(w,p)=>p.b&&heatOf(w.id,p.b)>=trHeatAt()?1:0,xt:'in a hot feud'},
- bigm:{need:[0,3,3,3],txt:g=>`Win a match at ${g.need} PPVs`,once:1,m:(w,m,c)=>c.ppv&&c.won&&!isSq(m)?1:0},
- show:{need:[0,6,6,6],xn:1,txt:g=>`Wrestle in the main event of ${g.need} shows, at least ${g.xn} of them a PPV`,once:1,m:(w,m,c)=>c.main?1:0,mx:(w,m,c)=>c.main&&c.ppv?1:0,xt:'on a PPV'},
- dare:{need:[0,6,6,6],txt:g=>`Work ${g.need} multi-person matches (three sides or more), or matches in ${orList(Object.keys(STIPS).filter(k=>STIPS[k].dare&&!STIPS[k].fd).map(k=>STIPS[k].n))}`,m:(w,m)=>!isSq(m)&&(trMulti(m)||(STIPS[stipKey(m)]||{}).dare)?1:0},
- work:{need:[0,8,8,8],txt:g=>`Wrestle on ${g.need} shows in a row (time out injured doesn't break it)`,row:1},
- tag:{need:[0,5,5,5],txt:g=>`Win ${g.need} tag matches with the same partner`,tag:1},
- ringg:{need:[0,4,4,6],txt:g=>`Work ${g.need} matches against someone ${TR_LESS}+ lower In-ring`,ok:w=>trMates(w,o=>o.ring<=w.ring-TR_LESS)>=2,m:(w,m,c)=>!isSq(m)&&trFoes(m,w.id).some(id=>c.st[id]&&c.st[id].r<=c.st[w.id].r-TR_LESS)?1:0},
- under:{need:[0,3,3,3],txt:g=>`Beat someone ${TR_MORE}+ more popular ${g.need} times`,ok:w=>trMates(w,o=>o.pop>=w.pop+TR_MORE)>=2,m:(w,m,c)=>c.won&&trFoes(m,w.id).some(id=>c.st[id]&&c.st[id].p>=c.st[w.id].p+TR_MORE)?1:0},
+ mouth:{need:[0,12,12,12],xn:4,once:1,txt:g=>`Lead a promo on ${g.need} shows, ${g.xn} of them against someone they have ${trHeatAt()}+ heat with`,p:()=>1,px:(w,p)=>p.b&&heatOf(w.id,p.b)>=trHeatAt()?1:0,xt:'in a hot feud'},
+ bigm:{need:[0,2,2,2],txt:g=>`Win a match at ${g.need} PPVs`,once:1,m:(w,m,c)=>c.ppv&&c.won&&!isSq(m)?1:0},
+ show:{need:[0,7,7,7],xn:1,txt:g=>`Wrestle in the main event of ${g.need} shows, at least ${g.xn} of them a PPV`,once:1,m:(w,m,c)=>c.main?1:0,mx:(w,m,c)=>c.main&&c.ppv?1:0,xt:'on a PPV'},
+ dare:{need:[0,7,7,7],txt:g=>`Work ${g.need} multi-person matches (three sides or more), or matches in ${orList(Object.keys(STIPS).filter(k=>STIPS[k].dare&&!STIPS[k].fd).map(k=>STIPS[k].n))}`,m:(w,m)=>!isSq(m)&&(trMulti(m)||(STIPS[stipKey(m)]||{}).dare)?1:0},
+ work:{need:[0,6,6,6],txt:g=>`Wrestle on ${g.need} shows in a row (time out injured doesn't break it)`,row:1},
+ tag:{need:[0,6,6,6],txt:g=>`Win ${g.need} tag matches with the same partner`,tag:1},
+ ringg:{need:[0,3,3,6],txt:g=>g.bar!=null?`Work ${g.need} matches against someone at ${g.bar} In-ring or lower`:`Work ${g.need} matches against someone ${TR_LESS}+ lower In-ring`,ok:w=>trMates(w,o=>o.ring<=trBar(w,'ringg'))>=3,m:(w,m,c)=>!isSq(m)&&trFoes(m,w.id).some(id=>c.st[id]&&c.st[id].r<=(w.tg.bar!=null?w.tg.bar:c.st[w.id].r-TR_LESS))?1:0},
+ under:{need:[0,4,4,4],txt:g=>g.bar!=null?`Beat someone with ${g.bar}+ popularity ${g.need} times`:`Beat someone ${TR_MORE}+ more popular ${g.need} times`,ok:w=>trMates(w,o=>o.pop>=trBar(w,'under'))>=3,m:(w,m,c)=>c.won&&trFoes(m,w.id).some(id=>c.st[id]&&c.st[id].p>=(w.tg.bar!=null?w.tg.bar:c.st[w.id].p+TR_MORE))?1:0},
  story:{need:[0,3,3,3],xn:1,txt:g=>`Pay off an arc or settle a feud, and work ${g.need} matches`,m:(w,m)=>isSq(m)?0:1,xt:'story finished'},
- hilite:trStipGoal('hilite'),
- heatm:{need:[0,2,2,3],txt:g=>`Take ${g.need} feuds to ${trHeatAt()} heat`,heat:1},
- crowd:{need:[0,5,5,5],txt:g=>`Win ${g.need} matches as a face`,ok:w=>w.al==='f',m:(w,m,c)=>c.won&&w.al==='f'&&!isSq(m)?1:0},
- iron:{need:[0,4,4,4],txt:g=>`Work ${g.need} matches in a rough stipulation (No DQ, a Street Fight, Tables, anything as hard on the body)`,m:(w,m)=>!isSq(m)&&(STIPS[stipKey(m)]||{}).inj>=TR_ROUGH?1:0},
+ hilite:Object.assign(trStipGoal('hilite'),{need:[0,4,4,4]}),
+ heatm:{need:[0,2,3,4],txt:g=>`Take ${g.need} feuds to ${trHeatAt()} heat`,heat:1},
+ crowd:{need:[0,8,8,8],txt:g=>`Win ${g.need} matches as a face`,ok:w=>w.al==='f',m:(w,m,c)=>c.won&&w.al==='f'&&!isSq(m)?1:0},
+ iron:{need:[0,3,3,3],txt:g=>`Work ${g.need} matches in a rough stipulation (No DQ, a Street Fight, Tables, anything as hard on the body)`,m:(w,m)=>!isSq(m)&&(STIPS[stipKey(m)]||{}).inj>=TR_ROUGH?1:0},
  monster:{need:[0,2,4,6],txt:g=>`Win ${g.need} squash matches`,m:(w,m,c)=>isSq(m)&&c.won?1:0}};
 ['subs','suplex','hard','bleed','dirty','power'].forEach(t=>TRG[t]=trStipGoal(t));
 window.TRG=TRG;
-const trGoalNew=(w,t)=>{const G=TRG[t],g={t,n:0,need:G.need[trTierOf(w,t)],at:AW()};if(G.xn){g.x=0;g.xn=G.xn}
+const trGoalNew=(w,t)=>{const G=TRG[t],g={t,n:0,need:G.need[trTierOf(w,t)],at:AW()};if(t==='under'||t==='ringg')g.bar=trBar(w,t);if(G.xn){g.x=0;g.xn=G.xn}
  /* a feud that's already this hot isn't the wrestler's work */
  if(G.heat)g.seen=Object.keys(S.heat||{}).filter(k=>S.heat[k]>=trHeatAt()&&k.split('|').includes(w.id));return g};
 const trGoalTxt=g=>TRG[g.t].txt(g);
@@ -224,14 +230,14 @@ hookStep('applyMatch','traits: goals',{before(c,m){try{c.st=trSnap(m)}catch(e){}
  m.sides.flat().forEach(id=>{const w=S.w[id],g=w&&w.own&&w.tg;if(!g||!TRG[g.t])return;g.wk=AW();
   if(TRG[g.t].tag){const s=m.sides.find(x=>x.includes(id));if(s.length>1&&trWon(m,id)){g.p=g.p||{};s.forEach(o=>{if(o!==id)g.p[o]=(g.p[o]||0)+1});g.n=(g.c||0)+Math.max(...Object.values(g.p))}return}
   const [n,x]=trMatchAdd(w,m,{ppv:!!ctx.ppv,main:ctx.pos==='me',won:trWon(m,id),st:c.st});if(n||x){g.n+=n;if(g.xn)g.x+=x;g.lw=AW()}})}catch(e){console.warn('trait goals',e)}}});
-hookStep('applyPromo','traits: goals',{after(c,r,p){try{const w=p&&p.res&&S.w[p.a],g=w&&w.own&&w.tg,G=g&&TRG[g.t];if(!G||!G.p)return;g.n+=G.p(w,p);if(G.px)g.x+=G.px(w,p)}catch(e){console.warn('trait goals',e)}}});
+hookStep('applyPromo','traits: goals',{after(c,r,p){try{const w=p&&p.res&&S.w[p.a],g=w&&w.own&&w.tg,G=g&&TRG[g.t];if(!G||!G.p)return;const hot=G.px?G.px(w,p):0;if(g.lw!==AW()){g.n+=G.p(w,p);g.lw=AW()}if(hot&&g.hw!==AW()){g.x+=hot;g.hw=AW()}}catch(e){console.warn('trait goals',e)}}});
 hookStep('bumpHeat','traits: goals',{after(c,r,a,b){try{const k=key(a,b);if((S.heat[k]||0)<trHeatAt())return;[a,b].forEach(id=>{const w=S.w[id],g=w&&w.own&&w.tg;if(!g||!TRG[g.t].heat)return;g.seen=g.seen||[];if(g.seen.includes(k))return;g.seen.push(k);g.n++})}catch(e){console.warn('trait goals',e)}}});
 const trStory=ids=>ids.forEach(id=>{const w=id&&S.w[id],g=w&&w.own&&w.tg;if(g&&g.t==='story')g.x=(g.x||0)+1});
 hookStep('endFeud','traits: goals',{after(c,r,k,how,ic){try{if(ic==='💥')trStory(k.split('|'))}catch(e){console.warn('trait goals',e)}}});
 window.trStory=trStory;/* an arc's payoff counts too: arcFinish (arcs.js) calls it */
 /* after the show: streaks, then whoever got there has their trait */
 function trTick(out){const notes=out&&out.notes||[],mine=[];
- Object.values(S.w).forEach(w=>{const g=w.tg;if(!g)return;if(!w.own||!TRG[g.t]||(w.tr||[]).includes(g.t)){if(w.own||!TRG[g.t])delete w.tg;return}
+ Object.values(S.w).forEach(w=>{const g=w.tg;if(!g)return;if(!w.own||!TRG[g.t]||(w.tr||[]).includes(g.t)){if(w.own||!TRG[g.t])delete w.tg;return}trEase(w);
   if(TRG[g.t].row){if(g.wk===AW())g.n++;else if(!w.inj)g.n=0}
   if(!trDone(g)){if(w.own==='p'&&!ON()&&(g.sn!==g.n||(g.sx||0)!==(g.x||0)))mine.push(`${w.name}'s ${TRAITS[g.t].n} ${trLeftTxt(g)}`);g.sn=g.n;g.sx=g.x||0;return}
   delete w.tg;trAdd(w,g.t);mor(w,4);S.trN=(S.trN||0)+1;const n=`✨ ${w.name} has earned a trait: ${TRAITS[g.t].i} ${TRAITS[g.t].n}.`;news(n);if(w.own==='p'||ON())notes.push(n)});
@@ -242,7 +248,7 @@ window.trTick=trTick;
 const TR_STALL=8;
 /* the trait worth the most for the weeks it would take: about how long each goal runs for this wrestler, the way a show gets booked */
 function trAiGoal(w){const star=w.pop>=75,team=(S.teams||[]).some(x=>x.type==='team'&&x.m.includes(w.id)),face=w.al==='f';
- const wks=t=>({show:star?14:60,bigm:star?13:22,mouth:w.mic>=80?16:40,work:30,crowd:face?9:99,under:8,story:typeof arcIn==='function'&&arcIn(w.id)?8:16,heatm:16,ringg:9,tag:team?12:60,dare:13,iron:8,monster:40}[t]||TRG[t].need[trTierOf(w,t)]*2);
+ const wks=t=>({show:star?14:60,bigm:star?9:15,mouth:w.mic>=80?22:45,work:20,crowd:face?14:99,under:9,story:typeof arcIn==='function'&&arcIn(w.id)?8:16,heatm:16,ringg:9,tag:team?14:60,dare:14,iron:6,monster:40}[t]||TRG[t].need[trTierOf(w,t)]*2);
  let b=null,bv=-1;trOptions(w,w.tr.length+1).forEach(t=>{const v=trTierOf(w,t)/wks(t)*(t===w.tgX?.1:1);if(v>bv){bv=v;b=t}});return b}
 /* a goal that has gone nowhere gives up its place */
 function trStall(b){trChasing(b).forEach(w=>{const g=w.tg;if(AW()-g.at>=TR_STALL&&g.n+(g.x||0)<(AW()-g.at)/6){w.tgX=g.t;delete w.tg}})}
@@ -256,12 +262,12 @@ window.trAuto=trAuto;window.trAiGoal=trAiGoal;
    The rival's cards and the balance bot (tools/balance-sim.js) use it. */
 function trBookFor(b,card,show){const ppv=!!show.ppv;const story=m=>b==='ai'&&typeof aiProgs==='function'&&aiProgs().some(p=>inMatch(m,p.a,p.b));const plain=sl=>sl&&sl.k==='match'&&sl.d&&sl.d.type==='singles'&&sl.d.stip==='std'&&!sl.d.title&&!sl.d.tour&&!sl.d.ri&&!sl.d.arc&&!promiseOf(sl.d)&&heatOf(sl.d.sides[0][0],sl.d.sides[1][0])<20&&!story(sl.d)&&sl.d.sides.flat().every(id=>S.w[id]);
  const on=id=>card.some(sl=>sl&&sl.d&&(sl.d.sides?sl.d.sides.flat().includes(id):sl.d.a===id||sl.d.b===id));const arc=id=>typeof arcIn==='function'&&arcIn(id);
- const want=w=>{const t=w.tg.t;return t==='iron'?Object.keys(STIPS).filter(k=>STIPS[k].inj>=TR_ROUGH):t==='dare'?Object.keys(STIPS).filter(k=>STIPS[k].dare):TRAITS[t].sb&&!TRG[t].ok&&TR_TIER[t]===1&&t!=='monster'||t==='hilite'?trStips(t):null};
+ const want=w=>{const t=w.tg.t;return t==='iron'?Object.keys(STIPS).filter(k=>STIPS[k].inj>=TR_ROUGH):t==='dare'?Object.keys(STIPS).filter(k=>STIPS[k].dare):TR_STIPD.includes(t)&&t!=='monster'?trStips(t):null};
  const winner=t=>['crowd','under','bigm'].includes(t);const l=trChasing(b).filter(w=>TRG[w.tg.t]&&!w.inj);
  if(!ppv){const off=l.filter(w=>!on(w.id)&&!arc(w.id)&&w.fat<=FAT_OK&&(want(w)||winner(w.tg.t)&&w.tg.t!=='bigm'||['work','ringg','story'].includes(w.tg.t))).sort((x,y)=>y.tg.n/y.tg.need-x.tg.n/x.tg.need);
   off.some(w=>{for(const sl of card.filter(plain)){const m=sl.d,i=S.w[m.sides[0][0]].pop<=S.w[m.sides[1][0]].pop?0:1,out=m.sides[i][0],o=S.w[m.sides[1-i][0]];
    if(S.w[out].g!==w.g||o.g!==w.g||S.w[out].tg||arc(out)||arc(o.id)||inTeam(w.id,o.id)||recentMeets(w.id,o.id).length||typeof rvPlanned==='function'&&b==='ai'&&(rvPlanned(w.id,o.id)||rvPlanned(out,o.id)))continue;
-   if(w.tg.t==='under'&&o.pop<w.pop+TR_MORE||w.tg.t==='ringg'&&o.ring>w.ring-TR_LESS)continue;m.sides[i]=[w.id];return true}return false})}
+   if(w.tg.t==='under'&&o.pop<(w.tg.bar!=null?w.tg.bar:w.pop+TR_MORE)||w.tg.t==='ringg'&&o.ring>(w.tg.bar!=null?w.tg.bar:w.ring-TR_LESS))continue;m.sides[i]=[w.id];return true}return false})}
  /* a stipulation can go on any ordinary match, a title or a tag included */
  const open=sl=>sl&&sl.k==='match'&&sl.d&&sl.d.sides&&['singles','tag','trios'].includes(sl.d.type)&&sl.d.stip==='std'&&!sl.d.tour&&!sl.d.arc&&!story(sl.d)&&!promiseOf(sl.d);
  let n=0;l.forEach(w=>{const at=card.find(x=>open(x)&&x.d.sides.flat().includes(w.id)),ks=want(w);
@@ -275,13 +281,13 @@ hookStep('airPair','traits: goals earned',{after(c,out){try{trTick(out)}catch(e)
 
 /* ---- does tonight's card move a goal along? (the Goals panel on Book) ---- */
 function trTonight(w){const g=w.tg,G=g&&TRG[g.t],c=S.card&&S.card.p||[],sh=curShow();if(!G)return false;const ms=c.filter(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.sides&&sl.d.sides.every(s=>s.length&&s.every(id=>S.w[id])));const last=ms.length>=3?ms[ms.length-1]:null;
- for(const sl of c){const d=sl&&sl.d;if(!d)continue;if(sl.k==='promo'){if(G.p&&d.a===w.id)return true;continue}
+ for(const sl of c){const d=sl&&sl.d;if(!d)continue;if(sl.k==='promo'){if(G.p&&d.a===w.id&&(g.n<g.need||G.px&&G.px(w,d)))return true;continue}
   if(!ms.includes(sl)||!d.sides.flat().includes(w.id))continue;if(G.row)return true;
   if(G.tag){const s=d.sides.find(x=>x.includes(w.id));if(s.length>1&&trWon(d,w.id))return true;continue}
   const a=trMatchAdd(w,d,{ppv:!!sh.ppv,main:sl===last,won:trWon(d,w.id),st:trSnap(d)});if(a[0]&&g.n<g.need||a[1]&&g.x<g.xn)return true}return false}
 /* one short line a goal: the count is beside it, the full goal is on the profile a tap opens */
-const TR_SHORT={mouth:'Lead promos',bigm:'Win at PPVs',show:'Main event',dare:'Three sides or more, ladders or tables',work:'Wrestle every show',tag:'Win tags with one partner',ringg:`Opponents ${TR_LESS}+ lower In-ring`,under:`Beat someone ${TR_MORE}+ more popular`,story:'Work matches, finish a story',heatm:'Heat up feuds',crowd:'Win as a face',iron:'Rough stipulations',monster:'Win squashes'};
-const trGoalShort=g=>TR_SHORT[g.t]||trStips(g.t).map(k=>STIPS[k].n).join(', ');
+const TR_SHORT={mouth:'Lead promos',bigm:'Win at PPVs',show:'Main event',dare:'Three sides or more, ladders or tables',work:'Wrestle every show',tag:'Win tags with one partner',story:'Work matches, finish a story',heatm:'Heat up feuds',crowd:'Win as a face',iron:'Rough stipulations',monster:'Win squashes'};
+const trGoalShort=g=>g.t==='ringg'?(g.bar!=null?`Opponents at ${g.bar} In-ring or lower`:`Opponents ${TR_LESS}+ lower In-ring`):g.t==='under'?(g.bar!=null?`Beat someone with ${g.bar}+ popularity`:`Beat someone ${TR_MORE}+ more popular`):TR_SHORT[g.t]||trStips(g.t).map(k=>STIPS[k].n).join(', ');
 function trGoalRows(){if(!S||S.phase!=='season')return [];return trChasing('p').filter(w=>TRG[w.tg.t]).map(w=>{const g=w.tg,T=TRAITS[g.t];let on=false;try{on=trTonight(w)}catch(e){}
  return {i:T.i,t:T.n,who:w.name,sub:trGoalShort(g),right:`${Math.min(g.n,g.need)}/${g.need}`,small:on?'✓ Tonight':g.xn?`${Math.min(g.x||0,g.xn)}/${g.xn} ${TRG[g.t].xt}`:'',good:on,on:`showW('${w.id}')`}})}
 window.trGoalRows=trGoalRows;

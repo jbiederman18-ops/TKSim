@@ -46,6 +46,9 @@ for every wrestler it's offered to: it must report no impossible stop and no pla
 after changing arcs.js. `python3 tools/draft-sweep.py` compares draft strategies (the game's picker, stars, random, money
 held back) across seasons with the offseason redraft; baselines are in its docstring.
 
+## Trait goals
+`python3 tools/trait-chase.py` (~90 s) gives wrestlers each trait goal and books for it on purpose, week after week, then prints how long each took and what it cost the show. It fails when a goal can't be finished, or when the tiers stop taking longer in order. `TR_TIER` follows what a trait adds over a season, so a change to a trait's effect may need a new tier; a change to a goal's length needs only this check. The baseline is in its docstring.
+
 ## Known failures
 Failures that happen on main before any change, so they're not yours to debug unless that's the task. Add one here (check, setup, what it says, since which version) when you confirm it on the commit before yours; remove it when it's fixed.
 - `python3 tools/check-camp.py` (v856): one or more of weeks 2–4 end "the show did not air", then "no report card" and "the camp was not marked done after the Rumble"; which week varies between runs. Same on v856 before any change.
