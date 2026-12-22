@@ -14,7 +14,7 @@
                med Rush back over Let it heal (re-injury risk), Surgery (healing for good); tamp Let them go and Negotiate
                (the contract running out; talks open a sheet); tape Pass / Keep following / Sign (a later tape; signing opens
                talks); bone I'll handle it myself (the weeks in the red); trade Decline; rein's crowds read SAME (they differ
-               later). Read the rest — and any ERR — as real.
+               later); tr's trait goals read SAME (each pays off weeks later). Read the rest — and any ERR — as real.
 
 Situations that another system raises (grievances: a wrestler under 55 morale; confrontations: two of yours with CF_MIN+
 beef) or that need a rare roster (Retirement whispers), and the raise and beef pitches, are staged on the copy when the

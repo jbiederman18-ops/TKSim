@@ -40,7 +40,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v928';
+const APP_VERSION='v929';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -132,7 +132,7 @@ function ppvBill(b,allin){return Math.max(allin?ALLIN_BILL:PPV_BILL,Math.round(e
 const TIERS={prospect:{n:'Prospect',cost:25,ring:[32,40],mic:[24,34],d:'Raw: a long build, cheapest to sign'},bluechip:{n:'Blue-Chip',cost:55,ring:[40,48],mic:[30,40],d:'A solid base: ready a little sooner'},gen:{n:'Generational',cost:90,ring:[48,56],mic:[36,46],d:'Polished already: the head start money can buy'}};
 /* a trait's emoji (i) is only a stand-in: icons.js draws the trait's own icon for it. */
 /* v425: traits replace styles (traits.js). g = the fan group a trait reaches (it bridges matchups toward that group);
-   sb = stipulation fit it adds (on top of the group's base fit). Slots open with popularity: see TR_TIERS. */
+   sb = stipulation fit it adds (on top of the group's base fit). More are earned with trait goals: see TRG in traits.js. */
 const TRAITS={
  ringg:{n:'Ring General',i:'🪖',g:'tech',sb:{iron:2,twoof3:1},d:'Carries lesser workers: +3 chemistry against opponents 8+ points lower in-ring. Thrives in Iron Man matches.'},
  subs:{n:'Submission Specialist',i:'🥨',g:'tech',sb:{sub:4,iquit:3,twoof3:2,iron:2},d:'Ties people in knots. Thrives in Submission, "I Quit", 2 Out of 3 Falls and Iron Man matches.'},
@@ -2734,7 +2734,7 @@ function renderCreate(){const c=CF;const nm=document.getElementById('cfName');if
  <label>Experience</label>${seg('mode',[['rookie','🌱 Rookie'],['custom','⭐ Established']])}
  ${c.mode==='rookie'?`${dd('tier',{title:TIERS[c.tier].n,sub:`${TIERS[c.tier].d} · ${money(TIERS[c.tier].cost)} fee`,rerender:renderCreate,opts:Object.entries(TIERS).map(([k,t])=>({t:t.n,right:money(t.cost)+' fee',sub:`${t.d}.`,on:k===c.tier,pick:()=>cfSet('tier',k)}))})}<div class="muted tiny" style="margin-top:6px">Rookies start raw and grow with matches and training — anyone can become a top star. The fee is paid when you sign them.</div>`
   :`<div class="muted tiny" style="margin-top:6px">Set their stats yourself.</div>${cfSlider('ring','In-ring',30,99)}${cfSlider('mic','Mic',20,99)}${cfSlider('pop','Popularity',5,99)}${cfSlider('dur','Durability',10,99)}<div class="muted tiny">Durability: how well their body holds up. Higher means less stamina lost per match and fewer injuries.</div>`}
- <label>Starting trait <span class="muted" style="text-transform:none;letter-spacing:0">(more open at ${TR_TIERS.join(' and ')} popularity)</span></label>
+ <label>Starting trait <span class="muted" style="text-transform:none;letter-spacing:0">(more are earned with trait goals)</span></label>
  <button class="chip ${c.auto?'on':''}" onclick="CF.auto=!CF.auto;if(CF.auto)CF.tr=[];renderCreate()" style="margin-bottom:8px">✨ Auto (fits their group & stats)</button>
  <div class="tpick">${Object.entries(TRAITS).map(([k,t])=>`<button class="tp ${c.tr.includes(k)?'on':''}" onclick="cfTrait('${k}')"><b>${t.i} ${t.n}</b><span>${esc(trDesc(k))}</span></button>`).join('')}</div>
  <button class="btn mt" onclick="saveCreate()">${c.id?'Save changes':'Add to free agents'}</button><button class="btn ghost" onclick="closeModal()">Cancel</button>`)}

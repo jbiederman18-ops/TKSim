@@ -9,6 +9,7 @@
 //   GMS=4 SCEN=./redraft.cjs — the offseason redraft: the season ends, every GM taps Start Season at once, they swap (one on auto-draft, one stops early), every phone must agree, then the audit and week 1
 //   GMS=4 DESK=1 DRAFT=manual SCEN=./draft.cjs  — a 4-GM league on desktops: the draft at human pace
 //   SCEN=./faoffer.cjs — league free agents: counter or let them have it (faanswer.js): passes sign on the spot, a counter waits for airing, 12 hours unanswered counts as a pass
+//   SCEN=./traitgoals.cjs — trait goals: set on every phone at once, a week airs, every phone agrees on the progress
 // Env: LAT/JIT network latency + jitter per hop in ms (default 150/250), WEEKS, V=1 prints warnings.
 //      TUTON=1 first-time GMs (the opening and the Coach's tours play), ALERTS=1 the browser offers turn alerts (the prompt after joining),
 //      AS=1 an All Stars league

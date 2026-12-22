@@ -217,8 +217,8 @@ window.SIM = async function (opt) {
       // v356: the network exec's visit — the viewership bonus is collected at the office after each PPV
       if (S.view && S.view.p && S.view.p.due && S.view.p.amt > 0) { S.money.p += S.view.p.amt; S.view.p = { amt: 0, wks: 0 } }
       // v361: a top star at the door about a friend — the attentive bot pays to make a broken promise right, the others brush it off
-      /* v425: a trait slot opened on your roster: take the option from their own group (the first one) */
-      if (typeof trVisit === 'function') { let g = 0; while (trVisit() && g++ < 12) { try { trAnswer(opt.trPick || 0) } catch (e) { errs.push('traits ' + e.message); break } } }
+      /* a wrestler wants a trait goal (traits.js): the one a sensible booker would take (opt.trPick: always that option) */
+      if (typeof trVisit === 'function') { let g = 0; while (trVisit() && g++ < 12) { try { const v = trVisit(); trAnswer(opt.trPick != null || typeof trAiGoal !== 'function' ? opt.trPick || 0 : Math.max(0, trOptions(v, v.tr.length + 1).indexOf(trAiGoal(v)))) } catch (e) { errs.push('traits ' + e.message); break } } }
       if (typeof fgVisit === 'function' && fgVisit()) { const f = fgVisit(); try { fgAnswer(f.v.d < 0 && opt.checklist && !(opt.skip || []).length ? 0 : 1) } catch (e) { errs.push('friends ' + e.message) } }
       /* v542: the network's mandate visit (an acknowledgement) · v711: a pairing asking for a team name gets one from the attentive bot */
       if (typeof mandAccept === 'function' && S.mand && S.mand.p && !S.mand.p.seen && !S.mand.p.done) { try { mandAccept() } catch (e) { errs.push('mandate ' + e.message) } }
@@ -260,6 +260,8 @@ window.SIM = async function (opt) {
       const rested = opt.checklist && !(opt.skip || []).includes('rest') && typeof FAT_RISK !== 'undefined' ? owned('p').filter(w => !w.inj && sta(w) < 100 - FAT_RISK && Math.random() < (opt.restP ?? 1)) : [];
       rested.forEach(w => w.own = 'rest');
       try { if (opt.engaged && typeof suggestCardEngaged === 'function') S.card.p = suggestCardEngaged(); else suggestFill() } finally { rested.forEach(w => w.own = 'p') }
+      /* book for the trait goals that are running, the way the rival does (opt.stepP.goal: how often; no checklist, never) */
+      if (typeof trBookFor === 'function' && opt.checklist && Math.random() < ((opt.stepP || {}).goal ?? 1)) try { trStall('p'); trBookFor('p', S.card.p, curShow()) } catch (e) { errs.push('trait goals ' + e.message) }
       cur.rested += rested.length;
       // Money in the Bank: cash in by the same rules the rival uses
       if (typeof aiCash === 'function') aiCash('p', S.card.p, curShow());
