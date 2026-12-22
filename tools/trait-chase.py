@@ -10,11 +10,14 @@ rest of the show is the usual attentive bot's. For each trait it prints, by the 
 tier up): how many finished, the weeks it took (median and 9 in 10), the match stars the show gave up for it and the
 stipulation money. "left" is a wrestler who was released, traded or signed elsewhere first.
 
-It fails on: a trait finished by under 85% of the wrestlers who stayed (32 weeks), a script error, or tiers out of order
+It fails on: a trait finished by under 85% (Storyteller 50%) of the wrestlers who stayed (32 weeks), a script error, or tiers out of order
 (the median bronze, silver and gold goal have to take longer in that order). The bot is a careful booker, not a perfect
 one: it never plays a blood feud's own ending (Storyteller), so a straggler there isn't an impossible goal.
 
-Current baseline (v930): bronze about 4 weeks, silver 7, gold 11.
+Storyteller asks for two finished stories, and the bot never runs an arc for it, so it only has to finish half of those.
+Wrestlers also build toward every other trait meanwhile (w.tp), the way they do in the game.
+
+Current baseline (v931): bronze about 6 weeks, silver 8, gold 12.
 """
 import argparse, asyncio, collections, json, os, random, socket, statistics as st, subprocess, sys, time
 from playwright.async_api import async_playwright
@@ -63,6 +66,6 @@ for k, n in ((1, 'BRONZE'), (2, 'SILVER'), (3, 'GOLD')):
 for t in T:
     l = [d for d in D if d['t'] == t and d['end'] != 'left']; g = sum(d['end'] == 'got' for d in l)
     if not l: bad.append(f'{t} was never tried')
-    elif len(l) >= 6 and g / len(l) < .85: bad.append(f'{t}: only {g} of {len(l)} finished')
+    elif len(l) >= 6 and g / len(l) < (.5 if t == 'story' else .85): bad.append(f'{t}: only {g} of {len(l)} finished')
 if not A.only and not (med.get(1, 0) < med.get(2, 0) < med.get(3, 0)): bad.append(f'tiers out of order: {med}')
 print('\n' + ('\n'.join('!! ' + b for b in bad) if bad else 'Trait goals check passed ✓')); sys.exit(bool(bad))

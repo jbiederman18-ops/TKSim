@@ -1180,7 +1180,7 @@ function aGiveTr(w,t){if(typeof trAdd==='function')trAdd(w,t);return Array.isArr
 const ARC_STATG=5,ARC_STATTOP=.6;
 function aStatUp(v,tg,rq,mult){v=+v||0;if(v>=99)return 0;const g=Math.max(ARC_STATG,tg*ARC_GSTAT)*rq*mult;return Math.max(0,Math.min(g,(99-v)*ARC_STATTOP))}
 function arcFinish(a,s,stars,notes){const D=aD(a);const A=aW(a.a);if(a.k==='haircut'&&A)A.wig=1;const c0=A?{r:Math.round(A.ring-(a.gr||0)),m:Math.round(A.mic-(a.gm||0)),p:Math.round(A.pop),rb:!!A.rbDue}:null;/* v631: the climb includes what the stops grew */let celBrk=0,celBrkA=0,celFans=0;const q=a.st.reduce((x,y)=>x+y,0)/a.st.length;a.q=q>=ARC_GREAT-aEase(A)?'great':'good';const RQ=aRQ(q,A);a.rq=Math.round(RQ*100)/100;a.done=1;
- /* a Storyteller goal counts the payoff (traits.js) */if(typeof trStory==='function')trStory([a.a,a.b]);
+ /* a Storyteller goal counts the payoff (traits.js) */if(typeof trStory==='function')trStory([a.a]);
  try{if(D.also)D.also(a,s,notes)}catch(e){console.warn('arc payoff',e)}
  try{const SL=arcStoryOf(a);if(SL&&SL.choice){if(!a.choice){const wa=s.win.includes(a.a);const o=SL.choice.find(o=>o.win&&(o.win==='a')===wa)||SL.choice[Math.floor(seeded((S.seed||'')+'|ch|'+a.id)()*SL.choice.length)];a.choice=o.k}const o=SL.choice.find(o=>o.k===a.choice);if(o&&o.fx)o.fx(a,s,notes)}if(SL&&SL.after)SL.after(a,s,notes)}catch(e){console.warn('arc storyline',e)}
  const RW=ARC_BUILDS_B[a.k]&&a.b&&aW(a.b)?aW(a.b):A;const rf=RW&&RW.own==='p'&&!(RW===A&&(a.star||D.lane==='star'))?aRiseF(RW):0;const rp0=RW?(RW.pop||0):0;
