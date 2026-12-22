@@ -93,6 +93,12 @@ window.SIM = async function (opt) {
     const slotFor = main => { const e = empty(); if (!e.length) return -1; const mi = mainI(); if (main) return e.includes(mi) ? mi : -1; const nm = e.filter(i => i !== mi); return nm.length ? nm[0] : e[0] };
     const singlesTitle = (a, b) => (eligibleTitles({ type: 'singles', sides: [[a], [b]] }).filter(t => S.titles[t].kind === 'singles' && S.titles[t].holders.length))[0] || '';
     const step = (name, f) => { if ((opt.skip || []).includes(name)) return; if (opt.stepP && Math.random() >= (opt.stepP[name] ?? 1)) return; const n0 = n; try { f() } catch (e) { errs.push('checklist ' + name + ': ' + e.message) } if (n > n0) cur.cl[name] = (cur.cl[name] || 0) + n - n0 };
+    /* 0 · opt.mandHard: tonight's part of the network's mandate gets its spot before anything else */
+    step('mandate first', () => { const md = opt.mandHard && S.mand && S.mand.p; if (!md || md.done || md.due < S.week) return;
+      if (md.k === 'debut') { const r = ownList('p').find(w => w.deb && ok(w.id)); if (!r || onCard(r.id)) return; const o = oppFor(r.id), i = slotFor(false); if (o && i >= 0) put(i, 'singles', [[r.id], [o.id]]) }
+      if (md.k === 'arcpay') for (const a of mandArcs(md)) { if (a.stage === 'pay' && AW() < (a.payFrom || 0) || onCard(a.a)) continue;
+        /* a player can book someone who's tired (arcFill, the game's own helper, won't) */ const f0 = ownList('p').map(w => [w, w.fat]); let i; try { f0.forEach(([w]) => { w.fat = 0 }); i = arcFill(a, c);
+          /* drag a tournament match out of the main event when the payoff needs that spot */ const mi = mainI(), e = empty()[0]; if (i < 0 && e != null && c[mi].d && c[mi].d.tour) { const d = c[mi].d; c[e].d = d; c[mi].d = null; i = arcFill(a, c); if (i < 0) { c[mi].d = d; c[e].d = null } } } finally { f0.forEach(([w, x]) => { if (x === undefined) delete w.fat; else w.fat = x }) } if (i < 0) continue; const d = c[i].d; (c[i].k === 'match' ? d.sides.flat() : [d.a, d.b]).forEach(id => id && used.add(id)); n++; break } });
     /* 1 · promised and contracted matches due tonight */
     step('promises', () => duePromises().forEach(pr => { if (!ok(pr.a) || !ok(pr.b)) return; const big = pr.kind === 'contract' || pr.kind === 'shot' || pr.ppv; let i = slotFor(big); if (i < 0) i = slotFor(false); if (i < 0) return;
       const t = pr.title && S.titles[pr.title] && S.titles[pr.title].holders.length ? pr.title : singlesTitle(pr.a, pr.b); put(i, 'singles', [[pr.a], [pr.b]], { stip: pr.stip || 'std', title: t }) }));
@@ -244,6 +250,20 @@ window.SIM = async function (opt) {
   const startSeason = () => { cur = { hr0: window.hrN || 0, hrb0: window.hrNb || 0, arc0: [S.arcDone || 0, S.arcGreatN || 0, S.arcFailN || 0, S.arcBrkN || 0], season: typeof seasonNo === 'function' ? seasonNo() : S.season, weeks: 0, rp: [], rai: [], wins: 0, injP: 0, injAI: 0, promoStars: [], matchStars: [], fans0: { p: S.fans.p, ai: S.fans.ai }, pop0: Object.fromEntries(owned('p').map(w => [w.id, w.pop])), arcPop: [], arcCost: 0, crises: 0, errs: 0, titleChanges: 0, checklist: 0, cl: {}, rested: 0 } };
   startSeason(); mdCount();
 
+  /* opt.mandHard (check-mandates.py): a player who puts the network first. Before spending on anything else they sign the debut (with an
+     offer when the free agent wants one, trying the next if they say no) or start an arc short enough for the deadline; the booking half
+     is the 'mandate first' step above */
+  const mandArcs = md => (S.arcs || []).filter(a => !a.done && W0(a.a) && arcPayWk(a) <= AW() + md.due - S.week).sort((a, b) => (b.stage === 'pay') - (a.stage === 'pay') || arcPayWk(a) - arcPayWk(b));
+  const mandFirst = () => { const md = S.phase === 'season' && S.mand && S.mand.p; if (!md || md.done || md.due < S.week) return; const due = AW() + md.due - S.week;
+    if (md.k === 'debut' && !ownList('p').some(w => w.deb && !w.inj) && ownList('p').length < 30) {
+      const l = Object.values(S.w).filter(w => onMarket(w) && !w.retd && !w.inj && !(w.snub && w.snub.p >= AW())).sort((a, b) => signCost(a) - signCost(b));
+      for (const w of l) { const c = signCost(w); if (c > S.money.p) continue;
+        if (dealNeedsOffer(w)) { dealSolo(w, { bonus: Math.min(S.money.p, Math.round(c * 1.25)), sal: Math.round(mkt(w) * 1.15), perks: [], len: 'std' }); try { closeModal() } catch (e) { } } else sign(w.id);
+        if (w.own === 'p') break } }
+    if (md.k === 'arcpay' && !mandArcs(md).some(a => a.stage === 'pay' || AW() + a.need - a.have < due)) { const l = [];
+      ownList('p').forEach(w => { if (w.inj || arcCanStart(w.id)) return; arcOffer(w.id).forEach((o, i) => { const n = (ARCS[o.k].need || (ARCS[o.k].stops || []).length) + (ARCS[o.k].offTV || 0); const p = arcPayWk(Object.assign({}, o, { need: n, have: 0, stage: 'build' })); if (p <= due && AW() + n <= due) l.push([n, w.id, i]) }) });
+      l.sort((a, b) => a[0] - b[0]); for (const [, id, i] of l) { const n = S.arcs.length; arcStart(id, i); try { closeModal() } catch (e) { } if (S.arcs.length > n) break } } };
+
   for (let wk = 0; wk < opt.weeks; wk++) {
     try {
       if (S.phase === 'over') {
@@ -252,6 +272,7 @@ window.SIM = async function (opt) {
         { let g = 0; while (S.phase === 'draft' && g++ < 400) { const b = onClock(); const c = draftChoice(b); if (!c) { finishDraft(); break } draftPick(c.id, b) } closeModal() }
         startSeason(); mdCount(); continue;
       }
+      if (opt.mandHard) try { mandFirst() } catch (e) { errs.push('mandate first: ' + e.message) }
       // the office line
       if (S.crisis) { cur.crises++; try { const C = CRISES[S.crisis.k]; if (C) { const x = crisisCtx(); /* v499: only what the bank can pay for */ const l = typeof bgOptCost === 'function' ? C.ch.filter(o => { const c = bgOptCost(o, x); return !c || c <= S.money.p }) : C.ch; const L = l.length ? l : C.ch; L[Math.floor(Math.random() * L.length)].fx(x) } } catch (e) { errs.push('crisis ' + e.message) } S.crisis = null }
       answerPitch();
@@ -297,6 +318,9 @@ window.SIM = async function (opt) {
         if (fa && fa.pop >= 60 && S.money.p - signCost(fa) >= econCap() * 1.5) { faSpend += signCost(fa); S.money.p -= signCost(fa); fa.sal = mkt(fa); fa.own = 'p'; fa.con = 26; fa.mor = 80; fa.fee = 0; fa.deb = AW(); signed++ } }
       if (owned('p').length < 22) { const fa = Object.values(S.w).filter(w => !w.own && onMarket(w) && !dealNeedsOffer(w)).sort((a, b) => ovr(b) - ovr(a))[0]; if (fa && S.money.p > signCost(fa) * 3) sign(fa.id) }
       // book: the checklist first, then the assistant
+      /* a mandate-first player names a tournament field that leaves the people in their arcs free */
+      if (opt.mandHard && typeof tourPendingList === 'function' && S.mand && S.mand.p && S.mand.p.k === 'arcpay' && !S.mand.p.done) { const busy = new Set((S.arcs || []).flatMap(a => a.done ? [] : [a.a, a.b, a.c]).filter(Boolean));
+        tourPendingList().forEach(k => { const l = ownList('p').filter(w => w.g === TOURS[k].g && !w.inj && !busy.has(w.id)).sort((a, b) => b.pop + b.ring - a.pop - a.ring).slice(0, 4); if (l.length === 4) { const t = tourState('p', k); t.ent = l.map(w => w.id); t.pick = 1; tourReslot(k) } }) }
       if (typeof tourAutoPending === 'function') tourAutoPending();
       let planSit = []; if (opt.plan) try { planPick(); if (curShow().ppv) planPPV(); else planSit = planTV() } catch (e) { errs.push('plan ' + (e.stack || e).split('\n').slice(0, 2).join(' ')) }
       if (opt.checklist) cur.checklist += bookChecklist();

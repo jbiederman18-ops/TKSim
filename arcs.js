@@ -1082,7 +1082,8 @@ const aNeedsPPV=D=>{const t=String(D&&D.payoff||'');return /PPV/.test(t)&&!/main
    tonight can be it. Nothing asks for a payoff (Book it, the checklist, the network) before then. */
 const aSWk=e=>S.week+e-AW();
 const aPPVAt=e=>calPpvAt(aSWk(e));/* past the year's end it reads next year's calendar (yearcal.js) */
-function arcPayWk(a){const D=aD(a);let w=a.stage==='pay'?Math.max(a.payFrom||0,AW()):AW()+Math.max(1,(a.need||0)-(a.have||0));
+/* out: weeks before the arc can move (someone in it is off TV) */
+function arcPayWk(a,out){const D=aD(a);const from=AW()+(out||0);let w=a.stage==='pay'?Math.max(a.payFrom||0,from):from+Math.max(1,(a.need||0)-(a.have||0));
  if(!aNeedsPPV(D))return w;
  for(let e=w;e<w+SEASON;e++)if(aPPVAt(e))return e;return w}
 function arcPayableNow(a){if(!a||a.stage!=='pay'||a.done||AW()<(a.payFrom||0))return false;const D=aD(a);if(!aNeedsPPV(D))return true;
@@ -1092,15 +1093,26 @@ function aPayWhen(a){const e=arcPayWk(a);const pv=aNeedsPPV(aD(a))?aPPVAt(e):'';
  if(e<=AW())return pv?`The payoff is tonight at ${pv}.`:'The payoff is tonight.';
  if(e===AW()+1)return pv?`The payoff is next week at ${pv}.`:'The payoff is next week.';
  return pv?`The payoff is at ${pv}, week ${wk}.`:`The payoff opens in week ${wk}.`}
+/* the stops an arc takes with the storyline it would get (0: no storyline fits, so it can't start), read by arcStart and arcPayBy */
+function aNeedOf(k,id,o){const sl=arcStoryPick(k,id,aVarOf(k),o&&o.b);if(!sl)return 0;const SL=(ARC_STORY[k]||[]).find(x=>x.id===sl);const D=SL&&SL.road?aDK(k,null,sl):aDK(k);return D.need2?D.need2({a:id,g:o&&o.g}):D.need}
+/* weeks until everyone the arc needs is back (an injury, or the story's own time off TV) */
+const aOutW=a=>Math.max(0,...aNeeds(a).map(aW).map(w=>w&&w.inj||0));
 /* can this GM land an arc payoff by season week dueWk, with a week to spare? (the network only asks when one can) A running
-   arc counts when its stops finish a week before the deadline (or its payoff is already open); with a slot free, so does
-   an arc on offer that's short enough to start this week and still leave that week. A fresh 3-stop arc needs the whole
-   window, so it doesn't count. */
-function arcPayBy(b,dueWk){if(!S||!Array.isArray(S.arcs))return false;const due=AW()+(dueWk-S.week);
- const fits=a=>arcPayWk(a)<=due&&(a.stage==='pay'||AW()+Math.max(1,(a.need||0)-(a.have||0))<=due-1);
- const mine=S.arcs.filter(a=>!a.done&&S.w[a.a]&&S.w[a.a].own===b);if(mine.some(fits))return true;
- if(mine.length>=ARC_SLOTS||typeof ownList!=='function')return false;
- return ownList(b).some(w=>!w.inj&&!arcCanStart(w.id)&&arcHand(w.id).some(o=>{const D=ARCS[o.k];return !!D&&fits(Object.assign({},o,{need:D.need||(D.stops||[]).length,have:0,stage:'build'}))}))}
+   arc counts when its stops finish a week before the deadline (or its payoff is already open), waiting for anyone who's out;
+   with a slot free, so does an arc on offer that the bank covers and that's short enough to start this week and still leave
+   that week, counting any time off TV it opens with. A fresh 3-stop arc needs the whole window, so it doesn't count.
+   skip: a running arc to leave out, as if its slot were open */
+function arcPayBy(b,dueWk,skip){if(!S||!Array.isArray(S.arcs))return false;const due=AW()+(dueWk-S.week);
+ const fits=(a,out)=>arcPayWk(a,out)<=due&&(a.stage==='pay'||AW()+out+Math.max(1,(a.need||0)-(a.have||0))<=due-1);
+ const mine=S.arcs.filter(a=>a!==skip&&!a.done&&S.w[a.a]&&S.w[a.a].own===b);if(mine.some(a=>fits(a,aOutW(a))))return true;
+ if(mine.length>=ARC_SLOTS||typeof ownList!=='function')return false;const free=w=>{const why=arcCanStart(w.id);return !why||!!skip&&w.id!==skip.a&&!arcOf(w.id)&&!arcHeldOf(w.id)};
+ return ownList(b).some(w=>!w.inj&&free(w)&&arcHand(w.id).some(o=>{const D=ARCS[o.k],need=D&&aNeedOf(o.k,w.id,o);if(!need||aCost(o.k,w.id,o)>(S.money[b]||0))return false;
+  const sl=arcStoryPick(o.k,w.id,aVarOf(o.k),o.b),SL=(ARC_STORY[o.k]||[]).find(x=>x.id===sl);return fits(Object.assign({},o,{a:w.id,sl,rd:SL&&SL.road?1:0,need,have:0,stage:'build'}),D.offTV||0)}))}
+/* an arc that was on course to pay off by the network's deadline (MANDS.arcpay) lost someone, to an injury or for good, and nothing
+   else can get there now: the mandate is called off at the deadline (md.hurt, read by its still()) unless it's delivered after all */
+function arcMandLost(a){const md=S.mand&&S.mand.p;if(!md||md.k!=='arcpay'||md.done||md.hurt||S.week>md.due)return;const due=AW()+md.due-S.week;
+ if(arcPayWk(a)>due||!a.done&&(arcOutList(a).every(w=>w.rein)||arcPayWk(a,aOutW(a))<=due))return;
+ if(arcList().some(x=>x!==a&&!x.done&&aMine(x.a)&&arcPayWk(x,aOutW(x))<=due)||arcPayBy('p',md.due,a))return;md.hurt=1}
 Object.assign(window,{arcPayWk,arcPayableNow,arcPayBy,aPayWhen});
 function aPPVEnd(D,end,st){st=st||S;if(!aNeedsPPV(D))return end;const wkOf=e=>st.week+e-(awBase(st)+st.week);
  for(let e=end;e<end+SEASON;e++)if(calPpvAt(wkOf(e)))return e;return end}
@@ -1119,7 +1131,7 @@ function arcGain(D,A,a){const st=a&&a.star!=null?!!a.star:aStar(A);return arcWor
 function arcStart(id,i,cast){if(typeof mpLocked==='function'&&mpLocked())return;const why=arcCanStart(id);if(why)return toast(why);const l=arcOffer(id);let o=typeof i==='number'?l[i]:l.find(x=>x.k===i);if(!o)return;const D=aDK(o.k);
  if(cast){const A0=aW(id);o=Object.assign({},o);['b','c'].forEach(r=>{if(cast[r]&&arcCastList(A0,o.k,r,r==='c'?[cast.b||o.b]:[],Object.assign({},o,r==='c'?{b:cast.b||o.b}:{})).some(w=>w.id===cast[r]))o[r]=cast[r]});if(o.b&&o.c&&o.b===o.c)return toast('Pick two different people.');if(D.recast)try{o=D.recast(A0,o)||o}catch(e){}if(!aOddsOk(o.k,id,o))return toast('That pairing is too much of a long shot. Pick someone else.')}
  const c=aCost(o.k,id,o);if(S.money.p<c)return toast(`This arc costs ${money(c)} up front.`);S.money.p-=c;const A=aW(id);A.arcN=(A.arcN||0)+1;
- const sl0=arcStoryPick(o.k,id,aVarOf(o.k),o.b);const SL0=sl0&&(ARC_STORY[o.k]||[]).find(x=>x.id===sl0);const DR=SL0&&SL0.road?aDK(o.k,null,sl0):D;const need=DR.need2?DR.need2({a:id,g:o.g}):DR.need;const a=Object.assign({rd:SL0&&SL0.road?1:0,id:'a'+Date.now().toString(36)+Math.floor(Math.random()*999),a:id,m0:Math.round(A.mic),p0:Math.round(A.pop),start:AW(),end:AW()+Math.max(need+ARC_SLACK,ARC_WEEKS+1),have:0,need,st:[],stage:'build',star:aStar(A)?1:0,cost:c,v:aVarOf(o.k),al0:A.al,fit:arcFitOf(A)===o.k?1:0},o);
+ const sl0=arcStoryPick(o.k,id,aVarOf(o.k),o.b);const SL0=sl0&&(ARC_STORY[o.k]||[]).find(x=>x.id===sl0);const DR=SL0&&SL0.road?aDK(o.k,null,sl0):D;const need=aNeedOf(o.k,id,o)||DR.need;const a=Object.assign({rd:SL0&&SL0.road?1:0,id:'a'+Date.now().toString(36)+Math.floor(Math.random()*999),a:id,m0:Math.round(A.mic),p0:Math.round(A.pop),start:AW(),end:AW()+Math.max(need+ARC_SLACK,ARC_WEEKS+1),have:0,need,st:[],stage:'build',star:aStar(A)?1:0,cost:c,v:aVarOf(o.k),al0:A.al,fit:arcFitOf(A)===o.k?1:0},o);
  a.sl=arcStoryPick(o.k,id,a.v,a.b);if(!a.sl){S.money.p+=c;A.arcN--;return toast('No storyline fits that pairing.')}try{if(D.setup)D.setup(a,A)}catch(e){console.warn('arc setup',e)}try{const SLx=arcStoryOf(a);if(SLx&&SLx.setup)SLx.setup(a,A)}catch(e){console.warn('arc story setup',e)}a.end=aPPVEnd(aD(a),a.end);arcList().push(a);if(S.arcHand)delete S.arcHand[id];S.arcUsed=S.arcUsed||{};(S.arcUsed[S.season]=S.arcUsed[S.season]||[]).push(o.k);S.arcUsedSL=S.arcUsedSL||{};(S.arcUsedSL[S.season]=S.arcUsedSL[S.season]||[]).push(o.k+':'+a.sl);S.arcUsedW=S.arcUsedW||{};{const u=S.arcUsedW[S.season]=S.arcUsedW[S.season]||{};(u[id]=u[id]||[]).push(o.k)}newsP(`📖 ${arcHead(a)||arcLine(a,'start')} (${D.n})`);save();render();arcOpen(id)}
 window.arcStart=arcStart;
 function arcDrop(id){const a=arcOf(id);if(!a)return;if(!confirm(`Drop ${aW(id).name}'s ${aD(a).n} arc? ${aPr(aW(id),"They'll")} be let down.`))return;arcFail(a,[]);S.arcs=arcList().filter(x=>x!==a);save();render();arcOpen(id)}
@@ -1213,7 +1225,7 @@ function arcFinish(a,s,stars,notes){const D=aD(a);const A=aW(a.a);if(a.k==='hair
 function arcFail(a,notes){S.arcFailN=(S.arcFailN||0)+1;{const A0=aW(a.a);if(A0){A0.arcEnd=AW();A0.arcLast=(A0.arcLast||[]).concat([a.k]).slice(-4)}}S.arcFailK=S.arcFailK||{};const fk=a.k+':'+a.stage+':'+a.have;S.arcFailK[fk]=(S.arcFailK[fk]||0)+1;const A=aW(a.a);if(A&&A.own==='p'){mor(A,-(a.star?ARC_FAIL+2:ARC_FAIL));if(a.b&&aW(a.b)&&aW(a.b).own==='p')mor(aW(a.b),-4)}a.done=1;const t=`📖❌ ${arcLine(a,'fail')} (${aD(a).n})`;newsP(t);if(notes&&!ON())notes.push(t);S.arcNews=(S.arcNews||[]).concat([{w:AW(),t}]).slice(-8)}
 /* the deadline, and arcs whose people are gone: checked when a show is about to air */
 function arcTick(){if(!S||!Array.isArray(S.arcs))return;S.arcs=S.arcs.filter(a=>{if(a.done)return false;const A=aW(a.a);const why=arcGoneWhy(a);
-  if(why){a.done=1;arcRefundPay(a,why);return false}
+  if(why){a.done=1;arcMandLost(a);arcRefundPay(a,why);return false}
   a.end=aPPVEnd(aD(a),a.end);
   if(AW()>a.end){arcFail(a,[]);return false}return true})}
 window.arcTick=arcTick;
@@ -1248,7 +1260,7 @@ function arcMarkBlocked(a){if(arcOutList(a).length){if(!a.blk)a.blk={w:AW(),left
 function arcBlocked(a){return !!(a&&!a.done&&aMine(a.a)&&AW()<=a.end&&arcOutList(a).length&&!arcGoneWhy(a))}
 function arcReadyList(){return arcHeld().filter(a=>!arcGoneWhy(a)&&!arcOutList(a).length&&!aBeltLost(a))}
 const aRunN=()=>arcList().filter(a=>aMine(a.a)&&!a.done).length;
-function arcHold(a){if(!arcBlocked(a)||aBeltLost(a))return false;arcMarkBlocked(a);
+function arcHold(a){if(!arcBlocked(a)||aBeltLost(a))return false;arcMarkBlocked(a);arcMandLost(a);
  a.held={at:AW(),left:Math.max(a.blk.left,a.need-Math.min(a.have,a.need)+1),wait:0};delete a.blk;S.arcs=arcList().filter(x=>x!==a);arcHeld().push(a);
  arcPutNews(`⏸️ ${aTitleOf(a)} arc is on hold.`);return true}
 function arcResume(a){if(!arcReadyList().includes(a)||aRunN()>=ARC_SLOTS)return false;
@@ -1257,7 +1269,7 @@ function arcResume(a){if(!arcReadyList().includes(a)||aRunN()>=ARC_SLOTS)return 
 /* ends an arc that's held or can't go on: no one is let down, and the unfinished share comes back */
 function arcCancel(a){a.done=1;S.arcs=arcList().filter(x=>x!==a);S.arcHeld=arcHeld().filter(x=>x!==a);const A=aW(a.a);if(A){A.arcEnd=AW();A.arcLast=(A.arcLast||[]).concat([a.k]).slice(-4)}arcRefundPay(a,'you dropped it')}
 /* each new week: note new absences, end held arcs that can't come back, and count down the ones waiting on you */
-function arcHoldWeek(notes){arcList().forEach(a=>{if(!a.done&&aMine(a.a))arcMarkBlocked(a)});
+function arcHoldWeek(notes){arcList().forEach(a=>{if(!a.done&&aMine(a.a)&&arcMarkBlocked(a))arcMandLost(a)});
  arcHeld().slice().forEach(a=>{let why=arcGoneWhy(a);if(!why&&aBeltLost(a)&&!arcOutList(a).length)why='the title the story was about is gone';
   if(!why&&arcReadyList().includes(a)){if(a.held.ready==null)a.held.ready=AW();else if(a.held.openW!=null&&a.held.openW===AW()-1)a.held.wait++;
    if(aRunN()<ARC_SLOTS)a.held.openW=AW();if(a.held.wait>=ARC_HOLD_WAIT)why='it waited too long to pick back up'}
@@ -2089,7 +2101,8 @@ Object.assign(ARC_CAST,{
  function arcTaxDog(notes){arcList().forEach(a=>{if(a.k!=='taxdog'||a.done||a.stage!=='pay'||!aMine(a.a)||AW()<(a.payFrom||0))return;const A=aW(a.a);if(!A||A.retd)return;
    const s={kind:'match',type:'squash',stip:'std',sides:[['taxdog'],[a.a]],ids:[a.a],win:['taxdog'],fin:'clean',pos:'mid',ppv:false,nc:false};
    const t=`🐕 The IRS has sent THE TAX DOG. It squashes ${A.name} in under a minute and drags ${aPr(A,'them')} out of the building by the boot.`;if(Array.isArray(notes))notes.push(t);newsP(t);
-   arcFinish(a,s,0,Array.isArray(notes)?notes:[])});S.arcs=arcList().filter(a=>!a.done)}
+   arcFinish(a,s,0,Array.isArray(notes)?notes:[]);
+   /* it airs after the show's own mandate check, so the network's arc payoff is settled here */const md=S.mand&&S.mand.p;if(md&&md.k==='arcpay'&&!md.done&&S.week<=md.due)mandPay('p',Array.isArray(notes)?notes:[],true)});S.arcs=arcList().filter(a=>!a.done)}
  hookStep('airPair','arcs: the Tax Dog',{after(ctx,r){try{const n=r&&r.notes;if(typeof bothSides==='function')bothSides(()=>arcTaxDog(n));else arcTaxDog(n)}catch(e){console.warn('arcs tax dog',e)}}});
  Object.assign(ARCS,{
  mystery:{lane:'mic',star:1,i:'🔪',n:'Murder Mystery',bstep:0,gets:'Mic and popularity, and the killer you name turns heel',

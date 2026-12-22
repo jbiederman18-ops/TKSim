@@ -36,7 +36,7 @@ nothing auto-opens), and own-card edits wait `MP_OWN_WAIT` before saving (league
 - The current baseline (v937) and known issues are in the script's docstring; older baselines are in docs/balance-history.md.
 
 ## Network mandates
-`python3 tools/check-mandates.py` (~1.5 min) tests the rule that every mandate the network hands out can be delivered: at 12
+`python3 tools/check-mandates.py` (~1 min) tests the rule that every mandate the network hands out can be delivered: at 16
 points across two seasons it hands out each mandate whose `ok()` lets it through, on a copy of the game, and plays to its PPV
 with the attentive bot chasing it. NEVER (offered, never delivered) is a broken gate and fails the check; UNCERTAIN (under 80% delivered) means the
 mandate leans on luck or skill rather than a booking choice. `--idle` adds a bot that doesn't chase, to show what comes free;

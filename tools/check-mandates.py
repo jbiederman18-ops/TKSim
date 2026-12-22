@@ -5,11 +5,12 @@ The rule (season.js MANDS): a mandate is only handed out when there's a way to i
 else they wanted (a slot, a title, money, a feud), but it must never come down to luck or be out of reach. Each mandate's
 ok() is the gate. This check tests the gate: it plays games to many points in a season, and at each point, for every
 mandate whose ok() lets it through, hands that mandate out on a copy of the game and plays on to its PPV with the attentive
-bot from tools/balance-sim.js (checklist, Suggest the rest, and the mandate step that chases every live mandate). It
+bot from tools/balance-sim.js (checklist, Suggest the rest, and the mandate step that chases every live mandate; with
+mandHard it signs the debut, starts the arc and books both before anything else, so a miss points at the game). It
 reports, per mandate, how often it was delivered, missed, or called off by the network (MANDS[k].off: a roster mandate
 injuries put out of reach).
 
-    python3 tools/check-mandates.py                     # Normal, 4 games x 6 points in each of two years (~1.5 min)
+    python3 tools/check-mandates.py                     # Normal, 4 games x 8 points in each of two years (~1 min)
     python3 tools/check-mandates.py --games 8 --diff hard --only me4,show4,win2
     python3 tools/check-mandates.py --idle              # also a bot that never chases mandates: what you'd get for free
 
@@ -25,13 +26,15 @@ import argparse, asyncio, json, os, socket, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SIM = open(os.path.join(ROOT, 'tools', 'balance-sim.js'), encoding='utf8').read()
-# weeks into a year at which to hand mandates out, in year 1 and again in year 2 after the offseason. Every one has to come before
-# the year's last PPV (SEASON weeks, yearcal.js); the check fails if the game never gets to one of them.
-POINTS = [2, 7, 12, 18, 23, 28]
+# the weeks the game hands mandates out: week 1 and the week after each PPV (yearcal.js), in year 1 and again in year 2 after the
+# offseason. The check fails if the game never gets to one of them.
+POINTS = [1, 5, 9, 13, 17, 21, 25, 29]
 
 JS = r'''
 async ([diff, points, only, idle]) => {
   const out = { cases: [], errs: [] };
+  /* the network hands out a new mandate the same night it calls one off, so note the call-off as it happens */
+  if (!window.__offOn) { window.__offOn = 1; hookStep('mandOff', 'check-mandates', { after(ctx, r, b, md) { if (r && b === 'p') window.__off = md.k } }) }
   const live = Object.keys(MANDS).filter(k => !only.length || only.includes(k));
   const base = { diff, spend: true, engaged: false, checklist: true, skip: [], pitch: null };
   const r0 = await SIM({ ...base, weeks: 0 }); out.errs.push(...r0.errs);
@@ -41,7 +44,7 @@ async ([diff, points, only, idle]) => {
     if (wk > SEASON) { out.errs.push(`point week ${wk} is past the year's ${SEASON} weeks: fix POINTS`); continue }
     // play on to that point (into season 2 through the offseason redraft when asked)
     let g = 0; S = JSON.parse(snap);
-    while ((season() < sn || S.week < wk) && g++ < 120) { const r = await SIM({ ...base, from: JSON.stringify(S), weeks: 1 }); out.errs.push(...r.errs) }
+    while ((season() < sn || S.week < wk || S.phase !== 'season') && g++ < 120) { const r = await SIM({ ...base, from: JSON.stringify(S), weeks: 1 }); out.errs.push(...r.errs) }
     snap = JSON.stringify(S);
     if (season() !== sn || S.week !== wk || S.phase !== 'season') { out.errs.push(`meant to test year ${sn} week ${wk}, got year ${season()} week ${S.week} (${S.phase})`); continue }
     const np = nextPPVAfter(S.week - 1); if (!np) continue;
@@ -54,18 +57,18 @@ async ([diff, points, only, idle]) => {
         const wp = wpick; wpick = l => l.includes(k) ? k : null; try { mandNew('p', []) } finally { wpick = wp }
         const md = S.mand.p; if (!md || md.k !== k) { out.cases.push({ k, sn, wk, chase, gate: 0 }); continue }
         const due = md.due, weeks = due - S.week + 2; let said = '';
-        let res = 'miss';
+        let res = 'miss'; window.__off = null;
         try {
           /* play to the PPV one week at a time, so the live line on the last night can be read before it airs */
           let ref = JSON.stringify(S);
           for (let i = 0; i < weeks; i++) {
             const peek = () => { const cur = S.mand && S.mand.p; if (cur && cur.k === k && !cur.done && S.week <= due) { try { const l = mandLive(cur); if (l && l.s !== 'x') said = `week ${S.week}: ${l.t || ''}` } catch (e) { } } };
-            const r = await SIM({ ...base, from: ref, weeks: 1, mandates: chase ? undefined : false, beforeAir: peek }); out.errs.push(...r.errs);
+            const r = await SIM({ ...base, from: ref, weeks: 1, mandates: chase ? undefined : false, mandHard: chase, beforeAir: peek }); out.errs.push(...r.errs);
             const m = (r.seasons || []).map(s => (s.mdp || {})[k]).filter(Boolean);
             if (m.some(x => x[1])) { res = 'ok'; break }
             if (m.some(x => x[2])) { res = 'miss'; break }
             const cur = S.mand && S.mand.p;
-            if (cur && cur.k === k && cur.done === 'off') { res = 'off'; break }
+            if (window.__off === k) { res = 'off'; break }
             if (!cur || cur.k !== k) break;
             ref = JSON.stringify(S);
           }
