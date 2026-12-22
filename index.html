@@ -40,7 +40,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v923';
+const APP_VERSION='v924';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -3920,11 +3920,11 @@ function openGames(){const l=gamesList();
  const nw=(i,t,on)=>`<button class="hmnew" onclick="${on}"><span>${i}</span><b>${t}</b></button>`;
  openModal(`<div id="games"><div class="lbtop"><div class="lbbrand">TKSim</div>${l.some(g=>g.active)?'<button class="lbx" onclick="closeModal()" aria-label="Close">✕</button>':''}</div>
  ${inApp()?'':`<div class="note">📱 You're in a browser tab. Games here don't share saves with the home-screen app — to get turn alerts there, tap <b>⋯ → Move</b> on a game.</div>`}
- ${up.length?`<div class="lbsec">${upHd}</div>${up.length===1?gameHero(up[0]):`<div class="hmups">${up.map(gameUp).join('')}</div>`}`:'<div class="hmnone"><b>No games yet</b><span>Start one below.</span></div>'}
- ${rest.length?`<div class="lbsec">Library <span>${rest.length}</span></div><div class="hmshelf">${rest.map(gameShelf).join('')}</div>`:''}
- <div class="lbsec">New game</div>
+ <div class="hmmain">${up.length?`<div class="lbsec">${upHd}</div>${up.length===1?gameHero(up[0]):`<div class="hmups">${up.map(gameUp).join('')}</div>`}`:'<div class="hmnone"><b>No games yet</b><span>Start one below.</span></div>'}
+ ${rest.length?`<div class="lbsec">Library <span>${rest.length}</span></div><div class="hmshelf">${rest.map(gameShelf).join('')}</div>`:''}</div>
+ <div class="hmside"><div class="lbsec">New game</div>
  <div class="hmnews">${nw('🎮','Solo game','newSolo()')}${nw('🌐','Host a league','mpHostForm()')}${nw('🔗','Join a league','mpJoinForm()')}${nw('📲','Receive a game','rcvForm()')}</div>
- <div class="hmdev"><span>This device</span><button onclick="backupAll()">💾 Back up all</button><button onclick="restoreAll()">♻️ Restore</button></div></div>`)}
+ <div class="hmdev"><span>This device</span><button onclick="backupAll()">💾 Back up all</button><button onclick="restoreAll()">♻️ Restore</button></div></div></div>`)}
 function gameMenu(k,id,cur){const g=gamesList().find(x=>x.k===k&&x.id===id);if(!g)return;
  openModal(`<div class="h mhd">${esc(g.t)}</div><p class="muted" style="margin-top:0">${esc(g.sub||'')}</p>
  <button class="btn" onclick="moveGame('${k}','${id}',${cur})">📲 Move to my app or another device</button>

@@ -1168,7 +1168,17 @@ html.tcards .bstrip .bsn{display:flex;align-items:center}.tcstk{position:relativ
 .hmdev{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-top:22px;padding-top:12px;border-top:1px solid var(--line);font:700 11px/1 'BC',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
 .hmdev span{flex:1 0 auto}.hmdev button{border:0;background:none;padding:8px 0;color:var(--text);font:600 13px/1 'Barlow',sans-serif;letter-spacing:0;text-transform:none;cursor:pointer}
 .hmnone{display:flex;flex-direction:column;gap:4px;padding:18px;background:#141417;box-shadow:inset 0 0 0 1px var(--line)}.hmnone b{font:900 italic 24px/1 'BC',sans-serif;text-transform:uppercase}.hmnone span{color:var(--mut)}
-@media (min-width:1100px){.hmshelf,.hmups{flex-wrap:wrap;overflow:visible}.hmup{--gw:168px}}
+@media (min-width:1100px){.hmshelf,.hmups{flex-wrap:wrap;overflow:visible}.hmup{--gw:168px}
+ #games{max-width:1240px;display:grid;grid-template-columns:minmax(0,1fr) 280px;column-gap:56px;align-items:start}
+ #games>.lbtop,#games>.note{grid-column:1/-1}#games>.note{margin:0 0 4px}
+ .hmmain{grid-column:1;min-width:0;container-type:inline-size}.hmside{grid-column:2;position:sticky;top:0}
+ .hmups{gap:28px 22px;margin:0 0 4px;padding:2px 0 6px}.hmup{--gw:calc((100cqw - 66px)/4)}
+ .tchero{--gw:232px;gap:28px;align-items:center}.tchi .t{font-size:34px}.tchs b{font-size:30px}.tcha{max-width:360px}
+ .hmshelf{display:grid;grid-template-columns:repeat(5,var(--gw));gap:22px 18px;margin:0;padding:2px 0 10px;--gw:calc((100cqw - 72px)/5)}
+ .hmnews{grid-template-columns:1fr;gap:8px}
+ .hmnew{flex-direction:row;justify-content:flex-start;align-items:center;gap:14px;min-height:58px;padding:0 16px;text-align:left}.hmnew:hover{background:#1f2026}
+ .hmnew span{font-size:22px}.hmnew b{font-size:17px}
+ .tcgo:hover .tcshow{box-shadow:inset 0 0 0 2px var(--gold2),0 10px 24px rgba(0,0,0,.6)}.hmdev button:hover{color:var(--gold2)}}
 /* menu screens (v283): every panel is the same flat tile as the table, headed by a gold label */
 html.tcards.lk-hy .card:not(.showcard):not(.ttape),html.tcards.lk-hy .tile{background:#141417;border:0;box-shadow:inset 0 0 0 1px var(--line)}
 html.tcards.lk-hy .card.mine{box-shadow:inset 3px 0 0 var(--gold),inset 0 0 0 1px var(--line);border-top:0}
