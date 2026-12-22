@@ -296,36 +296,40 @@ const negBuyout=(w,k)=>.5*PERKS[k].v*dealWants(w)[k]/Math.max(.01,dealWants(w).m
 /* the least offer they'll take with these demands refused, against their ask (+ over, - under): exactly negSend's line */
 const negNeed=(w,refused)=>refused.reduce((a,k)=>a+negBuyout(w,k),0)-negRoom(w);
 const NG_MAXRAW=.5*NG_BONUS[NG_BONUS.length-1]+.5*NG_SAL[NG_SAL.length-1];
-const negPct=x=>Math.round(Math.abs(x)*100)+'%';
+/* sizes in words: talks never show the player an exact percentage (v927) */
+const negSize=x=>{x=Math.abs(x);return x<.045?'a little ':x<.115?'':'a lot '};
+const negAsks=x=>`asks ${negSize(x)}${x>0?'more':'less'}`;
+const negFar=x=>{x=Math.abs(x);return x<.045?'a little ':x<.115?'':'well '};
+const negOdds=r=>r<.25?'a small risk':'a real risk';
 /* the Read of the room, line by line: everything that moves their price or how far they'll bend, exactly as negSend reads it */
 function negWhy(w){const l=[],m=Math.round(w.mor),mx=morAsk(w)-1,mw=typeof moodWord==='function'?moodWord(w.mor):['','Morale'],ml=NEG_MOR(w),sh=dealShow('p'),sx=showAsk(w)-1;
  const add=(i,t,d,c)=>l.push({i,t,d,c});
- add(mw[0],`${mw[1]} (morale ${m})`,[Math.abs(mx)>=.005?`${mx>0?'+':'−'}${negPct(mx)} ask`:'market price',Math.abs(ml)>=.005?(ml>0?'deals easier':'walks easier'):'',ml<=-.005?'lowballs sting':''].filter(Boolean).join(' · '),mx>.005?'bad':mx<-.005?'good':'');
- if(Math.abs(sh)>=.005)add(sh>0?'🔥':'🧊',sh>0?'Your show is hot':'Your show is behind',`${sx>0?'+':'−'}${negPct(sx)} ask · ${sh>0?'deals easier':'walks easier'}`,sh>0?'good':'bad');
- if(w.pop>=70)add('⭐',w.pop>=80?'Top star':'Big name',`+${negPct(popAsk(w)-1)} ask${w.pop>=80?' · walks easier · lowballs sting':''}`,'bad');
+ add(mw[0],`${mw[1]} (morale ${m})`,[Math.abs(mx)>=.005?negAsks(mx):'asks market price',Math.abs(ml)>=.005?(ml>0?'deals easier':'walks easier'):'',ml<=-.005?'lowballs sting':''].filter(Boolean).join(' · '),mx>.005?'bad':mx<-.005?'good':'');
+ if(Math.abs(sh)>=.005)add(sh>0?'🔥':'🧊',sh>0?'Your show is hot':'Your show is behind',`${negAsks(sx)} · ${sh>0?'deals easier':'walks easier'}`,sh>0?'good':'bad');
+ if(w.pop>=70)add('⭐',w.pop>=80?'Top star':'Big name',`${negAsks(popAsk(w)-1)}${w.pop>=80?' · walks easier · lowballs sting':''}`,'bad');
  if(w.trust)add('💔',`${w.trust} broken promise${w.trust>1?'s':''}`,'walks easier · lowballs sting','bad');
  if(w.con>4)add('📅','Plenty of time left','deals easier','good');else if(w.con<=1)add('⏳','Last show on their deal','walks easier','bad');
  return l}
 function negWhyHtml(w,refused){const r=negRoom(w),nd=negNeed(w,refused||[]);
  return `${negWhy(w).map(x=>`<div class="row sb" style="gap:8px;margin-top:4px"><span class="tiny">${x.i} ${esc(x.t)}</span><span class="tiny ${x.c==='bad'?'bad':x.c==='good'?'good':'muted'}" style="text-align:right">${esc(x.d)}</span></div>`).join('')}
- <div class="tiny" style="margin-top:6px">${refused&&refused.length?(nd>NG_MAXRAW-1?`Refusing ${refused.length>1?'those demands':'that demand'} costs more than the top offer covers — they'll only sign with it agreed.`:nd>.005?`With what you've refused, they'll want an offer at least <b>${negPct(nd)} over their ask</b> (bonus and salary together).`:nd<-.005?`Even with what you've refused, they'll take an offer up to <b>${negPct(nd)} under their ask</b>.`:`With what you've refused, they'll want their full ask.`):r>.005?'':`They won't take less than their full ask.`}</div>`}
+ <div class="tiny" style="margin-top:6px">${refused&&refused.length?(nd>NG_MAXRAW-1?`Refusing ${refused.length>1?'those demands':'that demand'} costs more than the top offer covers — they'll only sign with it agreed.`:nd>.005?`With what you've refused, they'll want an offer <b>${negFar(nd)}over their ask</b>.`:nd<-.005?`Even with what you've refused, they'd take an offer <b>${negFar(nd)}under their ask</b>.`:`With what you've refused, they'll want their full ask.`):r>.005?'':`They won't take less than their full ask.`}</div>`}
 /* before talks: one line on how their mood is moving the price, when it is */
 function negMoodTip(w){if(!w||w.own!=='p')return '';const mx=morAsk(w)-1;if(Math.abs(mx)<.03)return '';const mw=typeof moodWord==='function'?moodWord(w.mor):['',''];
- return mx>0?` ${mw[0]} ${mw[1]} (morale ${Math.round(w.mor)}): asking ${negPct(mx)} more than if they were happy${w.con>1?' — lift their mood before talks to bring it down':''}.`:` ${mw[0]} ${mw[1]} here: asking ${negPct(mx)} less.`}
+ return mx>0?` ${mw[0]} ${mw[1]} (morale ${Math.round(w.mor)}): asking ${negSize(mx)}more than if they were happy${w.con>1?' — lift their mood before talks to bring it down':''}.`:` ${mw[0]} ${mw[1]} here: asking ${negSize(mx)}less.`}
 window.negMoodTip=negMoodTip;
 function negU(w,o,ask){const W=dealWants(w);return 1+(dealRaw(o,ask.bonus,ask.sal)-1)*W.money-.5*dealPerkU(w,ask.perks.filter(k=>!o.perks.includes(k)))}
-/* exactly what negSend will do: sign (g>=0), counter (g>=-.3 before round 3) or walk; an offer that can offend says how likely */
-function negWord(w,o,ask){if(o.bonus>=ask.bonus&&o.sal>=ask.sal&&ask.perks.every(k=>o.perks.includes(k)))return ['good','They\'ll sign'];const g=negU(w,o,ask)-(1-negLenient(w)),rk=negRisk(w,o,ask),odds=`${Math.round(rk*100)}% chance`;const last=(w.neg&&w.neg.r||1)>=3;
- if(g>=0)return rk?['warnt',`They'll sign — unless it insults them (${odds})`]:['good','They\'ll sign'];
+/* exactly what negSend will do: sign (g>=0), counter (g>=-.3 before round 3) or walk; an offer that can offend says roughly how likely */
+function negWord(w,o,ask){if(o.bonus>=ask.bonus&&o.sal>=ask.sal&&ask.perks.every(k=>o.perks.includes(k)))return ['good','They\'ll sign'];const g=negU(w,o,ask)-(1-negLenient(w)),rk=negRisk(w,o,ask),odds=negOdds(rk);const last=(w.neg&&w.neg.r||1)>=3;
+ if(g>=0)return rk?['warnt',`They'll sign, but there's ${odds} it insults them`]:['good','They\'ll sign'];
  if(g<-.3)return ['bad','They\'ll walk away'];if(last)return ['bad','Final round — they\'ll walk'];
- return rk?['bad',`They'll counter — or walk out insulted (${odds})`]:['warnt','They\'ll counter']}
+ return rk?['bad',`They'll counter, with ${odds} they walk out insulted`]:['warnt','They\'ll counter']}
 function renderNeg(){const w=S.w[DL.id];const ask=negAsk();const o=dlOffer();const [cls,word]=negWord(w,o,ask);const r=w.neg?w.neg.r:1;
  openModal(`<div class="h mhd">Re-signing ${esc(w.name)}</div><div class="muted">${Math.max(0,w.con)} week${w.con===1?'':'s'} left · morale ${Math.round(w.mor)}${w.trust?` · ${w.trust} broken promise${w.trust>1?'s':''}`:''}${r>1?` · round ${r} of 3`:''}</div>
  <div class="card"><div class="h small">${r>1?'Their counter':'Their ask'}</div><div>💰 ${money(ask.bonus)} to sign · ${moSal(ask.sal)} for ${conTerm(w,'p',w.con,DL.len)} more weeks</div></div>
  ${dlLenHtml(w,o.sal,w.con)}
  <div class="h small mt">Signing bonus</div>${dlChips(NG_BONUS,DL.bi,'bi',ask.bonus,'',negRefused()?null:NG_TOP)}
  <div class="h small mt">Salary</div>${dlChips(NG_SAL,DL.si,'si',ask.sal,'/mo',negRefused()?null:NG_TOP)}${negRefused()?`<div class="muted tiny" style="margin-top:6px">Refusing a demand? Offer more than they asked to make up for it.</div>`:''}
- ${ask.perks.includes('cc')&&!ccRoom(w,'p')?`<div class="muted tiny">🎬 You already have ${CC_MAX} wrestlers with creative control, so you can't agree to that one.</div>`:''}${ask.perks.length?`<div class="h small mt">Their demands</div>${ask.perks.map(k=>`<button class="choice" onclick="dlSet('perk','${k}')" style="${DL.perks.has(k)?'box-shadow:inset 0 0 0 2px var(--gold)':''}"><span class="key"><span>${DL.perks.has(k)?'✓':'✕'}</span></span><div><b>${PERKS[k].n}</b> <span class="tg ${DL.perks.has(k)?'good':'bad'}">${DL.perks.has(k)?'Agreed':'Refused'}</span><div class="muted tiny">${esc(perkDesc(k))}${DL.perks.has(k)?'':` Refusing it adds about ${negPct(negBuyout(w,k))} of their ask to what they'll take.`}</div></div></button>`).join('')}`:''}
+ ${ask.perks.includes('cc')&&!ccRoom(w,'p')?`<div class="muted tiny">🎬 You already have ${CC_MAX} wrestlers with creative control, so you can't agree to that one.</div>`:''}${ask.perks.length?`<div class="h small mt">Their demands</div>${ask.perks.map(k=>`<button class="choice" onclick="dlSet('perk','${k}')" style="${DL.perks.has(k)?'box-shadow:inset 0 0 0 2px var(--gold)':''}"><span class="key"><span>${DL.perks.has(k)?'✓':'✕'}</span></span><div><b>${PERKS[k].n}</b> <span class="tg ${DL.perks.has(k)?'good':'bad'}">${DL.perks.has(k)?'Agreed':'Refused'}</span><div class="muted tiny">${esc(perkDesc(k))}${DL.perks.has(k)?'':` Refusing it means they'll want ${negSize(negBuyout(w,k))}more money.`}</div></div></button>`).join('')}`:''}
  <div class="card"><div class="row sb"><span>Read of the room</span><b class="${cls==='bad'?'bad':cls==='warnt'?'gold':'good'}">${word}</b></div>${negWhyHtml(w,ask.perks.filter(k=>!o.perks.includes(k)))}</div>${typeof roomCard==='function'?roomCard(o.sal-sal(w),o.bonus,{now:sal(w)}):''}
  <button class="btn" ${S.money.p<o.bonus?'disabled':''} onclick="negSend()">${o.bonus===ask.bonus&&o.sal===ask.sal&&o.perks.length===ask.perks.length?'Agree to everything':'Send this offer'} · ${money(o.bonus)}</button><button class="btn ghost" onclick="DL=null;closeModal()">Not now</button>`)}
 function negSend(){if(!DL||mpLocked())return;const w=S.w[DL.id];const ask=negAsk();const o=dlOffer();if(S.money.p<o.bonus)return toast('Not enough money.');
