@@ -41,7 +41,5 @@ module.exports = async (h) => {
 
   // ---- 4. the audit, and a week of season 2 ----
   process.env.WEEKS = process.env.WEEKS_AFTER || '1';
-  /* a phone holds its own edits for MP_OWN_WAIT (5s) before they go out: SETTLE gives the audit's first look time to see them */
-  const set = +(process.env.SETTLE || 9000);
-  await require('./audit.cjs')(set ? { ...h, sleep: ms => h.sleep(ms === 4000 ? set : ms) } : h);
+  await require('./audit.cjs')(h);
 };

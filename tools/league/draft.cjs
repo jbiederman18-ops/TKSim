@@ -23,13 +23,14 @@ module.exports = async ({ P, st, log, sleep, pages, stats }) => {
       } else if (s.modal && s.oc) { const ok = await pg.evaluate(() => /pDraft\(/.test(document.getElementById('modal').innerHTML)); stats.ocSheet = stats.ocSheet || { ok: 0, stale: 0 }; stats.ocSheet[ok ? 'ok' : 'stale']++; await pg.evaluate(() => closeModal())
       } else if (s.modal) { await pg.evaluate(() => { const b = document.querySelector('#modal .mp-ok') ? null : document.querySelector('#modal button.btn'); closeModal() }) }
       await sleep(300 + Math.random() * 700) } })());
-  const timeout = sleep(+(process.env.DRAFT_MS || 240000)).then(() => 'timeout');
+  const timeout = sleep(+(process.env.DRAFT_MS || 90000)).then(() => 'timeout');
   const r = await Promise.race([Promise.all(humans), timeout]); stop = true; await watch;
-  if (r === 'timeout') log('DRAFT TIMED OUT');
+  if (r === 'timeout') log('stopped at the time cap (DRAFT_MS): the picks so far are the sample'); if (picks.length < 8) log('!!', 'only', picks.length, 'picks were made: the draft is stuck');
   const lag = k => picks.map((p, i) => seenAt[k][i + 1] ? seenAt[k][i + 1] - p.at : null).filter(x => x != null);
   const stat = l => { const s = l.slice().sort((a, b) => a - b); return l.length ? `n${l.length} med ${s[s.length >> 1]} p90 ${s[Math.floor(s.length * .9)]} max ${s[s.length - 1]}` : '-' };
   log('picks made', picks.length, 'in', Math.round((Date.now() - t0) / 1000) + 's');
   for (const k of names) log('pick shows on', k, stat(lag(k)));
+  for (const k of names) { const n = lag(k).length; if (n < picks.length * .9) log('!!', k, 'saw only', n, 'of', picks.length, 'picks come in') }
   log('on the clock with a profile open: Draft button showing', JSON.stringify(stats.ocSheet));
   for (const k of names) log(k, JSON.stringify(await st(P[k])), 'renders', await P[k].evaluate(() => window.__R), 'clock toasts', await P[k].evaluate(() => window.__T.filter(t => /clock|taken/.test(t)).length));
 };

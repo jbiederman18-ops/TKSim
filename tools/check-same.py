@@ -12,7 +12,8 @@ Gameplay or balance changes will (correctly) show DIFFERENT — use tools/balanc
 purpose, e.g. --strip "(s.last&&s.last.blocks||[]).forEach(b=>delete b.flow)" (v510, Show flow's leftover).
 Needs: pip install playwright (set CHROME_PATH if Playwright's own Chromium isn't installed).
 """
-import argparse, asyncio, hashlib, os, shutil, socket, subprocess, sys, tempfile
+import argparse, asyncio, hashlib, os, shutil, socket, subprocess, sys
+from oldbuild import checkout
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 RUNS = [(7, 'normal', False), (99, 'hard', False), (12345, 'easy', False), (4242, 'normal', False), (31, 'normal', True)]
@@ -50,8 +51,7 @@ async def main():
     ap = argparse.ArgumentParser(); ap.add_argument('commit'); ap.add_argument('--weeks', type=int, default=50); ap.add_argument('--strip', default='')
     a = ap.parse_args()
     from playwright.async_api import async_playwright
-    old = tempfile.mkdtemp(prefix='tksim-old-')
-    subprocess.run(f'git -C "{ROOT}" archive {a.commit} | tar -x -C "{old}"', shell=True, check=True)
+    old = checkout(a.commit)
     sim = open(os.path.join(ROOT, 'tools', 'balance-sim.js'), encoding='utf8').read()
     ports = {'old': free_port(), 'new': free_port()}
     srv = [subprocess.Popen([sys.executable, '-m', 'http.server', str(ports[k]), '-d', d, '--bind', '127.0.0.1'],

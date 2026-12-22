@@ -22,6 +22,8 @@ module.exports = async ({ P, st, log, sleep, pages, stats }) => {
     await sleep(1200);
     log('A probe', JSON.stringify(await probe()));
   }
+  /* while the others booked, A's open sheet must not have been redrawn, moved or covered */
+  const q = await probe(); if (!q.dock) log('!!', "A's pick sheet closed by itself"); if (q.renders) log('!!', 'A was redrawn', q.renders, 'times while the others booked'); if (q.y !== q.y0) log('!!', "A's page scrolled by itself", q.y0, '→', q.y); if (q.modals && q.modals.length) log('!!', 'something opened over A:', q.modals.join(' | '));
   // B locks in, C locks in
   for (const pg of [B, C]) { await settle(pg); await pg.evaluate(() => goLive()); await sleep(1000); await settle(pg) }
   await sleep(2000);

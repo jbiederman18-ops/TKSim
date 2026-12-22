@@ -6,20 +6,25 @@
 Runs the older commit and this checkout side by side in two browsers on a virtual clock (seeded Math.random, Date,
 timers and crypto), starts a game, then does the same seeded random walk of clicks in both (plus a walk that starts
 from a live show). After every click it compares the page HTML and the computed style of every element (with
-::before/::after), at phone (390px) and desktop (1400px) widths. Use it with tools/check-same.py for refactors and CSS
+::before/::after), at phone (390px) and desktop (1400px) widths. A walk stops at its first difference (later ones only
+repeat it). It also fails if the live walk doesn't get a show on the air, or this checkout logs an error the older one doesn't. Use it with tools/check-same.py for refactors and CSS
 cleanup. Known noise it ignores: the tutorial spotlight (#tut) position. A sub-pixel difference on SVG text can be
 font-loading timing — rerun that walk old-vs-old (ONLY=<walk> VW=<width>) to check.
 Needs: pip install playwright (set CHROME_PATH if Playwright's own Chromium isn't installed). Takes ~5 minutes per walk.
 """
-import asyncio, subprocess, sys, json, os, random, re, tempfile, shutil, argparse
+import asyncio, subprocess, sys, json, os, random, re, shutil, argparse
+from oldbuild import checkout
 from playwright.async_api import async_playwright
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 _ap = argparse.ArgumentParser(); _ap.add_argument('commit'); _ap.add_argument('--walks', type=int, default=2); _ap.add_argument('--steps', type=int, default=50)
 _A = _ap.parse_args()
-OLD = tempfile.mkdtemp(prefix='tksim-old-'); subprocess.run(f'git -C "{ROOT}" archive {_A.commit} | tar -x -C "{OLD}"', shell=True, check=True)
+OLD = checkout(_A.commit)
+# the version label is on every screen, and its width moves the header: give the older copy this checkout's version
+_ver = re.search(r"const APP_VERSION='v\d+'", open(os.path.join(ROOT, 'index.html'), encoding='utf8').read()).group(0)
+_p = os.path.join(OLD, 'index.html'); _h = open(_p, encoding='utf8').read(); open(_p, 'w', encoding='utf8').write(re.sub(r"const APP_VERSION='v\d+'", _ver, _h))
 NEW, WALKS, STEPS = ROOT, _A.walks, _A.steps
-LIVE = "let g=0;while(S.phase==='draft'&&g++<2000){const b=onClock();const c=draftChoice(b);if(!c){finishDraft();break}draftPick(c.id,b)};;closeModal();go('book');suggestFill();;goLive()"
+LIVE = "let g=0;while(S.phase==='draft'&&g++<2000){const b=onClock();const c=draftChoice(b);if(!c){finishDraft();break}draftPick(c.id,b)};;closeModal();try{mandAccept()}catch(e){};S.crisis=S.pitch=null;closeModal();go('book');suggestFill();;goLive()"  # week 1's network mandate waits at the office door: answered, or Go live only opens the office
 
 SEED = """(()=>{let s=%d;Math.random=()=>{s=(s*1103515245+12345)%%2147483648;return s/2147483648};
 const T0=Date.UTC(2026,10,26,12);let now=T0;const OD=Date;
@@ -35,12 +40,13 @@ window.__adv=ms=>{const end=now+ms;let g=0;while(g++<50000){let k=-1;for(let j=0
   if(k<0||q[k].t>end)break;const x=q[k];now=x.t;if(x.rep)x.t+=x.rep;else q.splice(k,1);
   try{typeof x.f==='function'?x.f(...x.a):(0,eval)(x.f)}catch(e){console.error(e)}}now=end;return g};
 let cr=99991;const c8=()=>{cr=(cr*1103515245+12345)%%2147483648;return cr&255};crypto.getRandomValues=a=>{const u=new Uint8Array(a.buffer,a.byteOffset,a.byteLength);for(let i=0;i<u.length;i++)u[i]=c8();return a};crypto.randomUUID=()=>'00000000-0000-4000-8000-'+String(c8()*1e9+c8()).padStart(12,'0').slice(-12);
+window.__reseed=n=>{s=n;cr=n+99991};
 try{localStorage.clear()}catch(e){}})();"""
 
 CAP = r"""(detail)=>{
  document.getAnimations().forEach(a=>{try{a.finish()}catch(e){try{a.pause();a.currentTime=0}catch(e2){}}});
  const H=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)};
- const norm=s=>s.replace(/v5\d\d\b/g,'vX').replace(/aegm-v\d+/g,'aegm-vX').replace(/127\.0\.0\.1:\d+/g,'HOST').replace(/card flowc venpull/g,'card venpull');
+ const norm=s=>s.replace(/\bv\d{3,4}\b/g,'vX').replace(/aegm-v\d+/g,'aegm-vX').replace(/blob:[^"')\s]+/g,'blob:X').replace(/127\.0\.0\.1:\d+/g,'HOST').replace(/card flowc venpull/g,'card venpull');
  const ser=cs=>{const a=[];for(let j=0;j<cs.length;j++){const p=cs[j];a.push(p+':'+cs.getPropertyValue(p))}return a.sort().join(';')};
  const els=[...document.querySelectorAll('body *')].filter(e=>!e.closest('#tut'));
  const st=[];const det={};
@@ -58,6 +64,10 @@ LIST = r"""()=>{const bad=/export|import|sign in|sign out|stop syncing|back up|b
 async def serve(port, d):
     return subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '-d', d, '--bind', '127.0.0.1'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
+async def reseed(pages, n):
+    # loading (photos, storage, the service worker) uses up random numbers at its own pace: start every action from the same dice
+    for p in pages: await p.evaluate(f'__reseed({n})')
+
 async def adv(pg, ms):
     for _ in range(3):
         await pg.evaluate(f"__adv({ms//3})"); await pg.wait_for_timeout(30)
@@ -74,7 +84,12 @@ async def page(b, port, seed, vw):
     return ctx, pg, errs
 
 async def compare(po, pn, label, report):
-    a = await po.evaluate(f"({CAP})(null)"); b = await pn.evaluate(f"({CAP})(null)")
+    # some touches (keyboard hints, photos) land a moment after a screen is drawn: a mismatch only counts if it's still there once both have settled
+    for t in range(4):
+        a = await po.evaluate(f"({CAP})(null)"); b = await pn.evaluate(f"({CAP})(null)")
+        if a['html'] == b['html'] and a['st'] == b['st']: break
+        if t < 3:
+            await reseed((po, pn), 4000 + t); await asyncio.gather(adv(po, 900), adv(pn, 900)); await pn.wait_for_timeout(300)
     bad = []
     if a['n'] != b['n']: bad.append(f"element count {a['n']} vs {b['n']}")
     if a['html'] != b['html']:
@@ -92,27 +107,32 @@ async def compare(po, pn, label, report):
         bad.append(f"{len(diff)} elements with style differences")
     report['states'] += 1
     if bad:
-        report['diffs'].append((label, bad)); print('  DIFF', label, bad[:4], flush=True)
+        report['diffs'].append((label, bad)); print('  DIFF', label, *[x[:420] for x in bad[:2]], sep='\n    ', flush=True)
     return not bad
 
 async def walk(b, ports, seed, vw, steps, report, prefix=''):
     co, po, eo = await page(b, ports[0], seed, vw); cn, pn, en = await page(b, ports[1], seed, vw)
     rng = random.Random(seed * 7 + vw['width'])
     try:
-        await compare(po, pn, f'{seed}/{vw["width"]} boot', report)
+        if not await compare(po, pn, f'{seed}/{vw["width"]} boot', report): return
+        n = seed
         for js in ["startGame()", "closeModal()", "simDraft()", "closeModal&&closeModal()"]:
+            n += 1; await reseed((po, pn), n)
             for p in (po, pn):
                 try: await p.evaluate(f"(()=>{{try{{if(typeof TUT!=='undefined'&&TUT&&typeof tutEnd==='function')tutEnd()}}catch(e){{}};{js}}})()")
                 except Exception: pass
             for p in (po, pn): await adv(p, 1500)
-            await compare(po, pn, f'{seed}/{vw["width"]} {js}', report)
+            if not await compare(po, pn, f'{seed}/{vw["width"]} {js}', report): return
         if prefix:
             for js in prefix.split(';;'):
+                n += 1; await reseed((po, pn), n)
                 for p in (po, pn):
                     try: await p.evaluate(f"(()=>{{{js}}})()")
                     except Exception as ex: print('  prefix err', str(ex)[:120], flush=True)
                 for p in (po, pn): await adv(p, 2500)
-                await compare(po, pn, f'{seed}/{vw["width"]} prefix {js}', report)
+                if not await compare(po, pn, f'{seed}/{vw["width"]} prefix {js[:40]}', report): return
+            if not await pn.evaluate("typeof SRV!=='undefined'&&!!SRV"):
+                report['diffs'].append((f'{seed}/{vw["width"]}', ['no show aired'])); print('  the live walk never got a show on the air: fix LIVE at the top of this script', flush=True); return
         clicked = []
         for k in range(steps):
             la = await po.evaluate(f"({LIST})()"); lb = await pn.evaluate(f"({LIST})()")
@@ -120,7 +140,7 @@ async def walk(b, ports, seed, vw, steps, report, prefix=''):
                 report['diffs'].append((f'{seed}/{vw["width"]} step {k}', ['clickable lists differ'])); print('  DIFF clickables', seed, k, flush=True); break
             if not la:
                 print('  no clickables at step',k,flush=True); break
-            i = rng.randrange(len(la))
+            i = rng.randrange(len(la)); n += 1; await reseed((po, pn), n)
             for p in (po, pn):
                 try: await p.evaluate(f"(()=>{{const e=window.__L[{i}];if(e)e.click()}})()")
                 except Exception as ex: pass
@@ -150,8 +170,11 @@ async def main():
     finally:
         [s.kill() for s in srv]
     print('STATES', report['states'], 'DIFFS', len(report['diffs']))
-    print('errors old', len(report['errs_old']), report['errs_old'][:4]); print('errors new', len(report['errs_new']), report['errs_new'][:4])
+    print('errors old', len(report['errs_old']), 'new', len(report['errs_new']))
     shutil.rmtree(OLD, ignore_errors=True)
-    print('Same screens ✓' if not report['diffs'] else 'The screens differ ✗'); sys.exit(1 if report['diffs'] else 0)
+    new_errs = sorted({re.sub(r'127\.0\.0\.1:\d+', 'HOST', e) for e in report['errs_new']} - {re.sub(r'127\.0\.0\.1:\d+', 'HOST', e) for e in report['errs_old']})
+    if new_errs: print('errors only this checkout logs:', new_errs[:4])
+    ok = not report['diffs'] and not new_errs
+    print('Same screens ✓' if ok else 'The screens differ ✗'); sys.exit(0 if ok else 1)
 
 asyncio.run(main())

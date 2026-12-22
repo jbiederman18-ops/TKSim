@@ -10,7 +10,8 @@ rest of the show is the usual attentive bot's. For each trait it prints, by the 
 tier up): how many finished, the weeks it took (median and 9 in 10), the match stars the show gave up for it and the
 stipulation money. "left" is a wrestler who was released, traded or signed elsewhere first.
 
-It fails on: a trait finished by under 85% (Storyteller 50%) of the wrestlers who stayed (32 weeks), a script error, or tiers out of order
+It fails on: a trait whose finish rate is clearly under 85% (Storyteller 50%) of the wrestlers who stayed (32 weeks) — a rate the
+sample could show by bad luck less than once in 100 runs; a smaller dip is only noted (--only <trait> gives it more games) — a script error, or tiers out of order
 (the median bronze, silver and gold goal have to take longer in that order). The bot is a careful booker, not a perfect
 one: it never plays a blood feud's own ending (Storyteller), so a straggler there isn't an impossible goal.
 
@@ -18,7 +19,7 @@ Storyteller asks for two finished stories, and the bot never runs an arc for it,
 
 Current baseline (v933, goals started from zero, no head start): bronze about 5 weeks, silver 7, gold 12.
 """
-import argparse, asyncio, collections, json, os, random, socket, statistics as st, subprocess, sys, time
+import argparse, asyncio, collections, json, math, os, random, socket, statistics as st, subprocess, sys, time
 from playwright.async_api import async_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ALL = 'mouth crowd tag dare show hilite ringg under bigm story work heatm monster subs suplex hard bleed dirty power iron'.split()
@@ -31,6 +32,10 @@ def script(i):
     q = [(t, b) for t in T for b in ('top', 'mid')]; random.Random(i).shuffle(q)
     return ("async()=>{CH.par=3;CH.q=%s;const r=await SIM({diff:'normal',weeks:62,spend:true,checklist:true,beforeAir:CH.before});"
             "return {d:CH.done,e:(CH.err||[]).concat(r.errs.slice(0,3)),all:Object.keys(TRG)}}" % json.dumps(q))
+
+def luck(got, n, rate):
+    """the chance of got or fewer finishing out of n when the real rate is `rate`"""
+    return sum(math.comb(n, i) * rate ** i * (1 - rate) ** (n - i) for i in range(got + 1))
 
 async def run():
     s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
@@ -65,6 +70,9 @@ for k, n in ((1, 'BRONZE'), (2, 'SILVER'), (3, 'GOLD')):
 for t in T:
     l = [d for d in D if d['t'] == t and d['end'] != 'left']; g = sum(d['end'] == 'got' for d in l)
     if not l: bad.append(f'{t} was never tried')
-    elif len(l) >= 6 and g / len(l) < (.5 if t == 'story' else .85): bad.append(f'{t}: only {g} of {len(l)} finished')
+    else:
+        need = .5 if t == 'story' else .85
+        if luck(g, len(l), need) < .01: bad.append(f'{t}: only {g} of {len(l)} finished')
+        elif g / len(l) < need: print(f'  note: {t} finished {g} of {len(l)}, under {need:.0%} but within luck for that many (--only {t} to look closer)')
 if not A.only and not (med.get(1, 0) < med.get(2, 0) < med.get(3, 0)): bad.append(f'tiers out of order: {med}')
 print('\n' + ('\n'.join('!! ' + b for b in bad) if bad else 'Trait goals check passed ✓')); sys.exit(bool(bad))

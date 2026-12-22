@@ -10,6 +10,8 @@
 //   GMS=4 DESK=1 DRAFT=manual SCEN=./draft.cjs  — a 4-GM league on desktops: the draft at human pace
 //   SCEN=./faoffer.cjs — league free agents: counter or let them have it (faanswer.js): passes sign on the spot, a counter waits for airing, 12 hours unanswered counts as a pass
 //   SCEN=./traitgoals.cjs — trait goals: set on every phone at once, a week airs, every phone agrees on the progress
+// The last line is the verdict for everything the run checked (LEAGUE SIM PASSED ✓ / FAILED ✗), and a failure exits 1.
+// SKIP=1 skips each reveal once it's seen moving on its own (on by default in every scenario but league.cjs, which tests the reveal; SKIP=0 plays them out).
 // Env: LAT/JIT network latency + jitter per hop in ms (default 150/250), WEEKS, V=1 prints warnings.
 //      TUTON=1 first-time GMs (the opening and the Coach's tours play), ALERTS=1 the browser offers turn alerts (the prompt after joining),
 //      AS=1 an All Stars league
@@ -20,12 +22,23 @@ const fs = require('fs'), path = require('path'), http = require('http');
 const ROOT = process.env.ROOT || path.resolve(__dirname, '../..');
 const FAKE = fs.readFileSync(path.join(__dirname, 'fakeonline.js'), 'utf8');
 const LAT = +(process.env.LAT || 150), JIT = +(process.env.JIT || 250);
+// only the default scenario tests the reveal itself; the others that play a week with league.cjs don't sit through it
+if (process.env.SKIP == null) process.env.SKIP = /league\.cjs$/.test(process.env.SCEN || 'league.cjs') ? '0' : '1';
 const WEEKS = +(process.env.WEEKS || 3);
 const GMS = +(process.env.GMS || 3), DESK = !!process.env.DESK;
 const GM_NAMES = ['Ann', 'Bob', 'Cat', 'Dee'];
-const log = (...a) => console.log(((Date.now() - T0) / 1000).toFixed(1).padStart(6) + 's', ...a);
+// every problem is logged with '!!' first (or thrown); the last line of the run and the exit code count them all, whatever scenario they came from
+let FAILS = 0;
+const log = (...a) => { if (String(a[0]).startsWith('!!')) FAILS++; console.log(((Date.now() - T0) / 1000).toFixed(1).padStart(6) + 's', ...a) };
 const T0 = Date.now();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+/* wait until every phone's edits have reached the league and every phone holds the league's version (a phone keeps its own edits for
+   MP_OWN_WAIT before sending them). Gives up after `max` ms and lets the caller's checks say what's wrong. */
+async function quiet(max = 30000) { const t = Date.now(); let ok = 0;
+  while (Date.now() - t < max) { const r = await Promise.all(Object.values(pages).map(p => p.pg.evaluate(async () => { const r = JSON.parse(await window.__fb(JSON.stringify(['get', 'games/' + LMP.code])));
+      return !mpT && !MP_PENDING && !mpHasUnsent() && ((S.online && S.online.rev) || 0) === (r.data.rev || 0) }).catch(() => false)));
+    ok = r.every(Boolean) ? ok + 1 : 0; if (ok >= 2) return true; await sleep(300) }
+  log('(phones still had something to send or load after', max / 1000 + 's)'); return false }
 
 // ---------- static server ----------
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webmanifest': 'application/json', '.mp3': 'audio/mpeg' };
@@ -73,7 +86,7 @@ async function mkPage(b, who, uid, vp) {
   await ctx.addInitScript(([uid, tut, EVT, AL]) => { window.__UID = uid; window.__EVENTS = EVT; window.__ALERTS = AL; try { if (!localStorage.getItem('tksim_tut')) localStorage.setItem('tksim_tut', tut) } catch (e) { }
     window.__hc = () => { if (!(typeof XR_INTRO !== 'undefined' && XR_INTRO)) closeModal() }; window.__EV = []; window.__ev = s => { window.__EV.push([Date.now(), s]); if (window.__EV.length > 400) window.__EV.shift() }; }, [uid, TUT, !!process.env.EVENTS, !!process.env.ALERTS]);
   const pg = await ctx.newPage(); const errs = [];
-  pg.on('pageerror', e => { errs.push(String(e).slice(0, 300)); log(who, 'PAGEERROR', String(e).slice(0, 300)) });
+  pg.on('pageerror', e => { errs.push(String(e).slice(0, 300)); log('!!', who, 'PAGEERROR', String(e).slice(0, 300)) });
   pg.on('console', m => { if (m.type() === 'error') { errs.push(m.text().slice(0, 300)); log(who, 'console.error', m.text().slice(0, 200)) } else if (process.env.V && m.type() === 'warning') log(who, 'warn', m.text().slice(0, 200)) });
   pg.on('dialog', d => d.accept());
   pages[who] = { pg, online: true, errs, ctx };
@@ -111,8 +124,9 @@ const st = pg => pg.evaluate(() => S ? { ph: S.phase, wk: S.week, rev: S.online 
   for (let i = 0; i < 40; i++) { await sleep(500); const s = await Promise.all(Object.values(P).map(st)); if (s.every(x => x.ph === 'season')) break }
   }
   for (const k in P) log(k, JSON.stringify(await st(P[k])));
-  require(path.resolve(__dirname, process.env.SCEN || './league.cjs'))({ P, st, log, sleep, pages, stats, WEEKS }).then(async () => {
+  require(path.resolve(__dirname, process.env.SCEN || './league.cjs'))({ P, st, log, sleep, quiet, pages, stats, WEEKS }).then(async () => {
     for (const k in pages) { const p = pages[k]; log(k, 'renders', await p.pg.evaluate(() => window.__R), 'snaps', stats.snaps[k], 'errs', p.errs.length) }
     log('server', JSON.stringify({ writes: stats.writes, commits: stats.commits, stale: stats.stale }));
-    await b.close(); srv.close(); process.exit(0) }).catch(async e => { console.error(e); await b.close(); process.exit(1) });
-})();
+    log(FAILS ? `LEAGUE SIM FAILED ✗ (${FAILS} problem${FAILS > 1 ? 's' : ''}, marked !!)` : 'LEAGUE SIM PASSED ✓');
+    await b.close(); srv.close(); process.exit(FAILS ? 1 : 0) }).catch(async e => { console.error(e); console.log('LEAGUE SIM FAILED ✗ (it crashed)'); await b.close(); process.exit(1) });
+})().catch(e => { console.error(e); console.log('LEAGUE SIM FAILED ✗ (it crashed while setting up)'); process.exit(1) });

@@ -5,8 +5,11 @@ The bot books with the in-game "Suggest the rest" assistant and makes promo/matc
 with the same rules the offline rival uses, so differences between versions show up as drift in the numbers.
 
     pip install playwright && python3 -m playwright install chromium
-    python3 tools/balance-sweep.py                       # this checkout, 10 games x 2 seasons per difficulty (~1 min)
+    python3 tools/balance-sweep.py                       # this checkout, 20 games x 2 seasons per difficulty
+                                                         # (~5 min with --compare; --diff normal ~2 min)
     python3 tools/balance-sweep.py --compare <commit>    # also run an older commit side by side (fetched if needed)
+    python3 tools/balance-sweep.py --compare <commit> --only fans,money    # more rows: any whose name holds one of these words
+    python3 tools/balance-sweep.py --full                # every measure, season by season (~30 KB: rarely worth reading whole)
     python3 tools/balance-sweep.py --engaged             # also a hands-on booker (stips, finishes, run-ins)
     python3 tools/balance-sweep.py --planner             # also a GM who plans every PPV the way the rival does
     python3 tools/balance-sweep.py --lazy                # also a GM who only taps Suggest and ignores the checklist
@@ -15,10 +18,16 @@ with the same rules the offline rival uses, so differences between versions show
 The default bot clears the Needs your attention checklist (promises, clauses, defenses, the weekly goal, the network
 mandate), answers the office line, then taps Suggest the rest — an attentive player who leaves the creative booking to the
 assistant.
+It prints a short table: each measure's average over the seasons played, ± the margin a rerun of the same code could move it (99%).
+With --compare (or --pre and the other variants) the last column is the change, and * marks one that luck
+would almost never make (3.5 standard errors: about 1 table in 50 of identical code shows one). A change without a * may be luck: play more --games before reading anything into it. Win rates are the noisiest row; fans and stars settle
+much sooner.
 --compare runs the same bot on both builds, so it is meaningful from v260 (highlight reels) on.
 
 --diff normal runs one difficulty; a variant's 'pre' script runs before the bot: --pre NAME=JS adds one (handy for testing a constant).
 
+--seasons counts 16-week seasons (two a year). Baselines below that say "--seasons 1" were run when it meant a 41-week block, which
+is two of them: use --seasons 2 to compare.
 v895: a season is 16 weeks (two a year), so --compare against v894 or older sets a 16-week season beside a 40-week one;
 six normal games then: you won every season, ~400-430K fans a season, 4-5 mandates offered, 0 errors.
 
@@ -33,8 +42,13 @@ v932 with --planner (plans its PPVs; closest to a good player), --seasons 1, 20 
   5* PPV main events: default 1-3%, planner 30-64%, the rival 42-86%. 5* across all PPV matches: 3-8%, 19-23%, 12-38%.
 v935 made the climb to 5* steeper (STAR_TOPK .25 -> .18). Normal, old and new side by side, 20 games x 2 seasons with the planner:
   5* PPV main events: planner 55 -> 25%, the rival 82 -> 51%. Seasons won 35/40 -> 36/40.
+v937, the default command (both seasons together, 40 games: two runs of the same code pooled), default bot:
+  Easy:   seasons won 100%, fans gained 419K you / 256K the rival, stars 4.00 / 3.88.
+  Normal: seasons won ~71%, fans gained 390K / 347K, stars 3.95 / 3.90.
+  Hard:   seasons won ~29%, fans gained 392K / 411K, stars 3.96 / 4.00.
 """
-import argparse, asyncio, json, os, socket, statistics as st, subprocess, sys, tempfile, time
+import argparse, asyncio, json, os, shutil, socket, statistics as st, subprocess, sys, time
+from oldbuild import checkout
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SIM = open(os.path.join(ROOT, 'tools', 'balance-sim.js')).read()
@@ -90,12 +104,59 @@ async def run(variants, games, weeks, spend=True, diffs=('easy', 'normal', 'hard
     return results
 
 
+def summary(results, base, only=''):
+    """the short table: one number a game (its seasons averaged), then the mean over games and a 99% margin"""
+    won = lambda s: 1 if (s['end']['fans']['p'] > s['end']['fans']['ai'] if s['end'].get('war') == 'total' else s['end']['fansGained']['p'] > s['end']['fansGained']['ai']) else 0
+    mains = lambda b: lambda s: (lambda l: st.mean([q[0] >= 5 for q in l]) * 100 if l else None)([q for q in s.get('ppv' + b, []) if q[1]])
+    mand = lambda s: sum(v[1] for v in (s.get('mdp') or {}).values())
+    ROWS = [('seasons won %', lambda s: won(s) * 100), ('nights won %', lambda s: 100 * s['wins'] / s['weeks']),
+            ('show stars, you', lambda s: st.mean(s['rp'])), ('show stars, rival', lambda s: st.mean(s['rai'])),
+            ('fans gained K, you', lambda s: s['end']['fansGained']['p'] / 1000), ('fans gained K, rival', lambda s: s['end']['fansGained']['ai'] / 1000),
+            ('money $K, you', lambda s: s['end']['money']['p']), ('money $K, rival', lambda s: s['end']['money']['ai']),
+            ('PPV mains 5★ %, you', mains('p')), ('PPV mains 5★ %, rival', mains('ai')),
+            ('morale', lambda s: s['end']['mor']['p']), ('injured a week', lambda s: s['injP'] / s['weeks']), ('median popularity', lambda s: s['end']['medPop'])]
+    MORE = [('weeks in the red, you', lambda s: s.get('redWk', 0)), ('weeks in the red, rival', lambda s: s.get('redWkAI', 0)), ('payroll $K a week', lambda s: s['end']['payroll']['p']),
+            ('match stars', lambda s: st.mean(s['matchStars']) if s['matchStars'] else None), ('promo stars', lambda s: st.mean(s['promoStars']) if s['promoStars'] else None),
+            ('popularity 85+', lambda s: s['end']['pop85']), ('title changes', lambda s: s['titleChanges']), ('mandates met', mand), ('arcs paid off', lambda s: (s['end'].get('arcs') or {}).get('paid', 0)),
+            ('stipulation money $K a week', lambda s: s.get('stipPc', 0) / s['weeks'])]
+    if only: ROWS = [r for r in ROWS + MORE if any(x.strip().lower() in r[0].lower() for x in only.split(','))]
+    if not ROWS: print('--only matched no row; it can match:', ', '.join(r[0] for r in MORE)); return
+    def stat(key, f):
+        g = [[x for x in (f(s) for s in r['seasons'] if s['weeks'] >= 14) if x is not None] for r in results.get(key, [])]
+        g = [st.mean(x) for x in g if x]
+        return (st.mean(g), (st.variance(g) if len(g) > 1 else 0) / len(g), len(g)) if g else None
+    names = [base] + [n for n in dict.fromkeys(k.split('|')[0] for k in results) if n != base]
+    for diff in dict.fromkeys(d for d in ('easy', 'normal', 'hard') if any(k.endswith('|' + d) for k in results)):
+        n0 = stat(f'{base}|{diff}', ROWS[0][1])
+        print(f"{diff.upper()} ({n0[2] if n0 else 0} games each)".ljust(28) + base.rjust(15) + ''.join(f'{n[:15]:>17}{"change":>10}' for n in names[1:]))
+        for lbl, f in ROWS:
+            a = stat(f'{base}|{diff}', f)
+            if not a: continue
+            d = 0 if abs(a[0]) >= 100 else 1 if abs(a[0]) >= 10 else 2
+            line = f'  {lbl:<26}' + f'{a[0]:.{d}f} ±{2.6 * a[1] ** .5:.{d}f}'.rjust(15)
+            for n in names[1:]:
+                b = stat(f'{n}|{diff}', f)
+                if not b: line += f'{"-":>17}{"":>10}'; continue
+                ch, mg = b[0] - a[0], 3.5 * (a[1] + b[1]) ** .5  # stricter than the ± shown: ~40 rows a table would star one by luck every few runs at 99%
+                line += f'{b[0]:.{d}f} ±{2.6 * b[1] ** .5:.{d}f}'.rjust(17) + (f'{ch:+.{d}f}' + ('*' if abs(ch) > mg and mg else ' ')).rjust(10)
+            print(line)
+        print()
+    short = {k: sum(not [s for s in r['seasons'] if s['weeks'] >= 14] for r in G) for k, G in results.items()}
+    if any(short.values()): print('games that never finished a season (left out):', {k: v for k, v in short.items() if v})
+
+
+def errors(results):
+    bad = [e for G in results.values() for g in G for e in g['errs'] + g['perr']]
+    print('errors:', len(bad)); [print('  ' + e) for e in bad[:10]]
+    return len(bad)
+
+
 def table(results):
     m = lambda x: round(st.mean(x), 2) if x else '-'
     rows = []
     for key in sorted(results):
         G = results[key]; errs = sum(len(g['errs']) + len(g['perr']) for g in G)
-        for sn in (1, 2, 3):
+        for sn in sorted({s['season'] for g in G for s in g['seasons']}):
             S = [s for g in G for s in g['seasons'] if s['season'] == sn and s['weeks'] >= 14]
             if not S: continue
             E = [s['end'] for s in S]
@@ -136,13 +197,13 @@ def table(results):
                     for k, v in (s.get(side) or {}).items():
                         t = T.setdefault(k, [0, 0, 0]); t[0] += v[0]; t[1] += v[1]; t[2] += v[2]
             if T: print(f'mandates {key} {lbl}: ' + ' · '.join(f'{k} {v[1]}/{v[0]}' for k, v in sorted(T.items())))
-    bad = [e for G in results.values() for g in G for e in g['errs'] + g['perr']]
-    print('\nerrors:', len(bad)); [print('  ' + e) for e in bad[:10]]
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--games', type=int, default=10); ap.add_argument('--seasons', type=int, default=2)
+    ap.add_argument('--games', type=int, default=20); ap.add_argument('--seasons', type=int, default=2, help='16-week seasons to play (two a year)')
+    ap.add_argument('--full', action='store_true', help='every measure, season by season, instead of the short table')
+    ap.add_argument('--only', default='', metavar='WORDS', help='just the rows whose name holds one of these comma-separated words, from a longer list')
     ap.add_argument('--compare', help='an older commit/tag to run side by side')
     ap.add_argument('--diff', choices=['easy', 'normal', 'hard'], help='one difficulty only (faster)')
     ap.add_argument('--frugal', action='store_true', help='the bot never buys production')
@@ -176,17 +237,17 @@ def main():
     if a.reckless: variants['reckless'] = {'dir': ROOT, 'opt': {'reckless': True}}
     wt = None
     if a.compare:
-        if subprocess.run(['git', '-C', ROOT, 'cat-file', '-e', a.compare + '^{commit}'], capture_output=True).returncode:
-            # a shallow clone (Claude's sessions start with one) doesn't have older commits: fetch enough history
-            subprocess.run(['git', '-C', ROOT, 'fetch', '-q', '--depth=400', 'origin', 'main'], check=True)
-        wt = tempfile.mkdtemp(prefix='tksim-'); subprocess.run(['git', '-C', ROOT, 'worktree', 'add', '-q', '--detach', wt, a.compare], check=True)
+        wt = checkout(a.compare)
         variants[a.compare] = {'dir': wt}
         if a.reckless: variants['reckless-' + a.compare] = {'dir': wt, 'opt': {'reckless': True}}
     try:
-        t = time.time(); res = asyncio.run(run(variants, a.games, a.seasons * 41, not a.frugal, (a.diff,) if a.diff else ('easy', 'normal', 'hard')))
-        print(f'{sum(len(v) for v in res.values())} games in {round(time.time() - t)}s\n'); table(res)
+        t = time.time(); res = asyncio.run(run(variants, a.games, a.seasons * 17, not a.frugal, (a.diff,) if a.diff else ('easy', 'normal', 'hard')))
+        print(f'{sum(len(v) for v in res.values())} games in {round(time.time() - t)}s\n')
+        table(res) if a.full else summary(res, a.compare or 'current', a.only)
+        bad = errors(res)
     finally:
-        if wt: subprocess.run(['git', '-C', ROOT, 'worktree', 'remove', '--force', wt])
+        if wt: shutil.rmtree(wt, ignore_errors=True)
+    sys.exit(1 if bad else 0)
 
 
 if __name__ == '__main__':

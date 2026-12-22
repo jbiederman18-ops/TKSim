@@ -66,6 +66,7 @@ module.exports = async ({ P, st, log, sleep, stats }) => {
       await L.evaluate(() => { closeModal(); go('home') }); await sleep(800);
       const bar = (await view(L)).bar; log('    their banner:', bar.trim()); if (!/Watch the reveal/.test(bar)) fail('no Watch the reveal banner after closing it early');
       await L.evaluate(() => lgReveal()); await sleep(1500); if (!(await view(L)).on) fail('Watch the reveal did not reopen it') }
+    if (+process.env.SKIP) for (const k of names) await P[k].evaluate(() => srSkip());
     const endAt = {}; for (let i = 0; i < 600 && Object.keys(endAt).length < names.length; i++) { for (const k of names) if (!endAt[k] && (await view(P[k])).btns) endAt[k] = Date.now(); await sleep(250) }
     if (process.env.SHOT && w === 0) await P.A.screenshot({ path: `${process.env.SHOT}/rv-end.png` });
     const ends = Object.values(endAt); log('  reveal finished on', ends.length, 'of', names.length, 'screens', ends.length ? `(within ${Math.max(...ends) - Math.min(...ends)}ms of each other)` : '');

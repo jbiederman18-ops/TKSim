@@ -6,8 +6,9 @@ Each strategy drafts differently and then plays the same attentive bot as balanc
 Suggest the rest, buys production like the rival). With --invest (on by default) every strategy spends spare money
 on free agents once the bank can carry them — the "build down the line" plan.
 
-    python3 tools/draft-sweep.py                     # 16 games per strategy, Normal, 1 season + early-week table
-    python3 tools/draft-sweep.py --diff hard --games 24 --seasons 2
+    python3 tools/draft-sweep.py                     # auto and random, 24 games each, Normal, 3 seasons (the redraft runs before S3)
+    python3 tools/draft-sweep.py --diff hard
+    python3 tools/draft-sweep.py --strats all --seasons 1 --early     # every strategy, with the early-week money table
 
 Strategies: auto (the game's own picker), random (any wrestler that fits each pick: a newcomer's draft), stars (most popular wrestler that fits each pick), cap .85 / .7 / .55
 (the game's picker held to that share of the draft cap, banking the rest: 4 weeks of the unused cap at the draft's end).
@@ -15,7 +16,9 @@ Strategies: auto (the game's own picker), random (any wrestler that fits each pi
 The offseason redraft (redraft.js) runs between seasons for both sides. To measure without it, pass --pre with a file
 holding `window.RD_OFF=1`; `window.RD_ROOM=<$K/wk per swap>` tries another payroll allowance.
 Seasons are 16 weeks, two a year; the redraft runs before S3.
-Baseline (v902, Normal, 24 games, --strats auto,random --seasons 4, seasons won S1/S2/S3; S4 doesn't finish):
+Current baseline (v937, the default command, seasons won S1/S2/S3, each +-.2):
+    auto .92/.71/.46   random .62/.38/.42
+Older baseline (v902, Normal, 24 games, --strats auto,random --seasons 4, seasons won S1/S2/S3; S4 doesn't finish):
     auto .88/.88/.50   random .58/.71/.21   (v900, the redraft on Season 2's fans only: auto .75/.83/.42, random .62/.58/.12)
 Older baseline (v828, 40-week seasons, 32 games, --seasons 3):
     redraft off   auto .97/.69/.41   random .75/.22/.22
@@ -62,7 +65,7 @@ async def run(games, weeks, diff, invest, log, pre=None):
     return res
 
 
-def report(res, log):
+def early_tables(res, log):
     m = lambda x, d=2: round(st.mean(x), d) if x else '-'
     print('DRAFT'); print(f"{'strategy':>9} {'payroll/wk':>10} {'% of cap':>8} {'bank wk0':>8} {'top-6 pop':>9} {'80+ pop':>7}")
     for n, G in res.items():
@@ -83,14 +86,20 @@ def report(res, log):
         print(f"{'':>9} first {log} wks: ★ {m([x['r'] for l in first for x in l if x['r'] is not None])}  nights won {m([x['won'] for l in first for x in l])}  "
               f"ever in red {round(100 * sum(1 for l in first if any(x['m'] < 0 for x in l)) / max(1, len(first)))}%  red 2+ wks {round(100 * sum(1 for l in first if any(x['debt'] >= 2 for x in l)) / max(1, len(first)))}%  "
               f"low bank {m([min(x['m'] for x in l) for l in first], 0)}  fans {m([l[-1]['f'] / 1000 for l in first], 0)}K vs rival {m([l[-1]['fai'] / 1000 for l in first], 0)}K  morale {m([l[-1]['mor'] for l in first], 0)}  signed {m([l[-1]['signed'] for l in first], 1)}  best FA pop {m([x['faTop'] for l in first for x in l], 0)}")
-    print('\nSEASONS')
+    print()
+
+
+def report(res, log, early=False):
+    m = lambda x, d=2: round(st.mean(x), d) if x else '-'
+    if early: early_tables(res, log)
+    print('SEASONS (won ± about 2 standard errors)')
     for n, G in res.items():
         for sn in (1, 2, 3):
             S = [s for g in G for s in g['seasons'] if s['season'] == sn and s['weeks'] >= 15]
             if not S: continue
-            E = [s['end'] for s in S]
+            E = [s['end'] for s in S]; W = [1 if e['fansGained']['p'] > e['fansGained']['ai'] else 0 for e in E]
             print(f"{n:>9} S{sn} n={len(S)}  ★ {m([st.mean(s['rp']) for s in S])} vs {m([st.mean(s['rai']) for s in S])}  nights {m([s['wins'] / s['weeks'] for s in S])}  "
-                  f"seasons won {m([1 if e['fansGained']['p'] > e['fansGained']['ai'] else 0 for e in E])}  fans+ {m([e['fansGained']['p'] / 1000 for e in E], 0)}K vs {m([e['fansGained']['ai'] / 1000 for e in E], 0)}K  "
+                  f"seasons won {m(W)} ±{2 * (max(st.mean(W) * (1 - st.mean(W)), .04) / len(W)) ** .5:.2f}  fans+ {m([e['fansGained']['p'] / 1000 for e in E], 0)}K vs {m([e['fansGained']['ai'] / 1000 for e in E], 0)}K  "
                   f"bank ${m([e['money']['p'] for e in E], 0)}K  payroll {m([e['payroll']['p'] for e in E], 0)}  morale {m([e['mor']['p'] for e in E], 0)}")
     bad = [e for G in res.values() for g in G for e in g['errs'] + g['perr']]
     print('\nerrors:', len(bad)); [print('  ' + e) for e in bad[:8]]
@@ -98,21 +107,22 @@ def report(res, log):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--games', type=int, default=16); ap.add_argument('--seasons', type=int, default=1)
+    ap.add_argument('--games', type=int, default=24); ap.add_argument('--seasons', type=int, default=3)
     ap.add_argument('--diff', choices=['easy', 'normal', 'hard'], default='normal')
     ap.add_argument('--invest', type=float, default=1.0, help='free agents signed while payroll stays under this share of weekly income (0 = never)')
     ap.add_argument('--log', type=int, default=12, help='season-1 weeks in the early-week table')
-    ap.add_argument('--strats', help='comma-separated subset of: ' + ', '.join(STRATS))
+    ap.add_argument('--early', action='store_true', help='also the draft and early-week money tables')
+    ap.add_argument('--strats', default='auto,random', help='all, or a comma-separated subset of: ' + ', '.join(STRATS))
     ap.add_argument('--dump', help='write the raw results to this JSON file')
     ap.add_argument('--pre', help='a JS file run before the bot (for testing a constant)')
     a = ap.parse_args()
     pre = open(a.pre).read() if a.pre else None
-    if a.strats:
+    if a.strats != 'all':
         keep = [x.strip() for x in a.strats.split(',')]
         for k in list(STRATS):
             if k not in keep: del STRATS[k]
     t = time.time(); res = asyncio.run(run(a.games, a.seasons * 17, a.diff, a.invest, a.log, pre))
-    print(f'{sum(len(v) for v in res.values())} games in {round(time.time() - t)}s ({a.diff})\n'); report(res, a.log)
+    print(f'{sum(len(v) for v in res.values())} games in {round(time.time() - t)}s ({a.diff})\n'); report(res, a.log, a.early)
     if a.dump: json.dump(res, open(a.dump, 'w'))
 
 

@@ -53,7 +53,7 @@ try:
     res = asyncio.run(main())
 finally:
     srv.kill()
-json.dump(res, open(os.path.join(tmp, 'out.json'), 'w'), indent=1); print('full results:', os.path.join(tmp, 'out.json'))
+shutil.rmtree(tmp, ignore_errors=True)
 print('cases', [r.get('cases') for r in res], 'errs', [r.get('err') for r in res if r.get('err')], 'perr', sum(len(r['perr']) for r in res))
 C = collections.Counter(); ex = {}
 for r in res:
@@ -70,4 +70,6 @@ import re
 src2 = open(os.path.join(repo, 'arcs.js')).read()
 allk = re.findall(r"^ ([a-z0-9]+):\{lane:'", src2, re.M)
 print('never tested:', [k for k in allk if k not in T])
-print('tested counts:', dict(sorted(T.items(), key=lambda x: x[1])))
+bad = sum(n for key, n in C.items()); errs = [r['err'] for r in res if r.get('err')] + [e for r in res for e in r['perr']]
+ok = not bad and not errs and T
+print('Arc check passed ✓ (arcs never tested here are covered by the other run: AGED=1 / fresh)' if ok else f'Arc check FAILED ✗: {bad} problem lines, {len(errs)} errors'); sys.exit(0 if ok else 1)

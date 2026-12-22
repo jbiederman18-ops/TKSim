@@ -14,5 +14,7 @@ module.exports = async ({ P, st, log, sleep, pages, stats }) => {
   await A.waitForFunction(() => typeof render === 'function' && window.TKO && TKO.ready && S); await sleep(6000);
   const srv = await B.evaluate(() => TKO.fetch(LMP.code)).then(d => JSON.parse(d.state));
   const seatA = 's0';
-  log('server has A card', JSON.stringify((srv.card[seatA] || []).map(s => s.d && s.d.sides)) === card.card, 'B card kept', !!(srv.card.s1 || []).some(s => s.d));
+  const gotA = JSON.stringify((srv.card[seatA] || []).map(s => s.d && s.d.sides)) === card.card, keptB = !!(srv.card.s1 || []).some(s => s.d);
+  log('server has A card', gotA, 'B card kept', keptB);
+  if (!card.pending) log('!!', "A's edit was not waiting when it reloaded: nothing was tested"); if (!gotA) log('!!', "A's edit was lost in the reload"); if (!keptB) log('!!', "B's card was lost");
 };

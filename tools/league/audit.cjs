@@ -13,7 +13,7 @@ module.exports = async (h) => {
   const seed = async () => { for (const k of names) await P[k].evaluate(() => { try { S.opps = Array.isArray(S.opps) ? S.opps : []; if (!S.opps.some(o => o.audit)) S.opps.push({ audit: 1, k: 'x', due: 999, ci: 0 });
     S.arcEv = Array.isArray(S.arcEv) ? S.arcEv : []; if (!S.arcEv.some(e => e.audit)) S.arcEv.push({ audit: 1, w: AW(), t: 'audit' }); save() } catch (e) { } }) };
   const audit = async (when) => {
-    await sleep(4000); /* let the saves settle */
+    await h.quiet(); /* let the saves settle */
     const R = {};
     for (const k of names) R[k] = await P[k].evaluate(async () => {
       const out = { me: LMP.me, gm: S.gm, rt: [], srvKeys: [], own: [], priv: [] };

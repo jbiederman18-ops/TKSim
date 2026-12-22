@@ -9,12 +9,13 @@ bot from tools/balance-sim.js (checklist, Suggest the rest, and the mandate step
 reports, per mandate, how often it was delivered, missed, or called off by the network (MANDS[k].off: a roster mandate
 injuries put out of reach).
 
-    python3 tools/check-mandates.py                     # Normal, 4 games x 6 points in season 1 and 2 (~5 min)
+    python3 tools/check-mandates.py                     # Normal, 4 games x 6 points in each of two years (~1.5 min)
     python3 tools/check-mandates.py --games 8 --diff hard --only me4,show4,win2
     python3 tools/check-mandates.py --idle              # also a bot that never chases mandates: what you'd get for free
 
 Flags:
   NEVER       offered and never delivered — the gate lets through mandates that can't be done
+              (this fails the check)
   UNCERTAIN   delivered under 80% of the time by a bot that chases it — it leans on luck or skill, not on a booking choice
 A miss names what the mandate's live line said on the last night it counted (mandLive), so you can see whether the bot or the
 mandate is at fault. The bot is a fair player, not a perfect one: read UNCERTAIN as "look at this", not as proof.
@@ -24,8 +25,9 @@ import argparse, asyncio, json, os, socket, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SIM = open(os.path.join(ROOT, 'tools', 'balance-sim.js'), encoding='utf8').read()
-# weeks into a season at which to hand mandates out (season 1, then the same in season 2 after the offseason)
-POINTS = [2, 8, 15, 22, 29, 35]
+# weeks into a year at which to hand mandates out, in year 1 and again in year 2 after the offseason. Every one has to come before
+# the year's last PPV (SEASON weeks, yearcal.js); the check fails if the game never gets to one of them.
+POINTS = [2, 7, 12, 18, 23, 28]
 
 JS = r'''
 async ([diff, points, only, idle]) => {
@@ -36,11 +38,12 @@ async ([diff, points, only, idle]) => {
   let snap = JSON.stringify(S), at = 0;
   const season = () => S.season || 1;
   for (const [sn, wk] of points) {
+    if (wk > SEASON) { out.errs.push(`point week ${wk} is past the year's ${SEASON} weeks: fix POINTS`); continue }
     // play on to that point (into season 2 through the offseason redraft when asked)
     let g = 0; S = JSON.parse(snap);
     while ((season() < sn || S.week < wk) && g++ < 120) { const r = await SIM({ ...base, from: JSON.stringify(S), weeks: 1 }); out.errs.push(...r.errs) }
     snap = JSON.stringify(S);
-    if (S.phase !== 'season') continue;
+    if (season() !== sn || S.week !== wk || S.phase !== 'season') { out.errs.push(`meant to test year ${sn} week ${wk}, got year ${season()} week ${S.week} (${S.phase})`); continue }
     const np = nextPPVAfter(S.week - 1); if (!np) continue;
     for (const k of live) {
       for (const chase of idle ? [true, false] : [true]) {
@@ -121,7 +124,7 @@ def main():
     t = time.time(); res = asyncio.run(run(a))
     cases = [c for r in res for c in r['cases']]; errs = [e for r in res for e in r['errs']]
     print(f'{a.games} games, {len(cases)} mandate cases in {round(time.time() - t)}s ({a.diff})\n')
-    keys = sorted({c['k'] for c in cases}); flagged = 0
+    every = {c['k'] for c in cases}; keys = sorted({c['k'] for c in cases if c['gate']}); flagged = 0; never = []
     for chase in ([True, False] if a.idle else [True]):
         if a.idle: print('chasing it' if chase else 'not chasing it (idle bot)')
         for k in keys:
@@ -132,15 +135,17 @@ def main():
             if chase and G and n['ok'] == 0 and done: flag = '⚑ NEVER'
             elif chase and done >= 3 and n['ok'] / done < .8: flag = '⚑ UNCERTAIN'
             flagged += bool(flag)
+            if 'NEVER' in flag: never.append(k)
             rate = f"{round(100 * n['ok'] / done)}%" if done else '—'
             print(f"  {k:<9} offered {len(G):>3}/{len(C):<3}  delivered {n['ok']:>3}  missed {n['miss']:>3}  called off {n['off']:>2}  {rate:>5}  {flag}")
             if chase and (flag or a.misses):
                 for c in [c for c in G if c.get('res') == 'miss'][:3]:
-                    print(f"      missed: season {c['sn']} week {c['wk']}" + (f" — last live line, {c['said']}" if c['said'] else ''))
+                    print(f"      missed: year {c['sn']} week {c['wk']}" + (f" — last live line, {c['said']}" if c['said'] else ''))
         print()
     print('errors:', len(errs)); [print('  ' + e) for e in errs[:10]]
-    print(f"{len(keys)} mandates, {flagged} flagged.")
-    sys.exit(1 if errs else 0)
+    if every - set(keys): print('never offered, so not tested:', ', '.join(sorted(every - set(keys))))
+    print(f"{len(keys)} mandates, {flagged} flagged." + (f" ✗ can't be delivered: {', '.join(never)}" if never else ''))
+    sys.exit(1 if errs or never else 0)
 
 
 if __name__ == '__main__':
