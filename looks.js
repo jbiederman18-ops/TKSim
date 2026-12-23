@@ -379,6 +379,12 @@ const HAND={
  pray:[2,[3],[7, 15],['h......','hs.....','hs.....','hsd....','hsd....','ddd....','hss....','hssd...','hssd...','hssd...','hddd...','hsssd..','kkssd..','hhkssd.','hsksssd','hsksssd','hssksdd','dsskssd','hssssdd','hsssdd.','ssssdd.','sssdd..']],
  hip:[10,[4],[6],['........hhs','.....hhhsss','..hhhssssss','hhsssssssss','sskkkkkssss','hhhssssssss','sskkkkksssd','hhhsssssssd','.skkkkkssdd','.hhsssssddd','..kkkkksddd','..hsssdddd.','...dddddd..']],
  arm:[13,[3,9],[4,8],['.....hhhhsss..','..hhhhssssssss','.hhsssssssssss','hhhssssskkssss','hsssssdksssssd','.kkkkkkkssssss','hhhsssssksssdd','hssssssdkssddd','.kkkkkkkkssddd','.hhssssdkssddd','.ssddddkssddd.','...ddddddddd..']]};
+/* a fist round a prop, from the back of the hand: the fingers go away round the far side of it, so no fingertips and no thumb, only the
+   knuckles and a back that runs on into the wrist. grip: the prop stands upright. lean: it goes up to the right, the fingers straight across
+   it; worked out along the two diagonals, u down the fingers to the wrist and v up the prop, p pixels to a finger */
+HAND.grip=[5,[4,10],[4,10],['..hhhhhss....','.hhssssshss..','dsssssshhsss.','kkkkkkshhssss','dhhhhhsshssssd','dssssshhsssssd','kkkkkkshhssssd','dhhhhhsshssssd','dssssshhsssssd','kkkkkkshhssssd','.dhhhsshsssssd','.ddsssshsssssd','..dkkksssssssdd','.....kdssssssdd','......ksssssddd']];
+[['lean',4],['leanF',3]].forEach(([k,p])=>{const n=p*2,R=[],e=p===4?17:14;for(let j=0;j<20;j++){let q='';for(let i=0;i<20;i++){const u=i+j-(p===4?14:11),v=i-j+(p===4?3:2),f=((v%p)+p)%p,W=u>n+1,lo=W?-n+2:u<-4||u>n-1?-n+1:-n,hi=W?n-3:u<-4||u>n-1?n-2:n-1;
+  q+=u<-6||u>e||v<lo||v>hi?'.':!W&&f===0&&v>-n&&u<(p===4?3:2)?'k':v<lo+2||u>n-2&&v<0||W&&v<0?'d':u<-4?'s':u<n-3&&u>-4&&(f===p-1||u>1&&u<4&&f>0)&&v<hi?'h':'s'}R.push(q)}HAND[k]=[p===4?8:6,[],[],R]});
 /* puts a hand down with its wrist (the middle of the bottom row) at x out from the middle and y down, snapped to the big pixels */
 function hand(r,k,x,y,s,F){const [S,SH,HI]=SKINS[r.skin]||SKINS.tan,[ax,dc,dr,map]=HAND[k],M0=F?map.filter((_,j)=>!dr.includes(j)).map(q=>[...q].filter((_,i)=>!dc.includes(i)).join('')):map;
  const a=F?ax-dc.filter(i=>i<ax).length:ax,x0=Math.round((CX+x)/K)-a,y0=Math.round(y/K)-M0.length+1,on=(i,j)=>{const v=(M0[j]||'')[i];return v&&v!=='.'?v:0},px={},add=(i,j,c)=>{const X=(s>0?x0+i:79-x0-i)*K,Y=(y0+j)*K;px[c]=(px[c]||'')+`M${X} ${Y}h${K}v${K}h-${K}Z`};
@@ -390,7 +396,7 @@ function hand(r,k,x,y,s,F){const [S,SH,HI]=SKINS[r.skin]||SKINS.tan,[ax,dc,dr,ma
    as far out from the middle and as high as this, for men and for women */
 const RAISE={point:[[1,'up','point']],fist:[[1,'up','fist']],rock:[[1,'up','rock']],peace:[[1,'up','peace']],wave:[[1,'up','open']],thumb:[[1,'chest','thumb']],ear:[[1,'out','cup']],salute:[[1,'out','blade']],flex1:[[1,'flex','back']],flex:[[1,'flex','back'],[-1,'flex','back']],fists:[[1,'guard','back'],[-1,'guard','back']],pray:[[1,'pray','pray'],[-1,'pray','pray']],
  mic:[[1,'mic','grip','mic']],bat:[[1,'hold','lean','bat']],kendo:[[1,'hold','lean','kendo']],chair:[[1,'side','grip','chair']],cash:[[1,'fan','grip','cash']],rose:[[1,'rose','lean','rose']]};
-const AT={up:[[164,276],[140,296]],mic:[[74,372],[58,366]],chest:[[132,356],[108,356]],guard:[[88,272],[74,280]],pray:[[14,430],[12,424]],hold:[[66,430],[52,420]],rose:[[72,424],[56,414]],side:[[98,408],[84,398]],fan:[[82,412],[70,404]]};
+const AT={up:[[164,276],[140,296]],mic:[[74,372],[58,366]],chest:[[132,356],[108,356]],guard:[[88,272],[74,280]],pray:[[14,430],[12,424]],hold:[[58,430],[46,420]],rose:[[66,424],[52,414]],side:[[98,408],[84,398]],fan:[[82,412],[70,404]]};
 /* the hand that comes to the head, drawn along the forearm: flat with its fingertips at the brow, or cupped behind the ear */
 function headHand(r,form,E,W,s,F){const [S,SH,HI]=SKINS[r.skin]||SKINS.tan,z=F?.86:1,X=q=>at(q,s),D=(q,f)=>fill(P(X(q),true),f);
  if(r.pose==='salute'){const T=[70,F?128:122],l=Math.hypot(T[0]-W[0],T[1]-W[1]),ux=(T[0]-W[0])/l,uy=(T[1]-W[1])/l,h=(t,n,k)=>[W[0]+ux*l*t-uy*n*z,W[1]+uy*l*t+ux*n*z,k];/* n: up is positive */
@@ -430,7 +436,7 @@ function raised(r,form,ls,g,sw,aw,F,s,place,kind,prop){if(place==='flex'||place=
  /* what's in the hand, mirrored for the left */
  const [X,Y]=h,m=p=>p.map(([x,y,k])=>[X+s*x*u,Y+y*u,k]),T=(p,c,w)=>ink(m(p),w||6,c),K=(x,y)=>o=>`<g transform="translate(${f1(s*x*u)} ${f1(y*u)})">${o}</g>`,
   /* along a shaft that leans out over the shoulder: t up it from the fist, n across it */
-  Z=(t,n,k)=>[t*.6+n*.8,-12-t*.8+n*.6,k];
+  Z=(t,n,k)=>{t=t>66?66+(t-66)*.86:t;return [(t+n)*.707,-12+(n-t)*.707,k]};
  const PROP={
   mic:()=>form(P(m([[-24,-104,1],[0,-104,1],[-2,-20,1],[-22,-20,1]]),true),'#2c2c36',T([[-18,-100],[-17,-70],[-17,-30]],'#8a8ea2',8),5)+K(10,-26)(form(P(m([[-38,-72,1],[-6,-72,1],[-8,-54,1],[-36,-54,1]]),true),'#c9ccd6',fill(P(m([[-18,-80],[-18,-40],[30,-40],[30,-80]]),true),'#6e7386'),5)
    +form(P(m([[-60,-92],[-50,-118],[-26,-128],[-2,-118],[10,-96],[6,-76],[-24,-60],[-46,-68]]),true),'#a4a9b8',fill(P(m([[-14,-140],[-8,-100],[-34,-50],[40,-40],[40,-140]]),true),'#5c6072')+[-112,-94,-76].map(y=>T([[-62,y+4],[-24,y-2],[14,y-2]],'#3a3c4a',5)).join('')+[-44,-22,0].map(x=>T([[x-8,-130],[x,-96],[x+4,-58]],'#3a3c4a',5)).join('')+T([[-48,-98],[-40,-112],[-26,-118]],'#f4f6fc',10),5)),
@@ -439,7 +445,7 @@ function raised(r,form,ls,g,sw,aw,F,s,place,kind,prop){if(place==='flex'||place=
    +form(P(m([Z(-66,-10,1),Z(-66,10,1),Z(76,12,1),Z(76,-12,1)]),true),'#34343f',[-36,46,64].map(t=>T([Z(t-6,-16),Z(t+6,16)],'#7c8094',6)).join(''),5)+form(P(m([Z(-64,-19),Z(-64,19),Z(-76,21),Z(-85,0),Z(-76,-21)]),true),'#d09552',fill(P(m([Z(-50,4),Z(-95,4),Z(-95,40),Z(-50,40)]),true),'#8a5628'),5),
   /* on the shoulder: bamboo slats side by side, white leather at the grip, a band up the blade and the tip */
   kendo:()=>{const q=(a,b,w)=>P(m([Z(a,-w,1),Z(a,w,1),Z(b,w,1),Z(b,-w,1)]),true),ln=(n,c,w)=>T([Z(60,n),Z(150,n),Z(250,n)],c,w),wh='#f4f2f8',gr='#a9aec2',cap=(a,b,w)=>form(q(a,b,w),wh,fill(P(m([Z(a-9,4,1),Z(b+9,4,1),Z(b+9,40,1),Z(a-9,40,1)]),true),gr),5);
-   return form(q(50,232,17),'#eccf85',fill(P(m([Z(40,5,1),Z(300,5,1),Z(300,40,1),Z(40,40,1)]),true),'#b98f42')+ln(-11,'#fff0bd',7)+ln(-1,'#7a5620',7)+[96,132,200].map(t=>T([Z(t,-22),Z(t,22)],'#7a5620',7)).join(''),6)+cap(160,176,18)+cap(222,242,16)+cap(-88,66,14)+[-72,48].map(t=>T([Z(t,-14),Z(t,14)],'#6a6f88',6)).join('')},
+   return form(q(50,232,17),'#eccf85',fill(P(m([Z(40,5,1),Z(300,5,1),Z(300,40,1),Z(40,40,1)]),true),'#b98f42')+ln(-10,'#fff0bd',12)+[96,132,200].map(t=>T([Z(t,-22),Z(t,22)],'#7a5620',7)).join(''),6)+cap(160,176,18)+cap(222,242,16)+cap(-88,66,14)+[-72,48].map(t=>T([Z(t,-14),Z(t,14)],'#6a6f88',6)).join('')},
   /* folded flat and held by its side: back rest, seat, and the legs below with their rubber feet */
   chair:()=>K(18,0)((()=>{const tube=(p,w=0)=>`<path d="${P(m(p))}" fill="none" stroke="${INK}" stroke-width="${27+w}" stroke-linejoin="round"/>`,lit=(p,c='#9a9fb0',w=15)=>`<path d="${P(m(p))}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`;
    const f=[[-30,118],[-30,-190],[-22,-222],[2,-236],[58,-236],[80,-222],[86,-190],[86,118]],pane=(p,x)=>form(P(m(p),true),'#8d93a6',fill(P(m([[50,-240],[42,130],[140,130],[140,-240]]),true),'#5c6174')+x,5);
@@ -451,22 +457,14 @@ function raised(r,form,ls,g,sw,aw,F,s,place,kind,prop){if(place==='flex'||place=
   cash:()=>[56,30,4,-22,-48].map((t,j)=>{const A=t*Math.PI/180,k=(x,y,z)=>[x*Math.cos(A)-y*Math.sin(A),x*Math.sin(A)+y*Math.cos(A)+4,z];return form(P(m([k(-29,-26,1),k(-29,-146,1),k(29,-146,1),k(29,-26,1)]),true),'#d9efcb',fill(P(m([k(-19,-34,1),k(-19,-136,1),k(19,-136,1),k(19,-34,1)]),true),j%2?'#4f9a55':'#62ad62')+fill(P(m([k(-12,-88),k(0,-104),k(12,-88),k(0,-72)]),true),'#e6f6d8')+T([k(0,-98),k(0,-88),k(0,-78)],'#2c6a37',8)+T([k(-10,-124),k(0,-125),k(10,-124)],'#d9efcb',7),6)}).join(''),
   /* a bud of petals wrapped round each other, cupped in green, with leaves and thorns down the stem */
   rose:()=>{const G='#3fa04c',GD='#226b33',R='#dd3030',RD='#96161f',RL='#ff7d6e',st=[[0,56],[0,2],[0,-40],[0,-92]];
-   return `<g transform="rotate(${s*37} ${f1(X)} ${f1(Y-12*u)})">`+ink(m(st),24,INK)+ink(m([[0,54],[0,2],[0,-40],[0,-96]]),13,G)
+   return `<g transform="rotate(${s*45} ${f1(X)} ${f1(Y-12*u)})">`+ink(m(st),24,INK)+ink(m([[0,54],[0,2],[0,-40],[0,-96]]),13,G)
     +form(P(m([[0,-58,1],[16,-84],[44,-92],[66,-84,1],[54,-62],[28,-50]]),true),G,fill(P(m([[4,-56],[34,-70],[70,-86],[60,-40],[10,-40]]),true),GD),5)+form(P(m([[-2,-54,1],[-20,-74],[-44,-76],[-60,-66,1],[-46,-50],[-22,-44]]),true),G,T([[-52,-64],[-30,-62],[-8,-54]],GD,7),5)
     +form(P(m([[-34,-108,1],[-6,-84],[22,-108,1],[14,-84],[-4,-74],[-26,-84]]),true),G,'',5)
     +form(P(m([[-56,-140],[-52,-164],[-34,-172],[-20,-184],[6,-184],[20,-172],[38,-164],[44,-140],[36,-112],[14,-94],[-8,-90],[-30,-94],[-48,-112]]),true),R,fill(P(m([[10,-190],[14,-150],[2,-88],[60,-88],[60,-190]]),true),RD)
       +T([[-50,-142],[-34,-120],[-6,-112],[22,-122],[38,-144]],INK,7)+T([[-34,-166],[-30,-146],[-8,-134],[14,-144],[20,-166]],INK,7)+T([[-16,-172],[-14,-160],[-2,-156],[6,-166]],INK,7)
       +T([[-46,-130],[-34,-108],[-14,-100]],RL,9)+T([[-44,-152],[-38,-136],[-22,-128]],RL,7)+T([[-22,-164],[-18,-152],[-8,-146]],RL,7),6)+'</g>'}};
-  /* the fist round it, seen from the back of the hand: the fingers go away round the far side of the shaft, so there are no fingertips
-     and no thumb, only the knuckles and a broad back that runs into the wrist. Upright, or turned with a leaning shaft */
-  const FIST=()=>{const V=kind==='lean'?Z:(t,n,k)=>[n-10,-12-t,k],C=p=>m(p.map(q=>V(...q))),D=(p,c)=>fill(P(C(p),true),c);
-   return form(P(C([[37,-14],[30,-25],[19,-22,1],[12,-27],[2,-24,1],[-6,-27],[-16,-23,1],[-24,-24],[-34,-17],[-38,0],[-36,18],[-28,36],[-10,44],[12,42],[30,32],[41,14],[42,0]]),true),S,
-    D([[-60,-40],[-30,-4],[-26,14],[-4,30],[20,38],[20,70],[-60,70]],SH)+D([[-60,-40],[-27,-40],[-24,-14],[-30,6],[-60,6]],SH)
-    +[19,1,-17].map(t=>ink(C([[t,-34],[t,-12],[t+1,8]]),9)).join('')
-    +[29,10,-8].map(t=>ink(C([[t+3,-2],[t,6],[t-4,12]]),13,HI)).join('')+ink(C([[27,16],[16,27],[4,31]]),7,SH)
-    +ink(C([[30,-20],[31,-10],[30,-4]]),7,HI),6)};
  o+=(prop?PROP[prop]():'')+ARM+CUFF;/* what's held is behind the arm that holds it, and the hand closes over both */
- return o+(prop?FIST():hand(r,kind,Math.abs(X-CX),Y+(small?30:42)*(F?.85:1),s,F))}
+ return o+hand(r,F&&kind==='lean'?'leanF':kind,Math.abs(X-CX),Y+(kind==='lean'?F?50:42:small?30*(F?.85:1):42*(F?.85:1)),s,F)}
 function tat(t,X,sw,aw){const c='#1d2a3a',f=Math.min(1,aw/76),w=n=>Math.max(8.5,n*f);return ink(X([[sw-60*f,352],[sw-20*f,372],[sw-36*f,402],[sw-68*f,392]]),w(11),c)+ink(X([[sw-6*f,392],[sw-30*f,424],[sw-8*f,440]]),w(10),c)+(f<.8?'':ink(X([[sw*.62,384],[sw*.74,424],[sw*.92,414]]),8,c))+ink(X([[sw-8*f,486],[sw-aw*.5,506],[sw-8*f,528]]),w(12),c)+ink(X([[sw-aw*.8,490],[sw-aw*.4,540],[sw-aw*.8,570]]),w(9),c)}
 /* points an even distance apart along the loop a necklace hangs in: n gaps, half its width, its depth, how round it is */
 function loop(n,hw,top,deep,pw){const q=[];let L=0;for(let i=0;i<=200;i++){const t=i/200,x=(t-.5)*2*hw,y=top+Math.pow(Math.sin(Math.PI*t),pw)*deep;if(i)L+=Math.hypot(x-q[i-1][0],y-q[i-1][1]);q.push([x,y,L])}
