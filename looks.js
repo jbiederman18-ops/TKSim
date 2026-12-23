@@ -980,145 +980,146 @@ const BLANK='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABA
    lookOf: the look they were given (w.look) first, then their own from NAMED (known wrestlers) or ACTS (gimmick acts),
    then one drawn from their name. It's worked out, never saved, so every device sees the same one; rebrand.js saves it
    on the wrestler when their name changes, so a new name never changes the person.
-   A line: name|build|skin|hairstyle|hair colour|facial hair|outfit|main colour|second colour|anything else, key:choice (OPTS) */
-const NAMED=`Leon Slater|lean|brown|twists|black|none|bare|teal|gold
-Nic Nemeth|athletic|fair|wave|blond|none|bare|black|pink
-Frankie Kazarian|athletic|tan|wave|black|goatee|bare|navy|white
-Mance Warner|athletic|fair|wave|brown|beard|vest|blue|white|pt:check
-Mustafa Ali|athletic|olive|short|black|beard|jacket|white|black
-EFFY|athletic|fair|short|pink|stache|vest|black|pink|q:cap qc:black
-Bear Bronson|big|fair|short|brown|long|fur|brown|gold
-Moose|big|deep|bald|black|beard|robe|white|gold
-Krule|big|porcelain|wave|black|none|tank|black|red|fp:skull pc:white
-1 Called Manders|big|fair|short|brown|beard|vest|brown|black|q:cowboy qc:brown
-Matt Riddle|athletic|fair|wave|blond|goatee|bare|green|gold|n:lei
-Joey Janela|athletic|fair|mullet|brown|none|jacket|black|red|v:shades pt:leopard
-Joshua Bishop|big|fair|wave|brown|beard|tank|black|red
-Kerry Morton|athletic|fair|wave|blond|none|robe|red|gold
-Trevor Lee|athletic|fair|wave|brown|long|jacket|black|green|pt:check
-Eddie Edwards|athletic|fair|buzz|brown|beard|tank|black|red
-Gringo Loco|big|fair|short|brown|goatee|singlet|red|white|pt:split
-Alex Kane|big|deep|short|black|beard|singlet|black|gold|pt:split
-Rich Swann|lean|deep|dreads|black|beard|bare|gold|purple
-Daga|athletic|olive|short|black|beard|bare|black|red|t:left
-Masha Slamovich|strong|porcelain|wave|ginger|none|top|red|black
-Steph De Lander|strong|fair|wave|blond|none|top|pink|black
-Jody Threat|strong|fair|undercut|pink|none|tank|black|red
-Man Like DeReiss|lean|deep|short|black|goatee|jacket|red|white
-Michael Oku|lean|deep|twists|black|none|straps|gold|black
-Luke Jacobs|athletic|fair|short|brown|stubble|singlet|black|white
-Robbie X|lean|fair|short|brown|beard|bare|green|black
-Ricky Knight Jr.|athletic|fair|short|brown|goatee|jacket|black|gold
-Kidd Bandit|fit|tan|pigtails|pink|none|top|pink|teal|pt:stars
-Session Moth Martina|fit|fair|wave|blond|none|top|pink|lime|x:grin v:up
-Yota Tsuji|big|tan|wave|black|goatee|jacket|gold|black
-Zack Sabre Jr.|lean|porcelain|short|brown|none|bare|black|red|x:smirk
-Yoshiki Inamura|big|tan|buzz|black|none|bare|black|red
-KENTA|athletic|tan|short|black|goatee|bare|black|white
-El Desperado|athletic|tan|short|black|none|jacket|black|white|k:lucha md:split
-Shota Umino|athletic|fair|quiff|blond|none|studs|black|gold
-Oleg Boltin|big|fair|buzz|brown|none|singlet|blue|gold
-Yuya Uemura|athletic|tan|short|black|none|bare|red|white
-Shingo Takagi|big|tan|slick|black|goatee|jacket|black|red
-Kenoh|athletic|tan|mohawk|red|none|vest|red|black|pt:flames
-Kaito Kiyomiya|athletic|fair|wave|blond|none|jacket|green|gold
-Saya Kamitani|fit|porcelain|wave|black|none|studs|black|red|hs:red
-Sareee|fit|porcelain|tail|brown|none|top|red|gold
-Momo Watanabe|strong|porcelain|bob|black|none|top|black|purple
-Starlight Kid|fit|porcelain|wave|black|none|top|black|purple|k:lucha md:star q:ears qc:black
-AZM|fit|porcelain|tail|black|none|top|purple|gold
-Miyu Yamashita|fit|porcelain|tail|brown|none|top|black|red
-Templario|big|tan|short|black|none|bare|white|gold|k:lucha md:cross
-Laredo Kid|lean|tan|short|black|none|bare|blue|gold|k:lucha md:star
-Averno|athletic|olive|short|black|none|tank|black|red|k:lucha md:flame
-Atlantis Jr.|athletic|tan|short|black|none|bare|blue|white|k:lucha md:wings
-Titán|lean|tan|short|black|none|bare|red|gold|k:lucha md:sun
-Volador Jr.|athletic|olive|short|black|goatee|jacket|teal|black
-Galeno del Mal|big|olive|short|black|none|singlet|black|green|k:lucha md:plain
-Bárbaro Cavernario|big|olive|wave|black|long|fur|gold|brown|pt:leopard x:snarl
-Lady Flammer|fit|tan|wave|black|none|top|black|orange|k:lucha md:flame pt:flames
-Zeuxis|strong|olive|wave|black|none|top|gold|black
-Dalys|big|olive|wave|brown|none|tank|red|black
-Dalton Castle|athletic|fair|slick|blond|beard|robe|teal|gold|x:smirk n:boa
-QT Marshall|athletic|fair|short|black|goatee|bare|black|red
-Adam Priest|athletic|fair|slick|brown|stache|singlet|red|white
-Big Boom! A.J.|big|fair|short|brown|beard|tank|red|gold|x:grin
-Jacked Jameson|big|tan|short|brown|none|tank|blue|white|x:grin
-JD Drake|big|fair|bald|brown|long|singlet|black|blue
-Myles Hawkins|lean|brown|short|black|none|bare|green|white
-Isiah Kassidy|lean|brown|twists|black|none|jacket|purple|gold
-Marq Quen|lean|deep|braids|black|goatee|jacket|gold|purple
-Lacey Lane|fit|brown|wave|black|none|top|red|black|hs:red
-VertVixen|strong|fair|wave|red|none|top|green|black
-Viva Van|fit|fair|wave|black|none|studs|black|red
-Christyan XO|strong|brown|wave|black|none|top|pink|black
-Trish Adora|strong|deep|braids|black|none|top|red|black
-Isla Dawn|fit|porcelain|wave|black|none|robe|black|purple
-Bryan Keith|athletic|olive|wave|black|beard|jacket|brown|black|x:smirk q:cowboy qc:black
-Zayda Steel|fit|fair|wave|blond|none|top|pink|black
-Billie Starkz|fit|porcelain|tail|brown|none|top|purple|teal|pt:stars
-Jay Lethal|athletic|deep|short|black|goatee|bare|gold|black
-Tony Nese|athletic|tan|short|black|goatee|bare|blue|black
-Angelico|lean|fair|wave|blond|beard|jacket|white|gold
-Evil Uno|big|fair|short|black|none|singlet|black|purple|k:lucha md:split
-Alex Reynolds|athletic|fair|slick|black|beard|singlet|black|purple
-Matt Sydal|lean|fair|short|brown|beard|robe|orange|gold
-Dante Martin|lean|brown|afro|black|none|jacket|teal|white
-Darius Martin|lean|brown|twists|black|none|jacket|teal|white
-Griff Garrison|athletic|fair|wave|blond|none|bare|black|gold
-Cole Karter|athletic|fair|undercut|brown|none|bare|black|teal
-Zack Gibson|athletic|fair|buzz|brown|stubble|tank|black|green
-James Drake|athletic|fair|slick|black|goatee|tank|black|green
-Aaron Solo|athletic|tan|undercut|black|goatee|bare|red|black
-Alec Price|lean|fair|wave|blond|none|jacket|green|white
-Anthony Henry|athletic|fair|buzz|brown|beard|singlet|black|blue
-Ariya Daivari|athletic|olive|short|black|beard|jacket|gold|black|n:gold
-Carlie Bravo|athletic|brown|short|black|goatee|tank|green|black
-Jordan Oliver|lean|fair|short|brown|none|jacket|red|white
-Josh Woods|athletic|fair|short|brown|beard|singlet|navy|white
-Marshall Von Erich|big|fair|wave|brown|long|bare|black|gold|q:headband qc:gold
-Ross Von Erich|athletic|fair|wave|blond|beard|bare|green|gold
-Matt Menard|athletic|fair|slick|brown|stache|jacket|pink|white|n:scarf
-Mike Bennett|athletic|fair|short|brown|beard|studs|black|red
-Nick Comoroto|big|fair|wave|black|long|singlet|black|red
-Ortiz|athletic|olive|wave|black|beard|tank|black|gold
-Satnam Singh|big|brown|short|black|beard|singlet|black|gold
-Scorpio Sky|athletic|brown|short|black|beard|jacket|white|gold
-Serpentico|lean|tan|short|black|none|tank|black|lime|k:lucha md:plain pt:tiger
-Shawn Dean|athletic|brown|buzz|black|goatee|singlet|navy|white
-Diamanté|strong|tan|braids|black|none|studs|black|red
-Rachel Ellering|strong|fair|tail|blond|none|top|blue|white`;
+   A line: name|build|skin|hairstyle|hair colour|facial hair|outfit|main colour|second colour|anything else, key:choice (OPTS),
+   or key:face/heel when the two looks differ. Give a new line a face of its own: x es eb ns j, and dt mk lc where they suit */
+const NAMED=`Leon Slater|lean|brown|twists|black|none|bare|teal|gold|x:smile/smirk es:big ns:broad
+Nic Nemeth|athletic|fair|wave|blond|none|bare|black|pink|x:grin/smirk j:lantern eb:arch dt:folds
+Frankie Kazarian|athletic|tan|wave|black|goatee|bare|navy|white|x:smirk/scowl es:squint eb:thick dt:folds
+Mance Warner|athletic|fair|wave|brown|beard|vest|blue|white|pt:check x:grin/shout es:sleepy eb:bushy ns:broken j:square
+Mustafa Ali|athletic|olive|short|black|beard|jacket|white|black|x:stern/smirk es:deep eb:thick ns:wedge j:narrow
+EFFY|athletic|fair|short|pink|stache|vest|black|pink|q:cap qc:black x:cheeky/pout es:side eb:arch j:square mk:liner
+Bear Bronson|big|fair|short|brown|long|fur|brown|gold|x:smile/shout es:squint eb:bushy ns:big j:round
+Moose|big|deep|bald|black|beard|robe|white|gold|x:stern/snarl es:deep eb:slant ns:broad j:heavy
+Krule|big|porcelain|wave|black|none|tank|black|red|fp:skull pc:white x:scowl/snarl es:sleepy eb:none j:heavy
+1 Called Manders|big|fair|short|brown|beard|vest|brown|black|q:cowboy qc:brown x:cheeky/scowl es:squint eb:bushy ns:broken j:square
+Matt Riddle|athletic|fair|wave|blond|goatee|bare|green|gold|n:lei x:laugh/smirk es:sleepy eb:arch j:square
+Joey Janela|athletic|fair|mullet|brown|none|jacket|black|red|v:shades pt:leopard x:tongue/smirk eb:cock ns:wedge j:narrow
+Joshua Bishop|big|fair|wave|brown|beard|tank|black|red|x:stern/shout es:deep eb:slant j:lantern
+Kerry Morton|athletic|fair|wave|blond|none|robe|red|gold|x:smile/smirk es:big ns:button j:round
+Trevor Lee|athletic|fair|wave|brown|long|jacket|black|green|pt:check x:cheeky/crazy es:side eb:bushy ns:long j:long
+Eddie Edwards|athletic|fair|buzz|brown|beard|tank|black|red|x:stern/shout es:deep eb:thick ns:broken j:square
+Gringo Loco|big|fair|short|brown|goatee|singlet|red|white|pt:split x:grin/snarl es:big eb:thick ns:broad j:round
+Alex Kane|big|deep|short|black|beard|singlet|black|gold|pt:split x:shout/scowl es:squint eb:slant ns:broad j:heavy
+Rich Swann|lean|deep|dreads|black|beard|bare|gold|purple|x:laugh/smirk es:big eb:arch ns:broad
+Daga|athletic|olive|short|black|beard|bare|black|red|t:left x:smirk/scowl es:narrow eb:slant ns:hook j:narrow
+Masha Slamovich|strong|porcelain|wave|ginger|none|top|red|black|x:stern/crazy es:big eb:slant ns:wedge j:angular mk:smoky mc:black lc:red
+Steph De Lander|strong|fair|wave|blond|none|top|pink|black|x:cheeky/smirk es:cat eb:arch j:lantern mk:liner lc:pink
+Jody Threat|strong|fair|undercut|pink|none|tank|black|red|x:tongue/shout es:big eb:slit dt:nosering mk:liner
+Man Like DeReiss|lean|deep|short|black|goatee|jacket|red|white|x:grin/smirk es:side eb:cock ns:broad j:narrow
+Michael Oku|lean|deep|twists|black|none|straps|gold|black|x:smile/smirk es:big eb:arch ns:broad j:long
+Luke Jacobs|athletic|fair|short|brown|stubble|singlet|black|white|x:stern/shout es:squint eb:thick ns:broken j:square
+Robbie X|lean|fair|short|brown|beard|bare|green|black|x:cheeky/scowl es:wide ns:wedge j:narrow
+Ricky Knight Jr.|athletic|fair|short|brown|goatee|jacket|black|gold|x:smirk/shout es:heavy eb:slant ns:broken j:square
+Kidd Bandit|fit|tan|pigtails|pink|none|top|pink|teal|pt:stars x:laugh/tongue es:big ns:button j:heart dt:rosy mk:shadow mc:pink lc:pink
+Session Moth Martina|fit|fair|wave|blond|none|top|pink|lime|v:up x:laugh/tongue es:sleepy eb:arch j:round dt:rosy mk:tears lc:pink
+Yota Tsuji|big|tan|wave|black|goatee|jacket|gold|black|x:cheeky/smirk es:side eb:thick ns:broad j:square
+Zack Sabre Jr.|lean|porcelain|short|brown|none|bare|black|red|x:smirk/pout es:side eb:cock ns:long j:narrow
+Yoshiki Inamura|big|tan|buzz|black|none|bare|black|red|x:smile/shout es:narrow eb:bushy ns:broad j:round
+KENTA|athletic|tan|short|black|goatee|bare|black|white|x:smirk/scowl es:narrow eb:slant ns:wedge j:point
+El Desperado|athletic|tan|short|black|none|jacket|black|white|k:lucha md:split es:side
+Shota Umino|athletic|fair|quiff|blond|none|studs|black|gold|x:smile/smirk es:cat eb:arch ns:wedge j:point
+Oleg Boltin|big|fair|buzz|brown|none|singlet|blue|gold|x:grin/scowl es:squint eb:thick ns:big j:heavy
+Yuya Uemura|athletic|tan|short|black|none|bare|red|white|x:smile/stern es:big eb:thick j:square
+Shingo Takagi|big|tan|slick|black|goatee|jacket|black|red|x:grin/shout es:squint eb:slant ns:broad j:heavy
+Kenoh|athletic|tan|mohawk|red|none|vest|red|black|pt:flames x:scowl/shout es:narrow eb:slant ns:wedge j:point
+Kaito Kiyomiya|athletic|fair|wave|blond|none|jacket|green|gold|x:smile/smirk es:big eb:thin ns:wedge j:narrow
+Saya Kamitani|fit|porcelain|wave|black|none|studs|black|red|hs:red x:smile/smirk es:cat eb:slant ns:button j:point mk:smoky mc:red lc:red
+Sareee|fit|porcelain|tail|brown|none|top|red|gold|x:smile/scowl es:cat eb:thick ns:button lc:red
+Momo Watanabe|strong|porcelain|bob|black|none|top|black|purple|x:stern/scowl es:narrow eb:slant ns:button j:round mk:shadow mc:purple
+Starlight Kid|fit|porcelain|wave|black|none|top|black|purple|k:lucha md:star q:ears qc:black es:cat
+AZM|fit|porcelain|tail|black|none|top|purple|gold|x:cheeky/smirk es:big eb:arch ns:button j:heart
+Miyu Yamashita|fit|porcelain|tail|brown|none|top|black|red|x:stern/scowl es:narrow eb:thick ns:wedge j:angular
+Templario|big|tan|short|black|none|bare|white|gold|k:lucha md:cross es:deep
+Laredo Kid|lean|tan|short|black|none|bare|blue|gold|k:lucha md:star es:big
+Averno|athletic|olive|short|black|none|tank|black|red|k:lucha md:flame es:squint
+Atlantis Jr.|athletic|tan|short|black|none|bare|blue|white|k:lucha md:wings es:wide
+Titán|lean|tan|short|black|none|bare|red|gold|k:lucha md:sun es:big
+Volador Jr.|athletic|olive|short|black|goatee|jacket|teal|black|x:smirk/scowl es:cat eb:thick ns:hook j:narrow
+Galeno del Mal|big|olive|short|black|none|singlet|black|green|k:lucha md:plain es:squint
+Bárbaro Cavernario|big|olive|wave|black|long|fur|gold|brown|pt:leopard x:tongue/snarl es:big eb:bushy ns:broad j:heavy
+Lady Flammer|fit|tan|wave|black|none|top|black|orange|k:lucha md:flame pt:flames es:cat
+Zeuxis|strong|olive|wave|black|none|top|gold|black|x:smirk/scowl es:cat eb:arch ns:wedge j:angular mk:smoky mc:gold lc:red
+Dalys|big|olive|wave|brown|none|tank|red|black|x:stern/snarl es:deep eb:thick ns:broad j:heavy lc:red
+Dalton Castle|athletic|fair|slick|blond|beard|robe|teal|gold|n:boa x:cheeky/pout es:sleepy eb:arch ns:wedge j:square
+QT Marshall|athletic|fair|short|black|goatee|bare|black|red|x:grin/smirk es:heavy eb:cock ns:big j:square
+Adam Priest|athletic|fair|slick|brown|stache|singlet|red|white|x:stern/smirk es:squint eb:slant ns:hook j:point
+Big Boom! A.J.|big|fair|short|brown|beard|tank|red|gold|x:laugh/shout es:squint eb:thick ns:big j:round
+Jacked Jameson|big|tan|short|brown|none|tank|blue|white|x:grin/shout es:big eb:arch j:lantern
+JD Drake|big|fair|bald|brown|long|singlet|black|blue|x:stern/shout es:squint eb:bushy ns:big j:round
+Myles Hawkins|lean|brown|short|black|none|bare|green|white|x:smile/smirk es:big ns:broad j:long
+Isiah Kassidy|lean|brown|twists|black|none|jacket|purple|gold|x:tongue/smirk es:side eb:slit ns:broad j:narrow
+Marq Quen|lean|deep|braids|black|goatee|jacket|gold|purple|x:laugh/smirk es:cat eb:arch ns:broad j:long
+Lacey Lane|fit|brown|wave|black|none|top|red|black|hs:red x:smile/smirk es:cat eb:arch ns:button j:heart lc:red
+VertVixen|strong|fair|wave|red|none|top|green|black|x:cheeky/smirk es:cat eb:arch ns:wedge j:point mk:liner lc:red
+Viva Van|fit|fair|wave|black|none|studs|black|red|x:smirk/scowl es:cat eb:thin ns:button dt:nosering mk:smoky mc:red lc:black
+Christyan XO|strong|brown|wave|black|none|top|pink|black|x:grin/pout es:big eb:arch ns:broad j:lantern mk:shadow mc:pink lc:pink
+Trish Adora|strong|deep|braids|black|none|top|red|black|x:stern/scowl es:deep eb:thick ns:broad j:angular
+Isla Dawn|fit|porcelain|wave|black|none|robe|black|purple|x:smirk/crazy es:big eb:arch ns:wedge j:heart mk:smoky mc:purple lc:black
+Bryan Keith|athletic|olive|wave|black|beard|jacket|brown|black|q:cowboy qc:black x:smirk/scowl es:squint eb:bushy ns:broken j:square dt:lines
+Zayda Steel|fit|fair|wave|blond|none|top|pink|black|x:cheeky/pout es:cat eb:arch ns:button j:heart mk:liner lc:pink
+Billie Starkz|fit|porcelain|tail|brown|none|top|purple|teal|pt:stars x:tongue/smirk es:big eb:thick ns:button j:round
+Jay Lethal|athletic|deep|short|black|goatee|bare|gold|black|x:grin/smirk es:wide eb:cock ns:broad
+Tony Nese|athletic|tan|short|black|goatee|bare|blue|black|x:smirk/scowl es:narrow eb:slant ns:big j:lantern
+Angelico|lean|fair|wave|blond|beard|jacket|white|gold|x:cheeky/smirk es:sleepy eb:thin ns:long j:long
+Evil Uno|big|fair|short|black|none|singlet|black|purple|k:lucha md:split es:big
+Alex Reynolds|athletic|fair|slick|black|beard|singlet|black|purple|x:smile/smirk es:side eb:thick ns:wedge j:narrow
+Matt Sydal|lean|fair|short|brown|beard|robe|orange|gold|x:smile/stern es:sleepy ns:wedge j:narrow dt:folds
+Dante Martin|lean|brown|afro|black|none|jacket|teal|white|x:smile/stern es:big ns:broad j:narrow
+Darius Martin|lean|brown|twists|black|none|jacket|teal|white|x:smirk/scowl es:heavy eb:slit ns:broad
+Griff Garrison|athletic|fair|wave|blond|none|bare|black|gold|x:laugh/smirk es:big eb:arch j:long
+Cole Karter|athletic|fair|undercut|brown|none|bare|black|teal|x:smirk/pout es:side eb:cock ns:wedge j:point
+Zack Gibson|athletic|fair|buzz|brown|stubble|tank|black|green|x:shout/scowl es:narrow eb:slant ns:broken j:heavy
+James Drake|athletic|fair|slick|black|goatee|tank|black|green|x:smirk/scowl es:deep eb:thick ns:hook j:long
+Aaron Solo|athletic|tan|undercut|black|goatee|bare|red|black|x:cheeky/smirk es:narrow eb:slit ns:broad j:square
+Alec Price|lean|fair|wave|blond|none|jacket|green|white|x:tongue/crazy es:big eb:cock ns:wedge j:narrow
+Anthony Henry|athletic|fair|buzz|brown|beard|singlet|black|blue|x:stern/snarl es:squint eb:slant ns:broken j:square
+Ariya Daivari|athletic|olive|short|black|beard|jacket|gold|black|n:gold x:smirk/pout es:heavy eb:arch ns:hook
+Carlie Bravo|athletic|brown|short|black|goatee|tank|green|black|x:grin/scowl es:cat eb:thick ns:broad j:square
+Jordan Oliver|lean|fair|short|brown|none|jacket|red|white|x:cheeky/smirk es:sleepy ns:button j:narrow
+Josh Woods|athletic|fair|short|brown|beard|singlet|navy|white|x:stern/scowl es:deep eb:thick ns:broken j:lantern
+Marshall Von Erich|big|fair|wave|brown|long|bare|black|gold|q:headband qc:gold x:smile/shout es:squint eb:bushy ns:big j:heavy
+Ross Von Erich|athletic|fair|wave|blond|beard|bare|green|gold|x:grin/stern es:droop eb:thick j:long
+Matt Menard|athletic|fair|slick|brown|stache|jacket|pink|white|n:scarf x:cheeky/pout es:sleepy eb:cock ns:wedge j:square
+Mike Bennett|athletic|fair|short|brown|beard|studs|black|red|x:stern/scowl es:deep eb:slant ns:wedge j:lantern
+Nick Comoroto|big|fair|wave|black|long|singlet|black|red|x:stern/snarl es:deep eb:bushy ns:big j:heavy
+Ortiz|athletic|olive|wave|black|beard|tank|black|gold|x:tongue/crazy es:big eb:slit ns:broad j:round
+Satnam Singh|big|brown|short|black|beard|singlet|black|gold|x:stern/scowl es:heavy eb:bushy ns:big j:long
+Scorpio Sky|athletic|brown|short|black|beard|jacket|white|gold|x:smile/smirk es:narrow eb:arch ns:broad j:square
+Serpentico|lean|tan|short|black|none|tank|black|lime|k:lucha md:plain pt:tiger es:side
+Shawn Dean|athletic|brown|buzz|black|goatee|singlet|navy|white|x:grin/scowl es:wide eb:thick ns:broad j:square
+Diamanté|strong|tan|braids|black|none|studs|black|red|x:smirk/scowl es:cat eb:slit ns:button j:angular dt:nosering mk:liner lc:berry
+Rachel Ellering|strong|fair|tail|blond|none|top|blue|white|x:smile/smirk es:droop eb:thick j:lantern dt:freckles`;
 /* gimmick acts (gimmicks.js), by key */
-const ACTS=`mime|lean|porcelain|slick|black|none|tee|white|black|fp:mime pc:white pt:stripes q:beret qc:black x:stern
-timeshare|big|fair|slick|blond|horse|jacket|teal|white|x:grin n:lei pt:floral
-dblmeat|big|fair|bald|brown|beard|apron|red|white|x:grin q:none
-seger1|athletic|fair|wave|brown|beard|vest|brown|white|x:stern q:headband qc:red
-seger2|athletic|tan|mullet|blond|none|jacket|pink|gold|x:grin v:shades n:scarf
-predator|athletic|green|dreads|black|none|armor|grey|lime|e:ice x:snarl fp:stripes pc:black
-minotaur|big|brown|mullet|brown|beard|fur|brown|gold|e:red q:horns qc:white x:snarl
-priest|lean|fair|short|silver|beard|suit|black|white|x:stern n:clergy
-deppcuz|lean|tan|wave|brown|goatee|vest|black|red|x:smirk v:none q:bandana qc:red n:scarf
-bakula|athletic|fair|short|brown|none|suit|navy|red|x:stern n:tie
-butternuts|lean|fair|short|ginger|none|tee|orange|green|x:grin pt:check n:none
-asapgreg|lean|tan|short|black|none|suit|grey|red|x:scowl v:up q:none n:tie pt:none
-beefsteak|big|olive|slick|black|stache|apron|white|red|x:grin n:none
-wingspan|lean|fair|slick|brown|none|jacket|brown|white|x:stern v:goggles n:scarf
-bubbler|big|fair|buzz|blond|beard|tee|blue|white|x:grin q:beanie qc:green
-finewine|fit|fair|bob|silver|none|robe|purple|gold|x:smirk v:glasses n:silver
-apollo|athletic|fair|buzz|brown|none|jumpsuit|white|blue|x:stern m:star
-tiger|athletic|tan|mohawk|ginger|stache|singlet|orange|black|x:grin fp:stripes pc:black q:ears qc:orange pt:tiger
-turbo|lean|fair|mullet|blond|none|tank|black|gold|x:grin m:bolt q:headband qc:gold
-hughandshake|lean|porcelain|short|brown|none|tee|blue|red|x:stern v:glasses n:bow
-binoculars|athletic|fair|short|black|goatee|jacket|green|brown|x:smirk v:binos pt:camo q:cap qc:green
-kraken|big|blue|dreads|green|long|singlet|teal|purple|m:skull n:none x:snarl
-samurai|athletic|fair|topknot|brown|goatee|armor|red|gold|x:scowl q:kabuto qc:red
-cuba3|athletic|deep|short|black|goatee|suit|black|gold|x:grin n:bow
-cooldad|big|fair|short|brown|stache|apron|white|blue|x:grin v:up pt:none
-volkoff|big|fair|mullet|blond|horse|tank|red|gold|q:none m:star pt:none n:none
-boomer|athletic|porcelain|short|brown|none|suit|brown|navy|x:scowl v:glasses n:tie
-keides|lean|tan|wave|brown|stache|bare|red|white|x:grin t:left q:beanie qc:red
-mahogony|athletic|tan|slick|brown|stache|robe|brown|gold|x:smirk n:scarf
-scoot|lean|brown|undercut|pink|none|tee|lime|purple|x:grin v:goggles q:backcap qc:pink`;
+const ACTS=`mime|lean|porcelain|slick|black|none|tee|white|black|fp:mime pc:white pt:stripes q:beret qc:black x:sad/stern es:big eb:arch ns:wedge j:long
+timeshare|big|fair|slick|blond|horse|jacket|teal|white|n:lei pt:floral x:grin/cheeky es:big eb:arch ns:wedge j:lantern
+dblmeat|big|fair|bald|brown|beard|apron|red|white|q:none x:grin/laugh es:squint eb:bushy ns:red j:jowly dt:rosy
+seger1|athletic|fair|wave|brown|beard|vest|brown|white|q:headband qc:red x:stern/scowl es:squint eb:bushy ns:broken j:square dt:lines
+seger2|athletic|tan|mullet|blond|none|jacket|pink|gold|v:shades n:scarf x:grin/smirk eb:cock ns:wedge j:lantern
+predator|athletic|green|dreads|black|none|armor|grey|lime|e:ice fp:stripes pc:black x:snarl es:deep eb:none j:heavy
+minotaur|big|brown|mullet|brown|beard|fur|brown|gold|e:red q:horns qc:white x:snarl es:deep eb:bushy ns:big j:heavy dt:nosering
+priest|lean|fair|short|silver|beard|suit|black|white|n:clergy x:stern/frown es:deep eb:bushy ns:hook j:long dt:folds
+deppcuz|lean|tan|wave|brown|goatee|vest|black|red|v:none q:bandana qc:red n:scarf x:smirk/pout es:sleepy eb:cock ns:wedge j:narrow mk:liner
+bakula|athletic|fair|short|brown|none|suit|navy|red|n:tie x:stern/frown es:droop eb:thick ns:wedge j:lantern dt:folds
+butternuts|lean|fair|short|ginger|none|tee|orange|green|pt:check n:none x:cheeky/tongue es:big eb:arch ns:red j:round dt:freckles
+asapgreg|lean|tan|short|black|none|suit|grey|red|v:up q:none n:tie pt:none x:shout/scowl es:big eb:slant ns:red j:narrow
+beefsteak|big|olive|slick|black|stache|apron|white|red|n:none x:grin/shout es:sleepy eb:bushy ns:big j:jowly dt:rosy
+wingspan|lean|fair|slick|brown|none|jacket|brown|white|v:goggles n:scarf x:shock/stern eb:worry ns:hook j:long
+bubbler|big|fair|buzz|blond|beard|tee|blue|white|q:beanie qc:green x:laugh/tongue es:sleepy eb:thick ns:red j:jowly dt:rosy
+finewine|fit|fair|bob|silver|none|robe|purple|gold|v:glasses n:silver x:smirk/pout es:sleepy eb:arch ns:wedge j:long dt:spot mk:shadow mc:purple lc:berry
+apollo|athletic|fair|buzz|brown|none|jumpsuit|white|blue|m:star x:smile/stern es:wide eb:arch j:lantern
+tiger|athletic|tan|mohawk|ginger|stache|singlet|orange|black|fp:stripes pc:black q:ears qc:orange pt:tiger x:grin/snarl es:cat eb:slant ns:broad j:square
+turbo|lean|fair|mullet|blond|none|tank|black|gold|m:bolt q:headband qc:gold x:laugh/crazy es:big eb:cock ns:wedge j:lantern
+hughandshake|lean|porcelain|short|brown|none|tee|blue|red|v:glasses n:bow x:sad/frown es:big eb:worry ns:big j:round dt:freckles
+binoculars|athletic|fair|short|black|goatee|jacket|green|brown|v:binos pt:camo q:cap qc:green x:smirk/scowl eb:cock ns:long j:narrow
+kraken|big|blue|dreads|green|long|singlet|teal|purple|m:skull n:none x:snarl/shout es:big eb:none ns:big j:jowly
+samurai|athletic|fair|topknot|brown|goatee|armor|red|gold|q:kabuto qc:red x:stern/scowl es:squint eb:slant ns:wedge j:square
+cuba3|athletic|deep|short|black|goatee|suit|black|gold|n:bow x:laugh/smirk es:big eb:arch ns:broad j:lantern
+cooldad|big|fair|short|brown|stache|apron|white|blue|v:up pt:none x:cheeky/frown es:sleepy eb:bushy ns:big j:round dt:rosy
+volkoff|big|fair|mullet|blond|horse|tank|red|gold|q:none m:star pt:none n:none x:shout/frown es:squint eb:bushy ns:red j:heavy
+boomer|athletic|porcelain|short|brown|none|suit|brown|navy|v:glasses n:tie x:frown/scowl es:squint eb:bushy ns:long j:jowly dt:folds
+keides|lean|tan|wave|brown|stache|bare|red|white|t:left q:beanie qc:red x:tongue/crazy es:wide eb:thick ns:wedge j:lantern
+mahogony|athletic|tan|slick|brown|stache|robe|brown|gold|n:scarf x:smirk/pout es:sleepy eb:cock ns:wedge j:lantern dt:folds
+scoot|lean|brown|undercut|pink|none|tee|lime|purple|v:goggles q:backcap qc:pink x:laugh/tongue es:big eb:slit ns:button j:narrow`;
 const table=(t,key)=>new Map(t.split('\n').map(l=>{const f=l.split('|'),k={o:'down',w:'yes'};['b','s','h','hc','f','g','c1','c2'].forEach((x,i)=>k[x]=f[i+1]);
  (f[9]||'').split(' ').filter(Boolean).forEach(x=>{const [a,v]=x.split(':');k[a]=v});k.l=['black','brown','grey','navy'].includes(k.c2)?(['black','brown','grey','navy'].includes(k.c1)?'grey':k.c1):k.c2;return [key(f[0]),k]}));
 let NM=null,AC=null;const named=w=>(NM=NM||table(NAMED,slug)).get(w.id),act=w=>w.gim&&(AC=AC||table(ACTS,x=>x)).get(w.gim);
@@ -1130,7 +1131,7 @@ const OWN=new Map();
 function ownLook(w){if(!w||w.cw)return null;const n=named(w);if(!n&&!fresh(w))return null;
  const who=w.aka||(w.so&&w.so.old)||w.name||'',id=[n?w.id:who,n?'':w.gim||'',w.g,w.st,w.from||''].join('|');let o=OWN.get(id);if(!o){if(OWN.size>600)OWN.clear();OWN.set(id,o=drawUp(w,n||act(w),who))}return o}
 function drawUp(w,set,who){
- if(set)return {f:clean(Object.assign({x:'stern'},set),w),h:clean(Object.assign({x:'scowl'},set),w)};
+ if(set){const side=(x,i)=>clean(Object.fromEntries(Object.entries(Object.assign({x},set)).map(([k,v])=>[k,v.split('/')[i]||v.split('/')[0]])),w);return {f:side('stern',0),h:side('scowl',1)}}
  let a=2166136261;for(const c of who+w.g){a^=c.codePointAt(0);a=Math.imul(a,16777619)}
  RND=()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296};
  try{const G={fl:'flip',te:'tech',br:'blood',sh:'chaos',pw:'beef'}[w.st]||'beef',F={g:w.g,al:'f',fgc:G},E={g:w.g,al:'h',fgc:G},f=clean(basics(F),F),h=clean(basics(E),E);let lu=null;
@@ -1139,7 +1140,18 @@ function drawUp(w,set,who){
   else h.k=f.k;
   extras(f,F);extras(h,E);if(lu){f.md=lu[3];f.q=h.q=lu[4]||'none';f.qc=h.qc=lu[1]}
   /* a heel turn changes their gear and their face, not who they are */
-  ['b','s','j','e','f','h','hc','hs','t','z','md'].forEach(k=>h[k]=f[k]);finish(f,F);finish(h,E);h.t=f.t;h.z=f.z;delete f.sk;delete h.sk;return {f:clean(f,w),h:clean(h,w)}}finally{RND=Math.random}}
+  ['b','s','j','e','f','h','hc','hs','t','z','md'].forEach(k=>h[k]=f[k]);finish(f,F);finish(h,E);h.t=f.t;h.z=f.z;delete f.sk;delete h.sk;ownFace(f,h,F);return {f:clean(f,w),h:clean(h,w)}}finally{RND=Math.random}}
+/* a rookie's face, rolled last so the rest of them stays as it was: half start from a premade face that suits their fans, the
+   others are put together part by part. The face is the same person's on both sides; the expression (and, often, the brows) isn't */
+const FACEFIT={beef:['grump','oldhand','bruiser','goofball'],tech:['snob','schemer','star','worrier','oldhand'],blood:['bruiser','hothead','oldhand','grump'],flip:['star','charmer','sweetheart','livewire'],chaos:['livewire','goofball','schemer','hothead']};
+function ownFace(f,h,w){const m=M(w),ch=w.fgc==='chaos',roll=(o,p,no)=>{if(odds(p))f[o]=any(Object.keys(choices(OPTS.find(q=>q[0]===o),w)).filter(v=>v!=='none'&&!no.includes(v)))};
+ if(odds(.5)){const x=faceSet(any(FACEFIT[w.fgc]),w);['j','es','eb','ns','dt'].forEach(k=>f[k]=x[k])}
+ else{f.j='normal';roll('j',.75,[]);roll('es',.75,[]);roll('eb',.55,['mono']);roll('ns',.75,['red']);roll('dt',.2,['shiner','lines','gaunt'])}
+ if(f.fp!=='none'||h.fp!=='none')f.dt='none';
+ if(!m){roll('mk',.4,['tears']);roll('lc',.45,[]);f.mc=f.c1;h.mc=h.c1}else if(ch)roll('mk',.2,['shadow']);
+ ['j','es','eb','ns','dt','mk','lc'].forEach(k=>h[k]=f[k]);if(odds(.4))h.eb='slant';
+ if(odds(.75))f.x=any(ch?['crazy','tongue','laugh','cheeky','wink']:['smile','smile','grin','laugh','cheeky','smirk','wink']);
+ if(odds(.75))h.x=any(ch?['crazy','tongue','smirk','snarl','shout']:['smirk','scowl','shout','pout','frown','snarl','cheeky'])}
 const bothOf=w=>w&&w.look&&typeof w.look==='object'?w.look:ownLook(w);
 const lookOf=w=>{const l=bothOf(w);return l?l[w.lk||w.al]||l.f||l.h||null:null};
 const keyOf=(w,k)=>{const c=clean(k,w);return (M(w)?'M':'F')+OPTS.map(o=>c[o[0]]||'').join('-')};
@@ -1162,7 +1174,7 @@ window.lookImg=function(w){const k=lookOf(w),key=keyOf(w,k),u=PIC.get(key);if(!u
 /* ---------- a full look at random, from who they are ---------- */
 const NEW=['pt','q','qc','md','sk','fc','es','eb','ns','dt','mk','mc','lc'];
 window.lookRandom=w=>clean(newer(finish(extras(basics(w),w),w),w),w);
-/* the newer hair, faces, poses and hats, only when a look is drawn for the player: a prospect keeps the hair they always had */
+/* the newer hair, faces, poses and hats, when a look is drawn for the player. A prospect gets the newer faces only (ownFace): they keep the hair and gear they always had */
 function newer(k,w){if(odds(.5))k.h=any(M(w)?['crop','part','peak','spiky','curly','flat','thin','curtains','wet','longcurl','big','half','shag','skullet','cornrows','viking','hightop','liberty','wild']:['bangs','side','half','longcurl','big','shag','lob','curtains','hightail','buns','sidebraid','crownbraid','boxbraids','puffpair','cornrows','viking','spiky','liberty','potter','wild']);
  if(!NOSTREAK.includes(k.h)&&odds(w.fgc==='chaos'?.4:.15)){k.sk=any(Object.keys(HAIR));if(k.sk===k.hc)k.sk='none'}
  if(M(w)&&k.f!=='none'&&odds(.6)){k.f=any(Object.keys(flat(BEARDS)).filter(f=>f!=='none'));if(odds(w.fgc==='chaos'?.25:.05))k.fc=any(Object.keys(HAIR))}
