@@ -1,5 +1,5 @@
 /* ===================== PIXEL LOOKS =====================
-   The pixel-art looks of created wrestlers. A look is a short list of choices, never a picture: w.look = {f:{…}, h:{…}},
+   The pixel-art looks of created wrestlers and prospects. A look is a short list of choices, never a picture: w.look = {f:{…}, h:{…}},
    the face look and the heel look (a side without its own wears the other one), so it saves and syncs like the rest of the
    wrestler. Every value is a key of the tables below; anything else reads as the first choice (a look can come from another
    GM's device, so nothing in it is ever written into the page).
@@ -7,13 +7,17 @@
    80x107 grid, stamps the eyes, brows, nose and mouth pixel by pixel and outlines it. The picture is made once per look and
    kept in memory (PIC) as a blob URL; an <img data-lk> that asked before it was ready is filled in when it is.
    portrait() and hasPhoto() (index.html) ask lookHas/lookImg when a wrestler has no photo: a photo always wins.
-   The editor: lookTabs/lookBody inside Create a wrestler (renderCreate, index.html), openLook(id) from the profile. */
+   The editor: lookTabs/lookBody inside Create a wrestler (renderCreate, index.html) and a makeover (rebrand.js),
+   openLook(id) from the profile.
+   Prospects (Indies, ROH, overseas) have a look without anything saved: ownLook, below. */
 'use strict';
 (function(){
 const INK='#0d0b11',CX=240,MARK='#ff00fe';/* MARK: dithered between the skin and its shadow */
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),hex=a=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),dark=(c,t)=>hex(mix(rgb(c),[13,11,17],t));
 const f1=n=>Math.round(n*10)/10;
+/* the dice: Math.random, except while a prospect's look is drawn from their name */
+let RND=Math.random;const any=a=>a[Math.floor(RND()*a.length)],odds=n=>RND()<n;
 /* ---------- the choices ---------- */
 /* skin: base, shadow, light, deep shadow */
 const SKINS={porcelain:['#f3c9a9','#c98a6c','#ffe6cf','#8a4b3a'],fair:['#e8b48a','#b5764f','#ffd3ac','#7a432c'],tan:['#d99a68','#a4633f','#f6c391','#6d3821'],olive:['#c98d5c','#915936','#eab984','#5c311c'],brown:['#94592f','#613418','#c4854f','#3a1c0c'],deep:['#6d4027','#432414','#a4683f','#26120a']};
@@ -226,12 +230,13 @@ function beard(r,form,jw,ch){const b=r.beard,c=b.c,hi=b.hi,L=q=>at(q);
 
 function sockets(r,F,SH){return (r.mask?'':[-1,1].map(s=>fill(P(at([[14,146],[36,142],[60,148],[58,166],[36,174],[16,168]],s),true),SH)).join(''))+(r.paint?paint(r,F?162:158):'')}
 /* ---------- the pixels ---------- */
+const CK=new Int32Array(36),CN=new Float64Array(36);
 const load=svg=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(new Error('look'));im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
 async function lookDraw(w,look){const r=recipe(w,look),F=!M(w),K=6,W=80,H=107;
  const im=await load(figure(r)),c=document.createElement('canvas');c.width=480;c.height=642;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,480,640);const d=x.getImageData(0,0,480,642).data;
  const G=[],sk=SKINS[r.skin];const S=rgb(sk[0]),SH=rgb(sk[1]),HI=rgb(sk[2]),DK=rgb(sk[3]),INKc=rgb(INK);
- for(let j=0;j<H;j++)for(let i=0;i<W;i++){const m={};let best=null;for(let b=0;b<K;b++)for(let a=0;a<K;a++){const p=((j*K+b)*480+i*K+a)*4,k=d[p+3]<128?'0':d[p]+','+d[p+1]+','+d[p+2];m[k]=(m[k]||0)+(k==='13,11,17'?1.25:1);if(best===null||m[k]>m[best])best=k}
-  let v=best==='0'?null:best.split(',').map(Number);if(v&&v[0]>90&&v[1]<30&&Math.abs(v[0]-v[2])<30)v=(i+j)%2?S:SH;G.push(v)}
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){/* the commonest colour of the 6x6 block wins (-1: see-through; the outline counts a little extra) */let n=0,best=-2,top=0;for(let b=0;b<K;b++)for(let a=0;a<K;a++){const p=((j*K+b)*480+i*K+a)*4,k=d[p+3]<128?-1:d[p]<<16|d[p+1]<<8|d[p+2];let q=0;while(q<n&&CK[q]!==k)q++;if(q===n){CK[n]=k;CN[n++]=0}CN[q]+=k===0x0d0b11?1.25:1;if(k===best)top=CN[q];else if(CN[q]>top){best=k;top=CN[q]}}
+  let v=best<0?null:[best>>16,best>>8&255,best&255];if(v&&v[0]>90&&v[1]<30&&Math.abs(v[0]-v[2])<30)v=(i+j)%2?S:SH;G.push(v)}
  const put=(i,j,v)=>{if(i>=0&&j>=0&&i<W&&j<H)G[j*W+i]=v},get=(i,j)=>i<0||j<0||i>=W||j>=H?null:G[j*W+i];
  /* stamps: x runs outwards from the middle of the face (column 40) */
  const e=r.face,wh=[251,246,236],ir=rgb(r.eye||'#3c2415'),br=rgb(r.brow||INK),ey=F?26:25;
@@ -261,7 +266,171 @@ async function lookDraw(w,look){const r=recipe(w,look),F=!M(w),K=6,W=80,H=107;
 /* ---------- pictures, made once ---------- */
 const PIC=new Map(),BUSY=new Set(),LAST={};
 const BLANK='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-const lookOf=w=>w&&w.look&&typeof w.look==='object'?(w.look[w.al]||w.look.f||w.look.h||null):null;
+/* ---------- wrestlers who come with a look: everyone who can turn up on a scouting board, on a tape or on ROH ----------
+   lookOf: the look they were given (w.look) first, then their own from NAMED (known wrestlers) or ACTS (gimmick acts),
+   then one drawn from their name. It's worked out, never saved, so every device sees the same one; rebrand.js saves it
+   on the wrestler when their name changes, so a new name never changes the person.
+   A line: name|build|skin|hairstyle|hair colour|facial hair|outfit|main colour|second colour|anything else, key:choice (OPTS) */
+const NAMED=`Leon Slater|lean|brown|twists|black|none|bare|teal|gold
+Nic Nemeth|athletic|fair|wave|blond|none|bare|black|pink
+Frankie Kazarian|athletic|tan|wave|black|goatee|bare|navy|white
+Mance Warner|athletic|fair|wave|brown|beard|jacket|blue|brown
+Mustafa Ali|athletic|olive|short|black|beard|jacket|white|black
+EFFY|athletic|fair|short|pink|stache|studs|black|pink
+Bear Bronson|big|fair|short|brown|long|singlet|brown|gold
+Moose|big|deep|bald|black|beard|bare|white|gold
+Krule|big|porcelain|wave|black|none|tank|black|red|fp:half pc:white
+1 Called Manders|big|fair|short|brown|beard|jacket|brown|black
+Matt Riddle|athletic|fair|wave|blond|goatee|bare|green|gold
+Joey Janela|athletic|fair|wave|brown|none|jacket|black|red|v:shades
+Joshua Bishop|big|fair|wave|brown|beard|tank|black|red
+Kerry Morton|athletic|fair|wave|blond|none|robe|red|gold
+Trevor Lee|athletic|fair|wave|brown|long|jacket|black|green
+Eddie Edwards|athletic|fair|buzz|brown|beard|tank|black|red
+Gringo Loco|big|fair|short|brown|goatee|singlet|red|white
+Alex Kane|big|deep|short|black|beard|singlet|black|gold
+Rich Swann|lean|deep|braids|black|beard|bare|gold|purple
+Daga|athletic|olive|short|black|beard|bare|black|red|t:left
+Masha Slamovich|strong|porcelain|wave|ginger|none|top|red|black
+Steph De Lander|strong|fair|wave|blond|none|top|pink|black
+Jody Threat|strong|fair|undercut|pink|none|tank|black|red
+Man Like DeReiss|lean|deep|short|black|goatee|jacket|red|white
+Michael Oku|lean|deep|twists|black|none|straps|gold|black
+Luke Jacobs|athletic|fair|short|brown|beard|singlet|black|white
+Robbie X|lean|fair|short|brown|beard|bare|green|black
+Ricky Knight Jr.|athletic|fair|short|brown|goatee|jacket|black|gold
+Kidd Bandit|fit|tan|short|pink|none|top|pink|teal
+Session Moth Martina|fit|fair|wave|blond|none|top|pink|lime|x:grin
+Yota Tsuji|big|tan|wave|black|goatee|jacket|gold|black
+Zack Sabre Jr.|lean|porcelain|short|brown|none|bare|black|red|x:smirk
+Yoshiki Inamura|big|tan|buzz|black|none|bare|black|red
+KENTA|athletic|tan|short|black|goatee|bare|black|white
+El Desperado|athletic|tan|short|black|none|jacket|black|white|k:lucha
+Shota Umino|athletic|fair|slick|blond|none|studs|black|gold
+Oleg Boltin|big|fair|buzz|brown|none|singlet|blue|gold
+Yuya Uemura|athletic|tan|short|black|none|bare|red|white
+Shingo Takagi|big|tan|slick|black|goatee|jacket|black|red
+Kenoh|athletic|tan|mohawk|red|none|bare|red|black
+Kaito Kiyomiya|athletic|fair|wave|blond|none|jacket|green|gold
+Saya Kamitani|fit|porcelain|wave|black|none|studs|black|red|hs:red
+Sareee|fit|porcelain|tail|brown|none|top|red|gold
+Momo Watanabe|strong|porcelain|wave|black|none|top|black|purple
+Starlight Kid|fit|porcelain|wave|black|none|top|black|purple|k:lucha
+AZM|fit|porcelain|tail|black|none|top|purple|gold
+Miyu Yamashita|fit|porcelain|tail|brown|none|top|black|red
+Templario|big|tan|short|black|none|bare|white|gold|k:lucha
+Laredo Kid|lean|tan|short|black|none|bare|blue|gold|k:lucha
+Averno|athletic|olive|short|black|none|tank|black|red|k:lucha
+Atlantis Jr.|athletic|tan|short|black|none|bare|blue|white|k:lucha
+Titán|lean|tan|short|black|none|bare|red|gold|k:lucha
+Volador Jr.|athletic|olive|short|black|goatee|jacket|teal|black
+Galeno del Mal|big|olive|short|black|none|singlet|black|green|k:lucha
+Bárbaro Cavernario|big|olive|wave|black|long|tank|brown|gold
+Lady Flammer|fit|tan|wave|black|none|top|black|orange|k:lucha
+Zeuxis|strong|olive|wave|black|none|top|gold|black
+Dalys|big|olive|wave|brown|none|tank|red|black
+Dalton Castle|athletic|fair|slick|blond|beard|robe|teal|gold|x:smirk
+QT Marshall|athletic|fair|short|black|goatee|bare|black|red
+Adam Priest|athletic|fair|slick|brown|stache|singlet|red|white
+Big Boom! A.J.|big|fair|short|brown|beard|tank|red|gold|x:grin
+Jacked Jameson|big|tan|short|brown|none|tank|blue|white|x:grin
+JD Drake|big|fair|bald|brown|long|singlet|black|blue
+Myles Hawkins|lean|brown|short|black|none|bare|green|white
+Isiah Kassidy|lean|brown|twists|black|none|jacket|purple|gold
+Marq Quen|lean|deep|braids|black|goatee|jacket|gold|purple
+Lacey Lane|fit|brown|wave|black|none|top|red|black|hs:red
+VertVixen|strong|fair|wave|red|none|top|green|black
+Viva Van|fit|fair|wave|black|none|studs|black|red
+Christyan XO|strong|brown|wave|black|none|top|pink|black
+Trish Adora|strong|deep|braids|black|none|top|red|black
+Isla Dawn|fit|porcelain|wave|black|none|robe|black|purple
+Bryan Keith|athletic|olive|wave|black|beard|jacket|brown|black|x:smirk
+Zayda Steel|fit|fair|wave|blond|none|top|pink|black
+Billie Starkz|fit|porcelain|tail|brown|none|top|purple|teal
+Jay Lethal|athletic|deep|short|black|goatee|bare|gold|black
+Tony Nese|athletic|tan|short|black|goatee|bare|blue|black
+Angelico|lean|fair|wave|blond|beard|jacket|white|gold
+Evil Uno|big|fair|short|black|none|singlet|black|purple|k:lucha
+Alex Reynolds|athletic|fair|slick|black|beard|singlet|black|purple
+Matt Sydal|lean|fair|short|brown|beard|robe|orange|gold
+Dante Martin|lean|brown|afro|black|none|jacket|teal|white
+Darius Martin|lean|brown|twists|black|none|jacket|teal|white
+Griff Garrison|athletic|fair|wave|blond|none|bare|black|gold
+Cole Karter|athletic|fair|undercut|brown|none|bare|black|teal
+Zack Gibson|athletic|fair|buzz|brown|none|tank|black|green
+James Drake|athletic|fair|slick|black|goatee|tank|black|green
+Aaron Solo|athletic|tan|undercut|black|goatee|bare|red|black
+Alec Price|lean|fair|wave|blond|none|jacket|green|white
+Anthony Henry|athletic|fair|buzz|brown|beard|singlet|black|blue
+Ariya Daivari|athletic|olive|short|black|beard|jacket|gold|black|n:gold
+Carlie Bravo|athletic|brown|short|black|goatee|tank|green|black
+Jordan Oliver|lean|fair|short|brown|none|jacket|red|white
+Josh Woods|athletic|fair|short|brown|beard|singlet|navy|white
+Marshall Von Erich|big|fair|wave|brown|long|bare|black|gold
+Ross Von Erich|athletic|fair|wave|blond|beard|bare|green|gold
+Matt Menard|athletic|fair|slick|brown|stache|jacket|pink|white
+Mike Bennett|athletic|fair|short|brown|beard|studs|black|red
+Nick Comoroto|big|fair|wave|black|long|singlet|black|red
+Ortiz|athletic|olive|wave|black|beard|tank|black|gold
+Satnam Singh|big|brown|short|black|beard|singlet|black|gold
+Scorpio Sky|athletic|brown|short|black|beard|jacket|white|gold
+Serpentico|lean|tan|short|black|none|tank|black|lime|k:lucha
+Shawn Dean|athletic|brown|buzz|black|goatee|singlet|navy|white
+Diamanté|strong|tan|braids|black|none|studs|black|red
+Rachel Ellering|strong|fair|tail|blond|none|top|blue|white`;
+/* gimmick acts (gimmicks.js), by key */
+const ACTS=`mime|lean|porcelain|slick|black|none|tank|white|black|x:stern fp:under pc:black
+timeshare|big|fair|slick|blond|stache|jacket|teal|white|x:grin
+dblmeat|big|fair|bald|brown|beard|tank|red|white|x:grin
+seger1|athletic|fair|wave|brown|beard|jacket|brown|white|x:stern
+seger2|athletic|tan|wave|blond|none|jacket|pink|gold|x:grin v:shades
+predator|athletic|deep|braids|black|none|straps|grey|lime|x:smirk e:ice fp:under pc:lime
+minotaur|big|brown|mohawk|brown|beard|straps|brown|gold|x:scowl e:red
+priest|lean|fair|short|silver|beard|robe|black|white|x:stern
+deppcuz|lean|tan|wave|brown|goatee|jacket|black|red|x:smirk v:shades
+bakula|athletic|fair|short|brown|none|jacket|navy|white|x:stern
+butternuts|lean|fair|short|ginger|none|singlet|orange|green|x:grin
+asapgreg|lean|tan|short|black|none|tank|red|white|x:scowl
+beefsteak|big|olive|slick|black|stache|singlet|red|white|x:grin
+wingspan|lean|fair|slick|brown|none|jacket|brown|gold|x:stern
+bubbler|big|fair|buzz|blond|beard|singlet|blue|teal|x:grin
+finewine|fit|fair|wave|silver|none|robe|purple|gold|x:smirk
+apollo|athletic|fair|buzz|brown|none|jacket|white|blue|x:stern
+tiger|athletic|tan|mohawk|ginger|stache|straps|orange|black|x:grin fp:under pc:black
+turbo|lean|fair|wave|blond|none|tank|black|gold|x:grin m:bolt
+hughandshake|lean|porcelain|short|brown|none|tank|grey|blue|x:stern
+binoculars|athletic|fair|short|black|goatee|jacket|green|brown|x:smirk v:shades
+kraken|big|porcelain|twists|green|long|singlet|teal|purple|x:scowl m:skull
+samurai|athletic|fair|topknot|brown|goatee|robe|red|gold|x:scowl
+cuba3|athletic|deep|short|black|goatee|jacket|gold|black|x:grin
+cooldad|big|fair|short|brown|stache|tank|white|blue|x:grin
+volkoff|big|fair|wave|blond|goatee|tank|red|gold|m:star
+boomer|athletic|porcelain|slick|brown|none|singlet|grey|navy|x:scowl
+keides|lean|tan|wave|brown|stache|bare|red|white|x:grin t:left
+mahogony|athletic|tan|slick|brown|stache|robe|brown|gold|x:smirk
+scoot|lean|brown|undercut|pink|none|tank|lime|purple|x:grin`;
+const table=(t,key)=>new Map(t.split('\n').map(l=>{const f=l.split('|'),k={o:'down',w:'yes'};['b','s','h','hc','f','g','c1','c2'].forEach((x,i)=>k[x]=f[i+1]);
+ (f[9]||'').split(' ').filter(Boolean).forEach(x=>{const [a,v]=x.split(':');k[a]=v});k.l=['black','brown','grey','navy'].includes(k.c2)?(['black','brown','grey','navy'].includes(k.c1)?'grey':k.c1):k.c2;return [key(f[0]),k]}));
+let NM=null,AC=null;const named=w=>(NM=NM||table(NAMED,slug)).get(w.id),act=w=>w.gim&&(AC=AC||table(ACTS,x=>x)).get(w.gim);
+/* rookies' ids: rk12 (signed or on a board), tp12 (a tape), rh3-ab12 (ROH's own roster) */
+const fresh=w=>/^(rk|tp)\d|^rh\d+-/.test(w.id||'');
+/* the masked names from Mexico wear their name's colour */
+const LUCHA=[[/dorad|solar|estrella/i,'gold','black'],[/azul/i,'blue','white'],[/roj|escarlata/i,'red','black'],[/platead/i,'grey','white'],[/negr/i,'black','teal'],[/jade/i,'green','gold'],[/rel[aá]mpago/i,'teal','gold'],[/tit[aá]n/i,'purple','gold']];
+const OWN=new Map();
+function ownLook(w){if(!w||w.cw)return null;const n=named(w);if(!n&&!fresh(w))return null;
+ const who=w.aka||(w.so&&w.so.old)||w.name||'',id=[n?w.id:who,n?'':w.gim||'',w.g,w.st,w.from||''].join('|');let o=OWN.get(id);if(!o){if(OWN.size>600)OWN.clear();OWN.set(id,o=drawUp(w,n||act(w),who))}return o}
+function drawUp(w,set,who){
+ if(set)return {f:clean(Object.assign({x:'stern'},set),w),h:clean(Object.assign({x:'scowl'},set),w)};
+ let a=2166136261;for(const c of who+w.g){a^=c.codePointAt(0);a=Math.imul(a,16777619)}
+ RND=()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296};
+ try{const G={fl:'flip',te:'tech',br:'blood',sh:'chaos',pw:'beef'}[w.st]||'beef',f=lookRandom({g:w.g,al:'f',fgc:G}),h=lookRandom({g:w.g,al:'h',fgc:G});
+  if(w.from==='jp'){f.s=any(['porcelain','fair','fair','tan']);f.hc=odds(.6)?'black':any(['brown','blond','red','silver','purple']);f.e='brown'}
+  if(w.from==='mx'){f.s=any(['tan','olive','brown']);f.hc='black';f.e='brown';const c=LUCHA.find(x=>x[0].test(who));if(c||odds(.7))f.k=h.k='lucha';if(c){f.c1=h.c1=c[1];f.c2=h.c2=c[2];f.l=h.l=c[2]==='black'?c[1]:c[2]}}
+  else h.k=f.k;
+  /* a heel turn changes their gear and their face, not who they are */
+  ['b','s','j','e','f','h','hc','hs','t','z'].forEach(k=>h[k]=f[k]);return {f:clean(f,w),h:clean(h,w)}}finally{RND=Math.random}}
+const bothOf=w=>w&&w.look&&typeof w.look==='object'?w.look:ownLook(w);
+const lookOf=w=>{const l=bothOf(w);return l?l[w.al]||l.f||l.h||null:null};
 const keyOf=(w,k)=>{const c=clean(k,w);return (M(w)?'M':'F')+OPTS.map(o=>c[o[0]]||'').join('-')};
 /* drawn one at a time, cards before the editor's option pictures. An option picture nobody is looking at any more is skipped */
 const Q=[],QT=[];let RUN=false;
@@ -274,9 +443,12 @@ async function run(){while(Q.length||QT.length){const t=!Q.length,q=t?QT.shift()
 /* trying looks on makes a lot of pictures: past 300, the oldest ones not on screen go (they're drawn again if needed) */
 function trim(){if(PIC.size<=300)return;const on=new Set([...document.querySelectorAll('img[data-lk]')].map(i=>i.dataset.lk));for(const [key,u] of PIC){if(PIC.size<=200)break;if(on.has(key)||Object.values(LAST).includes(u))continue;PIC.delete(key);URL.revokeObjectURL(u)}}
 window.lookHas=w=>!!lookOf(w);
+/* a known wrestler in a look of their own could still use a photo (Photo Studio) */
+window.lookOwn=w=>!!(w&&!w.look&&named(w));
+/* the look they have on, filled in · both looks, to keep on the wrestler */
+window.lookNow=w=>{const k=lookOf(w);return k?clean(k,w):null};window.lookBoth=w=>{const l=bothOf(w);return l?JSON.parse(JSON.stringify(l)):null};
 window.lookImg=function(w){const k=lookOf(w),key=keyOf(w,k),u=PIC.get(key);if(!u)make(w,k,key);else LAST[w.id]=u;return `<img src="${u||LAST[w.id]||BLANK}" data-lk="${key}" alt="">`};
 /* ---------- a full look at random, from who they are ---------- */
-const any=a=>a[Math.floor(Math.random()*a.length)],odds=n=>Math.random()<n;
 window.lookRandom=function(w){const m=M(w),hl=w.al==='h',G=w.fgc||'',k={};
  OPTS.forEach(o=>k[o[0]]=any(Object.keys(choices(o,w))));
  k.b=G==='beef'?'big':G==='flip'?(m?'lean':'fit'):G==='blood'?(m?any(['athletic','big']):'strong'):k.b;
@@ -307,7 +479,7 @@ window.lookCard=function(w,look,name){const t=Object.assign({ring:60,mic:60,pop:
  try{return typeof tcCard==='function'?`<div class="lkcard">${tcCard(t,{noWear:true,nofg:true})}</div>`:`<div class="lkcard">${face(t)}</div>`}catch(e){console.warn('look card',e);return ''}};
 /* changing the look of someone on your roster */
 let ED=null;
-window.openLook=function(id){if(mpLocked())return;const w=S.w[id];if(!w||w.own!=='p'||!w.cw)return;const k=lookOf(w);ED={id,tab:'body',look:k?clean(k,w):lookRandom(w)};edit()};
+window.openLook=function(id){if(mpLocked())return;const w=S.w[id];if(!w||w.own!=='p'||!(w.cw||lookHas(w)))return;const k=lookOf(w);ED={id,tab:'body',look:k?clean(k,w):lookRandom(w)};edit()};
 window.lookSet=(k,v)=>{if(ED){ED.look[k]=v;edit(1)}};window.lookTab=t=>{if(ED){ED.tab=t;edit(1)}};
 window.lookDice=()=>{const w=ED&&S.w[ED.id];if(w){ED.look=lookRandom(w);edit(1)}};
 window.lookSave=function(){if(mpLocked())return;const e=ED,w=e&&S.w[e.id];if(!w||w.own!=='p')return;w.look=Object.assign({},w.look,{[w.al]:clean(e.look,w)});ED=null;save();render();showW(w.id);toast(`${w.name} has a new look.`)};

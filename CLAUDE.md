@@ -78,8 +78,8 @@ v510 converted the old wrappers mechanically, so their label is the file name.
 | `frontoffice.js`, `trades.js` | Tampering, injury decisions, trades |
 | `gotaway.js` | The ones that got away: `w.bye[seat]` remembers how a wrestler left a GM; nightly callbacks (`S.byeHit`), the grudge price (`byeGrudge`, read by `mkt`), homecomings, the season-end recap (v825) |
 | `farm.js`, `rohleague.js`, `gimmicks.js` | ROH farm, prospect tapes, gimmick prospects |
-| `looks.js` | Pixel-art looks for created wrestlers (v943): `w.look={f,h}`, a face and a heel look, each a short list of choices from the `OPTS` table (cosmetic only). `portrait()`/`hasPhoto()` use it when there's no photo; the editor sits in Create a wrestler and `openLook(id)` on the profile. A new option goes in `OPTS`, `recipe()` and the drawing |
-| `rebrand.js` | Fresh-start sheet (new ring name, face/heel) before a call-up or an ROH signing (v341) |
+| `looks.js` | Pixel-art looks for created wrestlers (v943) and prospects (v944): `w.look={f,h}`, a face and a heel look, each a short list of choices from the `OPTS` table (cosmetic only). `portrait()`/`hasPhoto()` use it when there's no photo; the editor sits in Create a wrestler and `openLook(id)` on the profile. A new option goes in `OPTS`, `recipe()` and the drawing. Prospects' looks (`ownLook`) are worked out, never saved: a line in `NAMED` (known wrestlers) or `ACTS` (gimmicks), else drawn from their name — add a line when you add a known name to farm.js/`ROH_RAW` or a gimmick |
+| `rebrand.js` | Fresh-start sheet (makeover, new ring name, face/heel) before a call-up or a prospect signing, ROH or AEW (v341, v944) |
 | `history.js`, `hype.js`, `titlepic.js` | History book, PPV build-up, title picture |
 | `squash.js`, `openchal.js`, `teamsug.js` | Squash matches, open challenges, suggested tag teams |
 | `challenges.js` | Challenge scenarios |
