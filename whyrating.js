@@ -60,7 +60,7 @@ function rwMatch(m,ctx,o){const W={};const all=o.all,sides=o.sides,multi=o.multi
  if(o.typeB){const f=all.filter(w=>fgOf(w).includes('flip')).length,c=all.filter(w=>fgOf(w).includes('chaos')).length;
   W['Multi-person chaos']=`${list([f?`${f} Flippy`:'',c?`${c} Chaos`:''])} in a multi-person match`}
  if(o.traitB){const l=[],g=(t,ok,say)=>{const ws=all.filter(w=>ok&&hasT(w,t));if(ws.length)l.push(`${TRAITS[t].n}: ${list(ws.map(nm))} (${say})`)};
-  g('bigm',ctx.ppv,'PPV');g('dare',multi,'wild match');g('show',o.main,'main event');W.Traits=l.join(' · ')}
+  g('bigm',ctx.ppv,'PPV');g('dare',multi,'wild match');g('show',o.main,'main event');g('mouse',o.plain,'no stipulation');W.Traits=l.join(' · ')}
  /* Story */
  if(o.heat>0){let bp=null,bh=-1;opPairs(sides).forEach(([a,b])=>{const h=heatOf(a.id,b.id);if(h>bh){bh=h;bp=[a,b]}});
   if(bp)W['Feud heat']=`${nm(bp[0])} vs ${nm(bp[1])}: ${tierWord(bh)} (heat ${Math.round(bh)})${ctx.ppv?' · PPV boost':''}`}

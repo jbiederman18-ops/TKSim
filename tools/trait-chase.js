@@ -46,7 +46,7 @@ function chTry(c,show,taken){const w=S.w[c.id],g=w.tg,t=g.t,ppv=!!show.ppv,card=
  if(t==='iron')return stip(Object.keys(STIPS).filter(k=>STIPS[k].inj>=TR_ROUGH&&!STIPS[k].fd));
  if(t==='monster'){const L=sqLocal(w,'p',card);return L&&put({type:'squash',loc:1,sides:[[w.id],[L.id]]})?1:say('no slot')}
  if(t==='story'){const f=foe();if(!f)return say('no foe');const h=heatOf(w.id,f.id);if((g.x||0)<g.xn){if(h<trHeatAt())promo(f);const ok=!f.inj&&f.fat<=FAT_OK&&freeO(f)&&(ppv||h<trHeatAt()&&!recentMeets(w.id,f.id).includes(AW()-1));return ok&&put({type:'singles',sides:[[w.id],[f.id]],fin:'clean'})?1:say('building')}return pool.length&&put({type:'singles',sides:[[w.id],[best(pool)[0].id]]})?1:say('no slot')}
- if(['ringg','under','crowd'].includes(t)){const l=best(pool.filter(o=>t==='ringg'?o.ring<=g.bar:t==='under'?o.pop>=g.bar:1));return l.length?put({type:'singles',sides:[[w.id],[l[0].id]],fin:'clean'})?1:say('no slot'):say('no such opponent')}
+ if(['ringg','under','crowd','mouse'].includes(t)){const l=best(pool.filter(o=>t==='mouse'?trQuick(o):t==='ringg'?o.ring<=g.bar:t==='under'?o.pop>=g.bar:1));return l.length?put({type:'singles',sides:[[w.id],[l[0].id]],fin:'clean'})?1:say('no slot'):say('no such opponent')}
  return stip(trStips(t))}
 const chemTag=(a,b)=>{try{return chemOpp(a,b)}catch(e){return 0}};
 /* tasks: [trait, band]; bands by popularity place on the roster */

@@ -22,7 +22,7 @@ Current baseline (v933, goals started from zero, no head start): bronze about 5 
 import argparse, asyncio, collections, json, math, os, random, socket, statistics as st, subprocess, sys, time
 from playwright.async_api import async_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ALL = 'mouth crowd tag dare show hilite ringg under bigm story work heatm monster subs suplex hard bleed dirty power iron'.split()
+ALL = 'mouth crowd tag dare show hilite ringg under bigm story work heatm monster subs suplex hard bleed dirty power iron mouse'.split()
 ap = argparse.ArgumentParser(); ap.add_argument('--games', type=int, default=36); ap.add_argument('--only', default=''); ap.add_argument('--par', type=int, default=9)
 A = ap.parse_args(); T = [t for t in A.only.split(',') if t] or ALL
 PRE = open(ROOT + '/tools/balance-sim.js').read() + ';\n' + open(ROOT + '/tools/trait-chase.js').read()
