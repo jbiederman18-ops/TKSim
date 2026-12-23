@@ -11,15 +11,15 @@
 (function(){
 const PK=['h','hc','sk','g','c1','c2','pt','m','q','qc','v','n'],MAIN=['h','g','q','v','n'],CW=480;
 /* over a photo: what covers their own hair comes first, what needs a short or shaved head second; shaved looks can't be shown */
-const HAIR_ON=[['Works on anyone',['wave','curtains','bangs','side','half','wet','longcurl','big','shag','lob','bob','mullet','undercut','pigtails','braids','sidebraid','boxbraids','viking','dreads','afro']],
- ['Best on short hair or a shaved head',['short','crop','part','peak','slick','quiff','spiky','curly','flat','tail','hightail','topknot','buns','crownbraid','cornrows','twists','puffpair','hightop','skullet','mohawk','liberty']]];
+const HAIR_ON=[['Works on anyone',['wave','curtains','bangs','side','half','wet','longcurl','big','shag','wild','lob','bob','mullet','undercut','pigtails','braids','sidebraid','boxbraids','viking','dreads','afro']],
+ ['Best on short hair or a shaved head',['short','crop','part','peak','slick','quiff','spiky','curly','flat','tail','hightail','topknot','buns','potter','crownbraid','cornrows','twists','puffpair','hightop','skullet','mohawk','liberty']]];
 /* outfits that are mostly bare skin have nothing to lay over a photo */
-const GEAR_OFF=['bare','net','harness','corset','straps','top','halter'];
+const GEAR_OFF=['bare','net','harness','corset','straps','top','halter'],NECK_OFF=['fins'];/* fins stand behind the body, which a photo has no room for */
 const has=(o,v)=>Object.prototype.hasOwnProperty.call(o,v),lim=(v,a,b)=>Math.max(a,Math.min(b,Math.round(+v)||0));
 const LIM={x:120,y:120,s:50,t:40};
 const adj=a=>Array.isArray(a)?[lim(a[0],-LIM.x,LIM.x),lim(a[1],-LIM.y,LIM.y),lim(a[2],-LIM.s,LIM.s),lim(a[3],-LIM.t,LIM.t)]:[0,0,0,0];
 function pxClean(p,w){if(!p||typeof p!=='object')return null;const o={};
- PK.forEach(k=>{const v=p[k];if(typeof v==='string'&&v!=='none'&&has(lookOpts(k,w),v)&&!(k==='g'&&GEAR_OFF.includes(v)))o[k]=v});
+ PK.forEach(k=>{const v=p[k];if(typeof v==='string'&&v!=='none'&&has(lookOpts(k,w),v)&&!(k==='g'&&GEAR_OFF.includes(v))&&!(k==='n'&&NECK_OFF.includes(v)))o[k]=v});
  if(!MAIN.some(k=>o[k]))return null;const a=p.a||{},h=adj(a.h),b=adj(a.b);if(h.some(Boolean)||b.some(Boolean))o.a={h,b};return o}
 /* ---------- the photo and its face ---------- */
 let FIT=null;const HASH={};
@@ -85,7 +85,7 @@ function nudge(g,label){const B=(i,d,t,s)=>`<button type="button" class="btn sec
 function body(w){const p=ED.px,t=ED.tab;
  if(t==='hair')return (p.h?sw(w,'hc','Hair colour'):'')+opts(w,'h','Hairstyle',HAIR_ON)+(p.h?sw(w,'sk','Streak'):'');
  if(t==='gear')return (p.g?sw(w,'c1','Main colour')+sw(w,'c2','Second colour'):'')+opts(w,'g','Outfit',groups('g',GEAR_OFF))+(p.g?opts(w,'pt','Pattern',[['',Object.keys(lookOpts('pt',w))]]):'');
- if(t==='head')return (p.q?sw(w,'qc','Headwear colour'):'')+opts(w,'v','Eyewear',[['',Object.keys(lookOpts('v',w))]])+opts(w,'n','Around the neck',[['',Object.keys(lookOpts('n',w))]])+opts(w,'q','Headwear',groups('q'));
+ if(t==='head')return (p.q?sw(w,'qc','Headwear colour'):'')+opts(w,'v','Eyewear',[['',Object.keys(lookOpts('v',w))]])+opts(w,'n','Around the neck',[['',Object.keys(lookOpts('n',w)).filter(v=>!NECK_OFF.includes(v))]])+opts(w,'q','Headwear',groups('q'));
  const hd=p.h||p.q||p.v,bd=p.g||p.n;return !hd&&!bd?'<p class="muted tiny">Pick some hair, an outfit or a hat first, then line it up with the photo here.</p>'
   :`<p class="muted tiny">Line the pieces up with the photo.</p>${hd?nudge('h','Hair, hat and eyewear'):''}${bd?nudge('b','Outfit and neckwear'):''}<button type="button" class="btn ghost" onclick="pxReset()">Back to the usual place</button>`}
 function edit(keep){const w=S.w[ED.id];if(!pxCan(w)){ED=null;return closeModal()}const any=pxClean(ED.px,w);

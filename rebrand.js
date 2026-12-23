@@ -45,7 +45,7 @@ function makeover(keep){const r=RB,w=Object.assign({},r.w,{al:r.al});
  <button class="btn mt" onclick="rbKeep()">Use this look</button><button class="btn ghost" onclick="rbBack()">Cancel</button>`,keep)}
 const typed=()=>{RB.n=clean((document.getElementById('rbName')||{}).value)||RB.n};
 window.rbMake=function(){if(!RB)return;typed();RB.mk=Object.assign({},wears(RB));RB.tab='hair';sheet()};
-window.rbLook=(k,v)=>{if(RB&&RB.mk){RB.mk[k]=v;sheet(1)}};window.rbTab=t=>{if(RB){RB.tab=t;sheet(1)}};
+window.rbLook=(k,v)=>{if(RB&&RB.mk){lookPut(RB.mk,k,v,RB.w);sheet(1)}};window.rbTab=t=>{if(RB){RB.tab=t;sheet(1)}};
 window.rbDice=()=>{if(RB&&RB.mk){const k=lookRandom(Object.assign({},RB.w,{al:RB.al}));/* new hair and gear on the same person */['b','s','j','e','es','eb','ns','dt','z'].forEach(x=>k[x]=RB.mk[x]);RB.mk=k;sheet(1)}};
 window.rbKeep=()=>{if(RB&&RB.mk){RB.look=lookClean(RB.mk,RB.w);RB.mk=null;sheet()}};
 window.rbBack=()=>{if(RB){RB.mk=null;sheet()}};window.rbOld=()=>{if(RB){typed();RB.look=null;sheet(1)}};
