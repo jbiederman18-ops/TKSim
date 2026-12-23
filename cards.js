@@ -923,9 +923,15 @@ function lineDeck(){if(!on())return;const m=document.querySelector('#modal .sbod
   m.querySelectorAll(':scope>.h.mhd, :scope>.duo').forEach(x=>x.style.display='none')}
  else if(cu&&cu.k==='tape'){const nmEl=m.querySelector('.brow b, .scene b');const nm=nmEl?nmEl.textContent.replace(/^[^A-Za-z]+/,'').trim():'';
   const hd=document.createElement('div');hd.className='tclh';
-  hd.innerHTML=`<div class="tclc"><div class="tkc fc tcdown" role="button" tabindex="0" aria-label="Watch the tape"><div class="tcf"><div class="tcg">${esc(nm.split(' ').map(x=>x[0]).join('').slice(0,2))}</div><span class="tct must">Prospect</span><div class="tcb"><b class="tcn">${esc(nm)}</b><span class="tcc">On tape</span></div></div><div class="tcback">TK<small>Tap to watch</small></div></div></div><div class="tclt"><span class="tclk">A tape on your desk</span><b>${nm?'Someone sent a tape':'A tape landed'}</b></div>`;
+  /* the prospect's own card, face down: a tap turns it over to show what they look like */
+  const pw=(S.tapes||[]).map(t=>t.w).find(w=>w&&nmEl&&nmEl.textContent.includes(w.name));
+  const card=pw?tcCard(pw,{noWear:true,tab:'Prospect',tabc:'must',cls:'tcdown'}):'';
+  hd.innerHTML=`<div class="tclc">${card}</div><div class="tclt"><span class="tclk">A tape on your desk</span><b>${nm?'Someone sent a tape':'A tape landed'}</b></div>`;
   const k=m.querySelector('.ibx-k');const q=m.querySelector('.ibx-q');(q||k).after(hd);m.querySelectorAll(':scope>.h.mhd').forEach(x=>x.style.display='none');
-  const c=hd.querySelector('.tcdown');const flip=()=>{if(c.classList.contains('up'))return;c.classList.add('up');buzz();const b=hd.querySelector('.tclt b');if(b&&nm)b.textContent=nm};c.addEventListener('click',flip);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}})}
+  const c=hd.querySelector('.tcdown');if(c){c.removeAttribute('data-tcw');const lab=c.getAttribute('aria-label');c.setAttribute('aria-label','Watch the tape');c.insertAdjacentHTML('beforeend','<div class="tcback">TK<small>Tap to watch</small></div>');
+  /* the picture beside their details would give the card away */
+  const rp=m.querySelector('.haspr .fav.prf');if(rp)rp.style.display='none';
+  const flip=()=>{if(c.classList.contains('up'))return;c.classList.add('up');c.setAttribute('aria-label',lab);buzz();const b=hd.querySelector('.tclt b');if(b&&nm)b.textContent=nm};c.addEventListener('click',flip);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}})}}
  /* the rest of the line: face-down cards */
  const q=m.querySelector('.ibx-q');if(q){q.classList.add('tcq');if(n>1)q.insertAdjacentHTML('beforeend',`<span class="tcqn">${n-1} more waiting</span>`)}
  /* two answers: swipe right for the first, left for the second */
@@ -1069,7 +1075,7 @@ body.tcdragging{user-select:none;-webkit-user-select:none}.tcs,.tcdock{-webkit-u
 #modal .sheet.tcb1{box-shadow:0 -7px 0 -3px #23242a,0 -1px 0 0 var(--gold3)}#modal .sheet.tcb2{box-shadow:0 -7px 0 -3px #23242a,0 -13px 0 -6px #1a1b20,0 -1px 0 0 var(--gold3)}
 #modal .tclh{display:flex;gap:12px;align-items:flex-end;margin:6px 0 12px}#modal .tclc{display:flex;gap:6px;flex:none}#modal .tclc .tkc{--w:100px;cursor:default}#modal .tclc .tkc:only-child{--w:116px}
 #modal .tclt{min-width:0;display:flex;flex-direction:column;gap:4px;padding-bottom:4px}#modal .tclk{font:800 italic 12px/1.1 'BC',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}#modal .tclt b{font:900 italic 21px/1.02 'BC',sans-serif;text-transform:uppercase;text-wrap:balance}
-#modal .tcdown{cursor:pointer}#modal .tcdown .tcback{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#0c0c0e var(--cardbg) center/cover;box-shadow:inset 0 0 0 2px var(--gold3);clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px));font:900 italic 30px/1 'BC',sans-serif;color:var(--gold);transition:transform .35s,opacity .35s}#modal .tcdown .tcback small{font:700 11px/1 'BC',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}#modal .tcdown.up .tcback{transform:perspective(500px) rotateY(90deg);opacity:0}
+#modal .tcdown{cursor:pointer}#modal .tcdown .tcback{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#0c0c0e var(--cardbg) center/cover;box-shadow:inset 0 0 0 2px var(--gold3);border-radius:3px;font:900 italic 30px/1 'BC',sans-serif;color:var(--gold);transition:transform .35s,opacity .35s}#modal .tcdown .tcback small{font:700 11px/1 'BC',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}#modal .tcdown.up .tcback{transform:perspective(500px) rotateY(90deg);opacity:0}
 #modal .tcq .tcqn{font-size:12px;color:var(--mut);margin-left:16px}
 #modal .tcq .ibx-a{clip-path:none;width:26px;height:34px;opacity:1;background:#0c0c0e var(--cardbg) center/cover;box-shadow:inset 0 0 0 1px var(--gold3);margin-right:-10px;transform:rotate(-4deg)}
 #modal .tcq .ibx-a>*{opacity:0}#modal .tcq .ibx-a.on{display:none}

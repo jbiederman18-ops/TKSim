@@ -88,11 +88,9 @@ window.arcCelOf=celOf;
 /* one stat row: label, bar (old value + gain), number with its gain */
 const row=(k,l,v0)=>`<div class="aclr" data-k="${k}"><small>${l}</small><u><i style="width:${v0}%"></i><s style="left:${v0}%;width:0"></s><em style="left:${v0}%"></em></u><span class="v"><b>${v0}</b><span></span><span class="bk"></span></span></div>`;
 
-/* v752: an online league's reveal plays itself, so the celebration plays by itself for a set time
-   (a tap jumps to the end, Continue closes it early) and the reveal holds that long on a payoff segment */
+/* an online league's reveal on Autoplay: the celebration plays by itself for a set time
+   (a tap jumps to the end, Continue closes it early) */
 const ARC_CEL_LG=9000,ARC_CEL_LG_END=7000;window.arcCelLgMs=ARC_CEL_LG;
-/* a segment's notes hold an arc payoff (anyone's: every league screen holds on it, not only the arc owner's) */
-window.arcPayIn=notes=>(notes||[]).some(t=>/^📖✅/.test(String(t||'')));
 function arcCelPlay(e,opt){opt=opt||{};return new Promise(res=>{const c=e&&e.cel;const W=c&&S.w[c.a];if(!c||!W){res();return}e.celShown=1;if(e.lgk)LG_SHOWN.add(e.lgk);
  /* someone else's arc (a league): their name on it */
  const who=W.own&&W.own!=='p'&&typeof nameOf==='function'?nameOf(W.own):'';
@@ -164,6 +162,6 @@ function arcCelPlay(e,opt){opt=opt||{};return new Promise(res=>{const c=e&&e.cel
 window.arcCelPlay=arcCelPlay;
 
 /* payoffs the reveal skipped past (Skip, or a tap that landed the segment) play once it ends */
-hookStep('srFinal','arccel: payoffs not yet celebrated',{after(){try{const R=SRV;if(!R||R.tv&&!R.lg||!R.o)return;const left=[];(R.o.blocks||[]).forEach(b=>(b.segs||[]).forEach(s=>{const e=celOf(s.notes,s);if(e&&!left.includes(e))left.push(e)}));
+hookStep('srFinal','arccel: payoffs not yet celebrated',{after(){try{const R=SRV;if(!R||!R.o)return;const left=[];(R.o.blocks||[]).forEach(b=>(b.segs||[]).forEach(s=>{const e=celOf(s.notes,s);if(e&&!left.includes(e))left.push(e)}));
  if(left.length)setTimeout(async()=>{for(const e of left)await arcCelPlay(e)},400)}catch(e){console.warn('arc cel',e)}}});
 })();

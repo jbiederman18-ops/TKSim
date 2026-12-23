@@ -248,8 +248,8 @@ function lgRvSet(){const o=S.online,L=S.last;delete o.rv;if(!L||!Array.isArray(L
  o.rv={k:(L.season||S.season)*100+L.week,seats:L.pairs[0].blocks.filter(b=>b.brand!=='x').map(b=>canonKey(b.brand))}}
 
 /* ===================== the online-league reveal, on each GM's own time (v762) =====================
-   An online league plays the whole night on the screen of whoever opens it: the match card with every show, segment by
-   segment, straight through, with Skip. Nobody waits on anyone: each GM watches when it suits them, then books the next week. */
+   An online league plays the whole night on the screen of whoever opens it: the match card with every show, a tap for each
+   segment, with Autoplay, Faster and Skip. Nobody waits on anyone: each GM watches when it suits them, then books the next week. */
 function lgTwOk(pr){const cols=(pr.blocks||[]).filter(b=>b.brand!=='x');return typeof srStageHtml==='function'&&cols.length>=2&&cols.length<=4&&Object.keys(pr.ratings||{}).length===cols.length}
 /* the matchup as the solo stage expects it: the shows in order are 'p', 'ai', then 'c' and 'd' for a third and fourth */
 const LG_KS=['p','ai','c','d'];
@@ -274,32 +274,22 @@ function lgReveal(){const L=S&&S.last,pr=L&&Array.isArray(L.pairs)&&L.pairs.leng
  openModal(srStageHtml(o,nm,'lg'));SRV.lg=R;R.sp0=SRV.sp;lgRvSpeed();
  {const bt=document.querySelector('#sr-ctl .sr-bt');if(bt)bt.insertAdjacentHTML('afterbegin',lgRvFastBtn())}
  try{if(typeof pxApply==='function')pxApply(o)}catch(e){console.warn('ppv theme',e)}
- lgRvRun(R);return true}
+ srAutoStart();return true}
 function lgRvLive(){return typeof lgRvOn==='function'&&lgRvOn()}
 function lgRvBare(){return !!(lgRvLive()&&!(ED||PE||CE||PK||CF||QP))}
 /* Faster: an optional quicker pace for the whole reveal, kept on this device until it's turned off */
 const LGRV_FAST=.55,LGRV_FAST_KEY='tksim_lgfast';
 function lgRvFast(){try{return localStorage.getItem(LGRV_FAST_KEY)==='1'}catch(e){return false}}
-function lgRvSpeed(){const R=LGR;if(R&&SRV&&SRV.lg===R)SRV.sp=(R.sp0||1)*(lgRvFast()?LGRV_FAST:1)}
+function lgRvSpeed(){const R=LGR;if(R&&SRV&&SRV.lg===R){SRV.pace=lgRvFast()?LGRV_FAST:1;SRV.sp=(R.sp0||1)*SRV.pace}}
 function lgRvFastBtn(){const on=lgRvFast();return `<button class="mini lgfast${on?' on':''}" id="lg-fast" aria-pressed="${on}" onclick="event.stopPropagation();lgRvFastT()">${on?'Faster ✓':'Faster ⏩'}</button>`}
 function lgRvFastT(){try{localStorage.setItem(LGRV_FAST_KEY,lgRvFast()?'0':'1')}catch(e){}lgRvSpeed();const b=document.getElementById('lg-fast');if(b)b.outerHTML=lgRvFastBtn()}
-/* the reveal plays itself, segment after segment, at the stage's own pace (Skip jumps to the end) */
-async function lgRvRun(R){const live=()=>LGR===R&&lgRvOn(),wait=ms=>new Promise(r=>setTimeout(r,ms*(lgRvFast()?LGRV_FAST:1)));
- await wait(900);
- while(live()&&!SRV.done){const rd=SRV.rounds[SRV.i];if(!rd)break;
-  if(rd.main)await wait(900);if(!live())return;
-  try{await srPlay()}catch(e){}
-  if(!live()||SRV.done)break;
-  await wait(SRV.rounds[SRV.i]&&SRV.rounds[SRV.i].main?2800:2100)}
- if(LGR===R&&srOn())lgRvEnd()}
-/* the stage's ending has no buttons here: put the results and a way back under it */
+/* the stage's ending has no buttons here: put the results and a way back under it, however it got there (a tap, Autoplay or Skip): srFinal calls this */
 function lgRvEnd(){lgRvMarkWatched();const f=document.getElementById('tw-foot');if(!f||f.querySelector('.sr-btns'))return;
  f.insertAdjacentHTML('beforeend',`<div class="sr-btns"><button class="btn" onclick="event.stopPropagation();showResults()">Full results ▸</button><button class="btn sec" onclick="event.stopPropagation();closeModal();go('home');if(S.crisis)setTimeout(openCrisis,250)">Continue</button></div>`)}
 /* the banner: the week's reveal is waiting for you and isn't open on this screen */
 function lgRvBar(){if(!lgRv()||lgRvOn()||lgRvWatched())return '';
  return `<div class="mpbar on">🎬 <span><b>Week ${S.last.week} results are in!</b> · <a href="#" onclick="lgReveal();return false" style="color:var(--gold2)">Watch the reveal</a></span></div>`}
 (function(){const c=document.createElement('style');c.textContent=`
-.srv.lgrv{cursor:default}
 #srv.lgrv .lgfast.on{background:var(--gold2,#f5cf68);color:#141414}
 `;document.head.appendChild(c)})();
 

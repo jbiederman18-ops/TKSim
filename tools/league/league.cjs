@@ -2,8 +2,8 @@
 // (editing the card, opening profiles), then locks in. Checks the waiting-on banner after each lock-in, that the week airs
 // exactly once when the last GM locks in, that every GM's screen opens the results on its own, and that every GM sees
 // the same night (same placings, ratings and fan swings, and the same standings afterwards).
-// v762: the week's reveal plays straight through on each GM's screen, on their own time (nobody waits for another GM);
-// the test checks that every screen's reveal moves on its own and plays to the end. GOTIT=1: GMs dismiss "Card locked in"
+// The week's reveal waits for each GM's taps, on their own time (nobody waits for another GM): the test checks that it holds
+// until a tap, that a tap moves only that screen, that Autoplay plays it to the end, and that every screen shows the same arc stops. GOTIT=1: GMs dismiss "Card locked in"
 // (by default they leave it up — the reveal must open over it). LATE=B: that GM closes the reveal part-way; Home must offer
 // Watch the reveal, which opens it again. FAST=1: every GM taps Faster in week 1 (it stays on, so week 2 plays fast).
 module.exports = async ({ P, st, log, sleep, stats }) => {
@@ -22,6 +22,8 @@ module.exports = async ({ P, st, log, sleep, stats }) => {
   const lookOf = {}; for (const [i, k] of names.entries()) lookOf[await P[k].evaluate(() => S.online.show.p)] = await P[k].evaluate(i => BRANDS[Object.keys(BRANDS)[i % 6]].pal[2], i);
   for (const k of names) await P[k].evaluate(() => { window.__T = []; const t0 = window.toast; window.toast = toast = function (m) { window.__T.push(String(m).slice(0, 120)); return t0.apply(this, arguments) };
     window.__AIR = 0; if (!window.__AIRH) { window.__AIRH = 1; hookStep('airShow', 'harness', { before() { window.__AIR++ } }) } });
+  // every GM runs arcs, so the weeks have stops for the reveal to show
+  for (const k of names) { const n = await P[k].evaluate(() => { go('book'); closeModal(); S.money.p = Math.max(S.money.p, 3e6); for (const w of ownList('p')) { if (S.arcs.length >= 2) break; if (!w.inj && !arcCanStart(w.id) && arcOffer(w.id).length) { arcStart(w.id, 0); closeModal() } } save(); return S.arcs.length }); log(' ', gmName[k], 'runs', n, 'arcs') }
   for (let w = 0; w < WEEKS; w++) {
     const wk0 = await P.A.evaluate(() => S.week), t0 = Date.now();
     log('=== week', wk0, (await P.A.evaluate(() => curShow().ppv ? curShow().name : 'TV')), '— everyone books');
@@ -29,7 +31,7 @@ module.exports = async ({ P, st, log, sleep, stats }) => {
     await Promise.all(names.map(async (k, ix) => { const pg = P[k]; await settle(pg); await pg.evaluate(() => { if (tab !== 'book') go('book') });
       const edits = 2 + ((ix + w) % names.length) * 2; // GMs finish at different times
       for (let e = 0; e < edits; e++) { await sleep(700 + Math.random() * 1600); await settle(pg);
-        await pg.evaluate(e => { const c = S.card.p; const i = (e * 5) % c.length; if (e % 3 === 2) { const l = ownList('p'); if (l.length) showW(l[e % l.length].id) } else if (c[i].d && c[i].k !== 'chal') { c[i].d = null; save(); render() } else suggestFill() }, e);
+        await pg.evaluate(e => { const c = S.card.p; const i = (e * 5) % c.length; if (e === 0) for (const a of S.arcs) { try { arcBook(a.a) } catch (e) { } closeModal() } if (e % 3 === 2) { const l = ownList('p'); if (l.length) showW(l[e % l.length].id) } else if (c[i].d && c[i].k !== 'chal') { c[i].d = null; save(); render() } else suggestFill() }, e);
         if (e % 3 === 2) { await sleep(800 + Math.random() * 1200); await pg.evaluate(() => closeModal()) } }
       for (let t = 0; t < 20; t++) { await settle(pg);
         const done = await pg.evaluate(wk0 => { if (S.week > wk0 || (S.online.booked && S.online.booked.p)) return true; if (tab !== 'book') go('book'); suggestFill(); goLive(); for (let g = 0; g < 8; g++) { const b = document.querySelector('#modal:not(.hidden) [onclick*="arcPick("]'); if (!b) break; b.click() } /* a story's ending, asked before the card locks */ return S.week > wk0 || !!(S.online.booked && S.online.booked.p) }, wk0);
@@ -49,17 +51,29 @@ module.exports = async ({ P, st, log, sleep, stats }) => {
     for (const k of names) { const ps = await P[k].evaluate(() => [...document.querySelectorAll('#srv.lgrv #mc .mcp')].map(p => [p.querySelector('.mch').dataset.nm, p.style.getPropertyValue('--mc-a').trim()]));
       for (const [nm, a] of ps) if (lookOf[nm] && lookOf[nm] !== a) fail(gmName[k], 'paints', nm, 'in', a, '— its GM picked', lookOf[nm]);
       if (w === 0) log(' ', gmName[k], 'posters:', ps.map(x => x.join(' ')).join(' · ')) }
-    // the reveal plays straight through on each screen, on its own time: nobody waits for another GM
+    // every GM's arc stops and payoffs are in the same boxes on every screen
+    { const arc = await Promise.all(names.map(k => P[k].evaluate(() => [...document.querySelectorAll('#srv #mc .twarc')].map(x => x.textContent.trim()).sort())));
+      log('  arc boxes on every screen:', arc[0].length, arc[0].map(t => t.slice(0, 60)).join(' | '));
+      if (arc.some(a => JSON.stringify(a) !== JSON.stringify(arc[0]))) fail('the arc boxes differ between screens', arc.map(a => a.length).join('/')) }
+    // the reveal plays on each screen, on its own time: nobody waits for another GM
     const seats = await P.A.evaluate(() => (lgRv() || {}).seats || []);
     if (seats.length !== names.length) fail('reveal order has', seats.length, 'shows');
-    const view = pg => pg.evaluate(() => ({ on: !!document.querySelector('#srv.lgrv'), done: !!(SRV && SRV.done), btns: !!document.querySelector('#tw-foot .sr-btns'), i: SRV ? SRV.i : -1, skip: !(document.getElementById('sr-ctl') || {}).hidden, bar: (document.querySelector('.mpbar') || {}).textContent || '' }));
+    const view = pg => pg.evaluate(() => ({ on: !!document.querySelector('#srv.lgrv'), done: !!(SRV && SRV.done), btns: !!document.querySelector('#tw-foot .sr-btns'), i: SRV ? SRV.i : -1, busy: !!(SRV && SRV.busy), skip: !(document.getElementById('sr-ctl') || {}).hidden, bar: (document.querySelector('.mpbar') || {}).textContent || '' }));
     { const vs = await Promise.all(names.map(k => view(P[k]))); if (vs.some(v => !v.skip)) fail('Skip is not offered on every screen');
       if (!(await Promise.all(names.map(k => P[k].evaluate(() => !!document.getElementById('lg-fast'))))).every(Boolean)) fail('Faster is not offered on every screen');
       // FAST=1: every GM taps Faster; the reveal's pace must quicken
       if (process.env.FAST && w === 0) for (const k of names) { const r = await P[k].evaluate(() => { const a = SRV.sp; document.getElementById('lg-fast').click(); return [a, SRV.sp, !!document.querySelector('#lg-fast.on')] });
         log('   ', gmName[k], 'Faster: pace', r[0], '→', r[1]); if (!(r[1] < r[0]) || !r[2]) fail('Faster did not speed up', gmName[k]) }
-      await sleep(6000); const vs2 = await Promise.all(names.map(k => view(P[k])));
-      log('  segments after 6s:', names.map((k, i) => `${gmName[k]} ${vs[i].i}→${vs2[i].i}`).join(', '));
+      // the reveal waits for a tap, a tap turns the next segment over on that screen only, and Autoplay taps for you
+      await sleep(4000); const vs1 = await Promise.all(names.map(k => view(P[k])));
+      if (w === 0) { if (vs1.some(v => v.i || v.busy)) fail('a reveal moved before anyone tapped');
+        await P.A.evaluate(() => document.getElementById('srv').click()); for (let i = 0; i < 60 && !(await view(P.A)).i; i++) await sleep(250);
+        await sleep(4000); const t = await Promise.all(names.map(k => view(P[k]))); log('  after one tap:', t.map((v, i) => gmName[names[i]] + ' ' + v.i).join(', '));
+        if (t[0].i !== 1 || t.slice(1).some(v => v.i)) fail('one tap did not turn over exactly one segment, on that screen only');
+        if (process.env.SHOT) await P.A.screenshot({ path: `${process.env.SHOT}/rv-tap.png` });
+        for (const k of names) await P[k].evaluate(() => document.getElementById('sr-auto').click()) }
+      await sleep(9000); const vs2 = await Promise.all(names.map(k => view(P[k])));
+      log('  segments after 9s of Autoplay:', names.map((k, i) => `${gmName[k]} ${vs[i].i}→${vs2[i].i}`).join(', '));
       if (vs2.some((v, i) => !v.done && v.i <= vs[i].i)) fail('a reveal is not moving on its own') }
     // LATE=B: that GM closes the reveal part-way; Home offers Watch the reveal, and it plays again from the top
     if (process.env.LATE && P[process.env.LATE]) { const L = P[process.env.LATE]; log('   ', gmName[process.env.LATE], 'closes the reveal');

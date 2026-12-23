@@ -62,13 +62,15 @@ function mcFans(o,it){const s=it.s,tot=qhFd(o,it),g=s.fg;let chips='';
  else if(s.fi&&s.fi.length&&typeof fgIc==='function')chips=s.fi.map(([k,v],i)=>`<span class="mcc ${v>0?'up':'dn'}" style="--fgc:${FG_C[k]||'#fff'};--i:${i}" title="${esc(FG_N[k]||k)}">${fgIc(k)}<b>${v>0?'▲':'▼'}</b></span>`).join('');
  const lo=typeof qhLoIcon==='function'?qhLoIcon(s):'';
  return `<div class="mcfx">${chips||'<span class="mcc nil">No crowd moved</span>'}<span class="mctot ${tot>0?'good':tot<0?'bad':''}">${lo?`<span class="twfi">${lo}</span>`:''}${qhFmt(tot)}</span></div>`}
-function mcNote(s){const ns=s.notes||[];const ev=typeof arcEvOf==='function'?ns.map(arcEvOf).filter(Boolean):[];
+function mcNote(s){const ns=s.notes||[];
+ /* the arc stops on this segment, any GM's: the segment carries them (seg.ae, arcs.js); a night aired before v975 has only this GM's own */
+ const evOf=n=>(s.ae||[]).find(e=>e.t===n)||(typeof arcEvOf==='function'?arcEvOf(n):null);const ev=ns.map(evOf).filter(Boolean);
  /* v759: a new feud storyline announced on this segment (feuddir.js) plays in its own box, like an arc step */
  const fdo=typeof window.fdEvOf==='function'?window.fdEvOf:()=>null;const fe=ns.map(fdo).filter(Boolean);
  /* v904: what happened in the match (a situation, an approved spot, who answered an open challenge) always tells its story here,
     with who got hurt in it; otherwise the segment's first note */
  const big=ns.filter(n=>/^(⚡|🎤)/u.test(n)),hurt=ns.some(n=>n.startsWith('⚡'))?ns.filter(n=>/^(🚑 Serious|🩹)/u.test(n)):[];
- const leads=big.length?big.concat(hurt):ns.filter(n=>!(typeof arcEvOf==='function'&&arcEvOf(n))&&!fdo(n)).slice(0,1);
+ const leads=big.length?big.concat(hurt):ns.filter(n=>!evOf(n)&&!fdo(n)).slice(0,1);
  const mw=s.bd&&s.bd.mw;
  /* v772: the stats this segment moved, counted up or down with the reason (statpop.js) */const sx=typeof window.sxHtml==='function'?window.sxHtml(s):'';
  return leads.length||ev.length||mw||fe.length||sx?`<div class="mcnote">${leads.map(n=>`<div class="twnote">${esc(n)}</div>`).join('')}${mw?`<div class="twnote mwhy">${esc(mw)}</div>`:''}${sx}${ev.map(arcEvHtml).join('')}${fe.map(window.fdEvHtml).join('')}</div>`:''}

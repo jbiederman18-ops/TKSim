@@ -40,7 +40,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v974';
+const APP_VERSION='v975';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -3318,7 +3318,7 @@ function srPick(s){if(!s||!s.sd)return null;const sd=s.sd.map(x=>x.filter(id=>S.
  if(sd.length<=2){const l=sd.map((x,i)=>{if(!x.length)return null;const L=lead(x);return {id:L,r:wi<0?'':wi===i?'w':'l',info:part(x,L)}}).filter(Boolean);return wi>0?l.sort((a,b)=>(a.r==='w'?0:1)-(b.r==='w'?0:1)):l}
  const W=sd[wi]||sd[0];const L=lead(W);const others=sd.filter(x=>x!==W).flat();const top=lead(others);const more=others.length-1;
  return [{id:L,r:wi>=0?'w':'',info:part(W,L)},{id:top,r:wi>=0?'l':'',info:more>0?`+${more} more`:''}]}
-const SR_T={swap:700,flip:520,bell:8000,line:1150,lineMain:1900,arc:2600,intro:900,intro2:750,between:500,settle:800,noWin:350,stars:700,after:600,mainHold:2000,mainHold2:1500,mainSettle:900,mainAfter:1300,ovf:900};
+const SR_T={swap:700,flip:520,line:1150,lineMain:1900,arc:2600,intro:900,intro2:750,between:500,settle:800,noWin:350,stars:700,after:600,mainHold:2000,mainHold2:1500,mainSettle:900,mainAfter:1300,ovf:900};
 function srOn(){return !!(SRV&&document.getElementById('srv'))}
 function srClear(){if(SRV){SRV.tok++;SRV.busy=false}}
 /* v210: weight — a short jolt of the whole stage, a punch on whatever just landed */
@@ -3338,15 +3338,15 @@ function srNm(br){return SRV&&SRV.nm?(SRV.nm[br]||''):br==='p'?S.gm:br==='ai'?S.
 function srNextLabel(){const rd=SRV.rounds[SRV.i],pv=SRV.rounds[SRV.i-1];if(!rd)return '';const k=rd.x?'x':rd.k;const pk=pv?(pv.x?'x':pv.k):null;
  if(pv&&pk!==k)return rd.x?`Tap for ${rd.x.b.label.replace(/^[^A-Za-z0-9]+/,'')} ▸`:`Tap for ${typeof mcWho==='function'?mcWho(SRV.o,rd[k].b):srNm(k)} ▸`;
  if(rd.main)return 'Tap for the main event ▸';const it=rd.x||rd[k];return `Tap for segment ${it.si+1} ▸`}
-function srHint(t){const h=document.getElementById('tw-next');if(SRV&&SRV.tv)t='';/* v264: a league reveal plays itself — no "Tap for…" */if(h){h.textContent=t||'';h.hidden=!t}if(t)srAutoNext()}
+function srHint(t){const h=document.getElementById('tw-next');if(h){h.textContent=t||'';h.hidden=!t}if(t)srAutoNext()}
 /* Autoplay: the reveal taps itself along — a short beat between segments, longer on the crowds so they can be read. The choice
    is kept on this device */
 const SR_AUTO={seg:450,bell:4000,crowd:8000},SR_AUTO_KEY='tksim_srauto';
 function srAutoOn(){try{return localStorage.getItem(SR_AUTO_KEY)==='1'}catch(e){return false}}
-function srAutoNext(){const R=SRV;if(!R||R.tv||R.done||!R.auto)return;clearTimeout(R.at);const tok=R.tok,ms=R.crowd?SR_AUTO.crowd:R.bellWait?SR_AUTO.bell:SR_AUTO.seg+(typeof mcReadMs==='function'?mcReadMs():0);/* v774: long enough to read what landed under the banner */
- R.at=setTimeout(()=>{if(srOn()&&SRV===R&&R.auto&&!R.done&&!R.busy&&R.tok===tok)srAdvance()},ms)}
+function srAutoNext(){const R=SRV;if(!R||R.done||!R.auto)return;clearTimeout(R.at);const tok=R.tok,ms=R.crowd?SR_AUTO.crowd:R.bellWait?SR_AUTO.bell:SR_AUTO.seg+(typeof mcReadMs==='function'?mcReadMs():0);/* v774: long enough to read what landed under the banner */
+ R.at=setTimeout(()=>{if(srOn()&&SRV===R&&R.auto&&!R.done&&!R.busy&&R.tok===tok)srAdvance()},ms*(R.pace||1))}
 function srAutoBtn(){const on=!!(SRV&&SRV.auto);return `<button class="mini srauto${on?' on':''}" id="sr-auto" aria-pressed="${on}" onclick="event.stopPropagation();srAutoT()">${on?'Autoplay on ❚❚':'Autoplay ▶'}</button>`}
-function srAutoT(){const R=SRV;if(!R||R.tv)return;R.auto=!R.auto;try{localStorage.setItem(SR_AUTO_KEY,R.auto?'1':'0')}catch(e){}
+function srAutoT(){const R=SRV;if(!R)return;R.auto=!R.auto;try{localStorage.setItem(SR_AUTO_KEY,R.auto?'1':'0')}catch(e){}
  const b=document.getElementById('sr-auto');if(b)b.outerHTML=srAutoBtn();clearTimeout(R.at);if(R.auto&&!R.busy&&!R.done)srAdvance()}
 /* v657: every round is one segment of one show (rd.k), or a dream match (rd.x: only in a result saved before v894, when the year ended on a crossover show) */
 function srIt(rd){return rd?(rd.x||rd[rd.k]||null):null}
@@ -3365,22 +3365,24 @@ function srChart(it){if(!it||it.qd||!it.ok)return;it.qd=true;const br=it.b.brand
 function srScore(br){const t=SRV.seen.filter(x=>x.b.brand===br&&x.qd).reduce((a,x)=>a+qhFd(SRV.o,x),0);return qhFmt(t)}
 function srLand(rd){const it=srIt(rd);if(!it)return;srDone(it);srChart(it);rd.landed=true}
 /* v265: the stage's markup on its own, so a league reveal can play it too (nm = the shows' GM names, tv = no tapping;
-   tv 'lg' = an online league's reveal on a GM's own screen: it plays itself in step with the league (leaguesync.js lgRvRun) but looks
-   like the phone's or the desktop's own reveal, and keys don't move it) */
+   tv 'lg' = an online league's reveal on a GM's own screen (leaguesync.js lgReveal): tapped along like any other, but it calls every
+   show by its GM's name and ends without the solo crowds) */
 function srStageHtml(o,nm,tv){const ks=srKs(o);const all=srRounds(o),slots=all.filter(r=>!r.x);
  /* v651: show by show — each show's segments in order (its last is its main event), the shared dream matches just before the final main event */
  const rounds=[];ks.forEach(k=>slots.forEach(sl=>{const it=sl[k];if(it)rounds.push({[k]:it,k,main:!!(it.me&&it.b.segs.length>1)})}));
  {const xs=all.filter(r=>r.x),at=rounds.length&&rounds[rounds.length-1].main?rounds.length-1:rounds.length;rounds.splice(at,0,...xs)}
  const two=!!o.ratings&&o.blocks.some(b=>b.brand===ks[1]);
- SRV={o,ks,rounds,slots,i:0,tok:0,busy:false,done:false,seen:[],two,nm:nm||null,tv:!!tv,lg:tv==='lg',sp:ks.length>2?.7:1,bell:typeof qhHasBell==='function'&&qhHasBell(o,ks),rung:false,auto:!tv&&srAutoOn()};
- return `<div id="srv" class="srv mcard tw${tv==='lg'?' lgrv':tv?' srtv':''}" ${tv?'':'onclick="srTap(event)"'}>
+ SRV={o,ks,rounds,slots,i:0,tok:0,busy:false,done:false,seen:[],two,nm:nm||null,tv:!!tv,lg:tv==='lg',sp:ks.length>2?.7:1,bell:typeof qhHasBell==='function'&&qhHasBell(o,ks),rung:false,auto:srAutoOn()};
+ return `<div id="srv" class="srv mcard tw${tv?' lgrv':''}" onclick="srTap(event)">
  <div class="sr-top"><span class="livebug"><b>On air</b><span>Week ${o.week}</span></span><div class="sr-title">${esc(o.title)}</div></div>
  ${mcHtml(SRV)}
  <div class="twrd" id="tw-rd"></div>
  <div class="twpair${ks.length>2?' many':''}" id="tw-pair" hidden></div>
- <div class="twfoot" id="tw-foot"><div class="twnext" id="tw-next" aria-live="polite"${tv?' hidden':''}>Tap to start ▸</div></div>
- <div class="sr-ctl" id="sr-ctl">${tv?'':'<span class="muted tiny">Tap anywhere to advance</span>'}<span class="sr-bt">${tv?'':srAutoBtn()}<button class="mini" onclick="event.stopPropagation();srSkip()">Skip ▸▸</button></span></div></div>`}
-function srStage(o){const html=srStageHtml(o);openModal(html);if(SRV&&SRV.auto)setTimeout(()=>{if(srOn()&&SRV.auto&&!SRV.busy&&SRV.i===0&&!SRV.seen.length)srAdvance()},SR_AUTO.seg)}
+ <div class="twfoot" id="tw-foot"><div class="twnext" id="tw-next" aria-live="polite">Tap to start ▸</div></div>
+ <div class="sr-ctl" id="sr-ctl"><span class="muted tiny">Tap anywhere to advance</span><span class="sr-bt">${srAutoBtn()}<button class="mini" onclick="event.stopPropagation();srSkip()">Skip ▸▸</button></span></div></div>`}
+function srStage(o){const html=srStageHtml(o);openModal(html);srAutoStart()}
+/* with Autoplay on, the first segment turns over by itself */
+function srAutoStart(){if(SRV&&SRV.auto)setTimeout(()=>{if(srOn()&&SRV.auto&&!SRV.busy&&SRV.i===0&&!SRV.seen.length)srAdvance()},SR_AUTO.seg)}
 function srWait(ms,tok){return new Promise((res,rej)=>setTimeout(()=>srOn()&&SRV.tok===tok?res():rej(0),ms*(SRV&&SRV.sp||1)))}
 /* v657: a round turns one banner over: it lights up, flips, the winner is marked, the stars fill, then the crowds it moved
    and the show's total. The main event dims the room and holds on a drumroll first. */
@@ -3401,10 +3403,8 @@ async function srPlay(){const R=SRV,rd=R.rounds[R.i];if(!rd)return srFinal(false
  /* v479: a new champion plays over the poster first */
  {const tm=window.fxTitleMs?fxTitleMs(it.s&&it.s.notes):0;if(tm)await w(tm)}
  /* v623: one of your arcs paid off here — the full-screen arc-complete celebration (arccel.js), then back to the reveal */
- /* v752: in an online league it plays by itself for a set time, and every screen holds on the payoff that long (arccel.js) */
- if(typeof arcCelOf==='function'&&(!R.tv||R.lg)){const lg=!!(R.lg&&arcPayIn(it.s&&it.s.notes)),t0=Date.now();const ce=!R.tv||lg?arcCelOf(it.s&&it.s.notes,it.s):null;
-  if(ce){await arcCelPlay(ce,lg?{auto:arcCelLgMs}:null);if(!srOn()||R.tok!==tok)throw 0}
-  if(lg){const left=arcCelLgMs-(Date.now()-t0);if(left>50)await w(left/(R.sp||1))}}
+ /* in an online league it's anyone's arc, and with Autoplay on it closes by itself after a set time (arccel.js) */
+ if(typeof arcCelOf==='function'){const ce=arcCelOf(it.s&&it.s.notes,it.s);if(ce){await arcCelPlay(ce,R.lg&&R.auto?{auto:arcCelLgMs}:null);if(!srOn()||R.tok!==tok)throw 0}}
  /* then the crowds it moved, and the show's total */
  if(h)h.classList.add('nt');srChart(it);await w(main?SR_T.lineMain:SR_T.line);
  /* v454: an arc step in this segment plays out under its banner — hold long enough to read it */
@@ -3414,7 +3414,7 @@ async function srPlay(){const R=SRV,rd=R.rounds[R.i];if(!rd)return srFinal(false
  srLand(rd);if(main&&v){v.classList.remove('dim');srQuake(1);if(h){h.classList.remove('flash');void h.offsetWidth;h.classList.add('flash')}}
  if(R.i>=R.rounds.length-1){await w(main?SR_T.mainAfter:SR_T.after);
   /* v465: after the bell — the night-wide part of each show's fans gets its own beat before the crowds */
-  if(srBell()){R.busy=false;if(R.tv){await w(SR_T.bell);return srEnd()}R.bellWait=true;return srHint('Tap for the winner ▸')}
+  if(srBell()){R.busy=false;R.bellWait=true;return srHint('Tap for the winner ▸')}
   return srEnd()}
  await w(SR_T.after);R.busy=false;R.i++;srHint(srNextLabel())}
 /* tap: start the next round, or finish the one that's playing */
@@ -3450,7 +3450,7 @@ function srEnd(){if(!srCrowdOk())return srFinal(false);const R=SRV;R.busy=false;
  const pr=document.getElementById('tw-pair'),lb=document.getElementById('tw-rd');if(pr)pr.hidden=true;if(lb)lb.innerHTML='<b>The crowds</b>';
  srTabs();srHint('Tap for the winner ▸')}
 function srTap(e){if(e&&e.target&&e.target.closest('button,a,summary,details,.mcp.tap'))return;srAdvance()}
-document.addEventListener('keydown',e=>{if(!srOn()||SRV.done||SRV.lg||(e.target&&e.target.closest&&e.target.closest('button,input,textarea,.mcp.tap')))return;if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();srAdvance()}});
+document.addEventListener('keydown',e=>{if(!srOn()||SRV.done||(e.target&&e.target.closest&&e.target.closest('button,input,textarea,.mcp.tap')))return;if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();srAdvance()}});
 /* who won the night: the most fans gained tonight (the show rating breaks a tie). TV weeks carry it as hourWin; PPVs work it out */
 function srNight(o){if(o.hourWin)return o.hourWin;if(typeof qhNight==='function'){const n=qhNight(o);if(n)return n}const r=o.ratings,ks=srKs(o);if(!r||ks.some(k=>r[k]==null))return null;const m=Math.max(...ks.map(k=>r[k])),w=ks.filter(k=>m-r[k]<1e-9);return w.length===1?w[0]:'tie'}
 /* v597: the season line under the night's result — what tonight did to the season race (the bigger total audience wins it) */
@@ -3477,6 +3477,7 @@ function srFinal(instant){const R=SRV,o=R.o;R.tok++;R.busy=false;R.done=true;R.b
  const pr=document.getElementById('tw-pair'),rl=document.getElementById('tw-rd');if(pr)pr.hidden=true;if(rl)rl.innerHTML='';
  if(foot)foot.innerHTML=banH+`
   ${!R.tv&&!o.league?(srCrowdOk()?srCrowdHtml(instant||R.crowd):typeof fbRevealHtml==='function'?fbRevealHtml(o,instant):''):''}`+bestH+xtraH+btnH;
+ if(R.lg&&lgRvOn())lgRvEnd();
  srTabs();if(!instant&&foot){foot.classList.remove('flash');void foot.offsetWidth;foot.classList.add('flash');srQuake(1)}}
 function srSkip(){if(!srOn()||SRV.done)return;srFinal(true)}
 
