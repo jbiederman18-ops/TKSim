@@ -29,7 +29,7 @@ const COL={red:'#d8322a',orange:'#ee7a24',gold:'#f2b632',lime:'#9bd42c',green:'#
 const HAIR={black:['#2d2733','#5f5470','#17131c'],brown:['#6a4026','#a06a40','#3c2214'],blond:['#ffd34d','#fff3b8','#c98a1c'],ginger:['#c9501c','#ff9a4a','#7d2a0c'],silver:['#aeb4c4','#f4f6ff','#6a7088'],white:['#e9ecf4','#ffffff','#8d95b0'],red:['#d8322a','#ff8a6a','#7d120e'],pink:['#ff4fa0','#ffb0d4','#a81f62'],purple:['#7c3fd0','#b98cf2','#43207a'],blue:['#2a6ae8','#86b4ff','#153a8c'],green:['#38b04c','#9df08c','#17602a']};
 const EYES={brown:'#5a3416',hazel:'#8a6a2a',green:'#3f8a4a',blue:'#3f86c9',ice:'#7fb8c9',grey:'#6d7684',red:'#d02a2a'};
 const BUILD={lean:{sw:178,cw:122,ww:92,nw:47,aw:64},athletic:{sw:200,cw:138,ww:98,nw:57,aw:76},big:{sw:226,cw:168,ww:158,nw:66,aw:92},woman:{sw:140,cw:92,ww:68,nw:33,aw:46},strongwoman:{sw:158,cw:102,ww:76,nw:37,aw:54},bigwoman:{sw:176,cw:128,ww:118,nw:42,aw:64}};
-const M=w=>w.g!=='F';
+const M=w=>sexOf(w)!=='F';/* sexOf (sbs.js): w.g, or w.sx where everyone shares one division */
 const names=o=>Object.fromEntries(Object.keys(o).map(k=>[k,k[0].toUpperCase()+k.slice(1)]));
 /* the hairstyles, in the groups the editor shows them in */
 const HAIRS=[['Short',{short:'Short',buzz:'Buzz cut',crop:'Cropped fringe',part:'Side part',slick:'Slicked back',peak:"Widow's peak",quiff:'Quiff',spiky:'Spiky',curly:'Curls',flat:'Flat top',thin:'Comb-over',bald:'Bald'}],
@@ -1129,12 +1129,12 @@ const fresh=w=>/^(rk|tp)\d|^rh\d+-/.test(w.id||'');
 const LUCHA=[[/solar/i,'gold','red','sun'],[/estrella/i,'gold','black','star'],[/gata/i,'grey','pink','plain','ears'],[/halc[oó]n/i,'grey','white','wings'],[/cuervo/i,'red','black','wings'],[/luna/i,'red','black','moon'],[/dorad/i,'gold','black','bolt'],[/tormenta|azul/i,'blue','white','bolt'],[/roj|escarlata/i,'red','black','flame'],[/platead/i,'grey','white','plain'],[/negr/i,'black','teal','split'],[/jade/i,'green','gold','plain','crown'],[/rel[aá]mpago/i,'teal','gold','bolt'],[/tit[aá]n/i,'purple','gold','cross']];
 const OWN=new Map();
 function ownLook(w){if(!w||w.cw)return null;const n=named(w);if(!n&&!fresh(w))return null;
- const who=w.aka||(w.so&&w.so.old)||w.name||'',id=[n?w.id:who,n?'':w.gim||'',w.g,w.st,w.from||''].join('|');let o=OWN.get(id);if(!o){if(OWN.size>600)OWN.clear();OWN.set(id,o=drawUp(w,n||act(w),who))}return o}
+ const who=w.aka||(w.so&&w.so.old)||w.name||'',id=[n?w.id:who,n?'':w.gim||'',sexOf(w),w.st,w.from||''].join('|');let o=OWN.get(id);if(!o){if(OWN.size>600)OWN.clear();OWN.set(id,o=drawUp(w,n||act(w),who))}return o}
 function drawUp(w,set,who){
  if(set){const side=(x,i)=>clean(Object.fromEntries(Object.entries(Object.assign({x},set)).map(([k,v])=>[k,v.split('/')[i]||v.split('/')[0]])),w);return {f:side('stern',0),h:side('scowl',1)}}
- let a=2166136261;for(const c of who+w.g){a^=c.codePointAt(0);a=Math.imul(a,16777619)}
+ let a=2166136261;for(const c of who+sexOf(w)){a^=c.codePointAt(0);a=Math.imul(a,16777619)}
  RND=()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296};
- try{const G={fl:'flip',te:'tech',br:'blood',sh:'chaos',pw:'beef'}[w.st]||'beef',F={g:w.g,al:'f',fgc:G},E={g:w.g,al:'h',fgc:G},f=clean(basics(F),F),h=clean(basics(E),E);let lu=null;
+ try{const G={fl:'flip',te:'tech',br:'blood',sh:'chaos',pw:'beef'}[w.st]||'beef',F={g:sexOf(w),al:'f',fgc:G},E={g:sexOf(w),al:'h',fgc:G},f=clean(basics(F),F),h=clean(basics(E),E);let lu=null;
   if(w.from==='jp'){f.s=any(['porcelain','fair','fair','tan']);f.hc=odds(.6)?'black':any(['brown','blond','red','silver','purple']);f.e='brown'}
   if(w.from==='mx'){f.s=any(['tan','olive','brown']);f.hc='black';f.e='brown';const c=lu=LUCHA.find(x=>x[0].test(who));if(c||odds(.7))f.k=h.k='lucha';if(c){f.c1=h.c1=c[1];f.c2=h.c2=c[2];f.l=h.l=c[2]==='black'?c[1]:c[2]}}
   else h.k=f.k;
@@ -1158,7 +1158,7 @@ const keyOf=(w,k)=>{const c=clean(k,w);return (M(w)?'M':'F')+OPTS.map(o=>c[o[0]]
 /* drawn one at a time, cards before the editor's option pictures. An option picture nobody is looking at any more is skipped */
 const Q=[],QT=[];let RUN=false;
 const shown=key=>[...document.querySelectorAll('img[data-lk]')].filter(i=>i.dataset.lk===key);
-function make(w,k,key,thumb){if(BUSY.has(key)){if(!thumb){const i=QT.findIndex(q=>q.key===key);if(i>=0)Q.push(QT.splice(i,1)[0])}return}BUSY.add(key);(thumb?QT:Q).push({g:w.g,k,key});if(!RUN){RUN=true;setTimeout(run,0)}}
+function make(w,k,key,thumb){if(BUSY.has(key)){if(!thumb){const i=QT.findIndex(q=>q.key===key);if(i>=0)Q.push(QT.splice(i,1)[0])}return}BUSY.add(key);(thumb?QT:Q).push({g:sexOf(w),k,key});if(!RUN){RUN=true;setTimeout(run,0)}}
 async function run(){while(Q.length||QT.length){const t=!Q.length,q=t?QT.shift():Q.shift();
   if(!t||shown(q.key).length)try{const u=await lookDraw({g:q.g},q.k);PIC.set(q.key,u);shown(q.key).forEach(i=>{i.src=u})}catch(e){console.warn('look',e)}
   BUSY.delete(q.key);if(t)await new Promise(ok=>setTimeout(ok,0))}

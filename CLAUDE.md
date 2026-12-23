@@ -1,7 +1,7 @@
 # TKSim — notes for Claude
 
 - Push updates straight to `main` (no pull requests).
-- Every release: bump `VERSION` in `sw.js` and `APP_VERSION` in `index.html` to match (e.g. `aegm-v131` / `v131`), and add any new file to `FILES` in `sw.js`. `python3 tools/check-boot.py` checks both and boots the game on a phone, a desktop and the All Stars roster (GitHub runs it on every push).
+- Every release: bump `VERSION` in `sw.js` and `APP_VERSION` in `index.html` to match (e.g. `aegm-v131` / `v131`), and add any new file to `FILES` in `sw.js`. `python3 tools/check-boot.py` checks both and boots the game on a phone, a desktop and the All Stars and SBS rosters (GitHub runs it on every push).
 - Never commit screenshots or mockups to the repo root — check-boot fails on any root image nothing uses.
 
 ## Read the code cheaply (important — this repo is big)
@@ -93,6 +93,7 @@ v510 converted the old wrappers mechanically, so their label is the file name.
 | `phone.js` | Phone conventions under 1100px (v377): Go live pinned above the tabs on Book, swipe-down to close sheets, back button closes sheets / goes back a tab, bigger touch areas, minimum card text sizes |
 | `draftcall.js` | "The pick is in" banner for every other GM's draft pick (v412), fed by `S.draft.ids` from `draftPick`; waits while the opening, the draft tour or any sheet is up (`draftHold` in tutorial.js), and steps aside when a sheet opens |
 | `icons.js` | The game's drawn icons (v875): loaded first, it swaps every emoji on the page for a line icon (`svg.gi`, a `<use>` of a symbol in `#gisprite`) as the page changes. Keep writing emoji in the game's text; a new emoji needs a drawing in its `G` table (24×24, the tab icons' stroke), or it shows as a plain diamond, and its colour goes in `COLS` (palette names in `PAL`; `K(colour, part)` colours one part of a drawing; on a light fill, or a fill its colour doesn't stand out from, an icon keeps its text's colour). `giStrip(s)` drops emoji where an svg can't go; `giHtml(e)` gives an icon's markup |
+| `sbs.js`, `sbsmode.js` | TKSim x SBS (v975), the sandbox roster (`S.sbs`, test with `sbsOn()`; solo games only). `sbs.js`: the cast (`SBS_RAW`: stats, tagline, look), titles, teams and PPV names. `sbsmode.js`: the cast screen before the draft (phase `rookies`), its editor, and the device's saved changes and own wrestlers (localStorage `tksim_sbs`). One division: everyone's `w.g` is 'M' so every belt and match is open, and a woman has `w.sx='F'` — `w.g` is the division, `sexOf(w)` is the person: use it for pronouns, drawing and the Men/Women filters. `sbsFix` moves later joiners into it (and ROH's back out). A title keeps its original slot in `t.sl`. Text that says men's, women's or division needs an `sbsOn()` version |
 | `style.css` | All the game's CSS (v509) |
 | `promos.js` | Promo scenes (SCENES) — plain data, loaded before the main script (v509) |
 | `howto.js` | The ⚙️ "How it all works" player guide: `howtoHtml()` returns it, and index.html builds `const HOWTO=howtoHtml();` where it used to be defined, so its `${…}` constants read the same (v773) |

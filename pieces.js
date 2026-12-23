@@ -31,13 +31,13 @@ const pic=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.oner
 const has90=()=>typeof window.AS90==='function'&&!!window.AS90();
 /* the picture: the photo, the outfit, then the hair and what's on the head. wd: how wide to make it */
 const DRAWN=new Map();
-function pieces(w,px){const l=Object.assign({},px);delete l.a;const k=(w.g||'M')+JSON.stringify(l);let d=DRAWN.get(k);if(!d){if(DRAWN.size>120)DRAWN.clear();DRAWN.set(k,d=pieceDraw({g:w.g},l))}return d}
+function pieces(w,px){const l=Object.assign({},px);delete l.a;const k=(w.g||'M')+JSON.stringify(l);let d=DRAWN.get(k);if(!d){if(DRAWN.size>120)DRAWN.clear();DRAWN.set(k,d=pieceDraw({g:sexOf(w)},l))}return d}
 /* how far down the photo can move (in card units, up to n): only as far as there's plain backdrop above the head to turn over */
 function clear(im,f,n){if(n<1)return 0;const W=48,H=64,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,W,H);
  const cx=Math.max(8,Math.min(39,Math.round(f.x/10))),avg=(X,Y,w)=>{const d=x.getImageData(X,Y,w,1).data,s=[0,0,0];for(let i=0;i<d.length;i+=4)for(let k=0;k<3;k++)s[k]+=d[i+k]*4/d.length;return s};
  for(let j=0;j<n/10;j++){const m=avg(cx-3,j,7),l=avg(0,j,5),r=avg(W-5,j,5);if(Math.min(...[l,r].map(e=>Math.max(...m.map((v,k)=>Math.abs(v-e[k])))))>22)return Math.min(n,Math.max(0,j-1)*10)}return n}
 async function dress(w,px,p,wd){const g90=has90()&&window.gridPic?await gridPic(p.k).catch(()=>null):null;
- const [im,d]=await Promise.all([pic(g90||p.src),pieces(w,px)]);const F=w.g==='F',f=faceOf(p),a=px.a||{h:[0,0,0,0],b:[0,0,0,0]};
+ const [im,d]=await Promise.all([pic(g90||p.src),pieces(w,px)]);const F=sexOf(w)==='F',f=faceOf(p),a=px.a||{h:[0,0,0,0],b:[0,0,0,0]};
  const c=document.createElement('canvas');c.width=wd;c.height=Math.round(wd*(im.naturalHeight/im.naturalWidth));const x=c.getContext('2d'),z=wd/CW;x.imageSmoothingQuality='high';
  /* a tall hat needs room: the photo moves down, and the backdrop above it is its own top edge turned over. Where the head is already
     at the top of the photo there's no backdrop to use, so what stands above the hairline is drawn shorter instead */
@@ -59,7 +59,7 @@ async function dress(w,px,p,wd){const g90=has90()&&window.gridPic?await gridPic(
 const PIC=new Map(),JOB=new Map(),Q=[],QT=[];let RUN=false;const LAST={};
 const imgs=k=>[...document.querySelectorAll('img[data-px]')].filter(i=>i.dataset.px===k);
 const keyFor=(w,px,p,wd)=>[w.g,p.k,p.src.length,p.src.slice(-16).replace(/[^\w]/g,''),has90()?1:0,wd,JSON.stringify(px).replace(/["{}\[\]]/g,'')].join('|');
-function want(w,px,p,wd){const k=keyFor(w,px,p,wd);if(!PIC.has(k)&&!JOB.has(k)){JOB.set(k,1);(wd<CW?QT:Q).push({k,w:{g:w.g,id:w.id},px,p,wd});if(!RUN){RUN=true;setTimeout(run,0)}}return k}
+function want(w,px,p,wd){const k=keyFor(w,px,p,wd);if(!PIC.has(k)&&!JOB.has(k)){JOB.set(k,1);(wd<CW?QT:Q).push({k,w:{g:sexOf(w),id:w.id},px,p,wd});if(!RUN){RUN=true;setTimeout(run,0)}}return k}
 async function run(){while(Q.length||QT.length){const t=!Q.length,q=t?QT.shift():Q.shift();
   if(!t||imgs(q.k).length)try{const u=await dress(q.w,q.px,q.p,q.wd);PIC.set(q.k,u);imgs(q.k).forEach(i=>{i.src=u})}catch(e){console.warn('pixel piece',e)}
   JOB.delete(q.k);if(t)await new Promise(ok=>setTimeout(ok,0))}

@@ -34,19 +34,19 @@ function dcTally(b,cls){const c=dcCounts(b),t=dcTargets(b);
    for this point in the draft are lit. Used on the draft header (yours) and every team on the Draft board. */
 function dcShort(b){const own=ownList(b),n=own.length,fin=n+(typeof picksLeft==='function'?picksLeft(b):0),pr=fin?n/fin:0;
  const c=dcCounts(b),t=dcTargets(b),o={};DC_G.forEach(g=>o[g]=c[g]<Math.floor(t[g]*pr+.5));
- const wn=own.filter(w=>w.g==='F').length;o.F=n>=3&&wn/n<.3;return o}
+ const wn=own.filter(w=>w.g==='F').length;o.F=!sbsOn()&&n>=3&&wn/n<.3;return o}
 /* the Draft board's type filter: All, men, women or one crowd — every team's picks of that type. Tapping a tile on the
    roster strip opens the board filtered to it (tap it again to clear). */
 let dtf='all';
-function dcHas(w,f){return !f||f==='all'?true:f==='M'||f==='F'?w.g===f:fgOf(w).includes(f)}
+function dcHas(w,f){return !f||f==='all'?true:f==='M'||f==='F'?sexOf(w)===f:fgOf(w).includes(f)}
 function dcF(k){dtf=dtf===k&&dv==='teams'?'all':k;dv='teams';render()}
 function dcFilterName(f,n){const one=n===1;return f==='M'?(one?'man':'men'):f==='F'?(one?'woman':'women'):(one?DC_ONE[f]:DC_MANY[f])||(FG_S[f]?FG_S[f]+(one?' wrestler':' wrestlers'):'wrestlers')}
-function dcFilterChips(){const own=ownList('p'),c=dcCounts('p'),m=own.filter(w=>w.g==='M').length;
+function dcFilterChips(){const own=ownList('p'),c=dcCounts('p'),m=own.filter(w=>sexOf(w)==='M').length;
  const o=[['all','All'],['M',`Men ${m}`],['F',`Women ${own.length-m}`]].concat(DC_G.map(g=>[g,`${FG_S[g]} ${c[g]}`]));if(c.und)o.push(['und',`Undiscovered ${c.und}`]);
  return chips('dtf',o,dtf).replace('class="chips"','class="chips dtfc"')}
-function dcStrip(b,cls,opt){opt=opt||{};const own=ownList(b),c=dcCounts(b),sh=dcShort(b),m=own.filter(w=>w.g==='M').length,f=own.length-m;
+function dcStrip(b,cls,opt){opt=opt||{};const own=ownList(b),c=dcCounts(b),sh=dcShort(b),m=own.filter(w=>sexOf(w)==='M').length,f=own.length-m;
  const tile=(k,ic,n,ti)=>`<span class="dcs${sh[k]?' need':''}${n?'':' z'}${dv==='teams'&&dtf===k?' on':''}" role="button" onclick="dcF('${k}')" title="${ti}: ${n}${sh[k]?' — short':''}"><span class="dcn">${ic}<b>${n}</b></span><span class="dcl">${ti}</span></span>`;
- return `<div class="dcstrip${opt.need?' dcneed':''} ${cls||''}">${tile('M','<i class="dcg">M</i>',m,'Men')}${tile('F','<i class="dcg">W</i>',f,'Women')}<span class="dcsep"></span>${DC_G.map(g=>tile(g,`<i class="fg-${g}">${fgIc(g)}</i>`,c[g],FG_S[g])).join('')}${c.und?tile('und',`<i class="fg-und">${fgIc('und')}</i>`,c.und,'Undiscovered'):''}</div>`}
+ return `<div class="dcstrip${opt.need?' dcneed':''} ${cls||''}">${sbsOn()?'':`${tile('M','<i class="dcg">M</i>',m,'Men')}${tile('F','<i class="dcg">W</i>',f,'Women')}<span class="dcsep"></span>`}${DC_G.map(g=>tile(g,`<i class="fg-${g}">${fgIc(g)}</i>`,c[g],FG_S[g])).join('')}${c.und?tile('und',`<i class="fg-und">${fgIc('und')}</i>`,c.und,'Undiscovered'):''}</div>`}
 /* v588: the roster strip and cap room pinned under the top bar on every draft screen (league, solo and the supplemental draft) */
 function dcPin(capHtml){return `<div class="dpin">${dcStrip('p','',{need:true})}${capHtml||''}</div>`}
 function dcPinTop(){const h=document.querySelector('header.top');if(h)document.documentElement.style.setProperty('--toph',h.offsetHeight+'px');const p=document.querySelector('.dpin');if(p)document.documentElement.style.setProperty('--dpinh',p.offsetHeight+'px')}
@@ -63,7 +63,7 @@ function dcScore(b,w,allow,mine,n){n=n||dcNeed(b,w);return w.pop*.5+w.ring*.35+w
 const DC_TOP_N=6,DC_TOP_PRICE=1.15;
 function dcTop(b,skip){try{if(!S.draft)return [];const mine=ownList(b);const allow=pickBudget(b);
  let pool=Object.values(S.w).filter(w=>inPool(w)&&w.id!==skip&&capOk(w,b));const inRange=pool.filter(w=>mkt(w)<=allow*DC_TOP_PRICE);if(inRange.length>=3)pool=inRange;
- const wn=mine.filter(w=>w.g==='F').length,needF=mine.length>=3&&wn/mine.length<.3;
+ const wn=mine.filter(w=>w.g==='F').length,needF=!sbsOn()&&mine.length>=3&&wn/mine.length<.3;
  return pool.map(w=>{const n=dcNeed(b,w);let v=dcScore(b,w,allow,mine,n);if(needF&&w.g==='F')v+=6;
   const why=[];if(n.why)why.push(n.why.replace(/^you need more /,'more ').replace(/^your first /,'first '));if(needF&&w.g==='F')why.push('women\'s division');
   return {w,v,why}}).sort((a,c)=>c.v-a.v).slice(0,DC_TOP_N).map(x=>{const more=dcWhyMore(x.w,allow,mine,x.why.length?1:2);x.why=x.why.concat(more).slice(0,2).join(' · ')||'solid all-rounder';return x})}catch(e){console.warn('top picks',e);return []}}
@@ -74,7 +74,7 @@ function dcWhyMore(w,allow,mine,n){const out=[];const t=titlesOf(w.id)[0];if(t)o
  const left=Object.values(S.w).filter(x=>inPool(x));const rk=k=>1+left.filter(x=>x[k]>w[k]).length,tie=k=>left.some(x=>x!==w&&x[k]===w[k]);
  const st=[['pop','biggest star','draw'],['ring','best in-ring worker','in-ring'],['mic','best talker','talker']].map(([k,one,top])=>({k,one,top,r:rk(k)})).sort((a,b)=>a.r-b.r)[0];
  if(st.r===1&&!tie(st.k))out.push(`${st.one} left`);else if(st.r<=5)out.push(`top-5 ${st.top} left`);
- else if(w.g==='F'){const r=1+left.filter(x=>x.g==='F'&&ovr(x)>ovr(w)).length;if(r<=3)out.push(r===1?'best woman left':`top-3 woman left`)}
+ else if(sexOf(w)==='F'){const r=1+left.filter(x=>sexOf(x)==='F'&&ovr(x)>ovr(w)).length;if(r<=3)out.push(r===1?'best woman left':`top-3 woman left`)}
  if(isFinite(allow)&&!(S.draft&&S.draft.rd)){const c=mkt(w),d=Math.round(allow-c);if(d>=2)out.push(`${money(d)} under this pick's budget`);else if(d<=-2)out.push(`${money(-d)} over this pick's budget`)}
  return out.slice(0,n)}
 function dcTopHtml(skip){const l=dcTop('p',skip);if(!l.length)return '';
@@ -85,7 +85,7 @@ if(typeof draftChoice==='function'){hookStep('draftChoice','draftcrowd.js',{arou
  try{let pool=Object.values(S.w).filter(w=>inPool(w));const mine=ownList(brand);
   const fit=pool.filter(w=>capOk(w,brand));pool=fit.length?fit:pool.sort((a,b)=>mkt(a)-mkt(b)).slice(0,1);
   const allow=pickBudget(brand);
-  const wn=mine.filter(w=>w.g==='F').length;const needF=mine.length>=3&&wn/mine.length<.3;
+  const wn=mine.filter(w=>w.g==='F').length;const needF=!sbsOn()&&mine.length>=3&&wn/mine.length<.3;
   const cand=needF?pool.filter(w=>w.g==='F'):pool;const list=cand.length?cand:pool;
   let best=null,bv=-1e9,bw='';list.forEach(w=>{const n=dcNeed(brand,w);const v=dcScore(brand,w,allow,mine,n)+R(0,aiq(brand).noise);if(v>bv){bv=v;best=w;bw=n.why}});
   if(best)window.__dcWhy=bw;return best}catch(e){console.warn('draft crowds',e);return dc0.apply(this,args)}}})}

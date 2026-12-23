@@ -31,7 +31,7 @@ const mix=(a,b,t)=>{const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));const
 function mcPal([bg,bg2,a,b]){return {bg,bg2,row:mix(bg2,'#ffffff',.06),row2:bg,rule:a,a,b,ink:`linear-gradient(180deg,#ffffff 0,${mix(a,'#ffffff',.55)} 40%,${a} 62%,${mix(a,'#ffffff',.4)} 100%)`,edge:mix(bg,'#000000',.4)}}
 function mcHash(s){let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h}
 /* the PPV's theme key, by its name (o.title), the same way ppvtheme.js picks its stage */
-function mcPxKey(o){if(!o||!o.ppv||typeof window.PX_T!=='object')return null;const n=String(o.title||'').toLowerCase();const as=typeof S!=='undefined'&&S&&S.as;
+function mcPxKey(o){if(!o||!o.ppv||typeof window.PX_T!=='object')return null;const sb=typeof sbsPpvKey==='function'&&sbsPpvKey(o.title);if(sb&&PX_T[sb])return sb;const n=String(o.title||'').toLowerCase();const as=typeof S!=='undefined'&&S&&S.as;
  const hit=k=>{const nm=PX_T[k].name.toLowerCase();return n===nm||n.startsWith(nm)};const ks=Object.keys(PX_T);return ks.find(k=>!!PX_T[k].as===!!as&&hit(k))||ks.find(k=>hit(k))||null}
 /* the show a block is: its own name (block.sh, or the label's first part for shows aired before it was kept) */
 function mcShow(o,b){if(b.brand==='x')return String(b.label||'Dream matches').replace(/^[^A-Za-z0-9]+/,'');if(o.ppv)return o.title;return b.sh||String(b.label||'').split(' — ')[0]||o.title}
@@ -63,7 +63,7 @@ function mcFans(o,it){const s=it.s,tot=qhFd(o,it),g=s.fg;let chips='';
  const lo=typeof qhLoIcon==='function'?qhLoIcon(s):'';
  return `<div class="mcfx">${chips||'<span class="mcc nil">No crowd moved</span>'}<span class="mctot ${tot>0?'good':tot<0?'bad':''}">${lo?`<span class="twfi">${lo}</span>`:''}${qhFmt(tot)}</span></div>`}
 function mcNote(s){const ns=s.notes||[];
- /* the arc stops on this segment, any GM's: the segment carries them (seg.ae, arcs.js); a night aired before v975 has only this GM's own */
+ /* the arc stops on this segment, any GM's: the segment carries them (seg.ae, arcs.js); a night aired before v976 has only this GM's own */
  const evOf=n=>(s.ae||[]).find(e=>e.t===n)||(typeof arcEvOf==='function'?arcEvOf(n):null);const ev=ns.map(evOf).filter(Boolean);
  /* v759: a new feud storyline announced on this segment (feuddir.js) plays in its own box, like an arc step */
  const fdo=typeof window.fdEvOf==='function'?window.fdEvOf:()=>null;const fe=ns.map(fdo).filter(Boolean);

@@ -100,7 +100,7 @@ function reprice(){if(!S||S.px221)return;S.px221=1;const s=S.scout||{};
  (S.follow||[]).forEach(f=>{const w=f.w;if(w&&w.fee)w.fee=Math.round(baseFee(w)*Math.pow(1.08,f.up||0))})}
 function knownList(){return KNOWN_RAW.trim().split('\n').map(l=>{const f=l.split('|');const w=mkW(f.slice(0,8).join('|'));w.reg=f[8];if(f[9])w.from=f[9];w.org=f[10];if(f[11])w.pwi=+f[11];return w})}
 function onBoards(){const s=S.scout||{};return new Set([].concat(s.l||[],s.roh||[],s.intl||[]).map(w=>w.id))}
-function known(reg,n,ex){const used=onBoards();(ex||[]).forEach(id=>used.add(id));const l=shuffle(knownList().filter(w=>w.reg===reg&&!taken(w.id)&&!used.has(w.id))).slice(0,n);
+function known(reg,n,ex){if(sbsOn())return [];/* TKSim x SBS has no real-world wrestlers on its boards */const used=onBoards();(ex||[]).forEach(id=>used.add(id));const l=shuffle(knownList().filter(w=>w.reg===reg&&!taken(w.id)&&!used.has(w.id))).slice(0,n);
  l.forEach(w=>{w.real=1;w.tier=w.ring>=82?'gen':w.ring>=77?'bluechip':'prospect';w.fee=realFee(w);w.con=0;w.mor=80;w.tr=autoTraits(w)});return l}
 window.KNOWN_RAW=KNOWN_RAW;window.knownList=knownList;
 /* fictional international names */
@@ -127,7 +127,7 @@ function toFarm(w,b){w.own=null;delete w.sal;w.fsal=fsal(w);w.mor=Math.max(w.mor
 
 /* ---------------- scouting boards ---------------- */
 function polish(w,ring,mic){w.ring=clamp(w.ring+ring,20,99);w.mic=clamp(w.mic+mic,5,99);return w}
-function rohReal(ex){if(S&&S.as&&typeof asProspect==='function')return asProspect(ex);/* All Stars: today's stars who missed the cut */const used=new Set(ex);const l=(ROH_REAL.trim()+(typeof ROH_RAW==='string'?'\n'+ROH_RAW.trim():'')).split('\n').map(x=>mkW(x.trim())).filter(w=>!taken(w.id)&&!used.has(w.id));
+function rohReal(ex){if(sbsOn())return null;if(S&&S.as&&typeof asProspect==='function')return asProspect(ex);/* All Stars: today's stars who missed the cut */const used=new Set(ex);const l=(ROH_REAL.trim()+(typeof ROH_RAW==='string'?'\n'+ROH_RAW.trim():'')).split('\n').map(x=>mkW(x.trim())).filter(w=>!taken(w.id)&&!used.has(w.id));
  const w=l.length?pick(l):null;if(!w)return null;w.reg='roh';w.real=1;w.tier=w.ring>=66?'bluechip':'prospect';w.fee=realFee(w);w.con=0;w.mor=80;w.tr=autoTraits(w);return w}
 function rohGen(){const g=Math.random()<.5?'M':'F';const tier=Math.random()<.3?'bluechip':'prospect';const nm=()=>pick(g==='M'?FIRST_M:FIRST_F)+' '+pick(LAST);let n=nm();for(let i=0;i<8&&Object.values(S.w).some(w=>w.name===n);i++)n=nm();
  const w=polish(makeRookie(n,g,pick(['te','te','br','fl','pw']),pick(['f','h']),tier),RI(14,22),RI(8,16));w.tier=tier;w.reg='roh';w.fee=Math.round(TIERS[tier].cost*ROH_X);w.pop=RI(14,24);w.pop0=w.pop;w.tr=autoTraits(w);return w}
@@ -204,7 +204,7 @@ function regionChips(){return `<div class="chips">${Object.entries(REG).map(([k,
 window.SREG_SET=k=>{SREG=k;render();setTimeout(()=>{const e=document.getElementById('faPros');if(e)e.scrollIntoView({block:'start'})},0)};
 function prospectCard(w,i){const T=TIERS[w.tier]||TIERS.prospect;const cA=signCostF(w,'aew'),cR=signCostF(w,'roh');const full=farmL('p').length>=FARM_MAX;
  const from=w.org?`${w.from&&INTL[w.from]?INTL[w.from].f+' ':''}${esc(w.org)} · `:w.reg==='intl'&&INTL[w.from]?`${INTL[w.from].f} ${INTL[w.from].n} · `:w.real?'🏟️ ROH roster · ':'';
- return `<div class="card scout${w.gim?' gimc':''}"><div class="row sb"><span class="frow">${picBig(w)}<span><b>${alSpan(w)}</b><br><span class="muted tiny">${from}${w.g==='M'?"Men's":"Women's"} · ${fgWord(w)} · ${w.al==='f'?'Face':'Heel'}</span></span></span><span class="tg ${w.tier==='gen'?'good':w.tier==='bluechip'?'warnt':''}">${w.pwi?`PWI 500 #${w.pwi}`:w.real?'Known name':T.n}</span></div>
+ return `<div class="card scout${w.gim?' gimc':''}"><div class="row sb"><span class="frow">${picBig(w)}<span><b>${alSpan(w)}</b><br><span class="muted tiny">${from}${divWord(w.g)} · ${fgWord(w)} · ${w.al==='f'?'Face':'Heel'}</span></span></span><span class="tg ${w.tier==='gen'?'good':w.tier==='bluechip'?'warnt':''}">${w.pwi?`PWI 500 #${w.pwi}`:w.real?'Known name':T.n}</span></div>
   <div class="pln"><span><b>${growWord(w.ring)}</b></span><span>RNG ${Math.round(w.ring)} · MIC ${Math.round(w.mic)} · POP ${Math.round(w.pop)}</span></div>
   ${(w.tr||[]).length?`<div class="tags" style="margin-top:4px">${w.tr.map(t=>TRAITS[t]?`<span class="tg">${TRAITS[t].i} ${esc(TRAITS[t].n)}</span>`:'').join('')}</div>`:''}
   <div class="row" style="gap:8px;margin-top:8px;align-items:center"><button class="mini on" ${S.money.p<cA?'disabled':''} onclick="farmSign('${SREG}',${i},'aew')">AEW · ${money(cA)}</button><button class="mini" ${S.money.p<cR||full?'disabled':''} onclick="farmSign('${SREG}',${i},'roh')">ROH · ${money(cR)}${full?' (full)':''}</button><span class="muted tiny" style="margin-left:auto;text-align:right">Fee + 4 wks' pay<br>ROH pay ${moSal(fsal(w))}</span></div></div>`}
@@ -216,7 +216,7 @@ if(typeof faProspects==='function'){faProspects=function(){try{return scoutHub()
 
 function farmCard(w){const f=F('p');const ft=f.feat===w.id;const X=w.exc&&EXC[w.exc.k];const ready=(w.buzz||0)>=9;
  const st=X?`<span class="tg">✈️ ${X.n} · back in ${Math.max(0,w.exc.until-AW())} wk</span>`:w.inj?`<span class="tg bad">🩹 Out ${w.inj} wk</span>`:w.back?'<span class="tg good">✈️ Back from excursion</span>':ready?'<span class="tg good">🔥 Ready for AEW</span>':'';
- return `<div class="card${ft?' good':''}"><div class="row sb"><span class="frow">${picBig(w)}<span><b>${esc(w.name)}</b>${ft?' <span class="tg warnt">⭐ Featured</span>':''}<br><span class="muted tiny">${w.g==='M'?"Men's":"Women's"} · ${fgWord(w)} · ${w.al==='f'?'Face':'Heel'} · ${moSal(w.fsal||fsal(w))} · ${w.con} wk left</span></span></span>${st}</div>
+ return `<div class="card${ft?' good':''}"><div class="row sb"><span class="frow">${picBig(w)}<span><b>${esc(w.name)}</b>${ft?' <span class="tg warnt">⭐ Featured</span>':''}<br><span class="muted tiny">${divWord(w.g)} · ${fgWord(w)} · ${w.al==='f'?'Face':'Heel'} · ${moSal(w.fsal||fsal(w))} · ${w.con} wk left</span></span></span>${st}</div>
   <div class="grid2" style="margin-top:8px"><div><span class="muted tiny">In-ring</span><br><b>${Math.round(w.ring)}</b> <span class="muted tiny">· ${growWord(w.ring)}</span></div><div><span class="muted tiny">Mic · Popularity</span><br><b>${Math.round(w.mic)}</b> · <b>${Math.round(w.pop)}</b></div></div>
   <div class="tiny" style="margin-top:6px">📣 Call up today: <b>${moSal(mkt(w))}</b> on AEW for the ${w.con} weeks left on their deal, however big they get.</div>
   <div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap">${X?'':`<button class="mini" onclick="callUp('${w.id}')">📣 Call up</button>`}${X||w.inj?'':`<button class="mini" onclick="farmFeature('${w.id}')">${ft?'Unfeature':'⭐ Feature'}</button>`}${X||w.done?'':`<button class="mini" onclick="farmExcPick('${w.id}')">✈️ Excursion</button>`}${w.con<=8?`<button class="mini" onclick="farmExtend('${w.id}')">✍️ Extend ${money(fsal(w)*4)}</button>`:''}<button class="mini" onclick="farmRelease('${w.id}')">Release</button></div></div>`}

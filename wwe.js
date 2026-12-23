@@ -185,7 +185,7 @@ const WWE_BORN={'r-truth':1972,'rey-mysterio':1974,'cm-punk':1978,'randy-orton':
 let WWE_IDS=null;
 function wweIds(){if(!WWE_IDS)WWE_IDS=new Set(WWE_RAW.trim().split('\n').map(l=>slug(l.split('|')[0].trim())));return WWE_IDS}
 /* is this one of the wrestlers who came over from WWE's roster? */
-function isWWE(w){if(typeof S!=='undefined'&&S&&S.as)return false;/* All Stars: one draft pool */return !!w&&!w.cw&&!w.rookie&&wweIds().has(w.id)}
+function isWWE(w){if(typeof S!=='undefined'&&S&&(S.as||S.sbs))return false;/* All Stars: one draft pool */return !!w&&!w.cw&&!w.rookie&&wweIds().has(w.id)}
 
 /* ===================== CALENDAR ===================== */
 /* RR_WEEK, WM_WEEK and MITB_WEEK are the year's calendar (yearcal.js) */
@@ -223,7 +223,7 @@ function spOwed(b){const l=[];if(b==='p'||ON())(typeof duePromises==='function'?
  return new Set(l.filter(p=>p.every(id=>{const w=S.w[id];return w&&w.own===b&&!w.inj})).flat())}
 /* who can enter field k for brand b: the division, healthy, not a world champion (or a briefcase holder, for a ladder match) */
 function spCan(b,k,w){const D=SPK[k];if(!D||!w||w.own!==b||w.inj)return false;const any=D.g==='X';if(!any&&w.g!==D.g)return false;
- if((any?WORLD_T.M.concat(WORLD_T.F):WORLD_T[D.g]).some(id=>S.titles[id]&&S.titles[id].holders[0]===w.id))return false;
+ if((any&&!sbsOn()?WORLD_T.M.concat(WORLD_T.F):WORLD_T[any?'M':D.g]).some(id=>S.titles[id]&&S.titles[id].holders[0]===w.id))return false;
  return !(D.type==='mitb'&&S.mitb&&S.mitb[w.id])}
 function spPool(b,k,used,owed){return ownList(b).filter(w=>spCan(b,k,w)&&!used.has(w.id)&&!(owed&&owed.has(w.id)))
   .sort((x,y)=>(y.pop*.6+y.ring*.4)-(x.pop*.6+x.ring*.4))}

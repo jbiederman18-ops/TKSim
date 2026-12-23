@@ -10,7 +10,7 @@ Checks:
   2. sw.js VERSION ('aegm-vNNN') matches APP_VERSION ('vNNN') in index.html
   3. no stray images in the repo root that nothing uses (screenshots committed by accident)
   4. the game boots, starts a new game, drafts and opens every tab with no page errors — on a phone, on a desktop
-     (1440px, desk.js) and with the All Stars roster —
+     (1440px, desk.js) and with the All Stars and TKSim x SBS rosters —
      and every hookStep() in the code has registered (HOOKS)
 GitHub runs it on every push (.github/workflows/tutorial.yml).
 """
@@ -64,7 +64,8 @@ async def boot_checks():
                      "closeModal()"] + [f"go('{t}')" for t in ('home', 'book', 'roster', 'arcs', 'titles', 'office')] + ["go('book');suggestFill()", "go('home')", "go('book')"]
             # the same walk on a phone, on a desktop (desk.js takes over at 1100px+) and with the All Stars roster (era90.js's skin)
             passes = [('phone', {'width': 390, 'height': 844}, ''), ('desktop', {'width': 1440, 'height': 900}, ''),
-                      ('All Stars', {'width': 390, 'height': 844}, "SROS='as';")]
+                      ('All Stars', {'width': 390, 'height': 844}, "SROS='as';"),
+                      ('SBS', {'width': 390, 'height': 844}, "SROS='sbs';")]
             pg = None
             for label, vp, pre in passes:
                 ctx = await b.new_context(viewport=vp); q = await ctx.new_page()
@@ -76,14 +77,16 @@ async def boot_checks():
                 q.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
                 await q.goto(f'http://127.0.0.1:{port}/index.html'); await q.wait_for_timeout(1500)
                 if errs: problems.append(f'{label}: page errors while booting: ' + ' | '.join(errs)); errs.clear()
-                for js in [pre + steps[0]] + steps[1:]:
+                # TKSim x SBS opens on its cast screen first: look at it and one wrestler's editor, then start the draft
+                sbs = ["sbsEdit(Object.keys(S.w)[0])", "closeModal();sbsStart()"] if label == 'SBS' else []
+                for js in [pre + steps[0]] + sbs + steps[1:]:
                     try:
                         await q.evaluate(f"(()=>{{try{{if(typeof TUT!=='undefined'&&TUT&&typeof tutEnd==='function')tutEnd()}}catch(e){{}};{js}}})()")
                     except Exception as e:
                         problems.append(f'{label}: {js} failed: {str(e)[:160]}')
                     await q.wait_for_timeout(500)
                     if errs: problems.append(f'{label}: page errors after {js}: ' + ' | '.join(errs)); errs.clear()
-                if pre and not await q.evaluate("!!(S&&S.as)||document.documentElement.classList.contains('as90')"):
+                if pre and not await q.evaluate("!!(S&&S.sbs)" if label == 'SBS' else "!!(S&&S.as)||document.documentElement.classList.contains('as90')"):
                     problems.append(f'{label}: the game did not start on that roster')
             hooks = await pg.evaluate("typeof HOOKS==='object'?Object.fromEntries(Object.entries(HOOKS).map(([k,v])=>[k,v.length])):null")
             if hooks is None: problems.append('HOOKS is missing')

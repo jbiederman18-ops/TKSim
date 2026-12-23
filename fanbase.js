@@ -467,12 +467,12 @@ function fbSyncAll(){if(S&&S.fans)Object.keys(S.fans).forEach(fbSync)}
 function fbMatchName(m){try{return typeof isSp==='function'&&isSp(m)?'The '+spName(m).replace(/^the /i,''):m.sides.map(sideName).join(' vs ')}catch(e){return ''}}
 /* v586: what actually happened in a match, for X Redditino's timeline (the fans post about the real result): who won, how,
    whether someone ran in or got hurt, whether a belt changed hands, and each side's pronouns (he / she / they for a team) */
-function fbSdG(side){if(!side||side.length!==1)return 't';const w=S.w[side[0]];return w&&w.g==='F'?'f':'m'}
+function fbSdG(side){if(!side||side.length!==1)return 't';const w=S.w[side[0]];return w&&sexOf(w)==='F'?'f':'m'}
 function fbSegFacts(m){try{const o={sg:m.sides.map(fbSdG),fin:typeof finOf==='function'?finOf(m):'clean'};
  if(m.winner!=null&&m.sides[m.winner]&&!m.nc)o.w=m.winner;
- const inj=m.sides.flat().filter(id=>S.w[id]&&S.w[id].inj>0);if(inj.length)o.inj=inj.map(id=>[S.w[id].name,S.w[id].g==='F'?'f':'m']);
+ const inj=m.sides.flat().filter(id=>S.w[id]&&S.w[id].inj>0);if(inj.length)o.inj=inj.map(id=>[S.w[id].name,sexOf(S.w[id])==='F'?'f':'m']);
  const t=m.title&&S.titles&&S.titles[m.title];if(t){o.tn=t.n;if(o.w!=null&&typeof AW==='function'&&t.won===AW()&&t.holders.length&&m.sides[o.w].every(id=>t.holders.includes(id)))o.tc=1}
- const ri=typeof riOn==='function'&&riOn(m);if(ri&&S.w[ri.x])o.rx=[S.w[ri.x].name,S.w[ri.x].g==='F'?'f':'m',m.ri.k];
+ const ri=typeof riOn==='function'&&riOn(m);if(ri&&S.w[ri.x])o.rx=[S.w[ri.x].name,sexOf(S.w[ri.x])==='F'?'f':'m',m.ri.k];
  return o}catch(e){return {}}}
 function fbSeg(m,st,me){return {k:'match',ids:m.sides.flat(),n:m.sides.flat().length,stip:stipKey(m),type:m.type,ri:!!(typeof riOn==='function'&&riOn(m)),ric:!!(typeof riProt==='function'&&riProt(m)),fin:typeof finOf==='function'?finOf(m):'clean',sd:m.sides.map(x=>x.slice()),st,me:!!me,title:!!m.title,tpf:m.title&&S.titles&&S.titles[m.title]&&typeof presF==='function'?presF(S.titles[m.title]):1,txt:typeof matchText==='function'?matchText(m):'',nm:fbMatchName(m),sn:(()=>{try{return m.sides.map(sideName)}catch(e){return []}})(),h:fbHeat(m),...fbSegFacts(m)}}
 function fbPromo(p,st){return {k:'promo',ids:[p.a,p.b].filter(id=>id&&S.w[id]),st,txt:(S.w[p.a]?S.w[p.a].name:'')+(p.b&&S.w[p.b]?' & '+S.w[p.b].name:'')}}
@@ -574,10 +574,10 @@ function fbSegBrief(segs,nm,x,g){if(!nm)return null;const sg=segs.find(s=>fbSegN
  const pr=sg.k==='promo';const sn=pr?sg.ids.map(id=>S.w[id]&&S.w[id].name).filter(Boolean):(sg.sn||[]);
  const o={k:sg.k,sn:sn.slice(0,4),st:sg.st,me:!!sg.me,title:!!sg.title,stip:sg.stip||''};
  /* v586: the facts the fans' posts are checked against (fbSegFacts), the crowd's bar, and the pronouns of each name */
- o.sg=pr?sg.ids.map(id=>S.w[id]&&S.w[id].g==='F'?'f':'m').slice(0,4):(sg.sg||[]).slice(0,4);
+ o.sg=pr?sg.ids.map(id=>S.w[id]&&sexOf(S.w[id])==='F'?'f':'m').slice(0,4):(sg.sg||[]).slice(0,4);
  if(!pr){o.type=sg.type;o.n=sg.n;o.fin=sg.fin||'clean';if(sg.ri)o.ri=1;if(sg.ric)o.ric=1;if(sg.w!=null)o.w=sg.w;if(sg.tc)o.tc=1;if(fbMeat(sg))o.meat=1;if(sg.tn)o.tn=sg.tn;if(sg.inj)o.inj=sg.inj;if(sg.rx)o.rx=sg.rx;if(sg.h)o.h=Math.round(sg.h)}
  /* the crowd's own wrestler in it (casuals: the biggest star), for posts about that one person */
- try{const ws=sg.ids.map(id=>S.w[id]).filter(Boolean);const f=g&&g!=='cas'?ws.find(w=>fgOf(w).includes(g)):ws.slice().sort((a,b)=>b.pop-a.pop)[0];if(f)o.f=[f.name,f.g==='F'?'f':'m']}catch(e){}
+ try{const ws=sg.ids.map(id=>S.w[id]).filter(Boolean);const f=g&&g!=='cas'?ws.find(w=>fgOf(w).includes(g)):ws.slice().sort((a,b)=>b.pop-a.pop)[0];if(f)o.f=[f.name,sexOf(f)==='F'?'f':'m']}catch(e){}
  if(x!=null)o.x=Math.round(x*100)/100;return o}
 /* v586: the night as a whole, for posts about the show rather than one match */
 const FB_BLD=['street','lights','texas','barbed','bng','dog','iquit','lms','cage'],FB_WPN=['street','nodq','falls','tables','lights','lms','texas','barbed','bng','anarchy','stampede','dog'];
@@ -588,7 +588,7 @@ function fbShowFacts(segs,show){const ms=segs.filter(s=>s.k==='match');const f={
  on('ri',ms.some(s=>s.ri));on('ric',ms.some(s=>s.ric));on('scr',ms.some(s=>['cheat','dq','co'].includes(s.fin)));['cheat','dq','co','upset'].forEach(k=>on(k==='upset'?'up':k,ms.some(s=>s.fin===k)));on('cl',ms.length&&ms.every(s=>s.fin==='clean'&&!s.ric));
  on('title',ms.some(s=>s.title));on('tc',ms.some(s=>s.tc));on('inj',ms.some(s=>s.inj));on('heat',ms.some(s=>(s.h||0)>=FB_STORY0+15));
  on('promo',segs.some(s=>s.k==='promo'));on('sq',ms.some(s=>s.type==='squash'));on('meat',ms.some(fbMeat));on('beef',fbLook(segs));on('hi',ms.some(s=>s.st>=4+MB_SHIFT));on('lo',ms.length&&ms.every(s=>s.st<3+MB_SHIFT));
- const gs=ms.flatMap(s=>s.ids.map(id=>S.w[id]&&S.w[id].g==='F'?'f':'m'));on('fem',gs.includes('f'));on('allf',gs.length&&gs.every(g=>g==='f'));on('allm',gs.length&&gs.every(g=>g==='m'));
+ const gs=ms.flatMap(s=>s.ids.map(id=>S.w[id]&&sexOf(S.w[id])==='F'?'f':'m'));on('fem',gs.includes('f'));on('allf',gs.length&&gs.every(g=>g==='f'));on('allm',gs.length&&gs.every(g=>g==='m'));
  return f}
 /* the show's effect on each group (in %), with the reason. dry = a preview (nothing changes) */
 function fbCalc(b,segs,show,o){o=o||{};const f=fbSync(b);const X0=S.fbx[b],H=S.fbh[b];const res={pct:{},why:{},wy:{},vd:{},nx:{},mt:{},ms:{},E:{},avg:{},conv:{},best:{}};
