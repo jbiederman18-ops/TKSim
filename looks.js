@@ -129,7 +129,7 @@ function figure(r){const sk=SKINS[r.skin]||SKINS.tan,[S,SH,HI,DK]=sk,B=BUILD[r.b
  const HT=MARK;
  const form=(d,c,inner,sw=7)=>{const id='c'+(++cid);defs+=`<clipPath id="${id}"><path d="${d}"/></clipPath>`;return `<path d="${d}" fill="${c}"/><g clip-path="url(#${id})">${inner||''}</g><path d="${d}" fill="none" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/>`};
  const clipTo=(d,x)=>{const id='c'+(++cid);defs+=`<clipPath id="${id}"><path d="${d}"/></clipPath>`;return `<g clip-path="url(#${id})">${x}</g>`};
- const FL=/^flex/.test(r.pose),{ww,nw,aw}=B,sw=FL?(F?90:112)+aw*.52:B.sw/* flexed arms need the room: the shoulders draw in */,cw=B.cw*(FL?F?.94:.88:1),g=r.gear||{},c1=g.c1||'#c8302a',c2=g.c2||'#f2c14e',cd=g.dk||INK;
+ const FL=/^flex/.test(r.pose),{aw}=B,room=/^flex|^hips/.test(r.pose)&&r.build==='big'?.86:1/* a big belly leaves the elbows some air */,ww=B.ww*room,nw=B.nw*(FL&&room<1?.92:1),sw=FL?(F?90:112)+aw*.52:B.sw/* flexed arms need the room: the shoulders draw in */,cw=B.cw*(FL?F?.94:.88:1)*(room<1?.92:1),g=r.gear||{},c1=g.c1||'#c8302a',c2=g.c2||'#f2c14e',cd=g.dk||INK;
  const tone=(d,c)=>fill(d,c);
  const PT=g.pt?pattern(g.pt,c1,c2,cw):'',cloth=(d,c)=>fill(d,c)+(PT?clipTo(d,PT):'');
  r.PT=PT;
@@ -160,7 +160,7 @@ function figure(r){const sk=SKINS[r.skin]||SKINS.tan,[S,SH,HI,DK]=sk,B=BUILD[r.b
  /* --- arms --- */
  const jack=['jacket','robe','suit'].includes(g.k),cross=r.pose==='crossed',lift=RAISE[r.pose],bent=s=>cross||!!lift&&lift.some(q=>q[0]===s),hip=s=>r.pose==='hips'||r.pose==='flex1'&&s<0,FY=s=>lift&&lift[0][1]==='flex'&&bent(s)?396:cross?508:s>0||lift?500:532,FH=Math.max(36,aw*.5);
  /* hand on the hip: the upper arm goes out to a real elbow, the forearm comes back to the waist. cl: a jacket's sleeve */
- const hipArm=(s,cl)=>{const m=cl?1.14:1,A=[sw-aw*.52,372],E=[Math.min(204,A[0]+(r.pose==='flex1'?aw*.95+22:aw*.5+20)),F?494:502],W1=[cw-14,590],dir=(a,b)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]);return [(b[0]-a[0])/l,(b[1]-a[1])/l,l]},U=dir(A,E),V=dir(E,W1);
+ const hipArm=(s,cl)=>{const m=(F?1.26:1.12)*(cl?1.08:1),A=[sw-aw*.52,372],E=[Math.min(204,236-aw*m*.4,A[0]+(r.pose==='flex1'?aw*.95+22:aw*.5+20)),F?494:502],W1=[cw-14,590],dir=(a,b)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]);return [(b[0]-a[0])/l,(b[1]-a[1])/l,l]},U=dir(A,E),V=dir(E,W1);
   const L=(o,[x,y,l],t,n,k)=>[o[0]+x*l*t+y*n,o[1]+y*l*t-x*n,k],u=(t,n,k)=>L(A,U,t,n*aw*m,k),v=(t,n,k)=>L(E,V,t,n*aw*m,k);/* n: how far out, in arm widths */
   const X=q=>at(q,s),pts=[[sw*.6,336],[sw*.8,335],[sw*.97,352],u(.18,.56),u(.42,.55),u(.68,.47),u(.88,.42),[E[0]+aw*.36*m,E[1]+4],[E[0]+aw*.2*m,E[1]+aw*.32*m],v(.2,.44),v(.5,.41),v(.8,.31),v(1,.27,1),v(1,-.27,1),v(.75,-.32),v(.5,-.36),v(.3,-.34),u(.86,-.38),u(.6,-.47),u(.35,-.48),[cw-14,430],[cw-30,400]];
   const d=P(X(pts),true),lit=s<0,col=cl||(slv&&slv[0]>500?slv[1]:null),sh=col?'rgba(0,0,0,.34)':SH,hi=col?'rgba(255,255,255,.32)':HI,Y=(a)=>P(X(a),true);
@@ -291,7 +291,7 @@ const RAISE={point:[[1,'up','point']],fist:[[1,'up','fist']],rock:[[1,'up','rock
 const AT={up:[[164,276],[140,296]],mic:[[78,348],[62,344]],chest:[[132,356],[108,356]],ear:[[124,206],[112,214]],brow:[[122,190],[112,196]],guard:[[88,272],[74,280]],pray:[[14,430],[12,424]],hold:[[128,360],[104,358]],rose:[[92,366],[78,362]]};
 /* a flexed arm, drawn in one piece: up and out from the shoulder to the elbow, the biceps bunched in the bend, the forearm back up to a fist
    beside the head */
-function flexArm(r,form,sleeve,g,sw,aw,F,s,part){/* the arm goes under the clothes, the hand over everything */const [S,SH,HI]=SKINS[r.skin]||SKINS.tan,w=Math.min(aw,84),A=[sw-aw*.52,370],E=[A[0]+(F?80:88),F?312:298],W=[E[0]-(F?26:36),E[1]-(F?92:106)];
+function flexArm(r,form,sleeve,g,sw,aw,F,s,part){/* the arm goes under the clothes, the hand over everything */const [S,SH,HI]=SKINS[r.skin]||SKINS.tan,w=Math.min(aw*(F?1.32:1.24),94)/* a flexed arm swells */,A=[sw-aw*.52,370],E=[Math.min(A[0]+(F?84:92),236-w*.46),F?312:298],W=[E[0]-(F?26:36),E[1]-(F?92:106)];
  const dir=(a,b)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]);return [(b[0]-a[0])/l,(b[1]-a[1])/l,l]},U=dir(A,E),V=dir(E,W),L=(o,[x,y,l],t,n,k)=>[o[0]+x*l*t+y*n*w,o[1]+y*l*t-x*n*w,k],u=(t,n,k)=>L(A,U,t,n,k),v=(t,n,k)=>L(E,V,t,n,k),X=q=>at(q,s),Y=q=>P(X(q),true);/* n, in arm widths: up on the upper arm, towards the head on the forearm */
  const pts=[[A[0]-w*.42,F?338:334],[A[0]-w*.2,F?332:322],[A[0]+w*.06,F?328:316],u(.22,.5),u(.34,.72),u(.47,.88),u(.62,.8),u(.74,.46),v(.34,.42),v(.55,.4),v(.8,.31),v(1.04,.27,1),v(1.04,-.29,1),v(.8,-.35),v(.5,-.45),v(.24,-.46),v(.04,-.42),v(-.16,-.26),u(1.02,-.34),u(.8,-.4),u(.52,-.53),u(.26,-.54),[A[0]+w*.06,416],[A[0]-w*.1,424]],d=Y(pts),lit=s<0,col=sleeve,sh=col?'rgba(0,0,0,.34)':SH,hi=col?'rgba(255,255,255,.32)':HI,mid=col?'rgba(0,0,0,.2)':MARK;
  let i=col&&col===g.c1&&r.PT?`<g transform="translate(0 -150)">${r.PT}</g>`:'';/* the pattern starts at the chest: moved up to reach the wrist */
@@ -307,7 +307,7 @@ function flexArm(r,form,sleeve,g,sw,aw,F,s,part){/* the arm goes under the cloth
 /* the forearm from the bent elbow to the hand, and what the hand does */
 function raised(r,form,ls,g,sw,aw,F,s,place,kind,prop){if(place==='flex')return flexArm(r,form,null,g,sw,aw,F,s,'hand');const [S,SH,HI]=SKINS[r.skin]||SKINS.tan,small=['mic','guard','pray','hold','rose','chest'].includes(place),u=small?F?.84:1:F?.9:1.08;
  const at0=AT[place][F?1:0],E=[CX+s*(sw-aw*(place==='guard'?.7:.42)),F?520:524],h=[CX+s*at0[0],at0[1]+(place==='guard'&&s<0?18:0)/* one fist leads */];
- const dx=h[0]-E[0],dy=h[1]-E[1],l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l,Q=p=>p.map(([t,n])=>[E[0]+ux*l*t-uy*n,E[1]+uy*l*t+ux*n]),a=aw*.5,b=aw*.3+4;
+ const dx=h[0]-E[0],dy=h[1]-E[1],l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l,Q=p=>p.map(([t,n])=>[E[0]+ux*l*t-uy*n,E[1]+uy*l*t+ux*n]),a=aw*(F?.58:.52),b=aw*(F?.38:.32)+4;
  const sleeve=ls||(g.k==='robe'||g.k==='jacket'||g.k==='suit'?g.c1:null),c=sleeve||S;
  const pt=sleeve&&sleeve===g.c1&&r.PT||'';/* the sleeve's pattern */
  let i=pt+fill(P(Q([[-.4,a*.1],[.3,a*.25],[.7,b*.2],[1.1,b*.2],[1.1,90],[-.4,90]]),true),sleeve?'rgba(0,0,0,.38)':MARK)+fill(P(Q([[-.4,a*.45],[.3,a*.6],[.7,b*.55],[1.1,b*.5],[1.1,90],[-.4,90]]),true),sleeve?'rgba(0,0,0,.3)':SH)+(sleeve?ink(Q([[.1,-a*.5],[.5,-b*.7],[.8,-b*.6]]),9,'rgba(255,255,255,.25)')+ink(Q([[.12,-a],[.16,0],[.1,a]]),7)+ink(Q([[.3,-a],[.34,0]]),6):fill(P(Q([[.06,-a*.7],[.4,-a*.9],[.7,-b*.7],[.4,-a*.35]]),true),HI)+ink(Q([[.2,a*.2],[.5,a*.1],[.8,b*.1]]),6));
