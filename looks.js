@@ -650,7 +650,7 @@ function hair(r,form){const h=r.hair||{k:'bald'};if(h.k==='none')return {back:''
  const {shape,sy,flip,strands,lit,cut,tint,shade,flow,lock,pair,walk,puffs,plait,rope,deep}=strandKit(form,h);
  /* clipped close: the skin shows through. fade: the sides, thinner towards the ears */
  const speck=(l,f)=>l.map(([x,y])=>`<path d="M${Math.round((CX+x)/6)*6} ${Math.round(y/6)*6}h6v6h-6Z" fill="${f}"/>`).join('');
- const fade=(a=.8,b=.28)=>[-1,1].map(s=>{const k=s>0?SH:S,q=s>0?sh:c,m=t=>mix2(k,q,t),B=(y,z,t)=>`<path d="M0 ${y}H480V${z}H0Z" fill="${m(t)}"/>`;return form(P(at([[30,58],[60,56],[78,78],[86,108],[84,152],[74,146],[70,114],[60,92],[36,80]],s),true),m(a),B(94,112,(a+b)/2)+B(112,170,b)+speck([[66,92],[74,96],[78,90],[70,110],[80,114]].map(([x,y])=>[x*s,y]),m((a+b)/2)),0)}).join('');
+ const fade=(a=.8,b=.28)=>h.photo?'':[-1,1].map(s=>{const k=s>0?SH:S,q=s>0?sh:c,m=t=>mix2(k,q,t),B=(y,z,t)=>`<path d="M0 ${y}H480V${z}H0Z" fill="${m(t)}"/>`;return form(P(at([[30,58],[60,56],[78,78],[86,108],[84,152],[74,146],[70,114],[60,92],[36,80]],s),true),m(a),B(94,112,(a+b)/2)+B(112,170,b)+speck([[66,92],[74,96],[78,90],[70,110],[80,114]].map(([x,y])=>[x*s,y]),m((a+b)/2)),0)}).join('');
  /* hair pulled back tight off the face, from a natural hairline; y: how high the crown is */
  const back0=(y=32,part=0)=>{const A=[[-80,140],[-90,104],[-74,58],[-34,y+4]],B=[[0,86],[0,68],[0,50],[0,y]];return shape(sy([[0,y],[42,y+5],[76,60],[90,106],[88,154],[78,146],[72,116],[56,94],[30,84],[0,90]]),c,shade(42)+flow(A,B,5,-1)+flow(flip(A),B,4,1)+(part?ink(L([[0,92],[0,62],[0,y]]),8):''))};
  const band=(x,y,w,a=0,f=COL.pink)=>`<g transform="rotate(${a} ${CX+x} ${y})"><path d="M${CX+x-w} ${y-7}h${2*w}v14h${-2*w}Z" fill="${f}" stroke="${INK}" stroke-width="5"/></g>`;
@@ -782,15 +782,16 @@ async function layer(svg,x,warp){const im=await load(svg);x.clearRect(0,0,480,64
   G[at]=best<0?null:best}
  return G}
 const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+/* lines inside the figure take a dark tone of what they run through, as folds and shadows do in a photo */
+function tones(G,Z,{S,SH,MID,HS,HIN,INKc}){const src=G.slice();for(let j=0;j<H;j++)for(let i=0;i<W;i++){const p=j*W+i,v=src[p];if(v===null)continue;if((v>>16)>90&&(v>>8&255)<30&&Math.abs((v>>16)-(v&255))<30){G[p]=(i+j)%2?S:SH;continue}if(v===HIN){G[p]=HS;continue}G[p]=[v>>16,v>>8&255,v&255];if(v!==INKN)continue;
+  let q=null;for(let d=1;d<5&&q===null;d++)for(const [a,b] of[[-d,0],[0,-d],[d,0],[0,d],[-d,-d],[d,-d]]){if(i+a<0||i+a>=W||j+b<0||j+b>=H)continue;const u=src[p+b*W+a];if(u!==null&&u!==INKN&&Z[p+b*W+a]===Z[p]){q=u===MARKN?MID:[u>>16,u>>8&255,u&255];break}}
+  if(q)G[p]=mix(q,INKc,Math.max(...q)>90?.72:.6)}}
 async function lookDraw(w,look){const r=recipe(w,look),F=!M(w),down=r.pose==='chin';
  const c=document.createElement('canvas');c.width=480;c.height=640;const x=c.getContext('2d',{willReadFrequently:true}),f=figure(r),u=f.up*K,L=[];
  for(const k of['back','body','head','top'])L.push(f[k]?await layer(f[k],x,k==='body'&&r.pose==='turned'?(a,b)=>{const q=turn(a,b-u);return [q[0],q[1]+u]}:k==='body'&&down?(a,b)=>[a,b+20]/* the shoulders come up round it */:down&&(k==='head'||k==='back')?(a,b)=>{const y=unnod(b-u),t=k==='head'?Math.max(-.6,Math.min(1,(y-150)/110)):0;return [CX+(a-CX)*(1+t*.13),y+u]}/* the jaw goes away from the camera, the forehead comes to it */:null):null);
  const sk=SKINS[r.skin].map(rgb),[S,SH,HI,DK]=sk,MID=mix(S,SH,.5),INKc=rgb(INK),HS=mix(S,HI,.68),HIN=HI[0]<<16|HI[1]<<8|HI[2],G=new Array(NP).fill(null),Z=new Uint8Array(NP);/* Z: the layer each pixel came from */
  L.forEach((g,z)=>{if(g)for(let i=0;i<NP;i++)if(g[i]!==null){G[i]=g[i];Z[i]=z}});
- /* lines inside the figure take a dark tone of what they run through, as folds and shadows do in a photo */
- const src=G.slice();for(let j=0;j<H;j++)for(let i=0;i<W;i++){const p=j*W+i,v=src[p];if(v===null)continue;if((v>>16)>90&&(v>>8&255)<30&&Math.abs((v>>16)-(v&255))<30){G[p]=(i+j)%2?S:SH;continue}if(v===HIN){G[p]=HS;continue}G[p]=[v>>16,v>>8&255,v&255];if(v!==INKN)continue;
-  let q=null;for(let d=1;d<5&&q===null;d++)for(const [a,b] of[[-d,0],[0,-d],[d,0],[0,d],[-d,-d],[d,-d]]){if(i+a<0||i+a>=W||j+b<0||j+b>=H)continue;const u=src[p+b*W+a];if(u!==null&&u!==INKN&&Z[p+b*W+a]===Z[p]){q=u===MARKN?MID:[u>>16,u>>8&255,u&255];break}}
-  if(q)G[p]=mix(q,INKc,Math.max(...q)>90?.72:.6)}
+ tones(G,Z,{S,SH,MID,HS,HIN,INKc});
  const put=(i,j,v)=>{if(i>=0&&j>=0&&i<W&&j<H&&Z[j*W+i]!==3)G[j*W+i]=v},get=(i,j)=>i<0||j<0||i>=W||j>=H?null:G[j*W+i];
  const row=y=>(down?Math.round(nod(y*K)/K):y)+f.up;
  face(r,F,put,get,{S,SH,HI:HS,DK,MID,INKc,ey:row(F?26:25),ny:row(33),my:row(r.beard&&MOUTH[r.beard.k]||39),up:f.up,down});
@@ -798,6 +799,36 @@ async function lookDraw(w,look){const r=recipe(w,look),F=!M(w),down=r.pose==='ch
  const o=new ImageData(W,H);for(let i=0;i<NP;i++)if(G[i]){o.data[i*4]=G[i][0];o.data[i*4+1]=G[i][1];o.data[i*4+2]=G[i][2];o.data[i*4+3]=255}
  const s=document.createElement('canvas');s.width=W;s.height=H;s.getContext('2d').putImageData(o,0,0);x.clearRect(0,0,480,640);x.imageSmoothingEnabled=false;x.drawImage(s,0,0,480,640);
  return new Promise((ok,no)=>c.toBlob(b=>b?ok(URL.createObjectURL(b)):no(new Error('look')),'image/png'))}
+/* ---------- one piece of a look on its own, to lay over a photo (pieces.js) ----------
+   The figure is drawn with the piece and without it, and what differs is the piece. Skin never counts: the photo has its own.
+   Gives see-through W x H canvases: head (hair, hat), eyes (eyewear) and body (outfit, neckwear), with up = how many rows lower
+   the head's picture sits, and top = the head picture's first row with anything in it. */
+const WRAPS=['wave','curtains','bangs','side','half','wet','longcurl','big','shag','bob','lob','mullet','skullet','undercut','pigtails','braids','sidebraid','cornrows','boxbraids','viking','dreads','afro'];
+async function pieceDraw(w,look){const F=!M(w),k=clean(Object.assign({},look,{b:F?'fit':'athletic',o:'down',k:'none',f:'none',fp:'none',mk:'none',dt:'none',t:'none',z:'no',w:'no',j:'normal',x:'stern',s:'tan',l:'grey'}),w);
+ /* nothing chosen: their own hair, their own clothes */
+ const own=!look.h||look.h==='none',r=recipe(w,k),no={k:'none',v:'bare',c1:r.gear.c1,c2:r.gear.c2,dk:r.gear.dk},r0=recipe(w,k);delete r0.eyes;delete r0.hat;delete r.under;delete r0.under;r0.hair={k:'none'};r0.gear=no;
+ if(own)r.hair={k:'none'};else r.hair.photo=1;if(!look.g||look.g==='none')r.gear=Object.assign({},no,{chain:r.gear.chain,neck:r.gear.neck});const wrap=!own&&WRAPS.includes(k.h);
+ const c=document.createElement('canvas');c.width=480;c.height=640;const x=c.getContext('2d',{willReadFrequently:true}),draw=async f=>{const L=[];for(const q of['back','body','head'])L.push(f[q]?await layer(f[q],x):null);return L};
+ const f=figure(Object.assign({},r,{gear:no})),u=f.up,A=await draw(f),B=await draw(figure(r0)),E=await draw(figure(Object.assign({},r,{hair:{k:'none'},hat:null}))),sk=SKINS[r.skin].map(rgb),[S,SH,HI,DK]=sk,num=a=>a[0]<<16|a[1]<<8|a[2],SKN=new Set(sk.map(num).concat(MARKN));
+ const MID=mix(S,SH,.5),INKc=rgb(INK),HS=mix(S,HI,.68),C={S,SH,MID,HS,HIN:num(HI),INKc};
+ const cv=(G,Z)=>{light(r,F,G,Z,u*K);const o=new ImageData(W,H);for(let i=0;i<NP;i++)if(G[i]){o.data[i*4]=G[i][0];o.data[i*4+1]=G[i][1];o.data[i*4+2]=G[i][2];o.data[i*4+3]=255}const q=document.createElement('canvas');q.width=W;q.height=H;q.getContext('2d').putImageData(o,0,0);return q};
+ const G=new Array(NP).fill(null),Z=new Uint8Array(NP),D=new Array(NP).fill(null),Y=new Uint8Array(NP),V=new Array(NP).fill(null),X=new Uint8Array(NP),b0=(z,i)=>i-u*W<0||!B[z]?null:B[z][i-u*W];
+ for(let i=0;i<NP;i++){const hd=A[2]&&A[2][i],bd=E[1]&&E[1][i],bk=E[0]&&E[0][i],base=B[1]&&B[1][i];
+  if(hd!=null&&hd!==b0(2,i)&&!SKN.has(hd)){G[i]=hd;Z[i]=2}
+  else if(A[0]&&A[0][i]!=null&&b0(2,i)==null&&b0(1,i)==null){G[i]=A[0][i];Z[i]=0}
+  if(bd!=null&&bd!==base&&!SKN.has(bd)){D[i]=bd;Y[i]=1}
+  else if(bk!=null&&base==null&&bd==null&&i>=52*W){D[i]=bk;Y[i]=1}/* a cape: what hangs behind the shoulders goes over the real ones */}
+ /* a fold that falls on one of the body's own lines looks like nothing changed there: it belongs to the garment when cloth is right on both sides, with no skin between */
+ {const cl=D.map(v=>v!=null);for(let j=0;j<H;j++)for(let i=0;i<W;i++){const p=j*W+i,v=E[1]&&E[1][p];if(cl[p]||v==null||SKN.has(v))continue;const to=s=>{for(let n=1;n<5;n++){const q=i+s*n;if(q<0||q>=W)return false;if(cl[p+s*n])return true;const e=E[1][p+s*n];if(e==null||SKN.has(e))return false}return false};if(to(-1)&&to(1)){D[p]=v;Y[p]=1}}}
+ tones(G,Z,C);tones(D,Y,C);
+ /* hair that comes down past the face closes in on it, so none of their own shows between */
+ if(wrap){const h=r.hair,cy=31+u,tn=[h.c,h.sh,h.c,h.lo].map(rgb);for(let j=14+u;j<cy+(k.h==='afro'?-3:10);j++)for(const s of[-1,1]){let e=0;const lim=Math.abs(j-cy)<18?(F?11:12)*Math.sqrt(1-((j-cy)/18)**2):0;for(let n=Math.ceil(lim)+1;n<24;n++)if(G[j*W+40+s*n]&&Z[j*W+40+s*n]!==1){e=n;break}
+   if(e)for(let n=Math.ceil(lim)+1;n<e;n++){const p=j*W+40+s*n;G[p]=n===Math.ceil(lim)+1?rgb(h.lo):tn[(n>>1)%4];Z[p]=2}}}
+ /* eyewear is stamped with the face: stamp it with and without */
+ if(k.v!=='none'){const face1=v=>{const g=new Array(NP).fill(null),z=new Uint8Array(NP);for(let i=0;i<NP;i++)for(const q of[1,2])if(b0(q,i)!=null){g[i]=b0(q,i);z[i]=q}tones(g,z,C);const row=y=>y+u;face(Object.assign({},r0,{eyes:v||undefined}),F,(i,j,a)=>{if(i>=0&&j>=0&&i<W&&j<H)g[j*W+i]=a},(i,j)=>i<0||j<0||i>=W||j>=H?null:g[j*W+i],{S,SH,HI:HS,DK,MID,INKc,ey:row(F?26:25),ny:row(33),my:row(39),up:u,down:false});return g};
+  const a=face1(k.v),b=face1(null);for(let i=0;i<NP;i++)if(a[i]&&String(a[i])!==String(b[i])){V[i]=a[i];X[i]=2}}
+ const top=G.findIndex(Boolean);return {head:cv(G,Z),body:cv(D,Y),eyes:k.v!=='none'?cv(V,X):null,up:u,top:top<0?null:Math.floor(top/W)}}
+window.pieceDraw=pieceDraw;
 /* arena light: a soft key from the upper left, the far side and everything below the chest falling into the dark, muted
    colours, and one thin rim of the wrestler's own light down the right side */
 function light(r,F,G,Z,up){const key=rgb(r.key),B=BUILD[r.build],cool=[22,20,34],warm=[255,232,204],op=(i,j)=>i<0||i>=W||j>=H?true:j<0?false:!!G[j*W+i],R=new Uint8Array(NP);
@@ -1131,7 +1162,7 @@ function extras(k,w){const m=M(w),hl=w.al==='h',G=w.fgc||'';
  if(k.v==='none'&&odds(.07))k.v=any(['up','glasses','goggles','patch']);if(k.fp!=='none'&&odds(.3)){k.fp=any(['stripes','skull','mime']);k.pc=k.fp==='stripes'?'black':'white'}
  if(k.g==='fur')k.c1=any(['brown','brown','gold','grey','white']);if(k.c1===k.c2)k.c2='black';if(hl&&odds(.2))k.x='snarl';
  return k}
-window.lookClean=clean;
+window.lookClean=clean;window.lookOpts=(o,w)=>choices(OPTS.find(q=>q[0]===o),w);window.lookGroups=GROUPS;window.lookSw=o=>OPTS.find(q=>q[0]===o)[4];
 /* ---------- the editor ---------- */
 /* each option is a picture of this wrestler wearing it, cropped to the part it changes */
 const CROP={o:'ps',q:'hd',md:'hd',x:'cl',es:'ey',eb:'ey',ns:'cl',dt:'cl',mk:'ey',j:'hd',f:'fh',fp:'cl',h:'hr',k:'hd',v:'hd',z:'hd',m:'ch',n:'ch',pt:'ch'},WAS={};

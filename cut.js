@@ -111,6 +111,8 @@ async function gridRun(){if(GRUN)return;GRUN=true;try{while(GQ.length||GQB.lengt
  try{const b=await gridBuild(k,c);if(!b)continue;const u=URL.createObjectURL(b);const old=GRID[k];GRID[k]={c,u};if(old)setTimeout(()=>{try{URL.revokeObjectURL(old.u)}catch(e){}},8000);
   document.querySelectorAll('img[data-c90="'+k+'"]').forEach(i=>{i.src=u})}catch(e){console.warn('grid card',e)}
  if(!GW)await new Promise(r=>setTimeout(r,0))}}finally{GRUN=false}}
+/* v971: the picture an All Stars card shows, once it's ready, for pieces.js to draw on (null: no cut-out, the card photo) */
+window.gridPic=async k=>{const c=IMG['cut:'+k];if(!c||!hasCut(k))return null;const g=gridUrl(k,c);if(g)return g;const b=await gridBuild(k,c);if(!b)return null;const u=URL.createObjectURL(b);GRID[k]={c,u};return u};
 hookStep('portrait','cut.js: All Stars cards on the laser grid',{around(p0,...args){const h=p0.apply(this,args);
  try{const w=args[0];if(!w||!as90())return h;const k=typeof phKey==='function'?phKey(w):IMG[w.id]?w.id:(w.pid&&IMG[w.pid]?w.pid:null);const c=k&&hasCut(k)&&IMG['cut:'+k];if(!c)return h;
   const u=gridUrl(k,c);return u?h.replace(/src="[^"]*"/,'src="'+u+'"'):h.replace('<img ','<img data-c90="'+k+'" ')}catch(e){return h}}});

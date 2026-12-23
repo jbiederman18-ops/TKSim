@@ -122,8 +122,8 @@ const fits=(r,a)=>r.k===a.k&&(!r.sl||r.sl===a.sl)&&(!r.ch||r.ch===a.choice);
 /* the props an arc has on who right now (have = stops aired) */
 function durOf(a,id,have){const h=have==null?(a.have||0):have;const out=[];
  DUR.forEach(r=>{if(!fits(r,a)||h<(r.from||0)||!whoOf(a,r.who).includes(id))return;const p=typeof r.p==='function'?r.p(Object.assign({},a,{have:h})):r.p;if(PROPS[p])out.push(p)});return out}
-function gearOf(w){const g=w&&w.gear;const out=[];if(w&&typeof wigOn==='function'&&wigOn(w))out.push('wig');if(!g)return out;const now=A_W();
- for(const p in g){if(!PROPS[p])continue;if(g[p]&&g[p]<now){delete g[p];continue}out.push(p)}return out}
+function gearOf(w){const g=w&&w.gear;const out=[];const pxOn=typeof pxHair==='function'&&pxHair(w);/* pixel hair over their photo (pieces.js) replaces a saved wig */if(w&&typeof wigOn==='function'&&wigOn(w)&&!pxOn)out.push('wig');if(!g)return out;const now=A_W();
+ for(const p in g){if(!PROPS[p])continue;if(g[p]&&g[p]<now){delete g[p];continue}if(pxOn&&PROPS[p].s==='hair')continue;out.push(p)}return out}
 /* everything on w's card, one per slot: saved gear first, running arcs on top (opt.skip = an arc to leave out) */
 function propsOf(w,opt){if(!w)return [];opt=opt||{};const l=gearOf(w);
  try{(Array.isArray(S.arcs)?S.arcs:[]).forEach(a=>{if(a.done||a===opt.skip)return;durOf(a,w.id).forEach(p=>l.push(p));
