@@ -40,7 +40,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v945';
+const APP_VERSION='v946';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -2727,13 +2727,14 @@ function diffDD(){const keepIn=()=>{const g=$('#gmName'),r=$('#rvName');const gv
 function startGame(){const g=($('#gmName').value||'').trim()||'You';const r=($('#rvName').value||'').trim()||'The Rival Office';newGame(g,r,SDIFF,null,{as:SROS==='as'});if(BRSEL)S.brand={p:BRSEL};tab='home';render();loadRepoPhotos()}
 let CF=null;
 function openCreate(id){if(mpLocked())return;DDO=null;const w=id&&S.w[id];
- CF=w?{id,name:w.name,g:w.g,al:w.al,st:w.st,fgc:(w.fgc&&w.fgc!=='cas'?w.fgc:'')||trLean(w),mode:w.rookie?'rookie':'custom',tier:w.tier||'bluechip',dur:Math.round(durOf(w)),ring:Math.round(w.ring),mic:Math.round(w.mic),pop:Math.round(w.pop),tr:(w.tr||[]).slice(),auto:false,look:w.look?lookClean(w.look[w.al]||w.look.f||w.look.h,w):null}
-  :{id:null,name:'',g:'M',al:'f',st:'fl',fgc:'flip',mode:'rookie',tier:'bluechip',dur:60,ring:75,mic:65,pop:50,tr:[],auto:true};CF.tab='who';if(!CF.look)CF.look=lookRandom(CF);renderCreate(true)}
+ CF=w?{id,name:w.name,g:w.g,al:w.al,st:w.st,fgc:(w.fgc&&w.fgc!=='cas'?w.fgc:'')||trLean(w),tier:w.tier||'bluechip',tr:(w.tr||[]).slice(),auto:false,look:w.look?lookClean(w.look[w.al]||w.look.f||w.look.h,w):null}
+  :{id:null,name:'',g:'M',al:'f',st:'fl',fgc:'flip',tier:'bluechip',tr:[],auto:true};CF.tab='who';if(!CF.look)CF.look=lookRandom(CF);renderCreate(true)}
+/* created wrestlers are rookies: their tier can be changed until the first time they're signed (the fee is still owed), and after that only play changes their stats */
+function cfFresh(w){return !w||!!(w.rookie&&w.fee>0)}
 function cfSet(k,v){CF[k]=v;if(k==='g')CF.look=lookRandom(CF);renderCreate()}
 /* v425: you pick the starting trait; slots 2 and 3 open with popularity like everyone else's */
 const CF_ST={beef:'pw',cas:'pw',tech:'te',blood:'br',flip:'fl',chaos:'sh'};
 function cfTrait(t){CF.auto=false;CF.tr=CF.tr[0]===t?[]:[t];if(!CF.tr.length)CF.auto=true;renderCreate()}
-function cfSlider(k,label,min,max){return `<div class="stat"><div class="row sb"><span>${label}</span><b id="cfv-${k}">${CF[k]}</b></div><input type="range" min="${min}" max="${max}" value="${CF[k]}" oninput="document.getElementById('cfv-${k}').textContent=this.value" onchange="cfSet('${k}',+this.value)"></div>`}
 function cfLook(k,v){CF.look[k]=v;renderCreate()}
 function cfTab(t){CF.tab=t;renderCreate()}
 function cfDice(){CF.look=lookRandom(CF);renderCreate()}
@@ -2742,35 +2743,28 @@ function renderCreate(fresh){const c=CF;const nm=document.getElementById('cfName
  openModal(`<div class="lkhd">${lookCard(c,c.look,c.name)}<div class="lkside"><div class="h mhd">${c.id?'Edit wrestler':'Create a wrestler'}</div>
  <label>Ring name</label><input id="cfName" maxlength="28" placeholder="e.g. Jax Rivers" value="${esc(c.name)}" oninput="const n=document.querySelector('#modal .lkcard .tcn');if(n)n.textContent=this.value||'Ring name'">
  <button type="button" class="btn sec" onclick="cfDice()">🎲 Surprise me</button></div></div>
- ${lookTabs(c.tab,'cfTab',['who','Wrestler'])}${c.tab!=='who'?lookBody(c,c.look,c.tab,'cfLook'):`<p class="muted" style="margin-top:0">Created wrestlers join the <b>free-agent pool</b>, and only you can sign them.</p>
+ ${lookTabs(c.tab,'cfTab',['who','Wrestler'])}${c.tab!=='who'?lookBody(c,c.look,c.tab,'cfLook'):`<p class="muted" style="margin-top:0">Design a rookie of your own. They join the <b>free-agent pool</b>, and only you can sign them.</p>
  <label>Division</label>${seg('g',[['M','Men'],['F','Women']])}
  <label>Alignment</label>${seg('al',[['f','Face'],['h','Heel']])}
  <label>Style</label>${seg('fgc',[['tech','Technical'],['blood','Violent'],['flip','Flippy'],['chaos','Chaotic'],['beef','Beefy']])}
  <div class="muted tiny" style="margin-top:6px">Clicks with: <b class="good">${['tech','blood','flip','chaos','beef'].filter(y=>grpPair(c.fgc,y)>=6).map(y=>FG_S[y]).join(', ')||'—'}</b> · Clashes with: <b class="bad">${['tech','blood','flip','chaos','beef'].filter(y=>grpPair(c.fgc,y)<0).map(y=>FG_S[y]).join(', ')||'—'}</b></div>
- <label>Experience</label>${seg('mode',[['rookie','🌱 Rookie'],['custom','⭐ Established']])}
- ${c.mode==='rookie'?`${dd('tier',{title:TIERS[c.tier].n,sub:`${TIERS[c.tier].d} · ${money(TIERS[c.tier].cost)} fee`,rerender:renderCreate,opts:Object.entries(TIERS).map(([k,t])=>({t:t.n,right:money(t.cost)+' fee',sub:`${t.d}.`,on:k===c.tier,pick:()=>cfSet('tier',k)}))})}<div class="muted tiny" style="margin-top:6px">Rookies start raw and grow with matches and training — anyone can become a top star. The fee is paid when you sign them.</div>`
-  :`<div class="muted tiny" style="margin-top:6px">Set their stats yourself.</div>${cfSlider('ring','In-ring',30,99)}${cfSlider('mic','Mic',20,99)}${cfSlider('pop','Popularity',5,99)}${cfSlider('dur','Durability',10,99)}<div class="muted tiny">Durability: how well their body holds up. Higher means less stamina lost per match and fewer injuries.</div>`}
+ ${cfFresh(c.id&&S.w[c.id])?`<label>Experience</label>${dd('tier',{title:TIERS[c.tier].n,sub:`${TIERS[c.tier].d} · ${money(TIERS[c.tier].cost)} fee`,rerender:renderCreate,opts:Object.entries(TIERS).map(([k,t])=>({t:t.n,right:money(t.cost)+' fee',sub:`${t.d}.`,on:k===c.tier,pick:()=>cfSet('tier',k)}))})}<div class="muted tiny" style="margin-top:6px">Every created wrestler starts as a rookie and grows with matches and training. Anyone can become a top star. The fee is paid when you sign them.</div>`:''}
  <label>Starting trait <span class="muted" style="text-transform:none;letter-spacing:0">(more are earned with ambitions)</span></label>
  <button class="chip ${c.auto?'on':''}" onclick="CF.auto=!CF.auto;if(CF.auto)CF.tr=[];renderCreate()" style="margin-bottom:8px">✨ Auto (fits their group & stats)</button>
  <div class="tpick">${Object.entries(TRAITS).map(([k,t])=>`<button class="tp ${c.tr.includes(k)?'on':''}" onclick="cfTrait('${k}')"><b>${t.i} ${t.n}</b><span>${esc(trDesc(k))}</span></button>`).join('')}</div>`}
  <button class="btn mt" onclick="saveCreate()">${c.id?'Save changes':'Add to free agents'}</button><button class="btn ghost" onclick="closeModal()">Cancel</button>`,!fresh)}
 function saveCreate(){const c=CF;c.name=($('#cfName').value||'').trim();if(!c.name)return toast('Give your wrestler a ring name.');
- let w=c.id&&S.w[c.id];const isNew=!w;
- if(isNew||w.rookie!==(c.mode==='rookie')||(c.mode==='rookie'&&w.tier!==c.tier)){
-  c.st=CF_ST[c.fgc]||c.st;if(c.mode==='rookie'){const r=makeRookie(c.name,c.g,c.st,c.al,c.tier);r.tier=c.tier;r.fee=TIERS[c.tier].cost;if(w){r.id=w.id}w=r}
-  else{w={id:w?w.id:'cw'+nextId(),name:c.name,g:c.g,st:c.st,al:c.al,own:null,fat:0,inj:0,mor:80,con:0,mom:0,w:0,l:0,last:0,rookie:false}}}
- c.st=CF_ST[c.fgc]||c.st;Object.assign(w,{name:c.name,g:c.g,st:c.st,al:c.al,cw:true,fgc:c.fgc,look:{[c.al]:lookClean(c.look,c)}});
- if(c.mode==='custom'){w.ring=c.ring;w.mic=c.mic;w.pop=c.pop;w.pop0=c.pop;delete w.pot;delete w.potM;w.fee=0;w.rookie=false;w.dur=c.dur}
+ let w=c.id&&S.w[c.id];const isNew=!w;c.st=CF_ST[c.fgc]||c.st;
+ if(isNew||cfFresh(w)&&w.tier!==c.tier){const r=makeRookie(c.name,c.g,c.st,c.al,c.tier);r.tier=c.tier;r.fee=TIERS[c.tier].cost;if(w)r.id=w.id;w=r}
+ Object.assign(w,{name:c.name,g:c.g,st:c.st,al:c.al,cw:true,fgc:c.fgc,look:{[c.al]:lookClean(c.look,c)}});
  if(c.auto||!c.tr.length)delete w.trS;else w.trS=c.tr[0];w.tr=trDeal(w);
  S.w[w.id]=w;if(isNew)news(`🆕 ${w.name} entered the free-agent pool.`);save();CF=null;closeModal();
  toast(isNew?`${w.name} added to free agents.`:'Changes saved.');render()}
 function delCreated(id){if(mpLocked())return;const w=S.w[id];if(!w||!w.cw||w.own)return;if(!confirm(`Delete ${w.name} for good?`))return;delete S.w[id];delete IMG[id];saveImg();
  for(const k in S.heat)if(k.split('|').includes(id))delete S.heat[k];for(const k in S.chem)if(k.split('|').includes(id))delete S.chem[k];S.teams.forEach(t=>t.m=t.m.filter(x=>x!==id));save();closeModal();render();toast('Wrestler deleted.')}
 function createdFA(){return Object.values(S.w).filter(w=>w.cw&&!w.own)}
-function rookieView(){const rs=createdFA();
- return `<div class="card showcard"><div class="showname">Create wrestlers</div><p class="muted">Design their look and pick who they are: rookies who grow, or stars with stats you set. Draft them now or sign them any week — you can make more from the Office.</p><button class="btn" onclick="openCreate()">+ Create a wrestler</button></div>
- ${rs.length?`<div class="muted" style="margin-bottom:8px">${rs.length} created free agent${rs.length>1?'s':''}</div><div class="cgrid" style="margin-bottom:12px">${rs.map(w=>wcard(w)).join('')}</div>`:''}
- <button class="btn ${rs.length?'':'sec'}" ${myTurn()?'':'disabled'} onclick="rookiesDone()">${rs.length?'Continue to the draft':'Skip to the draft'}</button>`}
+/* only a save left in the old pre-draft step still opens here: a new game goes straight to the draft */
+function rookieView(){return `<div class="card showcard"><div class="showname">The draft</div><p class="muted">Pick your roster from the biggest names in wrestling.</p><button class="btn" ${myTurn()?'':'disabled'} onclick="rookiesDone()">Continue to the draft</button></div>`}
 function cnt(l){return `${l.filter(w=>w.g==='M').length}M / ${l.filter(w=>w.g==='F').length}W`}
 /* v127: the draft board — every GM's picks so far, newest first */
 function draftRoster(b){return ownList(b).slice().sort((x,y)=>(y.dr||0)-(x.dr||0)||ovr(y)-ovr(x))}
@@ -3510,7 +3504,7 @@ function officeView(){const inc=tvDeal('p'),pay=payroll('p');const dt=(S.debt&&S
  return `${oh}${finCard()}
  <div class="card"><div class="h small">Contracts expiring</div>${exp.length?exp.map(w=>`<div class="row sb" style="margin-bottom:6px"><span onclick="showW('${w.id}')">${typeof tcMini==='function'?tcMini(w)+' ':''}${esc(w.name)} · <b class="${w.con<=2?'bad':''}">${w.con} wk</b>${typeof negMoodTip==='function'&&negMoodTip(w)?`<br><span class="muted tiny">${negMoodTip(w).trim()}</span>`:''}<br>${typeof roomAfter==='function'?roomAfter(askSal(w)-sal(w)):''}</span><button class="mini" onclick="resign('${w.id}')">Re-sign ${money(resignCost(w))}${askSal(w)>sal(w)?` · ${moSal(askSal(w))}`:''}</button></div>`).join(''):'<div class="muted">None in the next 6 weeks.</div>'}<details class="ohow"><summary>How re-signing works</summary><div class="muted tiny">Re-signing costs a month of the new salary up front. Under each name: what a typical month leaves over once they sign at their price. Wrestlers ask for their market value (never a pay cut). Happy wrestlers ask for less and unhappy ones for more; stars ask for more; a hot show brings every price down.</div></details></div>
  ${typeof arcOfficeCard==='function'?arcOfficeCard():''}
- ${(()=>{const l=createdFA();return l.length?`<div class="card"><div class="row sb"><div class="h small" style="margin:0">Created wrestlers</div><button class="mini" onclick="openCreate()">+ Create</button></div><div class="muted tiny" style="margin:4px 0 8px">${l.length} waiting in free agency — only you can sign them.</div><div class="cgrid">${l.map(w=>wcard(w,{info:'Sign · '+money(signCost(w))})).join('')}</div></div>`:`<button class="card otool" onclick="openCreate()"><span class="oti">✏️</span><span class="ott"><b>Create a wrestler</b><span>Original wrestlers join free agency until you sign them</span></span><span class="otc">›</span></button>`})()}
+ ${(()=>{const l=createdFA();return l.length?`<div class="card"><div class="row sb"><div class="h small" style="margin:0">Created wrestlers</div><button class="mini" onclick="openCreate()">+ Create</button></div><div class="muted tiny" style="margin:4px 0 8px">${l.length} waiting in free agency — only you can sign them.</div><div class="cgrid">${l.map(w=>wcard(w,{info:'Sign · '+money(signCost(w))})).join('')}</div></div>`:`<button class="card otool" onclick="openCreate()"><span class="oti">✏️</span><span class="ott"><b>Create a wrestler</b><span>Design a rookie of your own and build them into a star</span></span><span class="otc">›</span></button>`})()}
  <div class="card mt menu-link" onclick="go('menu')"><div class="row sb"><span><b>⚙️ Game menu</b><br><span class="muted tiny">Switch games, Photo Studio, saves & backups, online play, how to play</span></span><span class="gold">›</span></div></div>`}
 function finCard(){const bs=S.sold&&S.sold.p||0;const dt=(S.debt&&S.debt.p)||0;const M=bgMonth('p');const sg=v=>`<b class="${v>=0?'good':'bad'}">${v>=0?'+':'−'}${money(Math.abs(v))}</b>`;
  const row=(l,v,sub)=>`<div class="row sb"><span>${l}${sub?` <span class="muted tiny">${sub}</span>`:''}</span><b class="${v>=0?'good':'bad'}">${v>=0?'+':'−'}${money(Math.abs(v))}</b></div>`;
@@ -3752,7 +3746,7 @@ function mpBanner(){if(!ON())return '';const o=S.online;const open=nSeats()-join
   if(o.booked&&o.booked.p)return `<div class="mpbar">✅ <span><b>Locked in</b> — waiting on <b>${esc(w.map(nameOf).join(', '))}</b>${al}${inv}</span></div>`;
   const ot=w.filter(k=>k!=='p');return `<div class="mpbar on">🟡 <span><b>Book your show</b>${ot.length?` · still booking: ${esc(ot.map(nameOf).join(', '))}`:' · everyone else is locked in!'}${inv}</span></div>`}
  if(myTurn()){let what='Your turn';const left=(o.order||[]).filter(k=>!o.booked[k]&&k!=='p');
-  if(S.phase==='rookies')what='Your turn — create wrestlers, then continue';else if(S.phase==='draft')what="You're on the clock";
+  if(S.phase==='rookies')what='Your turn — continue to the draft';else if(S.phase==='draft')what="You're on the clock";
   else if(S.phase==='season')what=left.length?'Your turn — book your show':'Your turn — everyone else has booked. Your show airs the week.';else if(S.phase==='over')what='Your turn — start the next season';
   return `<div class="mpbar on">🟡 <span><b>${what}</b>${inv}</span></div>`}
  const who=S.names&&S.names[o.turn]?nameOf(o.turn):'a GM to join';
@@ -3904,7 +3898,7 @@ function savesCard(){const cc=cloudCard().replace(/<div class="h small">Cloud sa
  const dev=`<div class="sdev"><div class="k tiny">📱 This device</div><div class="muted tiny" style="margin:2px 0 6px">Everything saves here automatically. <b>Back up all</b> makes one file with every game, league seat and photo — keep it in Files before deleting the app.</div><div class="row"><button class="btn sec" onclick="backupAll()">Back up all</button><button class="btn sec" onclick="restoreAll()">Restore</button></div><div class="row"><button class="btn sec" onclick="exportSave()">Export this game</button>${ON()?'':'<button class="btn sec" onclick="importSave()">Import</button>'}</div>${ON()?'':'<button class="btn ghost danger" onclick="resetGame()">Start a new game</button>'}</div>`;
  return cc.replace(/<\/div>\s*$/,dev+'</div>')}
 function soloTitle(st){return st&&st.w?`${st.gm||'You'} vs ${st.rival||'The Rival Office'}`:'Solo game'}
-function stageTxt(st){return !st||!st.w?'':st.phase==='draft'?`Season ${seasonNo(st)} · Draft`:st.phase==='rookies'?`Season ${seasonNo(st)} · Creating wrestlers`:st.phase==='over'?`Season ${seasonNo(st)} · Complete`:`Season ${seasonNo(st)} · Week ${Math.min(st.week,SEASON)}`}
+function stageTxt(st){return !st||!st.w?'':st.phase==='draft'?`Season ${seasonNo(st)} · Draft`:st.phase==='rookies'?`Season ${seasonNo(st)} · Before the draft`:st.phase==='over'?`Season ${seasonNo(st)} · Complete`:`Season ${seasonNo(st)} · Week ${Math.min(st.week,SEASON)}`}
 function gamesList(){const out=[];const cur=soloState();
  if(cur&&cur.w)out.push({k:'solo',id:soloSid(),t:soloTitle(cur),sub:stageTxt(cur),at:soloMeta().at,active:!ON(),cur:1,as:cur.as?1:0,fans:cur.fans&&cur.fans.p,wk:cur.phase==='season'?cur.week:null});
  shelfList().forEach(x=>out.push({k:'solo',id:x.id,t:x.t||x.label,sub:x.sub||'',at:x.at,as:x.as?1:0}));shelfAsFill();
