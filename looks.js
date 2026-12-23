@@ -123,15 +123,17 @@ function figure(r){const sk=SKINS[r.skin]||SKINS.tan,[S,SH,HI,DK]=sk,B=BUILD[r.b
  t+=fill(P([[CX-nw*.1,230],[CX+nw*.2,296],[CX+nw*.75,300],[CX+nw+20,322],[CX+nw+20,230]],true),INK);
  
  /* --- arms --- */
+ const jack=['jacket','robe','suit'].includes(g.k),cross=r.pose==='crossed',FY=s=>s>0?500:532,FH=Math.max(36,aw*.5);
  const arm=s=>{const lit=s<0;const X=pts=>at(pts,s);
-  const d=P(X([[sw*.6,336],[sw*.84,338],[sw+2,372],[sw+8,424],[sw-2,470],[sw+6,528],[sw-8,600],[sw-10,690,1],[sw-aw-6,690,1],[sw-aw,600],[sw-aw-6,520],[cw-10,462],[cw-26,410]]),true);
+  /* crossed: the arm stops at the elbow, under the forearm drawn below */
+  const lo=cross?[[sw+4,FY(s)],[sw-14,FY(s)+FH-12,1],[sw-aw+4,FY(s)+FH-12,1],[sw-aw-6,FY(s)-20]]:[[sw+6,528],[sw-8,600],[sw-10,690,1],[sw-aw-6,690,1],[sw-aw,600],[sw-aw-6,520]];
+  const d=P(X([[sw*.6,336],[sw*.84,338],[sw+2,372],[sw+8,424],[sw-2,470],...lo,[cw-10,462],[cw-26,410]]),true);
   let i='';if(lit){i+=fill(P(X([[cw-30,380],[cw+2,440],[sw-aw+14,520],[sw-aw+16,700],[cw-60,700],[cw-60,380]]),true),SH)+fill(P(X([[sw*.8,352],[sw-8,384],[sw-4,420],[sw-20,410],[sw*.76,372]]),true),HI)+fill(P(X([[sw-14,490],[sw-6,530],[sw-20,580],[sw-28,530]]),true),HI)}
   else i+=fill(P(X([[sw*.66,330],[sw*.8,390],[sw-aw*.62,470],[sw-aw*.5,690],[600,690],[600,330]]),true),HT)+fill(P(X([[sw*.88,330],[sw-14,400],[sw-aw*.36,470],[sw-aw*.2,560],[sw-aw*.3,690],[600,690],[600,330]]),true),SH)+ink(X([[sw-22,350],[sw+4,392],[sw+4,440],[sw-6,476]]),22)+ink(X([[sw-4,484],[sw+2,532],[sw-12,600],[sw-12,690]]),22);
   i+=ink(X([[sw-2,446],[sw-aw*.4,470],[sw-aw*.62,450]]),lit?8:11)+ink(X([[sw-aw*.45,476],[sw-aw*.62,530],[sw-aw*.4,590]]),lit?6:9);
   if(r.tattoo&&s===(r.tattoo.side||-1))i+=tat(r.tattoo,X,sw,aw);
   if(slv){const [y,c]=slv,q=P(X([[0,300,1],[sw+40,300,1],[sw+40,y-8,1],[sw-aw*.5,y+6],[0,y-4,1]]),true);i+=fill(q,c)+(PT&&g.k!=='apron'?clipTo(q,PT):'')+clipTo(q,lit?ink(X([[sw*.7,346],[sw-6,376],[sw-2,y-12]]),10,'rgba(255,255,255,.35)'):fill(P(X([[sw*.8,320],[sw-aw*.5,400],[sw-aw*.45,700],[600,700],[600,320]]),true),'#000',.45))+ink(X([[sw+12,y-8],[sw-aw*.5,y+6],[cw-40,y-4]]),9)+(y>500?ink(X([[sw,470],[sw-aw*.5,486],[sw-aw*.8,474]]),7)+ink(X([[sw,498],[sw-aw*.4,516],[sw-aw*.8,504]]),6):'')}
   return form(d,S,i)};
- const jack=['jacket','robe','suit'].includes(g.k);
  /* --- gear on the torso --- */
  let gt='';const line=(p,w,c,t2)=>ink(at(p),w,c,t2);
  if(g.k==='singlet'){const L=[[-cw*.42,300],[-cw*.5,390],[-cw*.62,440],[-cw-20,500],[-cw-20,700,1],[cw+20,700,1],[cw+20,500],[cw*.62,440],[cw*.5,390],[cw*.42,300,1],[cw*.2,300,1],[cw*.24,380],[cw*.16,440],[0,462],[-cw*.16,440],[-cw*.24,380],[-cw*.2,300,1]];const d=P(at(L),true);
@@ -161,16 +163,18 @@ function figure(r){const sk=SKINS[r.skin]||SKINS.tan,[S,SH,HI,DK]=sk,B=BUILD[r.b
  t+=gt;
  let body=form(torso,S,t)+arm(1)+arm(-1);
  /* --- crossed arms --- */
- if(r.pose==='crossed'){const fore=(s,y,top)=>{const X=p=>at(p,s);const h=Math.max(36,aw*.5);
+ const ls=slv&&slv[0]>500?slv[1]:jack?c1:null;/* a long sleeve covers the forearm; over a jacket the arms go on after it */
+ const crossed=()=>{const fore=(s,y,top)=>{const X=p=>at(p,s);const h=FH;
    const d=P(X([[sw-2,y-34],[sw+8,y+8],[sw-16,y+h],[sw*.45,y+h-4],[-cw*.42,y+h*.62-10],[-cw*.62,y+8],[-cw*.62,y-16],[-cw*.4,y-26],[cw*.2,y-h+4],[sw*.62,y-h-2]]),true);
-   let i=(slv&&slv[0]>500?fill(P(X([[-cw*.2,y-80,1],[sw+40,y-80,1],[sw+40,y+90,1],[-cw*.2,y+90,1]]),true),slv[1])+ink(X([[-cw*.2,y-40],[-cw*.17,y],[-cw*.2,y+40]]),8):'')+fill(P(X([[sw+20,y+4],[sw*.5,y+h*.42],[-cw*.7,y+10],[-cw*.7,y+80],[sw+20,y+80]]),true),slv&&slv[0]>500?'rgba(0,0,0,.35)':SH)+(slv&&slv[0]>500?'':fill(P(X([[sw*.7,y-h+10],[cw*.2,y-h+14],[-cw*.1,y-24],[cw*.3,y-14],[sw*.66,y-h*.45]]),true),s<0?HI:HT));
+   let i=(ls?(q=>fill(q,ls)+(PT&&ls===c1?clipTo(q,PT):''))(P(X([[-cw*.2,y-80,1],[sw+40,y-80,1],[sw+40,y+90,1],[-cw*.2,y+90,1]]),true))+ink(X([[-cw*.2,y-40],[-cw*.17,y],[-cw*.2,y+40]]),8):'')+fill(P(X([[sw+20,y+4],[sw*.5,y+h*.42],[-cw*.7,y+10],[-cw*.7,y+80],[sw+20,y+80]]),true),ls?'rgba(0,0,0,.35)':SH)+(ls?'':fill(P(X([[sw*.7,y-h+10],[cw*.2,y-h+14],[-cw*.1,y-24],[cw*.3,y-14],[sw*.66,y-h*.45]]),true),s<0?HI:HT));
    if(g.wrist)i+=fill(P(X([[-cw*.34,y-60,1],[cw*.02,y-60,1],[cw*.04,y+60,1],[-cw*.32,y+60,1]]),true),g.wrist)+ink(X([[-cw*.24,y-30],[-cw*.2,y],[-cw*.24,y+34]]),4,'rgba(255,255,255,.35)')+ink(X([[cw*.03,y-40],[cw*.07,y],[cw*.04,y+40]]),6)+ink(X([[-cw*.33,y-34],[-cw*.3,y],[-cw*.33,y+30]]),6);
    if(top)[-12,0,11].forEach(k=>i+=ink(X([[-cw*.63,y+k-3],[-cw*.5,y+k-3],[-cw*.42,y+k-5]]),5));
    if(r.tattoo&&s===-1)i+=ink(X([[sw*.8,y-20],[sw*.6,y+6],[sw*.4,y-12],[sw*.22,y+8]]),11,'#1d2a3a')+ink(X([[sw*.7,y+22],[sw*.5,y+14],[sw*.34,y+22]]),8,'#1d2a3a');
-   return form(d,S,i)};body+=fore(1,500,false)+fore(-1,532,true)}
+   return form(d,S,i)};return fore(1,FY(1),false)+fore(-1,FY(-1),true)};
+ if(cross&&!jack)body+=crossed();
  /* --- jackets go over the arms --- */
  if(jack){const wide=g.k==='robe'?14:8;[1,-1].forEach(s=>{const X=p=>at(p,s),lit=s<0;const open=g.k==='robe'?.34:.46;
-   const d=P(X([[nw+10,296],[sw*.6,322],[sw*.9,330],[sw+wide+4,372],[sw+wide+12,440],[sw+wide+6,540],[sw+wide,700,1],...(suit?[[cw*.16,700,1],[-4,600],[4,540],[cw*.24,450]]:[[cw*.42,700,1],[cw*open,560],[cw*open+4,450]]),[cw*.4,370]]),true);
+   const d=P(X([[nw+10,296],[sw*.6,322],[sw*.9,330],[sw+wide+4,372],[sw+wide+12,440],...(cross?[[sw+wide+4,FY(s)],[sw-8,FY(s)+FH-8,1],[cw+14,FY(s)+FH-8,1],[cw+10,700,1]]:[[sw+wide+6,540],[sw+wide,700,1]]),...(suit?[[cw*.16,700,1],[-4,600],[4,540],[cw*.24,450]]:[[cw*.42,700,1],[cw*open,560],[cw*open+4,450]]),[cw*.4,370]]),true);
    let i=PT;i+=lit?fill(P(X([[cw*.4,340],[cw*.7,460],[cw*.66,700],[0,700],[0,340]]),true),cd,.55)+ink(X([[sw*.6,340],[sw*.95,350],[sw,410]]),10,'rgba(255,255,255,.38)')+ink(X([[sw-4,470],[sw+4,540],[sw-4,620]]),8,'rgba(255,255,255,.25)')
     :fill(P(X([[sw*.5,300],[sw*.6,420],[sw*.52,700],[600,700],[600,300]]),true),cd,.62)+ink(X([[sw*.86,336],[sw+2,380],[sw+6,450],[sw,560],[sw-4,690],[sw-4,740]]),46);
    i+=ink(X([[sw*.62,340],[cw+4,420],[cw+8,470],[cw+2,700]]),9)+ink(X([[sw+4,470],[sw-aw*.5,484],[sw-aw*.8,470]]),7)+ink(X([[sw+4,500],[sw-aw*.4,520],[sw-aw*.8,506]]),6);
@@ -179,6 +183,7 @@ function figure(r){const sk=SKINS[r.skin]||SKINS.tan,[S,SH,HI,DK]=sk,B=BUILD[r.b
    const lp=g.k==='robe'?P(X([[nw-2,280],[nw+34,300],[sw*.52,350],[cw*.72,440],[cw*.62,560],[cw*.6,700,1],[cw*.26,700,1],[cw*.24,560],[cw*.2,450],[nw*.6,350]]),true):P(X([[nw-4,262,1],...(suit?[[nw+22,290],[cw*.72,378,1],[cw*.5,388,1],[cw*.6,408,1],[cw*.06,556,1],[cw*.2,440]]:[[nw+34,286],[sw*.62,338,1],[cw*.86,408,1],[cw*.62,398,1],[cw*.5,470,1]]),[nw*.7,344]]),true);
    body+=form(lp,g.k==='robe'?c2:suit?dark(c1,.3):(g.lap||c1),(lit?ink(X([[nw+20,306],[cw*.56,380],[cw*.5,460]]),9,'rgba(255,255,255,.4)'):fill(P(X([[nw+10,280],[cw*.42,400],[cw*.4,700],[600,700],[600,270]]),true),cd,.5)),6);
    if(g.studs)[[.5,322],[.62,328],[.74,332],[.86,342],[.95,360]].forEach(([k,y])=>{const x=CX+s*(sw*k),h=17;const q=`M${x-8} ${y+6}L${f1(x+s*6)} ${y-h}L${x+8} ${y+6}Z`;body+=`<path d="${q}" fill="${lit?'#eef1f6':'#8d93a3'}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`})})}
+ if(cross&&jack)body+=crossed();
  if(g.k==='armor')[1,-1].forEach(s=>{const X=p=>at(p,s),d=P(X([[nw+34,318,1],[sw*.86,316],[sw+16,346],[sw+26,470,1],[sw-aw*.72,470,1],[sw*.56,400]]),true);let i='';for(let y=352;y<470;y+=38)i+=ink(X([[nw+20,y],[sw*.8,y+2],[sw+40,y+8]]),9)+ink(X([[nw+20,y+13],[sw*.8,y+15],[sw+40,y+21]]),9,c2);body+=form(d,c1,i+(s>0?fill(d,'#000',.36):''))});
  if(g.chain)body+=chain(g.chain,nw,cw);
  if(g.neck&&(['scarf','boa','lei'].includes(g.neck)||!(suit||['tee','apron','jumpsuit'].includes(g.k))))body+=neckwear(g.neck,nw,c2,line,F);
