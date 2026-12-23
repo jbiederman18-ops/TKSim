@@ -17,23 +17,25 @@ const TR_TIERS=[70,85],TR_SLOTS=3,TR_VIS=3,TR_AMB=3,TR_CHASE=TR_VIS+2,TR_SBMAX=8
 const GRP_M={cas:{cas:3,tech:3,blood:-4,flip:4,chaos:5},tech:{tech:6,blood:4,flip:6,chaos:-4,beef:-4},blood:{blood:6,flip:4,chaos:6,beef:6},flip:{flip:5,chaos:4,beef:5},chaos:{chaos:2,beef:3},beef:{beef:5}};
 const GRP_UND=2;
 window.TR_TIERS=TR_TIERS;window.TR_CHASE=TR_CHASE;
-function grpPair(x,y){if(x==='und'||y==='und'||!x||!y)return GRP_UND;const a=GRP_M[x]&&GRP_M[x][y];return a!=null?a:(GRP_M[y]&&GRP_M[y][x]!=null?GRP_M[y][x]:GRP_UND)}
+const GRP_ACE=4;/* the Ace (ace.js): solid with everyone */
+function grpPair(x,y){if(x==='ace'||y==='ace')return GRP_ACE;if(x==='und'||y==='und'||!x||!y)return GRP_UND;const a=GRP_M[x]&&GRP_M[x][y];return a!=null?a:(GRP_M[y]&&GRP_M[y][x]!=null?GRP_M[y][x]:GRP_UND)}
 /* the group a wrestler leans toward when they don't have one yet (undiscovered: their lean so far, else how they work) */
 /* v481: Highlight Machine is a Flippy fans' trait — nobody outside that crowd gets it */
-const trOkFor=(w,t)=>t!=='hilite'||fgOf(w).includes('flip');
+const trOkFor=(w,t)=>t!=='hilite'||fgWas(w).includes('flip');
 window.trOkFor=trOkFor;
-function trLean(w){const g=fgOf(w)[0];if(g&&g!=='und')return g;const l=typeof fgLean==='function'&&fgLean(w.id);return l||FG_STYLE[w.st]||'beef'}
+function trLean(w){const g=fgWas(w)[0];if(g&&g!=='und')return g;const l=typeof fgLean==='function'&&fgLean(w.id);return l||FG_STYLE[w.st]||'beef'}
 function trGroupOf(t){return TRAITS[t]&&TRAITS[t].g||null}
 function trBridges(w){return (w.tr||[]).filter(t=>trGroupOf(t))}
 /* matchup value for a pair: {base, v, by} — base is the groups' pairing, v includes the best bridge, by is who bridges */
 /* nc: a Rumble or ladder field, where crowds never clash (a clashing pair plays flat) */
 function grpVal(a,b,nc){const A=fgOf(a),B=fgOf(b);let base=-99;for(const x of A)for(const y of B)base=Math.max(base,grpPair(x,y));if(nc&&base<0)base=0;
+ if(A[0]==='ace'||B[0]==='ace')return {base,v:base,by:null};/* no trait lifts it */
  let v=base,by=null;
  for(const [w,own,opp] of [[a,A,B],[b,B,A]])for(const t of trBridges(w)){const g=trGroupOf(t);if(own.includes(g))continue;
   for(const y of opp){/* v608: a clash is only bridged by a trait from a crowd the other side gets along with (pairing 5+) */if(base<0&&grpPair(g,y)<5)continue;const x=(base+grpPair(g,y))/2;if(x>v+1e-9){v=x;by={w,t}}}}
  return {base,v,by}}
 window.grpVal=grpVal;
-const GRP_WORD={cas:'Beefy',tech:'Technical',blood:'Violent',flip:'Flippy',chaos:'Chaotic',beef:'Beefy',und:'Undiscovered'};
+const GRP_WORD={cas:'Beefy',tech:'Technical',blood:'Violent',flip:'Flippy',chaos:'Chaotic',beef:'Beefy',und:'Undiscovered',ace:'Ace'};
 function grpName(w){const g=fgOf(w);return g.map(x=>GRP_WORD[x]||x).join('/')}
 /* chemistry lines for chemParts: the pairing, then the bridge */
 /* a wrestler with a trait from their own crowd is in their element when the pairing already works (TR_ELEM_AT+) */
@@ -55,7 +57,7 @@ window.grpParts=grpParts;
 const STY_OF_G={tech:'te',flip:'fl',chaos:'sh',blood:'br',beef:'pw'};
 function grpStipB(g,k){const st=STIPS[k];if(!st||!st.b)return 0;if(g==='cas')return Math.round(((st.b.pw||0)+(st.b.sh||0))/2);return st.b[STY_OF_G[g]]||0}
 /* base fit from the wrestler's group (best of their groups), before traits and specialties */
-function trStipBase(w,k){const gs=fgOf(w).map(g=>g==='und'?trLean(w):g);let b=-99;gs.forEach(g=>b=Math.max(b,grpStipB(g,k)));return b===-99?0:b}
+function trStipBase(w,k){const gs=fgWas(w).map(g=>g==='und'?trLean(w):g);let b=-99;gs.forEach(g=>b=Math.max(b,grpStipB(g,k)));return b===-99?0:b}
 function trStipTr(w,k){let b=0;(w.tr||[]).forEach(t=>{const s=TRAITS[t]&&TRAITS[t].sb;if(s&&s[k])b+=s[k]});return Math.round(b*TR_SBK)}
 window.trStipBase=trStipBase;window.trStipTr=trStipTr;
 /* a trait made for this stipulation also counts straight in the match (under Stipulation, like Daredevil's +4): its sb value,
@@ -179,7 +181,7 @@ window.trMigrate=trMigrate;
 const TR_TIER={mouth:3,crowd:3,tag:3,dare:3,show:3,hilite:2,ringg:2,under:2,bigm:2,story:3,work:2,heatm:2,monster:2,subs:1,suplex:1,hard:1,bleed:1,dirty:1,power:1,iron:1,mouse:1};
 const TR_TN=['','🥉 Bronze','🥈 Silver','🥇 Gold'];
 const TR_DOOR_AT=3,TR_LESS=8,TR_MORE=10,TR_ROUGH=1.5;
-function trTierOf(w,t){const g=trGroupOf(t);return Math.min(3,(TR_TIER[t]||2)+(g&&w&&!fgOf(w).includes(g)&&trLean(w)!==g?1:0))}
+function trTierOf(w,t){const g=trGroupOf(t);return Math.min(3,(TR_TIER[t]||2)+(g&&w&&!fgWas(w).includes(g)&&trLean(w)!==g?1:0))}
 window.trTierOf=trTierOf;
 const trHeatAt=()=>typeof FEUD_PAY==='number'?FEUD_PAY:45;
 const trStips=t=>Object.keys(TRAITS[t].sb||{}).filter(k=>STIPS[k]&&!STIPS[k].fd);
@@ -257,7 +259,7 @@ window.trChasing=trChasing;window.trRoom=trRoom;
 /* v: from an office visit. Backing someone while their moment is fresh lifts their morale, more at a crossroads */
 function trGoalSet(w,t,v){if(!w||!trOpen(w)||!TRG[t]||trRoom(w.own,v)<=0)return false;const e=trHot(w);if(e)mor(w,e.t?2:5);w.tg=trPeek(w,t);if(v)w.tg.v=1;if(w.tp)delete w.tp[t];delete w.trE;return true}
 /* drop the goal: the progress is banked, except a streak */
-function trUntrack(w){const g=w&&w.tg;if(!g)return;if(g.t==='work'||g.t==='bigm'){delete w.tg;return}const b={n:g.n};['x','p','seen','c','co','lw','hw'].forEach(k=>{if(g[k]!=null)b[k]=g[k]});(w.tp=w.tp||{})[g.t]=b;delete w.tg}
+function trUntrack(w){const g=w&&w.tg;if(!g)return;if(g.t==='work'||g.t==='bigm'||g.t==='torch'){delete w.tg;return}const b={n:g.n};['x','p','seen','c','co','lw','hw'].forEach(k=>{if(g[k]!=null)b[k]=g[k]});(w.tp=w.tp||{})[g.t]=b;delete w.tg}
 window.trUntrack=trUntrack;
 window.trGoalStart=trGoalSet;
 
@@ -284,9 +286,9 @@ function trLogTrim(w){if(!w.trL)return;const from=AW()-TR_BACK-TR_HOT;if(!trLogs
  for(const t in w.trL){const l=w.trL[t].filter(z=>z[0]>=from);if(l.length&&!w.tr.includes(t))w.trL[t]=l;else delete w.trL[t]}
  if(!Object.keys(w.trL).length)delete w.trL}
 hookStep('applyMatch','traits: goals',{before(c,m){try{c.st=trSnap(m);const T=m.title&&S.titles[m.title];if(T&&T.holders.length)c.belt={t:T,h:T.holders.slice(),wk:T.won!=null?AW()-T.won:0}}catch(e){}},after(c,r,m,res,ctx){try{if(!c.st)return;ctx=ctx||{};trMatchMoments(m,res,ctx,c);
- m.sides.flat().forEach(id=>{const w=S.w[id];if(!w)return;w.trWk=w.trTv=AW();const mc={ppv:!!ctx.ppv,main:ctx.pos==='me',won:trWon(m,id),st:c.st};trLogMatch(w,m,mc);trEach(w,(g,t)=>{
+ m.sides.flat().forEach(id=>{const w=S.w[id];if(!w)return;w.trWk=w.trTv=AW();const mc={ppv:!!ctx.ppv,main:ctx.pos==='me',won:trWon(m,id),st:c.st,stars:res&&res.stars||0};trLogMatch(w,m,mc);trEach(w,(g,t)=>{
   if(TRG[t].tag){const s=m.sides.find(x=>x.includes(id));if(s.length>1&&trWon(m,id)){g.p=g.p||{};s.forEach(o=>{if(o!==id)g.p[o]=(g.p[o]||0)+1});g.n=(g.c||0)+Math.max(...Object.values(g.p))}return}
-  const [n,x]=trMatchAdd(w,m,mc,t,g);if(n||x){g.n+=n;if(TRG[t].xn)g.x=(g.x||0)+x;g.lw=AW()}})})}catch(e){console.warn('trait goals',e)}}});
+  const [n,x]=trMatchAdd(w,m,mc,t,g);if(n&&TRG[t].got)TRG[t].got(w,m,mc,g);if(n||x){g.n+=n;if(TRG[t].xn)g.x=(g.x||0)+x;g.lw=AW()}})})}catch(e){console.warn('trait goals',e)}}});
 hookStep('applyPromo','traits: goals',{after(c,r,p){try{const w=p&&p.res&&S.w[p.a];if(!w)return;[p.a,p.b].forEach(id=>{if(S.w[id])S.w[id].trTv=AW()});if(p.b&&S.w[p.b]&&p.res.stars>=TR_GREAT&&heatOf(p.a,p.b)>=trHeatAt())trMoment(w,'promo','mouth',2,{o:p.b});trLog(w,'mouth',1,TRG.mouth.px(w,p));trEach(w,(g,t)=>{const G=TRG[t];if(!G.p)return;const hot=G.px?G.px(w,p):0;if(g.lw!==AW()){g.n+=G.p(w,p);g.lw=AW()}if(hot&&g.hw!==AW()){g.x=(g.x||0)+hot;g.hw=AW()}})}catch(e){console.warn('trait goals',e)}}});
 hookStep('bumpHeat','traits: goals',{before(c,a,b){c.h=S.heat[key(a,b)]||0},after(c,r,a,b){try{const k=key(a,b);if((S.heat[k]||0)<trHeatAt())return;
  if(c.h<trHeatAt())[[a,b],[b,a]].forEach(([x,y])=>{trLog(S.w[x],'heatm',1,0,y);if(S.w[x]&&trFit(S.w[x],'heatm')>=2)trMoment(S.w[x],'heat','heatm',1.2,{o:y})});[a,b].forEach(id=>trEach(S.w[id],(g,t)=>{if(!TRG[t].heat||(g.seen||[]).includes(k))return;(g.seen=g.seen||[]).push(k);g.n++}))}catch(e){console.warn('trait goals',e)}}});
@@ -315,7 +317,7 @@ function trAiGoal(w,l){const star=w.pop>=75,team=(S.teams||[]).some(x=>x.type===
  const wks=t=>({show:star?14:60,bigm:star?9:15,mouth:w.mic>=80?22:45,work:20,crowd:face?14:99,under:9,story:typeof arcIn==='function'&&arcIn(w.id)?8:16,heatm:16,ringg:9,tag:team?14:60,dare:14,iron:6,monster:40}[t]||TRG[t].need[trTierOf(w,t)]*2);
  let b=null,bv=-1;(l||trAll(w)).forEach(t=>{const v=trTierOf(w,t)/(wks(t)*Math.max(.15,1-trFrac(w,t)))*(t===w.tgX?.1:1);if(v>bv){bv=v;b=t}});return b}
 /* a goal that has gone nowhere gives up its place */
-function trStall(b){trChasing(b).forEach(w=>{const g=w.tg;if(AW()-g.at>=TR_STALL&&g.n+(g.x||0)-(g.n0||0)<(AW()-g.at)/6){w.tgX=g.t;trUntrack(w)}})}
+function trStall(b){trChasing(b).forEach(w=>{const g=w.tg,k=g.t==='ace'?2:1;/* an Ace's five great matches are worth waiting longer for */if(AW()-g.at>=TR_STALL*k&&g.n+(g.x||0)-(g.n0||0)<(AW()-g.at)/(6*k)){w.tgX=g.t;trUntrack(w)}})}
 window.trStall=trStall;
 function trAuto(){if(!S||!S.w||ON())return;const l=ownList('ai');trStall('ai');
  const v=trDoor('ai');if(v){const t=trAiGoal(v,trOptions(v,v.tr.length+1));if(t&&trGoalSet(v,t,1))v.tgW=AW()}
@@ -373,7 +375,7 @@ window.trFree=function(){if(typeof mpLocked==='function'&&mpLocked())return;cons
   return (c||r.length?`<div class="h small mt">${c>1?'Your picks':'Your pick'}: ${c?`${r.length} of ${c}`:r.length}</div>${r.map(goal).join('')}`:'')};
  const lock=trPk('p').f<TR_AMB?`<div class="pf-row pf-tr pf-lock"><span class="pf-l">🔒 <b>${trOwnCap()?'Your second pick':'Your pick'}</b></span><div class="pf-s">${esc(trLockTxt())}</div></div>`:'';
  openModal(`<div class="h mhd mt">🎯 Ambitions</div>${trOwnCap()?'':sec(true)+lock}
- ${sec(false)}${hot.length?`<div class="h small mt">Something just happened</div>${hot.map(w=>{const e=trEv(w);return `<button class="choice" onclick="trGoalOpen('${w.id}',1)"><span class="key"><span>🔥</span></span><div><b>${esc(w.name)}</b><div class="muted tiny">${esc(e.t)} · <b style="color:var(--gold2)">${esc(e.g)}</b> · ${e.left}</div></div></button>`}).join('')}`:''}
+ ${sec(false)}${typeof aceRows==='function'?aceRows():''}${hot.length?`<div class="h small mt">Something just happened</div>${hot.map(w=>{const e=trEv(w);return `<button class="choice" onclick="trGoalOpen('${w.id}',1)"><span class="key"><span>🔥</span></span><div><b>${esc(w.name)}</b><div class="muted tiny">${esc(e.t)} · <b style="color:var(--gold2)">${esc(e.g)}</b> · ${e.left}</div></div></button>`}).join('')}`:''}
  ${rest.length?`<div class="h small mt">${hot.length?'Everyone else':'Pick a wrestler'}</div><div class="cgrid">${rest.map(w=>{const n=trNear(w)[0],g=n&&n.f?trPeek(w,n.t):null;return wcard(w,{info:g?`${TRAITS[n.t].n} ${g.n+(g.x||0)}/${g.need+(g.xn||0)}`:'',on:`trGoalOpen('${w.id}',1)`})}).join('')}</div>`:''}
  ${trOwnCap()?lock+sec(true):''}<button class="btn ghost" onclick="closeModal()">Done</button>`)};
 /* the booking sheet: whether this kind of segment can move a wrestler's goal along, and how far along it is. main: it's the main event */
@@ -439,7 +441,7 @@ window.trVisit=trVisit;
 const trStN=k=>{const n=(STIPS[k]||{}).n||'';return n+(/(fight|match|stampede|arena|guts)$/i.test(n)?'':' match')};
 const trAn=s=>(/^["“'‘]?[aeiou]/i.test(s)?'an ':'a ')+s;
 /* w given: say whether it's their own crowd's trait or one that reaches another group */
-function trDesc(t,w){const T=TRAITS[t];if(!T)return '';const g=T.g;if(!g)return T.d;if(w&&fgOf(w).includes(g))return T.d;return T.d+` Reaches the ${FG_N[g]}.`}
+function trDesc(t,w){const T=TRAITS[t];if(!T)return '';const g=T.g;if(!g)return T.d;if(w&&fgWas(w).includes(g))return T.d;return T.d+` Reaches the ${FG_N[g]}.`}
 window.trDesc=trDesc;
 const TR_SAY={
  ppv:e=>[`I just won at ${e.sh}, and I want that feeling again. Where do we go from here?`,`${e.sh} was the biggest win I've had in a while. Let me build on it.`],
@@ -508,7 +510,7 @@ window.trGoalDrop=function(id,list,sure){if(typeof mpLocked==='function'&&mpLock
 
 /* ---- a coach: once a goal, a third of the main count, never the last step ---- */
 const trCoachAdd=g=>Math.min(Math.ceil(g.need/3),g.need-1-g.n);
-function trCoachOk(w){return !!(w&&w.own==='p'&&w.tg&&TRG[w.tg.t]&&!w.tg.co&&trCoachAdd(w.tg)>0)}
+function trCoachOk(w){return !!(w&&w.own==='p'&&w.tg&&!['ace','torch'].includes(w.tg.t)&&TRG[w.tg.t]&&!w.tg.co&&trCoachAdd(w.tg)>0)}
 const trCoachCost=()=>typeof pCost==='function'?pCost()*2:60;
 window.trCoach=function(id){if(typeof mpLocked==='function'&&mpLocked())return;const w=S.w[id];if(!trCoachOk(w))return;const c=trCoachCost();
  if(S.money.p<c)return toast(`A specialist coach costs ${money(c)}.`);const g=w.tg,n=trCoachAdd(g);S.money.p-=c;g.co=1;g.c=(g.c||0)+n;g.n+=n;news(`🎓 ${w.name} spends a week with a specialist coach.`);save();render();showW(id);toast(`${TRAITS[g.t].n}: ${trLeftTxt(g)}`)};
@@ -516,7 +518,7 @@ window.trCoach=function(id){if(typeof mpLocked==='function'&&mpLocked())return;c
 /* ---- profile: the slots ---- */
 function trSlotsHtml(w){const mine=w.own==='p'&&S.phase==='season';const rows=(w.tr||[]).filter(t=>TRAITS[t]).map(t=>`<div class="pf-row pf-tr"><span class="pf-l">${TRAITS[t].i} <b>${TRAITS[t].n}</b></span><div class="pf-s">${esc(trDesc(t,w))}</div></div>`);
  const g=mine&&w.tg&&TRG[w.tg.t]?w.tg:null;let free=TR_SLOTS-(w.tr||[]).length;
- if(g){free--;rows.push(`<div class="pf-row pf-tr"><span class="pf-l">🎯 <b>Going for ${TRAITS[g.t].n}</b></span><div class="pf-s">${esc(trGoalTxt(g))}. <b>${esc(trLeftTxt(g))}</b><div style="margin-top:6px">${trCoachOk(w)?`<button class="chip" onclick="trCoach('${w.id}')">🎓 Coach: +${trCoachAdd(g)} · ${money(trCoachCost())}</button> `:''}<button class="chip" onclick="trGoalDrop('${w.id}')">Drop the ambition</button></div></div></div>`)}
+ if(g){if(!['ace','torch'].includes(g.t))free--;rows.push(`<div class="pf-row pf-tr"><span class="pf-l">🎯 <b>Going for ${TRAITS[g.t].n}</b></span><div class="pf-s">${esc(trGoalTxt(g))}. <b>${esc(trLeftTxt(g))}</b><div style="margin-top:6px">${trCoachOk(w)?`<button class="chip" onclick="trCoach('${w.id}')">🎓 Coach: +${trCoachAdd(g)} · ${money(trCoachCost())}</button> `:''}<button class="chip" onclick="trGoalDrop('${w.id}')">Drop the ambition</button></div></div></div>`)}
  for(let i=0;i<free;i++){const can=mine&&!g&&!i;rows.push(`<div class="pf-row pf-tr pf-lock"><span class="pf-l">🔒 <b>Open slot</b></span><div class="pf-s">${can?(trRoom('p')>0?`<button class="chip" onclick="trGoalOpen('${w.id}')">🎯 Give them an ambition</button>`:esc(trFullTxt())):''}</div></div>`)}
  /* a fresh moment's head start, and progress banked from a goal that was dropped */
  if(mine&&trOwnCap()&&(w.tr||[]).length<TR_SLOTS){const nr=trNear(w).filter(x=>x.f>0&&!(g&&g.t===x.t)).slice(0,4),can=!g&&trRoom('p')>0;if(nr.length)rows.push(`<div class="pf-row pf-tr"><span class="pf-l">📈 <b>Already started</b></span><div class="pf-s">${nr.map(x=>{const b=trPeek(w,x.t);return `<div style="margin-bottom:6px">${TRAITS[x.t].i} <b>${TRAITS[x.t].n}</b> · ${esc(trLeftTxt(b))}${trHead(w,x.t)?` <span class="muted">· 🔥 ${esc(trEv(w).t)}, ${trEv(w).left}</span>`:''}${can?` <button class="chip" onclick="trTrackNow('${w.id}','${x.t}')">Go for it</button>`:''}</div>`}).join('')}</div></div>`)}

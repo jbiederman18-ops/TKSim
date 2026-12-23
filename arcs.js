@@ -69,7 +69,7 @@ function aCost(k,id,o){const D=aDK(k);const base=typeof pCost==='function'?pCost
 /* how much a payoff lifts someone on the way up: 1 at 45 or under, 0 at superstar, halved for each payoff they already had this season */
 function aRiseF(w){if(!w||(w.pop||0)>=ARC_STAR)return 0;const n=(S.arcLog||[]).filter(e=>e.s===S.season&&(e.a===w.id||e.bb===w.id)).length;return clamp((ARC_STAR-(w.pop||0))/(ARC_STAR-ARC_CPLO),0,1)/Math.pow(2,n)}
 window.aRiseF=aRiseF;window.aCost=aCost;
-function aGrpOf(w){const g=typeof fgOf==='function'?fgOf(w):[];return g.filter(x=>x&&x!=='und')}
+function aGrpOf(w){const g=typeof fgOf==='function'?fgOf(w):[];return g.filter(x=>x&&x!=='und'&&x!=='ace')}
 function aClash(x,y){return typeof grpPair==='function'&&grpPair(x,y)<0}
 function aGood(x,y){return typeof grpPair==='function'&&grpPair(x,y)>=4&&x!==y}
 function aStipFor(t){const sb=TRAITS[t]&&TRAITS[t].sb;if(!sb)return null;const l=Object.entries(sb).filter(([k])=>STIPS[k]&&!STIPS[k].ppv&&!STIPS[k].once&&(!STIPS[k].mt||STIPS[k].mt.includes('singles'))).sort((a,b)=>b[1]-a[1]);return l.length?l[0][0]:null}

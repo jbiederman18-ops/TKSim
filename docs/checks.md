@@ -57,3 +57,4 @@ redraft (before season 3); baselines are in its docstring. `--strats all --seaso
 ## Known failures
 Failures that happen on main before any change, so they're not yours to debug unless that's the task. Add one here (check, setup, what it says, since which version) when you confirm it on the commit before yours; remove it when it's fixed.
 - `GMS=4 SCEN=./audit.cjs` (league sim), seen on v941: in about half the runs, right after the draft, "phones disagree on tour", "phones disagree on farm" and "vs league: priv [askWk …]". It's timing: those fields are created empty the first time a phone draws Home (attention.js → `tourState`), and the audit can look before that phone's next save. `WEEKS=0` runs just that part in 30 seconds; the audits after each week pass.
+- `GMS=4 SCEN=./audit.cjs`, seen on v977: "a reveal moved before anyone tapped", sometimes with "one tap did not turn over exactly one segment". The shared-field comparisons before it still pass.

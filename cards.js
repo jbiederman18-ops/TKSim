@@ -98,7 +98,7 @@ if(typeof wcard==='function'){const wc0=wcard;
   else if(o.fl&&o.fl.length&&o.fl[0].o){tab=`${heatLbl(heatOf(w.id,o.fl[0].o.id))} · ${ln(o.fl[0].o)}`;tabc='feud'}else if(fdv&&fdv.o){tab=`${heatLbl(fdv.h)} · ${ln(fdv.o)}`;tabc='feud'}
   let cond=txt(o.info);/* the info line's own warning colour survives the plain-text card face: over cap reads red, a pricey pick gold */
   const condc=/class="bad"/.test(o.info||'')?'b':/class="gold"/.test(o.info||'')?'t':null;if(o.gain&&w.own){const v=sta(w),a=Math.max(0,v-o.gain);cond=`Stamina ${v}→${a}`}
-  const tags=(w.cw&&!w.own?'<span class="tcnew">New</span>':w.deb&&w.own?'<span class="tcnew">Debut</span>':'');
+  const tags=(w.cw&&!w.own?'<span class="tcnew">New</span>':w.deb&&w.own?'<span class="tcnew">Debut</span>':typeof aceTag==='function'?aceTag(w):'');
   const click=o.dis?'':o.on!=null?o.on:`showW('${w.id}')`;
   return tcCard(w,{tab,tabc,cond:cond||undefined,condc,noWear:!w.own,cls:`${o.sel?'sel':''} ${o.dis?'dis':''} tcwc`,attr:`${o.attr||''} ${click?`onclick="${click}"`:''} ${o.dis?'aria-disabled="true"':''}`,mark:tags})}}
 

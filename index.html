@@ -41,7 +41,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v977';
+const APP_VERSION='v978';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -700,7 +700,7 @@ function oppOf(seat,week,n,st){if(allIn(st)){const ids=Array.from({length:n},(_,
 function mapObj(o,f){if(!o||typeof o!=='object'||Array.isArray(o))return o;const n={};for(const k in o)n[BK.test(k)?f(k):k]=o[k];return n}
 function remapKeys(st,f){const rv=v=>typeof v==='string'&&BK.test(v)?f(v):v;
  Object.values(st.w||{}).forEach(w=>{if(w.own)w.own=rv(w.own);});Object.values(st.titles||{}).forEach(t=>{if(t.br)t.br=rv(t.br)});
- ['fans','fans0','fansY','fpre','bgG','bgS','bone','adv','advWk','bgcc','meh','tvThin','fbls','money','hourWins','card','names','priv','prod','debt','sell','sold','fin','mand','tour','goal','chant','tvdeal','farm','hype','spw','view','mandBag','fgm','fgv','fgd','fgdq','fgl','fb','fbx','fbh','fbm','fbt','seen','trP'].forEach(k=>{if(st[k])st[k]=mapObj(st[k],f)});
+ ['fans','fans0','fansY','fpre','bgG','bgS','bone','adv','advWk','bgcc','meh','tvThin','fbls','money','hourWins','card','names','priv','prod','debt','sell','sold','fin','mand','tour','goal','chant','tvdeal','farm','hype','spw','view','mandBag','fgm','fgv','fgd','fgdq','fgl','fb','fbx','fbh','fbm','fbt','seen','trP','ace'].forEach(k=>{if(st[k])st[k]=mapObj(st[k],f)});
  if(st.history)st.history=st.history.map(h=>mapObj(h,f));
  if(st.news)st.news.forEach(n=>{if(n&&n.by)n.by=rv(n.by)});
  if(st.offers)for(const id in st.offers){const x=st.offers[id];if(x&&x.by)x.by=mapObj(x.by,f);if(x&&x.pass)x.pass=mapObj(x.pass,f)}
@@ -1164,7 +1164,7 @@ function sgn(n){n=Math.round(n*10)/10;return (n>0?'+':'')+n}
 /* ===================== SETUP ===================== */
 function newGame(gm,rival,diff,online,opt){
  const AS=!!(opt&&opt.as),SB=!!(opt&&opt.sbs);
- S={v:1,nid:1,seed:Math.floor(Math.random()*1e9),season:1,week:1,showIdx:0,phase:'draft',gm,rival,diff,w:{},titles:{},teams:[],heat:{},chem:{},touched:[],fans:{p:250000,ai:250000},money:{p:START_BANK,ai:1000},news:[],last:null,history:[],hourWins:{p:0,ai:0},best:null,training:[],card:null,draft:null,econ:1,v111:1,cal2:1,awb:0,trP:{}};S.cal=calYear(S);if(!online)S.dr=1;
+ S={v:1,nid:1,seed:Math.floor(Math.random()*1e9),season:1,week:1,showIdx:0,phase:'draft',gm,rival,diff,w:{},titles:{},teams:[],heat:{},chem:{},touched:[],fans:{p:250000,ai:250000},money:{p:START_BANK,ai:1000},news:[],last:null,history:[],hourWins:{p:0,ai:0},best:null,training:[],card:null,draft:null,econ:1,v111:1,cal2:1,awb:0,trP:{},ace:{}};S.cal=calYear(S);if(!online)S.dr=1;
  if(SB){S.sbs=1;sbsRoster(S)}else if(AS){S.as=1;asRoster(S)}else RAW.trim().split('\n').forEach(l=>{const x=mkW(l.trim());S.w[x.id]=x});
  /* every title starts vacant: the first champions are crowned on TV (the real-life holders are ignored) */
  /* …and every belt starts at its slot's fixed prestige (presStart), the same on every show: the player builds it from there */
@@ -1505,7 +1505,7 @@ const TAG_T=['tag','trios','eight'];
  docked a match for "too many" wrestlers from one crowd while the fan engine rewarded exactly that.) */
 let SAME_K=2;
 function crowdShare(sides){const all=sides.flat();if(all.length<3)return 0;let n=0,h=0;
- for(let i=0;i<sides.length;i++)for(let j=i+1;j<sides.length;j++)for(const a of sides[i])for(const b of sides[j]){n++;const ga=fgOf(a).filter(g=>g!=='und'),gb=fgOf(b);if(ga.some(g=>gb.includes(g)))h++}
+ for(let i=0;i<sides.length;i++)for(let j=i+1;j<sides.length;j++)for(const a of sides[i])for(const b of sides[j]){n++;const ga=fgOf(a).filter(g=>g!=='und'),gb=fgOf(b);if(ga.some(g=>g!=='ace'&&gb.includes(g)))h++}
  return n?SAME_K*h/n:0}
 /* v128: chaos — triple threats and 4-ways reward high-flyers and showmen */
 function chaosB(all,m){const multi=m.type==='triple'||m.type==='four'||m.type==='gauntlet'||isSp(m);if(!multi)return 0;return Math.min(3,all.filter(w=>fgOf(w).includes('flip')).length*1.25+all.filter(w=>fgOf(w).includes('chaos')).length*.5)}
@@ -4479,6 +4479,7 @@ function hyTidy(root){if(!skinOn()||!root)return;root.querySelectorAll('.small,.
 <script src="arcs.js"></script>
 <script src="rivalstory.js"></script>
 <script src="rivalplan.js"></script>
+<script src="ace.js"></script>
 <script src="inbox.js"></script>
 <script src="faanswer.js"></script>
 <script src="era90.js"></script>

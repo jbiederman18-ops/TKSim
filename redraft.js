@@ -10,7 +10,7 @@
    - Sending someone back frees up their cap room. It goes through leave(), so "the ones that got away" remembers it
      as a fair parting.
    - Payroll can rise to the season-one draft cap (capFor × CAP_X), or stay where it is if it's already above that.
-   - Champions, rookies, created wrestlers, anyone in one of your arcs and anyone taken in this redraft stay put.
+   - Champions, your Ace, rookies, created wrestlers, anyone in one of your arcs and anyone taken in this redraft stay put.
    Everything goes through draftPick/draftChoice/finishDraft, so Auto-pick, Sim rest, the rival and league auto-draft and
    queues all work: a stop is the pseudo-pick RD_PASS. After the redraft the week-1 cards and mandates are dealt again
    from the final rosters. */
@@ -24,7 +24,7 @@ function rdPlan(){const bs=brands(),g={};bs.forEach(b=>g[b]=rdGain(b));const ord
  const lead=ord[ord.length-1],top=g[lead],n={};
  ord.forEach(b=>n[b]=b===lead?RD_SLOTS.lead:top>0&&g[b]<top*RD_FAR?RD_SLOTS.far:RD_SLOTS.mid);return {ord,n,lead,yr:!!S.fansY}}
 function rdLeft(b){const r=S.draft&&S.draft.rd;if(!r||r.done[b])return 0;return Math.max(0,(r.n[b]||0)-(r.used[b]||0))}
-function rdCanBack(w,b){const r=S.draft&&S.draft.rd;return !!(r&&w&&w.own===b&&!w.rookie&&!w.cw&&!isChamp(w.id)&&!(r.got[b]||[]).includes(w.id)&&!(b==='p'&&typeof arcIn==='function'&&arcIn(w.id)))}
+function rdCanBack(w,b){const r=S.draft&&S.draft.rd;return !!(r&&w&&w.own===b&&!w.rookie&&!w.cw&&!isAce(w)&&!isChamp(w.id)&&!(r.got[b]||[]).includes(w.id)&&!(b==='p'&&typeof arcIn==='function'&&arcIn(w.id)))}
 function rdBacks(b){return ownList(b).filter(w=>rdCanBack(w,b))}
 function rdFits(b,w,y){return payroll(b)-sal(y)+mkt(w)<=(S.draft.capB[b]||0)}
 /* who goes back for w: the least valuable one that keeps payroll under the cap, from the same division when possible */
@@ -103,7 +103,7 @@ function rdHead(){const d=S.draft,r=d.rd;
  /* why you got your swaps and your place in the order */
  const at=d.order.indexOf('p'),slot=at===d.order.length-1?'last':at===0?'first':['first','second','third'][at],sw=`${r.n.p} swap${r.n.p===1?'':'s'}`,sn=r.sn||seasonNo()-1,when=r.yr?`across Seasons ${sn-1} and ${sn}`:`in Season ${sn}`;
  const why=!r.lead||at<0?'':r.lead==='p'?`You gained the most fans ${when}, so you get ${sw} and pick ${slot}.`:`${esc(nameOf(r.lead))} gained the most fans ${when}, so you get ${sw} and pick ${slot}.`;
- return `<div class="card"><div class="h small">🗂 Offseason redraft</div><div class="muted tiny" style="margin:4px 0 8px">Each pick swaps one of yours for someone in the pool. Whoever you send back frees up their cap room. Champions, rookies, created wrestlers and anyone in your arcs stay.${why?` ${why}`:''}</div>
+ return `<div class="card"><div class="h small">🗂 Offseason redraft</div><div class="muted tiny" style="margin:4px 0 8px">Each pick swaps one of yours for someone in the pool. Whoever you send back frees up their cap room. Champions, your Ace, rookies, created wrestlers and anyone in your arcs stay.${why?` ${why}`:''}</div>
  <div class="tags" style="margin:0">${d.order.map(row).join('')}</div>
  ${rdLeft('p')>0?`<button class="btn sec" style="margin-top:8px" ${onClock()==='p'?'':'disabled'} onclick="rdDone()">Done swapping</button>`:''}</div>`}
 hookStep('draftView','redraft.js',{after(ctx,h){try{if(S.draft&&S.draft.rd)return rdHead()+h}catch(e){console.warn('redraft view',e)}}});

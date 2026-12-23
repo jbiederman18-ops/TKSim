@@ -94,7 +94,7 @@ hookStep('settlePromises','rivalplan.js',{after(){if(!solo())return;const P=cur(
 /* the PPV matches it has announced, on your own road-to-the-PPV card (hype.js) */
 window.rvAnnounced=()=>{const P=cur();return P?P.p.filter(x=>x.s&&S.w[x.a]&&S.w[x.b]).map(x=>`${nm(x.a)} vs ${nm(x.b)}`):[]};
 /* Hard: what a free agent is worth to it beyond their value: the crowds your roster is short of */
-window.rvDeny=w=>{const c=cfg();if(!c||!c.react||typeof fgOf!=='function')return 0;const l=ownList('p');return Math.max(0,...fgOf(w).filter(g=>g!=='cas').map(g=>5-l.filter(x=>fgOf(x).includes(g)).length))*2};
+window.rvDeny=w=>{const c=cfg();if(!c||!c.react||typeof fgOf!=='function')return 0;const l=ownList('p');return Math.max(0,...fgWas(w).filter(g=>g!=='cas').map(g=>5-l.filter(x=>fgOf(x).includes(g)).length))*2};
 window.rvReacts=()=>{const c=cfg();return !!(c&&c.react)};
 /* Hard pushes its wrestlers: on TV its biggest matches go to a rough or big stipulation, up to push a show, when it makes the match
    better, the bank covers it and nobody in it would finish the night Exhausted. Never last show's stipulation again */
