@@ -40,7 +40,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v969';
+const APP_VERSION='v970';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -1462,7 +1462,7 @@ function riGain(r,stars,m){let g={cost:12,attack:9,save:8}[r.k]+Math.max(0,stars
 function applyRunIn(m,res,notes){const r=riOn(m);
  if(!r){const X=m.ri&&S.w[m.ri.x];if(X&&X.inj)notes.push(`🚫 ${X.name} couldn't make the run-in — injured.`);return}
  const {X,T,k}=r;const kk=key(X.id,T.id);if(!S.rin)S.rin={};const g=riGain(r,res.stars,m),h0=heatOf(X.id,T.id),h1=addHeat(h0,g);const riTired=typeof seenHeat==='function'&&seenHeat(m,'ri',curShow().ppv,h0)<1;
- if(r.turn){const wh=turnWhip(X);X.al=X.al==='f'?'h':'f';X.turnW=AW();
+ if(r.turn){const wh=turnWhip(X);alTurn(X,X.al==='f'?'h':'f');X.turnW=AW();
   const saved=X.al==='f'?m.sides.filter(sd=>!sd.includes(T.id)).flat().map(id=>S.w[id]).filter(w=>w&&w.al==='f'):[];
   const n=X.al==='h'?`🔄💥 ${X.name} has turned HEEL — ${k==='cost'?'costing '+T.name+' the match':'laying out '+T.name}!`:`🔄 ${X.name} has turned FACE — saving ${saved.length?saved.map(w=>w.name).join(' & '):'the day'} from ${T.name}!`;notes.push(n);news(n);
   X.pop=clamp(X.pop+(wh?-3:X.al==='f'?4:2),1,100);X.mor=clamp(X.mor+5,0,100);saved.forEach(w=>{const ck=key(X.id,w.id);S.chem[ck]=clamp((S.chem[ck]||0)+2,-5,6)});
@@ -1882,7 +1882,7 @@ function applyMatch(m,res,ctx,notes){
  for(const s of m.sides)for(let i=0;i<s.length;i++)for(let j=i+1;j<s.length;j++){const a=s[i],b=s[j];const h=heatOf(a,b);if(h<15)continue;const A=S.w[a],B=S.w[b];const lost=!m.nc&&!win.includes(a);
   let g=4+Math.max(0,res.stars-2.5)*1.5;const snap=lost&&Math.random()<.3+h/250;const mine=A.own==='p';
   if(snap){const bt=A.al==='h'&&B.al!=='h'?A:B.al==='h'&&A.al!=='h'?B:pick([A,B]);const vic=bt===A?B:A;g+=10;const n=`🤝💥 Betrayal! After the loss, ${bt.name} turns on partner ${vic.name}.`;notes.push(n);if(mine)news(n);
-   if(bt.al==='f'&&Math.random()<.5){bt.al='h';const t=`🔄 ${bt.name} has turned HEEL!`;notes.push(t);news(t)}}
+   if(bt.al==='f'&&Math.random()<.5){alTurn(bt,'h');const t=`🔄 ${bt.name} has turned HEEL!`;notes.push(t);news(t)}}
   else notes.push(`🤝😬 Uneasy partners: ${A.name} and ${B.name} could barely coexist${lost?' — and it cost them':''}.`);
   bumpHeat(a,b,g,notes,snap?'a betrayal':'an uneasy alliance');S.chem[key(a,b)]=clamp((S.chem[key(a,b)]||0)-.8,-5,6)}
  for(const s of m.sides)for(let i=0;i<s.length;i++)for(let j=i+1;j<s.length;j++){const k=key(s[i],s[j]);S.chem[k]=clamp((S.chem[k]||0)+.4,-5,6)}
@@ -2071,7 +2071,7 @@ function applyPromo(p,notes){const r=p.res;const A=S.w[p.a];if(!A||!r)return;
  if(p.type==='champ'&&lands){const t=titlesOf(p.a)[0];if(t){const g=prestUp(t,(r.stars-2.5)*1.6);if(g>.05&&A.own==='p')notes.push(`🏆 After ${A.name}'s celebration, the ${t.n} title means a little more.`)}}
  if(p.b&&S.w[p.b]){const k=key(p.a,p.b);if(r.heat>0){bumpHeat(p.a,p.b,r.heat*(hasT(A,'heatm')||hasT(S.w[p.b],'heatm')?1.3:1)*1,notes,'after a heated '+PT[p.type].n.toLowerCase())}if(r.chem)S.chem[k]=clamp((S.chem[k]||0)+r.chem*.5,-5,6)}
  if(p.type==='openc'&&r.ans&&S.w[r.ans])ocAnswered(p,A,S.w[r.ans],r,notes);
- if(r.turn){A.al=A.al==='f'?'h':'f';A.turnW=AW();const n=`🔄 ${A.name} has turned ${A.al==='f'?'FACE':'HEEL'}!`;notes.push(n);news(n);if(r.whip)notes.push(`😵 Fans have whiplash — ${A.name} only turned ${r.whip} week${r.whip>1?'s':''} ago.`)}}
+ if(r.turn){alTurn(A,A.al==='f'?'h':'f');A.turnW=AW();const n=`🔄 ${A.name} has turned ${A.al==='f'?'FACE':'HEEL'}!`;notes.push(n);news(n);if(r.whip)notes.push(`😵 Fans have whiplash — ${A.name} only turned ${r.whip} week${r.whip>1?'s':''} ago.`)}}
 
 /* v638: an Open Challenge was answered — a rivalry starts, and on your show their match is promised for next week */
 const OC_HEAT=8;
@@ -2451,7 +2451,7 @@ subtweet:{t:'Subliminal shots',i:'💧',need:2,text:'At 2 a.m., {A} posted a sin
  {t:'Make them squash it privately',d:'Chemistry improves. The internet is disappointed.',fx:c=>{S.chem[key(c.A.id,c.B.id)]=clamp((S.chem[key(c.A.id,c.B.id)]||0)+2,-5,6);mor(c.A,3);mor(c.B,3);return `A closed-door chat and a handshake. ${c.A.name} deletes the post.`}},
  {t:'Fine {A} for the post',d:'Sends a message. {A} sulks.',fx:c=>{mor(c.A,-10);mor(c.B,4);S.money.p+=10;return `${c.A.name} is fined $10K and goes quiet online — for now.`}}]},
 dogsave:{t:'Hero of the hallway',i:'🐶',good:true,text:'A backstage shouting match spilled into the loading dock, and a crew member\'s dog got caught in the middle of it. {A} scooped the pup up and carried it to safety. The clip is everywhere.',ch:[
- {t:'Put it on TV: {A} is a hero',d:'Big popularity. If {A} is a heel, fans may refuse to boo them.',fx:c=>{popx(c.A,2.5);fansx(4000);if(c.A.al==='h'&&Math.random()<.5){c.A.al='f';const n=`🔄 ${c.A.name} has turned FACE!`;news(n);return `The crowd gives ${c.A.name} a standing ovation and simply won't boo them anymore. ${n}`}return `${c.A.name} gets a hero's welcome (+2½ popularity).`}},
+ {t:'Put it on TV: {A} is a hero',d:'Big popularity. If {A} is a heel, fans may refuse to boo them.',fx:c=>{popx(c.A,2.5);fansx(4000);if(c.A.al==='h'&&Math.random()<.5){alTurn(c.A,'f');const n=`🔄 ${c.A.name} has turned FACE!`;news(n);return `The crowd gives ${c.A.name} a standing ovation and simply won't boo them anymore. ${n}`}return `${c.A.name} gets a hero's welcome (+2½ popularity).`}},
  {t:'Make the dog {A}\'s new sidekick',d:'Merch goldmine — if the dog cooperates.',fx:c=>{if(Math.random()<.65){S.money.p+=60;popx(c.A,2);return `The dog walks ${c.A.name} to the ring every week. The shirts sell out (+$60K, +2 popularity).`}popx(c.A,1);return `The dog falls asleep halfway down the ramp. Adorable, but not exactly a merch empire.`}},
  {t:'Keep it low-key',d:'{A} didn\'t do it for the cameras.',fx:c=>{mor(c.A,10);popx(c.A,2);return `${c.A.name} appreciates you letting the moment speak for itself.`}}]},
 roadrage:{t:'Road rage video',i:'🚗',text:'A shaky phone video shows {A} in a heated roadside shouting match after being cut off on the way to the arena. The other driver started it, but the clip only shows {A} yelling.',ch:[
@@ -2480,7 +2480,7 @@ mentor:{t:'Locker room leader',i:'🧑‍🏫',good:true,need:2,text:'{B} has be
  {t:'Leave it be',d:'{A} still learns a bit.',fx:c=>{addR(c.A,1);return `The late-night sessions continue quietly.`}}]},
 shape:{t:'Shape of their life',i:'💪',good:true,text:'{A} showed up to TV almost unrecognizable — noticeably bigger, sharper, and debuting a brand-new look.',ch:[
  {t:'Give them a big singles push',d:'Momentum and popularity if the crowd buys in.',fx:c=>{popx(c.A,2);c.A.mom=Math.min(5,(c.A.mom||0)+2);return `The crowd buys in immediately. ${c.A.name} has real momentum (+2 popularity).`}},
- {t:'Repackage them with a turn',d:'A fresh start on the other side.',fx:c=>{c.A.al=c.A.al==='f'?'h':'f';popx(c.A,1.5);const n=`🔄 ${c.A.name} has turned ${c.A.al==='f'?'FACE':'HEEL'}!`;news(n);return `New look, new attitude. ${n}`}},
+ {t:'Repackage them with a turn',d:'A fresh start on the other side.',fx:c=>{alTurn(c.A,c.A.al==='f'?'h':'f');popx(c.A,1.5);const n=`🔄 ${c.A.name} has turned ${c.A.al==='f'?'FACE':'HEEL'}!`;news(n);return `New look, new attitude. ${n}`}},
  {t:'Business as usual',d:'No storyline, but they arrive fully rested and happy.',fx:c=>{c.A.fat=0;mor(c.A,6);return `${c.A.name} is fresh and ready to go.`}}]},
 botch:{t:'Instant meme',i:'😬',text:'{A} flubbed their own name on live TV, proudly introducing themselves as "{WRONG}!" at full volume. The internet has made it the meme of the week.',ch:[
  {t:'Lean in: print the shirts',d:'Could be a merch hit… or a punchline.',fx:c=>{if(Math.random()<.55){S.money.p+=45;popx(c.A,2);return `"${c.wrong}!" shirts sell out overnight (+$45K, +2 popularity).`}popx(c.A,-2);mor(c.A,-6);return `The shirts don't sell and ${c.A.name} hears "${c.wrong}!" everywhere they go.`}},
@@ -2728,7 +2728,7 @@ function diffDD(){const keepIn=()=>{const g=$('#gmName'),r=$('#rvName');const gv
 function startGame(){const g=($('#gmName').value||'').trim()||'You';const r=($('#rvName').value||'').trim()||'The Rival Office';newGame(g,r,SDIFF,null,{as:SROS==='as'});if(BRSEL)S.brand={p:BRSEL};tab='home';render();loadRepoPhotos()}
 let CF=null;
 function openCreate(id){if(mpLocked())return;DDO=null;const w=id&&S.w[id];
- CF=w?{id,name:w.name,g:w.g,al:w.al,st:w.st,fgc:(w.fgc&&w.fgc!=='cas'?w.fgc:'')||trLean(w),tier:w.tier||'bluechip',tr:(w.tr||[]).slice(),auto:false,look:w.look?lookClean(w.look[w.al]||w.look.f||w.look.h,w):null}
+ CF=w?{id,name:w.name,g:w.g,al:w.al,st:w.st,fgc:(w.fgc&&w.fgc!=='cas'?w.fgc:'')||trLean(w),tier:w.tier||'bluechip',tr:(w.tr||[]).slice(),auto:false,look:w.look?lookNow(w):null}
   :{id:null,name:'',g:'M',al:'f',st:'fl',fgc:'flip',tier:Object.keys(CF_TIERS)[cfLvl('p')],tr:[],auto:true};CF.tab='who';if(!CF.look)CF.look=lookRandom(CF);renderCreate(true)}
 /* created wrestlers are rookies: their tier can be changed until the first time they're signed (the fee is still owed), and after that only play changes their stats */
 /* what each tier costs and starts with when you create one, and the fans your show needs before it opens (it stays open after). Measured: 400K
@@ -2781,7 +2781,7 @@ function renderCreate(fresh){const c=CF;const nm=document.getElementById('cfName
 function saveCreate(){const c=CF;c.name=($('#cfName').value||'').trim();if(!c.name)return toast('Give your wrestler a ring name.');
  let w=c.id&&S.w[c.id];const isNew=!w,set=cfTrSet(w),auto=c.auto||!c.tr.length||!cfTrOk(c,c.tr[0]);c.st=CF_ST[c.fgc]||c.st;
  if(isNew||cfFresh(w)&&w.tier!==c.tier){const r=makeRookie(c.name,c.g,c.st,c.al,c.tier);const T=CF_TIERS[c.tier];r.tier=c.tier;r.fee=T.cost;r.ring=T.ring;r.mic=T.mic;r.pop=r.pop0=T.pop;if(w)r.id=w.id;w=r}
- Object.assign(w,{name:c.name,g:c.g,st:c.st,al:c.al,cw:true,fgc:c.fgc,look:{[c.al]:lookClean(c.look,c)}});
+ Object.assign(w,{name:c.name,g:c.g,st:c.st,al:c.al,cw:true,fgc:c.fgc,look:{[c.al]:lookClean(c.look,c)}});delete w.lk;delete w.lkA;
  if(!set){w.trS=auto?cfTrAuto(c,w):c.tr[0];w.tr=trDeal(w)}
  S.w[w.id]=w;if(isNew)news(`🆕 ${w.name} entered the free-agent pool.`);save();CF=null;closeModal();
  toast(isNew?`${w.name} added to free agents.`:'Changes saved.');render()}
@@ -3489,7 +3489,7 @@ function wBack(){const b=WBACK;WBACK=null;if(b)b();else closeModal()}
 /* showW (the wrestler profile) lives in profile.js */
 /* v201: the off-screen turn explains its cost before it happens */
 function offTurnAsk(id){const w=S.w[id];if(!w)return;openModal(`<div class="h mhd">Turn ${esc(w.name)} ${w.al==='f'?'heel':'face'}?</div><p>Instant, but fans shrug (−4 popularity). For a turn that pays off, book a <b>Heel / Face Turn</b> promo instead.</p><button class="btn" onclick="offTurn('${id}')">Turn them now</button><button class="btn ghost" onclick="showW('${id}')">Back</button>`)}
-function offTurn(id){if(mpLocked())return;const w=S.w[id];if(!w||w.own!=='p')return;w.al=w.al==='f'?'h':'f';w.pop=clamp(w.pop-4-(turnWhip(w)?3:0),1,100);w.turnW=AW();news(`🔄 ${w.name} has turned ${w.al==='f'?'FACE':'HEEL'}.`);save();showW(id);render();toast(`${w.name} is now a ${w.al==='f'?'face':'heel'}.`)}
+function offTurn(id){if(mpLocked())return;const w=S.w[id];if(!w||w.own!=='p')return;alTurn(w,w.al==='f'?'h':'f');w.pop=clamp(w.pop-4-(turnWhip(w)?3:0),1,100);w.turnW=AW();news(`🔄 ${w.name} has turned ${w.al==='f'?'FACE':'HEEL'}.`);save();lookAsks(w)?openLookTurn(id):showW(id);render();toast(`${w.name} is now a ${w.al==='f'?'face':'heel'}.`)}
 function train(id,f){if(typeof arcOpen==='function')return arcOpen(id);if(mpLocked())return;const t=S.training.find(x=>x.id===id);if(t){if(t.f===f)S.training=S.training.filter(x=>x.id!==id);else t.f=f}else{if(S.training.length>=2){toast('The Performance Center has 2 slots. Remove someone in the Office first.');return}S.training.push({id,f})}save();showW(id);render()}
 function untrain(id){if(mpLocked())return;S.training=S.training.filter(x=>x.id!==id);save();render()}
 function sign(id){if(mpLocked())return;const w=S.w[id];if(!onMarket(w))return toast(`${w.name} isn't on the market right now.`);const c=signCost(w);if(S.money.p<c)return toast('Not enough money.');if(ownList('p').length>=30)return toast('Your roster is full (30).');if(dealNeedsOffer(w))return dealOffer(id);if(dealQuickNeeded(w))return dealQuick(id);S.money.p-=c;w.sal=mkt(w);w.own='p';w.con=conTerm(w,'p',0);w.mor=80;w.fee=0;if(S.phase==='season')w.deb=AW();news(`✍️ ${S.gm} signed free agent ${w.name}.`);save();closeModal();render();toast(w.deb?`${w.name} signed! Put them on a show in the next few weeks for a debut pop.`:`${w.name} signed!`)}

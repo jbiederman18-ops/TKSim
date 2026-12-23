@@ -1,6 +1,7 @@
 /* ===================== PIXEL LOOKS =====================
    The pixel-art looks of created wrestlers and prospects. A look is a short list of choices, never a picture: w.look = {f:{…}, h:{…}},
-   the face look and the heel look (a side without its own wears the other one), so it saves and syncs like the rest of the
+   the face look and the heel look (a side without its own wears the other one). A turn never changes what they wear: alTurn keeps
+   the side they're dressed for in w.lk and they ask about a new look at the office door (LOOK AFTER A TURN, below). It saves and syncs like the rest of the
    wrestler. Every value is a key of the tables below; anything else reads as the first choice (a look can come from another
    GM's device, so nothing in it is ever written into the page).
    Drawing: figure() builds SVG layers from the choices (back, body, head, a raised arm on top; 480x640, light from the upper
@@ -1062,7 +1063,7 @@ function drawUp(w,set,who){
   /* a heel turn changes their gear and their face, not who they are */
   ['b','s','j','e','f','h','hc','hs','t','z','md'].forEach(k=>h[k]=f[k]);finish(f,F);finish(h,E);h.t=f.t;h.z=f.z;delete f.sk;delete h.sk;return {f:clean(f,w),h:clean(h,w)}}finally{RND=Math.random}}
 const bothOf=w=>w&&w.look&&typeof w.look==='object'?w.look:ownLook(w);
-const lookOf=w=>{const l=bothOf(w);return l?l[w.al]||l.f||l.h||null:null};
+const lookOf=w=>{const l=bothOf(w);return l?l[w.lk||w.al]||l.f||l.h||null:null};
 const keyOf=(w,k)=>{const c=clean(k,w);return (M(w)?'M':'F')+OPTS.map(o=>c[o[0]]||'').join('-')};
 /* drawn one at a time, cards before the editor's option pictures. An option picture nobody is looking at any more is skipped */
 const Q=[],QT=[];let RUN=false;
@@ -1152,9 +1153,34 @@ let ED=null;
 window.openLook=function(id){if(mpLocked())return;const w=S.w[id];if(!w||w.own!=='p'||!(w.cw||lookHas(w)))return;const k=lookOf(w);ED={id,tab:'body',look:k?clean(k,w):lookRandom(w)};edit()};
 window.lookSet=(k,v)=>{if(ED){ED.look[k]=v;edit(1)}};window.lookTab=t=>{if(ED){ED.tab=t;edit(1)}};
 window.lookDice=()=>{const w=ED&&S.w[ED.id];if(w){ED.look=lookRandom(w);edit(1)}};
-window.lookSave=function(){if(mpLocked())return;const e=ED,w=e&&S.w[e.id];if(!w||w.own!=='p')return;w.look=Object.assign({},w.look,{[w.al]:clean(e.look,w)});ED=null;save();render();showW(w.id);toast(`${w.name} has a new look.`)};
+window.lookSave=function(){if(mpLocked())return;const e=ED,w=e&&S.w[e.id];if(!w||w.own!=='p')return;
+ /* the look they had on for the other side stays with them, to go back to after another turn */
+ w.look=Object.assign({},w.look||(w.lk&&lookOf(w)?{[w.lk]:lookNow(w)}:{}),{[w.al]:clean(e.look,w)});delete w.lk;delete w.lkA;ED=null;save();render();e.ask?turnDone(w):showW(w.id);toast(`${w.name} has a new look.`)};
 function edit(keep){const w=S.w[ED.id];if(!w)return closeModal();const o=w.al==='h'?'f':'h',nm=x=>x==='h'?'heel':'face';
- openModal(`<div class="lkhd">${lookCard(w,ED.look,w.name)}<div class="lkside"><div class="h mhd">${w.al==='h'?'Heel':'Face'} look</div><p class="muted tiny">${w.look&&w.look[o]?`Their ${nm(o)} look is saved, and comes back if they turn.`:`They wear this until you make them a ${nm(o)} look after a turn.`}${phKey(w)?' <b>Their photo shows on the card</b>; remove it from their page to see this.':''}</p><button type="button" class="btn sec" onclick="lookDice()">🎲 Surprise me</button></div></div>
+ openModal(`<div class="lkhd">${lookCard(w,ED.look,w.name)}<div class="lkside"><div class="h mhd">${w.al==='h'?'Heel':'Face'} look</div><p class="muted tiny">${w.look&&w.look[o]?`Their ${nm(o)} look is saved too. If they turn, you choose whether they change into it.`:`If they turn, they keep this on until you make them a ${nm(o)} look.`}${phKey(w)?' <b>Their photo shows on the card</b>; remove it from their page to see this.':''}</p><button type="button" class="btn sec" onclick="lookDice()">🎲 Surprise me</button></div></div>
  ${lookTabs(ED.tab,'lookTab')}${lookBody(w,ED.look,ED.tab,'lookSet')}
- <button class="btn mt" onclick="lookSave()">Save look</button><button class="btn ghost" onclick="showW('${w.id}')">Cancel</button>`,keep)}
+ <button class="btn mt" onclick="lookSave()">Save look</button><button class="btn ghost" onclick="${ED.ask?`lookTurnBack('${w.id}')`:`showW('${w.id}')`}">Cancel</button>`,keep)}
+/* ===================== LOOK AFTER A TURN =====================
+   Every turn goes through alTurn(w, side). w.lk: the side whose look they still wear, while it isn't their own side (gone once
+   they change, or turn back). w.lkA: the week they turned, until the GM has answered. The visit is for looks that show: a photo
+   covers it, and after LK_ASK weeks (a wrestler picked up from another show) nobody asks. */
+const LK_ASK=4;
+window.alTurn=function(w,al){if(!w||w.al===al)return;const on=w.lk||w.al;w.al=al;if(on===al){delete w.lk;delete w.lkA}else{w.lk=on;w.lkA=AW()}};
+const asks=w=>!!(w&&w.own==='p'&&w.lkA!=null&&AW()-w.lkA<=LK_ASK&&lookHas(w)&&!phKey(w)&&!repoPhoto(w));
+window.lookAsks=asks;
+window.lookAskList=()=>S.camp&&S.camp.st==='on'?[]:ownList('p').filter(asks);
+window.lookAskLine=w=>{const l=w.al==='h'?["I'm done smiling for these people. So why am I still dressed like their hero?","They boo me now, and I love it. I should look like I deserve it."]
+ :["The fans are on my side now. I can't greet them dressed like the villain.","New start, boss. I'd like to look the part."];return l[(w.name.length+(w.lkA||0))%l.length]};
+window.openLookTurn=function(id){const w=S.w[id];if(!asks(w))return closeModal();const n=w.al==='h'?'heel':'face',was=w.al==='h'?'face':'heel',old=w.look&&w.look[w.al];let i=0;
+ const ch=(f,t,d)=>`<button class="choice" onclick="${f}('${w.id}')"><span class="key"><span>${'ABC'[i++]}</span></span><div>${t}</div><div class="muted tiny">${d}</div></button>`;
+ openModal(`<div class="h mhd mt">🎨 ${esc(w.name)} is a ${n} now</div>${old?`<div class="duo ibx-pics">${window.face(w)}${window.face(Object.assign({},w,{id:w.id+'-old',lk:null}))}</div>`:picRow(w.id)}<div class="scene brief ibx">${voiceH(w.id,lookAskLine(w))}</div>
+ ${ch('lookTurnNew',`🎨 Create their ${n} look`,'Open the look editor, starting from what they have on.')}
+ ${old?ch('lookTurnOld',`👕 Put their ${n} look back on`,'The one you made for them before, on the right.'):''}
+ ${ch('lookTurnKeep','👍 Keep this look',`They stay in their ${was} look. Change it any week from their page.`)}`)};
+const turnDone=w=>typeof inboxCur==='function'&&inboxCur()?closeModal():showW(w.id);
+const answer=fn=>id=>{if(mpLocked())return;const w=S.w[id];if(!asks(w))return closeModal();fn(w)};
+window.lookTurnNew=answer(w=>{openLook(w.id);if(ED){ED.ask=1;edit()}});
+window.lookTurnOld=answer(w=>{delete w.lk;delete w.lkA;save();render();turnDone(w)});
+window.lookTurnKeep=answer(w=>{delete w.lkA;save();render();turnDone(w)});
+window.lookTurnBack=id=>{ED=null;typeof inboxCur==='function'&&inboxCur()?openInbox():openLookTurn(id)};
 })();

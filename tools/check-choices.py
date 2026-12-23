@@ -57,7 +57,8 @@ KNOWN = {'raise': [('DOMINATED', 'Refuse')],  # the title-shot promise it loses 
          'fg': [('FLAT', ''), ('SAME', '')], 'fgd': [('DOMINATED', ''), ('FLAT', ''), ('SAME', '')], 'tsug': [('DOMINATED', ''), ('FLAT', ''), ('SAME', '')],
          'med': [('DOMINATED', 'Let it heal'), ('DOMINATED', 'Surgery'), ('FLAT', 'Let it heal')], 'bone': [('FLAT', 'handle it myself')],
          'tamp': [('DOMINATED', 'Negotiate'), ('DOMINATED', 'Let them go'), ('FLAT', 'Negotiate'), ('FLAT', 'Let them go'), ('SAME', 'Negotiate')],
-         'trade': [('FLAT', 'Decline')], 'tape': [('FLAT', ''), ('SAME', '')], 'rein': [('SAME', '')], 'tr': [('SAME', ''), ('DOMINATED', ''), ('FLAT', '')]}
+         'trade': [('FLAT', 'Decline')], 'tape': [('FLAT', ''), ('SAME', '')], 'rein': [('SAME', '')], 'tr': [('SAME', ''), ('DOMINATED', ''), ('FLAT', '')],
+         'look': [('SAME', ''), ('FLAT', '')]}  # a new look after a turn is cosmetic
 # how big a change has to be to count (anything under it is noise)
 EPS = {'fans': 300, 'money': 2, 'Amor': 1, 'Apop': .3, 'Bmor': 1, 'Bpop': .3, 'room': .05, 'heat': 1, 'beef': 2, 'out': .1, 'wage': .5, 'tired': 3, 'skill': .3, 'con': .5, 'prestige': 1, 'red': .5}
 

@@ -194,8 +194,8 @@ function fdSettle(m,ctx,notes,th){if(!m||!m.sides||!S.fs)return;const fin=m.nc?'
   const E=fdEnd(d),ppv=!!ctx.ppv,show=ctx.name||(ppv?'the PPV':'TV');
   [Wi,Lo].forEach(w=>w.mor=clamp(w.mor+(ppv?6:5),0,100));Wi.pop=clamp(Wi.pop+(ppv?2:1.5),1,100);
   let x='';
-  if(d.r==='heel'){if(Lo.al==='f'){if(typeof pTurn==='function')pTurn(Lo);else{Lo.al='h';Lo.turnW=AW()}x=` ${Lo.name} has turned heel.`}else x=` ${Lo.name} only gets nastier.`}
-  if(d.r==='turn'){if(typeof pTurn==='function')pTurn(Lo);else{Lo.al=Lo.al==='f'?'h':'f';Lo.turnW=AW()}x=` ${Lo.name} has turned ${Lo.al==='f'?'face':'heel'}.`}
+  if(d.r==='heel'){if(Lo.al==='f'){if(typeof pTurn==='function')pTurn(Lo);else{alTurn(Lo,'h');Lo.turnW=AW()}x=` ${Lo.name} has turned heel.`}else x=` ${Lo.name} only gets nastier.`}
+  if(d.r==='turn'){if(typeof pTurn==='function')pTurn(Lo);else{alTurn(Lo,Lo.al==='f'?'h':'f');Lo.turnW=AW()}x=` ${Lo.name} has turned ${Lo.al==='f'?'face':'heel'}.`}
   if(d.r==='off'){Lo.inj=Math.max(Lo.inj||0,FD_OFF);Lo.away=true;x=` ${Lo.name} is written off TV for ${FD_OFF} weeks.`}
   const last=fdLast(d,wid);
   const n=`💥 Feud settled on ${show}: ${Wi.name} vs ${Lo.name}${isM(d.r)?` ended in ${/^The /.test(E.n)?E.n:'the '+E.n}`:` — ${E.n.toLowerCase()}`}. ${last}${x} The feud is over.`;

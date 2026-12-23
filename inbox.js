@@ -52,7 +52,7 @@ function voiceFor(k,row){
  return null}
 const KIND={callup:['📣','Ready for the call-up'],rein:['🎭','Wants a reinvention'],tamp:['🕵️','A word about another offer'],med:['🚑','The trainer, with an update'],trade:['🔁','The rival on the line'],oc:['📝','Your open challenger is back'],tape:['📼','A tape on your desk']};
 /* who's standing in line for each one */
-function whoOf(x){if(x.k==='ahold'||x.k==='aback'||x.k==='faoff')return x.id;if(x.k==='ask')return x.a.who;if(x.k==='agent')return x.w.id;if(x.k==='crisis')return S.crisis&&S.crisis.a;if(x.k==='pitch')return S.pitch&&S.pitch.a;if(x.k==='tape')return '📼';if(x.k==='net'||x.k==='mand'||x.k==='bone')return NET_WHO;if(x.k==='fg'){const f=fgVisit();return f?f.F.id:'?'}if(x.k==='fgd'){const f=fgDrift();return f?f.A.id:'?'}if(x.k==='tr'){const w=trVisit();return w?w.id:'?'}if(x.k==='trade')return '📞';if(x.k==='tsug'){const t=tsVisit();return t?tsVisitLead(t):'?'}const v=voiceFor(x.k,x.row);return v?v[0]:'?'}
+function whoOf(x){if(x.k==='ahold'||x.k==='aback'||x.k==='faoff')return x.id;if(x.k==='ask')return x.a.who;if(x.k==='agent'||x.k==='look')return x.w.id;if(x.k==='crisis')return S.crisis&&S.crisis.a;if(x.k==='pitch')return S.pitch&&S.pitch.a;if(x.k==='tape')return '📼';if(x.k==='net'||x.k==='mand'||x.k==='bone')return NET_WHO;if(x.k==='fg'){const f=fgVisit();return f?f.F.id:'?'}if(x.k==='fgd'){const f=fgDrift();return f?f.A.id:'?'}if(x.k==='tr'){const w=trVisit();return w?w.id:'?'}if(x.k==='trade')return '📞';if(x.k==='tsug'){const t=tsVisit();return t?tsVisitLead(t):'?'}const v=voiceFor(x.k,x.row);return v?v[0]:'?'}
 /* ---- what's waiting ---- */
 function inboxList(){if(!allowed())return [];const out=[];
  if(S.crisis&&S.w[S.crisis.a]&&S.w[S.crisis.a].own==='p'&&typeof CRISES!=='undefined'&&CRISES[S.crisis.k])out.push({k:'crisis',open:()=>_oc()});
@@ -65,6 +65,7 @@ function inboxList(){if(!allowed())return [];const out=[];
  try{if(typeof fgDrift==='function'&&fgDrift())out.push({k:'fgd',open:openFgd})}catch(e){console.warn('inbox drift',e)}
  try{if(typeof trVisit==='function'&&trVisit())out.push({k:'tr',open:openTr})}catch(e){console.warn('inbox traits',e)}
  try{if(typeof tsVisit==='function'&&tsVisit())out.push({k:'tsug',open:()=>window.openTsVisit()})}catch(e){console.warn('inbox teams',e)}
+ try{if(typeof lookAskList==='function')lookAskList().forEach(w=>out.push({k:'look',w,open:()=>openLookTurn(w.id)}))}catch(e){console.warn('inbox looks',e)}
  try{agentList().forEach(w=>out.push({k:'agent',w,open:()=>openAgent(w.id)}))}catch(e){console.warn('inbox agents',e)}
  try{if(typeof faAskList==='function')faAskList().forEach(id=>out.push({k:'faoff',id,open:()=>window.faAskOpen(id)}))}catch(e){console.warn('inbox fa offers',e)}
  try{askList().forEach(a=>out.push({k:'ask',a,open:()=>openAsk(a.id)}))}catch(e){console.warn('inbox asks',e)}
@@ -345,6 +346,7 @@ let CUR=null;
 const TEASE={tamp:1,med:1,trade:1,tape:1};
 function describe(x){const nm=id=>S.w[id]?S.w[id].name:'';
  if(x.k==='agent'){const w=x.w;return {k:'agent',kick:'✍️ An agent at the door',head:`${w.name}'s contract is ${w.con<=1?'up after tonight':'almost up'}`,w:w.id}}
+ if(x.k==='look')return {k:'look',kick:'🎨 After the turn',head:`${x.w.name} could use a new look`,w:x.w.id,q:lookAskLine(x.w)};
  if(x.k==='ask'){const K=askKind(x.a.id)||{};return {k:'ask',kick:`${K.i||'🗣️'} ${K.n||'A request'}`,head:x.a.h,w:x.a.who,q:x.a.line}}
  if(x.k==='pitch'){const p=S.pitch,P=PITCHES[p.k],c=pCtx(p);return {k:'pitch',kick:P.cat,head:P.head(c),w:p.a,w2:p.b||null}}
  if(x.k==='ahold'||x.k==='aback')return {k:x.k,kick:'📖 A story',head:x.k==='ahold'?'A storyline is in question':'A storyline is ready to return',w:null,tease:1};

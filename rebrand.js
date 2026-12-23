@@ -26,8 +26,8 @@ let RB=null;   /* {w, go:fn, verb, n, al, ideas, look: the makeover (null: their
 const clean=v=>String(v||'').replace(/[<>"`]/g,'').replace(/\s+/g,' ').trim().slice(0,28);
 /* a makeover is a pixel look (looks.js), so it's there for anyone whose card shows one; a photo stays as it is */
 const canMk=w=>typeof lookHas==='function'&&lookHas(w)&&!phKey(w)&&!repoPhoto(w);
-/* the look they have on in this sheet: the makeover, or their own on the side picked */
-const wears=r=>r.look||lookNow(Object.assign({},r.w,{al:r.al}));
+/* the look they have on in this sheet: the makeover, or their own (whichever side is picked: a turn doesn't change it) */
+const wears=r=>r.look||lookNow(r.w);
 function goTxt(r){const nm=clean(r.n)||r.w.name;const as=nm!==r.w.name||r.al!==r.w.al;return r.verb+(as?` as ${nm}${r.al!==r.w.al?` (${r.al==='f'?'face':'heel'})`:''}`:'')+(r.look&&!as?' with a new look':'')}
 function sheet(keep){const r=RB;if(!r)return;if(r.mk)return makeover(keep);const w=r.w;const nm=clean(r.n)||w.name;
  openModal(`<div class="h mhd mt">${r.i} ${esc(r.head)}</div><div class="rbc">${card(r,nm)}</div>
@@ -62,13 +62,13 @@ window.rbAl=function(a){if(!RB)return;RB.n=clean((document.getElementById('rbNam
 window.rbCancel=function(){RB=null;closeModal()};
 window.rbGo=function(){const r=RB;if(!r)return;RB=null;const w=r.w;let nm=clean((document.getElementById('rbName')||{}).value)||w.name;
  if(nm!==w.name&&used(nm,w)){RB=r;r.n=nm;return toast(`There's already a ${nm} in the game.`)}
- const old={name:w.name,al:w.al,aka:w.aka,look:w.look};const ren=nm!==w.name,turn=r.al!==w.al;
+ const old={name:w.name,al:w.al,aka:w.aka,look:w.look,lk:w.lk,lkA:w.lkA};const ren=nm!==w.name,turn=r.al!==w.al;
  /* a new name keeps the person: the look drawn from the old name is saved with them. A makeover is worn on both sides until a turn gets its own */
  if(r.look)w.look={[r.al]:r.look};else if(ren&&!w.look){const l=lookBoth(w);if(l)w.look=l}
- if(ren){w.aka=w.aka||old.name;w.name=nm}if(turn)w.al=r.al;
+ if(ren){w.aka=w.aka||old.name;w.name=nm}if(turn)alTurn(w,r.al);if(r.look)delete w.lk;delete w.lkA;/* the makeover was on offer right here */
  /* the sheet goes first, so the original's own toasts and entrance land on a clear screen (and the office line moves on) */
  closeModal();let ok=false;try{r.go();ok=r.ok()}catch(e){console.warn('rebrand',e)}
- if(!ok){w.name=old.name;w.al=old.al;if(old.aka==null)delete w.aka;else w.aka=old.aka;if(old.look==null)delete w.look;else w.look=old.look;try{save();render()}catch(e){}return}
+ if(!ok){w.name=old.name;w.al=old.al;['lk','lkA'].forEach(k=>{if(old[k]==null)delete w[k];else w[k]=old[k]});if(old.aka==null)delete w.aka;else w.aka=old.aka;if(old.look==null)delete w.look;else w.look=old.look;try{save();render()}catch(e){}return}
  if(ren||turn||r.look){news(`🎭 ${ren?`${old.name} is now ${nm}`:nm}${turn?`${ren?' — and they\'re':' is'} a ${r.al==='f'?'face':'heel'} now`:''}${r.look?ren||turn?', with a whole new look':' has a whole new look':''}. ${r.where}`);save();try{render()}catch(e){}}};
 /* skip the sheet when the original would refuse anyway, so its own message shows right away */
 const farmFull=()=>{try{return Object.keys(((S.farm||{}).p||{}).r||{}).length>=(window.FARM&&FARM.FARM_MAX||8)}catch(e){return false}};

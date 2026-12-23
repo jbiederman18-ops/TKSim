@@ -55,7 +55,7 @@ const PITCHES={
   go:{d:x=>`They turn for good, starting tonight. They're thrilled — but the crowd might not buy it right away (better odds with a good talker).`,
    fx:x=>{pTurn(x.A,false);mor(x.A,12);if(Math.random()<.35+x.A.mic/200){popx(x.A,2);return `${x.A.name} is now a ${x.A.al==='f'?'face':'heel'} — and the fans are all in (+2 popularity).`}popx(x.A,-2);return `${x.A.name} is now a ${x.A.al==='f'?'face':'heel'}. The crowd isn't sure yet (−2 popularity), but ${x.A.name} is fired up.`}},
   ok:t=>{const A=pOwn(t.a);popx(A,1.5);mor(A,10);return `🔄 The turn clicked: ${A.name} is a ${A.al==='f'?'face':'heel'} for good (+1½ popularity).`},
-  fail:t=>{const A=pOwn(t.a);if(A.al===t.al){A.al=A.al==='f'?'h':'f';A.turnW=t.prevT}mor(A,-4);return `🔄 The turn didn't get a real chance — ${A.name} quietly goes back to being a ${A.al==='f'?'face':'heel'}.`},
+  fail:t=>{const A=pOwn(t.a);if(A.al===t.al){alTurn(A,A.al==='f'?'h':'f');A.turnW=t.prevT}mor(A,-4);return `🔄 The turn didn't get a real chance — ${A.name} quietly goes back to being a ${A.al==='f'?'face':'heel'}.`},
   no:3},
  /* v425: never offered now — traits open with popularity and get picked at the office door (traits.js); kept so a trial already running still settles */
  trait:{cat:'🎭 New direction',w:0,
@@ -219,7 +219,7 @@ function pRebrand(w,k){const g=pGim(k);const o={nm0:w.name,aka0:w.aka==null?null
 function pUnbrand(w,t){if(w.gim===t.gim)delete w.gim;const g=pGim(t.gim);
  if(t.nm0&&w.name===g.n){w.name=t.nm0;if(t.aka0==null)delete w.aka;else w.aka=t.aka0}
  if(g.bio&&w.bio===g.bio){if(t.bio0==null)delete w.bio;else w.bio=t.bio0}}
-function pTurn(w,trial){w.al=w.al==='f'?'h':'f';w.turnW=AW();news(`🔄 ${w.name} has turned ${w.al==='f'?'FACE':'HEEL'}${trial?' (trial run)':''}.`)}
+function pTurn(w,trial){alTurn(w,w.al==='f'?'h':'f');w.turnW=AW();news(`🔄 ${w.name} has turned ${w.al==='f'?'FACE':'HEEL'}${trial?' (trial run)':''}.`)}
 /* v719: a broken "Go for it" promise costs the wrestler who asked twice what an honest "not right now" would have, after the
    boost they got for the yes, so saying yes and not delivering is never kinder than saying no */
 function pBroken(t){const P=PITCHES[t.k],A=pOwn(t.a);if(!A)return P.fail(t);const m0=A.mor;const txt=P.fail(t);

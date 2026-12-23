@@ -74,7 +74,7 @@ function aGood(x,y){return typeof grpPair==='function'&&grpPair(x,y)>=4&&x!==y}
 function aStipFor(t){const sb=TRAITS[t]&&TRAITS[t].sb;if(!sb)return null;const l=Object.entries(sb).filter(([k])=>STIPS[k]&&!STIPS[k].ppv&&!STIPS[k].once&&(!STIPS[k].mt||STIPS[k].mt.includes('singles'))).sort((a,b)=>b[1]-a[1]);return l.length?l[0][0]:null}
 
 /* an arc's turn: they end up on that side, and a turn they pitched and are still trialling is settled by it, so it can't undo the story later */
-function aTurnTo(A,al){if(!A)return;if(A.al!==al){if(typeof pTurn==='function')pTurn(A);else A.al=al}A.turnW=AW();if(Array.isArray(S.trials))S.trials=S.trials.filter(t=>!(t.k==='turn'&&t.a===A.id))}
+function aTurnTo(A,al){if(!A)return;if(A.al!==al){if(typeof pTurn==='function')pTurn(A);else alTurn(A,al)}A.turnW=AW();if(Array.isArray(S.trials))S.trials=S.trials.filter(t=>!(t.k==='turn'&&t.a===A.id))}
 /* ---- a segment as the arcs see it ---- */
 function aSegMatch(m,pos){const sh=typeof curShow==='function'?curShow():{};const win=m.nc?[]:(m.sides[m.winner]||[]);
  return {kind:'match',type:m.type,stip:typeof stipKey==='function'?stipKey(m):(m.stip||'std'),sides:m.sides,ids:m.sides.flat().filter(Boolean),win,fin:typeof finOf==='function'?finOf(m):'clean',pos:pos||'mid',ppv:!!(sh&&sh.ppv),title:m.title||null,nc:!!m.nc,...(()=>{const r=typeof riOn==='function'?riOn(m):null;return {ri:!!r,rix:r?r.X.id:null,rit:r?r.T.id:null,rik:r?r.k:null}})()}}
