@@ -329,6 +329,7 @@ function wkRows(secs){const l=attnItems();
  const sec=i=>secs.filter(x=>x.i===i);const out=[];const add=(grp,k,ic,html,sig)=>out.push({grp,k,ic,html,sig:sig==null?String(html).replace(/<[^>]+>/g,''):sig});
  const mine=ownList('p');
  /* a slot for your own trait pick just opened (traits.js) */
+ {const w=typeof aceNews==='function'?aceNews():null;if(w)add('To do','ace','♠️',`<b>${esc(w.name)}</b> is good enough to become your show's Ace. <a href="#" onclick="aceGo('${w.id}');return false">See what it takes ›</a>`,'ace'+w.id)}
  {const n=typeof trPickNew==='function'?trPickNew():0;if(n)add('To do','trpick','🎯',`<b>${n>1?`You have ${n} open picks`:'You have an open pick'}</b>: give anyone on your roster an ambition. <a href="#" onclick="trFree();return false">Choose someone ›</a>`,'n'+n+'s'+trOwnCap()+seasonNo())}
  /* since last week */
  sec('📬').forEach(x=>x.rows.forEach((r,j)=>add('Since last week','calls'+j,'📬',strip(r))));
