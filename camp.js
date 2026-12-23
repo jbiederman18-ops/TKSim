@@ -195,7 +195,7 @@ const TIPS=[
  {id:'titles',steps:['s.tpic','t.titles'],on:()=>tab==='titles'}];
 
 /* ---------------- who sees what, after every render ---------------- */
-function quiet(){if(typeof LIVE!=='undefined'&&LIVE)return false;if(typeof TUT!=='undefined'&&TUT||typeof TUT_OFFER!=='undefined'&&TUT_OFFER)return false;if(typeof XR_INTRO!=='undefined'&&XR_INTRO)return false;
+function quiet(){if(titleUp())return false;if(typeof LIVE!=='undefined'&&LIVE)return false;if(typeof TUT!=='undefined'&&TUT||typeof TUT_OFFER!=='undefined'&&TUT_OFFER)return false;if(typeof XR_INTRO!=='undefined'&&XR_INTRO)return false;
  if(typeof SRV!=='undefined'&&SRV)return false;const m=document.getElementById('modal');return !(m&&!m.classList.contains('hidden'))}
 function campAuto(){const c=C();if(!c||S.phase!=='season'||!quiet())return;
  /* the report card for the show that just aired */
@@ -251,8 +251,8 @@ window.campOffer=function(){storyScene({who:ASSIST,shout:'Psst!',go:'Draft day!'
   `So tomorrow is draft day. Your draft. Your roster. And the rival's going to be in the room too. I've already ordered you a lanyard. A real one.`],
  then:()=>campCareer(true)})};
 window.campCareer=function(sure){if(!sure&&!confirm('Start your career? A new game on Normal begins at the draft. This camp game stays in Your games.'))return;
- const g=S.gm,r=S.rival;keep({done:1});
- newGame(g,r,'normal');try{tutWeekMark(S.seed);tutPut({tips:true});tutPagesPut(S.seed,['arcs'])}catch(e){}
+ const g=S.gm,r=S.rival,sh=S.show,br=S.brand;keep({done:1});
+ newGame(g,r,'normal');if(sh)S.show=sh;if(br)S.brand=br;try{tutWeekMark(S.seed);tutPut({tips:true});tutPagesPut(S.seed,['arcs'])}catch(e){}
  news(`🎓 ${g} takes over as general manager after a month in the chair. Every handshake deal died with the old boss: today, the whole roster is up for grabs.`);
  save();closeModal();tab='home';render();try{loadRepoPhotos()}catch(e){}};
 
@@ -277,7 +277,7 @@ function openScene(){storyScene({who:ASSIST,shout:'You!',go:'Showtime!',hd:['Bef
   {label:"Of course, let's rock!",end:'🎧 Put the headphones on',then:[`Thank you, thank you, thank you! Let's go!`]}],
  then:()=>{try{render()}catch(e){}}})}
 window.campStart=function(){const g=(($('#gmName')||{}).value||'').trim()||'You';const rv=(($('#rvName')||{}).value||'').trim()||'The Rival Office';
- newGame(g,rv,'easy');
+ newGame(g,rv,'easy');soloShows();
  /* The Boss's roster: the draft picks itself for both sides */
  let guard=0;while(S.phase==='draft'&&guard++<400){const b=onClock();const ch=draftChoice(b);if(!ch){finishDraft();break}draftPick(ch.id,b)}
  if(S.phase==='draft')finishDraft();

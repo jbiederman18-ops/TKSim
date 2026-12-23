@@ -261,7 +261,7 @@ function tutDecline(){const o=TUT_OFFER;tutOfferClose();if(!o)return;const p={};
 /* who sees what, after every render */
 function tutAuto(){/* v238: a draft-tour offer left unanswered (say, on auto-draft) must not linger into the season or over a live show */
  if(TUT_OFFER&&S&&((TUT_OFFER.track==='draft'&&S.phase!=='draft')||(typeof LIVE!=='undefined'&&LIVE)))tutOfferClose();
- if(!S||TUT||TUT_OFFER)return;
+ if(!S||TUT||TUT_OFFER||titleUp())return;
  if(typeof LIVE!=='undefined'&&LIVE)return;const m=document.getElementById('modal');if(m&&!m.classList.contains('hidden'))return;
  const st=tutStore();
  /* v412: the draft tour starts on its own (no offer to wave off), so every new GM drafts knowing what to look for.
@@ -400,7 +400,7 @@ html.tcards .xr-ph .tkc .tcp{inset:3% 2% 0 6px}html.tcards .xr-ph .tkc .tcp img{
    is up, while either is still due to start (the gap of a render or two before tutAuto opens them), and while any sheet is open.
    Matches tutAuto's own rules for when the opening and the tour start,, so the hold always lifts. */
 function draftHold(){if(!S||S.phase!=='draft')return false;
- if(TUT||TUT_OFFER||XR_INTRO)return true;
+ if(TUT||TUT_OFFER||XR_INTRO||titleUp())return true;
  const m=document.getElementById('modal');if(m&&!m.classList.contains('hidden'))return true;
  if(xrIntroDue())return true;
  return !(tutStore().draft>0)&&!!S.draft&&!S.draft.supp&&!S.draft.rd&&!(typeof draftRoster==='function'&&draftRoster('p').length)}

@@ -38,6 +38,6 @@ async function packSync(){if(PACKING||typeof fetch==='undefined'||navigator.onLi
    const old={};got.forEach(k=>{old[k]=IMG[k];IMG[k]=c[k]});
    if(!await saveImgNow()){got.forEach(k=>{if(old[k]==null)delete IMG[k];else IMG[k]=old[k]});toast('Not enough storage on this device for the shared photos.');break}
    got.forEach(k=>{seen[k]=want[k];if(!k.startsWith('cut:'))n++});keep()}
-  if(n){if(S)try{render()}catch(e){}toast(`📸 ${n} shared photo${n>1?'s':''} added.`)}
+  if(n){if(S)try{render()}catch(e){}else if(window.titleRefresh)titleRefresh();toast(`📸 ${n} shared photo${n>1?'s':''} added.`)}
  }catch(e){console.warn('photo pack',e)}finally{PACKING=false}}
 window.addEventListener('load',()=>setTimeout(packSync,3000));

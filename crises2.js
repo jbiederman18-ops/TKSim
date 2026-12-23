@@ -17,7 +17,7 @@ const CR2={
 /* ---------------- opportunities ---------------- */
 airport:{t:'The sign at the airport',i:'🪧',good:true,who:r=>{const a=shuf(r.filter(w=>w.pop<62))[0];return a?[a]:null},
  text:'A kid was waiting at arrivals with a homemade poster that read "{A} IS MY FAVORITE WRESTLER." {A} stopped and talked with them for ten minutes. The video is making the rounds.',ch:[
- {t:'Bring the kid to Dynamite',d:'A feel-good moment on TV. Great for a face, awkward for a heel.',fx:c=>{if(c.A.al==='h'){popx(c.A,1);mor(c.A,4);return `${c.A.name} tries to stay mean on camera and fails completely. The crowd doesn't know how to feel.`}popx(c.A,2);fansx(3000);momx(c.A,1);return `The crowd melts. ${c.A.name}'s merch line doubles by the end of the night (+2 popularity).`}},
+ {t:'Bring the kid to {SHOW}',d:'A feel-good moment on TV. Great for a face, awkward for a heel.',fx:c=>{if(c.A.al==='h'){popx(c.A,1);mor(c.A,4);return `${c.A.name} tries to stay mean on camera and fails completely. The crowd doesn't know how to feel.`}popx(c.A,2);fansx(3000);momx(c.A,1);return `The crowd melts. ${c.A.name}'s merch line doubles by the end of the night (+2 popularity).`}},
  {t:'Send the family a signed care package',d:'Quiet, kind, and {A} appreciates it.',fx:c=>{S.money.p-=5;mor(c.A,8);popx(c.A,2);return `The family posts the unboxing. ${c.A.name} is touched you did it.`}},
  {t:'Let the clip speak for itself',d:'A small bump.',fx:c=>{popx(c.A,2);return `The clip runs its course. A few more fans know ${c.A.name}'s name now.`}}]},
 
@@ -73,7 +73,7 @@ carpool:{t:'Road warriors',i:'🚐',good:true,need:2,who:r=>pair(r,(a,b)=>a.al==
 
 award:{t:'Fan-voted award',i:'🏅',good:true,who:r=>{const a=r.slice().sort((x,y)=>y.pop-x.pop).slice(0,6);return a.length?[pick(a)]:null},
  text:'Readers of a big wrestling site just voted {A} their "Wrestler of the Month."',ch:[
- {t:'Present the award on Dynamite',d:'Popularity. A heel might use it to gloat.',fx:c=>{popx(c.A,2);if(c.A.al==='h')popx(c.A,1);return `${c.A.name} holds the trophy up to the crowd. ${c.A.al==='h'?'The boos are deafening — exactly what they wanted.':'A huge pop.'}`}},
+ {t:'Present the award on {SHOW}',d:'Popularity. A heel might use it to gloat.',fx:c=>{popx(c.A,2);if(c.A.al==='h')popx(c.A,1);return `${c.A.name} holds the trophy up to the crowd. ${c.A.al==='h'?'The boos are deafening — exactly what they wanted.':'A huge pop.'}`}},
  {t:'Congratulate them privately',d:'{A} appreciates it.',fx:c=>{mor(c.A,8);return `${c.A.name} puts the trophy in their locker where everyone can see it.`}},
  {t:'Have a rival mock the award',d:'Instant heat for whoever {A} is feuding with.',fx:c=>{const o=ownList('p').filter(w=>w!==c.A&&!inTeam(w.id,c.A.id)).sort((a,b)=>heatOf(b.id,c.A.id)-heatOf(a.id,c.A.id))[0];if(!o){popx(c.A,2);return `Nobody steps up to mock it. ${c.A.name} enjoys the moment.`}const n=[];bumpHeat(c.A.id,o.id,14,n,'a mocked award');return `${o.name} calls it a "participation trophy." ${n.join(' ')}`}}]},
 
@@ -161,7 +161,7 @@ rumor:{t:'The rumor mill',i:'👂',need:2,who:r=>pair(r),
  {t:'Find who started it',d:'Locker room gets the message. Everyone feels watched.',fx:c=>{ownList('p').forEach(w=>mor(w,-2));mor(c.A,4);mor(c.B,4);return `The source is found and quietly dealt with. Gossip drops off a cliff.`}}]},
 
 celeb:{t:'Celebrity sighting',i:'⭐',good:true,vars:['a pop star with a huge following','a famous NFL linebacker','a reality TV villain','a viral streamer','a late-night talk show host'],
- text:'{VAR} is a huge fan of {A} and wants to appear on Dynamite alongside them.',ch:[
+ text:'{VAR} is a huge fan of {A} and wants to appear on {SHOW} alongside them.',ch:[
  {t:'Book the celebrity segment',d:'New eyeballs. Hardcore fans may groan.',fx:c=>{fansx(12000);popx(c.A,1.5);if(Math.random()<.35){S.money.p-=15;return `Big ratings, but the celebrity's entourage blew the catering budget (+1½ popularity, -$15K).`}return `Mainstream buzz all week. ${c.A.name} gets a big rub (+1½ popularity).`}},
  {t:'Have {A} humiliate them',d:'Great for a heel. Risky for a face.',fx:c=>{if(c.A.al==='h'){popx(c.A,2);fansx(6000);return `${c.A.name} embarrasses the celebrity on live TV. Pure heat (+2 popularity).`}popx(c.A,-2);fansx(4000);return `The crowd doesn't like seeing their hero be mean (-2 popularity).`}},
  {t:'Front row seats only',d:'A cameo on camera. Low risk.',fx:c=>{fansx(3000);popx(c.A,1);return `A wave from the front row and a shout-out from ${c.A.name}.`}}]}

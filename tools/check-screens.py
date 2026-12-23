@@ -81,6 +81,8 @@ async def page(b, port, seed, vw):
     pg.on('dialog', lambda d: asyncio.ensure_future(d.dismiss()))
     await pg.add_init_script(SEED % seed)
     await pg.goto(f'http://127.0.0.1:{port}/index.html'); await pg.wait_for_timeout(2500); await adv(pg, 3000)
+    # past the title screen, onto New game (builds from before v977 open there)
+    await pg.evaluate("window.titleNew&&titleUp()&&titleNew()"); await adv(pg, 500)
     return ctx, pg, errs
 
 async def compare(po, pn, label, report):

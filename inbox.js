@@ -398,9 +398,9 @@ let AUTO_T=0;
 let AUTO_WK='';const autoKey=()=>`${S&&S.week}|${S&&S.gm||''}|${S&&S.rival||''}|${S&&S.season||''}`;
 window.autoLineDue=()=>AUTO_WK!==autoKey();
 /* v662: never on the back of a redraw a league update caused (party night redraws every phone as the others save) */
-function autoLine(){if(ON_||AUTO_T||!allowed()||typeof RENDER_BG!=='undefined'&&RENDER_BG)return;if(typeof tab==='undefined'||(tab!=='home'&&tab!=='book'))return;
+function autoLine(){if(ON_||AUTO_T||titleUp()||!allowed()||typeof RENDER_BG!=='undefined'&&RENDER_BG)return;if(typeof tab==='undefined'||(tab!=='home'&&tab!=='book'))return;
  if(typeof TUT!=='undefined'&&TUT||typeof TUT_OFFER!=='undefined'&&TUT_OFFER||typeof XR_INTRO!=='undefined'&&XR_INTRO)return;
- AUTO_T=setTimeout(()=>{AUTO_T=0;const m=document.getElementById('modal');if(ON_||!m||!m.classList.contains('hidden')||!allowed())return;if(typeof TUT!=='undefined'&&TUT||typeof TUT_OFFER!=='undefined'&&TUT_OFFER||typeof XR_INTRO!=='undefined'&&XR_INTRO)return;if(inboxList().length){if(AUTO_WK===autoKey())return;AUTO_WK=autoKey();openInbox()}else tourPrompt()},450)}
+ AUTO_T=setTimeout(()=>{AUTO_T=0;const m=document.getElementById('modal');if(ON_||titleUp()||!m||!m.classList.contains('hidden')||!allowed())return;if(typeof TUT!=='undefined'&&TUT||typeof TUT_OFFER!=='undefined'&&TUT_OFFER||typeof XR_INTRO!=='undefined'&&XR_INTRO)return;if(inboxList().length){if(AUTO_WK===autoKey())return;AUTO_WK=autoKey();openInbox()}else tourPrompt()},450)}
 hookStep('render','office line: auto-open',{after(){try{autoLine()}catch(e){}}});
 if(typeof _ob==='function')window.openBrief=openBrief=function(){if(allowed()&&inboxList().length){openInbox();return}if(ON_){ON_=false;N0=0}return _ob.apply(this,arguments)};
 hookStep('closeModal','inbox.js',{around(_cm,...args){const r=_cm.apply(this,args);

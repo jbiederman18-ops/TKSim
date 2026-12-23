@@ -37,13 +37,19 @@ function mcPxKey(o){if(!o||!o.ppv||typeof window.PX_T!=='object')return null;con
 function mcShow(o,b){if(b.brand==='x')return String(b.label||'Dream matches').replace(/^[^A-Za-z0-9]+/,'');if(o.ppv)return o.title;return b.sh||String(b.label||'').split(' — ')[0]||o.title}
 /* what a poster is called: the show on a TV night; on a PPV every booker runs the same event, so it's whose card it is */
 function mcWho(o,b){if(b.brand==='x'||!o.ppv)return mcShow(o,b);const k=b.brand;const n=String(srNm(k)||'').trim();/* a booker who left their name blank is "You" */return /^you$/i.test(n)?'Your card':`${n}’s card`}
+/* a look (brand.js brThemeId) as a theme */
+const mcLook=br=>Object.assign(mcPal(br.pal),br.ink?{ink:br.ink}:{},br.edge?{edge:br.edge}:{},{tf:br.f,tk:br.k,tl:br.ls,tt:br.tt,art:br.art});
 function mcTheme(o,b){if(b.brand==='x')return MC_TV.dream;const nm=mcShow(o,b);
  if(o.ppv){const k=mcPxKey(o);if(k&&MC_PX[k])return mcPal(MC_PX[k])}
  /* the look its GM picked (brand.js): its colours and its title lettering */
  /* o.look: the shows' looks by the stage's own keys, when the stage renamed them (p/ai/c/d don't mean this screen's seats there) */
- const br=o.look?(typeof brThemeId==='function'&&brThemeId(o.look[b.brand])):typeof brTheme==='function'&&brTheme(b.brand);if(br)return Object.assign(mcPal(br.pal),{tf:br.f,tk:br.k,tl:br.ls});
- const tk=MC_TV_KEY[String(nm).toLowerCase()];if(tk)return MC_TV[tk];return mcPal(MC_ANY[mcHash(nm)%MC_ANY.length])}
-const mcVars=t=>`--mc-bg:${t.bg};--mc-bg2:${t.bg2};--mc-row:${t.row};--mc-row2:${t.row2};--mc-rule:${t.rule};--mc-a:${t.a};--mc-b:${t.b};--mc-ink:${t.ink};--mc-edge:${t.edge}${t.tf?`;--mc-tf:${t.tf};--mc-tw:400;--mc-ts:normal;--mc-tk:${t.tk};--mc-tl:${t.tl}`:''}`;
+ const br=o.look?(typeof brThemeId==='function'&&brThemeId(o.look[b.brand])):typeof brTheme==='function'&&brTheme(b.brand);if(br)return mcLook(br);
+ const tk=MC_TV_KEY[String(nm).toLowerCase()];if(tk)return MC_TV[tk];
+ /* a solo show by another name keeps the classic look of the slot it plays in */
+ if(typeof S!=='undefined'&&S&&!S.online&&b.brand==='p')return MC_TV.dynamite;return mcPal(MC_ANY[mcHash(nm)%MC_ANY.length])}
+const mcVars=t=>`--mc-bg:${t.bg};--mc-bg2:${t.bg2};--mc-row:${t.row};--mc-row2:${t.row2};--mc-rule:${t.rule};--mc-a:${t.a};--mc-b:${t.b};--mc-ink:${t.ink};--mc-edge:${t.edge}${t.tf?`;--mc-tf:${t.tf};--mc-tw:400;--mc-ts:normal;--mc-tk:${t.tk};--mc-tl:${t.tl};--mc-fit:155cqw${t.tt?`;--mc-tt:${t.tt}`:''}`:''}${t.art?Object.entries({hd:t.art.hd,bk:t.art.bk,rl:t.art.rl,rh:t.art.rh}).filter(e=>e[1]).map(([k,v])=>`;--mc-${k}:${v}`).join(''):''}`;
+/* a poster with one banner still face down, for the look picker (brand.js); no id: the classic look */
+window.mcSample=(id,nm)=>{const br=brThemeId(id);return `<div class="mcp on" style="${mcVars(br?mcLook(br):MC_TV.dynamite)}"><div class="mch" data-nm="${esc(nm)}"><div class="mclogo" style="--n:${Math.max(6,nm.length)}">${esc(nm)}</div><div class="mcsub">Week 1</div></div><div class="mcrows"><div class="mcr me"><div class="mcbk"><b>Main event</b></div></div></div></div>`};
 /* names the way a poster prints them: the first name small over the last name */
 function mcName(w){const p=String(w.name).trim().split(/\s+/);let last=p.pop();/* a particle stays with the name it belongs to: Andrade / El Ídolo */while(p.length>1&&/^(el|la|los|las|de|del|da|di|do|dos|van|von|der|le|du|st\.?)$/i.test(p[p.length-1]))last=p.pop()+' '+last;return `${p.length?`<small>${esc(p.join(' '))}</small>`:''}<b${last.length>10?' class="l3"':last.length>7?' class="l2"':''}>${esc(last)}</b>`}
 /* the wrestler standing in the banner: everyone's card photo, fading into the banner around them */
@@ -161,15 +167,15 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 @keyframes mcIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 /* the poster's print: a halftone dot screen top and bottom, a split bar in the show's two colours along the top edge */
 .mcp>*{position:relative;z-index:1}
-.mcp::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(circle,color-mix(in srgb,var(--mc-a) 30%,transparent) 1.1px,transparent 1.7px) 0 0/7px 7px;
+.mcp::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:var(--mc-hd,radial-gradient(circle,color-mix(in srgb,var(--mc-a) 30%,transparent) 1.1px,transparent 1.7px) 0 0/7px 7px);
  -webkit-mask:linear-gradient(180deg,#000 0,transparent 170px,transparent calc(100% - 150px),#000 100%);mask:linear-gradient(180deg,#000 0,transparent 170px,transparent calc(100% - 150px),#000 100%)}
 .mch::after{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--mc-b) 0 50%,var(--mc-a) 50% 100%)}
-.mch{position:relative;padding:20px 12px 14px;text-align:center;overflow:hidden}
+.mch{position:relative;container-type:inline-size;padding:20px 12px 14px;text-align:center;overflow:hidden}
 /* the show's name again, huge and outlined, behind the logo */
-.mch::before{content:attr(data-nm);position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);font:var(--mc-tw,800) 118px/1 var(--mc-tf,var(--mc-f));text-transform:uppercase;letter-spacing:-.01em;white-space:nowrap;
+.mch::before{content:attr(data-nm);position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);font:var(--mc-tw,800) 118px/1 var(--mc-tf,var(--mc-f));text-transform:var(--mc-tt,uppercase);letter-spacing:-.01em;white-space:nowrap;
  color:transparent;-webkit-text-stroke:1.5px color-mix(in srgb,var(--mc-a) 22%,transparent);pointer-events:none}
 .mclogo,.mcsub{position:relative}
-.mclogo{display:inline-block;max-width:100%;font:var(--mc-ts,italic) var(--mc-tw,900) min(44px,calc(640px * var(--mc-tk,1) / var(--n)))/.9 var(--mc-tf,'BC'),Impact,sans-serif;text-transform:uppercase;letter-spacing:var(--mc-tl,.01em);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 .08em .04em;
+.mclogo{display:inline-block;max-width:100%;font:var(--mc-ts,italic) var(--mc-tw,900) min(44px,calc(640px * var(--mc-tk,1) / var(--n)),calc(var(--mc-fit,220cqw) * var(--mc-tk,1) / var(--n)))/.9 var(--mc-tf,'BC'),Impact,sans-serif;text-transform:var(--mc-tt,uppercase);letter-spacing:var(--mc-tl,.01em);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 .08em .04em;
  background:var(--mc-ink);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 var(--mc-edge)) drop-shadow(0 -1px 0 var(--mc-edge))}
 .mcsub{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;font:800 11px/1 var(--mc-f);letter-spacing:.22em;text-transform:uppercase;color:#fff}
 .mcsub::before,.mcsub::after{content:'';flex:0 1 44px;height:2px;background:var(--mc-b)}
@@ -177,12 +183,12 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
  --lh:clamp(92px,25cqw,124px);--fw:clamp(80px,25cqw,124px)}
 .mcr{position:relative;background:linear-gradient(90deg,color-mix(in srgb,var(--mc-b) 16%,transparent) 0,transparent 34% 66%,color-mix(in srgb,var(--mc-a) 13%,transparent) 100%),linear-gradient(180deg,color-mix(in srgb,var(--mc-row) 55%,transparent),color-mix(in srgb,var(--mc-row2) 85%,transparent));transition:background .3s}
 .mcr.me{--lh:clamp(116px,32cqw,156px);--fw:clamp(96px,27cqw,150px)}
-.mcr::before,.mcr:last-child::after{content:'';position:absolute;left:0;right:0;top:0;height:2px;z-index:4;pointer-events:none;
- background:linear-gradient(90deg,color-mix(in srgb,var(--mc-rule) 45%,transparent),var(--mc-rule) 18%,color-mix(in srgb,var(--mc-rule) 45%,#fff) 50%,var(--mc-rule) 82%,color-mix(in srgb,var(--mc-rule) 45%,transparent))}
+.mcr::before,.mcr:last-child::after{content:'';position:absolute;left:0;right:0;top:0;height:var(--mc-rh,2px);z-index:4;pointer-events:none;
+ background:var(--mc-rl,linear-gradient(90deg,color-mix(in srgb,var(--mc-rule) 45%,transparent),var(--mc-rule) 18%,color-mix(in srgb,var(--mc-rule) 45%,#fff) 50%,var(--mc-rule) 82%,color-mix(in srgb,var(--mc-rule) 45%,transparent)))}
 .mcr:last-child::after{top:auto;bottom:0}
 /* face down: a match still to be announced — the banner's number huge and outlined behind its label, on a dot screen that clears toward the middle */
 .mcbk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;overflow:hidden;z-index:2;transition:opacity .25s .2s;
- background:radial-gradient(42% 90% at 50% 50%,var(--mc-row2) 30%,transparent 100%),radial-gradient(circle,color-mix(in srgb,var(--mc-b) 26%,transparent) 1px,transparent 1.6px) 0 0/6px 6px,var(--mc-row2)}
+ background:radial-gradient(42% 90% at 50% 50%,var(--mc-row2) 30%,transparent 100%),var(--mc-bk,radial-gradient(circle,color-mix(in srgb,var(--mc-b) 26%,transparent) 1px,transparent 1.6px) 0 0/6px 6px),var(--mc-row2)}
 .mcno{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:800 calc(var(--lh) * 1.15)/1 var(--mc-f);letter-spacing:-.02em;color:transparent;
  -webkit-text-stroke:1.5px color-mix(in srgb,var(--mc-a) 26%,transparent);pointer-events:none}
 .mcbk b{position:relative;font:800 13px/1 var(--mc-f);letter-spacing:.2em;text-transform:uppercase;color:#fff;padding:6px 12px 5px;background:color-mix(in srgb,var(--mc-b) 24%,#000);box-shadow:inset 0 0 0 1.5px var(--mc-b)}
@@ -292,7 +298,7 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mcwrap.fold .mcp[data-k="x"]{display:none}
 .mcwrap.fold .mcrows{display:none}
 .mcwrap.fold .mch{padding:9px 8px 2px}
-.mcwrap.fold .mclogo{font-size:min(26px,calc(300px * var(--mc-tk,1) / var(--n)))}
+.mcwrap.fold .mclogo{font-size:min(26px,calc(300px * var(--mc-tk,1) / var(--n)),calc(var(--mc-fit,220cqw) * var(--mc-tk,1) / var(--n)))}
 .mcwrap.fold .mcsub{margin-top:4px;font-size:9px;letter-spacing:.14em}
 .mcwrap.fold .mcsub::before,.mcwrap.fold .mcsub::after{display:none}
 .mcwrap.fold .mcp::before{opacity:.5}

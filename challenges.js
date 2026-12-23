@@ -78,7 +78,7 @@ window.openChallenges=function(){const rec=store();
  <button class="btn ghost" onclick="closeModal()">Close</button>`)};
 window.chalStart=function(id){const c=CH(id);if(!c)return;
  const g=(($('#gmName')||{}).value||'').trim()||'You',r=(($('#rvName')||{}).value||'').trim()||'The Rival Office';
- newGame(g,r,c.diff);chalApply(id);save();closeModal();tab='home';render();try{loadRepoPhotos()}catch(e){}};
+ newGame(g,r,c.diff);soloShows();chalApply(id);save();closeModal();tab='home';render();try{loadRepoPhotos()}catch(e){}};
 /* also used by the headless checks */
 window.chalApply=function(id){const c=CH(id);S.chal={id,st:'on'};if(c.setup)c.setup();news(`🎯 Challenge: ${c.t}. ${c.goal.replace(/<[^>]+>/g,'')}`);const r=store();r[id]=r[id]||{};keep(r)};
 
@@ -114,7 +114,7 @@ window.chalPicked=function(id){const c=C(),w=S.w[id];if(!c||!w)return;c.a=id;c.p
 /* ---------------- Home card + result ---------------- */
 function card(){const c=C();if(!c||ON())return '';const sc=CH(c.id);if(!sc)return '';
  if(c.st==='won')return `<div class="card good" onclick="chalResult()" style="cursor:pointer"><b>${sc.i} Challenge complete: ${esc(sc.t)}</b><div class="muted">Beaten in week ${c.at}.</div></div>`;
- if(c.st==='lost')return `<div class="card warn" onclick="chalResult()" style="cursor:pointer"><b>${sc.i} Challenge failed: ${esc(sc.t)}</b><div class="muted">${esc(c.why||'')} Try again from ⇄ Your games → Solo game → 🎯 Challenge scenarios.</div></div>`;
+ if(c.st==='lost')return `<div class="card warn" onclick="chalResult()" style="cursor:pointer"><b>${sc.i} Challenge failed: ${esc(sc.t)}</b><div class="muted">${esc(c.why||'')} Try again from Main menu → Challenges.</div></div>`;
  if(c.need==='pick')return `<div class="card warn"><b>${sc.i} ${esc(sc.t)}</b><div class="muted">${sc.goal}</div><button class="btn" style="margin-top:8px" onclick="chalPick()">Choose your project</button></div>`;
  const p=sc.prog(),left=sc.by-S.week+1;
  return `<div class="card"><div class="row sb"><b>${sc.i} ${esc(sc.t)}</b><span class="tg ${left<=3?'bad':''}">${left>0?`${left} week${left>1?'s':''} left`:'Final week'}</span></div><div class="muted" style="margin:4px 0 8px">${sc.goal}</div>
@@ -122,7 +122,7 @@ function card(){const c=C();if(!c||ON())return '';const sc=CH(c.id);if(!sc)retur
 window.chalResult=function(){const c=C();if(!c)return;const sc=CH(c.id);c.seen=1;save();if(!sc)return;
  openModal(`<div class="h mhd">${c.st==='won'?'🎉 Challenge complete':'Challenge over'}</div><p style="font-size:1.1em"><b>${sc.i} ${esc(sc.t)}</b></p>
  <p class="muted">${c.st==='won'?`You did it in week ${c.at}.`:esc(c.why||'')}</p><button class="btn" onclick="closeModal()">Keep playing</button>`)};
-if(typeof homeView==='function'){hookStep('homeView','challenges.js',{around(h0,...args){const out=h0.apply(this,args);let k='';try{k=card();const c=C();if(c&&c.st!=='on'&&!c.seen)setTimeout(()=>{try{chalResult()}catch(e){}},400)}catch(e){}
+if(typeof homeView==='function'){hookStep('homeView','challenges.js',{around(h0,...args){const out=h0.apply(this,args);let k='';try{k=card();const c=C();if(c&&c.st!=='on'&&!c.seen&&!titleUp())setTimeout(()=>{try{chalResult()}catch(e){}},400)}catch(e){}
  if(!k)return out;const i=out.indexOf('<!--home-mid-->');return i<0?k+out:out.slice(0,i)+k+out.slice(i)}})}
 if(typeof setupView==='function'){hookStep('setupView','challenges.js',{around(s0,...args){const out=s0.apply(this,args);
  const row=`<button class="card otool" onclick="openChallenges()"><span class="oti">🎯</span><span class="ott"><b>Challenge scenarios</b><span>A solo season with one goal and a deadline</span></span><span class="otc">›</span></button>`;return out.replace('<!--setup-rows-->',row+'<!--setup-rows-->')}})}

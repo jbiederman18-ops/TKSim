@@ -203,7 +203,7 @@ function mpRedraw(sig0){if(sig0&&sig0===mpViewSig()){mpBarRefresh();return false
 function mpSheetSafe(){return !!(typeof S!=='undefined'&&S&&S.phase==='draft'&&!ED&&!PE&&!CE&&!PK&&!CF&&!QP&&!(typeof LIVE!=='undefined'&&LIVE))}
 /* v681: a plain notice ("Card locked in ✓") doesn't hold league updates either: the week's reveal replaces it */
 function mpNoticeOnly(){return !!(!ED&&!PE&&!CE&&!PK&&!CF&&!QP&&!(typeof LIVE!=='undefined'&&LIVE)&&$('#modal .mp-ok'))}
-function mpBusy(){return busy()&&!mpSheetSafe()&&!mpNoticeOnly()}
+function mpBusy(){return titleUp()||busy()&&!mpSheetSafe()&&!mpNoticeOnly()}
 function mpSheetRefresh(){const m=$('#modal');if(!m||m.classList.contains('hidden')||!mpSheetSafe())return;
  const id=window.PF_ID;if(!id||!m.querySelector('.pf-foot')||!S.w[id]||typeof showW!=='function')return;
  const k=DDKEEP;DDKEEP=true;WD_BACK=WBACK;try{showW(id)}finally{DDKEEP=k}}

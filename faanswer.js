@@ -54,7 +54,7 @@ window.faPingSend=function(w,off){if(!ON()||typeof MP_PING==='undefined')return;
    whose card is locked in (so no office door) the visitor on the waiting screen */
 const SHOWN=new Set();let MINE=null,MINE_WK=0,T=null;
 function modalOpen(){const m=document.getElementById('modal');return !!m&&!m.classList.contains('hidden')}
-function tick(){T=null;if(!lg()){MINE=null;return}
+function tick(){T=null;if(titleUp())return;if(!lg()){MINE=null;return}
  try{if(faEarly()){save();render()}}catch(e){console.warn('faEarly',e)}
  const mine=Object.keys(S.offers||{}).filter(id=>S.offers[id].by&&S.offers[id].by.p);
  if(MINE&&MINE_WK===AW())MINE.filter(id=>!mine.includes(id)&&S.w[id]&&S.w[id].own==='p'&&!(S.offers||{})[id]).forEach(id=>toast(`✍️ ${S.w[id].name} signed with you.`));

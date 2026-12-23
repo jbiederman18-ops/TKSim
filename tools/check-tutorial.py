@@ -77,6 +77,11 @@ async def main(shots):
                     await pg.evaluate('tutNext()')
                 problems.append(f'the {what} tour never finished')
 
+            # the game opens on the title screen: start the way a player does
+            if await pg.evaluate("titleUp()"):
+                await pg.click('#ttl .ttgo.first'); await pg.wait_for_timeout(300)
+            else:
+                problems.append('the title screen did not open')
             await pg.fill('#gmName', 'Tester')
             await pg.evaluate('startGame()')
             await pg.wait_for_timeout(500)

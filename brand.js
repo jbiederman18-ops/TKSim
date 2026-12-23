@@ -1,45 +1,105 @@
 /* ===================== SHOW IDENTITY =====================
-   Each GM picks one of six looks for their show alongside its name: a colour scheme and a title font. The look paints
-   that show's poster in the reveal (matchcard.js mcTheme), and its name wherever the TV and the league card list the
-   shows. PPVs keep their own stage and colours (ppvtheme.js), so every GM's PPV card wears the event's look.
-   Online, each seat's pick is kept with the league's show names (the league's `brands`, seat → id) and copied into
-   S.online.brand (view keys, like S.online.show) by mpApplyNames; any number of GMs can wear the same look; solo games keep it in S.brand.p. A show with no pick
-   keeps the look it always had (Dynamite's own, or one picked from its name). */
+   Each GM picks a look for their show alongside its name: colours, a title font and a backdrop. The look paints that
+   show's poster in the reveal (matchcard.js mcTheme), its name wherever the shows are listed, and the title screen's
+   Continue plate (title.js). PPVs keep their own stage and colours (ppvtheme.js), so every GM's PPV card wears the event's look.
+   A pick is an id: one of the twelve looks ('neon'), or a mix of three of them, 'colours.lettering.backdrop' ('neon.outlaw.steel').
+   A game too old to know an id ignores it (brOk). Online, each seat's pick is kept with the league's show names (the
+   league's `brands`, seat → id) and copied into S.online.brand (view keys, like S.online.show) by mpApplyNames; any number
+   of GMs can wear the same look; solo games keep it in S.brand.p and their show names in S.show (index.html soloShows).
+   A show with no pick keeps the look it always had (Dynamite's own, or one picked from its name). */
 (function(){
-/* pal: [page, page 2, accent a (names, logo), accent b (VS, kickers)] as matchcard.js mcPal reads them;
-   f: the title font; k: how much bigger (or smaller) than the standard lettering it sets, since the fonts run wide or narrow */
+/* the art is small repeating SVG tiles and gradients in the look's own two accents. The address sits inside a style="…"
+   attribute, so quotes and brackets are escaped */
+const svg=(w,h,s,free)=>`url(data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg"${free?' preserveAspectRatio="none"':''} width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${s}</svg>`).replace(/[()']/g,c=>'%'+c.charCodeAt(0).toString(16))})`;
+const al=(c,o)=>c+Math.round(o*255).toString(16).padStart(2,'0');
+const px=(rows,c,o,z,x,y)=>rows.map((r,j)=>[...r].map((v,i)=>v==='#'?`<rect x="${x+i*z}" y="${y+j*z}" width="${z}" height="${z}" fill="${c}" fill-opacity="${o}"/>`:'').join('')).join('');
+const star=(x,y,r,c,o)=>`<path d="M${Array.from({length:10},(_,i)=>{const q=i%2?r*.4:r,t=Math.PI*(i/5-.5);return `${(x+q*Math.cos(t)).toFixed(1)} ${(y+q*Math.sin(t)).toFixed(1)}`}).join('L')}Z" fill="${c}" fill-opacity="${o}"/>`;
+/* a backdrop: hd behind the show's name, bk on a face-down banner, rl/rh the line between banners (a: names, b: kickers) */
+const ART={
+ dots:{n:'Halftone',f:()=>({})},
+ prime:{n:'Spotlights',f:(a,b)=>({hd:`repeating-conic-gradient(from 176deg at 50% -30px,${al(a,.3)} 0 5deg,transparent 5deg 13deg)`,
+  bk:`repeating-conic-gradient(from 0deg at 50% 50%,${al(b,.2)} 0 6deg,transparent 6deg 18deg)`,rh:'3px'})},
+ inferno:{n:'Flames',f:(a,b)=>{const fl=(o)=>svg(120,64,`<path d="M0 64V40C8 34 6 20 14 8C18 22 28 24 26 40C32 34 32 28 30 18C42 28 44 38 42 46C50 42 54 30 50 4C66 16 72 32 66 46C74 42 76 34 74 24C84 32 86 42 84 50C92 44 96 34 94 14C108 26 104 38 120 40V64Z" fill="${a}" fill-opacity="${o}"/><path d="M0 64V54C8 50 10 44 14 32C20 44 24 48 26 54C36 52 40 48 50 28C60 44 60 50 66 56C76 54 88 52 94 36C102 48 108 54 120 54V64Z" fill="${b}" fill-opacity="${o}"/>`);
+  return {hd:`linear-gradient(${al(a,.34)},${al(a,.34)}) 0 108px/100% 90px no-repeat,${fl(.34)} 50% 44px/120px 64px repeat-x`,bk:`${fl(.3)} 50% 100%/96px 52px repeat-x`,rl:`linear-gradient(90deg,${b},${a} 50%,${b})`,rh:'3px'}}},
+ neon:{n:'Grid',f:(a,b)=>{const g=(o)=>svg(800,130,`<g stroke="${b}" stroke-opacity="${o}" stroke-width="1.6">${Array.from({length:25},(_,i)=>{const t=(i-12);return `<path d="M${400+t*22} 40L${400+t*92} 130"/>`}).join('')}${[40,46,55,68,86,110].map(y=>`<path d="M0 ${y}H800"/>`).join('')}</g><path d="M0 40H800" stroke="${a}" stroke-opacity="${Math.min(1,o*1.7)}" stroke-width="2.4"/>`,1);
+  return {hd:`${g(.55)} 50% 30px/max(800px,100%) 130px no-repeat`,bk:`${g(.42)} 50% 100%/max(640px,100%) 104px no-repeat`,rl:`linear-gradient(90deg,${a},${b})`}}},
+ steel:{n:'Cage',f:(a,b)=>{const m=(o)=>svg(24,24,`<path d="M0 0L24 24M24 0L0 24" stroke="${a}" stroke-opacity="${o}" stroke-width="2.2"/><path d="M9.5 9.5l5 5" stroke="#000" stroke-opacity=".7" stroke-width="4"/><path d="M9 9l6 6" stroke="${a}" stroke-opacity="${o*1.3}" stroke-width="2.2"/>`);
+  return {hd:`${m(.3)} 50% 0/24px 24px`,bk:`${m(.26)} 50% 50%/24px 24px`,rl:`linear-gradient(180deg,#fff,${a} 40%,#4a5058)`,rh:'4px'}}},
+ varsity:{n:'Pinstripes',f:(a,b)=>({hd:`linear-gradient(180deg,transparent 14px,${al(b,.55)} 14px 22px,transparent 22px 28px,${al(a,.5)} 28px 32px,transparent 32px),repeating-linear-gradient(90deg,${al(a,.16)} 0 1.5px,transparent 1.5px 16px)`,
+  bk:`linear-gradient(180deg,transparent 12%,${al(b,.32)} 12% 19%,transparent 19% 24%,${al(a,.28)} 24% 27%,transparent 27% 73%,${al(a,.28)} 73% 76%,transparent 76% 81%,${al(b,.32)} 81% 88%,transparent 88%),repeating-linear-gradient(90deg,${al(a,.1)} 0 1.5px,transparent 1.5px 16px)`,
+  rl:`linear-gradient(180deg,${a} 0 1.5px,transparent 1.5px 3px,${b} 3px)`,rh:'5px'})},
+ hollywood:{n:'Marquee',f:(a,b)=>{const u=(o,s)=>svg(36,18,`<circle cx="9" cy="9" r="4.4" fill="${b}" fill-opacity="${o}"/><circle cx="27" cy="9" r="4.4" fill="${a}" fill-opacity="${o}"/><circle cx="8" cy="8" r="1.6" fill="#fff" fill-opacity="${o}"/><circle cx="26" cy="8" r="1.6" fill="#fff" fill-opacity="${o}"/>`);
+  return {hd:`${u(.95)} 50% 7px/36px 18px repeat-x,repeating-conic-gradient(from 0deg at 50% 74px,${al(a,.2)} 0 7deg,transparent 7deg 15deg)`,bk:`${u(.6)} 50% 5px/36px 18px repeat-x,${u(.6)} 50% calc(100% - 3px)/36px 18px repeat-x`,rl:`linear-gradient(90deg,${a},${b},${a})`}}},
+ arcade:{n:'Pixels',f:(a,b)=>{const inv=['..#...#..','...###...','..#####..','.##.#.##.','#########','#.#####.#','#.#...#.#','...#.#...'],h=['.##.##.','#######','#######','.#####.','..###..','...#...'];
+  const t=(o)=>svg(120,80,px(inv,a,o,4,8,8)+px(h,b,o,4,78,36)+[[64,12],[54,60],[108,14],[20,62],[100,68]].map(([x,y],i)=>`<rect x="${x}" y="${y}" width="4" height="4" fill="${i%2?a:b}" fill-opacity="${o}"/>`).join(''));
+  return {hd:`${t(.3)} 50% 0/120px 80px`,bk:`${t(.24)} 50% 50%/120px 80px`,rl:`repeating-linear-gradient(90deg,${a} 0 8px,transparent 8px 12px,${b} 12px 20px,transparent 20px 24px)`,rh:'4px'}}},
+ strong:{n:'Waves',f:(a,b)=>{const w=(o)=>svg(48,24,[[0,24],[48,24],[24,12],[0,0],[48,0]].map(([x,y])=>[22,16,10,4].map(r=>`<circle cx="${x}" cy="${y+12}" r="${r}" fill="${r===22?'#0a0a0c':'none'}" stroke="${a}" stroke-opacity="${o}" stroke-width="1.6"/>`).join('')).slice(0,5).reverse().join(''));
+  return {hd:`radial-gradient(circle at 50% 66px,${al(b,.85)} 0 58px,transparent 59px),${w(.2)} 50% 0/48px 24px`,bk:`radial-gradient(circle at 50% 50%,${al(b,.55)} 0 38px,transparent 39px),${w(.2)} 50% 0/48px 24px`,rl:`linear-gradient(${b},${b})`,rh:'3px'}}},
+ midnight:{n:'Cathedral',f:(a,b)=>{const c=(o)=>svg(72,120,`<g fill="none" stroke="${a}" stroke-opacity="${o}" stroke-width="2"><path d="M4 120V52Q6 20 36 4Q66 20 68 52V120"/><path d="M12 120V56Q14 42 23 34Q34 42 35 56V120M37 120V56Q38 42 49 34Q58 42 60 56V120"/></g><circle cx="36" cy="25" r="8" fill="${b}" fill-opacity="${o*.9}"/>`);
+  return {hd:`${c(.42)} 50% 6px/72px 120px`,bk:`${c(.3)} 50% 0/72px 120px`}}},
+ outlaw:{n:'Wanted',f:(a,b)=>{const w=(o)=>svg(160,48,`<path d="M0 1H160M0 25H160M60 1V25M130 25V48" stroke="${a}" stroke-opacity="${o}" stroke-width="2"/><path d="M8 13q20 -7 44 0M72 12q30 6 80 0M10 37q50 7 108 -1M138 36h16" fill="none" stroke="${a}" stroke-opacity="${o*.55}"/>`);
+  const s=(o)=>svg(150,60,star(20,30,11,b,o)+star(130,30,11,b,o));
+  return {hd:`${w(.3)} 50% 0/160px 48px`,bk:`${s(.6)} 50% 50%/150px 60px,${w(.24)} 50% 0/160px 48px`,rl:`repeating-linear-gradient(90deg,${a} 0 12px,${b} 12px 16px)`,rh:'3px'}}},
+ comic:{n:'Ben-Day',f:(a,b)=>{const d=(o)=>svg(14,14,`<circle cx="3.5" cy="3.5" r="2.7" fill="${b}" fill-opacity="${o}"/><circle cx="10.5" cy="10.5" r="2.7" fill="${b}" fill-opacity="${o}"/>`);
+  return {hd:`repeating-conic-gradient(from 3deg at 50% 66px,${al(a,.28)} 0 8deg,transparent 8deg 20deg),${d(.5)} 0 0/14px 14px`,bk:`${d(.42)} 50% 50%/14px 14px`,rl:'linear-gradient(#000,#000)',rh:'5px'}}},
+ blacktie:{n:'Art deco',f:(a,b)=>{const t=(o)=>svg(64,64,[[0,64],[64,64],[32,32],[0,0],[64,0]].map(([x,y])=>`<g fill="none" stroke="${a}" stroke-opacity="${o}" stroke-width="1.5"><path d="M${x-32} ${y}A32 32 0 0 1 ${x+32} ${y}M${x-10} ${y}A10 10 0 0 1 ${x+10} ${y}"/>${[30,60,90,120,150].map(g=>{const r=g*Math.PI/180;return `<path d="M${(x+10*Math.cos(r)).toFixed(1)} ${(y-10*Math.sin(r)).toFixed(1)}L${(x+32*Math.cos(r)).toFixed(1)} ${(y-32*Math.sin(r)).toFixed(1)}"/>`}).join('')}</g>`).join(''));
+  return {hd:`${t(.36)} 50% 0/64px 64px`,bk:`${t(.26)} 50% 50%/64px 64px`,rl:`linear-gradient(180deg,${a} 0 1px,transparent 1px 2.5px,${a} 2.5px)`,rh:'5px'}}}};
+/* pal: [page, page 2, accent a (names, logo), accent b (VS, kickers)] as matchcard.js mcPal reads them; ink and edge (optional): the logo's own fill and outline;
+   f: the title font; k: how much bigger (or smaller) than the standard lettering it sets, since the fonts run wide or narrow; tt:'none' prints the name as typed */
 const BRANDS={
  prime:{n:'Prime Time',pal:['#0a0f2e','#182660','#f5c542','#4f8cff'],f:"'Anton'",k:1.12,ls:'.02em'},
  inferno:{n:'Inferno',pal:['#170504','#3d0d06','#ff7a1a','#ffd23a'],f:"'Alfa Slab One'",k:.8,ls:'0'},
  neon:{n:'Neon',pal:['#0c0620','#2a1056','#38e1ff','#ff4fd8'],f:"'Russo One'",k:.84,ls:'.01em'},
  steel:{n:'Steel',pal:['#0e1013','#2a2f37','#d7dde6','#e2332b'],f:"'Black Ops One'",k:.8,ls:'.01em'},
  varsity:{n:'Varsity',pal:['#05140c','#0f3a24','#f1e6c4','#3fd27a'],f:"'Graduate'",k:.8,ls:'.02em'},
- hollywood:{n:'Hollywood',pal:['#0d070d','#320c2a','#ff4fa3','#ffd36b'],f:"'Bungee'",k:.72,ls:'0'}};
-const BR_IDS=Object.keys(BRANDS);
-function brOk(id){return typeof id==='string'&&!!BRANDS[id]}
+ hollywood:{n:'Hollywood',pal:['#0d070d','#320c2a','#ff4fa3','#ffd36b'],f:"'Bungee'",k:.72,ls:'0'},
+ arcade:{n:'Arcade',pal:['#050a08','#0c2a1e','#5dff8f','#ff5c5c'],f:"'Press Start 2P'",k:.52,ls:'-.04em'},
+ strong:{n:'Strong Style',pal:['#0a0a0c','#1c1c20','#f4f1ea','#d7263d'],f:"'Dela Gothic One'",k:.7,ls:'0',ink:'linear-gradient(#fff,#f4f1ea)',edge:'#0a0a0c'},
+ midnight:{n:'Midnight',pal:['#0a0712','#221238','#c9b2ff','#e0304e'],f:"'Pirata One'",k:1.15,ls:'.01em',tt:'none'},
+ outlaw:{n:'Outlaw',pal:['#160d06','#3d2412','#efcf97','#d9622b'],f:"'Rye'",k:.76,ls:'0'},
+ comic:{n:'Comic Book',pal:['#061a4a','#0f3a9c','#ffe03a','#ff3d5a'],f:"'Bangers'",k:1.12,ls:'.03em',ink:'linear-gradient(#fff27a,#ffd400)',edge:'#d8152f'},
+ blacktie:{n:'Black Tie',pal:['#070707','#1b1712','#e5c579','#f3ead6'],f:"'Limelight'",k:.86,ls:'.01em'}};
+const BR_IDS=Object.keys(BRANDS),AR_IDS=Object.keys(ART);
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+/* an id's three parts: [colours, lettering, backdrop] */
+function parts(id){if(typeof id!=='string')return null;const p=id.split('.');if(p.length===1&&own(BRANDS,id))return [id,id,id];
+ return p.length===3&&own(BRANDS,p[0])&&own(BRANDS,p[1])&&own(ART,p[2])?p:null}
+const join=p=>p[0]===p[1]&&p[1]===p[2]?p[0]:p.join('.');
+function brOk(id){return !!parts(id)}
 /* a show's pick, by the same keys as showNames() (p = you) */
 function brandOf(k){if(typeof S==='undefined'||!S||!k)return null;const m=S.online?S.online.brand:S.brand;const id=m&&m[k];return brOk(id)?id:null}
-/* what the match card paints a show with: its colours and its lettering */
+/* what the match card paints a show with: its colours, its lettering and its backdrop */
 function brTheme(k){return brThemeId(brandOf(k))}
 /* the same, by the look's id (a reveal that renamed its shows keeps each one's look by id: leaguesync.js lgTwPair) */
-function brThemeId(id){if(!brOk(id))return null;const b=BRANDS[id];return {id,pal:b.pal,f:b.f,k:b.k,ls:b.ls}}
-/* a show's name in its own lettering (the TV's lobby, standings and reveal titles, the league card) */
-function brName(k,txt){const t=esc(txt==null?'':txt);const id=brandOf(k);if(!id)return t;const b=BRANDS[id];return `<span class="brn" style="--br-f:${b.f};--br-a:${b.pal[2]};--br-ls:${b.ls}">${t}</span>`}
-/* ---- the picker: six swatches, each a small poster with the show's name in that look ---- */
-let BRSEL=null;
+function brThemeId(id){const p=parts(id);if(!p)return null;const c=BRANDS[p[0]],t=BRANDS[p[1]];return {id,pal:c.pal,ink:c.ink,edge:c.edge,f:t.f,k:t.k,ls:t.ls,tt:t.tt,art:ART[p[2]].f(c.pal[2],c.pal[3])}}
+/* a show's name in its own lettering (standings and reveal titles, the league card, the title screen) */
+function brNameId(id,txt){const t=esc(txt==null?'':txt),b=brThemeId(id);if(!b)return t;return `<span class="brn" style="--br-f:${b.f};--br-a:${b.pal[2]};--br-ls:${b.ls}${b.tt?`;--br-tt:${b.tt}`:''}">${t}</span>`}
+function brName(k,txt){return brNameId(brandOf(k),txt)}
+
+/* ---- the picker: a live poster on top, the looks as small posters, and Mix your own (colours, lettering, backdrop) ---- */
+let BRSEL=null,OPEN=false;
 function brDefault(){const s=LS.get('tksim_brand');return brOk(s)?s:BR_IDS[0]}
-/* classic: solo's extra choice, the show's own look (Dynamite's) */
-/* o: name (the show), input (the name field to follow), sel (the current pick), classic (solo) */
-function brPick(o){o=o||{};BRSEL=brOk(o.sel)?o.sel:o.classic?null:brDefault();
- const nm=String(o.name||'').trim()||'Your show';const sw=id=>{const b=BRANDS[id];
-  return `<button type="button" class="brsw${BRSEL===id?' on':''}" data-br="${id}" aria-pressed="${BRSEL===id}" onclick="brSel('${id}',this)" style="--b0:${b.pal[0]};--b1:${b.pal[1]};--ba:${b.pal[2]};--bb:${b.pal[3]};--bf:${b.f};--bk:${b.k};--bls:${b.ls}"><span class="brsn" style="--bl:${nm.length}">${esc(nm)}</span><span class="brsl">${esc(b.n)}</span></button>`};
- return `<label>Your show's look</label><div class="brpick"${o.input?` data-in="${o.input}"`:''}>${o.classic?`<button type="button" class="brsw brcl${BRSEL===null?' on':''}" data-br="" aria-pressed="${BRSEL===null}" onclick="brSel('',this)"><span class="brsn" style="--bl:${nm.length}">${esc(nm)}</span><span class="brsl">Classic</span></button>`:''}${BR_IDS.map(sw).join('')}</div>`}
-function brSel(id,el){BRSEL=id||null;const p=el&&el.closest('.brpick');if(!p)return;p.querySelectorAll('.brsw').forEach(e=>{const on=(e.dataset.br||null)===BRSEL;e.classList.toggle('on',on);e.setAttribute('aria-pressed',on)})}
-/* the swatches spell out the show's name as it's typed */
-document.addEventListener('input',e=>{const t=e.target;if(!t||!t.id)return;const p=document.querySelector(`.brpick[data-in="${t.id}"]`);if(!p)return;
- const v=String(e.target.value||'').trim()||'Your show';p.querySelectorAll('.brsn').forEach(x=>{x.textContent=v;x.style.setProperty('--bl',v.length)})});
+/* o: name (the show), input (the name field to follow), sel (the current pick), classic (solo's extra choice: the show's own look) */
+function brPick(o){o=o||{};BRSEL=brOk(o.sel)?o.sel:o.classic?null:brDefault();const p=parts(BRSEL);OPEN=!!p&&join(p).includes('.');
+ return `<label>Your show's look</label><div class="brpick"${o.input?` data-in="${o.input}"`:''}${o.classic?' data-cl="1"':''}${o.dflt?` data-nm="${esc(o.dflt)}"`:''}>${inner(String(o.name||'').trim()||'Your show',!!o.classic)}</div>`}
+const bk=(id,b)=>{const t=brThemeId(id),a=t.art.bk;return `background:${a?a+',':''}${b?t.pal[0]:t.pal[1]}`};
+function inner(nm,cl){const on=BRSEL,q=parts(on)||['prime','prime','prime'],mix=!!on&&on.includes('.');
+ const sw=id=>{const b=BRANDS[id],t=brThemeId(id);return `<button type="button" class="brsw${on===id?' on':''}" aria-pressed="${on===id}" onclick="brSel('${id}',this)" style="--b1:${b.pal[1]};--ba:${b.pal[2]};--bb:${b.pal[3]};--bf:${b.f};--bk:${b.k};--bls:${b.ls};--btt:${b.tt||'uppercase'};--bart:${t.art.bk||'none'}"><span class="brsn" style="--bl:${nm.length}">${esc(nm)}</span><span class="brsl">${esc(b.n)}</span></button>`};
+ const opt=(i,v,st,txt,lab)=>`<button type="button" class="bropt${q[i]===v&&on?' on':''}" aria-pressed="${q[i]===v&&!!on}" aria-label="${esc(lab)}" title="${esc(lab)}" onclick="brPart(${i},'${v}',this)" style="${st}">${txt}</button>`;
+ return `<div class="brpvw">${typeof mcSample==='function'?mcSample(on,nm):''}</div>
+ <div class="brgrid">${cl?`<button type="button" class="brsw brcl${on===null?' on':''}" aria-pressed="${on===null}" onclick="brSel('',this)"><span class="brsn" style="--bl:${nm.length}">${esc(nm)}</span><span class="brsl">Classic</span></button>`:''}${BR_IDS.map(sw).join('')}</div>
+ <details class="brmix"${OPEN?' open':''} ontoggle="brOpen(this.open)"><summary>Mix your own${mix?' <b>✓</b>':''}</summary>
+ <span class="brml">Colors</span><div class="bropts c">${BR_IDS.map(id=>{const c=BRANDS[id].pal;return opt(0,id,`background:linear-gradient(90deg,${c[1]} 0 40%,${c[2]} 40% 72%,${c[3]} 72%)`,'',BRANDS[id].n+' colors')}).join('')}</div>
+ <span class="brml">Lettering</span><div class="bropts t">${BR_IDS.map(id=>{const b=BRANDS[id];return opt(1,id,`font-family:${b.f},sans-serif;--ok:${b.k}`,'Aa',b.n+' lettering')}).join('')}</div>
+ <span class="brml">Backdrop</span><div class="bropts b">${AR_IDS.map(id=>{const c=BRANDS[q[0]].pal,a=ART[id].f(c[2],c[3]).bk||`radial-gradient(circle,${al(c[3],.6)} 1px,transparent 1.6px) 0 0/6px 6px`;return opt(2,id,`background:${a},${c[0]}`,`<i>${esc(ART[id].n)}</i>`,ART[id].n+' backdrop')}).join('')}</div></details>`}
+function redraw(p){if(!p)return;const f=p.dataset.in&&document.getElementById(p.dataset.in);p.innerHTML=inner(String(f&&f.value||'').trim()||p.dataset.nm||'Your show',!!p.dataset.cl)}
+function brSel(id,el){BRSEL=id||null;OPEN=false;redraw(el&&el.closest('.brpick'))}
+/* one part of a mix; from Classic it starts from the first look */
+function brPart(i,v,el){const p=(parts(BRSEL)||parts(BR_IDS[0])).slice();p[i]=v;BRSEL=join(p);OPEN=true;redraw(el&&el.closest('.brpick'))}
+/* the posters spell out the show's name as it's typed */
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.id)return;const p=document.querySelector(`.brpick[data-in="${t.id}"]`);if(p)redraw(p)});
 /* the league's picks (seat → id) into this device's view; a seat that hasn't picked keeps its show's own look */
 function brApply(brands){if(!brands||typeof S==='undefined'||!S||!S.online)return;S.online.brand=S.online.brand||{};for(const k in brands)if(brOk(brands[k])&&BK.test(k))S.online.brand[localKey(k)]=brands[k]}
-Object.assign(window,{BRANDS,brandOf,brTheme,brThemeId,brName,brPick,brSel,brApply,brOk,brDefault});
+Object.assign(window,{BRANDS,brandOf,brTheme,brThemeId,brName,brNameId,brPick,brSel,brPart,brOpen:v=>{OPEN=v},brApply,brOk,brDefault});
 Object.defineProperty(window,'BRSEL',{get:()=>BRSEL,set:v=>{BRSEL=v}});
 })();

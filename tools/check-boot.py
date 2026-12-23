@@ -77,6 +77,7 @@ async def boot_checks():
                 q.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
                 await q.goto(f'http://127.0.0.1:{port}/index.html'); await q.wait_for_timeout(1500)
                 if errs: problems.append(f'{label}: page errors while booting: ' + ' | '.join(errs)); errs.clear()
+                if not await q.evaluate("titleUp()&&!!document.querySelector('#ttl .ttgo')"): problems.append(f'{label}: the title screen did not open')
                 # TKSim x SBS opens on its cast screen first: look at it and one wrestler's editor, then start the draft
                 sbs = ["sbsEdit(Object.keys(S.w)[0])", "closeModal();sbsStart()"] if label == 'SBS' else []
                 for js in [pre + steps[0]] + sbs + steps[1:]:

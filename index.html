@@ -41,7 +41,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v976';
+const APP_VERSION='v977';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -658,6 +658,7 @@ function matchMoments(card,brand){(card||[]).forEach(sl=>{if(sl&&sl.k==='match'&
    Convert every wrapper of a function at once — mixing hand wrappers and hookStep on one function is fine order-wise
    (both nest in load order), but keep it to one style per function so the list stays complete. */
 const HOOKS={};
+let titleUp=()=>false;/* title.js: is the title screen up */
 function hookStep(name,label,h){const prev=window[name];if(typeof prev!=='function')return false;
  const f=function(...a){
   if(h.around)return h.around.call(this,prev,...a);
@@ -1323,7 +1324,7 @@ function settlePromises(out){duePromises().forEach(pr=>{const A=S.w[pr.a],B=S.w[
   else{[A,B].forEach(w=>{morW(w,-(pr.kind==='contract'?12:6),`Broken promise: ${A.name} vs ${B.name}`);w.pop=clamp(w.pop-(pr.kind==='contract'?3:1.5),1,100)});ripple(A,'p');
    const n=`💔 Broken promise: fans were ${what} ${A.name} vs ${B.name}${pr.title&&S.titles[pr.title]?` for the ${S.titles[pr.title].n} title`:''} and didn't get it (backstage morale and popularity take the hit, not the ratings).`;out.notes.push(n);news(n)}});
  S.promises=(S.promises||[]).filter(x=>x.week>S.week)}
-function showNames(){return (S.online&&S.online.show)||{p:'Dynamite',ai:'Collision'}}
+function showNames(){return (S.online&&S.online.show)||S.show||{p:'Dynamite',ai:'Collision'}}
 function curShow(){if(PPVS[S.week])return {name:PPVS[S.week],ppv:true,mine:PPVS[S.week],theirs:PPVS[S.week]};const n=showNames();return {name:n.p,ppv:false,mine:n.p,theirs:n.ai,special:SPECIALS[S.week]||null}}
 /* TV: 3 matches + 2 promos, plus an optional bonus promo (the '?' slot). PPV: 7 matches + 3 optional promos (v767). v318: the optional bonus match is gone. */
 const CARD_TV=['promo','match','promo','match','promo?','match'],CARD_PPV=['match','promo?','match','match','promo?','match','match','promo?','match'];
@@ -1450,7 +1451,7 @@ function titleMigrate(st){if(!st||!st.titles)return;const bs=ON()?localSeats():[
 function titleLock(st,bs){if(st.tlock)return;const ts=st.titles;
  if(bs.length===2&&TITLE_SPLIT.flat().every(id=>ts[id])){const sc=f=>TITLE_SPLIT.reduce((n,l,i)=>n+l.filter(id=>ts[id].br===f[i]).length,0);const r=bs.slice().reverse();const f=sc(bs)>=sc(r)?bs:r;
   TITLE_SPLIT.forEach((l,i)=>l.forEach(id=>ts[id].br=f[i]))}
- const nm=b=>((st.online&&st.online.show&&st.online.show[b])||{p:'Dynamite',ai:'Collision'}[b]||'its own show');
+ const nm=b=>((st.online&&st.online.show&&st.online.show[b])||(st.show&&st.show[b])||{p:'Dynamite',ai:'Collision'}[b]||'its own show');
  Object.values(ts).forEach(t=>{if(!t.holders.length||!t.br)return;
   if(t.holders.some(h=>{const o=st.w[h]&&st.w[h].own;return o&&o!==t.br})){t.holders=[];if(!st.news)st.news=[];st.news.push({w:st.week,t:`🏆 Titles now stay on their own show. The ${t.n} title is back on ${nm(t.br)} and has been vacated.`})}});
  st.tlock=1}
@@ -2433,7 +2434,7 @@ fan:{t:'Caught on camera',i:'📱',text:'A fan video of {A} shoving a heckler ou
  {t:'Suspend {A} for 2 weeks',d:'Good PR, unhappy wrestler.',fx:c=>{susp(c.A,2);mor(c.A,-20);fansx(3000);return `The suspension plays well publicly. ${c.A.name} is furious.`}},
  {t:'Stand by them and release the full footage',d:'Gamble: could win fans over — or blow up in your face.',fx:c=>{if(Math.random()<.5){popx(c.A,2);mor(c.A,10);fansx(8000);return `The full video changes everything — fans rally behind ${c.A.name}.`}fansx(-15000);S.money.p-=150;popx(c.A,-2);return `The footage doesn't help. A sponsor pulls out (−$150K) and fans are angry.`}}]},
 post:{t:'Social media firestorm',i:'💬',text:'{A} posted a tasteless joke late last night. It was deleted within minutes, but the screenshots are everywhere.',ch:[
- {t:'Have {A} apologize on Dynamite',d:'Only as good as their mic work: a great apology wins fans over, a forced one costs fans.',fx:c=>{if(Math.random()<.25+c.A.mic/140){popx(c.A,2);fansx(3000);return `${c.A.name}'s apology is sincere and well received.`}popx(c.A,-2);mor(c.A,-5);fansx(-6000);return `The apology comes off forced and makes things worse (−6K fans).`}},
+ {t:'Have {A} apologize on {SHOW}',d:'Only as good as their mic work: a great apology wins fans over, a forced one costs fans.',fx:c=>{if(Math.random()<.25+c.A.mic/140){popx(c.A,2);fansx(3000);return `${c.A.name}'s apology is sincere and well received.`}popx(c.A,-2);mor(c.A,-5);fansx(-6000);return `The apology comes off forced and makes things worse (−6K fans).`}},
  {t:'Suspend {A} for a week',d:'Clean. {A} hates it; the rest of the locker room sees the standard.',fx:c=>{susp(c.A,1);mor(c.A,-15);ownList('p').forEach(w=>{if(w!==c.A)mor(w,2)});return `${c.A.name} sits out a week. The story dies down, and the locker room notices you meant it.`}},
  {t:'Say nothing',d:'Might blow over, and {A} appreciates you not hanging them out to dry. Might not.',fx:c=>{if(Math.random()<.5){mor(c.A,5);return `The internet moves on by lunchtime. ${c.A.name} appreciates you not hanging them out to dry.`}fansx(-20000);popx(c.A,-2.5);return `It snowballs. Fans demand a response and you lose 20K fans.`}}]},
 raise:{t:'Contract demands',i:'💰',star:true,text:'{A} wants a raise — and has been "liking" posts about the rival brand.',ch:[
@@ -2450,7 +2451,7 @@ talent:{t:'Hidden talent',i:'✨',good:true,text:'A backstage video just surface
  {t:'Let them keep it a secret',d:'{A} will appreciate the privacy.',fx:c=>{mor(c.A,6);return `The clip quietly disappears. ${c.A.name} is grateful you had their back.`}}]},
 karaoke:{t:'Karaoke night',i:'🎤',good:true,need:2,text:'{A} and {B} closed out a hotel bar karaoke night with a power ballad duet. Someone filmed it. It has 4 million views.',ch:[
  {t:'Put them together as a tag team',d:'New team with instant chemistry.',fx:c=>{const nm=pick(['The Power Ballads','Duet or Die','High Notes','The Encore','Mic Drop'])+'';S.teams.push({id:'t'+nextId(),n:nm,type:'team',m:[c.A.id,c.B.id]});S.chem[key(c.A.id,c.B.id)]=clamp((S.chem[key(c.A.id,c.B.id)]||0)+3,-5,6);popx(c.A,2);popx(c.B,2);return `${c.A.name} & ${c.B.name} are now "${nm}". Fans are thrilled.`}},
- {t:'Recreate it on Dynamite',d:'Popularity for both — if they can hit the high note again.',fx:c=>{if(Math.random()<.6){popx(c.A,2);popx(c.B,2);return `They nail it live. The crowd sings along (+2 popularity each).`}popx(c.A,-2);popx(c.B,-2);return `The key change does not go well. It's somehow even more viral now, but not in a good way.`}},
+ {t:'Recreate it on {SHOW}',d:'Popularity for both — if they can hit the high note again.',fx:c=>{if(Math.random()<.6){popx(c.A,2);popx(c.B,2);return `They nail it live. The crowd sings along (+2 popularity each).`}popx(c.A,-2);popx(c.B,-2);return `The key change does not go well. It's somehow even more viral now, but not in a good way.`}},
  {t:'Tell them to focus on wrestling',d:'They\'ll grumble, and put the hours into the ring instead.',fx:c=>{mor(c.A,-4);mor(c.B,-4);addR(c.A,1);addR(c.B,1);return `The duet is over. The internet is disappointed, and both of them are sharper in the ring for it.`}}]},
 gear:{t:'Gear mix-up',i:'👕',text:'{A}\'s expensive new custom gear arrived — covered in rhinestones spelling "{WRONG}".',ch:[
  {t:'Wear it anyway',d:'Fans might find it hilarious. {A} might not.',fx:c=>{popx(c.A,1.5);if(Math.random()<.4){mor(c.A,-6);return `The crowd chants "${c.wrong}!" all night. ${c.A.name} is not amused (+1½ popularity).`}return `The crowd chants "${c.wrong}!" and ${c.A.name} plays along. Great moment (+1½ popularity).`}},
@@ -2523,7 +2524,7 @@ const TALENTS=['singing flawless opera in the hallway','juggling five steel chai
 function crisisCtx(){const c=S.crisis;const A=S.w[c.a],B=c.b?S.w[c.b]:null;const x={A,B,title:(titlesOf(A.id)[0]||{}).n||'championship',cost:Math.round(sal(A)*4),wrong:misspell(A.name),tal:TALENTS[(c.tal||0)%TALENTS.length],post:SUBPOSTS[(c.tal||0)%SUBPOSTS.length],con:A.con};{const V=CRISES[c.k]&&CRISES[c.k].vars;if(V)x.vr=V[(c.tal||0)%V.length]}
  const np=nextPPVAfter(S.week-1);if(np&&np.w>S.week){x.tsl=shotBelts(A).map(t=>({id:t.id,champ:t.holders[0],title:t.n,w:np.w,ppv:np.n}));x.ts=x.tsl[0]}
  const top=ownList('p').filter(w=>w.id!==A.id&&!w.inj&&!inTeam(w.id,A.id)).sort((a,b)=>b.pop-a.pop)[0];if(top&&!PPVS[S.week])x.vm=top;return x}
-function crisisFill(t,x){return t.replace('{POST}',x.post||'').replace('{VAR}',x.vr||'').replace('{CON}',x.con!=null?x.con:'a few').replace('{TITLE}',x.title).replace('{TAL}',x.tal).replace('{WRONG}',x.wrong).replace(/\{A\}/g,x.A.name).replace(/\{B\}/g,x.B?x.B.name:'').replace('{COST}',money(x.cost)).replace('{TS}',x.ts?(x.tsl.length>1?`Pick the title next. The match goes on your ${x.ts.ppv} card. Break it and they'll be furious.`:`Adds ${x.A.name} vs ${S.w[x.ts.champ].name} (${x.ts.title} title) to your ${x.ts.ppv} card. Champion: ${rivalLine(x.ts.champ,x.A.id)}. Break it and they'll be furious.`):'No eligible title shot right now — they\'ll accept a verbal promise, grudgingly.').replace('{VM}',x.vm?`Books ${x.A.name} vs ${x.vm.name} on this week's show. Deliver it for a bigger payoff.`:'Nothing big to book right now — just a morale boost.')}
+function crisisFill(t,x){return t.replace(/\{SHOW\}/g,()=>showNames().p).replace('{POST}',x.post||'').replace('{VAR}',x.vr||'').replace('{CON}',x.con!=null?x.con:'a few').replace('{TITLE}',x.title).replace('{TAL}',x.tal).replace('{WRONG}',x.wrong).replace(/\{A\}/g,x.A.name).replace(/\{B\}/g,x.B?x.B.name:'').replace('{COST}',money(x.cost)).replace('{TS}',x.ts?(x.tsl.length>1?`Pick the title next. The match goes on your ${x.ts.ppv} card. Break it and they'll be furious.`:`Adds ${x.A.name} vs ${S.w[x.ts.champ].name} (${x.ts.title} title) to your ${x.ts.ppv} card. Champion: ${rivalLine(x.ts.champ,x.A.id)}. Break it and they'll be furious.`):'No eligible title shot right now — they\'ll accept a verbal promise, grudgingly.').replace('{VM}',x.vm?`Books ${x.A.name} vs ${x.vm.name} on this week's show. Deliver it for a bigger payoff.`:'Nothing big to book right now — just a morale boost.')}
 function openCrisis(){const c=S.crisis;if(!c)return;if(!CRISES[c.k])c.k='talent';const A=S.w[c.a];if(!A||A.own!=='p'){S.crisis=null;save();return}const C=CRISES[c.k];const x=crisisCtx();
  openModal(`<div class="muted"><span class="live-tag" style="${C.good?'background:var(--good)':''}">${C.good?'OPPORTUNITY':'FRONT OFFICE'}</span>Week ${S.week}</div><div class="h mhd mt">${esc(C.t)}</div><div class="duo" style="align-items:center"><span style="font-size:38px;line-height:1">${C.i}</span>${face(x.A)}${x.B?face(x.B):''}</div><p class="scene">${esc(crisisFill(C.text,x))}</p>
  <div class="muted tiny" style="margin-bottom:8px">How do you handle it?</div>${C.ch.map((o,i)=>`<button class="choice" onclick="${o.d==='{TS}'&&x.tsl&&x.tsl.length>1?`crisisShot(${i})`:`crisisChoose(${i})`}"><span class="key"><span>${'ABC'[i]}</span></span><div>${esc(crisisFill(o.t,x))}</div><div class="muted tiny">${esc(crisisFill(o.d,x))}</div></button>`).join('')}`)}
@@ -2560,7 +2561,7 @@ function venueOf(){return VENUES[((S.season-1)*3+(S.week-1))%VENUES.length]}
 /* v239: all-compete leagues: the poster lists every show you're up against */
 function vsAll(){const l=localSeats().filter(k=>k!=='p').map(k=>esc(showNames()[k]||nameOf(k)));return ` · vs ${l.slice(0,-1).join(', ')} &amp; ${l[l.length-1]}`}
 function poster(sh,inner,o){o=o||{};const v=venueOf(sh);const cls=sh.ppv?'ppv':sh.name==='Collision'?'col':'dyn';
- const day=sh.ppv?'PPV':sh.name==='Collision'?'SAT 8/7c':sh.name==='Dynamite'?'WED 8/7c':'Tonight';
+ const day=sh.ppv?'PPV':sh.name==='Collision'?'SAT 8/7c':sh.name==='Dynamite'||!ON()?'WED 8/7c':'Tonight';
  const kick=o.kick||(sh.ppv?'Pay-per-view'+' · Week '+S.week+' of '+SEASON:sh.special?`Week ${S.week} of ${SEASON} · 📺 TV special: ${esc(sh.special)}`:`Week ${S.week} · Ratings war`);
  const sub=sh.ppv?'':`${esc(v[0])}${allIn()?vsAll():sh.theirs?` · vs ${esc(S.rival)}'s ${esc(sh.theirs)}`:ON()?' · Bye week — no head-to-head':''}`;
  const lf=`<div class="livefrom"><div class="lfr"><span class="lft">${sh.ppv?'Live on':'Live from'}</span><span class="lfc">${sh.ppv?'Pay-per-view':esc(v[1])}</span></div><div class="lfl"></div>${sub?`<div class="lfs">${sub}</div>`:''}</div>`;
@@ -2631,7 +2632,7 @@ function closeModal(){const m=$('#modal');/* a text box that goes away with its 
  ED=PE=CE=PK=CF=QP=null;
  setTimeout(afterIdle,60)}
 /* catch up on anything that arrived while a sheet was open */
-function afterIdle(){if(busy())return;
+function afterIdle(){if(busy()||titleUp())return;
  if(MP_DEFER){const was=MP_DEFER.wasMine;MP_DEFER=null;if(S){if(typeof mpRedraw==='function')mpRedraw(null);else render();if(!was&&myTurn()){toast(`🔔 Your turn, ${S.gm}!`);if(S.phase!=='draft'&&mpUnseen()){mpMarkSeen();if(simOn()&&typeof lgReveal==='function')lgReveal();else showResults();return}}}}
  if(CL_DEFER){CL_DEFER=false;cloudCheck()}
  mpCatchUp()}
@@ -2723,12 +2724,14 @@ function render(){const app=$('#app');
   aiT=setTimeout(tick,800)}}
 
 function setupView(){const n=shelfList().length?gamesList().length:0;const row=(i,t,d,f)=>`<button class="card otool" onclick="${f}"><span class="oti">${i}</span><span class="ott"><b>${t}</b><span>${d}</span></span><span class="otc">›</span></button>`;
- return `${pageHead('Ratings war','New game')}
-<div class="ngwrap"><div class="ngmain"><div class="card"><div class="ngr"><div><label>Your GM name</label><input id="gmName" maxlength="24" placeholder="Your name"></div>
-<div><label>Rival GM name</label><input id="rvName" maxlength="24" value="The Rival Office"></div></div>
+ return `${pageHead('Ratings war','New game','<button class="mini" onclick="titleShow()">‹ Main menu</button>')}
+<div class="ngwrap"><div class="ngmain"><div class="card"><div class="ngr"><div><label>Your GM name</label><input id="gmName" maxlength="24" placeholder="Your name" value="${esc(NG.gm)}" oninput="NG.gm=this.value"></div>
+<div><label>Rival GM name</label><input id="rvName" maxlength="24" value="${esc(NG.rv)}" oninput="NG.rv=this.value"></div></div>
+<div class="ngr"><div><label>Your show</label><input id="shName" maxlength="24" placeholder="${SHOWS[0]}" value="${esc(NG.sh)}" oninput="NG.sh=this.value"></div>
+<div><label>Rival show</label><input id="rsName" maxlength="24" placeholder="${SHOWS[1]}" value="${esc(NG.rs)}" oninput="NG.rs=this.value"></div></div>
 <div class="ngr"><div><label>Roster</label>${rosterDD()}</div>
 <div><label>Difficulty</label>${diffDD()}</div></div>
-${brPick({name:SHOWS[0],classic:true,sel:BRSEL})}
+${brPick({name:NG.sh||SHOWS[0],dflt:SHOWS[0],input:'shName',classic:true,sel:BRSEL})}
 <button class="btn mt" onclick="startGame()">Start new game</button></div></div>
 <div class="ngside">${n?row('⇄','Your games',`${n} saved game${n===1?'':'s'} · pick one up where you left off`,'openGames()'):''}<!--setup-rows-->
 <div class="card"><div class="h small">Saves &amp; backups</div><div class="muted tiny" style="margin:2px 0 8px">Works offline, and progress saves automatically. Bring a game over from another device or a backup file.</div>
@@ -2736,10 +2739,18 @@ ${brPick({name:SHOWS[0],classic:true,sel:BRSEL})}
 <button class="btn sec" onclick="cloudLinkForm()">☁️ Load my cloud save</button></div>
 ${mpSetupCard()}</div></div>`}
 let SDIFF='normal';
+/* the new-game form as it's typed: it outlives a redraw, a look at the main menu and a training camp or challenge started from it */
+const NG={gm:'',rv:'The Rival Office',sh:'',rs:''};
+/* a solo game's show names (S.show; none: Dynamite and Collision) and its look (S.brand). Two shows never share a name */
+function showPair(p,ai){p=cleanShow(p,0);ai=cleanShow(ai,1);if(ai.toLowerCase()===p.toLowerCase())ai=p.toLowerCase()===SHOWS[1].toLowerCase()?SHOWS[0]:SHOWS[1];return p===SHOWS[0]&&ai===SHOWS[1]?null:{p,ai}}
+function soloShows(){const n=showPair(NG.sh,NG.rs);if(n)S.show=n;if(BRSEL&&document.querySelector('.brpick[data-in="shName"]'))S.brand={p:BRSEL};NG.sh=NG.rs='';BRSEL=null;save()}
+function soloShowForm(){if(ON()||!S)return;openModal(`<div class="h mhd">Your show</div><div class="ngr"><div><label>Your show</label><input id="ssP" maxlength="24" placeholder="${SHOWS[0]}" value="${esc(showNames().p)}"></div><div><label>${esc(S.rival)}'s show</label><input id="ssA" maxlength="24" placeholder="${SHOWS[1]}" value="${esc(showNames().ai)}"></div></div>
+ ${brPick({input:'ssP',name:showNames().p,dflt:SHOWS[0],classic:true,sel:brandOf('p')})}<button class="btn mt" onclick="soloShowSave()">Save</button><button class="btn ghost" onclick="closeModal()">Cancel</button>`)}
+function soloShowSave(){const n=showPair($('#ssP').value,$('#ssA').value);if(n)S.show=n;else delete S.show;if(BRSEL)S.brand=Object.assign({},S.brand,{p:BRSEL});else if(S.brand)delete S.brand.p;BRSEL=null;save();closeModal();render();toast(`You now book ${showNames().p}.`)}
 const DIFFS={easy:['Easy'],normal:['Normal'],hard:['Hard']};
-function diffDD(){const keepIn=()=>{const g=$('#gmName'),r=$('#rvName');const gv=g&&g.value,rv=r&&r.value;render();const g2=$('#gmName'),r2=$('#rvName');if(g2&&gv!=null)g2.value=gv;if(r2&&rv!=null)r2.value=rv};
+function diffDD(){const keepIn=()=>render();
  return dd('diff',{title:DIFFS[SDIFF][0],sub:diffWords(SDIFF),rerender:keepIn,opts:Object.entries(DIFFS).map(([k,[n]])=>({t:n,sub:diffWords(k),on:k===SDIFF,pick:()=>{SDIFF=k;keepIn()}}))})}
-function startGame(){const g=($('#gmName').value||'').trim()||'You';const r=($('#rvName').value||'').trim()||'The Rival Office';newGame(g,r,SDIFF,null,{as:SROS==='as',sbs:SROS==='sbs'});if(BRSEL)S.brand={p:BRSEL};tab='home';render();loadRepoPhotos()}
+function startGame(){const g=($('#gmName').value||'').trim()||'You';const r=($('#rvName').value||'').trim()||'The Rival Office';newGame(g,r,SDIFF,null,{as:SROS==='as',sbs:SROS==='sbs'});soloShows();tab='home';render();loadRepoPhotos()}
 let CF=null;
 function openCreate(id){if(mpLocked())return;DDO=null;const w=id&&S.w[id];
  CF=w?{id,name:w.name,g:sexOf(w),al:w.al,st:w.st,fgc:(w.fgc&&w.fgc!=='cas'?w.fgc:'')||trLean(w),tier:w.tier||'bluechip',tr:(w.tr||[]).slice(),auto:false,look:w.look?lookNow(w):null}
@@ -3534,7 +3545,8 @@ function aiScout(notes){if(ON())return;const q=aiq();const aiN=ownList('ai').len
 /* v95: everything about the app itself (not the promotion you're running) lives in its own menu, off the header's ⚙️ */
 function menuView(){
  return `${pageHead('Game menu','Settings','',{sub:'Your games, photos, saves, online play and the rulebook.'})}
- <button class="btn" onclick="openGames()">⇄ Switch games</button>
+ <div class="row"><button class="btn" onclick="openGames()">⇄ Switch games</button><button class="btn sec" onclick="titleShow()">Main menu</button></div>
+ ${ON()?'':`<button class="card otool mt" onclick="soloShowForm()"><span class="oti">📺</span><span class="ott"><b>Show names &amp; look</b><span>${brName('p',showNames().p)} vs ${esc(showNames().ai)}</span></span><span class="otc">›</span></button>`}
  <button class="card otool mt" onclick="openStudio()"><span class="oti">📷</span><span class="ott"><b>Photo Studio</b><span>${Object.values(S.w).filter(hasPic).length} of ${Object.keys(S.w).length} wrestlers have photos · import, checklist, photo packs</span></span><span class="otc">›</span></button>
  ${savesCard()}${typeof sfxCard==='function'?sfxCard():''}${mpOfficeCard()}
  ${typeof tutMenuCard==='function'?tutMenuCard():''}
@@ -3844,13 +3856,13 @@ function touchSolo(){const m=soloMeta();m.at=Date.now();LS.set('tksim_meta',JSON
 const SHELF='tksim_shelf';
 /* v568: shelved games saved before v568 don't say whether they're All Stars: look once, quietly, and redraw the menu */
 let SHAS=false;
-function shelfAsFill(){if(SHAS)return;const l=shelfList();if(!l.some(x=>x.as===undefined))return;SHAS=true;
- (async()=>{let ch=false;for(const x of l){if(x.as!==undefined)continue;try{const d=JSON.parse(await shelfGet(x.id)||'null');x.as=d&&d.as?1:0;ch=true}catch(e){x.as=0}}
-  if(ch){const cur=shelfList();cur.forEach(y=>{const f=l.find(z=>z.id===y.id);if(f&&y.as===undefined)y.as=f.as});shelfSet(cur);try{if(document.querySelector('.tcshow'))openGames()}catch(e){}}})()}
+function shelfAsFill(){if(SHAS)return;const l=shelfList();if(!l.some(x=>x.as===undefined||x.sh===undefined))return;SHAS=true;
+ (async()=>{let ch=false;for(const x of l){if(x.as!==undefined&&x.sh!==undefined)continue;try{const d=JSON.parse(await shelfGet(x.id)||'null');x.as=d&&d.as?1:0;x.sh=(d&&d.show||{}).p||SHOWS[0];x.br=(d&&d.brand||{}).p||null;ch=true}catch(e){x.as=x.as||0}}
+  if(ch){const cur=shelfList();cur.forEach(y=>{const f=l.find(z=>z.id===y.id);if(f&&(y.as===undefined||y.sh===undefined))Object.assign(y,{as:f.as,sh:f.sh,br:f.br})});shelfSet(cur);try{if(window.titleRefresh)titleRefresh();if(document.querySelector('.tcshow'))openGames()}catch(e){}}})()}
 function shelfList(){try{return JSON.parse(LS.get(SHELF)||'[]')}catch(e){return []}}
 /* throws if the list can't be written, so callers never drop a save that the list doesn't point to */
 function shelfSet(l){lsPut(SHELF,JSON.stringify(l))}
-let SDB=null,BOOT_Q=false;
+let SDB=null,BOOT_Q=false,BOOT_J=false;
 function sdb(){if(SDB)return SDB;SDB=new Promise((res,rej)=>{if(typeof indexedDB==='undefined')return rej('no idb');const r=indexedDB.open('tksim_saves',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});SDB.catch(()=>{});return SDB}
 function sdbOp(mode,fn){return sdb().then(db=>new Promise((res,rej)=>{const t=db.transaction('s',mode);const q=fn(t.objectStore('s'));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error)}))}
 async function shelfPut(id,v){try{await sdbOp('readwrite',st=>{st.put(v,id)})}catch(e){localStorage.setItem('tksim_shelf_'+id,v)}}
@@ -3861,7 +3873,7 @@ const inApp=()=>!!(window.matchMedia&&matchMedia('(display-mode: standalone)').m
 /* put the solo game you're playing on the shelf (nothing is lost if this fails: it throws before touching your save) */
 async function shelveSolo(){if(S&&!ON())saveLocal();const st=soloState();if(!st||!st.w)return;const sid=soloSid(),m=soloMeta();
  /* it keeps its id and save time on the shelf, so cloud sync carries on with it there */
- const at=m.at||0,data=JSON.stringify(st);await shelfPut(sid,data);const l=shelfList().filter(x=>x.id!==sid);l.unshift({id:sid,label:saveLabel(st),t:soloTitle(st),sub:stageTxt(st),at,meta:m,as:st.as?1:0});shelfSet(l);
+ const at=m.at||0,data=JSON.stringify(st);await shelfPut(sid,data);const l=shelfList().filter(x=>x.id!==sid);l.unshift({id:sid,label:saveLabel(st),t:soloTitle(st),sub:stageTxt(st),at,meta:m,as:st.as?1:0,sh:(st.show||{}).p||'Dynamite',br:(st.brand||{}).p||null});shelfSet(l);
  try{localStorage.removeItem(KEY)}catch(e){}LS.set('tksim_meta','{}');cloudSoon()}
 function leaveLeagueView(){if(!ON())return;if(typeof MP_UNSUB!=='undefined'&&MP_UNSUB){MP_UNSUB();MP_UNSUB=null}saveLocal();LMP=null;LS.del('tksim_active')}
 function afterSoloLoad(){S=load();if(S&&(!S.w||!S.phase))S=null;if(S){dataUpdate(S);ensureTraits(S);econMigrate(S);feudInit(S);showMigrate()}closeModal();tab='home';ANIM=true;render();if(S)loadRepoPhotos();cloudCheck()}
@@ -3943,14 +3955,14 @@ function soloTitle(st){return st&&st.w?`${st.gm||'You'} vs ${st.rival||'The Riva
 function stageTxt(st){return !st||!st.w?'':st.phase==='draft'?`Season ${seasonNo(st)} · Draft`:st.phase==='rookies'?`Season ${seasonNo(st)} · Before the draft`:st.phase==='over'?`Season ${seasonNo(st)} · Complete`:`Season ${seasonNo(st)} · Week ${Math.min(st.week,SEASON)}`}
 function gamesList(){const out=[];const cur=soloState();
  if(cur&&cur.w)out.push({k:'solo',id:soloSid(),t:soloTitle(cur),sub:stageTxt(cur),at:soloMeta().at,active:!ON(),cur:1,as:cur.as?1:0,fans:cur.fans&&cur.fans.p,wk:cur.phase==='season'?cur.week:null});
- shelfList().forEach(x=>out.push({k:'solo',id:x.id,t:x.t||x.label,sub:x.sub||'',at:x.at,as:x.as?1:0}));shelfAsFill();
+ shelfList().forEach(x=>out.push({k:'solo',id:x.id,t:x.t||x.label,sub:x.sub||'',at:x.at,as:x.as?1:0,sh:x.sh,br:x.br}));shelfAsFill();
  mpGames().forEach(g=>{let st=null;try{st=JSON.parse(LS.get('tksim_game_'+g.code)||'null')}catch(e){}
-  const turn=st&&st.online?(simOn(st)?(st.phase==='over'||!(st.online.booked||{}).p?'mine':'wait'):st.online.turn==='p'?'mine':'wait'):'';out.push({k:'league',id:g.code,t:g.label||g.code,sub:`League ${g.code}${st?' · '+stageTxt(st):' · on another device'}`,turn,active:ON()&&LMP&&LMP.code===g.code,as:st&&st.as?1:0,fans:st&&st.fans&&st.fans.p,wk:st&&st.phase==='season'?st.week:null})});
+  const turn=st&&st.online?(simOn(st)?(st.phase==='over'||!(st.online.booked||{}).p?'mine':'wait'):st.online.turn==='p'?'mine':'wait'):'';out.push({k:'league',id:g.code,t:g.label||g.code,sub:`League ${g.code}${st?' · '+stageTxt(st):' · on another device'}`,turn,active:ON()&&LMP&&LMP.code===g.code,as:st&&st.as?1:0,sh:st&&st.online&&(st.online.show||{}).p,br:st&&st.online&&(st.online.brand||{}).p,fans:st&&st.fans&&st.fans.p,wk:st&&st.phase==='season'?st.week:null})});
  return out}
 /* the games screen is a home screen: what needs you as big show cards up top, every other game on a shelf of cards,
    new games as one row of buttons, device backups as a quiet footer */
 function gOpen(g){return g.k==='league'?`mpOpen('${g.id}')`:g.cur?'openActiveSolo()':`openSolo('${g.id}')`}
-function gGo(g){return g.active?'closeModal()':gOpen(g)}
+function gGo(g){return g.active?'closeModal();titleHide()':gOpen(g)}
 function gMore(g,cls){return `<button class="${cls}" onclick="gameMenu('${g.k}','${g.id}',${g.cur?1:0})" aria-label="More options">⋯</button>`}
 function gAct(g){return g.turn==='mine'?'Take your turn':g.active?'Play':'Continue'}
 /* one game up next: its card beside the week, fans and the big button */
@@ -3970,7 +3982,7 @@ function openGames(){const l=gamesList();
  const turns=up.filter(g=>g.turn==='mine').length;
  const upHd=turns?`Your move${up.length>1?` <span>${turns===up.length?up.length:turns+' waiting on you'}</span>`:''}`:up[0]&&up[0].active?'Now playing':'Jump back in';
  const nw=(i,t,on)=>`<button class="hmnew" onclick="${on}"><span>${i}</span><b>${t}</b></button>`;
- openModal(`<div id="games"><div class="lbtop"><div class="lbbrand">TKSim</div>${l.some(g=>g.active)?'<button class="lbx" onclick="closeModal()" aria-label="Close">✕</button>':''}</div>
+ openModal(`<div id="games"><div class="lbtop"><div class="lbbrand">TKSim</div>${l.some(g=>g.active)||titleUp()?'<button class="lbx" onclick="closeModal()" aria-label="Close">✕</button>':''}</div>
  ${inApp()||!IOS?'':`<div class="note">📱 You're in a browser tab. Games here don't share saves with the home-screen app — to get turn alerts there, tap <b>⋯ → Move</b> on a game.</div>`}
  <div class="hmmain">${up.length?`<div class="lbsec">${upHd}</div>${up.length===1?gameHero(up[0]):`<div class="hmups">${up.map(gameUp).join('')}</div>`}`:'<div class="hmnone"><b>No games yet</b><span>Start one below.</span></div>'}
  ${rest.length?`<div class="lbsec">Library <span>${rest.length}</span></div><div class="hmshelf">${rest.map(gameShelf).join('')}</div>`:''}</div>
@@ -4318,7 +4330,7 @@ function cloudCard(){const c=cloudCfg();
 if(typeof document!=='undefined'&&document.getElementById('app')){
  dgInit();
  if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
- {const q=new URLSearchParams(location.search).get('game');BOOT_Q=!!q;if(q&&mpGames().some(g=>g.code===q))LS.set('tksim_active',JSON.stringify(mpGames().find(g=>g.code===q)));
+ {const q=new URLSearchParams(location.search).get('game');BOOT_Q=!!q;BOOT_J=/[?&]join=/.test(location.search);if(q&&mpGames().some(g=>g.code===q))LS.set('tksim_active',JSON.stringify(mpGames().find(g=>g.code===q)));
   if(q)history.replaceState(null,'',location.pathname);
   try{const a=JSON.parse(LS.get('tksim_active')||'null');const g=a&&LS.get('tksim_game_'+a.code);if(g){LMP={code:a.code,me:a.me,key:a.key};S=JSON.parse(g)}}catch(e){LMP=null}}
  if(!LMP)S=load();if(S&&(!S.w||!S.phase))S=null;dataUpdate(S);ensureTraits(S);econMigrate(S);feudInit(S);seasonMigrate(S);starMigrate(S);calMigrate(S);calEarly(S);titleMigrate(S);if(!ON())showMigrate();else cardMigrate();if(S)saveLocal();
@@ -4360,8 +4372,6 @@ if(typeof document!=='undefined'&&document.getElementById('app')){
  /* v610: the files after this script (the This week panel, traits, arcs…) haven't loaded yet at this point, so drawing a saved
     game now hit a missing function and flashed "This screen hit a snag" until something redrew. Draw once they're all in. */
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>render(),{once:true});else render();
- /* more than one game on this device: open on the game picker (tap outside it to carry on where you left off) */
- if(!BOOT_Q&&gamesList().length>1)setTimeout(()=>{if(!busy())openGames()},350);
  setTimeout(()=>shelfRecover().catch(()=>{}),1500);
 }
 
@@ -4500,6 +4510,7 @@ function hyTidy(root){if(!skinOn()||!root)return;root.querySelectorAll('.small,.
 <script src="showlog.js"></script>
 <script src="facefit.js"></script>
 <script src="pieces.js"></script>
+<script src="title.js"></script>
 <script type="module" src="online.js"></script>
 </body>
 </html>

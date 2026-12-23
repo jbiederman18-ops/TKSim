@@ -1093,7 +1093,7 @@ const AS_PID={'edge':'adam-copeland','christian':'christian-cage','goldust':'dus
 let SROS='2026';
 const ROSTERS={'2026':['2026','Today’s AEW and WWE stars.'],
  as:['All Stars','The biggest names from WWE, WCW, ECW, TNA and AEW, the 80s to today, each at their peak.'],
- sbs:['TKSim x SBS','The Sturgeon Bay Slam cast. Edit anyone, add your own, and every title is open to everyone.']};
+ sbs:['TKSim x SBS','Sturgeon Bay Slam’s finest weirdos: a mouse, a molar, two carpets and a dog no rule forbids. Rewrite anyone, invent your own, and let anybody win any belt.']};
 const asOn=st=>!!((st||(typeof S!=='undefined'?S:null))||{}).as;
 let ASM=null;
 function asMaps(){if(ASM)return ASM;const fg={},tr={},dur={},line=s=>s.trim().split('\n').map(l=>l.split('|'));
@@ -1121,6 +1121,6 @@ function asCapPool(){return RAW.trim().split('\n').map(l=>mkW(l.trim())).filter(
 window.asCapPool=asCapPool;
 window.asOn=asOn;window.asProspect=asProspect;window.asLeftovers=asLeftovers;window.asRoster=asRoster;window.asFg=asFg;window.asTr=asTr;window.asDur=asDur;
 /* New game screen: the roster choice */
-function rosterDD(){const keepIn=()=>{const g=$('#gmName'),r=$('#rvName');const gv=g&&g.value,rv=r&&r.value;render();const g2=$('#gmName'),r2=$('#rvName');if(g2&&gv!=null)g2.value=gv;if(r2&&rv!=null)r2.value=rv};
+function rosterDD(){const keepIn=()=>render();
  return dd('roster',{title:ROSTERS[SROS][0],sub:ROSTERS[SROS][1],rerender:keepIn,opts:Object.entries(ROSTERS).map(([k,[n,d]])=>({t:n,sub:d,on:k===SROS,pick:()=>{SROS=k;keepIn()}}))})}
 window.rosterDD=rosterDD;
