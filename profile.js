@@ -55,7 +55,7 @@ function now(w,id){if(!mine(w))return '';const v=sta(w);const [sw,sc]=staWord(v)
   row('Stamina',`${sw} <small>${v}</small>`,sc)+
   row('Morale',`${mi} ${mw} <small>${Math.round(w.mor)}</small>`,w.mor<35?'bad':w.mor<50?'warnt':'',[...watch.map(t=>`<b class="warnt">${esc(t)}</b>`),why.length?why.map(([t,x])=>`${esc(t)} <b class="${x>0?'good':'bad'}">${x>0?'+':''}${Math.round(x)}</b>`).join(' · '):''].filter(Boolean).join('<br>'))+
   (ptw?row('😤 Chip on their shoulder',`Through week ${wkOf(w.ptw.until)}`,'good'):'')+
-  (fr.length?row('🤝 Friends',fr.map(o=>esc(o.name.split(' ').slice(-1)[0])).join(', ')):'')+
+  (fr.length?row('🤝 Friends',fr.map(o=>esc(lastOf(o.name))).join(', ')):'')+
   row('Durability',durWord(durOf(w)),durOf(w)<50?'warnt':'')+
   (typeof arcProfile==='function'?arcProfile(w):''))}
 

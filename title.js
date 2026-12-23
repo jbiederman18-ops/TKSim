@@ -42,7 +42,7 @@ function plate(g){if(!g)return `<button class="ttgo first" onclick="titleNew()">
  return `<button class="ttgo" style="${st}" onclick="titlePlay()"><span class="ttk">${turn?"It's your turn":'Continue'}</span><b class="ttn">${s.p?brNameId(lk,s.p):esc(g.t)}</b><span class="tts">${esc([s.p?(s.ai?'vs '+s.ai:g.t):'',sub].filter(Boolean).join(' · '))}</span></button>`}
 function menu(l,g){const wait=l.filter(x=>x.turn==='mine'&&x!==g).length;
  const row=(t,d,f,hot)=>`<button class="ttm" onclick="${f}"><b>${t}</b><span${hot?' class="hot"':''}>${d}</span></button>`;
- return `${g?row('New game','2026, All Stars or TKSim x SBS','titleNew()'):''}
+ return `${g?row('New game','2026, All Stars or Battle for Meatopia','titleNew()'):''}
  ${l.length?row('Your games',wait?`Your turn in ${wait} league${wait>1?'s':''}`:`${l.length} saved`,'openGames()',wait):''}
  ${row('Online league','Host or join, 2 to 4 GMs','titleLeague()')}
  ${row('Training camp',l.length?'Learn the game in 4 weeks':'New here? Start here',"titleFresh('camp')",!l.length)}

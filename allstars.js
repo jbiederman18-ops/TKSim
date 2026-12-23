@@ -1093,7 +1093,7 @@ const AS_PID={'edge':'adam-copeland','christian':'christian-cage','goldust':'dus
 let SROS='2026';
 const ROSTERS={'2026':['2026','Today’s AEW and WWE stars.'],
  as:['All Stars','The biggest names from WWE, WCW, ECW, TNA and AEW, the 80s to today, each at their peak.'],
- sbs:['TKSim x SBS','Sturgeon Bay Slam’s finest weirdos: a mouse, a molar, two carpets and a dog no rule forbids. Rewrite anyone, invent your own, and let anybody win any belt.']};
+ sbs:['Battle for Meatopia','A mouse, a molar, a crab, a squid, two carpets and a dog no rule forbids. Rewrite anyone, invent your own, and let anybody win any belt.']};
 const asOn=st=>!!((st||(typeof S!=='undefined'?S:null))||{}).as;
 let ASM=null;
 function asMaps(){if(ASM)return ASM;const fg={},tr={},dur={},line=s=>s.trim().split('\n').map(l=>l.split('|'));

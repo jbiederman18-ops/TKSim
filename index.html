@@ -41,7 +41,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v979';
+const APP_VERSION='v980';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -175,7 +175,7 @@ function showMigrate(){if(S&&S.phase==='season'&&!S.fa){S.fa={};marketTick(undef
 /* in-ring corrections for Showmen who are elite workers (v61): applied once to existing saves, on top of any progress since */
 const RING_FIX={'jay-white':4,'adam-cole':4,'orange-cassidy':4,'mercedes-mone':2,'toni-storm':3,'christian-cage':2};
 function dataUpdate(st){if(typeof crossGone==='function')crossGone(st);if(st&&st.as&&(st.asT||0)<2&&typeof asTitles==='function'){asTitles(st);st.asT=2}/* v572: All Stars games from before the era belts */
- if(!st||!st.w||(st.dataV||1)>=DATA_V)return;if(st.as||st.sbs){st.dataV=DATA_V;return}/* All Stars and TKSim x SBS saves keep their own roster */let n=0;
+ if(!st||!st.w||(st.dataV||1)>=DATA_V)return;if(st.as||st.sbs){st.dataV=DATA_V;return}/* All Stars and Battle for Meatopia saves keep their own roster */let n=0;
  if((st.dataV||1)<6)for(const id in RING_FIX){const w=st.w[id];if(!w)continue;const d=RING_FIX[id];w.ring=Math.min(99,w.ring+d)}
  REMOVED.forEach(id=>{if(!st.w[id])return;delete st.w[id];(st.teams||[]).forEach(t=>t.m=t.m.filter(x=>x!==id));Object.values(st.titles||{}).forEach(t=>{if(t.holders.includes(id))t.holders=[]});
   ['heat','chem','mh','ph','fs'].forEach(k=>{if(st[k])for(const x in st[k])if(x.split('|').includes(id))delete st[k][x]});if(st.fa)delete st.fa[id];st.training=(st.training||[]).filter(t=>t.id!==id);st.promises=(st.promises||[]).filter(p=>p.a!==id&&p.b!==id);
@@ -801,9 +801,9 @@ function loadRepoPhotos(){if(typeof fetch==='undefined')return;fetch('photos/man
 function face(w){return w?`<span class="fav a${w.al}">${portrait(w)}</span>`:''}
 function wcard(w,o){o=o||{};const fdv=o.feud&&o.feud.h>=1?o.feud:null;const tier=fdv?heatTier(fdv.h):-1;const inSeason=S&&(S.phase==='season'||S.phase==='over');const showSta=w.own&&inSeason&&!o.noSta;const bars=!inSeason;const compact=inSeason&&!o.full;const inf=o.info!=null?o.info:compact?'':(w.rookie?'Rookie':'');/* v357: style lives on the detail screen, not the card */
  const num=(l,v,pt)=>`<div><small>${l}</small><em class="${v>=85?'hi':v>=75?'':'lo'}">${Math.round(v)}${!bars&&pt!=null&&pt-v>=3?'<sup>▲</sup>':''}</em>${bars?`<u><i style="width:${clamp(v,0,100)}%"></i>${pt!=null&&pt-v>=3?`<s style="left:${clamp(pt,0,100)}%"></s>`:''}</u>`:''}</div>`;
- return `<button class="wc t${ovr(w)>=88?1:ovr(w)>=78?2:3} a${w.al} ${tier>=0?'fd':''} ${isChamp(w.id)?'champ':''} ${o.sel?'sel':''} ${o.bk?'bkd':''} ${o.dis?'dis':''}" ${o.attr||''} ${o.dis?'aria-disabled="true"':''} onclick="${o.dis?'':o.on!=null?o.on:`showW('${w.id}')`}"><div class="pic">${portrait(w)}</div>${o.bk?`<span class="bkb">${esc(o.bk)}</span>`:''}${o.ask?`<span class="askb" ${o.bk?'':'style="top:34px"'}>🎤 ${esc(o.ask)}</span>`:''}<i class="al ${w.al==='f'?'fc':'hl'}"></i><span class="o">${ovr(w)}</span><span class="alb">${w.al==='f'?'Face':'Heel'}</span>${w.inj?`<span class="ic">${w.susp?'SUSP':'INJ'}</span>`:''}${w.cw&&!w.own?'<span class="cwb">NEW</span>':w.deb&&w.own?'<span class="cwb deb">DEBUT</span>':''}<div class="nm">${o.why?`<span class="why">${esc(o.why)}</span>`:''}${o.fl&&o.fl.length?feudStrip(o.fl):fdv?`<div class="fdb t${tier+1}"><span>${Math.round(fdv.h)}</span>${fdv.o?`<b>vs ${esc(fdv.o.name.split(' ').slice(-1)[0])}</b>`:''}</div>`:''}<b class="${w.name.length>14?'xl':w.name.length>12?'ln':''}">${esc(w.name)}</b>${compact?'':`<div class="ms ${bars?'':'nb'}">${num('RNG',w.ring)}${num('MIC',w.mic)}${num('POP',w.pop)}</div>`}${showSta?staRow(w,o.gain):''}${inf?`<span class="inf">${inf}</span>`:''}</div></button>`}
+ return `<button class="wc t${ovr(w)>=88?1:ovr(w)>=78?2:3} a${w.al} ${tier>=0?'fd':''} ${isChamp(w.id)?'champ':''} ${o.sel?'sel':''} ${o.bk?'bkd':''} ${o.dis?'dis':''}" ${o.attr||''} ${o.dis?'aria-disabled="true"':''} onclick="${o.dis?'':o.on!=null?o.on:`showW('${w.id}')`}"><div class="pic">${portrait(w)}</div>${o.bk?`<span class="bkb">${esc(o.bk)}</span>`:''}${o.ask?`<span class="askb" ${o.bk?'':'style="top:34px"'}>🎤 ${esc(o.ask)}</span>`:''}<i class="al ${w.al==='f'?'fc':'hl'}"></i><span class="o">${ovr(w)}</span><span class="alb">${w.al==='f'?'Face':'Heel'}</span>${w.inj?`<span class="ic">${w.susp?'SUSP':'INJ'}</span>`:''}${w.cw&&!w.own?'<span class="cwb">NEW</span>':w.deb&&w.own?'<span class="cwb deb">DEBUT</span>':''}<div class="nm">${o.why?`<span class="why">${esc(o.why)}</span>`:''}${o.fl&&o.fl.length?feudStrip(o.fl):fdv?`<div class="fdb t${tier+1}"><span>${Math.round(fdv.h)}</span>${fdv.o?`<b>vs ${esc(lastOf(fdv.o.name))}</b>`:''}</div>`:''}<b class="${w.name.length>14?'xl':w.name.length>12?'ln':''}">${esc(w.name)}</b>${compact?'':`<div class="ms ${bars?'':'nb'}">${num('RNG',w.ring)}${num('MIC',w.mic)}${num('POP',w.pop)}</div>`}${showSta?staRow(w,o.gain):''}${inf?`<span class="inf">${inf}</span>`:''}</div></button>`}
 /* v167: one feud row per card (the hottest), with a +N for any others — keeps the photo clear */
-function feudStrip(fl){const ln=w=>esc(w.name.split(' ').slice(-1)[0]);const f=fl[0];const more=fl.length-1;
+function feudStrip(fl){const ln=w=>esc(lastOf(w.name));const f=fl[0];const more=fl.length-1;
  return `<div class="fdl"><div class="fdb t${f.t+1} ${f.x?'x':''}"><span>${Math.round(f.h)}${f.stale?' stale':''}</span><b>vs ${ln(f.o)}</b>${more?`<em class="fdx">+${more}</em>`:''}</div></div>`}
 function staRow(w,gain){const v=sta(w);const a=Math.max(0,v-(gain||0));return `<div class="sta ${staCls(gain?a:v)}" title="Stamina"><small>STA</small><u><i style="width:${a}%"></i>${gain?`<s style="left:${a}%;width:${v-a}%"></s>`:''}</u><em>${gain?`${v}<small>→</small>${a}`:v}</em></div>`}
 /* iOS Safari can drop a detached <input type=file> while the picker is open, so keep it in the DOM. */
@@ -1180,7 +1180,7 @@ function newGame(gm,rival,diff,online,opt){
  if(online)mpInitSeats(online.n||2);
  titleSplit(S,online?localSeats():['p','ai']);
  /* the draft is real wrestlers only — developing talent is scouted during the season */
- if(SB){S.phase='rookies';save();return}/* TKSim x SBS: the cast screen comes first (sbsmode.js); sbsStart opens the draft */
+ if(SB){S.phase='rookies';save();return}/* Battle for Meatopia: the cast screen comes first (sbsmode.js); sbsStart opens the draft */
  startDraft();if(online)S.online.turn=onClock();
  if(AS)news(`🌟 All Stars: the biggest names in wrestling history, each at their peak, are in one draft pool. Everyone starts healthy with a clean slate. Draft your roster and win the fan war on the road to WrestleMania and All In.`);else news(`🎤 A new era begins. Rosters and champions are current as of ${DATA_AS_OF}, and everyone starts the season healthy with a clean slate. Draft your roster and win the fan war on the road to WrestleMania and All In.`);
  save();
@@ -1400,7 +1400,7 @@ function kindOk(kind,type){return kind==='singles'?['singles','triple','four','s
  game deals the belts at random, leaving the spare ones out. The Continental is always dealt: its Classic crowns it. */
 const MID_T={M:['intl','cont','tnt'],F:['tbs','wus']};
 /* a belt's slot on a show, e.g. 'worldF' or 'midM'; '' for a belt with no slot (trios) */
-function titleSlot(t){if(!t||t.kind==='trios')return '';const g=t.sl||t.g;/* sl: a TKSim x SBS belt's slot (sbs.js) */if(t.kind==='tag')return 'tag'+g;return ((typeof WORLD_T!=='undefined'&&WORLD_T[g]||[]).includes(t.id)?'world':'mid')+g}
+function titleSlot(t){if(!t||t.kind==='trios')return '';const g=t.sl||t.g;/* sl: a Battle for Meatopia belt's slot (sbs.js) */if(t.kind==='tag')return 'tag'+g;return ((typeof WORLD_T!=='undefined'&&WORLD_T[g]||[]).includes(t.id)?'world':'mid')+g}
 /* the old fixed split, only for putting v196-and-older saves' belts back on their home shows (titleLock) */
 const TITLE_SPLIT=[['world','whc','wwew','cont','tnt','tbs','tag','wwewtag'],['wwe','wworld','wwewc','intl','wus','wwetag','wtag','trios']];
 function titleSplit(st,bs){const ts=st.titles;bs=bs.slice();const mix=l=>{l=l.slice();for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l};
@@ -3057,7 +3057,7 @@ function debutPop(ws,ppv){const out={stars:0,fans:0,notes:[],ws};ws.forEach(w=>{
  out.stars=Math.min(1,out.stars);return out}
 /* everyone who shows up in a match: the wrestlers in it plus whoever runs in — any first appearance is the debut */
 function debutWsOf(m){const ws=m.sides.flat().map(id=>S.w[id]);try{const r=riOn(m);if(r&&!ws.includes(r.X))ws.push(r.X)}catch(e){}return ws}
-function debutTag(ws,ppv){const d=ws.filter(w=>w&&w.deb);if(!d.length)return '';const st=Math.min(1,d.reduce((a,w)=>a+debutStars(w,ppv),0));return `<span class="tg gold">Debut${d.length>1?'s':''}: ${d.map(w=>esc(w.name.split(' ').slice(-1)[0])).join(', ')}${st?' +'+fracTxt(st)+'★':''}</span>`}
+function debutTag(ws,ppv){const d=ws.filter(w=>w&&w.deb);if(!d.length)return '';const st=Math.min(1,d.reduce((a,w)=>a+debutStars(w,ppv),0));return `<span class="tg gold">Debut${d.length>1?'s':''}: ${d.map(w=>esc(lastOf(w.name))).join(', ')}${st?' +'+fracTxt(st)+'★':''}</span>`}
 
 /* ===================== SHOW STRUCTURE: the Book screen ===================== */
 /* booking-screen preview: projected matches use the middle of their range, promos a rough guess from mic skill */
@@ -3151,7 +3151,7 @@ function liveHd(show,lab,title,sides,tag,vs){const ss=(sides||[]).map(sd=>sd.fil
  return `<div class="lvhd"><div class="ptop"><span class="livebug"><b>${tag||'● Live'}</b>${show?`<span>${esc(show)}</span>`:''}</span><span class="lvl">${lab}</span></div><div class="lvt">${title}</div></div>${lvPlates(ss,vs)}`}
 /* v225: face-off plates — each side once, under the banner: photos, name, one gold line (title, team or record), face/heel stripe */
 function lvSub(sd){const tl=sd.map(x=>titlesOf(x.id)[0]).find(Boolean);if(tl)return `${tl.n} Champion${sd.length>1?'s':''}`;
- if(sd.length>1){const t=S.teams.find(t=>t.m.length===sd.length&&sd.every(x=>t.m.includes(x.id)));return t?sd.map(x=>x.name.split(' ').slice(-1)[0]).join(' & '):`${sd.length}-person team`}
+ if(sd.length>1){const t=S.teams.find(t=>t.m.length===sd.length&&sd.every(x=>t.m.includes(x.id)));return t?sd.map(x=>lastOf(x.name)).join(' & '):`${sd.length}-person team`}
  const w=sd[0],c=w.cr||{};return c.m?`${c.w}–${c.l} · ${fgWord(w)}`:fgWord(w)}
 function lvPlates(ss,vs){if(!ss.length)return '';const n=ss.length,shown=ss.slice(0,8),more=n-shown.length;
  if(typeof cardsOn==='function'&&cardsOn()&&typeof tcCard==='function'){const plate=sd=>{const ph=sd.slice(0,3);return `<div class="lvp tcl ${sd[0].al==='f'?'fc':'hl'}"><div class="lvcs n${ph.length}">${ph.map(w=>tcCard(w,{noWear:true,cond:sd.length===1?lvSub(sd):undefined})).join('')}</div>${sd.length>1?`<b class="lvpn">${esc(sideName(sd.map(x=>x.id)))}</b>`:''}</div>`};
@@ -3163,17 +3163,17 @@ function slotTags(m,ppv){const t=[];{const cc=ccTag(m);if(cc)t.push(cc)}let hb=0
  if(hb>=1){const tr=heatTier(hb);t.push(`<span class="fdt t${tr+1}">Heat ${Math.round(hb)}${tr>=0?' · '+FTIER[tr][1].replace(/^[🔥 ]+/,''):''}</span>`)}
  const ws=m.sides.map(s=>s.map(id=>S.w[id]).filter(Boolean));const full=ws.filter(s=>s.length);if(full.length>=2){const al=full.map(sideAl);if(!al.includes('x'))t.push(new Set(al).size>1?'<span class="tg good">Face vs Heel</span>':`<span class="tg ${m.tour?'':'bad'}">${al[0]==='f'?'Face vs Face':'Heel vs Heel'}</span>`)}
  const ex=ws.flat().filter(w=>sta(w)-fatGain(w,m,ppv)<100-FAT_RISK);const td=ws.flat().filter(w=>sta(w)<100-FAT_OK);
- if(td.length){const nm=w=>esc(w.name.split(' ').slice(-1)[0]),xh=td.filter(w=>sta(w)<100-FAT_RISK),ti=td.filter(w=>sta(w)>=100-FAT_RISK);if(xh.length)t.push(`<span class="tg bad">Exhausted, real injury risk: ${xh.map(nm).join(', ')}</span>`);if(ti.length)t.push(`<span class="tg warnt">Tired, small injury risk: ${ti.map(nm).join(', ')}</span>`)}else if(ex.length)t.push(`<span class="tg warnt">${ex.map(w=>esc(w.name.split(' ').slice(-1)[0])).join(', ')} will be spent</span>`);
- {const fl=ws.flat();const bf=[];for(let i=0;i<fl.length;i++)for(let j=i+1;j<fl.length;j++)if(beefOf(fl[i].id,fl[j].id)>=BEEF_MIN)bf.push(fl[i].name.split(' ').slice(-1)[0]+' & '+fl[j].name.split(' ').slice(-1)[0]);if(bf.length)t.push(`<span class="tg bad">Real heat: ${bf.map(esc).join(', ')}</span>`)}
- {const sad=ws.flat().filter(w=>w.mor<SIT_MOR);if(sad.length)t.push(`<span class="tg warnt">${sad.map(w=>esc(w.name.split(' ').slice(-1)[0])).join(', ')} may go off-script</span>`)}
- {const r=riOn(m);if(r)t.push(`<span class="tg warnt">${esc(r.X.name.split(' ').slice(-1)[0])} runs in</span>`)}
+ if(td.length){const nm=w=>esc(lastOf(w.name)),xh=td.filter(w=>sta(w)<100-FAT_RISK),ti=td.filter(w=>sta(w)>=100-FAT_RISK);if(xh.length)t.push(`<span class="tg bad">Exhausted, real injury risk: ${xh.map(nm).join(', ')}</span>`);if(ti.length)t.push(`<span class="tg warnt">Tired, small injury risk: ${ti.map(nm).join(', ')}</span>`)}else if(ex.length)t.push(`<span class="tg warnt">${ex.map(w=>esc(lastOf(w.name))).join(', ')} will be spent</span>`);
+ {const fl=ws.flat();const bf=[];for(let i=0;i<fl.length;i++)for(let j=i+1;j<fl.length;j++)if(beefOf(fl[i].id,fl[j].id)>=BEEF_MIN)bf.push(lastOf(fl[i].name)+' & '+lastOf(fl[j].name));if(bf.length)t.push(`<span class="tg bad">Real heat: ${bf.map(esc).join(', ')}</span>`)}
+ {const sad=ws.flat().filter(w=>w.mor<SIT_MOR);if(sad.length)t.push(`<span class="tg warnt">${sad.map(w=>esc(lastOf(w.name))).join(', ')} may go off-script</span>`)}
+ {const r=riOn(m);if(r)t.push(`<span class="tg warnt">${esc(lastOf(r.X.name))} runs in</span>`)}
  {const db=debutTag(debutWsOf(m),ppv);if(db)t.unshift(db)}
  return t.length?`<div class="tags">${t.join('')}</div>`:''}
 function onCard(a,b){return S.card.p.some(sl=>sl.d&&(sl.k==='match'?!noPay(sl.d)&&(()=>{const si=sl.d.sides.findIndex(s=>s.includes(a)),sj=sl.d.sides.findIndex(s=>s.includes(b));return si>=0&&sj>=0&&si!==sj})():sl.k==='promo'&&[sl.d.a,sl.d.b].includes(a)&&[sl.d.a,sl.d.b].includes(b)))}
 function feudBoard(){const fs=feudList('p').filter(f=>f.h>=8).slice(0,6);
  const rows=fs.map(f=>{const fi=feudInfo(f.a.id,f.b.id);const on=onCard(f.a.id,f.b.id);const inj=[f.a,f.b].filter(w=>w.inj);const same=f.a.al===f.b.al;
   return `<div class="fb ${fi.t>=2?'hot':''}"><div class="row sb"><span class="frow" style="cursor:pointer" onclick="openFeud('${f.a.id}','${f.b.id}')"><span class="fbn">${alSpan(f.a)} <span class="muted">vs</span> ${alSpan(f.b)}</span></span><span class="fh t${fi.t+1}" title="Feud heat ${Math.round(f.h)}: the hotter the feud, the more their matches and promos are worth">🔥 ${Math.round(f.h)}</span></div>${fhWinTag(f.a.id,f.b.id)}
-  <div class="fbm"><div class="tags" style="margin:0">${fi.t>=0?`<span class="fdt t${fi.t+1}">${FTIER[fi.t][1].replace(/^[🔥 ]+/,'')}</span>`:'<span class="tg">👀 Seeds planted</span>'}${(()=>{const t=feudTag(fi).replace(' · ',' in ').replace(' away','');return t&&fi.t>=0?`<span class="tg ${/⚠️|🥱/.test(t)?'warnt':/💥/.test(t)?'good':''}">${esc(t.replace(/^Pay off at /,'').replace('💥 Pay off at ','💥 ').replace('Goes stale after','Stale after').replace(/ — before .*/,''))}</span>`:''})()}${same?`<span class="tg bad">${f.a.al==='f'?'😇 vs 😇':'😈 vs 😈'}</span>`:''}${!on&&talkRun(f.a.id,f.b.id)>=TALK_FREE?`<span class="tg warnt" title="They've only talked for ${talkRun(f.a.id,f.b.id)} weeks: another talking promo loses stars. A match, a run-in or an Attack starts the count over">🥱 All talk: get physical</span>`:''}${!on&&!curShow().ppv&&repFull(f.a.id,f.b.id,'singles')?'<span class="tg tip" title="They had a singles match last week: a singles rematch this week builds only half heat, a promo builds it in full">🔁 Met last week: try a promo</span>':''}${inj.length?`<span class="tg bad">🚑 ${inj.map(w=>esc(w.name.split(' ').slice(-1)[0])).join(', ')} out</span>`:''}</div><span class="row" style="gap:6px;flex:none">${on?'<span class="good tiny"><b>✓ On the card</b></span>':inj.length?'':`<button class="mini" onclick="feudBook('match','${f.a.id}','${f.b.id}')">+ Match</button><button class="mini" onclick="feudBook('promo','${f.a.id}','${f.b.id}')">+ Promo</button>`}<button class="mini" title="Details / cut your losses" onclick="openFeud('${f.a.id}','${f.b.id}')">⋯</button></span></div></div>`}).join('');
+  <div class="fbm"><div class="tags" style="margin:0">${fi.t>=0?`<span class="fdt t${fi.t+1}">${FTIER[fi.t][1].replace(/^[🔥 ]+/,'')}</span>`:'<span class="tg">👀 Seeds planted</span>'}${(()=>{const t=feudTag(fi).replace(' · ',' in ').replace(' away','');return t&&fi.t>=0?`<span class="tg ${/⚠️|🥱/.test(t)?'warnt':/💥/.test(t)?'good':''}">${esc(t.replace(/^Pay off at /,'').replace('💥 Pay off at ','💥 ').replace('Goes stale after','Stale after').replace(/ — before .*/,''))}</span>`:''})()}${same?`<span class="tg bad">${f.a.al==='f'?'😇 vs 😇':'😈 vs 😈'}</span>`:''}${!on&&talkRun(f.a.id,f.b.id)>=TALK_FREE?`<span class="tg warnt" title="They've only talked for ${talkRun(f.a.id,f.b.id)} weeks: another talking promo loses stars. A match, a run-in or an Attack starts the count over">🥱 All talk: get physical</span>`:''}${!on&&!curShow().ppv&&repFull(f.a.id,f.b.id,'singles')?'<span class="tg tip" title="They had a singles match last week: a singles rematch this week builds only half heat, a promo builds it in full">🔁 Met last week: try a promo</span>':''}${inj.length?`<span class="tg bad">🚑 ${inj.map(w=>esc(lastOf(w.name))).join(', ')} out</span>`:''}</div><span class="row" style="gap:6px;flex:none">${on?'<span class="good tiny"><b>✓ On the card</b></span>':inj.length?'':`<button class="mini" onclick="feudBook('match','${f.a.id}','${f.b.id}')">+ Match</button><button class="mini" onclick="feudBook('promo','${f.a.id}','${f.b.id}')">+ Promo</button>`}<button class="mini" title="Details / cut your losses" onclick="openFeud('${f.a.id}','${f.b.id}')">⋯</button></span></div></div>`}).join('');
  /* v319: the feud board folds away like the locker room (the choice sticks between sessions) */
  let op=true;try{op=localStorage.getItem('tksim_feudo')!=='0'}catch(e){}
  const hot=fs.filter(f=>feudInfo(f.a.id,f.b.id).t>=2).length,todo=fs.filter(f=>!onCard(f.a.id,f.b.id)).length;
@@ -3183,13 +3183,13 @@ function feudBoard(){const fs=feudList('p').filter(f=>f.h>=8).slice(0,6);
 /* wins over each other in this feud, one per match (a match can log more than one beat), and the latest win */
 function fhRec(l,a,b){const wc=(l[0]&&l[0].wc)||{};let x=wc[a]||0,y=wc[b]||0,last=null;const seen=new Set();l.forEach(t=>{if(t.win!==a&&t.win!==b)return;const m=fhMk(t);if(seen.has(m))return;seen.add(m);if(t.win===a)x++;else y++;last=t});return [x,y,last]}
 function fhAgo(t){const d=AW()-t.w;return d<=0?'this week':d===1?'last week':`${d} weeks ago`}
-function fhWinTag(a,b){const l=(S.fh&&S.fh[key(a,b)])||[];const [x,y,last]=fhRec(l,a,b);const L=last&&S.w[last.win];if(!L)return '';const ln=w=>esc(w.name.split(' ').slice(-1)[0]);const A=S.w[a],B=S.w[b];
+function fhWinTag(a,b){const l=(S.fh&&S.fh[key(a,b)])||[];const [x,y,last]=fhRec(l,a,b);const L=last&&S.w[last.win];if(!L)return '';const ln=w=>esc(lastOf(w.name));const A=S.w[a],B=S.w[b];
  const lead=x===y?null:x>y?A:B,d=AW()-last.w,ago=d<=0?'this wk':d===1?'last wk':`${d} wks ago`;
  return `<div class="tags fbw" title="Wins over each other in this feud: ${ln(A)} ${x}, ${ln(B)} ${y}"><span class="tg">${lead?`🏺 ${ln(lead)} leads ${Math.max(x,y)}–${Math.min(x,y)}`:`⚖️ Even at ${x}–${y}`}</span><span class="tg">Last win: ${ln(L)} · ${ago}</span></div>`}
 function fhRows(l){return l.map(t=>`<div class="fhr ${t.ic?'ev':''}"><div class="fhw">Y${t.s}<br>W${t.wk}</div><div class="fhb">${t.seg?`<div class="fhs">${esc(t.seg)}</div>`:''}<div>${t.ic?t.ic+' ':''}${esc(t.n||'The rivalry grows')}</div>${t.x?`<div class="note">${esc(t.x)}</div>`:''}</div><div class="fhd">${t.d?`<b class="${t.d>0?'gold':'muted'}">${t.d>0?'+':''}${t.d}</b>`:''}${t.h!=null?`<span class="muted tiny">🔥${t.h}</span>`:''}</div></div>`).join('')}
 function fhStory(a,b,l){const A=S.w[a],B=S.w[b];if(!l||!l.length)return '<div class="muted">Nothing on record yet.</div>';
  const [x,y]=fhRec(l,a,b);const segs=new Set(l.filter(t=>t.seg).map(t=>t.w+t.seg)).size;const big=l.filter(t=>t.d>0).sort((p,q)=>q.d-p.d)[0];const f=l[0];
- return `<div class="fhsum"><span>Began <b>Y${f.s} · W${f.wk}</b></span><span><b>${segs}</b> segment${segs===1?'':'s'}</span>${x+y?`<span>Matches: <b>${esc(A.name.split(' ').slice(-1)[0])} ${x}–${y} ${esc(B.name.split(' ').slice(-1)[0])}</b></span>`:''}</div>
+ return `<div class="fhsum"><span>Began <b>Y${f.s} · W${f.wk}</b></span><span><b>${segs}</b> segment${segs===1?'':'s'}</span>${x+y?`<span>Matches: <b>${esc(lastOf(A.name))} ${x}–${y} ${esc(lastOf(B.name))}</b></span>`:''}</div>
  ${big?`<div class="muted tiny" style="margin-bottom:6px">Biggest moment: ${esc(big.seg||big.n||'')} (+${big.d} heat)</div>`:''}<div class="fhl">${fhRows(l)}</div>`}
 function openPastFeuds(){const l=(S.fha||[]).filter(f=>S.w[f.a]&&S.w[f.b]&&(S.w[f.a].own==='p'||S.w[f.b].own==='p'||!ON()));
  openModal(`<div class="h mhd">Past feuds</div>${l.length?l.map((f,i)=>`<button class="choice" onclick="openPastFeud(${(S.fha||[]).indexOf(f)})"><span class="key"><span>${f.ic}</span></span><div>${esc(S.w[f.a].name)} vs ${esc(S.w[f.b].name)}</div><div class="muted tiny">${esc(f.how)} · Y${f.s} W${f.wk} · ${f.l.filter(t=>t.seg).length} segments</div></button>`).join(''):'<p class="muted">No finished feuds yet.</p>'}<button class="btn ghost" onclick="closeModal()">Close</button>`)}
@@ -3206,7 +3206,7 @@ function openFeud(a,b){const A=S.w[a],B=S.w[b];if(!A||!B)return;const fi=feudInf
  const cut=mine?`<div class="card fdec"><div class="h small">✂️ Cut your losses</div><div class="muted tiny">Ends it now${c.st?' — fans mind less, it\'s gone stale':''}. Fans <b class="bad">−${fmtFans(c.fans)}</b> · morale <b class="bad">−${c.mor}</b> each · pop <b class="bad">−${c.pop}</b>${c.pr.length?` · cancels the ${c.pr[0].kind==='contract'?'contracted':'promised'} match`:''}</div><button class="btn sec danger mt" onclick="cutFeud('${a}','${b}')">Drop the feud</button></div>`:'';
  const last=l.slice(-4).reverse();
  openModal(`<div class="h mhd">${fi.t>=0?FTIER[fi.t][1]:'👀 Seeds planted'}</div><div class="row sb"><span class="frow">${face(A)}${face(B)}<span>${alSpan(A)} <span class="muted">vs</span> ${alSpan(B)}</span></span><span class="fh t${fi.t+1}">🔥 ${Math.round(fi.h)}</span></div><div class="bar heat"><i style="width:${fi.h}%"></i></div>
- <div class="muted mt">${esc(feudTag(fi))}${fi.age?` · running ${fi.age} week${fi.age>1?'s':''}`:''}${x+y?` · ${esc(A.name.split(' ').slice(-1)[0])} ${x}–${y} ${esc(B.name.split(' ').slice(-1)[0])} (last win: ${esc((S.w[lw.win]||{name:'?'}).name.split(' ').slice(-1)[0])}, ${fhAgo(lw)})`:''}${segs?` · ${segs} segment${segs===1?'':'s'}`:''}</div>
+ <div class="muted mt">${esc(feudTag(fi))}${fi.age?` · running ${fi.age} week${fi.age>1?'s':''}`:''}${x+y?` · ${esc(lastOf(A.name))} ${x}–${y} ${esc(lastOf(B.name))} (last win: ${esc((S.w[lw.win]||{name:'?'}).name.split(' ').slice(-1)[0])}, ${fhAgo(lw)})`:''}${segs?` · ${segs} segment${segs===1?'':'s'}`:''}</div>
  <div class="fdecs">${blow}${cut}</div>${curve}
  <div class="card mt"><div class="row sb"><div class="h small" style="margin:0">📖 The latest</div>${l.length>4?`<span class="muted tiny">${last.length} of ${l.length}</span>`:''}</div>${l.length?`<div class="fhl">${fhRows(last)}</div>${l.length>4?`<details class="fhall"><summary>Show the whole story</summary>${fhStory(a,b,l)}</details>`:''}`:fhStory(a,b,l)}</div>
  <button class="btn ghost" onclick="closeModal()">Close</button>`)}
@@ -3260,7 +3260,7 @@ function stipAvail(st,m,ppv){return (!st.fd||typeof fdStipOk==='function'&&fdSti
 function wSpecs(w,m,ppv){return Object.entries(STIPS).filter(([k,st])=>k!=='std'&&stipAvail(st,m,ppv)&&stipBon(w,k,false)>=SPEC_MIN).sort((a,b)=>(stipBon(w,b[0],false)-stipBon(w,a[0],false))||((a[1].c||0)-(b[1].c||0))).slice(0,SPEC_TOP).map(e=>e[0])}
 function stipFits(st,m,ppv){if(ppv===undefined)ppv=!!(typeof curShow==='function'&&curShow().ppv);const k=Object.keys(STIPS).find(x=>STIPS[x]===st);const ws=(m&&m.sides?m.sides.flat():[]).map(id=>S.w[id]).filter(Boolean);const b=(st&&st.b)||{};
  return {spec:ws.filter(w=>wSpecs(w,m,ppv).includes(k)),tough:ws.filter(w=>(k?stipBon(w,k,false):0)<=TOUGH_MAX)}}
-function shortNames(ws){const n=ws.map(w=>esc(w.name.split(' ').slice(-1)[0]));return n.length>2?n.slice(0,2).join(', ')+` +${n.length-2}`:n.join(' & ')}
+function shortNames(ws){const n=ws.map(w=>esc(lastOf(w.name)));return n.length>2?n.slice(0,2).join(', ')+` +${n.length-2}`:n.join(' & ')}
 
 function openPromo(i){openMatch(i)}
 /* v89: the same two wrestlers can't share two promos on one show */
@@ -3327,7 +3327,7 @@ function srRounds(o){const ks=srKs(o);
  const pp=ls.map(pad),out=[];for(let i=0;i<n;i++){const r={};ks.forEach((k,j)=>r[k]=pp[j][i]||null);r.main=i===n-1&&n>1;out.push(r)}
  o.blocks.forEach((b,bi)=>{if(b.brand==='x')b.segs.forEach((s,si)=>out.push({x:{bi,si,b,s}}))});return out}
 function srPick(s){if(!s||!s.sd)return null;const sd=s.sd.map(x=>x.filter(id=>S.w[id]));if(!sd.some(x=>x.length))return null;
- const lead=x=>x.slice().sort((a,b)=>S.w[b].pop-S.w[a].pop)[0];const ln=id=>S.w[id].name.split(' ').slice(-1)[0];const part=(x,L)=>x.length>1?'& '+x.filter(id=>id!==L).map(ln).join(', '):'';
+ const lead=x=>x.slice().sort((a,b)=>S.w[b].pop-S.w[a].pop)[0];const ln=id=>lastOf(S.w[id].name);const part=(x,L)=>x.length>1?'& '+x.filter(id=>id!==L).map(ln).join(', '):'';
  const wi=s.wi==null?-1:s.wi;
  if(sd.length<=2){const l=sd.map((x,i)=>{if(!x.length)return null;const L=lead(x);return {id:L,r:wi<0?'':wi===i?'w':'l',info:part(x,L)}}).filter(Boolean);return wi>0?l.sort((a,b)=>(a.r==='w'?0:1)-(b.r==='w'?0:1)):l}
  const W=sd[wi]||sd[0];const L=lead(W);const others=sd.filter(x=>x!==W).flat();const top=lead(others);const more=others.length-1;
@@ -3742,7 +3742,7 @@ function simLockCard(){const o=S.online;const sh=curShow();o.booked=o.booked||{}
 /* ---- create / join ---- */
 function mpNeedSetup(){openModal(`<div class="h mhd">Online play isn't set up yet</div><p>Online leagues need a free Firebase project. Follow <b>ONLINE-SETUP.md</b> in the game's GitHub repo, paste your settings into <b>firebase-config.js</b>, and this button will light up.</p><button class="btn" onclick="closeModal()">OK</button>`)}
 let MPN=2;
-function mpHostForm(){if(!mpAvail())return mpNeedSetup();if(typeof SROS!=='undefined'&&SROS==='sbs')SROS='2026';/* TKSim x SBS is a solo mode */openModal(`<div class="h mhd">Host an online league</div><p class="muted">Each GM runs a brand. Everyone books at the same time, cards stay secret until the week airs, and the biggest audience at ${PPVS[SEASON]} wins.</p>
+function mpHostForm(){if(!mpAvail())return mpNeedSetup();if(typeof SROS!=='undefined'&&SROS==='sbs')SROS='2026';/* Battle for Meatopia is a solo mode */openModal(`<div class="h mhd">Host an online league</div><p class="muted">Each GM runs a brand. Everyone books at the same time, cards stay secret until the week airs, and the biggest audience at ${PPVS[SEASON]} wins.</p>
  <label>Your GM name</label><input id="mpName" maxlength="24" value="${esc(S&&!ON()?S.gm:LS.get('tksim_name')||'')}" placeholder="Your name">
  <label>Your show's name</label><input id="mpShow" maxlength="24" value="${esc(LS.get('tksim_show')||'')}" placeholder="e.g. Monday Mayhem">
  ${brPick({input:'mpShow',name:LS.get('tksim_show')})}
@@ -4385,7 +4385,7 @@ function hyChip(w){if(w.inj)return '<span class="hych b">Hurt</span>';const st=1
    names joined, biggest first, when they aren't a set team), the average overall, WIN, a shared title, and every member as
    a chip with their overall (amber when tired or hurt). Every name keeps its drag position, so drag-to-swap still works. */
 function hyTeamName(ids){const t=(S.teams||[]).find(t=>ids.every(id=>t.m.includes(id)));return t?t.n:null}
-function hyShort(ids,id){const ln=x=>S.w[x].name.split(' ').slice(-1)[0];return ids.filter(x=>ln(x)===ln(id)).length>1?S.w[id].name.split(' ')[0]:ln(id)}
+function hyShort(ids,id){const ln=x=>lastOf(S.w[x].name);return ids.filter(x=>ln(x)===ln(id)).length>1?S.w[id].name.split(' ')[0]:ln(id)}
 function hyJoin(ids){const o=ids.slice().sort((a,b)=>S.w[b].pop-S.w[a].pop).map(id=>hyShort(ids,id));return o.length<2?o.join(''):o.slice(0,-1).join(', ')+' & '+o[o.length-1]}
 function hyTired(w){return w.inj?'hurt':staWord(100-(w.fat||0))!=='Fresh'?'tired':''}
 /* v217: back to side-by-side plates (v215), sized up, in a slimmer slot frame. */

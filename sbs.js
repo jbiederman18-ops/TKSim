@@ -1,9 +1,9 @@
-/* ===================== TKSim x SBS: THE ROSTER =====================
-   The third roster mode (S.sbs): the Sturgeon Bay Slam characters, drawn in this game's pixel looks (looks.js). This file is
+/* ===================== BATTLE FOR MEATOPIA: THE ROSTER =====================
+   The third roster mode (S.sbs; "SBS" in the code, for Sturgeon Bay Slam, where the first of the cast came from): the characters, drawn in this game's pixel looks (looks.js). This file is
    the data and the small helpers other files ask; the cast screen, the editor and the hooks are in sbsmode.js.
    One line per character: name|M or F|fan style|align|ring|mic|pop|starting trait|tagline|look (keys and values from OPTS, looks.js).
    Stats are on the base game's curve: every stat keeps its order from Sturgeon Bay Slam and takes the values of the 2026
-   roster's best 66, so ratings, prices and the draft cap work as they do there.
+   roster's best, so ratings, prices and the draft cap work as they do there.
    ONE DIVISION: anyone can wrestle anyone for any title. In an SBS game everyone in S.w has g:'M' (the division every title
    is in) and a woman also has sx:'F', so each check that compares divisions just works. Read sexOf(w) for the person (pronouns,
    the drawing, the Men/Women filter) and w.g only for the division. sbsFix (sbsmode.js) keeps it so for everyone who joins later. */
@@ -73,7 +73,42 @@ Gerry Gerbil|M|flip|f|90|60|74|mouse|Trains exclusively on the wheel|b:lean s:fa
 My Main Man Mark|M|beef|f|82|82|82|tag|Everybody's main man|b:big s:brown h:short hc:black f:boxed q:backcap qc:red g:varsity c1:red c2:white x:grin es:big ns:broad j:round n:gold o:thumb l:red
 Shame-Brained Rick|M|chaos|f|82|65|64|under|Remembers everything he's ever said|b:lean s:porcelain h:curtains hc:brown q:hood qc:grey g:hoodie c1:grey c2:black x:sad es:droop eb:worry dt:rosy j:narrow ns:long o:chin l:grey
 Dick “Sam” Shy|M|tech|f|91|50|66|subs|Would rather not say|b:lean s:fair h:part hc:black g:turtle c1:navy c2:grey x:pout es:side eb:worry dt:rosy j:narrow ns:button v:glasses o:turned l:navy
-The Creator|M|chaos|h|83|92|91|story|Drew every last one of them|b:lean s:grey h:longcurl hc:white f:wizard g:robe c1:navy c2:gold pt:galaxy q:beret qc:black x:smirk es:deep eb:bushy ns:hook j:long e:ice o:book l:purple`;
+The Creator|M|chaos|h|83|92|91|story|Drew every last one of them|b:lean s:grey h:longcurl hc:white f:wizard g:robe c1:navy c2:gold pt:galaxy q:beret qc:black x:smirk es:deep eb:bushy ns:hook j:long e:ice o:book l:purple
+Skeet Williams|M|flip|f|85|74|71|dare|Yells “pull” before every dive|b:lean s:tan h:curtains hc:brown f:stubble q:cap qc:orange v:shades g:vest c1:orange c2:brown pt:camo x:cheeky j:lantern ns:wedge o:point l:orange
+“Respectful” Jugg Hunter|M|beef|f|83|79|67|power|Always asks the jug first|b:big s:fair h:mullet hc:ginger f:bushy q:bucket qc:green g:shirt c1:green c2:brown pt:check x:smile es:big eb:worry dt:rosy ns:big j:round o:jug l:gold
+Barnaby Jenkins|M|tech|f|82|58|57|iron|A perfectly normal man. Please stop asking.|b:lean s:fair h:thin hc:brown v:glasses g:turtle c1:brown c2:grey x:smile es:wide eb:thin j:narrow ns:long o:wave l:white
+IT'S DEEEEEEEEAN|M|chaos|f|78|95|79|mouth|The entrance runs longer than the match|b:athletic s:tan h:quiff hc:blond g:tux c1:gold c2:black pt:sequins n:bow x:shout es:big eb:arch j:lantern o:mic l:gold
+Zaddy Zackarias|M|tech|h|86|89|85|show|Aged like wine. Priced like it too.|b:athletic s:olive h:quiff hc:silver f:boxed g:shirt c1:black c2:gold n:gold x:wink es:sleepy eb:cock j:lantern ns:wedge o:rose l:red
+Three Minis in a Trenchcoat, But It's Actually One Guy Doing Amazing Acting|M|chaos|h|77|93|76|story|Nobody under there but him|b:athletic s:fair h:short hc:black f:handlebar q:fedora qc:brown g:minis c1:brown c2:black x:smirk es:side eb:cock ns:big j:round o:down l:gold
+Squint Squiddems|M|tech|h|89|64|70|subs|Ten holds. All of them at once.|b:athletic s:purple h:bald f:tentacles fc:purple q:squid qc:purple g:singlet c1:navy c2:pink es:squint eb:none ns:slits x:stern o:crossed l:pink
+The Crab|M|beef|f|85|52|77|monster|Wins sideways|b:big s:red h:bald q:eyestalks qc:red g:shell c1:red c2:orange x:frown es:narrow eb:none ns:slits j:heavy o:claws l:orange
+“Lives in a Cereal Box” Cheery O|M|flip|f|81|76|63|crowd|Part of a complete wrestling show|b:lean s:brown h:curly hc:black g:cereal c1:orange c2:blue x:grin es:big eb:arch dt:rosy ns:button j:round o:thumb l:gold
+Stillwaters Rundeep|M|tech|h|92|54|75|subs|Nobody has ever found the bottom|b:athletic s:blue h:wet hc:green q:earfins qc:teal g:jumpsuit c1:navy c2:teal pt:scales x:stern es:glow e:ice eb:thin ns:slits j:long o:turned l:teal
+Jack “Smack” Hackett|M|blood|h|84|77|73|hard|Open hand. Closed case.|b:big s:fair h:flat hc:blond f:chops g:cutoff c1:red c2:black x:snarl es:squint eb:slant ns:broken j:square dt:shiner o:wave w:yes l:red
+Hammond Eggers|M|beef|f|79|75|61|work|The finest ham-and-egger in the business|b:big s:fair h:short hc:brown f:stache q:chef g:apron c1:white c2:red x:laugh es:big dt:rosy ns:red j:jowly o:pan l:gold
+The Futurist|M|tech|h|87|80|74|ringg|Has already watched this match|b:lean s:olive h:slick hc:silver v:vision g:turtle c1:black c2:teal x:smirk eb:arch j:narrow ns:wedge n:silver o:crossed l:teal
+All Heart Hart Hartley|M|flip|f|80|86|78|under|One heart. Uses all of it.|b:athletic s:brown h:twists hc:black f:soul g:jacket c1:pink c2:red pt:hearts q:headband qc:red fp:hearts pc:red x:laugh eb:worry ns:broad o:pray l:pink
+“Legally Distinct” Mickeld Mouse|M|chaos|h|75|84|86|dirty|Please direct all questions to his lawyer|b:lean s:grey h:slick hc:black q:mouse qc:navy fp:mouse g:overalls c1:green c2:gold n:bow x:cheeky es:big eb:arch j:round o:hips l:lime
+Cat from Cats (2019)|M|flip|h|83|87|66|hilite|The digital fur is still loading|b:lean s:orange h:wild hc:ginger q:ears qc:orange fp:catface pc:white g:fursuit c1:orange c2:white x:smirk es:reptile e:green eb:thin j:narrow o:hips l:orange
+Deckin Halls|M|beef|f|83|73|69|power|Fa la la la lights out|b:big s:fair h:short hc:brown f:bushy q:antlers qc:brown g:knit c1:red c2:green x:laugh es:big ns:red dt:rosy j:round o:fists l:red
+The Long Way Down to a Cold Dark Place|M|blood|h|93|67|83|monster|You are already falling|b:big s:void h:bald q:hood qc:black g:robe c1:black c2:purple pt:galaxy x:shock es:glow e:ice eb:none ns:slits o:down l:purple
+Daragh McClodagh|M|blood|f|86|81|72|hard|Two fists and eleven cousins|b:athletic s:porcelain h:short hc:ginger f:beard q:flatcap qc:green g:waist c1:green c2:brown pt:check x:cheeky es:squint eb:thick dt:freckles ns:broken j:square o:fists l:green
+Heather on Earth|F|flip|f|88|77|80|crowd|A place on the top rope|b:fit s:fair h:longcurl hc:blond q:flowers qc:purple g:singlet c1:purple c2:white n:angel x:smile es:big eb:thin ns:button dt:rosy lc:pink o:wave l:purple
+Liz(ard)|F|tech|h|87|66|71|subs|It's short for something|b:fit s:green h:bald q:crest qc:green fp:scaly pc:lime g:singlet c1:gold c2:green pt:snake x:fork es:reptile e:gold eb:none ns:slits j:point o:hips w:yes l:lime
+Stephanie|F|blood|f|85|71|76|bleed|She has rabies. Her name is still Stephanie.|b:fit s:fair h:wild hc:blond g:top c1:teal c2:white m:heart x:foam es:wide eb:cock ns:button mk:tears o:fists w:yes l:teal
+Helllga|F|beef|h|88|74|81|monster|Thrown out of three circles so far|b:strong s:red h:braids hc:blond q:viking qc:grey n:batwings g:plate c1:black c2:red m:flame x:fangs es:reptile e:gold eb:slant ns:hook j:angular lc:black o:fist l:red
+Jenn Knifer|F|blood|h|86|69|72|bleed|The sharpest one in any room|b:fit s:olive h:bangs hc:black sk:red g:biker c1:black c2:red x:smirk es:cat eb:slant ns:wedge mk:smoky mc:red lc:red j:heart o:knife l:red
+A woman who is a furry, a maid, and a nun all at once.|F|chaos|f|91|92|95|show|She contains multitudes, and she vacuums them|b:fit s:porcelain h:bob hc:ginger q:habitears qc:black fp:catface pc:white g:maid c1:black c2:white m:cross x:smile es:big e:green eb:thin mk:liner lc:pink o:pray l:pink
+Blorb Gorbins|F|chaos|f|76|62|64|crowd|Learned to wrestle from intercepted broadcasts|b:big s:green h:bald q:antennae qc:green g:jumpsuit c1:grey c2:purple x:smile es:three e:red eb:none ns:slits j:round o:peace l:lime
+Maisy May, Private Eye|F|tech|f|89|83|73|story|She knows who did it, and with which chair|b:fit s:fair h:bob hc:brown q:fedora qc:brown g:trench c1:brown c2:white n:tie x:smirk es:side eb:cock ns:button lc:red j:heart o:glass l:gold
+Red Queen|F|chaos|h|84|91|87|heatm|Off with their singlets!|b:strong s:porcelain h:big hc:red q:crown qc:gold g:robe c1:red c2:white pt:hearts x:shout es:cat eb:thin mk:shadow mc:blue lc:red dt:spot j:heavy o:point l:red
+Porkpie|F|beef|f|82|63|65|power|Named after the hat|b:big s:pink h:pigtails hc:blond q:porkpie qc:black g:overalls c1:blue c2:red x:smile es:big eb:thin ns:snout dt:rosy j:round o:thumb l:pink
+Very Greasy Jessica|F|flip|h|85|68|62|mouse|Nobody has ever kept hold of her|b:fit s:olive h:wet hc:black g:tank c1:grey c2:brown pt:splat x:cheeky es:sleepy eb:thick dt:grease ns:wedge lc:brown o:flex1 l:gold
+“Eco Terrorist” Daisy Earthchild|F|blood|f|81|78|68|dare|Chained herself to the top rope|b:fit s:tan h:dreads hc:brown q:flowers qc:white g:battle c1:green c2:brown x:shout es:big eb:slant dt:freckles ns:button fp:under pc:green o:sign l:lime`;
+/* what a wrestler goes by where there's only room for one name: their last word, or, for a name that doesn't end in one, the name here */
+const SHORT_N={"Three Minis in a Trenchcoat, But It's Actually One Guy Doing Amazing Acting":'Three Minis','A woman who is a furry, a maid, and a nun all at once.':'The Furry Maid Nun','Cat from Cats (2019)':'Cat','The Long Way Down to a Cold Dark Place':'The Long Way Down','Heather on Earth':'Heather','Maisy May, Private Eye':'Maisy May','“Lives in a Cereal Box” Cheery O':'Cheery O','Red Queen':'Red Queen','The Crab':'The Crab',
+ "A Dog That The Rules Don't Say Is Banned":'The Dog','The Grinch Who Stole My Heart':'The Grinch','The Man of 2 Holds':'2 Holds','Rudy, from Football':'Rudy','Turtle, From Entourage':'Turtle','Pissboy, P.H.D':'Pissboy','Term Life Insurance Plan':'Term Life','Cuba Gooding III':'Gooding'};
+function lastOf(n){n=String(n||'');return Object.prototype.hasOwnProperty.call(SHORT_N,n)?SHORT_N[n]:n.split(' ').slice(-1)[0]}
 const sbsOn=st=>!!((st||(typeof S!=='undefined'?S:null))||{}).sbs;
 const sexOf=w=>w&&(w.sx||w.g)||'M';
 /* a division in words: "Men's", "Women's", or "Open" where there is only one */
@@ -97,5 +132,5 @@ const SBS_PPV_NAMES={rumble:'Royal Rumble on the Bay',revolution:'Breakup on the
  allin:'Sturgeon Bay Slam',slam:'Cherry Slam',allout:'Supper Club Showdown',gear:'Ice Shanty Throwdown',worlds:'Lake Effect'};
 const SBS_TEAMS=[['Miles Away','team',['“Miles Away” Sarah Thorüd','“Miles Away” Connor Thorüd']],['Wall to Wall','team',['He-Carpet','She-Carpet']]];
 Object.assign(window,{SBS_RAW,sbsOn,sexOf,divWord,SBS_ST,sbsMake,sbsCast,SBS_TITLE_N,sbsTitles,SBS_PPV_NAMES,SBS_TEAMS});
-/* the stage a TKSim x SBS PPV uses: the 2026 PPV with the same key (ppvtheme.js, matchcard.js) */
+/* the stage a Battle for Meatopia PPV uses: the 2026 PPV with the same key (ppvtheme.js, matchcard.js) */
 window.sbsPpvKey=t=>{if(!sbsOn())return null;const n=String(t||'').toLowerCase();return Object.keys(SBS_PPV_NAMES).find(k=>n.startsWith(SBS_PPV_NAMES[k].toLowerCase()))||null};

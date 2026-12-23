@@ -12,7 +12,7 @@
 'use strict';
 (function(){
 const A_MUST='must',A_CH='chance',A_MIND='mind',A_OFF='office';
-const L=w=>w.name.split(' ').slice(-1)[0];
+const L=w=>lastOf(w.name);
 const card=()=>(S.card&&S.card.p)||[];
 /* every segment a wrestler is in tonight */
 function segs(id){const c=card();const out=[];c.forEach((sl,i)=>{if(!sl||!sl.d)return;let ids=[];
@@ -430,7 +430,7 @@ window.segH=segH;
 const statP=v=>clamp(Math.round((v-55)/8),1,5);
 window.statP=statP;
 const chemP=c=>c>=10?5:c>=6?4:c>=3?3:c>=0?2:1;
-const L=w=>w.name.split(' ').slice(-1)[0];
+const L=w=>lastOf(w.name);
 /* the four ingredients of a match */
 function mdOf(m,sh){const r=rateMatch(m,{ppv:sh.ppv,allin:sh.ppv&&SUPER(S.week),special:!!sh.special,preview:true});if(!r.bd||isSq(m))return {r,sq:true};
  /* v392: parts are found by name. v626: each part carries its bucket (b Basics, s Story, n Spectacle, c Condition) */
@@ -475,7 +475,7 @@ window.mdOf=mdOf;
 function starTop(ws){return (ws||[]).slice().sort((a,b)=>b.pop-a.pop)}
 function starV(ws){const t=starTop(ws).map(w=>w.pop);return t.length?(t[0]+(t[1]!=null?t[1]:t[0]))/2:0}
 function starP(ws){const v=starV(ws);return !v?0:v<62?1:v<70?2:v<78?3:v<86?4:5}
-function starW(ws){const t=starTop(ws),p=starP(ws);if(!t.length)return ['',''];const nm=t.slice(0,p>=4?2:1).map(w=>w.name.split(' ').slice(-1)[0]).join(' & ');
+function starW(ws){const t=starTop(ws),p=starP(ws);if(!t.length)return ['',''];const nm=t.slice(0,p>=4?2:1).map(w=>lastOf(w.name)).join(' & ');
  return [p>=5?'Huge draw':p>=4?'Big draw':p>=3?'Some draw':'Little draw',nm]}
 Object.assign(window,{starP,starW,starV});
 /* v455: how far the result can land from what's on paper, with what's causing it */

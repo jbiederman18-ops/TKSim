@@ -14,7 +14,7 @@
 (function(){
 const CF_MIN=25,CF_P=.4,CF_GAP=8,TRUCE_WKS=4;
 const WS_P=.14;
-const last=n=>String(n||'').split(' ').slice(-1)[0];
+const last=n=>lastOf(String(n||''));
 const morx=(w,d,why)=>{if(!w||!d)return;if(typeof mlog==='function')mlog(w,d,why);else w.mor=clamp(w.mor+d,0,100)};
 
 /* ===================== BACKSTAGE CONFRONTATIONS ===================== */

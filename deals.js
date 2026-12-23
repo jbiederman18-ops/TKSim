@@ -119,7 +119,7 @@ const ccDeal=(m,id)=>m&&m.ccOk&&m.ccOk[id];
 function ccLosers(m,b){if(!m||!m.sides||m.nc||m.type==='open'&&!(m.open&&m.open.who))return [];/* v140: in a 3+ person match only the one taking the pin is really losing */const ids=m.sides.flat().length>=3&&typeof pinOf==='function'?[pinOf(m)].filter(Boolean):m.sides.flatMap((s,i)=>i===m.winner?[]:s);return ids.map(id=>S.w[id]).filter(w=>w&&w.own===b&&ccOn(w)&&!w.inj&&!ccHeld(m,w))}
 /* an agreement only holds while the booking still matches it (a protected finish must still be protected) */
 function ccHeld(m,w){const d=ccDeal(m,w.id);if(!d)return false;if(d.k==='prot')return finOf(m)!=='clean';return true}
-function ccTag(m){const l=ccLosers(m,'p');return l.length?`<span class="tg bad">🪑 ${esc(l.map(w=>w.name.split(' ').slice(-1)[0]).join(', '))} won't agree to lose</span>`:''}
+function ccTag(m){const l=ccLosers(m,'p');return l.length?`<span class="tg bad">🪑 ${esc(l.map(w=>lastOf(w.name)).join(', '))} won't agree to lose</span>`:''}
 function ccOpp(m,w){const win=(m.sides[m.winner]||[]).map(id=>S.w[id]).filter(Boolean);return win.sort((a,b)=>b.pop-a.pop)[0]||null}
 /* the finish that protects them in this match, or why there isn't one */
 function ccProtFin(m){const cur=finOf(m);if(cur!=='clean')return {k:cur};const ks=m.title?['cheat','upset']:['cheat','upset','co','dq'];const k=ks.find(k=>FINS[k]&&!finWhy(m,k));

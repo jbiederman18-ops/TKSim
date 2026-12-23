@@ -47,7 +47,7 @@ function arcLine(a,k){const D=aD(a);const T=ARC_TEXT[a.k]||{};const SL=arcStoryO
 /* ---- small helpers ---- */
 const aW=id=>S.w[id];
 const aMine=id=>{const w=aW(id);return !!(w&&w.own==='p')};
-const aLast=w=>w.name.split(' ').slice(-1)[0];
+const aLast=w=>lastOf(w.name);
 const aStar=w=>(w.pop||0)>=ARC_STAR;
 function arcList(){return (S.arcs=Array.isArray(S.arcs)?S.arcs:[])}
 function arcOf(id){return arcList().find(a=>a.a===id)}

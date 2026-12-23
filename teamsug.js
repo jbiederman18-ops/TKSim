@@ -15,7 +15,7 @@ const TSb=b=>{if(b==='p'||typeof ON!=='function'||!ON()||!S.priv)return TS();con
 const ownerOf=sd=>{const o=S.w[sd[0]]&&S.w[sd[0]].own;return o&&sd.every(id=>S.w[id]&&S.w[id].own===o)?o:null};
 const kOf=ids=>ids.slice().sort().join('|');
 const mine=id=>S.w[id]&&S.w[id].own==='p';
-const LN=w=>w.name.split(' ').slice(-1)[0];
+const LN=w=>lastOf(w.name);
 const names=ids=>{const n=ids.map(id=>S.w[id]?S.w[id].name:'?');return n.length>2?n.slice(0,-1).join(', ')+' and '+n[n.length-1]:n.join(' and ')};
 /* already a set team (or a team that contains all of them) — nothing to suggest */
 const named=ids=>(S.teams||[]).some(t=>t.type==='team'&&ids.every(id=>t.m.includes(id))&&t.m.length<=ids.length+1);

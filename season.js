@@ -85,7 +85,7 @@ function tourPrizeTxt(b,k){const D=TOURS[k];if(D.prize){const pz=tourPz(b,k);con
  const ct=D.title&&S.titles[D.title];return ct?`The ${ct.n} title${ct.holders[0]&&S.w[ct.holders[0]]?` (${S.w[ct.holders[0]].name} defends it in the final if entered)`:''}`:'Bragging rights and a big push'}
 /* the matches a tournament holds in a given week, from a field in seed order */
 function tourWeekPairs(k,w){const D=TOURS[k];if(D.rr){const n=D.rr.indexOf(w);return n>=0?RR4[n]:[]}return w===D.semi?[[0,3],[1,2]]:[]}
-function tourMini(id,cls){const w=S.w[id];return w?`<span class="tbw ${cls||''}">${face(w)}<b class="${w.al==='f'?'face':'heel'}">${esc(w.name.split(' ').slice(-1)[0])}</b></span>`:`<span class="tbw tbd"><b>TBD</b></span>`}
+function tourMini(id,cls){const w=S.w[id];return w?`<span class="tbw ${cls||''}">${face(w)}<b class="${w.al==='f'?'face':'heel'}">${esc(lastOf(w.name))}</b></span>`:`<span class="tbw tbd"><b>TBD</b></span>`}
 /* the field editor, on Home and in the first-week sheet alike: the whole tournament laid out, every spot tappable.
    inSheet: a spot's chooser comes back to the sheet when it's done */
 function tourEditBody(k,inSheet){const D=TOURS[k];const t=tourState('p',k);const pend=tourPending(k);const first=tourFirst(D);const f=tourField(k);
@@ -257,7 +257,7 @@ function weekTick(){if(S.phase!=='season')return;S.goal=S.goal||{};S.chant=S.cha
  brands().filter(b=>b==='p'||ON()||(typeof rvGoals==='function'&&rvGoals(b))).forEach(b=>{if(!S.goal[b]||S.goal[b].w!==wk){const last=S.goal[b]&&S.goal[b].k;const l=Object.keys(GOALS).filter(k=>k!==last&&GOALS[k].ok(sh,b));if(l.length){const rw=goalReward();S.goal[b]={k:pick(l),w:wk,cash:rw.cash,fans:rw.fans}}}
   if(!S.chant[b]||S.chant[b].w!==wk){const was=S.chant[b]&&S.chant[b].id;/* v630: the crowd only starts a chant every so often (about one week in four, never two weeks running); a quiet week is {w} with no id */
    const ranLast=!!(was&&S.chant[b].w===wk-1);
-   const pool=ownList(b).filter(w=>!w.inj&&w.id!==was&&w.pop<80);S.chant[b]={w:wk};if(pool.length&&!ranLast&&Math.random()<CHANT_ODDS){const w=pick(pool);const L=w.name.split(' ').slice(-1)[0];S.chant[b]={id:w.id,w:wk,t:pick(CHANTS).replace('{L}',L).replace(/\{U\}/g,L.toUpperCase())}}}})}
+   const pool=ownList(b).filter(w=>!w.inj&&w.id!==was&&w.pop<80);S.chant[b]={w:wk};if(pool.length&&!ranLast&&Math.random()<CHANT_ODDS){const w=pick(pool);const L=lastOf(w.name);S.chant[b]={id:w.id,w:wk,t:pick(CHANTS).replace('{L}',L).replace(/\{U\}/g,L.toUpperCase())}}}})}
 /* the crowd gets its wish: first segment on the card with the chanted wrestler gets the pop */
 function chantHit(b,ids){const c=S.chant&&S.chant[b];if(!c||c.w!==AW()||c.hit||!ids.includes(c.id))return null;const w=S.w[c.id];if(!w)return null;
  c.hit=true;w.pop=clamp(w.pop+2,1,100);w.mor=clamp(w.mor+5,0,100);return `📣 The crowd got its wish — ${w.name}! The place comes unglued (+${CHANT_ST>=.5?'½':'¼'}★, +2 popularity, +${fmtFans(CHANT_FANS)} fans).`}
@@ -266,7 +266,7 @@ function goalCheck(b,inf,rating,show,notes){const g=S.goal&&S.goal[b];if(!g||g.w
  if(b==='p'||ON())notes.push(`🎯 ${ON()?nameOf(b)+': ':''}Weekly goal hit — ${GOALS[g.k].n} (+${money(g.cash)}, +${fmtFans(g.fans)} fans).`)}
 function weekGoalsCard(){if(S.phase!=='season')return '';if(!S.goal||!S.goal.p||S.goal.p.w!==AW()||!S.chant||!S.chant.p||S.chant.p.w!==AW())weekTick();
  const g=S.goal&&S.goal.p,c=S.chant&&S.chant.p;const cw=c&&S.w[c.id];if(!(g&&GOALS[g.k])&&!cw)return '';
- return `<div class="card wkg">${g&&GOALS[g.k]?`<div class="row sb"><span><span class="tiny muted">🎯 This week's goal</span><br><b>${GOALS[g.k].i} ${esc(GOALS[g.k].n)}</b>${g.done?'':liveLine(goalLive(g.k))}</span><span class="tiny ${g.done?'good':'muted'}" style="text-align:right">${g.done?'✅ Done':`+${money(goalCash(g))}<br>+${fmtFans(g.fans)} fans`}</span></div>`:''}${cw?`<div class="row sb wkc" onclick="showW('${cw.id}')"><span><span class="tiny muted">📣 The crowd is chanting</span><br><b>${esc(c.t)}</b></span><span class="tiny muted" style="text-align:right">Book ${esc(cw.name.split(' ').slice(-1)[0])}<br>for a pop</span></div>`:''}</div>`}
+ return `<div class="card wkg">${g&&GOALS[g.k]?`<div class="row sb"><span><span class="tiny muted">🎯 This week's goal</span><br><b>${GOALS[g.k].i} ${esc(GOALS[g.k].n)}</b>${g.done?'':liveLine(goalLive(g.k))}</span><span class="tiny ${g.done?'good':'muted'}" style="text-align:right">${g.done?'✅ Done':`+${money(goalCash(g))}<br>+${fmtFans(g.fans)} fans`}</span></div>`:''}${cw?`<div class="row sb wkc" onclick="showW('${cw.id}')"><span><span class="tiny muted">📣 The crowd is chanting</span><br><b>${esc(c.t)}</b></span><span class="tiny muted" style="text-align:right">Book ${esc(lastOf(cw.name))}<br>for a pop</span></div>`:''}</div>`}
 
 /* ===================== LIVE GOAL TRACKER (v92) =====================
  Reads the card as it's booked right now and says whether the weekly goal and the network mandate are on track.
@@ -521,7 +521,7 @@ function tpRead(k,a,b,w){try{if(!a||!b||!S.w[a]||!S.w[b])return null;const m=tou
 function tpPips(x,short){if(!x)return `<span class="tpq muted tiny">${short?'':'Fill both spots to see the match'}</span>`;
  return `<span class="tpq">${[['Basics',x.p.basics],['Story',x.p.story],['Spectacle',x.p.big],['Star power',x.p.star]].slice(0,short?2:4).map(([n,v])=>`<span>${n}${segH(v)}</span>`).join('')}</span>`}
 /* the rest of the tournament after the first round, from a field in seed order: the final for a knockout, every block week for a round robin */
-const tlast=id=>id&&S.w[id]?S.w[id].name.split(' ').slice(-1)[0]:'?';
+const tlast=id=>id&&S.w[id]?lastOf(S.w[id].name):'?';
 function tourFinalBox(k,f){const D=TOURS[k];const who=D.rr?['1st in the block','2nd in the block']:[`Winner of ${tlast(f[0])} / ${tlast(f[3])}`,`Winner of ${tlast(f[1])} / ${tlast(f[2])}`];
  return `<div class="tparrow" aria-hidden="true">▼</div><div class="tpfinal"><div class="tbl">Final · ${esc(tourWkName(D.final))}</div><div class="tpfm"><span>${esc(who[0])}</span><i>vs</i><span>${esc(who[1])}</span></div>${!D.rr&&f.every(Boolean)?(()=>{/* you pick who advances, so the final can be any of four pairings: show the best one on paper */
   const best=[[0,1],[0,2],[3,1],[3,2]].map(([a,b])=>({a:f[a],b:f[b],x:tpRead(k,f[a],f[b],D.final)})).filter(o=>o.x).sort((p,q)=>q.x.s-p.x.s)[0];
@@ -534,7 +534,7 @@ function renderTourPick(){const D=TOURS[TP.k];const now=S.week===tourFirst(D)&&!
  const l=ownList('p').filter(w=>w.g===D.g).map(w=>{const rs=foes.filter(f=>f!==w.id).map(f=>tpRead(TP.k,w.id,f,fw)).filter(Boolean);
    const avg=rs.length?{p:{basics:rs.reduce((a,x)=>a+x.p.basics,0)/rs.length,story:rs.reduce((a,x)=>a+x.p.story,0)/rs.length},s:rs.reduce((a,x)=>a+x.s,0)/rs.length}:null;return {w,avg}})
   .sort((a,b)=>(a.w.inj?1:0)-(b.w.inj?1:0)||(b.avg?b.avg.s:-9)-(a.avg?a.avg.s:-9)||(b.w.pop+b.w.ring)-(a.w.pop+a.w.ring));
- const fn=foes.filter(f=>S.w[f]).map(f=>S.w[f].name.split(' ').slice(-1)[0]);
+ const fn=foes.filter(f=>S.w[f]).map(f=>lastOf(S.w[f].name));
  const row=({w,avg})=>{const i=TP.sel.indexOf(w.id);const on=i>=0;const champ=ct&&ct.holders.includes(w.id);const isPz=pz&&pz.holders.includes(w.id);const dis=w.inj||isPz;
   return `<button class="lr tprow ${dis?'out':''} ${on?'in':''}" ${dis?'disabled':''} onclick="tpToggle('${w.id}')">${face(w)}<span class="lrn"><b class="${w.al==='f'?'face':'heel'}">${esc(w.name)}</b><span class="muted tiny">${fgWord(w)} · Ring ${Math.round(w.ring)} · Pop ${Math.round(w.pop)}${champ?` · 🏆 ${esc(ct.n)} champ`:''}${isPz?` · holds the ${esc(pz.n)} title`:''}</span>${!dis&&avg?`<span class="tpvsr tiny"><span class="muted">vs ${esc(fn.join(', '))}</span>${tpPips(avg,true)}</span>`:''}${tpPlans(w).map(x=>`<span class="tiny warn" style="display:block">${x}</span>`).join('')}</span><span class="lrs">${w.inj?'OUT':on?`<b class="gold">${D.rr?'IN':'#'+(i+1)}</b>`:''}</span></button>`};
  if(TP.spot){const cw=TP.sel[at]&&S.w[TP.sel[at]];openModal(`<div class="tphd"><div class="h mhd">${D.i} ${esc(D.n)}</div><div class="tiny muted">${D.rr?'Round robin entrant':`Seed #${at+1}`}${fn.length?` · ${D.rr?'meets':'faces'} ${esc(fn.join(', '))}${D.rr?'':' in the semi-final'}`:''}</div></div>

@@ -9,7 +9,7 @@
 (function(){
 /* v572: All Stars belts are other belts (WWF, WCW, TNA…) under the same ids, so their photos are kept apart */
 const AS_=()=>typeof asOn==='function'&&!!asOn()&&typeof AS_TITLE_N!=='undefined';
-const SB_=()=>typeof sbsOn==='function'&&sbsOn();/* so are TKSim x SBS's */
+const SB_=()=>typeof sbsOn==='function'&&sbsOn();/* so are Battle for Meatopia's */
 const K=id=>SB_()?'belt:sbs:'+id:AS_()&&AS_TITLE_N[id]?'belt:as:'+id:'belt:'+id;
 let RB={};
 const ROHT={rw:"ROH World",rwom:"ROH Women's World",rtv:'ROH TV',rpure:'ROH Pure'};

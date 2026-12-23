@@ -1,13 +1,13 @@
-/* ===================== TKSim x SBS: THE CAST SCREEN AND THE EDITOR =====================
-   A TKSim x SBS game (S.sbs, data in sbs.js) opens on the cast (S.phase 'rookies', drawn by sbsView): every character is a card
+/* ===================== BATTLE FOR MEATOPIA: THE CAST SCREEN AND THE EDITOR =====================
+   A Battle for Meatopia game (S.sbs, data in sbs.js) opens on the cast (S.phase 'rookies', drawn by sbsView): every character is a card
    you can edit, switch off (w.out) or put back as they were, and you can add your own (w.sbo). Everything about them can be
    changed until the draft starts (sbsStart). After that a wrestler changes only by playing, except their name, tagline and look.
-   YOUR CAST: what you change is kept on this device (LIB: who's off, the edits, your own wrestlers), so the next TKSim x SBS
+   YOUR CAST: what you change is kept on this device (LIB: who's off, the edits, your own wrestlers), so the next Battle for Meatopia
    game opens on the cast you left. A game keeps its own copy: later edits never touch a game under way.
    Loaded after looks.js, whose editor pieces (lookTabs, lookBody, lookCard) it uses. */
 'use strict';
 (function(){
-const LIB='tksim_sbs',NAME_MAX=48,BIO_MAX=80,LO=20,HI=99;
+const LIB='tksim_sbs',NAME_MAX=80,BIO_MAX=80,LO=20,HI=99;
 const STATS=[['ring','In-ring'],['mic','Mic'],['pop','Popularity']],STYLES=['tech','blood','flip','chaos','beef'];
 const num=v=>clamp(Math.round(+v)||LO,LO,HI);
 /* ---------------- the cast you keep ---------------- */
@@ -36,7 +36,7 @@ window.sbsView=function(){const all=Object.values(S.w).sort((a,b)=>!!b.sbo-!!a.s
  const count={all:all.length,on:n,off:all.length-n,own:all.filter(w=>w.sbo).length};
  const chip=(k,t)=>`<button class="chip ${SHOW===k?'on':''}" aria-pressed="${SHOW===k}" onclick="sbsShow('${k}')">${t} ${count[k]}</button>`;
  const l=all.filter(pass);
- return pageHead('TKSim x SBS','The cast',`<b>${n}</b><small>in the draft</small>`,{sub:'Tap anyone to change them. Once the draft starts, only names and looks can change.'})+
+ return pageHead('Battle for Meatopia','The cast',`<b>${n}</b><small>in the draft</small>`,{sub:'Tap anyone to change them. Once the draft starts, only names and looks can change.'})+
  `<div class="card sbbar"><div class="flbar"><input id="sbq" type="search" placeholder="Search by name…" value="${esc(Q)}" oninput="sbsFind(this)"></div>
  <div class="chips">${chip('all','All')}${chip('on','In')}${chip('off','Out')}${chip('own','Yours')}</div>
  <div class="row"><button class="btn sec" onclick="sbsEdit()">+ Add your own</button><button class="btn sec" onclick="sbsReset()">Reset the cast</button></div></div>
@@ -46,13 +46,13 @@ window.sbsShow=k=>{SHOW=k;render()};
 let QT=0;
 window.sbsFind=e=>{Q=e.value.trim().toLowerCase();clearTimeout(QT);QT=setTimeout(()=>{const p=e.selectionStart;render();const n=document.getElementById('sbq');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(_){}}},180)};
 window.sbsFlip=id=>{const w=pre()&&S.w[id];if(!w)return;if(w.out)delete w.out;else w.out=1;libPut();save();render()};
-window.sbsReset=()=>{if(!pre()||!confirm('Put every SBS character back as they started, and in the draft? Wrestlers you added stay.'))return;
+window.sbsReset=()=>{if(!pre()||!confirm('Put every original character back as they started, and in the draft? Wrestlers you added stay.'))return;
  Object.values(S.w).forEach(w=>{if(!w.sbo)delete S.w[w.id]});sbsCast().forEach(x=>{const w=sbsMake(x);w.tr=trDeal(w);S.w[w.id]=w});libPut();save();render();toast('The cast is back to the original.')};
 /* everyone who's out leaves this game, the teams form, and the draft opens */
 window.sbsStart=function(){if(!pre()||inDraft().length<need())return;
  Object.values(S.w).forEach(w=>{if(w.out)delete S.w[w.id];else{w.pop0=w.pop;w.tr=trDeal(w)}});
  SBS_TEAMS.forEach(([n,type,m])=>{const l=m.map(x=>'sbs-'+slug(x)).filter(id=>S.w[id]);if(l.length>1)S.teams.push({id:'t'+(S.nid++),n,type,m:l})});
- news(`🐟 TKSim x SBS: ${Object.keys(S.w).length} wrestlers, one division, and every title open to everyone. Draft your roster and win the fan war on the road to ${SBS_PPV_NAMES.mania} and ${SBS_PPV_NAMES.allin}.`);
+ news(`🐟 Battle for Meatopia: ${Object.keys(S.w).length} wrestlers, one division, and every title open to everyone. Draft your roster and win the fan war on the road to ${SBS_PPV_NAMES.mania} and ${SBS_PPV_NAMES.allin}.`);
  startDraft();render();window.scrollTo(0,0)};
 
 /* ---------------- the editor ---------------- */

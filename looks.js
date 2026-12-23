@@ -22,12 +22,12 @@ const f1=n=>Math.round(n*10)/10;
 let RND=Math.random;const any=a=>a[Math.floor(RND()*a.length)],odds=n=>RND()<n;
 /* ---------- the choices ---------- */
 /* skin: base, shadow, light, deep shadow */
-const SKINS={porcelain:['#f3c9a9','#c98a6c','#ffe6cf','#8a4b3a'],fair:['#e8b48a','#b5764f','#ffd3ac','#7a432c'],tan:['#d99a68','#a4633f','#f6c391','#6d3821'],olive:['#c49a5e','#8c6436','#e6c488','#57391a'],brown:['#94592f','#613418','#c4854f','#3a1c0c'],deep:['#6d4027','#432414','#a4683f','#26120a'],green:['#5f9a4e','#35662f','#93cc74','#1c3b1c'],blue:['#4f93b0','#2b5a78','#86cbdc','#163347'],grey:['#8d91a0','#585b6c','#bcc0cc','#30323e']};
+const SKINS={porcelain:['#f3c9a9','#c98a6c','#ffe6cf','#8a4b3a'],fair:['#e8b48a','#b5764f','#ffd3ac','#7a432c'],tan:['#d99a68','#a4633f','#f6c391','#6d3821'],olive:['#c49a5e','#8c6436','#e6c488','#57391a'],brown:['#94592f','#613418','#c4854f','#3a1c0c'],deep:['#6d4027','#432414','#a4683f','#26120a'],green:['#5f9a4e','#35662f','#93cc74','#1c3b1c'],blue:['#4f93b0','#2b5a78','#86cbdc','#163347'],grey:['#8d91a0','#585b6c','#bcc0cc','#30323e'],red:['#cf3f2e','#86201c','#f67a58','#4a1013'],pink:['#ee9aa6','#b9606f','#ffc6cb','#75333f'],orange:['#dd8a3e','#9a5320','#fbbb74','#5a2d10'],purple:['#9268bd','#5c3a86','#bf97e2','#331d50'],void:['#34315a','#1f1c3a','#5a5690','#121022']};
 const PEOPLE=['porcelain','fair','tan','olive','brown','deep'];/* the skins the dice pick from */
 const COL={red:'#d8322a',orange:'#ee7a24',gold:'#f2b632',lime:'#9bd42c',green:'#23924a',teal:'#18b7c9',blue:'#1c55d8',navy:'#22346e',purple:'#6a35d8',pink:'#ff4fa0',white:'#eceaf0',grey:'#8a8d9c',black:'#2b2b34',brown:'#7a4a2a'};
 /* hair: base, light, shadow */
 const HAIR={black:['#2d2733','#5f5470','#17131c'],brown:['#6a4026','#a06a40','#3c2214'],blond:['#ffd34d','#fff3b8','#c98a1c'],ginger:['#c9501c','#ff9a4a','#7d2a0c'],silver:['#aeb4c4','#f4f6ff','#6a7088'],white:['#e9ecf4','#ffffff','#8d95b0'],red:['#d8322a','#ff8a6a','#7d120e'],pink:['#ff4fa0','#ffb0d4','#a81f62'],purple:['#7c3fd0','#b98cf2','#43207a'],blue:['#2a6ae8','#86b4ff','#153a8c'],green:['#38b04c','#9df08c','#17602a']};
-const EYES={brown:'#5a3416',hazel:'#8a6a2a',green:'#3f8a4a',blue:'#3f86c9',ice:'#7fb8c9',grey:'#6d7684',red:'#d02a2a'};
+const EYES={brown:'#5a3416',hazel:'#8a6a2a',green:'#3f8a4a',blue:'#3f86c9',ice:'#7fb8c9',grey:'#6d7684',red:'#d02a2a',gold:'#f2c230'};
 const BUILD={lean:{sw:178,cw:122,ww:92,nw:47,aw:64},athletic:{sw:200,cw:138,ww:98,nw:57,aw:76},big:{sw:226,cw:168,ww:158,nw:66,aw:92},woman:{sw:140,cw:92,ww:68,nw:33,aw:46},strongwoman:{sw:158,cw:102,ww:76,nw:37,aw:54},bigwoman:{sw:176,cw:128,ww:118,nw:42,aw:64}};
 const M=w=>sexOf(w)!=='F';/* sexOf (sbs.js): w.g, or w.sx where everyone shares one division */
 const names=o=>Object.fromEntries(Object.keys(o).map(k=>[k,k[0].toUpperCase()+k.slice(1)]));
@@ -39,25 +39,33 @@ const HAIRS=[['Short',{short:'Short',buzz:'Buzz cut',crop:'Cropped fringe',part:
 /* facial hair, the same way */
 const BEARDS=[['Clean and short',{none:'None',stubble:'Stubble',heavy:'Heavy stubble',soul:'Soul patch',strap:'Chin strap',boxed:'Short beard'}],
 ['Moustaches',{stache:'Moustache',pencil:'Pencil',handlebar:'Handlebar',walrus:'Walrus',horse:'Horseshoe',fu:'Fu Manchu',chops:'Mutton chops',friendly:'Chops and moustache'}],
-['Goatees',{goatee:'Goatee',circle:'Circle beard',vandyke:'Van Dyke',goatbraid:'Braided goatee'}],
+['Creatures',{tentacles:'Tentacles'}],
+ ['Goatees',{goatee:'Goatee',circle:'Circle beard',vandyke:'Van Dyke',goatbraid:'Braided goatee'}],
 ['Beards',{beard:'Beard',lincoln:'No moustache',curlbeard:'Curly beard',bushy:'Bushy beard',long:'Long beard',forked:'Forked beard',braidbeard:'Braided beard',wizard:'Wizard beard'}]];
 /* the styles a streak doesn't show in */
 const NOSTREAK=['potter','wild','buzz','curly','flat','thin','bald','longcurl','topknot','buns','braids','sidebraid','crownbraid','cornrows','viking','twists','afro','puffpair','hightop'];
 const POSES=[['Standing',{down:'Arms down',crossed:'Arms crossed',turned:'Turned',chin:'Chin down',hips:'Hands on hips',fists:'Fists up',flex1:'One-arm flex',flex:'Double biceps',pray:'Hands together'}],
 ['Hand signs',{point:'Number one',fist:'Raised fist',rock:'Horns up',peace:'Peace',wave:'Open hand',thumb:'Thumbs up',ear:'Hand to the ear',salute:'Salute'}],
-['Holding something',{mic:'On the mic',bat:'Baseball bat',kendo:'Kendo stick',chair:'Steel chair',cash:'Cash',rose:'Rose',broom:'Broom',guitar:'Guitar',cup:'Party cup',book:'Rulebook'}]];
-const HATS=[['Caps and bands',{none:'None',headband:'Headband',bandana:'Bandana',cap:'Cap',backcap:'Backwards cap',visor:'Visor',beanie:'Beanie',bobble:'Bobble hat',bucket:'Bucket hat',beret:'Beret'}],
-['Hats',{cowboy:'Cowboy hat',fedora:'Fedora',bowler:'Bowler',tophat:'Top hat',sombrero:'Sombrero',peaked:'Peaked cap',pirate:'Pirate hat',wizard:'Wizard hat',santa:'Santa hat',chef:"Chef's hat",party:'Party hat',jester:'Jester hat',hood:'Hood'}],
+['Holding something',{mic:'On the mic',bat:'Baseball bat',kendo:'Kendo stick',chair:'Steel chair',cash:'Cash',rose:'Rose',broom:'Broom',guitar:'Guitar',cup:'Party cup',book:'Rulebook',knife:'Knife',glass:'Magnifying glass',pan:'Ham and eggs',jug:'Moonshine jug',sign:'Protest sign'}],
+ ['Creatures',{claws:'Claws up'}]];
+const HATS=[['Caps and bands',{none:'None',headband:'Headband',bandana:'Bandana',cap:'Cap',backcap:'Backwards cap',visor:'Visor',beanie:'Beanie',bobble:'Bobble hat',bucket:'Bucket hat',beret:'Beret',flatcap:'Flat cap'}],
+['Hats',{cowboy:'Cowboy hat',fedora:'Fedora',bowler:'Bowler',tophat:'Top hat',sombrero:'Sombrero',peaked:'Peaked cap',pirate:'Pirate hat',wizard:'Wizard hat',santa:'Santa hat',chef:"Chef's hat",party:'Party hat',jester:'Jester hat',hood:'Hood',porkpie:'Porkpie hat',habit:"Nun's veil"}],
 ['Crowns and helmets',{crown:'Crown',tiara:'Tiara',flowers:'Flower crown',halo:'Halo',viking:'Viking helmet',spartan:'Spartan helmet',kabuto:'Samurai helmet',hardhat:'Hard hat'}],
-['Ears and more',{horns:'Horns',ears:'Cat ears',bunny:'Bunny ears',bow:'Bow',mouse:'Mouse ears',dogears:'Floppy ears',laurel:'Laurel wreath',phones:'Headphones'}]];
+['Ears and more',{horns:'Horns',ears:'Cat ears',bunny:'Bunny ears',bow:'Bow',mouse:'Mouse ears',dogears:'Floppy ears',laurel:'Laurel wreath',phones:'Headphones'}],
+ ['Creatures',{antennae:'Antennae',eyestalks:'Eyestalks',antlers:'Festive antlers',crest:'Lizard crest',earfins:'Ear fins',squid:'Squid mantle',habitears:'Veil with cat ears'}]];
 const GEAR=[['Ring gear',{singlet:'Singlet',oneshoulder:'One-strap singlet',top:'Crop top',halter:'Halter top',tank:'Tank top',bare:'Bare chest',straps:'Medallion',rash:'Rash guard',net:'Fishnet top',harness:'Harness',braces:'Braces',corset:'Corset'}],
 ['Shirts',{tee:'T-shirt',cutoff:'Ripped tee',shirt:'Open collar',jersey:'Jersey',ref:'Referee shirt',hoodie:'Hoodie',turtle:'Turtleneck',knit:'Festive jumper'}],
 ['Jackets and coats',{jacket:'Jacket',studs:'Studded jacket',biker:'Biker jacket',varsity:'Varsity jacket',track:'Track top',puffer:'Puffer jacket',vest:'Vest',battle:'Battle vest',trench:'Trench coat',furcoat:'Fur coat'}],
 ['Dressed up',{suit:'Suit',tux:"Showman's suit",waist:'Waistcoat',robe:'Robe',feather:'Feathered robe',cape:'Cape',general:'Dress uniform'}],
-['Costumes',{gi:'Martial arts gi',jumpsuit:'Jumpsuit',overalls:'Dungarees',apron:'Apron',strait:'Straitjacket',hero:'Superhero',vampire:'Vampire',mummy:'Mummy',skeleton:'Skeleton',toga:'Toga',fur:'Fur pelt',armor:'Samurai armour',plate:'Knight armour'}]];
+['Costumes',{gi:'Martial arts gi',jumpsuit:'Jumpsuit',overalls:'Dungarees',apron:'Apron',strait:'Straitjacket',hero:'Superhero',vampire:'Vampire',mummy:'Mummy',skeleton:'Skeleton',toga:'Toga',fur:'Fur pelt',armor:'Samurai armour',plate:'Knight armour',maid:'Maid',cereal:'Cereal box',minis:'Crowded trench coat'}],
+ ['Creatures',{fursuit:'Fur all over',shell:'Crab shell'}]];
 /* face shapes: half the jaw's width, half the chin's, where the chin ends, half the width at the cheeks */
 const JAWS={normal:[62,29,288,75],square:[74,50,288,75],round:[73,40,284,82],long:[58,26,300,74],narrow:[52,15,292,72],heavy:[86,60,294,84],jowly:[88,58,286,84],lantern:[66,50,306,76],point:[54,12,300,78]},JAWSF={normal:[53,17,280,69],angular:[63,32,281,70],round:[65,29,274,76],long:[50,18,293,67],heart:[45,10,282,74],heavy:[72,38,284,77],jowly:[72,34,276,82],lantern:[58,34,294,72],point:[46,8,290,72]};
 const LIPS={nude:'#b5705c',coral:'#e8604a',red:'#cc1f2c',pink:'#f0569a',berry:'#8e1f4a',brown:'#6b3226',purple:'#7a3ac0',blue:'#2f6fd8',black:'#241f2b',gold:'#d9a531'};
+/* parts that make a creature of someone: chosen by hand, never by the dice (a prospect's face is drawn from the list without them). Matched by key alone, so a key here can't be one another row uses */
+const BEAST=['tentacles','reptile','glow','three','snout','slits','grease','fangs','fork','foam','catface','scaly','antennae','eyestalks','antlers','crest','earfins','squid','habit','habitears','fursuit','shell','maid','cereal','minis','angel','batwings','claws','vision'];
+/* what stands behind the shoulders */
+const BACKS=['fins','angel','batwings'];
 const GROUPS={h:HAIRS,f:BEARDS,o:POSES,q:HATS,g:GEAR};/* choices the editor shows under headings */
 const flat=G=>Object.assign({},...G.map(g=>g[1]));
 const outs=(first,no)=>{const all=flat(GEAR);return Object.fromEntries([first,...Object.keys(all).filter(k=>k!==first&&!no.includes(k))].map(k=>[k,k==='singlet'&&first==='top'?'Leotard':all[k]]))},OUTM=outs('singlet',['top','halter','corset']),OUTF=outs('top',['bare']);/* the first is what a look with nothing chosen gets */
@@ -67,16 +75,16 @@ const OPTS=[
 ['s','body','Skin',names(SKINS),k=>SKINS[k][0]],
 ['o','pose','Pose',flat(POSES)],
 ['l','body','Rim light',names(COL),k=>COL[k]],
-['x','face','Expression',{stern:'Stern',smile:'Smile',grin:'Big grin',laugh:'Laughing',smirk:'Smirk',wink:'Wink',pout:'Pout',tongue:'Tongue out',shock:'Shocked',crazy:'Unhinged',sad:'Gutted',scowl:'Scowl',snarl:'Snarl',shout:'Shouting',frown:'Deep frown',cheeky:'Lopsided grin'},null,(w,k)=>k.k!=='lucha'],
+['x','face','Expression',{stern:'Stern',smile:'Smile',grin:'Big grin',laugh:'Laughing',smirk:'Smirk',wink:'Wink',pout:'Pout',tongue:'Tongue out',shock:'Shocked',crazy:'Unhinged',sad:'Gutted',scowl:'Scowl',snarl:'Snarl',shout:'Shouting',frown:'Deep frown',cheeky:'Lopsided grin',fangs:'Fangs',fork:'Forked tongue',foam:'Foaming'},null,(w,k)=>k.k!=='lucha'],
 ['j','face','Face shape',w=>M(w)?{normal:'Regular',square:'Square',round:'Round',long:'Long',narrow:'Narrow',heavy:'Heavy jaw',jowly:'Jowly',lantern:'Lantern jaw',point:'Pointed chin'}:{normal:'Regular',angular:'Square',round:'Round',long:'Long',heart:'Heart',heavy:'Heavy jaw',jowly:'Full cheeks',lantern:'Strong chin',point:'Pointed chin'},null,(w,k)=>k.k!=='lucha'],
-['es','face','Eyes',{normal:'Regular',wide:'Wide',narrow:'Narrow',heavy:'Heavy-lidded',cat:'Upturned',droop:'Downturned',deep:'Deep-set',big:'Big',sleepy:'Big and sleepy',side:'Side-eye',squint:'Squinting'}],
+['es','face','Eyes',{normal:'Regular',wide:'Wide',narrow:'Narrow',heavy:'Heavy-lidded',cat:'Upturned',droop:'Downturned',deep:'Deep-set',big:'Big',sleepy:'Big and sleepy',side:'Side-eye',squint:'Squinting',reptile:'Reptile',glow:'Glowing',three:'Three eyes'}],
 ['eb','face','Eyebrows',{normal:'Regular',thin:'Thin',thick:'Thick',mono:'Monobrow',slit:'Slit',bushy:'Bushy',slant:'Angry slant',arch:'High arch',worry:'Worried',cock:'One raised',none:'None'},null,(w,k)=>k.k!=='lucha'],
-['ns','face','Nose',{normal:'Regular',button:'Button',broad:'Broad',long:'Long',hook:'Hooked',broken:'Broken',big:'Big',red:'Big and red',wedge:'Pointed'},null,(w,k)=>k.k!=='lucha'],
-['dt','face','Details',{none:'None',freckles:'Freckles',lines:'Weathered',gaunt:'Hollow cheeks',spot:'Beauty spot',nosering:'Nose ring',studs:'Studs',plaster:'Nose plaster',shiner:'Black eye',rosy:'Rosy cheeks',folds:'Smile lines'},null,(w,k)=>k.k!=='lucha'],
+['ns','face','Nose',{normal:'Regular',button:'Button',broad:'Broad',long:'Long',hook:'Hooked',broken:'Broken',big:'Big',red:'Big and red',wedge:'Pointed',snout:'Snout',slits:'Slits'},null,(w,k)=>k.k!=='lucha'],
+['dt','face','Details',{none:'None',freckles:'Freckles',lines:'Weathered',gaunt:'Hollow cheeks',spot:'Beauty spot',nosering:'Nose ring',studs:'Studs',plaster:'Nose plaster',shiner:'Black eye',rosy:'Rosy cheeks',folds:'Smile lines',grease:'Greasy shine'},null,(w,k)=>k.k!=='lucha'],
 ['e','face','Eye colour',names(EYES),k=>EYES[k]],
 ['f','beard','Facial hair',flat(BEARDS),null,(w,k)=>k.k!=='lucha'],
 ['fc','beard','Facial hair colour',Object.assign({same:'Same as hair'},names(HAIR)),k=>k==='same'?null:HAIR[k][0],(w,k)=>k.k!=='lucha'&&k.f!=='none'],
-['fp','paint','Face paint',{none:'None',star:'Star',band:'Smeared eyes',half:'Half face',under:'Under the eyes',mime:'Mime',stripes:'Tiger stripes',skull:'Skull',dog:'Dog nose',mouse:'Whiskers',hearts:'Hearts'},null,(w,k)=>k.k!=='lucha'],
+['fp','paint','Face paint',{none:'None',star:'Star',band:'Smeared eyes',half:'Half face',under:'Under the eyes',mime:'Mime',stripes:'Tiger stripes',skull:'Skull',dog:'Dog nose',mouse:'Whiskers',hearts:'Hearts',catface:'Cat',scaly:'Scales'},null,(w,k)=>k.k!=='lucha'],
 ['pc','paint','Paint colour',names(COL),k=>COL[k],(w,k)=>k.k!=='lucha'&&k.fp&&k.fp!=='none'],
 ['mk','paint','Eye make-up',{none:'None',liner:'Eyeliner',shadow:'Eyeshadow',smoky:'Smoky',tears:'Running mascara'},null,(w,k)=>k.k!=='lucha'],
 ['mc','paint','Eyeshadow colour',names(COL),k=>COL[k],(w,k)=>k.k!=='lucha'&&['shadow','smoky'].includes(k.mk)],
@@ -88,16 +96,16 @@ const OPTS=[
 ['g','gear','Outfit',w=>M(w)?OUTM:OUTF],
 ['c1','gear','Main colour',names(COL),k=>COL[k]],
 ['c2','gear','Second colour',names(COL),k=>COL[k]],
-['pt','gear','Pattern',{none:'Plain',stripes:'Stripes',pin:'Pinstripe',check:'Flannel',split:'Two-tone',tiger:'Tiger',leopard:'Leopard',camo:'Camo',flames:'Flames',floral:'Floral',stars:'Stars',dots:'Polka dots',checker:'Checkerboard',argyle:'Argyle',zigzag:'Zigzag',zebra:'Zebra',snake:'Snakeskin',hearts:'Hearts',skulls:'Skulls',bolts:'Lightning',splat:'Paint splatter',galaxy:'Galaxy',sequins:'Sequins',scales:'Fish scales',clay:'Clay splashes'},null,(w,k)=>!['bare','straps','armor','plate','net','harness','braces','ref','jersey','knit','puffer','mummy','skeleton'].includes(k.g)],
-['m','gear','Emblem',{none:'None',bolt:'Lightning',star:'Star',skull:'Skull',hammer:'Hammer',heart:'Heart',cross:'Cross',flame:'Flame',moon:'Moon',sun:'Sun',crown:'Crown',paw:'Paw print',spade:'Spade',dollar:'Dollar',anchor:'Anchor',eye:'Eye'},null,(w,k)=>['singlet','oneshoulder','tank','top','straps','tee','cutoff','jersey','hoodie','turtle','rash','varsity','gi','jumpsuit','overalls','apron','hero','armor','plate'].includes(k.g)],
+['pt','gear','Pattern',{none:'Plain',stripes:'Stripes',pin:'Pinstripe',check:'Flannel',split:'Two-tone',tiger:'Tiger',leopard:'Leopard',camo:'Camo',flames:'Flames',floral:'Floral',stars:'Stars',dots:'Polka dots',checker:'Checkerboard',argyle:'Argyle',zigzag:'Zigzag',zebra:'Zebra',snake:'Snakeskin',hearts:'Hearts',skulls:'Skulls',bolts:'Lightning',splat:'Paint splatter',galaxy:'Galaxy',sequins:'Sequins',scales:'Fish scales',clay:'Clay splashes'},null,(w,k)=>!['bare','straps','armor','plate','net','harness','braces','ref','jersey','knit','puffer','mummy','skeleton','fursuit','shell'].includes(k.g)],
+['m','gear','Emblem',{none:'None',bolt:'Lightning',star:'Star',skull:'Skull',hammer:'Hammer',heart:'Heart',cross:'Cross',flame:'Flame',moon:'Moon',sun:'Sun',crown:'Crown',paw:'Paw print',spade:'Spade',dollar:'Dollar',anchor:'Anchor',eye:'Eye'},null,(w,k)=>['singlet','oneshoulder','tank','top','straps','tee','cutoff','jersey','hoodie','turtle','rash','varsity','gi','jumpsuit','overalls','apron','hero','armor','plate','maid'].includes(k.g)],
 ['q','head','Headwear',flat(HATS)],
 ['qc','head','Headwear colour',names(COL),k=>COL[k],(w,k)=>k.q&&k.q!=='none'],
 ['k','head','Mask',{none:'None',lucha:'Lucha mask'}],
 ['md','head','Mask design',{bolt:'Lightning',plain:'Plain',star:'Star',flame:'Flame',cross:'Cross',moon:'Moon',sun:'Sun',wings:'Wings',split:'Two-tone'},null,(w,k)=>k.k==='lucha'],
-['v','head','Eyewear',{none:'None',shades:'Shades',gold:'Gold shades',up:'Shades up',glasses:'Glasses',goggles:'Goggles',patch:'Eyepatch',binos:'Binoculars'}],
-['n','extra','Around the neck',{none:'None',gold:'Gold chain',silver:'Silver chain',tie:'Tie',bow:'Bow tie',clergy:'Priest collar',scarf:'Scarf',boa:'Feather boa',lei:'Flower garland',fins:'Fins'}],
+['v','head','Eyewear',{none:'None',shades:'Shades',gold:'Gold shades',up:'Shades up',glasses:'Glasses',goggles:'Goggles',patch:'Eyepatch',binos:'Binoculars',vision:'Headset'}],
+['n','extra','Neck and back',{none:'None',gold:'Gold chain',silver:'Silver chain',tie:'Tie',bow:'Bow tie',clergy:'Priest collar',scarf:'Scarf',boa:'Feather boa',lei:'Flower garland',fins:'Fins',angel:'Feathered wings',batwings:'Bat wings'}],
 ['t','extra','Arm tattoos',{none:'None',left:'Left arm',right:'Right arm'},null,(w,k)=>!COVERED.includes(k.g)],
-['w','extra','Wristbands',{no:'No',yes:'Yes'},null,(w,k)=>(k.o==='crossed'||!!RAISE[k.o])&&!['suit','tux','trench'].includes(k.g)],
+['w','extra','Wristbands',{no:'No',yes:'Yes'},null,(w,k)=>(k.o==='crossed'||!!RAISE[k.o])&&!['suit','tux','trench','minis'].includes(k.g)],
 ['z','extra','Scar',{no:'No',yes:'Yes'},null,(w,k)=>k.k!=='lucha']
 ];
 /* whole faces in one tap, at the top of the Face tab: each sets every row in FACE_ROWS, and any of them can be changed after */
@@ -252,7 +260,7 @@ function figure(r){const sk=SKINS[r.skin]||SKINS.tan,[S,SH,HI,DK]=sk,B=BUILD[r.b
    if(g.studs)[[.52,322],[.68,328],[.84,336],[.97,354]].forEach(([k,y])=>{const x=CX+s*(sw*k),h=26;const q=`M${x-11} ${y+8}L${f1(x+s*6)} ${y-h}L${x+11} ${y+8}Z`;body+=`<path d="${q}" fill="${lit?'#eef1f6':'#8d93a3'}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`})})}
  body+=wr.over;if(cross&&jack)body+=crossed();
  if(g.chain)body+=chain(g.chain,nw,cw);
- if(g.neck&&g.neck!=='fins'&&(['scarf','boa','lei'].includes(g.neck)||!(suit||['tee','apron','jumpsuit','cutoff','jersey','waist'].includes(g.k))))body+=neckwear(g.neck,nw,c2,line,F);
+ if(g.neck&&!BACKS.includes(g.neck)&&(['scarf','boa','lei'].includes(g.neck)||!(suit||['tee','apron','jumpsuit','cutoff','jersey','waist'].includes(g.k))))body+=neckwear(g.neck,nw,c2,line,F);
  /* --- head --- */
  const [jw,ch,by,ck]=r.jaw;
  const head=sym([[0,F?56:48],[46,F?62:56],[73,96],[F?72:78,148],[ck,192],[jw,238],[ch,by-7],[0,by]]);
@@ -274,7 +282,11 @@ function figure(r){const sk=SKINS[r.skin]||SKINS.tan,[S,SH,HI,DK]=sk,B=BUILD[r.b
  const up=Math.max(ht?ht.up:0,ht&&ht.cut?0:hr.up);/* the picture starts higher when tall hair needs the room */
  const top=lift?lift.map(q=>raised(r,form,ls,g,sw,aw,F,...q)).join('')+hh:hh;
  const pic=x=>x&&`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="640" viewBox="0 ${-up*K} 480 640" shape-rendering="crispEdges"><defs>${defs}</defs>${x}</svg>`;
- if(g.neck==='fins')wr.back=(wr.back||'')+[1,-1].map(s=>form(P(at([[sw*.5,350],[sw*.8,250,1],[sw*.98,276],[sw+22,232,1],[Math.min(sw+34,236),290],[238,300,1],[232,360],[238,400,1],[sw*.9,440]],s),true),s<0?c2:dark(c2,.35),[[sw*.86,262],[sw+18,244],[234,304],[236,390]].map(q=>ink(at([[sw*.55,380],q],s),7)).join('')+ink(at([[sw*.6,350],[sw*.94,276]],s),9,'rgba(255,255,255,.4)'),6)).join('');return {back:pic((wr.back?`<g transform="translate(0 ${UP})">${wr.back}</g>`:'')+(ht&&ht.back||'')+hr.back),body:pic(`<g transform="translate(0 ${UP})">${body}</g>`),head:pic(H),top:pic(top),up}}
+ if(g.neck==='fins')wr.back=(wr.back||'')+[1,-1].map(s=>form(P(at([[sw*.5,350],[sw*.8,250,1],[sw*.98,276],[sw+22,232,1],[Math.min(sw+34,236),290],[238,300,1],[232,360],[238,400,1],[sw*.9,440]],s),true),s<0?c2:dark(c2,.35),[[sw*.86,262],[sw+18,244],[234,304],[236,390]].map(q=>ink(at([[sw*.55,380],q],s),7)).join('')+ink(at([[sw*.6,350],[sw*.94,276]],s),9,'rgba(255,255,255,.4)'),6)).join('');
+ if(g.neck==='angel')wr.back=(wr.back||'')+[1,-1].map(s=>{const X=q=>at(q,s),lt=mix2(c2,'#ffffff',.6),q=(x,y,a,l,w,f)=>{const C=Math.cos(a),D=Math.sin(a),z=(u,v,k)=>[x+C*u-D*v,y+D*u+C*v,k];return form(P(X([z(0,-w*.4),z(l*.6,-w*.55),z(l,0),z(l*.6,w*.55),z(0,w*.4)]),true),s<0?f:dark(f,.16),ink(X([z(0,0),z(l*.8,0)]),6,dark(f,.35)),6)};
+   /* the long quills first, then two shorter rows over their roots, then the leading edge */return [[96,330,.95,110],[100,300,.62,122],[108,270,.3,126],[118,240,-.02,120],[130,212,-.34,112],[142,186,-.66,104],[150,164,-1,92]].map(([x,y,a,l])=>q(x,y,a,l,40,c2)).join('')+[[90,320,.8,74],[96,286,.4,80],[106,252,.05,78],[120,220,-.3,74],[134,190,-.7,68]].map(([x,y,a,l])=>q(x,y,a,l,38,lt)).join('')+ink(X([[70,360],[92,270],[124,196],[156,146]]),36)+ink(X([[72,356],[93,270],[124,198],[154,152]]),24,s<0?'#ffffff':lt)}).join('');
+ if(g.neck==='batwings')wr.back=(wr.back||'')+[1,-1].map(s=>{const f=s<0?c2:dark(c2,.3),X=q=>at(q,s);return form(P(X([[sw*.4,370],[104,230],[128,150],[158,70,1],[180,120],[238,160,1],[222,206],[238,262,1],[212,282],[226,346,1],[200,344],[sw*.9,430]]),true),f,[[[158,76],[172,190],[236,162]],[[166,130],[170,230],[236,262]],[[160,110],[150,260],[224,344]]].map(q=>ink(X([q[0],[(q[0][0]+q[2][0])/2-6,(q[0][1]+q[2][1])/2],q[2]]),9,dark(f,.65))).join('')+ink(X([[120,230],[140,150],[156,92]]),12,mix2(f,'#ffffff',.35)),7)}).join('');
+ return {back:pic((wr.back?`<g transform="translate(0 ${UP})">${wr.back}</g>`:'')+(ht&&ht.back||'')+hr.back),body:pic(`<g transform="translate(0 ${UP})">${body}</g>`),head:pic(H),top:pic(top),up}}
 /* ---------- outfits ----------
    WEARS: the ones built on a shirt: v where the neckline ends, s how far down the sleeve comes and in what (1 the main colour, 2 the
    second, or a colour), b the shirt's own colour if it isn't the main one, x its texture, m the emblem's place and size (or false).
@@ -284,12 +296,14 @@ const WHITE='#eceaf0',STEEL='#c9ccd6';
 const WEARS={tee:{v:350,s:[438,1]},apron:{v:350,b:2,s:[438,2],m:0},jumpsuit:{v:334,s:[660,1]},armor:{v:334,b:.55,s:[640,.55],m:0},
  cutoff:{v:372},shirt:{v:372,s:[446,1],m:0},ref:{v:366,s:[446,1],x:'ref',m:0},jersey:{v:362,s:[466,1],m:0},hoodie:{v:338,s:[660,1],m:[0,506,.72]},turtle:{v:300,s:[660,1],m:[0,450,.72]},knit:{v:334,s:[660,1],x:'knit',m:0},
  rash:{v:334,s:[660,2]},varsity:{v:340,s:[660,2],m:[-.5,436,.55]},track:{v:320,s:[660,1],m:0},puffer:{v:310,s:[660,1],x:'quilt',m:0},general:{v:318,s:[660,1],m:0},
- waist:{v:340,b:WHITE,s:[660,WHITE],m:0},vampire:{v:340,b:WHITE,s:[660,WHITE],m:0},gi:{v:470,s:[660,1],m:[-.5,452,.5]},hero:{v:334,s:[660,1],m:0},strait:{v:318,s:[660,1],m:0},skeleton:{v:334,s:[660,1],m:0},mummy:{v:306,s:[660,1],x:'wraps',m:0},plate:{v:334,b:.55,s:[640,.55],m:0}};
-const KIN={bare:'none',studs:'jacket',biker:'jacket',furcoat:'robe',feather:'robe',tux:'suit',trench:'suit',battle:'vest'};
+ waist:{v:340,b:WHITE,s:[660,WHITE],m:0},vampire:{v:340,b:WHITE,s:[660,WHITE],m:0},gi:{v:470,s:[660,1],m:[-.5,452,.5]},hero:{v:334,s:[660,1],m:0},strait:{v:318,s:[660,1],m:0},skeleton:{v:334,s:[660,1],m:0},mummy:{v:306,s:[660,1],x:'wraps',m:0},plate:{v:334,b:.55,s:[640,.55],m:0},
+ fursuit:{v:306,s:[660,1],x:'furry',m:0},maid:{v:340,s:[436,1],m:0},cereal:{v:350,b:WHITE,s:[438,WHITE],m:0}};
+const KIN={bare:'none',studs:'jacket',biker:'jacket',furcoat:'robe',feather:'robe',tux:'suit',trench:'suit',minis:'suit',battle:'vest'};
 /* outfits with long sleeves: no tattoo shows */
 const COVERED=['jacket','studs','robe','suit',...Object.keys(KIN).filter(k=>['jacket','robe','suit'].includes(KIN[k])),...Object.keys(WEARS).filter(k=>WEARS[k].s&&WEARS[k].s[0]>500)];
 /* outfits a woman wears a top under */
 const UNDER=['jacket','robe','straps','vest','fur','net','harness','braces','overalls','cape','toga'];
+const SKINS_OF=s=>Object.values(SKINS).find(q=>q[0]===s)||SKINS.tan;
 function wear(k,C){const {form,clipTo,cw,ww,nw,sw,aw,F,c1,c2,cd,PT,g,S,FL}=C,L=at,T=(p,w,c,t)=>ink(at(p),w,c,t),lt=mix2(c1,'#ffffff',.16),dk1=dark(c1,.42),G=COL.gold;
  const gl='rgba(255,255,255,.34)',shade=(a=.3,o=.36)=>fill(P(L([[cw*a,270],[cw*a+6,440],[cw*a-10,560],[cw*a,720],[420,720],[420,270]]),true),'#000',o);
  const st=(p,w,c)=>`<path d="${P(L(p))}" fill="none" stroke="${c}" stroke-width="${w}"/>`,rope=(p,w,c)=>st(p,w+10,INK)+st(p,w,c),B=(p,c,i='',w=6)=>form(P(L(p),true),c,i,w),sy=h=>[...h,...h.slice().reverse().filter(q=>q[0]).map(([x,y,z])=>[-x,y,z])],dot=(x,y,z,c,w=5)=>`<circle cx="${CX+x}" cy="${y}" r="${z}" fill="${c}" stroke="${INK}" stroke-width="${w}"/>`,two=f=>f(-1)+f(1),R=(x,y,w,h)=>[[x,y,1],[x+w,y,1],[x+w,y+h,1],[x,y+h,1]];
@@ -348,6 +362,22 @@ function wear(k,C){const {form,clipTo,cw,ww,nw,sw,aw,F,c1,c2,cd,PT,g,S,FL}=C,L=a
  toga:()=>{const p=[[-sw*.78,314,1],[-sw*.26,316],[cw*.1,400],[cw*.7,474],[cw+24,510,1],[cw+30,740,1],[-cw-30,740,1],[-cw-20,480],[-sw*.7,380]];on=B(p,c1,PT+shade(.3)+[[-.62,.1],[-.5,.4],[-.38,.72]].map(([a,b],i)=>T([[sw*a,330],[cw*(a+.3),440+i*6],[cw*b,560-i*20],[cw+20,600-i*34]],8,i%2?dk1:'rgba(0,0,0,.55)')).join('')+T([[-sw*.7,350],[-cw*.8,470],[-cw*.5,700]],9,gl)+st([[-sw*.26,316],[cw*.1,400],[cw*.7,474],[cw+30,512]],20,c2));over=B([[-sw*.8,322],[-sw*.6,304],[-sw*.24,312],[-sw*.3,350],[-sw*.56,372],[-sw*.76,356]],c1,PT+T([[-sw*.66,320],[-sw*.6,360]],6)+T([[-sw*.46,312],[-sw*.44,360]],6))+dot(-sw*.32,346,14,G)},
  halter:()=>{const p=[[-nw*.86,296,1],[-cw*.5,380],[-cw-10,452],[-cw-14,552,1],[cw+14,552,1],[cw+10,452],[cw*.5,380],[nw*.86,296,1],[nw*.3,316,1],[14,400],[0,424,1],[-14,400],[-nw*.3,316,1]],d=P(L(p),true);on=fill(d,c1)+clipTo(d,PT+shade(.3))+st([...p,p[0]],13,c2)+st([...p,p[0]],5,INK)+pec+two(s=>T([[s*ww*.6,566],[s*ww*.45,612],[s*ww*.5,650]],s<0?5:7));over=crew(c2,316)},
  corset:()=>{const p=[[-cw-12,428,1],[-cw*.5,398],[0,430,1],[cw*.5,398],[cw+12,428,1],[cw+10,500],[ww+6,590],[ww+22,740,1],[-ww-22,740,1],[-ww-6,590],[-cw-10,500]],d=P(L(p),true);on=fill(d,c1)+clipTo(d,PT+shade(.34)+two(s=>T([[s*cw*.46,410],[s*ww*.46,590],[s*ww*.56,740]],7)+T([[s*cw*.8,420],[s*ww*.8,590],[s*ww*.9,740]],6))+T([[-cw*.7,430],[-ww*.66,580]],9,gl))+st([...p,p[0]],6,INK)+st([[-cw-12,434],[-cw*.5,406],[0,438],[cw*.5,406],[cw+12,434]],11,c2)+[456,496,536,576,616,656].map(y=>st([[-15,y],[15,y+26]],7,c2)+st([[15,y],[-15,y+26]],7,c2)).join('')+pec},
+ /* fur from neck to wrist, a pale belly and a ruff */
+ fursuit:()=>{const f=(x,y)=>T([[x-6,y-10],[x-2,y+4],[x+7,y+16]],9,dark(c2,.3));on=B(sy([[0,372],[cw*.42,392],[cw*.6,470],[cw*.62,580],[cw*.5,740,1],[0,740]]),c2,shade(.12,.28)+[[-.3,430],[.1,420],[-.1,470],[.34,480],[-.36,520],[.06,530],[-.18,580],[.3,590],[-.36,640],[.04,650]].map(([x,y])=>f(cw*x,y)).join(''));over=fluff([[-nw-18,304],[-nw*.8,326],[-nw*.3,342],[nw*.3,342],[nw*.8,326],[nw+18,304]],F?17:21,c2)},
+ /* a crab's carapace: a ridged back plate over the shoulders, a segmented belly */
+ shell:()=>{on=B([[-sw*.72,330,1],[0,352],[sw*.72,330,1],[cw+10,430],[cw+22,560],[cw+6,740,1],[-cw-6,740,1],[-cw-22,560],[-cw-10,430]],c1,shade(.4,.34))+B(sy([[0,372],[cw*.5,386],[cw*.74,470],[cw*.66,740,1],[0,740]]),c2,shade(.1,.26)+[424,472,520,568,616,664].map(y=>T([[-cw,y-8],[0,y+8],[cw,y-8]],8,dark(c2,.5))).join('')+T([[-cw*.44,410],[-cw*.54,480]],9,gl));
+  over=two(s=>form(P(L([[nw+16,300],[sw*.6,296],[sw*.72,262,1],[sw*.84,308],[sw+6,290,1],[sw+6,340],[Math.min(sw+36,238),350,1],[sw+12,392],[sw+16,430,1],[sw-aw*.5,412],[sw-aw,426,1],[sw*.5,366]],s),true),c1,sh(s,.4)+(s<0?ink(L([[sw*.52,316],[sw*.8,328],[sw,360]],s),10,gl):'')+[[.62,346],[.82,362],[.74,390]].map(([x,y])=>`<circle cx="${CX+s*sw*x}" cy="${y}" r="8" fill="${s<0?lt:dark(c1,.55)}"/>`).join(''),6))},
+ /* a black dress under a frilled apron */
+ maid:()=>{const fr=(l,z=11)=>l.map(([x,y])=>`<circle cx="${f1(CX+x)}" cy="${f1(y)}" r="${z+4}" fill="${INK}"/>`).join('')+l.map(([x,y])=>`<circle cx="${f1(CX+x)}" cy="${f1(y)}" r="${z}" fill="${x>cw*.2?dark(c2,.32):c2}"/>`).join(''),e=[[.46,398],[.5,420],[.52,444],[.54,468],[.56,492],[.6,516]];
+  on=pec+two(s=>rope([[s*cw*.44,410],[s*(nw+16),316]],20,s>0?dark(c2,.3):c2)+fr(e.map(([x,y])=>[s*cw*x,y])))+B([[-cw*.46,392,1],[cw*.46,392,1],[cw*.54,520],[cw*.8,560],[cw*.9,740,1],[-cw*.9,740,1],[-cw*.8,560],[-cw*.54,520]],c2,shade(.18,.28))+B([[-cw-20,528,1],[cw+20,528,1],[cw+20,556,1],[-cw-20,556,1]],c1,shade(.2,.3))+(g.mark?mark(g.mark,CX,462,.5,c1===c2?INK:c1):'')+fr([-.4,-.2,0,.2,.4].map(x=>[cw*x,394]),10);
+  over=flaps(c2)+two(s=>B([[0,366],[s*34,346,1],[s*38,392,1]],c1,s>0?sh(1,.3):''))+dot(0,368,9,G)},
+ /* a box with armholes, its lid open behind the head: rings of cereal in a bowl on the front */
+ cereal:()=>{const w=cw+34,ring=(x,y,z,c=G)=>`<circle cx="${CX+x}" cy="${y}" r="${z}" fill="none" stroke="${INK}" stroke-width="${z*.9+11}"/><circle cx="${CX+x}" cy="${y}" r="${z}" fill="none" stroke="${c}" stroke-width="${z*.9}"/>`,oat='#e0a64e',b=sw*.86;
+  back=B([[-b,150,1],[b,150,1],[b,400,1],[-b,400,1]],mix2(c1,'#ffffff',.2),fill('M250 0H480V420H250Z','#000',.25))+two(s=>B([[s*b,150,1],[s*Math.min(b+62,236),196,1],[s*Math.min(b+62,236),330,1],[s*b,380,1]],mix2(c1,'#ffffff',.45),sh(s,.3)));
+  on=B([[-w,362,1],[w,362,1],[w,740,1],[-w,740,1]],c1,PT+B([[-w-10,392,1],[w+10,374,1],[w+10,436,1],[-w-10,454,1]],c2,'',5)+[-52,0,52].map((x,i)=>ring(x,414-x*.07,12,WHITE)).join('')+[[-46,486],[0,474],[46,486],[-22,496],[24,496]].map(([x,y])=>ring(x,y,11,oat)).join('')+B([[-82,502,1],[82,502,1],[62,570],[30,590,1],[-30,590,1],[-62,570]],WHITE,shade(.05,.24)+T([[-60,524],[60,524]],10,c2))+shade(.42,.26)+T([[-w+10,376],[-w+10,600]],8,gl))},
+ /* somebody is looking out from between the buttons, twice */
+ minis:()=>{W.trench();const [,,HI]=SKINS_OF(S),peep=(y,h)=>B([[-46,y-30],[0,y-44],[46,y-30],[52,y],[44,y+32],[0,y+42],[-44,y+32],[-52,y]],'#15131c',`<circle cx="${CX}" cy="${y+8}" r="37" fill="${S}"/>`+fill(P(L([[12,y-40],[14,y+50],[60,y+50],[60,y-40]]),true),dark(S,.3))+fill(`M${CX-42} ${y-36}h84v18h-84Z`,h)+[-15,15].map(x=>fill(`M${CX+x-9} ${y-6}h18v18h-18Z`,'#f4f0e4')+fill(`M${CX+x-3} ${y}h9v12h-9Z`,INK)).join('')+T([[-12,y+27],[0,y+31],[12,y+27]],7),6)+two(s=>[-12,4,20].map(d=>B([[s*38,y+d-7],[s*58,y+d-7],[s*60,y+d+6],[s*38,y+d+6]],s<0?HI:S,'',4)).join(''));
+  over+=peep(452,'#6a4026')+peep(566,'#c9501c')},
  /* over a jacket, a robe, a suit or a vest */
  biker:()=>{over=two(s=>ink(L([[cw*.7,520],[cw*.98,566]],s),17)+ink(L([[cw*.71,522],[cw*.97,564]],s),8,STEEL)+dot(s*cw*.66,350,6,STEEL,4)+dot(s*cw*.5,452,6,STEEL,4)+form(P(L([[sw*.52,318],[sw*.8,326],[sw*.92,342],[sw*.82,352],[sw*.54,340]],s),true),lt,sh(s,.4),5)+dot(s*sw*.6,330,5,STEEL,3))+Array.from({length:10},(_,i)=>fill(`M${CX-cw*.45-(i%2)*4} ${478+i*24}h12v12h-12Z`,STEEL)).join('')},
  trench:()=>{over=two(s=>[590].map(y=>form(P(L([[-6,y,1],[cw+22,y-6,1],[cw+22,y+26,1],[-6,y+32,1]],s),true),dk1,sh(s,.3),6)).join('')+[470,540].map(y=>dot(s*cw*.52,y+(s>0?0:0),9,c2)).join('')+form(P(L([[sw*.54,318],[sw*.82,326],[sw*.94,344],[sw*.84,354],[sw*.56,340]],s),true),lt,sh(s,.4),5)+dot(s*sw*.62,331,6,c2,4))+B(R(-24,584,48,44),G,'',5)+fill(P(L(R(-10,597,20,18)),true),INK)},
@@ -392,6 +422,7 @@ const HAND={
 /* a fist round a prop, from the back of the hand: the fingers go away round the far side of it, so no fingertips and no thumb, only the
    knuckles and a back that runs on into the wrist. grip: the prop stands upright. lean: it goes up to the right, the fingers straight across
    it; worked out along the two diagonals, u down the fingers to the wrist and v up the prop, p pixels to a finger */
+HAND.claw=[7,[],[],['..hh......ss...','.hhs......sss..','hhss.......ssd.','hhss.......ssd.','hhsss.....sssd.','hhssk.....kssd.','hhsss....kssdd.','hhssks...sssdd.','hhssss..ksssdd.','hhsssskksssddd.','.hhsssssssssdd.','.hhssssssssddd.','..hhsssssssdd..','...hsssssssd...','....hsssssd....','....kkkkkkk....','.....hsssd.....','.....hsssd.....']];
 HAND.grip=[5,[4,10],[4,10],['..hhhhhss....','.hhssssshss..','dsssssshhsss.','kkkkkkshhssss','dhhhhhsshssssd','dssssshhsssssd','kkkkkkshhssssd','dhhhhhsshssssd','dssssshhsssssd','kkkkkkshhssssd','.dhhhsshsssssd','.ddsssshsssssd','..dkkksssssssdd','.....kdssssssdd','......ksssssddd']];
 [['lean',4],['leanF',3]].forEach(([k,p])=>{const n=p*2,R=[],e=p===4?17:14;for(let j=0;j<20;j++){let q='';for(let i=0;i<20;i++){const u=i+j-(p===4?14:11),v=i-j+(p===4?3:2),f=((v%p)+p)%p,W=u>n+1,lo=W?-n+2:u<-4||u>n-1?-n+1:-n,hi=W?n-3:u<-4||u>n-1?n-2:n-1;
   q+=u<-6||u>e||v<lo||v>hi?'.':!W&&f===0&&v>-n&&u<(p===4?3:2)?'k':v<lo+2||u>n-2&&v<0||W&&v<0?'d':u<-4?'s':u<n-3&&u>-4&&(f===p-1||u>1&&u<4&&f>0)&&v<hi?'h':'s'}R.push(q)}HAND[k]=[p===4?8:6,[],[],R]});
@@ -405,7 +436,7 @@ function hand(r,k,x,y,s,F){const [S,SH,HI]=SKINS[r.skin]||SKINS.tan,[ax,dc,dr,ma
    RAISE: which arm (1: the wrestler's left, on the right of the picture), where the hand goes and what it does. AT: the hand's place,
    as far out from the middle and as high as this, for men and for women */
 const RAISE={point:[[1,'up','point']],fist:[[1,'up','fist']],rock:[[1,'up','rock']],peace:[[1,'up','peace']],wave:[[1,'up','open']],thumb:[[1,'chest','thumb']],ear:[[1,'out','cup']],salute:[[1,'out','blade']],flex1:[[1,'flex','back']],flex:[[1,'flex','back'],[-1,'flex','back']],fists:[[1,'guard','back'],[-1,'guard','back']],pray:[[1,'pray','pray'],[-1,'pray','pray']],
- mic:[[1,'mic','grip','mic']],bat:[[1,'hold','lean','bat']],kendo:[[1,'hold','lean','kendo']],chair:[[1,'side','grip','chair']],cash:[[1,'fan','grip','cash']],rose:[[1,'rose','lean','rose']],broom:[[1,'pole','grip','broom']],cup:[[1,'fan','grip','cup']],book:[[1,'fan','grip','book']],guitar:[[1,'neck','grip','guitar'],[-1,'strum','back']]};
+ mic:[[1,'mic','grip','mic']],bat:[[1,'hold','lean','bat']],kendo:[[1,'hold','lean','kendo']],chair:[[1,'side','grip','chair']],cash:[[1,'fan','grip','cash']],rose:[[1,'rose','lean','rose']],broom:[[1,'pole','grip','broom']],cup:[[1,'fan','grip','cup']],book:[[1,'fan','grip','book']],knife:[[1,'fan','grip','knife']],glass:[[1,'fan','grip','glass']],pan:[[1,'fan','grip','pan']],jug:[[1,'fan','grip','jug']],sign:[[1,'pole','grip','sign']],claws:[[1,'guard','claw'],[-1,'guard','claw']],guitar:[[1,'neck','grip','guitar'],[-1,'strum','back']]};
 const AT={pole:[[136,404],[114,398]],up:[[164,276],[140,296]],mic:[[74,372],[58,366]],chest:[[132,356],[108,356]],guard:[[88,272],[74,280]],pray:[[14,430],[12,424]],hold:[[58,430],[46,420]],rose:[[66,424],[52,414]],side:[[98,408],[84,398]],fan:[[82,412],[70,404]],neck:[[150,306],[122,310]],strum:[[56,500],[50,490]]};
 /* the hand that comes to the head, drawn along the forearm: flat with its fingertips at the brow, or cupped behind the ear */
 function headHand(r,form,E,W,s,F){const [S,SH,HI]=SKINS[r.skin]||SKINS.tan,z=F?.86:1,X=q=>at(q,s),D=(q,f)=>fill(P(X(q),true),f);
@@ -478,6 +509,15 @@ function raised(r,form,ls,g,sw,aw,F,s,place,kind,prop){if(place==='flex'||place=
     +[-30,86].map(x=>form(P(m([[x-13,108,1],[x+13,108,1],[x+13,130,1],[x-13,130,1]]),true),'#2c2c36','',5)).join('')})()),
   /* five notes, white round the edge, with a portrait in the middle */
   cash:()=>[56,30,4,-22,-48].map((t,j)=>{const A=t*Math.PI/180,k=(x,y,z)=>[x*Math.cos(A)-y*Math.sin(A),x*Math.sin(A)+y*Math.cos(A)+4,z];return form(P(m([k(-29,-26,1),k(-29,-146,1),k(29,-146,1),k(29,-26,1)]),true),'#d9efcb',fill(P(m([k(-19,-34,1),k(-19,-136,1),k(19,-136,1),k(19,-34,1)]),true),j%2?'#4f9a55':'#62ad62')+fill(P(m([k(-12,-88),k(0,-104),k(12,-88),k(0,-72)]),true),'#e6f6d8')+T([k(0,-98),k(0,-88),k(0,-78)],'#2c6a37',8)+T([k(-10,-124),k(0,-125),k(10,-124)],'#d9efcb',7),6)}).join(''),
+  /* a kitchen knife, point up */
+  knife:()=>form(P(m([[-15,-34,1],[17,-34,1],[17,-120],[4,-176],[-15,-206,1]]),true),'#dfe3ec',fill(P(m([[4,-30],[6,-210],[40,-210],[40,-30]]),true),'#8d93a6')+T([[-8,-50],[-8,-110],[-9,-170]],'#ffffff',8),6)+form(P(m([[-20,-36,1],[22,-36,1],[22,-22,1],[-20,-22,1]]),true),'#c9ccd6','',5)+form(P(m([[-13,-24,1],[14,-24,1],[14,54],[-12,54]]),true),'#34343f','',5),
+  glass:()=>{const [x,y]=m([[0,-104]])[0],z=u*54;return form(P(m([[-11,-54,1],[11,-54,1],[13,54],[-13,54]]),true),'#7a4a2a','',5)+`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(z)}" fill="#bfe3f2" stroke="${INK}" stroke-width="${f1(26*u)}"/><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(z)}" fill="none" stroke="${COL.gold}" stroke-width="${f1(14*u)}"/>`+T([[-30,-104],[-22,-126],[-2,-136]],'#ffffff',11)+T([[12,-78],[28,-92]],'#7fb8d2',10)},
+  /* a frying pan held up to the crowd: a slice of ham and a fried egg */
+  pan:()=>{const C=(x,y,z,f,w=5)=>{const [a,b]=m([[x,y]])[0];return `<circle cx="${f1(a)}" cy="${f1(b)}" r="${f1(z*u)}" fill="${f}" stroke="${INK}" stroke-width="${w}"/>`};return form(P(m([[-10,-50,1],[10,-50,1],[12,56],[-12,56]]),true),'#2c2c36','',5)+C(0,-116,78,'#4a4c5a',6)+C(0,-116,62,'#2f303b',0)
+   +form(P(m([[-50,-128],[-34,-160],[-6,-164],[8,-140],[-2,-112],[-34,-104]]),true),'#f08a94',T([[-38,-128],[-24,-146],[-8,-148]],'#ffc6cb',8),5)+C(-26,-134,6,'#fff3ea',0)+form(P(m([[-14,-104],[2,-134],[34,-138],[54,-112],[42,-80],[14,-70],[-14,-80]]),true),'#fbf8f0','',5)+C(20,-106,17,'#f7b52c',0)+C(14,-112,5,'#fff0bd',0)},
+  jug:()=>K(4,-44)(form(P(m([[-16,-150,1],[16,-150,1],[16,-120],[48,-96],[54,-40],[44,16,1],[-44,16,1],[-54,-40],[-48,-96],[-16,-120]]),true),'#d9c39a',fill(P(m([[-70,-170],[70,-170],[70,-92],[-70,-92]]),true),'#7a4a2a')+fill(P(m([[20,-160],[26,30],[80,30],[80,-160]]),true),'#000',.28)+T([[-22,-78],[18,-36]],'#3a2010',15)+T([[18,-78],[-22,-36]],'#3a2010',15),6)+form(P(m([[-12,-166,1],[12,-166,1],[12,-148,1],[-12,-148,1]]),true),'#b97b35','',5)),
+  sign:()=>form(P(m([[-8,330,1],[8,330,1],[8,-170,1],[-8,-170,1]]),true),'#b97b35',fill(P(m([[1,-180],[1,340],[30,340],[30,-180]]),true),'#7d4c1c'),5)+form(P(m([[-46,-296,1],[88,-288,1],[84,-160,1],[-48,-166,1]]),true),'#f4efdf',fill(P(m([[50,-310],[46,-150],[110,-150],[110,-310]]),true),'#cfc5a8')
+   +fill(P(m([[-14,-196,1],[-18,-244],[14,-272],[62,-270,1],[54,-222],[24,-192]]),true),'#2f9a4a')+T([[-22,-184],[8,-216],[44,-254]],'#17602a',8),6),
   /* a bud of petals wrapped round each other, cupped in green, with leaves and thorns down the stem */
   rose:()=>{const G='#3fa04c',GD='#226b33',R='#dd3030',RD='#96161f',RL='#ff7d6e',st=[[0,56],[0,2],[0,-40],[0,-92]];
    return `<g transform="rotate(${s*45} ${f1(X)} ${f1(Y-12*u)})">`+ink(m(st),24,INK)+ink(m([[0,54],[0,2],[0,-40],[0,-96]]),13,G)
@@ -601,6 +641,22 @@ function hat(r,form,hup){const {k,c,sh,c2}=r.hat,L=q=>at(q),B=(p,f,i='',w=6)=>fo
  bow:()=>{const y=-hup*3;front=form(P(L([[34,44+y],[6,14+y],[-8,22+y],[-6,62+y],[4,72+y],[34,56+y]]),true),c,T([[4,34+y],[16,44+y],[28,50+y]],7)+T([[0,28+y],[8,24+y]],7,gl))+form(P(L([[50,44+y],[78,10+y],[94,20+y],[96,60+y],[84,70+y],[50,56+y]]),true),sh,T([[84,32+y],[70,44+y],[58,50+y]],7))+B([[32,38+y],[52,38+y],[54,62+y],[30,62+y]],c2,'',5)},
  phones:()=>{const y=-hup*5;up=Math.max(0,hup-1);front=T([[-94,140],[-92,60+y*.5],[-50,14+y],[0,4+y],[50,14+y],[92,60+y*.5],[94,140]],24)+`<path d="${P(L([[-92,136],[-90,60+y*.5],[-50,17+y],[0,8+y],[50,17+y],[90,60+y*.5],[92,136]]))}" fill="none" stroke="${INK}" stroke-width="20"/><path d="${P(L([[-92,136],[-90,60+y*.5],[-50,17+y],[0,8+y],[50,17+y],[90,60+y*.5],[92,136]]))}" fill="none" stroke="${c}" stroke-width="10"/>`+[1,-1].map(s=>form(P(at([[72,118],[98,112],[114,130],[116,176],[100,196],[74,190]],s),true),s<0?c:sh,ink(at([[106,134],[108,168]],s),8,s<0?gl:'rgba(255,255,255,.12)')+ink(at([[84,116],[82,150],[86,192]],s),7)+`<circle cx="${CX+s*101}" cy="154" r="8" fill="${c2}"/>`,6)).join('')},
  jester:()=>{cut=84;up=3;front=form(P(L([[-84,96,1],[-80,50],[-56,14],[-96,-2],[-128,16],[-140,58],[-122,60],[-104,44],[-96,70]]),true),c,T([[-70,44],[-90,18],[-122,30]],10,gl))+form(P(L([[84,96,1],[80,50],[56,14],[96,-2],[128,16],[140,58],[122,60],[104,44],[96,70]]),true),dark(c2,.42),T([[84,24],[104,14],[124,32]],7,c2))+B([[-82,94,1],[-74,42],[-30,6],[0,-10],[30,6],[74,42],[82,94,1],[0,88]],c,fill(P(L([[0,-30],[0,100],[200,100],[200,-30]]),true),dark(c2,.2))+T([[-58,66],[-46,36],[-20,16]],11,gl)+T([[0,-14],[0,90]],6))+dot(-132,68,12,G)+dot(132,68,12,dark(G,.3))+dot(0,-8,12,G)+B([[-90,80],[0,70],[90,80],[72,112,1],[54,94],[34,114,1],[14,92],[-8,114,1],[-28,92],[-50,112,1],[-64,96],[-84,110,1]],c2,dk(34,dark(c2,.42)))},
+ flatcap:()=>{cut=78;front=B([[-88,96],[-98,72],[-76,38],[-20,20],[40,22],[84,44],[98,76],[86,96],[0,86]],c,dk(34)+T([[-78,70],[-54,44],[-12,32]],10,gl)+[[-50,64],[-26,48],[0,62],[24,42],[48,64],[-4,36],[66,82],[-70,84]].map(([x,y])=>`<path d="M${CX+x-6} ${y}h12v5h-12Z" fill="${c2}" opacity=".55"/>`).join(''))+B(sy([[0,80],[54,80],[92,92],[78,110],[40,114],[0,116]]),c,dk(20)+T([[-74,100],[-30,94],[10,94]],7,gl))},
+ porkpie:()=>{cut=84;const [S,SH,HI]=SKINS[r.skin];/* a pig's ears come out from under it */front=(r.ns==='snout'?[1,-1].map(s=>form(P(at([[60,84],[84,44],[128,30,1],[140,70],[120,108],[86,116]],s),true),s<0?S:SH,fill(P(at([[82,84],[98,58],[122,50,1],[124,76],[106,98]],s),true),s<0?SH:dark(SH,.3))+(s<0?ink(at([[74,72],[92,50],[116,40]],s),8,HI):''),6)).join(''):'')+B(sy([[0,28],[50,24],[70,32,1],[70,88,1],[0,92]]),c,dk(26)+T([[-60,38],[0,44],[60,38]],6)+T([[-58,70],[-58,48]],11,gl))+B(sy([[0,64],[70,62,1],[72,86,1],[0,90]]),c2,dk(26,dark(c2,.4)),4)+brim(106,82,c,17,8)},
+ habit:()=>{cut=60;up=k==='habitears'?6:1;back=form(P(L(sy([[0,6],[78,20],[124,90],[136,220],[164,400,1],[0,400]])),true),dark(c,.5),'',6);const W='#f4f2f8',WD='#b4b8cc',h=r.hair,Y=-18;
+  const both1=(outer,inner,f,i)=>B([...outer,...inner.slice().reverse(),...inner.slice(1).map(([x,y,z])=>[-x,y,z]),...outer.slice(1).reverse().map(([x,y,z])=>[-x,y,z])],f,i);
+  front=(k==='habitears'?[-1,1].map(s=>form(P(at([[16,54+Y],[36,20+Y],[84,-18+Y,1],[100,34+Y],[96,84+Y],[56,70+Y]],s),true),s<0?h.c:h.sh,fill(P(at([[44,54+Y],[54,28+Y],[78,6+Y,1],[86,40+Y],[82,66+Y]],s),true),'#ef8fa6'),6)).join(''):'')
+   +B([[-84,268],[-40,296],[0,304],[40,296],[84,268],[120,344],[60,372],[0,380],[-60,372],[-120,344]],W,fill(P(L([[24,250],[30,390],[160,390],[160,250]]),true),WD)+T([[-80,300],[-70,346]],7,'#ffffff')+T([[-30,316],[0,322],[30,316]],6,WD))
+   +both1([[0,34],[56,42],[92,84],[102,160],[98,250],[86,310]],[[0,68],[40,74],[70,100],[80,152],[78,232],[62,300]],W,fill(P(L([[40,20],[60,120],[60,330],[160,330],[160,20]]),true),WD))
+   +both1([[0,2],[62,12],[108,64],[124,150],[130,250],[158,376,1]],[[0,46],[52,54],[84,92],[96,160],[96,260],[108,376,1]],c,fill(P(L([[30,-10],[76,60],[90,380],[220,380],[220,-10]]),true),sh)+T([[-104,190],[-104,110],[-72,44],[-20,18]],10,gl)+T([[-134,350],[-116,260],[-112,200]],8,gl))},
+ habitears:()=>H.habit(),
+ /* the creatures: on the head, or on the hair when there's plenty of it */
+ antennae:()=>{up=10+hup;const y=-hup*4;front=[-1,1].map(s=>{const p=[[26,66+y],[34,20+y],[56,-10+y],[80,-26+y]];return ink(at([p[0],...p],s),22)+ink(at([p[0],...p],s),12,s<0?c:sh)+`<circle cx="${CX+s*84}" cy="${-32+y}" r="19" fill="${s<0?c2:dark(c2,.3)}" stroke="${INK}" stroke-width="6"/>`+ink(at([[s<0?92:76,-34+y],[s<0?86:80,-42+y]],s),8,'rgba(255,255,255,.6)')}).join('')},
+ eyestalks:()=>{up=12+hup;const y=-hup*4;front=[-1,1].map(s=>form(P(at([[22,74+y],[34,20+y],[40,-16+y],[72,-16+y],[70,24+y],[66,78+y]],s),true),s<0?c:sh,[54,30,6].map(j=>ink(at([[24,j+y],[72,j+4+y]],s),6,dark(c,.6))).join('')+ink(at([[34,60+y],[44,10+y]],s),8,s<0?gl:'rgba(255,255,255,.1)'),6)+`<circle cx="${CX+s*56}" cy="${-34+y}" r="30" fill="${s<0?'#f8f5ea':'#cfccc4'}" stroke="${INK}" stroke-width="6"/><circle cx="${CX+s*56+4}" cy="${-32+y}" r="14" fill="${INK}"/><circle cx="${CX+s*56-1}" cy="${-38+y}" r="5" fill="#ffffff"/>`).join('')},
+ antlers:()=>{up=9+hup;const y=-hup*4,l=[[[34,66+y],[56,36+y],[88,14+y],[98,-34+y]],[[66,30+y],[104,34+y],[132,4+y]],[[84,16+y],[66,-6+y],[60,-34+y]]],N=[COL.red,G,COL.teal,COL.lime];front=[-1,1].map(s=>l.map(q=>ink(at([q[0],...q,q[q.length-1]],s),27)).join('')+l.map(q=>ink(at([q[0],...q,q[q.length-1]],s),17,mix2(s<0?c:sh,'#ffffff',s<0?.22:.08))).join('')+[[58,40],[92,2],[112,28],[70,-12]].map(([a,b],i)=>`<circle cx="${CX+s*a}" cy="${b+y}" r="13" fill="${N[(i+(s>0?2:0))%4]}" stroke="${INK}" stroke-width="5"/>`).join('')).join('')},
+ crest:()=>{up=7;front=B(sy([[0,-36,1],[12,14],[34,-20,1],[38,26],[66,8,1],[62,46],[92,44,1],[74,96],[34,72],[0,66]]),c,dk(20)+[-1,1].map(s=>[[[0,60],[0,-24]],[[18,62],[32,-8]],[[40,70],[62,18]],[[60,84],[86,50]]].map(q=>ink(at(q,s),8,s<0?c2:dark(c2,.3))).join('')).join(''))},
+ earfins:()=>{front=[1,-1].map(s=>form(P(at([[70,122],[96,92],[132,72,1],[122,116],[152,124,1],[132,154],[154,178,1],[122,184],[126,214,1],[80,200]],s),true),s<0?c:sh,[[[78,136],[126,82]],[[80,152],[146,128]],[[80,168],[148,174]],[[80,184],[122,206]]].map(q=>ink(at(q,s),8,s<0?c2:dark(c2,.35))).join(''),6)).join('')},
+ squid:()=>{cut=86;up=13;front=[1,-1].map(s=>form(P(at([[40,-46],[92,-62],[134,-30,1],[116,2],[74,26]],s),true),s<0?c:sh,ink(at([[60,-34],[92,-38],[116,-24]],s),9,s<0?gl:'rgba(255,255,255,.12)'),6)).join('')+B([[-86,104,1],[-94,60],[-80,4],[-46,-44],[0,-74],[46,-44],[80,4],[94,60],[86,104,1],[44,94],[0,90],[-44,94]],c,dk(26)+T([[-74,60],[-62,8],[-32,-36]],13,gl)+[[-34,30,11],[-8,-10,9],[20,40,10],[42,2,9],[-52,72,8],[4,68,7],[58,66,9],[10,-42,7]].map(([x,y,z])=>`<circle cx="${CX+x}" cy="${y}" r="${z}" fill="${x>26?dark(c2,.35):c2}"/>`).join(''))},
  hood:()=>{cut=60;up=1;back=form(P(L(sy([[0,20],[70,30],[116,90],[124,180],[118,270],[150,330],[90,360],[0,360]])),true),dark(c,.6),'',6);
   front=B([[0,2],[56,14],[100,66],[116,140],[112,220],[104,290],[150,330],[96,352],[70,310],[82,230],[84,150],[70,92],[36,64],[0,58],[-36,64],[-70,92],[-84,150],[-82,230],[-70,310],[-96,352],[-150,330],[-104,290],[-112,220],[-116,140],[-100,66],[-56,14]],c,fill(P(L([[30,-20],[80,90],[92,180],[80,370],[220,370],[220,-20]]),true),sh)+T([[-96,240],[-100,140],[-80,70],[-40,28]],11,gl)+T([[-94,320],[-92,240],[-96,160]],6)+T([[0,6],[4,30],[0,56]],6))}
  };
@@ -624,6 +680,8 @@ return `<path transform="translate(${x} ${y}) scale(${s})" d="${d}" fill="${c}" 
 function paint(r,ey){const p=r.paint,c=p.c;const L=q=>at(q);if(p.k==='hearts')return '';
  if(p.k==='star')return `<path transform="translate(${CX-35} ${ey}) scale(1.05)" d="M0 -52L13 -15L48 -14L20 8L30 46L0 23L-30 42L-20 8L-46 -14L-13 -15Z" fill="${c}"/>`;
  if(p.k==='half')return fill(P(L([[0,30,1],[4,120],[-4,200],[2,320,1],[-120,320,1],[-120,30,1]]),true),c);
+ if(p.k==='catface')return fill(P(L([[0,190],[26,196],[48,222],[44,254],[20,274],[0,278],[-20,274],[-44,254],[-48,222],[-26,196]]),true),c)+[-1,1].map(s=>fill(P(at([[14,ey-26],[36,ey-40],[62,ey-26],[50,ey-20],[34,ey-24]],s),true),c)).join('');
+ if(p.k==='scaly'){const q=(x,y,f)=>`<path d="M${CX+x-12} ${y}h24v6h-6v6h-12v-6h-6Z" fill="${f}"/>`;return [-1,1].map(s=>[[66,186],[48,198],[66,210],[48,222],[60,234],[36,258],[66,120],[54,108]].map(([x,y])=>q(s*x,y,s>0?dark(c,.3):c)).join('')).join('')+[[0,78],[-24,84],[24,84],[-12,96],[12,96],[0,108]].map(([x,y])=>q(x,y,x>12?dark(c,.3):c)).join('')}
  if(p.k==='under')return [-1,1].map(s=>fill(P(at([[16,ey+16,1],[58,ey+12,1],[56,ey+26,1],[18,ey+30,1]],s),true),c)).join('');
  if(p.k==='mime')return fill(P(L([[-100,60,1],[100,60,1],[100,320,1],[-100,320,1]]),true),c)+[-1,1].map(s=>fill(P(at([[35,ey-46,1],[43,ey],[35,ey+52,1],[27,ey]],s),true),INK)).join('');
  if(p.k==='stripes')return [-1,1].map(s=>[[[94,ey+10],[58,ey+20],[24,ey+32]],[[92,ey+38],[58,ey+48],[26,ey+58]],[[84,ey+68],[60,ey+78],[42,ey+90]],[[66,60],[48,88],[30,112]]].map(q=>ink(at(q,s),26,c,'in')).join('')).join('')+ink(L([[0,60],[0,90],[0,130]]),20,c,'in');
@@ -760,6 +818,8 @@ function beard(r,form,jw,ch,by){const b=r.beard,c=b.c,hi=b.hi,sh=b.sh,[S,SH]=SKI
  const chop=(low)=>pair([[-74,142],[-88,150],[-88,206],[-76,244],[-52,low]],[[-70,150],[-70,176],[-62,206],[-46,224],[-34,low-18]],3);
  const ST={
  stubble:()=>'',heavy:()=>'',
+ tentacles:()=>{const l=[[[58,214],[84,262],[70,316],[96,356],[122,340]],[[40,250],[54,312],[36,366],[58,410],[84,398]],[[14,262],[20,330],[6,386],[22,430],[44,424]]];const one=(q,s)=>ink(at([q[0],...q],s),38,INK,'in')+ink(at([q[0],...q],s),27,s>0?sh:c,'in')+[1,2,3].map(i=>{const [x,y]=q[i];return `<circle cx="${f1(CX+s*x-(s<0?4:0))}" cy="${y-14}" r="6" fill="${s>0?c:hi}"/>`}).join('');
+  return [0,1,2].map(i=>one(l[i],1)+one(l[i],-1)).join('')},
  soul:tuft,
  strap:()=>jaw([[86,146],[86,200],[jw+11,242],[ch+14,by+2],[0,by+9]],[[75,146],[74,198],[jw-2,234],[ch,by-16],[0,by-10]],1),
  boxed:()=>full([[jw+8,266],[ch+16,by+6],[0,by+12]]),
@@ -821,7 +881,7 @@ async function lookDraw(w,look){const r=recipe(w,look),F=!M(w),down=r.pose==='ch
  const row=y=>(down?Math.round(nod(y*K)/K):y)+f.up;
  face(r,F,put,get,{S,SH,HI:HS,DK,MID,INKc,ey:row(F?26:25),ny:row(33),my:row(r.beard&&MOUTH[r.beard.k]||39),up:f.up,down});
  if(r.paint&&r.paint.k==='hearts'){const c=rgb(r.paint.c),n=row(31);['.#.#.','#####','#####','.###.','..#..'].forEach((l,j)=>[...l].forEach((h,i)=>{if(h==='#')for(const x of[F?30:29,F?45:46])put(x+i,n+j,x>40?mix(c,[20,10,20],.18):i===1&&j===1?mix(c,[255,255,255],.45):c)}))}
- if(r.paint&&['dog','mouse'].includes(r.paint.k)){const n=row(33),dg=r.paint.k==='dog',c=dg?INKc:rgb('#ff6fae');for(let i=37;i<43;i++)put(i,n-1,c);for(let i=38;i<42;i++)put(i,n,c);if(dg)put(38,n-1,[120,118,132]);else for(const d of[-1,1])for(const [y,a] of[[35,-.12],[37.4,.12]])for(let q=0;q<7;q++)put(Math.round(39.5+d*(6+q)),row(Math.round(y+a*q)),INKc)}
+ if(r.paint&&['dog','mouse','catface'].includes(r.paint.k)){const n=row(33),dg=r.paint.k==='dog',c=dg?INKc:rgb('#ff6fae');for(let i=37;i<43;i++)put(i,n-1,c);for(let i=38;i<42;i++)put(i,n,c);if(r.paint.k==='catface')for(let j=n+1;j<row(38);j++){put(39,j,INKc);put(40,j,INKc)}if(dg)put(38,n-1,[120,118,132]);else for(const d of[-1,1])for(const [y,a] of[[35,-.12],[37.4,.12]])for(let q=0;q<7;q++)put(Math.round(39.5+d*(6+q)),row(Math.round(y+a*q)),INKc)}
  light(r,F,G,Z,u);
  const o=new ImageData(W,H);for(let i=0;i<NP;i++)if(G[i]){o.data[i*4]=G[i][0];o.data[i*4+1]=G[i][1];o.data[i*4+2]=G[i][2];o.data[i*4+3]=255}
  const s=document.createElement('canvas');s.width=W;s.height=H;s.getContext('2d').putImageData(o,0,0);x.clearRect(0,0,480,640);x.imageSmoothingEnabled=false;x.drawImage(s,0,0,480,640);
@@ -871,13 +931,13 @@ function light(r,F,G,Z,up){const key=rgb(r.key),B=BUILD[r.build],cool=[22,20,34]
  const E=[];for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(!G[j*W+i]&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>i+a>=0&&i+a<W&&j+b>=0&&j+b<H&&G[(j+b)*W+i+a]))E.push(j*W+i);E.forEach(p=>G[p]=[7,6,10])}
 /* expressions that show an open mouth: they're drawn over a skull's stitches and by a mouth of their own */
 const EBS={slant:[-1,-2,-3,-4,-5,-6,-6],arch:[-5,-6,-7,-8,-8,-7,-5],worry:[-8,-7,-6,-6,-5,-4,-3],cock:[[-4,-4,-4,-4,-4,-4,-3],[-6,-7,-8,-8,-8,-7,-5]],bushy:[-3,-4,-4,-5,-5,-5,-4]};
-const OPEN=['cheeky','grin','snarl','laugh','shout','tongue','shock','crazy'];
+const OPEN=['fangs','fork','foam','cheeky','grin','snarl','laugh','shout','tongue','shock','crazy'];
 /* how high the brow sits above the eye at each column, from the nose out; a pair when the two sides differ (left, right) */
 const BROWS={stern:[-3,-4,-4,-5,-5,-4,-4],smile:[-5,-5,-6,-6,-6,-5,-4],grin:[-5,-5,-6,-6,-6,-5,-4],laugh:[-5,-6,-7,-7,-6,-5,-4],smirk:[[-5,-6,-6,-6,-6,-5,-4],[-3,-4,-4,-5,-5,-4,-4]],wink:[[-5,-6,-7,-7,-6,-5,-4],[-3,-3,-4,-4,-4,-3,-3]],scowl:[-2,-2,-3,-4,-4,-4,-3],snarl:[-2,-2,-3,-4,-5,-5,-4],shout:[-2,-3,-3,-4,-5,-5,-5],
- shock:[-7,-8,-8,-8,-8,-7,-6],crazy:[[-6,-7,-8,-8,-7,-6,-5],[-3,-3,-4,-5,-6,-6,-5]],tongue:[[-5,-6,-7,-7,-6,-5,-4],[-3,-4,-5,-5,-5,-4,-4]],frown:[-3,-3,-4,-4,-5,-5,-4],cheeky:[[-4,-5,-5,-5,-5,-4,-3],[-6,-7,-7,-7,-6,-5,-4]],sad:[-6,-6,-5,-5,-4,-4,-3],pout:[-4,-5,-6,-6,-6,-5,-4]};
+ shock:[-7,-8,-8,-8,-8,-7,-6],crazy:[[-6,-7,-8,-8,-7,-6,-5],[-3,-3,-4,-5,-6,-6,-5]],tongue:[[-5,-6,-7,-7,-6,-5,-4],[-3,-4,-5,-5,-5,-4,-4]],frown:[-3,-3,-4,-4,-5,-5,-4],cheeky:[[-4,-5,-5,-5,-5,-4,-3],[-6,-7,-7,-7,-6,-5,-4]],sad:[-6,-6,-5,-5,-4,-4,-3],pout:[-4,-5,-6,-6,-6,-5,-4],fangs:[-2,-2,-3,-4,-5,-5,-4],fork:[[-5,-6,-6,-6,-6,-5,-4],[-3,-4,-4,-5,-5,-4,-4]],foam:[[-6,-7,-8,-8,-7,-6,-5],[-3,-3,-4,-5,-6,-6,-5]]};
 function face(r,F,put,get,C){const {S,SH,HI,DK,INKc}=C,e=r.face,wh=[230,223,210],ir=rgb(r.eye||'#3c2415'),br=rgb(r.brow||INK),ey=C.ey,pk=r.paint&&r.paint.k,okS=[S,SH,HI,mix(S,SH,.5)].map(String);
  const skin=(i,j)=>{const v=get(i,j);return v&&okS.includes(String(v))},on=(i,j,c,t=1)=>{if(skin(i,j))put(i,j,t<1?mix(get(i,j),c,t):c)};
- const mk=r.mk||{},big=['shock','crazy'].includes(e),es=big?'wide':r.es;
+ const mk=r.mk||{},odd=['reptile','glow','three'].includes(r.es)?r.es:'',big=!odd&&['shock','crazy','foam'].includes(e),es=big?'wide':odd?'big':r.es;/* odd: a creature's eyes, drawn over the big ones */
  for(const s of[-1,1]){const q=(n,j,v)=>put(s<0?39-n:40+n,j,v),shut=e==='laugh'||e==='wink'&&s>0,y=ey;
   const up=es==='wide'?1:0,lid=y-1-up;/* wide: a row of eye above, so the lid sits higher */
   /* make-up goes under the lines: colour on the lid, or smoke all round */
@@ -890,7 +950,9 @@ function face(r,F,put,get,C){const {S,SH,HI,DK,INKc}=C,e=r.face,wh=[230,223,210]
     for(let n=3;n<=8;n++)q(n,top,INKc);for(let j=top+1;j<=y+1;j++){for(let n=3;n<=8;n++)q(n,j,j===top+1&&!hd?w2:wh);q(2,j,rim);q(9,j,rim)}for(let n=4;n<=7;n++)q(n,y+2,rim);q(3,y+2,SH);q(8,y+2,SH);
     if(hd){for(let n=3;n<=8;n++){q(n,y-2,mix(S,SH,.45));q(n,y-3,cr)}q(2,y-2,cr);q(9,y-2,cr);q(2,y-1,INKc);q(9,y-1,INKc);for(let n=4;n<=8;n++)q(n,y+3,SH)}
     const a=es==='side'?(s<0?3:6):5,T=hd?y:y-1;for(let j=T-(hd?0:1);j<=T+1;j++){q(a,j,ir);q(a+1,j,ir)}q(s<0?a:a+1,T,INKc);q(s<0?a+1:a,T,INKc);q(s<0?a+1:a,hd?T:T-1,lt);if(hd){q(s<0?a+1:a,T,INKc);q(s<0?a+1:a,T+1,mix(ir,lt,.35))}
-    if(F){q(9,top,INKc);q(10,top-1,INKc);q(10,top,INKc);if(!hd)q(8,top-1,INKc)}}}
+    if(F){q(9,top,INKc);q(10,top-1,INKc);q(10,top,INKc);if(!hd)q(8,top-1,INKc)}
+    if(odd==='reptile'){for(let j=top+1;j<=y+1;j++){for(let n=3;n<=8;n++)q(n,j,j===top+1?mix(ir,INKc,.35):n===3||n===8?mix(ir,INKc,.2):ir);q(5,j,INKc);if(j>top+1&&j<y+1)q(6,j,INKc)}q(4,y-1,mix(ir,[255,255,255],.6))}
+    if(odd==='glow'){const g=mix(ir,[255,255,255],.55);for(let j=top+1;j<=y+1;j++)for(let n=3;n<=8;n++)q(n,j,j===top+1||j===y+1||n===3||n===8?ir:g);for(let n=3;n<=8;n++){q(n,top,mix(ir,INKc,.35));q(n,y+2,mix(ir,INKc,.45))}for(let j=top+1;j<=y+1;j++){q(2,j,mix(ir,INKc,.45));q(9,j,mix(ir,INKc,.45))}}}}
   else{for(let n=3;n<=8;n++)q(n,lid,INKc);
    if(F){q(9,lid-1,INKc);q(9,lid,INKc);q(10,lid-2,INKc)}
    for(let j=lid+1;j<=y;j++)for(let n=3;n<=8;n++)q(n,j,wh);
@@ -913,8 +975,9 @@ function face(r,F,put,get,C){const {S,SH,HI,DK,INKc}=C,e=r.face,wh=[230,223,210]
     if(r.eb==='thin')return;if(two||r.eb==='thick')q(n+2,y+h+1,br);if(r.eb==='thick'&&n<6)q(n+2,y+h-1,br);if(r.eb==='bushy'){q(n+2,y+h+1,br);q(n+2,y+h-1,br);if(n===2||n===5)q(n+2,y+h-2,br)}if(V&&r.eb!=='bushy'&&n>0&&n<5&&(!F||n>1))q(n+2,y+h-1,br);else if(F&&tall&&n>0&&n<4)q(n+2,y+h+1,br)});
    if(r.eb==='mono'){const h=(up?Math.min(B[0]-1,-4):B[0]);for(const n of[0,1]){q(n,y+h,br);if(!F)q(n,y+h+1,br)}}}
   else if(!r.mask)for(let n=2;n<=7;n++)on(s<0?39-n:40+n,y-4,SH,.6)}
+ if(r.es==='three'&&!r.mask){/* the third one, in the middle of the forehead */const y=ey-10,lt=[250,246,236],rim=mix(DK,INKc,.35);for(let i=37;i<=42;i++){put(i,y-3,INKc);put(i,y+2,rim)}for(let j=y-2;j<=y+1;j++){put(36,j,rim);put(43,j,rim);for(let i=37;i<=42;i++)put(i,j,lt)}for(let j=y-2;j<=y+1;j++)for(let i=39;i<=40;i++)put(i,j,j<y||j>y?ir:INKc);put(39,y-1,INKc);put(40,y-1,INKc);put(39,y-2,lt)}
  if(!r.mask){/* nose */
-  const pf=['mime','skull'].includes(pk)?rgb(r.paint.c):null;if(pk!=='skull'){const sh=pf?mix(pf,[13,11,17],.25):SH,hi=pf||HI,dk=pf?mix(pf,[13,11,17],.5):DK,N=r.ns,n=C.ny+(N==='long'?1:N==='button'?-1:0);
+  const pf=['mime','skull'].includes(pk)?rgb(r.paint.c):null;if(pk!=='skull'&&!['snout','slits'].includes(r.ns)){const sh=pf?mix(pf,[13,11,17],.25):SH,hi=pf||HI,dk=pf?mix(pf,[13,11,17],.5):DK,N=r.ns,n=C.ny+(N==='long'?1:N==='button'?-1:0);
    const x=j=>N==='broken'&&j>=ey+3&&j<=ey+5?1:0;/* a break pushes the bridge sideways */
    for(let j=ey+(N==='button'?4:1);j<n;j++)put(41+x(j),j,sh);if(!F&&N!=='button')for(let j=ey+3;j<n;j++)put(42+x(j),j,sh);for(let j=ey+(N==='button'?4:2);j<n;j++)put(39+x(j),j,hi);
    if(N==='broken'){put(40,ey+2,dk);put(41,ey+6,dk);put(38,ey+4,sh)}
@@ -923,6 +986,8 @@ function face(r,F,put,get,C){const {S,SH,HI,DK,INKc}=C,e=r.face,wh=[230,223,210]
    if(!F&&N!=='button'){put(37,n,dk);put(43,n,dk);put(42,n-1,sh)}
    for(let i=38;i<=(F||N==='button'?41:42);i++)put(i,n,i===39||i===40?sh:dk);
    if(N==='button'){put(39,n-1,hi);put(40,n-1,hi)}}
+  if(r.ns==='slits'&&pk!=='skull')for(const i of[37,41])for(let j=0;j<3;j++)put(i+(i<40?j>>1:1-(j>>1)),C.ny-2+j,mix(DK,INKc,.4));
+  if(r.ns==='snout'&&pk!=='skull'){const n=C.ny,b=mix(S,[246,120,140],.28),d=mix(SH,[190,60,90],.3),h=mix(HI,[255,200,205],.4),dk=mix(DK,INKc,.3);for(let j=n-4;j<=n+1;j++){const e=j===n-4||j===n+1?1:0;for(let i=33+e;i<=46-e;i++)put(i,j,j===n+1||i>44-e?d:j===n-4?h:b);put(32+e,j,dk);put(47-e,j,dk)}for(let i=34;i<=45;i++){put(i,n-5,dk);put(i,n+2,dk)}for(let j=n-2;j<=n;j++)for(const i of[36,37,42,43])put(i,j,INKc);put(35,n-3,mix(h,[255,255,255],.5));put(36,n-3,h)}
   if(['big','red','wedge'].includes(r.ns)&&!pf){const N=r.ns,n=C.ny+1,rd=N==='red',b=rd?mix(S,[206,70,52],.34):mix(S,[214,96,70],.1),d=rd?mix(SH,[150,34,34],.42):SH,h=rd?mix(HI,[240,140,116],.45):HI,dk=mix(DK,INKc,.25),row=(j,a,z)=>{for(let i=a;i<=z;i++)put(i,j,i>=z-1?d:i<=a+1&&i>a?h:b)};
    if(N==='wedge'){for(let j=ey;j<=n;j++){const w=Math.min(3,Math.round((j-ey)*.55));row(j,39-w,40+w)}for(let i=36;i<=43;i++)put(i,n+1,dk);put(44,n,dk);put(44,n-1,d);put(35,n,d)}
    else{put(38,n-4,h);row(n-4,38,42);row(n-3,37,43);row(n-2,36,44);row(n-1,36,44);row(n,36,44);put(35,n-1,d);put(35,n,dk);put(45,n-1,dk);put(45,n,dk);put(45,n-2,d);for(let i=36;i<=44;i++)put(i,n+1,dk);put(38,n-2,mix(h,[255,255,255],.45));put(39,n-2,h)}}
@@ -931,6 +996,9 @@ function face(r,F,put,get,C){const {S,SH,HI,DK,INKc}=C,e=r.face,wh=[230,223,210]
   if(pk==='skull'&&!OPEN.includes(e)){const c=rgb(r.paint.c);for(let i=32;i<=47;i++){put(i,m,INKc);for(const j of[m-2,m-1,m+1,m+2])put(i,j,i%3===(e==='smirk'?1:0)?INKc:c)}if(['smirk','wink','smile'].includes(e))D([48,-1],[49,-2]);if(e==='smile')D([31,-1],[30,-2]);if(e==='scowl'||e==='sad')D([31,1],[48,1])}
   else if(e==='grin'||e==='crazy'){const a=e==='crazy'?32:34,b=79-a+(e==='crazy'?0:1);/* a crazy grin runs wider */
    if(l)R(a+2,b-2,m-2,l);R(a,b,m-1,INKc);D([a-1,-2],[b+1,-2]);R(a+1,b-1,m,T);for(let i=a+2;i<b-1;i++)put(i,m+1,i%3?T:T2);D([a,0],[b,0],[a+1,1],[b-1,1]);if(e==='crazy'){for(let i=a+3;i<b-2;i++)put(i,m+2,i%3?T:T2);D([a+2,2],[b-2,2],[a-2,-3],[b+2,-3]);R(a+3,b-3,m+3,INKc)}else{R(a+2,b-2,m+2,INKc);if(l)R(a+4,b-4,m+3,l)}}
+  else if(e==='fangs'){R(33,46,m-1,INKc);D([32,-2],[47,-2]);R(34,45,m,red);R(35,44,m+1,red);R(35,44,m+2,INKc);D([33,0],[46,0],[34,1],[45,1]);for(const i of[35,43]){for(let j=0;j<=3;j++){put(i,m+j,j===3?SH:T);put(i+1,m+j,j>1?j===3?INKc:T2:T)}}for(let i=38;i<=41;i++)put(i,m,T2);if(l){R(36,43,m-2,l);R(37,42,m+3,l)}}
+  else if(e==='fork'){const t=[222,58,92],t2=mix(t,[255,255,255],.35),t3=mix(t,INKc,.6);R(35,44,m,INKc);D([45,-1],[46,-2]);if(l)R(37,42,m-1,l);for(let j=1;j<=5;j++){put(38,m+j,t3);put(39,m+j,t2);put(40,m+j,t);put(41,m+j,t3)}for(const [i,j,c] of[[37,6,t3],[38,6,t2],[39,6,t],[40,6,t],[41,6,t],[42,6,t3],[36,7,t3],[37,7,t2],[38,7,t],[39,7,t3],[40,7,t3],[41,7,t],[42,7,t],[43,7,t3],[36,8,t],[37,8,t3],[42,8,t3],[43,8,t]])put(i,m+j,c)}
+  else if(e==='foam'){const w=[246,250,252],w2=[196,212,224],w3=[128,146,166];R(33,46,m-2,INKc);R(34,45,m-1,T);R(34,45,m,red);D([33,-1],[46,-1],[33,0],[46,0]);if(l)R(36,43,m-3,l);[[31,48,1],[29,50,2],[29,50,3],[30,49,4],[31,47,5]].forEach(([a,b,j])=>{for(let i=a;i<=b;i++)put(i,m+j,i===a||i===b?w3:(i*3+j*5)%7<2?w2:w)});for(const [i,k] of[[32,4],[33,5],[34,3],[37,2],[38,4],[39,3],[43,5],[44,6],[45,3],[47,2]])for(let j=0;j<k;j++)put(i,m+5+j,j===k-1?w3:i%2?w:w2);R(35,37,m,w);R(41,43,m,w);put(29,m+7,w);put(51,m+6,w2);put(41,m+9,w)}
   else if(e==='laugh'){if(l)R(36,43,m-3,l);R(34,45,m-2,INKc);D([33,-3],[46,-3]);R(35,44,m-1,T);R(35,44,m,red);R(36,43,m+1,red);R(37,42,m+2,tg);R(38,41,m+1,tg);D([34,-1],[34,0],[45,-1],[45,0],[35,1],[44,1],[36,2],[43,2]);R(37,42,m+3,INKc);if(l)R(38,41,m+4,l)}
   else if(e==='shout'){R(35,44,m-3,INKc);if(l)R(36,43,m-4,l);for(let j=-2;j<=3;j++){D([34,j],[45,j]);R(35,44,m+j,j===-2?T:j===3?T2:red)}R(37,42,m+2,tg);R(38,41,m+1,tg);put(35,m-1,T);put(44,m-1,T);R(35,44,m+4,INKc);on(32,m-3,SH);on(47,m-3,SH);on(31,m-2,SH);on(48,m-2,SH)}
   else if(e==='shock'){R(37,42,m-2,l||INKc);for(let j=-1;j<=3;j++){D([36,j],[43,j]);R(37,42,m+j,j<0?T:red)}R(38,41,m+3,tg);R(37,42,m+4,INKc);if(l)R(38,41,m+5,l)}
@@ -958,6 +1026,7 @@ function face(r,F,put,get,C){const {S,SH,HI,DK,INKc}=C,e=r.face,wh=[230,223,210]
   if(dt==='gaunt')for(const s of[-1,1]){const q=(a,j,c)=>on(s<0?39-a:40+a,j,c);for(let k=0;k<6;k++){q(11-k,n-2+k,DK);q(12-k,n-2+k,SH);q(11-k,n-1+k,SH);q(12-k,n-1+k,SH)}}
   if(dt==='rosy')for(const s of[-1,1])for(let j=0;j<4;j++)for(let a=6;a<=11;a++)if(!((j===0||j===3)&&(a===6||a===11)))on(s<0?39-a:40+a,n-1+j,[214,74,66],s<0?.42:.5);
   if(dt==='folds')for(const s of[-1,1]){const q=(a,j,t)=>on(s<0?39-a:40+a,j,mix(SH,DK,.35),t);q(5,n,.8);q(6,n+1,.9);q(7,n+2,.9);q(8,n+3,.9);q(8,n+4,.8);q(3,ey+4,.7);q(4,ey+5,.7);q(5,ey+5,.7);q(6,ey+5,.6)}
+  if(dt==='grease'){const g=[255,250,226],q=(i,j,t)=>on(i,j,g,t);for(const [i,j,t] of[[33,ey-9,.85],[34,ey-10,.9],[35,ey-10,.9],[36,ey-11,.8],[33,ey-8,.7],[44,ey-10,.7],[45,ey-9,.7],[39,ey+4,.9],[39,ey+5,.9],[30,n-1,.9],[31,n-2,.9],[32,n-2,.8],[30,n,.8],[30,n+1,.6],[47,n-1,.8],[48,n-2,.8],[48,n-1,.6],[37,C.my+5,.8],[38,C.my+5,.8]])q(i,j,t);/* a bead running down each side */for(const [i,j,k] of[[29,ey+5,5],[50,ey+3,4]]){for(let a=0;a<k;a++)on(i,j+a,mix(SH,g,.45),.8);on(i,j+k,g,.95)}}
   if(dt==='spot'){put(46,m-3,DK);put(47,m-3,mix(SH,DK,.6))}
   if(dt==='plaster'){const c=[232,196,150],c2=[176,132,92];for(let i=34;i<=45;i++)for(let j=ey+3;j<=ey+5;j++)put(i,j,i>37&&i<42?[246,226,196]:j===ey+5?c2:c);put(35,ey+4,c2);put(44,ey+4,c2);for(let i=34;i<=45;i++)put(i,ey+6,SH)}
   if(dt==='shiner'){const dkS=S[0]+S[1]+S[2]<400,c=dkS?[104,44,132]:[86,44,104],c2=mix(c,dkS?[170,70,110]:[120,60,60],.5),lo=dkS?100:190;/* round the eye, never on it */
@@ -970,6 +1039,7 @@ function face(r,F,put,get,C){const {S,SH,HI,DK,INKc}=C,e=r.face,wh=[230,223,210]
  if(E0==='gold'){const g=[240,190,60],g2=[176,122,30],k=[34,26,30];for(const s of[-1,1]){const q=(n,j,v)=>put(s<0?39-n:40+n,j,v);for(let j=ey-3;j<=ey+3;j++)for(let n=1;n<=10;n++){const e=j===ey-3||j===ey+3||n===1||n===10;if((j===ey+3)&&(n<3||n>8)||j===ey+2&&(n===1||n===10))continue;q(n,j,e||j===ey+2&&(n===2||n===9)?j>ey+1||s>0&&n===10?g2:g:k)}q(4,ey,[130,120,130]);q(5,ey-1,[130,120,130]);q(3,ey+1,[90,82,96]);q(11,ey-2,g2);q(12,ey-2,g2)}put(39,ey-2,g);put(40,ey-2,g)}
  if(E0==='glasses'){for(const s of[-1,1]){const q=(n,j,v)=>put(s<0?39-n:40+n,j,v);for(let n=2;n<=10;n++){q(n,ey-2,INKc);q(n,ey+3,INKc)}for(let j=ey-1;j<=ey+2;j++){q(1,j,INKc);q(10,j,INKc)}q(11,ey-1,INKc);q(12,ey-1,INKc);q(3,ey+2,cl);q(9,ey-1,cl)}for(let n=39;n<=40;n++)put(n,ey-1,INKc)}
  if(E0==='goggles'){for(let j=ey-4;j<=ey+4;j++)for(let i=26;i<=53;i++){const x=Math.abs(i-39.5),ed=j===ey-4||j===ey+4;if(x>12.5&&(j<ey-1||j>ey+1))continue;if(ed&&x>10.5)continue;if(j>ey+2&&x<2)continue;put(i,j,ed||x>11.5||j>ey+2&&x<3?INKc:(i-j+60)%9<2?[255,240,190]:j<ey?[255,176,52]:[222,110,34])}}
+ if(E0==='vision'){/* a curved pane of dark glass in a pale frame, the wearer's eyes glowing faintly on the front */for(let j=ey-6;j<=ey+5;j++)for(let i=23;i<=56;i++){const x=Math.abs(i-39.5),y=Math.abs(j-ey+.5);if(x>13.5+(y<4?1:0)&&!(y<3&&x>14))continue;if(y>5&&x>11||j>ey+3&&x<2)continue;const e=y>4.6||x>12.6||j>ey+2&&x<4;put(i,j,x>14.4?[126,130,144]:e?(j<ey?[226,229,238]:[150,155,170]):(i-j+60)%17<2?[96,112,150]:[22,24,38])}for(const s of[-1,1])for(let a=4;a<=8;a++)for(let j=-1;j<=1;j++)if(Math.abs(a-6)+Math.abs(j)<3)put(s<0?39-a:40+a,ey+j,a===6&&!j?[226,246,255]:[70,128,196])}
  if(E0==='patch'){for(let j=ey-3;j<=ey+3;j++)for(let i=42;i<=50;i++)if(!((j===ey+3||j===ey-3)&&(i<44||i>48)))put(i,j,INKc);put(45,ey-1,[90,94,112]);put(46,ey-1,[90,94,112]);for(let n=1;n<=14;n++){const i=42-n;if(get(i,ey-3-(n>>1)))put(i,ey-3-(n>>1),INKc)}put(51,ey-2,INKc);put(52,ey-2,INKc)}
  if(E0==='binos'){for(const s of[-1,1])for(let j=ey-5;j<=ey+5;j++)for(let n=1;n<=12;n++){const dx=n-6.5,dy=j-ey,d2=dx*dx+dy*dy;if(d2>33)continue;put(s<0?39-n:40+n,j,d2>22?INKc:d2>12?[74,76,92]:d2>8?INKc:dx*s+dy<-2?[214,240,255]:[62,120,176])}for(let j=ey-3;j<=ey+1;j++)for(let i=38;i<=41;i++)put(i,j,j===ey-2?[74,76,92]:INKc)}
 }
@@ -1092,26 +1162,26 @@ Rachel Ellering|strong|fair|tail|blond|none|top|blue|white|x:smile/smirk es:droo
 /* gimmick acts (gimmicks.js), by key */
 const ACTS=`mime|lean|porcelain|slick|black|none|tee|white|black|fp:mime pc:white pt:stripes q:beret qc:black x:sad/stern es:big eb:arch ns:wedge j:long
 timeshare|big|fair|slick|blond|horse|jacket|teal|white|n:lei pt:floral x:grin/cheeky es:big eb:arch ns:wedge j:lantern
-dblmeat|big|fair|bald|brown|beard|apron|red|white|q:none x:grin/laugh es:squint eb:bushy ns:red j:jowly dt:rosy
+dblmeat|big|fair|bald|brown|beard|apron|red|white|o:pan q:none x:grin/laugh es:squint eb:bushy ns:red j:jowly dt:rosy
 seger1|athletic|fair|wave|brown|beard|vest|brown|white|q:headband qc:red x:stern/scowl es:squint eb:bushy ns:broken j:square dt:lines
 seger2|athletic|tan|mullet|blond|none|jacket|pink|gold|v:shades n:scarf x:grin/smirk eb:cock ns:wedge j:lantern
-predator|athletic|green|dreads|black|none|armor|grey|lime|e:ice fp:stripes pc:black x:snarl es:deep eb:none j:heavy
-minotaur|big|brown|mullet|brown|beard|fur|brown|gold|e:red q:horns qc:white x:snarl es:deep eb:bushy ns:big j:heavy dt:nosering
+predator|athletic|green|dreads|black|none|armor|grey|lime|e:gold fp:scaly pc:black x:fangs/snarl es:reptile eb:none ns:slits j:heavy
+minotaur|big|brown|mullet|brown|none|fur|brown|gold|e:red q:horns qc:white x:snarl es:deep eb:bushy ns:snout j:heavy dt:nosering
 priest|lean|fair|short|silver|beard|suit|black|white|n:clergy x:stern/frown es:deep eb:bushy ns:hook j:long dt:folds
 deppcuz|lean|tan|wave|brown|goatee|vest|black|red|v:none q:bandana qc:red n:scarf x:smirk/pout es:sleepy eb:cock ns:wedge j:narrow mk:liner
 bakula|athletic|fair|short|brown|none|suit|navy|red|n:tie x:stern/frown es:droop eb:thick ns:wedge j:lantern dt:folds
 butternuts|lean|fair|short|ginger|none|tee|orange|green|pt:check n:none x:cheeky/tongue es:big eb:arch ns:red j:round dt:freckles
 asapgreg|lean|tan|short|black|none|suit|grey|red|v:up q:none n:tie pt:none x:shout/scowl es:big eb:slant ns:red j:narrow
 beefsteak|big|olive|slick|black|stache|apron|white|red|n:none x:grin/shout es:sleepy eb:bushy ns:big j:jowly dt:rosy
-wingspan|lean|fair|slick|brown|none|jacket|brown|white|v:goggles n:scarf x:shock/stern eb:worry ns:hook j:long
+wingspan|lean|fair|slick|brown|none|jacket|brown|white|v:goggles n:angel x:shock/stern eb:worry ns:hook j:long
 bubbler|big|fair|buzz|blond|beard|tee|blue|white|q:beanie qc:green x:laugh/tongue es:sleepy eb:thick ns:red j:jowly dt:rosy
 finewine|fit|fair|bob|silver|none|robe|purple|gold|v:glasses n:silver x:smirk/pout es:sleepy eb:arch ns:wedge j:long dt:spot mk:shadow mc:purple lc:berry
 apollo|athletic|fair|buzz|brown|none|jumpsuit|white|blue|m:star x:smile/stern es:wide eb:arch j:lantern
-tiger|athletic|tan|mohawk|ginger|stache|singlet|orange|black|fp:stripes pc:black q:ears qc:orange pt:tiger x:grin/snarl es:cat eb:slant ns:broad j:square
+tiger|athletic|orange|mohawk|black|none|fursuit|orange|white|e:gold fp:catface pc:black q:ears qc:orange pt:tiger x:grin/fangs es:reptile eb:slant ns:button j:square
 turbo|lean|fair|mullet|blond|none|tank|black|gold|m:bolt q:headband qc:gold x:laugh/crazy es:big eb:cock ns:wedge j:lantern
 hughandshake|lean|porcelain|short|brown|none|tee|blue|red|v:glasses n:bow x:sad/frown es:big eb:worry ns:big j:round dt:freckles
 binoculars|athletic|fair|short|black|goatee|jacket|green|brown|v:binos pt:camo q:cap qc:green x:smirk/scowl eb:cock ns:long j:narrow
-kraken|big|blue|dreads|green|long|singlet|teal|purple|m:skull n:none x:snarl/shout es:big eb:none ns:big j:jowly
+kraken|big|blue|bald|green|tentacles|singlet|teal|purple|m:skull n:none q:squid qc:teal e:gold x:snarl/shout es:glow eb:none ns:slits j:jowly
 samurai|athletic|fair|topknot|brown|goatee|armor|red|gold|q:kabuto qc:red x:stern/scowl es:squint eb:slant ns:wedge j:square
 cuba3|athletic|deep|short|black|goatee|suit|black|gold|n:bow x:laugh/smirk es:big eb:arch ns:broad j:lantern
 cooldad|big|fair|short|brown|stache|apron|white|blue|v:up pt:none x:cheeky/frown es:sleepy eb:bushy ns:big j:round dt:rosy
@@ -1144,7 +1214,7 @@ function drawUp(w,set,who){
 /* a rookie's face, rolled last so the rest of them stays as it was: half start from a premade face that suits their fans, the
    others are put together part by part. The face is the same person's on both sides; the expression (and, often, the brows) isn't */
 const FACEFIT={beef:['grump','oldhand','bruiser','goofball'],tech:['snob','schemer','star','worrier','oldhand'],blood:['bruiser','hothead','oldhand','grump'],flip:['star','charmer','sweetheart','livewire'],chaos:['livewire','goofball','schemer','hothead']};
-function ownFace(f,h,w){const m=M(w),ch=w.fgc==='chaos',roll=(o,p,no)=>{if(odds(p))f[o]=any(Object.keys(choices(OPTS.find(q=>q[0]===o),w)).filter(v=>v!=='none'&&!no.includes(v)))};
+function ownFace(f,h,w){const m=M(w),ch=w.fgc==='chaos',roll=(o,p,no)=>{if(odds(p))f[o]=any(Object.keys(choices(OPTS.find(q=>q[0]===o),w)).filter(v=>v!=='none'&&!no.includes(v)&&!BEAST.includes(v)))};
  if(odds(.5)){const x=faceSet(any(FACEFIT[w.fgc]),w);['j','es','eb','ns','dt'].forEach(k=>f[k]=x[k])}
  else{f.j='normal';roll('j',.75,[]);roll('es',.75,[]);roll('eb',.55,['mono']);roll('ns',.75,['red']);roll('dt',.2,['shiner','lines','gaunt'])}
  if(f.fp!=='none'||h.fp!=='none')f.dt='none';
@@ -1177,8 +1247,8 @@ window.lookRandom=w=>clean(newer(finish(extras(basics(w),w),w),w),w);
 /* the newer hair, faces, poses and hats, when a look is drawn for the player. A prospect gets the newer faces only (ownFace): they keep the hair and gear they always had */
 function newer(k,w){if(odds(.5))k.h=any(M(w)?['crop','part','peak','spiky','curly','flat','thin','curtains','wet','longcurl','big','half','shag','skullet','cornrows','viking','hightop','liberty','wild']:['bangs','side','half','longcurl','big','shag','lob','curtains','hightail','buns','sidebraid','crownbraid','boxbraids','puffpair','cornrows','viking','spiky','liberty','potter','wild']);
  if(!NOSTREAK.includes(k.h)&&odds(w.fgc==='chaos'?.4:.15)){k.sk=any(Object.keys(HAIR));if(k.sk===k.hc)k.sk='none'}
- if(M(w)&&k.f!=='none'&&odds(.6)){k.f=any(Object.keys(flat(BEARDS)).filter(f=>f!=='none'));if(odds(w.fgc==='chaos'?.25:.05))k.fc=any(Object.keys(HAIR))}
- const hl=w.al==='h',ch=w.fgc==='chaos',pick=(o,p)=>{if(odds(p))k[o]=any(Object.keys(choices(OPTS.find(q=>q[0]===o),w)).filter(v=>v!=='none'))};
+ if(M(w)&&k.f!=='none'&&odds(.6)){k.f=any(Object.keys(flat(BEARDS)).filter(f=>f!=='none'&&!BEAST.includes(f)));if(odds(w.fgc==='chaos'?.25:.05))k.fc=any(Object.keys(HAIR))}
+ const hl=w.al==='h',ch=w.fgc==='chaos',pick=(o,p)=>{if(odds(p))k[o]=any(Object.keys(choices(OPTS.find(q=>q[0]===o),w)).filter(v=>v!=='none'&&!BEAST.includes(v)))};
  k.j='normal';pick('j',.6);pick('es',.65);pick('eb',.4);if(k.eb==='mono'&&odds(.7))k.eb='thick';pick('ns',.6);pick('dt',.22);
  if(odds(.45))k.x=any(ch?['crazy','tongue','laugh','shout','cheeky']:hl?['smirk','shout','pout','scowl','snarl','frown','cheeky']:['smile','laugh','wink','tongue','shout','cheeky']);
  if(!M(w)){pick('mk',.45);pick('lc',.5)}else if(ch)pick('mk',.25);k.mc=k.c1;
@@ -1225,7 +1295,7 @@ window.lookClean=clean;window.lookOpts=(o,w)=>choices(OPTS.find(q=>q[0]===o),w);
 /* ---------- the editor ---------- */
 /* each option is a picture of this wrestler wearing it, cropped to the part it changes */
 const CROP={face:'hd',o:'ps',q:'hd',md:'hd',x:'cl',es:'ey',eb:'ey',ns:'cl',dt:'cl',mk:'ey',j:'hd',f:'fh',fp:'cl',h:'hr',k:'hd',v:'hd',z:'hd',m:'ch',n:'ch',pt:'ch'},WAS={};
-function thumb(w,k,o,v){const l=Object.assign({},k,o==='face'?faceSet(v,w):{[o]:v});if(o==='pt')l.m='none';if(['z','fp','f','es','eb','ns','dt','mk','face'].includes(o))l.v='none';if(['x','es','eb','ns','dt','mk','fp','j','face'].includes(o)&&['mic','fists','salute'].includes(l.o))l.o='down';if(o==='es'&&['shock','crazy','laugh','wink'].includes(l.x)||o==='mk'&&l.x==='laugh')l.x='stern';if(o==='h'||o==='md')l.q='none';if(o==='x'||o==='h')l.v='none';if(['n','m','pt','g','f','q','h'].includes(o))l.o='down';if(o==='w'||o==='m'||o==='pt'||o==='g'&&v!=='suit')l.n='none';
+function thumb(w,k,o,v){const l=Object.assign({},k,o==='face'?faceSet(v,w):{[o]:v});if(o==='pt')l.m='none';if(['z','fp','f','es','eb','ns','dt','mk','face'].includes(o))l.v='none';if(['x','es','eb','ns','dt','mk','fp','j','face'].includes(o)&&['mic','fists','salute','claws','sign'].includes(l.o))l.o='down';if(o==='es'&&['shock','crazy','laugh','wink'].includes(l.x)||o==='mk'&&l.x==='laugh')l.x='stern';if(o==='h'||o==='md')l.q='none';if(o==='x'||o==='h')l.v='none';if(['n','m','pt','g','f','q','h'].includes(o))l.o='down';if(o==='w'||o==='m'||o==='pt'||o==='g'&&v!=='suit')l.n='none';
  const key=keyOf(w,l),slot=o+v,u=PIC.get(key);if(!u)make(w,l,key,true);else WAS[slot]=u;return `<span class="lkth ${CROP[o]||''}"><img src="${u||WAS[slot]||BLANK}" data-lk="${key}" alt=""></span>`}
 /* st: {look, tab} · w: who it's for ({g, al, fgc}) · set: the global the buttons call as set('key','choice') */
 const tabSeen=()=>requestAnimationFrame(()=>document.querySelectorAll('.lktabs .on').forEach(t=>{const r=t.parentNode;r.scrollLeft=t.offsetLeft-r.offsetLeft-(r.clientWidth-t.offsetWidth)/2}));/* the tabs scroll sideways on a phone: keep the open one in view */

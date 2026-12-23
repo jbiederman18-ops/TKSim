@@ -17,7 +17,7 @@ function allNames(){const l=Object.values(S.w||{});try{Object.values(S.farm||{})
  try{(S.tapes||[]).concat(S.follow||[]).forEach(x=>{if(x&&x.w)l.push(x.w)})}catch(e){}return l}
 const used=(n,self)=>allNames().some(x=>x&&x!==self&&x.name&&x.name.toLowerCase()===n.toLowerCase());
 function ideas(w){const out=[];const add=n=>{if(n&&n!==w.name&&!used(n)&&!out.includes(n))out.push(n)};
- const F=sexOf(w)==='M'?FIRST_M:FIRST_F;const last=w.name.split(' ').slice(-1)[0];
+ const F=sexOf(w)==='M'?FIRST_M:FIRST_F;const last=lastOf(w.name);
  for(let i=0;i<12&&out.length<1;i++)add(pick(MONO));
  for(let i=0;i<12&&out.length<2;i++)add(pick(F)+' '+pick(LAST));
  for(let i=0;i<12&&out.length<3;i++)add(pick(NICK)+' '+(w.name.split(' ').length>1?w.name.split(' ')[0]:last));
