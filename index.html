@@ -40,7 +40,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v942';
+const APP_VERSION='v943';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -781,12 +781,12 @@ function phWrite(id){const w=S&&S.w&&S.w[id];return phAS()&&phShared(w)?'as:'+id
 /* which saved photo this wrestler's card shows */
 function phKey(w){if(!w)return null;if(phAS()&&IMG['as:'+w.id])return 'as:'+w.id;if(IMG[w.id])return w.id;if(w.pid&&IMG[w.pid])return w.pid;return null}
 const phEra=w=>!!w&&phAS()&&phShared(w)&&!IMG['as:'+w.id]&&!!phKey(w);/* All Stars, still showing their 2026 photo */
-function portrait(w){const pk=phKey(w);if(pk)return typeof photoSrc==='function'?`<img src="${photoSrc(pk)}" data-ph="${w.id}" alt="" decoding="async">`:`<img src="${IMG[pk]}" data-ph="${w.id}" alt="">`;const rp=repoPhoto(w);if(rp)return `<img src="${rp}" alt="" loading="lazy">`;const sw=w.st==='pw'?42:w.st==='fl'?30:35;const f=w.g==='F';
+function portrait(w){const pk=phKey(w);if(pk)return typeof photoSrc==='function'?`<img src="${photoSrc(pk)}" data-ph="${w.id}" alt="" decoding="async">`:`<img src="${IMG[pk]}" data-ph="${w.id}" alt="">`;const rp=repoPhoto(w);if(rp)return `<img src="${rp}" alt="" loading="lazy">`;if(lookHas(w))return lookImg(w);const sw=w.st==='pw'?42:w.st==='fl'?30:35;const f=w.g==='F';
  return `<svg viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice"><text x="60" y="64" text-anchor="middle" font-family="Impact,Arial Black,sans-serif" font-size="60" fill="#f3d77a" fill-opacity=".2">${initials(w.name)}</text><g fill="#2b2b30" fill-opacity=".95" stroke="#f3d77a" stroke-opacity=".35" stroke-width="1">${f?'<path d="M60 52c-17 0-25 13-25 28 0 12-3 22-7 32h64c-4-10-7-20-7-32 0-15-8-28-25-28z"/>':''}<circle cx="60" cy="${f?77:75}" r="${f?17:19}"/><path d="M${60-sw} 162C${60-sw} 120 ${60-sw*.55} 102 60 101C${60+sw*.55} 102 ${60+sw} 120 ${60+sw} 162Z"/></g></svg>`}
 let REPO={};
 function repoKey(w){return slug(w.name)}
 function repoPhoto(w){return REPO[repoKey(w)]||null}
-const hasPhoto=w=>!!(phKey(w)||repoPhoto(w));
+const hasPhoto=w=>!!(phKey(w)||repoPhoto(w)||lookHas(w));
 function loadRepoPhotos(){if(typeof fetch==='undefined')return;fetch('photos/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(m=>{const files=(m&&m.photos)||m||{};const map={};
  const ws=S?Object.values(S.w):[];
  Object.entries(files).forEach(([k,f])=>{if(typeof f!=='string')return;map[k]='photos/'+f;if(ws.length&&!ws.some(w=>repoKey(w)===k)){const w=matchFile(k);if(w&&!map[repoKey(w)])map[repoKey(w)]='photos/'+f}});
@@ -2724,18 +2724,22 @@ function diffDD(){const keepIn=()=>{const g=$('#gmName'),r=$('#rvName');const gv
 function startGame(){const g=($('#gmName').value||'').trim()||'You';const r=($('#rvName').value||'').trim()||'The Rival Office';newGame(g,r,SDIFF,null,{as:SROS==='as'});if(BRSEL)S.brand={p:BRSEL};tab='home';render();loadRepoPhotos()}
 let CF=null;
 function openCreate(id){if(mpLocked())return;DDO=null;const w=id&&S.w[id];
- CF=w?{id,name:w.name,g:w.g,al:w.al,st:w.st,fgc:(w.fgc&&w.fgc!=='cas'?w.fgc:'')||trLean(w),mode:w.rookie?'rookie':'custom',tier:w.tier||'bluechip',dur:Math.round(durOf(w)),ring:Math.round(w.ring),mic:Math.round(w.mic),pop:Math.round(w.pop),tr:(w.tr||[]).slice(),auto:false}
-  :{id:null,name:'',g:'M',al:'f',st:'fl',fgc:'flip',mode:'rookie',tier:'bluechip',dur:60,ring:75,mic:65,pop:50,tr:[],auto:true};renderCreate()}
-function cfSet(k,v){CF[k]=v;renderCreate()}
+ CF=w?{id,name:w.name,g:w.g,al:w.al,st:w.st,fgc:(w.fgc&&w.fgc!=='cas'?w.fgc:'')||trLean(w),mode:w.rookie?'rookie':'custom',tier:w.tier||'bluechip',dur:Math.round(durOf(w)),ring:Math.round(w.ring),mic:Math.round(w.mic),pop:Math.round(w.pop),tr:(w.tr||[]).slice(),auto:false,look:w.look?lookClean(w.look[w.al]||w.look.f||w.look.h,w):null}
+  :{id:null,name:'',g:'M',al:'f',st:'fl',fgc:'flip',mode:'rookie',tier:'bluechip',dur:60,ring:75,mic:65,pop:50,tr:[],auto:true};CF.tab='who';if(!CF.look)CF.look=lookRandom(CF);renderCreate(true)}
+function cfSet(k,v){CF[k]=v;if(k==='g')CF.look=lookRandom(CF);renderCreate()}
 /* v425: you pick the starting trait; slots 2 and 3 open with popularity like everyone else's */
 const CF_ST={beef:'pw',cas:'pw',tech:'te',blood:'br',flip:'fl',chaos:'sh'};
 function cfTrait(t){CF.auto=false;CF.tr=CF.tr[0]===t?[]:[t];if(!CF.tr.length)CF.auto=true;renderCreate()}
 function cfSlider(k,label,min,max){return `<div class="stat"><div class="row sb"><span>${label}</span><b id="cfv-${k}">${CF[k]}</b></div><input type="range" min="${min}" max="${max}" value="${CF[k]}" oninput="document.getElementById('cfv-${k}').textContent=this.value" onchange="cfSet('${k}',+this.value)"></div>`}
-function renderCreate(){const c=CF;const nm=document.getElementById('cfName');if(nm)c.name=nm.value;
+function cfLook(k,v){CF.look[k]=v;renderCreate()}
+function cfTab(t){CF.tab=t;renderCreate()}
+function cfDice(){CF.look=lookRandom(CF);renderCreate()}
+function renderCreate(fresh){const c=CF;const nm=document.getElementById('cfName');if(nm&&!fresh)c.name=nm.value;
  const seg=(k,opts)=>`<div class="chips">${opts.map(([v,n])=>`<button class="chip ${c[k]===v?'on':''}" onclick="cfSet('${k}','${v}')">${n}</button>`).join('')}</div>`;
- openModal(`<div class="h mhd">${c.id?'Edit wrestler':'Create a wrestler'}</div>
- <p class="muted" style="margin-top:0">Created wrestlers join the <b>free-agent pool</b>, and only you can sign them.</p>
- <label>Ring name</label><input id="cfName" maxlength="28" placeholder="e.g. Jax Rivers" value="${esc(c.name)}">
+ openModal(`<div class="lkhd">${lookCard(c,c.look,c.name)}<div class="lkside"><div class="h mhd">${c.id?'Edit wrestler':'Create a wrestler'}</div>
+ <label>Ring name</label><input id="cfName" maxlength="28" placeholder="e.g. Jax Rivers" value="${esc(c.name)}" oninput="const n=document.querySelector('#modal .lkcard .tcn');if(n)n.textContent=this.value||'Ring name'">
+ <button type="button" class="btn sec" onclick="cfDice()">🎲 Surprise me</button></div></div>
+ ${lookTabs(c.tab,'cfTab',['who','Wrestler'])}${c.tab!=='who'?lookBody(c,c.look,c.tab,'cfLook'):`<p class="muted" style="margin-top:0">Created wrestlers join the <b>free-agent pool</b>, and only you can sign them.</p>
  <label>Division</label>${seg('g',[['M','Men'],['F','Women']])}
  <label>Alignment</label>${seg('al',[['f','Face'],['h','Heel']])}
  <label>Style</label>${seg('fgc',[['tech','Technical'],['blood','Violent'],['flip','Flippy'],['chaos','Chaotic'],['beef','Beefy']])}
@@ -2745,14 +2749,14 @@ function renderCreate(){const c=CF;const nm=document.getElementById('cfName');if
   :`<div class="muted tiny" style="margin-top:6px">Set their stats yourself.</div>${cfSlider('ring','In-ring',30,99)}${cfSlider('mic','Mic',20,99)}${cfSlider('pop','Popularity',5,99)}${cfSlider('dur','Durability',10,99)}<div class="muted tiny">Durability: how well their body holds up. Higher means less stamina lost per match and fewer injuries.</div>`}
  <label>Starting trait <span class="muted" style="text-transform:none;letter-spacing:0">(more are earned with ambitions)</span></label>
  <button class="chip ${c.auto?'on':''}" onclick="CF.auto=!CF.auto;if(CF.auto)CF.tr=[];renderCreate()" style="margin-bottom:8px">✨ Auto (fits their group & stats)</button>
- <div class="tpick">${Object.entries(TRAITS).map(([k,t])=>`<button class="tp ${c.tr.includes(k)?'on':''}" onclick="cfTrait('${k}')"><b>${t.i} ${t.n}</b><span>${esc(trDesc(k))}</span></button>`).join('')}</div>
- <button class="btn mt" onclick="saveCreate()">${c.id?'Save changes':'Add to free agents'}</button><button class="btn ghost" onclick="closeModal()">Cancel</button>`)}
+ <div class="tpick">${Object.entries(TRAITS).map(([k,t])=>`<button class="tp ${c.tr.includes(k)?'on':''}" onclick="cfTrait('${k}')"><b>${t.i} ${t.n}</b><span>${esc(trDesc(k))}</span></button>`).join('')}</div>`}
+ <button class="btn mt" onclick="saveCreate()">${c.id?'Save changes':'Add to free agents'}</button><button class="btn ghost" onclick="closeModal()">Cancel</button>`,!fresh)}
 function saveCreate(){const c=CF;c.name=($('#cfName').value||'').trim();if(!c.name)return toast('Give your wrestler a ring name.');
  let w=c.id&&S.w[c.id];const isNew=!w;
  if(isNew||w.rookie!==(c.mode==='rookie')||(c.mode==='rookie'&&w.tier!==c.tier)){
   c.st=CF_ST[c.fgc]||c.st;if(c.mode==='rookie'){const r=makeRookie(c.name,c.g,c.st,c.al,c.tier);r.tier=c.tier;r.fee=TIERS[c.tier].cost;if(w){r.id=w.id}w=r}
   else{w={id:w?w.id:'cw'+nextId(),name:c.name,g:c.g,st:c.st,al:c.al,own:null,fat:0,inj:0,mor:80,con:0,mom:0,w:0,l:0,last:0,rookie:false}}}
- c.st=CF_ST[c.fgc]||c.st;Object.assign(w,{name:c.name,g:c.g,st:c.st,al:c.al,cw:true,fgc:c.fgc});
+ c.st=CF_ST[c.fgc]||c.st;Object.assign(w,{name:c.name,g:c.g,st:c.st,al:c.al,cw:true,fgc:c.fgc,look:{[c.al]:lookClean(c.look,c)}});
  if(c.mode==='custom'){w.ring=c.ring;w.mic=c.mic;w.pop=c.pop;w.pop0=c.pop;delete w.pot;delete w.potM;w.fee=0;w.rookie=false;w.dur=c.dur}
  if(c.auto||!c.tr.length)delete w.trS;else w.trS=c.tr[0];w.tr=trDeal(w);
  S.w[w.id]=w;if(isNew)news(`🆕 ${w.name} entered the free-agent pool.`);save();CF=null;closeModal();
@@ -2761,7 +2765,7 @@ function delCreated(id){if(mpLocked())return;const w=S.w[id];if(!w||!w.cw||w.own
  for(const k in S.heat)if(k.split('|').includes(id))delete S.heat[k];for(const k in S.chem)if(k.split('|').includes(id))delete S.chem[k];S.teams.forEach(t=>t.m=t.m.filter(x=>x!==id));save();closeModal();render();toast('Wrestler deleted.')}
 function createdFA(){return Object.values(S.w).filter(w=>w.cw&&!w.own)}
 function rookieView(){const rs=createdFA();
- return `<div class="card showcard"><div class="showname">Create wrestlers</div><p class="muted">Rookies who grow, or stars with stats you set. Draft them now or sign them any week — you can make more from the Office.</p><button class="btn" onclick="openCreate()">+ Create a wrestler</button></div>
+ return `<div class="card showcard"><div class="showname">Create wrestlers</div><p class="muted">Design their look and pick who they are: rookies who grow, or stars with stats you set. Draft them now or sign them any week — you can make more from the Office.</p><button class="btn" onclick="openCreate()">+ Create a wrestler</button></div>
  ${rs.length?`<div class="muted" style="margin-bottom:8px">${rs.length} created free agent${rs.length>1?'s':''}</div><div class="cgrid" style="margin-bottom:12px">${rs.map(w=>wcard(w)).join('')}</div>`:''}
  <button class="btn ${rs.length?'':'sec'}" ${myTurn()?'':'disabled'} onclick="rookiesDone()">${rs.length?'Continue to the draft':'Skip to the draft'}</button>`}
 function cnt(l){return `${l.filter(w=>w.g==='M').length}M / ${l.filter(w=>w.g==='F').length}W`}
@@ -4394,6 +4398,7 @@ function hyTidy(root){if(!skinOn()||!root)return;root.querySelectorAll('.small,.
 {hookStep('render','look: compact book, tidy panels',{before(){document.documentElement.classList.toggle('cmp',!!BOOK_CMP)},after(){try{hyTidy(document.getElementById('app'));hyBook(document.getElementById('app'))}catch(e){}}})}
 {hookStep('openModal','index.html',{after(ctx,o){try{hyTidy(document.getElementById('modal'))}catch(e){}return o}})}
 </script>
+<script src="looks.js"></script>
 <script src="crises2.js"></script>
 <script src="challenges.js"></script>
 <script src="farm.js"></script>
