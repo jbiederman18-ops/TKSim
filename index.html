@@ -40,7 +40,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v950';
+const APP_VERSION='v951';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -2743,14 +2743,21 @@ function cfWeek(notes){brands().forEach(b=>{if(b==='ai'&&!ON())return;S.trP=S.tr
  const [k,t]=Object.entries(CF_TIERS)[l],n=`🌱 ${fmtFans(t.fans)} fans: ${TIERS[k].n} rookies want to work for ${b==='p'&&!ON()?'you':nameOf(b)}. Create one from the Office.`;newsP(n,b);if(b==='p'&&!ON()&&notes)notes.push(n)})}
 const cfStats=w=>`In-ring ${Math.round(w.ring)} · Mic ${Math.round(w.mic)} · Popularity ${Math.round(w.pop)}`;
 function cfFresh(w){return !w||!!(w.rookie&&w.fee>0)}
-function cfSet(k,v){CF[k]=v;if(k==='g')CF.look=lookRandom(CF);renderCreate()}
+function cfSet(k,v){CF[k]=v;if(k==='g')CF.look=lookRandom(CF);if(CF.tr[0]&&!cfTrOk(CF,CF.tr[0])){CF.tr=[];CF.auto=true}renderCreate()}
+/* v951: a starting trait can be as good as the tier (TR_TIER, traits.js): Prospects Bronze, Blue-Chips Silver, Generationals Gold. A trait they
+   were made with stays theirs. Once signed it's settled (cfTrSet); stars made with set stats before v946 have no tier and choose from everything */
+const cfTrMax=c=>{const w=c.id&&S.w[c.id];return w&&!cfFresh(w)?3:Object.keys(CF_TIERS).indexOf(c.tier)+1};
+function cfTrOk(c,k){const w=c.id&&S.w[c.id];return (k!=='hilite'||c.fgc==='flip')&&(TR_TIER[k]<=cfTrMax(c)||!!w&&w.tier===c.tier&&w.trS===k)}
+const cfTrSet=w=>!!w&&!!w.tier&&!cfFresh(w);
+/* Auto: a trait as good as the tier allows, from their own style or for any, whichever fits them best */
+function cfTrAuto(c,w){const l=Object.keys(TRAITS).filter(k=>cfTrOk(c,k)&&TR_TIER[k]===cfTrMax(c)&&(!TRAITS[k].g||TRAITS[k].g===c.fgc));return l.map(k=>[k,trFit(w,k)+(TRAITS[k].g?1:0)+Math.random()*1.5]).sort((a,b)=>b[1]-a[1])[0][0]}
 /* v425: you pick the starting trait; slots 2 and 3 open with popularity like everyone else's */
 const CF_ST={beef:'pw',cas:'pw',tech:'te',blood:'br',flip:'fl',chaos:'sh'};
 /* the starting-trait picker: names only, the traits for their style first and other styles' folded away; the one picked opens to say what it does */
-function cfTraits(c){const on=c.tr[0],ks=Object.keys(TRAITS),own=ks.filter(k=>TRAITS[k].g===c.fgc),any=ks.filter(k=>!TRAITS[k].g),oth=ks.filter(k=>TRAITS[k].g&&TRAITS[k].g!==c.fgc),more=c.more||oth.includes(on);
+function cfTraits(c){const on=c.tr[0],ks=Object.keys(TRAITS).filter(k=>cfTrOk(c,k)),mx=cfTrMax(c),own=ks.filter(k=>TRAITS[k].g===c.fgc),any=ks.filter(k=>!TRAITS[k].g),oth=ks.filter(k=>TRAITS[k].g&&TRAITS[k].g!==c.fgc),more=c.more||oth.includes(on);
  const info=k=>{const t=TRAITS[k],[d,best]=t.d.split(/ ?Thrives in /);return `<div class="tpi"><p>${esc(d)}</p>${best?`<p><i>Best in</i>${esc(best.replace(/\.$/,''))}</p>`:''}${t.g&&t.g!==c.fgc?`<p><i>Also draws</i>${FG_N[t.g]}</p>`:''}</div>`};
- const grid=(n,l)=>`<div class="tph">${n}</div><div class="tpick">${l.map((k,i)=>{const at=l.indexOf(on);return `<button type="button" class="tp ${k===on?'on':''}" aria-pressed="${k===on}" onclick="cfTrait('${k}')"><span class="tpic">${TRAITS[k].i}</span><b>${TRAITS[k].n}</b></button>${at>=0&&i===Math.min(at|1,l.length-1)?info(on):''}`}).join('')}</div>`;
- return grid(`${FG_S[c.fgc]} traits`,own)+grid('Any style',any)+(more?['tech','blood','flip','chaos','beef'].filter(g=>g!==c.fgc).map(g=>grid(`${FG_S[g]} traits`,oth.filter(k=>TRAITS[k].g===g))).join(''):`<button type="button" class="btn sec" onclick="CF.more=1;renderCreate()">Show ${oth.length} from other styles</button>`)}
+ const grid=(n,l)=>!l.length?'':`<div class="tph">${n}</div><div class="tpick">${l.map((k,i)=>{const at=l.indexOf(on);return `<button type="button" class="tp ${k===on?'on':''}" aria-pressed="${k===on}" onclick="cfTrait('${k}')"><span class="tpic">${TRAITS[k].i}</span><b>${TRAITS[k].n}</b></button>${at>=0&&i===Math.min(at|1,l.length-1)?info(on):''}`}).join('')}</div>`;
+ return grid(`${FG_S[c.fgc]} traits`,own)+grid('Any style',any)+(mx<2?grid('From other styles',oth):more?['tech','blood','flip','chaos','beef'].filter(g=>g!==c.fgc).map(g=>grid(`${FG_S[g]} traits`,oth.filter(k=>TRAITS[k].g===g))).join(''):oth.length?`<button type="button" class="btn sec" onclick="CF.more=1;renderCreate()">Show ${oth.length} from other styles</button>`:'')+(mx<3?`<div class="tph">${mx<2?'Blue-Chips can start with 🥈 Silver traits.':'Generationals can start with 🥇 Gold traits.'}</div>`:'')}
 function cfTrait(t){CF.auto=false;CF.tr=CF.tr[0]===t?[]:[t];if(!CF.tr.length)CF.auto=true;renderCreate()}
 function cfLook(k,v){CF.look[k]=v;renderCreate()}
 function cfTab(t){CF.tab=t;renderCreate()}
@@ -2766,15 +2773,15 @@ function renderCreate(fresh){const c=CF;const nm=document.getElementById('cfName
  <label>Style</label>${seg('fgc',[['tech','Technical'],['blood','Violent'],['flip','Flippy'],['chaos','Chaotic'],['beef','Beefy']])}
  <div class="muted tiny" style="margin-top:6px">Clicks with: <b class="good">${['tech','blood','flip','chaos','beef'].filter(y=>grpPair(c.fgc,y)>=6).map(y=>FG_S[y]).join(', ')||'—'}</b> · Clashes with: <b class="bad">${['tech','blood','flip','chaos','beef'].filter(y=>grpPair(c.fgc,y)<0).map(y=>FG_S[y]).join(', ')||'—'}</b></div>
  ${cfFresh(c.id&&S.w[c.id])?`<label>Experience</label>${dd('tier',{title:TIERS[c.tier].n,sub:(x=>`${cfStats(x)}<br>${money(x.fee||x.cost)} fee`)(c.id&&S.w[c.id].tier===c.tier?S.w[c.id]:CF_TIERS[c.tier]),rerender:renderCreate,opts:Object.entries(CF_TIERS).map(([k,t])=>{const o=cfOpen(k)||k===c.tier;return {t:TIERS[k].n,right:o?money(t.cost)+' fee':'🔒',sub:o?cfStats(t):`Opens at ${fmtFans(t.fans)} fans`,dis:!o,on:k===c.tier,pick:()=>cfSet('tier',k)}})})}`:''}
- <label>Starting trait <span class="muted" style="text-transform:none;letter-spacing:0">(more are earned with ambitions)</span></label>
+ ${cfTrSet(c.id&&S.w[c.id])?'':`<label>Starting trait <span class="muted" style="text-transform:none;letter-spacing:0">(more are earned with ambitions)</span></label>
  <button class="chip ${c.auto?'on':''}" onclick="CF.auto=!CF.auto;if(CF.auto)CF.tr=[];renderCreate()" style="margin-bottom:8px">✨ Auto (fits their group & stats)</button>
- ${cfTraits(c)}`}
+ ${cfTraits(c)}`}`}
  <button class="btn mt" onclick="saveCreate()">${c.id?'Save changes':'Add to free agents'}</button><button class="btn ghost" onclick="closeModal()">Cancel</button>`,!fresh)}
 function saveCreate(){const c=CF;c.name=($('#cfName').value||'').trim();if(!c.name)return toast('Give your wrestler a ring name.');
- let w=c.id&&S.w[c.id];const isNew=!w;c.st=CF_ST[c.fgc]||c.st;
+ let w=c.id&&S.w[c.id];const isNew=!w,set=cfTrSet(w),auto=c.auto||!c.tr.length||!cfTrOk(c,c.tr[0]);c.st=CF_ST[c.fgc]||c.st;
  if(isNew||cfFresh(w)&&w.tier!==c.tier){const r=makeRookie(c.name,c.g,c.st,c.al,c.tier);const T=CF_TIERS[c.tier];r.tier=c.tier;r.fee=T.cost;r.ring=T.ring;r.mic=T.mic;r.pop=r.pop0=T.pop;if(w)r.id=w.id;w=r}
  Object.assign(w,{name:c.name,g:c.g,st:c.st,al:c.al,cw:true,fgc:c.fgc,look:{[c.al]:lookClean(c.look,c)}});
- if(c.auto||!c.tr.length)delete w.trS;else w.trS=c.tr[0];w.tr=trDeal(w);
+ if(!set){w.trS=auto?cfTrAuto(c,w):c.tr[0];w.tr=trDeal(w)}
  S.w[w.id]=w;if(isNew)news(`🆕 ${w.name} entered the free-agent pool.`);save();CF=null;closeModal();
  toast(isNew?`${w.name} added to free agents.`:'Changes saved.');render()}
 function delCreated(id){if(mpLocked())return;const w=S.w[id];if(!w||!w.cw||w.own)return;if(!confirm(`Delete ${w.name} for good?`))return;delete S.w[id];delete IMG[id];saveImg();
