@@ -3,8 +3,9 @@
    the face look and the heel look (a side without its own wears the other one), so it saves and syncs like the rest of the
    wrestler. Every value is a key of the tables below; anything else reads as the first choice (a look can come from another
    GM's device, so nothing in it is ever written into the page).
-   Drawing: figure() builds an SVG from the choices (480x640, light from the upper left), lookDraw samples it down to an
-   80x107 grid, stamps the eyes, brows, nose and mouth pixel by pixel and outlines it. The picture is made once per look and
+   Drawing: figure() builds SVG layers from the choices (back, body, head, a raised arm on top; 480x640, light from the upper
+   left), lookDraw samples them down to a 120x160 grid (bending the body or the head for a pose), face() stamps the eyes, brows,
+   nose, mouth and eyewear pixel by pixel and light() lights it to sit beside the photos. The picture is made once per look and
    kept in memory (PIC) as a blob URL; an <img data-lk> that asked before it was ready is filled in when it is.
    portrait() and hasPhoto() (index.html) ask lookHas/lookImg when a wrestler has no photo: a photo always wins.
    The editor: lookTabs/lookBody inside Create a wrestler (renderCreate, index.html) and a makeover (rebrand.js),
@@ -12,7 +13,7 @@
    Prospects (Indies, ROH, overseas) have a look without anything saved: ownLook, below. */
 'use strict';
 (function(){
-const INK='#0d0b11',CX=240,MARK='#ff00fe';/* MARK: dithered between the skin and its shadow */
+const INK='#0d0b11',CX=240,MARK='#ff00fe';/* MARK: halfway between the skin and its shadow */
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),hex=a=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),dark=(c,t)=>hex(mix(rgb(c),[13,11,17],t));
 const f1=n=>Math.round(n*10)/10;
@@ -33,8 +34,8 @@ const names=o=>Object.fromEntries(Object.keys(o).map(k=>[k,k[0].toUpperCase()+k.
 const OPTS=[
 ['b','body','Build',w=>M(w)?{athletic:'Athletic',lean:'Lean',big:'Big'}:{fit:'Fit',strong:'Strong',big:'Big'}],
 ['s','body','Skin',names(SKINS),k=>SKINS[k][0]],
-['o','body','Pose',{down:'Arms down',crossed:'Arms crossed'},null,(w,k)=>k.g!=='suit'],
-['l','body','Outline',names(COL),k=>COL[k]],
+['o','body','Pose',{down:'Arms down',crossed:'Arms crossed',turned:'Turned',chin:'Chin down',point:'Number one',mic:'On the mic'}],
+['l','body','Rim light',names(COL),k=>COL[k]],
 ['x','face','Expression',{stern:'Stern',grin:'Big grin',smirk:'Smirk',scowl:'Scowl',snarl:'Snarl'},null,(w,k)=>k.k!=='lucha'],
 ['j','face','Jaw',{normal:'Regular',square:'Square'},null,(w,k)=>M(w)&&!k.k],
 ['e','face','Eyes',names(EYES),k=>EYES[k]],
@@ -56,7 +57,7 @@ const OPTS=[
 ['v','head','Eyewear',{none:'None',shades:'Shades',up:'Shades up',glasses:'Glasses',goggles:'Goggles',patch:'Eyepatch',binos:'Binoculars'}],
 ['n','extra','Around the neck',{none:'None',gold:'Gold chain',silver:'Silver chain',tie:'Tie',bow:'Bow tie',clergy:'Priest collar',scarf:'Scarf',boa:'Feather boa',lei:'Flower garland'}],
 ['t','extra','Arm tattoos',{none:'None',left:'Left arm',right:'Right arm'},null,(w,k)=>!['jacket','studs','robe','suit','jumpsuit','armor'].includes(k.g)],
-['w','extra','Wristbands',{no:'No',yes:'Yes'},null,(w,k)=>k.o==='crossed'&&k.g!=='suit'],
+['w','extra','Wristbands',{no:'No',yes:'Yes'},null,(w,k)=>['crossed','point','mic'].includes(k.o)&&k.g!=='suit'],
 ['z','extra','Scar',{no:'No',yes:'Yes'},null,(w,k)=>k.k!=='lucha']
 ];
 const TABS=[['body','Body'],['face','Face'],['hair','Hair'],['gear','Gear'],['head','Head'],['extra','Extras']];
@@ -66,7 +67,7 @@ const choices=(o,w)=>typeof o[3]==='function'?o[3](w):o[3];
 function clean(k,w){const out={};k=k&&typeof k==='object'?k:{};OPTS.forEach(o=>{const c=choices(o,w),v=k[o[0]];out[o[0]]=typeof v==='string'&&has(c,v)?v:Object.keys(c)[0]});if(out.k!=='lucha')delete out.k;return out}
 /* the choices as the drawing reads them */
 function recipe(w,look){const k=clean(look,w),F=!M(w),h=HAIR[k.hc],hd=k.h==='bald'&&k.hc==='black'?HAIR.brown:h,c1=COL[k.c1],c2=COL[k.c2];
- const r={skin:k.s,build:F?{fit:'woman',strong:'strongwoman',big:'bigwoman'}[k.b]:k.b,face:k.x,jaw:k.j==='square'&&!F?'square':'',pose:k.g==='suit'?'down':k.o,key:k.l==='black'?'#5a5a68':COL[k.l],eye:EYES[k.e],lip:F?(k.s==='deep'?'#a8324a':'#b8433f'):null,brow:k.h==='bald'||['black','brown','blond','ginger','silver','white'].includes(k.hc)?(k.hc==='white'||k.hc==='silver'?hd[2]:dark(hd[0],.3)):INK};
+ const r={skin:k.s,build:F?{fit:'woman',strong:'strongwoman',big:'bigwoman'}[k.b]:k.b,face:k.x,jaw:k.j==='square'&&!F?'square':'',pose:k.o,key:k.l==='black'?'#5a5a68':COL[k.l],eye:EYES[k.e],lip:F?(k.s==='deep'?'#a8324a':'#b8433f'):null,brow:k.h==='bald'||['black','brown','blond','ginger','silver','white'].includes(k.hc)?(k.hc==='white'||k.hc==='silver'?hd[2]:dark(hd[0],.3)):INK};
  r.hair=k.k?{k:'none'}:{k:k.h,c:h[0],hi:h[1],sh:h[2],lo:dark(h[2],.35),side:dark(h[0],.45),streak:k.hs!=='none'?HAIR[k.hs][0]:null};
  if(k.k)r.mask={c1,c2,d2:dark(c2,.3),k:k.md};
  else{if(k.f!=='none')r.beard={k:{beard:'full',long:'full'}[k.f]||k.f,long:k.f==='long',c:h[0],hi:h[1],sh:h[2]};if(k.fp!=='none')r.paint={k:k.fp,c:COL[k.pc]};if(k.z==='yes')r.scar=1}
@@ -123,10 +124,10 @@ function figure(r){const sk=SKINS[r.skin]||SKINS.tan,[S,SH,HI,DK]=sk,B=BUILD[r.b
  t+=fill(P([[CX-nw*.1,230],[CX+nw*.2,296],[CX+nw*.75,300],[CX+nw+20,322],[CX+nw+20,230]],true),INK);
  
  /* --- arms --- */
- const jack=['jacket','robe','suit'].includes(g.k),cross=r.pose==='crossed',FY=s=>s>0?500:532,FH=Math.max(36,aw*.5);
+ const jack=['jacket','robe','suit'].includes(g.k),cross=r.pose==='crossed',lift=r.pose==='point'||r.pose==='mic',bent=s=>cross||lift&&s>0,FY=s=>s>0?500:532,FH=Math.max(36,aw*.5);
  const arm=s=>{const lit=s<0;const X=pts=>at(pts,s);
   /* crossed: the arm stops at the elbow, under the forearm drawn below */
-  const lo=cross?[[sw+4,FY(s)],[sw-14,FY(s)+FH-12,1],[sw-aw+4,FY(s)+FH-12,1],[sw-aw-6,FY(s)-20]]:[[sw+6,528],[sw-8,600],[sw-10,690,1],[sw-aw-6,690,1],[sw-aw,600],[sw-aw-6,520]];
+  const lo=bent(s)?[[sw+4,FY(s)],[sw-14,FY(s)+FH-12,1],[sw-aw+4,FY(s)+FH-12,1],[sw-aw-6,FY(s)-20]]:[[sw+3,528],[sw-8,600],[sw-10,690,1],[sw-aw-6,690,1],[sw-aw,600],[sw-aw-3,520]];
   const d=P(X([[sw*.6,336],[sw*.84,338],[sw+2,372],[sw+8,424],[sw-2,470],...lo,[cw-10,462],[cw-26,410]]),true);
   let i='';if(lit){i+=fill(P(X([[cw-30,380],[cw+2,440],[sw-aw+14,520],[sw-aw+16,700],[cw-60,700],[cw-60,380]]),true),SH)+fill(P(X([[sw*.8,352],[sw-8,384],[sw-4,420],[sw-20,410],[sw*.76,372]]),true),HI)+fill(P(X([[sw-14,490],[sw-6,530],[sw-20,580],[sw-28,530]]),true),HI)}
   else i+=fill(P(X([[sw*.66,330],[sw*.8,390],[sw-aw*.62,470],[sw-aw*.5,690],[600,690],[600,330]]),true),HT)+fill(P(X([[sw*.88,330],[sw-14,400],[sw-aw*.36,470],[sw-aw*.2,560],[sw-aw*.3,690],[600,690],[600,330]]),true),SH)+ink(X([[sw-22,350],[sw+4,392],[sw+4,440],[sw-6,476]]),22)+ink(X([[sw-4,484],[sw+2,532],[sw-12,600],[sw-12,690]]),22);
@@ -174,7 +175,7 @@ function figure(r){const sk=SKINS[r.skin]||SKINS.tan,[S,SH,HI,DK]=sk,B=BUILD[r.b
  if(cross&&!jack)body+=crossed();
  /* --- jackets go over the arms --- */
  if(jack){const wide=g.k==='robe'?14:8;[1,-1].forEach(s=>{const X=p=>at(p,s),lit=s<0;const open=g.k==='robe'?.34:.46;
-   const d=P(X([[nw+10,296],[sw*.6,322],[sw*.9,330],[sw+wide+4,372],[sw+wide+12,440],...(cross?[[sw+wide+4,FY(s)],[sw-8,FY(s)+FH-8,1],[cw+14,FY(s)+FH-8,1],[cw+10,700,1]]:[[sw+wide+6,540],[sw+wide,700,1]]),...(suit?[[cw*.16,700,1],[-4,600],[4,540],[cw*.24,450]]:[[cw*.42,700,1],[cw*open,560],[cw*open+4,450]]),[cw*.4,370]]),true);
+   const d=P(X([[nw+10,296],[sw*.6,322],[sw*.9,330],[sw+wide+4,372],[sw+wide+12,440],...(bent(s)?[[sw+wide+4,FY(s)],[sw-8,FY(s)+FH-8,1],[cw+14,FY(s)+FH-8,1],[cw+10,700,1]]:[[sw+wide+6,540],[sw+wide,700,1]]),...(suit?[[cw*.16,700,1],[-4,600],[4,540],[cw*.24,450]]:[[cw*.42,700,1],[cw*open,560],[cw*open+4,450]]),[cw*.4,370]]),true);
    let i=PT;i+=lit?fill(P(X([[cw*.4,340],[cw*.7,460],[cw*.66,700],[0,700],[0,340]]),true),cd,.55)+ink(X([[sw*.6,340],[sw*.95,350],[sw,410]]),10,'rgba(255,255,255,.38)')+ink(X([[sw-4,470],[sw+4,540],[sw-4,620]]),8,'rgba(255,255,255,.25)')
     :fill(P(X([[sw*.5,300],[sw*.6,420],[sw*.52,700],[600,700],[600,300]]),true),cd,.62)+ink(X([[sw*.86,336],[sw+2,380],[sw+6,450],[sw,560],[sw-4,690],[sw-4,740]]),46);
    i+=ink(X([[sw*.62,340],[cw+4,420],[cw+8,470],[cw+2,700]]),9)+ink(X([[sw+4,470],[sw-aw*.5,484],[sw-aw*.8,470]]),7)+ink(X([[sw+4,500],[sw-aw*.4,520],[sw-aw*.8,506]]),6);
@@ -197,21 +198,41 @@ function figure(r){const sk=SKINS[r.skin]||SKINS.tan,[S,SH,HI,DK]=sk,B=BUILD[r.b
  hs+=fill(P([[CX-60,186],[CX-44,182],[CX-28,196],[CX-46,206],[CX-60,200]],true),HI)+fill(P([[CX-34,84],[CX-4,78],[CX+10,96],[CX-14,112],[CX-40,108]],true),HI);
  const ear=s=>r.mask?'':form(P(at([[70,146],[88,138],[96,152],[90,180],[80,200],[70,196]],s),true),s<0?S:SH,ink(at([[80,152],[88,160],[80,184]],s),5),6);
  let H=ear(-1)+ear(1);
- H+=form(head,S,hs+sockets(r,F,SH),7);
+ H+=form(head,S,hs+sockets(r,F,MARK),7);
  if(r.mask)H+=mask(r,form,head);
  const hr=hair(r,form),ht=r.hat?hat(r,form):null;
  /* a hat sits on the hair: what would stick out above its brim goes */
  if(ht&&ht.cut){const id='c'+(++cid);defs+=`<clipPath id="${id}"><path d="M0 ${ht.cut}H480V640H0Z"/></clipPath>`;const cut=x=>x&&`<g clip-path="url(#${id})">${x}</g>`;hr.front=cut(hr.front);hr.back=cut(hr.back)}
  if(r.beard)H+=beard(r,form,jw,ch);H+=hr.front;if(ht)H+=ht.front;
- const UP=F?-8:-14;
- return `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="640" viewBox="0 0 480 640" shape-rendering="crispEdges"><defs>${defs}</defs>${ht&&ht.back||''}${hr.back}<g transform="translate(0 ${UP})">${body}</g>${H}</svg>`}
+ const UP=F?-8:-16;
+ const top=lift?raised(r,form,ls,g,sw,aw,F):'';
+ const pic=x=>x&&`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="640" viewBox="0 0 480 640" shape-rendering="crispEdges"><defs>${defs}</defs>${x}</svg>`;
+ return {back:pic((ht&&ht.back||'')+hr.back),body:pic(`<g transform="translate(0 ${UP})">${body}</g>`),head:pic(H),top:pic(top)}}
+/* the forearm that comes up: a finger to the sky, or a microphone at the mouth */
+function raised(r,form,ls,g,sw,aw,F){const [S,SH,HI]=SKINS[r.skin]||SKINS.tan,mic=r.pose==='mic',u=mic?F?.84:1:F?.9:1.08;
+ const E=[CX+sw-aw*.42,F?520:524],h=mic?[CX+(F?62:78),F?344:348]:[CX+(F?140:164),F?296:276];
+ const dx=h[0]-E[0],dy=h[1]-E[1],l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l,Q=p=>p.map(([t,n])=>[E[0]+ux*l*t-uy*n,E[1]+uy*l*t+ux*n]),a=aw*.5,b=aw*.3+4;
+ const sleeve=ls||(g.k==='robe'||g.k==='jacket'||g.k==='suit'?g.c1:null),c=sleeve||S;
+ let i=fill(P(Q([[-.4,a*.1],[.3,a*.25],[.7,b*.2],[1.1,b*.2],[1.1,90],[-.4,90]]),true),sleeve?'rgba(0,0,0,.38)':MARK)+fill(P(Q([[-.4,a*.45],[.3,a*.6],[.7,b*.55],[1.1,b*.5],[1.1,90],[-.4,90]]),true),sleeve?'rgba(0,0,0,.3)':SH)+(sleeve?ink(Q([[.1,-a*.5],[.5,-b*.7],[.8,-b*.6]]),9,'rgba(255,255,255,.25)')+ink(Q([[.12,-a],[.16,0],[.1,a]]),7)+ink(Q([[.3,-a],[.34,0]]),6):fill(P(Q([[.06,-a*.7],[.4,-a*.9],[.7,-b*.7],[.4,-a*.35]]),true),HI)+ink(Q([[.2,a*.2],[.5,a*.1],[.8,b*.1]]),6));
+ if(g.wrist&&!sleeve)i+=fill(P(Q([[.66,-80],[.66,80],[.88,80],[.88,-80]].map(v=>[...v])).map(v=>[...v,1]),true),g.wrist)+ink(Q([[.66,-b*1.4],[.66,b*1.4]]),6)+ink(Q([[.88,-b*1.4],[.88,b*1.4]]),6);
+ let o=form(P(Q([[-.16,-a*.7],[-.2,a*.5],[.1,a*1.05],[.4,a*.98],[.75,b*.95],[1.02,b*.8],[1.02,-b*.8],[.75,-b*.95],[.35,-a*1.05],[0,-a*1.05]]),true),c,i,6);
+ if(sleeve)o+=form(P(Q([[.9,-b*1.05],[.9,b*1.05],[1.0,b],[1.0,-b]]).map(v=>[...v,1]),true),g.k==='suit'?'#eceaf0':dark(c,.3),'',5);
+ const [X,Y]=h,at2=p=>p.map(([x,y,k])=>[X+x*u,Y+y*u,k]);
+ if(mic){/* the microphone goes behind the fingers */
+  o+=form(P(at2([[-18,-66,1],[-2,-74,1],[34,34,1],[18,40,1]]),true),'#2c2c36',ink(at2([[-12,-64],[6,-10],[22,32]]),6,'#7c8094'),5)+form(P(at2([[-48,-94],[-32,-112],[-8,-108],[4,-88],[-2,-68],[-20,-58],[-40,-68]]),true),'#8f94a4',fill(P(at2([[-14,-120],[-10,-86],[-34,-52],[40,-40],[40,-120]]),true),'#4c4f60')+ink(at2([[-42,-86],[-32,-100],[-20,-102]]),9,'#e2e6ee')+ink(at2([[-46,-76],[-22,-82],[4,-84]]),4,'#33343f'),5);
+  o+=form(P(at2([[-30,-26],[-10,-36],[16,-36],[34,-22],[38,4],[30,26],[4,34],[-20,28],[-32,6]]),true),S,fill(P(at2([[14,-50],[12,0],[0,50],[60,50],[60,-50]]),true),SH)+[-20,-4,12].map(y=>ink(at2([[-34,y],[-12,y-3],[12,y+3]]),6)).join('')+ink(at2([[-26,-20],[-14,-26],[0,-26]]),7,HI)+ink(at2([[12,-30],[18,-6],[12,28]]),6),6)}
+ else{/* the index finger up, on the side by the head; the other three folded, the thumb across them */
+  o+=form(P(at2([[-36,-6,1],[-37,-70],[-35,-104],[-24,-114],[-12,-106],[-9,-70],[-8,-6,1]]),true),S,fill(P(at2([[-17,-120],[-17,-60],[-16,0],[20,0],[20,-120]]),true),SH)+ink(at2([[-32,-98],[-32,-60],[-31,-20]]),7,HI)+ink(at2([[-36,-72],[-23,-69],[-10,-72]]),5)+ink(at2([[-36,-40],[-23,-37],[-10,-40]]),5),6);
+  o+=form(P(at2([[-38,-14],[-22,-24],[-6,-24],[2,-36],[16,-37],[30,-32],[42,-20],[44,8],[34,34],[6,42],[-22,38],[-38,18]]),true),S,fill(P(at2([[26,-50],[24,0],[16,60],[70,60],[70,-50]]),true),SH)+ink(at2([[-7,-26],[-5,-8],[-7,4]]),7)+ink(at2([[12,-40],[14,-20],[12,2]]),6)+ink(at2([[28,-36],[30,-16],[28,2]]),6),6);
+  o+=form(P(at2([[-38,8],[-30,-6],[-10,-4],[14,-2],[24,6],[20,18],[0,20],[-16,32],[-32,30]]),true),S,ink(at2([[-28,2],[-10,4],[10,6]]),7,HI),6)}
+ return o}
 function tat(t,X,sw,aw){const c='#1d2a3a',f=Math.min(1,aw/76),w=n=>Math.max(8.5,n*f);return ink(X([[sw-60*f,352],[sw-20*f,372],[sw-36*f,402],[sw-68*f,392]]),w(11),c)+ink(X([[sw-6*f,392],[sw-30*f,424],[sw-8*f,440]]),w(10),c)+(f<.8?'':ink(X([[sw*.62,384],[sw*.74,424],[sw*.92,414]]),8,c))+ink(X([[sw-8*f,486],[sw-aw*.5,506],[sw-8*f,528]]),w(12),c)+ink(X([[sw-aw*.8,490],[sw-aw*.4,540],[sw-aw*.8,570]]),w(9),c)}
 /* points an even distance apart along the loop a necklace hangs in: n gaps, half its width, its depth, how round it is */
 function loop(n,hw,top,deep,pw){const q=[];let L=0;for(let i=0;i<=200;i++){const t=i/200,x=(t-.5)*2*hw,y=top+Math.pow(Math.sin(Math.PI*t),pw)*deep;if(i)L+=Math.hypot(x-q[i-1][0],y-q[i-1][1]);q.push([x,y,L])}
  return Array.from({length:n+1},(_,i)=>q.find(p=>p[2]>=L*i/n-.01))}
 /* links laid out pixel by pixel (the body is drawn 2 lower than a whole pixel), so the metal's colour survives the shrinking */
-function chain(c,nw,cw){const seen=new Set(),px=(i,j,g,f)=>`<path d="M${i*6-g} ${j*6+2-g}h${6+2*g}v${6+2*g}h${-6-2*g}Z" fill="${f}"/>`;let a='',b='',n=0;
- loop(90,nw+22,314,80,1).forEach(([x,y])=>{const i=Math.floor((CX+x)/6),j=Math.floor((y-2)/6),k=i+','+j;if(seen.has(k))return;seen.add(k);const f=n++%3===2?dark(c,.5):x>nw*.5?dark(c,.22):c;a+=px(i,j,6,INK)+px(i,j+1,6,INK);b+=px(i,j,0,f)+px(i,j+1,0,f)});return a+b}
+function chain(c,nw,cw){const seen=new Set(),px=(i,j,g,f)=>`<path d="M${i*4-g} ${j*4-g}h${4+2*g}v${4+2*g}h${-4-2*g}Z" fill="${f}"/>`;let a='',b='',n=0;
+ loop(130,nw+22,314,80,1).forEach(([x,y])=>{const i=Math.floor((CX+x)/4),j=Math.floor(y/4),k=i+','+j;if(seen.has(k))return;seen.add(k);const f=n++%4===3?dark(c,.55):x>nw*.5?dark(c,.22):c;for(const d of[0,1,2]){a+=px(i,j+d,4,INK);b+=px(i,j+d,0,d===2?dark(f,.3):f)}});return a+b}
 /* what goes round the neck */
 function neckwear(k,nw,c,line,F){const bx=(p,f,w=5)=>{const d=P(at(p),true);return fill(d,f)+`<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}"/>`};let o='';
  if(k==='tie'||k==='bow')o=[-1,1].map(s=>bx([[s*2,344,1],[s*(nw+2),296,1],[s*(nw+10),332,1],[s*26,372,1]],'#f6f4fa')).join('');
@@ -267,12 +288,10 @@ const PXM={heart:['.##....##.','####..####','##########','##########','.########
  hammer:['.########.','##########','##########','.########.','....##....','....##....','....##....','....##....','....##....'],
  flame:['....#.....','....##....','..#.###...','..##.###..','.###.####.','.####.###.','.##....##.','.##....##.','..##..##..','...####...'],
  sun:['....##....','.#..##..#.','..#....#..','...####...','##.####.##','##.####.##','...####...','..#....#..','.#..##..#.','....##....']};
-const PXS={bolt:['...##..','..##...','.#####.','...##..','..##...','..#....'],star:['...#...','..###..','#######','.#####.','..###..','.##.##.','.#...#.'],skull:['.#####.','#..#..#','#..#..#','###.###','.#####.','.#.#.#.'],hammer:['#######','#######','...#...','...#...','...#...','...#...'],heart:['.##.##.','#######','#######','.#####.','..###..','...#...'],
- cross:['...#...','...#...','.#####.','...#...','...#...','...#...'],flame:['...#...','..##...','..###..','.#####.','.##.##.','..###..'],moon:['..###..','.##....','##.....','##.....','.##...#','..####.'],sun:['#..#..#','.......','..###..','#.###.#','..###..','.......','#..#..#']};
 let EDGE=false;/* an emblem on a pattern, or in the cloth's own colour, gets a dark edge so it still shows */
-/* off: how far the drawing's grid is from the picture's 6-pixel one (the body is drawn 2 lower than a whole pixel) */
-function mark(k,x,y,s,c,off=2){const d=MK[k],sm=s<=.55,p=(sm?PXS:PXM)[k];
- if(p){const X=Math.round((x-p[0].length*3-(sm?1:0))/6)*6,Y=Math.round((y-p.length*3-off)/6)*6+off;const px=(g,f)=>p.map((l,j)=>[...l].map((ch,i)=>ch==='#'?`<path d="M${X+i*6-g} ${Y+j*6}h${6+2*g}v6h${-6-2*g}ZM${X+i*6} ${Y+j*6-g}h6v${6+2*g}h-6Z" fill="${f}"/>`:'').join('')).join('');return (EDGE&&!sm?px(6,INK):'')+px(0,c)}
+/* small (a medal, a breast pocket): the laid-out one, a pixel to a square; larger, the drawing holds its shape by itself */
+function mark(k,x,y,s,c){const d=MK[k],p=s<=.55&&PXM[k];if(!p&&s>.55&&y>300)s*=1.25;
+ if(p){const X=Math.round((x-p[0].length*2)/4)*4,Y=Math.round((y-p.length*2)/4)*4;return p.map((l,j)=>[...l].map((ch,i)=>ch==='#'?`<path d="M${X+i*4} ${Y+j*4}h4v4h-4Z" fill="${c}"/>`:'').join('')).join('')}
 return `<path transform="translate(${x} ${y}) scale(${s})" d="${d}" fill="${c}" fill-rule="evenodd" stroke="${INK}" stroke-width="${(EDGE&&s>.55?16:5)/s}" stroke-linejoin="round" paint-order="stroke"/>`}
 function paint(r,ey){const p=r.paint,c=p.c;const L=q=>at(q);
  if(p.k==='star')return `<path transform="translate(${CX-35} ${ey}) scale(1.05)" d="M0 -52L13 -15L48 -14L20 8L30 46L0 23L-30 42L-20 8L-46 -14L-13 -15Z" fill="${c}"/>`;
@@ -346,46 +365,89 @@ function beard(r,form,jw,ch){const b=r.beard,c=b.c,hi=b.hi,L=q=>at(q);
 
 function sockets(r,F,SH){return (r.mask?'':[-1,1].map(s=>fill(P(at([[14,146],[36,142],[60,148],[58,166],[36,174],[16,168]],s),true),SH)).join(''))+(r.paint?paint(r,F?162:158):'')}
 /* ---------- the pixels ---------- */
-const CK=new Int32Array(36),CN=new Float64Array(36);
+/* the picture is W x H pixels of K units each; a stamp's place is in those pixels, measured from the middle of the face (column 60) */
+const K=4,W=120,H=160,NP=W*H;
 const load=svg=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(new Error('look'));im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
-async function lookDraw(w,look){const r=recipe(w,look),F=!M(w),K=6,W=80,H=107;
- const im=await load(figure(r)),c=document.createElement('canvas');c.width=480;c.height=642;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,480,640);const d=x.getImageData(0,0,480,642).data;
- const G=[],sk=SKINS[r.skin];const S=rgb(sk[0]),SH=rgb(sk[1]),HI=rgb(sk[2]),DK=rgb(sk[3]),INKc=rgb(INK),NS=[SH,HI,DK];
- for(let j=0;j<H;j++)for(let i=0;i<W;i++){/* the commonest colour of the 6x6 block wins (-1: see-through; the outline counts a little extra) */let n=0,best=-2,top=0;for(let b=0;b<K;b++)for(let a=0;a<K;a++){const p=((j*K+b)*480+i*K+a)*4,k=d[p+3]<128?-1:d[p]<<16|d[p+1]<<8|d[p+2];let q=0;while(q<n&&CK[q]!==k)q++;if(q===n){CK[n]=k;CN[n++]=0}CN[q]+=k===0x0d0b11?1.25:1;if(k===best)top=CN[q];else if(CN[q]>top){best=k;top=CN[q]}}
-  let v=best<0?null:[best>>16,best>>8&255,best&255];if(v&&v[0]>90&&v[1]<30&&Math.abs(v[0]-v[2])<30)v=(i+j)%2?S:SH;G.push(v)}
- const put=(i,j,v)=>{if(i>=0&&j>=0&&i<W&&j<H)G[j*W+i]=v},get=(i,j)=>i<0||j<0||i>=W||j>=H?null:G[j*W+i];
- /* stamps: x runs outwards from the middle of the face (column 40) */
- const e=r.face,wh=[251,246,236],ir=rgb(r.eye||'#3c2415'),br=rgb(r.brow||INK),ey=F?26:25;
- for(const s of[-1,1]){const q=(n,j,v)=>put(s<0?39-n:40+n,j,v);
-  const y=ey;
-  for(let n=3;n<=8;n++)q(n,y-1,INKc);if(F){q(9,y-2,INKc);q(9,y-1,INKc);q(10,y-3,INKc)}
-  for(let n=3;n<=8;n++)q(n,y,wh);
-  if(e!=='scowl'||F){for(let n=4;n<=7;n++)q(n,y+1,wh);q(5,y+1,ir);q(6,y+1,ir);q(s<0?5:6,y+1,INKc)}
-  q(s<0?5:6,y,INKc);q(s<0?6:5,y,ir);
-  if(F){for(let n=4;n<=7;n++)q(n,y+2,r.paint&&['band','mime','skull'].includes(r.paint.k)?INKc:SH);}
-  if(!r.mask){/* brow: height at each column, inner to outer */
-   const B={scowl:F?[-2,-3,-4,-5,-5,-5,-4]:[-2,-2,-3,-4,-4,-4,-3],stern:[-3,-4,-4,-5,-5,-4,-4],smirk:s<0?[-5,-6,-6,-6,-6,-5,-4]:[-3,-4,-4,-5,-5,-4,-4],grin:[-5,-5,-6,-6,-6,-5,-4],snarl:[-2,-2,-3,-4,-5,-5,-4]}[e];
-   B.forEach((h,n)=>{q(n+2,y+h,br);if(F?e==='scowl'&&n<5&&n>0:n<6)q(n+2,y+h+1,br)})}}
- if(!r.mask){/* nose */const n=33,pf=r.paint&&['mime','skull'].includes(r.paint.k)?rgb(r.paint.c):null;if(!pf||r.paint.k==='mime'){const SH=pf?mix(pf,[13,11,17],.25):NS[0],HI=pf||NS[1],DK=pf?mix(pf,[13,11,17],.5):NS[2];for(let j=ey+1;j<n;j++)put(41,j,SH);if(!F)for(let j=ey+3;j<n;j++)put(42,j,SH);for(let j=ey+2;j<n;j++)put(39,j,HI);
-  if(!F){put(37,n,DK);put(43,n,DK);put(42,n-1,SH)}for(let i=38;i<=(F?41:42);i++)put(i,n,i===39||i===40?SH:DK);}
-  {const m=r.beard&&r.beard.k==='stache'?41:39;
-   if(r.paint&&r.paint.k==='skull'&&e!=='grin'&&e!=='snarl'){const c=rgb(r.paint.c);for(let i=32;i<=47;i++){put(i,m,INKc);for(const j of[m-2,m-1,m+1,m+2])put(i,j,i%3===(e==='smirk'?1:0)?INKc:c)}if(e==='smirk'){put(48,m-1,INKc);put(49,m-2,INKc)}if(e==='scowl')for(const i of[31,48])put(i,m+1,INKc)}else
-   if(e==='grin'){for(let i=34;i<=46;i++)put(i,m-1,INKc);put(33,m-2,INKc);put(47,m-2,INKc);for(let i=35;i<=45;i++)put(i,m,[255,250,240]);for(let i=36;i<=44;i++)put(i,m+1,i%3?[255,250,240]:[214,208,200]);put(34,m,INKc);put(46,m,INKc);put(35,m+1,INKc);put(45,m+1,INKc);for(let i=36;i<=44;i++)put(i,m+2,INKc)}
-   else if(e==='snarl'){for(let i=34;i<=45;i++){put(i,m-1,INKc);put(i,m+2,INKc);put(i,m,[255,250,240]);put(i,m+1,(i%2)?[255,250,240]:[190,184,176])}for(const i of[33,46]){put(i,m,INKc);put(i,m+1,INKc);put(i,m+2,INKc)}put(35,m+1,INKc);put(44,m+1,INKc)}
-   else if(F){const l=rgb(r.lip||'#b8433f'),l2=mix(l,[255,255,255],.35);for(let i=37;i<=42;i++)put(i,m-1,l);put(39,m-1,mix(l,[0,0,0],.2));for(let i=36;i<=43;i++)put(i,m,INKc);if(e==='smirk'){put(44,m-1,INKc);put(45,m-2,INKc);put(46,m-2,INKc)}if(e==='scowl'){put(35,m+1,INKc);put(34,m+2,INKc);put(44,m+1,INKc);put(45,m+2,INKc)}for(let i=37;i<=42;i++)put(i,m+1,l);put(38,m+1,l2);put(39,m+1,l2);for(let i=38;i<=41;i++)put(i,m+2,SH)}
-   else{for(let i=35;i<=44;i++)put(i,m,INKc);if(e==='smirk'){put(45,m-1,INKc);put(46,m-2,INKc);put(47,m-2,INKc)}else if(e==='scowl'){put(34,m+1,INKc);put(33,m+2,INKc);put(45,m+1,INKc);put(46,m+2,INKc)}else{put(34,m+1,INKc);put(45,m+1,INKc)}for(let i=37;i<=42;i++)put(i,m+2,SH)}}
-  if(r.beard&&r.beard.k==='stubble'){const sb=rgb(r.beard.sh),ok=[S,SH,HI].map(String);for(let j=35;j<=48;j++)for(let i=28;i<=51;i++){const v=get(i,j),x=Math.abs(i-39.5);if((i+j)%2||!v||!ok.includes(String(v))||j<37&&x<4||x<9-(j-35)*.9&&j<40&&x>5&&j<37)continue;put(i,j,mix(v,sb,.42))}}
-  if(r.scar){const a=mix(SH,[120,20,30],.55),b=mix(HI,[255,205,195],.6);for(let j=ey-8;j<ey+9;j++)if(j<ey-1||j>ey+1){const i=j<ey-4?34:j<ey?33:j<ey+5?32:31;put(i,j,b);put(i+1,j,a)}}}
- const E0=r.eyes,cl=[250,248,240];
- if(E0==='shades'||E0==='up'){const o=E0==='up'?-10:0;for(const s of[-1,1])for(let j=ey-2;j<=ey+3;j++)for(let n=2;n<=11;n++){if(j===ey+3&&(n<4||n>9))continue;put(s<0?39-n:40+n,j+o,j===ey-1&&n>3&&n<7?[120,128,150]:INKc)}for(let n=38;n<=41;n++)put(n,ey-1+o,INKc)}
- if(E0==='glasses'){for(const s of[-1,1]){const q=(n,j,v)=>put(s<0?39-n:40+n,j,v);for(let n=2;n<=10;n++){q(n,ey-2,INKc);q(n,ey+3,INKc)}for(let j=ey-1;j<=ey+2;j++){q(1,j,INKc);q(10,j,INKc)}q(11,ey-1,INKc);q(12,ey-1,INKc);q(3,ey+2,cl);q(9,ey-1,cl)}for(let n=39;n<=40;n++)put(n,ey-1,INKc)}
- if(E0==='goggles'){for(let j=ey-4;j<=ey+4;j++)for(let i=26;i<=53;i++){const x=Math.abs(i-39.5),ed=j===ey-4||j===ey+4;if(x>12.5&&(j<ey-1||j>ey+1))continue;if(ed&&x>10.5)continue;if(j>ey+2&&x<2)continue;put(i,j,ed||x>11.5||j>ey+2&&x<3?INKc:(i-j+60)%9<2?[255,240,190]:j<ey?[255,176,52]:[222,110,34])}}
- if(E0==='patch'){for(let j=ey-3;j<=ey+3;j++)for(let i=42;i<=50;i++)if(!((j===ey+3||j===ey-3)&&(i<44||i>48)))put(i,j,INKc);put(45,ey-1,[90,94,112]);put(46,ey-1,[90,94,112]);for(let n=1;n<=14;n++){const i=42-n;if(get(i,ey-3-(n>>1)))put(i,ey-3-(n>>1),INKc)}put(51,ey-2,INKc);put(52,ey-2,INKc)}
- if(E0==='binos'){for(const s of[-1,1])for(let j=ey-5;j<=ey+5;j++)for(let n=1;n<=12;n++){const dx=n-6.5,dy=j-ey,d2=dx*dx+dy*dy;if(d2>33)continue;put(s<0?39-n:40+n,j,d2>22?INKc:d2>12?[74,76,92]:d2>8?INKc:dx*s+dy<-2?[214,240,255]:[62,120,176])}for(let j=ey-3;j<=ey+1;j++)for(let i=38;i<=41;i++)put(i,j,j===ey-2?[74,76,92]:INKc)}
- /* clean one-pixel edge in the wrestler's colour */
- const key=rgb(r.key),E=[];for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(!get(i,j)&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>get(i+a,j+b)))E.push([i,j]);E.forEach(([i,j])=>put(i,j,key));
-  const o=document.createElement('canvas');o.width=480;o.height=640;const y=o.getContext('2d');for(let j=0;j<H;j++)for(let i=0;i<W;i++){const v=get(i,j);if(v){y.fillStyle=`rgb(${v.map(Math.round)})`;y.fillRect(i*K,j*K,K,K)}}
- return new Promise((ok,no)=>o.toBlob(b=>b?ok(URL.createObjectURL(b)):no(new Error('look')),'image/png'))}
+const CK=new Int32Array(16),CN=new Float64Array(16),INKN=0x0d0b11,MARKN=0xff00fe;
+/* chin down: the forehead comes forward and the face sits lower. nod(y): where a height on the upright head ends up · unnod: the way back */
+const NOD=[[-40,-18],[40,60],[150,173],[234,251],[290,298],[400,403],[720,723]],lerp=(t,y,a,b)=>{let i=1;while(i<t.length-1&&y>t[i][a])i++;const p=t[i-1],q=t[i];return p[b]+(y-p[a])*(q[b]-p[b])/(q[a]-p[a])},nod=y=>lerp(NOD,y,0,1),unnod=y=>lerp(NOD,y,1,0);
+/* turned: the shoulder on the left comes to the camera, the other one goes away from it, from the neck down */
+const turn=(x,y)=>{const f=Math.max(0,Math.min(1,(y-286)/70)),d=x-CX-34*f;return [CX+d*(d<0?1-.12*f:1+.75*f),y+f*(d<0?-d*-.05:-d*.24)]};
+/* one layer, shrunk to the grid: the commonest colour of each block wins (the outline counts a little extra); null is see-through */
+async function layer(svg,x,warp){const im=await load(svg);x.clearRect(0,0,480,640);x.drawImage(im,0,0,480,640);const d=new Uint32Array(x.getImageData(0,0,480,640).data.buffer),G=new Array(NP);
+ for(let j=0,at=0;j<H;j++)for(let i=0;i<W;i++,at++){let n=0,best=-2,top=0;for(let b=0;b<K;b++)for(let a=0;a<K;a++){let X=i*K+a,Y=j*K+b;if(warp){[X,Y]=warp(X,Y);X=Math.round(X);Y=Math.round(Y)}
+   const v=X<0||Y<0||X>479?0:d[Math.min(639,Y)*480+X],k=v>>>24<128?-1:(v&255)<<16|v&0xff00|v>>>16&255;let q=0;while(q<n&&CK[q]!==k)q++;if(q===n){CK[n]=k;CN[n++]=0}CN[q]+=k===INKN?1.2:1;if(k===best)top=CN[q];else if(CN[q]>top){best=k;top=CN[q]}}
+  G[at]=best<0?null:best}
+ return G}
+const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+async function lookDraw(w,look){const r=recipe(w,look),F=!M(w),down=r.pose==='chin';
+ const c=document.createElement('canvas');c.width=480;c.height=640;const x=c.getContext('2d',{willReadFrequently:true}),f=figure(r),L=[];
+ for(const k of['back','body','head','top'])L.push(f[k]?await layer(f[k],x,k==='body'&&r.pose==='turned'?turn:down&&(k==='head'||k==='back')?(a,b)=>[a,unnod(b)]:null):null);
+ const sk=SKINS[r.skin].map(rgb),[S,SH,HI,DK]=sk,MID=mix(S,SH,.5),INKc=rgb(INK),HS=mix(S,HI,.68),HIN=HI[0]<<16|HI[1]<<8|HI[2],G=new Array(NP).fill(null),Z=new Uint8Array(NP);/* Z: the layer each pixel came from */
+ L.forEach((g,z)=>{if(g)for(let i=0;i<NP;i++)if(g[i]!==null){G[i]=g[i];Z[i]=z}});
+ /* lines inside the figure take a dark tone of what they run through, as folds and shadows do in a photo */
+ const src=G.slice();for(let j=0;j<H;j++)for(let i=0;i<W;i++){const p=j*W+i,v=src[p];if(v===null)continue;if((v>>16)>90&&(v>>8&255)<30&&Math.abs((v>>16)-(v&255))<30){G[p]=MID;continue}if(v===HIN){G[p]=HS;continue}G[p]=[v>>16,v>>8&255,v&255];if(v!==INKN)continue;
+  let q=null;for(let d=1;d<5&&q===null;d++)for(const [a,b] of[[-d,0],[0,-d],[d,0],[0,d],[-d,-d],[d,-d]]){if(i+a<0||i+a>=W||j+b<0||j+b>=H)continue;const u=src[p+b*W+a];if(u!==null&&u!==INKN&&Z[p+b*W+a]===Z[p]){q=u===MARKN?MID:[u>>16,u>>8&255,u&255];break}}
+  if(q)G[p]=mix(q,INKc,Math.max(...q)>90?.72:.6)}
+ const put=(i,j,v)=>{if(i>=0&&j>=0&&i<W&&j<H&&Z[j*W+i]!==3)G[j*W+i]=v},get=(i,j)=>i<0||j<0||i>=W||j>=H?null:G[j*W+i];
+ const row=y=>down?Math.round(nod(y*K)/K):y;
+ face(r,F,put,get,{S,SH,HI:HS,DK,MID,INKc,ey:row(F?39:37),ny:row(49),my:row(r.beard&&r.beard.k==='stache'?61:58),top:down?1:0});
+ light(r,F,G,Z,down);
+ const o=new ImageData(W,H);for(let i=0;i<NP;i++)if(G[i]){o.data[i*4]=G[i][0];o.data[i*4+1]=G[i][1];o.data[i*4+2]=G[i][2];o.data[i*4+3]=255}
+ const s=document.createElement('canvas');s.width=W;s.height=H;s.getContext('2d').putImageData(o,0,0);x.clearRect(0,0,480,640);x.imageSmoothingEnabled=false;x.drawImage(s,0,0,480,640);
+ return new Promise((ok,no)=>c.toBlob(b=>b?ok(URL.createObjectURL(b)):no(new Error('look')),'image/png'))}
+/* arena light: a soft key from the upper left, the far side and everything below the chest falling into the dark, muted
+   colours, and one thin rim of the wrestler's own light down the right side */
+function light(r,F,G,Z,down){const key=rgb(r.key),B=BUILD[r.build],cool=[22,20,34],warm=[255,232,204],op=(i,j)=>i<0||i>=W||j>=H?true:j<0?false:!!G[j*W+i],R=new Uint8Array(NP);
+ for(let j=0;j<H;j++)for(let i=W>>1;i<W;i++){const p=j*W+i;if(!G[p])continue;R[p]=!op(i+1,j)||!op(i+1,j-1)&&!op(i,j-1)?1:!op(i+2,j)?2:0}
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const p=j*W+i;let v=G[p];if(!v)continue;const X=i*K+2-CX,Y=j*K+2,z=Z[p];let l;
+  if(z===2){const a=X/88,b=(Y-150)/150;l=1.3-Math.max(0,a+.12)*.5-Math.max(0,b)*.2-Math.max(0,-a-.55)*.35}
+  else{const a=X/B.sw;l=1.24-Math.max(0,a+.1)*.44-Math.max(0,(Y-400)/240)*.5;if(z===0)l*=.68;if(z===3)l=Math.max(l,1.14-Math.max(0,(Y-440)/200)*.5)}
+  l=Math.round(l/.1+(BAY[(j&3)*4+(i&3)]-7.5)/30)*.1;
+  const g=v[0]*.3+v[1]*.59+v[2]*.11;v=mix(v,[g,g,g],.08);v=l>1?mix(v.map(q=>Math.min(250,q*(1+(l-1)*.75))),warm,(l-1)*.22):mix(v,cool,(1-l)*.92);
+  if(R[p]){const fade=Math.max(0,1-Math.max(0,Y-330)/230);v=mix(v,key,(R[p]===1?.82:.26)*fade)}
+  G[p]=v}
+ /* a dark edge keeps the figure clear of the card's lines */
+ const E=[];for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(!G[j*W+i]&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>i+a>=0&&i+a<W&&j+b>=0&&j+b<H&&G[(j+b)*W+i+a]))E.push(j*W+i);E.forEach(p=>G[p]=[7,6,10])}
+/* eyes, brows, nose, mouth and what's worn over them, pixel by pixel */
+function face(r,F,put,get,C){const {S,SH,HI,DK,MID,INKc,ey,ny,my:m}=C,e=r.face,pt=r.paint&&r.paint.k,pc=pt&&rgb(r.paint.c),wh=[222,214,202],wd=[168,156,148],ir=rgb(r.eye||'#3c2415'),br=rgb(r.brow||INK),line=mix(DK,INKc,.55),teeth=[232,226,212];
+ const side=s=>(n,j,v)=>put(s<0?59-n:60+n,j,v);
+ for(const s of[-1,1]){const q=side(s),tall=F?3:2,sq=e==='grin'||e==='snarl'||C.top;
+  /* lid, white, iris with its catchlight, lower lid */
+  for(let n=5;n<=13;n++)q(n,ey-(n>5&&n<13?1:0),INKc);if(F){for(let n=7;n<=14;n++)q(n,ey-2,INKc);q(14,ey-1,INKc);q(15,ey-2,INKc);q(15,ey-3,INKc);q(16,ey-3,INKc)}
+  for(let j=0;j<tall;j++)for(let n=6;n<=12;n++){if(j===tall-1&&(n<7||n>11))continue;q(n,ey+j,j?wh:wd)}
+  if(sq&&!F)for(let n=5;n<=13;n++)q(n,ey-1,INKc);
+  const a=s<0?[8,9,10]:[8,9,10];for(let j=0;j<tall;j++){q(a[0],ey+j,mix(ir,INKc,j?.1:.45));q(a[1],ey+j,INKc);q(a[2],ey+j,mix(ir,INKc,j?.1:.45))}q(s<0?10:8,ey,[236,236,232]);
+  if(!r.mask){for(let n=7;n<=11;n++)q(n,ey+tall,pt&&['band','mime','skull'].includes(pt)?INKc:mix(SH,DK,.55));q(6,ey+tall-1,mix(SH,DK,.5));q(12,ey+tall-1,mix(SH,DK,.5));
+   if(!pt)for(let n=7;n<=12;n++)q(n,ey-(F?4:3),mix(SH,DK,.45));
+   /* brow: its height over the eye, from the inner end out */
+   const B={scowl:F?[3,4,5,6,7,8,8,8,8,7,6]:[2,3,3,4,5,6,6,7,7,6,5],stern:[4,5,5,6,6,7,7,7,6,6,5],smirk:s<0?[7,8,8,9,9,9,9,9,8,7,6]:[4,5,5,6,6,7,7,7,6,6,5],grin:[7,7,8,8,9,9,9,9,8,7,6],snarl:[2,3,3,4,5,6,7,8,8,7,6]}[e];
+   B.forEach((h,k)=>{h+=F?1:0;h-=C.top;const n=k+3,t=mix(br,S,k<2||k>8?.22:0);if(!F||k>0)q(n,ey-h,t);if(F?k>0&&k<7:k<10)q(n,ey-h+1,br);if(!F&&k<7)q(n,ey-h+2,mix(br,SH,.25))})}}
+ if(!r.mask){const pf=pc&&(pt==='mime'||pt==='skull')?pc:null;
+  if(pt!=='skull'){/* nose: lit on the left, its shadow on the right */const a=pf?mix(pf,INKc,.22):SH,b=pf?mix(pf,INKc,.55):mix(DK,SH,.25),hi=pf||HI,md=pf?mix(pf,INKc,.1):MID;
+   for(let j=ey+1;j<ny-1;j++){put(61,j,j<ny-7?md:a);if(!F||j>ny-5)put(62,j,a);if(j>ey+3){put(58,j,hi);if(!F&&j>ny-7)put(59,j,hi)}}
+   put(59,ny-2,hi);put(60,ny-2,hi);const o=F?4:6;for(let n=-o+1;n<=o-1;n++)put(60+n-(n<0?1:0),ny,Math.abs(n)<2?a:b);put(60-o,ny-1,a);put(59+o,ny-1,b);put(59+o,ny-2,a);if(!F){put(59+o,ny-3,a);put(60-o,ny-2,md)}
+   for(let i=57;i<=62;i++)put(i,ny+1,md)}
+  const lip=F?mix(rgb(r.lip||'#b8433f'),SH,.12):mix(S,[150,54,52],.34),lipD=mix(lip,INKc,.32),lipH=mix(lip,[255,240,230],F?.32:.16);
+  if(pt==='skull'&&e!=='grin'&&e!=='snarl'){for(let i=47;i<=72;i++){for(let d=1;d<=4;d++)for(const j of[m-d,m+d])put(i,j,i%4===3?INKc:mix(pc,INKc,d===4?.18:.04));put(i,m,INKc)}if(e==='smirk'){put(73,m-1,INKc);put(74,m-2,INKc)}if(e==='scowl')for(const i of[46,73]){put(i,m+1,INKc);put(i,m+2,INKc)}}
+  else if(e==='grin'){for(let i=49;i<=70;i++){const d=Math.abs(i-59.5)/10.5,t=m-1-Math.round(d*d*3),b=m+4-Math.round(d*d*6.4);put(i,t-1,F?lipD:line);for(let j=t;j<=b;j++)put(i,j,d>.86?line:j===b&&b>t?mix(teeth,INKc,.3):mix(teeth,INKc,(i%3===1?.12:0)+d*.28));put(i,b+1,F?lip:mix(lip,INKc,.3));if(F&&d<.6){put(i,t-2,lip);put(i,b+2,lipH)}}
+   for(const [n,j] of[[13,-7],[14,-6],[14,-5],[14,-4],[13,-3]]){put(59-n,m+j,MID);put(60+n,m+j,SH)}}
+  else if(e==='snarl'){for(let i=50;i<=69;i++){const d=Math.abs(i-59.5),t=m-2+(d>7?1:d<2?1:0),b=m+4-(d>7?1:0);put(i,t-1,line);for(let j=t;j<=b;j++)put(i,j,d>9?line:j===m+1?mix(teeth,INKc,.62):mix(teeth,INKc,(i%3===1?.3:0)+d*.02));put(i,b+1,line)}
+   for(const [n,j] of[[8,-9],[10,-8],[11,-7],[12,-5],[13,-3],[13,-1]]){put(59-n,m+j,SH);put(60+n,m+j,mix(SH,DK,.5))}}
+  else{const h=8;/* closed: the line between the lips, then the lips */
+   for(let i=60-h;i<=59+h;i++){const d=Math.abs(i-59.5);if(d<h-1&&!(d<1))put(i,m-1,mix(lip,INKc,.14));if(F&&d<h-2&&d>1)put(i,m-2,mix(lip,S,.2));put(i,m,mix(lipD,INKc,.62));if(d<h-1)put(i,m+1,d<3?lipH:lip);if(d<h-(F?2:3))put(i,m+2,F?lip:mix(lip,SH,.4));if(d<h-4)put(i,m+(F?4:4),SH)}
+   const R=(l)=>l.forEach(([n,j])=>put(60+n,m+j,line)),Lf=(l)=>l.forEach(([n,j])=>put(59-n,m+j,line));
+   if(e==='smirk'){R([[h,-1],[h+1,-2],[h+2,-3],[h+3,-3]]);for(const [n,j] of[[h+4,-7],[h+5,-6],[h+5,-5],[h+5,-4],[h+5,-3],[h+4,-2]])put(60+n,m+j,mix(SH,DK,.4))}
+   else if(e==='scowl'){const l=[[h,1],[h+1,1],[h+2,2]];R(l);Lf(l)}else if(!F){const l=[[h,0]];R(l);Lf(l)}}
+  if(r.beard&&r.beard.k==='stubble'){const sb=rgb(r.beard.sh),ok=[S,SH,HI,MID].map(String);for(let j=m-7;j<=m+15;j++)for(let i=41;i<=78;i++){const v=get(i,j),d=Math.abs(i-59.5);if(!v||!ok.includes(String(v)))continue;if(j<m-3&&d<11+(m-3-j)*1.2)continue;if(j<m&&d<3)continue;put(i,j,mix(v,sb,(i+j)%2?.42:.26))}}
+  if(r.scar){const a=mix(SH,[120,20,30],.55),b=mix(HI,[255,205,195],.6);for(let j=ey-12;j<ey+13;j++)if(j<ey-2||j>ey+2){const i=51-Math.round((j-ey+12)*.17);put(i,j,b);put(i+1,j,a)}}}
+ /* eyewear */
+ const E0=r.eyes,cl=[214,222,226],each=(y0,y1,x0,fn)=>{for(let j=y0;j<=y1;j++)for(let i=60-x0;i<=59+x0;i++){const v=fn(Math.abs(i-59.5),j-ey-.5,i,j);if(v)put(i,j,v)}};
+ if(E0==='shades'||E0==='up'){const o=E0==='up'?-15:0;for(const s of[-1,1]){const q=side(s);for(let j=-3;j<=5;j++)for(let n=2;n<=17;n++){if(j===5&&(n<6||n>13)||j===4&&(n<4||n>15)||j===3&&n<3)continue;const g=(s<0?17-n:n)+j;q(n,ey+j+o,j===-3?[44,44,54]:g>5&&g<8?[92,100,122]:g===9?[58,62,80]:INKc)}q(18,ey-2+o,INKc);q(19,ey-2+o,INKc)}for(let i=58;i<=61;i++){put(i,ey-3+o,[44,44,54]);put(i,ey-2+o,INKc)}}
+ if(E0==='glasses'){for(const s of[-1,1]){const q=side(s);for(let n=4;n<=15;n++){q(n,ey-3,INKc);q(n,ey+5,INKc)}for(let j=-2;j<=4;j++){q(3,ey+j,INKc);q(16,ey+j,INKc)}q(17,ey-2,INKc);q(18,ey-2,INKc);const g=s<0?[[13,-2],[12,-1],[14,-1],[13,0]]:[[5,-2],[6,-2],[5,-1]];g.forEach(([n,j])=>q(n,ey+j,cl))}for(let i=57;i<=62;i++)put(i,ey-1,INKc)}
+ if(E0==='goggles')each(ey-6,ey+7,20,(d,y,i,j)=>{const ed=y<-5.4||y>5.6;if(d>18.5&&Math.abs(y)>2)return;if((y<-5.4||y>5.6)&&d>16)return;if(y>3.6&&d<3)return;return ed||d>17.4||y>2.6&&d<4.5?INKc:(i-j+90)%14<3?[240,222,170]:y<-.5?[226,150,48]:[188,92,34]});
+ if(E0==='patch'){for(let n=-1;n<22;n++){const i=63-n,j=ey-5-(n>>1);if(get(i,j))put(i,j,INKc);if(get(i,j-1))put(i,j-1,[34,32,40])}for(let n=16;n<20;n++)if(get(60+n,ey-3))put(60+n,ey-3,INKc);for(let j=-5;j<=5;j++)for(let n=2;n<=16;n++)if(!(j<-3&&(n<4||n>14)||j>3&&(n<6||n>12)||j>1&&(n<4||n>14)))put(60+n,ey+j,j===-3&&n>4&&n<9?[72,72,88]:INKc)}
+ if(E0==='binos')each(ey-8,ey+8,20,(d,y,i)=>{const a=d-10,z=a*a+y*y;if(z<=74)return z>54?INKc:z>30?[62,64,78]:z>20?INKc:(i-59.5<0?-a:a)+y<-3?[196,220,234]:[58,104,150];if(d<3&&y>-5&&y<2)return y<-3?[62,64,78]:INKc})}
 /* ---------- pictures, made once ---------- */
 const PIC=new Map(),BUSY=new Set(),LAST={};
 const BLANK='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
@@ -552,7 +614,7 @@ function drawUp(w,set,who){
   else h.k=f.k;
   extras(f,F);extras(h,E);if(lu){f.md=lu[3];f.q=h.q=lu[4]||'none';f.qc=h.qc=lu[1]}
   /* a heel turn changes their gear and their face, not who they are */
-  ['b','s','j','e','f','h','hc','hs','t','z','md'].forEach(k=>h[k]=f[k]);return {f:clean(f,w),h:clean(h,w)}}finally{RND=Math.random}}
+  ['b','s','j','e','f','h','hc','hs','t','z','md'].forEach(k=>h[k]=f[k]);finish(f,F);finish(h,E);h.t=f.t;h.z=f.z;return {f:clean(f,w),h:clean(h,w)}}finally{RND=Math.random}}
 const bothOf=w=>w&&w.look&&typeof w.look==='object'?w.look:ownLook(w);
 const lookOf=w=>{const l=bothOf(w);return l?l[w.al]||l.f||l.h||null:null};
 const keyOf=(w,k)=>{const c=clean(k,w);return (M(w)?'M':'F')+OPTS.map(o=>c[o[0]]||'').join('-')};
@@ -574,10 +636,19 @@ window.lookNow=w=>{const k=lookOf(w);return k?clean(k,w):null};window.lookBoth=w
 window.lookImg=function(w){const k=lookOf(w),key=keyOf(w,k),u=PIC.get(key);if(!u)make(w,k,key);else LAST[w.id]=u;return `<img src="${u||LAST[w.id]||BLANK}" data-lk="${key}" alt="">`};
 /* ---------- a full look at random, from who they are ---------- */
 const NEW=['pt','q','qc','md'];
-window.lookRandom=w=>clean(extras(basics(w),w),w);
+window.lookRandom=w=>clean(finish(extras(basics(w),w),w),w);
+/* the last touches, on top of who they already are: someone with nothing to remember them by gets one signature item that suits
+   their fans, a bare chest never comes with nothing on it, and some strike a pose */
+const SIG={flip:[['q','headband'],['q','backcap'],['v','up'],['fp','star'],['q','bandana'],['g','jacket']],tech:[['q','headband'],['g','robe'],['v','glasses'],['n','silver'],['g','vest']],blood:[['q','bandana'],['g','studs'],['fp','band'],['z','yes'],['n','silver']],chaos:[['fp','half'],['fp','band'],['q','horns'],['g','fur'],['v','goggles']],beef:[['n','gold'],['q','bandana'],['g','vest'],['v','shades'],['q','cowboy']]};
+function finish(k,w){const m=M(w),hl=w.al==='h',G=SIG[w.fgc]?w.fgc:'beef';
+ const plain=k.k!=='lucha'&&k.q==='none'&&k.v==='none'&&k.n==='none'&&k.fp==='none'&&(k.pt==='none'||k.g==='bare')&&!['jacket','studs','robe','suit','vest','fur','armor','jumpsuit','apron'].includes(k.g);
+ if(plain){const [a,v]=any(SIG[G]);k[a]=v;if(a==='q'&&k.qc===k.hc)k.qc=k.c2;if(a==='g'&&v==='fur')k.c1='brown';if(k.c1===k.c2)k.c2='black'}
+ if(k.g==='bare'&&k.n==='none'&&k.t==='none'&&k.k!=='lucha')if(odds(.5))k.t=any(['left','right']);else k.n=any(['gold','silver']);
+ if(k.o==='down'&&odds(.6))k.o=any(hl?['turned','chin','chin','mic']:['turned','turned','point','mic']);else if(k.o==='crossed'&&odds(.25))k.o=hl?'chin':'turned';
+ return k}
 function basics(w){const m=M(w),hl=w.al==='h',G=w.fgc||'',k={};
  /* one roll per older choice, from the values it had then: adding options must not reshuffle who a prospect is */
- const OLD={s:PEOPLE,n:['none','gold','silver'],m:['none','bolt','star','skull','hammer']};OPTS.forEach(o=>{if(!NEW.includes(o[0]))k[o[0]]=any(OLD[o[0]]||Object.keys(choices(o,w)))});
+ const OLD={s:PEOPLE,o:['down','crossed'],n:['none','gold','silver'],m:['none','bolt','star','skull','hammer']};OPTS.forEach(o=>{if(!NEW.includes(o[0]))k[o[0]]=any(OLD[o[0]]||Object.keys(choices(o,w)))});
  k.b=G==='beef'?'big':G==='flip'?(m?'lean':'fit'):G==='blood'?(m?any(['athletic','big']):'strong'):k.b;
  k.x=hl?any(['scowl','scowl','smirk','stern']):any(['grin','grin','smirk','stern']);k.e=any(['brown','brown','hazel','green','blue','grey']);
  k.hc=G==='chaos'||odds(.22)?any(Object.keys(HAIR)):any(['black','black','brown','brown','blond','ginger','silver']);
