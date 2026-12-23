@@ -35,6 +35,11 @@ const HAIRS=[['Short',{short:'Short',buzz:'Buzz cut',crop:'Cropped fringe',part:
 ['Long',{wave:'Long',curtains:'Curtains',bangs:'Long with a fringe',side:'Over one shoulder',half:'Half up',wet:'Wet look',longcurl:'Long curls',big:'Eighties',shag:'Shag',bob:'Bob',lob:'Parted bob',mullet:'Mullet',skullet:'Skullet',undercut:'Swept over'}],
 ['Tied and braided',{tail:'Ponytail',hightail:'High ponytail',topknot:'Topknot',buns:'Space buns',pigtails:'Pigtails',braids:'Braids',sidebraid:'Side braid',crownbraid:'Crown braid',cornrows:'Cornrows',boxbraids:'Box braids',viking:'Viking braids',dreads:'Dreadlocks',twists:'Twists'}],
 ['Big and loud',{afro:'Afro',puffpair:'Afro puffs',hightop:'High-top fade',mohawk:'Mohawk',liberty:'Liberty spikes'}]];
+/* facial hair, the same way */
+const BEARDS=[['Clean and short',{none:'None',stubble:'Stubble',heavy:'Heavy stubble',soul:'Soul patch',strap:'Chin strap',boxed:'Short beard'}],
+['Moustaches',{stache:'Moustache',pencil:'Pencil',handlebar:'Handlebar',walrus:'Walrus',horse:'Horseshoe',fu:'Fu Manchu',chops:'Mutton chops',friendly:'Chops and moustache'}],
+['Goatees',{goatee:'Goatee',circle:'Circle beard',vandyke:'Van Dyke',goatbraid:'Braided goatee'}],
+['Beards',{beard:'Beard',lincoln:'No moustache',curlbeard:'Curly beard',bushy:'Bushy beard',long:'Long beard',forked:'Forked beard',braidbeard:'Braided beard',wizard:'Wizard beard'}]];
 /* the styles a streak doesn't show in */
 const NOSTREAK=['buzz','curly','flat','thin','bald','longcurl','topknot','buns','braids','sidebraid','crownbraid','cornrows','viking','twists','afro','puffpair','hightop'];
 /* [key, tab, label, choices (or a function of the wrestler and look), swatch colour of a choice, shown when] */
@@ -46,7 +51,8 @@ const OPTS=[
 ['x','face','Expression',{stern:'Stern',grin:'Big grin',smirk:'Smirk',scowl:'Scowl',snarl:'Snarl'},null,(w,k)=>k.k!=='lucha'],
 ['j','face','Jaw',{normal:'Regular',square:'Square'},null,(w,k)=>M(w)&&!k.k],
 ['e','face','Eyes',names(EYES),k=>EYES[k]],
-['f','face','Facial hair',{none:'None',stache:'Moustache',goatee:'Goatee',beard:'Beard',long:'Long beard',stubble:'Stubble',horse:'Horseshoe',chops:'Mutton chops'},null,(w,k)=>k.k!=='lucha'],
+['f','face','Facial hair',Object.assign({},...BEARDS.map(g=>g[1])),null,(w,k)=>k.k!=='lucha'],
+['fc','face','Facial hair colour',Object.assign({same:'Same as hair'},names(HAIR)),k=>k==='same'?null:HAIR[k][0],(w,k)=>k.k!=='lucha'&&k.f!=='none'],
 ['fp','face','Face paint',{none:'None',star:'Star',band:'Smeared eyes',half:'Half face',under:'Under the eyes',mime:'Mime',stripes:'Tiger stripes',skull:'Skull'},null,(w,k)=>k.k!=='lucha'],
 ['pc','face','Paint colour',names(COL),k=>COL[k],(w,k)=>k.k!=='lucha'&&k.fp&&k.fp!=='none'],
 ['h','hair','Hairstyle',Object.assign({},...HAIRS.map(g=>g[1])),null,(w,k)=>k.k!=='lucha'],
@@ -78,7 +84,7 @@ function recipe(w,look){const k=clean(look,w),F=!M(w),h=HAIR[k.hc],hd=k.h==='bal
  const r={skin:k.s,build:F?{fit:'woman',strong:'strongwoman',big:'bigwoman'}[k.b]:k.b,face:k.x,jaw:k.j==='square'&&!F?'square':'',pose:k.o,key:k.l==='black'?'#5a5a68':COL[k.l],eye:EYES[k.e],lip:F?(k.s==='deep'?'#a8324a':'#b8433f'):null,brow:k.h==='bald'||['black','brown','blond','ginger','silver','white'].includes(k.hc)?(k.hc==='white'||k.hc==='silver'?hd[2]:dark(hd[0],.3)):INK};
  r.hair=k.k?{k:'none'}:{k:k.h,c:h[0],hi:h[1],sh:h[2],lo:dark(h[2],.35),side:dark(h[0],.45),streak:k.sk!=='none'?HAIR[k.sk][0]:null};
  if(k.k)r.mask={c1,c2,d2:dark(c2,.3),k:k.md};
- else{if(k.f!=='none')r.beard={k:{beard:'full',long:'full'}[k.f]||k.f,long:k.f==='long',c:h[0],hi:h[1],sh:h[2]};if(k.fp!=='none')r.paint={k:k.fp,c:COL[k.pc]};if(k.z==='yes')r.scar=1}
+ else{if(k.f!=='none'){const b=k.fc==='same'?h:HAIR[k.fc];r.beard={k:k.f,c:b[0],hi:b[1],sh:b[2],lo:dark(b[2],.35)}};if(k.fp!=='none')r.paint={k:k.fp,c:COL[k.pc]};if(k.z==='yes')r.scar=1}
  if(k.v!=='none')r.eyes=k.v;if(k.q!=='none')r.hat={k:k.q,c:COL[k.qc],sh:dark(COL[k.qc],.42),c2:k.qc===k.c2?c1:c2};if(k.t!=='none')r.tattoo={side:k.t==='left'?-1:1};
  const jk=k.g==='studs'?'jacket':k.g;r.gear={k:jk==='bare'?'none':jk,c1,c2,dk:dark(c1,.72),lap:c2,studs:k.g==='studs',mark:k.m!=='none'?k.m:null,ms:.62,my:450,pt:k.pt!=='none'?k.pt:null};
  if(k.n==='gold'||k.n==='silver')r.gear.chain=k.n==='gold'?'#f7d774':'#c9ccd6';else if(k.n!=='none')r.gear.neck=k.n;if(k.w==='yes')r.gear.wrist=c2;
@@ -211,7 +217,7 @@ function figure(r){const sk=SKINS[r.skin]||SKINS.tan,[S,SH,HI,DK]=sk,B=BUILD[r.b
  const ht=r.hat?hat(r,form):null,hr=hair(ht&&ht.cut&&r.hair.k==='hightail'?{...r,hair:{...r.hair,k:'tail'}}:r,form);/* a high ponytail comes out low under a hat */
  /* a hat sits on the hair: what would stick out above its brim goes */
  if(ht&&ht.cut){const id='c'+(++cid);defs+=`<clipPath id="${id}"><path d="M0 ${ht.cut}H480V640H0Z"/></clipPath>`;const cut=x=>x&&`<g clip-path="url(#${id})">${x}</g>`;hr.front=cut(hr.front);hr.back=cut(hr.back)}
- if(r.beard)H+=beard(r,form,jw,ch);H+=hr.front;if(ht)H+=ht.front;
+ if(r.beard)H+=beard(r,form,jw,ch,by);H+=hr.front;if(ht)H+=ht.front;
  const UP=F?-8:-14;
  const up=ht&&ht.cut?0:hr.up;/* the picture starts higher when tall hair needs the room */
  const top=lift?raised(r,form,ls,g,sw,aw,F):'';
@@ -327,11 +333,9 @@ function mask(r,form,head){const m=r.mask,a=m.c1,b=m.c2,ey=158;EDGE=a===b;const 
  const mo=P(L([[-40,240],[-22,222],[0,220],[22,222],[42,240],[24,264],[0,268],[-24,264]]),true);const sk=SKINS[r.skin];
  i+=fill(mo,sk[0])+fill(P(L([[10,220],[22,240],[14,268],[60,268],[60,220]]),true),sk[1])+`<path d="${mo}" fill="none" stroke="${b}" stroke-width="13"/><path d="${mo}" fill="none" stroke="${INK}" stroke-width="4.5"/>`+ink(L([[-25,243],[-8,240],[10,241],[27,238]]),7)+ink(L([[-12,254],[0,256],[13,254]]),5);
  return form(head,a,i,7)}
-/* hair: back goes behind the shoulders, front over the head, up is how many pixels the whole wrestler sits lower so tall hair fits.
-   Most styles are built from locks: lock(A,B,n) is the hair between two edges, both running from the root to the tip, with n
-   strands following them. s is the side: -1 the lit one, 1 the one in shadow */
-function hair(r,form){const h=r.hair||{k:'bald'};if(h.k==='none')return {back:'',front:'',up:0};
- const c=h.c,hi=h.hi||'#fff',sh=h.sh||INK,lo=h.lo||INK,[S,SH]=SKINS[r.skin]||SKINS.tan,L=q=>at(q);
+/* what hair and beards are drawn with, in one colour. Most styles are built from locks: lock(A,B,n) is the hair between two edges,
+   both running from the root to the tip, with n strands following them. s is the side: -1 the lit one, 1 the one in shadow */
+function strandKit(form,h){const c=h.c,hi=h.hi||'#fff',sh=h.sh||INK,lo=h.lo||INK,L=q=>at(q);
  const shape=(p,f,i='',w=6)=>form(P(L(p),true),f,i,w),sy=p=>[...p,...p.slice().reverse().filter(q=>q[0]).map(([x,y,k])=>[-x,y,k])],flip=p=>p.map(([x,y,k])=>[-x,y,k]);
  const strands=(l,w,col)=>l.map(p=>ink(L(p),w,col)).join(''),lit=(...l)=>strands(l,8,hi),cut=(...l)=>strands(l,6,INK),tint=(...l)=>h.streak?strands(l,16,h.streak):'';
  const shade=(x=44,o)=>fill(P(L([[x,-90],[x+14,90],[x+32,170],[x+32,720],[320,720],[320,-90]]),true),sh,o);
@@ -350,6 +354,12 @@ function hair(r,form){const h=r.hair||{k:'bald'};if(h.k==='none')return {back:''
   const e=q[n-1];return o+(tie?shape([[e[0]-w*.45,e[1]+w*.35,1],[e[0]+w*.45,e[1]+w*.35,1],[e[0]+w*.4,e[1]+w*.95,1],[e[0]-w*.4,e[1]+w*.95,1]],tie,'',4):'')};
  /* one dreadlock or thin braid; bead: its end */
  const rope=(p,w,s,bead,f)=>{f=f&&h.streak;const d=P(L(p)),q=(f,z)=>`<path d="${d}" fill="none" stroke="${f}" stroke-width="${z}" stroke-linecap="round"/>`,e=p[p.length-1];return q(INK,w+12)+q(f||(s>0?sh:c),w)+walk(p,w*1.1).slice(1,-1).map(([x,y],i)=>i%2?ink(L([[x-w*.6,y-4],[x+w*.6,y+4]]),7,f?dark(f,.5):s>0?lo:deep):f?'':ink(L([[x-w*.25,y-9],[x-w*.2,y+9]]),8,s>0?glow:hi)).join('')+(bead?`<path d="M${f1(CX+e[0]-9)} ${f1(e[1]-8)}h18v18h-18Z" fill="${bead}" stroke="${INK}" stroke-width="6"/>`:'')};
+ return {shape,sy,flip,strands,lit,cut,tint,shade,flow,lock,pair,walk,puffs,plait,rope,deep}}
+/* hair: back goes behind the shoulders, front over the head, up is how many pixels the whole wrestler sits lower so tall hair fits.
+   The strokes come from strandKit */
+function hair(r,form){const h=r.hair||{k:'bald'};if(h.k==='none')return {back:'',front:'',up:0};
+ const c=h.c,hi=h.hi||'#fff',sh=h.sh||INK,lo=h.lo||INK,[S,SH]=SKINS[r.skin]||SKINS.tan,L=q=>at(q);
+ const {shape,sy,flip,strands,lit,cut,tint,shade,flow,lock,pair,walk,puffs,plait,rope,deep}=strandKit(form,h);
  /* clipped close: the skin shows through. fade: the sides, thinner towards the ears */
  const speck=(l,f)=>l.map(([x,y])=>`<path d="M${Math.round((CX+x)/6)*6} ${Math.round(y/6)*6}h6v6h-6Z" fill="${f}"/>`).join('');
  const fade=(a=.8,b=.28)=>[-1,1].map(s=>{const k=s>0?SH:S,q=s>0?sh:c,m=t=>mix2(k,q,t),B=(y,z,t)=>`<path d="M0 ${y}H480V${z}H0Z" fill="${m(t)}"/>`;return form(P(at([[30,58],[60,56],[78,78],[86,108],[84,152],[74,146],[70,114],[60,92],[36,80]],s),true),m(a),B(94,112,(a+b)/2)+B(112,170,b)+speck([[66,92],[74,96],[78,90],[70,110],[80,114]].map(([x,y])=>[x*s,y]),m((a+b)/2)),0)}).join('');
@@ -405,18 +415,50 @@ function hair(r,form){const h=r.hair||{k:'bald'};if(h.k==='none')return {back:''
  liberty:()=>({up:8,front:fade(.5,.18)+[[-38,82,-62,86],[38,82,62,86],[-26,74,-38,102],[26,74,38,102],[-10,70,-13,108],[12,72,13,106]].map(([x,y,a,l])=>{const t=a*Math.PI/180,q=(d,w)=>[x+Math.sin(t)*d+Math.cos(t)*w,y-Math.cos(t)*d+Math.sin(t)*w];return shape([q(-16,-17),q(l*.4,-13),[...q(l,0),1],q(l*.4,13),q(-16,17)],x>20?sh:c,fill(P(L([q(-30,5),q(l*.5,4),q(l,1),q(l*.5,40),q(-30,40)]),true),x>20?lo:sh)+ink(L([q(0,-8),q(l*.4,-6),q(l*.85,-1)]),8,x>20?c:hi)+(h.streak?fill(P(L([[...q(l*.62,-30),1],[...q(l*1.1,-30),1],[...q(l*1.1,30),1],[...q(l*.62,30),1]]),true),h.streak):''),5)}).join('')})
  };
  return Object.assign({back:'',front:'',up:0},(ST[h.k]||ST.short)())}
-function beard(r,form,jw,ch){const b=r.beard,c=b.c,hi=b.hi,L=q=>at(q);
- if(b.k==='full'){const lo=b.long?356:312;const d=P(L([[-80,176],[-70,206],[-46,222],[-20,220],[0,226],[20,220],[46,222],[70,206],[80,176],[84,240],[72,292],[46,lo-14],[18,lo+4],[0,lo-6],[-20,lo+6],[-48,lo-12],[-74,290],[-84,240]]),true);
-  let i=fill(P(L([[30,190],[36,260],[18,370],[200,370],[200,190]]),true),b.sh)+fill(P(L([[-26,239],[0,235],[28,239],[14,253],[0,255],[-14,253]]),true),SKINS[r.skin][1])+ink(L([[-32,240],[0,238],[34,240]]),8);
-  [[-70,220,-58,300],[-56,236,-46,322],[-38,254,-32,338],[-20,262,-14,342],[-62,260,-52,310]].forEach(([a,y,e,z])=>i+=ink(L([[a,y],[(a+e)/2-6,(y+z)/2],[e,Math.min(z,lo-8)]]),7,hi));
-  [[-48,232,-40,326],[-28,258,-22,342],[-6,262,-4,340],[12,262,12,340],[30,254,28,334],[50,236,44,318]].forEach(([a,y,e,z])=>i+=ink(L([[a,y],[(a+e)/2-5,(y+z)/2],[e,Math.min(z,lo-6)]]),6));
-  return form(d,c,i,6)}
- if(b.k==='stache')return form(P(L([[0,216],[14,212],[36,224],[60,220,1],[48,242],[24,238],[0,230],[-24,238],[-48,242],[-60,220,1],[-36,224],[-14,212]]),true),c,ink(L([[-10,220],[-32,228],[-48,230]]),4,hi)+ink(L([[8,224],[30,232],[46,232]]),4),5);
- if(b.k==='horse')return form(P(L([[0,214],[24,214],[42,224],[48,250],[44,290],[30,294],[28,252],[20,234],[0,230],[-20,234],[-28,252],[-30,294],[-44,290],[-48,250],[-42,224],[-24,214]]),true),c,ink(L([[-8,220],[-32,226],[-39,252],[-37,284]]),5,hi),5);
- if(b.k==='chops')return [-1,1].map(s=>form(P(at([[80,142],[84,200],[70,240],[46,260],[34,240],[40,222],[60,204],[68,168]],s),true),s<0?c:b.sh,s<0?ink(at([[76,170],[70,214],[50,240]],s),6,hi):'',5)).join('');
- if(b.k==='goatee')return form(P(L([[-7,250,1],[7,250,1],[12,262],[36,260,1],[34,288],[16,312],[0,320],[-16,312],[-34,288],[-36,260,1],[-12,262]]),true),c,fill(P(L([[14,240],[16,330],[60,330],[60,240]]),true),b.sh)+ink(L([[-22,270],[-18,288],[-8,304]]),8,hi)+ink(L([[4,268],[5,286],[3,304]]),5),5);
- return ''}
-
+/* where the mouth sits (in pixels) when a moustache pushes it down; 39 otherwise */
+const MOUTH={stache:41,handlebar:41,walrus:43,friendly:41};
+/* facial hair, over the face and under the hair. jw, ch, by: half the jaw's width, half the chin's, where the chin ends */
+function beard(r,form,jw,ch,by){const b=r.beard,c=b.c,hi=b.hi,sh=b.sh,[S,SH]=SKINS[r.skin],L=q=>at(q),{shape,sy,flip,strands,lit,cut,shade,flow,lock,pair,puffs,plait,deep}=strandKit(form,b),e=jw-62;
+ /* a moustache: half of it, mirrored, with a strand along l */
+ const mo=(p,l,w=5)=>[1,-1].map(s=>form(P(at(p,s),true),s>0?sh:c,l?ink(at(l,s),7,s>0?c:hi):'',w)).join('');
+ const tache=()=>mo([[0,212],[16,208],[36,216],[54,228],[44,236],[20,232],[0,230]],[[8,216],[26,218],[42,226]]);
+ /* the skin round the mouth */
+ const lips=(y=244,w=30,h=12)=>fill(P(L([[-w,y],[-w*.6,y-h],[w*.6,y-h],[w,y],[w*.6,y+h],[-w*.6,y+h]]),true),S)+fill(P(L([[4,y-h],[w*.6,y-h],[w,y],[w*.6,y+h],[4,y+h]]),true),SH);
+ /* a band along the jaw: out, the outer edge and in, the inner one, both from the ear to the middle of the chin */
+ const jaw=(out,inn,n=3)=>shape([...out,...flip(out.slice(0,-1)).reverse(),...flip(inn),...inn.slice(0,-1).reverse()],c,shade(30)+flow(flip(out),flip(inn),n,-1)+flow(out,inn,n,1),5);
+ /* a full beard from the sideburns down; end: its lower edge on the right, from the jaw to the middle */
+ const full=(end,x='')=>{const lo=end[end.length-1][1];return shape(sy([[0,212],[18,212],[40,226],[56,222],[68,196],[74,150],[86,146],[88,196],[84+e*.6,244],...end]),c,shade(32)+
+   flow([[-82,170],[-82,226],[-72,268],[end[end.length-2][0]*-1-4,lo-16]],[[-30,254],[-24,270],[-14,290],[-4,lo-4]],5,-1)+flow([[82,170],[82,226],[72,268],[end[end.length-2][0]+4,lo-16]],[[30,254],[24,270],[14,290],[4,lo-4]],4,1)+cut([[0,266],[1,(266+lo)/2],[0,lo-6]])+x,6)+lips(246,27,9)+tache()};
+ const tuft=()=>shape([[-9,252,1],[9,252,1],[7,268],[0,274],[-7,268]],c,'',4);
+ const goat=(lo=318)=>shape([[-8,254,1],[8,254,1],[14,264],[36,262,1],[36,288],[18,lo-8],[0,lo],[-18,lo-8],[-36,288],[-36,262,1],[-14,264]],c,shade(12)+lit([[-26,272],[-22,290],[-12,lo-14]],[[-6,264],[-7,284],[-4,lo-8]])+cut([[-16,272],[-14,292],[-6,lo-8]],[[6,266],[7,286],[4,lo-8]]),5);
+ const chop=(low)=>pair([[-74,142],[-88,150],[-88,206],[-76,244],[-52,low]],[[-70,150],[-70,176],[-62,206],[-46,224],[-34,low-18]],3);
+ const ST={
+ stubble:()=>'',heavy:()=>'',
+ soul:tuft,
+ strap:()=>jaw([[86,146],[86,200],[jw+11,242],[ch+14,by+2],[0,by+9]],[[75,146],[74,198],[jw-2,234],[ch,by-16],[0,by-10]],1),
+ boxed:()=>full([[jw+8,266],[ch+16,by+6],[0,by+12]]),
+ stache:()=>mo([[0,212],[16,206],[38,216],[62,236],[52,246],[26,240],[0,234]],[[8,216],[30,220],[50,234]]),
+ pencil:()=>strands([[[-4,220],[-22,220],[-44,230]]],11,sh)+strands([[[4,220],[22,220],[44,230]]],11,b.lo),
+ handlebar:()=>mo([[0,212],[18,206],[42,218],[60,224],[70,212],[72,196,1],[84,206],[84,226],[70,242],[46,244],[22,238],[0,232]],[[8,216],[34,222],[62,234],[76,222]]),
+ walrus:()=>mo([[0,206],[22,202],[48,214],[66,244],[62,264,1],[50,252],[40,264,1],[28,252],[16,262,1],[0,252]],[[10,210],[34,216],[50,240]])+cut([[-20,216],[-32,234],[-36,250]],[[-6,216],[-12,234],[-14,250]],[[20,216],[32,234],[36,250]],[[6,216],[12,234],[14,250]]),
+ horse:()=>mo([[0,212],[24,208],[46,220],[54,250],[53,300],[36,304],[32,256],[22,236],[0,231]],[[8,216],[34,222],[44,248],[45,290]]),
+ fu:()=>mo([[0,214],[26,210],[46,222],[55,252],[58,304],[54,362,1],[43,304],[40,256],[28,234],[0,228]],[[10,218],[36,224],[48,254],[51,320]]),
+ chops:()=>chop(268),
+ friendly:()=>chop(262)+mo([[0,210],[16,206],[38,214],[62,228],[60,250],[40,246],[20,238],[0,232]],[[8,215],[30,220],[52,236]]),
+ goatee:()=>goat(),
+ circle:()=>shape(sy([[0,210],[24,208],[46,222],[52,250],[46,284],[24,306],[0,310]]),c,shade(22)+lit([[-40,230],[-46,254],[-36,286]],[[-20,274],[-18,290],[-8,302]])+cut([[-30,268],[-28,284],[-16,300]],[[8,276],[10,290],[6,302]]),5)+lips(246,30,15)+tache()+tuft(),
+ vandyke:()=>mo([[0,212],[18,207],[40,217],[58,222],[68,208],[70,196,1],[79,206],[76,226],[60,238],[36,236],[0,230]],[[8,216],[34,221],[60,229]])+shape([[-8,252,1],[8,252,1],[12,264],[28,268,1],[22,302],[0,344,1],[-22,302],[-28,268,1],[-12,264]],c,shade(8)+lit([[-18,276],[-14,300],[-4,328]])+cut([[-4,266],[-5,296],[-1,326]]),5),
+ goatbraid:()=>plait([[0,306],[0,340],[2,376],[0,404]],21,-1,COL.gold)+goat(322),
+ beard:()=>full([[jw+14,272],[ch+26,304],[20,322],[0,318]]),
+ lincoln:()=>jaw([[87,146],[88,204],[jw+16,254],[ch+22,304],[0,322]],[[75,150],[70,200],[jw-14,232],[ch-2,256],[0,262]],4),
+ curlbeard:()=>puffs([...flip([[80,160,12],[80,184,13],[76,208,15],[70,232,16]]),[80,160,12],[80,184,13],[76,208,15],[70,232,16],[-62,258,18],[62,258,18],[-46,284,19],[46,284,19],[-16,302,20],[18,302,20],[-36,254,14],[36,254,14],[-16,274,17],[16,274,17],[0,290,15]])+lips(246,24,9)+tache(),
+ bushy:()=>full([[88,256],[98,284,1],[88,292],[92,322,1],[76,324],[72,354,1],[52,350],[40,382,1],[22,366],[0,394,1]]),
+ long:()=>full([[jw+14,280],[62,330],[44,372],[18,388],[0,380]]),
+ forked:()=>full([[jw+16,280],[68,330],[46,398,1],[24,352],[0,322]]),
+ braidbeard:()=>plait([[-40,296],[-46,336],[-46,372],[-42,398]],20,-1,COL.gold)+plait([[40,296],[46,336],[46,372],[42,398]],20,1,COL.gold)+plait([[0,312],[0,350],[0,400],[0,436]],25,-1,COL.gold)+full([[jw+14,274],[56,308],[24,328],[0,324]]),
+ wizard:()=>full([[jw+18,290],[72,360],[52,430],[24,480],[0,516,1]])
+ };
+ return (ST[b.k]||ST.stubble)()}
 function sockets(r,F,SH){return (r.mask?'':[-1,1].map(s=>fill(P(at([[14,146],[36,142],[60,148],[58,166],[36,174],[16,168]],s),true),SH)).join(''))+(r.paint?paint(r,F?162:158):'')}
 /* ---------- the pixels ---------- */
 /* the picture is W x H pixels of K units each; a stamp's place is in those pixels, measured from the middle of the face (column 60) */
@@ -445,7 +487,7 @@ async function lookDraw(w,look){const r=recipe(w,look),F=!M(w),down=r.pose==='ch
   if(q)G[p]=mix(q,INKc,Math.max(...q)>90?.72:.6)}
  const put=(i,j,v)=>{if(i>=0&&j>=0&&i<W&&j<H&&Z[j*W+i]!==3)G[j*W+i]=v},get=(i,j)=>i<0||j<0||i>=W||j>=H?null:G[j*W+i];
  const row=y=>(down?Math.round(nod(y*K)/K):y)+f.up;
- face(r,F,put,get,{S,SH,HI:HS,DK,MID,INKc,ey:row(F?26:25),ny:row(33),my:row(r.beard&&r.beard.k==='stache'?41:39),up:f.up});
+ face(r,F,put,get,{S,SH,HI:HS,DK,MID,INKc,ey:row(F?26:25),ny:row(33),my:row(r.beard&&MOUTH[r.beard.k]||39),up:f.up});
  light(r,F,G,Z,u);
  const o=new ImageData(W,H);for(let i=0;i<NP;i++)if(G[i]){o.data[i*4]=G[i][0];o.data[i*4+1]=G[i][1];o.data[i*4+2]=G[i][2];o.data[i*4+3]=255}
  const s=document.createElement('canvas');s.width=W;s.height=H;s.getContext('2d').putImageData(o,0,0);x.clearRect(0,0,480,640);x.imageSmoothingEnabled=false;x.drawImage(s,0,0,480,640);
@@ -483,7 +525,7 @@ function face(r,F,put,get,C){const {S,SH,HI,DK,INKc}=C,NS=[SH,HI,DK];
    else if(e==='snarl'){for(let i=34;i<=45;i++){put(i,m-1,INKc);put(i,m+2,INKc);put(i,m,[238,232,218]);put(i,m+1,(i%2)?[238,232,218]:[190,184,176])}for(const i of[33,46]){put(i,m,INKc);put(i,m+1,INKc);put(i,m+2,INKc)}put(35,m+1,INKc);put(44,m+1,INKc)}
    else if(F){const l=rgb(r.lip||'#b8433f'),l2=mix(l,[255,255,255],.35);for(let i=37;i<=42;i++)put(i,m-1,l);put(39,m-1,mix(l,[0,0,0],.2));for(let i=36;i<=43;i++)put(i,m,INKc);if(e==='smirk'){put(44,m-1,INKc);put(45,m-2,INKc);put(46,m-2,INKc)}if(e==='scowl'){put(35,m+1,INKc);put(34,m+2,INKc);put(44,m+1,INKc);put(45,m+2,INKc)}for(let i=37;i<=42;i++)put(i,m+1,l);put(38,m+1,l2);put(39,m+1,l2);for(let i=38;i<=41;i++)put(i,m+2,SH)}
    else{for(let i=35;i<=44;i++)put(i,m,INKc);if(e==='smirk'){put(45,m-1,INKc);put(46,m-2,INKc);put(47,m-2,INKc)}else if(e==='scowl'){put(34,m+1,INKc);put(33,m+2,INKc);put(45,m+1,INKc);put(46,m+2,INKc)}else{put(34,m+1,INKc);put(45,m+1,INKc)}for(let i=37;i<=42;i++)put(i,m+2,SH)}}
-  if(r.beard&&r.beard.k==='stubble'){const sb=rgb(r.beard.sh),ok=[S,SH,HI].map(String);for(let y=35;y<=48;y++)for(let i=28;i<=51;i++){const j=y+C.up,v=get(i,j),x=Math.abs(i-39.5);if((i+j)%2||!v||!ok.includes(String(v))||y<37&&x<4||x<9-(y-35)*.9&&y<40&&x>5&&y<37)continue;put(i,j,mix(v,sb,.42))}}
+  if(r.beard&&['stubble','heavy'].includes(r.beard.k)){const hv=r.beard.k==='heavy',sb=rgb(r.beard.sh),ok=[S,SH,HI].map(String);for(let y=35;y<=48;y++)for(let i=28;i<=51;i++){const j=y+C.up,v=get(i,j),x=Math.abs(i-39.5);if(!hv&&(i+j)%2||!v||!ok.includes(String(v))||y<37&&x<4||x<9-(y-35)*.9&&y<40&&x>5&&y<37)continue;put(i,j,mix(v,sb,hv?(i+j)%2?.34:.58:.42))}}
   if(r.scar){const a=mix(SH,[120,20,30],.55),b=mix(HI,[255,205,195],.6);for(let j=ey-8;j<ey+9;j++)if(j<ey-1||j>ey+1){const i=j<ey-4?34:j<ey?33:j<ey+5?32:31;put(i,j,b);put(i+1,j,a)}}}
  const E0=r.eyes,cl=[250,248,240];
  if(E0==='shades'||E0==='up'){const o=E0==='up'?-10:0;for(const s of[-1,1])for(let j=ey-2;j<=ey+3;j++)for(let n=2;n<=11;n++){if(j===ey+3&&(n<4||n>9))continue;put(s<0?39-n:40+n,j+o,j===ey-1&&n>3&&n<7?[120,128,150]:INKc)}for(let n=38;n<=41;n++)put(n,ey-1+o,INKc)}
@@ -679,11 +721,12 @@ window.lookOwn=w=>!!(w&&!w.look&&named(w));
 window.lookNow=w=>{const k=lookOf(w);return k?clean(k,w):null};window.lookBoth=w=>{const l=bothOf(w);return l?JSON.parse(JSON.stringify(l)):null};
 window.lookImg=function(w){const k=lookOf(w),key=keyOf(w,k),u=PIC.get(key);if(!u)make(w,k,key);else LAST[w.id]=u;return `<img src="${u||LAST[w.id]||BLANK}" data-lk="${key}" alt="">`};
 /* ---------- a full look at random, from who they are ---------- */
-const NEW=['pt','q','qc','md','sk'];
+const NEW=['pt','q','qc','md','sk','fc'];
 window.lookRandom=w=>clean(newHair(finish(extras(basics(w),w),w),w),w);
-/* the newer hairstyles, only when a look is drawn for the player: a prospect keeps the hair they always had */
+/* the newer hairstyles and facial hair, only when a look is drawn for the player: a prospect keeps the hair they always had */
 function newHair(k,w){if(odds(.5))k.h=any(M(w)?['crop','part','peak','spiky','curly','flat','thin','curtains','wet','longcurl','big','half','shag','skullet','cornrows','viking','hightop','liberty']:['bangs','side','half','longcurl','big','shag','lob','curtains','hightail','buns','sidebraid','crownbraid','boxbraids','puffpair','cornrows','viking','spiky','liberty']);
- if(!NOSTREAK.includes(k.h)&&odds(w.fgc==='chaos'?.4:.15)){k.sk=any(Object.keys(HAIR));if(k.sk===k.hc)k.sk='none'}return k}
+ if(!NOSTREAK.includes(k.h)&&odds(w.fgc==='chaos'?.4:.15)){k.sk=any(Object.keys(HAIR));if(k.sk===k.hc)k.sk='none'}
+ if(M(w)&&k.f!=='none'&&odds(.6)){k.f=any(Object.keys(Object.assign({},...BEARDS.map(g=>g[1]))).filter(f=>f!=='none'));if(odds(w.fgc==='chaos'?.25:.05))k.fc=any(Object.keys(HAIR))}return k}
 /* the last touches, on top of who they already are: someone with nothing to remember them by gets one signature item that suits
    their fans, a bare chest never comes with nothing on it, and some strike a pose */
 const SIG={flip:[['q','headband'],['q','backcap'],['v','up'],['fp','star'],['q','bandana'],['g','jacket']],tech:[['q','headband'],['g','robe'],['v','glasses'],['n','silver'],['g','vest']],blood:[['q','bandana'],['g','studs'],['fp','band'],['z','yes'],['n','silver']],chaos:[['fp','half'],['fp','band'],['q','horns'],['g','fur'],['v','goggles']],beef:[['n','gold'],['q','bandana'],['g','vest'],['v','shades'],['q','cowboy']]};
@@ -722,7 +765,7 @@ function extras(k,w){const m=M(w),hl=w.al==='h',G=w.fgc||'';
 window.lookClean=clean;
 /* ---------- the editor ---------- */
 /* each option is a picture of this wrestler wearing it, cropped to the part it changes */
-const CROP={q:'hd',md:'hd',x:'hd',j:'bd',f:'bd',fp:'hd',h:'hr',k:'hd',v:'hd',z:'hd',m:'ch',n:'ch',pt:'ch'},WAS={};
+const CROP={q:'hd',md:'hd',x:'hd',j:'bd',f:'fh',fp:'hd',h:'hr',k:'hd',v:'hd',z:'hd',m:'ch',n:'ch',pt:'ch'},WAS={};
 function thumb(w,k,o,v){const l=Object.assign({},k,{[o]:v});if(o==='pt')l.m='none';if(o==='z'||o==='fp'||o==='f')l.v='none';if(o==='h'||o==='md')l.q='none';if(o==='x'||o==='h')l.v='none';if(['n','m','pt','g'].includes(o))l.o='down';if(o==='w'||o==='m'||o==='pt'||o==='g'&&v!=='suit')l.n='none';
  const key=keyOf(w,l),slot=o+v,u=PIC.get(key);if(!u)make(w,l,key,true);else WAS[slot]=u;return `<span class="lkth ${CROP[o]||''}"><img src="${u||WAS[slot]||BLANK}" data-lk="${key}" alt=""></span>`}
 /* st: {look, tab} · w: who it's for ({g, al, fgc}) · set: the global the buttons call as set('key','choice') */
@@ -730,8 +773,8 @@ window.lookTabs=(tab,set,first)=>`<div class="lktabs" role="tablist">${(first?[f
 window.lookBody=function(w,look,tab,set){const k=clean(look,w);if(tab==='hair'&&k.k==='lucha')return '<p class="muted tiny">The mask covers their hair. Take it off under Head to change it.</p>';
  return OPTS.filter(o=>o[1]===tab&&(!o[5]||o[5](w,k))).map(o=>{const c=choices(o,w),cur=k[o[0]]||'none',sw=o[4];
   const row=c=>`<div class="${sw?'lksw':'lkop'}">${Object.entries(c).map(([v,n])=>{const col=sw&&sw(v);const a=`type="button" aria-pressed="${v===cur}" onclick="${set}('${o[0]}','${v}')"`;
-   return sw?`<button ${a} class="${v===cur?'on':''}" aria-label="${n}" title="${n}" style="${col?`background:${col}`:''}">${col?'':'✕'}</button>`:`<button ${a} class="${v===cur?'on':''}">${thumb(w,k,o[0],v)}<b>${n}</b></button>`}).join('')}</div>`;
-  return `<label>${o[2]}${sw?` <span class="lkn">${c[cur]}</span>`:''}</label>`+(o[0]==='h'?HAIRS.map(([g,s])=>`<div class="lkgp">${g}</div>${row(s)}`).join(''):row(c))}).join('')};
+   return sw?`<button ${a} class="${v===cur?'on':''}" aria-label="${n}" title="${n}" style="${col?`background:${col}`:''}">${col?'':v==='same'?'Hair':'✕'}</button>`:`<button ${a} class="${v===cur?'on':''}">${thumb(w,k,o[0],v)}<b>${n}</b></button>`}).join('')}</div>`;
+  return `<label>${o[2]}${sw?` <span class="lkn">${c[cur]}</span>`:''}</label>`+({h:HAIRS,f:BEARDS}[o[0]]?{h:HAIRS,f:BEARDS}[o[0]].map(([g,s])=>`<div class="lkgp">${g}</div>${row(s)}`).join(''):row(c))}).join('')};
 /* the live card: the wrestler wearing the look being made */
 window.lookCard=function(w,look,name){const t=Object.assign({ring:60,mic:60,pop:20,fat:0,inj:0,mor:80,con:0,tr:[]},w,{id:'lkprev',pid:null,own:null,inj:0,name:name||'Ring name',look:{[w.al]:look}});
  try{return typeof tcCard==='function'?`<div class="lkcard">${tcCard(t,{noWear:true,nofg:true})}</div>`:`<div class="lkcard">${face(t)}</div>`}catch(e){console.warn('look card',e);return ''}};
