@@ -375,7 +375,6 @@ const HAND={
  peace:[10,[5, 16],[4, 9, 20],['.hh.......hh......','hhss.....hhss.....','hhss.....hhss.....','hhsd.....hhsd.....','hhsd....hhssd.....','hssd....hhsd......','.hddd...hssd......','.hhsd...hddd......','.hhsd..hhsd.......','.hhsd..hhsd.......','..hhsd.hhsd.......','..hssd.hssd.......','..hssdkhssd.......','..hdddkhdddkss....','..hhsdkhhsdkhsdkss','..hhsdkhsddkhsdksd','..hssdkssddksddksd','..hssdkssddksddkdd',...FISTLOW.map(q=>q.length?'..'+q+'.':q)]],
  open:[12,[8, 14],[3, 9, 20],['..........hhs.......','..........hss..hhs..','.....hhs..hss..hss..','.....hss..hss..hsd..','.....hss..hsd..hsd..','.....hss..ddd..ddd..','.....hsd..hss.hhs.hh','.....ddd..hss.hss.hs','.....hhs..hss.hss.hs','.....hss..hsd.hsd.sd','.....hss..ddd.ddd.dd','.....hsd.hhss.hss.sd','hh...ddd.hss.hhsd.sd','hhs..hhsdhsskhsskhsd','.hss.hhsssssssssssdd','.hsssshsskkkssskkddd','..hssskhssssskkssddd','..hsssskhhssssssssdd','...hssssksssssssddd.','....hsssksssssssddd.','.....hssksssssdddd..','......hssssssdddd...','.......sssssddd.....']],
  thumb:[6,[4],[3, 13],['...hhs.......','..hhsss......','..hhssd......','..hhssd......','..hsssd......','..hdddd......','..hhssd......','.hhsssdd.....','hhsssssdsss..','kkkkkkkkssdd.','hhhhssskssddd','hsssssdksssdd','kkkkkkkksssdd','hhhssssksssdd','hssssddkssddd','kkkkkkkkssddd','.hhssssksdddd','.sssdddksdddd','.kkkkkkksdddd','..hsssdkdddd.','..sddddsdddd.','....sssssdd..']],
- grip:[6,[3],[8],['..hhhss.....','.hhsssssss..','.hssskkssdd.','kkkkksssssdd','hhhssskssddd','hsssddkssddd','kkkkkkkssddd','hhssssksdddd','sssdddksdddd','kkkkkkksdddd','.hsssdkddddd','.kkkkkksddd.','..sssssdddd.','...ssssddd..']],
  back:[7,[2,13],[7],['.....hhs.........','.hhs.hhs.hss.....','hhhskhhskhsskss..','hhsskhsskhsskssd.','hsssksssksssksdd.','hsddkssdkssdksdd.','dksskddskddskdddd','hhsskhsskssdksdkd','hhssdhssdssddddks','hhsssdssdssdsddkd','hhsssssssssssddkd','hhssssssssssddkd.','.hsssssssssdddk..','..hsssssssddd....','...sssssssdd.....']],
  pray:[2,[3],[7, 15],['h......','hs.....','hs.....','hsd....','hsd....','ddd....','hss....','hssd...','hssd...','hssd...','hddd...','hsssd..','kkssd..','hhkssd.','hsksssd','hsksssd','hssksdd','dsskssd','hssssdd','hsssdd.','ssssdd.','sssdd..']],
  hip:[10,[4],[6],['........hhs','.....hhhsss','..hhhssssss','hhsssssssss','sskkkkkssss','hhhssssssss','sskkkkksssd','hhhsssssssd','.skkkkkssdd','.hhsssssddd','..kkkkksddd','..hsssdddd.','...dddddd..']],
@@ -458,13 +457,16 @@ function raised(r,form,ls,g,sw,aw,F,s,place,kind,prop){if(place==='flex'||place=
     +form(P(m([[-56,-140],[-52,-164],[-34,-172],[-20,-184],[6,-184],[20,-172],[38,-164],[44,-140],[36,-112],[14,-94],[-8,-90],[-30,-94],[-48,-112]]),true),R,fill(P(m([[10,-190],[14,-150],[2,-88],[60,-88],[60,-190]]),true),RD)
       +T([[-50,-142],[-34,-120],[-6,-112],[22,-122],[38,-144]],INK,7)+T([[-34,-166],[-30,-146],[-8,-134],[14,-144],[20,-166]],INK,7)+T([[-16,-172],[-14,-160],[-2,-156],[6,-166]],INK,7)
       +T([[-46,-130],[-34,-108],[-14,-100]],RL,9)+T([[-44,-152],[-38,-136],[-22,-128]],RL,7)+T([[-22,-164],[-18,-152],[-8,-146]],RL,7),6)+'</g>'}};
-  /* a fist round a leaning shaft: four fingers square across it, the back of the hand towards the wrist, the thumb closing over the top */
-  const FIST=()=>{const w=17,A=(p,c,i='',k=6)=>form(P(m(p.map(q=>Z(...q))),true),c,i,k),C=p=>m(p.map(q=>Z(...q)));
-   let f=A([[-36,2],[-36,22],[-24,42],[2,50],[26,44],[38,26],[38,2]],S,fill(P(C([[-50,18],[-10,30],[50,24],[50,70],[-50,70]]),true),SH)+ink(C([[24,14],[14,26],[0,32]]),8,HI));
-   for(let i=0;i<4;i++){const t=-34+i*w,o=[-2,0,0,-3][3-i];f+=A([[t,14],[t,-14-o],[t+3,-24-o],[t+w-3,-24-o],[t+w,-14-o],[t+w,14],[t+w/2,20]],S,fill(P(C([[t-4,-40],[t-4,30],[t+5,30],[t+5,-40]]),true),SH)+ink(C([[t+11,-20],[t+11,-8],[t+11,8]]),8,HI),5)}
-   return f};
+  /* the fist round it, seen from the back of the hand: the fingers go away round the far side of the shaft, so there are no fingertips
+     and no thumb, only the knuckles and a broad back that runs into the wrist. Upright, or turned with a leaning shaft */
+  const FIST=()=>{const V=kind==='lean'?Z:(t,n,k)=>[n-10,-12-t,k],C=p=>m(p.map(q=>V(...q))),D=(p,c)=>fill(P(C(p),true),c);
+   return form(P(C([[37,-14],[30,-25],[19,-22,1],[12,-27],[2,-24,1],[-6,-27],[-16,-23,1],[-24,-24],[-34,-17],[-38,0],[-36,18],[-28,36],[-10,44],[12,42],[30,32],[41,14],[42,0]]),true),S,
+    D([[-60,-40],[-30,-4],[-26,14],[-4,30],[20,38],[20,70],[-60,70]],SH)+D([[-60,-40],[-27,-40],[-24,-14],[-30,6],[-60,6]],SH)
+    +[19,1,-17].map(t=>ink(C([[t,-34],[t,-12],[t+1,8]]),9)).join('')
+    +[29,10,-8].map(t=>ink(C([[t+3,-2],[t,6],[t-4,12]]),13,HI)).join('')+ink(C([[27,16],[16,27],[4,31]]),7,SH)
+    +ink(C([[30,-20],[31,-10],[30,-4]]),7,HI),6)};
  o+=(prop?PROP[prop]():'')+ARM+CUFF;/* what's held is behind the arm that holds it, and the hand closes over both */
- return o+(kind==='lean'?FIST():hand(r,kind,Math.abs(X-CX),Y+(small?30:42)*(F?.85:1),s,F))}
+ return o+(prop?FIST():hand(r,kind,Math.abs(X-CX),Y+(small?30:42)*(F?.85:1),s,F))}
 function tat(t,X,sw,aw){const c='#1d2a3a',f=Math.min(1,aw/76),w=n=>Math.max(8.5,n*f);return ink(X([[sw-60*f,352],[sw-20*f,372],[sw-36*f,402],[sw-68*f,392]]),w(11),c)+ink(X([[sw-6*f,392],[sw-30*f,424],[sw-8*f,440]]),w(10),c)+(f<.8?'':ink(X([[sw*.62,384],[sw*.74,424],[sw*.92,414]]),8,c))+ink(X([[sw-8*f,486],[sw-aw*.5,506],[sw-8*f,528]]),w(12),c)+ink(X([[sw-aw*.8,490],[sw-aw*.4,540],[sw-aw*.8,570]]),w(9),c)}
 /* points an even distance apart along the loop a necklace hangs in: n gaps, half its width, its depth, how round it is */
 function loop(n,hw,top,deep,pw){const q=[];let L=0;for(let i=0;i<=200;i++){const t=i/200,x=(t-.5)*2*hw,y=top+Math.pow(Math.sin(Math.PI*t),pw)*deep;if(i)L+=Math.hypot(x-q[i-1][0],y-q[i-1][1]);q.push([x,y,L])}
