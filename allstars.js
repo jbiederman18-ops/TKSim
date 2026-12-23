@@ -1092,7 +1092,8 @@ window.AS_RAW=AS_RAW;window.AS_FG=AS_FG;window.AS_TR=AS_TR;window.AS_DUR=AS_DUR;
 const AS_PID={'edge':'adam-copeland','christian':'christian-cage','goldust':'dustin-rhodes','xavier-woods':'austin-creed','paige':'saraya'};
 let SROS='2026';
 const ROSTERS={'2026':['2026','Today’s AEW and WWE stars.'],
- as:['All Stars','The biggest names from WWE, WCW, ECW, TNA and AEW, the 80s to today, each at their peak.']};
+ as:['All Stars','The biggest names from WWE, WCW, ECW, TNA and AEW, the 80s to today, each at their peak.'],
+ sbs:['TKSim x SBS','The Sturgeon Bay Slam cast. Edit anyone, add your own, and every title is open to everyone.']};
 const asOn=st=>!!((st||(typeof S!=='undefined'?S:null))||{}).as;
 let ASM=null;
 function asMaps(){if(ASM)return ASM;const fg={},tr={},dur={},line=s=>s.trim().split('\n').map(l=>l.split('|'));

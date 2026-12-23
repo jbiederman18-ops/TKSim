@@ -1,0 +1,101 @@
+/* ===================== TKSim x SBS: THE ROSTER =====================
+   The third roster mode (S.sbs): the Sturgeon Bay Slam characters, drawn in this game's pixel looks (looks.js). This file is
+   the data and the small helpers other files ask; the cast screen, the editor and the hooks are in sbsmode.js.
+   One line per character: name|M or F|fan style|align|ring|mic|pop|starting trait|tagline|look (keys and values from OPTS, looks.js).
+   Stats are on the base game's curve: every stat keeps its order from Sturgeon Bay Slam and takes the values of the 2026
+   roster's best 66, so ratings, prices and the draft cap work as they do there.
+   ONE DIVISION: anyone can wrestle anyone for any title. In an SBS game everyone in S.w has g:'M' (the division every title
+   is in) and a woman also has sx:'F', so each check that compares divisions just works. Read sexOf(w) for the person (pronouns,
+   the drawing, the Men/Women filter) and w.g only for the division. sbsFix (sbsmode.js) keeps it so for everyone who joins later. */
+const SBS_RAW=`
+Greek Polanski|M|tech|f|90|70|94|story|Ancient Greek, as far as he knows|b:athletic s:tan h:curly hc:black f:beard g:toga c1:white c2:gold q:laurel x:frown eb:slant o:fist w:yes l:gold es:big ns:wedge j:square
+The Man of 2 Holds|M|tech|h|97|55|78|subs|Two holds. Infinite confidence.|b:big s:tan k:lucha md:plain c1:red c2:gold g:singlet o:peace w:yes l:red es:narrow
+Rudy, from Football|M|chaos|f|80|78|74|under|Just wants to get in the match|b:lean s:fair h:spiky hc:brown g:jersey c1:green c2:gold fp:under pc:black x:smile eb:worry es:big ns:red o:fists l:green
+One Man|M|beef|f|87|55|66|iron|A whole stable in one corner|b:big s:fair h:bald f:stubble g:singlet c1:navy c2:white x:frown eb:slant ns:red j:heavy es:sleepy o:point w:yes l:blue
+Terrible Towel|M|blood|h|76|82|70|dirty|Dry as a towel fresh off the rack|b:athletic s:deep h:flat hc:black f:stache g:tank c1:gold c2:white pt:stripes n:scarf x:frown eb:slant es:narrow j:long o:fists w:yes l:gold
+Rudy Giuliani|M|chaos|h|70|80|82|dirty|A technicality with a briefcase|b:lean s:fair h:thin hc:silver v:glasses g:suit c1:navy c2:red n:tie x:scowl eb:cock dt:folds j:long ns:big o:point l:navy
+Pissboy, P.H.D|M|tech|h|86|75|70|mouth|Doctor. Please use the title.|b:lean s:brown h:wild hc:white f:walrus v:goggles g:apron c1:white c2:gold x:laugh eb:thick ns:red es:sleepy o:thumb w:yes l:lime
+Mike “The Miz” Mizanin|M|chaos|h|90|90|93|show|Prime-time spotlight seeker|b:athletic s:fair h:spiky hc:brown v:shades g:vest c1:black c2:gold x:grin j:lantern eb:slant o:hips l:gold
+Frost “Cold” Freeze|M|blood|f|91|70|88|hard|Freeze-ray enthusiast|b:athletic s:porcelain h:crop hc:silver f:beard g:jacket c1:blue c2:white pt:bolts x:stern es:sleepy eb:cock e:ice o:fist l:teal
+Mandy Mouse|F|beef|f|88|80|80|mouse|Mouse-eared pocket powerhouse|b:strong s:brown h:bob hc:black g:singlet c1:pink c2:black m:heart q:mouse qc:black fp:mouse x:cheeky o:peace w:yes l:pink es:sleepy eb:slant j:jowly
+Sweeps McKenzie|M|chaos|f|76|72|64|work|Blue-collar broom enthusiast|b:big s:fair h:short hc:black f:walrus g:overalls c1:blue c2:white q:cap qc:green x:stern eb:bushy es:sleepy j:jowly o:broom l:green ns:red
+Turtle, From Entourage|M|chaos|h|74|70|72|heatm|Backstage VIP by association|b:big s:fair h:shag hc:black f:heavy g:tee c1:green c2:black q:backcap qc:green n:gold x:smirk es:sleepy eb:worry j:round ns:big o:crossed l:gold
+“Street Smart” John Smith|M|tech|h|88|78|90|ringg|Street safety, unsolicited|b:athletic s:fair h:crop hc:brown g:hoodie c1:black c2:red x:smirk es:side eb:cock ns:wedge j:square o:salute l:red
+Katy “Space Taking” Perry|F|flip|f|82|94|86|dare|Grounded astronaut seeking a return flight|b:fit s:porcelain h:side hc:blue g:jacket c1:white c2:blue pt:stars x:wink mk:shadow mc:blue lc:red es:cat eb:arch ns:button o:point l:blue
+Cuba Gooding III|M|flip|f|86|85|80|crowd|Proud son, persistent name-dropper|b:athletic s:brown h:curly hc:black f:goatee g:robe c1:purple c2:gold x:laugh eb:cock ns:broad o:peace l:gold
+Carl “Parallel” Parker|M|tech|h|92|60|72|suplex|Always taking the parallel route|b:athletic s:tan h:part hc:black f:stache g:singlet c1:blue c2:white pt:stripes x:smirk es:side eb:cock ns:wedge o:point w:yes l:blue
+Maddox Hatter|M|chaos|h|85|88|74|heatm|Unhinged tea-party ringmaster|b:lean s:porcelain h:shag hc:ginger q:tophat qc:purple g:tux c1:green c2:gold n:bow x:cheeky dt:freckles es:sleepy eb:cock ns:red o:cup l:purple
+Term Life Insurance Plan|M|tech|h|80|72|65|iron|Insurance salesman of doom|b:big s:brown h:slick hc:black v:glasses g:suit c1:green c2:white n:tie x:smile j:round ns:broad o:cash l:green
+“Nasty Fucker” Charming Friendly|M|blood|h|88|84|83|dirty|Immaculate manners, awful intentions|b:athletic s:fair h:quiff hc:brown g:tux c1:pink c2:white n:bow x:grin es:sleepy eb:arch j:lantern ns:red o:thumb l:pink
+Jaxxon “Twitter Fingers” Xander|M|flip|h|80|85|72|hilite|Terminally online provocateur|b:lean s:brown h:spiky hc:black f:soul g:hoodie c1:purple c2:teal x:smirk es:side eb:cock ns:broad o:point l:purple
+The Grinch Who Stole My Heart|M|chaos|f|83|88|80|crowd|Reformed holiday menace, heart three sizes too big|b:athletic s:fair h:wild hc:green f:stubble g:jacket c1:green c2:red q:santa qc:red x:cheeky m:heart o:peace l:red es:sleepy eb:thick ns:wedge fp:hearts pc:red
+Chad Kroeger|M|blood|h|82|86|90|bigm|Arena-rock wrestling frontman|b:athletic s:fair h:shag hc:blond f:goatee fc:brown g:cutoff c1:black c2:grey x:shout o:guitar l:gold es:sleepy eb:worry ns:wedge j:long
+Freddie Flounder|M|flip|f|84|70|60|under|One-way flounder|b:big s:brown h:short hc:black g:tank c1:blue c2:teal pt:scales q:cap qc:teal n:fins x:smile es:sleepy o:thumb l:teal eb:thick ns:red j:jowly
+Lemon Tart|F|flip|h|84|78|68|mouse|Sweet looks. Sour intentions.|b:fit s:fair h:undercut hc:blond g:jacket c1:gold c2:white m:sun x:smirk es:side eb:slant lc:coral ns:wedge dt:rosy o:hips l:lime
+“Party Animal” Jesus H. Christ|M|chaos|f|86|95|86|crowd|Patron saint of the afterparty|b:athletic s:tan h:wave hc:brown f:beard g:toga c1:white c2:red q:halo qc:gold v:gold x:laugh o:cup l:gold ns:wedge eb:normal
+“Funky Tunes and Attitude” David Guetta|M|flip|f|82|92|89|show|Dance-floor ring conductor|b:lean s:fair h:shag hc:silver f:beard v:shades q:phones qc:purple g:jacket c1:black c2:purple x:laugh ns:wedge o:ear l:purple
+Smark Wahlberg|M|tech|h|90|70|74|ringg|Old-school workrate purist|b:athletic s:fair h:short hc:brown q:backcap qc:navy g:tee c1:navy c2:grey x:frown es:side eb:slant ns:red j:square o:book l:blue
+The Local Tourist|M|chaos|f|80|75|58|under|Sightseer in his own hometown|b:lean s:tan h:short hc:black f:stache q:bucket qc:white v:shades g:shirt c1:orange c2:white pt:floral x:shock ns:red o:wave l:orange
+“Fetching” Ted Turnsby|M|flip|h|87|80|74|heatm|Self-appointed most fetching man alive|b:lean s:fair h:quiff hc:ginger g:tux c1:green c2:gold n:bow x:pout es:sleepy eb:arch dt:spot j:long ns:long o:rose l:gold
+The Human Houseboat|M|beef|f|89|66|75|power|Looking for a permanent berth|b:big s:brown h:short hc:silver f:bushy q:peaked qc:white g:singlet c1:navy c2:white m:anchor x:wink eb:bushy ns:broad j:heavy o:flex1 w:yes l:blue
+Holly “Pizza Pocket” Posey|F|beef|f|86|82|70|crowd|A whole meal in one pocket|b:big s:fair h:hightail hc:ginger g:tank c1:red c2:gold x:laugh dt:freckles es:big eb:slant j:round o:thumb w:yes l:red
+“Politically Neutral” Ron Toledo|M|tech|h|84|65|64|work|Aggressively impartial ring bureaucrat|b:athletic s:fair h:part hc:silver f:walrus g:suit c1:grey c2:black n:tie x:stern es:sleepy eb:worry ns:red j:jowly o:thumb l:white
+Cleats|M|flip|f|83|70|55|tag|Two halves, one set of laces|b:athletic s:deep h:twists hc:black f:goatee g:jersey c1:green c2:white fp:under pc:black x:grin es:sleepy eb:thick ns:broad o:hips w:yes l:green
+Terry Pudding|M|beef|f|82|88|66|power|Custard-loving demolition expert|b:big s:fair h:curly hc:blond g:singlet c1:gold c2:brown x:laugh es:big eb:worry dt:rosy j:round ns:button o:fist w:yes l:gold
+Liam Neesen|M|blood|f|84|78|84|hard|Fallen action star, spoiling for a fight|b:athletic s:fair h:part hc:silver g:shirt c1:black c2:grey x:frown es:narrow eb:slant dt:lines j:long ns:big o:fists l:red
+The Tooth|M|beef|f|83|72|68|monster|Molar powerhouse|b:athletic s:tan h:mullet hc:brown f:beard g:overalls c1:white c2:teal x:grin es:normal eb:slant ns:red j:square o:flex1 w:yes l:teal
+Tessa Blanchard|F|tech|h|94|70|90|suplex|“Allowed elsewhere, choosing to be here”|b:strong s:tan h:longcurl hc:brown g:top c1:purple c2:black x:smirk mk:liner lc:berry es:cat eb:slant ns:wedge j:angular o:hips w:yes l:purple
+A Dog That The Rules Don't Say Is Banned|M|chaos|f|74|98|80|crowd|One dog. Zero prohibitions.|b:athletic s:tan h:curly hc:brown f:boxed g:vest c1:brown c2:gold m:paw q:dogears qc:brown fp:dog x:cheeky o:book l:orange es:big eb:cock
+“Perfect” Maria Bliederman|F|tech|f|93|88|92|show|Perfect in every way|b:fit s:brown h:longcurl hc:black g:robe c1:purple c2:gold q:crown qc:gold x:smile mk:liner lc:berry dt:spot o:hips l:gold es:cat eb:thin ns:button
+Ryan “Spanish-Soul” Clase|M|flip|f|88|82|83|hilite|Tall, long-haired and full of soul|b:lean s:tan h:wave hc:brown f:stubble j:lantern g:shirt c1:red c2:black x:smirk o:rose l:red es:side eb:cock ns:wedge
+“Miles Away” Sarah Thorüd|F|flip|f|88|70|82|dare|Half of the Thorüds, already halfway home|b:fit s:fair h:tail hc:brown g:top c1:green c2:white x:smile o:flex1 w:yes l:green es:big ns:button dt:rosy
+“Miles Away” Connor Thorüd|M|beef|f|86|65|82|power|The other half, and most of the lumber|b:big s:fair h:wave hc:brown f:bushy g:shirt c1:red c2:black pt:check x:stern o:crossed l:red es:squint eb:bushy ns:big
+MADZ|F|chaos|f|84|75|74|story|Throws pots. Throws people.|b:fit s:fair h:potter hc:brown g:apron c1:teal c2:white pt:clay x:smirk o:down l:orange es:side eb:thin dt:freckles ns:button
+Fridge Cold|M|beef|h|84|60|74|monster|Best kept at 37 degrees|b:big s:porcelain h:buzz hc:white g:jumpsuit c1:white c2:grey m:star x:stern es:heavy eb:none e:ice j:square ns:broad o:crossed l:teal
+Kevin Windows|M|tech|f|88|62|70|work|Clear, streak-free technique|b:lean s:fair h:part hc:blond v:glasses g:tee c1:teal c2:white pt:split x:smile j:narrow ns:long o:wave w:yes l:teal
+He-Carpet|M|beef|h|84|70|72|power|Wall to wall, coast to coast|b:big s:tan h:big hc:brown f:horse g:furcoat c1:orange c2:brown x:smirk eb:bushy es:sleepy ns:big j:jowly n:gold o:hips l:orange
+She-Carpet|F|blood|h|88|72|74|hard|Shag carpet. Bare knuckles.|b:strong s:tan h:big hc:brown g:furcoat c1:orange c2:gold x:snarl mk:smoky mc:orange lc:red es:cat eb:slant ns:hook j:angular o:fists l:orange
+Tax Evadin' Tim|M|chaos|h|78|78|70|dirty|Has never once been to this address|b:lean s:fair h:slick hc:black f:pencil q:fedora qc:brown g:trench c1:brown c2:black x:smirk es:side eb:cock ns:hook j:point o:cash l:lime
+Macy “Met Gala” Stevens|F|flip|h|84|86|84|hilite|The theme was wrestling. She understood it.|b:fit s:deep h:crownbraid hc:black g:feather c1:pink c2:gold pt:sequins x:pout mk:shadow mc:pink lc:gold es:cat eb:arch dt:spot n:silver j:heart o:hips l:pink
+“The Tennessee Titan” Rat Goldberg|M|beef|f|84|60|84|monster|Who's next? For the cheese?|b:big s:fair h:bald f:goatee fc:black g:bare c1:navy c2:red q:mouse qc:grey fp:mouse pc:black x:snarl eb:slant es:deep j:heavy ns:red o:flex w:yes l:red
+“Straighter than a Pencil” Duke Hamilton|M|tech|h|90|62|72|ringg|Never erased. Rarely sharpened.|b:lean s:fair h:crop hc:blond q:beanie qc:pink g:turtle c1:gold c2:black x:stern es:narrow eb:thin j:long ns:long o:down l:gold
+“Shops at Brookstone” Harmon Heathersby|M|tech|h|86|65|68|iron|Brought a massage chair to a street fight|b:athletic s:fair h:part hc:brown v:up g:track c1:grey c2:navy x:smirk es:sleepy eb:arch j:lantern ns:wedge o:chair l:teal
+Honestly Larry|M|chaos|h|76|90|78|mouth|Would he lie to you?|b:athletic s:tan h:thin hc:brown f:chops g:suit c1:orange c2:gold pt:check n:gold x:grin es:wide eb:arch j:round ns:big dt:folds o:pray l:orange
+Puts the Cart Before the Horse Peter|M|chaos|f|80|72|62|under|Already celebrating next week's win|b:lean s:fair h:shag hc:ginger q:cowboy qc:brown g:overalls c1:brown c2:red n:gold x:tongue es:wide eb:arch dt:freckles ns:big j:long o:point l:orange
+The Solicitor|M|tech|h|88|68|80|subs|Ignored the sign on your door|b:lean s:olive h:peak hc:black g:waist c1:black c2:red n:tie x:scowl es:deep eb:thin j:point ns:hook o:book l:red
+Orthodontist Terry|M|blood|h|86|70|74|hard|This won't hurt him a bit|b:athletic s:fair h:slick hc:blond v:goggles g:apron c1:white c2:teal pt:none x:crazy eb:cock es:wide j:lantern ns:wedge o:fists w:yes l:teal
+“Paid Advertisement” Coke Dorito|M|flip|h|87|72|80|dare|This wrestler contains product placement|b:athletic s:tan h:mohawk hc:red g:jumpsuit c1:red c2:orange pt:checker q:none v:shades x:grin j:lantern n:silver o:thumb l:orange
+Loud Lenny|M|beef|f|80|88|76|mouth|HE'S RIGHT HERE. HE CAN HEAR YOU.|b:big s:deep h:hightop hc:black f:boxed g:cutoff c1:orange c2:black x:shout es:big eb:slant ns:broad j:heavy o:mic l:orange
+RICK|M|beef|f|84|55|68|power|RICK|b:big s:fair h:flat hc:brown f:none g:tee c1:white c2:black x:stern es:normal eb:mono j:square ns:broad o:down l:white
+Plaster-Coated Perry|M|beef|f|82|68|66|iron|Medically cleared by nobody|b:big s:fair h:short hc:brown g:mummy c1:white c2:grey q:headband qc:white dt:plaster x:smile es:droop eb:worry j:round ns:broad o:thumb w:yes l:white
+Liberty “Freedom-Lovin'” Bell|F|blood|f|87|80|84|bleed|One crack. Still rings.|b:strong s:fair h:big hc:blond g:hero c1:red c2:blue pt:stars m:star fp:star pc:blue q:tiara qc:gold z:yes x:shout lc:red eb:slant o:fist w:yes l:blue
+Gerry Gerbil|M|flip|f|90|60|74|mouse|Trains exclusively on the wheel|b:lean s:fair h:crop hc:brown q:mouse qc:brown fp:mouse pc:brown g:tank c1:orange c2:white x:smile es:big eb:thick j:round ns:button o:fists w:yes l:orange
+My Main Man Mark|M|beef|f|82|82|82|tag|Everybody's main man|b:big s:brown h:short hc:black f:boxed q:backcap qc:red g:varsity c1:red c2:white x:grin es:big ns:broad j:round n:gold o:thumb l:red
+Shame-Brained Rick|M|chaos|f|82|65|64|under|Remembers everything he's ever said|b:lean s:porcelain h:curtains hc:brown q:hood qc:grey g:hoodie c1:grey c2:black x:sad es:droop eb:worry dt:rosy j:narrow ns:long o:chin l:grey
+Dick “Sam” Shy|M|tech|f|91|50|66|subs|Would rather not say|b:lean s:fair h:part hc:black g:turtle c1:navy c2:grey x:pout es:side eb:worry dt:rosy j:narrow ns:button v:glasses o:turned l:navy
+The Creator|M|chaos|h|83|92|91|story|Drew every last one of them|b:lean s:grey h:longcurl hc:white f:wizard g:robe c1:navy c2:gold pt:galaxy q:beret qc:black x:smirk es:deep eb:bushy ns:hook j:long e:ice o:book l:purple`;
+const sbsOn=st=>!!((st||(typeof S!=='undefined'?S:null))||{}).sbs;
+const sexOf=w=>w&&(w.sx||w.g)||'M';
+/* a division in words: "Men's", "Women's", or "Open" where there is only one */
+const divWord=g=>sbsOn()?'Open':g==='M'?"Men's":"Women's";
+const SBS_ST={beef:'pw',tech:'te',blood:'br',flip:'fl',chaos:'sh'};
+/* one character from a line, as a wrestler */
+function sbsMake(l){const [n,sx,fgc,al,ring,mic,pop,tr,line,look]=l.split('|');
+ const w=mkW([n,'M',SBS_ST[fgc],al,ring,mic,pop].join('|'));w.id='sbs-'+w.id;w.fgc=fgc;w.trS=tr;w.bio=line;if(sx==='F')w.sx='F';
+ w.look={[al]:Object.fromEntries(look.split(' ').map(x=>x.split(':')))};return w}
+let SBS_L=null;
+const sbsCast=()=>(SBS_L=SBS_L||SBS_RAW.trim().split('\n'));
+/* the titles: the same twelve belts as the 2026 game's under their own names, all open to anyone. Each show still gets six:
+   sl is the slot a belt fills (titleSlot, index.html), M the top set and F the second set: a second singles title just under
+   the world title, a second midcard title and a second tag title */
+const SBS_TITLE_N={world:'SBS World',wwe:'Door County World',whc:'Great Lakes World',wworld:'Wisconsin Heavyweight',wwew:'Upper Midwest Heavyweight',wwewc:'Lakeshore Heavyweight',
+ intl:'Interpeninsular',cont:'Continental',tnt:'Local Access Television',tbs:'Cheese Curd',wus:'Supper Club',
+ tag:'SBS Tag Team',wwetag:'Twin Ports Tag Team',wtag:'Fish Fry Tag Team',wwewtag:'Tandem Kayak Tag Team',trios:'SBS Trios'};
+function sbsTitles(st){Object.values(st.titles||{}).forEach(t=>{if(t.sl)return;t.sl=t.g;t.g='M';if(SBS_TITLE_N[t.id])t.n=SBS_TITLE_N[t.id];if(titleSlot(t)==='worldF')t.prestige=55})}
+/* the calendar's PPVs, by the same keys as PPV_NAMES (yearcal.js) */
+const SBS_PPV_NAMES={rumble:'Royal Rumble on the Bay',revolution:'Breakup on the Bay',mania:'SturgeonMania',don:'Fish Boil Brawl',mitb:'Money in the Bait Shop',
+ allin:'Sturgeon Bay Slam',slam:'Cherry Slam',allout:'Supper Club Showdown',gear:'Ice Shanty Throwdown',worlds:'Lake Effect'};
+const SBS_TEAMS=[['Miles Away','team',['“Miles Away” Sarah Thorüd','“Miles Away” Connor Thorüd']],['Wall to Wall','team',['He-Carpet','She-Carpet']]];
+Object.assign(window,{SBS_RAW,sbsOn,sexOf,divWord,SBS_ST,sbsMake,sbsCast,SBS_TITLE_N,sbsTitles,SBS_PPV_NAMES,SBS_TEAMS});
+/* the stage a TKSim x SBS PPV uses: the 2026 PPV with the same key (ppvtheme.js, matchcard.js) */
+window.sbsPpvKey=t=>{if(!sbsOn())return null;const n=String(t||'').toLowerCase();return Object.keys(SBS_PPV_NAMES).find(k=>n.startsWith(SBS_PPV_NAMES[k].toLowerCase()))||null};

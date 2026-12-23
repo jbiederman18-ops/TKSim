@@ -36,10 +36,12 @@ function calYear(st){st=st||{};const y=st.season||1;const r=calRng((st.seed||0)^
  return {len:32,mid:16,ppv:{4:pool[0],8:'mitb',12:pool[1],16:'mania',20:pool[2],24:'rumble',28:pool[3],32:'allin'},
   sp:Object.assign({},CAL_SP),bng:26,tour:{c2:20}}}
 
+/* the PPV names a roster uses: 2026's, All Stars' (true) or TKSim x SBS's ('sbs', sbs.js) */
+const namesOf=as=>as==='sbs'?SBS_PPV_NAMES:as?AS_PPV_NAMES:PPV_NAMES;
 let memo=null;
-function calNow(){const st=typeof S!=='undefined'?S:null;const c=st&&st.cal||CAL_CLASSIC;const as=!!(st&&st.as);
+function calNow(){const st=typeof S!=='undefined'?S:null;const c=st&&st.cal||CAL_CLASSIC;const as=st&&st.sbs?'sbs':!!(st&&st.as);
  if(memo&&memo.c===c&&memo.as===as)return memo;
- const names=as?AS_PPV_NAMES:PPV_NAMES,ppvs={},wk={};
+ const names=namesOf(as),ppvs={},wk={};
  Object.keys(c.ppv).map(Number).sort((a,b)=>a-b).forEach(w=>{const k=c.ppv[w];ppvs[w]=names[k]||PPV_NAMES[k]||k;if(wk[k]==null)wk[k]=w});
  memo={c,as,len:c.len,mid:c.mid,ppvs,wk,sp:Object.assign({},c.sp||{}),bng:c.bng,tour:c.tour||{}};return memo}
 /* the PPV on season week w, looking past the year's end into next year's calendar (the draw is seeded, so it's known now) */
@@ -47,7 +49,7 @@ let nxt=null;
 function calPpvAt(w){const n=calNow();if(w<1)return '';if(w<=n.len)return n.ppvs[w]||'';
  const st=typeof S!=='undefined'?S:null;if(!st)return '';const k=(st.seed||0)+':'+(st.season+1)+':'+n.as;
  if(!nxt||nxt.k!==k){const c=calYear({seed:st.seed,season:st.season+1});nxt={k,c}}
- const x=(w-n.len-1)%nxt.c.len+1,key=nxt.c.ppv[x];return key?((n.as?AS_PPV_NAMES:PPV_NAMES)[key]||key):''}
+ const x=(w-n.len-1)%nxt.c.len+1,key=nxt.c.ppv[x];return key?(namesOf(n.as)[key]||key):''}
 /* the season a week belongs to: a year with a midpoint (mid) has two, a classic year one. seasonSpan() is the current one's
    first and last week (while a season's results are up, phase 'over', the one that just ended); seasonNo() its number
    for the player (S.sn counts every season played; S.season keeps counting years) */
@@ -64,7 +66,7 @@ function calEarly(st){if(!st||!st.w||st.online||st.phase==='over')return;
  if(!st.cal){if(st.week<=4)st.cal=calYear(st);return}
  const c=st.cal,p=c.ppv;if(!(c.len===32&&p[8]==='rumble'&&p[20]==='mitb'&&st.week<8))return;
  st.cal=Object.assign({},c,{ppv:Object.assign({},p,{8:'mitb',20:p[24],24:'rumble'}),tour:{c2:20}});
- const N=k=>(st.as?AS_PPV_NAMES:PPV_NAMES)[k]||PPV_NAMES[k]||k,moved=w=>w===8||w===20||w===24;
+ const N=k=>namesOf(st.sbs?'sbs':st.as)[k]||PPV_NAMES[k]||k,moved=w=>w===8||w===20||w===24;
  (st.promises||[]).forEach(pr=>{if(pr&&pr.ppv&&moved(pr.week))pr.ppv=N(st.cal.ppv[pr.week])});
  for(const b in st.mand||{}){const md=st.mand[b];if(md&&md.ppv&&moved(md.due))md.ppv=N(st.cal.ppv[md.due])}}
 function calTour(k){const f=calNow().tour[k];return f==null?undefined:f}

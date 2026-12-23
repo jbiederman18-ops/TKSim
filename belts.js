@@ -9,11 +9,12 @@
 (function(){
 /* v572: All Stars belts are other belts (WWF, WCW, TNA…) under the same ids, so their photos are kept apart */
 const AS_=()=>typeof asOn==='function'&&!!asOn()&&typeof AS_TITLE_N!=='undefined';
-const K=id=>AS_()&&AS_TITLE_N[id]?'belt:as:'+id:'belt:'+id;
+const SB_=()=>typeof sbsOn==='function'&&sbsOn();/* so are TKSim x SBS's */
+const K=id=>SB_()?'belt:sbs:'+id:AS_()&&AS_TITLE_N[id]?'belt:as:'+id:'belt:'+id;
 let RB={};
 const ROHT={rw:"ROH World",rwom:"ROH Women's World",rtv:'ROH TV',rpure:'ROH Pure'};
 function allTitles(){const l=Object.values((S&&S.titles)||{}).map(t=>({id:t.id,n:t.n}));Object.entries(ROHT).forEach(([k,n])=>l.push({id:'roh-'+k,n,roh:1}));return l}
-function beltImg(id){return (typeof IMG!=='undefined'&&IMG[K(id)])||(AS_()&&AS_TITLE_N[id]?null:RB[id])||null}
+function beltImg(id){return (typeof IMG!=='undefined'&&IMG[K(id)])||(SB_()||AS_()&&AS_TITLE_N[id]?null:RB[id])||null}
 window.beltImg=beltImg;
 /* match a title name (as it appears in results text) to its id */
 function titleIdByName(n){n=String(n||'').toLowerCase().replace(/ (title|championship)$/,'');const l=allTitles();const t=l.find(x=>x.n.toLowerCase()===n)||l.find(x=>n.endsWith(x.n.toLowerCase()))||l.find(x=>x.n.toLowerCase().includes(n));return t?t.id:null}

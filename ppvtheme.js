@@ -231,7 +231,7 @@ html #modal[class*="px-"] .srv .pxfl .grid{position:absolute!important;left:-20%
 @media (min-width:700px){html #modal[class*="px-"] .sr-title{font-size:46px}}`;document.head.appendChild(st);
 function pxClear(){const m=document.getElementById('modal');if(!m)return;m.className=m.className.replace(/\bpx-\S+/g,'').replace(/\s+/g,' ').trim();m.querySelectorAll('.pxd,.pxfl').forEach(e=>e.remove())}
 /* the theme for a reveal: its show's name, PPVs only */
-function pxKey(o){if(!o||!o.ppv)return null;const n=String(o.title||'').toLowerCase();const M=typeof S!=='undefined'&&S&&S.as?PX_ASKEY:PX_KEY;const k=Object.keys(M).find(k=>n===k||n.startsWith(k));return k?M[k]:null}
+function pxKey(o){if(!o||!o.ppv)return null;const sb=typeof sbsPpvKey==='function'&&sbsPpvKey(o.title);if(sb&&PX_T[sb])return sb;const n=String(o.title||'').toLowerCase();const M=typeof S!=='undefined'&&S&&S.as?PX_ASKEY:PX_KEY;const k=Object.keys(M).find(k=>n===k||n.startsWith(k));return k?M[k]:null}
 function pxApply(o){pxClear();const k=pxKey(o);if(!k)return;const t=PX_T[k],m=document.getElementById('modal');const sh=m&&m.querySelector('.sheet');const v=document.getElementById('srv');if(!sh||!v)return;
  m.classList.add('px-'+k);
  /* the floor grid (Revolution) sits at the bottom of the reveal; everything else is behind the header */

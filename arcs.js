@@ -36,7 +36,7 @@ const ARC_TEXT=window.ARC_TEXT||{};window.ARC_TEXT=ARC_TEXT;
 /* pronouns: {A:they} {B:their} {C:them} … become he/she, his/her, him/her for that wrestler (they when unknown) */
 const ARC_PR={they:['he','she'],them:['him','her'],their:['his','her'],theirs:['his','hers'],themself:['himself','herself'],themselves:['himself','herself'],"they're":["he's","she's"],"they've":["he's","she's"],"they'll":["he'll","she'll"],"they'd":["he'd","she'd"]};
 ARC_PR.girlfriend=['boyfriend','girlfriend'];
-function aPr(w,word){const lw=word.toLowerCase();const f=ARC_PR[lw];const r=!w||!f||!(w.g==='M'||w.g==='F')?lw:f[w.g==='M'?0:1];return word[0]!==lw[0]?r[0].toUpperCase()+r.slice(1):r}
+function aPr(w,word){const lw=word.toLowerCase();const f=ARC_PR[lw];const r=!w||!f||!(w.g==='M'||w.g==='F')?lw:f[sexOf(w)==='M'?0:1];return word[0]!==lw[0]?r[0].toUpperCase()+r.slice(1):r}
 function aPrFill(t,o){o=o||{};return String(t==null?'':t).replace(/\{([ABC]):([A-Za-z']+)\}/g,(m,k,wd)=>aPr(o[k.toLowerCase()]&&S.w[o[k.toLowerCase()]],wd))}
 window.aPr=aPr;
 const ARC_DEF_TXT={start:'{A} starts down a new road.',step:'{A}\'s story moves forward.',pay:'{A}\'s story pays off.',great:'The crowd won\'t forget it.',good:'It landed.',fail:'{A} feels let down. The story went nowhere.'};
@@ -522,7 +522,7 @@ function arcAbsorbedTrait(winner,loser){
  return (loser?.tr||[]).find(t=>TRAITS[t]&&!(winner?.tr||[]).includes(t)&&!(typeof trClash==='function'&&trClash(t,winner?.tr||[])))
 }
 function arcFatherChoices(a){
- const candidates=ownList('p').filter(w=>w.id!==a.a&&w.g==='M'&&!w.retd).map(w=>w.id);
+ const candidates=ownList('p').filter(w=>w.id!==a.a&&sexOf(w)==='M'&&!w.retd).map(w=>w.id);
  const random=seeded((S.seed||'')+'|arc-father|'+a.id);
  return Array.from({length:Math.min(2,candidates.length)},()=>candidates.splice(Math.floor(random()*candidates.length),1)[0])
 }
@@ -624,7 +624,7 @@ const ARC_STORY=window.ARC_STORY||{
  cult:[{id:'cult',head:'{A} starts a cult',txt:{}}],
  mentor:[{id:'bastard',head:'{A} is revealed to be the illegitimate child of {B}',txt:{}},{id:'fraud',head:"{A}'s childhood hero {B} is turning out to be a fraud",txt:{}}],
  gauntlet:[{id:'father',head:'{A} must conquer the gauntlet to discover who {A:their} true father really is',
-  need:A=>!!A&&ownList('p').some(w=>w.id!==A.id&&w.g==='M'&&!w.retd),
+  need:A=>!!A&&ownList('p').some(w=>w.id!==A.id&&sexOf(w)==='M'&&!w.retd),
   after:(a,s,n)=>{const father=aW(arcSetFather(a));if(father)n.push(`🧬 ${father.name} is revealed as ${aW(a.a).name}'s father.`)},txt:{}}],
  betrayal:[],
  breakup:[{id:'toxic',head:'{A} breaks up with {A:their} terrible, toxic {B:girlfriend} to be with a handsome hunk on the roster',gen:'{A} breaks up with his terrible, toxic girlfriend to be with a handsome hunk on the roster',romance:1,txt:{}}],
@@ -895,7 +895,7 @@ const ARC_SIZE={heelturn:'s',faceturn:'s',voice:'s',mentor:'s',team:'s',under:'s
 const ARC_LEAN={techshow:'tech',tap:'tech',school:'tech',hardcore:'blood',transform:'blood',flyer:'flip',shoot:'chaos',cult:'chaos',copycat:'chaos',rebrand:'chaos',hometown:'cas',dream:'cas',under:'cas',number:'flip',haircut:'chaos',wedding:'chaos',goodwill:'cas',
  townhero:'cas',fan:'cas',pain:'blood',war:'beef',mouse:'chaos',twitch:'chaos',demo:'chaos'};
 const ARC_LEAN_X=3;
-function arcPhase(){const wk=S.week||1;const cl=Object.keys(PPVS).map(Number).filter(w=>/WrestleMania|All In/.test(PPVS[w]));if(!cl.length)cl.push(Math.max(...Object.keys(PPVS).map(Number)));
+function arcPhase(){const wk=S.week||1;const cl=Object.keys(PPVS).map(Number).filter(w=>w===WM_WEEK||w===ALLIN_WEEK);if(!cl.length)cl.push(Math.max(...Object.keys(PPVS).map(Number)));
  const to=cl.filter(w=>w>=wk).map(w=>w-wk)[0],from=cl.filter(w=>w<wk).map(w=>wk-w).pop();let p;
  if(to!=null&&to<=6)p={s:.8,m:1.3,b:2.5,t:'the road to the big show'};else if(from!=null&&from<=3)p={s:2.5,m:1,b:.4,t:'after the big show'};else if(wk<=8)p={s:3,m:1,b:.3,t:'the start of the season'};else p={s:1.3,m:2,b:.8,t:'the middle of the season'};
  if(S.season>=2)p=Object.assign({},p,{b:p.b*1.3,m:p.m*1.1});return p}
@@ -1567,7 +1567,7 @@ window.arcCast=function(id,k,sel){const A=aW(id);const card=arcOffer(id).find(x=
  ${roles.map(r=>{const l=arcCastList(A,k,r,r==='c'?[sel.b]:[],Object.assign({},card,sel));return `<div class="asec">${esc(arcWords(o,C[r].lab))}</div><div class="arccastl">${l.map(w=>row(r,w)).join('')}</div>`}).join('')}
  <div class="asec">The road · ${n} stop${n>1?'s':''} in ${ARC_WEEKS} weeks · payoff by ${(()=>{const e=aPPVEnd(D,AW()+Math.max(n+ARC_SLACK,ARC_WEEKS+1));const pv=aNeedsPPV(D)?aPPVAt(e):'';return pv?`${pv}, week ${aSWk(e)}`:`week ${aSWk(e)}`})()}</div>${arcRoad(D,o,n,0,'',aPayTxt(D,o,sl),id)}
  <div class="asec">The reward</div>${arcReward(D,A,o)}
- ${ARCS[k]&&ARCS[k].offTV?`<div class="aleft bad">🩹 Assigning this takes ${esc(A.name)} off TV right away: an injury angle keeps ${aGen('{A:them}',A.g)} off your shows for ${ARCS[k].offTV} weeks (back for week ${S.week+ARCS[k].offTV}).</div>`:''}
+ ${ARCS[k]&&ARCS[k].offTV?`<div class="aleft bad">🩹 Assigning this takes ${esc(A.name)} off TV right away: an injury angle keeps ${aGen('{A:them}',sexOf(A))} off your shows for ${ARCS[k].offTV} weeks (back for week ${S.week+ARCS[k].offTV}).</div>`:''}
  ${aFull()?`<button class="btn" disabled>Both arc slots are busy</button>`:`<button class="btn" ${S.money.p<c?'disabled':''} onclick="window.__arcSel=null;arcStart('${id}','${k}',{b:'${sel.b||''}',c:'${sel.c||''}'})">Assign this arc · ${money(c)}</button>`}<button class="btn sec" onclick="window.__arcSel=null;arcOpen('${id}')">Back</button>`)};
 window.arcOpen=arcOpen;
 /* the Arcs tab */
@@ -1631,7 +1631,7 @@ function arcPotGroups(ready){const G={};ready.forEach(({w,o})=>o.forEach(x=>{(G[
  let lane=null;const heads=f==='all'||f==='cash';
  ks.forEach(k=>{const D=aDK(k);const l=G[k];const open=ARC_POTK===k;
   const SG=[];l.forEach(e=>{let g=SG.find(y=>y.sid===e.sid);if(!g)SG.push(g={sid:e.sid,l:[]});g.l.push(e)});
-  const gOf=L=>L.every(e=>e.w.g==='M')?'M':L.every(e=>e.w.g==='F')?'F':null;
+  const gOf=L=>L.every(e=>sexOf(e.w)==='M')?'M':L.every(e=>sexOf(e.w)==='F')?'F':null;
   const so=sid=>(ARC_STORY[k]||[]).find(y=>y.id===sid);
   const head=sid=>{const x=so(sid);return x?x.gen||x.head:D.d};
   const hook=()=>{const hs=[...new Set(SG.map(g=>so(g.sid)&&so(g.sid).hook).filter(Boolean))];return hs.length===SG.length?hs.join(' · '):D.hook||(SG.length===1?head(SG[0].sid):D.d)};

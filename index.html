@@ -28,6 +28,7 @@
 <script src="gimmicks.js"></script>
 <script src="season.js"></script>
 <script src="wwe.js"></script>
+<script src="sbs.js"></script>
 <script src="allstars.js"></script>
 <script src="squash.js"></script>
 <script src="calendar.js"></script>
@@ -40,7 +41,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v974';
+const APP_VERSION='v975';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -174,7 +175,7 @@ function showMigrate(){if(S&&S.phase==='season'&&!S.fa){S.fa={};marketTick(undef
 /* in-ring corrections for Showmen who are elite workers (v61): applied once to existing saves, on top of any progress since */
 const RING_FIX={'jay-white':4,'adam-cole':4,'orange-cassidy':4,'mercedes-mone':2,'toni-storm':3,'christian-cage':2};
 function dataUpdate(st){if(typeof crossGone==='function')crossGone(st);if(st&&st.as&&(st.asT||0)<2&&typeof asTitles==='function'){asTitles(st);st.asT=2}/* v572: All Stars games from before the era belts */
- if(!st||!st.w||(st.dataV||1)>=DATA_V)return;if(st.as){st.dataV=DATA_V;return}/* All Stars saves keep their own roster */let n=0;
+ if(!st||!st.w||(st.dataV||1)>=DATA_V)return;if(st.as||st.sbs){st.dataV=DATA_V;return}/* All Stars and TKSim x SBS saves keep their own roster */let n=0;
  if((st.dataV||1)<6)for(const id in RING_FIX){const w=st.w[id];if(!w)continue;const d=RING_FIX[id];w.ring=Math.min(99,w.ring+d)}
  REMOVED.forEach(id=>{if(!st.w[id])return;delete st.w[id];(st.teams||[]).forEach(t=>t.m=t.m.filter(x=>x!==id));Object.values(st.titles||{}).forEach(t=>{if(t.holders.includes(id))t.holders=[]});
   ['heat','chem','mh','ph','fs'].forEach(k=>{if(st[k])for(const x in st[k])if(x.split('|').includes(id))delete st[k][x]});if(st.fa)delete st.fa[id];st.training=(st.training||[]).filter(t=>t.id!==id);st.promises=(st.promises||[]).filter(p=>p.a!==id&&p.b!==id);
@@ -782,7 +783,7 @@ function phWrite(id){const w=S&&S.w&&S.w[id];return phAS()&&phShared(w)?'as:'+id
 /* which saved photo this wrestler's card shows */
 function phKey(w){if(!w)return null;if(phAS()&&IMG['as:'+w.id])return 'as:'+w.id;if(IMG[w.id])return w.id;if(w.pid&&IMG[w.pid])return w.pid;return null}
 const phEra=w=>!!w&&phAS()&&phShared(w)&&!IMG['as:'+w.id]&&!!phKey(w);/* All Stars, still showing their 2026 photo */
-function portrait(w){const pk=phKey(w);if(pk)return typeof photoSrc==='function'?`<img src="${photoSrc(pk)}" data-ph="${w.id}" alt="" decoding="async">`:`<img src="${IMG[pk]}" data-ph="${w.id}" alt="">`;const rp=repoPhoto(w);if(rp)return `<img src="${rp}" alt="" loading="lazy">`;if(lookHas(w))return lookImg(w);const sw=w.st==='pw'?42:w.st==='fl'?30:35;const f=w.g==='F';
+function portrait(w){const pk=phKey(w);if(pk)return typeof photoSrc==='function'?`<img src="${photoSrc(pk)}" data-ph="${w.id}" alt="" decoding="async">`:`<img src="${IMG[pk]}" data-ph="${w.id}" alt="">`;const rp=repoPhoto(w);if(rp)return `<img src="${rp}" alt="" loading="lazy">`;if(lookHas(w))return lookImg(w);const sw=w.st==='pw'?42:w.st==='fl'?30:35;const f=sexOf(w)==='F';
  return `<svg viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice"><text x="60" y="64" text-anchor="middle" font-family="Impact,Arial Black,sans-serif" font-size="60" fill="#f3d77a" fill-opacity=".2">${initials(w.name)}</text><g fill="#2b2b30" fill-opacity=".95" stroke="#f3d77a" stroke-opacity=".35" stroke-width="1">${f?'<path d="M60 52c-17 0-25 13-25 28 0 12-3 22-7 32h64c-4-10-7-20-7-32 0-15-8-28-25-28z"/>':''}<circle cx="60" cy="${f?77:75}" r="${f?17:19}"/><path d="M${60-sw} 162C${60-sw} 120 ${60-sw*.55} 102 60 101C${60+sw*.55} 102 ${60+sw} 120 ${60+sw} 162Z"/></g></svg>`}
 let REPO={};
 function repoKey(w){return slug(w.name)}
@@ -1161,15 +1162,16 @@ function sgn(n){n=Math.round(n*10)/10;return (n>0?'+':'')+n}
 
 /* ===================== SETUP ===================== */
 function newGame(gm,rival,diff,online,opt){
- const AS=!!(opt&&opt.as);
+ const AS=!!(opt&&opt.as),SB=!!(opt&&opt.sbs);
  S={v:1,nid:1,seed:Math.floor(Math.random()*1e9),season:1,week:1,showIdx:0,phase:'draft',gm,rival,diff,w:{},titles:{},teams:[],heat:{},chem:{},touched:[],fans:{p:250000,ai:250000},money:{p:START_BANK,ai:1000},news:[],last:null,history:[],hourWins:{p:0,ai:0},best:null,training:[],card:null,draft:null,econ:1,v111:1,cal2:1,awb:0,trP:{}};S.cal=calYear(S);if(!online)S.dr=1;
- if(AS){S.as=1;asRoster(S)}else RAW.trim().split('\n').forEach(l=>{const x=mkW(l.trim());S.w[x.id]=x});
+ if(SB){S.sbs=1;sbsRoster(S)}else if(AS){S.as=1;asRoster(S)}else RAW.trim().split('\n').forEach(l=>{const x=mkW(l.trim());S.w[x.id]=x});
  /* every title starts vacant: the first champions are crowned on TV (the real-life holders are ignored) */
  /* …and every belt starts at its slot's fixed prestige (presStart), the same on every show: the player builds it from there */
  TITLES.forEach(([id,n,kind,g,h,pr])=>S.titles[id]={id,n,kind,g,holders:[],prestige:presStart({id,kind,g}),since:0,last:0,inaug:1});
  if(online&&(online.n||2)>=3)LEAGUE_T.forEach(r=>S.titles[r[0]]=lgTitle(r));
+ if(SB)sbsTitles(S);
  if(AS){asTitles(S);S.asT=2}/* v572: All Stars' belts carry their own era names */
- (AS?AS_TEAMS:TEAMS).forEach(([n,type,m])=>{const mm=m.filter(id=>S.w[id]);if(mm.length>=2)S.teams.push({id:'t'+(S.nid++),n,type,m:mm})});
+ (SB?[]:AS?AS_TEAMS:TEAMS).forEach(([n,type,m])=>{const mm=m.filter(id=>S.w[id]);if(mm.length>=2)S.teams.push({id:'t'+(S.nid++),n,type,m:mm})});
  ensureTraits(S);
  /* a new game is a fresh season of TV: everyone starts healthy and there are no feuds yet (real-life feuds and injuries are not carried in) */
  S.fullShow=true;feudInit(S);S.dataV=DATA_V;
@@ -1177,6 +1179,7 @@ function newGame(gm,rival,diff,online,opt){
  if(online)mpInitSeats(online.n||2);
  titleSplit(S,online?localSeats():['p','ai']);
  /* the draft is real wrestlers only — developing talent is scouted during the season */
+ if(SB){S.phase='rookies';save();return}/* TKSim x SBS: the cast screen comes first (sbsmode.js); sbsStart opens the draft */
  startDraft();if(online)S.online.turn=onClock();
  if(AS)news(`🌟 All Stars: the biggest names in wrestling history, each at their peak, are in one draft pool. Everyone starts healthy with a clean slate. Draft your roster and win the fan war on the road to WrestleMania and All In.`);else news(`🎤 A new era begins. Rosters and champions are current as of ${DATA_AS_OF}, and everyone starts the season healthy with a clean slate. Draft your roster and win the fan war on the road to WrestleMania and All In.`);
  save();
@@ -1254,7 +1257,7 @@ function scoutFresh(){if(S.phase!=='season')return;if(!S.scout||!S.scout.g2)scou
 function scoutLeft(){const s=S.scout;return s?Math.max(1,SCOUT_EVERY-(AW()-s.at)):SCOUT_EVERY}
 function signProspect(i){if(mpLocked())return;const s=S.scout;const w=s&&s.l[i];if(!w)return;const c=w.fee+mkt(w)*4;if(S.money.p<c)return toast('Not enough money.');if(ownList('p').length>=30)return toast('Your roster is full (30).');
  S.money.p-=c;s.l.splice(i,1);w.id='rk'+nextId();w.own='p';w.con=52;w.sal=mkt(w);w.mor=85;w.fee=0;w.deb=AW();S.w[w.id]=w;news(`🌱 ${S.gm} signed developing talent ${w.name} to a 52-week developmental deal.`);save();closeModal();render();toast(`${w.name} signed! Train them in the Performance Center.`)}
-function scoutCard(w,i){const T=TIERS[w.tier]||TIERS.prospect;const c=w.fee+mkt(w)*4;return `<div class="card scout${w.gim?' gimc':''}"><div class="row sb"><span class="frow">${picBig(w)}<span><b>${alSpan(w)}</b><br><span class="muted tiny">${w.g==='M'?"Men's":"Women's"} · ${fgWord(w)} · ${w.al==='f'?'Face':'Heel'}</span></span></span><span class="tg ${w.tier==='gen'?'good':w.tier==='bluechip'?'warnt':''}">${T.n}</span></div>
+function scoutCard(w,i){const T=TIERS[w.tier]||TIERS.prospect;const c=w.fee+mkt(w)*4;return `<div class="card scout${w.gim?' gimc':''}"><div class="row sb"><span class="frow">${picBig(w)}<span><b>${alSpan(w)}</b><br><span class="muted tiny">${divWord(w.g)} · ${fgWord(w)} · ${w.al==='f'?'Face':'Heel'}</span></span></span><span class="tg ${w.tier==='gen'?'good':w.tier==='bluechip'?'warnt':''}">${T.n}</span></div>
   <div class="grid2" style="margin-top:8px"><div><span class="muted tiny">Scout's read</span><br><b>${scoutRead(w)}</b></div><div><span class="muted tiny">Right now</span><br>RNG ${Math.round(w.ring)} · MIC ${Math.round(w.mic)}</div></div>
   ${(w.tr||[]).length?`<div class="tags" style="margin-top:6px">${w.tr.map(t=>TRAITS[t]?`<span class="tg">${TRAITS[t].i} ${esc(TRAITS[t].n)}</span>`:'').join('')}</div>`:''}
   <button class="btn" style="margin-top:10px" ${S.money.p<c?'disabled':''} onclick="signProspect(${i})">Sign · ${money(c)} <span class="tiny" style="opacity:.8">(${money(w.fee)} fee + a month at ${moSal(mkt(w))})</span></button></div>`}
@@ -1262,7 +1265,7 @@ function draftChoice(brand){
  let pool=Object.values(S.w).filter(w=>inPool(w));const mine=ownList(brand);
  const fit=pool.filter(w=>capOk(w,brand));pool=fit.length?fit:pool.sort((a,b)=>mkt(a)-mkt(b)).slice(0,1);
  const allow=S.draft&&(S.draft.cap||S.draft.capB)?capRoom(brand)/Math.max(1,picksLeft(brand)):Infinity;
- const wn=mine.filter(w=>w.g==='F').length;const needF=mine.length>=3&&wn/mine.length<.3;
+ const wn=mine.filter(w=>w.g==='F').length;const needF=!sbsOn()&&mine.length>=3&&wn/mine.length<.3;
  const cand=needF?pool.filter(w=>w.g==='F'):pool;const list=cand.length?cand:pool;
  let best=null,bv=-1;list.forEach(w=>{const v=w.pop*.5+w.ring*.35+w.mic*.15+room(w.ring)*UPS_K+(isChamp(w.id)?8:0)+(mine.some(o=>inTeam(o.id,w.id))?6:0)+R(0,aiq(brand).noise)-Math.max(0,mkt(w)-allow)*.9;if(v>bv){bv=v;best=w}});return best}
 function draftPick(id,brand){const d=S.draft,w=S.w[id];if(!w||w.own)return;w.sal=mkt(w);w.own=brand;w.con=draftCon(w,brand);w.fee=0;
@@ -1396,7 +1399,7 @@ function kindOk(kind,type){return kind==='singles'?['singles','triple','four','s
  game deals the belts at random, leaving the spare ones out. The Continental is always dealt: its Classic crowns it. */
 const MID_T={M:['intl','cont','tnt'],F:['tbs','wus']};
 /* a belt's slot on a show, e.g. 'worldF' or 'midM'; '' for a belt with no slot (trios) */
-function titleSlot(t){if(!t||t.kind==='trios')return '';if(t.kind==='tag')return 'tag'+t.g;return ((typeof WORLD_T!=='undefined'&&WORLD_T[t.g]||[]).includes(t.id)?'world':'mid')+t.g}
+function titleSlot(t){if(!t||t.kind==='trios')return '';const g=t.sl||t.g;/* sl: a TKSim x SBS belt's slot (sbs.js) */if(t.kind==='tag')return 'tag'+g;return ((typeof WORLD_T!=='undefined'&&WORLD_T[g]||[]).includes(t.id)?'world':'mid')+g}
 /* the old fixed split, only for putting v196-and-older saves' belts back on their home shows (titleLock) */
 const TITLE_SPLIT=[['world','whc','wwew','cont','tnt','tbs','tag','wwewtag'],['wwe','wworld','wwewc','intl','wus','wwetag','wtag','trios']];
 function titleSplit(st,bs){const ts=st.titles;bs=bs.slice();const mix=l=>{l=l.slice();for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l};
@@ -2568,7 +2571,7 @@ let ANIM=true;
 let tab='home',rf='mine',rs='ovr',df='all',ds='ovr',dv='pick',ED=null,PE=null,CE=null,aiT=null;
 const $=s=>document.querySelector(s);
 function openPicker(o){PK=Object.assign({q:'',g:'all',al:'all',sort:'ovr'},o);renderPicker()}
-function pkList(pool){let l=pool||PK.pool();if(PK.sort==='fit'){if(PK.g!=='all')l=l.filter(w=>w.g===PK.g);if(PK.al&&PK.al!=='all')l=l.filter(w=>w.al===PK.al);if(PK.q){const q=PK.q.toLowerCase();l=l.filter(w=>w.name.toLowerCase().includes(q))}const sc=new Map(l.map(w=>[w.id,pkFit(w)]));return l.sort((a,b)=>sc.get(b.id)-sc.get(a.id)||ovr(b)-ovr(a))}if(PK.g!=='all')l=l.filter(w=>w.g===PK.g);if(PK.al&&PK.al!=='all')l=l.filter(w=>w.al===PK.al);if(PK.sort==='feud'&&PK.feud){const fh=w=>(PK.feud(w)||{h:0}).h;return l.sort((a,b)=>fh(b)-fh(a)||ovr(b)-ovr(a))}if(PK.q){const q=PK.q.toLowerCase();l=l.filter(w=>w.name.toLowerCase().includes(q))}if(PK.sort==='champ')return l.sort((a,b)=>(isChamp(b.id)?1:0)-(isChamp(a.id)?1:0)||ovr(b)-ovr(a));if(PK.sort==='ask'&&typeof attnAskMap==='function'){const am=attnAskMap();return l.sort((a,b)=>(am.has(b.id)?1:0)-(am.has(a.id)?1:0)||ovr(b)-ovr(a))}return PK.sort==='chem'&&PK.chem?l.sort((a,b)=>PK.chem(b)-PK.chem(a)||(PK.feud?((PK.feud(b)||{h:0}).h-(PK.feud(a)||{h:0}).h):0)):PK.sort==='fat'?l.sort((a,b)=>a.fat-b.fat||ovr(b)-ovr(a)):PK.sort==='nophoto'?l.sort((a,b)=>hasPic(a)-hasPic(b)||b.pop-a.pop):l.sort(sorter(PK.sort))}
+function pkList(pool){let l=pool||PK.pool();if(PK.sort==='fit'){if(PK.g!=='all')l=l.filter(w=>sexOf(w)===PK.g);if(PK.al&&PK.al!=='all')l=l.filter(w=>w.al===PK.al);if(PK.q){const q=PK.q.toLowerCase();l=l.filter(w=>w.name.toLowerCase().includes(q))}const sc=new Map(l.map(w=>[w.id,pkFit(w)]));return l.sort((a,b)=>sc.get(b.id)-sc.get(a.id)||ovr(b)-ovr(a))}if(PK.g!=='all')l=l.filter(w=>sexOf(w)===PK.g);if(PK.al&&PK.al!=='all')l=l.filter(w=>w.al===PK.al);if(PK.sort==='feud'&&PK.feud){const fh=w=>(PK.feud(w)||{h:0}).h;return l.sort((a,b)=>fh(b)-fh(a)||ovr(b)-ovr(a))}if(PK.q){const q=PK.q.toLowerCase();l=l.filter(w=>w.name.toLowerCase().includes(q))}if(PK.sort==='champ')return l.sort((a,b)=>(isChamp(b.id)?1:0)-(isChamp(a.id)?1:0)||ovr(b)-ovr(a));if(PK.sort==='ask'&&typeof attnAskMap==='function'){const am=attnAskMap();return l.sort((a,b)=>(am.has(b.id)?1:0)-(am.has(a.id)?1:0)||ovr(b)-ovr(a))}return PK.sort==='chem'&&PK.chem?l.sort((a,b)=>PK.chem(b)-PK.chem(a)||(PK.feud?((PK.feud(b)||{h:0}).h-(PK.feud(a)||{h:0}).h):0)):PK.sort==='fat'?l.sort((a,b)=>a.fat-b.fat||ovr(b)-ovr(a)):PK.sort==='nophoto'?l.sort((a,b)=>hasPic(a)-hasPic(b)||b.pop-a.pop):l.sort(sorter(PK.sort))}
 function pkGrid(){const l=pkList();const am=S&&S.phase==='season'&&typeof attnAskMap==='function'?attnAskMap():new Map();let card=(w,x)=>wcard(w,Object.assign({why:PK.sort==='fit'?pkWhy(w,am):'',ask:am.has(w.id)?am.get(w.id).t:null,on:`pkPick('${w.id}')`,info:PK.info?PK.info(w):null,sel:w.id===PK.cur,feud:PK.feud?PK.feud(w):null,fl:PK.fl?PK.fl(w):null,gain:PK.gain?PK.gain(w):0},x||{}));
  if(!PK.bk)return l.length?`<div class="cgrid">${l.map(w=>card(w)).join('')}</div>`:'<p class="muted center">No one available.</p>';
  /* v114: anyone already on tonight's card goes in a dropdown below, tagged with where they're booked */
@@ -2648,7 +2651,7 @@ const sorter=k=>(a,b)=>k==='ovr'?ovr(b)-ovr(a):k==='sta'?a.fat-b.fat:k==='dur'?d
 const FL={q:'',g:'all',al:'all',st:'all',x:'all',fg:'all'};
 function flSet(k,v){FL[k]=FL[k]===v&&v!=='all'?'all':v;render()}
 function flIn(e){FL.q=e.value;clearTimeout(flIn.t);flIn.t=setTimeout(()=>{const p=e.selectionStart;render();const n=document.getElementById('flq');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(_){}}},180)}
-function flApply(l){const q=FL.q.trim().toLowerCase();return l.filter(w=>(!q||w.name.toLowerCase().includes(q))&&(FL.g==='all'||w.g===FL.g)&&(FL.al==='all'||w.al===FL.al)&&(FL.fg==='all'||typeof fgOf!=='function'||fgOf(w).includes(FL.fg))&&(FL.st==='all'||hasT(w,FL.st))&&(FL.x==='all'||(FL.x==='champ'?isChamp(w.id):FL.x==='inj'?!!w.inj:FL.x==='fresh'?!w.inj&&(w.fat||0)<30:true)))}
+function flApply(l){const q=FL.q.trim().toLowerCase();return l.filter(w=>(!q||w.name.toLowerCase().includes(q))&&(FL.g==='all'||sexOf(w)===FL.g)&&(FL.al==='all'||w.al===FL.al)&&(FL.fg==='all'||typeof fgOf!=='function'||fgOf(w).includes(FL.fg))&&(FL.st==='all'||hasT(w,FL.st))&&(FL.x==='all'||(FL.x==='champ'?isChamp(w.id):FL.x==='inj'?!!w.inj:FL.x==='fresh'?!w.inj&&(w.fat||0)<30:true)))}
 function flBar(o){o=o||{};const c=(k,v,n)=>`<button class="chip ${FL[k]===v?'on':''}" onclick="flSet('${k}','${v}')">${n}</button>`;
  const more=(FL.st!=='all')+(FL.x!=='all');
  return `<div class="flbar"><input id="flq" type="search" placeholder="Search by name…" value="${esc(FL.q)}" oninput="flIn(this)">
@@ -2695,7 +2698,7 @@ function render(){const app=$('#app');
  if(!S){app.innerHTML=hdr()+`<main class="${ANIM?'enter':''}">${setupView()}</main>`;ANIM=false;return}
  let body;
  if(tab==='menu')body=menuView();
- else if(S.phase==='rookies')body=rookieView();
+ else if(S.phase==='rookies')body=sbsOn()?sbsView():rookieView();
  else if(S.phase==='draft')body=draftView();
  else if(S.phase==='over'&&(tab==='home'||tab==='book'))body=overView();
  else{try{body=({home:homeView,book:bookView,roster:rosterView,titles:titlesView,office:officeView,arcs:window.arcsView||homeView}[tab]||homeView)()}
@@ -2736,10 +2739,10 @@ let SDIFF='normal';
 const DIFFS={easy:['Easy'],normal:['Normal'],hard:['Hard']};
 function diffDD(){const keepIn=()=>{const g=$('#gmName'),r=$('#rvName');const gv=g&&g.value,rv=r&&r.value;render();const g2=$('#gmName'),r2=$('#rvName');if(g2&&gv!=null)g2.value=gv;if(r2&&rv!=null)r2.value=rv};
  return dd('diff',{title:DIFFS[SDIFF][0],sub:diffWords(SDIFF),rerender:keepIn,opts:Object.entries(DIFFS).map(([k,[n]])=>({t:n,sub:diffWords(k),on:k===SDIFF,pick:()=>{SDIFF=k;keepIn()}}))})}
-function startGame(){const g=($('#gmName').value||'').trim()||'You';const r=($('#rvName').value||'').trim()||'The Rival Office';newGame(g,r,SDIFF,null,{as:SROS==='as'});if(BRSEL)S.brand={p:BRSEL};tab='home';render();loadRepoPhotos()}
+function startGame(){const g=($('#gmName').value||'').trim()||'You';const r=($('#rvName').value||'').trim()||'The Rival Office';newGame(g,r,SDIFF,null,{as:SROS==='as',sbs:SROS==='sbs'});if(BRSEL)S.brand={p:BRSEL};tab='home';render();loadRepoPhotos()}
 let CF=null;
 function openCreate(id){if(mpLocked())return;DDO=null;const w=id&&S.w[id];
- CF=w?{id,name:w.name,g:w.g,al:w.al,st:w.st,fgc:(w.fgc&&w.fgc!=='cas'?w.fgc:'')||trLean(w),tier:w.tier||'bluechip',tr:(w.tr||[]).slice(),auto:false,look:w.look?lookNow(w):null}
+ CF=w?{id,name:w.name,g:sexOf(w),al:w.al,st:w.st,fgc:(w.fgc&&w.fgc!=='cas'?w.fgc:'')||trLean(w),tier:w.tier||'bluechip',tr:(w.tr||[]).slice(),auto:false,look:w.look?lookNow(w):null}
   :{id:null,name:'',g:'M',al:'f',st:'fl',fgc:'flip',tier:Object.keys(CF_TIERS)[cfLvl('p')],tr:[],auto:true};CF.tab='who';if(!CF.look)CF.look=lookRandom(CF);renderCreate(true)}
 /* created wrestlers are rookies: their tier can be changed until the first time they're signed (the fee is still owed), and after that only play changes their stats */
 /* what each tier costs and starts with when you create one, and the fans your show needs before it opens (it stays open after). Measured: 400K
@@ -2780,7 +2783,7 @@ function renderCreate(fresh){const c=CF;const nm=document.getElementById('cfName
  <label>Ring name</label><input id="cfName" maxlength="28" placeholder="e.g. Jax Rivers" value="${esc(c.name)}" oninput="const n=document.querySelector('#modal .lkcard .tcn');if(n)n.textContent=this.value||'Ring name'">
  <button type="button" class="btn sec" onclick="cfDice()">🎲 Surprise me</button></div></div>
  ${lookTabs(c.tab,'cfTab',['who','Wrestler'])}${c.tab!=='who'?lookBody(c,c.look,c.tab,'cfLook'):`<p class="muted" style="margin-top:0">They join the <b>free-agent pool</b>, and only you can sign them.</p>
- <label>Division</label>${seg('g',[['M','Men'],['F','Women']])}
+ <label>${sbsOn()?'Wrestler':'Division'}</label>${seg('g',sbsOn()?[['M','Man'],['F','Woman']]:[['M','Men'],['F','Women']])}
  <label>Alignment</label>${seg('al',[['f','Face'],['h','Heel']])}
  <label>Style</label>${seg('fgc',[['tech','Technical'],['blood','Violent'],['flip','Flippy'],['chaos','Chaotic'],['beef','Beefy']])}
  <div class="muted tiny" style="margin-top:6px">Clicks with: <b class="good">${['tech','blood','flip','chaos','beef'].filter(y=>grpPair(c.fgc,y)>=6).map(y=>FG_S[y]).join(', ')||'—'}</b> · Clashes with: <b class="bad">${['tech','blood','flip','chaos','beef'].filter(y=>grpPair(c.fgc,y)<0).map(y=>FG_S[y]).join(', ')||'—'}</b></div>
@@ -2792,7 +2795,7 @@ function renderCreate(fresh){const c=CF;const nm=document.getElementById('cfName
 function saveCreate(){const c=CF;c.name=($('#cfName').value||'').trim();if(!c.name)return toast('Give your wrestler a ring name.');
  let w=c.id&&S.w[c.id];const isNew=!w,set=cfTrSet(w),auto=c.auto||!c.tr.length||!cfTrOk(c,c.tr[0]);c.st=CF_ST[c.fgc]||c.st;
  if(isNew||cfFresh(w)&&w.tier!==c.tier){const r=makeRookie(c.name,c.g,c.st,c.al,c.tier);const T=CF_TIERS[c.tier];r.tier=c.tier;r.fee=T.cost;r.ring=T.ring;r.mic=T.mic;r.pop=r.pop0=T.pop;if(w)r.id=w.id;w=r}
- Object.assign(w,{name:c.name,g:c.g,st:c.st,al:c.al,cw:true,fgc:c.fgc,look:{[c.al]:lookClean(c.look,c)}});delete w.lk;delete w.lkA;
+ Object.assign(w,{name:c.name,g:c.g,st:c.st,al:c.al,cw:true,fgc:c.fgc,look:{[c.al]:lookClean(c.look,c)}});delete w.lk;delete w.lkA;delete w.sx;
  if(!set){w.trS=auto?cfTrAuto(c,w):c.tr[0];w.tr=trDeal(w)}
  S.w[w.id]=w;if(isNew)news(`🆕 ${w.name} entered the free-agent pool.`);save();CF=null;closeModal();
  toast(isNew?`${w.name} added to free agents.`:'Changes saved.');render()}
@@ -2801,7 +2804,7 @@ function delCreated(id){if(mpLocked())return;const w=S.w[id];if(!w||!w.cw||w.own
 function createdFA(){return Object.values(S.w).filter(w=>w.cw&&!w.own)}
 /* only a save left in the old pre-draft step still opens here: a new game goes straight to the draft */
 function rookieView(){return `<div class="card showcard"><div class="showname">The draft</div><p class="muted">Pick your roster from the biggest names in wrestling.</p><button class="btn" ${myTurn()?'':'disabled'} onclick="rookiesDone()">Continue to the draft</button></div>`}
-function cnt(l){return `${l.filter(w=>w.g==='M').length}M / ${l.filter(w=>w.g==='F').length}W`}
+function cnt(l){return `${l.filter(w=>sexOf(w)==='M').length}M / ${l.filter(w=>sexOf(w)==='F').length}W`}
 /* v127: the draft board — every GM's picks so far, newest first */
 function draftRoster(b){return ownList(b).slice().sort((x,y)=>(y.dr||0)-(x.dr||0)||ovr(y)-ovr(x))}
 function draftTeamsHtml(){const d=S.draft,oc=onClock(),bs=brands().slice().sort((a,b)=>(a==='p'?-1:b==='p'?1:0));
@@ -3514,7 +3517,7 @@ function titlesView(){const tl=Object.values(S.titles);const own=t=>{const h=t.h
  /* v201: one compact row per title — holder, reign, last defense, prestige — yours open, the rival's folded */
  const row=t=>{const hs=t.holders.map(h=>S.w[h]).filter(Boolean);const idle=hs.length&&t.last!=null?S.week-t.last:0;const b=typeof beltImg==='function'&&beltImg(t.id);
   const who=hs.length?hs.map(w=>`<span class="tnm" onclick="event.stopPropagation();showW('${w.id}')">${alSpan(w)}</span>`).join(' &amp; '):(t.br&&t.br!=='p'?`<span class="muted">Vacant — ${ON()?esc(nameOf(t.br)):esc(S.rival)} will crown one</span>`:'<span class="warnt">Vacant</span>');
-  const meta=hs.length?`${t.since?'since W'+t.since:'reigning'} · ${t.last===S.week?'<span class="good">defended this week</span>':'defended '+(t.last?'W'+t.last:'—')}${hs.some(w=>w.inj)?' · <span class="bad">champion hurt</span>':''}`:`${t.g==='M'?"Men's":"Women's"} ${t.kind==='singles'?'singles':t.kind==='tag'?'tag team':'trios'}`;
+  const meta=hs.length?`${t.since?'since W'+t.since:'reigning'} · ${t.last===S.week?'<span class="good">defended this week</span>':'defended '+(t.last?'W'+t.last:'—')}${hs.some(w=>w.inj)?' · <span class="bad">champion hurt</span>':''}`:`${divWord(t.g)} ${t.kind==='singles'?'singles':t.kind==='tag'?'tag team':'trios'}`;
   return `<button class="tlrow" onclick="HT_T='${t.id}';openHistory('titles')"><span class="trm">${hs.length&&typeof cardsOn==='function'&&cardsOn()&&typeof tcCard==='function'?`<span class="tlc">${hs.slice(0,2).map(w=>tcCard(w,{noWear:true})).join('')}</span>`:''}${b?`<img src="${b}" alt="" class="tbi">`:''}<span class="trt"><b>${esc(t.n)}</b><span>${who}</span><small>${meta}</small></span><span class="trp">${idle>=4?`<i class="${idle>=6?'bad':'warnt'}" title="Weeks since the last defense">${idle} wks</i>`:''}<b title="${esc(presWhy(t))} Good defenses build a belt; idle belts, bad title matches and passing it around wear it down">${presTier(t)}<small>Belt</small></b></span></span>${!hs.length&&(!t.br||t.br==='p')&&S.phase==='season'?`<span class="trc">${crownBtn(t,1)}</span>`:''}<span class="trb" aria-hidden="true"><i style="width:${clamp(t.prestige,0,100)}%"></i></span></button>`};
  const mine=tl.filter(t=>own(t)==='p'||!own(t)&&t.br==='p'),rest=tl.filter(t=>!mine.includes(t));
  return pageHead('Championships','The gold',`<b>${nY}</b><small>Yours of ${tl.length}</small>`,{sub:`${ON()?'Others':'Rival'} ${nR} · ${tl.length-nY-nR} vacant${vY?` (${vY} yours to crown)`:''}`})
@@ -3522,7 +3525,7 @@ function titlesView(){const tl=Object.values(S.titles);const own=t=>{const h=t.h
  +(typeof titlePicCard==='function'?titlePicCard():'')
  +`<div class="card belt tlist mine"><div class="row sb"><div class="h small" style="margin:0">Your titles</div><span class="muted tiny">tap one for its lineage</span></div>${mine.map(row).join('')||'<div class="muted">None right now.</div>'}</div>`
  +(rest.length?`<details class="card rfold tlist"><summary><span class="row sb" style="flex:1;gap:8px"><span class="h small" style="margin:0">${ON()?'Other shows’ titles':'Rival’s titles'}</span><span class="muted tiny">${rest.length} · ${esc(rest.slice(0,3).map(t=>t.n).join(', '))}${rest.length>3?'…':''}</span></span></summary>${rest.map(row).join('')}</details>`:'')}
-function titleHow(){openModal(`<div class="h mhd">How titles work</div><p><b>Gold makes a star.</b> Winning a belt makes the new champion more popular and lifts their spirits, and taking it from a long-reigning champion makes them even bigger. Every defense adds a little more. Champions are happy without a weekly spotlight.</p><p><b>Gold draws a crowd.</b> Casual fans tune in for title matches, and a new champion being crowned brings in more. A champion on your roster also sells merch.</p><p><b>The bigger the belt, the bigger all of it.</b> A legendary belt lifts any match it's on, makes its winner a much bigger star and draws more casual fans than a tarnished one. Each belt's standing is on its row, from Tarnished to Legendary.</p><p><b>Look after your belts.</b> Great title matches build a belt up. Bad ones, a belt nobody defends for a while, or a belt passed around within a few weeks wear it down.</p><p>The titles are split evenly between the shows, and each brand crowns its own champions. Men's and women's belts stay in their division, so intergender matches are non-title. If a champion leaves your show, the title is vacated. Tap any title for its full lineage in the history book.</p><button class="btn ghost" onclick="closeModal()">Close</button>`)}
+function titleHow(){openModal(`<div class="h mhd">How titles work</div><p><b>Gold makes a star.</b> Winning a belt makes the new champion more popular and lifts their spirits, and taking it from a long-reigning champion makes them even bigger. Every defense adds a little more. Champions are happy without a weekly spotlight.</p><p><b>Gold draws a crowd.</b> Casual fans tune in for title matches, and a new champion being crowned brings in more. A champion on your roster also sells merch.</p><p><b>The bigger the belt, the bigger all of it.</b> A legendary belt lifts any match it's on, makes its winner a much bigger star and draws more casual fans than a tarnished one. Each belt's standing is on its row, from Tarnished to Legendary.</p><p><b>Look after your belts.</b> Great title matches build a belt up. Bad ones, a belt nobody defends for a while, or a belt passed around within a few weeks wear it down.</p><p>The titles are split evenly between the shows, and each brand crowns its own champions. ${sbsOn()?'Anyone can wrestle anyone for any belt, and any two wrestlers can win the tag titles.':"Men's and women's belts stay in their division, so intergender matches are non-title."} If a champion leaves your show, the title is vacated. Tap any title for its full lineage in the history book.</p><button class="btn ghost" onclick="closeModal()">Close</button>`)}
 /* the player guide is in howto.js, built when the menu opens so it reads the save's own calendar */
 /* the rival scouts too: harder rivals invest in better prospects more often */
 function aiScout(notes){if(ON())return;const q=aiq();const aiN=ownList('ai').length;if(aiN>=28||Math.random()>q.scout)return;const w=genProspect();if(q.tier==='top'&&w.tier==='prospect'){w.tier='bluechip';w.fee=TIERS.bluechip.cost}
@@ -3726,13 +3729,13 @@ function simLockCard(){const o=S.online;const sh=curShow();o.booked=o.booked||{}
 /* ---- create / join ---- */
 function mpNeedSetup(){openModal(`<div class="h mhd">Online play isn't set up yet</div><p>Online leagues need a free Firebase project. Follow <b>ONLINE-SETUP.md</b> in the game's GitHub repo, paste your settings into <b>firebase-config.js</b>, and this button will light up.</p><button class="btn" onclick="closeModal()">OK</button>`)}
 let MPN=2;
-function mpHostForm(){if(!mpAvail())return mpNeedSetup();openModal(`<div class="h mhd">Host an online league</div><p class="muted">Each GM runs a brand. Everyone books at the same time, cards stay secret until the week airs, and the biggest audience at ${PPVS[SEASON]} wins.</p>
+function mpHostForm(){if(!mpAvail())return mpNeedSetup();if(typeof SROS!=='undefined'&&SROS==='sbs')SROS='2026';/* TKSim x SBS is a solo mode */openModal(`<div class="h mhd">Host an online league</div><p class="muted">Each GM runs a brand. Everyone books at the same time, cards stay secret until the week airs, and the biggest audience at ${PPVS[SEASON]} wins.</p>
  <label>Your GM name</label><input id="mpName" maxlength="24" value="${esc(S&&!ON()?S.gm:LS.get('tksim_name')||'')}" placeholder="Your name">
  <label>Your show's name</label><input id="mpShow" maxlength="24" value="${esc(LS.get('tksim_show')||'')}" placeholder="e.g. Monday Mayhem">
  ${brPick({input:'mpShow',name:LS.get('tksim_show')})}
  <label>League size</label><div class="chips" id="mpN">${[2,3,4].map(n=>`<button class="chip ${MPN===n?'on':''}" onclick="MPN=${n};document.querySelectorAll('#mpN .chip').forEach((c,i)=>c.classList.toggle('on',i===${n-2}))">${n} GMs</button>`).join('')}</div>
  <p class="muted tiny">With 3 or 4 GMs every show competes each week, ranked 1st to last. The size is fixed once the league starts.</p>
- ${typeof ROSTERS!=='undefined'?`<label>Roster</label><div class="chips" id="mpRos">${Object.entries(ROSTERS).map(([k,[n]])=>`<button class="chip ${SROS===k?'on':''}" data-k="${k}" onclick="SROS='${k}';document.querySelectorAll('#mpRos .chip').forEach(c=>c.classList.toggle('on',c.dataset.k==='${k}'));document.getElementById('mpRosD').textContent=ROSTERS['${k}'][1]">${esc(n)}</button>`).join('')}</div><p class="muted tiny" id="mpRosD">${esc(ROSTERS[SROS][1])}</p>`:''}
+ ${typeof ROSTERS!=='undefined'?`<label>Roster</label><div class="chips" id="mpRos">${Object.entries(ROSTERS).filter(([k])=>k!=='sbs').map(([k,[n]])=>`<button class="chip ${SROS===k?'on':''}" data-k="${k}" onclick="SROS='${k}';document.querySelectorAll('#mpRos .chip').forEach(c=>c.classList.toggle('on',c.dataset.k==='${k}'));document.getElementById('mpRosD').textContent=ROSTERS['${k}'][1]">${esc(n)}</button>`).join('')}</div><p class="muted tiny" id="mpRosD">${esc(ROSTERS[SROS][1])}</p>`:''}
  <button class="btn mt" id="mpGo" onclick="mpHost()">Create league</button><button class="btn ghost" onclick="closeModal()">Cancel</button>`)}
 async function mpHost(){const name=($('#mpName').value||'').trim();if(!name){$('#mpName').focus();return toast('Add your GM name — it\'s what the other GMs see.')}LS.set('tksim_name',name);const show=cleanShow($('#mpShow').value,0);if($('#mpShow').value.trim())LS.set('tksim_show',show);const b=$('#mpGo');b.disabled=true;b.textContent='Creating…';const n=MPN;
  try{if(S&&!ON())saveLocal();const code=newCode(6),key=newCode(8);
@@ -4434,6 +4437,7 @@ function hyTidy(root){if(!skinOn()||!root)return;root.querySelectorAll('.small,.
 {hookStep('openModal','index.html',{after(ctx,o){try{hyTidy(document.getElementById('modal'))}catch(e){}return o}})}
 </script>
 <script src="looks.js"></script>
+<script src="sbsmode.js"></script>
 <script src="crises2.js"></script>
 <script src="challenges.js"></script>
 <script src="farm.js"></script>
