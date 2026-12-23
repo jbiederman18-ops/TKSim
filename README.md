@@ -545,6 +545,7 @@ A feud only becomes a **🔥🔥🔥 blood feud** (75 heat) once you give it a *
 - **🎯 Stipulations fill Spectacle (v921).** A trait that suits the stipulation (a Suplex Machine in 2 Out of 3 Falls, a Daredevil in a Ladder match) now counts under Spectacle instead of Basics, in the pips and in "Why that rating?". Star ratings are the same.
 - **📺 TV specials show in the pips (v922).** On a TV special, the booking pips and match previews count the lift the special gives every match, so Spectacle reads the same as the night will.
 - **🖥️ Your games fills a desktop screen (v924).** On a computer, the games screen runs wide: your games on the left with bigger cards and a library that fills the row, New game and backups in a column on the right.
+- **✌️ Slimmer hand signs (v968).** Peace, horns up and number one have longer, slimmer fingers, the same width as the curled ones, with a clear V on the peace sign.
 - **👍 Finer hands on every pose (v967).** The raised fist, number one, horns, peace, thumbs up, fists up, flexes, hands together, hands on hips and crossed arms get the same even fingers, lit knuckles and smooth wrists as the hands holding props.
 - **🖐️ Finer hands (v966).** The hands holding a prop are redrawn with four even fingers, a row of knuckles and a wrist that runs into the arm, with a smaller version for women. The kendo stick's bamboo is cleaner.
 - **✊ Hands the right way round (v965).** A wrestler holding something shows the back of the hand, with the knuckles in front and the fingers curling away round the prop.
