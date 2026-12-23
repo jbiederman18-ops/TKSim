@@ -129,7 +129,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),l
 
 .ddo{display:block;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid #1e1f25;color:var(--text);padding:10px 12px;cursor:pointer;font-family:'Barlow',sans-serif}
 .ddo.on{box-shadow:inset 3px 0 0 var(--gold)}
-.ddo:disabled{opacity:.42;cursor:not-allowed}
+.ddo:disabled{opacity:.65;cursor:not-allowed}
 .ddt{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.ddt b{font-size:15px}.ddp{flex:none;color:var(--gold2);font-weight:700;font-size:14px}
 .ddd{color:var(--mut);font-size:13px;line-height:1.35;margin-top:2px}.ddd i{font-style:normal;color:#c9c2b1}
 .ddm{margin:6px 0 0}

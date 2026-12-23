@@ -40,7 +40,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v948';
+const APP_VERSION='v949';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -2356,7 +2356,7 @@ function popClimb(p0,g){let p=p0;while(g>1e-6){const lim=p<80?80:p<90?90:1e9;con
 function popTaper(){const W=S.popW;if(!W)return;Object.values(S.w).forEach(w=>{const p0=W[w.id];if(p0==null||!(w.pop>p0)||w.pop<=80)return;w.pop=clamp(popClimb(p0,w.pop-p0),1,100)})}
 function popUpkeep(){const a=AW();Object.values(S.w).forEach(w=>{if(!w.own||w.inj||w.pop<UPKEEP_AT||(w.pop>=UPKEEP_TOP?w.feat90:w.feat)===a)return;w.pop=clamp(w.pop-.4*(w.pop-80)/10*(w.carry===a?.5:1),1,100)})}
 function popSnap(){S.popW={};Object.values(S.w).forEach(w=>S.popW[w.id]=Math.round(w.pop*100)/100)}
-function endWeek(notes){
+function endWeek(notes){cfWeek(notes);
  const wk=S.week;const T=new Set(S.touched);popTaper();popUpkeep();skillUpkeep();beefTick(notes);try{spWeek(notes)}catch(e){console.warn(e)}
  bothSides(()=>{S.training=[]});
  if(!ON())ownList("ai").filter(w=>!w.inj&&w.ring<AI_TRN).sort((a,b)=>room(b.ring)-room(a.ring)).slice(0,2).forEach(w=>addR(w,trainGain(w.ring)));
@@ -2728,8 +2728,17 @@ function startGame(){const g=($('#gmName').value||'').trim()||'You';const r=($('
 let CF=null;
 function openCreate(id){if(mpLocked())return;DDO=null;const w=id&&S.w[id];
  CF=w?{id,name:w.name,g:w.g,al:w.al,st:w.st,fgc:(w.fgc&&w.fgc!=='cas'?w.fgc:'')||trLean(w),tier:w.tier||'bluechip',tr:(w.tr||[]).slice(),auto:false,look:w.look?lookClean(w.look[w.al]||w.look.f||w.look.h,w):null}
-  :{id:null,name:'',g:'M',al:'f',st:'fl',fgc:'flip',tier:'bluechip',tr:[],auto:true};CF.tab='who';if(!CF.look)CF.look=lookRandom(CF);renderCreate(true)}
+  :{id:null,name:'',g:'M',al:'f',st:'fl',fgc:'flip',tier:Object.keys(CF_TIERS)[cfLvl('p')],tr:[],auto:true};CF.tab='who';if(!CF.look)CF.look=lookRandom(CF);renderCreate(true)}
 /* created wrestlers are rookies: their tier can be changed until the first time they're signed (the fee is still owed), and after that only play changes their stats */
+/* what each tier costs and starts with when you create one, and the fans your show needs before it opens (it stays open after). Measured: 400K
+   comes around weeks 7-12 of season one, 700K in season two. Higher tiers come with a following, so a creation is worth making late in a game.
+   The scouting boards keep TIERS' own fees and an unknown's popularity */
+const CF_TIERS={prospect:{cost:25,pop:10,fans:0},bluechip:{cost:75,pop:20,fans:400000},gen:{cost:150,pop:35,fans:700000}};
+const cfLvl=b=>Math.max(((S.trP||{})[b]||{}).ct||0,Object.values(CF_TIERS).filter(t=>(S.fans[b]||0)>=t.fans).length-1);
+const cfOpen=k=>Object.keys(CF_TIERS).indexOf(k)<=cfLvl('p');
+/* each week: keep what's open (S.trP[brand].ct), and say so when a tier opens */
+function cfWeek(notes){brands().forEach(b=>{if(b==='ai'&&!ON())return;S.trP=S.trP||{};const p=S.trP[b]=S.trP[b]||{f:0},was=p.ct,l=cfLvl(b);p.ct=l;if(was==null||l<=was)return;
+ const [k,t]=Object.entries(CF_TIERS)[l],n=`🌱 ${fmtFans(t.fans)} fans: ${TIERS[k].n} rookies want to work for ${b==='p'&&!ON()?'you':nameOf(b)}. Create one from the Office.`;newsP(n,b);if(b==='p'&&!ON()&&notes)notes.push(n)})}
 function cfFresh(w){return !w||!!(w.rookie&&w.fee>0)}
 function cfSet(k,v){CF[k]=v;if(k==='g')CF.look=lookRandom(CF);renderCreate()}
 /* v425: you pick the starting trait; slots 2 and 3 open with popularity like everyone else's */
@@ -2748,19 +2757,19 @@ function renderCreate(fresh){const c=CF;const nm=document.getElementById('cfName
  openModal(`<div class="lkhd">${lookCard(c,c.look,c.name)}<div class="lkside"><div class="h mhd">${c.id?'Edit wrestler':'Create a wrestler'}</div>
  <label>Ring name</label><input id="cfName" maxlength="28" placeholder="e.g. Jax Rivers" value="${esc(c.name)}" oninput="const n=document.querySelector('#modal .lkcard .tcn');if(n)n.textContent=this.value||'Ring name'">
  <button type="button" class="btn sec" onclick="cfDice()">🎲 Surprise me</button></div></div>
- ${lookTabs(c.tab,'cfTab',['who','Wrestler'])}${c.tab!=='who'?lookBody(c,c.look,c.tab,'cfLook'):`<p class="muted" style="margin-top:0">Design a rookie of your own. They join the <b>free-agent pool</b>, and only you can sign them.</p>
+ ${lookTabs(c.tab,'cfTab',['who','Wrestler'])}${c.tab!=='who'?lookBody(c,c.look,c.tab,'cfLook'):`<p class="muted" style="margin-top:0">They join the <b>free-agent pool</b>, and only you can sign them.</p>
  <label>Division</label>${seg('g',[['M','Men'],['F','Women']])}
  <label>Alignment</label>${seg('al',[['f','Face'],['h','Heel']])}
  <label>Style</label>${seg('fgc',[['tech','Technical'],['blood','Violent'],['flip','Flippy'],['chaos','Chaotic'],['beef','Beefy']])}
  <div class="muted tiny" style="margin-top:6px">Clicks with: <b class="good">${['tech','blood','flip','chaos','beef'].filter(y=>grpPair(c.fgc,y)>=6).map(y=>FG_S[y]).join(', ')||'—'}</b> · Clashes with: <b class="bad">${['tech','blood','flip','chaos','beef'].filter(y=>grpPair(c.fgc,y)<0).map(y=>FG_S[y]).join(', ')||'—'}</b></div>
- ${cfFresh(c.id&&S.w[c.id])?`<label>Experience</label>${dd('tier',{title:TIERS[c.tier].n,sub:`${TIERS[c.tier].d} · ${money(TIERS[c.tier].cost)} fee`,rerender:renderCreate,opts:Object.entries(TIERS).map(([k,t])=>({t:t.n,right:money(t.cost)+' fee',sub:`${t.d}.`,on:k===c.tier,pick:()=>cfSet('tier',k)}))})}<div class="muted tiny" style="margin-top:6px">Every created wrestler starts as a rookie and grows with matches and training. Anyone can become a top star. The fee is paid when you sign them.</div>`:''}
+ ${cfFresh(c.id&&S.w[c.id])?`<label>Experience</label>${dd('tier',{title:TIERS[c.tier].n,sub:`${c.id?Math.round(S.w[c.id].tier===c.tier?S.w[c.id].pop:CF_TIERS[c.tier].pop):CF_TIERS[c.tier].pop} popularity · ${money(c.id&&S.w[c.id].tier===c.tier?S.w[c.id].fee:CF_TIERS[c.tier].cost)} fee`,rerender:renderCreate,opts:Object.entries(CF_TIERS).map(([k,t])=>{const o=cfOpen(k)||k===c.tier;return {t:TIERS[k].n,right:o?money(t.cost)+' fee':'🔒',sub:o?`${t.pop} popularity`:`Opens at ${fmtFans(t.fans)} fans`,dis:!o,on:k===c.tier,pick:()=>cfSet('tier',k)}})})}`:''}
  <label>Starting trait <span class="muted" style="text-transform:none;letter-spacing:0">(more are earned with ambitions)</span></label>
  <button class="chip ${c.auto?'on':''}" onclick="CF.auto=!CF.auto;if(CF.auto)CF.tr=[];renderCreate()" style="margin-bottom:8px">✨ Auto (fits their group & stats)</button>
  ${cfTraits(c)}`}
  <button class="btn mt" onclick="saveCreate()">${c.id?'Save changes':'Add to free agents'}</button><button class="btn ghost" onclick="closeModal()">Cancel</button>`,!fresh)}
 function saveCreate(){const c=CF;c.name=($('#cfName').value||'').trim();if(!c.name)return toast('Give your wrestler a ring name.');
  let w=c.id&&S.w[c.id];const isNew=!w;c.st=CF_ST[c.fgc]||c.st;
- if(isNew||cfFresh(w)&&w.tier!==c.tier){const r=makeRookie(c.name,c.g,c.st,c.al,c.tier);r.tier=c.tier;r.fee=TIERS[c.tier].cost;if(w)r.id=w.id;w=r}
+ if(isNew||cfFresh(w)&&w.tier!==c.tier){const r=makeRookie(c.name,c.g,c.st,c.al,c.tier);const T=CF_TIERS[c.tier];r.tier=c.tier;r.fee=T.cost;r.pop=r.pop0=T.pop;if(w)r.id=w.id;w=r}
  Object.assign(w,{name:c.name,g:c.g,st:c.st,al:c.al,cw:true,fgc:c.fgc,look:{[c.al]:lookClean(c.look,c)}});
  if(c.auto||!c.tr.length)delete w.trS;else w.trS=c.tr[0];w.tr=trDeal(w);
  S.w[w.id]=w;if(isNew)news(`🆕 ${w.name} entered the free-agent pool.`);save();CF=null;closeModal();
