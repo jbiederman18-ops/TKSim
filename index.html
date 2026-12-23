@@ -40,7 +40,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v973';
+const APP_VERSION='v974';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -917,6 +917,16 @@ const payroll=b=>ownList(b).reduce((s,w)=>s+sal(w),0);
 const heatOf=(a,b)=>S.heat[key(a,b)]||0;
 const titlesOf=id=>Object.values(S.titles).filter(t=>t.holders.includes(id));
 const isChamp=id=>titlesOf(id).length>0;
+/* the belts a wrestler will be holding when slot i of a card comes up, if every match before it goes as booked (a belt won
+   earlier on the card comes first). Titles change by applyMatch's rules: not on a DQ or count-out, and an open challenge
+   nobody has answered yet leaves the belt where it is. */
+function beltsAt(id,i,card){const h={},won=[];(card||[]).slice(0,Math.max(0,i)).forEach(sl=>{const m=sl&&sl.k==='match'&&sl.d;const t=m&&m.title&&S.titles[m.title];
+  if(!t||m.nc||ocPending(m)||!validMatch(m)||m.sides.flat().some(x=>S.w[x].inj))return;const now=h[t.id]||t.holders;const cs=now.length?m.sides.findIndex(s=>now.every(x=>s.includes(x))):-1;
+  if(cs===m.winner||cs<0&&now.length||cs>=0&&['dq','co'].includes(finOf(m)))return;h[t.id]=m.sides[m.winner].slice();won.push(t.id)});
+ return Object.values(S.titles).filter(t=>(h[t.id]||t.holders).includes(id)).sort((a,b)=>won.includes(b.id)-won.includes(a.id))}
+/* can this wrestler hold a Championship Celebration in slot i? '' if so, else why not */
+function celebWhy(id,i,card){if(beltsAt(id,i,card).length)return '';if(isChamp(id))return 'They lose the title earlier tonight';
+ return beltsAt(id,card.length,card).length?'Move it below their title win':'Only for a champion'}
 /* a free agent's signing bonus: FA_BONUS weeks of their salary (plus any fee), for every GM and the rival alike */
 let FA_BONUS=6;
 const signCost=(w,b)=>mkt(w,b)*FA_BONUS+(w.fee||0);
@@ -1907,7 +1917,7 @@ function applyMatch(m,res,ctx,notes){
  if(!S.best||res.stars>S.best.s)S.best={s:res.stars,t:matchText(m),w:S.week,show:ctx.name||''}}
 
 /* ===================== PROMO ENGINE ===================== */
-function promoCtx(p,brand){const A=S.w[p.a],B=p.b?S.w[p.b]:null;const t=titlesOf(p.a)[0];const f=S.teams.find(x=>x.m.includes(p.a)&&x.m.length>1);
+function promoCtx(p,brand){const A=S.w[p.a],B=p.b?S.w[p.b]:null;const cd=S.card&&S.card[brand],ci=cd?cd.findIndex(sl=>sl&&sl.d===p):-1;const t=(ci<0?titlesOf(p.a):beltsAt(p.a,ci,cd))[0];const f=S.teams.find(x=>x.m.includes(p.a)&&x.m.length>1);
  /* whoever interrupts is on the other side of the face/heel line from the wrestler holding the mic */
  const xs=Object.values(S.w).filter(w=>w.own===brand&&!w.inj&&w.id!==p.a&&w.id!==p.b&&!inTeam(w.id,p.a)&&w.al!==A.al&&!inFeud(w.id,[p.a,p.b].filter(Boolean)));
  if(p.type==='openc'){const X=ocAnswerer(p,brand);return {A,B:null,X,T:t?t.n:'',F:f?f.n:'their crew',OC:1}}
@@ -2068,7 +2078,8 @@ function applyPromo(p,notes){const r=p.res;const A=S.w[p.a];if(!A||!r)return;
  if(p.type==='rally'&&lands){const B=p.b&&S.w[p.b];
   if(B&&A.pop-B.pop>=PJOB.rub){const g=Math.min(2.5,(A.pop-B.pop)/10)*clamp(r.stars/3.5,.3,1);B.pop=clamp(B.pop+g*(1-B.pop/110),1,100);if(A.own==='p')notes.push(`🌟 Standing next to ${A.name} made ${B.name} look like a star too.`)}
   else if(!B){const f=S.teams.find(t=>t.m.includes(p.a)&&t.m.length>1);if(f){f.m.forEach(id=>{const w=S.w[id];if(w&&id!==p.a&&w.own===A.own)w.mor=clamp(w.mor+3,0,100)});if(A.own==='p')notes.push(`🤝 ${f.n} looked united behind ${A.name} — the whole group's spirits are up.`)}}}
- if(p.type==='champ'&&lands){const t=titlesOf(p.a)[0];if(t){const g=prestUp(t,(r.stars-2.5)*1.6);if(g>.05&&A.own==='p')notes.push(`🏆 After ${A.name}'s celebration, the ${t.n} title means a little more.`)}}
+ if(p.type==='champ'&&!isChamp(p.a)&&A.own==='p')notes.push(`🏆 No belt to celebrate: ${A.name} isn't champion after tonight's match, so no title gains prestige.`);
+ if(p.type==='champ'&&lands){const ts=titlesOf(p.a),t=ts.find(x=>x.won===AW())||ts[0];if(t){const g=prestUp(t,(r.stars-2.5)*1.6);if(g>.05&&A.own==='p')notes.push(`🏆 After ${A.name}'s celebration, the ${t.n} title means a little more.`)}}
  if(p.b&&S.w[p.b]){const k=key(p.a,p.b);if(r.heat>0){bumpHeat(p.a,p.b,r.heat*(hasT(A,'heatm')||hasT(S.w[p.b],'heatm')?1.3:1)*1,notes,'after a heated '+PT[p.type].n.toLowerCase())}if(r.chem)S.chem[k]=clamp((S.chem[k]||0)+r.chem*.5,-5,6)}
  if(p.type==='openc'&&r.ans&&S.w[r.ans])ocAnswered(p,A,S.w[r.ans],r,notes);
  if(r.turn){alTurn(A,A.al==='f'?'h':'f');A.turnW=AW();const n=`🔄 ${A.name} has turned ${A.al==='f'?'FACE':'HEEL'}!`;notes.push(n);news(n);if(r.whip)notes.push(`😵 Fans have whiplash — ${A.name} only turned ${r.whip} week${r.whip>1?'s':''} ago.`)}}
@@ -3017,7 +3028,7 @@ function dgDrop(s,d){const A=dgP(s),B=dgP(d);
  /* check the result is still a legal card */
  const seen={},cnt={};for(const [i,sl] of c.entries()){if(!sl.d)continue;
   if(sl.k==='match'){const inM=new Set();for(const x of sl.d.sides.flat()){if(!x)continue;if(inM.has(x))return toast(`${S.w[x].name} can't be in the same match twice.`);inM.add(x);cnt[x]=(cnt[x]||0)+1;if(cnt[x]>DD_MAX)return toast(`${S.w[x].name} would be in ${cnt[x]} matches — ${DD_MAX} is the limit.`);seen[x]=i}}
-  else if(sl.k==='promo'){const p=sl.d;if(!p.a)return toast('A promo needs someone holding the mic.');if(p.b&&p.a===p.b)return toast(`${S.w[p.a].name} can't be on both sides of the promo.`);if(PT[p.type].champ&&!isChamp(p.a))return toast(`${S.w[p.a].name} isn't a champion — a Championship Celebration needs one.`);if(PT[p.type].b==='req'&&!p.b)return toast('That promo needs a second wrestler.')}}
+  else if(sl.k==='promo'){const p=sl.d;if(!p.a)return toast('A promo needs someone holding the mic.');if(p.b&&p.a===p.b)return toast(`${S.w[p.a].name} can't be on both sides of the promo.`);if(PT[p.type].champ){const no=celebWhy(p.a,i,c);if(no)return toast(`${S.w[p.a].name} can't hold a Championship Celebration there. ${no}.`)}if(PT[p.type].b==='req'&&!p.b)return toast('That promo needs a second wrestler.')}}
  const msgs=[];[ps,pd].filter(Boolean).forEach(p=>{const sl=c[p.i];if(sl.k!=='match'||!sl.d)return;const m=sl.d;delete m.ev;
   if(m.title&&!eligibleTitles(m).includes(m.title)){msgs.push(`Match ${p.i+1} is no longer for the ${S.titles[m.title].n} title.`);m.title=''}
   if(m.ri){const all=m.sides.flat();if(!all.includes(m.ri.t)||all.includes(m.ri.x)){delete m.ri;msgs.push(`Run-in removed from match ${p.i+1}.`)}}});
@@ -3114,6 +3125,8 @@ function setProd(id){if(mpLocked()||(ON()&&(S.online.booked||{}).p))return;const
 let LIVE=false;
 function goLive(){if(LIVE||mpLocked())return;if(S.crisis)return openCrisis();if(tourPendingList().length)return openTourPick(tourPendingList()[0]);const c=S.card.p;if(!c.every(sl=>sl.k==='chal'||sl.opt||slotFull(sl)))return;const sh=curShow();{const pk=prodOf('p',sh);if(pk!=='std'&&(typeof bgLeft==='function'?bgLeft('p',null,{noProd:true}):S.money.p-stipCost(c))<prodCost(pk,sh)){S.prod.p='std';save();render();return toast('You can no longer afford that production — switched to Standard.')}
   if(typeof bgLeft==='function'&&bgLeft('p',null,{})<0){const ex=(c||[]).filter(sl=>sl&&sl.k==='match'&&sl.d&&stipPrice(stipKey(sl.d),'p')>0&&!bgCommit(sl.d,'p'));if(ex.length)return toast(`Tonight's stipulations cost ${money(-bgLeft('p',null,{noRent:true}))} more than you have in the bank. Swap one out.`)}}if(conGate()||(typeof attnGate==='function'&&attnGate())||ccGate(c))return;
+ {const i=c.findIndex((sl,i)=>sl.k==='promo'&&sl.d&&PT[sl.d.type]&&PT[sl.d.type].champ&&S.w[sl.d.a]&&!S.w[sl.d.a].inj&&celebWhy(sl.d.a,i,c));
+  if(i>=0)return toast(`${S.w[c[i].d.a].name}'s Championship Celebration can't go ahead. ${celebWhy(c[i].d.a,i,c)}. Move it or change the promo type.`)}
  c.forEach(sl=>{if(!sl.d||sl.k!=='match')return;const m=sl.d;delete m.ev;delete m.nc;delete m._hrFinal;if(isSq(m))try{sqPrep(m,'p',c.filter(x=>x!==sl))}catch(e){console.warn(e)}});
  /* a story that pays off tonight asks for its ending first (arcs.js), and comes back here once it's picked */
  if(typeof arcAskPicks==='function'&&arcAskPicks(c))return;
