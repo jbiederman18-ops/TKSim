@@ -98,6 +98,39 @@ async function rawHead(r,c){const cv=document.createElement('canvas');cv.width=4
  const warp=(X,Y)=>{const d0=Y-up*6-48,y=48+d0/(d0<0?Math.max(1,c.sy):c.sy),z=clamp((y-90)/130,0,1),q=c.st+(c.sx-c.st)*z*z*(3-2*z);return [240+(X+.5-240)/q-.5,y+u]};
  const get=s=>s?keep(s+[c.st,c.sx,c.sy],async()=>Int32Array.from(await L.layer(s,x,warp),v=>v===null?-1:v)):new Int32Array(GW*GH).fill(-1);return {up,B:await get(f.back),G:await get(f.head)}}
 function light(o,li){const g=(o[0]+o[1]+o[2])/3,v=o.map(q=>clamp(g+(q-g)*1.10,0,255)*li);return li<1?mix(v,[30,14,60],.10):v}
+/* ---------- hair ----------
+   looks.js rules hair with light and dark strands on a flat colour. Here each of its colours is only a step: which colour it
+   belongs to, and whether it is a strand catching the light, a gap between strands or hair lying behind */
+const SHINY=['curly','longcurl','buns','puffpair','topknot','braids','sidebraid','crownbraid','cornrows','boxbraids','viking','dreads','twists','afro','hightop','potter'];
+function hairKey(r){const K=new Map(),add=(c,v)=>{const n=num(c);if(!K.has(n))K.set(n,v)},hx=v=>rgb(v);
+ for(const [h,id] of[[r.hair,0],[r.beard,1]]){if(!h||!h.c||h.k==='none'||h.photo)continue;const c=hx(h.c),hi=hx(h.hi||'#fff'),sh=hx(h.sh||'#000'),lo=hx(h.lo||'#000'),b=[c,id],M=(a,z,t)=>a.map((v,i)=>Math.round(v+(z[i]-v)*t));
+  if(h.streak)add(hx(h.streak),[0,id,hx(h.streak)]);
+  add(c,[0,id]);if(!(r.hat&&num(hi)===0xffffff))add(hi,[1,id]);add(sh,[0,id]);add(lo,[-2,id]);
+  for(const [q,s] of[[M(sh,lo,.35),-1],[M(sh,c,.95),1],[M(sh,c,.8),1],[M(c,hi,.35),.5],[M(c,hi,.4),.5]])for(let d=0;d<27;d++)add([q[0]+d%3-1,q[1]+(d/3|0)%3-1,q[2]+(d/9|0)-1],[s,id])}
+ return K}
+/* hair as the bodies are shaded: a rounded mass lit from the upper left, a band of shine across it, gaps a step darker */
+function combed(G,ink,r,k,C,c,up,cy,back,cov){const n0=GW*GH,K=hairKey(r),cl=new Array(n0).fill(null),T=new Float32Array(n0).fill(-9);if(!K.size)return null;
+ for(let p=0;p<n0;p++)if(G[p]>=0&&!ink[p]){const v=K.get(G[p]);if(v)cl[p]=v}
+ const nb=(p,f)=>{let n=0;for(const [a,b] of N8){const q=p+b*GW+a;if(q>=0&&q<n0&&f(q))n++}return n},src=cl.slice();
+ /* a line with hair on both sides is a gap in it, not an outline */
+ for(let p=0;p<n0;p++)if(ink[p]){let n=0,v=null;for(const [a,b] of N8){const q=p+b*GW+a;if(q>=0&&q<n0&&src[q]){n++;if(!v||src[q][0]===0)v=src[q]}}
+  if(!v)continue;const x=p%GW,A=q=>q>=0&&q<n0&&src[q],thru=A(p-1)&&A(p+1)||A(p-GW)&&A(p+GW)||A(p-GW-1)&&A(p+GW+1)||A(p-GW+1)&&A(p+GW-1);if(thru||n>4)cl[p]=[-1.6,v[1],v[2]];else if(n&&!back)cl[p]=[-3,v[1],v[2]]}
+ const curl=SHINY.includes(k.h),gold=k.hc==='blond',tail=['tail','hightail','wild'].includes(k.h);
+ for(let j=0,p=0;j<GH;j++)for(let i=0;i<GW;i++,p++){const v=cl[p];if(!v)continue;const be=v[1]===1,a=(i-C)/17/Math.max(1,c.st),b=(j-up-8)/40;let s=v[0];
+  if(back&&tail){if(s===-2)s=-1}else if(back&&s>=0&&nb(p,q=>src[q]&&src[q][0]===-2)>2)s=-1.2;
+  const bow=b+a*a*.12,band=be?.55:curl?.9:Math.abs(bow-.17)<.11||b>.75&&Math.abs(bow-.98)<.10?1:a>.8?.7:.25;
+  let t=4.25-Math.max(0,a+.1)*2-Math.max(0,-a-1.05)*1.2-(be?Math.max(0,(j-cy-2)/16)*.8:clamp((b-.55)*.7,0,.5))-(back?.5:0);
+  if(a>.6)t=Math.max(t,gold||a<1.2||back?2.6:2.3);
+  t+=s>0?s*band*1.1:s===-3?-9:s;if(band===1&&!s&&a<.45)t+=.3;
+  const u=p-GW,w=p-2*GW;if(u>=0&&(cov[u]&&!cl[u]&&!ink[u]||w>=0&&cov[w]&&!cl[w]&&!ink[w]))t-=.9;
+  T[p]=s===-3?-3:clamp(Math.round(t),1,5)}
+ /* no lone specks */
+ const t0=T.slice();for(let p=GW;p<n0-GW;p++)if(t0[p]>=0){const q=[p-1,p+1,p-GW,p+GW].map(z=>t0[z]).filter(z=>z>=0);if(q.length>2&&q.every(z=>z!==t0[p])&&nb(p,z=>t0[z]===t0[p])<1){q.sort();T[p]=q[q.length>>1]}}
+ const tint=q=>q[0]>225&&q[1]>180&&q[2]<110?mix(q,[232,186,96],.3):q,o=new Array(n0).fill(null),TN=new Map(),
+  /* pale hair shades to the same soft lavender as white cloth, blond to a quiet gold */
+  tones=v=>{let q=TN.get(v);if(!q){const mx=Math.max(...un(v)),mn=Math.min(...un(v));q=ramp(v).map((x,i)=>{if(mx>150&&mx-mn<40&&i<5){const g=(x[0]+x[1]+x[2])/3;return mix(x,[g*1.0,g*.975,g*1.09],.8)}return gold&&mx-mn>90&&mn<150&&i<4&&i>0?mix(x,[[],[112,66,30],[168,112,42],[220,162,58]][i],.6):x});TN.set(v,q)}return q};
+ for(let p=0;p<n0;p++)if(cl[p]){const h=cl[p][1]?r.beard:r.hair,R=tones(num(tint(cl[p][2]||rgb(h.c)).map(Math.round)));o[p]=T[p]===-3?mix(R[0],R[1],.45):T[p]===5?mix(R[5],rgb(h.hi),gold||k.hc==='white'?.1:.34):R[T[p]]}
+ return o}
 /* ---------- the face ---------- */
 function face(raw,r,k,c,F,skin0,back){const {up}=raw,n0=GW*GH,G=(back?raw.B:raw.G).slice(),C=39.5,at=(i,j)=>j*GW+i,R=ramp(num(rgb(skin0))),sy=c.sy,Y=y=>up+(48+(y-48)*sy)/6,sk=new Set([...L.SKINS[r.skin].slice(0,3).map(h=>num(rgb(h))),MARKN]),S0=num(rgb(L.SKINS[r.skin][0])),x=k.x,f=r.beard?r.beard.k:'none',mask=!!r.mask;
  const [jw,ch,by,ck]=c.j,cy=Y(by),cw=y=>{const z=clamp((y-90)/130,0,1);return c.st+(c.sx-c.st)*z*z*(3-2*z)};
@@ -128,7 +161,8 @@ function face(raw,r,k,c,F,skin0,back){const {up}=raw,n0=GW*GH,G=(back?raw.B:raw.
    if(j<ey&&(cov[p-2*GW]||cov[p-3*GW]))return HF;if(j>cy-3.4)return HF;
    if(q===5)return R[5];
    const br=((u+.28)/.36)**2+((j-(ey+Y(48))/2+.5)/Math.max(1.5,(ey-Y(48))*.24))**2,ck_=((u+.52)/.24)**2+((j-ny+1.5)/2.6)**2;return br<1&&!bald||ck_<1?HL:R[4]};
- for(let j=0,p=0;j<GH;j++)for(let i=0;i<GW;i++,p++){if(G[p]<0)continue;if(skin[p]&&!back){col[p]=tone(p,i,j);continue}
+ const locks=mask?null:combed(G,ink,r,k,C,c,up,cy,back,back?new Uint8Array(n0):cov);
+ for(let j=0,p=0;j<GH;j++)for(let i=0;i<GW;i++,p++){if(G[p]<0)continue;if(skin[p]&&!back){col[p]=tone(p,i,j);continue}if(locks&&locks[p]){col[p]=locks[p];continue}
   /* hair and hats: rounded steps rather than stripes */
   const a=(i-C)/17/Math.max(1,c.st),b=(j-up-22)/24,l=1.12-Math.max(0,a+.12)**1.25*.40-clamp(b,0,1)*.05-(back?.06:0),li=l>1.09?1.09:l>1?1:l>.91?.9:l>.82?.79:l>.73?.69:.6;
   if(ink[p]){let s=[0,0,0],m=0;for(const [q,t] of N8){const y=j+t,z=i+q;if(y<0||z<0||y>=GH||z>=GW)continue;const w=at(z,y);if(oth[w]){const o=un(G[w]);s=s.map((v,e)=>v+o[e]);m++}}col[p]=m?mix(s.map(v=>v/m*.22),[10,4,18],.45):[10,4,18]}
@@ -137,7 +171,7 @@ function face(raw,r,k,c,F,skin0,back){const {up}=raw,n0=GW*GH,G=(back?raw.B:raw.
  if(!back)features();
  /* a rim of coloured light on the far edge, and a dark line round it all */
  const on=(i,j)=>i>=0&&j>=0&&i<GW&&j<GH&&G[at(i,j)]>=0,key=rgb(r.key),o=new Array(n0).fill(null);
- for(let j=0,p=0;j<GH;j++)for(let i=0;i<GW;i++,p++){if(!col[p])continue;const e=!on(i-1,j)||!on(i+1,j)||!on(i,j-1)||!on(i,j+1);let v=col[p];if(e)v=skin[p]&&!back?line:mix(v.map(q=>q*.25),[10,4,18],.4);else if(!back&&i>C&&!on(i+2,j)&&!(skin[p]&&raw.B[at(i+2,j)]>=0))v=mix(v.map(q=>Math.min(255,q*1.1)),key,skin[p]?.42:.6);o[p]=v}
+ for(let j=0,p=0;j<GH;j++)for(let i=0;i<GW;i++,p++){if(!col[p])continue;const e=!on(i-1,j)||!on(i+1,j)||!on(i,j-1)||!on(i,j+1);let v=col[p];if(e)v=skin[p]&&!back?line:mix(v.map(q=>q*.25),[10,4,18],.4);else if(!back&&i>C&&!on(i+2,j)&&!(skin[p]&&raw.B[at(i+2,j)]>=0))v=mix(v.map(q=>Math.min(255,q*1.1)),key,skin[p]?.42:locks&&locks[p]?.3:.6);o[p]=v}
  const jaw=new Uint8Array(n0);if(!back)for(let j=Math.round(cy)-5,p=j*GW;j<GH;j++)for(let i=0;i<GW;i++,p++)if(col[p]&&skin[p]&&o[p]&&(!on(i-1,j)||!on(i+1,j)||!on(i,j+1)))jaw[p]=1;
  return {o,jaw,cy,up,cw:Math.max(...hw.slice(Math.max(0,Math.round(cy)-9),Math.round(cy)-3))};
  function features(){const D1=pale?mix(R[1],[104,52,56],.55):R[1],LT=R[4],D2=pale?mix(R[2],mix(LT,[120,70,80],.42),.6):R[2],MD=pale?mix(R[3],LT,.35):R[3],SH=mix(R[5],LT,.45),paint=k.fp&&!['none','under','hearts','milk','sauce','dog','mouse'].includes(k.fp);
