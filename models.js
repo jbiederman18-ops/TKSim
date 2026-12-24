@@ -47,6 +47,11 @@ const maps=()=>MAPS=MAPS||new Promise((ok,no)=>{const im=new Image();im.onload=(
 function bodyMap(m,build,loose,pose){const y0=(BUILDS.indexOf(build)*2+(loose?1:0))*H,x0=POSES.indexOf(pose)*W,n=W*H,o={pa:new Uint8Array(n),lf:new Uint8Array(n),lv:new Uint8Array(n),ln:new Uint8Array(n),a:new Float32Array(n),b:new Float32Array(n)};
  for(let j=0,p=0;j<H;j++)for(let i=0;i<W;i++,p++){const q=((y0+j)*m.w+x0+i)*4,r=m.d[q];if(!r)continue;const t=r&7;o.pa[p]=t;o.lf[p]=r>>3&1;o.lv[p]=r>>4&7;o.ln[p]=r>>7;const g=m.d[q+1]/127.5-1,b=m.d[q+2];if(t<3){o.a[p]=g*4.2;o.b[p]=b/20-1}else{o.a[p]=g*Math.PI;o.b[p]=b/140-.4}}
  return o}
+/* the sheet an outfit is laid out on for a 3D body (modelDraw's kit) */
+function sheetMap(F){const n=W*H,o={pa:new Uint8Array(n),lf:new Uint8Array(n),lv:new Uint8Array(n).fill(4),ln:new Uint8Array(n),a:new Float32Array(n),b:new Float32Array(n)},A=F?1.62:1.85;
+ for(let j=0;j<82;j++)for(let i=7;i<89;i++){const p=j*W+i,u=(i+.5-CX)/32;o.b[p]=j/9-1;o.a[p]=u*A;o.pa[p]=o.b[p]<0&&Math.abs(u)<.5?2:1;o.lf[p]=u>0?1:0}
+ for(let t=0;t<4;t++)for(let j=0;j<22;j++)for(let i=0;i<22;i++){const p=(84+j)*W+t*24+i;o.pa[p]=t<2?3:4;o.lf[p]=t&1;o.a[p]=((i+.5)/11-1)*Math.PI;o.b[p]=j/21}
+ return o}
 /* the model's hands only meet in the middle when the arms are folded or the hands pressed together: carry the forearms on from there */
 const FOLD=['.hhhhs......','hhhhhhhsss..','hhssssshhhs.','hssskkkkkkk.','hssssshhhhss','sssskkkkkkkk','sssssshhhhss','dsssskkkkkk.','ddssssshhss.','.ddddddddd..'];
 function armsIn(B,pose){const X0=[W,W],X1=[0,0],Y0=[H,H],Y1=[0,0];for(let p=0;p<W*H;p++)if(B.pa[p]===5){const s=B.lf[p],x=p%W,y=p/W|0;X0[s]=Math.min(X0[s],x);X1[s]=Math.max(X1[s],x);Y0[s]=Math.min(Y0[s],y);Y1[s]=Math.max(Y1[s],y)}
@@ -266,12 +271,16 @@ function face(raw,r,k,c,F,skin0,back){const {up}=raw,n0=GW*GH,G=(back?raw.B:raw.
   else if(k.v&&!['none','patch'].includes(k.v))old({p:['eyewear']})}}
 const num2=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
 /* ---------- the figure ---------- */
-window.modelDraw=async function(w,look){const F=!L.M(w),m=await maps(),k=L.clean(Object.assign({},look),w),r=L.recipe(w,look),c=headOf(k,F),g=k.g,o=k.o==='lean'?'crossed':k.o,P=POSE[o]||['fan'],loose=LOOSE.includes(g);r.jaw=c.j.slice();
+L.ramp=ramp;
+/* kit: nothing is drawn; the pieces a 3D body wears come back instead (bout.js): the head from the front and the back, and the outfit laid
+   out flat, a 96x128 sheet. Its top 82 rows are the trunk (across: -41 to 40 of 32nds of the chest; down: 9 to a unit from one above the
+   neck), then the right and left upper arm and the right and left forearm, 22 x 22 each */
+window.modelDraw=async function(w,look,kit){const F=!L.M(w),m=await maps(),k=L.clean(Object.assign({},look),w),r=L.recipe(w,look),c=headOf(k,F),g=k.g,o=k.o==='lean'?'crossed':k.o,P=POSE[o]||['fan'],loose=LOOSE.includes(g);r.jaw=c.j.slice();
  /* everything looks.js draws: the head (standing straight), what's in the hand, and the outfit as flat colours */
  const hr=Object.assign({},r,{pose:'down'}),raw=await rawHead(hr,c),hold=[];L.figure(Object.assign({},r,{hold}));
  const mk={marks:[]};let fl,ft;if(k.g==='robe'&&r.under)r.under=num2(mix(rgb(r.gear.c1),[10,4,18],.35));L.flat({marks:[]});try{fl=L.figure(Object.assign({},r,{pose:'down'}));L.flat(mk);ft=L.figure(Object.assign({},r,{pose:'down',armless:1}))}finally{L.flat(null)}
  const worn=CUT.includes(g)&&(r.gear.neck||r.gear.chain);let fn;if(worn){L.flat({marks:[]});try{fn=L.figure(Object.assign({},r,{pose:'down',armless:1,gear:Object.assign({},r.gear,{neck:null,chain:null})}))}finally{L.flat(null)}}
- const skin=L.SKINS[r.skin][0],S0=num(rgb(skin)),slv=fl.slv||r.tattoo,TA=slv?await raster(fl.body,480,720):null,T=await raster(ft.body,480,720),TW=fn?await raster(fn.body,480,720):null,B=bodyMap(m,r.build,loose,P[0]),n=W*H,WW=W+10,out=new Array(WW*H).fill(null),own=new Uint8Array(WW*H);/* own: 1 body, 2 raised arm, 3 on top */
+ const skin=L.SKINS[r.skin][0],S0=num(rgb(skin)),slv=fl.slv||r.tattoo,TA=slv?await raster(fl.body,480,720):null,T=await raster(ft.body,480,720),TW=fn?await raster(fn.body,480,720):null,B=kit?sheetMap(F):bodyMap(m,r.build,loose,P[0]),n=W*H,WW=W+10,out=new Array(WW*H).fill(null),own=new Uint8Array(WW*H);/* own: 1 body, 2 raised arm, 3 on top */
  const hd=face(raw,r,k,c,F,skin,false),bk=face(raw,r,k,c,F,skin,true),oy0=CHIN-Math.round(hd.cy)+(k.o==='chin'?4:0);/* chin down: the head sinks between the shoulders, and the face looks out from under the brow (face()) */let topRow=GH;hd.o.forEach((v,p)=>{if(v)topRow=Math.min(topRow,p/GW|0)});
  /* tall hair and hats push the figure down to fit; short and tall ones stand lower and higher */
  let dy=Math.max(0,Math.min(5,topRow+oy0-6),1-(topRow+oy0));if(k.ht==='short')dy=Math.max(dy,16);if(k.ht==='tall')dy=Math.max(-6,1-(topRow+oy0));const oy=oy0+dy,key=rgb(r.key);
@@ -284,6 +293,7 @@ window.modelDraw=async function(w,look){const F=!L.M(w),m=await maps(),k=L.clean
  {const y1=CHIN+(k.o==='chin'?4:0);for(let j=y1-4;j<y1+4;j++)for(let i=0;i<W;i++){const p=j*W+i;if((B.pa[p]===2||B.pa[p]===1&&B.b[p]<1)&&Math.abs(i-CX+.5)<hd.cw+3-Math.max(0,j-y1)*1.2)B.lv[p]=Math.min(B.lv[p],3)}}
  /* how wide this chest is */
  let ch=1,cx1=1;for(let p=0;p<n;p++)if(B.pa[p]===1&&p%W<CX&&B.b[p]>3.4&&B.b[p]<5.6&&Math.abs(B.a[p])<4){const z=CX-p%W-.5;if(z>cx1){cx1=z;ch=Math.abs(B.a[p])}}
+ if(kit)ch=F?1.62:1.85;
  /* dress the body */
  const D={lean:[178,122,64,92,47],athletic:[200,138,76,98,57],big:[226,168,92,158,66],woman:[140,92,46,68,33],strongwoman:[158,102,54,76,37],bigwoman:[176,128,64,118,42]}[r.build],kx=D[1]/(F?1.62:1.85),stiff=STIFF.includes(g),full=FULL.includes(g),trs=TROUSERS.includes(g),cut=SUIT.includes(g)||g==='burlap',crisp=!r.gear.pt&&(SUIT.includes(g)||['jacket','robe','biker','studs','vest','toga','waist'].includes(g)),low=trs?num(rgb(r.gear.c2)):num(rgb(r.gear.c1)),tc=trs?(num(rgb(L.COL.black))===low||r.gear.c1===r.gear.c2||['white','gold','lime','pink','orange','red'].includes(k.c2)?num(rgb('#2c2c3a')):low):low,sy=d=>d<2.1?300+(d-.3)*86:455+(d-2.1)*37.3,wear=new Uint8Array(n),trim=new Uint8Array(n),co=new Int32Array(n).fill(-1),ln=new Uint8Array(n),lum=v=>{const q=un(v);return (q[0]+q[1]+q[2])/3},dkt=lum(num(rgb(r.gear.c1)))<62?num(mix(rgb(r.gear.c1),[14,10,24],.55)):num(rgb('#2c2c3a'));
  for(let p=0;p<n;p++){const t=B.pa[p];if(!t)continue;const a=B.a[p],b=B.b[p];let q;
@@ -303,6 +313,7 @@ window.modelDraw=async function(w,look){const F=!L.M(w),m=await maps(),k=L.clean
  if(fl.slv&&!CUT.includes(g)&&!['cutoff','net','strait'].includes(g)){const seen=new Uint8Array(n);for(let p0=0;p0<n;p0++){if(seen[p0]||co[p0]!==S0||!B.pa[p0]||B.pa[p0]>4)continue;const c=[p0],near=new Map;let ok=1;seen[p0]=1;for(let i=0;i<c.length;i++){const p=c[i],t=B.pa[p];if(t<3&&(B.b[p]>1.3||Math.abs(p%W+.5-CX)<17))ok=0;for(const z of[p-1,p+1,p-W,p+W]){if(z<0||z>=n||!B.pa[z])continue;if(B.pa[z]===5){ok=0;continue}if(co[z]===S0){if(!seen[z]){seen[z]=1;c.push(z)}}else if(co[z]>=0)near.set(co[z],(near.get(co[z])||0)+1)}}
   if(ok&&c.length<=40&&near.size){const q=[...near].sort((a,b)=>b[1]-a[1])[0][0];for(const p of c){co[p]=q;ln[p]=0}}}}
  tidy();const cl=p=>co[p]>=0&&co[p]!==S0;
+ if(kit)return kitOf();
  if(CUT.includes(g)&&F)for(let p=0;p<(CHIN+1)*W;p++)if(B.pa[p]&&B.pa[p]<3&&!wear[p]){co[p]=S0;ln[p]=0}/* straps stop at the shoulder, not up the neck */
  if(CUT.includes(g)){/* the trim along the edge, buckles, folds */const C2=num(rgb(r.gear.c2)),src=co.slice(),C1_=num(rgb(r.gear.c1)),bare=q=>!wear[q]&&B.pa[q]>0&&B.pa[q]<3&&src[q]===S0;
   if(r.gear.neck==='scarf')for(let p=0;p<n;p++)if(wear[p]&&N4.some(([a,b])=>{const q=p+b*W+a;return B.pa[q]===1&&!wear[q]}))ln[p]=1;
@@ -311,6 +322,13 @@ window.modelDraw=async function(w,look){const F=!L.M(w),m=await maps(),k=L.clean
    if(g==='toga')ln[p]=0;if(g==='overalls'&&b>1.9&&b<6&&src[p]===C1_){B.ln[p]=0;B.lv[p]=m>.34?3:4}}
   if(g==='overalls'){const y=CHIN+22,w=F?5:7,G=num(rgb('#e0b030'));for(let j=0;j<9&&!r.gear.pt;j++)for(let i=-w;i<w;i++)if(j===0||j===8||i===-w||i===w-1){const p=(y+j)*W+CX+i;if(!((j===8)&&(i===-w||i===w-1))&&B.pa[p]===1)ln[p]=1}
    for(const s of[-1,1]){const x=Math.round(CX+s*.38*cx1-.5);for(let j=0;j<3;j++)for(let i=-1;i<2;i++){const p=(CHIN+17+j)*W+x+i;if(B.pa[p]!==1)continue;co[p]=G;trim[p]=1;B.lv[p]=j?3:5}}}}
+ /* the outfit's sheet with its trim and emblem, the colours below the belt, and the head in the expressions a match needs */
+ function kitOf(){const C2=num(rgb(r.gear.c2)),src=co.slice();if(CUT.includes(g)&&g!=='overalls')for(let p=W;p<82*W;p++)if(B.pa[p]&&src[p]!==S0&&!wear[p]&&B.b[p]<4&&N4.some(([a,b])=>{const q=p+b*W+a;return B.pa[q]>0&&B.pa[q]<3&&!wear[q]&&src[q]===S0}))co[p]=C2;
+  for(const [e,x,y,s,cc] of mk.marks){const q=(s<=.55?L.PXS:L.PXM)[e]||L.PXM[e]||PLUS[e];if(!q)continue;const d=y<455?.3+(y-300)/86:2.1+(y-455)/37.3,X=CX+(x-240)/D[1]*32-q[0].length*1.05,Y=(1+(F&&g==='top'?Math.max(d,3.9):d))*9-q.length*.55;for(let j=0;j<q.length*1.1;j++)for(let i=0;i<q[0].length*2.1;i++){const p=Math.round(Y+j)*W+Math.round(X+i);if((q[j/1.1|0]||'')[i/2.1|0]==='#'&&B.pa[p]===1&&cl(p))co[p]=num(rgb(cc))}}
+  const mood=(x,es)=>{const z=Object.assign({},k,{x},es?{es}:{}),h=headOf(z,F);return face(raw,Object.assign({},r,{jaw:h.j.slice()}),z,h,F,skin,false).o},own=num(rgb(r.gear.c1)),bootC=lum(C2)<150&&C2!==S0?C2:num(rgb('#2c2c3a')),leg=g==='burlap'?own:trs||cut?(cut?dkt:tc):full?own:-1;
+  return {F,build:Math.max(0,BUILDS.indexOf(r.build)),sheet:co,skin:S0,cy:hd.cy,cx:GW/2,w:GW,h:GH,head:{own:hd.o,shout:mood('shout'),hurt:mood('shock','squint')},back:bk.o,behind:behind(),leg,boot:bootC,trim:C2,c1:own,skirt:LONG.includes(g)&&g!=='furcoat'||g==='waist'&&0?own:-1,open:cut||HANG.includes(g),key}}
+ /* the back of the head: the same outline, all hair (or all skin) where the face would be */
+ function behind(){const q=k.h==='bald'&&!r.hat&&!r.mask?ramp(S0):null,hc=q||ramp(num(rgb((L.HAIR[k.hc]||L.HAIR.black)[0]))),o=hd.o.slice(),cw=Math.max(...[...Array(GH).keys()].map(j=>{let n0=0;for(let i=0;i<GW;i++)if(hd.jaw[j*GW+i])n0++;return n0}));for(let j=0;j<GH;j++){let a=-1,z=-1;for(let i=0;i<GW;i++)if(o[j*GW+i]){if(a<0)a=i;z=i}if(a<0||r.hat&&j<hd.cy-22||r.mask)continue;for(let i=a+1;i<z;i++){const u=(i-GW/2)/14;if(Math.abs(u)>1.15)continue;o[j*GW+i]=j>hd.cy-9?ramp(S0)[j>hd.cy-3?2:3]:(i*3+(j>>2))%7===0&&!q?hc[2]:hc[u>.45?2:u>-.1?3:4]}}return o}
  const folds=()=>{for(let p=0;p<n;p++)if(B.pa[p]===1&&cl(p)&&!trim[p]){const m=B.a[p]/ch,b=B.b[p],e=.25+Math.max(0,m+.34)*2.05+Math.max(0,m)*.35;if(m>-.75+Math.max(0,b-4)*.1)for(const [d,w] of[[.9,.2],[2,.26],[3.4,.26]])if(b>e+d&&b<e+d+w)B.lv[p]=Math.max(2,B.lv[p]-1)}};
  /* a long hem hangs straight across the legs */
  if(LONG.includes(g))for(let j=CHIN+40;j<H;j++){let a=-1;for(let i=1;i<W;i++){const p=j*W+i;if(B.pa[p]===1){if(a>=0&&i-a>1&&i-a<30)for(let x=a+1;x<i;x++){const q=j*W+x;B.pa[q]=1;co[q]=co[j*W+a];B.a[q]=(x-CX)/8.2;B.b[q]=B.b[p];B.lv[q]=3;B.ln[q]=0}a=i}else if(B.pa[p])a=-1}}

@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""Builds bodies3d.bin: the six 3D bodies bout.js poses and draws (the main event's finish in a Battle for Meatopia reveal).
+
+    pip install numpy scipy fast-simplification && pip download anny --no-deps -d /tmp/anny && unzip /tmp/anny/anny-*.whl -d /tmp/anny/x
+    python3 tools/bout-mesh.py /tmp/anny/x/anny/data/mpfb2
+
+The body is MakeHuman's base mesh with its shape targets and skeleton (all CC0, as packed in the "anny" package). Each build is shaped
+(BUILD), given the game's proportions (big hands, broad shoulders, legs a little short), its fists closed and feet smoothed into boots,
+then cut down to a few thousand triangles. Every build shares the same triangles, weights and outfit coordinates; only where the points
+sit differs, so the file holds one mesh and six sets of points. The head is left off: bout.js puts the card's own pixel head there."""
+import gzip, json, struct, sys
+from functools import lru_cache
+from pathlib import Path
+import numpy as np
+import fast_simplification as fs
+ROOT = Path(__file__).resolve().parent.parent
+D = Path(sys.argv[1]); TRIS = 3400
+
+def load():
+    V, F, G, g = [], [], [], ''
+    for l in open(D/'3dobjs/base.obj'):
+        p = l.split()
+        if not p: continue
+        if p[0] == 'v': V.append([float(a) for a in p[1:4]])
+        elif p[0] == 'g': g = p[1]
+        elif p[0] == 'f':
+            q = [int(a.split('/')[0])-1 for a in p[1:]]
+            F.append(q[:3]); G.append(g)
+            if len(q) == 4: F.append([q[0], q[2], q[3]]); G.append(g)
+    return np.array(V), np.array(F), np.array(G)
+V0, F0, G0 = load()
+@lru_cache(None)
+def tgt(n):
+    d = np.zeros_like(V0)
+    for l in gzip.open(D/f'targets/{n}.target.gz', 'rt'):
+        p = l.split()
+        if len(p) == 4 and p[0] != '#': d[int(p[0])] = [float(a) for a in p[1:]]
+    return d
+rig = json.load(open(D/'rigs/standard/rig.mixamo.json'))['bones']; wt = json.load(open(D/'rigs/standard/weights.mixamo.json'))['weights']
+sh = lambda n: n.replace('mixamorig:', '')
+order = []
+def add(b):
+    if b in order: return
+    if rig[b]['parent']: add(rig[b]['parent'])
+    order.append(b)
+for b in rig: add(b)
+B = [sh(b) for b in order]; BI = {b: i for i, b in enumerate(B)}; PAR = [BI.get(sh(rig[b]['parent']), -1) for b in order]
+W = np.zeros((len(V0), len(B)))
+for b in order:
+    for i, w in wt.get(b, []): W[i, BI[sh(b)]] = w
+W /= np.maximum(W.sum(1, keepdims=True), 1e-9)
+N = lambda v: np.asarray(v, float)/np.linalg.norm(v)
+lerp3 = lambda k, v: {'min'+k: max(0, 1-2*v), 'average'+k: 1-abs(2*v-1), 'max'+k: max(0, 2*v-1)}
+def rot(ax, deg):
+    ax = N(ax); a = np.radians(deg); K = np.array([[0, -ax[2], ax[1]], [ax[2], 0, -ax[0]], [-ax[1], ax[0], 0]])
+    return np.eye(3)+np.sin(a)*K+(1-np.cos(a))*K@K
+AREA = dict(arm=('Arm',), fore=('ForeArm',), thigh=('UpLeg',), shin=('Leg',), neck=('Neck',), shoulder=('Shoulder',), chest=('Spine2', 'Spine1'), waist=('Spine',), hips=('Hips',))
+def shape(fem, muscle, weight, cup=.5, bulk={}):
+    V = V0.copy(); g = 'female' if fem else 'male'; V += tgt(f'macrodetails/caucasian-{g}-young')
+    for m, mw in lerp3('muscle', muscle).items():
+        for w, ww in lerp3('weight', weight).items():
+            k = mw*ww
+            if k <= 0: continue
+            V += k*tgt(f'macrodetails/universal-{g}-young-{m}-{w}'); V += k*tgt(f'macrodetails/proportions/{g}-young-{m}-{w}-idealproportions')
+            if fem:
+                for c, cw in lerp3('cup', cup).items():
+                    if cw > 0 and c != 'averagecup' and (D/f'targets/breast/female-young-{m}-{w}-{c}-averagefirmness.target.gz').exists(): V += k*cw*tgt(f'breast/female-young-{m}-{w}-{c}-averagefirmness')
+    def at(e):
+        if e['strategy'] == 'CUBE': return V[np.unique(F0[G0 == e['cube_name']])].mean(0)
+        if e['strategy'] == 'VERTEX': return V[e['vertex_index']]
+        return V[e['vertex_indices']].mean(0)
+    J = np.array([at(rig[b]['head']) for b in order]); T = np.array([at(rig[b]['tail']) for b in order])
+    for k, g_ in bulk.items():
+        for b in AREA[k]:
+            for sd in (('Left', 'Right') if b not in B else ('',)):
+                i = BI[sd+b]; a = J[i]; d = N(T[i]-a); r = V-a; r = r-(r@d)[:, None]*d; V += r*(g_-1)*W[:, i:i+1]
+    return V, J, T
+def rest(V, J, T, sc):
+    """the proportions and the closed fists, worked into the resting body"""
+    n = len(B); R = [np.eye(3)]*n; X = np.zeros((n, 3)); S = np.ones((n, 3)); set_ = {}
+    for s, sx in (('Left', 1), ('Right', -1)):
+        h = BI[s+'Hand']; hd = N(J[BI[s+'HandMiddle1']]-J[h]); ac = J[BI[s+'HandPinky1']]-J[BI[s+'HandIndex1']]; pn = N(np.cross(hd, ac))*sx
+        cv = sum(N(T[BI[s+'Hand'+q+'3']]-J[BI[s+'Hand'+q+'3']])-N(J[BI[s+'Hand'+q+'2']]-J[BI[s+'Hand'+q+'1']]) for q in ('Index', 'Middle', 'Ring', 'Pinky'))
+        if pn@cv < 0: pn = -pn
+        acr = N(ac-hd*(ac@hd))
+        for fi, fg in enumerate(('Index', 'Middle', 'Ring', 'Pinky')):
+            fd = N(J[BI[s+'Hand'+fg+'2']]-J[BI[s+'Hand'+fg+'1']]); ax = N(np.cross(fd, N(pn+acr*(1.5-fi)*.1))); acc = 0
+            for k, am in ((1, 70), (2, 92), (3, 56)): acc += am; set_[f'{s}Hand{fg}{k}'] = rot(ax, acc)
+        td = [J[BI[s+'HandThumb2']]-J[BI[s+'HandThumb1']], J[BI[s+'HandThumb3']]-J[BI[s+'HandThumb2']], T[BI[s+'HandThumb3']]-J[BI[s+'HandThumb3']]]
+        for k, (d0, g) in enumerate(zip(td, (.80*hd+.12*acr+.55*pn, .62*hd+.62*acr+.55*pn, .10*hd+1*acr-.12*pn))):
+            ax = np.cross(N(d0), N(g)); l = np.linalg.norm(ax); set_[f'{s}HandThumb{k+1}'] = rot(ax, np.degrees(np.arctan2(l, N(d0)@N(g)))) if l > 1e-6 else np.eye(3)
+    for i, b in enumerate(B):
+        p = PAR[i]
+        if p < 0: X[i] = J[i]
+        else:
+            fing = 'Hand' in b and not b.endswith('Hand'); R[i] = set_.get(b, R[p] if fing else np.eye(3)); S[i] = S[p] if fing else 1; X[i] = X[p]+R[p]@((J[i]-J[p])*S[p])
+        if b in sc: S[i] = np.ones(3)*sc[b]
+    out = np.zeros_like(V)
+    for i in range(n): out += W[:, i:i+1]*(((V-J[i])*S[i])@R[i].T+X[i])
+    return out, X
+def PR(leg, hand, foot, chest, neck, th):
+    d = {'Neck': (neck, .92, neck), 'Spine2': chest, 'Spine1': (1+(chest[0]-1)*.6, 1, 1+(chest[2]-1)*.6)}
+    for q in ('Left', 'Right'): d.update({q+'UpLeg': (th, leg, th), q+'Leg': (1+(th-1)*.5, leg, 1+(th-1)*.5), q+'Foot': foot, q+'Hand': hand, q+'Shoulder': (chest[0], 1, 1)})
+    return d
+# the builds of looks.js, in models.js's order
+BUILD = [
+ ('lean',        dict(fem=0, muscle=.80, weight=.42, bulk=dict(arm=1.25, fore=1.25, shoulder=1.1, thigh=1.10, shin=1.12, neck=1.10, waist=1.16)), PR(.88, 1.34, 1.02, (1.14, 1.02, 1.08), 1.08, 1.06)),
+ ('athletic',    dict(fem=0, muscle=1, weight=.55, bulk=dict(arm=1.58, fore=1.5, shoulder=1.3, chest=1.1, neck=1.25, thigh=1.16, shin=1.2, waist=1.32)), PR(.87, 1.40, 1.05, (1.28, 1.03, 1.18), 1.2, 1.08)),
+ ('big',         dict(fem=0, muscle=1, weight=.88, bulk=dict(arm=1.55, fore=1.52, shoulder=1.35, chest=1.18, neck=1.3, thigh=1.16, shin=1.22, waist=1.26)), PR(.84, 1.50, 1.08, (1.32, 1.04, 1.22), 1.35, 1.14)),
+ ('woman',       dict(fem=1, muscle=.75, weight=.42, bulk=dict(arm=1.35, fore=1.3, thigh=1.14, shin=1.15, shoulder=1.12, neck=1.05, waist=1.2)), PR(.88, 1.30, .98, (1.12, 1.02, 1.06), 1.05, 1.08)),
+ ('strongwoman', dict(fem=1, muscle=1, weight=.5, bulk=dict(arm=1.6, fore=1.5, thigh=1.26, shin=1.24, shoulder=1.28, chest=1.1, neck=1.12, waist=1.3)), PR(.87, 1.36, 1.0, (1.24, 1.02, 1.12), 1.15, 1.12)),
+ ('bigwoman',    dict(fem=1, muscle=.9, weight=.88, bulk=dict(arm=1.5, fore=1.42, thigh=1.18, shin=1.2, shoulder=1.25, chest=1.12, neck=1.15, waist=1.24)), PR(.85, 1.40, 1.02, (1.24, 1.03, 1.16), 1.2, 1.12)),
+]
+# the bones the game poses, and which of the skeleton's bones each one carries
+RB = ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head']+[s+b for s in ('Left', 'Right') for b in ('Shoulder', 'Arm', 'ForeArm', 'Hand', 'UpLeg', 'Leg', 'Foot')]
+def owner(b):
+    for s in ('Left', 'Right'):
+        if b.startswith(s+'Hand'): return s+'Hand'
+        if b in (s+'ToeBase', s+'Toe_End', s+'Foot'): return s+'Foot'
+    if b in RB: return b
+    return 'Head'
+RW = np.zeros((len(V0), len(RB)))
+for i, b in enumerate(B): RW[:, RB.index(owner(b))] += W[:, i]
+ri = RB.index
+def smooth(V, F, m, n, k):
+    E = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]); E = np.concatenate([E, E[:, ::-1]]); V = V.copy()
+    for _ in range(n):
+        a = np.zeros_like(V); c = np.zeros(len(V)); np.add.at(a, E[:, 0], V[E[:, 1]]); np.add.at(c, E[:, 0], 1); V += (a/np.maximum(c, 1)[:, None]-V)*(k*m)[:, None]
+    return V
+def normals(V, F):
+    n = np.zeros_like(V); c = np.cross(V[F[:, 1]]-V[F[:, 0]], V[F[:, 2]]-V[F[:, 0]])
+    for k in range(3): np.add.at(n, F[:, k], c)
+    return n/np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
+
+body = F0[G0 == 'body']; head = RW[:, ri('Head')] > .62; body = body[~head[body].all(1)]
+foot = RW[:, ri('LeftFoot')]+RW[:, ri('RightFoot')]; shin = RW[:, ri('LeftLeg')]+RW[:, ri('RightLeg')]
+SH = []
+for n, a, p in BUILD:
+    V, J, T = shape(**a); V, X = rest(V, J, T, p); jt = np.array([X[BI[b]] for b in RB])
+    V = smooth(V, body, np.clip(foot*1.2, 0, 1), 10, .5); nm = normals(V, body); V += nm*(.13*np.clip(foot+shin*(V[:, 1:2][:, 0] < jt[ri('LeftLeg'), 1]-1.3), 0, 1))[:, None]
+    lo = V[np.unique(body), 1].min(); V[:, 1] -= lo; jt[:, 1] -= lo
+    # the bottom of the head, where the picture of it goes
+    ch = V[np.unique(body[head[body].any(1)])]; SH.append((n, V, jt))
+# cut down on the athletic body; every kept point is one of the original's, so the other builds follow
+ids = np.unique(body); re = np.full(len(V0), -1); re[ids] = np.arange(len(ids)); base = SH[1][1][ids]
+pts, tri = fs.simplify(base.astype(np.float32), re[body].astype(np.int32), target_count=TRIS, agg=4)
+from scipy.spatial import cKDTree
+near = cKDTree(base).query(pts)[1]; tri = near[tri]; tri = tri[(tri[:, 0] != tri[:, 1]) & (tri[:, 1] != tri[:, 2]) & (tri[:, 0] != tri[:, 2])]
+use = np.unique(tri); back = np.full(len(ids), -1); back[use] = np.arange(len(use)); tri = back[tri]; keep = ids[use]
+w = RW[keep]; top = np.argsort(-w, 1)[:, :4]; tw = np.take_along_axis(w, top, 1); tw /= tw.sum(1, keepdims=True); q = np.round(tw*255).astype(int); q[:, 0] += 255-q.sum(1)
+# outfit coordinates: per triangle its part (1 trunk, 2 neck, 3 upper arm, 4 forearm, 5 hand, 6 thigh, 7 shin, 8 foot) and side; per corner how far round and how far down
+_, V, J = SH[1]; P = V[keep]
+grp = {1: ['Hips', 'Spine', 'Spine1', 'Spine2', 'LeftShoulder', 'RightShoulder'], 2: ['Neck', 'Head'], 3: ['LeftArm', 'RightArm'], 4: ['LeftForeArm', 'RightForeArm'], 5: ['LeftHand', 'RightHand'], 6: ['LeftUpLeg', 'RightUpLeg'], 7: ['LeftLeg', 'RightLeg'], 8: ['LeftFoot', 'RightFoot']}
+gw = np.stack([w[:, [ri(b) for b in grp[k]]].sum(1) for k in range(1, 9)], 1); part = gw[tri].sum(1).argmax(1)+1
+nk, hp = J[ri('Neck')], J[ri('Hips')]; belt = hp[1]+.55; arm_y = J[ri('LeftArm'), 1]-1.1
+cw = np.abs(P[(np.abs(P[:, 1]-arm_y) < .35) & (gw.argmax(1) == 0), 0]).max(); nrm = normals(base, re[body])[back[use] if 0 else use]
+side = (P[tri][:, :, 0].mean(1) > 0).astype(int); uv = np.zeros((len(tri), 3, 2)); bk = np.zeros(len(tri), int)
+for t, f in enumerate(tri):
+    p = P[f]; s = 'Left' if side[t] else 'Right'; k = part[t]
+    if k <= 2:
+        uv[t, :, 0] = np.clip(p[:, 0]/cw, -1.27, 1.27)*100+128; uv[t, :, 1] = np.clip((nk[1]+.25-p[:, 1])/(nk[1]+.25-belt)*6.35, -1, 10)*20+20
+        bk[t] = nrm[f][:, 2].mean() < -.05
+    else:
+        a, c = {3: ('Arm', 'ForeArm'), 4: ('ForeArm', 'Hand'), 5: ('ForeArm', 'Hand'), 6: ('UpLeg', 'Leg'), 7: ('Leg', 'Foot'), 8: ('Leg', 'Foot')}[k]; a, c = J[ri(s+a)], J[ri(s+c)]; d = c-a; L = np.linalg.norm(d); d /= L
+        u = np.cross(d, [0, 0, 1.]); u = N(u); f_ = np.cross(u, d); r = p-a; al = r@d/L; r = r-(r@d)[:, None]*d; an = np.arctan2(r@u, r@f_); an = np.where(an-an[0] > np.pi, an-2*np.pi, np.where(an-an[0] < -np.pi, an+2*np.pi, an))
+        uv[t, :, 0] = np.clip(an/np.pi*100+128, 0, 255); uv[t, :, 1] = np.clip(al*140+56, 0, 255)
+uv = np.clip(np.round(uv), 0, 255).astype(np.uint8)
+out = [struct.pack('<4sHHHH', b'BOD1', len(keep), len(tri), len(RB), len(SH))]
+par = [RB.index(owner(B[PAR[BI[b]]])) if PAR[BI[b]] >= 0 else 255 for b in RB]
+out += [bytes(par), top.astype(np.uint8).tobytes(), q.astype(np.uint8).tobytes(), tri.astype('<u2').tobytes(), (part+8*side+16*bk).astype(np.uint8).tobytes(), uv.tobytes()]
+for n, V, J in SH: out += [np.round(J*500).astype('<i2').tobytes(), np.round(V[keep]*500).astype('<i2').tobytes()]
+# each block starts on an even byte
+blob = b''
+for o in out: blob += o+(b'\0' if len(o) % 2 else b'')
+(ROOT/'bodies3d.bin').write_bytes(blob); print(len(keep), 'points,', len(tri), 'triangles,', len(blob)//1024, 'KB; tall:', [round(float(V[keep][:, 1].max()), 1) for _, V, _ in SH], RB)
