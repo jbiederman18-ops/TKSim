@@ -68,7 +68,7 @@ Orthodontist Terry|M|blood|h|86|70|74|hard|This won't hurt him a bit|b:athletic 
 Loud Lenny|M|beef|f|80|88|76|mouth|HE'S RIGHT HERE. HE CAN HEAR YOU.|b:big s:deep h:hightop hc:black f:boxed g:cutoff c1:orange c2:black x:shout es:big eb:slant ns:broad j:heavy o:megaphone l:orange
 RICK|M|beef|f|84|55|68|power|RICK|b:big s:fair h:flat hc:brown f:none m:rick g:tee c1:white c2:black x:stern es:normal eb:mono j:square ns:broad o:down l:white
 Plaster-Coated Perry|M|beef|f|82|68|66|iron|Medically cleared by nobody|b:big s:fair h:short hc:brown g:mummy c1:white c2:grey q:headband qc:white dt:plaster x:smile es:droop eb:worry j:round ns:broad o:thumb w:yes l:white
-Liberty “Freedom-Lovin'” Bell|F|blood|f|87|80|84|bleed|One crack. Still rings.|b:strong s:fair h:big hc:blond g:hero c1:red c2:blue pt:stars m:star fp:star pc:blue q:tiara qc:gold z:yes x:shout lc:red eb:slant o:fist w:yes l:blue
+Liberty “Freedom-Lovin'” Bell|F|blood|f|87|80|84|bleed|One crack. Still rings.|b:strong s:fair h:big hc:blond g:hero c1:red c2:blue m:star fp:star pc:blue q:tiara qc:gold z:yes x:shout lc:red eb:slant o:fist w:yes l:blue
 Gerry Gerbil|M|flip|f|90|60|74|mouse|Trains exclusively on the wheel|b:lean s:fair h:crop hc:brown q:mouse qc:brown fp:mouse pc:brown g:tank c1:orange c2:white x:smile es:big eb:thick j:round ns:button o:fists w:yes l:orange
 My Main Man Mark|M|beef|f|82|82|82|tag|Everybody's main man|b:big s:brown h:short hc:black f:boxed q:backcap qc:red g:varsity c1:red c2:white x:grin es:big ns:broad j:round n:gold o:thumb l:red
 Shame-Brained Rick|M|chaos|f|82|65|64|under|Remembers everything he's ever said|b:lean s:porcelain h:curtains hc:brown q:hood qc:grey g:hoodie c1:grey c2:black x:sad es:droop eb:worry dt:rosy j:narrow ns:long o:chin l:grey
@@ -114,7 +114,7 @@ A Sensual Nacho Experience|M|chaos|f|77|93|82|crowd|Best enjoyed slowly, and wit
 Big Tobacco|M|beef|h|80|84|88|dirty|Maintains there is no evidence he did it|b:big s:fair h:slick hc:silver f:none g:suit c1:brown c2:gold pt:pin n:tie q:fedora qc:brown dt:cigar x:smirk es:sleepy eb:bushy j:jowly ns:big o:cash l:orange
 “Jenga” Joe Brunton|M|beef|f|83|64|71|iron|Do NOT touch the bottom row|b:big s:tan h:flat hc:brown f:strap g:blocks c1:gold c2:white x:shock es:big eb:worry j:square ns:broad o:down l:gold
 Skeevy Stevie|M|chaos|h|74|79|60|dirty|Knows a guy. Is the guy.|b:lean s:olive h:thin hc:black f:pencil g:track c1:brown c2:gold n:gold v:glasses dt:grease x:cheeky es:side eb:arch j:point ns:hook o:point l:lime
-Pretzel Twist|F|tech|f|91|63|72|subs|You'll both be stuck like this for a while|b:strong s:tan h:topknot hc:brown g:top c1:brown c2:gold n:pretzel x:smile es:cat eb:arch j:round ns:button dt:rosy lc:coral o:flex w:yes l:gold
+Pretzel Twist|F|tech|f|91|63|72|subs|You'll both be stuck like this for a while|b:strong s:tan h:topknot hc:brown g:top c1:red c2:white n:pretzel x:smile es:cat eb:arch j:round ns:button dt:rosy lc:coral o:flex w:yes l:gold
 The Burgerman|M|beef|f|84|75|80|crowd|Two all-beef fists|b:big s:tan h:bald f:goatee fc:brown g:apron c1:red c2:white q:burger qc:lime x:grin es:big eb:thick j:round ns:red dt:rosy o:fists w:yes l:gold
 Shrimp n Eggs|M|flip|f|82|69|67|under|Breakfast. Or bait. Depends who's asking.|b:lean s:pink h:bald q:shrimp qc:orange g:shell c1:orange c2:pink x:cheeky es:big eb:none ns:slits o:shrimpeggs l:orange
 Brick Hardly|M|beef|f|86|53|75|monster|Load-bearing|b:big s:fair h:buzz hc:brown f:heavy g:singlet c1:red c2:grey pt:brick q:hardhat qc:gold x:stern es:heavy eb:thick j:square ns:broken o:flex w:yes l:red
