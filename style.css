@@ -227,6 +227,13 @@ nav.tabs.kb{display:none}
 .score span{display:block;font:700 13px 'BC';letter-spacing:.12em;text-transform:uppercase;color:#bdb6a6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .score .stars{font-size:22px}
 .score i{font:900 italic 22px 'BC';color:var(--red)}
+.score .scf{display:block;font:900 italic 34px/1.05 'BC','Barlow Condensed',sans-serif;color:var(--good);margin:3px 0 4px}.score .scf.bad{color:var(--bad)}.score .scf small{margin-left:5px;font:700 12px/1 'BC',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}.score>div:has(.scf) .stars{font-size:16px}
+/* results: notes read as text; gold is kept for the stars and headings */
+.sbody:has(>.res-hd) .note{color:#d6d2c8;font-weight:500}
+.res-hd .lfl{display:none}
+/* on a phone the way on stays in reach at the bottom of the reveal's last screen and the results */
+@media (max-width:1099px){.srv .sr-btns,.rsgo{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));z-index:4;padding:8px 0 max(8px,calc(env(safe-area-inset-bottom) - 14px));background:#141417;box-shadow:inset 0 1px 0 var(--line),0 30px 0 #141417}.rsgo .btn{margin:0}
+.srv:not(.lgrv):has(.mcwrap.fold) .sr-title{display:none}#modal[class*="px-"] .srv .sr-title{display:block}}
 /* title screen */
 .hero-t{font:900 italic 64px/.88 'BC',Impact,sans-serif;text-transform:uppercase;margin:12px 0 10px}
 #toast{position:fixed;left:50%;bottom:calc(var(--navh,72px) + 14px);transform:translateX(-50%);z-index:30;color:var(--text);padding:11px 20px;font-size:14.5px;font-weight:600;max-width:90vw;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;clip-path:var(--slant)}
@@ -366,7 +373,7 @@ nav.tabs button.on svg{filter:none}
 /* ===== Card readability pass ===== */
 .showcard,.res-hd{container-type:inline-size}
 .showname[style]{font-size:min(var(--fs,58px),calc(100cqi / (var(--n) * .58)));white-space:normal}
-.res-hd .showname[style]{--fs:48px}
+.res-hd .showname[style]{--fs:36px}
 .chips.wrap{flex-wrap:wrap;overflow:visible;margin:0;padding:0;gap:6px}.chips.wrap:after{display:none}.chips.wrap .chip{padding:7px 12px 6px;font-size:14px}
 .wc .alb{position:absolute;top:6px;right:6px;z-index:2;font:900 italic 11px/1 'BC',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#fff;padding:4px 8px 3px 7px;clip-path:var(--slant)}
 .wc.af .alb{background:linear-gradient(180deg,#5cb8ff,#1c64b3)}.wc.ah .alb{background:linear-gradient(180deg,#ff6a5f,#b01d16)}
@@ -609,7 +616,8 @@ span.smeter.smeter{position:relative;display:inline-block;line-height:1;letter-s
 .twh.dn .twpl.rl{filter:grayscale(.85) brightness(.55);transform:scale(.975)}
 .tws{display:inline-flex;gap:1px;font-size:19px;line-height:1;color:var(--gold2);white-space:nowrap}
 .tws i{font-style:normal;display:inline-block}
-.tws i.pt{overflow:hidden;width:calc(1em * var(--f))}
+/* a part star: lit from the left, the rest of it dim, so ¼ and ¾ both read as a star */
+.tws i.pt{background:linear-gradient(90deg,currentColor calc(var(--f) * 80% + 10%),#5b564a 0);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .tws.gh{color:#3a3b42;text-shadow:none}
 .twfill{position:relative}
 .twfill .twbg{display:inline-flex;gap:1px;color:#3a3b42;text-shadow:none}
@@ -880,7 +888,7 @@ html.lk-hy .small:before{display:none}
 html.lk-hy .side,html.lk-hy .rib,html.lk-hy .capbox,html.lk-hy .proj,html.lk-hy .mu,html.lk-hy .scout{background:#0f0f12;border:0;border-radius:0;clip-path:var(--cut)}
 html.lk-hy .bkacts .btn{flex:1.5;white-space:nowrap;font-size:15px;min-height:0;padding:8px 10px}
 @media (max-width:1099px){html.lk-hy .bkacts .btn{height:36px;line-height:1;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:6px}html.lk-hy .bkacts .btn.ghost{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}}/* a fixed height: the ✨ would make Suggest the rest taller than Clear card */html.lk-hy .bkacts .btn.ghost{flex:1;background:var(--s2);color:var(--text)}
-html.lk-hy .seg.best{margin:4px -15px;padding:10px 25px;background:#211d12;box-shadow:none;clip-path:var(--cut)}
+html.lk-hy .seg.best{margin:4px -15px;padding:10px 15px;background:#211d12;box-shadow:none;clip-path:var(--cut)}
 html.lk-hy .motn{color:var(--gold)}
 /* ---- the show banner: full width, solid brand color, slanted bottom edge ---- */
 html.lk-hy .card.showcard{background:var(--red);border:0;box-shadow:none;clip-path:var(--band);padding-bottom:30px}
@@ -901,7 +909,7 @@ html.lk-hy .showcard.ppv .livebug span{background:rgba(0,0,0,.14);color:var(--in
 html.lk-hy .showcard .lft,html.lk-hy .res-hd .lft,html.lk-hy .lvhd .lft{color:rgba(255,255,255,.82)}
 html.lk-hy .showcard .lfc{color:#fff}
 html.lk-hy .showcard .lfs,html.lk-hy .showcard .venue,html.lk-hy .showcard .venue b,html.lk-hy .res-hd .lfs{color:rgba(255,255,255,.9)}
-html.lk-hy .showcard .lfl,html.lk-hy .res-hd .lfl,html.lk-hy .lvhd .lfl{height:5px;width:150px;margin-left:0;background:#fff;clip-path:var(--sl)}
+html.lk-hy .showcard .lfl,html.lk-hy .lvhd .lfl{height:5px;width:150px;margin-left:0;background:#fff;clip-path:var(--sl)}
 html.lk-hy .showcard.ppv .lfl{background:var(--ink)}
 html.lk-hy .showcard .btn{background:#fff;color:var(--red)}
 html.lk-hy .showcard.col .btn{color:#2c4f93}
@@ -922,7 +930,7 @@ html.lk-hy .roh-x .phead .lfl{background:#ff4b4b}
 html.lk-hy .roh-x .card{border-left:0;box-shadow:inset 0 3px 0 #b3161d}
 html.lk-hy .roh-x .chip.on{background:#b3161d!important}
 /* the draft's "on the clock" card, results, the live header: the show's red */
-html.lk-hy .res-hd,html.lk-hy .lvhd{background:var(--red);border:0;box-shadow:none;clip-path:var(--band);padding-bottom:26px}
+html.lk-hy .res-hd{background:#1a1a1e;padding:16px 12px 16px}html.lk-hy .res-hd .livebug b{background:var(--red);color:#fff}html.lk-hy .lvhd{background:var(--red);border:0;box-shadow:none;clip-path:var(--band);padding-bottom:26px}
 html.lk-hy .wdt .tt-bg{color:rgba(255,255,255,.08)}
 /* v450: the draft matches the rest of the game — Tale of the tape is a dark band like the wrestler profile (gold kicker, stats as one plain line), the tabs line up with every other chip row, big board names read like Tonight's card */
 html.lk-hy .card.ttape{background:#1a1a1e;border:0;box-shadow:none;clip-path:var(--band);padding-bottom:26px}
@@ -1221,7 +1229,7 @@ html.lk-hy .flbar .flfg .chip.fgc{min-width:44px;padding:0 10px}
 @media (max-width:1099px){.flf:not(.open) .flpan{display:none}.flpan{padding-top:4px}}
 @media (min-width:1100px){html.lk-hy .fltop>.flbtn{display:none}.flpan{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px}.flpan .flr{margin:0}.flpan .flmore{margin:0;align-self:center}.flpan .flmore[open]{flex-basis:100%}}
 /* v597: the season line under the night's result */
-html.lk-hy .srseason{display:flex;flex-direction:column;align-items:center;gap:2px;margin:-6px auto 12px;text-align:center}
+html.lk-hy .srseason{display:flex;flex-direction:column;align-items:center;gap:3px;margin:2px auto 14px;text-align:center}
 html.lk-hy .srseason>span{font:800 11px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#9b978e}
 html.lk-hy .srseason>b{font:800 italic 17px/1.2 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;color:#fff}
 html.lk-hy .srseason .up{color:var(--gold)}

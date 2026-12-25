@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1012';
+const APP_VERSION='v1013';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -3296,12 +3296,15 @@ function showResults(rv){let o=S.last;if(!o)return;let rest=[];
  const many=o.ratings&&Object.keys(o.ratings).length>2,ORD=['1st','2nd','3rd','4th'];
  const plc=many?`<div class="card plc">${Object.keys(o.ratings).sort((a,b)=>((o.places||{})[a]||9)-((o.places||{})[b]||9)||qhTotal(o,b)-qhTotal(o,a)).map(k=>{const pl=(o.places||{})[k],t=qhTotal(o,k);return `<div class="plr ${k==='p'?'me':''} ${pl===1?'win':''}"><span class="plk">${pl?ORD[pl-1]:''}</span><span class="pln">${esc(nameOf(k))}<small>${esc(showNames()[k]||'')}</small></span><span class="stars">${stars(o.ratings[k])}</span><b class="${t>=0?'good':'bad'}">${qhFmt(t)}</b></div>`}).join('')}</div>`:'';
  const best=srBest(o);
- openModal(`<div class="res-hd"><div class="ptop" style="justify-content:center"><span class="livebug"><b>Final</b><span>Week ${o.week}</span></span></div><div class="showname" style="--n:${lw(esc(o.title))}">${esc(o.title)}</div><div class="lfl"></div></div>${many?plc+(o.hourWin?`<div class="winban ${o.hourWin==='p'?'w':'l'}">${o.hourWin==='p'?'You win the night!':esc(nameOf(o.hourWin))+' takes the night'}</div>`:''):o.ratings&&o.ratings.p!=null?`<div class="score"><div class="me ${o.hourWin==='p'?'win':''}"><span>${esc(S.gm)}</span><div class="stars">${stars(o.ratings.p)}</div></div>${ok?`<i>VS</i><div class="${o.hourWin&&o.hourWin!=='p'?'win':''}"><span>${esc(rvN)}</span><div class="stars">${stars(o.ratings[ok])}</div></div>`:''}</div>${o.hourWin?`<div class="winban ${o.hourWin==='p'?'w':'l'}">${o.hourWin==='p'?'You win the night!':esc(nameOf(o.hourWin))+' takes the night'}</div>`:''}`:''}
+ /* the night is won on fans, so a head-to-head leads with them; a league night has its own fan totals just below */
+ const byFans=!!(ok&&!many&&o.fans&&o.fans.p!=null&&o.fans[ok]!=null&&!lgCrowds(o,ok));
+ const fanBig=k=>byFans?`<b class="scf ${qhTotal(o,k)<0?'bad':''}">${qhFmt(qhTotal(o,k))}<small>fans</small></b>`:'';
+ openModal(`<div class="res-hd"><div class="ptop" style="justify-content:center"><span class="livebug"><b>Final</b><span>Week ${o.week}</span></span></div><div class="showname" style="--n:${lw(esc(o.title))}">${esc(o.title)}</div><div class="lfl"></div></div>${many?plc+(o.hourWin?`<div class="winban ${o.hourWin==='p'?'w':'l'}">${o.hourWin==='p'?'You win the night!':esc(nameOf(o.hourWin))+' takes the night'}</div>`:''):o.ratings&&o.ratings.p!=null?`<div class="score"><div class="me ${o.hourWin==='p'?'win':''}"><span>${esc(S.gm)}</span>${fanBig('p')}<div class="stars">${stars(o.ratings.p)}</div></div>${ok?`<i>VS</i><div class="${o.hourWin&&o.hourWin!=='p'?'win':''}"><span>${esc(rvN)}</span>${fanBig(ok)}<div class="stars">${stars(o.ratings[ok])}</div></div>`:''}</div>${o.hourWin?`<div class="winban ${o.hourWin==='p'?'w':'l'}">${o.hourWin==='p'?'You win the night!':esc(nameOf(o.hourWin))+' takes the night'}</div>`:''}`:''}
  ${lgCrowds(o,ok)}
  ${segs&&!o.league?'<div class="center"><button class="mini sr-rep" onclick="showResults(true)">▶ Replay the reveal</button></div>':''}
  ${(()=>{/* v201: the night at a glance under the score; each segment leads with its headline note, the rest fold away */
   const fan=(v)=>`<b class="${v>=0?'good':'bad'}">${v>=0?'+':'−'}${fmtFans(Math.abs(v))}</b>`;const c=o.cash&&o.cash.p;
-  return `<div class="rsum">${o.fans&&o.fans.p!=null&&!lgCrowds(o,ok)?`<span>Fans ${fan(o.fans.p)}${ok&&!many&&o.fans[ok]!=null?` <i>vs ${esc(rvN)} ${o.fans[ok]>=0?'+':'−'}${fmtFans(Math.abs(o.fans[ok]))}</i>`:''}</span>`:''}${c?`<span>Show net <b class="${c.net>=0?'good':'bad'}">${c.net>=0?'+':'−'}${money(Math.abs(c.net))}</b></span>`:''}</div>`})()}
+  return `<div class="rsum">${o.fans&&o.fans.p!=null&&!byFans&&!lgCrowds(o,ok)?`<span>Fans ${fan(o.fans.p)}${ok&&!many&&o.fans[ok]!=null?` <i>vs ${esc(rvN)} ${o.fans[ok]>=0?'+':'−'}${fmtFans(Math.abs(o.fans[ok]))}</i>`:''}</span>`:''}${c?`<span>Show net <b class="${c.net>=0?'good':'bad'}">${c.net>=0?'+':'−'}${money(Math.abs(c.net))}</b></span>`:''}</div>`})()}
  ${typeof byeCard==='function'?byeCard(o):''}
  ${typeof fbResultsCard==='function'&&!o.league?fbResultsCard(o):''}
  ${(()=>{const shown=new Set();const segRow=(b,s)=>{const ns=s.notes||[];ns.forEach(n=>shown.add(n));const lead=ns[0],rest=ns.slice(1);
@@ -3315,7 +3318,7 @@ function showResults(rv){let o=S.last;if(!o)return;let rest=[];
  ${(()=>{const c=o.cash&&o.cash.p;if(!c)return '';const inner=cashCard(c).replace(/^<div class="card"><div class="h small">Box office<\/div>/,'').replace(/<\/div>$/,'');
   return `<details class="card rfold"><summary><span class="row sb" style="flex:1"><span class="h small" style="margin:0">Box office</span><span class="muted tiny">Tickets ${money(c.tix||0)} · Merch ${money(c.merch||0)}${c.ad?` · Ads ${money(c.ad)}`:''}${c.gate?` · PPV ${money(c.gate)}`:''}</span></span></summary>${inner}</details>`})()}
  ${rest.map(p=>{const ks=Object.keys(p.ratings||{});return `<details class="card rfold"><summary><span class="row sb" style="flex:1"><span class="h small" style="margin:0">Elsewhere: ${ks.map(k=>esc(showNames()[k]||nameOf(k))).join(' vs ')}</span><span class="muted tiny">${ks.map(k=>`${esc(nameOf(k))} ${stars(p.ratings[k])}`).join(' · ')}</span></span></summary>${p.hourWin?`<div class="muted tiny" style="margin:4px 0 6px">🏺 ${esc(nameOf(p.hourWin))} won the ratings</div>`:''}${p.blocks.map(b=>`<div class="seg"><div class="row sb"><b>${esc(b.label)}</b>${b.rating!=null?`<span class="stars">${stars(b.rating)}</span>`:''}</div>${b.segs.map(x=>`<div class="rst" style="display:flex;gap:10px;margin-top:6px"><div style="flex:1;min-width:0"><div class="muted tiny">${esc(x.sub)}</div><div>${esc(x.txt)}</div></div><div class="stars" style="flex:none">${stars(x.stars)}</div></div>`).join('')||'<div class="muted">Nothing aired.</div>'}</div>`).join('')}</details>`}).join('')}
- <button class="btn" onclick="closeModal();go('home');if(S.crisis)setTimeout(openCrisis,250)">Continue</button>`)}
+ <div class="rsgo"><button class="btn" onclick="closeModal();go('home');if(S.crisis)setTimeout(openCrisis,250)">Continue</button></div>`)}
 /* a head-to-head league week: both bookers' fan totals, each one tapping through to that booker's crowds */
 let LGW=null;
 function lgCrowds(o,ok){const all=o&&o.ratings?Object.keys(o.ratings):[];if(!o.league||!ok||!o.fb||!o.fb.p||!all.length||all.some(k=>!o.fb[k])||typeof fbCrowdOne!=='function')return '';
@@ -3498,7 +3501,7 @@ function srFinal(instant){const R=SRV,o=R.o;R.tok++;R.busy=false;R.done=true;R.b
    const lvl=ks.includes(nw)&&ks.filter(k=>qhTotal(o,k)===qhTotal(o,nw)).length>1;
    return `<div class="muted tiny center srx">${lvl?`Level on fans — the better show takes it<br>`:''}Show ratings: ${ks.map(k=>`${esc(srNm(k))} ${o.ratings[k].toFixed(2)}★`).join(' · ')}</div>`})()}`,btnH=`${R.tv?'':`<div class="sr-btns"><button class="btn" onclick="event.stopPropagation();showResults()">Full results ▸</button><button class="btn sec" onclick="event.stopPropagation();closeModal();go('home');if(S.crisis)setTimeout(openCrisis,250)">Continue</button></div>`}`;
  const cr0=R.crowd&&foot&&foot.querySelector('.srcrowd');
- if(cr0){const live=foot.querySelector('.srcrowd');live.classList.add('now');const nx=document.getElementById('tw-next');if(nx)(nx.closest('.qhstick')||nx).remove();foot.insertAdjacentHTML('afterbegin',banH);live.insertAdjacentHTML('afterend',bestH+xtraH+btnH);srTabs();if(!instant)srQuake(1);return}
+ if(cr0){const live=foot.querySelector('.srcrowd');live.classList.add('now');{const rl=document.getElementById('tw-rd');if(rl)rl.innerHTML=''}const nx=document.getElementById('tw-next');if(nx)(nx.closest('.qhstick')||nx).remove();foot.insertAdjacentHTML('afterbegin',banH);live.insertAdjacentHTML('afterend',bestH+xtraH+btnH);srTabs();if(!instant)srQuake(1);return}
  const pr=document.getElementById('tw-pair'),rl=document.getElementById('tw-rd');if(pr)pr.hidden=true;if(rl)rl.innerHTML='';
  if(foot)foot.innerHTML=banH+`
   ${!R.tv&&!o.league?(srCrowdOk()?srCrowdHtml(instant||R.crowd):typeof fbRevealHtml==='function'?fbRevealHtml(o,instant):''):''}`+bestH+xtraH+btnH;

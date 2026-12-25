@@ -398,7 +398,7 @@ const css4=`@media ${MQ}{
  ${RV} .mcone .mcnm{flex:none;max-width:calc(100cqw * .6 - var(--fw) * .72)}
  ${RV} .mcft{flex:none;padding:10px 22px;align-items:center}
  ${RV} .mcto{margin-left:22px}
- ${RH} .twfoot{max-width:1700px;margin:-62px auto 0;display:flex;justify-content:flex-end;padding:0 150px 0 0;position:relative;z-index:3;pointer-events:none;min-height:0}
+ ${RH} .twfoot{max-width:1700px;margin:-62px auto 0;display:flex;justify-content:flex-end;padding:0 225px 0 0;position:relative;z-index:3;pointer-events:none;min-height:0}
  ${RH} .twnext{width:auto!important;margin:0!important;font-size:14px;text-align:right}
  ${RH} .twnext::after{content:'  ·  Space';opacity:.6}
  ${RH} .sr-ctl{max-width:1700px;margin:-21px auto 0;display:flex;justify-content:flex-end;padding:0 16px;position:relative;z-index:4;background:none}
@@ -478,6 +478,7 @@ const css6=`@media ${MQ}{
  ${RS} .rsmid .rsum,${RS} .rsmid .center{order:2}
  ${RS} .rsmid .winban{margin:0;font-size:30px}
  ${RS} .rsmid .rsum,${RS} .rsmid .center{margin:0}
+ ${RS} .rsmid .rsum{align-items:center}${RS} .rsmid .center .btn,${RS} .rsmid .center .mini{margin:0}
  ${RS} .rsmid .rsum{font-size:15px}
  ${RS} .rsmid .rsum i{font:inherit;font-style:normal;color:inherit;opacity:.8}
  ${RS}>.rscols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr) minmax(0,.95fr);gap:20px;align-items:start}
@@ -504,6 +505,7 @@ const css6=`@media ${MQ}{
  ${RS} .xrav.xrm{width:60px;height:60px}
  ${RS} .xrq{padding-top:6px;padding-bottom:6px}
  ${RS} .rseg .note{margin-top:2px}
+ .score .scf{font-size:46px}.score>div:not(.rsmid):has(.scf) .stars{font-size:17px}
 }`;
 const st6=document.createElement('style');st6.id='deskcss6';st6.textContent=css6;document.head.appendChild(st6);
 function rsCols(){if(!desk())return;const sb=document.querySelector('#modal .sbody');if(!sb||sb.querySelector(':scope>.rscols'))return;
@@ -511,7 +513,7 @@ function rsCols(){if(!desk())return;const sb=document.querySelector('#modal .sbo
  const kids=[...sb.children],first=kids.findIndex(e=>e.matches('.card,details.card'));if(first<0)return;
  const W=document.createElement('div');W.className='rscols';const col=[0,1,2].map(i=>{const d=document.createElement('div');d.className='rsc'+i;W.appendChild(d);return d});
  sb.insertBefore(W,kids[first]);
- kids.slice(first).forEach(e=>col[e.matches('.card.mine,.card.theirs')?0:e.matches('.card:has(.xrf),.btn')?2:1].appendChild(e));
+ kids.slice(first).forEach(e=>col[e.matches('.card.mine,.card.theirs')?0:e.matches('.card:has(.xrf),.rsgo')?2:1].appendChild(e));
  const m=document.createElement('div');m.className='rsmid';sc.children[0].after(m);
  ['.winban','.rsum','.center'].forEach(q=>{const e=sb.querySelector(':scope>'+q);if(e)m.appendChild(e)})}
 if(typeof showResults==='function')hookStep('showResults','desk.js',{after(){try{rsCols()}catch(e){}}});

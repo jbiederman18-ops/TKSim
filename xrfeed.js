@@ -769,6 +769,7 @@ Object.assign(window,{xrFeed,xrFeedHtml,XR_POSTS});
 .xrq::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;background:var(--fgc)}
 .xrqh{display:flex;align-items:center;gap:6px;min-width:0;font-size:13px}
 .xrqh .fgi{width:14px;height:14px;flex:none;color:var(--fgc);stroke:var(--fgc)}
+.xrqh .fgi.fgpx{stroke:none}
 .xrqn{font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .xrqg{font:700 10px/1 'BC',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--fgc);white-space:nowrap}
 .xrqh em{margin-left:auto;font-style:normal;color:var(--mut);font-size:12px;white-space:nowrap}

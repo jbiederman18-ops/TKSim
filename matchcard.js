@@ -93,7 +93,7 @@ function mcRow(o,b,bi,si){const s=b.segs[si],n=b.segs.length,main=n>1&&si===n-1,
  <div class="mcfr${cs&&cs.length>1?'':' solo'}${city?' cty':''}">${city}${face}</div>${mcFans(o,it)}${mcNote(s)}</div>`}
 /* one poster: the show's name, its banners top (main event) to bottom (opener), the night's fans */
 function mcPoster(o,k,i){const bi=o.blocks.findIndex(b=>b.brand===k);if(bi<0)return '';const b=o.blocks[bi],t=mcTheme(o,b),nm=mcWho(o,b);
- const sub=k==='x'?`Week ${o.week}`:`${esc(o.ppv?o.title:srNm(k))} · Week ${o.week}`;
+ const sub=k==='x'?`Week ${o.week}`:`${esc(o.ppv?o.title:srNm(k))}`;
  const rows=b.segs.map((s,si)=>mcRow(o,b,bi,si)).reverse().join('');
  return `<div class="mcp${i?'':' on'}" data-k="${k}" style="${mcVars(t)}"><div class="mch" data-nm="${esc(mcShow(o,b))}"><div class="mclogo" style="--n:${Math.max(6,nm.length)}">${esc(nm)}</div><div class="mcsub">${sub}</div></div>
  <div class="mcrows">${rows||'<div class="muted center">Nothing aired.</div>'}</div>
@@ -102,7 +102,7 @@ function mcHtml(R){const o=R.o;const ks=R.ks.filter(k=>o.blocks.some(b=>b.brand=
  return `<div class="mcwrap${ks.length>2?' many':''}" id="mc" style="--mcn:${ks.length}">${ks.map((k,i)=>mcPoster(o,k,i)).join('')}<div class="mchint" id="mc-hint" hidden></div></div>`}
 /* every name on the card fits its banner: each one steps down a pixel at a time until it's no wider than its space (a
    main event's bigger portraits and stars leave less of it), and only a name that can't fit at the smallest size is cut */
-function mcFit(root){root=root||document.getElementById('mc');if(!root)return;root.querySelectorAll('.mcnm b,.mcnm small,.mcch').forEach(e=>{e.style.fontSize='';
+function mcFit(root){root=root||document.getElementById('mc');if(!root)return;root.querySelectorAll('.mcnm b,.mcnm small,.mcch,.mck').forEach(e=>{e.style.fontSize='';
  if(!e.clientWidth||e.scrollWidth<=e.clientWidth)return;const min=e.tagName==='B'?9:8;let f=parseFloat(getComputedStyle(e).fontSize);while(f>min&&e.scrollWidth>e.clientWidth){f-=1;e.style.fontSize=f+'px'}
  /* widths are measured in whole pixels: one more step clears the fraction that's left over */if(f>min)e.style.fontSize=Math.max(min,f-1)+'px'})}
 function mcFitSoon(){requestAnimationFrame(()=>{mcFit();mcPaint(document.querySelector('#mc .mcp.on'))});/* the poster's own lettering may still be on its way the first time: fit again once it's in */
@@ -257,7 +257,7 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mcnm b.l2{font-size:clamp(17px,5.4cqw,26px)}.mcnm b.l3{font-size:clamp(14px,4.4cqw,22px)}
 .mcr.me .mcnm small{font-size:clamp(14px,4.4cqw,21px)}
 .mcr.me .mcnm b{font-size:clamp(23px,7.4cqw,36px)}.mcr.me .mcnm b.l2{font-size:clamp(19px,6cqw,30px)}.mcr.me .mcnm b.l3{font-size:clamp(15px,4.8cqw,25px)}
-.mcch{font:800 clamp(8.5px,2.5cqw,11px)/1.15 var(--mc-f);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--mc-a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+.mcch{font:800 clamp(8.5px,2.5cqw,11px)/1.15 var(--mc-f);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--mc-a);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-wrap:balance;margin-bottom:2px}
 .mcpt{font:600 10px/1.2 'Barlow',sans-serif;color:rgba(255,255,255,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
 /* home cities (mcCity): the picture is drawn at a whole number of screen pixels on a phone, and never smaller than the banner */
 .mcci{position:absolute;top:0;bottom:0;width:50%;z-index:-1;image-rendering:pixelated;background-size:max(400px,100cqw) auto;background-position:calc(50% + var(--cx,0px)) 0;transition:width .55s cubic-bezier(.3,.9,.3,1),background-position .55s cubic-bezier(.3,.9,.3,1)}
@@ -280,7 +280,7 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mcmid{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:64px}
 .mck{font:800 clamp(9px,2.6cqw,12px)/1 var(--mc-f);letter-spacing:.1em;text-transform:uppercase;color:#fff;white-space:nowrap;max-width:clamp(84px,26cqw,140px);overflow:hidden;text-overflow:ellipsis;
  padding:4px 7px 3px;background:color-mix(in srgb,var(--mc-b) 28%,#000);box-shadow:inset 0 0 0 1.5px var(--mc-b)}
-.mcone .mck,.mctx .mck{max-width:150px}
+.mcone .mck,.mctx .mck{max-width:min(200px,46cqw)}
 .mcvs{font:800 clamp(24px,7.6cqw,36px)/.9 var(--mc-f);text-transform:uppercase;color:#fff;text-shadow:0 2px 0 var(--mc-edge)}
 .mcr.me .mcvs{font-size:clamp(30px,9.6cqw,46px)}
 .mcr.me .mck{background:var(--mc-a);color:#111;box-shadow:none}
@@ -331,7 +331,7 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mcwrap.fold .mcp.win{box-shadow:inset 0 0 0 2px var(--mc-a)}
 .mcwrap.fold .mcp.win .mcfl::after{content:' · Wins the night';color:var(--mc-a)}
 .mcp.tap{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .2s;min-height:44px}
-.mcp.tap:not(.sel){opacity:.55}
+.mcp.tap:not(.sel):not(.win){opacity:.6}
 .mcp.tap.sel::after{content:'';position:absolute;left:50%;bottom:0;margin-left:-7px;border:7px solid transparent;border-bottom-color:var(--mc-a)}
 /* the party TV: every show's poster side by side, played left to right */
 @media (prefers-reduced-motion:reduce){.mcp.in,.mcr.up .mcfr,.mcr.nt .mcc,.mcr.flash,.mcsv .land{animation:none!important}}`;
