@@ -16,23 +16,33 @@ const px=(rows,c,o,z,x,y)=>rows.map((r,j)=>[...r].map((v,i)=>v==='#'?`<rect x="$
 const star=(x,y,r,c,o)=>`<path d="M${Array.from({length:10},(_,i)=>{const q=i%2?r*.4:r,t=Math.PI*(i/5-.5);return `${(x+q*Math.cos(t)).toFixed(1)} ${(y+q*Math.sin(t)).toFixed(1)}`}).join('L')}Z" fill="${c}" fill-opacity="${o}"/>`;
 /* a backdrop: hd behind the show's name, bk on a face-down banner, rl/rh the line between banners (a: names, b: kickers), fd what clears
    the middle of a banner for its label (else matchcard.js's own fade), hold how far down the page hd stays at full strength,
-   th its thumbnail in Mix your own, when a banner's crop wouldn't show it. Banners run from 74px tall (the picker) to 200px and more (desktop):
+   lb the label's own style (bg, c, bx its box shadow, ts its text shadow, fs, sp its letter spacing, k its size), gn 'none' leaves the big number out,
+   sw a quieter one for the look's own swatch, th its thumbnail in Mix your own, when a banner's crop wouldn't show it. Banners run from 74px tall (the picker) to 200px and more (desktop):
    size or repeat a drawing so it's never cut off or restarted partway ('space' only lays whole tiles). Rays: start half a ray before 0deg
    and use a step that divides 360, or they come out lopsided with a seam. clr: a patch of the page's colour that keeps a busy pattern off the name */
 const clr=(o,w,h,y)=>`radial-gradient(${w||230}px ${h||62}px at 50% ${y||48}px,color-mix(in srgb,var(--mc-bg2) ${o},transparent) 30%,transparent)`;
 const NOFADE='linear-gradient(transparent,transparent)';
-/* a comic's POW: a jagged star w x h, uneven points */
-const pow=(w,h,c,free)=>svg(w,h,`<path d="M${Array.from({length:36},(_,i)=>{const q=i%2?.7+.05*(i%3):.9+.1*((i*7%5)/4),t=Math.PI*i/18-.09;return `${(w/2+(w/2-3)*q*Math.cos(t)).toFixed(1)} ${(h/2+(h/2-3)*q*Math.sin(t)).toFixed(1)}`}).join('L')}Z" fill="${c}" stroke="#000" stroke-width="3" stroke-linejoin="round"/>`,free);
+/* lettering ringed in colour, from the inside out: [[how far out in em, colour]…]. Hard text shadows, so it stays sharp at any size */
+const rings=l=>l.flatMap(([d,c])=>Array.from({length:d>.12?28:16},(_,i,n=d>.12?28:16)=>`${(d*Math.cos(i*2*Math.PI/n)).toFixed(3)}em ${(d*Math.sin(i*2*Math.PI/n)).toFixed(3)}em 0 ${c}`)).join(',');
+/* a solid block behind the lettering: n steps down and to the right, from step k */
+const block=(k,n,u,c)=>Array.from({length:n},(_,i)=>`${((i+k)*u).toFixed(3)}em ${((i+k)*u).toFixed(3)}em 0 ${c}`).join(',');
 /* the desert at dusk: buttes and saguaros standing on the ground line, black against the sky */
 const desert=(o)=>{const cac=(x,k)=>`<g transform="translate(${x} 92) scale(${k})" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round"><path d="M0 4V-54" stroke-width="11"/><path d="M0 -18H-17V-38M0 -26H17V-46" stroke-width="8"/></g>`;
  return svg(640,100,`<g fill="#000" fill-opacity="${o*.55}"><path d="M0 92V28H40L50 48L64 54L84 92ZM546 92L564 54L578 48L588 28H640V92Z"/><path d="M196 92L212 70L222 66L226 54H262L268 68L284 74L300 92Z"/></g><g opacity="${o}">${cac(170,1)}${cac(476,.82)}${cac(510,.5)}<path d="M0 90Q160 82 320 90T640 90V100H0Z"/></g>`)};
 const ART={
  dots:{n:'Halftone',f:()=>({})},
- /* Dynamite's stage: the curved LED screen over the name, an LED-lined entrance tunnel each side of a banner */
- tunnels:{n:'Tunnels',f:(a,b)=>{const g=`<linearGradient id="g"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
-  const tn=(cx)=>[[46,84,1],[36,66,.75],[27,50,.5],[19,36,.32]].map(([w,h,o],i)=>`<path d="M${cx-w} 97V${97-h+14}L${cx-w+14} ${97-h}H${cx+w-14}L${cx+w} ${97-h+14}V97" fill="${i?'none':'#000'}" fill-opacity=".35" stroke="url(#g)" stroke-width="${i?2:3.4}" stroke-opacity="${o}"/>`).join('');
-  const scr=svg(800,90,`<linearGradient id="g"><stop stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${a}"/></linearGradient><path d="M0 6Q400 62 800 6V40Q400 96 0 40Z" fill="url(#g)" fill-opacity=".34"/><path d="M0 6Q400 62 800 6M0 40Q400 96 800 40" fill="none" stroke="url(#g)" stroke-width="2.4" stroke-opacity=".9"/>`,1);
-  return {hd:`repeating-linear-gradient(90deg,transparent 0 5px,color-mix(in srgb,var(--mc-bg2) 45%,transparent) 5px 6px),${scr} 50% 5px/100% 76px no-repeat`,bk:`${svg(98,98,g+tn(49))} 8px 100%/auto min(92%,150px) no-repeat,${svg(98,98,g+tn(49))} calc(100% - 8px) 100%/auto min(92%,150px) no-repeat`,rl:`linear-gradient(90deg,${a},${b} 50%,${a})`,rh:'3px',fd:NOFADE,hold:'80px'}}},
+ /* Dynamite's neon: giant block letters running off both ends of a banner, outlined in colour inside colour; c: its five colours, inside out */
+ echo:{n:'Neon letters',f:(a,b,c)=>{c=c||[a,b,a,b,a];const K='#07070f';
+  /* one letter: its outlines are the same path stroked thinner and thinner, dark between the colours */
+  const lt=(d)=>c.map((q,i)=>[q,9+i*9,1-i*.1]).reverse().map(([q,w,o])=>`<path d="${d}" stroke="${q}" stroke-width="${w}" stroke-opacity="${o}"/><path d="${d}" stroke="${K}" stroke-width="${w-3.4}"/>`).join('')+`<path d="${d}" stroke="none" fill="url(#g)"/>`;
+  const sv=(d,t)=>svg(190,120,`<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${c[4]}" stop-opacity=".55"/><stop offset="1" stop-color="${c[3]}" stop-opacity=".25"/></linearGradient><g fill="${K}" fill-rule="evenodd" stroke-linejoin="round" transform="${t} skewX(-14)">${lt(d)}</g>`);
+  const D='M-60 -14H70Q112 -14 112 28V92Q112 134 70 134H-60ZM-10 30V90H58Q66 90 66 82V38Q66 30 58 30Z',E='M0 -14H140V26H48V42H140V78H48V94H140V134H0Z';
+  const L=sv(D,'translate(16 0)'),R=sv(E,'translate(76 0)');
+  const glow=(h,o)=>`radial-gradient(${h},${al(c[3],o)},transparent)`;
+  return {hd:`${L} -58px 5px/auto 92px no-repeat,${R} calc(100% + 76px) 5px/auto 92px no-repeat,${glow('60% 90px at 50% 50px',.5)}`,
+   bk:`${L} 0 0/auto 100% no-repeat,${R} 100% 0/auto 100% no-repeat,${glow('45% 100% at 50% 50%',.45)}`,
+   rl:`linear-gradient(90deg,${c.slice().reverse().join(',')},${c.slice(1).join(',')})`,rh:'3px',fd:`radial-gradient(130px 52px at 50% 50%,color-mix(in srgb,${c[3]} 30%,${K}) 45%,transparent)`,hold:'98px',gn:'none',
+   lb:{bg:'none',c:'#fff',bx:'none',fs:'italic',k:1.75,sp:'.05em',ts:`${rings([[.07,K],[.115,c[2]],[.165,K],[.205,c[3]],[.255,K],[.29,c[4]]])},0 0 .9em ${c[3]}`}}}},
  prime:{n:'Spotlights',f:(a,b)=>({hd:`repeating-conic-gradient(from 177.5deg at 50% -30px,${al(b,.34)} 0 5deg,transparent 5deg 12deg)`,
   bk:`repeating-conic-gradient(from -3deg at 50% 50%,${al(b,.2)} 0 6deg,transparent 6deg 18deg)`,rh:'3px'})},
  inferno:{n:'Flames',f:(a,b)=>{const fl=(o)=>svg(120,64,`<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><path d="M0 62V40C8 34 6 20 14 8C18 22 28 24 26 40C32 34 32 28 30 18C42 28 44 38 42 46C50 42 54 30 50 4C66 16 72 32 66 46C74 42 76 34 74 24C84 32 86 42 84 50C92 44 96 34 94 14C108 26 104 38 120 40V62Z" fill="${a}" fill-opacity="${o*.6}"/><path d="M0 62V54C8 50 10 44 14 32C20 44 24 48 26 54C36 52 40 48 50 28C60 44 60 50 66 56C76 54 88 52 94 36C102 48 108 54 120 54V62Z" fill="url(#g)" fill-opacity="${o*1.5}"/>`);
@@ -43,13 +53,16 @@ const ART={
   return {hd:`${clr('80%',70,13,76)},${g(.5)} 50% 57px/max(800px,100%) 90px no-repeat,${sun} 50% 4px/120px 54px no-repeat`,bk:`${g(.42)} 50% 100%/max(640px,100%) 58% no-repeat`,rl:`linear-gradient(90deg,${a},${b})`}}},
  steel:{n:'Cage',f:(a,b)=>{const m=(o)=>svg(24,24,`<path d="M0 0L24 24M24 0L0 24" stroke="${a}" stroke-opacity="${o}" stroke-width="2.2"/><path d="M9.5 9.5l5 5" stroke="#000" stroke-opacity=".7" stroke-width="4"/><path d="M9 9l6 6" stroke="${a}" stroke-opacity="${o*1.3}" stroke-width="2.2"/>`);
   return {hd:`${clr('82%')},${m(.34)} 50% 0/24px 24px`,bk:`${m(.26)} 50% 50%/24px 24px`,rl:`linear-gradient(180deg,#fff,${a} 40%,#4a5058)`,rh:'4px'}}},
- varsity:{n:'Laurels',f:(a,b)=>{/* a collegiate crest: laurel branches round the label, on fine pinstripes */
-  const leaf=(t,out)=>{const x=150+104*Math.cos(t),y=44+37*Math.sin(t),k=Math.atan2(37*Math.cos(t),-104*Math.sin(t))*180/Math.PI;return `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(k+180+(out?34:-34)).toFixed(1)})" d="M0 0Q8 -6.5 19 0Q8 6.5 0 0Z"/>`};
-  const br=Array.from({length:8},(_,i)=>{const t=1.33-i*.27;return leaf(t,1)+leaf(t-.1,0)}).join('');
-  const cr=(o)=>svg(300,92,`<g fill="${a}" fill-opacity="${o}"><g id="r">${br}<path d="M174 80.5A104 37 0 0 0 246 29" fill="none" stroke="${a}" stroke-opacity="${o}" stroke-width="1.8"/></g><use href="#r" transform="matrix(-1 0 0 1 300 0)"/></g>`);
-  const pin=`repeating-linear-gradient(90deg,transparent 0 11px,${al(a,.1)} 11px 12px,transparent 12px 24px)`;
-  return {hd:`linear-gradient(180deg,transparent 8px,${al(a,.7)} 8px 10px,transparent 10px),${pin} 50% 0/calc(24px * 80) 100%`,bk:`${cr(.62)} 50% 50%/auto min(94%,140px) no-repeat,linear-gradient(${al(b,.1)},${al(b,.1)}),${pin} 50% 0/calc(24px * 80) 100%`,
-  rl:`linear-gradient(180deg,${a} 0 1.5px,transparent 1.5px 3px,${b} 3px)`,rh:'5px',fd:NOFADE,th:`${cr(.85)} 50% 9px/94% auto no-repeat`}}},
+ varsity:{n:'Jersey stripes',f:(a,b)=>{/* a letterman's sleeve: broad stripes, a chenille star each side, the label a stitched patch over them */
+  const st=(r)=>Array.from({length:10},(_,i)=>{const q=i%2?r*.5:r,t=Math.PI*(i/5-.5);return `${(50+q*Math.cos(t)).toFixed(1)} ${(52+q*Math.sin(t)).toFixed(1)}`}).join('L');
+  const s=svg(100,100,`<g stroke-linejoin="round"><path d="M${st(33)}Z" fill="#000" stroke="#000" stroke-width="19"/><path d="M${st(33)}Z" fill="${a}" stroke="${a}" stroke-width="10"/><path d="M${st(30)}Z" fill="${b}"/><path d="M${st(30)}Z" fill="#000" fill-opacity=".38"/><path d="M${st(23)}Z" fill="none" stroke="${a}" stroke-opacity=".75" stroke-width="1.8" stroke-dasharray="4 3"/></g>`);
+  const g=`color-mix(in srgb,${b} 58%,#000)`,pt='color-mix(in srgb,var(--mc-bg2,#222) 60%,#000)',wool=`repeating-linear-gradient(90deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px)`;
+  const band=`linear-gradient(180deg,transparent 27%,${a} 27% 35%,transparent 35% 39%,${g} 39% 61%,transparent 61% 65%,${a} 65% 73%,transparent 73%)`;
+  const pin=`repeating-linear-gradient(90deg,transparent 0 11px,${al(a,.09)} 11px 12px,transparent 12px 24px) 50% 0/calc(24px * 80) 100%`;
+  return {hd:pin,
+  bk:`${s} 5% 50%/auto min(84%,110px) no-repeat,${s} 95% 50%/auto min(84%,110px) no-repeat,${wool},${band},linear-gradient(${al(b,.1)},${al(b,.1)})`,
+  rl:`linear-gradient(180deg,#000 0 1px,${a} 1px 3px,#000 3px)`,rh:'4px',fd:NOFADE,gn:'none',
+  lb:{bg:pt,c:a,bx:`0 0 0 2px ${pt},0 0 0 4px ${a},0 0 0 7px #000`,k:1.15},sw:pin,th:`${s} 50% 6px/auto 34px no-repeat,${band} 0 0/100% 46px no-repeat`}}},
  hollywood:{n:'Film strip',f:(a,b)=>{/* each banner is a frame of film: a dark edge with sprocket holes, top and bottom; searchlights behind the name */
   const e=svg(22,15,`<rect width="22" height="15" fill="#000" fill-opacity=".55"/><rect x="5.5" y="3.5" width="11" height="8" rx="2" fill="${b}" fill-opacity=".6"/>`);
   return {hd:`repeating-conic-gradient(from -3.5deg at 50% 118px,${al(a,.24)} 0 7deg,transparent 7deg 15deg)`,bk:`${e} 50% 2px/22px 15px repeat-x,${e} 50% 100%/22px 15px repeat-x,linear-gradient(${al(a,.1)},${al(a,.1)})`,rl:`linear-gradient(90deg,${a},${b},${a})`}}},
@@ -65,27 +78,32 @@ const ART={
   return {hd:`${desert(.62)} 50% 32px/auto 70px repeat-x,linear-gradient(180deg,transparent 10px,${al(b,.62)} 82px,${al(a,.6)} 98px,transparent 99px)`,
   bk:`${desert(.85)} 50% 100%/auto min(76%,96px) repeat-x,radial-gradient(circle at 50% 78%,${al(b,.95)} 0 min(34%,64px),transparent min(34.5%,65px)),${sky(.4)}`,
   rl:`linear-gradient(180deg,rgba(0,0,0,.35),transparent 40% 60%,rgba(0,0,0,.45)),repeating-linear-gradient(115deg,${a} 0 5px,#6b431c 5px 7px)`,rh:'6px',fd:NOFADE,hold:'95px'}}},
- comic:{n:'Comic panels',f:(a,b)=>{/* inked panels with white gutters, a halftone fading up the panel, and a POW behind the words */
-  const d=(o)=>svg(12,120,Array.from({length:20},(_,i)=>{const y=117-i*6,q=4.1*(1-i/20);return (i%2?[6]:[0,12]).map(x=>`<circle cx="${x}" cy="${y}" r="${q.toFixed(2)}" fill="#fff" fill-opacity="${o}"/>`).join('')}).join(''));
-  return {hd:`${pow(480,70,b,1)} 50% 6px/min(480px,102%) 70px no-repeat,repeating-conic-gradient(from -4deg at 50% 40px,${al('#ffffff',.13)} 0 8deg,transparent 8deg 20deg),${d(.2)} 50% -22px/12px 120px repeat-x`,
-  bk:`${pow(250,100,b)} 50% 50%/auto min(88%,132px) no-repeat,${d(.17)} 50% 100%/12px 120px repeat-x`,rl:'linear-gradient(#000 0 2px,#fff 2px 6px,#000 6px)',rh:'8px',fd:NOFADE,hold:'95px'}}},
+ comic:{n:'Ink & dots',f:(a,b)=>{/* an old four-colour comic: a burst of printed dots, ink lines rushing in from the edges, words in a caption box */
+  const dots=(w,h,R,o)=>{let t='';const z=8;for(let y=-1;y*z<h+z;y++)for(let x=-1;x*z*2<w+z;x++)for(const q of [0,1]){const X=x*z*2+q*z,Y=y*z+(q?z/2:0),d=Math.hypot((X-w/2)/R[0],(Y-h/2)/R[1]),k=4.9*(1-d);if(k>.5)t+=`<circle cx="${X}" cy="${Y}" r="${Math.min(5.2,k+.6).toFixed(1)}"/>`}return svg(w,h,`<g fill="${b}" fill-opacity="${o}">${t}</g>`)};
+  /* thin black wedges, longer and shorter by turns, all pointing at the middle */
+  const ink=(w,h,rx,ry,n,o,free)=>svg(w,h,`<g fill="#000" fill-opacity="${o}">${Array.from({length:n},(_,i)=>{const t=(i+.5)*2*Math.PI/n,v=((i*37)%11)/11,q=.9+v*.75,d=(.35+((i*53)%7)/7)*Math.PI/n*.8,X=w/2,Y=h/2,F=w;return `<path d="M${(X+rx*q*Math.cos(t)).toFixed(1)} ${(Y+ry*q*Math.sin(t)).toFixed(1)}L${(X+F*Math.cos(t-d)).toFixed(1)} ${(Y+F*Math.sin(t-d)).toFixed(1)}L${(X+F*Math.cos(t+d)).toFixed(1)} ${(Y+F*Math.sin(t+d)).toFixed(1)}Z"/>`}).join('')}</g>`,free);
+  return {hd:`${ink(800,100,270,40,64,.6,1)} 50% 5px/100% 92px no-repeat,${dots(420,84,[205,46],.85)} 50% 5px/420px 84px no-repeat`,
+  bk:`${ink(640,140,205,44,60,.62,1)} 50% 50%/100% 100% no-repeat,${dots(320,140,[160,74],.9)} 50% 50%/320px 140px no-repeat`,
+  rl:`linear-gradient(#0a0a0c 0 2px,#f6ead0 2px 6px,#0a0a0c 6px)`,rh:'8px',fd:NOFADE,hold:'98px',gn:'none',
+  lb:{bg:'#f6ead0',c:'#111',bx:'inset 0 0 0 2px #0a0a0c,4px 4px 0 #0a0a0c'}}}},
  blacktie:{n:'Art deco',f:(a,b)=>{const t=(o)=>svg(64,64,[[0,64],[64,64],[32,32],[0,0],[64,0]].map(([x,y])=>`<g fill="none" stroke="${a}" stroke-opacity="${o}" stroke-width="1.5"><path d="M${x-32} ${y}A32 32 0 0 1 ${x+32} ${y}M${x-10} ${y}A10 10 0 0 1 ${x+10} ${y}"/>${[30,60,90,120,150].map(g=>{const r=g*Math.PI/180;return `<path d="M${(x+10*Math.cos(r)).toFixed(1)} ${(y-10*Math.sin(r)).toFixed(1)}L${(x+32*Math.cos(r)).toFixed(1)} ${(y-32*Math.sin(r)).toFixed(1)}"/>`}).join('')}</g>`).join(''));
   return {hd:`${clr('85%')},${t(.36)} 50% 0/64px 64px`,bk:`${t(.26)} 50% 50%/64px 64px`,rl:`linear-gradient(180deg,${a} 0 1px,transparent 1px 2.5px,${a} 2.5px)`,rh:'5px'}}}};
 /* pal: [page, page 2, accent a (names, logo), accent b (VS, kickers)] as matchcard.js mcPal reads them; ink and edge (optional): the logo's own fill and outline;
-   f: the title font; k: how much bigger (or smaller) than the standard lettering it sets, since the fonts run wide or narrow; tt:'none' prints the name as typed; w: a heavier weight for a thin font;
+   f: the title font; k: how much bigger (or smaller) than the standard lettering it sets, since the fonts run wide or narrow; tt:'none' prints the name as typed; w: a heavier weight for a thin font; sh: rings or a block round the letters, in the look's palette (the name is then one flat colour);
    wash: the tint at the top of the page, where accent b would muddy it */
 const BRANDS={
  prime:{n:'Prime Time',pal:['#0a0f2e','#182660','#f5c542','#4f8cff'],f:"'Anton'",k:1.12,ls:'.02em'},
  inferno:{n:'Inferno',pal:['#170504','#3d0d06','#ff7a1a','#ffd23a'],f:"'Alfa Slab One'",k:.8,ls:'0'},
  neon:{n:'Neon',pal:['#0c0620','#2a1056','#38e1ff','#ff4fd8'],f:"'Russo One'",k:.84,ls:'.01em'},
  steel:{n:'Steel',pal:['#0e1013','#2a2f37','#d7dde6','#e2332b'],wash:'#d7dde6',f:"'Black Ops One'",k:.8,ls:'.01em'},
- varsity:{n:'Varsity',pal:['#05140c','#0f3a24','#f1e6c4','#3fd27a'],f:"'Graduate'",k:.8,ls:'.02em',w:700},
+ varsity:{n:'Varsity',pal:['#05140c','#0f3a24','#f1e6c4','#3fd27a'],f:"'Graduate'",k:.8,ls:'.05em',w:700,
+  /* a chenille patch: cream felt on a green backing with a dark stitched edge */sh:c=>rings([[.055,c[0]],[.12,`color-mix(in srgb,${c[3]} 70%,#000)`],[.16,c[2]]])},
  hollywood:{n:'Hollywood',pal:['#0d070d','#320c2a','#ff4fa3','#ffd36b'],f:"'Bungee'",k:.72,ls:'0'},
  arcade:{n:'Arcade',pal:['#050a08','#0c2a1e','#5dff8f','#ff5c5c'],wash:'#5dff8f',f:"'Press Start 2P'",k:.52,ls:'-.04em'},
  strong:{n:'Strong Style',pal:['#0a0a0c','#1c1c20','#f4f1ea','#d7263d'],f:"'Dela Gothic One'",k:.7,ls:'0',ink:'linear-gradient(#fff,#f4f1ea)',edge:'#0a0a0c'},
  midnight:{n:'Midnight',pal:['#0a0712','#221238','#c9b2ff','#e0304e'],f:"'Pirata One'",k:1.15,ls:'.01em',tt:'none'},
  outlaw:{n:'Outlaw',pal:['#160d06','#3d2412','#efcf97','#d9622b'],f:"'Rye'",k:.76,ls:'0'},
- comic:{n:'Comic Book',pal:['#0b2f8f','#1246b8','#ffe03a','#f0283f'],wash:'#4f9dff',f:"'Bangers'",k:1.12,ls:'.03em',ink:'linear-gradient(#fff27a,#ffd400)',edge:'#000000'},
+ comic:{n:'Comic Book',pal:['#0a2a33','#14586a','#ffcf4a','#e8483b'],wash:'#14586a',f:"'Bangers'",k:1.12,ls:'.05em',sh:()=>`${rings([[.05,'#0a0a0c']])},${block(1,9,.012,'#0a0a0c')}`},
  blacktie:{n:'Black Tie',pal:['#070707','#1b1712','#e5c579','#f3ead6'],f:"'Limelight'",k:.86,ls:'.01em'}};
 const BR_IDS=Object.keys(BRANDS),AR_IDS=Object.keys(ART);
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
@@ -99,7 +117,7 @@ function brandOf(k){if(typeof S==='undefined'||!S||!k)return null;const m=S.onli
 /* what the match card paints a show with: its colours, its lettering and its backdrop */
 function brTheme(k){return brThemeId(brandOf(k))}
 /* the same, by the look's id (a reveal that renamed its shows keeps each one's look by id: leaguesync.js lgTwPair) */
-function brThemeId(id){const p=parts(id);if(!p)return null;const c=BRANDS[p[0]],t=BRANDS[p[1]];return {id,pal:c.pal,ink:c.ink,edge:c.edge,wash:c.wash,w:t.w||400,f:t.f,k:t.k,ls:t.ls,tt:t.tt,art:ART[p[2]].f(c.pal[2],c.pal[3])}}
+function brThemeId(id){const p=parts(id);if(!p)return null;const c=BRANDS[p[0]],t=BRANDS[p[1]];return {id,pal:c.pal,ink:c.ink,edge:c.edge,wash:c.wash,w:t.w||400,sh:t.sh&&t.sh(c.pal),f:t.f,k:t.k,ls:t.ls,tt:t.tt,art:ART[p[2]].f(c.pal[2],c.pal[3])}}
 /* a show's name in its own lettering (standings and reveal titles, the league card, the title screen) */
 function brNameId(id,txt){const t=esc(txt==null?'':txt),b=brThemeId(id);if(!b)return t;return `<span class="brn" style="--br-f:${b.f};--br-a:${b.pal[2]};--br-ls:${b.ls};--br-w:${b.w}${b.tt?`;--br-tt:${b.tt}`:''}">${t}</span>`}
 function brName(k,txt){return brNameId(brandOf(k),txt)}
@@ -113,11 +131,11 @@ function brPick(o){o=o||{};BRSEL=brOk(o.sel)?o.sel:o.classic?null:brDefault();co
  return `<label>Your show's look</label><div class="brpick"${o.input?` data-in="${o.input}"`:''}${o.classic?' data-cl="1"':''}${o.dflt?` data-nm="${esc(o.dflt)}"`:''}${o.fold?' data-fold="1"':''}>${inner(String(o.name||'').trim()||'Your show',!!o.classic,!!o.fold)}</div>`}
 const bk=(id,b)=>{const t=brThemeId(id),a=t.art.bk;return `background:${a?a+',':''}${b?t.pal[0]:t.pal[1]}`};
 function inner(nm,cl,fold){const on=BRSEL,q=parts(on)||['prime','prime','prime'],mix=!!on&&on.includes('.');
- const sw=id=>{const b=BRANDS[id],t=brThemeId(id);return `<button type="button" class="brsw${on===id?' on':''}" aria-pressed="${on===id}" onclick="brSel('${id}',this)" style="--b1:${b.pal[1]};--ba:${b.pal[2]};--bb:${b.pal[3]};--bf:${b.f};--bk:${b.k};--bls:${b.ls};--bw:${b.w||400};--btt:${b.tt||'uppercase'};--bart:${t.art.bk||'none'}"><span class="brsn" style="--bl:${nm.length}">${esc(nm)}</span><span class="brsl">${esc(b.n)}</span></button>`};
+ const sw=id=>{const b=BRANDS[id],t=brThemeId(id);return `<button type="button" class="brsw${on===id?' on':''}" aria-pressed="${on===id}" onclick="brSel('${id}',this)" style="--b1:${b.pal[1]};--ba:${b.pal[2]};--bb:${b.pal[3]};--bf:${b.f};--bk:${b.k};--bls:${b.ls};--bw:${b.w||400};--btt:${b.tt||'uppercase'};--bart:${t.art.sw||t.art.bk||'none'}"><span class="brsn" style="--bl:${nm.length}">${esc(nm)}</span><span class="brsl">${esc(b.n)}</span></button>`};
  const opt=(i,v,st,txt,lab)=>`<button type="button" class="bropt${q[i]===v&&on?' on':''}" aria-pressed="${q[i]===v&&!!on}" aria-label="${esc(lab)}" title="${esc(lab)}" onclick="brPart(${i},'${v}',this)" style="${st}">${txt}</button>`;
  return `<div class="brpvw">${typeof mcSample==='function'?mcSample(on,nm):''}</div>
  ${fold?`<button type="button" class="mini brmore" aria-expanded="${ALL}" onclick="brAll(this)">${ALL?'Close the looks ▴':'Change the look ▾'}</button>`:''}
- <div class="brall${fold&&!ALL?' shut':''}"><div class="brgrid">${cl?`<button type="button" class="brsw brcl${on===null?' on':''}" aria-pressed="${on===null}" onclick="brSel('',this)"><span class="brsn" style="--bl:${nm.length}">${esc(nm)}</span><span class="brsl">Classic</span></button>`:''}${BR_IDS.map(sw).join('')}</div>
+ <div class="brall${fold&&!ALL?' shut':''}"><div class="brgrid">${cl?`<button type="button" class="brsw brcl${on===null?' on':''}" aria-pressed="${on===null}" onclick="brSel('',this)"><span class="brsn" style="--bl:${nm.length};text-shadow:${rings([[.09,'#07071a'],[.16,'#ffd23a'],[.2,'#07071a'],[.27,'#ff2f5e'],[.31,'#07071a'],[.38,'#2fb4ff']])},0 0 1em #6a2cff">${esc(nm)}</span><span class="brsl">Classic</span></button>`:''}${BR_IDS.map(sw).join('')}</div>
  <details class="brmix"${OPEN?' open':''} ontoggle="brOpen(this.open)"><summary>Mix your own${mix?' <b>✓</b>':''}</summary>
  <span class="brml">Colors</span><div class="bropts c">${BR_IDS.map(id=>{const c=BRANDS[id].pal;return opt(0,id,`background:linear-gradient(90deg,${c[1]} 0 40%,${c[2]} 40% 72%,${c[3]} 72%)`,'',BRANDS[id].n+' colors')}).join('')}</div>
  <span class="brml">Lettering</span><div class="bropts t">${BR_IDS.map(id=>{const b=BRANDS[id];return opt(1,id,`font-family:${b.f},sans-serif;font-weight:${b.w||400};--ok:${b.k}`,'Aa',b.n+' lettering')}).join('')}</div>
@@ -131,6 +149,6 @@ function brPart(i,v,el){const p=(parts(BRSEL)||parts(BR_IDS[0])).slice();p[i]=v;
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.id)return;const p=document.querySelector(`.brpick[data-in="${t.id}"]`);if(p)redraw(p)});
 /* the league's picks (seat → id) into this device's view; a seat that hasn't picked keeps its show's own look */
 function brApply(brands){if(!brands||typeof S==='undefined'||!S||!S.online)return;S.online.brand=S.online.brand||{};for(const k in brands)if(brOk(brands[k])&&BK.test(k))S.online.brand[localKey(k)]=brands[k]}
-Object.assign(window,{brArt:(k,a,b)=>ART[k].f(a,b),BRANDS,brandOf,brTheme,brThemeId,brName,brNameId,brPick,brSel,brPart,brAll,brOpen:v=>{OPEN=v},brApply,brOk,brDefault});
+Object.assign(window,{brArt:(k,...c)=>ART[k].f(...c),brRings:rings,BRANDS,brandOf,brTheme,brThemeId,brName,brNameId,brPick,brSel,brPart,brAll,brOpen:v=>{OPEN=v},brApply,brOk,brDefault});
 Object.defineProperty(window,'BRSEL',{get:()=>BRSEL,set:v=>{BRSEL=v}});
 })();

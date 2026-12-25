@@ -350,7 +350,8 @@ const css4=`@media ${MQ}{
  ${RV}{max-width:1700px;margin-top:2px}
  ${RV} .mcp.on{display:flex;flex-direction:column;height:calc(100vh - 66px);min-height:560px}
  ${RV} .mch{flex:none;padding:12px 12px 10px}
- ${RV} .mclogo{font-size:min(52px,calc(900px * var(--mc-tk,1) / var(--n)))}
+ ${RV} .mcbk b{font-size:calc(15px * var(--mc-lk,1))}
+ ${RV} .mclogo{font-size:min(var(--mc-dk,52px),calc(900px * var(--mc-tk,1) / var(--n)))}
  ${RV} .mch::before{font-size:130px}
  ${RV} .mcrows{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);direction:rtl}
  ${RV} .mcrows>*{direction:ltr}
@@ -395,7 +396,7 @@ const css4=`@media ${MQ}{
  ${RV} .mcph:has(.mcsv) .mcwin{bottom:calc(var(--sxn) * 1.15 + 4px)}
  ${RV} .mctx>span{font-size:clamp(17px,14cqh,36px)}
  ${RV} .mcno{font-size:min(60cqh,220px)}
- ${RV} .mcr.me .mcbk b{font-size:clamp(18px,3vh,28px)}
+ ${RV} .mcr.me .mcbk b{font-size:calc(clamp(18px,3vh,28px) * var(--mc-lk,1))}
  /* Meatopia's home cities (matchcard.js): the scene covers the taller banner, and the name plate clears the bigger stats */
  ${RV} .mcci{background-size:max(100cqw,200cqh) auto}
  ${RV} .cty .mcnm{margin-bottom:calc(var(--sxn) * 1.15 + 8px);padding:6px 12px 5px}

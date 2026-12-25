@@ -11,9 +11,11 @@
 (function(){
 /* a theme: page (bg, bg2), banner (row), banner rule, accent a (names, logo), accent b (VS, kickers), logo fill (ink), logo edge */
 const MC_TV={
- /* Dynamite on TV: white italic wordmark, light blue into purple with a hot edge, the entrance tunnels (brand.js ART.tunnels) */
- dynamite:{bg:'#07071a',bg2:'#15103c',row:'#1a1550',row2:'#08081e',rule:'#8a5cff',a:'#62ccff',b:'#a45cff',ink:'linear-gradient(180deg,#ffffff 48%,#8fdcff 100%)',edge:'#5a2be0',
-  get art(){return Object.assign(brArt('tunnels',this.a,this.b),{rl:'linear-gradient(90deg,#38b6ff,#8a4dff 35%,#ff3d8b 65%,#ff9a2e 88%,#ffd23a)'})}},
+ /* Dynamite on TV: a white italic wordmark inside ring after ring of neon colour (brand.js ART.echo) */
+ dynamite:{bg:'#06060f',bg2:'#120d33',row:'#1a1550',row2:'#08081a',rule:'#8a5cff',a:'#62ccff',b:'#a45cff',ink:'linear-gradient(180deg,#ffffff 48%,#8fdcff 100%)',edge:'#5a2be0',
+  neon:['#ffd23a','#ff8a1f','#ff2f5e','#a03cff','#2fb4ff'],
+  get sh(){const n=this.neon,k='#07071a';return brRings(n.flatMap((c,i)=>[[.05+i*.066,k],[.083+i*.066,c]]))+',0 0 .7em #7a3cff'},
+  get art(){return brArt('echo',this.a,this.b,this.neon)}},
  collision:{bg:'#170504',bg2:'#330904',row:'#3a0c07',row2:'#1d0604',rule:'#ff7a1a',a:'#ffd23a',b:'#ff4a26',ink:'linear-gradient(180deg,#fffbd0 0,#ffd23a 35%,#ff8a1c 65%,#e8291c 100%)',edge:'#5c0c05'},
  rampage:{bg:'#050f08',bg2:'#0c2410',row:'#0f2a12',row2:'#07170a',rule:'#8cf03c',a:'#c2ff5c',b:'#f2f2f2',ink:'linear-gradient(180deg,#f6ffe6 0,#c2ff5c 50%,#52b81c 100%)',edge:'#0b2908'},
  roh:{bg:'#0c0909',bg2:'#260709',row:'#2a090d',row2:'#150506',rule:'#c8a646',a:'#e3c160',b:'#e0242c',ink:'linear-gradient(180deg,#fff4cf 0,#e3c160 55%,#9c7a22 100%)',edge:'#6b0a10'},
@@ -40,7 +42,7 @@ function mcShow(o,b){if(b.brand==='x')return String(b.label||'Dream matches').re
 /* what a poster is called: the show on a TV night; on a PPV every booker runs the same event, so it's whose card it is */
 function mcWho(o,b){if(b.brand==='x'||!o.ppv)return mcShow(o,b);const k=b.brand;const n=String(srNm(k)||'').trim();/* a booker who left their name blank is "You" */return /^you$/i.test(n)?'Your card':`${n}’s card`}
 /* a look (brand.js brThemeId) as a theme */
-const mcLook=br=>Object.assign(mcPal(br.pal),br.ink?{ink:br.ink}:{},br.edge?{edge:br.edge}:{},{wash:br.wash,tw:br.w,tf:br.f,tk:br.k,tl:br.ls,tt:br.tt,art:br.art});
+const mcLook=br=>Object.assign(mcPal(br.pal),br.ink?{ink:br.ink}:{},br.edge?{edge:br.edge}:{},{wash:br.wash,tw:br.w,tf:br.f,tk:br.k,tl:br.ls,tt:br.tt,sh:br.sh,art:br.art});
 function mcTheme(o,b){if(b.brand==='x')return MC_TV.dream;const nm=mcShow(o,b);
  if(o.ppv){const k=mcPxKey(o);if(k&&MC_PX[k])return mcPal(MC_PX[k])}
  /* the look its GM picked (brand.js): its colours and its title lettering */
@@ -49,7 +51,7 @@ function mcTheme(o,b){if(b.brand==='x')return MC_TV.dream;const nm=mcShow(o,b);
  const tk=MC_TV_KEY[String(nm).toLowerCase()];if(tk)return MC_TV[tk];
  /* a solo show by another name keeps the classic look of the slot it plays in */
  if(typeof S!=='undefined'&&S&&!S.online&&b.brand==='p')return MC_TV.dynamite;return mcPal(MC_ANY[mcHash(nm)%MC_ANY.length])}
-const mcVars=t=>`--mc-bg:${t.bg};--mc-bg2:${t.bg2};--mc-row:${t.row};--mc-row2:${t.row2};--mc-rule:${t.rule};--mc-a:${t.a};--mc-b:${t.b};--mc-ink:${t.ink};--mc-edge:${t.edge}${t.tf?`;--mc-tf:${t.tf};--mc-tw:${t.tw||400};--mc-ts:normal;--mc-tk:${t.tk};--mc-tl:${t.tl};--mc-fit:155cqw${t.tt?`;--mc-tt:${t.tt}`:''}`:''}${t.art?Object.entries({hd:t.art.hd,bk:t.art.bk,rl:t.art.rl,rh:t.art.rh,fd:t.art.fd,ho:t.art.hold,gh:t.art.hd&&'none'}).filter(e=>e[1]).map(([k,v])=>`;--mc-${k}:${v}`).join(''):''}${t.wash?`;--mc-w:${t.wash}`:''}`;
+const mcVars=t=>`--mc-bg:${t.bg};--mc-bg2:${t.bg2};--mc-row:${t.row};--mc-row2:${t.row2};--mc-rule:${t.rule};--mc-a:${t.a};--mc-b:${t.b};--mc-ink:${t.ink};--mc-edge:${t.edge}${t.tf?`;--mc-tf:${t.tf};--mc-tw:${t.tw||400};--mc-ts:normal;--mc-tk:${t.tk};--mc-tl:${t.tl};--mc-fit:155cqw${t.tt?`;--mc-tt:${t.tt}`:''}`:''}${t.art?Object.entries({hd:t.art.hd,bk:t.art.bk,rl:t.art.rl,rh:t.art.rh,fd:t.art.fd,ho:t.art.hold,gh:t.art.hd&&'none',gn:t.art.gn,...Object.fromEntries(Object.entries(t.art.lb||{}).map(([k,v])=>[k==='c'?'lc2':'l'+k,v]))}).filter(e=>e[1]).map(([k,v])=>`;--mc-${k}:${v}`).join(''):''}${t.sh?`;--mc-sh:${t.sh};--mc-lc:${t.ink&&t.tf?t.a:'#fff'};--mc-ink:none;--mc-fl:none;--mc-dk:36px`:''}${t.wash?`;--mc-w:${t.wash}`:''}`;
 /* a poster with one banner still face down, for the look picker (brand.js); no id: the classic look */
 window.mcSample=(id,nm)=>{const br=brThemeId(id);return `<div class="mcp on" style="${mcVars(br?mcLook(br):MC_TV.dynamite)}"><div class="mch" data-nm="${esc(nm)}"><div class="mclogo" style="--n:${Math.max(6,nm.length)}">${esc(nm)}</div><div class="mcsub">Week 1</div></div><div class="mcrows"><div class="mcr me"><div class="mcbk"><b>Main event</b></div></div></div></div>`};
 /* names the way a poster prints them: the first name small over the last name */
@@ -182,8 +184,8 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mch::before{content:attr(data-nm);display:var(--mc-gh,block);position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);font:var(--mc-tw,800) 118px/1 var(--mc-tf,var(--mc-f));text-transform:var(--mc-tt,uppercase);letter-spacing:-.01em;white-space:nowrap;
  color:transparent;-webkit-text-stroke:1.5px color-mix(in srgb,var(--mc-a) 22%,transparent);pointer-events:none}
 .mclogo,.mcsub{position:relative}
-.mclogo{display:inline-block;max-width:100%;font:var(--mc-ts,italic) var(--mc-tw,900) min(44px,calc(640px * var(--mc-tk,1) / var(--n)),calc(var(--mc-fit,220cqw) * var(--mc-tk,1) / var(--n)))/.9 var(--mc-tf,'BC'),Impact,sans-serif;text-transform:var(--mc-tt,uppercase);letter-spacing:var(--mc-tl,.01em);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 .08em .04em;
- background:var(--mc-ink);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 var(--mc-edge)) drop-shadow(0 -1px 0 var(--mc-edge))}
+.mclogo{display:inline-block;font:var(--mc-ts,italic) var(--mc-tw,900) min(44px,calc(640px * var(--mc-tk,1) / var(--n)),calc(var(--mc-fit,220cqw) * var(--mc-tk,1) / var(--n)))/.9 var(--mc-tf,'BC'),Impact,sans-serif;text-transform:var(--mc-tt,uppercase);letter-spacing:var(--mc-tl,.01em);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:.4em .4em;margin:-.4em -.32em -.36em;max-width:calc(100% + .64em);
+ background:var(--mc-ink);-webkit-background-clip:text;background-clip:text;color:var(--mc-lc,transparent);text-shadow:var(--mc-sh,none);filter:var(--mc-fl,drop-shadow(0 3px 0 var(--mc-edge)) drop-shadow(0 -1px 0 var(--mc-edge)))}
 .mcsub{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;font:800 11px/1 var(--mc-f);letter-spacing:.22em;text-transform:uppercase;color:#fff}
 .mcsub::before,.mcsub::after{content:'';flex:0 1 44px;height:2px;background:var(--mc-b)}
 .mcrows{display:flex;flex-direction:column;container-type:inline-size;
@@ -196,16 +198,16 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 /* face down: a match still to be announced — the banner's number huge and outlined behind its label, on a dot screen that clears toward the middle */
 .mcbk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;overflow:hidden;z-index:2;transition:opacity .25s .2s;
  background:var(--mc-fd,radial-gradient(42% 90% at 50% 50%,var(--mc-row2) 30%,transparent 100%)),var(--mc-bk,radial-gradient(circle,color-mix(in srgb,var(--mc-b) 26%,transparent) 1px,transparent 1.6px) 0 0/6px 6px),var(--mc-row2)}
-.mcno{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:800 calc(var(--lh) * 1.15)/1 var(--mc-f);letter-spacing:-.02em;color:transparent;
+.mcno{display:var(--mc-gn,block);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:800 calc(var(--lh) * 1.15)/1 var(--mc-f);letter-spacing:-.02em;color:transparent;
  -webkit-text-stroke:1.5px color-mix(in srgb,var(--mc-a) 26%,transparent);pointer-events:none}
-.mcbk b{position:relative;font:800 13px/1 var(--mc-f);letter-spacing:.2em;text-transform:uppercase;color:#fff;padding:6px 12px 5px;background:color-mix(in srgb,var(--mc-b) 24%,#000);box-shadow:inset 0 0 0 1.5px var(--mc-b)}
-.mcr.me .mcbk b{font-size:18px;padding:7px 16px 6px;color:#111;background:var(--mc-a);box-shadow:none}
+.mcbk b{position:relative;font:var(--mc-lfs,normal) 800 calc(13px * var(--mc-lk,1))/1 var(--mc-f);letter-spacing:var(--mc-lsp,.2em);text-transform:uppercase;color:var(--mc-lc2,#fff);padding:6px 12px 5px;background:var(--mc-lbg,color-mix(in srgb,var(--mc-b) 24%,#000));box-shadow:var(--mc-lbx,inset 0 0 0 1.5px var(--mc-b));text-shadow:var(--mc-lts,none)}
+.mcr.me .mcbk b{font-size:calc(18px * var(--mc-lk,1));padding:7px 16px 6px;color:var(--mc-lc2,#111);background:var(--mc-lbg,var(--mc-a));box-shadow:var(--mc-lbx,none)}
 .mcbk .twdrum{position:relative;display:none;color:var(--mc-a);background:#000;padding:4px 6px}.mcr.drum .mcbk .twdrum{display:inline-flex}
 /* next up: the label and the number light */
 .mcr.cur:not(.up) .mcbk{box-shadow:inset 0 0 0 2px var(--mc-a)}
 /* the line on its edges turns with it, whatever the look draws there */
 .mcr.cur:not(.up)::before,.mcr.cur:not(.up):last-child::after{height:2px;background:var(--mc-a)}
-.mcr.cur:not(.up) .mcbk b{color:#111;background:var(--mc-a);box-shadow:none}
+.mcr.cur:not(.up) .mcbk b{color:#111;background:var(--mc-a);box-shadow:none;text-shadow:none}
 .mcr.cur:not(.up) .mcno{-webkit-text-stroke-color:color-mix(in srgb,var(--mc-a) 45%,transparent)}
 .mcr.up .mcbk{opacity:0;pointer-events:none}
 /* v942: the turn-over's 3D ends with it. A banner left in its own 3D layer (a held end frame, backface-visibility, perspective on the
