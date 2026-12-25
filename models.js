@@ -58,10 +58,17 @@ function bicep(B,build){const K=Object.keys(B).filter(k=>k!=='build'),cp=(q,p)=>
  /* the side of the chest runs up into the arm, with no corner left where the arm was */
  if(build==='big'){let yb=0,xb=0;for(let y=50;y<80;y++)for(let x=CX;x<W;x++)if(B.pa[at(x,y)]===3&&B.lf[at(x,y)]===s){if(y>yb){yb=y;xb=0}xb=Math.max(xb,x)}
   let xe=0;for(let x=CX;x<W;x++)if(B.pa[at(x,82)]===1)xe=x;if(yb&&xe)for(let y=yb-5;y<82;y++){const l=Math.round(y<=yb?W:xb+1+(xe-xb-1)*(y-yb)/(82-yb));for(let x=l+1;x<W;x++)if(B.pa[at(x,y)]===1)B.pa[at(x,y)]=0}}
- /* the top edge of the upper arm, from the shoulder out to the forearm */
- const T=[];for(let x=CX+16;x<W;x++){let y=0;while(y<70&&!B.pa[at(x,y)])y++;if(B.pa[at(x,y)]!==3||B.lf[at(x,y)]!==s){if(T.length>3)break;continue}T.push([x,y])}if(T.length<6)continue;
- const i0=T.findIndex(q=>q[1]<=T[0][1]-1),a=T[Math.max(0,i0)],top=Math.min(...T.map(q=>q[1])),pk=T.filter(q=>q[1]===top).pop(),w=pk[0]-a[0],h=a[1]-top-2;if(w<5||h<4)continue;
- for(const [x,y] of T){if(x<a[0])continue;const u=Math.min(1,(x-a[0])/w),v=Math.max(0,x-pk[0])/4,z=Math.round(a[1]-h*(1-(1-u)**2.1)+v*v);if(z<y)for(let j=y-1;j>=z;j--){cp(at(x,j),at(x,y));B.ln[at(x,j)]=0;B.lv[at(x,j)]=4;if(j===y-1)for(let e=0;e<3;e++){const q=at(x,y+e);if(B.pa[q]===3){B.lv[q]=Math.max(4,B.lv[q]);B.ln[q]=0}}}else for(let j=y;j<z;j++)if(B.pa[at(x,j)]===3)B.pa[at(x,j)]=0}}}
+ /* the top edge of the upper arm, from the shoulder out to where the forearm goes straight up, read from below: the fist is above it */
+ const arm=p=>(B.pa[p]===3||B.pa[p]===4)&&B.lf[p]===s,T=[];for(let x=CX+16;x<W;x++){let y=80;while(y&&!arm(at(x,y)))y--;while(y&&arm(at(x,y-1)))y--;if(!y){if(T.length>3)break;continue}const m=T.length;if(m&&y<T[m-1][1]-4||m>1&&y<T[m-2][1]-7)break;T.push([x,y])}if(T.length<6)continue;
+ const i0=T.findIndex(q=>q[1]<=T[0][1]-1),a=T[Math.max(0,i0)],top=Math.min(...T.map(q=>q[1])),big=build==='big',end=T[T.length-1][0];
+ /* a dome: up from the shoulder, highest two thirds of the way along, and down again before it meets the forearm. Each column of the arm is laid
+    out again under it, so the light and the creases bend with the edge */
+ const len=end-a[0]+1,h=a[1]-top,rise=Math.min(h-1,Math.round(len*(big?.6:.55)));if(len<8||rise<3)continue;
+ for(const [x,y] of T){if(x<a[0])continue;const u=(x-a[0]+.5)/len,z=Math.round(a[1]-rise*(u<.64?1-(1-u/.64)**2:1-.3*((u-.64)/.36)**2));let b=y;while(b<H-1&&arm(at(x,b+1)))b++;if(z===y||b-y<6)continue;
+  const C=[];for(let j=y;j<=b;j++){const c={};for(const k of K)c[k]=B[k][at(x,j)];C.push(c)}for(let j=y;j<z;j++)B.pa[at(x,j)]=0;
+  for(let j=z;j<=b;j++){const c=C[Math.round((j-z)/(b-z)*(b-y))],q=at(x,j);for(const k of K)B[k][q]=c[k];if(j<z+3&&!c.ln)B.lv[q]=Math.max(4,B.lv[q])}}
+ /* a big man's forearm is cut thin by the edge of the card: it gets some width back on the inside, down to the bicep */
+ if(big)for(let y=0;y<80;y++){let x=end-3;while(x<W&&!B.pa[at(x,y)])x++;if(x<=end-3||x>end+4||B.pa[at(x,y)]!==4)continue;const d=Math.min(3,x-end+3);for(let k=0;k<3;k++)cp(at(x-d+k,y),at(x+k,y));for(let k=3-d;k<3;k++)cp(at(x+k,y),at(x+3,y))}}}
 /* the waist sits a little higher than the maps have it and the legs part lower down, which leaves the hips their room: everything from the
    ribs down reads as further down than it is, and the gap between the legs moves down GAP rows */
 const GAP={lean:1,athletic:1,big:-1,woman:2,strongwoman:4,bigwoman:5},low_=b=>b>2.5?2.5+(b-2.5)*1.27:b;
