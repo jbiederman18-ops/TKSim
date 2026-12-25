@@ -358,6 +358,8 @@ const css4=`@media ${MQ}{
  ${RV} .mcrows:has(>.mcr.me:first-child){grid-template-rows:minmax(0,1.35fr)}
  ${RV} .mcrows:has(>.mcr:last-child:nth-child(even))>.mcr.me+.mcr{grid-column:1/-1}
  ${RV} .mcr:not(.me){box-shadow:inset 1px 0 0 color-mix(in srgb,var(--mc-rule) 30%,transparent)}
+ /* two columns: the last banner's bottom line would only cover half the width, and the fans bar has a line of its own */
+ ${RV} .mcr:last-child:not(.me):not(.cur)::after,${RV} .mcr.up:last-child:not(.me)::after{content:none}
  ${RV} .mcr{display:flex;flex-direction:column;min-height:0}
  ${RV} .mcfr{flex:1;height:auto;min-height:0;container-type:size;--fw:min(calc(100cqh * .82),34cqw)}
  ${RV} .mcr.me .mcfr{--fw:min(calc(100cqh * .85),26cqw)}

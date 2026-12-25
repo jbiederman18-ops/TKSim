@@ -1,5 +1,5 @@
 /* v506: PPV reveals. Each pay-per-view's reveal gets its own stage, styled after the real show's look: Royal Rumble's
-   entrant numbers, Revolution's neon hexagon and grid, WrestleMania's marquee, Double or Nothing's felt, neon and hanging
+   entrant numbers, Revolution's neon hexagon and grid, WrestleMania’s gold frame, Double or Nothing's felt, neon and hanging
    casino chip, Money in the Bank's ladders and briefcase, All In's stadium lights, SummerSlam's sunset, All Out's
    Chicago stripes and stars, Full Gear's desert sunset and gold-rimmed gear.
    Only the stage changes: the fonts, plates, chart lines and straight edges stay the game's own. Picked by the show's
@@ -48,9 +48,9 @@ revolution:{name:'Revolution',wk:8,css:`
 mania:{name:'WrestleMania',wk:12,css:`
 .px-mania .sheet{background:linear-gradient(180deg,#1b0f33 0,#0e0918 420px,#0b0a0e 100%)}
 .px-mania .pxd{background:repeating-conic-gradient(from 0deg at 50% 120px,rgba(245,207,104,.07) 0 4deg,transparent 4deg 12deg);-webkit-mask:radial-gradient(circle at 50% 120px,#000 10%,transparent 70%);mask:radial-gradient(circle at 50% 120px,#000 10%,transparent 70%)}
-.px-mania .sr-title{display:table;margin:14px auto 0;padding:14px 20px 10px;color:#f5cf68;background:#140a24;
- box-shadow:0 0 0 2px #f5cf68,0 0 30px rgba(245,207,104,.35);
- background-image:radial-gradient(circle,#ffe9a8 2px,transparent 2.6px),radial-gradient(circle,#ffe9a8 2px,transparent 2.6px);background-size:12px 12px;background-position:0 0,0 100%;background-repeat:repeat-x}
+.px-mania .sr-title{display:table;margin:16px auto 4px;padding:12px 18px 10px;color:#f5cf68;background:#140a24;box-shadow:0 0 0 2px #140a24,0 0 0 5px #f5cf68,inset 0 0 0 1px rgba(245,207,104,.55)}
+.px-mania .sr-title::before,.px-mania .sr-title::after{content:'★';font:22px/1 sans-serif;vertical-align:.22em;margin:0 12px 0 0}
+.px-mania .sr-title::after{margin:0 0 0 14px}
 .px-mania .pxtag{color:#d9c3ff}
 .px-mania .livebug b{background:#f5cf68;color:#1b0f33}
 .px-mania .winban.w{background:linear-gradient(180deg,#fff1c0,#f5cf68 55%,#b8862a);color:#1b0f33;box-shadow:0 0 28px rgba(245,207,104,.5)}`,deco:''},
@@ -61,7 +61,7 @@ don:{name:'Double or Nothing',wk:16,css:`
  background:radial-gradient(circle,#0b2b1d 0 44%,transparent 44.5%),repeating-conic-gradient(#f5cf68 0 15deg,#c8302a 15deg 30deg);
  -webkit-mask:radial-gradient(circle,transparent 0 30%,#000 30.5% 50%,transparent 50.5%);mask:radial-gradient(circle,transparent 0 30%,#000 30.5% 50%,transparent 50.5%)}
 .px-don .pxd .chip::after{content:"";position:absolute;left:50%;top:-44px;width:2px;height:44px;margin-left:-1px;background:rgba(245,207,104,.6)}
-.px-don .sr-title{color:#fff5d6;text-shadow:0 0 2px #fff,0 0 8px #ffcf5a,0 0 18px #ff9a2e,0 0 34px rgba(255,90,140,.6)}
+.px-don .sr-title{color:#fff5d6;text-shadow:0 0 2px #7a3000,0 0 7px rgba(255,154,46,.85),0 0 26px rgba(255,90,140,.6)}
 .px-don .pxtag{color:#e8f3ec}
 .px-don .livebug b{background:#f5cf68;color:#0b2b1d}
 .px-don .winban.w::after{content:'  ×2';color:#0b2b1d}
@@ -95,8 +95,8 @@ allin:{name:'All In',wk:24,css:`
  deco:`<div class="lt" style="left:6px"><i></i><i></i><i></i></div><div class="lt" style="right:6px"><i></i><i></i><i></i></div><div class="crowd"></div>`},
 slam:{name:'SummerSlam',wk:28,css:`
 .px-slam .sheet{background:linear-gradient(180deg,#ff8a3d 0,#d23d6a 150px,#3a1440 300px,#120c14 420px,#0b0a0d)}
-.px-slam .pxd .sun{position:absolute;left:50%;top:40px;width:220px;height:220px;margin-left:-110px;border-radius:50%;background:linear-gradient(180deg,#ffe27a,#ff9a3d);-webkit-mask:repeating-linear-gradient(180deg,#000 0 14px,transparent 14px 20px);mask:repeating-linear-gradient(180deg,#000 0 14px,transparent 14px 20px);opacity:.55}
-.px-slam .sr-title{color:#fff6e0;text-shadow:3px 3px 0 #3a1440}
+.px-slam .pxd .sun{position:absolute;left:50%;top:40px;width:220px;height:220px;margin-left:-110px;border-radius:50%;background:linear-gradient(180deg,#ffe27a,#ff9a3d);-webkit-mask:repeating-linear-gradient(180deg,#000 0 14px,transparent 14px 20px);mask:repeating-linear-gradient(180deg,#000 0 14px,transparent 14px 20px);opacity:.4}
+.px-slam .sr-title{color:#fff;text-shadow:0 0 2px #3a1440,0 0 2px #3a1440,3px 3px 0 #3a1440}
 .px-slam .pxtag{color:#fff0d6}
 .px-slam .livebug b{background:#3a1440;color:#ffe27a}
 .px-slam .qhcap span{color:#fff6e0}.px-slam .qhcap em{color:#ffd9c4}
@@ -105,6 +105,8 @@ allout:{name:'All Out',wk:32,css:`
 .px-allout .sheet{background:linear-gradient(180deg,#10161c 0,#0b0d10 420px,#0b0b0c)}
 .px-allout .pxd .flag{position:absolute;left:0;right:0;top:0;height:46px;background:linear-gradient(180deg,transparent 0 6px,#7fc4ec 6px 13px,transparent 13px 33px,#7fc4ec 33px 40px,transparent 40px)}
 .px-allout .pxd .flag b{position:absolute;left:0;right:0;top:15px;display:flex;justify-content:center;gap:34px;color:#e8362a;font:16px/1 sans-serif}
+/* two stars each side of the On Air tag */
+.px-allout .pxd .flag b span:nth-child(2){margin-right:112px}
 .px-allout .sr-title{color:#fff;font-size:52px}
 .px-allout .sr-title::after{content:"";display:block;margin:8px auto 0;width:120px;height:4px;background:linear-gradient(90deg,#7fc4ec 0 40%,#e8362a 40% 60%,#7fc4ec 60%)}
 .px-allout .pxtag{color:#a9d8f2}
@@ -123,7 +125,7 @@ gear:{name:'Full Gear',wk:36,css:`
 .px-gear .sr-title::after{content:"";display:block;margin:6px auto 0;width:150px;height:5px;background:linear-gradient(90deg,#8a5a1c,#ffd84a 50%,#8a5a1c)}
 .px-gear .livebug b{background:#ffd84a;color:#1a120b}
 .px-gear .qhcap span,.px-gear .twrd b{color:#f2d79a}
-.px-gear .winban.w{background:linear-gradient(180deg,#fff3b0,#ffd84a 50%,#c08a22);color:#1a120b}`,deco:`<div class="mesa"></div><div class="dust"></div><i class="cog" style="left:-46px;top:58px;--d:120px;--c:#7a4422;opacity:0.85"></i><i class="cog" style="left:338px;top:96px;--d:80px;--c:#6a3a1c;opacity:0.75"></i><i class="cog big" style="left:110px;top:-8px;--d:170px;--c:#2c2a2b;opacity:1"></i>`},
+.px-gear .winban.w{background:linear-gradient(180deg,#fff3b0,#ffd84a 50%,#c08a22);color:#1a120b}`,deco:`<div class="mesa"></div><div class="dust"></div><i class="cog" style="left:calc(50% - 241px);top:58px;--d:120px;--c:#7a4422;opacity:0.85"></i><i class="cog" style="left:calc(50% + 143px);top:96px;--d:80px;--c:#6a3a1c;opacity:0.75"></i><i class="cog big" style="left:calc(50% - 85px);top:-8px;--d:170px;--c:#2c2a2b;opacity:1"></i>`},
 /* All Stars (AS_PPV_NAMES, yearcal.js): the same PPVs, shows from across wrestling history. as:1 entries are only picked in an
    All Stars game; Money in the Bank and All In keep their own stages there. */
 asrumble:{name:'Royal Rumble',as:1,wk:4,css:`

@@ -38,7 +38,7 @@ function mcShow(o,b){if(b.brand==='x')return String(b.label||'Dream matches').re
 /* what a poster is called: the show on a TV night; on a PPV every booker runs the same event, so it's whose card it is */
 function mcWho(o,b){if(b.brand==='x'||!o.ppv)return mcShow(o,b);const k=b.brand;const n=String(srNm(k)||'').trim();/* a booker who left their name blank is "You" */return /^you$/i.test(n)?'Your card':`${n}’s card`}
 /* a look (brand.js brThemeId) as a theme */
-const mcLook=br=>Object.assign(mcPal(br.pal),br.ink?{ink:br.ink}:{},br.edge?{edge:br.edge}:{},{tf:br.f,tk:br.k,tl:br.ls,tt:br.tt,art:br.art});
+const mcLook=br=>Object.assign(mcPal(br.pal),br.ink?{ink:br.ink}:{},br.edge?{edge:br.edge}:{},{wash:br.wash,tw:br.w,tf:br.f,tk:br.k,tl:br.ls,tt:br.tt,art:br.art});
 function mcTheme(o,b){if(b.brand==='x')return MC_TV.dream;const nm=mcShow(o,b);
  if(o.ppv){const k=mcPxKey(o);if(k&&MC_PX[k])return mcPal(MC_PX[k])}
  /* the look its GM picked (brand.js): its colours and its title lettering */
@@ -47,7 +47,7 @@ function mcTheme(o,b){if(b.brand==='x')return MC_TV.dream;const nm=mcShow(o,b);
  const tk=MC_TV_KEY[String(nm).toLowerCase()];if(tk)return MC_TV[tk];
  /* a solo show by another name keeps the classic look of the slot it plays in */
  if(typeof S!=='undefined'&&S&&!S.online&&b.brand==='p')return MC_TV.dynamite;return mcPal(MC_ANY[mcHash(nm)%MC_ANY.length])}
-const mcVars=t=>`--mc-bg:${t.bg};--mc-bg2:${t.bg2};--mc-row:${t.row};--mc-row2:${t.row2};--mc-rule:${t.rule};--mc-a:${t.a};--mc-b:${t.b};--mc-ink:${t.ink};--mc-edge:${t.edge}${t.tf?`;--mc-tf:${t.tf};--mc-tw:400;--mc-ts:normal;--mc-tk:${t.tk};--mc-tl:${t.tl};--mc-fit:155cqw${t.tt?`;--mc-tt:${t.tt}`:''}`:''}${t.art?Object.entries({hd:t.art.hd,bk:t.art.bk,rl:t.art.rl,rh:t.art.rh}).filter(e=>e[1]).map(([k,v])=>`;--mc-${k}:${v}`).join(''):''}`;
+const mcVars=t=>`--mc-bg:${t.bg};--mc-bg2:${t.bg2};--mc-row:${t.row};--mc-row2:${t.row2};--mc-rule:${t.rule};--mc-a:${t.a};--mc-b:${t.b};--mc-ink:${t.ink};--mc-edge:${t.edge}${t.tf?`;--mc-tf:${t.tf};--mc-tw:${t.tw||400};--mc-ts:normal;--mc-tk:${t.tk};--mc-tl:${t.tl};--mc-fit:155cqw${t.tt?`;--mc-tt:${t.tt}`:''}`:''}${t.art?Object.entries({hd:t.art.hd,bk:t.art.bk,rl:t.art.rl,rh:t.art.rh,fd:t.art.fd,gh:t.art.hd&&'none'}).filter(e=>e[1]).map(([k,v])=>`;--mc-${k}:${v}`).join(''):''}${t.wash?`;--mc-w:${t.wash}`:''}`;
 /* a poster with one banner still face down, for the look picker (brand.js); no id: the classic look */
 window.mcSample=(id,nm)=>{const br=brThemeId(id);return `<div class="mcp on" style="${mcVars(br?mcLook(br):MC_TV.dynamite)}"><div class="mch" data-nm="${esc(nm)}"><div class="mclogo" style="--n:${Math.max(6,nm.length)}">${esc(nm)}</div><div class="mcsub">Week 1</div></div><div class="mcrows"><div class="mcr me"><div class="mcbk"><b>Main event</b></div></div></div></div>`};
 /* names the way a poster prints them: the first name small over the last name */
@@ -163,7 +163,7 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 #modal.mcfill .sr-ctl .mini{background:rgba(0,0,0,.35)}#modal.mcfill .sr-ctl .mini.on{background:var(--gold);color:var(--ink)}
 @media (max-width:699px){#modal.mcfill .mcwrap:not(.fold){margin-left:-16px;margin-right:-16px;max-width:none}}
 .srv.mcard .twpair[hidden]{display:none}
-.mcp{display:none;position:relative;--mc-tex:linear-gradient(180deg,color-mix(in srgb,var(--mc-bg2) 90%,var(--mc-b)) 0,transparent 150px);
+.mcp{display:none;position:relative;--mc-tex:linear-gradient(180deg,color-mix(in srgb,var(--mc-bg2) 90%,var(--mc-w,var(--mc-b))) 0,transparent 150px);
  background:var(--mc-tex),linear-gradient(180deg,var(--mc-bg2) 0,var(--mc-bg) 220px,var(--mc-bg) calc(100% - 160px),var(--mc-bg2) 100%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mc-rule) 35%,transparent);color:#fff;overflow:hidden}
 /* the poster's lettering: heavy, upright, condensed */
 .mcp{--mc-f:'BCU','BC','Barlow Condensed',Impact,sans-serif}
@@ -176,8 +176,8 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
  -webkit-mask:linear-gradient(180deg,#000 0,transparent 170px,transparent calc(100% - 150px),#000 100%);mask:linear-gradient(180deg,#000 0,transparent 170px,transparent calc(100% - 150px),#000 100%)}
 .mch::after{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--mc-b) 0 50%,var(--mc-a) 50% 100%)}
 .mch{position:relative;container-type:inline-size;padding:20px 12px 14px;text-align:center;overflow:hidden}
-/* the show's name again, huge and outlined, behind the logo */
-.mch::before{content:attr(data-nm);position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);font:var(--mc-tw,800) 118px/1 var(--mc-tf,var(--mc-f));text-transform:var(--mc-tt,uppercase);letter-spacing:-.01em;white-space:nowrap;
+/* the show's name again, huge and outlined, behind the logo (a look with a backdrop of its own has that there instead) */
+.mch::before{content:attr(data-nm);display:var(--mc-gh,block);position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);font:var(--mc-tw,800) 118px/1 var(--mc-tf,var(--mc-f));text-transform:var(--mc-tt,uppercase);letter-spacing:-.01em;white-space:nowrap;
  color:transparent;-webkit-text-stroke:1.5px color-mix(in srgb,var(--mc-a) 22%,transparent);pointer-events:none}
 .mclogo,.mcsub{position:relative}
 .mclogo{display:inline-block;max-width:100%;font:var(--mc-ts,italic) var(--mc-tw,900) min(44px,calc(640px * var(--mc-tk,1) / var(--n)),calc(var(--mc-fit,220cqw) * var(--mc-tk,1) / var(--n)))/.9 var(--mc-tf,'BC'),Impact,sans-serif;text-transform:var(--mc-tt,uppercase);letter-spacing:var(--mc-tl,.01em);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 .08em .04em;
@@ -193,7 +193,7 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mcr:last-child::after{top:auto;bottom:0}
 /* face down: a match still to be announced — the banner's number huge and outlined behind its label, on a dot screen that clears toward the middle */
 .mcbk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;overflow:hidden;z-index:2;transition:opacity .25s .2s;
- background:radial-gradient(42% 90% at 50% 50%,var(--mc-row2) 30%,transparent 100%),var(--mc-bk,radial-gradient(circle,color-mix(in srgb,var(--mc-b) 26%,transparent) 1px,transparent 1.6px) 0 0/6px 6px),var(--mc-row2)}
+ background:var(--mc-fd,radial-gradient(42% 90% at 50% 50%,var(--mc-row2) 30%,transparent 100%)),var(--mc-bk,radial-gradient(circle,color-mix(in srgb,var(--mc-b) 26%,transparent) 1px,transparent 1.6px) 0 0/6px 6px),var(--mc-row2)}
 .mcno{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:800 calc(var(--lh) * 1.15)/1 var(--mc-f);letter-spacing:-.02em;color:transparent;
  -webkit-text-stroke:1.5px color-mix(in srgb,var(--mc-a) 26%,transparent);pointer-events:none}
 .mcbk b{position:relative;font:800 13px/1 var(--mc-f);letter-spacing:.2em;text-transform:uppercase;color:#fff;padding:6px 12px 5px;background:color-mix(in srgb,var(--mc-b) 24%,#000);box-shadow:inset 0 0 0 1.5px var(--mc-b)}
@@ -201,6 +201,8 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mcbk .twdrum{position:relative;display:none;color:var(--mc-a);background:#000;padding:4px 6px}.mcr.drum .mcbk .twdrum{display:inline-flex}
 /* next up: the label and the number light */
 .mcr.cur:not(.up) .mcbk{box-shadow:inset 0 0 0 2px var(--mc-a)}
+/* the line on its edges turns with it, whatever the look draws there */
+.mcr.cur:not(.up)::before,.mcr.cur:not(.up):last-child::after{height:2px;background:var(--mc-a)}
 .mcr.cur:not(.up) .mcbk b{color:#111;background:var(--mc-a);box-shadow:none}
 .mcr.cur:not(.up) .mcno{-webkit-text-stroke-color:color-mix(in srgb,var(--mc-a) 45%,transparent)}
 .mcr.up .mcbk{opacity:0;pointer-events:none}
