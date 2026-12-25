@@ -109,5 +109,18 @@ const st=document.createElement('style');st.textContent=`
 .sbbar .chips{margin:12px 0;padding:0}.sbbar .btn{margin-top:0}
 .sbgo{position:sticky;bottom:0;z-index:4;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:var(--bg,#0b0b0e)}.sbgo .btn{margin:0}
 .pf-bio{margin-top:6px;font-size:14px;line-height:1.35;color:var(--text)}
+/* the home cities, on the same pixels as the wrestler in front of them */
+img.ct-tech{background:url(city-tech.webp) 50% 18%/cover}img.ct-blood{background:url(city-blood.webp) 50% 18%/cover}img.ct-flip{background:url(city-flip.webp) 50% 18%/cover}img.ct-chaos{background:url(city-chaos.webp) 50% 18%/cover}img.ct-beef{background:url(city-beef.webp) 50% 18%/cover}
+.mcfg img[class^=ct-]{background:none}.fgi.fgpx{fill:currentColor;stroke:none;shape-rendering:crispEdges}
+/* the card: nothing written over the wrestler. A plate in the city's colours holds the words, and the style's mark hangs on its edge */
+.tkc.pxc{--ct:#4a90d8;--pl:#0e1c34}.pxc.blood{--ct:#d83848;--pl:#2a0c18}.pxc.flip{--ct:#2fa860;--pl:#0a2820}.pxc.chaos{--ct:#8c50d8;--pl:#1e0f3c}.pxc.beef{--ct:#d8902c;--pl:#2e1a0c}
+.tkc.pxc .tcf.ph::after,.tkc.pxc .tkst::before{display:none}
+.tkc.pxc .tcb{background:var(--pl);border-top:max(2px,calc(var(--w)*.021)) solid var(--ct);padding:calc(var(--w)*.04) 4px calc(var(--w)*.045) 10px}
+.tkc.pxc .tcn{font-size:calc(var(--w)*.135);text-shadow:none}.tkc.pxc .tcn.ln{font-size:calc(var(--w)*.118)}.tkc.pxc .tcn.xl{font-size:calc(var(--w)*.085)}
+.tkc.pxc :is(.tkst,.tcc){text-shadow:none}.tkc.pxc .tkst{margin-top:calc(var(--w)*.03)}
+.tkc.pxc .tcfg{position:absolute;left:5px;bottom:100%;margin:0;gap:0}.tkc.pxc .tcfg i{background:var(--ct);color:#fff6e0;box-shadow:none}.tkc.pxc .tcfg .fg-ace{background:var(--gold);color:#1b1406}.tkc.pxc .tcfg .fgi{width:80%;height:80%}
+.tkc.pxc .tcgo{top:auto;bottom:100%}.tkc.pxc.ch .tcb{padding-bottom:calc(var(--w)*.2)}
+.sbgrid .pxc .tcc.t{display:none}
+html.lk-hy .sbc .chip.on{background:none;color:var(--mut);box-shadow:inset 0 0 0 1px #3a3b42}.sbc .chip.on::before{content:'';display:inline-block;width:8px;height:8px;margin-right:6px;background:var(--good)}
 @media (min-width:1100px){.sbgrid{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}html.tcards .sbgrid .tkc{--w:132px}}`;document.head.appendChild(st);
 })();
