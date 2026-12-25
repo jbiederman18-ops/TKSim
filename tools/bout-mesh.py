@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds bodies3d.bin: the six 3D bodies bout.js poses and draws (the main event's finish in a Battle for Meatopia reveal).
+"""Builds bodies3d.bin: the thirteen 3D bodies bout.js poses, blends and scales and draws (the main event's finish in a Battle for Meatopia reveal).
 
     pip install numpy scipy fast-simplification && pip download anny --no-deps -d /tmp/anny && unzip /tmp/anny/anny-*.whl -d /tmp/anny/x
     python3 tools/bout-mesh.py /tmp/anny/x/anny/data/mpfb2
@@ -7,7 +7,7 @@
 The body is MakeHuman's base mesh with its shape targets and skeleton (all CC0, as packed in the "anny" package). Each build is shaped
 (BUILD), given the game's proportions (big hands, broad shoulders, legs a little short), its fists closed and feet smoothed into boots,
 then cut down to a few thousand triangles. Every build shares the same triangles, weights and outfit coordinates; only where the points
-sit differs, so the file holds one mesh and six sets of points. The head is left off: bout.js puts the card's own pixel head there."""
+sit differs, so the file holds one mesh and a set of points for each, and bout.js can mix any two (bodyOf). The head is left off: bout.js puts the card's own pixel head there."""
 import gzip, json, struct, sys
 from functools import lru_cache
 from pathlib import Path
@@ -55,7 +55,7 @@ def rot(ax, deg):
     ax = N(ax); a = np.radians(deg); K = np.array([[0, -ax[2], ax[1]], [ax[2], 0, -ax[0]], [-ax[1], ax[0], 0]])
     return np.eye(3)+np.sin(a)*K+(1-np.cos(a))*K@K
 AREA = dict(arm=('Arm',), fore=('ForeArm',), thigh=('UpLeg',), shin=('Leg',), neck=('Neck',), shoulder=('Shoulder',), chest=('Spine2', 'Spine1'), waist=('Spine',), hips=('Hips',))
-def shape(fem, muscle, weight, cup=.5, bulk={}):
+def shape(fem, muscle, weight, cup=.5, bulk={}, gut=0, vee=0, seat=0):
     V = V0.copy(); g = 'female' if fem else 'male'; V += tgt(f'macrodetails/caucasian-{g}-young')
     for m, mw in lerp3('muscle', muscle).items():
         for w, ww in lerp3('weight', weight).items():
@@ -65,6 +65,8 @@ def shape(fem, muscle, weight, cup=.5, bulk={}):
             if fem:
                 for c, cw in lerp3('cup', cup).items():
                     if cw > 0 and c != 'averagecup' and (D/f'targets/breast/female-young-{m}-{w}-{c}-averagefirmness.target.gz').exists(): V += k*cw*tgt(f'breast/female-young-{m}-{w}-{c}-averagefirmness')
+    for n, k in (('stomach/stomach-pregnant-incr', gut), ('torso/torso-vshape-incr', vee), ('buttocks/buttocks-volume-incr', seat)):
+        if k: V += k*tgt(n)
     def at(e):
         if e['strategy'] == 'CUBE': return V[np.unique(F0[G0 == e['cube_name']])].mean(0)
         if e['strategy'] == 'VERTEX': return V[e['vertex_index']]
@@ -98,18 +100,25 @@ def rest(V, J, T, sc):
     out = np.zeros_like(V)
     for i in range(n): out += W[:, i:i+1]*(((V-J[i])*S[i])@R[i].T+X[i])
     return out, X
-def PR(leg, hand, foot, chest, neck, th):
-    d = {'Neck': (neck, .92, neck), 'Spine2': chest, 'Spine1': (1+(chest[0]-1)*.6, 1, 1+(chest[2]-1)*.6)}
+def PR(leg, hand, foot, chest, neck, th, hips=1):
+    d = {'Neck': (neck, .92, neck), 'Spine2': chest, 'Spine1': (1+(chest[0]-1)*.6, chest[1], 1+(chest[2]-1)*.6), 'Spine': (1, chest[1], 1), 'Hips': (hips, 1, 1+(hips-1)*.6)}
     for q in ('Left', 'Right'): d.update({q+'UpLeg': (th, leg, th), q+'Leg': (1+(th-1)*.5, leg, 1+(th-1)*.5), q+'Foot': foot, q+'Hand': hand, q+'Shoulder': (chest[0], 1, 1)})
     return d
-# the builds of looks.js, in models.js's order
+# first the builds of looks.js, in models.js's order, then the shapes only bout.js uses (its SHAPES has the same order)
 BUILD = [
- ('lean',        dict(fem=0, muscle=.80, weight=.42, bulk=dict(arm=1.25, fore=1.25, shoulder=1.1, thigh=1.10, shin=1.12, neck=1.10, waist=1.16)), PR(.88, 1.34, 1.02, (1.14, 1.02, 1.08), 1.08, 1.06)),
- ('athletic',    dict(fem=0, muscle=1, weight=.55, bulk=dict(arm=1.58, fore=1.5, shoulder=1.3, chest=1.1, neck=1.25, thigh=1.16, shin=1.2, waist=1.32)), PR(.87, 1.40, 1.05, (1.28, 1.03, 1.18), 1.2, 1.08)),
- ('big',         dict(fem=0, muscle=1, weight=.88, bulk=dict(arm=1.55, fore=1.52, shoulder=1.35, chest=1.18, neck=1.3, thigh=1.16, shin=1.22, waist=1.26)), PR(.84, 1.50, 1.08, (1.32, 1.04, 1.22), 1.35, 1.14)),
- ('woman',       dict(fem=1, muscle=.75, weight=.42, bulk=dict(arm=1.35, fore=1.3, thigh=1.14, shin=1.15, shoulder=1.12, neck=1.05, waist=1.2)), PR(.88, 1.30, .98, (1.12, 1.02, 1.06), 1.05, 1.08)),
- ('strongwoman', dict(fem=1, muscle=1, weight=.5, bulk=dict(arm=1.6, fore=1.5, thigh=1.26, shin=1.24, shoulder=1.28, chest=1.1, neck=1.12, waist=1.3)), PR(.87, 1.36, 1.0, (1.24, 1.02, 1.12), 1.15, 1.12)),
- ('bigwoman',    dict(fem=1, muscle=.9, weight=.88, bulk=dict(arm=1.5, fore=1.42, thigh=1.18, shin=1.2, shoulder=1.25, chest=1.12, neck=1.15, waist=1.24)), PR(.85, 1.40, 1.02, (1.24, 1.03, 1.16), 1.2, 1.12)),
+ ('lean',        dict(fem=0, muscle=.72, weight=.34, bulk=dict(arm=1.12, fore=1.15, shoulder=1.05, thigh=.98, shin=1.04, neck=1.02, waist=1.04)), PR(.93, 1.32, 1.02, (1.06, 1.04, 1.02), 1.0, 1.0)),
+ ('athletic',    dict(fem=0, muscle=1, weight=.52, vee=.8, bulk=dict(arm=1.62, fore=1.5, shoulder=1.35, chest=1.12, neck=1.25, thigh=1.18, shin=1.2, waist=1.12)), PR(.88, 1.40, 1.05, (1.34, 1.03, 1.2), 1.2, 1.08)),
+ ('big',         dict(fem=0, muscle=1, weight=1, gut=.55, bulk=dict(arm=1.72, fore=1.62, shoulder=1.45, chest=1.24, neck=1.45, thigh=1.36, shin=1.32, waist=1.42)), PR(.84, 1.58, 1.16, (1.42, 1.05, 1.34), 1.5, 1.24, 1.16)),
+ ('woman',       dict(fem=1, muscle=.68, weight=.42, bulk=dict(arm=1.2, fore=1.2, thigh=1.14, shin=1.12, shoulder=1.08, neck=1.0, waist=1.04)), PR(.90, 1.26, .98, (1.08, 1.02, 1.04), 1.0, 1.08, 1.05)),
+ ('strongwoman', dict(fem=1, muscle=1, weight=.5, vee=.5, bulk=dict(arm=1.85, fore=1.65, thigh=1.36, shin=1.3, shoulder=1.4, chest=1.12, neck=1.2, waist=1.2)), PR(.88, 1.40, 1.02, (1.34, 1.02, 1.16), 1.2, 1.18)),
+ ('bigwoman',    dict(fem=1, muscle=.85, weight=1, gut=.35, seat=.5, bulk=dict(arm=1.62, fore=1.48, thigh=1.34, shin=1.28, shoulder=1.3, chest=1.16, neck=1.2, waist=1.4)), PR(.85, 1.42, 1.04, (1.3, 1.03, 1.24), 1.25, 1.22, 1.14)),
+ ('giant',       dict(fem=0, muscle=1, weight=.72, bulk=dict(arm=1.6, fore=1.62, shoulder=1.5, chest=1.2, neck=1.5, thigh=1.26, shin=1.34, waist=1.34)), PR(.93, 1.72, 1.24, (1.42, 1.10, 1.26), 1.5, 1.14, 1.06)),
+ ('stocky',      dict(fem=0, muscle=1, weight=.8, gut=.25, bulk=dict(arm=1.9, fore=1.8, shoulder=1.6, chest=1.3, neck=1.6, thigh=1.5, shin=1.5, waist=1.6)), PR(.68, 1.6, 1.12, (1.6, .94, 1.4), 1.6, 1.34, 1.2)),
+ ('round',       dict(fem=0, muscle=.45, weight=1, gut=1.5, seat=.6, bulk=dict(arm=1.3, fore=1.28, shoulder=1.15, chest=1.2, neck=1.35, thigh=1.3, shin=1.2, waist=1.65)), PR(.76, 1.42, 1.06, (1.22, 1.0, 1.32), 1.35, 1.18, 1.26)),
+ ('skinny',      dict(fem=0, muscle=.4, weight=.12, bulk=dict(arm=.98, fore=1.02, shoulder=.95, thigh=.9, shin=.98, neck=.92, waist=.92)), PR(.99, 1.26, 1.04, (.92, 1.05, .92), .9, .92, .94)),
+ ('amazon',      dict(fem=1, muscle=1, weight=.62, vee=.4, bulk=dict(arm=1.9, fore=1.75, thigh=1.36, shin=1.36, shoulder=1.45, chest=1.16, neck=1.3, waist=1.3)), PR(.98, 1.52, 1.1, (1.42, 1.08, 1.2), 1.3, 1.18, 1.08)),
+ ('roundwoman',  dict(fem=1, muscle=.4, weight=1, gut=1.25, seat=1, bulk=dict(arm=1.45, fore=1.32, thigh=1.36, shin=1.22, shoulder=1.15, chest=1.15, neck=1.15, waist=1.6)), PR(.77, 1.36, 1.0, (1.18, 1.0, 1.28), 1.15, 1.26, 1.28)),
+ ('slimwoman',   dict(fem=1, muscle=.45, weight=.2, bulk=dict(arm=1.0, fore=1.04, thigh=1.0, shin=1.0, shoulder=1.0, neck=.94, waist=.95)), PR(.99, 1.2, .96, (.98, 1.04, .98), .92, .96)),
 ]
 # the bones the game poses, and which of the skeleton's bones each one carries
 RB = ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head']+[s+b for s in ('Left', 'Right') for b in ('Shoulder', 'Arm', 'ForeArm', 'Hand', 'UpLeg', 'Leg', 'Foot')]
@@ -172,4 +181,4 @@ for n, V, J in SH: out += [np.round(J*500).astype('<i2').tobytes(), np.round(V[k
 # each block starts on an even byte
 blob = b''
 for o in out: blob += o+(b'\0' if len(o) % 2 else b'')
-(ROOT/'bodies3d.bin').write_bytes(blob); print(len(keep), 'points,', len(tri), 'triangles,', len(blob)//1024, 'KB; tall:', [round(float(V[keep][:, 1].max()), 1) for _, V, _ in SH], RB)
+(ROOT/'bodies3d.bin').write_bytes(blob); print(len(keep), 'points,', len(tri), 'triangles,', len(blob)//1024, 'KB; tall:', [(n, round(float(V[keep][:, 1].max()), 1), 'waist', round(float(np.ptp(V[keep][np.abs(V[keep][:, 1]-J[1][1]) < .5][:, 2])), 1)) for n, V, J in SH])
