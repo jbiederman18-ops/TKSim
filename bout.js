@@ -80,7 +80,7 @@ function skirt(f){const c=f.kit.skirt;if(c<0)return;const n=18,m=6,hR=f.g.R[0],o
  for(let j=0;j<m;j++)for(let i=0;i<n;i++){const A=j*n+i,D=j*n+(i+1)%n;for(const T of[[P[A],P[D],P[D+n]],[P[A],P[D+n],P[A+n]]]){const [p,q,r]=T,d=(q[0]-p[0])*(r[1]-p[1])-(r[0]-p[0])*(q[1]-p[1]);if(Math.abs(d)<1e-6)continue;const nn=ap(hR,[Math.cos(P[A][3]),.1,Math.sin(P[A][3])]),L=.35+.47*dot(nn,LT)+(i%3===0?-.12:0);
   for(let y=Math.max(0,Math.ceil(Math.min(p[1],q[1],r[1])-.5));y<=Math.min(H-1,Math.max(p[1],q[1],r[1])-.5);y++)for(let x=Math.max(0,Math.ceil(Math.min(p[0],q[0],r[0])-.5));x<=Math.min(W-1,Math.max(p[0],q[0],r[0])-.5);x++){const a=((x+.5-p[0])*(r[1]-p[1])-(r[0]-p[0])*(y+.5-p[1]))/d,b=((q[0]-p[0])*(y+.5-p[1])-(x+.5-p[0])*(q[1]-p[1]))/d;if(a<0||b<0||a+b>1)continue;const z=p[2]*(1-a-b)+q[2]*a+r[2]*b,o=y*W+x;if(z<=Zb[o])continue;Zb[o]=z;Cb[o]=j===m-1?f.kit.trim:c;Lb[o]=L;Ob[o]=f.id;Kb[o]=1;Hb[o]=-1}}}}
 /* the card's own head, set on the neck and turned with it */
-function head(f){const K=f.kit,R=f.g.R[5],J=f.bd.at,jn=J(B.Neck),jh=J(B.Head),p=add(add(f.g.X[B.Head],ap(R,[0,jn[1]+.62-jh[1],.75])),f.at),up=ap(R,[0,1,0]),fw=ap(R,[0,0,1]),an=Math.atan2(up[0],up[1]-up[2]*TILT),c=Math.cos(an),s=Math.sin(an),from=fw[2]<-.42,px_=Math.round(sx(p[0])),py=Math.round(sy(p[1],p[2])),z=p[2],flip=f.face<0;
+function head(f){const K=f.kit,R=f.g.R[5],J=f.bd.at,jn=J(B.Neck),jh=J(B.Head),p=add(add(f.g.X[B.Head],ap(R,[0,jn[1]+.42-jh[1],.6])),f.at),up=ap(R,[0,1,0]),fw=ap(R,[0,0,1]),an=Math.atan2(up[0],up[1]-up[2]*TILT),c=Math.cos(an),s=Math.sin(an),from=fw[2]<-.42,px_=Math.round(sx(p[0])),py=Math.round(sy(p[1],p[2])),z=p[2],flip=f.face<0;
  const lay=(pic,z,only)=>{if(!pic)return;const r=74;for(let y=Math.max(0,py-r);y<Math.min(H,py+r);y++)for(let x=Math.max(0,px_-r);x<Math.min(W,px_+r);x++){const dx=x-px_,dy=y-py,a=dx*c+dy*s,b=-dx*s+dy*c;let i=Math.round(a+(flip?-.5:-.5));if(flip)i=-i-1;i+=K.w/2;const j=Math.round(b+K.cy);if(i<0||j<0||i>=K.w||j>=K.h)continue;const v=pic[j*K.w+i];if(!v)continue;const o=y*W+x;if(z<=Zb[o])continue;Zb[o]=z;Hb[o]=clamp(v[0],0,255)<<16|clamp(v[1],0,255)<<8|clamp(v[2],0,255);Ob[o]=f.id;Kb[o]=9}};
  lay(K.back,from?z+1.2:z-1.6);lay(from?K.behind:K.head[f.mood]||K.head.own,from?z+.1:z+.35)}
 /* what's worn on the back (a cape, wings, the rest of a posse): a flat board fixed between the shoulders, turning, tilting and foreshortened with them */
@@ -99,18 +99,18 @@ function paint(img){const d=img.data,N4=[1,-1,W,-W];for(let y=0,o=0;y<H;y++)for(
 const RING=[[3,0],[-3,0],[0,3],[0,-3],[2,2],[-2,-2]],KEY=[0,0,0],mixc=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
 /* ---------- poses ---------- */
 const mir=q=>[-q[0],q[1],q[2],-q[3],q[4],q[5]],pose=(o,b)=>{const p=Object.assign({hips:[0,0,0],c:[0,0,0],h:[0,0,0],la:[.45,-.8,.3,-.2,.35,.9],ll:[.28,-.95,.14,.08,-1,-.12],at:[0,0,0],g:1,gw:0,toe:.3,orb:0},b||{},o);if(o.la&&!o.ra)p.ra=mir(o.la);if(o.ll&&!o.rl)p.rl=mir(o.ll);if(!p.ra)p.ra=mir(p.la);if(!p.rl)p.rl=mir(p.ll);return p};
-const GUARD=pose({c:[0,10,0],h:[0,-6,0],la:[.5,-.7,.5,-.35,.75,.6],ll:[.34,-.9,.42,.1,-1,-.3],rl:[-.36,-.92,-.05,-.12,-1,-.35]}),
+const GUARD=pose({c:[0,10,0],h:[0,-6,0],la:[.5,-.7,.5,-.35,.75,.6],ll:[.27,-.92,.42,.15,-1,-.3],rl:[-.28,-.94,-.05,-.17,-1,-.35]}),
  LEAP=pose({c:[0,-6,0],la:[.95,.35,.2,.5,.85,.2],ll:[.5,-.5,.7,.2,-.8,-.6],rl:[-.35,-.9,-.2,-.1,-.6,-.8],g:0}),
  LAND=pose({c:[0,34,0],h:[0,-26,0],la:[.7,-.7,.1,.1,-.6,.8],ll:[.6,-.45,.66,.1,-.9,-.42],g:1}),
  STUN=pose({c:[8,14,10],h:[6,10,14],la:[.3,-.95,.12,.1,-.85,.4],ll:[.3,-.92,.24,.1,-1,-.24]}),
  BENT=pose({hips:[0,22,0],c:[0,62,0],h:[0,-4,0],la:[.35,-.7,.6,0,-.6,.8],ll:[.32,-.85,.42,.1,-1,-.3]}),
  FLAT=pose({hips:[0,-90,0],c:[0,2,0],h:[14,4,0],la:[.95,-.2,-.1,.75,-.5,.05],ll:[.32,-.95,.06,.16,-1,-.04],rl:[-.3,-.72,.5,-.1,-.9,-.44]}),
  PLANK=pose({c:[0,-6,0],h:[0,-12,0],la:[.8,-.5,-.35,.5,-.8,-.2],ll:[.18,-1,-.05,.05,-1,-.16],g:0}),
- UPW=pose({c:[0,-6,0],h:[0,-4,0],la:[.55,.85,.1,.12,1,.12],ll:[.42,-.92,.12,.08,-1,-.12]}),
+ UPW=pose({c:[0,-6,0],h:[0,-4,0],la:[.55,.85,.1,.12,1,.12],ll:[.3,-.95,.12,.17,-1,-.12]}),
  ARCH=pose({hips:[0,-24,0],c:[0,-26,0],h:[0,-6,0],la:[.45,.6,.65,-.1,.8,.6],ll:[.34,-.82,.55,.1,-.9,-.6]}),
  SQUAT=pose({hips:[0,10,0],c:[0,24,0],h:[0,-24,0],la:[.45,-.6,.7,-.1,-.2,1],ll:[.66,-.35,.66,.1,-.95,-.4],toe:.6}),
- CHEER=pose({c:[0,-10,0],h:[0,-8,0],la:[.62,.8,.05,.14,1,.1],ll:[.4,-.92,.1,.08,-1,-.1]}),
- FLEXD=pose({c:[0,-4,0],h:[0,4,0],la:[1,.12,.12,-.32,.95,.1],ll:[.42,-.9,.12,.1,-1,-.12]}),
+ CHEER=pose({c:[0,-10,0],h:[0,-8,0],la:[.62,.8,.05,.14,1,.1],ll:[.28,-.95,.1,.17,-1,-.1]}),
+ FLEXD=pose({c:[0,-4,0],h:[0,4,0],la:[1,.12,.12,-.32,.95,.1],ll:[.3,-.94,.12,.17,-1,-.12]}),
  SIT=pose({hips:[0,-8,0],c:[0,10,0],ll:[.42,.02,.9,.15,-.08,.98],la:[.45,-.7,.5,.1,-.5,.85],toe:.2}),
  KNEEL=pose({c:[0,10,0],ll:[.34,-.86,.4,.05,-.12,-1],la:[.45,-.7,.5,-.1,-.4,.9]}),
  FOURS=pose({hips:[0,72,0],c:[0,8,0],h:[0,-20,0],la:[.3,-.2,.95,.05,-.25,.95],ll:[.28,-.45,.9,.05,-.75,-.68]}),
@@ -118,7 +118,7 @@ const GUARD=pose({c:[0,10,0],h:[0,-6,0],la:[.5,-.7,.5,-.35,.75,.6],ll:[.34,-.9,.
  RUN2=pose({c:[0,22,0],h:[0,-14,0],ra:[-.4,-.75,.5,.1,.1,1],la:[.4,-.7,-.6,.1,-.7,.6],rl:[-.2,-.95,-.4,-.1,-.6,-.8],ll:[.2,-.5,.85,.1,-.95,-.2]}),
  LIMP=pose({c:[0,8,0],h:[0,14,0],la:[.3,-1,.15,.1,-.95,.2],ll:[.2,-1,.05,.08,-1,-.2],g:0}),
  TUCK=pose({c:[0,30,0],h:[0,20,0],la:[.4,-.6,.7,-.3,-.5,.6],ll:[.3,.1,.95,.1,-.8,-.6],g:0}),
- POINT=pose({c:[-10,-4,0],h:[8,-10,0],la:[.7,-.72,.1,-.75,-.4,.5],ra:[-.3,.95,.12,-.06,1,.1],ll:[.4,-.92,.1,.08,-1,-.1]});
+ POINT=pose({c:[-10,-4,0],h:[8,-10,0],la:[.7,-.72,.1,-.75,-.4,.5],ra:[-.3,.95,.12,-.06,1,.1],ll:[.28,-.95,.1,.17,-1,-.1]});
 const A=(p,x,yaw,o)=>pose(Object.assign({},o,{at:[x,(o&&o.y)||0,(o&&o.z)||0],hips:[yaw,...((o&&o.hips)||p.hips).slice(1)]}),p);
 const L=52,Rr=-52;/* facing the other one, turned a little to us */
 /* everybody's opening: out of the cards, a shot each */
@@ -348,7 +348,7 @@ function blend(a,b,t){const l=(x,y)=>x+(y-x)*t,ar=(x,y)=>x.map((v,i)=>l(v,y[i]))
 function when(K,t,i){let k=0;while(k<K.length-2&&t>=K[k+1][0])k++;const p=K[k],q=K[k+1],u=clamp((t-p[0])/(q[0]-p[0]),0,1),hit=q[3]&&q[3].hit>=.5;return blend(p[i],q[i],hit?u*u:u*u*(3-2*u))}
 /* ---------- one frame of the pair ---------- */
 /* how low the head reaches, hair and hat too: it's bigger than the mesh under it */
-function crown(f){const K=f.kit;if(!K.tall){const h=K.head.own;let j=0;while(j<K.h&&!h.slice(j*K.w,(j+1)*K.w).some(Boolean))j++;K.tall=clamp((K.cy-j)/PX,2,8)}const J=f.bd.at,R=f.g.R[B.Head],p=f.g.X[B.Head][1]+ap(R,[0,J(B.Neck)[1]+.62-J(B.Head)[1],0])[1];return p+Math.min(0,R[4]*K.tall)-Math.abs(R[3])*1.6-Math.abs(R[5])*.6}
+function crown(f){const K=f.kit;if(!K.tall){const h=K.head.own;let j=0;while(j<K.h&&!h.slice(j*K.w,(j+1)*K.w).some(Boolean))j++;K.tall=clamp((K.cy-j)/PX,2,8)}const J=f.bd.at,R=f.g.R[B.Head],p=f.g.X[B.Head][1]+ap(R,[0,J(B.Neck)[1]+.42-J(B.Head)[1],0])[1];return p+Math.min(0,R[4]*K.tall)-Math.abs(R[3])*1.6-Math.abs(R[5])*.6}
 function stand(M,f,P,foe){f.bd=bodyOf(M,f.kit);f.v=f.v||new Float32Array(M.nv*6);P.at0=P.at;f.g=rig(M,f.bd,P,foe);
  const lo=Math.min(skin(M,f.bd,f.g,P,f.v),crown(f)+.5),y=Math.max(-lo,-lo*P.g+P.at[1]*(1-P.g));f.at=[P.at[0],y,P.at[2]];
  /* nobody's head goes off the side */const hx=f.g.X[B.Head][0]+f.g.R[B.Head][1]*(f.kit.tall+.8),e=13.4-Math.abs(f.g.R[B.Head][4])*2;f.at[0]-=Math.max(0,f.at[0]+hx-e)+Math.min(0,f.at[0]+hx+e);P.at0=f.at;
@@ -435,7 +435,7 @@ const css=`#bout{position:fixed;inset:0;z-index:9000;opacity:1;overflow:hidden;c
 const RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 const TC=.95,LANDS=.6,BACK=.5;/* how long the banner holds before they burst out of it, their flight to the ring, and the winner's way back */
 /* THE CAMERA: close on the pair, pulling back for a lift or someone flat out. Its path is worked out before the finish starts, smoothed, so it glides */
-const FAR=.76;/* its widest shot */
+const FAR=.68;/* its widest shot */
 function camera(M,K,a,b,end,V){const N=Math.ceil(end*20)+1,raw=[];for(let i=0;i<N;i++){const t=i/20;let lo=99,hi=-99,top=0;const both=poses(K,t);for(const [f,k] of[[a,1],[b,2]]){const P=both[k-1],bd=bodyOf(M,f.kit),g=rig(M,bd,P,null),low=Math.min(g.X[B.LFoot][1],g.X[B.RFoot][1],g.X[B.Head][1],g.X[0][1]-1)-1,y0=-low*P.g+P.at[1]*(1-P.g);for(const [j,r] of[[B.Head,3.4],[0,2.4],[B.LFoot,1.4],[B.RFoot,1.4],[B.LHand,1.3],[B.RHand,1.3]]){const x=P.at[0]+g.X[j][0]+(j===B.Head?g.R[B.Head][1]*2.4:0);lo=Math.min(lo,x-r);hi=Math.max(hi,x+r);top=Math.max(top,y0+g.X[j][1]+(j===B.Head?1.5+Math.max(1.5,g.R[B.Head][4]*(f.kit.tall||4)):1.5))}}raw.push([lo,hi,top])}
  const sm=i=>{let lo=0,hi=0,top=0,n=0;for(let k=-7;k<=7;k++){const w=8-Math.abs(k);let q=[99,-99,0];for(let e=-3;e<=3;e++){const r=raw[clamp(i+k+e,0,N-1)];q=[Math.min(q[0],r[0]),Math.max(q[1],r[1]),Math.max(q[2],r[2])]}lo+=q[0]*w;hi+=q[1]*w;top+=q[2]*w;n+=w}return [lo/n,hi/n,top/n]};
  const path=raw.map((_,i)=>{const [lo,hi,top]=sm(i),z=clamp(Math.min(V.w/((hi-lo+1.5)*PX*V.s),V.fy/((top+2.5)*PX*V.s)),FAR,1.75),lim=Math.max(0,V.aw/2-V.w/(2*z*V.s))/PX;return [z,clamp((lo+hi)/2,-lim,lim)]});

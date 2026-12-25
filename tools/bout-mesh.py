@@ -75,7 +75,9 @@ def shape(fem, muscle, weight, cup=.5, bulk={}, gut=0, vee=0, seat=0):
     for k, g_ in bulk.items():
         for b in AREA[k]:
             for sd in (('Left', 'Right') if b not in B else ('',)):
-                i = BI[sd+b]; a = J[i]; d = N(T[i]-a); r = V-a; r = r-(r@d)[:, None]*d; V += r*(g_-1)*W[:, i:i+1]
+                i = BI[sd+b]; a = J[i]; d = N(T[i]-a); r = V-a; al = r@d; r = r-al[:, None]*d
+                k = .45+.55*np.clip(al/np.linalg.norm(T[i]-a)/.45, 0, 1) if b == 'Arm' else 1+0*al  # an arm grows less where it meets the shoulder, so that stays round
+                V += r*(g_-1)*k[:, None]*W[:, i:i+1]
     return V, J, T
 def rest(V, J, T, sc):
     """the proportions and the closed fists, worked into the resting body"""
@@ -106,19 +108,19 @@ def PR(leg, hand, foot, chest, neck, th, hips=1):
     return d
 # first the builds of looks.js, in models.js's order, then the shapes only bout.js uses (its SHAPES has the same order)
 BUILD = [
- ('lean',        dict(fem=0, muscle=.72, weight=.34, bulk=dict(arm=1.12, fore=1.15, shoulder=1.05, thigh=.98, shin=1.04, neck=1.02, waist=1.04)), PR(.93, 1.32, 1.02, (1.06, 1.04, 1.02), 1.0, 1.0)),
- ('athletic',    dict(fem=0, muscle=1, weight=.52, vee=.8, bulk=dict(arm=1.62, fore=1.5, shoulder=1.35, chest=1.12, neck=1.25, thigh=1.18, shin=1.2, waist=1.12)), PR(.88, 1.40, 1.05, (1.34, 1.03, 1.2), 1.2, 1.08)),
- ('big',         dict(fem=0, muscle=1, weight=1, gut=.55, bulk=dict(arm=1.72, fore=1.62, shoulder=1.45, chest=1.24, neck=1.45, thigh=1.36, shin=1.32, waist=1.42)), PR(.84, 1.58, 1.16, (1.42, 1.05, 1.34), 1.5, 1.24, 1.16)),
- ('woman',       dict(fem=1, muscle=.68, weight=.42, bulk=dict(arm=1.2, fore=1.2, thigh=1.14, shin=1.12, shoulder=1.08, neck=1.0, waist=1.04)), PR(.90, 1.26, .98, (1.08, 1.02, 1.04), 1.0, 1.08, 1.05)),
- ('strongwoman', dict(fem=1, muscle=1, weight=.5, vee=.5, bulk=dict(arm=1.85, fore=1.65, thigh=1.36, shin=1.3, shoulder=1.4, chest=1.12, neck=1.2, waist=1.2)), PR(.88, 1.40, 1.02, (1.34, 1.02, 1.16), 1.2, 1.18)),
- ('bigwoman',    dict(fem=1, muscle=.85, weight=1, gut=.35, seat=.5, bulk=dict(arm=1.62, fore=1.48, thigh=1.34, shin=1.28, shoulder=1.3, chest=1.16, neck=1.2, waist=1.4)), PR(.85, 1.42, 1.04, (1.3, 1.03, 1.24), 1.25, 1.22, 1.14)),
- ('giant',       dict(fem=0, muscle=1, weight=.72, bulk=dict(arm=1.6, fore=1.62, shoulder=1.5, chest=1.2, neck=1.5, thigh=1.26, shin=1.34, waist=1.34)), PR(.93, 1.72, 1.24, (1.42, 1.10, 1.26), 1.5, 1.14, 1.06)),
- ('stocky',      dict(fem=0, muscle=1, weight=.8, gut=.25, bulk=dict(arm=1.9, fore=1.8, shoulder=1.6, chest=1.3, neck=1.6, thigh=1.5, shin=1.5, waist=1.6)), PR(.68, 1.6, 1.12, (1.6, .94, 1.4), 1.6, 1.34, 1.2)),
- ('round',       dict(fem=0, muscle=.45, weight=1, gut=1.5, seat=.6, bulk=dict(arm=1.3, fore=1.28, shoulder=1.15, chest=1.2, neck=1.35, thigh=1.3, shin=1.2, waist=1.65)), PR(.76, 1.42, 1.06, (1.22, 1.0, 1.32), 1.35, 1.18, 1.26)),
- ('skinny',      dict(fem=0, muscle=.4, weight=.12, bulk=dict(arm=.98, fore=1.02, shoulder=.95, thigh=.9, shin=.98, neck=.92, waist=.92)), PR(.99, 1.26, 1.04, (.92, 1.05, .92), .9, .92, .94)),
- ('amazon',      dict(fem=1, muscle=1, weight=.62, vee=.4, bulk=dict(arm=1.9, fore=1.75, thigh=1.36, shin=1.36, shoulder=1.45, chest=1.16, neck=1.3, waist=1.3)), PR(.98, 1.52, 1.1, (1.42, 1.08, 1.2), 1.3, 1.18, 1.08)),
- ('roundwoman',  dict(fem=1, muscle=.4, weight=1, gut=1.25, seat=1, bulk=dict(arm=1.45, fore=1.32, thigh=1.36, shin=1.22, shoulder=1.15, chest=1.15, neck=1.15, waist=1.6)), PR(.77, 1.36, 1.0, (1.18, 1.0, 1.28), 1.15, 1.26, 1.28)),
- ('slimwoman',   dict(fem=1, muscle=.45, weight=.2, bulk=dict(arm=1.0, fore=1.04, thigh=1.0, shin=1.0, shoulder=1.0, neck=.94, waist=.95)), PR(.99, 1.2, .96, (.98, 1.04, .98), .92, .96)),
+ ('lean',        dict(fem=0, muscle=.72, weight=.34, bulk=dict(arm=1.85, fore=1.62, shoulder=1.2, thigh=.98, shin=1.04, neck=1.4, waist=1.04)), PR(.93, 1.32, 1.02, (1.06, 1.04, 1.02), 1.0, 1.0)),
+ ('athletic',    dict(fem=0, muscle=1, weight=.52, vee=.8, bulk=dict(arm=2.15, fore=1.85, shoulder=1.42, chest=1.12, neck=1.45, thigh=1.18, shin=1.2, waist=1.12)), PR(.88, 1.40, 1.05, (1.34, 1.03, 1.2), 1.2, 1.08)),
+ ('big',         dict(fem=0, muscle=1, weight=1, gut=.55, bulk=dict(arm=2.0, fore=1.85, shoulder=1.45, chest=1.24, neck=1.6, thigh=1.26, shin=1.32, waist=1.42)), PR(.84, 1.58, 1.16, (1.42, 1.05, 1.34), 1.5, 1.24, 1.16)),
+ ('woman',       dict(fem=1, muscle=.68, weight=.42, bulk=dict(arm=2.0, fore=1.72, thigh=1.08, shin=1.12, shoulder=1.18, neck=1.35, waist=1.04)), PR(.90, 1.26, .98, (1.08, 1.02, 1.04), 1.0, 1.08, 1.05)),
+ ('strongwoman', dict(fem=1, muscle=1, weight=.5, vee=.5, bulk=dict(arm=2.0, fore=1.8, thigh=1.22, shin=1.3, shoulder=1.4, chest=1.12, neck=1.45, waist=1.2)), PR(.88, 1.40, 1.02, (1.34, 1.02, 1.16), 1.2, 1.18)),
+ ('bigwoman',    dict(fem=1, muscle=.85, weight=1, gut=.35, seat=.5, bulk=dict(arm=2.0, fore=1.75, thigh=1.22, shin=1.28, shoulder=1.3, chest=1.16, neck=1.45, waist=1.4)), PR(.85, 1.42, 1.04, (1.3, 1.03, 1.24), 1.25, 1.22, 1.14)),
+ ('giant',       dict(fem=0, muscle=1, weight=.72, bulk=dict(arm=2.15, fore=1.92, shoulder=1.5, chest=1.2, neck=1.6, thigh=1.26, shin=1.34, waist=1.34)), PR(.93, 1.72, 1.24, (1.42, 1.10, 1.26), 1.5, 1.14, 1.06)),
+ ('stocky',      dict(fem=0, muscle=1, weight=.8, gut=.25, bulk=dict(arm=2.05, fore=1.95, shoulder=1.6, chest=1.3, neck=1.65, thigh=1.2, shin=1.5, waist=1.6)), PR(.68, 1.6, 1.12, (1.6, .94, 1.4), 1.6, 1.34, 1.2)),
+ ('round',       dict(fem=0, muscle=.45, weight=1, gut=1.5, seat=.6, bulk=dict(arm=1.95, fore=1.72, shoulder=1.25, chest=1.2, neck=1.55, thigh=1.3, shin=1.2, waist=1.65)), PR(.76, 1.42, 1.06, (1.22, 1.0, 1.32), 1.35, 1.18, 1.26)),
+ ('skinny',      dict(fem=0, muscle=.4, weight=.12, bulk=dict(arm=1.6, fore=1.45, shoulder=1.08, thigh=.9, shin=.98, neck=1.35, waist=.92)), PR(.99, 1.26, 1.04, (.92, 1.05, .92), .9, .92, .94)),
+ ('amazon',      dict(fem=1, muscle=1, weight=.62, vee=.4, bulk=dict(arm=2.1, fore=1.9, thigh=1.22, shin=1.36, shoulder=1.45, chest=1.16, neck=1.5, waist=1.3)), PR(.98, 1.52, 1.1, (1.42, 1.08, 1.2), 1.3, 1.18, 1.08)),
+ ('roundwoman',  dict(fem=1, muscle=.4, weight=1, gut=1.25, seat=1, bulk=dict(arm=2.0, fore=1.68, thigh=1.22, shin=1.22, shoulder=1.15, chest=1.15, neck=1.4, waist=1.6)), PR(.77, 1.36, 1.0, (1.18, 1.0, 1.28), 1.15, 1.26, 1.28)),
+ ('slimwoman',   dict(fem=1, muscle=.45, weight=.2, bulk=dict(arm=1.7, fore=1.52, thigh=1.0, shin=1.0, shoulder=1.08, neck=1.3, waist=.95)), PR(.99, 1.2, .96, (.98, 1.04, .98), .92, .96)),
 ]
 # the bones the game poses, and which of the skeleton's bones each one carries
 RB = ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head']+[s+b for s in ('Left', 'Right') for b in ('Shoulder', 'Arm', 'ForeArm', 'Hand', 'UpLeg', 'Leg', 'Foot')]
@@ -143,11 +145,26 @@ def normals(V, F):
 
 body = F0[G0 == 'body']; head = RW[:, ri('Head')] > .62; body = body[~head[body].all(1)]
 foot = RW[:, ri('LeftFoot')]+RW[:, ri('RightFoot')]; shin = RW[:, ri('LeftLeg')]+RW[:, ri('RightLeg')]
+# THE LINES the cards' bodies follow: the side runs from the ribs into the outside of the thigh without pinching at the waist (WAIST: how much of that line
+# a build keeps there), the thigh is widest where it leaves the hip, and a big belly is round, not pointed
+WAIST = dict(lean=.96, athletic=.93, big=1.12, woman=.90, strongwoman=.91, bigwoman=1.02, giant=.95, stocky=1.18, round=1.16, skinny=.95, amazon=.91, roundwoman=1.12, slimwoman=.89)
+def lines(n, V, jt, gut):
+    at = lambda b: jt[ri(b)]
+    V = V.copy(); arms = sum(RW[:, ri(s+b)] for s in ('Left', 'Right') for b in ('Arm', 'ForeArm', 'Hand')); legs = [RW[:, ri(s+'UpLeg')] for s in ('Left', 'Right')]; used = np.zeros(len(V), bool); used[np.unique(body)] = 1
+    tor = np.clip(1-arms-sum(legs)-RW[:, ri('Neck')]-RW[:, ri('Head')]-shin-foot, 0, 1)
+    if gut > .3: V = smooth(V, body, tor*np.clip(V[:, 2]*2, 0, 1), int(38*gut), .5)
+    hy, cy = at('Hips')[1], at('LeftArm')[1]-1.25; lw = lambda y, m, h=.28: np.abs(V[used & m & (np.abs(V[:, 1]-y) < h), 0]).max()
+    chest = lw(cy, tor > .75); hip = lw(hy-.25, arms < .2); ys = np.linspace(hy-.4, cy, 24); have = np.array([lw(y, arms < .25) for y in ys]); t = np.clip((ys-hy)/(cy-hy), 0, 1)
+    want = (hip+(chest-hip)*t)*(1-(1-WAIST[n])*np.sin(np.pi*np.clip(t*1.15, 0, 1))); k = np.convolve(np.pad(np.maximum(want/have, 1), 2, 'edge'), np.ones(5)/5, 'valid'); g = 1+(np.interp(V[:, 1], ys, k, 1, 1)-1)*tor
+    V[:, 0] *= g; V[:, 2] = jt[0][2]+(V[:, 2]-jt[0][2])*(1+(g-1)*.45)
+    for s, w in zip(('Left', 'Right'), legs):
+        a, c = at(s+'UpLeg'), at(s+'Leg'); d = c-a; l = np.linalg.norm(d); d = d/l; q = V-a; al = np.clip(q@d/l, 0, 1); q = q-(q@d)[:, None]*d; V += q*((-.13*np.sin(np.pi*np.clip(al*1.25, 0, 1)))*w)[:, None]
+    return V
 SH = []
 for n, a, p in BUILD:
     V, J, T = shape(**a); V, X = rest(V, J, T, p); jt = np.array([X[BI[b]] for b in RB])
     V = smooth(V, body, np.clip(foot*1.2, 0, 1), 10, .5); nm = normals(V, body); V += nm*(.13*np.clip(foot+shin*(V[:, 1:2][:, 0] < jt[ri('LeftLeg'), 1]-1.3), 0, 1))[:, None]
-    lo = V[np.unique(body), 1].min(); V[:, 1] -= lo; jt[:, 1] -= lo
+    V = lines(n, V, jt, a.get('gut', 0)); lo = V[np.unique(body), 1].min(); V[:, 1] -= lo; jt[:, 1] -= lo
     # the bottom of the head, where the picture of it goes
     ch = V[np.unique(body[head[body].any(1)])]; SH.append((n, V, jt))
 # cut down on the athletic body; every kept point is one of the original's, so the other builds follow
