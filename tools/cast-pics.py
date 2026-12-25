@@ -29,7 +29,7 @@ def main():
             have = set(pages[0].evaluate('lookPacked.keys()')); miss = [i for i, k in enumerate(keys) if k not in have]
             print(f'{len(keys)-len(miss)} of {len(keys)} cast pictures are current' + (' ✓' if not miss else ': run tools/cast-pics.py')); b.close(); sys.exit(1 if miss else 0)
         n = len(keys); sheet = Image.new('RGBA', (W*COLS, H*-(-n//COLS)))
-        js = '''async([from,step])=>{const o=[],L=sbsCast();for(let i=from;i<L.length;i+=step){const w=sbsMake(L[i]),u=await modelDraw({g:sexOf(w)},w.look[w.al]),im=new Image();im.src=u;await im.decode();const c=document.createElement('canvas');c.width=96;c.height=128;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(im,0,0,96,128);o.push([i,c.toDataURL()]);URL.revokeObjectURL(u)}return o}'''
+        js = '''async([from,step])=>{const o=[],L=sbsCast();for(let i=from;i<L.length;i+=step){const w=sbsMake(L[i]),u=await modelDraw({g:sexOf(w),soft:1},w.look[w.al]),im=new Image();im.src=u;await im.decode();const c=document.createElement('canvas');c.width=96;c.height=128;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(im,0,0,96,128);o.push([i,c.toDataURL()]);URL.revokeObjectURL(u)}return o}'''
         for k, g in enumerate(pages): g.evaluate(f'window.__r=null;({js})([{k},4]).then(r=>window.__r=r,e=>window.__r=String(e.stack||e))&&0')
         for g in pages:
             g.wait_for_function('window.__r!==null', timeout=180000); r = g.evaluate('window.__r')

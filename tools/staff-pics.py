@@ -22,7 +22,7 @@ for i, h in enumerate(HAIR):
         hat = ' q:crown qc:gold' if m == '-party' and i == 3 else ' q:party qc:'+('purple' if i % 2 else 'gold') if m == '-party' and i % 3 != 1 else ''
         pose = ('flex' if i in (3, 6) else 'cup' if i in (0, 5) else 'fist' if i in (2, 7) else 'down') if m == '-party' else 'pray' if i == 3 else 'down'
         LOOKS[f'ex{i}{m}'] = f'{ME}b:athletic h:{h} hc:{"black" if i in (1, 3, 5, 7) else "brown"} g:suit c1:black c2:purple n:tie l:purple o:{pose} {x}{hat}'
-JS = '''async L=>{const o={};for(const n in L){const u=await modelDraw({g:'M'},Object.fromEntries(L[n].trim().split(/ +/).map(x=>x.split(':')))),im=new Image();im.src=u;await im.decode();
+JS = '''async L=>{const o={};for(const n in L){const u=await modelDraw({g:'M',soft:1},Object.fromEntries(L[n].trim().split(/ +/).map(x=>x.split(':')))),im=new Image();im.src=u;await im.decode();
 const c=document.createElement('canvas');c.width=96;c.height=128;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(im,0,0,96,128);o[n]=c.toDataURL();URL.revokeObjectURL(u)}return o}'''
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -80,7 +80,7 @@ def board(p, m):
 def main():
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(ROOT))); threading.Thread(target=srv.serve_forever, daemon=True).start()
     with sync_playwright() as pw:
-        b = pw.chromium.launch(executable_path=os.environ.get('CHROME_PATH') or None); g = b.new_page(); g.goto(f'http://127.0.0.1:{srv.server_port}/index.html'); g.wait_for_function('window.modelDraw')
+        b = pw.chromium.launch(executable_path=os.environ.get('CHROME_PATH') or None); g = b.new_page(); g.goto(f'http://127.0.0.1:{srv.server_port}/index.html'); g.wait_for_function('!!window.modelDraw')
         p = {n: Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGBA') for n, u in g.evaluate(JS, LOOKS).items()}; b.close()
     # what they carry: a whistle and a name on the shirt, a clipboard held in both hands
     d = ImageDraw.Draw(p['coach']); d.line((40, 58, 47, 76), fill='#c8ccd8'); d.line((56, 58, 49, 76), fill='#8a90a0'); d.rectangle((45, 76, 52, 82), fill=INK); d.rectangle((46, 77, 51, 81), fill='#d8dce8'); d.point((48, 79), INK)
