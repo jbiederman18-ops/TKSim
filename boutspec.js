@@ -1,7 +1,7 @@
 /* ===================== THE FINISH, BY MATCH TYPE (Meatopia) =====================
    What bout.js plays when the main event isn't a plain one-on-one:
    - THE MELEE: with more than two in the match, everyone else crawls out of the holes the first two left and brawls behind the two who finish it (melee). They drop one
-     by one, a few of them run at the winner and get flattened, then the winner hits the finish. The winner's partners get back up for the end.
+     by one, a few of them run at the winner and get flattened, then the winner hits the finish. The winner's partners celebrate beside them (party).
    - MATCH TYPES: STIP_FIN says which stipulation ends how (a ladder is climbed, a table is broken, a coffin is shut…). special(s,w) picks
      it for a segment (s.st its stipulation, s.mt its match shape, s.tl a title was on the line); anything not named there ends with the winner's own finisher.
    These are ordinary MOVES (bout.js) with s:'special', so nobody has one as their own, plus:
@@ -175,6 +175,7 @@ BOUT.STIP_FIN=STIP_FIN;
 /* K: the move's keys; more: everyone but its two, the winner's partners first. Returns the move with the brawl put in after its opening (gap: how long that is) and
    each of the others' own keys (d: when they start out of the cards, from: whose hole, 0 the winner's) */
 const XS={1:[-10.5],2:[-10.5,10.5],3:[-11.5,0,11.5],4:[-12.5,-4.5,4.5,12.5],5:[-13,-7,0,7,13]};
+const SPACE=8,when0=(K,t)=>{let k=0;while(k<K.length-2&&t>=K[k+1][0])k++;const p=K[k],q=K[k+1],u=clamp((t-p[0])/(q[0]-p[0]),0,1);return blend(p[1],q[1],u*u*(3-2*u))};
 BOUT.melee=(K,more)=>{const n=more.length,al=more.map((_,i)=>i).filter(i=>more[i].ally),fo=more.map((_,i)=>i).filter(i=>!more[i].ally),na=Math.min(3,Math.max(fo.length?1:0,al.length?fo.length-al.length:fo.length)),run=fo.slice(fo.length-na),out=fo.slice(0,fo.length-na);
  /* who scraps with whom behind the two of them: [the one who comes out on top, the one who doesn't, or both still up] */
  const P=[];if(al.length){const F=[...out,...run];al.forEach((a,i)=>{const f=F[i];if(f==null)P.push([a,null]);else run.includes(f)?P.push([f,a,1]):P.push([a,f,1])});F.slice(al.length).forEach(f=>P.push([f,null]))}
@@ -197,8 +198,20 @@ BOUT.melee=(K,more)=>{const n=more.length,al=more.map((_,i)=>i).filter(i=>more[i
  const S0=K[8][1],S1=K[8][2],me=[],h=run.map((_,i)=>first+every*i),STRIKE=[A(GUARD,-2.8,-20,{hips:[0,0,-28],c:[0,0,-14],h:[0,0,20],rl:[-.9,.42,.1,-.9,.55,.05],ll:[.02,-1,.05,-.3,-.95,0],la:[.8,-.3,.3,.3,.6,.6],ra:[-.5,-.7,.4,-.2,.4,.8]}),A(GUARD,-2.6,62,{c:[36,8,0],ra:[-.5,.18,.85,-.2,.15,1]}),A(GUARD,-2.8,-60,{c:[-40,14,0],ra:[-.1,.4,.9,.2,.7,.7]})];
  run.forEach((j,i)=>{const c=crowd[j],left=i!==1,x=left?-8.6:2.4,z=-1.5,d=left?-1:1,t=h[i];c.T=c.T.filter(k=>k[0]<t-.75);c.T.push([t-.72,A(GUARD,c.x,face(c.x,x),{z:c.z})],[t-.45,A(RUN,c.x+(x-c.x)*.35,left?70:-70,{z:c.z*.7})],[t-.22,A(RUN2,c.x+(x-c.x)*.72,left?70:-70,{z:c.z*.35})],[t-.06,A(RUN,x+d*.6,left?66:-66,{z,la:[.4,.3,.8,0,.6,.8]})]);const F=fall(t,x,z,d),Z=-5-i*1.5;F.slice(1).forEach(k=>k[1].at=[clamp(k[1].at[0]+d*(left?1:3),-13.6,13.6),k[1].at[1],k[0]>t+.2?Z:-3]);hits[hits.length-1][3].at=F[2][1].at[0];c.T.push(...F);c.c.hurt=t;
   me.push([t-.26,A(GUARD,-2.8,left?-50:50,{c:[left?20:-24,-4,0]})],[t,STRIKE[i]],[t+.2,STRIKE[i]]);hit(t,left?-6.4:.6,{hit:1.1,y:left&&!i?15:13})});
- /* the partners who were dropped are back on their feet for the end; the rest join in */
- crowd.forEach((c,j)=>{if(!c.c.ally){c.T.push([end+.1,c.T[c.T.length-1][1]]);return}const x=c.x,z=c.z,cheer=q=>A(CHEER,x,q&1?-6:6,{z,la:q&1?[.75,.66,.05,.3,.95,.1]:[.62,.8,.05,.14,1,.1]});if(c.c.hurt!=null){const F=c.T[c.T.length-1][1];c.T.pop();c.T.push([winT-1,F],[winT-.7,A(SIT,F.at[0]-c.s,F.hips[0]*.7,{z,c:[0,24,0]})],[winT-.4,A(SQUAT,x,-10,{z})]);c.c.up=winT-.8}for(let q=0,t=winT+.1;t<end+.5;q++,t+=.45)c.T.push([t,cheer(q)])});
+ /* everyone keeps their last pose to the end; BOUT.party gives the winner's partners theirs */
+ crowd.forEach(c=>c.T.push([end+.1,c.T[c.T.length-1][1]]));
  const mid=na?two([[OPENED,S0],[OPENED+.2,A(GUARD,-1.2,L,{c:[30,0,0],rl:[-.2,-.3,-.9,0,-.7,-.7]})],[OPENED+.36,A(GUARD,-.4,L,{c:[-20,-16,0],rl:[-.1,.35,.95,-.05,.5,.85]})],[OPENED+.6,A(GUARD,-2.6,20)],...me,[OPENED+gap,S0]],[[OPENED,S1],[OPENED+.36,A(STUN,3.8,Rr,{c:[0,-30,0],h:[0,-24,0]})],[OPENED+.7,down(6.6)],[OPENED+gap-.8,down(6.6)],[OPENED+gap-.55,A(SIT,6.4,-70,{c:[0,24,0]})],[OPENED+gap-.32,A(SQUAT,5.2,-44)],[OPENED+gap,S1]],{[OPENED+.36]:{hit:.9,fx:'pop'},[OPENED+.7]:{hit:.7,fx:'dust',at:6.6,solo:1}}).slice(1):[];
- return {K:[...K.slice(0,9),...mid,...back],gap,hits,crowd:crowd.map(c=>({K:c.T.sort((a,b)=>a[0]-b[0]).map(k=>[k[0],k[1],k[1]]),d:c.c.d,from:c.c.from,ally:c.c.ally,hurt:c.c.hurt==null?1e9:c.c.hurt,up:c.c.up==null?1e9:c.c.up}))}};
+ return {K:[...K.slice(0,9),...mid,...back],gap,hits,crowd:crowd.map(c=>({K:c.T.sort((a,b)=>a[0]-b[0]).map(k=>[k[0],k[1],k[1]]),d:c.c.d,from:c.c.from,ally:c.c.ally,hurt:c.c.hurt==null?1e9:c.c.hurt,up:1e9}))}};
+/* THE WINNERS CELEBRATE TOGETHER: worked out last, once it's known where the winner really ends up (at: [x,y,z]). The team stands in a line with the winner, a space
+   each, on whichever sides have the room; when it's tight, every other one stands a step back. Partners who were dropped get up first, and they run to their place */
+BOUT.party=(K,at)=>{const al=(K.crowd||[]).filter(c=>c.ally),n=al.length;if(!n)return;const winT=K.find(k=>k[3]&&k[3].win)[0],end=K[K.length-1][0]+.1,EDGE=12.4,was=c=>when0(c.K,winT-1).at[0];
+ al.sort((p,q)=>was(p)-was(q));/* k of them stand on the left */let k=0,g=-1;const nat=al.filter(c=>was(c)<at[0]).length;for(let i=0;i<=n;i++){const w=Math.min(SPACE,i?(at[0]+EDGE)/i:99,n-i?(EDGE-at[0])/(n-i):99),v=w-Math.abs(i-n/2)*.6-Math.abs(i-nat)*.05;if(v>g){g=v;k=i}}
+ const wide=Math.min(SPACE,k?(at[0]+EDGE)/k:99,n-k?(EDGE-at[0])/(n-k):99);
+ al.forEach((c,i)=>{const d=i<k?i-k:i-k+1,x=at[0]+d*wide,z=at[2]-.6-(wide<5.6&&d&1?3.4:0),down=c.hurt<1e9,t0=winT-(down?.75:.95),T=c.K.filter(q=>q[0]<winT-1.1).map(q=>[q[0],q[1]]),P=when0(c.K,winT-1.1);T.push([winT-1.1,P]);
+  let X=P.at[0],Z=P.at[2];if(down){X=clamp(X,-11,11);T.push([winT-.9,A(SIT,X,P.hips[0]*.4,{z:Z,c:[0,24,0]})],[t0,A(SQUAT,X,x>X?40:-40,{z:Z})]);c.up=winT-.95}
+  const far=Math.abs(x-X),y=x>X?66:-66,arr=winT-.05;if(far>1.6){const m=Math.max(2,Math.round(far/3));for(let q=1;q<m;q++){const u=q/m;T.push([t0+(arr-t0)*u,A(q&1?RUN:RUN2,X+(x-X)*u,y,{z:Z+(z-Z)*u})])}}
+  T.push([arr,A(GUARD,x,d<0?14:-14,{z})]);
+  /* arms up, a flex, arms up: each a beat after the next one along */
+  const inn=d<0?-1:1,late=.12*Math.abs(d);[[.3,0],[.75,1],[1.2,2],[1.7,2],[2.05,0],[2.5,1],[3,0]].forEach(([w,e])=>{const t=winT+w+late;if(t<end)T.push([t,e===2?A(FLEXD,x,-inn*8,{z}):A(CHEER,x,e?-inn*10:inn*4,{z,la:e?[.75,.66,.05,.3,.95,.1]:[.62,.8,.05,.14,1,.1]})])});
+  T.push([end+.5,T[T.length-1][1]]);c.K=T.map(q=>[q[0],q[1],q[1]])})};
 })();
