@@ -346,7 +346,9 @@ nav.tabs button.on svg{filter:none}
 .fb.hot .bar.heat>i{box-shadow:0 0 10px rgba(255,122,46,.6)}
 .fbn{font-weight:700;font-size:14.5px}
 .fbw{margin:6px 0 0;display:flex;flex-wrap:wrap;gap:4px}
-.fbm{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:6px}
+.fbm{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-top:4px}
+/* a link that opens with an icon: a gap between them, and no underline under the space */
+.icl{display:inline-flex;align-items:center;gap:5px;vertical-align:top}
 .fbm .mini{padding:6px 9px 5px;font-size:12px}
 .lrd>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}.lrd>summary::-webkit-details-marker{display:none}.lrd>summary>.muted{margin-left:auto;text-align:right}
 .lrd>summary::after{content:'›';color:var(--gold);font-size:20px;line-height:1;transition:transform .2s}.lrd[open]>summary::after{transform:rotate(90deg)}
@@ -724,6 +726,7 @@ span.smeter.smeter{position:relative;display:inline-block;line-height:1;letter-s
 .attop .atr:first-child{border-top:0}
 .atmore{margin-top:8px;border-top:1px solid var(--line)}
 .atmore>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0 4px;font-weight:800;font-size:14.5px;color:var(--gold2)}
+.atmore>summary>span:first-child{flex:none}.atmore>summary>span+span{text-align:right}
 .atmore>summary::-webkit-details-marker{display:none}
 .atmore>summary>span:first-child:before{content:'▸ ';color:var(--gold)}
 .atmore[open]>summary>span:first-child:before{content:'▾ '}

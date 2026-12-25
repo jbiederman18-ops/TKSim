@@ -307,7 +307,7 @@ const css3=`
  body:not(.tv) main.t-book .dkrow>.dkc .tcpl .tcpc{max-width:none}
  body:not(.tv) main.t-book .dkrow>.dkc .tcpl>span>.pipm{flex:0 1 68px;min-width:0}
  /* a promo: its type and what it does */
- body:not(.tv) main.t-book .dkrow .dkpt b{display:block;margin-bottom:6px;font:800 italic 15px/1.1 'BC','Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--gold)}
+ body:not(.tv) main.t-book .dkrow .dkpt b{display:block;margin-bottom:4px;font:800 italic 17px/1.05 'BC','Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--gold)}
  body:not(.tv) main.t-book .dkrow .dkpt span{display:block;max-width:420px;font-size:13.5px;line-height:1.4;color:#cfc9bc}
  /* trios, 8-man tags and fields: how it reads goes under the cards, across the width */
  body:not(.tv) main.t-book .dkrow:has(>.tcmat.fld),body:not(.tv) main.t-book .dkrow:has(>.tcmat.many .tcside>.tkc:nth-child(3)){grid-template-rows:auto auto auto}
@@ -324,7 +324,6 @@ const css3=`
   body:not(.tv) main.t-book .tcs .dkrow>.dkc .tcpl{grid-template-columns:repeat(4,minmax(0,1fr));max-width:none;gap:7px 20px}
   body:not(.tv) main.t-book .tcs .dkrow>.dkc .tcpl>span{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px}
   body:not(.tv) main.t-book .tcs .dkrow>.dkc .tcpl>span>.pipm{width:100%}
-  body:not(.tv) main.t-book .tcs .dkrow>.dkc:has(>.dkpt){grid-column:1;grid-row:2;margin-top:0}
   body:not(.tv) main.t-book .tcs .dkrow .tcside .tkc{--w:88px}body:not(.tv) main.t-book .tcs .dkrow .tcdrop{width:88px}
  }
  /* Go live lives in the header; the panel keeps the card's status */
@@ -606,7 +605,7 @@ const css9=`@media ${MQ}{
  ${CM} main .rdn,${CM} main .hnew{-webkit-text-fill-color:#16120a}
  html.tcards ${CM} main .hco .cofa{justify-items:start}
  ${CM} main .tcs .tclb{color:#e9e4d8}
- ${CM} main .tcs .tcnum{color:#8a857b}
+ ${CM} main .tcs:not(.me) .tcnum{color:#8a857b}
  ${CM} main .wkp .wkr .wki{display:none}
  ${CM} main .wkp .wkr{display:block}
  ${CM} #toast,${CM}.tcbody #toast{top:auto!important;bottom:28px!important}

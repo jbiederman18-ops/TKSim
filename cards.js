@@ -450,12 +450,12 @@ function slotHtml(i){const c=card(),sl=c[i];let act=i===TC.act&&!locked();const 
  const tl=tellFor(i);const pl=!promo&&d&&!empty?tcPipLine(d,curShow()):'';
  return `<div class="tcs ${act?'act':''} ${main?'me':''} ${opt?'opt':''}" data-tcs="${i}" data-dp="slot:${i}">
  <div class="tcnum" data-dg="slot:${i}" title="Hold and drag to move it">${i+1}</div>
- <div class="tcin${dkRow()?' dkrow':''}"><div class="tchd"><span class="tclb">${esc(slotLab(i))}${opt&&empty&&!live?' <small class="tcopt">optional</small>':''}${tr&&TOURS[d.tour.k]?` · ${TOURS[d.tour.k].i} ${esc(TOURS[d.tour.k].n)} ${esc(d.tour.lab)}`:fl&&d.sp&&SPK[d.sp]?` · ${SPK[d.sp].i} ${esc(SPK[d.sp].n)}`:fl&&d.type==='gauntlet'?' · 🎰 Casino Gauntlet':op?' · 🎤 Open challenge':''}${d&&d.stip==='bng'?' · Blood &amp; Guts':''}</span>${tl?`<span class="tctl">${tl}</span>`:empty&&!live?`<span class="tcbk">${opt?'Add':'Book it'}</span>`:''}${!empty?`<button class="tcdet" onclick="event.stopPropagation();segDetails(${i})">Why?</button>`:''}${!empty&&typeof slotClearable==='function'&&slotClearable(card()[i])?`<button class="tcclr" onclick="event.stopPropagation();clearSeg(${i})" aria-label="Clear ${esc(slotLab(i))}" title="Clear this segment">✕</button>`:''}</div>
+ <div class="tcin${dkRow()?' dkrow':''}"><div class="tchd"><span class="tclb">${esc(slotLab(i))}${opt&&empty&&!live?' <small class="tcopt">optional</small>':''}${tr&&TOURS[d.tour.k]?` · ${TOURS[d.tour.k].i} ${esc(TOURS[d.tour.k].n)} ${esc(d.tour.lab)}`:fl&&d.sp&&SPK[d.sp]?` · ${SPK[d.sp].i} ${esc(SPK[d.sp].n)}`:fl&&d.type==='gauntlet'?' · 🎰 Casino Gauntlet':op?' · 🎤 Open challenge':''}${d&&d.stip==='bng'?' · Blood &amp; Guts':''}</span>${tl?`<span class="tctl">${tl}</span>`:empty&&!live&&can?`<span class="tcbk">${opt?'Add':'Book it'}</span>`:''}${!empty?`<button class="tcdet" onclick="event.stopPropagation();segDetails(${i})">Why?</button>`:''}${!empty&&can&&typeof slotClearable==='function'&&slotClearable(card()[i])?`<button class="tcclr" onclick="event.stopPropagation();clearSeg(${i})" aria-label="Clear ${esc(slotLab(i))}" title="Clear this segment">✕</button>`:''}</div>
  ${dkRow()?dkSlot(sum,mat,many,fld,pl,mods,promo&&m.a&&PT[m.type]?PT[m.type]:null):`${sum}${mat?`<div class="tcmat${many?' many':''}${fld?' fld':''}">${mat}</div>`:''}${pl}${mods?`<div class="tcmods">${mods}</div>`:''}`}</div></div>`}
 /* v686: on a computer each segment is one row — what it is on the left, the cards in the middle, how it reads on the right
    (desk.js lays it out). The head stays first in .tcin, so the left column gets the rest of it. */
 function dkRow(){return typeof deskOn==='function'&&deskOn()}
-function dkSlot(sum,mat,many,fld,pl,mods,pt){sum=String(sum||'').replace('</b> · ','</b>');/* a promo shows its type and what it does on the right */if(pt){mods='';pl=`<div class="dkpt"><b>${esc(pt.n)}</b><span>${esc(pt.s)}</span></div>`}
+function dkSlot(sum,mat,many,fld,pl,mods,pt){sum=String(sum||'').replace('</b> · ','</b>');/* a promo's type and what it does sit where a match's type does */if(pt){mods='';pl='';sum=`<div class="dkpt"><b>${esc(pt.n)}</b><span>${esc(pt.s)}</span></div>`}
  return `${sum||mods?`<div class="dka">${sum}${mods?`<div class="tcmods">${mods}${/class="tcm q"/.test(mods)?'<span class="dkopt" aria-hidden="true">Options</span>':''}</div>`:''}</div>`:''}${mat?`<div class="tcmat${many?' many':''}${fld?' fld':''}">${mat}</div>`:''}${pl?`<div class="dkc">${pl}</div>`:''}`}
 /* the pick sheet (v280): tap a space on the table and the best cards for it slide up; tap one to place it */
 function sheetTitle(i,m,tg){const sl=card()[i];const promo=sl.k==='promo';const L=slotLab(i);
@@ -552,7 +552,7 @@ function decorate(){if(!bookOn())return;sync();const app=document.getElementById
  const lk=locked();pickAct();const c=card();
  c.forEach((sl,i)=>{if(!shown(sl))return;const el=rord.querySelector(`[data-dp="slot:${i}"]`);if(!el)return;let h;try{h=slotHtml(i)}catch(e){console.error('cards slot',i,e);delete TC.dr[i];delete TC.sh[i];delete TC.pts[i];try{h=slotHtml(i)}catch(e2){return}}const t=document.createElement('template');t.innerHTML=h.trim();el.replaceWith(t.content.firstChild)});
  rord.classList.add('tcrord');if(lk)rord.classList.add('tclock');
- const hd=rord.previousElementSibling;if(hd&&/running order/i.test(hd.textContent))hd.innerHTML=`<div class="h small" style="margin:0">Tonight's card</div><span class="row" style="gap:6px">${typeof styChart==='function'?`<button class="mini mxb" title="Style matchups: which styles click and which clash" aria-label="Style matchups chart" onclick="styChart()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8" fill="currentColor"/><rect x="3" y="13" width="8" height="8" fill="currentColor"/><rect x="13" y="13" width="8" height="8"/></svg></button>`:''}<button class="mini" onclick="reorderOpen()">Running order</button></span>`;
+ const hd=rord.previousElementSibling;if(hd&&/running order/i.test(hd.textContent))hd.innerHTML=`<div class="h small" style="margin:0">Tonight's card</div><span class="row" style="gap:6px">${typeof styChart==='function'?`<button class="mini mxb" title="Style matchups: which styles click and which clash" aria-label="Style matchups chart" onclick="styChart()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8" fill="currentColor"/><rect x="3" y="13" width="8" height="8" fill="currentColor"/><rect x="13" y="13" width="8" height="8"/></svg></button>`:''}${locked()?'':`<button class="mini" onclick="reorderOpen()">Running order</button>`}</span>`;
  if(!lk&&TC.act!=null){const main=app.querySelector('main');const old=main.querySelector('#tcdock');
   /* v620: a redraw that isn't a new slot, tab or filter (on party night: another GM saving) keeps the sheet where you'd scrolled it — it used to jump back to the top */
   const ob=(old&&old.querySelector('#tcsb'))||TC.sbOld,key=TC.act+'|'+TC.mode+'|'+(TC.tg?JSON.stringify(TC.tg):'')+'|'+(TC.rep||''),keepT=ob&&!TC.dealt&&TC.sbKey===key?(ob.isConnected?ob.scrollTop:TC.sbTop):null;TC.sbKey=key;TC.sbOld=null;
@@ -999,8 +999,8 @@ html.tcards .tkc{--w:92px;position:relative;flex:none;width:var(--w);aspect-rati
 .tcs .tcmat.fld{gap:8px}.tcs .tcmat.fld .tcside{flex:0 0 auto}
 .tcq .tcf{box-shadow:inset 0 0 0 2px var(--gold3);background:repeating-linear-gradient(135deg,#18181c 0 10px,#1d1d22 10px 20px)}.tcq .tcg{font-size:40px;color:var(--gold)}
 .tcpin.on{background:var(--red);color:#fff;box-shadow:none}.tcpin:not(.on):hover,.tcpin:not(.on):focus-visible{color:var(--text);box-shadow:inset 0 0 0 1px var(--bad)}
-.tkc.win .tcf{box-shadow:inset 0 0 0 2px var(--gold),0 0 0 2px rgba(242,193,78,.25),0 6px 14px rgba(0,0,0,.55)}
-.tkc.pinned .tcf{box-shadow:inset 0 0 0 2px var(--red),0 6px 14px rgba(0,0,0,.55)}.tkc.pinned .tcp,.tkc.pinned .tcg{filter:saturate(.5) brightness(.8)}
+.tkc.win .tcf{box-shadow:0 0 0 2px var(--gold),0 6px 14px rgba(0,0,0,.55)}/* the ring sits outside the card, where the picture can't cover it */
+.tkc.pinned .tcf{box-shadow:0 0 0 2px var(--red),0 6px 14px rgba(0,0,0,.55)}.tkc.pinned .tcp,.tkc.pinned .tcg{filter:saturate(.5) brightness(.8)}
 .tkc:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 /* the table */
 .tcrord{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
@@ -1041,7 +1041,9 @@ button.tcm{border:0;margin:0;cursor:pointer;color:inherit;touch-action:manipulat
 .tcnote{grid-column:1/-1;font-size:12px;line-height:1.4}
 .tcnote .chip{margin:0}
 .tcgrid .tkc.pickd{outline:3px solid var(--gold);outline-offset:3px}
-.tcrord.tclock .tcs{cursor:default}
+.tcrord.tclock .tcs{cursor:default}.tcrord.tclock .tcm,.tcrord.tclock .tcwin:disabled{text-decoration:none!important}.tcrord.tclock .dkopt{display:none!important}@media (max-width:1099px){.row.sb+.tcrord.tclock{margin-top:10px}}
+/* the locked-in card over the running order: what it waits for, and the way back in */
+.lkcd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px}.lkcd>.btn{flex:none;width:auto;margin:0;min-height:36px;padding:8px 14px;font-size:14px}
 /* the hand */
 .tcdock{position:sticky;bottom:var(--navh,72px);z-index:5;margin:10px -16px 0;padding:14px 0 8px;background:linear-gradient(180deg,rgba(9,9,10,0),var(--bg,#09090a) 14px)}
 .tcdock.shut{padding:10px 0 6px}

@@ -78,7 +78,7 @@ function rtrLines(){const w=S.week,rr=RTR_END();
  return [lnFeud(),liveLine(true)]}
 
 const row=(x,i,nxt)=>`<${x.on?'button':'div'} class="fnrow${x.ok?' done':''}${i===nxt?' next':''}"${x.on?` onclick="${x.on}"`:''}><span class="fnn">${x.ok?'✓':i+1}</span><span class="fnt"><b>${x.t}</b><span>${x.s}</span></span>${x.on?'<span class="fnc">›</span>':''}</${x.on?'button':'div'}>`;
-const list=st=>{st=st.filter(Boolean);const nxt=st.findIndex(x=>!x.ok);return `<div class="fnl">${st.map((x,i)=>row(x,i,nxt)).join('')}</div>`};
+const list=st=>{st=st.filter(Boolean);/* once the card is locked in for the league, nothing here can be done until it airs */const lk=typeof ON==='function'&&ON()&&!!((S.online||{}).booked||{}).p;if(lk)st=st.map(x=>Object.assign({},x,{on:''}));const nxt=lk?-1:st.findIndex(x=>!x.ok);return `<div class="fnl">${st.map((x,i)=>row(x,i,nxt)).join('')}</div>`};
 const vs=()=>typeof ON==='function'&&ON()?'the other GMs':esc(S.rival||'the rival');
 window.firstNightCard=function(){if(!homeEarly())return '';const w=S.week,rr=RTR_END();
  if(w===1)return `<div class="card fnight fn1"><div class="h small" style="margin:0">Your first night</div><div class="muted tiny" style="margin:2px 0 0">Win more fans than ${vs()} this week</div>${list(fnSteps())}</div>`;

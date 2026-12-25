@@ -107,7 +107,7 @@ html.mtp .xr-ph .tcf{background:#1d4c58}html.tcards.mtp .xr-ph .tkc .tcp{inset:0
 /* the card: nothing written over the wrestler. A plate in the city's colours holds the words, and the style's mark hangs on its edge */
 .tkc.pxc{--ct:#4a90d8;--pl:#0e1c34}.pxc.blood{--ct:#d83848;--pl:#2a0c18}.pxc.flip{--ct:#2fa860;--pl:#0a2820}.pxc.chaos{--ct:#8c50d8;--pl:#1e0f3c}.pxc.beef{--ct:#d8902c;--pl:#2e1a0c}
 .tkc.pxc .tcf.ph::after,.tkc.pxc .tkst::before{display:none}
-.tkc.pxc .tcb{background:var(--pl);border-top:max(2px,calc(var(--w)*.021)) solid var(--ct);padding:calc(var(--w)*.03) 4px calc(var(--w)*.035) 10px}
+.tkc.pxc .tcb{background:var(--pl);border-top:max(2px,calc(var(--w)*.021)) solid var(--ct);padding:calc(var(--w)*.03) min(4px,calc(var(--w)*.035)) calc(var(--w)*.035) min(10px,calc(var(--w)*.1))}
 .tkc.pxc .tcn{font-size:calc(var(--w)*var(--fs));line-height:.95;text-shadow:none}.pxc .tcn span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-wrap:balance}.pxc .tcn.one span{display:block;white-space:nowrap;text-overflow:ellipsis;overflow-wrap:normal}
 .pxc .tcn small{display:block;font-size:calc(var(--w)*var(--fs));line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:color-mix(in srgb,var(--ct) 45%,#fff)}
 .tkc.pxc :is(.tkst,.tcc){text-shadow:none}.tkc.pxc .tkst{margin-top:calc(var(--w)*.02)}.tkc.pxc .tcc{font-size:calc(var(--w)*.095)}.tkc.pxc .tkst+.tcc{margin-top:calc(var(--w)*.01)}

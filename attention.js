@@ -285,7 +285,7 @@ function attnPanel(){if(!S||S.phase!=='season'||typeof mpLockedQuiet==='function
  return `<div class="card attn"><div class="row sb"><div class="h small" style="margin:0">Needs your attention</div>${top.length?`<span class="tg bad">${top.length} to fix</span>`:open?'':'<span class="tg good">Ready</span>'}</div>
  ${top.length?`<div class="atl attop">${top.map(rowHtml).join('')}</div>`:open?'<div class="muted tiny" style="margin-top:6px">✓ Nothing else needs you before the show.</div>':''}
  ${rest.length?`<details class="atmore" ${OPEN.more?'open':''} ontoggle="attnOpen('more',this.open)"><summary><span>Everything else</span><span class="tiny muted">${cnt}</span></summary>${secs}</details>`:''}
- <div class="tiny muted" style="margin-top:8px"><a href="#" onclick="openBrief();return false" style="color:var(--gold2)">📰 Read this week's news ›</a></div></div>`}
+ <div class="tiny muted" style="margin-top:8px"><a href="#" class="icl" onclick="openBrief();return false" style="color:var(--gold2)">📰 Read this week's news ›</a></div></div>`}
 window.attnPanel=attnPanel;
 window.attnOpen=(g,o)=>{if(OPEN)OPEN[g]=o};
 /* chips on each segment of the running order: promises it keeps or breaks, heat, creative control */
@@ -363,11 +363,11 @@ window.bookGoals=function(){if(!S||S.phase!=='season'||typeof mpLockedQuiet==='f
   if(md.done)rows.push({i:M.i,t:M.n,sub:md.done==='ok'?`Delivered · +${money(md.cash)}, +${fmtFans(md.fans)} fans`:md.done==='off'?"Called off: it couldn't be done any more":`Missed · −${fmtFans(MAND_MISS)} fans`,right:md.done==='ok'?'✅ Done':md.done==='off'?'➖ Off':'❌ Missed',bad:md.done==='fail'});
   else{let lv=null;try{lv=typeof mandLive==='function'?mandLive(md):null}catch(e){}const st=lv&&lv.s==='n'&&/^Nothing booked/.test(lv.t||'')?'':{y:'On track',m:'Could happen',n:'Not yet',x:'Not this week'}[lv&&lv.s]||'';
    const how=typeof mandHow==='function'&&!(lv&&lv.s==='y')?mandHow(md):'';
-   rows.push({i:M.i,t:M.n,sub:`${lv&&lv.t?lv.t+' · ':''}${how?how+' · ':''}+${money(md.cash)}, +${fmtFans(md.fans)} fans`,right:st,small:left<=0?'Due tonight':`${left} wk${left>1?'s':''} left`,good:lv&&lv.s==='y',bad:left<=0&&!(lv&&lv.s==='y')})}}
+   rows.push({i:M.i,t:M.n,sub:`${lv&&lv.t?lv.t+'\u00a0· ':''}${how?how+' · ':''}+${money(md.cash)},\u00a0+${fmtFans(md.fans)}\u00a0fans`,right:st,small:left<=0?'Due tonight':`${left} wk${left>1?'s':''} left`,good:lv&&lv.s==='y',bad:left<=0&&!(lv&&lv.s==='y')})}}
  {if(typeof weekTick==='function'&&(!S.goal||!S.goal.p||S.goal.p.w!==AW()))weekTick();const g=S.goal&&S.goal.p;
   if(g&&g.w===AW()&&!g.done&&typeof GOALS!=='undefined'&&GOALS[g.k]){const G=GOALS[g.k];let lv=null;try{lv=typeof goalLive==='function'?goalLive(g.k):null}catch(e){}
    const st=lv&&lv.s==='n'&&/^Nothing booked/.test(lv.t||'')?'':{y:'On track',m:'Could happen',n:'Not yet',x:'Not this week'}[lv&&lv.s]||'';
-   rows.push({i:G.i,t:G.n,sub:`${lv&&lv.t?lv.t+' · ':''}+${money(goalCash(g))}, +${fmtFans(g.fans)} fans`,right:st,small:'This week',good:lv&&lv.s==='y'})}}
+   rows.push({i:G.i,t:G.n,sub:`${lv&&lv.t?lv.t+'\u00a0· ':''}+${money(goalCash(g))},\u00a0+${fmtFans(g.fans)}\u00a0fans`,right:st,small:'This week',good:lv&&lv.s==='y'})}}
  {if(typeof weekTick==='function'&&(!S.chant||!S.chant.p||S.chant.p.w!==AW()))weekTick();const ch=S.chant&&S.chant.p;const w=ch&&ch.id&&S.w[ch.id];
   if(w&&ch.w===AW()&&!ch.hit&&w.own==='p'&&!w.inj){const on=onCardW(w.id);const b=on?null:bookBtn(w.id,'Book them');
    rows.push({i:'📣',t:esc(ch.t),sub:`The crowd wants ${w.name} · on the card: +${CHANT_ST>=.5?'½':'¼'}★, popularity and fans`,face:w.id,btn:on?null:b,right:on?'✓ On the card':'',good:on})}}
@@ -399,7 +399,7 @@ window.weekPanel=function(lead){if(!S||S.phase!=='season'||typeof mpLockedQuiet=
 (function(){const c=document.createElement('style');c.textContent=`.bkgoals .gl{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.bkgoals .row+.gl{margin-top:6px}
 .bkgoals .gl.tap{cursor:pointer}.bkgoals .gli{font-size:16px;text-align:center}.bkgoals .glf .fav{width:24px;height:24px;display:block}
 .bkgoals .glt{font-size:14px;line-height:1.25;min-width:0}.bkgoals .glt b{color:var(--text,#fff)}.bkgoals .glt em{font-style:normal;color:var(--mut);font-size:12.5px}
-.bkgoals .glt small{display:block;color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bkgoals .glt small{display:block;color:var(--mut);font-size:12.5px;line-height:1.35;margin-top:1px;text-wrap:pretty}.bkgoals .gl:last-child{padding-bottom:0}
 .bkgoals .glr{font:800 italic 12px/1.15 'BC',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--gold2);text-align:right;white-space:nowrap}
 .bkgoals .glr small{display:block;color:var(--mut);font-size:11px;margin-top:2px}.bkgoals .glr.bad{color:#ff6b61}.bkgoals .glr.good{color:var(--good)}
 .bkgoals .chbtn{margin:0!important;min-height:30px!important;padding:4px 10px!important;font-size:13px!important}
