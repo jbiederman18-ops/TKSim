@@ -17,6 +17,7 @@ const star=(x,y,r,c,o)=>`<path d="M${Array.from({length:10},(_,i)=>{const q=i%2?
 /* a backdrop: hd behind the show's name, bk on a face-down banner, rl/rh the line between banners (a: names, b: kickers), fd what clears
    the middle of a banner for its label (else matchcard.js's own fade), hold how far down the page hd stays at full strength,
    lb the label's own style (bg, c, bx its box shadow, ts its text shadow, fs, sp its letter spacing, k its size), gn 'none' leaves the big number out,
+   wm: the show's name in outline, tiled behind everything (matchcard.js mcTiles),
    sw a quieter one for the look's own swatch, th its thumbnail in Mix your own, when a banner's crop wouldn't show it. Banners run from 74px tall (the picker) to 200px and more (desktop):
    size or repeat a drawing so it's never cut off or restarted partway ('space' only lays whole tiles). Rays: start half a ray before 0deg
    and use a step that divides 360, or they come out lopsided with a seam. clr: a patch of the page's colour that keeps a busy pattern off the name */
@@ -31,18 +32,18 @@ const desert=(o)=>{const cac=(x,k)=>`<g transform="translate(${x} 92) scale(${k}
  return svg(640,100,`<g fill="#000" fill-opacity="${o*.55}"><path d="M0 92V28H40L50 48L64 54L84 92ZM546 92L564 54L578 48L588 28H640V92Z"/><path d="M196 92L212 70L222 66L226 54H262L268 68L284 74L300 92Z"/></g><g opacity="${o}">${cac(170,1)}${cac(476,.82)}${cac(510,.5)}<path d="M0 90Q160 82 320 90T640 90V100H0Z"/></g>`)};
 const ART={
  dots:{n:'Halftone',f:()=>({})},
- /* Dynamite's neon: giant block letters running off both ends of a banner, outlined in colour inside colour; c: its five colours, inside out */
- echo:{n:'Neon letters',f:(a,b,c)=>{c=c||[a,b,a,b,a];const K='#07070f';
-  /* one letter: its outlines are the same path stroked thinner and thinner, dark between the colours */
-  const lt=(d)=>c.map((q,i)=>[q,9+i*9,1-i*.1]).reverse().map(([q,w,o])=>`<path d="${d}" stroke="${q}" stroke-width="${w}" stroke-opacity="${o}"/><path d="${d}" stroke="${K}" stroke-width="${w-3.4}"/>`).join('')+`<path d="${d}" stroke="none" fill="url(#g)"/>`;
-  const sv=(d,t)=>svg(190,120,`<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${c[4]}" stop-opacity=".55"/><stop offset="1" stop-color="${c[3]}" stop-opacity=".25"/></linearGradient><g fill="${K}" fill-rule="evenodd" stroke-linejoin="round" transform="${t} skewX(-14)">${lt(d)}</g>`);
-  const D='M-60 -14H70Q112 -14 112 28V92Q112 134 70 134H-60ZM-10 30V90H58Q66 90 66 82V38Q66 30 58 30Z',E='M0 -14H140V26H48V42H140V78H48V94H140V134H0Z';
-  const L=sv(D,'translate(16 0)'),R=sv(E,'translate(76 0)');
-  const glow=(h,o)=>`radial-gradient(${h},${al(c[3],o)},transparent)`;
-  return {hd:`${L} -58px 5px/auto 92px no-repeat,${R} calc(100% + 76px) 5px/auto 92px no-repeat,${glow('60% 90px at 50% 50px',.5)}`,
-   bk:`${L} 0 0/auto 100% no-repeat,${R} 100% 0/auto 100% no-repeat,${glow('45% 100% at 50% 50%',.45)}`,
-   rl:`linear-gradient(90deg,${c.slice().reverse().join(',')},${c.slice(1).join(',')})`,rh:'3px',fd:`radial-gradient(130px 52px at 50% 50%,color-mix(in srgb,${c[3]} 30%,${K}) 45%,transparent)`,hold:'98px',gn:'none',
-   lb:{bg:'none',c:'#fff',bx:'none',fs:'italic',k:1.75,sp:'.05em',ts:`${rings([[.07,K],[.115,c[2]],[.165,K],[.205,c[3]],[.255,K],[.29,c[4]]])},0 0 .9em ${c[3]}`}}}},
+ /* Dynamite's title card: neon edges cutting off the corners, a streak of light between the banners, the show's name tiled in outline behind.
+    c: [lower edge, upper edge, sky top, sky bottom, gold] */
+ echo:{n:'Neon corners',f:(a,b,c)=>{c=c||[a,b];const [p,q]=c;
+  /* a corner cut off by a glowing edge; m turns it into each of the four */
+  const cn=(m,x,y)=>svg(80,80,`<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${x}"/><stop offset="1" stop-color="${y}"/></linearGradient><filter id="f" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4"/></filter><g transform="${m}"><path d="M0 26L54 80H0Z" fill="url(#g)" fill-opacity=".62"/><path d="M0 44L36 80H0Z" fill="#000" fill-opacity=".38"/><path d="M-9 5L84 98" stroke="url(#g)" stroke-width="9" filter="url(#f)"/><path d="M-9 5L84 98" stroke="url(#g)" stroke-width="3.6"/><path d="M-9 5L84 98" stroke="#fff" stroke-opacity=".75" stroke-width="1"/><path d="M-9 20L84 113" stroke="#000" stroke-opacity=".7" stroke-width="3"/></g>`);
+  const BL=cn('',p,q),BR=cn('matrix(-1 0 0 1 80 0)',p,q),TL=cn('matrix(1 0 0 -1 0 80)',q,p),TR=cn('matrix(-1 0 0 -1 80 80)',q,p);
+  const four=(z,k,y)=>`${BL} 0 100%/auto ${z} no-repeat,${BR} 100% 100%/auto ${z} no-repeat,${TL} 0 ${y}/auto ${k} no-repeat,${TR} 100% ${y}/auto ${k} no-repeat`;
+  const sky=c[2]?`linear-gradient(180deg,${c[2]},transparent 45%,${c[3]})`:`linear-gradient(180deg,${al(b,.2)},transparent 50%,${al(a,.16)})`;
+  return {wm:1,hd:c[2]?`radial-gradient(34% 26px at 14% 26px,${al('#ffc52e',.42)},transparent),radial-gradient(34% 26px at 86% 26px,${al('#c04dff',.5)},transparent)`:`radial-gradient(60% 60px at 50% 40px,${al(b,.3)},transparent)`,
+   bk:`${four('min(62%,84px)','min(34%,46px)','0')},${sky}`,
+   rl:`linear-gradient(90deg,transparent,${p} 12%,${c[4]||p} 34%,#fff 50%,${q} 68%,${q} 88%,transparent)`,rh:'3px',fd:NOFADE,hold:'98px',gn:'none',
+   lb:{bg:`linear-gradient(90deg,transparent,${c[4]||a} 25%,#fff 50%,${q} 75%,transparent) 50% 100%/100% 2px no-repeat`,c:'#fff',bx:'none',fs:'italic',k:1.7,sp:'.07em',ts:`${rings([[.032,c[4]||b]])},${block(2,4,.02,q)},0 0 .6em #000,0 0 .3em #000`}}}},
  prime:{n:'Spotlights',f:(a,b)=>({hd:`repeating-conic-gradient(from 177.5deg at 50% -30px,${al(b,.34)} 0 5deg,transparent 5deg 12deg)`,
   bk:`repeating-conic-gradient(from -3deg at 50% 50%,${al(b,.2)} 0 6deg,transparent 6deg 18deg)`,rh:'3px'})},
  inferno:{n:'Flames',f:(a,b)=>{const fl=(o)=>svg(120,64,`<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><path d="M0 62V40C8 34 6 20 14 8C18 22 28 24 26 40C32 34 32 28 30 18C42 28 44 38 42 46C50 42 54 30 50 4C66 16 72 32 66 46C74 42 76 34 74 24C84 32 86 42 84 50C92 44 96 34 94 14C108 26 104 38 120 40V62Z" fill="${a}" fill-opacity="${o*.6}"/><path d="M0 62V54C8 50 10 44 14 32C20 44 24 48 26 54C36 52 40 48 50 28C60 44 60 50 66 56C76 54 88 52 94 36C102 48 108 54 120 54V62Z" fill="url(#g)" fill-opacity="${o*1.5}"/>`);
@@ -135,7 +136,7 @@ function inner(nm,cl,fold){const on=BRSEL,q=parts(on)||['prime','prime','prime']
  const opt=(i,v,st,txt,lab)=>`<button type="button" class="bropt${q[i]===v&&on?' on':''}" aria-pressed="${q[i]===v&&!!on}" aria-label="${esc(lab)}" title="${esc(lab)}" onclick="brPart(${i},'${v}',this)" style="${st}">${txt}</button>`;
  return `<div class="brpvw">${typeof mcSample==='function'?mcSample(on,nm):''}</div>
  ${fold?`<button type="button" class="mini brmore" aria-expanded="${ALL}" onclick="brAll(this)">${ALL?'Close the looks ▴':'Change the look ▾'}</button>`:''}
- <div class="brall${fold&&!ALL?' shut':''}"><div class="brgrid">${cl?`<button type="button" class="brsw brcl${on===null?' on':''}" aria-pressed="${on===null}" onclick="brSel('',this)"><span class="brsn" style="--bl:${nm.length};text-shadow:${rings([[.09,'#07071a'],[.16,'#ffd23a'],[.2,'#07071a'],[.27,'#ff2f5e'],[.31,'#07071a'],[.38,'#2fb4ff']])},0 0 1em #6a2cff">${esc(nm)}</span><span class="brsl">Classic</span></button>`:''}${BR_IDS.map(sw).join('')}</div>
+ <div class="brall${fold&&!ALL?' shut':''}"><div class="brgrid">${cl?`<button type="button" class="brsw brcl${on===null?' on':''}" aria-pressed="${on===null}" onclick="brSel('',this)"><span class="brsn" style="--bl:${nm.length}">${mcLetters(nm)}</span><span class="brsl">Classic</span></button>`:''}${BR_IDS.map(sw).join('')}</div>
  <details class="brmix"${OPEN?' open':''} ontoggle="brOpen(this.open)"><summary>Mix your own${mix?' <b>✓</b>':''}</summary>
  <span class="brml">Colors</span><div class="bropts c">${BR_IDS.map(id=>{const c=BRANDS[id].pal;return opt(0,id,`background:linear-gradient(90deg,${c[1]} 0 40%,${c[2]} 40% 72%,${c[3]} 72%)`,'',BRANDS[id].n+' colors')}).join('')}</div>
  <span class="brml">Lettering</span><div class="bropts t">${BR_IDS.map(id=>{const b=BRANDS[id];return opt(1,id,`font-family:${b.f},sans-serif;font-weight:${b.w||400};--ok:${b.k}`,'Aa',b.n+' lettering')}).join('')}</div>
@@ -149,6 +150,6 @@ function brPart(i,v,el){const p=(parts(BRSEL)||parts(BR_IDS[0])).slice();p[i]=v;
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.id)return;const p=document.querySelector(`.brpick[data-in="${t.id}"]`);if(p)redraw(p)});
 /* the league's picks (seat → id) into this device's view; a seat that hasn't picked keeps its show's own look */
 function brApply(brands){if(!brands||typeof S==='undefined'||!S||!S.online)return;S.online.brand=S.online.brand||{};for(const k in brands)if(brOk(brands[k])&&BK.test(k))S.online.brand[localKey(k)]=brands[k]}
-Object.assign(window,{brArt:(k,...c)=>ART[k].f(...c),brRings:rings,BRANDS,brandOf,brTheme,brThemeId,brName,brNameId,brPick,brSel,brPart,brAll,brOpen:v=>{OPEN=v},brApply,brOk,brDefault});
+Object.assign(window,{brArt:(k,...c)=>ART[k].f(...c),BRANDS,brandOf,brTheme,brThemeId,brName,brNameId,brPick,brSel,brPart,brAll,brOpen:v=>{OPEN=v},brApply,brOk,brDefault});
 Object.defineProperty(window,'BRSEL',{get:()=>BRSEL,set:v=>{BRSEL=v}});
 })();
