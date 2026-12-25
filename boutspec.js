@@ -1,4 +1,4 @@
-/* ===================== THE FINISH, BY MATCH TYPE (Battle for Meatopia) =====================
+/* ===================== THE FINISH, BY MATCH TYPE (Meatopia) =====================
    What bout.js plays when the main event isn't a plain one-on-one:
    - THE MELEE: with more than two in the match, everyone else crawls out of the holes the first two left and brawls behind the two who finish it (melee). They drop one
      by one, a few of them run at the winner and get flattened, then the winner hits the finish. The winner's partners get back up for the end.

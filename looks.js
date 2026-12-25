@@ -1418,7 +1418,7 @@ async function run(){while(Q.length||QT.length){const t=!Q.length,q=t?QT.shift()
   if(!t||shown(q.key).length)try{const u=(!t&&await packed(q.key))||await lookDraw({g:q.g},q.k);PIC.set(q.key,u);shown(q.key).forEach(i=>{i.src=u})}catch(e){console.warn('look',e)}
   BUSY.delete(q.key);if(t)await new Promise(ok=>setTimeout(ok,0))}
  RUN=false;trim()}
-/* the Battle for Meatopia cast's cards come ready drawn (cast.webp, cast.js: tools/cast-pics.py), so a whole draft board shows at once */
+/* the Meatopia cast's cards come ready drawn (cast.webp, cast.js: tools/cast-pics.py), so a whole draft board shows at once */
 let SHEET=null;
 async function packed(key){const i=(window.CAST_PICS||[]).indexOf(key);if(i<0)return null;try{SHEET=SHEET||new Promise((ok,no)=>{const m=new Image();m.onload=()=>ok(m);m.onerror=()=>{SHEET=null;no(new Error('cast.webp'))};m.src='cast.webp'});
  const m=await SHEET,c=document.createElement('canvas');c.width=480;c.height=640;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(m,i%16*96,(i>>4)*128,96,128,0,0,480,640);return await new Promise(ok=>c.toBlob(b=>ok(b&&URL.createObjectURL(b)),'image/png'))}catch(e){return null}}
@@ -1430,7 +1430,7 @@ window.lookHas=w=>!!lookOf(w);
 window.lookOwn=w=>!!(w&&!w.look&&named(w));
 /* the look they have on, filled in · both looks, to keep on the wrestler */
 window.lookNow=w=>{const k=lookOf(w);return k?clean(k,w):null};window.lookBoth=w=>{const l=bothOf(w);return l?JSON.parse(JSON.stringify(l)):null};
-/* in Battle for Meatopia a wrestler stands in their style's home city (city-*.webp, tools/city-cards.py; the CSS is in sbsmode.js) */
+/* in Meatopia a wrestler stands in their style's home city (city-*.webp, tools/city-cards.py; the CSS is in sbsmode.js) */
 const CITY_OF={tech:'ct-tech',blood:'ct-blood',flip:'ct-flip',chaos:'ct-chaos',beef:'ct-beef'};
 window.lookImg=function(w){const k=lookOf(w),key=keyOf(w,k),u=PIC.get(key);if(!u)make(w,k,key);else LAST[w.id]=u;return `<img src="${u||LAST[w.id]||BLANK}" data-lk="${key}"${sbsOn()&&CITY_OF[w.fgc]?` class="${CITY_OF[w.fgc]}"`:''} alt="">`};
 /* ---------- a full look at random, from who they are ---------- */

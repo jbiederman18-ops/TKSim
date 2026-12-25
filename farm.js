@@ -100,7 +100,7 @@ function reprice(){if(!S||S.px221)return;S.px221=1;const s=S.scout||{};
  (S.follow||[]).forEach(f=>{const w=f.w;if(w&&w.fee)w.fee=Math.round(baseFee(w)*Math.pow(1.08,f.up||0))})}
 function knownList(){return KNOWN_RAW.trim().split('\n').map(l=>{const f=l.split('|');const w=mkW(f.slice(0,8).join('|'));w.reg=f[8];if(f[9])w.from=f[9];w.org=f[10];if(f[11])w.pwi=+f[11];return w})}
 function onBoards(){const s=S.scout||{};return new Set([].concat(s.l||[],s.roh||[],s.intl||[]).map(w=>w.id))}
-function known(reg,n,ex){if(sbsOn())return [];/* Battle for Meatopia has no real-world wrestlers on its boards */const used=onBoards();(ex||[]).forEach(id=>used.add(id));const l=shuffle(knownList().filter(w=>w.reg===reg&&!taken(w.id)&&!used.has(w.id))).slice(0,n);
+function known(reg,n,ex){if(sbsOn())return [];/* Meatopia has no real-world wrestlers on its boards */const used=onBoards();(ex||[]).forEach(id=>used.add(id));const l=shuffle(knownList().filter(w=>w.reg===reg&&!taken(w.id)&&!used.has(w.id))).slice(0,n);
  l.forEach(w=>{w.real=1;w.tier=w.ring>=82?'gen':w.ring>=77?'bluechip':'prospect';w.fee=realFee(w);w.con=0;w.mor=80;w.tr=autoTraits(w)});return l}
 window.KNOWN_RAW=KNOWN_RAW;window.knownList=knownList;
 /* fictional international names */

@@ -36,7 +36,7 @@ function calYear(st){st=st||{};const y=st.season||1;const r=calRng((st.seed||0)^
  return {len:32,mid:16,ppv:{4:pool[0],8:'mitb',12:pool[1],16:'mania',20:pool[2],24:'rumble',28:pool[3],32:'allin'},
   sp:Object.assign({},CAL_SP),bng:26,tour:{c2:20}}}
 
-/* the PPV names a roster uses: 2026's, All Stars' (true) or Battle for Meatopia's ('sbs', sbs.js) */
+/* the PPV names a roster uses: 2026's, All Stars' (true) or Meatopia's ('sbs', sbs.js) */
 const namesOf=as=>as==='sbs'?SBS_PPV_NAMES:as?AS_PPV_NAMES:PPV_NAMES;
 let memo=null;
 function calNow(){const st=typeof S!=='undefined'?S:null;const c=st&&st.cal||CAL_CLASSIC;const as=st&&st.sbs?'sbs':!!(st&&st.as);

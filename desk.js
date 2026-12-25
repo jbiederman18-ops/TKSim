@@ -390,7 +390,7 @@ const css4=`@media ${MQ}{
  ${RV} .mctx>span{font-size:clamp(17px,14cqh,36px)}
  ${RV} .mcno{font-size:min(60cqh,220px)}
  ${RV} .mcr.me .mcbk b{font-size:clamp(18px,3vh,28px)}
- /* Battle for Meatopia's home cities (matchcard.js): the scene covers the taller banner, and the name plate clears the bigger stats */
+ /* Meatopia's home cities (matchcard.js): the scene covers the taller banner, and the name plate clears the bigger stats */
  ${RV} .mcci{background-size:max(100cqw,200cqh) auto}
  ${RV} .cty .mcnm{margin-bottom:calc(var(--sxn) * 1.15 + 8px);padding:6px 12px 5px}
  /* one wrestler (promos, vignettes): the wrestler, their name and the plate sit together in the middle of the banner */

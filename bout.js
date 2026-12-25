@@ -1,5 +1,5 @@
-/* ===================== THE FINISH (Battle for Meatopia) =====================
-   In a Battle for Meatopia reveal, the two wrestlers in a main event burst out of their cards, the winner hits a finishing move and
+/* ===================== THE FINISH (Meatopia) =====================
+   In a Meatopia reveal, the two wrestlers in a main event burst out of their cards, the winner hits a finishing move and
    raises their arms (srPlay, index.html, calls boutFor before the result is marked). A tap skips it, and it does nothing without a
    winner, with reduced motion on, or if anything it needs is missing.
 

@@ -10,7 +10,7 @@ Checks:
   2. sw.js VERSION ('aegm-vNNN') matches APP_VERSION ('vNNN') in index.html
   3. no stray images in the repo root that nothing uses (screenshots committed by accident)
   4. the game boots, starts a new game, drafts and opens every tab with no page errors — on a phone, on a desktop
-     (1440px, desk.js) and with the All Stars and Battle for Meatopia rosters —
+     (1440px, desk.js) and with the All Stars and Meatopia rosters —
      and every hookStep() in the code has registered (HOOKS)
 GitHub runs it on every push (.github/workflows/tutorial.yml).
 """
@@ -78,7 +78,7 @@ async def boot_checks():
                 await q.goto(f'http://127.0.0.1:{port}/index.html'); await q.wait_for_timeout(1500)
                 if errs: problems.append(f'{label}: page errors while booting: ' + ' | '.join(errs)); errs.clear()
                 if not await q.evaluate("titleUp()&&!!document.querySelector('#ttl .ttgo')"): problems.append(f'{label}: the title screen did not open')
-                # Battle for Meatopia: make a wrestler from the main menu first; they must be in the draft
+                # Meatopia: make a wrestler from the main menu first; they must be in the draft
                 sbs = ["openCaws()", "sbsEdit()", "sbsText('name','Boot Check');sbsTab('hair')", "sbsSave()", "closeModal();titleNew()"] if label == 'SBS' else []
                 for js in sbs + [pre + steps[0]] + steps[1:]:
                     try:

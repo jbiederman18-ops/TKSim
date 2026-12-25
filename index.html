@@ -175,7 +175,7 @@ function showMigrate(){if(S&&S.phase==='season'&&!S.fa){S.fa={};marketTick(undef
 /* in-ring corrections for Showmen who are elite workers (v61): applied once to existing saves, on top of any progress since */
 const RING_FIX={'jay-white':4,'adam-cole':4,'orange-cassidy':4,'mercedes-mone':2,'toni-storm':3,'christian-cage':2};
 function dataUpdate(st){if(typeof crossGone==='function')crossGone(st);if(st&&st.as&&(st.asT||0)<2&&typeof asTitles==='function'){asTitles(st);st.asT=2}/* v572: All Stars games from before the era belts */
- if(!st||!st.w||(st.dataV||1)>=DATA_V)return;if(st.as||st.sbs){st.dataV=DATA_V;return}/* All Stars and Battle for Meatopia saves keep their own roster */let n=0;
+ if(!st||!st.w||(st.dataV||1)>=DATA_V)return;if(st.as||st.sbs){st.dataV=DATA_V;return}/* All Stars and Meatopia saves keep their own roster */let n=0;
  if((st.dataV||1)<6)for(const id in RING_FIX){const w=st.w[id];if(!w)continue;const d=RING_FIX[id];w.ring=Math.min(99,w.ring+d)}
  REMOVED.forEach(id=>{if(!st.w[id])return;delete st.w[id];(st.teams||[]).forEach(t=>t.m=t.m.filter(x=>x!==id));Object.values(st.titles||{}).forEach(t=>{if(t.holders.includes(id))t.holders=[]});
   ['heat','chem','mh','ph','fs'].forEach(k=>{if(st[k])for(const x in st[k])if(x.split('|').includes(id))delete st[k][x]});if(st.fa)delete st.fa[id];st.training=(st.training||[]).filter(t=>t.id!==id);st.promises=(st.promises||[]).filter(p=>p.a!==id&&p.b!==id);
@@ -1400,7 +1400,7 @@ function kindOk(kind,type){return kind==='singles'?['singles','triple','four','s
  game deals the belts at random, leaving the spare ones out. The Continental is always dealt: its Classic crowns it. */
 const MID_T={M:['intl','cont','tnt'],F:['tbs','wus']};
 /* a belt's slot on a show, e.g. 'worldF' or 'midM'; '' for a belt with no slot (trios) */
-function titleSlot(t){if(!t||t.kind==='trios')return '';const g=t.sl||t.g;/* sl: a Battle for Meatopia belt's slot (sbs.js) */if(t.kind==='tag')return 'tag'+g;return ((typeof WORLD_T!=='undefined'&&WORLD_T[g]||[]).includes(t.id)?'world':'mid')+g}
+function titleSlot(t){if(!t||t.kind==='trios')return '';const g=t.sl||t.g;/* sl: a Meatopia belt's slot (sbs.js) */if(t.kind==='tag')return 'tag'+g;return ((typeof WORLD_T!=='undefined'&&WORLD_T[g]||[]).includes(t.id)?'world':'mid')+g}
 /* the old fixed split, only for putting v196-and-older saves' belts back on their home shows (titleLock) */
 const TITLE_SPLIT=[['world','whc','wwew','cont','tnt','tbs','tag','wwewtag'],['wwe','wworld','wwewc','intl','wus','wwetag','wtag','trios']];
 function titleSplit(st,bs){const ts=st.titles;bs=bs.slice();const mix=l=>{l=l.slice();for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l};
@@ -3407,7 +3407,7 @@ async function srPlay(){const R=SRV,rd=R.rounds[R.i];if(!rd)return srFinal(false
  await w(main?SR_T.mainHold:SR_T.intro);
  if(h){h.classList.remove('drum');h.classList.add('up')}if(window.SFX&&SFX.blip)SFX.blip();
  await w(SR_T.flip);
- /* Battle for Meatopia: a main event's two wrestlers burst out of their cards and the winner hits a finishing move (bout.js) */
+ /* Meatopia: a main event's two wrestlers burst out of their cards and the winner hits a finishing move (bout.js) */
  if(main&&typeof boutFor==='function'){const bt=boutFor(it,h,()=>srOn()&&R.tok===tok);if(bt){await bt;if(!srOn()||R.tok!==tok)throw 0}}
  const anyWin=(srPick(it.s)||[]).some(x=>x.r==='w');
  if(h)h.classList.add('dn');await w(anyWin?(main?SR_T.mainSettle:SR_T.settle):SR_T.noWin);
@@ -3750,13 +3750,13 @@ function simLockCard(){const o=S.online;const sh=curShow();o.booked=o.booked||{}
 /* ---- create / join ---- */
 function mpNeedSetup(){openModal(`<div class="h mhd">Online play isn't set up yet</div><p>Online leagues need a free Firebase project. Follow <b>ONLINE-SETUP.md</b> in the game's GitHub repo, paste your settings into <b>firebase-config.js</b>, and this button will light up.</p><button class="btn" onclick="closeModal()">OK</button>`)}
 let MPN=2;
-function mpHostForm(){if(!mpAvail())return mpNeedSetup();if(typeof SROS!=='undefined'&&SROS==='sbs')SROS='2026';/* Battle for Meatopia is a solo mode */openModal(`<div class="h mhd">Host an online league</div><p class="muted">Each GM runs a brand. Everyone books at the same time, cards stay secret until the week airs, and the biggest audience at ${PPVS[SEASON]} wins.</p>
+function mpHostForm(){if(!mpAvail())return mpNeedSetup();if(typeof SROS!=='undefined'&&SROS==='sbs')SROS='2026';/* Meatopia is a solo mode */openModal(`<div class="h mhd">Host an online league</div><p class="muted">Each GM runs a brand. Everyone books at the same time, cards stay secret until the week airs, and the biggest audience at ${PPVS[SEASON]} wins.</p>
  <label>Your GM name</label><input id="mpName" maxlength="24" value="${esc(S&&!ON()?S.gm:LS.get('tksim_name')||'')}" placeholder="Your name">
  <label>Your show's name</label><input id="mpShow" maxlength="24" value="${esc(LS.get('tksim_show')||'')}" placeholder="e.g. Monday Mayhem">
  ${brPick({input:'mpShow',name:LS.get('tksim_show')})}
  <label>League size</label><div class="chips" id="mpN">${[2,3,4].map(n=>`<button class="chip ${MPN===n?'on':''}" onclick="MPN=${n};document.querySelectorAll('#mpN .chip').forEach((c,i)=>c.classList.toggle('on',i===${n-2}))">${n} GMs</button>`).join('')}</div>
  <p class="muted tiny">With 3 or 4 GMs every show competes each week, ranked 1st to last. The size is fixed once the league starts.</p>
- ${typeof ROSTERS!=='undefined'?`<label>Roster</label><div class="chips" id="mpRos">${Object.entries(ROSTERS).filter(([k])=>k!=='sbs').map(([k,[n]])=>`<button class="chip ${SROS===k?'on':''}" data-k="${k}" onclick="SROS='${k}';document.querySelectorAll('#mpRos .chip').forEach(c=>c.classList.toggle('on',c.dataset.k==='${k}'));document.getElementById('mpRosD').textContent=ROSTERS['${k}'][1]">${esc(n)}</button>`).join('')}</div><p class="muted tiny" id="mpRosD">${esc(ROSTERS[SROS][1])}</p>`:''}
+ ${typeof ROSTERS!=='undefined'?`<label>Roster</label><div class="chips" id="mpRos">${Object.entries(ROSTERS).filter(([k])=>k!=='sbs').map(([k,n])=>`<button class="chip ${SROS===k?'on':''}" data-k="${k}" onclick="SROS='${k}';document.querySelectorAll('#mpRos .chip').forEach(c=>c.classList.toggle('on',c.dataset.k==='${k}'))">${esc(n)}</button>`).join('')}</div>`:''}
  <button class="btn mt" id="mpGo" onclick="mpHost()">Create league</button><button class="btn ghost" onclick="closeModal()">Cancel</button>`)}
 async function mpHost(){const name=($('#mpName').value||'').trim();if(!name){$('#mpName').focus();return toast('Add your GM name — it\'s what the other GMs see.')}LS.set('tksim_name',name);const show=cleanShow($('#mpShow').value,0);if($('#mpShow').value.trim())LS.set('tksim_show',show);const b=$('#mpGo');b.disabled=true;b.textContent='Creating…';const n=MPN;
  try{if(S&&!ON())saveLocal();const code=newCode(6),key=newCode(8);

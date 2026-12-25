@@ -1,5 +1,5 @@
 /* ===================== THE FIGURES =====================
-   Every pixel look (Battle for Meatopia's cast, created wrestlers, prospects) as a modelled figure: modelDraw(w, look) gives a card
+   Every pixel look (Meatopia's cast, created wrestlers, prospects) as a modelled figure: modelDraw(w, look) gives a card
    picture, and lookDraw (looks.js) calls it. The choices, the hair, hats, outfits and props are looks.js's own; this file puts them
    on a body and gives the head a face.
 
@@ -87,7 +87,7 @@ const EYE={big:[6,4,2,0],wide:[7,4,2,0],sleepy:[6,3,2,1],side:[6,3,2,0],cat:[7,3
 const BROW={thin:1,normal:2,arch:2,slant:2,cock:2,worry:2,slit:2,thick:3,mono:3,bushy:4,none:0};
 const MOOD={stern:'flat',scowl:'angry',snarl:'angry',shout:'angry',grin:'up',laugh:'up',smile:'up',sweet:'up',smirk:'cock',wink:'cock',crazy:'cock',cheeky:'cock',tongue:'cock',frown:'worry',sad:'worry',shock:'worry',foam:'worry',pout:'flat',fork:'flat',fangs:'angry',stitched:'flat'};
 /* The faces are friendly ones, rounder and a little shorter than life, with bigger eyes, one glint, small noses, softer brows and a hint of
-   blush (v990 in Battle for Meatopia, everywhere since v991): soften() rounds the head, cute in features() draws the rest. */
+   blush (v990 in Meatopia, everywhere since v991): soften() rounds the head, cute in features() draws the rest. */
 function soften(o){const t=.6,[jw,ch,by,ck]=o.j;o.j=[jw+(ck-jw)*.35*t+2*t,ch+7*t,by-(by>284?14:9)*t,ck+3*t];o.sy=1+(o.sy-1)*(1-.45*t);return o}
 function headOf(k,F){const j=(F?JF:JM)[k.j]||(F?JF:JM).normal,w={big:1.10,strong:1.04,lean:.94}[k.b]||1,e=EYE[k.es]||EYE.normal,x=new Set(),dt=k.dt;
  if(dt==='rosy')x.add('apple');if(dt==='folds'||dt==='lines')x.add('folds');if(dt==='lines')x.add('lines');if(k.j==='jowly')x.add('jowl');if(dt==='gaunt')x.add('hollow');if(['grin','laugh','smile'].includes(k.x)&&['round','lantern','normal'].includes(k.j))x.add('dimple');if(k.j==='square'||k.j==='lantern'&&!F)x.add('cleft');

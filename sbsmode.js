@@ -1,6 +1,6 @@
 /* ===================== CREATE A WRESTLER (THE MAIN MENU) AND BATTLE FOR MEATOPIA'S DRAFT POOL =====================
    YOUR WRESTLERS: the main menu's Create a wrestler (openCaws, title.js) keeps wrestlers of your own on this device (LIB.own), each
-   with a name, tagline, stats, style, trait and look. Every new Battle for Meatopia game (S.sbs, data in sbs.js) puts them in the
+   with a name, tagline, stats, style, trait and look. Every new Meatopia game (S.sbs, data in sbs.js) puts them in the
    draft with the whole cast (sbsRoster, then sbsOpen from newGame). A game keeps its own copy (w.sbo): later edits never touch a
    game under way, where a wrestler changes only by playing, except their name, tagline and look.
    There may be no game loaded here, or one of another mode: anything that draws goes through inMode, which lends it an empty
@@ -30,13 +30,13 @@ window.sbsOpen=function(){const need=24*brands().length,l=Object.values(S.w),out
  out.forEach(w=>{if(drop)delete S.w[w.id];else delete w.out});
  Object.values(S.w).forEach(w=>{w.pop0=w.pop;w.tr=trDeal(w)});
  SBS_TEAMS.forEach(([n,type,m])=>{const l=m.map(x=>'sbs-'+slug(x)).filter(id=>S.w[id]);if(l.length>1)S.teams.push({id:'t'+(S.nid++),n,type,m:l})});
- news(`🐟 Battle for Meatopia: ${Object.keys(S.w).length} wrestlers, one division, and every title open to everyone. Draft your roster and win the fan war on the road to ${SBS_PPV_NAMES.mania} and ${SBS_PPV_NAMES.allin}.`);
+ news(`🐟 Meatopia: ${Object.keys(S.w).length} wrestlers, one division, and every title open to everyone. Draft your roster and win the fan war on the road to ${SBS_PPV_NAMES.mania} and ${SBS_PPV_NAMES.allin}.`);
  startDraft()};
 
 /* ---------------- your wrestlers: the list ---------------- */
 function inMode(f){const was=S;S={v:1,sbs:1,seed:1,season:1,week:1,w:{},titles:{},teams:[],heat:{},chem:{},fans:{},ace:{}};try{return f()}finally{S=was}}
 window.openCaws=function(){E=null;const l=libOwn().reverse();
- openModal(`<div class="h mhd">Create a wrestler</div><p class="muted" style="margin-top:0">${l.length?`Your wrestlers are in the draft of every new Battle for Meatopia game, alongside the cast. Tap one to change them.`:'Design a wrestler from head to toe. They join the draft of every new Battle for Meatopia game, alongside the cast.'}</p>
+ openModal(`<div class="h mhd">Create a wrestler</div><p class="muted" style="margin-top:0">${l.length?`Your wrestlers are in the draft of every new Meatopia game, alongside the cast. Tap one to change them.`:'Design a wrestler from head to toe. They join the draft of every new Meatopia game, alongside the cast.'}</p>
  <button class="btn" onclick="sbsEdit()">+ New wrestler</button>
  ${l.length?`<div class="sbgrid">${inMode(()=>l.map(r=>`<div class="sbp">${tcCard(fresh(r),{noWear:true,cond:FG_S[r.fgc],condc:'t',attr:`onclick="sbsEdit('${r.id}')"`})}</div>`).join(''))}</div>`:''}
  <button class="btn ghost" onclick="closeModal()">Back</button>`);titleRefresh()};

@@ -1091,9 +1091,7 @@ window.AS_RAW=AS_RAW;window.AS_FG=AS_FG;window.AS_TR=AS_TR;window.AS_DUR=AS_DUR;
    Photos are keyed by wrestler id; AS_PID lets a legend share a photo uploaded under today's name (Edge ← Adam Copeland). */
 const AS_PID={'edge':'adam-copeland','christian':'christian-cage','goldust':'dustin-rhodes','xavier-woods':'austin-creed','paige':'saraya'};
 let SROS='2026';
-const ROSTERS={'2026':['2026','Today’s AEW and WWE stars.'],
- as:['All Stars','The biggest names from WWE, WCW, ECW, TNA and AEW, the 80s to today, each at their peak.'],
- sbs:['Battle for Meatopia','A mouse, a molar, a crab, a squid, two carpets and a dog no rule forbids. Add wrestlers of your own from Create a wrestler on the main menu, and let anybody win any belt.']};
+const ROSTERS={'2026':'2026',as:'All Stars',sbs:'Meatopia'};
 const asOn=st=>!!((st||(typeof S!=='undefined'?S:null))||{}).as;
 let ASM=null;
 function asMaps(){if(ASM)return ASM;const fg={},tr={},dur={},line=s=>s.trim().split('\n').map(l=>l.split('|'));
@@ -1122,5 +1120,5 @@ window.asCapPool=asCapPool;
 window.asOn=asOn;window.asProspect=asProspect;window.asLeftovers=asLeftovers;window.asRoster=asRoster;window.asFg=asFg;window.asTr=asTr;window.asDur=asDur;
 /* New game screen: the roster choice */
 function rosterDD(){const keepIn=()=>render();
- return dd('roster',{title:ROSTERS[SROS][0],sub:ROSTERS[SROS][1],rerender:keepIn,opts:Object.entries(ROSTERS).map(([k,[n,d]])=>({t:n,sub:d,on:k===SROS,pick:()=>{SROS=k;keepIn()}}))})}
+ return dd('roster',{title:ROSTERS[SROS],rerender:keepIn,opts:Object.entries(ROSTERS).map(([k,n])=>({t:n,on:k===SROS,pick:()=>{SROS=k;keepIn()}}))})}
 window.rosterDD=rosterDD;

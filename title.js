@@ -42,9 +42,10 @@ function plate(g){if(!g)return `<button class="ttgo first" onclick="titleNew()">
  return `<button class="ttgo" style="${st}" onclick="titlePlay()"><span class="ttk">${turn?"It's your turn":'Continue'}</span><b class="ttn">${s.p?brNameId(lk,s.p):esc(g.t)}</b><span class="tts">${esc([s.p?(s.ai?'vs '+s.ai:g.t):'',sub].filter(Boolean).join(' · '))}</span></button>`}
 function menu(l,g){const wait=l.filter(x=>x.turn==='mine'&&x!==g).length;
  const row=(t,d,f,hot)=>`<button class="ttm" onclick="${f}"><b>${t}</b><span${hot?' class="hot"':''}>${d}</span></button>`;
- return `${g?row('New game','2026, All Stars or Battle for Meatopia','titleNew()'):''}
+ return `${g?row('New game','2026, All Stars or Meatopia','titleNew()'):''}
  ${l.length?row('Your games',wait?`Your turn in ${wait} league${wait>1?'s':''}`:`${l.length} saved`,'openGames()',wait):''}
- ${row('Create a wrestler',(n=>n?`${n} made so far`:'For Battle for Meatopia')(cawCount()),'openCaws()')}
+ <button class="ttm" disabled><b>Battle for Meatopia</b><span>Coming soon</span></button>
+ ${row('Create a wrestler',(n=>n?`${n} made so far`:'For Meatopia')(cawCount()),'openCaws()')}
  ${row('Online league','Host or join, 2 to 4 GMs','titleLeague()')}
  ${row('Training camp',l.length?'Learn the game in 4 weeks':'New here? Start here',"titleFresh('camp')",!l.length)}
  ${row('Challenges','One season, one goal',"titleFresh('chal')")}`}
@@ -80,7 +81,7 @@ window.titleSaves=function(){openModal(`<div class="h mhd">Saves &amp; backups</
 /* ---------------- a mouse and keyboard: arrows walk the menu; the game's own shortcuts wait ---------------- */
 window.addEventListener('keydown',e=>{if(!UP||modalUp()||e.ctrlKey||e.metaKey||e.altKey)return;
  const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];
- if(d){const l=[...document.querySelectorAll('#ttl button')];const i=l.indexOf(document.activeElement);l[i<0?0:(i+d+l.length)%l.length].focus();e.preventDefault();e.stopPropagation()}
+ if(d){const l=[...document.querySelectorAll('#ttl button:enabled')];const i=l.indexOf(document.activeElement);l[i<0?0:(i+d+l.length)%l.length].focus();e.preventDefault();e.stopPropagation()}
  else if(e.key==='Enter'&&document.activeElement===document.body){e.preventDefault();e.stopPropagation();titlePlay()}
  else if(/^[0-9]$/.test(e.key))e.stopPropagation()},true);
 

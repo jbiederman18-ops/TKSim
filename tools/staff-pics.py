@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the staff as they look in Battle for Meatopia (px-*.webp): X Redditino and his five moods, THE COACH, Corduroy Blouse, and the network's
+"""Draws the staff as they look in Meatopia (px-*.webp): X Redditino and his five moods, THE COACH, Corduroy Blouse, and the network's
 board (the boardroom and the eight faces that come to the door, in four moods). They are looks.js choices drawn by models.js, like the cast.
 sbsmode.js puts them in place of the photos in that mode. The names and moods match the photos': inbox.js NEX_NAMES, NEX_MOODS, xrfeed.js XR_MOOD.
 

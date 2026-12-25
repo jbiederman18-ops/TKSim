@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds bodies3d.bin: the thirteen 3D bodies bout.js poses, blends and scales and draws (the main event's finish in a Battle for Meatopia reveal).
+"""Builds bodies3d.bin: the thirteen 3D bodies bout.js poses, blends and scales and draws (the main event's finish in a Meatopia reveal).
 
     pip install numpy scipy fast-simplification && pip download anny --no-deps -d /tmp/anny && unzip /tmp/anny/anny-*.whl -d /tmp/anny/x
     python3 tools/bout-mesh.py /tmp/anny/x/anny/data/mpfb2

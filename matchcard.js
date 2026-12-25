@@ -80,7 +80,7 @@ function mcNote(s){const ns=s.notes||[];
  const mw=s.bd&&s.bd.mw;
  /* v772: the stats this segment moved, counted up or down with the reason (statpop.js) */const sx=typeof window.sxHtml==='function'?window.sxHtml(s):'';
  return leads.length||ev.length||mw||fe.length||sx?`<div class="mcnote">${leads.map(n=>`<div class="twnote">${esc(n)}</div>`).join('')}${mw?`<div class="twnote mwhy">${esc(mw)}</div>`:''}${sx}${ev.map(arcEvHtml).join('')}${fe.map(window.fdEvHtml).join('')}</div>`:''}
-/* Battle for Meatopia (v986): each side of a banner stands in their own home city, by fan style (cityw-*.webp, 400x200), and the two meet
+/* Meatopia (v986): each side of a banner stands in their own home city, by fan style (cityw-*.webp, 400x200), and the two meet
    at the VS. Once the result is in, the winner's city takes the whole banner. Two from the same city get two different parts of it */
 const MC_CT=['tech','blood','flip','chaos','beef'];
 function mcCity(cs){if(typeof sbsOn!=='function'||!sbsOn()||!cs||!cs.length)return '';const k=cs.map(c=>S.w[c.id]&&S.w[c.id].fgc);if(!k.every(x=>MC_CT.includes(x)))return '';

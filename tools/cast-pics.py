@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws every Battle for Meatopia wrestler (SBS_RAW, sbs.js) with models.js and packs the pictures into cast.webp, so their cards
+"""Draws every Meatopia wrestler (SBS_RAW, sbs.js) with models.js and packs the pictures into cast.webp, so their cards
 show at once instead of being drawn one by one on the player's device. cast.js says which look each picture is of: a look that isn't
 in it (a changed line, an edited or created wrestler) is drawn live, so forgetting to run this only costs speed.
 

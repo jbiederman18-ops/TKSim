@@ -1589,7 +1589,7 @@ html.tcards .tthand .tkc.c3{z-index:3;transform:translate(-94%,7%) rotate(-16deg
 .ttms{margin-top:6px}
 .ttm{display:flex;align-items:baseline;justify-content:space-between;gap:14px;width:100%;min-height:44px;padding:11px 2px 9px;border:0;border-bottom:1px solid #26262c;background:none;color:#fff;font:inherit;text-align:left;cursor:pointer}
 .ttm b{font:900 italic 23px/1 'BC',sans-serif;letter-spacing:.01em;text-transform:uppercase;white-space:nowrap}
-.ttm span{font-size:13px;font-weight:600;color:var(--mut);text-align:right}.ttm .hot{color:var(--gold2)}
+.ttm span{font-size:13px;font-weight:600;color:var(--mut);text-align:right}.ttm .hot{color:var(--gold2)}.ttm:disabled{opacity:1;filter:none;cursor:default;color:#6d6d76}.ttm:disabled span{color:#8b8b94}
 .ttft{display:flex;align-items:center;justify-content:space-between;margin-top:6px;font-size:13px;color:var(--mut)}
 .ttft button{min-height:44px;padding:0 2px;border:0;background:none;color:var(--text);font:600 14px 'Barlow',sans-serif;cursor:pointer}
 #ttl button:focus-visible{outline:2px solid #fff;outline-offset:2px}
@@ -1605,7 +1605,7 @@ html.tcards .tthand .tkc.c3{z-index:3;transform:translate(-94%,7%) rotate(-16deg
  .ttlogo{font-size:min(17vw,29vh,270px);margin-bottom:26px;white-space:nowrap}
  .ttgo{padding:19px 22px 18px}.ttn{font-size:46px}.tts{font-size:15px}
  .ttms{margin-top:12px}.ttm{padding:13px 4px 11px;transition:padding .12s}.ttm b{font-size:29px}.ttm span{font-size:14px}
- .ttm:hover,.ttm:focus-visible{padding-left:14px;box-shadow:inset 4px 0 0 var(--gold);filter:none!important}.ttm:hover b,.ttm:focus-visible b{color:var(--gold2)}
+ .ttm:enabled:hover,.ttm:focus-visible{padding-left:14px;box-shadow:inset 4px 0 0 var(--gold);filter:none!important}.ttm:enabled:hover b,.ttm:focus-visible b{color:var(--gold2)}
  .ttft{margin-top:14px}
 }
 @media (min-width:1100px) and (max-height:760px){.ttmain{padding:18px 0}.ttlogo{margin-bottom:16px}.ttm{padding:9px 4px 7px;min-height:38px}.ttm b{font-size:24px}.ttn{font-size:38px}}

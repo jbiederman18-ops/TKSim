@@ -154,14 +154,14 @@ const SHORT_N={'The Tiddly Wink Man':'The Wink Man','The Village Pope':'The Vill
  "Three Minis in a Trenchcoat, But It's Actually One Guy Doing Amazing Acting":'Three Minis','A woman who is a furry, a maid, and a nun all at once.':'The Furry Maid Nun','Cat from Cats (2019)':'Cat','The Long Way Down to a Cold Dark Place':'The Long Way Down','Heather on Earth':'Heather','Maisy May, Private Eye':'Maisy May','“Lives in a Cereal Box” Cheery O':'Cheery O','Red Queen':'Red Queen','The Crab':'The Crab',
  "A Dog That The Rules Don't Say Is Banned":'The Dog','The Grinch Who Stole My Heart':'The Grinch','The Man of 2 Holds':'2 Holds','Rudy, from Football':'Rudy','Turtle, From Entourage':'Turtle','Pissboy, P.H.D':'Pissboy','Term Life Insurance Plan':'Term Life','Cuba Gooding III':'Gooding'};
 function lastOf(n){n=String(n||'');return Object.prototype.hasOwnProperty.call(SHORT_N,n)?SHORT_N[n]:n.split(' ').slice(-1)[0]}
-/* a wrestler's name on their card in Battle for Meatopia, never more than two lines so it can't cover them: a nickname in quotes gets a small line
+/* a wrestler's name on their card in Meatopia, never more than two lines so it can't cover them: a nickname in quotes gets a small line
    over the name, anything else fills one line or two. The letters are sized to fit the longer line (--fs, a share of the card's width) */
 const CARD_N={"Three Minis in a Trenchcoat, But It's Actually One Guy Doing Amazing Acting":'Three Minis in a Trenchcoat','A woman who is a furry, a maid, and a nun all at once.':'A furry, a maid, and a nun',"Akira Kurosawa's The Seven Samurai":['Akira Kurosawa’s','The Seven Samurai'],'Q.S. Harvey Presents Daniel':['Q.S. Harvey Presents','Daniel']};
 function cardName(n){n=String(n||'').trim();const own=Object.prototype.hasOwnProperty.call(CARD_N,n)?CARD_N[n]:null,q=own?null:/^(.*?)\s*([“"][^”"]+[”"])\s*(.*)$/.exec(n);let sm='',mn=n;
  if(Array.isArray(own))[sm,mn]=own;else if(own)mn=own;else if(q&&(q[1]+q[3]).trim()){sm=q[2];mn=(q[1]+' '+q[3]).trim()}
  const word=Math.max(...mn.split(/\s+/).map(x=>x.length)),line=sm||mn.length<=17?mn.length:Math.max(word,Math.ceil(mn.length/2)+2),fs=(v,top,min)=>Math.max(min,Math.min(top,1.84/v)).toFixed(4);
  return `<b class="tcn two${sm||mn.length<=17?' one':''}" style="--fs:${fs(line,sm?.12:mn.length<=17?.135:.112,.07)}">${sm?`<small style="--fs:${fs(sm.length,.088,.062)}">${esc(sm)}</small> `:''}<span>${esc(mn)}</span></b>`}
-/* the staff's pictures: photos everywhere, drawn like the cast in Battle for Meatopia (px-*.webp, tools/staff-pics.py) */
+/* the staff's pictures: photos everywhere, drawn like the cast in Meatopia (px-*.webp, tools/staff-pics.py) */
 const staffPic=u=>sbsOn()?'px-'+u:u;
 const sbsOn=st=>!!((st||(typeof S!=='undefined'?S:null))||{}).sbs;
 const sexOf=w=>w&&(w.sx||w.g)||'M';
@@ -186,5 +186,5 @@ const SBS_PPV_NAMES={rumble:'Royal Rumble on the Bay',revolution:'Breakup on the
  allin:'Sturgeon Bay Slam',slam:'Cherry Slam',allout:'Supper Club Showdown',gear:'Ice Shanty Throwdown',worlds:'Lake Effect'};
 const SBS_TEAMS=[['Miles Away','team',['“Miles Away” Sarah Thorüd','“Miles Away” Connor Thorüd']],['Wall to Wall','team',['He-Carpet','She-Carpet']]];
 Object.assign(window,{SBS_RAW,sbsOn,sexOf,divWord,SBS_ST,sbsMake,sbsCast,SBS_TITLE_N,sbsTitles,SBS_PPV_NAMES,SBS_TEAMS});
-/* the stage a Battle for Meatopia PPV uses: the 2026 PPV with the same key (ppvtheme.js, matchcard.js) */
+/* the stage a Meatopia PPV uses: the 2026 PPV with the same key (ppvtheme.js, matchcard.js) */
 window.sbsPpvKey=t=>{if(!sbsOn())return null;const n=String(t||'').toLowerCase();return Object.keys(SBS_PPV_NAMES).find(k=>n.startsWith(SBS_PPV_NAMES[k].toLowerCase()))||null};

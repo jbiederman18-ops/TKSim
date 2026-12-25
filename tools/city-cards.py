@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws Battle for Meatopia's five home cities, one per style, in code: city-*.webp (96x128, the wrestlers' own grid, saved five times as
+"""Draws Meatopia's five home cities, one per style, in code: city-*.webp (96x128, the wrestlers' own grid, saved five times as
 big), behind the cards, and cityw-*.webp (400x200), behind the show reveal's banners. The wrestler is the star, so a city stays quiet:
 a few flat, close colours, no dithering and next to no detail, a glow where the wrestler stands, and only the landmark that makes it itself.
 
