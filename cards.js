@@ -214,7 +214,7 @@ function gauntPool(i,g){try{const used=bookedFor(i),full=fullIn('p',i);return ow
 window.tcGauntlet=function(){const i=TC.act;if(i==null||locked())return;const sl=card()[i];if(!sl||sl.k!=='match')return;
  const m=clone(cur(i));const here=idsOf(i,m).filter(id=>W_(id)&&W_(id).own==='p');const g=here.length?W_(here[0]).g:((gauntPool(i,'M').length>=6)?'M':'F');
  const ids=here.filter(id=>W_(id).g===g).slice(0,6);gauntPool(i,g).forEach(w=>{if(ids.length<6&&!ids.includes(w.id))ids.push(w.id)});
- if(ids.length<6)return toast(`A Casino Gauntlet needs six ${oneDiv()?'wrestlers':g==='F'?'women':'men'} who are free tonight.`);
+ if(ids.length<6)return toast(`A Casino Gauntlet needs six ${sbsOn()?'wrestlers':g==='F'?'women':'men'} who are free tonight.`);
  m.type='gauntlet';m.stip='std';m.sides=ids.map(id=>[id]);m.winner=0;m.fin='clean';m.title='';['ri','pin','bo','open','loc','ev','cash'].forEach(k=>delete m[k]);
  delete TC.sh[i];commit(i,m);TC.tg=null;TC.rep=null;TC.mode='w';TC.dealt=0;buzz();render();center(i);
  toast('🎰 Casino Gauntlet: tap an entrant to swap them. The winner earns a title shot at the next PPV.')};

@@ -4,11 +4,9 @@
    One line per character: name|M or F|fan style|align|ring|mic|pop|starting trait|tagline|look (keys and values from OPTS, looks.js).
    Stats are on the base game's curve: every stat keeps its order from Sturgeon Bay Slam and takes the values of the 2026
    roster's best, so ratings, prices and the draft cap work as they do there.
-   DIVISIONS: a new game has men's and women's divisions like the other modes (w.g and t.g), and sbsFix (sbsmode.js) keeps
-   it so. ONE DIVISION, for saves from before v1012 (oneDiv()): anyone can wrestle anyone for any title. Everyone in S.w has
-   g:'M' (the division every title is in) and a woman also has sx:'F', so each check that compares divisions just works.
-   Read sexOf(w) for the person (pronouns, the drawing, the Men/Women filter) and w.g only for the division. sbsMake and
-   the Create a wrestler screen always make them the one-division way; sbsFix sorts them into the game's. */
+   ONE DIVISION: anyone can wrestle anyone for any title. In an SBS game everyone in S.w has g:'M' (the division every title
+   is in) and a woman also has sx:'F', so each check that compares divisions just works. Read sexOf(w) for the person (pronouns,
+   the drawing, the Men/Women filter) and w.g only for the division. sbsFix (sbsmode.js) keeps it so for everyone who joins later. */
 const SBS_RAW=`
 Greek Polanski|M|tech|f|90|70|94|story|Ancient Greek, as far as he knows|b:athletic s:tan h:curly hc:black f:beard g:toga c1:white c2:gold q:laurel x:frown eb:slant o:fist w:yes l:gold es:big ns:wedge j:square
 The Man of 2 Holds|M|tech|h|97|55|78|subs|Two holds. Infinite confidence.|b:big s:tan k:lucha md:plain c1:red c2:gold g:singlet o:peace w:yes l:red es:narrow
@@ -165,11 +163,9 @@ function cardName(n){n=String(n||'').trim();const own=Object.prototype.hasOwnPro
 /* the staff's pictures: photos everywhere, drawn like the cast in Meatopia (px-*.webp, tools/staff-pics.py) */
 const staffPic=u=>sbsOn()?'px-'+u:u;
 const sbsOn=st=>!!((st||(typeof S!=='undefined'?S:null))||{}).sbs;
-/* S.sbs: 1 is a save from before v1011, 2 one from v1011 (both have one open division), 3 has men's and women's divisions */
-const oneDiv=st=>{const v=((st||(typeof S!=='undefined'?S:null))||{}).sbs;return !!v&&v<3};
 const sexOf=w=>w&&(w.sx||w.g)||'M';
 /* a division in words: "Men's", "Women's", or "Open" where there is only one */
-const divWord=g=>oneDiv()?'Open':g==='M'?"Men's":"Women's";
+const divWord=g=>sbsOn()?'Open':g==='M'?"Men's":"Women's";
 const SBS_ST={beef:'pw',tech:'te',blood:'br',flip:'fl',chaos:'sh'};
 /* one character from a line, as a wrestler */
 function sbsMake(l){const [n,sx,fgc,al,ring,mic,pop,tr,line,look]=l.split('|');
@@ -177,21 +173,20 @@ function sbsMake(l){const [n,sx,fgc,al,ring,mic,pop,tr,line,look]=l.split('|');
  w.look={[al]:Object.fromEntries(look.split(' ').map(x=>x.split(':')))};return w}
 let SBS_L=null;
 const sbsCast=()=>(SBS_L=SBS_L||SBS_RAW.trim().split('\n'));
-/* the titles: the same twelve belts as the 2026 game's under their own names, women's where those are. Each show gets six.
-   In a one-division save all are open to anyone: sl is the slot a belt fills (titleSlot, index.html), M the top set and F the
-   second set: a second singles title just under the world title, a second midcard title and a second tag title */
+/* the titles: the same twelve belts as the 2026 game's under their own names, all open to anyone. Each show still gets six:
+   sl is the slot a belt fills (titleSlot, index.html), M the top set and F the second set: a second singles title just under
+   the world title, a second midcard title and a second tag title */
 const SBS_TITLE_N={world:'Meatopia World',wwe:'Undisputed Beef',whc:'Prime Cut',wworld:'Well-Marbled',wwew:'Solid Slab',wwewc:'Medium-Well',
  /* one per home city; a two-show game draws four of the five (titleSplit) */
  intl:'Catchascatchcandia',cont:'BLOOD',tnt:'Flipatopolis',tbs:'Isle of Madness',wus:'Meatopia City',
  /* every show has one of each, so the two shows' belts share their names on purpose */
  tag:'TWO BIG FOLKS',wwetag:'TWO BIG FOLKS',wtag:'TWO BIG SHE-FOLKS',wwewtag:'TWO BIG SHE-FOLKS',trios:'Meatopia Trios'};
-function sbsTitles(st){if(!oneDiv(st))return Object.values(st.titles||{}).forEach(t=>{if(SBS_TITLE_N[t.id])t.n=SBS_TITLE_N[t.id]});
- Object.values(st.titles||{}).forEach(t=>{if(t.sl)return;t.sl=t.g;t.g='M';if(SBS_TITLE_N[t.id])t.n=SBS_TITLE_N[t.id];if(titleSlot(t)==='worldF')t.prestige=55})}
+function sbsTitles(st){Object.values(st.titles||{}).forEach(t=>{if(t.sl)return;t.sl=t.g;t.g='M';if(SBS_TITLE_N[t.id])t.n=SBS_TITLE_N[t.id];if(titleSlot(t)==='worldF')t.prestige=55})}
 /* Meatopia uses the main game's PPV names (PPV_NAMES, yearcal.js). A save from before v1011 (S.sbs is 1, not 2) keeps the
    names it started with, by the same keys */
 const SBS_PPV_OLD={rumble:'Royal Rumble on the Bay',revolution:'Breakup on the Bay',mania:'SturgeonMania',don:'Fish Boil Brawl',mitb:'Money in the Bait Shop',
  allin:'Sturgeon Bay Slam',slam:'Cherry Slam',allout:'Supper Club Showdown',gear:'Ice Shanty Throwdown',worlds:'Lake Effect'};
 const SBS_TEAMS=[['Miles Away','team',['“Miles Away” Sarah Thorüd','“Miles Away” Connor Thorüd']],['Wall to Wall','team',['He-Carpet','She-Carpet']]];
-Object.assign(window,{SBS_RAW,sbsOn,oneDiv,sexOf,divWord,SBS_ST,sbsMake,sbsCast,SBS_TITLE_N,sbsTitles,SBS_PPV_OLD,SBS_TEAMS});
+Object.assign(window,{SBS_RAW,sbsOn,sexOf,divWord,SBS_ST,sbsMake,sbsCast,SBS_TITLE_N,sbsTitles,SBS_PPV_OLD,SBS_TEAMS});
 /* the stage an older Meatopia save's PPV uses: the 2026 PPV with the same key (ppvtheme.js, matchcard.js) */
 window.sbsPpvKey=t=>{if(!sbsOn())return null;const n=String(t||'').toLowerCase();return Object.keys(SBS_PPV_OLD).find(k=>n.startsWith(SBS_PPV_OLD[k].toLowerCase()))||null};

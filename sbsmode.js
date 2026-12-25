@@ -23,14 +23,14 @@ const libOwn=()=>{const l=libAll().own;return Array.isArray(l)?l.filter(r=>r&&/^
 const libPut=own=>LS.set(LIB,JSON.stringify(Object.assign(libAll(),{v:1,own})));
 window.cawCount=()=>libOwn().length;
 /* a new game's wrestlers: the whole cast, and yours */
-window.sbsRoster=function(st){sbsCast().forEach(x=>{const w=sbsMake(x);st.w[w.id]=w});libOwn().forEach(r=>{st.w[r.id]=fresh(r)});if(!oneDiv(st))sbsSort(st)};
+window.sbsRoster=function(st){sbsCast().forEach(x=>{const w=sbsMake(x);st.w[w.id]=w});libOwn().forEach(r=>{st.w[r.id]=fresh(r)})};
 /* the teams form and the draft opens. A game saved on the old cast screen (phase 'rookies') comes through here too: whoever was
    switched off there stays out, unless that leaves too few to draft */
 window.sbsOpen=function(){const need=24*brands().length,l=Object.values(S.w),out=l.filter(w=>w.out),drop=l.length-out.length>=need;
  out.forEach(w=>{if(drop)delete S.w[w.id];else delete w.out});
  Object.values(S.w).forEach(w=>{w.pop0=w.pop;w.tr=trDeal(w)});
  SBS_TEAMS.forEach(([n,type,m])=>{const l=m.map(x=>'sbs-'+slug(x)).filter(id=>S.w[id]);if(l.length>1)S.teams.push({id:'t'+(S.nid++),n,type,m:l})});
- news(`🏆 Meatopia: ${Object.keys(S.w).length} wrestlers and twelve titles, from Meatopia World to TWO BIG SHE-FOLKS. Draft your roster and win the fan war on the road to WrestleMania and All In.`);
+ news(`🏆 Meatopia: ${Object.keys(S.w).length} wrestlers, one division, and every title open to everyone. Draft your roster and win the fan war on the road to WrestleMania and All In.`);
  startDraft()};
 
 /* ---------------- your wrestlers: the list ---------------- */
@@ -84,10 +84,8 @@ window.sbsNameSave=function(id){const w=S.w[id];if(!sbsOn()||!w||w.own!=='p'||mp
 
 /* ---------------- one division (sbs.js) ---------------- */
 /* anyone who joins later (a prospect, a created wrestler) moves into it; anyone sent to ROH goes back to ROH's own men's and women's divisions */
-function sbsFix(){if(!sbsOn())return;if(!oneDiv())return sbsSort(S);Object.values(S.w).forEach(w=>{if(w.g==='F'){w.sx='F';w.g='M'}});
+function sbsFix(){if(!sbsOn())return;Object.values(S.w).forEach(w=>{if(w.g==='F'){w.sx='F';w.g='M'}});
  Object.values(S.farm||{}).forEach(f=>Object.values(f&&f.r||{}).forEach(w=>{if(w.sx){w.g=w.sx;delete w.sx}}))}
-/* men's and women's divisions: everyone's division is their own */
-function sbsSort(st){Object.values(st.w).forEach(w=>{if(w.sx){w.g=w.sx;delete w.sx}})}
 window.sbsFix=sbsFix;
 hookStep('render','sbsmode.js: one division',{before(){if(sbsOn()&&S.phase==='rookies'){sbsOpen();save()}sbsFix();document.documentElement.classList.toggle('mtp',sbsOn())}});
 hookStep('endWeek','sbsmode.js: one division',{before(){sbsFix()}});
