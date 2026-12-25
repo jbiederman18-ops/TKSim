@@ -1281,14 +1281,14 @@ html.lk-hy .bropt.on{box-shadow:none;outline:2px solid var(--gold2);outline-offs
 html.lk-hy .bropt:focus-visible{outline:2px solid #fff;outline-offset:1px}
 html.lk-hy .brsw{display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:0;padding:10px 6px 7px;border:0;background:linear-gradient(color-mix(in srgb,var(--b1) 60%,transparent),color-mix(in srgb,var(--b1) 60%,transparent)),var(--bart,none),var(--b1);color:#fff;cursor:pointer;
  box-shadow:inset 0 4px 0 -1px var(--bb),inset 0 0 0 1px color-mix(in srgb,var(--ba) 30%,transparent);text-align:center}
-html.lk-hy .brsw .brsn{display:block;font:400 calc(17px * var(--bk) * min(1, 10 / var(--bl,8))) / 1.05 var(--bf),sans-serif;letter-spacing:var(--bls);text-transform:var(--btt,uppercase);text-shadow:0 1px 0 #000,0 0 5px var(--b1);color:var(--ba);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 0}
+html.lk-hy .brsw .brsn{display:block;font:var(--bw,400) calc(17px * var(--bk) * min(1, 10 / var(--bl,8))) / 1.05 var(--bf),sans-serif;letter-spacing:var(--bls);text-transform:var(--btt,uppercase);text-shadow:0 1px 0 #000,0 0 5px var(--b1);color:var(--ba);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 0}
 html.lk-hy .brsw .brsl{font:700 10px/1.1 'BC',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:color-mix(in srgb,#fff 70%,var(--b1))}
 html.lk-hy .brsw.on{box-shadow:inset 0 4px 0 -1px var(--bb),inset 0 0 0 2px var(--ba)}
 html.lk-hy .brsw.on .brsl::before{content:'✓ '}
 html.lk-hy .brsw:disabled{opacity:.35;cursor:default}
-html.lk-hy .brsw.brcl{--b1:#1a1a22;--ba:#f6cf62;--bb:#5bb4ff;--bf:'BC';--bk:1}
-html.lk-hy .brsw.brcl .brsn{font-weight:900;font-style:italic}
-html.lk-hy .brn{font-family:var(--br-f),sans-serif;font-weight:400;font-style:normal;letter-spacing:var(--br-ls,0);text-transform:var(--br-tt,uppercase);color:var(--br-a)}
+html.lk-hy .brsw.brcl{--b1:#1c1048;--ba:#fff;--bb:#c04dff;--bf:'Russo One';--bk:1}
+html.lk-hy .brsw.brcl .brsn{font-weight:400;font-style:italic;text-shadow:none;overflow:visible;padding:4px 0 5px}
+html.lk-hy .brn{font-family:var(--br-f),sans-serif;font-weight:var(--br-w,400);font-style:normal;letter-spacing:var(--br-ls,0);text-transform:var(--br-tt,uppercase);color:var(--br-a)}
 html.lk-hy .brsw.brcl{grid-column:1/-1}
 html.lk-hy .brmore{display:block;width:100%;padding:11px;margin:0;text-align:center}
 @media (max-width:1099px){.brall{margin-top:8px}.brall.shut{display:none}}

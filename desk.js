@@ -350,7 +350,8 @@ const css4=`@media ${MQ}{
  ${RV}{max-width:1700px;margin-top:2px}
  ${RV} .mcp.on{display:flex;flex-direction:column;height:calc(100vh - 66px);min-height:560px}
  ${RV} .mch{flex:none;padding:12px 12px 10px}
- ${RV} .mclogo{font-size:min(52px,calc(900px * var(--mc-tk,1) / var(--n)))}
+ ${RV} .mcbk b{font-size:calc(15px * var(--mc-lk,1))}
+ ${RV} .mclogo{font-size:min(var(--mc-dk,52px),calc(900px * var(--mc-tk,1) / var(--n)))}
  ${RV} .mch::before{font-size:130px}
  ${RV} .mcrows{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);direction:rtl}
  ${RV} .mcrows>*{direction:ltr}
@@ -358,6 +359,8 @@ const css4=`@media ${MQ}{
  ${RV} .mcrows:has(>.mcr.me:first-child){grid-template-rows:minmax(0,1.35fr)}
  ${RV} .mcrows:has(>.mcr:last-child:nth-child(even))>.mcr.me+.mcr{grid-column:1/-1}
  ${RV} .mcr:not(.me){box-shadow:inset 1px 0 0 color-mix(in srgb,var(--mc-rule) 30%,transparent)}
+ /* two columns: the last banner's bottom line would only cover half the width, and the fans bar has a line of its own */
+ ${RV} .mcr:last-child:not(.me):not(.cur)::after,${RV} .mcr.up:last-child:not(.me)::after{content:none}
  ${RV} .mcr{display:flex;flex-direction:column;min-height:0}
  ${RV} .mcfr{flex:1;height:auto;min-height:0;container-type:size;--fw:min(calc(100cqh * .82),34cqw)}
  ${RV} .mcr.me .mcfr{--fw:min(calc(100cqh * .85),26cqw)}
@@ -393,7 +396,7 @@ const css4=`@media ${MQ}{
  ${RV} .mcph:has(.mcsv) .mcwin{bottom:calc(var(--sxn) * 1.15 + 4px)}
  ${RV} .mctx>span{font-size:clamp(17px,14cqh,36px)}
  ${RV} .mcno{font-size:min(60cqh,220px)}
- ${RV} .mcr.me .mcbk b{font-size:clamp(18px,3vh,28px)}
+ ${RV} .mcr.me .mcbk b{font-size:calc(clamp(18px,3vh,28px) * var(--mc-lk,1))}
  /* Meatopia's home cities (matchcard.js): the scene covers the taller banner, and the name plate clears the bigger stats */
  ${RV} .mcci{background-size:max(100cqw,200cqh) auto}
  ${RV} .cty .mcnm{margin-bottom:calc(var(--sxn) * 1.15 + 8px);padding:6px 12px 5px}

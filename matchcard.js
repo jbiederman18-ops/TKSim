@@ -11,8 +11,12 @@
 (function(){
 /* a theme: page (bg, bg2), banner (row), banner rule, accent a (names, logo), accent b (VS, kickers), logo fill (ink), logo edge */
 const MC_TV={
- dynamite:{bg:'#0a0c2c',bg2:'#170d40',row:'#121647',row2:'#0c0e30',rule:'#e0ad3c',a:'#f6cf62',b:'#5bb4ff',ink:'linear-gradient(180deg,#ffffff 0,#fff3c4 38%,#d9a03a 58%,#fff0bd 100%)',edge:'#1c3aa6'},
- collision:{bg:'#170504',bg2:'#330904',row:'#3a0c07',row2:'#1d0604',rule:'#ff7a1a',a:'#ffd23a',b:'#ff4a26',ink:'linear-gradient(180deg,#fffbd0 0,#ffd23a 35%,#ff8a1c 65%,#e8291c 100%)',edge:'#5c0c05'},
+ /* Dynamite: white slanted letters with gold, magenta and purple edges on a lit fuse (mcLetters), purple falling to deep blue (brand.js ART.echo) */
+ dynamite:{bg:'#081430',bg2:'#24104f',row:'#1d1650',row2:'#0a0e2a',rule:'#b04dff',a:'#ffc93a',b:'#c04dff',ink:'none',edge:'#4a1a9e',lt:1,tf:"'Russo One'",tk:.84,tl:'.05em',
+  get art(){return brArt('echo',this.a,this.b,['#2f5bff','#e23cf0','#2a1156','#0b3a5e','#ffc52e'])}},
+ /* Collision: yellow letters crashing together (mcCrash) where red beams meet (brand.js ART.hud) */
+ collision:{bg:'#0b0c10',bg2:'#1a2836',row:'#262a32',row2:'#101216',rule:'#ff2f2a',a:'#ffd60a',b:'#ff2f2a',wash:'#1a2836',ink:'linear-gradient(180deg,#ffff30 0,#ffd80c 50%,#ffa012 100%)',edge:'#1a0a04',lt:2,tf:"'Russo One'",tk:.86,tl:'0',
+  get art(){return brArt('hud',this.a,this.b)}},
  rampage:{bg:'#050f08',bg2:'#0c2410',row:'#0f2a12',row2:'#07170a',rule:'#8cf03c',a:'#c2ff5c',b:'#f2f2f2',ink:'linear-gradient(180deg,#f6ffe6 0,#c2ff5c 50%,#52b81c 100%)',edge:'#0b2908'},
  roh:{bg:'#0c0909',bg2:'#260709',row:'#2a090d',row2:'#150506',rule:'#c8a646',a:'#e3c160',b:'#e0242c',ink:'linear-gradient(180deg,#fff4cf 0,#e3c160 55%,#9c7a22 100%)',edge:'#6b0a10'},
  dream:{bg:'#0d0d10',bg2:'#1f1a0c',row:'#1d1a12',row2:'#121012',rule:'#d9b458',a:'#f2d27a',b:'#f2f2f2',ink:'linear-gradient(180deg,#ffffff 0,#f2d27a 55%,#b48a2c 100%)',edge:'#3a2a08'}};
@@ -38,7 +42,7 @@ function mcShow(o,b){if(b.brand==='x')return String(b.label||'Dream matches').re
 /* what a poster is called: the show on a TV night; on a PPV every booker runs the same event, so it's whose card it is */
 function mcWho(o,b){if(b.brand==='x'||!o.ppv)return mcShow(o,b);const k=b.brand;const n=String(srNm(k)||'').trim();/* a booker who left their name blank is "You" */return /^you$/i.test(n)?'Your card':`${n}’s card`}
 /* a look (brand.js brThemeId) as a theme */
-const mcLook=br=>Object.assign(mcPal(br.pal),br.ink?{ink:br.ink}:{},br.edge?{edge:br.edge}:{},{tf:br.f,tk:br.k,tl:br.ls,tt:br.tt,art:br.art});
+const mcLook=br=>Object.assign(mcPal(br.pal),br.ink?{ink:br.ink}:{},br.edge?{edge:br.edge}:{},{wash:br.wash,tw:br.w,tf:br.f,tk:br.k,tl:br.ls,tt:br.tt,sh:br.sh,art:br.art});
 function mcTheme(o,b){if(b.brand==='x')return MC_TV.dream;const nm=mcShow(o,b);
  if(o.ppv){const k=mcPxKey(o);if(k&&MC_PX[k])return mcPal(MC_PX[k])}
  /* the look its GM picked (brand.js): its colours and its title lettering */
@@ -47,9 +51,23 @@ function mcTheme(o,b){if(b.brand==='x')return MC_TV.dream;const nm=mcShow(o,b);
  const tk=MC_TV_KEY[String(nm).toLowerCase()];if(tk)return MC_TV[tk];
  /* a solo show by another name keeps the classic look of the slot it plays in */
  if(typeof S!=='undefined'&&S&&!S.online&&b.brand==='p')return MC_TV.dynamite;return mcPal(MC_ANY[mcHash(nm)%MC_ANY.length])}
-const mcVars=t=>`--mc-bg:${t.bg};--mc-bg2:${t.bg2};--mc-row:${t.row};--mc-row2:${t.row2};--mc-rule:${t.rule};--mc-a:${t.a};--mc-b:${t.b};--mc-ink:${t.ink};--mc-edge:${t.edge}${t.tf?`;--mc-tf:${t.tf};--mc-tw:400;--mc-ts:normal;--mc-tk:${t.tk};--mc-tl:${t.tl};--mc-fit:155cqw${t.tt?`;--mc-tt:${t.tt}`:''}`:''}${t.art?Object.entries({hd:t.art.hd,bk:t.art.bk,rl:t.art.rl,rh:t.art.rh}).filter(e=>e[1]).map(([k,v])=>`;--mc-${k}:${v}`).join(''):''}`;
+const mcVars=t=>`--mc-bg:${t.bg};--mc-bg2:${t.bg2};--mc-row:${t.row};--mc-row2:${t.row2};--mc-rule:${t.rule};--mc-a:${t.a};--mc-b:${t.b};--mc-ink:${t.ink};--mc-edge:${t.edge}${t.tf?`;--mc-tf:${t.tf};--mc-tw:${t.tw||400};--mc-ts:normal;--mc-tk:${t.tk};--mc-tl:${t.tl};--mc-fit:155cqw${t.tt?`;--mc-tt:${t.tt}`:''}`:''}${t.art?Object.entries({hd:t.art.hd,bk:t.art.bk,rl:t.art.rl,rh:t.art.rh,fd:t.art.fd,ho:t.art.hold,gh:t.art.hd&&'none',gn:t.art.gn,...Object.fromEntries(Object.entries(t.art.lb||{}).map(([k,v])=>[k==='c'?'lc2':'l'+k,v]))}).filter(e=>e[1]).map(([k,v])=>`;--mc-${k}:${v}`).join(''):''}${t.sh?`;--mc-sh:${t.sh};--mc-lc:${t.ink&&t.tf?t.a:'#fff'};--mc-ink:none;--mc-fl:none;--mc-dk:36px`:''}${t.wash?`;--mc-w:${t.wash}`:''}`;
 /* a poster with one banner still face down, for the look picker (brand.js); no id: the classic look */
-window.mcSample=(id,nm)=>{const br=brThemeId(id);return `<div class="mcp on" style="${mcVars(br?mcLook(br):MC_TV.dynamite)}"><div class="mch" data-nm="${esc(nm)}"><div class="mclogo" style="--n:${Math.max(6,nm.length)}">${esc(nm)}</div><div class="mcsub">Week 1</div></div><div class="mcrows"><div class="mcr me"><div class="mcbk"><b>Main event</b></div></div></div></div>`};
+/* Dynamite's lettering: each letter has its own edge and side colour, going round in this order; the fuse under them burns towards the end */
+const MC_LT=[['#ff3d9a','#c98a12'],['#e24bd0','#7d2ad6'],['#ffc52e','#d8307e'],['#ffd23a','#a07512'],['#ff4fb0','#7d2ad6'],['#a45cff','#c22d8f'],['#ffc52e','#8a5a10'],['#f04ac0','#6a2cd0']];
+window.mcLetters=nm=>{let i=0;return `<span class="mclt" role="img" aria-label="${esc(nm)}">${String(nm).split(' ').map(w=>`<span class="w">${[...w].map(c=>{const [e,s]=MC_LT[i++%MC_LT.length];return `<i style="--e:${e};--s:${s}">${esc(c)}</i>`}).join('')}</span>`).join(' ')}</span>`};
+/* Collision's lettering: the letters lean in from both ends, growing as they go, and meet in a flash and a crack */
+/* the fuse's lit end, the flash behind the letters and the crack between them, as pictures for the styles below */
+const mcPic=(w,h,s)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" viewBox="0 0 ${w} ${h}">${s}</svg>`)}")`;
+const mcRay=(x,y,n,r,q,o=0)=>`M${Array.from({length:n*2},(_,i)=>{const k=i%2?q:r*(.72+.28*((i*5%7)/6)),t=o+i*Math.PI/n;return `${(x+k*Math.cos(t)).toFixed(1)} ${(y+k*Math.sin(t)).toFixed(1)}`}).join('L')}Z`;
+const MC_SPARK=mcPic(100,112,`<radialGradient id="g"><stop stop-color="#fff3a0" stop-opacity=".95"/><stop offset=".45" stop-color="#ff9a1e" stop-opacity=".5"/><stop offset="1" stop-color="#ff3d6a" stop-opacity="0"/></radialGradient><path d="M0 107.5C34 109 52 98 54 62" fill="none" stroke="#1a0c2e" stroke-width="13"/><path d="M0 107.5C34 109 52 98 54 62" fill="none" stroke="#8a6236" stroke-width="8.6"/><path d="M0 107.5C34 109 52 98 54 62" fill="none" stroke="#f0d9a8" stroke-width="8.6" stroke-dasharray="6 4"/><circle cx="54" cy="46" r="46" fill="url(#g)"/><path d="${mcRay(54,46,9,42,11,.2)}" fill="#ffb01e"/><path d="${mcRay(54,46,7,27,8,.5)}" fill="#fff"/><g fill="#ffd84a"><circle cx="90" cy="22" r="3"/><circle cx="18" cy="20" r="2.6"/><circle cx="92" cy="66" r="2.4"/></g>`),
+ MC_BURST=mcPic(460,200,`<radialGradient id="g"><stop stop-color="#fff" stop-opacity=".95"/><stop offset=".3" stop-color="#ffd21e" stop-opacity=".6"/><stop offset="1" stop-color="#ff3a1e" stop-opacity="0"/></radialGradient><ellipse cx="230" cy="100" rx="225" ry="96" fill="url(#g)"/><g transform="translate(230 100) scale(1.5 1)"><path d="${mcRay(0,0,15,98,26,.1)}" fill="#ff3a1e" fill-opacity=".7"/><path d="${mcRay(0,0,11,84,20,.35)}" fill="#ff9a1e" fill-opacity=".9"/></g>`),
+ MC_CRACK=mcPic(42,162,'<path d="M24 0L6 46L25 64L4 102L24 116L15 162L36 110L16 98L37 58L17 44L32 0Z" fill="#1c0605"/>');
+const mcCrash=nm=>{const c=[...String(nm)],m=(c.length-1)/2;return `<span class="mccr" role="img" aria-label="${esc(nm)}">${c.map((x,i)=>{const d=m?(i-m)/m:0;return x===' '?'<i>&ensp;</i>':`<i style="--k:${(d<0?-13:d>0?13:0)};--d:${Math.sign(d)};font-size:${(1.32-.32*Math.abs(d)).toFixed(3)}em">${esc(x)}</i>`}).join('')}</span>`};
+const mcLogo=(t,nm)=>`<div class="mclogo${t.lt?' lt':''}" style="--n:${Math.max(6,nm.length)}">${t.lt===2?mcCrash(nm):t.lt?mcLetters(nm):esc(nm)}</div>`;
+/* any word in a poster's lettering (p: the poster), for the winner's banner (bout.js) */
+window.mcWord=(p,w)=>mcLogo({lt:p&&p.querySelector('.mccr')?2:p&&p.querySelector('.mclt')?1:0},w);
+window.mcSample=(id,nm)=>{const br=brThemeId(id),t=br?mcLook(br):MC_TV[MC_TV_KEY[String(nm).toLowerCase()]]||MC_TV.dynamite;return `<div class="mcp on" style="${mcVars(t)}"><div class="mch" data-nm="${esc(nm)}">${mcLogo(t,nm)}<div class="mcsub">Week 1</div></div><div class="mcrows"><div class="mcr me"><div class="mcbk"><b>Main event</b></div></div></div></div>`};
 /* names the way a poster prints them: the first name small over the last name */
 function mcName(w){const p=String(w.name).trim().split(/\s+/);let last=p.pop();/* a particle stays with the name it belongs to: Andrade / El Ídolo */while(p.length>1&&/^(el|la|los|las|de|del|da|di|do|dos|van|von|der|le|du|st\.?)$/i.test(p[p.length-1]))last=p.pop()+' '+last;return `${p.length?`<small>${esc(p.join(' '))}</small>`:''}<b${last.length>10?' class="l3"':last.length>7?' class="l2"':''}>${esc(last)}</b>`}
 /* the wrestler standing in the banner: everyone's card photo, fading into the banner around them */
@@ -95,7 +113,7 @@ function mcRow(o,b,bi,si){const s=b.segs[si],n=b.segs.length,main=n>1&&si===n-1,
 function mcPoster(o,k,i){const bi=o.blocks.findIndex(b=>b.brand===k);if(bi<0)return '';const b=o.blocks[bi],t=mcTheme(o,b),nm=mcWho(o,b);
  const sub=k==='x'?`Week ${o.week}`:`${esc(o.ppv?o.title:srNm(k))}`;
  const rows=b.segs.map((s,si)=>mcRow(o,b,bi,si)).reverse().join('');
- return `<div class="mcp${i?'':' on'}" data-k="${k}" style="${mcVars(t)}"><div class="mch" data-nm="${esc(mcShow(o,b))}"><div class="mclogo" style="--n:${Math.max(6,nm.length)}">${esc(nm)}</div><div class="mcsub">${sub}</div></div>
+ return `<div class="mcp${i?'':' on'}" data-k="${k}" style="${mcVars(t)}"><div class="mch" data-nm="${esc(mcShow(o,b))}">${mcLogo(t,nm)}<div class="mcsub">${sub}</div></div>
  <div class="mcrows">${rows||'<div class="muted center">Nothing aired.</div>'}</div>
  ${k==='x'?'':`<div class="mcft" id="srs-${k}"><span class="mcfl">Fans tonight</span><b>+0</b><em class="mcto"></em></div>`}</div>`}
 function mcHtml(R){const o=R.o;const ks=R.ks.filter(k=>o.blocks.some(b=>b.brand===k));if(o.blocks.some(b=>b.brand==='x'))ks.push('x');R.mck=ks;mcFitSoon();
@@ -103,7 +121,10 @@ function mcHtml(R){const o=R.o;const ks=R.ks.filter(k=>o.blocks.some(b=>b.brand=
 /* every name on the card fits its banner: each one steps down a pixel at a time until it's no wider than its space (a
    main event's bigger portraits and stars leave less of it), and only a name that can't fit at the smallest size is cut */
 function mcFit(root){root=root||document.getElementById('mc');if(!root)return;root.querySelectorAll('.mcnm b,.mcnm small,.mcch,.mck').forEach(e=>{e.style.fontSize='';
- if(!e.clientWidth||e.scrollWidth<=e.clientWidth)return;const min=e.tagName==='B'?9:8;let f=parseFloat(getComputedStyle(e).fontSize);while(f>min&&e.scrollWidth>e.clientWidth){f-=1;e.style.fontSize=f+'px'}
+ /* the text against the room inside the padding, to the fraction: a name over by half a pixel still gets cut to "…" */
+ if(!e.clientWidth)return;const rg=document.createRange();rg.selectNodeContents(e);const pad=parseFloat(getComputedStyle(e).paddingRight)+parseFloat(getComputedStyle(e).paddingLeft),z=e.getBoundingClientRect().width/e.offsetWidth||1;
+ const over=()=>e.scrollWidth>e.clientWidth||rg.getBoundingClientRect().width>e.getBoundingClientRect().width-pad*z+.02;
+ if(!over())return;const min=e.tagName==='B'?9:8;let f=parseFloat(getComputedStyle(e).fontSize);while(f>min&&over()){f-=1;e.style.fontSize=f+'px'}
  /* widths are measured in whole pixels: one more step clears the fraction that's left over */if(f>min)e.style.fontSize=Math.max(min,f-1)+'px'})}
 function mcFitSoon(){requestAnimationFrame(()=>{mcFit();mcPaint(document.querySelector('#mc .mcp.on'))});/* the poster's own lettering may still be on its way the first time: fit again once it's in */
  if(document.fonts&&document.fonts.load)document.fonts.load("800 20px BCU").then(()=>mcFit(),()=>{});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>mcFit())}
@@ -163,7 +184,7 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 #modal.mcfill .sr-ctl .mini{background:rgba(0,0,0,.35)}#modal.mcfill .sr-ctl .mini.on{background:var(--gold);color:var(--ink)}
 @media (max-width:699px){#modal.mcfill .mcwrap:not(.fold){margin-left:-16px;margin-right:-16px;max-width:none}}
 .srv.mcard .twpair[hidden]{display:none}
-.mcp{display:none;position:relative;--mc-tex:linear-gradient(180deg,color-mix(in srgb,var(--mc-bg2) 90%,var(--mc-b)) 0,transparent 150px);
+.mcp{display:none;position:relative;--mc-tex:linear-gradient(180deg,color-mix(in srgb,var(--mc-bg2) 90%,var(--mc-w,var(--mc-b))) 0,transparent 150px);
  background:var(--mc-tex),linear-gradient(180deg,var(--mc-bg2) 0,var(--mc-bg) 220px,var(--mc-bg) calc(100% - 160px),var(--mc-bg2) 100%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mc-rule) 35%,transparent);color:#fff;overflow:hidden}
 /* the poster's lettering: heavy, upright, condensed */
 .mcp{--mc-f:'BCU','BC','Barlow Condensed',Impact,sans-serif}
@@ -173,15 +194,30 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 /* the poster's print: a halftone dot screen top and bottom, a split bar in the show's two colours along the top edge */
 .mcp>*{position:relative;z-index:1}
 .mcp::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:var(--mc-hd,radial-gradient(circle,color-mix(in srgb,var(--mc-a) 30%,transparent) 1.1px,transparent 1.7px) 0 0/7px 7px);
- -webkit-mask:linear-gradient(180deg,#000 0,transparent 170px,transparent calc(100% - 150px),#000 100%);mask:linear-gradient(180deg,#000 0,transparent 170px,transparent calc(100% - 150px),#000 100%)}
+ -webkit-mask:linear-gradient(180deg,#000 var(--mc-ho,0px),transparent 170px,transparent calc(100% - 150px),#000 100%);mask:linear-gradient(180deg,#000 var(--mc-ho,0px),transparent 170px,transparent calc(100% - 150px),#000 100%)}
 .mch::after{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--mc-b) 0 50%,var(--mc-a) 50% 100%)}
 .mch{position:relative;container-type:inline-size;padding:20px 12px 14px;text-align:center;overflow:hidden}
-/* the show's name again, huge and outlined, behind the logo */
-.mch::before{content:attr(data-nm);position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);font:var(--mc-tw,800) 118px/1 var(--mc-tf,var(--mc-f));text-transform:var(--mc-tt,uppercase);letter-spacing:-.01em;white-space:nowrap;
+/* the show's name again, huge and outlined, behind the logo (a look with a backdrop of its own has that there instead) */
+.mch::before{content:attr(data-nm);display:var(--mc-gh,block);position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);font:var(--mc-tw,800) 118px/1 var(--mc-tf,var(--mc-f));text-transform:var(--mc-tt,uppercase);letter-spacing:-.01em;white-space:nowrap;
  color:transparent;-webkit-text-stroke:1.5px color-mix(in srgb,var(--mc-a) 22%,transparent);pointer-events:none}
 .mclogo,.mcsub{position:relative}
-.mclogo{display:inline-block;max-width:100%;font:var(--mc-ts,italic) var(--mc-tw,900) min(44px,calc(640px * var(--mc-tk,1) / var(--n)),calc(var(--mc-fit,220cqw) * var(--mc-tk,1) / var(--n)))/.9 var(--mc-tf,'BC'),Impact,sans-serif;text-transform:var(--mc-tt,uppercase);letter-spacing:var(--mc-tl,.01em);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 .08em .04em;
- background:var(--mc-ink);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 var(--mc-edge)) drop-shadow(0 -1px 0 var(--mc-edge))}
+.mclogo{display:inline-block;font:var(--mc-ts,italic) var(--mc-tw,900) min(44px,calc(640px * var(--mc-tk,1) / var(--n)),calc(var(--mc-fit,220cqw) * var(--mc-tk,1) / var(--n)))/.9 var(--mc-tf,'BC'),Impact,sans-serif;text-transform:var(--mc-tt,uppercase);letter-spacing:var(--mc-tl,.01em);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:.4em .4em;margin:-.4em -.32em -.36em;max-width:calc(100% + .64em);
+ background:var(--mc-ink);-webkit-background-clip:text;background-clip:text;color:var(--mc-lc,transparent);text-shadow:var(--mc-sh,none);filter:var(--mc-fl,drop-shadow(0 3px 0 var(--mc-edge)) drop-shadow(0 -1px 0 var(--mc-edge)))}
+.mclt{--spark:${MC_SPARK}}.mccr{--burst:${MC_BURST};--crack:${MC_CRACK}}
+.mclogo.lt{overflow:visible;background:none;filter:none;color:#fff;font-style:italic;letter-spacing:.055em;padding:.06em .1em .1em;margin:0;max-width:none}
+/* the first letter stands taller; the fuse starts at its foot and curls up past the last one */
+.mclt{position:relative;display:inline-block;color:#fff;line-height:1}.mclt .w{white-space:nowrap}
+.mclt i{position:relative;z-index:1;font-style:italic;color:#fff;text-shadow:${Array.from({length:12},(_,i)=>`${(.034*Math.cos(i*Math.PI/6)).toFixed(3)}em ${(.034*Math.sin(i*Math.PI/6)).toFixed(3)}em 0 var(--e)`).join(',')},${Array.from({length:8},(_,i)=>`${(.03+(i+1)*.014).toFixed(3)}em ${(.03+(i+1)*.007).toFixed(3)}em 0 ${i<6?'var(--s)':'color-mix(in srgb,var(--s) 45%,#000)'}`).join(',')},0 0 .45em rgba(8,6,30,.9)}
+.mclt .w:first-child i:first-child{font-size:1.3em;line-height:.7;vertical-align:-.115em}
+.mclt{margin-right:.62em}
+.mclt::after{content:'';position:absolute;z-index:0;left:.85em;right:-.1em;bottom:-.075em;height:.085em;border-radius:.05em;background:linear-gradient(180deg,rgba(255,255,255,.35),transparent 45%,rgba(0,0,0,.45)),repeating-linear-gradient(115deg,#f0d9a8 0 .06em,#8a6236 .06em .1em);box-shadow:0 0 0 .022em #1a0c2e}
+.mclt::before{content:'';position:absolute;z-index:2;right:-.92em;bottom:-.075em;width:1em;height:1.12em;background:var(--spark) 100% 100%/100% 100% no-repeat}
+@media (prefers-reduced-motion:no-preference){.mch .mclt::before{animation:mcSpark .9s steps(1) infinite}}
+@keyframes mcSpark{0%,100%{filter:none}30%{filter:brightness(1.25)}55%{filter:brightness(.88)}80%{filter:brightness(1.12)}}
+.mccr{position:relative;display:inline-flex;align-items:center;justify-content:center;line-height:1;isolation:isolate}
+.mccr i{font-style:normal;display:inline-block;transform:skewX(calc(var(--k) * 1deg));color:#ffe11a;margin:0 .012em;text-shadow:${Array.from({length:12},(_,i)=>`${(.036*Math.cos(i*Math.PI/6)).toFixed(3)}em ${(.036*Math.sin(i*Math.PI/6)).toFixed(3)}em 0 #1c0605`).join(',')},${Array.from({length:7},(_,i)=>`calc(var(--d) * ${(.03+(i+1)*.017).toFixed(3)}em) ${(.02+(i+1)*.006).toFixed(3)}em 0 ${i<5?'#ff3324':'#8a0f0c'}`).join(',')},0 .05em .3em #000}
+.mccr::before{content:'';position:absolute;z-index:-1;left:50%;top:50%;width:4.6em;height:2em;transform:translate(-50%,-50%);background:var(--burst) 50%/100% 100% no-repeat}
+.mccr::after{content:'';position:absolute;z-index:2;left:50%;top:50%;width:.2em;height:1.5em;transform:translate(-50%,-50%);background:var(--crack) 50%/100% 100% no-repeat}
 .mcsub{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;font:800 11px/1 var(--mc-f);letter-spacing:.22em;text-transform:uppercase;color:#fff}
 .mcsub::before,.mcsub::after{content:'';flex:0 1 44px;height:2px;background:var(--mc-b)}
 .mcrows{display:flex;flex-direction:column;container-type:inline-size;
@@ -193,15 +229,17 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mcr:last-child::after{top:auto;bottom:0}
 /* face down: a match still to be announced — the banner's number huge and outlined behind its label, on a dot screen that clears toward the middle */
 .mcbk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;overflow:hidden;z-index:2;transition:opacity .25s .2s;
- background:radial-gradient(42% 90% at 50% 50%,var(--mc-row2) 30%,transparent 100%),var(--mc-bk,radial-gradient(circle,color-mix(in srgb,var(--mc-b) 26%,transparent) 1px,transparent 1.6px) 0 0/6px 6px),var(--mc-row2)}
-.mcno{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:800 calc(var(--lh) * 1.15)/1 var(--mc-f);letter-spacing:-.02em;color:transparent;
+ background:var(--mc-fd,radial-gradient(42% 90% at 50% 50%,var(--mc-row2) 30%,transparent 100%)),var(--mc-bk,radial-gradient(circle,color-mix(in srgb,var(--mc-b) 26%,transparent) 1px,transparent 1.6px) 0 0/6px 6px),var(--mc-row2)}
+.mcno{display:var(--mc-gn,block);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:800 calc(var(--lh) * 1.15)/1 var(--mc-f);letter-spacing:-.02em;color:transparent;
  -webkit-text-stroke:1.5px color-mix(in srgb,var(--mc-a) 26%,transparent);pointer-events:none}
-.mcbk b{position:relative;font:800 13px/1 var(--mc-f);letter-spacing:.2em;text-transform:uppercase;color:#fff;padding:6px 12px 5px;background:color-mix(in srgb,var(--mc-b) 24%,#000);box-shadow:inset 0 0 0 1.5px var(--mc-b)}
-.mcr.me .mcbk b{font-size:18px;padding:7px 16px 6px;color:#111;background:var(--mc-a);box-shadow:none}
+.mcbk b{position:relative;font:var(--mc-lfs,normal) 800 calc(13px * var(--mc-lk,1))/1 var(--mc-f);letter-spacing:var(--mc-lsp,.2em);text-transform:uppercase;color:var(--mc-lc2,#fff);padding:6px 12px 5px;background:var(--mc-lbg,color-mix(in srgb,var(--mc-b) 24%,#000));box-shadow:var(--mc-lbx,inset 0 0 0 1.5px var(--mc-b));text-shadow:var(--mc-lts,none)}
+.mcr.me .mcbk b{font-size:calc(18px * var(--mc-lk,1));padding:7px 16px 6px;color:var(--mc-lc2,#111);background:var(--mc-lbg,var(--mc-a));box-shadow:var(--mc-lbx,none)}
 .mcbk .twdrum{position:relative;display:none;color:var(--mc-a);background:#000;padding:4px 6px}.mcr.drum .mcbk .twdrum{display:inline-flex}
 /* next up: the label and the number light */
 .mcr.cur:not(.up) .mcbk{box-shadow:inset 0 0 0 2px var(--mc-a)}
-.mcr.cur:not(.up) .mcbk b{color:#111;background:var(--mc-a);box-shadow:none}
+/* the line on its edges turns with it, whatever the look draws there */
+.mcr.cur:not(.up)::before,.mcr.cur:not(.up):last-child::after{height:2px;background:var(--mc-a)}
+.mcr.cur:not(.up) .mcbk b{color:#111;background:var(--mc-a);box-shadow:none;text-shadow:none}
 .mcr.cur:not(.up) .mcno{-webkit-text-stroke-color:color-mix(in srgb,var(--mc-a) 45%,transparent)}
 .mcr.up .mcbk{opacity:0;pointer-events:none}
 /* v942: the turn-over's 3D ends with it. A banner left in its own 3D layer (a held end frame, backface-visibility, perspective on the
