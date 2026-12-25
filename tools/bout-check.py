@@ -12,9 +12,9 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(ROOT)))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 # the file's own pieces, handed out for the check only
-SRC = (ROOT/'bout.js').read_text().replace('Object.assign(window,{boutPlay', 'window.__b={fit,MOVES,when,poses,stand,limbs,gap,apart,body,kitOf,crown,LIMBS,B};Object.assign(window,{boutPlay')
+SRC = (ROOT/'bout.js').read_text().replace('Object.assign(window,{boutPlay', 'window.__b={steps,bodyOf,fit,MOVES,when,poses,stand,limbs,gap,apart,body,kitOf,crown,LIMBS,B};Object.assign(window,{boutPlay')
 JS = r'''async([mv,flat])=>{const q=__b,M=await q.body(),PAIRS=[['Burgerman','Goth Faze'],['Goth Faze','Burgerman'],['Rudy, from','One Man'],['Helllga','Seven Samurai'],['Long Way Down','Lil Gary'],['Rudy, from','Brick Hardly'],['Goth Faze','Turtle'],['Trukk','Tallglass']],N=q.LIMBS.map(l=>Object.keys(q.B).find(k=>q.B[k]===l[0])).concat('Head'),out=[];
- for(const [i,j] of PAIRS){const f=n=>sbsMake(sbsCast().find(l=>l.includes(n))),a={id:1,kit:await q.kitOf(f(i))},b={id:2,kit:await q.kitOf(f(j))},K=q.fit(await q.body(),q.MOVES[mv].k(),a.kit,b.kit),end=K[K.length-1][0]-.35;const T0=performance.now();if(!flat)K.dz=await q.apart(M,K,a,b,end);const ms=performance.now()-T0;
+ for(const [i,j] of PAIRS){const f=n=>sbsMake(sbsCast().find(l=>l.includes(n))),a={id:1,kit:await q.kitOf(f(i))},b={id:2,kit:await q.kitOf(f(j))},K=q.fit(await q.body(),q.MOVES[mv].k(),a.kit,b.kit),end=K[K.length-1][0]-.35;const T0=performance.now();if(!flat){K.dz=await q.apart(M,K,a,b,end);K.ft=[a,b].map((f,i)=>q.steps(M,K,i+1,q.bodyOf(M,f.kit),end+.35))}const ms=performance.now()-T0;
   let deep=0,n=0,worst=[0],mat=[0];for(let t=.6;t<end;t+=.05){const [pa,pb]=q.poses(K,t);q.stand(M,b,pb,null);q.stand(M,a,pa,{X:b.g.X,R:b.g.R,at:b.at,k:b.bd.thick});const A=q.limbs(M,a,a.g,a.at),C=q.limbs(M,b,b.g,b.at);let bad=0;
    A.forEach((p,x)=>C.forEach((r,y)=>{if(p[3]<.8||r[3]<.8)return;const d=((p[2]+r[2])-q.gap(p[0],p[1],r[0],r[1]))/Math.min(p[2],r[2]);if(d>.35)bad=1;if(d>worst[0])worst=[d,t,N[x]+'>'+N[y]]}));n++;deep+=bad;
    for(const f of[a,b]){const y=q.crown(f)+f.at[1];if(y<mat[0])mat=[y,t]}}
