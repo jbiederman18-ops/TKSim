@@ -176,7 +176,7 @@ function face(raw,r,k,c,F,skin0,back){const air=[],/* what hangs in the air besi
   const a=(i-C)/17/Math.max(1,c.st),b=(j-up-22)/24,l=1.12-Math.max(0,a+.12)**1.25*.40-clamp(b,0,1)*.05-(back?.06:0),li=l>1.09?1.09:l>1?1:l>.91?.9:l>.82?.79:l>.73?.69:.6;
   if(ink[p]){let s=[0,0,0],m=0;for(const [q,t] of N8){const y=j+t,z=i+q;if(y<0||z<0||y>=GH||z>=GW)continue;const w=at(z,y);if(oth[w]){const o=un(G[w]);s=s.map((v,e)=>v+o[e]);m++}}col[p]=m?mix(s.map(v=>v/m*.22),[10,4,18],.45):[10,4,18]}
   else{let o=un(G[p]);if(o[0]>225&&o[1]>180&&o[2]<110&&k.hc==='blond'&&!r.hat)o=mix(o,[232,186,96],.42);col[p]=light(o,li)}}
- if(X.has('hollow')&&!back)for(const s of[-1,1])for(let j=ny;j<=Math.min(my+2,cy-4);j++)for(let i=0;i<GW;i++){const a=s*(i-C),h=hw[ny]*.62-(j-ny)*.45,p=at(i,j);if(a>h&&a<h+3.2&&a<hw[j]-1&&skin[p])col[p]=mix(col[p],R[2],.32)}
+ if(X.has('hollow')&&!back)for(const s of[-1,1])for(let j=ny;j<=Math.min(my+2,cy-4);j++)for(let i=0;i<GW;i++){const a=s*(i-C),h=hw[ny]*.62-(j-ny)*.45,p=at(i,j);if(a>h&&a<h+3.2&&a<hw[j]-1&&skin[p])col[p]=mix(col[p],R[a<h+1.2?1:2],a<h+1.2?.5:.6)}
  if(!back)features();
  /* a rim of coloured light on the far edge, and a dark line round it all */
  const on=(i,j)=>i>=0&&j>=0&&i<GW&&j<GH&&G[at(i,j)]>=0,key=rgb(r.key),o=new Array(n0).fill(null);
@@ -282,14 +282,16 @@ function face(raw,r,k,c,F,skin0,back){const air=[],/* what hangs in the air besi
    if(k.dt==='rosy'&&!sweet)for(const s of[-1,1])for(let j=0;j<3;j++)for(let i=6;i<11;i++)if(!((j===0||j===2)&&(i===6||i===10)))put(PS(s,i),ny-1+j,mix(LT,[240,84,92],.45));
    if(X.has('dimple'))for(const s of[-1,1])for(let j=0;j<3;j++)put(PS(s,c.m+2+(j===1?1:0)),my-2+j,D2);
    if(X.has('jowl'))for(const s of[-1,1])for(let j=0;j<4;j++)put(PS(s,c.m+2+(j>1?1:0)),my+j,D2);
-   if(X.has('folds'))for(const s of[-1,1]){for(let j=0;j<4;j++)put(PS(s,4+(j>>1)+(ns==='bulb'?1:0)),ny+j,D2);put(PS(s,ew+eg+1),ey+2,D2);put(PS(s,ew+eg+2),ey+3,D2)}
-   if(X.has('lines')){for(let i=-5;i<5;i++)put(cx+i,Y(96),D2);for(let i=-3;i<4;i++)put(cx+i,Y(82),D2)}
-   if(k.dt==='spot')put(cx+c.m+1,my-3,line);
+   if(X.has('folds'))for(const s of[-1,1]){for(let j=0;j<4;j++)put(PS(s,4+(j>>1)+(ns==='bulb'?1:0)),ny+j,D1);put(PS(s,ew+eg+1),ey+2,D1);put(PS(s,ew+eg+2),ey+3,D2);if(X.has('lines')){put(PS(s,ew+eg+1),ey-1,D1);put(PS(s,ew+eg+2),ey-2,D2);for(let i=2;i<6;i++)put(PS(s,i),ey+5,D2)}}
+   if(X.has('lines')){for(let i=-5;i<5;i++)put(cx+i,Y(96),D1);for(let i=-3;i<4;i++)put(cx+i,Y(82),D1)}
+   if(k.dt==='spot')for(const [i,j] of[[0,0],[1,0],[0,1],[1,1]])put(cx+c.m+1+i,my-4+j,i&&j?D1:line);
+   if(k.dt==='nosering'){const G=[250,206,70],g_=[176,112,24];for(const [i,j,v] of[[-3,1,g_],[-3,2,G],[-2,3,G],[-1,3,[255,240,170]],[0,3,G],[1,3,g_],[2,2,g_],[2,1,g_]])put(cx+i,ny+j,v,false)}
+   if(k.dt==='studs'){const st=(x,y)=>{for(let j=-1;j<3;j++)for(let i=-1;i<3;i++){if((i<0||i>1)&&(j<0||j>1))continue;put(x+i,y+j,i>=0&&i<2&&j>=0&&j<2?(i+j?[176,184,204]:[255,255,255]):D1,false)}};st(PS(1,4),ny-1);st(cx-1,Math.min(cy-4,my+4))}
    if(k.dt==='plaster')for(let j=-5;j<-1;j++)for(let i=-6;i<6;i++){if((j===-5||j===-2)&&(i===-6||i===5))continue;put(cx+i,ny+j,j===-2?mix([196,150,104],D2,.3):i>-3&&i<2?[252,238,214]:(i+j)%3===0&&j===-4?[206,164,118]:[238,206,160],false)}
    if(k.dt==='shiner'){const {w,h,a,z,top,bot}=cute.box(),m=(a+z)/2;for(let j=top-3;j<=bot+4;j++)for(let i=a-3;i<=z+3;i++){if(i>=a&&i<=z&&j>=top-1&&j<=bot)continue;const d=((i-m)/(w/2+2.2))**2+((j-ey-.6)/(h/2+2.8))**2;if(d<1)put(PS(1,i),j,mix(d<.62?R[3]:R[4],dim?[60,20,90]:[104,44,138],d<.62?.62:.4))}cute.brow(1)}
    if(k.dt==='melt'){/* wax or skin running down: soft-edged runs, each ending in a round drop */const hl=mix(R[5],[255,255,255],.3),C4=[D1,hl,LT,R[3],D2],dr=(x,y,l)=>{for(let q=0;q<l;q++)for(let i=-1;i<4;i++)if(q||i>-1&&i<3)put(x+i,y+q,C4[i+1],false);['.dhlrd.','dhhlrrd','dhllrrd','.dlrrd.','..ddd..'].forEach((r,q)=>[...r].forEach((v,i)=>{const c={d:D2,h:hl,l:LT,r:R[3]}[v];if(c)put(x-2+i,y+l+q,c,false)}))};
     dr(cx-14,ey+3,4);dr(cx+9,ey+4,7);dr(cx-8,ny+4,6);dr(cx+3,my+3,2);dr(cx-9,Math.round(Y(76)),1);dr(cx+4,Math.round(Y(70)),2)}
-   if(['grease','patches','cigar','wheat','nosering','studs'].includes(k.dt))old({p:['details'],out:['cigar','wheat'].includes(k.dt)});
+   if(['grease','patches','cigar','wheat'].includes(k.dt))old({p:['details'],out:['cigar','wheat'].includes(k.dt)});
    if(r.scar)old({p:['scar']});
    if(k.fp==='hearts'){const q=rgb(r.paint.c);['.#.#.','#####','#####','.###.','..#..'].forEach((l,j)=>[...l].forEach((h,i)=>{if(h==='#')for(const x of[29,46])put(x+i,ny-2+j,x>40?mix(q,[20,10,20],.18):i===1&&j===1?mix(q,[255,255,255],.45):q)}))}
    if(k.fp==='milk')['..www..www..','.wwwwwwwwww.','wwwwwwwwwwww','wdd.wddw.ddw'].forEach((l,j)=>[...l].forEach((v,i)=>{if(v!=='.')put(34+i,my-4+j,v==='w'?[252,251,246]:[206,210,224],false)}));
@@ -313,7 +315,7 @@ window.modelDraw=async function(w,look,kit){const k=L.clean(Object.assign({},loo
  return new Promise((ok,no)=>c.toBlob(b=>b?ok(URL.createObjectURL(b)):no(new Error('look')),'image/png'))};
 async function drawOne(w,look,kit){const F=!L.M(w),m=await maps(),k=L.clean(Object.assign({},look),w),r=L.recipe(w,look),c=headOf(k,F),g=k.g,o=k.o==='lean'?'crossed':k.o,P=POSE[o]||['grip'],loose=LOOSE.includes(g);r.jaw=c.j.slice();
  /* small patterns and what hangs round the neck are laid on the body's own pixels (prints.js), so looks.js leaves them out of its flat drawing */
- const LP=window.LKPRINT,G0=r.gear,print=g==='net'||g==='poncho'?g:g==='furcoat'?'fur':G0.x&&G0.x!=='sequins'?null:LP.PRINT[G0.pt]?G0.pt:!G0.pt&&G0.x?G0.x:null,own_=!kit&&['ref','knit','mummy'].includes(g),pat=!!(G0.pt||print),plain=print&&!['net','poncho','fur'].includes(print);
+ const LP=window.LKPRINT,G0=r.gear,print=g==='net'||g==='poncho'&&!G0.pt?g:g==='furcoat'?'fur':G0.x&&G0.x!=='sequins'?null:LP.PRINT[G0.pt]?G0.pt:!G0.pt&&G0.x?G0.x:null,own_=!kit&&['ref','knit','mummy'].includes(g),pat=!!(G0.pt||print),plain=print&&!['net','poncho','fur'].includes(print);
  if(plain)r.gear=Object.assign({},r.gear,{pt:null,x:null});if(own_)r.gear=Object.assign({},r.gear,{x:null,pt:null});if(g==='net'||g==='furcoat')r.gear=Object.assign({},r.gear,{x:null});
  const nk=kit?null:G0.chain?(k.n==='silver'?'silver':'gold'):LP.NECKS.includes(G0.neck)?G0.neck:null,ink_=!kit&&r.tattoo?r.tattoo.side:0;if(nk)r.gear=Object.assign({},r.gear,{neck:null,chain:null});if(ink_)r.tattoo=null;
  /* everything looks.js draws: the head (standing straight), what's in the hand, and the outfit as flat colours */
@@ -378,7 +380,7 @@ async function drawOne(w,look,kit){const F=!L.M(w),m=await maps(),k=L.clean(Obje
  function behind(){const q=k.h==='bald'?ramp(S0):null,hc=q||ramp(num(rgb((L.HAIR[k.hc]||L.HAIR.black)[0]))),o=hd.o.slice(),sk=ramp(S0),bare=j=>{let n=0;for(let i=GW/2-9;i<GW/2+9;i++){const v=o[j*GW+i];if(v&&sk.some(s=>Math.abs(s[0]-v[0])+Math.abs(s[1]-v[1])+Math.abs(s[2]-v[2])<20))n++}return n>7};
   /* under a hat, the back of the head starts where the face does */
   let brim=0;if(r.hat){brim=Math.round(hd.cy)-22;for(let j=brim-1,gap=0;j>8&&gap<6;j--)if(bare(j)){brim=j;gap=0}else gap++}for(let j=0;j<GH;j++){let a=-1,z=-1;for(let i=0;i<GW;i++)if(o[j*GW+i]){if(a<0)a=i;z=i}if(a<0||j<brim||r.mask)continue;for(let i=a+1;i<z;i++){const u=(i-GW/2)/14;if(Math.abs(u)>1.15)continue;o[j*GW+i]=j>hd.cy-9?ramp(S0)[j>hd.cy-3?2:3]:(i*3+(j>>2))%7===0&&!q?hc[2]:hc[u>.45?2:u>-.1?3:4]}}return o}
- const folds=()=>{for(let p=0;p<n;p++)if(B.pa[p]===1&&cl(p)&&!trim[p]){const m=B.a[p]/ch,b=B.b[p],e=.25+Math.max(0,m+.34)*2.05+Math.max(0,m)*.35;if(m>-.75+Math.max(0,b-4)*.1)for(const [d,w] of[[.9,.2],[2,.26],[3.4,.26]])if(b>e+d&&b<e+d+w)B.lv[p]=Math.max(2,B.lv[p]-1)}};
+ const folds=()=>{for(let p=0;p<n;p++)if(B.pa[p]===1&&cl(p)&&!trim[p]){const m=B.a[p]/ch,b=B.b[p];/* fanning out from the pin on the shoulder */if(b>.9)for(const [k,o] of[[3.1,.25],[4.6,.1],[7.6,0],[15,0]]){const d=b-o-(m+.52)*k;if(d>0&&d<.16+k*.045)B.lv[p]=Math.max(2,B.lv[p]-1)}}};
  /* a long hem hangs straight across the legs */
  if(LONG.includes(g))for(let j=CHIN+40;j<H;j++){let a=-1;for(let i=1;i<W;i++){const p=j*W+i;if(B.pa[p]===1){if(a>=0&&i-a>1&&i-a<30)for(let x=a+1;x<i;x++){const q=j*W+x;B.pa[q]=1;co[q]=co[j*W+a];B.a[q]=(x-CX)/8.2;B.b[q]=B.b[p];B.lv[q]=3;B.ln[q]=0}a=i}else if(B.pa[p])a=-1}}
  if(g==='gown')skirt();
@@ -407,7 +409,7 @@ async function drawOne(w,look,kit){const F=!L.M(w),m=await maps(),k=L.clean(Obje
   let v=m>.8?2:m>.62?3:m>.52?3.5:m<-.93?3.5:4;if(Math.abs(X-c)<.8&&y<y1+1&&t<1)v=Math.max(2,v-(t>.75?.5:1));else if(X<c&&X>c-3&&t<.9&&m>0)v=Math.max(2,v-.5);
   if(X>c&&y>y1-9&&X<c+2+(y-y1+9)*.3)v=Math.max(2,v-.5);B.lv[p]=v|0;hf[p]=v%1?1:0}
  /* small parts of an outfit, straight on the figure (prints.js, OUT), and a high neck closed up to the collar */
- function outfit(){function b2(){const c=rgb(r.gear.c2);return c.join()===rgb(r.gear.c1).join()?mix(c,[14,10,22],.45):c}const OPEN=['cape','straps','battle','biker','vampire','jacket','studs','vest','robe','feather','furcoat','fur','braces','harness'],SL=HANG.concat('space','fridge','rash','jumpsuit','hero','skeleton','strait','plate','armor').filter(v=>!['toga','fur','apron','maid','doormat','waist','vampire'].includes(v)),under=r.under?rgb(r.under):b2(),f=LP.OUT[g],tw=P[0]==='turned',a=rgb(r.gear.c1),b=rgb(r.gear.c2),INK=[16,12,24],WH=[250,248,244],K={a,b,k:mix(a,INK,.62),lt:mix(a,WH,.22),dk:mix(a,INK,.32),gold:[246,196,60],mark:mk.marks.length,w:cx1,F,n:F?r.build==='woman'?7:8:{lean:8,athletic:9,big:11}[r.build]};
+ function outfit(){function b2(){const c=rgb(r.gear.c2);return c.join()===rgb(r.gear.c1).join()?mix(c,[14,10,22],.45):c}const OPEN=['barrel','cape','straps','battle','biker','vampire','jacket','studs','vest','robe','feather','furcoat','fur','braces','harness'],SL=HANG.concat('space','fridge','rash','jumpsuit','hero','skeleton','strait','plate','armor').filter(v=>!['toga','fur','apron','maid','doormat','waist','vampire'].includes(v)),under=r.under?rgb(r.under):b2(),f=LP.OUT[g],tw=P[0]==='turned',a=rgb(r.gear.c1),b=rgb(r.gear.c2),INK=[16,12,24],WH=[250,248,244],K={a,b,k:mix(a,INK,.62),lt:mix(a,WH,.22),dk:mix(a,INK,.32),gold:[246,196,60],mark:mk.marks.length,w:cx1,F,n:F?r.build==='woman'?7:8:{lean:8,athletic:9,big:11}[r.build]};
   for(let p=0;p<n;p++){const t=B.pa[p];if(!t)continue;const y=(p/W|0)-CHIN,x=p%W-(t===1?cxr(y):CX),s=B.lf[p]?1:-1,skin=co[p]===S0;
    if(f&&t!==2){let v=f(t===1?{t,x,y,u:tw?Math.abs(B.a[p])/ch:Math.abs(x+.5)/cx1,b:low_((y-3)/8.1),s,skin}:{t,x,y,v:B.b[p],r:B.a[p],s,skin},K);if(v===null){const y1=low_((y-3)/8.1),u1=tw?Math.abs(B.a[p])/ch:Math.abs(x+.5)/cx1;co[p]=F&&t===1&&g!=='corset'&&OPEN.includes(g)&&cutOf('top',u1,y1)?num(under):S0;ln[p]=0;if(g==='corset')continue}else if(v){co[p]=num(v);ln[p]=0}}
    if(CUT.includes(g)&&t===1&&!worn&&g!=='overalls'||SL.includes(g)&&t===1&&y<14&&Math.abs(x)>K.n+3/* no seam lines on the shoulder */)ln[p]=0;
@@ -460,10 +462,11 @@ async function drawOne(w,look,kit){const F=!L.M(w),m=await maps(),k=L.clean(Obje
    if(t===3){const X=Math.round(sx/c-T[0].length/2),Y=Math.round(sy/c-T.length/2);T.forEach((l,j)=>[...l].forEach((h,i)=>{const p=(Y+j)*W+X+(lf?i:l.length-1-i);if(h==='#'&&(B.pa[p]===3||B.pa[p]===1&&B.b[p]<2)&&co[p]===S0)co[p]=I}))}
    else for(let p=0;p<n;p++)if(B.pa[p]===4&&B.lf[p]===lf&&co[p]===S0){const b=B.b[p];if(b>.3&&b<.4||b>.48&&b<.54||b>.4&&b<=.48&&(p%W+(p/W|0))%3===0)co[p]=I}}}
  if(g==='toga')folds();
+ if(P[0]==='pray'&&!kit)for(let j=0;j<H;j++){/* palms pressed together: what shows between them is hand, with one seam down the middle */let l=-1;for(let i=1;i<W;i++){if(B.pa[j*W+i]!==5)continue;const g0=i-l-1;if(l>0&&g0>0&&g0<8){const c=(l+i)>>1,h=co[j*W+l];for(let x=l;x<=i;x++){const q=j*W+x;B.pa[q]=5;co[q]=h;ln[q]=0;hf[q]=0;B.ln[q]=x===c?1:0;B.lf[q]=x>c?1:0;B.lv[q]=x>c?2:3}for(let x=l-1;x<=i+1;x++){const q=(j-1)*W+x;if(x!==c&&B.pa[q]===5){B.ln[q]=0;B.lv[q]=Math.max(B.lv[q],x>c?2:3)}}}l=i}}
  const shiny=lum(S0)>140;
  const paintBody=want=>{for(let j=0,p=0;j<H;j++)for(let i=0;i<W;i++,p++){if(!B.pa[p]||!want(p))continue;const R=ramp(co[p]);let v=B.lv[p],q;const on=(a,b)=>{const x=i+a,y=j+b;return y>=H||x<0||x>=W||y<0||B.pa[y*W+x]>0};
    if(B.ln[p])q=B.pa[p]===1&&co[p]===S0&&B.b[p]<3?R[2]:mix(R[0],R[1],.35);else if(ln[p]&&!crisp)q=R[1];else{q=v===5&&co[p]===S0&&shiny?mix(R[4],R[5],B.pa[p]<3?.38:.6):hf[p]&&v<5?mix(R[v],R[v+1],v===4?.3:.5):R[v];if(crisp&&B.pa[p]===1&&co[p]===C1&&N4.some(([a,b])=>{const z=p+b*W+a;return B.pa[z]===1&&co[z]!==C1}))q=R[1];else if(cl(p)&&!trim[p]&&N4.some(([a,b])=>{const x=i+a,y=j+b,z=y*W+x;return x>=0&&y>=0&&x<W&&y<H&&B.pa[z]&&(B.pa[z]<3)===(B.pa[p]<3)&&!cl(z)&&B.pa[z]!==5}))q=R[Math.max(1,v-2)]}
-   if(!on(-1,0)||!on(1,0)||!on(0,-1)||!on(0,1))q=mix(R[0],[10,4,18],.4);else if(i>CX&&!on(2,0))q=mix(q.map(z=>Math.min(255,z*1.2)),key,.6);
+   if(!on(-1,0)||!on(1,0)||!on(0,-1)||!on(0,1))q=mix(R[0],[10,4,18],.4);else if(P[0]==='pray'&&B.pa[p]===5&&N4.some(([a,b])=>{const z=B.pa[p+b*W+a];return z===1||z===2}))q=R[0];/* joined hands stand clear of a bare chest */else if(i>CX&&!on(2,0))q=mix(q.map(z=>Math.min(255,z*1.2)),key,.6);
    set(i,j+dy,q,B.pa[p]>2?2:1)}};
  const lifted=p=>B.pa[p]>3&&(P[0]!=='down'&&P[0]!=='turned')&&(B.lf[p]||['cross','hips','guard','flex','pray','claw','guitar'].includes(P[0]));
  paintBody(()=>true);

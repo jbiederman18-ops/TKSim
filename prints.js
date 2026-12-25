@@ -41,7 +41,7 @@ const PRINT={
  split:(x,y,c)=>x>=0?c.b:null,
  tiger:(x,y,c)=>{const s=x<0?1:0,u=Math.abs(x+.5),j=Math.floor((y+u*.42+s*2)/7),v=(y+u*.42+s*2)-j*7,h=hash(j,s+5),e=3+h*7,w=Math.min(3.4,(u-e)*.42)+Math.sin(u*.55+h*6)*.6;return u>e&&v<w?c.b:null},
  camo:(x,y,c)=>{const f=(i,j)=>Math.sin(i*.23+Math.sin(j*.31)*1.7)+Math.sin(j*.27+Math.sin(i*.19+2)*1.9)+Math.sin((i+j)*.17+1)*.6,X=Math.floor(x/2)*2,Y=Math.floor(y/2)*2;return f(X+90,Y+40)>1.05?mix(c.a,INK,.72):f(X,Y+7)>.72?c.b:f(X+37,Y+71)>.5?mix(c.a,INK,.4):null},
- splat:(x,y,c)=>{let o=null;const I=Math.floor(x/13),J=Math.floor(y/13);for(let j=J-1;j<=J+1;j++)for(let i=I-1;i<=I+1;i++){const X=i*13+3+hash(i,j)*7,Y=j*13+3+hash(j,i+9)*7,r=2+hash(i+3,j)*3,d=Math.hypot(x-X,y-Y),t=Math.atan2(y-Y,x-X),z=[c.b,WH,mix(c.b,c.a,.4)][Math.floor(hash(i,j+4)*3)];if(d<r+Math.sin(t*5+i*2)*.7||Math.abs(x-X)<.8&&y>Y&&y<Y+r*2.1||Math.hypot(x-X-r*1.5,y-Y+r*.7)<1.1||Math.hypot(x-X+r*1.4,y-Y-r)<1)o=z}return o},
+ splat:(x,y,c)=>{let o=null;const I=Math.floor(x/13),J=Math.floor(y/13);for(let j=J-1;j<=J+1;j++)for(let i=I-1;i<=I+1;i++){const X=i*13+3+hash(i,j)*7+mod(j,2)*6,Y=j*13+3+hash(j,i+9)*7,r=2+hash(i+3,j)*3,d=Math.hypot(x-X,y-Y),t=Math.atan2(y-Y,x-X),z=[c.b,mix(c.b,INK,.3),mix(c.b,c.a,.4)][Math.floor(hash(i,j+4)*3)];if(d<r+Math.sin(t*5+i*2)*.7||Math.abs(x-X)<.8&&y>Y&&y<Y+r*2.1||Math.hypot(x-X-r*1.5,y-Y+r*.7)<1.1||Math.hypot(x-X+r*1.4,y-Y-r)<1)o=z}return o},
  clay:(x,y,c)=>{const I=Math.floor(x/14),J=Math.floor(y/13);for(let j=J-1;j<=J+1;j++)for(let i=I-1;i<=I+1;i++){if(hash(i,j+2)<.3)continue;const X=i*14+4+hash(i,j)*7,Y=j*13+4+hash(j,i+9)*6,r=1.8+hash(i+3,j)*2.4,d=Math.hypot((x-X)*.9,y-Y);if(d<r||Math.hypot(x-X-r*1.2,y-Y-r)<r*.5)return d<r*.5?mix(c.b,INK,.16):c.b}return null},
  cow:(x,y,c)=>{const I=Math.floor(x/16),J=Math.floor(y/14);for(let j=J-1;j<=J+1;j++)for(let i=I-1;i<=I+1;i++){if(hash(i+1,j+2)<.18)continue;const X=i*16+5+hash(i,j)*6+(mod(j,2)?8:0),Y=j*14+4+hash(j,i+9)*6,t=Math.atan2(y-Y,x-X),n=hash(i,j)*6,r=3.8+hash(i+3,j)*2.6+Math.sin(t*2+n)*1.5+Math.sin(t*3+n*2)*.9;if(Math.hypot(x-X,y-Y)<r)return c.b}return null},
  cells:(x,y,c)=>{const j=Math.floor(y/11),X=x+(mod(j,2)?6:0),i=Math.floor(X/12),d=Math.hypot(mod(X,12)-5-hash(i,j)*2,mod(y,11)-5),r=3.4+hash(j,i)*1.3,K=mix(c.b,INK,.6);return d<1.2?K:d<r?mix(c.b,WH,.28):d<r+1.1?K:null},
@@ -96,6 +96,7 @@ const OUT={
  waist:vest,
  vampire(q,K){const c=q.t===1&&clasp(q,K);if(c)return c;return drape(q,K,K.a,K.b)??vest(q,K)},
  toga:q=>q.t>2?q.t===3&&q.s<0&&q.v<.2?undefined:null:undefined,
+ barrel:q=>q.t===1&&q.b<6.35||q.t>2&&q.t<5?null:undefined,
  strait(q,K){if(q.t===3||q.t===4)return q.t===3||!(q.skin&&q.v>.8)?K.a:undefined;if(q.t!==1)return undefined;if(crew(q,.36,.6))return null;if(crew(q,.44,.85))return K.dk;
   const y=q.y-13,i=Math.floor(y/10),j=y-i*10;if(i>=0&&i<4&&j<5&&q.y<47){const x=q.x;if(Math.abs(x)<4&&j<5){const e=Math.abs(x)===3||j===0||j===4;return e?[214,220,232]:j===2?[96,102,122]:K.k}return j===0||j===4?K.k:j===1?mix(K.b,WH,.25):K.b}return q.x===0&&q.y<48?K.k:K.a},
  biker(q,K){if(q.t===3||q.t===4)return q.t===3||!(q.skin&&q.v>.8)?K.a:undefined;if(q.t!==1||q.b>6.35)return undefined;const e=Math.round(K.w*.36),x=Math.abs(q.x+.5),l=e+Math.max(0,Math.min(K.w*.36,(3-q.b)*K.w*.17));if(x<e)return null;if(q.b<3){if(x<l)return K.lt;if(x<l+1)return K.k}return q.b>5.95?K.dk:K.a},
@@ -105,7 +106,8 @@ const OUT={
  studs(q,K){return OUT.jacket(q,K)},
  vest(q,K){return q.t>2?null:open_(q,K,.42,(x,e)=>x<e+2?K.b:q.b<2.4&&q.u>.82-(2.4-q.b)*.12?null:q.b>6.05?K.dk:K.a)},
  robe(q,K){return q.t===3||q.t===4?undefined:open_(q,K,.28,(x,e)=>x<e+K.w*.24?K.b:x<e+K.w*.24+1?mix(K.b,INK,.45):K.a,1)},
- feather(q,K){return OUT.robe(q,K)},
+ /* a cap of overlapping plumes on each shoulder, over the sequins */
+ feather(q,K){if(q.t===3){const j=Math.floor((q.y+40)/5),y=mod(q.y,5),x=mod(q.x+(mod(j,2)?3:0),6);if(q.v>.3+(x===2||x===3?.06:0))return q.skin&&q.v>.8?undefined:K.a;return y===4&&(x<2||x>3)||y===3&&(x===0||x===5)?mix(K.b,INK,.45):x===2&&y<4?mix(K.b,WH,.55):K.b}return OUT.robe(q,K)},
  /* a wide shaggy collar all the way down the front, and cuffs to match */
  furcoat(q,K){const r=[0,1,1,2,1,0][mod(q.y,6)];return q.t===4?q.skin&&q.v>.8?undefined:q.v>.74?K.b:K.a:q.t>2?undefined:open_(q,K,.17,(x,e)=>x<e+K.w*(q.b<2?.4:.4-Math.min(.12,(q.b-2)*.05))+r?K.b:K.a,1)},
  suit(q,K){return lapels(q,K)},tux(q,K){return lapels(q,K)},
@@ -139,11 +141,12 @@ const TRIBAL=['.....##....','....##...#.','...##...##.','..###..##..','..###.##.
 /* ---------- round the neck ---------- */
 const HANG={
  crucifix:['...kkk...','...kgk...','...kgk...','kkkkgkkkk','kglggggdk','kkkkgkkkk','...kgk...','...kgk...','...kgk...','...kdk...','...kkk...'],
- nut:['...kkkkk...','..kllllsk..','.kllkkksdk.','kllk...kddk','klk.....kdk','kssk...kddk','.kdskkkddk.','..ksssddk..','...kkkkk...'],
+ nut:['...kkkkkkk...','..kllllllsk..','.kllllllssdk.','klllkkkkssddk','kllkk..kksddk','klsk....kkddk','kssk....kkddk','ksskk..kkdddk','kssskkkkddddk','.ksssssddddk.','..ksssddddk..','...kkkkkkk...'],
  pretzel:['....kkkkk.......kkkkk....','..kkblbbbkk...kkblbbbkk..','.kblbbwbbbbkkkbbbbwbbddk.','.klbbkkkkbbbkbbbkkkkbbdk.','kbbbk...kkbwbbbkk...kbbdk','klbk......kbbbk......kbdk','kbwk.....kbbkbbk.....kwdk','kbbk....kbbk.kbbk....kbdk','kbbbk..kbbk...kbdk..kbbdk','.kbbkkkbbk.....kbdkkkbdk.','.kbbbbbbbk.....kbbbbbbdk.','..kbbwbbbkkkkkkkbbbwbdk..','...kkbbbbbwbbbbwbbbddkk..','.....kkkbbbbbbbbddkkk....','........kkkkkkkkk........'],
  bow:['kkk.....kkk','klbkk.kkbbk','klbbkkkbbdk','klbbkbkbbdk','klbbkkkbddk','kbbkk.kkddk','kkk.....kkk'],
  flower:['.pp.','pyyp','pyyp','.pp.']};
 /* c: {set(i, j, colour) only where there is a body, any(i, j, colour) anywhere, cx, y (the chin's row), F, n: half the neck, col: the outfit's second colour} */
+const lum_=f=>(f[0]+f[1]+f[2])/3;
 const curve=(w,d,p=.5)=>{const o=[];let l=0;for(let x=-w;x<=w;x++){const y=Math.round(d*Math.pow(1-(x/w)**2,p));if(x>-w)for(let q=Math.min(l,y);q<=Math.max(l,y);q++)o.push([x<=0&&y>l&&q<y?x-1:x,q]);else o.push([x,y]);l=y}return o.filter((v,i)=>!i||v[0]!==o[i-1][0]||v[1]!==o[i-1][1])};
 const pic=(c,rows,x,y,pal)=>rows.forEach((l,j)=>[...l].forEach((v,i)=>{if(pal[v])c.set(x+i,y+j,pal[v])}));
 function chain(c,f,w,d){const q=curve(w,d,.62),dk=mix(f,INK,.42),lt=mix(f,WH,.55);for(const [x,y] of q)c.set(c.cx+x,c.y+y+2,mix(f,INK,.78));q.forEach(([x,y],i)=>{const v=i%4<2?(x<0?lt:f):dk;c.set(c.cx+x,c.y+y,v);c.set(c.cx+x,c.y+y+1,i%4<2?f:dk)})}
@@ -153,12 +156,14 @@ function points(c,f){const n=c.n+3,D=mix(f,INK,.72);for(const s of[-1,1]){const 
 function neck(k,c){const f=c.col,n=c.n,lt=mix(f,WH,.35),dk=mix(f,INK,.35),K=mix(f,INK,.8),w=c.F?11:15,d=c.F?12:14,cx=c.cx,y0=c.y,GO=[246,196,60],SI=[204,210,222];
  if(k==='gold'||k==='silver')return chain(c,k==='gold'?GO:SI,w,d);
  if(k==='crucifix'){chain(c,GO,w,d);return pic(c,HANG.crucifix,cx-5,y0+d,{k:[84,46,14],g:GO,l:[255,240,180],d:[196,134,34]})}
- if(k==='nuts'){chain(c,SI,w,d);const P={k:[24,24,34],l:[236,240,248],s:SI,d:[134,140,158]};pic(c,HANG.nut,cx,y0+d+3,P);return pic(c,HANG.nut,cx-10,y0+d+1,P)}
+ if(k==='nuts'){chain(c,SI,w,d);const P={k:[24,24,34],l:[236,240,248],s:SI,d:[134,140,158]};if(c.F){pic(c,HANG.nut,cx-5,y0+d+10,P);return pic(c,HANG.nut,cx-8,y0+d+1,P)}pic(c,HANG.nut,cx,y0+d+4,P);return pic(c,HANG.nut,cx-12,y0+d+1,P)}
  if(k==='pretzel'){for(const s of[-1,1])for(let j=0;j<12;j++)c.set(cx+(s<0?-1:0)+s*Math.round(n+3-j*.25),y0+j,[232,220,190]);return pic(c,HANG.pretzel,cx-12,y0+11,{k:[74,34,12],b:[190,108,42],l:[232,164,88],d:[142,74,26],w:WH})}
  if(k==='tie'){points(c,WH);const L=c.F?26:32;for(let j=0;j<5;j++)for(let i=-3;i<=3;i++){const h=2.6-j*.35,e=Math.abs(i)>h;if(Math.abs(i)<=h+1)c.set(cx+i,y0+5+j,e||j===0||j===4?K:i<0?lt:f)}
   for(let j=0;j<=L;j++){const h=j>L-4?(L-j)*.9:1.6+j/L*2.2;for(let i=-5;i<=5;i++)if(Math.abs(i)<=h+1)c.set(cx+i,y0+10+j,Math.abs(i)>h||j===L?K:mod(j+i,9)<3?lt:i>1?dk:f)}return}
  if(k==='bow'){points(c,WH);return pic(c,HANG.bow,cx-5,y0+4,{k:K,l:lt,b:f,d:dk})}
  if(k==='clergy'){for(let j=-3;j<6;j++)for(let i=-n-2;i<=n+1;i++){const b=Math.round(Math.sqrt(Math.max(0,1-((i+.5)/(n+3))**2))*3),q=j-b;if(q>-3&&q<3)c.set(cx+i,y0+j,q===2?[10,8,14]:i>=-3&&i<3&&j>1?WH:[44,42,54])}return}
+ /* round the back of the neck, an end down each side of the chest: looped cotton, two stripes and a hem */
+ if(k==='towel'){const L=c.F?33:39,I=c.F?5:6,B=c.F?8:11;for(const s of[-1,1])for(let j=-4;j<=L;j++)for(let i=0;i<=B;i++){const x=n-I+i+(j<8?0:Math.min(3,(j-8)>>3)),X=cx+(s<0?-1-x:x),top=j<3-Math.min(7,i)*.6-(i>7?-(i-7)*.7:0);if(top)continue;const L_=L-(s<0?0:3),e=i===0||i===B||j>=L_,z=L_-j,st=z>5&&z<8||z>9&&z<12;if(j>L_)continue;c.set(X,y0+j,e?K:st?(lum_(f)>150?[196,48,44]:WH):z<3?dk:(j+i*2)%5===0?dk:(j*2+i)%5===1?lt:s>0&&i>B-4?dk:f)}return}
  if(k==='scarf'){const T=(i,j,v)=>c.set(cx+i,y0+j,v),L=c.F?28:34;for(let j=0;j<L;j++)for(let i=-10;i<=-2;i++){const e=i===-10||i===-2,b=mod(j,10);if(j>L-5&&mod(i,2))continue;T(i,j+4,e?K:j>L-5?lt:b<3?mix(f,f[0]+f[1]+f[2]>560?[190,60,60]:WH,.7):i>-5?dk:f)}
   for(let i=-n-7;i<n+7;i++){const u=(i+.5)/(n+7),b=Math.round(Math.sqrt(1-u*u)*5);for(let j=-5;j<5;j++){const v=mod(j*2-i,9);T(i,j+b,j===4||j===-5||Math.abs(u)>.94?K:v===0?dk:j<-1?lt:u>.35?dk:f)}}return}
  /* a rope of feathers: each one a strand across the rope, some longer than others, so the edge is ragged */
@@ -179,5 +184,5 @@ const FLY=['ww....ww','wvw..wvw','.wvkkvw.','..rkkr..','..kggk..','..kggk..','..
 function flies(put){[[8,10],[2,31],[17,24],[5,52],[78,8],[87,26],[74,27],[84,49]].forEach(([x,y],n)=>FLY.forEach((l,j)=>[...l].forEach((v,i)=>{const c={w:[214,226,240],v:[150,168,196],k:[24,20,32],g:[74,98,60],r:[226,52,44]}[v];if(c)put(x+i,y+j+(n%2&&j<2?1:0),c)})))}
 /* a star round one eye, and a skin of scales */
 const STAR=['.......#.......','......###......','......###......','.....#####.....','###############','.#############.','...#########...','....#######....','...#########...','...####.####...','..###.....###..','.##.........##.'];
-window.LKPRINT={OUT,flies,STAR,PRINT,TRIBAL,neck,NECKS:['gold','silver','crucifix','nuts','pretzel','tie','bow','clergy','scarf','boa','lei'],COLLAR};
+window.LKPRINT={OUT,flies,STAR,PRINT,TRIBAL,neck,NECKS:['gold','silver','crucifix','nuts','pretzel','tie','bow','clergy','scarf','towel','boa','lei'],COLLAR};
 })();
