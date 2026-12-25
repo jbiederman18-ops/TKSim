@@ -303,7 +303,7 @@ function figure(r){const sk=SKINS[r.skin]||SKINS.tan,[S,SH,HI,DK]=sk,B=BUILD[r.b
   wr.back=(wr.back||'')+[1,-1].map(s=>sp(s>0?150:222,s>0?10:60,s)+one(s>0?[118,96,1]:[112,80,0],s,0)+one(s>0?[204,150,0]:[200,132,2],s,1)+one(s>0?[162,232,2]:[164,222,1],s,2)).join('')}
  if(g.neck==='flies')wr.back=(wr.back||'')+[[-150,250,1],[-186,190,0],[160,240,0],[196,170,1]].map(([x,y,e])=>{const q=[[0,0],[e?14:-14,-34],[e?-12:12,-70],[e?10:-10,-108]].map(([a,b])=>[CX+x+a,y+b]);return ink(q,20,'#3c5a1c')+ink(q,11,'#a4c84a')}).join('')
    +[[-128,60],[-196,96],[-150,130],[-214,250],[126,84],[186,60],[150,150],[214,230],[-104,14],[96,20]].map(([x,y])=>{const X=Math.round((CX+x)/6)*6,Y=Math.round(y/6)*6;return `<path d="M${X-12} ${Y-12}h12v6h6v-6h12v12h-30Z" fill="#e4eaf4"/><path d="M${X-6} ${Y-6}h18v12h-18Z" fill="#2a2734"/>`}).join('');
- return {back:pic((wr.back?`<g transform="translate(0 ${UP})">${wr.back}</g>`:'')+(ht&&ht.back||'')+hr.back),body:pic(`<g transform="translate(0 ${UP})">${body}</g>`),head:pic(H),top:pic(top),up}}
+ return {back:pic((wr.back?`<g transform="translate(0 ${UP})">${wr.back}</g>`:'')+(ht&&ht.back||'')+hr.back),/* the same in two, for the ring (models.js, kit): what's worn on the back, and what hangs from the head */split:wr.back?[pic(`<g transform="translate(0 ${UP})">${wr.back}</g>`),pic((ht&&ht.back||'')+hr.back)]:null,body:pic(`<g transform="translate(0 ${UP})">${body}</g>`),head:pic(H),top:pic(top),up}}
 /* ---------- outfits ----------
    WEARS: the ones built on a shirt: v where the neckline ends, s how far down the sleeve comes and in what (1 the main colour, 2 the
    second, or a colour), b the shirt's own colour if it isn't the main one, x its texture, m the emblem's place and size (or false).
