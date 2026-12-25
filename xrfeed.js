@@ -745,7 +745,7 @@ const XR_MOOD={big:'hype',good:'win',mixed:'meh',bad:'mad',awful:'panic',rbig:'m
 /* at: the fade-in attribute from the reveal (empty when shown instantly). own: your show (with the Next week note) */
 function xrFeedHtml(o,br,own,at,who){const F=xrFeed(o,br,own);if(!F)return '';const vis=F.posts.slice(0,3),rest=F.posts.slice(3);
  const fx=!!F.as,mood=XR_MOOD[F.tier];
- return `<div class="xrf${fx?' xrfax':''}"${at||''}><div class="xrfh"><span class="xrav${mood?' xrm':''}" aria-hidden="true">${mood?`<img src="${fx?'fax-':'xr-'}${mood}.webp" alt="">`:''}</span><div><b>${fx?'Fax Hotlineo':'X Redditino'}</b><small>Head of PR · ${fx?(own?'on the 1-900 hotline':'listening in on '+esc(who||'their')+'’s hotline'):own?'reading the timeline':'reading '+esc(who||'their')+'’s timeline'}</small></div></div>
+ return `<div class="xrf${fx?' xrfax':''}"${at||''}><div class="xrfh"><span class="xrav${mood?' xrm':''}" aria-hidden="true">${mood?`<img src="${staffPic((fx?'fax-':'xr-')+mood+'.webp')}" alt="">`:''}</span><div><b>${fx?'Fax Hotlineo':'X Redditino'}</b><small>Head of PR · ${fx?(own?'on the 1-900 hotline':'listening in on '+esc(who||'their')+'’s hotline'):own?'reading the timeline':'reading '+esc(who||'their')+'’s timeline'}</small></div></div>
  <div class="xrsay">“${esc(F.say)}”</div>${F.posts.length?`<div class="xrps">${vis.map(xrPostHtml).join('')}${rest.length?`<details class="xrmore"><summary>${rest.length} more ${fx?'call':'post'}${rest.length>1?'s':''}</summary>${rest.map(xrPostHtml).join('')}</details>`:''}</div>`:''}
  ${F.note?`<div class="xrnote"><b>Next week · ${fgLbl(F.note.g)}</b><span>${esc(F.note.t)}</span></div>`:''}</div>`}
 /* v560: a call to the 1-900 hotline (All Stars): who called, from where, which line, and how long the call ran */
