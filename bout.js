@@ -3,8 +3,8 @@
    raises their arms (srPlay, index.html, calls boutFor before the result is marked). A tap skips it, and it does nothing without a
    winner, with reduced motion on, or if anything it needs is missing.
 
-   THE BODIES are real 3D: bodies3d.bin (tools/bout-mesh.py) holds one mesh in thirteen shapes (SHAPES), and everyone
-   gets their own mix of them, height and bulk (BODIES, frameOf, bodyOf). A move is written for two athletic bodies and fitted to these two (fit). Each frame both bodies are posed,
+   THE BODIES are real 3D: bodies3d.bin (tools/bout-mesh.py) holds one mesh in the cards' thirteen body types (models.js, TYPES), and everyone
+   gets their own mix of them, height and bulk (TALL, frameOf, bodyOf). A move is written for two athletic bodies and fitted to these two (fit). Each frame both bodies are posed,
    drawn into one small depth buffer, so they can hold each other, and coloured in the cards' own shades. What they wear comes from
    modelDraw's kit (models.js): the outfit laid out flat, and the card's own pixel head, set on the neck and turned with it.
 
@@ -380,16 +380,11 @@ async function apart(M,K,a,b,end){let tick=performance.now();const F=12,N=Math.c
  let j=run.indexOf(Math.min(...run));const path=new Array(N);for(let i=N-1;i>=0;i--){path[i]=STEP[j];if(from[i])j=from[i][j]}
  const sm=path.map((_,i)=>[0,1,2].map(e=>{let v=0,n=0;for(let k=-1;k<=1;k++){const w=2-Math.abs(k);v+=path[clamp(i+k,0,N-1)][e]*w;n+=w}return v/n}));
  return t=>{const u=clamp(t*F,0,N-1),i=Math.floor(u),q=sm[Math.min(N-1,i+1)];return sm[i].map((v,e)=>v+(q[e]-v)*(u-i))}}
-/* A BODY OF THEIR OWN: a shape, how much of a fuller (or thinner) one is mixed in, and a height. Named here by character; anyone else, and anyone
-   whose build has been changed in the editor, gets their build with a little of both worked out from their id. The cards don't use it */
-const SHAPES='lean athletic big woman strongwoman bigwoman giant stocky round skinny amazon roundwoman slimwoman'.split(' '),FITS={giant:[1,2],stocky:[1,2],round:[1,2],skinny:[0],amazon:[4],roundwoman:[5],slimwoman:[3]};
-const BODIES=`giant 1.2:long-way|giant 1.16:brick-hardly,goldberg|giant 1.12:the-tooth,burlap,big-tobacco|giant 1.07:moby-dick,connor|big 1.1:sbs-rick,deckin|big 1.06:sbs-he-carpet,fridge|big 1:one-man,jugg,main-man,plaster,jenga
-round 1.06:houseboat,hogslapper|round .98:terry-pudding,burgerman,nastyman|round .9:turtle,hammond,mcrib|stocky 1.04:trukk,jack-smack,the-crab|stocky .97:term-life,loud-lenny,2-holds,daragh|stocky .9:sweeps,breadn,freddie,cuba
-athletic 1.12:three-minis,wax-pres|athletic 1.06:ted-turnsby,climt,neesen,greek,roman,zaddy,grinch,kroeger,fantass|athletic .94:smark,matt-matt,nacho,toots,samurai|athletic .84:a-dog
-skinny 1.1:pencil,barnaby|skinny 1.04:futurist,tallglass,two-dicks|skinny .98:tax-evadin,hatter,single-sock,skeevy|skinny .9:pissboy,tiddly|skinny .82:shrimp|lean 1.05:zang,creator|lean .93:giuliani,sam-shy,bashful,cat-from,zip-r,jaxxon,pj-pants|lean .84:rudy-from,gerbil,mickeld
-amazon 1.14:helllga|amazon 1.05:she-carpet,liberty,eileen,lactose|strongwoman 1.05:red-queen|strongwoman .84:mandy|roundwoman 1.02:porkpie|roundwoman .94:holly,blorb|slimwoman 1.08:met-gala|slimwoman 1.03:knifer,liz-ard,eat-pray|slimwoman .95:goth-faze,daisy|woman 1.05:perfect,katy|woman .92:lemon,greasy,stephanie`.split(/[|\n]/).map(l=>{const [k,v]=l.split(':'),[s,h]=k.split(' ');return [s,+h,v.split(',')]});
-function frameOf(w,build,ht){const id=String(w.id),n=[...id].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261),u=(n%97)/96-.5,v=((n>>>9)%89)/88-.5,q=String(w.id).startsWith('sbs-')&&BODIES.find(b=>b[2].some(k=>id.includes(k))),mine=q&&(FITS[q[0]]?FITS[q[0]].includes(build):SHAPES.indexOf(q[0])===build);
- return {s:mine?SHAPES.indexOf(q[0]):build,h:(mine?q[1]+u*.02:1+u*.1)*(ht==='tall'?1.1:ht==='short'?.76:1),f:v*(mine?.3:.6)}}
+/* A BODY OF THEIR OWN: the body type their look says, how much of a fuller (or thinner) one is mixed in, and a height. TALL names the cast's heights by
+   character; anyone else gets a little of both worked out from their id */
+const TALL=`1.2:long-way|1.16:brick-hardly,goldberg|1.14:helllga|1.12:the-tooth,burlap,big-tobacco,three-minis,wax-pres|1.1:sbs-rick,deckin,pencil,barnaby|1.08:met-gala|1.07:moby-dick,connor|1.06:sbs-he-carpet,fridge,houseboat,hogslapper,ted-turnsby,climt,neesen,greek,roman,zaddy,grinch,kroeger,fantass|1.05:zang,creator,she-carpet,liberty,eileen,lactose,red-queen,perfect,katy|1.04:trukk,jack-smack,the-crab,futurist,tallglass,two-dicks|1.03:knifer,liz-ard,eat-pray|1.02:porkpie|1:one-man,jugg,main-man,plaster,jenga|.98:terry-pudding,burgerman,nastyman,tax-evadin,hatter,single-sock,skeevy|.97:term-life,loud-lenny,2-holds,daragh|.95:goth-faze,daisy|.94:smark,matt-matt,nacho,toots,samurai,holly,blorb|.93:giuliani,sam-shy,bashful,cat-from,zip-r,jaxxon,pj-pants|.92:lemon,greasy,stephanie|.9:turtle,hammond,mcrib,sweeps,breadn,freddie,cuba,pissboy,tiddly|.84:a-dog,rudy-from,gerbil,mickeld,mandy|.82:shrimp`.split('|').map(l=>{const [h,v]=l.split(':');return [+h,v.split(',')]});
+function frameOf(w,build,ht){const id=String(w.id),n=[...id].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261),u=(n%97)/96-.5,v=((n>>>9)%89)/88-.5,q=id.startsWith('sbs-')&&TALL.find(b=>b[1].some(k=>id.includes(k)));
+ return {s:build,h:(q?q[0]+u*.02:1+u*.1)*(ht==='tall'?1.1:ht==='short'?.76:1),f:v*(q?.3:.6)}}
 function bodyOf(M,K){if(K.bd)return K.bd;const F=K.frame||{s:K.build,h:1,f:0},A=M.b[F.s],to=M.b[K.F?(F.f>0?5:12):F.f>0?2:9],k=Math.abs(F.f),J=A.J.map((v,i)=>(v+(to.J[i]-v)*k)*F.h),V=A.V.map((v,i)=>(v+(to.V[i]-v)*k)*F.h),bd={J,V,N:A.N,at:i=>[J[i*3],J[i*3+1],J[i*3+2]]};
  const hips=b=>{let n=0,sum=0;for(let i=0;i<M.nv;i++){const y=b.V[i*3+1]-b.J[1];if(M.bi[i*4]!==B.Hips||y<-.2)continue;sum+=Math.hypot(b.V[i*3],b.V[i*3+2]-b.J[2]);n++}return sum/n};
  bd.h=J[B.Head*3+1]/M.b[1].J[B.Head*3+1];bd.hip=hips(bd)/hips(M.b[1]);bd.thick=girth(M,bd)[0]/girth(M,M.b[1])[0];girth(M,bd);return K.bd=bd}

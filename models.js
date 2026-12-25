@@ -3,23 +3,25 @@
    picture, and lookDraw (looks.js) calls it. The choices, the hair, hats, outfits and props are looks.js's own; this file puts them
    on a body and gives the head a face.
 
-   THE BODIES: bodies.webp holds one 96x128 map for each build (BUILDS: a pair of rows, bare and in loose clothes) and each pose
-   (POSES). A pixel says what it is, not what colour it is:
-     red: part (1 trunk, 2 neck, 3 upper arm, 4 forearm, 5 hand) + 8 on the wrestler's left (the picture's right) + 16 x light (1 to 5) + 128 on a line
-     green and blue: where it sits. Trunk and neck: how far from the middle, how far below the neck. Arms: the way round, the way down.
-   So an outfit is drawn once, flat (looks.js, FLAT), and each pixel of the body looks up its colour there (dress) and takes the body's light.
-   The bodies were modelled from MakeHuman's base mesh (CC0), posed and rendered outside the game.
+   THE BODIES: bodies.webp, made from a posed 3D body by tools/card-bodies.py, holds a map for each body type (BUILDS: a row) in each pose (POSES: a
+   column). A map is 96x128, the size of a card, with MX more columns on the right for an elbow past the edge. A pixel says what it is, not its colour:
+     red: part (1 trunk, 2 neck, 3 upper arm, 4 forearm, 5 hand) + 8 on the wrestler's left (the picture's right) + 16 x twice its light (1 to 5)
+     green: 128 on a line + where it sits round the part. Blue: how far down the arm. Where the trunk is comes from its place on the card (bodyMap)
+   So an outfit is drawn once, flat (looks.js, FLAT), and each pixel of the body looks up its colour there (dress) and takes the body's light. The chest
+   and stomach muscles are drawn over the model's own light by torso(). Shoulders, arms and hands are never drawn here: change the pose in the tool.
 
    THE FACES: headOf() works out a head from the face choices (shape, eyes, nose, mouth, marks), face() lights it and draws it pixel by
    pixel. What it has no drawing for (creature eyes, face paint, eyewear, a cigar) is stamped by looks.js's own face().
    A picture is W x H pixels of 5 units (480x640). Heads are drawn on looks.js's 80x107 grid and set down with the chin on the neck. */
 (()=>{
-const W=96,H=128,GW=80,GH=107,CX=48,CHIN=57,U=5;
-const POSES=['down','hips','cross','turned','guard','flex1','flex','fist','fan','pole','horn','pray','claw','head','strum'],BUILDS=['lean','athletic','big','woman','strongwoman','bigwoman'];
-/* a looks.js pose: the body's pose, and a hand drawn by hand over the model's own */
-const POSE={down:['down'],crossed:['cross'],turned:['turned'],chin:['down'],hips:['hips'],fists:['guard','back'],flex1:['flex1','fist'],flex:['flex','fist'],pray:['pray'],point:['fist','point'],fist:['fist','back'],rock:['fist','rock'],peace:['fist','peace'],wave:['fist','open'],thumb:['fan','thumb'],ear:['head'],salute:['head'],
- mic:['horn'],trumpet:['horn'],megaphone:['horn'],broom:['pole'],sign:['pole'],crozier:['pole'],stop:['pole'],bat:['pole'],kendo:['pole'],guitar:['strum'],claws:['claw','claw']};
-/* loose clothes: these go on the second row of a build */
+const W=96,H=128,GW=80,GH=107,CX=48,CHIN=57,U=5,MX=10;
+const POSES=['down','cross','turned','hips','guard','flex1','flex','pray','point','fist','rock','peace','wave','thumb','ear','salute','grip','lean','horn','guitar','claw'];
+/* the body types, in the ring's order (bodies3d.bin): half the chest's width, and the one whose muscles it's drawn with (torso) */
+const TYPES={lean:[19],athletic:[23],big:[26],woman:[16.5],strongwoman:[17],bigwoman:[22],giant:[29,'athletic'],stocky:[27,'athletic'],round:[25,'big'],skinny:[15,'lean'],amazon:[20,'strongwoman'],roundwoman:[21,'bigwoman'],slimwoman:[13.5,'woman']},BUILDS=Object.keys(TYPES);
+/* a looks.js pose: the body's pose, and a hand drawn by hand over the model's own (a claw). Anything held that isn't here is in a plain grip */
+const POSE={down:['down'],crossed:['cross'],turned:['turned'],chin:['down'],hips:['hips'],fists:['guard'],flex1:['flex1'],flex:['flex'],pray:['pray'],point:['point'],fist:['fist'],rock:['rock'],peace:['peace'],wave:['wave'],thumb:['thumb'],ear:['ear'],salute:['salute'],
+  mic:['horn'],trumpet:['horn'],megaphone:['horn'],bat:['lean'],kendo:['lean'],rose:['lean'],daisy:['lean'],guitar:['guitar'],claws:['claw','claw']};
+/* loose clothes: the figure stands out a pixel more in these */
 const LOOSE=['jacket','studs','biker','robe','furcoat','feather','suit','tux','trench','minis','hoodie','puffer','general','poncho','burlap','varsity','track','strait','vampire','gi','knit','fursuit','plate','armor','space'];
 /* costumes with a shape of their own, set over the body */
 const STIFF=['barrel','cereal','fridge','blocks','doormat','shell'];
@@ -32,8 +34,6 @@ const CHEST=['tee','shirt','jersey','turtle','knit','ref'];
 const CUT=['singlet','tank','top','overalls','toga','gown'];
 /* gloves that belong to the outfit: whose colour they are */
 const GLOVE={gown:r=>r.gear.c1,toon:()=>'#f4f2f8',space:()=>'#d9dce8'};
-/* two fists or two claws */
-const BOTH=['guard','flex','claw'];
 /* below the belt: the outfits that go all the way down (F), and trousers (T); the rest wear trunks */
 const FULL=['gown','space','toon','singlet','robe','furcoat','feather','suit','tux','trench','minis','jumpsuit','overalls','toga','fursuit','skeleton','mummy','hero','apron','maid','burlap','poncho','plate','armor','gi','oneshoulder','strait','fur'],TROUSERS=['tee','cutoff','shirt','hoodie','turtle','knit','jersey','varsity','track','puffer','waist','vampire','ref','jacket','studs','biker','vest','battle','general','cape','rash','tank','barrel','cereal','fridge','blocks','doormat','braces'];
 const L=window.LK;if(!L)return;const {rgb,mix,MARKN,INKN}=L,num=a=>Math.round(a[0])<<16|Math.round(a[1])<<8|Math.round(a[2]),un=v=>[v>>16&255,v>>8&255,v&255],clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -46,151 +46,24 @@ function ramp(v){let o=RC.get(v);if(o)return o;const [r,g,b]=un(v).map(q=>q/255)
 /* ---------- the body maps ---------- */
 let MAPS=null;
 const maps=()=>MAPS=MAPS||new Promise((ok,no)=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);ok({w:im.width,d:x.getImageData(0,0,im.width,im.height).data})}catch(e){no(e)}};im.onerror=()=>{MAPS=null;no(new Error('bodies'))};im.src='bodies.webp'});
-function bodyMap(m,build,loose,pose){const y0=(BUILDS.indexOf(build)*2+(loose?1:0))*H,x0=POSES.indexOf(pose)*W,n=W*H,o={pa:new Uint8Array(n),lf:new Uint8Array(n),lv:new Uint8Array(n),ln:new Uint8Array(n),a:new Float32Array(n),b:new Float32Array(n)};
- for(let j=0,p=0;j<H;j++)for(let i=0;i<W;i++,p++){const q=((y0+j)*m.w+x0+i)*4,r=m.d[q];if(!r)continue;const t=r&7;o.pa[p]=t;o.lf[p]=r>>3&1;o.lv[p]=r>>4&7;o.ln[p]=r>>7;const g=m.d[q+1]/127.5-1,b=m.d[q+2];if(t<3){o.a[p]=g*4.2;o.b[p]=b/20-1}else{o.a[p]=g*Math.PI;o.b[p]=b/140-.4}}
+/* the waist sits a little higher than on a body, which leaves the hips their room */
+const low_=b=>b>2.5?2.5+(b-2.5)*1.27:b;
+function bodyMap(m,type,pose,F,loose){const y0=BUILDS.indexOf(type)*H,x0=POSES.indexOf(pose)*(W+MX),n=W*H,ch=F?1.62:1.85,o={pa:new Uint8Array(n),lf:new Uint8Array(n),lv:new Uint8Array(n),hf:new Uint8Array(n),ln:new Uint8Array(n),l3:new Float32Array(n),a:new Float32Array(n),b:new Float32Array(n),over:[],cx1:TYPES[type][0]},up=F?-.9:1.2,tw=pose==='turned';
+ for(let j=0;j<H;j++)for(let i=0;i<W+MX;i++){const q=((y0+j)*m.w+x0+i)*4,r=m.d[q];if(!r)continue;const t=r&7,l=(r>>4)/2,g=m.d[q+1];if(i>=W){o.over.push([i,j,l,t]);continue}
+  const p=j*W+i,a=((g&127)/63-1)*1.6,y=j-CHIN+up-(3+up)*clamp((j-74)/18,0,1);o.pa[p]=t;o.lf[p]=r>>3&1;o.lv[p]=l|0;o.hf[p]=l%1?1:0;o.l3[p]=l;o.ln[p]=g>>7;
+  if(t<3){o.a[p]=tw?a*ch:(i+.5-CX)/o.cx1*ch;o.b[p]=t===2?Math.min(-.05,y/8.1):low_(y/8.1)}else{o.a[p]=a;o.b[p]=(m.d[q+2]/230-.1)*(t===4?.84:1)}}/* sleeves and wristbands reach the hand */
+ /* turned away, the middle of the chest is off to one side and the far half is narrower */
+ if(tw){let c=0,s=0,l=0,z=0;for(let j=CHIN+20;j<CHIN+40;j++){let d=9,k=0,x0=W,x1=0;for(let i=0;i<W;i++){const p=j*W+i;if(o.pa[p]!==1)continue;x0=Math.min(x0,i);x1=i;if(Math.abs(o.a[p])<d){d=Math.abs(o.a[p]);k=i}}if(d<.4){c+=k;l+=x0;z+=x1;s++}}if(s){o.ctr=Math.round(c/s);o.cx1=o.ctr-l/s;o.sr=z/s-o.ctr}}
+ if(loose){const src=o.pa.slice(),K=['pa','lf','lv','hf','l3','a','b'];for(let p=1;p<n-1;p++)if(!src[p]&&(p/W|0)>CHIN+2){const q=[p-1,p+1].find(z=>(z/W|0)===(p/W|0)&&[1,3,4].includes(src[z]));if(q!==undefined)for(const k of K)o[k][p]=o[k][q]}}
  return o}
-/* the waist sits a little higher than the maps have it and the legs part lower down, which leaves the hips their room: everything from the
-   ribs down reads as further down than it is, and the gap between the legs moves down GAP rows */
-const GAP={lean:1,athletic:1,big:-1,woman:2,strongwoman:4,bigwoman:5},low_=b=>b>2.5?2.5+(b-2.5)*1.27:b;
-function hips(B,pose,ch,cx1){const build=B.build;const K=GAP[build]||0,E=[];for(let j=0;j<H;j++){let a=-1,o=null;for(let i=CX-24;i<CX+24;i++){const t=B.pa[j*W+i];if(j>CHIN+44&&t===1){if(a>=0&&i-a>1&&a<CX+2&&i>CX-3)o=[a,i];a=i}}E.push(o)}
- for(let j=H-1;j>CHIN+44;j--){if(!K||!E[j]&&!E[j-K])continue;const [x0,x1]=E[j]||[CX,CX],[y0,y1]=E[j-K]||[CX,CX];for(let x=x0-1;x<=x1+1;x++){const p=j*W+x,q=j*W+x0-2;if(x>y0&&x<y1){B.pa[p]=0;continue}B.pa[p]=1;B.lf[p]=x<CX?0:1;B.lv[p]=x<CX?4:3;B.ln[p]=0;B.a[p]=(x+.5-CX)/8.2;B.b[p]=B.b[q]}}
- /* turned away, the chest is laid out again row by row: straight lines stay straight, and the far side is narrower */
- const tw=pose==='turned';if(tw){const C=[],Lx=[],Rx=[];for(let j=CHIN+18;j<CHIN+44;j++){let a=W,z=0,c=0,d=9;for(let i=0;i<W;i++){const p=j*W+i;if(B.pa[p]!==1)continue;a=Math.min(a,i);z=i;const e=Math.abs(B.a[p]);if(e<d){d=e;c=i}}if(d<.5){C.push(c);Lx.push(a);Rx.push(z)}}
-  if(C.length){const mid=v=>v.sort((a,b)=>a-b)[v.length>>1],c=mid(C),l=Math.max(4,c-mid(Lx)),r=Math.max(4,mid(Rx)-c)+4;B.ctr=c;B.sr=r;cx1=l;for(let p=0;p<W*H;p++)if(B.pa[p]===1){const x=p%W+.5-(CX+Math.round((c-CX)*clamp(((p/W|0)-CHIN)/15,0,1)));B.a[p]=x/(x<0?l:r)*ch}}}
- for(let p=0;p<W*H;p++)if(B.pa[p]===1){const y=(p/W|0)-CHIN,t=clamp((y-(tw?8:26))/16,0,1);B.b[p]=low_(B.b[p]*(1-t)+(y-3)/8.1*t)}
- return cx1}
 /* a drawn hand has a lit side (h), skin (s), shade (d) and lines (k); this rounds it off as the arms are, with a half step where skin meets the light (l) and
    the shade (m). v(i, j): the part at a place, or 0 */
 function round(v){return (i,j)=>{const q=v(i,j);if(q!=='s')return q;const N=[[1,0],[-1,0],[0,1],[0,-1]];if(N.some(([a,b])=>v(i+a,j+b)==='d'||v(i+a,j+b)==='s'&&v(i+a*2,j+b*2)==='d'&&v(i-a,j-b)==='s'))return 'm';return N.some(([a,b])=>v(i+a,j+b)==='h')?'l':q}}
-/* the hand on an arm that hangs, drawn for the right of the picture with its thumb towards the body: the back of a loose fist, about as wide as
-   half the face. A big man's is a little wider, a woman's a little smaller */
-const HANG_H=['...hhssssdd..','..hhsssssddd.','.hhssssssssdd','hhhsssssssssd','hhssssssssssd','hhskhhsssssdd','hsskhsssssssd','hsskssssssssd','hsdkhhskhhskd','hsdkhsskhsskd','ddkkhsskhsskd','.kkkhsskhsskd','...khsskhsskd','...kdsdkdsdkd','...kddkkddkd.','....dd..dd...'];
-/* on a hip: an open hand, the four fingers laid forward over the hip and pointing down a little, the thumb behind */
-const HIP_H=['........hhssss','......hhhsssss','....hhhhssssss','..hhhhsssssssd','hhhhssskssssdd','hssskkkhssssdd','dkkkhhhssksdd.','.hhhssskkssdd.','.dskkkkhhssd..','..khhhhsskd...','..hssskkkdd...','..dkkkhhsd....','....hhssd.....','....ddd.......'];
-function handOn(B,s,x,y,pose,hf){const F=/woman/.test(B.build),hip=pose==='hips'||pose==='flex1'&&!s;if(hip){y-=3;x+=s?-3.5:3.5}const M=(hip?HIP_H:HANG_H).flatMap((q,j)=>!F&&(j===3||hip&&j===12)?[q,q]:[q]).map(q=>[...q].map((c,i)=>(B.build==='big'?[1,6,10]:F?[]:[6,10]).includes(i)?c+c:c).join('')),w=M[0].length,x0=Math.round(x-(w-1)/2+(s?-.5:.5)),g=(i,j)=>{const q=(M[j]||'')[s?i:w-1-i];return q&&q!=='.'?q:0},T=round(g),cv=s?{h:5,l:4.5,s:4,m:3.5,d:3,k:1}:{h:3,l:3.5,s:4,m:4.5,d:5,k:1};
-  for(let j=0;j<=M.length;j++)for(let i=-1;i<=w;i++){const q=g(i,j),X=x0+i,Y=y+j;if(X<0||X>=W||Y>=H||!q&&!(g(i-1,j)||g(i+1,j)||g(i,j-1)))continue;const p=Y*W+X;B.pa[p]=5;B.lf[p]=s;const l=q?cv[T(i,j)]:1;B.lv[p]=l|0;hf[p]=l%1?1:0;B.ln[p]=q&&q!=='k'?0:1;B.a[p]=s?.6:-.4;B.b[p]=(j+1)/M.length}}
-/* an arm that hangs down: the maps bulge at the elbow and pinch at the wrist, so from below the shoulder it is laid out again with an even
-   taper, a little fuller at the top of the forearm, and lit as one round shape. hf: half a step lighter */
-function hang(B,hf,loose,pose,sides){const K=Object.keys(B).filter(k=>B[k]&&B[k].length===W*H),Y0=73;for(const s of sides){const m={3:[0,0,0],4:[0,0,0],5:[0,0,0]};let yh=0;
-  for(let p=0;p<W*H;p++){const t=B.pa[p];if(t>2&&B.lf[p]===s){m[t][0]+=p%W;m[t][1]+=p/W|0;m[t][2]++}}const at=(t,i)=>m[t][i]/Math.max(1,m[t][2]);
-  if(!m[4][2]||!m[5][2]||at(4,1)<at(3,1)+9||at(5,1)<at(4,1)+6||Math.abs(at(5,0)-at(3,0))>14)continue;
-  const row=y=>{let a=-1,z=-1,h=0;for(let x=s?CX+8:0;x<(s?W:CX-8);x++){const p=y*W+x;if(B.pa[p]>2&&B.lf[p]===s){if(a<0)a=x;z=x;if(B.pa[p]===5)h++}}return a<0?null:[a,z,h]},R=[];for(let y=0;y<H;y++)R.push(row(y));
-  yh=R.findIndex(r=>r&&r[2]&&r[2]>=r[1]-r[0]);if(yh<Y0+15||!R[Y0]||!R[yh])continue;const T=R[Y0],E=R[Math.min(H-1,yh+1)]||R[yh],w0=T[1]-T[0]+1,w1=loose?Math.max(E[1]-E[0]+1,(R[yh-2]||E)[1]-(R[yh-2]||E)[0]+1):E[1]-E[0]+1,c0=(T[0]+T[1])/2,c1=(E[0]+E[1])/2,src={};for(const k of K)src[k]=B[k].slice();
-  /* where the body's own edge is, from the first row the arm leaves it: what a slimmer arm uncovers is body up to there and nothing beyond */
-  let bE=-1;for(let y=Y0;y<yh&&bE<0;y++){const r=R[y];if(!r)continue;const i=s?r[0]-1:r[1]+1;if(src.pa[y*W+i]===1)continue;for(let k=0,x=i;k<30;k++,x+=s?-1:1)if(src.pa[y*W+x]===1||src.pa[y*W+x]===2){bE=x;break}}
-  /* an arm with its hand on the hip: the elbow stands out, the forearm comes back in, and there is daylight between the arm and the waist.
-     All in steps away from the body's middle: xT the waist, shoulder [So,Si], crook of the elbow Ic, elbow Eo, wrist [Wo,Wi] */
-  const hip=pose==='hips'||pose==='flex1'&&!s,F=/woman/.test(B.build),out=x=>s?x-CX:CX-1-x,back=d=>s?CX+d:CX-1-d;let H_=null;
-  if(hip){const e=[];for(let y=Y0+8;y<yh-6;y++){const r=R[y],i=r&&(s?r[0]-1:r[1]+1);if(r&&src.pa[y*W+i]===1)e.push(out(i))}e.sort((p,q)=>p-q);const xT=e.length?e[e.length>>1]:out(s?E[0]:E[1]),So=Math.max(out(T[0]),out(T[1])),Si=Math.min(out(T[0]),out(T[1])),ww=(F?10:B.build==='big'?12:11)+(loose?1:0);
-   yh-=F?4:5;bE=back(xT);H_={xT,So,Si,Ic:xT+(F?3:4)+(loose?0:1),Eo:Math.min(So+1,loose?47:46),Wi:xT-2,Wo:xT-3+ww};for(let y=yh;y<H;y++)for(let x=0;x<W;x++){const p=y*W+x;if(B.pa[p]>2&&B.lf[p]===s)B.pa[p]=5}}
-  const bent=t=>{const h=H_,te=.5,u=t<te?1-t/te:(t-te)/(1-te),o=t<te?h.Eo+(h.So-h.Eo)*u*u:h.Eo+(h.Wo-h.Eo)*u**1.5,i=t<te?h.Ic+(h.Si-h.Ic)*u**1.4:h.Ic+(h.Wi-h.Ic)*u**1.3;return [Math.round(i),Math.round(o)].map(back).sort((p,q)=>p-q)};
-  for(let y=62;y<yh;y++){const r=R[y];if(!r)continue;let [a,z]=r;if(y>=Y0){const t=(y-Y0)/(yh-Y0),w=Math.max(/woman/.test(B.build)?9.4:10,w0+(w1-w0)*(t<.45?t*.42:.189+(t-.45)/.55*.811)+(loose?.8:0)*Math.sin(t*Math.PI)),c=c0+(c1-c0)*t+(s?1:-1)*Math.sin(t*Math.PI)*.8;a=Math.round(c-w/2+.5);z=Math.round(c+w/2-.5);a=Math.max(loose?0:1,a);z=Math.min(W-(loose?1:2),z);if(hip)[a,z]=bent(t);
-     const inn=s?r[0]-1:r[1]+1,body=src.pa[y*W+inn]===1;for(let x=r[0];x<=r[1];x++){const p=y*W+x;if(src.pa[p]>2&&src.lf[p]===s&&(x<a||x>z)){if(body&&(s?x<a:x>z)){if(bE>=0&&(s?x>bE:x<bE)){B.pa[p]=0;continue}for(const k of K)B[k][p]=src[k][y*W+inn];B.ln[p]=x===bE?1:0}else B.pa[p]=0}}
-     for(let x=a;x<=z;x++){const q=y*W+Math.round(r[0]+(x-a)/Math.max(1,z-a)*(r[1]-r[0])),p=y*W+x;if(src.pa[q]<3)continue;for(const k of K)B[k][p]=src[k][q];if(B.pa[p]===5){B.pa[p]=4;B.b[p]=.99}}
-     if(hip)for(let x=Math.max(0,r[0]);x<=r[1];x++){const p=y*W+x;if((x<a||x>z)&&src.pa[p]>2&&src.lf[p]===s&&out(x)>H_.xT)B.pa[p]=0}}
-   const pit=y<Y0+2;for(let x=a;x<=z;x++){const p=y*W+x;if(B.pa[p]<3||B.pa[p]>4||B.lf[p]!==s)continue;const u=(x-a+.5)/(z-a+1),e=x===a||x===z;if(hip&&B.pa[p]===4&&y>Y0+(yh-Y0)*.55)B.b[p]=clamp(((y-Y0)/(yh-Y0)-.5)/.5-((s?u:1-u)-.5)*.3+.1,.1,.99);/* cuffs and wristbands run square across the forearm */if(pit&&(s?u<.42:u>.6))continue;if(!e||y<Y0)B.ln[p]=0;else if((s?x===z&&x<W-1:x===a&&x>0))B.ln[p]=1;
-     const f=(y-Y0)/(yh-Y0);let v=s?u<.12?3:u<.56?4:u<.68?3.5:u<.88?3:2:u<.08?3.5:u<.58?4:u<.7?3.5:u<.9?3:2;
-     if(!s&&y>66&&y<76&&u>.24&&u<.46||f>.36&&f<.6&&(s?u>.22&&u<.36:u>.2&&u<.38))v=4.5;
-     if(f>.27&&f<.33&&u>.5&&u<.84)v=Math.max(2,v-.5);if(y<Y0&&y<70&&v>3)v=Math.max(v,B.lv[p]===5?5:v);B.lv[p]=v|0;hf[p]=v%1?1:0}}
-  /* a hand on the hip uncovers the hip, as far out as the thigh under it */
-  let bH=-1,yl=0;for(let p=0;p<W*H;p++)if(B.pa[p]===5&&B.lf[p]===s)yl=Math.max(yl,p/W|0);if(pose==='hips'||pose==='flex1'){const y=Math.min(H-1,yl+3);for(let k=0,x=s?W-1:0;k<40;k++,x+=s?-1:1)if(B.pa[y*W+x]===1||B.pa[y*W+x]===2){bH=x;break}}
-  for(let p=0;p<W*H;p++)if(B.pa[p]===5&&B.lf[p]===s){B.pa[p]=0;B.ln[p]=0;const x=p%W;const y=p/W|0,bx=hip&&bH>=0?back(Math.round(H_.xT+(out(bH)-H_.xT)*clamp((y-yh+2)/9,0,1))):bH;if(bH>=0&&(s?x<=bx:x>=bx)){let k=x;while(k!==CX&&B.pa[y*W+k]!==1&&B.pa[y*W+k]!==2)k+=s?-1:1;if(k!==CX){for(const q of K)B[q][p]=B[q][y*W+k+(s?-2:2)];B.ln[p]=x===bx?1:0}}}handOn(B,s,hip?back((H_.Wi+H_.Wo)/2):c1,yh,pose,hf)}}
-/* ---- arms. Every arm, in every pose, is drawn here as one limb: a shoulder, an elbow and a wrist, with the thickness of the body it's on.
-   The torso is the one with its arms down, and what the arms hid is filled in. An arm that hangs or rests on the hip is hang() above; a bent
-   one keeps that same shoulder, which belongs to the body, and limb() grows out of it; only a raised arm and the far arm of a turned body have a shoulder of their own. ---- */
-/* what a body says about its arms, in steps from the middle for the right of the picture: J the shoulder joint, r its radius, so the outside
-   of the shoulder, rw the wrist, yw where the hand starts, edge(y) the side of the body */
-function frameArm(B,s,far){const at=(x,y)=>y*W+(s?x:W-1-x),row=y=>{let a=-1,z=-1,h=0;for(let x=CX+6;x<W;x++){const p=at(x,y);if(B.pa[p]>2&&B.lf[p]===s){if(a<0)a=x;z=x;if(B.pa[p]===5)h++}}return a<0?null:[a,z,h]};
- let yw=0;for(let y=88;y<H&&!yw;y++){const q=row(y);if(q&&q[2]&&q[2]>=q[1]-q[0])yw=y}yw=yw||110;const S=row(far?83:74),w=row(yw-3)||S,r=far?Math.max((S[1]-S[0]+1)/2,far.r*.68)*1.2:(S[1]-S[0]+1)/2-.4,x=S[1]-r+.6;let top=0;for(let y=50;y<74&&!top;y++)if([3].includes(B.pa[at(Math.round(x)-2,y)]))top=y;
- const E=[];for(let y=0;y<H;y++){let e=0;for(let i=CX;i<W;i++){const t=B.pa[at(i,y)];if(t===1||t===2)e=i;else if(t>2)break}E.push(e)}const med=E.slice(86,100).sort((a,b)=>a-b)[7];
- const nk=CX+(/woman/.test(B.build)?11:B.build==='big'?16:14);let ny=48;while(ny<CHIN+13&&!(B.pa[at(nk,ny)]&&B.pa[at(nk,ny)]<3))ny++;
- return {far:!!far,x:x-.8,y:far?far.y-far.r+r+4.5:(top||59)+r-1.2,r,so:S[1],rw:Math.max(3.6,(w[1]-w[0]+1)/2),yw,xw:(w[0]+w[1])/2,E,med,nk,ny}}
-const YS=76;
-/* the arms come off and the body is made whole under them. up: this side's arm is raised, which draws the side of the back up with it */
-function unarm(B,m,s,up,keep){const o=/woman/.test(B.build)?-.9:1.2,put=(x,y)=>{const p=y*W+(s?x:W-1-x);if(B.pa[p]===2)return;if(!B.pa[p]){B.lv[p]=4;B.ln[p]=0}else if(y<60||y>92)return;B.pa[p]=1;B.lf[p]=s;const u=(s?x+.5:W-.5-x)-CX-Math.round(((B.ctr||CX)-CX)*clamp((y-CHIN)/15,0,1));B.a[p]=u/(u>0&&B.sr||B.cx1)*B.ch;B.b[p]=Math.max(.15,(y-CHIN+o-(3+o)*clamp((y-74)/18,0,1))/8.1)};
- for(let p=0;p<W*H;p++)if(B.pa[p]>2&&B.lf[p]===s&&!(keep&&(p/W|0)<=YS))B.pa[p]=0;const dx=m.x-m.nk,dy=m.y-m.ny,D=Math.hypot(dx,dy),an=Math.atan2(dy,dx)-Math.asin(Math.min(1,m.r/D)),q=Math.sqrt(Math.max(1,D*D-m.r*m.r)),tx=m.nk+Math.cos(an)*q,ty=m.ny+Math.sin(an)*q;/* the slope of the neck runs on to where it touches the shoulder */
- const side=y=>y>92?Math.min(m.E[y]||m.med,m.med+6):y<=(m.far?m.y+1:69)?W:m.med+(up?up*clamp((92-y)/24,0,1)**1.3:Math.max(1.2,m.x-m.r+1.8-m.med)*clamp((94-y)/14,0,1));
- const fx=Math.max(1,tx-m.nk),far=m.far?8:15,top=x=>{const l=m.ny+(ty-m.ny)*clamp((x-m.nk)/fx,0,1)-(m.far?.6:1.6)*Math.sin(Math.PI*clamp((x-m.nk)/fx,0,1));if(x>m.nk&&!keep)for(let j=48;j<l-.5;j++)if(B.pa[j*W+(s?x:W-1-x)]<3)B.pa[j*W+(s?x:W-1-x)]=0;return l-.5},T=[];for(let x=CX;x<W;x++)T[x]=top(x);for(let y=50;y<H;y++)for(let x=CX;x<W;x++){const p=y*W+(s?x:W-1-x);if(x>side(y)+.01){if(B.pa[p]===1&&y>62&&y<=92)B.pa[p]=0;continue}if(y<82&&!(keep&&y<YS-2)&&B.pa[p]===1&&x>Math.min(m.nk-6,CX+far)){B.ln[p]=0;if(y<72)B.lv[p]=m.far&&x>CX+far?3:4}
-  if(x>(m.far&&y<m.y?Math.max(m.x,tx):m.x)&&y<=92||y>92&&x>(m.E[y]||0)||y<T[x]||x<CX+5||keep&&(y<=YS&&!(B.pa[p]===1)||B.pa[p]>2))continue;put(x,y)}}
-/* one arm. J, E, Z: shoulder, elbow and wrist as [x, y, how far towards us]; r the radius at each; peak: a flexed bicep. x counts for the
-   right of the picture and is turned over for the left */
-function limb(B,hf,s,J,E,Z,r,peak,up=peak,behind,own,fold){const X=x=>s?x:W-1-x,c=(a,b,rad,id)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy||1;return (x,y)=>{const t0=((x-a[0])*dx+(y-a[1])*dy)/l2,t=clamp(t0,0,1),px=x-a[0]-dx*t,py=y-a[1]-dy*t,R=rad(t),d=px*px+py*py;return d>R*R?null:[a[2]+(b[2]-a[2])*t+Math.sqrt(R*R-d),px/R,py/R,id,t0,(px*-dy+py*dx)/Math.sqrt(l2)/R]}};
- const P=[c(J,E,t=>r[0]+(r[1]-r[0])*t,3),c(E,Z,t=>r[1]+(r[2]-r[1])*t**1.1+Math.sin(Math.min(1,t*1.5)*Math.PI)*.4,4)];if(peak)P.push(c(peak,peak,()=>peak[3],6));
- const G=new Array(W*H);B.over=[];for(let y=0;y<H;y++)for(let x=0;x<W+8;x++){let b=null,nx=0,ny=0,k=0;const q=P.map(f=>f(x,y));for(const v of q)if(v&&(!b||v[0]>b[0]))b=v;if(!b)continue;for(const v of q)if(v){const w=Math.exp((v[0]-b[0])*.9);nx+=v[1]*w;ny+=v[2]*w;k+=w}const g=[b[0],nx/k,ny/k,b[3],q[0],q[1]];if(x<W)G[y*W+x]=g;else if(fold)B.over.push([x,y,g])}
- /* where the body's own shoulder is what shows */
- const body=(x,y,g)=>own&&y<=YS&&g[3]!==4&&(x<J[0]||B.pa[y*W+X(x)]>0);
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){const g=G[y*W+x];if(!g)continue;const p=y*W+X(x);let [h,nx,ny,id,u,f]=g;if(body(x,y,g))continue;/* where the arm is still part of the chest it takes the chest's light: its inner side only turns away from the armpit down */
-  if(!own&&id!==4&&u&&nx<0){const a=clamp((u[4]-.12)/.4,0,1);nx*=a*a}if(!s)nx=-nx;const nz=Math.sqrt(Math.max(0,1-nx*nx-ny*ny)),v=nx*-.5+ny*-.42+nz*.74;
-  const fore=id===4||id===3&&u[4]>.78,w=id===4?f:u||f,around=w?w[5]:0;const uv=up&&id===3?v-.3*Math.max(0,ny+.05):v;let l=uv>.675?4:uv>.51?3.5:uv>.12?3:2;
-  /* the same light as an arm that hangs (hang()): a lit band along the muscle of each half, and a soft crease under the elbow */
-  const run=id===4?f[4]:u?u[4]:0,lit=id===6?v>.84:id===4?v>.79&&run>.16&&run<.62:v>.79&&run>.12&&run<.72;if(lit)l=4.5;else if(id===4&&run>.1&&run<.2&&v<.72&&v>.3)l=Math.max(2,l-.5);
-  /* the part of the arm behind the forearm is in its shadow */
-  if(id!==4){const n=[[1,0],[-1,0],[0,-1],[0,1]].map(([i,j])=>G[(y+j)*W+x+i]);if(n.some(q=>q&&q[3]===4&&q[0]>h+4))l=2;else if([[2,0],[-2,0]].some(([i])=>{const q=G[y*W+x+i];return q&&q[3]===4&&q[0]>h+4}))l=Math.min(l,3)}
-  const over=B.pa[p]&&(B.pa[p]<3||B.lf[p]!==s),edge=over&&[[-1,0],[0,1],[0,-1]].some(([i,j])=>{const q=G[(y+j)*W+x+i];return !q});
-  /* the shoulder grows out of the chest: no edge above the joint, a crease from there to the armpit */
-  if(over&&behind&&y>J[1]+1)continue;if(over&&!own&&!up&&!behind&&id===3&&B.pa[p]<3&&x<J[0]-r[0]*.4&&y<J[1]+r[0]*.3)continue;if(over&&id!==4&&u&&u[4]<.12){if(up){if(u[4]<.02&&id===3)continue;l=Math.max(l,3.5)}else if(y<J[1]&&!own)l=4}else if(over&&id===3&&!up&&!behind&&!own&&u&&u[4]>.2&&u[4]<.5&&!G[y*W+x-Math.round(1+(u[4]-.2)*5)])l=u[4]<.3?3:2;
-  B.pa[p]=fore?4:3;B.lf[p]=s;B.b[p]=fore?clamp(id===4?.1+f[4]*.9:.05,0,.99):clamp(id===6?.3:own?.5+u[4]*.45:u[4]*1.1,-.1,1);B.a[p]=(s?.1:-.1)+around*1.35*(s?-1:1);B.lv[p]=l|0;hf[p]=l%1?1:0;B.ln[p]=0;
-  if(edge&&(id===4||u&&u[4]>.62&&!own))B.ln[p]=1}
- /* a forearm that folds back shades the upper arm at the crook of the elbow */
- if(fold)for(let y=0;y<H;y++)for(let x=CX;x<W-2;x++){const p=y*W+X(x),g=G[y*W+x],f=i=>{const q=G[y*W+x+i];return q&&q[3]===4&&q[5]&&q[5][4]>.12};if(g?g[3]===4:B.pa[p]!==1&&B.pa[p]!==3)continue;if(f(1)){B.lv[p]=2;hf[p]=0;if(B.pa[p]===1){B.pa[p]=3;B.lf[p]=s;B.b[p]=.2;B.a[p]=s?.1:-.1;B.ln[p]=0}}else if(f(2)&&B.lv[p]>3){B.lv[p]=3;hf[p]=0}}
- /* and its shadow on the other arm */
- for(let y=2;y<H;y++)for(let x=0;x<W;x++){const p=y*W+X(x);if(!G[y*W+x]&&(G[(y-1)*W+x]||G[(y-2)*W+x])&&B.pa[p]>2&&B.lf[p]!==s){B.lv[p]=2;hf[p]=0}}
- return G}
-/* the shoulder of a raised arm, over the chest it belongs to: a lit cap round (cx, cy), and the armpit's fold running up into the chest. The chest's own light is
-   laid on later, so these wait in B.dim, as [pixel, light], and torso() puts them down */
-function cap(B,m,s,cx,cy,up){const at=(x,y)=>y*W+(s?x:W-1-x),x0=Math.round(m.med)+(up?3:1),D=B.dim=B.dim||[],rx=m.r*.62,ry=m.r*.34;let y0=0;for(let y=60;y<92;y++)if(up?B.pa[at(x0+1,y)]&&!B.pa[at(x0+1,y+1)]&&!y0:B.pa[at(x0+2,y)]>2)y0=y;
- for(let y=Math.floor(cy-ry);y<=cy+ry;y++)for(let x=Math.floor(cx-rx);x<=cx+rx;x++)if(((x-cx)/rx)**2+((y-cy)/ry)**2<1)D.push([at(x,y),4.5]);
- for(let i=0;y0&&i<8;i++)for(let j=-1;j<2;j++){const x=x0-1-(i*.7|0);if(j<0&&i>4)continue;D.push([at(x+(j<0?1:0),y0-1-i+(j>0?1:0)),j===0?i>(up?3:5)?3:2:3])}}
-function hand5(B,s,x,y,bot){for(let j=2*y-bot;j<=bot;j++)for(let i=-3;i<4;i++){const p=j*W+x+i;if(x+i<0||x+i>=W||j<0||j>=H)continue;B.pa[p]=5;B.lf[p]=s;B.lv[p]=4;B.ln[p]=0;B.a[p]=s?.6:-.4;B.b[p]=1}}
-/* where the wrist joins a drawn hand, in its own columns and rows; the others narrow into it at the bottom */
-const WRIST={lean:[12,16],hip:[9,5]};
-/* the maps draw women's arms slight: n pixels more on the outside, all the way from the shoulder down, the hand moving out with them */
-function fuller(B,n){const K=Object.keys(B).filter(k=>B[k]&&B[k].length===W*H);for(const s of[0,1])for(let y=56;y<H;y++){const at=x=>y*W+(s?x:W-1-x),g=Math.round(n*clamp((y-56)/9,0,1));let z=W-1;while(z>CX&&!(B.pa[at(z)]>2&&B.lf[at(z)]===s))z--;let a=z;while(a>CX&&B.pa[at(a-1)]>2&&B.lf[at(a-1)]===s)a--;if(!g||z<=CX||z-a<2)continue;
- const o=K.map(k=>{const r=[];for(let x=a;x<=z;x++)r.push(B[k][at(x)]);return r}),h=B.pa[at(z)]===5;for(let x=z+g;x>=a;x--){const i=h?x-g-a:Math.round((x-a)*(z-a)/(z+g-a));if(x<W&&i>=0)K.forEach((k,j)=>B[k][at(x)]=o[j][i])}}}
-/* q: pose; at(s): the centre of a raised hand on the maps and its lowest row; hand(s): the drawn hand's rows, or null; head: where the hand at the head ends */
-function arms(B,hf,q){const {pose,loose}=q,F=/woman/.test(B.build);if(F){fuller(B,2);if(q.map&&['hips','flex1'].includes(pose))fuller(q.map,2)}const g=loose?.9:0,lim=(x,r)=>Math.min(x,W-1.6-r),m0=frameArm(B,0),ms=[m0,frameArm(B,1,pose==='turned'?m0:0)],up=['flex','flex1','head'];
- const kind=s=>pose==='flex1'?s?'flex':'hips':['flex','guard','claw','cross','pray','hips','strum'].includes(pose)||s||pose==='turned'?pose:'down';
- const hangs=s=>['down','hips'].includes(kind(s))||pose==='turned'&&!s,A=q.map,K=Object.keys(B).filter(k=>B[k]&&B[k].length===W*H);
- /* an arm on the hip hangs as the maps have it in that pose */
- for(const s of[0,1])if(kind(s)==='hips')for(let p=0;p<W*H;p++)if(A.pa[p]>2&&A.lf[p]===s||B.pa[p]>2&&B.lf[p]===s)for(const k of K)B[k][p]=A[k][p];
- /* every arm starts as one that hangs down, so the shoulder is always the body's own. One that's bent in front keeps it, down to the row YS, and grows out of it */
- const D=[0,1].filter(s=>!hangs(s)&&!up.includes(kind(s))&&pose!=='turned'),row={};
- hang(B,hf,loose,'down',D);hang(B,hf,loose,pose,[0,1].filter(hangs));
- for(const s of D){let a=W,z=0;for(let x=CX+8;x<W;x++){const p=YS*W+(s?x:W-1-x);if(B.pa[p]>2&&B.lf[p]===s){a=Math.min(a,x);z=x}}row[s]=[(a+z)/2,(z-a+1)/2]}
- for(const s of[0,1])if(!hangs(s))unarm(B,ms[s],s,up.includes(kind(s))&&(kind(s)==='head'?1.5:5),!!row[s]);
- for(const s of pose==='cross'?[1,0]:[0,1]){if(hangs(s))continue;const m=ms[s],k=kind(s),J=row[s]?[row[s][0],YS,0]:[m.x,m.y,0],r0=row[s]?row[s][1]:m.r,out=x=>s?x:W-1-x,own=!!row[s];
-  /* turned away: the far arm hangs behind the chest, so the chest's edge runs down in front of it and shades it */
-  if(k==='turned'){const e=[lim(m.so-m.r*.7+1.5,m.r*.7),(m.y+m.yw)/2+2,0],z=[lim(m.xw,m.rw),m.yw+1,0];limb(B,hf,s,J,e,z,[m.r,m.r*.7,m.rw],null,0,s);handOn(B,s,out(m.xw),m.yw,pose,hf);
-   const y0=Math.round(m.y+m.r*.15);for(let y=y0;y<m.yw;y++)for(let x=CX+6,d=0;x<W;x++){const p=y*W+x;if(B.pa[p]!==3&&B.pa[p]!==4)continue;if(!d&&B.pa[p-1]!==1)break;const f=(y-y0)/6,w=f<1?1:2;if(d<w)B.lv[p]=2,hf[p]=f<.4?1:0;else if(d<w+2&&f>.5)B.lv[p]=3,hf[p]=0;else break;d++}
-   /* and the armpit's fold runs up into the chest */
-   let xe=0;for(let x=CX+6;x<W&&!xe;x++)if(B.pa[y0*W+x]>2)xe=x;for(let i=0;xe&&i<5;i++)for(let j=0;j<(i<3?2:1);j++){const p=(y0-i+j)*W+xe-i;if(B.pa[p]&&B.pa[p]!==2){B.lv[p]=i<3&&!j?2:3;hf[p]=0}}continue}
-  const re=m.r*.82;
-  if(k==='flex'){const a=q.at(s),rf=m.r*.7,ex=lim(m.x+m.r*.6+8,rf),hx=Math.round(out(Math.min(ex+.5,W-9))),ey=m.y-m.r*1.05,z=q.wrist(s,hx,a[2]);
-   limb(B,hf,s,[m.x-m.r*.5,m.y-m.r*.35,0],[ex,ey,0],[out(z[0]),z[1],0],[m.r*.9,rf,z[2]+g],[Math.max(m.x-m.r*.55,ex-rf-m.r*.8),ey-m.r*.24,0,m.r*.88]);hand5(B,s,hx,a[1],a[2]);cap(B,m,s,m.x-m.r*1.15,m.y-m.r*.2,1);continue}
-  const ey=m.y+(m.yw-m.y)*.5;
-  /* a hand at the head: the upper arm goes out to the side as in a flex, and a slimmer forearm comes back to the head, clear of the shoulder */
-  if(k==='head'){const rf=m.r*(F?.7:.62),e=[Math.max(W+.4,Math.min(W+6,m.med+30))-rf,m.y+m.r*(F?-.04:.12),3],z=q.head(e).wrist;limb(B,hf,s,F?[m.x-m.r*.55,m.y,0]:[m.x-m.r*.9,m.y-m.r*.12,0],e,[z[0],z[1],9],[m.r*(F?.97:.82),rf,z[2]+g*.6],null,1,0,0,1);
-   cap(B,m,s,m.x-m.r*.55,m.y-m.r*.42);continue}
-  if(k==='cross'){const e=[lim(m.so-re+1,re),ey-2,3],rw=m.rw+.8;if(s)limb(B,hf,s,J,e,[CX-14,ey-7,6],[r0,re,rw],null,0,0,1);else{const xr=Math.round(m.x-m.r-4);limb(B,hf,s,J,e,[W-1-xr-2,ey-9,14],[r0,re,rw],null,0,0,1);fold(B,xr,Math.round(ey-9-7),hf)}continue}
-  if(k==='pray'){const yb=Math.round(ey-6);B.palms=yb-4;limb(B,hf,s,J,[lim(m.so-re+1,re),ey-1,3],[CX+5,yb-3,12],[r0,re,m.rw+g],null,0,0,1);continue}
-  /* a hand held up in front: the forearm folds back up over the upper arm */
-  const a=q.at(s),hx=Math.round(out(Math.min(s?a[0]:W-1-a[0],W-9)));const z=q.wrist(s,hx,a[2]);
-  const e=k==='strum'&&!s?[lim(m.so-re+1,re),ey-2,2]:k==='horn'?[lim(m.x+4,re),ey-1,5]:[lim(m.x+2,re),ey,5];limb(B,hf,s,J,e,[out(z[0]),z[1],15],[r0,re,z[2]+g*.6],null,0,0,1);hand5(B,s,hx,a[1],a[2])
- }
- /* no pinhole left between an arm and the body */
- const seen=new Uint8Array(W*H);for(let p=W;p<W*(H-1);p++){if(B.pa[p]||seen[p]||p%W<2||p%W>W-3)continue;const q=[p];seen[p]=1;for(let i=0;i<q.length;i++)for(const d of[1,-1,W,-W]){const z=q[i]+d;if(z>=0&&z<W*H&&!B.pa[z]&&!seen[z]){seen[z]=1;q.push(z)}}
-  if(q.length<7)for(const z of q){let c=z;while(B.pa[c]!==1&&c%W!==CX)c+=c%W<CX?1:-1;for(const k of['pa','lf','a','b'])B[k][z]=B[k][c];B.lv[z]=2;B.ln[z]=0}}
-}
-/* the hand laid on the other arm when they're crossed */
-function fold(B,xr,y0,hf){const F=/woman/.test(B.build)&&B.build!=='bigwoman',FD=F?FOLD.filter((_,j)=>j!==1&&j!==9).map(l=>l.slice(0,3)+l.slice(4)):FOLD,g=(a,b)=>{const q=(FD[b]||'')[a];return q&&q!=='.'?q:0},T=round(g);
- for(let j=-1;j<=FD.length;j++)for(let i=0;i<=FD[0].length;i++){const q=g(i,j),p=(y0+j)*W+xr+i;if(!q&&!(g(i-1,j)||g(i,j-1)||g(i,j+1))||i===0&&!q)continue;B.pa[p]=5;B.lf[p]=0;const z=T(i,j);B.lv[p]=q?{h:5,l:4,s:4,m:3,d:3,k:1}[z]:1;hf[p]='lm'.includes(z||'-')?1:0;B.ln[p]=q&&q!=='k'?0:1;B.a[p]=-.4;B.b[p]=1}}
 /* the sheet an outfit is laid out on for a 3D body (modelDraw's kit) */
 function sheetMap(F){const n=W*H,o={pa:new Uint8Array(n),lf:new Uint8Array(n),lv:new Uint8Array(n).fill(4),ln:new Uint8Array(n),a:new Float32Array(n),b:new Float32Array(n)},A=F?1.62:1.85;
  for(let j=0;j<82;j++)for(let i=7;i<89;i++){const p=j*W+i,u=(i+.5-CX)/32;o.b[p]=j/9-1;o.a[p]=u*A;o.pa[p]=o.b[p]<0&&Math.abs(u)<.5?2:1;o.lf[p]=u>0?1:0}
  for(let t=0;t<4;t++)for(let j=0;j<22;j++)for(let i=0;i<22;i++){const p=(84+j)*W+t*24+i;o.pa[p]=t<2?3:4;o.lf[p]=t&1;o.a[p]=((i+.5)/11-1)*Math.PI;o.b[p]=j/21}
  return o}
-/* the model's hands only meet in the middle when the arms are folded or the hands pressed together: carry the forearms on from there */
-const FOLD=['..hhhhhss......','.hhhhhhhhsss...','hhhsssssshhhhs.','hhssssssssssssd','hsssskkkkkkkkkk','hssssshhhhhhss.','hsssssssssssssd','sssskkkkkkkkkkk','sssssshhhhhhss.','ssssssssssssssd','dssskkkkkkkkkk.','ddsssshhhhsss..','dddssssssssdd..','.dddddddddd....'];
 /* a drawing's pixels, as numbers */
 async function raster(svg,w,h,mv){return keep(svg+(mv||''),()=>raster1(svg,w,h,mv))}
 /* the last drawings made: in the editor one thing changes at a time, so most of each picture is there already */
@@ -438,7 +311,7 @@ window.modelDraw=async function(w,look,kit){const k=L.clean(Object.assign({},loo
   A.sheet=A.sheet.map((v,p)=>{const y=p/W|0,x=p%W;return (y<82?x>=CX:(x/24|0)&1)?Z.sheet[p]:v});return A}
  const pic=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u}),[p,q]=await Promise.all([pic(A),pic(Z)]),c=document.createElement('canvas');c.width=W*U;c.height=H*U;const x=c.getContext('2d'),m=CX*U;x.drawImage(p,0,0,m,c.height,0,0,m,c.height);x.drawImage(q,m,0,c.width-m,c.height,m,0,c.width-m,c.height);URL.revokeObjectURL(A);URL.revokeObjectURL(Z);
  return new Promise((ok,no)=>c.toBlob(b=>b?ok(URL.createObjectURL(b)):no(new Error('look')),'image/png'))};
-async function drawOne(w,look,kit){const F=!L.M(w),m=await maps(),k=L.clean(Object.assign({},look),w),r=L.recipe(w,look),c=headOf(k,F),g=k.g,o=k.o==='lean'?'crossed':k.o,P=POSE[o]||['fan'],loose=LOOSE.includes(g);r.jaw=c.j.slice();
+async function drawOne(w,look,kit){const F=!L.M(w),m=await maps(),k=L.clean(Object.assign({},look),w),r=L.recipe(w,look),c=headOf(k,F),g=k.g,o=k.o==='lean'?'crossed':k.o,P=POSE[o]||['grip'],loose=LOOSE.includes(g);r.jaw=c.j.slice();
  /* small patterns and what hangs round the neck are laid on the body's own pixels (prints.js), so looks.js leaves them out of its flat drawing */
  const LP=window.LKPRINT,G0=r.gear,print=g==='net'||g==='poncho'?g:g==='furcoat'?'fur':G0.x&&G0.x!=='sequins'?null:LP.PRINT[G0.pt]?G0.pt:!G0.pt&&G0.x?G0.x:null,own_=!kit&&['ref','knit','mummy'].includes(g),pat=!!(G0.pt||print),plain=print&&!['net','poncho','fur'].includes(print);
  if(plain)r.gear=Object.assign({},r.gear,{pt:null,x:null});if(own_)r.gear=Object.assign({},r.gear,{x:null,pt:null});if(g==='net'||g==='furcoat')r.gear=Object.assign({},r.gear,{x:null});
@@ -447,7 +320,7 @@ async function drawOne(w,look,kit){const F=!L.M(w),m=await maps(),k=L.clean(Obje
  const hr=Object.assign({},r,{pose:'down',nofly:1,paint:['star','scaly','toon'].includes(k.fp)?null:r.paint}),raw=await rawHead(hr,c),hold=[];L.figure(Object.assign({},r,{hold}));
  const mk={marks:[]};let fl,ft;if(k.g==='robe'&&r.under)r.under=num2(mix(rgb(r.gear.c1),[10,4,18],.35));L.flat({marks:[]});try{fl=L.figure(Object.assign({},r,{pose:'down'}));L.flat(mk);ft=L.figure(Object.assign({},r,{pose:'down',armless:1}))}finally{L.flat(null)}
  const worn=CUT.includes(g)&&(r.gear.neck||r.gear.chain);let fn;if(worn){L.flat({marks:[]});try{fn=L.figure(Object.assign({},r,{pose:'down',armless:1,gear:Object.assign({},r.gear,{neck:null,chain:null})}))}finally{L.flat(null)}}
- const skin=L.SKINS[r.skin][0],S0=num(rgb(skin)),slv=fl.slv||r.tattoo,TA=slv?await raster(fl.body,480,720):null,T=await raster(ft.body,480,720),TW=fn?await raster(fn.body,480,720):null,B=kit?sheetMap(F):Object.assign(bodyMap(m,r.build,loose,P[0]==='turned'?'turned':'down'),{build:r.build}),n=W*H,WW=W+10,out=new Array(WW*H).fill(null),own=new Uint8Array(WW*H);/* own: 1 body, 2 raised arm, 3 on top */
+ const skin=L.SKINS[r.skin][0],S0=num(rgb(skin)),slv=fl.slv||r.tattoo,TA=slv?await raster(fl.body,480,720):null,T=await raster(ft.body,480,720),TW=fn?await raster(fn.body,480,720):null,B=kit?sheetMap(F):bodyMap(m,r.body,P[0],F,loose),n=W*H,WW=W+10,out=new Array(WW*H).fill(null),own=new Uint8Array(WW*H);/* own: 1 body, 2 raised arm, 3 on top */
  const hd=face(raw,r,k,c,F,skin,false),bk=face(raw,r,k,c,F,skin,true),oy0=CHIN-Math.round(hd.cy)+(k.o==='chin'?4:0);/* chin down: the head sinks between the shoulders, and the face looks out from under the brow (face()) */let topRow=GH;hd.o.forEach((v,p)=>{if(v)topRow=Math.min(topRow,p/GW|0)});
  /* tall hair and hats push the figure down to fit; short and tall ones stand lower and higher */
  let dy=Math.max(0,Math.min(5,topRow+oy0-6),1-(topRow+oy0));if(k.ht==='short')dy=Math.max(dy,16);if(k.ht==='tall')dy=Math.max(-6,1-(topRow+oy0));const oy=oy0+dy,key=rgb(r.key);
@@ -457,19 +330,11 @@ async function drawOne(w,look,kit){const F=!L.M(w),m=await maps(),k=L.clean(Obje
  if(raw.pack&&!kit){const o=face(Object.assign({},raw,{B:raw.pack}),r,k,c,F,skin,true).o;for(let j=0;j<GH;j++)for(let X=0;X<WW;X++){const i=Math.floor((X+.5-CX)/raw.wide+GW/2);if(i>=0&&i<GW&&o[j*GW+i])set(X,j+oy,o[j*GW+i])}}
  bk.o.forEach((v,p)=>{if(v)set(p%GW+8,(p/GW|0)+oy,v)});
  /* the head's shadow on the neck */
- /* a thin neck gets a little wider, and runs out into the shoulders */
- {const e=F?r.build==='strongwoman'?[3,4,4,3,1,1]:[4,4,4,3,3,2,1]:r.build==='lean'?[1,1,1,1,1,1]:[];e.forEach((wd,q)=>{const j=CHIN-4+q;for(const s of[-1,1]){let x=CX;while(B.pa[j*W+x+s]&&B.pa[j*W+x+s]<3)x+=s;const p0=j*W+x;if(!B.pa[p0]||B.pa[p0+s])continue;for(let d=1;d<=wd;d++){const p=p0+s*d;if(B.pa[p])break;B.pa[p]=1;B.lf[p]=B.lf[p0];B.lv[p]=s<0?4:3;B.ln[p]=0;B.a[p]=B.a[p0]+s*d*.12;B.b[p]=Math.max(0,B.b[p0])}B.ln[p0]=0}})}
  {const y1=CHIN+(k.o==='chin'?4:0);for(let j=y1-4;j<y1+4;j++)for(let i=0;i<W;i++){const p=j*W+i;if((B.pa[p]===2||B.pa[p]===1&&B.b[p]<1)&&Math.abs(i-CX+.5)<hd.cw+3-Math.max(0,j-y1)*1.2)B.lv[p]=Math.min(B.lv[p],3)}}
- /* how wide this chest is */
- let ch=1,cx1=1;for(let p=0;p<n;p++)if(B.pa[p]===1&&p%W<CX&&B.b[p]>3.4&&B.b[p]<5.6&&Math.abs(B.a[p])<4){const z=CX-p%W-.5;if(z>cx1){cx1=z;ch=Math.abs(B.a[p])}}
- if(kit)ch=F?1.62:1.85;
- if(!kit)cx1=hips(B,P[0],ch,cx1);const cxr=y=>B.ctr===undefined?CX:CX+Math.round((B.ctr-CX)*clamp(y/15,0,1));/* the middle of the chest: turned away, it runs across from under the chin */
+  const ch=F?1.62:1.85,cx1=kit?1:B.cx1,cxr=y=>B.ctr===undefined?CX:CX+Math.round((B.ctr-CX)*clamp(y/15,0,1));/* the middle of the chest: turned away, it runs across from under the chin */
  /* capes, wings and the like sit on the body, not on the head: bout.js hangs them between the shoulders */
  let hair=bk.o,pack=null;if(kit&&raw.split){const part=async s=>face(Object.assign({},raw,{B:await raw.get(s)}),r,k,c,F,skin,true).o;pack=await part(raw.split[0]);hair=await part(raw.split[1])}
- const hf=new Uint8Array(n);let HH=null;const [HK,hold_]=(h=>[P[1]||(['grip','lean'].includes(h)?h:0),h])(!P[1]&&hold.length&&P[0]!=='strum'?((L.RAISE[k.o]||[])[0]||[])[2]:P[0]==='strum'?'lean':0);
- /* a drawn hand on this body: its rows, and where it goes with its middle at x and its last row at bot */
- const handAt=(lf,x,bot)=>{const nm=P[0]==='strum'&&!lf?'hip':HK,Hn=L.HAND[nm];if(!Hn)return null;const [,dc,dr,map]=Hn,sm=F&&r.build!=='bigwoman',M0=map.filter((_,j)=>!sm||dr[1]!==j).map(q=>[...q].filter((_,i)=>!sm||dc[0]!==i).join('')),wd=Math.max(...M0.map(q=>q.length)),x0=Math.round(x-wd/2),y0=bot+2-M0.length,X=i=>lf?x0+i:x0+wd-1-i;let w=WRIST[nm];if(!w){const l=M0[M0.length-1],a=l.search(/[^.]/),z=l.length-1-[...l].reverse().join('').search(/[^.]/);w=[(a+z)/2,M0.length-1,(z-a+1)/2]}return {M0,wd,X,y0,wrist:[X(w[0]),y0+w[1],w[2]||(sm?4.4:4.8)]}};
- if(!kit){B.ch=ch;B.cx1=cx1;const A=P[0]==='down'||P[0]==='turned'?null:bodyMap(m,r.build,loose,P[0]);arms(B,hf,{pose:P[0],loose,map:A,at:s=>{let x=0,y=0,q=0,b=0;for(let p=0;p<n;p++)if(A.pa[p]===5&&A.lf[p]===s){x+=p%W;y+=p/W|0;q++;b=Math.max(b,p/W|0)}return [x/q,Math.round(y/q),b]},wrist:(s,x,b)=>handAt(s,x,b).wrist,head:e=>HH=LP.headhand(k.o,CX+Math.round(hd.wide),hd.ey+oy0-4,hd.ey+oy0+2,e)});torso()}
+  const hf=B.hf||new Uint8Array(n);if(!kit){torso();blend()}
  /* dress the body */
  const GL=GLOVE[g]?num(rgb(GLOVE[g](r))):null;const D={lean:[178,122,64,92,47],athletic:[200,138,76,98,57],big:[226,168,92,158,66],woman:[140,92,46,68,33],strongwoman:[158,102,54,76,37],bigwoman:[176,128,64,118,42]}[r.build],kx=D[1]/(F?1.62:1.85),stiff=STIFF.includes(g),full=FULL.includes(g),trs=TROUSERS.includes(g),cut=SUIT.includes(g)||g==='burlap',crisp=!pat&&(SUIT.includes(g)||['jacket','robe','biker','studs','vest','toga','waist'].includes(g)),low=trs?num(rgb(r.gear.c2)):num(rgb(r.gear.c1)),tc=trs?(num(rgb(L.COL.black))===low||r.gear.c1===r.gear.c2||['white','gold','lime','pink','orange','red'].includes(k.c2)?num(rgb('#2c2c3a')):low):low,sy=d=>d<2.1?300+(d-.3)*86:455+(d-2.1)*37.3,wear=new Uint8Array(n),trim=new Uint8Array(n),co=new Int32Array(n).fill(-1),ln=new Uint8Array(n),lum=v=>{const q=un(v);return (q[0]+q[1]+q[2])/3},dkt=lum(num(rgb(r.gear.c1)))<62?num(mix(rgb(r.gear.c1),[14,10,24],.55)):num(rgb('#2c2c3a'));
  for(let p=0;p<n;p++){const t=B.pa[p];if(!t)continue;const a=B.a[p],b=B.b[p];let q;if(g==='space'&&(t===3&&b>.5&&b<.62||t===4&&b>.86&&b<.97)){co[p]=num(rgb(t===3?r.gear.c2:'#9aa0b6'));continue}if(g==='toon'){const m=Math.abs(a)/(F?1.62:1.85);if(kit&&t<3&&b>5.2&&b<5.95&&m>.2&&m<.42){co[p]=0xfaf8f4;trim[p]=1;continue}co[p]=t===5?GL:t<3&&b>4.5?num(rgb(r.gear.c1)):num(rgb(r.gear.c2));continue}
@@ -508,7 +373,7 @@ async function drawOne(w,look,kit){const F=!L.M(w),m=await maps(),k=L.clean(Obje
  function kitOf(){const C2=num(rgb(r.gear.c2)),src=co.slice();if(CUT.includes(g)&&g!=='overalls')for(let p=W;p<82*W;p++)if(B.pa[p]&&src[p]!==S0&&!wear[p]&&B.b[p]<4&&N4.some(([a,b])=>{const q=p+b*W+a;return B.pa[q]>0&&B.pa[q]<3&&!wear[q]&&src[q]===S0}))co[p]=C2;
   for(const [e,x,d,sm,cc] of emblems(mk.marks,g,F,r.gear.c2)){const q=(sm?L.PXS:L.PXM)[e]||L.PXM[e]||PLUS[e];if(!q)continue;const X=CX+(x-240)/D[1]*32-q[0].length*1.05,Y=(1+d)*9-q.length*.55;for(let j=0;j<q.length*1.1;j++)for(let i=0;i<q[0].length*2.1;i++){const p=Math.round(Y+j)*W+Math.round(X+i);if((q[j/1.1|0]||'')[i/2.1|0]==='#'&&B.pa[p]===1&&cl(p))co[p]=num(rgb(cc))}}
   const mood=(x,es)=>{const z=Object.assign({},k,{x},es?{es}:{}),h=headOf(z,F);return face(raw,Object.assign({},r,{jaw:h.j.slice()}),z,h,F,skin,false).o},own=num(rgb(r.gear.c1)),bootC=lum(C2)<150&&C2!==S0?C2:num(rgb('#2c2c3a')),leg=g==='burlap'?own:trs||cut?(cut?dkt:tc):full?own:-1;
-  return {F,build:Math.max(0,BUILDS.indexOf(r.build)),sheet:co,skin:S0,glove:GL??S0,cy:hd.cy,cx:GW/2,w:GW,h:GH,head:{own:hd.o,shout:mood('shout'),hurt:mood('shock','squint')},back:hair,worn:pack,behind:behind(),leg,boot:bootC,trim:C2,c1:own,skirt:LONG.includes(g)&&g!=='furcoat'||g==='waist'&&0?own:-1,open:cut||HANG.includes(g),key}}
+  return {F,build:Math.max(0,BUILDS.indexOf(r.body)),sheet:co,skin:S0,glove:GL??S0,cy:hd.cy,cx:GW/2,w:GW,h:GH,head:{own:hd.o,shout:mood('shout'),hurt:mood('shock','squint')},back:hair,worn:pack,behind:behind(),leg,boot:bootC,trim:C2,c1:own,skirt:LONG.includes(g)&&g!=='furcoat'||g==='waist'&&0?own:-1,open:cut||HANG.includes(g),key}}
  /* the back of the head: the same outline, all hair (or all skin) where the face would be */
  function behind(){const q=k.h==='bald'?ramp(S0):null,hc=q||ramp(num(rgb((L.HAIR[k.hc]||L.HAIR.black)[0]))),o=hd.o.slice(),sk=ramp(S0),bare=j=>{let n=0;for(let i=GW/2-9;i<GW/2+9;i++){const v=o[j*GW+i];if(v&&sk.some(s=>Math.abs(s[0]-v[0])+Math.abs(s[1]-v[1])+Math.abs(s[2]-v[2])<20))n++}return n>7};
   /* under a hat, the back of the head starts where the face does */
@@ -550,7 +415,7 @@ async function drawOne(w,look,kit){const F=!L.M(w),m=await maps(),k=L.clean(Obje
    if(F&&t===1&&ln[p]&&HANG.includes(g)&&B.b[p]>2&&B.b[p]<4.3&&Math.abs(x)>3)ln[p]=0}}
  /* the chest and stomach, drawn to suit the build: rounded muscles in one soft step of shade, with one thin darker line under the chest.
     m: how far out (1: the side), b: how far down (about 8 rows to one) */
- function torso(){const tw=P[0]==='turned',bd=r.build,big=bd==='big'||bd==='bigwoman',fit=bd==='athletic'||bd==='strongwoman',pb=F?big?3.05:2.75:{lean:2.55,athletic:2.8,big:3}[bd],arm=q=>B.pa[q]>2;
+ function torso(){const tw=P[0]==='turned',bd=TYPES[r.body][1]||r.body,big=bd==='big'||bd==='bigwoman',fit=bd==='athletic'||bd==='strongwoman',pb=F?big?3.05:2.75:{lean:2.55,athletic:2.8,big:3}[bd],arm=q=>B.pa[q]>2;
   for(let p=W;p<n-W;p++){if(B.pa[p]!==1)continue;const y=(p/W|0)-CHIN,x=p%W-cxr(y),m=tw?B.a[p]/ch:(x+.5)/cx1,b=low_((y-3)/8.1),u=Math.abs(m);if(b<0)continue;if(b>6.35){pelvis(p,x,y,m,b,u);continue}
    const edge=N8.some(([i,j])=>{const q=B.pa[p+j*W+i];return !q||q>2});if(B.ln[p]&&edge)continue;B.ln[p]=0;
    const mid=x===0,near=(v,w)=>Math.abs(b-v)<w/2;
@@ -575,8 +440,9 @@ async function drawOne(w,look,kit){const F=!L.M(w),m=await maps(),k=L.clean(Obje
     if(fit&&u>.68&&u<.92)for(const h of[3.2,3.75,4.3])if(near(h-(u-.68)*1.2,.14))soft();
     if(!F&&b>5.1&&b<6.2){const z=u-(.76-(b-5.1)*.4);if(Math.abs(z)<.035)dn(m>0?.5:.5)}
     if(x===0&&near(5.45,.25))v=2}
-   B.lv[p]=v|0;hf[p]=v%1?1:0}
-  if(B.dim)for(const [p,v] of B.dim)if(B.pa[p]>0&&B.pa[p]<5&&!B.ln[p]){if(v>4){if(B.lv[p]===4)hf[p]=1}else if(v<=B.lv[p]){B.lv[p]=v;hf[p]=0}}}
+   B.lv[p]=v|0;hf[p]=v%1?1:0}}
+  /* the drawn chest gives way to the model's own light towards the shoulders */
+  function blend(){for(let p=0;p<n;p++){if(B.pa[p]!==1)continue;const u=Math.abs(B.a[p])/ch,b=((p/W|0)-CHIN-3)/8.1,w=clamp((u-.62)/.2,0,1)*clamp((3-b)/.8,0,1);if(w<.05)continue;const v=B.lv[p]+hf[p]*.5,o=Math.round((v+(B.l3[p]-v)*w)*2)/2;B.lv[p]=o|0;hf[p]=o%1?1:0}}
  /* the pattern, on the plain cloth of the outfit's main colour */
  /* rows of studs on a studded jacket's shoulders, sleeves and front; a biker jacket's slanted zips, zipped cuffs and snaps */
  function metal(){if(kit)return;const sk=p=>co[p]===S0||co[p]<0,cl=(x,y)=>{const p=y*W+x;return x>=0&&x<W&&y>=0&&y<n/W&&(B.pa[p]===1||B.pa[p]===3||B.pa[p]===4)&&!sk(p)},put=(x,y,c)=>{const p=y*W+x;co[p]=num(c);ln[p]=0},I=[244,246,252],D=[92,98,116],K=[14,12,20];
@@ -599,7 +465,7 @@ async function drawOne(w,look,kit){const F=!L.M(w),m=await maps(),k=L.clean(Obje
    if(B.ln[p])q=B.pa[p]===1&&co[p]===S0&&B.b[p]<3?R[2]:mix(R[0],R[1],.35);else if(ln[p]&&!crisp)q=R[1];else{q=v===5&&co[p]===S0&&shiny?mix(R[4],R[5],B.pa[p]<3?.38:.6):hf[p]&&v<5?mix(R[v],R[v+1],v===4?.3:.5):R[v];if(crisp&&B.pa[p]===1&&co[p]===C1&&N4.some(([a,b])=>{const z=p+b*W+a;return B.pa[z]===1&&co[z]!==C1}))q=R[1];else if(cl(p)&&!trim[p]&&N4.some(([a,b])=>{const x=i+a,y=j+b,z=y*W+x;return x>=0&&y>=0&&x<W&&y<H&&B.pa[z]&&(B.pa[z]<3)===(B.pa[p]<3)&&!cl(z)&&B.pa[z]!==5}))q=R[Math.max(1,v-2)]}
    if(!on(-1,0)||!on(1,0)||!on(0,-1)||!on(0,1))q=mix(R[0],[10,4,18],.4);else if(i>CX&&!on(2,0))q=mix(q.map(z=>Math.min(255,z*1.2)),key,.6);
    set(i,j+dy,q,B.pa[p]>2?2:1)}};
- const lifted=p=>B.pa[p]>3&&(P[0]!=='down'&&P[0]!=='turned')&&(B.lf[p]||['cross','hips','guard','flex','pray','claw','strum'].includes(P[0]));
+ const lifted=p=>B.pa[p]>3&&(P[0]!=='down'&&P[0]!=='turned')&&(B.lf[p]||['cross','hips','guard','flex','pray','claw','guitar'].includes(P[0]));
  paintBody(()=>true);
  /* the emblem, straight on the chest */
  for(const [e,x,d,sm,cc] of emblems(mk.marks,g,F,r.gear.c2)){const q=(sm?L.PXS:L.PXM)[e]||L.PXM[e]||PLUS[e];if(!q)continue;const X=Math.round(cxr(20)+(x-240)/kx*8.2-q[0].length/2),yy=Math.round(CHIN+3+d*8.1-q.length/2),R=ramp(num(rgb(cc)));if(pat||g==='armor'){const E=ramp(num(rgb(r.gear.c1)))[inky(cc)?5:0]/* a dark emblem gets a light edge */,h=(i,j)=>(q[j]||'')[i]==='#';for(let j=-1;j<=q.length;j++)for(let i=-1;i<=q[0].length;i++){const p=(yy+j)*W+X+i;if(B.pa[p]===1&&cl(p)&&(N8.some(([a,b])=>h(i+a,j+b))))set(X+i,yy+j+dy,E)}}q.forEach((l,j)=>[...l].forEach((h,i)=>{if(h!=='#')return;const p=(yy+j)*W+X+i;if(B.pa[p]===1&&cl(p))set(X+i,yy+j+dy,R[clamp(B.lv[p],2,5)])}))}
@@ -621,18 +487,15 @@ async function drawOne(w,look,kit){const F=!L.M(w),m=await maps(),k=L.clean(Obje
   if(z>a)['###.###.###.###','#....#..#.#.#.#','###..#..#.#.###','..#..#..#.#.#..','..#..#..#.#.#..','###..#..###.#..'].forEach((l,j)=>[...l].forEach((h,i)=>{if(h==='#')set(x0+i,y0+j,[255,255,255],3)}))}
  const bare=out.slice(),uo=own.slice();/* the prop, as it is without the hand */
  if(P[0]!=='down'&&P[0]!=='turned')paintBody(lifted);
- /* round a prop: the drawn grip */
- const held=hold_,Hk=HK,half=c=>{c.l=mix(c.s,c.h,.45);c.m=mix(c.s,c.d,.5)};
- if(Hk){for(const lf of BOTH.includes(P[0])||P[0]==='strum'?[1,0]:[1]){const at=cen(lf);if(!at)continue;const bot=(()=>{let y=0;for(let p=0;p<n;p++)if(B.pa[p]===5&&B.lf[p]===lf)y=Math.max(y,p/W|0);return y})(),hn=handAt(lf,at[0],bot);if(!hn)continue;const {M0,wd,X,y0}=hn;
-   for(let p=0;p<n;p++)if(B.pa[p]===5&&B.lf[p]===lf&&own[((p/W|0)+dy)*WW+p%W]===2){const q=((p/W|0)+dy)*WW+p%W;if(held&&((p/W|0)>bot-4||P[0]==='strum'&&!lf))continue;if(uo[q]===3){out[q]=bare[q];own[q]=3;continue}out[q]=null;own[q]=0;const j=(q/WW|0)-oy,i=q%WW-8;if(j>=0&&j<GH&&i>=0&&i<GW){const v=hd.o[j*GW+i]||bk.o[j*GW+i];if(v)out[q]=v}}
-   const R=ramp(GL!==null?GL:['fursuit','mummy'].includes(g)?num(rgb(r.gear.c1)):S0),cv=lf?{h:R[5],s:R[4],d:R[2],k:R[0]}:{h:R[3],s:R[4],d:R[5],k:R[0]},v=(i,j)=>{const q=(M0[j]||'')[i];return q&&q!=='.'?q:0},T=round(v);half(cv);
-   for(let j=-1;j<M0.length;j++)for(let i=-1;i<=wd;i++){const q=v(i,j),x=X(i);if(q)set(x,y0+j+dy,cv[T(i,j)]||cv.s,3);else if(v(i-1,j)||v(i+1,j)||v(i,j+1)||v(i,j-1))set(x,y0+j+dy,mix(R[0],[10,4,18],.4),3)}}}
- if(HH){const R=ramp(GL!==null?GL:['fursuit','mummy'].includes(g)?num(rgb(r.gear.c1)):S0),cv={h:R[5],s:R[4],d:R[3],k:mix(R[0],[10,4,18],.3)};const M=new Map(HH.map(([i,j,v])=>[j*999+i,v])),T=round((i,j)=>M.get(j*999+i)||0);half(cv);HH.forEach(([i,j])=>set(i,j+dy,cv[T(i,j)],3))}
- if(B.palms){const M0=L.HAND.pray[3].filter((_,j)=>!L.HAND.pray[2].includes(j)),R=ramp(S0);for(const s of[1,-1]){const cv=s>0?{h:R[4],s:R[3],d:R[2],k:R[0]}:{h:R[5],s:R[4],d:R[3],k:R[0]},v=(i,j)=>{const q=(M0[j]||'')[i];return q&&q!=='.'?q:0},T=round(v);half(cv);for(let j=-1;j<=M0.length;j++)for(let i=0;i<=M0[0].length;i++){const q=v(i,j),x=s>0?CX+i:CX-1-i,y=B.palms+4-M0.length+j+dy;if(q)set(x,y,s>0&&i===0?R[1]:cv[T(i,j)],3);else if(v(i-1,j)||v(i,j+1)||v(i,j-1))set(x,y,mix(R[0],[10,4,18],.4),3)}}}
+  /* a claw, drawn over the model's hand */
+  if(P[1])for(const lf of[1,0]){const at=cen(lf),Hn=L.HAND[P[1]];if(!at||!Hn)continue;let bot=0;for(let p=0;p<n;p++)if(B.pa[p]===5&&B.lf[p]===lf)bot=Math.max(bot,p/W|0);const [,dc,dr,map]=Hn,sm=F&&r.build!=='bigwoman',M0=map.filter((_,j)=>!sm||dr[1]!==j).map(q=>[...q].filter((_,i)=>!sm||dc[0]!==i).join('')),wd=Math.max(...M0.map(q=>q.length)),x0=Math.round(at[0]-wd/2),y0=bot+2-M0.length,X=i=>lf?x0+i:x0+wd-1-i;
+   for(let p=0;p<n;p++)if(B.pa[p]===5&&B.lf[p]===lf&&own[((p/W|0)+dy)*WW+p%W]===2){const q=((p/W|0)+dy)*WW+p%W;out[q]=null;own[q]=0;const j=(q/WW|0)-oy,i=q%WW-8;if(j>=0&&j<GH&&i>=0&&i<GW){const v=hd.o[j*GW+i]||bk.o[j*GW+i];if(v)out[q]=v}}
+   const R=ramp(GL!==null?GL:['fursuit','mummy'].includes(g)?num(rgb(r.gear.c1)):S0),cv=lf?{h:R[5],s:R[4],d:R[2],k:R[0]}:{h:R[3],s:R[4],d:R[5],k:R[0]},v=(i,j)=>{const q=(M0[j]||'')[i];return q&&q!=='.'?q:0},T=round(v);cv.l=mix(cv.s,cv.h,.45);cv.m=mix(cv.s,cv.d,.5);
+   for(let j=-1;j<M0.length;j++)for(let i=-1;i<=wd;i++){const q=v(i,j),x=X(i);if(q)set(x,y0+j+dy,cv[T(i,j)]||cv.s,3);else if(v(i-1,j)||v(i+1,j)||v(i,j+1)||v(i,j-1))set(x,y0+j+dy,mix(R[0],[10,4,18],.4),3)}}
  /* an elbow past the edge of the maps: the same light, in the cloth or skin just inside the edge, and everyone steps aside for it */
- if(B.over&&B.over.length){const O=new Set(B.over.map(([x,y])=>y*WW+x)),on=(x,y)=>x<W?B.pa[y*W+x]>0:O.has(y*WW+x);
-  for(const [x,y,[,nx,ny]] of B.over){const q=y*W+2*W-1-x,R=ramp(B.pa[q]>2?co[q]:S0),v=nx*-.5+ny*-.42+Math.sqrt(Math.max(0,1-nx*nx-ny*ny))*.74;let c=v>.55?R[4]:v>.4?mix(R[3],R[4],.5):v>.1?R[3]:R[2];
-   if(!on(x+1,y)||!on(x-1,y)||!on(x,y-1)||!on(x,y+1))c=mix(R[0],[10,4,18],.4);else if(!on(x+2,y))c=mix(c.map(z=>Math.min(255,z*1.2)),key,.6);side=Math.max(side,x-W+1);set(x,y+dy,c,2)}}
+  if(!kit&&B.over.length){const O=new Set(B.over.map(([x,y])=>y*WW+x)),on=(x,y)=>x<W?B.pa[y*W+x]>0:O.has(y*WW+x);
+   for(const [x,y,l,t] of B.over){const q=y*W+2*W-1-x,R=ramp(t<5&&B.pa[q]>2&&B.pa[q]<5?co[q]:t===5&&GL!==null?GL:S0);let c=l%1?mix(R[l|0],R[(l|0)+1],.5):R[l];
+    if(!on(x+1,y)||!on(x-1,y)||!on(x,y-1)||!on(x,y+1))c=mix(R[0],[10,4,18],.4);else if(!on(x+2,y))c=mix(c.map(z=>Math.min(255,z*1.2)),key,.6);side=Math.max(side,x-W+1);set(x,y+dy,c,2)}}
  stamps();
  function stamps(){const at0=(rows,x,y,pal)=>rows.forEach((l,j)=>[...l].forEach((h,i)=>{if(pal[h])set(x+i,y+j+dy,pal[h],3)}));
   if(g==='minis'){/* somebody is looking out from between the buttons, twice */const R=ramp(S0),K=[10,4,18],f=['...kkkkkkkkkkk...','..khhhhhhhhhhhk..','.kkhhhhhhhhhhhkk.','.kkhssssssssdhkk.','.kksskksssskkdkk.','.kkswkwssswkwdkk.','.kkswkwssswkwdkk.','.kksssssdssssdkk.','.kksssssssssddkk.','kffkffksssdkffkff','kffkffkdssdkffkff','kffkffkddddkffkff','.kk.kk.kkkk.kk.kk'];

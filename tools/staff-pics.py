@@ -14,7 +14,7 @@ XR = ME+'b:lean h:curly hc:brown n:silver l:purple '; TEE = XR+'g:tee c1:black c
 LOOKS = {
  'x-redditino': XR+'g:hoodie c1:purple c2:black q:bucket qc:purple x:smirk o:phone m:crown', 'xr-hype': TEE+'x:laugh es:big o:point m:crown', 'xr-win': TEE+'x:grin o:phone m:crown',
  'xr-meh': TEE+'x:pout es:sleepy o:cup m:crown', 'xr-mad': TEE+'x:snarl eb:slant o:phone m:flame', 'xr-panic': TEE+'x:shock eb:worry es:wide o:flex m:flame',
- 'coach': ME+'b:athletic h:short hc:brown g:tank c1:black c2:red x:stern eb:thick o:hips l:red', 'corduroy': ME+'b:lean h:wild hc:brown g:shirt c1:blue c2:black n:tie x:shock eb:worry es:wide o:crossed l:blue'}
+ 'coach': ME+'b:athletic h:short hc:brown g:tank c1:black c2:red x:stern eb:thick o:hips l:red', 'corduroy': ME+'b:lean h:wild hc:brown g:shirt c1:blue c2:black n:tie x:shock eb:worry es:wide o:pray l:blue', '_chest': ME+'b:lean h:wild hc:brown g:shirt c1:blue c2:black n:tie x:shock eb:worry es:wide o:down l:blue'}
 HAIR = ['shag', 'slick', 'bald', 'buzz', 'curly', 'part', 'topknot', 'short']  # left to right in the boardroom, as in the photo
 MOOD = {'': 'x:stern', '-happy': 'x:grin', '-party': 'x:laugh es:big', '-down': 'x:frown eb:worry es:sleepy'}
 for i, h in enumerate(HAIR):
@@ -85,6 +85,7 @@ def main():
     # what they carry: a whistle and a name on the shirt, a clipboard held in both hands
     d = ImageDraw.Draw(p['coach']); d.line((40, 58, 47, 76), fill='#c8ccd8'); d.line((56, 58, 49, 76), fill='#8a90a0'); d.rectangle((45, 76, 52, 82), fill=INK); d.rectangle((46, 77, 51, 81), fill='#d8dce8'); d.point((48, 79), INK)
     d.rectangle((37, 85, 59, 93), fill='#c8323c'); tiny(d, 39, 87, 'COACH', '#fff4e0')
+    p['corduroy'].paste(p['_chest'].crop((42, 62, 54, 76)), (42, 62))  # his hands meet behind the clipboard, out of sight
     d = ImageDraw.Draw(p['corduroy']); d.rectangle((31, 74, 65, 114), fill=INK); d.rectangle((32, 75, 64, 113), fill='#b07a44'); d.rectangle((35, 80, 61, 110), fill='#f4ecd8'); d.rectangle((42, 72, 54, 78), fill=INK); d.rectangle((43, 73, 53, 77), fill='#a8b0c0')
     for j in range(5): d.rectangle((38, 85+j*5, 57-(j % 2)*6, 86+j*5), fill='#a89c88')
     for x, s in ((28, 1), (61, -1)):

@@ -174,23 +174,10 @@ const COLLAR={
   const y=c.y+31,w=c.F?9:12;for(let j=0;j<11;j++)for(const s of[-1,1]){const x=w-(j<5?4-j:0)+(j>=5?1:0)-1;c.set(c.cx+(s<0?-1-x:x),y+j,K)}for(let i=-w+4;i<w-4;i++)c.set(c.cx+i,y,K)},
  shirt(c){points(c,mix(c.main,WH,.28))},ref(c){points(c,mix(c.main,INK,.3))},waist(c){points(c,WH)},
  track(c){const f=c.main,n=c.n+2,K=mix(f,INK,.75);for(let j=-5;j<5;j++)for(let i=-n-1;i<=n;i++){const b=Math.round(Math.sqrt(Math.max(0,1-((i+.5)/(n+1.5))**2))*3),q=j-b;if(q>2)continue;if(Math.abs(i+.5)<2.6-(5-j)*.0&&j>1)continue;c.any(c.cx+i,c.y+j,i===-n-1||i===n||q===2?K:q===0?c.col:f)}}};
-/* ---------- the hand that comes to the head ---------- from the wrist W up to the head: a salute's fingertips stop at the brow, a cupped
-   hand stands at the ear. put(i, j, part): h lit, s skin, d shade, k line, and a (lit), b, c (shade) for the last of the forearm, which may be in a sleeve */
-const CUP=['....kkkkkk....','..kkhhkhskkk..','.khskhskhskhk.','.khskhskhskhsk','khhskhskhskhsk','khsskhskhskhsk','khsskssksskssk','khhsssssssssdk','khhkhsssssssdk','khsskkhssssddk','.khhsskssssddk','..kkkhssssdddk','....khsssssddk','....kssssssddk'];
-/* the hand alone, as [x, y, part], for an arm whose elbow is at e; .wrist is where the forearm meets it */
-function headhand(k,edge,brow,ear,e){const o=[],put=(i,j,v)=>o.push([i,j,v]);
- if(k==='salute'){/* the back of a flat hand: t runs from the fingertips to the wrist, n across it with the light on the plus side; the thumb lies along the underside */
-  const ax=edge-2,ay=brow,l=Math.hypot(e[0]-ax,e[1]-ay)||1,ux=(e[0]-ax)/l,uy=(e[1]-ay)/l,LN=18,at=(i,j)=>{const x=i-ax,y=j-ay;return [x*ux+y*uy,x*uy-y*ux]},hi=t=>t<3?2.2+t*.75:t<13?4.5:4.5-(t-13)*.12,lo=t=>t<4?-1.6-t*.7:t<13?-4.4:-4.4+(t-13)*.12,
-   th=(t,n)=>t>6.2&&t<14.5&&n<=lo(t)+.6&&n>=-6.6+Math.max(0,8.4-t)*.9+Math.max(0,t-11.5)*.75,on=(i,j)=>{const [t,n]=at(i,j);return t>=0&&t<=LN&&(n<=hi(t)&&n>=lo(t)||th(t,n))};
-  for(let j=Math.floor(ay)-10;j<ay+30;j++)for(let i=Math.floor(ax)-10;i<ax+30;i++){const [t,n]=at(i,j);
-   if(on(i,j))put(i,j,t<8.5&&t>.8&&(Math.abs(n-1.6)<.5||Math.abs(n+1.4)<.5)||t>5.6&&t<11.5&&Math.abs(n+4.1)<.5?'k':n>hi(t)-1.3&&t<12?'h':t>8.5&&t<10.6&&(Math.abs(n-3)<.8||Math.abs(n)<.8)?'h':th(t,n)&&n<-5.4||n<lo(t)+1.2&&t>10?'d':'s');
-   else if(t<LN&&(on(i-1,j)||on(i+1,j)||on(i,j-1)||on(i,j+1)))put(i,j,'k')}
-  o.wrist=[ax+ux*(LN-1),ay+uy*(LN-1),4.6];return o}
- const x0=edge-3,y0=ear-8;CUP.forEach((l,j)=>[...l].forEach((v,i)=>{if(v!=='.')put(x0+i,y0+j,v)}));o.wrist=[x0+8.5,y0+12,4.4];return o}
 /* flies, wings up, round someone who smells. put(i, j, colour) */
 const FLY=['ww....ww','wvw..wvw','.wvkkvw.','..rkkr..','..kggk..','..kggk..','...kk...'];
 function flies(put){[[8,10],[2,31],[17,24],[5,52],[78,8],[87,26],[74,27],[84,49]].forEach(([x,y],n)=>FLY.forEach((l,j)=>[...l].forEach((v,i)=>{const c={w:[214,226,240],v:[150,168,196],k:[24,20,32],g:[74,98,60],r:[226,52,44]}[v];if(c)put(x+i,y+j+(n%2&&j<2?1:0),c)})))}
 /* a star round one eye, and a skin of scales */
 const STAR=['.......#.......','......###......','......###......','.....#####.....','###############','.#############.','...#########...','....#######....','...#########...','...####.####...','..###.....###..','.##.........##.'];
-window.LKPRINT={OUT,flies,STAR,PRINT,TRIBAL,neck,NECKS:['gold','silver','crucifix','nuts','pretzel','tie','bow','clergy','scarf','boa','lei'],COLLAR,headhand};
+window.LKPRINT={OUT,flies,STAR,PRINT,TRIBAL,neck,NECKS:['gold','silver','crucifix','nuts','pretzel','tie','bow','clergy','scarf','boa','lei'],COLLAR};
 })();

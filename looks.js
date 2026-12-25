@@ -75,8 +75,10 @@ const flat=G=>Object.assign({},...G.map(g=>g[1]));
 const outs=(first,no)=>{const all=flat(GEAR);return Object.fromEntries([first,...Object.keys(all).filter(k=>k!==first&&!no.includes(k))].map(k=>[k,k==='singlet'&&first==='top'?'Leotard':all[k]]))},OUTM=outs('singlet',['top','halter','corset']),OUTF=outs('top',['bare']);/* the first is what a look with nothing chosen gets */
 /* [key, tab, label, choices (or a function of the wrestler and look), swatch colour of a choice, shown when] */
 Object.defineProperty(COL,'maroon',{value:'#7d1a2e'});const COLX=Object.assign(names(COL),{maroon:'Maroon'});/* clothes only, and off COL's own list: the dice roll on that, and a longer one would reshuffle every prospect */
+/* a build's body (models.js, TYPES), and the nearest of the six the older drawing knows (BUILD) */
+const BODYT={M:{athletic:['athletic','athletic'],lean:['lean','lean'],skinny:['skinny','lean'],stocky:['stocky','big'],big:['big','big'],round:['round','big'],giant:['giant','big']},F:{fit:['woman','woman'],slim:['slimwoman','woman'],strong:['strongwoman','strongwoman'],amazon:['amazon','strongwoman'],big:['bigwoman','bigwoman'],round:['roundwoman','bigwoman']}};
 const OPTS=[
-['b','body','Build',w=>M(w)?{athletic:'Athletic',lean:'Lean',big:'Big'}:{fit:'Fit',strong:'Strong',big:'Big'}],
+['b','body','Build',w=>M(w)?{athletic:'Athletic',lean:'Lean',skinny:'Skinny',stocky:'Stocky',big:'Big',round:'Round',giant:'Giant'}:{fit:'Fit',slim:'Slim',strong:'Strong',amazon:'Powerhouse',big:'Big',round:'Round'}],
 ['ht','body','Height',{normal:'Regular',short:'Short',tall:'Tall'}],
 ['s','body','Skin',names(SKINS),k=>SKINS[k][0]],
 ['o','pose','Pose',flat(POSES)],
@@ -128,7 +130,7 @@ const choices=(o,w)=>typeof o[3]==='function'?o[3](w):o[3];
 function clean(k,w){const out={};k=k&&typeof k==='object'?k:{};OPTS.forEach(o=>{const c=choices(o,w),v=k[o[0]];out[o[0]]=typeof v==='string'&&has(c,v)?v:Object.keys(c)[0]});if(!k.sk&&out.h==='wave')out.sk=out.hs;if(out.k!=='lucha')delete out.k;return out}
 /* the choices as the drawing reads them */
 function recipe(w,look){const k=clean(look,w),F=!M(w),h=HAIR[k.hc],hd=k.h==='bald'&&k.hc==='black'?HAIR.brown:h,c1=k.g==='burlap'?mix2(COL[k.c1],'#cfa868',.7):COL[k.c1],c2=COL[k.c2];
- const r={skin:k.s,build:F?{fit:'woman',strong:'strongwoman',big:'bigwoman'}[k.b]:k.b,face:k.x,jaw:(F?JAWSF:JAWS)[k.k?'normal':k.j],es:k.es,eb:k.eb,ns:k.ns,dt:k.dt,mk:k.k||k.mk==='none'?null:{k:k.mk,c:rgb(COL[k.mc])},pose:k.o==='lean'?'crossed':k.o,key:k.l==='black'?'#5a5a68':COL[k.l],eye:EYES[k.e],lip:LIPS[k.lc]||(F?(k.s==='deep'?'#a8324a':'#b8433f'):null),brow:k.h==='bald'||['black','brown','blond','ginger','silver','white'].includes(k.hc)?(k.hc==='white'||k.hc==='silver'?hd[2]:dark(hd[0],.3)):INK};
+ const r={skin:k.s,build:BODYT[F?'F':'M'][k.b][1],body:BODYT[F?'F':'M'][k.b][0],face:k.x,jaw:(F?JAWSF:JAWS)[k.k?'normal':k.j],es:k.es,eb:k.eb,ns:k.ns,dt:k.dt,mk:k.k||k.mk==='none'?null:{k:k.mk,c:rgb(COL[k.mc])},pose:k.o==='lean'?'crossed':k.o,key:k.l==='black'?'#5a5a68':COL[k.l],eye:EYES[k.e],lip:LIPS[k.lc]||(F?(k.s==='deep'?'#a8324a':'#b8433f'):null),brow:k.h==='bald'||['black','brown','blond','ginger','silver','white'].includes(k.hc)?(k.hc==='white'||k.hc==='silver'?hd[2]:dark(hd[0],.3)):INK};
  r.hair=k.k?{k:'none'}:{k:k.h,c:h[0],hi:h[1],sh:h[2],lo:dark(h[2],.35),side:dark(h[0],.45),streak:k.sk!=='none'?HAIR[k.sk][0]:null,streak2:k.h==='waves'&&k.hs!=='none'?HAIR[k.hs][0]:null};
  if(k.k)r.mask={c1,c2,d2:dark(c2,.3),k:k.md};
  else{if(k.f!=='none'){const b=k.fc==='same'?h:HAIR[k.fc];r.beard={k:k.f,c:b[0],hi:b[1],sh:b[2],lo:dark(b[2],.35)}};if(k.fp!=='none')r.paint={k:k.fp,c:COL[k.pc]};if(k.z==='yes')r.scar=1}
@@ -1431,7 +1433,7 @@ function drawUp(w,set,who){
   else h.k=f.k;
   extras(f,F);extras(h,E);if(lu){f.md=lu[3];f.q=h.q=lu[4]||'none';f.qc=h.qc=lu[1]}
   /* a heel turn changes their gear and their face, not who they are */
-  ['b','s','j','e','f','h','hc','hs','t','z','md'].forEach(k=>h[k]=f[k]);finish(f,F);finish(h,E);h.t=f.t;h.z=f.z;delete f.sk;delete h.sk;ownFace(f,h,F);return {f:clean(f,w),h:clean(h,w)}}finally{RND=Math.random}}
+  ['b','s','j','e','f','h','hc','hs','t','z','md'].forEach(k=>h[k]=f[k]);finish(f,F);finish(h,E);h.t=f.t;h.z=f.z;delete f.sk;delete h.sk;ownFace(f,h,F);if(!lu)f.b=h.b=any((M(F)?{athletic:['athletic','athletic','stocky'],lean:['lean','lean','skinny'],big:['big','giant','round','stocky']}:{fit:['fit','fit','slim'],strong:['strong','amazon'],big:['big','round']})[f.b]);return {f:clean(f,w),h:clean(h,w)}}finally{RND=Math.random}}
 /* a rookie's face, rolled last so the rest of them stays as it was: half start from a premade face that suits their fans, the
    others are put together part by part. The face is the same person's on both sides; the expression (and, often, the brows) isn't */
 const FACEFIT={beef:['grump','oldhand','bruiser','goofball'],tech:['snob','schemer','star','worrier','oldhand'],blood:['bruiser','hothead','oldhand','grump'],flip:['star','charmer','sweetheart','livewire'],chaos:['livewire','goofball','schemer','hothead']};
@@ -1481,6 +1483,7 @@ function newer(k,w){if(odds(.5))k.h=any(M(w)?['crop','part','peak','spiky','curl
  if(odds(.45))k.x=any(ch?['crazy','tongue','laugh','shout','cheeky']:hl?['smirk','shout','pout','scowl','snarl','frown','cheeky']:['smile','laugh','wink','tongue','shout','cheeky']);
  if(!M(w)){pick('mk',.45);pick('lc',.5)}else if(ch)pick('mk',.25);k.mc=k.c1;
  if(odds(.45))k.o=any((hl?['hips','flex1','flex','salute','ear','cash','kendo','bat','chair','fists']:['hips','flex1','flex','fist','rock','peace','wave','thumb','ear','salute','fists','pray','rose','cup','guitar']));
+ if(odds(.6))k.b=any(M(w)?{flip:['lean','skinny'],tech:['athletic','lean'],blood:['athletic','stocky','big'],beef:['giant','stocky','round','big']}[w.fgc]||['skinny','round','lean','stocky']:{flip:['slim','fit'],tech:['fit','slim'],blood:['strong','amazon'],beef:['amazon','round','big']}[w.fgc]||['slim','round','fit','strong']);
  if(k.q!=='none')pick('q',.6);
  if(odds(.6)){k.g=any(NEWG[w.fgc]||NEWG.tech);if(k.g==='halter'&&M(w))k.g='rash';if(k.g==='corset'&&M(w))k.g='harness'}if(k.pt!=='none')pick('pt',.5);if(k.m!=='none')pick('m',.5);return k}
 const NEWG={beef:['oneshoulder','overalls','plate','cutoff','braces','puffer','furcoat','toga','general','jersey'],tech:['rash','gi','waist','oneshoulder','track','turtle','tux','ref'],blood:['battle','biker','cutoff','harness','hoodie','trench','skeleton','corset'],flip:['hero','track','varsity','jersey','cape','rash','net','halter'],chaos:['strait','vampire','mummy','net','skeleton','furcoat','feather','knit','hero','corset']};
@@ -1495,7 +1498,7 @@ function finish(k,w){const m=M(w),hl=w.al==='h',G=SIG[w.fgc]?w.fgc:'beef';
  return k}
 function basics(w){const m=M(w),hl=w.al==='h',G=w.fgc||'',k={};
  /* one roll per older choice, from the values it had then: adding options must not reshuffle who a prospect is */
- const OLD={x:Object.keys(choices(OPTS.find(o=>o[0]==='x'),w)).filter(x=>x!=='sweet'),j:['normal','square'],s:PEOPLE,o:['down','crossed'],n:['none','gold','silver'],m:['none','bolt','star','skull','hammer']};OPTS.forEach(o=>{if(!NEW.includes(o[0]))k[o[0]]=any(OLD[o[0]]||Object.keys(choices(o,w)))});
+ const OLD={b:m?['athletic','lean','big']:['fit','strong','big'],x:Object.keys(choices(OPTS.find(o=>o[0]==='x'),w)).filter(x=>x!=='sweet'),j:['normal','square'],s:PEOPLE,o:['down','crossed'],n:['none','gold','silver'],m:['none','bolt','star','skull','hammer']};OPTS.forEach(o=>{if(!NEW.includes(o[0]))k[o[0]]=any(OLD[o[0]]||Object.keys(choices(o,w)))});
  k.b=G==='beef'?'big':G==='flip'?(m?'lean':'fit'):G==='blood'?(m?any(['athletic','big']):'strong'):k.b;
  k.x=hl?any(['scowl','scowl','smirk','stern']):any(['grin','grin','smirk','stern']);k.e=any(['brown','brown','hazel','green','blue','grey']);
  k.hc=G==='chaos'||odds(.22)?any(Object.keys(HAIR)):any(['black','black','brown','brown','blond','ginger','silver']);

@@ -106,7 +106,7 @@ def PR(leg, hand, foot, chest, neck, th, hips=1):
     d = {'Neck': (neck, .92, neck), 'Spine2': chest, 'Spine1': (1+(chest[0]-1)*.6, chest[1], 1+(chest[2]-1)*.6), 'Spine': (1, chest[1], 1), 'Hips': (hips, 1, 1+(hips-1)*.6)}
     for q in ('Left', 'Right'): d.update({q+'UpLeg': (th, leg, th), q+'Leg': (1+(th-1)*.5, leg, 1+(th-1)*.5), q+'Foot': foot, q+'Hand': hand, q+'Shoulder': (chest[0], 1, 1)})
     return d
-# first the builds of looks.js, in models.js's order, then the shapes only bout.js uses (its SHAPES has the same order)
+# the body types, in models.js's order (TYPES)
 BUILD = [
  ('lean',        dict(fem=0, muscle=.72, weight=.34, bulk=dict(arm=1.85, fore=1.62, shoulder=1.2, thigh=.98, shin=1.04, neck=1.4, waist=1.04)), PR(.93, 1.32, 1.02, (1.06, 1.04, 1.02), 1.0, 1.0)),
  ('athletic',    dict(fem=0, muscle=1, weight=.52, vee=.8, bulk=dict(arm=2.15, fore=1.85, shoulder=1.42, chest=1.12, neck=1.45, thigh=1.18, shin=1.2, waist=1.12)), PR(.88, 1.40, 1.05, (1.34, 1.03, 1.2), 1.2, 1.08)),
