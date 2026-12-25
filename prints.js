@@ -48,7 +48,7 @@ const PRINT={
  /* these belong to an outfit, not to the pattern menu */
  net:(x,y,c)=>mod(x+y,6)===0||mod(x-y,6)===0?c.a:null,
  poncho:(x,y,c)=>{const v=y-9;if(v<0)return null;const q=mod(v,17);if(q===0||q===10)return c.b;if(q>1&&q<9){const z=mod(q-2+Math.abs(mod(x,8)-4),7);return z<2?WH:z<4?c.b:null}return null},
- fur:(x,y,c)=>{const u=x+Math.floor(y/3)*2,v=mod(u,5),q=mod(y,3);return v===0&&q>0?mix(c.a,INK,.3):v===2&&q===0?mix(c.a,WH,.5):null}
+ fur:(x,y,c)=>{const q=y+Math.floor(hash(x,7)*6),v=mod(q,6),h=hash(x,Math.floor(q/6)+31);return h<.3&&v<4?mix(c.a,INK,v===3?.42:.26):h>.76&&v<4?mix(c.a,WH,v===0?.42:.24):v===5&&h>.5?mix(c.a,INK,.14):null}
 };
 /* ---------- outfits ---------- the ones whose small parts are drawn straight on the figure: numbers, buttons, stripes, bones, lacing.
    OUT[outfit](q, K) gives a pixel its colour: null for bare skin, undefined to leave it as looks.js has it. q: {t} the part (1 trunk, 3 upper
@@ -75,7 +75,7 @@ const lapels=(q,K,long)=>{if(q.t!==1||q.b>5&&!long)return undefined;if(vee(q,.16
 const studsOn=(q,K)=>{const X=Math.round(K.w*.42),d=Math.abs(q.x+.5)-X;return d>=0&&d<2.5&&[24,25,26,35,36,37].includes(q.y)?q.y%11===4||d>1.5?mix(K.b,INK,.4):K.b:null};
 const OUT={
  jersey(q,K){if(q.t===3)return sleeve(q,q.v>.4&&q.v<.56?K.b:K.a);if(q.t!==1||q.b>6.35)return undefined;if(vee(q,.34,1.05))return null;if(vee(q,.46,1.5))return K.b;if(q.b>5.5&&q.b<6)return K.b;
-  for(const X of[-9,2]){const v=at(ONE,q.x-X,q.y-17);if(v&&v!=='.')return v==='k'?K.k:K.b}return K.a},
+  if(!K.mark)for(const X of[-9,2]){const v=at(ONE,q.x-X,q.y-17);if(v&&v!=='.')return v==='k'?K.k:K.b}return K.a},
  ref(q,K){const c=mod(q.x+2,8)<4?K.b:K.a;if(q.t===3)return sleeve(q,c);if(q.t!==1||q.b>6.35)return undefined;return vee(q,.34,1.5)?null:c},
  shirt(q,K){if(q.t===3)return sleeve(q,K.a);if(q.t!==1||q.b>6.35)return undefined;if(vee(q,.3,1.25))return null;if(q.x===2&&q.b>1)return K.k;if((q.x===-1||q.x===0)&&q.y>13&&mod(q.y,9)<2)return q.x||!mod(q.y,9)?WH:mix(WH,INK,.35);return K.a},
  varsity(q,K){if(q.t===3)return K.b;if(q.t===4)return q.skin&&q.v>.8?undefined:q.v>.76?(mod(q.x,3)?K.a:K.dk):K.b;if(q.t!==1||q.b>6.35)return undefined;if(crew(q,.36,.6))return null;if(crew(q,.47,.98))return mod(q.x,3)?K.b:mix(K.b,INK,.4);if(q.b>5.75)return mod(q.x,3)?K.b:mix(K.b,INK,.4);
@@ -90,7 +90,7 @@ const OUT={
   if(u<.66&&Math.abs(y-7+u*3)<1.1&&x>1)return K.b;if(x<=1&&y>7&&y<46)return y>31&&mod(y,4)===3?K.a:x?K.b:y<24?mix(K.b,WH,.4):K.b;
   for(let i=0;i<5;i++){const w=[.74,.84,.86,.78,.6][i],c=12+i*5+Math.round(5*(u/w)**2);if(u<w&&x>1&&(y===c||y===c+1&&i<4))return q.x>K.w*.4?D:K.b}return K.a},
  mummy(q,K){if(q.t===5)return undefined;const j=Math.floor(q.y/12),z=mod(Math.round(q.y+(mod(j,2)?.16:-.13)*q.x*(q.t>2?1.6:1)),6);return z===0?mix(K.a,INK,.42):z===1?mix(K.a,WH,.4):z===5?mix(K.a,INK,.14):K.a},
- straps(q,K){if(q.t>2)return null;if(q.t!==1||q.b>6.3)return undefined;const v=at(MEDAL,q.x+5,q.y-22);if(v&&v!=='.')return {k:mix(K.b,INK,.72),l:mix(K.b,WH,.5),b:K.b,d:mix(K.b,INK,.3)}[v];const x=Math.abs(q.x+.5),c=(K.n+3)*(1-(q.y+1)/25),d=x-c;return q.y<23&&d>-2.6&&d<2.6?Math.abs(d)>1.7?K.k:q.x<0?K.lt:K.a:null},
+ straps(q,K){if(q.t>2)return null;if(q.t!==1||q.b>6.3)return undefined;const m_=at(MEDAL,q.x+5,q.y-22),v=K.mark&&m_==='k'&&Math.abs(q.x)<4&&Math.abs(q.y-27)<4?'b':m_;if(v&&v!=='.')return {k:mix(K.b,INK,.72),l:mix(K.b,WH,.5),b:K.b,d:mix(K.b,INK,.3)}[v];const x=Math.abs(q.x+.5),c=(K.n+3)*(1-(q.y+1)/25),d=x-c;return q.y<23&&d>-2.6&&d<2.6?Math.abs(d)>1.7?K.k:q.x<0?K.lt:K.a:null},
  battle(q,K){if(q.t===3)return q.v<.13+mod(q.x,3)*.03?K.a:null;if(q.t===4)return null;if(q.t!==1||q.b>6.35)return undefined;const e=Math.round(K.w*(q.b<1.2?.36:.42)),x=Math.abs(q.x+.5);if(x<e)return null;if(x<e+1)return K.k;if(x<e+2)return K.lt;
   const c=Math.round(K.w*.72);for(const [i,X,y] of[[0,-c-5,22],[1,-c-4,36],[2,c-4,16],[3,c-5,34]]){const v=at(PATCH[i],q.x-X,q.y-y);if(v&&v!=='.'&&x>=e+2)return {k:INK,w:WH,b:K.b,r:[214,48,44]}[v]}return K.a},
  waist:vest,
@@ -106,7 +106,8 @@ const OUT={
  vest(q,K){return q.t>2?null:open_(q,K,.42,(x,e)=>x<e+2?K.b:q.b<2.4&&q.u>.82-(2.4-q.b)*.12?null:q.b>6.05?K.dk:K.a)},
  robe(q,K){return q.t===3||q.t===4?undefined:open_(q,K,.28,(x,e)=>x<e+K.w*.24?K.b:x<e+K.w*.24+1?mix(K.b,INK,.45):K.a,1)},
  feather(q,K){return OUT.robe(q,K)},
- furcoat(q,K){return q.t>2?undefined:open_(q,K,.17,()=>K.b,1)},
+ /* a wide shaggy collar all the way down the front, and cuffs to match */
+ furcoat(q,K){const r=[0,1,1,2,1,0][mod(q.y,6)];return q.t===4?q.skin&&q.v>.8?undefined:q.v>.6?K.b:K.a:q.t>2?undefined:open_(q,K,.17,(x,e)=>x<e+K.w*(q.b<2?.4:.4-Math.min(.12,(q.b-2)*.05))+r?K.b:K.a,1)},
  suit(q,K){return lapels(q,K)},tux(q,K){return lapels(q,K)},
  trench(q,K){if(q.t===1&&q.b>5.2&&q.b<5.8)return Math.abs(q.x+.5)<4?Math.abs(q.x+.5)>3||q.b<5.33||q.b>5.68?K.b:K.dk:K.dk;const v=lapels(q,K,1);return v===K.a&&studsOn(q,K)||v},
  minis(q,K){const v=lapels(q,K,1);return v===K.a&&studsOn(q,K)||v},
@@ -160,9 +161,9 @@ function neck(k,c){const f=c.col,n=c.n,lt=mix(f,WH,.35),dk=mix(f,INK,.35),K=mix(
  if(k==='clergy'){for(let j=-3;j<6;j++)for(let i=-n-2;i<=n+1;i++){const b=Math.round(Math.sqrt(Math.max(0,1-((i+.5)/(n+3))**2))*3),q=j-b;if(q>-3&&q<3)c.set(cx+i,y0+j,q===2?[10,8,14]:i>=-3&&i<3&&j>1?WH:[44,42,54])}return}
  if(k==='scarf'){const T=(i,j,v)=>c.set(cx+i,y0+j,v),L=c.F?28:34;for(let j=0;j<L;j++)for(let i=-10;i<=-2;i++){const e=i===-10||i===-2,b=mod(j,10);if(j>L-5&&mod(i,2))continue;T(i,j+4,e?K:j>L-5?lt:b<3?mix(f,f[0]+f[1]+f[2]>560?[190,60,60]:WH,.7):i>-5?dk:f)}
   for(let i=-n-7;i<n+7;i++){const u=(i+.5)/(n+7),b=Math.round(Math.sqrt(1-u*u)*5);for(let j=-5;j<5;j++){const v=mod(j*2-i,9);T(i,j+b,j===4||j===-5||Math.abs(u)>.94?K:v===0?dk:j<-1?lt:u>.35?dk:f)}}return}
- /* a rope of feathers: a soft, ragged edge and short strokes all lying the same way */
- if(k==='boa'){const q=curve(c.F?13:17,c.F?17:21,.55),R=9,x0=-(c.F?13:17)-R,x1=-x0,y1=(c.F?17:21)+R,on=(i,j)=>{let d=99;for(const [x,y] of q){const e=Math.hypot(x-i,(y-j)*1.05);if(e<d)d=e}return d<3.6+(mod(i*2+j*3,5)<2?1.7:0)+hash(i,j)*.5};
-  for(let j=-R;j<=y1;j++)for(let i=x0;i<=x1;i++){if(on(i,j)){const v=mod(i+j*2+Math.floor(j/3),6);c.any(cx+i,y0+j,v===0?mix(f,WH,.62):v===1?lt:v===4?dk:i>7?mix(f,INK,.18):f)}else if(on(i-1,j)||on(i+1,j)||on(i,j-1)||on(i,j+1))c.any(cx+i,y0+j,K)}return}
+ /* a rope of feathers: each one a strand across the rope, some longer than others, so the edge is ragged */
+ if(k==='boa'){const q=curve(c.F?13:17,c.F?17:21,.55),R=9,x0=-(c.F?13:17)-R,x1=-x0,y1=(c.F?17:21)+R,near=(i,j)=>{let d=99,t=0;q.forEach(([x,y],n)=>{const e=Math.hypot(x-i,(y-j)*1.05);if(e<d){d=e;t=n}});const [x,y]=q[t],s=(i-x)*x/300+(j-y)/20>0?1:0,a=hash(t>>1,s+3);return {d,t,s,on:d<3.3+a*2.7}};
+  for(let j=-R;j<=y1;j++)for(let i=x0;i<=x1;i++){const p=near(i,j);if(p.on){const a=hash(p.t,p.s+9),v=p.d<1.1?(p.t%3?f:lt):p.s&&p.d>2.4?(a<.6?dk:f):a<.28?dk:a>.62?(p.s?lt:mix(f,WH,.6)):f;c.any(cx+i,y0+j,i>7?mix(v,INK,.16):v)}else if([[-1,0],[1,0],[0,-1],[0,1]].some(([a,b])=>near(i+a,j+b).on))c.any(cx+i,y0+j,K)}return}
  if(k==='lei'){const q=curve(w,d+3,.6);let n0=0;q.forEach(([x,y],i)=>{c.set(cx+x,y0+y+1,[40,120,58]);if(i%2)c.set(cx+x,y0+y+3,[30,92,46])});q.forEach(([x,y],i)=>{if(i%5!==2)return;const p=[[255,92,168],[252,250,246],[255,150,50],[250,206,60]][n0++%4];for(let b=-1;b<5;b++)for(let a=-1;a<5;a++)if((HANG.flower[b]||'')[a]!=='.'&&(HANG.flower[b]||'')[a]||[[-1,0],[1,0],[0,-1],[0,1]].some(([u,v])=>{const t=(HANG.flower[b+v]||'')[a+u];return t&&t!=='.'})){const t=(HANG.flower[b]||'')[a];c.set(cx+x+a-2,y0+y+b-1,t==='p'?p:t==='y'?(p[2]<80&&p[0]===250?[222,70,50]:[250,190,40]):[60,24,40])}})}}
 /* ---------- collars and hoods ---------- the parts of an outfit that show who it is at the neck */
 const COLLAR={
