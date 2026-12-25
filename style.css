@@ -1568,7 +1568,7 @@ html.lk-hy .frow .fav.prf,html.tcards.lk-hy .frow .fav.prf,html.lk-hy .haspr .fa
 .lkgp{margin:14px 0 6px;color:var(--mut);font:700 14px 'BC',sans-serif}label+.lkgp{margin-top:2px}.lksw{display:flex;flex-wrap:wrap;gap:8px}.lksw button{width:44px;height:44px;padding:0;border:0;background:var(--s3);color:var(--text);font:700 16px 'BC',sans-serif;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);cursor:pointer}.lksw button.on{box-shadow:inset 0 0 0 3px var(--gold),inset 0 0 0 5px #000}.lkn{color:var(--text);text-transform:none}
 
 /* ===================== The title screen (title.js): wordmark, a hand of cards, the Continue plate in your show's look, the menu */
-html.ttlon,html.ttlon body{overflow:hidden}
+html.ttlon,html.ttlon body{overflow:hidden}html.ttboot #app{visibility:hidden}
 #ttl{position:fixed;inset:0;z-index:12;overflow:hidden auto;overscroll-behavior:contain;background:#08080a;color:var(--text);display:flex;flex-direction:column;justify-content:flex-end}
 /* the crowd: phone lights in the dark, thinning toward the ring */
 .ttbg{position:absolute;inset:0;pointer-events:none;background:
