@@ -44,6 +44,18 @@ const ART={
    bk:`${four('min(62%,84px)','min(34%,46px)','0')},${sky}`,
    rl:`linear-gradient(90deg,transparent,${p} 12%,${c[4]||p} 34%,#fff 50%,${q} 68%,${q} 88%,transparent)`,rh:'3px',fd:NOFADE,hold:'98px',gn:'none',
    lb:{bg:`linear-gradient(90deg,transparent,${c[4]||a} 25%,#fff 50%,${q} 75%,transparent) 50% 100%/100% 2px no-repeat`,c:'#fff',bx:'none',fs:'italic',k:1.7,sp:'.07em',ts:`${rings([[.032,c[4]||b]])},${block(2,4,.02,q)},0 0 .6em #000,0 0 .3em #000`}}}},
+ /* Collision's title card: a steel hangar lit blue from above, with red and white light running in along the walls */
+ hud:{n:'Hangar',f:(a,b)=>{
+  const wall=(m)=>svg(190,100,`<g transform="${m}" fill="none"><path d="M0 0H60L34 40H0Z" fill="#8a94a0" fill-opacity=".16"/><g stroke="#000" stroke-opacity=".55" stroke-width="3">${[6,13,20,27,34].map(y=>`<path d="M0 ${y}H${58-y*.65}"/>`).join('')}</g><path d="M8 4L30 4L22 17L0 17Z" fill="${b}" fill-opacity=".75"/><path d="M8 4L30 4L22 17L0 17Z" stroke="#fff" stroke-opacity=".5"/>
+   <path d="M0 100V76L26 62H74L58 100Z" fill="#8a94a0" fill-opacity=".2"/><path d="M0 76L26 62H74L58 100" stroke="#c8d0d8" stroke-opacity=".35" stroke-width="1.2"/><path d="M10 100L18 84H38L30 100" stroke="${b}" stroke-width="2.6"/>
+   <g stroke-linejoin="round"><path d="M0 51H92L104 40H146" stroke="${b}" stroke-width="7" stroke-opacity=".28"/><path d="M0 51H92L104 40H146" stroke="${b}" stroke-width="2.4"/><path d="M0 57H98L112 45H182" stroke="#f2f6fa" stroke-opacity=".85" stroke-width="1.6"/><path d="M62 24H104L118 34H168" stroke="#dff2ff" stroke-opacity=".6" stroke-width="1.3"/><path d="M84 66H128L140 74H176" stroke="${b}" stroke-opacity=".8" stroke-width="1.6"/></g>
+   <path d="M72 40L84 28H96L84 40Z" fill="#e8f0f4" fill-opacity=".75"/><path d="M90 40L102 28H110L98 40Z" fill="${b}" fill-opacity=".85"/><path d="M84 88L98 76H106L92 88Z" fill="${b}" fill-opacity=".6"/></g>`);
+  const L=wall(''),R=wall('matrix(-1 0 0 1 190 0)'),dk=p=>`color-mix(in srgb,var(--mc-row2,#101216) ${p}%,#000)`;
+  const room='radial-gradient(70% 60% at 50% 0,rgba(64,150,220,.38),transparent),linear-gradient(180deg,rgba(255,255,255,.04),transparent 45% 62%,rgba(190,200,210,.2))';
+  return {hd:`${clr('92%',170,56,50)},${L} 0 5px/auto 118px no-repeat,${R} 100% 5px/auto 118px no-repeat,radial-gradient(60% 110px at 50% 0,rgba(64,150,220,.42),transparent)`,
+   bk:`${L} 0 50%/auto 100% no-repeat,${R} 100% 50%/auto 100% no-repeat,${room}`,
+   rl:`linear-gradient(90deg,${b} 0 36%,#fff 36% 64%,${b} 64%)`,rh:'3px',fd:NOFADE,hold:'125px',gn:'none',
+   lb:{bg:`linear-gradient(180deg,#060607,${dk(70)} 60%,#4a4844)`,c:a,bx:`0 0 0 1.5px #fff,0 0 0 4px #0a0a0c,0 0 0 6px ${b},0 0 12px 5px ${al(b,.45)}`,k:1.15,sp:'.12em'}}}},
  prime:{n:'Spotlights',f:(a,b)=>({hd:`repeating-conic-gradient(from 177.5deg at 50% -30px,${al(b,.34)} 0 5deg,transparent 5deg 12deg)`,
   bk:`repeating-conic-gradient(from -3deg at 50% 50%,${al(b,.2)} 0 6deg,transparent 6deg 18deg)`,rh:'3px'})},
  inferno:{n:'Flames',f:(a,b)=>{const fl=(o)=>svg(120,64,`<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><path d="M0 62V40C8 34 6 20 14 8C18 22 28 24 26 40C32 34 32 28 30 18C42 28 44 38 42 46C50 42 54 30 50 4C66 16 72 32 66 46C74 42 76 34 74 24C84 32 86 42 84 50C92 44 96 34 94 14C108 26 104 38 120 40V62Z" fill="${a}" fill-opacity="${o*.6}"/><path d="M0 62V54C8 50 10 44 14 32C20 44 24 48 26 54C36 52 40 48 50 28C60 44 60 50 66 56C76 54 88 52 94 36C102 48 108 54 120 54V62Z" fill="url(#g)" fill-opacity="${o*1.5}"/>`);

@@ -1,6 +1,6 @@
 /* Tony Khan Simulator — suggested tag teams (v227).
-   When you keep pairing the same wrestlers in tag or trios matches without making them a team, or an unnamed pairing wins
-   tag or trios gold, they come to your office door together and ask for a team name (v711): bestow one (you type it, with
+   When you keep pairing the same wrestlers in tag or trios matches without making them a team, an unnamed pairing wins
+   tag or trios gold, or two who aren't together share a Faction Rally (v1028), they come to your office door together and ask for a team name (v711): bestow one (you type it, with
    ideas to tap) or tell them you don't see it. Either answer moves their morale. Turned down, they don't ask again unless
    they win gold together.
    State: S.tsug = {c:{key:times teamed}, l:[{k,ids,why,at}], no:[keys dismissed]}.
@@ -20,6 +20,9 @@ const names=ids=>{const n=ids.map(id=>S.w[id]?S.w[id].name:'?');return n.length>
 /* already a set team (or a team that contains all of them) — nothing to suggest */
 const named=ids=>(S.teams||[]).some(t=>t.type==='team'&&ids.every(id=>t.m.includes(id))&&t.m.length<=ids.length+1);
 
+/* a rally's pair is together already in any team or faction, not only a tag team */
+const settled=s=>named(s.ids)||(s.why==='rally'&&!!inTeam(s.ids[0],s.ids[1]));
+
 /* ---------- a name to start from ---------- */
 const ADJ={f:['Electric','Golden','Unbreakable','Hometown','Rising','Lucky','Midnight','Fearless','Brightside','Good Time'],
  h:['Hostile','Ruthless','Velvet','Crooked','Cold-Blooded','Privileged','Vicious','Dirty Money','Smug','Iron Fist'],
@@ -35,7 +38,7 @@ function nameIdeas(ids){const ws=ids.map(id=>S.w[id]).filter(Boolean);const r=se
 
 /* ---------- what's waiting ---------- */
 function live(){if(!S||!S.tsug)return [];const T=TS();
- T.l=T.l.filter(s=>s.ids.every(mine)&&!named(s.ids));return T.l}
+ T.l=T.l.filter(s=>s.ids.every(mine)&&!settled(s));return T.l}
 window.tsList=live;
 function suggest(ids,why,notes,t,b){const T=TSb(b||'p');const k=kOf(ids);
  if(named(ids))return;const ex=T.l.find(s=>s.k===k);
@@ -43,6 +46,7 @@ function suggest(ids,why,notes,t,b){const T=TSb(b||'p');const k=kOf(ids);
  if(why!=='gold'&&T.no.includes(k))return;
  T.no=T.no.filter(x=>x!==k);T.l.push({k,ids:ids.slice(),why,t:t||null,at:AW()});
  notes.push(why==='gold'?`🤝 ${names(ids)} won the ${t} titles without a team name. They want a word in your office.`
+  :why==='rally'?`🤝 ${names(ids)} rallied together and want to be a team. They want a word in your office.`
   :`🤝 ${names(ids)} have teamed up ${T.c[k]} times. Make it official? They want a word in your office.`)}
 
 /* ---------- counting pairings after each match ---------- */
@@ -54,14 +58,28 @@ hookStep('applyMatch','teamsug.js',{around(_apply,...args){let [m,res,ctx,notes]
    else if(T.c[k]>=TS_N)suggest(sd,'pair',notes,null,b)})}}catch(e){console.warn(e)}
  return out}});
 
+/* ---------- a Faction Rally with someone new ---------- */
+/* Asked at the end of the card, still in that GM's seat: an arc's payoff or an office-door moment on the same promo may have
+   made them a team by then. A pair an arc has in its story is left to the arc (some rallies there are anything but friendly). */
+let RALLY=[];
+/* would a rally with these two bring them to the office for a team name? (the Promo type tile says so) */
+window.rallyTeam=(x,y)=>!!(x&&y&&x!==y&&S.w[x]&&S.w[y]&&!inTeam(x,y)&&!inArc(x,y)&&S.w[x].own&&S.w[x].own===S.w[y].own&&!TS().no.includes(kOf([x,y])));
+function inArc(x,y){return (Array.isArray(S.arcs)?S.arcs:[]).some(a=>{if(a.done)return false;const l=[a.a,a.b,a.c].concat(a.opp||[]);(S.teams||[]).forEach(t=>{if(t.id===a.f||t.id===a.f2)l.push(...t.m)});return l.includes(x)&&l.includes(y)})}
+hookStep('airPair','teamsug.js: rallies',{before(){RALLY=[]}});
+hookStep('applyPromo','teamsug.js: rallies',{after(c,r,p,notes){try{if(!p||p.type!=='rally'||!p.res||!p.b||p.a===p.b||!S.w[p.a]||!S.w[p.b]||inTeam(p.a,p.b)||inArc(p.a,p.b))return;
+ RALLY.push({ids:[p.a,p.b],notes})}catch(e){console.warn('rally team',e)}}});
+hookStep('tourSweep','teamsug.js: rallies',{before(){const l=RALLY;RALLY=[];l.forEach(({ids,notes})=>{try{const b=ownerOf(ids);if(!b||(b!=='p'&&!(typeof ON==='function'&&ON()))||inTeam(ids[0],ids[1])||inArc(ids[0],ids[1]))return;
+ suggest(ids,'rally',notes,null,b)}catch(e){console.warn('rally team',e)}})}});
+
 /* ---------- at your office door ---------- */
 /* the pair (or trio) comes in together and asks for a name. Bestow one (typed by you, with ideas to tap) and they walk
    out a team, happier; tell them you don't see it and they're let down, and they don't ask again unless they win gold. */
 const TS_MOR=3;
 const lead=s=>s.ids.slice().sort((a,b)=>(S.w[b]?S.w[b].pop:0)-(S.w[a]?S.w[a].pop:0))[0];
-function why(s){const T=TS();return s.why==='gold'?`Won the ${s.t||'tag'} titles together`:`Teamed up ${T.c[s.k]||TS_N} times`}
+function why(s){const T=TS();return s.why==='gold'?`Won the ${s.t||'tag'} titles together`:s.why==='rally'?'Stood together in a Faction Rally':`Teamed up ${T.c[s.k]||TS_N} times`}
 function tsLine(s){const tri=s.ids.length>2;
  if(s.why==='gold')return `We've got the gold to prove it. Clearly, we have developed unstoppable chemistry. Grant us our new team identity, oh great booker?`;
+ if(s.why==='rally')return `You put us out there side by side, and it felt right. Grant us our new team identity, oh great booker?`;
  return `Clearly, we have developed unstoppable chemistry. Grant us our new team identity, oh great booker?${tri?' All three of us agree. For once.':''}`}
 function tsVisit(){const l=live();return l.find(s=>s.ids.every(id=>S.w[id]))||null}
 window.tsVisit=tsVisit;

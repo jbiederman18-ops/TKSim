@@ -24,7 +24,8 @@ const FX={callout:[2],battle:[3],openc:[1,['cal','Sets up a match']],attack:[4],
  rally:{solo:[0,['smile','Faction morale']],duo:[0,CH]},champ:{solo:[0,PR],duo:[2,PR]},
  turn:{solo:[0,TU],duo:[2,TU]},vignette:{solo:[0,POP],duo:[0,POP,CH]}};
 const HW=['','Builds some heat','Builds more heat','Builds a lot of heat','Builds the most heat'];
-window.promoChips=function(type,b){const f=FX[type];if(!f)return '';const [h,...l]=Array.isArray(f)?f:b?f.duo:f.solo;
+window.promoChips=function(type,b,a){const f=FX[type];if(!f)return '';const [h,...l]=Array.isArray(f)?f:b?f.duo:f.solo;
+ if(type==='rally'&&typeof rallyTeam==='function'&&rallyTeam(a,b))l.push(['crowd','New team']);
  return `<span class="txfx">${h?`<b class="fxh" role="img" aria-label="${HW[h]}">Heat<span>${svg('up').repeat(h)}</span></b>`:''}${l.map(([i,t])=>`<b>${svg(i)}${t}</b>`).join('')}</span>`};
 /* the Title tab: what putting this belt on the line does, at a glance. Arrows are in proportion to the most a belt can give
    (prestige 100 = four), worked out by presArrows (index.html) from the engine's own formulas, so they follow the math if it changes. Then the stamina everyone in the match spends (TITLE_FAT). */

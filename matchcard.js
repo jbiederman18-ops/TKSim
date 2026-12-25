@@ -15,7 +15,9 @@ const MC_TV={
     tiled in outline, purple falling to deep blue (brand.js ART.echo) */
  dynamite:{bg:'#081430',bg2:'#24104f',row:'#1d1650',row2:'#0a0e2a',rule:'#b04dff',a:'#ffc93a',b:'#c04dff',ink:'none',edge:'#4a1a9e',lt:1,tf:"'Russo One'",tk:.84,tl:'.05em',
   get art(){return brArt('echo',this.a,this.b,['#2f5bff','#e23cf0','#2a1156','#0b3a5e','#ffc52e'])}},
- collision:{bg:'#170504',bg2:'#330904',row:'#3a0c07',row2:'#1d0604',rule:'#ff7a1a',a:'#ffd23a',b:'#ff4a26',ink:'linear-gradient(180deg,#fffbd0 0,#ffd23a 35%,#ff8a1c 65%,#e8291c 100%)',edge:'#5c0c05'},
+ /* Collision on TV: its title card. Yellow lettering in a steel hangar with red light running in (brand.js ART.hud) */
+ collision:{bg:'#0b0c10',bg2:'#1a2836',row:'#262a32',row2:'#101216',rule:'#ff2f2a',a:'#ffd60a',b:'#ff2f2a',wash:'#1a2836',ink:'linear-gradient(180deg,#ffff30 0,#ffd80c 50%,#ffa012 100%)',edge:'#1a0a04',
+  get art(){return brArt('hud',this.a,this.b)}},
  rampage:{bg:'#050f08',bg2:'#0c2410',row:'#0f2a12',row2:'#07170a',rule:'#8cf03c',a:'#c2ff5c',b:'#f2f2f2',ink:'linear-gradient(180deg,#f6ffe6 0,#c2ff5c 50%,#52b81c 100%)',edge:'#0b2908'},
  roh:{bg:'#0c0909',bg2:'#260709',row:'#2a090d',row2:'#150506',rule:'#c8a646',a:'#e3c160',b:'#e0242c',ink:'linear-gradient(180deg,#fff4cf 0,#e3c160 55%,#9c7a22 100%)',edge:'#6b0a10'},
  dream:{bg:'#0d0d10',bg2:'#1f1a0c',row:'#1d1a12',row2:'#121012',rule:'#d9b458',a:'#f2d27a',b:'#f2f2f2',ink:'linear-gradient(180deg,#ffffff 0,#f2d27a 55%,#b48a2c 100%)',edge:'#3a2a08'}};
@@ -58,7 +60,7 @@ window.mcLetters=nm=>{let i=0;return `<span class="mclt" role="img" aria-label="
 const mcLogo=(t,nm)=>`<div class="mclogo${t.lt?' lt':''}" style="--n:${Math.max(6,nm.length)}">${t.lt?mcLetters(nm):esc(nm)}</div>`;
 /* the show's name in outline, tiled over n rows */
 const mcTiles=(t,nm,n)=>t&&t.art&&t.art.wm?`<span class="mcwm" aria-hidden="true">${Array.from({length:n},()=>`<i>${Array(n<3?19:9).fill(esc(nm)).join('&ensp;')}</i>`).join('')}</span>`:'';
-window.mcSample=(id,nm)=>{const br=brThemeId(id),t=br?mcLook(br):MC_TV.dynamite;return `<div class="mcp on" style="${mcVars(t)}"><div class="mch" data-nm="${esc(nm)}">${mcTiles(t,nm,2)}${mcLogo(t,nm)}<div class="mcsub">Week 1</div></div><div class="mcrows"><div class="mcr me"><div class="mcbk">${mcTiles(t,nm,4)}<b>Main event</b></div></div></div></div>`};
+window.mcSample=(id,nm)=>{const br=brThemeId(id),t=br?mcLook(br):MC_TV[MC_TV_KEY[String(nm).toLowerCase()]]||MC_TV.dynamite;return `<div class="mcp on" style="${mcVars(t)}"><div class="mch" data-nm="${esc(nm)}">${mcTiles(t,nm,2)}${mcLogo(t,nm)}<div class="mcsub">Week 1</div></div><div class="mcrows"><div class="mcr me"><div class="mcbk">${mcTiles(t,nm,4)}<b>Main event</b></div></div></div></div>`};
 /* names the way a poster prints them: the first name small over the last name */
 function mcName(w){const p=String(w.name).trim().split(/\s+/);let last=p.pop();/* a particle stays with the name it belongs to: Andrade / El Ídolo */while(p.length>1&&/^(el|la|los|las|de|del|da|di|do|dos|van|von|der|le|du|st\.?)$/i.test(p[p.length-1]))last=p.pop()+' '+last;return `${p.length?`<small>${esc(p.join(' '))}</small>`:''}<b${last.length>10?' class="l3"':last.length>7?' class="l2"':''}>${esc(last)}</b>`}
 /* the wrestler standing in the banner: everyone's card photo, fading into the banner around them */
@@ -112,7 +114,10 @@ function mcHtml(R){const o=R.o;const ks=R.ks.filter(k=>o.blocks.some(b=>b.brand=
 /* every name on the card fits its banner: each one steps down a pixel at a time until it's no wider than its space (a
    main event's bigger portraits and stars leave less of it), and only a name that can't fit at the smallest size is cut */
 function mcFit(root){root=root||document.getElementById('mc');if(!root)return;root.querySelectorAll('.mcnm b,.mcnm small,.mcch,.mck').forEach(e=>{e.style.fontSize='';
- if(!e.clientWidth||e.scrollWidth<=e.clientWidth)return;const min=e.tagName==='B'?9:8;let f=parseFloat(getComputedStyle(e).fontSize);while(f>min&&e.scrollWidth>e.clientWidth){f-=1;e.style.fontSize=f+'px'}
+ /* the text against the room inside the padding, to the fraction: a name over by half a pixel still gets cut to "…" */
+ if(!e.clientWidth)return;const rg=document.createRange();rg.selectNodeContents(e);const pad=parseFloat(getComputedStyle(e).paddingRight)+parseFloat(getComputedStyle(e).paddingLeft),z=e.getBoundingClientRect().width/e.offsetWidth||1;
+ const over=()=>e.scrollWidth>e.clientWidth||rg.getBoundingClientRect().width>e.getBoundingClientRect().width-pad*z+.02;
+ if(!over())return;const min=e.tagName==='B'?9:8;let f=parseFloat(getComputedStyle(e).fontSize);while(f>min&&over()){f-=1;e.style.fontSize=f+'px'}
  /* widths are measured in whole pixels: one more step clears the fraction that's left over */if(f>min)e.style.fontSize=Math.max(min,f-1)+'px'})}
 function mcFitSoon(){requestAnimationFrame(()=>{mcFit();mcPaint(document.querySelector('#mc .mcp.on'))});/* the poster's own lettering may still be on its way the first time: fit again once it's in */
  if(document.fonts&&document.fonts.load)document.fonts.load("800 20px BCU").then(()=>mcFit(),()=>{});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>mcFit())}
