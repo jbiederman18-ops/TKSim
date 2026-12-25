@@ -126,6 +126,13 @@ const SND={
  /* the finish (bout.js): the cards burst, a strike lands, somebody goes through the mat */
  boutout:t=>{noise(t,.28,'highpass',1800,.8,.35,.002);thud(t,70,.3,.4);crowd(t+.02,1.6,.3,.08,{claps:0,whistles:2})},
  bouthit:t=>{slap(t,.55)},
+ /* ...and the match types' own (boutspec.js): glass, steel, wood, a blast, cake, a chain pulled tight */
+ boutglass:t=>{noise(t,.35,'highpass',4200,1,.5);for(let i=0;i<12;i++)osc(t+.02+i*.03+Math.random()*.02,2600+Math.random()*3400,.09,'triangle',.05)},
+ boutclang:t=>{slap(t,.8);osc(t,520,.5,'square',.05,480);osc(t,1370,.6,'triangle',.09,1330);osc(t,2210,.35,'triangle',.05)},
+ boutcrunch:t=>{thud(t,90,.3,.6);for(let i=0;i<6;i++)noise(t+i*.03+Math.random()*.02,.06,'bandpass',900+Math.random()*1800,2.5,.5)},
+ boutboom:t=>{thud(t,38,1.1,.95);noise(t,1.1,'lowpass',700,1,.7,.01,120);noise(t,.2,'highpass',2000,1,.4)},
+ boutsplat:t=>{noise(t,.22,'lowpass',900,1,.6);thud(t,120,.18,.4)},
+ boutchain:t=>{for(let i=0;i<7;i++)osc(t+i*.028,1900+Math.random()*1500,.05,'square',.03);thud(t+.1,90,.2,.35)},
  boutslam:t=>{slap(t,1.15);thud(t,48,.7,.75);crowd(t+.06,2.4,.5,.05,{claps:10,whistles:2})},
  pop:t=>{crowd(t,2.4,.5,.07,{claps:18,whistles:3})},
  swell:t=>{crowd(t,3.2,.42,1.6,{claps:10})},

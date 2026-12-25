@@ -27,7 +27,7 @@ def run(moves):
         r = {m: g.evaluate(JS, [m, '--flat' in sys.argv]) for m in moves or g.evaluate('Object.keys(__b.MOVES)')}; b.close(); return r
 if __name__ == '__main__':
     want = [a for a in sys.argv[1:] if a[0] != '-']
-    names = want or __import__('re').findall(r"^ (\w+):\{s:'", SRC, 8)
+    names = want or __import__('re').findall(r"^ (\w+):\{s:'", SRC, 8) + 'ladder table chair cage dog coffin clutch'.split()  # the match types' (boutspec.js); the other weapons swing like the chair
     with ThreadPoolExecutor(4) as ex: res = {k: v for d in ex.map(run, [names[i::4] for i in range(4) if names[i::4]]) for k, v in d.items()}
     tot = 0
     for m in names:
