@@ -107,7 +107,7 @@ const OUT={
  robe(q,K){return q.t===3||q.t===4?undefined:open_(q,K,.28,(x,e)=>x<e+K.w*.24?K.b:x<e+K.w*.24+1?mix(K.b,INK,.45):K.a,1)},
  feather(q,K){return OUT.robe(q,K)},
  /* a wide shaggy collar all the way down the front, and cuffs to match */
- furcoat(q,K){const r=[0,1,1,2,1,0][mod(q.y,6)];return q.t===4?q.skin&&q.v>.8?undefined:q.v>.6?K.b:K.a:q.t>2?undefined:open_(q,K,.17,(x,e)=>x<e+K.w*(q.b<2?.4:.4-Math.min(.12,(q.b-2)*.05))+r?K.b:K.a,1)},
+ furcoat(q,K){const r=[0,1,1,2,1,0][mod(q.y,6)];return q.t===4?q.skin&&q.v>.8?undefined:q.v>.74?K.b:K.a:q.t>2?undefined:open_(q,K,.17,(x,e)=>x<e+K.w*(q.b<2?.4:.4-Math.min(.12,(q.b-2)*.05))+r?K.b:K.a,1)},
  suit(q,K){return lapels(q,K)},tux(q,K){return lapels(q,K)},
  trench(q,K){if(q.t===1&&q.b>5.2&&q.b<5.8)return Math.abs(q.x+.5)<4?Math.abs(q.x+.5)>3||q.b<5.33||q.b>5.68?K.b:K.dk:K.dk;const v=lapels(q,K,1);return v===K.a&&studsOn(q,K)||v},
  minis(q,K){const v=lapels(q,K,1);return v===K.a&&studsOn(q,K)||v},
@@ -177,12 +177,16 @@ const COLLAR={
 /* ---------- the hand that comes to the head ---------- from the wrist W up to the head: a salute's fingertips stop at the brow, a cupped
    hand stands at the ear. put(i, j, part): h lit, s skin, d shade, k line, and a (lit), b, c (shade) for the last of the forearm, which may be in a sleeve */
 const CUP=['...kkkkkk.....','..khhkhhkkk...','.khhskhskhsk..','.khsskhskhsdk.','khhsskhskhsdk.','khsssksskhsddk','khsssksskssddk','khssssssssssdk','khhsssssssssdk','.khhssssssssdk','..khhsssssssdk','...khhsssssddk','....kssssssddk','....ksssssddk.'];
-function headhand(k,wx,wy,edge,brow,ear,put){const limb=(ax,ay,bx,by,w,part,open)=>{const l=Math.hypot(bx-ax,by-ay)||1,ux=(bx-ax)/l,uy=(by-ay)/l,at=(i,j)=>{const t=(i-ax)*ux+(j-ay)*uy,n=(i-ax)*uy-(j-ay)*ux;return [t/l,-n]};
-  const on=(i,j)=>{const [t,n]=at(i,j);return t>=0&&t<=1&&Math.abs(n)<=w(t)};for(let j=Math.floor(Math.min(ay,by))-9;j<Math.max(ay,by)+9;j++)for(let i=Math.floor(Math.min(ax,bx))-9;i<Math.max(ax,bx)+9;i++){if(on(i,j)){const [t,n]=at(i,j);put(i,j,part(t,n))}else if(on(i-1,j)||on(i+1,j)||on(i,j-1)||on(i,j+1)){const t=at(i,j)[0];if(t>0&&(t<=1||!open))put(i,j,'k')}}};
- const arm=(bx,by)=>{const l=Math.hypot(wx-bx,wy-by)||1;limb(wx+(wx-bx)/l*4,wy+(wy-by)/l*4,bx,by,()=>4.4,(t,n)=>n>2.4?'a':n<-2?'c':'b',1)};
- if(k==='salute'){const tx=edge-2,ty=brow,l=Math.hypot(wx-tx,wy-ty),q=Math.min(1,20/l),mx=tx+(wx-tx)*q,my=ty+(wy-ty)*q;if(l>20)arm(mx-(wx-mx)/l*3,my-(wy-my)/l*3);
-  limb(mx,my,tx,ty,t=>t<.12?4.2:t<.5?5.8:t<.82?4.9:3,(t,n)=>t>.45&&(Math.abs(n-1.6)<.5||Math.abs(n+1.2)<.5)?'k':n>1.6?'h':n<-2.4?'d':'s');return}
- const x0=edge-3,y0=ear-8;arm(x0+9,y0+12);CUP.forEach((l,j)=>[...l].forEach((v,i)=>{if(v!=='.')put(x0+i,y0+j,v)}))}
+/* the hand alone, as [x, y, part], for an arm whose elbow is at e; .wrist is where the forearm meets it */
+function headhand(k,edge,brow,ear,e){const o=[],put=(i,j,v)=>o.push([i,j,v]);
+ if(k==='salute'){/* the back of a flat hand: t runs from the fingertips to the wrist, n across it with the light on the plus side; the thumb lies along the underside */
+  const ax=edge-2,ay=brow,l=Math.hypot(e[0]-ax,e[1]-ay)||1,ux=(e[0]-ax)/l,uy=(e[1]-ay)/l,LN=18,at=(i,j)=>{const x=i-ax,y=j-ay;return [x*ux+y*uy,x*uy-y*ux]},hi=t=>t<3?2.2+t*.75:t<13?4.5:4.5-(t-13)*.12,lo=t=>t<4?-1.6-t*.7:t<13?-4.4:-4.4+(t-13)*.12,
+   th=(t,n)=>t>6.2&&t<14.5&&n<=lo(t)+.6&&n>=-6.6+Math.max(0,8.4-t)*.9+Math.max(0,t-11.5)*.75,on=(i,j)=>{const [t,n]=at(i,j);return t>=0&&t<=LN&&(n<=hi(t)&&n>=lo(t)||th(t,n))};
+  for(let j=Math.floor(ay)-10;j<ay+30;j++)for(let i=Math.floor(ax)-10;i<ax+30;i++){const [t,n]=at(i,j);
+   if(on(i,j))put(i,j,t<8.5&&t>.8&&(Math.abs(n-1.6)<.5||Math.abs(n+1.4)<.5)||t>5.6&&t<11.5&&Math.abs(n+4.1)<.5?'k':n>hi(t)-1.3&&t<12?'h':t>8.5&&t<10.6&&(Math.abs(n-3)<.8||Math.abs(n)<.8)?'h':th(t,n)&&n<-5.4||n<lo(t)+1.2&&t>10?'d':'s');
+   else if(t<LN&&(on(i-1,j)||on(i+1,j)||on(i,j-1)||on(i,j+1)))put(i,j,'k')}
+  o.wrist=[ax+ux*(LN-1),ay+uy*(LN-1),4.6];return o}
+ const x0=edge-3,y0=ear-8;CUP.forEach((l,j)=>[...l].forEach((v,i)=>{if(v!=='.')put(x0+i,y0+j,v)}));o.wrist=[x0+8.5,y0+12,4.4];return o}
 /* flies, wings up, round someone who smells. put(i, j, colour) */
 const FLY=['ww....ww','wvw..wvw','.wvkkvw.','..rkkr..','..kggk..','..kggk..','...kk...'];
 function flies(put){[[8,10],[2,31],[17,24],[5,52],[78,8],[87,26],[74,27],[84,49]].forEach(([x,y],n)=>FLY.forEach((l,j)=>[...l].forEach((v,i)=>{const c={w:[214,226,240],v:[150,168,196],k:[24,20,32],g:[74,98,60],r:[226,52,44]}[v];if(c)put(x+i,y+j+(n%2&&j<2?1:0),c)})))}
