@@ -60,7 +60,7 @@ hookStep('airPair','matchcard: belts before the show',{before(ctx){const h=ctx.c
  after(ctx,out){try{if(out&&typeof out==='object')out.ch0=ctx.ch0}catch(e){}}});
 function mcBelt(id,o){const h=o&&o.ch0;if(!h)return typeof titlesOf==='function'?titlesOf(id)[0]:null;const k=Object.keys(h).find(k=>S.titles[k]&&h[k].includes(id));return k?S.titles[k]:null}
 function mcSide(c,dir,o,s){const w=S.w[c.id];if(!w)return '';const t=mcBelt(c.id,o);
- return `<div class="mcsd ${dir}${c.r?' r'+c.r:''}"><span class="mcph">${mcFig(w)}<i class="mcwin">WIN</i>${typeof window.sxStrip==='function'?window.sxStrip(s,c.id):''}</span><span class="mcnm">${t?`<em class="mcch">${esc(t.n)}</em>`:''}${mcName(w)}${c.info?`<span class="mcpt">${esc(c.info)}</span>`:''}</span></div>`}
+ return `<div class="mcsd ${dir}${c.r?' r'+c.r:''}${typeof sbsOn==='function'&&sbsOn()?' c-'+w.fgc:''}"><span class="mcph">${mcFig(w)}<i class="mcwin">WIN</i>${typeof window.sxStrip==='function'?window.sxStrip(s,c.id):''}</span><span class="mcnm">${t?`<em class="mcch">${esc(t.n)}</em>`:''}${mcName(w)}${c.info?`<span class="mcpt">${esc(c.info)}</span>`:''}</span></div>`}
 /* the crowds this segment moved and by how much: only the ones that changed, biggest first, then the segment's total */
 function mcFans(o,it){const s=it.s,tot=qhFd(o,it),g=s.fg;let chips='';
  if(g&&typeof g==='object'&&typeof fgIc==='function'){chips=Object.keys(g).filter(k=>Math.round(Math.abs(g[k])/100)>0&&FG_C[k]).sort((a,b)=>Math.abs(g[b])-Math.abs(g[a]))
@@ -80,12 +80,17 @@ function mcNote(s){const ns=s.notes||[];
  const mw=s.bd&&s.bd.mw;
  /* v772: the stats this segment moved, counted up or down with the reason (statpop.js) */const sx=typeof window.sxHtml==='function'?window.sxHtml(s):'';
  return leads.length||ev.length||mw||fe.length||sx?`<div class="mcnote">${leads.map(n=>`<div class="twnote">${esc(n)}</div>`).join('')}${mw?`<div class="twnote mwhy">${esc(mw)}</div>`:''}${sx}${ev.map(arcEvHtml).join('')}${fe.map(window.fdEvHtml).join('')}</div>`:''}
-function mcRow(o,b,bi,si){const s=b.segs[si],n=b.segs.length,main=n>1&&si===n-1,cs=srPick(s);const it={s,b,bi,si};
+/* Battle for Meatopia (v986): each side of a banner stands in their own home city, by fan style (cityw-*.webp, 400x200), and the two meet
+   at the VS. Once the result is in, the winner's city takes the whole banner. Two from the same city get two different parts of it */
+const MC_CT=['tech','blood','flip','chaos','beef'];
+function mcCity(cs){if(typeof sbsOn!=='function'||!sbsOn()||!cs||!cs.length)return '';const k=cs.map(c=>S.w[c.id]&&S.w[c.id].fgc);if(!k.every(x=>MC_CT.includes(x)))return '';
+ return k.map((x,i)=>`<i class="mcci ${x} ${cs.length<2?'one':i?'r':'l'}${cs[i].r?' c'+cs[i].r:''}${i&&k[0]===x?' twin':''}" aria-hidden="true"></i>`).join('')}
+function mcRow(o,b,bi,si){const s=b.segs[si],n=b.segs.length,main=n>1&&si===n-1,cs=srPick(s),city=mcCity(cs);const it={s,b,bi,si};
  const kind=String(s.sub||'').split(' · ').pop()||'';const vs=s.wi==null||s.wi<0?'&amp;':'vs';
  const mid=`<div class="mcmid">${kind?`<span class="mck">${esc(kind)}</span>`:''}${cs&&cs.length>1?`<i class="mcvs">${vs}</i>`:''}<span class="mcst">${SR_GHOST}</span></div>`;
  const face=cs&&cs.length?(cs.length>1?mcSide(cs[0],'l',o,s)+mid+mcSide(cs[1],'r',o,s):`<div class="mcone">${mcSide(cs[0],'l',o,s)}${mid}</div>`):`<div class="mctx"><span>${esc(s.txt)}</span>${mid}</div>`;
  return `<div class="mcr${main?' me':''}" id="srw-${bi}-${si}" data-k="${bi}-${si}"><div class="mcbk"><span class="mcno" aria-hidden="true">${String(si+1).padStart(2,'0')}</span><b>${main?'Main event':'Segment '+(si+1)}</b>${main?SR_DRUM:''}</div>
- <div class="mcfr${cs&&cs.length>1?'':' solo'}">${face}</div>${mcFans(o,it)}${mcNote(s)}</div>`}
+ <div class="mcfr${cs&&cs.length>1?'':' solo'}${city?' cty':''}">${city}${face}</div>${mcFans(o,it)}${mcNote(s)}</div>`}
 /* one poster: the show's name, its banners top (main event) to bottom (opener), the night's fans */
 function mcPoster(o,k,i){const bi=o.blocks.findIndex(b=>b.brand===k);if(bi<0)return '';const b=o.blocks[bi],t=mcTheme(o,b),nm=mcWho(o,b);
  const sub=k==='x'?`Week ${o.week}`:`${esc(o.ppv?o.title:srNm(k))} · Week ${o.week}`;
@@ -254,6 +259,22 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mcr.me .mcnm b{font-size:clamp(23px,7.4cqw,36px)}.mcr.me .mcnm b.l2{font-size:clamp(19px,6cqw,30px)}.mcr.me .mcnm b.l3{font-size:clamp(15px,4.8cqw,25px)}
 .mcch{font:800 clamp(8.5px,2.5cqw,11px)/1.15 var(--mc-f);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--mc-a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
 .mcpt{font:600 10px/1.2 'Barlow',sans-serif;color:rgba(255,255,255,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+/* home cities (mcCity): the picture is drawn at a whole number of screen pixels on a phone, and never smaller than the banner */
+.mcci{position:absolute;top:0;bottom:0;width:50%;z-index:-1;image-rendering:pixelated;background-size:max(400px,100cqw) auto;background-position:calc(50% + var(--cx,0px)) var(--cy,5%);transition:width .55s cubic-bezier(.3,.9,.3,1),background-position .55s cubic-bezier(.3,.9,.3,1)}
+.mcci.l,.mcci.one{left:0;--cx:26px}.mcci.r{right:0;--cx:-26px}.mcci.one{width:100%}.mcci.twin{--cx:-150px}
+.mcci.tech{background-image:url(cityw-tech.webp);--cy:6%}.mcci.blood{background-image:url(cityw-blood.webp);--cy:42%}.mcci.flip{background-image:url(cityw-flip.webp);--cy:32%}.mcci.chaos{background-image:url(cityw-chaos.webp);--cy:5%}.mcci.beef{background-image:url(cityw-beef.webp);--cy:4%}
+.mcci::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(6,4,20,.72),rgba(6,4,20,0) 26px),linear-gradient(90deg,rgba(6,4,20,0) 45%,rgba(6,4,20,.7) 94%)}
+.mcci.r::after{background:linear-gradient(0deg,rgba(6,4,20,.72),rgba(6,4,20,0) 26px),linear-gradient(270deg,rgba(6,4,20,0) 45%,rgba(6,4,20,.7) 94%)}
+.mcr.dn .mcci.cw{width:100%;--cx:0px}.mcr.dn .mcci.cl{width:0}
+.cty .mcfg:has(img[class^=ct-]){-webkit-mask:none;mask:none}
+.cty .mcsv{background:none}
+.cty .mcsd{--ct:#4a90d8;--pl:#0e1c34}.cty .c-blood{--ct:#d83848;--pl:#2a0c18}.cty .c-flip{--ct:#2fa860;--pl:#0a2820}.cty .c-chaos{--ct:#8c50d8;--pl:#1e0f3c}.cty .c-beef{--ct:#d8902c;--pl:#2e1a0c}
+/* the name on a plate in the city's colours, above the line of stats */
+.cty .mcnm{flex:0 1 auto;align-self:flex-end;margin-bottom:19px;padding:4px 6px 3px 7px;background:var(--pl);border-top:2px solid var(--ct);text-shadow:none}
+.cty .mcnm small,.mcr.me .cty .mcnm small{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;font-size:clamp(11.5px,3.2cqw,17px);text-wrap:balance}
+.cty .mcsd.l{padding-left:calc(var(--fw) * .74)}.cty .mcsd.r{padding-right:calc(var(--fw) * .74)}
+.cty .mcst{padding:2px 5px 1px;background:rgba(8,6,24,.86)}
+.cty .mcvs{text-shadow:2px 2px 0 #08061a,-2px 2px 0 #08061a,2px -2px 0 #08061a,-2px -2px 0 #08061a}
 /* the middle of the banner: the match plate, VS, the stars */
 .mcmid{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:64px}
 .mck{font:800 clamp(9px,2.6cqw,12px)/1 var(--mc-f);letter-spacing:.1em;text-transform:uppercase;color:#fff;white-space:nowrap;max-width:clamp(84px,26cqw,140px);overflow:hidden;text-overflow:ellipsis;

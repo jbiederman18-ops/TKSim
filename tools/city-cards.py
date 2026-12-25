@@ -3,14 +3,17 @@
 same 96x128 grid as the wrestlers (models.js), saved five times as big like their pictures. A wrestler covers the middle and the
 name plate the bottom, so what makes each city itself sits along the top and down both sides, above row 85 or so.
 
+It also draws cityw-beef.webp, the wide scene behind the show reveal's banners (matchcard.js). The other four wide scenes
+(cityw-tech/blood/flip/chaos.webp, 400x200) are the ones drawn for the campaign's cutscenes and aren't made here.
+
 python3 tools/city-cards.py   (needs playwright and Pillow; set CHROME_PATH if Playwright has no browser of its own)"""
 import base64, io, os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
-JS = r'''()=>{
-const W=96,H=128,INK='#170b14',C={},hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),col=c=>typeof c==='string'?(C[c]||(C[c]=hex(c))):c;
+JS = r'''([W,H,KS])=>{
+const INK='#170b14',C={},hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),col=c=>typeof c==='string'?(C[c]||(C[c]=hex(c))):c;
 const h2=(x,y,s=0)=>{let n=Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(s|0,1274126177);n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967296},sm=t=>t*t*(3-2*t);
 const vn=(x,y,s)=>{const i=Math.floor(x),j=Math.floor(y),u=sm(x-i),v=sm(y-j);return(h2(i,j,s)*(1-u)+h2(i+1,j,s)*u)*(1-v)+(h2(i,j+1,s)*(1-u)+h2(i+1,j+1,s)*u)*v},fbm=(x,y,s)=>vn(x,y,s)*.55+vn(x*2.1,y*2.1,s+7)*.3+vn(x*4.3,y*4.3,s+13)*.15;
 const B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],bay=(x,y)=>(B[(y&3)*4+(x&3)]+.5)/16,ramp=(r,t,x,y,d=.5)=>{const v=Math.max(0,Math.min(.9999,t))*(r.length-1),i=Math.floor(v);return r[v-i>.5+(bay(x,y)-.5)*d?i+1:i]};
@@ -74,10 +77,36 @@ beef(){air(['#1a3c78','#2f74b0','#6cb8d0','#f8e8a0','#ffcc5c'],['#5ca4cc','#d8f0
  /* the first ship */inked([[86,8],[91,18],[94,30],[94,58],[78,58],[78,30],[81,18]],(x,y)=>y<21?(x<86?'#ff8070':'#d83a3a'):y>46&&y<50?'#d8942a':ramp(['#8a90a8','#c8ccd8','#ffffff'],.95-(x-78)/16*.9,x,y));inked([[78,46],[78,64],[72,68],[73,54]],'#d83a3a');inked([[94,46],[94,64],[100,68],[99,54]],'#a02432');disc(86,33,5,INK);disc(86,33,4,'#c8842a');disc(86,33,3,(x,y)=>x+y<0?'#c0f8ff':'#48b8d8');
  rect(0,71,W,57,(x,y)=>{const j=(y-71)>>3,o=j&1?7:0;return (y-71)%8===7||(x+o)%14===13?'#6a5444':ramp(['#94785c','#b89c78','#d8c098'],.55+(fbm(x/5,y/5,4)-.5)*.9+((y-71)%8===0?.35:0),x,y,.5)});rect(0,66,W,6,INK);rect(0,67,W,4,(x,y)=>y===67?'#fff0a0':'#e0a030');for(let x=2;x<W;x+=8){rect(x,68,2,2,'#ffffff')}
  const CH=['....kkkkk..','...krrrrrk.','..krrwrrrrk','.krrwwrrrrk','.krrrrrrrrk','.krrrrrrrk.','..krrrrrk..','..kbbkkk...','.kbbk......','kbbk.......','.kk........'];[[2,76],[82,76]].forEach(([X,Y])=>CH.forEach((r,j)=>[...r].forEach((c,i)=>c!=='.'&&set(X+i,Y+j,{k:INK,r:'#d83048',w:'#ff9a90',b:'#fff4dc'}[c]))))}};
-const out={};for(const k in CITY){D=new Uint8ClampedArray(W*H*4);CITY[k]();const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').putImageData(new ImageData(D,W,H),0,0);out[k]=c.toDataURL()}return out}'''
+/* Meatopia City again, 400x200, for the reveal's banners (cityw-beef.webp): the first ship in the middle of the skyline, the wall, its gate
+   and the green outside. A banner shows about 100 rows from the top, half its width until somebody wins */
+CITY.wide=()=>{const X0=W/2;for(let y=0;y<H;y++)for(let x=0;x<W;x++){set(x,y,ramp(['#1a3c78','#2f74b0','#6cb8d0','#f8e8a0','#ffcc5c'],y/84+(fbm(x/30,y/9,25)-.5)*.22,x,y,.6));const v=fbm(x/34,y/5,75);if(y<60&&v>.56)set(x,y,v>.63?'#d8f0ec':'#5ca4cc')}
+ for(let y=0;y<80;y++)for(let x=0;x<W;x++){const a=Math.atan2(y-66,x-X0),d=Math.hypot(x-X0,y-66);if(Math.floor((a/Math.PI+1)*16)%2&&d<120&&(120-d)/130>bay(x,y))set(x,y,'#ffe07a',.7)}
+ old(338,17,11);
+ const tower=(X,w,t)=>{for(let y=t-w;y<80;y++){const r=y<t?Math.sqrt(Math.max(0,1-((t-y)/w)**2))*w:w;rect(Math.round(X-r)-1,y,Math.round(r*2)+2,1,INK);rect(Math.round(X-r),y,Math.round(r*2),1,(x,Y)=>Y===t||Y===t+1?'#8a4a14':ramp(['#a05c14','#d8942a','#ffcc4c','#fff4b0'],.9-(x-X+w)/(w*2)*.85,x,Y,.5))}for(let y=t+6;y<64;y+=9)for(let d=-w+4;d<w-3;d+=6)rect(Math.round(X+d),y,2,5,h2(y,X+d)>.3?'#fff8d0':'#7a3c10');rect(X,t-w-5,1,5,'#fff4b0')};
+ [[18,9,46],[52,13,34],[84,9,50],[118,12,26],[148,9,44],[170,8,32],[232,8,34],[254,12,22],[284,9,46],[312,12,36],[352,10,48],[384,13,32]].forEach(([a,b,c])=>tower(a,b,c));
+ /* the first ship */const q=(p,c)=>inked(p.map(([x,y])=>[X0+x,y]),c);
+ q([[0,2],[8,15],[13,30],[13,72],[-13,72],[-13,30],[-8,15]],(x,y)=>y<18?(x<X0?'#ff8070':'#d83a3a'):y>56&&y<61?'#d8942a':ramp(['#8a90a8','#c8ccd8','#ffffff'],.95-(x-X0+13)/26*.9,x,y));q([[-13,48],[-13,76],[-23,80],[-21,60]],'#d83a3a');q([[13,48],[13,76],[23,80],[21,60]],'#a02432');
+ disc(X0,37,8,INK);disc(X0,37,7,'#c8842a');disc(X0,37,5,(x,y)=>x+y<-1?'#c0f8ff':'#48b8d8');
+ /* the wall: a row of merlons, a gold rail, big worn blocks, buttresses */
+ const stone=(x,y,o)=>{const j=(y-72)>>3,s=j&1?9:0;return (y-72)%8===7||(x+s)%18===17?'#5c4840':ramp(['#7c6450','#a4866c','#c8ac88','#e0cca4'],.55+(fbm(x/6,y/5,4)-.5)*1+((y-72)%8===0?.3:0)+(h2((x+s)/18|0,j,2)-.5)*.35+(o||0),x,y,.5)};
+ for(let x=2;x<W;x+=16){rect(x-1,65,10,9,INK);rect(x,66,8,8,(a,b)=>b===66?'#f0dcb4':stone(a,b+6,.15))}
+ rect(0,72,W,58,(x,y)=>stone(x,y));rect(0,72,W,5,INK);rect(0,73,W,3,(x,y)=>y===73?'#fff0a0':'#e0a030');for(let x=5;x<W;x+=10)rect(x,74,2,2,'#ffffff');
+ [40,104,296,360].forEach(x=>{rect(x-8,70,16,60,INK);rect(x-7,71,14,59,(a,b)=>stone(a+5,b,.3-(a-x+7)/14*.5));rect(x-9,68,18,4,INK);rect(x-8,69,16,2,'#f0c050')});
+ /* drumstick banners */
+ const CH=['....kkkkk..','...krrrrrk.','..krrwrrrrk','.krrwwrrrrk','.krrrrrrrrk','.krrrrrrrk.','..krrrrrk..','..kbbkkk...','.kbbk......','kbbk.......','.kk........'],M={k:INK,r:'#d83048',w:'#ff9a90',b:'#fff4dc'};
+ [72,136,264,328].forEach(x=>{poly([[x-10,78],[x+10,78],[x+10,108],[x,102],[x-10,108]],INK);poly([[x-9,79],[x+9,79],[x+9,106],[x,100],[x-9,106]],(a,b)=>b<81?'#fff0a0':ramp(['#c8801c','#f0b43a','#ffd870'],.85-(a-x+9)/18*.7,a,b));CH.forEach((r,j)=>[...r].forEach((c,i)=>c!=='.'&&set(x-5+i,84+j,M[c])))});
+ /* the gate, shut, under its sign */
+ for(let y=80;y<130;y++){const r=y<100?Math.sqrt(1-((100-y)/20)**2)*22:22;rect(Math.round(X0-r)-4,y,Math.round(r)*2+8,1,INK);rect(Math.round(X0-r)-3,y,Math.round(r)*2+6,1,(a,b)=>ramp(['#a86c1c','#f0b43a','#fff0a0'],.9-(a-X0+25)/50*.7,a,b));rect(Math.round(X0-r),y,Math.round(r)*2,1,(a,b)=>(a-X0+80)%7<2||(b-80)%12<2?'#5a4a5c':'#1c1020')}
+ [[-32,1],[32,-1]].forEach(([d])=>{const x=X0+d;rect(x-1,98,3,10,INK);rect(x,99,1,9,'#8a4a14');disc(x,95,4,'#f07a28');disc(x,95,2,'#fff0a0');set(x,89,'#ffb040')});
+ /* outside */
+ for(let y=122;y<H;y++)for(let x=0;x<W;x++)set(x,y,Math.abs(x-X0)<24+(y-122)*.7+fbm(x/3,y/3,2)*3?ramp(['#a87c44','#d0a868','#e8cc90'],.5+(fbm(x/7,y/3,8)-.5)*1.5,x,y):y<124&&h2(x,y,3)>.45?'#c8f070':ramp(['#1c6438','#2f9248','#60bc4c','#a0dc58'],.72-(y-122)/110+(fbm(x/9,y/3,6)-.5)*1,x,y))};
+const out={};for(const k of KS){D=new Uint8ClampedArray(W*H*4);CITY[k]();const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').putImageData(new ImageData(D,W,H),0,0);out[k]=c.toDataURL()}return out}'''
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path=os.environ.get('CHROME_PATH') or None); pics = b.new_page().evaluate(JS); b.close()
+    b = p.chromium.launch(executable_path=os.environ.get('CHROME_PATH') or None); g = b.new_page(); pics = g.evaluate(JS, [96, 128, ['tech', 'blood', 'flip', 'chaos', 'beef']]); wide = g.evaluate(JS, [400, 200, ['wide']]); b.close()
 for k, u in pics.items():
     f = ROOT/f'city-{k}.webp'
     Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGB').resize((480, 640), 0).save(f, lossless=True, quality=100, method=6)
     print(f.name, f.stat().st_size//1024, 'KB')
+f = ROOT/'cityw-beef.webp'
+Image.open(io.BytesIO(base64.b64decode(wide['wide'].split(',')[1]))).convert('RGB').save(f, lossless=True, quality=100, method=6)
+print(f.name, f.stat().st_size//1024, 'KB')
