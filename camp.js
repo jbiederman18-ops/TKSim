@@ -227,7 +227,7 @@ function repRows(wk){const L=C().log[wk];return CAMP_WK[wk].tasks.map(id=>{const
  return `<div class="cmp-rr ${s.ok?'ok':'no'}"><span class="cmp-i">${s.ok?'✅':'❌'}</span><span class="cmp-t"><b>${T.i} ${esc(T.t)}</b><small>${s.d||''}</small>${s.ok?'':`<em>${esc(T.why)}</em>`}</span></span></div>`}).join('')}
 function campReport(wk){const c=C();const L=c&&c.log[wk];if(!L)return;const res=Object.values(L.res).filter(s=>s&&s.ok!==null);const hit=res.filter(s=>s.ok).length;const pct=res.length?hit/res.length*100:0;
  const last=wk>=CAMP_N;const nx=CAMP_WK[wk+1];
- openModal(`<div class="h mhd">Week ${wk} report card</div><div class="cmp-who"><img src="${ASSIST.img}" alt=""><div><b>${esc(ASSIST.n)}</b><span>${esc(verdict(pct))}</span></div></div>
+ openModal(`<div class="h mhd">Week ${wk} report card</div><div class="cmp-who"><img src="${staffPic(ASSIST.img)}" alt=""><div><b>${esc(ASSIST.n)}</b><span>${esc(verdict(pct))}</span></div></div>
  <div class="cmp-sum"><span><b>${hit}/${res.length}</b>checklist</span><span><b>${fr(Math.round(L.r*4)/4)}★</b>show</span><span><b>${sgn(L.g)}</b>fans</span><span><b>${sgn(L.ga)}</b>rival</span></div>
  ${repRows(wk)}<p class="muted tiny" style="margin-top:10px">Open <b>Why that rating?</b> under any segment in the results to see exactly what lifted or sank it.</p>
  ${last?`<button class="btn" onclick="closeModal();campGrad()">Your graduation report ▸</button>`:`<div class="muted" style="margin:8px 0">Next week: <b>${esc(nx?nx.n:'')}</b></div><button class="btn" onclick="closeModal()">On to week ${wk+1} ▸</button>`}`)}
@@ -237,7 +237,7 @@ window.campGrad=function(){const c=C();if(!c)return;const sc=campScore();
  const miss={};wks.forEach(w=>{const res=c.log[w].res;for(const id in res)if(res[id]&&res[id].ok===false)miss[id]=(miss[id]||0)+1});
  const top=Object.keys(miss).sort((a,b)=>miss[b]-miss[a]).slice(0,3);
  const war=tvc(()=>fanWar('p')-fanWar('ai'),S.fans.p-S.fans.ai);
- openModal(`<div class="h mhd">Graduation report</div><div class="cmp-who"><img src="${ASSIST.img}" alt=""><div><b>${esc(ASSIST.n)}</b><span>${esc(verdict(sc.pct))}</span></div></div>
+ openModal(`<div class="h mhd">Graduation report</div><div class="cmp-who"><img src="${staffPic(ASSIST.img)}" alt=""><div><b>${esc(ASSIST.n)}</b><span>${esc(verdict(sc.pct))}</span></div></div>
  <div class="cmp-sum"><span><b>${sc.hit}/${sc.all}</b>checklist</span><span><b>${sc.pct}%</b>score</span><span><b>${war>=0?'+':'−'}${fansTxt(Math.abs(war))}</b>${war>=0?'ahead':'behind'}</span></div>
  ${wks.map(w=>{const L=c.log[w];const r=Object.values(L.res).filter(s=>s&&s.ok!==null);return `<div class="cmp-rr ok"><span class="cmp-i">${w===CAMP_N?'🏟️':'📺'}</span><span class="cmp-t"><b>Week ${w}: ${esc(CAMP_WK[w].n)}</b><small>${r.filter(s=>s.ok).length}/${r.length} · ${fr(Math.round(L.r*4)/4)}★ · ${sgn(L.g)} fans</small></span></div>`}).join('')}
  ${top.length?`<div class="h small" style="margin-top:12px">Take these into your career</div>${top.map(id=>`<div class="cmp-rr no"><span class="cmp-i">${CAMP_T[id].i}</span><span class="cmp-t"><b>${esc(CAMP_T[id].t)}</b><em>${esc(CAMP_T[id].why)}</em></span></div>`).join('')}`:'<p>You hit everything. Every single box. I need to sit down.</p>'}

@@ -260,11 +260,11 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mcch{font:800 clamp(8.5px,2.5cqw,11px)/1.15 var(--mc-f);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--mc-a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
 .mcpt{font:600 10px/1.2 'Barlow',sans-serif;color:rgba(255,255,255,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
 /* home cities (mcCity): the picture is drawn at a whole number of screen pixels on a phone, and never smaller than the banner */
-.mcci{position:absolute;top:0;bottom:0;width:50%;z-index:-1;image-rendering:pixelated;background-size:max(400px,100cqw) auto;background-position:calc(50% + var(--cx,0px)) var(--cy,5%);transition:width .55s cubic-bezier(.3,.9,.3,1),background-position .55s cubic-bezier(.3,.9,.3,1)}
+.mcci{position:absolute;top:0;bottom:0;width:50%;z-index:-1;image-rendering:pixelated;background-size:max(400px,100cqw) auto;background-position:calc(50% + var(--cx,0px)) 0;transition:width .55s cubic-bezier(.3,.9,.3,1),background-position .55s cubic-bezier(.3,.9,.3,1)}
 .mcci.l,.mcci.one{left:0;--cx:26px}.mcci.r{right:0;--cx:-26px}.mcci.one{width:100%}.mcci.twin{--cx:-150px}
-.mcci.tech{background-image:url(cityw-tech.webp);--cy:6%}.mcci.blood{background-image:url(cityw-blood.webp);--cy:42%}.mcci.flip{background-image:url(cityw-flip.webp);--cy:32%}.mcci.chaos{background-image:url(cityw-chaos.webp);--cy:5%}.mcci.beef{background-image:url(cityw-beef.webp);--cy:4%}
-.mcci::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(6,4,20,.72),rgba(6,4,20,0) 26px),linear-gradient(90deg,rgba(6,4,20,0) 45%,rgba(6,4,20,.7) 94%)}
-.mcci.r::after{background:linear-gradient(0deg,rgba(6,4,20,.72),rgba(6,4,20,0) 26px),linear-gradient(270deg,rgba(6,4,20,0) 45%,rgba(6,4,20,.7) 94%)}
+.mcci.tech{background-image:url(cityw-tech.webp)}.mcci.blood{background-image:url(cityw-blood.webp)}.mcci.flip{background-image:url(cityw-flip.webp)}.mcci.chaos{background-image:url(cityw-chaos.webp)}.mcci.beef{background-image:url(cityw-beef.webp)}
+.mcci::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(6,4,20,.72),rgba(6,4,20,0) 26px),linear-gradient(90deg,rgba(6,4,20,0) 50%,rgba(6,4,20,.5) 96%)}
+.mcci.r::after{background:linear-gradient(0deg,rgba(6,4,20,.72),rgba(6,4,20,0) 26px),linear-gradient(270deg,rgba(6,4,20,0) 50%,rgba(6,4,20,.5) 96%)}
 .mcr.dn .mcci.cw{width:100%;--cx:0px}.mcr.dn .mcci.cl{width:0}
 .cty .mcfg:has(img[class^=ct-]){-webkit-mask:none;mask:none}
 .cty .mcsv{background:none}
@@ -272,6 +272,7 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 /* the name on a plate in the city's colours, above the line of stats */
 .cty .mcnm{flex:0 1 auto;align-self:flex-end;margin-bottom:19px;padding:4px 6px 3px 7px;background:var(--pl);border-top:2px solid var(--ct);text-shadow:none}
 .cty .mcnm small,.mcr.me .cty .mcnm small{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;font-size:clamp(11.5px,3.2cqw,17px);text-wrap:balance}
+.cty .mcnm:not(:has(.mcpt)) small{-webkit-line-clamp:4}
 .cty .mcsd.l{padding-left:calc(var(--fw) * .74)}.cty .mcsd.r{padding-right:calc(var(--fw) * .74)}
 .cty .mcst{padding:2px 5px 1px;background:rgba(8,6,24,.86)}
 .cty .mcvs{text-shadow:2px 2px 0 #08061a,-2px 2px 0 #08061a,2px -2px 0 #08061a,-2px -2px 0 #08061a}

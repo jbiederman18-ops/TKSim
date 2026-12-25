@@ -75,7 +75,7 @@ function draw(first){const seg=(k,l)=>`<div class="chips">${l.map(([v,n])=>`<but
  <button type="button" class="btn sec" onclick="sbsDice()">🎲 Random look</button></div></div>
  ${lookTabs(E.tab,'sbsTab',['who','Wrestler'])}${E.tab==='who'?who():lookBody(E,E.look,E.tab,'sbsLook')}
  <button class="btn mt" onclick="sbsSave()">${E.isNew?'Add to the cast':'Save changes'}</button>${w&&w.sbo?`<button class="btn sec danger" onclick="sbsDel()">Delete</button>`:w&&changed(w)?`<button class="btn sec" onclick="sbsOrig()">Back to the original</button>`:''}<button class="btn ghost" onclick="closeModal()">Cancel</button>`,!first)}
-window.sbsText=(k,v)=>{E[k]=v;if(k==='name'){const n=document.querySelector('#modal .lkcard .tcn');if(n)n.textContent=v||'Ring name'}};
+window.sbsText=(k,v)=>{E[k]=v;if(k==='name'){const n=document.querySelector('#modal .lkcard .tcn');if(n){if(n.closest('.pxc'))n.outerHTML=cardName(v||'Ring name');else n.textContent=v||'Ring name'}}};
 window.sbsStat=(k,v)=>{E[k]=num(v);const b=document.getElementById('sbv_'+k),p=document.getElementById('sbPrice');if(b)b.textContent=E[k];if(p)p.textContent=price()};
 window.sbsSet=(k,v)=>{E[k]=v;if(k==='g')E.look=lookClean(E.look,E);if(E.trS==='hilite'&&E.fgc!=='flip')E.trS='work';draw()};
 window.sbsLook=(k,v)=>{lookPut(E.look,k,v,E);draw()};window.sbsTab=t=>{E.tab=t;draw()};window.sbsDice=()=>{E.look=lookRandom(E);draw()};
@@ -111,16 +111,24 @@ const st=document.createElement('style');st.textContent=`
 .pf-bio{margin-top:6px;font-size:14px;line-height:1.35;color:var(--text)}
 /* the home cities, on the same pixels as the wrestler in front of them */
 img.ct-tech{background:url(city-tech.webp) 50% 18%/cover}img.ct-blood{background:url(city-blood.webp) 50% 18%/cover}img.ct-flip{background:url(city-flip.webp) 50% 18%/cover}img.ct-chaos{background:url(city-chaos.webp) 50% 18%/cover}img.ct-beef{background:url(city-beef.webp) 50% 18%/cover}
-.mcfg img[class^=ct-]{background:none}.fgi.fgpx{fill:currentColor;stroke:none;shape-rendering:crispEdges}
+.mcfg img[class^=ct-]{background:none}
+/* the staff, drawn like the cast (staffPic, sbs.js) */
+html.mtp .nexav{background-image:url(px-netexecs.webp)}html.mtp .nexav.m-happy{background-image:url(px-netexecs-happy.webp)}html.mtp .nexav.m-party{background-image:url(px-netexecs-party.webp)}html.mtp .nexav.m-down{background-image:url(px-netexecs-down.webp)}
+html.mtp #modal .nexboard{background-image:url(px-netboard.webp)}html.mtp #modal .nexboard.m-happy{background-image:url(px-netboard-happy.webp)}html.mtp #modal .nexboard.m-party{background-image:url(px-netboard-party.webp)}html.mtp #modal .nexboard.m-down{background-image:url(px-netboard-down.webp)}
+html.mtp .xrav{background:#1d4c58 url(px-x-redditino.webp) 50% 12%/190% auto no-repeat}html.mtp .xrav.xrm{background:#1d4c58}html.mtp .xrav.xrm img{object-fit:cover;object-position:50% 8%}
+html.mtp .xr-ph .tcf{background:#1d4c58}html.tcards.mtp .xr-ph .tkc .tcp{inset:0}html.tcards.mtp .xr-ph .tkc .tcp img{object-fit:cover;object-position:50% 0}html.mtp #tut .tut-av,html.mtp #modal .cmp-who img{background:#22304a;object-position:50% 12%}
+.fgi.fgpx{fill:currentColor;stroke:none;shape-rendering:crispEdges}
 /* the card: nothing written over the wrestler. A plate in the city's colours holds the words, and the style's mark hangs on its edge */
 .tkc.pxc{--ct:#4a90d8;--pl:#0e1c34}.pxc.blood{--ct:#d83848;--pl:#2a0c18}.pxc.flip{--ct:#2fa860;--pl:#0a2820}.pxc.chaos{--ct:#8c50d8;--pl:#1e0f3c}.pxc.beef{--ct:#d8902c;--pl:#2e1a0c}
 .tkc.pxc .tcf.ph::after,.tkc.pxc .tkst::before{display:none}
-.tkc.pxc .tcb{background:var(--pl);border-top:max(2px,calc(var(--w)*.021)) solid var(--ct);padding:calc(var(--w)*.04) 4px calc(var(--w)*.045) 10px}
-.tkc.pxc .tcn{font-size:calc(var(--w)*.135);text-shadow:none}.tkc.pxc .tcn.ln{font-size:calc(var(--w)*.118)}.tkc.pxc .tcn.xl{font-size:calc(var(--w)*.085)}
-.tkc.pxc :is(.tkst,.tcc){text-shadow:none}.tkc.pxc .tkst{margin-top:calc(var(--w)*.03)}
+.tkc.pxc .tcb{background:var(--pl);border-top:max(2px,calc(var(--w)*.021)) solid var(--ct);padding:calc(var(--w)*.03) 4px calc(var(--w)*.035) 10px}
+.tkc.pxc .tcn{font-size:calc(var(--w)*var(--fs));line-height:.95;text-shadow:none}.pxc .tcn span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-wrap:balance}.pxc .tcn.one span{display:block;white-space:nowrap;text-overflow:ellipsis;overflow-wrap:normal}
+.pxc .tcn small{display:block;font-size:calc(var(--w)*var(--fs));line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:color-mix(in srgb,var(--ct) 45%,#fff)}
+.tkc.pxc :is(.tkst,.tcc){text-shadow:none}.tkc.pxc .tkst{margin-top:calc(var(--w)*.02)}.tkc.pxc .tcc{font-size:calc(var(--w)*.095)}.tkc.pxc .tkst+.tcc{margin-top:calc(var(--w)*.01)}
 .tkc.pxc .tcfg{position:absolute;left:5px;bottom:100%;margin:0;gap:0}.tkc.pxc .tcfg i[class]{background:var(--ct);color:#fff6e0;box-shadow:none}.tkc.pxc .tcfg i.fg-ace{background:var(--gold);color:#1b1406}.tkc.pxc .tcfg .fgi{width:80%;height:80%}
 .tkc.pxc .tcgo{top:auto;bottom:100%}.tkc.pxc.ch .tcb{padding-bottom:calc(var(--w)*.2)}
 .sbgrid .pxc .tcc.t{display:none}
+/* a rested wrestler needs no word for it: the line is there when stamina has something to say */.tkc.pxc .tcc.fresh{display:none}
 html.lk-hy .sbc .chip.on{background:none;color:var(--mut);box-shadow:inset 0 0 0 1px #3a3b42}.sbc .chip.on::before{content:'';display:inline-block;width:8px;height:8px;margin-right:6px;background:var(--good)}
 @media (min-width:1100px){.sbgrid{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}html.tcards .sbgrid .tkc{--w:132px}}`;document.head.appendChild(st);
 })();
