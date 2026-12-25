@@ -53,8 +53,18 @@ function html(){const l=games(),g=target(l),as=live(g)?S.as:g&&g.as;
  return `<div class="ttbg" aria-hidden="true"></div><div class="tthand" aria-hidden="true" style="--cardbg:url(${as?'card-bg-80s.jpg':'card-bg.jpg'})">${cards(g)}</div>
  <div class="ttmain"><h1 class="ttlogo">TKSIM</h1><nav class="ttnav" aria-label="Main menu">${plate(g)}<div class="ttms">${menu(l,g)}</div></nav>
  <div class="ttft"><button onclick="titleSaves()">Saves &amp; backups</button><span>${APP_VERSION}</span></div></div>`}
+/* The cards are dealt in once, when the menu opens. A redraw while it's up (artwork or photos arriving, a sync) changes only the
+   parts that differ and keeps each card's own .tcf, which carries the deal, so nothing is dealt twice. A pixel look fills in its
+   own picture (looks.js, data-lk), so its src doesn't count as a difference. */
+const plain=h=>h.replace(/src="[^"]*"(?= data-lk=)/g,'');
+const parts=h=>{const t=document.createElement('template');t.innerHTML=h;const c=t.content;return {hand:c.querySelector('.tthand'),cards:[...c.querySelectorAll('.tthand>.tkc')],main:c.querySelector('.ttmain')}};
+function patch(e,h){const a=parts(BUILT),b=parts(h),hand=e.querySelector('.tthand'),live=[...e.querySelectorAll('.tthand>.tkc')],main=e.querySelector('.ttmain');
+ if(!hand||!main||live.length!==b.cards.length||a.cards.length!==b.cards.length)return false;
+ if(a.hand.getAttribute('style')!==b.hand.getAttribute('style'))hand.setAttribute('style',b.hand.getAttribute('style'));
+ b.cards.forEach((c,i)=>{if(plain(a.cards[i].outerHTML)===plain(c.outerHTML))return;live[i].className=c.className;live[i].querySelector('.tcf').innerHTML=c.querySelector('.tcf').innerHTML});
+ if(a.main.outerHTML!==b.main.outerHTML)main.replaceWith(b.main);return true}
 function draw(){const e=$id('ttl');if(!e)return;const h=html();if(h===BUILT)return;const f=e.contains(document.activeElement)?[...e.querySelectorAll('button')].indexOf(document.activeElement):-1;
- e.innerHTML=BUILT=h;if(f>=0){const b=e.querySelectorAll('button')[f];if(b)b.focus()}}
+ if(!BUILT||!patch(e,h))e.innerHTML=h;BUILT=h;if(f>=0&&!e.contains(document.activeElement)){const b=e.querySelectorAll('button')[f];if(b)b.focus()}}
 window.titleRefresh=()=>{if(UP)draw()};
 window.titleShow=function(){if(typeof LIVE!=='undefined'&&LIVE)return;if(typeof TUT!=='undefined'&&TUT){TUT=null;tutHide()}if(S)try{save()}catch(e){}
  /* up first, so closing a sheet doesn't bring on the next one */
