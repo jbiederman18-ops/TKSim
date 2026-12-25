@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1015';
+const APP_VERSION='v1016';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -2731,21 +2731,17 @@ function render(){const app=$('#app');
    aiT=null;const c=draftChoice('ai');if(c)draftPick(c.id,'ai');render()};
   aiT=setTimeout(tick,800)}}
 
-function setupView(){const n=shelfList().length?gamesList().length:0;
+function setupView(){
  return `${pageHead('Ratings war','New game','<button class="mini" onclick="titleShow()">‹ Main menu</button>')}
-<div class="ngwrap"><div class="ngmain"><div class="card"><div class="ngr"><div><label>Your GM name</label><input id="gmName" maxlength="24" placeholder="Your name" value="${esc(NG.gm)}" oninput="NG.gm=this.value"></div>
-<div><label>Rival GM name</label><input id="rvName" maxlength="24" value="${esc(NG.rv)}" oninput="NG.rv=this.value"></div></div>
-<div class="ngr"><div><label>Your show</label><input id="shName" maxlength="24" placeholder="${SHOWS[0]}" value="${esc(NG.sh)}" oninput="NG.sh=this.value"></div>
-<div><label>Rival show</label><input id="rsName" maxlength="24" placeholder="${SHOWS[1]}" value="${esc(NG.rs)}" oninput="NG.rs=this.value"></div></div>
-<div class="ngr"><div><label>Roster</label>${rosterDD()}</div>
-<div><label>Difficulty</label>${diffDD()}</div></div>
-${brPick({name:NG.sh||SHOWS[0],dflt:SHOWS[0],input:'shName',classic:true,sel:BRSEL})}
-<button class="btn mt" onclick="startGame()">Start new game</button></div></div>
-<div class="ngside">${n?toolRow('⇄','Your games',`${n} saved game${n===1?'':'s'} · pick one up where you left off`,'openGames()'):''}<!--setup-rows-->
-<div class="card"><div class="h small">Saves &amp; backups</div><div class="muted tiny" style="margin:2px 0 8px">Works offline, and progress saves automatically. Bring a game over from another device or a backup file.</div>
-<div class="row"><button class="btn sec" onclick="importSave()">Load save file</button><button class="btn sec" onclick="restoreAll()">Restore backup</button></div>
-<button class="btn sec" onclick="cloudLinkForm()">☁️ Load my cloud save</button></div>
-${mpSetupCard()}</div></div>`}
+<div class="ngwrap"><div class="card ngset"><label>Roster</label>${rosterTiles(Object.keys(ROSTERS))}
+<label>Difficulty</label>${diffPick()}
+<div class="ngr"><div><label>Your GM name</label><input id="gmName" maxlength="24" placeholder="Your name" value="${esc(NG.gm)}" oninput="NG.gm=this.value"></div>
+<div><label>Your show</label><input id="shName" maxlength="24" placeholder="${SHOWS[0]}" value="${esc(NG.sh)}" oninput="NG.sh=this.value"></div>
+<div><label>Rival GM name</label><input id="rvName" maxlength="24" value="${esc(NG.rv)}" oninput="NG.rv=this.value"></div>
+<div><label>Rival show</label><input id="rsName" maxlength="24" placeholder="${SHOWS[1]}" value="${esc(NG.rs)}" oninput="NG.rs=this.value"></div></div></div>
+<div class="card nglook">${brPick({name:NG.sh||SHOWS[0],dflt:SHOWS[0],input:'shName',classic:true,sel:BRSEL,fold:true})}</div>
+<div class="nggo"><button class="btn" onclick="startGame()">Start new game</button></div>
+<div class="ngmore"><!--setup-rows--><div class="ngload"><span>Have a save already?</span><button class="mini" onclick="importSave()">Load save file</button><button class="mini" onclick="restoreAll()">Restore backup</button><button class="mini" onclick="cloudLinkForm()">Load cloud save</button></div></div></div>`}
 let SDIFF='normal';
 /* the new-game form as it's typed: it outlives a redraw, a look at the main menu and a training camp or challenge started from it */
 const NG={gm:'',rv:'The Rival Office',sh:'',rs:''};
@@ -2756,8 +2752,10 @@ function soloShowForm(){if(ON()||!S)return;openModal(`<div class="h mhd">Your sh
  ${brPick({input:'ssP',name:showNames().p,dflt:SHOWS[0],classic:true,sel:brandOf('p')})}<button class="btn mt" onclick="soloShowSave()">Save</button><button class="btn ghost" onclick="closeModal()">Cancel</button>`)}
 function soloShowSave(){const n=showPair($('#ssP').value,$('#ssA').value);if(n)S.show=n;else delete S.show;if(BRSEL)S.brand=Object.assign({},S.brand,{p:BRSEL});else if(S.brand)delete S.brand.p;BRSEL=null;save();closeModal();render();toast(`You now book ${showNames().p}.`)}
 const DIFFS={easy:['Easy'],normal:['Normal'],hard:['Hard']};
-function diffDD(){const keepIn=()=>render();
- return dd('diff',{title:DIFFS[SDIFF][0],sub:diffWords(SDIFF),rerender:keepIn,opts:Object.entries(DIFFS).map(([k,[n]])=>({t:n,sub:diffWords(k),on:k===SDIFF,pick:()=>{SDIFF=k;keepIn()}}))})}
+function diffPick(){return `<div class="ngseg" role="group" aria-label="Difficulty">${Object.entries(DIFFS).map(([k,[n]])=>`<button class="${k===SDIFF?'on':''}" aria-pressed="${k===SDIFF}" onclick="diffSet('${k}',this)">${n}</button>`).join('')}</div><p class="ngsay" aria-live="polite">${diffWords(SDIFF)}</p>`}
+function diffSet(k,e){SDIFF=k;segOn(e);e.parentNode.nextElementSibling.textContent=diffWords(k)}
+/* one of a row of choices, marked where it stands: nothing redraws, so whatever is typed on the form stays put */
+function segOn(e){for(const b of e.parentNode.children){b.classList.toggle('on',b===e);b.setAttribute('aria-pressed',b===e)}}
 function startGame(){const g=($('#gmName').value||'').trim()||'You';const r=($('#rvName').value||'').trim()||'The Rival Office';newGame(g,r,SDIFF,null,{as:SROS==='as',sbs:SROS==='sbs'});soloShows();tab='home';render();loadRepoPhotos()}
 let CF=null;
 function openCreate(id){if(mpLocked())return;DDO=null;const w=id&&S.w[id];
@@ -3771,10 +3769,10 @@ let MPN=2;
 function mpHostForm(){if(!mpAvail())return mpNeedSetup();if(typeof SROS!=='undefined'&&SROS==='sbs')SROS='2026';/* Meatopia is a solo mode */openModal(`<div class="h mhd">Host an online league</div><p class="muted">Each GM runs a brand. Everyone books at the same time, cards stay secret until the week airs, and the biggest audience at ${PPVS[SEASON]} wins.</p>
  <label>Your GM name</label><input id="mpName" maxlength="24" value="${esc(S&&!ON()?S.gm:LS.get('tksim_name')||'')}" placeholder="Your name">
  <label>Your show's name</label><input id="mpShow" maxlength="24" value="${esc(LS.get('tksim_show')||'')}" placeholder="e.g. Monday Mayhem">
- ${brPick({input:'mpShow',name:LS.get('tksim_show')})}
  <label>League size</label><div class="chips" id="mpN">${[2,3,4].map(n=>`<button class="chip ${MPN===n?'on':''}" onclick="MPN=${n};document.querySelectorAll('#mpN .chip').forEach((c,i)=>c.classList.toggle('on',i===${n-2}))">${n} GMs</button>`).join('')}</div>
  <p class="muted tiny">With 3 or 4 GMs every show competes each week, ranked 1st to last. The size is fixed once the league starts.</p>
- ${typeof ROSTERS!=='undefined'?`<label>Roster</label><div class="chips" id="mpRos">${Object.entries(ROSTERS).filter(([k])=>k!=='sbs').map(([k,n])=>`<button class="chip ${SROS===k?'on':''}" data-k="${k}" onclick="SROS='${k}';document.querySelectorAll('#mpRos .chip').forEach(c=>c.classList.toggle('on',c.dataset.k==='${k}'))">${esc(n)}</button>`).join('')}</div>`:''}
+ <label>Roster</label>${rosterTiles(Object.keys(ROSTERS).filter(k=>k!=='sbs'))}
+ ${brPick({input:'mpShow',name:LS.get('tksim_show'),fold:true})}
  <button class="btn mt" id="mpGo" onclick="mpHost()">Create league</button><button class="btn ghost" onclick="closeModal()">Cancel</button>`)}
 async function mpHost(){const name=($('#mpName').value||'').trim();if(!name){$('#mpName').focus();return toast('Add your GM name — it\'s what the other GMs see.')}LS.set('tksim_name',name);const show=cleanShow($('#mpShow').value,0);if($('#mpShow').value.trim())LS.set('tksim_show',show);const b=$('#mpGo');b.disabled=true;b.textContent='Creating…';const n=MPN;
  try{if(S&&!ON())saveLocal();const code=newCode(6),key=newCode(8);
@@ -3787,7 +3785,7 @@ function mpJoinForm(code){if(!mpAvail())return mpNeedSetup();code=code?mpCodeIn(
  <label>Your GM name</label><input id="mpName" maxlength="24" value="${esc(LS.get('tksim_name')||(S&&!ON()?S.gm:''))}" placeholder="Your name">
  <label>Your show's name</label><input id="mpShow" maxlength="24" value="${esc(LS.get('tksim_show')||'')}" placeholder="e.g. Monday Mayhem">
  <p class="muted tiny" style="margin-top:-4px">Leave it blank for a classic show name.</p>
- ${brPick({input:'mpShow',name:LS.get('tksim_show')})}
+ ${brPick({input:'mpShow',name:LS.get('tksim_show'),fold:true})}
  <button class="btn mt" id="mpGo" onclick="mpJoin()">Join</button><button class="btn ghost" onclick="closeModal()">Cancel</button>`);if(code&&!$('#mpName').value)setTimeout(()=>{const i=$('#mpName');if(i)i.focus()},350)}
 /* what the player typed or pasted: a code, a seat code, an invite link (?join=CODE) or the whole invite message */
 function mpCodeIn(t){t=String(t||'').toUpperCase();const m=t.match(/[?&]JOIN=([A-Z0-9]{6})\b/)||t.match(/\bCODE:?\s*([A-Z0-9]{6}(?:-[A-Z0-9]{6,12})?)\b/);return m?m[1]:t.trim().replace(/\s+/g,'')}

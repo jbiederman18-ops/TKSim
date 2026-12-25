@@ -77,22 +77,25 @@ function brNameId(id,txt){const t=esc(txt==null?'':txt),b=brThemeId(id);if(!b)re
 function brName(k,txt){return brNameId(brandOf(k),txt)}
 
 /* ---- the picker: a live poster on top, the looks as small posters, and Mix your own (colours, lettering, backdrop) ---- */
-let BRSEL=null,OPEN=false;
+let BRSEL=null,OPEN=false,ALL=false;
 function brDefault(){const s=LS.get('tksim_brand');return brOk(s)?s:BR_IDS[0]}
-/* o: name (the show), input (the name field to follow), sel (the current pick), classic (solo's extra choice: the show's own look) */
+/* o: name (the show), input (the name field to follow), sel (the current pick), classic (solo's extra choice: the show's own look),
+   fold (on a phone, only the poster until Change the look is tapped) */
 function brPick(o){o=o||{};BRSEL=brOk(o.sel)?o.sel:o.classic?null:brDefault();const p=parts(BRSEL);OPEN=!!p&&join(p).includes('.');
- return `<label>Your show's look</label><div class="brpick"${o.input?` data-in="${o.input}"`:''}${o.classic?' data-cl="1"':''}${o.dflt?` data-nm="${esc(o.dflt)}"`:''}>${inner(String(o.name||'').trim()||'Your show',!!o.classic)}</div>`}
+ return `<label>Your show's look</label><div class="brpick"${o.input?` data-in="${o.input}"`:''}${o.classic?' data-cl="1"':''}${o.dflt?` data-nm="${esc(o.dflt)}"`:''}${o.fold?' data-fold="1"':''}>${inner(String(o.name||'').trim()||'Your show',!!o.classic,!!o.fold)}</div>`}
 const bk=(id,b)=>{const t=brThemeId(id),a=t.art.bk;return `background:${a?a+',':''}${b?t.pal[0]:t.pal[1]}`};
-function inner(nm,cl){const on=BRSEL,q=parts(on)||['prime','prime','prime'],mix=!!on&&on.includes('.');
+function inner(nm,cl,fold){const on=BRSEL,q=parts(on)||['prime','prime','prime'],mix=!!on&&on.includes('.');
  const sw=id=>{const b=BRANDS[id],t=brThemeId(id);return `<button type="button" class="brsw${on===id?' on':''}" aria-pressed="${on===id}" onclick="brSel('${id}',this)" style="--b1:${b.pal[1]};--ba:${b.pal[2]};--bb:${b.pal[3]};--bf:${b.f};--bk:${b.k};--bls:${b.ls};--btt:${b.tt||'uppercase'};--bart:${t.art.bk||'none'}"><span class="brsn" style="--bl:${nm.length}">${esc(nm)}</span><span class="brsl">${esc(b.n)}</span></button>`};
  const opt=(i,v,st,txt,lab)=>`<button type="button" class="bropt${q[i]===v&&on?' on':''}" aria-pressed="${q[i]===v&&!!on}" aria-label="${esc(lab)}" title="${esc(lab)}" onclick="brPart(${i},'${v}',this)" style="${st}">${txt}</button>`;
  return `<div class="brpvw">${typeof mcSample==='function'?mcSample(on,nm):''}</div>
- <div class="brgrid">${cl?`<button type="button" class="brsw brcl${on===null?' on':''}" aria-pressed="${on===null}" onclick="brSel('',this)"><span class="brsn" style="--bl:${nm.length}">${esc(nm)}</span><span class="brsl">Classic</span></button>`:''}${BR_IDS.map(sw).join('')}</div>
+ ${fold?`<button type="button" class="mini brmore" aria-expanded="${ALL}" onclick="brAll(this)">${ALL?'Close the looks ▴':'Change the look ▾'}</button>`:''}
+ <div class="brall${fold&&!ALL?' shut':''}"><div class="brgrid">${cl?`<button type="button" class="brsw brcl${on===null?' on':''}" aria-pressed="${on===null}" onclick="brSel('',this)"><span class="brsn" style="--bl:${nm.length}">${esc(nm)}</span><span class="brsl">Classic</span></button>`:''}${BR_IDS.map(sw).join('')}</div>
  <details class="brmix"${OPEN?' open':''} ontoggle="brOpen(this.open)"><summary>Mix your own${mix?' <b>✓</b>':''}</summary>
  <span class="brml">Colors</span><div class="bropts c">${BR_IDS.map(id=>{const c=BRANDS[id].pal;return opt(0,id,`background:linear-gradient(90deg,${c[1]} 0 40%,${c[2]} 40% 72%,${c[3]} 72%)`,'',BRANDS[id].n+' colors')}).join('')}</div>
  <span class="brml">Lettering</span><div class="bropts t">${BR_IDS.map(id=>{const b=BRANDS[id];return opt(1,id,`font-family:${b.f},sans-serif;--ok:${b.k}`,'Aa',b.n+' lettering')}).join('')}</div>
- <span class="brml">Backdrop</span><div class="bropts b">${AR_IDS.map(id=>{const c=BRANDS[q[0]].pal,a=ART[id].f(c[2],c[3]).bk||`radial-gradient(circle,${al(c[3],.6)} 1px,transparent 1.6px) 0 0/6px 6px`;return opt(2,id,`background:${a},${c[0]}`,`<i>${esc(ART[id].n)}</i>`,ART[id].n+' backdrop')}).join('')}</div></details>`}
-function redraw(p){if(!p)return;const f=p.dataset.in&&document.getElementById(p.dataset.in);p.innerHTML=inner(String(f&&f.value||'').trim()||p.dataset.nm||'Your show',!!p.dataset.cl)}
+ <span class="brml">Backdrop</span><div class="bropts b">${AR_IDS.map(id=>{const c=BRANDS[q[0]].pal,a=ART[id].f(c[2],c[3]).bk||`radial-gradient(circle,${al(c[3],.6)} 1px,transparent 1.6px) 0 0/6px 6px`;return opt(2,id,`background:${a},${c[0]}`,`<i>${esc(ART[id].n)}</i>`,ART[id].n+' backdrop')}).join('')}</div></details></div>`}
+function brAll(el){ALL=!ALL;redraw(el.closest('.brpick'))}
+function redraw(p){if(!p)return;const f=p.dataset.in&&document.getElementById(p.dataset.in);p.innerHTML=inner(String(f&&f.value||'').trim()||p.dataset.nm||'Your show',!!p.dataset.cl,!!p.dataset.fold)}
 function brSel(id,el){BRSEL=id||null;OPEN=false;redraw(el&&el.closest('.brpick'))}
 /* one part of a mix; from Classic it starts from the first look */
 function brPart(i,v,el){const p=(parts(BRSEL)||parts(BR_IDS[0])).slice();p[i]=v;BRSEL=join(p);OPEN=true;redraw(el&&el.closest('.brpick'))}
@@ -100,6 +103,6 @@ function brPart(i,v,el){const p=(parts(BRSEL)||parts(BR_IDS[0])).slice();p[i]=v;
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.id)return;const p=document.querySelector(`.brpick[data-in="${t.id}"]`);if(p)redraw(p)});
 /* the league's picks (seat → id) into this device's view; a seat that hasn't picked keeps its show's own look */
 function brApply(brands){if(!brands||typeof S==='undefined'||!S||!S.online)return;S.online.brand=S.online.brand||{};for(const k in brands)if(brOk(brands[k])&&BK.test(k))S.online.brand[localKey(k)]=brands[k]}
-Object.assign(window,{BRANDS,brandOf,brTheme,brThemeId,brName,brNameId,brPick,brSel,brPart,brOpen:v=>{OPEN=v},brApply,brOk,brDefault});
+Object.assign(window,{BRANDS,brandOf,brTheme,brThemeId,brName,brNameId,brPick,brSel,brPart,brAll,brOpen:v=>{OPEN=v},brApply,brOk,brDefault});
 Object.defineProperty(window,'BRSEL',{get:()=>BRSEL,set:v=>{BRSEL=v}});
 })();
