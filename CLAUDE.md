@@ -87,7 +87,6 @@ v510 converted the old wrappers mechanically, so their label is the file name.
 | `rebrand.js` | Fresh-start sheet (makeover, new ring name, face/heel) before a call-up or a prospect signing, ROH or AEW (v341, v944) |
 | `history.js`, `hype.js`, `titlepic.js` | History book, PPV build-up, title picture |
 | `squash.js`, `openchal.js`, `teamsug.js` | Squash matches, open challenges, suggested tag teams |
-| `challenges.js` | Challenge scenarios |
 | `scenarios.js`, `scenarios2.js`, `crises2.js` | Content packs (promo scenes, events) |
 | `fx.js`, `sfx.js` | Broadcast effects, sound |
 | `belts.js`, `cut.js` | Belt photos; card photos. All Stars grid cards are built in a worker (`GW_SRC`) with its own copy of the card drawing — change the card look in both places (docs/systems.md) |

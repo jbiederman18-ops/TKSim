@@ -2,7 +2,7 @@
    What the game opens on: the TKSIM wordmark, a hand of wrestler cards, a Continue plate painted in your show's own look
    (brand.js) and the main menu. It lies over the page (#ttl, under the sheets), so whatever is loaded is already drawn behind
    it and Continue is instant; the page underneath is inert until it goes. While it's up (titleUp) nothing starts by itself:
-   the tour, camp lessons, challenge results, a rival's draft pick and league catch-ups all wait (tutAuto, campAuto, draftHold,
+   the tour, camp lessons, a rival's draft pick and league catch-ups all wait (tutAuto, campAuto, draftHold,
    afterIdle), and titleHide() redraws the game, which sets them off.
    It goes away when a game starts or opens (newGame, afterSoloLoad, mpOpen…, go). It's skipped when the game was opened from
    an alert or an invite link. Loaded last. */
@@ -47,8 +47,7 @@ function menu(l,g){const wait=l.filter(x=>x.turn==='mine'&&x!==g).length;
  <button class="ttm" disabled><b>Battle for Meatopia</b><span>Coming soon</span></button>
  ${row('Create a wrestler',(n=>n?`${n} made so far`:'For Meatopia')(cawCount()),'openCaws()')}
  ${row('Online league','Host or join, 2 to 4 GMs','titleLeague()')}
- ${row('Training camp',l.length?'Learn the game in 4 weeks':'New here? Start here',"titleFresh('camp')",!l.length)}
- ${row('Challenges','One season, one goal',"titleFresh('chal')")}`}
+ ${row('Training camp',l.length?'Learn the game in 4 weeks':'New here? Start here',"titleCamp()",!l.length)}`}
 function html(){const l=games(),g=target(l),as=live(g)?S.as:g&&g.as;
  return `<div class="ttbg" aria-hidden="true"></div><div class="tthand" aria-hidden="true" style="--cardbg:url(${as?'card-bg-80s.jpg':'card-bg.jpg'})">${cards(g)}</div>
  <div class="ttmain"><h1 class="ttlogo">TKSIM</h1><nav class="ttnav" aria-label="Main menu">${plate(g)}<div class="ttms">${menu(l,g)}</div></nav>
@@ -63,8 +62,17 @@ function patch(e,h){const a=parts(BUILT),b=parts(h),hand=e.querySelector('.tthan
  if(a.hand.getAttribute('style')!==b.hand.getAttribute('style'))hand.setAttribute('style',b.hand.getAttribute('style'));
  b.cards.forEach((c,i)=>{if(plain(a.cards[i].outerHTML)===plain(c.outerHTML))return;live[i].className=c.className;live[i].querySelector('.tcf').innerHTML=c.querySelector('.tcf').innerHTML});
  if(a.main.outerHTML!==b.main.outerHTML)main.replaceWith(b.main);return true}
+/* the deal waits for the pictures and for the phone to finish opening the game (a few smooth frames in a row), or it would be over
+   before anyone saw it: 2 s at most */
+function deal(e){const hand=e.querySelector('.tthand');if(!hand)return;const t0=performance.now(),late=()=>performance.now()-t0>2000,frame=()=>new Promise(ok=>{const t=setTimeout(ok,120);requestAnimationFrame(()=>{clearTimeout(t);ok()})});
+ const imgs=()=>[...hand.querySelectorAll('.tcp img')],drawn=i=>i.complete&&(!i.dataset.lk||/^blob:/.test(i.src));
+ (async()=>{try{while(!late()&&(document.readyState!=='complete'||!imgs().every(drawn)))await frame();
+  const bg=new Set();[...imgs(),...hand.querySelectorAll('.tcf')].forEach(x=>{for(const m of getComputedStyle(x).backgroundImage.matchAll(/url\("([^"]+)"\)/g))bg.add(m[1])});
+  const dec=i=>i.decode?i.decode().catch(()=>{}):0;await Promise.race([Promise.all([...imgs().map(dec),...[...bg].map(u=>{const i=new Image();i.src=u;return dec(i)})]),new Promise(ok=>setTimeout(ok,600))]);
+  for(let n=0,p=performance.now();n<4&&!late();){await frame();const q=performance.now();n=q-p<34?n+1:0;p=q}}catch(x){console.warn('title cards',x)}
+  hand.classList.add('go')})()}
 function draw(){const e=$id('ttl');if(!e)return;const h=html();if(h===BUILT)return;const f=e.contains(document.activeElement)?[...e.querySelectorAll('button')].indexOf(document.activeElement):-1;
- if(!BUILT||!patch(e,h))e.innerHTML=h;BUILT=h;if(f>=0&&!e.contains(document.activeElement)){const b=e.querySelectorAll('button')[f];if(b)b.focus()}}
+ if(!BUILT||!patch(e,h)){e.innerHTML=h;deal(e)}BUILT=h;if(f>=0&&!e.contains(document.activeElement)){const b=e.querySelectorAll('button')[f];if(b)b.focus()}}
 window.titleRefresh=()=>{if(UP)draw()};
 window.titleShow=function(){if(typeof LIVE!=='undefined'&&LIVE)return;if(typeof TUT!=='undefined'&&TUT){TUT=null;tutHide()}if(S)try{save()}catch(e){}
  /* up first, so closing a sheet doesn't bring on the next one */
@@ -80,7 +88,7 @@ window.titlePlay=function(){const g=target(games());if(!g)return titleNew();if(g
 /* a fresh start: the solo game you were playing goes on the shelf first, so nothing is written over */
 async function clear(){if(ON()||S||soloState()){try{await shelveSolo()}catch(e){console.warn(e);toast("Couldn't put your current game away — your device may be out of storage.");return false}leaveLeagueView();S=null;tab='home';render()}return true}
 window.titleNew=async function(){if(await clear()){titleHide()}};
-window.titleFresh=async function(k){if(!await clear())return;draw();if(k==='camp')campStart();else openChallenges()};
+window.titleCamp=async function(){if(!await clear())return;draw();campStart()};
 window.titleLeague=function(){openModal(`<div class="h mhd">Online league</div><p class="muted" style="margin-top:0">Two to four GMs, each running a show from their own device. Book when it suits you: the week airs once everyone's card is in.</p>
  <button class="btn" onclick="mpHostForm()">Host a league</button><button class="btn sec" onclick="mpJoinForm()">Join a league</button><button class="btn ghost" onclick="closeModal()">Back</button>`)};
 window.titleSaves=function(){openModal(`<div class="h mhd">Saves &amp; backups</div>${cloudCard()}

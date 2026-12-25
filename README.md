@@ -135,21 +135,6 @@ Each week has a **checklist** on Home and on the Book screen. Lines tick themsel
 
 Corduroy and THE COACH brief you at the start of each week, walk you through the Book screen the first time you open it that week, and step in the first time something new comes up (a promise, a brewing rivalry, tired wrestlers, the Titles screen). After every show a **report card** shows what you hit and what each miss cost. After the PPV you get a graduation report with the lessons to take into your career, the board offers you the job, and since every contract was a handshake deal with The Boss, your career starts at a real draft on Normal. The camp save stays in Your games if you want to keep playing it.
 
-## Challenge scenarios
-Tap **Challenges** on the main menu for a solo season with one goal and a deadline:
-
-| Challenge | Goal | Deadline |
-|---|---|---|
-| ⭐ Make a Star | Pick a wrestler at 50 popularity or lower after the draft and get them to 75 | All In |
-| 🚢 Sinking Ship | Start $500K in the red with the rival 150K fans ahead; reach $1.5M in the bank and more total fans | All In |
-| 📺 Ratings War | Win 6 straight weeks of TV head to head (PPV weeks don't break the streak) | All In |
-| ✨ Five-Star Factory | 5 matches at 5★ or better, your own wrestlers only | All In |
-| 🪨 David vs. Goliath | On Hard, with the rival 150K fans and $1.5M ahead, finish the year with more total fans | Worlds End |
-| 🌱 Homegrown | A wrestler you scouted or created holds a singles title | Week 32 |
-| 🤝 Happy Locker Room | Win the fan war at All In with morale averaging 80+, nobody under 60, and no walkouts | All In |
-
-A card on Home shows your progress and the weeks left. Win or lose, the save keeps going as a normal game, and your best result for each challenge is kept on the device.
-
 ## The offseason redraft
 Before every new year, each show can swap part of its roster on the draft screen. Every pick is a swap: take someone from the pool (everyone unsigned, plus whoever has been sent back) and choose one of yours to send back, which frees up their cap room. Whoever gained the fewest fans over the year, both seasons together, picks first. The show that gained the most gets **3 swaps**, the others **6**, and a show that gained under three-quarters of the leader's fans gets **8**. Each swap adds **$10K a week** to how far your payroll can go, on top of the draft cap. Champions, rookies, created wrestlers and anyone in one of your arcs stay put, and nobody can take a wrestler off another roster. Tap **Done swapping** when you're happy; week 1's card and network mandate are dealt once everyone's finished.
 
@@ -564,6 +549,7 @@ A feud only becomes a **🔥🔥🔥 blood feud** (75 heat) once you give it a *
 - **♠️ The Ace (v978).** A new style only the very top stars can earn, one per show. An Ace has solid chemistry with every style and gives every style crowd a taste, but gives up their own style's dream matchups. From season two, a wrestler with 90+ popularity and 88+ In-ring can use one of your picks to go for it: a 4★+ match against each of the five styles, tags and 4-ways included. When it's time, pass the torch: name a challenger, build a full-blown feud with your Ace, and settle it in a PPV main event. The rival can crown one too, and anyone good enough wears an Ace material tag in the draft.
 - **🦀 Sharper creatures (v981).** Redrawn for Battle for Meatopia and the look editor: crab claws that are really claws, taller antlers with lights on, a proper headset, a longer forked tongue, foam that looks like foam, a cereal box with its lid open, a jug with a handle, and two clearer faces peeking out of the crowded trench coat. New to hold: a feather duster, for a certain furry, maid and nun. Everything a wrestler holds now fits the hand: handles run through the fist and come out below it, the party cup sits in the grip, and the jug hangs from its loop.
 - **🎨 Meatopia touch-ups (v999).** 27 of the cast have a new look, from the Red Queen's gown and heart collar to an astronaut's helmet for Katy "Space Taking" Perry and a Jake Walker who is only half a mess. Shame-Brained Rick is now Shame-Brained Erik, and Tessa Blanchard has left the roster. Flexed arms are rounder. The look editor has the new parts too: long waves with two streaks, feathered hair, a ball gown, a spacesuit, a tartan top hat, a steering wheel, a daisy and more. The wild, shag and eighties hairstyles are retired: a wrestler you gave one keeps it until you change it. New games get the new cast; a game under way keeps the one it started with.
+- **🃏 The whole hand on the main menu (v1000).** All five cards fit on the screen and deal in smoothly once their pictures are ready, and the game opens dark from the first moment. Challenges are off the menu for now; a challenge you'd started carries on as a normal game.
 - **🏠 Straight to the main menu (v998).** Opening the game goes right to the main menu, without a flash of your Home screen first.
 - **🃏 One deal on the main menu (v997).** The cards on the main menu deal in once when the game opens, instead of twice.
 - **📱 The tab bar stays put on iPhone (v996).** In the game installed on your Home Screen, the header and tab bar hold still while the page scrolls between them, even after you switch over from an app with its keyboard open.

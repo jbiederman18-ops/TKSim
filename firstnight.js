@@ -14,7 +14,7 @@
 /* the week each Home card first shows in a new career */
 const HOME_AT={war:2,wk:2,cal:3,fa:5,wire:5,scout:6,teams:6,trades:6,hist:7};
 function homeEarly(){if(typeof S==='undefined'||!S||S.phase!=='season'||(S.season||1)>1)return false;
- if(S.camp&&S.camp.st==='on')return false;if(S.chal)return false;return true}
+ if(S.camp&&S.camp.st==='on')return false;return true}
 function homeHas(k){return !homeEarly()||S.week>=(HOME_AT[k]||1)}
 function homeNew(k){return homeEarly()&&S.week>1&&S.week===HOME_AT[k]?' <span class="hnew">New</span>':''}
 function firstNight(){return homeEarly()&&S.week===1}
