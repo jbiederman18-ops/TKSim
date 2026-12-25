@@ -8,7 +8,7 @@
 const TOURS={
  /* the week of each final is the year's calendar (calTour, yearcal.js). v168: the Continental Classic ends at Full Gear (a save that was already in its closing weeks when the calendar changed finishes that year's on the old schedule) */
  c2:{n:'Continental Classic',i:'♾️',g:'M',title:'cont',get rr(){const f=this.final;return [f-3,f-2,f-1]},get final(){return ccLate()?40:calTour('c2')},
-  get d(){return `${typeof S!=='undefined'&&S&&S.titles&&!S.titles.cont?'A round robin.':'Round robin for the Continental title.'} Four of your best ${sbsOn()?'wrestlers':'men'} wrestle three weeks of block matches (3 points a win, Continental Crown rules: no run-ins), and the top two meet at ${PPVS[this.final]}.`}},
+  get d(){return `${typeof S!=='undefined'&&S&&S.titles&&!S.titles.cont?'A round robin.':'Round robin for the Continental title.'} Four of your best ${oneDiv()?'wrestlers':'men'} wrestle three weeks of block matches (3 points a win, Continental Crown rules: no run-ins), and the top two meet at ${PPVS[this.final]}.`}},
  /* v168: the Owen Hart Cups end at Double or Nothing */
  ohc:{n:'Owen Hart Cup',i:'🏺',g:'M',prize:'world',get semi(){return this.final-3},get final(){return calTour('ohc')},
   d:"Knockout bracket for four of your best men. The winner earns a world title shot at All In against your own show's champion."},
@@ -101,7 +101,7 @@ function tourCard(b){b=b||'p';const l=[];for(const k in TOURS){const D=TOURS[k];
   const sched=D.rr?`Round robin · weeks ${D.rr[0]}–${D.rr[2]} · top two meet at ${tourWkName(D.final)}`:`Knockout · semi-finals week ${D.semi} · final at ${tourWkName(D.final)}`;
   let body='';
   if(can)body=tourEditBody(k,0);
-  else if(pend||!ent||!ent.length){body=`<div class="tbcall ${pend?'now':''}"><b>${pend?`Name your four ${sbsOn()?'wrestlers':D.g==='M'?'men':'women'} before the show.`:t.pick?'':`Pick four ${sbsOn()?'wrestlers':D.g==='M'?'men':'women'}.`}</b>${pend?'':` Unpicked, your four best are entered at week ${first}.`}</div>`}
+  else if(pend||!ent||!ent.length){body=`<div class="tbcall ${pend?'now':''}"><b>${pend?`Name your four ${oneDiv()?'wrestlers':D.g==='M'?'men':'women'} before the show.`:t.pick?'':`Pick four ${oneDiv()?'wrestlers':D.g==='M'?'men':'women'}.`}</b>${pend?'':` Unpicked, your four best are entered at week ${first}.`}</div>`}
   else if(D.rr){const tb=S.week>=first?c2Table(t):ent.map(id=>({id,p:0}));const wins=id=>t.res.filter(r=>r.lab==='Block'&&r.w===id).length,played=id=>t.res.filter(r=>r.lab==='Block'&&(r.a===id||r.b===id)).length;
    body=`<div class="tbtab">${tb.map((r,i)=>`<div class="tbrow ${i===1?'cut':''} ${t.win===r.id?'won':''}"><span class="tbn">${i+1}</span>${tourMini(r.id)}<span class="tbwl">${wins(r.id)}–${played(r.id)-wins(r.id)}</span><b class="tbp">${r.p}</b></div>`).join('')}</div><div class="tiny muted">Top two go to the final</div>`}
   else{const res=lab=>t.res.filter(r=>r.lab===lab);const s=res('Semi'),f=res('Final')[0];
@@ -441,7 +441,7 @@ function retireOdds(w){const a=ageOf(w);if(a==null)return 0;const d=durOf(w);let
 function seasonAwards(){const all=Object.values(S.w).filter(w=>w.own);const sc=w=>(w.pop-(w.pop0||w.pop))*1.2+((w.w||0)-(w.w0||0))*.8-((w.l||0)-(w.l0||0))*.3+(isChamp(w.id)?6:0)+w.pop*.15;
  const top=(l,f)=>l.slice().sort((a,b)=>f(b)-f(a))[0];const A=[];const add=(t,i,w,why)=>{if(w)A.push({t,i,id:w.id,own:w.own,why})};
  const m=top(all.filter(w=>sexOf(w)==='M'),sc),f=top(all.filter(w=>sexOf(w)==='F'),sc);
- add(sbsOn()?"Men's Wrestler of the Season":'Wrestler of the Season','🏅',m,m&&`${(m.w||0)-(m.w0||0)}–${(m.l||0)-(m.l0||0)} this season, popularity ${Math.round(m.pop)}`);
+ add(oneDiv()?"Men's Wrestler of the Season":'Wrestler of the Season','🏅',m,m&&`${(m.w||0)-(m.w0||0)}–${(m.l||0)-(m.l0||0)} this season, popularity ${Math.round(m.pop)}`);
  add("Women's Wrestler of the Season",'🏅',f,f&&`${(f.w||0)-(f.w0||0)}–${(f.l||0)-(f.l0||0)} this season, popularity ${Math.round(f.pop)}`);
  const br=top(all,w=>w.pop-(w.pop0||w.pop));if(br&&br.pop-(br.pop0||br.pop)>=5)add('Breakout Star','🚀',br,`+${Math.round(br.pop-br.pop0)} popularity`);
  const rk=top(all.filter(w=>w.rookie&&w.ring>=45),w=>w.pop-(w.pop0||w.pop)+w.ring*.1);if(rk)add('Rookie of the Season','🌱',rk,`In-ring ${Math.round(rk.ring)}, popularity ${Math.round(rk.pop)}`);
