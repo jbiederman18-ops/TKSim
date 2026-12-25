@@ -378,6 +378,9 @@ function fgUnd(w){return fgOf(w)[0]==='und'}
 /* the words on a card or profile: "Bloodhounds", "Flippy · Technical", "Undiscovered" */
 function fgWord(w){return fgOf(w).map(g=>FG_S[g]).join(' · ')}
 const FG_C={cas:'#efe9dc',tech:'#7fa7d6',blood:'#e5463b',flip:'#3fc8b4',chaos:'#b77ee8',beef:'#e99a5f',und:'#9a958c',ace:'#f5cf68'};
+/* Battle for Meatopia: each style in its home city's colour, light enough to read on black (html.mtp is this mode's class, set in sbsmode.js) */
+const FG_CM={tech:'#5ea8f0',blood:'#f04a58',flip:'#3fc474',chaos:'#ac78f4',beef:'#eca23c'};
+for(const k in FG_CM){const c=FG_C[k];Object.defineProperty(FG_C,k,{enumerable:true,get:()=>typeof sbsOn==='function'&&sbsOn()?FG_CM[k]:c})}
 /* v406: every crowd has a symbol (Josh's picks, Nov 22 2026): a drop of blood, a gear, a feather, a bomb, a crowd; undiscovered is a "?".
    Cards show the symbol alone; everywhere else the symbol sits in front of the crowd's name. Tabler outline icons (MIT), drawn in currentColor. */
 const FG_IC={blood:'<path d="M7.502 19.423c2.602 2.105 6.395 2.105 8.996 0c2.602 -2.105 3.262 -5.708 1.566 -8.546l-4.89 -7.26c-.42 -.625 -1.287 -.803 -1.936 -.397a1.376 1.376 0 0 0 -.41 .397l-4.893 7.26c-1.695 2.838 -1.035 6.441 1.567 8.546"/>',
@@ -391,14 +394,17 @@ const FG_IC={blood:'<path d="M7.502 19.423c2.602 2.105 6.395 2.105 8.996 0c2.602
  beef:'<circle cx="12.5" cy="8.5" r="2.5"/><path d="M12.5 2a6.5 6.5 0 0 0 -6.22 4.6c-1.1 3.13 -.78 3.9 -3.18 6.08a3 3 0 0 0 1.9 5.32c4 0 8.4 -1.8 11.4 -4.3a6.5 6.5 0 0 0 -3.9 -11.7z"/><path d="M18.5 6l2.19 4.5a6.48 6.48 0 0 1 .31 2a6.49 6.49 0 0 1 -2.6 5.2c-3 2.5 -7.4 4.3 -11.4 4.3a3 3 0 0 1 -2.68 -1.66l-1.92 -3.84"/>'};
 /* Battle for Meatopia's own marks: the five Forces, in pixels on a 16x16 grid */
 const FG_PX={tech:'M7 2h2v1H7zM4 3h1v1H4zM7 3h2v1H7zM11 3h1v1H11zM3 4h10v1H3zM4 5h8v1H4zM4 6h8v1H4zM2 7h5v1H2zM9 7h5v1H9zM2 8h5v1H2zM9 8h5v1H9zM4 9h8v1H4zM4 10h8v1H4zM3 11h10v1H3zM4 12h1v1H4zM7 12h2v1H7zM11 12h1v1H11zM7 13h2v1H7z',chaos:'M6 3h4v1H6zM5 4h6v1H5zM4 5h2v1H4zM10 5h2v1H10zM3 6h2v1H3zM7 6h2v1H7zM11 6h3v1H11zM2 7h3v1H2zM6 7h4v1H6zM11 7h3v1H11zM2 8h2v1H2zM5 8h6v1H5zM12 8h2v1H12zM2 9h6v1H2zM9 9h2v1H9zM12 9h1v1H12zM3 10h2v1H3zM9 10h2v1H9zM4 11h7v1H4zM5 12h5v1H5z',beef:'M7 2h5v1H7zM5 3h8v1H5zM5 4h9v1H5zM4 5h10v1H4zM4 6h9v1H4zM4 7h8v1H4zM4 8h8v1H4zM4 9h6v1H4zM2 10h7v1H2zM2 11h7v1H2zM2 12h4v1H2zM3 13h3v1H3z',flip:'M10 2h3v1H10zM9 3h5v1H9zM8 4h6v1H8zM7 5h6v1H7zM6 6h6v1H6zM5 7h6v1H5zM4 8h7v1H4zM4 9h6v1H4zM4 10h4v1H4zM4 11h3v1H4zM3 12h1v1H3zM2 13h1v1H2z',blood:'M7 1h3v1H7zM7 2h3v1H7zM6 3h4v1H6zM6 4h5v1H6zM6 5h5v1H6zM5 6h7v1H5zM4 7h9v1H4zM4 8h9v1H4zM3 9h10v1H3zM3 10h10v1H3zM3 11h10v1H3zM3 12h9v1H3zM4 13h7v1H4zM5 14h2v1H5z'};
-function fgIc(g){if(FG_PX[g]&&typeof sbsOn==='function'&&sbsOn())return `<svg class="fgi fgpx" viewBox="0 0 16 16" aria-hidden="true"><path d="${FG_PX[g]}"/></svg>`;return FG_IC[g]?`<svg class="fgi" viewBox="0 0 24 24" aria-hidden="true">${FG_IC[g]}</svg>`:''}
+/* the same marks redrawn on a 12x12 grid with no margin, for the small sizes everywhere but a card's corner */
+const FG_PXS={tech:'M5 0h2v1H5zM1 1h2v1H1zM5 1h2v1H5zM9 1h2v1H9zM1 2h10v1H1zM2 3h8v1H2zM2 4h3v1H2zM7 4h3v1H7zM0 5h4v1H0zM8 5h4v1H8zM0 6h4v1H0zM8 6h4v1H8zM2 7h3v1H2zM7 7h3v1H7zM2 8h8v1H2zM1 9h10v1H1zM1 10h2v1H1zM5 10h2v1H5zM9 10h2v1H9zM5 11h2v1H5z',blood:'M5 0h2v1H5zM5 1h2v1H5zM4 2h4v1H4zM4 3h4v1H4zM3 4h6v1H3zM2 5h8v1H2zM2 6h8v1H2zM1 7h10v1H1zM1 8h2v1H1zM4 8h7v1H4zM1 9h2v1H1zM5 9h6v1H5zM2 10h8v1H2zM3 11h6v1H3z',chaos:'M2 1h7v1H2zM1 2h9v1H1zM0 3h2v1H0zM7 3h4v1H7zM9 4h2v1H9zM3 5h4v1H3zM9 5h2v1H9zM2 6h6v1H2zM9 6h2v1H9zM2 7h2v1H2zM9 7h2v1H9zM2 8h2v1H2zM8 8h3v1H8zM2 9h9v1H2zM3 10h7v1H3z',beef:'M5 1h5v1H5zM4 2h7v1H4zM3 3h9v1H3zM3 4h9v1H3zM3 5h9v1H3zM3 6h8v1H3zM3 7h7v1H3zM2 8h6v1H2zM0 9h4v1H0zM0 10h4v1H0zM1 11h2v1H1z',flip:'M9 1h3v1H9zM7 2h5v1H7zM6 3h6v1H6zM5 4h6v1H5zM4 5h6v1H4zM3 6h6v1H3zM3 7h5v1H3zM2 8h5v1H2zM2 9h3v1H2zM1 10h1v1H1zM0 11h1v1H0z'};
+/* card: the full-size mark, for the corner of a card */
+function fgIc(g,card){if(FG_PX[g]&&typeof sbsOn==='function'&&sbsOn())return `<svg class="fgi fgpx" viewBox="${card===true?'1 1 14 14':'0 0 12 12'}" aria-hidden="true"><path d="${(card===true?FG_PX:FG_PXS)[g]}"/></svg>`;return FG_IC[g]?`<svg class="fgi" viewBox="0 0 24 24" aria-hidden="true">${FG_IC[g]}</svg>`:''}
 /* symbol + name, in the crowd's color: the standard label for a crowd anywhere outside a card */
 function fgLbl(g,t){return `<i class="fg-${g}">${fgIc(g)}${t==null?FG_N[g]:t}</i>`}
 /* the key: all five crowds in a row */
 function fgKey(){return FB_G.map(g=>`<span class="fgw fgk">${fgLbl(g)}</span>`).join(' ')}
 /* v398: on cards each group is a solid slanted chip (colored text on photos was hard to read); a second group gets its own chip */
 function fgTag(w,cls){const g=fgOf(w);const card=cls==='tcfg';const ln=g[0]==='und'&&!card&&typeof fgLean==='function'?fgLean(w.id):null;
- if(card)return `<span class="fgw tcfg">${g.map(k=>`<i class="fg-${k}" title="${FG_S[k]}">${fgIc(k)}</i>`).join('')}</span>`;
+ if(card)return `<span class="fgw tcfg">${g.map(k=>`<i class="fg-${k}" title="${FG_S[k]}">${fgIc(k,true)}</i>`).join('')}</span>`;
  return `<span class="fgw ${cls||''}">${g.map(k=>fgLbl(k,FG_S[k])).join('<b>·</b>')}${ln?`<b>·</b>${fgLbl(ln,'leaning '+FG_S[ln])}`:''}</span>`}
 window.fgOf=fgOf;window.FG_S=FG_S;window.fgIc=fgIc;window.fgLbl=fgLbl;window.fgKey=fgKey;window.fgUnd=fgUnd;window.fgWord=fgWord;window.fgTag=fgTag;
 /* ===================== v399: THE FAN ENGINE =====================
@@ -901,6 +907,7 @@ Object.assign(window,{fbSync,fbSyncAll,fbSeg,fbPromo,fbCalc,fbApply,fbResultsCar
 .fgw{font:800 italic 1em/1 'BC',sans-serif;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}.fgw b{margin:0 .3em;color:#8a8580;font-weight:700}
 .fgi{display:inline-block;width:1.2em;height:1.2em;margin-right:.25em;vertical-align:-.24em;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .fg-cas{color:#efe9dc}.fg-tech{color:#7fa7d6}.fg-blood{color:#e5463b}.fg-flip{color:#3fc8b4}.fg-chaos{color:#b77ee8}.fg-beef{color:#e99a5f}.fg-und{color:#9a958c}.fg-ace{color:#f5cf68}
+${Object.entries(FG_CM).map(([k,c])=>`html.mtp .fg-${k}{color:${c}}`).join('')}
 .tkc .tcfg{display:flex;flex-wrap:wrap;gap:2px 3px;margin-bottom:calc(var(--w)*.035);font-size:calc(var(--w)*.088);text-shadow:none}.tkc .tcfg b{display:none}
 .tkc .tcfg i{display:flex;align-items:center;justify-content:center;width:calc(var(--w)*.2);height:calc(var(--w)*.2);min-width:13px;min-height:13px;background:#000;box-shadow:inset 0 0 0 1px #4a4128}.tkc .tcfg .fgi{width:72%;height:72%;margin:0;stroke-width:2.5}
 .fbres .fbr{display:grid;grid-template-columns:7.2em 1fr;gap:0 10px;align-items:baseline;padding:6px 0;border-top:1px solid rgba(255,255,255,.06)}
