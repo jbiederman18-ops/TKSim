@@ -146,7 +146,7 @@ function face(raw,r,k,c,F,skin0,back){const {up}=raw,n0=GW*GH,G=(back?raw.B:raw.
  const row=y=>Math.round(y);let nod=k.o==='chin'?2:0,ey=row(Y(F?158:152))+nod,ny=row(Y(198))+nod,my0=(r.beard&&{}[f])||0;
  if(!back&&['goatee','vandyke'].includes(f)){const q=G.slice();for(let j=0,p=0;j<GH;j++)for(let i=0;i<GW;i++,p++)if(G[p]>=0&&!skin[p]&&Math.abs(i-C)<11*c.sx&&j>=Y(198))q[p]=j<cy-1?S0:-1;for(let j=0;j<GH-2;j++)for(let i=0;i<GW;i++){const p=at(i,j+2);if(G[p]>=0&&!skin[p]&&Math.abs(i-C)<11*c.sx&&j+2>=Y(198))q[at(i,j)]=G[p]}G.set(q);sort()}
  const near0=grow(oth,N8);let near=near0;{/* the drawing's own lines on bare skin go: this file draws the face */const hole=new Uint8Array(n0);for(let p=0;p<n0;p++)hole[p]=ink[p]&&!near[p]?1:0;let g=skin.slice();for(let t=0;t<4;t++){const q=grow(g,N8);for(let p=0;p<n0;p++)g[p]=q[p]&&(skin[p]||hole[p])?1:0}for(let j=0,p=0;j<GH;j++)for(let i=0;i<GW;i++,p++)if(!mask&&hole[p]&&g[p]&&j>Y(128))skin[p]=1}
- const long=['none','stubble','heavy','goatee','vandyke'].includes(f)||!r.beard,mr=({walrus:40,horse:41,stache:40,handlebar:40})[f]||39;
+ const long=['none','stubble','heavy','goatee','vandyke'].includes(f)||!r.beard,mr=({pencil:40,walrus:40,horse:41,stache:40,handlebar:40})[f]||39;
  let my=long?row(ny+Math.max(4,(cy-ny)*.44)):row(Y((mr-3)*6+2));if(c.n==='snout')my=Math.max(my,ny+5);if(!long)my=Math.max(my,ny+3);
  /* its outline, the same on both sides */
  const sd=curve([48,78,108,144,186,by-54,by-27,by-10],[48,68,73,ck,ck-2,jw+(ck-jw)*.35,jw*.74+ch*.26,ch]),hw=new Float64Array(GH);for(let j=0;j<GH;j++){const s=48+((j-up)*6-48)/sy;if(s>=48&&s<=by-10)hw[j]=sd(s)*cw(s)/6;else if(s>by-10&&s<=by)hw[j]=ch*cw(s)/6*Math.sqrt(Math.max(0,1-((s-by+10)/13)**2))}
@@ -181,7 +181,7 @@ function face(raw,r,k,c,F,skin0,back){const {up}=raw,n0=GW*GH,G=(back?raw.B:raw.
  const on=(i,j)=>i>=0&&j>=0&&i<GW&&j<GH&&G[at(i,j)]>=0,key=rgb(r.key),o=new Array(n0).fill(null);
  for(let j=0,p=0;j<GH;j++)for(let i=0;i<GW;i++,p++){if(!col[p])continue;const e=!on(i-1,j)||!on(i+1,j)||!on(i,j-1)||!on(i,j+1);let v=col[p];if(e)v=skin[p]&&!back?line:mix(v.map(q=>q*.25),[10,4,18],.4);else if(!back&&i>C&&!on(i+2,j)&&!(skin[p]&&raw.B[at(i+2,j)]>=0))v=mix(v.map(q=>Math.min(255,q*1.1)),key,skin[p]?.42:locks&&locks[p]?.3:.6);o[p]=v}
  const jaw=new Uint8Array(n0);if(!back)for(let j=Math.round(cy)-5,p=j*GW;j<GH;j++)for(let i=0;i<GW;i++,p++)if(col[p]&&skin[p]&&o[p]&&(!on(i-1,j)||!on(i+1,j)||!on(i,j+1)))jaw[p]=1;
- return {o,jaw,cy,up,cw:Math.max(...hw.slice(Math.max(0,Math.round(cy)-9),Math.round(cy)-3))};
+ return {o,jaw,cy,up,ey,wide:hw[ey],cw:Math.max(...hw.slice(Math.max(0,Math.round(cy)-9),Math.round(cy)-3))};
  function features(){const D1=pale?mix(R[1],[104,52,56],.55):R[1],LT=R[4],D2=pale?mix(R[2],mix(LT,[120,70,80],.42),.6):R[2],MD=pale?mix(R[3],LT,.35):R[3],SH=mix(R[5],LT,.45),paint=k.fp&&!['none','under','hearts','milk','sauce','dog','mouse'].includes(k.fp);
   /* what may be drawn on: bare skin, painted skin, and a mask */
   const hairs=new Set([r.hair,r.beard].filter(Boolean).flatMap(h=>[h.c,h.hi,h.sh,h.lo,h.side]).filter(v=>typeof v==='string'&&v[0]==='#').map(v=>num(rgb(v)))),okp=p=>skin[p]||(paint||mask)&&G[p]>=0&&!hairs.has(G[p])&&(mask||Math.abs(p%GW-C)<hw[p/GW|0]-1&&(p/GW|0)>ey-9);
@@ -190,15 +190,15 @@ function face(raw,r,k,c,F,skin0,back){const {up}=raw,n0=GW*GH,G=(back?raw.B:raw.
   /* looks.js's own stamps, at this face's heights, one part at a time */
   const old=(want,only)=>{let ph='';const s=L.SKINS[r.skin].map(rgb),sS=[R[4],R[2],R[5],R[1]];
    L.face(Object.assign({},r,want.r||{}),F,(i,j,v)=>{if(want.p.includes(ph)&&i>=0&&j>=0&&i<GW&&j<GH&&(G[at(i,j)]>=0||want.out)){const p=at(i,j);if(only&&!okp(p))return;col[p]=v;if(G[p]<0)G[p]=num(v)}},(i,j)=>{if(i<0||j<0||i>=GW||j>=GH)return null;const p=at(i,j);return G[p]<0?null:skin[p]?sS[0]:un(G[p])},{S:sS[0],SH:sS[1],HI:sS[2],DK:sS[3],MID:R[3],INKc:line,ph:v=>{ph=v},ey,ny:ny,my,up:ny-33,down:false})};
-  const happy=['grin','laugh','smile','sweet','cheeky','wink'].includes(x),cross=['snarl','scowl','fangs'].includes(x)||!happy&&b==='angry',wide=es==='wide',big=es==='big'||wide||sweet||x==='shock';/* every choice of eye keeps a shape of its own: option menus show them side by side */
+  const happy=['grin','laugh','smile','sweet','cheeky','wink'].includes(x),cross=['snarl','scowl','fangs'].includes(x)||!happy&&b==='angry',wide=es==='wide',big=es==='big'||wide||sweet||x==='shock'||es==='sleepy';/* every choice of eye keeps a shape of its own: option menus show them side by side */
   const cute={
    cheeks(){const q=mix(LT,dim?[214,70,60]:[246,96,96],(k.dt==='rosy'||sweet?.26:.12)*(dim?.7:1));for(const s of[-1,1])for(let j=0;j<3;j++)for(let i=0;i<5;i++)if(!((j!==1)&&(i===0||i===4)))put(PS(s,7+i),ny-1+j,q)},
    box(){const w=big?6:5,h=big?5:es==='narrow'?3:es==='squint'?2:4,a=big?2:3,top=ey-(h>>1);return {w,h,a,z:a+w-1,top,bot:top+h-1}},
    eye(s,shut){const {w,h,a,z,top,bot}=this.box(),Q=(i,j,q)=>put(PS(s,i),j,q),ln_=mix(line,dk,.4);
     if(shut){const y=ey;for(let i=a;i<=z;i++){const e=i===a||i===z;Q(i,y+(e?1:0),ln_);if(w>3&&(i===a+1||i===z-1))Q(i,y+1,mix(ln_,LT,.5))}if(F)Q(z+1,y,ln_);return}
-    const glow=es==='reptile'?{green:[150,220,70],gold:[250,190,50],amber:[250,190,50]}[k.e]||mix(iris,[255,240,120],.35):null,cut=(i,j)=>(i===a||i===z)&&(j===top||j===bot)&&w>3,
+    const glow=es==='reptile'?{green:[150,220,70],gold:[250,190,50],amber:[250,190,50]}[k.e]||mix(iris,[240,214,70],.7):null,cut=(i,j)=>(i===a||i===z)&&(j===top||j===bot)&&w>3,
      lid=['sleepy','droop','heavy'].includes(es)?h>4?2:1:es==='deep'||cross&&h>3?1:0,mad=['crazy','foam'].includes(x),
-     pw=!mad&&big&&!wide?3:2,sh_=es==='side'?1:0;
+     pw=!mad&&(big&&!wide||glow)?3:2,sh_=es==='side'?1:0;
     const p0=wide?a+2:a+1,im=PS(s,p0)<PS(s,p0+pw-1)?PS(s,p0):PS(s,p0+pw-1),L0=im+sh_,yt=mad&&h>2?top+(h-2>>1):top+(h>4?1:0),yb=mad?Math.min(bot,yt+1):wide?bot-1:bot;
     for(let j=top;j<=bot;j++)for(let i=a;i<=z;i++)if(!cut(i,j))Q(i,j,glow||(j===top?mix(wh,D2,.25):wh));
     const it=mix(iris,[255,226,190],.16);
@@ -231,10 +231,13 @@ function face(raw,r,k,c,F,skin0,back){const {up}=raw,n0=GW*GH,G=(back?raw.B:raw.
     else if(x==='smirk'||x==='wink')P(lp?['.......k','..ppppk.','kkkkkk..','..ppp...']:['.......k','......k.','.kkkkk..','..ddd...']);
     else return false;return true}};
   const odd=['glow','three','buttons'].includes(es),cover=['shades','gold','goggles','vision','binos'].includes(k.v);
+  /* face paint laid out pixel by pixel */
+  if(!mask&&k.fp==='star'){const q=rgb(L.COL[k.pc]);LPs().STAR.forEach((l,j)=>[...l].forEach((v,i)=>{if(v==='#')put(cx-5-7+i,ey-6+j,i>9?mix(q,[14,10,22],.16):q)}))}
+  if(!mask&&k.fp==='scaly'){const q=rgb(L.COL[k.pc]),e=mix(q,[14,10,22],.55),l_=mix(q,[255,255,255],.35);for(let j=Math.round(Y(50));j<cy-1;j++)for(let i=0;i<GW;i++){const a=Math.abs(i-C),h=hw[j]||0;if(a<(j<ey-4?0:j<ny+2?h*.56:h*.66)||a>h-1)continue;const v=j%3,u=(i+(Math.floor(j/3)&1)*2)%4;put(i,j,v===2?(u?e:q):u===0?e:u===1&&!v?l_:i>C?mix(q,e,.3):q)}}
   /* cheeks first: everything else goes over them */
-  if(!mask&&k.fp!=='skull')cute.cheeks();
+  if(!mask&&!['skull','star','scaly'].includes(k.fp))cute.cheeks();
   /* eyes */
-  if(odd&&!cover)old({p:es==='three'?['eyes','third']:['eyes']});
+  if(odd&&!cover)old({p:es==='three'?['eyes','third']:['eyes'],r:es==='glow'?{eye:num2(iris.map(v=>Math.min(255,v*255/Math.max(...iris))))}:null});
   else if(!cover)for(const s of[-1,1]){const shut=x==='laugh'||x==='wink'&&s>0;
    if(k.v==='patch'&&s>0){for(let j=-4;j<5;j++){const q=5-(Math.abs(j)>>2)-(j===4?1:0);for(let i=eg-1;i<eg-2+2*q;i++)put(PS(s,i),ey+j,j===-3&&i<eg+4?[56,50,72]:[26,22,36],false)}for(let q=-26;q<26;q++)if(q<-1||q>7)put(cx+3+q,ey-4-q*.3,[26,22,36],false);continue}
    cute.eye(s,shut);if(!mask)cute.brow(s)}
@@ -279,15 +282,18 @@ function face(raw,r,k,c,F,skin0,back){const {up}=raw,n0=GW*GH,G=(back?raw.B:raw.
    if(X.has('folds'))for(const s of[-1,1]){for(let j=0;j<4;j++)put(PS(s,4+(j>>1)+(ns==='bulb'?1:0)),ny+j,D2);put(PS(s,ew+eg+1),ey+2,D2);put(PS(s,ew+eg+2),ey+3,D2)}
    if(X.has('lines')){for(let i=-5;i<5;i++)put(cx+i,Y(96),D2);for(let i=-3;i<4;i++)put(cx+i,Y(82),D2)}
    if(k.dt==='spot')put(cx+c.m+1,my-3,line);
-   if(k.dt==='plaster')for(let i=-4;i<4;i++){const y=ny-4+(i<-1?1:i<2?0:-1),e=i===-4||i===3;put(cx+i,y-1,e?line:[246,226,190],false);put(cx+i,y,e?line:[214,178,134],false)}
-   if(k.dt==='shiner')for(let i=eg+1;i<eg+ew;i++){put(PS(1,i),ey+2,mix(D2,[90,30,120],.5));put(PS(1,i),ey+3,mix(MD,[90,30,120],.35))}
-   if(['grease','patches','melt','cigar','wheat','nosering','studs'].includes(k.dt))old({p:['details'],out:['cigar','wheat','melt'].includes(k.dt)});
+   if(k.dt==='plaster')for(let j=-5;j<-1;j++)for(let i=-6;i<6;i++){if((j===-5||j===-2)&&(i===-6||i===5))continue;put(cx+i,ny+j,j===-2?mix([196,150,104],D2,.3):i>-3&&i<2?[252,238,214]:(i+j)%3===0&&j===-4?[206,164,118]:[238,206,160],false)}
+   if(k.dt==='shiner'){const {w,h,a,z,top,bot}=cute.box(),m=(a+z)/2;for(let j=top-3;j<=bot+4;j++)for(let i=a-3;i<=z+3;i++){if(i>=a&&i<=z&&j>=top-1&&j<=bot)continue;const d=((i-m)/(w/2+2.2))**2+((j-ey-.6)/(h/2+2.8))**2;if(d<1)put(PS(1,i),j,mix(d<.62?R[3]:R[4],dim?[60,20,90]:[104,44,138],d<.62?.62:.4))}cute.brow(1)}
+   if(k.dt==='melt'){/* wax or skin running down: soft-edged runs, each ending in a round drop */const hl=mix(R[5],[255,255,255],.3),C4=[D1,hl,LT,R[3],D2],dr=(x,y,l)=>{for(let q=0;q<l;q++)for(let i=-1;i<4;i++)if(q||i>-1&&i<3)put(x+i,y+q,C4[i+1],false);['.dhlrd.','dhhlrrd','dhllrrd','.dlrrd.','..ddd..'].forEach((r,q)=>[...r].forEach((v,i)=>{const c={d:D2,h:hl,l:LT,r:R[3]}[v];if(c)put(x-2+i,y+l+q,c,false)}))};
+    dr(cx-14,ey+3,4);dr(cx+9,ey+4,7);dr(cx-8,ny+4,6);dr(cx+3,my+3,2);dr(cx-9,Math.round(Y(76)),1);dr(cx+4,Math.round(Y(70)),2)}
+   if(['grease','patches','cigar','wheat','nosering','studs'].includes(k.dt))old({p:['details'],out:['cigar','wheat'].includes(k.dt)});
    if(r.scar)old({p:['scar']});
    if(k.fp==='hearts'){const q=rgb(r.paint.c);['.#.#.','#####','#####','.###.','..#..'].forEach((l,j)=>[...l].forEach((h,i)=>{if(h==='#')for(const x of[29,46])put(x+i,ny-2+j,x>40?mix(q,[20,10,20],.18):i===1&&j===1?mix(q,[255,255,255],.45):q)}))}
    if(k.fp==='milk')['..www..www..','.wwwwwwwwww.','wwwwwwwwwwww','wdd.wddw.ddw'].forEach((l,j)=>[...l].forEach((v,i)=>{if(v!=='.')put(34+i,my-4+j,v==='w'?[252,251,246]:[206,210,224],false)}));
    if(k.fp==='sauce'){const q={s:[138,38,20],h:[212,92,52],d:[88,20,14]};['.................','.hs...........s..','hss..........hss.','.ssd........hssd.','..sd.........sd..','...s.........d...','.....h...........','....hss..........','....sssd.........','.....sd..........','......d..........'].forEach((l,j)=>[...l].forEach((v,i)=>{if(q[v])put(31+i,my-4+j,q[v])}))}}
   if(gl){const fr=['deep','brown'].includes(k.s)?[14,10,20]:[24,18,34],a=eg-1,z=eg+ew,hi=ey-4,lo=ey+3;for(const s of[-1,1]){for(let i=a;i<=z;i++){put(PS(s,i),hi,fr,false);put(PS(s,i),lo,fr,false)}for(let j=hi+1;j<lo;j++){put(PS(s,a),j,fr,false);put(PS(s,z),j,fr,false)}for(let i=z+1;i<z+7;i++)put(PS(s,i),hi+1,fr);put(s>0?PS(s,z-1):PS(s,z-2),hi+1,[255,255,255],false)}for(let i=-a;i<a;i++)put(cx+i,ey-1,fr,false)}
   else if(k.v&&!['none','patch'].includes(k.v))old({p:['eyewear']})}}
+const LPs=()=>window.LKPRINT;
 const num2=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
 /* ---------- the figure ---------- */
 L.ramp=ramp;
@@ -295,8 +301,12 @@ L.ramp=ramp;
    out flat, a 96x128 sheet. Its top 82 rows are the trunk (across: -41 to 40 of 32nds of the chest; down: 9 to a unit from one above the
    neck), then the right and left upper arm and the right and left forearm, 22 x 22 each */
 window.modelDraw=async function(w,look,kit){const F=!L.M(w),m=await maps(),k=L.clean(Object.assign({},look),w),r=L.recipe(w,look),c=headOf(k,F),g=k.g,o=k.o==='lean'?'crossed':k.o,P=POSE[o]||['fan'],loose=LOOSE.includes(g);r.jaw=c.j.slice();
+ /* small patterns and what hangs round the neck are laid on the body's own pixels (prints.js), so looks.js leaves them out of its flat drawing */
+ const LP=window.LKPRINT,G0=r.gear,print=g==='net'||g==='poncho'?g:g==='furcoat'?'fur':G0.x&&G0.x!=='sequins'?null:LP.PRINT[G0.pt]?G0.pt:!G0.pt&&G0.x?G0.x:null,pat=!!(G0.pt||print),plain=print&&!['net','poncho','fur'].includes(print);
+ if(plain)r.gear=Object.assign({},r.gear,{pt:null,x:null});if(g==='net'||g==='furcoat')r.gear=Object.assign({},r.gear,{x:null});
+ const nk=kit?null:G0.chain?(k.n==='silver'?'silver':'gold'):LP.NECKS.includes(G0.neck)?G0.neck:null,ink_=!kit&&r.tattoo?r.tattoo.side:0;if(nk)r.gear=Object.assign({},r.gear,{neck:null,chain:null});if(ink_)r.tattoo=null;
  /* everything looks.js draws: the head (standing straight), what's in the hand, and the outfit as flat colours */
- const hr=Object.assign({},r,{pose:'down'}),raw=await rawHead(hr,c),hold=[];L.figure(Object.assign({},r,{hold}));
+ const hr=Object.assign({},r,{pose:'down',nofly:1,paint:['star','scaly'].includes(k.fp)?null:r.paint}),raw=await rawHead(hr,c),hold=[];L.figure(Object.assign({},r,{hold}));
  const mk={marks:[]};let fl,ft;if(k.g==='robe'&&r.under)r.under=num2(mix(rgb(r.gear.c1),[10,4,18],.35));L.flat({marks:[]});try{fl=L.figure(Object.assign({},r,{pose:'down'}));L.flat(mk);ft=L.figure(Object.assign({},r,{pose:'down',armless:1}))}finally{L.flat(null)}
  const worn=CUT.includes(g)&&(r.gear.neck||r.gear.chain);let fn;if(worn){L.flat({marks:[]});try{fn=L.figure(Object.assign({},r,{pose:'down',armless:1,gear:Object.assign({},r.gear,{neck:null,chain:null})}))}finally{L.flat(null)}}
  const skin=L.SKINS[r.skin][0],S0=num(rgb(skin)),slv=fl.slv||r.tattoo,TA=slv?await raster(fl.body,480,720):null,T=await raster(ft.body,480,720),TW=fn?await raster(fn.body,480,720):null,B=kit?sheetMap(F):bodyMap(m,r.build,loose,P[0]),n=W*H,WW=W+10,out=new Array(WW*H).fill(null),own=new Uint8Array(WW*H);/* own: 1 body, 2 raised arm, 3 on top */
@@ -304,8 +314,11 @@ window.modelDraw=async function(w,look,kit){const F=!L.M(w),m=await maps(),k=L.c
  /* tall hair and hats push the figure down to fit; short and tall ones stand lower and higher */
  let dy=Math.max(0,Math.min(5,topRow+oy0-6),1-(topRow+oy0));if(k.ht==='short')dy=Math.max(dy,16);if(k.ht==='tall')dy=Math.max(-6,1-(topRow+oy0));const oy=oy0+dy,key=rgb(r.key);
  const set=(i,j,v,z)=>{if(i>=0&&j>=0&&i<WW&&j<H){out[j*WW+i]=v;if(z)own[j*WW+i]=z}};
+ if(k.n==='flies')LP.flies((i,j,v)=>set(i,j,v));
  bk.o.forEach((v,p)=>{if(v)set(p%GW+8,(p/GW|0)+oy,v)});
  if(P[0]==='cross'||P[0]==='pray')armsIn(B,P[0]);
+ /* a hand at the head: the model's own comes off, and one worked out in prints.js goes from the wrist to the ear or the brow */
+ let HH=null;if(P[0]==='head'){let x=0,y=0,c=0;for(let p=W;p<n-W;p++)if(B.pa[p]===4&&B.lf[p]&&N4.some(([a,b])=>B.pa[p+b*W+a]===5)){x+=p%W;y+=p/W|0;c++}HH=c?[x/c,y/c]:null;if(HH)for(let p=0;p<n;p++)if(B.pa[p]===5&&B.lf[p])B.pa[p]=0}
  /* the head's shadow on the neck */
  /* a thin neck gets a little wider, and runs out into the shoulders */
  {const e=F?r.build==='strongwoman'?[3,4,4,3,1,1]:[4,4,4,3,3,2,1]:r.build==='lean'?[1,1,1,1,1,1]:[];e.forEach((wd,q)=>{const j=CHIN-4+q;for(const s of[-1,1]){let x=CX;while(B.pa[j*W+x+s]&&B.pa[j*W+x+s]<3)x+=s;const p0=j*W+x;if(!B.pa[p0]||B.pa[p0+s])continue;for(let d=1;d<=wd;d++){const p=p0+s*d;if(B.pa[p])break;B.pa[p]=1;B.lf[p]=B.lf[p0];B.lv[p]=s<0?4:3;B.ln[p]=0;B.a[p]=B.a[p0]+s*d*.12;B.b[p]=Math.max(0,B.b[p0])}B.ln[p0]=0}})}
@@ -316,7 +329,7 @@ window.modelDraw=async function(w,look,kit){const F=!L.M(w),m=await maps(),k=L.c
  /* capes, wings and the like sit on the body, not on the head: bout.js hangs them between the shoulders */
  let hair=bk.o,pack=null;if(kit&&raw.split){const part=async s=>face(Object.assign({},raw,{B:await raw.get(s)}),r,k,c,F,skin,true).o;pack=await part(raw.split[0]);hair=await part(raw.split[1])}
  /* dress the body */
- const D={lean:[178,122,64,92,47],athletic:[200,138,76,98,57],big:[226,168,92,158,66],woman:[140,92,46,68,33],strongwoman:[158,102,54,76,37],bigwoman:[176,128,64,118,42]}[r.build],kx=D[1]/(F?1.62:1.85),stiff=STIFF.includes(g),full=FULL.includes(g),trs=TROUSERS.includes(g),cut=SUIT.includes(g)||g==='burlap',crisp=!r.gear.pt&&(SUIT.includes(g)||['jacket','robe','biker','studs','vest','toga','waist'].includes(g)),low=trs?num(rgb(r.gear.c2)):num(rgb(r.gear.c1)),tc=trs?(num(rgb(L.COL.black))===low||r.gear.c1===r.gear.c2||['white','gold','lime','pink','orange','red'].includes(k.c2)?num(rgb('#2c2c3a')):low):low,sy=d=>d<2.1?300+(d-.3)*86:455+(d-2.1)*37.3,wear=new Uint8Array(n),trim=new Uint8Array(n),co=new Int32Array(n).fill(-1),ln=new Uint8Array(n),lum=v=>{const q=un(v);return (q[0]+q[1]+q[2])/3},dkt=lum(num(rgb(r.gear.c1)))<62?num(mix(rgb(r.gear.c1),[14,10,24],.55)):num(rgb('#2c2c3a'));
+ const D={lean:[178,122,64,92,47],athletic:[200,138,76,98,57],big:[226,168,92,158,66],woman:[140,92,46,68,33],strongwoman:[158,102,54,76,37],bigwoman:[176,128,64,118,42]}[r.build],kx=D[1]/(F?1.62:1.85),stiff=STIFF.includes(g),full=FULL.includes(g),trs=TROUSERS.includes(g),cut=SUIT.includes(g)||g==='burlap',crisp=!pat&&(SUIT.includes(g)||['jacket','robe','biker','studs','vest','toga','waist'].includes(g)),low=trs?num(rgb(r.gear.c2)):num(rgb(r.gear.c1)),tc=trs?(num(rgb(L.COL.black))===low||r.gear.c1===r.gear.c2||['white','gold','lime','pink','orange','red'].includes(k.c2)?num(rgb('#2c2c3a')):low):low,sy=d=>d<2.1?300+(d-.3)*86:455+(d-2.1)*37.3,wear=new Uint8Array(n),trim=new Uint8Array(n),co=new Int32Array(n).fill(-1),ln=new Uint8Array(n),lum=v=>{const q=un(v);return (q[0]+q[1]+q[2])/3},dkt=lum(num(rgb(r.gear.c1)))<62?num(mix(rgb(r.gear.c1),[14,10,24],.55)):num(rgb('#2c2c3a'));
  for(let p=0;p<n;p++){const t=B.pa[p];if(!t)continue;const a=B.a[p],b=B.b[p];let q;
   if(t<3){if(b>6.35&&!full){co[p]=b<6.75?num(rgb(r.gear.c1===r.gear.c2||trs?'#1c1a24':r.gear.c2)):tc;continue}const xx=Math.abs(a)*kx,y=Math.max(Math.min(cut?565:full?640:690,sy(Math.max(t===2?-.6:-.3,b))),t===2||xx<D[4]+10?0:314+(xx-D[4]-10)*.36),w=y<460?D[1]:D[1]+(D[3]-D[1])*Math.min(1,(y-460)/140);q=block(T,480,720,240+clamp(a/(F?1.62:1.85),-.95,.95)*w-4,y-4,9,9,t===2?2:.6);if(cut&&b>5.7)q={c:num(rgb(r.gear.c1))};if(cut&&g!=='burlap'&&b>1.6&&t===1&&(q.c===S0||q.c<0))q={c:g==='trench'||g==='minis'?0xeceaf0:num(rgb(r.gear.c1))};if(b>6.35&&(q.c===S0||q.c<0)&&!['singlet','oneshoulder'].includes(g))q={c:tc}}
   else if(t===5){co[p]=['fursuit','mummy'].includes(g)?num(rgb(r.gear.c1)):S0;continue}
@@ -333,7 +346,12 @@ window.modelDraw=async function(w,look,kit){const F=!L.M(w),m=await maps(),k=L.c
  /* no bare specks on a shoulder or a sleeve: a small patch of skin takes the cloth next to it */
  if(fl.slv&&!CUT.includes(g)&&!['cutoff','net','strait'].includes(g)){const seen=new Uint8Array(n);for(let p0=0;p0<n;p0++){if(seen[p0]||co[p0]!==S0||!B.pa[p0]||B.pa[p0]>4)continue;const c=[p0],near=new Map;let ok=1;seen[p0]=1;for(let i=0;i<c.length;i++){const p=c[i],t=B.pa[p];if(t<3&&(B.b[p]>1.3||Math.abs(p%W+.5-CX)<17))ok=0;for(const z of[p-1,p+1,p-W,p+W]){if(z<0||z>=n||!B.pa[z])continue;if(B.pa[z]===5){ok=0;continue}if(co[z]===S0){if(!seen[z]){seen[z]=1;c.push(z)}}else if(co[z]>=0)near.set(co[z],(near.get(co[z])||0)+1)}}
   if(ok&&c.length<=40&&near.size){const q=[...near].sort((a,b)=>b[1]-a[1])[0][0];for(const p of c){co[p]=q;ln[p]=0}}}}
- tidy();const cl=p=>co[p]>=0&&co[p]!==S0;
+ if(['hoodie','turtle','knit','track','puffer','general','waist','vampire','gi','hero','strait','skeleton','mummy','jumpsuit','rash','varsity','fursuit','burlap'].includes(g))for(const s of[0,1]){/* a long sleeve covers the shoulder and the whole arm */const m=new Map;for(let p=0;p<n;p++)if(B.pa[p]===3&&B.lf[p]===s&&co[p]!==S0)m.set(co[p],(m.get(co[p])||0)+1);if(!m.size)continue;const v=[...m].sort((a,b)=>b[1]-a[1])[0][0];
+  for(let p=0;p<n;p++){const t=B.pa[p];if(co[p]===S0&&B.lf[p]===s&&(t===3||t===4&&B.b[p]<.78||t===1&&B.b[p]<1.5&&Math.abs(B.a[p])>ch*.62)){co[p]=v;ln[p]=0}}}
+ /* a maid's apron, its bib and straps straight and its edge frilled */
+ if(g==='maid'&&!kit)for(let p=0;p<n;p++){const b=B.b[p],u=Math.abs(B.a[p])/ch;if(B.pa[p]!==1||b<.7||b>4.4||Math.abs(p%W-CX)<5&&b<1.4)continue;const e=((p/W|0)&3)<2?.6:.54,on=b<1.5?u>.3&&u<e:u<e;co[p]=num(rgb(on?r.gear.c2:r.gear.c1));ln[p]=0}
+ if(g==='jumpsuit')for(let p=0;p<n;p++)if(B.pa[p]<3&&B.b[p]>6.45&&co[p]!==S0){co[p]=num(rgb(r.gear.c1));ln[p]=0}
+ tidy();if(kit)prints();const cl=p=>co[p]>=0&&co[p]!==S0;
  if(kit)return kitOf();
  if(CUT.includes(g)&&F)for(let p=0;p<(CHIN+1)*W;p++)if(B.pa[p]&&B.pa[p]<3&&!wear[p]){co[p]=S0;ln[p]=0}/* straps stop at the shoulder, not up the neck */
  if(CUT.includes(g)){/* the trim along the edge, buckles, folds */const C2=num(rgb(r.gear.c2)),src=co.slice(),C1_=num(rgb(r.gear.c1)),bare=q=>!wear[q]&&B.pa[q]>0&&B.pa[q]<3&&src[q]===S0;
@@ -341,7 +359,7 @@ window.modelDraw=async function(w,look,kit){const F=!L.M(w),m=await maps(),k=L.c
   if(g!=='overalls')for(let p=F?(CHIN+3)*W:W;p<n-W;p++)if(B.pa[p]&&B.pa[p]<3&&src[p]!==S0&&B.b[p]<4&&(g!=='toga'||B.a[p]/ch>-.4)&&(bare(p-W)||bare(p+W)||bare(p-1)||bare(p+1)||g==='toga'&&bare(p-2*W))&&!wear[p]){co[p]=C2;trim[p]=1}
   for(let p=0;p<n;p++){if(B.pa[p]!==1||src[p]===S0)continue;const b=B.b[p],m=B.a[p]/ch;
    if(g==='toga')ln[p]=0;if(g==='overalls'&&b>1.9&&b<6&&src[p]===C1_){B.ln[p]=0;B.lv[p]=m>.34?3:4}}
-  if(g==='overalls'){const y=CHIN+22,w=F?5:7,G=num(rgb('#e0b030'));for(let j=0;j<9&&!r.gear.pt;j++)for(let i=-w;i<w;i++)if(j===0||j===8||i===-w||i===w-1){const p=(y+j)*W+CX+i;if(!((j===8)&&(i===-w||i===w-1))&&B.pa[p]===1)ln[p]=1}
+  if(g==='overalls'){const y=CHIN+22,w=F?5:7,G=num(rgb('#e0b030'));for(let j=0;j<9&&!pat;j++)for(let i=-w;i<w;i++)if(j===0||j===8||i===-w||i===w-1){const p=(y+j)*W+CX+i;if(!((j===8)&&(i===-w||i===w-1))&&B.pa[p]===1)ln[p]=1}
    for(const s of[-1,1]){const x=Math.round(CX+s*.38*cx1-.5);for(let j=0;j<3;j++)for(let i=-1;i<2;i++){const p=(CHIN+17+j)*W+x+i;if(B.pa[p]!==1)continue;co[p]=G;trim[p]=1;B.lv[p]=j?3:5}}}}
  /* the outfit's sheet with its trim and emblem, the colours below the belt, and the head in the expressions a match needs */
  function kitOf(){const C2=num(rgb(r.gear.c2)),src=co.slice();if(CUT.includes(g)&&g!=='overalls')for(let p=W;p<82*W;p++)if(B.pa[p]&&src[p]!==S0&&!wear[p]&&B.b[p]<4&&N4.some(([a,b])=>{const q=p+b*W+a;return B.pa[q]>0&&B.pa[q]<3&&!wear[q]&&src[q]===S0}))co[p]=C2;
@@ -355,6 +373,7 @@ window.modelDraw=async function(w,look,kit){const F=!L.M(w),m=await maps(),k=L.c
  const folds=()=>{for(let p=0;p<n;p++)if(B.pa[p]===1&&cl(p)&&!trim[p]){const m=B.a[p]/ch,b=B.b[p],e=.25+Math.max(0,m+.34)*2.05+Math.max(0,m)*.35;if(m>-.75+Math.max(0,b-4)*.1)for(const [d,w] of[[.9,.2],[2,.26],[3.4,.26]])if(b>e+d&&b<e+d+w)B.lv[p]=Math.max(2,B.lv[p]-1)}};
  /* a long hem hangs straight across the legs */
  if(LONG.includes(g))for(let j=CHIN+40;j<H;j++){let a=-1;for(let i=1;i<W;i++){const p=j*W+i;if(B.pa[p]===1){if(a>=0&&i-a>1&&i-a<30)for(let x=a+1;x<i;x++){const q=j*W+x;B.pa[q]=1;co[q]=co[j*W+a];B.a[q]=(x-CX)/8.2;B.b[q]=B.b[p];B.lv[q]=3;B.ln[q]=0}a=i}else if(B.pa[p])a=-1}}
+ prints();if(g==='studs'||g==='biker')metal();inked();
  const under=(u,b)=>{const d=(u-.46)/.36,y=2.3+.34*Math.sqrt(Math.max(0,1-d*d));return Math.abs(d)<1&&b>y&&b<y+.2};
  /* loose clothes hang: the muscles under them don't show, only the way they turn from the light */
  if(HANG.includes(g))for(let p=0;p<n;p++){if(B.pa[p]!==1||!cl(p)||B.b[p]<.7)continue;const a=B.a[p]/(F?1.62:1.85),b=B.b[p];B.lv[p]=a>.8?2:a>.28?3:CHEST.includes(g)&&under(Math.abs(B.a[p]/ch),b)||g!=='toga'&&Math.abs(a+.55-(b-4)*.05)<.05&&b>3.4&&b<5.6?3:4;const x=p%W;if(x>0&&x<W-1&&B.pa[p-1]<3&&B.pa[p+1]<3)B.ln[p]=0}
@@ -369,6 +388,22 @@ window.modelDraw=async function(w,look,kit){const F=!L.M(w),m=await maps(),k=L.c
  /* a stray pixel takes the colour round it */
  function tidy(){for(let t=0;t<2;t++){const src=co.slice();for(let p=W;p<n-W;p++){if(src[p]<0)continue;let same=0;for(const [a,b] of N8)if(src[p+b*W+a]===src[p]&&++same>1)break;if(same>1)continue;same=0;const m={};let best=src[p],top=0;for(const [a,b] of N8){const q=p+b*W+a;if(src[q]<0||(B.pa[q]<3)!==(B.pa[p]<3))continue;if(src[q]===src[p])same++;const z=m[src[q]]=(m[src[q]]||0)+1;if(z>top){top=z;best=src[q]}}if(same<2&&top>=3)co[p]=best}}}
  const C1=num(rgb(r.gear.c1));
+ /* the pattern, on the plain cloth of the outfit's main colour */
+ /* rows of studs on a studded jacket's shoulders, sleeves and front; a biker jacket's slanted zips, zipped cuffs and snaps */
+ function metal(){if(kit)return;const sk=p=>co[p]===S0||co[p]<0,cl=(x,y)=>{const p=y*W+x;return x>=0&&x<W&&y>=0&&y<n/W&&(B.pa[p]===1||B.pa[p]===3||B.pa[p]===4)&&!sk(p)},put=(x,y,c)=>{const p=y*W+x;co[p]=num(c);ln[p]=0},I=[244,246,252],D=[92,98,116],K=[14,12,20];
+  if(g==='studs')for(let y=2;y<n/W-2;y+=4)for(let x=(y>>2&1)*2+1;x<W-2;x+=4){const p=y*W+x;if(![[0,0],[1,0],[0,1],[1,1],[2,0],[-1,1]].every(([i,j])=>cl(x+i,y+j)))continue;const t=B.pa[p];if(co[p]!==num(rgb(r.gear.c1))||t===1&&B.b[p]>1.7&&(B.b[p]<5.2||B.b[p]>6.1)||t===3&&B.b[p]>.62||t===4&&B.b[p]<.7)continue;put(x,y,I);put(x+1,y,[186,192,206]);put(x,y+1,[160,166,184]);put(x+1,y+1,D)}
+  if(g==='biker'){for(const s of[-1,1]){/* front zip, along the open edge */for(let y=0;y<n/W;y++){let e=-1;for(let x=CX|0;x>0&&x<W-1;x+=s){const p=y*W+x;if(B.pa[p]!==1)break;if(!sk(p)){e=x;break}}if(e<0||e===(CX|0)||B.b[y*W+e]<2.2||B.b[y*W+e]>6.3)continue;put(e,y,y&1?I:D);put(e+s,y,K)}
+    /* pocket zip and chest zip */const z=(x0,y0,l,k)=>{for(let i=0;i<l;i++){const x=Math.round(CX+s*(x0+i)),y=Math.round(y0-i*k);if(!cl(x,y)||!cl(x,y+1))continue;put(x,y,i&1?D:I);put(x,y+1,K)}},yb=v=>{for(let y=0;y<n/W;y++){const p=y*W+Math.round(CX+s*ch*3);if(B.pa[p]===1&&B.b[p]>=v)return y}return 0},o=F?9:15;
+    z(o,yb(4.6)||0,F?8:11,.5)}
+   for(let p=0;p<n;p++)if(B.pa[p]===4&&!sk(p)&&B.b[p]>.34&&Math.abs(B.a[p])<.09){co[p]=num((p/W|0)&1?I:D);ln[p]=0}}}
+ function prints(){if(!print)return;const f=LP.PRINT[print],a=rgb(r.gear.c1),b0=rgb(r.gear.c2),same=r.gear.c1===r.gear.c2,b=same?mix(a,lum(num(a))>150?[20,14,30]:[255,255,255],.3):b0,q={a,b,k:mix(a,[14,10,22],.72),h:mix(a,[255,255,255],.35)},A=num(a),B2=num(b0),fur=print==='fur'?Object.assign({},q,{a:b0}):null;
+  for(let p=0;p<n;p++){const t=B.pa[p];if(!t||t===5)continue;const net=print==='net';if(fur&&t<3&&co[p]!==S0&&co[p]!==A&&!(r.under&&co[p]===num(rgb(r.under))))co[p]=B2;if(net?co[p]<0||t<3&&B.b[p]>6.35:co[p]!==A&&!(fur&&co[p]===B2))continue;if(!full&&!net&&t<3&&B.b[p]>6.35)continue;if(print==='poncho'&&t===4)continue;
+   let x=p%W-CX,y=(p/W|0)-CHIN;if(kit){if(t<3){x=Math.floor(B.a[p]*8.2);y=Math.round((B.b[p]+.3)*8.1)}else{x=Math.floor((p%W%24)/1.5);y=Math.floor(((p/W|0)-84)/1.1)+(t===4?20:0)}}
+   const v=f(x,y,fur&&co[p]===B2?fur:q);if(v)co[p]=num(v.map(Math.round))}}
+ /* tattoos: dark ink in the skin of one arm */
+ function inked(){if(!ink_)return;const lf=ink_>0?1:0,I=num([34,46,66]),T=LP.TRIBAL;for(const t of[3,4]){let sx=0,sy=0,c=0;for(let p=0;p<n;p++)if(B.pa[p]===t&&B.lf[p]===lf){sx+=p%W;sy+=p/W|0;c++}if(c<30)continue;
+   if(t===3){const X=Math.round(sx/c-T[0].length/2),Y=Math.round(sy/c-T.length/2);T.forEach((l,j)=>[...l].forEach((h,i)=>{const p=(Y+j)*W+X+(lf?i:l.length-1-i);if(h==='#'&&(B.pa[p]===3||B.pa[p]===1&&B.b[p]<2)&&co[p]===S0)co[p]=I}))}
+   else for(let p=0;p<n;p++)if(B.pa[p]===4&&B.lf[p]===lf&&co[p]===S0){const b=B.b[p];if(b>.3&&b<.4||b>.48&&b<.54||b>.4&&b<=.48&&(p%W+(p/W|0))%3===0)co[p]=I}}}
  if(g==='toga')folds();
  const shiny=lum(S0)>140;
  const paintBody=want=>{for(let j=0,p=0;j<H;j++)for(let i=0;i<W;i++,p++){if(!B.pa[p]||!want(p))continue;const R=ramp(co[p]);let v=B.lv[p],q;const on=(a,b)=>{const x=i+a,y=j+b;return y>=H||x<0||x>=W||y<0||B.pa[y*W+x]>0};
@@ -378,11 +413,14 @@ window.modelDraw=async function(w,look,kit){const F=!L.M(w),m=await maps(),k=L.c
  const lifted=p=>B.pa[p]>3&&(P[0]!=='down'&&P[0]!=='turned')&&(B.lf[p]||['cross','hips','guard','flex','pray','claw','strum'].includes(P[0]));
  paintBody(()=>true);
  /* the emblem, straight on the chest */
- for(const [e,x,y,s,cc] of mk.marks){const sm=s<=.55,q=(sm?L.PXS:L.PXM)[e]||L.PXM[e]||PLUS[e];if(!q)continue;const d=y<455?.3+(y-300)/86:2.1+(y-455)/37.3,X=Math.round(CX+(x-240)/kx*8.2-q[0].length/2),yy=Math.round(CHIN+3+(F&&g==='top'?Math.max(d,3.9)/* below the neckline */:d)*8.1-q.length/2),R=ramp(num(rgb(cc)));q.forEach((l,j)=>[...l].forEach((h,i)=>{if(h!=='#')return;const p=(yy+j)*W+X+i;if(B.pa[p]===1&&cl(p))set(X+i,yy+j+dy,R[clamp(B.lv[p],2,5)])}))}
+ for(const [e,x,y,s,cc] of mk.marks){const sm=s<=.55,q=(sm?L.PXS:L.PXM)[e]||L.PXM[e]||PLUS[e];if(!q)continue;const d=y<455?.3+(y-300)/86:2.1+(y-455)/37.3,X=Math.round(CX+(x-240)/kx*8.2-q[0].length/2),yy=Math.round(CHIN+3+(F&&g==='top'?Math.max(d,3.9)/* below the neckline */:d)*8.1-q.length/2),R=ramp(num(rgb(cc)));if(pat){const E=ramp(num(rgb(r.gear.c1)))[0],h=(i,j)=>(q[j]||'')[i]==='#';for(let j=-1;j<=q.length;j++)for(let i=-1;i<=q[0].length;i++){const p=(yy+j)*W+X+i;if(B.pa[p]===1&&cl(p)&&(N8.some(([a,b])=>h(i+a,j+b))))set(X+i,yy+j+dy,E)}}q.forEach((l,j)=>[...l].forEach((h,i)=>{if(h!=='#')return;const p=(yy+j)*W+X+i;if(B.pa[p]===1&&cl(p))set(X+i,yy+j+dy,R[clamp(B.lv[p],2,5)])}))}
  /* a costume with a shape of its own: drawn as looks.js has it, lit, with the arms back in front */
- if(stiff){const f=L.figure(Object.assign({},r,{pose:'down',only:1})),d=await raster(f.body,480,640),Q=new Array(n).fill(null);for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const q=block(d,480,640,i*6,j*6,6,6,.5);if(q.c<0&&!q.ink)continue;const y=j+CHIN-48+dy,x=i+8;if(y<H)Q[y*W+x]=q.ink?[16,10,22]:light(un(q.c),1.1-Math.max(0,(i-30)/50)*.35)}
+ if(stiff){const f=L.figure(Object.assign({},r,{pose:'down',only:1,gear:Object.assign({},G0,{neck:null,chain:null})})),d=await raster(f.body,480,640),Q=new Array(n).fill(null);for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const q=block(d,480,640,i*6,j*6,6,6,.5);if(q.c<0&&!q.ink)continue;const y=j+CHIN-48+dy,x=i+8;if(y<H)Q[y*W+x]=q.ink?[16,10,22]:light(un(q.c),1.1-Math.max(0,(i-30)/50)*.35)}
   for(let p=0;p<n;p++)if(Q[p]&&(p/W|0)===GH-1+CHIN-48+dy)Q[p]=[16,10,22];
   Q.forEach((v,p)=>{if(v)set(p%W,p/W|0,v,1)});paintBody(p=>B.pa[p]>2)}
+ /* what's round the neck, over the clothes and under the chin */
+ {const y=CHIN+(k.o==='chin'?4:0),in_=(i,j)=>i>=0&&j>=0&&i<W&&j<H,q={F,cx:CX,y,n:F?(r.build==='woman'?7:8):{lean:8,athletic:9,big:11}[r.build],main:rgb(r.gear.c1),col:rgb(r.gear.c2),any:(i,j,v)=>{if(in_(i,j))set(i,j+dy,v,1)},set:(i,j,v)=>{const t=in_(i,j)&&B.pa[j*W+i];if(t===1||t===2)set(i,j+dy,v.map(z=>z*(i>CX+5?.88:1)),1)}};
+  if(LP.COLLAR[g])LP.COLLAR[g](q);if(nk)LP.neck(nk,q)}
  /* where the jaw meets the neck the line between them is skin in shadow, not black */
  const jaw=ramp(S0),jl=mix(jaw[0],jaw[1],.55);hd.o.forEach((v,p)=>{if(!v)return;const x=p%GW+8,y=(p/GW|0)+oy,u=out[y*WW+x],q=hd.jaw[p]&&u&&own[(y+1)*WW+x]===1;set(x,y,q?jl:v,3)});
  /* a raised arm comes in front of the head; what it holds goes behind the hand */
@@ -393,6 +431,7 @@ window.modelDraw=async function(w,look,kit){const F=!L.M(w),m=await maps(),k=L.c
    for(let p=0;p<n;p++)if(B.pa[p]===5&&B.lf[p]===lf&&own[((p/W|0)+dy)*WW+p%W]===2){const q=((p/W|0)+dy)*WW+p%W;out[q]=null;own[q]=0;const j=(q/WW|0)-oy,i=q%WW-8;if(j>=0&&j<GH&&i>=0&&i<GW){const v=hd.o[j*GW+i]||bk.o[j*GW+i];if(v)out[q]=v}}
    const R=ramp(S0),cv=lf?{h:R[5],s:R[4],d:R[2],k:R[0]}:{h:R[3],s:R[4],d:R[5],k:R[0]},x0=Math.round(at[0]-wd/2),y0=bot+2-M0.length,v=(i,j)=>{const q=(M0[j]||'')[i];return q&&q!=='.'?q:0};
    for(let j=-1;j<M0.length;j++)for(let i=-1;i<=wd;i++){const q=v(i,j),x=s>0?x0+i:x0+wd-1-i;if(q)set(x,y0+j+dy,cv[q]||cv.s,3);else if(v(i-1,j)||v(i+1,j)||v(i,j+1)||v(i,j-1))set(x,y0+j+dy,mix(R[0],[10,4,18],.4),3)}}}
+ if(HH){const R=ramp(S0),q=Math.round(HH[1])*W+Math.round(HH[0])+2,A=ramp(co[q]>=0?co[q]:S0),cv={h:R[5],s:R[4],d:R[3],k:mix(R[0],[10,4,18],.3),a:A[5],b:A[4],c:A[3]};LP.headhand(k.o,HH[0],HH[1],CX+Math.round(hd.wide),hd.ey+oy0-4,hd.ey+oy0+2,(i,j,v)=>set(i,j+dy,cv[v],3))}
  if(B.palms){const M0=L.HAND.pray[3].filter((_,j)=>!L.HAND.pray[2].includes(j)),R=ramp(S0);for(const s of[1,-1]){const cv=s>0?{h:R[4],s:R[3],d:R[2],k:R[0]}:{h:R[5],s:R[4],d:R[3],k:R[0]},v=(i,j)=>{const q=(M0[j]||'')[i];return q&&q!=='.'?q:0};for(let j=-1;j<=M0.length;j++)for(let i=0;i<=M0[0].length;i++){const q=v(i,j),x=s>0?CX+i:CX-1-i,y=B.palms+4-M0.length+j+dy;if(q)set(x,y,s>0&&i===0?R[1]:cv[q],3);else if(v(i-1,j)||v(i,j+1)||v(i,j-1))set(x,y,mix(R[0],[10,4,18],.4),3)}}}
  stamps();
  function stamps(){const at0=(rows,x,y,pal)=>rows.forEach((l,j)=>[...l].forEach((h,i)=>{if(pal[h])set(x+i,y+j+dy,pal[h],3)}));
@@ -409,5 +448,5 @@ window.modelDraw=async function(w,look,kit){const F=!L.M(w),m=await maps(),k=L.c
  if(k.n==='twin'){x.filter='brightness(.66)';x.save();x.translate(480,0);x.scale(-1,1);x.drawImage(s,0,0,W,H,120,-10,480,640);x.drawImage(s,0,H-3,W,3,120,622,480,18);x.restore();x.filter='none';x.drawImage(s,0,0,W,H,35,0,480,640)}else x.drawImage(s,0,0,480,640);
  return new Promise((ok,no)=>z.toBlob(b=>b?ok(URL.createObjectURL(b)):no(new Error('look')),'image/png'))};
 /* emblems looks.js has only as shapes */
-const PLUS={cross:['...####...','...####...','##########','##########','...####...','...####...','...####...','...####...'],star:['....##....','....##....','...####...','##########','.########.','..######..','..######..','.###..###.','.#......#.'],heart:['.##....##.','####..####','##########','##########','.########.','..######..','...####...','....##....']};
+const PLUS={cross:['....##....','....##....','....##....','.########.','.########.','....##....','....##....','....##....','....##....','....##....','....##....'],star:['....##....','....##....','...####...','##########','.########.','..######..','..######..','.###..###.','.#......#.'],heart:['.##....##.','####..####','##########','##########','.########.','..######..','...####...','....##....']};
 })();

@@ -3,7 +3,7 @@
 show at once instead of being drawn one by one on the player's device. cast.js says which look each picture is of: a look that isn't
 in it (a changed line, an edited or created wrestler) is drawn live, so forgetting to run this only costs speed.
 
-Run it after changing sbs.js, looks.js, models.js or bodies.webp:   python3 tools/cast-pics.py   (~1 min; needs playwright and Pillow)
+Run it after changing sbs.js, looks.js, prints.js, models.js or bodies.webp:   python3 tools/cast-pics.py   (~1 min; needs playwright and Pillow)
 --check only says whether cast.js still matches."""
 import base64, functools, http.server, io, json, os, sys, threading
 from pathlib import Path
