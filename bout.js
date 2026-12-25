@@ -7,7 +7,7 @@
    drawn into one small depth buffer, so they can hold each other, and coloured in the cards' own shades. What they wear comes from
    modelDraw's kit (models.js): the outfit laid out flat, and the card's own pixel head, set on the neck and turned with it.
 
-   A MOVE (MOVES, by fan style) is a list of keys: [time, attacker, victim, extras]. A pose is written from the wrestler's own point of view, x to
+   A MOVE (MOVES: s the fan style whose wrestlers do it, n its name; finOf picks each wrestler's) is a list of keys: [time, attacker, victim, extras]. A pose is written from the wrestler's own point of view, x to
    their left, y up, z ahead: hips [yaw, pitch, roll], c chest and h head turned on top of that, la/ra an arm as two directions (upper arm,
    forearm), ll/rl a leg the same way, at where the hips are on the stage (x right, y up, z towards us), g how much the feet or
    whatever is lowest rests on the mat (0: `at` says how high). gr: the attacker's hands go to these spots on the victim's bones. */
@@ -103,6 +103,13 @@ const GUARD=pose({c:[0,10,0],h:[0,-6,0],la:[.5,-.7,.5,-.35,.75,.6],ll:[.34,-.9,.
  SQUAT=pose({hips:[0,10,0],c:[0,24,0],h:[0,-24,0],la:[.45,-.6,.7,-.1,-.2,1],ll:[.66,-.35,.66,.1,-.95,-.4],toe:.6}),
  CHEER=pose({c:[0,-10,0],h:[0,-8,0],la:[.62,.8,.05,.14,1,.1],ll:[.4,-.92,.1,.08,-1,-.1]}),
  FLEXD=pose({c:[0,-4,0],h:[0,4,0],la:[1,.12,.12,-.32,.95,.1],ll:[.42,-.9,.12,.1,-1,-.12]}),
+ SIT=pose({hips:[0,-8,0],c:[0,10,0],ll:[.42,.02,.9,.15,-.08,.98],la:[.45,-.7,.5,.1,-.5,.85],toe:.2}),
+ KNEEL=pose({c:[0,10,0],ll:[.34,-.86,.4,.05,-.12,-1],la:[.45,-.7,.5,-.1,-.4,.9]}),
+ FOURS=pose({hips:[0,72,0],c:[0,8,0],h:[0,-20,0],la:[.3,-.2,.95,.05,-.25,.95],ll:[.28,-.45,.9,.05,-.75,-.68]}),
+ RUN=pose({c:[0,22,0],h:[0,-14,0],la:[.4,-.75,.5,-.1,.1,1],ra:[-.4,-.7,-.6,-.1,-.7,.6],ll:[.2,-.95,-.4,.1,-.6,-.8],rl:[-.2,-.5,.85,-.1,-.95,-.2]}),
+ RUN2=pose({c:[0,22,0],h:[0,-14,0],ra:[-.4,-.75,.5,.1,.1,1],la:[.4,-.7,-.6,.1,-.7,.6],rl:[-.2,-.95,-.4,-.1,-.6,-.8],ll:[.2,-.5,.85,.1,-.95,-.2]}),
+ LIMP=pose({c:[0,8,0],h:[0,14,0],la:[.3,-1,.15,.1,-.95,.2],ll:[.2,-1,.05,.08,-1,-.2],g:0}),
+ TUCK=pose({c:[0,30,0],h:[0,20,0],la:[.4,-.6,.7,-.3,-.5,.6],ll:[.3,.1,.95,.1,-.8,-.6],g:0}),
  POINT=pose({c:[-10,-4,0],h:[8,-10,0],la:[.7,-.72,.1,-.75,-.4,.5],ra:[-.3,.95,.12,-.06,1,.1],ll:[.4,-.92,.1,.08,-1,-.1]});
 const A=(p,x,yaw,o)=>pose(Object.assign({},o,{at:[x,(o&&o.y)||0,(o&&o.z)||0],hips:[yaw,...((o&&o.hips)||p.hips).slice(1)]}),p);
 const L=52,Rr=-52;/* facing the other one, turned a little to us */
@@ -115,9 +122,14 @@ const OPEN=(ax,bx)=>[[0,A(LEAP,ax*1.55,L,{y:7,g:0}),A(LEAP,bx*1.55,Rr,{y:7,g:0})
 const WIN=(t,x,q,qx)=>[[t,A(LAND,x,20),q],[t+.45,A(GUARD,x,8,{c:[0,2,0]}),q],[t+.8,A(CHEER,x,0),q,{win:1}],[t+1.15,A(CHEER,x,-6,{la:[.75,.66,.05,.3,.95,.1]}),q],[t+1.5,A(CHEER,x,6),q],[t+1.85,A(FLEXD,x,0),q],[t+2.3,A(FLEXD,x,4,{c:[0,2,0]}),q],[t+2.6,A(CHEER,x,0),q],[t+3.3,A(CHEER,x,-4,{la:[.75,.66,.05,.3,.95,.1]}),q]];
 const down=(x,o)=>A(FLAT,x,o&&o.yaw!=null?o.yaw:-90,o);
 /* where the winner's hands go */
-const HOLD={press:{L:['Spine2',[0,0,-1.1]],R:['Hips',[0,-.3,-1.1]]},head:{L:['Head',[.5,.2,-.6]],R:['Spine2',[-.4,.2,-1.1]]},tights:{L:['Neck',[.2,0,-.6]],R:['Hips',[-.5,.2,1]]},waist:{L:['Hips',[1,.2,-.4]],R:['Hips',[-1,.2,-.4]]}};
+const HOLD={press:{L:['Spine2',[0,0,-1.1]],R:['Hips',[0,-.3,-1.1]]},head:{L:['Head',[.5,.2,-.6]],R:['Spine2',[-.4,.2,-1.1]]},throat:{R:['Neck',[0,.1,.7]]},behind:{L:['Hips',[.5,.6,1]],R:['Hips',[-.5,.6,1]]},scoop:{L:['Hips',[0,-.6,-1.1]],R:['Spine2',[0,0,-1.1]]},hooks:{L:['LFore',[0,0,0]],R:['RFore',[0,0,0]]},jaw:{L:['Head',[.5,.5,-.8]],R:['Head',[-.5,.5,-.8]]},tights:{L:['Neck',[.2,0,-.6]],R:['Hips',[-.5,.2,1]]},waist:{L:['Hips',[1,.2,-.4]],R:['Hips',[-1,.2,-.4]]}};
+/* the starts and ends several moves share: up into a fireman's carry; a kick, then up to the top rope; a win after whole turns */
+const CARRY=[[2.4,A(SQUAT,.4,L,{gr:HOLD.press,gw:1}),A(BENT,3.6,-60)],[2.85,A(SQUAT,.3,L,{la:[.9,.4,.3,.2,.6,.8]}),A(PLANK,.6,L+90,{hips:[0,82,0],y:8.4,z:-.4,g:0})],[3.15,A(UPW,.3,L,{c:[0,8,0],la:[1,.3,.1,.3,.7,.6]}),A(PLANK,.3,L+90,{hips:[0,90,0],y:12.7,g:0})]],
+ UPTOP=[[2.3,A(GUARD,-1.2,L,{c:[30,0,0],rl:[-.2,-.3,-.9,0,-.7,-.7]}),A(STUN,2.8,Rr)],[2.46,A(GUARD,-.6,L,{c:[-20,-16,0],rl:[-.1,.35,.95,-.05,.5,.85]}),A(STUN,3.6,Rr,{c:[0,-30,0],h:[0,-24,0]}),{hit:.9,fx:'pop'}],[2.75,A(GUARD,-2.4,L),down(3.6),{hit:.7,fx:'dust',at:3.6}],
+  [3.05,A(LAND,-8.6,64,{y:6.4,g:0}),down(3.6)],[3.35,A(SQUAT,-10.4,72,{y:14.6,g:0,la:[.8,-.3,-.5,.6,-.6,-.4]}),down(3.6)],[3.62,A(SQUAT,-10.4,72,{y:14,g:0,c:[0,40,0],la:[.5,-.5,-.8,.3,-.5,-.8]}),down(3.6)]],
+ FOLD=x=>A(FLAT,x,-90,{c:[0,34,0],h:[0,20,0]}),more=(K,i,d)=>K.map(k=>[k[0],Object.assign({},k[1],{hips:k[1].hips.map((v,j)=>j===i?v+d:v)}),k[2],k[3]]),turned=(K,d)=>more(K,0,d),tipped=(K,d)=>more(K,1,d);
 const MOVES={
- beef:{n:'Gorilla press slam',k:()=>[...OPEN(-5.6,5.6),
+ press:{s:'beef',n:'Gorilla press slam',k:()=>[...OPEN(-5.6,5.6),
   [2.45,A(SQUAT,-.4,L,{gr:HOLD.press,gw:1}),A(STUN,2.6,-90,{hips:[-90,20,0]})],
   [2.8,A(SQUAT,-.4,30,{gr:HOLD.press,gw:1}),A(PLANK,.6,-90,{hips:[-90,-60,0],y:6.6,z:1.6})],
   [3.25,A(UPW,-.4,14,{gr:HOLD.press,gw:1}),A(PLANK,0,-90,{hips:[-90,-92,0],y:16.6,z:-.7})],
@@ -126,7 +138,7 @@ const MOVES={
   [4.18,A(UPW,-.6,30,{c:[0,26,0],la:[.4,.2,.9,0,-.3,1]}),A(PLANK,3.4,-90,{hips:[-90,-96,0],y:10,z:1})],
   [4.34,A(BENT,-1.6,34,{c:[0,44,0],la:[.35,-.5,.8,0,-.8,.6]}),down(4.4,{z:1.4}),{hit:2,fx:'slam',at:4.4}],
   [4.46,A(BENT,-1.8,34,{c:[0,44,0]}),A(FLAT,4.5,-90,{y:2.4,g:0,z:1.4})],[4.64,A(LAND,-2.4,30),down(4.6,{z:1.4})],...WIN(4.9,-5,down(4.6,{z:1.4}))]},
- tech:{n:'Vertical suplex',k:()=>{const dn=A(FLAT,-5,-90,{hips:[0,270,0],z:2});return [...OPEN(-5.6,5.6),
+ vertical:{s:'tech',n:'Vertical suplex',k:()=>{const dn=A(FLAT,-5,-90,{hips:[0,270,0],z:2});return [...OPEN(-5.6,5.6),
   [2.4,A(BENT,.8,76,{hips:[0,6,0],c:[0,24,0],gr:HOLD.tights,gw:1}),A(BENT,5.6,-72,{c:[0,56,0]})],
   [2.7,A(SQUAT,1.6,76,{gr:HOLD.tights,gw:1}),A(BENT,5.6,-80,{hips:[0,44,0],y:7.4,g:0})],
   [3.05,A(UPW,2.2,66,{gr:HOLD.tights,gw:1}),A(PLANK,5,-90,{hips:[0,118,0],y:14,g:0})],
@@ -135,8 +147,8 @@ const MOVES={
   [4.22,A(ARCH,2,72,{hips:[0,-50,0],gr:HOLD.tights,gw:.8,y:4.6,g:0}),A(PLANK,-3.2,-90,{hips:[0,232,0],y:11.4,g:0,z:1.6})],
   [4.4,A(FLAT,2.6,90,{la:[.5,.8,.3,.3,.9,.3],z:-1.2}),dn,{hit:2,fx:'slam',at:-4}],
   [4.52,A(FLAT,2.6,90,{z:-1.2}),A(FLAT,-5,-90,{hips:[0,270,0],y:2.3,g:0,z:2})],[4.75,A(FLAT,2.8,90,{z:-1.2}),dn],
-  [5.1,A(SQUAT,4,60,{hips:[0,-14,0],la:[.8,-.7,-.3,.4,-.9,.1]}),dn],...WIN(5.4,5,dn)]}},
- flip:{n:'Shooting star press',k:()=>[...OPEN(-5.6,5.6),
+  [5.1,A(SQUAT,4,60,{hips:[0,-14,0],la:[.8,-.7,-.3,.4,-.9,.1]}),dn],...WIN(5.4,8.2,dn)]}},
+ ssp:{s:'flip',n:'Shooting star press',k:()=>[...OPEN(-5.6,5.6),
   [2.3,A(GUARD,-1.2,L,{c:[30,0,0],rl:[-.2,-.3,-.9,0,-.7,-.7]}),A(STUN,2.8,Rr)],
   [2.46,A(GUARD,-.6,L,{c:[-20,-16,0],rl:[-.1,.35,.95,-.05,.5,.85]}),A(STUN,3.6,Rr,{c:[0,-30,0],h:[0,-24,0]}),{hit:.9,fx:'pop'}],
   [2.75,A(GUARD,-2.4,L),down(3.6),{hit:.7,fx:'dust',at:3.6}],
@@ -148,7 +160,7 @@ const MOVES={
   [4.56,A(PLANK,3,90,{hips:[0,-272,0],y:3.4,la:[.95,.1,.4,.7,.2,.6]}),A(FLAT,3.6,-90,{c:[0,34,0],h:[0,20,0]}),{hit:2,fx:'slam',at:3.6}],
   [4.7,A(PLANK,2.4,90,{hips:[0,-268,0],y:4.6,la:[.95,.1,.4,.7,.2,.6]}),down(3.6)],
   [5.0,A(LAND,-1.6,60),down(3.6)],...WIN(5.3,-5.4,down(3.8))]},
- blood:{n:'Piledriver',k:()=>[...OPEN(-5.6,5.6),
+ piledriver:{s:'blood',n:'Piledriver',k:()=>[...OPEN(-5.6,5.6),
   [2.4,A(BENT,-.4,66,{hips:[0,8,0],c:[0,38,0],gr:HOLD.waist,gw:1}),A(BENT,3.8,-80)],
   [2.8,A(SQUAT,-.3,60,{gr:HOLD.waist,gw:1}),A(PLANK,2.0,-90,{hips:[0,96,0],y:7.4,g:0})],
   [3.2,A(GUARD,-.3,54,{c:[0,-8,0],gr:HOLD.waist,gw:1}),A(PLANK,1.5,-90,{hips:[0,180,0],y:11.2,g:0,la:[.5,.7,.3,.3,.9,.2]})],
@@ -157,7 +169,7 @@ const MOVES={
   [4.06,A(SQUAT,-.4,50,{hips:[0,-8,0],ll:[.7,-.05,.7,.4,-.1,.9],gr:HOLD.waist,gw:1}),A(PLANK,1.4,-90,{hips:[0,182,0],y:8.6,g:0,h:[0,24,0]}),{hit:2.2,fx:'slam',at:1.4}],
   [4.3,A(SQUAT,-.4,50,{hips:[0,-8,0],ll:[.7,-.05,.7,.4,-.1,.9],la:[.6,-.5,.6,.2,-.3,.9]}),A(PLANK,1.8,-90,{hips:[0,196,0],y:8.2,g:0,h:[0,24,0]})],
   [4.62,A(SQUAT,-1.8,50,{ll:[.7,-.3,.66,.2,-.8,-.3]}),A(FLAT,4.2,-90,{hips:[0,270,0]}),{hit:.7,fx:'dust',at:5}],...WIN(4.95,-5.2,A(FLAT,4.2,-90,{hips:[0,270,0]}))]},
- chaos:{n:'Airplane spin',k:()=>[...OPEN(-5.6,5.6),
+ airplane:{s:'chaos',n:'Airplane spin',k:()=>[...OPEN(-5.6,5.6),
   [2.4,A(SQUAT,.4,L,{gr:HOLD.press,gw:1}),A(BENT,3.6,-60)],
   [2.85,A(SQUAT,.3,L,{la:[.9,.4,.3,.2,.6,.8]}),A(PLANK,.6,L+90,{hips:[0,82,0],y:8.4,z:-.4,g:0})],
   [3.15,A(UPW,.3,L,{c:[0,12,0],la:[1,.3,.1,.3,.7,.6]}),A(PLANK,.3,L+90,{hips:[0,90,0],y:12.7,g:0})],
@@ -168,13 +180,166 @@ const MOVES={
   [4.42,A(UPW,.2,L+720,{c:[0,22,0],la:[.4,.2,.9,0,-.3,1]}),A(PLANK,3.0,990,{hips:[0,190,0],y:13.6,g:0})],
   [4.62,A(BENT,-1.6,L+720,{c:[0,40,0]}),A(FLAT,3.7,990,{hips:[0,270,0]}),{hit:2,fx:'slam',at:3.7}],
   [4.76,A(BENT,-1.6,L+720,{c:[0,40,0]}),A(FLAT,3.8,990,{hips:[0,270,0],y:2.2,g:0})],[4.98,A(STUN,-3,L+720,{c:[0,10,-14]}),A(FLAT,3.8,990,{hips:[0,270,0]})],
-  ...WIN(5.35,-5.4,A(FLAT,3.8,990,{hips:[0,270,0]})).map(k=>[k[0],Object.assign({},k[1],{hips:[k[1].hips[0]+720,k[1].hips[1],k[1].hips[2]]}),k[2],k[3]])]}};
+  ...WIN(5.35,-5.4,A(FLAT,3.8,990,{hips:[0,270,0]})).map(k=>[k[0],Object.assign({},k[1],{hips:[k[1].hips[0]+720,k[1].hips[1],k[1].hips[2]]}),k[2],k[3]])]},
+ /* ----- Beefy */
+ powerbomb:{s:'beef',n:'Powerbomb',k:()=>{const dn=down(4.6,{z:1});return [...OPEN(-5.6,5.6),
+  [2.4,A(BENT,-.6,66,{hips:[0,8,0],c:[0,40,0],gr:HOLD.waist,gw:1}),A(BENT,4,-80)],
+  [2.75,A(SQUAT,-.4,60,{gr:HOLD.waist,gw:1}),A(BENT,3.4,-88,{hips:[0,100,0],y:9,g:0})],
+  [3.05,A(UPW,-.4,56,{gr:HOLD.waist,gw:1}),A(TUCK,2.6,-88,{hips:[0,230,0],y:13.6})],
+  [3.35,A(UPW,-.4,52,{gr:HOLD.waist,gw:1}),A(SIT,1.5,-88,{hips:[0,350,0],y:15,g:0,ll:[.3,0,.95,.1,-.95,.3]})],
+  [3.85,A(UPW,-.5,52,{gr:HOLD.waist,gw:1,c:[0,-10,0]}),A(SIT,1.4,-88,{hips:[0,346,0],y:15.4,g:0,c:[0,-10,0],la:[.9,.5,0,.5,.8,.2],ll:[.3,0,.95,.1,-.95,.3]})],
+  [4.02,A(GUARD,-.4,56,{c:[0,24,0],gr:HOLD.waist,gw:1}),A(TUCK,3.6,-90,{hips:[0,310,0],y:12.6})],
+  [4.18,A(BENT,-.9,60,{c:[0,50,0],gr:HOLD.waist,gw:1}),A(FLAT,4.4,-90,{hips:[0,270,0],z:1,ll:[.35,.5,.8,.1,.1,1]}),{hit:2.2,fx:'slam',at:5}],
+  [4.32,A(BENT,-1.1,60,{c:[0,46,0]}),A(FLAT,4.5,-90,{hips:[0,270,0],y:2.4,g:0,z:1,ll:[.35,.2,.95,.1,-.3,.9]})],[4.6,A(LAND,-2.4,40),A(FLAT,4.6,-90,{hips:[0,270,0],z:1})],...WIN(4.9,-5,A(FLAT,4.6,-90,{hips:[0,270,0],z:1}))]}},
+ chokeslam:{s:'beef',n:'Chokeslam',k:()=>[...OPEN(-5.6,5.6),
+  [2.35,A(GUARD,-1.4,40,{c:[14,2,0],gr:HOLD.throat,gw:1,la:[.7,.7,.1,.2,.9,.4]}),A(STUN,3.2,-70,{c:[0,-12,0],h:[0,-16,0]}),{hit:.7,fx:'pop'}],
+  [2.85,A(GUARD,-1.2,40,{c:[14,2,0],gr:HOLD.throat,gw:1,la:[.6,.8,.1,.1,1,.1]}),A(STUN,3,-70,{c:[0,-14,0],h:[0,-20,0],la:[.3,.2,.9,-.4,.3,.8]})],
+  [3.05,A(SQUAT,-1,40,{gr:HOLD.throat,gw:1,la:[.8,.1,-.3,.4,-.5,.5]}),A(SQUAT,3,-76,{h:[0,-20,0]})],
+  [3.4,A(UPW,-.8,40,{gr:HOLD.throat,gw:1,la:[.9,.1,-.3,.6,.7,.3]}),A(LIMP,2.6,-80,{hips:[0,-8,0],y:15.4,la:[.3,.2,.9,-.4,.3,.8]})],
+  [3.95,A(UPW,-.8,40,{gr:HOLD.throat,gw:1,la:[.9,.1,-.3,.6,.7,.3]}),A(LIMP,2.6,-80,{hips:[0,-12,0],y:15.8,la:[.3,.2,.9,-.4,.3,.8],ll:[.25,-.8,.5,.1,-.9,-.5]})],
+  [4.12,A(GUARD,-.6,44,{c:[8,30,0],gr:HOLD.throat,gw:1}),A(LIMP,3.8,-86,{hips:[0,-55,0],y:10.6})],
+  [4.26,A(BENT,-1,46,{c:[10,54,0],gr:HOLD.throat,gw:.7}),down(4.5,{z:1.2}),{hit:2.1,fx:'slam',at:5}],
+  [4.4,A(BENT,-1.2,46,{c:[10,50,0]}),down(4.5,{y:2.4,g:0,z:1.2})],[4.65,A(LAND,-2.4,34),down(4.6,{z:1.2})],...WIN(4.95,-5,down(4.6,{z:1.2}))]},
+ spear:{s:'beef',n:'Spear',k:()=>[...OPEN(-5.6,5.6),
+  [2.4,A(GUARD,-8,60),A(STUN,2.4,Rr)],[2.8,A(KNEEL,-10,66,{c:[0,34,0],h:[0,-34,0]}),A(STUN,2,Rr,{c:[-8,16,-8]})],[3.25,A(KNEEL,-10.2,66,{c:[0,40,0],h:[0,-40,0]}),A(STUN,1.8,Rr)],
+  [3.42,A(RUN,-8,76,{c:[0,34,0]}),A(STUN,1.8,Rr)],[3.58,A(RUN2,-5.6,80,{c:[0,40,0]}),A(STUN,1.8,-60,{c:[0,-4,0],h:[0,-8,0]})],
+  [3.74,A(PLANK,-3.4,86,{hips:[0,66,0],y:8,la:[.4,.4,.9,-.3,.2,.95]}),A(STUN,2,-70,{c:[0,0,0],la:[.6,-.2,.7,.3,.4,.8]})],
+  [3.84,A(PLANK,-1.8,88,{hips:[0,78,0],y:8.2,gr:HOLD.waist,gw:1}),A(TUCK,3.2,-86,{hips:[0,-6,0],y:9.4,c:[0,50,0],la:[.4,-.1,1,0,.1,1]}),{hit:2.2,fx:'pop'}],
+  [4.02,A(PLANK,-.6,90,{hips:[0,84,0],y:6,gr:HOLD.waist,gw:1}),A(TUCK,4.2,-88,{hips:[0,-46,0],y:6.4,c:[0,40,0],la:[.4,-.1,1,0,.1,1]})],
+  [4.2,A(PLANK,-.2,90,{hips:[0,88,0],y:2.4,gr:HOLD.waist,gw:1}),down(4.4,{z:-1}),{hit:1.2,fx:'slam',at:4.4}],
+  [4.5,A(FOURS,-1.6,78,{h:[0,-40,0]}),down(4.6,{z:-1})],...WIN(4.85,-5,down(4.6,{z:-1}))]},
+ f5:{s:'beef',n:'F5',k:()=>[...OPEN(-5.6,5.6),...CARRY,
+  [3.55,A(UPW,.3,L,{c:[0,8,0],la:[1,.3,.1,.3,.7,.6]}),A(PLANK,.3,L+90,{hips:[0,90,0],y:12.7,g:0})],
+  [3.75,A(SQUAT,.3,L-14,{la:[1,.4,.1,.3,.7,.6]}),A(PLANK,.3,L+80,{hips:[0,90,0],y:11.4,g:0})],
+  [3.95,A(UPW,.2,L+30,{c:[24,0,0],la:[.8,.6,.3,.3,.8,.5]}),A(PLANK,.8,L+170,{hips:[0,86,0],y:15.8,g:0,la:[1,.1,0,1,.2,0]})],
+  [4.15,A(GUARD,-.4,L+100,{c:[30,10,0],la:[1,.2,.3,.8,.1,.6]}),A(PLANK,2.4,L+310,{hips:[0,84,0],y:11,g:0,la:[1,.1,0,1,.2,0]})],
+  [4.34,A(BENT,-2.2,L+170,{c:[20,30,0]}),A(PLANK,4,450,{hips:[0,90,0],y:2,la:[.9,.3,.2,.6,.8,.2]}),{hit:2.1,fx:'slam',at:4.6}],
+  [4.48,A(BENT,-2.8,L+220,{c:[0,30,0]}),A(PLANK,4.2,450,{hips:[0,90,0],y:2.9,la:[.9,.3,.2,.6,.8,.2]})],[4.75,A(LAND,-3.6,L+290),A(PLANK,4.3,450,{hips:[0,90,0],y:1.9,la:[.9,.3,.2,.6,.8,.2]})],
+  ...turned(WIN(5.1,-5.2,A(PLANK,4.3,450,{hips:[0,90,0],y:1.9,la:[.9,.3,.2,.6,.8,.2]})),360)]},
+ /* ----- Technical */
+ german:{s:'tech',n:'German suplex',k:()=>{const dn=A(FLAT,-5,90,{z:1.6});return [...OPEN(-5.6,5.6),
+  [2.35,A(GUARD,-.6,60,{gr:HOLD.behind,gw:.6}),A(STUN,2.6,20)],[2.6,A(GUARD,-.4,72,{c:[0,16,0],gr:HOLD.behind,gw:1}),A(STUN,2.2,76,{c:[0,14,0]})],
+  [3.0,A(SQUAT,-.2,76,{gr:HOLD.behind,gw:1}),A(STUN,2.2,80,{c:[0,20,0],la:[.7,-.2,.5,.3,.3,.9]})],
+  [3.3,A(ARCH,.2,80,{hips:[0,-14,0],gr:HOLD.behind,gw:1}),A(LIMP,2,84,{hips:[0,-24,0],y:11.6,la:[.9,.4,.2,.5,.8,.2]})],
+  [3.55,A(ARCH,.4,84,{hips:[0,-44,0],y:7.6,g:0,gr:HOLD.behind,gw:1}),A(LIMP,-.6,88,{hips:[0,-88,0],y:14.4,la:[.9,.5,.2,.5,.8,.2],ll:[.25,-.7,.7,.1,-1,-.2]})],
+  [3.78,A(ARCH,.8,86,{hips:[0,-84,0],y:6.6,g:0,c:[0,-34,0],ll:[.4,-.3,-.95,.1,-.1,-1],gr:HOLD.behind,gw:1}),A(TUCK,-3.4,90,{hips:[0,-172,0],y:8.4,c:[0,40,0],h:[0,30,0]}),{hit:2.2,fx:'slam',at:-3.4}],
+  [4.2,A(ARCH,.8,86,{hips:[0,-86,0],y:6.4,g:0,c:[0,-34,0],ll:[.4,-.3,-.95,.1,-.1,-1],gr:HOLD.behind,gw:1}),A(TUCK,-3.4,90,{hips:[0,-176,0],y:8.2,c:[0,40,0],h:[0,30,0]})],
+  [4.5,A(FLAT,2.8,90,{z:-1.2}),A(FLAT,-4.4,90,{hips:[0,-120,0],y:4,g:0,z:1.6}),{hit:.6,fx:'dust',at:-5}],[4.8,A(SQUAT,4,60,{hips:[0,-14,0],la:[.8,-.7,-.3,.4,-.9,.1]}),dn],...WIN(5.1,5,dn)]}},
+ ddt:{s:'tech',n:'DDT',k:()=>{const dn=A(PLANK,6,-90,{hips:[0,90,0],y:1.9,la:[.9,.3,.2,.6,.8,.2]});return [...OPEN(-5.6,5.6),
+  [2.35,A(GUARD,-1,L,{c:[20,-10,0],rl:[-.1,.05,1,0,-.4,.9]}),A(BENT,3.6,-70,{c:[0,46,0]}),{hit:.8,fx:'pop'}],
+  [2.7,A(GUARD,-.6,80,{c:[0,14,0],gr:HOLD.head,gw:1}),A(BENT,5.2,-84,{hips:[0,14,0]})],[3.1,A(GUARD,-.6,80,{c:[0,18,0],gr:HOLD.head,gw:1}),A(BENT,5.2,-84,{hips:[0,16,0],la:[.6,-.4,.7,.4,-.3,.9]})],
+  [3.3,A(ARCH,-.6,82,{gr:HOLD.head,gw:1}),A(BENT,4.4,-88,{hips:[0,46,0],y:8.4,g:0})],
+  [3.5,A(ARCH,-1.8,86,{hips:[0,-50,0],y:5.4,g:0,gr:HOLD.head,gw:1}),A(PLANK,3.6,-90,{hips:[0,112,0],y:8.6,c:[0,14,0]})],
+  [3.64,A(FLAT,-3.4,88,{gr:HOLD.head,gw:1,ll:[.35,-.5,.85,.1,-.9,-.4]}),A(PLANK,2.4,-90,{hips:[0,146,0],y:8.4,h:[0,16,0],ll:[.2,-1,.1,.1,-1,-.1]}),{hit:2.2,fx:'slam',at:0}],
+  [3.95,A(FLAT,-3.6,88,{z:-1}),A(PLANK,2.4,-90,{hips:[0,158,0],y:8.8,h:[0,16,0]})],[4.3,A(FLAT,-4,88,{z:-1}),dn,{hit:.8,fx:'dust',at:6}],
+  [4.65,A(SQUAT,-6,50,{hips:[0,-14,0],la:[.8,-.7,-.3,.4,-.9,.1]}),dn],...WIN(4.95,-8.4,dn)]}},
+ pedigree:{s:'tech',n:'Pedigree',k:()=>{const dn=A(PLANK,6,-90,{hips:[0,90,0],y:1.9,la:[.9,-.2,.1,.5,-.8,.1]});return [...OPEN(-5.6,5.6),
+  [2.35,A(GUARD,-1,L,{c:[20,-10,0],rl:[-.1,.05,1,0,-.4,.9]}),A(BENT,3.6,-70,{c:[0,46,0]}),{hit:.8,fx:'pop'}],
+  [2.75,A(GUARD,-.4,70,{c:[0,26,0],gr:HOLD.hooks,gw:1,ll:[.6,-.85,.2,.1,-1,-.2]}),A(BENT,4.8,-88,{hips:[0,30,0],la:[.7,.2,-.8,.3,.7,-.7]})],
+  [3.2,A(GUARD,-.4,66,{c:[0,20,0],h:[0,-20,0],gr:HOLD.hooks,gw:1,ll:[.6,-.85,.2,.1,-1,-.2]}),A(BENT,4.8,-88,{hips:[0,32,0],la:[.6,.4,-.8,.2,.8,-.6]})],
+  [3.45,A(LEAP,-.3,66,{y:11,c:[0,24,0],gr:HOLD.hooks,gw:1,ll:[.6,-.6,.4,.2,-.6,-.8]}),A(PLANK,4.6,-90,{hips:[0,84,0],y:9.6,la:[.6,.4,-.8,.2,.8,-.6]})],
+  [3.64,A(KNEEL,-.6,66,{c:[0,34,0],gr:HOLD.hooks,gw:1,ll:[.6,-.7,.4,.1,-.12,-1]}),A(PLANK,5,-90,{hips:[0,100,0],y:2.6,la:[.6,.4,-.8,.2,.8,-.6]}),{hit:2.2,fx:'slam',at:-1}],
+  [3.8,A(KNEEL,-.6,66,{c:[0,30,0],ll:[.6,-.7,.4,.1,-.12,-1]}),A(PLANK,5.1,-90,{hips:[0,94,0],y:3,la:[.7,.2,-.6,.4,.4,-.7]})],
+  [4.2,A(KNEEL,-2,50,{c:[0,0,0]}),dn],[4.55,A(SQUAT,-6,40),dn],...WIN(4.85,-8.4,dn)]}},
+ brainbuster:{s:'tech',n:'Brainbuster',k:()=>{const dn=A(FLAT,-5,-90,{hips:[0,270,0],z:2});return [...OPEN(-5.6,5.6),
+  [2.4,A(BENT,.8,76,{hips:[0,6,0],c:[0,24,0],gr:HOLD.tights,gw:1}),A(BENT,5.6,-72,{c:[0,56,0]})],
+  [2.7,A(SQUAT,1.6,76,{gr:HOLD.tights,gw:1}),A(BENT,5.6,-80,{hips:[0,44,0],y:7.4,g:0})],
+  [3.0,A(UPW,1.6,66,{gr:HOLD.tights,gw:1}),A(PLANK,5,-90,{hips:[0,118,0],y:14,g:0})],
+  [3.3,A(UPW,1.2,62,{gr:HOLD.tights,gw:1,c:[0,-10,0]}),A(PLANK,3,-90,{hips:[0,176,0],y:17.6,z:.8})],
+  [4.0,A(UPW,1.2,58,{gr:HOLD.tights,gw:1,c:[0,-12,0]}),A(PLANK,2.6,-90,{hips:[0,180,0],y:17.8,z:.8,ll:[.1,-1,0,.05,-1,-.05]})],
+  [4.16,A(SQUAT,.8,64,{hips:[0,-20,0],gr:HOLD.tights,gw:1}),A(PLANK,2.4,-90,{hips:[0,180,0],y:12.4,z:.8})],
+  [4.3,A(SIT,-.6,66,{hips:[0,-26,0],gr:HOLD.tights,gw:.7}),A(PLANK,2.4,-90,{hips:[0,182,0],y:9,z:.8,h:[0,16,0]}),{hit:2.3,fx:'slam',at:2.4}],
+  [4.6,A(FLAT,1.4,90,{z:-1.4,ll:[.35,-.5,.85,.1,-.9,-.4]}),A(PLANK,1.6,-90,{hips:[0,196,0],y:9,z:1.4,h:[0,16,0]})],[4.95,A(SQUAT,4,60,{hips:[0,-14,0],la:[.8,-.7,-.3,.4,-.9,.1]}),dn,{hit:.8,fx:'dust',at:-5}],
+  ...WIN(5.3,8.2,dn)]}},
+ /* ----- Flippy: all from the top */
+ splash450:{s:'flip',n:'450 splash',k:()=>[...OPEN(-5.6,5.6),...UPTOP,
+  [3.85,A(LEAP,-7.6,84,{hips:[0,40,0],y:18.6,la:[.5,.85,.1,.3,1,0]}),down(3.6)],
+  [4.05,A(TUCK,-4,88,{hips:[0,170,0],y:19}),down(3.6)],[4.25,A(TUCK,-.8,90,{hips:[0,310,0],y:16.4}),down(3.6)],
+  [4.4,A(PLANK,1.4,90,{hips:[0,410,0],y:10.6,la:[.9,.4,.2,.8,.6,.2]}),down(3.6)],
+  [4.54,A(PLANK,3,90,{hips:[0,448,0],y:3.4,la:[.95,.1,.4,.7,.2,.6]}),FOLD(3.6),{hit:2.1,fx:'slam',at:3.6}],
+  [4.68,A(PLANK,2.2,90,{hips:[0,450,0],y:5,la:[.95,.1,.4,.7,.2,.6]}),down(3.6)],[5.0,A(LAND,-1.8,60,{hips:[0,360,0]}),down(3.7)],...tipped(WIN(5.3,-5.4,down(3.8)),360)]},
+ swanton:{s:'flip',n:'Swanton bomb',k:()=>[...OPEN(-5.6,5.6),...UPTOP,
+  [3.85,A(PLANK,-7.4,84,{hips:[0,44,0],y:19,la:[1,.1,0,1,.1,0]}),down(3.6)],[4.1,A(PLANK,-3.6,88,{hips:[0,96,0],y:20,la:[1,.1,0,1,.1,0]}),down(3.6)],
+  [4.35,A(TUCK,.6,90,{hips:[0,176,0],y:15.4}),down(3.6)],[4.56,A(FLAT,3.6,90,{hips:[0,262,0],y:3.8,g:0,la:[1,.1,.1,1,.1,.1]}),FOLD(3.6),{hit:2.1,fx:'slam',at:3.6}],
+  [4.7,A(FLAT,2.8,90,{hips:[0,272,0],y:4.8,g:0,la:[1,.1,.1,1,.1,.1]}),down(3.6)],[4.95,A(SIT,-1,80,{hips:[0,330,0]}),down(3.7)],[5.2,A(SQUAT,-3,60,{hips:[0,362,0]}),down(3.8)],...tipped(WIN(5.45,-5.4,down(3.8)),360)]},
+ moonsault:{s:'flip',n:'Moonsault',k:()=>[...OPEN(-5.6,5.6),...UPTOP.slice(0,3),
+  [3.05,A(LAND,-8.6,0,{y:6.4,g:0}),down(3.6)],[3.35,A(SQUAT,-10.4,-60,{y:14.6,g:0}),down(3.6)],[3.7,A(SQUAT,-10.4,-70,{y:14,g:0,c:[0,34,0],la:[.5,-.5,-.8,.3,-.5,-.8]}),down(3.6)],
+  [3.95,A(ARCH,-7.4,-84,{hips:[0,-50,0],y:19,g:0,la:[.5,.85,.1,.3,1,0]}),down(3.6)],[4.2,A(ARCH,-3,-90,{hips:[0,-150,0],y:19,g:0,la:[.7,.7,.1,.4,1,0]}),down(3.6)],
+  [4.42,A(PLANK,1.4,-90,{hips:[0,-226,0],y:12.6,la:[.9,.4,.2,.8,.6,.2]}),down(3.6)],[4.6,A(PLANK,4,-90,{hips:[0,-268,0],y:3.4,la:[.95,.1,.4,.7,.2,.6]}),FOLD(3.6),{hit:2.1,fx:'slam',at:3.6}],
+  [4.74,A(PLANK,3.6,-90,{hips:[0,-270,0],y:4.8,la:[.95,.1,.4,.7,.2,.6]}),down(3.6)],[5.1,A(LAND,-1.6,-50,{hips:[0,-360,0]}),down(3.7)],...tipped(WIN(5.45,-5.4,down(3.8)),-360)]},
+ destroyer:{s:'flip',n:'Canadian Destroyer',k:()=>{const dn=A(FLAT,-4.6,-90,{z:1.6});return [...OPEN(-5.6,5.6),
+  [2.35,A(GUARD,-1,L,{c:[20,-10,0],rl:[-.1,.05,1,0,-.4,.9]}),A(BENT,3.6,-70,{c:[0,46,0]}),{hit:.8,fx:'pop'}],
+  [2.75,A(GUARD,-1.6,76,{c:[0,24,0],gr:HOLD.waist,gw:.9}),A(BENT,3.6,-86,{hips:[0,30,0]})],[3.1,A(SQUAT,-1.4,80,{c:[0,34,0],gr:HOLD.waist,gw:1}),A(BENT,3.4,-88,{hips:[0,34,0]})],
+  [3.35,A(TUCK,.6,86,{hips:[0,80,0],y:14.6,gr:HOLD.waist,gw:1,ll:[.5,-.6,.6,.2,-.9,-.3]}),A(BENT,3,-90,{hips:[0,10,0],y:8.8,g:0,c:[0,60,0]})],
+  [3.6,A(TUCK,3.6,90,{hips:[0,200,0],y:16,gr:HOLD.waist,gw:1,ll:[.5,-.6,.6,.2,-.9,-.3]}),A(PLANK,2.4,-90,{hips:[0,-70,0],y:12})],
+  [3.8,A(TUCK,3.8,90,{hips:[0,300,0],y:12,gr:HOLD.waist,gw:1,ll:[.6,-.2,.8,.3,-.5,.8]}),A(PLANK,3.8,-90,{hips:[0,-140,0],y:12.4})],
+  [3.98,A(SIT,1.6,70,{hips:[0,352,0],gr:HOLD.waist,gw:1,ll:[.7,-.05,.7,.4,-.1,.9]}),A(PLANK,3.4,-90,{hips:[0,-180,0],y:8.8,h:[0,20,0]}),{hit:2.3,fx:'slam',at:3.4}],
+  [4.35,A(SIT,1.6,66,{hips:[0,352,0],ll:[.7,-.05,.7,.4,-.1,.9]}),A(PLANK,3,-90,{hips:[0,-168,0],y:9,z:1.6,h:[0,20,0]})],[4.75,A(SIT,3,50,{hips:[0,352,0]}),dn,{hit:.8,fx:'dust',at:-5}],[5.05,A(SQUAT,4.4,40,{hips:[0,360,0]}),dn],...tipped(WIN(5.35,8.2,dn),360)]}},
+ /* ----- Violent */
+ tombstone:{s:'blood',n:'Tombstone piledriver',k:()=>{const dn=A(FLAT,5.4,90,{z:1});return [...OPEN(-5.6,5.6),
+  [2.4,A(BENT,-.2,60,{hips:[0,8,0],c:[0,34,0],gr:HOLD.scoop,gw:1}),A(STUN,3,-80)],
+  [2.75,A(SQUAT,-.2,56,{gr:HOLD.scoop,gw:1}),A(PLANK,2.4,-90,{hips:[0,0,60],y:10})],[3.05,A(GUARD,-.2,54,{gr:HOLD.scoop,gw:1,c:[0,-6,0]}),A(PLANK,2,-90,{hips:[0,0,130],y:12.4})],
+  [3.3,A(GUARD,-.2,54,{c:[0,-8,0],gr:HOLD.behind,gw:1}),A(PLANK,1.7,-90,{hips:[0,0,180],y:12,la:[.4,.8,.3,.2,.9,.2]})],
+  [3.8,A(GUARD,-.2,54,{c:[0,-12,0],h:[0,-10,0],gr:HOLD.behind,gw:1}),A(PLANK,1.7,-90,{hips:[0,0,180],y:12.4,la:[.4,.8,.3,.2,.9,.2],ll:[.3,-1,.2,.1,-.9,-.4]})],
+  [4.0,A(KNEEL,-.3,54,{c:[0,0,0],gr:HOLD.behind,gw:1}),A(PLANK,1.7,-90,{hips:[0,0,180],y:8.8,la:[.4,.8,.3,.2,.9,.2]}),{hit:2.3,fx:'slam',at:1.6}],
+  [4.35,A(KNEEL,-.4,54,{c:[0,10,0],gr:HOLD.behind,gw:1}),A(PLANK,1.8,-90,{hips:[0,0,180],y:9})],[4.75,A(KNEEL,-3,46,{c:[0,0,0]}),A(PLANK,5.4,-90,{hips:[0,-90,180],y:2.2,z:1}),{hit:.8,fx:'dust',at:6}],
+  ...WIN(5.1,-8.2,A(PLANK,5.4,-90,{hips:[0,-90,180],y:1.9,z:1}))]}},
+ stomp:{s:'blood',n:'Curb stomp',k:()=>{const dn=A(PLANK,5.8,-90,{hips:[0,90,0],y:1.9,la:[.9,.3,.2,.6,.8,.2]});return [...OPEN(-5.6,5.6),
+  [2.35,A(GUARD,-1,L,{c:[20,-10,0],rl:[-.1,.05,1,0,-.4,.9]}),A(BENT,3.6,-70,{c:[0,46,0]}),{hit:.8,fx:'pop'}],
+  [2.75,A(GUARD,-5,L),A(KNEEL,4.6,-80,{c:[0,50,0]})],[3.15,A(GUARD,-9.4,60,{c:[0,20,0]}),A(FOURS,5,-84)],
+  [3.4,A(RUN,-7,74),A(FOURS,5,-84)],[3.55,A(RUN2,-5,76),A(FOURS,5,-84,{h:[0,-34,0]})],
+  [3.75,A(LEAP,-2.4,70,{y:14.6,la:[.9,.5,0,.7,.7,.2],ll:[.4,-.5,.8,.1,-.8,-.6],rl:[-.2,-.1,1,-.1,-.8,.5]}),A(FOURS,5,-86,{h:[0,-34,0]})],
+  [3.92,A(GUARD,-2.6,66,{y:11.6,g:0,c:[0,20,0],la:[.9,.3,-.2,.7,.5,.1],ll:[.4,-.7,-.5,.1,-.5,-.9],rl:[-.2,-.85,.5,-.05,-1,.1]}),A(PLANK,5,-88,{hips:[0,92,0],y:2.6,c:[0,6,0],la:[.7,-.2,.4,.6,.5,.2]}),{hit:2.2,fx:'slam',at:-2}],
+  [4.1,A(LEAP,-4,60,{y:12.4}),A(PLANK,5,-90,{hips:[0,90,0],y:2.8,la:[.8,0,.3,.6,.7,.2]})],[4.35,A(LAND,-7.4,50),dn],...WIN(4.7,-8.4,dn)]}},
+ lariat:{s:'blood',n:'Lariat',k:()=>{const dn=A(PLANK,5.9,-90,{hips:[0,-270,0],y:1.9,la:[.9,.3,.2,.6,.8,.2]});return [...OPEN(-5.6,5.6),
+  [2.4,A(GUARD,-8.4,L),A(STUN,2,Rr)],[2.75,A(GUARD,-9.6,50,{c:[0,-6,0],ra:[-.6,.8,.1,-.2,1,.1]}),A(STUN,1.6,Rr,{c:[-8,20,-8]})],[3.1,A(GUARD,-9.8,60,{c:[-20,10,0],ra:[-1,.1,-.2,-.9,.1,.1]}),A(STUN,1.6,-60)],
+  [3.28,A(RUN,-7.6,74,{ra:[-1,.1,-.1,-1,.2,.1]}),A(STUN,1.6,-64)],[3.45,A(RUN2,-5,74,{ra:[-1,.15,-.2,-1,.2,.1]}),A(STUN,1.6,-70,{c:[0,0,0]})],
+  [3.62,A(GUARD,-1.4,66,{c:[36,8,0],ra:[-.5,.18,.85,-.2,.15,1]}),A(STUN,1.9,-76,{c:[0,-22,0],h:[0,-24,0]}),{hit:2.3,fx:'pop'}],
+  [3.8,A(GUARD,.2,60,{c:[30,16,0],ra:[.1,.1,1,.5,.1,.8]}),A(PLANK,3,-88,{hips:[0,-90,0],y:12.6,la:[1,.3,.2,.9,.5,.2]})],
+  [3.98,A(GUARD,.4,56,{c:[24,20,0],ra:[.3,0,1,.7,.1,.7]}),A(TUCK,4.2,-90,{hips:[0,-200,0],y:10.4})],[4.14,A(GUARD,0,54,{c:[16,16,0]}),dn,{hit:1.4,fx:'slam',at:4.4}],
+  [4.28,A(GUARD,-.4,50),A(PLANK,5.2,-90,{hips:[0,-270,0],y:2.9,la:[.9,.3,.2,.6,.8,.2]})],[4.55,A(LAND,-5,40),dn],...WIN(4.85,-8.4,dn)]}},
+ gts:{s:'blood',n:'Go to sleep',k:()=>{const dn=A(FLAT,4.4,270);return [...OPEN(-5.6,5.6),...CARRY,
+  [3.6,A(UPW,.1,L,{c:[0,8,0],la:[1,.3,.1,.3,.7,.6]}),A(PLANK,.3,L+90,{hips:[0,90,0],y:12.9,g:0})],
+  [3.85,A(UPW,-1.4,58,{la:[.5,.7,.6,.1,.4,.9]}),A(PLANK,3.4,220,{hips:[0,80,0],y:15.4,la:[.8,.2,.4,.5,.3,.7]})],
+  [4.08,A(GUARD,-2,64,{c:[0,-16,0],rl:[-.12,.45,.95,-.05,-.9,.3]}),A(PLANK,4.8,264,{hips:[0,58,0],y:9.6,c:[0,10,0],la:[.7,-.4,.4,.5,-.6,.4]}),{hit:2.3,fx:'pop'}],
+  [4.26,A(GUARD,-2.2,60,{c:[0,-10,0],rl:[-.12,.1,1,-.05,-1,.1]}),A(STUN,4.4,268,{hips:[0,-8,0],y:10,g:0,c:[0,-26,0],h:[0,-34,0],la:[.8,.2,-.3,.6,.4,-.2]})],
+  [4.5,A(GUARD,-2.6,54),A(STUN,3.8,270,{hips:[0,-16,0],c:[0,-16,0],ll:[.3,-.7,.6,.1,-.9,-.6]})],[4.8,A(GUARD,-3,50),dn,{hit:1,fx:'dust',at:4.4}],...WIN(5.1,-5.4,dn)]}},
+ /* ----- Chaotic */
+ stunner:{s:'chaos',n:'Stunner',k:()=>[...OPEN(-5.6,5.6),
+  [2.35,A(GUARD,-1,L,{c:[20,-10,0],rl:[-.1,.05,1,0,-.4,.9]}),A(BENT,3.8,-70,{c:[0,44,0]}),{hit:.8,fx:'pop'}],
+  [2.65,A(GUARD,.2,-20,{la:[.7,.4,-.4,.1,.6,-.7]}),A(BENT,4.6,-84,{c:[0,34,0]})],[2.9,A(GUARD,-.2,-74,{c:[0,6,0],gr:HOLD.jaw,gw:1}),A(BENT,4.8,-88,{c:[0,28,0],hips:[0,18,0],h:[0,-20,0]})],
+  [3.1,A(LEAP,-.4,-78,{y:10.4,gr:HOLD.jaw,gw:1,ll:[.4,-.4,.9,.1,-.8,.2]}),A(BENT,4.7,-88,{c:[0,26,0],hips:[0,18,0],h:[0,-20,0]})],
+  [3.26,A(SIT,-1.4,-78,{gr:HOLD.jaw,gw:1}),A(KNEEL,4.4,-90,{hips:[0,24,0],c:[0,24,0],h:[0,-34,0]}),{hit:2.3,fx:'pop'}],
+  [3.48,A(SIT,-1.8,-76,{c:[0,20,0]}),A(ARCH,4.4,-90,{hips:[0,-8,0],y:12.4,g:0,h:[0,-24,0],la:[.8,.2,-.4,.7,.5,-.2]})],
+  [3.75,A(SIT,-2,-70),A(STUN,3.6,-90,{hips:[0,-14,0],c:[0,-14,0],h:[0,-20,0]})],[4.05,A(SIT,-2.2,-60),down(4.6),{hit:1.2,fx:'slam',at:4.6}],
+  [4.4,A(SQUAT,-3.6,-30,{hips:[0,4,0]}),down(4.6)],...WIN(4.7,-5.2,down(4.6))]},
+ cutter:{s:'chaos',n:'Cutter',k:()=>{const dn=A(PLANK,6,-90,{hips:[0,90,0],y:1.9,z:-1.4,la:[.9,.3,.2,.6,.8,.2]});return [...OPEN(-5.6,5.6),
+  [2.4,A(SQUAT,-7,60,{c:[0,40,0]}),A(STUN,2.4,Rr)],[2.9,A(SQUAT,-7,60,{c:[0,44,0],h:[0,-40,0]}),A(STUN,2.6,-60,{c:[0,20,0]})],
+  [3.1,A(RUN,-4.4,70),A(STUN,2.8,-70)],[3.3,A(LEAP,-1,10,{y:12.6,la:[.8,.6,-.2,.4,.8,-.4]}),A(STUN,3.4,-80,{c:[0,18,0]})],
+  [3.48,A(PLANK,-3.2,-76,{hips:[0,-50,0],y:12.6,gr:HOLD.jaw,gw:1,ll:[.35,-.8,.4,.1,-.9,-.3]}),A(BENT,4.2,-88,{hips:[0,40,0],y:9.6,g:0,c:[0,24,0],h:[0,-24,0]})],
+  [3.68,A(FLAT,-5.4,-90,{z:1.2,gr:HOLD.jaw,gw:1}),A(PLANK,5.4,-90,{hips:[0,92,0],y:2.4,z:-1.4,la:[.9,-.1,.3,.7,.5,.2]}),{hit:2.2,fx:'slam',at:-.4}],
+  [3.84,A(FLAT,-5.4,-90,{z:1.2}),A(PLANK,5.6,-90,{hips:[0,90,0],y:3,z:-1.4,la:[.9,.1,.3,.7,.6,.2]})],[4.2,A(FLAT,-5.6,-90,{z:1.2}),dn],[4.55,A(SIT,-6,-50,{hips:[0,-6,0]}),dn],[4.8,A(SQUAT,-6.4,-10),dn],...WIN(5.05,-8.4,dn)]}},
+ superkick:{s:'chaos',n:'Superkick',k:()=>[...OPEN(-5.6,5.6),
+  [2.4,A(GUARD,-7,20),A(STUN,3.4,Rr)],...[2.65,3.0].flatMap(t=>[[t,A(GUARD,-7,24,{ll:[.4,-.4,.85,.1,-.9,-.3]}),A(STUN,3.4,Rr,{c:[8,18,8]})],[t+.17,A(GUARD,-7,24),A(STUN,3.4,Rr),{hit:.5,fx:'dust',at:-5}]]),
+  [3.4,A(GUARD,-4.6,16),A(STUN,3.4,-60,{c:[0,2,0],h:[0,-4,0]})],[3.55,A(GUARD,-2.8,6,{c:[0,4,6],ll:[.8,.1,.6,-.1,-.5,.2]}),A(STUN,3.4,-66,{c:[0,0,0],h:[0,-4,0]})],
+  [3.7,A(GUARD,-3.6,0,{hips:[0,0,28],c:[0,0,14],h:[0,0,-20],ll:[.9,.42,.1,.9,.55,.05],rl:[-.02,-1,.05,.3,-.95,0],la:[.5,-.7,.4,.2,.4,.8],ra:[-.8,-.3,.3,-.3,.6,.6]}),A(STUN,3.8,-76,{c:[0,-24,0],h:[0,-44,0]}),{hit:2.3,fx:'pop'}],
+  [3.92,A(GUARD,-3.6,0,{hips:[0,0,20],c:[0,0,12],h:[0,0,-20],ll:[.95,.28,.1,1,.25,.05],rl:[-.02,-1,.05,.3,-.95,0]}),A(STUN,3.6,-84,{hips:[0,-24,0],y:9.4,g:0,c:[0,-20,0],h:[0,-30,0],la:[.9,.3,0,.7,.7,0]})],
+  [4.2,A(GUARD,-3.6,14),down(4.6),{hit:1.3,fx:'slam',at:4.6}],[4.34,A(GUARD,-3.8,20),down(4.6,{y:2.4,g:0})],[4.6,A(GUARD,-4.2,30),down(4.6)],...WIN(4.9,-5.2,down(4.6))]},
+ claymore:{s:'chaos',n:'Claymore kick',k:()=>[...OPEN(-5.6,5.6),
+  [2.4,A(GUARD,-8.4,L),A(STUN,3,Rr)],[2.85,A(SQUAT,-10,60,{c:[0,30,0],h:[0,-34,0]}),A(STUN,3,Rr,{c:[8,18,8]})],
+  [3.05,A(RUN,-8.6,74),A(STUN,3,Rr)],[3.2,A(RUN2,-6.6,76),A(STUN,3,-60)],[3.35,A(RUN,-4.8,78),A(STUN,3,-64)],
+  [3.52,A(LEAP,-3.6,70,{hips:[0,-34,0],y:12.4,ll:[.2,-.5,.8,.1,-.9,-.2],rl:[-.15,-.2,1,-.05,-.3,1]}),A(STUN,3,-70,{c:[0,2,0]})],
+  [3.66,A(PLANK,-3.6,66,{hips:[0,-62,0],y:14.6,la:[.9,.2,-.2,.8,.4,.1],ll:[.3,-.7,.6,.1,-.7,-.7],rl:[-.12,-.75,.65,-.05,-.8,.6]}),A(STUN,3.6,-78,{c:[0,-24,0],h:[0,-40,0]}),{hit:2.3,fx:'pop'}],
+  [3.85,A(PLANK,-3.8,70,{hips:[0,-78,0],y:9,la:[.9,.2,-.2,.8,.4,.1],rl:[-.12,-.85,.5,-.05,-.9,.4]}),A(PLANK,4.4,-88,{hips:[0,-50,0],y:9,la:[.9,.4,.2,.7,.7,.2]})],
+  [4.02,A(FLAT,-4,80,{la:[.9,-.2,-.1,.75,-.5,.05]}),down(4.7),{hit:1.4,fx:'slam',at:4.7}],[4.4,A(FLAT,-4,80),down(4.7)],[4.7,A(SQUAT,-4.4,50,{hips:[0,-14,0],la:[.8,-.7,-.3,.4,-.9,.1]}),down(4.7)],...WIN(5.0,-5.2,down(4.7))]}
+};
 /* between two keys */
 function blend(a,b,t){const l=(x,y)=>x+(y-x)*t,ar=(x,y)=>x.map((v,i)=>l(v,y[i])),o={gr:b.gw?b.gr:a.gr};for(const k of['hips','c','h','la','ra','ll','rl','at'])o[k]=ar(a[k],b[k]);for(const k of['g','gw','toe'])o[k]=l(a[k],b[k]);return o}
 function when(K,t,i){let k=0;while(k<K.length-2&&t>=K[k+1][0])k++;const p=K[k],q=K[k+1],u=clamp((t-p[0])/(q[0]-p[0]),0,1),hit=q[3]&&q[3].hit>=.5;return blend(p[i],q[i],hit?u*u:u*u*(3-2*u))}
 /* ---------- one frame of the pair ---------- */
 function stand(M,f,P,foe){f.bd=M.b[f.kit.build];f.v=f.v||new Float32Array(M.nv*6);P.at0=P.at;f.g=rig(M,f.bd,P,foe);
  const lo=skin(M,f.bd,f.g,P,f.v),y=-lo*P.g+P.at[1]*(1-P.g);f.at=[P.at[0],y,P.at[2]];
+ /* nobody's head goes off the side */const hx=f.g.X[B.Head][0]+f.g.R[B.Head][1]*2.2;f.at[0]-=Math.max(0,f.at[0]+hx-11.4)+Math.min(0,f.at[0]+hx+11.4);P.at0=f.at;
  /* the hands know where the shoulders are once the feet are down */
  if(P.gw>0&&foe){P.at0=f.at;f.g=rig(M,f.bd,P,foe);skin(M,f.bd,f.g,P,f.v)}}
 function pair(M,K,t,a,b,img){Zb.fill(-1e9);Ob.fill(0);const pa=when(K,t,1),pb=when(K,t,2);stand(M,b,pb,null);stand(M,a,pa,{X:b.g.X,R:b.g.R,at:b.at});
@@ -192,7 +357,15 @@ function arena(a,b){const c=document.createElement('canvas');c.width=W;c.height=
  for(const y of[130,150,170]){x.fillStyle='#17121f';x.fillRect(16,y-1,W-32,4);x.fillStyle=css(mixc(A_,[255,255,255],.25));x.fillRect(16,y,W-32,1);x.fillStyle=css(dark(A_,.7));x.fillRect(16,y+1,W-32,1)}
  return c}
 /* ---------- playing it ---------- */
-const ST={pw:'beef',te:'tech',br:'blood',fl:'flip',sh:'chaos'},styleOf=w=>{const g=(typeof fgWas==='function'?fgWas(w):[w.fgc])||[];return MOVES[g[0]]?g[0]:MOVES[ST[w.st]]?ST[w.st]:'beef'};
+const ST={pw:'beef',te:'tech',br:'blood',fl:'flip',sh:'chaos'},styleOf=w=>{const g=(typeof fgWas==='function'?fgWas(w):[w.fgc])||[];return Object.values(ST).includes(g[0])?g[0]:ST[w.st]||'beef'};
+/* everyone has one finisher, always the same: the one they're named under here, else one of their style's, drawn from their id. A wrestler
+   whose style changes takes up a move of the new one */
+const SIG={press:'burgerman,fridge-cold,houseboat',powerbomb:'brick-hardly,terry-pudding,one-man',chokeslam:'big-tobacco,the-tooth',spear:'titan,moby,the-crab',f5:'he-carpet,hammond,jugg',
+ vertical:'perfect,pencil',german:'eileen,enzyme,pretzel',ddt:'ankle,term-life',pedigree:'2-holds,greek',brainbuster:'kevin-windows,futurist',
+ ssp:'heather-on,sarah',splash450:'freddie,zip-r',swanton:'met-gala,greasy',moonsault:'katy,cat-from',destroyer:'the-zang,shrimp',
+ piledriver:'friendly,burlap',tombstone:'long-way,samurai',stomp:'knifer,eczema',lariat:'towel,climt,hogslapper',gts:'orthodontist,neesen',
+ airplane:'madz,hatter,tourist',stunner:'party-animal,grinch,shame',cutter:'red-queen,village-pope,miz',superkick:'deeee,mickeld,three-minis',claymore:'rudy-from,a-dog'};
+const finOf=w=>{const s=styleOf(w),id=String(w.id),m=Object.keys(MOVES).filter(k=>MOVES[k].s===s);return m.find(k=>SIG[k].split(',').some(n=>id.includes(n)))||m[[...id].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261)%m.length]};
 const KITS=new Map(),kitOf=w=>{const l=window.lookNow&&lookNow(w);if(!l)return Promise.reject(new Error('no look'));const key=w.id+JSON.stringify(l);if(!KITS.has(key)){if(KITS.size>12)KITS.clear();const p=modelDraw({g:sexOf(w)},l,1);KITS.set(key,p);p.catch(()=>KITS.delete(key))}return KITS.get(key)};
 const cardPic=async w=>{const k=lookNow(w),u=await LK.draw({g:sexOf(w)},k),i=new Image();i.src=u;await i.decode();return i};
 const css=`#bout{position:fixed;inset:0;z-index:9000;background:#07050c;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .22s;overflow:hidden;cursor:pointer;touch-action:manipulation}#bout.on{opacity:1}
@@ -207,7 +380,7 @@ const TC=.95;/* how long the cards hold before they burst */
 /* plays the finish: o={w,l: wrestlers, left: true when the winner's card is on the left, a,b: the show's colours}. Resolves when it ends or is tapped away */
 async function boutPlay(o){const [M,kw,kl,cw,cl]=await Promise.all([body(),kitOf(o.w),kitOf(o.l),cardPic(o.w),cardPic(o.l)]);if(o.still&&!o.still())return;
  if(!document.getElementById('boutcss')){const s=document.createElement('style');s.id='boutcss';s.textContent=css;document.head.appendChild(s)}
- const mv=MOVES[styleOf(o.w)],K=mv.k(),end=K[K.length-1][0],left=o.left!==false,el=document.createElement('div');el.id='bout';el.style.setProperty('--ba',o.a||'#ffd23a');el.style.background=`linear-gradient(#0a0712 50%,rgb(${mixc([0,0,0],un(parseInt((/^#[0-9a-f]{6}$/i.test(o.b||'')?o.b:'#3c285a').slice(1),16)),.42).map(Math.round)}) 50%)`;el.setAttribute('role','img');el.setAttribute('aria-label',`${o.w.name} beats ${o.l.name} with a ${mv.n.toLowerCase()}`);
+ const mv=MOVES[MOVES[o.move]?o.move:finOf(o.w)],K=mv.k(),end=K[K.length-1][0],left=o.left!==false,el=document.createElement('div');el.id='bout';el.style.setProperty('--ba',o.a||'#ffd23a');el.style.background=`linear-gradient(#0a0712 50%,rgb(${mixc([0,0,0],un(parseInt((/^#[0-9a-f]{6}$/i.test(o.b||'')?o.b:'#3c285a').slice(1),16)),.42).map(Math.round)}) 50%)`;el.setAttribute('role','img');el.setAttribute('aria-label',`${o.w.name} beats ${o.l.name}: ${mv.n}`);
  el.innerHTML=`<canvas width="${W}" height="${H}"></canvas><span class="bs">Tap to skip</span><div class="bt"><div class="bm">${esc(mv.n)}!</div><div class="bw">${esc(o.w.name)}</div></div>`;document.body.appendChild(el);
  const cv=el.querySelector('canvas'),x=cv.getContext('2d'),bg=arena(o.a,o.b),a={id:1,kit:kw,mood:'shout',face:1},b={id:2,kit:kl,mood:'own',face:1},off=document.createElement('canvas');off.width=W;off.height=H;const ox=off.getContext('2d'),img=ox.createImageData(W,H);
  const sfx=k=>{try{if(window.SFX)SFX.play(k)}catch(e){}},hits=K.filter(k=>k[3]&&k[3].hit),done=new Set(),fx=[];
@@ -243,5 +416,5 @@ window.boutFor=function(it,h,still){try{if(typeof sbsOn!=='function'||!sbsOn()||
  return boutPlay({w:S.w[w.id],l:S.w[l.id],left:true,a:v('--mc-a'),b:v('--mc-b'),still}).catch(e=>{console.warn('bout',e)})}catch(e){console.warn('bout',e);return null}};
 /* get a main event's pieces ready while the rest of the card plays */
 window.boutReady=function(R){try{if(typeof sbsOn!=='function'||!sbsOn()||RM())return;body().catch(()=>{});R.rounds.filter(r=>r.main).forEach(r=>{(srPick(srIt(r).s)||[]).forEach(c=>S.w[c.id]&&kitOf(S.w[c.id]).catch(()=>{}))})}catch(e){}};
-Object.assign(window,{boutPlay,BOUT:{MOVES,styleOf,end:s=>MOVES[s].k().slice(-1)[0][0]+TC}});
+Object.assign(window,{boutPlay,BOUT:{MOVES,styleOf,finOf,end:s=>MOVES[s].k().slice(-1)[0][0]+TC}});
 })();
