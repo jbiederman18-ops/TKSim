@@ -854,7 +854,12 @@ html.lk-hy header.top .hud .hudc em.hnet{color:var(--ink);font-size:.9em}
 html.lk-hy header.top .hud .hudc em.hnet i.hl{margin-left:0}
 
 html.lk-hy main.t-book>.row.bkacts{margin:6px 0 10px!important}
-html.lk-hy .tlrow .trc{display:flex;align-items:center;gap:8px;margin:6px 0 2px}html.lk-hy .tlrow .trp b small{display:block;margin-top:1px;font:700 9px/1 'BC',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+html.lk-hy .tlrow .trc{flex:none;display:flex;align-items:center}html.tcards .tlrow .tkc .tcbelt{display:none}
+/* a belt's standing: the bar, and the word for it at its end */
+.trs{display:flex;align-items:center;gap:10px;margin-top:8px}.trs .trb{flex:1;margin:0}.trs>b{flex:none;min-width:76px;text-align:right;font:700 13px/1 'BC',sans-serif;letter-spacing:.04em;color:#d6d2c8}.chip .inf{font-style:normal;font-size:.8em}
+/* Office: a contract running out — the wrestler, what they ask, and the price to sign now */
+.cxr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.h+.cxr{border-top:0;padding-top:4px}.cxr>.mini{flex:none}.cxw{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.cxt{min-width:0;display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.3}.cxt>b{font-size:15px}html.tcards .cxw .tcmini .tkc{--w:44px;width:44px}
+html.lk-hy .finmo{font-size:15px;margin-top:14px}
 html.lk-hy .gsw{background:var(--s2);box-shadow:none;color:var(--text)}
 html.lk-hy .gsw.on{background:var(--gold);color:var(--ink)}
 html.lk-hy .ver{color:#5d5a55}

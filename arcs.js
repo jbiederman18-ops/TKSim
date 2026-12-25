@@ -1581,7 +1581,7 @@ function arcActHtml(a){const D=aD(a);const A=aW(a.a);const pay=a.stage==='pay';c
  <div class="abody">${aKick(D,a.k,a.v,`${ARC_LANES[a.star?'star':D.lane]}`)}<div class="ahd sm">${esc(arcHead(a)||D.d)}</div>${arcTrack(a.need,a.have,a.stage)}
  <div class="anx"><span>${pay?'★ Payoff':`Stop ${a.have+1} of ${a.need}`}: ${esc(arcNow(a).replace(/^Payoff: /,'').replace(/Next: /,''))}</span></div><div class="aleft2 ${a.end-AW()<1?'bad':''}">${arcLeft(a).replace(/<[^>]+>/g,'')}</div></div></button>`}
 window.arcsView=function(){const l=arcList().filter(a=>aMine(a.a)&&!a.done);
- const head=typeof pageHead==='function'?pageHead('Storylines','Arcs',`<b>${l.length}/${ARC_SLOTS}</b><small>Running</small>`):'';
+ const head=typeof pageHead==='function'?pageHead('Storylines','Arcs',''):'';
  if(S.phase!=='season')return head+`<div class="card"><div class="muted">Arcs start once the season is under way.</div></div>`;
  const open=ARC_SLOTS-l.length;
  const busy=id=>arcList().concat(arcHeld()).some(a=>!a.done&&(a.a===id||a.b===id||a.c===id));
@@ -1621,6 +1621,8 @@ function aGen(t,g){const x=g==='M'?0:g==='F'?1:2;let r=String(t||'');
 /* v440: Potential, cleaner. Compact rows (name, a two-line hook, price, a few faces); tap one open for its stories, road and wrestlers */
 let ARC_PF='all';window.arcPotF=function(f){ARC_PF=f;ARC_POTK=null;render()};
 const aFaces=(l,n)=>`<span class="apfc">${l.slice(0,n).map(e=>typeof face==='function'?face(e.w):'').join('')}${l.length>n?`<b class="apmore">+${l.length-n}</b>`:''}</span>`;
+/* a storyline named after its arc says it once */
+const aSame=(a,b)=>{const c=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');return c(a)===c(b)};
 const aPrice=cs=>{const lo=Math.min(...cs),hi=Math.max(...cs);return lo===hi?money(lo):money(lo)+'–'+money(hi)};
 function arcPotGroups(ready){const G={};ready.forEach(({w,o})=>o.forEach(x=>{(G[x.k]=G[x.k]||[]).push({w,x,sid:arcStoryPick(x.k,w.id,null,x.b),c:aCost(x.k,w.id,x)})}));
  const cash=(S.money&&S.money.p)||0;const f=ARC_PF;
@@ -1639,7 +1641,7 @@ function arcPotGroups(ready){const G={};ready.forEach(({w,o})=>o.forEach(x=>{(G[
   const hook=()=>{const hs=[...new Set(SG.map(g=>so(g.sid)&&so(g.sid).hook).filter(Boolean))];return hs.length===SG.length?hs.join(' · '):D.hook||(SG.length===1?head(SG[0].sid):D.d)};
   if(heads&&D.lane!==lane){lane=D.lane;h+=`<div class="asec apsec">${ARC_LANES[lane]}</div>`}
   h+=`<div class="apg${open?' on':''}"><button class="apgh" onclick="arcPotK('${k}')"><div class="apgm"><div class="apgn">${D.i} ${esc(aName(k))}</div>
-   <div class="aphk">${esc(aGen(hook(),gOf(l)))}</div></div><div class="apgr"><small>${aPrice(l.map(e=>e.c))}</small>${aFaces(l,3)}<i>${open?'▴':'▾'}</i></div></button>`;
+   ${(h=>aSame(h,aName(k))?'':`<div class="aphk">${esc(h)}</div>`)(aGen(hook(),gOf(l)))}<small class="appr">${aPrice(l.map(e=>e.c))}</small></div><div class="apgr">${aFaces(l,3)}<i>${open?'▴':'▾'}</i></div></button>`;
   if(open)h+=`<div class="apgl">${SG.map(g=>{const DS=aDK(k,null,g.sid);const n=aStopN(DS,g.l[0].w.id,g.l[0].x);
     return `<div class="apst">${esc(aGen(head(g.sid),gOf(g.l)))}</div><div class="apgt">${arcTrack(n,0,'build')}<small>${n} stop${n>1?'s':''}, then the payoff · tap a wrestler</small></div>
     <div class="apgw">${g.l.map(({w,c})=>{const fit=arcFitKnown(w)&&arcFitOf(w)===k;return `<button class="apw2${c>cash?' dim':''}" onclick="arcCast('${w.id}','${k}')">${aMini(w.id)}<i class="apc">${money(c)}</i>${fit?'<i class="gold">✨ Made for this</i>':''}</button>`}).join('')}</div>`}).join('')}
@@ -1669,7 +1671,7 @@ function arcRecs(ready){const wk=AW();const cash=()=>(S.money&&S.money.p)||0;con
 function arcRecHtml(ready){if(aFull())return `<div class="arec1">⭐ This week's pitches · <b>both arc slots in use</b></div>`;
  const l=arcRecs(ready);if(!l.length)return '';
  return `<div class="arec"><div class="arech">⭐ This week's pitches</div>${l.map(e=>{const w=aW(e.id);const x=arcOffer(e.id).find(y=>y.k===e.k);const D=aDK(e.k);
-  return `<button class="arr" onclick="arcCast('${e.id}','${e.k}')">${typeof face==='function'?face(w):''}<span class="arrt"><b>${esc(w.name)}</b><span>${D.i} ${esc(aName(e.k))}${(()=>{const so=(ARC_STORY[e.k]||[]).find(y=>y.id===arcStoryPick(e.k,e.id,null,x&&x.b));return so&&so.hook?` · <i>${esc(so.hook)}</i>`:''})()}</span><span class="arrw"><em>${esc(e.t)}</em>${e.ppv?`<small>Pays off at ${esc(e.ppv)}</small>`:''}</span></span><span class="arrp">${money(aCost(e.k,e.id,x))}<i>›</i></span></button>`}).join('')}</div>`}
+  return `<button class="arr" onclick="arcCast('${e.id}','${e.k}')">${typeof face==='function'?face(w):''}<span class="arrt"><b>${esc(w.name)}</b><span>${D.i} ${esc(aName(e.k))}${(()=>{const so=(ARC_STORY[e.k]||[]).find(y=>y.id===arcStoryPick(e.k,e.id,null,x&&x.b));return so&&so.hook&&!aSame(so.hook,aName(e.k))?` · <i>${esc(so.hook)}</i>`:''})()}</span><span class="arrw"><em>${esc(e.t)}</em>${e.ppv?`<small>Pays off at ${esc(e.ppv)}</small>`:''}</span></span><span class="arrp">${money(aCost(e.k,e.id,x))}<i>›</i></span></button>`}).join('')}</div>`}
 /* the Office keeps a pointer; the arcs live on their own tab */
 window.arcOfficeCard=function(){return ''};
 {const st=document.createElement('style');st.textContent=`
@@ -1681,9 +1683,9 @@ window.arcOfficeCard=function(){return ''};
 .atn{width:16px;height:16px;flex:none;transform:rotate(45deg);border:2px solid rgba(255,255,255,.28);display:grid;place-items:center;background:#141418}
 .atn span{transform:rotate(-45deg);font:800 10px/1 'Barlow',sans-serif;color:rgba(255,255,255,.55)}
 .atn.on{background:var(--gold);border-color:var(--gold)}.atn.on span{color:#111}
-.atn.now{border-color:var(--gold2);box-shadow:0 0 10px rgba(240,190,70,.6)}.atn.now span{color:var(--gold2)}
+.atn.now{border-color:var(--gold2)}.atn.now span{color:var(--gold2)}
 .arcl{flex:1;height:2px;background:rgba(255,255,255,.16);margin:0 3px;min-width:10px}.arcl.on{background:var(--gold)}
-.atp{flex:none;font-size:22px;line-height:1;color:rgba(255,255,255,.25);font-style:normal}.atp.now{color:var(--gold2);text-shadow:0 0 10px rgba(240,190,70,.6)}.atp.on{color:var(--gold)}
+.atp{flex:none;font-size:22px;line-height:1;color:rgba(255,255,255,.25);font-style:normal}.atp.now{color:var(--gold2)}.atp.on{color:var(--gold)}
 .anx{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:rgba(255,255,255,.6)}.anx b{white-space:nowrap;color:rgba(255,255,255,.8)}
 .twarc{display:none;margin:8px 0 2px;padding:8px 10px 9px;background:#0f0f12;border-left:3px solid var(--gold);text-align:left}
 .twh.nt .twarc{display:block;animation:twarcIn .5s ease-out both}.twarc .atrk{margin:8px 2px 6px}
@@ -1701,7 +1703,7 @@ window.arcOfficeCard=function(){return ''};
 .arn{width:20px;height:20px;flex:none;margin-top:2px;transform:rotate(45deg);border:2px solid rgba(255,255,255,.3);background:#17171b;display:grid;place-items:center}
 .arn span{transform:rotate(-45deg);font:800 11px/1 'Barlow',sans-serif;color:rgba(255,255,255,.6)}
 .ars.on .arn{background:var(--gold);border-color:var(--gold)}.ars.on .arn span{color:#111}.ars.on .art{opacity:.55}
-.ars.now .arn{border-color:var(--gold2);box-shadow:0 0 10px rgba(240,190,70,.55)}.ars.now .arn span{color:var(--gold2)}
+.ars.now .arn{border-color:var(--gold2)}.ars.now .arn span{color:var(--gold2)}
 .ars.pay .arn{transform:none;border:0;background:#17171b;width:20px}.ars.pay .arn span{transform:none;font-size:20px;color:rgba(255,255,255,.35)}.ars.pay.now .arn{box-shadow:none}.ars.pay.now .arn span{color:var(--gold2)}
 .arh{font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:#fff}.arh em{font-style:normal;color:#111;background:var(--gold2);padding:0 5px;margin-left:4px;font-size:11px}
 .ard{font-size:14px;color:rgba(255,255,255,.7);margin-top:1px}
@@ -1753,7 +1755,8 @@ window.arcOfficeCard=function(){return ''};
 .aphk{margin-top:3px;font:700 15px/1.25 'Barlow',sans-serif;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .arrt>span i{font-style:normal;color:#fff;font-weight:700}
 .apgr{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}.apgr small{font:700 12px/1 'Barlow',sans-serif;color:rgba(255,255,255,.55);white-space:nowrap}.apgr>i{display:none}
-.apfc .fav{width:26px;height:32px;margin:0 0 0 3px}.apfc .fav:first-child{margin-left:0}
+.apfc .fav{width:36px;height:46px;margin:0 0 0 3px}html.tcards.lk-hy .apfc .fav{width:36px;height:50px}html.tcards.lk-hy .arr .fav{width:50px;height:70px}.appr{display:block;margin-top:4px;font:700 12px/1 'Barlow',sans-serif;color:rgba(255,255,255,.55)}
+@media (min-width:1100px){.arec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px}.arech{grid-column:1/-1}.arec .arr{border-top:0}.apg:not(.on){display:flex;align-self:stretch}}.apfc .fav:first-child{margin-left:0}
 .apfc{display:flex;align-items:center}.apmore{font:800 11px 'Barlow',sans-serif;color:rgba(255,255,255,.55);margin-left:4px}
 .apst{margin:10px 0 2px;font:700 italic 15px/1.25 'Barlow',sans-serif;color:#fff}
 .apw2 .apc{font:700 11px/1 'Barlow',sans-serif;color:rgba(255,255,255,.55);font-style:normal}.apw2.dim{opacity:.45}
