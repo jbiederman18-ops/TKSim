@@ -1573,7 +1573,18 @@ html.ttlon,html.ttlon body{overflow:hidden}html.ttboot #app{visibility:hidden}
 #ttl{position:fixed;inset:0;z-index:12;overflow:hidden auto;overscroll-behavior:contain;background:#08080a;color:var(--text);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
 /* the whole hand fits the screen's width (2.85 cards wide); its bottom third goes behind the wordmark */
 .tthand{position:relative;flex:1 1 0;min-height:132px;container-type:size;--tw:min(34.5cqw,calc((100cqh - 10px)/1.05),240px)}
-.ttbg{position:absolute;left:0;top:calc(0px - env(safe-area-inset-top));width:100%;height:calc(100% + env(safe-area-inset-top) + 74px);background:linear-gradient(180deg,#08080a,#1b1b21 24%,#08080a)/* dark at the top, to meet the iPhone's black status bar */;pointer-events:none}
+/* stage lights: each <i> is a beam hung from its lamp (:after), bright down the middle and soft at the sides; .ttbg holds the haze and the pool of
+   light behind the cards. They sway very slowly, by transform alone, once the cards
+   are being dealt; no mask on .ttbg itself, or every frame of the sway would redraw it */
+.ttbg{position:absolute;left:0;top:calc(0px - env(safe-area-inset-top));width:100%;height:calc(100% + env(safe-area-inset-top) + 74px);overflow:hidden;pointer-events:none;
+ background:radial-gradient(60% 46% at 50% 56%,rgba(255,238,205,.2),transparent),radial-gradient(110% 80% at 50% 30%,#1d1d25,transparent),#08080a}
+.ttbg i{--a:.34;position:absolute;left:50%;top:12px;width:560px;height:max(135%,420px);margin-left:-280px;transform-origin:50% 0;transform:rotate(var(--r,0deg))}
+.ttbg i:before{content:"";position:absolute;inset:0;background:conic-gradient(from 164deg at 50% 0,transparent,rgba(255,244,222,calc(var(--a)*.25)) 7deg,rgba(255,244,222,var(--a)) 14.5deg 17.5deg,rgba(255,244,222,calc(var(--a)*.25)) 25deg,transparent 32deg,transparent);
+ -webkit-mask:linear-gradient(#000,rgba(0,0,0,.45) 45%,transparent 92%);mask:linear-gradient(#000,rgba(0,0,0,.45) 45%,transparent 92%)}
+.ttbg i:after{content:"";position:absolute;left:50%;top:-32px;width:64px;height:64px;margin-left:-32px;background:radial-gradient(8px 3.5px at 50% 50%,#fff 70%,transparent),radial-gradient(closest-side,rgba(255,236,196,.42),rgba(255,236,196,.1) 45%,transparent)}
+.ttbg .l{left:13%;--r:-21deg;--a:.26}.ttbg .r{left:87%;--r:21deg;--a:.26}
+@media (prefers-reduced-motion:no-preference){.ttbg i{animation:ttSway 9s ease-in-out infinite alternate paused;will-change:transform}.go .ttbg i{animation-play-state:running}.ttbg .r{animation-duration:11s;animation-direction:alternate-reverse}.ttbg .m{--s:1.5deg;animation-duration:13s}}
+@keyframes ttSway{from{transform:rotate(calc(var(--r,0deg) - var(--s,4deg)))}to{transform:rotate(calc(var(--r,0deg) + var(--s,4deg)))}}
 html.tcards .tthand .tkc{--w:var(--tw);position:absolute;left:50%;top:max(8px,calc(100% - var(--tw)*1.36));margin-left:calc(var(--tw)*-.5);cursor:default;pointer-events:none;transform-origin:50% 100%;transition:none}
 html.tcards .tthand .tkc :is(.tcb,.tcbelt){display:none}html.tcards .tthand .tkc:not(.c0) .tcf{filter:brightness(.72)}
 html.tcards .tthand .tkc.c0{z-index:5}
@@ -1603,7 +1614,8 @@ html.tcards .tthand .tkc.c3{z-index:3;transform:translate(-66%,7%) rotate(-16deg
 @media (min-width:1100px){
  #ttl{flex-direction:row-reverse;justify-content:center;align-items:stretch;gap:36px;padding:0 max(56px,calc((100vw - 1560px)/2))}
  /* the light covers the right of the screen and fades out before the menu */
- .ttbg{left:-90px;width:calc(100% + 90px + max(56px,(100vw - 1560px)/2));height:100%;-webkit-mask:linear-gradient(90deg,transparent,#000 45%);mask:linear-gradient(90deg,transparent,#000 45%)}
+ .ttbg{left:-90px;width:calc(100% + 90px + max(56px,(100vw - 1560px)/2));height:100%}.ttbg:after{content:"";position:absolute;inset:0 60% 0 0;background:linear-gradient(90deg,#08080a,transparent)}
+ .ttbg i{width:1400px;margin-left:-700px;height:115%}.ttbg i:after{transform:scale(1.7)}.ttbg .l{left:20%}.ttbg .r{left:84%}
  html.tcards .tthand .tkc{top:calc(50% - var(--tw)*.81)}html.tcards .tthand .tkc.c0 .tcb{display:flex}
  .tthand{flex:1 1 0;min-height:0;--tw:min(34cqw,56cqh,46vh)}
  .ttmain{flex:0 0 min(500px,36vw);display:flex;flex-direction:column;justify-content:center;padding:32px 0;background:none}

@@ -34,9 +34,8 @@ function hand(g){
 function cards(g){let h=[];try{h=hand(g)}catch(e){console.warn('title cards',e)}
  return h.map(([w,t],i)=>`<div class="tkc ${w.al==='f'?'fc':'hl'} c${i}${t?' ch':''}"><div class="tcf ph"><div class="tcp">${portrait(w)}</div><div class="tcb"><b class="tcn${w.name.length>13?' ln':''}">${esc(w.name)}</b></div>${t?`<i class="tcbelt">${esc(t)}</i>`:''}</div></div>`).join('')}
 
-/* ---------------- behind the hand: three clean spotlights fading into the dark (the charcoal is in style.css). Nothing busier:
-   the cards are the only detail up here ---------------- */
-const LIGHTS=`<svg class="ttbg" viewBox="0 0 400 400" preserveAspectRatio="none"><defs><linearGradient id="ttlt" x1="0" y1="0" x2="0" y2="400" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".16" stop-color="#fff" stop-opacity=".15"/><stop offset=".9" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g fill="url(#ttlt)"><path d="M182 0h36L300 400H100z"/><path d="M38 0h34L250 400H90z"/><path d="M362 0h-34L150 400H310z"/></g></svg>`;
+/* ---------------- behind the hand: three stage lights (style.css, .ttbg). Nothing busier: the cards are the only detail up here ---------------- */
+const LIGHTS='<div class="ttbg"><i class="l"></i><i class="r"></i><i class="m"></i></div>';
 
 /* ---------------- the menu ---------------- */
 function plate(g){if(!g)return `<button class="ttgo first" onclick="titleNew()"><span class="ttk">Your first season</span><b class="ttn">New game</b><span class="tts">Draft a roster and take on a rival show</span></button>`;
