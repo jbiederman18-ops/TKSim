@@ -88,7 +88,7 @@ const MOOD={stern:'flat',scowl:'angry',snarl:'angry',shout:'angry',grin:'up',lau
    blush (v990 in Meatopia, everywhere since v991): soften() rounds the head, cute in features() draws the rest. */
 function soften(o){const t=.6,[jw,ch,by,ck]=o.j;o.j=[jw+(ck-jw)*.35*t+2*t,ch+7*t,by-(by>284?14:9)*t,ck+3*t];o.sy=1+(o.sy-1)*(1-.45*t);return o}
 function headOf(k,F){const j=(F?JF:JM)[k.j]||(F?JF:JM).normal,w={big:1.10,strong:1.04,lean:.94}[k.b]||1,e=EYE[k.es]||EYE.normal,x=new Set(),dt=k.dt;
- if(dt==='rosy')x.add('apple');if(dt==='folds'||dt==='lines')x.add('folds');if(dt==='lines')x.add('lines');if(k.j==='jowly')x.add('jowl');if(dt==='gaunt')x.add('hollow');if(['grin','laugh','smile'].includes(k.x)&&['round','lantern','normal'].includes(k.j))x.add('dimple');if(k.j==='square'||k.j==='lantern'&&!F)x.add('cleft');
+ if(dt==='folds'||dt==='lines')x.add('folds');if(dt==='lines')x.add('lines');if(k.j==='jowly')x.add('jowl');if(dt==='gaunt')x.add('hollow');if(['grin','laugh','smile'].includes(k.x)&&['round','lantern','normal'].includes(k.j))x.add('dimple');if(k.j==='square'||k.j==='lantern'&&!F)x.add('cleft');
  let n=NOSE[k.ns]||(F?'soft':'mid');if(k.ns==='wedge')n={long:'long',point:'point',narrow:'up',round:'small',heart:'up'}[k.j]||'straight';if(k.ns==='red'&&k.b!=='big'&&['narrow','long','point','normal'].includes(k.j))n='broad';if(k.fp==='mouse'||k.fp==='catface')n='cat';if(k.fp==='dog'||k.fp==='toon')n='dog';
  return soften({sx:j[4]*w,st:j[5]*(1+(w-1)*.6),sy:j[6],j:j.slice(0,4),e:[e[0]-(k.x==='sweet'?0:0),e[1],F?2:e[2]],lid:e[3],cat:k.es==='cat',b:F?{thick:3,bushy:3}[k.eb]||Math.min(2,BROW[k.eb]):BROW[k.eb],n,m:({grin:6,laugh:6,shout:6,crazy:7,snarl:6,pout:4}[k.x]||5)+(k.b==='big'&&!F?1:0)-(F&&!['smirk','wink','pout','stern'].includes(k.x)?1:0),x,ear:k.k||k.fp==='toon'||k.h==='ruff'?0:F?0:({round:0,long:2,narrow:2,jowly:2}[k.j]??1)})}
 /* a smooth curve through points that never overshoots them */
@@ -158,7 +158,6 @@ function face(raw,r,k,c,F,skin0,back){const air=[],/* what hangs in the air besi
  /* light: one flat colour, one clean shadow down the far side */
  const lv=new Uint8Array(n0).fill(4),pale=(R[4][0]+R[4][1]+R[4][2])/3>165,dim=(R[4][0]+R[4][1]+R[4][2])/3<=135,X=c.x,bald=['bald','thin','prof'].includes(k.h)&&!r.hat&&!mask;
  for(let j=0,p=0;j<GH;j++)for(let i=0;i<GW;i++,p++){const h=Math.max(1,hw[j]),v=(j-Y(48))/(cy-Y(48)),a=i-C;let q=4;if(a>lerp(v,[0,.3,.46,.58,.74,.9,1],[.62,.6,.52,.66,.56,.34,.1])*h)q=3;if(a>h*.9&&v>.35)q=3;if(j>cy-2.1)q=3;
-  if(X.has('apple'))for(const s of[-1,1]){const d=((i-(C+s*h*.6))/4.2)**2+((j-ny-.5)/3.4)**2;if(d<1)q=4;else if(d<1.75&&j>ny+1&&Math.abs(a)<h-1)q=3}
   if(bald&&(Math.abs(a+4.5)<3&&j===Math.floor(Y(48))+3||Math.abs(a+5.5)<2&&j===Math.floor(Y(48))+4))q=5;
   if(dim)for(const s of[-1,1])if(Math.abs(i-(C+s*(c.e[2]+c.e[0]/2)))<c.e[0]/2+1&&j>=ey-c.e[1]&&j<=ey)q=Math.min(q,3);lv[p]=q}
  const cov=new Uint8Array(n0);for(let p=0;p<n0;p++)cov[p]=oth[p]||ink[p]&&near[p]?1:0;
@@ -193,7 +192,16 @@ function face(raw,r,k,c,F,skin0,back){const air=[],/* what hangs in the air besi
    L.face(Object.assign({},r,want.r||{}),F,(i,j,v)=>{if(want.p.includes(ph)&&i>=0&&j>=0&&i<GW&&j<GH&&(G[at(i,j)]>=0||want.out)){const p=at(i,j);if(only&&!okp(p))return;if(G[p]<0){air.push([i,j,v]);return}col[p]=v}},(i,j)=>{if(i<0||j<0||i>=GW||j>=GH)return null;const p=at(i,j);return G[p]<0?null:skin[p]?sS[0]:un(G[p])},{S:sS[0],SH:sS[1],HI:sS[2],DK:sS[3],MID:R[3],INKc:line,ph:v=>{ph=v},ey,ny:ny,my,up:ny-33,down:false})};
   const happy=['grin','laugh','smile','sweet','cheeky','wink'].includes(x),cross=['snarl','scowl','fangs'].includes(x)||!happy&&b==='angry',wide=es==='wide',big=es==='big'||wide||sweet||x==='shock'||es==='sleepy';/* every choice of eye keeps a shape of its own: option menus show them side by side */
   const cute={
-   cheeks(){const q=mix(LT,dim?[214,70,60]:[246,96,96],(k.dt==='rosy'||sweet?.26:.12)*(dim?.7:1));for(const s of[-1,1])for(let j=0;j<3;j++)for(let i=0;i<5;i++)if(!((j!==1)&&(i===0||i===4)))put(PS(s,7+i),ny-1+j,q)},
+   /* cheeks: a round of warm colour that fades into the skin, with a glint on the near one and a soft shadow under it. Full faces have fuller
+      ones, a smile lifts them, and a long or square face has a cheekbone with the shadow below it instead */
+   cheeks(){const rosy=k.dt==='rosy',full=['round','jowly'].includes(k.j)||k.b==='round',bone=!full&&!rosy&&['long','narrow','square','angular','lantern','heart','point'].includes(k.j),
+     rx=full?4.1:rosy||happy?3.6:3.1,ry=full?3:rosy||happy?2.6:2.1,H=hw[ny],m=clamp(H*.6,7,H-rx+.4),bt=this.box().bot,yc=Math.max(ny-(happy?.6:0),bt+1.6+ry*.8),
+     s0=rosy?.46:sweet?.34:happy?.24:.15,warm=R[4][0]>R[4][1]&&R[4][1]>=R[4][2]-60&&R[4][0]-R[4][2]>12,t0=dim?[212,62,52]:pale?[242,92,96]:[232,84,72],tint=warm?t0:mix(t0,R[2],.45)/* green, grey or blue skin blushes nearer its own colour */,sh=mix(R[3],tint,.22);
+    for(const s of[-1,1])for(let j=Math.floor(yc-5);j<yc+7;j++)for(let i=0;i<GW;i++){const u=s*(i-C)-m,v=j-yc,p=at(i,j);if(j<=bt+1||!okp(p)||Math.abs(i-C)>hw[j]-1)continue;const d=(u/rx)**2+(v/ry)**2;
+      if(d<1)col[p]=mix(col[p],tint,s0*(dim?.8:1)*(s>0?.68:1)*(d<.42?1:.58));
+      else if((full||happy||rosy)&&v>0&&(u/(rx+.9))**2+((v-.3)/(ry+.9))**2<1)col[p]=mix(col[p],sh,s<0?.5:.42);
+      else if(bone&&v>0&&u>-1-v*.6&&u<3.4-v*.5&&v<ry+3)col[p]=mix(col[p],R[3],s<0?.42:.3)}
+    if(full||rosy||happy)for(const [a,b] of[[-1,-1],[0,-1]]){const x=Math.round(C-m+a),y=Math.round(yc+b),p=at(x,y);if(y>bt+1&&okp(p))col[p]=mix(col[p],[255,246,236],a?.42:.24)}},
    box(){const w=big?6:5,h=big?5:es==='narrow'?3:es==='squint'?2:4,a=big?2:3,top=ey-(h>>1);return {w,h,a,z:a+w-1,top,bot:top+h-1}},
    eye(s,shut){const {w,h,a,z,top,bot}=this.box(),Q=(i,j,q)=>put(PS(s,i),j,q),ln_=mix(line,dk,.4);
     if(shut){const y=ey;for(let i=a;i<=z;i++){const e=i===a||i===z;Q(i,y+(e?1:0),ln_);if(w>3&&(i===a+1||i===z-1))Q(i,y+1,mix(ln_,LT,.5))}if(F)Q(z+1,y,ln_);return}
@@ -279,7 +287,6 @@ function face(raw,r,k,c,F,skin0,back){const air=[],/* what hangs in the air besi
   /* marks */
   if(!mask){if(X.has('cleft')&&!r.beard){put(cx-1,cy-2,D1);put(cx-1,cy-3,D1);put(cx,cy-2,D2)}
    if(k.dt==='freckles')for(const s of[-1,1])for(const [i,j] of[[4,0],[6,-1],[8,0],[7,1],[5,2]])put(PS(s,i),ny-1+j,D2);
-   if(k.dt==='rosy'&&!sweet)for(const s of[-1,1])for(let j=0;j<3;j++)for(let i=6;i<11;i++)if(!((j===0||j===2)&&(i===6||i===10)))put(PS(s,i),ny-1+j,mix(LT,[240,84,92],.45));
    if(X.has('dimple'))for(const s of[-1,1])for(let j=0;j<3;j++)put(PS(s,c.m+2+(j===1?1:0)),my-2+j,D2);
    if(X.has('jowl'))for(const s of[-1,1])for(let j=0;j<4;j++)put(PS(s,c.m+2+(j>1?1:0)),my+j,D2);
    if(X.has('folds'))for(const s of[-1,1]){for(let j=0;j<4;j++)put(PS(s,4+(j>>1)+(ns==='bulb'?1:0)),ny+j,D1);put(PS(s,ew+eg+1),ey+2,D1);put(PS(s,ew+eg+2),ey+3,D2);if(X.has('lines')){put(PS(s,ew+eg+1),ey-1,D1);put(PS(s,ew+eg+2),ey-2,D2);for(let i=2;i<6;i++)put(PS(s,i),ey+5,D2)}}
