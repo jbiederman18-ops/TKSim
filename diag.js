@@ -29,6 +29,6 @@ ${LOG.slice(-25).join('\n')}`};
  window.syncCopy=function(){const t=syncReport();const done=()=>toast('Sync check copied — paste it to Claude.');
   try{navigator.clipboard.writeText(t).then(done,()=>{const a=document.getElementById('syncTxt');if(a){a.select();document.execCommand('copy');done()}})}catch(e){}};
  window.syncCard=function(){if(typeof ON!=='function'||!ON())return '';
-  return `<div class="card"><div class="h small">🩺 Sync check</div><p class="muted tiny" style="margin-top:0">What's been redrawing this screen and syncing since the app opened. Leave the game on the screen that misbehaves for a minute, then come back here and copy it.</p><textarea id="syncTxt" readonly rows="6" style="width:100%;font-size:11px">${esc(syncReport())}</textarea><button class="btn sec" onclick="syncCopy()">Copy sync check</button></div>`};
- if(typeof menuView==='function')hookStep('menuView','sync check',{after(ctx,out){try{return out+syncCard()}catch(e){return out}}});
+  return `<div class="card"><div class="h small">🩺 Sync check</div><p class="muted tiny" style="margin-top:0">What's been redrawing this screen and syncing since the app opened. Leave the game on the screen that misbehaves for a minute, then come back here and copy it.</p><textarea id="syncTxt" readonly rows="6" class="synctxt">${esc(syncReport())}</textarea><button class="btn sec" onclick="syncCopy()">Copy sync check</button></div>`};
+ if(typeof menuView==='function')hookStep('menuView','sync check',{after(ctx,out){try{return out.replace('<!--sync-check-->',()=>syncCard())}catch(e){return out}}});
 })();

@@ -436,9 +436,10 @@ window.tutReveal=tutReveal;
 
 /* ---------- Game menu card ---------- */
 function tutMenuCard(){if(!S)return '';const dr=S.phase==='draft',on=tutTipsOn();
- return `<div class="card mt"><div class="h small">🎓 Rookie orientation</div><p class="muted" style="margin-top:0">${dr?'THE COACH walks you through the draft: the cap, the numbers and who to look for.':'THE COACH on how you win the fan war and where everything lives. He drags you through Book, Arcs and Titles the first time you open them.'}</p>
- <button class="btn" onclick="tutStart('${dr?'draft':'season'}')">${dr?'Take the draft tour':'Take the tour'}</button>
- <div class="row sb mt"><span class="muted">Coach tips the first time something new comes up</span><button class="mini" onclick="tutPut({tips:${!on}${on?'':',seen:{}'}});render()">${on?'On':'Off'}</button></div></div>`}
+ return `<div class="card"><div class="h small">How to play</div><div class="srows">
+ ${toolRow('🎓','Rookie orientation',dr?'THE COACH walks you through the draft':'THE COACH on how you win the fan war',`tutStart('${dr?'draft':'season'}')`)}
+ <details class="sguide"><summary class="card otool"><span class="oti">📖</span><span class="ott"><b>How it all works</b><span>The full rulebook</span></span><span class="otc">›</span></summary><div class="sgb">${howtoHtml()}</div></details></div>
+ <div class="row sb settog"><span>Coach tips<span class="muted tiny">The first time something new comes up</span></span>${onOff('Coach tips',on,'tutPut({tips:true,seen:{}});render()','tutPut({tips:false});render()')}</div></div>`}
 
 /* ---------- hooks into the game ---------- */
 (function(){

@@ -46,10 +46,12 @@ const css=`
  body:not(.tv) main .chips .flsep{display:none}
  body:not(.tv) .tcdock.tcsheet .tcsc,body:not(.tv) .tcdock.tcsheet .tcshc{flex-wrap:wrap;overflow:visible;row-gap:6px}
  /* two columns on the read-and-decide screens: the show (or the page's banner) across the top, panels below */
- body:not(.tv) main.t-home,body:not(.tv) main.t-office,body:not(.tv) main.t-menu{columns:2;column-gap:20px}
- body:not(.tv) main.t-home>*,body:not(.tv) main.t-office>*,body:not(.tv) main.t-menu>*{break-inside:avoid}
- body:not(.tv) main.t-home>:first-child,body:not(.tv) main.t-office>:first-child,body:not(.tv) main.t-menu>:first-child,
+ body:not(.tv) main.t-home,body:not(.tv) main.t-office{columns:2;column-gap:20px}
+ body:not(.tv) main.t-home>*,body:not(.tv) main.t-office>*{break-inside:avoid}
+ body:not(.tv) main.t-home>:first-child,body:not(.tv) main.t-office>:first-child,
  body:not(.tv) main>.mpb,body:not(.tv) main>.dk-span{column-span:all}
+ /* Settings: its two halves side by side (style.css has the rows) */
+ body:not(.tv) .setcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
  /* card grids fill the width instead of growing the cards */
  html.tcards body:not(.tv) main .cgrid,html.tcards body:not(.tv) main .tcrg{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 12px}
  html.tcards body:not(.tv) main .cgrid .tkc,html.tcards body:not(.tv) main .tcrg .tkc{--w:140px}
