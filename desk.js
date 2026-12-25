@@ -214,6 +214,10 @@ const css2=`
  body:not(.tv) main.dkdraft .dhead .dauto{position:absolute;top:16px;right:16px;margin:0;gap:6px}
  body:not(.tv) main.dkdraft .dhead .dauto .btn{flex:none;width:auto;min-height:0;margin:0;padding:7px 12px;font-size:12px}
  body:not(.tv) main.dkdraft .dhead:has(.livebug) .dauto{top:auto;bottom:16px}
+ body:not(.tv) main.dkdraft .dhead.dtop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px 28px;align-items:center;padding-bottom:16px}
+ body:not(.tv) main.dkdraft .dhead.dtop>.dorder{grid-area:1/2;margin:0}
+ body:not(.tv) main.dkdraft .dhead.dtop>.rticks{grid-area:2/1/3/4;margin:0}
+ body:not(.tv) main.dkdraft .dhead.dtop>.dauto{grid-area:1/3;position:static}
  body:not(.tv) main.dkdraft .dcstrip .dcs{gap:6px;padding:7px 0}
  body:not(.tv) main.dkdraft .dcstrip .dcl{display:inline;font:600 12px/1 'Barlow',sans-serif;font-style:normal;color:#9a958c}
  body:not(.tv) main.dkdraft .dcstrip .dcs.need .dcl{color:#f0a29b}
@@ -231,7 +235,6 @@ const css2=`
  body:not(.tv) main.dkdraft .ttape>.tt-g{grid-area:g}
  body:not(.tv) main.dkdraft .ttape>.row.mt{grid-area:btn;flex-direction:column;align-items:stretch;gap:8px}
  body:not(.tv) main.dkdraft .ttape>.row.mt .btn{flex:none!important;margin:0}
- body:not(.tv) main.dkdraft .ttape .dpl{display:block;margin-top:3px;font:600 11px/1 'Barlow',sans-serif;letter-spacing:.02em;text-transform:none}
  body:not(.tv) main.dkdraft .dctop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
  body:not(.tv) main.dkdraft .dctop .bbr{margin:0}
  body:not(.tv) main.dkdraft .dkdv{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -243,7 +246,7 @@ const css2=`
  body:not(.tv) main.dkdraft{max-width:1240px}
  body:not(.tv) main.dkdraft .dteams{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start}
  body:not(.tv) main.dkdraft .dteams>.dteam{margin:0;min-width:0}
- body:not(.tv) main.dkdraft .dteam.oc{box-shadow:inset 0 3px 0 var(--red)}
+ body:not(.tv) main.dkdraft .dteam.oc{box-shadow:inset 0 3px 0 var(--gold)}
 }
 @media (min-width:1800px){body:not(.tv) main{max-width:1480px}body:not(.tv) main.t-book.dk2{max-width:1400px}body:not(.tv) main.dkdraft{max-width:1400px}}
 @media (min-width:1100px) and (max-width:1359px){body:not(.tv) nav.tabs button{padding:0 11px;letter-spacing:.08em}body:not(.tv) .hud .hl{display:none}body:not(.tv) .dkgo kbd{display:none}}

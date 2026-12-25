@@ -509,6 +509,8 @@ body.dragging,body.dragging *{cursor:grabbing!important;-webkit-user-select:none
 .do.me:not(.now) b{color:var(--gold2)}
 .dclock{font-variant-numeric:tabular-nums;font-weight:700;color:#fff}
 .dhead.mine{box-shadow:inset 0 4px 0 var(--gold)}
+/* the draft's two shortcuts sit beside the heading, out of the way of the pick itself */
+@media (max-width:1099px){.dhead.dtop .dauto{position:absolute;top:14px;right:16px;margin:0;gap:6px}.dhead.dtop .dauto .btn{flex:none;width:auto;min-height:36px;margin:0;padding:0 12px;font-size:13px}}
 @media (max-width:600px){.dorder{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}.do{padding:6px 8px}.do b{font-size:18px}}
 .card.ttape{overflow:hidden;min-height:236px;padding:16px}
 .tt-bg{position:absolute;right:-4px;top:-26px;font:900 italic 190px/1 'BC','Barlow Condensed',sans-serif;color:rgba(246,221,142,.08);pointer-events:none}
@@ -516,9 +518,9 @@ body.dragging,body.dragging *{cursor:grabbing!important;-webkit-user-select:none
 .tt-pic img,.tt-pic svg{display:block;width:100%;height:100%;object-fit:cover}
 .tt-k{position:relative;display:flex;gap:8px;align-items:center;font:700 13px 'BC','Barlow Condensed',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--gold2)}
 .tt-al{padding:1px 9px;font:800 12px 'BC','Barlow Condensed',sans-serif;letter-spacing:.06em;color:#09090b;clip-path:var(--slant)}.tt-al.fc{background:var(--face)}.tt-al.hl{background:var(--heel)}
-.tt-n{position:relative;max-width:calc(100% - 104px);margin-top:6px;font:900 italic 42px/.92 'BC','Barlow Condensed',sans-serif;text-transform:uppercase}
-.tt-s{position:relative;max-width:calc(100% - 104px);margin-top:6px;font-size:12.5px;color:#d8d2c4}
-.tt-hd{position:relative}html.tcards .ttape .tt-hd{min-height:122px}/* v372: the card no longer sits on the salary box */
+.tt-n{position:relative;max-width:calc(100% - 122px);margin-top:6px;font:900 italic 42px/.92 'BC','Barlow Condensed',sans-serif;text-transform:uppercase}.tt-n.ln{font-size:32px}
+.tt-s{position:relative;max-width:calc(100% - 122px);margin-top:6px;font-size:12.5px;color:#d8d2c4}
+.tt-hd{position:relative}html.tcards .ttape .tt-hd{min-height:148px}/* v372: the card no longer sits on the salary box */
 .tt-g{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:14px}
 .tt-g div{background:rgba(9,9,11,.72);padding:5px 8px}
 .tt-g small{display:block;font:700 10px 'Barlow',sans-serif;letter-spacing:.1em;color:var(--mut);text-transform:uppercase}
@@ -531,7 +533,8 @@ body.dragging,body.dragging *{cursor:grabbing!important;-webkit-user-select:none
 .bbs{font:800 12px 'BC','Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--face)}.bbr.hl .bbs{color:var(--heel)}
 .bbo{flex:none;width:28px;text-align:right;font:900 italic 20px 'BC','Barlow Condensed',sans-serif}
 .bbm{flex:none;min-width:46px;text-align:right;font-size:12px;font-weight:700;color:inherit;white-space:nowrap}.bbm.bad{color:var(--bad)}
-.pickin{position:sticky;bottom:max(10px,env(safe-area-inset-bottom));z-index:4;display:flex;align-items:stretch;min-height:38px;margin:14px 0 0;background:var(--st1);color:var(--text)}
+.ttape .dpl{display:block;margin-top:3px;font:600 11px/1 'Barlow',sans-serif;letter-spacing:.02em;text-transform:none}
+.pickin{display:flex;align-items:stretch;min-height:38px;margin:14px 0 12px;background:var(--st1);color:var(--text)}
 
 .pickin .pt{flex:none;display:flex;align-items:center;padding:0 18px 0 12px;font:900 italic 17px 'BC','Barlow Condensed',sans-serif;text-transform:uppercase}
 .pickin .pl{display:flex;align-items:center;padding:4px 10px;font-size:13px;font-weight:700;line-height:1.25}
@@ -724,6 +727,7 @@ span.smeter.smeter{position:relative;display:inline-block;line-height:1;letter-s
 
 /* v127: draft board */
 .dteam{padding-bottom:10px}
+.dteam>.row.sb{min-height:24px}html.lk-hy .dteam .livebug,html.lk-hy .dteam .livebug b{background:var(--gold);color:#141005}
 .dteam.oc{box-shadow:inset 0 0 0 1px var(--gold3)}
 .dtl{margin:10px 0 0}
 .dtr.new{animation:rise .5s both}

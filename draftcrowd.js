@@ -65,7 +65,7 @@ function dcTop(b,skip){try{if(!S.draft)return [];const mine=ownList(b);const all
  let pool=Object.values(S.w).filter(w=>inPool(w)&&w.id!==skip&&capOk(w,b));const inRange=pool.filter(w=>mkt(w)<=allow*DC_TOP_PRICE);if(inRange.length>=3)pool=inRange;
  const wn=mine.filter(w=>w.g==='F').length,needF=!sbsOn()&&mine.length>=3&&wn/mine.length<.3;
  return pool.map(w=>{const n=dcNeed(b,w);let v=dcScore(b,w,allow,mine,n);if(needF&&w.g==='F')v+=6;
-  const why=[];if(n.why)why.push(n.why.replace(/^you need more /,'more ').replace(/^your first /,'first '));if(needF&&w.g==='F')why.push('women\'s division');
+  const why=[];if(n.why)why.push(n.why.replace(/^you need more /,'more ').replace(/^more (.+) wrestlers$/,'you need $1').replace(/^your first /,'first '));if(needF&&w.g==='F')why.push('women\'s division');
   return {w,v,why}}).sort((a,c)=>c.v-a.v).slice(0,DC_TOP_N).map(x=>{const more=dcWhyMore(x.w,allow,mine,x.why.length?1:2);x.why=x.why.concat(more).slice(0,2).join(' · ')||'solid all-rounder';return x})}catch(e){console.warn('top picks',e);return []}}
 /* what sets a wrestler apart, so no two rows read alike: a title, a tag partner you already have, where they rank among
    everyone left on the board (the best talker left, top-5 in-ring), and how the price sits against this pick's budget */
@@ -75,10 +75,10 @@ function dcWhyMore(w,allow,mine,n){const out=[];const t=titlesOf(w.id)[0];if(t)o
  const st=[['pop','biggest star','draw'],['ring','best in-ring worker','in-ring'],['mic','best talker','talker']].map(([k,one,top])=>({k,one,top,r:rk(k)})).sort((a,b)=>a.r-b.r)[0];
  if(st.r===1&&!tie(st.k))out.push(`${st.one} left`);else if(st.r<=5)out.push(`top-5 ${st.top} left`);
  else if(sexOf(w)==='F'){const r=1+left.filter(x=>sexOf(x)==='F'&&ovr(x)>ovr(w)).length;if(r<=3)out.push(r===1?'best woman left':`top-3 woman left`)}
- if(isFinite(allow)&&!(S.draft&&S.draft.rd)){const c=mkt(w),d=Math.round(allow-c);if(d>=2)out.push(`${money(d)} under this pick's budget`);else if(d<=-2)out.push(`${money(-d)} over this pick's budget`)}
+ if(isFinite(allow)&&!(S.draft&&S.draft.rd)){const c=mkt(w),d=Math.round(allow-c);if(d>=2)out.push(`${money(d)} under budget`);else if(d<=-2)out.push(`${money(-d)} over budget`)}
  return out.slice(0,n)}
 function dcTopHtml(skip){const l=dcTop('p',skip);if(!l.length)return '';
- return `<div class="h small dcth">Top picks for you <span>best fits for your roster, in order</span></div><div class="bboard dctop">${l.map((x,i)=>`<button class="bbr ${x.w.al==='f'?'fc':'hl'}" onclick="showW('${x.w.id}')"><span class="bbk">${i+1}</span><span class="bbn"><b>${esc(x.w.name)}</b><small>${fgOf(x.w).map(g=>`<span class="fg-${g}">${fgIc(g)}</span>`).join('')}${esc(x.why)}</small></span><span class="bbo">${ovr(x.w)}</span><span class="bbm">${dPrice(x.w)}</span></button>`).join('')}</div>`}
+ return `<div class="h small dcth">Top picks for you <span>best fits for your roster, in order</span></div><div class="bboard dctop">${l.map((x,i)=>`<button class="bbr ${x.w.al==='f'?'fc':'hl'}" onclick="showW('${x.w.id}')"><span class="bbk">${i+1}</span><span class="fav">${portrait(x.w)}</span><span class="bbn"><b>${esc(x.w.name)}</b><small>${fgOf(x.w).map(g=>`<span class="fg-${g}">${fgIc(g)}</span>`).join('')}${esc(x.why)}</small></span><span class="bbo">${ovr(x.w)}</span><span class="bbm">${dPrice(x.w)}</span></button>`).join('')}</div>`}
 /* draftChoice + crowd needs for human GMs; Auto-pick says why */
 if(typeof draftChoice==='function'){hookStep('draftChoice','draftcrowd.js',{around(dc0,...args){let [brand]=args;
  if(!S.draft)return dc0.apply(this,args);
@@ -98,16 +98,16 @@ Object.assign(window,{dcWhyMore,dcHas,dcF,dcFilterChips,dcFilterName,DC_SHARE,dc
 .dcrowd .dct.z{opacity:.45}
 .dteam .dcrowd{margin:6px 0 2px;font-size:11.5px}
 .dcth span{margin-left:8px;font:600 12px/1 'Barlow',sans-serif;letter-spacing:0;text-transform:none;color:var(--mut)}
-.dctop .bbk{flex:none;width:22px;font:900 italic 18px/1 'BC',sans-serif;color:#6d6860}
+.dctop .bbk{flex:none;width:16px;font:900 italic 18px/1 'BC',sans-serif;color:#6d6860}
 .dcstrip .dcl{display:none}
-.dctop .bbr,.dtl .bbr{min-height:52px;padding-top:7px;padding-bottom:7px}.dctop .bbn,.dtl .bbn{display:flex;flex-direction:column;gap:3px}.dctop .bbn b,.dtl .bbn b{font-weight:600}.dctop .bbn small,.dtl .bbn small{display:flex;align-items:center;gap:5px;font:600 12px/1.2 'Barlow',sans-serif;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dctop .bbn small .fgi,.dtl .bbn small .fgi{width:14px;height:14px;margin:0}
+.dctop .bbr,.dtl .bbr{min-height:52px;padding-top:7px;padding-bottom:7px}.dctop .bbn,.dtl .bbn{display:flex;flex-direction:column;gap:3px}.dctop .bbn b,.dtl .bbn b{font-weight:600}.dctop .bbn,.dtl .bbn{white-space:normal}html.tcards.lk-hy .dctop .fav,html.tcards.lk-hy .dtl .fav{flex:none;width:34px;height:46px}.dctop .bbn small,.dtl .bbn small{display:flex;align-items:center;gap:5px;font:600 12px/1.2 'Barlow',sans-serif;color:var(--mut)}.dctop .bbn small .fgi,.dtl .bbn small .fgi{width:14px;height:14px;margin:0}
 .dtl .bbk{flex:none;width:30px;font:900 italic 16px/1 'BC',sans-serif;color:#6d6860}.dtl .bbm{color:var(--mut)}
 .dcstrip{display:flex;align-items:stretch;gap:4px;margin:10px 0 0;flex-wrap:nowrap}
 .dcstrip .dcs{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:3px;padding:6px 0;background:rgba(0,0,0,.35);border-bottom:2px solid transparent;font:800 italic 16px/1 'BC',sans-serif}
 .dcstrip .dcs b{color:#fff}.dcstrip .dcs.z b{color:#6d6860}
 .dcstrip .dcs.need{background:rgba(229,70,59,.14);border-bottom-color:#e5463b}
 .dcstrip .dcs{cursor:pointer}.dcstrip .dcs.on{background:#2a2412;border-bottom-color:var(--gold2)}
-.dtfc{margin:0 0 10px}
+.dtfc{margin:0 -16px 10px}body:not(.tv) main .chips.dtfc{margin-bottom:12px}
 .dcstrip .dcs .fgi{width:17px;height:17px;margin:0;vertical-align:0}
 .dcstrip .dcg{font:800 italic 13px/1 'BC',sans-serif;color:#9a958c;font-style:italic}
 .dcstrip .dcsep{flex:0 0 4px}
