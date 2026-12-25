@@ -31,22 +31,19 @@ const desert=(o)=>{const cac=(x,k)=>`<g transform="translate(${x} 92) scale(${k}
  return svg(640,100,`<g fill="#000" fill-opacity="${o*.55}"><path d="M0 92V28H40L50 48L64 54L84 92ZM546 92L564 54L578 48L588 28H640V92Z"/><path d="M196 92L212 70L222 66L226 54H262L268 68L284 74L300 92Z"/></g><g opacity="${o}">${cac(170,1)}${cac(476,.82)}${cac(510,.5)}<path d="M0 90Q160 82 320 90T640 90V100H0Z"/></g>`)};
 const ART={
  dots:{n:'Halftone',f:()=>({})},
- /* Dynamite: neon edges cutting off the corners, a streak of light between the banners, sticks of dynamite and their sparks in outline behind.
-    c: [lower edge, upper edge, sky top, sky bottom, gold] */
- echo:{n:'Neon corners',f:(a,b,c)=>{c=c||[a,b];const [p,q]=c;
-  /* a corner cut off by a glowing edge; m turns it into each of the four */
-  const cn=(m,x,y)=>svg(80,80,`<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${x}"/><stop offset="1" stop-color="${y}"/></linearGradient><filter id="f" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4"/></filter><g transform="${m}"><path d="M0 26L54 80H0Z" fill="url(#g)" fill-opacity=".62"/><path d="M0 44L36 80H0Z" fill="#000" fill-opacity=".38"/><path d="M-9 5L84 98" stroke="url(#g)" stroke-width="9" filter="url(#f)"/><path d="M-9 5L84 98" stroke="url(#g)" stroke-width="3.6"/><path d="M-9 5L84 98" stroke="#fff" stroke-opacity=".75" stroke-width="1"/><path d="M-9 20L84 113" stroke="#000" stroke-opacity=".7" stroke-width="3"/></g>`);
-  const BL=cn('',p,q),BR=cn('matrix(-1 0 0 1 80 0)',p,q),TL=cn('matrix(1 0 0 -1 0 80)',q,p),TR=cn('matrix(-1 0 0 -1 80 80)',q,p);
-  /* two sticks with lit fuses and a loose spark, tiled */
-  const spk=(x,y,r)=>`<path d="${Array.from({length:8},(_,i)=>{const t=i*Math.PI/4+.2,k=i%2?.62:1;return `M${(x+r*.35*Math.cos(t)).toFixed(1)} ${(y+r*.35*Math.sin(t)).toFixed(1)}L${(x+r*k*Math.cos(t)).toFixed(1)} ${(y+r*k*Math.sin(t)).toFixed(1)}`}).join('')}"/>`;
-  const stick=(t)=>`<g transform="${t}"><rect x="-6" y="-13" width="12" height="28" rx="2.5"/><path d="M-6 -6H6M-6 8H6M0 -13C0 -21 9 -17 9 -25"/>${spk(9.5,-29,6)}</g>`;
-  const boom=o=>svg(150,96,`<g fill="none" stroke="${c[2]?'#c98aff':a}" stroke-opacity="${o}" stroke-width="1.5" stroke-linecap="round">${stick('translate(32 56) rotate(-16)')}${stick('translate(108 50) rotate(20)')}${spk(72,20,7)}${spk(68,80,5)}</g>`);
-  const four=(z,k,y)=>`${BL} 0 100%/auto ${z} no-repeat,${BR} 100% 100%/auto ${z} no-repeat,${TL} 0 ${y}/auto ${k} no-repeat,${TR} 100% ${y}/auto ${k} no-repeat`;
-  const sky=c[2]?`linear-gradient(180deg,${c[2]},transparent 45%,${c[3]})`:`linear-gradient(180deg,${al(b,.2)},transparent 50%,${al(a,.16)})`;
-  return {hd:`${clr('96%',300,74,50)},${boom(.34)} 50% 6px/150px 96px repeat-x,`+(c[2]?`radial-gradient(34% 26px at 14% 26px,${al('#ffc52e',.42)},transparent),radial-gradient(34% 26px at 86% 26px,${al('#c04dff',.5)},transparent)`:`radial-gradient(60% 60px at 50% 40px,${al(b,.3)},transparent)`),
-   bk:`${four('min(62%,84px)','min(34%,46px)','0')},radial-gradient(130px 40px at 50% 50%,color-mix(in srgb,var(--mc-row2,#0a0e2a) 90%,transparent) 55%,transparent),${boom(.32)} 50% 50%/150px 96px round space,${sky}`,
-   rl:`linear-gradient(90deg,transparent,${p} 12%,${c[4]||p} 34%,#fff 50%,${q} 68%,${q} 88%,transparent)`,rh:'3px',fd:NOFADE,hold:'98px',gn:'none',
-   lb:{bg:`linear-gradient(90deg,transparent,${c[4]||a} 25%,#fff 50%,${q} 75%,transparent) 50% 100%/100% 2px no-repeat`,c:'#fff',bx:'none',fs:'italic',k:1.7,sp:'.07em',ts:`${rings([[.032,c[4]||b]])},${block(2,4,.02,q)},0 0 .6em #000,0 0 .3em #000`}}}},
+ /* Dynamite: a lit stick of dynamite standing each side of a banner, its lower corners cut off by a neon edge.
+    c: [lower edge, upper edge, sky top, sky bottom, spark] */
+ echo:{n:'Dynamite',f:(a,b,c)=>{c=c||[a,b,'','',a];const [p,q,,,g]=c;
+  const ray=(r,k,n)=>`M${Array.from({length:n*2},(_,i)=>{const d=i%2?k:r*(i%4?.74:1),t=i*Math.PI/n-.3;return `${(52+d*Math.cos(t)).toFixed(1)} ${(14+d*Math.sin(t)).toFixed(1)}`}).join('L')}Z`;
+  const side=m=>svg(150,100,`<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${p}"/><stop offset="1" stop-color="${q}"/></linearGradient><filter id="f" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.5"/></filter><g transform="${m}">
+   <path d="M0 56L44 100H0Z" fill="url(#g)" fill-opacity=".45"/><path d="M-6 50L50 106" stroke="url(#g)" stroke-width="8" filter="url(#f)"/><path d="M-6 50L50 106" stroke="url(#g)" stroke-width="3.4"/>
+   <g transform="translate(24 4) rotate(12 50 50)"><path d="M41 40C41 24 54 30 52 15" fill="none" stroke="#e8cf9c" stroke-width="3" stroke-linecap="round"/><rect x="29" y="38" width="24" height="50" rx="4" fill="${q}" stroke="#0b0720" stroke-width="3"/><path d="M34 42V84" stroke="#fff" stroke-opacity=".45" stroke-width="3.4" stroke-linecap="round"/><path d="M29 52H53M29 74H53" stroke="#0b0720" stroke-width="3.4"/>
+   <path d="${ray(15,4.5,7)}" fill="${g}"/><path d="${ray(8,3,7)}" fill="#fff"/></g></g>`);
+  const L=side(''),R=side('matrix(-1 0 0 1 150 0)'),sky=c[2]?`linear-gradient(180deg,${c[2]},${c[3]})`:`linear-gradient(180deg,${al(b,.18)},transparent 60%)`;
+  return {hd:`radial-gradient(56% 80px at 50% 46px,${al(b,.34)},transparent)`,
+   bk:`${L} 0 100%/auto min(100%,150px) no-repeat,${R} 100% 100%/auto min(100%,150px) no-repeat,${sky}`,
+   rl:`linear-gradient(90deg,${g},${q} 50%,${p})`,rh:'3px',fd:NOFADE,hold:'98px',gn:'none',
+   lb:{bg:'none',c:'#fff',bx:'none',fs:'italic',k:1.7,sp:'.06em',ts:`${rings([[.07,'#0b0720']])},${block(4,4,.022,q)}`}}}},
  /* Collision: two forces about to hit. Beams narrowing in from both ends and chevrons that brighten towards the middle, in a steel hall lit blue from above */
  hud:{n:'Impact',f:(a,b)=>{
   const side=m=>svg(190,100,`<linearGradient id="t"><stop stop-color="${b}" stop-opacity=".95"/><stop offset="1" stop-color="${b}" stop-opacity=".15"/></linearGradient><linearGradient id="w"><stop stop-color="#e8eef4" stop-opacity=".75"/><stop offset="1" stop-color="#e8eef4" stop-opacity="0"/></linearGradient><g transform="${m}">
