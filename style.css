@@ -387,6 +387,11 @@ nav.tabs button.on svg{filter:none}
 .mpbar{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;margin-bottom:12px;font-size:14px;line-height:1.35}.mpbar.on{border-color:var(--gold3)}.mpbar b{color:var(--gold2)}.hdr-r{display:flex;align-items:center;gap:6px;min-width:0}
 /* never let the page pan sideways: the header gives way on narrow phones as the numbers grow */
 html,body{overflow-x:clip}
+/* the installed iPhone app scrolls inside #app, never the document (keyfix.js). :after leaves a pixel to scroll on a short page, so a swipe always stays in the frame */
+html.shell,html.shell body{overflow:hidden;height:100%}html.shell #app{position:fixed;inset:0;overflow:hidden auto;overscroll-behavior:contain}
+html.shell #app:after{content:"";position:absolute;top:0;left:0;width:1px;height:calc(100% + 1px);pointer-events:none}
+html.shell body.lock #app,html.shell.ttlon #app,html.shell:has(#tut) #app{overflow:hidden}
+
 .hudc i.hl,.hudc i.hlf{font-style:normal}
 @media (max-width:440px){.hudc i.hl{display:none}.hud .hudc:nth-child(1) b:after,.hud .hudc:nth-child(3) b:after{content:none}}
 @media (max-width:400px){.brand{gap:4px}header.top{padding-left:12px;padding-right:12px}}@media (max-width:370px){.hud .hudc:nth-child(2) b:after{content:none}}@media (max-width:350px){.hudc{padding:4px 5px;font-size:12px}}

@@ -41,7 +41,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v995';
+const APP_VERSION='v996';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -2644,7 +2644,8 @@ function go(t){if(t==='menu'&&tab!=='menu')MENU_BACK=tab||'home';tab=t;ANIM=true
 let LOCK_Y=null;
 /* the page is held where it was while a sheet is up. The offset is in page pixels (window.scrollY is in screen pixels, which
    differ on a scaled-up big screen, desk.js pageZ) */
-function pageLock(){if(LOCK_Y!==null)return;LOCK_Y=window.scrollY||0;const b=document.body.style,y=LOCK_Y/(window.pageZ?pageZ():1);b.position='fixed';b.top=`-${y}px`;b.left='0';b.right='0';b.width='100%'}
+/* in the page's own frame (SHELL, keyfix.js) body.lock stops #app scrolling and it stays where it is */
+function pageLock(){if(LOCK_Y!==null)return;LOCK_Y=window.scrollY||0;if(window.SHELL)return;const b=document.body.style,y=LOCK_Y/(window.pageZ?pageZ():1);b.position='fixed';b.top=`-${y}px`;b.left='0';b.right='0';b.width='100%'}
 function pageUnlock(){if(LOCK_Y===null)return;const y=LOCK_Y;LOCK_Y=null;const b=document.body.style;b.position=b.top=b.left=b.right=b.width='';window.scrollTo(0,y)}
 const sorter=k=>(a,b)=>k==='ovr'?ovr(b)-ovr(a):k==='sta'?a.fat-b.fat:k==='dur'?durOf(b)-durOf(a):k==='sal'?sal(b)-sal(a):b[k]-a[k];
 /* v259: shared filters for the roster, free agents and the draft board — name search, men/women, face/heel, style, and
@@ -2694,7 +2695,7 @@ if(typeof window!=='undefined'){const vv=window.visualViewport;if(vv){vv.addEven
    scrolling to where it already is does nothing, so move it one pixel and back. Touch screens only */
 /* v995: with a sheet open the page can't move, so it's owed until the sheet closes (keyfix.js) */
 let NAV_OWED=false;
-function navResync(){if(!navigator.maxTouchPoints||typingNow())return;if(LOCK_Y!==null){NAV_OWED=true;return}NAV_OWED=false;const y=window.scrollY,d=y>0?-1:1;window.scrollTo(window.scrollX,y+d);
+function navResync(){if(window.SHELL)return shellTop();if(!navigator.maxTouchPoints||typingNow())return;if(LOCK_Y!==null){NAV_OWED=true;return}NAV_OWED=false;const y=window.scrollY,d=y>0?-1:1;window.scrollTo(window.scrollX,y+d);
  requestAnimationFrame(()=>{if(LOCK_Y===null&&Math.abs(window.scrollY-y-d)<1)window.scrollTo(window.scrollX,y);pinNav()})}
 let R_TAB=null;
 function render(){const app=$('#app');
@@ -2708,7 +2709,7 @@ function render(){const app=$('#app');
   /* v267: a screen that fails to draw used to leave the last one up (out of date); say so instead */
   catch(e){console.error(e);body=`<div class="card"><div class="h small">This screen hit a snag</div><div class="muted">Something on it couldn't be drawn. Your game is safe — try another tab and come back.</div><div class="muted tiny" style="margin-top:6px">${esc(String(e&&e.message||e)).slice(0,160)}</div></div>`}}
  /* v314: a redraw on the same screen keeps your place (changing production used to throw you up the page) */
- const keepY=!ANIM&&R_TAB===tab&&LOCK_Y===null?window.scrollY:null;R_TAB=tab;
+ const keepY=!ANIM&&R_TAB===tab?LOCK_Y===null?window.scrollY:window.SHELL?LOCK_Y:null:null;R_TAB=tab;
  const page=hdr()+`<main class="${ANIM?'enter':''} t-${S.phase==='season'||S.phase==='over'?tab:S.phase}">${mpBanner()}${body}</main>`,bar=S.phase==='season'||S.phase==='over',nav=bar&&app.querySelector(':scope>nav.tabs');ANIM=false;
  /* v942: the tab bar stays the same element through every redraw. iOS can lose its grip on a fixed bar that's swapped for a new one
     while the page is still gliding, and the new one then scrolls away with the page */
