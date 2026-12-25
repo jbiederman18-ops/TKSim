@@ -11,9 +11,9 @@
 (function(){
 /* a theme: page (bg, bg2), banner (row), banner rule, accent a (names, logo), accent b (VS, kickers), logo fill (ink), logo edge */
 const MC_TV={
- /* Dynamite: white slanted letters with gold, magenta and purple edges on a lit fuse (mcLetters), purple falling to deep blue (brand.js ART.echo) */
- dynamite:{bg:'#081430',bg2:'#24104f',row:'#1d1650',row2:'#0a0e2a',rule:'#b04dff',a:'#ffc93a',b:'#c04dff',ink:'none',edge:'#4a1a9e',lt:1,tf:"'Russo One'",tk:.84,tl:'.05em',
-  get art(){return brArt('echo',this.a,this.b,['#2f5bff','#e23cf0','#2a1156','#0b3a5e','#ffc52e'])}},
+ /* Dynamite: white slanted letters on a lit fuse (mcLetters), purple falling to deep blue (brand.js ART.echo) */
+ dynamite:{bg:'#081430',bg2:'#24104f',row:'#1d1650',row2:'#0a0e2a',rule:'#b04dff',a:'#ffc93a',b:'#c04dff',ink:'none',edge:'#4a1a9e',lt:1,tf:"'Russo One'",tk:.84,tl:'.02em',
+  get art(){return brArt('echo',this.a,this.b,['#6a3cff','#ff2f5e','#24104f','#0d1440','#ffc52e'])}},
  /* Collision: yellow letters crashing together (mcCrash) where red beams meet (brand.js ART.hud) */
  collision:{bg:'#0b0c10',bg2:'#1a2836',row:'#262a32',row2:'#101216',rule:'#ff2f2a',a:'#ffd60a',b:'#ff2f2a',wash:'#1a2836',ink:'linear-gradient(180deg,#ffff30 0,#ffd80c 50%,#ffa012 100%)',edge:'#1a0a04',lt:2,tf:"'Russo One'",tk:.86,tl:'0',
   get art(){return brArt('hud',this.a,this.b)}},
@@ -53,10 +53,8 @@ function mcTheme(o,b){if(b.brand==='x')return MC_TV.dream;const nm=mcShow(o,b);
  if(typeof S!=='undefined'&&S&&!S.online&&b.brand==='p')return MC_TV.dynamite;return mcPal(MC_ANY[mcHash(nm)%MC_ANY.length])}
 const mcVars=t=>`--mc-bg:${t.bg};--mc-bg2:${t.bg2};--mc-row:${t.row};--mc-row2:${t.row2};--mc-rule:${t.rule};--mc-a:${t.a};--mc-b:${t.b};--mc-ink:${t.ink};--mc-edge:${t.edge}${t.tf?`;--mc-tf:${t.tf};--mc-tw:${t.tw||400};--mc-ts:normal;--mc-tk:${t.tk};--mc-tl:${t.tl};--mc-fit:155cqw${t.tt?`;--mc-tt:${t.tt}`:''}`:''}${t.art?Object.entries({hd:t.art.hd,bk:t.art.bk,rl:t.art.rl,rh:t.art.rh,fd:t.art.fd,ho:t.art.hold,gh:t.art.hd&&'none',gn:t.art.gn,...Object.fromEntries(Object.entries(t.art.lb||{}).map(([k,v])=>[k==='c'?'lc2':'l'+k,v]))}).filter(e=>e[1]).map(([k,v])=>`;--mc-${k}:${v}`).join(''):''}${t.sh?`;--mc-sh:${t.sh};--mc-lc:${t.ink&&t.tf?t.a:'#fff'};--mc-ink:none;--mc-fl:none;--mc-dk:36px`:''}${t.wash?`;--mc-w:${t.wash}`:''}`;
 /* a poster with one banner still face down, for the look picker (brand.js); no id: the classic look */
-/* Dynamite's lettering: each letter has its own edge and side colour, going round in this order; the fuse under them burns towards the end */
-const MC_LT=[['#ff3d9a','#c98a12'],['#e24bd0','#7d2ad6'],['#ffc52e','#d8307e'],['#ffd23a','#a07512'],['#ff4fb0','#7d2ad6'],['#a45cff','#c22d8f'],['#ffc52e','#8a5a10'],['#f04ac0','#6a2cd0']];
-window.mcLetters=nm=>{let i=0;return `<span class="mclt" role="img" aria-label="${esc(nm)}">${String(nm).split(' ').map(w=>`<span class="w">${[...w].map(c=>{const [e,s]=MC_LT[i++%MC_LT.length];return `<i style="--e:${e};--s:${s}">${esc(c)}</i>`}).join('')}</span>`).join(' ')}</span>`};
-/* Collision's lettering: the letters lean in from both ends, growing as they go, and meet in a flash and a crack */
+/* Dynamite's lettering: white letters whose sides run from gold through magenta to purple across the word; the fuse under them burns towards the end */
+window.mcLetters=nm=>{const c=[...String(nm)],n=Math.max(1,c.length-1);return `<span class="mclt" role="img" aria-label="${esc(nm)}">${c.map((x,i)=>{const t=i/n*2;return `<i style="--s:${t<1?mix('#ffb81e','#ff2f8e',t):mix('#ff2f8e','#8a3cff',t-1)}">${x===' '?'&ensp;':esc(x)}</i>`}).join('')}</span>`};
 /* the fuse's lit end, the flash behind the letters and the crack between them, as pictures for the styles below */
 const mcPic=(w,h,s)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" viewBox="0 0 ${w} ${h}">${s}</svg>`)}")`;
 const mcRay=(x,y,n,r,q,o=0)=>`M${Array.from({length:n*2},(_,i)=>{const k=i%2?q:r*(.72+.28*((i*5%7)/6)),t=o+i*Math.PI/n;return `${(x+k*Math.cos(t)).toFixed(1)} ${(y+k*Math.sin(t)).toFixed(1)}`}).join('L')}Z`;
@@ -204,14 +202,13 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mclogo{display:inline-block;font:var(--mc-ts,italic) var(--mc-tw,900) min(44px,calc(640px * var(--mc-tk,1) / var(--n)),calc(var(--mc-fit,220cqw) * var(--mc-tk,1) / var(--n)))/.9 var(--mc-tf,'BC'),Impact,sans-serif;text-transform:var(--mc-tt,uppercase);letter-spacing:var(--mc-tl,.01em);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:.4em .4em;margin:-.4em -.32em -.36em;max-width:calc(100% + .64em);
  background:var(--mc-ink);-webkit-background-clip:text;background-clip:text;color:var(--mc-lc,transparent);text-shadow:var(--mc-sh,none);filter:var(--mc-fl,drop-shadow(0 3px 0 var(--mc-edge)) drop-shadow(0 -1px 0 var(--mc-edge)))}
 .mclt{--spark:${MC_SPARK}}.mccr{--burst:${MC_BURST};--crack:${MC_CRACK}}
-.mclogo.lt{overflow:visible;background:none;filter:none;color:#fff;font-style:italic;letter-spacing:.055em;padding:.06em .1em .1em;margin:0;max-width:none}
-/* the first letter stands taller; the fuse starts at its foot and curls up past the last one */
-.mclt{position:relative;display:inline-block;color:#fff;line-height:1}.mclt .w{white-space:nowrap}
-.mclt i{position:relative;z-index:1;font-style:italic;color:#fff;text-shadow:${Array.from({length:12},(_,i)=>`${(.034*Math.cos(i*Math.PI/6)).toFixed(3)}em ${(.034*Math.sin(i*Math.PI/6)).toFixed(3)}em 0 var(--e)`).join(',')},${Array.from({length:8},(_,i)=>`${(.03+(i+1)*.014).toFixed(3)}em ${(.03+(i+1)*.007).toFixed(3)}em 0 ${i<6?'var(--s)':'color-mix(in srgb,var(--s) 45%,#000)'}`).join(',')},0 0 .45em rgba(8,6,30,.9)}
-.mclt .w:first-child i:first-child{font-size:1.3em;line-height:.7;vertical-align:-.115em}
+.mclogo.lt{overflow:visible;background:none;filter:none;color:#fff;font-style:italic;letter-spacing:.03em;padding:.06em .1em .2em;margin:0;max-width:none}
+/* the fuse starts under the first letter and curls up past the last one */
+.mclt{position:relative;display:inline-block;color:#fff;line-height:1;white-space:nowrap}
+.mclt i{position:relative;z-index:1;font-style:italic;color:#fff;text-shadow:${Array.from({length:12},(_,i)=>`${(.04*Math.cos(i*Math.PI/6)).toFixed(3)}em ${(.04*Math.sin(i*Math.PI/6)).toFixed(3)}em 0 #12082c`).join(',')},${Array.from({length:7},(_,i)=>`${(.035+(i+1)*.015).toFixed(3)}em ${(.03+(i+1)*.011).toFixed(3)}em 0 ${i<5?'var(--s)':'color-mix(in srgb,var(--s) 45%,#000)'}`).join(',')}}
 .mclt{margin-right:.62em}
-.mclt::after{content:'';position:absolute;z-index:0;left:.85em;right:-.1em;bottom:-.075em;height:.085em;border-radius:.05em;background:linear-gradient(180deg,rgba(255,255,255,.35),transparent 45%,rgba(0,0,0,.45)),repeating-linear-gradient(115deg,#f0d9a8 0 .06em,#8a6236 .06em .1em);box-shadow:0 0 0 .022em #1a0c2e}
-.mclt::before{content:'';position:absolute;z-index:2;right:-.92em;bottom:-.075em;width:1em;height:1.12em;background:var(--spark) 100% 100%/100% 100% no-repeat}
+.mclt::after{content:'';position:absolute;z-index:0;left:.05em;right:-.1em;bottom:-.17em;height:.085em;border-radius:.05em;background:linear-gradient(180deg,rgba(255,255,255,.35),transparent 45%,rgba(0,0,0,.45)),repeating-linear-gradient(115deg,#f0d9a8 0 .06em,#8a6236 .06em .1em);box-shadow:0 0 0 .022em #1a0c2e}
+.mclt::before{content:'';position:absolute;z-index:2;right:-.92em;bottom:-.17em;width:1em;height:1.12em;background:var(--spark) 100% 100%/100% 100% no-repeat}
 @media (prefers-reduced-motion:no-preference){.mch .mclt::before{animation:mcSpark .9s steps(1) infinite}}
 @keyframes mcSpark{0%,100%{filter:none}30%{filter:brightness(1.25)}55%{filter:brightness(.88)}80%{filter:brightness(1.12)}}
 .mccr{position:relative;display:inline-flex;align-items:center;justify-content:center;line-height:1;isolation:isolate}
