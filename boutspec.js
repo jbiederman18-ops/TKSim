@@ -207,7 +207,7 @@ BOUT.melee=(K,more)=>{const n=more.length,al=more.map((_,i)=>i).filter(i=>more[i
 BOUT.party=(K,at)=>{const al=(K.crowd||[]).filter(c=>c.ally),n=al.length;if(!n)return;const winT=K.find(k=>k[3]&&k[3].win)[0],end=K[K.length-1][0]+.1,EDGE=12.4,was=c=>when0(c.K,winT-1).at[0];
  al.sort((p,q)=>was(p)-was(q));/* k of them stand on the left */let k=0,g=-1;const nat=al.filter(c=>was(c)<at[0]).length;for(let i=0;i<=n;i++){const w=Math.min(SPACE,i?(at[0]+EDGE)/i:99,n-i?(EDGE-at[0])/(n-i):99),v=w-Math.abs(i-n/2)*.6-Math.abs(i-nat)*.05;if(v>g){g=v;k=i}}
  const wide=Math.min(SPACE,k?(at[0]+EDGE)/k:99,n-k?(EDGE-at[0])/(n-k):99);
- al.forEach((c,i)=>{const d=i<k?i-k:i-k+1,x=at[0]+d*wide,z=at[2]-.6-(wide<5.6&&d&1?3.4:0),down=c.hurt<1e9,t0=winT-(down?.75:.95),T=c.K.filter(q=>q[0]<winT-1.1).map(q=>[q[0],q[1]]),P=when0(c.K,winT-1.1);T.push([winT-1.1,P]);
+ al.forEach((c,i)=>{const d=i<k?i-k:i-k+1,x=at[0]+d*wide,z=at[2]-.6-(wide<5.6&&d&1?3.4:0),down=c.hurt<1e9&&!(c.up<1e9),t0=winT-(down?.75:.95),T=c.K.filter(q=>q[0]<winT-1.1).map(q=>[q[0],q[1]]),P=when0(c.K,winT-1.1);T.push([winT-1.1,P]);
   let X=P.at[0],Z=P.at[2];if(down){X=clamp(X,-11,11);T.push([winT-.9,A(SIT,X,P.hips[0]*.4,{z:Z,c:[0,24,0]})],[t0,A(SQUAT,X,x>X?40:-40,{z:Z})]);c.up=winT-.95}
   const far=Math.abs(x-X),y=x>X?66:-66,arr=winT-.05;if(far>1.6){const m=Math.max(2,Math.round(far/3));for(let q=1;q<m;q++){const u=q/m;T.push([t0+(arr-t0)*u,A(q&1?RUN:RUN2,X+(x-X)*u,y,{z:Z+(z-Z)*u})])}}
   T.push([arr,A(GUARD,x,d<0?14:-14,{z})]);
