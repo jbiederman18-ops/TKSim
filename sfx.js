@@ -123,6 +123,10 @@ const SND={
  nearfallN:t=>{crowd(t,1.9,.12,1.4,{claps:0});slap(t+.35);chant(t+.36,'one',.22);slap(t+1.2);chant(t+1.21,'two',.3);
   noise(t+1.85,.22,'bandpass',700,1.2,.2,.01,2400);SND.noo(t+1.9)},
  count:t=>{chant(t,'one',.5);chant(t+.85,'two',.6);chant(t+1.7,'three',.7)},
+ /* the finish (bout.js): the cards burst, a strike lands, somebody goes through the mat */
+ boutout:t=>{noise(t,.28,'highpass',1800,.8,.35,.002);thud(t,70,.3,.4);crowd(t+.02,1.6,.3,.08,{claps:0,whistles:2})},
+ bouthit:t=>{slap(t,.55)},
+ boutslam:t=>{slap(t,1.15);thud(t,48,.7,.75);crowd(t+.06,2.4,.5,.05,{claps:10,whistles:2})},
  pop:t=>{crowd(t,2.4,.5,.07,{claps:18,whistles:3})},
  swell:t=>{crowd(t,3.2,.42,1.6,{claps:10})},
  boo:t=>{crowd(t,2.4,.4,.25,{claps:0,whistles:0,pitch:.62})},

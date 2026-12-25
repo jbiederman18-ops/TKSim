@@ -41,7 +41,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v989';
+const APP_VERSION='v990';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -3386,7 +3386,7 @@ function srStageHtml(o,nm,tv){const ks=srKs(o);const all=srRounds(o),slots=all.f
  const rounds=[];ks.forEach(k=>slots.forEach(sl=>{const it=sl[k];if(it)rounds.push({[k]:it,k,main:!!(it.me&&it.b.segs.length>1)})}));
  {const xs=all.filter(r=>r.x),at=rounds.length&&rounds[rounds.length-1].main?rounds.length-1:rounds.length;rounds.splice(at,0,...xs)}
  const two=!!o.ratings&&o.blocks.some(b=>b.brand===ks[1]);
- SRV={o,ks,rounds,slots,i:0,tok:0,busy:false,done:false,seen:[],two,nm:nm||null,tv:!!tv,lg:tv==='lg',sp:ks.length>2?.7:1,bell:typeof qhHasBell==='function'&&qhHasBell(o,ks),rung:false,auto:srAutoOn()};
+ SRV={o,ks,rounds,slots,i:0,tok:0,busy:false,done:false,seen:[],two,nm:nm||null,tv:!!tv,lg:tv==='lg',sp:ks.length>2?.7:1,bell:typeof qhHasBell==='function'&&qhHasBell(o,ks),rung:false,auto:srAutoOn()};if(typeof boutReady==='function')boutReady(SRV);
  return `<div id="srv" class="srv mcard tw${tv?' lgrv':''}" onclick="srTap(event)">
  <div class="sr-top"><span class="livebug"><b>On air</b><span>Week ${o.week}</span></span><div class="sr-title">${esc(o.title)}</div></div>
  ${mcHtml(SRV)}
@@ -3407,6 +3407,8 @@ async function srPlay(){const R=SRV,rd=R.rounds[R.i];if(!rd)return srFinal(false
  await w(main?SR_T.mainHold:SR_T.intro);
  if(h){h.classList.remove('drum');h.classList.add('up')}if(window.SFX&&SFX.blip)SFX.blip();
  await w(SR_T.flip);
+ /* Battle for Meatopia: a main event's two wrestlers burst out of their cards and the winner hits a finishing move (bout.js) */
+ if(main&&typeof boutFor==='function'){const bt=boutFor(it,h,()=>srOn()&&R.tok===tok);if(bt){await bt;if(!srOn()||R.tok!==tok)throw 0}}
  const anyWin=(srPick(it.s)||[]).some(x=>x.r==='w');
  if(h)h.classList.add('dn');await w(anyWin?(main?SR_T.mainSettle:SR_T.settle):SR_T.noWin);
  const sv=h&&h.querySelector('.mcst');if(sv)sv.innerHTML=srStars(it.s.stars,main?'fill sl':'fill',it.s.ov);if(window.SFX)SFX.stars(starQ(it.s.stars),main?.36:.24);
@@ -4506,6 +4508,7 @@ function hyTidy(root){if(!skinOn()||!root)return;root.querySelectorAll('.small,.
 <script src="quarters.js"></script>
 <script src="brand.js"></script>
 <script src="matchcard.js"></script>
+<script src="bout.js"></script>
 <script src="ppvtheme.js"></script>
 <script src="budget.js"></script>
 <script src="packsync.js"></script>
