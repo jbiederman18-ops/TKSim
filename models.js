@@ -118,7 +118,9 @@ function limb(B,hf,s,J,E,Z,r,peak,up=peak,behind,own,fold){const X=x=>s?x:W-1-x,
  const body=(x,y,g)=>own&&y<=YS&&g[3]!==4&&(x<J[0]||B.pa[y*W+X(x)]>0);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const g=G[y*W+x];if(!g)continue;const p=y*W+X(x);let [h,nx,ny,id,u,f]=g;if(body(x,y,g))continue;/* where the arm is still part of the chest it takes the chest's light: its inner side only turns away from the armpit down */
   if(!own&&id!==4&&u&&nx<0){const a=clamp((u[4]-.12)/.4,0,1);nx*=a*a}if(!s)nx=-nx;const nz=Math.sqrt(Math.max(0,1-nx*nx-ny*ny)),v=nx*-.5+ny*-.42+nz*.74;
-  const fore=id===4||id===3&&u[4]>.78,w=id===4?f:u||f,around=w?w[5]:0;let l=v>.55?4:v>.4?3.5:v>.1?3:2;if(v>(id===6?.93:.955)&&(id===6||id===3&&u&&u[4]<.3))l=4.5;
+  const fore=id===4||id===3&&u[4]>.78,w=id===4?f:u||f,around=w?w[5]:0;const uv=up&&id===3?v-.3*Math.max(0,ny+.05):v;let l=uv>.675?4:uv>.51?3.5:uv>.12?3:2;
+  /* the same light as an arm that hangs (hang()): a lit band along the muscle of each half, and a soft crease under the elbow */
+  const run=id===4?f[4]:u?u[4]:0,lit=id===6?v>.84:id===4?v>.79&&run>.16&&run<.62:v>.79&&run>.12&&run<.72;if(lit)l=4.5;else if(id===4&&run>.1&&run<.2&&v<.72&&v>.3)l=Math.max(2,l-.5);
   /* the part of the arm behind the forearm is in its shadow */
   if(id!==4){const n=[[1,0],[-1,0],[0,-1],[0,1]].map(([i,j])=>G[(y+j)*W+x+i]);if(n.some(q=>q&&q[3]===4&&q[0]>h+4))l=2;else if([[2,0],[-2,0]].some(([i])=>{const q=G[y*W+x+i];return q&&q[3]===4&&q[0]>h+4}))l=Math.min(l,3)}
   const over=B.pa[p]&&(B.pa[p]<3||B.lf[p]!==s),edge=over&&[[-1,0],[0,1],[0,-1]].some(([i,j])=>{const q=G[(y+j)*W+x+i];return !q});
@@ -131,6 +133,11 @@ function limb(B,hf,s,J,E,Z,r,peak,up=peak,behind,own,fold){const X=x=>s?x:W-1-x,
  /* and its shadow on the other arm */
  for(let y=2;y<H;y++)for(let x=0;x<W;x++){const p=y*W+X(x);if(!G[y*W+x]&&(G[(y-1)*W+x]||G[(y-2)*W+x])&&B.pa[p]>2&&B.lf[p]!==s){B.lv[p]=2;hf[p]=0}}
  return G}
+/* the shoulder of a raised arm, over the chest it belongs to: a lit cap round (cx, cy), and the armpit's fold running up into the chest. The chest's own light is
+   laid on later, so these wait in B.dim, as [pixel, light], and torso() puts them down */
+function cap(B,m,s,cx,cy,up){const at=(x,y)=>y*W+(s?x:W-1-x),x0=Math.round(m.med)+(up?3:1),D=B.dim=B.dim||[],rx=m.r*.62,ry=m.r*.34;let y0=0;for(let y=60;y<92;y++)if(up?B.pa[at(x0+1,y)]&&!B.pa[at(x0+1,y+1)]&&!y0:B.pa[at(x0+2,y)]>2)y0=y;
+ for(let y=Math.floor(cy-ry);y<=cy+ry;y++)for(let x=Math.floor(cx-rx);x<=cx+rx;x++)if(((x-cx)/rx)**2+((y-cy)/ry)**2<1)D.push([at(x,y),4.5]);
+ for(let i=0;y0&&i<8;i++)for(let j=-1;j<2;j++){const x=x0-1-(i*.7|0);if(j<0&&i>4)continue;D.push([at(x+(j<0?1:0),y0-1-i+(j>0?1:0)),j===0?i>(up?3:5)?3:2:3])}}
 function hand5(B,s,x,y,bot){for(let j=2*y-bot;j<=bot;j++)for(let i=-3;i<4;i++){const p=j*W+x+i;if(x+i<0||x+i>=W||j<0||j>=H)continue;B.pa[p]=5;B.lf[p]=s;B.lv[p]=4;B.ln[p]=0;B.a[p]=s?.6:-.4;B.b[p]=1}}
 /* where the wrist joins a drawn hand, in its own columns and rows; the others narrow into it at the bottom */
 const WRIST={lean:[12,16],hip:[9,5]};
@@ -156,12 +163,11 @@ function arms(B,hf,q){const {pose,loose}=q,F=/woman/.test(B.build);if(F){fuller(
    let xe=0;for(let x=CX+6;x<W&&!xe;x++)if(B.pa[y0*W+x]>2)xe=x;for(let i=0;xe&&i<5;i++)for(let j=0;j<(i<3?2:1);j++){const p=(y0-i+j)*W+xe-i;if(B.pa[p]&&B.pa[p]!==2){B.lv[p]=i<3&&!j?2:3;hf[p]=0}}continue}
   const re=m.r*.82;
   if(k==='flex'){const a=q.at(s),rf=m.r*.7,ex=lim(m.x+m.r*.6+8,rf),hx=Math.round(out(Math.min(ex+.5,W-9))),ey=m.y-m.r*1.05,z=q.wrist(s,hx,a[2]);
-   limb(B,hf,s,[m.x-m.r*.5,m.y-m.r*.35,0],[ex,ey,0],[out(z[0]),z[1],0],[m.r*.9,rf,z[2]+g],[Math.max(m.x-m.r*.55,ex-rf-m.r*.8),ey-m.r*.24,0,m.r*.88]);hand5(B,s,hx,a[1],a[2]);continue}
+   limb(B,hf,s,[m.x-m.r*.5,m.y-m.r*.35,0],[ex,ey,0],[out(z[0]),z[1],0],[m.r*.9,rf,z[2]+g],[Math.max(m.x-m.r*.55,ex-rf-m.r*.8),ey-m.r*.24,0,m.r*.88]);hand5(B,s,hx,a[1],a[2]);cap(B,m,s,m.x-m.r*1.15,m.y-m.r*.2,1);continue}
   const ey=m.y+(m.yw-m.y)*.5;
   /* a hand at the head: the upper arm goes out to the side as in a flex, and a slimmer forearm comes back to the head, clear of the shoulder */
   if(k==='head'){const rf=m.r*.62,e=[Math.max(W+.4,Math.min(W+6,m.med+30))-rf,m.y+m.r*.12,3],z=q.head(e).wrist;limb(B,hf,s,[m.x-m.r*.9,m.y-m.r*.12,0],e,[z[0],z[1],9],[m.r*.82,rf,z[2]+g*.6],null,1,0,0,1);
-   /* the armpit's fold, up into the chest: where the arm starts */
-   const x0=Math.round(m.med)+1;let y0=0;for(let y=60;y<92;y++){const v=B.pa[y*W+x0+2];if(v>2)y0=y}B.dim=[];for(let i=0;y0&&i<7;i++)for(let j=0;j<2;j++)B.dim.push([(y0-1-i+j)*W+x0-1-(i*.7|0),j||i>4?3:2]);continue}
+   cap(B,m,s,m.x-m.r*.55,m.y-m.r*.42);continue}
   if(k==='cross'){const e=[lim(m.so-re+1,re),ey-2,3],rw=m.rw+.8;if(s)limb(B,hf,s,J,e,[CX-14,ey-7,6],[r0,re,rw],null,0,0,1);else{const xr=Math.round(m.x-m.r-4);limb(B,hf,s,J,e,[W-1-xr-2,ey-9,14],[r0,re,rw],null,0,0,1);fold(B,xr,Math.round(ey-9-7))}continue}
   if(k==='pray'){const yb=Math.round(ey-6);B.palms=yb-4;limb(B,hf,s,J,[lim(m.so-re+1,re),ey-1,3],[CX+5,yb-3,12],[r0,re,m.rw+g],null,0,0,1);continue}
   /* a hand held up in front: the forearm folds back up over the upper arm */
@@ -567,7 +573,7 @@ async function drawOne(w,look,kit){const F=!L.M(w),m=await maps(),k=L.clean(Obje
     if(!F&&b>5.1&&b<6.2){const z=u-(.76-(b-5.1)*.4);if(Math.abs(z)<.035)dn(m>0?.5:.5)}
     if(x===0&&near(5.45,.25))v=2}
    B.lv[p]=v|0;hf[p]=v%1?1:0}
-  if(B.dim)for(const [p,v] of B.dim)if(B.pa[p]>0&&B.pa[p]<5){B.lv[p]=Math.min(v,B.lv[p]);hf[p]=0}}
+  if(B.dim)for(const [p,v] of B.dim)if(B.pa[p]>0&&B.pa[p]<5&&!B.ln[p]){if(v>4){if(B.lv[p]===4)hf[p]=1}else if(v<=B.lv[p]){B.lv[p]=v;hf[p]=0}}}
  /* the pattern, on the plain cloth of the outfit's main colour */
  /* rows of studs on a studded jacket's shoulders, sleeves and front; a biker jacket's slanted zips, zipped cuffs and snaps */
  function metal(){if(kit)return;const sk=p=>co[p]===S0||co[p]<0,cl=(x,y)=>{const p=y*W+x;return x>=0&&x<W&&y>=0&&y<n/W&&(B.pa[p]===1||B.pa[p]===3||B.pa[p]===4)&&!sk(p)},put=(x,y,c)=>{const p=y*W+x;co[p]=num(c);ln[p]=0},I=[244,246,252],D=[92,98,116],K=[14,12,20];
