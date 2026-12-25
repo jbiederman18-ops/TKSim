@@ -68,7 +68,7 @@ const BEAST=['tentacles','reptile','glow','three','snout','slits','grease','fang
  'burger','nacho','toast','sock','traffic','molecule','clam','shrimp','whale','elf','donkey','mitre','pudding','lemon','winkpot','tooth','eraser','beacon','winks','rick','blocks','burlap','doormat','nuts','pretzel','posse','flies','twin','cells','cigar','wheat','patches','melt','buttons','stitched','milk','ruff','plaidhat','candlehat','astro','space','toon','gown','rug','heartback','mess','wheel','daisy','maroon'];
 /* what stands behind the shoulders */
 const BACKS=['fins','angel','batwings','heartback','posse','flies','twin','mess'];/* twin is drawn at the very end, from the finished figure (lookDraw) */
-/* hairstyles the user didn't like (v998): still drawn for a saved wrestler who has one, never offered or rolled */
+/* hairstyles the user didn't like (v999): still drawn for a saved wrestler who has one, never offered or rolled */
 const RETIRED=['wild','shag','big'];
 const GROUPS={h:HAIRS,f:BEARDS,o:POSES,q:HATS,g:GEAR};/* choices the editor shows under headings */
 const flat=G=>Object.assign({},...G.map(g=>g[1]));

@@ -107,6 +107,6 @@ hookStep('mpJoin','title: a league is joined',{before(c){c.was=LMP&&LMP.code},af
 hookStep('render','title: keep it current',{after(){if(UP)draw()}});
 
 /* ---------------- opening the game ---------------- */
-if(!BOOT_Q&&!BOOT_J){const open=()=>{if(!modalUp())titleShow()};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',open,{once:true});else open();
+if(!BOOT_Q&&!BOOT_J){const open=()=>{try{if(!modalUp())titleShow()}finally{document.documentElement.classList.remove('ttboot')}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',open,{once:true});else open();
  if(IMGREADY)IMGREADY.then(()=>titleRefresh(),()=>{})}
 })();
