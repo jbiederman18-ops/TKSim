@@ -1578,11 +1578,11 @@ html.ttlon,html.ttlon body{overflow:hidden}html.ttboot #app{visibility:hidden}
    slowly, by transform alone, once the cards are being dealt; no mask on .ttbg itself, or every frame of the sway would redraw it */
 .ttbg{position:absolute;left:0;top:calc(0px - env(safe-area-inset-top));width:100%;height:calc(100% + env(safe-area-inset-top) + 74px);overflow:hidden;pointer-events:none;
  background:radial-gradient(60% 46% at 50% 56%,rgba(255,238,205,.2),transparent),radial-gradient(110% 80% at 50% 45%,#15151b,transparent),#08080a}
-.ttbg i{--a:.36;--up:-90px;position:absolute;left:50%;top:-90px;width:700px;height:calc(100% + 120px);margin-left:-350px;transform-origin:50% 0;transform:rotate(var(--r,0deg))}
+.ttbg i{--a:.42;--up:-90px;position:absolute;left:50%;top:-90px;width:700px;height:calc(100% + 120px);margin-left:-350px;transform-origin:50% 0;transform:rotate(var(--r,0deg))}
 .ttbg i:before{content:"";position:absolute;inset:0;background:conic-gradient(from 171deg at 50% var(--up),transparent,rgba(255,246,228,calc(var(--a)*.75)) 1.7deg,rgba(255,246,228,var(--a)) 5deg 13deg,rgba(255,246,228,calc(var(--a)*.75)) 16.3deg,transparent 18deg,transparent);
  -webkit-mask:linear-gradient(#000 20%,rgba(0,0,0,.6) 55%,transparent 96%);mask:linear-gradient(#000 20%,rgba(0,0,0,.6) 55%,transparent 96%)}
-.ttbg .l{left:3%;--r:-23deg;--a:.28}.ttbg .r{left:97%;--r:23deg;--a:.28}
-.ttbg:after{content:"";position:absolute;inset:0 0 auto;height:calc(env(safe-area-inset-top) + 34px);background:linear-gradient(#08080a,transparent)}/* the light comes up out of the iPhone's black status bar */
+.ttbg .l{left:3%;--r:-23deg;--a:.34}.ttbg .r{left:97%;--r:23deg;--a:.34}
+.ttbg:after{content:"";position:absolute;inset:0 0 auto;height:calc(env(safe-area-inset-top) + 52px);background:linear-gradient(#08080a,rgba(8,8,10,.74) 25%,rgba(8,8,10,.36) 50%,rgba(8,8,10,.1) 75%,transparent)}/* the light comes up out of the iPhone's black status bar */
 @media (prefers-reduced-motion:no-preference){.ttbg i{animation:ttSway 9s ease-in-out infinite alternate paused;will-change:transform}.go .ttbg i{animation-play-state:running}.ttbg .r{animation-duration:11s;animation-direction:alternate-reverse}.ttbg .m{--s:1.5deg;animation-duration:13s}}
 @keyframes ttSway{from{transform:rotate(calc(var(--r,0deg) - var(--s,4deg)))}to{transform:rotate(calc(var(--r,0deg) + var(--s,4deg)))}}
 html.tcards .tthand .tkc{--w:var(--tw);position:absolute;left:50%;top:max(8px,calc(100% - var(--tw)*1.36));margin-left:calc(var(--tw)*-.5);cursor:default;pointer-events:none;transform-origin:50% 100%;transition:none}
@@ -1591,9 +1591,10 @@ html.tcards .tthand .tkc.c0{z-index:5}
 html.tcards .tthand .tkc.c1{z-index:4;transform:translateX(-36%) rotate(-8deg) scale(.95)}html.tcards .tthand .tkc.c2{z-index:4;transform:translateX(36%) rotate(8deg) scale(.95)}
 html.tcards .tthand .tkc.c3{z-index:3;transform:translate(-66%,7%) rotate(-16deg) scale(.88)}html.tcards .tthand .tkc.c4{z-index:3;transform:translate(66%,7%) rotate(16deg) scale(.88)}
 .tthand .tkc .tcf{border-radius:7px;box-shadow:inset 0 0 0 1px #3a3b42,0 10px 26px rgba(0,0,0,.7)}
+.tthand .tkc .tcp::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;box-shadow:inset 0 1.5px 0 rgba(255,246,228,.5);background:radial-gradient(90% 60% at 50% 0,rgba(255,246,228,.2),transparent)}/* lit from above */
 .tthand .tkc.ch .tcf{box-shadow:inset 0 0 0 1.5px var(--gold),0 10px 26px rgba(0,0,0,.7)}
 .ttmain{position:relative;z-index:6;padding:0 20px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(180deg,transparent 0,#08080a 74px)}
-.ttlogo{margin:0 0 12px;font:900 italic min(45vw,17vh)/.76 'BC','Barlow Condensed',Impact,sans-serif;letter-spacing:-.02em;color:#fff;text-shadow:0 5px 0 #000}
+.ttlogo{margin:0 0 12px -.066em;white-space:nowrap;font:900 italic min(calc((100vw - 40px)/2.08),21.4vh)/.76 'BC','Barlow Condensed',Impact,sans-serif;letter-spacing:-.02em;color:#fff;text-shadow:0 5px 0 #000}
 .ttgo{position:relative;display:block;width:100%;padding:15px 18px 14px;border:0;text-align:left;font:inherit;color:#fff;cursor:pointer;overflow:hidden;
  background:linear-gradient(90deg,var(--b1,#1f1a0c) 30%,color-mix(in srgb,var(--b1,#1f1a0c) 25%,transparent)),var(--bart,none),var(--b0,#1f1a0c);box-shadow:inset 0 5px 0 -1px var(--ba,var(--gold)),inset 0 0 0 1px color-mix(in srgb,var(--ba,var(--gold)) 45%,transparent)}
 .ttgo::after{content:'▶';position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--ba,var(--gold2))}
@@ -1605,11 +1606,11 @@ html.tcards .tthand .tkc.c3{z-index:3;transform:translate(-66%,7%) rotate(-16deg
 .ttm{display:flex;align-items:baseline;justify-content:space-between;gap:14px;width:100%;min-height:44px;padding:11px 2px 9px;border:0;border-bottom:1px solid #26262c;background:none;color:#fff;font:inherit;text-align:left;cursor:pointer}
 .ttm b{font:900 italic 23px/1 'BC',sans-serif;letter-spacing:.01em;text-transform:uppercase;white-space:nowrap}
 .ttm span{font-size:13px;font-weight:600;color:var(--mut);text-align:right}.ttm .hot{color:var(--gold2)}.ttm:disabled{opacity:1;filter:none;cursor:default;color:#6d6d76}.ttm:disabled span{color:#8b8b94}
-.ttft{display:flex;align-items:center;justify-content:space-between;margin-top:6px;font-size:13px;color:var(--mut)}
+.ttft{padding-right:2px;display:flex;align-items:center;justify-content:space-between;margin-top:6px;font-size:13px;color:var(--mut)}
 .ttft button{min-height:44px;padding:0 2px;border:0;background:none;color:var(--text);font:600 14px 'Barlow',sans-serif;cursor:pointer}
 #ttl button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-@media (max-width:1099px) and (max-height:700px){.ttm{min-height:40px;padding:8px 2px 6px}.ttm b{font-size:20px}.ttn{font-size:30px;margin:5px 34px 4px 0}.ttft button{min-height:36px}}
-@media (min-width:600px) and (max-width:1099px){.ttmain{width:100%;max-width:640px;margin:0 auto}.ttlogo{font-size:min(190px,19vh)}}
+@media (max-width:1099px) and (max-height:700px){.ttlogo{font-size:min(calc((100vw - 40px)/2.08),18vh)}.ttm{min-height:40px;padding:8px 2px 6px}.ttm b{font-size:20px}.ttn{font-size:30px;margin:5px 34px 4px 0}.ttft button{min-height:36px}}
+@media (min-width:600px) and (max-width:1099px){.ttmain{padding-left:calc(50% - 300px);padding-right:calc(50% - 300px)}.ttlogo{font-size:min(288px,23vh)}}
 /* a computer: the menu down the left, the hand filling the right */
 @media (min-width:1100px){
  #ttl{flex-direction:row-reverse;justify-content:center;align-items:stretch;gap:36px;padding:0 max(56px,calc((100vw - 1560px)/2))}
@@ -1619,7 +1620,7 @@ html.tcards .tthand .tkc.c3{z-index:3;transform:translate(-66%,7%) rotate(-16deg
  html.tcards .tthand .tkc{top:calc(50% - var(--tw)*.81)}html.tcards .tthand .tkc.c0 .tcb{display:flex}
  .tthand{flex:1 1 0;min-height:0;--tw:min(34cqw,56cqh,46vh)}
  .ttmain{flex:0 0 min(500px,36vw);display:flex;flex-direction:column;justify-content:center;padding:32px 0;background:none}
- .ttlogo{font-size:min(17vw,29vh,270px);margin-bottom:26px;white-space:nowrap}
+ .ttlogo{font-size:min(17vw,29vh,240px);margin-bottom:26px}
  .ttgo{padding:19px 22px 18px}.ttn{font-size:46px}.tts{font-size:15px}
  .ttms{margin-top:12px}.ttm{padding:13px 4px 11px;transition:padding .12s}.ttm b{font-size:29px}.ttm span{font-size:14px}
  .ttm:enabled:hover,.ttm:focus-visible{padding-left:14px;box-shadow:inset 4px 0 0 var(--gold);filter:none!important}.ttm:enabled:hover b,.ttm:focus-visible b{color:var(--gold2)}
