@@ -36,8 +36,10 @@ const ART={
  echo:{n:'Neon corners',f:(a,b,c)=>{c=c||[a,b,'','',a];const [p,q,,,g]=c;
   const cn=m=>svg(60,60,`<linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="50" y2="60"><stop stop-color="${p}"/><stop offset="1" stop-color="${q}"/></linearGradient><filter id="f" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3"/></filter><g transform="${m}" fill="none"><path d="M0 22L38 60H0Z" fill="url(#g)" fill-opacity=".42"/><path d="M-6 16L44 66" stroke="url(#g)" stroke-width="6" filter="url(#f)"/><path d="M-6 16L44 66" stroke="url(#g)" stroke-width="2.8"/></g>`);
   const at=(m,p)=>`${cn(m)} ${p}/auto min(46%,66px) no-repeat`,sky=c[2]?`linear-gradient(180deg,${c[2]},${c[3]})`:`linear-gradient(180deg,${al(b,.18)},transparent 60%)`;
-  return {hd:`radial-gradient(56% 80px at 50% 46px,${al(b,.34)},transparent)`,
-   bk:`${at('','0 100%')},${at('matrix(-1 0 0 1 60 0)','100% 100%')},${at('matrix(1 0 0 -1 0 60)','0 0')},${at('rotate(180 30 30)','100% 0')},${sky}`,
+  /* colour sweeps across: warm from the left, cool from the right */
+  const glow=(k,y)=>`radial-gradient(58% 130% at 0 ${100-y}%,${al(q,k)},transparent),radial-gradient(58% 130% at 100% ${y}%,${al(c[2]?'#1f7bff':p,k)},transparent),radial-gradient(46% 90% at 62% ${100-y}%,${al(c[2]?'#a02cff':q,k*.75)},transparent)`;
+  return {hd:`${glow(.5,20)}`,
+   bk:`${at('','0 100%')},${at('matrix(-1 0 0 1 60 0)','100% 100%')},${at('matrix(1 0 0 -1 0 60)','0 0')},${at('rotate(180 30 30)','100% 0')},${glow(.55,10)},${sky}`,
    rl:`linear-gradient(90deg,${g},${q} 50%,${p})`,rh:'3px',fd:NOFADE,hold:'98px',gn:'none',
    lb:{bg:'none',c:'#fff',bx:'none',fs:'italic',k:1.7,sp:'.06em',ts:`${rings([[.07,'#0b0720']])},${block(4,4,.022,q)}`}}}},
  /* Collision: two forces about to hit. Beams narrowing in from both ends and chevrons that brighten towards the middle, in a steel hall lit blue from above */
