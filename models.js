@@ -86,15 +86,13 @@ const NOSE={wedge:'straight',button:'button',red:'bulb',broad:'broad',big:'big',
 const EYE={big:[6,4,2,0],wide:[7,4,2,0],sleepy:[6,3,2,1],side:[6,3,2,0],cat:[7,3,2,0],narrow:[6,2,2,0],squint:[5,2,2,0],deep:[5,2,2,0],reptile:[6,4,3,0],droop:[6,3,2,1],normal:[6,3,2,0],heavy:[6,3,2,1],glow:[6,4,3,0],buttons:[6,4,2,0],three:[6,3,2,0]};
 const BROW={thin:1,normal:2,arch:2,slant:2,cock:2,worry:2,slit:2,thick:3,mono:3,bushy:4,none:0};
 const MOOD={stern:'flat',scowl:'angry',snarl:'angry',shout:'angry',grin:'up',laugh:'up',smile:'up',sweet:'up',smirk:'cock',wink:'cock',crazy:'cock',cheeky:'cock',tongue:'cock',frown:'worry',sad:'worry',shock:'worry',foam:'worry',pout:'flat',fork:'flat',fangs:'angry',stitched:'flat'};
-/* ---------- friendly faces: Battle for Meatopia's (w.soft, set by looks.js softOf) ----------
-   Rounder and a little shorter, bigger eyes with one glint, small noses, softer brows, a hint of blush: cute() in features() draws them.
-   Every other mode keeps the plain face, which sits next to photos. */
-function soften(o){const t=.6,[jw,ch,by,ck]=o.j;o.j=[jw+(ck-jw)*.35*t+2*t,ch+7*t,by-(by>284?14:9)*t,ck+3*t];o.sy=1+(o.sy-1)*(1-.45*t);o.x.delete('hollow');o.x.delete('bags');o.soft=1;return o}
-function headOf(k,F,soft){const o=headOf0(k,F);return soft?soften(o):o}
-function headOf0(k,F){const j=(F?JF:JM)[k.j]||(F?JF:JM).normal,w={big:1.10,strong:1.04,lean:.94}[k.b]||1,e=EYE[k.es]||EYE.normal,x=new Set(),dt=k.dt;
- if(dt==='rosy')x.add('apple');if(dt==='folds'||dt==='lines')x.add('folds');if(dt==='lines')x.add('lines');if(k.j==='jowly')x.add('jowl');if(['deep','heavy','droop'].includes(k.es))x.add('bags');if(dt==='gaunt'||!F&&k.b==='lean'&&['long','narrow','point'].includes(k.j))x.add('hollow');if(['grin','laugh','smile'].includes(k.x)&&['round','lantern','normal'].includes(k.j))x.add('dimple');if(k.j==='square'||k.j==='lantern'&&!F)x.add('cleft');
+/* The faces are friendly ones, rounder and a little shorter than life, with bigger eyes, one glint, small noses, softer brows and a hint of
+   blush (v990 in Battle for Meatopia, everywhere since v991): soften() rounds the head, cute in features() draws the rest. */
+function soften(o){const t=.6,[jw,ch,by,ck]=o.j;o.j=[jw+(ck-jw)*.35*t+2*t,ch+7*t,by-(by>284?14:9)*t,ck+3*t];o.sy=1+(o.sy-1)*(1-.45*t);return o}
+function headOf(k,F){const j=(F?JF:JM)[k.j]||(F?JF:JM).normal,w={big:1.10,strong:1.04,lean:.94}[k.b]||1,e=EYE[k.es]||EYE.normal,x=new Set(),dt=k.dt;
+ if(dt==='rosy')x.add('apple');if(dt==='folds'||dt==='lines')x.add('folds');if(dt==='lines')x.add('lines');if(k.j==='jowly')x.add('jowl');if(dt==='gaunt')x.add('hollow');if(['grin','laugh','smile'].includes(k.x)&&['round','lantern','normal'].includes(k.j))x.add('dimple');if(k.j==='square'||k.j==='lantern'&&!F)x.add('cleft');
  let n=NOSE[k.ns]||(F?'soft':'mid');if(k.ns==='wedge')n={long:'long',point:'point',narrow:'up',round:'small',heart:'up'}[k.j]||'straight';if(k.ns==='red'&&k.b!=='big'&&['narrow','long','point','normal'].includes(k.j))n='broad';if(k.fp==='mouse'||k.fp==='catface')n='cat';if(k.fp==='dog')n='dog';
- return {sx:j[4]*w,st:j[5]*(1+(w-1)*.6),sy:j[6],j:j.slice(0,4),e:[e[0]-(k.x==='sweet'?0:0),e[1],F?2:e[2]],lid:e[3],cat:k.es==='cat',b:F?Math.min(2,BROW[k.eb]):BROW[k.eb],n,m:({grin:6,laugh:6,shout:6,crazy:7,snarl:6,pout:4}[k.x]||5)+(k.b==='big'&&!F?1:0)-(F&&!['smirk','wink','pout','stern'].includes(k.x)?1:0),x,ear:k.k?0:F?0:({round:0,long:2,narrow:2,jowly:2}[k.j]??1)}}
+ return soften({sx:j[4]*w,st:j[5]*(1+(w-1)*.6),sy:j[6],j:j.slice(0,4),e:[e[0]-(k.x==='sweet'?0:0),e[1],F?2:e[2]],lid:e[3],cat:k.es==='cat',b:F?{thick:3,bushy:3}[k.eb]||Math.min(2,BROW[k.eb]):BROW[k.eb],n,m:({grin:6,laugh:6,shout:6,crazy:7,snarl:6,pout:4}[k.x]||5)+(k.b==='big'&&!F?1:0)-(F&&!['smirk','wink','pout','stern'].includes(k.x)?1:0),x,ear:k.k?0:F?0:({round:0,long:2,narrow:2,jowly:2}[k.j]??1)})}
 /* a smooth curve through points that never overshoots them */
 function curve(X,Y){const n=X.length,h=[],d=[],m=new Array(n).fill(0);for(let i=0;i<n-1;i++){h[i]=X[i+1]-X[i];d[i]=(Y[i+1]-Y[i])/h[i]}
  for(let i=1;i<n-1;i++)if(d[i-1]*d[i]>0){const a=2*h[i]+h[i-1],b=h[i]+2*h[i-1];m[i]=(a+b)/(a/d[i-1]+b/d[i])}
@@ -158,7 +156,7 @@ function face(raw,r,k,c,F,skin0,back){const {up}=raw,n0=GW*GH,G=(back?raw.B:raw.
   const E=[[],[[-1,4],[-2,3]],[[-2,5],[-3,4],[-3,2]]][c.ear];if(!['habitears','ears'].includes(k.q))for(const s of[-1,1])E.forEach(([a,b],d)=>{for(let j=ey+a;j<=ey+b;j++){const i=Math.floor(39.5+s*(Math.floor(hw[j]-.5)+1.5+d)),p=at(i,j);if(G[p]<0||ink[p]&&!near[p]){G[p]=S0;skin[p]=1;ink[p]=0;ears[p]=1}}})}
  /* light: one flat colour, one clean shadow down the far side */
  const lv=new Uint8Array(n0).fill(4),pale=(R[4][0]+R[4][1]+R[4][2])/3>165,dim=(R[4][0]+R[4][1]+R[4][2])/3<=135,X=c.x,bald=['bald','thin'].includes(k.h)&&!r.hat&&!mask;
- for(let j=0,p=0;j<GH;j++)for(let i=0;i<GW;i++,p++){const h=Math.max(1,hw[j]),v=(j-Y(48))/(cy-Y(48)),a=i-C;let q=4;if(a>lerp(v,[0,.3,.46,.58,.74,.9,1],[.62,.6,.52,.66,.56,.34,.1])*h)q=3;if(a>h*.9&&v>.35)q=F||c.soft?3:2;if(j>cy-2.1)q=3;
+ for(let j=0,p=0;j<GH;j++)for(let i=0;i<GW;i++,p++){const h=Math.max(1,hw[j]),v=(j-Y(48))/(cy-Y(48)),a=i-C;let q=4;if(a>lerp(v,[0,.3,.46,.58,.74,.9,1],[.62,.6,.52,.66,.56,.34,.1])*h)q=3;if(a>h*.9&&v>.35)q=3;if(j>cy-2.1)q=3;
   if(X.has('apple'))for(const s of[-1,1]){const d=((i-(C+s*h*.6))/4.2)**2+((j-ny-.5)/3.4)**2;if(d<1)q=4;else if(d<1.75&&j>ny+1&&Math.abs(a)<h-1)q=3}
   if(bald&&(Math.abs(a+4.5)<3&&j===Math.floor(Y(48))+3||Math.abs(a+5.5)<2&&j===Math.floor(Y(48))+4))q=5;
   if(dim)for(const s of[-1,1])if(Math.abs(i-(C+s*(c.e[2]+c.e[0]/2)))<c.e[0]/2+1&&j>=ey-c.e[1]&&j<=ey)q=Math.min(q,3);lv[p]=q}
@@ -192,32 +190,38 @@ function face(raw,r,k,c,F,skin0,back){const {up}=raw,n0=GW*GH,G=(back?raw.B:raw.
   /* looks.js's own stamps, at this face's heights, one part at a time */
   const old=(want,only)=>{let ph='';const s=L.SKINS[r.skin].map(rgb),sS=[R[4],R[2],R[5],R[1]];
    L.face(Object.assign({},r,want.r||{}),F,(i,j,v)=>{if(want.p.includes(ph)&&i>=0&&j>=0&&i<GW&&j<GH&&(G[at(i,j)]>=0||want.out)){const p=at(i,j);if(only&&!okp(p))return;col[p]=v;if(G[p]<0)G[p]=num(v)}},(i,j)=>{if(i<0||j<0||i>=GW||j>=GH)return null;const p=at(i,j);return G[p]<0?null:skin[p]?sS[0]:un(G[p])},{S:sS[0],SH:sS[1],HI:sS[2],DK:sS[3],MID:R[3],INKc:line,ph:v=>{ph=v},ey,ny:ny,my,up:ny-33,down:false})};
-  const happy=['grin','laugh','smile','sweet','cheeky','wink'].includes(x),cross=['snarl','scowl','fangs'].includes(x)||!happy&&b==='angry',big=['big','wide'].includes(es)||sweet||x==='shock';
+  const happy=['grin','laugh','smile','sweet','cheeky','wink'].includes(x),cross=['snarl','scowl','fangs'].includes(x)||!happy&&b==='angry',wide=es==='wide',big=es==='big'||wide||sweet||x==='shock';/* every choice of eye keeps a shape of its own: option menus show them side by side */
   const cute={
    cheeks(){const q=mix(LT,dim?[214,70,60]:[246,96,96],(k.dt==='rosy'||sweet?.26:.12)*(dim?.7:1));for(const s of[-1,1])for(let j=0;j<3;j++)for(let i=0;i<5;i++)if(!((j!==1)&&(i===0||i===4)))put(PS(s,7+i),ny-1+j,q)},
-   box(){const w=big?6:5,h=big?5:4,a=big?2:3,top=ey-(h>>1);return {w,h,a,z:a+w-1,top,bot:top+h-1}},
+   box(){const w=big?6:5,h=big?5:es==='narrow'?3:es==='squint'?2:4,a=big?2:3,top=ey-(h>>1);return {w,h,a,z:a+w-1,top,bot:top+h-1}},
    eye(s,shut){const {w,h,a,z,top,bot}=this.box(),Q=(i,j,q)=>put(PS(s,i),j,q),ln_=mix(line,dk,.4);
     if(shut){const y=ey;for(let i=a;i<=z;i++){const e=i===a||i===z;Q(i,y+(e?1:0),ln_);if(w>3&&(i===a+1||i===z-1))Q(i,y+1,mix(ln_,LT,.5))}if(F)Q(z+1,y,ln_);return}
     const glow=es==='reptile'?{green:[150,220,70],gold:[250,190,50],amber:[250,190,50]}[k.e]||mix(iris,[255,240,120],.35):null,cut=(i,j)=>(i===a||i===z)&&(j===top||j===bot)&&w>3,
-     lid=['sleepy','droop','heavy'].includes(es)?h>4?2:1:['squint','narrow','deep'].includes(es)||cross?1:0,mad=['crazy','foam'].includes(x),
-     pw=!mad&&big?3:2,sh_=es==='side'?1:0;
-    const p0=a+1,im=PS(s,p0)<PS(s,p0+pw-1)?PS(s,p0):PS(s,p0+pw-1),L0=im+sh_,yt=mad?top+(h-2>>1):top+(h>4?1:0),yb=mad?yt+1:bot;
+     lid=['sleepy','droop','heavy'].includes(es)?h>4?2:1:es==='deep'||cross&&h>3?1:0,mad=['crazy','foam'].includes(x),
+     pw=!mad&&big&&!wide?3:2,sh_=es==='side'?1:0;
+    const p0=wide?a+2:a+1,im=PS(s,p0)<PS(s,p0+pw-1)?PS(s,p0):PS(s,p0+pw-1),L0=im+sh_,yt=mad&&h>2?top+(h-2>>1):top+(h>4?1:0),yb=mad?Math.min(bot,yt+1):wide?bot-1:bot;
     for(let j=top;j<=bot;j++)for(let i=a;i<=z;i++)if(!cut(i,j))Q(i,j,glow||(j===top?mix(wh,D2,.25):wh));
     const it=mix(iris,[255,226,190],.16);
-    for(let j=yt;j<=yb;j++)for(let i=0;i<pw;i++){if(glow&&pw>2&&i!==pw>>1)continue;const low=yb-j;put(L0+i,j,!mad&&low<2&&h>3?low===0?it:mix(iris,dk,.3):dk)}
+    for(let j=yt;j<=yb;j++)for(let i=0;i<pw;i++){if(glow&&pw>2&&i!==pw>>1)continue;const low=yb-j;put(L0+i,j,!mad&&low<2&&h>3?low===0?it:mix(iris,dk,.3):h===3&&!low?mix(iris,dk,.3):dk)}
     /* one glint, high on the same side of both eyes */
     if(!glow&&!mad)put(L0,Math.max(yt,top+lid),[255,255,255]);
     /* the lid */
     for(let q=0;q<lid;q++)for(let i=a;i<=z;i++)if(!(q===0&&cut(i,top)))Q(i,top+q,cross&&q===lid-1&&i>a+(w>>1)-1&&!['sleepy','droop','heavy','squint','narrow','deep'].includes(es)?i>=z-1?wh:dk:MD);
     const ly=top-1+lid;for(let i=a;i<=z;i++){let y=ly;if(!lid&&w>3&&(i===a||i===z))y=top;if(cross&&lid&&i>a+(w>>1))y--;if(es==='droop'&&i>=z-1)y++;Q(i,y,ln_)}
     for(let i=a+1;i<z;i++)Q(i,bot+1,mix(D2,LT,.25));
+    if(es==='heavy')for(let i=a;i<=z;i++)Q(i,bot+2,i===a||i===z?MD:D2);
+    if(es==='deep'){for(let i=a;i<=z;i++)Q(i,top-1,D2);Q(a-1,top,D2);Q(a-1,top+1,MD)}
+    if(es==='squint'){Q(z+1,ey-1,ln_);for(const j of[-2,1])Q(z+2,ey+j,D2);for(let i=a+1;i<=z;i++)Q(i,bot+2,MD)}
+    if(c.cat){Q(z+1,ly,ln_);Q(z+2,ly-1,ln_);Q(a,bot,D2)}
+    if(mk==='liner'||mk==='smoky'){for(let i=a;i<=z;i++)Q(i,bot+1,mix(line,D1,mk==='liner'?.15:.5));Q(z+1,ly,ln_);if(mk==='liner')Q(z+2,ly-1,ln_)}
+    if(x==='sad'&&!glow&&h>3)Q(a+1,bot,mix(wh,[150,200,255],.35));
     if(F){Q(z+1,ly+(w>3&&!lid?1:0),ln_);Q(z+2,ly,ln_);if(c.cat||mk==='liner'){Q(z+2,ly,ln_);Q(z+3,ly-1,ln_)}}
-    if(mk==='shadow'||mk==='smoky'){const q=mk==='smoky'?mix(r.mk.c,line,.35):r.mk.c;for(let i=a;i<=z+1;i++)Q(i,ly-1,mix(q,D2,.1))}
+    if(r.mk&&(mk==='shadow'||mk==='smoky')){const q=mk==='smoky'?mix(r.mk.c,line,.35):r.mk.c;for(let i=a;i<=z+1;i++)Q(i,ly-1,mix(q,D2,.1))}
     if(mk==='tears')for(let j=bot+1;j<bot+6;j++)Q(a+(s<0?2:3),j,mix(D2,line,.4))},
-   brow(s){const bt=c.b;if(!bt)return;const {w,a,top}=this.box(),n=w+1,th=Math.min(3,bt),m=b==='angry'&&happy?'flat':b,A={angry:[1,1,0,-1,-1],up:[0,-1,-1,-1,0],flat:[0,0,-1,-1,0],worry:[-1,-1,0,0,1],cock:s>0?[1,0,0,0,0]:[-1,-2,-2,-2,-1]}[m]||[0,0,0,0,0],q=mix(br,D2,th>2?.08:.16),y1=top-3-(gl?1:0)-(mk==='shadow'||mk==='smoky'?1:0);
-    for(let i=0;i<n;i++)for(let j=0;j<th;j++){if(j===th-1&&th>1&&i===n-1)continue;if(k.eb==='slit'&&s>0&&i===3)continue;put(PS(s,a+i),y1+A[Math.min(4,Math.round(i*4/(n-1)))]-j,q)}if(k.eb==='mono')for(let i=0;i<a;i++)put(PS(s,i),y1+A[0],q)},
+   brow(s){const bt=c.b;if(!bt)return;const {w,a,top}=this.box(),n=w+1,th=Math.min(3,bt),m=b==='angry'&&happy?'flat':k.eb==='arch'?'arch':b,bushy=k.eb==='bushy',A={arch:[0,-1,-2,-2,0],angry:[1,1,0,-1,-1],up:[0,-1,-1,-1,0],flat:[0,0,-1,-1,0],worry:[-1,-1,0,0,1],cock:s>0?[1,0,0,0,0]:[-1,-2,-2,-2,-1]}[m]||[0,0,0,0,0],q=mix(br,D2,th>2?.08:.16),y1=top-3-(gl?1:0)-(mk==='shadow'||mk==='smoky'?1:0);
+    for(let i=0;i<n;i++)for(let j=0;j<th;j++){if(j===th-1&&th>1&&i===n-1)continue;if(k.eb==='slit'&&s>0&&i===3)continue;put(PS(s,a+i),y1+A[Math.min(4,Math.round(i*4/(n-1)))]-j,q)}if(bushy){/* hairs that stick up and out */const t=i=>y1+A[Math.min(4,Math.round(i*4/(n-1)))]-th;for(const i of[1,3])put(PS(s,a+i),t(i),q);put(PS(s,a+n),y1+A[4]-1,q);put(PS(s,a-1),y1+A[0],q)}if(k.eb==='mono')for(let i=0;i<a;i++)for(let j=0;j<2;j++)put(PS(s,i),y1+A[0]-j,q)},
    nose(){const red=k.ns==='beacon'?.85:k.ns==='red'?.42:c.n==='bulb'?.3:0,T_=v=>red?mix(v,[232,62,52],red):v,q_={l:SH,m:T_(mix(LT,D2,.18)),s:T_(D2),k:mix(D1,D2,.35),w:mix(LT,[255,255,255],.75)};
-    const rows=red?['.mmmm.','mwwmms','mwmmms','.kssk.']:({big:['.mm.','lmms','lmmms','.kssk'],broad:['.lmm.','lmmmms','kssssk'],mid:['..s.','.lm.','lmms','.ks.'],straight:['..s.','..s.','.lms','.kks'],up:['.l..','.lms','.ss.'],point:['..s.','.lms','..k.'],long:['..s.','..s.','.lms','.kks'],hook:['..s.','.lms','..ks','..k.'],broken:['.s..','..s.','.lms','.kks']}[c.n]||['.lm.','.ss.']);
+    const rows=red?['.mmmm.','mwwmms','mwmmms','.kssk.']:({big:['.mm.','lmms','lmmms','.kssk'],broad:['.lmm.','lmmmms','kssssk'],mid:['..s.','.lm.','lmms','.ks.'],straight:['..s.','..s.','.lms','.kks'],up:['.l..','.lms','.ss.'],point:['..s.','.lms','..k.'],long:['.s..','.s..','..s.','..s.','.lms','.lms','.kk.'],hook:['..s.','.lms','..ks','..k.'],broken:['.s..','.sk.','..k.','.lms','.kks']}[c.n]||['.lm.','.ss.']);
     const wd=Math.max(...rows.map(q=>q.length));rows.forEach((q,j)=>[...q].forEach((v,i)=>{if(q_[v])put(cx-(wd>>1)+i,ny-rows.length+1+j,q_[v])}))},
    /* the happy mouths only: a frown, a snarl or a shout is the plain face's */
    mouth(){const lp=lc||(F?mix(D2,[214,74,84],.6):null),ln_=mix(line,D1,.25),pk=[236,116,120],dkm=[126,30,44],P=(rows,o=0)=>rows.forEach((l,j)=>{const w=l.length;[...l].forEach((v,i)=>{const q={k:ln_,w:tth,r:dkm,t:pk,p:lp||mix(D2,LT,.4),d:mix(D2,LT,.35)}[v];if(q)put(cx-(w>>1)+i,my-1+j+o,q,false)})});
@@ -228,47 +232,20 @@ function face(raw,r,k,c,F,skin0,back){const {up}=raw,n0=GW*GH,G=(back?raw.B:raw.
     else return false;return true}};
   const odd=['glow','three','buttons'].includes(es),cover=['shades','gold','goggles','vision','binos'].includes(k.v);
   /* cheeks first: everything else goes over them */
-  if(c.soft&&!mask&&k.fp!=='skull')cute.cheeks();
+  if(!mask&&k.fp!=='skull')cute.cheeks();
   /* eyes */
   if(odd&&!cover)old({p:es==='three'?['eyes','third']:['eyes']});
-  else if(!cover)for(const s of[-1,1]){let w=ew,h=eh;const shut=x==='laugh'||x==='wink'&&s>0;if(['snarl','scowl'].includes(x)&&h>3)h--;if(x==='shock'){h=Math.max(4,h+1);w=Math.max(5,w)}if(x==='crazy'||x==='foam'){h=s<0?5:Math.max(2,h-1)}
-   const Q=(i,j,q)=>put(PS(s,i),j,q);
+  else if(!cover)for(const s of[-1,1]){const shut=x==='laugh'||x==='wink'&&s>0;
    if(k.v==='patch'&&s>0){for(let j=-4;j<5;j++){const q=5-(Math.abs(j)>>2)-(j===4?1:0);for(let i=eg-1;i<eg-2+2*q;i++)put(PS(s,i),ey+j,j===-3&&i<eg+4?[56,50,72]:[26,22,36],false)}for(let q=-26;q<26;q++)if(q<-1||q>7)put(cx+3+q,ey-4-q*.3,[26,22,36],false);continue}
-   if(c.soft){cute.eye(s,shut);if(!mask)cute.brow(s);continue}
-   if(sweet){/* a round, soft eye */for(const [i,j] of[[6,4],[7,4],[8,4],[9,4],[6,5],[7,5],[8,5],[9,5],[7,6],[8,6]])Q(i,ey+j,mix(LT,[246,104,112],.42));for(let i=2;i<7;i++)Q(i,ey-2,dk);Q(7,ey-1,dk);Q(7,ey-2,dk);Q(8,ey-3,dk);for(let j=-1;j<3;j++){for(const i of[2,6])if(j<2)Q(i,ey+j,wh);for(const i of[3,4,5])Q(i,ey+j,j<1?dk:j<2?mix(iris,[112,62,36],.5):mix(D2,line,.3))}Q(4,ey-1,[255,255,255])}
-   else if(shut){const a=eg,z=eg+w-1;for(let i=a+1;i<z;i++)Q(i,ey-1,line);for(const i of[a,z])Q(i,ey,line);for(let i=a;i<=z;i++)Q(i,ey+1,i===a||i===z?MD:D2);if(F)Q(z+1,ey-1,line)}
-   else{const top=ey-(h-1>>1)-(h>3?1:0),bot=top+h-1,a=eg,z=eg+w-1,rnd=h>3,glow=es==='reptile'?{green:[150,220,70],gold:[250,190,50],amber:[250,190,50]}[k.e]||mix(iris,[255,240,120],.35):null,droop=es==='droop';
-    for(let j=top;j<=bot;j++)for(let i=a;i<=z;i++){if(rnd&&(i===a||i===z)&&(j===top||j===bot))continue;if(c.cat&&(i===a&&j<bot||i===z&&j===bot&&h>1))continue;Q(i,j,glow?j===top||i===a||i===z?mix(glow,D1,.4):glow:gl?wh:j===top&&h>1||i===z&&s>0&&w>4?ws:wh)}
-    let pw=w<4?1:w<7||h<3?2:3,ph=Math.min(h,h<4?2:3),px_=a+(w-pw>>1)+(es==='side'?s<0?-1:1:0),pt=h>2?top+(h-ph+(h>3?1:0)>>1):top;if(es==='side')px_=s<0?a:z-pw;if(glow){pw=1;ph=h;pt=top;px_=a+(w>>1)}if(x==='shock'||(x==='crazy'||x==='foam')&&s<0){pw=ph=2;pt=top+(h-2>>1);px_=a+(w-2>>1)}
-    for(let j=pt;j<pt+ph;j++)for(let i=px_;i<px_+pw;i++)Q(i,j,j===pt+ph-1&&ph>1&&!glow&&x!=='shock'?iris:dk);if(h>2&&!glow)Q(px_+(s<0?pw-1:0),pt,[255,255,255]);
-    const ld=Math.min(c.lid,h-1);for(let q=0;q<ld;q++)for(let i=a;i<=z;i++)Q(i,top+q,D2);
-    if(['grin','smile'].includes(x)&&h>2&&!glow)for(let i=a;i<=z;i++)if(i===a||i===z||!rnd&&(i===a+1||i===z-1))Q(i,bot,D2);
-    for(let i=a;i<=z;i++){if(rnd&&(i===a||i===z)){Q(i,top,line);continue}Q(i,top-1+ld+(droop&&i>=z-1?1:0),line);if(ld)Q(i,top-1,D2);else if(!F&&!rnd&&i>a)Q(i,top-2,D1)}
-    if(rnd){for(let j=top+1;j<bot;j++){Q(a-1,j,D1);Q(z+1,j,D1)}for(let i=a+1;i<z;i++)Q(i,bot+1,D1)}else{Q(z+1,top+(h>1?1:0)+(droop?1:0),line);for(let i=a+1;i<=z;i++)Q(i,bot+1,gl?LT:D2)}
-    if(es==='deep')for(let i=a-1;i<=z;i++)Q(i,top-2,D2);if(es==='squint'){Q(z+2,ey,D2);Q(z+3,ey-1,D2);Q(z+2,ey+2,D2)}
-    if(F){Q(z+1,top-1,line);Q(z+2,top-2,line);if(h>3){Q(z+1,top+1,line);Q(z+2,top,line)}if(c.cat){Q(z,top-2,line);Q(z+1,top-2,line);Q(z+2,top-3,line)}}
-    if(mk==='liner'||mk==='smoky'||mk==='tears'){for(let i=a+1;i<=z+1;i++)Q(i,bot+1,mix(line,D1,.4));if(mk==='liner'){Q(z+2,top-1,line);Q(z+3,top-2,line)}}
-    if(mk==='tears')for(let j=bot+2;j<bot+7;j++)Q(a+(s<0?2:3),j,mix(D2,line,j>bot+4?.25:.55));
-    if(mk==='shadow'||mk==='smoky'){const q=mk==='smoky'?mix(r.mk.c,line,.35):r.mk.c;for(let i=a;i<=z+1;i++){Q(i,top-2,mix(q,D2,.15));if(i>a+1)Q(i,top-3,mix(q,MD,.4))}}
-    if(X.has('bags'))for(let i=a;i<=z;i++)Q(i,bot+2,i===a||i===z?MD:D2)}
-   /* brows: as heavy as the face they're on */
-   if(mask)continue;if(sweet){const q=mix(br,[66,40,40],.5);for(const [i,j] of[[3,-5],[4,-6],[5,-6],[6,-6],[7,-5]])Q(i,ey+j,q);continue}
-   const bt=c.b;if(!bt)continue;const h2=eh,top=ey-(h2-1>>1)-(h2>3?1:0),n=Math.max(5,w+1);let A={angry:[3,2,1,0,-1,-1,0],up:[0,-1,-2,-2,-2,-2,-1],flat:[1,1,0,0,-1,-1,0],worry:[-3,-2,-2,-1,0,0,1],cock:s>0?[2,2,1,0,-1,-1,0]:[-1,-2,-3,-3,-3,-2,-1]}[b],base=top-2-(bt>3?1:0)-(F&&eh<4?1:0)-(['up','cock','flat'].includes(b)?1:0)-(b==='up'?1:0)-(mk==='shadow'||mk==='smoky'?1:0);
-   if(gl){base=Math.min(base,ey-(b==='angry'?8:6));if(b==='angry')A=[2,1,1,0,0,0,0]}const lim=gl?ey-4:top-1-(b==='cock'?1:0),th=i=>i<n*.55?bt:i<n-1?Math.max(1,bt-1):1,d=i=>A[Math.min(6,Math.round(i*6/(n-1)))];let low=-9;for(let i=0;i<n;i++)low=Math.max(low,d(i)+th(i)-1-(th(i)-1>>1));base=Math.min(base,lim-low);
-   for(let i=0;i<n;i++){if(k.eb==='slit'&&s>0&&i===4)continue;for(let j=0;j<th(i);j++){const y=base+d(i)-(th(i)-1>>1)+j;if(y<=lim)Q(eg-(bt<3?0:1)+i,y,br)}}
-   if(k.eb==='mono')for(let i=0;i<eg;i++)for(let j=0;j<2;j++)Q(i,base+A[0]+j,br)}
+   cute.eye(s,shut);if(!mask)cute.brow(s)}
   /* noses, from the bottom up */
   const red=k.ns==='beacon'?q=>mix(q,[250,40,30],.8):k.ns==='red'||c.n==='bulb'&&!['deep','brown'].includes(k.s)?q=>mix(q,[214,60,48],.38):q=>q,ns=c.n,bridge=(q,a)=>new Array(Math.max(0,ny-ey-q)).fill(a);
   if(mask||k.fp==='skull'){if(k.fp==='skull')old({p:['nose']})}
-  else if(c.soft&&!['cat','dog','slits','snout'].includes(ns))cute.nose();
-  else if(sweet&&c.n==='button'){put(cx-1,ny,SH);put(cx,ny,SH);put(cx-2,ny+1,D2);put(cx+1,ny+1,D2);put(cx-1,ny+1,MD);put(cx,ny+1,MD)}
+  else if(!['cat','dog','slits','snout'].includes(ns))cute.nose();
   else if(ns==='cat'){for(let i=-2;i<2;i++){put(cx+i,ny-1,[255,111,174],false);put(cx+i,ny-2,[255,154,198],false)}for(const i of[-1,0]){put(cx+i,ny,[200,60,128],false);put(cx+i,ny+1,line,false)}for(const s of[-1,1])for(let q=0;q<6;q++){put(PS(s,7+q),ny+1-(q/3|0),line);put(PS(s,7+q),ny+4+(q>>2),line)}}
   else if(ns==='dog'){const d=[30,24,34];for(let i=-3;i<3;i++)put(cx+i,ny-1,d,false);for(let i=-2;i<2;i++){put(cx+i,ny,d,false);put(cx+i,ny-2,d,false)}for(let i=-1;i<1;i++)put(cx+i,ny+1,d,false);put(cx-2,ny-2,[150,146,164],false);put(cx-1,ny-2,[120,116,134],false)}
   else if(ns==='slits'){for(const s of[-1,1])for(let j=0;j<3;j++)put(PS(s,1+(j===2?1:0)),ny-2+j,line)}
   else if(ns==='snout'){const p1=mix(LT,[246,130,150],.55),p2=mix(R[2],[200,80,110],.5),p3=mix(R[5],[255,196,202],.6);for(let j=-4;j<4;j++)for(let i=-7;i<7;i++){const e=(j===-4||j===3?1:0)+(i===-7||i===6?1:0);if(e<2)put(cx+i,ny+j,e?line:j===-3||i===-6?p3:i>3||j===2?p2:p1,false)}for(const s of[-1,1])for(const j of[-1,0,1]){put(PS(s,2),ny+j,line,false);if(j<1)put(PS(s,3),ny+j,line,false)}}
-  else{const q_={l:SH,m:LT,s:D2,d:D1,h:MD},rows={button:['..ll..','.lmms.','.k..k.'],small:['.ms.','lmms','kddk'],up:['..ms..','.lms..','.llms.','kkddkk'],soft:['..ms..','.lmms.','lmmmss','kdddk.'],mid:[...bridge(3,'..ms..'),'.lmmss','lmmmss','kkddkk'],straight:[...bridge(3,'.lmsd.'),'.lmmsd','lmmmss','kkddkk'],long:[...bridge(3,'..lms.'),'..lms.','.lmms.','.lmmsd','.kddk.'],point:[...bridge(4,'..ls..'),'..lms..','.llmsd.','..kkd..'],
-    broad:[...bridge(4,'...msd..'),'..lmmss..','.lmmmmss.','lmmmmmmssd','kkdkddkdkk'],big:[...bridge(5,'..lmsd..'),'.lmmmsd.','lmmmmmsd','lmmmmssd','.kkddkk.'],bulb:[...bridge(6,'...ms...'),'..llmm..','.llmmmms.','lllmmmmsd','lmmmmmssd','dmmmmsssd','.kkkkkkk.'],hook:[...bridge(5,'..lmsd..'),'.llmmsd.','..lmmssd','..lmmssd','..kkmmsd','....kkk.'],broken:['..lmd...','.lmsd...','..ddmsd.','..lmmsd.','lmmmmmsd','kkdddkkk']}[ns],y1=ny+(ns==='bulb'||ns==='hook'?1:0);
-   rows.slice().reverse().forEach((q,j)=>[...q].forEach((v,i)=>{if(v!=='.')put(cx-(q.length>>1)+i,y1-j,v==='k'?line:red(q_[v]))}))}
   /* mouths */
   const td=[198,190,190],rd=[112,18,30],tg=[222,84,92],M_=(i,j,q)=>put(cx+i,my+j,q,false),R_=(j,a,b,q)=>{for(let i=a;i<=b;i++)M_(i,j,q)},full=['soft','broad'].includes(ns),lip=lc||(F?mix(D2,[190,50,60],.55):null);let w=Math.min(c.m,Math.max(3,Math.floor(Math.min(hw[Math.min(GH-1,my)],hw[Math.min(GH-1,my+2)])-1.5)));const mw=w,m_=lip||line;
   if(!mask&&r.beard&&['stubble','heavy'].includes(f)){/* a shadow along the jaw and over the lip, thinner at its edge */const sb=rgb(r.beard.sh),k0=f==='heavy'?.46:.27;
@@ -278,21 +255,19 @@ function face(raw,r,k,c,F,skin0,back){const {up}=raw,n0=GW*GH,G=(back?raw.B:raw.
    if(O.length>8){const y0=Math.min(...O.map(q=>q[1])),y1=Math.max(...O.map(q=>q[1])),m=Math.round((y0+y1)/2);for(let j=y0;j<=y1;j++){const q=O.filter(z=>z[1]===j).map(z=>z[0]),a=Math.min(...q),b=Math.max(...q);for(let i=a;i<=b;i++)put(i,j,j===y1?R[3]:R[4],false)}
     for(let i=-3;i<3;i++)put(cx+i,m,line,false);for(let i=-2;i<2;i++)put(cx+i,m+1,lip||D2,false)}}
   else if(k.fp==='skull')old({p:['mouth']});
-  else if(c.soft&&cute.mouth());
+  else if(cute.mouth());
   else if(x==='foam'){w=Math.max(4,Math.min(w,5));R_(-2,-w+1,w-2,m_);R_(-1,-w+1,w-2,tth);for(let i=-w+2;i<w-1;i+=3)M_(i,-1,td);R_(0,-w+1,w-2,rd);for(const j of[-1,0]){M_(-w,j,line);M_(w-1,j,line)}M_(-w-1,-2,line);M_(w,-2,line);
    const W_=[244,248,252],V_=[196,214,230];['wwwwwv..ww','wwwwv....w','.wwv.....v','..w.......','..w.......','..v.......'].forEach((l,j)=>[...l].forEach((v,i)=>{if(v!=='.'&&my+1+j<cy+2)M_(i-5,1+j,v==='w'?W_:V_)}))}
   else if(x==='tongue'){w=Math.max(4,w);R_(-1,-w+1,w-2,m_);R_(0,-w+1,w-2,rd);M_(-w,-1,line);M_(w-1,-1,line);M_(-w,0,line);M_(w-1,0,line);R_(1,-w+1,w-2,line);for(let j=0;j<6;j++){R_(j,-2,1,j===5?mix(tg,line,.3):tg);if(j){M_(-3,j,line);M_(2,j,line)}if(j>0&&j<4)M_(0,j,mix(tg,line,.35));if(j<5)M_(-2,j,mix(tg,[255,220,220],.35))}R_(6,-2,1,line)}
   else if(x==='fangs'){w=Math.max(5,w);R_(-2,-w+1,w-2,m_);R_(-1,-w+1,w-2,tth);R_(0,-w+1,w-2,rd);R_(1,-w+2,w-3,rd);R_(2,-w+2,w-3,m_);for(const j of[-1,0]){M_(-w,j,line);M_(w-1,j,line)}M_(-w+1,1,line);M_(w-2,1,line);for(const s of[-1,1]){for(let j=0;j<3;j++)M_(s<0?-w+2:w-3,j,tth);M_(s<0?-w+3:w-4,0,tth);M_(s<0?-w+2:w-3,3,line)}}
   else if(x==='fork'){R_(0,-w+1,w-2,line);M_(-w,-1,line);M_(w-1,-1,line);if(lip){R_(-1,-w+2,w-3,lip);R_(1,-w+2,w-3,lip)}for(let j=0;j<5;j++){M_(-1,j,mix(tg,[255,220,220],.2));M_(0,j,tg)}for(const [i,j] of[[-2,5],[-2,6],[1,5],[1,6]])M_(i,j,tg)}
   else if(x==='stitched'){w=Math.max(5,w+1);R_(0,-w,w-1,line);for(let i=-w+1;i<w;i+=3){M_(i,-1,line);M_(i,-2,mix(line,LT,.35));M_(i,1,line);M_(i,2,mix(line,LT,.35))}}
-  else if(['grin','crazy','cheeky'].includes(x)){const big=w>6;w=Math.max(4,w);if(lip)R_(-2,-w+2,w-3,lip);R_(-1,-w,w-1,line);M_(-w-1,-2,line);M_(w,-2,line);R_(0,-w,w-1,tth);R_(1,-w+1,w-2,tth);M_(-w,1,line);M_(w-1,1,line);let e=2;if(big||x==='crazy'){R_(2,-w+2,w-3,tth);M_(-w+1,2,line);M_(w-2,2,line);e=3}
+  else if(x==='crazy'){const big=w>6;w=Math.max(4,w);if(lip)R_(-2,-w+2,w-3,lip);R_(-1,-w,w-1,line);M_(-w-1,-2,line);M_(w,-2,line);R_(0,-w,w-1,tth);R_(1,-w+1,w-2,tth);M_(-w,1,line);M_(w-1,1,line);let e=2;if(big||x==='crazy'){R_(2,-w+2,w-3,tth);M_(-w+1,2,line);M_(w-2,2,line);e=3}
    for(let i=-w+1;i<w-1;i++){if(x==='crazy'&&i%3===0){M_(i,0,td);M_(i,1,td);if(e>2)M_(i,2,td)}else if(i>w>>1){M_(i,0,td);M_(i,1,td)}}R_(e,-w+e,w-1-e,line);if(lip)R_(e,-w+e+1,w-2-e,lip);if(x==='cheeky'){M_(w,-3,line);M_(w+1,-4,line);M_(w,-1,line);M_(w,0,line)}}
-  else if(x==='laugh'){w=Math.max(4,Math.min(w,6));R_(-2,-w,w-1,m_);M_(-w-1,-3,line);M_(w,-3,line);R_(-1,-w+1,w-2,tth);R_(0,-w+1,w-2,rd);R_(1,-w+2,w-3,rd);R_(2,-w+3,w-4,tg);R_(1,-1,w-4,tg);for(const [j,q] of[[-1,w],[0,w],[1,w-1],[2,w-2]]){M_(-q,j,line);M_(q-1,j,line)}R_(3,-w+3,w-4,m_)}
   else if(x==='shout'){w=Math.max(3,Math.min(7,w));const h=cy-my>8?4:3;R_(-3,-w+1,w-2,m_);R_(-2,-w+1,w-2,tth);for(let j=-1;j<h-1;j++)R_(j,-w+1,w-2,rd);R_(h-2,-w+2,w-3,tg);for(let j=-2;j<h-1;j++){M_(-w,j,line);M_(w-1,j,line)}M_(-w+1,h-1,line);M_(w-2,h-1,line);R_(h-1,-w+2,w-3,F?line:td);R_(h,-w+2,w-3,m_);for(const s of[-1,1]){put(PS(s,w+1),my-3,D2);put(PS(s,w+2),my-2,D2)}}
   else if(x==='snarl'){w=Math.max(4,w);R_(-2,-w+1,w-2,m_);R_(-1,-w+1,w-2,tth);R_(0,-w+1,w-2,line);R_(1,-w+1,w-2,tth);R_(2,-w+1,w-2,m_);for(let i=-w+1;i<w-1;i++)if(i%3===0){M_(i,-1,td);M_(i,1,td)}for(const j of[-1,0,1]){M_(-w,j,line);M_(w-1,j,line)}for(const s of[-1,1]){put(PS(s,w+1),my-3,D2);put(PS(s,w+1),my-2,D2)}}
   else if(x==='shock'){for(let j=-1;j<4;j++){R_(j,-3,2,rd);M_(-4,j,line);M_(3,j,line)}R_(-2,-3,2,m_);R_(-1,-3,2,tth);R_(3,-2,1,tg);R_(4,-3,2,m_)}
-  else if(sweet){const ro=lc?mix(lc,line,.3):[176,66,72],lp=lc||[222,104,104];for(const i of[-6,5])M_(i,-2,ro);for(const i of[-5,4])M_(i,-1,ro);R_(-1,-4,3,lp);R_(0,-4,3,tth);M_(-4,0,ro);M_(3,0,ro);R_(1,-3,2,lp)}
-  else if(['smile','smirk','wink','pout'].includes(x)){w=Math.max(3,w-1);if(x==='smirk'||x==='wink'){R_(0,-w+1,w-1,line);M_(-w,1,line);M_(w,-1,line);M_(w+1,-2,line)}else if(x==='smile'){R_(0,-w+1,w-2,line);M_(-w,-1,line);M_(w-1,-1,line);M_(-w-1,-2,line);M_(w,-2,line)}else{w=Math.max(3,mw-2);R_(0,-w,w-1,line)}
+  else if(x==='pout'){w=Math.max(3,mw-2);R_(0,-w,w-1,line);
    if(lip){const a=full?1:2;R_(-1,-w+a,w-a-1,lip);R_(1,-w+1,w-2,lip);M_(-1,1,mix(lip,[255,255,255],.4));M_(0,1,mix(lip,[255,255,255],.4));if(full){R_(2,-w+2,w-3,lip);R_(3,-w+3,w-4,D2)}else R_(2,-w+2,w-3,D2)}else R_(2,-w+2,w-3,D2)}
   else{const dn=x==='frown'||x==='sad'||x==='scowl'&&w>4;R_(0,-w+1,w-2,line);M_(-w,dn?1:0,line);M_(w-1,dn?1:0,line);if(x==='frown'){M_(-w-1,2,line);M_(w,2,line)}if(lip){R_(-1,-w+2,w-3,lip);R_(1,-w+2,w-3,lip);M_(-1,1,mix(lip,[255,255,255],.35));R_(2,-w+2,w-3,full?lip:D2)}else R_(2,-w+2,w-3,D2)}
   /* marks */
@@ -311,7 +286,7 @@ function face(raw,r,k,c,F,skin0,back){const {up}=raw,n0=GW*GH,G=(back?raw.B:raw.
    if(k.fp==='hearts'){const q=rgb(r.paint.c);['.#.#.','#####','#####','.###.','..#..'].forEach((l,j)=>[...l].forEach((h,i)=>{if(h==='#')for(const x of[29,46])put(x+i,ny-2+j,x>40?mix(q,[20,10,20],.18):i===1&&j===1?mix(q,[255,255,255],.45):q)}))}
    if(k.fp==='milk')['..www..www..','.wwwwwwwwww.','wwwwwwwwwwww','wdd.wddw.ddw'].forEach((l,j)=>[...l].forEach((v,i)=>{if(v!=='.')put(34+i,my-4+j,v==='w'?[252,251,246]:[206,210,224],false)}));
    if(k.fp==='sauce'){const q={s:[138,38,20],h:[212,92,52],d:[88,20,14]};['.................','.hs...........s..','hss..........hss.','.ssd........hssd.','..sd.........sd..','...s.........d...','.....h...........','....hss..........','....sssd.........','.....sd..........','......d..........'].forEach((l,j)=>[...l].forEach((v,i)=>{if(q[v])put(31+i,my-4+j,q[v])}))}}
-  if(gl){const fr=['deep','brown'].includes(k.s)?[14,10,20]:[24,18,34],a=eg-1,z=eg+ew,hi=ey-3-(c.soft?1:0),lo=ey+2+(eh>3||c.soft?1:0);for(const s of[-1,1]){for(let i=a;i<=z;i++){put(PS(s,i),hi,fr,false);put(PS(s,i),lo,fr,false)}for(let j=hi+1;j<lo;j++){put(PS(s,a),j,fr,false);put(PS(s,z),j,fr,false)}for(let i=z+1;i<z+7;i++)put(PS(s,i),hi+1,fr);put(s>0?PS(s,z-1):PS(s,z-2),hi+1,[255,255,255],false)}for(let i=-a;i<a;i++)put(cx+i,ey-1,fr,false)}
+  if(gl){const fr=['deep','brown'].includes(k.s)?[14,10,20]:[24,18,34],a=eg-1,z=eg+ew,hi=ey-4,lo=ey+3;for(const s of[-1,1]){for(let i=a;i<=z;i++){put(PS(s,i),hi,fr,false);put(PS(s,i),lo,fr,false)}for(let j=hi+1;j<lo;j++){put(PS(s,a),j,fr,false);put(PS(s,z),j,fr,false)}for(let i=z+1;i<z+7;i++)put(PS(s,i),hi+1,fr);put(s>0?PS(s,z-1):PS(s,z-2),hi+1,[255,255,255],false)}for(let i=-a;i<a;i++)put(cx+i,ey-1,fr,false)}
   else if(k.v&&!['none','patch'].includes(k.v))old({p:['eyewear']})}}
 const num2=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
 /* ---------- the figure ---------- */
@@ -319,7 +294,7 @@ L.ramp=ramp;
 /* kit: nothing is drawn; the pieces a 3D body wears come back instead (bout.js): the head from the front and the back, and the outfit laid
    out flat, a 96x128 sheet. Its top 82 rows are the trunk (across: -41 to 40 of 32nds of the chest; down: 9 to a unit from one above the
    neck), then the right and left upper arm and the right and left forearm, 22 x 22 each */
-window.modelDraw=async function(w,look,kit){const F=!L.M(w),m=await maps(),k=L.clean(Object.assign({},look),w),r=L.recipe(w,look),c=headOf(k,F,w&&w.soft),g=k.g,o=k.o==='lean'?'crossed':k.o,P=POSE[o]||['fan'],loose=LOOSE.includes(g);r.jaw=c.j.slice();
+window.modelDraw=async function(w,look,kit){const F=!L.M(w),m=await maps(),k=L.clean(Object.assign({},look),w),r=L.recipe(w,look),c=headOf(k,F),g=k.g,o=k.o==='lean'?'crossed':k.o,P=POSE[o]||['fan'],loose=LOOSE.includes(g);r.jaw=c.j.slice();
  /* everything looks.js draws: the head (standing straight), what's in the hand, and the outfit as flat colours */
  const hr=Object.assign({},r,{pose:'down'}),raw=await rawHead(hr,c),hold=[];L.figure(Object.assign({},r,{hold}));
  const mk={marks:[]};let fl,ft;if(k.g==='robe'&&r.under)r.under=num2(mix(rgb(r.gear.c1),[10,4,18],.35));L.flat({marks:[]});try{fl=L.figure(Object.assign({},r,{pose:'down'}));L.flat(mk);ft=L.figure(Object.assign({},r,{pose:'down',armless:1}))}finally{L.flat(null)}
@@ -371,7 +346,7 @@ window.modelDraw=async function(w,look,kit){const F=!L.M(w),m=await maps(),k=L.c
  /* the outfit's sheet with its trim and emblem, the colours below the belt, and the head in the expressions a match needs */
  function kitOf(){const C2=num(rgb(r.gear.c2)),src=co.slice();if(CUT.includes(g)&&g!=='overalls')for(let p=W;p<82*W;p++)if(B.pa[p]&&src[p]!==S0&&!wear[p]&&B.b[p]<4&&N4.some(([a,b])=>{const q=p+b*W+a;return B.pa[q]>0&&B.pa[q]<3&&!wear[q]&&src[q]===S0}))co[p]=C2;
   for(const [e,x,y,s,cc] of mk.marks){const q=(s<=.55?L.PXS:L.PXM)[e]||L.PXM[e]||PLUS[e];if(!q)continue;const d=y<455?.3+(y-300)/86:2.1+(y-455)/37.3,X=CX+(x-240)/D[1]*32-q[0].length*1.05,Y=(1+(F&&g==='top'?Math.max(d,3.9):d))*9-q.length*.55;for(let j=0;j<q.length*1.1;j++)for(let i=0;i<q[0].length*2.1;i++){const p=Math.round(Y+j)*W+Math.round(X+i);if((q[j/1.1|0]||'')[i/2.1|0]==='#'&&B.pa[p]===1&&cl(p))co[p]=num(rgb(cc))}}
-  const mood=(x,es)=>{const z=Object.assign({},k,{x},es?{es}:{}),h=headOf(z,F,w&&w.soft);return face(raw,Object.assign({},r,{jaw:h.j.slice()}),z,h,F,skin,false).o},own=num(rgb(r.gear.c1)),bootC=lum(C2)<150&&C2!==S0?C2:num(rgb('#2c2c3a')),leg=g==='burlap'?own:trs||cut?(cut?dkt:tc):full?own:-1;
+  const mood=(x,es)=>{const z=Object.assign({},k,{x},es?{es}:{}),h=headOf(z,F);return face(raw,Object.assign({},r,{jaw:h.j.slice()}),z,h,F,skin,false).o},own=num(rgb(r.gear.c1)),bootC=lum(C2)<150&&C2!==S0?C2:num(rgb('#2c2c3a')),leg=g==='burlap'?own:trs||cut?(cut?dkt:tc):full?own:-1;
   return {F,build:Math.max(0,BUILDS.indexOf(r.build)),sheet:co,skin:S0,cy:hd.cy,cx:GW/2,w:GW,h:GH,head:{own:hd.o,shout:mood('shout'),hurt:mood('shock','squint')},back:hair,worn:pack,behind:behind(),leg,boot:bootC,trim:C2,c1:own,skirt:LONG.includes(g)&&g!=='furcoat'||g==='waist'&&0?own:-1,open:cut||HANG.includes(g),key}}
  /* the back of the head: the same outline, all hair (or all skin) where the face would be */
  function behind(){const q=k.h==='bald'?ramp(S0):null,hc=q||ramp(num(rgb((L.HAIR[k.hc]||L.HAIR.black)[0]))),o=hd.o.slice(),sk=ramp(S0),bare=j=>{let n=0;for(let i=GW/2-9;i<GW/2+9;i++){const v=o[j*GW+i];if(v&&sk.some(s=>Math.abs(s[0]-v[0])+Math.abs(s[1]-v[1])+Math.abs(s[2]-v[2])<20))n++}return n>7};

@@ -1409,15 +1409,13 @@ function ownFace(f,h,w){const m=M(w),ch=w.fgc==='chaos',roll=(o,p,no)=>{if(odds(
  if(odds(.75))h.x=any(ch?['crazy','tongue','smirk','snarl','shout']:['smirk','scowl','shout','pout','frown','snarl','cheeky'])}
 const bothOf=w=>w&&w.look&&typeof w.look==='object'?w.look:ownLook(w);
 const lookOf=w=>{const l=bothOf(w);return l?l[w.lk||w.al]||l.f||l.h||null:null};
-/* Battle for Meatopia has friendlier faces (models.js, soften): its cast has them on the title screen too. They are part of a picture's key */
-const softOf=w=>sbsOn()||/^sbs-/.test(w.id||'')?1:0;
-const keyOf=(w,k)=>{const c=clean(k,w);return (softOf(w)?'soft-':'')+(M(w)?'M':'F')+OPTS.map(o=>c[o[0]]||'').join('-')};
+const keyOf=(w,k)=>{const c=clean(k,w);return (M(w)?'M':'F')+OPTS.map(o=>c[o[0]]||'').join('-')};
 /* drawn one at a time, cards before the editor's option pictures. An option picture nobody is looking at any more is skipped */
 const Q=[],QT=[];let RUN=false;
 const shown=key=>[...document.querySelectorAll('img[data-lk]')].filter(i=>i.dataset.lk===key);
-function make(w,k,key,thumb){if(BUSY.has(key)){if(!thumb){const i=QT.findIndex(q=>q.key===key);if(i>=0)Q.push(QT.splice(i,1)[0])}return}BUSY.add(key);(thumb?QT:Q).push({g:sexOf(w),soft:softOf(w),k,key});if(!RUN){RUN=true;setTimeout(run,0)}}
+function make(w,k,key,thumb){if(BUSY.has(key)){if(!thumb){const i=QT.findIndex(q=>q.key===key);if(i>=0)Q.push(QT.splice(i,1)[0])}return}BUSY.add(key);(thumb?QT:Q).push({g:sexOf(w),k,key});if(!RUN){RUN=true;setTimeout(run,0)}}
 async function run(){while(Q.length||QT.length){const t=!Q.length,q=t?QT.shift():Q.shift();
-  if(!t||shown(q.key).length)try{const u=(!t&&await packed(q.key))||await lookDraw({g:q.g,soft:q.soft},q.k);PIC.set(q.key,u);shown(q.key).forEach(i=>{i.src=u})}catch(e){console.warn('look',e)}
+  if(!t||shown(q.key).length)try{const u=(!t&&await packed(q.key))||await lookDraw({g:q.g},q.k);PIC.set(q.key,u);shown(q.key).forEach(i=>{i.src=u})}catch(e){console.warn('look',e)}
   BUSY.delete(q.key);if(t)await new Promise(ok=>setTimeout(ok,0))}
  RUN=false;trim()}
 /* the Battle for Meatopia cast's cards come ready drawn (cast.webp, cast.js: tools/cast-pics.py), so a whole draft board shows at once */

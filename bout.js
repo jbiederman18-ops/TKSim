@@ -431,8 +431,8 @@ const SIG={press:'burgerman,fridge-cold,houseboat',powerbomb:'brick-hardly,terry
  piledriver:'friendly,burlap',tombstone:'long-way,samurai',stomp:'knifer,eczema',lariat:'towel,climt,hogslapper',gts:'orthodontist,neesen',
  airplane:'madz,hatter,tourist',stunner:'party-animal,grinch,shame',cutter:'red-queen,village-pope,miz',superkick:'deeee,mickeld,three-minis',claymore:'rudy-from,a-dog'};
 const finOf=w=>{const s=styleOf(w),id=String(w.id),m=Object.keys(MOVES).filter(k=>MOVES[k].s===s);return m.find(k=>SIG[k].split(',').some(n=>id.includes(n)))||m[[...id].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261)%m.length]};
-const KITS=new Map(),kitOf=w=>{const l=window.lookNow&&lookNow(w);if(!l)return Promise.reject(new Error('no look'));const key=w.id+JSON.stringify(l);if(!KITS.has(key)){if(KITS.size>12)KITS.clear();const p=modelDraw({g:sexOf(w),soft:1},l,1).then(k=>Object.assign(k,{frame:frameOf(w,k.build,l.ht)}));KITS.set(key,p);p.catch(()=>KITS.delete(key))}return KITS.get(key)};
-const cardPic=async w=>{const k=lookNow(w),u=await LK.draw({g:sexOf(w),soft:1},k),i=new Image();i.src=u;await i.decode();return i};
+const KITS=new Map(),kitOf=w=>{const l=window.lookNow&&lookNow(w);if(!l)return Promise.reject(new Error('no look'));const key=w.id+JSON.stringify(l);if(!KITS.has(key)){if(KITS.size>12)KITS.clear();const p=modelDraw({g:sexOf(w)},l,1).then(k=>Object.assign(k,{frame:frameOf(w,k.build,l.ht)}));KITS.set(key,p);p.catch(()=>KITS.delete(key))}return KITS.get(key)};
+const cardPic=async w=>{const k=lookNow(w),u=await LK.draw({g:sexOf(w)},k),i=new Image();i.src=u;await i.decode();return i};
 const css=`#bout{position:fixed;inset:0;z-index:9000;opacity:1;overflow:hidden;cursor:pointer;touch-action:manipulation}#bout.off{opacity:0;transition:opacity .2s}
 #bout canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 #bout .bt{position:absolute;left:0;right:0;top:5%;text-align:center;pointer-events:none;font-family:'BC','Barlow Condensed',Impact,sans-serif;text-transform:uppercase;color:#fff;padding:0 14px}
