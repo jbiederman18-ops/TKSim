@@ -17,7 +17,6 @@ const star=(x,y,r,c,o)=>`<path d="M${Array.from({length:10},(_,i)=>{const q=i%2?
 /* a backdrop: hd behind the show's name, bk on a face-down banner, rl/rh the line between banners (a: names, b: kickers), fd what clears
    the middle of a banner for its label (else matchcard.js's own fade), hold how far down the page hd stays at full strength,
    lb the label's own style (bg, c, bx its box shadow, ts its text shadow, fs, sp its letter spacing, k its size), gn 'none' leaves the big number out,
-   wm: the show's name in outline, tiled behind everything (matchcard.js mcTiles),
    sw a quieter one for the look's own swatch, th its thumbnail in Mix your own, when a banner's crop wouldn't show it. Banners run from 74px tall (the picker) to 200px and more (desktop):
    size or repeat a drawing so it's never cut off or restarted partway ('space' only lays whole tiles). Rays: start half a ray before 0deg
    and use a step that divides 360, or they come out lopsided with a seam. clr: a patch of the page's colour that keeps a busy pattern off the name */
@@ -32,30 +31,33 @@ const desert=(o)=>{const cac=(x,k)=>`<g transform="translate(${x} 92) scale(${k}
  return svg(640,100,`<g fill="#000" fill-opacity="${o*.55}"><path d="M0 92V28H40L50 48L64 54L84 92ZM546 92L564 54L578 48L588 28H640V92Z"/><path d="M196 92L212 70L222 66L226 54H262L268 68L284 74L300 92Z"/></g><g opacity="${o}">${cac(170,1)}${cac(476,.82)}${cac(510,.5)}<path d="M0 90Q160 82 320 90T640 90V100H0Z"/></g>`)};
 const ART={
  dots:{n:'Halftone',f:()=>({})},
- /* Dynamite's title card: neon edges cutting off the corners, a streak of light between the banners, the show's name tiled in outline behind.
+ /* Dynamite: neon edges cutting off the corners, a streak of light between the banners, sticks of dynamite and their sparks in outline behind.
     c: [lower edge, upper edge, sky top, sky bottom, gold] */
  echo:{n:'Neon corners',f:(a,b,c)=>{c=c||[a,b];const [p,q]=c;
   /* a corner cut off by a glowing edge; m turns it into each of the four */
   const cn=(m,x,y)=>svg(80,80,`<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${x}"/><stop offset="1" stop-color="${y}"/></linearGradient><filter id="f" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4"/></filter><g transform="${m}"><path d="M0 26L54 80H0Z" fill="url(#g)" fill-opacity=".62"/><path d="M0 44L36 80H0Z" fill="#000" fill-opacity=".38"/><path d="M-9 5L84 98" stroke="url(#g)" stroke-width="9" filter="url(#f)"/><path d="M-9 5L84 98" stroke="url(#g)" stroke-width="3.6"/><path d="M-9 5L84 98" stroke="#fff" stroke-opacity=".75" stroke-width="1"/><path d="M-9 20L84 113" stroke="#000" stroke-opacity=".7" stroke-width="3"/></g>`);
   const BL=cn('',p,q),BR=cn('matrix(-1 0 0 1 80 0)',p,q),TL=cn('matrix(1 0 0 -1 0 80)',q,p),TR=cn('matrix(-1 0 0 -1 80 80)',q,p);
+  /* two sticks with lit fuses and a loose spark, tiled */
+  const spk=(x,y,r)=>`<path d="${Array.from({length:8},(_,i)=>{const t=i*Math.PI/4+.2,k=i%2?.62:1;return `M${(x+r*.35*Math.cos(t)).toFixed(1)} ${(y+r*.35*Math.sin(t)).toFixed(1)}L${(x+r*k*Math.cos(t)).toFixed(1)} ${(y+r*k*Math.sin(t)).toFixed(1)}`}).join('')}"/>`;
+  const stick=(t)=>`<g transform="${t}"><rect x="-6" y="-13" width="12" height="28" rx="2.5"/><path d="M-6 -6H6M-6 8H6M0 -13C0 -21 9 -17 9 -25"/>${spk(9.5,-29,6)}</g>`;
+  const boom=o=>svg(150,96,`<g fill="none" stroke="${c[2]?'#c98aff':a}" stroke-opacity="${o}" stroke-width="1.5" stroke-linecap="round">${stick('translate(32 56) rotate(-16)')}${stick('translate(108 50) rotate(20)')}${spk(72,20,7)}${spk(68,80,5)}</g>`);
   const four=(z,k,y)=>`${BL} 0 100%/auto ${z} no-repeat,${BR} 100% 100%/auto ${z} no-repeat,${TL} 0 ${y}/auto ${k} no-repeat,${TR} 100% ${y}/auto ${k} no-repeat`;
   const sky=c[2]?`linear-gradient(180deg,${c[2]},transparent 45%,${c[3]})`:`linear-gradient(180deg,${al(b,.2)},transparent 50%,${al(a,.16)})`;
-  return {wm:1,hd:c[2]?`radial-gradient(34% 26px at 14% 26px,${al('#ffc52e',.42)},transparent),radial-gradient(34% 26px at 86% 26px,${al('#c04dff',.5)},transparent)`:`radial-gradient(60% 60px at 50% 40px,${al(b,.3)},transparent)`,
-   bk:`${four('min(62%,84px)','min(34%,46px)','0')},${sky}`,
+  return {hd:`${clr('96%',300,74,50)},${boom(.34)} 50% 6px/150px 96px repeat-x,`+(c[2]?`radial-gradient(34% 26px at 14% 26px,${al('#ffc52e',.42)},transparent),radial-gradient(34% 26px at 86% 26px,${al('#c04dff',.5)},transparent)`:`radial-gradient(60% 60px at 50% 40px,${al(b,.3)},transparent)`),
+   bk:`${four('min(62%,84px)','min(34%,46px)','0')},radial-gradient(130px 40px at 50% 50%,color-mix(in srgb,var(--mc-row2,#0a0e2a) 90%,transparent) 55%,transparent),${boom(.32)} 50% 50%/150px 96px round space,${sky}`,
    rl:`linear-gradient(90deg,transparent,${p} 12%,${c[4]||p} 34%,#fff 50%,${q} 68%,${q} 88%,transparent)`,rh:'3px',fd:NOFADE,hold:'98px',gn:'none',
    lb:{bg:`linear-gradient(90deg,transparent,${c[4]||a} 25%,#fff 50%,${q} 75%,transparent) 50% 100%/100% 2px no-repeat`,c:'#fff',bx:'none',fs:'italic',k:1.7,sp:'.07em',ts:`${rings([[.032,c[4]||b]])},${block(2,4,.02,q)},0 0 .6em #000,0 0 .3em #000`}}}},
- /* Collision's title card: a steel hangar lit blue from above, with red and white light running in along the walls */
- hud:{n:'Hangar',f:(a,b)=>{
-  const wall=(m)=>svg(190,100,`<g transform="${m}" fill="none"><path d="M0 0H60L34 40H0Z" fill="#8a94a0" fill-opacity=".16"/><g stroke="#000" stroke-opacity=".55" stroke-width="3">${[6,13,20,27,34].map(y=>`<path d="M0 ${y}H${58-y*.65}"/>`).join('')}</g><path d="M8 4L30 4L22 17L0 17Z" fill="${b}" fill-opacity=".75"/><path d="M8 4L30 4L22 17L0 17Z" stroke="#fff" stroke-opacity=".5"/>
-   <path d="M0 100V76L26 62H74L58 100Z" fill="#8a94a0" fill-opacity=".2"/><path d="M0 76L26 62H74L58 100" stroke="#c8d0d8" stroke-opacity=".35" stroke-width="1.2"/><path d="M10 100L18 84H38L30 100" stroke="${b}" stroke-width="2.6"/>
-   <g stroke-linejoin="round"><path d="M0 51H92L104 40H146" stroke="${b}" stroke-width="7" stroke-opacity=".28"/><path d="M0 51H92L104 40H146" stroke="${b}" stroke-width="2.4"/><path d="M0 57H98L112 45H182" stroke="#f2f6fa" stroke-opacity=".85" stroke-width="1.6"/><path d="M62 24H104L118 34H168" stroke="#dff2ff" stroke-opacity=".6" stroke-width="1.3"/><path d="M84 66H128L140 74H176" stroke="${b}" stroke-opacity=".8" stroke-width="1.6"/></g>
-   <path d="M72 40L84 28H96L84 40Z" fill="#e8f0f4" fill-opacity=".75"/><path d="M90 40L102 28H110L98 40Z" fill="${b}" fill-opacity=".85"/><path d="M84 88L98 76H106L92 88Z" fill="${b}" fill-opacity=".6"/></g>`);
-  const L=wall(''),R=wall('matrix(-1 0 0 1 190 0)'),dk=p=>`color-mix(in srgb,var(--mc-row2,#101216) ${p}%,#000)`;
-  const room='radial-gradient(70% 60% at 50% 0,rgba(64,150,220,.38),transparent),linear-gradient(180deg,rgba(255,255,255,.04),transparent 45% 62%,rgba(190,200,210,.2))';
-  return {hd:`${clr('92%',170,56,50)},${L} 0 5px/auto 118px no-repeat,${R} 100% 5px/auto 118px no-repeat,radial-gradient(60% 110px at 50% 0,rgba(64,150,220,.42),transparent)`,
-   bk:`${L} 0 50%/auto 100% no-repeat,${R} 100% 50%/auto 100% no-repeat,${room}`,
-   rl:`linear-gradient(90deg,${b} 0 36%,#fff 36% 64%,${b} 64%)`,rh:'3px',fd:NOFADE,hold:'125px',gn:'none',
-   lb:{bg:`linear-gradient(180deg,#060607,${dk(70)} 60%,#4a4844)`,c:a,bx:`0 0 0 1.5px #fff,0 0 0 4px #0a0a0c,0 0 0 6px ${b},0 0 12px 5px ${al(b,.45)}`,k:1.15,sp:'.12em'}}}},
+ /* Collision: two forces about to hit. Beams narrowing in from both ends and chevrons that brighten towards the middle, in a steel hall lit blue from above */
+ hud:{n:'Impact',f:(a,b)=>{
+  const side=m=>svg(190,100,`<linearGradient id="t"><stop stop-color="${b}" stop-opacity=".95"/><stop offset="1" stop-color="${b}" stop-opacity=".15"/></linearGradient><linearGradient id="w"><stop stop-color="#e8eef4" stop-opacity=".75"/><stop offset="1" stop-color="#e8eef4" stop-opacity="0"/></linearGradient><g transform="${m}">
+   <path d="M0 0H34L20 50L34 100H0Z" fill="#8a94a0" fill-opacity=".16"/><g stroke="#000" stroke-opacity=".5" stroke-width="3">${[8,17,26,35,65,74,83,92].map(y=>`<path d="M0 ${y}H${(20+Math.abs(y-50)*.28-5).toFixed(1)}"/>`).join('')}</g><path d="M34 0L20 50L34 100" fill="none" stroke="#c8d0d8" stroke-opacity=".4" stroke-width="1.4"/>
+   <path d="M30 10L190 45.5V47L30 19Z" fill="url(#t)"/><path d="M30 90L190 54.5V53L30 81Z" fill="url(#t)"/><path d="M28 27L176 48.6V49.2L28 31Z" fill="url(#w)"/><path d="M28 73L176 51.4V50.8L28 69Z" fill="url(#w)"/>
+   ${[[44,.4],[62,.65],[80,1]].map(([x,o])=>`<path d="M${x} 36H${x+9}L${x+20} 50L${x+9} 64H${x}L${x+11} 50Z" fill="${b}" fill-opacity="${o}"/>`).join('')}</g>`);
+  const L=side(''),R=side('matrix(-1 0 0 1 190 0)'),dk=p=>`color-mix(in srgb,var(--mc-row2,#101216) ${p}%,#000)`;
+  return {hd:`${clr('90%',150,60,50)},${L} 0 5px/auto 100px no-repeat,${R} 100% 5px/auto 100px no-repeat,radial-gradient(60% 110px at 50% 0,rgba(64,150,220,.42),transparent)`,
+   bk:`${L} 0 50%/auto min(100%,150px) no-repeat,${R} 100% 50%/auto min(100%,150px) no-repeat,radial-gradient(150px 60px at 50% 50%,${al(a,.2)},transparent),radial-gradient(70% 60% at 50% 0,rgba(64,150,220,.38),transparent),linear-gradient(180deg,rgba(255,255,255,.04),transparent 45% 62%,rgba(190,200,210,.16))`,
+   rl:`linear-gradient(90deg,${al(b,.35)},${b} 44%,#fff 50%,${b} 56%,${al(b,.35)})`,rh:'3px',fd:NOFADE,hold:'108px',gn:'none',
+   lb:{bg:`linear-gradient(180deg,#060607,${dk(70)})`,c:a,bx:`-5px 0 0 -1px ${b},5px 0 0 -1px ${b}`,k:1.2,sp:'.12em'}}}},
  prime:{n:'Spotlights',f:(a,b)=>({hd:`repeating-conic-gradient(from 177.5deg at 50% -30px,${al(b,.34)} 0 5deg,transparent 5deg 12deg)`,
   bk:`repeating-conic-gradient(from -3deg at 50% 50%,${al(b,.2)} 0 6deg,transparent 6deg 18deg)`,rh:'3px'})},
  inferno:{n:'Flames',f:(a,b)=>{const fl=(o)=>svg(120,64,`<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><path d="M0 62V40C8 34 6 20 14 8C18 22 28 24 26 40C32 34 32 28 30 18C42 28 44 38 42 46C50 42 54 30 50 4C66 16 72 32 66 46C74 42 76 34 74 24C84 32 86 42 84 50C92 44 96 34 94 14C108 26 104 38 120 40V62Z" fill="${a}" fill-opacity="${o*.6}"/><path d="M0 62V54C8 50 10 44 14 32C20 44 24 48 26 54C36 52 40 48 50 28C60 44 60 50 66 56C76 54 88 52 94 36C102 48 108 54 120 54V62Z" fill="url(#g)" fill-opacity="${o*1.5}"/>`);

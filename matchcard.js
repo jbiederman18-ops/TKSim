@@ -11,12 +11,11 @@
 (function(){
 /* a theme: page (bg, bg2), banner (row), banner rule, accent a (names, logo), accent b (VS, kickers), logo fill (ink), logo edge */
 const MC_TV={
- /* Dynamite on TV: its title card. Silver-white slanted letters with gold, magenta and purple edges (mcLetters), over the show's name
-    tiled in outline, purple falling to deep blue (brand.js ART.echo) */
+ /* Dynamite: white slanted letters with gold, magenta and purple edges on a lit fuse (mcLetters), purple falling to deep blue (brand.js ART.echo) */
  dynamite:{bg:'#081430',bg2:'#24104f',row:'#1d1650',row2:'#0a0e2a',rule:'#b04dff',a:'#ffc93a',b:'#c04dff',ink:'none',edge:'#4a1a9e',lt:1,tf:"'Russo One'",tk:.84,tl:'.05em',
   get art(){return brArt('echo',this.a,this.b,['#2f5bff','#e23cf0','#2a1156','#0b3a5e','#ffc52e'])}},
- /* Collision on TV: its title card. Yellow lettering in a steel hangar with red light running in (brand.js ART.hud) */
- collision:{bg:'#0b0c10',bg2:'#1a2836',row:'#262a32',row2:'#101216',rule:'#ff2f2a',a:'#ffd60a',b:'#ff2f2a',wash:'#1a2836',ink:'linear-gradient(180deg,#ffff30 0,#ffd80c 50%,#ffa012 100%)',edge:'#1a0a04',
+ /* Collision: yellow letters crashing together (mcCrash) where red beams meet (brand.js ART.hud) */
+ collision:{bg:'#0b0c10',bg2:'#1a2836',row:'#262a32',row2:'#101216',rule:'#ff2f2a',a:'#ffd60a',b:'#ff2f2a',wash:'#1a2836',ink:'linear-gradient(180deg,#ffff30 0,#ffd80c 50%,#ffa012 100%)',edge:'#1a0a04',lt:2,tf:"'Russo One'",tk:.86,tl:'0',
   get art(){return brArt('hud',this.a,this.b)}},
  rampage:{bg:'#050f08',bg2:'#0c2410',row:'#0f2a12',row2:'#07170a',rule:'#8cf03c',a:'#c2ff5c',b:'#f2f2f2',ink:'linear-gradient(180deg,#f6ffe6 0,#c2ff5c 50%,#52b81c 100%)',edge:'#0b2908'},
  roh:{bg:'#0c0909',bg2:'#260709',row:'#2a090d',row2:'#150506',rule:'#c8a646',a:'#e3c160',b:'#e0242c',ink:'linear-gradient(180deg,#fff4cf 0,#e3c160 55%,#9c7a22 100%)',edge:'#6b0a10'},
@@ -54,13 +53,19 @@ function mcTheme(o,b){if(b.brand==='x')return MC_TV.dream;const nm=mcShow(o,b);
  if(typeof S!=='undefined'&&S&&!S.online&&b.brand==='p')return MC_TV.dynamite;return mcPal(MC_ANY[mcHash(nm)%MC_ANY.length])}
 const mcVars=t=>`--mc-bg:${t.bg};--mc-bg2:${t.bg2};--mc-row:${t.row};--mc-row2:${t.row2};--mc-rule:${t.rule};--mc-a:${t.a};--mc-b:${t.b};--mc-ink:${t.ink};--mc-edge:${t.edge}${t.tf?`;--mc-tf:${t.tf};--mc-tw:${t.tw||400};--mc-ts:normal;--mc-tk:${t.tk};--mc-tl:${t.tl};--mc-fit:155cqw${t.tt?`;--mc-tt:${t.tt}`:''}`:''}${t.art?Object.entries({hd:t.art.hd,bk:t.art.bk,rl:t.art.rl,rh:t.art.rh,fd:t.art.fd,ho:t.art.hold,gh:t.art.hd&&'none',gn:t.art.gn,...Object.fromEntries(Object.entries(t.art.lb||{}).map(([k,v])=>[k==='c'?'lc2':'l'+k,v]))}).filter(e=>e[1]).map(([k,v])=>`;--mc-${k}:${v}`).join(''):''}${t.sh?`;--mc-sh:${t.sh};--mc-lc:${t.ink&&t.tf?t.a:'#fff'};--mc-ink:none;--mc-fl:none;--mc-dk:36px`:''}${t.wash?`;--mc-w:${t.wash}`:''}`;
 /* a poster with one banner still face down, for the look picker (brand.js); no id: the classic look */
-/* Dynamite's lettering: each letter has its own edge and side colour, going round in this order, like the show's logo */
+/* Dynamite's lettering: each letter has its own edge and side colour, going round in this order; the fuse under them burns towards the end */
 const MC_LT=[['#ff3d9a','#c98a12'],['#e24bd0','#7d2ad6'],['#ffc52e','#d8307e'],['#ffd23a','#a07512'],['#ff4fb0','#7d2ad6'],['#a45cff','#c22d8f'],['#ffc52e','#8a5a10'],['#f04ac0','#6a2cd0']];
 window.mcLetters=nm=>{let i=0;return `<span class="mclt" role="img" aria-label="${esc(nm)}">${String(nm).split(' ').map(w=>`<span class="w">${[...w].map(c=>{const [e,s]=MC_LT[i++%MC_LT.length];return `<i style="--e:${e};--s:${s}">${esc(c)}</i>`}).join('')}</span>`).join(' ')}</span>`};
-const mcLogo=(t,nm)=>`<div class="mclogo${t.lt?' lt':''}" style="--n:${Math.max(6,nm.length)}">${t.lt?mcLetters(nm):esc(nm)}</div>`;
-/* the show's name in outline, tiled over n rows */
-const mcTiles=(t,nm,n)=>t&&t.art&&t.art.wm?`<span class="mcwm" aria-hidden="true">${Array.from({length:n},()=>`<i>${Array(n<3?19:9).fill(esc(nm)).join('&ensp;')}</i>`).join('')}</span>`:'';
-window.mcSample=(id,nm)=>{const br=brThemeId(id),t=br?mcLook(br):MC_TV[MC_TV_KEY[String(nm).toLowerCase()]]||MC_TV.dynamite;return `<div class="mcp on" style="${mcVars(t)}"><div class="mch" data-nm="${esc(nm)}">${mcTiles(t,nm,2)}${mcLogo(t,nm)}<div class="mcsub">Week 1</div></div><div class="mcrows"><div class="mcr me"><div class="mcbk">${mcTiles(t,nm,4)}<b>Main event</b></div></div></div></div>`};
+/* Collision's lettering: the letters lean in from both ends, growing as they go, and meet in a flash and a crack */
+/* the fuse's lit end, the flash behind the letters and the crack between them, as pictures for the styles below */
+const mcPic=(w,h,s)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" viewBox="0 0 ${w} ${h}">${s}</svg>`)}")`;
+const mcRay=(x,y,n,r,q,o=0)=>`M${Array.from({length:n*2},(_,i)=>{const k=i%2?q:r*(.72+.28*((i*5%7)/6)),t=o+i*Math.PI/n;return `${(x+k*Math.cos(t)).toFixed(1)} ${(y+k*Math.sin(t)).toFixed(1)}`}).join('L')}Z`;
+const MC_SPARK=mcPic(100,112,`<radialGradient id="g"><stop stop-color="#fff3a0" stop-opacity=".95"/><stop offset=".45" stop-color="#ff9a1e" stop-opacity=".5"/><stop offset="1" stop-color="#ff3d6a" stop-opacity="0"/></radialGradient><path d="M0 107.5C34 109 52 98 54 62" fill="none" stroke="#1a0c2e" stroke-width="13"/><path d="M0 107.5C34 109 52 98 54 62" fill="none" stroke="#8a6236" stroke-width="8.6"/><path d="M0 107.5C34 109 52 98 54 62" fill="none" stroke="#f0d9a8" stroke-width="8.6" stroke-dasharray="6 4"/><circle cx="54" cy="46" r="46" fill="url(#g)"/><path d="${mcRay(54,46,9,42,11,.2)}" fill="#ffb01e"/><path d="${mcRay(54,46,7,27,8,.5)}" fill="#fff"/><g fill="#ffd84a"><circle cx="90" cy="22" r="3"/><circle cx="18" cy="20" r="2.6"/><circle cx="92" cy="66" r="2.4"/></g>`),
+ MC_BURST=mcPic(460,200,`<radialGradient id="g"><stop stop-color="#fff" stop-opacity=".95"/><stop offset=".3" stop-color="#ffd21e" stop-opacity=".6"/><stop offset="1" stop-color="#ff3a1e" stop-opacity="0"/></radialGradient><ellipse cx="230" cy="100" rx="225" ry="96" fill="url(#g)"/><g transform="translate(230 100) scale(1.5 1)"><path d="${mcRay(0,0,15,98,26,.1)}" fill="#ff3a1e" fill-opacity=".7"/><path d="${mcRay(0,0,11,84,20,.35)}" fill="#ff9a1e" fill-opacity=".9"/></g>`),
+ MC_CRACK=mcPic(42,162,'<path d="M24 0L6 46L25 64L4 102L24 116L15 162L36 110L16 98L37 58L17 44L32 0Z" fill="#1c0605"/>');
+const mcCrash=nm=>{const c=[...String(nm)],m=(c.length-1)/2;return `<span class="mccr" role="img" aria-label="${esc(nm)}">${c.map((x,i)=>{const d=m?(i-m)/m:0;return x===' '?'<i>&ensp;</i>':`<i style="--k:${(d<0?-13:d>0?13:0)};--d:${Math.sign(d)};font-size:${(1.32-.32*Math.abs(d)).toFixed(3)}em">${esc(x)}</i>`}).join('')}</span>`};
+const mcLogo=(t,nm)=>`<div class="mclogo${t.lt?' lt':''}" style="--n:${Math.max(6,nm.length)}">${t.lt===2?mcCrash(nm):t.lt?mcLetters(nm):esc(nm)}</div>`;
+window.mcSample=(id,nm)=>{const br=brThemeId(id),t=br?mcLook(br):MC_TV[MC_TV_KEY[String(nm).toLowerCase()]]||MC_TV.dynamite;return `<div class="mcp on" style="${mcVars(t)}"><div class="mch" data-nm="${esc(nm)}">${mcLogo(t,nm)}<div class="mcsub">Week 1</div></div><div class="mcrows"><div class="mcr me"><div class="mcbk"><b>Main event</b></div></div></div></div>`};
 /* names the way a poster prints them: the first name small over the last name */
 function mcName(w){const p=String(w.name).trim().split(/\s+/);let last=p.pop();/* a particle stays with the name it belongs to: Andrade / El Ídolo */while(p.length>1&&/^(el|la|los|las|de|del|da|di|do|dos|van|von|der|le|du|st\.?)$/i.test(p[p.length-1]))last=p.pop()+' '+last;return `${p.length?`<small>${esc(p.join(' '))}</small>`:''}<b${last.length>10?' class="l3"':last.length>7?' class="l2"':''}>${esc(last)}</b>`}
 /* the wrestler standing in the banner: everyone's card photo, fading into the banner around them */
@@ -96,17 +101,17 @@ function mcNote(s){const ns=s.notes||[];
 const MC_CT=['tech','blood','flip','chaos','beef'];
 function mcCity(cs){if(typeof sbsOn!=='function'||!sbsOn()||!cs||!cs.length)return '';const k=cs.map(c=>S.w[c.id]&&S.w[c.id].fgc);if(!k.every(x=>MC_CT.includes(x)))return '';
  return k.map((x,i)=>`<i class="mcci ${x} ${cs.length<2?'one':i?'r':'l'}${cs[i].r?' c'+cs[i].r:''}${i&&k[0]===x?' twin':''}" aria-hidden="true"></i>`).join('')}
-function mcRow(o,b,bi,si,t){const s=b.segs[si],n=b.segs.length,main=n>1&&si===n-1,cs=srPick(s),city=mcCity(cs);const it={s,b,bi,si};
+function mcRow(o,b,bi,si){const s=b.segs[si],n=b.segs.length,main=n>1&&si===n-1,cs=srPick(s),city=mcCity(cs);const it={s,b,bi,si};
  const kind=String(s.sub||'').split(' · ').pop()||'';const vs=s.wi==null||s.wi<0?'&amp;':'vs';
  const mid=`<div class="mcmid">${kind?`<span class="mck">${esc(kind)}</span>`:''}${cs&&cs.length>1?`<i class="mcvs">${vs}</i>`:''}<span class="mcst">${SR_GHOST}</span></div>`;
  const face=cs&&cs.length?(cs.length>1?mcSide(cs[0],'l',o,s)+mid+mcSide(cs[1],'r',o,s):`<div class="mcone">${mcSide(cs[0],'l',o,s)}${mid}</div>`):`<div class="mctx"><span>${esc(s.txt)}</span>${mid}</div>`;
- return `<div class="mcr${main?' me':''}" id="srw-${bi}-${si}" data-k="${bi}-${si}"><div class="mcbk">${mcTiles(t,mcShow(o,b),4)}<span class="mcno" aria-hidden="true">${String(si+1).padStart(2,'0')}</span><b>${main?'Main event':'Segment '+(si+1)}</b>${main?SR_DRUM:''}</div>
+ return `<div class="mcr${main?' me':''}" id="srw-${bi}-${si}" data-k="${bi}-${si}"><div class="mcbk"><span class="mcno" aria-hidden="true">${String(si+1).padStart(2,'0')}</span><b>${main?'Main event':'Segment '+(si+1)}</b>${main?SR_DRUM:''}</div>
  <div class="mcfr${cs&&cs.length>1?'':' solo'}${city?' cty':''}">${city}${face}</div>${mcFans(o,it)}${mcNote(s)}</div>`}
 /* one poster: the show's name, its banners top (main event) to bottom (opener), the night's fans */
 function mcPoster(o,k,i){const bi=o.blocks.findIndex(b=>b.brand===k);if(bi<0)return '';const b=o.blocks[bi],t=mcTheme(o,b),nm=mcWho(o,b);
  const sub=k==='x'?`Week ${o.week}`:`${esc(o.ppv?o.title:srNm(k))}`;
- const rows=b.segs.map((s,si)=>mcRow(o,b,bi,si,t)).reverse().join('');
- return `<div class="mcp${i?'':' on'}" data-k="${k}" style="${mcVars(t)}"><div class="mch" data-nm="${esc(mcShow(o,b))}">${mcTiles(t,mcShow(o,b),2)}${mcLogo(t,nm)}<div class="mcsub">${sub}</div></div>
+ const rows=b.segs.map((s,si)=>mcRow(o,b,bi,si)).reverse().join('');
+ return `<div class="mcp${i?'':' on'}" data-k="${k}" style="${mcVars(t)}"><div class="mch" data-nm="${esc(mcShow(o,b))}">${mcLogo(t,nm)}<div class="mcsub">${sub}</div></div>
  <div class="mcrows">${rows||'<div class="muted center">Nothing aired.</div>'}</div>
  ${k==='x'?'':`<div class="mcft" id="srs-${k}"><span class="mcfl">Fans tonight</span><b>+0</b><em class="mcto"></em></div>`}</div>`}
 function mcHtml(R){const o=R.o;const ks=R.ks.filter(k=>o.blocks.some(b=>b.brand===k));if(o.blocks.some(b=>b.brand==='x'))ks.push('x');R.mck=ks;mcFitSoon();
@@ -196,18 +201,21 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mclogo,.mcsub{position:relative}
 .mclogo{display:inline-block;font:var(--mc-ts,italic) var(--mc-tw,900) min(44px,calc(640px * var(--mc-tk,1) / var(--n)),calc(var(--mc-fit,220cqw) * var(--mc-tk,1) / var(--n)))/.9 var(--mc-tf,'BC'),Impact,sans-serif;text-transform:var(--mc-tt,uppercase);letter-spacing:var(--mc-tl,.01em);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:.4em .4em;margin:-.4em -.32em -.36em;max-width:calc(100% + .64em);
  background:var(--mc-ink);-webkit-background-clip:text;background-clip:text;color:var(--mc-lc,transparent);text-shadow:var(--mc-sh,none);filter:var(--mc-fl,drop-shadow(0 3px 0 var(--mc-edge)) drop-shadow(0 -1px 0 var(--mc-edge)))}
+.mclt{--spark:${MC_SPARK}}.mccr{--burst:${MC_BURST};--crack:${MC_CRACK}}
 .mclogo.lt{overflow:visible;background:none;filter:none;color:#fff;font-style:italic;letter-spacing:.055em;padding:.06em .1em .1em;margin:0;max-width:none}
-/* the first and last letters stand taller; a bar of light above and below runs between them */
+/* the first letter stands taller; the fuse starts at its foot and curls up past the last one */
 .mclt{position:relative;display:inline-block;color:#fff;line-height:1}.mclt .w{white-space:nowrap}
 .mclt i{position:relative;z-index:1;font-style:italic;color:#fff;text-shadow:${Array.from({length:12},(_,i)=>`${(.034*Math.cos(i*Math.PI/6)).toFixed(3)}em ${(.034*Math.sin(i*Math.PI/6)).toFixed(3)}em 0 var(--e)`).join(',')},${Array.from({length:8},(_,i)=>`${(.03+(i+1)*.014).toFixed(3)}em ${(.03+(i+1)*.007).toFixed(3)}em 0 ${i<6?'var(--s)':'color-mix(in srgb,var(--s) 45%,#000)'}`).join(',')},0 0 .45em rgba(8,6,30,.9)}
-.mclt .w:first-child i:first-child,.mclt .w:last-child i:last-child:not(:only-child){font-size:1.3em;line-height:.7;vertical-align:-.115em}
-.mclt::before,.mclt::after{content:'';position:absolute;z-index:0;height:.055em;pointer-events:none}
-.mclt::before{left:.95em;right:.7em;top:.035em;background:linear-gradient(90deg,#ffc52e,#fff8dc 22%,#ffc52e 40%,transparent 46% 54%,#c04dff 60%,#fbe8ff 78%,#c04dff);box-shadow:none;filter:drop-shadow(0 0 .1em #c04dff)}
-.mclt::after{left:.75em;right:.95em;bottom:-.045em;background:linear-gradient(90deg,#ff3d9a,#fff 30%,#ff6a3d 52%,#fff 74%,#a45cff);filter:drop-shadow(0 0 .12em #ff3d7a)}
-.mcwm{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-around;align-items:center;overflow:hidden;pointer-events:none;-webkit-mask:var(--wmm);mask:var(--wmm);--wmm:radial-gradient(150px 34px at 50% 50%,transparent 55%,#000)}
-.mch .mcwm{--wmm:radial-gradient(210px 64px at 50% 55%,transparent 50%,#000)}
-.mcwm i{font:800 25px/1 var(--mc-f);font-style:normal;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;color:transparent;-webkit-text-stroke:.8px color-mix(in srgb,var(--mc-b) 70%,var(--mc-a));opacity:.34}
-.mcwm i:nth-child(2n){transform:translateX(2.1em);opacity:.24}
+.mclt .w:first-child i:first-child{font-size:1.3em;line-height:.7;vertical-align:-.115em}
+.mclt{margin-right:.62em}
+.mclt::after{content:'';position:absolute;z-index:0;left:.85em;right:-.1em;bottom:-.075em;height:.085em;border-radius:.05em;background:linear-gradient(180deg,rgba(255,255,255,.35),transparent 45%,rgba(0,0,0,.45)),repeating-linear-gradient(115deg,#f0d9a8 0 .06em,#8a6236 .06em .1em);box-shadow:0 0 0 .022em #1a0c2e}
+.mclt::before{content:'';position:absolute;z-index:2;right:-.92em;bottom:-.075em;width:1em;height:1.12em;background:var(--spark) 100% 100%/100% 100% no-repeat}
+@media (prefers-reduced-motion:no-preference){.mch .mclt::before{animation:mcSpark .9s steps(1) infinite}}
+@keyframes mcSpark{0%,100%{filter:none}30%{filter:brightness(1.25)}55%{filter:brightness(.88)}80%{filter:brightness(1.12)}}
+.mccr{position:relative;display:inline-flex;align-items:center;justify-content:center;line-height:1;isolation:isolate}
+.mccr i{font-style:normal;display:inline-block;transform:skewX(calc(var(--k) * 1deg));color:#ffe11a;margin:0 .012em;text-shadow:${Array.from({length:12},(_,i)=>`${(.036*Math.cos(i*Math.PI/6)).toFixed(3)}em ${(.036*Math.sin(i*Math.PI/6)).toFixed(3)}em 0 #1c0605`).join(',')},${Array.from({length:7},(_,i)=>`calc(var(--d) * ${(.03+(i+1)*.017).toFixed(3)}em) ${(.02+(i+1)*.006).toFixed(3)}em 0 ${i<5?'#ff3324':'#8a0f0c'}`).join(',')},0 .05em .3em #000}
+.mccr::before{content:'';position:absolute;z-index:-1;left:50%;top:50%;width:4.6em;height:2em;transform:translate(-50%,-50%);background:var(--burst) 50%/100% 100% no-repeat}
+.mccr::after{content:'';position:absolute;z-index:2;left:50%;top:50%;width:.2em;height:1.5em;transform:translate(-50%,-50%);background:var(--crack) 50%/100% 100% no-repeat}
 .mcsub{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;font:800 11px/1 var(--mc-f);letter-spacing:.22em;text-transform:uppercase;color:#fff}
 .mcsub::before,.mcsub::after{content:'';flex:0 1 44px;height:2px;background:var(--mc-b)}
 .mcrows{display:flex;flex-direction:column;container-type:inline-size;
