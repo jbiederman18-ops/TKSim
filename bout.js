@@ -339,7 +339,7 @@ function blend(a,b,t){const l=(x,y)=>x+(y-x)*t,ar=(x,y)=>x.map((v,i)=>l(v,y[i]))
 function when(K,t,i){let k=0;while(k<K.length-2&&t>=K[k+1][0])k++;const p=K[k],q=K[k+1],u=clamp((t-p[0])/(q[0]-p[0]),0,1),hit=q[3]&&q[3].hit>=.5;return blend(p[i],q[i],hit?u*u:u*u*(3-2*u))}
 /* ---------- one frame of the pair ---------- */
 /* how low the head reaches, hair and hat too: it's bigger than the mesh under it */
-function crown(f){const K=f.kit;if(!K.tall){const h=K.head.own;let j=0;while(j<K.h&&!h.slice(j*K.w,(j+1)*K.w).some(Boolean))j++;K.tall=clamp((K.cy-j)/PX,2,4.4)}const J=f.bd.at,R=f.g.R[B.Head],p=f.g.X[B.Head][1]+ap(R,[0,J(B.Neck)[1]+.62-J(B.Head)[1],0])[1];return p+Math.min(0,R[4]*K.tall)-Math.abs(R[3])*1.6-Math.abs(R[5])*.6}
+function crown(f){const K=f.kit;if(!K.tall){const h=K.head.own;let j=0;while(j<K.h&&!h.slice(j*K.w,(j+1)*K.w).some(Boolean))j++;K.tall=clamp((K.cy-j)/PX,2,6)}const J=f.bd.at,R=f.g.R[B.Head],p=f.g.X[B.Head][1]+ap(R,[0,J(B.Neck)[1]+.62-J(B.Head)[1],0])[1];return p+Math.min(0,R[4]*K.tall)-Math.abs(R[3])*1.6-Math.abs(R[5])*.6}
 function stand(M,f,P,foe){f.bd=M.b[f.kit.build];f.v=f.v||new Float32Array(M.nv*6);P.at0=P.at;f.g=rig(M,f.bd,P,foe);
  const lo=Math.min(skin(M,f.bd,f.g,P,f.v),crown(f)+.5),y=Math.max(-lo,-lo*P.g+P.at[1]*(1-P.g));f.at=[P.at[0],y,P.at[2]];
  /* nobody's head goes off the side */const hx=f.g.X[B.Head][0]+f.g.R[B.Head][1]*(f.kit.tall+.8),e=13.4-Math.abs(f.g.R[B.Head][4])*2;f.at[0]-=Math.max(0,f.at[0]+hx-e)+Math.min(0,f.at[0]+hx+e);P.at0=f.at;
@@ -396,6 +396,7 @@ const cardPic=async w=>{const k=lookNow(w),u=await LK.draw({g:sexOf(w)},k),i=new
 const css=`#bout{position:fixed;inset:0;z-index:9000;opacity:1;overflow:hidden;cursor:pointer;touch-action:manipulation}#bout.off{opacity:0;transition:opacity .2s}
 #bout canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 #bout .bt{position:absolute;left:0;right:0;bottom:max(7%,env(safe-area-inset-bottom));text-align:center;pointer-events:none;font-family:'BC','Barlow Condensed',Impact,sans-serif;text-transform:uppercase;color:#fff;padding:0 14px}
+@media (min-aspect-ratio:1/1){#bout .bt{bottom:auto;top:5%}}
 #bout .bm{display:inline-block;background:#07050c;color:var(--ba);font:italic 900 24px/1 'BC',Impact,sans-serif;padding:8px 14px 7px;opacity:0}#bout .bm.on{opacity:1}
 #bout .bw{font:italic 900 clamp(34px,10vw,64px)/.95 'BC',Impact,sans-serif;text-wrap:balance;-webkit-text-stroke:6px #07050c;paint-order:stroke fill;opacity:0}#bout .bw.on{opacity:1}
 #bout .bs{position:absolute;right:16px;top:max(14px,env(safe-area-inset-top));font:600 12px 'Barlow',sans-serif;color:#cfc8dc;background:#07050c;padding:6px 8px}`;
