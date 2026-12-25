@@ -78,15 +78,17 @@ async def boot_checks():
                 await q.goto(f'http://127.0.0.1:{port}/index.html'); await q.wait_for_timeout(1500)
                 if errs: problems.append(f'{label}: page errors while booting: ' + ' | '.join(errs)); errs.clear()
                 if not await q.evaluate("titleUp()&&!!document.querySelector('#ttl .ttgo')"): problems.append(f'{label}: the title screen did not open')
-                # Battle for Meatopia opens on its cast screen first: look at it and one wrestler's editor, then start the draft
-                sbs = ["sbsEdit(Object.keys(S.w)[0])", "closeModal();sbsStart()"] if label == 'SBS' else []
-                for js in [pre + steps[0]] + sbs + steps[1:]:
+                # Battle for Meatopia: make a wrestler from the main menu first; they must be in the draft
+                sbs = ["openCaws()", "sbsEdit()", "sbsText('name','Boot Check');sbsTab('hair')", "sbsSave()", "closeModal();titleNew()"] if label == 'SBS' else []
+                for js in sbs + [pre + steps[0]] + steps[1:]:
                     try:
                         await q.evaluate(f"(()=>{{try{{if(typeof TUT!=='undefined'&&TUT&&typeof tutEnd==='function')tutEnd()}}catch(e){{}};{js}}})()")
                     except Exception as e:
                         problems.append(f'{label}: {js} failed: {str(e)[:160]}')
                     await q.wait_for_timeout(500)
                     if errs: problems.append(f'{label}: page errors after {js}: ' + ' | '.join(errs)); errs.clear()
+                if label == 'SBS' and not await q.evaluate("Object.values(S.w).some(w=>w.sbo&&w.name==='Boot Check')"):
+                    problems.append('SBS: a wrestler made on the main menu is not in the game')
                 if pre and not await q.evaluate("!!(S&&S.sbs)" if label == 'SBS' else "!!(S&&S.as)||document.documentElement.classList.contains('as90')"):
                     problems.append(f'{label}: the game did not start on that roster')
             hooks = await pg.evaluate("typeof HOOKS==='object'?Object.fromEntries(Object.entries(HOOKS).map(([k,v])=>[k,v.length])):null")

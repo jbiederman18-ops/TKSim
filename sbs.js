@@ -1,6 +1,6 @@
 /* ===================== BATTLE FOR MEATOPIA: THE ROSTER =====================
    The third roster mode (S.sbs; "SBS" in the code, for Sturgeon Bay Slam, where the first of the cast came from): the characters, drawn in this game's pixel looks (looks.js). This file is
-   the data and the small helpers other files ask; the cast screen, the editor and the hooks are in sbsmode.js.
+   the data and the small helpers other files ask; Create a wrestler (the main menu's) and the hooks are in sbsmode.js.
    One line per character: name|M or F|fan style|align|ring|mic|pop|starting trait|tagline|look (keys and values from OPTS, looks.js).
    Stats are on the base game's curve: every stat keeps its order from Sturgeon Bay Slam and takes the values of the 2026
    roster's best, so ratings, prices and the draft cap work as they do there.

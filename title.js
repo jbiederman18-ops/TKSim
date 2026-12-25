@@ -44,6 +44,7 @@ function menu(l,g){const wait=l.filter(x=>x.turn==='mine'&&x!==g).length;
  const row=(t,d,f,hot)=>`<button class="ttm" onclick="${f}"><b>${t}</b><span${hot?' class="hot"':''}>${d}</span></button>`;
  return `${g?row('New game','2026, All Stars or Battle for Meatopia','titleNew()'):''}
  ${l.length?row('Your games',wait?`Your turn in ${wait} league${wait>1?'s':''}`:`${l.length} saved`,'openGames()',wait):''}
+ ${row('Create a wrestler',(n=>n?`${n} made so far`:'For Battle for Meatopia')(cawCount()),'openCaws()')}
  ${row('Online league','Host or join, 2 to 4 GMs','titleLeague()')}
  ${row('Training camp',l.length?'Learn the game in 4 weeks':'New here? Start here',"titleFresh('camp')",!l.length)}
  ${row('Challenges','One season, one goal',"titleFresh('chal')")}`}
