@@ -150,14 +150,7 @@ POSE={'down':(DOWN,DOWN),'cross':(UND,OVER),'turned':TURN,'hips':(HIPS,HIPS),'gu
 
 # CARD
 W_,H_,EX,CX,CHIN,Q=96,128,10,48,57,10   # the card, the columns past its right edge, its middle, the chin's row, and how many samples across a pixel
-# THE BODY TYPES (the ring's thirteen, in bodies3d.bin's order), in card pixels. wide: half the trunk's width at the chest, waist, hips and thighs; joint: how far out the
-# shoulder joint sits; arm: how thick the arms are (1: athletic man, fit woman); ln: how long; hand: how big
-_M=[(0,10),(.3,9.8),(.6,9.4),(.9,8.3),(1.05,8.1),(1.3,8.6),(1.6,7.4),(1.95,5.6)]; _F=[(0,8),(.3,7.7),(.6,7.4),(.9,6.5),(1.05,6.4),(1.3,6.9),(1.6,5.9),(1.95,4.6)]
-def _b(wide,joint,arm,ln=.76,hand=1,nk=1.1): return dict(wide=wide,joint=joint,arm=arm,ln=ln,hand=hand,nk=nk)
-B2=dict(lean=_b((19,19,20.5,22),26.5,.80,.77,.92,1),athletic=_b((23,24,25.5,26),31,1),big=_b((26,28.5,29,29),32.3,1.08,.76,1.05,1.3),
-        woman=_b((16.5,17,19.5,20),22.5,1),strongwoman=_b((17,17,20,20.5),25,1.16,.76,1.06,1.2),bigwoman=_b((22,23,25,25),28,1.24,.75,1.08,1.25),
-        giant=_b((29,26.5,27.5,28.5),34.3,1.2,.80,1.2,1.4),stocky=_b((27,28.5,28.5,28),31.2,1.14,.70,1.05,1.4),round=_b((25,33,34,32),30.5,1.02,.72,1,1.25),skinny=_b((15,14,16,17.5),22,.60,.78,.85,.85),
-        amazon=_b((20,19,22,23),28.5,1.32,.79,1.16,1.2),roundwoman=_b((21,27,30,29.5),25.5,1.12,.72,1,1.15),slimwoman=_b((13.5,13,16.5,17),20,.84,.78,.92,.95))
+# the body types' measurements (B2) are in tools/bout-mesh.py, which fits the ring's bodies to them too
 for _n,_c in B2.items():
     _f='woman' in _n or _n=='amazon'; _c.update(F=_f,px=11.9 if _f else 10.7,neck=5.5 if _f else 6.95,hs=1.5 if _f else 1.75,smooth=2,rad=[(x,y*_c['arm']) for x,y in(_F if _f else _M)])
     _c['E']=np.interp(np.arange(128),(78,95,112,124),_c['wide']); _c['cx']=float(_c['wide'][0])

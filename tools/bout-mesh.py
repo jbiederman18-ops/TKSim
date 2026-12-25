@@ -5,7 +5,8 @@
     python3 tools/bout-mesh.py /tmp/anny/x/anny/data/mpfb2
 
 The body is MakeHuman's base mesh with its shape targets and skeleton (all CC0, as packed in the "anny" package). Each build is shaped
-(BUILD), given the game's proportions (big hands, broad shoulders, legs a little short), its fists closed and feet smoothed into boots,
+(BUILD), given the game's proportions (big hands, broad shoulders, legs a little short), then the cards' own arms, shoulders and
+trunk (cards(), from B2), its hands given three shapes (HANDS: fist, open, grab) and feet smoothed into boots,
 then cut down to a few thousand triangles. Every build shares the same triangles, weights and outfit coordinates; only where the points
 sit differs, so the file holds one mesh and a set of points for each, and bout.js can mix any two (bodyOf). The head is left off: bout.js puts the card's own pixel head there."""
 import gzip, json, struct, sys
@@ -14,7 +15,7 @@ from pathlib import Path
 import numpy as np
 import fast_simplification as fs
 ROOT = Path(__file__).resolve().parent.parent
-D = Path(sys.argv[1]); TRIS = 3400
+D = Path(sys.argv[1]); TRIS = 4000
 
 def load():
     V, F, G, g = [], [], [], ''
@@ -79,8 +80,13 @@ def shape(fem, muscle, weight, cup=.5, bulk={}, gut=0, vee=0, seat=0):
                 k = .45+.55*np.clip(al/np.linalg.norm(T[i]-a)/.45, 0, 1) if b == 'Arm' else 1+0*al  # an arm grows less where it meets the shoulder, so that stays round
                 V += r*(g_-1)*k[:, None]*W[:, i:i+1]
     return V, J, T
-def rest(V, J, T, sc):
-    """the proportions and the closed fists, worked into the resting body"""
+# the hands a match needs: how far each finger joint bends, how far the fingers spread, and where the three joints of the thumb point (along the hand, across it, out of the palm)
+HANDS = dict(fist=((70, 92, 56), 0, ((.80, .12, .55), (.62, .62, .55), (.10, 1, -.12))),
+             open=((9, 13, 9), 8, ((.62, -.66, .35), (.78, -.55, .22), (.90, -.35, .10))),
+             grab=((34, 48, 34), 5, ((.55, -.35, .75), (.60, .05, .80), (.62, .35, .70))))
+def rest(V, J, T, sc, hand='fist'):
+    """the proportions and the hands, worked into the resting body"""
+    CURL, SPLAY, THUMB = HANDS[hand]
     n = len(B); R = [np.eye(3)]*n; X = np.zeros((n, 3)); S = np.ones((n, 3)); set_ = {}
     for s, sx in (('Left', 1), ('Right', -1)):
         h = BI[s+'Hand']; hd = N(J[BI[s+'HandMiddle1']]-J[h]); ac = J[BI[s+'HandPinky1']]-J[BI[s+'HandIndex1']]; pn = N(np.cross(hd, ac))*sx
@@ -88,11 +94,16 @@ def rest(V, J, T, sc):
         if pn@cv < 0: pn = -pn
         acr = N(ac-hd*(ac@hd))
         for fi, fg in enumerate(('Index', 'Middle', 'Ring', 'Pinky')):
-            fd = N(J[BI[s+'Hand'+fg+'2']]-J[BI[s+'Hand'+fg+'1']]); ax = N(np.cross(fd, N(pn+acr*(1.5-fi)*.1))); acc = 0
-            for k, am in ((1, 70), (2, 92), (3, 56)): acc += am; set_[f'{s}Hand{fg}{k}'] = rot(ax, acc)
+            fd = N(J[BI[s+'Hand'+fg+'2']]-J[BI[s+'Hand'+fg+'1']]); ax = N(np.cross(fd, N(pn+acr*(1.5-fi)*.1))); acc = 0; sp = rot(pn, (fi-1.5)*SPLAY*np.sign(np.cross(hd, acr)@pn))
+            for k, am in zip((1, 2, 3), CURL): acc += am; set_[f'{s}Hand{fg}{k}'] = sp@rot(ax, acc)
         td = [J[BI[s+'HandThumb2']]-J[BI[s+'HandThumb1']], J[BI[s+'HandThumb3']]-J[BI[s+'HandThumb2']], T[BI[s+'HandThumb3']]-J[BI[s+'HandThumb3']]]
-        for k, (d0, g) in enumerate(zip(td, (.80*hd+.12*acr+.55*pn, .62*hd+.62*acr+.55*pn, .10*hd+1*acr-.12*pn))):
+        for k, (d0, g) in enumerate(zip(td, [q[0]*hd+q[1]*acr+q[2]*pn for q in THUMB])):
             ax = np.cross(N(d0), N(g)); l = np.linalg.norm(ax); set_[f'{s}HandThumb{k+1}'] = rot(ax, np.degrees(np.arctan2(l, N(d0)@N(g)))) if l > 1e-6 else np.eye(3)
+    V = V.copy(); f0 = V.copy()
+    for s in ('Left', 'Right'):
+        for fg in ('Thumb', 'Index', 'Middle', 'Ring', 'Pinky'):
+            for k in (1, 2, 3):
+                b = BI[f'{s}Hand{fg}{k}']; d = N(T[b]-J[b]); r = f0-J[b]; r = r-(r@d)[:, None]*d; V += r*(.38*W[:, b])[:, None]  # chunky fingers, as on the cards
     for i, b in enumerate(B):
         p = PAR[i]
         if p < 0: X[i] = J[i]
@@ -160,30 +171,72 @@ def lines(n, V, jt, gut):
     for s, w in zip(('Left', 'Right'), legs):
         a, c = at(s+'UpLeg'), at(s+'Leg'); d = c-a; l = np.linalg.norm(d); d = d/l; q = V-a; al = np.clip(q@d/l, 0, 1); q = q-(q@d)[:, None]*d; V += q*((-.13*np.sin(np.pi*np.clip(al*1.25, 0, 1)))*w)[:, None]
     return V
+# WHAT THE CARDS' BODIES MEASURE (tools/card-bodies.py), in card pixels. wide: half the trunk's width at the chest, waist, hips and thighs; joint: how far out the
+# shoulder joint sits; arm: how thick the arms are (1: athletic man, fit woman); ln: how long; hand: how big
+_M=[(0,10),(.3,9.8),(.6,9.4),(.9,8.3),(1.05,8.1),(1.3,8.6),(1.6,7.4),(1.95,5.6)]; _F=[(0,8),(.3,7.7),(.6,7.4),(.9,6.5),(1.05,6.4),(1.3,6.9),(1.6,5.9),(1.95,4.6)]
+def _b(wide,joint,arm,ln=.76,hand=1,nk=1.1): return dict(wide=wide,joint=joint,arm=arm,ln=ln,hand=hand,nk=nk)
+B2=dict(lean=_b((19,19,20.5,22),26.5,.80,.77,.92,1),athletic=_b((23,24,25.5,26),31,1),big=_b((26,28.5,29,29),32.3,1.08,.76,1.05,1.3),
+        woman=_b((16.5,17,19.5,20),22.5,1),strongwoman=_b((17,17,20,20.5),25,1.16,.76,1.06,1.2),bigwoman=_b((22,23,25,25),28,1.24,.75,1.08,1.25),
+        giant=_b((29,26.5,27.5,28.5),34.3,1.2,.80,1.2,1.4),stocky=_b((27,28.5,28.5,28),31.2,1.14,.70,1.05,1.4),round=_b((25,33,34,32),30.5,1.02,.72,1,1.25),skinny=_b((15,14,16,17.5),22,.60,.78,.85,.85),
+        amazon=_b((20,19,22,23),28.5,1.32,.79,1.16,1.2),roundwoman=_b((21,27,30,29.5),25.5,1.12,.72,1,1.15),slimwoman=_b((13.5,13,16.5,17),20,.84,.78,.92,.95))
+CARDPX = 51.5; RINGPX = 8.2  # the card's trunk from chin to belt; a ring unit in pixels (bout.js, PX)
+def ss(a, b, x): t = np.clip((x-a)/(b-a), 0, 1); return t*t*(3-2*t)
+def cards(n, V, jt):
+    """the card's body, at the ring's size: how thick the arms are all the way down, how far out the shoulders sit, how wide the trunk is"""
+    c = B2[n]; fem = 'woman' in n or n == 'amazon'; at = lambda b: jt[ri(b)]; V = V.copy(); jt = jt.copy(); used = np.zeros(len(V), bool); used[np.unique(body)] = 1
+    nk = at('Neck')[1]+.25; belt = at('Hips')[1]+.55; k0 = (nk-belt)*RINGPX/CARDPX; arms = {s: sum(RW[:, ri(s+b)] for b in ('Arm', 'ForeArm', 'Hand')) for s in ('Left', 'Right')}; both = arms['Left']+arms['Right']
+    X, Y = zip(*(_F if fem else _M)); new = V.copy()
+    for s in ('Left', 'Right'):
+        for p, q, o in (('Arm', 'ForeArm', 0), ('ForeArm', 'Hand', 1)):
+            p, w, q = at(s+p), RW[:, ri(s+p)], at(s+q); d = N(q-p); L = np.linalg.norm(q-p); al = (V-p)@d/L; r = (V-p)-((V-p)@d)[:, None]*d; R = np.linalg.norm(r, axis=1); xs = np.linspace(0, 1, 9)
+            have = np.array([np.median(R[used & (w > .5) & (np.abs(al-x) < .1)]) if (used & (w > .5) & (np.abs(al-x) < .1)).any() else np.nan for x in xs]); ok = ~np.isnan(have)
+            g = np.interp(o+np.clip(al, 0, 1), X, Y)*c['arm']*ARMK/RINGPX/np.interp(np.clip(al, 0, 1), xs[ok], have[ok]); g = 1+(g-1)*(ss(-.1, .4, al) if o == 0 else 1); new += r*((g-1)*w)[:, None]
+    V = new
+    # the trunk, row by row, full at the chest and half way at the belt, where the ring's legs take over; the shoulders go out with it
+    rows = np.linspace(belt-.6, nk-1.1, 14); tor = np.clip(1-both-RW[:, ri('Neck')]-RW[:, ri('Head')], 0, 1); t = lambda y: np.clip((nk-y)/(nk-belt), 0, 1.1)
+    want = np.interp(t(rows), (.40, .74, 1.07), c['wide'][:3])*k0/RINGPX; have = np.array([np.abs(V[used & (both < .15) & (np.abs(V[:, 1]-y) < .25), 0]).max() for y in rows]); g = 1+(want/have-1)*np.interp(t(rows), (.55, 1), (1, .5))
+    g = np.clip(np.convolve(np.pad(g, 2, 'edge'), np.ones(5)/5, 'valid'), .88, 1.35); g = np.interp(V[:, 1], rows, g); leg = sum(RW[:, ri(s+b)] for s in ('Left', 'Right') for b in ('UpLeg', 'Leg', 'Foot'))
+    ax = at('LeftArm')[0]; dx = np.clip(c['joint']*k0/RINGPX-ax, -.25, .55); m = 1+(g-1)*tor*(1-np.clip(leg*1.5, 0, 1))
+    V[:, 0] = V[:, 0]*(1+(m-1)*(1-both))+np.sign(V[:, 0])*dx*both; V[:, 2] = jt[0][2]+(V[:, 2]-jt[0][2])*(1+(m-1)*.4)
+    for s, sx in (('Left', 1), ('Right', -1)):
+        for b in ('Arm', 'ForeArm', 'Hand'): jt[ri(s+b), 0] += sx*dx
+    # where the arm meets the chest, one round shape
+    seam = np.clip(1-np.abs(smooth(np.repeat(both[:, None], 3, 1), body, np.ones(len(V)), 4, .5)[:, 0]-.5)/.5, 0, 1); return smooth(V, body, seam, 5, .5), jt
+ARMK = .88
+def made(q):
+    n, a, p = q; V0_, J, T = shape(**a); one = {}
+    for h in HANDS:
+        V, X = rest(V0_, J, T, p, h); jt = np.array([X[BI[b]] for b in RB])
+        V = smooth(V, body, np.clip(foot*1.2, 0, 1), 10, .5); nm = normals(V, body); V += nm*(.13*np.clip(foot+shin*(V[:, 1:2][:, 0] < jt[ri('LeftLeg'), 1]-1.3), 0, 1))[:, None]
+        V = lines(n, V, jt, a.get('gut', 0)); V, jt = cards(n, V, jt); lo = V[np.unique(body), 1].min(); V[:, 1] -= lo; jt[:, 1] -= lo
+        for s in ('Left', 'Right'): V += (V-jt[ri(s+'Hand')])*(.14*RW[:, ri(s+'Hand')])[:, None]
+        one[h] = V
+    return n, one['fist'], jt, one
 SH = []
-for n, a, p in BUILD:
-    V, J, T = shape(**a); V, X = rest(V, J, T, p); jt = np.array([X[BI[b]] for b in RB])
-    V = smooth(V, body, np.clip(foot*1.2, 0, 1), 10, .5); nm = normals(V, body); V += nm*(.13*np.clip(foot+shin*(V[:, 1:2][:, 0] < jt[ri('LeftLeg'), 1]-1.3), 0, 1))[:, None]
-    V = lines(n, V, jt, a.get('gut', 0)); lo = V[np.unique(body), 1].min(); V[:, 1] -= lo; jt[:, 1] -= lo
-    # the bottom of the head, where the picture of it goes
-    ch = V[np.unique(body[head[body].any(1)])]; SH.append((n, V, jt))
+from multiprocessing import get_context
+with get_context('fork').Pool(4) as pl: SH = pl.map(made, BUILD, 1)
 # cut down on the athletic body; every kept point is one of the original's, so the other builds follow
 ids = np.unique(body); re = np.full(len(V0), -1); re[ids] = np.arange(len(ids)); base = SH[1][1][ids]
-pts, tri = fs.simplify(base.astype(np.float32), re[body].astype(np.int32), target_count=TRIS, agg=4)
+big = SH[1][3]['grab'].copy(); hw = {s: RW[:, ri(s+'Hand')] for s in ('Left', 'Right')}  # with the hands half closed and drawn large, so they keep their fingers
+for s in hw: h = SH[1][2][ri(s+'Hand')]; big += (big-h)*(.45*hw[s])[:, None]
+big = big[ids]
+pts, tri = fs.simplify(big.astype(np.float32), re[body].astype(np.int32), target_count=TRIS, agg=4)
 from scipy.spatial import cKDTree
-near = cKDTree(base).query(pts)[1]; tri = near[tri]; tri = tri[(tri[:, 0] != tri[:, 1]) & (tri[:, 1] != tri[:, 2]) & (tri[:, 0] != tri[:, 2])]
+near = cKDTree(big).query(pts)[1]; tri = near[tri]; tri = tri[(tri[:, 0] != tri[:, 1]) & (tri[:, 1] != tri[:, 2]) & (tri[:, 0] != tri[:, 2])]
 use = np.unique(tri); back = np.full(len(ids), -1); back[use] = np.arange(len(use)); tri = back[tri]; keep = ids[use]
 w = RW[keep]; top = np.argsort(-w, 1)[:, :4]; tw = np.take_along_axis(w, top, 1); tw /= tw.sum(1, keepdims=True); q = np.round(tw*255).astype(int); q[:, 0] += 255-q.sum(1)
 # outfit coordinates: per triangle its part (1 trunk, 2 neck, 3 upper arm, 4 forearm, 5 hand, 6 thigh, 7 shin, 8 foot) and side; per corner how far round and how far down
-_, V, J = SH[1]; P = V[keep]
+_, V, J, _h = SH[1]; P = V[keep]
 grp = {1: ['Hips', 'Spine', 'Spine1', 'Spine2', 'LeftShoulder', 'RightShoulder'], 2: ['Neck', 'Head'], 3: ['LeftArm', 'RightArm'], 4: ['LeftForeArm', 'RightForeArm'], 5: ['LeftHand', 'RightHand'], 6: ['LeftUpLeg', 'RightUpLeg'], 7: ['LeftLeg', 'RightLeg'], 8: ['LeftFoot', 'RightFoot']}
 gw = np.stack([w[:, [ri(b) for b in grp[k]]].sum(1) for k in range(1, 9)], 1); part = gw[tri].sum(1).argmax(1)+1
 nk, hp = J[ri('Neck')], J[ri('Hips')]; belt = hp[1]+.55; arm_y = J[ri('LeftArm'), 1]-1.1
 cw = np.abs(P[(np.abs(P[:, 1]-arm_y) < .35) & (gw.argmax(1) == 0), 0]).max(); nrm = normals(base, re[body])[back[use] if 0 else use]
+FW = np.stack([np.zeros(len(V0))+.35]+[sum(W[:, BI[f'{s}Hand{q}{k}']] for s in ('Left', 'Right') for k in (1, 2, 3)) for q in ('Thumb', 'Index', 'Middle', 'Ring', 'Pinky')], 1); FING = FW[keep].argmax(1)
 side = (P[tri][:, :, 0].mean(1) > 0).astype(int); uv = np.zeros((len(tri), 3, 2)); bk = np.zeros(len(tri), int)
 for t, f in enumerate(tri):
     p = P[f]; s = 'Left' if side[t] else 'Right'; k = part[t]
-    if k <= 2:
+    if k == 5: uv[t] = FING[tri[t]].max(0)*40+8, 128  # which finger: bout.js draws a line between them
+    elif k <= 2:
         uv[t, :, 0] = np.clip(p[:, 0]/cw, -1.27, 1.27)*100+128; uv[t, :, 1] = np.clip((nk[1]+.25-p[:, 1])/(nk[1]+.25-belt)*6.35, -1, 10)*20+20
         bk[t] = nrm[f][:, 2].mean() < -.05
     else:
@@ -191,11 +244,14 @@ for t, f in enumerate(tri):
         u = np.cross(d, [0, 0, 1.]); u = N(u); f_ = np.cross(u, d); r = p-a; al = r@d/L; r = r-(r@d)[:, None]*d; an = np.arctan2(r@u, r@f_); an = np.where(an-an[0] > np.pi, an-2*np.pi, np.where(an-an[0] < -np.pi, an+2*np.pi, an))
         uv[t, :, 0] = np.clip(an/np.pi*100+128, 0, 255); uv[t, :, 1] = np.clip(al*140+56, 0, 255)
 uv = np.clip(np.round(uv), 0, 255).astype(np.uint8)
-out = [struct.pack('<4sHHHH', b'BOD1', len(keep), len(tri), len(RB), len(SH))]
+out = [struct.pack('<4sHHHH', b'BOD2', len(keep), len(tri), len(RB), len(SH))]
 par = [RB.index(owner(B[PAR[BI[b]]])) if PAR[BI[b]] >= 0 else 255 for b in RB]
 out += [bytes(par), top.astype(np.uint8).tobytes(), q.astype(np.uint8).tobytes(), tri.astype('<u2').tobytes(), (part+8*side+16*bk).astype(np.uint8).tobytes(), uv.tobytes()]
-for n, V, J in SH: out += [np.round(J*500).astype('<i2').tobytes(), np.round(V[keep]*500).astype('<i2').tobytes()]
+# the other hands: the points that move, and for each body where they go
+mv = np.nonzero(np.max([np.abs(o[h]-o['fist'])[keep].max(1) for _, _, _, o in SH for h in ('open', 'grab')], 0) > 2e-3)[0]
+out += [struct.pack('<HH', len(mv), 2), mv.astype('<u2').tobytes()]
+for n, V, J, o in SH: out += [np.round(J*500).astype('<i2').tobytes(), np.round(V[keep]*500).astype('<i2').tobytes()]+[np.round((o[h]-V)[keep][mv]*500).astype('<i2').tobytes() for h in ('open', 'grab')]
 # each block starts on an even byte
 blob = b''
 for o in out: blob += o+(b'\0' if len(o) % 2 else b'')
-(ROOT/'bodies3d.bin').write_bytes(blob); print(len(keep), 'points,', len(tri), 'triangles,', len(blob)//1024, 'KB; tall:', [(n, round(float(V[keep][:, 1].max()), 1), 'waist', round(float(np.ptp(V[keep][np.abs(V[keep][:, 1]-J[1][1]) < .5][:, 2])), 1)) for n, V, J in SH])
+(ROOT/'bodies3d.bin').write_bytes(blob); print(len(keep), 'points,', len(mv), 'in the hands,', len(tri), 'triangles,', len(blob)//1024, 'KB; tall:', [(n, round(float(V[keep][:, 1].max()), 1), 'waist', round(float(np.ptp(V[keep][np.abs(V[keep][:, 1]-J[1][1]) < .5][:, 2])), 1)) for n, V, J, _ in SH])
