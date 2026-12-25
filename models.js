@@ -59,13 +59,16 @@ function hips(B,pose,ch,cx1){const build=B.build;const K=GAP[build]||0,E=[];for(
   if(C.length){const mid=v=>v.sort((a,b)=>a-b)[v.length>>1],c=mid(C),l=Math.max(4,c-mid(Lx)),r=Math.max(4,mid(Rx)-c)+4;B.ctr=c;B.sr=r;cx1=l;for(let p=0;p<W*H;p++)if(B.pa[p]===1){const x=p%W+.5-(CX+Math.round((c-CX)*clamp(((p/W|0)-CHIN)/15,0,1)));B.a[p]=x/(x<0?l:r)*ch}}}
  for(let p=0;p<W*H;p++)if(B.pa[p]===1){const y=(p/W|0)-CHIN,t=clamp((y-(tw?8:26))/16,0,1);B.b[p]=low_(B.b[p]*(1-t)+(y-3)/8.1*t)}
  return cx1}
+/* a drawn hand has a lit side (h), skin (s), shade (d) and lines (k); this rounds it off as the arms are, with a half step where skin meets the light (l) and
+   the shade (m). v(i, j): the part at a place, or 0 */
+function round(v){return (i,j)=>{const q=v(i,j);if(q!=='s')return q;const N=[[1,0],[-1,0],[0,1],[0,-1]];if(N.some(([a,b])=>v(i+a,j+b)==='d'||v(i+a,j+b)==='s'&&v(i+a*2,j+b*2)==='d'&&v(i-a,j-b)==='s'))return 'm';return N.some(([a,b])=>v(i+a,j+b)==='h')?'l':q}}
 /* the hand on an arm that hangs, drawn for the right of the picture with its thumb towards the body: the back of a loose fist, about as wide as
    half the face. A big man's is a little wider, a woman's a little smaller */
 const HANG_H=['...hhssssdd..','..hhsssssddd.','.hhssssssssdd','hhhsssssssssd','hhssssssssssd','hhskhhsssssdd','hsskhsssssssd','hsskssssssssd','hsdkhhskhhskd','hsdkhsskhsskd','ddkkhsskhsskd','.kkkhsskhsskd','...khsskhsskd','...kdsdkdsdkd','...kddkkddkd.','....dd..dd...'];
 /* on a hip: an open hand, the four fingers laid forward over the hip and pointing down a little, the thumb behind */
 const HIP_H=['........hhssss','......hhhsssss','....hhhhssssss','..hhhhsssssssd','hhhhssskssssdd','hssskkkhssssdd','dkkkhhhssksdd.','.hhhssskkssdd.','.dskkkkhhssd..','..khhhhsskd...','..hssskkkdd...','..dkkkhhsd....','....hhssd.....','....ddd.......'];
-function handOn(B,s,x,y,pose){const F=/woman/.test(B.build),hip=pose==='hips'||pose==='flex1'&&!s;if(hip){y-=3;x+=s?-3.5:3.5}const M=(hip?HIP_H:HANG_H).flatMap((q,j)=>!F&&(j===3||hip&&j===12)?[q,q]:[q]).map(q=>[...q].map((c,i)=>(B.build==='big'?[1,6,10]:F?[]:[6,10]).includes(i)?c+c:c).join('')),w=M[0].length,x0=Math.round(x-(w-1)/2+(s?-.5:.5)),g=(i,j)=>{const q=(M[j]||'')[s?i:w-1-i];return q&&q!=='.'?q:0},cv=s?{h:5,s:4,d:3,k:1}:{h:3,s:4,d:5,k:1};
-  for(let j=0;j<=M.length;j++)for(let i=-1;i<=w;i++){const q=g(i,j),X=x0+i,Y=y+j;if(X<0||X>=W||Y>=H||!q&&!(g(i-1,j)||g(i+1,j)||g(i,j-1)))continue;const p=Y*W+X;B.pa[p]=5;B.lf[p]=s;B.lv[p]=q?cv[q]:1;B.ln[p]=q&&q!=='k'?0:1;B.a[p]=s?.6:-.4;B.b[p]=(j+1)/M.length}}
+function handOn(B,s,x,y,pose,hf){const F=/woman/.test(B.build),hip=pose==='hips'||pose==='flex1'&&!s;if(hip){y-=3;x+=s?-3.5:3.5}const M=(hip?HIP_H:HANG_H).flatMap((q,j)=>!F&&(j===3||hip&&j===12)?[q,q]:[q]).map(q=>[...q].map((c,i)=>(B.build==='big'?[1,6,10]:F?[]:[6,10]).includes(i)?c+c:c).join('')),w=M[0].length,x0=Math.round(x-(w-1)/2+(s?-.5:.5)),g=(i,j)=>{const q=(M[j]||'')[s?i:w-1-i];return q&&q!=='.'?q:0},T=round(g),cv=s?{h:5,l:4.5,s:4,m:3.5,d:3,k:1}:{h:3,l:3.5,s:4,m:4.5,d:5,k:1};
+  for(let j=0;j<=M.length;j++)for(let i=-1;i<=w;i++){const q=g(i,j),X=x0+i,Y=y+j;if(X<0||X>=W||Y>=H||!q&&!(g(i-1,j)||g(i+1,j)||g(i,j-1)))continue;const p=Y*W+X;B.pa[p]=5;B.lf[p]=s;const l=q?cv[T(i,j)]:1;B.lv[p]=l|0;hf[p]=l%1?1:0;B.ln[p]=q&&q!=='k'?0:1;B.a[p]=s?.6:-.4;B.b[p]=(j+1)/M.length}}
 /* an arm that hangs down: the maps bulge at the elbow and pinch at the wrist, so from below the shoulder it is laid out again with an even
    taper, a little fuller at the top of the forearm, and lit as one round shape. hf: half a step lighter */
 function hang(B,hf,loose,pose,sides){const K=Object.keys(B).filter(k=>B[k]&&B[k].length===W*H),Y0=73;for(const s of sides){const m={3:[0,0,0],4:[0,0,0],5:[0,0,0]};let yh=0;
@@ -91,7 +94,7 @@ function hang(B,hf,loose,pose,sides){const K=Object.keys(B).filter(k=>B[k]&&B[k]
      if(f>.27&&f<.33&&u>.5&&u<.84)v=Math.max(2,v-.5);if(y<Y0&&y<70&&v>3)v=Math.max(v,B.lv[p]===5?5:v);B.lv[p]=v|0;hf[p]=v%1?1:0}}
   /* a hand on the hip uncovers the hip, as far out as the thigh under it */
   let bH=-1,yl=0;for(let p=0;p<W*H;p++)if(B.pa[p]===5&&B.lf[p]===s)yl=Math.max(yl,p/W|0);if(pose==='hips'||pose==='flex1'){const y=Math.min(H-1,yl+3);for(let k=0,x=s?W-1:0;k<40;k++,x+=s?-1:1)if(B.pa[y*W+x]===1||B.pa[y*W+x]===2){bH=x;break}}
-  for(let p=0;p<W*H;p++)if(B.pa[p]===5&&B.lf[p]===s){B.pa[p]=0;B.ln[p]=0;const x=p%W;const y=p/W|0,bx=hip&&bH>=0?back(Math.round(H_.xT+(out(bH)-H_.xT)*clamp((y-yh+2)/9,0,1))):bH;if(bH>=0&&(s?x<=bx:x>=bx)){let k=x;while(k!==CX&&B.pa[y*W+k]!==1&&B.pa[y*W+k]!==2)k+=s?-1:1;if(k!==CX){for(const q of K)B[q][p]=B[q][y*W+k+(s?-2:2)];B.ln[p]=x===bx?1:0}}}handOn(B,s,hip?back((H_.Wi+H_.Wo)/2):c1,yh,pose)}}
+  for(let p=0;p<W*H;p++)if(B.pa[p]===5&&B.lf[p]===s){B.pa[p]=0;B.ln[p]=0;const x=p%W;const y=p/W|0,bx=hip&&bH>=0?back(Math.round(H_.xT+(out(bH)-H_.xT)*clamp((y-yh+2)/9,0,1))):bH;if(bH>=0&&(s?x<=bx:x>=bx)){let k=x;while(k!==CX&&B.pa[y*W+k]!==1&&B.pa[y*W+k]!==2)k+=s?-1:1;if(k!==CX){for(const q of K)B[q][p]=B[q][y*W+k+(s?-2:2)];B.ln[p]=x===bx?1:0}}}handOn(B,s,hip?back((H_.Wi+H_.Wo)/2):c1,yh,pose,hf)}}
 /* ---- arms. Every arm, in every pose, is drawn here as one limb: a shoulder, an elbow and a wrist, with the thickness of the body it's on.
    The torso is the one with its arms down, and what the arms hid is filled in. An arm that hangs or rests on the hip is hang() above; a bent
    one keeps that same shoulder, which belongs to the body, and limb() grows out of it; only a raised arm and the far arm of a turned body have a shoulder of their own. ---- */
@@ -127,7 +130,7 @@ function limb(B,hf,s,J,E,Z,r,peak,up=peak,behind,own,fold){const X=x=>s?x:W-1-x,
   /* the shoulder grows out of the chest: no edge above the joint, a crease from there to the armpit */
   if(over&&behind&&y>J[1]+1)continue;if(over&&!own&&!up&&!behind&&id===3&&B.pa[p]<3&&x<J[0]-r[0]*.4&&y<J[1]+r[0]*.3)continue;if(over&&id!==4&&u&&u[4]<.12){if(up){if(u[4]<.02&&id===3)continue;l=Math.max(l,3.5)}else if(y<J[1]&&!own)l=4}else if(over&&id===3&&!up&&!behind&&!own&&u&&u[4]>.2&&u[4]<.5&&!G[y*W+x-Math.round(1+(u[4]-.2)*5)])l=u[4]<.3?3:2;
   B.pa[p]=fore?4:3;B.lf[p]=s;B.b[p]=fore?clamp(id===4?.1+f[4]*.9:.05,0,.99):clamp(id===6?.3:own?.5+u[4]*.45:u[4]*1.1,-.1,1);B.a[p]=(s?.1:-.1)+around*1.35*(s?-1:1);B.lv[p]=l|0;hf[p]=l%1?1:0;B.ln[p]=0;
-  if(edge&&(id===4||u&&u[4]>.62))B.ln[p]=1}
+  if(edge&&(id===4||u&&u[4]>.62&&!own))B.ln[p]=1}
  /* a forearm that folds back shades the upper arm at the crook of the elbow */
  if(fold)for(let y=0;y<H;y++)for(let x=CX;x<W-2;x++){const p=y*W+X(x),g=G[y*W+x],f=i=>{const q=G[y*W+x+i];return q&&q[3]===4&&q[5]&&q[5][4]>.12};if(g?g[3]===4:B.pa[p]!==1&&B.pa[p]!==3)continue;if(f(1)){B.lv[p]=2;hf[p]=0;if(B.pa[p]===1){B.pa[p]=3;B.lf[p]=s;B.b[p]=.2;B.a[p]=s?.1:-.1;B.ln[p]=0}}else if(f(2)&&B.lv[p]>3){B.lv[p]=3;hf[p]=0}}
  /* and its shadow on the other arm */
@@ -157,7 +160,7 @@ function arms(B,hf,q){const {pose,loose}=q,F=/woman/.test(B.build);if(F){fuller(
  for(const s of[0,1])if(!hangs(s))unarm(B,ms[s],s,up.includes(kind(s))&&(kind(s)==='head'?1.5:5),!!row[s]);
  for(const s of pose==='cross'?[1,0]:[0,1]){if(hangs(s))continue;const m=ms[s],k=kind(s),J=row[s]?[row[s][0],YS,0]:[m.x,m.y,0],r0=row[s]?row[s][1]:m.r,out=x=>s?x:W-1-x,own=!!row[s];
   /* turned away: the far arm hangs behind the chest, so the chest's edge runs down in front of it and shades it */
-  if(k==='turned'){const e=[lim(m.so-m.r*.7+1.5,m.r*.7),(m.y+m.yw)/2+2,0],z=[lim(m.xw,m.rw),m.yw+1,0];limb(B,hf,s,J,e,z,[m.r,m.r*.7,m.rw],null,0,s);handOn(B,s,out(m.xw),m.yw,pose);
+  if(k==='turned'){const e=[lim(m.so-m.r*.7+1.5,m.r*.7),(m.y+m.yw)/2+2,0],z=[lim(m.xw,m.rw),m.yw+1,0];limb(B,hf,s,J,e,z,[m.r,m.r*.7,m.rw],null,0,s);handOn(B,s,out(m.xw),m.yw,pose,hf);
    const y0=Math.round(m.y+m.r*.15);for(let y=y0;y<m.yw;y++)for(let x=CX+6,d=0;x<W;x++){const p=y*W+x;if(B.pa[p]!==3&&B.pa[p]!==4)continue;if(!d&&B.pa[p-1]!==1)break;const f=(y-y0)/6,w=f<1?1:2;if(d<w)B.lv[p]=2,hf[p]=f<.4?1:0;else if(d<w+2&&f>.5)B.lv[p]=3,hf[p]=0;else break;d++}
    /* and the armpit's fold runs up into the chest */
    let xe=0;for(let x=CX+6;x<W&&!xe;x++)if(B.pa[y0*W+x]>2)xe=x;for(let i=0;xe&&i<5;i++)for(let j=0;j<(i<3?2:1);j++){const p=(y0-i+j)*W+xe-i;if(B.pa[p]&&B.pa[p]!==2){B.lv[p]=i<3&&!j?2:3;hf[p]=0}}continue}
@@ -166,9 +169,9 @@ function arms(B,hf,q){const {pose,loose}=q,F=/woman/.test(B.build);if(F){fuller(
    limb(B,hf,s,[m.x-m.r*.5,m.y-m.r*.35,0],[ex,ey,0],[out(z[0]),z[1],0],[m.r*.9,rf,z[2]+g],[Math.max(m.x-m.r*.55,ex-rf-m.r*.8),ey-m.r*.24,0,m.r*.88]);hand5(B,s,hx,a[1],a[2]);cap(B,m,s,m.x-m.r*1.15,m.y-m.r*.2,1);continue}
   const ey=m.y+(m.yw-m.y)*.5;
   /* a hand at the head: the upper arm goes out to the side as in a flex, and a slimmer forearm comes back to the head, clear of the shoulder */
-  if(k==='head'){const rf=m.r*.62,e=[Math.max(W+.4,Math.min(W+6,m.med+30))-rf,m.y+m.r*.12,3],z=q.head(e).wrist;limb(B,hf,s,[m.x-m.r*.9,m.y-m.r*.12,0],e,[z[0],z[1],9],[m.r*.82,rf,z[2]+g*.6],null,1,0,0,1);
+  if(k==='head'){const rf=m.r*(F?.7:.62),e=[Math.max(W+.4,Math.min(W+6,m.med+30))-rf,m.y+m.r*(F?-.04:.12),3],z=q.head(e).wrist;limb(B,hf,s,F?[m.x-m.r*.55,m.y,0]:[m.x-m.r*.9,m.y-m.r*.12,0],e,[z[0],z[1],9],[m.r*(F?.97:.82),rf,z[2]+g*.6],null,1,0,0,1);
    cap(B,m,s,m.x-m.r*.55,m.y-m.r*.42);continue}
-  if(k==='cross'){const e=[lim(m.so-re+1,re),ey-2,3],rw=m.rw+.8;if(s)limb(B,hf,s,J,e,[CX-14,ey-7,6],[r0,re,rw],null,0,0,1);else{const xr=Math.round(m.x-m.r-4);limb(B,hf,s,J,e,[W-1-xr-2,ey-9,14],[r0,re,rw],null,0,0,1);fold(B,xr,Math.round(ey-9-7))}continue}
+  if(k==='cross'){const e=[lim(m.so-re+1,re),ey-2,3],rw=m.rw+.8;if(s)limb(B,hf,s,J,e,[CX-14,ey-7,6],[r0,re,rw],null,0,0,1);else{const xr=Math.round(m.x-m.r-4);limb(B,hf,s,J,e,[W-1-xr-2,ey-9,14],[r0,re,rw],null,0,0,1);fold(B,xr,Math.round(ey-9-7),hf)}continue}
   if(k==='pray'){const yb=Math.round(ey-6);B.palms=yb-4;limb(B,hf,s,J,[lim(m.so-re+1,re),ey-1,3],[CX+5,yb-3,12],[r0,re,m.rw+g],null,0,0,1);continue}
   /* a hand held up in front: the forearm folds back up over the upper arm */
   const a=q.at(s),hx=Math.round(out(Math.min(s?a[0]:W-1-a[0],W-9)));const z=q.wrist(s,hx,a[2]);
@@ -179,15 +182,15 @@ function arms(B,hf,q){const {pose,loose}=q,F=/woman/.test(B.build);if(F){fuller(
   if(q.length<7)for(const z of q){let c=z;while(B.pa[c]!==1&&c%W!==CX)c+=c%W<CX?1:-1;for(const k of['pa','lf','a','b'])B[k][z]=B[k][c];B.lv[z]=2;B.ln[z]=0}}
 }
 /* the hand laid on the other arm when they're crossed */
-function fold(B,xr,y0){const F=/woman/.test(B.build)&&B.build!=='bigwoman',FD=F?FOLD.filter((_,j)=>j!==1&&j!==9).map(l=>l.slice(0,3)+l.slice(4)):FOLD,g=(a,b)=>{const q=(FD[b]||'')[a];return q&&q!=='.'?q:0};
- for(let j=-1;j<=FD.length;j++)for(let i=0;i<=FD[0].length;i++){const q=g(i,j),p=(y0+j)*W+xr+i;if(!q&&!(g(i-1,j)||g(i,j-1)||g(i,j+1))||i===0&&!q)continue;B.pa[p]=5;B.lf[p]=0;B.lv[p]=q?{h:5,s:4,d:3,k:1}[q]:1;B.ln[p]=q&&q!=='k'?0:1;B.a[p]=-.4;B.b[p]=1}}
+function fold(B,xr,y0,hf){const F=/woman/.test(B.build)&&B.build!=='bigwoman',FD=F?FOLD.filter((_,j)=>j!==1&&j!==9).map(l=>l.slice(0,3)+l.slice(4)):FOLD,g=(a,b)=>{const q=(FD[b]||'')[a];return q&&q!=='.'?q:0},T=round(g);
+ for(let j=-1;j<=FD.length;j++)for(let i=0;i<=FD[0].length;i++){const q=g(i,j),p=(y0+j)*W+xr+i;if(!q&&!(g(i-1,j)||g(i,j-1)||g(i,j+1))||i===0&&!q)continue;B.pa[p]=5;B.lf[p]=0;const z=T(i,j);B.lv[p]=q?{h:5,l:4,s:4,m:3,d:3,k:1}[z]:1;hf[p]='lm'.includes(z||'-')?1:0;B.ln[p]=q&&q!=='k'?0:1;B.a[p]=-.4;B.b[p]=1}}
 /* the sheet an outfit is laid out on for a 3D body (modelDraw's kit) */
 function sheetMap(F){const n=W*H,o={pa:new Uint8Array(n),lf:new Uint8Array(n),lv:new Uint8Array(n).fill(4),ln:new Uint8Array(n),a:new Float32Array(n),b:new Float32Array(n)},A=F?1.62:1.85;
  for(let j=0;j<82;j++)for(let i=7;i<89;i++){const p=j*W+i,u=(i+.5-CX)/32;o.b[p]=j/9-1;o.a[p]=u*A;o.pa[p]=o.b[p]<0&&Math.abs(u)<.5?2:1;o.lf[p]=u>0?1:0}
  for(let t=0;t<4;t++)for(let j=0;j<22;j++)for(let i=0;i<22;i++){const p=(84+j)*W+t*24+i;o.pa[p]=t<2?3:4;o.lf[p]=t&1;o.a[p]=((i+.5)/11-1)*Math.PI;o.b[p]=j/21}
  return o}
 /* the model's hands only meet in the middle when the arms are folded or the hands pressed together: carry the forearms on from there */
-const FOLD=['..hhhhhss......','.hhhhhhhhsss...','hhhsssssshhhhs.','hhssssssssssssd','hsssskkkkkkkkkk','hsssssshhhhhsss','hssssssssssssss','sssskkkkkkkkkkk','ssssssshhhhhsss','sssssssssssssss','sssskkkkkkkkkk.','dssssssshhhsss.','ddsssssssssss..','.ddddddddddd...'];
+const FOLD=['..hhhhhss......','.hhhhhhhhsss...','hhhsssssshhhhs.','hhssssssssssssd','hsssskkkkkkkkkk','hssssshhhhhhss.','hsssssssssssssd','sssskkkkkkkkkkk','sssssshhhhhhss.','ssssssssssssssd','dssskkkkkkkkkk.','ddsssshhhhsss..','dddssssssssdd..','.dddddddddd....'];
 /* a drawing's pixels, as numbers */
 async function raster(svg,w,h,mv){return keep(svg+(mv||''),()=>raster1(svg,w,h,mv))}
 /* the last drawings made: in the editor one thing changes at a time, so most of each picture is there already */
@@ -619,13 +622,13 @@ async function drawOne(w,look,kit){const F=!L.M(w),m=await maps(),k=L.clean(Obje
  const bare=out.slice(),uo=own.slice();/* the prop, as it is without the hand */
  if(P[0]!=='down'&&P[0]!=='turned')paintBody(lifted);
  /* round a prop: the drawn grip */
- const held=hold_,Hk=HK;
+ const held=hold_,Hk=HK,half=c=>{c.l=mix(c.s,c.h,.45);c.m=mix(c.s,c.d,.5)};
  if(Hk){for(const lf of BOTH.includes(P[0])||P[0]==='strum'?[1,0]:[1]){const at=cen(lf);if(!at)continue;const bot=(()=>{let y=0;for(let p=0;p<n;p++)if(B.pa[p]===5&&B.lf[p]===lf)y=Math.max(y,p/W|0);return y})(),hn=handAt(lf,at[0],bot);if(!hn)continue;const {M0,wd,X,y0}=hn;
    for(let p=0;p<n;p++)if(B.pa[p]===5&&B.lf[p]===lf&&own[((p/W|0)+dy)*WW+p%W]===2){const q=((p/W|0)+dy)*WW+p%W;if(held&&((p/W|0)>bot-4||P[0]==='strum'&&!lf))continue;if(uo[q]===3){out[q]=bare[q];own[q]=3;continue}out[q]=null;own[q]=0;const j=(q/WW|0)-oy,i=q%WW-8;if(j>=0&&j<GH&&i>=0&&i<GW){const v=hd.o[j*GW+i]||bk.o[j*GW+i];if(v)out[q]=v}}
-   const R=ramp(GL!==null?GL:['fursuit','mummy'].includes(g)?num(rgb(r.gear.c1)):S0),cv=lf?{h:R[5],s:R[4],d:R[2],k:R[0]}:{h:R[3],s:R[4],d:R[5],k:R[0]},v=(i,j)=>{const q=(M0[j]||'')[i];return q&&q!=='.'?q:0};
-   for(let j=-1;j<M0.length;j++)for(let i=-1;i<=wd;i++){const q=v(i,j),x=X(i);if(q)set(x,y0+j+dy,cv[q]||cv.s,3);else if(v(i-1,j)||v(i+1,j)||v(i,j+1)||v(i,j-1))set(x,y0+j+dy,mix(R[0],[10,4,18],.4),3)}}}
- if(HH){const R=ramp(GL!==null?GL:['fursuit','mummy'].includes(g)?num(rgb(r.gear.c1)):S0),cv={h:R[5],s:R[4],d:R[3],k:mix(R[0],[10,4,18],.3)};HH.forEach(([i,j,v])=>set(i,j+dy,cv[v],3))}
- if(B.palms){const M0=L.HAND.pray[3].filter((_,j)=>!L.HAND.pray[2].includes(j)),R=ramp(S0);for(const s of[1,-1]){const cv=s>0?{h:R[4],s:R[3],d:R[2],k:R[0]}:{h:R[5],s:R[4],d:R[3],k:R[0]},v=(i,j)=>{const q=(M0[j]||'')[i];return q&&q!=='.'?q:0};for(let j=-1;j<=M0.length;j++)for(let i=0;i<=M0[0].length;i++){const q=v(i,j),x=s>0?CX+i:CX-1-i,y=B.palms+4-M0.length+j+dy;if(q)set(x,y,s>0&&i===0?R[1]:cv[q],3);else if(v(i-1,j)||v(i,j+1)||v(i,j-1))set(x,y,mix(R[0],[10,4,18],.4),3)}}}
+   const R=ramp(GL!==null?GL:['fursuit','mummy'].includes(g)?num(rgb(r.gear.c1)):S0),cv=lf?{h:R[5],s:R[4],d:R[2],k:R[0]}:{h:R[3],s:R[4],d:R[5],k:R[0]},v=(i,j)=>{const q=(M0[j]||'')[i];return q&&q!=='.'?q:0},T=round(v);half(cv);
+   for(let j=-1;j<M0.length;j++)for(let i=-1;i<=wd;i++){const q=v(i,j),x=X(i);if(q)set(x,y0+j+dy,cv[T(i,j)]||cv.s,3);else if(v(i-1,j)||v(i+1,j)||v(i,j+1)||v(i,j-1))set(x,y0+j+dy,mix(R[0],[10,4,18],.4),3)}}}
+ if(HH){const R=ramp(GL!==null?GL:['fursuit','mummy'].includes(g)?num(rgb(r.gear.c1)):S0),cv={h:R[5],s:R[4],d:R[3],k:mix(R[0],[10,4,18],.3)};const M=new Map(HH.map(([i,j,v])=>[j*999+i,v])),T=round((i,j)=>M.get(j*999+i)||0);half(cv);HH.forEach(([i,j])=>set(i,j+dy,cv[T(i,j)],3))}
+ if(B.palms){const M0=L.HAND.pray[3].filter((_,j)=>!L.HAND.pray[2].includes(j)),R=ramp(S0);for(const s of[1,-1]){const cv=s>0?{h:R[4],s:R[3],d:R[2],k:R[0]}:{h:R[5],s:R[4],d:R[3],k:R[0]},v=(i,j)=>{const q=(M0[j]||'')[i];return q&&q!=='.'?q:0},T=round(v);half(cv);for(let j=-1;j<=M0.length;j++)for(let i=0;i<=M0[0].length;i++){const q=v(i,j),x=s>0?CX+i:CX-1-i,y=B.palms+4-M0.length+j+dy;if(q)set(x,y,s>0&&i===0?R[1]:cv[T(i,j)],3);else if(v(i-1,j)||v(i,j+1)||v(i,j-1))set(x,y,mix(R[0],[10,4,18],.4),3)}}}
  /* an elbow past the edge of the maps: the same light, in the cloth or skin just inside the edge, and everyone steps aside for it */
  if(B.over&&B.over.length){const O=new Set(B.over.map(([x,y])=>y*WW+x)),on=(x,y)=>x<W?B.pa[y*W+x]>0:O.has(y*WW+x);
   for(const [x,y,[,nx,ny]] of B.over){const q=y*W+2*W-1-x,R=ramp(B.pa[q]>2?co[q]:S0),v=nx*-.5+ny*-.42+Math.sqrt(Math.max(0,1-nx*nx-ny*ny))*.74;let c=v>.55?R[4]:v>.4?mix(R[3],R[4],.5):v>.1?R[3]:R[2];

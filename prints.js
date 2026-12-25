@@ -176,7 +176,7 @@ const COLLAR={
  track(c){const f=c.main,n=c.n+2,K=mix(f,INK,.75);for(let j=-5;j<5;j++)for(let i=-n-1;i<=n;i++){const b=Math.round(Math.sqrt(Math.max(0,1-((i+.5)/(n+1.5))**2))*3),q=j-b;if(q>2)continue;if(Math.abs(i+.5)<2.6-(5-j)*.0&&j>1)continue;c.any(c.cx+i,c.y+j,i===-n-1||i===n||q===2?K:q===0?c.col:f)}}};
 /* ---------- the hand that comes to the head ---------- from the wrist W up to the head: a salute's fingertips stop at the brow, a cupped
    hand stands at the ear. put(i, j, part): h lit, s skin, d shade, k line, and a (lit), b, c (shade) for the last of the forearm, which may be in a sleeve */
-const CUP=['...kkkkkk.....','..khhkhhkkk...','.khhskhskhsk..','.khsskhskhsdk.','khhsskhskhsdk.','khsssksskhsddk','khsssksskssddk','khssssssssssdk','khhsssssssssdk','.khhssssssssdk','..khhsssssssdk','...khhsssssddk','....kssssssddk','....ksssssddk.'];
+const CUP=['....kkkkkk....','..kkhhkhskkk..','.khskhskhskhk.','.khskhskhskhsk','khhskhskhskhsk','khsskhskhskhsk','khsskssksskssk','khhsssssssssdk','khhkhsssssssdk','khsskkhssssddk','.khhsskssssddk','..kkkhssssdddk','....khsssssddk','....kssssssddk'];
 /* the hand alone, as [x, y, part], for an arm whose elbow is at e; .wrist is where the forearm meets it */
 function headhand(k,edge,brow,ear,e){const o=[],put=(i,j,v)=>o.push([i,j,v]);
  if(k==='salute'){/* the back of a flat hand: t runs from the fingertips to the wrist, n across it with the light on the plus side; the thumb lies along the underside */
