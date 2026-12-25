@@ -120,7 +120,7 @@ let SREG='indie',FSEL=null;
 /* ---------------- state ---------------- */
 function F(b){S.farm=S.farm||{};return S.farm[b]=S.farm[b]||{r:{},feat:null}}
 const farmL=b=>Object.values(F(b).r);
-const fsal=w=>Math.max(1,Math.round((1+w.pop*w.pop/375+Math.max(0,w.ring-50)*.1)*wageF(w.own||'p')*.5));
+const fsal=w=>Math.max(1,Math.round(payRaw(w)*wageF(w.own||'p')*.5));
 const taken=id=>!!S.w[id]||Object.values(S.farm||{}).some(f=>f&&f.r&&f.r[id]);
 window.farmList=farmL;
 function toFarm(w,b){w.own=null;delete w.sal;w.fsal=fsal(w);w.mor=Math.max(w.mor||0,80);w.fat=0;if(!w.con||w.con<20)w.con=40;F(b).r[w.id]=w}

@@ -906,8 +906,12 @@ function mkW(line){const [n,g,st,al,r,m,p,pt]=line.split('|');const ring=+r,mic=
 function makeRookie(name,g,st,al,tier){const T=TIERS[tier]||TIERS.prospect;const pop=RI(5,12);
  const w={id:'rk'+nextId(),name,g,st,al,ring:RI(T.ring[0],T.ring[1]),mic:RI(T.mic[0],T.mic[1]),pop,own:null,fat:0,inj:0,mor:80,con:0,mom:0,w:0,l:0,last:0,rookie:true,pop0:pop};w.dur=RI(40,85);w.tr=autoTraits(w);return w}
 const ovr=w=>Math.round(w.ring*.5+w.mic*.2+w.pop*.3);
-/* market value: stars cost a lot more than the midcard. A signed wrestler keeps the salary on their contract until they re-sign. */
-const mkt0=w=>Math.max(4,Math.round(1+w.pop*w.pop/375+Math.max(0,w.ring-50)*.1));
+/* market value: stars cost a lot more than the midcard. A signed wrestler keeps the salary on their contract until they re-sign.
+   v1034: every stat is paid for (it was nearly all popularity, and mic was free). Each is squared, so the best at anything cost
+   the most; a bigger divisor makes a stat cheaper. Ring counts from 50 and mic from 40. */
+const PAY={pop:600,ring:200,mic:400};
+const payRaw=w=>1+w.pop*w.pop/PAY.pop+Math.max(0,w.ring-50)**2/PAY.ring+Math.max(0,w.mic-40)**2/PAY.mic;
+const mkt0=w=>Math.max(4,Math.round(payRaw(w)));
 /* v135: a bigger company pays bigger wages. A wrestler's asking price is their base market value times the size of the
  promotion they're signing with (or re-signing at) — a 1M-fan company pays ~20% more than a 250K one. Contracts already
  signed keep their salary until they come up for renewal, so this phases in. */
