@@ -904,12 +904,13 @@ html.lk-hy .showcard.ppv .btn{background:var(--ink);color:var(--gold)}
 html.lk-hy .showcard.ppv .muted,html.lk-hy .showcard.ppv .tiny{color:rgba(9,9,10,.75)}
 html.lk-hy .showcard .muted{color:rgba(255,255,255,.82)}
 /* ---- every screen's header: the same full-width banner, in charcoal, with a gold slash ---- */
-html.lk-hy .card.phead{background:#1a1a1e;border:0;box-shadow:none;clip-path:var(--band);padding-bottom:28px}
+html.lk-hy .card.phead{background:#1a1a1e;border:0;box-shadow:none;clip-path:var(--band);padding-bottom:18px}
 html.lk-hy .phead .dk{color:var(--gold);font-style:italic;font-weight:800}
 html.lk-hy .phead .dround .neg{color:var(--bad);-webkit-text-fill-color:var(--bad)}
 html.lk-hy .phr b{color:var(--gold)}
 html.lk-hy .phead .lfl{height:5px;width:150px;background:var(--gold);clip-path:var(--sl)}
 html.lk-hy .phead .lfs{color:#d6d2c8}
+@media (max-width:1099px){html.lk-hy .roh-x>.card.phead{margin-left:-16px;margin-right:-16px}html.lk-hy main>.roh-x:first-child>.card.phead{margin-top:-16px;padding-top:20px}}
 html.lk-hy .roh-x .phead{background:#3a0f12!important;border:0!important}
 html.lk-hy .roh-x .phead .dround{color:#fff!important;text-shadow:none!important}
 html.lk-hy .roh-x .phead .lfl{background:#ff4b4b}
@@ -1207,6 +1208,13 @@ html.lk-hy .flbar .flfg .chip.fgc{min-width:44px;padding:0 10px}
 .flbar .flr .flsep{width:4px}.flbar .alsw{margin:0;vertical-align:0}
 .flbar>input{margin-bottom:4px}
 .flbar .flmore .chips{margin-top:6px}
+/* the Roster: search and one Filters button, with the rest folded away on a phone; a computer has the room to show it all */
+.fltop{display:flex;gap:6px}.fltop>input{flex:1;min-width:0;margin:0}html.lk-hy .fltop>.flbtn{flex:none;height:auto;padding:0 14px}.flar{font-style:normal;font-size:10px}
+.rsrow{display:flex;align-items:center;gap:10px}.rsrow>.chips{flex:1;min-width:0;margin-left:0;padding-left:0}.rslb{flex:none;font:700 12px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.rfn{display:inline-block;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.schw{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:4px 0 8px}.schw>details.ohow{margin:0}.schw>details[open]{flex-basis:100%}
+@media (max-width:1099px){.flf:not(.open) .flpan{display:none}.flpan{padding-top:4px}}
+@media (min-width:1100px){html.lk-hy .fltop>.flbtn{display:none}.flpan{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px}.flpan .flr{margin:0}.flpan .flmore{margin:0;align-self:center}.flpan .flmore[open]{flex-basis:100%}}
 /* v597: the season line under the night's result */
 html.lk-hy .srseason{display:flex;flex-direction:column;align-items:center;gap:2px;margin:-6px auto 12px;text-align:center}
 html.lk-hy .srseason>span{font:800 11px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#9b978e}

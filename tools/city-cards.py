@@ -45,7 +45,7 @@ class Pic:
         """a crooked house standing on (x,y), leaning a radians, with a pointed roof and win windows, the lit-th one bright"""
         C, Sn = math.cos(a), math.sin(a); P = lambda u, v: (x+u*C+v*Sn, y+u*Sn-v*C); m = s.side(x)*(1 if C > 0 else -1)
         s.poly([P(-w/2, 0), P(w/2, 0), P(w/2, h), P(-w/2, h)], c); s.poly([P(m*w/2, 0), P(m*(w/2-2), 0), P(m*(w/2-2), h), P(m*w/2, h)], l)
-        if roof: s.poly([P(-w/2-3, h), P(w/2+3, h), P(-m*w*.12, h+roof)], c); s.poly([P(m*(w/2+3), h), P(m*(w/2-2), h), P(-m*w*.12, h+roof)], l)
+        if roof: s.poly([P(-w/2, h-2), P(w/2, h-2), P(w/2+3, h), P(-m*w*.12, h+roof), P(-w/2-3, h)], c); s.poly([P(m*w/2, h-2), P(m*(w/2+3), h), P(-m*w*.12, h+roof), P(m*(w/2-2), h)], l)
         for j in range(win): u, v = P(-m*w*.08, h-8-j*13); s.box(u-2, v-3, 4, 6, s.lit if j == lit else mix(c, l, .45))
 
 def lantern(p, x, y, r):
@@ -84,7 +84,7 @@ def tiers(p, x, y, w, h, cols, rows, aw, ah, lit, c, l):
         for u in range(round(x), round(x+w)):
             if 0 <= u < p.W and p.im.getpixel((u, round(y+r*gy))) == rgb(c): p.im.putpixel((u, round(y+r*gy)), rgb(l))
         for i in range(cols):
-            u, v = x+gx*(i+.5)-aw/2, y+r*gy+(gy-ah)/2+1
+            u, v = round(x+gx*(i+.5)-aw/2), round(y+r*gy+(gy-ah)/2+1)
             if any(p.im.getpixel((min(p.W-1, max(0, round(a))), round(v-2))) != rgb(c) for a in (u-1, u+aw)): continue
             k = p.lit if (r, i) in lit else mix(c, p.sky[0], .55); p.box(u+1, v, aw-2, 1, k); p.box(u, v+1, aw, ah-1, k)
 def banner(p, x, y, h, m, k=1):
@@ -141,7 +141,9 @@ def chaos(p, z):
             if h: p.house(x, 108, w, h, a, r, p.near, p.nearl, n, 1)
         p.house(334, 108, 30, 34, .1, 0, p.near, p.nearl, 1, 0); p.house(334, 31, 22, 20, 3.0, 20, mix(p.far, p.farl, .35), p.farl, 1, 0)
         p.box(0, 104, 400, 100, p.gr); p.box(0, 104, 400, 1, p.nearl)
+        top = p.im.crop((0, 0, 400, 105))
         for i in range(1, 6): p.d.arc((200-i*46, 122-i*5, 200+i*46, 122+i*13), 0, 360, fill=mix(p.gr, p.near, .8))
+        p.im.paste(top, (0, 0))
 
 def rocket(p, x, t, b, r):
     """the ship everyone came in, still standing behind the wall: a pointed nose at t, a full belly r wide each way, and fins that sweep down to b"""
