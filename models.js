@@ -51,7 +51,8 @@ function bodyMap(m,build,loose,pose){const y0=(BUILDS.indexOf(build)*2+(loose?1:
  return o}
 /* a flexed arm. The peak of the bicep comes to a hard point on the maps: round it over, and where a big one runs off the edge of the card,
    bring the whole arm in and close it off */
-function bicep(B,build){const K=Object.keys(B).filter(k=>k!=='build'),cp=(q,p)=>{for(const k of K)B[k][q]=B[k][p]};for(const s of[0,1]){const X=x=>s?x:W-1-x,at=(x,y)=>y*W+X(x);
+const FLEX={lean:18,athletic:21,big:24,woman:16,strongwoman:18,bigwoman:18};/* how deep a flexed upper arm is, in rows: about as thick as the other arm */
+function bicep(B,build){B.half=[];const K=Object.keys(B).filter(k=>k!=='build'&&k!=='half'),cp=(q,p)=>{for(const k of K)B[k][q]=B[k][p]};for(const s of[0,1]){const X=x=>s?x:W-1-x,at=(x,y)=>y*W+X(x);
  let hi=H,n=0;for(let y=0;y<80;y++)for(let x=CX+20;x<W;x++)if(B.pa[at(x,y)]===4&&B.lf[at(x,y)]===s){hi=Math.min(hi,y);n++}if(!n||hi>40)continue;/* this one isn't raised */
  if(build==='big'){const d=5;for(let y=0;y<72;y++){let x0=0;for(let x=CX;x<W;x++){const t=B.pa[at(x,y)];if(t>2&&B.lf[at(x,y)]===s){x0=x;break}}if(!x0||x0<CX+d)continue;for(let x=x0;x<W;x++)cp(at(x-d,y),at(x,y));
    const p=at(W-1-d,y),t=B.pa[p];let e=0;if(t===4)e=y>43?4:3;else if(t===3)e=Math.round(4.6*Math.sqrt(Math.max(0,1-((y-52)/13)**2)));for(let x=W-d;x<W;x++){const q=at(x,y);if(x-(W-d)<e){cp(q,p);B.lv[q]=Math.max(2,B.lv[p]-(x-(W-d)>1?1:0));B.ln[q]=0}else B.pa[q]=0}}}
@@ -67,8 +68,23 @@ function bicep(B,build){const K=Object.keys(B).filter(k=>k!=='build'),cp=(q,p)=>
  for(const [x,y] of T){if(x<a[0])continue;const u=(x-a[0]+.5)/len,z=Math.round(a[1]-rise*(u<.64?1-(1-u/.64)**2:1-.3*((u-.64)/.36)**2));let b=y;while(b<H-1&&arm(at(x,b+1)))b++;if(z===y||b-y<6)continue;
   const C=[];for(let j=y;j<=b;j++){const c={};for(const k of K)c[k]=B[k][at(x,j)];C.push(c)}for(let j=y;j<z;j++)B.pa[at(x,j)]=0;
   for(let j=z;j<=b;j++){const c=C[Math.round((j-z)/(b-z)*(b-y))],q=at(x,j);for(const k of K)B[k][q]=c[k];if(j<z+3&&!c.ln)B.lv[q]=Math.max(4,B.lv[q])}}
+ /* slimmed from both sides, easing in from the shoulder, and past the bicep only from below */
+ const col=x=>{let b=84;while(b&&!arm(at(x,b)))b--;let y=b;while(y&&arm(at(x,y-1)))y--;return b?[y,b]:null},x0=a[0],R={};let deep=0;for(let x=x0;x<W;x++){const c=R[x]=col(x);if(c&&x<=end&&B.pa[at(x,c[1]+1)]!==1)deep=Math.max(deep,c[1]-c[0]+1)}
+ const cut=clamp(deep-FLEX[build],0,5);for(let x=x0;x<W;x++){if(!R[x])continue;const [y,b]=R[x],t=clamp((x-x0+1)/(len*.55),0,1),e=t*t*(3-2*t)*cut,fa=x>end,y0=fa?Math.min(b,(R[end]||R[x])[0]):y,free=B.pa[at(x,b+1)]!==1,z=fa?y0:Math.round(y+e*.4),n=Math.max(z+2,Math.round(b-e*.6));if(b-y0<4)continue;
+  const C=[];for(let j=y0;j<=b;j++){const c={};for(const k of K)c[k]=B[k][at(x,j)];C.push(c)}const under={};if(!free)for(const k of K)under[k]=B[k][at(x,b+1)];
+  for(let j=y0;j<=b;j++){const q=at(x,j);if(j<z)B.pa[q]=0;else if(j>n){if(free)B.pa[q]=0;else for(const k of K)B[k][q]=under[k]}else{const c=C[Math.round((j-z)/(n-z)*(b-y0))];for(const k of K)B[k][q]=c[k]}}}
  /* a big man's forearm is cut thin by the edge of the card: it gets some width back on the inside, down to the bicep */
- if(big)for(let y=0;y<80;y++){let x=end-3;while(x<W&&!B.pa[at(x,y)])x++;if(x<=end-3||x>end+4||B.pa[at(x,y)]!==4)continue;const d=Math.min(3,x-end+3);for(let k=0;k<3;k++)cp(at(x-d+k,y),at(x+k,y));for(let k=3-d;k<3;k++)cp(at(x+k,y),at(x+3,y))}}}
+ if(big)for(let y=0;y<80;y++){let x=end-3;while(x<W&&!B.pa[at(x,y)])x++;if(x<=end-3||x>end+4||B.pa[at(x,y)]!==4)continue;const d=Math.min(3,x-end+3);for(let k=0;k<3;k++)cp(at(x-d+k,y),at(x+k,y));for(let k=3-d;k<3;k++)cp(at(x+k,y),at(x+3,y))}
+ /* no pinhole where the bicep meets the forearm */
+ if(big)for(let y=20;y<80;y++)for(let x=end-4;x<end+5;x++){if(!arm(at(x,y))||B.pa[at(x+1,y)])continue;let g=1;while(g<4&&!B.pa[at(x+g,y)])g++;if(g<4&&arm(at(x+g,y)))for(let k=1;k<g;k++)cp(at(x+k,y),at(x,y))}
+ /* and no scrap of the chest hanging under the arm */
+ if(/woman/.test(build))for(let x=x0;x<W;x++){const c=col(x);if(!c)continue;let j=c[1]+1;while(j<H&&B.pa[at(x,j)]===1)j++;if(j-c[1]<14&&!B.pa[at(x,j)])for(let q=c[1]+1;q<j;q++)B.pa[at(x,q)]=0}
+ /* lit again as one round muscle, from above: no crease runs across it, only a short one where it meets the forearm */
+ const yJ=(col(end-4)||[0])[0]+2;for(let x=x0;x<W;x++)R[x]=col(x);const fe=[...Array(9)].map((_,q)=>end-3+q).find(x=>R[x]&&R[x][0]<yJ-6)||end+1,fx=y=>{let l=0,h=0;for(let x=fe;x<W;x++)if(arm(at(x,y))){if(!l)l=x;h=x}return [l,h]};
+ for(let x=x0;x<W;x++){if(!R[x])continue;const [y,b]=R[x],fa=x>=fe,tp=fa?yJ-2:y,dp=B.pa[at(x,b+1)]===1?Math.max(FLEX[build],b-tp+1):b-tp+1,u=(x-x0+.5)/len;
+  for(let j=y;j<=b;j++){const p=at(x,j),v=(j-tp+.5)/dp,k=s?0:.05;let l=v<.5+k?4:v<.6+k?3.5:v<.8+k?3:2;if(!fa&&((u-.62)/.24)**2+((v-.24)/.15)**2<1)l=5;
+   if(fa){const [f0,f1]=fx(j),h=(x-f0+.5)/(f1-f0+1),g=s?h<.12?3:h<.6?4:h<.75?3.5:h<.92?3:2:h<.14?3:h<.3?3.5:h<.9?4:3.5;l=j<yJ?g:Math.min(l,g<3?g:Math.max(g,3));if(x===fe&&j>=yJ&&j<yJ+5)l=2.5}
+   B.lv[p]=l|0;B.ln[p]=0;if(l%1)B.half.push(p)}}}}
 /* the waist sits a little higher than the maps have it and the legs part lower down, which leaves the hips their room: everything from the
    ribs down reads as further down than it is, and the gap between the legs moves down GAP rows */
 const GAP={lean:1,athletic:1,big:-1,woman:2,strongwoman:4,bigwoman:5},low_=b=>b>2.5?2.5+(b-2.5)*1.27:b;
@@ -99,7 +115,7 @@ function hang(B,hf,loose,pose){const K=Object.keys(B).filter(k=>B[k]&&B[k].lengt
      All in steps away from the body's middle: xT the waist, shoulder [So,Si], crook of the elbow Ic, elbow Eo, wrist [Wo,Wi] */
   const hip=pose==='hips'||pose==='flex1'&&!s,F=/woman/.test(B.build),out=x=>s?x-CX:CX-1-x,back=d=>s?CX+d:CX-1-d;let H_=null;
   if(hip){const e=[];for(let y=Y0+8;y<yh-6;y++){const r=R[y],i=r&&(s?r[0]-1:r[1]+1);if(r&&src.pa[y*W+i]===1)e.push(out(i))}e.sort((p,q)=>p-q);const xT=e.length?e[e.length>>1]:out(s?E[0]:E[1]),So=Math.max(out(T[0]),out(T[1])),Si=Math.min(out(T[0]),out(T[1])),ww=(F?8:B.build==='big'?12:11)+(loose?1:0);
-   yh-=F?4:5;bE=back(xT);H_={xT,So,Si,Ic:xT+(F?4:5)+(loose?0:1),Eo:Math.min(So+1,loose?47:46),Wi:xT-2,Wo:xT-3+ww};for(let y=yh;y<H;y++)for(let x=0;x<W;x++){const p=y*W+x;if(B.pa[p]>2&&B.lf[p]===s)B.pa[p]=5}}
+   yh-=F?4:5;bE=back(xT);H_={xT,So,Si,Ic:xT+(F?3:4)+(loose?0:1),Eo:Math.min(So+1,loose?47:46),Wi:xT-2,Wo:xT-3+ww};for(let y=yh;y<H;y++)for(let x=0;x<W;x++){const p=y*W+x;if(B.pa[p]>2&&B.lf[p]===s)B.pa[p]=5}}
   const bent=t=>{const h=H_,te=.5,u=t<te?1-t/te:(t-te)/(1-te),o=t<te?h.Eo+(h.So-h.Eo)*u*u:h.Eo+(h.Wo-h.Eo)*u**1.5,i=t<te?h.Ic+(h.Si-h.Ic)*u**1.4:h.Ic+(h.Wi-h.Ic)*u**1.3;return [Math.round(i),Math.round(o)].map(back).sort((p,q)=>p-q)};
   for(let y=62;y<yh;y++){const r=R[y];if(!r)continue;let [a,z]=r;if(y>=Y0){const t=(y-Y0)/(yh-Y0),w=Math.max(/woman/.test(B.build)?8:10,w0+(w1-w0)*(t<.45?t*.42:.189+(t-.45)/.55*.811)+(loose?.8:0)*Math.sin(t*Math.PI)),c=c0+(c1-c0)*t+(s?1:-1)*Math.sin(t*Math.PI)*.8;a=Math.round(c-w/2+.5);z=Math.round(c+w/2-.5);a=Math.max(loose?0:1,a);z=Math.min(W-(loose?1:2),z);if(hip)[a,z]=bent(t);
      const inn=s?r[0]-1:r[1]+1,body=src.pa[y*W+inn]===1;for(let x=r[0];x<=r[1];x++){const p=y*W+x;if(src.pa[p]>2&&src.lf[p]===s&&(x<a||x>z)){if(body&&(s?x<a:x>z)){if(bE>=0&&(s?x>bE:x<bE)){B.pa[p]=0;continue}for(const k of K)B[k][p]=src[k][y*W+inn];B.ln[p]=x===bE?1:0}else B.pa[p]=0}}
@@ -425,7 +441,7 @@ async function drawOne(w,look,kit){const F=!L.M(w),m=await maps(),k=L.clean(Obje
  if(!kit)cx1=hips(B,P[0],ch,cx1);const cxr=y=>B.ctr===undefined?CX:CX+Math.round((B.ctr-CX)*clamp(y/15,0,1));/* the middle of the chest: turned away, it runs across from under the chin */
  /* capes, wings and the like sit on the body, not on the head: bout.js hangs them between the shoulders */
  let hair=bk.o,pack=null;if(kit&&raw.split){const part=async s=>face(Object.assign({},raw,{B:await raw.get(s)}),r,k,c,F,skin,true).o;pack=await part(raw.split[0]);hair=await part(raw.split[1])}
- const hf=new Uint8Array(n);if(!kit){hang(B,hf,loose,P[0]);if(['fist','fan','pole','guard','horn','strum','claw'].includes(P[0]))fore(B,hf,loose,P[0]);torso()}
+ const hf=new Uint8Array(n);for(const p of B.half||[])hf[p]=1;if(!kit){hang(B,hf,loose,P[0]);if(['fist','fan','pole','guard','horn','strum','claw'].includes(P[0]))fore(B,hf,loose,P[0]);torso()}
  /* dress the body */
  const GL=GLOVE[g]?num(rgb(GLOVE[g](r))):null;const D={lean:[178,122,64,92,47],athletic:[200,138,76,98,57],big:[226,168,92,158,66],woman:[140,92,46,68,33],strongwoman:[158,102,54,76,37],bigwoman:[176,128,64,118,42]}[r.build],kx=D[1]/(F?1.62:1.85),stiff=STIFF.includes(g),full=FULL.includes(g),trs=TROUSERS.includes(g),cut=SUIT.includes(g)||g==='burlap',crisp=!pat&&(SUIT.includes(g)||['jacket','robe','biker','studs','vest','toga','waist'].includes(g)),low=trs?num(rgb(r.gear.c2)):num(rgb(r.gear.c1)),tc=trs?(num(rgb(L.COL.black))===low||r.gear.c1===r.gear.c2||['white','gold','lime','pink','orange','red'].includes(k.c2)?num(rgb('#2c2c3a')):low):low,sy=d=>d<2.1?300+(d-.3)*86:455+(d-2.1)*37.3,wear=new Uint8Array(n),trim=new Uint8Array(n),co=new Int32Array(n).fill(-1),ln=new Uint8Array(n),lum=v=>{const q=un(v);return (q[0]+q[1]+q[2])/3},dkt=lum(num(rgb(r.gear.c1)))<62?num(mix(rgb(r.gear.c1),[14,10,24],.55)):num(rgb('#2c2c3a'));
  for(let p=0;p<n;p++){const t=B.pa[p];if(!t)continue;const a=B.a[p],b=B.b[p];let q;if(g==='space'&&(t===3&&b>.5&&b<.62||t===4&&b>.86&&b<.97)){co[p]=num(rgb(t===3?r.gear.c2:'#9aa0b6'));continue}if(g==='toon'){const m=Math.abs(a)/(F?1.62:1.85);if(kit&&t<3&&b>5.2&&b<5.95&&m>.2&&m<.42){co[p]=0xfaf8f4;trim[p]=1;continue}co[p]=t===5?GL:t<3&&b>4.5?num(rgb(r.gear.c1)):num(rgb(r.gear.c2));continue}
