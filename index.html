@@ -909,7 +909,7 @@ const ovr=w=>Math.round(w.ring*.5+w.mic*.2+w.pop*.3);
 /* market value: stars cost a lot more than the midcard. A signed wrestler keeps the salary on their contract until they re-sign.
    v1034: every stat is paid for (it was nearly all popularity, and mic was free). Each is squared, so the best at anything cost
    the most; a bigger divisor makes a stat cheaper. Ring counts from 50 and mic from 40. */
-const PAY={pop:600,ring:200,mic:400};
+const PAY={pop:850,ring:150,mic:300};
 const payRaw=w=>1+w.pop*w.pop/PAY.pop+Math.max(0,w.ring-50)**2/PAY.ring+Math.max(0,w.mic-40)**2/PAY.mic;
 const mkt0=w=>Math.max(4,Math.round(payRaw(w)));
 /* v135: a bigger company pays bigger wages. A wrestler's asking price is their base market value times the size of the
