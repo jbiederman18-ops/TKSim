@@ -41,7 +41,7 @@
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v994';
+const APP_VERSION='v995';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -2677,7 +2677,7 @@ function navView(){return `<nav class="tabs">${[['home','Home'],['book','Book'],
 /* v132: the old fix nudged the bar up by however much the visual viewport looked short. iOS sometimes reports stale
  numbers after the keyboard closes, which lifted the bar into the middle of the screen. Now the bar never moves:
  it hides while you're typing (when the keyboard covers it anyway) and sits flush at the bottom otherwise. */
-function typingNow(){const a=document.activeElement;if(!a||a===document.body)return false;if(a.isContentEditable)return true;
+function typingNow(){const a=document.activeElement;if(!a||a===document.body||a.id==='kfx'/* keyfix.js */)return false;if(a.isContentEditable)return true;
  if(a.tagName==='TEXTAREA'||a.tagName==='SELECT')return true;return a.tagName==='INPUT'&&!/^(button|checkbox|radio|range|submit|reset|file|color|image)$/i.test(a.type||'')}
 function pinNav(){const n=document.querySelector('nav.tabs');if(!n)return;if(n.style.transform)n.style.transform='';n.classList.toggle('kb',typingNow());navH()}
 /* v202: how much of the screen the tab bar covers (it varies with the phone's home-indicator area), so things pinned above it sit flush */
@@ -2692,7 +2692,9 @@ if(typeof window!=='undefined'){const vv=window.visualViewport;if(vv){vv.addEven
  document.addEventListener('focusout',e=>{if(!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target&&e.target.tagName||''))return;setTimeout(()=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))return;navResync();pinNav()},120);setTimeout(pinNav,500)})}
 /* v942: after the on-screen keyboard goes, iOS can leave fixed things (the tab bar, Go live) out of step until the page really scrolls:
    scrolling to where it already is does nothing, so move it one pixel and back. Touch screens only */
-function navResync(){if(!navigator.maxTouchPoints||LOCK_Y!==null||typingNow())return;const y=window.scrollY,d=y>0?-1:1;window.scrollTo(window.scrollX,y+d);
+/* v995: with a sheet open the page can't move, so it's owed until the sheet closes (keyfix.js) */
+let NAV_OWED=false;
+function navResync(){if(!navigator.maxTouchPoints||typingNow())return;if(LOCK_Y!==null){NAV_OWED=true;return}NAV_OWED=false;const y=window.scrollY,d=y>0?-1:1;window.scrollTo(window.scrollX,y+d);
  requestAnimationFrame(()=>{if(LOCK_Y===null&&Math.abs(window.scrollY-y-d)<1)window.scrollTo(window.scrollX,y);pinNav()})}
 let R_TAB=null;
 function render(){const app=$('#app');
@@ -4514,6 +4516,7 @@ function hyTidy(root){if(!skinOn()||!root)return;root.querySelectorAll('.small,.
 <script src="ppvtheme.js"></script>
 <script src="budget.js"></script>
 <script src="packsync.js"></script>
+<script src="keyfix.js"></script>
 <script src="diag.js"></script>
 <script src="whyrating.js"></script>
 <script src="camp.js"></script>
