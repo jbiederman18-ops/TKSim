@@ -48,12 +48,21 @@ class Pic:
         if roof: s.poly([P(-w/2-3, h), P(w/2+3, h), P(-m*w*.12, h+roof)], c); s.poly([P(m*(w/2+3), h), P(m*(w/2-2), h), P(-m*w*.12, h+roof)], l)
         for j in range(win): u, v = P(-m*w*.08, h-8-j*13); s.box(u-2, v-3, 4, 6, s.lit if j == lit else mix(c, l, .45))
 
+def lantern(p, x, y, r):
+    """the lamp room on top of a dome, standing on y and r wide each way: lit all round, under a cap, with a soft halo"""
+    h = r+2; px = p.im.load(); cy = y-1-h/2
+    for v in range(round(cy-r*3), y):
+        for u in range(x-r*3, x+r*3):
+            if math.hypot(u+.5-x, v+.5-cy) < r*2.6 and px[u, v] in [rgb(c) for c in p.sky]: px[u, v] = mix(px[u, v], '#9cd0ea', .26)
+    p.box(x-r-1, y-1, r*2+2, 1, p.farl); p.box(x-r, y-1-h, r*2, h, p.lit); p.box(x-1, y-h, 2, h-1, '#fff0c0')
+    for u in (x-r, x+r-1): p.box(u, y-1-h, 1, h, p.near)
+    p.box(x-r-1, y-2-h, r*2+2, 1, p.farl); p.box(x-r+1, y-3-h, r*2-2, 1, p.farl); p.box(x-1, y-5-h, 2, 2, p.farl)
 def temple(p, x, y, k, steps, sh, grow, half=0):
     """a columned hall under a dome, on top of a stepped pyramid; y is where the steps begin"""
     w = round(13*k); col = round(12*k)
     p.box(x-w+2, y-col, w*2-4, col, p.near)
     for i in range(5): p.box(x-w+2+round(i*(w*2-6)/4), y-col, 2, col, p.farl)
-    p.box(x-w-1, y-col-3, w*2+2, 3, p.farl); p.box(x-w-1, y-col-1, w*2+2, 1, p.far); p.dome(x, y-col-3, round(10*k), round(10*k), p.far, p.farl); p.box(x-1, y-col-3-round(10*k)-5, 2, 5, p.lit)
+    p.box(x-w-1, y-col-3, w*2+2, 3, p.farl); p.box(x-w-1, y-col-1, w*2+2, 1, p.far); p.dome(x, y-col-3, round(10*k), round(10*k), p.far, p.farl); lantern(p, x, y-col-2-round(10*k), 3 if k < 1 else 4)
     for i in range(steps):
         u = w+3+i*grow; a = x-u; b = x+u; c = mix(p.near, p.far, max(0, .5-i*.12))
         p.box(a, y+i*sh, b-a, p.H, c); p.box(a, y+i*sh, b-a, 1, p.nearl if half or not i else mix(c, p.nearl, .35))
