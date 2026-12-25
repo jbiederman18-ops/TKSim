@@ -31,17 +31,13 @@ const desert=(o)=>{const cac=(x,k)=>`<g transform="translate(${x} 92) scale(${k}
  return svg(640,100,`<g fill="#000" fill-opacity="${o*.55}"><path d="M0 92V28H40L50 48L64 54L84 92ZM546 92L564 54L578 48L588 28H640V92Z"/><path d="M196 92L212 70L222 66L226 54H262L268 68L284 74L300 92Z"/></g><g opacity="${o}">${cac(170,1)}${cac(476,.82)}${cac(510,.5)}<path d="M0 90Q160 82 320 90T640 90V100H0Z"/></g>`)};
 const ART={
  dots:{n:'Halftone',f:()=>({})},
- /* Dynamite: a lit stick of dynamite standing each side of a banner, its lower corners cut off by a neon edge.
-    c: [lower edge, upper edge, sky top, sky bottom, spark] */
- echo:{n:'Dynamite',f:(a,b,c)=>{c=c||[a,b,'','',a];const [p,q,,,g]=c;
-  const ray=(r,k,n)=>`M${Array.from({length:n*2},(_,i)=>{const d=i%2?k:r*(i%4?.74:1),t=i*Math.PI/n-.3;return `${(52+d*Math.cos(t)).toFixed(1)} ${(14+d*Math.sin(t)).toFixed(1)}`}).join('L')}Z`;
-  const side=m=>svg(150,100,`<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${p}"/><stop offset="1" stop-color="${q}"/></linearGradient><filter id="f" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.5"/></filter><g transform="${m}">
-   <path d="M0 56L44 100H0Z" fill="url(#g)" fill-opacity=".45"/><path d="M-6 50L50 106" stroke="url(#g)" stroke-width="8" filter="url(#f)"/><path d="M-6 50L50 106" stroke="url(#g)" stroke-width="3.4"/>
-   <g transform="translate(24 4) rotate(12 50 50)"><path d="M41 40C41 24 54 30 52 15" fill="none" stroke="#e8cf9c" stroke-width="3" stroke-linecap="round"/><rect x="29" y="38" width="24" height="50" rx="4" fill="${q}" stroke="#0b0720" stroke-width="3"/><path d="M34 42V84" stroke="#fff" stroke-opacity=".45" stroke-width="3.4" stroke-linecap="round"/><path d="M29 52H53M29 74H53" stroke="#0b0720" stroke-width="3.4"/>
-   <path d="${ray(15,4.5,7)}" fill="${g}"/><path d="${ray(8,3,7)}" fill="#fff"/></g></g>`);
-  const L=side(''),R=side('matrix(-1 0 0 1 150 0)'),sky=c[2]?`linear-gradient(180deg,${c[2]},${c[3]})`:`linear-gradient(180deg,${al(b,.18)},transparent 60%)`;
+ /* Dynamite: a banner's four corners cut off by neon edges.
+    c: [lower edge, upper edge, sky top, sky bottom, streak] */
+ echo:{n:'Neon corners',f:(a,b,c)=>{c=c||[a,b,'','',a];const [p,q,,,g]=c;
+  const cn=m=>svg(60,60,`<linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="50" y2="60"><stop stop-color="${p}"/><stop offset="1" stop-color="${q}"/></linearGradient><filter id="f" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3"/></filter><g transform="${m}" fill="none"><path d="M0 22L38 60H0Z" fill="url(#g)" fill-opacity=".42"/><path d="M-6 16L44 66" stroke="url(#g)" stroke-width="6" filter="url(#f)"/><path d="M-6 16L44 66" stroke="url(#g)" stroke-width="2.8"/></g>`);
+  const at=(m,p)=>`${cn(m)} ${p}/auto min(46%,66px) no-repeat`,sky=c[2]?`linear-gradient(180deg,${c[2]},${c[3]})`:`linear-gradient(180deg,${al(b,.18)},transparent 60%)`;
   return {hd:`radial-gradient(56% 80px at 50% 46px,${al(b,.34)},transparent)`,
-   bk:`${L} 0 100%/auto min(100%,150px) no-repeat,${R} 100% 100%/auto min(100%,150px) no-repeat,${sky}`,
+   bk:`${at('','0 100%')},${at('matrix(-1 0 0 1 60 0)','100% 100%')},${at('matrix(1 0 0 -1 0 60)','0 0')},${at('rotate(180 30 30)','100% 0')},${sky}`,
    rl:`linear-gradient(90deg,${g},${q} 50%,${p})`,rh:'3px',fd:NOFADE,hold:'98px',gn:'none',
    lb:{bg:'none',c:'#fff',bx:'none',fs:'italic',k:1.7,sp:'.06em',ts:`${rings([[.07,'#0b0720']])},${block(4,4,.022,q)}`}}}},
  /* Collision: two forces about to hit. Beams narrowing in from both ends and chevrons that brighten towards the middle, in a steel hall lit blue from above */
