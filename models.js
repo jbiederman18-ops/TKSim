@@ -20,20 +20,22 @@ const POSES=['down','hips','cross','turned','guard','flex1','flex','fist','fan',
 const POSE={down:['down'],crossed:['cross'],turned:['turned'],chin:['down'],hips:['hips'],fists:['guard','fist'],flex1:['flex1','fist'],flex:['flex','fist'],pray:['pray'],point:['fist','point'],fist:['fist','fist'],rock:['fist','rock'],peace:['fist','peace'],wave:['fist','open'],thumb:['fan','thumb'],ear:['head'],salute:['head'],
  mic:['horn'],trumpet:['horn'],megaphone:['horn'],broom:['pole'],sign:['pole'],crozier:['pole'],stop:['pole'],bat:['pole'],kendo:['pole'],guitar:['strum'],claws:['claw','claw']};
 /* loose clothes: these go on the second row of a build */
-const LOOSE=['jacket','studs','biker','robe','furcoat','feather','suit','tux','trench','minis','hoodie','puffer','general','poncho','burlap','varsity','track','strait','vampire','gi','knit','fursuit','plate','armor'];
+const LOOSE=['jacket','studs','biker','robe','furcoat','feather','suit','tux','trench','minis','hoodie','puffer','general','poncho','burlap','varsity','track','strait','vampire','gi','knit','fursuit','plate','armor','space'];
 /* costumes with a shape of their own, set over the body */
 const STIFF=['barrel','cereal','fridge','blocks','doormat','shell'];
 const SUIT=['suit','tux','trench','minis'],HANG=['suit','tux','trench','minis','robe','jacket','hoodie','puffer','poncho','burlap','varsity','track','general','knit','tee','shirt','jersey','apron','toga','gi','ref','waist','vampire','maid','turtle','furcoat','feather','fursuit','fur','doormat'];
 /* cloth all the way down: no gap between the legs */
-const LONG=['toga','robe','trench','minis','apron','burlap','maid','furcoat','feather'];
+const LONG=['gown','toga','robe','trench','minis','apron','burlap','maid','furcoat','feather'];
 /* under these a chest still shows a little */
 const CHEST=['tee','shirt','jersey','turtle','knit','ref'];
 /* cut on the body itself: cutOf() */
-const CUT=['singlet','tank','top','overalls','toga'];
+const CUT=['singlet','tank','top','overalls','toga','gown'];
+/* gloves that belong to the outfit: whose colour they are */
+const GLOVE={gown:r=>r.gear.c1,toon:()=>'#f4f2f8',space:()=>'#d9dce8'};
 /* two fists or two claws */
 const BOTH=['guard','flex','claw'];
 /* below the belt: the outfits that go all the way down (F), and trousers (T); the rest wear trunks */
-const FULL=['singlet','robe','furcoat','feather','suit','tux','trench','minis','jumpsuit','overalls','toga','fursuit','skeleton','mummy','hero','apron','maid','burlap','poncho','plate','armor','gi','oneshoulder','strait','fur'],TROUSERS=['tee','cutoff','shirt','hoodie','turtle','knit','jersey','varsity','track','puffer','waist','vampire','ref','jacket','studs','biker','vest','battle','general','cape','rash','tank','barrel','cereal','fridge','blocks','doormat','braces'];
+const FULL=['gown','space','toon','singlet','robe','furcoat','feather','suit','tux','trench','minis','jumpsuit','overalls','toga','fursuit','skeleton','mummy','hero','apron','maid','burlap','poncho','plate','armor','gi','oneshoulder','strait','fur'],TROUSERS=['tee','cutoff','shirt','hoodie','turtle','knit','jersey','varsity','track','puffer','waist','vampire','ref','jacket','studs','biker','vest','battle','general','cape','rash','tank','barrel','cereal','fridge','blocks','doormat','braces'];
 const L=window.LK;if(!L)return;const {rgb,mix,MARKN,INKN}=L,num=a=>Math.round(a[0])<<16|Math.round(a[1])<<8|Math.round(a[2]),un=v=>[v>>16&255,v>>8&255,v&255],clamp=(v,a,b)=>v<a?a:v>b?b:v;
 /* ---------- colour: line, deep, shade, mid, light, shine, with the shadows leaning cool ---------- */
 const RC=new Map();
@@ -47,6 +49,19 @@ const maps=()=>MAPS=MAPS||new Promise((ok,no)=>{const im=new Image();im.onload=(
 function bodyMap(m,build,loose,pose){const y0=(BUILDS.indexOf(build)*2+(loose?1:0))*H,x0=POSES.indexOf(pose)*W,n=W*H,o={pa:new Uint8Array(n),lf:new Uint8Array(n),lv:new Uint8Array(n),ln:new Uint8Array(n),a:new Float32Array(n),b:new Float32Array(n)};
  for(let j=0,p=0;j<H;j++)for(let i=0;i<W;i++,p++){const q=((y0+j)*m.w+x0+i)*4,r=m.d[q];if(!r)continue;const t=r&7;o.pa[p]=t;o.lf[p]=r>>3&1;o.lv[p]=r>>4&7;o.ln[p]=r>>7;const g=m.d[q+1]/127.5-1,b=m.d[q+2];if(t<3){o.a[p]=g*4.2;o.b[p]=b/20-1}else{o.a[p]=g*Math.PI;o.b[p]=b/140-.4}}
  return o}
+/* a flexed arm. The peak of the bicep comes to a hard point on the maps: round it over, and where a big one runs off the edge of the card,
+   bring the whole arm in and close it off */
+function bicep(B,build){const K=Object.keys(B),cp=(q,p)=>{for(const k of K)B[k][q]=B[k][p]};for(const s of[0,1]){const X=x=>s?x:W-1-x,at=(x,y)=>y*W+X(x);
+ let hi=H,n=0;for(let y=0;y<80;y++)for(let x=CX+20;x<W;x++)if(B.pa[at(x,y)]===4&&B.lf[at(x,y)]===s){hi=Math.min(hi,y);n++}if(!n||hi>40)continue;/* this one isn't raised */
+ if(build==='big'){const d=5;for(let y=0;y<72;y++){let x0=0;for(let x=CX;x<W;x++){const t=B.pa[at(x,y)];if(t>2&&B.lf[at(x,y)]===s){x0=x;break}}if(!x0||x0<CX+d)continue;for(let x=x0;x<W;x++)cp(at(x-d,y),at(x,y));
+   const p=at(W-1-d,y),t=B.pa[p];let e=0;if(t===4)e=y>43?4:3;else if(t===3)e=Math.round(4.6*Math.sqrt(Math.max(0,1-((y-52)/13)**2)));for(let x=W-d;x<W;x++){const q=at(x,y);if(x-(W-d)<e){cp(q,p);B.lv[q]=Math.max(2,B.lv[p]-(x-(W-d)>1?1:0));B.ln[q]=0}else B.pa[q]=0}}}
+ /* the side of the chest runs up into the arm, with no corner left where the arm was */
+ if(build==='big'){let yb=0,xb=0;for(let y=50;y<80;y++)for(let x=CX;x<W;x++)if(B.pa[at(x,y)]===3&&B.lf[at(x,y)]===s){if(y>yb){yb=y;xb=0}xb=Math.max(xb,x)}
+  let xe=0;for(let x=CX;x<W;x++)if(B.pa[at(x,82)]===1)xe=x;if(yb&&xe)for(let y=yb-5;y<82;y++){const l=Math.round(y<=yb?W:xb+1+(xe-xb-1)*(y-yb)/(82-yb));for(let x=l+1;x<W;x++)if(B.pa[at(x,y)]===1)B.pa[at(x,y)]=0}}
+ /* the top edge of the upper arm, from the shoulder out to the forearm */
+ const T=[];for(let x=CX+16;x<W;x++){let y=0;while(y<70&&!B.pa[at(x,y)])y++;if(B.pa[at(x,y)]!==3||B.lf[at(x,y)]!==s){if(T.length>3)break;continue}T.push([x,y])}if(T.length<6)continue;
+ const i0=T.findIndex(q=>q[1]<=T[0][1]-1),a=T[Math.max(0,i0)],top=Math.min(...T.map(q=>q[1])),pk=T.filter(q=>q[1]===top).pop(),w=pk[0]-a[0],h=a[1]-top-2;if(w<5||h<4)continue;
+ for(const [x,y] of T){if(x<a[0])continue;const u=Math.min(1,(x-a[0])/w),v=Math.max(0,x-pk[0])/4,z=Math.round(a[1]-h*(1-(1-u)**2.1)+v*v);if(z<y)for(let j=y-1;j>=z;j--){cp(at(x,j),at(x,y));B.ln[at(x,j)]=0;B.lv[at(x,j)]=4;if(j===y-1)for(let e=0;e<3;e++){const q=at(x,y+e);if(B.pa[q]===3){B.lv[q]=Math.max(4,B.lv[q]);B.ln[q]=0}}}else for(let j=y;j<z;j++)if(B.pa[at(x,j)]===3)B.pa[at(x,j)]=0}}}
 /* the sheet an outfit is laid out on for a 3D body (modelDraw's kit) */
 function sheetMap(F){const n=W*H,o={pa:new Uint8Array(n),lf:new Uint8Array(n),lv:new Uint8Array(n).fill(4),ln:new Uint8Array(n),a:new Float32Array(n),b:new Float32Array(n)},A=F?1.62:1.85;
  for(let j=0;j<82;j++)for(let i=7;i<89;i++){const p=j*W+i,u=(i+.5-CX)/32;o.b[p]=j/9-1;o.a[p]=u*A;o.pa[p]=o.b[p]<0&&Math.abs(u)<.5?2:1;o.lf[p]=u>0?1:0}
@@ -91,8 +106,8 @@ const MOOD={stern:'flat',scowl:'angry',snarl:'angry',shout:'angry',grin:'up',lau
 function soften(o){const t=.6,[jw,ch,by,ck]=o.j;o.j=[jw+(ck-jw)*.35*t+2*t,ch+7*t,by-(by>284?14:9)*t,ck+3*t];o.sy=1+(o.sy-1)*(1-.45*t);return o}
 function headOf(k,F){const j=(F?JF:JM)[k.j]||(F?JF:JM).normal,w={big:1.10,strong:1.04,lean:.94}[k.b]||1,e=EYE[k.es]||EYE.normal,x=new Set(),dt=k.dt;
  if(dt==='rosy')x.add('apple');if(dt==='folds'||dt==='lines')x.add('folds');if(dt==='lines')x.add('lines');if(k.j==='jowly')x.add('jowl');if(dt==='gaunt')x.add('hollow');if(['grin','laugh','smile'].includes(k.x)&&['round','lantern','normal'].includes(k.j))x.add('dimple');if(k.j==='square'||k.j==='lantern'&&!F)x.add('cleft');
- let n=NOSE[k.ns]||(F?'soft':'mid');if(k.ns==='wedge')n={long:'long',point:'point',narrow:'up',round:'small',heart:'up'}[k.j]||'straight';if(k.ns==='red'&&k.b!=='big'&&['narrow','long','point','normal'].includes(k.j))n='broad';if(k.fp==='mouse'||k.fp==='catface')n='cat';if(k.fp==='dog')n='dog';
- return soften({sx:j[4]*w,st:j[5]*(1+(w-1)*.6),sy:j[6],j:j.slice(0,4),e:[e[0]-(k.x==='sweet'?0:0),e[1],F?2:e[2]],lid:e[3],cat:k.es==='cat',b:F?{thick:3,bushy:3}[k.eb]||Math.min(2,BROW[k.eb]):BROW[k.eb],n,m:({grin:6,laugh:6,shout:6,crazy:7,snarl:6,pout:4}[k.x]||5)+(k.b==='big'&&!F?1:0)-(F&&!['smirk','wink','pout','stern'].includes(k.x)?1:0),x,ear:k.k?0:F?0:({round:0,long:2,narrow:2,jowly:2}[k.j]??1)})}
+ let n=NOSE[k.ns]||(F?'soft':'mid');if(k.ns==='wedge')n={long:'long',point:'point',narrow:'up',round:'small',heart:'up'}[k.j]||'straight';if(k.ns==='red'&&k.b!=='big'&&['narrow','long','point','normal'].includes(k.j))n='broad';if(k.fp==='mouse'||k.fp==='catface')n='cat';if(k.fp==='dog'||k.fp==='toon')n='dog';
+ return soften({sx:j[4]*w,st:j[5]*(1+(w-1)*.6),sy:j[6],j:j.slice(0,4),e:[e[0]-(k.x==='sweet'?0:0),e[1],F?2:e[2]],lid:e[3],cat:k.es==='cat',b:F?{thick:3,bushy:3}[k.eb]||Math.min(2,BROW[k.eb]):BROW[k.eb],n,m:({grin:6,laugh:6,shout:6,crazy:7,snarl:6,pout:4}[k.x]||5)+(k.b==='big'&&!F?1:0)-(F&&!['smirk','wink','pout','stern'].includes(k.x)?1:0),x,ear:k.k||k.fp==='toon'||k.h==='ruff'?0:F?0:({round:0,long:2,narrow:2,jowly:2}[k.j]??1)})}
 /* a smooth curve through points that never overshoots them */
 function curve(X,Y){const n=X.length,h=[],d=[],m=new Array(n).fill(0);for(let i=0;i<n-1;i++){h[i]=X[i+1]-X[i];d[i]=(Y[i+1]-Y[i])/h[i]}
  for(let i=1;i<n-1;i++)if(d[i-1]*d[i]>0){const a=2*h[i]+h[i-1],b=h[i]+2*h[i-1];m[i]=(a+b)/(a/d[i-1]+b/d[i])}
@@ -109,7 +124,7 @@ function light(o,li){const g=(o[0]+o[1]+o[2])/3,v=o.map(q=>clamp(g+(q-g)*1.10,0,
 /* ---------- hair ----------
    looks.js rules hair with light and dark strands on a flat colour. Here each of its colours is only a step: which colour it
    belongs to, and whether it is a strand catching the light, a gap between strands or hair lying behind */
-const SHINY=['curly','longcurl','buns','puffpair','topknot','braids','sidebraid','crownbraid','cornrows','boxbraids','viking','dreads','twists','afro','hightop','potter'];
+const SHINY=['prof','curly','longcurl','buns','puffpair','topknot','braids','sidebraid','crownbraid','cornrows','boxbraids','viking','dreads','twists','afro','hightop','potter'];
 function hairKey(r){const K=new Map(),add=(c,v)=>{const n=num(c);if(!K.has(n))K.set(n,v)},hx=v=>rgb(v);
  for(const [h,id] of[[r.hair,0],[r.beard,1]]){if(!h||!h.c||h.k==='none'||h.photo)continue;const c=hx(h.c),hi=hx(h.hi||'#fff'),sh=hx(h.sh||'#000'),lo=hx(h.lo||'#000'),b=[c,id],M=(a,z,t)=>a.map((v,i)=>Math.round(v+(z[i]-v)*t));
   if(h.streak)add(hx(h.streak),[0,id,hx(h.streak)]);
@@ -123,7 +138,7 @@ function combed(G,ink,r,k,C,c,up,cy,back,cov){const n0=GW*GH,K=hairKey(r),cl=new
  /* a line with hair on both sides is a gap in it, not an outline */
  for(let p=0;p<n0;p++)if(ink[p]){let n=0,v=null;for(const [a,b] of N8){const q=p+b*GW+a;if(q>=0&&q<n0&&src[q]){n++;if(!v||src[q][0]===0)v=src[q]}}
   if(!v)continue;const x=p%GW,A=q=>q>=0&&q<n0&&src[q],thru=A(p-1)&&A(p+1)||A(p-GW)&&A(p+GW)||A(p-GW-1)&&A(p+GW+1)||A(p-GW+1)&&A(p+GW-1);if(thru||n>4)cl[p]=[-1.6,v[1],v[2]];else if(n&&!back)cl[p]=[-3,v[1],v[2]]}
- const curl=SHINY.includes(k.h),gold=k.hc==='blond',tail=['tail','hightail','wild'].includes(k.h);
+ const curl=SHINY.includes(k.h),gold=k.hc==='blond',tail=['tail','hightail','wild','ruff'].includes(k.h);
  for(let j=0,p=0;j<GH;j++)for(let i=0;i<GW;i++,p++){const v=cl[p];if(!v)continue;const be=v[1]===1,a=(i-C)/17/Math.max(1,c.st),b=(j-up-8)/40;let s=v[0];
   if(back&&tail){if(s===-2)s=-1}else if(back&&s>=0&&nb(p,q=>src[q]&&src[q][0]===-2)>2)s=-1.2;
   const bow=b+a*a*.12,band=be?.55:curl?.9:Math.abs(bow-.17)<.11||b>.75&&Math.abs(bow-.98)<.10?1:a>.8?.7:.25;
@@ -155,7 +170,7 @@ function face(raw,r,k,c,F,skin0,back){const {up}=raw,n0=GW*GH,G=(back?raw.B:raw.
    if(!b&&(skin[p]||ink[p]&&!near[p]||ink[p]&&!no[p])){G[p]=-1;skin[p]=ink[p]=0}else if(b&&(G[p]<0||ink[p]&&!no[p])&&!mask){G[p]=S0;skin[p]=1;ink[p]=0}}
   const E=[[],[[-1,4],[-2,3]],[[-2,5],[-3,4],[-3,2]]][c.ear];if(!['habitears','ears'].includes(k.q))for(const s of[-1,1])E.forEach(([a,b],d)=>{for(let j=ey+a;j<=ey+b;j++){const i=Math.floor(39.5+s*(Math.floor(hw[j]-.5)+1.5+d)),p=at(i,j);if(G[p]<0||ink[p]&&!near[p]){G[p]=S0;skin[p]=1;ink[p]=0;ears[p]=1}}})}
  /* light: one flat colour, one clean shadow down the far side */
- const lv=new Uint8Array(n0).fill(4),pale=(R[4][0]+R[4][1]+R[4][2])/3>165,dim=(R[4][0]+R[4][1]+R[4][2])/3<=135,X=c.x,bald=['bald','thin'].includes(k.h)&&!r.hat&&!mask;
+ const lv=new Uint8Array(n0).fill(4),pale=(R[4][0]+R[4][1]+R[4][2])/3>165,dim=(R[4][0]+R[4][1]+R[4][2])/3<=135,X=c.x,bald=['bald','thin','prof'].includes(k.h)&&!r.hat&&!mask;
  for(let j=0,p=0;j<GH;j++)for(let i=0;i<GW;i++,p++){const h=Math.max(1,hw[j]),v=(j-Y(48))/(cy-Y(48)),a=i-C;let q=4;if(a>lerp(v,[0,.3,.46,.58,.74,.9,1],[.62,.6,.52,.66,.56,.34,.1])*h)q=3;if(a>h*.9&&v>.35)q=3;if(j>cy-2.1)q=3;
   if(X.has('apple'))for(const s of[-1,1]){const d=((i-(C+s*h*.6))/4.2)**2+((j-ny-.5)/3.4)**2;if(d<1)q=4;else if(d<1.75&&j>ny+1&&Math.abs(a)<h-1)q=3}
   if(bald&&(Math.abs(a+4.5)<3&&j===Math.floor(Y(48))+3||Math.abs(a+5.5)<2&&j===Math.floor(Y(48))+4))q=5;
@@ -182,7 +197,7 @@ function face(raw,r,k,c,F,skin0,back){const {up}=raw,n0=GW*GH,G=(back?raw.B:raw.
  for(let j=0,p=0;j<GH;j++)for(let i=0;i<GW;i++,p++){if(!col[p])continue;const e=!on(i-1,j)||!on(i+1,j)||!on(i,j-1)||!on(i,j+1);let v=col[p];if(e)v=skin[p]&&!back?line:mix(v.map(q=>q*.25),[10,4,18],.4);else if(!back&&i>C&&!on(i+2,j)&&!(skin[p]&&raw.B[at(i+2,j)]>=0))v=mix(v.map(q=>Math.min(255,q*1.1)),key,skin[p]?.42:locks&&locks[p]?.3:.6);o[p]=v}
  const jaw=new Uint8Array(n0);if(!back)for(let j=Math.round(cy)-5,p=j*GW;j<GH;j++)for(let i=0;i<GW;i++,p++)if(col[p]&&skin[p]&&o[p]&&(!on(i-1,j)||!on(i+1,j)||!on(i,j+1)))jaw[p]=1;
  return {o,jaw,cy,up,ey,wide:hw[ey],cw:Math.max(...hw.slice(Math.max(0,Math.round(cy)-9),Math.round(cy)-3))};
- function features(){const D1=pale?mix(R[1],[104,52,56],.55):R[1],LT=R[4],D2=pale?mix(R[2],mix(LT,[120,70,80],.42),.6):R[2],MD=pale?mix(R[3],LT,.35):R[3],SH=mix(R[5],LT,.45),paint=k.fp&&!['none','under','hearts','milk','sauce','dog','mouse'].includes(k.fp);
+ function features(){const D1=pale?mix(R[1],[104,52,56],.55):R[1],LT=R[4],D2=pale?mix(R[2],mix(LT,[120,70,80],.42),.6):R[2],MD=pale?mix(R[3],LT,.35):R[3],SH=mix(R[5],LT,.45),paint=k.fp&&!['none','under','hearts','milk','sauce','dog','mouse','toon'].includes(k.fp);
   /* what may be drawn on: bare skin, painted skin, and a mask */
   const hairs=new Set([r.hair,r.beard].filter(Boolean).flatMap(h=>[h.c,h.hi,h.sh,h.lo,h.side]).filter(v=>typeof v==='string'&&v[0]==='#').map(v=>num(rgb(v)))),okp=p=>skin[p]||(paint||mask)&&G[p]>=0&&!hairs.has(G[p])&&(mask||Math.abs(p%GW-C)<hw[p/GW|0]-1&&(p/GW|0)>ey-9);
   const put=(i,j,q,only=true)=>{i=Math.round(i);j=Math.round(j);if(i<0||j<0||i>=GW||j>=GH)return;const p=at(i,j);if(G[p]>=0&&(!only||okp(p)))col[p]=q};
@@ -233,6 +248,8 @@ function face(raw,r,k,c,F,skin0,back){const {up}=raw,n0=GW*GH,G=(back?raw.B:raw.
   const odd=['glow','three','buttons'].includes(es),cover=['shades','gold','goggles','vision','binos'].includes(k.v);
   /* face paint laid out pixel by pixel */
   if(!mask&&k.fp==='star'){const q=rgb(L.COL[k.pc]);LPs().STAR.forEach((l,j)=>[...l].forEach((v,i)=>{if(v==='#')put(cx-5-7+i,ey-6+j,i>9?mix(q,[14,10,22],.16):q)}))}
+  /* an old cartoon's mouse: dark all round, with a pale face shaped like a heart */
+  if(!mask&&k.fp==='toon'){const q=ramp(num(rgb(L.COL[k.pc])));for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const a=i-C,h=hw[j]||0;if(!skin[at(i,j)])continue;const eyes=((Math.abs(a)-5)/6.2)**2+((j-ey+1)/8.2)**2<1,muz=(a/(Math.max(...hw)*.92))**2+((j-(ny+my)/2-1)/(cy-(ny+my)/2+.5))**2<1&&j>ny-4;if(!eyes&&!muz)put(i,j,a>h*.45?q[2]:a<-h*.4?q[4]:q[3])}}
   if(!mask&&k.fp==='scaly'){const q=rgb(L.COL[k.pc]),e=mix(q,[14,10,22],.55),l_=mix(q,[255,255,255],.35);for(let j=Math.round(Y(50));j<cy-1;j++)for(let i=0;i<GW;i++){const a=Math.abs(i-C),h=hw[j]||0;if(a<(j<ey-4?0:j<ny+2?h*.56:h*.66)||a>h-1)continue;const v=j%3,u=(i+(Math.floor(j/3)&1)*2)%4;put(i,j,v===2?(u?e:q):u===0?e:u===1&&!v?l_:i>C?mix(q,e,.3):q)}}
   /* cheeks first: everything else goes over them */
   if(!mask&&!['skull','star','scaly'].includes(k.fp))cute.cheeks();
@@ -300,13 +317,21 @@ L.ramp=ramp;
 /* kit: nothing is drawn; the pieces a 3D body wears come back instead (bout.js): the head from the front and the back, and the outfit laid
    out flat, a 96x128 sheet. Its top 82 rows are the trunk (across: -41 to 40 of 32nds of the chest; down: 9 to a unit from one above the
    neck), then the right and left upper arm and the right and left forearm, 22 x 22 each */
-window.modelDraw=async function(w,look,kit){const F=!L.M(w),m=await maps(),k=L.clean(Object.assign({},look),w),r=L.recipe(w,look),c=headOf(k,F),g=k.g,o=k.o==='lean'?'crossed':k.o,P=POSE[o]||['fan'],loose=LOOSE.includes(g);r.jaw=c.j.slice();
+/* One half a mess (n:mess): the same wrestler drawn twice, as they are and let go to seed, and put together down the middle */
+const messy=(k,F)=>Object.assign({},k,{n:'flies',h:F?'wet':'skullet',sk:'none',f:F?'none':'heavy',dt:'grease',g:'cutoff',c1:'white',c2:'brown',pt:'splat',m:'none',es:'droop',eb:'bushy',q:'none',v:'none',fp:'none',mk:F?'tears':'none'});
+window.modelDraw=async function(w,look,kit){const k=L.clean(Object.assign({},look),w);if(k.n!=='mess')return drawOne(w,look,kit);
+ const a=Object.assign({},k,{n:'none'}),b=messy(k,!L.M(w)),A=await drawOne(w,a,kit),Z=await drawOne(w,b,kit);
+ if(kit){const half=(p,q,n,c)=>p&&q?p.map((v,i)=>i%n>=c?q[i]:v):p;for(const e of['own','shout','hurt'])A.head[e]=half(A.head[e],Z.head[e],GW,GW/2);A.back=half(A.back,Z.back,GW,GW/2);A.behind=half(A.behind,Z.behind,GW,GW/2);
+  A.sheet=A.sheet.map((v,p)=>{const y=p/W|0,x=p%W;return (y<82?x>=CX:(x/24|0)&1)?Z.sheet[p]:v});return A}
+ const pic=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u}),[p,q]=await Promise.all([pic(A),pic(Z)]),c=document.createElement('canvas');c.width=W*U;c.height=H*U;const x=c.getContext('2d'),m=CX*U;x.drawImage(p,0,0,m,c.height,0,0,m,c.height);x.drawImage(q,m,0,c.width-m,c.height,m,0,c.width-m,c.height);URL.revokeObjectURL(A);URL.revokeObjectURL(Z);
+ return new Promise((ok,no)=>c.toBlob(b=>b?ok(URL.createObjectURL(b)):no(new Error('look')),'image/png'))};
+async function drawOne(w,look,kit){const F=!L.M(w),m=await maps(),k=L.clean(Object.assign({},look),w),r=L.recipe(w,look),c=headOf(k,F),g=k.g,o=k.o==='lean'?'crossed':k.o,P=POSE[o]||['fan'],loose=LOOSE.includes(g);r.jaw=c.j.slice();
  /* small patterns and what hangs round the neck are laid on the body's own pixels (prints.js), so looks.js leaves them out of its flat drawing */
  const LP=window.LKPRINT,G0=r.gear,print=g==='net'||g==='poncho'?g:g==='furcoat'?'fur':G0.x&&G0.x!=='sequins'?null:LP.PRINT[G0.pt]?G0.pt:!G0.pt&&G0.x?G0.x:null,pat=!!(G0.pt||print),plain=print&&!['net','poncho','fur'].includes(print);
  if(plain)r.gear=Object.assign({},r.gear,{pt:null,x:null});if(g==='net'||g==='furcoat')r.gear=Object.assign({},r.gear,{x:null});
  const nk=kit?null:G0.chain?(k.n==='silver'?'silver':'gold'):LP.NECKS.includes(G0.neck)?G0.neck:null,ink_=!kit&&r.tattoo?r.tattoo.side:0;if(nk)r.gear=Object.assign({},r.gear,{neck:null,chain:null});if(ink_)r.tattoo=null;
  /* everything looks.js draws: the head (standing straight), what's in the hand, and the outfit as flat colours */
- const hr=Object.assign({},r,{pose:'down',nofly:1,paint:['star','scaly'].includes(k.fp)?null:r.paint}),raw=await rawHead(hr,c),hold=[];L.figure(Object.assign({},r,{hold}));
+ const hr=Object.assign({},r,{pose:'down',nofly:1,paint:['star','scaly','toon'].includes(k.fp)?null:r.paint}),raw=await rawHead(hr,c),hold=[];L.figure(Object.assign({},r,{hold}));
  const mk={marks:[]};let fl,ft;if(k.g==='robe'&&r.under)r.under=num2(mix(rgb(r.gear.c1),[10,4,18],.35));L.flat({marks:[]});try{fl=L.figure(Object.assign({},r,{pose:'down'}));L.flat(mk);ft=L.figure(Object.assign({},r,{pose:'down',armless:1}))}finally{L.flat(null)}
  const worn=CUT.includes(g)&&(r.gear.neck||r.gear.chain);let fn;if(worn){L.flat({marks:[]});try{fn=L.figure(Object.assign({},r,{pose:'down',armless:1,gear:Object.assign({},r.gear,{neck:null,chain:null})}))}finally{L.flat(null)}}
  const skin=L.SKINS[r.skin][0],S0=num(rgb(skin)),slv=fl.slv||r.tattoo,TA=slv?await raster(fl.body,480,720):null,T=await raster(ft.body,480,720),TW=fn?await raster(fn.body,480,720):null,B=kit?sheetMap(F):bodyMap(m,r.build,loose,P[0]),n=W*H,WW=W+10,out=new Array(WW*H).fill(null),own=new Uint8Array(WW*H);/* own: 1 body, 2 raised arm, 3 on top */
@@ -316,7 +341,7 @@ window.modelDraw=async function(w,look,kit){const F=!L.M(w),m=await maps(),k=L.c
  const set=(i,j,v,z)=>{if(i>=0&&j>=0&&i<WW&&j<H){out[j*WW+i]=v;if(z)own[j*WW+i]=z}};
  if(k.n==='flies')LP.flies((i,j,v)=>set(i,j,v));
  bk.o.forEach((v,p)=>{if(v)set(p%GW+8,(p/GW|0)+oy,v)});
- if(P[0]==='cross'||P[0]==='pray')armsIn(B,P[0]);
+ if(P[0]==='cross'||P[0]==='pray')armsIn(B,P[0]);if(!kit&&(P[0]==='flex'||P[0]==='flex1'))bicep(B,r.build);
  /* a hand at the head: the model's own comes off, and one worked out in prints.js goes from the wrist to the ear or the brow */
  let HH=null;if(P[0]==='head'){let x=0,y=0,c=0;for(let p=W;p<n-W;p++)if(B.pa[p]===4&&B.lf[p]&&N4.some(([a,b])=>B.pa[p+b*W+a]===5)){x+=p%W;y+=p/W|0;c++}HH=c?[x/c,y/c]:null;if(HH)for(let p=0;p<n;p++)if(B.pa[p]===5&&B.lf[p])B.pa[p]=0}
  /* the head's shadow on the neck */
@@ -329,10 +354,10 @@ window.modelDraw=async function(w,look,kit){const F=!L.M(w),m=await maps(),k=L.c
  /* capes, wings and the like sit on the body, not on the head: bout.js hangs them between the shoulders */
  let hair=bk.o,pack=null;if(kit&&raw.split){const part=async s=>face(Object.assign({},raw,{B:await raw.get(s)}),r,k,c,F,skin,true).o;pack=await part(raw.split[0]);hair=await part(raw.split[1])}
  /* dress the body */
- const D={lean:[178,122,64,92,47],athletic:[200,138,76,98,57],big:[226,168,92,158,66],woman:[140,92,46,68,33],strongwoman:[158,102,54,76,37],bigwoman:[176,128,64,118,42]}[r.build],kx=D[1]/(F?1.62:1.85),stiff=STIFF.includes(g),full=FULL.includes(g),trs=TROUSERS.includes(g),cut=SUIT.includes(g)||g==='burlap',crisp=!pat&&(SUIT.includes(g)||['jacket','robe','biker','studs','vest','toga','waist'].includes(g)),low=trs?num(rgb(r.gear.c2)):num(rgb(r.gear.c1)),tc=trs?(num(rgb(L.COL.black))===low||r.gear.c1===r.gear.c2||['white','gold','lime','pink','orange','red'].includes(k.c2)?num(rgb('#2c2c3a')):low):low,sy=d=>d<2.1?300+(d-.3)*86:455+(d-2.1)*37.3,wear=new Uint8Array(n),trim=new Uint8Array(n),co=new Int32Array(n).fill(-1),ln=new Uint8Array(n),lum=v=>{const q=un(v);return (q[0]+q[1]+q[2])/3},dkt=lum(num(rgb(r.gear.c1)))<62?num(mix(rgb(r.gear.c1),[14,10,24],.55)):num(rgb('#2c2c3a'));
- for(let p=0;p<n;p++){const t=B.pa[p];if(!t)continue;const a=B.a[p],b=B.b[p];let q;
+ const GL=GLOVE[g]?num(rgb(GLOVE[g](r))):null;const D={lean:[178,122,64,92,47],athletic:[200,138,76,98,57],big:[226,168,92,158,66],woman:[140,92,46,68,33],strongwoman:[158,102,54,76,37],bigwoman:[176,128,64,118,42]}[r.build],kx=D[1]/(F?1.62:1.85),stiff=STIFF.includes(g),full=FULL.includes(g),trs=TROUSERS.includes(g),cut=SUIT.includes(g)||g==='burlap',crisp=!pat&&(SUIT.includes(g)||['jacket','robe','biker','studs','vest','toga','waist'].includes(g)),low=trs?num(rgb(r.gear.c2)):num(rgb(r.gear.c1)),tc=trs?(num(rgb(L.COL.black))===low||r.gear.c1===r.gear.c2||['white','gold','lime','pink','orange','red'].includes(k.c2)?num(rgb('#2c2c3a')):low):low,sy=d=>d<2.1?300+(d-.3)*86:455+(d-2.1)*37.3,wear=new Uint8Array(n),trim=new Uint8Array(n),co=new Int32Array(n).fill(-1),ln=new Uint8Array(n),lum=v=>{const q=un(v);return (q[0]+q[1]+q[2])/3},dkt=lum(num(rgb(r.gear.c1)))<62?num(mix(rgb(r.gear.c1),[14,10,24],.55)):num(rgb('#2c2c3a'));
+ for(let p=0;p<n;p++){const t=B.pa[p];if(!t)continue;const a=B.a[p],b=B.b[p];let q;if(g==='space'&&(t===3&&b>.5&&b<.62||t===4&&b>.86&&b<.97)){co[p]=num(rgb(t===3?r.gear.c2:'#9aa0b6'));continue}if(g==='toon'){const m=Math.abs(a)/(F?1.62:1.85);if(kit&&t<3&&b>5.2&&b<5.95&&m>.2&&m<.42){co[p]=0xfaf8f4;trim[p]=1;continue}co[p]=t===5?GL:t<3&&b>4.5?num(rgb(r.gear.c1)):num(rgb(r.gear.c2));continue}
   if(t<3){if(b>6.35&&!full){co[p]=b<6.75?num(rgb(r.gear.c1===r.gear.c2||trs?'#1c1a24':r.gear.c2)):tc;continue}const xx=Math.abs(a)*kx,y=Math.max(Math.min(cut?565:full?640:690,sy(Math.max(t===2?-.6:-.3,b))),t===2||xx<D[4]+10?0:314+(xx-D[4]-10)*.36),w=y<460?D[1]:D[1]+(D[3]-D[1])*Math.min(1,(y-460)/140);q=block(T,480,720,240+clamp(a/(F?1.62:1.85),-.95,.95)*w-4,y-4,9,9,t===2?2:.6);if(cut&&b>5.7)q={c:num(rgb(r.gear.c1))};if(cut&&g!=='burlap'&&b>1.6&&t===1&&(q.c===S0||q.c<0))q={c:g==='trench'||g==='minis'?0xeceaf0:num(rgb(r.gear.c1))};if(b>6.35&&(q.c===S0||q.c<0)&&!['singlet','oneshoulder'].includes(g))q={c:tc}}
-  else if(t===5){co[p]=['fursuit','mummy'].includes(g)?num(rgb(r.gear.c1)):S0;continue}
+  else if(t===5){co[p]=GL!==null?GL:['fursuit','mummy'].includes(g)?num(rgb(r.gear.c1)):S0;continue}
   else{const s=B.lf[p]?1:-1,tat=!fl.slv&&r.tattoo,y=t===3?352+clamp(b,0,1)*158:512+clamp(b,0,1)*172;q=g==='barrel'||!slv||tat&&s!==tat.side?{c:S0}:block(TA,480,720,240+s*(D[0]-D[2]/2)+Math.sin(a)*D[2]*.36-4,y-4,9,9,.55);if(tat&&(q.c===num(rgb(r.gear.c1))||q.c===num(rgb(r.gear.c2))))q={c:S0}}
   if(t<3&&CUT.includes(g)){const v=recut(g,p);let on=0;if(TW&&b<5){const w=D[1],x0=Math.round(240+clamp(a/(F?1.62:1.85),-.95,.95)*w),y0=Math.round(sy(Math.max(-.3,b)));for(let e=-3;e<=3;e+=2)for(let d=-3;d<=3;d+=2)if(T[(y0+e)*480+x0+d]!==TW[(y0+e)*480+x0+d])on++}if(on>7){wear[p]=1;if(q.ink&&q.c<0)q={c:INKN}}else if(v!==null){if(!v)q={c:S0};else if(v===2)q={c:num(rgb(r.under))};else if(r.gear.pt&&g!=='toga'){const w=D[1],z=block(T,480,720,240+clamp(a/(F?1.62:1.85),-.95,.95)*w-4,(b<3.4?sy(b)+150:sy(b))-4,9,9,.6);q={c:z.c===S0||z.c<0?num(rgb(r.gear.c1)):z.c}}else q={c:num(rgb(r.gear.c1))}}else if(!on&&g!=='top'&&(q.c===S0||q.c<0))q={c:num(rgb(r.gear.c1))}}
   if(['cereal','blocks','doormat'].includes(g)&&t!==5&&t!==4&&(q.c!==S0||t<3)&&!(t===2||t<3&&b<.35))q={c:num(rgb(g==='cereal'?'#eceaf0':r.gear.c2))};if(['cereal','blocks','doormat'].includes(g)&&t>2&&t<5)q={c:t===3&&b<.72?num(rgb(g==='cereal'?'#eceaf0':r.gear.c2)):S0};
@@ -341,7 +366,7 @@ window.modelDraw=async function(w,look,kit){const F=!L.M(w),m=await maps(),k=L.c
   if(t>2&&t<5&&g==='furcoat'){const x=p%W,y=p/W|0,z=(x*7+y*5+(x*y%5))%9;q={c:num(z<2?mix(rgb(r.gear.c1),[20,8,20],.42):z===4?mix(rgb(r.gear.c1),[255,250,220],.28):rgb(r.gear.c1))}}
   if(g==='oneshoulder'&&t>2)q={c:S0};if(CHEST.includes(g)&&t===1&&q.ink&&b>1.6&&b<3.4&&Math.abs(B.a[p])>.2*ch)q={c:q.c};
   if((g==='suit'||g==='tux')&&t===1){const m=B.a[p]/ch;/* a jacket, cut away under its button, over dark trousers */if(b>6.5||b>5.3&&Math.abs(m)<(b-5.3)*.3)q={c:dkt};else if(b>4.7&&b<5.4&&p%W===CX)q={c:q.c,ink:1}}
-  co[p]=q.c<0?S0:q.c;if(t===4&&r.gear.wrist&&b>.74&&b<.95&&co[p]===S0)co[p]=num(rgb(r.gear.wrist));ln[p]=t<3&&q.ink&&q.c!==S0?1:0}
+  co[p]=q.c<0?S0:q.c;if(g==='gown'){if(t===4||t===3&&b>.82)co[p]=GL;else if(t===1&&co[p]!==S0){/* pale layers down the front */const m=Math.abs(B.a[p])/ch;if(b>4.3&&m<.06+(b-4.3)*.17&&(b*1.15+m*1.2)%1.15>.16)co[p]=num(rgb(r.gear.c2))}}if(t===4&&r.gear.wrist&&b>.74&&b<.95&&co[p]===S0)co[p]=num(rgb(r.gear.wrist));ln[p]=t<3&&q.ink&&q.c!==S0?1:0}
  if(g==='varsity')for(let p=0;p<n;p++)if(B.pa[p]===3&&co[p]===num(rgb(r.gear.c1)))co[p]=num(rgb(r.gear.c2));
  /* no bare specks on a shoulder or a sleeve: a small patch of skin takes the cloth next to it */
  if(fl.slv&&!CUT.includes(g)&&!['cutoff','net','strait'].includes(g)){const seen=new Uint8Array(n);for(let p0=0;p0<n;p0++){if(seen[p0]||co[p0]!==S0||!B.pa[p0]||B.pa[p0]>4)continue;const c=[p0],near=new Map;let ok=1;seen[p0]=1;for(let i=0;i<c.length;i++){const p=c[i],t=B.pa[p];if(t<3&&(B.b[p]>1.3||Math.abs(p%W+.5-CX)<17))ok=0;for(const z of[p-1,p+1,p-W,p+W]){if(z<0||z>=n||!B.pa[z])continue;if(B.pa[z]===5){ok=0;continue}if(co[z]===S0){if(!seen[z]){seen[z]=1;c.push(z)}}else if(co[z]>=0)near.set(co[z],(near.get(co[z])||0)+1)}}
@@ -365,7 +390,7 @@ window.modelDraw=async function(w,look,kit){const F=!L.M(w),m=await maps(),k=L.c
  function kitOf(){const C2=num(rgb(r.gear.c2)),src=co.slice();if(CUT.includes(g)&&g!=='overalls')for(let p=W;p<82*W;p++)if(B.pa[p]&&src[p]!==S0&&!wear[p]&&B.b[p]<4&&N4.some(([a,b])=>{const q=p+b*W+a;return B.pa[q]>0&&B.pa[q]<3&&!wear[q]&&src[q]===S0}))co[p]=C2;
   for(const [e,x,y,s,cc] of mk.marks){const q=(s<=.55?L.PXS:L.PXM)[e]||L.PXM[e]||PLUS[e];if(!q)continue;const d=y<455?.3+(y-300)/86:2.1+(y-455)/37.3,X=CX+(x-240)/D[1]*32-q[0].length*1.05,Y=(1+(F&&g==='top'?Math.max(d,3.9):d))*9-q.length*.55;for(let j=0;j<q.length*1.1;j++)for(let i=0;i<q[0].length*2.1;i++){const p=Math.round(Y+j)*W+Math.round(X+i);if((q[j/1.1|0]||'')[i/2.1|0]==='#'&&B.pa[p]===1&&cl(p))co[p]=num(rgb(cc))}}
   const mood=(x,es)=>{const z=Object.assign({},k,{x},es?{es}:{}),h=headOf(z,F);return face(raw,Object.assign({},r,{jaw:h.j.slice()}),z,h,F,skin,false).o},own=num(rgb(r.gear.c1)),bootC=lum(C2)<150&&C2!==S0?C2:num(rgb('#2c2c3a')),leg=g==='burlap'?own:trs||cut?(cut?dkt:tc):full?own:-1;
-  return {F,build:Math.max(0,BUILDS.indexOf(r.build)),sheet:co,skin:S0,cy:hd.cy,cx:GW/2,w:GW,h:GH,head:{own:hd.o,shout:mood('shout'),hurt:mood('shock','squint')},back:hair,worn:pack,behind:behind(),leg,boot:bootC,trim:C2,c1:own,skirt:LONG.includes(g)&&g!=='furcoat'||g==='waist'&&0?own:-1,open:cut||HANG.includes(g),key}}
+  return {F,build:Math.max(0,BUILDS.indexOf(r.build)),sheet:co,skin:S0,glove:GL??S0,cy:hd.cy,cx:GW/2,w:GW,h:GH,head:{own:hd.o,shout:mood('shout'),hurt:mood('shock','squint')},back:hair,worn:pack,behind:behind(),leg,boot:bootC,trim:C2,c1:own,skirt:LONG.includes(g)&&g!=='furcoat'||g==='waist'&&0?own:-1,open:cut||HANG.includes(g),key}}
  /* the back of the head: the same outline, all hair (or all skin) where the face would be */
  function behind(){const q=k.h==='bald'?ramp(S0):null,hc=q||ramp(num(rgb((L.HAIR[k.hc]||L.HAIR.black)[0]))),o=hd.o.slice(),sk=ramp(S0),bare=j=>{let n=0;for(let i=GW/2-9;i<GW/2+9;i++){const v=o[j*GW+i];if(v&&sk.some(s=>Math.abs(s[0]-v[0])+Math.abs(s[1]-v[1])+Math.abs(s[2]-v[2])<20))n++}return n>7};
   /* under a hat, the back of the head starts where the face does */
@@ -373,6 +398,7 @@ window.modelDraw=async function(w,look,kit){const F=!L.M(w),m=await maps(),k=L.c
  const folds=()=>{for(let p=0;p<n;p++)if(B.pa[p]===1&&cl(p)&&!trim[p]){const m=B.a[p]/ch,b=B.b[p],e=.25+Math.max(0,m+.34)*2.05+Math.max(0,m)*.35;if(m>-.75+Math.max(0,b-4)*.1)for(const [d,w] of[[.9,.2],[2,.26],[3.4,.26]])if(b>e+d&&b<e+d+w)B.lv[p]=Math.max(2,B.lv[p]-1)}};
  /* a long hem hangs straight across the legs */
  if(LONG.includes(g))for(let j=CHIN+40;j<H;j++){let a=-1;for(let i=1;i<W;i++){const p=j*W+i;if(B.pa[p]===1){if(a>=0&&i-a>1&&i-a<30)for(let x=a+1;x<i;x++){const q=j*W+x;B.pa[q]=1;co[q]=co[j*W+a];B.a[q]=(x-CX)/8.2;B.b[q]=B.b[p];B.lv[q]=3;B.ln[q]=0}a=i}else if(B.pa[p])a=-1}}
+ if(g==='gown')skirt();
  prints();if(g==='studs'||g==='biker')metal();inked();
  const under=(u,b)=>{const d=(u-.46)/.36,y=2.3+.34*Math.sqrt(Math.max(0,1-d*d));return Math.abs(d)<1&&b>y&&b<y+.2};
  /* loose clothes hang: the muscles under them don't show, only the way they turn from the light */
@@ -382,9 +408,14 @@ window.modelDraw=async function(w,look,kit){const F=!L.M(w),m=await maps(),k=L.c
  function cutOf(g,u,b,m){const bow=(w,y0,y1)=>b<y0?w:b>=y1?0:w*Math.sqrt(1-((b-y0)/(y1-y0))**2),arm=(w,y0,y1)=>b<y0?w:w+(1.2-w)*Math.min(1,(b-y0)/(y1-y0))**1.7;
   if(g==='singlet')return u>=bow(.27,.9,2.3)&&u<=arm(.5,1.1,2.7)?1:0;
   if(g==='tank'||g==='top')return u>=bow(F?.4:.38,.3,F?2:1.7)&&u<=arm(.66,.6,2.3)?1:0;
+  if(g==='gown'){const d=(u-.4)/.42,y=2.15-.85*Math.sqrt(Math.max(0,1-d*d));return b>=y||u<.09&&b>2.05?1:0}
   if(g==='overalls'){if(b<1.9?u>.3&&u<.46:u<(b<3?.5:.5+.75*Math.min(1,(b-3)/1.2)**1.4))return 1;return r.under&&(b>2.2||u>=bow(.38,.3,1.8)&&u<=arm(.72,.6,2.3))?2:0}
   const e=.25+Math.max(0,m+.34)*2.05+Math.max(0,m)*.35;return m<-.34||b>e?1:0}
- function recut(g,p){const b=B.b[p],m=B.a[p]/ch,u=Math.abs(m),v=cutOf(g,u,b,m);if(g==='toga')return b>6?1:v;if(g==='top'&&b>2.6)return null;return b>4.3?null:v}
+ function recut(g,p){const b=B.b[p],m=B.a[p]/ch,u=Math.abs(m),v=cutOf(g,u,b,m);if(g==='toga'||g==='gown')return b>6?1:v;if(g==='top'&&b>2.6)return null;return b>4.3?null:v}
+ /* a full skirt: it stands out from the waist, and no leg shows through it */
+ function skirt(){for(let j=CHIN+44;j<H;j++){let a=0,z=0;for(let i=1;i<W;i++)if(B.pa[j*W+i]===1){if(!a)a=i;z=i}if(!a)continue;const e=Math.round(Math.min(13,(j-CHIN-43)**1.05*.62)),x0=Math.max(1,a-e),x1=Math.min(W-2,z+e),C1_=num(rgb(r.gear.c1)),C2_=num(rgb(r.gear.c2));
+   for(let i=x0;i<=x1;i++){const p=j*W+i,m=(i-CX+.5)/Math.max(1,(x1-x0)/2),u=Math.abs(m),d=(j-CHIN-43)/28;if(B.pa[p]>2)continue;B.pa[p]=1;B.lf[p]=m>0?1:0;B.a[p]=m*ch;B.ln[p]=0;ln[p]=0;const w=.1+d*.42,fold=Math.abs(((m*(9-d*2)+20)%2)-1);
+    co[p]=u<w?C2_:C1_;B.lv[p]=u<w?((j-CHIN+Math.round(Math.abs(m)*9))%7===0?2:m>.16?3:4):m>.62?2:fold<.3?2:m>.3?3:m<-.5&&fold>.7?5:4;if(u>=w&&u<w+.07)B.lv[p]=1}}}
  /* a stray pixel takes the colour round it */
  function tidy(){for(let t=0;t<2;t++){const src=co.slice();for(let p=W;p<n-W;p++){if(src[p]<0)continue;let same=0;for(const [a,b] of N8)if(src[p+b*W+a]===src[p]&&++same>1)break;if(same>1)continue;same=0;const m={};let best=src[p],top=0;for(const [a,b] of N8){const q=p+b*W+a;if(src[q]<0||(B.pa[q]<3)!==(B.pa[p]<3))continue;if(src[q]===src[p])same++;const z=m[src[q]]=(m[src[q]]||0)+1;if(z>top){top=z;best=src[q]}}if(same<2&&top>=3)co[p]=best}}}
  const C1=num(rgb(r.gear.c1));
@@ -429,7 +460,7 @@ window.modelDraw=async function(w,look,kit){const F=!L.M(w),m=await maps(),k=L.c
  if(P[0]!=='down'&&P[0]!=='turned')paintBody(lifted);
  if(P[1]){const Hn=L.HAND[P[1]];for(const lf of BOTH.includes(P[0])?[1,0]:[1]){const at=cen(lf);if(!at||!Hn)continue;const [ax,dc,dr,map]=Hn,M0=map.filter((_,j)=>!dr.includes(j)).map(q=>[...q].filter((_,i)=>!dc.includes(i)).join('')),s=lf?1:-1,wd=Math.max(...M0.map(q=>q.length)),bot=(()=>{let y=0;for(let p=0;p<n;p++)if(B.pa[p]===5&&B.lf[p]===lf)y=Math.max(y,p/W|0);return y})();
    for(let p=0;p<n;p++)if(B.pa[p]===5&&B.lf[p]===lf&&own[((p/W|0)+dy)*WW+p%W]===2){const q=((p/W|0)+dy)*WW+p%W;out[q]=null;own[q]=0;const j=(q/WW|0)-oy,i=q%WW-8;if(j>=0&&j<GH&&i>=0&&i<GW){const v=hd.o[j*GW+i]||bk.o[j*GW+i];if(v)out[q]=v}}
-   const R=ramp(S0),cv=lf?{h:R[5],s:R[4],d:R[2],k:R[0]}:{h:R[3],s:R[4],d:R[5],k:R[0]},x0=Math.round(at[0]-wd/2),y0=bot+2-M0.length,v=(i,j)=>{const q=(M0[j]||'')[i];return q&&q!=='.'?q:0};
+   const R=ramp(GL!==null?GL:S0),cv=lf?{h:R[5],s:R[4],d:R[2],k:R[0]}:{h:R[3],s:R[4],d:R[5],k:R[0]},x0=Math.round(at[0]-wd/2),y0=bot+2-M0.length,v=(i,j)=>{const q=(M0[j]||'')[i];return q&&q!=='.'?q:0};
    for(let j=-1;j<M0.length;j++)for(let i=-1;i<=wd;i++){const q=v(i,j),x=s>0?x0+i:x0+wd-1-i;if(q)set(x,y0+j+dy,cv[q]||cv.s,3);else if(v(i-1,j)||v(i+1,j)||v(i,j+1)||v(i,j-1))set(x,y0+j+dy,mix(R[0],[10,4,18],.4),3)}}}
  if(HH){const R=ramp(S0),q=Math.round(HH[1])*W+Math.round(HH[0])+2,A=ramp(co[q]>=0?co[q]:S0),cv={h:R[5],s:R[4],d:R[3],k:mix(R[0],[10,4,18],.3),a:A[5],b:A[4],c:A[3]};LP.headhand(k.o,HH[0],HH[1],CX+Math.round(hd.wide),hd.ey+oy0-4,hd.ey+oy0+2,(i,j,v)=>set(i,j+dy,cv[v],3))}
  if(B.palms){const M0=L.HAND.pray[3].filter((_,j)=>!L.HAND.pray[2].includes(j)),R=ramp(S0);for(const s of[1,-1]){const cv=s>0?{h:R[4],s:R[3],d:R[2],k:R[0]}:{h:R[5],s:R[4],d:R[3],k:R[0]},v=(i,j)=>{const q=(M0[j]||'')[i];return q&&q!=='.'?q:0};for(let j=-1;j<=M0.length;j++)for(let i=0;i<=M0[0].length;i++){const q=v(i,j),x=s>0?CX+i:CX-1-i,y=B.palms+4-M0.length+j+dy;if(q)set(x,y,s>0&&i===0?R[1]:cv[q],3);else if(v(i-1,j)||v(i,j+1)||v(i,j-1))set(x,y,mix(R[0],[10,4,18],.4),3)}}}
@@ -437,6 +468,10 @@ window.modelDraw=async function(w,look,kit){const F=!L.M(w),m=await maps(),k=L.c
  function stamps(){const at0=(rows,x,y,pal)=>rows.forEach((l,j)=>[...l].forEach((h,i)=>{if(pal[h])set(x+i,y+j+dy,pal[h],3)}));
   if(g==='minis'){/* somebody is looking out from between the buttons, twice */const R=ramp(S0),K=[10,4,18],f=['...kkkkkkkkkkk...','..khhhhhhhhhhhk..','.kkhhhhhhhhhhhkk.','.kkhssssssssdhkk.','.kksskksssskkdkk.','.kkswkwssswkwdkk.','.kkswkwssswkwdkk.','.kksssssdssssdkk.','.kksssssssssddkk.','kffkffksssdkffkff','kffkffkdssdkffkff','kffkffkddddkffkff','.kk.kk.kkkk.kk.kk'];
    [[73,[34,28,40]],[91,[206,92,32]]].forEach(([y,h])=>at0(f,CX-8,y,{k:K,h,s:R[4],d:R[3],w:[246,240,232],f:R[4]}))}
+  if(g==='toon')for(const s of[-1,1])at0(['.ww.','wwws','wwws','wwws','wwws','.ss.'],CX+(s<0?-10:6),CHIN+44,{w:[250,248,244],s:[198,196,214]});
+  if(g==='space'){/* a control box on the chest with its two hoses, and a mission patch */const q=rgb(r.gear.c2),K=[16,12,24];for(const s of[-1,1])for(let j=0;j<8;j++){const x=CX+(s<0?-1:0)+s*(9-(j>3?j-3:0)),y=CHIN+9+j;set(x,y+dy,K,3);set(x+s,y+dy,q,3);set(x+2*s,y+dy,K,3)}
+   at0(['kkkkkkkkkkkkkk','khhhhhhhhhhhsk','khrrhbbhggghsk','khrrhbbhgghhsk','khhhhhhhhhhhsk','khddddddhwwhsk','khdddddohwwhsk','ksssssssssssdk','kkkkkkkkkkkkkk'],CX-7,CHIN+15,{k:K,h:[222,226,238],s:[160,166,186],d:[44,50,74],o:[110,240,150],r:[226,56,48],b:[54,118,230],g:[242,186,50],w:[250,250,252]});
+   at0(['.kkkk.','kbbbbk','kbwbyk','kbbwbk','.kkkk.'],CX+9,CHIN+27,{k:K,b:[32,70,170],w:[255,255,255],y:[250,200,60]})}
   if(g==='waist')[[0,0],[1,1],[2,2],[3,2],[4,2],[5,1],[6,0]].forEach(([i,j])=>set(CX-9+i,CHIN+44+j+dy,[246,196,60],3))}
  /* to a picture */
  if(dy<0)for(let j=H+dy;j<H;j++)for(let i=0;i<WW;i++)out[j*WW+i]=out[(H+dy-1)*WW+i];/* a tall one still reaches the bottom */
@@ -446,7 +481,7 @@ window.modelDraw=async function(w,look,kit){const F=!L.M(w),m=await maps(),k=L.c
  if(k.o==='lean'){const e=document.createElement('canvas');e.width=W;e.height=H;const x=e.getContext('2d');for(let j=0;j<H;j++)x.drawImage(s,0,j,W,1,Math.round((H-j)*.17)-9,j,W,1);s=e}
  const z=document.createElement('canvas');z.width=W*U;z.height=H*U;const x=z.getContext('2d');x.imageSmoothingEnabled=false;
  if(k.n==='twin'){x.filter='brightness(.66)';x.save();x.translate(480,0);x.scale(-1,1);x.drawImage(s,0,0,W,H,120,-10,480,640);x.drawImage(s,0,H-3,W,3,120,622,480,18);x.restore();x.filter='none';x.drawImage(s,0,0,W,H,35,0,480,640)}else x.drawImage(s,0,0,480,640);
- return new Promise((ok,no)=>z.toBlob(b=>b?ok(URL.createObjectURL(b)):no(new Error('look')),'image/png'))};
+ return new Promise((ok,no)=>z.toBlob(b=>b?ok(URL.createObjectURL(b)):no(new Error('look')),'image/png'))}
 /* emblems looks.js has only as shapes */
 const PLUS={cross:['....##....','....##....','....##....','.########.','.########.','....##....','....##....','....##....','....##....','....##....','....##....'],star:['....##....','....##....','...####...','##########','.########.','..######..','..######..','.###..###.','.#......#.'],heart:['.##....##.','####..####','##########','##########','.########.','..######..','...####...','....##....']};
 })();

@@ -64,7 +64,7 @@ const Zb=new Float32Array(W*H),Cb=new Int32Array(W*H),Lb=new Float32Array(W*H),O
 const sy=(y,z)=>FLOOR-(y-z*TILT)*PX,sx=x=>W/2+x*PX;
 const RC=new Map(),un=v=>[v>>16&255,v>>8&255,v&255];
 const ramp=v=>{let r=RC.get(v);if(!r){r=LK.ramp(v);RC.set(v,r)}return r};
-function tint(f,part,left,back,u,v){const K=f.kit;if(part===5)return K.skin;if(part===8)return K.boot;
+function tint(f,part,left,back,u,v){const K=f.kit;if(part===5)return K.glove;if(part===8)return K.boot;
  if(part===7){const d=(v-56)/140;return d>.42?K.boot:d>.36?K.trim:d<.10&&K.leg<0?K.c1:K.leg<0?K.skin:K.leg}
  if(part===6){const d=(v-56)/140;return K.leg>=0?K.leg:d<.16?K.c1:d>.90?K.c1:K.skin}
  let i,j;if(part<3){u=(u-128)/100;const b=(v-20)/20;if(part===2&&b<.1)u*=.6;if(back&&K.open)u=u<0?Math.min(u,-.62):Math.max(u,.62);i=48+u*32|0;j=(b+1)*9|0;i=clamp(i,7,88);j=clamp(j,0,81);if(part===1&&b>7.4&&K.leg<0)return K.c1;if(back&&K.leg<0&&b>5.4)j=Math.max(j,70)}
@@ -385,8 +385,8 @@ async function apart(M,K,a,b,end){let tick=performance.now();const F=12,N=Math.c
 const SHAPES='lean athletic big woman strongwoman bigwoman giant stocky round skinny amazon roundwoman slimwoman'.split(' '),FITS={giant:[1,2],stocky:[1,2],round:[1,2],skinny:[0],amazon:[4],roundwoman:[5],slimwoman:[3]};
 const BODIES=`giant 1.2:long-way|giant 1.16:brick-hardly,goldberg|giant 1.12:the-tooth,burlap,big-tobacco|giant 1.07:moby-dick,connor|big 1.1:sbs-rick,deckin|big 1.06:sbs-he-carpet,fridge|big 1:one-man,jugg,main-man,plaster,jenga
 round 1.06:houseboat,hogslapper|round .98:terry-pudding,burgerman,nastyman|round .9:turtle,hammond,mcrib|stocky 1.04:trukk,jack-smack,the-crab|stocky .97:term-life,loud-lenny,2-holds,daragh|stocky .9:sweeps,breadn,freddie,cuba
-athletic 1.12:three-minis,wax-pres|athletic 1.06:climt,neesen,greek,roman,zaddy,grinch,kroeger,fantass|athletic .94:smark,matt-matt,nacho,toots,samurai|athletic .84:a-dog
-skinny 1.1:pencil,barnaby|skinny 1.04:futurist,tallglass,two-dicks|skinny .98:tax-evadin,hatter,single-sock,skeevy|skinny .9:pissboy,tiddly|skinny .82:shrimp|lean 1.05:zang,ted-turnsby,creator|lean .93:giuliani,sam-shy,bashful,cat-from,zip-r,jaxxon,pj-pants|lean .84:rudy-from,gerbil,mickeld
+athletic 1.12:three-minis,wax-pres|athletic 1.06:ted-turnsby,climt,neesen,greek,roman,zaddy,grinch,kroeger,fantass|athletic .94:smark,matt-matt,nacho,toots,samurai|athletic .84:a-dog
+skinny 1.1:pencil,barnaby|skinny 1.04:futurist,tallglass,two-dicks|skinny .98:tax-evadin,hatter,single-sock,skeevy|skinny .9:pissboy,tiddly|skinny .82:shrimp|lean 1.05:zang,creator|lean .93:giuliani,sam-shy,bashful,cat-from,zip-r,jaxxon,pj-pants|lean .84:rudy-from,gerbil,mickeld
 amazon 1.14:helllga|amazon 1.05:she-carpet,liberty,eileen,lactose|strongwoman 1.05:red-queen|strongwoman .84:mandy|roundwoman 1.02:porkpie|roundwoman .94:holly,blorb|slimwoman 1.08:met-gala|slimwoman 1.03:knifer,liz-ard,eat-pray|slimwoman .95:goth-faze,daisy|woman 1.05:perfect,katy|woman .92:lemon,greasy,stephanie`.split(/[|\n]/).map(l=>{const [k,v]=l.split(':'),[s,h]=k.split(' ');return [s,+h,v.split(',')]});
 function frameOf(w,build,ht){const id=String(w.id),n=[...id].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261),u=(n%97)/96-.5,v=((n>>>9)%89)/88-.5,q=String(w.id).startsWith('sbs-')&&BODIES.find(b=>b[2].some(k=>id.includes(k))),mine=q&&(FITS[q[0]]?FITS[q[0]].includes(build):SHAPES.indexOf(q[0])===build);
  return {s:mine?SHAPES.indexOf(q[0]):build,h:(mine?q[1]+u*.02:1+u*.1)*(ht==='tall'?1.1:ht==='short'?.76:1),f:v*(mine?.3:.6)}}

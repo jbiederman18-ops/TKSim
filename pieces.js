@@ -11,10 +11,10 @@
 (function(){
 const PK=['h','hc','sk','g','c1','c2','pt','m','q','qc','v','n'],MAIN=['h','g','q','v','n'],CW=480;
 /* over a photo: what covers their own hair comes first, what needs a short or shaved head second; shaved looks can't be shown */
-const HAIR_ON=[['Works on anyone',['wave','curtains','bangs','side','half','wet','longcurl','big','shag','wild','lob','bob','mullet','undercut','pigtails','braids','sidebraid','boxbraids','viking','dreads','afro']],
- ['Best on short hair or a shaved head',['short','crop','part','peak','slick','quiff','spiky','curly','flat','tail','hightail','topknot','buns','potter','crownbraid','cornrows','twists','puffpair','hightop','skullet','mohawk','liberty']]];
+const HAIR_ON=[['Works on anyone',['wave','curtains','bangs','side','half','wet','longcurl','waves','feathered','lob','bob','mullet','undercut','pigtails','braids','sidebraid','boxbraids','viking','dreads','afro']],
+ ['Best on short hair or a shaved head',['short','crop','part','peak','slick','quiff','spiky','curly','flat','tail','hightail','topknot','buns','tuft','potter','crownbraid','cornrows','twists','puffpair','hightop','skullet','mohawk','liberty']]];
 /* outfits that are mostly bare skin have nothing to lay over a photo */
-const GEAR_OFF=['bare','net','harness','corset','straps','top','halter','barrel'],NECK_OFF=['fins','angel','batwings','posse','flies','twin'];/* these stand behind the body, which a photo has no room for */
+const GEAR_OFF=['bare','net','harness','corset','straps','top','halter','barrel','toon','gown'],NECK_OFF=['fins','angel','batwings','heartback','posse','flies','twin','mess'];/* these stand behind the body, which a photo has no room for */
 const has=(o,v)=>Object.prototype.hasOwnProperty.call(o,v),lim=(v,a,b)=>Math.max(a,Math.min(b,Math.round(+v)||0));
 const LIM={x:120,y:120,s:50,t:40};
 const adj=a=>Array.isArray(a)?[lim(a[0],-LIM.x,LIM.x),lim(a[1],-LIM.y,LIM.y),lim(a[2],-LIM.s,LIM.s),lim(a[3],-LIM.t,LIM.t)]:[0,0,0,0];
