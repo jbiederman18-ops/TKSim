@@ -18,6 +18,6 @@ function report(bl,show,r){const segs=(bl&&bl.segs||[]).filter(s=>s&&s.txt&&s.st
  return t}
 hookStep('airPair','wire.js: show reports',{before(ctx){ctx.wk=S.week;ctx.sh=curShow()},after(ctx,L){try{if(!L||!L.blocks||!L.ratings)return;
  const sh=ctx.sh||{},nm=showNames();
- ['p','ai'].forEach(b=>{const bl=L.blocks.find(x=>x.brand===b);const show=sh.ppv?`${b==='p'?S.gm:S.rival}'s ${sh.name}`:(b==='p'?sh.mine||nm.p:sh.theirs||nm.ai);
+ ['p','ai'].forEach(b=>{const bl=L.blocks.find(x=>x.brand===b);const show=sh.ppv?`${b!=='p'?S.rival+"'s":!ON()&&/^you$/i.test(S.gm)?'Your':S.gm+"'s"} ${sh.name}`:(b==='p'?sh.mine||nm.p:sh.theirs||nm.ai);
   const t=report(bl,show,L.ratings[b]);if(t){S.news.push({w:ctx.wk,t});if(S.news.length>80)S.news.shift()}})}catch(e){console.warn('wire report',e)}}});
 })();

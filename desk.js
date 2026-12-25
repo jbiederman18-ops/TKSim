@@ -602,7 +602,9 @@ hookStep('render','desktop Office',{after(){try{officeCols()}catch(e){console.er
    ===================================================================================================================== */
 const CM='body:not(.tv)';
 const css9=`@media ${MQ}{
- html.lk-hy ${CM} main .card .h.small,html.lk-hy ${CM} main .h.small,html.lk-hy ${CM} main .card .h.wkh,${CM} main .wkg,${CM} main .chk,html.lk-hy ${CM} main .card.conbar>.row>b,html.lk-hy ${CM} main details.card>summary .h.small{font:700 12px/1.2 'Barlow',sans-serif!important;font-style:normal!important;letter-spacing:.14em!important;text-transform:uppercase;color:#9c978d!important;-webkit-text-fill-color:#9c978d!important}
+ html.lk-hy ${CM} main .card .h.small,html.lk-hy ${CM} main .h.small,html.lk-hy ${CM} main .card .h.wkh,${CM} main .wkg,${CM} main .chk,html.lk-hy ${CM} main .card.conbar>.row>b,html.lk-hy ${CM} main .hco .coh,html.lk-hy ${CM} main details.card>summary .h.small{font:700 12px/1.2 'Barlow',sans-serif!important;font-style:normal!important;letter-spacing:.14em!important;text-transform:uppercase;color:#9c978d!important;-webkit-text-fill-color:#9c978d!important}
+ ${CM} main .rdn,${CM} main .hnew{-webkit-text-fill-color:#16120a}
+ html.tcards ${CM} main .hco .cofa{justify-items:start}
  ${CM} main .tcs .tclb{color:#e9e4d8}
  ${CM} main .tcs .tcnum{color:#8a857b}
  ${CM} main .wkp .wkr .wki{display:none}

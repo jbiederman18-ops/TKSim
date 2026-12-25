@@ -316,7 +316,7 @@ function sigOf(x){const id=x.id;
  if(/^con/.test(id)){const w=S.w[(x.who||[])[0]];return w?(w.con<=1?'last':w.con<=CON_URGENT?'urgent':'soon'):x.h}
  return x.h}
 const nmC=w=>w?(w.al==='h'?'heel':'face'):'';
-const newH=on=>on?'<span class="rdn">New</span>':'';
+const newH=on=>on?'\u00a0<span class="rdn rdnl">New</span>':'';
 /* v324: the briefing is news, not decisions. Anyone who needs an answer comes to the office door (inbox.js), anything
    about tonight's card lives on the Book screen's checklist, and what's left — what happened since last week, the
    locker room, the market, what's coming — is the "This week" panel on Home. Nothing in it is a decision: names open
@@ -340,7 +340,7 @@ function wkRows(secs){const l=attnItems();
   if(up.length)add('Since last week','grow','📈',`Growing: ${up.map(x=>it(x,'up')).join(', ')}.`,'up'+up.map(x=>x.g+x.n).join(','))}
  /* backstage */
  const sad=l.filter(x=>/^mor/.test(x.id)).map(x=>S.w[x.who[0]]).filter(Boolean).sort((a,b)=>a.mor-b.mor);
- if(sad.length){const off=sad.filter(w=>w.mor<SIT_MOR);add('Backstage','mor','😒',`Unhappy: ${sad.map(w=>`${nmA(w)} <span class="muted">(${esc(moodW(w.mor).toLowerCase())})</span>`).join(', ')}.${off.length?` <span class="bad">${esc(off.map(L).join(' and '))} could go off-script in a match.</span>`:''} A win, a main-event spot or a sit-down interview helps.`,sad.map(w=>w.id+moodW(w.mor)).join(','))}
+ if(sad.length){const off=sad.filter(w=>w.mor<SIT_MOR);add('Backstage','mor','😒',`Unhappy: ${sad.map(w=>`${nmA(w)}${moodW(w.mor)==='Unhappy'?'':` <span class="muted">(${esc(moodW(w.mor).toLowerCase())})</span>`}`).join(', ')}.${off.length?` <span class="bad">${esc(off.map(L).join(' and '))} could go off-script in a match.</span>`:''} A win, a main-event spot or a sit-down interview helps.`,sad.map(w=>w.id+moodW(w.mor)).join(','))}
  /* v362: the whole locker room's mood — below LR_MID every segment on the show pays a little */
  try{if(typeof lockerMood==='function'&&LR_K&&mine.length){const lm=lockerMood('p');if(lm<LR_MID)add('Backstage','lr','🌧️',`The locker room is down (average morale ${Math.round(lm)}). Everyone's work suffers a little until it picks up: keep promises, answer pitches, get people on TV.`,'lr'+Math.round(lm/3))}}catch(e){}
  const inj=mine.filter(w=>w.inj).sort((a,b)=>a.inj-b.inj);

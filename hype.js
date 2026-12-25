@@ -75,7 +75,7 @@ function slim(){const P=np();if(!P||S.phase!=='season')return '';const v=hype('p
 function homeHype(){const P=np();if(!P||S.phase!=='season'||(typeof homeHas==='function'&&!homeHas('cal')))return '';const v=hype('p');const [ic,wd]=word(v);const tonight=P.w===S.week,left=P.w-S.week;
  const body=card(false).replace(/^<div class="card">[\s\S]*?<div class="muted tiny">[\s\S]*?<\/div>/,'').replace(/<\/div>$/,'');
  return `<details class="hyhome" onclick="event.stopPropagation()"><summary><span class="hyk">${tonight?'Tonight':`Road to · ${left} wk${left>1?'s':''}`}</span>
-  <span class="hyt"><b class="hyn">${ic} ${esc(P.n)}${typeof homeNew==='function'?homeNew('cal'):''}</b><span class="tg ${v>=60?'good':v<25?'bad':''}">${wd} · ${sell(v)}% sold</span></span>
+  <span class="hyt"><b class="hyn"><span>${ic}</span><span>${esc(P.n)}${typeof homeNew==='function'?homeNew('cal'):''}</span></b><span class="tg ${v>=60?'good':v<25?'bad':''}">${wd} · ${sell(v)}% sold</span></span>
   <span class="hym" title="PPV hype ${v}/100: it sets ticket sales and brings extra fans on the night" role="img" aria-label="PPV hype ${v} of 100"><i style="width:${v}%"></i></span>
   <span class="hyf muted tiny"><span>Hype ${v}/100</span><span class="hyw">What's driving it</span></span></summary>${body.trim()?`<div class="hyd">${body}</div>`:''}</details>`}
 if(typeof homeView==='function'){hookStep('homeView','hype.js',{around(h0,...args){const out=h0.apply(this,args);let k='';try{k=homeHype()}catch(e){console.warn('home hype',e)}if(!k)return out;

@@ -148,7 +148,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),l
 .bill{border-top:1px solid var(--line);padding-top:8px;font-size:14px}.bill .row{margin:3px 0;gap:10px}.bill b{text-align:right;white-space:nowrap}
 .capbox{padding:8px 10px}.capbox .tiny{margin-top:4px}
 
-.news{padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:14px}
+.news{padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:14px}.news:last-child{border-bottom:0}.news.wn{position:relative;padding-left:36px}.news.wn>.muted:first-child{position:absolute;left:0;top:9.5px}
 .news .muted{display:inline-block;min-width:34px;font:700 13px 'BC';letter-spacing:.08em;color:var(--red)}
 .feud{margin-bottom:12px;font-size:14.5px;font-weight:600}
 .badge{font-size:13px;font-weight:800;font-style:italic;padding:3px 10px 2px;letter-spacing:.08em;clip-path:var(--slant)}.badge.vac{background:#26272c;color:var(--mut)}
@@ -768,7 +768,7 @@ span.smeter.smeter{position:relative;display:inline-block;line-height:1;letter-s
 .scq{min-width:0}.scq b{font-size:14px}
 .scq q{display:block;font-style:italic;quotes:none;margin-top:2px;line-height:1.45}
 .kick{font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:12.5px;color:var(--gold)}
-.rdn{display:inline-block;margin-left:6px;font:800 10.5px 'BC',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#16120a;background:var(--gold);padding:1px 5px;vertical-align:2px}
+.rdn{display:inline-block;margin-left:6px;font:800 10.5px 'BC',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#16120a;background:var(--gold);padding:1px 5px;vertical-align:2px}.rdn.rdnl{display:inline;margin-left:2px;vertical-align:1px}/* inline, so it wraps with the last word */
 @media (max-width:400px){.drow{grid-template-columns:96px 62px minmax(0,1fr)}.drow2{grid-template-columns:96px minmax(0,1fr)}.mpip{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* ===== Base (html.lk-hy): the calendar strip, numbered slots, photo cards, tracked labels, colored panel edges
    (gold = yours / ready, grey = neutral, red = needs you or the main event) and the brand-war rope. ===== */
@@ -1265,12 +1265,13 @@ html.lk-hy .brsw.brcl{grid-column:1/-1}
 /* Home on a phone: Roster, Titles and Front office are in the tab bar, so their tiles go; Last show is one slim row */
 @media (max-width:1099px){
 html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick="go('roster')"],html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick="go('titles')"],html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick="go('office')"]{display:none}
-html.lk-hy body:not(.tv) main.t-home .tiles{grid-template-columns:1fr}
-html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick="showResults()"]{height:auto;min-height:0;display:flex;flex-direction:row;align-items:center;gap:12px;padding:12px 14px}
-html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick="showResults()"]>svg{display:block;flex:none;width:22px;height:22px}
-html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick="showResults()"]>b{margin:0;font-size:18px;flex:none}
-html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick="showResults()"]>span{margin:0;flex:1;min-width:0;text-align:right}
-html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick="showResults()"]>em,html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick="showResults()"]::after{display:none}
+html.lk-hy body:not(.tv) main.t-home .tiles{grid-template-columns:1fr}html.lk-hy body:not(.tv) main.t-home .tiles:not(:has(>[onclick^="tutStart"])){display:none}
+html.lk-hy .showcard .tcfan.tchome{margin-bottom:16px}
+html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick^="tutStart"]{height:auto;min-height:0;display:flex;flex-direction:row;align-items:center;gap:12px;padding:12px 14px}
+html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick^="tutStart"]>svg{display:block;flex:none;width:22px;height:22px}
+html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick^="tutStart"]>b{margin:0;font-size:18px;flex:none}
+html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick^="tutStart"]>span{margin:0;flex:1;min-width:0;text-align:right}
+html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick^="tutStart"]>em,html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick^="tutStart"]::after{display:none}
 }
 /* the production pin: a quiet switch under the three choices */
 html.lk-hy .prodstrip .ppin{display:flex;align-items:center;gap:8px;margin-top:10px;padding:4px 0;border:0;background:none;color:var(--mut);font:inherit;font-size:13px;cursor:pointer;text-align:left}
@@ -1394,12 +1395,12 @@ html.lk-hy .hco .row.sb a{color:var(--gold2)}
 html.lk-hy .hco .cosub{margin-top:2px}
 html.lk-hy .hco .cofa{margin-top:8px}
 html.lk-hy .hco .corow{display:flex;justify-content:space-between;gap:10px;margin-top:10px;padding:9px 11px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:13px}
-html.lk-hy .hco .corow span:last-child{color:var(--gold2);font-weight:700;white-space:nowrap}
+html.lk-hy .hco .corow>span:last-child{color:var(--gold2);font-weight:700;white-space:nowrap}
 html.lk-hy .hco .coteams{margin-top:8px;flex-wrap:wrap;overflow:visible}
 html.lk-hy .hco .cotools .ott em{font-style:normal;font-weight:700}
 html.lk-hy .hco .cotools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
-html.lk-hy .hco .cotools .otool{margin:0;padding:10px 12px;gap:10px}
-html.lk-hy .hco .cotools .ott span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.lk-hy .hco .cotools .otool{margin:0;padding:10px 12px;gap:10px;align-items:flex-start}
+html.lk-hy .hco .cotools .otool:only-child{grid-column:1/-1}
 html.lk-hy .hco .cotools .otc{display:none}
 /* Home: the PPV's hype heads the season card (hype.js homeHype, v819) */
 html.lk-hy .seascal .hyhome{margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
@@ -1407,7 +1408,7 @@ html.lk-hy .seascal .hyhome>summary{display:block;list-style:none;cursor:pointer
 html.lk-hy .seascal .hyhome>summary::-webkit-details-marker{display:none}
 html.lk-hy .seascal .hyk{display:block;font:800 11px 'BC',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
 html.lk-hy .seascal .hyt{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:2px}
-html.lk-hy .seascal .hyn{font:900 italic 26px/1.05 'BC',sans-serif;text-transform:uppercase;color:#fff;min-width:0}
+html.lk-hy .seascal .hyn{font:900 italic 26px/1.05 'BC',sans-serif;text-transform:uppercase;color:#fff;min-width:0;display:flex;gap:9px}
 html.lk-hy .seascal .hyt .tg{flex:none;margin:0}
 html.lk-hy .seascal .hym{display:block;height:10px;margin:10px 0 6px;background:#2a2b31}
 html.lk-hy .seascal .hym i{display:block;height:100%;background:var(--gold2)}
