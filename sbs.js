@@ -176,14 +176,17 @@ const sbsCast=()=>(SBS_L=SBS_L||SBS_RAW.trim().split('\n'));
 /* the titles: the same twelve belts as the 2026 game's under their own names, all open to anyone. Each show still gets six:
    sl is the slot a belt fills (titleSlot, index.html), M the top set and F the second set: a second singles title just under
    the world title, a second midcard title and a second tag title */
-const SBS_TITLE_N={world:'SBS World',wwe:'Door County World',whc:'Great Lakes World',wworld:'Wisconsin Heavyweight',wwew:'Upper Midwest Heavyweight',wwewc:'Lakeshore Heavyweight',
- intl:'Interpeninsular',cont:'Continental',tnt:'Local Access Television',tbs:'Cheese Curd',wus:'Supper Club',
- tag:'SBS Tag Team',wwetag:'Twin Ports Tag Team',wtag:'Fish Fry Tag Team',wwewtag:'Tandem Kayak Tag Team',trios:'SBS Trios'};
+const SBS_TITLE_N={world:'Meatopia World',wwe:'Undisputed Beef',whc:'Prime Cut',wworld:'Well-Marbled',wwew:'Solid Slab',wwewc:'Medium-Well',
+ /* one per home city; a two-show game draws four of the five (titleSplit) */
+ intl:'Catchascatchcandia',cont:'BLOOD',tnt:'Flipatopolis',tbs:'Isle of Madness',wus:'Meatopia City',
+ /* every show has one of each, so the two shows' belts share their names on purpose */
+ tag:'TWO BIG FOLKS',wwetag:'TWO BIG FOLKS',wtag:'TWO BIG SHE-FOLKS',wwewtag:'TWO BIG SHE-FOLKS',trios:'Meatopia Trios'};
 function sbsTitles(st){Object.values(st.titles||{}).forEach(t=>{if(t.sl)return;t.sl=t.g;t.g='M';if(SBS_TITLE_N[t.id])t.n=SBS_TITLE_N[t.id];if(titleSlot(t)==='worldF')t.prestige=55})}
-/* the calendar's PPVs, by the same keys as PPV_NAMES (yearcal.js) */
-const SBS_PPV_NAMES={rumble:'Royal Rumble on the Bay',revolution:'Breakup on the Bay',mania:'SturgeonMania',don:'Fish Boil Brawl',mitb:'Money in the Bait Shop',
+/* Meatopia uses the main game's PPV names (PPV_NAMES, yearcal.js). A save from before v1011 (S.sbs is 1, not 2) keeps the
+   names it started with, by the same keys */
+const SBS_PPV_OLD={rumble:'Royal Rumble on the Bay',revolution:'Breakup on the Bay',mania:'SturgeonMania',don:'Fish Boil Brawl',mitb:'Money in the Bait Shop',
  allin:'Sturgeon Bay Slam',slam:'Cherry Slam',allout:'Supper Club Showdown',gear:'Ice Shanty Throwdown',worlds:'Lake Effect'};
 const SBS_TEAMS=[['Miles Away','team',['“Miles Away” Sarah Thorüd','“Miles Away” Connor Thorüd']],['Wall to Wall','team',['He-Carpet','She-Carpet']]];
-Object.assign(window,{SBS_RAW,sbsOn,sexOf,divWord,SBS_ST,sbsMake,sbsCast,SBS_TITLE_N,sbsTitles,SBS_PPV_NAMES,SBS_TEAMS});
-/* the stage a Meatopia PPV uses: the 2026 PPV with the same key (ppvtheme.js, matchcard.js) */
-window.sbsPpvKey=t=>{if(!sbsOn())return null;const n=String(t||'').toLowerCase();return Object.keys(SBS_PPV_NAMES).find(k=>n.startsWith(SBS_PPV_NAMES[k].toLowerCase()))||null};
+Object.assign(window,{SBS_RAW,sbsOn,sexOf,divWord,SBS_ST,sbsMake,sbsCast,SBS_TITLE_N,sbsTitles,SBS_PPV_OLD,SBS_TEAMS});
+/* the stage an older Meatopia save's PPV uses: the 2026 PPV with the same key (ppvtheme.js, matchcard.js) */
+window.sbsPpvKey=t=>{if(!sbsOn())return null;const n=String(t||'').toLowerCase();return Object.keys(SBS_PPV_OLD).find(k=>n.startsWith(SBS_PPV_OLD[k].toLowerCase()))||null};

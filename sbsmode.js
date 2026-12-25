@@ -30,7 +30,7 @@ window.sbsOpen=function(){const need=24*brands().length,l=Object.values(S.w),out
  out.forEach(w=>{if(drop)delete S.w[w.id];else delete w.out});
  Object.values(S.w).forEach(w=>{w.pop0=w.pop;w.tr=trDeal(w)});
  SBS_TEAMS.forEach(([n,type,m])=>{const l=m.map(x=>'sbs-'+slug(x)).filter(id=>S.w[id]);if(l.length>1)S.teams.push({id:'t'+(S.nid++),n,type,m:l})});
- news(`🐟 Meatopia: ${Object.keys(S.w).length} wrestlers, one division, and every title open to everyone. Draft your roster and win the fan war on the road to ${SBS_PPV_NAMES.mania} and ${SBS_PPV_NAMES.allin}.`);
+ news(`🏆 Meatopia: ${Object.keys(S.w).length} wrestlers, one division, and every title open to everyone. Draft your roster and win the fan war on the road to WrestleMania and All In.`);
  startDraft()};
 
 /* ---------------- your wrestlers: the list ---------------- */

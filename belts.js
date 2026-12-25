@@ -16,8 +16,11 @@ const ROHT={rw:"ROH World",rwom:"ROH Women's World",rtv:'ROH TV',rpure:'ROH Pure
 function allTitles(){const l=Object.values((S&&S.titles)||{}).map(t=>({id:t.id,n:t.n}));Object.entries(ROHT).forEach(([k,n])=>l.push({id:'roh-'+k,n,roh:1}));return l}
 function beltImg(id){return (typeof IMG!=='undefined'&&IMG[K(id)])||(SB_()||AS_()&&AS_TITLE_N[id]?null:RB[id])||null}
 window.beltImg=beltImg;
+/* a title's name in a list of every belt: with its show when another show's belt has the same name (Meatopia's tag titles) */
+function tName(id,n){const t=S.titles[id];return t&&t.br&&Object.values(S.titles).some(x=>x!==t&&x.n===t.n)?`${t.n} (${showNames()[t.br]||t.br})`:n||t.n}
+window.titleListName=tName;
 /* match a title name (as it appears in results text) to its id */
-function titleIdByName(n){n=String(n||'').toLowerCase().replace(/ (title|championship)$/,'');const l=allTitles();const t=l.find(x=>x.n.toLowerCase()===n)||l.find(x=>n.endsWith(x.n.toLowerCase()))||l.find(x=>x.n.toLowerCase().includes(n));return t?t.id:null}
+function titleIdByName(n){n=String(n||'').toLowerCase().replace(/ (title|championship)$/,'');const l=allTitles();const t=l.find(x=>x.n.toLowerCase()===n&&beltImg(x.id))||l.find(x=>x.n.toLowerCase()===n)||l.find(x=>n.endsWith(x.n.toLowerCase()))||l.find(x=>x.n.toLowerCase().includes(n));return t?t.id:null}
 window.beltIdByName=titleIdByName;
 
 /* ---------------- processing: keep the aspect, trim borders, keep transparency ---------------- */
@@ -53,7 +56,7 @@ const search=n=>{const u='https://www.google.com/search?tbm=isch&q='+encodeURICo
 window.openBelts=function(){const l=allTitles();const have=l.filter(t=>beltImg(t.id)).length;
  openModal(`<div class="h mhd">Belt photos</div><div class="row sb"><span class="muted">${have} of ${l.length} titles have a photo</span><b class="gold">${Math.round(have/l.length*100)}%</b></div>
  <p class="muted tiny" style="margin:6px 0 10px">Tap <b>🔍 Find</b> to search for the belt, long-press a picture → <b>Copy</b>, come back and tap <b>Paste</b>. Pictures keep their shape, and plain backgrounds (like the white behind a product photo) are cleared automatically. To share belts with every device, put them in the repo's <b>photos/belts</b> folder and list them under <b>"belts"</b> in photos/manifest.json (e.g. <b>"world": "world.png"</b>).</p>
- ${l.map(t=>{const b=beltImg(t.id);const own=IMG[K(t.id)];return `<div class="card" style="padding:10px 12px"><div class="row sb"><b>${esc(t.n)}</b>${b?'<span class="tg good">✅ Photo</span>':''}</div>${b?`<div style="margin:8px 0;text-align:center;background:radial-gradient(ellipse,#2a2416,#0b0b0d);padding:8px;border-radius:6px"><img src="${b}" alt="" style="max-width:100%;max-height:110px;object-fit:contain"></div>`:''}
+ ${l.map(t=>{const b=beltImg(t.id);const own=IMG[K(t.id)];return `<div class="card" style="padding:10px 12px"><div class="row sb"><b>${esc(tName(t.id,t.n))}</b>${b?'<span class="tg good">✅ Photo</span>':''}</div>${b?`<div style="margin:8px 0;text-align:center;background:radial-gradient(ellipse,#2a2416,#0b0b0d);padding:8px;border-radius:6px"><img src="${b}" alt="" style="max-width:100%;max-height:110px;object-fit:contain"></div>`:''}
   <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><a class="mini" href="${search(t.n)}" target="_blank" rel="noopener">🔍 Find</a><button class="mini" onclick="beltPaste('${t.id}')">📋 Paste</button><button class="mini" onclick="beltAdd('${t.id}')">📷 Add</button>${own?`<button class="mini" onclick="beltDel('${t.id}')">Remove</button>`:''}</div></div>`}).join('')}
  <button class="btn ghost" onclick="closeModal()">Done</button>`,true)};
 
@@ -75,7 +78,7 @@ const SHORT={world:'AEW World',wworld:"Women's World",intl:'International',cont:
 /* v188: the shortest names, for narrow cards (tag and trios in the match editor) */
 const TIGHT={world:'AEW World',wworld:"Women's",intl:'Intl',cont:'Continental',tnt:'TNT',tbs:'TBS',wus:"Women's US",wwetag:'WWE Tag',wwewtag:"WWE Women's Tag",tag:'Tag',wtag:"Women's Tag",trios:'Trios',wwe:'Undisputed',whc:'World Hvy',wwew:"WWE Women's",wwewc:"WWE Women's",rohw:'ROH World',rohww:"ROH Women's",rohtv:'ROH TV',rohwpure:"Women's Pure",nxtwna:"NXT Women's NA",rohtag:'ROH Tag',nxttag:'NXT Tag',kotag:'KO Tag',gstag:'Goddesses'};
 if(typeof wcard==='function'){hookStep('wcard','belts.js',{around(w0,...args){let [w,o]=args;let h=w0.apply(this,args);try{if(!w)return h;const t=titlesOf(w.id)[0];if(!t)return h;const b=beltImg(t.id);
- const asn=AS_()&&AS_TITLE_N[t.id];const strip=`<span class="inf btlb" title="${esc(t.n)} champion">${b?`<img src="${b}" alt="">`:'🏆'}<i>${o&&o.tight?esc(asn?asn[2]:TIGHT[t.id]||SHORT[t.id]||t.n):esc(asn?asn[1]:SHORT[t.id]||t.n)+' champ'}</i></span>`;
+ const asn=SB_()?[0,t.n,t.n]:AS_()&&AS_TITLE_N[t.id];const strip=`<span class="inf btlb" title="${esc(t.n)} champion">${b?`<img src="${b}" alt="">`:'🏆'}<i>${o&&o.tight?esc(asn?asn[2]:TIGHT[t.id]||SHORT[t.id]||t.n):esc(asn?asn[1]:SHORT[t.id]||t.n)+' champ'}</i></span>`;
  if(/<span class="inf">[^<]*<\/span>/.test(h))h=h.replace(/<span class="inf">[^<]*<\/span>/,strip);else{const i=h.lastIndexOf('</div></button>');if(i>0)h=h.slice(0,i)+strip+h.slice(i)}}catch(e){}return h}})}
 /* Titles screen: the belt on each title card, plus the studio button */
 /* v201: the Titles screen draws a small belt on each row itself and has its own Belt photos chip */
