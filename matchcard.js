@@ -11,7 +11,9 @@
 (function(){
 /* a theme: page (bg, bg2), banner (row), banner rule, accent a (names, logo), accent b (VS, kickers), logo fill (ink), logo edge */
 const MC_TV={
- dynamite:{bg:'#0a0c2c',bg2:'#170d40',row:'#121647',row2:'#0c0e30',rule:'#e0ad3c',a:'#f6cf62',b:'#5bb4ff',ink:'linear-gradient(180deg,#ffffff 0,#fff3c4 38%,#d9a03a 58%,#fff0bd 100%)',edge:'#1c3aa6'},
+ /* Dynamite on TV: white italic wordmark, light blue into purple with a hot edge, the entrance tunnels (brand.js ART.tunnels) */
+ dynamite:{bg:'#07071a',bg2:'#15103c',row:'#1a1550',row2:'#08081e',rule:'#8a5cff',a:'#62ccff',b:'#a45cff',ink:'linear-gradient(180deg,#ffffff 48%,#8fdcff 100%)',edge:'#5a2be0',
+  get art(){return Object.assign(brArt('tunnels',this.a,this.b),{rl:'linear-gradient(90deg,#38b6ff,#8a4dff 35%,#ff3d8b 65%,#ff9a2e 88%,#ffd23a)'})}},
  collision:{bg:'#170504',bg2:'#330904',row:'#3a0c07',row2:'#1d0604',rule:'#ff7a1a',a:'#ffd23a',b:'#ff4a26',ink:'linear-gradient(180deg,#fffbd0 0,#ffd23a 35%,#ff8a1c 65%,#e8291c 100%)',edge:'#5c0c05'},
  rampage:{bg:'#050f08',bg2:'#0c2410',row:'#0f2a12',row2:'#07170a',rule:'#8cf03c',a:'#c2ff5c',b:'#f2f2f2',ink:'linear-gradient(180deg,#f6ffe6 0,#c2ff5c 50%,#52b81c 100%)',edge:'#0b2908'},
  roh:{bg:'#0c0909',bg2:'#260709',row:'#2a090d',row2:'#150506',rule:'#c8a646',a:'#e3c160',b:'#e0242c',ink:'linear-gradient(180deg,#fff4cf 0,#e3c160 55%,#9c7a22 100%)',edge:'#6b0a10'},
@@ -47,7 +49,7 @@ function mcTheme(o,b){if(b.brand==='x')return MC_TV.dream;const nm=mcShow(o,b);
  const tk=MC_TV_KEY[String(nm).toLowerCase()];if(tk)return MC_TV[tk];
  /* a solo show by another name keeps the classic look of the slot it plays in */
  if(typeof S!=='undefined'&&S&&!S.online&&b.brand==='p')return MC_TV.dynamite;return mcPal(MC_ANY[mcHash(nm)%MC_ANY.length])}
-const mcVars=t=>`--mc-bg:${t.bg};--mc-bg2:${t.bg2};--mc-row:${t.row};--mc-row2:${t.row2};--mc-rule:${t.rule};--mc-a:${t.a};--mc-b:${t.b};--mc-ink:${t.ink};--mc-edge:${t.edge}${t.tf?`;--mc-tf:${t.tf};--mc-tw:${t.tw||400};--mc-ts:normal;--mc-tk:${t.tk};--mc-tl:${t.tl};--mc-fit:155cqw${t.tt?`;--mc-tt:${t.tt}`:''}`:''}${t.art?Object.entries({hd:t.art.hd,bk:t.art.bk,rl:t.art.rl,rh:t.art.rh,fd:t.art.fd,gh:t.art.hd&&'none'}).filter(e=>e[1]).map(([k,v])=>`;--mc-${k}:${v}`).join(''):''}${t.wash?`;--mc-w:${t.wash}`:''}`;
+const mcVars=t=>`--mc-bg:${t.bg};--mc-bg2:${t.bg2};--mc-row:${t.row};--mc-row2:${t.row2};--mc-rule:${t.rule};--mc-a:${t.a};--mc-b:${t.b};--mc-ink:${t.ink};--mc-edge:${t.edge}${t.tf?`;--mc-tf:${t.tf};--mc-tw:${t.tw||400};--mc-ts:normal;--mc-tk:${t.tk};--mc-tl:${t.tl};--mc-fit:155cqw${t.tt?`;--mc-tt:${t.tt}`:''}`:''}${t.art?Object.entries({hd:t.art.hd,bk:t.art.bk,rl:t.art.rl,rh:t.art.rh,fd:t.art.fd,ho:t.art.hold,gh:t.art.hd&&'none'}).filter(e=>e[1]).map(([k,v])=>`;--mc-${k}:${v}`).join(''):''}${t.wash?`;--mc-w:${t.wash}`:''}`;
 /* a poster with one banner still face down, for the look picker (brand.js); no id: the classic look */
 window.mcSample=(id,nm)=>{const br=brThemeId(id);return `<div class="mcp on" style="${mcVars(br?mcLook(br):MC_TV.dynamite)}"><div class="mch" data-nm="${esc(nm)}"><div class="mclogo" style="--n:${Math.max(6,nm.length)}">${esc(nm)}</div><div class="mcsub">Week 1</div></div><div class="mcrows"><div class="mcr me"><div class="mcbk"><b>Main event</b></div></div></div></div>`};
 /* names the way a poster prints them: the first name small over the last name */
@@ -173,7 +175,7 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 /* the poster's print: a halftone dot screen top and bottom, a split bar in the show's two colours along the top edge */
 .mcp>*{position:relative;z-index:1}
 .mcp::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:var(--mc-hd,radial-gradient(circle,color-mix(in srgb,var(--mc-a) 30%,transparent) 1.1px,transparent 1.7px) 0 0/7px 7px);
- -webkit-mask:linear-gradient(180deg,#000 0,transparent 170px,transparent calc(100% - 150px),#000 100%);mask:linear-gradient(180deg,#000 0,transparent 170px,transparent calc(100% - 150px),#000 100%)}
+ -webkit-mask:linear-gradient(180deg,#000 var(--mc-ho,0px),transparent 170px,transparent calc(100% - 150px),#000 100%);mask:linear-gradient(180deg,#000 var(--mc-ho,0px),transparent 170px,transparent calc(100% - 150px),#000 100%)}
 .mch::after{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--mc-b) 0 50%,var(--mc-a) 50% 100%)}
 .mch{position:relative;container-type:inline-size;padding:20px 12px 14px;text-align:center;overflow:hidden}
 /* the show's name again, huge and outlined, behind the logo (a look with a backdrop of its own has that there instead) */
