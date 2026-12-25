@@ -8,3 +8,7 @@ Poses MakeHuman's body (real finger bones) and turns each pose into a map that `
 
 `poses.py` holds the poses (bone directions, finger curls, sizes for each build), `body.py` the posing, `card.py` the card map.
 A look with `fist3:1` puts the game's drawn fist on the 3D arm.
+
+`B2` in `card.py` holds the thirteen body types (the ring's own, `SHAPES` in bout.js); `python3 card.py giant,round` redoes only those. A look with `bt:'giant'` is
+drawn on that body. `roster.js` draws every cast member whose pose is done, now and on their 3D body (into `ro/`); `types_sheet.py` lays out the sheets.
+Still to do: the other poses, long gloves and sleeves on the forearm, the gap between the legs, wiring into the game and the creator.
