@@ -34,6 +34,9 @@ function hand(g){
 function cards(g){let h=[];try{h=hand(g)}catch(e){console.warn('title cards',e)}
  return h.map(([w,t],i)=>`<div class="tkc ${w.al==='f'?'fc':'hl'} c${i}${t?' ch':''}"><div class="tcf ph"><div class="tcp">${portrait(w)}</div><div class="tcb"><b class="tcn${w.name.length>13?' ln':''}">${esc(w.name)}</b></div>${t?`<i class="tcbelt">${esc(t)}</i>`:''}</div></div>`).join('')}
 
+/* ---------------- behind the hand: three stage lights (style.css, .ttbg). Nothing busier: the cards are the only detail up here ---------------- */
+const LIGHTS='<div class="ttbg"><i class="l"></i><i class="r"></i><i class="m"></i></div>';
+
 /* ---------------- the menu ---------------- */
 function plate(g){if(!g)return `<button class="ttgo first" onclick="titleNew()"><span class="ttk">Your first season</span><b class="ttn">New game</b><span class="tts">Draft a roster and take on a rival show</span></button>`;
  const s=showsOf(g),lk=s.br||null,t=brThemeId(lk),turn=g.turn==='mine';
@@ -49,7 +52,7 @@ function menu(l,g){const wait=l.filter(x=>x.turn==='mine'&&x!==g).length;
  ${row('Online league','Host or join, 2 to 4 GMs','titleLeague()')}
  ${row('Training camp',l.length?'Learn the game in 4 weeks':'New here? Start here',"titleCamp()",!l.length)}`}
 function html(){const l=games(),g=target(l),as=live(g)?S.as:g&&g.as;
- return `<div class="ttbg" aria-hidden="true"></div><div class="tthand" aria-hidden="true" style="--cardbg:url(${as?'card-bg-80s.jpg':'card-bg.jpg'})">${cards(g)}</div>
+ return `<div class="tthand" aria-hidden="true" style="--cardbg:url(${as?'card-bg-80s.jpg':'card-bg.jpg'})">${LIGHTS}${cards(g)}</div>
  <div class="ttmain"><h1 class="ttlogo">TKSIM</h1><nav class="ttnav" aria-label="Main menu">${plate(g)}<div class="ttms">${menu(l,g)}</div></nav>
  <div class="ttft"><button onclick="titleSaves()">Saves &amp; backups</button><span>${APP_VERSION}</span></div></div>`}
 /* The cards are dealt in once, when the menu opens. A redraw while it's up (artwork or photos arriving, a sync) changes only the
