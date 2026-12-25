@@ -87,7 +87,16 @@ window.sbsNameSave=function(id){const w=S.w[id];if(!sbsOn()||!w||w.own!=='p'||mp
 function sbsFix(){if(!sbsOn())return;Object.values(S.w).forEach(w=>{if(w.g==='F'){w.sx='F';w.g='M'}});
  Object.values(S.farm||{}).forEach(f=>Object.values(f&&f.r||{}).forEach(w=>{if(w.sx){w.g=w.sx;delete w.sx}}))}
 window.sbsFix=sbsFix;
-hookStep('render','sbsmode.js: one division',{before(){if(sbsOn()&&S.phase==='rookies'){sbsOpen();save()}sbsFix();document.documentElement.classList.toggle('mtp',sbsOn())}});
+/* a game under way keeps up with the cast's looks: anyone still in one we drew gets their line's current look (sbsMake). A line names only some
+   of the choices, while the editor (lookClean) saves every one, over 30 of them: that's how a look the player made is told apart, and left alone.
+   A turned wrestler may have ours on one side and the player's on the other */
+const LOOK_MINE=30,WAS={'sbs-shame-brained-rick':'sbs-shame-brained-erik'};let NOW=null,SEEN=null;
+function castLook(w){NOW=NOW||Object.fromEntries(sbsCast().map(x=>{const c=sbsMake(x);return [c.id,c.look[c.al]]}));const k=w&&NOW[WAS[w.id]||w.id];
+ if(k&&w.look)['f','h'].forEach(a=>{const o=w.look[a];if(o&&Object.keys(o).length<LOOK_MINE)w.look[a]=Object.assign({},k)});return w}
+/* once for each game that's opened; the pictures on Your games' cards go through castLook as they're drawn (facePic, index.html) */
+function sbsLooks(){if(!sbsOn()||S===SEEN)return;SEEN=S;[S.w,...Object.values(S.farm||{}).map(f=>f&&f.r)].forEach(l=>Object.values(l||{}).forEach(castLook))}
+window.castLook=castLook;window.sbsLooks=sbsLooks;
+hookStep('render','sbsmode.js: one division',{before(){if(sbsOn()&&S.phase==='rookies'){sbsOpen();save()}sbsFix();sbsLooks();document.documentElement.classList.toggle('mtp',sbsOn())}});
 hookStep('endWeek','sbsmode.js: one division',{before(){sbsFix()}});
 hookStep('airPair','sbsmode.js: one division',{before(){sbsFix()}});
 

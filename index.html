@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1017';
+const APP_VERSION='v1018';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -3878,7 +3878,7 @@ function gameInfo(st){st=st||{};const o=st.online||st,ch=new Set(Object.values(s
  const top=Object.values(st.w||{}).filter(w=>w.own==='p').sort((a,b)=>ch.has(b.id)-ch.has(a.id)||b.pop-a.pop).slice(0,3);
  return {as:st.as?1:0,sbs:st.sbs?1:0,sh:(o.show||{}).p||SHOWS[0],br:(o.brand||{}).p||null,fc:top.map(w=>Object.fromEntries(FACE_K.filter(k=>w[k]!=null).map(k=>[k,w[k]])))}}
 /* a face from a game that isn't the one loaded: portrait() goes by the loaded game, so the All Stars photo is looked up here */
-function facePic(w,as){const pk=as&&['as:'+w.id,w.id,w.pid].find(k=>k&&IMG[k]);return pk?`<img src="${typeof photoSrc==='function'?photoSrc(pk):IMG[pk]}" alt="">`:portrait(w)}
+function facePic(w,as){const pk=as&&['as:'+w.id,w.id,w.pid].find(k=>k&&IMG[k]);return pk?`<img src="${typeof photoSrc==='function'?photoSrc(pk):IMG[pk]}" alt="">`:portrait(castLook(w))}/* castLook: sbsmode.js */
 /* shelved games without their card's details (older saves, ones that came from the cloud): look once, quietly, and redraw the menu */
 let SHAS=false;
 function shelfAsFill(){if(SHAS)return;const l=shelfList().filter(x=>!x.fc);if(!l.length)return;SHAS=true;

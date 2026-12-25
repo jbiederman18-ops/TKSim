@@ -27,6 +27,7 @@ function stub(l,sbs){const c=l.split('|');if(!sbs)return {id:slug(c[0]),name:c[0
 /* a different hand each day, the same one all day */
 const turn=(l,n)=>{if(l.length<=n)return l;const d=Math.floor(Date.now()/864e5)*n%l.length;return Array.from({length:n},(_,i)=>l[(d+i)%l.length])};
 function hand(g){
+ if(live(g))sbsLooks();/* sbsmode.js: this can draw before the game's first render */
  if(live(g)&&S.phase!=='rookies'){const l=ownList('p').filter(hasPhoto).sort((a,b)=>(isChamp(b.id)?1:0)-(isChamp(a.id)?1:0)||ovr(b)-ovr(a));if(l.length>=HAND)return l.slice(0,HAND).map(w=>[w,(titlesOf(w.id)[0]||{}).n])}
  const stars=RAW.trim().split('\n').map(l=>stub(l.trim())).filter(w=>IMG[w.id]).sort((a,b)=>b.v-a.v).slice(0,30);
  const l=stars.length>=HAND&&!(live(g)&&S.sbs)?stars:sbsCast().map(x=>stub(x,1)).sort((a,b)=>b.v-a.v);
