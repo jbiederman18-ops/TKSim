@@ -52,6 +52,7 @@ const css=`
  body:not(.tv) main.t-home>:first-child,body:not(.tv) main.t-office>:first-child,
  body:not(.tv) main>.mpb,body:not(.tv) main>.dk-span{column-span:all}
  /* Settings: its two halves side by side (style.css has the rows) */
+ body:not(.tv) .setcols>div>.card:first-child{margin-top:0}
  body:not(.tv) .setcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
  /* card grids fill the width instead of growing the cards */
  html.tcards body:not(.tv) main .cgrid,html.tcards body:not(.tv) main .tcrg{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 12px}

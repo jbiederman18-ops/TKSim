@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1016';
+const APP_VERSION='v1017';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -2551,7 +2551,6 @@ function save(){if(MP_TX)return;saveLocal();if(!ON()){touchSolo();cloudSoon()}el
 function load(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){return null}}
 function exportSave(){const blob=new Blob([JSON.stringify(Object.assign({},S,{__img:IMG}))],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`tksim-s${S.season}-w${S.week}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('Save file exported.')}
 function importSave(){const i=fileInput();i.accept='.json,application/json';i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.w||!d.titles||!d.phase)throw 0;localBackup('Before importing a file');if(d.__img){for(const id in d.__img)if(typeof d.__img[id]==='string'&&d.__img[id].startsWith('data:image/'))IMG[id]=d.__img[id];delete d.__img;saveImg()}S=d;dataUpdate(S);ensureTraits(S);econMigrate(S);feudInit(S);calMigrate(S);showMigrate();save();loadRepoPhotos();closeModal();tab='home';render();toast('Save loaded.')}catch(e){toast('That file is not a valid save.')}};r.readAsText(f)};i.click()}
-function resetGame(){if(ON())return mpLeave();if(!confirm('Start a new game? This one stays in ⇄ Your games, so you can switch back any time.'))return;newSolo()}
 
 /* ===================== UI ===================== */
 const sv=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
@@ -3564,18 +3563,18 @@ function aiScout(notes){if(ON())return;const q=aiq();const aiN=ownList('ai').len
 function toolRow(i,t,d,f,c){return `<button class="card otool${c?' '+c:''}" onclick="${f}"><span class="oti">${i}</span><span class="ott"><b>${t}</b><span>${d}</span></span><span class="otc">›</span></button>`}
 /* the one on/off switch every setting uses */
 function onOff(label,on,yes,no){return `<div class="chips onoff" role="group" aria-label="${label}"><button class="chip ${on?'on':''}" aria-pressed="${!!on}" onclick="${yes}">On</button><button class="chip ${on?'':'on'}" aria-pressed="${!on}" onclick="${no}">Off</button></div>`}
-/* panels of rows, like Home and the Office: this game and its saves on the left, everything else on the right */
+/* panels of rows, like Home and the Office: this game, sound and the guide on the left, the league and the saves on the right */
 function menuView(){const n=gamesList().length,cur=ON()?mpLabel():soloTitle(S);
- return `${pageHead('Game menu','Settings','',{sub:'Your games, photos, saves, online play and the rulebook.'})}
+ return `${pageHead('Game menu','Settings',`<button class="mini" onclick="go(MENU_BACK==='menu'?'home':MENU_BACK)">‹ Back to the game</button>`)}
  <div class="setcols"><div>
  <div class="card"><div class="h small">Your game</div><div class="srows">
  ${toolRow('🎮','Switch games',`${esc(cur)}${n>1?` · ${n} saved games`:''}`,'openGames()')}
  ${ON()?'':toolRow('📺','Show names &amp; look',`${brName('p',showNames().p)} vs ${esc(showNames().ai)}`,'soloShowForm()')}
  ${toolRow('📷','Photo Studio',`${Object.values(S.w).filter(hasPic).length} of ${Object.keys(S.w).length} wrestlers have photos`,'openStudio()')}
- ${toolRow('🏠','Main menu','New game, training camp and challenges','titleShow()')}</div></div>
- ${savesCard()}</div><div>
- ${typeof sfxCard==='function'?sfxCard():''}${mpOfficeCard()}${typeof tutMenuCard==='function'?tutMenuCard():''}
- <!--sync-check--><button class="btn sec setback" onclick="go(MENU_BACK==='menu'?'home':MENU_BACK)">‹ Back to the game</button></div></div>`}
+ ${toolRow('🏠','Main menu','New game, online leagues and training camp','titleShow()')}</div></div>
+ ${typeof sfxCard==='function'?sfxCard():''}${typeof tutMenuCard==='function'?tutMenuCard():''}</div><div>
+ ${ON()?mpOfficeCard():''}${savesCard()}
+ <!--sync-check--></div></div>`}
 function officeView(){const inc=tvDeal('p'),pay=payroll('p');const dt=(S.debt&&S.debt.p)||0;const exp=ownList('p').filter(w=>w.con<=6).sort((a,b)=>a.con-b.con);
  const nw=payRoom('p');const lf=typeof bgLeft==='function'&&S.phase==='season'?Math.round(bgLeft('p')):null;const oh=pageHead('Front office',`<span class="${S.money.p<0?'neg':''}">${money(S.money.p)}</span>`,`<b>${money(pay*MO)}</b><small>Payroll / mo</small>`,{sub:`Bank${lf!=null?` · <b class="${lf>=0?'good':'bad'}">${money(lf)}</b> left for this show`:''} · <b class="${nw>=0?'good':inRed('p')||bgRunway('p')?'bad':''}">${sgnMoney(nw)}</b> ${nw>=0?'left over ':''}a month`});
  const tr=S.training.map(t=>S.w[t.id]?`<div class="row sb" style="margin-bottom:6px"><span>${esc(S.w[t.id].name)} · ${t.f==='ring'?'In-ring':'Mic'}</span><button class="mini" onclick="untrain('${t.id}')">Remove</button></div>`:'').join('');
@@ -3831,10 +3830,7 @@ function mpBanner(){if(!ON())return '';const o=S.online;const open=nSeats()-join
  return `<div class="mpbar">⏳ <span>${o.booked.p?'Your card is locked in. ':''}Waiting on <b>${esc(who)}</b>${alerts?' · 🔔 you\'ll be pinged':` · <a href="#" onclick="mpAlerts();return false" style="color:var(--gold2)">turn on alerts</a>`}${inv}</span></div>`}
 function mpStandings(){if(!ON()||nSeats()<3)return '';const l=localSeats().slice().sort((a,b)=>fanWar(b)-fanWar(a));
  return `<div class="card"><div class="h small">League standings${typeof homeNew==='function'?homeNew('war'):''}</div>${l.map((k,i)=>`<div class="row sb" style="margin:6px 0"><span>${i+1}. <b class="${k==='p'?'gold':''}">${esc(nameOf(k))}</b> <span class="muted tiny">${esc(showNames()[k]||'')}${k==='ai'&&!allIn()?' · this week':''}</span></span><span class="muted">${fmtFans(fanWar(k))}</span></div>${typeof fbBar==='function'?fbBar(k):''}`).join('')}${typeof fbLegend==='function'?fbLegend():''}<div class="muted tiny">Total audience. The biggest audience at ${PPVS[SEASON]} wins the league.</div></div>`}
-function mpSetupCard(){const g=mpGames();return `<div class="card"><div class="h small">Online league</div><div class="muted tiny" style="margin:2px 0 8px">Play 1–3 friends, each running a brand on their own phone — even offline, it syncs when you're back.</div>
- ${g.map(x=>`<button class="btn sec" onclick="mpOpen('${x.code}')">▶ ${esc(x.label||x.code)} <span class="muted tiny">${x.code}</span></button>`).join('')}
- <div class="row"><button class="btn sec" onclick="mpHostForm()">Host a league</button><button class="btn sec" onclick="mpJoinForm()">Join a league</button></div></div>`}
-function mpOfficeCard(){if(!ON())return mpSetupCard();const alerts=mpAvail()&&TKO.alertsOn(LMP.code);const others=mpGames().filter(g=>g.code!==LMP.code);
+function mpOfficeCard(){const alerts=mpAvail()&&TKO.alertsOn(LMP.code);const others=mpGames().filter(g=>g.code!==LMP.code);
  return `<div class="card"><div class="h small">Online league · ${LMP.code}</div>${localSeats().map(k=>`<div class="row sb" style="margin:4px 0"><span><b class="${k==='p'?'gold':''}">${esc(S.names&&S.names[k]?nameOf(k):'Open seat')}</b></span><span class="muted tiny">${brName(k,showNames()[k]||'')}${k==='p'?` · you <button class="mini" onclick="mpShowForm()">Show &amp; look</button>`:''}</span></div>`).join('')}
  <div class="srows">${toolRow('🔔','Turn alerts',alerts?'On for this league. Tap to refresh':'Off. Tap to hear when it\'s your turn','mpAlerts()')}${toolRow('✉️','Invite code','Bring GMs into your league','mpInvite()')}${toolRow('📲',inApp()?'Other device':'Move to my app','Take your seat with you',`moveGame('league','${LMP.code}',0)`)}
  ${others.map(x=>toolRow('🌐',esc(x.label||x.code),'Switch to this league',`mpOpen('${x.code}')`)).join('')}${toolRow('👤','My solo game','Switch to it','mpSolo()')}</div><button class="btn ghost danger" onclick="mpLeave()">Remove this league from this device</button></div>`}
@@ -3876,11 +3872,19 @@ function touchSolo(){const m=soloMeta();m.at=Date.now();LS.set('tksim_meta',JSON
  The solo game you're playing lives where it always has (so backups and cloud save keep working); other solo
  games wait on a shelf in IndexedDB until you switch to them. Leagues already live in their own slots. */
 const SHELF='tksim_shelf';
-/* v568: shelved games saved before v568 don't say whether they're All Stars: look once, quietly, and redraw the menu */
+/* what a saved game's card shows: its mode, your show's name and look, and your three biggest stars (champions first) */
+const FACE_K=['id','name','g','sx','st','al','fgc','pid','look'];
+function gameInfo(st){st=st||{};const o=st.online||st,ch=new Set(Object.values(st.titles||{}).flatMap(t=>t.holders||[]));
+ const top=Object.values(st.w||{}).filter(w=>w.own==='p').sort((a,b)=>ch.has(b.id)-ch.has(a.id)||b.pop-a.pop).slice(0,3);
+ return {as:st.as?1:0,sbs:st.sbs?1:0,sh:(o.show||{}).p||SHOWS[0],br:(o.brand||{}).p||null,fc:top.map(w=>Object.fromEntries(FACE_K.filter(k=>w[k]!=null).map(k=>[k,w[k]])))}}
+/* a face from a game that isn't the one loaded: portrait() goes by the loaded game, so the All Stars photo is looked up here */
+function facePic(w,as){const pk=as&&['as:'+w.id,w.id,w.pid].find(k=>k&&IMG[k]);return pk?`<img src="${typeof photoSrc==='function'?photoSrc(pk):IMG[pk]}" alt="">`:portrait(w)}
+/* shelved games without their card's details (older saves, ones that came from the cloud): look once, quietly, and redraw the menu */
 let SHAS=false;
-function shelfAsFill(){if(SHAS)return;const l=shelfList();if(!l.some(x=>x.as===undefined||x.sh===undefined))return;SHAS=true;
- (async()=>{let ch=false;for(const x of l){if(x.as!==undefined&&x.sh!==undefined)continue;try{const d=JSON.parse(await shelfGet(x.id)||'null');x.as=d&&d.as?1:0;x.sh=(d&&d.show||{}).p||SHOWS[0];x.br=(d&&d.brand||{}).p||null;ch=true}catch(e){x.as=x.as||0}}
-  if(ch){const cur=shelfList();cur.forEach(y=>{const f=l.find(z=>z.id===y.id);if(f&&(y.as===undefined||y.sh===undefined))Object.assign(y,{as:f.as,sh:f.sh,br:f.br})});shelfSet(cur);try{if(window.titleRefresh)titleRefresh();if(document.querySelector('.tcshow'))openGames()}catch(e){}}})()}
+function shelfAsFill(){if(SHAS)return;const l=shelfList().filter(x=>!x.fc);if(!l.length)return;SHAS=true;
+ (async()=>{const got={};let bad=false;for(const x of l){try{got[x.id]=gameInfo(JSON.parse(await shelfGet(x.id)||'null'))}catch(e){bad=true}}
+  if(Object.keys(got).length){const cur=shelfList();cur.forEach(y=>{if(!y.fc&&got[y.id])Object.assign(y,got[y.id])});try{shelfSet(cur);if(window.titleRefresh)titleRefresh();if(document.querySelector('.tcshow'))openGames()}catch(e){bad=true}}
+  SHAS=bad})()}
 function shelfList(){try{return JSON.parse(LS.get(SHELF)||'[]')}catch(e){return []}}
 /* throws if the list can't be written, so callers never drop a save that the list doesn't point to */
 function shelfSet(l){lsPut(SHELF,JSON.stringify(l))}
@@ -3895,7 +3899,7 @@ const inApp=()=>!!(window.matchMedia&&matchMedia('(display-mode: standalone)').m
 /* put the solo game you're playing on the shelf (nothing is lost if this fails: it throws before touching your save) */
 async function shelveSolo(){if(S&&!ON())saveLocal();const st=soloState();if(!st||!st.w)return;const sid=soloSid(),m=soloMeta();
  /* it keeps its id and save time on the shelf, so cloud sync carries on with it there */
- const at=m.at||0,data=JSON.stringify(st);await shelfPut(sid,data);const l=shelfList().filter(x=>x.id!==sid);l.unshift({id:sid,label:saveLabel(st),t:soloTitle(st),sub:stageTxt(st),at,meta:m,as:st.as?1:0,sh:(st.show||{}).p||'Dynamite',br:(st.brand||{}).p||null});shelfSet(l);
+ const at=m.at||0,data=JSON.stringify(st);await shelfPut(sid,data);const l=shelfList().filter(x=>x.id!==sid);l.unshift({id:sid,label:saveLabel(st),t:soloTitle(st),sub:stageTxt(st),at,meta:m,...gameInfo(st)});shelfSet(l);
  try{localStorage.removeItem(KEY)}catch(e){}LS.set('tksim_meta','{}');cloudSoon()}
 function leaveLeagueView(){if(!ON())return;if(typeof MP_UNSUB!=='undefined'&&MP_UNSUB){MP_UNSUB();MP_UNSUB=null}saveLocal();LMP=null;LS.del('tksim_active')}
 function afterSoloLoad(){S=load();if(S&&(!S.w||!S.phase))S=null;if(S){dataUpdate(S);ensureTraits(S);econMigrate(S);feudInit(S);showMigrate()}closeModal();tab='home';ANIM=true;render();if(S)loadRepoPhotos();cloudCheck()}
@@ -3971,15 +3975,15 @@ async function restoreAll2(d){openModal(`<div class="h mhd">Restoring…</div><p
  openModal(`<div class="h mhd">${fail?'Restored — mostly':'All restored ✅'}</div><p>${added} game${added===1?'':'s'}${puts.length?` and ${puts.length} photo${puts.length===1?'':'s'}`:''} put back on this device.${fail?` <b>${fail} item${fail===1?'':'s'} didn't fit</b> — this device may be low on storage.`:''}</p><button class="btn" onclick="location.reload()">Open my games</button>`)}
 /* v201: cloud save, device backups and save files are one card */
 function savesCard(){const cc=cloudCard().replace(/<div class="h small">Cloud save[^<]*<\/div>/,'<div class="h small">Saves &amp; backups</div><div class="setsub">Cloud save</div>');
- const dev=`<div class="sdev"><div class="setsub">This device</div><p class="muted">Every game saves here on its own. Keep a backup file somewhere safe before deleting the app.</p><div class="srows two">${toolRow('💾','Back up all','Every game, seat and photo','backupAll()')}${toolRow('📂','Restore','From a backup file','restoreAll()')}${toolRow('⬇️','Export','Just this game','exportSave()')}${ON()?'':toolRow('⬆️','Import','Load a game file','importSave()')}</div>${ON()?'':'<button class="btn ghost danger" onclick="resetGame()">Start a new game</button>'}</div>`;
+ const dev=`<div class="sdev"><div class="setsub">This device</div><p class="muted">Every game saves here on its own. Keep a backup file somewhere safe before deleting the app.</p><div class="srows two">${toolRow('💾','Back up all','Every game, seat and photo','backupAll()')}${toolRow('📂','Restore','From a backup file','restoreAll()')}${toolRow('⬇️','Export','Just this game','exportSave()')}${ON()?'':toolRow('⬆️','Import','Load a game file','importSave()')}</div></div>`;
  return cc.replace(/<\/div>\s*$/,dev+'</div>')}
 function soloTitle(st){return st&&st.w?`${st.gm||'You'} vs ${st.rival||'The Rival Office'}`:'Solo game'}
 function stageTxt(st){return !st||!st.w?'':st.phase==='draft'?`Season ${seasonNo(st)} · Draft`:st.phase==='rookies'?`Season ${seasonNo(st)} · Before the draft`:st.phase==='over'?`Season ${seasonNo(st)} · Complete`:`Season ${seasonNo(st)} · Week ${Math.min(st.week,SEASON)}`}
 function gamesList(){const out=[];const cur=soloState();
- if(cur&&cur.w)out.push({k:'solo',id:soloSid(),t:soloTitle(cur),sub:stageTxt(cur),at:soloMeta().at,active:!ON(),cur:1,as:cur.as?1:0,fans:cur.fans&&cur.fans.p,wk:cur.phase==='season'?cur.week:null});
- shelfList().forEach(x=>out.push({k:'solo',id:x.id,t:x.t||x.label,sub:x.sub||'',at:x.at,as:x.as?1:0,sh:x.sh,br:x.br}));shelfAsFill();
+ if(cur&&cur.w)out.push({k:'solo',id:soloSid(),t:soloTitle(cur),sub:stageTxt(cur),at:soloMeta().at,active:!ON(),cur:1,...gameInfo(cur),fans:cur.fans&&cur.fans.p,wk:cur.phase==='season'?cur.week:null});
+ shelfList().forEach(x=>out.push({k:'solo',id:x.id,t:x.t||x.label,sub:x.sub||'',at:x.at,as:x.as?1:0,sbs:x.sbs,sh:x.sh,br:x.br,fc:x.fc}));shelfAsFill();
  mpGames().forEach(g=>{let st=null;try{st=JSON.parse(LS.get('tksim_game_'+g.code)||'null')}catch(e){}
-  const turn=st&&st.online?(simOn(st)?(st.phase==='over'||!(st.online.booked||{}).p?'mine':'wait'):st.online.turn==='p'?'mine':'wait'):'';out.push({k:'league',id:g.code,t:g.label||g.code,sub:`League ${g.code}${st?' · '+stageTxt(st):' · on another device'}`,turn,active:ON()&&LMP&&LMP.code===g.code,as:st&&st.as?1:0,sh:st&&st.online&&(st.online.show||{}).p,br:st&&st.online&&(st.online.brand||{}).p,fans:st&&st.fans&&st.fans.p,wk:st&&st.phase==='season'?st.week:null})});
+  const turn=st&&st.online?(simOn(st)?(st.phase==='over'||!(st.online.booked||{}).p?'mine':'wait'):st.online.turn==='p'?'mine':'wait'):'';out.push({k:'league',id:g.code,t:g.label||g.code,sub:`League ${g.code}${st?' · '+stageTxt(st):' · on another device'}`,turn,active:ON()&&LMP&&LMP.code===g.code,...(st?gameInfo(st):{}),fans:st&&st.fans&&st.fans.p,wk:st&&st.phase==='season'?st.week:null})});
  return out}
 /* the games screen is a home screen: what needs you as big show cards up top, every other game on a shelf of cards,
    new games as one row of buttons, device backups as a quiet footer */
@@ -3990,12 +3994,12 @@ function gAct(g){return g.turn==='mine'?'Take your turn':g.active?'Play':'Contin
 /* one game up next: its card beside the week, fans and the big button */
 function gameHero(g){const stat=(v,l)=>v!=null&&v!==''?`<div><b>${v}</b><span>${l}</span></div>`:'';
  const lab=g.turn==='mine'?"It's your turn":g.active?'Playing now':g.turn==='wait'?'Waiting on your friends':'Last played '+whenTxt2(g.at);
- return `<div class="tchero"><button class="tcgo" onclick="${gGo(g)}" aria-label="${esc(g.t)}">${showCard(g,true)}</button><div class="tchi"><span class="k">${esc(lab)}</span><b class="t">${esc(g.t)}</b>
+ return `<div class="tchero"><button class="tcgo" onclick="${gGo(g)}" aria-label="${esc([g.sh,g.t].filter(Boolean).join(', '))}">${showCard(g,true)}</button><div class="tchi"><span class="k">${esc(lab)}</span>
  ${g.wk||g.fans?`<div class="tchs">${stat(g.wk?`${Math.min(g.wk,SEASON)}<small>/${SEASON}</small>`:'','Week')}${stat(g.fans?fmtFans(g.fans):'','Fans')}</div>`:''}
  <div class="tcha"><button class="btn" onclick="${gGo(g)}">${gAct(g)}</button>${gMore(g,'btn sec')}</div></div></div>`}
 /* two or more up next: side by side, each card over its own button */
-function gameUp(g){return `<div class="hmup"><button class="tcgo" onclick="${gGo(g)}" aria-label="${esc(g.t)}">${showCard(g,true)}</button><div class="tcha"><button class="btn" onclick="${gGo(g)}">${gAct(g)}</button>${gMore(g,'btn sec')}</div></div>`}
-function gameShelf(g){return `<div class="hmsg"><button class="tcgo" onclick="${gGo(g)}" aria-label="${esc(g.t)}">${showCard(g)}</button>${gMore(g,'hmmore')}</div>`}
+function gameUp(g){return `<div class="hmup"><button class="tcgo" onclick="${gGo(g)}" aria-label="${esc([g.sh,g.t].filter(Boolean).join(', '))}">${showCard(g,true)}</button><div class="tcha"><button class="btn" onclick="${gGo(g)}">${gAct(g)}</button>${gMore(g,'btn sec')}</div></div>`}
+function gameShelf(g){return `<div class="hmsg"><button class="tcgo" onclick="${gGo(g)}" aria-label="${esc([g.sh,g.t].filter(Boolean).join(', '))}">${showCard(g)}</button>${gMore(g,'hmmore')}</div>`}
 function openGames(){const l=gamesList();
  /* up next: every league waiting on your turn, then the game you're playing; with neither, the last one you played */
  let up=l.filter(g=>g.turn==='mine').concat(l.filter(g=>g.active&&g.turn!=='mine'));
@@ -4004,15 +4008,15 @@ function openGames(){const l=gamesList();
  const turns=up.filter(g=>g.turn==='mine').length;
  const upHd=turns?`Your move${up.length>1?` <span>${turns===up.length?up.length:turns+' waiting on you'}</span>`:''}`:up[0]&&up[0].active?'Now playing':'Jump back in';
  const nw=(i,t,on)=>`<button class="hmnew" onclick="${on}"><span>${i}</span><b>${t}</b></button>`;
- openModal(`<div id="games"><div class="lbtop"><div class="lbbrand">TKSim</div>${l.some(g=>g.active)||titleUp()?'<button class="lbx" onclick="closeModal()" aria-label="Close">✕</button>':''}</div>
+ openModal(`<div id="games"><div class="lbtop"><div class="lbbrand">Your games</div>${l.some(g=>g.active)||titleUp()?'<button class="lbx" onclick="closeModal()" aria-label="Close">✕</button>':''}</div>
  ${inApp()||!IOS?'':`<div class="note">📱 You're in a browser tab. Games here don't share saves with the home-screen app — to get turn alerts there, tap <b>⋯ → Move</b> on a game.</div>`}
  <div class="hmmain">${up.length?`<div class="lbsec">${upHd}</div>${up.length===1?gameHero(up[0]):`<div class="hmups">${up.map(gameUp).join('')}</div>`}`:'<div class="hmnone"><b>No games yet</b><span>Start one below.</span></div>'}
- ${rest.length?`<div class="lbsec">Library <span>${rest.length}</span></div><div class="hmshelf">${rest.map(gameShelf).join('')}</div>`:''}</div>
+ ${rest.length?`<div class="lbsec">${turns||up[0].active?'Other games':'More games'} <span>${rest.length}</span></div><div class="hmshelf">${rest.map(gameShelf).join('')}</div>`:''}</div>
  <div class="hmside"><div class="lbsec">New game</div>
  <div class="hmnews">${nw('🎮','Solo game','newSolo()')}${nw('🌐','Host a league','mpHostForm()')}${nw('🔗','Join a league','mpJoinForm()')}${nw('📲','Receive a game','rcvForm()')}</div>
  <div class="hmdev"><span>This device</span><button onclick="backupAll()">💾 Back up all</button><button onclick="restoreAll()">♻️ Restore</button></div></div></div>`)}
 function gameMenu(k,id,cur){const g=gamesList().find(x=>x.k===k&&x.id===id);if(!g)return;
- openModal(`<div class="h mhd">${esc(g.t)}</div><p class="muted" style="margin-top:0">${esc(g.sub||'')}</p>
+ openModal(`<div class="h mhd">${esc(g.sh||g.t)}</div><p class="muted" style="margin-top:0">${esc([g.sh?g.t:'',g.sub].filter(Boolean).join(' · '))}</p>
  <button class="btn" onclick="moveGame('${k}','${id}',${cur})">📲 Move to my app or another device</button>
  <button class="btn ghost danger" onclick="delGame('${k}','${id}',${cur})">${k==='league'?'Remove this league from this device':'Delete this game'}</button><button class="btn ghost" onclick="openGames()">Back</button>`)}
 /* ---- moving a game ---- */
@@ -4038,7 +4042,7 @@ async function rcvGo(){const raw=($('#rcvCode').value||'').trim().toUpperCase().
 async function delGame(k,id,cur){const g=gamesList().find(x=>x.k===k&&x.id===id);if(!g)return;
  if(k==='league'){if(ON()&&LMP&&LMP.code===id)return mpLeave();const gm=mpGames().find(x=>x.code===id);if(!confirm(`Remove ${g.t} from this device? The other GMs keep playing; you can rejoin with your seat code${gm&&gm.key?` (${id}-${gm.key})`:''}.`))return;
   LS.del('tksim_game_'+id);LS.del(mpUnsentKey(id));LS.del(mpUnsentKey(id)+'_n');LS.set('tksim_games',JSON.stringify(mpGames().filter(x=>x.code!==id)));LS.set('tksim_gone',JSON.stringify(mpGone().filter(c=>c!==id).concat([id]).slice(-30)));cloudSoon();return openGames()}
- if(!confirm(`Delete ${g.t} (${g.sub})? ${cur?'A copy is kept under Backups for a while.':'This can\'t be undone.'}`))return;
+ if(!confirm(`Delete ${[g.sh,g.t].filter(Boolean).join(', ')} (${g.sub})? ${cur?'A copy is kept under Backups for a while.':'This can\'t be undone.'}`))return;
  /* other devices drop it too; its cloud copy stays under Backups → Deleted games */
  {const sid=cur?soloSid():id;if(cloudCfg()){syncPut(sid,{del:true});if(cloudOn()&&TKO.cloudGameDrop)TKO.cloudGameDrop(cloudCfg().id,sid).catch(()=>{})}}
  if(cur){localBackup('Before deleting this game',null,soloSid());try{localStorage.removeItem(KEY)}catch(e){}LS.set('tksim_meta','{}');if(!ON()){S=null;render()}}

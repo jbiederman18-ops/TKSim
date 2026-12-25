@@ -1122,8 +1122,7 @@ window.asOn=asOn;window.asProspect=asProspect;window.asLeftovers=asLeftovers;win
 const ROS_T={'2026':["Today's AEW and WWE",()=>RAW,['Cody Rhodes','Will Ospreay','Rhea Ripley']],as:['Legends at their peak',()=>AS_RAW,['Hulk Hogan','Stone Cold Steve Austin','Chyna']],sbs:['A cast all in pixel art',null,['Red Queen','The Burgerman','Mandy Mouse']]};
 function rosFaces(k){const [,raw,names]=ROS_T[k];return names.map(n=>{const x=(raw?raw().trim().split('\n').map(l=>l.trim()):sbsCast()).find(l=>l.startsWith(n+'|'));if(!x)return '';const c=x.split('|');
  const w=raw?{id:slug(n),name:n,g:c[1],st:c[2],al:c[3]}:{id:'sbs-'+slug(n),name:n,g:c[1],fgc:c[2],al:c[3],look:{[c[3]]:Object.fromEntries(c[9].split(' ').map(y=>y.split(':')))}};
- const pk=k==='as'&&['as:'+w.id,w.id,AS_PID[w.id]].find(y=>y&&IMG[y]);/* no game is loaded, so portrait() wouldn't look for the All Stars photos */
- return `<i>${pk?`<img src="${typeof photoSrc==='function'?photoSrc(pk):IMG[pk]}" alt="">`:portrait(w)}</i>`}).join('')}
+ if(AS_PID[w.id])w.pid=AS_PID[w.id];return `<i>${facePic(w,k==='as')}</i>`}).join('')}
 function rosterTiles(ks){return `<div class="ngros" role="group" aria-label="Roster">${ks.map(k=>`<button class="${k===SROS?'on':''}" aria-pressed="${k===SROS}" onclick="rosterSet('${k}',this)"><span class="ngf" aria-hidden="true">${rosFaces(k)}</span><b>${ROSTERS[k]}</b><small>${ROS_T[k][0]}</small></button>`).join('')}</div>`}
 function rosterSet(k,e){SROS=k;segOn(e)}
 window.rosterTiles=rosterTiles;window.rosterSet=rosterSet;
