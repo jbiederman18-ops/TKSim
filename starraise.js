@@ -27,7 +27,7 @@ function starDid(w){const r=srOf(w);if(!r)return '';const l=[];
  return l.length>1?l.slice(0,-1).join(', ')+' and '+l[l.length-1]:l[0]||''}
 /* what it adds to their asking salary a week: nothing while the salary they're on already covers it */
 function starPay(w){const x=starX(w);if(x<=1||!w.own)return 0;return Math.max(0,askSal(w)-Math.max(sal(w),Math.round(mkt(w)*askX(w)/x)))}
-function starTip(w){const p=starPay(w);return p?` 🌟 That includes ${moSal(p)} for ${starDid(w)}.`:''}
+function starTip(w){const p=starPay(w);return p?` 🌟 Their price includes ${moSal(p)} for ${starDid(w)}.`:''}
 /* the profile's Contract section */
 function starRow(w){if(!w.own||S.phase!=='season'&&S.phase!=='over')return '';const d=starDid(w);if(!d)return '';const p=starPay(w);
  return `<div class="pf-s pf-wo">🌟 <b>Star raise:</b> ${p?`their next deal asks ${moSal(askSal(w))}, and ${moSal(p)} of it is`:'covered by the salary they\'re on,'} for ${esc(d)}${starX(w)>=1+SR_CAP-1e-9?' (as high as it goes)':''}.</div>`}
