@@ -64,10 +64,9 @@ function torchWhy(w){const b=w.own,A=aceOf(b),c=torchChaser(b);if(!A)return 'The
  return ''}
 function torchStart(w){if(!w||!w.own||!aceMat(w)||w.inj||torchWhy(w))return false;w.ax={t:'torch',at:AW(),o:aceOf(w.own).id};return true}
 Object.assign(window,{aceMat,aceWhy,aceStart,aceChaser,torchWhy,torchStart,torchChaser});
-/* saves where the Ace was an ambition (w.tg) carry the run over; a show that already has its Ace has nothing to be shown */
+/* saves where the Ace was an ambition (w.tg) carry the run over */
 hookStep('trMigrate','the Ace: from ambition to arc',{after(c,r,st){if(!st||!st.w)return;
- Object.values(st.w).forEach(w=>{const g=w.tg;if(g&&(g.t==='ace'||g.t==='torch')){w.ax=g.t==='ace'?{t:'ace',at:g.at||0,seen:(g.seen||[]).slice(),big:1}:{t:'torch',at:g.at||0,o:g.o};delete w.tg}if(w.tp)delete w.tp.ace});
- if(st.ace&&st.ace.p)st.aceSeen=1}});
+ Object.values(st.w).forEach(w=>{const g=w.tg;if(g&&(g.t==='ace'||g.t==='torch')){w.ax=g.t==='ace'?{t:'ace',at:g.at||0,seen:(g.seen||[]).slice(),big:1}:{t:'torch',at:g.at||0,o:g.o};delete w.tg}if(w.tp)delete w.tp.ace})}});
 
 /* ---- a show airs: what a match adds ---- */
 let ACE_N=[],ACE_CEL=[],ACE_WAS={};
@@ -81,9 +80,9 @@ hookStep('applyMatch','the Ace',{before(c,m){try{(m&&m.sides||[]).flat().forEach
   if(g.t==='torch'){if(torchHit(w,m,mc,g))g.win=1;return}
   g.seen=(g.seen||[]).concat(aceNew(w,m,mc,g));if(aceMat(w))g.big=1;if(aceReady(w)&&aceFinale(mc))g.win=1})}catch(e){console.warn('ace',e)}}});
 /* what being the Ace is worth, on top of the style they keep */
-const ACE_GIVES=['Better main events, every week','Clicks with anyone, never a clash','Every crowd gets a taste of their matches','A more proven headliner'];
+const ACE_GIVES=['Better main events whenever they take part','Clicks with everyone, never clashes','Draws every crowd','Increased headliner status'];
 /* the crowning: the spot, the news, and what the reveal plays on the match that did it (arccel.js) */
-function aceCrown(b,w,t,from){const u=aceUnder(w),uo=from?aceUnder(from):'';delete w.ax;S.ace[b]=w.id;if(b==='p')S.aceSeen=1;mor(w,4);if(typeof starAdd==='function')starAdd(w,'a');aceSay(b,t);
+function aceCrown(b,w,t,from){const u=aceUnder(w),uo=from?aceUnder(from):'';delete w.ax;S.ace[b]=w.id;if(b==='p')S.aceSeen=2;mor(w,4);if(typeof starAdd==='function')starAdd(w,'a');aceSay(b,t);
  const p=Math.round(w.pop),r=Math.round(w.ring),k=Math.round(w.mic);ACE_CEL.push({id:w.id,t,cel:{a:w.id,k:'ace',ace:1,torch:from?from.name:'',o:from?from.id:'',u,uo,was:aceWas(w.id),n:'Crowned the Ace',i:'♠️',r0:r,r1:r,m0:k,m1:k,p0:p,p1:p,bp:0,fb:0,fp:0,chips:ACE_GIVES}})}
 /* the spot changes hands by choice: the challenger's goal is met */
 function torchTick(b){const w=torchChaser(b);if(!w)return;const g=w.ax,A=aceOf(b);
@@ -132,25 +131,27 @@ function aceBook(b,card){const w=aceChaser(b);if(!w||w.inj||!aceLeft(w.ax).lengt
 hookStep('trBookFor','the Ace',{after(c,card,b,card0,show){try{torchBook(b,card,show);aceFinBook(b,card,show);return aceBook(b,card)}catch(e){console.warn('ace',e);return card}}});
 Object.assign(window,{aceAuto,aceBook});
 
-/* ---- the third slot opens: the Arcs tab glows, and Go live waits for the tap ---- */
-window.aceWait=function(){return !!(S&&S.phase==='season'&&!S.aceSeen&&!(S.camp&&S.camp.st==='on')&&aceOpen()&&!aceOf('p')&&!aceChaser('p')&&ownList('p').length&&!(typeof mpLockedQuiet==='function'&&mpLockedQuiet()))};
+/* ---- the Ace's slot opens: the Arcs tab glows, and Go live waits for the tap ---- */
+/* S.aceSeen: 2 once it has played. A save from before v1069 says 1, also for a show that had its Ace before there was a reveal: that one
+   still gets it, told for the Ace (or the run) it has. A game past the second PPV gets it at the next tap */
+const aceShown=()=>S.aceSeen===2||!!S.aceSeen&&!aceOf('p');
+window.aceWait=function(){return !!(S&&S.phase==='season'&&!aceShown()&&!(S.camp&&S.camp.st==='on')&&aceOpen()&&ownList('p').length&&!(typeof mpLockedQuiet==='function'&&mpLockedQuiet()))};
 const aceBusy=()=>typeof LIVE!=='undefined'&&LIVE||typeof TUT!=='undefined'&&TUT||document.getElementById('acr');
 hookStep('go','the Ace: the slot opens',{after(c,r,t){if(t==='arcs'&&aceWait()&&!aceBusy())aceReveal()}});
 hookStep('goLive','the Ace: open it first',{around(prev,...a){if(aceWait()&&!aceBusy()){closeModal();return go('arcs')}return prev.apply(this,a)}});
-function aceReveal(){S.aceSeen=1;save();
- const n=(S.arcs||[]).filter(a=>S.w[a.a]&&S.w[a.a].own==='p'&&!a.done).map(a=>S.w[a.a]),slot=i=>`<div class="acs">${n[i]?`${face(n[i])}<span>${esc(n[i].name)}</span>`:`<b>${i+1}</b><span>Arc slot</span>`}</div>`;
+function aceReveal(){const A=aceOf('p'),C=A?null:aceChaser('p'),W=A||C;S.aceSeen=2;save();
  const el=document.createElement('div');el.id='acr';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','A new arc: Crowned the Ace');
- el.innerHTML=`<i class="bm a"></i><i class="bm b"></i><i class="fl"></i><div class="acw"><div class="ack">Your third arc slot is open</div><div class="acsl">${slot(0)}${slot(1)}<div class="acs acx">${fgIc('ace')}<span>The Ace</span></div></div>
- <div class="ach">Crowned<br>the Ace</div><div class="acbar"></div><p class="acp">Every great show is built around one star. Name yours, and make them the best in the world.</p>
- <div class="acst"><div><b>1</b><span>Reach ${ACE_POP} popularity and ${ACE_RING} In-ring</span></div><div><b>2</b><span>Have a ${fracTxt(ACE_ST)}★+ match against all five styles</span></div><div><b>★</b><span>Win any match at a PPV</span></div></div>
- <div class="acgo"><button type="button" class="btn">Choose your star</button><button type="button" class="btn ghost">Later</button></div></div>`;
+ el.innerHTML=`<i class="bm a"></i><i class="bm b"></i><i class="fl"></i><div class="acw"><div class="ack">${A?'The star of your show':'A special arc is here'}</div><div class="acsl"><div class="acs acx">${fgIc('ace')}<span>${W?esc(W.name):'The Ace'}</span></div></div>
+ <div class="ach">Crowned<br>the Ace</div><div class="acbar"></div><p class="acp">Every great show is anchored by a true great. ${A?`Yours is ${esc(A.name)}.`:C?`${esc(C.name)} is on the way to being yours, with ${aceHave(C)} of ${ACE_STEPS+1} pieces of the spade.`:'Name yours.'}</p>
+ <div class="acst">${A?ACE_GIVES.map(t=>`<div><b>★</b><span>${t}</span></div>`).join('')+'</div>':`<div><b>1</b><span>Reach ${ACE_POP} popularity and ${ACE_RING} In-ring</span></div><div><b>2</b><span>Have a ${fracTxt(ACE_ST)}★+ match against all five styles</span></div><div><b>★</b><span>Win any match at a PPV</span></div></div>`}
+ <div class="acgo">${W?'<button type="button" class="btn">Continue</button>':'<button type="button" class="btn">Choose your star</button><button type="button" class="btn ghost">Later</button>'}</div></div>`;
  document.body.appendChild(el);const sfx=(k,a)=>{try{if(window.SFX)SFX.play(k,a)}catch(e){}};
  let done=false;const T=[];const finish=()=>{done=true;T.forEach(clearTimeout);el.classList.add('done')};
  const rm=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
  if(rm)finish();else{sfx('arcfan');T.push(setTimeout(()=>{sfx('arcbreak');try{if(window.fxFireworks)fxFireworks(4)}catch(e){}},1150),setTimeout(finish,3400))}
  const close=f=>{T.forEach(clearTimeout);document.removeEventListener('keydown',key,true);el.remove();render();if(f)f()};
  const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(!done&&(e.key==='Enter'||e.key===' ')){e.preventDefault();finish()}};document.addEventListener('keydown',key,true);
- el.addEventListener('click',e=>{const b=e.target.closest('button');if(!done){finish();return}if(b)close(b.classList.contains('ghost')?null:acePick)});
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!done){finish();return}if(b)close(b.classList.contains('ghost')?null:W?()=>arcTabV('act'):acePick)});
  const b0=el.querySelector('.btn');if(b0)b0.focus({preventScroll:true})}
 window.aceReveal=aceReveal;
 
@@ -164,9 +165,9 @@ window.acePick=function(){if(aceLocked())return;const c=aceChaser('p');if(c)retu
  ${A.length?`<div class="h small mt">Good enough now</div>${grid(A)}`:''}${B.length?`<div class="h small mt">Within reach</div>${grid(B)}`:''}${C.length?`<details class="mt"${A.length||B.length?'':' open'}><summary class="h small">A long road (${C.length})</summary>${grid(C)}</details>`:''}
  <button class="btn ghost" onclick="closeModal()">Not now</button>`)};
 window.aceGo=function(id,yes){if(aceLocked())return;const w=S.w[id];if(!w||w.own!=='p')return;const why=aceWhy(w);if(why)return toast(why);if(w.inj)return toast(`${w.name} is out injured.`);
- if(yes){if(!aceStart(w))return closeModal();S.aceSeen=1;save();closeModal();go('arcs');arcTabV('act');return aceNameFx(w)}
+ if(yes){if(!aceStart(w))return closeModal();S.aceSeen=2;save();closeModal();go('arcs');arcTabV('act');return aceNameFx(w)}
  const sh=aceShortTxt(w);
- openModal(`<div class="h mhd mt">${aceSpade()} Build your show around ${esc(w.name)}?</div><p style="margin-top:0">Once they're crowned, every main event they're in is better, they click with anyone, and all five style crowds get a taste of their matches. They keep everything they do now.</p>
+ openModal(`<div class="h mhd mt">${aceSpade()} Build your show around ${esc(w.name)}?</div><p style="margin-top:0">Once they're crowned, main events are better whenever they take part, they click with everyone, and they draw every crowd. They keep everything they do now.</p>
  ${aceSteps(w,{t:'ace',seen:[],big:sh?0:1})}${sh?`<p class="muted">${esc(w.name)} still has ${esc(sh)} to gain. Big wins, titles, arcs and great matches get them there.</p>`:''}<p class="muted">There's no deadline, and they can have an ambition or another arc at the same time.</p>
  <button class="btn" onclick="aceGo('${id}',1)">Build around them</button><button class="btn ghost" onclick="acePick()">Someone else</button>`)};
 window.torchGo=function(id,yes){if(aceLocked())return;const w=S.w[id],A=aceOf('p');if(!w||w.own!=='p'||!aceMat(w))return;const why=torchWhy(w);if(why)return toast(why);if(w.inj)return toast(`${w.name} is out injured.`);
@@ -215,16 +216,17 @@ hookStep('trCardGoal','the Ace',{after(c,r,w,promo,main){const g=w&&w.own==='p'&
 /* ---- the profile, Home and the draft ---- */
 const aceSpade=()=>`<span class="fg-ace">${fgIc('ace')}</span>`;
 window.aceProfile=function(w){const row=(n,h)=>`<div class="pf-row pf-cr"><span class="fgw">${fgLbl('ace',n)}</span><div class="pf-s">${h}</div></div>`;
- if(isAce(w))return row(FG_S.ace,`Better main events when they're in them. Clicks with anyone, never a clash. Every crowd gets a taste of their matches. They stay the Ace while they're at ${ACE_HOLD}+ popularity and on this show, or until you pass the torch to a challenger.`);
+ if(isAce(w))return row(FG_S.ace,`${ACE_GIVES.slice(0,3).join('. ')}. They stay the Ace while they're at ${ACE_HOLD}+ popularity and on this show, or until you pass the torch to a challenger.`);
  const mine=w.own==='p'&&S.phase==='season';
  if(w.ax)return mine?row(w.ax.t==='torch'?'The next Ace':'Crowned the Ace',`${esc(aceNext(w))} <button class="chip" onclick="aceRoad('${w.id}')">See the road</button>`):'';
- if(!aceMat(w))return '';const to=mine&&aceOf('p'),why=mine?to?torchWhy(w):aceWhy(w):'';
- return row('Ace material',mine?why?esc(why):`${to?`${esc(to.name)} is your Ace. `:''}<button class="chip" onclick="${to?'torchGo':'aceGo'}('${w.id}')">${to?'Pass them the torch':'Make them your Ace'}</button>`:`Popular and skilled enough to be crowned a show's Ace.`)};
+ if(!aceMat(w))return '';const A=mine&&aceOf('p'),nx=A&&!torchWhy(w),open=mine&&aceOpen()&&(A?nx:!aceChaser('p'));
+ /* it only says so: naming someone happens on the Arcs tab, nowhere else (the user's call) */
+ return row('Ace material',`Popular and skilled enough to be crowned a show's Ace.${open?nx?` Pass them the torch from ${esc(A.name)} on the Arcs tab.`:' Name them on the Arcs tab.':''}`)};
 /* the This week panel on Home (attention.js): the slot is new, the slot is empty, or someone has outgrown the Ace. [line, what it's about] */
 window.aceNews=function(){if(!S||S.phase!=='season'||S.camp&&S.camp.st==='on'||!aceOpen())return null;const a=(f,t)=>`<a href="#" onclick="${f};return false">${t} ›</a>`;
- if(aceWait())return [`<b>Your third arc slot is open.</b> ${a(`go('arcs')`,"See what's in it")}`,'new'];
- const A=aceOf('p');if(!A)return aceChaser('p')?null:[`<b>Your show has no Ace.</b> ${a('acePick()','Choose who to build around')}`,'open'];
- const t=torchList()[0];return t&&t.pop>=A.pop?[`<b>${esc(t.name)}</b> is big enough to take the torch from ${esc(A.name)}. ${a(`torchGo('${t.id}')`,'See what it takes')}`,'torch'+t.id]:null};
+ if(aceWait())return [`<b>A special arc is here.</b> ${a(`go('arcs')`,'See what it is')}`,'new'];
+ const A=aceOf('p');if(!A)return aceChaser('p')?null:[`<b>Your show has no Ace.</b> ${a("go('arcs')",'Choose who to build around')}`,'open'];
+ const t=torchList()[0];return t&&t.pop>=A.pop?[`<b>${esc(t.name)}</b> is big enough to take the torch from ${esc(A.name)}. ${a("go('arcs')",'See what it takes')}`,'torch'+t.id]:null};
 window.aceTag=w=>S&&S.phase==='draft'&&aceMat(w)?`<span class="tcnew tcace">Ace material</span>`:'';
 (function(){const s=document.createElement('style');s.textContent=`.tkc .tcnew.tcace{background:${FG_C.ace};color:#1b1406}.key .fg-ace{color:inherit}.key .fg-ace .fgi{width:20px;height:20px;margin:0}
 .aceslot{border:2px solid var(--gold)!important}.aceslot .aact:first-child{padding-bottom:2px}.aceslot .aslot{border:0;margin:0;padding:6px 4px}.aceslot .aact+.aslot{border-top:1px solid rgba(255,255,255,.08);padding-top:12px;margin-top:10px}
@@ -240,7 +242,7 @@ html.lk-hy nav.tabs button.acegl:not(.on){color:var(--gold2);animation:aceGl 1.3
 #acr .ack{font:800 13px/1 'BC',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2)}
 #acr .acsl{display:flex;justify-content:center;gap:10px;margin:18px 0 20px}
 #acr .acs{width:96px;height:112px;box-sizing:border-box;border:1px solid rgba(255,255,255,.22);background:#151518;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:6px;animation:acrUp .35s ease-out both}
-#acr .acs:nth-child(2){animation-delay:.15s}#acr .acs b{font:900 italic 38px/1 'BC',Impact,sans-serif;color:rgba(255,255,255,.35)}#acr .acs span{font:700 11px/1.15 'Barlow',sans-serif;color:rgba(255,255,255,.65);overflow:hidden;max-height:26px}
+#acr .acs span{font:700 11px/1.15 'Barlow',sans-serif;color:rgba(255,255,255,.65);overflow:hidden;max-height:26px}
 #acr .acx{border:2px solid var(--gold);background:var(--gold);animation:acrSlam .5s 1s cubic-bezier(.2,.9,.3,1.2) both}#acr .acx .fgi,#acr .acx .fgpx{width:48px!important;height:48px!important;color:#1b1406;margin:0}#acr .acx span{color:#1b1406;font-weight:800;text-transform:uppercase}
 #acr .ach{font:900 italic clamp(52px,16vw,74px)/.88 'BC',Impact,sans-serif;text-transform:uppercase;color:#fff;animation:acrSlam .45s 1.5s cubic-bezier(.2,.9,.3,1.2) both}
 #acr .acbar{width:200px;height:5px;background:var(--gold);margin:14px auto 0;animation:acrBar .4s 1.75s ease-out both}
