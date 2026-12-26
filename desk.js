@@ -400,6 +400,12 @@ const css4=`@media ${MQ}{
  /* Meatopia's home cities (matchcard.js): the scene covers the taller banner, and the name plate clears the bigger stats */
  ${RV} .mcci{background-size:max(100cqw,200cqh) auto}
  ${RV} .cty .mcnm{margin-bottom:calc(var(--sxn) * 1.15 + 8px);padding:6px 12px 5px}
+ ${RV} .mcpn{font-size:clamp(20px,15cqh,44px)}
+ ${RV} .mcr.me .mcpn{font-size:clamp(24px,16cqh,60px)}
+ ${RV} .mcr.me .mcpn .px{display:block}
+ ${RV} .mcr.me .mcpn .ps:has(+.px)::after{content:','}
+ /* a banner about as tall as it's wide (a tall window): the plate sits low, so it can come in over the body and give the name some width */
+ @container (max-aspect-ratio:5/4){${RV} .cty .mcsd.l{padding-left:calc(var(--fw) * .4)}${RV} .cty .mcsd.r{padding-right:calc(var(--fw) * .4)}}
  /* one wrestler (promos, vignettes): the wrestler, their name and the plate sit together in the middle of the banner */
  ${RV} .mcone{display:flex;justify-content:center;align-items:center;gap:clamp(24px,6cqw,90px)}
  ${RV} .mcone>.mcsd{position:relative;flex:none;max-width:60%}

@@ -67,7 +67,7 @@ const mcLogo=(t,nm)=>`<div class="mclogo${t.lt?' lt':''}" style="--n:${Math.max(
 window.mcWord=(p,w)=>mcLogo({lt:p&&p.querySelector('.mccr')?2:p&&p.querySelector('.mclt')?1:0},w);
 window.mcSample=(id,nm)=>{const br=brThemeId(id),t=br?mcLook(br):MC_TV[MC_TV_KEY[String(nm).toLowerCase()]]||MC_TV.dynamite;return `<div class="mcp on" style="${mcVars(t)}"><div class="mch" data-nm="${esc(nm)}">${mcLogo(t,nm)}<div class="mcsub">Week 1</div></div><div class="mcrows"><div class="mcr me"><div class="mcbk"><b>Main event</b></div></div></div></div>`};
 /* names the way a poster prints them: the first name small over the last name */
-function mcName(w){const p=String(w.name).trim().split(/\s+/);let last=p.pop();/* a particle stays with the name it belongs to: Andrade / El Ídolo */while(p.length>1&&/^(el|la|los|las|de|del|da|di|do|dos|van|von|der|le|du|st\.?)$/i.test(p[p.length-1]))last=p.pop()+' '+last;return `${p.length?`<small>${esc(p.join(' '))}</small>`:''}<b${last.length>10?' class="l3"':last.length>7?' class="l2"':''}>${esc(last)}</b>`}
+function mcName(w){const own=typeof posterName==='function'&&posterName(w.name);if(own)return own;const p=String(w.name).trim().split(/\s+/);let last=p.pop();/* a particle stays with the name it belongs to: Andrade / El Ídolo */while(p.length>1&&/^(el|la|los|las|de|del|da|di|do|dos|van|von|der|le|du|st\.?)$/i.test(p[p.length-1]))last=p.pop()+' '+last;return `${p.length?`<small>${esc(p.join(' '))}</small>`:''}<b${last.length>10?' class="l3"':last.length>7?' class="l2"':''}>${esc(last)}</b>`}
 /* the wrestler standing in the banner: everyone's card photo, fading into the banner around them */
 function mcFig(w){return `<span class="mcfg">${typeof portrait==='function'?portrait(w):''}</span>`}
 /* the belt over a name is the one they walked in with: titles as they stood before the show (airPair's result keeps them as ch0, and that result becomes S.last),
@@ -118,12 +118,17 @@ function mcHtml(R){const o=R.o;const ks=R.ks.filter(k=>o.blocks.some(b=>b.brand=
  return `<div class="mcwrap${ks.length>2?' many':''}" id="mc" style="--mcn:${ks.length}">${ks.map((k,i)=>mcPoster(o,k,i)).join('')}<div class="mchint" id="mc-hint" hidden></div></div>`}
 /* every name on the card fits its banner: each one steps down a pixel at a time until it's no wider than its space (a
    main event's bigger portraits and stars leave less of it), and only a name that can't fit at the smallest size is cut */
-function mcFit(root){root=root||document.getElementById('mc');if(!root)return;root.querySelectorAll('.mcnm b,.mcnm small,.mcch,.mck').forEach(e=>{e.style.fontSize='';
+function mcFit(root){root=root||document.getElementById('mc');if(!root)return;root.querySelectorAll('.mcpn').forEach(mcFitOwn);root.querySelectorAll('.mcnm b,.mcnm small,.mcch,.mck').forEach(e=>{e.style.fontSize='';
  /* the text against the room inside the padding, to the fraction: a name over by half a pixel still gets cut to "…" */
  if(!e.clientWidth)return;const rg=document.createRange();rg.selectNodeContents(e);const pad=parseFloat(getComputedStyle(e).paddingRight)+parseFloat(getComputedStyle(e).paddingLeft),z=e.getBoundingClientRect().width/e.offsetWidth||1;
- const over=()=>e.scrollWidth>e.clientWidth||rg.getBoundingClientRect().width>e.getBoundingClientRect().width-pad*z+.02;
+ /* a name on several lines (Meatopia) also has to fit the lines it's allowed */const clamp=e.tagName==='SMALL'&&getComputedStyle(e).whiteSpace!=='nowrap';
+ const over=()=>e.scrollWidth>e.clientWidth||clamp&&e.scrollHeight>e.clientHeight+parseFloat(getComputedStyle(e).fontSize)/2||rg.getBoundingClientRect().width>e.getBoundingClientRect().width-pad*z+.02;
  if(!over())return;const min=e.tagName==='B'?9:8;let f=parseFloat(getComputedStyle(e).fontSize);while(f>min&&over()){f-=1;e.style.fontSize=f+'px'}
  /* widths are measured in whole pixels: one more step clears the fraction that's left over */if(f>min)e.style.fontSize=Math.max(min,f-1)+'px'})}
+/* a name set line by line (posterName, sbs.js) steps down as one piece until its widest word and its height both fit the banner */
+function mcFitOwn(e){e.style.fontSize='';const pl=e.parentNode,fr=pl.closest('.mcfr');if(!fr||!e.clientWidth)return;
+ const over=()=>[e,...e.children].some(x=>x.scrollWidth>x.clientWidth+1)||pl.offsetHeight+parseFloat(getComputedStyle(pl).marginBottom)>fr.clientHeight*(fr.clientHeight>200&&fr.clientWidth<fr.clientHeight*1.25?.5:1)-4;/* a tall banner's plate sits over the body: never up to the face */
+ let f=parseFloat(getComputedStyle(e).fontSize);while(f>9&&over()){f-=1;e.style.fontSize=f+'px'}}
 function mcFitSoon(){requestAnimationFrame(()=>{mcFit();mcPaint(document.querySelector('#mc .mcp.on'))});/* the poster's own lettering may still be on its way the first time: fit again once it's in */
  if(document.fonts&&document.fonts.load)document.fonts.load("800 20px BCU").then(()=>mcFit(),()=>{});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>mcFit())}
 window.addEventListener('resize',()=>{if(document.getElementById('mc'))mcFit()});
@@ -308,7 +313,12 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .cty .mcnm{flex:0 1 auto;align-self:flex-end;margin-bottom:19px;padding:4px 6px 3px 7px;background:var(--pl);border-top:2px solid var(--ct);text-shadow:none}
 .cty .mcnm small,.mcr.me .cty .mcnm small{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;font-size:clamp(11.5px,3.2cqw,17px);text-wrap:balance}
 .cty .mcnm:not(:has(.mcpt)) small{-webkit-line-clamp:4}
+.mcpn{display:block;font:800 clamp(17px,5.6cqw,27px)/.95 var(--mc-f);text-transform:uppercase;color:#fff}
+.mcr.me .mcpn{font-size:clamp(19px,6cqw,30px)}
+.mcpn>span{display:block;text-wrap:balance}.mcpn .ps{font-size:max(.58em,7px);line-height:1.05;letter-spacing:.01em}.mcpn .pb+.ps,.mcpn .ps+.pb{margin-top:.1em}
+.mcpn .pb:has(i){white-space:nowrap}.mcpn i{font-style:normal;font-size:.58em}.mcpn .px{display:none}
 .cty .mcsd.l{padding-left:calc(var(--fw) * .74)}.cty .mcsd.r{padding-right:calc(var(--fw) * .74)}
+@container (max-width:380px){.cty .mcsd.l{padding-left:calc(var(--fw) * .6)}.cty .mcsd.r{padding-right:calc(var(--fw) * .6)}.cty .mcnm{padding:4px 4px 3px 5px}}
 .cty .mcst{padding:2px 5px 1px;background:rgba(8,6,24,.86)}
 .cty .mcvs{text-shadow:2px 2px 0 #08061a,-2px 2px 0 #08061a,2px -2px 0 #08061a,-2px -2px 0 #08061a}
 /* the middle of the banner: the match plate, VS, the stars */
