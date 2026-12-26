@@ -6,7 +6,7 @@
 
 The same bot plays each way; just before each show its card is changed for its biggest names.
   few    the usual draft; the 4 biggest win the title matches they're in, and one of them main events
-  heavy  drafts the biggest names that fit the cap and signs more with spare money; the 8 biggest take turns in the main event
+  heavy  the usual draft, then signs the biggest names it can carry with spare money; the 8 biggest take turns in the main event
   share  the usual draft; the 4 biggest lose their title matches and someone else main events
 No way should run away with it: it fails when the best is more than --gap K fans a season ahead of the worst, past what luck explains.
 BASELINE
@@ -27,7 +27,7 @@ PRE = r""";window.SP={ids:[],log:{ch:[],x:[],big:[],pay:[],bank:[],d:{p:0,ai:0}}
 {const o=window.starDraw;window.starDraw=function(i,b,q){const r=o(i,b,q);if(r)SP.log.d[b]+=r.fans;return r}};%s;"""
 E = lambda l: (sum(l) / len(l), (st.variance(l) / len(l)) ** .5 if len(l) > 1 else 0)
 
-WAYS = {'few': (4, 'true', 'false', {}), 'heavy': (8, 'true', 'true', {'draft': 'stars', 'invest': 1}), 'share': (4, 'false', 'false', {})}
+WAYS = {'few': (4, 'true', 'false', {}), 'heavy': (8, 'true', 'true', {'invest': 1}), 'share': (4, 'false', 'false', {})}
 
 async def main():
     bad = 0; fans = {}; ways = [k for k in WAYS if k in A.only.split(',')]
