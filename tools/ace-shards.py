@@ -5,14 +5,15 @@
 
 C is the middle shard, where the blow lands. RAYS are the cracks running out from its corners to past the edge, each with a kink.
 Every shard is the ground between two cracks, drawn in by half of GAP, so the gaps are even all the way round.
+The seven are the same size (about 19 each, printed when it runs): keep them so when you move a crack, and keep the whole spade covered.
 """
 import os, re
 from shapely.geometry import Polygon
 from svgelements import Path
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GAP = .62
-C = [(11.4, 7.0), (12.9, 9.6), (16.0, 11.9), (12.9, 13.4), (11.4, 15.3), (9.9, 11.4)]
-RAYS = [[(8.4, 7.8), (4.5, 4.9)], [(16.2, 8.8), (21, 5.2)], [(19.0, 10.8), (25, 12.6)], [(13.7, 15.1), (14, 16.5), (16, 18.6), (25, 19)], [(10.0, 16.5), (8, 18.6), (-1, 19)], [(6.6, 13.4), (-1, 12.0)]]
+C = [(11.9, 8.4), (13.2, 10.8), (16.6, 12.8), (12.3, 14.2), (10.3, 15.3), (8.3, 11.5)]
+RAYS = [[(8.0, 6.7), (3.9, 4.6)], [(15.8, 5.5), (20.7, 5.9)], [(20.5, 12.5), (25.9, 13.5)], [(13.1, 15.3), (14.3, 15.9), (14.9, 17.8), (24.4, 19.9)], [(9.7, 19.1), (8.2, 19.1), (-1.5, 18.4)], [(5.3, 13.4), (-3.5, 12.0)]]
 # each outer shard: between two rays, then the far corners that close it
 OUT = {'fin': (0, 1, [(21, -2), (4.5, -2)]), 'flip': (1, 2, [(26, 13.6), (26, 5)]), 'chaos': (2, 3, [(26, 19), (26, 13.6)]),
        'bar': (3, 4, [(25, 25), (-1, 25)]), 'blood': (4, 5, [(-2, 11.2), (-2, 19)][::-1]), 'tech': (5, 0, [(-2, 4.2), (-2, 11.2)][::-1])}
