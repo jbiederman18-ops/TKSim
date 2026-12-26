@@ -35,28 +35,29 @@ function starDid(w){const r=srOf(w);if(!r)return '';const l=[];
  return l.length>1?l.slice(0,-1).join(', ')+' and '+l[l.length-1]:l[0]||''}
 /* what it adds to their asking salary a week: nothing while the salary they're on already covers it */
 function starPay(w){const x=starX(w);if(x<=1||!w.own)return 0;return Math.max(0,askSal(w)-Math.max(sal(w),Math.round(mkt(w)*askX(w)/x)))}
-/* What the player reads is one idea, their draw: what they achieve makes them a draw, and a draw costs more. Never write it the other way
-   round (paying someone doesn't make them draw), never itemise titles or main events as part of a price (it reads as a
-   fine for pushing someone: a push earns the draw, the draw is what they're worth), and never say "star raise" on screen: that's the code's word for the price */
-/* how big a draw they are, in five steps. Minor is anything under the floor: too small to bring extra fans */
-const DRAW_LV=[[0,'Minor'],[DRAW_MIN,'Solid'],[.32,'Big'],[.45,'Huge'],[SR_CAP,'Blockbuster']];
+/* What the player reads is one idea, how proven a headliner they are (v1064): popularity is how much the crowd loves them now, headliner is
+   what they've proven at the top of the card. Keep "draw" for what popularity does to casuals. A push earns the rank and a proven headliner
+   is worth more: never write that paying someone makes them one, never itemise titles or main events as part of a price (it reads as a fine
+   for pushing someone), and never say "star raise" on screen: that's the code's word for the price */
+/* the five steps. Unproven is anything under the floor: no extra fans yet */
+const DRAW_LV=[[0,'Unproven'],[DRAW_MIN,'Proven'],[.32,'Major'],[.45,'Elite'],[SR_CAP,'Legendary']];
 function drawLv(w){const r=srOf(w);if(!r)return 0;const l=Math.max(r.p||0,sum(r));return DRAW_LV.filter(a=>l>=a[0]+(a[0]===DRAW_MIN?.01:-1e-9)).length}
-const drawName=w=>`${DRAW_LV[Math.max(1,drawLv(w))-1][1]} draw`;
+const drawName=w=>`${DRAW_LV[Math.max(1,drawLv(w))-1][1]} headliner`;
 function starTip(w){return w&&w.own&&starDid(w)?` 🌟 ${drawName(w)}: ${drawSay(w)}.`:''}
 /* the same in a few words, for the Read of the room */
 function drawBit(w){const x=drawX(w);return x>=.01?`+${fanK(drawFans(x))} fans a main event · worth more`:'on the rise · worth a little more'}
 /* what they bring in, for the short lines */
-function drawSay(w){const x=drawX(w);return x>=.01?`brings +${fanK(drawFans(x))} fans to a main event, +${fanK(drawFans(x,1))} on a PPV`:'on the way to bringing extra fans'}
+function drawSay(w){const x=drawX(w);return x>=.01?`brings +${fanK(drawFans(x))} fans to a main event, +${fanK(drawFans(x,1))} on a PPV`:'on the way to Proven, where the extra fans start'}
 /* the profile's Contract section */
-function starRow(w){if(!w.own||S.phase!=='season'&&S.phase!=='over')return '';const d=starDid(w),x=drawX(w);if(!d)return '';const p=starPay(w);
- const lv=drawLv(w),m=`<span class="drm" role="img" aria-label="${lv} of ${DRAW_LV.length}">${DRAW_LV.map((a,n)=>`<i class="${n<lv?'on':''}"></i>`).join('')}</span>`;
- return `<div class="pf-s pf-wo">🌟 <b>${drawName(w)}</b> ${m}<br>${x>=.01?`+${fanK(drawFans(x))} fans when they main event, or +${fanK(drawFans(x,1))} and ${Math.max(1,Math.round(starBuys(x)*100))}% more buys on a PPV.`:`From Solid up, they bring extra fans when they main event.`} Built on ${esc(d)}.</div>${p?`<div class="pf-s pf-wo">💰 <b>Next deal:</b> asks ${moSal(askSal(w))}.</div>`:''}`}
+function starRow(w){if(!w.own||S.phase!=='season'&&S.phase!=='over')return '';const d=starDid(w),x=drawX(w);if(!d&&w.pop<FB_STAR)return '';const p=starPay(w);
+ const lv=Math.max(1,drawLv(w)),m=`<span class="drm" role="img" aria-label="${lv} of ${DRAW_LV.length}">${DRAW_LV.map((a,n)=>`<i class="${n<lv?'on':''}"></i>`).join('')}</span>`;
+ return `<div class="pf-s pf-wo">🌟 <b>${drawName(w)}</b> ${m}<br>${x>=.01?`+${fanK(drawFans(x))} fans when they main event, or +${fanK(drawFans(x,1))} and ${Math.max(1,Math.round(starBuys(x)*100))}% more buys on a PPV.`:`Get them to Proven and they bring extra fans when they main event.`} ${d?`Built on ${esc(d)}.`:'Titles, PPV main events, 5★ matches and fulfilled ambitions get them there.'}</div>${p?`<div class="pf-s pf-wo">💰 <b>Next deal:</b> asks ${moSal(askSal(w))}.</div>`:''}`}
 const drawFans=(x,ppv)=>Math.round(x*DRAW_F*(ppv?DRAW_P:1)/100)*100;
 const starBuys=x=>x*DRAW_G;
 const fanK=n=>`${+(n/1000).toFixed(1)}K`;
 /* the main event's draw, read at the bell: {fans, x: the raises that count, say} or null */
 function starDraw(ids,b,ppv){const l=ids.map(id=>S.w[id]).filter(w=>w&&w.own===b).map(w=>[w,drawX(w)]).filter(a=>a[1]>=.01).sort((p,q)=>q[1]-p[1]).slice(0,DRAW_N);if(!l.length)return null;
- const x=l.reduce((a,p)=>a+p[1],0),fans=drawFans(x,ppv);return {fans,x,say:`🌟 ${l.map(p=>p[0].name).join(' and ')} drew +${fanK(fans)} fans${ppv?' and sold more PPV buys':''}.`}}
+ const x=l.reduce((a,p)=>a+p[1],0),fans=drawFans(x,ppv);return {fans,x,say:`🌟 ${l.map(p=>p[0].name).join(' and ')} headlined: +${fanK(fans)} fans${ppv?' and more PPV buys':''}.`}}
 Object.assign(window,{starDraw,drawX,starBuys,srOf,starAdd,starX,starDid,starPay,starTip,starRow,drawLv,drawName,drawSay,drawBit});
 hookStep('applyMatch','star raises',{before(c,m){const t=m&&m.title&&S.titles[m.title];c.h=t?t.holders.slice().sort().join():null},
  after(c,out,m,res,ctx){try{if(!m||!m.sides||m.nc||m.type==='squash')return;const win=m.sides[m.winner]||[],all=m.sides.flat();const t=m.title&&S.titles[m.title];
