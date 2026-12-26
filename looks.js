@@ -1137,7 +1137,6 @@ async function lookDraw(w,look){if(window.modelDraw&&!(look&&look.old))try{const
  /* height: a short one stands lower in the picture; a tall one higher, the middle drawn out to keep their feet on the ground (whole pixels, so nothing goes soft) */
  const ht=look&&look.ht,q=document.createElement('canvas');q.width=W;q.height=H;const z=q.getContext('2d');z.imageSmoothingEnabled=false;
  if(ht==='short')z.drawImage(s,0,17);else if(ht==='tall'){const n=Math.max(0,Math.min(TALL,Math.floor(G.findIndex(Boolean)/W)-1));for(let j=0;j<H;j++)z.drawImage(s,0,j<72?j+n:72+n+Math.floor((j-72)*(H-72-n)/(H-72)),W,1,0,j,W,1)}else z.drawImage(s,0,0);
- if(look&&look.o==='lean'){const e=document.createElement('canvas');e.width=W;e.height=H;const y=e.getContext('2d');y.drawImage(q,0,0);z.clearRect(0,0,W,H);for(let j=0;j<H;j++)z.drawImage(e,0,j,W,1,Math.round((H-j)*.17)-8,j,W,1)}
  /* the second one of them stands at the shoulder, a step further from the lights */
  if(look&&look.n==='twin'){x.filter='brightness(.66)';x.drawImage(q,0,0,W,H,90,-12,480,640);x.drawImage(q,0,H-3,W,3,90,622,480,18);x.filter='none';x.drawImage(q,0,0,W,H,-54,0,480,640)}else x.drawImage(q,0,0,480,640);
  return new Promise((ok,no)=>c.toBlob(b=>b?ok(URL.createObjectURL(b)):no(new Error('look')),'image/png'))}

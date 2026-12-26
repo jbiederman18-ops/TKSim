@@ -334,7 +334,9 @@ async function drawOne(w,look,kit){const F=!L.M(w),m=await maps(),k=L.clean(Obje
  const hd=face(raw,r,k,c,F,skin,false),bk=face(raw,r,k,c,F,skin,true),oy0=CHIN-Math.round(hd.cy)+(k.o==='chin'?4:0);/* chin down: the head sinks between the shoulders, and the face looks out from under the brow (face()) */let topRow=GH;hd.o.forEach((v,p)=>{if(v)topRow=Math.min(topRow,p/GW|0)});
  /* tall hair and hats push the figure down to fit; short and tall ones stand lower and higher */
  let dy=Math.max(0,Math.min(5,topRow+oy0-6),1-(topRow+oy0));if(k.ht==='short')dy=Math.max(dy,16);if(k.ht==='tall')dy=Math.max(-6,1-(topRow+oy0));const oy=oy0+dy,key=rgb(r.key);
- let tap=null;const set=(i,j,v,z)=>{if(tap)return tap(i,j-dy,v);if(i>=0&&j>=0&&i<WW&&j<H){out[j*WW+i]=v;if(z)own[j*WW+i]=z}};
+ /* leaning: what's behind them, the body, the head and the arms in front are kept apart, for tilt() to put together */
+ const LY=k.o==='lean'&&!kit?[[],[],[],[]]:null;let ly=0;
+ let tap=null;const set=(i,j,v,z)=>{if(tap)return tap(i,j-dy,v);if(i>=0&&j>=0&&i<WW&&j<H){out[j*WW+i]=v;if(LY)LY[ly][j*WW+i]=v;if(z)own[j*WW+i]=z}};
  if(k.n==='flies')LP.flies((i,j,v)=>set(i,j,v));
  /* wings, fins and the like open wider behind a big one (rawHead) */
  if(raw.pack&&!kit){const o=face(Object.assign({},raw,{B:raw.pack}),r,k,c,F,skin,true).o;for(let j=0;j<GH;j++)for(let X=0;X<WW;X++){const i=Math.floor((X+.5-CX)/raw.wide+GW/2);if(i>=0&&i<GW&&o[j*GW+i])set(X,j+oy,o[j*GW+i])}}
@@ -484,7 +486,7 @@ async function drawOne(w,look,kit){const F=!L.M(w),m=await maps(),k=L.clean(Obje
    if(!on(-1,0)||!on(1,0)||!on(0,-1)||!on(0,1))q=mix(R[0],[10,4,18],.4);else if(P[0]==='pray'&&B.pa[p]===5&&N4.some(([a,b])=>{const z=B.pa[p+b*W+a];return z===1||z===2}))q=R[0];/* joined hands stand clear of a bare chest */else if(i>CX&&!on(2,0))q=mix(q.map(z=>Math.min(255,z*1.2)),key,.6);
    set(i,j+dy,q,B.pa[p]>2?2:1)}};
  const lifted=p=>B.pa[p]>3&&(P[0]!=='down'&&P[0]!=='turned')&&(B.lf[p]||['cross','hips','guard','flex','pray','claw','guitar'].includes(P[0]));
- paintBody(()=>true);
+ ly=1;paintBody(()=>true);
  /* the emblem, straight on the chest */
  for(const [e,x,d,sm,cc] of emblems(mk.marks,g,F,r.gear.c2)){const q=(sm?L.PXS:L.PXM)[e]||L.PXM[e]||PLUS[e];if(!q)continue;const X=Math.round(cxr(20)+(x-240)/kx*8.2-q[0].length/2),yy=Math.round(CHIN+3+d*8.1-q.length/2),R=ramp(num(rgb(cc)));if(pat||g==='armor'){const E=ramp(num(rgb(r.gear.c1)))[inky(cc)?5:0]/* a dark emblem gets a light edge */,h=(i,j)=>(q[j]||'')[i]==='#';for(let j=-1;j<=q.length;j++)for(let i=-1;i<=q[0].length;i++){const p=(yy+j)*W+X+i;if(B.pa[p]===1&&cl(p)&&(N8.some(([a,b])=>h(i+a,j+b))))set(X+i,yy+j+dy,E)}}q.forEach((l,j)=>[...l].forEach((h,i)=>{if(h!=='#')return;const p=(yy+j)*W+X+i;if(B.pa[p]===1&&cl(p))set(X+i,yy+j+dy,R[clamp(B.lv[p],2,5)])}))}
  /* a costume with a shape of its own: drawn as looks.js has it, lit, with the arms back in front */
@@ -495,7 +497,7 @@ async function drawOne(w,look,kit){const F=!L.M(w),m=await maps(),k=L.clean(Obje
  {const y=CHIN+(k.o==='chin'?4:0),in_=(i,j)=>i>=0&&j>=0&&i<W&&j<H,q={F,cx:CX,y,n:F?(r.build==='woman'?7:8):{lean:8,athletic:9,big:11}[r.build],main:rgb(r.gear.c1),col:rgb(r.gear.c2),any:(i,j,v)=>{if(in_(i,j))set(i,j+dy,v,1)},set:(i,j,v)=>{const t=in_(i,j)&&B.pa[j*W+i];if(t===1||t===2)set(i,j+dy,v.map(z=>z*(i>CX+5?.88:1)),1)}};
   if(LP.COLLAR[g])LP.COLLAR[g](q);if(nk)LP.neck(nk,q)}
  /* where the jaw meets the neck the line between them is skin in shadow, not black */
- const jaw=ramp(S0),jl=mix(jaw[0],jaw[1],.55);hd.o.forEach((v,p)=>{if(!v)return;const x=p%GW+8,y=(p/GW|0)+oy,u=out[y*WW+x],q=hd.jaw[p]&&u&&own[(y+1)*WW+x]===1;set(x,y,q?jl:v,3)});
+ ly=2;const jaw=ramp(S0),jl=mix(jaw[0],jaw[1],.55);hd.o.forEach((v,p)=>{if(!v)return;const x=p%GW+8,y=(p/GW|0)+oy,u=out[y*WW+x],q=hd.jaw[p]&&u&&own[(y+1)*WW+x]===1;set(x,y,q?jl:v,3)});
  hd.air.forEach(([i,j,v])=>set(i+8,j+oy,v,3));
  /* a raised arm comes in front of the head; what it holds goes behind the hand */
  const cen=lf=>{let x=0,y=0,q=0;for(let p=0;p<n;p++)if(B.pa[p]===5&&B.lf[p]===lf){x+=p%W;y+=p/W|0;q++}return q?[x/q,y/q]:null};
@@ -504,7 +506,7 @@ async function drawOne(w,look,kit){const F=!L.M(w),m=await maps(),k=L.clean(Obje
   const x0=Math.round((a+z)/2)-7,y0=Math.round((t+b)/2)-3;if(z>a)for(let j=-1;j<8;j++)for(let i=-2;i<18;i++){const q=(y0+j)*WW+x0+i;if(x0+i>=a&&x0+i<=z&&out[q]&&out[q][1]>90)out[q]=[222,52,42]}
   if(z>a)['###.###.###.###','#....#..#.#.#.#','###..#..#.#.###','..#..#..#.#.#..','..#..#..#.#.#..','###..#..###.#..'].forEach((l,j)=>[...l].forEach((h,i)=>{if(h==='#')set(x0+i,y0+j,[255,255,255],3)}))}
  const bare=out.slice(),uo=own.slice();/* the prop, as it is without the hand */
- if(P[0]!=='down'&&P[0]!=='turned')paintBody(lifted);
+ ly=3;if(P[0]!=='down'&&P[0]!=='turned')paintBody(lifted);
   /* a claw, drawn over the model's hand */
   if(P[1])for(const lf of[1,0]){const at=cen(lf),Hn=L.HAND[P[1]];if(!at||!Hn)continue;let bot=0;for(let p=0;p<n;p++)if(B.pa[p]===5&&B.lf[p]===lf)bot=Math.max(bot,p/W|0);const [,dc,dr,map]=Hn,sm=F&&r.build!=='bigwoman',M0=map.filter((_,j)=>!sm||dr[1]!==j).map(q=>[...q].filter((_,i)=>!sm||dc[0]!==i).join('')),wd=Math.max(...M0.map(q=>q.length)),x0=Math.round(at[0]-wd/2),y0=bot+2-M0.length,X=i=>lf?x0+i:x0+wd-1-i;
    for(let p=0;p<n;p++)if(B.pa[p]===5&&B.lf[p]===lf&&own[((p/W|0)+dy)*WW+p%W]===2){const q=((p/W|0)+dy)*WW+p%W;out[q]=null;own[q]=0;const j=(q/WW|0)-oy,i=q%WW-8;if(j>=0&&j<GH&&i>=0&&i<GW){const v=hd.o[j*GW+i]||bk.o[j*GW+i];if(v)out[q]=v}}
@@ -532,13 +534,19 @@ async function drawOne(w,look,kit){const F=!L.M(w),m=await maps(),k=L.clean(Obje
     else if(t&&run.length>1&&run.length<4){const z=run.find(q=>i>=q[0]&&i<=q[1]),R=ramp(co[p]),m=(i-CX+.5)/Math.max(1,cx1),inner=z[1]<CX?z[1]-i:i-z[0],outer=Math.min(i-z[0],z[1]-i);
      if(outer>1||z[1]<CX&&outer===1){const w=m>.8?2:m>.62?3:m>.52?3.5:m<-.93?3.5:4,s=Math.max(2,w-(inner<7-e*.5?.5:0));v=s%1?mix(R[s|0],R[(s|0)+1],.5):R[s]}}}
    next[(e+1)*WW+i]=v}}next.forEach((v,q)=>{out[(H+dy-1)*WW+q]=v})}
+ if(LY)tilt(out,LY,WW,CHIN+dy,dy);
  const im=new ImageData(WW,H);side=Math.min(side,8);/* a wide prop: everyone steps aside for it */
  for(let p=0;p<WW*H;p++)if(out[p]){im.data[p*4]=out[p][0];im.data[p*4+1]=out[p][1];im.data[p*4+2]=out[p][2];im.data[p*4+3]=255}
  let s=document.createElement('canvas');s.width=W;s.height=H;s.getContext('2d').putImageData(im,-side,0);
- if(k.o==='lean'){const e=document.createElement('canvas');e.width=W;e.height=H;const x=e.getContext('2d');for(let j=0;j<H;j++)x.drawImage(s,0,j,W,1,Math.round((H-j)*.17)-9,j,W,1);s=e}
  const z=document.createElement('canvas');z.width=W*U;z.height=H*U;const x=z.getContext('2d');x.imageSmoothingEnabled=false;
  if(k.n==='twin'){x.filter='brightness(.66)';x.save();x.translate(480,0);x.scale(-1,1);x.drawImage(s,0,0,W,H,120,-10,480,640);x.drawImage(s,0,H-3,W,3,120,622,480,18);x.restore();x.filter='none';x.drawImage(s,0,0,W,H,35,0,480,640)}else x.drawImage(s,0,0,480,640);
  return new Promise((ok,no)=>z.toBlob(b=>b?ok(URL.createObjectURL(b)):no(new Error('look')),'image/png'))}
+/* The leaning pose: hips to one side, legs straight, the body going over from the waist with the shoulders and crossed arms tilting as one.
+   The head goes across with the neck but stays level, so the face keeps its own pixels: never slant the finished picture, it looks warped */
+const LEAN=.13,OVER=5;
+function tilt(out,LY,WW,neck,dy){const hip=neck+58,at=j=>Math.round(OVER-LEAN*Math.max(0,Math.min(hip,j)-neck)),how=j=>LEAN*Math.max(0,Math.min(1,(hip-j)/22)),was=out.slice(),end=H+Math.min(0,dy);
+ for(let j=0;j<H;j++)for(let x=0;x<WW;x++){const i=x-at(j);let v=null;if(i>=0&&i<WW){if(j>=end)v=was[j*WW+i];else{const q=Math.round(j-how(j)*(i-CX));
+   for(let l=3;l>=0&&!v;l--){const y=l%2?q:j;if(y>=0&&y<H)v=LY[l][y*WW+i]}}}out[j*WW+x]=v||null}}
 /* where an emblem sits, as [how far down the chest, sideways], for the outfits whose neckline, pocket, lapel or skirt is in the way of looks.js's place for it */
 const SPOT={M:{hoodie:[2.75],straps:[2.95],gown:[3.2],gi:[2.45,332],armor:[2.85],overalls:[3.2]},F:{hoodie:[2.75],straps:[2.95],gown:[3.35],gi:[2.4,312],armor:[2.85],overalls:[3.2],top:[3.45],tank:[3.5]}};
 const inky=h=>{const [a,b,c]=rgb(h);return a*.3+b*.59+c*.11<70};
