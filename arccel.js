@@ -125,7 +125,7 @@ function arcCelPlay(e,opt){opt=opt||{};return new Promise(res=>{const c=e&&e.cel
   /* the arc's props fly off, then the new look drops on (a new prop takes the slot of anything it covers) */
   const slots=new Set(PR.on.map(p=>P[p]&&P[p].s));
   f.querySelectorAll('.tcpr').forEach(x=>{const p=x.dataset.p;if(!PR.off.includes(p)&&!(P[p]&&slots.has(P[p].s)))return;if(!anim){x.remove();return}x.classList.add('off');setTimeout(()=>x.remove(),650)});
-  const put=()=>{if(closed&&anim)return;const h=PR.on.map(p=>typeof propHtml==='function'?propHtml(p,anim?'drop':''):'').join('');const nb=f.querySelector('.tcb');if(nb)nb.insertAdjacentHTML('beforebegin',h);else f.insertAdjacentHTML('beforeend',h)};
+  const put=()=>{if(closed&&anim)return;const h=PR.on.map(p=>typeof propHtml==='function'?propHtml(p,anim?'drop':'','',W):'').join('');const nb=f.querySelector('.tcb');if(nb)nb.insertAdjacentHTML('beforebegin',h);else f.insertAdjacentHTML('beforeend',h)};
   if(!anim){put();return}if(!PR.on.length)return;setTimeout(()=>{put();const cw=q('.aclc');setTimeout(()=>{if(!closed){cw.classList.remove('shake');void cw.offsetWidth;cw.classList.add('shake');sfx('pop')}},700)},PR.off.length?450:0)};
  /* the Ace (acefx.js): the last pieces land on the spade, then it fuses */
  const spade=()=>{const m=q('.amst');if(m&&m.hidden){m.hidden=false;m.innerHTML=aceCrownHtml(c)}return m},fuse=()=>{const m=spade(),l=m?m.querySelectorAll('.amk'):[];if(l.length)l[l.length-1].classList.add('done')};

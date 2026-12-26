@@ -13,23 +13,25 @@
    */
 'use strict';
 (function(){
-/* where each prop sits on the card, in % of the card (5:7): x/y = top-left, w = width, r = tilt. Fitted to real card photos:
-   the top of the head near 4%, the eyes near 22%, the mouth near 35% (the wig's face hole) */
+/* where each prop sits on the card, in % of the card (5:7): x/y = top-left, w = width, r = tilt, a = height for each unit of
+   width (1 if left out). These places are for one face, FACE below. On a photo that has been measured (facefit.js, through
+   photoFace in pieces.js), a prop in one of the ANCHOR slots moves with that wrestler's own head, mouth, neck or shoulder,
+   grows or shrinks with it and tilts with it (propAt); on any other card it stays at these numbers */
 const PROPS={
- wig:{f:'wig.svg',s:'hair',x:14.5,y:4,w:71},
- wigred:{f:'props/wig-red.svg',s:'hair',x:14.5,y:4,w:71},
- deerstalker:{f:'props/deerstalker.svg',s:'head',x:23,y:-5,w:54},
+ wig:{f:'wig.svg',s:'hair',a:1.306,x:14.5,y:4,w:71},
+ wigred:{f:'props/wig-red.svg',s:'hair',a:1.306,x:14.5,y:4,w:71},
+ deerstalker:{f:'props/deerstalker.svg',s:'head',a:.65,x:23,y:-2.5,w:54},
  cap:{f:'props/billed-cap.svg',s:'head',x:26,y:-2,w:48},
  mortarboard:{f:'props/graduation-cap.svg',s:'head',x:24,y:-7,w:52,r:-6},
  mouse:{f:'props/mouse-face.svg',s:'head',x:36,y:-3,w:28,r:8},
- headset:{f:'props/headphone.svg',s:'head',x:16,y:-5,w:68},
+ headset:{f:'props/headphone.svg',s:'head',x:20,y:-3,w:60},
  halo:{f:'props/sparkles.svg',s:'head',x:34,y:-3,w:32},
- mustache:{f:'props/mustache.svg',s:'lip',x:35,y:30,w:30},
- pipe:{f:'props/pipe.svg',s:'mouth',x:52,y:31,w:32,r:-4},
+ mustache:{f:'props/mustache.svg',s:'lip',a:.35,x:35,y:30,w:30},
+ pipe:{f:'props/pipe.svg',s:'mouth',a:.688,x:52,y:31,w:32,r:-4},
  bandage:{f:'props/adhesive-bandage.svg',s:'cheek',x:57,y:22,w:15,r:-20},
- tie:{f:'props/necktie.svg',s:'chest',x:40,y:42,w:20},
- beads:{f:'props/prayer-beads.svg',s:'chest',x:36,y:38,w:28},
- chains:{f:'props/chains.svg',s:'chest',x:36,y:39,w:30},
+ tie:{f:'props/necktie.svg',s:'chest',x:40,y:44.5,w:20},
+ beads:{f:'props/prayer-beads.svg',s:'chest',x:36,y:42,w:28},
+ chains:{f:'props/chains.svg',s:'chest',x:36,y:42.5,w:30},
  squirrel:{f:'props/chipmunk.svg',s:'shoulder',x:68,y:32,w:28,r:6},
  balloon:{f:'props/balloon.svg',s:'float',x:68,y:0,w:30,r:8},
  blood:{f:'props/drop-of-blood.svg',s:'badge',x:57,y:9,w:10,r:10},
@@ -132,9 +134,21 @@ function propsOf(w,opt){if(!w)return [];opt=opt||{};const l=gearOf(w);
  return propsSlot(l)}
 /* one per slot (the last one listed wins), back to front */
 function propsSlot(l){const by={};l.forEach(p=>{if(PROPS[p])by[PROPS[p].s]=p});return SLOTS.filter(s=>by[s]).map(s=>by[s])}
-function propHtml(p,cls,wid){const P=PROPS[p];if(!P)return '';const d=`data-p="${p}"${wid?` data-w="${wid}"`:''}`;
+/* the face the places in PROPS were set on, in the units of facefit.js (a 480x640 photo, of which the card shows the middle 457) */
+const FACE={x:240,y:156,s:.93,hx:240,hs:1.05,cy:278,lx:240,ly:222};
+/* per slot: the point the prop holds on to, and what sets its size */
+const ANCHOR={hair:['hx','y','hs'],head:['hx','y','hs'],lip:['lx','ly','s'],mouth:['lx','ly','s'],cheek:['x','y','s'],badge:['x','y','s'],chest:['nx','cy','s']};
+const CX=480-640*5/7,CWD=640*5/7;
+function propAt(P,w){const f=w&&typeof photoFace==='function'&&photoFace(w);if(!f)return P;const a=P.a||1;
+ if(P.s==='shoulder'){const k=Math.max(.75,Math.min(1.15,f.s/FACE.s)),W=P.w*k,h=W*a*CWD/640;/* its feet on the shoulder, clear of the head */
+  return Object.assign({},P,{x:Math.min(99-W,(f.px-CX/2)/CWD*100-W/2),y:f.py/6.4+2.5-h,w:W})}
+ const A=ANCHOR[P.s];if(!A)return P;f.nx=(f.x+f.bx)/2;const k=f[A[2]]/FACE[A[2]],W=P.w*k,t=P.s==='chest'?0:f.t,c=Math.cos(t*Math.PI/180),s=Math.sin(t*Math.PI/180),h=a*CWD/640;
+ const dx=((P.x+P.w/2)/100*CWD+CX/2-(FACE[A[0]]||FACE.x))*k,dy=((P.y+P.w*h/2)*6.4-FACE[A[1]])*k;
+ return Object.assign({},P,{x:(f[A[0]]+dx*c-dy*s-CX/2)/CWD*100-W/2,y:(f[A[1]]+dx*s+dy*c)/6.4-W*h/2,w:W,r:(P.r||0)+t})}
+const p1=v=>Math.round(v*10)/10;
+function propHtml(p,cls,wid,w){let P=PROPS[p];if(!P)return '';const d=`data-p="${p}"${wid?` data-w="${wid}"`:''}`;
  if(P.fx)return `<i class="tcpr tcfx ${P.fx}${cls?' '+cls:''}" ${d} style="opacity:${P.o}"></i>`;
- return `<img class="tcpr${cls?' '+cls:''}" ${d} src="${P.f}" alt="" style="left:${P.x}%;top:${P.y}%;width:${P.w}%${P.r?`;--r:${P.r}deg`:''}">`}
+ const P0=P;P=propAt(P,w);const rm=P!==P0&&typeof pxRoom==='function'&&pxRoom(w)||0;return `<img class="tcpr${cls?' '+cls:''}" ${d} src="${P.f}" alt="" style="left:${p1(P.x)}%;top:${P!==P0?`calc(${p1(P.y)}% + var(--pr,0%));--pr:${p1(rm/6.4)}%`:p1(P.y)+'%'};width:${p1(P.w)}%${P.r?`;--r:${p1(P.r)}deg`:''}">`}
 /* ---- new props drop on: a prop this screen hasn't seen on that wrestler's card yet (an arc just assigned, a stop that just
    aired, someone else's payoff) is drawn with .pnew, and drops on with a shake and a pop the first time the card is really on
    screen and not under a sheet (propsWatch). What's been seen is kept per screen, not in the save: on loading a game everything
@@ -143,11 +157,11 @@ let SEEN=null,SEENK=null;
 function seenInit(){const k=S&&(S.seed||S);if(SEEN&&SEENK===k)return;SEEN={};SEENK=k;for(const id in (S&&S.w||{}))SEEN[id]=new Set(propsOf(S.w[id]))}
 function seen(id,p,set){seenInit();if(set){(SEEN[id]=SEEN[id]||new Set()).add(p);return true}return !!(SEEN[id]&&SEEN[id].has(p))}
 /* the card's overlay: o.props = an exact list, o.nowig = none */
-function propsHtml(w,o){o=o||{};if(o.nowig)return '';if(o.props)return o.props.map(p=>propHtml(p)).join('');
+function propsHtml(w,o){o=o||{};if(o.nowig)return '';if(o.props)return o.props.map(p=>propHtml(p,'','',w)).join('');
  const l=propsOf(w);seenInit();if(!SEEN[w.id])SEEN[w.id]=new Set(l);
  /* something that came off can drop on again later */
  SEEN[w.id].forEach(p=>{if(!l.includes(p))SEEN[w.id].delete(p)});
- return l.map(p=>propHtml(p,SEEN[w.id].has(p)||PROPS[p].fx?'':'pnew',w.id)).join('')}
+ return l.map(p=>propHtml(p,SEEN[w.id].has(p)||PROPS[p].fx?'':'pnew',w.id,w)).join('')}
 const RMq=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 /* a card counts as seen when any of three points down its middle is the card itself (not off screen, not under a sheet) */
 function cardShown(card,vw,vh){const r=card.getBoundingClientRect();if(r.width<2||r.bottom<=0||r.top>=vh||r.right<=0||r.left>=vw)return false;const x=Math.min(vw-1,Math.max(0,r.left+r.width/2));
@@ -194,7 +208,7 @@ function propsPop(list,a){const old=document.getElementById('prpop');if(old)old.
  el.addEventListener('click',e=>{e.stopPropagation();close()});addEventListener('keydown',key,true);
  const boxes=[...el.querySelectorAll('.ppc')];
  const put=(x,c,anim,d0)=>{const f=c.querySelector('.tcf');if(!f)return;const sl=new Set(x.add.map(p=>PROPS[p]&&PROPS[p].s));f.querySelectorAll('.tcpr').forEach(y=>{const P=PROPS[y.dataset.p];if(P&&sl.has(P.s))y.remove()});
-  const h=x.add.map(p=>propHtml(p,anim?'drop':'')).join('');const nb=f.querySelector('.tcb');if(nb)nb.insertAdjacentHTML('beforebegin',h);else f.insertAdjacentHTML('beforeend',h);
+  const h=x.add.map(p=>propHtml(p,anim?'drop':'','',x.w)).join('');const nb=f.querySelector('.tcb');if(nb)nb.insertAdjacentHTML('beforebegin',h);else f.insertAdjacentHTML('beforeend',h);
   if(anim)f.querySelectorAll('.tcpr.drop').forEach((y,i)=>{y.style.animationDelay=(d0+i*.12)+'s'})};
  const n=list.reduce((t,x)=>t+x.add.length,0);
  if(rm){list.forEach((x,k)=>put(x,boxes[k],false,0));T.push(setTimeout(close,2400));return}

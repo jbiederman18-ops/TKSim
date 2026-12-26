@@ -1142,10 +1142,10 @@ async function lookDraw(w,look){if(window.modelDraw&&!(look&&look.old))try{const
  return new Promise((ok,no)=>c.toBlob(b=>b?ok(URL.createObjectURL(b)):no(new Error('look')),'image/png'))}
 /* ---------- one piece of a look on its own, to lay over a photo (pieces.js) ----------
    The figure is drawn with the piece and without it, and what differs is the piece. Skin never counts: the photo has its own.
-   Gives see-through W x H canvases: head (hair, hat), eyes (eyewear) and body (outfit, neckwear), with up = how many rows lower
+   Gives see-through W x H canvases: head (hair, hat), eyes (eyewear) and body (outfit, neckwear), beard (facial hair), with up = how many rows lower
    the head's picture sits, and top = the head picture's first row with anything in it. */
 const WRAPS=['waves','feathered','ruff','wild','wave','curtains','bangs','side','half','wet','longcurl','big','shag','bob','lob','mullet','skullet','undercut','pigtails','braids','sidebraid','cornrows','boxbraids','viking','dreads','afro'];
-async function pieceDraw(w,look){const F=!M(w),k=clean(Object.assign({},look,{b:F?'fit':'athletic',o:'down',k:'none',f:'none',fp:'none',mk:'none',dt:'none',t:'none',z:'no',w:'no',j:'normal',x:'stern',s:'tan',l:'grey'}),w);
+async function pieceDraw(w,look){const F=!M(w),k=clean(Object.assign({},look,{b:F?'fit':'athletic',o:'down',k:'none',f:'none',fp:'none',mk:'none',dt:'none',t:'none',z:'no',w:'no',j:'normal',x:'stern',s:'tan',l:'grey'}),w),fk=look.f&&look.f!=='none'?clean({b:k.b,k:'none',f:look.f,fc:look.fc||'black',hc:k.hc,s:'tan'},w):null;
  /* nothing chosen: their own hair, their own clothes */
  const own=!look.h||look.h==='none',r=recipe(w,k),no={k:'none',v:'bare',c1:r.gear.c1,c2:r.gear.c2,dk:r.gear.dk},r0=recipe(w,k);delete r0.eyes;delete r0.hat;delete r.under;delete r0.under;r0.hair={k:'none'};r0.gear=no;
  if(own)r.hair={k:'none'};else r.hair.photo=1;if(!look.g||look.g==='none')r.gear=Object.assign({},no,{chain:r.gear.chain,neck:r.gear.neck});const wrap=!own&&WRAPS.includes(k.h);
@@ -1168,7 +1168,10 @@ async function pieceDraw(w,look){const F=!M(w),k=clean(Object.assign({},look,{b:
  /* eyewear is stamped with the face: stamp it with and without */
  if(k.v!=='none'){const face1=v=>{const g=new Array(NP).fill(null),z=new Uint8Array(NP);for(let i=0;i<NP;i++)for(const q of[1,2])if(b0(q,i)!=null){g[i]=b0(q,i);z[i]=q}tones(g,z,C);const row=y=>y+u;face(Object.assign({},r0,{eyes:v||undefined}),F,(i,j,a)=>{if(i>=0&&j>=0&&i<W&&j<H)g[j*W+i]=a},(i,j)=>i<0||j<0||i>=W||j>=H?null:g[j*W+i],{S,SH,HI:HS,DK,MID,INKc,ey:row(F?26:25),ny:row(33),my:row(39),up:u,down:false});return g};
   const a=face1(k.v),b=face1(null);for(let i=0;i<NP;i++)if(a[i]&&String(a[i])!==String(b[i])){V[i]=a[i];X[i]=2}}
- const top=G.findIndex(Boolean);return {head:cv(G,Z),body:cv(D,Y),eyes:k.v!=='none'?cv(V,X):null,up:u,top:top<0?null:Math.floor(top/W)}}
+ /* facial hair, on a face with nothing else on it: pieces.js fits it to the mouth and the chin on its own */
+ let bd=null;if(fk){const q=Object.assign({},r0,{beard:recipe(w,fk).beard}),f0=figure(q),h=await draw(f0),n=new Array(NP).fill(null),z=new Uint8Array(NP),up=f0.up*W;
+  for(let i=0;i<NP;i++){const v=h[2]&&h[2][i],o=B[2]&&B[2][i];if(v!=null&&v!==o&&!SKN.has(v)&&i>=up){n[i-up]=v;z[i-up]=2}}tones(n,z,C);bd=cv(n,z)}
+ const top=G.findIndex(Boolean);return {beard:bd,head:cv(G,Z),body:cv(D,Y),eyes:k.v!=='none'?cv(V,X):null,up:u,top:top<0?null:Math.floor(top/W)}}
 window.pieceDraw=pieceDraw;
 /* what models.js builds the figures from */
 window.LK={opts:w=>OPTS.map(o=>[o[0],Object.keys(choices(o,w))]),recipe,figure,layer,flatPix,load,face,clean,M,SKINS,HAIR,COL,EYES,LIPS,HAND,PXM,PXS,MK,RAISE,BACKS,WEARS,KIN,WRAPS,rgb,mix,MARKN,INKN,flat:v=>{FLAT=v},svg:(x,h=640)=>`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="${h}" viewBox="0 0 480 ${h}">${x}</svg>`,draw:(...a)=>lookDraw(...a)};

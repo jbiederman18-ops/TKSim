@@ -1,42 +1,47 @@
 #!/usr/bin/env python3
-"""Measures the face, the head and the shoulders in every photo of the shared pack and writes facefit.js, so pixel pieces land
-in place (pieces.js).
+"""Measures the face, the head and the shoulders in every photo of the shared pack and writes facefit.js, so pixel pieces
+(pieces.js) and arc props (props.js) land in place.
 
-    python3 tools/face-fit.py          # macOS only: uses the system's own face and person finders (Vision), nothing leaves the computer
+    pip install mediapipe opencv-python-headless
+    python3 tools/face-fit.py            # ~30 s; everything runs on this computer, no photo leaves it
+    python3 tools/face-fit.py --fetch    # first downloads the live pack into build/pack/ (public, ~84 MB)
 
-Run it after tools/photo-pack.py has written a new build/pack/. Photos with no face found (mostly masks) are left out: they get
-the usual place, and the player lines the pieces up under Adjust.
+Run it after tools/photo-pack.py has written a new build/pack/. It fetches two small finder models into build/models/ once.
+A face is only believed where a head can be: in the top of the photo and of a plausible size (a bare chest can pass for a face).
+What no finder can read, mostly masks, is measured by eye in HAND; a photo still without a face is listed at the end: add a line
+for it, then look at real cards.
 """
-import base64, glob, json, math, os, statistics, subprocess, tempfile
-from concurrent.futures import ThreadPoolExecutor
+import base64, glob, json, math, multiprocessing, os, re, statistics, sys, urllib.parse, urllib.request
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-SWIFT = r'''
-import Vision
-import AppKit
-let dir=CommandLine.arguments[1]
-for f in try! FileManager.default.contentsOfDirectory(atPath:dir).sorted() where f.hasSuffix(".jpg") { autoreleasepool {
- guard let im=NSImage(contentsOfFile:dir+"/"+f), let cg=im.cgImage(forProposedRect:nil,context:nil,hints:nil) else {return}
- let W=Double(cg.width),H=Double(cg.height),sz=CGSize(width:W,height:H)
- let r=VNDetectFaceLandmarksRequest(); try? VNImageRequestHandler(cgImage:cg).perform([r])
- guard let o=(r.results ?? []).max(by:{$0.boundingBox.height<$1.boundingBox.height}),let m=o.landmarks,
-  let l=m.leftEye?.pointsInImage(imageSize:sz),let e=m.rightEye?.pointsInImage(imageSize:sz),let c=m.faceContour?.pointsInImage(imageSize:sz),!l.isEmpty,!e.isEmpty,!c.isEmpty else {return}
- func mid(_ p:[CGPoint])->(Double,Double){(p.map{Double($0.x)}.reduce(0,+)/Double(p.count),H-p.map{Double($0.y)}.reduce(0,+)/Double(p.count))}
- let a=mid(l),b=mid(e),low=c.min(by:{$0.y<$1.y})!,x=480/W,y=640/H
- /* the person's outline, read as rows of a 480x640 card */
- let q=VNGeneratePersonSegmentationRequest(); q.qualityLevel = .accurate; q.outputPixelFormat=kCVPixelFormatType_OneComponent8
- try? VNImageRequestHandler(cgImage:cg).perform([q]); guard let pb=q.results?.first?.pixelBuffer else {return}
- CVPixelBufferLockBaseAddress(pb,.readOnly); defer{CVPixelBufferUnlockBaseAddress(pb,.readOnly)}
- let mw=CVPixelBufferGetWidth(pb),mh=CVPixelBufferGetHeight(pb),st=CVPixelBufferGetBytesPerRow(pb),px=CVPixelBufferGetBaseAddress(pb)!.assumingMemoryBound(to:UInt8.self)
- func on(_ X:Double,_ Y:Double)->Bool{let i=Int(X/480*Double(mw)),j=Int(Y/640*Double(mh));return i>=0&&j>=0&&i<mw&&j<mh&&px[j*st+i]>127}
- func span(_ X:Double,_ Y:Double)->(Double,Double){var l=X,r=X;while on(l-2,Y){l-=2};while on(r+2,Y){r+=2};return (l,r)}
- let ex=(a.0+b.0)/2*x,ey=(a.1+b.1)/2*y,cx=Double(low.x)*x,cy=(H-Double(low.y))*y,d=max(30,hypot(cx-ex,cy-ey))
- var top=ey;while top>0&&(on(ex,top-2)||on(ex-10,top-2)||on(ex+10,top-2)){top-=2}
- let hd=span(ex,ey-(ey-top)*0.4)
- var sh=(cx,cx),wide:[(Double,(Double,Double))]=[];var yy=cy+d*0.15;while yy<min(636,cy+d*1.35){let s=span(cx,yy);wide.append((yy,s));if s.1-s.0>sh.1-sh.0{sh=s};yy+=4}
- let sy=wide.first(where:{$0.1.1-$0.1.0>=(sh.1-sh.0)*0.72})?.0 ?? cy+d*0.4
- print(f.dropLast(4),a.0*x,a.1*y,b.0*x,b.1*y,Double(low.x)*x,(H-Double(low.y))*y,Double(o.boundingBox.minX)*480,Double(o.boundingBox.width)*480,o.yaw?.doubleValue ?? 0,top,hd.0,hd.1,sh.0,sh.1,sy)
-}}
-'''
+PACK, MODELS = os.path.join(ROOT, 'build/pack'), os.path.join(ROOT, 'build/models')
+MP = 'https://storage.googleapis.com/mediapipe-models/'
+MODEL = {'face.task': MP + 'face_landmarker/face_landmarker/float16/latest/face_landmarker.task',
+         'person.tflite': MP + 'image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite'}
+# by eye, on a 480x640 card: between the eyes x,y | chin x,y | upper lip x,y | tilt (degrees, clockwise) | head left, right, top
+HAND = {
+    'abyss': (235, 168, 225, 270, 215, 213, 0, 205, 345, 70),
+    'as:finn-balor': (183, 180, 190, 262, 182, 215, -3, 140, 270, 55),
+    'axiom': (238, 160, 237, 262, 238, 212, 0, 158, 315, 40),
+    'bandido': (212, 182, 212, 300, 212, 238, 0, 130, 300, 40),
+    'dragon-lee': (205, 160, 222, 283, 212, 224, 8, 140, 310, 45),
+    'dralistico': (235, 200, 235, 310, 233, 245, 0, 155, 318, 60),
+    'dustin-rhodes': (231, 126, 234, 255, 234, 185, 0, 148, 328, 15),
+    'el-clon': (230, 165, 230, 277, 230, 215, 0, 150, 310, 25),
+    'evil-uno': (218, 190, 235, 305, 230, 250, -11, 125, 318, 35),
+    'great-muta': (258, 135, 245, 258, 250, 178, 6, 165, 345, 45),
+    'hechicero': (268, 160, 285, 278, 290, 210, 3, 118, 325, 35),
+    'hologram': (245, 165, 245, 270, 243, 208, 0, 158, 328, 15),
+    'jushin-thunder-liger': (260, 210, 262, 290, 260, 246, 5, 200, 335, 110),
+    'kane': (222, 185, 228, 297, 226, 240, 0, 130, 335, 40),
+    'komander': (225, 155, 218, 290, 226, 208, 4, 175, 330, 50),
+    'luchasaurus': (227, 135, 225, 260, 226, 195, 0, 150, 310, 40),
+    'mascara-dorada': (222, 172, 268, 290, 246, 232, -14, 130, 335, 35),
+    'mistico': (238, 180, 237, 300, 238, 235, 0, 152, 335, 30),
+    'penta': (218, 195, 222, 303, 221, 243, 0, 135, 310, 40),
+    'serpentico': (265, 185, 282, 300, 276, 238, -8, 155, 330, 35),
+    'smash': (135, 137, 160, 275, 143, 188, 0, 72, 225, 40),
+    'the-beast-mortos': (240, 165, 235, 285, 240, 235, 0, 135, 340, 50),
+}
 
 
 def pack_hash(s):  # packHash() in packsync.js
@@ -46,55 +51,136 @@ def pack_hash(s):  # packHash() in packsync.js
     return format(x, 'x')
 
 
-def main():
-    keys = []
-    with tempfile.TemporaryDirectory() as t:
-        parts = [os.path.join(t, f'img{i}') for i in range(4)]
-        for d in parts: os.mkdir(d)
-        for f in glob.glob(os.path.join(ROOT, 'build/pack/p-*.json')):
-            for k, v in json.load(open(f)).items():
-                if k.startswith(('cut:', 'belt:')): continue
-                with open(os.path.join(parts[len(keys) % 4], f'{len(keys)}.jpg'), 'wb') as o: o.write(base64.b64decode(v.split(',', 1)[1]))
-                keys.append((k, pack_hash(v)))
-        src = os.path.join(t, 'f.swift')
-        with open(src, 'w') as o: o.write(SWIFT)
-        exe = os.path.join(t, 'f')
-        subprocess.run(['swiftc', '-O', src, '-o', exe], check=True, capture_output=True)
-        with ThreadPoolExecutor(4) as pool:
-            out = '\n'.join(pool.map(lambda d: subprocess.run([exe, d], check=True, capture_output=True, text=True).stdout.strip(), parts))
-    if not keys: raise SystemExit('build/pack/ is empty: run tools/photo-pack.py first')
-    rows = [(int(p[0]), [float(x) for x in p[1:]]) for p in (l.split() for l in out.splitlines())]
-    mid = lambda v: ((v[0] + v[2]) / 2, (v[1] + v[3]) / 2)
-    chin = lambda v: math.hypot(v[4] - mid(v)[0], v[5] - mid(v)[1])
-    ratio = statistics.median(v[7] / chin(v) for _, v in rows if chin(v) > 20)
-    lines = []
-    for n, v in rows:
-        mx, my = mid(v)
-        # 133: from the eyes to the chin on the pixel figure. A turned head has more of its skull behind it.
-        s = (.55 * chin(v) + .45 * v[7] / ratio) / 133
-        x = (mx + v[6] + v[7] / 2) / 2 - (16 * s * math.copysign(1, v[8]) if abs(v[8]) > .5 else 0)
-        t = math.degrees(math.atan2(v[3] - v[1], v[2] - v[0])) * .85
-        # the head pieces: over the skull (or the real hair), measured across the forehead and up to its top
-        top, hl, hr, sl, sr, sy = v[9:15]
-        wide = (hr - hl) / 2
-        if wide > 20:
-            big = wide > 100 * s                       # a lot of hair, or a hand beside the head: lean on the face
-            hx = x + max(-34 * s, min(34 * s, (hl + hr) / 2 - x)) * (.35 if big else 1)
-            hs = max(s, min(s * (1.14 if big else 1.24), max(wide / 86, (my - top) / 118)))
+def get(url, to):
+    with urllib.request.urlopen(url) as r: d = r.read()
+    with open(to, 'wb') as o: o.write(d)
+
+
+def fetch_pack():
+    os.makedirs(PACK, exist_ok=True)
+    b = re.search(r'storageBucket:\s*"([^"]+)"', open(os.path.join(ROOT, 'firebase-config.js')).read())[1]
+    u = lambda f: f'https://firebasestorage.googleapis.com/v0/b/{b}/o/{urllib.parse.quote("pack/" + f, safe="")}?alt=media'
+    get(u('index.json'), os.path.join(PACK, 'index.json'))
+    for c in json.load(open(os.path.join(PACK, 'index.json')))['chunks']: get(u(c['f']), os.path.join(PACK, c['f']))
+
+
+def measure(items):
+    """for each photo: its hash, the face's points and the head's and shoulders' edges, all on a 480x640 card"""
+    import cv2, mediapipe as mp, numpy as np
+    from mediapipe.tasks.python import vision as V, BaseOptions as B
+    cv2.setNumThreads(1)
+    model = lambda f: B(model_asset_path=os.path.join(MODELS, f))
+    finder = V.FaceLandmarker.create_from_options(V.FaceLandmarkerOptions(base_options=model('face.task'), num_faces=4,
+        min_face_detection_confidence=.3, min_face_presence_confidence=.3))
+    person = V.ImageSegmenter.create_from_options(V.ImageSegmenterOptions(base_options=model('person.tflite'), output_category_mask=True))
+    pic = lambda a: mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(a))
+    out = []
+    for key, url in items:
+        im = cv2.imdecode(np.frombuffer(base64.b64decode(url.split(',', 1)[1]), np.uint8), cv2.IMREAD_COLOR)
+        im = cv2.cvtColor(cv2.resize(im, (480, 640), interpolation=cv2.INTER_CUBIC), cv2.COLOR_BGR2RGB)
+
+        def faces(x0, y0, w, h, z):
+            a = im[y0:y0 + h, x0:x0 + w]
+            if z != 1: a = cv2.resize(a, None, fx=z, fy=z, interpolation=cv2.INTER_CUBIC)
+            l = [np.array([[p.x * w + x0, p.y * h + y0] for p in f]) for f in finder.detect(pic(a)).face_landmarks]
+            ok = [f for f in l if f[[33, 263], 1].mean() < 350 and 24 < math.dist(f[[33, 263]].mean(0), f[152]) < 215]
+            return min(ok, key=lambda f: f[:, 1].mean()) if ok else None
+        f = None
+        if key not in HAND:
+            f = faces(0, 0, 480, 640, 1)
+            for y in (0, 60):
+                if f is None: f = faces(70, y, 340, 340, 3)
+        if key in HAND:
+            ex, ey, cx, cy, lx, ly, t, hl, hr, top = HAND[key]
+            r = dict(e=(ex, ey), c=(cx, cy), l=(lx, ly), t=t, o=ex, b=ly + (cy - ly) * .42)
+        elif f is not None:
+            m = lambda *i: f[list(i)].mean(0)
+            le, re_ = m(33, 133, 159, 145), m(263, 362, 386, 374)
+            e = (le + re_) / 2
+            r = dict(e=tuple(e), c=tuple(f[152]), l=tuple(m(0, 0, 2)), t=math.degrees(math.atan2(re_[1] - le[1], re_[0] - le[0])),
+                     o=(f[234][0] + f[454][0]) / 2, b=f[17][1], j=tuple(map(tuple, f[[234, 454, 172, 397]])))
         else:
-            hx, hs = x, s
-        # the outfit: across the shoulders
-        cx, cy, half = v[4], v[5], max(0, (sr - sl) / 2)
-        bx = x + max(-60, min(60, (sl + sr) / 2 - x)) * .6
-        lines.append(f'{keys[n][0]}|{keys[n][1]}|{round(x)}|{round(my)}|{round(max(45, min(180, s * 100)))}|{round(max(-22, min(22, t)))}|{round(hx)}|{round(hs * 100)}|{round(bx)}|{round(half)}|{round(cy)}|{round(sy)}')
+            out.append((key, None)); continue
+        # 0 backdrop, 1 hair, 2 body, 3 face, 4 clothes, 5 something else
+        parts = person.segment(pic(im)).category_mask.numpy_view().squeeze()
+        mask = parts > 0
+
+        def span(X, Y):
+            X, Y = int(X), int(Y); l = r_ = X
+            while l - 2 >= 0 and mask[Y, l - 2]: l -= 2
+            while r_ + 2 < 480 and mask[Y, r_ + 2]: r_ += 2
+            return l, r_
+        (ex, ey), (cx, cy) = r['e'], r['c']
+        d = max(24, math.dist(r['e'], r['c']))
+        if key not in HAND:
+            top = ey
+            while top > 2 and any(mask[int(top - 2), min(479, max(0, int(ex + q)))] for q in (0, -10, 10)): top -= 2
+            hl, hr = span(ex, ey - (ey - top) * .4)
+        sh, wide, y = (cx, cx), [], cy + d * .15
+        while y < min(636, cy + d * 1.35):
+            s = span(cx, y); wide.append((y, s))
+            if s[1] - s[0] > sh[1] - sh[0]: sh = s
+            y += 4
+        sy = next((q for q, s in wide if s[1] - s[0] >= (sh[1] - sh[0]) * .72), cy + d * .4)
+        # a spot to stand on: the top of the shoulder on the right, clear of the head
+        px = min(425, max(cx, ex) + d * 1.08)
+        tops = []
+        for q in (-12, 0, 12):
+            col = np.isin(parts[int(ey):, int(min(479, px + q))], (2, 4, 5)).nonzero()[0]
+            if len(col): tops.append(ey + col[0])
+        py = min(sy + d * .35, sorted(tops)[len(tops) // 2]) if tops else sy
+        r.update(px=px, py=py, top=top, hl=hl, hr=hr, sl=sh[0], sr=sh[1], sy=sy)
+        out.append((key, {k: v if k == 'j' else tuple(map(float, v)) if isinstance(v, tuple) else float(v) for k, v in r.items()}))
+    return out
+
+
+def line(key, h, v):
+    (ex, ey), (cx, cy), (lx, ly) = v['e'], v['c'], v['l']
+    s = math.dist(v['e'], v['c']) / 133 * 1.03                      # 133: from the eyes to the chin on the pixel figure
+    x = ex + (v['o'] - ex) * .5                                     # a turned head has more of its skull behind it
+    t = v['t'] * .85
+    # the head pieces: over the skull (or the real hair), measured across the forehead and up to its top
+    wide = (v['hr'] - v['hl']) / 2
+    if wide > 20:
+        big = wide > 100 * s                                        # a lot of hair, or a hand beside the head: lean on the face
+        hx = x + max(-34 * s, min(34 * s, (v['hl'] + v['hr']) / 2 - x)) * (.35 if big else 1)
+        hs = max(s, min(s * (1.14 if big else 1.24), max(wide / 86, (ey - v['top']) / 118)))
+    else:
+        hx, hs = x, s
+    # the outfit: across the shoulders
+    half = max(0, (v['sr'] - v['sl']) / 2)
+    bx = x + max(-60, min(60, (v['sl'] + v['sr']) / 2 - x)) * .6
+    # how far out the face goes on each side, along its own tilt: by the ears, then the jaw (facial hair)
+    a = math.radians(max(-22, min(22, t)))
+    out = [(p[0] - x) * math.cos(a) + (p[1] - ey) * math.sin(a) for p in v['j']] if 'j' in v else [-82 * s, 82 * s, -74 * s, 74 * s]
+    n = [x, ey, max(20, min(180, s * 100)), max(-22, min(22, t)), hx, hs * 100, bx, half, cy, v['sy'], lx, ly, v['px'], v['py'], v['b'], cx] + out
+    return '|'.join([key, h] + [str(round(q)) for q in n])
+
+
+def main():
+    if '--fetch' in sys.argv: fetch_pack()
+    os.makedirs(MODELS, exist_ok=True)
+    for f, u in MODEL.items():
+        if not os.path.exists(os.path.join(MODELS, f)): get(u, os.path.join(MODELS, f))
+    items = sorted((k, v) for f in glob.glob(os.path.join(PACK, 'p-*.json')) for k, v in json.load(open(f)).items() if not k.startswith(('cut:', 'belt:')))
+    if not items: raise SystemExit('build/pack/ is empty: run tools/photo-pack.py first, or pass --fetch')
+    n = min(4, os.cpu_count() or 1)
+    with multiprocessing.get_context('spawn').Pool(n) as pool:
+        got = dict(r for l in pool.map(measure, [items[i::n] for i in range(n)]) for r in l)
+    lines = [line(k, pack_hash(v), got[k]) for k, v in items if got[k]]
     with open(os.path.join(ROOT, 'facefit.js'), 'w') as o:
-        o.write("""/* Where the face sits in each photo of the shared pack (v971), so a pixel hairstyle or outfit lands in the right place (pieces.js).
+        o.write("""/* Where the face sits in each photo of the shared pack (v971), so a pixel hairstyle or outfit (pieces.js) and an arc's prop
+   (props.js) land in the right place.
    One line a photo: its key | the photo's hash (packHash: a player's own photo never matches) | the face's middle, across | the
    eye line, down (both on a 480x640 card) | its size in % of the pixel face | its tilt in degrees | the head's middle, across, and
-   its size in % (hair and hats) | the shoulders' middle, across, half their width, the chin and the shoulder line, down (outfits).
+   its size in % (hair and hats) | the shoulders' middle, across, half their width, the chin and the shoulder line, down (outfits)
+   | the upper lip, across and down | the top of the shoulder on the right, across and down
+   | the bottom of the lower lip, down | the chin, across | how far the face reaches
+   left and right of its middle by the ears, then at the jaw (facial hair).
    Written by tools/face-fit.py from build/pack/; run it again when the pack changes. */
 const FACEFIT_RAW=`""" + '\n'.join(sorted(lines)) + '`;\n')
-    print(f'{len(lines)} faces measured, {len(keys) - len(lines)} photos with no face found')
+    none = [k for k, _ in items if not got[k]]
+    print(f'{len(lines)} faces measured' + (f'; no face found, add a line to HAND: {", ".join(none)}' if none else ', every photo ✓'))
 
 
-main()
+if __name__ == '__main__': main()
