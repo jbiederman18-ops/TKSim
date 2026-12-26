@@ -89,7 +89,7 @@ Object.assign(BOUT.MOVES,{
    {3.72:{hit:.5,fx:'dust',at:6,solo:1},4.58:{hit:2.4,fx:'pop',at:-2,y:9},5.12:{hit:1.6,fx:'slam',at:7}})}}
 });
 /* which one a team does: the established ones have their own, any other two one of the winner's style, always the same for the same two */
-const BY={beef:['doublechoke','doomsday'],tech:['hartattack','magickiller'],flip:['meltzer','bombsplash'],blood:['threed','spike'],chaos:['superkicks','shatter']},OWN=[[/miles-away/,'meltzer'],[/he-carpet/,'doublechoke']];
+const BY={beef:['doublechoke','doomsday'],tech:['hartattack','magickiller'],flip:['meltzer','bombsplash'],blood:['threed','spike'],chaos:['superkicks','shatter']},OWN=[[/miles-away|distance-lover/,'meltzer'],[/he-carpet/,'doublechoke']];
 BOUT.teamOf=(w,m)=>{const own=OWN.find(([r])=>r.test(w.id)&&r.test(m.id));if(own)return own[1];const l=BY[BOUT.styleOf(w)]||BY.beef;return l[[w.id,m.id].map(String).sort().join().split('').reduce((h,c)=>h+c.charCodeAt(0),0)%l.length]};
 const power=(M,k)=>{const b=bodyOf(M,k);return b.thick*b.h};
 BOUT.lifter=(M,kw,km)=>power(M,km)>power(M,kw)?'m':'w';
