@@ -404,7 +404,7 @@ function autoLine(){if(ON_||AUTO_T||titleUp()||!allowed()||typeof RENDER_BG!=='u
 hookStep('render','office line: auto-open',{after(){try{autoLine()}catch(e){}}});
 if(typeof _ob==='function')window.openBrief=openBrief=function(){if(allowed()&&inboxList().length){openInbox();return}if(ON_){ON_=false;N0=0}return _ob.apply(this,arguments)};
 hookStep('closeModal','inbox.js',{around(_cm,...args){const r=_cm.apply(this,args);
- if(ON_){setTimeout(()=>{const m=document.getElementById('modal');if(!ON_||!m||!m.classList.contains('hidden'))return;if(!allowed()){ON_=false;return}if(inboxList().length)openInbox();else finish()},40)}
+ if(ON_){setTimeout(()=>{const m=document.getElementById('modal');if(!ON_||!m||!m.classList.contains('hidden'))return;if(!allowed()||titleUp()){ON_=false;return}if(inboxList().length)openInbox();else finish()},40)}
  return r}});
 /* the briefing keeps everything that isn't a decision */
 if(typeof briefItems==='function'){B0=window.briefItems||briefItems;window.briefItems=briefItems=function(){const sec=B0.apply(this,arguments);if(!allowed())return sec;

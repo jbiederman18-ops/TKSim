@@ -108,7 +108,7 @@ document.addEventListener('keydown',e=>{
   if(!modalOpen())return;
   const m=document.getElementById('modal');
   /* the same rule as a click on the dimmed backdrop: never in the middle of the star reveal */
-  if(m.classList.contains('lobbyM')||(typeof srOn==='function'&&srOn()))return;
+  if(typeof srOn==='function'&&srOn())return;
   e.preventDefault();e.stopImmediatePropagation();closeModal();return}
  if(typing(e.target)||e.shiftKey)return;
  /* A–E answer a lettered choice (the office line, a story's ending) */

@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1049';
+const APP_VERSION='v1050';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -2612,7 +2612,7 @@ function pkPick(id){const p=PK;PK=null;p.onPick(id)}
 function pkBack(){const p=PK;PK=null;p.back()}
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),Math.min(6500,Math.max(2200,800+String(t).length*45)))}/* long toasts stay up long enough to read */
 let MODAL_AT=0;
-function openModal(html,keep){keep=keep||DDKEEP;MODAL_AT=Date.now();const m=$('#modal');const was=m.classList.contains('hidden');const sh=m.querySelector('.sheet');const st=keep&&sh?sh.scrollTop:0;m.classList.toggle('lobbyM',html.startsWith('<div id="games"'));m.innerHTML=`<div class="sheet ${was?'in':keep?'':'swap'}"><div class="sbody">${html}</div></div>`;m.classList.remove('hidden');document.body.classList.add('lock');pageLock();const ns=m.querySelector('.sheet');if(keep)ns.scrollTop=st;sheetScrollFix(ns);pinDocks(ns)}
+function openModal(html,keep){keep=keep||DDKEEP;MODAL_AT=Date.now();const m=$('#modal');const was=m.classList.contains('hidden');const sh=m.querySelector('.sheet');const st=keep&&sh?sh.scrollTop:0;m.innerHTML=`<div class="sheet ${was?'in':keep?'':'swap'}"><div class="sbody">${html}</div></div>`;m.classList.remove('hidden');document.body.classList.add('lock');pageLock();const ns=m.querySelector('.sheet');if(keep)ns.scrollTop=st;sheetScrollFix(ns);pinDocks(ns)}
 /* v203: buttons pinned to the bottom of a pop-up sit on the screen's real bottom edge. The sheet runs past the
    bottom of the screen (for iOS) and pads itself, and how far differs by phone, so measure where a pinned dock
    actually lands and correct its offset once — sticky offsets move it one-for-one. */
@@ -2678,7 +2678,7 @@ function fanLead(){if(!S||!S.fans)return null;const o=Object.keys(S.fans).filter
 function netWeek(r){try{return weekEst('p',r)-payroll('p')-(typeof medBill==='function'?medBill('p'):0)}catch(e){return 0}}
 function hdr(){const on=S&&(S.phase==='season'||S.phase==='over');return `<header class="top">${brandHtml(1)}<div class="hdr-r">${on?`<div class="hud"><span class="hudc cal" onclick="openCal()" role="button" title="Season calendar">WK <b>${Math.min(S.week,SEASON)}</b><i class="hl">/${SEASON}</i></span>${(()=>{const ld=fanLead(),pre=S.fpre&&S.fpre.p,d=pre==null?null:Math.round(S.fans.p-pre),fl=d==null||Math.abs(d)<500;const lt=d==null?'':fl?'±0':(d>0?'▲':'▼')+fmtFans(Math.abs(d));
   return `<span class="hudc" title="Fans${d==null?'':` · ${fl?'no change':(d>0?'+':'−')+fmtFans(Math.abs(d))} since last week`}${ld==null?'':` · ${Math.abs(ld)<1000?'level with':fmtFans(Math.abs(ld))+(ld>0?' ahead of':' behind')} ${ON()?'the leader':'the rival'} in the season race`}"><b>${fmtFans(S.fans.p)}</b><i class="hl"> FANS</i>${lt?` <em class="hlead ${fl?'ev':d>0?'up':'dn'}">${lt}</em>`:''}</span>`})()}${(()=>{const n=typeof payRoom==='function'?payRoom('p'):netWeek()*MO;const lf=Math.round(typeof bgLeft==='function'&&S.phase==='season'?bgLeft('p'):S.money.p);const run=typeof bgRunway==='function'&&!inRed('p')?bgRunway('p'):0;
-  return `<span class="hudc${lf<0?' hneg':''}" title="Left to spend on this show: ${money(lf)} (bank ${money(S.money.p)}, less tonight's card and this week's bills) · ${n>=0?'+':'−'}${money(Math.abs(n))} left over in a typical month (3 TV shows and a PPV)${run?` · on course to miss payroll ${run===1?'this week':`in about ${run} weeks`}`:n<0&&!inRed('p')?' · your bank covers it for now':''}"><b>${money(lf)}</b><i class="hlf"> LEFT</i><i class="hl"> FOR THIS SHOW</i> <em class="hnet${run||inRed('p')?' hrun':''}"><i class="hl">${run?`BROKE IN ${run} WK${run>1?'S':''}`:`${n>=0?'+':'−'}${money(Math.abs(n))}/MO`}</i></em></span>`})()}</div>`:''}${!S?'<button class="gsw" onclick="openGames()" aria-label="Your games" title="Your games">⇄</button>':`<button class="gsw ${tab==='menu'?'on':''}" onclick="go(tab==='menu'?MENU_BACK:'menu')" aria-label="Game menu" title="Game menu">⚙️</button>`}</div></header>`}
+  return `<span class="hudc${lf<0?' hneg':''}" title="Left to spend on this show: ${money(lf)} (bank ${money(S.money.p)}, less tonight's card and this week's bills) · ${n>=0?'+':'−'}${money(Math.abs(n))} left over in a typical month (3 TV shows and a PPV)${run?` · on course to miss payroll ${run===1?'this week':`in about ${run} weeks`}`:n<0&&!inRed('p')?' · your bank covers it for now':''}"><b>${money(lf)}</b><i class="hlf"> LEFT</i><i class="hl"> FOR THIS SHOW</i> <em class="hnet${run||inRed('p')?' hrun':''}"><i class="hl">${run?`BROKE IN ${run} WK${run>1?'S':''}`:`${n>=0?'+':'−'}${money(Math.abs(n))}/MO`}</i></em></span>`})()}</div>`:''}${!S?'<button class="gsw" onclick="openGames()" aria-label="Saved games" title="Saved games">⇄</button>':`<button class="gsw ${tab==='menu'?'on':''}" onclick="go(tab==='menu'?MENU_BACK:'menu')" aria-label="Game menu" title="Game menu">⚙️</button>`}</div></header>`}
 function navView(){return `<nav class="tabs">${[['home','Home'],['book','Book'],['roster','Roster'],...(typeof arcsView==='function'?[['arcs','Arcs']]:[]),['titles','Titles'],['office','Office']].map(([k,n])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')">${ICON[k]}${n}</button>`).join('')}</nav>`}
 /* iOS can leave the page's layout viewport out of step with the screen (most often after the on-screen keyboard
  closes), and then fixed elements like the tab bar ride along with the scroll. Keep the tab bar pinned to the bottom
@@ -3575,7 +3575,7 @@ function menuView(){const n=gamesList().length,cur=ON()?mpLabel():soloTitle(S);
  ${toolRow('🎮','Switch games',`${esc(cur)}${n>1?` · ${n} saved games`:''}`,'openGames()')}
  ${ON()?'':toolRow('📺','Show names &amp; look',`${brName('p',showNames().p)} vs ${esc(showNames().ai)}`,'soloShowForm()')}
  ${toolRow('📷','Photo Studio',`${Object.values(S.w).filter(hasPic).length} of ${Object.keys(S.w).length} wrestlers have photos`,'openStudio()')}
- ${toolRow('🏠','Main menu','New game, online leagues and training camp','titleShow()')}</div></div>
+ ${toolRow('🏠','Main menu','New game, saved games, online leagues and training camp','titleShow()')}</div></div>
  ${typeof sfxCard==='function'?sfxCard():''}${typeof tutMenuCard==='function'?tutMenuCard():''}</div><div>
  ${ON()?mpOfficeCard():''}${savesCard()}
  <!--sync-check--></div></div>`}
@@ -3887,7 +3887,7 @@ function facePic(w,as){const pk=as&&['as:'+w.id,w.id,w.pid].find(k=>k&&IMG[k]);r
 let SHAS=false;
 function shelfAsFill(){if(SHAS)return;const l=shelfList().filter(x=>!x.fc);if(!l.length)return;SHAS=true;
  (async()=>{const got={};let bad=false;for(const x of l){try{got[x.id]=gameInfo(JSON.parse(await shelfGet(x.id)||'null'))}catch(e){bad=true}}
-  if(Object.keys(got).length){const cur=shelfList();cur.forEach(y=>{if(!y.fc&&got[y.id])Object.assign(y,got[y.id])});try{shelfSet(cur);if(window.titleRefresh)titleRefresh();if(document.querySelector('.tcshow'))openGames()}catch(e){bad=true}}
+  if(Object.keys(got).length){const cur=shelfList();cur.forEach(y=>{if(!y.fc&&got[y.id])Object.assign(y,got[y.id])});try{shelfSet(cur);if(window.titleRefresh)titleRefresh()}catch(e){bad=true}}
   SHAS=bad})()}
 function shelfList(){try{return JSON.parse(LS.get(SHELF)||'[]')}catch(e){return []}}
 /* throws if the list can't be written, so callers never drop a save that the list doesn't point to */
@@ -3910,22 +3910,21 @@ function afterSoloLoad(){S=load();if(S&&(!S.w||!S.phase))S=null;if(S){dataUpdate
 /* Order matters in the switches below: shelve the solo game first (it throws before touching anything), and only then
  close the league view. Closing the league first and then failing would leave the league on screen with no league
  slot to save into, and the next autosave would land on top of the solo game. */
-async function openSolo(id){if(busy()&&!$('#games'))return;
+async function openSolo(id){if(busy())return;
  const data=await shelfGet(id);if(!data)return toast("Couldn't find that game on this device.");const ent=shelfList().find(x=>x.id===id)||{};
  try{await shelveSolo()}catch(e){console.warn(e);return toast("Couldn't switch games — your device may be out of storage.")}
  leaveLeagueView();
- try{lsPut(KEY,data)}catch(e){console.warn(e);afterSoloLoad();return toast("Couldn't switch games — your device may be out of storage. Both games are safe in ⇄ Your games.")}
+ try{lsPut(KEY,data)}catch(e){console.warn(e);afterSoloLoad();return toast("Couldn't switch games — your device may be out of storage. Both games are safe under Single player on the main menu.")}
  LS.set('tksim_meta',JSON.stringify(Object.assign({},ent.meta||{},{sid:id,at:ent.at||0})));
  try{shelfSet(shelfList().filter(x=>x.id!==id));await shelfDel(id)}catch(e){}afterSoloLoad()}
 function openActiveSolo(){if(ON())return mpSolo();closeModal()}
-async function newSolo(){try{await shelveSolo()}catch(e){return toast("Couldn't put your current game away — your device may be out of storage.")}leaveLeagueView();S=null;closeModal();tab='home';ANIM=true;render();toast('Your other games are saved in ⇄ Your games.')}
 /* safety net: a shelved game whose list entry went missing (e.g. storage filled up mid-switch) is put back on the list */
 async function shelfRecover(){let keys=[];try{keys=await sdbOp('readonly',st=>st.getAllKeys())||[]}catch(e){}
  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('tksim_shelf_'))keys.push(k.slice(12))}}catch(e){}
  const have=new Set(shelfList().map(x=>x.id));const cur=soloMeta().sid;let found=0;
  for(const id of new Set(keys)){if(have.has(id)||id===cur)continue;const v=await shelfGet(id);let st=null;try{st=JSON.parse(v)}catch(e){}if(!st||!st.w)continue;
   try{const l=shelfList();l.push({id,label:saveLabel(st),t:soloTitle(st),sub:stageTxt(st),at:Date.now(),meta:{}});shelfSet(l);found++}catch(e){}}
- if(found)toast(`Found ${found} saved game${found>1?'s':''} — they're in ⇄ Your games.`)}
+ if(found)toast(`Found ${found} saved game${found>1?'s':''} — under Single player on the main menu.`)}
 /* ===================== BACK UP EVERYTHING ON THIS DEVICE (v92) =====================
  One file with every solo game (playing + shelved), every league seat, your settings and your photos — so the
  home-screen app can be deleted and re-added without losing anything. Restoring merges: games already here stay. */
@@ -3989,51 +3988,23 @@ function gamesList(){const out=[];const cur=soloState();
  mpGames().forEach(g=>{let st=null;try{st=JSON.parse(LS.get('tksim_game_'+g.code)||'null')}catch(e){}
   const turn=st&&st.online?(simOn(st)?(st.phase==='over'||!(st.online.booked||{}).p?'mine':'wait'):st.online.turn==='p'?'mine':'wait'):'';out.push({k:'league',id:g.code,t:g.label||g.code,sub:`League ${g.code}${st?' · '+stageTxt(st):' · on another device'}`,turn,active:ON()&&LMP&&LMP.code===g.code,...(st?gameInfo(st):{}),fans:st&&st.fans&&st.fans.p,wk:st&&st.phase==='season'?st.week:null})});
  return out}
-/* the games screen is a home screen: what needs you as big show cards up top, every other game on a shelf of cards,
-   new games as one row of buttons, device backups as a quiet footer */
-function gOpen(g){return g.k==='league'?`mpOpen('${g.id}')`:g.cur?'openActiveSolo()':`openSolo('${g.id}')`}
-function gGo(g){return g.active?'closeModal();titleHide()':gOpen(g)}
-function gMore(g,cls){return `<button class="${cls}" onclick="gameMenu('${g.k}','${g.id}',${g.cur?1:0})" aria-label="More options">⋯</button>`}
-function gAct(g){return g.turn==='mine'?'Take your turn':g.active?'Play':'Continue'}
-/* one game up next: its card beside the week, fans and the big button */
-function gameHero(g){const stat=(v,l)=>v!=null&&v!==''?`<div><b>${v}</b><span>${l}</span></div>`:'';
- const lab=g.turn==='mine'?"It's your turn":g.active?'Playing now':g.turn==='wait'?'Waiting on your friends':'Last played '+whenTxt2(g.at);
- return `<div class="tchero"><button class="tcgo" onclick="${gGo(g)}" aria-label="${esc([g.sh,g.t].filter(Boolean).join(', '))}">${showCard(g,true)}</button><div class="tchi"><span class="k">${esc(lab)}</span>
- ${g.wk||g.fans?`<div class="tchs">${stat(g.wk?`${Math.min(g.wk,SEASON)}<small>/${SEASON}</small>`:'','Week')}${stat(g.fans?fmtFans(g.fans):'','Fans')}</div>`:''}
- <div class="tcha"><button class="btn" onclick="${gGo(g)}">${gAct(g)}</button>${gMore(g,'btn sec')}</div></div></div>`}
-/* two or more up next: side by side, each card over its own button */
-function gameUp(g){return `<div class="hmup"><button class="tcgo" onclick="${gGo(g)}" aria-label="${esc([g.sh,g.t].filter(Boolean).join(', '))}">${showCard(g,true)}</button><div class="tcha"><button class="btn" onclick="${gGo(g)}">${gAct(g)}</button>${gMore(g,'btn sec')}</div></div>`}
-function gameShelf(g){return `<div class="hmsg"><button class="tcgo" onclick="${gGo(g)}" aria-label="${esc([g.sh,g.t].filter(Boolean).join(', '))}">${showCard(g)}</button>${gMore(g,'hmmore')}</div>`}
-function openGames(){const l=gamesList();
- /* up next: every league waiting on your turn, then the game you're playing; with neither, the last one you played */
- let up=l.filter(g=>g.turn==='mine').concat(l.filter(g=>g.active&&g.turn!=='mine'));
- if(!up.length){const last=l.slice().sort((a,b)=>(b.at||0)-(a.at||0))[0];if(last)up=[last]}
- const rest=l.filter(g=>!up.includes(g)).sort((a,b)=>(a.k==='league'?0:1)-(b.k==='league'?0:1)||(b.at||0)-(a.at||0));
- const turns=up.filter(g=>g.turn==='mine').length;
- const upHd=turns?`Your move${up.length>1?` <span>${turns===up.length?up.length:turns+' waiting on you'}</span>`:''}`:up[0]&&up[0].active?'Now playing':'Jump back in';
- const nw=(i,t,on)=>`<button class="hmnew" onclick="${on}"><span>${i}</span><b>${t}</b></button>`;
- openModal(`<div id="games"><div class="lbtop"><div class="lbbrand">Your games</div>${l.some(g=>g.active)||titleUp()?'<button class="lbx" onclick="closeModal()" aria-label="Close">✕</button>':''}</div>
- ${inApp()||!IOS?'':`<div class="note">📱 You're in a browser tab. Games here don't share saves with the home-screen app — to get turn alerts there, tap <b>⋯ → Move</b> on a game.</div>`}
- <div class="hmmain">${up.length?`<div class="lbsec">${upHd}</div>${up.length===1?gameHero(up[0]):`<div class="hmups">${up.map(gameUp).join('')}</div>`}`:'<div class="hmnone"><b>No games yet</b><span>Start one below.</span></div>'}
- ${rest.length?`<div class="lbsec">${turns||up[0].active?'Other games':'More games'} <span>${rest.length}</span></div><div class="hmshelf">${rest.map(gameShelf).join('')}</div>`:''}</div>
- <div class="hmside"><div class="lbsec">New game</div>
- <div class="hmnews">${nw('🎮','Solo game','newSolo()')}${nw('🌐','Host a league','mpHostForm()')}${nw('🔗','Join a league','mpJoinForm()')}${nw('📲','Receive a game','rcvForm()')}</div>
- <div class="hmdev"><span>This device</span><button onclick="backupAll()">💾 Back up all</button><button onclick="restoreAll()">♻️ Restore</button></div></div></div>`)}
+/* the saved games are on the main menu's own pages (title.js): 'solo' or 'league', by default the kind that's open */
+function openGames(k){titleShow(k||(ON()?'league':'solo'))}
 function gameMenu(k,id,cur){const g=gamesList().find(x=>x.k===k&&x.id===id);if(!g)return;
  openModal(`<div class="h mhd">${esc(g.sh||g.t)}</div><p class="muted" style="margin-top:0">${esc([g.sh?g.t:'',g.sub].filter(Boolean).join(' · '))}</p>
  <button class="btn" onclick="moveGame('${k}','${id}',${cur})">📲 Move to my app or another device</button>
- <button class="btn ghost danger" onclick="delGame('${k}','${id}',${cur})">${k==='league'?'Remove this league from this device':'Delete this game'}</button><button class="btn ghost" onclick="openGames()">Back</button>`)}
+ <button class="btn ghost danger" onclick="delGame('${k}','${id}',${cur})">${k==='league'?'Remove this league from this device':'Delete this game'}</button><button class="btn ghost" onclick="closeModal()">Back</button>`)}
 /* ---- moving a game ---- */
 function moveGame(k,id,cur){if(k==='league'){const g=mpGames().find(x=>x.code===id);if(!g||!g.key)return toast('This device doesn\'t hold the seat code for that league.');
-  return openModal(`<div class="h mhd">Move this league</div><p>Your seat moves with everything in it — mid-draft is fine.</p><ol class="steps"><li>Copy this seat code.</li><li>Open the game from your <b>home screen</b> (or the other device).</li><li>Tap <b>⇄ → Receive a game</b> and paste it.</li><li>Turn on turn alerts there.</li></ol><div class="mpcode" style="font-size:22px">${g.code}-${g.key}</div><button class="btn" onclick="copyTxt('${g.code}-${g.key}')">Copy seat code</button><p class="muted tiny">Keep it private. Once the seat opens on the new device, this one stops syncing it.</p><button class="btn ghost" onclick="openGames()">Back</button>`)}
- openModal(`<div class="h mhd">Move this game</div><p>This makes a one-time move code. Enter it in the home-screen app (or on another device) with <b>⇄ → Receive a game</b>. Needs a connection for a moment.</p><button class="btn" id="mvGo" onclick="moveSolo('${id}',${cur})">Make a move code</button><button class="btn sec" onclick="exportSave()">Or save a file instead</button><button class="btn ghost" onclick="openGames()">Back</button>`)}
+  return openModal(`<div class="h mhd">Move this league</div><p>Your seat moves with everything in it — mid-draft is fine.</p><ol class="steps"><li>Copy this seat code.</li><li>Open the game from your <b>home screen</b> (or the other device).</li><li>On the main menu, tap <b>Online leagues → Receive a game</b> and paste it.</li><li>Turn on turn alerts there.</li></ol><div class="mpcode" style="font-size:22px">${g.code}-${g.key}</div><button class="btn" onclick="copyTxt('${g.code}-${g.key}')">Copy seat code</button><p class="muted tiny">Keep it private. Once the seat opens on the new device, this one stops syncing it.</p><button class="btn ghost" onclick="gameMenu('${k}','${id}',${cur})">Back</button>`)}
+ openModal(`<div class="h mhd">Move this game</div><p>This makes a one-time move code. Enter it in the home-screen app (or on another device) with <b>Single player → Receive a game</b> on the main menu. Needs a connection for a moment.</p><button class="btn" id="mvGo" onclick="moveSolo('${id}',${cur})">Make a move code</button><button class="btn sec" onclick="exportSave()">Or save a file instead</button><button class="btn ghost" onclick="gameMenu('${k}','${id}',${cur})">Back</button>`)}
 async function moveSolo(id,cur){if(!mpAvail()||!TKO.ready||!TKO.cloudPut)return mpNeedSetup();const b=$('#mvGo');if(b){b.disabled=true;b.textContent='Making code…'}
  try{if(cur&&S&&!ON())saveLocal();const data=cur?JSON.stringify(soloState()):await shelfGet(id);if(!data)throw new Error('nodata');const st=JSON.parse(data);
   const code=newCode(12);await TKO.cloudPut(code,{state:data,label:saveLabel(st),at:Date.now(),dev:devId(),leagues:'[]',transfer:true},0);
-  openModal(`<div class="h mhd">Move code ready</div><ol class="steps"><li>Open the game from your <b>home screen</b> (or the other device).</li><li>Tap <b>⇄ → Receive a game</b>.</li><li>Enter this code.</li></ol><div class="mpcode" style="font-size:24px">${fmtCode(code)}</div><button class="btn" onclick="copyTxt('${code}')">Copy move code</button><p class="muted tiny">The game stays here too. Once it's on the new device, you can delete this copy from ⇄ Your games.</p><button class="btn ghost" onclick="closeModal()">Done</button>`)}
+  openModal(`<div class="h mhd">Move code ready</div><ol class="steps"><li>Open the game from your <b>home screen</b> (or the other device).</li><li>On the main menu, tap <b>Single player → Receive a game</b>.</li><li>Enter this code.</li></ol><div class="mpcode" style="font-size:24px">${fmtCode(code)}</div><button class="btn" onclick="copyTxt('${code}')">Copy move code</button><p class="muted tiny">The game stays here too. Once it's on the new device, you can delete this copy from Single player on the main menu.</p><button class="btn ghost" onclick="closeModal()">Done</button>`)}
  catch(e){console.warn(e);if(b){b.disabled=false;b.textContent='Make a move code'}toast(navigator.onLine?"Couldn't make a move code — try again.":'You need a connection to make a move code.')}}
 async function copyTxt(t){try{await navigator.clipboard.writeText(t);toast('Copied.')}catch(e){toast(t)}}
-function rcvForm(){openModal(`<div class="h mhd">Receive a game</div><p class="muted">Paste a <b>move code</b> (12 letters) for a solo game, or a <b>seat code</b> (it has a dash) for a league.</p><input id="rcvCode" maxlength="24" autocapitalize="characters" placeholder="ABCD-EFGH-JKLM" style="text-transform:uppercase;letter-spacing:2px"><button class="btn mt" id="rcvGo" onclick="rcvGo()">Receive</button>${navigator.clipboard&&navigator.clipboard.readText?'<button class="btn sec" onclick="rcvPaste()">Paste</button>':''}<button class="btn ghost" onclick="openGames()">Back</button>`)}
+function rcvForm(){openModal(`<div class="h mhd">Receive a game</div><p class="muted">Paste a <b>move code</b> (12 letters) for a solo game, or a <b>seat code</b> (it has a dash) for a league.</p><input id="rcvCode" maxlength="24" autocapitalize="characters" placeholder="ABCD-EFGH-JKLM" style="text-transform:uppercase;letter-spacing:2px"><button class="btn mt" id="rcvGo" onclick="rcvGo()">Receive</button>${navigator.clipboard&&navigator.clipboard.readText?'<button class="btn sec" onclick="rcvPaste()">Paste</button>':''}<button class="btn ghost" onclick="closeModal()">Back</button>`)}
 async function rcvPaste(){try{const t=await navigator.clipboard.readText();$('#rcvCode').value=(t||'').trim()}catch(e){toast('Long-press the box and choose Paste.')}}
 async function rcvGo(){const raw=($('#rcvCode').value||'').trim().toUpperCase().replace(/\s+/g,'');
  if(/^[A-Z0-9]{6}-[A-Z0-9]{6,12}$/.test(raw)){if(!mpAvail())return mpNeedSetup();mpJoinForm();$('#mpCode').value=raw;return mpJoin()}
@@ -4044,14 +4015,14 @@ async function rcvGo(){const raw=($('#rcvCode').value||'').trim().toUpperCase().
   LS.set('tksim_meta',JSON.stringify({at:Date.now(),sid:newCode(8)}));afterSoloLoad();toast(`📲 ${soloTitle(st)} is on this device now.`)}
  catch(e){console.warn(e);b.disabled=false;b.textContent='Receive';const m=String(e&&e.message||e);toast(m.includes('nogame')?'No game found for that code.':navigator.onLine?"Couldn't receive that game — check the code.":'You need a connection to receive a game.')}}
 async function delGame(k,id,cur){const g=gamesList().find(x=>x.k===k&&x.id===id);if(!g)return;
- if(k==='league'){if(ON()&&LMP&&LMP.code===id)return mpLeave();const gm=mpGames().find(x=>x.code===id);if(!confirm(`Remove ${g.t} from this device? The other GMs keep playing; you can rejoin with your seat code${gm&&gm.key?` (${id}-${gm.key})`:''}.`))return;
-  LS.del('tksim_game_'+id);LS.del(mpUnsentKey(id));LS.del(mpUnsentKey(id)+'_n');LS.set('tksim_games',JSON.stringify(mpGames().filter(x=>x.code!==id)));LS.set('tksim_gone',JSON.stringify(mpGone().filter(c=>c!==id).concat([id]).slice(-30)));cloudSoon();return openGames()}
+ if(k==='league'){if(ON()&&LMP&&LMP.code===id){const up=titleUp();mpLeave();if(up&&!ON())openGames(k);return}const gm=mpGames().find(x=>x.code===id);if(!confirm(`Remove ${g.t} from this device? The other GMs keep playing; you can rejoin with your seat code${gm&&gm.key?` (${id}-${gm.key})`:''}.`))return;
+  LS.del('tksim_game_'+id);LS.del(mpUnsentKey(id));LS.del(mpUnsentKey(id)+'_n');LS.set('tksim_games',JSON.stringify(mpGames().filter(x=>x.code!==id)));LS.set('tksim_gone',JSON.stringify(mpGone().filter(c=>c!==id).concat([id]).slice(-30)));cloudSoon();return openGames(k)}
  if(!confirm(`Delete ${[g.sh,g.t].filter(Boolean).join(', ')} (${g.sub})? ${cur?'A copy is kept under Backups for a while.':'This can\'t be undone.'}`))return;
  /* other devices drop it too; its cloud copy stays under Backups → Deleted games */
  {const sid=cur?soloSid():id;if(cloudCfg()){syncPut(sid,{del:true});if(cloudOn()&&TKO.cloudGameDrop)TKO.cloudGameDrop(cloudCfg().id,sid).catch(()=>{})}}
  if(cur){localBackup('Before deleting this game',null,soloSid());try{localStorage.removeItem(KEY)}catch(e){}LS.set('tksim_meta','{}');if(!ON()){S=null;render()}}
  else{await shelfDel(id);try{shelfSet(shelfList().filter(x=>x.id!==id))}catch(e){}}
- openGames()}
+ openGames(k)}
 
 
 /* ---- automatic backups (last 5 weeks + up to 3 snapshots before anything replaces a save, per game) ----
@@ -4149,7 +4120,7 @@ function applyCloud(d,sid,why){if(!ON()&&(ED||PE||CE))return false;
  try{localStorage.setItem(KEY,d.state)}catch(e){console.warn(e);return false}
  LS.set('tksim_meta',JSON.stringify({at:d.at||Date.now(),sid}));
  if(!ON()){S=st;dataUpdate(S);ensureTraits(S);econMigrate(S);feudInit(S);showMigrate();closeModal();if(!S.phase||S.phase!=='season'||!['home','book','roster','office','titles','arcs'].includes(tab))tab='home';ANIM=true;render();loadRepoPhotos();CL_HERE=true}return true}
-/* put a cloud version of a game on this device: the game you're playing, or one in ⇄ Your games */
+/* put a cloud version of a game on this device: the game you're playing, or one on the shelf */
 async function putLocal(sid,d,o){o=o||{};const st=JSON.parse(d.state);if(!st||!st.w||!st.phase)throw new Error('bad');const at=o.at!=null?o.at:(d.at||Date.now());
  if(activeSid()===sid){if(!applyCloud(Object.assign({},d,{at}),sid,o.why))return false}
  else{if(o.why){const old=await shelfGet(sid);if(old){try{localBackup(o.why,JSON.parse(old),sid)}catch(e){}}}await shelfPut(sid,d.state);const l=shelfList();const ent={id:sid,label:saveLabel(st),t:soloTitle(st),sub:stageTxt(st),at,meta:{at,sid}};const i=l.findIndex(x=>x.id===sid);if(i>=0)l[i]=ent;else l.push(ent);shelfSet(l)}
@@ -4194,7 +4165,7 @@ async function cloudCheck0(manual){const c=cloudCfg();if(!c||!cloudOn())return;C
    const doc=await TKO.cloudGameGet(c.id,sid);if(doc&&doc.state){try{if(await putLocal(sid,doc))note.add++}catch(e){console.warn('cloud game',e)}}}
   await pushLeagues();
   const c2=cloudCfg();if(c2&&CL_STATUS!=='offline'){c2.synced=Date.now();cloudSet(c2);CL_STATUS=''}
-  const here=CL_HERE;CL_HERE=false;if(here)note.got--;const msg=[here?`Picked up where you left off on your other device — ${stageTxt(S)}`:'',note.got>0?`${note.got} game${note.got>1?'s':''} updated`:'',note.add?`${note.add} added to ⇄ Your games`:'',note.drop?`${note.drop} deleted on another device (kept under Backups)`:''].filter(Boolean);
+  const here=CL_HERE;CL_HERE=false;if(here)note.got--;const msg=[here?`Picked up where you left off on your other device — ${stageTxt(S)}`:'',note.got>0?`${note.got} game${note.got>1?'s':''} updated`:'',note.add?`${note.add} added to your saved games`:'',note.drop?`${note.drop} deleted on another device (kept under Backups)`:''].filter(Boolean);
   if(msg.length)toast('☁️ '+msg.join(' · ')+'.');else if(manual&&CL_STATUS!=='offline')toast('☁️ Everything is synced.')}
  catch(e){console.warn('cloud check',e);CL_STATUS='offline';if(manual)toast('You’re offline — your games are safe on this device and will sync later.')}
  finally{CL_BUSY=false;clRender()}}
@@ -4258,7 +4229,7 @@ function cloudShowCode(first){const c=cloudCfg();if(!c)return;
  if(acctOn())return openModal(`<div class="h mhd">Play on another device</div><p>Open the game on your other phone, tablet or computer, go to <b>⚙️ Game menu → Saves &amp; backups</b> and tap <b>Sign in with Google</b> as ${esc(acctWho())}. All your games show up there.</p><p class="muted">No Google account on that device? Use this sync code instead:</p><div class="mpcode" style="font-size:20px;letter-spacing:3px">${fmtCode(c.id)}</div><button class="btn" onclick="closeModal()">Done</button><button class="btn ghost" onclick="cloudCopy()">Copy code</button>`);
  openModal(`<div class="h mhd">${first?'Cloud save is on ☁️':'Your sync code'}</div><p>Every solo game you play now backs up automatically and stays in step on every device. To play on another phone, tablet or computer, open the game there, go to <b>Cloud save</b> and enter this code:</p><div class="mpcode" style="font-size:24px;letter-spacing:3px">${fmtCode(c.id)}</div><p class="muted">Keep it somewhere safe — it's the key to your saves. Anyone with it can load and change them.</p><button class="btn" onclick="cloudCopy()">Copy code</button><button class="btn ghost" onclick="closeModal()">Done</button>`)}
 async function cloudCopy(){const c=cloudCfg();try{await navigator.clipboard.writeText(fmtCode(c.id));toast('Code copied.')}catch(e){toast(fmtCode(c.id))}}
-function cloudLinkForm(){if(!mpAvail())return mpNeedSetup();openModal(`<div class="h mhd">Load a cloud save</div><p class="muted">Enter the sync code from your other device. Its games are added to ⇄ Your games${soloState()?', and the games on this device are added to the cloud too':''} — nothing here is replaced.</p>
+function cloudLinkForm(){if(!mpAvail())return mpNeedSetup();openModal(`<div class="h mhd">Load a cloud save</div><p class="muted">Enter the sync code from your other device. Its games are added to your saved games${soloState()?', and the games on this device are added to the cloud too':''} — nothing here is replaced.</p>
  <label>Sync code</label><input id="clCode" maxlength="20" autocapitalize="characters" placeholder="ABCD-EFGH-JKLM" style="text-transform:uppercase;letter-spacing:2px">
  <button class="btn mt" id="clGo" onclick="cloudLink()">Load my save</button><button class="btn ghost" onclick="closeModal()">Cancel</button>`)}
 async function cloudLink(){const id=($('#clCode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(id.length!==12)return toast('Sync codes have 12 letters and numbers.');const b=$('#clGo');b.disabled=true;b.textContent='Loading…';
@@ -4315,7 +4286,7 @@ if(typeof window!=='undefined'){window.addEventListener('tko-acct',()=>{if(S)clR
 async function openBackups(){const loc=localBackups();let cl=[],gone=null;const c=cloudCfg();
  const row=(b,src,i)=>`<div class="row sb" style="margin:8px 0;gap:10px"><span><b>${esc(b.t||b.label)}</b><br><span class="muted tiny">${src==='cloud'?'☁️ Cloud':'📱 This device'}${b.t?' · '+esc(String(b.label||'').replace(/^.*? · /,'')):''} · ${whenTxt2(b.at)}${b.why?' · '+esc(b.why):''}</span></span><button class="mini" onclick="restoreBackup('${src}',${i})">Restore</button></div>`;
  const draw=()=>openModal(`<div class="h mhd">Backups</div><p class="muted">Backups are made automatically every week, and whenever something is about to replace a save. Restoring keeps the current save as a backup too.</p>
-  <div class="card">${loc.length?loc.map((b,i)=>row(b,'local',i)).join(''):'<div class="muted">No backups on this device yet.</div>'}</div>${c?`<div class="card">${cl.length?cl.map((b,i)=>row(b,'cloud',i)).join(''):`<div class="muted">${navigator.onLine?'Loading cloud backups…':'Cloud backups need a connection.'}</div>`}</div>`:''}${gone&&gone.length?`<div class="h small mt">Deleted games</div><p class="muted tiny" style="margin-top:0">Games deleted on any of your devices. Their cloud copy is kept — bring one back to put it in ⇄ Your games everywhere.</p><div class="card">${gone.map(cgRow).join('')}</div>`:''}<button class="btn ghost mt" onclick="closeModal()">Close</button>`);
+  <div class="card">${loc.length?loc.map((b,i)=>row(b,'local',i)).join(''):'<div class="muted">No backups on this device yet.</div>'}</div>${c?`<div class="card">${cl.length?cl.map((b,i)=>row(b,'cloud',i)).join(''):`<div class="muted">${navigator.onLine?'Loading cloud backups…':'Cloud backups need a connection.'}</div>`}</div>`:''}${gone&&gone.length?`<div class="h small mt">Deleted games</div><p class="muted tiny" style="margin-top:0">Games deleted on any of your devices. Their cloud copy is kept — bring one back to put it back on every device.</p><div class="card">${gone.map(cgRow).join('')}</div>`:''}<button class="btn ghost mt" onclick="closeModal()">Close</button>`);
  draw();if(c&&cloudOn()){try{cl=(await TKO.cloudBackups(c.id,CLOUD_BK)).sort((a,b)=>b.at-a.at);window._clbk=cl;draw()}catch(e){}
   if(TKO.cloudGameList&&$('#modal').innerHTML.includes('Backups')){try{const g=await TKO.cloudGameList(c.id);const here=new Set(localGames().map(x=>x.sid));gone=Object.entries(g).filter(([id,v])=>v&&v.gone&&!here.has(id)&&id.length===8&&id!=='INDEX000').map(([id,v])=>Object.assign({id},v)).sort((a,b)=>(b.at||0)-(a.at||0));draw()}catch(e){}}}}
 function cgRow(g){return `<div class="row sb" style="margin:8px 0;gap:10px"><span><b>${esc(g.t||g.label||'Solo game')}</b><br><span class="muted tiny">☁️ ${esc(g.sub||g.label||'')} · deleted ${whenTxt2(g.at)}</span></span><button class="mini" onclick="cgRestore('${g.id}')">Bring back</button></div>`}
@@ -4323,14 +4294,14 @@ async function cgRestore(sid){const c=cloudCfg();if(!c||!cloudOn())return;
  try{const d=await TKO.cloudGameGet(c.id,sid);if(!d||!d.state)throw new Error('nogame');const st=JSON.parse(d.state);if(!st.w||!st.phase)throw new Error('bad');
   /* back on this device, then uploaded again so it returns everywhere */
   await syncQ(async()=>{await putLocal(sid,d,{rev:d.rev||0,dirty:true,at:Date.now()});await pushOne({sid,at:(shelfList().find(x=>x.id===sid)||{}).at||Date.now()})});
-  toast(`☁️ ${soloTitle(st)} is back in ⇄ Your games.`);openBackups()}
+  toast(`☁️ ${soloTitle(st)} is back, under Single player on the main menu.`);openBackups()}
  catch(e){console.warn(e);toast(navigator.onLine?"Couldn't get that game from the cloud.":'You need a connection to bring a game back.')}}
-/* a backup goes back into the game it came from: the one you're playing, one in ⇄ Your games, or a new entry there */
+/* a backup goes back into the game it came from: the one you're playing, one on the shelf, or a new entry there */
 async function restoreBackup(src,i){const b=src==='cloud'?(window._clbk||[])[i]:localBackups()[i];if(!b)return;if(!confirm(`Restore ${b.t?b.t+' · ':''}${b.label}? The current save of that game is kept as a backup.`))return;
  const data=b.data||b.state;const st=JSON.parse(data);const a=activeSid();
  if(b.sid&&b.sid!==a){const old=await shelfGet(b.sid);if(old){try{localBackup('Before restoring a backup',JSON.parse(old),b.sid)}catch(e){}}
   await shelfPut(b.sid,data);const l=shelfList();const at=Date.now();const ent={id:b.sid,label:saveLabel(st),t:soloTitle(st),sub:stageTxt(st),at,meta:{at,sid:b.sid}};const k=l.findIndex(x=>x.id===b.sid);if(k>=0)l[k]=ent;else l.unshift(ent);shelfSet(l);
-  cloudSoon();closeModal();toast(`Backup restored — ${soloTitle(st)} is in ⇄ Your games.`);return}
+  cloudSoon();closeModal();toast(`Backup restored — ${soloTitle(st)} is under Single player on the main menu.`);return}
  const cur=soloState();if(cur)localBackup('Before restoring a backup',cur,a);if(ON())mpSolo();
  S=st;dataUpdate(S);ensureTraits(S);econMigrate(S);feudInit(S);showMigrate();touchSolo();saveLocal();cloudSoon();closeModal();tab='home';ANIM=true;render();toast('Backup restored.')}
 
@@ -4353,7 +4324,7 @@ function cloudCard(){const c=cloudCfg();
  const n=localGames().length;const pend=cloudPendingAny();
  const st=CL_STATUS==='syncing'?'Syncing…':pend||CL_STATUS==='offline'?'⏳ Waiting to sync — saved on this device':`✓ Synced ${whenTxt2(c.synced)}`;
  return `<div class="card mt"><div class="h small">Cloud save ☁️</div><div class="row sb" style="margin-bottom:6px"><span class="muted">${st}</span><button class="mini" onclick="cloudCheck(true)">Sync now</button></div>
- ${CL_BIG?`<div class="bad tiny" style="margin-bottom:4px">${esc(CL_BIG)} is too big to upload. It's safe on this device — use 💾 Back up all in ⇄ Your games to keep a copy.</div>`:''}
+ ${CL_BIG?`<div class="bad tiny" style="margin-bottom:4px">${esc(CL_BIG)} is too big to upload. It's safe on this device — use 💾 Back up all in ⚙️ Settings to keep a copy.</div>`:''}
  <div class="muted tiny">${n>1?`All ${n} solo games on this device sync both ways`:n?'Your solo game syncs both ways — new ones join automatically':'Your solo games sync both ways'} · ${ac?`Signed in as ${esc(acctWho())}`:`Sync code ${fmtCode(c.id)}`}</div>
  ${ac?'':google(' sec')}
  <div class="srows two">${toolRow('📲','Other devices','Use your games there too','cloudShowCode()')}${tools}${ac?toolRow('🚪','Sign out','Of your Google account','acctSignOut()'):''}</div>

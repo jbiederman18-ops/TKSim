@@ -91,6 +91,7 @@ function backStep(){
  if(typeof TUT!=='undefined'&&TUT){try{tutEnd()}catch(e){}return true}
  if(modalOpen()){if(closable())closeModal();return true}           /* an office visit stays put */
  if(document.querySelector('#tcdock.tcsheet')&&typeof window.tcShut==='function'){window.tcShut();return true}
+ if(titleUp())return titleBack();                         /* the main menu: a page goes back to it, and it leaves the game */
  if(typeof S==='undefined'||!S)return false;
  while(TABS.length){const p=TABS.pop();if(p&&p!==tab){BACKING=true;try{go(p)}finally{BACKING=false}return true}}
  if(tab!=='home'){BACKING=true;try{go('home')}finally{BACKING=false}return true}

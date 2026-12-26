@@ -250,7 +250,7 @@ window.campOffer=function(){storyScene({who:ASSIST,shout:'Psst!',go:'Draft day!'
   `One small thing. Every contract in this building was a handshake deal with The Boss, and those went into the ground with him. The whole roster's a free agent.`,
   `So tomorrow is draft day. Your draft. Your roster. And the rival's going to be in the room too. I've already ordered you a lanyard. A real one.`],
  then:()=>campCareer(true)})};
-window.campCareer=function(sure){if(!sure&&!confirm('Start your career? A new game on Normal begins at the draft. This camp game stays in Your games.'))return;
+window.campCareer=function(sure){if(!sure&&!confirm('Start your career? A new game on Normal begins at the draft. This camp game stays under Single player on the main menu.'))return;
  const g=S.gm,r=S.rival,sh=S.show,br=S.brand;keep({done:1});
  newGame(g,r,'normal');if(sh)S.show=sh;if(br)S.brand=br;try{tutWeekMark(S.seed);tutPut({tips:true});tutPagesPut(S.seed,['arcs'])}catch(e){}
  news(`🎓 ${g} takes over as general manager after a month in the chair. Every handshake deal died with the old boss: today, the whole roster is up for grabs.`);
