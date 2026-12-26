@@ -10,15 +10,18 @@
 'use strict';
 const SR_W={t:.15,m:.09,f:.03,g:.05,a:.2};
 let SR_CAP=.6,SR_KEEP=.5;
-/* what they give back (v1060): in the main event, each star's raise brings fans (DRAW_F at a 100% raise, DRAW_P times that on a PPV) and
-   PPV buys (DRAW_G of the gate): the two biggest raises on the show's own side count. Main eventing every PPV about pays for the raise.
-   tools/star-push.py checks that pushing stars beats holding them back */
-let DRAW_F=8000,DRAW_P=2,DRAW_G=.25;const DRAW_N=2,DRAW_MIN=.05;
+/* what they give back (v1060): once a raise passes DRAW_MIN they're a draw. In the main event, every point past it brings fans (DRAW_F at
+   100 points, DRAW_P times that on a PPV) and PPV buys (DRAW_G of the gate); the show's DRAW_N biggest draws in the match count. A star
+   draws at the raise paid for in the deal they're on (sr.p), or the one they've built since if it's bigger, so paying for a star buys
+   their draw for the whole deal. The floor is what makes building a few stars beat spreading it thin: tools/star-push.py checks that */
+let DRAW_F=10000,DRAW_P=2,DRAW_G=.35;const DRAW_N=2,DRAW_MIN=.2;
 const SR_SLACK=3;/* weeks a deal's end can wobble while a show airs; every extension is longer than this */
 (function(){
 const end=w=>AW()+Math.max(0,w.con||0);
 const sum=r=>Math.min(SR_CAP,Object.keys(SR_W).reduce((a,k)=>a+SR_W[k]*(r[k]||0),r.c||0));
-function srOf(w){const r=w&&w.sr;if(!r)return null;if(!(w.own&&end(w)>r.e+SR_SLACK))return r;const c=+(sum(r)*SR_KEEP).toFixed(3);return c>=.01?{e:end(w),c}:null}
+function srOf(w){const r=w&&w.sr;if(!r)return null;if(!(w.own&&end(w)>r.e+SR_SLACK))return r;const p=+sum(r).toFixed(3),c=+(p*SR_KEEP).toFixed(3);return c>=.01?{e:end(w),c,p}:null}
+/* how far past the floor they draw */
+function drawX(w){const r=srOf(w);return r?Math.max(0,Math.max(r.p||0,sum(r))-DRAW_MIN):0}
 function starAdd(w,k){if(!w||!w.own||!SR_W[k])return;const r=w.sr=srOf(w)||{e:end(w)};r[k]=(r[k]||0)+1}
 function starX(w){const r=srOf(w);return r?1+sum(r):1}
 const N=['','a','two','three','four','five','six','seven','eight','nine'];
@@ -33,15 +36,15 @@ function starDid(w){const r=srOf(w);if(!r)return '';const l=[];
 function starPay(w){const x=starX(w);if(x<=1||!w.own)return 0;return Math.max(0,askSal(w)-Math.max(sal(w),Math.round(mkt(w)*askX(w)/x)))}
 function starTip(w){const p=starPay(w);return p?` 🌟 Their price includes ${moSal(p)} for ${starDid(w)}.`:''}
 /* the profile's Contract section */
-function starRow(w){if(!w.own||S.phase!=='season'&&S.phase!=='over')return '';const d=starDid(w);if(!d)return '';const p=starPay(w);
- return `<div class="pf-s pf-wo">🌟 <b>Star raise:</b> ${p?`their next deal asks ${moSal(askSal(w))}, and ${moSal(p)} of it is`:'covered by the salary they\'re on,'} for ${esc(d)}${starX(w)>=1+SR_CAP-1e-9?' (as high as it goes)':''}.${starX(w)-1>=DRAW_MIN-1e-9?` In a main event they draw +${fanK(drawFans(starX(w)-1))} fans, or +${fanK(drawFans(starX(w)-1,1))} and ${Math.round(starBuys(starX(w)-1)*100)}% more buys on a PPV.`:''}</div>`}
+function starRow(w){if(!w.own||S.phase!=='season'&&S.phase!=='over')return '';const d=starDid(w),x=drawX(w);if(!d)return '';const p=starPay(w);
+ return `<div class="pf-s pf-wo">🌟 <b>Star raise:</b> ${p?`their next deal asks ${moSal(askSal(w))}, and ${moSal(p)} of it is`:'covered by the salary they\'re on,'} for ${esc(d)}${starX(w)>=1+SR_CAP-1e-9?' (as high as it goes)':''}.</div>${x>=.01?`<div class="pf-s pf-wo">📣 <b>Draw:</b> +${fanK(drawFans(x))} fans when they main event, or +${fanK(drawFans(x,1))} and ${Math.max(1,Math.round(starBuys(x)*100))}% more buys on a PPV.</div>`:''}`}
 const drawFans=(x,ppv)=>Math.round(x*DRAW_F*(ppv?DRAW_P:1)/100)*100;
 const starBuys=x=>x*DRAW_G;
 const fanK=n=>`${+(n/1000).toFixed(1)}K`;
 /* the main event's draw, read at the bell: {fans, x: the raises that count, say} or null */
-function starDraw(ids,b,ppv){const l=ids.map(id=>S.w[id]).filter(w=>w&&w.own===b).map(w=>[w,starX(w)-1]).filter(a=>a[1]>=DRAW_MIN-1e-9).sort((p,q)=>q[1]-p[1]).slice(0,DRAW_N);if(!l.length)return null;
+function starDraw(ids,b,ppv){const l=ids.map(id=>S.w[id]).filter(w=>w&&w.own===b).map(w=>[w,drawX(w)]).filter(a=>a[1]>=.01).sort((p,q)=>q[1]-p[1]).slice(0,DRAW_N);if(!l.length)return null;
  const x=l.reduce((a,p)=>a+p[1],0),fans=drawFans(x,ppv);return {fans,x,say:`🌟 ${l.map(p=>p[0].name).join(' and ')} drew +${fanK(fans)} fans${ppv?' and sold more PPV buys':''}.`}}
-Object.assign(window,{starDraw,starBuys,srOf,starAdd,starX,starDid,starPay,starTip,starRow});
+Object.assign(window,{starDraw,drawX,starBuys,srOf,starAdd,starX,starDid,starPay,starTip,starRow});
 hookStep('applyMatch','star raises',{before(c,m){const t=m&&m.title&&S.titles[m.title];c.h=t?t.holders.slice().sort().join():null},
  after(c,out,m,res,ctx){try{if(!m||!m.sides||m.nc||m.type==='squash')return;const win=m.sides[m.winner]||[],all=m.sides.flat();const t=m.title&&S.titles[m.title];
   if(t&&t.holders.length&&t.holders.slice().sort().join()!==c.h)t.holders.forEach(id=>{if(win.includes(id))starAdd(S.w[id],'t')});
