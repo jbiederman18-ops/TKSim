@@ -159,10 +159,10 @@ window.aceReveal=aceReveal;
 const aceLocked=()=>typeof mpLocked==='function'&&mpLocked();
 window.acePick=function(){if(aceLocked())return;const c=aceChaser('p');if(c)return aceRoad(c.id);if(aceOf('p')||!aceOpen())return;
  const l=ownList('p').filter(w=>!w.retd&&!w.inj).sort((a,b)=>aceGap(a)-aceGap(b)||b.pop-a.pop);
- const grid=x=>`<div class="cgrid">${x.map(w=>{const [p,r]=aceShort(w);return wcard(w,{info:p||r?[p?`+${p} pop`:'',r?`+${r} ring`:''].filter(Boolean).join(' · '):'Good enough now',on:`aceGo('${w.id}')`})}).join('')}</div>`;
+ const grid=x=>`<div class="cgrid">${x.map(w=>{const [p,r]=aceShort(w);return wcard(w,{info:p||r?[p?`+${p} pop`:'',r?`+${r} ring`:''].filter(Boolean).join(' · '):'Ace material',on:`aceGo('${w.id}')`})}).join('')}</div>`;
  const A=l.filter(w=>!aceGap(w)),B=l.filter(w=>aceGap(w)>0&&aceGap(w)<=ACE_NEAR),C=l.filter(w=>aceGap(w)>ACE_NEAR);
  openModal(`<div class="h mhd mt">${aceSpade()} Who are you building your show around?</div><p class="muted" style="margin-top:0">They need ${ACE_POP} popularity and ${ACE_RING} In-ring to be crowned. Each card shows what they still have to gain.</p>
- ${A.length?`<div class="h small mt">Good enough now</div>${grid(A)}`:''}${B.length?`<div class="h small mt">Within reach</div>${grid(B)}`:''}${C.length?`<details class="mt"${A.length||B.length?'':' open'}><summary class="h small">A long road (${C.length})</summary>${grid(C)}</details>`:''}
+ ${A.length?`<div class="h small mt">Ace material</div>${grid(A)}`:''}${B.length?`<div class="h small mt">Within reach</div>${grid(B)}`:''}${C.length?`<details class="mt"${A.length||B.length?'':' open'}><summary class="h small">A long road (${C.length})</summary>${grid(C)}</details>`:''}
  <button class="btn ghost" onclick="closeModal()">Not now</button>`)};
 window.aceGo=function(id,yes){if(aceLocked())return;const w=S.w[id];if(!w||w.own!=='p')return;const why=aceWhy(w);if(why)return toast(why);if(w.inj)return toast(`${w.name} is out injured.`);
  if(yes){if(!aceStart(w))return closeModal();S.aceSeen=2;save();closeModal();go('arcs');arcTabV('act');return aceNameFx(w)}
@@ -213,22 +213,22 @@ hookStep('trCardGoal','the Ace',{after(c,r,w,promo,main){const g=w&&w.own==='p'&
  if(fin?!(main&&curShow().ppv):g.t==='torch')return r;if(!fin&&!aceLeft(g).length)return r;let on=false;try{on=aceTonight(w)}catch(e){}
  const T=g.t==='torch';return {ace:1,on,n:T?'★':`${aceHave(w)}/${ACE_STEPS+1}`,tab:T?'Beat the Ace':fin?'Win tonight':'Face a new style',say:`${T?'The next Ace':'Crowned the Ace'}: ${aceNext(w)}`}}});
 
-/* ---- the profile, Home and the draft ---- */
+/* ---- the profile and Home ---- */
 const aceSpade=()=>`<span class="fg-ace">${fgIc('ace')}</span>`;
 window.aceProfile=function(w){const row=(n,h)=>`<div class="pf-row pf-cr"><span class="fgw">${fgLbl('ace',n)}</span><div class="pf-s">${h}</div></div>`;
  if(isAce(w))return row(FG_S.ace,`${ACE_GIVES.slice(0,3).join('. ')}. They stay the Ace while they're at ${ACE_HOLD}+ popularity and on this show, or until you pass the torch to a challenger.`);
  const mine=w.own==='p'&&S.phase==='season';
  if(w.ax)return mine?row(w.ax.t==='torch'?'The next Ace':'Crowned the Ace',`${esc(aceNext(w))} <button class="chip" onclick="aceRoad('${w.id}')">See the road</button>`):'';
- if(!aceMat(w))return '';const A=mine&&aceOf('p'),nx=A&&!torchWhy(w),open=mine&&aceOpen()&&(A?nx:!aceChaser('p'));
- /* it only says so: naming someone happens on the Arcs tab, nowhere else (the user's call) */
- return row('Ace material',`Popular and skilled enough to be crowned a show's Ace.${open?nx?` Pass them the torch from ${esc(A.name)} on the Arcs tab.`:' Name them on the Arcs tab.':''}`)};
+ /* Ace material: only while the GM is choosing who starts the arc (the reveal has played, and the spot is free). It only says so:
+    naming someone happens on the Arcs tab, nowhere else (both the user's calls) */
+ if(!mine||!aceMat(w)||!aceOpen()||!aceShown()||aceOf('p')||aceChaser('p'))return '';
+ return row('Ace material','Popular and skilled enough to be your Ace. Name them on the Arcs tab.')};
 /* the This week panel on Home (attention.js): the slot is new, the slot is empty, or someone has outgrown the Ace. [line, what it's about] */
 window.aceNews=function(){if(!S||S.phase!=='season'||S.camp&&S.camp.st==='on'||!aceOpen())return null;const a=(f,t)=>`<a href="#" onclick="${f};return false">${t} ›</a>`;
  if(aceWait())return [`<b>A special arc is here.</b> ${a(`go('arcs')`,'See what it is')}`,'new'];
  const A=aceOf('p');if(!A)return aceChaser('p')?null:[`<b>Your show has no Ace.</b> ${a("go('arcs')",'Choose who to build around')}`,'open'];
  const t=torchList()[0];return t&&t.pop>=A.pop?[`<b>${esc(t.name)}</b> is big enough to take the torch from ${esc(A.name)}. ${a("go('arcs')",'See what it takes')}`,'torch'+t.id]:null};
-window.aceTag=w=>S&&S.phase==='draft'&&aceMat(w)?`<span class="tcnew tcace">Ace material</span>`:'';
-(function(){const s=document.createElement('style');s.textContent=`.tkc .tcnew.tcace{background:${FG_C.ace};color:#1b1406}.key .fg-ace{color:inherit}.key .fg-ace .fgi{width:20px;height:20px;margin:0}
+(function(){const s=document.createElement('style');s.textContent=`.key .fg-ace{color:inherit}.key .fg-ace .fgi{width:20px;height:20px;margin:0}
 .aceslot{border:2px solid var(--gold)!important}.aceslot .aact:first-child{padding-bottom:2px}.aceslot .aslot{border:0;margin:0;padding:6px 4px}.aceslot .aact+.aslot{border-top:1px solid rgba(255,255,255,.08);padding-top:12px;margin-top:10px}
 .aceslot .amside{flex:none;align-self:center;position:relative;z-index:0;overflow:visible}.aceslot .aact{overflow:hidden}.aceslot .acq{display:block;margin:10px 0 8px;font:800 italic 22px/1.1 'BC','Barlow Condensed',sans-serif;color:#fff}
 .acg{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px}.acg span{opacity:.55}.acg span.on,.acg span *{opacity:1}
