@@ -444,7 +444,7 @@ function slotHtml(i){const c=card(),sl=c[i];let act=i===TC.act&&!locked();const 
  const empty=!idsOf(i,m).length;
  const live=act&&TC.open;const sum=empty&&!live?''
   
-  :!promo&&op&&!empty?`<div class="tcsum"><b>${esc(MT.open.n)}</b> · Someone answers live${m.open&&m.open.hope&&W_(m.open.hope)?` · crowd wants ${esc(W_(m.open.hope).name)}`:''}</div>`
+  :!promo&&op&&!empty?`<div class="tcsum"><b>${esc(MT.open.n)}</b> · Someone answers live${ocRunTxt(m)}${m.open&&m.open.hope&&W_(m.open.hope)?` · crowd wants ${esc(W_(m.open.hope).name)}`:''}</div>`
   :!promo&&d&&fl?`<div class="tcsum"><b>${esc(spName(d)||MT[d.type].n)}</b> · ${isSp(d)&&d.sides.length<SPK[d.sp].size?`${d.sides.length} of ${SPK[d.sp].size} entrants${d.sides.length<spMin(d)?` · at least ${spMin(d)}`:''}`:`${d.sides.length} entrants`}${d.sides[d.winner]?` · ${esc(sideName(d.sides[d.winner]))} wins`:''}</div>`
   :!promo&&d?`<div class="tcsum"><b>${esc(MT[d.type].n)}</b> · ${esc(sideName(d.sides[d.winner]))} ${ro?'advances':'wins'}${pr?` · <span class="gold">${pr.kind==='contract'?'Contracted':pr.kind==='shot'?'Earned title shot':'Promised'}</span>`:''}</div>`:'';
  const tl=tellFor(i);const pl=!promo&&d&&!empty?tcPipLine(d,curShow()):'';
@@ -521,7 +521,7 @@ function dockHtml(){const i=TC.act;const sl=card()[i];if(!sl||!TC.open){TC.shown
  else if(TC.mode==='r'&&!promo&&sl.d)body=riHtml(i);
  else if(TC.mode==='x'||TC.mode==='t'){const xs=extras(i,TC.mode);body=xs.length?`<div class="tcgx${promo?' lo tcpt':''}${TC.mode==='t'?' tct':''}">${xs.map(x=>`<div class="tx ${x.fit?'fit':''} ${x.on?'on':''} ${x.dis?'dis':''}" data-tcx="${esc(x.x)}" tabindex="0" role="button"${x.dis?' aria-disabled="true"':''}><span class="txk">${esc(x.k)}</span><b class="txn${x.sm?' sm':''}">${esc(x.n)}</b><span class="txd">${esc(x.d)}</span>${x.c||''}</div>`).join('')}</div>`:`<div class="tcempty">${promo?'Pick who’s on the mic first.':TC.mode==='t'&&sl.d?noTitleWhy(sl.d):'Fill both sides first.'}</div>`}
  else if(!tg&&!TC.rep&&m.type==='squash')body=`<div class="tcempty">${esc(sideName(m.sides[0]))} squashes ${esc(sideName(m.sides[1]))}. Tap someone on the card to swap them, or:</div><div class="tcsf"><button class="btn sec" data-tcx="l:1">🧑‍🔧 ${m.loc?'Different local talent':'Use local enhancement talent'}</button></div>`;
- else if(!tg&&!TC.rep&&m.type==='open'){const h=m.open&&m.open.hope&&W_(m.open.hope);body=`<div class="tcempty">🎤 ${esc(sideName(m.sides[0]))} throws the door open — someone answers live.${h?` The crowd is hoping for <b>${esc(h.name)}</b>: give them that (or someone bigger) and the place erupts.`:''}</div>`}
+ else if(!tg&&!TC.rep&&m.type==='open'){const h=m.open&&m.open.hope&&W_(m.open.hope);body=`<div class="tcempty">🎤 ${esc(sideName(m.sides[0]))} throws the door open — someone answers live.${h?` The crowd is hoping for <b>${esc(h.name)}</b>${ocHopeWhy(ocIssuer(m),h)?`, ${ocHopeWhy(ocIssuer(m),h)}`:''}: if they answer (or someone bigger does), the place erupts.`:''}${ocRun(ocIssuer(m))>=2?` ${ocRun(ocIssuer(m))} in a row so far: whoever ends the run becomes a bigger star.`:''}</div>`}
  else if(!tg&&!TC.rep)body=`<div class="tcempty">Card's full — pick a bigger match or tap someone to swap.</div>`;
  else{const l=sheetCards(i,m,tg);
   const lt=m.type==='squash'&&tg&&tg.t==='side'&&tg.i===1&&!TC.rep?`<div class="tcsf"><button class="btn sec" data-tcx="l:1">🧑‍🔧 Use local enhancement talent — costs nothing</button></div>`:'';
