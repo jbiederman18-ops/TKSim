@@ -38,7 +38,7 @@ const body=()=>BODY=BODY||fetch('bodies3d.bin').then(r=>{if(!r.ok)throw new Erro
 const B='Hips Spine Spine1 Spine2 Neck Head LShoulder LArm LFore LHand LUp LLeg LFoot RShoulder RArm RFore RHand RUp RLeg RFoot'.split(' ').reduce((o,n,i)=>(o[n]=i,o),{});
 /* ---------- a pose, worked out bone by bone ---------- */
 const I3=[1,0,0,0,1,0,0,0,1];
-function rig(M,bd,P,foe){const R=new Array(M.nb).fill(I3),X=[],J=bd.at,root=eul(P.hips),ch=mul(root,eul(P.c)),hd=mul(ch,eul(P.h)),part=k=>mul(root,eul(P.c.map(v=>v*k)));
+function rig(M,bd,P,foe){const R=new Array(M.nb).fill(I3),X=[],J=bd.at,root=P.roll?mul(eul(P.hips),spin([0,1,0],P.roll)):eul(P.hips),ch=mul(root,eul(P.c)),hd=mul(ch,eul(P.h)),part=k=>mul(root,eul(P.c.map(v=>v*k)));
  R[0]=root;R[1]=part(.33);R[2]=part(.7);R[3]=ch;R[4]=mul(ch,eul(P.h.map(v=>v*.5)));R[5]=hd;
  X[0]=[0,0,0];const put=i=>{const p=M.par[i];X[i]=add(X[p],ap(R[p],add(J(i),J(p),-1)))};for(let i=1;i<6;i++)put(i);
  /* an arm bent into its own body goes round it instead: first the elbow is pushed out to the skin, then the hand */
@@ -46,7 +46,8 @@ function rig(M,bd,P,foe){const R=new Array(M.nb).fill(I3),X=[],J=bd.at,root=eul(
  const limb=(S,sx)=>{const s=B[S+'Shoulder'],a=s+1,f=s+2,h=s+3,q=S==='L'?P.la:P.ra;let u=norm(ap(ch,q.slice(0,3))),d=norm(ap(ch,q.slice(3)));const lift=y=>clamp(y+.3,0,1.2)*24*sx;
   R[s]=mul(ch,spin([0,0,1],lift(norm(q)[1])));put(s);put(a);
   const g=P.gr&&P.gr[S];if(g&&P.gw>0&&(foe||g[0]==='@')){/* reach for a spot on the other body, or a place on the stage */const t=g[0]==='@'?g[1]:add(add(foe.X[B[g[0]]],ap(foe.R[B[g[0]]],g[1]),foe.k||1),foe.at),p=add(X[a],P.at0||P.at),v=add(t,p,-1),l1=Math.hypot(...add(J(f),J(a),-1)),l2=Math.hypot(...add(J(h),J(f),-1)),dd=clamp(Math.hypot(...v),1,(l1+l2)*.99),n=norm(v),c=(l1*l1+dd*dd-l2*l2)/(2*l1*dd),el=ap(ch,[sx*.8,-.5,-.3]),e=norm(add(el,n,-dot(el,n))),uu=add([n[0]*c,n[1]*c,n[2]*c],e,Math.sqrt(Math.max(0,1-c*c))),ff=norm(add([n[0]*dd,n[1]*dd,n[2]*dd],uu,-l1));u=norm(add([u[0]*(1-P.gw),u[1]*(1-P.gw),u[2]*(1-P.gw)],uu,P.gw));d=norm(add([d[0]*(1-P.gw),d[1]*(1-P.gw),d[2]*(1-P.gw)],ff,P.gw))}
-  if(bd.rad)[u,d]=clear(a,f,h,u,d);
+  const hh=P.hh?P.hh[S==='L'?0:1]:0;if(hh>0){/* a hand to their own head */const v=add(add(X[5],ap(hd,[sx*1.75,2.1,1.15])),X[a],-1),l1=Math.hypot(...add(J(f),J(a),-1)),l2=Math.hypot(...add(J(h),J(f),-1)),dd=clamp(Math.hypot(...v),1,(l1+l2)*.99),n=norm(v),c=clamp((l1*l1+dd*dd-l2*l2)/(2*l1*dd),-1,1),under=clamp(-ap(ch,[sx,0,0])[1]*1.6,0,1),el=ap(ch,[sx*(1-under),-.15-under*.5,.55+under*.6]),e=norm(add(el,n,-dot(el,n))),uu=add([n[0]*c,n[1]*c,n[2]*c],e,Math.sqrt(1-c*c)),ff=norm(add([n[0]*dd,n[1]*dd,n[2]*dd],uu,-l1)),m=(x,y)=>norm(add([x[0]*(1-hh),x[1]*(1-hh),x[2]*(1-hh)],y,hh));u=m(u,uu);d=m(d,ff)}
+  if(bd.rad&&hh<.6)[u,d]=clear(a,f,h,u,d);
  const u0=norm(add(J(f),J(a),-1)),f0=norm(add(J(h),J(f),-1)),h0=cross(u0,[0,0,1]);let hg=cross(u,d);const l=Math.hypot(...hg);if(l<.35)hg=add(hg,cross(u,ap(ch,[0,.25,1])),(.35-l)*2);
   R[a]=mul(frame(u,hg),tr(frame(u0,h0)));put(f);R[f]=mul(frame(d,hg),tr(frame(f0,h0)));put(h);R[h]=R[f]};
  const leg=(S,sx)=>{const a=B[S+'Up'],f=a+1,h=a+2,q=S==='L'?P.ll:P.rl,toe=norm(ap(root,[sx*(P.toe??.3),0,1]));let u=norm(ap(root,q.slice(0,3))),d=norm(ap(root,q.slice(3,6)));put(a);const u0=norm(add(J(f),J(a),-1)),f0=norm(add(J(h),J(f),-1)),h0=cross(u0,[0,0,-1]);let hg=cross(u,d);const l=Math.hypot(...hg),k=cross(u,add([0,0,0],toe,-1));if(l<.35||dot(hg,k)<0)hg=k;
@@ -368,7 +369,7 @@ const MOVES={
   [4.02,A(FLAT,-5,80,{z:3.2,la:[.9,-.2,-.1,.75,-.5,.05]}),down(4.7),{hit:1.4,fx:'slam',at:4.7}],[4.4,A(FLAT,-5,80,{z:3.2}),down(4.7)],[4.7,A(SQUAT,-5.4,50,{z:2.8,hips:[0,-14,0],la:[.8,-.7,-.3,.4,-.9,.1]}),down(4.7)],...WIN(5.0,-7.2,down(4.7))]}
 };
 /* between two keys */
-function blend(a,b,t){const l=(x,y)=>x+(y-x)*t,ar=(x,y)=>x.map((v,i)=>l(v,y[i])),o={gr:b.gw?b.gr:a.gr};if(a.gw&&b.gw&&a.gr&&b.gr)o.gr=Object.fromEntries(Object.keys(b.gr).map(S=>{const p=a.gr[S],q=b.gr[S];return [S,p&&p[0]==='@'&&q[0]==='@'?['@',ar(p[1],q[1])]:q]}));for(const k of['hips','c','h','la','ra','ll','rl','at','hd'])o[k]=ar(a[k],b[k]);for(const k of['g','gw','toe','orb','fz'])o[k]=l(a[k],b[k]);return o}
+function blend(a,b,t){const l=(x,y)=>x+(y-x)*t,ar=(x,y)=>x.map((v,i)=>l(v,y[i])),o={gr:b.gw?b.gr:a.gr};if(a.gw&&b.gw&&a.gr&&b.gr)o.gr=Object.fromEntries(Object.keys(b.gr).map(S=>{const p=a.gr[S],q=b.gr[S];return [S,p&&p[0]==='@'&&q[0]==='@'?['@',ar(p[1],q[1])]:q]}));for(const k of['hips','c','h','la','ra','ll','rl','at','hd'])o[k]=ar(a[k],b[k]);for(const k of['g','gw','toe','orb','fz'])o[k]=l(a[k],b[k]);if(a.roll||b.roll)o.roll=l(a.roll||0,b.roll||0);if(a.hh||b.hh)o.hh=ar(a.hh||[0,0],b.hh||[0,0]);return o}
 function when(K,t,i){let k=0;while(k<K.length-2&&t>=K[k+1][0])k++;const p=K[k],q=K[k+1],u=clamp((t-p[0])/(q[0]-p[0]),0,1),hit=q[3]&&q[3].hit>=.5,P=blend(p[i],q[i],hit?u*u:u*u*(3-2*u));if(K.sh)P.at=add(P.at,K.sh(t));return P}
 /* ---------- one frame of the pair ---------- */
 /* how low the head reaches, hair and hat too: it's bigger than the mesh under it */
@@ -418,21 +419,23 @@ function fit(M,K,ka,kb){const A=bodyOf(M,ka),Q=bodyOf(M,kb),R=M.b[1],v=new Float
 /* the move a match ends with: the one asked for, a team's own (boutteam.js), or the winner's finisher */
 const moveOf=o=>{const mate=(o.more||[])[0],team=mate&&mate.ally&&window.BOUT.teamPath,m=MOVES[o.move];return m&&(m.s!=='tag'||team)?o.move:team&&!m?window.BOUT.teamOf(o.w,mate.w):finOf(o.w)};
 const PATHS=new Map(),pathOf=(M,o,kw,kl,km)=>{const m=moveOf(o),tag=MOVES[m].s==='tag',n=(o.more||[]).length,key=[m,tag?o.more[0].w.id:'',kw.build,kl.build,o.w.id,o.l.id,n,(o.more||[]).filter(q=>q.ally).length,o.item].join();if(!PATHS.has(key)){if(PATHS.size>12)PATHS.clear();if(tag)o=Object.assign({},o,{lift:MOVES[m].lift?window.BOUT.lifter(M,kw,km):''});let k0=MOVES[m].k(o);const br=n&&window.BOUT.melee?window.BOUT.melee(k0,o.more):null;PATHS.set(key,(async()=>{let K,sh;if(tag)({K,sh}=await window.BOUT.teamPath(M,k0,br,o,kw,kl,km));else{if(br)k0=br.K;K=fit(M,k0,kw,kl)}K.mv=MOVES[m];K.o=o;if(br){K.gap=br.gap;K.crowd=br.crowd;K.hits=br.hits}if(!tag)K.dz=await apart(M,K,{id:1,kit:kw},{id:2,kit:kl},K[K.length-1][0]-.35);if(K.crowd&&window.BOUT.party)window.BOUT.party(K,poses(K,K.find(k=>k[3]&&k[3].win)[0]+.4)[0].at);K.ft=[1,2].map(i=>steps(M,K,i,bodyOf(M,i===1?kw:kl),K[K.length-1][0]));if(sh)K.crowd[0].K.sh=sh;K.sq=writhe(K);return K})())}return PATHS.get(key)};
-/* DOWN, NOT OUT: once the loser is flat for good they hold their head, roll, kick and try to get up, so nobody looks dead. SQ: what they go through, on their back and face down;
+/* DOWN, NOT OUT: once the loser is flat for good they hold their head, roll, kick and try to get up, so nobody looks dead. SQ: what they go through, on their back and face down (roll: how far onto their side, towards us; hh: which hands hold the head, placed in rig());
    writhe() finds when it starts (after the last hit, or once the winner is off them), squirm() gives the pose */
 const SQ={up:[
-  {c:[-8,22,-6],h:[8,20,8],la:[.45,.35,.8,-.55,.8,.25],ll:[.3,-.35,.9,.08,-.95,-.4],rl:[-.26,-.95,.2,-.1,-1,-.1]},
-  {c:[16,10,8],h:[-22,8,-12],la:[.45,.4,.75,-.5,.85,.2],ra:[-.95,-.25,-.05,-.75,.2,.65],ll:[.35,-.6,.7,.12,-.9,-.55],rl:[-.3,-.5,.85,-.05,-.9,-.5]},
-  {c:[-14,4,-8],h:[20,-6,12],la:[.95,-.15,-.05,.8,.35,.1],ra:[-.5,-.55,.65,.75,-.1,.6],ll:[.28,-.95,.15,.1,-1,-.05],rl:[-.3,-.25,.95,-.1,-.95,-.3]},
-  {c:[0,34,0],h:[0,18,0],la:[.8,-.5,.3,.3,-.6,.75],ll:[.32,-.6,.7,.1,-.85,-.6],rl:[-.28,-.9,.35,-.1,-1,-.15]},
-  {c:[6,-10,4],h:[-10,-14,-6],la:[.9,.1,.1,.7,.6,.25],ra:[-.45,.35,.8,.55,.8,.25],ll:[.3,-.9,.35,.1,-1,-.15],rl:[-.3,-.6,.7,-.1,-.9,-.5]}],
+  {roll:0,hh:[1,1],c:[0,20,0],h:[0,14,8],ll:[.3,-.35,.9,.08,-.95,-.4],rl:[-.26,-.8,.5,-.1,-1,-.3]},
+  {roll:72,hh:[1,1],c:[0,30,0],h:[0,18,-6],ll:[.2,-.3,.95,.08,-.85,-.65],rl:[-.2,-.5,.85,-.06,-.8,-.75]},
+  {roll:58,hh:[1,1],c:[0,18,0],h:[0,8,8],ll:[.2,-.75,.6,.06,-.9,-.4],rl:[-.2,-.25,.95,-.06,-.85,-.6]},
+  {roll:-8,hh:[1,1],c:[0,-4,0],h:[0,-6,-8],ll:[.3,-.6,.75,.1,-.95,-.45],rl:[-.3,-.92,.3,-.1,-1,-.2]},
+  {roll:-20,hh:[1,1],c:[0,24,0],h:[0,14,6],ll:[.25,-.35,.9,.06,-.9,-.55],rl:[-.2,-.65,.7,-.06,-.9,-.55]},
+  {roll:0,hh:[1,0],c:[0,32,0],h:[0,16,0],ra:[-.8,-.5,.3,-.3,-.6,.75],ll:[.3,-.9,.3,.1,-1,-.15],rl:[-.3,-.4,.9,-.1,-.9,-.5]}],
  dn:[
-  {c:[8,-22,0],h:[14,-20,8],la:[.6,.2,.75,.2,.8,.5],ll:[.2,-1,.02,.05,-.35,-.95],rl:[-.2,-1,.02,-.05,-1,-.05]},
-  {c:[-10,-4,0],h:[-16,-4,-8],la:[.7,.7,.1,.2,1,.1],ra:[-.5,.45,.6,.4,.85,.2],ll:[.22,-1,.05,.05,-1,-.05],rl:[-.22,-1,.02,-.05,-.3,-.95]},
-  {c:[0,-34,0],h:[0,-26,0],la:[.45,-.2,.9,.1,.25,1],ll:[.3,-.85,.5,.1,-.9,-.45],rl:[-.22,-1,.05,-.05,-.8,-.6]},
-  {c:[6,0,0],h:[20,6,6],la:[.8,.6,.1,.4,.9,.1],ra:[-.5,.45,.6,.4,.85,.2],ll:[.2,-1,.02,.05,-.7,-.7],rl:[-.2,-1,.02,-.05,-.4,-.9]}]};
+  {roll:0,hh:[1,1],c:[0,-4,0],h:[0,-4,8],ll:[.2,-1,.02,.05,-.35,-.95],rl:[-.2,-1,.02,-.05,-1,-.05]},
+  {roll:74,hh:[1,1],c:[0,28,0],h:[0,16,-6],ll:[.2,-.35,.95,.06,-.85,-.65],rl:[-.2,-.55,.8,-.06,-.8,-.7]},
+  {roll:100,hh:[1,1],c:[0,20,0],h:[0,10,8],ll:[.2,-.75,.6,.06,-.9,-.4],rl:[-.2,-.3,.95,-.06,-.85,-.6]},
+  {roll:40,hh:[1,1],c:[0,14,0],h:[0,6,-6],ll:[.22,-.8,.5,.05,-.95,-.4],rl:[-.22,-.95,.2,-.05,-.7,-.7]},
+  {roll:0,hh:[1,0],c:[0,-22,0],h:[0,-16,0],ra:[-.45,-.1,.9,-.1,.35,1],ll:[.22,-1,.05,.05,-1,-.05],rl:[-.22,-1,.02,-.05,-.3,-.95]}]};
 const writhe=K=>{const flat=q=>Math.abs(Math.cos(q.hips[1]*rad))<.35&&(q.g>.5||q.at[1]<3)&&q.at[2]>-20;let i=K.length;while(i>1&&flat(K[i-1][2]))i--;if(i>=K.length)return null;const hit=Math.max(0,...K.filter(k=>k[3]&&k[3].hit).map(k=>k[0])),win=(K.find(k=>k[3]&&k[3].win)||K[K.length-1])[0];return {t:Math.max(K[i][0],hit,win-1.3)+.15,up:Math.sin(K[K.length-1][2].hips[1]*rad)<0,n:[...String(K.o.l.id)].reduce((h,c)=>(h*31+c.charCodeAt(0))%97,7)}};
-function squirm(q,t,S){const L=S.up?SQ.up:SQ.dn,b=.62,u=(t-S.t)/b,k=Math.floor(u),at=i=>Object.assign({},q,{ra:mir(L[(i+S.n)%L.length].la),hd:[.25,.25,.35,.35],gw:0,g:1},L[(i+S.n)%L.length]),f=clamp((u-k)/.72,0,1),P=blend(at(k),at(k+1),f*f*(3-2*f)),w=clamp((t-S.t)/.45,0,1),o=blend(q,P,w*w*(3-2*w));o.h=[o.h[0]+Math.sin(t*9)*2.5*w,o.h[1],o.h[2]];if(q.ft)o.ft=Object.fromEntries(Object.keys(q.ft).map(s=>[s,q.ft[s].map(v=>v*(1-w))]));return o}
+function squirm(q,t,S){const L=S.up?SQ.up:SQ.dn,b=.62,u=(t-S.t)/b,k=Math.floor(u),at=i=>Object.assign({},q,{la:[.6,.3,.7,-.4,.8,.3],ra:[-.6,.3,.7,.4,.8,.3],hd:[.6,.6,.2,.2],gw:0,g:1},L[(i+S.n)%L.length]),f=clamp((u-k)/.72,0,1),P=blend(at(k),at(k+1),f*f*(3-2*f)),w=clamp((t-S.t)/.45,0,1),o=(P.roll*=ap(mul(eul(q.hips),spin([0,1,0],90)),[0,0,1])[2]<0?-1:1,blend(q,P,w*w*(3-2*w)));o.h=[o.h[0]+Math.sin(t*8)*4*w,o.h[1],o.h[2]];if(q.ft)o.ft=Object.fromEntries(Object.keys(q.ft).map(s=>[s,q.ft[s].map(v=>v*(1-w))]));return o}
 /* the two poses at a moment, with that done */
 const poses=(K,t)=>{const p=when(K,t,1),q=when(K,t,2);if(K.dz){const [z,y,x,up=0]=K.dz(t);p.at=[p.at[0]+x,p.at[1]+up,p.at[2]+z];q.at=[q.at[0],q.at[1]+y,q.at[2]]}if(q.orb){const y=p.hips[0]*rad;q.at=[q.at[0]-Math.sin(y)*q.orb,q.at[1],q.at[2]-Math.cos(y)*q.orb]}if(K.ft){p.ft=K.ft[0](t);q.ft=K.ft[1](t)}/* they don't stop while the winner climbs back into the card */if(K.sq&&t>K.sq.t)return [p,squirm(q,t>=K[K.length-1][0]-.4&&K.live>t?K.live:t,K.sq)];return [p,q]};
 /* FEET THAT STAY PUT: a foot on the mat stays where it was set down until the body has moved off it, then it's lifted and put down where it'll be needed next, one foot
