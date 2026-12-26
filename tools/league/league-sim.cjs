@@ -14,6 +14,7 @@
 // SKIP=1 skips each reveal once it's seen moving on its own (on by default in every scenario but league.cjs, which tests the reveal; SKIP=0 plays them out).
 // Env: LAT/JIT network latency + jitter per hop in ms (default 150/250), WEEKS, V=1 prints warnings.
 //      TUTON=1 first-time GMs (the opening and the Coach's tours play), ALERTS=1 the browser offers turn alerts (the prompt after joining),
+//      (without it, every GM answers "Skip tutorial", through __hc, so no tour or tip comes up)
 //      AS=1 an All Stars league
 //      GMS number of GMs (2–4, default 3), DESK=1 desktop windows (1440×900) instead of phones.
 //      PHONE=C puts those GMs (C, or e.g. CD) on a phone while the rest follow DESK — e.g. GMS=3 DESK=1 PHONE=C: two desktops and a phone
@@ -83,8 +84,8 @@ async function mkPage(b, who, uid, vp) {
   await ctx.route('**/photos/pack/**', r => r.fulfill({ status: 404, body: '' }));
   await ctx.route('**/sw.js', r => r.fulfill({ status: 404, body: '' }));
   await ctx.exposeBinding('__fb', (src, j) => handle(who, JSON.parse(j)));
-  await ctx.addInitScript(([uid, tut, EVT, AL]) => { window.__UID = uid; window.__EVENTS = EVT; window.__ALERTS = AL; try { if (!localStorage.getItem('tksim_tut')) localStorage.setItem('tksim_tut', tut) } catch (e) { }
-    window.__hc = () => { if (!(typeof XR_INTRO !== 'undefined' && XR_INTRO)) closeModal() }; window.__EV = []; window.__ev = s => { window.__EV.push([Date.now(), s]); if (window.__EV.length > 400) window.__EV.shift() }; }, [uid, TUT, !!process.env.EVENTS, !!process.env.ALERTS]);
+  await ctx.addInitScript(([uid, tut, EVT, AL, TO]) => { window.__UID = uid; window.__EVENTS = EVT; window.__ALERTS = AL; try { if (!localStorage.getItem('tksim_tut')) localStorage.setItem('tksim_tut', tut) } catch (e) { }
+    window.__hc = () => { if (!TO && window.tutSkip) tutSkip(); if (!(typeof XR_INTRO !== 'undefined' && XR_INTRO)) closeModal() }; window.__EV = []; window.__ev = s => { window.__EV.push([Date.now(), s]); if (window.__EV.length > 400) window.__EV.shift() }; }, [uid, TUT, !!process.env.EVENTS, !!process.env.ALERTS, !!process.env.TUTON]);
   const pg = await ctx.newPage(); const errs = [];
   pg.on('pageerror', e => { errs.push(String(e).slice(0, 300)); log('!!', who, 'PAGEERROR', String(e).slice(0, 300)) });
   pg.on('console', m => { if (m.type() === 'error') { errs.push(m.text().slice(0, 300)); log(who, 'console.error', m.text().slice(0, 200)) } else if (process.env.V && m.type() === 'warning') log(who, 'warn', m.text().slice(0, 200)) });

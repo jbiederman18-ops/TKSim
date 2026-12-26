@@ -118,7 +118,9 @@ async def walk(b, ports, seed, vw, steps, report, prefix=''):
     try:
         if not await compare(po, pn, f'{seed}/{vw["width"]} boot', report): return
         n = seed
-        for js in ["startGame()", "closeModal()", "simDraft()", "closeModal&&closeModal()"]:
+        # "Skip tutorial", when both builds have it (v1057): no tours or tips over the screens being compared
+        skip = [await p.evaluate("typeof tutSkip==='function'") for p in (po, pn)]
+        for js in ["startGame()", "tutSkip()" if all(skip) else "closeModal()", "simDraft()", "closeModal&&closeModal()"]:
             n += 1; await reseed((po, pn), n)
             for p in (po, pn):
                 try: await p.evaluate(f"(()=>{{try{{if(typeof TUT!=='undefined'&&TUT&&typeof tutEnd==='function')tutEnd()}}catch(e){{}};{js}}})()")

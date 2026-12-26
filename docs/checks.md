@@ -4,6 +4,9 @@ CLAUDE.md's "Checks to run" table says when to run each; this is how they work. 
 when it fails, so `… | tail -5` is enough to read one (the balance and draft sweeps are tables to read). The Python ones need `pip install playwright` (in Claude's cloud sessions also
 `export CHROME_PATH=/opt/pw-browsers/chromium`).
 
+A check that starts a game on real screens and isn't about the tutorial calls `tutSkip()` (tutorial.js) right after `startGame()` or `newGame()`:
+it answers "Skip tutorial" for that game, so no opening, tour or tip comes up. Only `check-tutorial.py`, `check-camp.py` and `TUTON=1` leagues play them.
+
 ## Proving a refactor changes nothing
 For cleanup that shouldn't change play (moving code, hookStep conversions, removing dead code or CSS), run
 `python3 tools/check-same.py <older-commit>`: it plays the same seeded games (50 weeks — across a season end and the offseason redraft — five seeds and

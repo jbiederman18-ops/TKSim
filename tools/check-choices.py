@@ -369,8 +369,7 @@ async def main(a):
                                      'window.__reseed=n=>{s=(%d+n*7919)>>>0;t=Date.UTC(2026,10,26,12)+n*864e5;q=0}})()' % (a.seed, a.seed))
             await pg.goto(f'http://127.0.0.1:{port}/index.html'); await pg.wait_for_timeout(1200)
             await pg.add_script_tag(content=open(os.path.join(ROOT, 'tools', 'balance-sim.js'), encoding='utf8').read())
-            await pg.evaluate("try{tutPut({tips:false})}catch(e){}")
-            await pg.evaluate("__reseed(1);newGame('Bot','Rival','normal',null,{});(()=>{let g=0;while(S.phase==='draft'&&g++<2000){const c=draftChoice(onClock());if(!c){finishDraft();break}draftPick(c.id,onClock())}})()")
+            await pg.evaluate("__reseed(1);newGame('Bot','Rival','normal',null,{});tutSkip();(()=>{let g=0;while(S.phase==='draft'&&g++<2000){const c=draftChoice(onClock());if(!c){finishDraft();break}draftPick(c.id,onClock())}})()")
             # a few weeks in, so feuds, morale and money have moved
             r = await pg.evaluate("async n=>{__reseed(2);const r=await SIM({diff:'normal',spend:true,checklist:true,from:JSON.stringify(S),weeks:n});S.crisis=null;S.pitch=null;return {errs:r.errs,week:S.week}}", a.weeks)
             if r['errs'] or r['week'] != a.weeks + 1: sys.exit(f"the test game did not play {a.weeks} weeks (it is in week {r['week']}): {r['errs'][:3]}")

@@ -312,7 +312,7 @@ function tutAuto(){/* v238: a draft-tour offer left unanswered (say, on auto-dra
 let XR_INTRO=false;
 function xrIntroSeen(){const l=tutStore().xri;return Array.isArray(l)&&l.includes(S.seed)}
 function xrIntroDue(){return !!(S&&S.phase==='draft'&&S.draft&&!S.draft.supp&&!S.draft.rd&&S.season===1
- &&!(typeof draftRoster==='function'&&draftRoster('p').length)&&!xrIntroSeen())}
+ &&!(typeof draftRoster==='function'&&draftRoster('p').length)&&!xrIntroSeen()&&!tutOff())}
 function xrIntroLine(){const ss=tv('show names',()=>showNames(),{});
  const rk=ON()?tv('league seats',()=>localSeats().find(k=>k!=='p'),'ai'):'ai';
  const rn=tv('rival name',()=>nameOf(rk),''),rs=ss[rk]||'',mine=ss.p||'your show';
@@ -392,6 +392,9 @@ function xrIntroEnd(){if(!XR_INTRO)return;const X=XR_INTRO;if(XR_INTRO.then){con
  if(X.skip)tutOffPut();else if(X.picked&&tutStore().tips===false)tutPut({tips:true});
  if(!X.skip&&S&&S.phase==='draft'&&S.draft&&!S.draft.supp&&!S.draft.rd&&!TUT){try{tutStart('draft')}catch(e){}}
  if(!TUT)setTimeout(()=>{try{tutAuto()}catch(e){}},250)}
+/* what the check tools (tools/) press to get on with the game: the same as answering "Skip tutorial", on whatever page the opening
+   is, or before it comes up */
+window.tutSkip=function(){if(!S)return;const X=XR_INTRO;tutOffPut();if(X&&X.choices===XR_ANSWERS){X.skip=true;xrIntroDone()}else if(TUT)tutEnd(false)};
 /* closing the sheet ends the scene (the closeModal hook); end it here only if that didn't, and never end a scene it started */
 window.xrIntroDone=function(){const X=XR_INTRO;if(X&&X.iv)clearInterval(X.iv);if(typeof closeModal==='function')closeModal();if(XR_INTRO===X)xrIntroEnd()};
 (function(){const c=document.createElement('style');c.textContent=`

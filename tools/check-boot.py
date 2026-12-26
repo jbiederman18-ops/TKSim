@@ -59,7 +59,7 @@ async def boot_checks():
         async with async_playwright() as p:
             exe = os.environ.get('CHROME_PATH')
             b = await p.chromium.launch(**({'executable_path': exe} if exe else {}))
-            steps = ["startGame()", "simDraft()", "closeModal()",
+            steps = ["startGame()", "tutSkip()", "simDraft()", "closeModal()",
                      "let g=0;while(S.phase==='draft'&&g++<2000){const b=onClock();const c=draftChoice(b);if(!c){finishDraft();break}draftPick(c.id,b)}",
                      "closeModal()"] + [f"go('{t}')" for t in ('home', 'book', 'roster', 'arcs', 'titles', 'office')] + ["go('book');suggestFill()", "go('home')", "go('book')"]
             # the same walk on a phone, on a desktop (desk.js takes over at 1100px+) and with the All Stars roster (era90.js's skin)
@@ -82,7 +82,7 @@ async def boot_checks():
                 sbs = ["openCaws()", "sbsEdit()", "sbsText('name','Boot Check');sbsTab('hair')", "sbsSave()", "closeModal();titleNew()"] if label == 'SBS' else []
                 for js in sbs + [pre + steps[0]] + steps[1:]:
                     try:
-                        await q.evaluate(f"(()=>{{try{{if(typeof TUT!=='undefined'&&TUT&&typeof tutEnd==='function')tutEnd()}}catch(e){{}};{js}}})()")
+                        await q.evaluate(f"(()=>{{{js}}})()")
                     except Exception as e:
                         problems.append(f'{label}: {js} failed: {str(e)[:160]}')
                     await q.wait_for_timeout(500)
