@@ -2728,7 +2728,7 @@ function render(){const app=$('#app');
  /* v942: the tab bar stays the same element through every redraw. iOS can lose its grip on a fixed bar that's swapped for a new one
     while the page is still gliding, and the new one then scrolls away with the page */
  if(nav){while(app.firstChild!==nav)app.firstChild.remove();while(nav.nextSibling)nav.nextSibling.remove();nav.insertAdjacentHTML('beforebegin',page);
-  nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.getAttribute('onclick')===`go('${tab}')`))}
+  nav.querySelectorAll('button').forEach(b=>{const k=b.getAttribute('onclick');b.classList.toggle('on',k===`go('${tab}')`);if(k===`go('arcs')`)b.classList.toggle('acegl',typeof aceWait==='function'&&!!aceWait())})}
  else app.innerHTML=page+(bar?navView():'');
  if(keepY!=null&&Math.abs(window.scrollY-keepY)>1)window.scrollTo(0,keepY);pinNav();try{briefAuto()}catch(e){}
  /* v412: the rival takes a beat on the clock so its pick reads as a moment. v418: and it waits (draftHold, tutorial.js) while the opening

@@ -202,13 +202,15 @@ window.aceSlotHtml=function(act){if(!S||S.phase!=='season'||!aceOpen()||aceWait(
  return `<div class="card aceslot"><button class="aslot" onclick="acePick()"><span class="akick"><span>♠️ Crowned the Ace</span><small>Special arc</small></span><span class="acq">Who are you building your show around?</span><b>Choose your star</b></button></div>`};
 
 /* ---- booking: the Goals panel and the card's own tab ---- */
-function aceTonight(w,only){const g=w.ax,sh=curShow(),ms=(S.card&&S.card.p||[]).filter(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.sides&&sl.d.sides.every(s=>s.length&&s.every(id=>S.w[id]))),last=ms.length>=3?ms[ms.length-1]:null;
- return ms.some(sl=>{const d=sl.d;if(!d.sides.flat().includes(w.id))return false;const c={ppv:!!sh.ppv,main:sl===last,won:trWon(d,w.id)};return g.t==='torch'?torchHit(w,d,c,g):aceNew(w,d,c,g).length>0||aceReady(w)&&aceFinale(w,d,c)})}
+function acePend(w){const g=w.ax,sh=curShow(),out=new Set(),ms=(S.card&&S.card.p||[]).filter(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.sides&&sl.d.sides.every(s=>s.length&&s.every(id=>S.w[id]))),last=ms.length>=3?ms[ms.length-1]:null;
+ ms.forEach(sl=>{const d=sl.d;if(!d.sides.flat().includes(w.id))return;const c={ppv:!!sh.ppv,main:sl===last,won:trWon(d,w.id)};
+  if(g.t==='torch'){if(torchHit(w,d,c,g))out.add('fin');return}aceNew(w,d,c,g).forEach(x=>out.add(x));if(aceReady(w)&&aceFinale(w,d,c))out.add('fin')});return [...out]}
+const aceTonight=w=>acePend(w).length>0;
 hookStep('trGoalRows','the Ace',{after(c,r){const w=aceChaser('p')||torchChaser('p');if(!w||!S||S.phase!=='season')return r;let on=false;try{on=aceTonight(w)}catch(e){}
  const T=w.ax.t==='torch';return [{i:'♠️',t:T?'The next Ace':'Crowned the Ace',who:w.name,sub:aceNext(w),right:T?'':`${aceHave(w)}/${ACE_STEPS+1}`,small:on?'✓ Tonight':'',good:on,on:`aceRoad('${w.id}')`}].concat(r||[])}});
 hookStep('trCardGoal','the Ace',{after(c,r,w,promo,main){const g=w&&w.own==='p'&&w.ax;if(!g||promo||S.phase!=='season'||r&&r.on)return r;const fin=g.t==='torch'?torchHot(w,g):aceReady(w);
  if(fin?!(main&&curShow().ppv):g.t==='torch')return r;if(!fin&&!aceLeft(g).length)return r;let on=false;try{on=aceTonight(w)}catch(e){}
- const T=g.t==='torch';return {on,n:T?'★':`${aceHave(w)}/${ACE_STEPS+1}`,tab:T?'Beat the Ace':fin?'Win tonight':'Face a new style',say:`${T?'The next Ace':'Crowned the Ace'}: ${aceNext(w)}`}}});
+ const T=g.t==='torch';return {ace:1,on,n:T?'★':`${aceHave(w)}/${ACE_STEPS+1}`,tab:T?'Beat the Ace':fin?'Win tonight':'Face a new style',say:`${T?'The next Ace':'Crowned the Ace'}: ${aceNext(w)}`}}});
 
 /* ---- the profile, Home and the draft ---- */
 const aceSpade=()=>`<span class="fg-ace">${fgIc('ace')}</span>`;

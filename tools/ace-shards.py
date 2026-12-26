@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+"""The seven shards of the Ace mark (acefx.js): cuts the spade (fanbase.js FG_IC.ace) along the cracks below and prints ACE_SH.
+
+    pip install shapely svgelements && python3 tools/ace-shards.py     # writes the ACE_SH block in acefx.js
+
+C is the middle shard, where the blow lands. RAYS are the cracks running out from its corners to past the edge, each with a kink.
+Every shard is the ground between two cracks, drawn in by half of GAP, so the gaps are even all the way round.
+"""
+import os, re
+from shapely.geometry import Polygon
+from svgelements import Path
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GAP = .62
+C = [(11.4, 7.0), (12.9, 9.6), (16.0, 11.9), (12.9, 13.4), (11.4, 15.3), (9.9, 11.4)]
+RAYS = [[(8.4, 7.8), (4.5, 4.9)], [(16.2, 8.8), (21, 5.2)], [(19.0, 10.8), (25, 12.6)], [(13.7, 15.1), (14, 16.5), (16, 18.6), (25, 19)], [(10.0, 16.5), (8, 18.6), (-1, 19)], [(6.6, 13.4), (-1, 12.0)]]
+# each outer shard: between two rays, then the far corners that close it
+OUT = {'fin': (0, 1, [(21, -2), (4.5, -2)]), 'flip': (1, 2, [(26, 13.6), (26, 5)]), 'chaos': (2, 3, [(26, 19), (26, 13.6)]),
+       'bar': (3, 4, [(25, 25), (-1, 25)]), 'blood': (4, 5, [(-2, 11.2), (-2, 19)][::-1]), 'tech': (5, 0, [(-2, 4.2), (-2, 11.2)][::-1])}
+
+d = re.search(r'''\n ace:'<path d="([^"]+)"''', open(ROOT + '/fanbase.js').read()).group(1)
+p = Path(d); spade = Polygon([(q.x, q.y) for q in (p.point(i / 1600) for i in range(1600))]).buffer(0)
+def shard(k):
+    if k == 'beef': g = Polygon(C)
+    else:
+        a, b, end = OUT[k]; g = Polygon([C[a]] + RAYS[a] + (end if k in ('blood', 'tech') else end[::-1]) + RAYS[b][::-1] + [C[b]])
+    g = (g if g.is_valid else g.buffer(0)).intersection(spade).buffer(-GAP / 2, join_style=2, mitre_limit=2)
+    return max(g.geoms, key=lambda x: x.area) if g.geom_type == 'MultiPolygon' else g
+rows = []; n = lambda v: f'{v:.2f}'.rstrip('0').rstrip('.')
+for k in 'bar tech blood flip chaos beef fin'.split():
+    s = shard(k).simplify(.025); c = s.centroid; q = list(s.exterior.coords)[:-1]
+    rows.append(f" {k}:[{n(c.x)},{n(c.y)},'M" + 'L'.join(f'{n(x)} {n(y)}' for x, y in q) + "Z']")
+    print(k, 'area', round(s.area, 1), 'points', len(q))
+f = ROOT + '/acefx.js'; t = open(f).read()
+t, m = re.subn(r"const ACE_SH=\{.*?\};", lambda _: "const ACE_SH={\n" + ',\n'.join(rows) + '};', t, count=1, flags=re.S); assert m == 1
+open(f, 'w').write(t)

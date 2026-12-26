@@ -532,7 +532,7 @@ function fgLbl(g,t){return `<i class="fg-${g}">${fgIc(g)}${t==null?FG_N[g]:t}</i
 function fgKey(){return FB_G.map(g=>`<span class="fgw fgk">${fgLbl(g)}</span>`).join(' ')}
 /* v398: on cards each group is a solid slanted chip (colored text on photos was hard to read); a second group gets its own chip */
 function fgTag(w,cls){const g=fgOf(w);const card=cls==='tcfg';const ln=g[0]==='und'&&!card&&typeof fgLean==='function'?fgLean(w.id):null;
- if(card)return `<span class="fgw tcfg">${g.map(k=>`<i class="fg-${k}" title="${FG_S[k]}">${fgIc(k)}</i>`).join('')}</span>`;
+ /* on the way to being the Ace, or giving it up: the spade's pieces over their style (acefx.js) */const am=card&&typeof aceCardHtml==='function'?aceCardHtml(w):null;if(card)return `<span class="fgw tcfg">${am||''}${(am?g.slice(1):g).map(k=>`<i class="fg-${k}" title="${FG_S[k]}">${fgIc(k)}</i>`).join('')}</span>`;
  return `<span class="fgw ${cls||''}">${g.map(k=>fgLbl(k,FG_S[k])).join('<b>·</b>')}${ln?`<b>·</b>${fgLbl(ln,'leaning '+FG_S[ln])}`:''}</span>`}
 window.fgOf=fgOf;window.FG_S=FG_S;window.fgIc=fgIc;window.fgLbl=fgLbl;window.fgKey=fgKey;window.fgUnd=fgUnd;window.fgWord=fgWord;window.fgTag=fgTag;
 /* ===================== v399: THE FAN ENGINE =====================
