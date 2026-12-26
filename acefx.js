@@ -56,17 +56,18 @@ const ACE_PX=`.......ff.......
  .....bbbbbbb....
  ......bbbbb.....`;
 const ACE_PK={bar:'b',tech:'t',blood:'l',flip:'p',chaos:'c',beef:'e',fin:'f'},ACE_PC={};
-/* k: a shard's letter, * for the whole spade, or a style for its own mark, without its shading */
-const acePxPath=k=>{const st=FG_PX[k]&&FG_PX[k].split('\n').map(r=>r.trim());if(ACE_PC[k]==null)ACE_PC[k]=ACE_PX.split('\n').map((r,y)=>[...(st?st[y]||'':r.trim()).matchAll(st?/#+/g:k==='*'?/[a-z]+/g:new RegExp(k+'+','g'))].map(m=>`M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`).join('')).join('');return ACE_PC[k]};
-/* on the wrestler card (fgTag, fanbase.js): the size of any other style mark, so it stays flat: a dim outline of the spade, the style small inside
-   it, and each piece a solid gold shard that covers it. The Ace's own mark loses them while someone takes the torch. Half-tone: tonight's card would win it */
+/* k: a shard's letter, * for the whole spade, + for what's inside its one-pixel outline, or a style for its own mark there */
+const acePxPath=k=>{if(ACE_PC[k]!=null)return ACE_PC[k];const G=ACE_PX.split('\n').map(r=>r.trim()),at=(x,y)=>(G[y]||'')[x]||'.',ins=(x,y)=>[[0,0],[1,0],[-1,0],[0,1],[0,-1]].every(([a,b])=>at(x+a,y+b)!=='.'),st=FG_PX[k]&&FG_PX[k].split('\n').map(r=>r.trim());
+ let d='';G.forEach((r,y)=>[...r].forEach((c,x)=>{if(k==='*'?c!=='.':k==='+'?ins(x,y):st?ins(x,y)&&(st[y]||'')[x]==='#':c===k)d+=`M${x} ${y}h1v1h-1z`}));return ACE_PC[k]=d};
+/* on the wrestler card (fgTag, fanbase.js): the size of any other style mark, so it stays flat: the spade's gold outline is the shape to read, the style
+   faint inside it, and the pieces fill it with solid gold, no cracks. The Ace's own mark loses them while someone takes the torch. Half-tone: tonight's card would win it */
 window.aceCardHtml=function(w){if(!w||!w.own||!S||S.phase!=='season')return null;let have,pend=[];
  if(w.ax){have=acePcs(w);if(w.own==='p')try{pend=acePend(w)}catch(e){}}
  else if(isAce(w)){const t=torchChaser(w.own);if(!t)return null;const x=acePcs(t);if(!x.length)return null;have=ACE_P.filter(p=>!x.includes(p))}else return null;
  const u=aceUnder(w),tag=`<i class="fg-${u} amcard" role="img" title="${have.length} of 7 pieces of the Ace" aria-label="${FG_S[u]}, ${have.length} of 7 pieces of the Ace">`,pc=(on,p,d)=>on||pend.includes(p)?`<path class="${on?'on':'pend'}" style="--t:${ACE_TINT[p]}" d="${d}"/>`:'';
- /* Meatopia: its own pixel mark, the spade dim behind the style, each piece in its own gold */
- if(typeof sbsOn==='function'&&sbsOn())return tag+fgIc(u).replace(/(<svg[^>]*>).*<\/svg>/s,(m,o)=>`${o}<path class="amps" d="${acePxPath('*')}"/><path class="ampu" d="${acePxPath(u)}"/></svg>`).replace('</svg>',ACE_P.map(p=>pc(have.includes(p),p,acePxPath(ACE_PK[p]))).join('')+'</svg>')+'</i>';
- return tag+`<svg class="amcu" viewBox="0 0 24 24">${FG_IC[u]}</svg><svg class="amcs" viewBox="1.5 1 21 21"><g class="amco">${FG_IC.ace}</g>${ACE_P.map(p=>pc(have.includes(p),p,ACE_SH[p][2])).join('')}</svg></i>`};
+ /* Meatopia: its own pixel mark, the same, drawn on the 16x16 grid */
+ if(typeof sbsOn==='function'&&sbsOn())return tag+fgIc(u).replace(/(<svg[^>]*>).*<\/svg>/s,(m,o)=>`${o}<path class="amps" d="${acePxPath('*')}"/><path class="ampi" d="${acePxPath('+')}"/><path class="ampu" d="${acePxPath(u)}"/></svg>`).replace('</svg>',ACE_P.map(p=>pc(have.includes(p),p,acePxPath(ACE_PK[p]))).join('')+'</svg>')+'</i>';
+ return tag+`<svg class="amcu" viewBox="0 0 24 24">${FG_IC[u]}</svg><svg class="amcs" viewBox="1.5 1 21 21">${ACE_P.map(p=>pc(have.includes(p),p,ACE_SH[p][2])).join('')}<g class="amco">${FG_IC.ace}</g></svg></i>`};
 /* a segment that added pieces: x={a,o: the Ace being chased,u,uo: their styles,was,now} */
 const ACE_PN={bar:'Big enough for the spot',tech:'Technical piece',blood:'Violent piece',flip:'Flippy piece',chaos:'Chaotic piece',beef:'Beefy piece'};
 window.aceSegHtml=function(x){const w=S.w[x.a],A=x.o&&S.w[x.o];if(!w)return '';const fresh=x.now.filter(p=>!x.was.includes(p)),wait=.6;
@@ -97,9 +98,11 @@ window.aceNameFx=function(w){return new Promise(res=>{const T=w.ax&&w.ax.t==='to
 /* fused */
 .amk.done{animation:amGlow 2.2s .5s ease-in-out infinite}.amk.done .amg{opacity:0}.amk.done .amf svg{animation:amWeld .45s ease-in both!important}.amk.done .amf.new{animation:none}.amk.done .amw{animation:amFuse .8s .3s cubic-bezier(.2,.9,.3,1.3) both}.amk.done .amu{opacity:0;transition:opacity .3s}
 .amk.done:before{content:"";position:absolute;inset:-45%;z-index:-1;background:repeating-conic-gradient(rgba(255,226,140,.3) 0 8deg,transparent 8deg 24deg);-webkit-mask-image:radial-gradient(circle,#000 25%,transparent 68%);mask-image:radial-gradient(circle,#000 25%,transparent 68%);animation:amRays 14s linear infinite,amIn2 .6s .4s ease-out both}
-.tkc .tcfg i.amcard{position:relative}.amcard .fgpx .amps{fill:#5a4318}.amcard .fgpx .ampu{fill:color-mix(in srgb,var(--ct) 82%,#fff)}.tkc.pxc .tcfg i.amcard:not(.prc){background:#17110c}.amcard .fgpx .on{fill:var(--t);stroke:none}.amcard .fgpx .pend{fill:#8a6d2b;stroke:none}
-.amcard .amcu{position:absolute;inset:27%;width:46%;height:46%;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.amcard .amcs{position:absolute;inset:7%;width:86%;height:86%;overflow:visible;stroke-linejoin:round}
-.amcard .amco{fill:none;stroke:#8f702c;stroke-width:1.5}.amcard .amcs .on,.amcard .amcs .pend{fill:#f2c14e;stroke:#000;stroke-width:.7;paint-order:stroke}.amcard .amcs .pend{fill:#8a6d2b}.aceslot .amcard{display:none!important}
+.tkc .tcfg i.amcard{position:relative}.amcard .fgpx .amps,.amcard .fgpx .on{fill:#f2c14e;stroke:none}.amcard .fgpx .ampi{fill:#17110c}.amcard .fgpx .ampu{fill:color-mix(in srgb,var(--ct) 60%,#17110c)}.amcard .fgpx .pend{fill:#8a6d2b;stroke:none}.tkc.pxc .tcfg i.amcard:not(.prc){background:#17110c}.amcard .fgpx .on{fill:var(--t);stroke:none}.amcard .fgpx .pend{fill:#8a6d2b;stroke:none}
+.amcard .amcu{position:absolute;inset:30%;width:40%;height:40%;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.5}.amcard .amcs,.tkc .tcfg .fg-ace:not(.amcard) .fgi:not(.fgpx){position:absolute;inset:5%;width:90%;height:90%;overflow:visible;stroke-linejoin:round}
+.amcard .amco{fill:none;stroke:#f2c14e;stroke-width:1.7}.amcard .amcs .on{fill:#f2c14e;stroke:#f2c14e;stroke-width:.75}.amcard .amcs .pend{fill:#8a6d2b;stroke:#8a6d2b;stroke-width:.75}
+/* the Ace's own mark: the same spade, all gold */.tkc .tcfg .fg-ace:not(.amcard){position:relative}.tkc:not(.pxc) .tcfg .fg-ace:not(.amcard) .fgi{fill:#f2c14e;stroke:#f2c14e}
+.aceslot .amcard{display:none!important}
 .amsg{text-align:center!important}.amsg .amk,.amsg .amd{margin:12px auto 8px}.amsg .amd .amk{margin:0}
 .aceslot .amk.done:before{inset:-22%}
 .aceslot .amrow{display:flex;justify-content:center;padding:14px 0 6px;border-top:1px solid rgba(255,255,255,.08);margin-top:10px}
