@@ -93,7 +93,16 @@ const LOOK_MINE=30,WAS={'sbs-shame-brained-rick':'sbs-shame-brained-elrick','sbs
 function castLook(w){NOW=NOW||Object.fromEntries(sbsCast().map(x=>{const c=sbsMake(x);return [c.id,c.look[c.al]]}));const k=w&&NOW[WAS[w.id]||w.id];
  if(k&&w.look)['f','h'].forEach(a=>{const o=w.look[a];if(o&&Object.keys(o).length<LOOK_MINE)w.look[a]=Object.assign({},k)});return w}
 /* once for each game that's opened; the pictures on Your games' cards go through castLook as they're drawn (facePic, index.html) */
-function sbsLooks(){if(!sbsOn()||S===SEEN)return;SEEN=S;[S.w,...Object.values(S.farm||{}).map(f=>f&&f.r)].forEach(l=>Object.values(l||{}).forEach(castLook))}
+/* and with their names (v1054): someone the cast has renamed takes the new name, in everything the save has written about them too. The id
+   stays the old one. A name the player gave them is left alone: only one that's still ours, or that a gimmick covers for now, changes */
+const WAS_N={'sbs-shame-brained-rick':'Shame-Brained Rick','sbs-shame-brained-erik':'Shame-Brained Erik','sbs-miles-away-sarah-thorud':'“Miles Away” Sarah Thorüd','sbs-miles-away-connor-thorud':'“Miles Away” Connor Thorüd','sbs-madz':'MADZ','sbs-dick-sam-shy':'Dick “Sam” Shy'};
+function castNames(st){const all=[st.w,...Object.values(st.farm||{}).map(f=>f&&f.r)].flatMap(l=>Object.values(l||{})),sw=[];
+ all.forEach(w=>{const o=w&&WAS_N[w.id];if(!o||![w.name,w.aka,w.so&&w.so.old].includes(o))return;const l=sbsCast().find(x=>'sbs-'+slug(x.split('|')[0])===WAS[w.id]),n=l&&l.split('|')[0];
+  if(n&&!all.some(x=>x&&x!==w&&x.name===n))sw.push([o,n])});
+ const team=(st.teams||[]).some(t=>t.n==='Miles Away'&&(t.m||[]).some(id=>/^sbs-miles-away-/.test(id)));if(!sw.length&&!team)return;
+ const fix=v=>{sw.forEach(([o,n])=>{if(v.includes(o))v=v.split(o).join(n)});return team&&v.includes('Miles Away')?v.replace(/(^|[^“])Miles Away(?!”)/g,'$1Distance Lovers'):v};
+ const walk=o=>{for(const k in o){const v=o[k];if(typeof v==='string'){const n=fix(v);if(n!==v)o[k]=n}else if(v&&typeof v==='object')walk(v)}};walk(st)}
+function sbsLooks(){if(!sbsOn()||S===SEEN)return;SEEN=S;castNames(S);[S.w,...Object.values(S.farm||{}).map(f=>f&&f.r)].forEach(l=>Object.values(l||{}).forEach(castLook))}
 window.castLook=castLook;window.sbsLooks=sbsLooks;
 hookStep('render','sbsmode.js: one division',{before(){if(sbsOn()&&S.phase==='rookies'){sbsOpen();save()}sbsFix();sbsLooks();document.documentElement.classList.toggle('mtp',sbsOn())}});
 hookStep('endWeek','sbsmode.js: one division',{before(){sbsFix()}});
