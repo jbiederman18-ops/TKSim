@@ -112,6 +112,7 @@ function light(o,li){const g=(o[0]+o[1]+o[2])/3,v=o.map(q=>clamp(g+(q-g)*1.10,0,
    looks.js rules hair with light and dark strands on a flat colour. Here each of its colours is only a step: which colour it
    belongs to, and whether it is a strand catching the light, a gap between strands or hair lying behind */
 const SHINY=['prof','curly','longcurl','buns','puffpair','topknot','braids','sidebraid','crownbraid','cornrows','boxbraids','viking','dreads','twists','afro','hightop','potter'];
+const LOOPS=['curly','longcurl','prof'];
 function hairKey(r){const K=new Map(),add=(c,v)=>{const n=num(c);if(!K.has(n))K.set(n,v)},hx=v=>rgb(v);
  for(const [h,id] of[[r.hair,0],[r.beard,1]]){if(!h||!h.c||h.k==='none'||h.photo)continue;const c=hx(h.c),hi=hx(h.hi||'#fff'),sh=hx(h.sh||'#000'),lo=hx(h.lo||'#000'),b=[c,id],M=(a,z,t)=>a.map((v,i)=>Math.round(v+(z[i]-v)*t));
   if(h.streak)add(hx(h.streak),[0,id,hx(h.streak)]);
@@ -126,12 +127,12 @@ function combed(G,ink,r,k,C,c,up,cy,back,cov){const n0=GW*GH,K=hairKey(r),cl=new
  for(let p=0;p<n0;p++)if(ink[p]){let n=0,v=null;for(const [a,b] of N8){const q=p+b*GW+a;if(q>=0&&q<n0&&src[q]){n++;if(!v||src[q][0]===0)v=src[q]}}
   if(!v)continue;const x=p%GW,A=q=>q>=0&&q<n0&&src[q],thru=A(p-1)&&A(p+1)||A(p-GW)&&A(p+GW)||A(p-GW-1)&&A(p+GW+1)||A(p-GW+1)&&A(p+GW-1);if(thru||n>4)cl[p]=[-1.6,v[1],v[2]];else if(n&&!back)cl[p]=[-3,v[1],v[2]]}
  const curl=SHINY.includes(k.h),gold=k.hc==='blond',tail=['tail','hightail','wild','ruff'].includes(k.h);
- for(let j=0,p=0;j<GH;j++)for(let i=0;i<GW;i++,p++){const v=cl[p];if(!v)continue;const be=v[1]===1,a=(i-C)/17/Math.max(1,c.st),b=(j-up-8)/40;let s=v[0];
+ for(let j=0,p=0;j<GH;j++)for(let i=0;i<GW;i++,p++){const v=cl[p];if(!v)continue;const be=v[1]===1,a=(i-C)/17/Math.max(1,c.st),b=(j-up-8)/40;let s=v[0];if(s===-1.6&&LOOPS.includes(k.h)&&!be)s=-2.3;/* the lines between curls carry them: they stay dark */
   if(back&&tail){if(s===-2)s=-1}else if(back&&s>=0&&nb(p,q=>src[q]&&src[q][0]===-2)>2)s=-1.2;
   const bow=b+a*a*.12,band=be?.55:curl?.9:Math.abs(bow-.17)<.11||b>.75&&Math.abs(bow-.98)<.10?1:a>.8?.7:.25;
   let t=4.25-Math.max(0,a+.1)*2-Math.max(0,-a-1.05)*1.2-(be?Math.max(0,(j-cy-2)/16)*.8:clamp((b-.55)*.7,0,.5))-(back?.5:0);
   if(a>.6)t=Math.max(t,gold||a<1.2||back?2.6:2.3);
-  t+=s>0?s*band*1.1:s===-3?-9:s;if(band===1&&!s&&a<.45)t+=.3;
+  t+=s>0?s*band*1.1:s===-3?-9:s;if(band===1&&!s&&a<.45)t+=.3;if(curl&&!be)t+=Math.cos(i*.95+j*.3)*Math.cos(j*.95)*.4;/* the shadow side of curls starts curl by curl, not at a line */
   const u=p-GW,w=p-2*GW;if(u>=0&&(cov[u]&&!cl[u]&&!ink[u]||w>=0&&cov[w]&&!cl[w]&&!ink[w]))t-=.9;
   T[p]=s===-3?-3:clamp(Math.round(t),1,5)}
  /* no lone specks */
