@@ -50,12 +50,15 @@ function owed(w,id){if(!mine(w))return '';const r=[];
  const deal=w.con<=8?`<button class="btn pf-deal" onclick="dealNegotiate('${id}')">✍️ New deal · ${plural(w.con,'week')} left</button>`:'';
  return r.length||deal?sec('Needs you',r.join('')+deal):''}
 
+/* what this week does to their stamina: next week's number after a week off (or only a promo), a tag and a singles match, recovery included */
+function nextSta(w){const at=(g,r)=>Math.round(clamp(100-Math.max(0,clamp(w.fat+g,0,100)-r),0,100));const mt=t=>at(fatGain(w,{type:t,stip:'std',sides:[]},false),REC_WORK);
+ return `Next week: <b>⚡${at(0,REC_REST)}</b> no match · <b>⚡${mt("tag")}</b> after a tag · <b>⚡${mt("singles")}</b> after singles`}
 function now(w,id){if(!mine(w))return '';const v=sta(w);const [sw,sc]=staWord(v);const [mi,mw]=typeof moodWord==='function'?moodWord(w.mor):['',''];
  const why=typeof moodTop==='function'?moodTop(w,3):[];const watch=typeof moodWatch==='function'?moodWatch(w):[];
  const fr=typeof fgKnown==='function'?fgKnown(w):[];const ptw=typeof ptwOn==='function'&&ptwOn(w);const tr=S.training.find(t=>t.id===id);
  const tb=f=>`<button class="pf-tg ${tr&&tr.f===f?'on':''}" onclick="train('${id}','${f}')">${f==='ring'?'Ring':'Mic'}</button>`;
  return sec('Right now',
-  row('Stamina',`${sw} <small>${v}</small>`,sc)+
+  row('Stamina',`${sw} ⚡${v}`,sc,w.inj?'':nextSta(w))+
   row('Morale',`${mi} ${mw} <small>${Math.round(w.mor)}</small>`,w.mor<35?'bad':w.mor<50?'warnt':'',[...watch.map(t=>`<b class="warnt">${esc(t)}</b>`),why.length?why.map(([t,x])=>`${esc(t)} <b class="${x>0?'good':'bad'}">${x>0?'+':''}${Math.round(x)}</b>`).join(' · '):''].filter(Boolean).join('<br>'))+
   (ptw?row('😤 Chip on their shoulder',`Through week ${wkOf(w.ptw.until)}`,'good'):'')+
   (fr.length?row('🤝 Friends',fr.map(o=>esc(lastOf(o.name))).join(', ')):'')+

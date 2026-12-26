@@ -74,6 +74,10 @@ function promoOk(p){return !!(p.a&&PT[p.type]&&(PT[p.type].b!=='req'||p.b))}
 /* ---------------- the card ---------------- */
 function condOf(w){if(w.inj)return [w.angle!=null&&AW()<w.angle+2?'Off TV (angle)':'Hurt','b'];const sw=staWord(sta(w));if(sw!=='Fresh')return [sw,sw==='Tired'?'t':'b'];
  if(w.own==='p'&&typeof moodWord==='function'&&w.mor<50)return [moodWord(w.mor)[1],w.mor<35?'b':'t'];return ['Fresh','']}
+/* the line under the stats: the stamina they have left, behind the same ⚡ as the cost on a match type button, then the word when there's more to say */
+const staTxt=(w,word)=>`⚡${sta(w)}${word&&word!=='Fresh'?' '+word:''}`;
+/* the number keeps its own stamina colour, whatever the word beside it (a mood, a headliner rank) is coloured */
+const staPaint=(w,t)=>{const s=`⚡${sta(w)}`;return t===s||t.startsWith(s+' ')?`<span class="stn ${staCls(sta(w))}">${s}</span>${esc(t.slice(s.length))}`:esc(t)};
 /* v344: the stat strip — Ring, Mic and Pop instead of one overall, since matches run on Ring (and Pop) and promos on Mic (and Pop).
  v346: photo shows further down behind the text (lighter, lower fade; shadowed text) and tighter spacing. v345: one plain line under the name (no boxes over the photo); the best stat is bold white (gold stays for champions), none on a tie. */
 function tcStrip(w,lit){const v=[['r','R',w.ring],['m','M',w.mic],['p','P',w.pop]].map(([k,l,x])=>[k,l,Math.round(x)]);const hi=Math.max(...v.map(x=>x[2]));const one=v.filter(x=>x[2]===hi).length===1;
@@ -82,12 +86,12 @@ function tcStrip(w,lit){const v=[['r','R',w.ring],['m','M',w.mic],['p','P',w.pop
 /* v625: a New Haircut payoff leaves the wrestler in the purple wig for good (w.wig, or a haircut payoff in the arc log for saves before it was kept; -1 once another arc's hairstyle replaced it). props.js draws it with the other arc props */
 function wigOn(w){return !!(w&&(w.wig>0||w.wig==null&&S&&(S.arcLog||[]).some(e=>e.k==='haircut'&&e.a===w.id)))}
 window.wigOn=wigOn;
-function tcCard(w,o){o=o||{};/* o.goal: the trait goal this segment can move along (trCardGoal) */const gl=o.goal;const [cw,cc]=condOf(w);const t=titlesOf(w.id)[0];const worn=!o.noWear&&(sta(w)<100-FAT_OK||w.inj);
+function tcCard(w,o){o=o||{};/* o.goal: the trait goal this segment can move along (trCardGoal) */const gl=o.goal;const [cw,cc]=condOf(w);const num=!o.noWear&&!w.inj&&w.own;const t=titlesOf(w.id)[0];const worn=!o.noWear&&(sta(w)<100-FAT_OK||w.inj);
  /* a pixel wrestler in Meatopia: the picture on top, everything written on a plate under it (sbsmode.js) */const pic=hasPhoto(w)?portrait(w):'',px=pic.includes('class="ct-');
  let cls=['tkc',px?'pxc '+w.fgc:'',w.al==='f'?'fc':'hl',t?'ch':'',worn?'worn':'',o.used?'used':'',o.cls||''].join(' ');
  /* the gold headliner banner (starraise.js), top right; a tab beside it gets narrower, a Debut flag drops under it */const hb=!o.nofg&&typeof hlBadge==='function'?hlBadge(w):'';if(hb)cls+=' hln';
- return `<div class="${cls}" data-tcw="${w.id}" ${o.attr||''} tabindex="0" role="button" aria-label="${esc(w.name)}, ring ${Math.round(w.ring)}, mic ${Math.round(w.mic)}, pop ${Math.round(w.pop)}${t?', '+esc(t.n)+' champion':''}${typeof fgWord==='function'?(fgUnd(w)?', undiscovered':', '+esc(fgWord(w))+' fans'):''}${gl?', ambition, '+esc(gl.say):''}, ${cw}${o.tab?', '+esc(o.tab):''}">
- <div class="tcf ${pic?'ph':''}">${pic?`<div class="tcp">${pic}</div>`:`<div class="tcg">${esc(initials(w.name))}</div>`}${typeof propsHtml==='function'?propsHtml(w,o):''}${hb}${o.tab?`<span class="tct ${o.tabc||''}">${esc(o.tab)}</span>`:''}<div class="tcb">${typeof fgTag==='function'&&!o.nofg?(o.pair&&typeof pairChip==='function'?fgTag(w,'tcfg').replace(/<\/span>$/,pairChip(o.pair)+'</span>'):fgTag(w,'tcfg')):''}${gl&&!gl.ace?`<span class="tcgo${gl.on?' on':''}" title="${esc(gl.say)}">🎯 ${esc(gl.n)}</span>`:''}${px?cardName(o.name||w.name):`<b class="tcn${(o.name||w.name).length>40?' ln xl':(o.name||w.name).length>13?' ln':''}">${esc(o.name||w.name)}</b>`}${tcStrip(w,o.lit)}<span class="tcc${o.cond||cw!=='Fresh'?'':' fresh'} ${o.cond&&o.condc?o.condc:cc}">${esc(o.cond||cw)}</span>${t?`<i class="tcbelt">${esc(t.n)}</i>`:''}</div></div>${o.mark||''}</div>`}
+ return `<div class="${cls}" data-tcw="${w.id}" ${o.attr||''} tabindex="0" role="button" aria-label="${esc(w.name)}, ring ${Math.round(w.ring)}, mic ${Math.round(w.mic)}, pop ${Math.round(w.pop)}${t?', '+esc(t.n)+' champion':''}${typeof fgWord==='function'?(fgUnd(w)?', undiscovered':', '+esc(fgWord(w))+' fans'):''}${num?`, stamina ${sta(w)}`:''}${gl?', ambition, '+esc(gl.say):''}, ${cw}${o.tab?', '+esc(o.tab):''}">
+ <div class="tcf ${pic?'ph':''}">${pic?`<div class="tcp">${pic}</div>`:`<div class="tcg">${esc(initials(w.name))}</div>`}${typeof propsHtml==='function'?propsHtml(w,o):''}${hb}${o.tab?`<span class="tct ${o.tabc||''}">${esc(o.tab)}</span>`:''}<div class="tcb">${typeof fgTag==='function'&&!o.nofg?(o.pair&&typeof pairChip==='function'?fgTag(w,'tcfg').replace(/<\/span>$/,pairChip(o.pair)+'</span>'):fgTag(w,'tcfg')):''}${gl&&!gl.ace?`<span class="tcgo${gl.on?' on':''}" title="${esc(gl.say)}">🎯 ${esc(gl.n)}</span>`:''}${px?cardName(o.name||w.name):`<b class="tcn${(o.name||w.name).length>40?' ln xl':(o.name||w.name).length>13?' ln':''}">${esc(o.name||w.name)}</b>`}${tcStrip(w,o.lit)}<span class="tcc${o.cond||num||cw!=='Fresh'?'':' fresh'} ${o.cond&&o.condc?o.condc:cc}">${staPaint(w,o.cond||(num?staTxt(w,cw):cw))}</span>${t?`<i class="tcbelt">${esc(t.n)}</i>`:''}</div></div>${o.mark||''}</div>`}
 window.tcCard=tcCard;
 window.tcMini=w=>w&&on()?`<span class="tcmini">${tcCard(w,{noWear:true})}</span>`:'';
 
@@ -99,7 +103,7 @@ if(typeof wcard==='function'){const wc0=wcard;
   let tab='',tabc='';if(o.bk){tab=o.bk;tabc='must'}else if(o.ask){tab=o.ask.length>26?o.ask.slice(0,24).replace(/\s+\S*$/,'')+'…':o.ask;tabc='must'}else if(o.why){tab=o.why;tabc=/rival|feud/i.test(o.why)?'feud':/asked|promis|due/i.test(o.why)?'must':''}
   else if(o.fl&&o.fl.length&&o.fl[0].o){tab=`${heatLbl(heatOf(w.id,o.fl[0].o.id))} · ${ln(o.fl[0].o)}`;tabc='feud'}else if(fdv&&fdv.o){tab=`${heatLbl(fdv.h)} · ${ln(fdv.o)}`;tabc='feud'}
   let cond=txt(o.info);/* the info line's own warning colour survives the plain-text card face: over cap reads red, a pricey pick gold */
-  const condc=/class="bad"/.test(o.info||'')?'b':/class="gold"/.test(o.info||'')?'t':null;if(o.gain&&w.own){const v=sta(w),a=Math.max(0,v-o.gain);cond=`Stamina ${v}→${a}`}
+  const condc=/class="bad"/.test(o.info||'')?'b':/class="gold"/.test(o.info||'')?'t':null;if(o.gain&&w.own){const v=sta(w),a=Math.max(0,v-o.gain);cond=`⚡${v}→${a}`}
   const tags=(w.cw&&!w.own?'<span class="tcnew">New</span>':w.deb&&w.own?'<span class="tcnew">Debut</span>':'');
   const click=o.dis?'':o.on!=null?o.on:`showW('${w.id}')`;
   return tcCard(w,{tab,tabc,cond:cond||undefined,condc,noWear:!w.own,cls:`${o.sel?'sel':''} ${o.dis?'dis':''} tcwc`,attr:`${o.attr||''} ${click?`onclick="${click}"`:''} ${o.dis?'aria-disabled="true"':''}`,mark:tags})}}
@@ -119,7 +123,7 @@ function tagPals(a,b){return Object.values(S.titles||{}).some(t=>t.kind==='tag'&
 const mainAt=i=>{const c=card();return !!c[i]&&c[i].k==='match'&&!c.some((s,j)=>j>i&&s&&s.k==='match')};
 const hlOf=(w,i)=>typeof drawLv==='function'&&drawLv(w)>=2&&mainAt(i)?[drawName(w),'gold',20+drawLv(w)*4]:null;
 /* a tab that says something else (a feud, a promise) leaves the rank to the line under the stats */
-const hlCond=(x,i)=>{const h=hlOf(x.w,i);if(!h||x.r&&x.r[0]===h[0])return {};const [cw,cc]=condOf(x.w);return {cond:`${cw} · ${h[0].replace(' headliner','')}`,condc:cc||'g'}};
+const hlCond=(x,i)=>{const h=hlOf(x.w,i);if(!h||x.r&&x.r[0]===h[0])return {};const [cw,cc]=condOf(x.w);return {cond:`${(x.w.inj?cw:staTxt(x.w,cw))} · ${h[0].replace(' headliner','')}`,condc:cc||'g'}};
 function why(w,anchor,i,am,tg){const sl=card()[i],promo=sl.k==='promo';
  if(!anchor){
   if(!promo&&promisedWith(w.id).length)return ['Promised','must',90];
@@ -541,7 +545,7 @@ function dockHtml(){const i=TC.act;const sl=card()[i];if(!sl||!TC.open){TC.shown
   if(!l.length)body=lt+`<div class="tcempty">Nobody fits that filter tonight.</div>`;
   else{const mu=l.filter(x=>!x.bk&&x.r&&x.r[1]==='must'),rest=l.filter(x=>!x.bk&&!(x.r&&x.r[1]==='must')),bk=l.filter(x=>x.bk);let n=0;
    const RL={fit:'Your roster',ch:'Champions',f:'Faces',h:'Heels'}[TC.f]||'Your roster';const fgL=(tcGnOn()?' · '+(tcGnOn()==='M'?'Men':'Women'):'')+(tcFgOn()?' · '+FG_S[tcFgOn()]:'');
-   body=lt+`<div class="tcgrid">${mu.length?`<div class="tcwhy">Needs you tonight</div>${mu.map(x=>pc(x,n++)).join('')}`:''}${rest.length?`<div class="tcwhy">${RL}${fgL} · best fit first</div>${rest.map(x=>pc(x,n++)).join('')}`:''}${bk.length?`<button class="tcwhy tcab ${TC.ab?'on':''}" onclick="tcAb()" aria-expanded="${TC.ab?'true':'false'}">Already booked tonight · ${bk.length} ${TC.ab?'▴':'▾'}</button>${TC.ab?bk.map(x=>pc(x,n++)).join(''):''}`:''}</div>`}}
+   body=lt+`<div class="tcgrid">${mu.length?`<div class="tcwhy">Needs you tonight</div>${mu.map(x=>pc(x,n++)).join('')}`:''}${rest.length?`<div class="tcwhy">${RL}${fgL} · best fit first${promo?'':`<span class="tcrec">After the show <b>⚡+${REC_WORK}</b> worked <b>⚡+${REC_REST}</b> no match</span>`}</div>${rest.map(x=>pc(x,n++)).join('')}`:''}${bk.length?`<button class="tcwhy tcab ${TC.ab?'on':''}" onclick="tcAb()" aria-expanded="${TC.ab?'true':'false'}">Already booked tonight · ${bk.length} ${TC.ab?'▴':'▾'}</button>${TC.ab?bk.map(x=>pc(x,n++)).join(''):''}`:''}</div>`}}
  const fc=[['fit','Everyone'],['ch','Champions'],['f','Faces'],['h','Heels']];
  const chips=`${hasX&&!TC.rep?`<button class="chip ${TC.mode==='x'?'on':''}" onclick="tcMode('${TC.mode==='x'?'w':'x'}')">${promo?'Segment':'Stipulation'}</button>`:''}${fc.map(([v,n])=>`<button class="chip ${TC.mode==='w'&&TC.f===v?'on':''}" onclick="tcF('${v}')">${n}</button>`).join('')}`;
  const fcs=fc.map(([v,n])=>`<button class="chip ${TC.mode==='w'&&TC.f===v?'on':''}" onclick="tcF('${v}')">${n}</button>`).join('');
@@ -1212,7 +1216,7 @@ html.tcards #modal .sd .sdc>:not(.sdph){z-index:3}
 .tcst{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.tcsk{font:800 italic 12px/1 'BC',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
 .tcst b{font:900 italic 21px/1.02 'BC',sans-serif;text-transform:uppercase;text-wrap:balance}
 .tcsx{flex:none;width:40px;height:36px;border:0;background:#1d1e23;color:var(--mut);clip-path:var(--slant);font:900 17px/1 'BC',sans-serif;cursor:pointer}
-.tcdrop.ghost{opacity:.5;pointer-events:none}.tcshp{padding-bottom:8px}.shf{font-style:normal;letter-spacing:.02em;margin-left:6px;white-space:nowrap}html.tcards #tcdock .tcshp .chip.on{background:var(--text);color:var(--ink);box-shadow:none}
+.tcdrop.ghost{opacity:.5;pointer-events:none}.tcshp{padding-bottom:8px}.tkc .stn.ok{color:var(--good)}.tkc .stn.mid{color:var(--gold)}.tkc .stn.low{color:var(--bad)}.tcrec{display:block;margin-top:5px;font-style:normal;letter-spacing:.04em;color:var(--mut);text-transform:none}.tcrec b{color:var(--text);margin-left:6px}.shf{font-style:normal;letter-spacing:.02em;margin-left:6px;white-space:nowrap}html.tcards #tcdock .tcshp .chip.on{background:var(--text);color:var(--ink);box-shadow:none}
 .tcfgr .chip.fgc{min-width:40px;padding-left:9px;padding-right:9px;display:flex;align-items:center;justify-content:center}.chip.fgc .fgi{margin:0;width:18px;height:18px}.chip.fgc.on span{color:#140f02}
 .tcsc,.tcshc{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 16px 10px}.tcsc::-webkit-scrollbar,.tcshc::-webkit-scrollbar{display:none}.tcsc .chip,.tcshc .chip{flex:none;margin:0}
 .tcsb{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-top:1px solid var(--line);touch-action:pan-y}
