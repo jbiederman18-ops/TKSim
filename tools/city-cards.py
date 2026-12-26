@@ -183,9 +183,23 @@ def beef(p, z):
         for x in (94, 306): p.box(x-33, 72, 66, 32, p.gr); p.box(x-31, 74, 62, 28, mix(p.lit, p.near, .35)); chop(p, x, 76, mix(p.near, p.gr, .4))
         p.d.ellipse((182, 78, 218, 114), fill=rgb(p.gr)); p.box(182, 96, 37, 40, p.gr); p.box(0, 118, 400, 90, p.gr); p.box(0, 118, 400, 1, mix(p.gr, p.nearl, .4))
         for m in (-1, 1): p.box(200+m*27-1, 90, 3, 5, p.lit)
-CHOP = [(7, 5), (5, 8), (5, 9), (4, 10), (4, 9), (4, 8), (4, 8), (4, 6), (2, 7), (2, 7), (2, 4), (3, 3)]  # Meatopia City's mark (FG_PX, fanbase.js): where each row starts and how long it is
+# Meatopia City's mark (FG_PX, fanbase.js), redrawn smaller to fit the billboard
+CHOP = """.....#####..
+....#######.
+...#########
+...#########
+...#########
+...########.
+....#######.
+....#####...
+.#.##.......
+#####.......
+.###........
+..##........""".split()
 def chop(p, x, y, c):
-    for j, (u, w) in enumerate(CHOP): p.box(x+u*2-16, y+j*2, w*2, 2, c)
+    for j, r in enumerate(CHOP):
+        for i, u in enumerate(r):
+            if u == '#': p.box(x-12+i*2, y+j*2, 2, 2, c)
 
 for k, f in dict(tech=tech, blood=blood, flip=flip, chaos=chaos, beef=beef).items():
     p = Pic(k, 96, 128, 80, 48, 38, 62); f(p, 1); p.im.resize((480, 640), 0).save(OUT/f'city-{k}.webp', lossless=True, quality=100, method=6)
