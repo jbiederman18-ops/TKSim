@@ -1,6 +1,6 @@
 /* ===================== THE FINISH, BY MATCH TYPE (Meatopia) =====================
    What bout.js plays when the main event isn't a plain one-on-one:
-   - THE MELEE: with more than two in the match, everyone else crawls out of the holes the first two left and brawls behind the two who finish it (melee). They drop one
+   - THE MELEE: with more than two in the match, everyone else climbs out of the holes the first two left and brawls behind the two who finish it (melee). They drop one
      by one, a few of them run at the winner and get flattened, then the winner hits the finish. The winner's partners celebrate beside them (party).
    - MATCH TYPES: STIP_FIN says which stipulation ends how (a ladder is climbed, a table is broken, a coffin is shut…). special(s,w) picks
      it for a segment (s.st its stipulation, s.mt its match shape, s.tl a title was on the line); anything not named there ends with the winner's own finisher.
@@ -11,7 +11,7 @@
    colour), box(middle, three half-sides, colour). Units as in a move: someone athletic stands with their hips 7 up, their neck 12, a raised hand 15.5. */
 (()=>{
 if(!window.BOUT||!BOUT.KIT)return;
-const {A,OPEN,WIN,HOLD,UPTOP,down,L,Rr,GUARD,LEAP,LAND,STUN,BENT,FLAT,PLANK,UPW,SQUAT,CHEER,FLEXD,SIT,KNEEL,RUN,RUN2,LIMP,TUCK,POINT,B,PX,W,H,FLOOR,TILT,LT,Zb,Ob,Hb,Kb,sx,sy,ramp,add,dot,cross,norm,ap,clamp,OPENED,CRAWLS,blend}=BOUT.KIT,TAU=Math.PI*2,rad=Math.PI/180;
+const {A,OPEN,WIN,HOLD,UPTOP,down,L,Rr,GUARD,LEAP,LAND,STUN,BENT,FLAT,PLANK,UPW,SQUAT,CHEER,FLEXD,SIT,KNEEL,RUN,RUN2,LIMP,TUCK,POINT,B,PX,W,H,FLOOR,TILT,LT,Zb,Ob,Hb,Kb,sx,sy,ramp,add,dot,cross,norm,ap,clamp,OPENED,CLIMBS,blend}=BOUT.KIT,TAU=Math.PI*2,rad=Math.PI/180;
 /* ---------- drawing props ---------- */
 const DARK=0x0a0412,ID=20,put=(o,z,c)=>{if(z<=Zb[o])return;Zb[o]=z;Hb[o]=c;Ob[o]=ID;Kb[o]=9},shade=(c,l)=>{const q=ramp(c)[l<.12?1:l<.34?2:l<.62?3:l<.86?4:5];return q[0]<<16|q[1]<<8|q[2]};
 const mix=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,p[2]+(q[2]-p[2])*t],ease=(t,a,b)=>{const u=clamp((t-a)/(b-a),0,1);return u*u*(3-2*u)};
@@ -174,24 +174,24 @@ BOUT.STIP_FIN=STIP_FIN;
 /* ---------- THE MELEE ---------- */
 /* K: the move's keys; more: everyone but its two, the winner's partners first. Returns the move with the brawl put in after its opening (gap: how long that is) and
    each of the others' own keys (d: when they start out of the cards, from: whose hole, 0 the winner's) */
-const XS={1:[-10.5],2:[-10.5,10.5],3:[-11.5,0,11.5],4:[-12.5,-4.5,4.5,12.5],5:[-13,-7,0,7,13]};
+const XS={1:[-12.5],2:[-11.5,11.5],3:[-11.5,0,11.5],4:[-12.5,-4.5,4.5,12.5],5:[-13,-7,0,7,13]};
 const SPACE=8,when0=(K,t)=>{let k=0;while(k<K.length-2&&t>=K[k+1][0])k++;const p=K[k],q=K[k+1],u=clamp((t-p[0])/(q[0]-p[0]),0,1);return blend(p[1],q[1],u*u*(3-2*u))};
 BOUT.melee=(K,more)=>{const n=more.length,al=more.map((_,i)=>i).filter(i=>more[i].ally),fo=more.map((_,i)=>i).filter(i=>!more[i].ally),na=Math.min(3,Math.max(fo.length?1:0,al.length?fo.length-al.length:fo.length)),run=fo.slice(fo.length-na),out=fo.slice(0,fo.length-na);
  /* who scraps with whom behind the two of them: [the one who comes out on top, the one who doesn't, or both still up] */
  const P=[];if(al.length){const F=[...out,...run];al.forEach((a,i)=>{const f=F[i];if(f==null)P.push([a,null]);else run.includes(f)?P.push([f,a,1]):P.push([a,f,1])});F.slice(al.length).forEach(f=>P.push([f,null]))}
  else{const R=run.slice(),O=out.slice();while(O.length&&R.length)P.push([R.shift(),O.shift(),1]);while(O.length>1)P.push([O.shift(),O.shift(),2]);if(O.length)P.push([O.shift(),null,2]);while(R.length>1)P.push([R.shift(),R.shift(),0]);if(R.length)P.push([R.shift(),null,0])}
  /* the holes: each team out of its own; a free-for-all shares them out, whoever ends up on that side. SH: how long the brawl waits for the last of them */
- const at0={},from={},order=[0,0],goes={};P.forEach((p,i)=>{const x=(X=>X[i]||0)(XS[Math.min(5,P.length)]||[]);p.slice(0,2).forEach((j,e)=>{if(j!=null)at0[j]=x+(e?2.6:-2.6)})});const byX=more.map((_,i)=>i).sort((a,b)=>at0[a]-at0[b]);byX.forEach((j,i)=>from[j]=al.length?(more[j].ally?0:1):i<n/2?0:1);byX.forEach(j=>goes[j]=+(.62+.12*order[from[j]]++).toFixed(2));const SH=Math.max(0,Math.max(...Object.values(goes))+CRAWLS-1.1);
+ const at0={},from={},order=[0,0],goes={};P.forEach((p,i)=>{const x=(X=>X[i]||0)(XS[Math.min(5,P.length)]||[]);p.slice(0,2).forEach((j,e)=>{if(j!=null)at0[j]=x+(e?2.6:-2.6)})});const byX=more.map((_,i)=>i).sort((a,b)=>at0[a]-at0[b]);byX.forEach((j,i)=>from[j]=al.length?(more[j].ally?0:1):i<n/2?0:1);byX.forEach(j=>goes[j]=+(.8+.36*order[from[j]]++).toFixed(2));const SH=Math.max(0,Math.max(...Object.values(goes))+CLIMBS-1.1);
  const first=OPENED+1.05+SH,every=.85,gap=na?1.05+SH+every*(na-1)+.95:0,back=K.slice(9).map(k=>[k[0]+gap,...k.slice(1)]),winT=back.find(k=>k[3]&&k[3].win)[0],end=back[back.length-1][0]+.4,hits=[],crowd=[];
  const xs=XS[Math.min(5,P.length)]||[],hit=(t,x,o)=>hits.push([t,null,null,Object.assign({hit:.5,fx:'pop',at:x,y:12.5},o)]),face=(x,to)=>to>x?66:-66;
  /* knocked off their feet at t, d the way they go */
  const fall=(t,x,z,d)=>{hit(+(t+.36).toFixed(2),x+d*3.4,{hit:.6,fx:'dust',y:0,solo:1});const F=A(FLAT,clamp(x+d*3.4,-13.6,13.6),-d*90,{z});return [[t,A(STUN,x,-d*66,{z,c:[0,-26,0],h:[0,-34,0]})],[t+.18,A(LIMP,x+d*1.8,-d*82,{z,hips:[0,-48,0],y:8.6,la:[.9,.4,.1,.7,.7,0]})],[t+.36,F],[end,F]]};
- P.forEach((p,i)=>{const cx=xs[i]||0,z=-13-(i&1)*4,[u,v,res]=p,kt=1.75+SH+(i*.37)%.75,add1=(j,x,s)=>{if(j==null)return;const other=x-s*5,y=s>0?-66:66,T=[[0,A(GUARD,x,y,{z})],[goes[j]+CRAWLS,A(GUARD,x,y,{z})]];
+ P.forEach((p,i)=>{const cx=xs[i]||0,z=-13-(i&1)*4,[u,v,res]=p,kt=1.75+SH+(i*.37)%.75,add1=(j,x,s)=>{if(j==null)return;const other=x-s*5,y=s>0?-66:66,T=[[0,A(GUARD,x,y,{z})],[goes[j]+CLIMBS,A(GUARD,x,y,{z})]];
    if(v==null||u==null){/* nobody to fight: they work themselves up */T.push([1.5+SH,A(FLEXD,x,x>0?-24:24,{z})],[1.9+SH,A(GUARD,x,x>0?-40:40,{z})])}else{/* trading punches, turn about */const mine=s>0;for(let q=0,t=1.15+SH+i*.07;t<kt-.2;q++,t+=.32){const give=(q&1)===(mine?1:0);T.push([t,A(GUARD,x-(give?s*.8:0),y,give?{z,c:[mine?-34:34,12,0],[mine?'ra':'la']:[mine?-.1:.1,.1,1,mine?.3:-.3,.05,.95]}:{z,c:[mine?20:-20,-18,0],h:[0,-20,0]})],[t+.16,A(GUARD,x,y,{z})]);if(give)hit(+t.toFixed(2),cx,{hit:.3,snd:'none'})}}
    const c={d:goes[j],from:from[j],ally:more[j].ally},loses=res===2||res===1&&j===v,me={T,x,z,s,c};if(loses&&(v!=null)){const at=res===2&&j===v?kt+.3:kt;T.push(...fall(at,x,z,s).slice(0));hit(at,x,{hit:.6});c.hurt=at;if(res===1){const o=u;crowd.beat=crowd.beat||{};crowd.beat[o]=kt}}
    else if(res===2&&v==null){T.push(...fall(kt+.3,x,z,s));c.hurt=kt+.3;hit(kt+.3,x,{hit:.6})}
    crowd[j]=me};
-  add1(u,v==null?cx:cx-2.6,v==null?Math.sign(cx)||1:-1);add1(v,cx+2.6,1)});
+  /* each stands on the side their own team comes out of */const sw=v!=null&&more[v].ally&&!more[u].ally?-1:1;add1(u,v==null?cx:cx-2.6*sw,v==null?Math.sign(cx)||1:-sw);add1(v,cx+2.6*sw,sw)});
  /* the ones who beat theirs throw the last punch */
  crowd.forEach((c,j)=>{const t=crowd.beat&&crowd.beat[j];if(!t)return;const y=c.s>0?-66:66;c.T.push([t,A(GUARD,c.x-c.s*1.4,y,{z:c.z,c:[c.s>0?-40:40,14,0],[c.s>0?'ra':'la']:[c.s>0?-.1:.1,.15,1,0,.1,1]})],[t+.4,A(GUARD,c.x,c.x>0?-30:30,{z:c.z})])});
  /* then they come for the winner, one after another, and get what's coming */

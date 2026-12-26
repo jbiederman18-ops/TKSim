@@ -131,7 +131,7 @@ const SND={
  boutclang:t=>{slap(t,.8);osc(t,520,.5,'square',.05,480);osc(t,1370,.6,'triangle',.09,1330);osc(t,2210,.35,'triangle',.05)},
  boutcrunch:t=>{thud(t,90,.3,.6);for(let i=0;i<6;i++)noise(t+i*.03+Math.random()*.02,.06,'bandpass',900+Math.random()*1800,2.5,.5)},
  boutboom:t=>{thud(t,38,1.1,.95);noise(t,1.1,'lowpass',700,1,.7,.01,120);noise(t,.2,'highpass',2000,1,.4)},
- boutscurry:t=>{for(let i=0;i<9;i++)noise(t+.12+i*.075,.025,'bandpass',2600+(i%2)*900,4,.16);osc(t+.05,2300,.07,'sine',.04,3100)},
+ /* hands slap onto the edge, then feet hit the stage */boutclimb:t=>{noise(t+.06,.05,'bandpass',900,2,.16);noise(t+.92,.09,'lowpass',420,1,.3);osc(t+.92,110,.12,'sine',.18,60)},
  boutsplat:t=>{noise(t,.22,'lowpass',900,1,.6);thud(t,120,.18,.4)},
  boutchain:t=>{for(let i=0;i<7;i++)osc(t+i*.028,1900+Math.random()*1500,.05,'square',.03);thud(t+.1,90,.2,.35)},
  boutslam:t=>{slap(t,1.15);thud(t,48,.7,.75);crowd(t+.06,2.4,.5,.05,{claps:10,whistles:2})},
