@@ -215,7 +215,7 @@ function titlesLg(st){if(!st||!st.online||(st.online.n||2)<3||!st.titles||!st.tl
  brs.forEach(b=>['worldM','worldF','midM','midF','tagM','tagF'].filter(k=>!oneDiv(st)||k.endsWith('M')).forEach(k=>{if(Object.values(st.titles).some(t=>t.br===b&&titleSlot(t)===k))return;
   const r=LEAGUE_T.find(r=>!st.titles[r[0]]&&titleSlot({id:r[0],kind:r[2],g:r[3]})===k);if(!r)return;const t=st.titles[r[0]]=lgTitle(r);t.br=b;
   if(st.as&&typeof AS_TITLE_N!=='undefined'&&AS_TITLE_N[t.id])t.n=AS_TITLE_N[t.id][0];add.push(t)}));
- if(add.length){st.news=st.news||[];st.news.push({w:st.week,t:`🏆 New titles: ${add.map(t=>t.n).join(', ')} — vacant, so every show has one world, one midcard and one tag title for the men and for the women. Crown the first champions on TV.`})}}
+ if(add.length){st.news=st.news||[];st.news.push({w:st.week,t:`🏆 New titles: ${add.map(t=>t.n).join(', ')} — vacant, so every show has one world, one midcard and one tag title${oneDiv(st)?'':' for the men and for the women'}. Crown the first champions on TV.`})}}
 function ensureTraits(st){if(!st||!st.w)return;try{sqLocals(st)}catch(e){console.warn(e)}/* local talent for squashes (squash.js) */if(st.tlock)try{titlesOnePer(st)}catch(e){console.warn(e)}try{titlesLg(st)}catch(e){console.warn(e)}try{if(typeof pitchLegal==='function')pitchLegal(st)}catch(e){console.warn(e)}if(typeof trMigrate==='function')trMigrate(st);if(typeof arcMigrate==='function')arcMigrate(st);Object.values(st.w).forEach(w=>{if(!Array.isArray(w.tr))w.tr=autoTraits(w);if(w.dur==null||(!w.cw&&!w.rookie&&(st.durV||0)<1))w.dur=durFor(w)});st.durV=1}
 // name|gender|style|align|ring|mic|pop|(old potential column, ignored since v358)
 const RAW=`Will Ospreay|M|fl|f|97|80|94|99
