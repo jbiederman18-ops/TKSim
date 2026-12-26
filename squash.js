@@ -1,7 +1,7 @@
 /* Tony Khan Simulator — Squash matches (v178).
    A quick, one-sided win that builds a wrestler up. The tradeoff: a squash is short and never a great match (it caps around
    2½★), so it's momentum at the cost of show quality.
-     • Against local enhancement talent (v1070: one of the game's own prospects, below): costs nothing but the slot. Nobody
+     • Against local enhancement talent (v1072: one of the game's own prospects, below): costs nothing but the slot. Nobody
        on your roster gets hurt by it.
      • Against someone on your roster: the winner gets more out of beating a name, but the loser pays — the more popular they
        are, the more it costs them (a burial), and their morale takes a hit.
@@ -13,7 +13,7 @@
 'use strict';
 const SQ_WIN=6,SQ_DIM=[1,.6,.3,0],SQ_CAP=2.5;
 const isSq=m=>!!m&&m.type==='squash';
-/* ---- local talent (v1070): the independent wrestlers (KNOWN_RAW, SQ_INDIE popularity or lower) and the gimmick
+/* ---- local talent (v1072): the independent wrestlers (KNOWN_RAW, SQ_INDIE popularity or lower) and the gimmick
    acts from the scouting boards (gimmicks.js), plus SQ_LTW invented women, since nearly all of those are men. Meatopia has
    no real wrestlers, so it goes without the first group. They are worked out from the game's seed, never saved, and sit in S.w as hidden (non-enumerable)
    entries: S.w[id] finds one, so a match, the reveal and the history can show them, while everything that lists S.w (free
