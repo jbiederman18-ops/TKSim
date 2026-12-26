@@ -9,7 +9,7 @@
      needs no stops bought, no deadline, and sits beside an ambition (w.tg) or an ordinary arc. The slot opens once the first year's
      second PPV has aired (aceOpen): the Arcs tab glows, Go live waits (aceWait), and the tap plays aceReveal (S.aceSeen, each
      GM's own). The GM names anyone. w.ax={t:'ace',at,seen:[styles done],big:1 once they've reached ACE_POP popularity and ACE_RING
-     In-ring,win}: that bar and an ACE_ST match against each of the five styles, in any order, then the finale: win a PPV main event.
+     In-ring,win}: that bar and an ACE_ST match against each of the five styles, in any order, then the finale: a win in any match at a PPV.
    - Lost below ACE_HOLD popularity, or by passing the torch, which the GM chooses: a named challenger who qualifies gets
      w.ax={t:'torch',o:the Ace}, builds a feud with the Ace to FEUD_PAY heat, then beats them one on one in a PPV main
      event. Any other loss changes nothing.
@@ -29,10 +29,11 @@ const aceClean=m=>!isSq(m)&&!m.nc&&!['dq','co'].includes(finOf(m));
 const aceBig=w=>!!(w.ax&&w.ax.big)&&Math.round(w.pop)>=ACE_HOLD;
 const aceReady=w=>aceBig(w)&&!aceLeft(w.ax).length;
 const aceHave=w=>(aceBig(w)?1:0)+(ACE_G.length-aceLeft(w.ax).length);
-const aceFinale=(w,m,c)=>!!(c.ppv&&c.main&&c.won&&aceClean(m));
+/* the finale: any win at a PPV, wherever it is on the card */
+const aceFinale=c=>!!(c.ppv&&c.won);
 /* passing the torch: a challenger the GM picks (g.o: the Ace they're after). Step one is a full-blown feud, step two the win */
 const torchHot=(w,g)=>heatOf(w.id,g.o)>=trHeatAt();
-const torchHit=(w,m,c,g)=>aceFinale(w,m,c)&&m.type==='singles'&&trFoes(m,w.id)[0]===g.o&&(c.stars!=null?g.h0:heatOf(w.id,g.o))>=trHeatAt();
+const torchHit=(w,m,c,g)=>!!(c.ppv&&c.main&&c.won&&aceClean(m))&&m.type==='singles'&&trFoes(m,w.id)[0]===g.o&&(c.stars!=null?g.h0:heatOf(w.id,g.o))>=trHeatAt();
 /* the style on show; ASK lets fgWas look underneath */
 let ACE_ASK=0;
 hookStep('fgOf','ace.js',{around(prev,w){return !ACE_ASK&&isAce(w)?['ace']:prev(w)}});
@@ -80,7 +81,7 @@ hookStep('applyMatch','the Ace',{before(c,m){try{(m&&m.sides||[]).flat().forEach
  after(c,r,m,res,ctx){try{ctx=ctx||{};(m&&m.sides||[]).flat().forEach(id=>{const w=S.w[id],g=w&&w.own&&w.ax;if(!g)return;
   const mc={ppv:!!ctx.ppv,main:ctx.pos==='me',won:trWon(m,id),stars:res&&res.stars||0};
   if(g.t==='torch'){if(torchHit(w,m,mc,g))g.win=1;return}
-  g.seen=(g.seen||[]).concat(aceNew(w,m,mc,g));if(aceMat(w))g.big=1;if(aceReady(w)&&aceFinale(w,m,mc))g.win=1})}catch(e){console.warn('ace',e)}}});
+  g.seen=(g.seen||[]).concat(aceNew(w,m,mc,g));if(aceMat(w))g.big=1;if(aceReady(w)&&aceFinale(mc))g.win=1})}catch(e){console.warn('ace',e)}}});
 /* the crowning: the spot, the news, and what the reveal plays on the match that did it (arccel.js) */
 function aceCrown(b,w,t,from){const u=aceUnder(w),uo=from?aceUnder(from):'';delete w.ax;S.ace[b]=w.id;if(b==='p')S.aceSeen=1;mor(w,4);if(typeof starAdd==='function')starAdd(w,'a');aceSay(b,t);
  const p=Math.round(w.pop),r=Math.round(w.ring),k=Math.round(w.mic);ACE_CEL.push({id:w.id,t,cel:{a:w.id,k:'ace',ace:1,torch:from?from.name:'',o:from?from.id:'',u,uo,was:aceWas(w.id),n:'Crowned the Ace',i:'♠️',r0:r,r1:r,m0:k,m1:k,p0:p,p1:p,bp:0,fb:0,fp:0,chips:['Solid chemistry with every style','A taste for every style crowd, every match']}})}
@@ -118,10 +119,9 @@ function aceAuto(b){if(!aceOpen())return;const run=aceChaser(b)||torchChaser(b);
 hookStep('trAuto','the Ace',{before(){if(S&&S.w&&!ON())aceAuto('ai')}});
 function torchBook(b,card,show){const w=torchChaser(b),l=card.filter(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.sides),z=l[l.length-1];if(!w||!show||!show.ppv||!z)return;const m=z.d;
  if(m.type==='singles'&&m.sides.flat().includes(w.id)&&m.sides.flat().includes(w.ax.o)&&torchHot(w,w.ax)){m.winner=m.sides.findIndex(s=>s.includes(w.id));m.fin='clean'}}
-/* the finale: their singles match goes on last at a PPV, and they win it */
-function aceFinBook(b,card,show){const w=aceChaser(b);if(!w||w.inj||!show||!show.ppv||!aceReady(w))return;const l=card.filter(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.sides),z=l[l.length-1],mv=m=>!isSp(m)&&!isSq(m)&&!m.tour&&!m.arc;
- const sl=l.find(x=>x.d.type==='singles'&&x.d.sides.flat().includes(w.id));if(!z||!sl||!mv(sl.d))return;if(sl!==z){if(!mv(z.d))return;const d=z.d;z.d=sl.d;sl.d=d}
- const m=z.d;m.winner=m.sides.findIndex(s=>s.includes(w.id));if(!aceClean(m)||finWhy(m,m.fin||'clean'))m.fin='clean'}
+/* the finale: they win their singles match at a PPV */
+function aceFinBook(b,card,show){const w=aceChaser(b);if(!w||w.inj||!show||!show.ppv||!aceReady(w))return;const sl=card.find(x=>x&&x.k==='match'&&x.d&&x.d.sides&&x.d.type==='singles'&&x.d.sides.flat().includes(w.id)),m=sl&&sl.d;
+ if(!m||isSp(m)||isSq(m)||m.tour||m.arc)return;m.winner=m.sides.findIndex(s=>s.includes(w.id));if(!aceClean(m)||finWhy(m,m.fin||'clean'))m.fin='clean'}
 /* their ordinary singles match goes to someone whose style is still to do: the best worker free tonight */
 function aceBook(b,card){const w=aceChaser(b);if(!w||w.inj||!aceLeft(w.ax).length)return card;const all=card.filter(sl=>sl&&sl.d),busy=new Set(all.flatMap(sl=>sl.d.sides?sl.d.sides.flat():[sl.d.a,sl.d.b]));
  const sl=all.find(x=>x.k==='match'&&x.d.type==='singles'&&x.d.sides.flat().includes(w.id));if(!sl)return card;const m=sl.d,i=m.sides.findIndex(s=>s.includes(w.id)),o=S.w[m.sides[1-i][0]];
@@ -142,7 +142,7 @@ function aceReveal(){S.aceSeen=1;save();
  const el=document.createElement('div');el.id='acr';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','A new arc: Crowned the Ace');
  el.innerHTML=`<i class="bm a"></i><i class="bm b"></i><i class="fl"></i><div class="acw"><div class="ack">Your third arc slot is open</div><div class="acsl">${slot(0)}${slot(1)}<div class="acs acx">${fgIc('ace')}<span>The Ace</span></div></div>
  <div class="ach">Crowned<br>the Ace</div><div class="acbar"></div><p class="acp">Every great show is built around one star. Name yours, and make them the best in the world.</p>
- <div class="acst"><div><b>1</b><span>Reach ${ACE_POP} popularity and ${ACE_RING} In-ring</span></div><div><b>2</b><span>Have a ${fracTxt(ACE_ST)}★+ match against all five styles</span></div><div><b>★</b><span>Win a PPV main event</span></div></div>
+ <div class="acst"><div><b>1</b><span>Reach ${ACE_POP} popularity and ${ACE_RING} In-ring</span></div><div><b>2</b><span>Have a ${fracTxt(ACE_ST)}★+ match against all five styles</span></div><div><b>★</b><span>Win any match at a PPV</span></div></div>
  <div class="acgo"><button type="button" class="btn">Choose your star</button><button type="button" class="btn ghost">Later</button></div></div>`;
  document.body.appendChild(el);const sfx=(k,a)=>{try{if(window.SFX)SFX.play(k,a)}catch(e){}};
  let done=false;const T=[];const finish=()=>{done=true;T.forEach(clearTimeout);el.classList.add('done')};
@@ -185,14 +185,14 @@ function aceSteps(w,g){const st=(on,now,n,h,d)=>`<div class="ars ${on?'on':now?'
  if(g.t==='torch'){const A=S.w[g.o],h=Math.round(heatOf(w.id,g.o)),hot=h>=trHeatAt();
   return `<div class="aroad">${st(hot,1,1,'The feud',`Build ${esc(w.name)} vs ${esc(A?A.name:'the Ace')} to ${trHeatAt()} heat (now ${h})`)}${fin(hot,`${esc(w.name)} beats ${esc(A?A.name:'the Ace')} one on one in a PPV main event, with no disqualification or count-out`)}</div>`}
  const big=!!g.big&&Math.round(w.pop)>=ACE_HOLD,left=aceLeft(g),bar=g.big&&!big?`Get back to ${ACE_HOLD} popularity (now ${Math.round(w.pop)})`:`${ACE_POP} popularity and ${ACE_RING} In-ring (now ${Math.round(w.pop)} and ${Math.round(w.ring)})`;
- return `<div class="aroad">${st(big,1,1,'A big enough star',bar)}${st(!left.length,1,2,'Great against every style',`A ${fracTxt(ACE_ST)}★+ match against each style, facing up to three opponents at a time<div class="acg">${ACE_G.map(x=>`<span class="${left.includes(x)?'':'on'}">${left.includes(x)?'':'✓ '}${fgLbl(x,FG_S[x])}</span>`).join('')}</div>`)}${fin(big&&!left.length,'Win a PPV main event, with no disqualification or count-out')}</div>`}
+ return `<div class="aroad">${st(big,1,1,'A big enough star',bar)}${st(!left.length,1,2,'Great against every style',`A ${fracTxt(ACE_ST)}★+ match against each style, facing up to three opponents at a time<div class="acg">${ACE_G.map(x=>`<span class="${left.includes(x)?'':'on'}">${left.includes(x)?'':'✓ '}${fgLbl(x,FG_S[x])}</span>`).join('')}</div>`)}${fin(big&&!left.length,'Win any match at a PPV')}</div>`}
 window.aceRoad=function(id,end){const w=S.w[id];if(!w||w.own!=='p'||!w.ax)return;const T=w.ax.t==='torch';
  if(end){if(aceLocked())return;if(end===2){delete w.ax;save();closeModal();render();return toast(T?`${w.name} is standing down.`:'Your Ace slot is open again.')}
   return openModal(`<div class="h mhd mt">End ${esc(w.name)}'s road?</div><p style="margin-top:0">Everything they've done on it is lost, and the slot opens up.</p><button class="btn" onclick="aceRoad('${id}')">Keep going</button><button class="btn ghost" onclick="aceRoad('${id}',2)">End it</button>`)}
  openModal(`<div class="h mhd mt">${aceSpade()} ${T?'The next Ace':'Crowned the Ace'}</div><p style="margin-top:0"><a href="#" style="color:var(--gold2)" onclick="showW('${id}');return false"><b>${esc(w.name)}</b></a></p>${aceSteps(w,w.ax)}<button class="btn" onclick="closeModal()">Done</button><button class="btn ghost" onclick="aceRoad('${id}',1)">End it</button>`)};
 /* what's next, in a line */
 const aceNext=w=>{const g=w.ax;if(g.t==='torch')return torchHot(w,g)?'Beat the Ace in a PPV main event':`Feud with ${(S.w[g.o]||{}).name||'the Ace'}: ${Math.round(heatOf(w.id,g.o))} of ${trHeatAt()} heat`;
- if(aceReady(w))return 'Win a PPV main event';const l=aceLeft(g),s=aceBig(w)?'':g.big?`Get back to ${ACE_HOLD} popularity`:`Gain ${aceShortTxt(w)}`;return [l.length?`${fracTxt(ACE_ST)}★+ against ${orList(l.map(x=>FG_S[x]))}`:'',s].filter(Boolean).join(' · ')};
+ if(aceReady(w))return 'Win any match at a PPV';const l=aceLeft(g),s=aceBig(w)?'':g.big?`Get back to ${ACE_HOLD} popularity`:`Gain ${aceShortTxt(w)}`;return [l.length?`${fracTxt(ACE_ST)}★+ against ${orList(l.map(x=>FG_S[x]))}`:'',s].filter(Boolean).join(' · ')};
 /* the third slot on the Arcs tab. Empty, it shows on both of the tab's views */
 window.aceSlotHtml=function(act){if(!S||S.phase!=='season'||!aceOpen()||aceWait())return '';const c=aceChaser('p'),A=aceOf('p'),t=torchChaser('p'),k=(n,x)=>`<div class="akick"><span>♠️ ${n}</span>${x?`<small>${x}</small>`:''}</div>`,mini=w=>`<div class="acol"><span class="acard">${tcCard(w,{})}</span></div>`;
  if(!act&&(c||A))return '';
@@ -204,7 +204,7 @@ window.aceSlotHtml=function(act){if(!S||S.phase!=='season'||!aceOpen()||aceWait(
 /* ---- booking: the Goals panel and the card's own tab ---- */
 function acePend(w){const g=w.ax,sh=curShow(),out=new Set(),ms=(S.card&&S.card.p||[]).filter(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.sides&&sl.d.sides.every(s=>s.length&&s.every(id=>S.w[id]))),last=ms.length>=3?ms[ms.length-1]:null;
  ms.forEach(sl=>{const d=sl.d;if(!d.sides.flat().includes(w.id))return;const c={ppv:!!sh.ppv,main:sl===last,won:trWon(d,w.id)};
-  if(g.t==='torch'){if(torchHit(w,d,c,g))out.add('fin');return}aceNew(w,d,c,g).forEach(x=>out.add(x));if(aceReady(w)&&aceFinale(w,d,c))out.add('fin')});return [...out]}
+  if(g.t==='torch'){if(torchHit(w,d,c,g))out.add('fin');return}aceNew(w,d,c,g).forEach(x=>out.add(x));if(aceReady(w)&&aceFinale(c))out.add('fin')});return [...out]}
 const aceTonight=w=>acePend(w).length>0;
 hookStep('trGoalRows','the Ace',{after(c,r){const w=aceChaser('p')||torchChaser('p');if(!w||!S||S.phase!=='season')return r;let on=false;try{on=aceTonight(w)}catch(e){}
  const T=w.ax.t==='torch';return [{i:'♠️',t:T?'The next Ace':'Crowned the Ace',who:w.name,sub:aceNext(w),right:T?'':`${aceHave(w)}/${ACE_STEPS+1}`,small:on?'✓ Tonight':'',good:on,on:`aceRoad('${w.id}')`}].concat(r||[])}});
