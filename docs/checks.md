@@ -53,6 +53,7 @@ redraft (before season 3); baselines are in its docstring. `--strats all --seaso
 
 ## Trait goals
 `python3 tools/trait-chase.py` (~90 s) gives wrestlers each trait goal and books for it on purpose, week after week, then prints how long each took and what it cost the show. It fails when a goal's finish rate is clearly too low (a dip that could be luck is only noted), or when the tiers stop taking longer in order. `TR_TIER` follows what a trait adds over a season, so a change to a trait's effect may need a new tier; a change to a goal's length needs only this check. The baseline is in its docstring.
+`python3 tools/trait-worth.py` (~1 min) measures what each trait adds to a match, with and without booking for it, and fails when one makes matches worse. Set `TR_TIER` from it: about .1 stars a match is a star a season (bronze under 1, silver 1-2, gold 2-5).
 
 ## Known failures
 Failures that happen on main before any change, so they're not yours to debug unless that's the task. Add one here (check, setup, what it says, since which version) when you confirm it on the commit before yours; remove it when it's fixed.

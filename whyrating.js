@@ -21,7 +21,7 @@ function rwChem(m,sides,chem){
   C.pair.v+=gp.reduce((s,x)=>s+x.v,0);const g=grpVal(a,b,nc),ex=[];if(g.by)ex.push(`${nm(g.by.w)}'s ${TRAITS[g.by.t].n} trait`);
   const el=[a,b].filter(w=>typeof trElem==='function'&&trElem(w,g.base));el.forEach(w=>ex.push(`${nm(w)}'s ${trElemT(w).replace(/ boosts the match$/,'')}`));
   C.pair.t.push({a,b,base:gp[0].v,head:gp[0].t,ex});
-  cp.slice(gp.length).forEach(x=>{if(/^(Face vs|Heel vs|Dream match)/.test(x.t)){C.al.v+=x.v;if(x.v>0)C.al.n++;if(x.t==='Dream match')C.al.d++}else if(x.t==='History together')C.hist.v+=x.v;else{let t=x.t;[a,b].forEach(w=>{const f=w.name.split(' ')[0];if(f!==w.name&&(t.startsWith(f+' ')||t.startsWith(f+"'")))t=w.name+t.slice(f.length)});if(t==='Monster vs Underdog'){const mo=hasT(a,'monster')?a:b;t+=` (${nm(mo)} vs ${nm(mo===a?b:a)})`}else if(t==='Two Monsters'||t==='Daredevil spot-fest')t+=` (${nm(a)} and ${nm(b)})`;C.tr.v+=x.v;C.tr.t.push(t)}});
+  cp.slice(gp.length).forEach(x=>{if(/^(Face vs|Heel vs|Dream match)/.test(x.t)){C.al.v+=x.v;if(x.v>0)C.al.n++;if(x.t==='Dream match')C.al.d++}else if(x.t==='History together')C.hist.v+=x.v;else{let t=x.t;[a,b].forEach(w=>{const f=w.name.split(' ')[0];if(f!==w.name&&(t.startsWith(f+' ')||t.startsWith(f+"'")))t=w.name+t.slice(f.length)});if(t==='Monster vs Underdog'){const mo=hasT(a,'monster')?a:b;t+=` (${nm(mo)} vs ${nm(mo===a?b:a)})`}else if(t==='Daredevil spot-fest')t+=` (${nm(a)} and ${nm(b)})`;C.tr.v+=x.v;C.tr.t.push(t)}});
   if(m.tour){const t=tourAl(a,b);C.al.v+=t;if(t)C.al.n++}});
  let tn=0;sides.forEach(s=>{for(let i=0;i<s.length;i++)for(let j=i+1;j<s.length;j++){tn++;teamParts(s[i],s[j]).forEach(x=>{C.team.v+=x.v;C.team.t.push(x.t)})}});
  const out=[];const add=(lab,v,why)=>out.push([lab,v,'b',why]);
@@ -40,7 +40,7 @@ function rwChem(m,sides,chem){
   add('Face vs heel',v,why)}
  if(on)add('History together',C.hist.v/on,C.hist.v>0?'good matches together before':'past matches didn\'t click');
  /* "Daredevil spot-fest (A, B and C)": one line per trait matchup, every name in it once */
- if(on){const g=new Map();C.tr.t.forEach(t=>{const x=t.match(/^(Two Monsters|Daredevil spot-fest) \((.*) and (.*)\)$/),k=x?x[1]:t;if(!g.has(k))g.set(k,new Set());if(x){g.get(k).add(x[2]);g.get(k).add(x[3])}});
+ if(on){const g=new Map();C.tr.t.forEach(t=>{const x=t.match(/^(Daredevil spot-fest) \((.*) and (.*)\)$/),k=x?x[1]:t;if(!g.has(k))g.set(k,new Set());if(x){g.get(k).add(x[2]);g.get(k).add(x[3])}});
   add('Trait matchups',C.tr.v/on,[...g].map(([k,n])=>n.size?`${k} (${list([...n])})`:k).join(' · '))}
  if(tn){const v=C.team.v/tn*tw;const t=[...new Set(C.team.t)];add('Partners',v,t.length?t.join(' · '):'')}
  /* keep it exact: anything left over (rounding, a rule added later) goes to the crowd pairing */

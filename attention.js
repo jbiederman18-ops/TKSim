@@ -495,12 +495,11 @@ function chipWhy(x,k){const t=x.t;
  if(k===0)return x.v<0?t:`${t}: ${x.v>=6?'made for each other':x.v>=4?'they click':x.v>=2?'an okay match':'not much spark'}`;
  if(t==='Dream match')return 'Dream match: two Ring 85+ workers, so the same side still works';
  if(t==='Face vs Face'||t==='Heel vs Heel')return `${t}: no good-vs-evil hook`;
- if(t==='Two Monsters')return 'Two Monsters: neither one wants to sell';
  if(t==='Daredevil spot-fest')return 'Daredevil spot-fest: two Daredevils raising the stakes';
  if(t==='Monster vs Underdog')return 'Monster vs Underdog: the classic chase';
  if(t==='History together')return x.v>=0?'History together: they\'ve clicked before':'History together: they haven\'t clicked before';
  let m;if((m=t.match(/^(.+) the underdog$/)))return `${m[1]} the underdog: an Underdog against a much bigger star`;
- if((m=t.match(/^(.+) carries it$/)))return `${m[1]} carries it: a Ring General with 10+ more Ring`;
+ if((m=t.match(/^(.+) carries it$/)))return `${m[1]} carries it: a Ring General with 8+ more Ring`;
  if((m=t.match(/^(.+)'s storytelling$/)))return `${m[1]}'s Storyteller trait`;
  return t}
 /* v388: the read-only breakdown behind a booked slot's Details button (the old editors are gone) */

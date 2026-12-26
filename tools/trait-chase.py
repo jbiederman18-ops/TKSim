@@ -7,7 +7,7 @@
 
 Every game plays two years. Three wrestlers at a time are given a goal and booked for it every week (tools/trait-chase.js), the
 rest of the show is the usual attentive bot's. For each trait it prints, by the goal's tier (a trait from another crowd is one
-tier up): how many finished, the weeks it took (median and 9 in 10), the match stars the show gave up for it and the
+tier up when it softens a clash, trSoft): how many finished, the weeks it took (median and 9 in 10), the match stars the show gave up for it and the
 stipulation money. "left" is a wrestler who was released, traded or signed elsewhere first.
 
 It fails on: a trait whose finish rate is clearly under 85% (Storyteller 50%) of the wrestlers who stayed (32 weeks) — a rate the
@@ -17,7 +17,7 @@ one: it never plays a blood feud's own ending (Storyteller), so a straggler ther
 
 Storyteller asks for two finished stories, and the bot never runs an arc for it, so it only has to finish half of those.
 
-Current baseline (v933, goals started from zero, no head start): bronze about 5 weeks, silver 7, gold 12.
+Current baseline (v1043, goals started from zero, no head start): bronze about 6 weeks, silver 7, gold 12.
 """
 import argparse, asyncio, collections, json, math, os, random, socket, statistics as st, subprocess, sys, time
 from playwright.async_api import async_playwright

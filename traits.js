@@ -176,12 +176,17 @@ window.trMigrate=trMigrate;
    (every show's wrestlers, so a league counts them all on the device that airs the week); trTick after the show hands out what's
    been earned. Tiers follow what a trait adds over a season to a wrestler who's used for it, counted in match stars (tools/
    trait-chase.py measures how long each takes): gold about 2-5 (a promo star is worth two thirds of a match star, a Crowd Favorite's hook
-   about two thirds of a star a night), silver 1-2, bronze under 1. A trait from another crowd is one tier up,
-   because it also softens a clash (trBridges). */
-const TR_TIER={mouth:3,crowd:3,tag:3,dare:3,show:3,hilite:2,ringg:2,under:2,bigm:2,story:3,work:2,heatm:2,monster:2,subs:1,suplex:1,hard:1,bleed:1,dirty:1,power:1,iron:1,mouse:1};
+   about two thirds of a star a night), silver 1-2, bronze under 1 (tools/trait-worth.py
+   measures it). A trait from another crowd is one tier up only when it softens a clash that wrestler has (trSoft): that's worth
+   about a tenth of a star a match, and without a clash to soften it's worth nothing extra. */
+const TR_TIER={mouth:3,crowd:3,tag:3,dare:3,show:3,hilite:2,ringg:2,under:2,bigm:2,story:3,work:2,heatm:2,monster:2,subs:2,suplex:1,hard:1,bleed:1,dirty:1,power:1,iron:1,mouse:1};
 const TR_TN=['','🥉 Bronze','🥈 Silver','🥇 Gold'];
 const TR_DOOR_AT=3,TR_LESS=8,TR_MORE=10,TR_ROUGH=1.5;
-function trTierOf(w,t){const g=trGroupOf(t);return Math.min(3,(TR_TIER[t]||2)+(g&&w&&!fgWas(w).includes(g)&&trLean(w)!==g?1:0))}
+/* does this trait soften a clash the wrestler's own style has? The same rule as grpVal: Technical, Chaotic and Beefy wrestlers have a
+   clash to soften; Violent and Flippy ones have none */
+function trSoft(w,t){const g=trGroupOf(t);if(!g||!w)return false;const own=fgWas(w).map(x=>x==='und'?trLean(w):x);if(own.includes(g)||trLean(w)===g)return false;
+ return Object.keys(GRP_M).some(y=>y!=='cas'&&own.every(x=>grpPair(x,y)<0)&&grpPair(g,y)>=5)}
+function trTierOf(w,t){return Math.min(3,(TR_TIER[t]||2)+(trSoft(w,t)?1:0))}
 window.trTierOf=trTierOf;
 const trHeatAt=()=>typeof FEUD_PAY==='number'?FEUD_PAY:45;
 const trStips=t=>Object.keys(TRAITS[t].sb||{}).filter(k=>STIPS[k]&&!STIPS[k].fd);
@@ -212,8 +217,8 @@ const TRG={
  heatm:{need:[0,2,3,4],txt:g=>`Take ${g.need} feuds to ${trHeatAt()} heat`,heat:1},
  crowd:{need:[0,9,9,9],txt:g=>`Win ${g.need} matches as a face`,ok:w=>w.al==='f',m:(w,m,c)=>c.won&&w.al==='f'&&!isSq(m)?1:0},
  iron:{need:[0,4,4,4],txt:g=>`Work ${g.need} matches in a rough stipulation (No DQ, a Street Fight, Tables, anything as hard on the body)`,m:(w,m)=>!isSq(m)&&(STIPS[stipKey(m)]||{}).inj>=TR_ROUGH?1:0},
- monster:{need:[0,2,3,4],txt:g=>`Win ${g.need} squash matches`,m:(w,m,c)=>isSq(m)&&c.won?1:0}};
-['subs','suplex','hard','bleed','dirty','power'].forEach(t=>TRG[t]=trStipGoal(t));TRG.dirty.need=[0,3,4,6];/* its stipulations are the everyday ones */
+ monster:{need:[0,2,3,5],txt:g=>`Win ${g.need} squash matches`,m:(w,m,c)=>isSq(m)&&c.won?1:0}};
+['subs','suplex','hard','bleed','dirty','power'].forEach(t=>TRG[t]=trStipGoal(t));TRG.subs.need=[0,3,5,7];TRG.dirty.need=[0,3,4,6];/* its stipulations are the everyday ones */
 window.TRG=TRG;
 const trGoalNew=(w,t)=>{const G=TRG[t],g={t,n:0,need:G.need[trTierOf(w,t)],at:AW()};if(t==='under'||t==='ringg')g.bar=trBar(w,t);if(G.xn){g.x=0;g.xn=G.xn}
  /* a feud that's already this hot isn't the wrestler's work */
@@ -472,7 +477,7 @@ window.trMood=w=>{const e=trHot(w);return e&&!e.t?'wants a change':'has an ambit
 /* key: answer with the trait itself (a profile or Goals), else with its place; all: every trait, not just the three */
 function trChoiceBtns(w,fn,key,all){const o=all?trNear(w).map(x=>x.t):trOptions(w,w.tr.length+1);const K='ABC';
  return o.map((t,i)=>{const G=trPeek(w,t),T=TRAITS[t],g=T.g,own=g&&fgOf(w).includes(g);
-  return `<button class="choice" onclick="${fn}(${key?`'${t}'`:i})"><span class="key"><span>${all?T.i:K[i]}</span></span><div>${all?'':T.i+' '}<b>${esc(T.n)}</b> <span class="muted tiny">· ${TR_TN[trTierOf(w,t)]}${g&&!own?` · reaches ${FG_N[g]}`:''}</span></div><div class="muted tiny">${esc(T.d)}<div style="margin-top:4px;color:var(--text)"><b>Goal:</b> ${esc(trGoalTxt(G))}.${G.n||G.x?` <b style="color:var(--gold2)">${trHead(w,t)?'🔥 From recent shows: ':''}${esc(trLeftTxt(G))} already done</b>`:''}</div></div></button>`}).join('')}
+  return `<button class="choice" onclick="${fn}(${key?`'${t}'`:i})"><span class="key"><span>${all?T.i:K[i]}</span></span><div>${all?'':T.i+' '}<b>${esc(T.n)}</b> <span class="muted tiny">· ${TR_TN[trTierOf(w,t)]}${g&&!own?` · reaches ${FG_N[g]}${trSoft(w,t)?', softens a clash':''}`:''}</span></div><div class="muted tiny">${esc(T.d)}<div style="margin-top:4px;color:var(--text)"><b>Goal:</b> ${esc(trGoalTxt(G))}.${G.n||G.x?` <b style="color:var(--gold2)">${trHead(w,t)?'🔥 From recent shows: ':''}${esc(trLeftTxt(G))} already done</b>`:''}</div></div></button>`}).join('')}
 /* the slot still to open, and why a pick can't be set right now (a profile: nothing before the first goal) */
 const trSlotN=()=>trOwnCap()?'a second slot':'a slot';
 const trLockTxt=()=>`Fulfill ${TR_AMB} ambitions to open this slot: ${trPk('p').f} of ${TR_AMB}.${seasonNo()<2?' You also get a slot when season two starts.':''}`;

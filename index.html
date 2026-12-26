@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1042';
+const APP_VERSION='v1043';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -139,16 +139,16 @@ const TIERS={prospect:{n:'Prospect',cost:25,ring:[32,40],mic:[24,34],d:'Raw: a l
 /* v425: traits replace styles (traits.js). g = the fan group a trait reaches (it bridges matchups toward that group);
    sb = stipulation fit it adds (on top of the group's base fit). More are earned with trait goals: see TRG in traits.js. */
 const TRAITS={
- ringg:{n:'Ring General',i:'🪖',g:'tech',sb:{iron:2,twoof3:1},d:'Carries lesser workers: +3 chemistry against opponents 8+ points lower in-ring. Thrives in Iron Man matches.'},
+ ringg:{n:'Ring General',i:'🪖',g:'tech',sb:{iron:2,twoof3:1},d:'Carries lesser workers: +5 chemistry against opponents 8+ points lower in-ring. Thrives in Iron Man matches.'},
  subs:{n:'Submission Specialist',i:'🥨',g:'tech',sb:{sub:4,iquit:3,twoof3:2,iron:2},d:'Ties people in knots. Thrives in Submission, "I Quit", 2 Out of 3 Falls and Iron Man matches.'},
- suplex:{n:'Suplex Machine',i:'🙃',g:'tech',sb:{twoof3:3,iron:2,lms:2,street:1},d:'Throws everyone around. Thrives in 2 Out of 3 Falls, Iron Man and Last Man Standing.'},
- monster:{n:'Monster',i:'👹',g:'beef',sb:{tables:3,lms:3,cage:2},d:'Dominant force. Electric chemistry against Underdogs (+6) and +4 against anyone 10+ points less popular; two Monsters just bump into each other (−3). Their squashes rate ¼★ higher. Thrives in Tables, Last Man Standing and cages.'},
+ suplex:{n:'Suplex Machine',i:'🙃',g:'tech',sb:{twoof3:4,street:2,iron:2,lms:2},d:'Throws everyone around. Thrives in 2 Out of 3 Falls, Street Fights, Iron Man and Last Man Standing.'},
+ monster:{n:'Monster',i:'👹',g:'beef',sb:{tables:3,lms:3,cage:2},d:'Dominant force. Electric chemistry against Underdogs (+6) and +4 against anyone 10+ points less popular. Their squashes rate ¼★ higher. Thrives in Tables, Last Man Standing and cages.'},
  hard:{n:'Hard Hitter',i:'👊',g:'blood',sb:{street:3,lms:3,dog:3,texas:2,lights:2},d:'Every strike lands. Thrives in Street Fights, Last Man Standing, Dog Collar and Texas Death.'},
- bleed:{n:'Bleeder',i:'🤕',g:'blood',sb:{barbed:4,texas:3,bng:3,lights:3,dog:2,cage:2},d:'Wears the crimson mask. Thrives in deathmatches, Blood & Guts, Lights Out and cages.'},
+ bleed:{n:'Bleeder',i:'🤕',g:'blood',sb:{barbed:4,lights:4,texas:3,bng:3,dog:3,cage:2},d:'Wears the crimson mask. Thrives in Lights Out, Dog Collar, deathmatches, Blood & Guts and cages.'},
  heatm:{n:'Heat Magnet',i:'🧲',g:'chaos',sb:{},d:'Feuds and rivalries heat up 30% faster.'},
  mouth:{n:'Mouthpiece',i:'👄',g:'chaos',sb:{iquit:2},d:'+8 Mic in promos. Thrives in "I Quit" matches.'},
- dirty:{n:'Dirty Brawler',i:'🦹',g:'chaos',sb:{nodq:4,street:3,falls:3,lights:2,anarchy:2},d:'Rakes the eyes when the ref looks away. Thrives in No DQ, Street Fights and Falls Count Anywhere.'},
- power:{n:'Powerhouse',i:'🏋️',g:'beef',sb:{tables:3,lms:2,stampede:2},d:'Throws people around like luggage. Thrives in Tables, Last Man Standing and Stadium Stampede.'},
+ dirty:{n:'Dirty Brawler',i:'🦹',g:'chaos',sb:{nodq:3,street:3,falls:3,lights:2,anarchy:2},d:'Rakes the eyes when the ref looks away. Thrives in No DQ, Street Fights and Falls Count Anywhere.'},
+ power:{n:'Powerhouse',i:'🏋️',g:'beef',sb:{tables:4,street:2,lms:2,stampede:2},d:'Throws people around like luggage. Thrives in Tables, Street Fights, Last Man Standing and Stadium Stampede.'},
  dare:{n:'Daredevil',i:'🧗',g:'flip',sb:{},d:'+6 in Ladder, Tables, Falls Count Anywhere, Barbed Wire, Stadium Stampede, Triple Threat and 4-Way matches; +2 chemistry with other Daredevils. Gets hurt more often.'},
  hilite:{n:'Highlight Machine',i:'🎞️',g:'flip',sb:{ladder:3,tornado:3,falls:2,stampede:2},d:'Flippy fans only. Every big spot goes viral: a 4¼★+ match with them in it hooks extra Flippy fans and casuals. Thrives in Ladder and Tornado Tag matches.'},
  mouse:{n:'Mighty Mouse',i:'🐁',g:'flip',sb:{},d:'Small, fast and never stops moving. +2 match rating in singles and tag matches with no stipulation.'},
@@ -159,12 +159,12 @@ const TRAITS={
  story:{n:'Storyteller',i:'🪄',sb:{twoof3:2,iron:1},d:'Knows how to structure a match. +3 chemistry with every opponent. Thrives in 2 Out of 3 Falls.'},
  tag:{n:'Tag Specialist',i:'🙋',sb:{tornado:2},d:'+8 chemistry with any tag or trios partner. Thrives in Tornado Tag.'},
  work:{n:'Workhorse',i:'🐴',sb:{iron:2},d:'Builds up 40% less fatigue from matches. Thrives in Iron Man matches.'},
- iron:{n:'Iron Body',i:'🦺',sb:{},d:'Much less likely to get injured, and back from an injury in half the time.'}};
+ iron:{n:'Iron Body',i:'🦺',sb:{},d:'Much less likely to get injured, and back from an injury in half the time. Stipulations take half the extra stamina out of them.'}};
 const hasT=(w,t)=>!!(w&&w.tr&&w.tr.includes(t));
 function seeded(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
 /* v359: the roll is seeded with the game too (S.seed), so each new game hands out a different but still in-character pair of
    traits: a powerhouse is still most likely a Monster, but not every time. Traits drive a lot of chemistry (Monster vs Underdog,
-   two Monsters, Daredevil spot-fests), so match-ups change from game to game. Saved games keep the traits they have. */
+   Daredevil spot-fests), so match-ups change from game to game. Saved games keep the traits they have. */
 /* v425: a fixed starting trait, plus whatever slots their popularity has opened (traits.js) */
 function autoTraits(w){return trDeal(w)}
 function feudInit(st){if(!st)return;
@@ -1125,10 +1125,9 @@ function chemParts(a,b,nc){const p=grpParts(a,b,nc);/* v425: fan-group matchup +
  p.push(a.al!==b.al?{t:'Face vs Heel',v:FVH_V}:a.ring>=85&&b.ring>=85?{t:'Dream match',v:2}:{t:a.al==='f'?'Face vs Face':'Heel vs Heel',v:0});
  const h=S.chem[key(a.id,b.id)]||0;if(Math.abs(h)>=.1)p.push({t:'History together',v:Math.round(h*10)/10});
  if((hasT(a,'monster')&&hasT(b,'under'))||(hasT(a,'under')&&hasT(b,'monster')))p.push({t:'Monster vs Underdog',v:6});
- if(hasT(a,'monster')&&hasT(b,'monster'))p.push({t:'Two Monsters',v:-3});
  [[a,b],[b,a]].forEach(([x,y])=>{if(hasT(x,'under')&&!hasT(y,'monster')&&y.pop-x.pop>=10)p.push({t:`${x.name.split(' ')[0]} the underdog`,v:4});
   if(hasT(x,'monster')&&!hasT(y,'monster')&&!hasT(y,'under')&&x.pop-y.pop>=10)p.push({t:`${x.name.split(' ')[0]} the monster`,v:4});
-  if(hasT(x,'ringg')&&x.ring-y.ring>=8)p.push({t:`${x.name.split(' ')[0]} carries it`,v:3});
+  if(hasT(x,'ringg')&&x.ring-y.ring>=8)p.push({t:`${x.name.split(' ')[0]} carries it`,v:5});
   if(hasT(x,'story'))p.push({t:`${x.name.split(' ')[0]}'s storytelling`,v:3})});
  if(hasT(a,'dare')&&hasT(b,'dare'))p.push({t:'Daredevil spot-fest',v:2});
  return p}
@@ -1385,7 +1384,7 @@ const staWord=v=>v>=100-FAT_OK?'Fresh':v>=100-FAT_RISK?'Tired':'Exhausted';
 function restsStar(w,m){const f=(m.sides||[]).flat().filter(id=>id&&S.w[id]);if(f.length<3||m.type==='gauntlet'||m.type==='rumble'||!f.includes(w.id))return false;return f.slice().sort((a,b)=>S.w[b].pop-S.w[a].pop)[0]===w.id}
 /* a title match is fought harder: everyone in it spends TITLE_FAT× the stamina (the cost of putting a belt on the line, shown on the Title tab) */
 let TITLE_FAT=1.15;  /* let, so a sweep can try others; 15% measured as the smallest cost that changes booking (v880) */
-function fatGain(w,m,ppv){return Math.round(((FAT_MT[m.type]||14)+((STIPS[stipKey(m)]||{}).f||0)+(ppv?FAT_PPV:0))*(m.title?TITLE_FAT:1)*(hasT(w,'work')?.6:1)*durFat(w)*(restsStar(w,m)?.7:1)*fatDiffF(w))}
+function fatGain(w,m,ppv){return Math.round(((FAT_MT[m.type]||14)+((STIPS[stipKey(m)]||{}).f||0)*(hasT(w,'iron')?.5:1)+(ppv?FAT_PPV:0))*(m.title?TITLE_FAT:1)*(hasT(w,'work')?.6:1)*durFat(w)*(restsStar(w,m)?.7:1)*fatDiffF(w))}
 /* double duty: a wrestler can work up to DD_MAX matches on one show; every match after the first drains DD_FAT× the stamina. */
 const DD_MAX=2,DD_FAT=1.5;
 function useCount(brand,except){const c=new Map();(S.card[brand]||[]).forEach((sl,i)=>{if(i===except||!sl.d)return;if(sl.k==='match')new Set(sl.d.sides.flat().filter(Boolean)).forEach(id=>c.set(id,(c.get(id)||0)+1));if(sl.k==='chal'&&sl.d.c)c.set(sl.d.c,DD_MAX)});return c}

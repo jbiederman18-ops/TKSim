@@ -135,7 +135,7 @@ v510 converted the old wrappers mechanically, so their label is the file name.
 | The season end, the offseason redraft, or anything a new season resets | `GMS=4 SCEN=./redraft.cjs node tools/league/league-sim.cjs` (+ check-same, which plays 50 weeks) | "LEAGUE SIM PASSED ✓" |
 | Adding or changing an office-door situation, pitch or agent call | `python3 tools/check-choices.py` (`--pitches`, `--agents`, `--visitors` for the rest of the line) | "0 flagged … ✓" |
 | Adding or changing a network mandate (season.js `MANDS`) | `python3 tools/check-mandates.py` | no NEVER, 0 errors; any UNCERTAIN is a mandate that leans on luck |
-| Trait goals or what a trait does (traits.js, `TRAITS`) | `python3 tools/trait-chase.py` (~90 s) | "Trait goals check passed ✓" (every goal can be finished; bronze < silver < gold) |
+| Trait goals or what a trait does (traits.js, `TRAITS`) | `python3 tools/trait-chase.py` (~90 s), `python3 tools/trait-worth.py` (~1 min) | "Trait goals check passed ✓" (every goal can be finished; bronze < silver < gold), "Trait worth check passed ✓" (no trait makes its holder's matches worse) |
 | Arcs (arcs.js) | `python3 tools/arc-sweep.py`, `AGED=1 python3 tools/arc-sweep.py` | "Arc check passed ✓" |
 | The draft or the redraft | `python3 tools/draft-sweep.py` | compare with the docstring baseline (each season's win rate is ±.2) |
 
