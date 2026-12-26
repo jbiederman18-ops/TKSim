@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1055';
+const APP_VERSION='v1056';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -2612,7 +2612,10 @@ function pkPick(id){const p=PK;PK=null;p.onPick(id)}
 function pkBack(){const p=PK;PK=null;p.back()}
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),Math.min(6500,Math.max(2200,800+String(t).length*45)))}/* long toasts stay up long enough to read */
 let MODAL_AT=0;
-function openModal(html,keep){keep=keep||DDKEEP;MODAL_AT=Date.now();const m=$('#modal');const was=m.classList.contains('hidden');const sh=m.querySelector('.sheet');const st=keep&&sh?sh.scrollTop:0;m.innerHTML=`<div class="sheet ${was?'in':keep?'':'swap'}"><div class="sbody">${html}</div></div>`;m.classList.remove('hidden');document.body.classList.add('lock');pageLock();const ns=m.querySelector('.sheet');if(keep)ns.scrollTop=st;sheetScrollFix(ns);pinDocks(ns)}
+function openModal(html,keep){keep=keep||DDKEEP;MODAL_AT=Date.now();const m=$('#modal');const was=m.classList.contains('hidden');const sh=m.querySelector('.sheet');const st=keep&&sh?sh.scrollTop:0;
+ /* a look editor redraws on every tap: only what's inside the sheet changes, so a swipe already under way carries on */
+ if(keep&&!was&&sh&&sh.querySelector('.lkhd')&&html.includes('class="lkhd"')){sh.classList.remove('in','swap');sh.querySelector('.sbody').innerHTML=html;sh.scrollTop=st;pinDocks(sh);return}
+ m.innerHTML=`<div class="sheet ${was?'in':keep?'':'swap'}"><div class="sbody">${html}</div></div>`;m.classList.remove('hidden');document.body.classList.add('lock');pageLock();const ns=m.querySelector('.sheet');if(keep)ns.scrollTop=st;sheetScrollFix(ns);pinDocks(ns)}
 /* v203: buttons pinned to the bottom of a pop-up sit on the screen's real bottom edge. The sheet runs past the
    bottom of the screen (for iOS) and pads itself, and how far differs by phone, so measure where a pinned dock
    actually lands and correct its offset once — sticky offsets move it one-for-one. */
@@ -2625,14 +2628,17 @@ window.addEventListener('resize',()=>{const sh=document.querySelector('#modal .s
 /* iOS WebKit sometimes doesn't treat the sheet as scrollable when its content grows after it opens
    (animation finishing, photos loading, a "Why?" expanding, the picker grid refilling) until it's reopened.
    Whenever the content height changes, briefly toggle overflow so WebKit rebuilds the scroll area. */
-function sheetScrollFix(sh){if(!sh)return;let last=-1,raf=0;
- const kick=()=>{raf=0;if(!sh.isConnected)return;const h=sh.scrollHeight;if(h===last)return;last=h;const t=sh.scrollTop;sh.style.overflowY='hidden';void sh.offsetHeight;sh.style.overflowY='';sh.scrollTop=t};
+function sheetScrollFix(sh){if(!sh)return;let last=-1,raf=0,held=false,moved=0,wait=0;
+ /* the toggle stops a swipe dead, so it waits until the finger is up and the sheet has come to rest */
+ const kick=()=>{raf=0;if(!sh.isConnected)return;if(held||Date.now()-moved<200){clearTimeout(wait);wait=setTimeout(soon,220);return}fix()};
+ const fix=()=>{const h=sh.scrollHeight;if(h===last)return;last=h;const t=sh.scrollTop;sh.style.overflowY='hidden';void sh.offsetHeight;sh.style.overflowY='';sh.scrollTop=t};
  const soon=()=>{if(!raf)raf=requestAnimationFrame(kick)};
  /* v224: only the sheet's own open animation counts (a child's animation ending first used to spend this early), plus a late kick as a backstop */
  const ae=e=>{if(e.target!==sh)return;sh.removeEventListener('animationend',ae);last=-1;soon()};sh.addEventListener('animationend',ae);setTimeout(()=>{last=-1;soon()},450);
  /* v224: iOS hands a swipe to the locked page behind (so nothing moves) when the sheet sits exactly at its top or bottom edge;
     keeping it a pixel inside the range makes the sheet always take the swipe. Also re-check the scroll area on every touch. */
- sh.addEventListener('touchstart',()=>{const max=sh.scrollHeight-sh.clientHeight;if(max>2){if(sh.scrollTop<=0)sh.scrollTop=1;else if(sh.scrollTop>=max)sh.scrollTop=max-1}soon()},{passive:true});sh.addEventListener('toggle',soon,true);sh.addEventListener('load',soon,true);
+ sh.addEventListener('touchstart',()=>{const max=sh.scrollHeight-sh.clientHeight;if(max>2){if(sh.scrollTop<=0)sh.scrollTop=1;else if(sh.scrollTop>=max)sh.scrollTop=max-1}if(!held&&Date.now()-moved>=200)fix();held=true},{passive:true});
+ const up=e=>{held=e.touches.length>0};sh.addEventListener('touchend',up,{passive:true});sh.addEventListener('touchcancel',up,{passive:true});sh.addEventListener('scroll',()=>{moved=Date.now()},{passive:true});sh.addEventListener('toggle',soon,true);sh.addEventListener('load',soon,true);
  /* v305: content that grows in steps (a showdown line typing out, cards landing) settles first — one kick once it stops, not a full re-layout every frame */
  let rt=0;if(window.ResizeObserver&&sh.firstElementChild){const ro=new ResizeObserver(()=>{if(!sh.isConnected){ro.disconnect();return}clearTimeout(rt);rt=setTimeout(soon,160)});ro.observe(sh.firstElementChild)}}
 function closeModal(){const m=$('#modal');/* a text box that goes away with its sheet never reports losing focus on iOS */if(typingNow())setTimeout(navResync,400);m.classList.add('hidden');m.innerHTML='';document.body.classList.remove('lock');pageUnlock();
