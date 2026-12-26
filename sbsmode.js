@@ -89,7 +89,7 @@ window.sbsFix=sbsFix;
 /* a game under way keeps up with the cast's looks: anyone still in one we drew gets their line's current look (sbsMake). A line names only some
    of the choices, while the editor (lookClean) saves every one, over 30 of them: that's how a look the player made is told apart, and left alone.
    A turned wrestler may have ours on one side and the player's on the other */
-const LOOK_MINE=30,WAS={'sbs-shame-brained-rick':'sbs-shame-brained-erik','sbs-miles-away-sarah-thorud':'sbs-distance-lover-slarah','sbs-miles-away-connor-thorud':'sbs-distance-lover-clonner','sbs-madz':'sbs-mladz','sbs-dick-sam-shy':'sbs-dick-sam-shly'};let NOW=null,SEEN=null;
+const LOOK_MINE=30,WAS={'sbs-shame-brained-rick':'sbs-shame-brained-elrick','sbs-shame-brained-erik':'sbs-shame-brained-elrick','sbs-miles-away-sarah-thorud':'sbs-distance-lover-slarah','sbs-miles-away-connor-thorud':'sbs-distance-lover-clonner','sbs-madz':'sbs-mladz','sbs-dick-sam-shy':'sbs-dick-sam-shly'};let NOW=null,SEEN=null;
 function castLook(w){NOW=NOW||Object.fromEntries(sbsCast().map(x=>{const c=sbsMake(x);return [c.id,c.look[c.al]]}));const k=w&&NOW[WAS[w.id]||w.id];
  if(k&&w.look)['f','h'].forEach(a=>{const o=w.look[a];if(o&&Object.keys(o).length<LOOK_MINE)w.look[a]=Object.assign({},k)});return w}
 /* once for each game that's opened; the pictures on Your games' cards go through castLook as they're drawn (facePic, index.html) */
