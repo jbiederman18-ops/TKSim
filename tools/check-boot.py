@@ -61,6 +61,8 @@ async def boot_checks():
             b = await p.chromium.launch(**({'executable_path': exe} if exe else {}))
             steps = ["startGame()", "tutSkip()", "simDraft()", "closeModal()",
                      "let g=0;while(S.phase==='draft'&&g++<2000){const b=onClock();const c=draftChoice(b);if(!c){finishDraft();break}draftPick(c.id,b)}",
+                     "if(!champsUp())throw new Error('nobody was asked to name their champions');champFill()", "champDone()",
+                     "if(champsUp()||Object.values(S.titles).some(t=>!t.holders.length))throw new Error('a belt has no champion before week 1')",
                      "closeModal()"] + [f"go('{t}')" for t in ('home', 'book', 'roster', 'arcs', 'titles', 'office')] + ["go('book');suggestFill()", "go('home')", "go('book')"]
             # the same walk on a phone, on a desktop (desk.js takes over at 1100px+) and with the All Stars roster (era90.js's skin)
             passes = [('phone', {'width': 390, 'height': 844}, ''), ('desktop', {'width': 1440, 'height': 900}, ''),

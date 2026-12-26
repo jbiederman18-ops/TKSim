@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1077';
+const APP_VERSION='v1078';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -212,7 +212,7 @@ function titlesV387(st){const T=st.titles;if(!T)return;const brs=[...new Set(Obj
    device's view of the league is. */
 function titlesLg(st){if(!st||!st.online||(st.online.n||2)<3||!st.titles||!st.tlock||typeof titleSlot!=='function')return;const v=st._view||{};const seat=b=>b==='p'&&v.me?v.me:b==='ai'&&v.opp?v.opp:b;
  const brs=[...new Set(Object.values(st.titles).map(t=>t.br).filter(Boolean))].sort((x,y)=>seat(x)<seat(y)?-1:1);if(brs.length<3)return;const add=[];
- brs.forEach(b=>['worldM','worldF','midM','midF','tagM','tagF'].forEach(k=>{if(Object.values(st.titles).some(t=>t.br===b&&titleSlot(t)===k))return;
+ brs.forEach(b=>['worldM','worldF','midM','midF','tagM','tagF'].filter(k=>!oneDiv(st)||k.endsWith('M')).forEach(k=>{if(Object.values(st.titles).some(t=>t.br===b&&titleSlot(t)===k))return;
   const r=LEAGUE_T.find(r=>!st.titles[r[0]]&&titleSlot({id:r[0],kind:r[2],g:r[3]})===k);if(!r)return;const t=st.titles[r[0]]=lgTitle(r);t.br=b;
   if(st.as&&typeof AS_TITLE_N!=='undefined'&&AS_TITLE_N[t.id])t.n=AS_TITLE_N[t.id][0];add.push(t)}));
  if(add.length){st.news=st.news||[];st.news.push({w:st.week,t:`🏆 New titles: ${add.map(t=>t.n).join(', ')} — vacant, so every show has one world, one midcard and one tag title for the men and for the women. Crown the first champions on TV.`})}}
@@ -1173,13 +1173,13 @@ function sgn(n){n=Math.round(n*10)/10;return (n>0?'+':'')+n}
 /* ===================== SETUP ===================== */
 function newGame(gm,rival,diff,online,opt){
  const AS=!!(opt&&opt.as),SB=!!(opt&&opt.sbs);
- S={v:1,nid:1,seed:Math.floor(Math.random()*1e9),season:1,week:1,showIdx:0,phase:'draft',gm,rival,diff,w:{},titles:{},teams:[],heat:{},chem:{},touched:[],fans:{p:250000,ai:250000},money:{p:START_BANK,ai:1000},news:[],last:null,history:[],hourWins:{p:0,ai:0},best:null,training:[],card:null,draft:null,econ:1,v111:1,cal2:1,awb:0,trP:{},ace:{}};S.cal=calYear(S);if(!online)S.dr=1;
+ S={v:1,nid:1,seed:Math.floor(Math.random()*1e9),season:1,week:1,showIdx:0,phase:'draft',gm,rival,diff,w:{},titles:{},teams:[],heat:{},chem:{},touched:[],fans:{p:250000,ai:250000},money:{p:START_BANK,ai:1000},news:[],last:null,history:[],hourWins:{p:0,ai:0},best:null,training:[],card:null,draft:null,econ:1,v111:1,cal2:1,awb:0,trP:{},ace:{}};S.cal=calYear(S);if(!online)S.dr=1;S.chp=1;/* the GMs name the first champions (champs.js) */if(!SB)S.open=1;/* one division (oneDiv, sbs.js) */
  if(SB){S.sbs=3;sbsRoster(S)}else if(AS){S.as=1;asRoster(S)}else RAW.trim().split('\n').forEach(l=>{const x=mkW(l.trim());S.w[x.id]=x});
- /* every title starts vacant: the first champions are crowned on TV (the real-life holders are ignored) */
+ /* every title starts vacant: each GM names the first champions after the draft (champs.js; the real-life holders are ignored) */
  /* …and every belt starts at its slot's fixed prestige (presStart), the same on every show: the player builds it from there */
  TITLES.forEach(([id,n,kind,g,h,pr])=>S.titles[id]={id,n,kind,g,holders:[],prestige:presStart({id,kind,g}),since:0,last:0,inaug:1});
  if(online&&(online.n||2)>=3)LEAGUE_T.forEach(r=>S.titles[r[0]]=lgTitle(r));
- if(SB)sbsTitles(S);
+ if(SB)sbsTitles(S);else{openTitles(S);sbsFix()}
  if(AS){asTitles(S);S.asT=2}/* v572: All Stars' belts carry their own era names */
  (SB?[]:AS?AS_TEAMS:TEAMS).forEach(([n,type,m])=>{const mm=m.filter(id=>S.w[id]);if(mm.length>=2)S.teams.push({id:'t'+(S.nid++),n,type,m:mm})});
  ensureTraits(S);
@@ -1267,7 +1267,7 @@ function scoutFresh(){if(S.phase!=='season')return;if(!S.scout||!S.scout.g2)scou
 function scoutLeft(){const s=S.scout;return s?Math.max(1,SCOUT_EVERY-(AW()-s.at)):SCOUT_EVERY}
 function signProspect(i){if(mpLocked())return;const s=S.scout;const w=s&&s.l[i];if(!w)return;const c=w.fee+mkt(w)*4;if(S.money.p<c)return toast('Not enough money.');if(ownList('p').length>=30)return toast('Your roster is full (30).');
  S.money.p-=c;s.l.splice(i,1);w.id='rk'+nextId();w.own='p';w.con=52;w.sal=mkt(w);w.mor=85;w.fee=0;w.deb=AW();S.w[w.id]=w;news(`🌱 ${S.gm} signed developing talent ${w.name} to a 52-week developmental deal.`);save();closeModal();render();toast(`${w.name} signed! Train them in the Performance Center.`)}
-function scoutCard(w,i){const T=TIERS[w.tier]||TIERS.prospect;const c=w.fee+mkt(w)*4;return `<div class="card scout${w.gim?' gimc':''}"><div class="row sb"><span class="frow">${picBig(w)}<span><b>${alSpan(w)}</b><br><span class="muted tiny">${divWord(w.g)} · ${fgWord(w)} · ${w.al==='f'?'Face':'Heel'}</span></span></span><span class="tg ${w.tier==='gen'?'good':w.tier==='bluechip'?'warnt':''}">${T.n}</span></div>
+function scoutCard(w,i){const T=TIERS[w.tier]||TIERS.prospect;const c=w.fee+mkt(w)*4;return `<div class="card scout${w.gim?' gimc':''}"><div class="row sb"><span class="frow">${picBig(w)}<span><b>${alSpan(w)}</b><br><span class="muted tiny">${divTag(w)}${fgWord(w)} · ${w.al==='f'?'Face':'Heel'}</span></span></span><span class="tg ${w.tier==='gen'?'good':w.tier==='bluechip'?'warnt':''}">${T.n}</span></div>
   <div class="grid2" style="margin-top:8px"><div><span class="muted tiny">Scout's read</span><br><b>${scoutRead(w)}</b></div><div><span class="muted tiny">Right now</span><br>RNG ${Math.round(w.ring)} · MIC ${Math.round(w.mic)}</div></div>
   ${(w.tr||[]).length?`<div class="tags" style="margin-top:6px">${w.tr.map(t=>TRAITS[t]?`<span class="tg">${TRAITS[t].i} ${esc(TRAITS[t].n)}</span>`:'').join('')}</div>`:''}
   <button class="btn" style="margin-top:10px" ${S.money.p<c?'disabled':''} onclick="signProspect(${i})">Sign · ${money(c)} <span class="tiny" style="opacity:.8">(${money(w.fee)} fee + a month at ${moSal(mkt(w))})</span></button></div>`}
@@ -1275,7 +1275,7 @@ function draftChoice(brand){
  let pool=Object.values(S.w).filter(w=>inPool(w));const mine=ownList(brand);
  const fit=pool.filter(w=>capOk(w,brand));pool=fit.length?fit:pool.sort((a,b)=>mkt(a)-mkt(b)).slice(0,1);
  const allow=S.draft&&(S.draft.cap||S.draft.capB)?capRoom(brand)/Math.max(1,picksLeft(brand)):Infinity;
- const wn=mine.filter(w=>w.g==='F').length;const needF=!sbsOn()&&mine.length>=3&&wn/mine.length<.3;
+ const wn=mine.filter(w=>w.g==='F').length;const needF=!oneDiv()&&mine.length>=3&&wn/mine.length<.3;
  const cand=needF?pool.filter(w=>w.g==='F'):pool;const list=cand.length?cand:pool;
  let best=null,bv=-1;list.forEach(w=>{const v=w.pop*.5+w.ring*.35+w.mic*.15+room(w.ring)*UPS_K+(isChamp(w.id)?8:0)+(mine.some(o=>inTeam(o.id,w.id))?6:0)+R(0,aiq(brand).noise)-Math.max(0,mkt(w)-allow)*.9;if(v>bv){bv=v;best=w}});return best}
 function draftPick(id,brand){const d=S.draft,w=S.w[id];if(!w||w.own)return;w.sal=mkt(w);w.own=brand;w.con=draftCon(w,brand);w.fee=0;
@@ -1285,6 +1285,7 @@ function finishDraft(){if(S.draft&&S.draft.supp)return finishSupp();S.phase='sea
  if(S.draft&&S.draft.cap){S.tvThin={};brands().forEach(b=>{const left=S.draft.cap-payroll(b);if(left>0){S.money[b]+=left;news(`💰 ${nameOf(b)} came in ${moSal(left)} under the cap and banks ${money(left)}.`);const cut=(b!=='ai'||ON())?tvThinFor(left,S.draft.cap):0;if(cut>0){S.tvThin[b]=cut;news(`📺 The network wanted more big names from ${nameOf(b)}: its first TV deal pays ${moSal(cut)} less this year.`)}}})}
  Object.values(S.w).forEach(w=>{if(!w.own)w.con=0;w.pop0=w.pop});
  Object.values(S.titles).forEach(t=>{if(!t.holders.length)return;const os=t.holders.map(h=>S.w[h].own);if(os.some(o=>!o)||os.some(o=>o!==os[0])){t.holders=[];news(`🏆 The ${t.n} title is vacant — the draft split up the champions.`)}});
+ if(!ON()&&typeof champAuto==='function')champAuto('ai');/* the rival names its champions before it books */
  seasonStart();freshCards();news('📋 The draft is complete. Week 1 is here!');S.fa={};marketTick(undefined,true);mandTick()}
 
 /* ===================== SHOWS ===================== */
@@ -1581,7 +1582,7 @@ let DELIVER_FANS=4000;
 const DELIVER_TXT={pitch:'their pitch got its chance',shot:'got the title shot in their contract',ppv:'got their PPV spot',me:'got the main event in their contract',defense:'defended the title',promise:'got the match you promised'};
 function deliverFans(b,what,w,notes){if(!DELIVER_FANS||!(typeof MOR_HUM!=='function'||MOR_HUM(b)))return;S.dlv=S.dlv||{};const k=b+'|'+AW();S.dlv[k]=(S.dlv[k]||0)+1;if(S.dlv[k]>3)return;
  Object.keys(S.dlv).forEach(x=>{if(!x.endsWith('|'+AW()))delete S.dlv[x]});
- const f=Math.round(DELIVER_FANS*fanGrowF(S.fans[b])/100)*100;if(!f)return;if(typeof fbHit==='function'&&w)fbHit(b,[w],f);else S.fans[b]+=f;if(notes&&w)notes.push(`📖 ${w.name} ${DELIVER_TXT[what]||'got what they were owed'} — the story pays off (+${fmtFans(f)} fans).`)}
+ /* with three belts a show (oneDiv) a defense comes round half as often as with six, so each one brings twice the fans */const f=Math.round(DELIVER_FANS*(what==='defense'&&oneDiv()?2:1)*fanGrowF(S.fans[b])/100)*100;if(!f)return;if(typeof fbHit==='function'&&w)fbHit(b,[w],f);else S.fans[b]+=f;if(notes&&w)notes.push(`📖 ${w.name} ${DELIVER_TXT[what]||'got what they were owed'} — the story pays off (+${fmtFans(f)} fans).`)}
 function owedLift(all,m,ctx){if(!OWE_K)return 0;return Math.min(2,all.filter(w=>owedWhy(w,m,ctx)).length)*OWE_K}
 /* v362: locker-room mood. When the roster as a whole is unhappy (average morale under LR_MID), every segment feels it a
    little: LR_K raw points per point below, cached per brand per week. Only a cost, never a bonus, so a well-run locker room
@@ -2715,6 +2716,7 @@ let NAV_OWED=false;
 function navResync(){if(window.SHELL)return shellTop();if(!navigator.maxTouchPoints||typingNow())return;if(LOCK_Y!==null){NAV_OWED=true;return}NAV_OWED=false;const y=window.scrollY,d=y>0?-1:1;window.scrollTo(window.scrollX,y+d);
  requestAnimationFrame(()=>{if(LOCK_Y===null&&Math.abs(window.scrollY-y-d)<1)window.scrollTo(window.scrollX,y);pinNav()})}
 let R_TAB=null;
+const champsDue=()=>typeof champsUp==='function'&&champsUp();/* the first champions still need naming (champs.js, loaded after this script) */
 function render(){const app=$('#app');
  if(!S){app.innerHTML=hdr()+`<main class="${ANIM?'enter':''}">${setupView()}</main>`;ANIM=false;return}
  let body;
@@ -2722,12 +2724,13 @@ function render(){const app=$('#app');
  else if(S.phase==='rookies')body=rookieView();
  else if(S.phase==='draft')body=draftView();
  else if(S.phase==='over'&&(tab==='home'||tab==='book'))body=overView();
+ else if(champsDue())body=champsView();/* champs.js: before the first show, and nothing else until it's done */
  else{try{body=({home:homeView,book:bookView,roster:rosterView,titles:titlesView,office:officeView,arcs:window.arcsView||homeView}[tab]||homeView)()}
   /* v267: a screen that fails to draw used to leave the last one up (out of date); say so instead */
   catch(e){console.error(e);body=`<div class="card"><div class="h small">This screen hit a snag</div><div class="muted">Something on it couldn't be drawn. Your game is safe — try another tab and come back.</div><div class="muted tiny" style="margin-top:6px">${esc(String(e&&e.message||e)).slice(0,160)}</div></div>`}}
  /* v314: a redraw on the same screen keeps your place (changing production used to throw you up the page) */
  const keepY=!ANIM&&R_TAB===tab?LOCK_Y===null?window.scrollY:window.SHELL?LOCK_Y:null:null;R_TAB=tab;
- const page=hdr()+`<main class="${ANIM?'enter':''} t-${S.phase==='season'||S.phase==='over'?tab:S.phase}">${mpBanner()}${body}</main>`,bar=S.phase==='season'||S.phase==='over',nav=bar&&app.querySelector(':scope>nav.tabs');ANIM=false;
+ const page=hdr()+`<main class="${ANIM?'enter':''} t-${tab!=='menu'&&champsDue()?'champs':S.phase==='season'||S.phase==='over'?tab:S.phase}">${mpBanner()}${body}</main>`,bar=(S.phase==='season'||S.phase==='over')&&!champsDue(),nav=bar&&app.querySelector(':scope>nav.tabs');ANIM=false;
  /* v942: the tab bar stays the same element through every redraw. iOS can lose its grip on a fixed bar that's swapped for a new one
     while the page is still gliding, and the new one then scrolls away with the page */
  if(nav){while(app.firstChild!==nav)app.firstChild.remove();while(nav.nextSibling)nav.nextSibling.remove();nav.insertAdjacentHTML('beforebegin',page);
@@ -2812,7 +2815,7 @@ function renderCreate(fresh){const c=CF;const nm=document.getElementById('cfName
  <label>Ring name</label><input id="cfName" maxlength="28" placeholder="e.g. Jax Rivers" value="${esc(c.name)}" oninput="const n=document.querySelector('#modal .lkcard .tcn');if(n)n.textContent=this.value||'Ring name'">
  <button type="button" class="btn sec" onclick="cfDice()">🎲 Surprise me</button></div></div>
  ${lookTabs(c.tab,'cfTab',['who','Wrestler'])}${c.tab!=='who'?lookBody(c,c.look,c.tab,'cfLook'):`<p class="muted" style="margin-top:0">They join the <b>free-agent pool</b>, and only you can sign them.</p>
- <label>${sbsOn()?'Wrestler':'Division'}</label>${seg('g',sbsOn()?[['M','Man'],['F','Woman']]:[['M','Men'],['F','Women']])}
+ <label>${oneDiv()?'Wrestler':'Division'}</label>${seg('g',oneDiv()?[['M','Man'],['F','Woman']]:[['M','Men'],['F','Women']])}
  <label>Alignment</label>${seg('al',[['f','Face'],['h','Heel']])}
  <label>Style</label>${seg('fgc',[['tech','Technical'],['blood','Violent'],['flip','Flippy'],['chaos','Chaotic'],['beef','Beefy']])}
  <div class="muted tiny" style="margin-top:6px">Clicks with: <b class="good">${['tech','blood','flip','chaos','beef'].filter(y=>grpPair(c.fgc,y)>=6).map(y=>FG_S[y]).join(', ')||'—'}</b> · Clashes with: <b class="bad">${['tech','blood','flip','chaos','beef'].filter(y=>grpPair(c.fgc,y)<0).map(y=>FG_S[y]).join(', ')||'—'}</b></div>
@@ -3561,13 +3564,13 @@ function titlesView(){const tl=Object.values(S.titles);const own=t=>{const h=t.h
   const who=hs.length?hs.map(w=>`<span class="tnm" onclick="event.stopPropagation();showW('${w.id}')">${alSpan(w)}</span>`).join(' &amp; '):(t.br&&t.br!=='p'?`<span class="muted">Vacant — ${ON()?esc(nameOf(t.br)):esc(S.rival)} will crown one</span>`:'<span class="warnt">Vacant</span>');
   const meta=hs.length?`${t.since===S.week&&t.last===S.week?'<span class="good">Won this week</span>':(t.since?'Since week '+t.since:'Reigning')+' · '}${t.since===S.week&&t.last===S.week?'':t.last===S.week?'<span class="good">defended this week</span>':t.last&&t.last!==t.since?'defended week '+t.last:'no defense yet'}${hs.some(w=>w.inj)?' · <span class="bad">champion hurt</span>':''}`:`${divWord(t.g)} ${t.kind==='singles'?'singles':t.kind==='tag'?'tag team':'trios'}`;
   return `<button class="tlrow" onclick="HT_T='${t.id}';openHistory('titles')"><span class="trm">${hs.length&&typeof cardsOn==='function'&&cardsOn()&&typeof tcCard==='function'?`<span class="tlc">${hs.slice(0,2).map(w=>tcCard(w,{noWear:true})).join('')}</span>`:''}${b?`<img src="${b}" alt="" class="tbi">`:''}<span class="trt"><b>${esc(t.n)}</b><span>${who}</span><small>${meta}</small></span>${idle>=4?`<span class="trp"><i class="${idle>=6?'bad':'warnt'}" title="Weeks since the last defense">${idle} wks idle</i></span>`:''}${!hs.length&&(!t.br||t.br==='p')&&S.phase==='season'?`<span class="trc">${crownBtn(t,1)}</span>`:''}</span><span class="trs" title="${esc(presWhy(t))} Good defenses build a belt; idle belts, bad title matches and passing it around wear it down"><span class="trb" aria-hidden="true"><i style="width:${clamp(t.prestige,0,100)}%"></i></span><b>${presTier(t)}</b></span></button>`};
- const mine=tl.filter(t=>own(t)==='p'||!own(t)&&t.br==='p'),rest=tl.filter(t=>!mine.includes(t));
+ const mine0=tl.filter(t=>own(t)==='p'||!own(t)&&t.br==='p'),rest0=tl.filter(t=>!mine0.includes(t)),[mine,rest]=oneDiv()?[titleOrd(mine0),titleOrd(rest0)]:[mine0,rest0];
  return pageHead('Championships','The gold',`<b>${nY}</b><small>Yours of ${tl.length}</small>`,{sub:[nR?`${ON()?'Other shows hold':'The rival holds'} ${nR}`:'',vY?`${vY} of yours need${vY===1?'s':''} a champion`:'',tl.length-nY-nR-vY?`${tl.length-nY-nR-vY} more vacant`:''].filter(Boolean).join(' · ')})
  +`<div class="tchips"><button class="chip" onclick="openHistory('titles')">📖 History book</button>${typeof openBelts==='function'?'<button class="chip" onclick="openBelts()">🏆 Belt photos</button>':''}<button class="chip" onclick="titleHow()"><i class="inf">ⓘ</i> How titles work</button></div>`
  +(typeof titlePicCard==='function'?titlePicCard():'')
  +`<div class="card belt tlist mine"><div class="row sb"><div class="h small" style="margin:0">Your titles</div><span class="muted tiny">tap one for its lineage</span></div>${mine.map(row).join('')||'<div class="muted">None right now.</div>'}</div>`
  +(rest.length?`<details class="card rfold tlist"><summary><span class="row sb" style="flex:1;gap:8px"><span class="h small" style="margin:0">${ON()?'Other shows’ titles':'Rival’s titles'}</span><span class="muted tiny">${rest.length} · ${esc(rest.slice(0,3).map(t=>t.n).join(', '))}${rest.length>3?'…':''}</span></span></summary>${rest.map(row).join('')}</details>`:'')}
-function titleHow(){openModal(`<div class="h mhd">How titles work</div><p><b>Gold makes a star.</b> Winning a belt makes the new champion more popular and lifts their spirits, and taking it from a long-reigning champion makes them even bigger. Every defense adds a little more. Champions are happy without a weekly spotlight.</p><p><b>Gold draws a crowd.</b> Casual fans tune in for title matches, and a new champion being crowned brings in more. A champion on your roster also sells merch.</p><p><b>The bigger the belt, the bigger all of it.</b> A legendary belt lifts any match it's on, makes its winner a much bigger star and draws more casual fans than a tarnished one. Each belt's standing is on its row, from Tarnished to Legendary.</p><p><b>Look after your belts.</b> Great title matches build a belt up. Bad ones, a belt nobody defends for a while, or a belt passed around within a few weeks wear it down.</p><p>The titles are split evenly between the shows, and each brand crowns its own champions. ${sbsOn()?'Anyone can wrestle anyone for any belt, and any two wrestlers can win the tag titles.':"Men's and women's belts stay in their division, so intergender matches are non-title."} If a champion leaves your show, the title is vacated. Tap any title for its full lineage in the history book.</p><button class="btn ghost" onclick="closeModal()">Close</button>`)}
+function titleHow(){openModal(`<div class="h mhd">How titles work</div><p><b>Gold makes a star.</b> Winning a belt makes the new champion more popular and lifts their spirits, and taking it from a long-reigning champion makes them even bigger. Every defense adds a little more. Champions are happy without a weekly spotlight.</p><p><b>Gold draws a crowd.</b> Casual fans tune in for title matches, and a new champion being crowned brings in more. A champion on your roster also sells merch.</p><p><b>The bigger the belt, the bigger all of it.</b> A legendary belt lifts any match it's on, makes its winner a much bigger star and draws more casual fans than a tarnished one. Each belt's standing is on its row, from Tarnished to Legendary.</p><p><b>Look after your belts.</b> Great title matches build a belt up. Bad ones, a belt nobody defends for a while, or a belt passed around within a few weeks wear it down.</p><p>The titles are split evenly between the shows, and each brand ${S.chp?'starts with the champions its GM names':'crowns its own champions'}. ${oneDiv()?'Anyone can wrestle anyone for any belt, and any two wrestlers can win the tag titles.':"Men's and women's belts stay in their division, so intergender matches are non-title."} If a champion leaves your show, the title is vacated. Tap any title for its full lineage in the history book.</p><button class="btn ghost" onclick="closeModal()">Close</button>`)}
 /* the player guide is in howto.js, built when the menu opens so it reads the save's own calendar */
 /* the rival scouts too: harder rivals invest in better prospects more often */
 function aiScout(notes){if(ON())return;const q=aiq();const aiN=ownList('ai').length;if(aiN>=28||Math.random()>q.scout)return;const w=genProspect();if(q.tier==='top'&&w.tier==='prospect'){w.tier='bluechip';w.fee=TIERS.bluechip.cost}
@@ -3817,7 +3820,7 @@ function mpInvite(first){const open=nSeats()-joinedCount();openModal(`<div class
  <button class="btn" onclick="mpShare()">Share invite</button>${first&&TKO.canAlert()?`<button class="btn sec" onclick="mpAlerts()">🔔 Turn on turn alerts</button>`:''}<button class="btn ghost" onclick="closeModal()">${first?'Go to the draft':'Done'}</button>`)}
 async function mpShare(){const t=mpInviteText();try{if(navigator.share){await navigator.share({text:t});return}}catch(e){return}try{await navigator.clipboard.writeText(t);toast('Invite copied — paste it in a text.')}catch(e){toast('Code: '+LMP.code)}}
 /* the prompt waits for the draft-day opening and the Coach's tours, week 1's included, to finish (and for any open sheet to close) */
-function mpAlertsWait(){const m=$('#modal');return (typeof XR_INTRO!=='undefined'&&XR_INTRO)||(typeof TUT!=='undefined'&&TUT)||(typeof TUT_OFFER!=='undefined'&&TUT_OFFER)||(typeof draftHold==='function'&&draftHold())||(S&&S.phase==='season'&&S.week<=2&&!(S.season>1)&&typeof tutWeekSeen==='function'&&!tutWeekSeen())||(m&&!m.classList.contains('hidden'))}
+function mpAlertsWait(){const m=$('#modal');return champsDue()||(typeof XR_INTRO!=='undefined'&&XR_INTRO)||(typeof TUT!=='undefined'&&TUT)||(typeof TUT_OFFER!=='undefined'&&TUT_OFFER)||(typeof draftHold==='function'&&draftHold())||(S&&S.phase==='season'&&S.week<=2&&!(S.season>1)&&typeof tutWeekSeen==='function'&&!tutWeekSeen())||(m&&!m.classList.contains('hidden'))}
 function mpAlertsPrompt(n){if(!ON())return;if(mpAlertsWait()){if((n||0)<400)setTimeout(()=>mpAlertsPrompt((n||0)+1),1500);return}openModal(`<div class="h mhd">Get a ping on your turn?</div><p>Turn alerts send a notification when it's your move.</p>${/iphone|ipad/i.test(navigator.userAgent)&&!navigator.standalone?'<p class="muted">On iPhone, add the game to your Home Screen first (Share → Add to Home Screen), then turn alerts on from there.</p>':''}<button class="btn" onclick="mpAlerts()">🔔 Turn on turn alerts</button><button class="btn ghost" onclick="closeModal()">Not now</button>`)}
 async function mpAlerts(){if(!mpAvail())return mpNeedSetup();
  if(/iphone|ipad/i.test(navigator.userAgent)&&!navigator.standalone)return toast('Add the game to your Home Screen first, then turn alerts on from the installed app.');
@@ -4483,6 +4486,7 @@ function hyTidy(root){if(!skinOn()||!root)return;root.querySelectorAll('.small,.
 <script src="promofx.js"></script>
 <script src="seenit.js"></script>
 <script src="teamsug.js"></script>
+<script src="champs.js"></script>
 <script src="tutorial.js"></script>
 <script src="fx.js"></script>
 <script src="belts.js"></script>

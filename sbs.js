@@ -180,9 +180,14 @@ function posterName(n){if(!Object.prototype.hasOwnProperty.call(POSTER_N,n))retu
 /* the staff's pictures: photos everywhere, drawn like the cast in Meatopia (px-*.webp, tools/staff-pics.py) */
 const staffPic=u=>sbsOn()?'px-'+u:u;
 const sbsOn=st=>!!((st||(typeof S!=='undefined'?S:null))||{}).sbs;
+/* one division: every belt and match is open to anyone. Meatopia, and every game started since v1078 (S.open). Everyone's w.g is then 'M' (divFix)
+   and a woman has w.sx='F'. Older saves keep their men's and women's divisions */
+const oneDiv=st=>{const x=st||(typeof S!=='undefined'?S:null)||{};return !!(x.sbs||x.open)};
 const sexOf=w=>w&&(w.sx||w.g)||'M';
 /* a division in words: "Men's", "Women's", or "Open" where there is only one */
-const divWord=g=>sbsOn()?'Open':g==='M'?"Men's":"Women's";
+const divWord=g=>oneDiv()?'Open':g==='M'?"Men's":"Women's";
+/* the same in front of a wrestler's style: nothing where there's one division */
+const divTag=w=>oneDiv()?'':divWord(w.g)+' · ';
 const SBS_ST={beef:'pw',tech:'te',blood:'br',flip:'fl',chaos:'sh'};
 /* one character from a line, as a wrestler */
 function sbsMake(l){const [n,sx,fgc,al,ring,mic,pop,tr,line,look]=l.split('|');
@@ -204,6 +209,9 @@ function sbsTitles(st){Object.values(st.titles||{}).forEach(t=>{const n=SBS_TITL
 const SBS_PPV_OLD={rumble:'Royal Rumble on the Bay',revolution:'Breakup on the Bay',mania:'SturgeonMania',don:'Fish Boil Brawl',mitb:'Money in the Bait Shop',
  allin:'Sturgeon Bay Slam',slam:'Cherry Slam',allout:'Supper Club Showdown',gear:'Ice Shanty Throwdown',worlds:'Lake Effect'};
 const SBS_TEAMS=[['Distance Lovers','team',['Distance Lover Slarah','Distance Lover Clonner']],['Wall to Wall','team',['He-Carpet','She-Carpet']]];
-Object.assign(window,{SBS_RAW,sbsOn,sexOf,divWord,SBS_ST,sbsMake,sbsCast,SBS_TITLE_N,sbsTitles,SBS_PPV_OLD,SBS_TEAMS});
+/* the other modes' belts, dealt as one division: the men's and unbranded ones (TBS too, but All Stars calls it the Knockouts title).
+   3-4 GM leagues have the league belts to draw from as well, so everyone gets a world, a midcard and a tag title */
+function openTitles(st){Object.values(st.titles||{}).forEach(t=>{if(t.g==='F'&&(t.id!=='tbs'||st.as))delete st.titles[t.id];else t.g='M'})}
+Object.assign(window,{SBS_RAW,sbsOn,oneDiv,openTitles,sexOf,divWord,divTag,SBS_ST,sbsMake,sbsCast,SBS_TITLE_N,sbsTitles,SBS_PPV_OLD,SBS_TEAMS});
 /* the stage an older Meatopia save's PPV uses: the 2026 PPV with the same key (ppvtheme.js, matchcard.js) */
 window.sbsPpvKey=t=>{if(!sbsOn())return null;const n=String(t||'').toLowerCase();return Object.keys(SBS_PPV_OLD).find(k=>n.startsWith(SBS_PPV_OLD[k].toLowerCase()))||null};

@@ -5,12 +5,13 @@
 module.exports = async ({ P, log, sleep, st }) => {
   const names = Object.keys(P);
   const look = pg => pg.evaluate(() => { const m = document.getElementById('modal'), open = !m.classList.contains('hidden');
-    return { ph: S.phase, wk: S.week, tab, xr: !!XR_INTRO && (XR_INTRO.kind || 'xr'), tut: TUT ? TUT.track + ':' + TUT.i : null, offer: !!TUT_OFFER,
+    return { champs: champsUp(), ph: S.phase, wk: S.week, tab, xr: !!XR_INTRO && (XR_INTRO.kind || 'xr'), tut: TUT ? TUT.track + ':' + TUT.i : null, offer: !!TUT_OFFER,
       modal: open ? m.innerText.replace(/\s+/g, ' ').slice(0, 60) : null, alerts: open && /Get a ping on your turn/i.test(m.innerText), over: !!(XR_INTRO || TUT) } });
   const seen = {}; names.forEach(k => seen[k] = { xr: 0, coach: 0, tour: 0, week: 0, alerts: 0, early: 0 });
   const step = async (k, L) => {
     const S_ = seen[k];
     if (L.alerts) { S_.alerts++; if (L.over) S_.early++; await P[k].evaluate(() => closeModal()); return }
+    if (L.champs) { if (L.modal || L.tut) S_.early++; await P[k].evaluate(() => { champFill(); champDone() }); return }   // name the first champions; nothing may cover that screen
     if (L.xr === 'xr') { S_.xr = 1; await P[k].evaluate(() => document.querySelectorAll('#xriLow button.choice').length > 1 ? xrChoose(1) : xrIntroTap()); return }   // tap through it like a player, and answer Tutorials on
     if (L.xr === 'coach') { S_.coach = 1; await P[k].evaluate(() => xrIntroTap()); return }
     if (L.tut && L.tut.startsWith('draft')) { S_.tour = 1; await P[k].evaluate(() => tutNext()); return }

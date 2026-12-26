@@ -81,9 +81,9 @@ window.sbsName=function(id){const w=S.w[id];if(!sbsOn()||!w||w.own!=='p'||mpLock
 window.sbsNameSave=function(id){const w=S.w[id];if(!sbsOn()||!w||w.own!=='p'||mpLocked())return;const n=document.getElementById('sbN').value.trim();if(!n)return toast('Give your wrestler a ring name.');if(taken(n,id))return toast(`There's already a ${n}.`);
  w.name=n;save();render();showW(id)};
 
-/* ---------------- one division (sbs.js) ---------------- */
+/* ---------------- one division, in every mode (oneDiv, sbs.js) ---------------- */
 /* anyone who joins later (a prospect, a created wrestler) moves into it; anyone sent to ROH goes back to ROH's own men's and women's divisions */
-function sbsFix(){if(!sbsOn())return;Object.values(S.w).forEach(w=>{if(w.g==='F'){w.sx='F';w.g='M'}});
+function sbsFix(){if(!oneDiv())return;Object.values(S.w).forEach(w=>{if(w.g==='F'){w.sx='F';w.g='M'}});
  Object.values(S.farm||{}).forEach(f=>Object.values(f&&f.r||{}).forEach(w=>{if(w.sx){w.g=w.sx;delete w.sx}}))}
 window.sbsFix=sbsFix;
 /* a game under way keeps up with the cast's looks: anyone still in one we drew gets their line's current look (sbsMake). A line names only some

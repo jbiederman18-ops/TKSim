@@ -222,7 +222,7 @@ function gauntPool(i,g){try{const used=bookedFor(i),full=fullIn('p',i);return ow
 window.tcGauntlet=function(){const i=TC.act;if(i==null||locked())return;const sl=card()[i];if(!sl||sl.k!=='match')return;
  const m=clone(cur(i));const here=idsOf(i,m).filter(id=>W_(id)&&W_(id).own==='p');const g=here.length?W_(here[0]).g:((gauntPool(i,'M').length>=6)?'M':'F');
  const ids=here.filter(id=>W_(id).g===g).slice(0,6);gauntPool(i,g).forEach(w=>{if(ids.length<6&&!ids.includes(w.id))ids.push(w.id)});
- if(ids.length<6)return toast(`A Casino Gauntlet needs six ${sbsOn()?'wrestlers':g==='F'?'women':'men'} who are free tonight.`);
+ if(ids.length<6)return toast(`A Casino Gauntlet needs six ${oneDiv()?'wrestlers':g==='F'?'women':'men'} who are free tonight.`);
  m.type='gauntlet';m.stip='std';m.sides=ids.map(id=>[id]);m.winner=0;m.fin='clean';m.title='';['ri','pin','bo','open','loc','ev','cash'].forEach(k=>delete m[k]);
  delete TC.sh[i];commit(i,m);TC.tg=null;TC.rep=null;TC.mode='w';TC.dealt=0;buzz();render();center(i);
  toast('🎰 Casino Gauntlet: tap an entrant to swap them. The winner earns a title shot at the next PPV.')};
@@ -494,7 +494,7 @@ function sheetAnchor(i,m,tg){const sl=card()[i];
 const TC_FG=['tech','blood','flip','chaos','beef','und'];
 function tcFgOn(){return TC.fg&&TC.fgAt===TC.act?TC.fg:null}
 function tcGnOn(){return TC.gn&&TC.gnAt===TC.act?TC.gn:null}
-function tcFgOk(w){const g=tcFgOn(),gn=tcGnOn();return (!gn||w.g===gn)&&(!g||typeof fgOf!=='function'||fgOf(w).includes(g))}
+function tcFgOk(w){const g=tcFgOn(),gn=tcGnOn();return (!gn||sexOf(w)===gn)&&(!g||typeof fgOf!=='function'||fgOf(w).includes(g))}
 window.tcGn=function(g){TC.gn=tcGnOn()===g?null:g;TC.gnAt=TC.act;TC.mode='w';TC.dealt=1;paint();const b=document.getElementById('tcsb');if(b)b.scrollTop=0};
 function tcFgRow(){if(typeof fgIc!=='function')return '';const g0=tcFgOn(),gn=tcGnOn();return `<div class="tcsc tcfgr"><button class="chip ${gn==='M'?'on':''}" onclick="tcGn('M')" aria-pressed="${gn==='M'?'true':'false'}">Men</button><button class="chip ${gn==='F'?'on':''}" onclick="tcGn('F')" aria-pressed="${gn==='F'?'true':'false'}">Women</button>${TC_FG.map(g=>`<button class="chip fgc ${g0===g?'on':''}" onclick="tcFg('${g}')" title="${FG_S[g]}" aria-label="${FG_S[g]} only" aria-pressed="${g0===g?'true':'false'}"><span class="fg-${g}">${fgIc(g)}</span></button>`).join('')}</div>`}
 window.tcFg=function(g){TC.fg=tcFgOn()===g?null:g;TC.fgAt=TC.act;TC.mode='w';TC.dealt=1;paint();const b=document.getElementById('tcsb');if(b)b.scrollTop=0};

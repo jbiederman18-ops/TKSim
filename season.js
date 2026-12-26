@@ -8,7 +8,7 @@
 const TOURS={
  /* the week of each final is the year's calendar (calTour, yearcal.js). v168: the Continental Classic ends at Full Gear (a save that was already in its closing weeks when the calendar changed finishes that year's on the old schedule) */
  c2:{n:'Continental Classic',i:'♾️',g:'M',title:'cont',get rr(){const f=this.final;return [f-3,f-2,f-1]},get final(){return ccLate()?40:calTour('c2')},
-  get d(){return `${typeof S!=='undefined'&&S&&S.titles&&!S.titles.cont?'A round robin.':'Round robin for the Continental title.'} Four of your best ${sbsOn()?'wrestlers':'men'} wrestle three weeks of block matches (3 points a win, Continental Crown rules: no run-ins), and the top two meet at ${PPVS[this.final]}.`}},
+  get d(){return `${typeof S!=='undefined'&&S&&S.titles&&!S.titles.cont?'A round robin.':'Round robin for the Continental title.'} Four of your best ${oneDiv()?'wrestlers':'men'} wrestle three weeks of block matches (3 points a win, Continental Crown rules: no run-ins), and the top two meet at ${PPVS[this.final]}.`}},
  /* v168: the Owen Hart Cups end at Double or Nothing */
  ohc:{n:'Owen Hart Cup',i:'🏺',g:'M',prize:'world',get semi(){return this.final-3},get final(){return calTour('ohc')},
   d:"Knockout bracket for four of your best men. The winner earns a world title shot at All In against your own show's champion."},
@@ -101,7 +101,7 @@ function tourCard(b){b=b||'p';const l=[];for(const k in TOURS){const D=TOURS[k];
   const sched=D.rr?`Round robin · weeks ${D.rr[0]}–${D.rr[2]} · top two meet at ${tourWkName(D.final)}`:`Knockout · semi-finals week ${D.semi} · final at ${tourWkName(D.final)}`;
   let body='';
   if(can)body=tourEditBody(k,0);
-  else if(pend||!ent||!ent.length){body=`<div class="tbcall ${pend?'now':''}"><b>${pend?`Name your four ${sbsOn()?'wrestlers':D.g==='M'?'men':'women'} before the show.`:t.pick?'':`Pick four ${sbsOn()?'wrestlers':D.g==='M'?'men':'women'}.`}</b>${pend?'':` Unpicked, your four best are entered at week ${first}.`}</div>`}
+  else if(pend||!ent||!ent.length){body=`<div class="tbcall ${pend?'now':''}"><b>${pend?`Name your four ${oneDiv()?'wrestlers':D.g==='M'?'men':'women'} before the show.`:t.pick?'':`Pick four ${oneDiv()?'wrestlers':D.g==='M'?'men':'women'}.`}</b>${pend?'':` Unpicked, your four best are entered at week ${first}.`}</div>`}
   else if(D.rr){const tb=S.week>=first?c2Table(t):ent.map(id=>({id,p:0}));const wins=id=>t.res.filter(r=>r.lab==='Block'&&r.w===id).length,played=id=>t.res.filter(r=>r.lab==='Block'&&(r.a===id||r.b===id)).length;
    body=`<div class="tbtab">${tb.map((r,i)=>`<div class="tbrow ${i===1?'cut':''} ${t.win===r.id?'won':''}"><span class="tbn">${i+1}</span>${tourMini(r.id)}<span class="tbwl">${wins(r.id)}–${played(r.id)-wins(r.id)}</span><b class="tbp">${r.p}</b></div>`).join('')}</div><div class="tiny muted">Top two go to the final</div>`}
   else{const res=lab=>t.res.filter(r=>r.lab===lab);const s=res('Semi'),f=res('Final')[0];
@@ -205,8 +205,8 @@ const MAND_CASH=.4,MAND_FANS=14000,MAND_MISS=8000,MAND_STORY=1.3,MAND_STORY_W=2,
 const mandReward=k=>{const M=MANDS[k];const x=(M&&M.story?MAND_STORY:1)*(M&&M.t||1);return {cash:Math.round(econCap()*MAND_CASH*x),fans:Math.round(MAND_FANS*x/1000)*1000}};
 function mandH45(b){return Object.keys(S.heat||{}).filter(k=>S.heat[k]>=FEUD_PAY&&k.split('|').some(id=>S.w[id]&&S.w[id].own===b))}
 function mandNew(b,notes){const np=nextPPVAfter(S.week-1);if(!np)return;S.mand=S.mand||{};const old=S.mand[b],last=old&&old.k;
- const l=Object.keys(MANDS).filter(k=>k!==last&&MANDS[k].ok(b,np));if(!l.length)return;
- /* a new career's first mandate is about what week 1 teaches, crowning the first champions, whenever a vacant belt can be crowned */
+ /* the champions named after the draft (champs.js) aren't asked to lose the belt before their first show */const l=Object.keys(MANDS).filter(k=>k!==last&&!(k===MAND_FIRST&&S.chp&&S.week===1&&!(S.season>1))&&MANDS[k].ok(b,np));if(!l.length)return;
+ /* a save whose belts start vacant (no S.chp) opens on crowning a champion */
  const k=S.week===1&&!(S.season>1)&&l.includes(MAND_FIRST)?MAND_FIRST:wpick(l,k=>MANDS[k].story?MAND_STORY_W:1);if(!MANDS[k])return;const rw=mandReward(k);
  S.mand[b]={k,due:np.w,ppv:np.n,cash:rw.cash,fans:rw.fans,st:0,f0:S.fans[b]||0};if(k==='feud45'){S.mand[b].h45=mandH45(b);const f=mandFeud(b,np);if(f)S.mand[b].fk=f.k}if(k==='me4'){const o=mandBest(b);if(o.m){S.mand[b].pair=o.m.sides.flat();S.mand[b].stip=o.m.stip}}if(k==='grow')S.mand[b].need=mandGrowNeed(b,old);if(b==='p'||ON()){const n=`📺 New network mandate: ${MANDS[k].n} by ${np.n} (+${money(rw.cash)}, +${fmtFans(rw.fans)} fans).`;newsP(n,b);if(notes&&!ON())notes.push(n)}}
 function mandPay(b,notes,ok){const md=S.mand&&S.mand[b];if(!md||md.done)return;md.done=ok?'ok':'fail';const mine=b==='p'||ON();const who=ON()?nameOf(b)+': ':'';
@@ -441,7 +441,7 @@ function retireOdds(w){const a=ageOf(w);if(a==null)return 0;const d=durOf(w);let
 function seasonAwards(){const all=Object.values(S.w).filter(w=>w.own);const sc=w=>(w.pop-(w.pop0||w.pop))*1.2+((w.w||0)-(w.w0||0))*.8-((w.l||0)-(w.l0||0))*.3+(isChamp(w.id)?6:0)+w.pop*.15;
  const top=(l,f)=>l.slice().sort((a,b)=>f(b)-f(a))[0];const A=[];const add=(t,i,w,why)=>{if(w)A.push({t,i,id:w.id,own:w.own,why})};
  const m=top(all.filter(w=>sexOf(w)==='M'),sc),f=top(all.filter(w=>sexOf(w)==='F'),sc);
- add(sbsOn()?"Men's Wrestler of the Season":'Wrestler of the Season','🏅',m,m&&`${(m.w||0)-(m.w0||0)}–${(m.l||0)-(m.l0||0)} this season, popularity ${Math.round(m.pop)}`);
+ add(oneDiv()?"Men's Wrestler of the Season":'Wrestler of the Season','🏅',m,m&&`${(m.w||0)-(m.w0||0)}–${(m.l||0)-(m.l0||0)} this season, popularity ${Math.round(m.pop)}`);
  add("Women's Wrestler of the Season",'🏅',f,f&&`${(f.w||0)-(f.w0||0)}–${(f.l||0)-(f.l0||0)} this season, popularity ${Math.round(f.pop)}`);
  const br=top(all,w=>w.pop-(w.pop0||w.pop));if(br&&br.pop-(br.pop0||br.pop)>=5)add('Breakout Star','🚀',br,`+${Math.round(br.pop-br.pop0)} popularity`);
  const rk=top(all.filter(w=>w.rookie&&w.ring>=45),w=>w.pop-(w.pop0||w.pop)+w.ring*.1);if(rk)add('Rookie of the Season','🌱',rk,`In-ring ${Math.round(rk.ring)}, popularity ${Math.round(rk.pop)}`);

@@ -21,7 +21,7 @@ const isSq=m=>!!m&&m.type==='squash';
 const SQ_LTW=15,SQ_INDIE=50,SQ_CITY={fl:'flip',te:'tech',br:'blood',sh:'chaos',pw:'beef'},isLt=w=>!!w&&!!w.lt;
 function sqMake(st,id,n,g,s,al,tier,x){const r=seeded((st.seed||'')+'|lt|'+id),ri=(a,b)=>a+Math.floor(r()*(b-a+1)),T=TIERS[tier]||TIERS.prospect,pop=ri(40,48);
  const w={id,name:n,g,st:s,al,ring:clamp(ri(...T.ring)+(x&&x.ring||0),20,99),mic:clamp(ri(...T.mic)+(x&&x.mic||0),5,99),pop,pop0:pop,own:null,fat:0,inj:0,mor:80,con:0,mom:0,w:0,l:0,last:0,rookie:false,dur:ri(40,85),lt:1,tier};
- if(x){w.gim=x.k;w.bio=x.bio}if(st.sbs&&g==='F'){w.sx='F';w.g='M'}/* Meatopia is one division */if(st.sbs)w.fgc=SQ_CITY[s];/* the city behind their card */
+ if(x){w.gim=x.k;w.bio=x.bio}if(oneDiv(st)&&g==='F'){w.sx='F';w.g='M'}/* one division */if(st.sbs)w.fgc=SQ_CITY[s];/* the city behind their card */
  return sqTr(w)}
 function sqTr(w){
  /* their trait is dealt the first time anyone asks: a saved game opens before traits.js has loaded */
@@ -31,7 +31,7 @@ function sqLocals(st){if(!st||!st.w||typeof GIMMICKS==='undefined')return [];con
  const put=w=>{Object.defineProperty(st.w,w.id,{value:w,enumerable:false,writable:true,configurable:true});if(!w.gim||!GIM[w.gim].old&&!(st.sbs&&w.gim==='cuba3'))out.push(w)};/* a retired act is never offered, but one already booked still resolves. Meatopia has a Cuba Gooding III of its own */
  GIMMICKS.forEach(g=>{put(sqMake(st,'lt-'+g.k,g.n,g.g,g.st,g.al,g.tier,g))});
  /* rid is who they really are: the id they'd have if someone signed them, which finds their look, photo and style */
- if(!st.sbs)KNOWN_RAW.trim().split('\n').forEach(l=>{const f=l.split('|');if(f[8]!=='indie'||+f[6]>SQ_INDIE)return;const w=mkW(f.slice(0,7).join('|'));w.rid=w.pid=w.id;w.id='lt-'+w.id;w.lt=1;put(sqTr(w))});
+ if(!st.sbs)KNOWN_RAW.trim().split('\n').forEach(l=>{const f=l.split('|');if(f[8]!=='indie'||+f[6]>SQ_INDIE)return;const w=mkW(f.slice(0,7).join('|'));w.rid=w.pid=w.id;w.id='lt-'+w.id;w.lt=1;if(oneDiv(st)&&w.g==='F'){w.sx='F';w.g='M'}put(sqTr(w))});
  for(let i=0;i<SQ_LTW;i++){const r=seeded((st.seed||'')+'|ltn|'+i),any=l=>l[Math.floor(r()*l.length)];let nm='';do nm=any(FIRST_F)+' '+any(LAST);while(names.has(nm));names.add(nm);
   put(sqMake(st,'lt-w'+i,nm,'F',any(Object.keys(STYLE_N)),any(['f','h']),'prospect'))}
  return out}

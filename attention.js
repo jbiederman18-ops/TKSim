@@ -92,10 +92,10 @@ function attnItems(){if(!S||S.phase!=='season')return [];
   add({id:'pitch',g:A_MUST,i:'📨',h:P.head(x),d:'A request. Answer it this week, or they take silence as a no.',s:['b','Unanswered'],a:['Answer','openPitch()',1],who:[p.a],where:'🚪 Your office door',say:[[p.a,(q||'').replace(/^"|"$/g,'')]],request:p.a,askT:'Asking: '+P.head(x).replace(S.w[p.a].name+' ','')})}
 
  /* v531: a tournament starting tonight needs its field */
- tourPendingList().forEach(k=>{const D=TOURS[k];add({id:'tourpick'+k,g:A_MUST,i:D.i,h:`${D.n} starts tonight: pick your field`,d:`Choose the four ${sbsOn()?'wrestlers':D.g==='M'?'men':'women'} who enter. Their first matches go on tonight's card.`,s:['b','Not picked'],a:['Pick the four',`openTourPick('${k}')`,1],gate:false,where:null})});
+ tourPendingList().forEach(k=>{const D=TOURS[k];add({id:'tourpick'+k,g:A_MUST,i:D.i,h:`${D.n} starts tonight: pick your field`,d:`Choose the four ${oneDiv()?'wrestlers':D.g==='M'?'men':'women'} who enter. Their first matches go on tonight's card.`,s:['b','Not picked'],a:['Pick the four',`openTourPick('${k}')`,1],gate:false,where:null})});
  /* the weeks before: a heads-up, until the field is picked */
  Object.keys(TOURS).forEach(k=>{const D=TOURS[k];const first=tourFirst(D);const away=first-S.week;if(away<1||away>3||!tourCanPick(k))return;const t=tourState('p',k);
-  add({id:'toursoon'+k,g:A_MIND,i:D.i,h:`The ${D.n} starts ${away===1?'next week':'in '+away+' weeks'}`,d:`Four ${sbsOn()?'wrestlers':D.g==='M'?'men':'women'} · ${D.rr?'round robin':'knockout'} · ${tourPrizeTxt('p',k)}. The bracket on Home shows the field as it stands: tap anyone to swap them.`,s:t.pick?['ok','Field picked']:['n','Week '+first],a:['See the bracket',`go('home')`,t.pick?0:1],gate:false,where:null})});
+  add({id:'toursoon'+k,g:A_MIND,i:D.i,h:`The ${D.n} starts ${away===1?'next week':'in '+away+' weeks'}`,d:`Four ${oneDiv()?'wrestlers':D.g==='M'?'men':'women'} · ${D.rr?'round robin':'knockout'} · ${tourPrizeTxt('p',k)}. The bracket on Home shows the field as it stands: tap anyone to swap them.`,s:t.pick?['ok','Field picked']:['n','Week '+first],a:['See the bracket',`go('home')`,t.pick?0:1],gate:false,where:null})});
 
  /* promised and contracted matches due tonight */
  (typeof duePromises==='function'?duePromises():[]).forEach(pr=>{const A=S.w[pr.a],B=S.w[pr.b];if(!A||!B||A.own!=='p'||B.own!=='p')return;
@@ -241,7 +241,7 @@ function attnItems(){if(!S||S.phase!=='season')return [];
  /* v185: a roster that's running thin — expired deals and walkouts add up quietly */
  {const full=(S.draft&&S.draft.rounds)||24;const n=mine.length;const nW=mine.filter(w=>w.g==='F').length;const nM=n-nW;
   if(n<Math.round(full*.75)){const crit=n<Math.round(full*.5);
-   const thin=sbsOn()?'':[nM<6?`${nM} men`:'',nW<4?`${nW} women`:''].filter(Boolean).join(' and ');
+   const thin=oneDiv()?'':[nM<6?`${nM} men`:'',nW<4?`${nW} women`:''].filter(Boolean).join(' and ');
    add({id:'thin',g:crit?A_MUST:A_OFF,i:'📋',h:`Your roster is down to ${n} wrestler${n===1?'':'s'}`,d:`You drafted ${full}. ${thin?`Only ${thin} left — some divisions can't fill a card. `:''}Sign free agents or prospects to fill it back up, and re-sign the deals that are ending.`,
     s:[crit?'b':'w',crit?'Too thin to book a full show':'Running thin'],a:['Browse free agents',"closeModal();rf='fa';go('roster')",crit?1:0],gate:false,where:'📋 The locker room',
     say:[['Your assistant',crit?`We're down to ${n} wrestlers. We can barely fill a card — we need bodies, now.`:`Heads up: we're down to ${n} wrestlers. A few signings would give us room to breathe.`]]})}}

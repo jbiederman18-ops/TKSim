@@ -61,14 +61,6 @@ const go_=(t)=>`go('${t}')`;
 const CAMP_T={
  door:{i:'🚪',t:'Answer everyone at your office door',why:'Nothing goes live while someone is waiting. Every yes is a promise you have to keep, and every no costs a little morale, so answer with the card in mind.',
   live(){const n=tvc(()=>inboxList().length,0);return n?{ok:false,d:`${n} waiting`,a:['Open the door','openInbox()']}:{ok:true,d:'Line\'s clear'}}},
- crown:{i:'👑',t:'Crown a champion',why:'Belts start vacant. A champion gives the Casuals a title to care about, every defense builds the belt, and the Rumble winner\'s prize is a shot at your world champion.',
-  live(){const v=tvc(()=>inaugList().map(t=>t.id),[]);if(!v.length)return {ok:null};const m=matches().find(m=>m.title&&v.includes(m.title));
-   return m?{ok:true,d:`The ${esc(S.titles[m.title].n)} title is on the line`}:{ok:false,d:`${v.length} belt${v.length>1?'s':''} without a champion`,a:['Titles',go_('titles')]}}},
- world:{i:'🌍',t:'Crown a world champion',why:'Your world champion is the prize every big story chases: the Royal Rumble winner earns a title shot at them. With the world title vacant, nobody has anything to chase.',
-  live(){const v=tvc(()=>inaugList().filter(t=>WORLD_T.M.concat(WORLD_T.F).includes(t.id)).map(t=>t.id),[]);
-   const held=tvc(()=>WORLD_T.M.concat(WORLD_T.F).some(id=>S.titles[id]&&S.titles[id].holders.length&&Wr(S.titles[id].holders[0])&&Wr(S.titles[id].holders[0]).own==='p'),false);
-   const m=matches().find(m=>m.title&&v.includes(m.title));if(m)return {ok:true,d:`The ${esc(S.titles[m.title].n)} title is on the line`};
-   if(held)return {ok:true,d:'You have a world champion'};return v.length?{ok:false,d:'Your world titles are vacant',a:['Titles',go_('titles')]}:{ok:null}}},
  fh:{i:'⚔️',t:'Book a face vs heel match',why:'Face vs heel lifts a match\'s Basics and builds feud heat nearly twice as fast as two faces or two heels.',
   live(){const m=matches().find(m=>!sp(m)&&pairs(m).some(([a,b])=>opp(a,b)));return m?{ok:true,d:pairs(m).filter(([a,b])=>opp(a,b)).slice(0,1).map(([a,b])=>`${nm(a)} vs ${nm(b)}`)[0]}:{ok:false,d:matches().length?'Every match is face vs face or heel vs heel':'Nothing booked yet'}}},
  crowds:{i:'👥',t:'Give every crowd a match of its own',why:'Each hardcore crowd needs a real match of its own every show, or it shrinks and drifts to the rival. The symbols on a booked match show which crowds it reaches. One wrestler in their style is often only a taste; both sides in their style is a full serving.',
@@ -110,7 +102,7 @@ const CAMP_T={
   post(r){return {ok:r.rating>=goHome(),d:`${fr(Math.round(r.rating*4)/4)}★ show`}}},
  ready:{i:'🎯',get t(){return `A feud ready for ${ppvN()} (${BLOW}+ heat)`},why:`A PPV match pays off a feud at ${BLOW}+ heat with a clean finish: the biggest payoff in the game. Below that, the match settles nothing and the feud loses half its heat.`,
   post(){const h=myHeat()[0];return h&&h.h>=BLOW?{ok:true,d:`${nm(h.a)} and ${nm(h.b)}: 🔥${Math.round(h.h)}`}:{ok:false,d:h?`Hottest is 🔥${Math.round(h.h)}`:'No rivalries yet'}}},
- belt:{i:'🏆',t:'Put a title on the line',why:'A title match lifts the card and draws the Casuals, and a PPV is the biggest stage there is: a great defense builds the belt, and a new champion gets more popular.',
+ belt:{i:'🏆',t:'Put a title on the line',why:'A title match lifts the card and draws the Casuals. A great defense builds the belt, and a new champion gets more popular. A PPV is the biggest stage for one.',
   live(){const m=matches().find(m=>m.title&&S.titles[m.title]);return m?{ok:true,d:`The ${esc(S.titles[m.title].n)} title is on the line`}:{ok:false,d:'No title match booked yet',a:['Titles',go_('titles')]}}},
  blow:{i:'🧨',t:`Blow off a ${BLOW}+ heat feud with a clean finish`,why:'A clean finish on a PPV settles the feud for the biggest payoff there is: a morale boost for both, and the winner gets more popular.',
   live(){const hot=myHeat().filter(x=>x.h>=BLOW);if(!hot.length)return {ok:false,d:'No feud is at '+BLOW+' heat yet'};
@@ -127,8 +119,8 @@ window.CAMP_T=CAMP_T;
 /* `post` items show "After the show" while booking; items with both live and post are judged by post */
 
 const CAMP_WK={
- 1:{n:'Learn the card',tasks:['door','world','fh','crowds','star','mic','bar']},
- 2:{n:'Build stories',tasks:['door','crown','feud','f2f','norep','fresh','prom','brew']},
+ 1:{n:'Learn the card',tasks:['door','belt','fh','crowds','star','mic','bar']},
+ 2:{n:'Build stories',tasks:['door','feud','f2f','norep','fresh','prom','brew']},
  3:{n:'The go-home show',tasks:['door','sign','boil','norep','fresh','prom','gohome','ready']},
  4:{get n(){return ppvN()},tasks:['door','belt','blow','prom','prod','fresh','mand','night']}};
 window.CAMP_WK=CAMP_WK;
@@ -160,14 +152,14 @@ const A_=ASSIST;
 const tgt=(...sels)=>()=>{for(const s of sels){const e=typeof s==='function'?s():document.querySelector(s);if(e&&e.getClientRects().length)return e}return null};
 const campEl=tgt('main .card.cmp');
 const CAMP_S={
- 'a.w1':{who:A_,sel:campEl,t:'The Boss\'s clipboard',b:()=>`Okay. Breathe. The Boss's clipboard was doing most of the work anyway. I've always figured it was the real Booker and he was just the meat suit bringing his ideas into action. Anyway, it's yours now: <b>The Checklist</b>. Each line ticks itself the moment tonight's card handles it. Lines marked <b>⏳</b> are judged by how the show goes. Tap any line to see why it matters.<br><br>Week one is the basics: answer everyone at your office door, crown a world champion, give every crowd something and get your biggest star on the show.<br><br>Our head trainer is going to explain how we win. He's… he's great. You'll love him.`},
+ 'a.w1':{who:A_,sel:campEl,t:'The Boss\'s clipboard',b:()=>`Okay. Breathe. The Boss's clipboard was doing most of the work anyway. I've always figured it was the real Booker and he was just the meat suit bringing his ideas into action. Anyway, it's yours now: <b>The Checklist</b>. Each line ticks itself the moment tonight's card handles it. Lines marked <b>⏳</b> are judged by how the show goes. Tap any line to see why it matters.<br><br>Week one is the basics: answer everyone at your office door, put a title on the line, give every crowd something and get your biggest star on the show.<br><br>Our head trainer is going to explain how we win. He's… he's great. You'll love him.`},
  'a.book1':{who:A_,t:'Where the show gets made',b:()=>`This is the <b>Book</b> screen. Tonight is ${tvc(()=>cardMatches(false),3)} matches and 2 promos, top to bottom in the order they air.<br><br>Fill the empty slots, watch the checklist tick, and when it's all green, hit <b>Go live</b>. The Coach will walk you through a match. I'll be right here. Holding the clipboard. Not panicking.`},
  'a.goals':{who:A_,sel:tgt('main .card.bkgoals'),opt:true,t:'What the network wants',b:()=>{const md=S.mand&&S.mand.p;const M=md&&MANDS[md.k];return `The <b>Goals</b> panel. Up top is the <b>📺 network mandate</b>${M?`: <b>${esc(M.n)}</b>, due at ${ppvN()}`:''}. Deliver it and the network pays ${md?tvc(()=>money(md.cash),'cash'):'cash'} and ${md?fansTxt(md.fans)+' fans':'fans'}. Miss it and we lose ${fansTxt(tvc(()=>MAND_MISS,8000))} fans. The Boss taped it to his monitor.<br><br>The <b>weekly goal</b> is a bonus with no penalty. When the crowd chants for someone, put them anywhere on the card for a pop.`}},
  'a.w2':{who:A_,sel:campEl,t:'Week two: stories',b:()=>`Good news: the network didn't notice anything. Bad news: a show with no stories is a show nobody comes back to.<br><br>Story is what lifts a match past ${fr(bar())}★, and most of story is <b>feud heat</b>, the 🔥 on a card. 🔥 is a rivalry brewing (${lvl(0)}), 🔥🔥 a full-blown feud (${lvl(1)}), 🔥🔥🔥 a blood feud (${lvl(2)}), once you give it a direction: what they're fighting over, and how it ends.<br><br>Pick the two or three rivalries you want to pay off at ${ppvN()} and keep them going, in the ring one week and face to face on the mic the next. Promos cost no stamina, so the tired ones can still talk.<br><br>A tip for next week: start one pair who haven't wrestled on the mic tonight, and keep them out of the ring.`},
  'a.w3':{who:A_,sel:tgt('main .card.hyps',campEl),t:'Week three: the go-home show',b:()=>`${ppvN()} is next week, our first PPV, and this is how many seats we sell: the <b>📣 hype meter</b>. Good shows push it up. Every match you <b>announce</b> for it adds ${tvc(()=>HYPE_ANN[0],3)} to ${tvc(()=>HYPE_ANN[2],12)}, more the hotter the feud, up to ${tvc(()=>HYPE_ANN[1],4)} matches: book a <b>Contract Signing</b> promo and that match is official.<br><br>Tonight is the <b>go-home show</b>. A ${fr(goHome())}★ night adds a big chunk of hype; a flat one costs us.<br><br>The Boss's favorite trick: two rivals who <b>talk without touching</b>. Promos in two different weeks and no match between them for 4 weeks, and when they finally fight they're <b>boiling over</b>: +¼★ and a lot more heat. Pick a pair who haven't wrestled yet. A signing counts as talking, so it can be the second promo.`},
  'a.sign':{who:A_,t:'Making it official',b:()=>`To announce a ${ppvN()} match: tap a promo slot, pick <b>Contract Signing</b>, then your two rivals. When it airs, the match goes on the PPV card by itself, and the fans start buying tickets for it.<br><br>Pick rivals you'll keep apart until ${ppvN()}. Signings rarely end peacefully, which is the point.`},
  'a.w4':{who:A_,sel:campEl,t:'PPV night',b:()=>`This is it: <b>${ppvN()}</b>, our first PPV. The Boss would have loved this. Probably from the front row, in a very nice shirt.<br><br>A PPV is a bigger card, ${tvc(()=>cardMatches(true),5)} matches, in front of a bigger crowd, and the fans swing far harder than on TV, both ways.<br><br>Your big feud gets its payoff tonight: ${BLOW}+ heat and a <b>clean</b> finish. Put a title on the line, pay off every promise on the card, and spend on production. Tonight is what it's for.`},
- 'a.belt':{who:A_,sel:tgt('main .slot:not(.done)','main .slot',campEl),t:'Gold on the big stage',b:()=>`Put a belt on one of tonight's matches: open the match and use its <b>Title</b> tab. Your champion defends it, or a vacant belt gets its first champion.<br><br>A face challenging a heel champion, or the other way round, is the match the crowd paid to see.`},
+ 'a.belt':{who:A_,sel:tgt('main .slot:not(.done)','main .slot',campEl),t:'Gold on the big stage',b:()=>`Put a belt on one of tonight's matches: open the match and use its <b>Title</b> tab. Your champion defends it.<br><br>A face challenging a heel champion, or the other way round, is the match the crowd paid to see.`},
  'k.promise':{who:A_,t:'You made a promise',b:()=>`You said yes, so it's a <b>promise</b>. It sits on your checklist and on the Book screen until it's done.<br><br>Keep it and that wrestler goes out hungry and brings in fans. Break it and they sour on you, the whole locker room hears about it, and breaking a contract term pays out six weeks of their salary. Friends backstage take it personally too.<br><br>The Boss never broke a promise. That we know of.`},
  'k.heat':{who:A_,t:'Something\'s brewing',b:()=>{const h=myHeat()[0];return `${h?`<b>${nm(h.a)}</b> and <b>${nm(h.b)}</b> have`:'Two of yours have'} a rivalry brewing 🔥. That's money.<br><br>Keep them crossing paths and it grows: a full-blown feud at ${lvl(1)}, a blood feud at ${lvl(2)} once it has a direction. Settle it with a <b>clean</b> finish at ${BLOW}+ heat, on a PPV for the biggest payoff. Leave a feud 8 weeks without a PPV match and it rots.`}},
  'k.door':{who:A_,sel:tgt(`nav.tabs button[onclick="go('home')"]`),t:'Someone\'s at the door',b:()=>`People line up outside your office at the start of every week: wrestlers with pitches and demands, agents, the network. Nothing goes live until everyone has an answer, and every answer moves somebody's morale.<br><br>The Boss said yes to almost everything. Then he wrote it all down. Write it all down.`}};
@@ -235,7 +227,7 @@ window.campReport=campReport;
 window.campGrad=function(){const c=C();if(!c)return;const sc=campScore();
  const wks=Object.keys(c.log||{}).map(Number).sort((a,b)=>a-b);
  const miss={};wks.forEach(w=>{const res=c.log[w].res;for(const id in res)if(res[id]&&res[id].ok===false)miss[id]=(miss[id]||0)+1});
- const top=Object.keys(miss).sort((a,b)=>miss[b]-miss[a]).slice(0,3);
+ const top=Object.keys(miss).filter(id=>CAMP_T[id]).sort((a,b)=>miss[b]-miss[a]).slice(0,3);
  const war=tvc(()=>fanWar('p')-fanWar('ai'),S.fans.p-S.fans.ai);
  openModal(`<div class="h mhd">Graduation report</div><div class="cmp-who"><img src="${staffPic(ASSIST.img)}" alt=""><div><b>${esc(ASSIST.n)}</b><span>${esc(verdict(sc.pct))}</span></div></div>
  <div class="cmp-sum"><span><b>${sc.hit}/${sc.all}</b>checklist</span><span><b>${sc.pct}%</b>score</span><span><b>${war>=0?'+':'−'}${fansTxt(Math.abs(war))}</b>${war>=0?'ahead':'behind'}</span></div>
@@ -281,6 +273,7 @@ window.campStart=function(){const g=(($('#gmName')||{}).value||'').trim()||'You'
  /* The Boss's roster: the draft picks itself for both sides */
  let guard=0;while(S.phase==='draft'&&guard++<400){const b=onClock();const ch=draftChoice(b);if(!ch){finishDraft();break}draftPick(ch.id,b)}
  if(S.phase==='draft')finishDraft();
+ champAuto('p');/* The Boss's champions, too (champs.js) */
  S.camp={st:'on',log:{},tips:{},br:0,bk:0};
  /* the month's mandate is the month's lesson: build a full-blown feud by the first PPV */
  try{const md=S.mand&&S.mand.p;if(md&&MANDS.feud45&&md.k!=='feud45'){md.k='feud45';const rw=mandReward('feud45');md.cash=rw.cash;md.fans=rw.fans;md.h45=mandH45('p')}}catch(e){console.warn(e)}

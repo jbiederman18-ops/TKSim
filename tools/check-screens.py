@@ -24,7 +24,7 @@ OLD = checkout(_A.commit)
 _ver = re.search(r"const APP_VERSION='v\d+'", open(os.path.join(ROOT, 'index.html'), encoding='utf8').read()).group(0)
 _p = os.path.join(OLD, 'index.html'); _h = open(_p, encoding='utf8').read(); open(_p, 'w', encoding='utf8').write(re.sub(r"const APP_VERSION='v\d+'", _ver, _h))
 NEW, WALKS, STEPS = ROOT, _A.walks, _A.steps
-LIVE = "let g=0;while(S.phase==='draft'&&g++<2000){const b=onClock();const c=draftChoice(b);if(!c){finishDraft();break}draftPick(c.id,b)};;closeModal();try{mandAccept()}catch(e){};S.crisis=S.pitch=null;closeModal();go('book');suggestFill();;goLive()"  # week 1's network mandate waits at the office door: answered, or Go live only opens the office
+LIVE = "let g=0;while(S.phase==='draft'&&g++<2000){const b=onClock();const c=draftChoice(b);if(!c){finishDraft();break}draftPick(c.id,b)};;if(typeof champAuto==='function')champAuto('p');closeModal();try{mandAccept()}catch(e){};S.crisis=S.pitch=null;closeModal();go('book');suggestFill();;goLive()"  # week 1's network mandate waits at the office door: answered, or Go live only opens the office
 
 SEED = """(()=>{let s=%d;Math.random=()=>{s=(s*1103515245+12345)%%2147483648;return s/2147483648};
 const T0=Date.UTC(2026,10,26,12);let now=T0;const OD=Date;
