@@ -21,7 +21,6 @@ const fresh=r=>{const w=mkW(['New wrestler','M','te','f',60,60,60].join('|'));w.
 const libAll=()=>{try{const l=JSON.parse(LS.get(LIB)||'{}');return l&&typeof l==='object'&&!Array.isArray(l)?l:{}}catch(e){return {}}};
 const libOwn=()=>{const l=libAll().own;return Array.isArray(l)?l.filter(r=>r&&/^sbo-[a-z0-9]+$/.test(r.id)):[]};
 const libPut=own=>LS.set(LIB,JSON.stringify(Object.assign(libAll(),{v:1,own})));
-window.cawCount=()=>libOwn().length;
 /* a new game's wrestlers: the whole cast, and yours */
 window.sbsRoster=function(st){sbsCast().forEach(x=>{const w=sbsMake(x);st.w[w.id]=w});libOwn().forEach(r=>{st.w[r.id]=fresh(r)})};
 /* the teams form and the draft opens. A game saved on the old cast screen (phase 'rookies') comes through here too: whoever was

@@ -1653,7 +1653,7 @@ html.tcards .tthand .tkc.c3{z-index:3;transform:translate(-66%,7%) rotate(-16deg
 .ttms{margin-top:6px}
 .ttm{display:flex;align-items:baseline;justify-content:space-between;gap:14px;width:100%;min-height:44px;padding:11px 2px 9px;border:0;border-bottom:1px solid #26262c;background:none;color:#fff;font:inherit;text-align:left;cursor:pointer}
 .ttm b{font:900 italic 23px/1 'BC',sans-serif;letter-spacing:.01em;text-transform:uppercase;white-space:nowrap}
-.ttm span{font-size:13px;font-weight:600;color:var(--mut);text-align:right}.ttm .hot{color:var(--gold2)}.ttm:disabled{opacity:1;filter:none;cursor:default;color:#6d6d76}.ttm:disabled span{color:#8b8b94}
+.ttm span{font-size:13px;font-weight:600;color:var(--gold2);text-align:right}.ttm:disabled{opacity:1;filter:none;cursor:default;color:#6d6d76}
 .ttft{padding-right:2px;display:flex;align-items:center;justify-content:space-between;margin-top:6px;font-size:13px;color:var(--mut)}
 .ttft button{min-height:44px;padding:0 2px;border:0;background:none;color:var(--text);font:600 14px 'Barlow',sans-serif;cursor:pointer}
 #ttl button:focus-visible{outline:2px solid #fff;outline-offset:2px}

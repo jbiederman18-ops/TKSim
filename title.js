@@ -45,13 +45,13 @@ function plate(g){if(!g)return `<button class="ttgo first" onclick="titleNew()">
  const sub=[g.sub&&g.k==='league'?g.sub.replace(/^League \w+ · /,''):g.sub,g.fans?fmtFans(g.fans)+' fans':''].filter(Boolean).join(' · ');
  return `<button class="ttgo" style="${st}" onclick="titlePlay()"><span class="ttk">${turn?"It's your turn":'Continue'}</span><b class="ttn">${s.p?brNameId(lk,s.p):esc(g.t)}</b><span class="tts">${esc([s.p?(s.ai?'vs '+s.ai:g.t):'',sub].filter(Boolean).join(' · '))}</span></button>`}
 function menu(l,g){const wait=l.filter(x=>x.turn==='mine'&&x!==g).length;
- const row=(t,d,f,hot)=>`<button class="ttm" onclick="${f}"><b>${t}</b><span${hot?' class="hot"':''}>${d}</span></button>`;
- return `${g?row('New game','2026, All Stars or Meatopia','titleNew()'):''}
- ${l.length?row('Your games',wait?`Your turn in ${wait} league${wait>1?'s':''}`:`${l.length} saved`,'openGames()',wait):''}
- <button class="ttm" disabled><b>Battle for Meatopia</b><span>Coming soon</span></button>
- ${row('Create a wrestler',(n=>n?`${n} made so far`:'For Meatopia')(cawCount()),'openCaws()')}
- ${row('Online league','Host or join, 2 to 4 GMs','titleLeague()')}
- ${row('Training camp',l.length?'Learn the game in 4 weeks':'New here? Start here',"titleCamp()",!l.length)}`}
+ const row=(t,f,note)=>`<button class="ttm" onclick="${f}"><b>${t}</b>${note?`<span>${note}</span>`:''}</button>`;
+ return `${g?row('New game','titleNew()'):''}
+ ${l.length?row('Your games','openGames()',wait?`Your turn in ${wait} league${wait>1?'s':''}`:''):''}
+ <button class="ttm" disabled><b>Battle for Meatopia</b></button>
+ ${row('Create a wrestler','openCaws()')}
+ ${row('Online league','titleLeague()')}
+ ${row('Training camp','titleCamp()')}`}
 function html(){const l=games(),g=target(l),as=live(g)?S.as:g&&g.as;
  return `<div class="tthand" aria-hidden="true" style="--cardbg:url(${as?'card-bg-80s.jpg':'card-bg.jpg'})">${LIGHTS}${cards(g)}</div>
  <div class="ttmain"><h1 class="ttlogo">TKSIM</h1><nav class="ttnav" aria-label="Main menu">${plate(g)}<div class="ttms">${menu(l,g)}</div></nav>
