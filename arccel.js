@@ -52,6 +52,7 @@ const css=`
 #acl .aclf .t{font:700 11px/1 'BC',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut,#a3a09a)}
 #acl .aclf .n{font:900 italic 38px/1 'BC',Impact,sans-serif;color:var(--gold,#f2c14e);margin-top:6px}
 #acl .aclf .sp2{text-align:right;font-size:13px;line-height:1.55;color:var(--mut,#a3a09a)}#acl .aclf .sp2 b{color:var(--text,#f4f1ea);font-weight:700}
+#acl.ace .aclst,#acl.ace .aclf{display:none}#acl.ace .aclc .tkc{--w:150px}
 #acl .aclx{padding:9px 14px;font-size:14px}
 #acl .aclgo{margin-top:auto;padding-top:14px;position:relative}
 #acl .aclgo button{width:100%;min-height:50px;border:0;border-radius:0;background:var(--gold,#f2c14e);color:var(--ink,#09090a);font:900 italic 20px/1 'BC',Impact,sans-serif;text-transform:uppercase;cursor:pointer;animation:aclRise .3s ease-out both,aclPulse 1.6s 1s infinite}
@@ -82,6 +83,8 @@ const esc2=t=>typeof esc==='function'?esc(t):String(t||'');
 const LG_SHOWN=new Set();
 function celOf(notes,seg){
  if(seg&&seg.cel&&SRV&&SRV.lg){const c=seg.cel,o=SRV.o||{};if(!S||!S.w||!S.w[c.a])return null;const k=[o.season,o.week,c.a,c.k,c.n].join('|');return LG_SHOWN.has(k)?null:{cel:c,lgk:k}}
+ /* the Ace's crowning (ace.js) isn't an arc event: it rides on the match itself */
+ if(seg&&seg.cel&&seg.cel.ace){const c=seg.cel,w=S&&S.w&&S.w[c.a],k=[S.season,c.a,(notes||[]).join('|')].join('|');return w&&w.own==='p'&&!LG_SHOWN.has(k)?{cel:c,lgk:k}:null}
  if(typeof window.arcEvOf!=='function')return null;for(const t of notes||[]){const e=arcEvOf(t);if(e&&e.pay&&e.cel&&!e.celShown){const w=S&&S.w&&S.w[e.cel.a];if(w&&w.own==='p')return e}}return null}
 window.arcCelOf=celOf;
 
@@ -101,9 +104,9 @@ function arcCelPlay(e,opt){opt=opt||{};return new Promise(res=>{const c=e&&e.cel
  PR.on.forEach(p=>{const P=window.PROPS&&PROPS[p];if(P&&P.f){const i=new Image();i.src=P.f;if(i.decode)i.decode().catch(()=>{})}});
  const wb=Object.assign({},W,{ring:c.r0,mic:c.m0,pop:c.p0});
  let card='';try{card=typeof tcCard==='function'?tcCard(wb,{noWear:true,nofg:true,props:PR.was}):''}catch(x){card=''}
- const el=document.createElement('div');el.id='acl';el.setAttribute('role','dialog');el.setAttribute('aria-label',`Arc complete: ${who?who+"'s ":''}${W.name}, ${c.n}`);
- el.innerHTML=`<i class="bm a"></i><i class="bm b"></i><i class="fl"></i><div class="sps"></div><div class="aclw"><div class="aclk">${who?`${esc2(who)}'s arc payoff`:'Arc payoff'} · ${esc2(W.name)}</div><div class="aclh">Arc complete</div><div class="aclnm" hidden><div class="acln">${esc2(c.n)}</div><div class="aclbar"></div></div><div class="aclc" hidden>${card}</div><div class="aclp aclst" hidden>${row('r','RING',c.r0)}${row('m','MIC',c.m0)}${row('p','POP',c.p0)}</div><div class="aclp aclf" hidden><div><div class="t">Fans this arc brought in</div><div class="n">+0</div></div><div class="sp2">${c.fb>0?`<div>During the build <b class="fb">+0</b></div>`:''}<div>Payoff night <b class="fp">+0</b></div></div></div><div class="aclxs"></div><div class="aclgo" hidden><button type="button">Continue</button></div></div><span class="aclskip">Tap to skip</span>`;
- document.body.appendChild(el);
+ const el=document.createElement('div');el.id='acl';el.setAttribute('role','dialog');el.setAttribute('aria-label',`${c.ace?'A new Ace':'Arc complete'}: ${who?who+"'s ":''}${W.name}, ${c.n}`);
+ el.innerHTML=`<i class="bm a"></i><i class="bm b"></i><i class="fl"></i><div class="sps"></div><div class="aclw"><div class="aclk">${c.ace?(c.torch?`${esc2(c.torch)} passes the torch`:who?`${esc2(who)} has an Ace`:'Your show has its Ace'):who?`${esc2(who)}'s arc payoff`:'Arc payoff'} · ${esc2(W.name)}</div><div class="aclh">${c.ace?'Crowned the Ace':'Arc complete'}</div><div class="aclnm" hidden><div class="acln">${c.ace?esc2(W.name):esc2(c.n)}</div><div class="aclbar"></div></div><div class="aclc" hidden>${card}</div>${c.ace&&typeof aceCrownHtml==='function'?`<div class="amst" hidden></div>`:''}<div class="aclp aclst" hidden>${row('r','RING',c.r0)}${row('m','MIC',c.m0)}${row('p','POP',c.p0)}</div><div class="aclp aclf" hidden><div><div class="t">Fans this arc brought in</div><div class="n">+0</div></div><div class="sp2">${c.fb>0?`<div>During the build <b class="fb">+0</b></div>`:''}<div>Payoff night <b class="fp">+0</b></div></div></div><div class="aclxs"></div><div class="aclgo" hidden><button type="button">Continue</button></div></div><span class="aclskip">Tap to skip</span>`;
+ if(c.ace)el.classList.add('ace');document.body.appendChild(el);
  const q=s=>el.querySelector(s);const sps=q('.sps');const T=[];let RAF=[];let done=false,closed=false;
  const at=(ms,f)=>T.push(setTimeout(()=>{if(!closed)try{f()}catch(x){console.warn('arc cel',x)}},ms));
  const stripB=k=>{const sp=el.querySelectorAll('.aclc .tkst span');const i={r:0,m:1,p:2}[k];return sp[i]&&sp[i].querySelector('b')};
@@ -115,7 +118,7 @@ function arcCelPlay(e,opt){opt=opt||{};return new Promise(res=>{const c=e&&e.cel
     const g=rw.querySelectorAll('.v span');if(extra)g[1].textContent='+'+(iv-from);else g[0].textContent='+'+(iv-base)}
    if(f<1)RAF.push(requestAnimationFrame(tick));else ok()};RAF.push(requestAnimationFrame(tick))});
  const count=(sel,to,ms)=>{const b=q(sel);if(!b)return;const t0=performance.now();const tick=now=>{if(closed)return;const f=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-f,3);b.textContent='+'+fk(to*e);if(f<1)RAF.push(requestAnimationFrame(tick))};RAF.push(requestAnimationFrame(tick))};
- const pBase=c.p1-c.bp;
+ const pBase=c.p1-c.bp,STAMP='<div class="stamp"><span>Breakthrough!</span></div>';
  /* the arc's props: off with the old, on with the new look (props.js) */
  const dress=anim=>{const f=q('.aclc .tcf');if(!f||f.dataset.pr)return;f.dataset.pr=1;const P=window.PROPS||{};
   /* the arc's props fly off, then the new look drops on (a new prop takes the slot of anything it covers) */
@@ -123,13 +126,15 @@ function arcCelPlay(e,opt){opt=opt||{};return new Promise(res=>{const c=e&&e.cel
   f.querySelectorAll('.tcpr').forEach(x=>{const p=x.dataset.p;if(!PR.off.includes(p)&&!(P[p]&&slots.has(P[p].s)))return;if(!anim){x.remove();return}x.classList.add('off');setTimeout(()=>x.remove(),650)});
   const put=()=>{if(closed&&anim)return;const h=PR.on.map(p=>typeof propHtml==='function'?propHtml(p,anim?'drop':''):'').join('');const nb=f.querySelector('.tcb');if(nb)nb.insertAdjacentHTML('beforebegin',h);else f.insertAdjacentHTML('beforeend',h)};
   if(!anim){put();return}if(!PR.on.length)return;setTimeout(()=>{put();const cw=q('.aclc');setTimeout(()=>{if(!closed){cw.classList.remove('shake');void cw.offsetWidth;cw.classList.add('shake');sfx('pop')}},700)},PR.off.length?450:0)};
+ /* the Ace (acefx.js): the last pieces land on the spade, then it fuses */
+ const spade=()=>{const m=q('.amst');if(m&&m.hidden){m.hidden=false;m.innerHTML=aceCrownHtml(c)}return m},fuse=()=>{const m=spade(),l=m?m.querySelectorAll('.amk'):[];if(l.length)l[l.length-1].classList.add('done')};
  /* the end state, for a tap or reduced motion */
  const finish=()=>{if(done)return;done=true;closed=true;T.forEach(clearTimeout);RAF.forEach(cancelAnimationFrame);closed=false;
   el.classList.add('calm');['.aclnm','.aclc','.aclst','.aclf','.aclgo'].forEach(s=>{const n=q(s);if(n)n.hidden=false});
   [['r',c.r0,c.r1,0],['m',c.m0,c.m1,0],['p',c.p0,c.p1,c.bp]].forEach(([k,a,b,bk])=>{const rw=q(`.aclr[data-k="${k}"]`);if(!rw)return;const sb=stripB(k);if(sb)sb.textContent=b;
    if(b>a){rw.classList.add('on');if(sb)sb.classList.add('up');rw.querySelector('s').style.width=(b-a)+'%';const g=rw.querySelectorAll('.v span');g[0].textContent='+'+(b-a-bk);if(bk)g[1].textContent='+'+bk}rw.querySelector('b').textContent=b});
-  if(c.brk&&!q('.stamp'))q('.aclc').insertAdjacentHTML('beforeend','<div class="stamp"><span>Breakthrough!</span></div>');
-  dress(false);q('.aclf .n').textContent='+'+fk(c.fb+c.fp);if(q('.fb'))q('.fb').textContent='+'+fk(c.fb);q('.fp').textContent='+'+fk(c.fp);chips();const sk=q('.aclskip');if(sk)sk.remove()};
+  if(c.brk&&!q('.stamp'))q('.aclc').insertAdjacentHTML('beforeend',STAMP);
+  if(c.ace)fuse();dress(false);q('.aclf .n').textContent='+'+fk(c.fb+c.fp);if(q('.fb'))q('.fb').textContent='+'+fk(c.fb);q('.fp').textContent='+'+fk(c.fp);chips();const sk=q('.aclskip');if(sk)sk.remove()};
  const chips=()=>{const x=q('.aclxs');if(x.childNodes.length||!(c.chips||[]).length)return;x.innerHTML=c.chips.map(t=>`<div class="aclp aclx">${esc2(t)}</div>`).join('')};
  const close=()=>{if(el.classList.contains('out'))return;closed=true;T.forEach(clearTimeout);RAF.forEach(cancelAnimationFrame);el.classList.add('out');setTimeout(()=>{el.remove();res()},300)};
  el.addEventListener('click',ev=>{ev.stopPropagation();if(ev.target.closest('.aclgo button')){close();return}if(!done)finish()});
@@ -149,8 +154,9 @@ function arcCelPlay(e,opt){opt=opt||{};return new Promise(res=>{const c=e&&e.cel
   await climb('m',c.m0,c.m1,400+260*(c.m1-c.m0),c.m0);
   await climb('p',c.p0,pBase,400+260*(pBase-c.p0),c.p0);if(closed||done)return;
   let wait=500;
+  if(c.ace){spade();await new Promise(r=>at(aceCrownMs(c),r));if(closed||done)return;fuse();sfx('arcbreak');const cw=q('.aclc');cw.classList.add('shake','glow');q('.fl').classList.remove('go');void q('.fl').offsetWidth;q('.fl').classList.add('go');try{if(window.fxFireworks)fxFireworks(6)}catch(x){}wait=700}
   if(c.brk){const cw=q('.aclc');sfx('arcbreak');q('.fl').classList.remove('go');void q('.fl').offsetWidth;q('.fl').classList.add('go');
-   cw.insertAdjacentHTML('beforeend','<div class="stamp"><span>Breakthrough!</span></div><i class="shine"></i>');cw.classList.add('shake','glow');
+   cw.insertAdjacentHTML('beforeend',STAMP+'<i class="shine"></i>');cw.classList.add('shake','glow');
    try{if(window.fxFireworks)fxFireworks(5)}catch(x){}
    await new Promise(r=>at(600,r));if(closed||done)return;
    if(c.bp>0){await climb('p',pBase,c.p1,2000,c.p0,true);const sb=stripB('p');if(sb){sb.classList.remove('pp');void sb.offsetWidth;sb.classList.add('pp')}}

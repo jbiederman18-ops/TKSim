@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1058';
+const APP_VERSION='v1059';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -715,10 +715,10 @@ function remapKeys(st,f){const rv=v=>typeof v==='string'&&BK.test(v)?f(v):v;
 /* each GM's Performance Center, promises and front-office situations are private to them */
 /* v257: the locker-room whisper roll (wsr), the briefing's "what's new" markers (brSig, brBase) and suggested tag teams (tsug) are each GM's own too — kept
    in the shared save, two GMs booking at the same time changed the same field and one of them was refreshed mid-week */
-const PRIV=['training','arcs','arcHeld','opps','arcEv','arcNews','promises','crisis','scout','pitch','trials','pitchNews','pitchBy','pitchLast','pitchK','ocOffer','tapes','follow','tamp','injq','wsr','brSig','brBase','tsug','deskWk','askWk','conAck','arcRec','wkSig','wkBase','wkOpen','prodPin','xrSeen','faxSeen'];
+const PRIV=['training','arcs','arcHeld','opps','arcEv','arcNews','promises','crisis','scout','pitch','trials','pitchNews','pitchBy','pitchLast','pitchK','ocOffer','tapes','follow','tamp','injq','wsr','brSig','brBase','tsug','deskWk','askWk','conAck','arcRec','wkSig','wkBase','wkOpen','prodPin','xrSeen','faxSeen','aceSeen'];
 /* v610: what each GM's own screens remember (who's in their office line this week, contract talks they've waved off, their Recommended arcs, the This week panel's new marks, their production pin) is theirs alone. These used to sit on the shared league, so in a league the first GM to open a week set everyone's office line — the others' non-urgent visitors went missing — and every phone raced to write it at once. A stale shared copy from an older save is dropped (the weekly ones rebuild themselves), except the production pin, which is kept. */
 /* v622: X Redditino's / Fax Hotlineo's recently used posts (xrSeen, faxSeen) are each GM's own too: every phone opening the results picked posts and wrote them to the shared league at once, so the saves collided week after week */
-const PRIV_OWN=['deskWk','askWk','conAck','arcRec','wkSig','wkBase','wkOpen','prodPin','xrSeen','faxSeen'];
+const PRIV_OWN=['deskWk','askWk','conAck','arcRec','wkSig','wkBase','wkOpen','prodPin','xrSeen','faxSeen','aceSeen'];
 function stashPriv(st){st.priv=st.priv||{};const x={};PRIV.forEach(k=>{x[k]=st[k];delete st[k]});st.priv.p=x}
 function liftPriv(st){st.priv=st.priv||{};const x=st.priv.p||{};delete st.priv.p;st.training=Array.isArray(x.training)?x.training:[];st.arcs=Array.isArray(x.arcs)?x.arcs:[];st.arcHeld=Array.isArray(x.arcHeld)?x.arcHeld:[];st.arcNews=Array.isArray(x.arcNews)?x.arcNews:[];st.promises=Array.isArray(x.promises)?x.promises:[];st.crisis=x.crisis||null;st.scout=x.scout||null;st.pitch=x.pitch||null;st.trials=Array.isArray(x.trials)?x.trials:[];st.pitchNews=Array.isArray(x.pitchNews)?x.pitchNews:[];st.pitchBy=x.pitchBy||{};st.pitchLast=x.pitchLast||0;st.pitchK=Array.isArray(x.pitchK)?x.pitchK:[];st.ocOffer=x.ocOffer||null;st.tapes=Array.isArray(x.tapes)?x.tapes:[];st.follow=Array.isArray(x.follow)?x.follow:[];st.tamp=x.tamp||{};st.injq=Array.isArray(x.injq)?x.injq:[];st.opps=Array.isArray(x.opps)?x.opps:[];st.arcEv=Array.isArray(x.arcEv)?x.arcEv:[];['wsr','brSig','brBase','tsug'].forEach(k=>{if(k in x){if(x[k]==null)delete st[k];else st[k]=x[k]}});PRIV_OWN.forEach(k=>{if(x[k]!=null)st[k]=x[k];else if(k!=='prodPin'||k in x)delete st[k]})}
 function toCanon(st){const v=st._view;if(!v)return st;stashPriv(st);remapKeys(st,k=>k==='p'?v.me:k==='ai'?(v.opp||k):k);delete st._view;delete st.gm;delete st.rival;return st}
@@ -2685,7 +2685,7 @@ function netWeek(r){try{return weekEst('p',r)-payroll('p')-(typeof medBill==='fu
 function hdr(){const on=S&&(S.phase==='season'||S.phase==='over');return `<header class="top">${brandHtml(1)}<div class="hdr-r">${on?`<div class="hud"><span class="hudc cal" onclick="openCal()" role="button" title="Season calendar">WK <b>${Math.min(S.week,SEASON)}</b><i class="hl">/${SEASON}</i></span>${(()=>{const ld=fanLead(),pre=S.fpre&&S.fpre.p,d=pre==null?null:Math.round(S.fans.p-pre),fl=d==null||Math.abs(d)<500;const lt=d==null?'':fl?'±0':(d>0?'▲':'▼')+fmtFans(Math.abs(d));
   return `<span class="hudc" title="Fans${d==null?'':` · ${fl?'no change':(d>0?'+':'−')+fmtFans(Math.abs(d))} since last week`}${ld==null?'':` · ${Math.abs(ld)<1000?'level with':fmtFans(Math.abs(ld))+(ld>0?' ahead of':' behind')} ${ON()?'the leader':'the rival'} in the season race`}"><b>${fmtFans(S.fans.p)}</b><i class="hl"> FANS</i>${lt?` <em class="hlead ${fl?'ev':d>0?'up':'dn'}">${lt}</em>`:''}</span>`})()}${(()=>{const n=typeof payRoom==='function'?payRoom('p'):netWeek()*MO;const lf=Math.round(typeof bgLeft==='function'&&S.phase==='season'?bgLeft('p'):S.money.p);const run=typeof bgRunway==='function'&&!inRed('p')?bgRunway('p'):0;
   return `<span class="hudc${lf<0?' hneg':''}" title="Left to spend on this show: ${money(lf)} (bank ${money(S.money.p)}, less tonight's card and this week's bills) · ${n>=0?'+':'−'}${money(Math.abs(n))} left over in a typical month (3 TV shows and a PPV)${run?` · on course to miss payroll ${run===1?'this week':`in about ${run} weeks`}`:n<0&&!inRed('p')?' · your bank covers it for now':''}"><b>${money(lf)}</b><i class="hlf"> LEFT</i><i class="hl"> FOR THIS SHOW</i> <em class="hnet${run||inRed('p')?' hrun':''}"><i class="hl">${run?`BROKE IN ${run} WK${run>1?'S':''}`:`${n>=0?'+':'−'}${money(Math.abs(n))}/MO`}</i></em></span>`})()}</div>`:''}${!S?'<button class="gsw" onclick="openGames()" aria-label="Saved games" title="Saved games">⇄</button>':`<button class="gsw ${tab==='menu'?'on':''}" onclick="go(tab==='menu'?MENU_BACK:'menu')" aria-label="Game menu" title="Game menu">⚙️</button>`}</div></header>`}
-function navView(){return `<nav class="tabs">${[['home','Home'],['book','Book'],['roster','Roster'],...(typeof arcsView==='function'?[['arcs','Arcs']]:[]),['titles','Titles'],['office','Office']].map(([k,n])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')">${ICON[k]}${n}</button>`).join('')}</nav>`}
+function navView(){return `<nav class="tabs">${[['home','Home'],['book','Book'],['roster','Roster'],...(typeof arcsView==='function'?[['arcs','Arcs']]:[]),['titles','Titles'],['office','Office']].map(([k,n])=>`<button class="${tab===k?'on':''}${k==='arcs'&&typeof aceWait==='function'&&aceWait()?' acegl':''}" onclick="go('${k}')">${ICON[k]}${n}</button>`).join('')}</nav>`}
 /* iOS can leave the page's layout viewport out of step with the screen (most often after the on-screen keyboard
  closes), and then fixed elements like the tab bar ride along with the scroll. Keep the tab bar pinned to the bottom
  of what's actually on screen, and nudge iOS to resync once the keyboard goes away. */
@@ -4491,6 +4491,7 @@ function hyTidy(root){if(!skinOn()||!root)return;root.querySelectorAll('.small,.
 <script src="rivalstory.js"></script>
 <script src="rivalplan.js"></script>
 <script src="ace.js"></script>
+<script src="acefx.js"></script>
 <script src="inbox.js"></script>
 <script src="faanswer.js"></script>
 <script src="era90.js"></script>

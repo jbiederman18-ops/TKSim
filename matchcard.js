@@ -95,7 +95,8 @@ function mcNote(s){const ns=s.notes||[];
  const leads=big.length?big.concat(hurt):ns.filter(n=>!evOf(n)&&!fdo(n)).slice(0,1);
  const mw=s.bd&&s.bd.mw;
  /* v772: the stats this segment moved, counted up or down with the reason (statpop.js) */const sx=typeof window.sxHtml==='function'?window.sxHtml(s):'';
- return leads.length||ev.length||mw||fe.length||sx?`<div class="mcnote">${leads.map(n=>`<div class="twnote">${esc(n)}</div>`).join('')}${mw?`<div class="twnote mwhy">${esc(mw)}</div>`:''}${sx}${ev.map(arcEvHtml).join('')}${fe.map(window.fdEvHtml).join('')}</div>`:''}
+ /* the pieces of the Ace's spade this segment won (seg.ax, acefx.js) */const ax=s.ax&&s.ax.length&&typeof aceSegHtml==='function'?s.ax.map(aceSegHtml).join(''):'';
+ return leads.length||ev.length||mw||fe.length||sx||ax?`<div class="mcnote">${leads.map(n=>`<div class="twnote">${esc(n)}</div>`).join('')}${mw?`<div class="twnote mwhy">${esc(mw)}</div>`:''}${sx}${ev.map(arcEvHtml).join('')}${ax}${fe.map(window.fdEvHtml).join('')}</div>`:''}
 /* Meatopia (v986): each side of a banner stands in their own home city, by fan style (cityw-*.webp, 400x200), and the two meet
    at the VS. Once the result is in, the winner's city takes the whole banner. Two from the same city get two different parts of it */
 const MC_CT=['tech','blood','flip','chaos','beef'];
