@@ -93,7 +93,7 @@ function skirt(f){const c=f.kit.skirt;if(c<0)return;const n=18,m=6,hR=f.g.R[0],o
  for(let j=0;j<m;j++)for(let i=0;i<n;i++){const A=j*n+i,D=j*n+(i+1)%n;for(const T of[[P[A],P[D],P[D+n]],[P[A],P[D+n],P[A+n]]]){const [p,q,r]=T,d=(q[0]-p[0])*(r[1]-p[1])-(r[0]-p[0])*(q[1]-p[1]);if(Math.abs(d)<1e-6)continue;const nn=ap(hR,[Math.cos(P[A][3]),.1,Math.sin(P[A][3])]),L=.35+.47*dot(nn,LT)+(i%3===0?-.12:0);
   for(let y=Math.max(0,Math.ceil(Math.min(p[1],q[1],r[1])-.5));y<=Math.min(H-1,Math.max(p[1],q[1],r[1])-.5);y++)for(let x=Math.max(0,Math.ceil(Math.min(p[0],q[0],r[0])-.5));x<=Math.min(W-1,Math.max(p[0],q[0],r[0])-.5);x++){const a=((x+.5-p[0])*(r[1]-p[1])-(r[0]-p[0])*(y+.5-p[1]))/d,b=((q[0]-p[0])*(y+.5-p[1])-(x+.5-p[0])*(q[1]-p[1]))/d;if(a<0||b<0||a+b>1)continue;const z=p[2]*(1-a-b)+q[2]*a+r[2]*b,o=y*W+x;if(z<=Zb[o])continue;Zb[o]=z;Cb[o]=j===m-1?f.kit.trim:c;Sb[o]=0;Lb[o]=L;Ob[o]=f.id;Kb[o]=1;Hb[o]=-1}}}}
 /* the neck: a column of skin from between the shoulders up inside the head, so the two never part however they lean */
-function neck(f){const K=f.kit,g=f.g,a=add(add(g.X[B.Neck],ap(g.R[3],[0,-.35,-.05])),f.at),b=add(seat(f),ap(g.R[5],[0,1.1,-.25])),r=neckW(f);for(let i=0;i<=14;i++){const c=add([a[0]*(1-i/14),a[1]*(1-i/14),a[2]*(1-i/14)],b,i/14),X=sx(c[0]),Y=sy(c[1],c[2]),q=r*PX;
+function neck(f){const K=f.kit,g=f.g,a=add(add(g.X[B.Neck],ap(g.R[3],[0,ap(g.R[5],[0,0,1])[2]<-.42?.45:-.35,-.05])),f.at),b=add(seat(f),ap(g.R[5],[0,1.1,-.25])),r=neckW(f);for(let i=0;i<=14;i++){const c=add([a[0]*(1-i/14),a[1]*(1-i/14),a[2]*(1-i/14)],b,i/14),X=sx(c[0]),Y=sy(c[1],c[2]),q=r*PX;
  for(let y=Math.max(0,Math.ceil(Y-q));y<=Math.min(H-1,Y+q);y++)for(let x=Math.max(0,Math.ceil(X-q));x<=Math.min(W-1,X+q);x++){const u=(x-X)/q,v=(Y-y)/q,w=1-u*u-v*v;if(w<=0)continue;const z=c[2]+Math.sqrt(w)*r,o=y*W+x;if(z<=Zb[o])continue;Zb[o]=z;Cb[o]=i<10?K.collar??K.skin:K.skin;Sb[o]=i<10&&K.ribs&&((x-X+60)|0)%3===0?-2:0;Lb[o]=(K.collar!=null&&i<10?.4:.27)+.47*(u*LT[0]+Math.sqrt(w)*LT[2]);Ob[o]=f.id;Kb[o]=2;Hb[o]=-1}}}
 /* as wide as suits both the shoulders under it and the jaw over it */
 const neckW=f=>{const K=f.kit;if(!K.jw){const h=K.head.own;let m=0;for(let j=Math.round(K.cy)-9;j<K.cy-3;j++){let a=-1,z=0;for(let i=K.w/2-22;i<K.w/2+22;i++)if(h[j*K.w+i]){if(a<0)a=i;z=i}if(a>=0)m=Math.max(m,z-a+1)}K.jw=clamp(m,16,40)/PX}return clamp(K.jw*.30*.6+f.bd.rad[0]*.42*.4,.5,1.15)};
@@ -103,7 +103,7 @@ const CHINY=-.12,seat=f=>add(add(f.g.X[B.Neck],ap(f.g.R[4],[0,CHINY*(f.bd.h||1),
 function head(f){const K=f.kit,R=f.g.R[5],p=seat(f),up=ap(R,[0,1,0]),fw=ap(R,[0,0,1]),an=Math.atan2(up[0],up[1]-up[2]*TILT),c=Math.cos(an),s=Math.sin(an),from=fw[2]<-.42,px_=Math.round(sx(p[0])),py=Math.round(sy(p[1],p[2])),z=p[2]+(f.fz||0),flip=f.face<0;
  const lay=(pic,z,only)=>{if(!pic)return;const r=74;for(let y=Math.max(0,py-r);y<Math.min(H,py+r);y++)for(let x=Math.max(0,px_-r);x<Math.min(W,px_+r);x++){const dx=x-px_,dy=y-py,a=dx*c+dy*s,b=-dx*s+dy*c;let i=Math.round(a+(flip?-.5:-.5));if(flip)i=-i-1;i+=K.w/2;const j=Math.round(b+K.cy);if(i<0||j<0||i>=K.w||j>=K.h)continue;const v=pic[j*K.w+i];if(!v)continue;const o=y*W+x;/* the chin and beard lie over their own chest and shoulders */if(z+(only&&Ob[o]===f.id&&Kb[o]<4?1.6:0)<=Zb[o])continue;Zb[o]=Math.max(z,Zb[o]);Hb[o]=clamp(v[0],0,255)<<16|clamp(v[1],0,255)<<8|clamp(v[2],0,255);Ob[o]=f.id;Kb[o]=9}};
  neck(f);
- lay(K.back,from?z+1.2:z-1.6);lay(from?K.behind:K.head[f.mood]||K.head.own,from?z+.1:z+.35,!from)}
+ lay(K.back,from?z+3:z-1.6);/* long hair hangs down over the neck */lay(from?K.behind:K.head[f.mood]||K.head.own,from?z+2:z+.35,!from)}
 /* what's worn on the back (a cape, wings): a flat board fixed between the shoulders, turning, tilting and foreshortened with them */
 function worn(f){const K=f.kit,pic=K.worn;if(!pic)return;const R=f.g.R[3],T=f.bd.rad[0],c=add(add(f.g.X[B.Neck],ap(R,[0,.62,-T-.35])),f.at),r=ap(R,[1,0,0]),u=ap(R,[0,1,0]),k=clamp((f.bd.h+f.bd.thick)/2,.8,1.25),ax=r[0]*k,ay=-(r[1]-r[2]*TILT)*k,bx=-u[0]*k,by=(u[1]-u[2]*TILT)*k,det=ax*by-bx*ay;if(Math.abs(det)<.06)return;
  const px=sx(c[0]),py=sy(c[1],c[2]),E=[[-48,-60],[48,-60],[48,60],[-48,60]].map(([a,b])=>[px+ax*a+bx*b,py+ay*a+by*b]),mm=(i,g)=>Math[g](...E.map(e=>e[i]));
@@ -153,10 +153,18 @@ const WIN=(t,x,q,qx)=>[[t,A(LAND,x,20),q],[t+.45,A(GUARD,x,8,{c:[0,2,0]}),q],[t+
 const down=(x,o)=>A(FLAT,x,o&&o.yaw!=null?o.yaw:-90,o);
 /* where the winner's hands go */
 const HOLD={press:{L:['Spine2',[0,0,-1.1]],R:['Hips',[0,-.3,-1.1]]},head:{L:['Head',[.5,.2,-.6]],R:['Spine2',[-.4,.2,-1.1]]},throat:{R:['Neck',[0,.1,.7]]},behind:{L:['Hips',[.5,.6,1]],R:['Hips',[-.5,.6,1]]},scoop:{L:['Hips',[0,-.6,-1.1]],R:['Spine2',[0,0,-1.1]]},hooks:{L:['LFore',[0,0,0]],R:['RFore',[0,0,0]]},jaw:{L:['Head',[.5,.5,-.8]],R:['Head',[-.5,.5,-.8]]},tights:{L:['Neck',[.2,0,-.6]],R:['Hips',[-.5,.2,1]]},waist:{L:['Hips',[1,.2,-.4]],R:['Hips',[-1,.2,-.4]]}};
+/* up onto the broken edge of a hole in the banner: a run at it, a jump to grab it, a pull up, and a crouch on top, turned to where they'll jump (yaw). from, z: where the run starts. dir: -1 for the winner's own
+   side, 1 for the far one. How high and how far away the edge is depends on the screen, so these are only the poses: the drawing puts them there (perch, below), by the
+   move's PERCH, the same moments: when they start to run, leave the floor, have hold of the edge, have their feet on it, jump off, and are back on the poses' own ground */
+const EDGE=(t,dir,yaw,from=5.6,z=3.4)=>{const x=dir*10.4,out=dir*78,wall=dir*150,o={g:0,z:0};return [[t+.2,A(RUN,dir*from,out,{z})],[t+.38,A(RUN2,dir*(from+10.8)/2,out,{z:z*.6})],[t+.52,A(SQUAT,x,out,{c:[0,20,0],la:[.3,-.7,-.7,.2,-.6,-.8]})],
+  [t+.7,A(GUARD,x,wall,{...o,y:10,h:[0,-16,0],la:[.3,.95,.2,-.05,1,.12],ll:[.15,-1,.1,.05,-1,-.4]})],[t+.8,A(GUARD,x,wall,{...o,y:10,h:[0,-10,0],la:[.35,.9,.25,-.05,1,.12],ll:[.15,-1,.25,.05,-.9,-.6]})],
+  [t+.98,A(GUARD,x,wall,{...o,y:12,c:[0,22,0],la:[.7,-.5,.3,-.1,.6,.7],ll:[.3,-.6,.7,.1,-1,-.3],rl:[-.15,-1,0,-.05,-.9,-.5]})],[t+1.14,A(SQUAT,x,dir*110,{...o,y:13.6,c:[0,34,0],la:[.45,-.85,.35,.05,-1,.2]})],
+  [t+1.3,A(SQUAT,x,yaw,{...o,y:14.6,la:[.9,.2,.1,.7,.6,.1]})],[t+1.42,A(SQUAT,x,yaw,{...o,y:14.6,la:[.9,.3,.1,.6,.8,.1]})],[t+1.62,A(SQUAT,x,yaw,{...o,y:14,c:[0,40,0],la:[.5,-.5,-.8,.3,-.5,-.8]})]]},
+ PERCH=(t,dir,land,q)=>Object.assign({dir,run:t+.1,jump:t+.52,grab:t+.7,pull:t+.84,top:t+1.14,go:t+1.62,land},q),late=(K,d)=>K.map(k=>[+(k[0]+d).toFixed(3),...k.slice(1)]),UPT=.75;
 /* the starts and ends several moves share: up into a fireman's carry; a kick, then up to the top rope; a win after whole turns */
 const CARRY=[[2.4,A(SQUAT,.4,L,{gr:HOLD.press,gw:1}),A(BENT,3.6,-60)],[2.85,A(SQUAT,.3,L,{la:[.9,.4,.3,.2,.6,.8]}),A(PLANK,.6,L-90,{hips:[0,82,0],y:9.4,g:0,orb:1.4})],[3.15,A(UPW,.3,L,{c:[0,8,0],la:[1,.3,.1,.3,.7,.6]}),A(PLANK,.3,L-90,{hips:[0,90,0],y:14.2,g:0,orb:1.7})]],
  UPTOP=[[2.3,A(GUARD,-1.2,L,{c:[30,0,0],rl:[-.2,-.3,-.9,0,-.7,-.7]}),A(STUN,2.8,Rr)],[2.46,A(GUARD,-.6,L,{c:[-20,-16,0],rl:[-.1,.35,.95,-.05,.5,.85]}),A(STUN,3.6,Rr,{c:[0,-30,0],h:[0,-24,0]}),{hit:.9,fx:'pop'}],[2.75,A(GUARD,-3.2,L,{z:3.2}),down(3.6),{hit:.7,fx:'dust',at:3.6}],
-  [3.05,A(LAND,-8.6,64,{y:6.4,g:0,z:1}),down(3.6)],[3.35,A(SQUAT,-10.4,72,{y:14.6,g:0,la:[.8,-.3,-.5,.6,-.6,-.4]}),down(3.6)],[3.62,A(SQUAT,-10.4,72,{y:14,g:0,c:[0,40,0],la:[.5,-.5,-.8,.3,-.5,-.8]}),down(3.6)]],
+  ...EDGE(2.75,-1,72).map(([t,p])=>[t,p,down(3.6)])],
  FOLD=x=>A(FLAT,x,-90,{c:[0,34,0],h:[0,20,0]}),more=(K,i,d)=>K.map(k=>[k[0],Object.assign({},k[1],{hips:k[1].hips.map((v,j)=>j===i?v+d:v)}),k[2],k[3]]),turned=(K,d)=>more(K,0,d),tipped=(K,d)=>more(K,1,d);
 const MOVES={
  press:{s:'beef',n:'Gorilla press slam',k:()=>[...OPEN(-5.6,5.6),
@@ -179,18 +187,13 @@ const MOVES={
   [4.4,A(FLAT,2.6,90,{la:[.5,.8,.3,.3,.9,.3],z:-1.2}),dn,{hit:2,fx:'slam',at:-4}],
   [4.52,A(FLAT,2.6,90,{z:-1.2}),A(FLAT,-5,-90,{hips:[0,270,0],y:2.3,g:0,z:2})],[4.75,A(FLAT,2.8,90,{z:-1.2}),dn],
   [5.1,A(SQUAT,4,60,{hips:[0,-14,0],la:[.8,-.7,-.3,.4,-.9,.1]}),dn],...WIN(5.4,8.2,dn)]}},
- ssp:{s:'flip',n:'Shooting star press',k:()=>[...OPEN(-5.6,5.6),
-  [2.3,A(GUARD,-1.2,L,{c:[30,0,0],rl:[-.2,-.3,-.9,0,-.7,-.7]}),A(STUN,2.8,Rr)],
-  [2.46,A(GUARD,-.6,L,{c:[-20,-16,0],rl:[-.1,.35,.95,-.05,.5,.85]}),A(STUN,3.6,Rr,{c:[0,-30,0],h:[0,-24,0]}),{hit:.9,fx:'pop'}],
-  [2.75,A(GUARD,-3.2,L,{z:3.2}),down(3.6),{hit:.7,fx:'dust',at:3.6}],
-  [3.05,A(LAND,-8.6,64,{y:6.4,g:0,z:1}),down(3.6)],[3.35,A(SQUAT,-10.4,72,{y:14.6,g:0,la:[.8,-.3,-.5,.6,-.6,-.4]}),down(3.6)],
-  [3.62,A(SQUAT,-10.4,72,{y:14,g:0,c:[0,40,0],la:[.5,-.5,-.8,.3,-.5,-.8]}),down(3.6)],
+ ssp:{s:'flip',n:'Shooting star press',k:()=>[...OPEN(-5.6,5.6),...UPTOP,...late([
   [3.92,A(LEAP,-7,80,{hips:[0,-40,0],y:18.6,g:0,la:[.5,.85,.1,.3,1,0]}),down(3.6)],
   [4.14,A(LEAP,-3,86,{hips:[0,-150,0],y:19.4,g:0,ll:[.3,-.3,.9,.1,-.7,-.7]}),down(3.6)],
   [4.36,A(PLANK,.8,90,{hips:[0,-235,0],y:14.4,la:[.9,.4,.2,.8,.6,.2]}),down(3.6)],
   [4.56,A(PLANK,3,90,{hips:[0,-272,0],y:3.4,la:[.95,.1,.4,.7,.2,.6]}),A(FLAT,3.6,-90,{c:[0,34,0],h:[0,20,0]}),{hit:2,fx:'slam',at:3.6}],
   [4.7,A(PLANK,2.4,90,{hips:[0,-268,0],y:4.6,la:[.95,.1,.4,.7,.2,.6]}),down(3.6)],
-  [4.86,A(FOURS,.6,80,{hips:[0,-292,0],z:3,y:5,g:0}),down(3.6)],[5.05,A(LAND,-2.4,60,{hips:[0,-360,0],z:3.2}),down(3.6)],...tipped(WIN(5.4,-7.2,down(3.8)),-360)]},
+  [4.86,A(FOURS,.6,80,{hips:[0,-292,0],z:3,y:5,g:0}),down(3.6)],[5.05,A(LAND,-2.4,60,{hips:[0,-360,0],z:3.2}),down(3.6)],...tipped(WIN(5.4,-7.2,down(3.8)),-360)],UPT)],perch:PERCH(2.75,-1,5.24)},
  piledriver:{s:'blood',n:'Piledriver',k:()=>[...OPEN(-5.6,5.6),
   [2.4,A(BENT,-.4,66,{hips:[0,8,0],c:[0,38,0],gr:HOLD.waist,gw:1}),A(BENT,3.8,-80)],
   [2.8,A(SQUAT,-.3,60,{gr:HOLD.waist,gw:1}),A(PLANK,2.0,-90,{hips:[0,96,0],y:7.4,g:0})],
@@ -284,21 +287,20 @@ const MOVES={
   [4.6,A(FLAT,.4,90,{z:-2.8,ll:[.35,-.5,.85,.1,-.9,-.4]}),A(PLANK,1.6,-90,{hips:[0,196,0],y:9,z:1.8,h:[0,16,0]})],[4.95,A(SQUAT,4,60,{hips:[0,-14,0],la:[.8,-.7,-.3,.4,-.9,.1]}),dn,{hit:.8,fx:'dust',at:-5}],
   ...WIN(5.3,8.2,dn)]}},
  /* ----- Flippy: all from the top */
- splash450:{s:'flip',n:'450 splash',k:()=>[...OPEN(-5.6,5.6),...UPTOP,
+ splash450:{s:'flip',n:'450 splash',k:()=>[...OPEN(-5.6,5.6),...UPTOP,...late([
   [3.85,A(LEAP,-7.6,84,{hips:[0,40,0],y:18.6,la:[.5,.85,.1,.3,1,0]}),down(3.6)],
   [4.05,A(TUCK,-4,88,{hips:[0,170,0],y:19}),down(3.6)],[4.25,A(TUCK,-.8,90,{hips:[0,310,0],y:16.4}),down(3.6)],
   [4.4,A(PLANK,1.4,90,{hips:[0,410,0],y:10.6,la:[.9,.4,.2,.8,.6,.2]}),down(3.6)],
   [4.54,A(PLANK,3,90,{hips:[0,448,0],y:3.4,la:[.95,.1,.4,.7,.2,.6]}),FOLD(3.6),{hit:2.1,fx:'slam',at:3.6}],
-  [4.68,A(PLANK,2.2,90,{hips:[0,450,0],y:5,la:[.95,.1,.4,.7,.2,.6]}),down(3.6)],[4.86,A(FOURS,.6,80,{hips:[0,432,0],z:3,y:5,g:0}),down(3.6)],[5.05,A(LAND,-2.4,60,{hips:[0,360,0],z:3.2}),down(3.7)],...tipped(WIN(5.4,-7.2,down(3.8)),360)]},
- swanton:{s:'flip',n:'Swanton bomb',k:()=>[...OPEN(-5.6,5.6),...UPTOP,
+  [4.68,A(PLANK,2.2,90,{hips:[0,450,0],y:5,la:[.95,.1,.4,.7,.2,.6]}),down(3.6)],[4.86,A(FOURS,.6,80,{hips:[0,432,0],z:3,y:5,g:0}),down(3.6)],[5.05,A(LAND,-2.4,60,{hips:[0,360,0],z:3.2}),down(3.7)],...tipped(WIN(5.4,-7.2,down(3.8)),360)],UPT)],perch:PERCH(2.75,-1,5.22)},
+ swanton:{s:'flip',n:'Swanton bomb',k:()=>[...OPEN(-5.6,5.6),...UPTOP,...late([
   [3.85,A(PLANK,-7.4,84,{hips:[0,44,0],y:19,la:[1,.1,0,1,.1,0]}),down(3.6)],[4.1,A(PLANK,-3.6,88,{hips:[0,96,0],y:20,la:[1,.1,0,1,.1,0]}),down(3.6)],
   [4.35,A(TUCK,.6,90,{hips:[0,176,0],y:15.4}),down(3.6)],[4.56,A(FLAT,3.6,90,{hips:[0,262,0],y:3.8,g:0,la:[1,.1,.1,1,.1,.1]}),FOLD(3.6),{hit:2.1,fx:'slam',at:3.6}],
-  [4.7,A(FLAT,2.8,90,{hips:[0,272,0],y:4.8,g:0,la:[1,.1,.1,1,.1,.1]}),down(3.6)],[4.95,A(SIT,-1,80,{hips:[0,330,0],z:3.2}),down(3.7)],[5.2,A(SQUAT,-3.4,60,{hips:[0,362,0],z:3.2}),down(3.8)],...tipped(WIN(5.45,-7.2,down(3.8)),360)]},
- moonsault:{s:'flip',n:'Moonsault',k:()=>[...OPEN(-5.6,5.6),...UPTOP.slice(0,3),
-  [3.05,A(LAND,-8.6,0,{y:6.4,g:0}),down(3.6)],[3.35,A(SQUAT,-10.4,-60,{y:14.6,g:0}),down(3.6)],[3.7,A(SQUAT,-10.4,-70,{y:14,g:0,c:[0,34,0],la:[.5,-.5,-.8,.3,-.5,-.8]}),down(3.6)],
+  [4.7,A(FLAT,2.8,90,{hips:[0,272,0],y:4.8,g:0,la:[1,.1,.1,1,.1,.1]}),down(3.6)],[4.95,A(SIT,-1,80,{hips:[0,330,0],z:3.2}),down(3.7)],[5.2,A(SQUAT,-3.4,60,{hips:[0,362,0],z:3.2}),down(3.8)],...tipped(WIN(5.45,-7.2,down(3.8)),360)],UPT)],perch:PERCH(2.75,-1,5.24)},
+ moonsault:{s:'flip',n:'Moonsault',k:()=>[...OPEN(-5.6,5.6),...UPTOP.slice(0,3),...EDGE(2.75,-1,-72).map(([t,p])=>[t,p,down(3.6)]),...late([
   [3.95,A(ARCH,-7.4,-84,{hips:[0,-50,0],y:19,g:0,la:[.5,.85,.1,.3,1,0]}),down(3.6)],[4.2,A(ARCH,-3,-90,{hips:[0,-150,0],y:19,g:0,la:[.7,.7,.1,.4,1,0]}),down(3.6)],
   [4.42,A(PLANK,1.4,-90,{hips:[0,-226,0],y:12.6,la:[.9,.4,.2,.8,.6,.2]}),down(3.6)],[4.6,A(PLANK,4,-90,{hips:[0,-268,0],y:3.4,la:[.95,.1,.4,.7,.2,.6]}),FOLD(3.6),{hit:2.1,fx:'slam',at:3.6}],
-  [4.74,A(PLANK,3.6,-90,{hips:[0,-270,0],y:4.8,la:[.95,.1,.4,.7,.2,.6]}),down(3.6)],[4.92,A(FOURS,2.4,-70,{hips:[0,-290,0],z:3.4,y:5,g:0}),down(3.6)],[5.15,A(LAND,-2.4,-50,{hips:[0,-360,0],z:3.2}),down(3.7)],...tipped(WIN(5.45,-7.2,down(3.8)),-360)]},
+  [4.74,A(PLANK,3.6,-90,{hips:[0,-270,0],y:4.8,la:[.95,.1,.4,.7,.2,.6]}),down(3.6)],[4.92,A(FOURS,2.4,-70,{hips:[0,-290,0],z:3.4,y:5,g:0}),down(3.6)],[5.15,A(LAND,-2.4,-50,{hips:[0,-360,0],z:3.2}),down(3.7)],...tipped(WIN(5.45,-7.2,down(3.8)),-360)],UPT)],perch:PERCH(2.75,-1,5.28)},
  destroyer:{s:'flip',n:'Canadian Destroyer',k:()=>{const dn=A(FLAT,-4.6,-90,{z:1.6});return [...OPEN(-5.6,5.6),
   [2.35,A(GUARD,-1,L,{c:[20,-10,0],rl:[-.1,.05,1,0,-.4,.9]}),A(BENT,3.6,-70,{c:[0,46,0]}),{hit:.8,fx:'pop'}],
   [2.75,A(GUARD,-1.6,76,{c:[0,24,0],gr:HOLD.waist,gw:.9}),A(BENT,3.6,-86,{hips:[0,30,0]})],[3.1,A(SQUAT,-1.4,80,{c:[0,34,0],gr:HOLD.waist,gw:1}),A(BENT,3.4,-88,{hips:[0,34,0]})],
@@ -540,7 +542,7 @@ async function boutPlay(o){const left=o.left!==false,[M,kw,kl,cw,cl,...km]=await
  const cracks=heads.flatMap((h,s)=>[...Array(9)].map((_,i)=>{let q=i/9*TAU+seed()*.5,px=h.x,py=h.y;const L=[[px,py]];for(let n=0;n<7;n++){q+=(seed()-.5)*1.1;const l=box.h*(.1+seed()*.1);px+=Math.cos(q)*l;py+=Math.sin(q)*l*.8;L.push([px,py])}return L}));
  const shook=o.spot?[o.spot.l,o.spot.r]:[],quake=o.spot&&o.spot.shake,dusk=v=>{if(dusk.v!==v)el.style.backgroundColor=`rgba(7,5,12,${dusk.v=v})`},jolt=(X,Y)=>{const v=X||Y?`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`:'';if(v===(jolt.v||''))return;jolt.v=v;cv.style.transform=v;if(quake)quake.style.transform=v},calm=()=>{shook.forEach(e=>{e.style.transform='';e.style.visibility=''});jolt(0,0)};
  /* the holes they leave in their cards, and where a slam cracks the stage */
- /* each whole and inside the banner, whatever its height. hh: half as tall as a hole is */const hh=figs.map(f=>Math.min(box.h*.45,(f.vw||f.w)*.75)),mid=box.y+box.h*.5,holes=figs.map((f,e)=>{const n=17,cx=f.x+f.w/2;return [...Array(n)].map((_,i)=>{const q=(i+(seed()-.5)*.8)/n*TAU,k=.72+seed()*.34;return [cx+Math.cos(q)*(f.vw||f.w)*.37*k,mid+Math.sin(q)*hh[e]*k]})}),lips=figs.map((f,e)=>({x:f.x+f.w/2,y:mid+hh[e]*.64,h:hh[e]*2.2})),big=hits.filter(k=>k[3].fx==='slam'&&k[3].hit>=1.5)[0],rifts=[...Array(7)].map((_,i)=>{let X=(i-3)*3,Y=0;const L=[[X,Y]];for(let n=0;n<4;n++){X+=(i-3)*(2.5+seed()*3)+(seed()-.5)*5;Y+=2+seed()*3.5;L.push([X,Y])}return L});
+ /* each whole and inside the banner, whatever its height. hh: half as tall as a hole is */const hh=figs.map(f=>Math.min(box.h*.45,(f.vw||f.w)*.75)),mid=box.y+box.h*.5,holes=figs.map((f,e)=>{const n=17,cx=f.x+f.w/2;return [...Array(n)].map((_,i)=>{const q=(i+(seed()-.5)*.8)/n*TAU,k=.72+seed()*.34;return [cx+Math.cos(q)*(f.vw||f.w)*.37*k,mid+(Math.sin(q)>.62?.9:Math.sin(q)*k)*hh[e]]})}),lips=figs.map((f,e)=>({x:f.x+f.w/2,y:mid+hh[e]*.64,h:hh[e]*2.2,edge:mid+hh[e]*.9})),big=hits.filter(k=>k[3].fx==='slam'&&k[3].hit>=1.5)[0],rifts=[...Array(7)].map((_,i)=>{let X=(i-3)*3,Y=0;const L=[[X,Y]];for(let n=0;n<4;n++){X+=(i-3)*(2.5+seed()*3)+(seed()-.5)*5;Y+=2+seed()*3.5;L.push([X,Y])}return L});
  return new Promise(res=>{let raf=0,closed=false,t0=0;const close=()=>{if(closed)return;closed=true;cancelAnimationFrame(raf);calm();el.classList.add('off');setTimeout(()=>el.remove(),200);res()};el._close=close;el._win=winT+TC;el.addEventListener('click',e=>{e.stopPropagation();close()});const key=e=>{if(closed)return document.removeEventListener('keydown',key,true);if([' ','Enter','ArrowRight','Escape'].includes(e.key)){e.preventDefault();e.stopPropagation();close()}};document.addEventListener('keydown',key,true);
   const held=()=>o.at!=null?o.at:window.BOUT.at,frame=now=>{if(closed)return;if(o.still&&!o.still())return close();t0=t0||now;const h=held(),T=h!=null?h:(now-t0)/1000;try{draw(T)}catch(e){console.warn('bout',e);return close()}if(T>end+TC+BACK&&h==null)return close();raf=requestAnimationFrame(frame)};
   /* confetti: two bursts from the corners of the stage, up past the winner, and a steady fall. Each piece turns over as it drops, and its path is worked out from
@@ -548,6 +550,12 @@ async function boutPlay(o){const left=o.left!==false,[M,kw,kl,cw,cl,...km]=await
   const CC=[o.a||'#ffd23a','#ffffff',o.b||'#e2433a','#3fc6f0','#ff5fa2','#6fdc5a'],rnd=(n=>()=>(n=n*16807%2147483647)/2147483647)(777),pu=Math.max(dpr*1.6,Math.min(V.w,V.h)/270),bits2=[...Array(Math.round(clamp(V.w*V.h/(pu*pu)/330,150,460)))].map((_,i)=>({c:CC[i%6],x:rnd(),v:.34+rnd()*.26,p:rnd()*TAU,f:5+rnd()*7,z:3+rnd()*2.4,d:rnd()*3.2,b:i%2<1,sd:i%4<2,a:rnd(),e:.45+rnd()*.75}));
   function confetti(d){for(const p of bits2){let X,Y;if(p.b){/* thrown up and in, slowed by the air */const w=1-Math.exp(-4.5*d);X=(p.sd?V.w:0)+(p.sd?-1:1)*V.w*.62*p.e*(.25+p.a*.75)*w;Y=V.fy-V.fy*.84*p.e*w+V.h*.17*d*d/(1+d*.3)}else{const q=d-p.d*.3;if(q<0)continue;X=p.x*V.w;Y=-12*pu+q*p.v*V.h*1.15;Y=Y>V.h?(Y%(V.h+12*pu))-6*pu:Y}
     X+=Math.sin(d*2.2+p.p)*5*pu;if(Y>V.h||Y<-12*pu)continue;const t=Math.cos(d*p.f+p.p),h=Math.max(1,Math.round(Math.abs(t)*p.z));x.fillStyle=p.c;x.globalAlpha=1;x.fillRect(Math.round(X/pu)*pu,Math.round(Y/pu)*pu,Math.round(p.z*.8)*pu,h*pu);if(t<0){x.fillStyle='rgba(7,5,12,.28)';x.fillRect(Math.round(X/pu)*pu,Math.round(Y/pu)*pu,Math.round(p.z*.8)*pu,h*pu)}}}
+  /* whoever is on their way up to the edge of a hole, on it, or in the air off it: who, and how far that puts them from where their poses have them */
+  const pc=mv.perch,pf=pc&&(pc.high&&K.o.lift!=='m'?more[0]:a);let left0=null;
+  function perch(t){const u=moveT(K,t);if(!pc||u<=pc.run||u>=pc.land||t>=winT)return null;const L=lips[pc.dir*side<0?0:1],s=V.s,ox=V.w/2-(lo+hi)/2*side*PX*s,scr=(f,j)=>oyOf(f.g.X[j][1]+f.at[1],f.g.X[j][2]+f.at[2]),oyOf=(y,z)=>V.fy+(sy(y,z)-FLOOR)*s,
+    /* feet on the edge, or hands on it and the rest hanging, never lower than the floor */stood=f=>[L.x-ox-side*f.at[0]*PX*s,L.edge-Math.max(scr(f,B.LFoot),scr(f,B.RFoot))-PX*s],hung=f=>{const q=stood(f);return [q[0],Math.min(L.edge-(scr(f,B.LHand)+scr(f,B.RHand))/2+PX*s*.3,V.fy-L.edge+q[1])]},ease=v=>v*v*(3-2*v),k=(p,q)=>clamp((u-p)/(q-p),0,1);
+   if(u>=pc.go){if(!left0||left0.s!==s){const f={id:9,kit:pf.kit},T=t-u+pc.go;stand(M,f,pf===a?poses(K,T)[0]:when(pf.K,T,1),null);left0={s,d:stood(f)}}const e=k(pc.go,pc.land),y=left0.d[1]*(1-e*e),/* never off the top of the screen */over=Math.min(...[B.Head,B.LHand,B.RHand,B.LFoot,B.RFoot].map(j=>scr(pf,j)-(j===B.Head?4:1)*PX*s))+y;return [left0.d[0]*(1-e),y-Math.min(0,over)]}
+   const h=hung(pf),q=stood(pf),e=ease(k(pc.pull,pc.top)),j=k(pc.jump,pc.grab);return [h[0]*ease(k(pc.run,pc.grab))*(1-e)+q[0]*e,u<pc.jump?0:h[1]*(1-(1-j)**2)*(1-e)+q[1]*e]}
   function draw(T){const t=T-TC;let shake=0,flash=0;x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.clearRect(0,0,V.w,V.h);
    dusk((.5*(t<0?clamp(T/TC,0,1):1-clamp((t-end)/BACK,0,1))).toFixed(2));
    if(t<0){/* the banner rumbles and cracks from behind the two of them */const j=clamp(T/TC,0,1),amp=j*j*3.5;shook.forEach((e,i)=>{const s=1+j*j*.12;e.style.transform=`translate(${((Math.random()-.5)*2*amp).toFixed(1)}px,${((Math.random()-.5)*2*amp).toFixed(1)}px) scale(${s.toFixed(3)})`});
@@ -559,7 +567,9 @@ async function boutPlay(o){const left=o.left!==false,[M,kw,kl,cw,cl,...km]=await
    /* a slam rattles the whole reveal, the stage dropping under it first */jolt(Math.sin(T*71)*shake*.5,shake?Math.cos((T*57)%TAU)*shake*.9:0);
    /* what they left behind: a hole in each card, cracks running out of it */
    x.save();x.beginPath();x.rect(box.x,box.y,box.w,box.h);x.clip();if(!o.spot)x.drawImage(pic,box.x,box.y,box.w,box.h);x.lineJoin='miter';x.strokeStyle='#07050c';x.lineWidth=1.6*dpr;for(const L of cracks){x.beginPath();L.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke()}
-   for(const h of holes){x.beginPath();h.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.closePath();x.fillStyle='#07050c';x.fill();x.strokeStyle=o.a||'#ffd23a';x.lineWidth=1.5*dpr;x.stroke()}x.restore();
+   for(const h of holes){x.beginPath();h.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.closePath();x.fillStyle='#07050c';x.fill();x.strokeStyle=o.a||'#ffd23a';x.lineWidth=1.5*dpr;x.stroke()}
+   /* the thickness of the card along the bottom of a hole someone climbs back up to: something to stand on */
+   if(pc){const i=pc.dir*side<0?0:1,F=holes[i].filter(p=>Math.abs(p[1]-lips[i].edge)<.01).map(p=>p[0]),l=Math.min(...F)-2*dpr,w=Math.max(...F)+2*dpr-l,h=Math.max(3*dpr,2.6*V.s);x.fillStyle='#07050c';x.fillRect(l-dpr,lips[i].edge-dpr,w+2*dpr,h*2.1+2*dpr);x.fillStyle=o.b||'#5a4080';x.fillRect(l,lips[i].edge+h,w,h*1.1);x.fillStyle=o.a||'#ffd23a';x.fillRect(l,lips[i].edge,w,h)}x.restore();
    /* the winner's banner covers the holes as it opens (it's behind the canvas) */
    if(t>=winT&&!back){const u=1-(1-clamp((t-winT)/.2,0,1))**3;x.clearRect(V.w/2*(1-u),bt.offsetTop*cp,V.w*u,bh)}
    if(own){x.fillStyle='#07050c';x.fillRect(0,V.fy,V.w,V.h);x.fillStyle=o.a||'#ffd23a';x.fillRect(0,V.fy,V.w,3*dpr)}
@@ -567,7 +577,7 @@ async function boutPlay(o){const left=o.left!==false,[M,kw,kl,cw,cl,...km]=await
    x.save();
    b.mood=K.some(k=>k[3]&&k[3].hurt&&t>=k[0])?'hurt':'own';a.mood=t<1.62?'own':'shout';for(const f of more)f.mood=t>=f.hurt&&!(t>=f.up)?'hurt':t<1?'own':'shout';
    /* in the air on their way out of the cards, each on their own; then everyone together. Afterwards the winner goes back, their partners with them */
-   const home=back>0?poses(K,P)[0].at:null;for(const f of more){const u=(t-f.d)/CLIMBS;f.u=u<1?u:null;f.pull=home&&f.lead&&f.lead!==b?{u:Math.min(1,back*1.6),at:f.lead===a?home:when(f.lead.K,P,1).at}:null;if(f.crew)DIM[f.id]=f.won&&t>winT?.2:.42}const two=t<LANDS?[b,a]:[],air=back>0?[...more.filter(f=>f.ally&&!f.crew),a]:two,climbers=more.filter(f=>f.u!=null),here=(back>0?[b,...more]:[b,a,...more]).filter(f=>!air.includes(f)&&!air.includes(f.lead)&&!climbers.includes(f));here.props=back>0||t>=LANDS;pair(M,K,P,a,b,img,more,here);oa.putImageData(img,0,0);
+   const home=back>0?poses(K,P)[0].at:null,up=pc&&back<=0&&moveT(K,P)>pc.run&&moveT(K,P)<pc.land;for(const f of more){const u=(t-f.d)/CLIMBS;f.u=u<1?u:null;f.pull=home&&f.lead&&f.lead!==b?{u:Math.min(1,back*1.6),at:f.lead===a?home:when(f.lead.K,P,1).at}:null;if(f.crew)DIM[f.id]=f.won&&t>winT?.2:.42}const two=t<LANDS?[b,a]:[],air=back>0?[...more.filter(f=>f.ally&&!f.crew),a]:two,climbers=more.filter(f=>f.u!=null),here=(back>0?[b,...more]:[b,a,...more]).filter(f=>!air.includes(f)&&!air.includes(f.lead)&&!climbers.includes(f)&&!(f===pf&&up));here.props=back>0||t>=LANDS;pair(M,K,P,a,b,img,more,here);oa.putImageData(img,0,0);
    /* the winner's side is worked out facing right, so a winner from the right is turned round */
    const st=(px,py)=>[ox+(px-W/2)*side*s,oy+(py-FLOOR)*s],put=(c)=>{x.save();x.translate(ox,oy);x.scale(side*s,s);x.drawImage(c,-W/2,-FLOOR);x.restore()};
    x.save();x.translate(ox,oy);x.scale(side*s,s);x.translate(-W/2,-FLOOR);
@@ -577,7 +587,9 @@ async function boutPlay(o){const left=o.left!==false,[M,kw,kl,cw,cl,...km]=await
      Y=hop<1?edge+(oy-edge)*hop*hop-Math.sin(hop*Math.PI)*L.h*.08:oy+(ty-oy)*run,k=k0+(s-k0)*run;
     x.save();if(u<.46){x.beginPath();holes[i].forEach((p,n)=>n?x.lineTo(...p):x.moveTo(...p));x.closePath();/* by now they lean out over the top of it */if(u>.2)x.rect(0,0,V.w,L.y-L.h*.45);x.clip()}else if(hop>=1){x.fillStyle='rgba(20,8,30,.42)';x.beginPath();x.ellipse(X,Y,40*k,5*k,0,0,TAU);x.fill()}
     x.translate(X,Y);x.scale(side*k,k);x.drawImage(pic1,-sx(f.at[0]),-sy(0,f.at[2]));x.restore();if(!done.has(f)){done.add(f);sfx('boutclimb')}}
-   if(!back||back<.8&&(T*18|0)%2)put(offA);/* the loser blinks out, as beaten characters do */
+   if(!back||back<.8&&(T*18|0)%2)put(offA);
+   if(up){pair(M,K,P,a,b,img,more,[pf]);const c=own1(pf),d=perch(P)||[0,0];x.save();x.translate(ox+d[0],oy+d[1]);x.scale(side*s,s);x.drawImage(c,-W/2,-FLOOR);x.restore();
+    /* and what it knocks off the edge */const L=lips[pc.dir*side<0?0:1],u=moveT(K,P);for(const [k,v] of[[pc.grab,1],[pc.top,.8],[pc.go,1.4]]){const e=u-k;if(e<0||e>.7)continue;if(!done.has('edge'+k)){done.add('edge'+k);sfx('boutclimb')}for(let i=0;i<9;i++){const h=n=>{const v=Math.sin(n)*43758.5;return v-Math.floor(v)},r=h(i*3.7+k),q=h(i*9.1+k*2),z=(1.5+q*3)*s;x.fillStyle=i%3?o.b||'#5a4080':o.a||'#ffd23a';x.fillRect(L.x+((r-.5)*44+(r-.5)*50*e*v)*s,L.edge+(q*4-(10+q*50)*v*e+(150+q*90)*e*e)*s,z,z)}}}/* the loser blinks out, as beaten characters do */
    x.save();x.translate(ox,oy);x.scale(side*s,s);x.translate(-W/2,-FLOOR);
    for(const k of hits){const p=k[3],d=t-k[0];if(d<0||d>.55||!p.fx)continue;const q=when(K,k[0],2),cx=sx(p.at!=null?p.at:p.fx==='dust'?q.at[0]:(when(K,k[0],1).at[0]+q.at[0])/2),big=p.fx==='slam',cy=p.y!=null?FLOOR-p.y*PX:p.fx==='pop'?FLOOR-104:FLOOR,n=big?34:p.fx==='pop'?12:16;for(let i=0;i<n;i++){const s=(i*7919%97)/97,v=p.fx==='pop'?i/n*TAU:Math.PI*(1+i/(n-1)),r=(6+s*(big?74:30))*Math.sqrt(d/.55),z=big?3:2;x.globalAlpha=1-d/.55;x.fillStyle=(p.bits||['#fff6c4','#ffffff',o.a||'#ffb43a'])[i%3];x.fillRect(cx+Math.cos(v)*r*(big?1.3:1)|0,cy+Math.sin(v)*r*(p.fx==='pop'?1:.55)|0,z,z)}
     if(p.fx==='dust'&&!p.solo){for(const s of[0,1]){if(s&&k[0]>1)continue;const f=when(K,k[0],1).at[0];for(let i=0;i<10;i++){x.fillStyle='#d8d0e0';x.fillRect(sx(f)+(i-4.5)*5*Math.sqrt(d*3)|0,FLOOR-2-(i%3)*d*10|0,2,2)}}}x.globalAlpha=1}
@@ -606,6 +618,6 @@ window.boutReady=function(R){try{if(typeof sbsOn!=='function'||!sbsOn()||RM())re
 /* one wrestler standing, as big as they are in the ring: a canvas with their feet on its bottom edge (the try-it page's line-up) */
 window.boutBody=async function(w){/* .shape: which body type it's built from */const [M,kit]=await Promise.all([body(),kitOf(w)]),c=document.createElement('canvas'),x=(c.width=W,c.height=FLOOR+4,c.getContext('2d')),i=x.createImageData(W,H),f={id:1,kit,mood:'own',face:1};Zb.fill(-1e9);Ob.fill(0);stand(M,f,A(CHEER,0,0,{c:[0,2,0],h:[0,0,0],la:[.42,-.9,.1,.12,-.95,.35]}),null);KEY[1]=un(LKnum(kit.key));mesh(M,f);skirt(f);worn(f);head(f);paint(i);x.putImageData(i,0,0);c.shape=kit.build;return c};
 /* what boutspec.js builds on: the poses, and the picture its props are drawn into */
-const KIT={A,FOURS,pose,mir,OPEN,WIN,HOLD,UPTOP,down,L,Rr,GUARD,LEAP,LAND,STUN,BENT,FLAT,PLANK,UPW,ARCH,SQUAT,CHEER,FLEXD,SIT,KNEEL,RUN,RUN2,LIMP,TUCK,POINT,B,PX,W,H,FLOOR,TILT,LT,Zb,Ob,Hb,Kb,sx,sy,ramp,mixc,add,dot,cross,norm,ap,clamp,OPENED,CLIMBS,blend,fit,way,stand,limbs,near,when,bodyOf};
+const KIT={A,FOURS,EDGE,PERCH,EDGE,PERCH,pose,mir,OPEN,WIN,HOLD,UPTOP,down,L,Rr,GUARD,LEAP,LAND,STUN,BENT,FLAT,PLANK,UPW,ARCH,SQUAT,CHEER,FLEXD,SIT,KNEEL,RUN,RUN2,LIMP,TUCK,POINT,B,PX,W,H,FLOOR,TILT,LT,Zb,Ob,Hb,Kb,sx,sy,ramp,mixc,add,dot,cross,norm,ap,clamp,OPENED,CLIMBS,blend,fit,way,stand,limbs,near,when,bodyOf};
 Object.assign(window,{boutPlay,boutOf,BOUT:{MOVES,styleOf,finOf,KIT,at:null,end:s=>MOVES[s].k({}).slice(-1)[0][0]+TC-.35+BACK}});
 })();
