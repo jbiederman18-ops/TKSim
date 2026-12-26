@@ -30,6 +30,15 @@ for k in 'bar tech blood flip chaos beef fin'.split():
     s = shard(k).simplify(.025); c = s.centroid; q = list(s.exterior.coords)[:-1]
     rows.append(f" {k}:[{n(c.x)},{n(c.y)},'M" + 'L'.join(f'{n(x)} {n(y)}' for x, y in q) + "Z']")
     print(k, 'area', round(s.area, 1), 'points', len(q))
+# the same shards on Meatopia's 16x16 mark (FG_PX.ace, fanbase.js): a letter for each pixel, the shard nearest its middle
+px = [r.strip() for r in re.search(r"\n ace:`(.*?)`", open(ROOT + '/fanbase.js').read(), re.S).group(1).split('\n')]
+on = [(x, y) for y, r in enumerate(px) for x, c in enumerate(r) if c != '.']; X = [x for x, _ in on]; Y = [y for _, y in on]
+x0, y0, x1, y1 = spade.bounds; fx = (x1 - x0) / (max(X) - min(X) + 1); fy = (y1 - y0) / (max(Y) - min(Y) + 1)
+S7 = {c: shard(k) for c, k in dict(b='bar', t='tech', l='blood', p='flip', c='chaos', e='beef', f='fin').items()}
+from shapely.geometry import Point
+near = lambda x, y: min(S7, key=lambda k: S7[k].distance(Point(x0 + (x - min(X) + .5) * fx, y0 + (y - min(Y) + .5) * fy)))
+grid = '\n '.join(''.join(near(x, y) if c != '.' else '.' for x, c in enumerate(r)) for y, r in enumerate(px)); print(grid)
 f = ROOT + '/acefx.js'; t = open(f).read()
 t, m = re.subn(r"const ACE_SH=\{.*?\};", lambda _: "const ACE_SH={\n" + ',\n'.join(rows) + '};', t, count=1, flags=re.S); assert m == 1
+t, m = re.subn(r"const ACE_PX=`.*?`;", lambda _: "const ACE_PX=`" + grid + '`;', t, count=1, flags=re.S); assert m == 1
 open(f, 'w').write(t)
