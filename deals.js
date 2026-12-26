@@ -307,6 +307,7 @@ function negWhy(w){const l=[],m=Math.round(w.mor),mx=morAsk(w)-1,mw=typeof moodW
  add(mw[0],`${mw[1]} (morale ${m})`,[Math.abs(mx)>=.005?negAsks(mx):'asks market price',Math.abs(ml)>=.005?(ml>0?'deals easier':'walks easier'):'',ml<=-.005?'lowballs sting':''].filter(Boolean).join(' · '),mx>.005?'bad':mx<-.005?'good':'');
  if(Math.abs(sh)>=.005)add(sh>0?'🔥':'🧊',sh>0?'Your show is hot':'Your show is behind',`${negAsks(sx)} · ${sh>0?'deals easier':'walks easier'}`,sh>0?'good':'bad');
  if(w.pop>=70)add('⭐',w.pop>=80?'Top star':'Big name',`${negAsks(popAsk(w)-1)}${w.pop>=80?' · walks easier · lowballs sting':''}`,'bad');
+ {const sp=typeof starPay==='function'?starPay(w):0;if(sp)add('🌟',`Star raise: ${starDid(w)}`,`asks ${moSal(sp)} more`,'bad')}
  if(w.trust)add('💔',`${w.trust} broken promise${w.trust>1?'s':''}`,'walks easier · lowballs sting','bad');
  if(w.con>4)add('📅','Plenty of time left','deals easier','good');else if(w.con<=1)add('⏳','Last show on their deal','walks easier','bad');
  return l}
@@ -314,7 +315,8 @@ function negWhyHtml(w,refused){const r=negRoom(w),nd=negNeed(w,refused||[]);
  return `${negWhy(w).map(x=>`<div class="row sb" style="gap:8px;margin-top:4px"><span class="tiny">${x.i} ${esc(x.t)}</span><span class="tiny ${x.c==='bad'?'bad':x.c==='good'?'good':'muted'}" style="text-align:right">${esc(x.d)}</span></div>`).join('')}
  <div class="tiny" style="margin-top:6px">${refused&&refused.length?(nd>NG_MAXRAW-1?`Refusing ${refused.length>1?'those demands':'that demand'} costs more than the top offer covers — they'll only sign with it agreed.`:nd>.005?`With what you've refused, they'll want an offer <b>${negFar(nd)}over their ask</b>.`:nd<-.005?`Even with what you've refused, they'd take an offer <b>${negFar(nd)}under their ask</b>.`:`With what you've refused, they'll want their full ask.`):r>.005?'':`They won't take less than their full ask.`}</div>`}
 /* before talks: one line on how their mood is moving the price, when it is */
-function negMoodTip(w){if(!w||w.own!=='p')return '';const mx=morAsk(w)-1;if(Math.abs(mx)<.03)return '';const mw=typeof moodWord==='function'?moodWord(w.mor):['',''];
+function negMoodTip(w){if(!w||w.own!=='p')return '';const star=typeof starTip==='function'?starTip(w):'';return negMoodSay(w)+star}
+function negMoodSay(w){const mx=morAsk(w)-1;if(Math.abs(mx)<.03)return '';const mw=typeof moodWord==='function'?moodWord(w.mor):['',''];
  return mx>0?` ${mw[0]} ${mw[1]} (morale ${Math.round(w.mor)}): asking ${negSize(mx)}more than if they were happy${w.con>1?' — lift their mood before talks to bring it down':''}.`:` ${mw[0]} ${mw[1]} here: asking ${negSize(mx)}less.`}
 window.negMoodTip=negMoodTip;
 function negU(w,o,ask){const W=dealWants(w);return 1+(dealRaw(o,ask.bonus,ask.sal)-1)*W.money-.5*dealPerkU(w,ask.perks.filter(k=>!o.perks.includes(k)))}

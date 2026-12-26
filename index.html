@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1058';
+const APP_VERSION='v1059';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -915,11 +915,13 @@ const mkt0=w=>Math.max(4,Math.round(payRaw(w)));
 /* v135: a bigger company pays bigger wages. A wrestler's asking price is their base market value times the size of the
  promotion they're signing with (or re-signing at) — a 1M-fan company pays ~20% more than a 250K one. Contracts already
  signed keep their salary until they come up for renewal, so this phases in. */
-let WAGE_K=.6;
+let WAGE_K=.3;/* v1059: half of what it was; star raises (starraise.js) ask for the rest, from the wrestlers who earned it */
+/* a free agent brings what they did on their last deal with them */
+const starF=w=>!w.own&&w.sr&&typeof starX==='function'?starX(w):1;
 function wageF(b){if(b==='ai'&&!ON())return 1;/* the offline rival runs a bigger roster and re-signs more; it doesn't pay the big-company premium */const f=S&&S.fans&&b&&S.fans[b];return f?1+WAGE_K*Math.max(0,fanF(f)-1):1}
 /* v825: a free agent you parted with on bad terms asks you for more (gotaway.js) */
 const grudgeF=(w,b)=>!w.own&&w.bye&&typeof byeGrudge==='function'?byeGrudge(w,b||'p'):1;
-const mkt=(w,b)=>Math.max(4,Math.round(mkt0(w)*wageF(b||w.own||'p')*grudgeF(w,b)));
+const mkt=(w,b)=>Math.max(4,Math.round(mkt0(w)*wageF(b||w.own||'p')*grudgeF(w,b)*starF(w)));
 const sal=w=>w.own&&w.sal!=null?w.sal:mkt(w);
 const val=w=>ovr(w)+room(w.ring)*UPS_K;
 const ownList=b=>Object.values(S.w).filter(w=>w.own===b);
@@ -948,7 +950,7 @@ const MOR_ASK0=65,MOR_ASK_LO=.006,MOR_ASK_HI=.003;
 const morAsk=w=>{const m=w&&w.mor!=null?w.mor:MOR_ASK0;return m<MOR_ASK0?1+(MOR_ASK0-m)*MOR_ASK_LO:1-(m-MOR_ASK0)*MOR_ASK_HI};
 const popAsk=w=>1+(w.pop>=80?.15:w.pop>=70?.08:0);
 const showAsk=w=>typeof dealShow==='function'&&S&&S.fans?1-dealShow(w.own||'p')*.5:1;
-const askX=w=>morAsk(w)*popAsk(w)*showAsk(w);
+const askX=w=>morAsk(w)*popAsk(w)*showAsk(w)*(w.own&&w.sr&&typeof starX==='function'?starX(w):1);
 const askSal=w=>Math.max(sal(w),Math.round(mkt(w)*askX(w)));
 const resignCost=w=>askSal(w)*4;
 /* the weekly salary cap for the draft: most GMs can't afford an all-star roster. v168: it's set by the AEW market (WWE's wrestlers compete for the same budget rather
@@ -3589,7 +3591,7 @@ function officeView(){const inc=tvDeal('p'),pay=payroll('p');const dt=(S.debt&&S
  const nw=payRoom('p');const lf=typeof bgLeft==='function'&&S.phase==='season'?Math.round(bgLeft('p')):null;const oh=pageHead('Front office',`<span class="${S.money.p<0?'neg':''}">${money(S.money.p)}</span>`,`<b>${money(pay*MO)}</b><small>Payroll / mo</small>`,{sub:`Bank${lf!=null?` · <b class="${lf>=0?'good':'bad'}">${money(lf)}</b> left for this show`:''} · <b class="${nw>=0?'good':inRed('p')||bgRunway('p')?'bad':''}">${sgnMoney(nw)}</b> ${nw>=0?'left over ':''}a month`});
  const tr=S.training.map(t=>S.w[t.id]?`<div class="row sb" style="margin-bottom:6px"><span>${esc(S.w[t.id].name)} · ${t.f==='ring'?'In-ring':'Mic'}</span><button class="mini" onclick="untrain('${t.id}')">Remove</button></div>`:'').join('');
  return `${oh}${finCard()}
- <div class="card"><div class="h small">Contracts expiring</div>${exp.length?exp.map(w=>{const up=askSal(w)-sal(w),mood=typeof negMoodTip==='function'?negMoodTip(w).trim():'';return `<div class="cxr"><button class="cxw" onclick="showW('${w.id}')">${typeof tcMini==='function'?tcMini(w):''}<span class="cxt"><b>${esc(w.name)}</b><span class="muted"><span class="${w.con<=2?'bad':''}">${w.con} week${w.con===1?'':'s'} left</span> · ${up>0?`asks ${moSal(askSal(w))}`:`stays at ${moSal(sal(w))}`}</span>${up>0?`<span class="muted tiny">Now on ${moSal(sal(w))}</span>`:''}${mood?`<span class="muted tiny">${mood}</span>`:''}${typeof roomAfter==='function'?roomAfter(up):''}</span></button><button class="mini" onclick="resign('${w.id}')">Re-sign · ${money(resignCost(w))}</button></div>`}).join(''):'<div class="muted">None in the next 6 weeks.</div>'}<details class="ohow"><summary>How re-signing works</summary><div class="muted tiny">Re-signing costs a month of the new salary up front. Under each name: what a typical month leaves over once they sign at their price. Wrestlers ask for their market value (never a pay cut). Happy wrestlers ask for less and unhappy ones for more; stars ask for more; a hot show brings every price down.</div></details></div>
+ <div class="card"><div class="h small">Contracts expiring</div>${exp.length?exp.map(w=>{const up=askSal(w)-sal(w),mood=typeof negMoodTip==='function'?negMoodTip(w).trim():'';return `<div class="cxr"><button class="cxw" onclick="showW('${w.id}')">${typeof tcMini==='function'?tcMini(w):''}<span class="cxt"><b>${esc(w.name)}</b><span class="muted"><span class="${w.con<=2?'bad':''}">${w.con} week${w.con===1?'':'s'} left</span> · ${up>0?`asks ${moSal(askSal(w))}`:`stays at ${moSal(sal(w))}`}</span>${up>0?`<span class="muted tiny">Now on ${moSal(sal(w))}</span>`:''}${mood?`<span class="muted tiny">${mood}</span>`:''}${typeof roomAfter==='function'?roomAfter(up):''}</span></button><button class="mini" onclick="resign('${w.id}')">Re-sign · ${money(resignCost(w))}</button></div>`}).join(''):'<div class="muted">None in the next 6 weeks.</div>'}<details class="ohow"><summary>How re-signing works</summary><div class="muted tiny">Re-signing costs a month of the new salary up front. Under each name: what a typical month leaves over once they sign at their price. Wrestlers ask for their market value (never a pay cut). Happy wrestlers ask for less and unhappy ones for more; stars ask for more; 🌟 titles won, PPV main events, 5★ matches, fulfilled ambitions and becoming the Ace since their last deal each add a star raise; a hot show brings every price down.</div></details></div>
  ${typeof arcOfficeCard==='function'?arcOfficeCard():''}
  ${(()=>{const l=createdFA();return l.length?`<div class="card"><div class="row sb"><div class="h small" style="margin:0">Created wrestlers</div><button class="mini" onclick="openCreate()">+ Create</button></div><div class="muted tiny" style="margin:4px 0 8px">${l.length} waiting in free agency — only you can sign them.</div><div class="cgrid">${l.map(w=>wcard(w,{info:'Sign · '+money(signCost(w))})).join('')}</div></div>`:`<button class="card otool" onclick="openCreate()"><span class="oti">✏️</span><span class="ott"><b>Create a wrestler</b><span>Design a rookie of your own and build them into a star</span></span><span class="otc">›</span></button>`})()}
  ${toolRow('⚙️','Game menu','Switch games, photos, saves, online play, how to play',"go('menu')",'menu-link')}`}
@@ -4491,6 +4493,7 @@ function hyTidy(root){if(!skinOn()||!root)return;root.querySelectorAll('.small,.
 <script src="rivalstory.js"></script>
 <script src="rivalplan.js"></script>
 <script src="ace.js"></script>
+<script src="starraise.js"></script>
 <script src="inbox.js"></script>
 <script src="faanswer.js"></script>
 <script src="era90.js"></script>

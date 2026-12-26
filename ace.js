@@ -70,7 +70,7 @@ hookStep('applyMatch','the Ace: torch',{before(c,m){try{(m&&m.sides||[]).flat().
 /* the spot changes hands by choice: the challenger's goal is met */
 function torchTick(b){const w=torchChaser(b);if(!w)return;const g=w.tg,A=aceOf(b);
  if(!A||A.id!==g.o){delete w.tg;aceSay(b,`♠️ ${(S.w[g.o]||{}).name||'The Ace'} isn't the Ace now, so ${w.name} has no torch to take.`);return}
- if(g.win){delete w.tg;S.ace[b]=w.id;mor(w,4);trFulfil(b);aceSay(b,`♠️ The torch is passed: ${w.name} beat ${A.name} in the main event and is the new Ace${b==='p'?'':` of ${nameOf(b)}`}. ${A.name} goes back to working ${aceWasW(A)}.`);return}
+ if(g.win){delete w.tg;S.ace[b]=w.id;mor(w,4);trFulfil(b);starAdd(w,'a');aceSay(b,`♠️ The torch is passed: ${w.name} beat ${A.name} in the main event and is the new Ace${b==='p'?'':` of ${nameOf(b)}`}. ${A.name} goes back to working ${aceWasW(A)}.`);return}
  g.n=heatOf(w.id,A.id)>=trHeatAt()?1:0}
 /* out of the spot: gone from the show, retired, or no longer a big enough star */
 function aceTick(out){S.ace=S.ace||{};
@@ -78,7 +78,7 @@ function aceTick(out){S.ace=S.ace||{};
   if(id&&(!w||w.own!==b||w.retd))delete S.ace[b];
   else if(w&&Math.round(w.pop)<ACE_HOLD){delete S.ace[b];aceSay(b,`♠️ ${w.name} fell below ${ACE_HOLD} popularity and is no longer the Ace. They go back to working ${aceWasW(w)}.`)}
   torchTick(b);
-  const c=aceChaser(b);if(c&&trDone(c.tg)&&!aceOf(b)&&Math.round(c.pop)>=ACE_HOLD){delete c.tg;S.ace[b]=c.id;mor(c,4);trFulfil(b);S.trN=(S.trN||0)+1;
+  const c=aceChaser(b);if(c&&trDone(c.tg)&&!aceOf(b)&&Math.round(c.pop)>=ACE_HOLD){delete c.tg;S.ace[b]=c.id;mor(c,4);trFulfil(b);starAdd(c,'a');S.trN=(S.trN||0)+1;
    aceSay(b,`♠️ ${c.name} has had a great match against every style there is, and is the Ace${b==='p'?' of your show':` of ${nameOf(b)}`}.`)}}
  if(out&&out.notes)out.notes.push(...ACE_N);ACE_N=[]}
 hookStep('airPair','the Ace',{before(){ACE_N=[]},after(c,out){try{aceTick(out)}catch(e){console.warn('ace',e)}}});

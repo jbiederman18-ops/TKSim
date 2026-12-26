@@ -84,7 +84,7 @@ function contract(w,id){const teams=S.teams.filter(t=>t.m.includes(id)).map(t=>t
  const rec=`${w.w}–${w.l}${m>=2?' <small class="good">on a roll</small>':m<=-2?' <small class="bad">cold</small>':''}`;
  const cell=(l,v,c)=>`<div><b class="${c||''}">${v}</b><small>${l}</small></div>`;const worth=w.own&&Math.abs(mkt(w)-sal(w))>=2?`<div class="pf-s pf-wo">Worth ${moSal(mkt(w))} now</div>`:'';
  const cells=[w.own?cell('Weeks left',w.con,w.con<=8?'warnt':''):'',cell(w.own?'Salary':'Asking',moSal(sal(w))),inS()&&(w.own||w.w+w.l)?cell('Record',rec):''].join('');
- return sec('Contract',`<div class="pf-con">${cells}</div>${worth}${typeof byeRow==='function'?byeRow(w):''}${teams.length?row('Teams',esc(teams.join(', '))):''}`)}
+ return sec('Contract',`<div class="pf-con">${cells}</div>${worth}${typeof starRow==='function'?starRow(w):''}${typeof byeRow==='function'?byeRow(w):''}${teams.length?row('Teams',esc(teams.join(', '))):''}`)}
 
 function career(w){if(!inS()||typeof careerHtml!=='function')return '';const h=careerHtml(w);if(!h)return '';
  return `<details class="pf-sec pf-car"><summary class="pf-h"><span>Career</span><i>›</i></summary>${h}</details>`}

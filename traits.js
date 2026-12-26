@@ -321,7 +321,7 @@ function trTick(out){const notes=out&&out.notes||[],mine=[];
   if(!w.own||!Array.isArray(w.tr))return;trTickMoments(w);trLogTrim(w);
   /* the goal always lands once it's met, even if an arc filled the last slot first */
   if(w.tg&&trDone(w.tg)&&trCould(w).includes(w.tg.t)){const t=w.tg.t;delete w.tg;trAdd(w,t);mor(w,4);S.trN=(S.trN||0)+1;const T=`${TRAITS[t].i} ${TRAITS[t].n}`,n=`✨ ${w.name} fulfilled an ambition: ${T}.`;news(n);
-   let more='';const open=trFulfil(w.own),f=trPk(w.own).f;if(w.own==='p'&&!ON())more=open?` That's ${TR_AMB} ambitions, so you've opened ${trOwnCap()>1?'a second slot':'a slot'} for your own pick.`:f<TR_AMB?` ${f} of ${TR_AMB} toward ${trSlotN()} for your own pick.`:'';
+   let more='';if(typeof starAdd==='function')starAdd(w,'g');const open=trFulfil(w.own),f=trPk(w.own).f;if(w.own==='p'&&!ON())more=open?` That's ${TR_AMB} ambitions, so you've opened ${trOwnCap()>1?'a second slot':'a slot'} for your own pick.`:f<TR_AMB?` ${f} of ${TR_AMB} toward ${trSlotN()} for your own pick.`:'';
    if(w.own==='p'||ON())notes.push(n+more)}
   /* a trait that rules the goal out ends the goal */
   if(w.tg&&trClash(w.tg.t,w.tr))delete w.tg;
