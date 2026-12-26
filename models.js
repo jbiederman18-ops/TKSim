@@ -70,7 +70,7 @@ async function raster(svg,w,h,mv){return keep(svg+(mv||''),()=>raster1(svg,w,h,m
 /* the last drawings made: in the editor one thing changes at a time, so most of each picture is there already */
 const KEPT=new Map();
 async function keep(key,make){let v=KEPT.get(key);if(v)KEPT.delete(key);else v=await make();KEPT.set(key,v);if(KEPT.size>16)KEPT.delete(KEPT.keys().next().value);return v}
-async function raster1(svg,w,h,mv){const im=await L.load(svg),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});if(mv)x.translate(mv[0],mv[1]);x.drawImage(im,0,0);return new Uint32Array(x.getImageData(0,0,w,h).data.buffer)}
+const raster1=(...a)=>L.flatPix(...a);
 const px=v=>v>>>24<128?-1:(v&255)<<16|v&0xff00|v>>>16&255;
 /* the commonest colour of a block; a line counts when it fills enough of it */
 const CK=new Int32Array(400),CN=new Int32Array(400);

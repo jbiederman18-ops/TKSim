@@ -247,7 +247,7 @@ function figure(r){const sk=SKINS[r.skin]||SKINS.tan,[S,SH,HI,DK]=sk,B=BUILD[r.b
  if(r.chest==='hair')for(let i=0;i<16;i++){const a=(i%4-1.5)*20+(i%3)*4,b=380+Math.floor(i/4)*17;gt+=line([[a,b],[a+4,b+7],[a+2,b+14]],3.5,r.hc||DK)}
  t=FLAT?gt:t+gt;
  let body=r.only?(['cereal','blocks','doormat'].includes(g.k)?wr.on:g.k==='fridge'?form(P(at([[-cw-34,342,1],[cw+34,342,1],[cw+34,760,1],[-cw-34,760,1]]),true),c1,gt,8):gt)+wr.over:form(torso,S,t)+(r.armless?'':arm(1)+arm(-1));/* armless: the outfit where the arms would hang in front of it · r.only: a costume with a shape of its own, without the body in it (models.js) */
- if(r.only)return {body:`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="640" viewBox="0 0 480 640" shape-rendering="crispEdges"><defs>${defs}</defs>${body}</svg>`};
+ if(r.only)return {body:`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="640" viewBox="0 0 480 640"><defs>${defs}</defs>${body}</svg>`};
  /* --- crossed arms --- */
  const ls=slv&&slv[0]>500?slv[1]:jack?c1:null;/* a long sleeve covers the forearm; over a jacket the arms go on after it */
  const crossed=()=>{/* an X: the near arm goes under and its hand is tucked behind the far biceps; the far arm lies on top, its hand on the near biceps */
@@ -275,7 +275,7 @@ function figure(r){const sk=SKINS[r.skin]||SKINS.tan,[S,SH,HI,DK]=sk,B=BUILD[r.b
  body+=wr.over;if(cross&&jack)body+=crossed();
  if(g.chain)body+=chain(g.chain,nw,cw);
  if(g.neck&&!BACKS.includes(g.neck)&&(['scarf','towel','boa','lei','nuts','pretzel','crucifix'].includes(g.neck)||!(suit||['tee','apron','jumpsuit','cutoff','jersey','waist'].includes(g.k))))body+=neckwear(g.neck,nw,c2,line,F);
- if(FLAT)return {body:`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="720" viewBox="0 0 480 720" shape-rendering="crispEdges"><defs>${defs}</defs>${body}</svg>`,slv:!!slv||jack||!!wr.over||!!wr.on||g.k==='net'};
+ if(FLAT)return {body:`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="720" viewBox="0 0 480 720"><defs>${defs}</defs>${body}</svg>`,slv:!!slv||jack||!!wr.over||!!wr.on||g.k==='net'};
  /* --- head --- */
  const [jw,ch,by,ck]=r.jaw;
  const head=sym([[0,F?56:48],[46,F?62:56],[73,96],[F?72:78,148],[ck,192],[jw,238],[ch,by-7],[0,by]]);
@@ -297,7 +297,7 @@ function figure(r){const sk=SKINS[r.skin]||SKINS.tan,[S,SH,HI,DK]=sk,B=BUILD[r.b
  const up=Math.max(ht?ht.up:0,ht&&(ht.cut||ht.tuck)?0:hr.up);/* the picture starts higher when tall hair needs the room */
  const top=lift?lift.map(q=>raised(r,form,ls,g,sw,aw,F,...q)).join('')+hh:hh;
  if(r.hold)r.hold.defs=defs;
- const pic=x=>x&&`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="640" viewBox="0 ${-up*K} 480 640" shape-rendering="crispEdges"><defs>${defs}</defs>${x}</svg>`;
+ const pic=x=>x&&`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="640" viewBox="0 ${-up*K} 480 640"><defs>${defs}</defs>${x}</svg>`;
  if(g.neck==='fins')wr.back=(wr.back||'')+[1,-1].map(s=>{const f=s<0?c2:dark(c2,.35),e=Math.min(sw+18,216),q=[[sw*.62,150,1],[sw*.86,176,1],[e,214,1],[237,268,1],[237,340,1]];return form(P(at([[sw*.4,360],q[0],[sw*.72,212],q[1],[sw*.92,236],q[2],[e+2,268],q[3],[222,310],q[4],[sw*.9,450]],s),true),f,q.map(z=>ink(at([[sw*.5,390],z],s),8,dark(f,.6))).join('')+ink(at([[sw*.46,340],[sw*.6,178]],s),10,'rgba(255,255,255,.4)'),6)}).join('');
  if(g.neck==='angel')wr.back=(wr.back||'')+[1,-1].map(s=>{const X=q=>at(q,s),lt=mix2(c2,'#ffffff',.6),q=(x,y,a,l,w,f)=>{const C=Math.cos(a),D=Math.sin(a),z=(u,v,k)=>[x+C*u-D*v,y+D*u+C*v,k];return form(P(X([z(0,-w*.4),z(l*.6,-w*.55),z(l,0),z(l*.6,w*.55),z(0,w*.4)]),true),s<0?f:dark(f,.16),ink(X([z(0,0),z(l*.8,0)]),6,dark(f,.35)),6)};
    /* the long quills first, then two shorter rows over their roots, then the leading edge */return [[96,330,.95,110],[100,300,.62,122],[108,270,.3,126],[118,240,-.02,120],[130,212,-.34,112],[142,186,-.66,104],[150,164,-1,92]].map(([x,y,a,l])=>q(x,y,a,l,40,c2)).join('')+[[90,320,.8,74],[96,286,.4,80],[106,252,.05,78],[120,220,-.3,74],[134,190,-.7,68]].map(([x,y,a,l])=>q(x,y,a,l,38,lt)).join('')+ink(X([[70,360],[92,270],[124,196],[156,146]]),36)+ink(X([[72,356],[93,270],[124,198],[154,152]]),24,s<0?'#ffffff':lt)}).join('');
@@ -1068,8 +1068,22 @@ const CK=new Int32Array(36),CN=new Float64Array(36),INKN=0x0d0b11,MARKN=0xff00fe
 const NOD=[[-40,-26],[40,56],[96,144],[150,194],[198,233],[234,262],[290,308],[400,406],[720,723]],lerp=(t,y,a,b)=>{let i=1;while(i<t.length-1&&y>t[i][a])i++;const p=t[i-1],q=t[i];return p[b]+(y-p[a])*(q[b]-p[b])/(q[a]-p[a])},nod=y=>lerp(NOD,y,0,1),unnod=y=>lerp(NOD,y,1,0);
 /* turned: the shoulder on the left comes to the camera, the other one goes away from it, from the neck down */
 const turn=(x,y)=>{const f=Math.max(0,Math.min(1,(y-286)/70)),d=x-CX-26*f;return [CX+d*(d<0?1-.12*f:1+.34*f),y+f*(d<0?0:-d*.08)]};
+/* a drawing as w x h pixels of its own flat colours, the same ones in every browser. With shape-rendering="crispEdges" Safari paints every pixel a
+   shape touches and Chrome only those whose middle is inside it, which made lines thicker on an iPhone than in cast.webp. So it is drawn ZM times
+   the size with soft edges, which they agree on, and the middle of each pixel is read: on an edge, it takes the nearest flat colour beside it */
+const ZM=3;let ZC=null;
+async function flatPix(svg,w,h,mv){const im=await load(svg.replace(/ width="(\d+)" height="(\d+)"/,(m,a,b)=>` width="${a*ZM}" height="${b*ZM}"`)),Wz=w*ZM,Hz=h*ZM,c=ZC=ZC||document.createElement('canvas');c.width=Wz;c.height=Hz;
+ const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,mv?mv[0]*ZM:0,mv?mv[1]*ZM:0);const s=new Uint32Array(x.getImageData(0,0,Wz,Hz).data.buffer),o=new Uint32Array(w*h),flat=new Set([0]);
+ for(const [,q] of svg.matchAll(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi)){const v=parseInt(q.length===3?q.replace(/./g,'$&$&'):q,16);flat.add((0xff000000|(v&255)<<16|v&0xff00|v>>16)>>>0)}
+ /* a see-through colour isn't in the list: it counts where everything round it is the same */
+ const sure=(X,Y)=>{const v=s[Y*Wz+X];if(flat.has(v))return true;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)if(X+a>=0&&Y+b>=0&&X+a<Wz&&Y+b<Hz&&s[(Y+b)*Wz+X+a]!==v)return false;return true};
+ for(let j=0,p=0;j<h;j++)for(let i=0;i<w;i++,p++){const X=i*ZM+(ZM>>1),Y=j*ZM+(ZM>>1),v=s[Y*Wz+X];if(v>>>24<128)continue;if(sure(X,Y)){o[p]=v;continue}
+  let best=v,top=1e9;for(let b=-2;b<3;b++)for(let a=-2;a<3;a++){const A=X+a,B=Y+b;if(A<0||B<0||A>=Wz||B>=Hz)continue;const q=s[B*Wz+A];if(q>>>24<128||q===best||!sure(A,B))continue;
+   const e=((q&255)-(v&255))**2+((q>>8&255)-(v>>8&255))**2+((q>>16&255)-(v>>16&255))**2+(a*a+b*b)*.01;if(e<top){top=e;best=q}}
+  o[p]=(best|0xff000000)>>>0}
+ return o}
 /* one layer, shrunk to the grid: the commonest colour of each block wins (the outline counts a little extra); null is see-through */
-async function layer(svg,x,warp){const im=await load(svg);x.clearRect(0,0,480,640);x.drawImage(im,0,0,480,640);const d=new Uint32Array(x.getImageData(0,0,480,640).data.buffer),G=new Array(NP);
+async function layer(svg,x,warp){const d=await flatPix(svg,480,640),G=new Array(NP);
  for(let j=0,at=0;j<H;j++)for(let i=0;i<W;i++,at++){let n=0,best=-2,top=0;for(let b=0;b<K;b++)for(let a=0;a<K;a++){let X=i*K+a,Y=j*K+b;if(warp){[X,Y]=warp(X,Y);X=Math.round(X);Y=Math.round(Y)}
    const v=X<0||Y<0||X>479?0:d[Math.min(639,Y)*480+X],k=v>>>24<128?-1:(v&255)<<16|v&0xff00|v>>>16&255;let q=0;while(q<n&&CK[q]!==k)q++;if(q===n){CK[n]=k;CN[n++]=0}CN[q]+=k===INKN?1.2:1;if(k===best)top=CN[q];else if(CN[q]>top){best=k;top=CN[q]}}
   G[at]=best<0?null:best}
@@ -1135,7 +1149,7 @@ async function pieceDraw(w,look){const F=!M(w),k=clean(Object.assign({},look,{b:
  const top=G.findIndex(Boolean);return {head:cv(G,Z),body:cv(D,Y),eyes:k.v!=='none'?cv(V,X):null,up:u,top:top<0?null:Math.floor(top/W)}}
 window.pieceDraw=pieceDraw;
 /* what models.js builds the figures from */
-window.LK={opts:w=>OPTS.map(o=>[o[0],Object.keys(choices(o,w))]),recipe,figure,layer,load,face,clean,M,SKINS,HAIR,COL,EYES,LIPS,HAND,PXM,PXS,MK,RAISE,BACKS,WEARS,KIN,WRAPS,rgb,mix,MARKN,INKN,flat:v=>{FLAT=v},svg:(x,h=640)=>`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="${h}" viewBox="0 0 480 ${h}" shape-rendering="crispEdges">${x}</svg>`,draw:(...a)=>lookDraw(...a)};
+window.LK={opts:w=>OPTS.map(o=>[o[0],Object.keys(choices(o,w))]),recipe,figure,layer,flatPix,load,face,clean,M,SKINS,HAIR,COL,EYES,LIPS,HAND,PXM,PXS,MK,RAISE,BACKS,WEARS,KIN,WRAPS,rgb,mix,MARKN,INKN,flat:v=>{FLAT=v},svg:(x,h=640)=>`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="${h}" viewBox="0 0 480 ${h}">${x}</svg>`,draw:(...a)=>lookDraw(...a)};
 /* arena light: a soft key from the upper left, the far side and everything below the chest falling into the dark, muted
    colours, and one thin rim of the wrestler's own light down the right side */
 function light(r,F,G,Z,up){const key=rgb(r.key),B=BUILD[r.build],cool=[22,20,34],warm=[255,232,204],op=(i,j)=>i<0||i>=W||j>=H?true:j<0?false:!!G[j*W+i],R=new Uint8Array(NP);
