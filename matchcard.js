@@ -143,7 +143,7 @@ function mcOn(k){const el=document.getElementById('mc');if(!el)return false;cons
 function mcShowOf(k){const R=SRV,b=R&&R.o.blocks.find(x=>x.brand===k);return b?mcWho(R.o,b):srNm(k)}
 /* the banner being played is lit; the one before it closes its note */
 function mcCur(h){const el=document.getElementById('mc');if(!el)return;el.querySelectorAll('.mcr.cur').forEach(x=>{if(x!==h)x.classList.remove('cur')});if(!h)return;h.classList.add('cur');
- if(!(SRV&&SRV.tv&&!SRV.lg))try{h.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
+ if(!(SRV&&SRV.tv&&!SRV.lg))try{if(!(window.boutView&&boutView(h)))h.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
 /* a banner face up with everything showing, straight away */
 function mcSettle(it){const h=srHalfEl(it);if(!h)return;h.classList.remove('drum');h.classList.add('up','dn','nt','now');mcKeepSoon(h);const sv=h.querySelector('.mcst');if(sv&&!sv.querySelector('.twfg'))sv.innerHTML=srStars(it.s.stars,'',it.s.ov)}
 /* after the last main event: each poster folds to a tile (name and fans tonight) — every show's side by side */
