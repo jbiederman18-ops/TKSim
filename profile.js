@@ -9,7 +9,7 @@
      • Traits, Contract & record, Career
    A phone shows them as one list in that order; a desktop as two columns (.pf-cols, each part's `order` in showW).
    Someone else's wrestler (rival, free agent, draft pool) leads with the action you'd take on them instead.
-   v423 look: a page-hero header (big name, Ring / Mic / Pop as the three big numbers) and plain lists under gold
+   v423 look: a page-hero header (big name, Ring / Mic / Pop as the three big numbers, how proven a headliner they are under them) and plain lists under gold
    section heads — words over meters, no boxes, one line per fact.
    This file owns showW; morale.js, friends.js, history.js and trades.js only supply the pieces. Loaded before desk.js,
    which adds its desktop next/previous arrows on top. */
@@ -34,7 +34,7 @@ function hero(w,id){const ts=titlesOf(id).map(t=>t.n);const who=w.own==='p'?'You
   <div class="pf-name ${w.name.length>32?'ln xl':w.name.length>13?'ln':''}">${esc(w.name)}</div><div class="pf-bar"></div>
   <div class="pf-meta">${sbsOn()?'':`<span>${divWord(w.g)}</span>`}${typeof fgTag==='function'?`<span>${fgTag(w).replace(/<b>·<\/b>/g,'</span></span><span><span class="fgw">')}</span>`:''}${w.rookie?'<span class="rk">ROOKIE</span>':''}</div>
   ${ts.length?`<div class="pf-champ">🏆 ${esc(ts.join(', '))} Champion</div>`:''}${w.inj?`<div class="err pf-inj">${w.rein?'🎭 Retraining':w.susp?'⛔ Suspended':'🚑 Injured'} · ${plural(w.inj,'week')}</div>`:''}</div></div>
-  <div class="pf-nums">${num('Ring',w.ring,grow(w.ring)+learnTag(w,'r').replace(' · ',' · '))}${num('Mic',w.mic,grow(w.mic)+learnTag(w,'m'))}${num('Pop',w.pop)}</div></div>`}
+  <div class="pf-nums">${num('Ring',w.ring,grow(w.ring)+learnTag(w,'r').replace(' · ',' · '))}${num('Mic',w.mic,grow(w.mic)+learnTag(w,'m'))}${num('Pop',w.pop)}</div>${typeof starHero==='function'?starHero(w):''}</div>`}
 
 /* owed and urgent: only shows when there's something to do */
 function owed(w,id){if(!mine(w))return '';const r=[];
@@ -114,7 +114,7 @@ function pfFitSoon(){requestAnimationFrame(pfFit);if(document.fonts&&document.fo
 window.addEventListener('resize',()=>{if(document.querySelector('#modal .pf-name'))pfFit()});
 
 const st=document.createElement('style');st.textContent=`
-.wd-top.pf-hero{display:block;padding:16px 14px 26px}
+.wd-top.pf-hero{display:block;padding:16px 14px 18px}
 .pf-ht{display:flex;gap:14px;align-items:flex-start}.pf-id{min-width:0;flex:1}
 .pf-hero .tt-k{font:800 italic 13px/1.2 'BC','Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:2px 0 4px}
 .pf-name{font:900 italic 38px/.95 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.01em;color:var(--text);overflow-wrap:normal}.pf-name.ln{font-size:31px}.pf-name.xl{font-size:26px}
@@ -127,6 +127,8 @@ const st=document.createElement('style');st.textContent=`
 .pf-nums b{font:900 italic 40px/1 'BC','Barlow Condensed',sans-serif;color:var(--mut)}.pf-nums .lit b{color:#fff}
 .pf-nums small{font:800 12px/1.3 'BC','Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
 .pf-nums em{font-style:normal;font-size:11.5px;color:var(--mut);line-height:1.3}
+.pf-hl{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.pf-hlr{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.pf-hlr small{font:800 12px/1.3 'BC','Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}.pf-hlr b{font:900 italic 24px/1 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--mut)}.pf-hlr b.on{color:#fff}.pf-hlr .drm{margin-left:auto}.pf-hlr .drm i{width:20px;height:8px}
 .pf-sec{margin:20px 2px 0}
 .pf-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:800 italic 15px/1.2 'BC','Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);padding-bottom:6px;border-bottom:2px solid var(--gold3)}
 .pf-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
@@ -154,8 +156,8 @@ const st=document.createElement('style');st.textContent=`
 .pf-cl .btn{margin:0;padding:9px 8px}.pf-cl.rsgo{padding-top:4px}
 @media (min-width:1100px){
 body:not(.tv) #modal:not(.lobbyM)>.sheet:has(.pf-hero){max-width:1080px;width:calc(100vw - 80px)}
-.wd-top.pf-hero{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto;column-gap:24px;padding:18px 20px 20px}
-.pf-ht{display:contents}.pf-hero .wd-pic{grid-row:1/3}html.tcards .pf-hero .wd-pic.tcwd .tkc{--w:168px}
+.wd-top.pf-hero{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto auto;column-gap:24px;padding:18px 20px 20px}
+.pf-ht{display:contents}.pf-hero .wd-pic{grid-row:1/4}.pf-hl{grid-column:2;max-width:560px}html.tcards .pf-hero .wd-pic.tcwd .tkc{--w:168px}
 .pf-hero .pf-id{padding-right:130px}.pf-name{font-size:46px}.pf-name.ln{font-size:40px}.pf-name.xl{font-size:34px}.pf-nums{max-width:560px}.pf-nums b{font-size:46px}
 .pf-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;align-items:start}.pf-cols>div{display:flex;flex-direction:column;min-width:0}
 .pf-act,.btn.pf-deal{max-width:520px;margin-left:auto;margin-right:auto}
