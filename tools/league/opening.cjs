@@ -11,7 +11,7 @@ module.exports = async ({ P, log, sleep, st }) => {
   const step = async (k, L) => {
     const S_ = seen[k];
     if (L.alerts) { S_.alerts++; if (L.over) S_.early++; await P[k].evaluate(() => closeModal()); return }
-    if (L.xr === 'xr') { S_.xr = 1; await P[k].evaluate(() => xrIntroTap()); return }   // tap through it like a player
+    if (L.xr === 'xr') { S_.xr = 1; await P[k].evaluate(() => document.querySelectorAll('#xriLow button.choice').length > 1 ? xrChoose(1) : xrIntroTap()); return }   // tap through it like a player, and answer Tutorials on
     if (L.xr === 'coach') { S_.coach = 1; await P[k].evaluate(() => xrIntroTap()); return }
     if (L.tut && L.tut.startsWith('draft')) { S_.tour = 1; await P[k].evaluate(() => tutNext()); return }
     if (L.tut && L.tut.startsWith('season')) { S_.week = 1; await P[k].evaluate(() => tutNext()); return }

@@ -103,12 +103,13 @@ async def main(shots):
                     await shot(f'xr-intro-{k+1}')
                     if k < pages - 1:
                         await pg.click('#modal #sdbox')
-                if 'make some magic' not in await pg.inner_text('#modal button.choice'):
-                    problems.append("X Redditino's last page should end on Let's go make some magic")
+                answers = [await x.inner_text() for x in await pg.query_selector_all('#modal button.choice')]
+                if len(answers) != 2 or 'Skip tutorial' not in answers[0] or 'Tutorials on' not in answers[1]:
+                    problems.append("X Redditino's last page should end on two answers: Skip tutorial and Tutorials on")
                 if await pg.evaluate("S.draft.ids && S.draft.ids.length > 0"):
                     problems.append('the rival drafted while X Redditino was still talking')
                 await pg.wait_for_timeout(400)
-                await pg.click('#modal button.choice')
+                await pg.click('#modal button.choice >> nth=1')
             except Exception:
                 problems.append("X Redditino's opening did not play at the start of a new game")
             # the Coach's cold open plays in front of the draft tour: his line, then your answer on the button
@@ -345,6 +346,42 @@ async def main(shots):
             for sid in required:
                 if sid not in visited:
                     problems.append(f'{sid}: this stop never showed')
+            # "Skip tutorial": a new player who picks it is never stopped by a tour, walkthrough or tip in that game
+            for w, h in ((390, 844), (1440, 900)):
+                ctx = await b.new_context(viewport={'width': w, 'height': h}); pg = await ctx.new_page()
+                pg.on('pageerror', lambda e: errs.append(str(e)))
+                pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
+                await pg.goto(f'http://127.0.0.1:{port}/index.html'); await pg.wait_for_timeout(1200)
+                try:
+                    await pg.click('#ttl .ttgo.first'); await pg.wait_for_timeout(300)
+                    await pg.fill('#gmName', 'Tester'); await pg.evaluate('startGame()')
+                    for _ in range(40):
+                        if await pg.evaluate("document.querySelectorAll('#xriLow button.choice').length"):
+                            break
+                        await pg.evaluate("XR_INTRO&&!XR_INTRO.busy&&xrIntroTap()"); await pg.wait_for_timeout(250)
+                    await pg.wait_for_timeout(500); await shot(f'skip-answers-{w}')
+                    await pg.evaluate('xrIntroTap()'); await pg.wait_for_timeout(300)
+                    if not await pg.evaluate('!!XR_INTRO&&!XR_INTRO.busy'):
+                        problems.append('tapping the dialogue box answered X Redditino for the player')
+                    await pg.click('#xriLow button.choice >> nth=0'); await pg.wait_for_timeout(2600)
+                    up = "!!(TUT||TUT_OFFER||XR_INTRO)"
+                    if await pg.evaluate(up) or await pg.evaluate('draftHold()'):
+                        problems.append('Skip tutorial: something still played over the draft, or held it up')
+                    await pg.evaluate('simDraft()'); await pg.wait_for_timeout(1500)
+                    for t in ('home', 'book', 'arcs', 'titles', 'office', 'roster', 'home'):
+                        await pg.evaluate(f"closeModal();go('{t}')"); await pg.wait_for_timeout(1000)
+                        if await pg.evaluate(up):
+                            problems.append(f'Skip tutorial: a tour or tip came up on {t}'); await pg.evaluate('TUT&&tutEnd(false);tutOfferClose()')
+                    # a reload remembers it; the menu brings the orientation back, with its tab walkthroughs
+                    if not await pg.evaluate('TUT_MEM=null,tutOff()'):
+                        problems.append('Skip tutorial was not saved on the device')
+                    await pg.evaluate("closeModal();go('menu')"); await pg.wait_for_timeout(500)
+                    await pg.evaluate("[...document.querySelectorAll('main [onclick*=\"tutStart\"]')][0].click()"); await pg.wait_for_timeout(800)
+                    if not await pg.evaluate("!!(TUT&&TUT.track==='season')&&!tutOff()"):
+                        problems.append('Rookie orientation in the menu did not bring a skipped tutorial back')
+                except Exception as e:
+                    problems.append(f'Skip tutorial ({w}px): {e}')
+                await ctx.close()
             for e in errs:
                 problems.append(f'page error: {e}')
             await b.close()
