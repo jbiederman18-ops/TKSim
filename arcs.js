@@ -1591,9 +1591,10 @@ window.arcsView=function(){const l=arcList().filter(a=>aMine(a.a)&&!a.done);
  const why=l.length?'':`<div class="card arcwhy"><b>Arcs build wrestlers up.</b> <span class="muted">Book a few stops on TV, then the payoff: popularity, fans and a lasting change (a turn, a trait, a new team).</span></div>`;
  const seg=`<div class="aseg"><button class="${v==='act'?'on':''}" onclick="arcTabV('act')">Active <b>${l.length}/${ARC_SLOTS}</b></button><button class="${v==='pot'?'on':''}" onclick="arcTabV('pot')">Potential <b>${ready.length}</b></button></div>`;
  const news_=(S.arcNews||[]).filter(n=>AW()-n.w<=1);
- let body;
+ /* the Ace's own third slot (ace.js) */
+ const ace=typeof aceSlotHtml==='function'?aceSlotHtml(v==='act'):'';let body;
  if(v==='act'){
-  body=`<div class="card arcsrun">${l.map(arcActHtml).join('')}${open>0?Array(open).fill(`<button class="aslot" onclick="arcTabV('pot')">Open slot · <b>pick a potential arc</b></button>`).join(''):''}</div>`
+  body=`<div class="card arcsrun">${l.map(arcActHtml).join('')}${open>0?Array(open).fill(`<button class="aslot" onclick="arcTabV('pot')">Open slot · <b>pick a potential arc</b></button>`).join(''):''}</div>`+ace
    +(arcHeld().length?`<div class="card arcstrip"><div class="h small" style="margin:0">⏸️ On hold</div>${arcHeldRows()}</div>`:'')
    +(news_.length?`<div class="card">${news_.map(n=>`<div class="muted tiny">${esc(n.t)}</div>`).join('')}</div>`:'');
  }else{
@@ -1603,7 +1604,7 @@ window.arcsView=function(){const l=arcList().filter(a=>aMine(a.a)&&!a.done);
   body=(ready.length?`<div class="card">${arcRecHtml(ready)}</div>`:'')+`<div class="card arcsav">
   ${ready.length?arcPotGroups(ready):'<div class="muted">No story fits anyone right now. New arcs come after the next PPV.</div>'}</div>`+more;
  }
- return head+seg+why+body};
+ return head+seg+(v==='act'?'':ace)+why+body};
 /* v435: Potential, by arc. Each arc once, with the wrestlers who could run it as small cards; tap it to see each one's story */
 let ARC_POTK=null;window.arcPotK=function(k){ARC_POTK=ARC_POTK===k?null:k;render()};
 const AGP={they:['he','she','your wrestler','he or she'],them:['him','her','them'],their:['his','her','their'],theirs:['his','hers','theirs'],themself:['himself','herself','themself'],themselves:['himself','herself','themselves'],"they're":["he's","she's","they're"],"they've":["he's","she's","they've"],"they'll":["he'll","she'll","they'll"],"they'd":["he'd","she'd","they'd"]};
