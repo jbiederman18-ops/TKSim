@@ -56,12 +56,12 @@ async function dress(w,px,p,wd){const g90=has90()&&window.gridPic?await gridPic(
  else at(f.bx+a.b[0],line+(px.g==='furcoat'?14:0)+a.b[1],bs,a.b[3],()=>x.drawImage(d.body,-240,F?-344:-338,480,642));
  x.restore();
  /* facial hair, a row at a time: its rows for the eyes, the upper lip, under the lower lip and the chin land on the real ones, and
-    each half is as wide as that side of the real jaw, so it follows a turned head and an open mouth */
+    each half is as wide as that side of the real face, from the ear down to the jaw, so it follows a turned head and an open mouth */
  if(d.beard)at(f.x+a.h[0],f.y+a.h[1],ha,f.t+a.h[3],()=>{const r=-f.t*Math.PI/180,c=Math.cos(r),n=Math.sin(r),to=(X,Y)=>[(X-f.x)*c-(Y-f.y)*n,(X-f.x)*n+(Y-f.y)*c],s=f.s;
-  const [ux,uy]=to(f.lx,f.ly),[mx,my]=to((f.lx+f.cx)/2,f.lb),[kx,ky]=to(f.cx,f.cy),U=222,M=256,D=286,T=TACHE.includes(px.f),wd=v=>Math.max(.4*s,Math.min(1.2*s,v/78)),L=wd(ux-f.jl),R=wd(f.jr-ux),tx=f.el+(f.er-f.el)*L/(L+R);
-  const N=px.f==='soul'?[[eye,my-(236-eye)*s,mx],[236,my,mx],[640,my+404*s,kx]]:T?[[eye,uy-(U-eye)*s,ux],[U,uy,ux],[640,uy+(640-U)*s,ux]]:[[eye,0,tx],[U,uy,ux],[M,Math.max(uy+(M-U)*s*.7,my),mx],[D,Math.max(uy+(D-U)*s*.8,ky),kx],[640,Math.max(uy+(D-U)*s*.8,ky)+(640-D)*s,kx]];
+  const [ux,uy]=to(f.lx,f.ly),[mx,my]=to((f.lx+f.cx)/2,f.lb),[kx,ky]=to(f.cx,f.cy),U=222,M=256,D=286,T=TACHE.includes(px.f),wd=v=>Math.max(.4*s,Math.min(1.2*s,v/80)),L=wd(ux-f.jl),R=wd(f.jr-ux),EL=Math.max(.3*s,(ux-f.el)/86),ER=Math.max(.3*s,(f.er-ux)/86);
+  const N=px.f==='soul'?[[eye,my-(236-eye)*s,mx],[236,my,mx],[640,my+404*s,kx]]:T?[[eye,uy-(U-eye)*s,ux],[U,uy,ux],[640,uy+(640-U)*s,ux]]:[[eye,0,ux],[U,uy,ux],[M,Math.max(uy+(M-U)*s*.7,my),mx],[D,Math.max(uy+(D-U)*s*.8,ky),kx],[640,Math.max(uy+(D-U)*s*.8,ky)+(640-D)*s,kx]];
   const map=y=>{let i=1;while(i<N.length-1&&y>N[i][0])i++;const p=N[i-1],q=N[i],e=(y-p[0])/(q[0]-p[0]);return [p[1]+(q[1]-p[1])*e,p[2]+(q[2]-p[2])*Math.max(0,e)]};
-  for(let j=0;j<107;j++){const [y0,X]=map(j*6),[y1]=map(j*6+6);x.drawImage(d.beard,0,j,40,1,X-240*L,y0,240*L+.4,y1-y0+.6);x.drawImage(d.beard,40,j,40,1,X,y0,240*R,y1-y0+.6)}});
+  for(let j=0;j<107;j++){const [y0,X]=map(j*6),[y1]=map(j*6+6),e=T?0:Math.max(0,Math.min(1,(234-j*6)/48)),l=L+(EL-L)*e,q=R+(ER-R)*e;x.drawImage(d.beard,0,j,40,1,X-240*l,y0,240*l+.4,y1-y0+.6);x.drawImage(d.beard,40,j,40,1,X,y0,240*q,y1-y0+.6)}});
  at(f.hx+a.h[0],f.y+a.h[1],hs,f.t+a.h[3],()=>{const short=need-room>4?Math.max(.55,1-(need-room)/Math.max(1,((H-54-d.top*6)*hs))):1,row=Math.round((H-54)/6);
   x.drawImage(d.head,0,row,80,107-row,-240,row*6-H,480,642-row*6);x.drawImage(d.head,0,0,80,row,-240,row*6-H-row*6*short,480,row*6*short+.5)});
  if(d.eyes)at(f.x+a.h[0],f.y+a.h[1]-(px.v==='up'?16*f.s:0),f.s*1.04*(1+a.h[2]/100),f.t+a.h[3],()=>x.drawImage(d.eyes,-240,-H,480,642));

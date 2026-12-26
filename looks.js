@@ -1152,7 +1152,7 @@ async function pieceDraw(w,look){const F=!M(w),k=clean(Object.assign({},look,{b:
  const c=document.createElement('canvas');c.width=480;c.height=640;const x=c.getContext('2d',{willReadFrequently:true}),draw=async f=>{const L=[];for(const q of['back','body','head'])L.push(f[q]?await layer(f[q],x):null);return L};
  const f=figure(Object.assign({},r,{gear:no})),u=f.up,A=await draw(f),B=await draw(figure(r0)),E=await draw(figure(Object.assign({},r,{hair:{k:'none'},hat:null}))),sk=SKINS[r.skin].map(rgb),[S,SH,HI,DK]=sk,num=a=>a[0]<<16|a[1]<<8|a[2],SKN=new Set(sk.map(num).concat(MARKN));
  const MID=mix(S,SH,.5),INKc=rgb(INK),HS=mix(S,HI,.68),C={S,SH,MID,HS,HIN:num(HI),INKc};
- const cv=(G,Z)=>{light(r,F,G,Z,u*K);const o=new ImageData(W,H);for(let i=0;i<NP;i++)if(G[i]){o.data[i*4]=G[i][0];o.data[i*4+1]=G[i][1];o.data[i*4+2]=G[i][2];o.data[i*4+3]=255}const q=document.createElement('canvas');q.width=W;q.height=H;q.getContext('2d').putImageData(o,0,0);return q};
+ const cv=(G,Z,key,own)=>{light(key?Object.assign({},r,{key}):r,F,G,Z,u*K);if(own)own.forEach((v,i)=>{if(!v)G[i]=null});const o=new ImageData(W,H);for(let i=0;i<NP;i++)if(G[i]){o.data[i*4]=G[i][0];o.data[i*4+1]=G[i][1];o.data[i*4+2]=G[i][2];o.data[i*4+3]=255}const q=document.createElement('canvas');q.width=W;q.height=H;q.getContext('2d').putImageData(o,0,0);return q};
  const G=new Array(NP).fill(null),Z=new Uint8Array(NP),D=new Array(NP).fill(null),Y=new Uint8Array(NP),V=new Array(NP).fill(null),X=new Uint8Array(NP),b0=(z,i)=>i-u*W<0||!B[z]?null:B[z][i-u*W];
  for(let i=0;i<NP;i++){const hd=A[2]&&A[2][i],bd=E[1]&&E[1][i],bk=E[0]&&E[0][i],base=B[1]&&B[1][i];
   if(hd!=null&&hd!==b0(2,i)&&!SKN.has(hd)){G[i]=hd;Z[i]=2}
@@ -1169,8 +1169,14 @@ async function pieceDraw(w,look){const F=!M(w),k=clean(Object.assign({},look,{b:
  if(k.v!=='none'){const face1=v=>{const g=new Array(NP).fill(null),z=new Uint8Array(NP);for(let i=0;i<NP;i++)for(const q of[1,2])if(b0(q,i)!=null){g[i]=b0(q,i);z[i]=q}tones(g,z,C);const row=y=>y+u;face(Object.assign({},r0,{eyes:v||undefined}),F,(i,j,a)=>{if(i>=0&&j>=0&&i<W&&j<H)g[j*W+i]=a},(i,j)=>i<0||j<0||i>=W||j>=H?null:g[j*W+i],{S,SH,HI:HS,DK,MID,INKc,ey:row(F?26:25),ny:row(33),my:row(39),up:u,down:false});return g};
   const a=face1(k.v),b=face1(null);for(let i=0;i<NP;i++)if(a[i]&&String(a[i])!==String(b[i])){V[i]=a[i];X[i]=2}}
  /* facial hair, on a face with nothing else on it: pieces.js fits it to the mouth and the chin on its own */
- let bd=null;if(fk){const q=Object.assign({},r0,{beard:recipe(w,fk).beard}),f0=figure(q),h=await draw(f0),n=new Array(NP).fill(null),z=new Uint8Array(NP),up=f0.up*W;
-  for(let i=0;i<NP;i++){const v=h[2]&&h[2][i],o=B[2]&&B[2][i];if(v!=null&&v!==o&&!SKN.has(v)&&i>=up){n[i-up]=v;z[i-up]=2}}tones(n,z,C);bd=cv(n,z)}
+ let bd=null;if(fk){const q=Object.assign({},r0,{beard:recipe(w,fk).beard}),f0=figure(q),h=await draw(f0),n=new Array(NP).fill(null),z=new Uint8Array(NP),up=f0.up*W,cz=rgb(q.beard.c),cs=rgb(q.beard.sh);
+  for(let i=0;i<NP;i++){const v=h[2]&&h[2][i],o=B[2]&&B[2][i];if(v!=null&&v!==o&&!SKN.has(v)&&i>=up){n[i-up]=v;z[i-up]=2}}tones(n,z,C);
+  /* on a photo the sideburns run out to a point by the middle of the ear, and there's no rim light or black edge: it has to look grown, not stuck on */
+  const e0=30;for(let j=0;j<e0+3;j++)for(const s of[-1,1]){let k=j<e0?0:j-e0+1;for(let m=39;m>=0;m--){const p=j*W+(s<0?39-m:40+m);if(!n[p])continue;if(k<1)n[p]=null;else{n[p]=s<0?cz:cs;k--}}}
+  /* where its line falls on the chin's own, nothing looks changed: fill the pinholes that leaves, drop the loose bits under it */
+  for(let t=0;t<2;t++)for(let j=44;j<H-3;j++)for(let i=1;i<W-1;i++){const p=j*W+i;if(!n[p]&&n[p-1]&&n[p+1]&&n[p-W]&&(n[p+W]||n[p+2*W])){n[p]=i<40?cz:cs;z[p]=2}}
+  for(let j=H-2;j>43;j--)for(let i=1;i<W-1;i++){const p=j*W+i;if(n[p]&&!n[p-1]&&!n[p+1]&&!n[p+W])n[p]=null}
+  const own=n.map(Boolean);bd=cv(n,z,q.beard.c,own)}
  const top=G.findIndex(Boolean);return {beard:bd,head:cv(G,Z),body:cv(D,Y),eyes:k.v!=='none'?cv(V,X):null,up:u,top:top<0?null:Math.floor(top/W)}}
 window.pieceDraw=pieceDraw;
 /* what models.js builds the figures from */
