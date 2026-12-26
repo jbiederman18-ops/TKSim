@@ -9,7 +9,9 @@ The same bot plays each way; just before each show its card is changed for its b
   heavy  the usual draft, then signs the biggest names it can carry with spare money; the 8 biggest take turns in the main event
   share  the usual draft; the 4 biggest lose their title matches and someone else main events
 No way should run away with it: it fails when the best is more than --gap K fans a season ahead of the worst, past what luck explains.
-BASELINE
+Baseline (v1062, 40 games each), fans a season +-6K and seasons won: few 405K 60%, heavy 398K 66%, share 390K 58%. Star draw brings
+the player 49K, 42K and 23K of those. Taking the most popular name that fits with every draft pick (opt draft 'stars') is a poor way
+to build a star-heavy roster: 385K, 46%.
 """
 import argparse, asyncio, importlib.util, os, statistics as st, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT + '/tools')

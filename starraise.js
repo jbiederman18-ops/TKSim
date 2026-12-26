@@ -10,7 +10,7 @@
 'use strict';
 const SR_W={t:.15,m:.09,f:.03,g:.05,a:.2};
 let SR_CAP=.6,SR_KEEP=.5;
-/* what they give back (v1061): once a raise passes DRAW_MIN they're a draw. In the main event, every point past it brings fans (DRAW_F at
+/* what they give back (v1062): once a raise passes DRAW_MIN they're a draw. In the main event, every point past it brings fans (DRAW_F at
    100 points, DRAW_P times that on a PPV) and PPV buys (DRAW_G of the gate); the show's DRAW_N biggest draws in the match count. A star
    draws at the raise paid for in the deal they're on (sr.p), or the one they've built since if it's bigger, so paying for a star buys
    their draw for the whole deal. The floor keeps small raises spread over a whole roster from drawing as much as a few real stars. Building a few,
