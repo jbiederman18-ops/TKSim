@@ -74,8 +74,10 @@ function promoOk(p){return !!(p.a&&PT[p.type]&&(PT[p.type].b!=='req'||p.b))}
 /* ---------------- the card ---------------- */
 function condOf(w){if(w.inj)return [w.angle!=null&&AW()<w.angle+2?'Off TV (angle)':'Hurt','b'];const sw=staWord(sta(w));if(sw!=='Fresh')return [sw,sw==='Tired'?'t':'b'];
  if(w.own==='p'&&typeof moodWord==='function'&&w.mor<50)return [moodWord(w.mor)[1],w.mor<35?'b':'t'];return ['Fresh','']}
-/* the line under the stats: the stamina they have left, behind the same ⚡ as the cost on a match type button, then the word when there's more to say */
-const staTxt=(w,word)=>`⚡${sta(w)}${word&&word!=='Fresh'?' '+word:''}`;
+/* the line under the stats: the stamina they have left, behind the same ⚡ as the cost on a match type button. Its colour says Fresh, Tired or
+   Exhausted, so the only word that ever follows it is a bad mood (or a headliner rank, hlCond) */
+const moodOf=w=>w.own==='p'&&typeof moodWord==='function'&&w.mor<50?[moodWord(w.mor)[1],w.mor<35?'b':'t']:null;
+const staTxt=w=>`⚡${sta(w)}${moodOf(w)?' '+moodOf(w)[0]:''}`;
 /* the number keeps its own stamina colour, whatever the word beside it (a mood, a headliner rank) is coloured */
 const staPaint=(w,t)=>{const s=`⚡${sta(w)}`;return t===s||t.startsWith(s+' ')?`<span class="stn ${staCls(sta(w))}">${s}</span>${esc(t.slice(s.length))}`:esc(t)};
 /* v344: the stat strip — Ring, Mic and Pop instead of one overall, since matches run on Ring (and Pop) and promos on Mic (and Pop).
@@ -91,7 +93,7 @@ function tcCard(w,o){o=o||{};/* o.goal: the trait goal this segment can move alo
  let cls=['tkc',px?'pxc '+w.fgc:'',w.al==='f'?'fc':'hl',t?'ch':'',worn?'worn':'',o.used?'used':'',o.cls||''].join(' ');
  /* the gold headliner banner (starraise.js), top right; a tab beside it gets narrower, a Debut flag drops under it */const hb=!o.nofg&&typeof hlBadge==='function'?hlBadge(w):'';if(hb)cls+=' hln';
  return `<div class="${cls}" data-tcw="${w.id}" ${o.attr||''} tabindex="0" role="button" aria-label="${esc(w.name)}, ring ${Math.round(w.ring)}, mic ${Math.round(w.mic)}, pop ${Math.round(w.pop)}${t?', '+esc(t.n)+' champion':''}${typeof fgWord==='function'?(fgUnd(w)?', undiscovered':', '+esc(fgWord(w))+' fans'):''}${num?`, stamina ${sta(w)}`:''}${gl?', ambition, '+esc(gl.say):''}, ${cw}${o.tab?', '+esc(o.tab):''}">
- <div class="tcf ${pic?'ph':''}">${pic?`<div class="tcp">${pic}</div>`:`<div class="tcg">${esc(initials(w.name))}</div>`}${typeof propsHtml==='function'?propsHtml(w,o):''}${hb}${o.tab?`<span class="tct ${o.tabc||''}">${esc(o.tab)}</span>`:''}<div class="tcb">${typeof fgTag==='function'&&!o.nofg?(o.pair&&typeof pairChip==='function'?fgTag(w,'tcfg').replace(/<\/span>$/,pairChip(o.pair)+'</span>'):fgTag(w,'tcfg')):''}${gl&&!gl.ace?`<span class="tcgo${gl.on?' on':''}" title="${esc(gl.say)}">🎯 ${esc(gl.n)}</span>`:''}${px?cardName(o.name||w.name):`<b class="tcn${(o.name||w.name).length>40?' ln xl':(o.name||w.name).length>13?' ln':''}">${esc(o.name||w.name)}</b>`}${tcStrip(w,o.lit)}<span class="tcc${o.cond||num||cw!=='Fresh'?'':' fresh'} ${o.cond&&o.condc?o.condc:cc}">${staPaint(w,o.cond||(num?staTxt(w,cw):cw))}</span>${t?`<i class="tcbelt">${esc(t.n)}</i>`:''}</div></div>${o.mark||''}</div>`}
+ <div class="tcf ${pic?'ph':''}">${pic?`<div class="tcp">${pic}</div>`:`<div class="tcg">${esc(initials(w.name))}</div>`}${typeof propsHtml==='function'?propsHtml(w,o):''}${hb}${o.tab?`<span class="tct ${o.tabc||''}">${esc(o.tab)}</span>`:''}<div class="tcb">${typeof fgTag==='function'&&!o.nofg?(o.pair&&typeof pairChip==='function'?fgTag(w,'tcfg').replace(/<\/span>$/,pairChip(o.pair)+'</span>'):fgTag(w,'tcfg')):''}${gl&&!gl.ace?`<span class="tcgo${gl.on?' on':''}" title="${esc(gl.say)}">🎯 ${esc(gl.n)}</span>`:''}${px?cardName(o.name||w.name):`<b class="tcn${(o.name||w.name).length>40?' ln xl':(o.name||w.name).length>13?' ln':''}">${esc(o.name||w.name)}</b>`}${tcStrip(w,o.lit)}<span class="tcc${o.cond||num||cw!=='Fresh'?'':' fresh'} ${o.cond&&o.condc?o.condc:num?(moodOf(w)||[])[1]||'':cc}">${staPaint(w,o.cond||(num?staTxt(w):cw))}</span>${t?`<i class="tcbelt">${esc(t.n)}</i>`:''}</div></div>${o.mark||''}</div>`}
 window.tcCard=tcCard;
 window.tcMini=w=>w&&on()?`<span class="tcmini">${tcCard(w,{noWear:true})}</span>`:'';
 
@@ -123,7 +125,7 @@ function tagPals(a,b){return Object.values(S.titles||{}).some(t=>t.kind==='tag'&
 const mainAt=i=>{const c=card();return !!c[i]&&c[i].k==='match'&&!c.some((s,j)=>j>i&&s&&s.k==='match')};
 const hlOf=(w,i)=>typeof drawLv==='function'&&drawLv(w)>=2&&mainAt(i)?[drawName(w),'gold',20+drawLv(w)*4]:null;
 /* a tab that says something else (a feud, a promise) leaves the rank to the line under the stats */
-const hlCond=(x,i)=>{const h=hlOf(x.w,i);if(!h||x.r&&x.r[0]===h[0])return {};const [cw,cc]=condOf(x.w);return {cond:`${(x.w.inj?cw:staTxt(x.w,cw))} · ${h[0].replace(' headliner','')}`,condc:cc||'g'}};
+const hlCond=(x,i)=>{const h=hlOf(x.w,i);if(!h||x.r&&x.r[0]===h[0])return {};const [cw,cc]=condOf(x.w);return {cond:`${(x.w.inj?cw:staTxt(x.w))} · ${h[0].replace(' headliner','')}`,condc:x.w.inj?cc:(moodOf(x.w)||[])[1]||'g'}};
 function why(w,anchor,i,am,tg){const sl=card()[i],promo=sl.k==='promo';
  if(!anchor){
   if(!promo&&promisedWith(w.id).length)return ['Promised','must',90];
@@ -205,7 +207,7 @@ const SHAPES=[['singles','Singles',2,1],['tag','Tag',2,2],['trios','Trios',2,3],
 function shapeOf(i,m){if(m&&m.type==='gauntlet')return 'gauntlet';if(TC.sh[i])return TC.sh[i];if(m&&(m.type==='squash'||m.type==='open'))return m.type;const ty=typeFor(m.sides);if(ty&&SHAPES.some(x=>x[0]===ty))return ty;
  const n=m.sides.filter(x=>x.length).length,per=Math.max(1,...m.sides.map(x=>x.length));return n>=4?'four':n===3?'triple':per>=4?'eight':per>=3?'trios':per===2?'tag':'singles'}
 /* the stamina each match type takes from everyone in it (typeFat, index.html), on its button: tonight's number, PPV toll included */
-const shFat=k=>{const n=typeFat(k,ppvNow());return `<em class="shf" role="img" aria-label="costs ${n} stamina">⚡${n}</em>`};
+const shFat=k=>{const n=typeFat(k,ppvNow());return `<em class="shf" role="img" aria-label="costs ${n} stamina">⚡−${n}</em>`};
 const meatShape=n=>n>=8?'eight':n>=6?'trios':n>=4?'four':'triple';
 const meatN=i=>new Set(idsOf(i,cur(i)).filter(id=>W_(id)&&fgOf(W_(id)).includes('beef')).concat(meatPool(i).map(w=>w.id))).size;
 function shapeDims(k){const x=SHAPES.find(y=>y[0]===k)||SHAPES[0];return [x[2],x[3]]}
@@ -1216,7 +1218,7 @@ html.tcards #modal .sd .sdc>:not(.sdph){z-index:3}
 .tcst{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.tcsk{font:800 italic 12px/1 'BC',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
 .tcst b{font:900 italic 21px/1.02 'BC',sans-serif;text-transform:uppercase;text-wrap:balance}
 .tcsx{flex:none;width:40px;height:36px;border:0;background:#1d1e23;color:var(--mut);clip-path:var(--slant);font:900 17px/1 'BC',sans-serif;cursor:pointer}
-.tcdrop.ghost{opacity:.5;pointer-events:none}.tcshp{padding-bottom:8px}.tkc .stn.ok{color:var(--good)}.tkc .stn.mid{color:var(--gold)}.tkc .stn.low{color:var(--bad)}.tcrec{display:block;margin-top:5px;font-style:normal;letter-spacing:.04em;color:var(--mut);text-transform:none}.tcrec b{color:var(--text);margin-left:6px}.shf{font-style:normal;letter-spacing:.02em;margin-left:6px;white-space:nowrap}html.tcards #tcdock .tcshp .chip.on{background:var(--text);color:var(--ink);box-shadow:none}
+.tcdrop.ghost{opacity:.5;pointer-events:none}.tcshp{padding-bottom:8px}.stn.ok{color:var(--good)}.stn.mid{color:var(--gold)}.stn.low{color:var(--bad)}.tcrec{display:block;margin-top:5px;font-style:normal;letter-spacing:.04em;color:var(--mut);text-transform:none}.tcrec b{color:var(--text);margin-left:6px}.shf{font-style:normal;letter-spacing:.02em;margin-left:6px;white-space:nowrap}html.tcards #tcdock .tcshp .chip.on{background:var(--text);color:var(--ink);box-shadow:none}
 .tcfgr .chip.fgc{min-width:40px;padding-left:9px;padding-right:9px;display:flex;align-items:center;justify-content:center}.chip.fgc .fgi{margin:0;width:18px;height:18px}.chip.fgc.on span{color:#140f02}
 .tcsc,.tcshc{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 16px 10px}.tcsc::-webkit-scrollbar,.tcshc::-webkit-scrollbar{display:none}.tcsc .chip,.tcshc .chip{flex:none;margin:0}
 .tcsb{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-top:1px solid var(--line);touch-action:pan-y}

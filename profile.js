@@ -58,7 +58,7 @@ function now(w,id){if(!mine(w))return '';const v=sta(w);const [sw,sc]=staWord(v)
  const fr=typeof fgKnown==='function'?fgKnown(w):[];const ptw=typeof ptwOn==='function'&&ptwOn(w);const tr=S.training.find(t=>t.id===id);
  const tb=f=>`<button class="pf-tg ${tr&&tr.f===f?'on':''}" onclick="train('${id}','${f}')">${f==='ring'?'Ring':'Mic'}</button>`;
  return sec('Right now',
-  row('Stamina',`${sw} ⚡${v}`,sc,w.inj?'':nextSta(w))+
+  row('Stamina',`<span class="stn ${staCls(v)}" title="${sw}">⚡${v}</span>`,'',w.inj?'':nextSta(w))+
   row('Morale',`${mi} ${mw} <small>${Math.round(w.mor)}</small>`,w.mor<35?'bad':w.mor<50?'warnt':'',[...watch.map(t=>`<b class="warnt">${esc(t)}</b>`),why.length?why.map(([t,x])=>`${esc(t)} <b class="${x>0?'good':'bad'}">${x>0?'+':''}${Math.round(x)}</b>`).join(' · '):''].filter(Boolean).join('<br>'))+
   (ptw?row('😤 Chip on their shoulder',`Through week ${wkOf(w.ptw.until)}`,'good'):'')+
   (fr.length?row('🤝 Friends',fr.map(o=>esc(lastOf(o.name))).join(', ')):'')+
