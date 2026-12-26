@@ -46,6 +46,10 @@ v937, the default command (both seasons together, 40 games: two runs of the same
   Easy:   seasons won 100%, fans gained 419K you / 256K the rival, stars 4.00 / 3.88.
   Normal: seasons won ~71%, fans gained 390K / 347K, stars 3.95 / 3.90.
   Hard:   seasons won ~29%, fans gained 392K / 411K, stars 3.96 / 4.00.
+v1059 star raises (starraise.js) and WAGE_K .6 -> .3, two years (4 seasons) against v1058, default bot. Judge money over two years,
+  a standard playthrough. Normal, 24 games: re-signing someone at 88+ popularity $143K -> $170K in year one, $161K -> $202K in year two;
+  all renewals together the same (~$1.1M, then ~$2.0M). Seasons won, old -> new: Easy 94 -> 94%, Normal 68 -> 67%, Hard (48 games) ~24 -> ~16%
+  (within luck).
 """
 import argparse, asyncio, json, os, shutil, socket, statistics as st, subprocess, sys, time
 from oldbuild import checkout

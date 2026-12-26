@@ -82,7 +82,7 @@ hookStep('applyMatch','the Ace',{before(c,m){try{(m&&m.sides||[]).flat().forEach
   if(g.t==='torch'){if(torchHit(w,m,mc,g))g.win=1;return}
   g.seen=(g.seen||[]).concat(aceNew(w,m,mc,g));if(aceMat(w))g.big=1;if(aceReady(w)&&aceFinale(w,m,mc))g.win=1})}catch(e){console.warn('ace',e)}}});
 /* the crowning: the spot, the news, and what the reveal plays on the match that did it (arccel.js) */
-function aceCrown(b,w,t,from){const u=aceUnder(w),uo=from?aceUnder(from):'';delete w.ax;S.ace[b]=w.id;if(b==='p')S.aceSeen=1;mor(w,4);aceSay(b,t);
+function aceCrown(b,w,t,from){const u=aceUnder(w),uo=from?aceUnder(from):'';delete w.ax;S.ace[b]=w.id;if(b==='p')S.aceSeen=1;mor(w,4);if(typeof starAdd==='function')starAdd(w,'a');aceSay(b,t);
  const p=Math.round(w.pop),r=Math.round(w.ring),k=Math.round(w.mic);ACE_CEL.push({id:w.id,t,cel:{a:w.id,k:'ace',ace:1,torch:from?from.name:'',o:from?from.id:'',u,uo,was:aceWas(w.id),n:'Crowned the Ace',i:'♠️',r0:r,r1:r,m0:k,m1:k,p0:p,p1:p,bp:0,fb:0,fp:0,chips:['Solid chemistry with every style','A taste for every style crowd, every match']}})}
 /* the spot changes hands by choice: the challenger's goal is met */
 function torchTick(b){const w=torchChaser(b);if(!w)return;const g=w.ax,A=aceOf(b);

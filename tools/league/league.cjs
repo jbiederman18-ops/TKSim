@@ -24,6 +24,8 @@ module.exports = async ({ P, st, log, sleep, stats }) => {
     window.__AIR = 0; if (!window.__AIRH) { window.__AIRH = 1; hookStep('airShow', 'harness', { before() { window.__AIR++ } }) } });
   // every GM runs arcs, so the weeks have stops for the reveal to show
   for (const k of names) { const n = await P[k].evaluate(() => { go('book'); closeModal(); S.money.p = Math.max(S.money.p, 3e6); for (const w of ownList('p')) { if (S.arcs.length >= 2) break; if (!w.inj && !arcCanStart(w.id) && arcOffer(w.id).length) { arcStart(w.id, 0); closeModal() } } save(); return S.arcs.length }); log(' ', gmName[k], 'runs', n, 'arcs') }
+  // the reveal checks turn Autoplay on, and a device remembers it: a scenario that plays this one again (audit.cjs) starts with it off
+  for (const k of names) await P[k].evaluate(() => localStorage.setItem(SR_AUTO_KEY, '0'));
   for (let w = 0; w < WEEKS; w++) {
     const wk0 = await P.A.evaluate(() => S.week), t0 = Date.now();
     log('=== week', wk0, (await P.A.evaluate(() => curShow().ppv ? curShow().name : 'TV')), '— everyone books');
