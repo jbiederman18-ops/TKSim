@@ -200,6 +200,10 @@ function targets(i,m){const sl=card()[i];m=m||cur(i);
 const SHAPES=[['singles','Singles',2,1],['tag','Tag',2,2],['trios','Trios',2,3],['eight','8-man tag',2,4],['triple','Triple threat',3,1],['four','Four-way',4,1],['squash','Squash',2,1],['open','Open challenge',1,1]];
 function shapeOf(i,m){if(m&&m.type==='gauntlet')return 'gauntlet';if(TC.sh[i])return TC.sh[i];if(m&&(m.type==='squash'||m.type==='open'))return m.type;const ty=typeFor(m.sides);if(ty&&SHAPES.some(x=>x[0]===ty))return ty;
  const n=m.sides.filter(x=>x.length).length,per=Math.max(1,...m.sides.map(x=>x.length));return n>=4?'four':n===3?'triple':per>=4?'eight':per>=3?'trios':per===2?'tag':'singles'}
+/* the stamina each match type takes from everyone in it (typeFat, index.html), on its button: tonight's number, PPV toll included */
+const shFat=k=>{const n=typeFat(k,ppvNow());return `<em class="shf" role="img" aria-label="costs ${n} stamina">⚡${n}</em>`};
+const meatShape=n=>n>=8?'eight':n>=6?'trios':n>=4?'four':'triple';
+const meatN=i=>new Set(idsOf(i,cur(i)).filter(id=>W_(id)&&fgOf(W_(id)).includes('beef')).concat(meatPool(i).map(w=>w.id))).size;
 function shapeDims(k){const x=SHAPES.find(y=>y[0]===k)||SHAPES[0];return [x[2],x[3]]}
 function shapeNext(m,k){const [n,per]=shapeDims(k);/* v328: one whole team, then the next — no bouncing between sides */for(let j=0;j<n;j++){const sd=m.sides[j];if(!sd)return {t:'third'};if(sd.length<per)return sd.length?{t:'partner',i:j}:{t:'side',i:j}}return null}
 function defTarget(i,m){m=m||cur(i);const sl=card()[i];if(sl&&sl.k==='match'&&TC.sh[i])return shapeNext(m,TC.sh[i]);return defTarget0(i,m)}
@@ -211,7 +215,7 @@ window.isMeat=isMeat;
 window.tcMeat=function(){const i=TC.act;if(i==null||locked())return;const sl=card()[i];if(!sl||sl.k!=='match')return;
  const here=idsOf(i,cur(i)).filter(id=>W_(id)&&fgOf(W_(id)).includes('beef'));const pool=[...new Set(here.concat(meatPool(i).map(w=>w.id)))];const n=pool.length;
  if(n<3)return toast('A Meat Madness needs three Beefy wrestlers who are free tonight.');
- const k=n>=8?'eight':n>=6?'trios':n>=4?'four':'triple';const [ns,per]=shapeDims(k);const ids=pool.slice(0,ns*per);
+ const k=meatShape(n);const [ns,per]=shapeDims(k);const ids=pool.slice(0,ns*per);
  const m=clone(cur(i));if(m.type==='squash'||m.type==='open'){m.type='singles';delete m.open;delete m.loc}
  m.sides=Array.from({length:ns},(_,j)=>per===1?[ids[j]]:ids.filter((_,x)=>x%ns===j));delete m.ri;delete m.pin;if(m.winner==null||m.winner>=ns)m.winner=0;
  TC.sh[i]=k;commit(i,m);TC.tg=null;TC.rep=null;TC.dealt=0;buzz();const sb=document.getElementById('tcsb'),st=sb?sb.scrollTop:0;render();const nb=document.getElementById('tcsb');if(nb)nb.scrollTop=st;center(i);
@@ -544,7 +548,7 @@ function dockHtml(){const i=TC.act;const sl=card()[i];if(!sl||!TC.open){TC.shown
  const tT=sl.d&&(titleEts(sl.d).length||sl.d.title)?[['t','Title']]:[];
  const tabL=TC.rep?null:promo?[['w','Wrestlers'],['x','Promo type']]:tr?[['w','Bracket'],['x','Stipulation']].concat(tT,[['f','Finish']],sl.d.tour.k==='c2'?[]:[['r','Run-in']]):fl?[['w','Entrants'],['v',isSp(sl.d)?'Winner':'Result'],['r','Run-in']]:!sl.d?null:sl.d.type==='squash'?[['w','Wrestlers']].concat(tT.length||sl.d.sides.flat().some(id=>id&&isChamp(id))?[['t','Title']]:[],[['r','Run-in']]):sl.d.type==='open'?[['w','Wrestlers'],['x','Stipulation']].concat(tT):[['w','Wrestlers'],['x','Stipulation'],['t','Title'],['f','Finish'],['r','Run-in']];
  const tabs=tabL?tabL.map(([v,n])=>`<button class="tctab ${TC.mode===v?'on':''}" onclick="tcMode('${v}')">${n}</button>`).join(''):'';
- const shc=(sp&&!(fl&&sl.d.type==='gauntlet'))||promo?'':!TC.rep&&!TC.rep?`<div class="tcshc tcshp">${SHAPES.map(([k,n])=>`<button class="chip ${shapeOf(i,m)===k?'on':''}" onclick="tcShape('${k}')">${n}</button>`).join('')}<button class="chip ${m&&m.type==='gauntlet'?'on':''}" onclick="tcGauntlet()">🎰 Casino Gauntlet</button>${meatPool(i).length>=3?`<button class="chip tcmeat ${isMeat(m)?'on':''}" onclick="tcMeat()"><span class="fg-beef">${typeof fgIc==='function'?fgIc('beef'):''}</span>Meat Madness</button>`:''}</div>`:'';
+ const shc=(sp&&!(fl&&sl.d.type==='gauntlet'))||promo?'':!TC.rep&&!TC.rep?`<div class="tcshc tcshp">${SHAPES.map(([k,n])=>`<button class="chip ${shapeOf(i,m)===k?'on':''}" onclick="tcShape('${k}')">${n}${shFat(k)}</button>`).join('')}<button class="chip ${m&&m.type==='gauntlet'?'on':''}" onclick="tcGauntlet()">🎰 Casino Gauntlet${shFat('gauntlet')}</button>${meatPool(i).length>=3?`<button class="chip tcmeat ${isMeat(m)?'on':''}" onclick="tcMeat()"><span class="fg-beef">${typeof fgIc==='function'?fgIc('beef'):''}</span>Meat Madness${shFat(meatShape(meatN(i)))}</button>`:''}</div>`:'';
  const tch=false&&!TC.rep&&TC.mode==='w'&&tl.length>1&&!defTarget(i,m)?`<div class="tcshc">${tl.map((x,j)=>`<button class="chip ${tg&&x.t===tg.t&&x.i===tg.i?'on':''}" onclick="tcTg(${j})">${x.t==='partner'?`+ Partner · ${esc(ln(W_(m.sides[x.i][0])))}`:x.t==='third'?'+ Third corner':x.t==='side'?(x.i?'Right side':'Left side'):'Second'}</button>`).join('')}</div>`:'';
  const cf=TC.confirm&&W_(TC.confirm.id)?`<div class="tccf"><span>${esc(W_(TC.confirm.id).name)} is already in a match tonight. A second match costs ${DD_FAT}× the stamina.</span><button class="mini" onclick="tcNo()">No</button><button class="mini on" onclick="tcYes()">Book twice</button></div>`:'';
  const foot=TC.rep&&W_(TC.rep)?`<div class="tcsf">${fl?`<button class="btn sec" onclick="tcRepX()">Keep ${esc(ln(W_(TC.rep)))}</button>${isSp(sl.d)?`<button class="btn sec" onclick="tcRepOut()">Take out</button>`:''}`:`<button class="btn sec" onclick="tcBack()">Send back</button>`}<button class="btn sec" onclick="showW('${TC.rep}')">Details</button></div>`:'';
@@ -1208,7 +1212,7 @@ html.tcards #modal .sd .sdc>:not(.sdph){z-index:3}
 .tcst{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.tcsk{font:800 italic 12px/1 'BC',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
 .tcst b{font:900 italic 21px/1.02 'BC',sans-serif;text-transform:uppercase;text-wrap:balance}
 .tcsx{flex:none;width:40px;height:36px;border:0;background:#1d1e23;color:var(--mut);clip-path:var(--slant);font:900 17px/1 'BC',sans-serif;cursor:pointer}
-.tcdrop.ghost{opacity:.5;pointer-events:none}.tcshp{padding-bottom:8px}html.tcards #tcdock .tcshp .chip.on{background:var(--text);color:var(--ink);box-shadow:none}
+.tcdrop.ghost{opacity:.5;pointer-events:none}.tcshp{padding-bottom:8px}.shf{font-style:normal;letter-spacing:.02em;margin-left:6px;white-space:nowrap}html.tcards #tcdock .tcshp .chip.on{background:var(--text);color:var(--ink);box-shadow:none}
 .tcfgr .chip.fgc{min-width:40px;padding-left:9px;padding-right:9px;display:flex;align-items:center;justify-content:center}.chip.fgc .fgi{margin:0;width:18px;height:18px}.chip.fgc.on span{color:#140f02}
 .tcsc,.tcshc{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 16px 10px}.tcsc::-webkit-scrollbar,.tcshc::-webkit-scrollbar{display:none}.tcsc .chip,.tcshc .chip{flex:none;margin:0}
 .tcsb{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-top:1px solid var(--line);touch-action:pan-y}

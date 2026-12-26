@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1078';
+const APP_VERSION='v1079';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -1383,11 +1383,14 @@ const injGate=w=>!w?0:(w.fat||0)<=FAT_OK?0:(w.fat||0)<=FAT_RISK?(tiredSafe()?0:I
 const sta=w=>Math.round(clamp(100-w.fat,0,100));
 const staCls=v=>v>=100-FAT_OK?'ok':v>=100-FAT_RISK?'mid':'low';
 const staWord=v=>v>=100-FAT_OK?'Fresh':v>=100-FAT_RISK?'Tired':'Exhausted';
-/* v128: in a match with 3+ people the top star can take a breather while everyone else works */
-function restsStar(w,m){const f=(m.sides||[]).flat().filter(id=>id&&S.w[id]);if(f.length<3||m.type==='gauntlet'||m.type==='rumble'||!f.includes(w.id))return false;return f.slice().sort((a,b)=>S.w[b].pop-S.w[a].pop)[0]===w.id}
+/* a match type's own cost, before anything about the wrestler or the match. fatGain and the ⚡ number on the booking sheet's
+   match type buttons (cards.js) both read it, so the buttons always say what a match really takes */
+const SQ_FAT=.35;  /* a squash, or a match cut short */
+const baseFat=(type,ppv)=>(FAT_MT[type]||14)+(ppv?FAT_PPV:0);
+const typeFat=(type,ppv)=>Math.round(baseFat(type==='open'?'singles':type,ppv)*(type==='squash'?SQ_FAT:1));
 /* a title match is fought harder: everyone in it spends TITLE_FAT× the stamina (the cost of putting a belt on the line, shown on the Title tab) */
 let TITLE_FAT=1.15;  /* let, so a sweep can try others; 15% measured as the smallest cost that changes booking (v880) */
-function fatGain(w,m,ppv){return Math.round(((FAT_MT[m.type]||14)+((STIPS[stipKey(m)]||{}).f||0)*(hasT(w,'iron')?.5:1)+(ppv?FAT_PPV:0))*(m.title?TITLE_FAT:1)*(hasT(w,'work')?.6:1)*durFat(w)*(restsStar(w,m)?.7:1)*fatDiffF(w))}
+function fatGain(w,m,ppv){return Math.round((baseFat(m.type,ppv)+((STIPS[stipKey(m)]||{}).f||0)*(hasT(w,'iron')?.5:1))*(m.title?TITLE_FAT:1)*(hasT(w,'work')?.6:1)*durFat(w)*fatDiffF(w))}
 /* double duty: a wrestler can work up to DD_MAX matches on one show; every match after the first drains DD_FAT× the stamina. */
 const DD_MAX=2,DD_FAT=1.5;
 function useCount(brand,except){const c=new Map();(S.card[brand]||[]).forEach((sl,i)=>{if(i===except||!sl.d)return;if(sl.k==='match')new Set(sl.d.sides.flat().filter(Boolean)).forEach(id=>c.set(id,(c.get(id)||0)+1));if(sl.k==='chal'&&sl.d.c)c.set(sl.d.c,DD_MAX)});return c}
@@ -1823,7 +1826,7 @@ function applyMatch(m,res,ctx,notes){
  if(pinned){const pp=S.w[pinned].pop;losePop=pp+(losePop-pp)*.3}
  const screwed=riProt(m);
  all.forEach(id=>{const w=S.w[id];const won=win.includes(id);const safe=prot||protM.has(id)||id===screwed;
-  const dd=ctx.worked&&ctx.worked.has(id);if(ctx.worked)ctx.worked.add(id);w.fat=clamp(w.fat+Math.round(fatGain(w,m,ctx.ppv)*(dd?DD_FAT:1)*(m.quick||m.type==='squash'?.35:1)),0,100);w.last=S.week;w.lm=S.week;
+  const dd=ctx.worked&&ctx.worked.has(id);if(ctx.worked)ctx.worked.add(id);w.fat=clamp(w.fat+Math.round(fatGain(w,m,ctx.ppv)*(dd?DD_FAT:1)*(m.quick||m.type==='squash'?SQ_FAT:1)),0,100);w.last=S.week;w.lm=S.week;
   if(m.nc){w.mor+=2}else if(won){w.w++;w.mor+=5;w.mom=Math.min(5,w.mom+1);w.strk=Math.max(0,w.strk||0)+1}
   else{w.l++;if(!safe){w.mom=Math.max(-5,w.mom-1);w.strk=Math.min(0,w.strk||0)-1}}
   w.mor=clamp(w.mor,0,100);
