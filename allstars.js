@@ -541,7 +541,7 @@ Jon Moxley|hard
 AJ Styles|ringg
 Kenny Omega|ringg
 Bryan Danielson|subs
-Hangman Adam Page|under
+Hangman Adam Page|bleed
 Eddie Guerrero|dirty
 Rey Mysterio|hilite
 Mick Foley|bleed
@@ -549,7 +549,7 @@ Edge|dare
 Batista|monster
 Jeff Hardy|dare
 Dusty Rhodes|crowd
-Sami Zayn|under
+Sami Zayn|story
 Kevin Nash|show
 Scott Hall|heatm
 Roddy Piper|mouth
@@ -561,7 +561,7 @@ Charlotte Flair|bigm
 Bianca Belair|crowd
 Toni Storm|show
 Booker T|crowd
-Diamond Dallas Page|under
+Diamond Dallas Page|crowd
 Big Show|monster
 Kane|monster
 Ted DiBiase|heatm
@@ -611,8 +611,8 @@ Road Warrior Hawk|monster
 Road Warrior Animal|monster
 Nikita Koloff|monster
 Kerry Von Erich|crowd
-Ax|monster
-Smash|monster
+Ax|power
+Smash|power
 Rick Martel|work
 Jim Neidhart|tag
 Marty Jannetty|tag

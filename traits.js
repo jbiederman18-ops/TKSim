@@ -93,12 +93,12 @@ Eddie Kingston|hard
 Brody King|hard
 Mark Briscoe|hard
 Thunder Rosa|hard
-Bishop Kaun|monster
-Toa Liona|monster
+Bishop Kaun|power
+Toa Liona|power
 Lance Archer|monster
 Wardlow|monster
 Bobby Lashley|monster
-Brian Cage|monster
+Brian Cage|power
 MJF|mouth
 Chris Jericho|mouth
 MVP|mouth
@@ -126,16 +126,26 @@ function trFit(w,t){const s=w.st,r=w.ring,m=w.mic,p=w.pop,h=w.al==='h',f=w.al===
   dare:s==='fl'?4:2,hilite:p>=75?3.5:2,mouse:s==='fl'?(p<45?4.1:2.2):.3,crowd:f?(p>=78?4:2):.3,bigm:p>=85?4:1,show:(s==='sh'?3:1.5)+(m>=80?1:0),
   story:r>=84&&m>=72?4:r>=80?1:.3,work:s==='te'||s==='br'?2:1,iron:w.dur!=null?(w.dur>=80?2.5:w.dur>=60?.8:.3):1,
   tag:typeof S!=='undefined'&&S&&S.teams&&S.teams.some(t=>t.type==='team'&&t.m.includes(w.id))?5:.4,under:s==='fl'?2:f&&p<70?1.5:.3})[t]||.5}
+const TR_UP=60;
 function trStart(w){if(w.trS&&TRAITS[w.trS])return w.trS;const fx=(typeof S!=='undefined'&&S&&S.as&&typeof asTr==='function'&&asTr(w.id))||TR_START_FIX[w.id]||TR_START_FIX[slug(w.name||'')];if(fx&&TRAITS[fx]&&trOkFor(w,fx))return fx;
- const pool=(TR_POOL[trLean(w)]||TR_POOL.beef).filter(t=>trOkFor(w,t));const r=seeded('trs|'+w.id+'|'+w.name);
+ const g=trLean(w);let pool=(TR_POOL[g]||TR_POOL.beef).filter(t=>trOkFor(w,t));const r=seeded('trs|'+w.id+'|'+w.name);
+ /* a new game's roster: names still on the way up (under TR_UP popularity) start with one of their style's Bronze traits, and flyers and
+    brawlers, who all fit theirs about as well, split between them (they were nearly all Daredevils and Hard Hitters) */
+ const nw=typeof S!=='undefined'&&S&&S.phase==='draft';if(nw){const l=pool.filter(t=>(w.pop||0)<TR_UP?trTierOf(w,t)===1:trSuits(w,t));if(l.length)pool=l}
+ if(nw&&(g==='flip'||g==='blood'))return pool.map(t=>[t,({dare:3,hilite:3,mouse:2.7,hard:3,bleed:2.7}[t]||2)+r()]).sort((a,b)=>b[1]-a[1])[0][0];
  return pool.map(t=>[t,trFit(w,t)+r()*.3]).sort((a,b)=>b[1]-a[1])[0][0]}
 window.trStart=trStart;
 const trClash=(t,have)=>(t==='monster'&&have.includes('under'))||(t==='under'&&have.includes('monster'));
+/* a trait nobody is dealt when it would do little for them: no mic for a Mouthpiece, or for the ones about who's across the ring, fewer than
+   one in five of the roster (their division, 45+ popularity) that far below them, or above them for an Underdog */
+const trShare=(w,f)=>{const l=typeof S!=='undefined'&&S&&S.w?Object.values(S.w).filter(o=>o.id!==w.id&&o.g===w.g&&o.pop>=45):[];return l.length<20||l.filter(f).length>=l.length*.2};
+const trSuits=(w,t)=>!(t==='under'&&!trShare(w,o=>o.pop>=w.pop+TR_MORE)||t==='monster'&&!trShare(w,o=>o.pop<=w.pop-TR_MORE)||t==='ringg'&&!trShare(w,o=>o.ring<=w.ring-TR_LESS)||t==='mouth'&&w.mic<70||t==='crowd'&&w.al!=='f'||
+ t==='tag'&&!(typeof S!=='undefined'&&S&&(S.teams||[]).some(x=>x.type==='team'&&x.m.includes(w.id))));
 /* what an established name already has when a game deals them: from their own group, another group or the all-rounders */
 function trDealOpts(w,slot){const have=w.tr||[];const g=trLean(w);const r=seeded((S&&S.seed||'')+'|tro|'+w.id+'|'+slot);
  /* at most one Gold to start with: a second one has to be earned */
  const gold=have.some(t=>trTierOf(w,t)===3);
- const ok=t=>TRAITS[t]&&!have.includes(t)&&!trClash(t,have)&&trOkFor(w,t)&&!(gold&&trTierOf(w,t)===3);
+ const ok=t=>TRAITS[t]&&!have.includes(t)&&!trClash(t,have)&&trOkFor(w,t)&&trSuits(w,t)&&!(gold&&trTierOf(w,t)===3);
  const pickW=l=>{l=l.filter(ok);if(!l.length)return null;const ws=l.map(t=>trFit(w,t)+.4);let x=r()*ws.reduce((a,b)=>a+b,0);for(let i=0;i<l.length;i++){x-=ws[i];if(x<=0)return l[i]}return l[l.length-1]};
  const out=[];const own=pickW(TR_POOL[g]||[]);if(own)out.push(own);
  const others=Object.keys(TR_POOL).filter(k=>k!==g&&!fgOf(w).includes(k));
@@ -148,7 +158,9 @@ window.trSlotsFor=trSlotsFor;
 /* everyone off your roster (and new-game rosters) picks for themselves: usually their own group, sometimes another
    group or an all-rounder — dealt fresh each game */
 const TR_AI_W=[.55,.25,.2];
-function trAiPick(w,slot){slot=slot||(w.tr||[]).length+1;const o=trDealOpts(w,slot);if(!o.length)return null;const r=seeded((S&&S.seed||'')+'|trai|'+w.id+'|'+slot)();
+function trAiPick(w,slot){slot=slot||(w.tr||[]).length+1;let o=trDealOpts(w,slot);
+ /* a name this big has something better than Bronze by now (Violent wrestlers have no Silver or Gold of their own) */
+ if((w.tr||[]).every(t=>trTierOf(w,t)===1)){const b=o.filter(t=>trTierOf(w,t)>1);if(b.length)o=b}if(!o.length)return null;const r=seeded((S&&S.seed||'')+'|trai|'+w.id+'|'+slot)();
  let x=r*TR_AI_W.slice(0,o.length).reduce((a,b)=>a+b,0);for(let i=0;i<o.length;i++){x-=TR_AI_W[i]||0;if(x<=0)return o[i]}return o[0]}
 function trAdd(w,t){if(!w||!TRAITS[t]||!trOkFor(w,t))return;w.tr=(w.tr||[]).concat([t]).slice(0,Math.max(TR_SLOTS,(w.tr||[]).length+1))}
 /* new games, rookies, prospects: the starting trait, plus whatever their popularity has already opened */
