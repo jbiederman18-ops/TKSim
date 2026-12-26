@@ -114,6 +114,11 @@ function askTxt(am,id){const a=am.get(id);let t=String((a&&a.t)||'').replace(/^(
 function askMap(){try{return typeof attnAskMap==='function'?attnAskMap():new Map()}catch(e){return new Map()}}
 /* two wrestlers holding a tag title together are partners even without a named team */
 function tagPals(a,b){return Object.values(S.titles||{}).some(t=>t.kind==='tag'&&t.holders.includes(a)&&t.holders.includes(b))}
+/* v1066: the main event's picks say how proven a headliner someone is (starraise.js): the rank, never a number, since Book has no forecasts */
+const mainAt=i=>{const c=card();return !!c[i]&&c[i].k==='match'&&!c.some((s,j)=>j>i&&s&&s.k==='match')};
+const hlOf=(w,i)=>typeof drawLv==='function'&&drawLv(w)>=2&&mainAt(i)?[drawName(w),'gold',20+drawLv(w)*4]:null;
+/* a tab that says something else (a feud, a promise) leaves the rank to the line under the stats */
+const hlCond=(x,i)=>{const h=hlOf(x.w,i);if(!h||x.r&&x.r[0]===h[0])return {};const [cw,cc]=condOf(x.w);return {cond:`${cw} · ${h[0].replace(' headliner','')}`,condc:cc||'g'}};
 function why(w,anchor,i,am,tg){const sl=card()[i],promo=sl.k==='promo';
  if(!anchor){
   if(!promo&&promisedWith(w.id).length)return ['Promised','must',90];
@@ -122,6 +127,7 @@ function why(w,anchor,i,am,tg){const sl=card()[i],promo=sl.k==='promo';
   const f=hotFeud(w);if(f&&f.h>=20&&f.o&&f.o.own==='p'&&!f.o.inj)return [`${heatLbl(f.h)} · ${ln(f.o)}`,'feud',40+f.h/4];
   if(promo&&w.mic>=85)return ['Great talker','hot',30];
   if(promo&&laterMatch(i,w.id))return ['Wrestles later','',10];
+  const hl=promo?null:hlOf(w,i);if(hl)return hl;
   if(isChamp(w.id))return ['Champion','gold',18];
   if(w.pop>=85&&sta(w)>=100-FAT_OK)return ['Top star','',12];
   return null}
@@ -129,6 +135,7 @@ function why(w,anchor,i,am,tg){const sl=card()[i],promo=sl.k==='promo';
  if(!promo&&promisedWith(anchor).includes(w.id))return ['Promised','must',95];
  if(tg==='partner'){const t=inTeam(anchor,w.id);if(t)return ['Team','hot',50+t];if(tagPals(anchor,w.id))return ['Tag champs','gold',56]}/* v488: an established partner is checked before heat, so a feud never outranks them */
  const h=heatOf(anchor,w.id);if(h>=20)return [heatLbl(h),'feud',55+h/4];if(h>=5)return [heatLbl(h),'feud',38+h/3];
+ const hl=promo?null:hlOf(w,i);if(hl)return hl;
  const met=metPair(anchor,w.id);const c=chemOpp(A,w);
  if(met&&c>=6)return [chemWord(c),'hot',30+c];
  if(!met&&c>=10)return ['Electric?','hot',20+c];
@@ -440,6 +447,7 @@ function slotHtml(i){const c=card(),sl=c[i];let act=i===TC.act&&!locked();const 
   const fk=typeof finOf==='function'?finOf(d):'clean';const rx=d.ri&&RUNIN[d.ri.k]&&d.ri.x&&W_(d.ri.x);
   mods=((fl||sq)&&st==='std'?'':tag('x',st!=='std'&&f.spec.length?'g':st==='std'?'q':'',esc(STIPS[st].n)))+(d.title&&S.titles[d.title]?tag('t','g',`${esc(S.titles[d.title].n)} title`):!fl&&!oc&&d.sides.flat().some(id=>id&&isChamp(id))?tag('t','q','Non-title'):'')
    +(d.nc||fl||sq||oc?'':tag('f',fk==='clean'?'q':'',esc(FINS[fk].n)))+(d.bo&&!fl&&!sq&&!oc?tag('f','g','💥 Blow-off'):'')+(d.cash&&W_(d.cash.a)?tag('f','g',`💼 ${esc(ln(W_(d.cash.a)))} cashes in`):'')+(d.nc||oc||(tr&&d.tour.k==='c2')?'':tag('r',rx?'':'q',rx?`🏃 Run-in · ${esc(ln(rx))}`:'No run-in'))
+   +(main&&typeof drawLv==='function'?d.sides.flat().map(W_).filter(w=>w&&w.own==='p'&&drawLv(w)>=2).sort((a,b)=>drawX(b)-drawX(a)).slice(0,2).map(w=>`<span class="tcm g hl">🌟 ${esc(ln(w))} · ${esc(drawName(w))}</span>`).join(''):'')
    +(typeof seenTags==='function'?seenTags(d,ppvNow()).map(x=>`<span class="tcm seen" title="The crowd has had ${esc(x.lab)} ${x.n} times lately: it pays ${Math.round(x.mul*100)}% here">🥱 Seen it: ${esc(x.lab)} ×${x.n}</span>`).join(''):'')}
  const empty=!idsOf(i,m).length;
  const live=act&&TC.open;const sum=empty&&!live?''
@@ -500,7 +508,7 @@ function dockHtml(){const i=TC.act;const sl=card()[i];if(!sl||!TC.open){TC.shown
  const tl=targets(i,m);let tg=TC.rep?null:(TC.tg||defTarget(i,m)||(promo?tl[0]:null)||null);
  const [k,t]=sheetTitle(i,m,tg);const used=bookedFor(i);
  const hasX=promo?!!m.a:!!sl.d;
- const lit=promo?'m':'r';const mainS=!promo&&mainMi(card())===i;/* with nothing else to say about them, the tab says what their trait goal needs */const pc=(x,n,gl=goalOf(x.w,promo,mainS))=>tcCard(x.w,{lit,goal:gl,pair:x.pk||'',tab:x.r&&x.r[0]?x.r[0]:gl?gl.tab:'',tabc:x.r&&x.r[0]?x.r[1]:gl?'tgoal':'',used:used.has(x.w.id),cls:TC.dealt&&n<9?'deal':'',attr:`data-tcpick="${x.w.id}" style="animation-delay:${Math.min(n,8)*30}ms"`});
+ const lit=promo?'m':'r';const mainS=!promo&&mainMi(card())===i;/* with nothing else to say about them, the tab says what their trait goal needs */const pc=(x,n,gl=goalOf(x.w,promo,mainS))=>tcCard(x.w,{...hlCond(x,i),lit,goal:gl,pair:x.pk||'',tab:x.r&&x.r[0]?x.r[0]:gl?gl.tab:'',tabc:x.r&&x.r[0]?x.r[1]:gl?'tgoal':'',used:used.has(x.w.id),cls:TC.dealt&&n<9?'deal':'',attr:`data-tcpick="${x.w.id}" style="animation-delay:${Math.min(n,8)*30}ms"`});
  let body='';
  const entC=(id,x,o)=>tcCard(W_(id),Object.assign({lit,cls:TC.dealt?'deal':'',attr:`data-tcx="${x}"`},o||{}));
  if(tr&&TC.mode==='w'){const TD=TOURS[sl.d.tour.k];body=`<div class="tcempty">${TD?`${TD.i} ${esc(TD.n)} · ${esc(sl.d.tour.lab)}. `:''}The bracket is set — tap <b>👑 Win</b> under a side on the card to pick who advances. The other tabs set the stipulation, the finish${sl.d.tour.k==='c2'?'':' and any run-in'}.</div>`}
@@ -972,7 +980,7 @@ html.tcards .tkc{--w:92px;position:relative;flex:none;width:var(--w);aspect-rati
 .tkc .tcgo{position:absolute;right:5px;top:0;height:calc(var(--w)*.2);min-height:13px;display:flex;align-items:center;gap:2px;padding:0 calc(var(--w)*.04);background:#000;box-shadow:inset 0 0 0 1px var(--gold3);color:var(--gold2);font:800 calc(var(--w)*.12)/1 'BC',sans-serif;letter-spacing:.02em;white-space:nowrap}.tkc .tcgo.on{color:var(--good);box-shadow:inset 0 0 0 1px currentColor}.tkc .tct.tgoal{background:#111;color:var(--gold2)}
 .tkc .tcb{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:0 5px 6px 9px}
 .tkc .tcn{display:block;font:900 italic calc(var(--w)*.15)/.92 'BC',sans-serif;text-transform:uppercase;letter-spacing:.005em;text-wrap:balance;overflow-wrap:anywhere;text-shadow:0 1px 0 #000}.tkc .tcn.ln{font-size:calc(var(--w)*.135)}.tkc .tcn.xl{font-size:calc(var(--w)*.09)}
-.tkc .tcc{display:block;margin-top:3px;font:700 calc(var(--w)*.11)/1 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--good)}.tkc .tcc.t{color:var(--gold)}.tkc .tcc.b{color:var(--bad)}
+.tkc .tcc{display:block;margin-top:3px;font:700 calc(var(--w)*.11)/1 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--good)}.tkc .tcc.t{color:var(--gold)}.tkc .tcc.n{color:var(--mut)}.tkc .tcc.b{color:var(--bad)}
 .tkc.ch .tcb{padding-bottom:calc(var(--w)*.2)}
 .tkc .tcbelt{position:absolute;left:5px;right:0;bottom:0;height:calc(var(--w)*.17);display:flex;align-items:center;padding-left:5px;font:900 italic calc(var(--w)*.1)/1 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#140f02;background:linear-gradient(90deg,var(--gold3),var(--gold),var(--gold3));white-space:nowrap;overflow:hidden}
 .tkc.worn .tcp,.tkc.worn .tcg{filter:saturate(.3) brightness(.7)}.tkc.worn .tcf{background-blend-mode:luminosity}.tkc.worn .tcb::before{content:"";position:absolute;left:0;right:0;bottom:0;height:400%;z-index:-1;background:repeating-linear-gradient(115deg,transparent 0 9px,rgba(255,255,255,.04) 9px 10px);pointer-events:none}
@@ -1015,7 +1023,7 @@ html.tcards .tkc{--w:92px;position:relative;flex:none;width:var(--w);aspect-rati
 @keyframes tcpulse{50%{background:rgba(242,193,78,.15)}}
 .tcs .tcmods{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 0;margin-top:12px}
 /* v689: stipulation · finish · run-in read as links on the row itself (the desktop booking desk's look), a dot between each */
-.tcs .tcm{padding:3px 0;background:none;font:600 13.5px/1.3 'Barlow',sans-serif;letter-spacing:0;text-transform:none;color:#cfc9bc;text-decoration:underline dotted rgba(255,255,255,.3);text-underline-offset:3px}.tcs .tcm.g{color:var(--gold)}.tcs .tcm.seen{color:#f0a35e;text-decoration:none}.tcs .tcm.q{color:var(--mut)}
+.tcs .tcm{padding:3px 0;background:none;font:600 13.5px/1.3 'Barlow',sans-serif;letter-spacing:0;text-transform:none;color:#cfc9bc;text-decoration:underline dotted rgba(255,255,255,.3);text-underline-offset:3px}.tcs .tcm.g{color:var(--gold)}.tcs .tcm.seen{color:#f0a35e;text-decoration:none}.tcs .tcm.hl{text-decoration:none!important}.tcs .tcm.q{color:var(--mut)}
 /* a dot hangs before each link; the one that starts a line falls in the clipped margin, so no line starts with a dot (desk.js does the same) */
 @media (max-width:1099px){.tcs .tcmods{margin-left:-22px;clip-path:inset(-10px -10px -10px 22px)}.tcs .tcmods .tcm{position:relative;margin-left:22px}.tcs .tcmods .tcm::before{content:'·';position:absolute;left:-22px;width:22px;text-align:center;color:#55524c;text-decoration:none}}
 /* v641: the quality read — right under the wrestlers, straight on the row (v689: no box), each part with what's carrying it */

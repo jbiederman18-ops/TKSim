@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1065';
+const APP_VERSION='v1066';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -2663,7 +2663,7 @@ let LOCK_Y=null;
 /* in the page's own frame (SHELL, keyfix.js) body.lock stops #app scrolling and it stays where it is */
 function pageLock(){if(LOCK_Y!==null)return;LOCK_Y=window.scrollY||0;if(window.SHELL)return;const b=document.body.style,y=LOCK_Y/(window.pageZ?pageZ():1);b.position='fixed';b.top=`-${y}px`;b.left='0';b.right='0';b.width='100%'}
 function pageUnlock(){if(LOCK_Y===null)return;const y=LOCK_Y;LOCK_Y=null;const b=document.body.style;b.position=b.top=b.left=b.right=b.width='';window.scrollTo(0,y)}
-const sorter=k=>(a,b)=>k==='ovr'?ovr(b)-ovr(a):k==='sta'?a.fat-b.fat:k==='dur'?durOf(b)-durOf(a):k==='sal'?sal(b)-sal(a):b[k]-a[k];
+const sorter=k=>(a,b)=>k==='hl'?drawX(b)-drawX(a)||starX(b)-starX(a)||b.pop-a.pop:k==='ovr'?ovr(b)-ovr(a):k==='sta'?a.fat-b.fat:k==='dur'?durOf(b)-durOf(a):k==='sal'?sal(b)-sal(a):b[k]-a[k];
 /* v259: shared filters for the roster, free agents and the draft board — name search, men/women, face/heel, style, and
    (on your own roster) champions or injured. Remembered while you move between screens. */
 const FL={q:'',g:'all',al:'all',st:'all',x:'all',fg:'all'};
@@ -3534,12 +3534,12 @@ function rfChips(){const gm=ON()&&nSeats()>2?localSeats().filter(k=>k!=='p').map
  return chips('rf',[['mine','Mine'],...(gm||[['rival','Rival']]),['fa','Free agents'],['roh','🏟️ ROH'],['all','All']],rf)}
 function rosterView(){const rfc=rfChips();if(rs==='arc'&&(rf!=='mine'||S.phase!=='season'))rs='ovr';const gk=rfGm();const rh=(t,sub)=>pageHead('The locker room',t,rf==='mine'||rf==='fa'?`<b>${money(payroll('p')*MO)}</b><small>${rf==='fa'?'Your payroll':'Payroll'} / mo</small>`:'',{sub});
  if(rf==='fa'&&S.phase==='season')return rh('Free agents','Sign stars to your brand')+faView();const all=Object.values(S.w).filter(w=>rf==='mine'?w.own==='p':gk?w.own===gk:rf==='fa'?!w.own:true);let l=flApply(all);const few=l.length<all.length,nI=l.filter(w=>w.inj).length,nM=l.filter(w=>sexOf(w)==='M').length;if(rs==='arc'&&typeof rosterArcN==='function'){const nA=new Map(l.map(w=>[w.id,rosterArcN(w)]));l.sort((a,b)=>nA.get(b.id)-nA.get(a.id)||b.pop-a.pop)}else l.sort(sorter(rs));
- return `${rh(rf==='mine'?'Roster':gk?(ON()&&nSeats()>2?esc(nameOf(gk)):'Rival roster'):rf==='fa'?'Free agents':'Everyone',few?`Showing ${l.length} of ${all.length}`:`${l.length}${rf==='mine'?'/30':''} wrestlers · ${nM} men · ${l.length-nM} women${gk||rf==='mine'?nI?` · <span class="bad">${nI} injured</span>`:'':''}`)}${rfc}<div class="mt rsrow"><span class="rslb">Sort</span>${chips('rs',[['ovr','Overall'],['pop','Popularity'],['ring','In-ring'],['mic','Mic'],['mor','Morale'],['sta','Stamina'],['dur','Durability']].concat(rf==='mine'&&S.phase==='season'&&typeof arcOffer==='function'?[['arc','📖 Arcs']]:[]),rs)}</div>${flBar({status:S.phase==='season',fold:1})}
+ return `${rh(rf==='mine'?'Roster':gk?(ON()&&nSeats()>2?esc(nameOf(gk)):'Rival roster'):rf==='fa'?'Free agents':'Everyone',few?`Showing ${l.length} of ${all.length}`:`${l.length}${rf==='mine'?'/30':''} wrestlers · ${nM} men · ${l.length-nM} women${gk||rf==='mine'?nI?` · <span class="bad">${nI} injured</span>`:'':''}`)}${rfc}<div class="mt rsrow"><span class="rslb">Sort</span>${chips('rs',[['ovr','Overall'],['pop','Popularity'],['ring','In-ring'],['mic','Mic'],['mor','Morale'],['sta','Stamina'],['dur','Durability']].concat(S.phase==='season'&&typeof drawLv==='function'?[['hl','🌟 Headliner']]:[],rf==='mine'&&S.phase==='season'&&typeof arcOffer==='function'?[['arc','📖 Arcs']]:[]),rs)}</div>${flBar({status:S.phase==='season',fold:1})}
  ${typeof cardsOn==='function'&&cardsOn()&&typeof tcCard==='function'&&(S.phase==='season'||S.phase==='over')?`<div class="tcrg">${l.length?'':'<p class="muted">Nobody matches those filters.</p>'}${l.map(w=>tcCard(w,{cond:rosterStat(w,rs),condc:rosterTone(w,rs),attr:`onclick="${rs==='arc'&&rosterArcN(w)>0?`arcOpen('${w.id}')`:`showW('${w.id}')`}"`})).join('')}</div>`:`<div class="cgrid mt">${l.length?'':'<p class="muted">Nobody matches those filters.</p>'}${l.map(w=>wcard(w,{info:S.phase==='season'||S.phase==='over'?(rs==='ovr'||rs==='sta'?'':gridInfo(w,rs)):gridInfo(w,rs)})).join('')}</div>`}`}
 /* v280: on the card roster, a sort other than Overall shows that number on the card's bottom line */
-function rosterStat(w,k){if(k==='arc'&&typeof rosterArcTxt==='function')return rosterArcTxt(w);const v={pop:['Pop',w.pop],ring:['Ring',w.ring],mic:['Mic',w.mic],mor:['Morale',w.mor],sta:['Stamina',sta(w)],dur:['Durability',durOf(w)]}[k];return v?`${v[0]} ${Math.round(v[1])}`:undefined}
+function rosterStat(w,k){if(k==='hl')return drawName(w).replace(' headliner','');if(k==='arc'&&typeof rosterArcTxt==='function')return rosterArcTxt(w);const v={pop:['Pop',w.pop],ring:['Ring',w.ring],mic:['Mic',w.mic],mor:['Morale',w.mor],sta:['Stamina',sta(w)],dur:['Durability',durOf(w)]}[k];return v?`${v[0]} ${Math.round(v[1])}`:undefined}
 /* a stat you sorted by takes its own colour, not the wrestler's stamina: green is good, red is low */
-function rosterTone(w,k){const v={pop:w.pop,ring:w.ring,mic:w.mic,mor:w.mor,sta:sta(w),dur:durOf(w)}[k];return v==null?undefined:v>=70?'g':v>=50?'t':'b'}
+function rosterTone(w,k){if(k==='hl')return drawLv(w)>=2?'t':'n';const v={pop:w.pop,ring:w.ring,mic:w.mic,mor:w.mor,sta:sta(w),dur:durOf(w)}[k];return v==null?undefined:v>=70?'g':v>=50?'t':'b'}
 /* v259: wrestler details from inside the match and promo editors — Close goes back to the editor you were in */
 let WD_BACK=null,WBACK=null;
 function wBack(){const b=WBACK;WBACK=null;if(b)b();else closeModal()}
