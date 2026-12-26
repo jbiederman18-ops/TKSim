@@ -26,7 +26,7 @@ const aceSvg=()=>`<svg viewBox="0 0 24 24" aria-hidden="true">${FG_IC.ace}</svg>
 /* the pieces of a run; the torch's follow the feud's heat */
 function acePcs(w){const g=w&&w.ax;if(!g)return [];if(g.t==='torch')return ACE_P.slice(0,Math.min(6,Math.floor(heatOf(w.id,g.o)/trHeatAt()*6)));
  return ACE_P.filter(p=>p==='bar'?aceBig(w):p!=='fin'&&!aceLeft(g).includes(p))}
-const aceUnder=w=>{const l=fgWas(w);return FG_IC[l[0]]?l[0]:'und'};
+const aceUnder=w=>{const l=fgOf(w);return FG_IC[l[0]]?l[0]:'und'};
 function aceMark(style,have,o){o=o||{};const fresh=o.fresh||[];
  return `<span class="amk ${o.cls||''}${o.done?' done':''}" style="--s:${o.s||72}px${o.from?`;--fx:${-o.from}px;--fy:0px`:''}" aria-hidden="true"><span class="amu${have.length===7&&o.old?' back':''}" style="color:${FG_C[style]}"><svg viewBox="0 0 24 24">${FG_IC[style]}</svg></span>${ACE_P.map(p=>{const [x,y]=aceDir(p),v=`--x:${x};--y:${y};transform-origin:${(ACE_SH[p][0]/.24).toFixed(1)}% ${(ACE_SH[p][1]/.24).toFixed(1)}%`,on=have.includes(p),k=fresh.indexOf(p);
   return `<i class="amg" style="${v}">${aceShard(p)}</i>${on?`<i class="amf${k>=0?' new':''}" style="${v};--t:${ACE_TINT[p]};--c:${FG_C[p]||FG_C.ace}${k>=0?`;--d:${((o.wait||.35)+k*.45).toFixed(2)}s`:''}">${aceShard(p)}</i>`:''}`}).join('')}<i class="amo">${aceSvg()}</i><i class="amw">${aceSvg()}</i></span>`}

@@ -16,4 +16,4 @@ TW.before=()=>{try{const show=curShow();if(S.phase!=='season')return;const ppv=!
   const any=mix(ownList('p').filter(o=>o.g===w.g&&o.id!==w.id)).slice(0,4);
   const rate=tr=>{w.tr=tr;return [u(m,main),opt.length?Math.max(...opt.map(([d,c])=>u(d,main)-c)):0,any.reduce((a,o)=>a+u(mk('singles','std',w.id,o.id),false),0)/(any.length||1)]};
   try{Object.keys(TRAITS).forEach(t=>{const b=[trStart(w)].filter(y=>y!==t);if(!trOkFor(w,t)||trClash(t,b))return;const g=trGroupOf(t),A=rate(b),B=rate(b.concat([t]));
-    const r=TW.T[t+(!g||fgWas(w).includes(g)?1:trSoft(w,t)?3:2)]=TW.T[t+(!g||fgWas(w).includes(g)?1:trSoft(w,t)?3:2)]||[0,0,0,0,0];r[0]++;r[1]+=B[0]-A[0];if(opt.length){r[2]++;r[3]+=B[1]-A[1]}r[4]+=B[2]-A[2]})}finally{w.tr=keep}})}catch(e){TW.err.push(String(e.stack||e).slice(0,300))}};
+    const r=TW.T[t+(!g||fgOf(w).includes(g)?1:trSoft(w,t)?3:2)]=TW.T[t+(!g||fgOf(w).includes(g)?1:trSoft(w,t)?3:2)]||[0,0,0,0,0];r[0]++;r[1]+=B[0]-A[0];if(opt.length){r[2]++;r[3]+=B[1]-A[1]}r[4]+=B[2]-A[2]})}finally{w.tr=keep}})}catch(e){TW.err.push(String(e.stack||e).slice(0,300))}};

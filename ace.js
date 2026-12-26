@@ -1,10 +1,11 @@
 'use strict';
 /* ===================== THE ACE (v978, an arc of its own since v1059) =====================
-   A style only the very top stars earn: +4 with every style (never a clash, never a dream pairing), and no crowd of its own.
-   Instead each Ace match gives all five style crowds a small share (ACE_FEED, fbExpo in fanbase.js).
+   What a show's one top star earns, on top of the style they already have (fgOf, unchanged): a main event with them in it is better
+   (ACE_MAIN, rateMatch), they're worth at least GRP_ACE with anyone (grpVal in traits.js: never a clash, and their own dream pairings
+   still count), and every match of theirs gives all five style crowds a small share (ACE_FEED, fbExpo in fanbase.js) besides what
+   it already serves.
    - S.ace[brand] is the id of the show's one Ace. It only counts while they're on that show (aceOf, isAce in fanbase.js), so a
-     trade or an expired deal ends it by itself and nobody can sign a ready-made one. fgOf says 'ace' for them; fgWas(w) is
-     the style underneath, which comes back when it ends.
+     trade or an expired deal ends it by itself and nobody can sign a ready-made one.
    - Earned through a special arc, Crowned the Ace, in a third slot on the Arcs tab. It isn't one of ARCS: the run is w.ax, so it
      needs no stops bought, no deadline, and sits beside an ambition (w.tg) or an ordinary arc. The slot opens once the first year's
      second PPV has aired (aceOpen): the Arcs tab glows, Go live waits (aceWait), and the tap plays aceReveal (S.aceSeen, each
@@ -15,6 +16,8 @@
      event. Any other loss changes nothing.
    The rival earns, keeps and loses its Ace the same way (aceAuto, aceBook). */
 const ACE_POP=90,ACE_RING=88,ACE_HOLD=85,ACE_ST=4,ACE_G=['tech','blood','flip','chaos','beef'],ACE_NEAR=10;
+/* what an Ace adds to a main event, shared by everyone in it like a trait (rateMatch): as much as Showstopper, and on top of it */
+let ACE_MAIN=7;
 /* the steps before the finale: the bar, then a style each */
 const ACE_STEPS=1+ACE_G.length;
 const aceLeft=g=>ACE_G.filter(x=>!(g&&g.seen||[]).includes(x));
@@ -34,12 +37,6 @@ const aceFinale=c=>!!(c.ppv&&c.won);
 /* passing the torch: a challenger the GM picks (g.o: the Ace they're after). Step one is a full-blown feud, step two the win */
 const torchHot=(w,g)=>heatOf(w.id,g.o)>=trHeatAt();
 const torchHit=(w,m,c,g)=>!!(c.ppv&&c.main&&c.won&&aceClean(m))&&m.type==='singles'&&trFoes(m,w.id)[0]===g.o&&(c.stars!=null?g.h0:heatOf(w.id,g.o))>=trHeatAt();
-/* the style on show; ASK lets fgWas look underneath */
-let ACE_ASK=0;
-hookStep('fgOf','ace.js',{around(prev,w){return !ACE_ASK&&isAce(w)?['ace']:prev(w)}});
-window.fgWas=w=>{ACE_ASK++;try{return fgOf(w)}finally{ACE_ASK--}};
-const aceWasW=w=>fgWas(w).map(x=>FG_S[x]).join(' and ');
-
 /* ---- who can go for it ---- */
 const aceFit=(r,p)=>Math.round(p)>=ACE_POP&&Math.round(r)>=ACE_RING;
 const aceMat=w=>!!w&&!w.retd&&!isAce(w)&&aceFit(w.ring,w.pop);
@@ -78,23 +75,26 @@ const aceWas=id=>ACE_WAS[id]||[];
 function aceSay(b,t){news(t);if(b==='p'||ON())ACE_N.push(t)}
 /* the feud as it stood at the bell: the match itself can settle it */
 hookStep('applyMatch','the Ace',{before(c,m){try{(m&&m.sides||[]).flat().forEach(id=>{const w=S.w[id],g=w&&w.ax;if(g&&g.t==='torch')g.h0=heatOf(id,g.o)})}catch(e){console.warn('ace',e)}},
- after(c,r,m,res,ctx){try{ctx=ctx||{};(m&&m.sides||[]).flat().forEach(id=>{const w=S.w[id],g=w&&w.own&&w.ax;if(!g)return;
+ after(c,r,m,res,ctx,notes){try{ctx=ctx||{};if(ctx.pos==='me'&&notes&&m&&m.sides&&!isSq(m)){const l=m.sides.flat(),A=l.map(id=>S.w[id]).find(isAce);if(A)notes.push(`♠️ ${A.name}, the Ace, lifted the main event: +${fracTxt(Math.max(.25,Math.round(ACE_MAIN/l.length/STAR_PER*4)/4))}★`)}
+  (m&&m.sides||[]).flat().forEach(id=>{const w=S.w[id],g=w&&w.own&&w.ax;if(!g)return;
   const mc={ppv:!!ctx.ppv,main:ctx.pos==='me',won:trWon(m,id),stars:res&&res.stars||0};
   if(g.t==='torch'){if(torchHit(w,m,mc,g))g.win=1;return}
   g.seen=(g.seen||[]).concat(aceNew(w,m,mc,g));if(aceMat(w))g.big=1;if(aceReady(w)&&aceFinale(mc))g.win=1})}catch(e){console.warn('ace',e)}}});
+/* what being the Ace is worth, on top of the style they keep */
+const ACE_GIVES=['Better main events, every week','Clicks with anyone, never a clash','Every crowd gets a taste of their matches','A bigger draw for fans'];
 /* the crowning: the spot, the news, and what the reveal plays on the match that did it (arccel.js) */
 function aceCrown(b,w,t,from){const u=aceUnder(w),uo=from?aceUnder(from):'';delete w.ax;S.ace[b]=w.id;if(b==='p')S.aceSeen=1;mor(w,4);if(typeof starAdd==='function')starAdd(w,'a');aceSay(b,t);
- const p=Math.round(w.pop),r=Math.round(w.ring),k=Math.round(w.mic);ACE_CEL.push({id:w.id,t,cel:{a:w.id,k:'ace',ace:1,torch:from?from.name:'',o:from?from.id:'',u,uo,was:aceWas(w.id),n:'Crowned the Ace',i:'♠️',r0:r,r1:r,m0:k,m1:k,p0:p,p1:p,bp:0,fb:0,fp:0,chips:['Solid chemistry with every style','A taste for every style crowd, every match']}})}
+ const p=Math.round(w.pop),r=Math.round(w.ring),k=Math.round(w.mic);ACE_CEL.push({id:w.id,t,cel:{a:w.id,k:'ace',ace:1,torch:from?from.name:'',o:from?from.id:'',u,uo,was:aceWas(w.id),n:'Crowned the Ace',i:'♠️',r0:r,r1:r,m0:k,m1:k,p0:p,p1:p,bp:0,fb:0,fp:0,chips:ACE_GIVES}})}
 /* the spot changes hands by choice: the challenger's goal is met */
 function torchTick(b){const w=torchChaser(b);if(!w)return;const g=w.ax,A=aceOf(b);
  if(!A||A.id!==g.o){delete w.ax;aceSay(b,`♠️ ${(S.w[g.o]||{}).name||'The Ace'} isn't the Ace now, so ${w.name} has no torch to take.`);return}
- if(g.win)aceCrown(b,w,`♠️ The torch is passed: ${w.name} beat ${A.name} and is the new Ace${b==='p'?'':` of ${nameOf(b)}`}. ${A.name} goes back to working ${aceWasW(A)}.`,A)}
+ if(g.win)aceCrown(b,w,`♠️ The torch is passed: ${w.name} beat ${A.name} and is the new Ace${b==='p'?'':` of ${nameOf(b)}`}.`,A)}
 /* out of the spot: gone from the show, retired, or no longer a big enough star */
 function aceTick(out){S.ace=S.ace||{};
  Object.values(S.w).forEach(w=>{if(w.ax&&(!w.own||w.retd))delete w.ax});
  for(const b of brands()){const id=S.ace[b],w=id&&S.w[id];
   if(id&&(!w||w.own!==b||w.retd))delete S.ace[b];
-  else if(w&&Math.round(w.pop)<ACE_HOLD){delete S.ace[b];aceSay(b,`♠️ ${w.name} fell below ${ACE_HOLD} popularity and is no longer the Ace. They go back to working ${aceWasW(w)}.`)}
+  else if(w&&Math.round(w.pop)<ACE_HOLD){delete S.ace[b];aceSay(b,`♠️ ${w.name} fell below ${ACE_HOLD} popularity and is no longer the Ace.`)}
   torchTick(b);
   /* one run a show: someone who arrives in the middle of theirs gives way to the Ace, or to whoever is further along */
   const l=ownList(b).filter(x=>x.ax&&x.ax.t==='ace').sort((x,y)=>(y.ax.win||0)-(x.ax.win||0)||aceHave(y)-aceHave(x));l.forEach((x,i)=>{if(i||aceOf(b))delete x.ax});
@@ -166,12 +166,12 @@ window.acePick=function(){if(aceLocked())return;const c=aceChaser('p');if(c)retu
 window.aceGo=function(id,yes){if(aceLocked())return;const w=S.w[id];if(!w||w.own!=='p')return;const why=aceWhy(w);if(why)return toast(why);if(w.inj)return toast(`${w.name} is out injured.`);
  if(yes){if(!aceStart(w))return closeModal();S.aceSeen=1;save();closeModal();go('arcs');arcTabV('act');return aceNameFx(w)}
  const sh=aceShortTxt(w);
- openModal(`<div class="h mhd mt">${aceSpade()} Build your show around ${esc(w.name)}?</div><p style="margin-top:0">An Ace has solid chemistry with every style, and each of their matches gives every style crowd a taste. Once crowned, they give up working ${esc(aceWasW(w))}, along with the dream matchups and the full serving their own crowd gets from it.</p>
+ openModal(`<div class="h mhd mt">${aceSpade()} Build your show around ${esc(w.name)}?</div><p style="margin-top:0">Once they're crowned, every main event they're in is better, they click with anyone, and all five style crowds get a taste of their matches. They keep everything they do now.</p>
  ${aceSteps(w,{t:'ace',seen:[],big:sh?0:1})}${sh?`<p class="muted">${esc(w.name)} still has ${esc(sh)} to gain. Big wins, titles, arcs and great matches get them there.</p>`:''}<p class="muted">There's no deadline, and they can have an ambition or another arc at the same time.</p>
  <button class="btn" onclick="aceGo('${id}',1)">Build around them</button><button class="btn ghost" onclick="acePick()">Someone else</button>`)};
 window.torchGo=function(id,yes){if(aceLocked())return;const w=S.w[id],A=aceOf('p');if(!w||w.own!=='p'||!aceMat(w))return;const why=torchWhy(w);if(why)return toast(why);if(w.inj)return toast(`${w.name} is out injured.`);
  if(yes){if(!torchStart(w))return closeModal();save();closeModal();go('arcs');arcTabV('act');return aceNameFx(w)}
- openModal(`<div class="h mhd mt">${aceSpade()} Pass the torch to ${esc(w.name)}?</div><p style="margin-top:0">${esc(w.name)} goes after ${esc(A.name)}'s spot as your Ace. When it's done, ${esc(A.name)} goes back to working ${esc(aceWasW(A))}.</p>
+ openModal(`<div class="h mhd mt">${aceSpade()} Pass the torch to ${esc(w.name)}?</div><p style="margin-top:0">${esc(w.name)} goes after ${esc(A.name)}'s spot as your Ace. When it's done, the main event is theirs.</p>
  ${aceSteps(w,{t:'torch',o:A.id})}<p class="muted">Until it's done, ${esc(A.name)} stays your Ace, win or lose.</p>
  <button class="btn" onclick="torchGo('${id}',1)">Start the story</button><button class="btn ghost" onclick="closeModal()">Not now</button>`)};
 /* everyone who could take the torch from the Ace today */
@@ -215,7 +215,7 @@ hookStep('trCardGoal','the Ace',{after(c,r,w,promo,main){const g=w&&w.own==='p'&
 /* ---- the profile, Home and the draft ---- */
 const aceSpade=()=>`<span class="fg-ace">${fgIc('ace')}</span>`;
 window.aceProfile=function(w){const row=(n,h)=>`<div class="pf-row pf-cr"><span class="fgw">${fgLbl('ace',n)}</span><div class="pf-s">${h}</div></div>`;
- if(isAce(w))return row(FG_S.ace,`Solid chemistry with every style, and each of their matches gives every style crowd a taste. They stay the Ace while they're at ${ACE_HOLD}+ popularity and on this show, or until you pass the torch to a challenger. Underneath, they work ${esc(aceWasW(w))}.`);
+ if(isAce(w))return row(FG_S.ace,`Better main events when they're in them. Clicks with anyone, never a clash. Every crowd gets a taste of their matches. They stay the Ace while they're at ${ACE_HOLD}+ popularity and on this show, or until you pass the torch to a challenger.`);
  const mine=w.own==='p'&&S.phase==='season';
  if(w.ax)return mine?row(w.ax.t==='torch'?'The next Ace':'Crowned the Ace',`${esc(aceNext(w))} <button class="chip" onclick="aceRoad('${w.id}')">See the road</button>`):'';
  if(!aceMat(w))return '';const to=mine&&aceOf('p'),why=mine?to?torchWhy(w):aceWhy(w):'';

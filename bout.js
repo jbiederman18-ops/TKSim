@@ -474,7 +474,7 @@ const crowdPose=(f,t)=>{const P=when(f.K,t,1);if(f.u!=null)return climb(f,P);if(
 const LKnum=c=>c[0]<<16|c[1]<<8|c[2];
 const hexc=(h,d)=>/^#[0-9a-f]{6}$/i.test(h||'')?un(parseInt(h.slice(1),16)):d;
 /* ---------- playing it ---------- */
-const ST={pw:'beef',te:'tech',br:'blood',fl:'flip',sh:'chaos'},styleOf=w=>{const g=(typeof fgWas==='function'?fgWas(w):[w.fgc])||[];return Object.values(ST).includes(g[0])?g[0]:ST[w.st]||'beef'};
+const ST={pw:'beef',te:'tech',br:'blood',fl:'flip',sh:'chaos'},styleOf=w=>{const g=(typeof fgOf==='function'?fgOf(w):[w.fgc])||[];return Object.values(ST).includes(g[0])?g[0]:ST[w.st]||'beef'};
 /* everyone has one finisher, always the same: the one they're named under here, else one of their style's, drawn from their id. A wrestler
    whose style changes takes up a move of the new one */
 const SIG={press:'burgerman,fridge-cold,houseboat',powerbomb:'brick-hardly,terry-pudding,one-man',chokeslam:'big-tobacco,the-tooth',spear:'titan,moby,the-crab',f5:'he-carpet,hammond,jugg',

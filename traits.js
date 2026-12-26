@@ -17,25 +17,25 @@ const TR_TIERS=[70,85],TR_SLOTS=3,TR_VIS=3,TR_AMB=3,TR_CHASE=TR_VIS+2,TR_SBMAX=8
 const GRP_M={cas:{cas:3,tech:3,blood:-4,flip:4,chaos:5},tech:{tech:6,blood:4,flip:6,chaos:-4,beef:-4},blood:{blood:6,flip:4,chaos:6,beef:6},flip:{flip:5,chaos:4,beef:5},chaos:{chaos:2,beef:3},beef:{beef:5}};
 const GRP_UND=2;
 window.TR_TIERS=TR_TIERS;window.TR_CHASE=TR_CHASE;
-const GRP_ACE=4;/* the Ace (ace.js): solid with everyone */
-function grpPair(x,y){if(x==='ace'||y==='ace')return GRP_ACE;if(x==='und'||y==='und'||!x||!y)return GRP_UND;const a=GRP_M[x]&&GRP_M[x][y];return a!=null?a:(GRP_M[y]&&GRP_M[y][x]!=null?GRP_M[y][x]:GRP_UND)}
+const GRP_ACE=4;/* the Ace (ace.js): never less than this with anyone, whatever their own style makes of it */
+function grpPair(x,y){if(x==='und'||y==='und'||!x||!y)return GRP_UND;const a=GRP_M[x]&&GRP_M[x][y];return a!=null?a:(GRP_M[y]&&GRP_M[y][x]!=null?GRP_M[y][x]:GRP_UND)}
 /* the group a wrestler leans toward when they don't have one yet (undiscovered: their lean so far, else how they work) */
 /* v481: Highlight Machine is a Flippy fans' trait — nobody outside that crowd gets it */
-const trOkFor=(w,t)=>t!=='hilite'||fgWas(w).includes('flip');
+const trOkFor=(w,t)=>t!=='hilite'||fgOf(w).includes('flip');
 window.trOkFor=trOkFor;
-function trLean(w){const g=fgWas(w)[0];if(g&&g!=='und')return g;const l=typeof fgLean==='function'&&fgLean(w.id);return l||FG_STYLE[w.st]||'beef'}
+function trLean(w){const g=fgOf(w)[0];if(g&&g!=='und')return g;const l=typeof fgLean==='function'&&fgLean(w.id);return l||FG_STYLE[w.st]||'beef'}
 function trGroupOf(t){return TRAITS[t]&&TRAITS[t].g||null}
 function trBridges(w){return (w.tr||[]).filter(t=>trGroupOf(t))}
-/* matchup value for a pair: {base, v, by} — base is the groups' pairing, v includes the best bridge, by is who bridges */
+/* matchup value for a pair: {base, v, by, ace} — ace is the Ace whose floor (GRP_ACE) it is; base is the groups' pairing, v includes the best bridge, by is who bridges */
 /* nc: a Rumble or ladder field, where crowds never clash (a clashing pair plays flat) */
 function grpVal(a,b,nc){const A=fgOf(a),B=fgOf(b);let base=-99;for(const x of A)for(const y of B)base=Math.max(base,grpPair(x,y));if(nc&&base<0)base=0;
- if(A[0]==='ace'||B[0]==='ace')return {base,v:base,by:null};/* no trait lifts it */
  let v=base,by=null;
  for(const [w,own,opp] of [[a,A,B],[b,B,A]])for(const t of trBridges(w)){const g=trGroupOf(t);if(own.includes(g))continue;
   for(const y of opp){/* v608: a clash is only bridged by a trait from a crowd the other side gets along with (pairing 5+) */if(base<0&&grpPair(g,y)<5)continue;const x=(base+grpPair(g,y))/2;if(x>v+1e-9){v=x;by={w,t}}}}
+ if(v<GRP_ACE){const w=isAce(a)?a:isAce(b)?b:null;if(w)return {base:GRP_ACE,v:GRP_ACE,by:null,ace:w}}
  return {base,v,by}}
 window.grpVal=grpVal;
-const GRP_WORD={cas:'Beefy',tech:'Technical',blood:'Violent',flip:'Flippy',chaos:'Chaotic',beef:'Beefy',und:'Undiscovered',ace:'Ace'};
+const GRP_WORD={cas:'Beefy',tech:'Technical',blood:'Violent',flip:'Flippy',chaos:'Chaotic',beef:'Beefy',und:'Undiscovered'};
 function grpName(w){const g=fgOf(w);return g.map(x=>GRP_WORD[x]||x).join('/')}
 /* chemistry lines for chemParts: the pairing, then the bridge */
 /* a wrestler with a trait from their own crowd is in their element when the pairing already works (TR_ELEM_AT+) */
@@ -48,6 +48,7 @@ function grpParts(a,b,nc){const g=grpVal(a,b,nc);
  /* v609: a clash names the two crowds ("Casuals and Bloodhounds clash"); a trait lift reads as a chemistry boost, never "makes it click" */
  let head=`${grpName(a)} vs ${grpName(b)}`;
  if(g.base<0){const N=typeof FG_S!=='undefined'?FG_S:GRP_WORD;let cx=null;fgOf(a).forEach(x=>fgOf(b).forEach(y=>{if(!cx&&grpPair(x,y)===g.base)cx=[x,y]}));if(cx)head=`${N[cx[0]]||cx[0]} and ${N[cx[1]]||cx[1]} clash`}
+ if(g.ace)head=`${g.ace.name} clicks with anyone`;
  const p=[{t:head,v:g.base}];
  if(g.by)p.push({t:`${g.by.w.name.split(' ')[0]}'s ${TRAITS[g.by.t].n} trait boosts their chemistry`,v:Math.round((g.v-g.base)*10)/10});
  [a,b].forEach(w=>{if(trElem(w,g.base))p.push({t:`${w.name.split(' ')[0]}'s ${trElemT(w)}`,v:TR_ELEM})});return p}
@@ -57,7 +58,7 @@ window.grpParts=grpParts;
 const STY_OF_G={tech:'te',flip:'fl',chaos:'sh',blood:'br',beef:'pw'};
 function grpStipB(g,k){const st=STIPS[k];if(!st||!st.b)return 0;if(g==='cas')return Math.round(((st.b.pw||0)+(st.b.sh||0))/2);return st.b[STY_OF_G[g]]||0}
 /* base fit from the wrestler's group (best of their groups), before traits and specialties */
-function trStipBase(w,k){const gs=fgWas(w).map(g=>g==='und'?trLean(w):g);let b=-99;gs.forEach(g=>b=Math.max(b,grpStipB(g,k)));return b===-99?0:b}
+function trStipBase(w,k){const gs=fgOf(w).map(g=>g==='und'?trLean(w):g);let b=-99;gs.forEach(g=>b=Math.max(b,grpStipB(g,k)));return b===-99?0:b}
 function trStipTr(w,k){let b=0;(w.tr||[]).forEach(t=>{const s=TRAITS[t]&&TRAITS[t].sb;if(s&&s[k])b+=s[k]});return Math.round(b*TR_SBK)}
 window.trStipBase=trStipBase;window.trStipTr=trStipTr;
 /* a trait made for this stipulation also counts straight in the match (under Stipulation, like Daredevil's +4): its sb value,
@@ -196,7 +197,7 @@ const TR_TN=['','🥉 Bronze','🥈 Silver','🥇 Gold'];
 const TR_DOOR_AT=3,TR_LESS=8,TR_MORE=10,TR_ROUGH=1.5;
 /* does this trait soften a clash the wrestler's own style has? The same rule as grpVal: Technical, Chaotic and Beefy wrestlers have a
    clash to soften; Violent and Flippy ones have none */
-function trSoft(w,t){const g=trGroupOf(t);if(!g||!w)return false;const own=fgWas(w).map(x=>x==='und'?trLean(w):x);if(own.includes(g)||trLean(w)===g)return false;
+function trSoft(w,t){const g=trGroupOf(t);if(!g||!w)return false;const own=fgOf(w).map(x=>x==='und'?trLean(w):x);if(own.includes(g)||trLean(w)===g)return false;
  return Object.keys(GRP_M).some(y=>y!=='cas'&&own.every(x=>grpPair(x,y)<0)&&grpPair(g,y)>=5)}
 function trTierOf(w,t){return Math.min(3,(TR_TIER[t]||2)+(trSoft(w,t)?1:0))}
 window.trTierOf=trTierOf;
@@ -458,7 +459,7 @@ window.trVisit=trVisit;
 const trStN=k=>{const n=(STIPS[k]||{}).n||'';return n+(/(fight|match|stampede|arena|guts)$/i.test(n)?'':' match')};
 const trAn=s=>(/^["“'‘]?[aeiou]/i.test(s)?'an ':'a ')+s;
 /* w given: say whether it's their own crowd's trait or one that reaches another group */
-function trDesc(t,w){const T=TRAITS[t];if(!T)return '';const g=T.g;if(!g)return T.d;if(w&&fgWas(w).includes(g))return T.d;return T.d+` Reaches the ${FG_N[g]}.`}
+function trDesc(t,w){const T=TRAITS[t];if(!T)return '';const g=T.g;if(!g)return T.d;if(w&&fgOf(w).includes(g))return T.d;return T.d+` Reaches the ${FG_N[g]}.`}
 window.trDesc=trDesc;
 const TR_SAY={
  ppv:e=>[`I just won at ${e.sh}, and I want that feeling again. Where do we go from here?`,`${e.sh} was the biggest win I've had in a while. Let me build on it.`],
@@ -603,7 +604,7 @@ function pairPlate(d){try{if(!d||!d.sides||d.sides.length<2||isSp(d))return '';c
  for(let i=0;i<sides.length;i++)for(let j=i+1;j<sides.length;j++)for(const a of sides[i])for(const b of sides[j])ks.push(pairK(a,b));
  /* v607: the plate only warns — a clash (✕) or a clash a trait bridges (gold link). Pairs that click, even thanks to a trait, show nothing here */
  const k=pairWorst(ks);if(k!=='no'&&k!=='br')return '';
- const ic=s=>{const g=[];s.forEach(w=>fgOf(w).forEach(x=>{if(!g.includes(x))g.push(x)}));return `<span class="prs">${g.map(x=>`<i class="fg-${x}">${fgIc(x)}</i>`).join('')}</span>`};
+ const ic=s=>{const g=[];s.forEach(w=>fgMarks(w).forEach(x=>{if(!g.includes(x))g.push(x)}));return `<span class="prs">${g.map(x=>`<i class="fg-${x}">${fgIc(x)}</i>`).join('')}</span>`};
  const join=sides.length===2?`<span class="prj pr-${k||'n'}">${k?pairIc(k):'<b>·</b>'}</span>`:'<span class="prj pr-n"><b>·</b></span>';
  /* v599: a bridged pair is just the crowds joined by the gold link — which trait bridges it is in Match details */
  const bz='';

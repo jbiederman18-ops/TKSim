@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1063';
+const APP_VERSION='v1064';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -1514,7 +1514,7 @@ const TAG_T=['tag','trios','eight'];
  docked a match for "too many" wrestlers from one crowd while the fan engine rewarded exactly that.) */
 let SAME_K=2;
 function crowdShare(sides){const all=sides.flat();if(all.length<3)return 0;let n=0,h=0;
- for(let i=0;i<sides.length;i++)for(let j=i+1;j<sides.length;j++)for(const a of sides[i])for(const b of sides[j]){n++;const ga=fgOf(a).filter(g=>g!=='und'),gb=fgOf(b);if(ga.some(g=>g!=='ace'&&gb.includes(g)))h++}
+ for(let i=0;i<sides.length;i++)for(let j=i+1;j<sides.length;j++)for(const a of sides[i])for(const b of sides[j]){n++;const ga=fgOf(a).filter(g=>g!=='und'),gb=fgOf(b);if(ga.some(g=>gb.includes(g)))h++}
  return n?SAME_K*h/n:0}
 /* v128: chaos — triple threats and 4-ways reward high-flyers and showmen */
 function chaosB(all,m){const multi=m.type==='triple'||m.type==='four'||m.type==='gauntlet'||isSp(m);if(!multi)return 0;return Math.min(3,all.filter(w=>fgOf(w).includes('flip')).length*1.25+all.filter(w=>fgOf(w).includes('chaos')).length*.5)}
@@ -1621,6 +1621,7 @@ function rateMatch(m,ctx){ctx=ctx||{};
  /* v921: the share of traitB that only the stipulation brings (a trait made for it, a Daredevil in a wild one) shows under
     Stipulation (Spectacle), so adding a stipulation never moves Basics. Display only: the score still adds traitB whole */
  const stTr=mean(w=>(!multi&&st.dare&&hasT(w,'dare')?6:0)+trStipFlat(w,sk)),ownTr=mean(w=>(ctx.ppv&&hasT(w,'bigm')?9:0)+(multi&&hasT(w,'dare')?6:0)+(mainSl&&hasT(w,'show')?7:0)+(plain&&hasT(w,'mouse')?TR_MM:0));
+ /* the main event is the Ace's (ace.js) */const aceT=mainSl&&typeof ACE_MAIN!=='undefined'?mean(w=>isAce(w)?ACE_MAIN:0):0;
  const fatT=-(()=>{const px=ctx.preview?preFat(m,ctx.ppv):null;return mean(w=>Math.max(0,w.fat+(px&&px[w.id]||0)-FAT_OK))})()*.08;
  const heatT=heatVal(heat,ctx.ppv);const occ=(ctx.ppv?2:0)+(ctx.allin?4:0)+(ctx.special?1:0)+(m.tour?1.5:0)+(isSp(m)?1:0);
  /* v626: popularity no longer makes a match better (it draws fans instead, in the fan engine) */
@@ -1635,7 +1636,7 @@ function rateMatch(m,ctx){ctx=ctx||{};
  const seenX=typeof seenCut==='function'?seenCut(m,ctx,heat,{st:stipB,ri:riB}):null;
  const nP=[['Stipulation',stipB],[FINS[finOf(m)].n,finB],['The occasion',occ],['Run-in',riB],['Seen it lately',seenX?-seenX.lost:0]];
   const topR=stP.concat(nP).reduce((a,x)=>a+x[1],0);nP[0][1]+=stTr;
- let score=base+chem+traitB+typeB+sameB+fatT+morT+lrT+ptT+topR;
+ let score=base+chem+traitB+aceT+typeB+sameB+fatT+morT+lrT+ptT+topR;
  if(m.tour)rep=false;
  /* v128: variance — risky booking widens the range. Unknown chemistry, a gimmick match, a screwy finish, a run-in and green rookies can all hit or miss. */
  const risk=(sk!=='std'?1.5:0)+(finOf(m)!=='clean'?1.5:0)+(riOn(m)?1.5:0)+Math.min(2,all.filter(w=>w.rookie).length);
@@ -1644,10 +1645,10 @@ function rateMatch(m,ctx){ctx=ctx||{};
  if(!ctx.preview)score+=R(-3,3)+(risk?R(-risk,risk):0)+spark;
  const toS=x=>clamp(Math.round(uRaw(x)*4)/4,.25,5);
  /* v626: each part carries its bucket: b Basics, s Story, n Spectacle, c Condition */
- const bd={base,det,parts:[['Crowd matchup & alignment',chem,'b'],['How they actually clicked',spark,'b'],['Opponents share a crowd',sameB,'b'],['Multi-person chaos',typeB,'b'],['Traits',ownTr,'b']].concat(stP.map(x=>[x[0],x[1],'s']),nP.map(x=>[x[0],x[1],'n']),[['Tired legs',fatT,'c'],['Morale',morT,'c'],['Locker room mood',lrT,'c'],['Prove them wrong',ptT,'c']])};
+ const bd={base,det,parts:[['Crowd matchup & alignment',chem,'b'],['How they actually clicked',spark,'b'],['Opponents share a crowd',sameB,'b'],['Multi-person chaos',typeB,'b'],['Traits',ownTr,'b'],['The Ace',aceT,'b']].concat(stP.map(x=>[x[0],x[1],'s']),nP.map(x=>[x[0],x[1],'n']),[['Tired legs',fatT,'c'],['Morale',morT,'c'],['Locker room mood',lrT,'c'],['Prove them wrong',ptT,'c']])};
  /* v640: every line says why, in plain words (whyrating.js) — explanation only, after the numbers are settled */
  if(!ctx.preview&&typeof rwMatch==='function')try{const ch=rwChem(m,sides,chem);bd.parts.splice(0,1,...ch);
-  const W=rwMatch(m,ctx,{all,sides,multi,big,on,carry,sk,st,heat,boil,prB,owT,hyT,momB,finB,riB,fatT,morT,lrT,ptT,traitB:ownTr,plain,typeB,sameB,spark,sparks,main:mainSl});
+  const W=rwMatch(m,ctx,{all,sides,multi,big,on,carry,sk,st,heat,boil,prB,owT,hyT,momB,finB,riB,fatT,morT,lrT,ptT,traitB:ownTr,aceT,plain,typeB,sameB,spark,sparks,main:mainSl});
   bd.parts.forEach(x=>{if(!x[3]&&W[x[0]])x[3]=W[x[0]]});if(seenX){const sp=bd.parts.find(x=>x[0]==='Seen it lately');if(sp)sp[3]=seenX.why}bd.rw=W._ring;if(W._mw)bd.mw=W._mw;bd.ppv=!!ctx.ppv;bd.risk=risk;
   const pv=ch.find(x=>x[0]==='Crowd pairing'),fv=ch.find(x=>x[0]==='Face vs heel'),tp=[];if(pv&&pv[1]<4)tp.push('crowds that click');if(fv&&!fv[1])tp.push('a face against a heel');if(all.some(w=>Math.round(w.ring)<85))tp.push('stronger workers (Ring 85+)');bd.tip=tp}catch(e){console.warn('why',e)}
  const out={stars:toS(score),lo:toS(det-sw),hi:toS(det+sw),sw,risk,unknown:uo+ut,sparks,heat,chem,pen,penWhy,stale,rep,repLight,repWhy,boil,raw:score,momB,finB,bd};
@@ -2136,7 +2137,7 @@ function autoBook(brand,show,extUsed,opt){opt=opt||{};
  const rv=brand==='ai'&&!ON()&&typeof rvPlanTick==='function';if(rv)rvPlanTick();const planDue=rv&&show.ppv?rvPlanDue():[];const apart=(a,b)=>rv&&!show.ppv&&rvPlanned(a,b)?400:0;
  const np=nextPPV();const prePPV=!show.ppv&&np&&np.in===1;
  /* v121: who has been in this brand's main event lately — a booker rotates the top spot instead of running it back every week */
- const meW=id=>{const l=(S.meh&&S.meh[brand])||[];let p=0;l.forEach(x=>{const ago=AW()-x.w;if(x.ids.includes(id))p=Math.max(p,ago===1?1:ago===2?.5:ago===3?.25:0)});return p};
+ const meW=id=>{if(isAce(S.w[id]))return 0;/* the main event is the Ace's every week */const l=(S.meh&&S.meh[brand])||[];let p=0;l.forEach(x=>{const ago=AW()-x.w;if(x.ids.includes(id))p=Math.max(p,ago===1?1:ago===2?.5:ago===3?.25:0)});return p};
  const meBusy=ids=>Math.max(0,...ids.map(meW));
  /* how many times two wrestlers have met in the last 4 weeks, weighted so last week counts most */
  const metW=(a,b)=>recentMeets(a,b).reduce((s,w)=>s+(AW()-w===1?1.5:1),0)+(((S.mhx&&S.mhx[key(a,b)])||[]).filter(w=>w<AW()&&AW()-w<=4).length);
@@ -2206,8 +2207,8 @@ function autoBook(brand,show,extUsed,opt){opt=opt||{};
  {let n=0;Object.entries(S.heat).filter(([k,h])=>h>=25).sort((a,b)=>b[1]-a[1]).forEach(([k])=>{if(n>=2)return;const [a,b]=k.split('|');const A=S.w[a],B=S.w[b];if(!A||!B||A.own!==brand||B.own!==brand)return;
   for(const [x,t] of [[b,a],[a,b]]){if(S.w[x].inj||S.w[x].al==='f'&&S.w[t].al==='f'||rest.has(x))continue;const sl=card.find(c=>c.d&&!c.d.ri&&!(c.d.tour&&c.d.tour.k==='c2')&&c.d.sides.flat().includes(t)&&!c.d.sides.flat().includes(x));if(!sl||Math.random()>q.ri)continue;
    const lose=!(sl.d.sides[sl.d.winner]||[]).includes(t);sl.d.ri={k:lose&&Math.random()<.6?'cost':S.w[x].al==='f'&&S.w[t].al==='h'?'save':'attack',x,t};n++;break}})}
- /* running order: the best match goes on last and the next best opens the show hot. Smarter bookers project it; others go by feel. */
- let ms;if(Math.random()<smart+.25){const sc=new Map(card.map(c=>[c,rateMatch(c.d,{ppv:show.ppv,preview:true}).raw]));ms=card.slice().sort((a,b)=>sc.get(a)-sc.get(b));if(!show.ppv&&ms.length>=2){const top=ms[ms.length-1];const busy=c=>meBusy(c.d.sides.flat());if(busy(top)>=.5){const alt=ms.slice(0,-1).filter(c=>busy(c)<.5&&sc.get(c)>=sc.get(top)-8).pop();if(alt){ms.splice(ms.indexOf(alt),1);ms.push(alt)}}}if(ms.length>=3)ms.unshift(ms.splice(ms.length-2,1)[0])}
+ /* running order: the best match goes on last and the next best opens the show hot. Smarter bookers project it as the main event it would be (a Showstopper, the Ace); others go by feel. */
+ let ms;if(Math.random()<smart+.25){const sc=new Map(card.map(c=>[c,rateMatch(c.d,{ppv:show.ppv,preview:true,main:nM>=3}).raw]));ms=card.slice().sort((a,b)=>sc.get(a)-sc.get(b));if(!show.ppv&&ms.length>=2){const top=ms[ms.length-1];const busy=c=>meBusy(c.d.sides.flat());if(busy(top)>=.5){const alt=ms.slice(0,-1).filter(c=>busy(c)<.5&&sc.get(c)>=sc.get(top)-8).pop();if(alt){ms.splice(ms.indexOf(alt),1);ms.push(alt)}}}if(ms.length>=3)ms.unshift(ms.splice(ms.length-2,1)[0])}
  else{ms=card.slice().reverse();if(ms.length>=3)ms.unshift(ms.splice(ms.length-2,1)[0])}
  if(show.ppv){const out=[];let mi=0;
   /* v767: the optional PPV promos — a booker cuts one only when it's worth the time: a story it's telling or a hot feud, rated at least as well as the night's matches */
@@ -3248,8 +3249,8 @@ function whyMatch(m,sh){const ws=m.sides.map(s=>s.map(id=>S.w[id]));let h='';con
  for(let i=0;i<ws.length;i++)for(let j=i+1;j<ws.length;j++)for(const a of ws[i])for(const b of ws[j])pairs.push([a,b]);
  pairs.slice(0,4).forEach(([a,b])=>{const nw=!metPair(a.id,b.id);h+=`<div class="tiny muted" style="margin-top:6px"><b>${esc(a.name)} × ${esc(b.name)}</b>${nw?' · on paper':''}</div><div>${partsHtml(chemParts(a,b))}${nw?NEWPAIR:''}</div>`});
  ws.forEach(s=>{for(let i=0;i<s.length;i++)for(let j=i+1;j<s.length;j++){const p=teamParts(s[i],s[j]);const nw=!metPair(s[i].id,s[j].id);if(p.length||nw)h+=`<div class="tiny muted" style="margin-top:6px"><b>${esc(s[i].name)} & ${esc(s[j].name)}</b> (partners)</div><div>${partsHtml(p)}${nw?NEWPAIR:''}</div>`}});
- const multi=m.type==='triple'||m.type==='four';const tb=[];if(m.tour){let tv=0;for(let i=0;i<ws.length;i++)for(let j=i+1;j<ws.length;j++)for(const a of ws[i])for(const b of ws[j])tv=Math.max(tv,tourAl(a,b));if(tv)tb.push({t:'🏺 Tournament — alignment doesn\'t matter',v:tv})}ws.flat().forEach(w=>{if(sh.ppv&&hasT(w,'bigm'))tb.push({t:`🏟️ ${w.name} Big Match`,v:9});if(trPlain(m)&&hasT(w,'mouse'))tb.push({t:`🐁 ${w.name} Mighty Mouse`,v:TR_MM});{const sf=trStipFlat(w,stipKey(m));if(sf)tb.push({t:`${w.name} thrives in ${(STIPS[stipKey(m)]||{}).n||'this match'}`,v:sf})}if((multi||(STIPS[stipKey(m)]||{}).dare)&&hasT(w,'dare'))tb.push({t:`🧗 ${w.name} Daredevil`,v:6})});
- if(tb.length)h+=`<div class="tiny muted" style="margin-top:6px"><b>Trait boosts</b></div><div>${partsHtml(tb)}</div>`;
+ const multi=m.type==='triple'||m.type==='four';const tb=[];if(m.tour){let tv=0;for(let i=0;i<ws.length;i++)for(let j=i+1;j<ws.length;j++)for(const a of ws[i])for(const b of ws[j])tv=Math.max(tv,tourAl(a,b));if(tv)tb.push({t:'🏺 Tournament — alignment doesn\'t matter',v:tv})}ws.flat().forEach(w=>{if(sh.ppv&&hasT(w,'bigm'))tb.push({t:`🏟️ ${w.name} Big Match`,v:9});if(trPlain(m)&&hasT(w,'mouse'))tb.push({t:`🐁 ${w.name} Mighty Mouse`,v:TR_MM});{const sf=trStipFlat(w,stipKey(m));if(sf)tb.push({t:`${w.name} thrives in ${(STIPS[stipKey(m)]||{}).n||'this match'}`,v:sf})}if((multi||(STIPS[stipKey(m)]||{}).dare)&&hasT(w,'dare'))tb.push({t:`🧗 ${w.name} Daredevil`,v:6});if(isAce(w)&&isMainSlot(m,{}))tb.push({t:`♠️ ${w.name}'s main event`,v:ACE_MAIN})});
+ if(tb.length)h+=`<div class="tiny muted" style="margin-top:6px"><b>Boosts</b></div><div>${partsHtml(tb)}</div>`;
  {const all=ws.flat();const sb=crowdShare(ws),cb=chaosB(all,m);const mx=[];if(sb)mx.push({t:'Opponents share a crowd',v:sb>=1.5?4:1});if(cb)mx.push({t:'Flippy wrestlers and Chaos fiends bring chaos',v:cb>=2.5?4:1});if(all.length>=3&&m.type!=='gauntlet')mx.push({t:'The top two names carry the crowd',v:0});
   if(mx.length)h+=`<div class="tiny muted" style="margin-top:6px"><b>Multi-person match</b></div><div>${partsHtml(mx)}</div>${all.length>=3&&m.type!=='gauntlet'?'<div class="tiny muted" style="margin-top:4px">Only one loser takes the fall, lower names gain from working with the top star, and the top star does less of the work.</div>':''}`}
  const rr=rateMatch(m,{ppv:sh.ppv,preview:true});if(rr.boil)h+=`<div class="tiny muted" style="margin-top:6px"><b>Bonus</b></div><div><span class="why up">💥 Boiling over ▲</span></div>`;

@@ -871,7 +871,7 @@ function draftTable(m){const g=m.querySelector(':scope>.cgrid');const sc=g&&g.pr
  const l=[...g.querySelectorAll(':scope>[data-tcw]')].map(c=>S.w[c.dataset.tcw]).filter(Boolean);
  const row=w=>{const t=titlesOf(w.id)[0];
   return `<tr tabindex="0" data-id="${w.id}" onclick="showW('${w.id}')" onkeydown="if(event.key==='Enter'){showW('${w.id}')}"><td><span class="nm"><i class="al ${w.al==='f'?'':'hl'}"></i>${esc(w.name)}${t?` <span class="belt">${esc(t.n)}</span>`:''}</span></td>
-  <td style="text-align:left"><span class="fgs">${fgOf(w).map(x=>`<span class="fg-${x}" title="${esc(FG_S[x]||x)}">${fgIc(x)}</span>`).join('')}</span> <span class="dim">${fgOf(w).map(x=>esc(FG_S[x]||x)).join(' · ')}</span></td>
+  <td style="text-align:left"><span class="fgs">${fgMarks(w).map(x=>`<span class="fg-${x}" title="${esc(FG_S[x]||x)}">${fgIc(x)}</span>`).join('')}</span> <span class="dim">${fgMarks(w).map(x=>esc(FG_S[x]||x)).join(' · ')}</span></td>
   <td class="hi">${ovr(w)}</td><td class="${tone(w.ring)}">${Math.round(w.ring)}</td><td class="${tone(w.mic)}">${Math.round(w.mic)}</td><td class="${tone(w.pop)}">${Math.round(w.pop)}</td><td>${dPrice(w)}</td></tr>`};
  g.insertAdjacentHTML('afterend',`<table class="dkrt"><thead><tr>${DCOLS.map(([k,n])=>k?`<th class="${k===ds?'on':''}" onclick="dkDS('${k}')">${n}${k===ds?' ▼':''}</th>`:`<th style="cursor:default;text-align:left">${n}</th>`).join('')}</tr></thead><tbody>${l.map(row).join('')}</tbody></table>${l.length?'':'<p class="muted">Nobody matches those filters.</p>'}`)}
 

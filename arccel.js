@@ -54,6 +54,7 @@ const css=`
 #acl .aclf .sp2{text-align:right;font-size:13px;line-height:1.55;color:var(--mut,#a3a09a)}#acl .aclf .sp2 b{color:var(--text,#f4f1ea);font-weight:700}
 #acl.ace .aclst,#acl.ace .aclf{display:none}#acl.ace .aclc .tkc{--w:150px}
 #acl .aclx{padding:9px 14px;font-size:14px}
+@media(max-height:760px){#acl.ace .aclw{padding-top:max(10px,env(safe-area-inset-top))}#acl.ace .aclc{margin-top:10px}#acl.ace .aclc .tkc{--w:92px}#acl.ace .amst{margin:8px 0 0;zoom:.72}#acl.ace .aclx{padding:5px 12px;font-size:13px}}
 #acl .aclgo{margin-top:auto;padding-top:14px;position:relative}
 #acl .aclgo button{width:100%;min-height:50px;border:0;border-radius:0;background:var(--gold,#f2c14e);color:var(--ink,#09090a);font:900 italic 20px/1 'BC',Impact,sans-serif;text-transform:uppercase;cursor:pointer;animation:aclRise .3s ease-out both,aclPulse 1.6s 1s infinite}
 #acl .aclskip{position:absolute;right:16px;bottom:max(14px,env(safe-area-inset-bottom));font:600 12px 'Barlow',sans-serif;color:#8d877a;letter-spacing:.08em;text-transform:uppercase;pointer-events:none}

@@ -371,9 +371,10 @@ function fgMap(){if(FG)return FG;FG={};FG_RAW.trim().split('\n').forEach(l=>{con
 /* v642: nobody wrestles for the Casuals any more — an old save's or a created wrestler's 'cas' reads as their build's style (Beefy if none) */
 function fgFix(gs,w){return gs.some(g=>g==='cas')?[...new Set(gs.map(g=>g==='cas'?(FG_STYLE[w.st]||'beef'):g))]:gs}
 function fgOf(w){if(!w)return [];const x=typeof S!=='undefined'&&S&&S.fgx&&S.fgx[w.id];if(x&&x.g)return fgFix([x.g],w);if(w.fgc)return fgFix([w.fgc],w);const g=(S&&S.as&&typeof asFg==='function'&&asFg(w.id))||fgMap()[w.id];if(g)return fgFix(g,w);return [FG_STYLE[w.st]||'beef']}
-/* the show's one Ace (ace.js): only while they're on that show. fgWas: the style underneath */
+/* the show's one Ace (ace.js): only while they're on that show. They keep their own style (fgOf); fgMarks puts the spade before it */
 function aceOf(b){const id=typeof S!=='undefined'&&S&&S.ace&&S.ace[b],w=id&&S.w[id];return w&&w.own===b?w:null}
 function isAce(w){return !!(w&&w.own&&typeof S!=='undefined'&&S&&S.ace&&S.ace[w.own]===w.id)}
+const fgMarks=w=>(isAce(w)?['ace']:[]).concat(fgOf(w));window.fgMarks=fgMarks;
 function fgUnd(w){return fgOf(w)[0]==='und'}
 /* the words on a card or profile: "Bloodhounds", "Flippy · Technical", "Undiscovered" */
 function fgWord(w){return fgOf(w).map(g=>FG_S[g]).join(' · ')}
@@ -531,9 +532,9 @@ function fgLbl(g,t){return `<i class="fg-${g}">${fgIc(g)}${t==null?FG_N[g]:t}</i
 /* the key: all five crowds in a row */
 function fgKey(){return FB_G.map(g=>`<span class="fgw fgk">${fgLbl(g)}</span>`).join(' ')}
 /* v398: on cards each group is a solid slanted chip (colored text on photos was hard to read); a second group gets its own chip */
-function fgTag(w,cls){const g=fgOf(w);const card=cls==='tcfg';const ln=g[0]==='und'&&!card&&typeof fgLean==='function'?fgLean(w.id):null;
- /* on the way to being the Ace, or giving it up: the spade's pieces over their style (acefx.js) */const am=card&&typeof aceCardHtml==='function'?aceCardHtml(w):null;if(card)return `<span class="fgw tcfg">${am||''}${(am?g.slice(1):g).map(k=>`<i class="fg-${k}" title="${FG_S[k]}">${fgIc(k)}</i>`).join('')}</span>`;
- return `<span class="fgw ${cls||''}">${g.map(k=>fgLbl(k,FG_S[k])).join('<b>·</b>')}${ln?`<b>·</b>${fgLbl(ln,'leaning '+FG_S[ln])}`:''}</span>`}
+function fgTag(w,cls){const g=fgOf(w),mk=fgMarks(w);const card=cls==='tcfg';const ln=g[0]==='und'&&!card&&typeof fgLean==='function'?fgLean(w.id):null;
+ /* on the way to being the Ace, or giving it up: the spade's pieces over their style (acefx.js) */const am=card&&typeof aceCardHtml==='function'?aceCardHtml(w):null;if(card)return `<span class="fgw tcfg">${am||''}${(am?isAce(w)?g:g.slice(1):mk).map(k=>`<i class="fg-${k}" title="${FG_S[k]}">${fgIc(k)}</i>`).join('')}</span>`;
+ return `<span class="fgw ${cls||''}">${mk.map(k=>fgLbl(k,FG_S[k])).join('<b>·</b>')}${ln?`<b>·</b>${fgLbl(ln,'leaning '+FG_S[ln])}`:''}</span>`}
 window.fgOf=fgOf;window.FG_S=FG_S;window.fgIc=fgIc;window.fgLbl=fgLbl;window.fgKey=fgKey;window.fgUnd=fgUnd;window.fgWord=fgWord;window.fgTag=fgTag;
 /* ===================== v399: THE FAN ENGINE =====================
    Your audience is five groups (S.fb[b]); S.fans[b] stays their sum, so everything that reads the total still works.
@@ -625,7 +626,7 @@ function fbPromo(p,st){return {k:'promo',ids:[p.a,p.b].filter(id=>id&&S.w[id]),s
    and not booking around it, a GM's season on Normal gained -12K fans at .4, +10K at .8 and +44K at 1.2 (of ~385K) */
 let ACE_FEED=.8;
 function fbAce(sg){if(!sg||sg.k!=='match'||!S.ace)return 0;const n=(sg.ids||[]).filter(id=>isAce(S.w[id])).length;return n?ACE_FEED*n/sg.ids.length:0}
-function fbExpo(sg){const e={};const add=(g,v)=>{if(g&&g!=='cas'&&g!=='und'&&g!=='ace')e[g]=(e[g]||0)+v};
+function fbExpo(sg){const e={};const add=(g,v)=>{if(g&&g!=='cas'&&g!=='und')e[g]=(e[g]||0)+v};
  if(sg.k==='promo'){sg.ids.forEach(id=>{const w=S.w[id];if(w&&fgOf(w).includes('chaos'))add('chaos',.6)});return e}/* v642: a Chaotic wrestler's wild promo (was .4) */
  const ws=sg.ids.map(id=>S.w[id]).filter(Boolean);const n=ws.length||1;const tags=[];
  ws.forEach(w=>{const gs=fgOf(w);const t=gs.slice();gs.forEach((g,i)=>add(g,(gs.length>1?(i?.4:.6):1)/n));
