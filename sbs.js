@@ -169,6 +169,14 @@ function cardName(n){n=String(n||'').trim();const own=Object.prototype.hasOwnPro
  if(Array.isArray(own))[sm,mn]=own;else if(own)mn=own;else if(q&&(q[1]+q[3]).trim()){sm=q[2];mn=(q[1]+' '+q[3]).trim()}
  const word=Math.max(...mn.split(/\s+/).map(x=>x.length)),line=sm||mn.length<=17?mn.length:Math.max(word,Math.ceil(mn.length/2)+2),fs=(v,top,min)=>Math.max(min,Math.min(top,1.84/v)).toFixed(4);
  return `<b class="tcn two${sm||mn.length<=17?' one':''}" style="--fs:${fs(line,sm?.12:mn.length<=17?.135:.112,.07)}">${sm?`<small style="--fs:${fs(sm.length,.088,.062)}">${esc(sm)}</small> `:''}<span>${esc(mn)}</span></b>`}
+/* names that don't work as "first names small, last word big" on the reveal's banners (mcName, matchcard.js), set line by line instead:
+   | starts a new line, * marks a big one, _words_ inside a big line stay small, and a line with + only shows in a desktop's main event */
+const POSTER_N={'A woman who is a furry, a maid, and a nun all at once.':'A woman who is|*_a_ furry,|*_a_ maid,|*_and a_ nun|all at once.',
+ "Three Minis in a Trenchcoat, But It's Actually One Guy Doing Amazing Acting":"*Three Minis|in a Trenchcoat|+But It's Actually One Guy Doing Amazing Acting",
+ "A Dog That The Rules Don't Say Is Banned":"*A Dog|That The Rules Don't Say Is Banned",'The Long Way Down to a Cold Dark Place':'*The Long Way Down|to a Cold Dark Place','A Burlap Sack in the Shape of a Man':'*A Burlap Sack|in the Shape of a Man',
+ "Akira Kurosawa's The Seven Samurai":"Akira Kurosawa's|*The Seven Samurai",'Cat from Cats (2019)':'*Cat|from Cats (2019)','The Grinch Who Stole My Heart':'*The Grinch|Who Stole My Heart','Term Life Insurance Plan':'*Term Life|Insurance Plan','Rudy, from Football':'*Rudy,|from Football','Turtle, From Entourage':'*Turtle,|From Entourage','Maisy May, Private Eye':'*Maisy May,|Private Eye'};
+function posterName(n){if(!Object.prototype.hasOwnProperty.call(POSTER_N,n))return '';
+ return `<span class="mcpn">${POSTER_N[n].split('|').map(l=>l[0]==='*'?`<span class="pb">${esc(l.slice(1)).replace(/_(.+?)_/g,'<i>$1</i>')}</span>`:l[0]==='+'?`<span class="ps px">${esc(l.slice(1))}</span>`:`<span class="ps">${esc(l)}</span>`).join(' ')}</span>`}
 /* the staff's pictures: photos everywhere, drawn like the cast in Meatopia (px-*.webp, tools/staff-pics.py) */
 const staffPic=u=>sbsOn()?'px-'+u:u;
 const sbsOn=st=>!!((st||(typeof S!=='undefined'?S:null))||{}).sbs;
