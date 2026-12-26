@@ -35,10 +35,15 @@ function sqLocals(st){if(!st||!st.w||typeof GIMMICKS==='undefined')return [];con
  for(let i=0;i<SQ_LTW;i++){const r=seeded((st.seed||'')+'|ltn|'+i),any=l=>l[Math.floor(r()*l.length)];let nm='';do nm=any(FIRST_F)+' '+any(LAST);while(names.has(nm));names.add(nm);
   put(sqMake(st,'lt-w'+i,nm,'F',any(Object.keys(STYLE_N)),any(['f','h']),'prospect'))}
  return out}
+/* a created wrestler nobody has signed. Working as local talent costs them nothing but a loss on their record: sqPrep notes
+   how they were before the bell, sqAfter puts it back */
+const sqMine=w=>!!w&&!w.own&&!!(w.cw||w.sbo),SQ_WAS=new Map(),SQ_KEEP=['inj','ring','mic','pop','mor','mom','strk','fat','feat','lme'];
 const sqSigned=w=>[S.w].concat(Object.values(S.farm||{}).map(f=>f&&f.r||{})).some(o=>w.rid?!!o[w.rid]:!!w.gim&&Object.values(o).some(x=>x.gim===w.gim));
 /* one for this match: the same division, not already booked, and not an act someone has signed (to a roster or to ROH) */
 function sqLocal(W,brand,card,not){if(!W)return null;const used=new Set();(card||[]).forEach(sl=>{if(sl&&sl.d&&sl.k==='match'&&sl.d.sides)sl.d.sides.flat().forEach(x=>x&&used.add(x))});
  const pool=Object.values(S.w).filter(w=>!w.own&&!w.inj&&w.g===W.g&&!w.cw&&w.id!==W.id&&w.id!==not&&!used.has(w.id));
+ /* v1074: wrestlers you made (w.cw; w.sbo in Meatopia) while nobody has them signed: a third of the time, when there are any */
+ const made=Object.values(S.w).filter(w=>sqMine(w)&&!w.inj&&!w.retd&&w.g===W.g&&w.id!==W.id&&w.id!==not&&!used.has(w.id));if(made.length&&Math.random()<1/3)return made[Math.floor(Math.random()*made.length)];
  let lt=sqLocals(S).filter(w=>w.g===W.g&&w.id!==not&&!used.has(w.id)&&!sqSigned(w));const ind=lt.filter(w=>w.rid);if(Math.random()<Math.min(.5,ind.length/12))lt=ind;/* half the time, an indie name (less often for the women: there are three) */
  if(lt.length)return lt[Math.floor(Math.random()*lt.length)];
  if(!pool.length)return null;
@@ -64,11 +69,12 @@ function sqGain(W,L){const base=L&&L.own?1+Math.max(0,L.pop-45)*.05:1.5;return b
 /* before the bell: local talent who got signed (or hurt) in the meantime is swapped for someone else */
 function sqPrep(m,brand,card){if(!isSq(m)||!m.sides)return;m.winner=0;m.fin='clean';m.stip='std';delete m.bo;if(m.ri&&m.ri.k==='cost')m.ri.k='attack';
  const W=S.w[m.sides[0][0]];const lid=m.sides[1][0];if(isLt(S.w[lid]))sqLocals(S);/* they start every match fresh */const L=lid&&S.w[lid];
- const sgn=isLt(L)&&sqSigned(L);
+ const sgn=isLt(L)&&sqSigned(L);if(sqMine(L))SQ_WAS.set(lid,Object.fromEntries(SQ_KEEP.map(k=>[k,L[k]])));else SQ_WAS.delete(lid);
  if(m.loc&&(!L||sgn||L.inj||(L.own&&L.own!==brand))){const n=sqLocal(W,brand,card,lid);if(n)m.sides[1]=[n.id]}
  if(m.title&&!eligibleTitles(m).includes(m.title))m.title=''}
 /* after the match: the winner's push, the loser's cost, and the log that drives diminishing returns */
 function sqAfter(b,m,res,notes){if(!isSq(m)||m.nc)return;const W=S.w[m.sides[0][0]],L=S.w[m.sides[1][0]];if(!W||!L)return;const mine=b==='p'||ON();
+ if(sqMine(L)&&SQ_WAS.has(L.id)){const o=SQ_WAS.get(L.id);SQ_KEEP.forEach(k=>{if(o[k]===undefined)delete L[k];else L[k]=o[k]});SQ_WAS.delete(L.id)}
  S.sqLog=S.sqLog||{};const k=sqMult(W.id);
  if(sqBackfire(W,L)){W.pop=clamp(W.pop-.75,1,100);W.mom=Math.max(-5,(W.mom||0)-1);morW(L,-4,'Squashed on TV');
   if(mine)notes.push(`😬 The crowd wasn't having it — ${L.name} is the bigger star, and squashing them made ${W.name} look worse, not better.`)}
