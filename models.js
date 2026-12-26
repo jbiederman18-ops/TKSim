@@ -70,7 +70,7 @@ async function raster(svg,w,h,mv){return keep(svg+(mv||''),()=>raster1(svg,w,h,m
 /* the last drawings made: in the editor one thing changes at a time, so most of each picture is there already */
 const KEPT=new Map();
 async function keep(key,make){let v=KEPT.get(key);if(v)KEPT.delete(key);else v=await make();KEPT.set(key,v);if(KEPT.size>16)KEPT.delete(KEPT.keys().next().value);return v}
-async function raster1(svg,w,h,mv){const im=await L.load(svg),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});if(mv)x.translate(mv[0],mv[1]);x.drawImage(im,0,0);return new Uint32Array(x.getImageData(0,0,w,h).data.buffer)}
+const raster1=(...a)=>L.flatPix(...a);
 const px=v=>v>>>24<128?-1:(v&255)<<16|v&0xff00|v>>>16&255;
 /* the commonest colour of a block; a line counts when it fills enough of it */
 const CK=new Int32Array(400),CN=new Int32Array(400);
@@ -131,7 +131,7 @@ function combed(G,ink,r,k,C,c,up,cy,back,cov){const n0=GW*GH,K=hairKey(r),cl=new
   const bow=b+a*a*.12,band=be?.55:curl?.9:Math.abs(bow-.17)<.11||b>.75&&Math.abs(bow-.98)<.10?1:a>.8?.7:.25;
   let t=4.25-Math.max(0,a+.1)*2-Math.max(0,-a-1.05)*1.2-(be?Math.max(0,(j-cy-2)/16)*.8:clamp((b-.55)*.7,0,.5))-(back?.5:0);
   if(a>.6)t=Math.max(t,gold||a<1.2||back?2.6:2.3);
-  t+=s>0?s*band*1.1:s===-3?-9:s;if(band===1&&!s&&a<.45)t+=.3;
+  t+=s>0?s*band*1.1:s===-3?-9:s;if(band===1&&!s&&a<.45)t+=.3;if(['curly','longcurl','prof'].includes(k.h)&&!be)t+=Math.cos(i*.62+j*.22)*Math.cos(j*.36-i*.2)*.55;/* loose curls take the light in patches */else if(['afro','puffpair'].includes(k.h)&&!be)t+=Math.cos(i*.95+j*.3)*Math.cos(j*.95)*.4;/* the shadow side of curls starts curl by curl, not at a line */
   const u=p-GW,w=p-2*GW;if(u>=0&&(cov[u]&&!cl[u]&&!ink[u]||w>=0&&cov[w]&&!cl[w]&&!ink[w]))t-=.9;
   T[p]=s===-3?-3:clamp(Math.round(t),1,5)}
  /* no lone specks */

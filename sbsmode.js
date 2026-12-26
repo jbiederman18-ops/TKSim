@@ -112,7 +112,9 @@ html.mtp .nexav{background-image:url(px-netexecs.webp)}html.mtp .nexav.m-happy{b
 html.mtp #modal .nexboard{background-image:url(px-netboard.webp)}html.mtp #modal .nexboard.m-happy{background-image:url(px-netboard-happy.webp)}html.mtp #modal .nexboard.m-party{background-image:url(px-netboard-party.webp)}html.mtp #modal .nexboard.m-down{background-image:url(px-netboard-down.webp)}
 html.mtp .xrav{background:#1d4c58 url(px-x-redditino.webp) 50% 12%/190% auto no-repeat}html.mtp .xrav.xrm{background:#1d4c58}html.mtp .xrav.xrm img{object-fit:cover;object-position:50% 8%}
 html.mtp .xr-ph .tcf{background:#1d4c58}html.tcards.mtp .xr-ph .tkc .tcp{inset:0}html.tcards.mtp .xr-ph .tkc .tcp img{object-fit:cover;object-position:50% 0}html.mtp #tut .tut-av,html.mtp #modal .cmp-who img{background:#22304a;object-position:50% 12%}
-.fgi.fgpx{fill:currentColor;stroke:none;shape-rendering:crispEdges}
+/* the style marks: 16px everywhere, so a drawn pixel is a whole number of screen pixels on any screen (!important: every list sizes its own icons). On a card they grow with it, in the same whole steps */
+.fgi.fgpx{fill:currentColor;stroke:none;shape-rendering:crispEdges;width:16px!important;height:16px!important;--pxs:16px}
+@media (min-resolution:1.5dppx){.fgi.fgpx{--pxs:8px}}@media (min-resolution:2.5dppx){.fgi.fgpx{--pxs:calc(16px/3)}}
 /* the card: nothing written over the wrestler. A plate in the city's colours holds the words, and the style's mark hangs on its edge */
 .tkc.pxc{--ct:#4a90d8;--pl:#0e1c34}.pxc.blood{--ct:#d83848;--pl:#2a0c18}.pxc.flip{--ct:#2fa860;--pl:#0a2820}.pxc.chaos{--ct:#8c50d8;--pl:#1e0f3c}.pxc.beef{--ct:#d8902c;--pl:#2e1a0c}
 .tkc.pxc .tcf.ph::after,.tkc.pxc .tkst::before{display:none}
@@ -120,7 +122,7 @@ html.mtp .xr-ph .tcf{background:#1d4c58}html.tcards.mtp .xr-ph .tkc .tcp{inset:0
 .tkc.pxc .tcn{font-size:calc(var(--w)*var(--fs));line-height:.95;text-shadow:none}.pxc .tcn span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-wrap:balance}.pxc .tcn.one span{display:block;white-space:nowrap;text-overflow:ellipsis;overflow-wrap:normal}
 .pxc .tcn small{display:block;font-size:calc(var(--w)*var(--fs));line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:color-mix(in srgb,var(--ct) 45%,#fff)}
 .tkc.pxc :is(.tkst,.tcc){text-shadow:none}.tkc.pxc .tkst{margin-top:calc(var(--w)*.02)}.tkc.pxc .tcc{font-size:calc(var(--w)*.095)}.tkc.pxc .tkst+.tcc{margin-top:calc(var(--w)*.01)}
-.tkc.pxc .tcfg{position:absolute;left:5px;bottom:100%;margin:0;gap:0}.tkc.pxc .tcfg i[class]{background:var(--ct);color:#fff6e0;box-shadow:none}.tkc.pxc .tcfg i.fg-ace{background:var(--gold);color:#1b1406}.tkc.pxc .tcfg .fgi{width:80%;height:80%}
+.tkc.pxc .tcfg{position:absolute;left:5px;bottom:100%;margin:0;gap:0}.tkc.pxc .tcfg i[class]{background:var(--ct);color:#fff6e0;box-shadow:none}.tkc.pxc .tcfg i.fg-ace{background:var(--gold);color:#1b1406}.tkc.pxc .tcfg i[class]{min-width:max-content;min-height:max-content}.tkc.pxc .tcfg .fgpx{margin:2px;width:max(var(--pxs),round(calc(var(--w)*.15),var(--pxs)))!important;height:max(var(--pxs),round(calc(var(--w)*.15),var(--pxs)))!important}
 .tkc.pxc .tcgo{top:auto;bottom:100%}.tkc.pxc.ch .tcb{padding-bottom:calc(var(--w)*.2)}
 .sbgrid .pxc .tcc.t{display:none}
 /* a rested wrestler needs no word for it: the line is there when stamina has something to say */.tkc.pxc .tcc.fresh{display:none}
