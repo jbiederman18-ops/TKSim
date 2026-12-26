@@ -49,9 +49,13 @@ function drawBit(w){const x=drawX(w);return x>=.01?`+${fanK(drawFans(x))} fans a
 /* what they bring in, for the short lines */
 function drawSay(w){const x=drawX(w);return x>=.01?`brings +${fanK(drawFans(x))} fans to a main event, +${fanK(drawFans(x,1))} on a PPV`:'on the way to Proven, where the extra fans start'}
 /* the profile's header, under Ring, Mic and Pop: their standing, what they bring and what it's built on */
-function starHero(w){if(S.phase!=='season'&&S.phase!=='over')return '';const d=starDid(w),x=drawX(w),lv=Math.max(1,drawLv(w));
- return `<div class="pf-hl"><div class="pf-hlr"><small>🌟 Headliner</small><b class="${x>=.01?'on':''}">${DRAW_LV[lv-1][1]}</b><span class="drm" role="img" aria-label="${lv} of ${DRAW_LV.length}">${DRAW_LV.map((a,n)=>`<i class="${n<lv?'on':''}"></i>`).join('')}</span></div>
+function starHero(w){if(S.phase!=='season'&&S.phase!=='over')return '';const d=starDid(w),x=drawX(w),lv=Math.max(1,drawLv(w)),bars=DRAW_LV.slice(1);
+ return `<div class="pf-hl"><div class="pf-hlr"><small>🌟 Headliner</small><b class="${x>=.01?'on':''}">${DRAW_LV[lv-1][1]}</b><span class="drm" role="img" aria-label="${lv-1} of ${bars.length}">${bars.map((a,n)=>`<i class="${n<lv-1?'on':''}"></i>`).join('')}</span></div>
   <div class="pf-s">${x>=.01?`<b class="good">+${fanK(drawFans(x))} fans</b> in ${w.own==='p'?'your':'a'} main event · PPV <b class="good">+${fanK(drawFans(x,1))}</b>, +${Math.max(1,Math.round(starBuys(x)*100))}% buys${d?`<br>Built on ${esc(d)}`:''}`:d?`Built on ${esc(d)}. At Proven, they bring extra fans to a main event`:'Titles and PPV main events get them to Proven, and extra fans in a main event'}</div></div>`}
+/* the gold banner in a card's top right corner, from Proven up: the headliner star over one to four pips, the same count as the profile's
+   meter. Everyone else's card stays clean */
+function hlBadge(w){const n=drawLv(w)-1;if(n<1)return '';
+ return `<i class="hlb" role="img" title="${drawName(w)}" aria-label="${drawName(w)}"><svg viewBox="0 0 20 25" aria-hidden="true"><path class="on" d="M10 1.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L10 14.8l-5.2 2.7 1-5.8L1.6 7.6l5.8-.8z"/>${[0,1,2,3].map(k=>`<rect class="${k<n?'on':''}" x="${1.2+k*4.6}" y="19.5" width="3.8" height="4"/>`).join('')}</svg></i>`}
 /* the profile's Contract section */
 function starRow(w){return w.own&&(S.phase==='season'||S.phase==='over')&&starPay(w)?`<div class="pf-s pf-wo">💰 <b>Next deal:</b> asks ${moSal(askSal(w))}.</div>`:''}
 const drawFans=(x,ppv)=>Math.round(x*DRAW_F*(ppv?DRAW_P:1)/100)*100;
@@ -60,7 +64,7 @@ const fanK=n=>`${+(n/1000).toFixed(1)}K`;
 /* the main event's draw, read at the bell: {fans, x: the raises that count, say} or null */
 function starDraw(ids,b,ppv){const l=ids.map(id=>S.w[id]).filter(w=>w&&w.own===b).map(w=>[w,drawX(w)]).filter(a=>a[1]>=.01).sort((p,q)=>q[1]-p[1]).slice(0,DRAW_N);if(!l.length)return null;
  const x=l.reduce((a,p)=>a+p[1],0),fans=drawFans(x,ppv);return {fans,x,say:`🌟 ${l.map(p=>p[0].name).join(' and ')} headlined: +${fanK(fans)} fans${ppv?' and more PPV buys':''}.`}}
-Object.assign(window,{starDraw,drawX,starBuys,srOf,starAdd,starX,starDid,starPay,starTip,starRow,starHero,drawLv,drawName,drawSay,drawBit});
+Object.assign(window,{starDraw,drawX,starBuys,srOf,starAdd,starX,starDid,starPay,starTip,starRow,starHero,hlBadge,drawLv,drawName,drawSay,drawBit});
 hookStep('applyMatch','star raises',{before(c,m){const t=m&&m.title&&S.titles[m.title];c.h=t?t.holders.slice().sort().join():null},
  after(c,out,m,res,ctx){try{if(!m||!m.sides||m.nc||m.type==='squash')return;const win=m.sides[m.winner]||[],all=m.sides.flat();const t=m.title&&S.titles[m.title];
   if(t&&t.holders.length&&t.holders.slice().sort().join()!==c.h)t.holders.forEach(id=>{if(win.includes(id))starAdd(S.w[id],'t')});
