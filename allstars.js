@@ -3,6 +3,7 @@
    and joshi) from the 1980s to the 2020s, each at their peak. Era promotion letter J = Japan, M = Mexico.
    Same columns as RAW (index.html): name|gender|style|align|ring|mic|pop.
    Stats are on the base game's curve (same ring median, a touch more pop at the top) so growth, arcs and the cap still work.
+   PAC left the roster in v1069; his lines in the tables below stay for the games already under way that have him.
    No BORN entries on purpose: peak versions don't age or retire. */
 const AS_RAW=`Hulk Hogan|M|sh|f|65|94|99
 Stone Cold Steve Austin|M|br|f|88|98|99
@@ -164,7 +165,6 @@ Konosuke Takeshita|M|te|h|90|50|72
 Kazuchika Okada|M|te|h|94|70|81
 Malakai Black|M|te|h|83|75|72
 Rey Fénix|M|fl|f|90|38|72
-PAC|M|fl|h|90|75|70
 Penta|M|fl|f|85|50|79
 LA Knight|M|sh|f|73|90|82
 Bron Breakker|M|pw|h|85|63|84
