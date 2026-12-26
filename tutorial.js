@@ -154,9 +154,14 @@ const TUT_STEPS=[
 let TUT_MEM=null;
 function tutStore(){if(TUT_MEM)return JSON.parse(TUT_MEM);try{return JSON.parse(localStorage.getItem(TUT_KEY))||{}}catch(e){return {}}}
 function tutPut(o){TUT_MEM=JSON.stringify(Object.assign(tutStore(),o));try{if(typeof lsPut==='function')lsPut(TUT_KEY,TUT_MEM);else localStorage.setItem(TUT_KEY,TUT_MEM)}catch(e){}}
-function tutTipsOn(){return tutStore().tips===true}
-/* the games that have had their first-week tour */
-function tutWeekSeen(){const l=tutStore().wk;return Array.isArray(l)&&l.includes(S.seed)}
+/* the games the player opened with "Skip tutorial" (their answer to X Redditino): no tour, walkthrough or tip starts on its own
+   in them. Starting the orientation or turning coach tips on in the ⚙️ menu takes the game off the list. */
+function tutOff(){const l=tutStore().off;return !!S&&Array.isArray(l)&&l.includes(S.seed)}
+function tutOffPut(){if(!tutOff())tutPut({off:(tutStore().off||[]).slice(-29).concat(S.seed)})}
+function tutBackOn(){if(!tutOff())return;tutPut({off:tutStore().off.filter(x=>x!==S.seed)});if(S.phase!=='draft')tutWeekMark(S.seed)}
+function tutTipsOn(){return tutStore().tips===true&&!tutOff()}
+/* the games that have had their first-week tour, or skipped it with the rest */
+function tutWeekSeen(){const l=tutStore().wk;return tutOff()||Array.isArray(l)&&l.includes(S.seed)}
 function tutWeekMark(seed){const l=Array.isArray(tutStore().wk)?tutStore().wk:[];if(!l.includes(seed))tutPut({wk:l.slice(-29).concat(seed)})}
 /* v541: the tab walkthroughs each game still has coming, as [seed, [tabs]]. Finishing the first-week tour lines up all of
    them; skipping it drops them. A game with no entry has none waiting. */
@@ -268,6 +273,7 @@ function tutAuto(){/* v238: a draft-tour offer left unanswered (say, on auto-dra
     Skip tour is still there, and finishing or skipping it marks it done on this device. Not in the WWE supplemental draft,
     and not for someone who has already started picking. */
  if(xrIntroDue())return xrIntro();
+ if(tutOff())return;
  if(S.phase==='draft'&&!(st.draft>0)&&S.draft&&!S.draft.supp&&!S.draft.rd&&!(typeof draftRoster==='function'&&draftRoster('p').length))return tutStart('draft');
  if(S.phase!=='season'||typeof tab==='undefined')return;
  /* every new game, once (remembered by the game's seed, so having taken it in another game doesn't count): the first two
@@ -325,7 +331,10 @@ const COACH_OPEN="Listen up, you green-ass rookie. I don't know what backwater s
 const COACH_REPLY="Yes sir, I'm so sorry for my hometown.";
 function coachIntro(then){if(XR_INTRO||typeof openModal!=='function')return then();XR_INTRO={kind:'coach',lines:[COACH_OPEN],i:0,then};xrIntroPage()}
 function xrIntro(){if(XR_INTRO||typeof openModal!=='function')return;
- const lines=xrIntroLine();XR_INTRO={lines,i:0};xrIntroPage()}
+ const lines=xrIntroLine();XR_INTRO={lines,i:0,choices:XR_ANSWERS};xrIntroPage()}
+/* the two answers that end the opening: `skip` turns the tutorial off for this game */
+const XR_ANSWERS=[{label:'✨ "I\'m ready to make some magic."',sub:'Skip tutorial',skip:true},
+ {label:'😵 "What are you talking about right now, help me?"',sub:'Tutorials on'}];
 /* v418: it plays as a cutscene — a stage with X Redditino on camera, his name tab on the dialogue box, each
    paragraph typed out with the dialogue blips, a BOSS! shout to wake you, and a LET'S GO! as you head into the draft.
    Tap the box (or the button on the last page) to keep it moving; a tap mid-line finishes the line. */
@@ -334,12 +343,12 @@ const xrRM=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce
 /* the cutscene's speaker: X Redditino (Fax Hotlineo in All Stars), or the Coach who runs the Rookie orientation */
 const xrCoach=()=>!!(XR_INTRO&&XR_INTRO.kind==='coach');
 function xrWho(){if(XR_INTRO&&XR_INTRO.who)return XR_INTRO.who;return xrCoach()?{n:'THE COACH',r:'Head Trainer',img:'coach.webp'}:xrIs90()?{n:'Fax Hotlineo',r:'Head of PR',img:'fax-hotlineo.webp'}:{n:'X Redditino',r:'Head of PR',img:'x-redditino.webp'}}
-function xrBtn(){if(XR_INTRO&&XR_INTRO.reply)return `<span class="key"><span>A</span></span><div>${esc(XR_INTRO.reply)}</div>`;return xrCoach()?`<span class="key"><span>A</span></span><div>😰 "${esc(COACH_REPLY)}"</div>`:`<span class="key"><span>A</span></span><div>✨ "Let's go make some magic."</div>`}
+function xrBtn(){if(XR_INTRO&&XR_INTRO.reply)return `<span class="key"><span>A</span></span><div>${esc(XR_INTRO.reply)}</div>`;return xrCoach()?`<span class="key"><span>A</span></span><div>😰 "${esc(COACH_REPLY)}"</div>`:`<span class="key"><span>A</span></span><div>Continue</div>`}
 function xrStage(){return `<div class="sd solo xr-sd" id="sd" onclick="xrIntroTap()"><div class="sdpan" id="sdpan"><div class="sdc ca xr-c">
  <div class="sdph tcin xr-ph" id="xrPh"><div class="tkc"><div class="tcf ph"><div class="tcp"><img src="${staffPic(xrWho().img)}" alt=""></div><div class="tcb"><b class="tcn">${xrWho().n}</b><span class="tcc t">${xrWho().r}</span></div></div></div></div></div></div>
  <div class="sdflash" id="sdflash"></div><div class="sdfx" id="sdfx"></div></div>`}
 function xrBox(){return `<div class="sdbox k-q" id="sdbox" onclick="xrIntroTap()"><div class="sdtab other">${xrWho().n}</div><div class="sdsay" id="sdsay"></div><span class="sdnx" id="sdnx">▼</span></div>`}
-function xrLow(last){const X=XR_INTRO;if(last&&X&&X.choices&&!X.picked)return X.choices.map((c,i)=>`<button class="choice xr-go"${i?'':' id="xriGo"'} onclick="event.stopPropagation();xrChoose(${i})"><span class="key"><span>${'AB'[i]||''}</span></span><div>${esc(c.label)}</div></button>`).join('');return last?`<button class="choice xr-go" id="xriGo" onclick="xrIntroTap()">${xrBtn()}</button>`:`<div class="sdhint" id="xriGo">Tap to continue</div>`}
+function xrLow(last){const X=XR_INTRO;if(last&&X&&X.choices&&!X.picked)return X.choices.map((c,i)=>`<button class="choice xr-go"${i?'':' id="xriGo"'} onclick="event.stopPropagation();xrChoose(${i})"><span class="key"><span>${'AB'[i]||''}</span></span><div>${esc(c.label)}</div>${c.sub?`<div class="muted tiny">${esc(c.sub)}</div>`:''}</button>`).join('');return last?`<button class="choice xr-go" id="xriGo" onclick="xrIntroTap()">${xrBtn()}</button>`:`<div class="sdhint" id="xriGo">Tap to continue</div>`}
 /* XR_OWN: the scene is opening its own sheet. Any other sheet that opens over it (a league's turn-alerts prompt, a notice)
    pauses the scene instead: it isn't counted as played, and it starts again once that sheet is closed */
 let XR_OWN=false;
@@ -362,8 +371,8 @@ function xrType(){const X=XR_INTRO;if(!X)return;const el=document.getElementById
  const t=X.lines[X.i],last=X.i>=X.lines.length-1;if(!el)return;if(nx)nx.classList.remove('on');
  const low=document.getElementById('xriLow');if(low)low.innerHTML=xrLow(false);
  if(ph){ph.classList.remove('talk');void ph.offsetWidth;ph.classList.add('talk')}
- const fin=()=>{clearInterval(X.iv);X.iv=null;X.typing=null;el.textContent=t;if(nx)nx.classList.add('on');
-  if(last&&low){low.innerHTML=xrLow(true);try{MODAL_AT=Date.now()}catch(e){}/* the tap that finished the line can't also fire the button */}};
+ const fin=()=>{clearInterval(X.iv);X.iv=null;X.typing=null;el.textContent=t;const ask=last&&X.choices&&!X.picked;if(nx&&!ask)nx.classList.add('on');
+  if(last&&low){low.innerHTML=xrLow(true);low.classList.toggle('xr-two',!!ask&&X.choices.length===2);if(ask){const sh=low.closest('.sheet');if(sh)sh.scrollTop=sh.scrollHeight}try{MODAL_AT=Date.now()}catch(e){}/* the tap that finished the line can't also fire the button */}};
  if(xrRM()){fin();return}
  const A=document.createTextNode(''),H=document.createElement('span');H.className='sdtw';H.textContent=t;el.textContent='';el.append(A,H);
  let i=0;X.typing=fin;X.iv=setInterval(()=>{i+=2;A.data=t.slice(0,i);if(H.firstChild)H.firstChild.data=t.slice(i);try{if(window.SFX)SFX.blip()}catch(e){}if(i>=t.length)fin()},20)}
@@ -373,14 +382,15 @@ window.xrIntroTap=function(){const X=XR_INTRO;if(!X||X.busy)return;
  X.i++;xrType()};
 window.xrIntroNext=window.xrIntroTap;
 /* a scene with choices ({label, then:[lines], end}) waits on its last line for one; the speaker answers it, then the scene ends */
-window.xrChoose=function(i){const X=XR_INTRO;const c=X&&X.choices&&X.choices[i];if(!c||X.picked||X.busy||X.typing)return;X.picked=i+1;X.lines=X.lines.concat(c.then||[]);if(c.end)X.reply=c.end;
+window.xrChoose=function(i){const X=XR_INTRO;const c=X&&X.choices&&X.choices[i];if(!c||X.picked||X.busy||X.typing)return;X.picked=i+1;X.skip=!!c.skip;X.lines=X.lines.concat(c.then||[]);if(c.end)X.reply=c.end;
  if(X.i>=X.lines.length-1){X.busy=true;return xrShout(X.go||"Let's go!",'gold',()=>xrIntroDone())}X.i++;xrType()};
 /* a cutscene in the same style for any other file: {who:{n,r,img},lines,reply,shout,go,hd:[title,sub,tag],then} */
 window.storyScene=function(o){if(XR_INTRO||typeof openModal!=='function'){if(o&&o.then)o.then();return}XR_INTRO=Object.assign({kind:'story',i:0},o);xrIntroPage()};
-/* however the sheet closes (the button, swipe-down, back, tapping outside), the opening counts as played and the draft
-   tour starts right away, even on a device that has seen it before */
-function xrIntroEnd(){if(!XR_INTRO)return;if(XR_INTRO.then){const then=XR_INTRO.then;XR_INTRO=false;const md=document.getElementById('modal');if(md)delete md.dataset.xri;if(then)try{then()}catch(e){}return}XR_INTRO=false;const md=document.getElementById('modal');if(md)delete md.dataset.xri;const l=tutStore().xri;const seen=Array.isArray(l)?l.slice(-30):[];if(S&&!seen.includes(S.seed))seen.push(S.seed);tutPut({xri:seen});
- if(S&&S.phase==='draft'&&S.draft&&!S.draft.supp&&!S.draft.rd&&!TUT){try{tutStart('draft')}catch(e){}}
+/* however the sheet closes (a button, swipe-down, back, tapping outside), the opening counts as played and the draft
+   tour starts right away, even on a device that has seen it before, unless the answer was to skip the tutorial */
+function xrIntroEnd(){if(!XR_INTRO)return;const X=XR_INTRO;if(XR_INTRO.then){const then=XR_INTRO.then;XR_INTRO=false;const md=document.getElementById('modal');if(md)delete md.dataset.xri;if(then)try{then()}catch(e){}return}XR_INTRO=false;const md=document.getElementById('modal');if(md)delete md.dataset.xri;const l=tutStore().xri;const seen=Array.isArray(l)?l.slice(-30):[];if(S&&!seen.includes(S.seed))seen.push(S.seed);tutPut({xri:seen});
+ if(X.skip)tutOffPut();else if(X.picked&&tutStore().tips===false)tutPut({tips:true});
+ if(!X.skip&&S&&S.phase==='draft'&&S.draft&&!S.draft.supp&&!S.draft.rd&&!TUT){try{tutStart('draft')}catch(e){}}
  if(!TUT)setTimeout(()=>{try{tutAuto()}catch(e){}},250)}
 /* closing the sheet ends the scene (the closeModal hook); end it here only if that didn't, and never end a scene it started */
 window.xrIntroDone=function(){const X=XR_INTRO;if(X&&X.iv)clearInterval(X.iv);if(typeof closeModal==='function')closeModal();if(XR_INTRO===X)xrIntroEnd()};
@@ -394,6 +404,8 @@ html.tcards #modal .xr-w .sdph.xr-ph>.tkc{--w:170px}
 html.tcards .xr-ph .tkc .tcf::before{background:var(--gold)}
 html.tcards .xr-ph .tkc .tcp{inset:3% 2% 0 6px}html.tcards .xr-ph .tkc .tcp img{object-fit:contain;object-position:50% 100%}
 .xr-w .sdbox{min-height:150px}
+.xr-two .xr-go{align-content:center}.xr-two .xr-go+.xr-go{margin-top:0}
+@media (min-width:700px){.xr-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.xr-two .xr-go+.xr-go{margin-top:12px}}
 .xr-go{margin-top:12px;animation:sdin .3s ease-out}`;document.head.appendChild(c)})();
 
 /* v418: the draft holds still — the rival stays off the clock and "The pick is in" waits — while the opening or the draft tour
@@ -403,7 +415,7 @@ function draftHold(){if(!S||S.phase!=='draft')return false;
  if(TUT||TUT_OFFER||XR_INTRO||titleUp())return true;
  const m=document.getElementById('modal');if(m&&!m.classList.contains('hidden'))return true;
  if(xrIntroDue())return true;
- return !(tutStore().draft>0)&&!!S.draft&&!S.draft.supp&&!S.draft.rd&&!(typeof draftRoster==='function'&&draftRoster('p').length)}
+ return !tutOff()&&!(tutStore().draft>0)&&!!S.draft&&!S.draft.supp&&!S.draft.rd&&!(typeof draftRoster==='function'&&draftRoster('p').length)}
 window.draftHold=draftHold;
 
 /* v350: a tip counts as seen only if it was seen after its text last changed (its `since`), so a reworded tip comes up again once */
@@ -426,7 +438,7 @@ function tutTips(ids){if(TUT||TUT_OFFER)return;const st=tutStore(),seen=st.seen|
 /* ---------- the first show's reveal ---------- */
 /* Once per new game (remembered by the game's seed), in the week 1 two-show reveal: when your first segment has landed and its line has drawn. Returns a promise that settles when the player is done (the reveal waits on
    it), or null when there's nothing to show. */
-function tutReveal(){if(TUT||!S||typeof SRV==='undefined'||!SRV||SRV.tv||!SRV.two||(S.camp&&!ON()))return null;if(tutStore().season<0)return null;
+function tutReveal(){if(TUT||!S||typeof SRV==='undefined'||!SRV||SRV.tv||!SRV.two||(S.camp&&!ON()))return null;if(tutStore().season<0||tutOff())return null;
  const o=SRV.o;if(!o||o.week!==1||(S.season||1)!==1)return null;
  const seen=Array.isArray(tutStore().rvl)?tutStore().rvl:[];if(seen.includes(S.seed))return null;
  const steps=TUT_STEPS.filter(s=>s.track==='reveal');if(!steps.length||!steps.every(s=>tutFind(s)))return null;
@@ -437,9 +449,9 @@ window.tutReveal=tutReveal;
 /* ---------- Game menu card ---------- */
 function tutMenuCard(){if(!S)return '';const dr=S.phase==='draft',on=tutTipsOn();
  return `<div class="card"><div class="h small">How to play</div><div class="srows">
- ${toolRow('🎓','Rookie orientation',dr?'THE COACH walks you through the draft':'THE COACH on how you win the fan war',`tutStart('${dr?'draft':'season'}')`)}
+ ${toolRow('🎓','Rookie orientation',dr?'THE COACH walks you through the draft':'THE COACH on how you win the fan war',`tutBackOn();tutStart('${dr?'draft':'season'}')`)}
  <details class="sguide"><summary class="card otool"><span class="oti">📖</span><span class="ott"><b>How it all works</b><span>The full rulebook</span></span><span class="otc">›</span></summary><div class="sgb">${howtoHtml()}</div></details></div>
- <div class="row sb settog"><span>Coach tips<span class="muted tiny">The first time something new comes up</span></span>${onOff('Coach tips',on,'tutPut({tips:true,seen:{}});render()','tutPut({tips:false});render()')}</div></div>`}
+ <div class="row sb settog"><span>Coach tips<span class="muted tiny">The first time something new comes up</span></span>${onOff('Coach tips',on,'tutBackOn();tutPut({tips:true,seen:{}});render()','tutPut({tips:false});render()')}</div></div>`}
 
 /* ---------- hooks into the game ---------- */
 (function(){
