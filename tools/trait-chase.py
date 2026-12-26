@@ -17,7 +17,7 @@ one: it never plays a blood feud's own ending (Storyteller), so a straggler ther
 
 Storyteller asks for two finished stories, and the bot never runs an arc for it, so it only has to finish half of those.
 
-Current baseline (v1043, goals started from zero, no head start): bronze about 6 weeks, silver 7, gold 12.
+Current baseline (v1044, goals started from zero, no head start): bronze about 6 weeks, silver 7, gold 12.
 """
 import argparse, asyncio, collections, json, math, os, random, socket, statistics as st, subprocess, sys, time
 from playwright.async_api import async_playwright

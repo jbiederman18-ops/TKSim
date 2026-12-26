@@ -10,11 +10,11 @@ a star a season. It fails when a trait makes its holder's matches worse on avera
 
 Not every trait shows here. Per use, in raw points shared by the match (9.5 to a star): Showstopper .37 stars in a singles main event,
 Big Match .47 on a PPV, Tag Specialist .42 in a tag match, Mouthpiece .34-.56 a promo. Workhorse, Iron Body, Heat Magnet, Crowd Favorite and
-Highlight Machine work between matches. Giving a whole roster the trait for a year (v1043, 14 games, +-27K fans): Storyteller +148K,
+Highlight Machine work between matches. Giving a whole roster the trait for a year (v1044, 14 games, +-27K fans): Storyteller +148K,
 Mouthpiece +91K, Big Match +58K, Crowd Favorite +45K, Showstopper +44K (one holder a night), Heat Magnet +19K, Highlight Machine +14K
 (4 holders); Workhorse and Iron Body cut injuries by about a half and a third.
 
-Baseline (v1043), built / any foe, own style: Daredevil .18/.06, Storyteller .18/.27, Monster .17/.08, Submission Specialist .15/.01,
+Baseline (v1044), built / any foe, own style: Daredevil .18/.06, Storyteller .18/.27, Monster .17/.08, Submission Specialist .15/.01,
 Dirty Brawler .12/0, Underdog .10/.13, Ring General .09/.12, Hard Hitter .07, Suplex Machine .05, Powerhouse .05, Bleeder .03, Mighty Mouse
 0/.09. A trait from another style is worth about .1 more against any foe when it softens a clash, and nothing extra when it doesn't.
 """
