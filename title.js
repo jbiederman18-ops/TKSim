@@ -44,14 +44,15 @@ function plate(g){if(!g)return `<button class="ttgo first" onclick="titleNew()">
  const st=t?`--b0:${t.pal[0]};--b1:${t.pal[1]};--ba:${t.pal[2]};--bb:${t.pal[3]};--bart:${t.art.bk||'none'}`:'';
  const sub=[g.sub&&g.k==='league'?g.sub.replace(/^League \w+ · /,''):g.sub,g.fans?fmtFans(g.fans)+' fans':''].filter(Boolean).join(' · ');
  return `<button class="ttgo" style="${st}" onclick="titlePlay()"><span class="ttk">${turn?"It's your turn":'Continue'}</span><b class="ttn">${s.p?brNameId(lk,s.p):esc(g.t)}</b><span class="tts">${esc([s.p?(s.ai?'vs '+s.ai:g.t):'',sub].filter(Boolean).join(' · '))}</span></button>`}
+/* two tiles to a row, each name on two lines; a note goes above the name, and only when it says something the player needs */
 function menu(l,g){const wait=l.filter(x=>x.turn==='mine'&&x!==g).length;
- const row=(t,f,note)=>`<button class="ttm" onclick="${f}"><b>${t}</b>${note?`<span>${note}</span>`:''}</button>`;
- return `${g?row('New game','titleNew()'):''}
- ${l.length?row('Your games','openGames()',wait?`Your turn in ${wait} league${wait>1?'s':''}`:''):''}
- <button class="ttm" disabled><b>Battle for Meatopia</b></button>
- ${row('Create a wrestler','openCaws()')}
- ${row('Online league','titleLeague()')}
- ${row('Training camp','titleCamp()')}`}
+ const tile=(t,f,note)=>`<button class="ttm" ${f?`onclick="${f}"`:'disabled'}>${note?`<span>${note}</span>`:''}<b>${t.replace('|',' <br>')}</b></button>`;
+ return [g&&tile('New|game','titleNew()'),
+  l.length&&tile('Your|games','openGames()',wait?`Your turn in ${wait}${wait>1?' leagues':' league'}`:''),
+  tile('Battle for|Meatopia','','Coming soon'),
+  tile('Create a|wrestler','openCaws()'),
+  tile('Online|league','titleLeague()'),
+  tile('Training|camp','titleCamp()')].filter(Boolean).join('')}
 function html(){const l=games(),g=target(l),as=live(g)?S.as:g&&g.as;
  return `<div class="tthand" aria-hidden="true" style="--cardbg:url(${as?'card-bg-80s.jpg':'card-bg.jpg'})">${LIGHTS}${cards(g)}</div>
  <div class="ttmain"><h1 class="ttlogo">TKSIM</h1><nav class="ttnav" aria-label="Main menu">${plate(g)}<div class="ttms">${menu(l,g)}</div></nav>
@@ -102,8 +103,16 @@ window.titleSaves=function(){openModal(`<div class="h mhd">Saves &amp; backups</
 
 /* ---------------- a mouse and keyboard: arrows walk the menu; the game's own shortcuts wait ---------------- */
 window.addEventListener('keydown',e=>{if(!UP||modalUp()||e.ctrlKey||e.metaKey||e.altKey)return;
- const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];
- if(d){const l=[...document.querySelectorAll('#ttl button:enabled')];const i=l.indexOf(document.activeElement);l[i<0?0:(i+d+l.length)%l.length].focus();e.preventDefault();e.stopPropagation()}
+ const d={ArrowDown:[0,1],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowLeft:[-1,0]}[e.key];
+ if(d){const l=[...document.querySelectorAll('#ttl button:enabled')],at=document.activeElement;
+  if(!l.includes(at))l[0].focus();
+  else{/* the nearest button that way, keeping to the same column or row where there is one */
+   const a=at.getBoundingClientRect(),gap=(p,q,r,s)=>Math.max(0,r-q,p-s);let best=null,min=1/0;
+   for(const b of l){if(b===at)continue;const r=b.getBoundingClientRect(),dx=r.left-a.left,dy=r.top-a.top;
+    if(d[0]?(dx*d[0]<=1||gap(a.top,a.bottom,r.top,r.bottom)>0):dy*d[1]<=1)continue;
+    const c=d[0]?Math.abs(dx):Math.abs(dy)+gap(a.left,a.right,r.left,r.right)*.1+Math.abs(dx)*.01;if(c<min){min=c;best=b}}
+   if(best)best.focus()}
+  e.preventDefault();e.stopPropagation()}
  else if(e.key==='Enter'&&document.activeElement===document.body){e.preventDefault();e.stopPropagation();titlePlay()}
  else if(/^[0-9]$/.test(e.key))e.stopPropagation()},true);
 
