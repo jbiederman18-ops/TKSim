@@ -37,18 +37,22 @@ function starDid(w){const r=srOf(w);if(!r)return '';const l=[];
 function starPay(w){const x=starX(w);if(x<=1||!w.own)return 0;return Math.max(0,askSal(w)-Math.max(sal(w),Math.round(mkt(w)*askX(w)/x)))}
 /* What the player reads is one idea, their draw: what they achieve makes them a draw, and a draw costs more. Never write it the other way
    round (paying someone doesn't make them draw), and never say "star raise" on screen: that's the code's word for the price */
-function starTip(w){const p=starPay(w);return p?` 🌟 ${moSal(p)} of their price is for ${drawWhy(w)}: ${starDid(w)}.`:''}
-function drawWhy(w){return drawX(w)>=.01?'the crowd they draw':'the name they\'re making'}
+/* how big a draw they are, in five steps. Minor is anything under the floor: too small to bring extra fans */
+const DRAW_LV=[[0,'Minor'],[DRAW_MIN,'Solid'],[.32,'Big'],[.45,'Huge'],[SR_CAP,'Blockbuster']];
+function drawLv(w){const r=srOf(w);if(!r)return 0;const l=Math.max(r.p||0,sum(r));return DRAW_LV.filter(a=>l>=a[0]+(a[0]===DRAW_MIN?.01:-1e-9)).length}
+const drawName=w=>`${DRAW_LV[Math.max(1,drawLv(w))-1][1]} draw`;
+function starTip(w){const p=starPay(w);return p?` 🌟 ${drawName(w)}: adds ${moSal(p)} to their price.`:''}
 /* the profile's Contract section */
 function starRow(w){if(!w.own||S.phase!=='season'&&S.phase!=='over')return '';const d=starDid(w),x=drawX(w);if(!d)return '';const p=starPay(w);
- return `<div class="pf-s pf-wo">🌟 <b>${x>=.01?'Draw:':'Becoming a draw:'}</b> ${x>=.01?`+${fanK(drawFans(x))} fans when they main event, or +${fanK(drawFans(x,1))} and ${Math.max(1,Math.round(starBuys(x)*100))}% more buys on a PPV. Built on ${esc(d)}.`:`${esc(d)} so far. With more big moments they\'ll bring extra fans to your main event.`}</div>${p?`<div class="pf-s pf-wo">💰 <b>Next deal:</b> asks ${moSal(askSal(w))}, and ${moSal(p)} of it is for ${drawWhy(w)}.</div>`:''}`}
+ const lv=drawLv(w),m=`<span class="drm" role="img" aria-label="${lv} of ${DRAW_LV.length}">${DRAW_LV.map((a,n)=>`<i class="${n<lv?'on':''}"></i>`).join('')}</span>`;
+ return `<div class="pf-s pf-wo">🌟 <b>${drawName(w)}</b> ${m}<br>${x>=.01?`+${fanK(drawFans(x))} fans when they main event, or +${fanK(drawFans(x,1))} and ${Math.max(1,Math.round(starBuys(x)*100))}% more buys on a PPV.`:`From Solid up, they bring extra fans when they main event.`} Built on ${esc(d)}.</div>${p?`<div class="pf-s pf-wo">💰 <b>Next deal:</b> asks ${moSal(askSal(w))}. ${moSal(p)} of it is for how well they draw.</div>`:''}`}
 const drawFans=(x,ppv)=>Math.round(x*DRAW_F*(ppv?DRAW_P:1)/100)*100;
 const starBuys=x=>x*DRAW_G;
 const fanK=n=>`${+(n/1000).toFixed(1)}K`;
 /* the main event's draw, read at the bell: {fans, x: the raises that count, say} or null */
 function starDraw(ids,b,ppv){const l=ids.map(id=>S.w[id]).filter(w=>w&&w.own===b).map(w=>[w,drawX(w)]).filter(a=>a[1]>=.01).sort((p,q)=>q[1]-p[1]).slice(0,DRAW_N);if(!l.length)return null;
  const x=l.reduce((a,p)=>a+p[1],0),fans=drawFans(x,ppv);return {fans,x,say:`🌟 ${l.map(p=>p[0].name).join(' and ')} drew +${fanK(fans)} fans${ppv?' and sold more PPV buys':''}.`}}
-Object.assign(window,{starDraw,drawX,starBuys,srOf,starAdd,starX,starDid,starPay,starTip,starRow,drawWhy});
+Object.assign(window,{starDraw,drawX,starBuys,srOf,starAdd,starX,starDid,starPay,starTip,starRow,drawLv,drawName});
 hookStep('applyMatch','star raises',{before(c,m){const t=m&&m.title&&S.titles[m.title];c.h=t?t.holders.slice().sort().join():null},
  after(c,out,m,res,ctx){try{if(!m||!m.sides||m.nc||m.type==='squash')return;const win=m.sides[m.winner]||[],all=m.sides.flat();const t=m.title&&S.titles[m.title];
   if(t&&t.holders.length&&t.holders.slice().sort().join()!==c.h)t.holders.forEach(id=>{if(win.includes(id))starAdd(S.w[id],'t')});

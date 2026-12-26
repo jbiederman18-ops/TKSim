@@ -307,7 +307,7 @@ function negWhy(w){const l=[],m=Math.round(w.mor),mx=morAsk(w)-1,mw=typeof moodW
  add(mw[0],`${mw[1]} (morale ${m})`,[Math.abs(mx)>=.005?negAsks(mx):'asks market price',Math.abs(ml)>=.005?(ml>0?'deals easier':'walks easier'):'',ml<=-.005?'lowballs sting':''].filter(Boolean).join(' · '),mx>.005?'bad':mx<-.005?'good':'');
  if(Math.abs(sh)>=.005)add(sh>0?'🔥':'🧊',sh>0?'Your show is hot':'Your show is behind',`${negAsks(sx)} · ${sh>0?'deals easier':'walks easier'}`,sh>0?'good':'bad');
  if(w.pop>=70)add('⭐',w.pop>=80?'Top star':'Big name',`${negAsks(popAsk(w)-1)}${w.pop>=80?' · walks easier · lowballs sting':''}`,'bad');
- {const sp=typeof starPay==='function'?starPay(w):0;if(sp)add('🌟',`${drawX(w)>=.01?'They draw a crowd':'They\'re making a name'}: ${starDid(w)}`,`asks ${moSal(sp)} more`,'bad')}
+ {const sp=typeof starPay==='function'?starPay(w):0;if(sp)add('🌟',`${drawName(w)}: ${starDid(w)}`,`asks ${moSal(sp)} more`,'bad')}
  if(w.trust)add('💔',`${w.trust} broken promise${w.trust>1?'s':''}`,'walks easier · lowballs sting','bad');
  if(w.con>4)add('📅','Plenty of time left','deals easier','good');else if(w.con<=1)add('⏳','Last show on their deal','walks easier','bad');
  return l}

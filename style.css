@@ -1711,3 +1711,6 @@ html.lk-hy .sguide>summary::-webkit-details-marker{display:none}
 html.lk-hy .sguide[open]>summary .otc{transform:rotate(90deg)}
 html.lk-hy .sgb{padding:4px 2px 0}
 html.lk-hy .synctxt{width:100%;font-size:11px;background:var(--s2);color:var(--mut);border:1px solid var(--line);border-radius:0;padding:8px}
+
+/* how big a draw they are: five steps on the profile (starraise.js) */
+.drm{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}.drm i{width:14px;height:6px;background:var(--line)}.drm i.on{background:var(--gold)}
