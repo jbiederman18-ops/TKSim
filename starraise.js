@@ -30,7 +30,7 @@ function starPay(w){const x=starX(w);if(x<=1||!w.own)return 0;return Math.max(0,
 function starTip(w){const p=starPay(w);return p?` 🌟 That includes ${moSal(p)} for ${starDid(w)}.`:''}
 /* the profile's Contract section */
 function starRow(w){if(!w.own||S.phase!=='season'&&S.phase!=='over')return '';const d=starDid(w);if(!d)return '';const p=starPay(w);
- return `<div class="pf-s pf-wo">🌟 <b>Star raise:</b> ${p?`${moSal(p)} more at their next deal`:'covered by the salary they\'re on'}, for ${esc(d)}${starX(w)>=1+SR_CAP-1e-9?' (as high as it goes)':''}.</div>`}
+ return `<div class="pf-s pf-wo">🌟 <b>Star raise:</b> ${p?`their next deal asks ${moSal(askSal(w))}, and ${moSal(p)} of it is`:'covered by the salary they\'re on,'} for ${esc(d)}${starX(w)>=1+SR_CAP-1e-9?' (as high as it goes)':''}.</div>`}
 Object.assign(window,{srOf,starAdd,starX,starDid,starPay,starTip,starRow});
 hookStep('applyMatch','star raises',{before(c,m){const t=m&&m.title&&S.titles[m.title];c.h=t?t.holders.slice().sort().join():null},
  after(c,out,m,res,ctx){try{if(!m||!m.sides||m.nc||m.type==='squash')return;const win=m.sides[m.winner]||[],all=m.sides.flat();const t=m.title&&S.titles[m.title];
