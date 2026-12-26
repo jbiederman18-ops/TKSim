@@ -606,6 +606,6 @@ window.boutReady=function(R){try{if(typeof sbsOn!=='function'||!sbsOn()||RM())re
 /* one wrestler standing, as big as they are in the ring: a canvas with their feet on its bottom edge (the try-it page's line-up) */
 window.boutBody=async function(w){/* .shape: which body type it's built from */const [M,kit]=await Promise.all([body(),kitOf(w)]),c=document.createElement('canvas'),x=(c.width=W,c.height=FLOOR+4,c.getContext('2d')),i=x.createImageData(W,H),f={id:1,kit,mood:'own',face:1};Zb.fill(-1e9);Ob.fill(0);stand(M,f,A(CHEER,0,0,{c:[0,2,0],h:[0,0,0],la:[.42,-.9,.1,.12,-.95,.35]}),null);KEY[1]=un(LKnum(kit.key));mesh(M,f);skirt(f);worn(f);head(f);paint(i);x.putImageData(i,0,0);c.shape=kit.build;return c};
 /* what boutspec.js builds on: the poses, and the picture its props are drawn into */
-const KIT={A,pose,mir,OPEN,WIN,HOLD,UPTOP,down,L,Rr,GUARD,LEAP,LAND,STUN,BENT,FLAT,PLANK,UPW,ARCH,SQUAT,CHEER,FLEXD,SIT,KNEEL,RUN,RUN2,LIMP,TUCK,POINT,B,PX,W,H,FLOOR,TILT,LT,Zb,Ob,Hb,Kb,sx,sy,ramp,mixc,add,dot,cross,norm,ap,clamp,OPENED,CLIMBS,blend,fit,way,stand,limbs,near,when,bodyOf};
+const KIT={A,FOURS,pose,mir,OPEN,WIN,HOLD,UPTOP,down,L,Rr,GUARD,LEAP,LAND,STUN,BENT,FLAT,PLANK,UPW,ARCH,SQUAT,CHEER,FLEXD,SIT,KNEEL,RUN,RUN2,LIMP,TUCK,POINT,B,PX,W,H,FLOOR,TILT,LT,Zb,Ob,Hb,Kb,sx,sy,ramp,mixc,add,dot,cross,norm,ap,clamp,OPENED,CLIMBS,blend,fit,way,stand,limbs,near,when,bodyOf};
 Object.assign(window,{boutPlay,boutOf,BOUT:{MOVES,styleOf,finOf,KIT,at:null,end:s=>MOVES[s].k({}).slice(-1)[0][0]+TC-.35+BACK}});
 })();
