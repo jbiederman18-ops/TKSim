@@ -88,7 +88,7 @@ v510 converted the old wrappers mechanically, so their label is the file name.
 | `pieces.js`, `facefit.js` | Pixel pieces over a card photo (v971): `w.px`, the choices (keys from looks.js `OPTS`) plus the player's adjustments; always read through `pxClean`. `pieceDraw` (looks.js) draws the pieces alone, `dress()` lays them over the photo (never changing it) as one cached picture, and a hookStep on `portrait` shows it. `facefit.js` holds each pack photo's face, head and shoulder position, written by `tools/face-fit.py` (macOS, ~2 min): run it after `tools/photo-pack.py`. A new hairstyle also goes in `HAIR_ON`, and in `WRAPS` (looks.js) if it comes down past the face; a mostly bare outfit in `GEAR_OFF` |
 | `rebrand.js` | Fresh-start sheet (makeover, new ring name, face/heel) before a call-up or a prospect signing, ROH or AEW (v341, v944) |
 | `history.js`, `hype.js`, `titlepic.js` | History book, PPV build-up, title picture |
-| `squash.js`, `teamsug.js` | Squash matches, suggested tag teams |
+| `squash.js`, `teamsug.js` | Squash matches, suggested tag teams. Local talent (v1070, `sqLocals`): indie names (`KNOWN_RAW`, gimmicks.js) and gimmick acts as hidden, never-saved entries in `S.w` (ids `lt-…`, `w.lt`): `S.w[id]` finds them, `Object.values(S.w)` doesn't. `ensureTraits` puts them in on every load, before the files after the main script exist |
 | `openchal.js` | Open challenge matches: who answers (`ocDraw`, `ocHope`: feuds and #1 contenders count), the rivalry an answer starts (`ocAfter`), runs (`w.ocr`, `ocRun`), and the offline rival's own (`ocRival`, called in airPair) (v1042) |
 | `scenarios.js`, `scenarios2.js`, `crises2.js` | Content packs (promo scenes, events) |
 | `fx.js`, `sfx.js` | Broadcast effects, sound |

@@ -370,7 +370,7 @@ function fgMap(){if(FG)return FG;FG={};FG_RAW.trim().split('\n').forEach(l=>{con
 /* groups for a wrestler: ['blood'], ['flip','tech'] or ['und'] */
 /* v642: nobody wrestles for the Casuals any more — an old save's or a created wrestler's 'cas' reads as their build's style (Beefy if none) */
 function fgFix(gs,w){return gs.some(g=>g==='cas')?[...new Set(gs.map(g=>g==='cas'?(FG_STYLE[w.st]||'beef'):g))]:gs}
-function fgOf(w){if(!w)return [];const x=typeof S!=='undefined'&&S&&S.fgx&&S.fgx[w.id];if(x&&x.g)return fgFix([x.g],w);if(w.fgc)return fgFix([w.fgc],w);const g=(S&&S.as&&typeof asFg==='function'&&asFg(w.id))||fgMap()[w.id];if(g)return fgFix(g,w);return [FG_STYLE[w.st]||'beef']}
+function fgOf(w){if(!w)return [];const x=typeof S!=='undefined'&&S&&S.fgx&&S.fgx[w.id];if(x&&x.g)return fgFix([x.g],w);if(w.fgc)return fgFix([w.fgc],w);const g=(S&&S.as&&typeof asFg==='function'&&asFg(w.id))||fgMap()[w.rid||w.id];if(g)return fgFix(g,w);return [FG_STYLE[w.st]||'beef']}
 /* the show's one Ace (ace.js): only while they're on that show. They keep their own style (fgOf); fgMarks puts the spade before it */
 function aceOf(b){const id=typeof S!=='undefined'&&S&&S.ace&&S.ace[b],w=id&&S.w[id];return w&&w.own===b?w:null}
 function isAce(w){return !!(w&&w.own&&typeof S!=='undefined'&&S&&S.ace&&S.ace[w.own]===w.id)}

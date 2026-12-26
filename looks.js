@@ -1466,9 +1466,9 @@ mahogony|athletic|tan|slick|brown|stache|robe|brown|gold|n:scarf x:smirk/pout es
 scoot|lean|brown|undercut|pink|none|tee|lime|purple|v:goggles q:backcap qc:pink x:laugh/tongue es:big eb:slit ns:button j:narrow`;
 const table=(t,key)=>new Map(t.split('\n').map(l=>{const f=l.split('|'),k={o:'down',w:'yes'};['b','s','h','hc','f','g','c1','c2'].forEach((x,i)=>k[x]=f[i+1]);
  (f[9]||'').split(' ').filter(Boolean).forEach(x=>{const [a,v]=x.split(':');k[a]=v});k.l=['black','brown','grey','navy'].includes(k.c2)?(['black','brown','grey','navy'].includes(k.c1)?'grey':k.c1):k.c2;return [key(f[0]),k]}));
-let NM=null,AC=null;const named=w=>(NM=NM||table(NAMED,slug)).get(w.id),act=w=>w.gim&&(AC=AC||table(ACTS,x=>x)).get(w.gim);
-/* rookies' ids: rk12 (signed or on a board), tp12 (a tape), rh3-ab12 (ROH's own roster) */
-const fresh=w=>/^(rk|tp)\d|^rh\d+-/.test(w.id||'');
+let NM=null,AC=null;const named=w=>(NM=NM||table(NAMED,slug)).get(w.rid||w.id),act=w=>w.gim&&(AC=AC||table(ACTS,x=>x)).get(w.gim);
+/* rookies' ids: rk12 (signed or on a board), tp12 (a tape), rh3-ab12 (ROH's own roster), lt-mime (local talent, squash.js) */
+const fresh=w=>/^(rk|tp)\d|^rh\d+-|^lt-/.test(w.id||'');
 /* the masked names from Mexico wear their name's colour */
 const LUCHA=[[/solar/i,'gold','red','sun'],[/estrella/i,'gold','black','star'],[/gata/i,'grey','pink','plain','ears'],[/halc[oó]n/i,'grey','white','wings'],[/cuervo/i,'red','black','wings'],[/luna/i,'red','black','moon'],[/dorad/i,'gold','black','bolt'],[/tormenta|azul/i,'blue','white','bolt'],[/roj|escarlata/i,'red','black','flame'],[/platead/i,'grey','white','plain'],[/negr/i,'black','teal','split'],[/jade/i,'green','gold','plain','crown'],[/rel[aá]mpago/i,'teal','gold','bolt'],[/tit[aá]n/i,'purple','gold','cross']];
 const OWN=new Map();

@@ -25,7 +25,7 @@ const staWord=v=>v>=100-FAT_OK?['Ready','good']:v>=100-FAT_RISK?['Tired','warnt'
 const who=o=>`<span class="pf-who"><span class="fav">${portrait(o)}</span><span>${alSpan(o)}`;
 const mine=w=>w.own==='p'&&inS();
 
-function hero(w,id){const ts=titlesOf(id).map(t=>t.n);const who=w.own==='p'?'Your roster':w.own==='ai'?(ON()?esc(nameOf('ai')):'Rival roster'):'Free agent';
+function hero(w,id){const ts=titlesOf(id).map(t=>t.n);const who=w.own==='p'?'Your roster':w.own==='ai'?(ON()?esc(nameOf('ai')):'Rival roster'):w.lt?'Local talent':'Free agent';
  const pic=typeof cardsOn==='function'&&cardsOn()&&typeof tcCard==='function'?`<div class="wd-pic tcwd">${tcCard(w,{noWear:!w.own})}</div>`:`<div class="wd-pic">${portrait(w)}</div>`;
  const top=Math.max(w.ring,w.mic,w.pop);
  const num=(l,v,g)=>`<div class="${v===top?'lit':''}"><b>${Math.round(v)}</b><small>${l}</small>${g?`<em>${g}</em>`:''}</div>`;
@@ -94,7 +94,7 @@ function career(w){if(!inS()||typeof careerHtml!=='function')return '';const h=c
 const nmFit=w=>w.name.length>18?'':esc(w.name)+' ';
 function theirActs(w,id){let a='';
  if(S.phase==='draft'){if(inPool(w)&&ON()&&onClock()!=='p'&&!w.cw&&!w.rookie)a=`<button class="btn ${dqHas(id)?'sec':''}" onclick="dqToggle('${id}')">${dqHas(id)?'Remove from my queue':'➕ Add to my queue'}</button>`;else if(inPool(w)&&onClock()==='p')a=draftOk(w,'p')?`<button class="btn" onclick="pDraft('${id}')">Draft ${nmFit(w)}· ${moSal(mkt(w))}</button>`:`<div class="err center">🚫 ${moSal(mkt(w))} doesn't fit — you have ${moSal(capRoom('p'))} of cap room for ${picksLeft('p')} picks.</div>`}
- else if(!w.own&&S.phase==='season'&&!onMarket(w))a=`<div class="pf-note"><b>Not on the market</b> · may turn up in a future week</div>`;
+ else if(!w.own&&S.phase==='season'&&!onMarket(w))a=`<div class="pf-note">${w.lt?'In for the night, to work a squash match':'<b>Not on the market</b> · may turn up in a future week'}</div>`;
  else if(!w.own&&S.phase==='season')a=`${!w.cw&&faLeft(w)?`<div class="pf-note gold">⏳ ${faLeft(w)<=1?'<b>Last week</b> to sign':'On the market '+faLeft(w)+' more weeks'}</div>`:''}${dealQuickNeeded(w)?dealQuickHtml(w):dealNeedsOffer(w)?`<button class="btn" onclick="dealOffer('${id}')">${myBid(id)?'📝 Revise my sealed offer':offerOf(id)?'📝 Send a sealed counter':'📝 Make an offer'} · asks ${money(signCost(w))}</button><div class="muted center tiny">${dealHints(w).join(' · ')}</div>`:`<button class="btn" onclick="sign('${id}')">Sign · ${money(signCost(w))}</button>`}${w.fee?`<div class="muted center tiny">Includes a ${money(w.fee)} development fee.</div>`:''}`;
  else if(w.own&&w.own!=='p'&&S.phase==='season'&&!isChamp(id)&&typeof openTrade==='function')a=`<button class="btn sec" onclick="openTrade('${id}')">🔁 ${w.name.length>18?'Offer a trade':`Trade for ${esc(w.name)}`}</button>`;
  if(S.phase==='draft'&&inPool(w)&&typeof pairDraftLine==='function')a=pairDraftLine(w)+a;
