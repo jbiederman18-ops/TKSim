@@ -559,12 +559,13 @@ async function boutPlay(o){const left=o.left!==false,[M,kw,kl,cw,cl,...km]=await
    if(u>=pc.go){if(!left0||left0.s!==s){const f={id:9,kit:pf.kit},T=t-u+pc.go;stand(M,f,pf===a?poses(K,T)[0]:when(pf.K,T,1),null);left0={s,d:stood(f)}}const e=k(pc.go,pc.land),y=left0.d[1]*(1-e*e),/* never off the top of the screen */over=Math.min(...[B.Head,B.LHand,B.RHand,B.LFoot,B.RFoot].map(j=>scr(pf,j)-(j===B.Head?4:1)*PX*s))+y;return [left0.d[0]*(1-e),y-Math.min(0,over)]}
    const h=hung(pf),q=stood(pf),e=ease(k(pc.pull,pc.top)),j=k(pc.jump,pc.grab);return [h[0]*ease(k(pc.run,pc.grab))*(1-e)+q[0]*e,u<pc.jump?0:h[1]*(1-(1-j)**2)*(1-e)+q[1]*e]}
   function draw(T){const t=T-TC;let shake=0,flash=0;x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.clearRect(0,0,V.w,V.h);
+   window.BOUT.flip=side<0;/* the picture's turned round for a winner from the right: lettering has to be written backwards */
    dusk((.5*(t<0?clamp(T/TC,0,1):1-clamp((t-end)/BACK,0,1))).toFixed(2));
    if(t<0){/* the banner rumbles and cracks from behind the two of them */const j=clamp(T/TC,0,1),amp=j*j*3.5;shook.forEach((e,i)=>{const s=1+j*j*.12;e.style.transform=`translate(${((Math.random()-.5)*2*amp).toFixed(1)}px,${((Math.random()-.5)*2*amp).toFixed(1)}px) scale(${s.toFixed(3)})`});
     if(!o.spot)x.drawImage(pic,box.x+(Math.random()-.5)*amp*2,box.y,box.w,box.h);
     const g=clamp((T-.25)/(TC-.25),0,1);x.save();x.beginPath();x.rect(box.x,box.y,box.w,box.h);x.clip();for(const [c,w] of[['#07050c',3.2],['#fff6c4',1.5]]){x.strokeStyle=c;x.lineWidth=w*Math.max(1.4,V.s*.8);x.lineJoin='miter';for(const L of cracks){const n=g*(L.length-1);if(n<=0)continue;x.beginPath();x.moveTo(...L[0]);for(let i=1;i<=Math.ceil(n);i++){const e=Math.min(1,n-i+1),p=L[i-1],q=L[i];x.lineTo(p[0]+(q[0]-p[0])*e,p[1]+(q[1]-p[1])*e)}x.stroke()}}x.restore();return}
    if(!done.has('out')){done.add('out');sfx('boutout');shook.forEach(e=>{e.style.transform='';e.style.visibility='hidden'})}
-   for(const k of hits){const d=t-k[0],p=k[3];if(d<0||d>.5)continue;shake=Math.max(shake,p.hit*3.2*(1-d/.5));if(p.hit>=1.5&&d<.09)flash=1-d/.09;if(!done.has(k)){done.add(k);if(p.snd&&p.snd!=='none')sfx(p.snd);if(p.hit>=1.5)sfx('boutslam');else if(!p.snd)sfx('bouthit')}}
+   for(const k of hits){const d=t-k[0],p=k[3];if(d<0||d>.5)continue;shake=Math.max(shake,p.hit*3.2*(1-d/.5));if(p.hit>=1.5&&d<.09)flash=1-d/.09;if(!done.has(k)){done.add(k);if(p.snd&&p.snd!=='none')p.snd.split('+').forEach(sfx);if(p.hit>=1.5)sfx('boutslam');else if(!p.snd)sfx('bouthit')}}
    const P=clamp(t,0,end),s=V.s,back=clamp((t-end)/BACK,0,1),ox=V.w/2-(lo+hi)/2*side*PX*s,oy=V.fy;
    /* a slam rattles the whole reveal, the stage dropping under it first */jolt(Math.sin(T*71)*shake*.5,shake?Math.cos((T*57)%TAU)*shake*.9:0);
    /* what they left behind: a hole in each card, cracks running out of it */
