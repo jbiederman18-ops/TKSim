@@ -22,7 +22,6 @@ Jacob Fatu|M|pw|f|88|70|86|92
 Solo Sikoa|M|br|f|76|70|74
 Seth Rollins|M|te|f|90|90|92
 Bron Breakker|M|pw|h|88|70|88|95
-Bronson Reed|M|pw|h|84|64|80
 Austin Theory|M|te|h|80|72|68|84
 Logan Paul|M|sh|h|80|86|86
 LA Knight|M|sh|f|78|92|87
@@ -122,7 +121,7 @@ Piper Niven|F|pw|h|78|66|58`;
 const WWE_TEAMS=[
 ['The Bloodline','faction',['roman-reigns','jey-uso','jimmy-uso','jacob-fatu','solo-sikoa']],
 ['The Usos','team',['jey-uso','jimmy-uso']],
-['The Vision','faction',['bron-breakker','bronson-reed','austin-theory','logan-paul','maxxine-dupri']],
+['The Vision','faction',['bron-breakker','austin-theory','logan-paul','maxxine-dupri']],
 ['Breakker & Theory','team',['bron-breakker','austin-theory']],
 ['The Judgment Day','faction',['dominik-mysterio','jd-mcdonagh','liv-morgan','raquel-rodriguez','roxanne-perez']],
 ['LWO','faction',['rey-mysterio','dragon-lee','cruz-del-toro','joaquin-wilde']],
@@ -144,7 +143,8 @@ const WWE_TEAMS=[
 ['Bliss & Paxley','team',['alexa-bliss','tatum-paxley']],
 ['Allies of Convenience','faction',['alexa-bliss','charlotte-flair','tatum-paxley']]];
 
-/* durability, from each wrestler's real injury history (name|durability|note) */
+/* durability, from each wrestler's real injury history (name|durability|note). Bronson Reed left the roster in v1069: his line
+   here and in fanbase.js stays for the games already under way that have him */
 const WWE_DUR=`Oba Femi|90|A powerhouse who has never missed time
 Gunther|88|Iron-bodied workhorse who rarely gets hurt
 The Miz|86|Almost never misses a show
