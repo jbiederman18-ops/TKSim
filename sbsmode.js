@@ -1,8 +1,9 @@
 /* ===================== CREATE A WRESTLER (THE MAIN MENU) AND BATTLE FOR MEATOPIA'S DRAFT POOL =====================
    YOUR WRESTLERS: the main menu's Create a wrestler (openCaws, title.js) keeps wrestlers of your own on this device (LIB.own), each
-   with a name, tagline, stats, style, trait and look. Every new Meatopia game (S.sbs, data in sbs.js) puts them in the
+   with a name, stats, style, trait and look. Every new Meatopia game (S.sbs, data in sbs.js) puts them in the
    draft with the whole cast (sbsRoster, then sbsOpen from newGame). A game keeps its own copy (w.sbo): later edits never touch a
-   game under way, where a wrestler changes only by playing, except their name, tagline and look.
+   game under way, where a wrestler changes only by playing, except their name and look.
+   TAGLINES are off for now (v1045): nothing shows or edits one, but the cast's (SBS_RAW) and the player's own (bio) are kept.
    There may be no game loaded here, or one of another mode: anything that draws goes through inMode, which lends it an empty
    Meatopia game. Loaded after looks.js, whose editor pieces (lookTabs, lookBody, lookCard) it uses. */
 'use strict';
@@ -50,8 +51,7 @@ const price=()=>inMode(()=>moSal(mkt({ring:E.ring,mic:E.mic,pop:E.pop})));
 function draw(first){openModal(inMode(sheet),!first)}
 function sheet(){const seg=(k,l)=>`<div class="chips">${l.map(([v,n])=>`<button type="button" class="chip ${E[k]===v?'on':''}" aria-pressed="${E[k]===v}" onclick="sbsSet('${k}','${v}')">${n}</button>`).join('')}</div>`;
  const tr=Object.keys(TRAITS).filter(k=>k!=='hilite'||E.fgc==='flip'),grp=(n,l)=>l.length?`<optgroup label="${n}">${l.map(k=>`<option value="${k}" ${k===E.trS?'selected':''}>${esc(TRAITS[k].n)}</option>`).join('')}</optgroup>`:'';
- const who=()=>`<label for="sbB">Tagline</label><input id="sbB" maxlength="${BIO_MAX}" placeholder="One line about them" value="${esc(E.bio)}" oninput="sbsText('bio',this.value)">
- <label>Wrestler</label>${seg('g',[['M','Man'],['F','Woman']])}<label>Alignment</label>${seg('al',[['f','Face'],['h','Heel']])}
+ const who=()=>`<label>Wrestler</label>${seg('g',[['M','Man'],['F','Woman']])}<label>Alignment</label>${seg('al',[['f','Face'],['h','Heel']])}
  <label>Style</label>${seg('fgc',STYLES.map(k=>[k,FG_S[k]]))}
  ${STATS.map(([k,n])=>`<label for="sb_${k}">${n} <b class="gold" id="sbv_${k}">${E[k]}</b></label><input type="range" id="sb_${k}" min="${LO}" max="${HI}" value="${E[k]}" oninput="sbsStat('${k}',this.value)">`).join('')}
  <p class="muted tiny">Draft price: <b id="sbPrice">${price()}</b></p>
@@ -76,10 +76,10 @@ window.sbsDel=()=>{if(!E||E.isNew||!confirm(`Delete ${E.name.trim()||'this wrest
 
 /* ---------------- once the season is on: a new name ---------------- */
 window.sbsName=function(id){const w=S.w[id];if(!sbsOn()||!w||w.own!=='p'||mpLocked())return;
- openModal(`<div class="h mhd">Change name</div><label for="sbN">Ring name</label><input id="sbN" maxlength="${NAME_MAX}" value="${esc(w.name)}"><label for="sbB">Tagline</label><input id="sbB" maxlength="${BIO_MAX}" placeholder="One line about them" value="${esc(w.bio||'')}">
+ openModal(`<div class="h mhd">Change name</div><label for="sbN">Ring name</label><input id="sbN" maxlength="${NAME_MAX}" value="${esc(w.name)}">
  <button class="btn mt" onclick="sbsNameSave('${id}')">Save</button><button class="btn ghost" onclick="showW('${id}')">Cancel</button>`)};
 window.sbsNameSave=function(id){const w=S.w[id];if(!sbsOn()||!w||w.own!=='p'||mpLocked())return;const n=document.getElementById('sbN').value.trim();if(!n)return toast('Give your wrestler a ring name.');if(taken(n,id))return toast(`There's already a ${n}.`);
- w.name=n;w.bio=document.getElementById('sbB').value.trim();save();render();showW(id)};
+ w.name=n;save();render();showW(id)};
 
 /* ---------------- one division (sbs.js) ---------------- */
 /* anyone who joins later (a prospect, a created wrestler) moves into it; anyone sent to ROH goes back to ROH's own men's and women's divisions */
@@ -102,7 +102,6 @@ hookStep('airPair','sbsmode.js: one division',{before(){sbsFix()}});
 const st=document.createElement('style');st.textContent=`
 .sbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:14px 8px;padding:16px 0 12px}
 .sbp{min-width:0;cursor:pointer;width:100%;display:flex;justify-content:center}html.tcards .sbgrid .tkc{--w:108px}
-.pf-bio{margin-top:6px;font-size:14px;line-height:1.35;color:var(--text)}
 /* the home cities, on the same pixels as the wrestler in front of them */
 img.ct-tech{background:url(city-tech.webp) 50% 18%/cover}img.ct-blood{background:url(city-blood.webp) 50% 18%/cover}img.ct-flip{background:url(city-flip.webp) 50% 18%/cover}img.ct-chaos{background:url(city-chaos.webp) 50% 18%/cover}img.ct-beef{background:url(city-beef.webp) 50% 18%/cover}
 .mcfg img[class^=ct-]{background:none}
