@@ -164,7 +164,7 @@ function attnItems(){if(!S||S.phase!=='season')return [];
    const who=x=>x.t.holders.map(id=>S.w[id]?L(S.w[id]):'').join(' & ');
    const fix=!open.length?null:top.hs?['Put it on the line',`tcSeg(${top.hs.i})`]:bookBtn(top.H.id,'Book a defense');
    add({id:'idle',g:A_MIND,i:'🏆',h:one?`${top.t.n} title: ${top.wk} weeks without a defense`:`${st.length} titles need defending`,
-    d:one?`Defending it tonight brings in ${fmtFans(restFans(top.t,!!curShow().ppv))} fans. Past 5 weeks, waiting costs it prestige.`:`Most overdue: ${open.map(x=>`${x.t.n} (${x.wk} wks)`).slice(0,3).join(', ')||'none tonight'}. Each defense brings in ${fmtFans(restFans(top.t,!!curShow().ppv))} fans. Past 5 weeks, waiting costs prestige.`,
+    d:one?idleSay(top.t):`Most overdue: ${open.map(x=>`${x.t.n} (${x.wk} wks)`).slice(0,3).join(', ')||'none tonight'}. ${esc(top.t.n)}: ${idleSay(top.t)}`,
     s:!open.length?['ok',one?`Defended tonight in ${segName(top.s)}`:'All defended tonight']:open.length<st.length?['w',`${st.length-open.length} of ${st.length} defended tonight`]:top.hs?['w',`${who(top)} ${top.t.holders.length>1?'are':'is'} booked, but the ${top.t.n} title isn't on the line`]:['w',`${who(top)} ${top.t.holders.length>1?'aren\'t':'isn\'t'} on the card`],
     a:fix,gate:false,who:st.flatMap(x=>x.t.holders),where:'🏆 The champions',
     rows:st.map(x=>({t:x.t.n,wk:x.wk,ok:x.s>=0,a:x.s>=0?null:x.hs?['Defend',`tcSeg(${x.hs.i})`]:bookBtn(x.H.id,'Defend')})),

@@ -161,6 +161,7 @@ details.ohow{margin-top:8px}details.ohow>summary{cursor:pointer;color:var(--gold
 details.fhall>summary{cursor:pointer;color:var(--gold2);font-weight:700;font-size:13px;margin:8px 0 4px;list-style:none}
 .tchips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .tlrow{display:flex;flex-direction:column;align-items:stretch;width:100%;padding:9px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.trt b.tldf{display:block;font:600 13px 'Barlow',sans-serif;letter-spacing:0;text-transform:none;color:var(--gold2)}.tldf i{font-style:normal;white-space:nowrap;color:var(--mut)}.tldf i.bad{color:var(--bad,#ff6b5e)}
 .tlist .tlrow:first-of-type{border-top:0}
 .tlhow{margin:8px 0 4px;font-size:13px;line-height:1.4}.tlhow p{margin:0 0 6px}
 .trm{display:flex;align-items:center;gap:10px;width:100%}.tbi{flex:none;height:26px;max-width:58px;object-fit:contain}
