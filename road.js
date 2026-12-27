@@ -2,20 +2,23 @@
    Three views share the tab: The plan (this file, tab 'road'), Feuds ('feuds', the feud board from index.html) and
    Titles ('titles'). Each keeps its own value of `tab`, so go('titles') works from anywhere; roadOn(tab) says whether the
    Road button is lit. Arcs has a tab of its own (the user's call).
-   You book out a PPV match by match (who, stipulation, title, winner, main event), pick one of the ways to build each one
-   show by show, and write down where the story goes afterwards. It's a planning tool and nothing more (the user's call):
-   a plan gives no hype, fans or stars, changing or dropping one costs nothing, and no rating is predicted. A stop booked
+   You book out a PPV match by match, all of it on the match's own card (v1092): who, winner (Book's Win button),
+   stipulation, title, main event, a box for each show on the way there, set by hand or from a preset, and where the
+   story goes afterwards. Only the wrestler picker is a sheet: keep it that way (the user found sheets hard to use).
+   It's a planning tool and nothing more (the user's call): a plan gives no hype, fans or stars, changing or dropping
+   one costs nothing, and no rating is predicted. A stop booked
    from here is an ordinary segment, worth what it would be worth booked on Book.
      • S.rdp         — the plans, each GM's own (PRIV): {id, w: the PPV's week counted like AW(), type, sides (null: nobody
-                       yet), stip, title, win (a side, or null), main, way: {k, n, s}, did: tonight's
-                       stop as booked from here, nx: what happens next}. A match that's
+                       yet), stip, title, win (a side, or null), main, way: {k: 'own', s, from},
+                       did: tonight's stop as booked from here, nx: what happens next}. way.s has one stop a show, the last
+                       one the show before the PPV (null: nothing): {k, w: who, v, v2: the opponent or partners picked,
+                       t: a note}; whoever isn't picked, or can't make it, the game fills in. way.from is the preset it
+                       came from while it's unchanged. ({k: a preset, n} is how v1089 saved one.) A match that's
                        already signed, promised or owed is on the card by itself; its plan holds only the rest
      • roadCard(w)   — a PPV's matches, dated ones first, each with its plan
-     • WAYS          — the ways to build a match; waySteps() lays one out over the shows left. way.k 'own' is a build of
-                       the player's (v1090): way.s has one stop a show (null: nothing), {k, w: who, v, v2: the opponent or
-                       partners they picked, t: a note}; whoever isn't picked, or can't make it, the game fills in
+     • WAYS          — the preset ways to build a match; waySteps() lays one out over the shows left
      • KINDS         — every kind of stop, and who it asks for
-     • stopsFor(r)   — every stop for a match tonight; roadNext(r) the one to book, null when there's nothing to
+     • roadNext(r)   — what to book for a match tonight, null when there's nothing to
      • roadOwed()    — everything you owe: matches, title shots, office promises, contract clauses, briefcases
    Loaded after cards.js, desk.js and phone.js. */
 'use strict';
@@ -48,7 +51,7 @@ const LV=['','Idea','Heating up','Official','Ready'];
 /* the two whose feud carries the match: the hottest pair on opposite sides */
 function lead(sides){let b=null;sides.forEach((s,i)=>sides.slice(i+1).forEach(t=>s.forEach(x=>t.forEach(y=>{if(x&&y){const h=heatOf(x,y);if(!b||h>b.h)b={a:x,b:y,h}}}))));return b}
 function roadCard(at){const P=at?ppvs().find(p=>p.at===at):cur();if(!P)return null;const rows=[],mine=plans().filter(x=>x.w===P.at).map(clean),took=new Set();
- const add=r=>{const L=lead(r.sides);r.ids=r.sides.flat().filter(Boolean);if(!r.ids.length)return;r.full=r.sides.flat().every(Boolean);r.a=L&&L.a;r.b=L&&L.b;r.h=L?L.h:0;r.P=P;r.pl=r.pl||null;r.inj=r.ids.filter(id=>W(id).inj>0);
+ const add=r=>{const L=lead(r.sides);r.ids=r.sides.flat().filter(Boolean);r.full=r.sides.flat().every(Boolean);r.a=L&&L.a;r.b=L&&L.b;r.h=L?L.h:0;r.P=P;r.pl=r.pl||null;r.inj=r.ids.filter(id=>W(id).inj>0);
   r.st=r.set?(r.h>=FEUD_PAY?4:3):r.h>=FEUD_BREW?2:1;rows.push(r)};
  const dated=x=>{const k=key(x.a,x.b);if(!mineW(x.a)||!mineW(x.b)||rows.some(r=>r.set&&key(r.a,r.b)===k))return;const pl=mine.find(p=>p.type==='singles'&&p.sides[0][0]&&p.sides[1][0]&&key(p.sides[0][0],p.sides[1][0])===k);if(pl)took.add(pl.id);
   add({id:'d'+x.a+'~'+x.b,set:1,type:'singles',sides:pl?pl.sides:[[x.a],[x.b]],t:x.t,tag:x.tag,why:x.why,pl})};
@@ -83,7 +86,6 @@ const KINDS={
  win:{n:()=>'A win',who:'Who wins',opp:'Over',seg:'match',d:'A clean win on the way there'},
  runin:{n:()=>'Run-in',who:'Who runs in',opp:'During a match against',seg:'match',d:'Costs the other one a match'},
  defense:{n:()=>'Title defense',who:'Who defends',opp:'Against',seg:'match',d:'The champion keeps the belt on the way there'}};
-const OWN={n:'Your own build',i:'✍️'};
 const beltOf=id=>Object.values(S.titles).find(t=>t.kind==='singles'&&t.holders.length===1&&t.holders[0]===id);
 /* who can be the one a stop is about, and who's across from them */
 const whos=(r,k)=>k==='defense'?r.ids.filter(beltOf):r.ids;
@@ -99,7 +101,7 @@ const signable=r=>r.type==='singles'&&!r.set&&(()=>{const n=nextPPVAfter(S.week)
 function waySteps(r,k,n){const w=WAYS[k];return w?w.s[Math.max(1,Math.min(4,n))].map(x=>({k:x==='end'?(signable(r)?'contract':w.l):x})):[]}
 /* a picked way: its stops, and which one tonight is (below 0: it starts later) */
 function wayAt(r){const p=r.pl&&r.pl.way;if(!p||r.P.in<=0)return null;const own=p.k==='own';if(!own&&!WAYS[p.k])return null;
- const steps=own?(p.s||[]).map(x=>x&&KINDS[x.k]?(x.k==='contract'&&!signable(r)?Object.assign({},x,{k:'battle'}):x):null):waySteps(r,p.k,p.n);return {k:p.k,own,steps,i:steps.length-r.P.in}}
+ const steps=own?(p.s||[]).map(x=>x&&KINDS[x.k]?(x.k==='contract'&&!signable(r)?Object.assign({},x,{k:'battle'}):x):null):waySteps(r,p.k,p.n);return {k:own?p.from||'own':p.k,steps,i:steps.length-r.P.in}}
 const tonight=w=>w&&w.i>=0?w.steps[w.i]:null;
 function bestWay(r){if(!r.a)return 'blood';if(talkRun(r.a,r.b)>=TALK_FREE-1)return 'blood';if(W(r.a).mic>=82&&W(r.b).mic>=82)return 'words';if(r.t&&r.h<FEUD_BREW)return 'wins';return inTeam(r.a,r.b)?'apart':'blood'}
 const when=(P,left)=>left===P.in?'Tonight':PPVS[P.w-left]?PPVS[P.w-left]:left===P.in-1?'Next week':left===1?'Go-home show':`${left} shows out`;
@@ -143,38 +145,24 @@ function offPlan(r){if(r.P.in||!r.pl)return null;const i=slotOf(r);if(i<0)return
 function booked(r){if(r.P.in<=0)return slotOf(r)>=0;if(r.a&&onCard(r.a,r.b))return true;const ids=d=>d.sides?d.sides.flat():[d.a,d.b],c=S.card.p.filter(sl=>sl&&sl.d&&sl.k!=='chal').map(sl=>sl.d);
  const did=r.pl&&r.pl.did;if(did&&did.w===AW()&&c.some(d=>did.ids.every(x=>ids(d).includes(x))&&(d.type===did.t)))return true;
  const s=tonight(wayAt(r));if(!s||!r.a)return false;const w=whoOf(r,s);if(s.k==='win'||s.k==='defense')return c.some(d=>d.sides&&d.sides.some(x=>x.includes(w))&&(s.k==='win'||!!d.title));if(s.k==='runin')return c.some(d=>d.ri&&d.ri.x===w&&d.ri.t===other(r,w));if(s.k==='interview')return c.some(d=>d.type==='interview'&&d.a===w);return false}
-/* every stop that would move this match along tonight; the one from the way you picked first */
-function stopsFor(r){const out=[];if(!r.full||!r.a)return out;const {a,b}=r;
- if(r.P.in<=0){return r.ids.every(fresh1)?[{k:'match',n:'The match',d:'Goes on the way you planned it',seg:'match'}]:[]}
- const s=tonight(wayAt(r));if(s){const x=make(r,s);if(x){x.plan=1;out.push(x)}}if([a,b].some(id=>W(id).inj))return out;
- const talk=talkRun(a,b)>=TALK_FREE,early=r.P.in===1||r.h>=FEUD_BREW;
- (early?['contract']:[]).concat(r.h<FEUD_BREW||talk?['attack','battle']:['battle','attack'],early?[]:['contract'],['tag','win','runin','callout','defense','interview']).forEach(k=>{if(s&&out.length&&out[0].plan&&k===s.k)return;const x=make(r,{k});if(x){x.more=['runin','callout','defense','interview'].includes(k);out.push(x)}});
- return out}
+/* tonight's planned stop, or on the night the match itself: null when it can't go on */
+function planned(r){if(!r.full||!r.a)return null;if(r.P.in<=0)return r.ids.every(fresh1)?{k:'match',n:'The match',seg:'match'}:null;const s=tonight(wayAt(r));return s?make(r,s):null}
 function arcStop(r){const ar=r.a&&arcFor(r.a,r.b);if(!ar||r.P.in<=0||r.inj.length)return null;try{if(!arcPlan(ar)||arcOnCard(ar))return null;const g=(arcGoalRows().rows||[]).find(x=>x.on===`arcOpen('${ar.a}')`);return g&&g.btn?{arc:ar.a,n:g.sub,seg:'arc'}:null}catch(e){return null}}
-function roadNext(r){if(S.phase!=='season'||busy()||booked(r))return null;const w=wayAt(r);if(w&&w.own&&w.i>=0){const s=tonight(w);if(s){const x=stopsFor(r)[0];return x&&x.plan&&open_(x.seg).length?x:null}return arcStop(r)}
- return arcStop(r)||stopsFor(r).find(x=>open_(x.seg).length)||null}
+function roadNext(r){if(S.phase!=='season'||busy()||booked(r))return null;const x=planned(r);return x&&open_(x.seg).length?x:arcStop(r)}
 /* puts one stop on tonight's card in an open segment; never touches a booked one */
-function put(r,s,i){if(s.arc)return !!(window.arcBookQuiet&&window.arcBookQuiet(s.arc));const o=open_(s.seg);if(!o.length)return false;const c=S.card.p,ms=c.map((sl,j)=>sl&&sl.k==='match'?j:-1).filter(j=>j>=0),top=ms[ms.length-1];
- if(i==null||!o.includes(i))i=s.k!=='match'?o[0]:r.pl&&r.pl.main?o[o.length-1]:o.filter(j=>j!==top).pop()??o[0];
+function put(r,s){if(s.arc)return !!(window.arcBookQuiet&&window.arcBookQuiet(s.arc));const o=open_(s.seg);if(!o.length)return false;const c=S.card.p,ms=c.map((sl,j)=>sl&&sl.k==='match'?j:-1).filter(j=>j>=0),top=ms[ms.length-1];
+ let i=s.k!=='match'?o[0]:r.pl&&r.pl.main?o[o.length-1]:o.filter(j=>j!==top).pop()??o[0];
  const did=ids=>{if(r.P.in>0)edit(r,{did:{w:AW(),t:c[i].d.type,ids}})};
  /* the planned main event goes on last: another planned match sitting there moves up */
  if(s.k==='match'&&r.pl&&r.pl.main&&i!==top&&c[top].d&&roadCard(r.P.at).rows.some(x=>x.id!==r.id&&same(c[top].d,x))){c[i].d=c[top].d;c[top].d=null;i=top}
  if(s.m){c[i].d=Object.assign({},s.m,s.m.sides?{sides:s.m.sides.map(x=>x.slice())}:{b:s.m.b||null});did(s.m.sides?s.m.sides.flat():[s.m.a,s.m.b].filter(Boolean))}
  else{const m=realMatch(r);if(!m)return false;c[i].d=m}
- return true}
-const segName=i=>`Segment ${i+1}`;
-const showN=()=>{const sh=curShow();return sh.ppv?sh.name:sh.mine};
-const vs=r=>r.sides.map(s=>s.map(id=>id?ln(id):'?').join(' &amp; ')).join(' vs ');
-
-let RS=null,RM=false;/* the open sheet: {id, k, i}; whether every stop is listed */
-window.roadMore=()=>{RM=true;if(RS)roadStop(RS.id,RS.k,RS.i)};
-window.roadStop=function(id,k,i){if(!k)RM=false;if(stop_())return;const r=rowOf(id);if(!r)return closeModal();const l=stopsFor(r);
- if(!l.length)return toast('They can\'t do more tonight.');
- const first=l.find(x=>open_(x.seg).length)||l[0];const s=l.find(x=>x.k===k)||first;const o=open_(s.seg);if(i==null||!o.includes(i))i=s.k==='match'&&r.pl&&r.pl.main?o[o.length-1]:o[0];RS={id,k:s.k,i};const P=r.P;
- openModal(`<div class="h mhd mt">Book a stop</div><div class="rdsh"><div class="rdpr">${r.sides.map(x=>pic(x[0],62)).slice(0,3).join('')}</div><div><div class="rdnm">${vs(r)}</div><div class="muted">${P.in?`For ${esc(P.n)} · ${P.in} show${P.in>1?'s':''} to go`:`Tonight at ${esc(P.n)}`}</div></div></div>
- ${l.filter(x=>RM||!x.more||x.k===s.k).map(x=>{const n=open_(x.seg).length;return `<button class="choice rdo${x.k===s.k?' on':''}" aria-pressed="${x.k===s.k}" ${n?'':'disabled'} onclick="roadStop('${id}','${x.k}')"><span><b>${esc(x.n)}</b><small class="muted">${n?esc(x.d):`Every ${x.seg} segment is booked`}</small></span>${n&&(x.plan||x===first&&P.in)?`<i>${x.plan?'Your plan':'Suggested'}</i>`:''}</button>`}).join('')}${!RM&&l.some(x=>x.more&&x.k!==s.k)?'<button class="rdni" onclick="roadMore()">More stops</button>':''}
- ${o.length?`<div class="rdin"><span class="muted">Goes in</span><div class="chips">${o.map(j=>`<button class="chip ${j===i?'on':''}" onclick="roadStop('${id}','${s.k}',${j})">${segName(j)}</button>`).join('')}</div></div><button class="btn mt" onclick="roadPut()">Put it on ${esc(showN())}</button>`:`<button class="btn mt" onclick="closeModal();go('book')">Go to the card</button>`}<button class="btn sec mt" onclick="closeModal()">Not now</button>`,1)};
-window.roadPut=function(){if(!RS||stop_())return;const r=rowOf(RS.id);const s=r&&stopsFor(r).find(x=>x.k===RS.k);const i=RS.i;closeModal();if(!r||!s||!put(r,s,i))return toast('That segment is taken. Pick another.');RS=null;save();render();toast(`${s.n}: on tonight's card in ${segName(i).toLowerCase()}.`)};
+ return i+1}
+const vs=r=>r.ids.length?r.sides.map(s=>s.map(id=>id?ln(id):'?').join(' &amp; ')).join(' vs '):'New match';
+window.roadBook=function(id){if(stop_())return;const r=rowOf(id),s=r&&planned(r);if(!s)return;const i=put(r,s);if(!i)return toast(`Every ${s.seg} segment is booked.`);save();render();toast(`${s.n}: on tonight's card in segment ${i}.`)};
+/* takes tonight's stop back off the card */
+const didAt=r=>{const d=r.P.in>0&&r.pl&&r.pl.did;return d&&d.w===AW()?S.card.p.findIndex(sl=>sl&&sl.d&&sl.d.type===d.t&&d.ids.every(x=>(sl.d.sides?sl.d.sides.flat():[sl.d.a,sl.d.b]).includes(x))):-1};
+window.roadUndo=function(id){if(stop_())return;const r=rowOf(id);if(!r)return;const i=didAt(r);if(i<0)return;S.card.p[i].d=null;edit(r,{did:undefined});save();render()};
 /* on the night: the plan's stipulation and winner, for a match that was already on the card */
 function usePlan(r){const o=offPlan(r);if(!o)return false;const d=S.card.p[o.i].d;d.stip=o.stip;if(o.win!=null)d.winner=o.win;delete d.fin;return true}
 window.roadUse=function(id){if(stop_())return;const r=rowOf(id);if(r&&usePlan(r)){save();render();toast('Booked the way you planned it.')}};
@@ -185,81 +173,55 @@ window.roadRest=function(){if(stop_())return;let n=0;const l=rest(roadCard()).ma
  l.sort((x,y)=>{const m=id=>{const r=rowOf(id);return r.pl&&r.pl.main?0:1};return m(x)-m(y)}).forEach(id=>{const r=rowOf(id);if(offPlan(r)){if(usePlan(r))n++;return}const s=roadNext(r);if(s&&put(r,s))n++});
  const left=l.length-n;save();render();toast(n?`Booked ${n}.${left?` ${left} didn't fit in an open segment.`:''}`:'No open segment fits what\'s left.')};
 
-/* ---------- picking a way to build it ---------- */
-window.roadWay=function(id){if(stop_())return;const r=rowOf(id);if(!r||!r.full||r.P.in<=0)return;const n=Math.min(4,r.P.in),best=bestWay(r),now=r.pl&&r.pl.way&&r.pl.way.k;
- openModal(`<div class="h mhd mt">How do you build it?</div><div class="rdsh"><div class="rdpr">${r.sides.map(x=>pic(x[0],62)).slice(0,3).join('')}</div><div><div class="rdnm">${vs(r)}</div><div class="muted">${esc(r.P.n)} · ${r.P.in} show${r.P.in>1?'s':''} to go</div></div></div>
- ${Object.keys(WAYS).sort((a,b)=>(b===best)-(a===best)).map(k=>{const w=WAYS[k],st=waySteps(r,k,n);return `<button class="choice rdw2${now===k?' on':''}" aria-pressed="${now===k}" onclick="roadWaySet('${id}','${k}')"><span class="rdwh2"><b>${w.i} ${w.n}</b>${now===k?'<i>Your plan</i>':k===best?'<i>Suggested</i>':''}</span><small class="muted">${w.d}</small><span class="rdtl">${st.map((s,j)=>`<span><small>${when(r.P,st.length-j)}</small>${esc(KINDS[s.k].n())}</span>`).join('')}</span></button>`}).join('')}
- <button class="choice rdw2${now==='own'?' on':''}" aria-pressed="${now==='own'}" onclick="roadBuild('${id}')"><span class="rdwh2"><b>${OWN.i} Build your own</b>${now==='own'?'<i>Your plan</i>':''}</span><small class="muted">Choose the stop for every show yourself</small></button>
- <button class="btn sec mt" onclick="closeModal()">Not now</button>`,1)};
-window.roadWaySet=function(id,k){if(stop_())return;const r=rowOf(id);if(!r||!WAYS[k])return;edit(r,{way:{k,n:Math.min(4,r.P.in)}});closeModal();save();render()};
-
-/* ---------- a build of your own ---------- */
-let RB=null;/* the build being made: {id, s: one stop a show, j: the show that's open, w: AW() when it was opened} */
-const RB_MAX=8;
-const past_=r=>RB.s.length-r.P.in;/* shows of the build that have aired */
-/* any way as a build of your own: its stops, with room for every show left */
-function asOwn(r,k){const l=(k==='own'?r.pl.way.s:waySteps(r,k,r.pl&&r.pl.way&&r.pl.way.k===k?r.pl.way.n:r.P.in)).map(x=>x?Object.assign({},x):null);while(l.length<Math.min(RB_MAX,r.P.in))l.unshift(null);return l}
-window.roadBuild=function(id){if(stop_())return;const r=rowOf(id);if(!r||!r.full||r.P.in<=0)return;const k=r.pl&&r.pl.way&&(r.pl.way.k==='own'||WAYS[r.pl.way.k])?r.pl.way.k:'';RB={id,w:AW(),s:k?asOwn(r,k):Array(Math.min(RB_MAX,r.P.in)).fill(null)};RB.j=Math.max(0,past_(r));build()};
-const rbRow=()=>{const r=RB&&RB.w===AW()?rowOf(RB.id):null;if(!r||r.P.in<=0){RB=null;closeModal();return null}return r};
-function build(){const r=rbRow();if(!r)return;const p0=past_(r),n=RB.s.length,chip=(on,act,t)=>`<button class="chip ${on?'on':''}" aria-pressed="${!!on}" onclick="${act}">${t}</button>`;
- const who=(lab,f,v)=>`<div class="rdl">${lab}</div><div class="rdpk">${v&&mineW(v)?`<b>${esc(W(v).name)}</b><button class="mini" onclick="rbWho('${f}')">Change</button><button class="mini" onclick="rbSet('${f}',null)">Clear</button>`:`<span class="muted">The game picks someone fresh</span><button class="mini" onclick="rbWho('${f}')">Pick</button>`}</div>`;
- const kinds=j=>Object.keys(KINDS).filter(k=>k==='contract'?r.type==='singles'&&!r.set&&(nextPPVAfter(r.P.w-(n-j))||{}).w===r.P.w:k!=='defense'||r.ids.some(beltOf));
- openModal(`<div class="h mhd mt">Build your own</div><div class="muted">${vs(r)} · ${esc(r.P.n)}</div>
- <div class="rdl">Start from</div><div class="chips rdty">${Object.keys(WAYS).map(k=>chip(false,`rbFrom('${k}')`,WAYS[k].n)).join('')}${chip(false,"rbFrom('')",'Blank')}</div>
- <div class="rdbl">${RB.s.map((s,j)=>{const K=s&&KINDS[s.k],off=j<p0,on=j===RB.j&&!off;return `<div class="rdbw${on?' on':''}${off?' was':''}"><button class="rdbh" ${off?'disabled':''} aria-expanded="${on}" onclick="rbOpen(${j})"><small>${off?'Earlier':esc(when(r.P,n-j))}</small><b>${esc(says(r,s))}</b>${s&&s.t&&!on?`<span class="muted">${esc(s.t)}</span>`:''}</button>${on?`<div class="rdbe"><div class="chips rdty">${chip(!s,"rbKind('')",'Nothing')}${kinds(j).map(k=>chip(s&&s.k===k,`rbKind('${k}')`,esc(KINDS[k].n()))).join('')}</div>
-  ${K?`<small class="muted rdsd">${esc(K.d)}</small>${K.who?`<div class="rdl">${K.who}</div><div class="chips rdty">${whos(r,s.k).map(id=>chip(whoOf(r,s)===id,`rbSet('w','${id}')`,ln(id))).join('')}</div>`:''}${K.opp?who(K.opp,'v',s.v):''}${K.mates?who(`${ln(r.a)}'s partner`,'v',s.v)+who(`${ln(r.b)}'s partner`,'v2',s.v2):''}<div class="rdl">Your note</div><input class="rdta" maxlength="120" aria-label="Your note for this show" placeholder="What has to come across?" value="${esc(s.t||'').replace(/"/g,'&quot;')}" oninput="rbNote(this.value)">`:''}</div>`:''}</div>`}).join('')}</div>
- <button class="btn mt" onclick="rbSave()" ${RB.s.some(Boolean)?'':'disabled'}>Save the build</button><button class="btn sec mt" onclick="roadWay('${RB.id}')">Back to the ways</button>`,1)}
-window.rbOpen=j=>{if(!RB)return;RB.j=RB.j===j?-1:j;build()};
-window.rbKind=k=>{if(!RB||RB.j<0)return;const o=RB.s[RB.j];RB.s[RB.j]=KINDS[k]?Object.assign({k},o&&o.t?{t:o.t}:{}):null;build()};
-window.rbSet=(f,v)=>{const s=RB&&RB.s[RB.j];if(!s||!['w','v','v2'].includes(f))return;if(v)s[f]=v;else delete s[f];build()};
-window.rbNote=v=>{const s=RB&&RB.s[RB.j];if(s)s.t=String(v).slice(0,120)};
-window.rbFrom=k=>{const r=rbRow();if(!r)return;const p0=Math.max(0,past_(r)),l=k?waySteps(r,k,r.P.in):[];const n=RB.s.length-p0;while(l.length<n)l.unshift(null);RB.s=RB.s.slice(0,p0).concat(l.slice(-n));RB.j=p0;build()};
-window.rbWho=f=>{const r=rbRow(),s=r&&RB.s[RB.j];if(!s)return;const left=RB.s.length-RB.j,inW=r.P.in-left,K=KINDS[s.k],side=K.mates?(f==='v'?r.a:r.b):s.k==='runin'?other(r,whoOf(r,s)):whoOf(r,s);
- openPicker({title:K.mates?`${lastOf(W(side).name)}'s partner`:`Against ${lastOf(W(side).name)}`,sort:'fit',pool:()=>ownList('p').filter(w=>!w.retd&&!r.ids.includes(w.id)&&w.id!==s[f==='v'?'v2':'v']&&w.inj<=inW&&(oneDiv()||w.g===W(side).g)),back:()=>build(),onPick:id=>{s[f]=id;build()}})};
-window.rbSave=function(){if(stop_())return;const r=rbRow();if(!r)return;const s=RB.s.map(x=>{if(!x)return null;const o=Object.assign({},x);if(o.t)o.t=o.t.trim();if(!o.t)delete o.t;return o});edit(r,{way:{k:'own',n:s.length,s}});RB=null;closeModal();save();render();toast('Build saved.')};
-
-/* ---------- planning a match ---------- */
-let RE=null;/* the match being planned: a copy of its plan, `row` when it's on the card, `lock` when who's in it is settled */
+/* ---------- planning a match, on its own card ---------- */
+const BX=8;/* the most shows a build can cover */
+let OPEN=new Set(),SHUT=new Set(),AT='';/* the matches opened and closed by hand; the box whose details are open ('id:j') */
+const isOpen=(r,c)=>OPEN.has(r.id)||!SHUT.has(r.id)&&c.rows.length<=2;
 const blank=(t,s)=>clean({type:t,sides:s}).sides;
-window.roadPlan=function(a,b){if(stop_())return;const c=roadCard();if(!c)return;const t=a&&b?(()=>{try{return eligibleTitles({type:'singles',sides:[[a],[b]]}).filter(t=>S.titles[t].kind==='singles'&&S.titles[t].holders.length)[0]||''}catch(e){return ''}})():'';
- RE={type:'singles',sides:blank('singles',[[a],[b]]),stip:'std',title:t,win:null,nx:'',at:c.P.at};editor()};
-window.roadEdit=function(id){if(stop_())return;const r=rowOf(id);if(!r)return;const p=r.pl||{};RE={row:id,lock:!!r.set,type:r.type,sides:r.sides.map(s=>s.slice()),stip:p.stip||'std',title:r.t||'',win:p.win==null?null:p.win,main:!!p.main,nx:p.nx||'',at:r.P.at};editor()};
-const RET=()=>({type:RE.type,sides:RE.sides,stip:RE.stip,winner:RE.win||0,title:RE.title});
-const full=()=>RE.sides.flat().every(Boolean);
+const titlesFor=(t,sides)=>{if(!sides.flat().every(Boolean))return [];try{return eligibleTitles({type:t,sides}).filter(x=>S.titles[x].holders.length)}catch(e){return []}};
+/* every change goes through here: the plan is saved and the card redrawn where it stands */
+function change(id,f){if(stop_())return;const r=rowOf(id);if(!r)return;const o=f(r);if(!o)return;const p=edit(r,o);if(r.id[0]==='n'||!r.set)OPEN.add('n'+p.id);else OPEN.add(r.id);save();render()}
+/* scrolls a match into view and marks it for a moment */
+function show(id){setTimeout(()=>{const e=document.getElementById('rd-'+id);if(!e)return;e.scrollIntoView({block:'start',behavior:'smooth'});e.classList.add('rdnew');setTimeout(()=>e.classList.remove('rdnew'),1200)},60)}
+window.roadPlan=function(a,b){if(stop_())return;const c=roadCard();if(!c)return;if(room(c)<=0)return toast(`${c.P.n} is full. Drop a match first.`);const sides=blank('singles',[[a],[b]]);
+ const p=edit({pl:null,P:c.P,type:'singles',sides,t:titlesFor('singles',sides)[0]||''},{});c.rows.forEach(r=>SHUT.add(r.id));OPEN=new Set(['n'+p.id]);AT='';save();render();show('n'+p.id)};
+window.roadOpen=function(id){const c=roadCard(),r=c&&c.rows.find(x=>x.id===id);if(!r)return;if(isOpen(r,c)){OPEN.delete(id);SHUT.add(id)}else{OPEN.add(id);SHUT.delete(id)}render()};
+window.roadDrop=function(id){if(stop_())return;const r=rowOf(id);if(r&&r.pl&&!r.set)keepPlans(plans().filter(x=>x.id!==r.pl.id));save();render()};
+window.roadWin=(id,i)=>change(id,r=>({win:r.pl&&r.pl.win===i?null:i}));
+window.roadStip=(id,k)=>change(id,()=>STIPS[k]?{stip:k}:null);
+window.roadTitle=(id,k)=>change(id,r=>r.set?null:{title:k});
+window.roadMain=id=>change(id,r=>({main:!(r.pl&&r.pl.main)}));
+/* who's in it changed: the title and the stops keep whatever still fits */
+function recast(r,type,sides){const ids=sides.flat().filter(Boolean),et=titlesFor(type,sides),w=r.pl&&r.pl.way;const o={type,sides,title:et.includes(r.t)?r.t:sides.flat().every(Boolean)&&!r.full?et[0]||'':''};if(r.pl&&r.pl.win>=sides.length)o.win=null;
+ if(w&&w.k==='own')o.way=Object.assign({},w,{s:w.s.map(x=>{if(!x)return null;const y=Object.assign({},x);if(!ids.includes(y.w))delete y.w;['v','v2'].forEach(f=>{if(ids.includes(y[f]))delete y[f]});return y})});return o}
+window.roadType=(id,t)=>change(id,r=>r.set||!TYPES.includes(t)?null:recast(r,t,blank(t,r.sides)));
+window.roadWho=function(id,i,j){if(stop_())return;const r=rowOf(id);if(!r)return;if(r.set)return showW(r.sides[i][j]);const P=r.P,others=new Set(roadCard(P.at).rows.filter(x=>x.id!==id).flatMap(x=>x.ids)),here=r.sides.flatMap((s,a)=>s.filter((x,b)=>x&&(a!==i||b!==j))),opp=r.sides.filter((s,n)=>n!==i).flat().find(Boolean);
+ openPicker({title:`${P.n}: pick a wrestler`,sort:'fit',pool:()=>ownList('p').filter(w=>!w.retd&&!others.has(w.id)&&!here.includes(w.id)&&w.inj<=P.in&&(oneDiv()||!here.length||w.g===W(here[0]).g)),
+  feud:opp?w=>{const h=heatOf(opp,w.id);return h>=1?{h}:null}:undefined,back:()=>closeModal(),onPick:x=>{closeModal();const s=r.sides.map(q=>q.slice());s[i][j]=x;change(id,()=>recast(r,r.type,s));
+   /* on to the next empty place */
+   const a=s.findIndex(q=>q.some(y=>!y));if(a>=0)roadWho(id,a,s[a].findIndex(y=>!y))}})};
+
+/* the boxes: one a show, tonight's (or the first one planned) to the last before the PPV */
+function boxes(r){const w=wayAt(r);let s=w?w.steps.map(x=>x?Object.assign({},x):null):[];while(s.length<Math.min(4,r.P.in))s.unshift(null);return s}
+const p0=(r,s)=>Math.max(0,s.length-r.P.in);/* how many of them have aired */
+const setBoxes=(r,s,from)=>({way:Object.assign({k:'own',s},from?{from}:{})});
+window.roadPreset=(id,k)=>change(id,r=>{if(k==='own')return null;const s=boxes(r),n=p0(r,s);AT='';if(!WAYS[k])return setBoxes(r,s.map((x,j)=>j<n?x:null));const l=waySteps(r,k,r.P.in),left=s.length-n;while(l.length<left)l.unshift(null);return setBoxes(r,s.slice(0,n).concat(l),k)});
+window.roadKind=(id,j,k)=>change(id,r=>{const s=boxes(r),o=s[j];if(j<p0(r,s)||j>=s.length)return null;s[j]=KINDS[k]?Object.assign({k},o&&o.t?{t:o.t}:{}):null;const K=KINDS[k];AT=K&&(K.who||K.opp||K.mates)?id+':'+j:'';return setBoxes(r,s)});
+window.roadBox=(id,j,f,v)=>change(id,r=>{const s=boxes(r);if(!s[j]||!['w','v','v2'].includes(f))return null;if(v)s[j][f]=v;else delete s[j][f];return setBoxes(r,s,r.pl&&r.pl.way&&(r.pl.way.from||WAYS[r.pl.way.k]&&r.pl.way.k))});
+window.roadEarlier=id=>change(id,r=>{const s=boxes(r);if(s.length>=Math.min(BX,r.P.in))return null;s.unshift(null);return setBoxes(r,s,r.pl&&r.pl.way&&r.pl.way.from)});
+window.roadMoreOn=(id,j)=>{const k=id+':'+j;AT=AT===k?'':k;render()};
+/* notes are kept as they're typed, without redrawing under the keyboard */
+window.roadNote=function(id,j,v){if(stop_())return;const r=rowOf(id);if(!r)return;if(j<0)edit(r,{nx:String(v).slice(0,280)});else{const s=boxes(r);if(!s[j])return;const t=String(v).slice(0,120);if(t.trim())s[j].t=t;else delete s[j].t;edit(r,setBoxes(r,s,r.pl&&r.pl.way&&r.pl.way.from))}save()};
+window.roadBoxWho=function(id,j,f){if(stop_())return;const r=rowOf(id),s=r&&boxes(r),x=s&&s[j];if(!x)return;const K=KINDS[x.k],w=whoOf(r,x),side=K.mates?(f==='v'?r.a:r.b):x.k==='runin'?other(r,w):w,inW=r.P.in-(s.length-j);
+ openPicker({title:K.mates?`${lastOf(W(side).name)}'s partner`:`Against ${lastOf(W(side).name)}`,sort:'fit',pool:()=>ownList('p').filter(y=>!y.retd&&!r.ids.includes(y.id)&&y.id!==x[f==='v'?'v2':'v']&&y.inj<=inW&&(oneDiv()||y.g===W(side).g)),back:()=>closeModal(),onPick:y=>{closeModal();roadBox(id,j,f,y)}})};
 /* lines to start a note from, by who's in it and who's winning */
-function nextIdeas(){const f=RE.sides.flat().filter(Boolean);if(f.length<2)return [];const l=ppvs(),nx=l[l.findIndex(p=>p.at===RE.at)+1],N=id=>lastOf(W(id).name),out=[];const wi=RE.win==null?null:RE.sides[RE.win].filter(Boolean),lo=RE.sides.filter((s,i)=>i!==RE.win).flat().filter(Boolean);
+function nextIdeas(r){const f=r.ids;if(f.length<2)return [];const l=ppvs(),nx=l[l.findIndex(p=>p.at===r.P.at)+1],N=id=>lastOf(W(id).name),out=[],win=r.pl&&r.pl.win;const wi=win==null||!r.sides[win]?null:r.sides[win].filter(Boolean),lo=r.sides.filter((s,i)=>i!==win).flat().filter(Boolean);
  out.push(`Rematch${nx?` at ${nx.n}`:''}, with a bigger stipulation`);
- if(wi&&wi[0]&&lo[0]){const t=RE.title&&S.titles[RE.title];
+ if(wi&&wi[0]&&lo[0]){const t=r.t&&S.titles[r.t];
   const ch=feudList('p').map(x=>x.a.id===wi[0]?x.b:x.b.id===wi[0]?x.a:null).find(w=>w&&!f.includes(w.id));if(ch)out.push(`${N(wi[0])} moves on to ${N(ch.id)}`);
   if(t)out.push(`${N(wi[0])} needs a new challenger for the ${t.n} title`);out.push(W(lo[0]).al==='f'?`${N(lo[0])} snaps and turns heel`:`${N(lo[0])} hits bottom and turns face`)}
- const pr=RE.sides.find(s=>s.length>1&&s.every(Boolean));if(pr)out.push(`${N(pr[0])} and ${N(pr[1])} split up`);return out.slice(0,4)}
-function editor(){if(!RE)return;const m=RET(),ok=full(),P=ppvs().find(p=>p.at===RE.at);if(!P)return closeModal();
- let et=[];if(ok&&!RE.lock)try{et=eligibleTitles(m).filter(t=>S.titles[t].holders.length)}catch(e){}if(!RE.lock&&ok&&!et.includes(RE.title))RE.title='';
- const sp=Object.entries(STIPS).filter(([k,s])=>k==='std'||!s.once&&stipAvail(s,m,true));if(!sp.some(x=>x[0]===RE.stip))RE.stip='std';const st=STIPS[RE.stip];
- const spec=ok&&RE.stip!=='std'?stipFits(st,m,true).spec:[];
- const chip=(on,act,t)=>`<button class="chip ${on?'on':''}" aria-pressed="${!!on}" onclick="${act}">${t}</button>`;
- openModal(`<div class="h mhd mt">${RE.row?'Your plan':'Plan a match'}</div><div class="muted">${esc(P.n)} · ${wks(P.in).toLowerCase()}</div>
- ${RE.lock?'':`<div class="chips rdty" style="margin-top:12px">${TYPES.map(t=>chip(RE.type===t,`roadSet('type','${t}')`,t==='singles'?'One-on-one':esc(shape(t).n))).join('')}</div>`}
- <div class="rded">${RE.sides.map((s,i)=>`${i?'<span class="rdvs">vs</span>':''}<div class="rdpr">${s.map((id,j)=>id?(RE.lock?pic(id,84):pic(id,84,`roadWho(${i},${j})`)):`<button class="rdno" onclick="roadWho(${i},${j})">+<small>Pick</small></button>`).join('')}</div>`).join('')}</div>
- ${et.length?`<div class="rdl">Title</div><div class="chips">${chip(!RE.title,"roadSet('title','')",'None')}${et.map(t=>chip(RE.title===t,`roadSet('title','${t}')`,esc(S.titles[t].n))).join('')}</div>`:RE.lock&&RE.title&&S.titles[RE.title]?`<div class="rdl">Title</div><div>${esc(S.titles[RE.title].n)}</div>`:''}
- <div class="rdl">Stipulation</div><select class="rdsel" aria-label="Stipulation" onchange="roadSet('stip',this.value)">${sp.map(([k,s])=>`<option value="${k}" ${k===RE.stip?'selected':''}>${esc(s.n)}${stipPrice(k,'p')?` · $${stipPrice(k,'p')}K`:''}</option>`).join('')}</select><small class="muted rdsd">${esc(st.d)}${spec.length?` A specialty for ${shortNames(spec)}.`:''}</small>
- ${RE.sides.every(s=>s[0])?`<div class="rdl">Who wins</div><div class="chips">${chip(RE.win==null,"roadSet('win',null)",'Not sure yet')}${RE.sides.map((s,i)=>chip(RE.win===i,`roadSet('win',${i})`,s.filter(Boolean).map(ln).join(' &amp; '))).join('')}</div>`:''}
- <div class="rdl">Place on the card</div><div class="chips">${chip(!RE.main,"roadSet('main',false)",'Undercard')}${chip(RE.main,"roadSet('main',true)",'Main event')}</div>
- <div class="rdl">What happens next</div><textarea id="rdnx" class="rdta" maxlength="280" rows="3" aria-label="What happens next" placeholder="Where does this go after ${esc(P.n)}?" oninput="roadNote(this.value)">${esc(RE.nx)}</textarea>
- ${nextIdeas().map((t,i)=>`<button class="rdni" onclick="roadIdea(${i})">+ ${esc(t)}</button>`).join('')}
- <button class="btn mt" onclick="roadSave()" ${RE.sides.flat().some(Boolean)?'':'disabled'}>Save the plan</button>${RE.row&&!RE.lock?`<button class="btn sec mt" onclick="roadDrop('${RE.row}')">Drop this match</button>`:''}<button class="btn ghost mt" onclick="closeModal()">Cancel</button>`,1)}
-/* the sheet stays where it was scrolled while you pick */
-function redraw(){const y=$('#modal .sheet');const t=y?y.scrollTop:0;editor();const z=$('#modal .sheet');if(z)z.scrollTop=t}
-window.roadSet=function(k,v){if(!RE)return;if(k==='type'){const f=RE.sides.map(s=>s.slice());RE.sides=blank(v,f);if(RE.win!=null&&RE.win>=RE.sides.length)RE.win=null}RE[k]=v;redraw()};
-window.roadNote=v=>{if(RE)RE.nx=String(v).slice(0,280)};
-window.roadIdea=i=>{const t=RE&&nextIdeas()[i];if(!t||RE.nx.includes(t))return;RE.nx=(RE.nx.trim()?RE.nx.trim()+'\n':'')+t;RE.nx=RE.nx.slice(0,280);redraw()};
-window.roadWho=function(i,j){if(!RE||RE.lock)return;const P=ppvs().find(p=>p.at===RE.at);const others=new Set(roadCard(RE.at).rows.filter(r=>r.id!==RE.row).flatMap(r=>r.ids));const here=RE.sides.flat().filter((x,n)=>x&&n!==i*RE.sides[0].length+j);const opp=RE.sides.filter((s,n)=>n!==i).flat().find(Boolean);
- openPicker({title:`${P.n}: pick a wrestler`,sort:'fit',pool:()=>ownList('p').filter(w=>!w.retd&&!others.has(w.id)&&!here.includes(w.id)&&w.inj<=P.in&&(oneDiv()||!here.length||w.g===W(here[0]).g)),
-  feud:opp?w=>{const h=heatOf(opp,w.id);return h>=1?{h}:null}:undefined,back:()=>editor(),onPick:id=>{RE.sides[i][j]=id;editor()}})};
-window.roadSave=function(){if(!RE||stop_())return;const c=roadCard(RE.at);if(!c)return closeModal();const o={type:RE.type,sides:RE.sides.map(s=>s.slice()),stip:RE.stip,title:RE.title,win:RE.win,nx:RE.nx.trim(),main:!!RE.main};
- let r=RE.row&&c.rows.find(x=>x.id===RE.row);if(!RE.row){if(room(c)<=0)return toast(`${c.P.n} is full. Drop a match first.`);r={P:c.P,type:o.type,sides:o.sides,t:o.title,pl:null}}
- if(!r)return closeModal();const who=x=>JSON.stringify(x);if(r.pl&&who(r.pl.sides)!==who(o.sides))o.way=undefined;edit(r,o);const nw=!RE.row;RE=null;closeModal();save();render();toast(nw?`Planned for ${c.P.n}.`:'Plan saved.')};
-window.roadDrop=function(id){if(stop_())return;const r=rowOf(id);if(r&&r.pl&&!r.set)keepPlans(plans().filter(x=>x.id!==r.pl.id));RE=null;closeModal();save();render()};
+ const pr=r.sides.find(s=>s.length>1&&s.every(Boolean));if(pr)out.push(`${N(pr[0])} and ${N(pr[1])} split up`);return out.slice(0,4)}
+window.roadIdea=(id,i)=>change(id,r=>{const t=nextIdeas(r)[i],nx=r.pl&&r.pl.nx||'';return !t||nx.includes(t)?null:{nx:((nx.trim()?nx.trim()+'\n':'')+t).slice(0,280)}});
 window.roadSee=function(at){RW=at;render()};
 function room(c){return c.spots-c.set.length-c.rows.length}
 /* who else could go on: owed shots with no date, hot feuds, champions with no challenger */
@@ -299,28 +261,42 @@ function owedRow(x){const lk=busy();return `<div class="rdow${x.bad?' bad':''}">
 const pic=(id,w,on)=>id&&typeof tcCard==='function'?tcCard(W(id),{noWear:true}).replace('<div class="',`<div style="--w:${w}px" onclick="${on||`showW('${id}')`}" class="`):id?face(W(id)):`<span class="rdno" style="width:${w}px;height:${Math.round(w*1.38)}px">?</span>`;
 function bar(){let n=0;try{n=feudList('p').filter(f=>f.h>=8).length}catch(e){}
  return `<div class="rdseg" role="group" aria-label="Road views">${VIEWS.map(([k,t])=>`<button class="${tab===k?'on':''}" aria-pressed="${tab===k}" onclick="go('${k}')">${t}${k==='feuds'&&n?` <b>${n}</b>`:''}</button>`).join('')}</div>`}
-function whyTxt(r){const l=[],p=r.pl;const t=r.t&&S.titles[r.t];if(t)l.push(`${esc(t.n)} title`);if(p&&p.stip&&p.stip!=='std'&&STIPS[p.stip])l.push(esc(STIPS[p.stip].n));if(r.why)l.push(esc(r.why));
- if(p&&p.win!=null&&r.sides[p.win])l.push(`${r.sides[p.win].filter(Boolean).map(ln).join(' &amp; ')} win${r.sides[p.win].length>1?'':'s'}`);
- const ar=r.a&&arcFor(r.a,r.b);if(ar)l.push(`${ln(ar.a)}'s arc`);if(r.a)l.push(r.h>=1?esc(heatName(r.h)):'No feud yet');return l.slice(0,4).join('<br>')}
-function lineHtml(r){const w=wayAt(r);if(!w)return '';const at=j=>j<w.i?'Earlier':esc(when(r.P,w.steps.length-j)),cl=j=>j<w.i?'was':j===w.i?'now':'';
- if(w.own)return `<div class="rdvl">${w.steps.map((s,j)=>`<div class="${cl(j)}"><small>${at(j)}</small><span>${esc(says(r,s))}${s&&s.t?`<em>${esc(s.t)}</em>`:''}</span></div>`).join('')}</div>`;
- return `<div class="rdtl">${w.steps.map((s,j)=>`<span class="${cl(j)}"><small>${at(j)}</small>${esc(KINDS[s.k].n())}</span>`).join('')}</div>`}
-function rowHtml(r){const P=r.P,lk=busy(),on=booked(r),n=lk?null:roadNext(r),w=wayAt(r),off=lk?null:offPlan(r),L=(s,b)=>`<div><small class="muted">${s}</small><b>${b}</b></div>`;let foot;
- if(!r.full)foot=L('Next',"Fill in who's in it")+(lk?'':`<button class="mini rdb" onclick="roadEdit('${r.id}')">Pick</button>`);
- else if(off)foot=L('Tonight','On the card, not as planned')+`<button class="mini rdb" onclick="roadUse('${r.id}')">Use your plan</button>`;
- else if(on)foot=L(P.in?'Tonight\'s stop':'Tonight','Booked')+'<span class="good rdok">✓ On tonight</span>';
- else if(r.inj.length)foot=L('On hold',`${r.inj.map(ln).join(' and ')} ${r.inj.length>1?'are':'is'} hurt`);
- else if(lk)foot=L('Next stop','Your card is locked in');
- else if(n&&n.arc)foot=L('Their arc\'s next stop',esc(n.n))+`<button class="mini rdb" onclick="arcBook('${n.arc}')">Book it</button>`;
- else if(P.in>0&&!w)foot=L('Next','Choose how to build it')+`<button class="mini rdb" onclick="roadWay('${r.id}')">See the ways</button>`;
- else if(w&&w.i<0)foot=L('First stop',wks(-w.i))+`<button class="mini" onclick="roadStop('${r.id}')">Start tonight</button>`;
- else if(w&&w.own&&!n)foot=L('Tonight',tonight(w)?'Your planned stop can\'t go on':'Nothing planned')+(stopsFor(r).some(x=>open_(x.seg).length)?`<button class="mini" onclick="roadStop('${r.id}')">Book another</button>`:'');
- else if(n)foot=L(P.in?'Next stop':'Tonight',esc(n.n))+`<button class="mini rdb" onclick="roadStop('${r.id}')">Book it</button>`;
- else foot=L('Next stop','No open segment for them tonight');
- const pl=r.pl,two=r.sides.length===2&&r.sides[0].length===1;
- return `<div class="card rdm"><div class="rdtop"><div class="rdpr">${two?r.sides.map(s=>pic(s[0],80)).join(''):r.sides.length===2?`<div class="rdstk">${r.sides.map(s=>`<div class="rdpr">${s.map(id=>pic(id,s.length>2?50:62)).join('')}</div>`).join('')}</div>`:`<div class="rdpr rdwrap">${r.sides.map(s=>pic(s[0],62)).join('')}</div>`}</div><div class="rdtx">${r.tag||pl&&pl.main?`<div class="rdtags">${pl&&pl.main?'<span class="tg rdtag">Main event</span>':''}${r.tag?`<span class="tg rdtag">${r.tag}</span>`:''}</div>`:''}<div class="rdnm">${vs(r)}</div><div class="muted rdwh">${whyTxt(r)}</div><div class="rdst" role="img" aria-label="Build: ${LV[r.st]}">${[1,2,3,4].map(i=>`<i class="${i<=r.st?'f':''}"></i>`).join('')}</div><div class="rdlv">${LV[r.st]}</div></div></div>
- ${w?`<div class="rdway"><div class="row sb"><b>${(WAYS[w.k]||OWN).i} ${(WAYS[w.k]||OWN).n}</b>${lk?'':`<span><button class="rdlk" onclick="roadBuild('${r.id}')">Edit shows</button><button class="rdlk" onclick="roadWay('${r.id}')">Change</button></span>`}</div>${lineHtml(r)}</div>`:''}
- <div class="rdft">${foot}</div>${lk?(pl&&pl.nx?`<div class="rdnx"><span class="rdq">${esc(pl.nx)}</span></div>`:''):`<button class="rdnx" onclick="roadEdit('${r.id}')">${pl&&pl.nx?`<small class="muted">After ${esc(P.n)}</small><span class="rdq">${esc(pl.nx)}</span>`:'<span class="muted">Winner, stipulation, what happens next</span>'}<i>Edit</i></button>`}</div>`}
+function whyTxt(r){const l=[];const t=r.t&&S.titles[r.t];if(t)l.push(`${esc(t.n)} title`);const p=r.pl;if(p&&p.stip&&p.stip!=='std'&&STIPS[p.stip])l.push(esc(STIPS[p.stip].n));if(r.why)l.push(esc(r.why));
+ const ar=r.a&&arcFor(r.a,r.b);if(ar)l.push(`${ln(ar.a)}'s arc`);if(r.a)l.push(r.h>=1?esc(heatName(r.h)):'No feud yet');return l.join(' · ')}
+const sel=(lab,on,opts,cur,x)=>`<select class="rdsel" aria-label="${lab}" onchange="${on}"${x||''}>${opts.map(([k,t])=>`<option value="${k}"${k===cur?' selected':''}>${esc(t)}</option>`).join('')}</select>`;
+/* the two sides: tap a card to change who it is, Win under each one like on Book */
+function sidesHtml(r,open,lk){const n=r.sides.length,per=r.sides[0].length,cw=open?(n>2?(n>3?70:86):per>2?46:per>1?64:104):n>2||per>1?44:62,win=r.pl&&r.pl.win;
+ return `<div class="rdsd${n>2?' rdmany':''}">${r.sides.map((s,i)=>`${i&&n<3?'<span class="rdvs">vs</span>':''}<div class="rdside"><div class="rdpr">${s.map((id,j)=>id?pic(id,cw,open&&!lk?`roadWho('${r.id}',${i},${j})`:''):open&&!lk?`<button class="rdno" style="width:${cw}px;height:${Math.round(cw*1.38)}px" onclick="roadWho('${r.id}',${i},${j})">+${cw>60?'<small>Pick</small>':''}</button>`:pic(null,cw)).join('')}</div>${open&&s[0]?`<button class="tcwin${win===i?' on':''}" ${lk?'disabled':''} aria-pressed="${win===i}" onclick="roadWin('${r.id}',${i})"><b>👑</b>${win===i?'Wins':'Win'}</button>`:win===i?'<span class="tcwin on"><b>👑</b>Wins</span>':''}</div>`).join('')}</div>`}
+/* tonight's box: what there is to do about it */
+function doHtml(r){const n=roadNext(r);if(busy())return '';if(booked(r))return `<span class="good rdok">✓ On tonight</span>${didAt(r)>=0?`<button class="rdlk" onclick="roadUndo('${r.id}')">Undo</button>`:''}`;
+ if(n&&!n.arc)return `<button class="mini rdb" onclick="roadBook('${r.id}')">Book it</button>`;const x=planned(r);return `<small class="muted">${r.inj.length?`${r.inj.map(ln).join(' and ')} ${r.inj.length>1?'are':'is'} hurt`:x?`No open ${x.seg} segment`:'Can\'t go on tonight'}</small>`}
+function boxHtml(r,s,j,lk){const x=s[j],off=j<p0(r,s),now=j===s.length-r.P.in,K=x&&KINDS[x.k],at=off?'Earlier':esc(when(r.P,s.length-j)),on=AT===r.id+':'+j&&!off&&K;
+ if(off)return x?`<div class="rdbw was"><div class="rdbh"><small>${at}</small><b>${esc(says(r,x))}</b></div></div>`:'';
+ const kinds=Object.keys(KINDS).filter(k=>k===(x&&x.k)||(k==='contract'?r.type==='singles'&&!r.set&&(nextPPVAfter(r.P.w-(s.length-j))||{}).w===r.P.w:k!=='defense'||r.ids.some(beltOf)));
+ const who=(lab,f,v)=>`<div class="rdpk"><span><small class="muted">${lab}</small><b>${v&&mineW(v)?esc(W(v).name):'Someone fresh'}</b></span><button class="mini" onclick="roadBoxWho('${r.id}',${j},'${f}')">${v&&mineW(v)?'Change':'Pick'}</button>${v&&mineW(v)?`<button class="mini" aria-label="Clear" onclick="roadBox('${r.id}',${j},'${f}','')">✕</button>`:''}</div>`;
+ return `<div class="rdbw${now?' now':''}"><div class="rdbh"><small>${at}</small>${sel(`Stop: ${at}`,`roadKind('${r.id}',${j},this.value)`,[['','Nothing planned']].concat(kinds.map(k=>[k,KINDS[k].n()])),x?x.k:'',lk?' disabled':'')}</div>
+ ${K?`<button class="rdsay" ${lk?'disabled':''} aria-expanded="${!!on}" onclick="roadMoreOn('${r.id}',${j})"><span>${K.mates&&!x.v&&!x.v2?'The game picks the partners':K.who||K.opp||K.mates?esc(says(r,x)):esc(K.d)}${x.t&&!on?`<em>${esc(x.t)}</em>`:''}</span>${lk?'':`<i>${on?'Done':K.who||K.opp||K.mates?'Edit':x.t?'Edit note':'Add a note'}</i>`}</button>`:''}
+ ${on&&!lk?`<div class="rdbe">${K.who?`<div class="rdpk"><span><small class="muted">${K.who}</small></span><div class="chips">${whos(r,x.k).map(id=>`<button class="chip ${whoOf(r,x)===id?'on':''}" aria-pressed="${whoOf(r,x)===id}" onclick="roadBox('${r.id}',${j},'w','${id}')">${ln(id)}</button>`).join('')}</div></div>`:''}${K.opp?who(K.opp,'v',x.v):''}${K.mates?who(`${ln(r.a)}'s partner`,'v',x.v)+who(`${ln(r.b)}'s partner`,'v2',x.v2):''}<input class="rdta" maxlength="120" aria-label="Your note for this show" placeholder="Your note for this show" value="${esc(x.t||'').replace(/"/g,'&quot;')}" oninput="roadNote('${r.id}',${j},this.value)"></div>`:''}
+ ${now&&K?`<div class="rddo">${doHtml(r)}</div>`:''}</div>`}
+function buildHtml(r,lk){if(r.P.in<=0||!r.full)return '';const s=boxes(r),w=wayAt(r),best=bestWay(r),cur=w?(WAYS[w.k]?w.k:s.slice(p0(r,s)).some(Boolean)?'own':''):'';
+ return `<div class="rdl">The build</div>${sel('Preset build',`roadPreset('${r.id}',this.value)`,(cur===''?[['','Choose a preset, or set each show']]:cur==='own'?[['own','Your own build'],['','Clear the build']]:[['','Clear the build']]).concat(Object.keys(WAYS).map(k=>[k,`${WAYS[k].n}${k===best?' (suggested)':''}`])),cur,lk?' disabled':'')}
+ <div class="rdbl">${!lk&&s.length<Math.min(BX,r.P.in)?`<button class="rdlk" onclick="roadEarlier('${r.id}')">+ Start a show earlier</button>`:''}${s.map((x,j)=>boxHtml(r,s,j,lk)).join('')}</div>${WAYS[cur]?`<small class="muted rdsd">${WAYS[cur].d}.</small>`:''}`}
+/* the line under a match when its boxes don't already say it */
+function footHtml(r,open,lk){const P=r.P,L=(a,b,c)=>`<div class="rdft"><div><small class="muted">${a}</small><b>${b}</b></div>${c||''}</div>`,go=(f,t)=>lk?'':`<button class="mini rdb" onclick="${f}('${r.id}')">${t}</button>`,n=lk?null:roadNext(r),w=wayAt(r),s=tonight(w);
+ if(!r.full)return open?'':L('Next',"Fill in who's in it",go('roadOpen','Pick'));if(!lk&&offPlan(r))return L('Tonight','On the card, not as planned',go('roadUse','Use your plan'));
+ if(P.in<=0)return `<div class="rdft"><div><small class="muted">Tonight</small><b>The match</b></div><div class="rddo">${doHtml(r)}</div></div>`;
+ if(n&&n.arc)return L('Their arc\'s next stop',esc(n.n),`<button class="mini rdb" onclick="arcBook('${n.arc}')">Book it</button>`);
+ if(open)return '';if(s)return `<div class="rdft"><div><small class="muted">Tonight</small><b>${esc(says(r,s))}</b></div><div class="rddo">${doHtml(r)}</div></div>`;
+ if(!w||!w.steps.slice(Math.max(0,w.i)).some(Boolean))return L('Next','Plan the build',go('roadOpen','Plan it'));const f=w.steps.findIndex((x,j)=>x&&j>=w.i);return L(wks(f-w.i),esc(says(r,w.steps[f])))}
+function rowHtml(r,c){const lk=busy(),open=isOpen(r,c),pl=r.pl||{},P=r.P,et=r.set?[]:titlesFor(r.type,r.sides),m={type:r.type,sides:r.sides,stip:pl.stip||'std',winner:pl.win||0,title:r.t};
+ const tags=`${pl.main?'<span class="tg rdtag">Main event</span>':''}${r.tag?`<span class="tg rdtag">${r.tag}</span>`:''}`,meter=r.a?`<div class="rdst" role="img" aria-label="Build: ${LV[r.st]}">${[1,2,3,4].map(i=>`<i class="${i<=r.st?'f':''}"></i>`).join('')}</div><div class="rdlv">${LV[r.st]}</div>`:'',tog=`<button class="rdlk rdtog" aria-expanded="${open}" onclick="roadOpen('${r.id}')">${open?'Close ▴':'Plan ▾'}</button>`;
+ if(!open)return `<div class="card rdm" id="rd-${r.id}"><div class="rdtop">${sidesHtml(r,false,lk)}<div class="rdtx">${tags?`<div class="rdtags">${tags}</div>`:''}<div class="rdnm">${vs(r)}</div><div class="muted rdwh">${whyTxt(r)}</div>${meter}</div></div>${footHtml(r,false,lk)}<div class="rdcl">${pl.nx?`<span class="muted">Then: ${esc(pl.nx.split('\n')[0])}</span>`:'<span></span>'}${tog}</div></div>`;
+ const sp=r.full?Object.entries(STIPS).filter(([k,x])=>k==='std'||!x.once&&stipAvail(x,m,true)):[['std',STIPS.std]],st=STIPS[pl.stip]||STIPS.std;
+ return `<div class="card rdm rdopen" id="rd-${r.id}"><div class="rdhead"><div><div class="rdnm">${vs(r)}</div><div class="muted rdwh">${whyTxt(r)}</div></div>${tog}</div><div class="rdcols"><div>${tags?`<div class="rdtags">${tags}</div>`:''}${sidesHtml(r,true,lk)}
+ <div class="rdopts">${r.set?'':sel('Match type',`roadType('${r.id}',this.value)`,TYPES.map(t=>[t,t==='singles'?'One-on-one':shape(t).n]),r.type,lk?' disabled':'')}${sel('Stipulation',`roadStip('${r.id}',this.value)`,sp.map(([k,x])=>[k,k==='std'?'No stipulation':`${x.n}${stipPrice(k,'p')?` · $${stipPrice(k,'p')}K`:''}`]),sp.some(x=>x[0]===pl.stip)?pl.stip:'std',lk?' disabled':'')}${et.length?sel('Title',`roadTitle('${r.id}',this.value)`,[['','No title']].concat(et.map(t=>[t,`${S.titles[t].n} title`])),r.t||'',lk?' disabled':''):''}<button class="chip rdme ${pl.main?'on':''}" ${lk?'disabled':''} aria-pressed="${!!pl.main}" onclick="roadMain('${r.id}')">Main event</button></div>${st!==STIPS.std?`<small class="muted rdsd">${esc(st.d)}</small>`:''}
+ ${meter}</div><div>${buildHtml(r,lk)}${footHtml(r,true,lk)}</div><div>
+ <div class="rdl">What happens next</div><textarea class="rdta" maxlength="280" rows="2" ${lk?'disabled':''} aria-label="What happens next" placeholder="Where does this go after ${esc(P.n)}?" oninput="roadNote('${r.id}',-1,this.value)">${esc(pl.nx||'')}</textarea>${lk?'':nextIdeas(r).map((t,i)=>(pl.nx||'').includes(t)?'':`<button class="rdni" onclick="roadIdea('${r.id}',${i})">+ ${esc(t)}</button>`).join('')}
+ ${r.set||lk?'':`<button class="rdlk rddrop" onclick="roadDrop('${r.id}')">Drop this match</button>`}</div></div></div>`}
 window.roadView=function(){const c=S.phase==='season'?roadCard():null;if(!c)return bar()+`<div class="card"><div class="muted">The road to the next PPV starts with the new season.</div></div>`;
  const {P,rows,set}=c,l=ppvs(),first=l[0].at===P.at,v=typeof hypeOf==='function'?hypeOf('p'):0,lk=busy(),rm=room(c),id=lk||rm<=0?[]:ideas(c);
  const left=lk?[]:rest(c),nOpen=open_('match').length+open_('promo').length;
@@ -329,7 +305,7 @@ window.roadView=function(){const c=S.phase==='season'?roadCard():null;if(!c)retu
  +`<div class="card rdhd"><div class="row sb"><span class="rdk">${P.in?'Road to':'Tonight'}</span><span class="rdk rdgo">${P.in?`${P.in} show${P.in>1?'s':''} to go`:'Show night'}</span></div><div class="rdbig">${esc(P.n)}</div>${first?`<div class="rdbar" role="img" aria-label="PPV hype ${v} of 100"><i style="width:${v}%"></i></div>`:''}<div class="row sb muted"><span>${first?`Hype ${v} · ${Math.round(45+v*.55)}% sold`:''}</span><span>${rows.length+set.length} of ${c.spots} matches planned</span></div></div>
  ${first?pastHtml():''}
  ${left.length?`<div class="card rdall"><div><b>${P.in?`${left.length} stop${left.length>1?'s':''} to book tonight`:`${left.length} planned match${left.length>1?'es':''} to book`}</b><small class="muted">${nOpen?`${nOpen} open segment${nOpen>1?'s':''} left`:'Your card is full'}</small></div>${left.length>1?`<button class="mini rdb" onclick="roadRest()">Book them all</button>`:''}</div>`:''}
- <div class="rdgrid">${rows.map(rowHtml).join('')}${set.map(x=>`<div class="card rdset"><b>${x[0]} ${esc(x[1])}</b><small class="muted">Already on this card</small></div>`).join('')}</div>
+ <div class="rdgrid">${rows.map(r=>rowHtml(r,c)).join('')}${set.map(x=>`<div class="card rdset"><b>${x[0]} ${esc(x[1])}</b><small class="muted">Already on this card</small></div>`).join('')}</div>
  ${rm>0&&!lk?`<button class="rdop" onclick="roadPlan()">+ Plan a match · ${rm} open spot${rm>1?'s':''}</button>`:''}
  ${id.length?`<div class="card rdid"><div class="h small">Could fill a spot</div>${id.map(x=>`<div class="rdow"><div class="rdpr">${pic(x.a,54)}${pic(x.b,54)}</div><div class="rdt"><b>${ln(x.a)} vs ${ln(x.b)}</b><small class="muted">${esc(x.t)}</small></div><button class="mini" onclick="roadPlan('${x.a}','${x.b}')">Plan it</button></div>`).join('')}</div>`:''}
  ${first?`<div class="card rdowe"><div class="h small">You owe</div>${near.map(owedRow).join('')||'<div class="muted">Nothing due by this PPV.</div>'}${far.length?`<div class="rdfar">Further down the road</div>${far.map(owedRow).join('')}`:''}</div>`:''}
@@ -357,22 +333,22 @@ html.lk-hy .mini.rdb{flex:none;background:var(--gold);color:var(--ink);padding:1
 .t-feuds .fbd>summary{pointer-events:none}.t-feuds .fbd>summary .chev,.t-feuds .fbd>summary:after{display:none!important}.card.rdset b,.card.rdset small{display:block}.rdop{display:block;width:100%;background:none;border:1.5px dashed #55555e;color:var(--mut);padding:17px 8px;margin:0 0 12px;font:800 italic 16px/1.1 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.05em;cursor:pointer}
 .rdow{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}.rdow.bad{box-shadow:inset 3px 0 0 var(--bad);padding-left:10px}.rdt{flex:1;min-width:0}.rdt b,.rdt span,.rdt small{display:block}.rdf{display:flex;flex:none;cursor:pointer}.rdw{flex:none;max-width:42%;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:13px}.rdow .mini{flex:none}
 .rdfar{margin-top:14px;padding-bottom:8px;font:800 italic 14px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
-.rdsh{display:flex;gap:12px;align-items:center;margin:10px 0 14px}.rdsh .rdnm{font-size:23px}
-.choice.rdo{display:flex;justify-content:space-between;align-items:center;gap:10px}.choice.rdo b,.choice.rdo small{display:block}.choice.rdo.on{border-color:var(--gold);box-shadow:inset 4px 0 0 var(--gold)}.choice.rdo:disabled{opacity:.5}.choice.rdo i{flex:none;font:700 13px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--gold2)}
-.rdin{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}.rdin .chips{margin:0}.rdin>.muted{flex:none}
 nav.tabs .rdn{position:absolute;top:2px;left:calc(50% + 8px);min-width:17px;height:17px;padding:0 4px;background:var(--red);color:#fff;font:800 12px/17px 'BC','Barlow Condensed',sans-serif;text-align:center;z-index:3}
-.rdtags{display:flex;gap:5px;flex-wrap:wrap}.chips.rdpp{padding:0;margin:0 0 12px}#modal .rdl+.chips,#modal .chips.rdty{flex-wrap:wrap;padding:0;margin:0}.rdstk{display:flex;flex-direction:column;gap:6px}.rdwrap{flex-wrap:wrap;width:130px}
 .rdno{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:84px;height:116px;border:1.5px dashed #55555e;border-radius:6px;background:none;color:var(--mut);font:800 26px/1 'BC','Barlow Condensed',sans-serif;cursor:pointer}.rdno small{font-size:14px;margin-top:4px}
-.rdway{padding:0 14px 13px}.rdway>.row b{font:800 italic 16px/1.1 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.03em}.rdlk{background:none;border:0;color:var(--gold2);font:inherit;font-size:14px;padding:10px 0 10px 16px;cursor:pointer}
-.rdtl{display:flex;gap:4px;margin-top:4px}.rdtl>span{flex:1;min-width:0;padding:8px;background:var(--s2);border-top:3px solid var(--s3);font-size:13px;line-height:1.2;font-weight:700}.rdtl small{display:block;color:var(--mut);font-weight:500;font-size:12px;margin-bottom:3px}.rdtl .was{opacity:.45}.rdtl .now{border-top-color:var(--gold)}
-.choice.rdw2{display:block}.choice.rdw2.on{border-color:var(--gold);box-shadow:inset 4px 0 0 var(--gold)}.rdwh2{display:flex;justify-content:space-between;gap:8px}.rdwh2 i{font:700 13px/1.4 'BC','Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--gold2)}.rdw2>small{display:block;margin:2px 0 8px}.rdw2 .rdtl>span{background:var(--s3);border-top-color:#55555e}
-.rdnx{display:block;position:relative;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);color:var(--text);font:inherit;font-size:14px;line-height:1.35;padding:13px 60px 13px 14px;cursor:pointer}.rdnx small{display:block}.rdnx>i{position:absolute;right:14px;top:13px;font-style:normal;color:var(--gold2)}.rdq{white-space:pre-line;overflow-wrap:anywhere}
-.rded{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 4px}.rdvs{font:900 italic 18px/1 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--mut)}
 .rdl{margin:16px 0 7px;font:800 italic 14px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}.rdsel,.rdta{width:100%;box-sizing:border-box;background:var(--s2);color:var(--text);border:1px solid var(--line);border-radius:0;padding:12px;font:inherit;font-size:16px}.rdta{resize:vertical}.rdsd{display:block;margin-top:6px}
-.rdni{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--mut);font:inherit;font-size:14px;padding:11px 2px;cursor:pointer}
-.rdvl>div{display:flex;gap:10px;padding:8px 10px;border-left:3px solid var(--s3);background:var(--s2);margin-top:3px;font-size:14px;line-height:1.3;font-weight:700}.rdvl small{flex:none;width:92px;color:var(--mut);font-weight:500;font-size:13px}.rdvl span{min-width:0;overflow-wrap:anywhere}.rdvl em{display:block;font-style:normal;font-weight:400;color:var(--mut)}.rdvl .was{opacity:.45}.rdvl .now{border-left-color:var(--gold)}
-.rdbl{margin-top:16px}.rdbw{border-left:3px solid var(--s3);background:var(--s2);margin-bottom:5px}.rdbw.on{border-left-color:var(--gold)}.rdbw.was{opacity:.45}.rdbh{display:block;width:100%;text-align:left;background:none;border:0;color:var(--text);font:inherit;padding:11px 12px;cursor:pointer}.rdbh small,.rdbh b,.rdbh span{display:block}.rdbh small{color:var(--mut)}.rdbe{padding:0 12px 14px}.rdbe .rdta{background:var(--s3)}.rdbe .chip:not(.on){background:var(--s3)}
-.rdpk{display:flex;align-items:center;gap:6px}.rdpk>:first-child{flex:1;min-width:0}.rdpk .mini{background:var(--s3)}
+.rdtags{display:flex;gap:5px;flex-wrap:wrap}
+.rdlk{background:none;border:0;color:var(--gold2);font:inherit;font-size:14px;padding:10px 0;cursor:pointer;flex:none}.rdni{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--mut);font:inherit;font-size:14px;padding:11px 2px;cursor:pointer}
+.rdsd{display:flex;align-items:flex-start;gap:8px;flex:none}.rdside{display:flex;flex-direction:column;align-items:center;gap:3px}.rdvs{font:900 italic 16px/1 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--mut);align-self:center}
+.rdtop .rdsd{gap:6px}.rdtop .rdvs{display:none}.rdtop .rdsd.rdmany{flex-wrap:wrap;width:98px}.rdcl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 14px;border-top:1px solid var(--line);font-size:14px}.rdcl>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card.rdm.rdopen{padding:14px}.rdm{scroll-margin-top:70px}.card.rdm.rdnew{outline:2px solid var(--gold)}.rdhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.rdhead .rdlk{padding-top:2px}
+.rdopen .rdcols .rdsd{justify-content:center;gap:14px;margin:14px 0 8px}.rdopen .rdcols .rdsd.rdmany{gap:8px}.rdopen .rdside .tcwin{min-height:44px;min-width:76px;font-size:15px}.rdopen .rdside .tcwin b{font-size:15px}.rdopen .rdtags{margin-top:8px}
+.rdopts{display:grid;grid-template-columns:1fr 1fr;gap:6px}.rdopts .rdme:last-child:nth-child(odd){grid-column:1/-1}.rdopts .rdme{min-height:46px;margin:0;width:100%;justify-content:center;text-align:center}.rdopts .rdsel,.rdbh .rdsel{font-size:16px;padding:11px 10px;text-overflow:ellipsis}
+.rdopen .rdft{margin:10px 0 0;border:0}.rdbl{margin-top:6px}.rdbw{border-left:3px solid var(--s3);background:var(--s2);margin-bottom:5px;padding:8px 10px}.rdbw.now{border-left-color:var(--gold)}.rdbw.was{opacity:.45}.rdbh{display:flex;align-items:center;gap:10px}.rdbh>small{flex:none;width:86px;color:var(--mut);font-size:13px;line-height:1.2}.rdbw.now .rdbh>small{color:var(--gold2)}.rdbh .rdsel{background:var(--s3);flex:1;min-width:0}
+.rdsay{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:none;border:0;color:var(--text);font:inherit;font-size:14px;line-height:1.35;padding:9px 0 5px 96px;cursor:pointer}.rdsay i{font-style:normal;color:var(--gold2);flex:none}.rdsay em{display:block;font-style:normal;color:var(--mut)}
+.rdbe{padding:4px 0 4px}.rdbe .rdta{background:var(--s3);margin-top:8px}.rdpk{display:flex;align-items:center;gap:6px;padding:7px 0;border-top:1px solid var(--line)}.rdpk>span{flex:1;min-width:0}.rdpk small,.rdpk b{display:block}.rdpk .mini,.rdpk .chip:not(.on){background:var(--s3)}.rdpk .chips{margin:0;padding:0;flex-wrap:wrap;justify-content:flex-end}
+.rddo{display:flex;align-items:center;justify-content:flex-end;gap:14px;flex:none}.rdbw>.rddo{padding:7px 0 2px}.rddrop{display:block;margin:8px auto 0;color:var(--mut)}
+.rdopen .rdsel{appearance:none;-webkit-appearance:none;padding-right:30px;background-image:linear-gradient(45deg,transparent 50%,var(--gold2) 50%),linear-gradient(-45deg,transparent 50%,var(--gold2) 50%);background-size:6px 6px;background-position:right 17px center,right 11px center;background-repeat:no-repeat}
+@media(min-width:1100px){.rdm.rdopen{grid-column:1/-1}.rdcols{display:grid;grid-template-columns:1fr 1.15fr;grid-template-rows:auto 1fr;column-gap:26px}.rdcols>div:nth-child(2){grid-row:1/3;grid-column:2}.rdcols>div:nth-child(3){grid-column:1}}
 @media(max-width:359px){.rdtop{flex-direction:column;align-items:stretch}}
 @media(min-width:1100px){.rdgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;align-items:start}body:not(.tv) nav.tabs .rdn{left:auto;right:2px;top:8px}}
 `;document.head.appendChild(st);
