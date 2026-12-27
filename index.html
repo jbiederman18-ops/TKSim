@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1107';
+const APP_VERSION='v1108';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -1757,14 +1757,15 @@ function titleRest(t,ppv){if(!t||!t.holders.length)return 0;const g=titleIdle(t)
 function restFans(t,ppv,b){return Math.round(REST_FANS*(oneDiv()?1:.5)*titleRest(t,ppv)*fanGrowF(S.fans[b||'p'])/100)*100}
 /* how that reads: "Defended 3 weeks ago: +5.3K fans." The number is the real one, worked out by restFans */
 function restSay(t,ppv){const g=titleIdle(t),f=restFans(t,ppv);if(g<1)return '';const was=(t.last===t.since?'Won':'Defended')+(g===1?' last week':` ${g} weeks ago`);
- return f?`${was}: +${fmtFans(f)} fans${restNote(t)?`, ${restNote(t)}`:''}.`:`${was}.`}
+ return f?`${was}: ${fullSay(t,ppv)}+${fmtFans(f)} fans${restNote(t)?`, ${restNote(t)}`:''}.`:`${was}.`}
 /* and in tonight's to-do, from REST_FULL weeks on */
-function idleSay(t){const g=titleIdle(t),f=restFans(t,!!curShow().ppv);return !f?'Its prestige drops every week until it\'s defended.':`A defense tonight brings in ${fmtFans(f)} fans${g>REST_KEEP?'. That and its prestige drop every week you wait.':g===REST_KEEP?'. That drops next week.':', fully built.'}`}
-/* the turning points only (the user's call): nothing while a belt's extra fans build, then when they stop, are about to drop, and drop */
-function restNote(t){const g=titleIdle(t);return g>REST_KEEP?'dropping':g===REST_KEEP?'drops next week':g>=REST_FULL?'fully built':''}
+function idleSay(t){const g=titleIdle(t),f=restFans(t,!!curShow().ppv);return !f?'Its prestige drops every week until it\'s defended.':`A defense tonight brings in ${fullSay(t,!!curShow().ppv)}${fmtFans(f)} fans${g>REST_KEEP?'. That and its prestige drop every week you wait.':g===REST_KEEP?'. That drops next week.':'.'}`}
+/* the turning points only (the user's call): "the full" once a belt's extra fans stop building, then when they're about to drop, and drop */
+function fullSay(t,ppv){return titleRest(t,ppv)>=1?'the full ':''}
+function restNote(t){const g=titleIdle(t);return g>REST_KEEP?'dropping':g===REST_KEEP?'drops next week':''}
 /* the same on a belt's row on Titles */
 function restRow(t){const ppv=!!curShow().ppv,f=restFans(t,ppv),g=titleIdle(t);if(!f&&g<=REST_KEEP)return '';const n=f?restNote(t):'losing prestige';
- return `<b class="tldf">${f?`Defend tonight: +${fmtFans(f)} fans`:`${g} weeks without a defense`}${n?`, <i class="${g>REST_KEEP?'bad':''}">${n}</i>`:''}</b>`}
+ return `<b class="tldf">${f?`Defend tonight: ${fullSay(t,ppv)}+${fmtFans(f)} fans`:`${g} weeks without a defense`}${n?`, <i class="${g>REST_KEEP?'bad':''}">${n}</i>`:''}</b>`}
 /* a title match's bonus to the rating (raw, ×10 = stars): up to +¼★ for a belt at 100. The Title tab's arrows (promofx.js) read this and presF */
 function titleBon(t){return t?(t.prestige||0)*.025:0}
 /* where a new belt starts: fixed by its slot (titleSlot) and the same on every show, whatever the belt's real-life standing,
