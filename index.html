@@ -2815,7 +2815,7 @@ function cfDice(){CF.look=lookRandom(CF);renderCreate()}
 function renderCreate(fresh){const c=CF;const nm=document.getElementById('cfName');if(nm&&!fresh)c.name=nm.value;
  const seg=(k,opts)=>`<div class="chips">${opts.map(([v,n])=>`<button class="chip ${c[k]===v?'on':''}" onclick="cfSet('${k}','${v}')">${n}</button>`).join('')}</div>`;
  openModal(`<div class="lkhd">${lookCard(c,c.look,c.name)}<div class="lkside"><div class="h mhd">${c.id?'Edit wrestler':'Create a wrestler'}</div>
- <label>Ring name</label><input id="cfName" maxlength="28" placeholder="e.g. Jax Rivers" value="${esc(c.name)}" oninput="const n=document.querySelector('#modal .lkcard .tcn');if(n)n.textContent=this.value||'Ring name'">
+ <label>Ring name</label><input id="cfName" maxlength="28" placeholder="e.g. Jax Rivers" value="${esc(c.name)}" oninput="tcRename(document.querySelector('#modal .lkcard'),this.value||'Ring name')">
  <button type="button" class="btn sec" onclick="cfDice()">🎲 Surprise me</button></div></div>
  ${lookTabs(c.tab,'cfTab',['who','Wrestler'])}${c.tab!=='who'?lookBody(c,c.look,c.tab,'cfLook'):`<p class="muted" style="margin-top:0">They join the <b>free-agent pool</b>, and only you can sign them.</p>
  <label>${oneDiv()?'Wrestler':'Division'}</label>${seg('g',oneDiv()?[['M','Man'],['F','Woman']]:[['M','Men'],['F','Women']])}

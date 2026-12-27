@@ -54,7 +54,7 @@ function card(r,nm){const w=r.w,al=r.al;if(typeof tcCard!=='function')return fac
 function ask(w,o){if(typeof mpLocked==='function'&&mpLocked())return false;RB=Object.assign({w,n:w.name,al:w.al,ideas:ideas(w)},o);sheet();return true}
 window.rbType=function(v){if(!RB)return;RB.n=v;const b=document.getElementById('rbGo');const w=RB.w;const nm=clean(v)||w.name;
  if(b)b.textContent=goTxt(RB);
- const cn=document.querySelector('#modal .rbc .tcn');if(cn)cn.textContent=nm;
+ if(window.tcRename)tcRename(document.querySelector('#modal .rbc'),nm);
  document.querySelectorAll('#modal .rbn .chip').forEach(c=>{if(!/More$/.test(c.textContent))c.classList.toggle('on',c.textContent===nm)})};
 window.rbPick=function(i){if(!RB)return;RB.n=i<0?RB.w.name:RB.ideas[i];sheet()};
 window.rbMore=function(){if(!RB)return;RB.n=clean((document.getElementById('rbName')||{}).value)||RB.n;RB.ideas=ideas(RB.w);sheet()};

@@ -61,7 +61,7 @@ function sheet(){const seg=(k,l)=>`<div class="chips">${l.map(([v,n])=>`<button 
  <button type="button" class="btn sec" onclick="sbsDice()">🎲 Random look</button></div></div>
  ${lookTabs(E.tab,'sbsTab',['who','Wrestler'])}${E.tab==='who'?who():lookBody(E,E.look,E.tab,'sbsLook')}
  <button class="btn mt" onclick="sbsSave()">${E.isNew?'Create wrestler':'Save changes'}</button>${E.isNew?'':'<button class="btn sec danger" onclick="sbsDel()">Delete</button>'}<button class="btn ghost" onclick="openCaws()">Cancel</button>`}
-window.sbsText=(k,v)=>{E[k]=v;if(k==='name'){const n=document.querySelector('#modal .lkcard .tcn');if(n){if(n.closest('.pxc'))n.outerHTML=cardName(v||'Ring name');else n.textContent=v||'Ring name'}}};
+window.sbsText=(k,v)=>{E[k]=v;if(k==='name'){const n=document.querySelector('#modal .lkcard .tcn');if(n){if(n.closest('.pxc'))n.outerHTML=cardName(v||'Ring name');else tcRename(document.querySelector('#modal .lkcard'),v||'Ring name')}}};
 window.sbsStat=(k,v)=>{E[k]=num(v);const b=document.getElementById('sbv_'+k),p=document.getElementById('sbPrice');if(b)b.textContent=E[k];if(p)p.textContent=price()};
 window.sbsSet=(k,v)=>{E[k]=v;if(k==='g')E.look=lookClean(E.look,E);if(E.trS==='hilite'&&E.fgc!=='flip')E.trS='work';draw()};
 window.sbsLook=(k,v)=>{lookPut(E.look,k,v,E);draw()};window.sbsTab=t=>{E.tab=t;draw()};window.sbsDice=()=>{E.look=lookRandom(E);draw()};
