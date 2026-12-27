@@ -366,8 +366,6 @@ const css4=`@media ${MQ}{
  ${RV} .mcfr{flex:1;height:auto;min-height:0;container-type:size;--fw:min(calc(100cqh * .82),34cqw)}
  ${RV} .mcr.me .mcfr{--fw:min(calc(100cqh * .85),26cqw)}
  ${RV} .mcfx{flex:none}
- /* the banners share the window's height here and have width to spare: what moved the Casuals stays on the crowds' own line */
- ${RV} .mcmx{flex:0 1 auto;margin-left:12px}
  /* what a segment did (its note, stat changes, an arc step) sits under its own wrestlers: the banner gives up room for it
     (never below half its row) and a long one scrolls in its own space, so nothing covers another segment */
  ${RV} .mcfr{flex:1 1 0;min-height:50%}

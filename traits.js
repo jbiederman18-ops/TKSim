@@ -567,10 +567,10 @@ const TR_HM={flip:.5,cas:.2,cap:2,min:4.25};
 const TR_CF={cas:.6,cap:2,min:4.25};/* v626: min was 3.5 before the star scale moved up (MB_SHIFT) */
 if(typeof fbCalc==='function'){hookStep('fbCalc','traits.js',{around(_fc,...args){let [b,segs,show,o]=args;const r=_fc.apply(this,args);try{if(!r||!r.pct||!segs)return r;
  const hm=segs.filter(sg=>sg&&sg.k==='match'&&sg.st>=TR_HM.min&&sg.ids.some(id=>hasT(S.w[id],'hilite'))).slice(0,TR_HM.cap);
- hm.forEach(sg=>{const i=segs.indexOf(sg);['flip','cas'].forEach(g=>{if(r.pct[g]==null)return;r.pct[g]+=TR_HM[g];if(r.sc&&r.sc[i]){r.sc[i][g]=(r.sc[i][g]||0)+TR_HM[g];if(g==='cas'&&r.mf)r.mf[i].trait=(r.mf[i].trait||0)+TR_HM.cas}})});
+ hm.forEach(sg=>{const i=segs.indexOf(sg);['flip','cas'].forEach(g=>{if(r.pct[g]==null)return;r.pct[g]+=TR_HM[g];if(r.sc&&r.sc[i]){r.sc[i][g]=(r.sc[i][g]||0)+TR_HM[g]}})});
  if(hm.length&&r.wy&&r.wy.flip&&!/viral/.test(r.wy.flip))r.wy.flip+=' · the big spots went viral';
  const cf=segs.filter(sg=>sg&&(sg.k==='match'||sg.k==='promo')&&sg.st>=TR_CF.min&&(sg.ids||[]).some(id=>hasT(S.w[id],'crowd'))).slice(0,TR_CF.cap);
- cf.forEach(sg=>{const i=segs.indexOf(sg);if(r.pct.cas==null)return;r.pct.cas+=TR_CF.cas;if(r.sc&&r.sc[i])r.sc[i].cas=(r.sc[i].cas||0)+TR_CF.cas;if(r.mf)r.mf[i].trait=(r.mf[i].trait||0)+TR_CF.cas});
+ cf.forEach(sg=>{const i=segs.indexOf(sg);if(r.pct.cas==null)return;r.pct.cas+=TR_CF.cas;if(r.sc&&r.sc[i])r.sc[i].cas=(r.sc[i].cas||0)+TR_CF.cas});
  if(cf.length&&r.wy&&r.wy.cas&&!/favorite/.test(r.wy.cas))r.wy.cas+=' · a crowd favorite won them over'}catch(e){}return r}})}
 
 /* ===================== v589: PAIRINGS YOU CAN SEE

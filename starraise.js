@@ -44,8 +44,6 @@ const DRAW_LV=[[0,'Unproven'],[DRAW_MIN,'Proven'],[.32,'Major'],[.45,'Elite'],[S
 function drawLv(w){const r=srOf(w);if(!r)return 0;const l=Math.max(r.p||0,sum(r));return DRAW_LV.filter(a=>l>=a[0]+(a[0]===DRAW_MIN?.01:-1e-9)).length}
 const drawName=w=>`${DRAW_LV[Math.max(1,drawLv(w))-1][1]} headliner`;
 function starTip(w){return w&&w.own&&starDid(w)?` 🌟 ${drawName(w)}: ${drawSay(w)}.`:''}
-/* the same in a few words, for the Read of the room */
-function drawBit(w){const x=drawX(w);return x>=.01?`+${fanK(drawFans(x))} fans a main event · worth more`:'on the rise · worth a little more'}
 /* what they bring in, for the short lines */
 function drawSay(w){const x=drawX(w);return x>=.01?`brings +${fanK(drawFans(x))} fans to a main event, +${fanK(drawFans(x,1))} on a PPV`:'on the way to Proven, where the extra fans start'}
 /* the profile's header, under Ring, Mic and Pop: their standing, what they bring and what it's built on */
@@ -64,7 +62,7 @@ const fanK=n=>`${+(n/1000).toFixed(1)}K`;
 /* the main event's draw, read at the bell: {fans, x: the raises that count, say} or null */
 function starDraw(ids,b,ppv){const l=ids.map(id=>S.w[id]).filter(w=>w&&w.own===b).map(w=>[w,drawX(w)]).filter(a=>a[1]>=.01).sort((p,q)=>q[1]-p[1]).slice(0,DRAW_N);if(!l.length)return null;
  const x=l.reduce((a,p)=>a+p[1],0),fans=drawFans(x,ppv);return {fans,x,say:`🌟 ${l.map(p=>p[0].name).join(' and ')} headlined: +${fanK(fans)} fans${ppv?' and more PPV buys':''}.`}}
-Object.assign(window,{starDraw,drawX,starBuys,srOf,starAdd,starX,starDid,starPay,starTip,starRow,starHero,hlBadge,drawLv,drawName,drawSay,drawBit});
+Object.assign(window,{starDraw,drawX,starBuys,srOf,starAdd,starX,starDid,starPay,starTip,starRow,starHero,hlBadge,drawLv,drawName,drawSay});
 hookStep('applyMatch','star raises',{before(c,m){const t=m&&m.title&&S.titles[m.title];c.h=t?t.holders.slice().sort().join():null},
  after(c,out,m,res,ctx){try{if(!m||!m.sides||m.nc||m.type==='squash')return;const win=m.sides[m.winner]||[],all=m.sides.flat();const t=m.title&&S.titles[m.title];
   if(t&&t.holders.length&&t.holders.slice().sort().join()!==c.h)t.holders.forEach(id=>{if(win.includes(id))starAdd(S.w[id],'t')});

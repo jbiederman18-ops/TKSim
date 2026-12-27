@@ -77,20 +77,13 @@ hookStep('airPair','matchcard: belts before the show',{before(ctx){const h=ctx.c
 function mcBelt(id,o){const h=o&&o.ch0;if(!h)return typeof titlesOf==='function'?titlesOf(id)[0]:null;const k=Object.keys(h).find(k=>S.titles[k]&&h[k].includes(id));return k?S.titles[k]:null}
 function mcSide(c,dir,o,s){const w=S.w[c.id];if(!w)return '';const t=mcBelt(c.id,o);
  return `<div class="mcsd ${dir}${c.r?' r'+c.r:''}${typeof sbsOn==='function'&&sbsOn()?' c-'+w.fgc:''}"><span class="mcph">${mcFig(w)}<i class="mcwin">WIN</i>${typeof window.sxStrip==='function'?window.sxStrip(s,c.id):''}</span><span class="mcnm">${t?`<em class="mcch">${esc(t.n)}</em>`:''}${mcName(w)}${c.info?`<span class="mcpt">${esc(c.info)}</span>`:''}</span></div>`}
-/* what moved the Casuals, on a line of its own under the crowds (seg.mx, fbMix in fanbase.js): [[factor, arrows]…]. Nights aired in
-   v1096–v1099 kept star power and quality only: 1, or [star power, quality with a drop as positive] */
-const MC_MIX={star:'Star power',q:'Quality',title:'Title',spec:'Match type',feud:'Feud',prod:'Production',trait:'Trait'};
-function mcMix(s){let m=s.mx;if(!m)return '';if(m===1)m=[1,1];if(!Array.isArray(m[0]))m=[['star',m[0]],['q',-m[1]]];
- const ar=v=>v==='e'?'<b class="nil">counted earlier</b>':v?`<b class="${v>0?'up':'dn'}">${(v>0?'▲':'▼').repeat(Math.abs(v))}</b>`:'<b class="nil">–</b>';
- return `<div class="mcmx" title="What moved the Casuals most${m.some(x=>x[1]==='e')?'. A big name pulls them in once a night, in their first segment':''}">${typeof fgIc==='function'?fgIc('cas'):''}${m.filter(x=>MC_MIX[x[0]]).map(([k,v])=>`<span>${MC_MIX[k]} ${ar(v)}</span>`).join('')}</div>`}
 /* the crowds this segment moved and by how much: only the ones that changed, biggest first, then the segment's total */
 function mcFans(o,it){const s=it.s,tot=qhFd(o,it),g=s.fg;let chips='';
- const mx=mcMix(s);
  if(g&&typeof g==='object'&&typeof fgIc==='function'){chips=Object.keys(g).filter(k=>Math.round(Math.abs(g[k])/100)>0&&FG_C[k]).sort((a,b)=>Math.abs(g[b])-Math.abs(g[a]))
   .map((k,i)=>`<span class="mcc ${g[k]>0?'up':'dn'}" style="--fgc:${FG_C[k]};--i:${i}" title="${esc(FG_N[k]||k)}">${fgIc(k)}<b>${qhFmt(g[k])}</b></span>`).join('')}
  else if(s.fi&&s.fi.length&&typeof fgIc==='function')chips=s.fi.map(([k,v],i)=>`<span class="mcc ${v>0?'up':'dn'}" style="--fgc:${FG_C[k]||'#fff'};--i:${i}" title="${esc(FG_N[k]||k)}">${fgIc(k)}<b>${v>0?'▲':'▼'}</b></span>`).join('');
  const lo=typeof qhLoIcon==='function'?qhLoIcon(s):'';
- return `<div class="mcfx">${chips||'<span class="mcc nil">No crowd moved</span>'}<span class="mctot ${tot>0?'good':tot<0?'bad':''}">${lo?`<span class="twfi">${lo}</span>`:''}${qhFmt(tot)}</span>${mx}</div>`}
+ return `<div class="mcfx">${chips||'<span class="mcc nil">No crowd moved</span>'}<span class="mctot ${tot>0?'good':tot<0?'bad':''}">${lo?`<span class="twfi">${lo}</span>`:''}${qhFmt(tot)}</span></div>`}
 /* a belt's first champion made at a PPV (applyMatch's note): its own gold box, whatever else happened in the match */
 const MC_BIG=/^👑 ((?:A star is|Stars are) made!) (.+)$/u;
 function mcNote(s){const bg=(s.notes||[]).map(n=>MC_BIG.exec(n)).filter(Boolean),ns=(s.notes||[]).filter(n=>!MC_BIG.test(n));
@@ -350,7 +343,6 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mcc b{font:800 14px/1 var(--mc-f)}
 .mcc.up b{color:#6fe39a}.mcc.dn b{color:#ff6b5f}
 .mcc.nil{font:700 10px/1.4 'BC',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.55);box-shadow:none;background:none;padding-left:0}
-.mcmx{flex:0 0 100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;font:700 11px/1.4 'BC',sans-serif;letter-spacing:.04em;color:rgba(255,255,255,.78);white-space:nowrap}.mcmx .fgi{width:12px;height:12px;margin:0 -4px 0 0;color:rgba(255,255,255,.6)}.mcmx b{font-size:10px;letter-spacing:0}.mcmx b.up{color:#6fe39a}.mcmx b.dn{color:#ff6b5f}.mcmx b.nil{color:rgba(255,255,255,.5);font-size:11px}
 .mctot{margin-left:3px;padding-left:8px;box-shadow:inset 1px 0 0 rgba(255,255,255,.22);display:inline-flex;align-items:center;gap:4px;font:800 19px/1 var(--mc-f);color:#fff}
 .mctot.good{color:#6fe39a}.mctot.bad{color:#ff6b5f}
 .mctot .twfi{opacity:1;margin:0}

@@ -67,14 +67,18 @@ nav.tabs.fxn button.on:before{opacity:0}
 @media (prefers-reduced-motion: reduce){#fxo *,#fxo,.fx5,.fxl3 .b,`;
 const css2=`
 .fxhost{overflow:hidden}
-.fxbox{position:absolute;inset:0;z-index:6;container-type:size;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:4%;background:radial-gradient(ellipse at center,#281e08,#050505 75%);pointer-events:none;overflow:hidden;animation:fxIn .25s ease-out both}
+.fxbox{position:absolute;inset:0;z-index:6;container-type:size;display:grid;grid-template-columns:auto auto;grid-template-rows:1fr auto 1fr;column-gap:16px;align-content:center;justify-content:center;align-items:center;justify-items:start;text-align:left;padding:4px 14px;background:radial-gradient(ellipse at center,#281e08,#050505 75%);pointer-events:none;overflow:hidden;animation:fxIn .25s ease-out both}
 .fxbox.out{animation:fxOut .35s ease-in both}
 .fxbox .fl{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,236,170,.9),transparent 60%);opacity:0;animation:fxFlash .9s ease-out .15s both}
-.fxbox .kk{font:900 italic min(9cqh,6cqw,28px)/1 'BC',Impact,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:var(--red,#e2332b);text-shadow:0 0 14px rgba(226,51,43,.6);animation:fxDrop .5s cubic-bezier(.2,1.4,.4,1) .2s both}
-.fxbox .fxbi{max-width:80cqw;max-height:30cqh;margin:3cqh auto 0}
-.fxbox .fxplate{margin:3cqh auto 0;padding:1.5cqh 4cqw;font-size:min(8cqh,5cqw,26px)}
-.fxbox .nmx{font:900 italic min(20cqh,10cqw,80px)/.95 'BC',Impact,sans-serif;text-transform:uppercase;color:var(--gold2,#f6dd8e);text-shadow:0 3px 0 #6b5212,0 0 30px rgba(246,221,142,.55);margin:3cqh 0;max-width:96cqw;overflow-wrap:anywhere;animation:fxSlam .55s cubic-bezier(.2,1.5,.3,1) .9s both}
-.fxbox .sub{font:800 min(7cqh,4.4cqw,20px)/1.2 'BC',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#e9dcc0;animation:fxDrop .5s ease-out 1.25s both}
+.fxbox>:not(.fxbi,.fxplate){grid-column:2}
+.fxbox .kk{font:900 italic min(16cqh,5cqw,26px)/1 'BC',Impact,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--red,#e2332b);text-shadow:0 0 14px rgba(226,51,43,.6);animation:fxDrop .5s cubic-bezier(.2,1.4,.4,1) .2s both}
+.fxbox .fxbi,.fxbox .fxplate{grid-column:1;grid-row:1/4;margin:0}
+.fxbox .fxbi{max-width:34cqw;max-height:86cqh}
+.fxbox .fxplate{max-width:34cqw;padding:5cqh 2cqw;text-align:center;font-size:min(14cqh,4.4cqw,26px)}
+.fxbox .nmx{font:900 italic min(calc(50cqh / var(--l)),calc(112cqw / var(--c)),68px)/.95 'BC',Impact,sans-serif;text-transform:uppercase;color:var(--gold2,#f6dd8e);text-shadow:0 2px 0 #6b5212,0 0 30px rgba(246,221,142,.55);margin:4cqh 0;white-space:nowrap;animation:fxSlam .55s cubic-bezier(.2,1.5,.3,1) .9s both}
+.fxbox .nmx span{display:block}
+.fxbox .kk{align-self:end}.fxbox .sub{align-self:start}
+.fxbox .sub{font:800 clamp(10px,13cqh,18px)/1.15 'BC',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#e9dcc0;max-width:52cqw;animation:fxDrop .5s ease-out 1.25s both}
 @media (prefers-reduced-motion: reduce){.fxbox,.fxbox *{animation:none!important}.fxbox .fl{display:none}}`;
 const st2=document.createElement('style');st2.id='fxcss2';st2.textContent=css2;document.head.appendChild(st2);
 const st=document.createElement('style');st.id='fxcss';st.textContent=css;document.head.appendChild(st);
@@ -115,9 +119,9 @@ const TRX=/(NEW|INAUGURAL) (.+?) CHAMPIONS?: (.+?)(?: make| makes| —|!|$)/;
 /* v391: in a reveal, the "And new" moment plays inside that match's own box (host) instead of taking over the whole screen.
    Taps pass straight through to the reveal; the moment clears itself after a few seconds, or goes with the box when the
    next round is drawn. Two belts changing hands in one match play one after the other in the same box. */
-function titleParts(note){const m=TRX.exec(note||'');if(!m)return null;const first=m[1]==='INAUGURAL';const title=m[2].replace(/\b\w+/g,w=>w.charAt(0)+w.slice(1).toLowerCase());const who=m[3].trim();
+function titleParts(note){const m=TRX.exec(note||'');if(!m)return null;const first=m[1]==='INAUGURAL';const title=m[2].replace(/\b\w+/g,w=>w.charAt(0)+w.slice(1).toLowerCase());const who=m[3].trim(),nm=who.split(/(?<=&) |(?<=,) /);/* a line each, sized to fit the banner */
  const id=window.beltIdByName&&beltIdByName(title);const b=id&&window.beltImg&&beltImg(id);
- return {first,title,who,html:`<div class="fl"></div><div class="kk">${first?'The first ever':'And new'}</div>${b?`<img class="fxbi" src="${b}" alt="">`:`<div class="fxplate">${esc(title)}</div>`}<div class="nmx">${esc(who)}</div><div class="sub">${esc(title)} Champion${/&/.test(who)?'s':''}</div>`}}
+ return {first,title,who,html:`<div class="fl"></div><div class="kk">${first?'The first ever':'And new'}</div>${b?`<img class="fxbi" src="${b}" alt="">`:`<div class="fxplate">${esc(title)}</div>`}<div class="nmx" style="--l:${nm.length};--c:${Math.max(6,...nm.map(x=>x.length))}">${nm.map(x=>`<span>${esc(x)}</span>`).join('')}</div><div class="sub">${esc(title)} Champion${/&/.test(who)?'s':''}</div>`}}
 function boxTitle(host,html){if(MUTE||!host||!host.isConnected)return;const q=host._fxq||(host._fxq=[]);q.push(html);if(q.length===1)boxNext(host)}
 function boxNext(host){const q=host._fxq;if(!q||!q.length||!host.isConnected){if(host)host._fxq=null;return}
  const pos=getComputedStyle(host).position;if(pos==='static')host.style.position='relative';host.classList.add('fxhost');

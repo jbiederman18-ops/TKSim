@@ -298,18 +298,21 @@ const negNeed=(w,refused)=>refused.reduce((a,k)=>a+negBuyout(w,k),0)-negRoom(w);
 const NG_MAXRAW=.5*NG_BONUS[NG_BONUS.length-1]+.5*NG_SAL[NG_SAL.length-1];
 /* sizes in words: talks never show the player an exact percentage (v927) */
 const negSize=x=>{x=Math.abs(x);return x<.045?'a little ':x<.115?'':'a lot '};
-const negAsks=x=>`asks ${negSize(x)}${x>0?'more':'less'}`;
 const negFar=x=>{x=Math.abs(x);return x<.045?'a little ':x<.115?'':'well '};
 const negOdds=r=>r<.25?'a small risk':'a real risk';
-/* the Read of the room, line by line: everything that moves their price or how far they'll bend, exactly as negSend reads it */
-function negWhy(w){const l=[],m=Math.round(w.mor),mx=morAsk(w)-1,mw=typeof moodWord==='function'?moodWord(w.mor):['','Morale'],ml=NEG_MOR(w),sh=dealShow('p'),sx=showAsk(w)-1;
- const add=(i,t,d,c)=>l.push({i,t,d,c});
- add(mw[0],`${mw[1]} (morale ${m})`,[Math.abs(mx)>=.005?negAsks(mx):'asks market price',Math.abs(ml)>=.005?(ml>0?'deals easier':'walks easier'):'',ml<=-.005?'lowballs sting':''].filter(Boolean).join(' · '),mx>.005?'bad':mx<-.005?'good':'');
- if(Math.abs(sh)>=.005)add(sh>0?'🔥':'🧊',sh>0?'Your show is hot':'Your show is behind',`${negAsks(sx)} · ${sh>0?'deals easier':'walks easier'}`,sh>0?'good':'bad');
- if(w.pop>=70)add('⭐',w.pop>=80?'Top star':'Big name',`${negAsks(popAsk(w)-1)}${w.pop>=80?' · walks easier · lowballs sting':''}`,'bad');
- {const sp=typeof starPay==='function'?starPay(w):0;if(sp)add('🌟',drawName(w),drawBit(w),'')}
- if(w.trust)add('💔',`${w.trust} broken promise${w.trust>1?'s':''}`,'walks easier · lowballs sting','bad');
- if(w.con>4)add('📅','Plenty of time left','deals easier','good');else if(w.con<=1)add('⏳','Last show on their deal','walks easier','bad');
+/* the Read of the room: a reason and what it does, one thing each (the user's call: no strings of "asks a little less · deals easier").
+   What a reason adds to or takes off the salary they ask, in money; one that doesn't move the price says if it makes them easier or harder to sign */
+function negWhy(w){const l=[],P=mkt(w)*askX(w),now=sal(w),sh=dealShow('p');
+ /* f: the reason's part in askX. They never ask for less than they're on now (askSal) */
+ const add=(i,t,f,ease,c)=>{const d=f?Math.max(now,P)-Math.max(now,P/f):0,m=Math.round(Math.abs(d)*MO);if(!m&&!ease)return;
+  l.push({i,t,d:m?`${moSal(Math.abs(d))} ${d>0?'more':'less'}`:ease>0?'easier to sign':'harder to sign',c:c!=null?c:(m?d<0:ease>0)?'good':'bad'})};
+ const mw=typeof moodWord==='function'?moodWord(w.mor):['','Morale'],ml=NEG_MOR(w);
+ add(mw[0],mw[1],morAsk(w),Math.abs(ml)>=.005?ml:0);
+ add(sh>0?'🔥':'🧊',sh>0?'Hot show':'Show is behind',showAsk(w),Math.abs(sh)>=.005?sh:0);
+ add('⭐',w.pop>=80?'Top star':'Big name',popAsk(w),w.pop>=80?-1:0);
+ if(w.own&&w.sr&&typeof starX==='function')add('🌟',drawLv(w)>1?drawName(w):'On the rise',starX(w),0,'');
+ if(w.trust)add('💔',`${w.trust} broken promise${w.trust>1?'s':''}`,0,-1);
+ if(w.con>4)add('📅','Plenty of time left',0,1);else if(w.con<=1)add('⏳','Last show on their deal',0,-1);
  return l}
 function negWhyHtml(w,refused){const r=negRoom(w),nd=negNeed(w,refused||[]);
  return `${negWhy(w).map(x=>`<div class="row sb" style="gap:8px;margin-top:4px"><span class="tiny">${x.i} ${esc(x.t)}</span><span class="tiny ${x.c==='bad'?'bad':x.c==='good'?'good':'muted'}" style="text-align:right">${esc(x.d)}</span></div>`).join('')}
