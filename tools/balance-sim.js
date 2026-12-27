@@ -232,7 +232,6 @@ window.SIM = async function (opt) {
   /* 'random': a newcomer's draft — any wrestler that fits the pick, ignoring popularity, price and fit (keeps a third women like starPick) */
   const randPick = () => { const mine = ownList('p'), needF = mine.length >= 3 && mine.filter(w => w.g === 'F').length / mine.length < .3; let l = Object.values(S.w).filter(w => inPool(w) && draftOk(w, 'p')); if (needF && l.some(w => w.g === 'F')) l = l.filter(w => w.g === 'F'); return l[Math.floor(Math.random() * l.length)] };
   let g = 0; while (S.phase === 'draft' && g++ < 2000) { const b = onClock(); const c = b === 'p' && dr === 'stars' ? starPick() || draftChoice(b) : b === 'p' && dr === 'random' ? randPick() || draftChoice(b) : draftChoice(b); if (!c) { finishDraft(); break } draftPick(c.id, b) }
-  if (typeof champAuto === 'function') champAuto('p')  // the first champions are named before the first show (champs.js)
   const draftOut = { payroll: payroll('p'), cap: econCap(), draftCap: S.draft && S.draft.cap, bank: S.money.p, top6: ownList('p').map(w => w.pop).sort((a, b) => b - a).slice(0, 6).reduce((a, x) => a + x, 0) / 6, n80: ownList('p').filter(w => w.pop >= 80).length, aiPay: payroll('ai'), aiBank: S.money.ai };
   if (S.draft) delete S.draft.capB;
   const wlog = []; let signed = 0, resigned = 0, faSpend = 0;

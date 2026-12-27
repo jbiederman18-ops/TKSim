@@ -46,13 +46,13 @@ function liveLine(lead,tip){const on=typeof ON==='function'&&ON(),locked=on&&!!(
 
 /* week 1: your first night */
 function fnSteps(){const vac=tid=>!!tid&&S.titles[tid]&&!S.titles[tid].holders.length;
- /* a save whose belts start vacant crowns its first champion on TV; everyone else named theirs after the draft (champs.js) */
+ /* the belts start vacant; a week 1 save from v1078–v1092 may have champions already */
  const crowned=card_().some(sl=>sl&&sl.k==='match'&&sl.d&&vac(sl.d.title));
  const full=cardFull();
  const nx=typeof crownNext==='function'?crownNext():null;const md=S.mand&&S.mand.p;const net=md&&!md.done&&md.k==='newchamp';
  const belt=matches_().find(m=>m.title&&S.titles[m.title]);
  return [
-  S.chp?{ok:!!belt,t:'Put a title on the line',s:belt?`The ${esc(S.titles[belt.title].n)} title is on the line.`:'Book a champion in a match and pick their belt in the Title tab. Title matches draw casual fans.',on:belt?'':"go('book')"}:
+  !crowned&&!inaugList().length?{ok:!!belt,t:'Put a title on the line',s:belt?`The ${esc(S.titles[belt.title].n)} title is on the line.`:'Book a champion in a match and pick their belt in the Title tab. Title matches draw casual fans.',on:belt?'':"go('book')"}:
   {ok:crowned,t:'Crown your first champion',s:`Put a vacant title on a match. The winner is your champion${net?', and the network wants one by '+esc(md.ppv):''}.`,on:crowned?'':nx?`crownBook('${nx.id}')`:"go('book')"},
   {ok:full,t:'Fill the card',s:`${typeof cardMatches==='function'?cardMatches(false):3} matches and the promos. Face against heel, and a match for every crowd.`,on:full?'':"go('book')"},
   liveLine(false,'Beat 3½★ in a segment and its crowd grows.')]}

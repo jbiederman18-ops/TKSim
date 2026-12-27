@@ -205,8 +205,8 @@ const MAND_CASH=.4,MAND_FANS=14000,MAND_MISS=8000,MAND_STORY=1.3,MAND_STORY_W=2,
 const mandReward=k=>{const M=MANDS[k];const x=(M&&M.story?MAND_STORY:1)*(M&&M.t||1);return {cash:Math.round(econCap()*MAND_CASH*x),fans:Math.round(MAND_FANS*x/1000)*1000}};
 function mandH45(b){return Object.keys(S.heat||{}).filter(k=>S.heat[k]>=FEUD_PAY&&k.split('|').some(id=>S.w[id]&&S.w[id].own===b))}
 function mandNew(b,notes){const np=nextPPVAfter(S.week-1);if(!np)return;S.mand=S.mand||{};const old=S.mand[b],last=old&&old.k;
- /* the champions named after the draft (champs.js) aren't asked to lose the belt before their first show */const l=Object.keys(MANDS).filter(k=>k!==last&&!(k===MAND_FIRST&&S.chp&&S.week===1&&!(S.season>1))&&MANDS[k].ok(b,np));if(!l.length)return;
- /* a save whose belts start vacant (no S.chp) opens on crowning a champion */
+ const l=Object.keys(MANDS).filter(k=>k!==last&&MANDS[k].ok(b,np));if(!l.length)return;
+ /* a new career's first mandate is about what week 1 teaches, crowning the first champions, whenever a vacant belt can be crowned */
  const k=S.week===1&&!(S.season>1)&&l.includes(MAND_FIRST)?MAND_FIRST:wpick(l,k=>MANDS[k].story?MAND_STORY_W:1);if(!MANDS[k])return;const rw=mandReward(k);
  S.mand[b]={k,due:np.w,ppv:np.n,cash:rw.cash,fans:rw.fans,st:0,f0:S.fans[b]||0};if(k==='feud45'){S.mand[b].h45=mandH45(b);const f=mandFeud(b,np);if(f)S.mand[b].fk=f.k}if(k==='me4'){const o=mandBest(b);if(o.m){S.mand[b].pair=o.m.sides.flat();S.mand[b].stip=o.m.stip}}if(k==='grow')S.mand[b].need=mandGrowNeed(b,old);if(b==='p'||ON()){const n=`📺 New network mandate: ${MANDS[k].n} by ${np.n} (+${money(rw.cash)}, +${fmtFans(rw.fans)} fans).`;newsP(n,b);if(notes&&!ON())notes.push(n)}}
 function mandPay(b,notes,ok){const md=S.mand&&S.mand[b];if(!md||md.done)return;md.done=ok?'ok':'fail';const mine=b==='p'||ON();const who=ON()?nameOf(b)+': ':'';

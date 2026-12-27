@@ -123,11 +123,6 @@ const st = pg => pg.evaluate(() => S ? { ph: S.phase, wk: S.week, rev: S.online 
   if (process.env.DRAFT !== 'manual') {
   await Promise.all(Object.values(P).map(pg => pg.evaluate(() => { __hc(); if (S.phase === 'draft' && !(S.online.auto && S.online.auto.p)) simDraft() })));
   for (let i = 0; i < 40; i++) { await sleep(500); const s = await Promise.all(Object.values(P).map(st)); if (s.every(x => x.ph === 'season')) break }
-  // everyone names their first champions at the same moment (champs.js): nobody's may be lost
-  const mine = () => JSON.stringify(Object.values(S.titles).filter(t => t.holders.length && S.w[t.holders[0]].own === 'p').map(t => t.n + ':' + t.holders.map(id => S.w[id].name).join('+')).sort());
-  const named = {}; await Promise.all(Object.entries(P).map(async ([k, pg]) => { named[k] = await pg.evaluate(() => { __hc(); if (!champsUp()) return 'never asked'; champFill(); champDone() }) || await pg.evaluate(mine) }));
-  await sleep(6000);
-  for (const k in P) { const now = await P[k].evaluate(mine), empty = await P[k].evaluate(() => Object.values(S.titles).filter(t => !t.holders.length).length); log(k, now === named[k] && !empty ? 'champions' : '!! champions lost', now, empty ? empty + ' belts empty here' : '') }
   }
   for (const k in P) log(k, JSON.stringify(await st(P[k])));
   require(path.resolve(__dirname, process.env.SCEN || './league.cjs'))({ P, st, log, sleep, quiet, pages, stats, WEEKS }).then(async () => {

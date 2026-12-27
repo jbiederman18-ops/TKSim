@@ -12,7 +12,6 @@ window.ARCSWEEP = async function (opt) {
   try { closeModal = noop } catch (e) { }
   newGame('Bot', 'Rival', opt.diff || 'normal');
   let g = 0; while (S.phase === 'draft' && g++ < 2000) { const b = onClock(); const c = draftChoice(b); if (!c) { finishDraft(); break } draftPick(c.id, b) }
-  if (typeof champAuto === 'function') champAuto('p')
   if (S.phase !== 'season') return { err: 'not in season: ' + S.phase };
   /* opt.aged: season 2, every building owned, every title held by someone on the roster, some contracts near their end */
   if (opt.aged) {

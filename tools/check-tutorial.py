@@ -143,13 +143,6 @@ async def main(shots):
 
             await pg.evaluate('simDraft()')
             await pg.wait_for_timeout(800)
-            # the first champions are named before anything else (champs.js): the tour and the office wait for them
-            await pg.wait_for_timeout(1500)
-            if await pg.evaluate("!champsUp()||!!TUT||!document.querySelector('#modal').classList.contains('hidden')"):
-                problems.append('something came up over the champions screen, or it never opened')
-            await shot('champions')
-            await pg.click(".chdock .btn.sec"); await pg.click(".chdock .btn:not(.sec)")
-            await pg.wait_for_timeout(300)
             if await pg.evaluate("!document.querySelector('#modal').classList.contains('hidden')"):
                 problems.append('a sheet (the office line?) opened on top of the first-week tour')
                 await pg.evaluate('closeModal()')
@@ -374,7 +367,7 @@ async def main(shots):
                     up = "!!(TUT||TUT_OFFER||XR_INTRO)"
                     if await pg.evaluate(up) or await pg.evaluate('draftHold()'):
                         problems.append('Skip tutorial: something still played over the draft, or held it up')
-                    await pg.evaluate('simDraft();champFill();champDone()'); await pg.wait_for_timeout(1500)
+                    await pg.evaluate('simDraft()'); await pg.wait_for_timeout(1500)
                     for t in ('home', 'book', 'road', 'arcs', 'feuds', 'titles', 'office', 'roster', 'home'):
                         await pg.evaluate(f"closeModal();go('{t}')"); await pg.wait_for_timeout(1000)
                         if await pg.evaluate(up):

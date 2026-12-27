@@ -745,7 +745,7 @@ const mainEl=()=>document.querySelector('#app main');
 /* 1. the Go live button */
 function goBtn(){const r=document.querySelector('header.top .hdr-r');if(!r)return;let b=r.querySelector('.dkgo');
  let lab=null,dis=false,act=null,sub='';
- if(desk()&&S&&S.phase==='season'&&!live()&&!champsUp()){
+ if(desk()&&S&&S.phase==='season'&&!live()){
   if(typeof tab!=='undefined'&&tab==='book'){const lv=document.querySelector('#app main .lvdock .btn.live');if(lv){lab=lv.textContent.replace(/▸/g,'').trim();dis=lv.disabled;act=()=>lv.click();const st=lv.parentElement&&lv.parentElement.querySelector('.lvst b');if(dis&&st&&st.textContent.trim())sub=st.textContent.trim()}}
   else if(typeof tab==='undefined'||tab!=='home'){lab='Book the show';act=()=>{go('book');window.scrollTo(0,0)}}}
  if(!lab){if(b)b.remove();return}
