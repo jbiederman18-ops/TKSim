@@ -564,14 +564,16 @@ const FB_HOLD=2.5,FB_STARVE=4.5;             /* % lost per show without a real m
 const FB_GKC=.018,FB_GKH=.065;                  /* share of the pool a +1% show pulls in (gains come from the pool): casuals, hardcore */
 const FB_FED=.25;                            /* a group that gets its own match at about what it expects still grows a little */
 const FB_DRIFT=1.2;                          /* casuals tune out by this % each show unless something hooks them */
-const FB_MIX=[.1,.25,.5];
-/* what moved casuals in a segment (res.mx, shown by mcMix in matchcard.js): [[factor, arrows]…], an arrow for each % step of FB_MIX
-   reached, negative for a drop. A promo always has both of its factors, star and q; its star is 'e' when its big name was already
-   counted in an earlier segment. A match has its two biggest, a drop always among them, or none (the user's call: all of them is too much) */
-function fbMix(promo,F,early){const lv=v=>Math.sign(v)*FB_MIX.filter(x=>Math.abs(v)>=x).length||0;
- if(promo)return [['star',lv(F.star)||(lv(early)>0?'e':0)],['q',lv(F.q)]];
- const l=Object.entries(F).filter(x=>lv(x[1]));const dn=l.filter(x=>x[1]<0).sort((a,b)=>a[1]-b[1]),up=l.filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
- return dn.concat(up).slice(0,2).sort((a,b)=>b[1]-a[1]).map(([k,x])=>[k,lv(x)])}
+const FB_MIX=[100,400,1000];/* set on three simulated seasons: a big name's median is ~700-900 fans, a weak segment's ~100-150, the worst 1500+ */
+/* why a segment's casuals moved (seg.mx, drawn by mcMix in matchcard.js): [[factor, arrows]…], worked out by fbSplit from the same fans the
+   reveal prints: the factors (res.mf, in %) add up to the printed number, and each gets an arrow per FB_MIX step of fans it won or lost
+   (negative for lost). Anything new that moves casuals in one segment needs a line in res.mf and a name in MC_MIX. A promo always has star
+   and q, plus anything else worth an arrow; its star is 'e' when its big name was already counted in an earlier segment. A match has its two
+   biggest, a drop always among them (the user's call: all of them is too much) */
+function fbMix(promo,F,early){const lv=v=>Math.sign(v)*FB_MIX.filter(x=>Math.abs(v)>=x).length||0;const big=l=>l.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
+ const l=Object.entries(F).filter(x=>lv(x[1]));
+ if(promo)return [['star',lv(F.star||0)||(lv(early)>0?'e':0)],['q',lv(F.q||0)]].concat(big(l.filter(x=>x[0]!=='star'&&x[0]!=='q')).slice(0,1).map(([k,v])=>[k,lv(v)]));
+ return big(l.filter(x=>x[1]<0)).concat(big(l.filter(x=>x[1]>0))).slice(0,2).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,lv(v)])}
 const FB_CONV=.004;                          /* casuals who convert on a 4★+ match that beats a group's expectations */
 const FB_RI_TECH=3,FB_SCREW_TECH=1;const FB_SCREW=['cheat','dq','co'];          /* Technical fans hate match-costing run-ins and screwy finishes */
 /* v603: a match-costing run-in only stings Technical fans in proportion to how much of that match is theirs (full at one real match of their own, none when no Technical wrestler is in it) */
@@ -749,7 +751,7 @@ function fbShowFacts(segs,show){const ms=segs.filter(s=>s.k==='match');const f={
 /* the show's effect on each group (in %), with the reason. dry = a preview (nothing changes) */
 function fbCalc(b,segs,show,o){o=o||{};const f=fbSync(b);const X0=S.fbx[b],H=S.fbh[b];const res={pct:{},why:{},wy:{},vd:{},nx:{},mt:{},ms:{},E:{},avg:{},conv:{},best:{}};
  /* v462: what each segment did for each crowd (in %), so the quarter-hour reveal can draw the night segment by segment */
- res.sc=segs.map(()=>({}));const ste=segs.map(()=>0),mf=segs.map(()=>({}));
+ res.sc=segs.map(()=>({}));const ste=segs.map(()=>0),mf=segs.map(()=>({}));res.mf=mf;res.me0=ste;res.pr=segs.map(s=>s.k==='promo');
  const sc=(sg,g,v)=>{const i=segs.indexOf(sg);if(i>=0&&isFinite(v))res.sc[i][g]=(res.sc[i][g]||0)+v};
  const X={};FB_G.forEach(g=>X[g]=FB_XHOLD?FB_X0+(g==='cas'?0:fbP(g).bar):(X0[g]||FB_X0));/* v642: each crowd's own bar */   /* v491: every brand is judged only by what it has delivered, on every difficulty */
  const ppvK=show&&show.ppv?(o.allin?2:1.5):show&&show.special?1.5:1;
@@ -782,14 +784,13 @@ function fbCalc(b,segs,show,o){o=o||{};const f=fbSync(b);const X0=S.fbx[b],H=S.f
  /* v462: the same casual hooks, segment by segment (the tune-out drift and a new champion's bump belong to the whole night) */
  if(segs.length){const k=up>0?ppvK:1,cs2=(sg,v,w)=>sc(sg,'cas',v,w),fac=(sg,f,v)=>{const m=mf[segs.indexOf(sg)];m[f]=(m[f]||0)+v};
   {const dr=ids.map(id=>fbStarDraw(S.w[id]?S.w[id].pop:0)),D=dr.reduce((a,x)=>a+x,0),v=sp*FB_TPK*k;/* each wrestler's share of the star pull goes to their segment; with no draw at all, the shortfall is spread over the card */
-  if(D>0)ids.forEach((id,i)=>{const sg=dr[i]&&segs.find(s=>s.ids.includes(id));if(sg){cs2(sg,v*dr[i]/D);const at=segs.indexOf(sg),x=v*dr[i]/D;fac(sg,'star',x);segs.forEach((s,j)=>{if(j>at&&s.ids.includes(id))ste[j]+=x})}});else segs.forEach(sg=>cs2(sg,v/segs.length))}
+  if(D>0)ids.forEach((id,i)=>{const sg=dr[i]&&segs.find(s=>s.ids.includes(id));if(sg){cs2(sg,v*dr[i]/D);const at=segs.indexOf(sg),x=v*dr[i]/D;fac(sg,'star',x);segs.forEach((s,j)=>{if(j>at&&s.ids.includes(id))ste[j]+=x})}});else segs.forEach(sg=>{cs2(sg,v/segs.length);fac(sg,'star',v/segs.length)})}
   segs.forEach(s=>{if(s.title){const v=.6*tpfOf(s)*tK*k;cs2(s,v);fac(s,'title',v)}});
   const spN=segs.filter(s=>s.k==='match'&&(s.stip!=='std'||FB_MULTI[s.type])).length;segs.forEach(s=>{if(s.k==='match'&&(s.stip!=='std'||FB_MULTI[s.type])){const v=FB_SPEC*Math.min(1,FB_SPECCAP/(spN*FB_SPEC))*k;cs2(s,v);fac(s,'spec',v)}});
   segs.forEach(s=>{const v=(s.st-X.cas)*(s.me?1.6:1)/cw*FB_CAVK*k;cs2(s,v);fac(s,'q',v)});
-  if(pdc)segs.forEach(s=>cs2(s,pdc/segs.length*k));/* the production is in every entrance */
+  if(pdc)segs.forEach(s=>{cs2(s,pdc/segs.length*k);fac(s,'prod',pdc/segs.length*k)});/* the production is in every entrance */
   const hm=segs.filter(s=>s.k==='match').sort((x,y)=>(y.h||0)-(x.h||0)).slice(0,FB_STORYW.length);let sr=0;const sv=hm.map((s,i)=>{const v=Math.max(0,(s.h||0)-FB_STORY0)/FB_STORYH*FB_STORYW[i];sr+=v;return v});
-  const sk=sr>0?Math.min(FB_STORYCAP,sr)/sr*(show&&show.ppv?1.5:1):0;hm.forEach((s,i)=>{if(sv[i]){cs2(s,sv[i]*sk);fac(s,'feud',sv[i]*sk)}});
-  res.mx=segs.map((s,i)=>fbMix(s.k==='promo',mf[i],ste[i]))}
+  const sk=sr>0?Math.min(FB_STORYCAP,sr)/sr*(show&&show.ppv?1.5:1):0;hm.forEach((s,i)=>{if(sv[i]){cs2(s,sv[i]*sk);fac(s,'feud',sv[i]*sk)}})}
  /* v578: the stars each segment has to reach to satisfy the crowd it mainly serves (a crowd it gives a real share to, else casuals) */
  res.bar=segs.map(sg=>{let g='cas',m=.5;const e=fbExpo(sg);FB_HC.forEach(h=>{if((e[h]||0)>=m){m=e[h];g=h}});return {g,b:X[g]}});
  res.nc=o.newch&&segs.length?.6*ncF*(up>0?ppvK:1):0;
@@ -799,7 +800,7 @@ function fbCalc(b,segs,show,o){o=o||{};const f=fbSync(b);const X0=S.fbx[b],H=S.f
  return res}
 /* apply a show's result: returns what each group did, for the results screen */
 function fbApply(b,segs,show,o){const r=fbCalc(b,segs,show,o);const f=S.fb[b],X=S.fbx[b],H=S.fbh[b];const before=Object.assign({},f);
- const grow=1;/* gains come from the pool and casuals tune out in proportion, so growth levels off by itself (no fanGrowF) */let conv=0;const out={before,after:{},pct:r.pct,why:r.why,wy:r.wy,vd:r.vd,nx:r.nx,mt:r.mt,ms:r.ms,conv:0,flat:0,sc:r.sc,E:r.E,nc:r.nc,arcStory:r.arcStory,bar:r.bar,mx:r.mx,xs:r.xs};
+ const grow=1;/* gains come from the pool and casuals tune out in proportion, so growth levels off by itself (no fanGrowF) */let conv=0;const out={before,after:{},pct:r.pct,why:r.why,wy:r.wy,vd:r.vd,nx:r.nx,mt:r.mt,ms:r.ms,conv:0,flat:0,sc:r.sc,E:r.E,nc:r.nc,arcStory:r.arcStory,bar:r.bar,mf:r.mf,me0:r.me0,pr:r.pr,xs:r.xs};
  FB_G.forEach(g=>{const p=r.pct[g];let d=p>0?FB_POOL*FB_SHARE[g]*p/100*(g==='cas'?FB_GKC:FB_GKH)*grow:f[g]*p/100;f[g]=Math.max(0,f[g]+Math.round(d))});
  out.cv={};FB_HC.forEach(g=>{const c=Math.min(r.conv[g],f.cas*.05);if(c>0){out.cv[g]=Math.round(c);f[g]+=Math.round(c);f.cas-=Math.round(c);conv+=Math.round(c)}});
  /* everything else that moves fans on the night (head-to-head, main event war, debuts, chants, 5★ overflow) reaches casuals */
@@ -918,7 +919,9 @@ function fbSplit(r,n){if(!r||!r.before||!r.after||!n)return null;const sc=r.sc&&
   if(sc){const raw=sc.map((x,i)=>{sig[i][g]=cv(x[g]||0);return sig[i][g]});const sum=sc.reduce((a,x)=>a+(x[g]||0),0);
    /* v503: gains and losses convert at different rates, so segments pulling both ways don't add up on their own — the
       difference is shared across the segments, leaving only real night-wide causes for the bell */
-   const mag=raw.reduce((a,v)=>a+Math.abs(v),0),gap=cv(sum)-raw.reduce((a,v)=>a+v,0);u=raw.map(v=>Math.round(mag?v+gap*Math.abs(v)/mag:v));base=cv(sum)}
+   const mag=raw.reduce((a,v)=>a+Math.abs(v),0),gap=cv(sum)-raw.reduce((a,v)=>a+v,0);u=raw.map(v=>Math.round(mag?v+gap*Math.abs(v)/mag:v));base=cv(sum);
+   /* the reasons, in the same fans: every % of this segment turned into fans at the rate its own total was */
+   if(g==='cas'&&r.mf)raw.forEach((v,i)=>{const x=sc[i].cas||0,k=x?(mag?v+gap*Math.abs(v)/mag:v)/x:cv(1),F={};for(const f in r.mf[i])F[f]=r.mf[i][f]*k;out[i].fx=F;out[i].mx=fbMix(r.pr[i],F,r.me0[i]*k)})}
   else{const res=D/n;let acc=0;u=u.map((x,i)=>{const v=i===n-1?D-acc:Math.round(res);acc+=v;return v})}
   u.forEach((v,i)=>{out[i].g[g]=v;out[i].t+=v});night[g]=D-u.reduce((a,x)=>a+x,0);
   if(!sc)return;
