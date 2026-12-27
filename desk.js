@@ -31,8 +31,8 @@ const css=`
  body:not(.tv) nav.tabs button svg{width:18px;height:18px}
  body:not(.tv) nav.tabs button.on{color:var(--ink)!important}
  body:not(.tv) nav.tabs button.on:before{top:13px;bottom:13px;left:2px;right:2px;height:auto}
- body:not(.tv) nav.tabs button.bk{padding:0 22px}html.lk-hy body:not(.tv) nav.tabs button.bk:not(.on){color:var(--gold2)!important}
- body:not(.tv) nav.tabs .bkin{inset:9px 2px}body:not(.tv) nav.tabs .bkl{font-size:15px}
+ body:not(.tv) nav.tabs button.bk{padding:0 20px}html.lk-hy body:not(.tv) nav.tabs button.bk:not(.on){color:var(--gold2)!important}
+ body:not(.tv) nav.tabs .bkin{inset:9px 2px}body:not(.tv) nav.tabs .bkl{top:0;font-size:14px}
  body:not(.tv) nav.tabs.kb{display:flex}
  /* a wider page */
  body:not(.tv) main{max-width:1120px;padding:22px 28px 56px}
