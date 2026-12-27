@@ -375,7 +375,7 @@ async def main(shots):
                     if await pg.evaluate(up) or await pg.evaluate('draftHold()'):
                         problems.append('Skip tutorial: something still played over the draft, or held it up')
                     await pg.evaluate('simDraft();champFill();champDone()'); await pg.wait_for_timeout(1500)
-                    for t in ('home', 'book', 'arcs', 'titles', 'office', 'roster', 'home'):
+                    for t in ('home', 'book', 'road', 'arcs', 'feuds', 'titles', 'office', 'roster', 'home'):
                         await pg.evaluate(f"closeModal();go('{t}')"); await pg.wait_for_timeout(1000)
                         if await pg.evaluate(up):
                             problems.append(f'Skip tutorial: a tour or tip came up on {t}'); await pg.evaluate('TUT&&tutEnd(false);tutOfferClose()')

@@ -244,7 +244,7 @@ window.campOffer=function(){storyScene({who:ASSIST,shout:'Psst!',go:'Draft day!'
  then:()=>campCareer(true)})};
 window.campCareer=function(sure){if(!sure&&!confirm('Start your career? A new game on Normal begins at the draft. This camp game stays under Single player on the main menu.'))return;
  const g=S.gm,r=S.rival,sh=S.show,br=S.brand;keep({done:1});
- newGame(g,r,'normal');if(sh)S.show=sh;if(br)S.brand=br;try{tutWeekMark(S.seed);tutPut({tips:true});tutPagesPut(S.seed,['arcs'])}catch(e){}
+ newGame(g,r,'normal');if(sh)S.show=sh;if(br)S.brand=br;try{tutWeekMark(S.seed);tutPut({tips:true});tutPagesPut(S.seed,['road','arcs'])}catch(e){}
  news(`🎓 ${g} takes over as general manager after a month in the chair. Every handshake deal died with the old boss: today, the whole roster is up for grabs.`);
  save();closeModal();tab='home';render();try{loadRepoPhotos()}catch(e){}};
 
@@ -277,7 +277,7 @@ window.campStart=function(){const g=(($('#gmName')||{}).value||'').trim()||'You'
  S.camp={st:'on',log:{},tips:{},br:0,bk:0};
  /* the month's mandate is the month's lesson: build a full-blown feud by the first PPV */
  try{const md=S.mand&&S.mand.p;if(md&&MANDS.feud45&&md.k!=='feud45'){md.k='feud45';const rw=mandReward('feud45');md.cash=rw.cash;md.fans=rw.fans;md.h45=mandH45('p')}}catch(e){console.warn(e)}
- try{tutWeekMark(S.seed);tutPut({tips:true});tutPagesPut(S.seed,['arcs'])}catch(e){}
+ try{tutWeekMark(S.seed);tutPut({tips:true});tutPagesPut(S.seed,['road','arcs'])}catch(e){}
  S.news=[];news(`🎓 ${g} has been pulled out of the stands to run the show after The Boss's unexpected steamroller incident. ${ppvN()} is ${CAMP_N} weeks away.`);
  save();try{closeModal()}catch(e){}tab='home';render();try{loadRepoPhotos()}catch(e){}
  setTimeout(coldOpen,60)};

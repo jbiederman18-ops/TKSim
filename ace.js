@@ -222,7 +222,7 @@ window.aceProfile=function(w){const row=(n,h)=>`<div class="pf-row pf-cr"><span 
  /* Ace material: only while the GM is choosing who starts the arc (the reveal has played, and the spot is free). It only says so:
     naming someone happens on the Arcs tab, nowhere else (both the user's calls) */
  if(!mine||!aceMat(w)||!aceOpen()||!aceShown()||aceOf('p')||aceChaser('p'))return '';
- return row('Ace material','Popular and skilled enough to be your Ace. Name them on the Arcs tab.')};
+ return row('Ace material','Popular and skilled enough to be your Ace. Name them in Arcs, on the Road tab.')};
 /* the This week panel on Home (attention.js): the slot is new, the slot is empty, or someone has outgrown the Ace. [line, what it's about] */
 window.aceNews=function(){if(!S||S.phase!=='season'||S.camp&&S.camp.st==='on'||!aceOpen())return null;const a=(f,t)=>`<a href="#" onclick="${f};return false">${t} ›</a>`;
  if(aceWait())return [`<b>A special arc is here.</b> ${a(`go('arcs')`,'See what it is')}`,'new'];

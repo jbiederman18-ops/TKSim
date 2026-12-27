@@ -1467,6 +1467,9 @@ window.arcBook=function(id){if(typeof mpLocked==='function'&&mpLocked())return;c
  if(arcFillAll(a,S.card.p)<0)return arcFullNote(a);
  try{closeModal()}catch(e){}save();render();toast(`📖 Booked: ${aD(a).n} for ${aW(id).name}. Change anything you like.`)};
 
+/* the same without a word, for the Road's "Book them all" (road.js): true when it went on the card */
+window.arcBookQuiet=function(id){const a=arcOf(id);return !!(a&&!arcBlocked(a)&&!arcOnCard(a)&&(a.stage!=='pay'||arcPayableNow(a))&&arcFillAll(a,S.card.p)>=0)};
+
 /* ---- the progress display ---- */
 function arcNow(a){const D=aD(a);const o=a;if(a.stage==='pay'){if(arcPayableNow(a))return `Payoff: ${arcWords(o,D.payoff)}`;const e=arcPayWk(a);const pv=aNeedsPPV(D)?aPPVAt(e):'';return `Payoff: ${pv?`${pv}, `:''}week ${aSWk(e)} · ${arcWords(o,D.payoff)}`}
  const lab=D.tell&&D.tell[Math.min(a.have,D.tell.length-1)];return `${lab?lab+' · ':''}Next: ${aStopWords(o,D,a.have,v=>` (${v}★+)`)}`}
@@ -1518,7 +1521,7 @@ window.arcStrip=function(where){try{if(!S||S.phase!=='season')return '';const l=
  const open=ARC_SLOTS-l.length;const held=arcHeldRows();
  const due=a=>{const wk=(S.week||1)+(a.end-AW());return `Due by week ${wk}`};
  const rows=l.slice().sort((x,y)=>x.end-y.end).map(a=>`<div class="astrip">${arcRowHtml(a,1)}<div class="asdue ${a.end-AW()<1?'bad':''}">${due(a)}</div></div>`).join('');
- return `<div class="card arcstrip"><div class="row sb"><div class="h small" style="margin:0">📖 Your arcs</div><a href="#" class="tiny" style="color:var(--gold2)" onclick="go('arcs');return false">${open>0?`${open} open slot${open>1?'s':''} ›`:'Arcs ›'}</a></div>${rows+held||`<div class="muted tiny" style="margin-top:6px">No arcs running. Start one on the Arcs tab to build a wrestler up.</div>`}</div>`}catch(e){console.warn('arc strip',e);return ''}};
+ return `<div class="card arcstrip"><div class="row sb"><div class="h small" style="margin:0">📖 Your arcs</div><a href="#" class="tiny" style="color:var(--gold2)" onclick="go('arcs');return false">${open>0?`${open} open slot${open>1?'s':''} ›`:'Arcs ›'}</a></div>${rows+held||`<div class="muted tiny" style="margin-top:6px">No arcs running. Start one in Arcs, on the Road tab, to build a wrestler up.</div>`}</div>`}catch(e){console.warn('arc strip',e);return ''}};
 /* v641: the Book screen's Goals panel — one line per running arc (its next stop and when it's due), held arcs folded into one line */
 window.arcGoalRows=function(){try{if(!S||S.phase!=='season')return {rows:[],open:0};const l=arcList().filter(a=>aMine(a.a)&&!a.done).sort((x,y)=>x.end-y.end);
  const rows=l.map(a=>{const D=aD(a);const pay=a.stage==='pay';const left=a.end-AW();
