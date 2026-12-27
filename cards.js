@@ -95,21 +95,26 @@ function tcStrip(w,lit){const v=[['r','R',w.ring],['m','M',w.mic],['p','P',w.pop
    same card in their city's colours (.pxc, sbsmode.js) ---- */
 /* a name in two: small over big. A nickname in quotes is the small part; a name that doesn't split well has a line in CARD_N (sbs.js) */
 function fzSplit(n){n=String(n||'').trim();if(typeof CARD_N==='object'&&Object.prototype.hasOwnProperty.call(CARD_N,n))return CARD_N[n];
- const q=/^(.*?)\s*([“"][^”"]+[”"])\s*(.*)$/.exec(n);if(q&&(q[1]+q[3]).trim())return [q[2],(q[1]+' '+q[3]).trim()];
+ const q=/^(.*?)\s*([“"][^”"]+[”"])\s*(.*)$/.exec(n);if(q&&(q[1]+q[3]).trim()){const r=(q[1]+' '+q[3]).trim();return q[2].length>34?fzSplit(r):[q[2],r]}/* a nickname as long as a sentence stays off the card */
  const p=n.split(/\s+/);if(p.length===2&&p[1].length<3)return ['',n];/* Triple H */
  let l=p.pop()||'';const up=()=>{l=p.pop()+' '+l};
  if(p.length>1&&/^(jr\.?|sr\.?|i{2,3}|iv)$/i.test(l))up();else if(p.length>1&&l.length<=3&&!/^(van|von|del|de|la)$/i.test(p[p.length-1]))up();
  while(p.length>1&&/^(el|la|los|las|de|del|da|di|do|dos|van|von|der|le|du|st\.?)$/i.test(p[p.length-1]))up();
- while(p.length>1&&p.join(' ').length>17&&(p[p.length-1]+' '+l).length<=22)up();return [p.join(' '),l]}
-/* letters sized to the line: r = how many card widths of room there are, top = the biggest they get,
-   k = how wide a letter is for its height */
-const fzFs=(n,r,top,k=.47)=>`--fs:${Math.max(.05,Math.min(top,r/(k*Math.max(1,n.length)))).toFixed(3)}`;
-/* x = card widths taken on the name's line by the stamina and mood. one: a name in one piece, standing the height of both lines beside the
-   stamina (MJF). lg: a small line too long to share its row, so the stamina moves down beside the name */
-function fzName(n,x=0){const [f,l]=fzSplit(n),s=.86-x,lg=x&&s/(.56*f.length)<.07&&s/(.51*l.length)>=.065,one=!f&&s/(.51*l.length)>=.125;
- return {k:one?'one':lg?'lg':'',f:`<small class="tcfn" style="${fzFs(f,lg?.78:s,.095,.56)}">${esc(f)}</small>`,b:`<b class="tcn" style="${fzFs(l,one||lg?s:.88,one?.22:.165,one||lg?.51:.47)}">${esc(l)}</b>`}}
+ while(p.length>1&&p.join(' ').length>30&&(p[p.length-1]+' '+l).length<=16)up();return [p.join(' '),l]}
+/* how wide a line of capitals is, in letter heights, from the font's own letter widths (BC, the 800 and 900 italics are within a hair):
+   lines are sized by this, never by counting letters */
+const BC_W={};for(const g of ["20'’1!I.,Í|29 :",'34-()|39“”"','42FZ7L|44E389É|46S0256J|47BCDGOPQHRTUÜ','49XYK4|50AVÑ|52N|55M|62&|70W'].join('|').split('|'))for(const c of g.slice(2))BC_W[c]=+g.slice(0,2)/100;Object.assign(BC_W,{' ':.2,'.':.24,',':.24,I:.24,'Í':.24,'1':.29,'!':.29});
+const bcW=(t,sp=.01)=>{let n=0;for(const c of String(t||'').toUpperCase())n+=(BC_W[c]||BC_W[c.normalize('NFD')[0]]||.5)+sp;return n||.1};
+/* letters sized to the line: r = how many card widths of room there are, top = the biggest they get, sp = the line's letter spacing */
+const fzFs=(n,r,top,sp)=>`--fs:${Math.max(.05,Math.min(top,r*.98/bcW(n,sp))).toFixed(3)}`;
+/* a long small line in two, as even as its words allow */
+function fzTwo(f){const p=f.split(' ');let b=null;for(let i=1;i<p.length;i++){const t=[p.slice(0,i).join(' '),p.slice(i).join(' ')],m=Math.max(bcW(t[0],.04),bcW(t[1],.04));if(!b||m<b.m)b={t,m}}return b&&b.t}
+/* x = card widths taken on the small line by the stamina and mood, which never move for a name. one: a name in one piece, standing the
+   height of both lines beside the stamina (MJF), or, when that would make it small, under the stamina across the whole card (Danhausen). two: a small line too long to read on one row takes two, and the big line gives up a little height */
+function fzName(n,x=0){const [f,l]=fzSplit(n),s=.86-x,one=!f&&s/bcW(l)>=.165,tw=f&&s/bcW(f,.04)<.075?fzTwo(f):null,wd=tw&&(bcW(tw[0],.04)>bcW(tw[1],.04)?tw[0]:tw[1]);
+ return {k:one?'one':tw?'two':'',f:`<small class="tcfn" style="${tw?fzFs(wd,s,.074,.04):fzFs(f,s,.095,.04)}">${tw?tw.map(esc).join('<br>'):esc(f)}</small>`,b:`<b class="tcn" style="${fzFs(l,one?s:.88,one?.22:tw?.135:f?.165:.195)}">${esc(l)}</b>`}}
 /* a name being typed shows on the card at once (Create a wrestler, the fresh-start sheet) */
-window.tcRename=(root,n)=>{const c=root&&root.querySelector('.tcn');if(!c)return;const k=c.closest('.fz');if(!k){c.textContent=n;return}const N=fzName(n),s=k.querySelector('.tcfn');k.classList.toggle('one',N.k==='one');if(s)s.outerHTML=N.f;c.outerHTML=N.b};
+window.tcRename=(root,n)=>{const c=root&&root.querySelector('.tcn');if(!c)return;const k=c.closest('.fz');if(!k){c.textContent=n;return}const N=fzName(n),s=k.querySelector('.tcfn');for(const c of ['one','two'])k.classList.toggle(c,N.k===c);if(s)s.outerHTML=N.f;c.outerHTML=N.b};
 function fzCard(w,o,x){const {pic,num,t,cw,cc,hb,gl}=x,nm=o.name||w.name;
  /* the stamina goes beside the name, with a bad mood: the word where there's room, its face on Book's small cards */
  const c=String(o.cond||(num?staTxt(w):cw==='Fresh'?'':cw)),m=/^⚡\d+(?:→\d+)?/.exec(c),hurt=w.inj&&(!o.noWear||c.startsWith(cw)),md=num?moodOf(w):null;
@@ -117,7 +122,7 @@ function fzCard(w,o,x){const {pic,num,t,cw,cc,hb,gl}=x,nm=o.name||w.name;
  const sh=st?`<span class="tcc tcs1 ${hurt?cc:''}">${st[0]==='⚡'?`<span class="stn ${staCls(sta(w))}">${st}</span>`:esc(st)}</span>`:'',inl=rest&&!st&&rest.length<=11;/* a short price takes the stamina's place in the draft */
  const mf=o.lit||fzSplit(nm)[0].length>6||!fzSplit(nm)[0];/* the mood's face where its word won't fit */
  const word=md?`<span class="tcc ${md[1]}" title="${esc(md[0])}">${mf?moodWord(w.mor)[0]:esc(md[0])}</span>`:inl?`<span class="tcc ${rc}">${esc(rest)}</span>`:'',say=o.tab||(inl?'':rest),sc=o.tab?o.tabc||'':'inf '+rc,N=fzName(nm,(sh?o.lit?.31:.28:0)+(word?md?mf?.16:.28:rest.length*.052:0));
- return [N.k,`<div class="tcf ${pic?'ph':''}">${pic?`<div class="tcp">${pic}</div>`:`<div class="tcg">${esc(initials(w.name))}</div>`}${typeof propsHtml==='function'?propsHtml(w,o):''}${typeof fgTag==='function'&&!o.nofg?(o.pair&&typeof pairChip==='function'?fgTag(w,'tcfg').replace(/<\/span>$/,pairChip(o.pair)+'</span>'):fgTag(w,'tcfg')):''}${hb}${gl&&!gl.ace?`<span class="tcgo${gl.on?' on':''}" title="${esc(gl.say)}">🎯 ${esc(gl.n)}</span>`:''}<div class="tcb"><div class="tcstrp">${say?`<span class="tct ${sc}"><span>${esc(say)}</span>${t?`<i class="tcb1" title="${esc(t.n)} champion">👑</i>`:''}</span>`:t?`<i class="tcbelt" style="${fzFs(t.n,.9,.095)}">${esc(t.n)}</i>`:''}</div>${N.k==='lg'?`<div class="tcr1">${N.f}</div><div class="tcr1">${N.b}${word}${sh}</div>`:`<div class="tcr1">${N.f}${word}${sh}</div>${N.b}`}${tcStrip(w,o.lit)}</div></div>`]}
+ return [N.k,`<div class="tcf ${pic?'ph':''}">${pic?`<div class="tcp">${pic}</div>`:`<div class="tcg">${esc(initials(w.name))}</div>`}${typeof propsHtml==='function'?propsHtml(w,o):''}${typeof fgTag==='function'&&!o.nofg?(o.pair&&typeof pairChip==='function'?fgTag(w,'tcfg').replace(/<\/span>$/,pairChip(o.pair)+'</span>'):fgTag(w,'tcfg')):''}${hb}${gl&&!gl.ace?`<span class="tcgo${gl.on?' on':''}" title="${esc(gl.say)}">🎯 ${esc(gl.n)}</span>`:''}<div class="tcb"><div class="tcstrp">${say?`<span class="tct ${sc}"><span>${esc(say)}</span>${t?`<i class="tcb1" title="${esc(t.n)} champion">👑</i>`:''}</span>`:t?`<i class="tcbelt" style="${fzFs(t.n,.87,.095,.03)}">${esc(t.n)}</i>`:''}</div><div class="tcr1">${N.f}${word}${sh}</div>${N.b}${tcStrip(w,o.lit)}</div></div>`]}
 /* v625: a New Haircut payoff leaves the wrestler in the purple wig for good (w.wig, or a haircut payoff in the arc log for saves before it was kept; -1 once another arc's hairstyle replaced it). props.js draws it with the other arc props */
 function wigOn(w){return !!(w&&(w.wig>0||w.wig==null&&S&&(S.arcLog||[]).some(e=>e.k==='haircut'&&e.a===w.id)))}
 window.wigOn=wigOn;
@@ -1038,7 +1043,7 @@ html.lk-hy .wd-pic.tcwd:after{display:none}.fz .tcstrp{display:flex;flex-directi
 .tkc.fz .tcr1{display:flex;align-items:baseline;gap:calc(var(--w)*.04);white-space:nowrap}
 .fz.worn .tcb::before{display:none}.tkc.fz .tcr1{min-height:max(calc(var(--w)*.115),10px)}.tkc.fz .tcfn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font:800 italic calc(var(--w)*var(--fs))/1.1 'BC',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#c9c4b8}
 .tkc.fz .tcn{font-size:calc(var(--w)*var(--fs));line-height:1;height:calc(var(--w)*.155);display:flex;align-items:center;white-space:nowrap;overflow-wrap:normal;text-shadow:none}
-.tkc.fz.one .tcn{height:calc(var(--w)*.27);margin-top:calc(max(var(--w)*.115,10px)*-1)}.tkc.fz .tcr1 .tcn{flex:1;min-width:0}
+.tkc.fz.one .tcn{height:calc(var(--w)*.27);margin-top:calc(max(var(--w)*.115,10px)*-1)}.tkc.fz.two .tcr1{height:calc(var(--w)*.155);align-items:flex-start}.tkc.fz.two .tcfn{line-height:.93;margin-top:0;text-overflow:clip;overflow:visible}.tkc.fz.two .tcn{height:calc(var(--w)*.115)}
 .tkc.fz .tcc{flex:none;margin:0;font-size:max(calc(var(--w)*.1),9px);letter-spacing:.02em;text-shadow:none}.tkc.fz .tcs1{margin-left:auto}
 .tkc.fz .tkst{justify-content:space-between;gap:0;margin-top:calc(var(--w)*.015);text-shadow:none}.tkc.fz .tkst b,.tkc.fz .tkst .hi b{font-size:max(calc(var(--w)*.135),10px)}.tkc.fz .tkst i{color:#9a958c}
 .tkc.fz .tkst.lit .on b{font-size:max(calc(var(--w)*.155),11.5px)}.tkc.fz .tkst.lit .on i{color:#fff}
