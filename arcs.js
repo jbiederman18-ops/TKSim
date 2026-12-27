@@ -1563,8 +1563,8 @@ window.arcGoalRows=function(){try{if(!S||S.phase!=='season')return {rows:[],open
   const nx=(pay?'★ Payoff · ':`Stop ${a.have+1}/${a.need} · `)+arcNow(a).replace(/^Payoff: /,'').replace(/Next: /,'');
   const on=arcOnCard(a);
   const can=!on&&!D.offShow&&!(aW(a.a)||{}).inj&&!arcBlocked(a)&&(!pay||arcPayableNow(a))&&!!arcPlan(a);
-  return {i:D.i,t:aName(a.k,a.v),who:aW(a.a).name,sub:nx,subh:aMark(esc(nx)),on:`arcOpen('${a.a}')`,btn:can?['Book it',`arcBook('${a.a}')`]:null,right:on?'✓ On the card':left<1?'Due tonight':`Week ${(S.week||1)+left}`,small:can?(left<1?'Due tonight':`Week ${(S.week||1)+left}`):'',good:on,bad:left<1&&!on}});
- const hd=arcHeld().filter(a=>aMine(a.a));if(hd.length)rows.push({i:'⏸️',t:'On hold',who:'',sub:hd.map(a=>aW(a.a).name).join(', '),on:"go('arcs')",right:''});
+  return {i:D.i,t:aName(a.k,a.v),who:aW(a.a).name,tr:'arc',later:!on&&!can&&left>=1,sub:nx,subh:aMark(esc(nx)),on:`arcOpen('${a.a}')`,btn:can?['Book it',`arcBook('${a.a}')`]:null,right:on?'✓ On the card':left<1?'Due tonight':`Week ${(S.week||1)+left}`,small:can?(left<1?'Due tonight':`Week ${(S.week||1)+left}`):'',good:on,bad:left<1&&!on}});
+ const hd=arcHeld().filter(a=>aMine(a.a));if(hd.length)rows.push({i:'⏸️',t:'On hold',who:'',later:true,sub:hd.map(a=>aW(a.a).name).join(', '),on:"go('arcs')",right:''});
  return {rows,open:ARC_SLOTS-l.length}}catch(e){console.warn('arc goals',e);return {rows:[],open:0}}};
 /* the profile's Arcs row */
 window.arcProfile=function(w){if(!w||w.own!=='p')return '';const a=arcOf(w.id);

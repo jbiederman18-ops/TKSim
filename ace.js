@@ -210,7 +210,7 @@ function acePend(w){const g=w.ax,sh=curShow(),out=new Set(),ms=(S.card&&S.card.p
   if(g.t==='torch'){if(torchHit(w,d,c,g))out.add('fin');return}aceNew(w,d,c,{seen:(g.seen||[]).concat([...out])}).forEach(x=>out.add(x));if(aceReady(w)&&aceFinale(c))out.add('fin')});return [...out]}
 const aceTonight=w=>acePend(w).length>0;
 hookStep('trGoalRows','the Ace',{after(c,r){const w=aceChaser('p')||torchChaser('p');if(!w||!S||S.phase!=='season')return r;let on=false;try{on=aceTonight(w)}catch(e){}
- const T=w.ax.t==='torch';return [{i:'♠️',t:T?'The next Ace':'Crowned the Ace',who:w.name,sub:aceNext(w),right:T?'':`${aceHave(w)}/${ACE_STEPS+1}`,small:on?'✓ Tonight':'',good:on,on:`aceRoad('${w.id}')`}].concat(r||[])}});
+ const T=w.ax.t==='torch';return [{i:'♠️',t:T?'The next Ace':'Crowned the Ace',who:w.name,tr:'ace',later:!on&&(!!w.inj||!curShow().ppv&&(T?torchHot(w,w.ax):aceReady(w))||!T&&!aceReady(w)&&!aceLeft(w.ax).length),sub:aceNext(w),right:T?'':`${aceHave(w)}/${ACE_STEPS+1}`,small:on?'✓ Tonight':'',good:on,on:`aceRoad('${w.id}')`}].concat(r||[])}});
 hookStep('trCardGoal','the Ace',{after(c,r,w,promo,main){const g=w&&w.own==='p'&&w.ax;if(!g||promo||S.phase!=='season'||r&&r.on)return r;const fin=g.t==='torch'?torchHot(w,g):aceReady(w);
  if(fin?!(main&&curShow().ppv):g.t==='torch')return r;if(!fin&&!aceLeft(g).length)return r;let on=false;try{on=aceTonight(w)}catch(e){}
  const T=g.t==='torch';return {ace:1,on,n:T?'★':`${aceHave(w)}/${ACE_STEPS+1}`,tab:T?'Beat the Ace':fin?'Win tonight':'Face a new style',say:`${T?'The next Ace':'Crowned the Ace'}: ${aceNext(w)}`}}});

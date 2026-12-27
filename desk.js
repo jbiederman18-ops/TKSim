@@ -642,8 +642,8 @@ const css11=`@media ${MQ}{
  ${BK} .dktop:has(.card.attn) .lvdock{display:none}
  /* the to-do list: what to fix and the rest on the left, goals on the right */
  ${BK} .dktop:has(>div:nth-child(2):empty){grid-template-columns:minmax(0,1fr)!important}${BK} .dktop>div:empty{display:none}
- ${BK} .todo:has(.bkgoals):has(.attop,.atmore,.atask) .tdb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto 1fr;gap:0 32px;align-items:start}
- ${BK} .todo:has(.attop,.atmore,.atask) .bkgoals{grid-column:2;grid-row:1/4;margin-top:4px;border-top:0;padding-top:0}${BK} .todo .attop,${BK} .todo .atask,${BK} .todo .atmore{grid-column:1}
+ ${BK} .todo:has(.bkgoals):has(.attop,.tdb>.atmore,.atask) .tdb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto 1fr;gap:0 32px;align-items:start}
+ ${BK} .todo:has(.attop,.tdb>.atmore,.atask) .bkgoals{grid-column:2;grid-row:1/4;margin-top:4px;border-top:0;padding-top:0}${BK} .todo .attop,${BK} .todo .atask,${BK} .todo .atmore{grid-column:1}
  ${BK} .dkfold>.h.small{cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;margin:0!important}
  ${BK} .dkfold>.h.small:after{content:'▸';color:var(--mut)}
  ${BK} .dkfold.open>.h.small:after{content:'▾'}
