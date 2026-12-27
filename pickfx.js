@@ -28,7 +28,7 @@ const TICK='<svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></svg>',PAD='<svg
 /* from: the first checkmark to stamp in now */
 const marks=from=>{const f=trPk('p').f;return `<span class="ytm" aria-hidden="true">${Array.from({length:TR_AMB},(_,i)=>`<i class="${i<f?'on':''}${i<f&&i>=from?' new':''}">${i<f?TICK:''}</i>`).join('')}${PAD}</span>`};
 /* bare: the checkmarks and the lock without the words */
-window.pickTrack=bare=>`<div class="ytk${bare?' bare':''}">${marks(TR_AMB)}${bare?'':`<b>${trToGo()}<small>Every fulfilled ambition counts</small></b>`}</div>`;
+window.pickTrack=bare=>`<div class="ytk${bare?' bare':''}">${marks(TR_AMB)}${bare?'':`<b>${trToGo()}</b>`}</div>`;
 function pickStep(){const p=trPk('p'),w=S.w[p.w],from=S.apF||0;S.apF=p.f;save();
  const el=document.createElement('button');el.type='button';el.id='yst';el.setAttribute('aria-label',`${w?w.name+' fulfilled an ambition':'Ambition fulfilled'}. ${trToGo()}. Open Ambitions`);
  el.innerHTML=`<span class="yts">${w?esc(w.name)+' fulfilled an ambition':'Ambition fulfilled'}</span><span class="ytr">${marks(from)}<b>${trToGo()}</b></span>`;
@@ -87,7 +87,7 @@ const s=document.createElement('style');s.textContent=`
 /* the checkmarks and the lock */
 .ytm{display:inline-flex;align-items:center;gap:5px;flex:none}.ytm i{width:22px;height:22px;box-sizing:border-box;border:2px solid #55555c;display:grid;place-items:center}.ytm i.on{background:var(--gold);border-color:var(--gold)}
 .ytm i svg{width:15px;height:15px;fill:none;stroke:#1b1406;stroke-width:4}.ytm .ytl{width:24px;height:24px;margin-left:3px}.ytl .s{fill:none;stroke:#a3a09a;stroke-width:3}.ytl .b{fill:#a3a09a}
-.ytk small{display:block;font-size:13px;font-weight:400;color:var(--mut,#a3a09a);margin-top:2px}.ytk{display:flex;align-items:center;gap:12px;background:#1e1e22;padding:10px 12px;margin:10px 0;font-size:15px;line-height:1.25}.ytk.bare{background:none;padding:0;margin:8px 0 0}
+.ytk{display:flex;align-items:center;gap:12px;background:#1e1e22;padding:10px 12px;margin:10px 0;font-size:15px;line-height:1.25}.ytk.bare{background:none;padding:0;margin:8px 0 0}
 #yst{position:fixed;z-index:9000;left:50%;top:calc(env(safe-area-inset-top) + 64px);width:min(420px,calc(100vw - 24px));margin-left:calc(min(420px,100vw - 24px)/-2);box-sizing:border-box;background:#151518;color:#f4f1ea;border:2px solid var(--gold);padding:12px 14px;text-align:left;cursor:pointer;animation:ytIn .35s cubic-bezier(.2,.9,.3,1.1) both}
 #yst .yts{display:block;font:800 15px/1.15 'BC',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--gold2);margin-bottom:9px}#yst .ytr{display:flex;align-items:center;gap:12px;font:600 15px/1.25 'Barlow',sans-serif}
 #yst i.new{animation:ytBox .01s .55s both}#yst i.new svg{animation:ytStamp .35s .5s cubic-bezier(.2,.9,.3,1.3) both}#yst .ytl{animation:ytRattle .5s .85s linear}#yst.out{animation:ytOut .28s ease-in both}
