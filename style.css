@@ -1603,7 +1603,7 @@ html.lk-hy .frow .fav.prf,html.tcards.lk-hy .frow .fav.prf,html.lk-hy .haspr .fa
 html.ttlon,html.ttlon body{overflow:hidden}html.ttboot #app{visibility:hidden}
 #ttl{position:fixed;inset:0;z-index:12;overflow:hidden auto;overscroll-behavior:contain;background:#08080a;color:var(--text);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
 /* the whole hand fits the screen's width (2.85 cards wide); its bottom third goes behind the wordmark */
-.tthand{position:relative;flex:1 1 0;min-height:132px;container-type:size;--tw:min(34.5cqw,calc((100cqh - 10px)/1.05),240px)}
+.tthand{position:relative;flex:1 1 0;min-height:132px;container-type:size;--tw:min(34.5cqw,calc((100cqh - 10px)/1.12),240px)}
 /* stage lights, hung out of sight above the screen: each <i> is a beam that is already wide when it comes into view, evenly lit with a clean soft
    edge (:before: a cone whose point is --up above the beam's own top); .ttbg holds the haze and the pool of light behind the cards. They sway very
    slowly, by transform alone, once the cards are being dealt; no mask on .ttbg itself, or every frame of the sway would redraw it */
@@ -1616,14 +1616,14 @@ html.ttlon,html.ttlon body{overflow:hidden}html.ttboot #app{visibility:hidden}
 .ttbg:after{content:"";position:absolute;inset:0 0 auto;height:calc(env(safe-area-inset-top) + 52px);background:linear-gradient(#08080a,rgba(8,8,10,.74) 25%,rgba(8,8,10,.36) 50%,rgba(8,8,10,.1) 75%,transparent)}/* the light comes up out of the iPhone's black status bar */
 @media (prefers-reduced-motion:no-preference){.ttbg i{animation:ttSway 9s ease-in-out infinite alternate paused;will-change:transform}.go .ttbg i{animation-play-state:running}.ttbg .r{animation-duration:11s;animation-direction:alternate-reverse}.ttbg .m{--s:1.5deg;animation-duration:13s}}
 @keyframes ttSway{from{transform:rotate(calc(var(--r,0deg) - var(--s,4deg)))}to{transform:rotate(calc(var(--r,0deg) + var(--s,4deg)))}}
-html.tcards .tthand .tkc{--w:var(--tw);position:absolute;left:50%;top:max(8px,calc(100% - var(--tw)*1.36));margin-left:calc(var(--tw)*-.5);cursor:default;pointer-events:none;transform-origin:50% 100%;transition:none}
+html.tcards .tthand .tkc{--w:var(--tw);position:absolute;left:50%;top:max(8px,calc(100% - var(--tw)*1.13));margin-left:calc(var(--tw)*-.5);cursor:default;pointer-events:none;transform-origin:50% 100%;transition:none}
 html.tcards .tthand .tkc :is(.tcb,.tcbelt){display:none}html.tcards .tthand .tkc:not(.c0) .tcf{filter:brightness(.72)}
 html.tcards .tthand .tkc.c0{z-index:5}
 html.tcards .tthand .tkc.c1{z-index:4;transform:translateX(-36%) rotate(-8deg) scale(.95)}html.tcards .tthand .tkc.c2{z-index:4;transform:translateX(36%) rotate(8deg) scale(.95)}
 html.tcards .tthand .tkc.c3{z-index:3;transform:translate(-66%,7%) rotate(-16deg) scale(.88)}html.tcards .tthand .tkc.c4{z-index:3;transform:translate(66%,7%) rotate(16deg) scale(.88)}
-.tthand .tkc:is(.c1,.c2,.c3,.c4) .tcf{border-bottom-color:transparent}/* or it peeks out between the logo's letters */.tthand .tkc .tcf{box-shadow:0 10px 26px rgba(0,0,0,.7)}
+@media (max-width:1099px){.tthand .tkc .tcf{border-bottom-color:transparent}.ttmain{--fade:34px}}/* tucked under the logo, fading out before its letters show a gap */.tthand .tkc .tcf{box-shadow:0 10px 26px rgba(0,0,0,.7)}
 .tthand .tkc .tcp::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;box-shadow:inset 0 1.5px 0 rgba(255,246,228,.5);background:radial-gradient(90% 60% at 50% 0,rgba(255,246,228,.2),transparent)}/* lit from above */
-.ttmain{position:relative;z-index:6;padding:0 20px max(8px,calc(env(safe-area-inset-bottom) - 20px));background:linear-gradient(180deg,transparent 0,#08080a 74px)}
+.ttmain{position:relative;z-index:6;padding:0 20px max(8px,calc(env(safe-area-inset-bottom) - 20px));background:linear-gradient(180deg,transparent 0,#08080a var(--fade,74px))}
 .ttlogo{margin:0 0 12px -.066em;white-space:nowrap;font:900 italic min(calc((100vw - 40px)/2.08),21.4vh)/.76 'BC','Barlow Condensed',Impact,sans-serif;letter-spacing:-.02em;color:#fff;text-shadow:0 5px 0 #000}
 .ttgo{position:relative;display:block;width:100%;padding:15px 18px 14px;border:0;text-align:left;font:inherit;color:#fff;cursor:pointer;overflow:hidden;
  background:linear-gradient(90deg,var(--b1,#1f1a0c) 30%,color-mix(in srgb,var(--b1,#1f1a0c) 25%,transparent)),var(--bart,none),var(--b0,#1f1a0c);box-shadow:inset 0 5px 0 -1px var(--ba,var(--gold)),inset 0 0 0 1px color-mix(in srgb,var(--ba,var(--gold)) 45%,transparent)}
