@@ -468,7 +468,7 @@ function applyX(i,x){if(locked())return;const sl=card()[i];const [k,v]=[x.slice(
  if(k==='n')d.pin=v;
  delete d.ev;save();buzz();render()}
 
-/* v1101: what a running arc needs from this segment (arcs.js arcWants): a line under it on the card, and in the pick sheet
+/* v1102: what a running arc needs from this segment (arcs.js arcWants): a line under it on the card, and in the pick sheet
    the stipulations, finishes or promo types that count come first, under the arc's name */
 const wantsOf=(i,m)=>typeof arcWants==='function'?arcWants(i,m):[];
 function wantHtml(i,m){const can=!locked()&&editOk(card()[i]);return wantsOf(i,m).map(w=>{const l=arcWantLine(w,m);const h=`<span>📖</span><span><b>${esc(l.who)}</b> ${esc(l.t)}</span>${l.ok?'<span class="twy">✓</span>':''}`;
