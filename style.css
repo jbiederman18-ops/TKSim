@@ -855,7 +855,7 @@ html.lk-hy header.top .hud .hudc em.hnet{color:var(--ink);font-size:.9em}
 html.lk-hy header.top .hud .hudc em.hnet i.hl{margin-left:0}
 
 html.lk-hy main.t-book>.row.bkacts{margin:6px 0 10px!important}
-html.lk-hy .tlrow .trc{flex:none;display:flex;align-items:center}html.tcards .tlrow .tkc .tcbelt{display:none}
+html.lk-hy .tlrow .trc{flex:none;display:flex;align-items:center}html.tcards .tlrow .tkc :is(.tcbelt,.tcbp){display:none}
 /* a belt's standing: the bar, and the word for it at its end */
 .trs{display:flex;align-items:center;gap:10px;margin-top:8px}.trs .trb{flex:1;margin:0}.trs>b{flex:none;min-width:76px;text-align:right;font:700 13px/1 'BC',sans-serif;letter-spacing:.04em;color:#d6d2c8}.chip .inf{font-style:normal;font-size:.8em}
 /* Office: a contract running out — the wrestler, what they ask, and the price to sign now */

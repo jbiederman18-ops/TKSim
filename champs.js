@@ -73,7 +73,7 @@ const css=document.createElement('style');css.textContent=`
 .chb.on{background:#24211a;box-shadow:inset 0 0 0 2px var(--gold2,#f5cf68)}
 .chb small{font-size:11px;color:#a9a6b0}.chb.on small{color:var(--gold2,#f5cf68)}
 .chb>b{font-size:12.5px;line-height:1.15;overflow-wrap:anywhere}.chb>img{height:20px;max-width:80%;object-fit:contain}
-.chs{display:flex;gap:4px;justify-content:center}.chc{display:block;width:60px;pointer-events:none}html.tcards .chc .tkc{--w:60px;width:60px}html.tcards .chc .tkc :is(.tct,.tcc,.tkst,.tcfg,.tcbelt){display:none}
+.chs{display:flex;gap:4px;justify-content:center}.chc{display:block;width:60px;pointer-events:none}html.tcards .chc .tkc{--w:60px;width:60px}html.tcards .chc .tkc :is(.tct,.tcc,.tkst,.tcfg,.tcbelt,.tcbp){display:none}
 .chc.no{display:grid;place-items:center;aspect-ratio:3/4;border:1px dashed #55525c;border-radius:6px;color:#77747c;font-size:22px}
 .chtm{margin-top:8px}.t-champs{padding-bottom:96px}
 .chdock{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:1fr 2fr;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#0c0c0f;border-top:1px solid #2b2b32}.chdock .btn{margin:0;white-space:nowrap}.chdock .btn.sec{padding-left:8px;padding-right:8px}
