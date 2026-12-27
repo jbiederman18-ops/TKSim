@@ -162,13 +162,13 @@ const SHORT_N={'The Tiddly Wink Man':'The Wink Man','The Village Pope':'The Vill
  "Three Minis in a Trenchcoat, But It's Actually One Guy Doing Amazing Acting":'Three Minis','A woman who is a furry, a maid, and a nun all at once.':'The Furry Maid Nun','Cat from Cats (2019)':'Cat','The Long Way Down to a Cold Dark Place':'The Long Way Down','Heather on Earth':'Heather','Maisy May, Private Eye':'Maisy May','“Lives in a Cereal Box” Cheery O':'Cheery O','Red Queen':'Red Queen','The Crab':'The Crab',
  "A Dog That The Rules Don't Say Is Banned":'The Dog','The Grinch Who Stole My Heart':'The Grinch','The Man of 2 Holds':'2 Holds','Rudy, from Football':'Rudy','Turtle, From Entourage':'Turtle','Pissboy, P.H.D':'Pissboy','Term Life Insurance Plan':'Term Life','Cuba Gooding III':'Gooding'};
 function lastOf(n){n=String(n||'');return Object.prototype.hasOwnProperty.call(SHORT_N,n)?SHORT_N[n]:n.split(' ').slice(-1)[0]}
-/* a wrestler's name on their card in Meatopia, never more than two lines so it can't cover them: a nickname in quotes gets a small line
-   over the name, anything else fills one line or two. The letters are sized to fit the longer line (--fs, a share of the card's width) */
-const CARD_N={"Three Minis in a Trenchcoat, But It's Actually One Guy Doing Amazing Acting":'Three Minis in a Trenchcoat','A woman who is a furry, a maid, and a nun all at once.':'A furry, a maid, and a nun',"Akira Kurosawa's The Seven Samurai":['Akira Kurosawa’s','The Seven Samurai'],'Q.S. Harvey Presents Daniel':['Q.S. Harvey Presents','Daniel']};
-function cardName(n){n=String(n||'').trim();const own=Object.prototype.hasOwnProperty.call(CARD_N,n)?CARD_N[n]:null,q=own?null:/^(.*?)\s*([“"][^”"]+[”"])\s*(.*)$/.exec(n);let sm='',mn=n;
- if(Array.isArray(own))[sm,mn]=own;else if(own)mn=own;else if(q&&(q[1]+q[3]).trim()){sm=q[2];mn=(q[1]+' '+q[3]).trim()}
- const word=Math.max(...mn.split(/\s+/).map(x=>x.length)),line=sm||mn.length<=17?mn.length:Math.max(word,Math.ceil(mn.length/2)+2),fs=(v,top,min)=>Math.max(min,Math.min(top,1.84/v)).toFixed(4);
- return `<b class="tcn two${sm||mn.length<=17?' one':''}" style="--fs:${fs(line,sm?.12:mn.length<=17?.135:.112,.07)}">${sm?`<small style="--fs:${fs(sm.length,.088,.062)}">${esc(sm)}</small> `:''}<span>${esc(mn)}</span></b>`}
+/* names that don't split well by themselves on a card, as [small line, big line] (fzSplit, cards.js). Room for about 17 letters over 20 */
+const CARD_N={"Three Minis in a Trenchcoat, But It's Actually One Guy Doing Amazing Acting":['Three Minis in a','Trenchcoat'],'A woman who is a furry, a maid, and a nun all at once.':['A furry, a maid,','and a nun'],
+ "Akira Kurosawa's The Seven Samurai":['Akira Kurosawa’s','The Seven Samurai'],'Q.S. Harvey Presents Daniel':['Q.S. Harvey Presents','Daniel'],"A Dog That The Rules Don't Say Is Banned":['A Dog That The',"Rules Don't Say Is Banned"],
+ 'The Grinch Who Stole My Heart':['The Grinch Who','Stole My Heart'],'The Long Way Down to a Cold Dark Place':['The Long Way Down','to a Cold Dark Place'],'A Burlap Sack in the Shape of a Man':['A Burlap Sack in','the Shape of a Man'],
+ 'Puts the Cart Before the Horse Peter':['Puts the Cart','Before the Horse Peter'],'Term Life Insurance Plan':['Term Life','Insurance Plan'],'The Man of 2 Holds':['The Man of','2 Holds'],'Rudy, from Football':['Rudy,','from Football'],
+ 'Turtle, From Entourage':['Turtle,','From Entourage'],'Maisy May, Private Eye':['Maisy May,','Private Eye'],'Cat from Cats (2019)':['Cat from','Cats (2019)'],'A Sensual Nacho Experience':['A Sensual','Nacho Experience'],
+ 'Eat Pray Hate Kill':['Eat Pray','Hate Kill'],'The Village Pope':['The','Village Pope'],'The Tiddly Wink Man':['The Tiddly','Wink Man'],'Pissboy, P.H.D':['','Pissboy, P.H.D']};
 /* names that don't work as "first names small, last word big" on the reveal's banners (mcName, matchcard.js), set line by line instead:
    | starts a new line, * marks a big one, _words_ inside a big line stay small, and a line with + only shows in a desktop's main event */
 const POSTER_N={'A woman who is a furry, a maid, and a nun all at once.':'A woman who is|*_a_ furry,|*_a_ maid,|*_and a_ nun|all at once.',

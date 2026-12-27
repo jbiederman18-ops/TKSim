@@ -61,7 +61,7 @@ function sheet(){const seg=(k,l)=>`<div class="chips">${l.map(([v,n])=>`<button 
  <button type="button" class="btn sec" onclick="sbsDice()">🎲 Random look</button></div></div>
  ${lookTabs(E.tab,'sbsTab',['who','Wrestler'])}${E.tab==='who'?who():lookBody(E,E.look,E.tab,'sbsLook')}
  <button class="btn mt" onclick="sbsSave()">${E.isNew?'Create wrestler':'Save changes'}</button>${E.isNew?'':'<button class="btn sec danger" onclick="sbsDel()">Delete</button>'}<button class="btn ghost" onclick="openCaws()">Cancel</button>`}
-window.sbsText=(k,v)=>{E[k]=v;if(k==='name'){const n=document.querySelector('#modal .lkcard .tcn');if(n){if(n.closest('.pxc'))n.outerHTML=cardName(v||'Ring name');else tcRename(document.querySelector('#modal .lkcard'),v||'Ring name')}}};
+window.sbsText=(k,v)=>{E[k]=v;if(k==='name'){const n=document.querySelector('#modal .lkcard .tcn');if(n)tcRename(document.querySelector('#modal .lkcard'),v||'Ring name')}};
 window.sbsStat=(k,v)=>{E[k]=num(v);const b=document.getElementById('sbv_'+k),p=document.getElementById('sbPrice');if(b)b.textContent=E[k];if(p)p.textContent=price()};
 window.sbsSet=(k,v)=>{E[k]=v;if(k==='g')E.look=lookClean(E.look,E);if(E.trS==='hilite'&&E.fgc!=='flip')E.trS='work';draw()};
 window.sbsLook=(k,v)=>{lookPut(E.look,k,v,E);draw()};window.sbsTab=t=>{E.tab=t;draw()};window.sbsDice=()=>{E.look=lookRandom(E);draw()};
@@ -122,16 +122,10 @@ html.mtp .xr-ph .tcf{background:#1d4c58}html.tcards.mtp .xr-ph .tkc .tcp{inset:0
 /* the style marks: 16px everywhere, so a drawn pixel is a whole number of screen pixels on any screen (!important: every list sizes its own icons). On a card they grow with it, in the same whole steps */
 .fgi.fgpx{fill:currentColor;stroke:none;shape-rendering:crispEdges;width:16px!important;height:16px!important;--pxs:16px}
 @media (min-resolution:1.5dppx){.fgi.fgpx{--pxs:8px}}@media (min-resolution:2.5dppx){.fgi.fgpx{--pxs:calc(16px/3)}}
-/* the card: nothing written over the wrestler. A plate in the city's colours holds the words, and the style's mark hangs on its edge */
+/* the card (fzCard, cards.js) in the city's colours: the plate, the small line of the name and the style's mark */
 .tkc.pxc{--ct:#4a90d8;--pl:#0e1c34}.pxc.blood{--ct:#d83848;--pl:#2a0c18}.pxc.flip{--ct:#2fa860;--pl:#0a2820}.pxc.chaos{--ct:#8c50d8;--pl:#1e0f3c}.pxc.beef{--ct:#d8902c;--pl:#2e1a0c}
-.tkc.pxc .tcf.ph::after,.tkc.pxc .tkst::before{display:none}
-.tkc.pxc .tcb{background:var(--pl);border-top:max(2px,calc(var(--w)*.021)) solid var(--ct);padding:calc(var(--w)*.03) min(4px,calc(var(--w)*.035)) calc(var(--w)*.035) min(10px,calc(var(--w)*.1))}
-.tkc.pxc .tcn{font-size:calc(var(--w)*var(--fs));line-height:.95;text-shadow:none}.pxc .tcn span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-wrap:balance}.pxc .tcn.one span{display:block;white-space:nowrap;text-overflow:ellipsis;overflow-wrap:normal}
-.pxc .tcn small{display:block;font-size:calc(var(--w)*var(--fs));line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:color-mix(in srgb,var(--ct) 45%,#fff)}
-.tkc.pxc :is(.tkst,.tcc){text-shadow:none}.tkc.pxc .tkst{margin-top:calc(var(--w)*.02)}.tkc.pxc .tcc{font-size:calc(var(--w)*.095)}.tkc.pxc .tkst+.tcc{margin-top:calc(var(--w)*.01)}
-.tkc.pxc .tcfg{position:absolute;flex-wrap:nowrap;left:5px;bottom:100%;margin:0;gap:0}.tkc.pxc .tcfg i:not(.prc){background:var(--ct);color:#fff6e0;box-shadow:none}.tkc.pxc .tcfg i.fg-ace{background:var(--gold);color:#1b1406}.tkc.pxc .tcfg i:not(.prc){min-width:max-content;min-height:max-content}.tkc.pxc .tcfg .fgpx{margin:2px;width:max(var(--pxs),round(calc(var(--w)*.15),var(--pxs)))!important;height:max(var(--pxs),round(calc(var(--w)*.15),var(--pxs)))!important}
-.tkc.pxc .tcgo{top:auto;bottom:100%}.tkc.pxc.ch .tcb{padding-bottom:calc(var(--w)*.2)}
-.sbgrid .pxc .tcc.t{display:none}
-/* a rested wrestler needs no word for it: the line is there when stamina has something to say */.tkc.pxc .tcc.fresh{display:none}
+.tkc.pxc.fz .tcb{background:var(--pl)}.tkc.pxc.fz .tcfn{color:color-mix(in srgb,var(--ct) 45%,#fff)}
+.tkc.pxc .tcfg i:not(.prc){background:var(--ct);color:#fff6e0;box-shadow:none}.tkc.pxc .tcfg i.fg-ace{background:var(--gold);color:#1b1406}.tkc.pxc .tcfg i:not(.prc){min-width:max-content;min-height:max-content}.tkc.pxc .tcfg .fgpx{margin:2px;width:max(var(--pxs),round(calc(var(--w)*.15),var(--pxs)))!important;height:max(var(--pxs),round(calc(var(--w)*.15),var(--pxs)))!important}
+.sbgrid .pxc :is(.tcc.t,.tct.inf){display:none}
 @media (min-width:1100px){.sbgrid{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}html.tcards .sbgrid .tkc{--w:132px}}`;document.head.appendChild(st);
 })();

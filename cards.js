@@ -91,31 +91,42 @@ function tcStrip(w,lit){const v=[['r','R',w.ring],['m','M',w.mic],['p','P',w.pop
    its end for a champion; with nothing else to say it's the belt, by name.
    First name small with the stamina beside it, last name big, then the stats; on Book (o.lit) the one that
    rates the slot lights up. Only an injury greys the photo. Arc props keep their places: the photo is the card's full size, and the
-   plate covers its lower part. Pixel wrestlers in Meatopia have their own plate (.pxc, sbsmode.js) ---- */
-function fzSplit(n){const p=String(n||'').trim().split(/\s+/),own=typeof lastOf==='function'?lastOf(n):'';if(own&&own!==p[p.length-1])return ['',own];
- /* names that don't split: The Rock, Triple H */if(p.length===2&&(/^the$/i.test(p[0])||p[1].length<3))return ['',p.join(' ')];
- let l=p.pop()||'';while(p.length>1&&/^(jr\.?|sr\.?|i{2,3}|iv)$/i.test(l.split(' ')[0]))l=p.pop()+' '+l;while(p.length>1&&/^(el|la|los|las|de|del|da|di|do|dos|van|von|der|le|du|st\.?)$/i.test(p[p.length-1]))l=p.pop()+' '+l;return [p.join(' '),l]}
-/* letters sized to the line: r = how many card widths of room there are, top = the biggest they get */
-const fzFs=(n,r,top)=>`--fs:${Math.max(.07,Math.min(top,r/(.47*Math.max(1,n.length)))).toFixed(3)}`;
-function fzName(n){const [f,l]=fzSplit(n);return [`<small class="tcfn">${esc(f)}</small>`,`<b class="tcn" style="${fzFs(l,.88,.165)}">${esc(l)}</b>`]}
+   plate covers its lower part. Pixel wrestlers in Meatopia wear the
+   same card in their city's colours (.pxc, sbsmode.js) ---- */
+/* a name in two: small over big. A nickname in quotes is the small part; a name that doesn't split well has a line in CARD_N (sbs.js) */
+function fzSplit(n){n=String(n||'').trim();if(typeof CARD_N==='object'&&Object.prototype.hasOwnProperty.call(CARD_N,n))return CARD_N[n];
+ const q=/^(.*?)\s*([“"][^”"]+[”"])\s*(.*)$/.exec(n);if(q&&(q[1]+q[3]).trim())return [q[2],(q[1]+' '+q[3]).trim()];
+ const p=n.split(/\s+/);if(p.length===2&&p[1].length<3)return ['',n];/* Triple H */
+ let l=p.pop()||'';const up=()=>{l=p.pop()+' '+l};
+ if(p.length>1&&/^(jr\.?|sr\.?|i{2,3}|iv)$/i.test(l))up();else if(p.length>1&&l.length<=3&&!/^(van|von|del|de|la)$/i.test(p[p.length-1]))up();
+ while(p.length>1&&/^(el|la|los|las|de|del|da|di|do|dos|van|von|der|le|du|st\.?)$/i.test(p[p.length-1]))up();
+ while(p.length>1&&p.join(' ').length>17&&(p[p.length-1]+' '+l).length<=22)up();return [p.join(' '),l]}
+/* letters sized to the line: r = how many card widths of room there are, top = the biggest they get,
+   k = how wide a letter is for its height */
+const fzFs=(n,r,top,k=.47)=>`--fs:${Math.max(.05,Math.min(top,r/(k*Math.max(1,n.length)))).toFixed(3)}`;
+/* x = card widths taken on the name's line by the stamina and mood. one: a name in one piece, standing the height of both lines beside the
+   stamina (MJF). lg: a small line too long to share its row, so the stamina moves down beside the name */
+function fzName(n,x=0){const [f,l]=fzSplit(n),s=.86-x,lg=x&&s/(.56*f.length)<.07&&s/(.51*l.length)>=.065,one=!f&&s/(.51*l.length)>=.125;
+ return {k:one?'one':lg?'lg':'',f:`<small class="tcfn" style="${fzFs(f,lg?.78:s,.095,.56)}">${esc(f)}</small>`,b:`<b class="tcn" style="${fzFs(l,one||lg?s:.88,one?.22:.165,one||lg?.51:.47)}">${esc(l)}</b>`}}
 /* a name being typed shows on the card at once (Create a wrestler, the fresh-start sheet) */
-window.tcRename=(root,n)=>{const c=root&&root.querySelector('.tcn');if(!c)return;const k=c.closest('.fz');if(!k){c.textContent=n;return}const [f,b]=fzName(n),s=k.querySelector('.tcfn');if(s)s.outerHTML=f;c.outerHTML=b};
+window.tcRename=(root,n)=>{const c=root&&root.querySelector('.tcn');if(!c)return;const k=c.closest('.fz');if(!k){c.textContent=n;return}const N=fzName(n),s=k.querySelector('.tcfn');k.classList.toggle('one',N.k==='one');if(s)s.outerHTML=N.f;c.outerHTML=N.b};
 function fzCard(w,o,x){const {pic,num,t,cw,cc,hb,gl}=x,nm=o.name||w.name;
  /* the stamina goes beside the name, with a bad mood: the word where there's room, its face on Book's small cards */
  const c=String(o.cond||(num?staTxt(w):cw==='Fresh'?'':cw)),m=/^⚡\d+(?:→\d+)?/.exec(c),hurt=w.inj&&(!o.noWear||c.startsWith(cw)),md=num?moodOf(w):null;
  const st=m?m[0]:num?`⚡${sta(w)}`:hurt?cw:'',rest=m||hurt&&c.startsWith(cw)?'':c,rc=o.cond?o.condc||'':cc;/* what follows the stamina is a mood (md) or a headliner rank, which the gold star shows */
  const sh=st?`<span class="tcc tcs1 ${hurt?cc:''}">${st[0]==='⚡'?`<span class="stn ${staCls(sta(w))}">${st}</span>`:esc(st)}</span>`:'',inl=rest&&!st&&rest.length<=11;/* a short price takes the stamina's place in the draft */
- const word=md?`<span class="tcc ${md[1]}" title="${esc(md[0])}">${o.lit?moodWord(w.mor)[0]:esc(md[0])}</span>`:inl?`<span class="tcc ${rc}">${esc(rest)}</span>`:'',say=o.tab||(inl?'':rest),sc=o.tab?o.tabc||'':'inf '+rc,[f,l]=fzName(nm);
- return `<div class="tcf ${pic?'ph':''}">${pic?`<div class="tcp">${pic}</div>`:`<div class="tcg">${esc(initials(w.name))}</div>`}${typeof propsHtml==='function'?propsHtml(w,o):''}${typeof fgTag==='function'&&!o.nofg?(o.pair&&typeof pairChip==='function'?fgTag(w,'tcfg').replace(/<\/span>$/,pairChip(o.pair)+'</span>'):fgTag(w,'tcfg')):''}${hb}${gl&&!gl.ace?`<span class="tcgo${gl.on?' on':''}" title="${esc(gl.say)}">🎯 ${esc(gl.n)}</span>`:''}<div class="tcb"><div class="tcstrp">${say?`<span class="tct ${sc}"><span>${esc(say)}</span>${t?`<i class="tcb1" title="${esc(t.n)} champion">👑</i>`:''}</span>`:t?`<i class="tcbelt" style="${fzFs(t.n,.9,.095)}">${esc(t.n)}</i>`:''}</div><div class="tcr1">${f}${word}${sh}</div>${l}${tcStrip(w,o.lit)}</div></div>`}
+ const mf=o.lit||fzSplit(nm)[0].length>6||!fzSplit(nm)[0];/* the mood's face where its word won't fit */
+ const word=md?`<span class="tcc ${md[1]}" title="${esc(md[0])}">${mf?moodWord(w.mor)[0]:esc(md[0])}</span>`:inl?`<span class="tcc ${rc}">${esc(rest)}</span>`:'',say=o.tab||(inl?'':rest),sc=o.tab?o.tabc||'':'inf '+rc,N=fzName(nm,(sh?o.lit?.31:.28:0)+(word?md?mf?.16:.28:rest.length*.052:0));
+ return [N.k,`<div class="tcf ${pic?'ph':''}">${pic?`<div class="tcp">${pic}</div>`:`<div class="tcg">${esc(initials(w.name))}</div>`}${typeof propsHtml==='function'?propsHtml(w,o):''}${typeof fgTag==='function'&&!o.nofg?(o.pair&&typeof pairChip==='function'?fgTag(w,'tcfg').replace(/<\/span>$/,pairChip(o.pair)+'</span>'):fgTag(w,'tcfg')):''}${hb}${gl&&!gl.ace?`<span class="tcgo${gl.on?' on':''}" title="${esc(gl.say)}">🎯 ${esc(gl.n)}</span>`:''}<div class="tcb"><div class="tcstrp">${say?`<span class="tct ${sc}"><span>${esc(say)}</span>${t?`<i class="tcb1" title="${esc(t.n)} champion">👑</i>`:''}</span>`:t?`<i class="tcbelt" style="${fzFs(t.n,.9,.095)}">${esc(t.n)}</i>`:''}</div>${N.k==='lg'?`<div class="tcr1">${N.f}</div><div class="tcr1">${N.b}${word}${sh}</div>`:`<div class="tcr1">${N.f}${word}${sh}</div>${N.b}`}${tcStrip(w,o.lit)}</div></div>`]}
 /* v625: a New Haircut payoff leaves the wrestler in the purple wig for good (w.wig, or a haircut payoff in the arc log for saves before it was kept; -1 once another arc's hairstyle replaced it). props.js draws it with the other arc props */
 function wigOn(w){return !!(w&&(w.wig>0||w.wig==null&&S&&(S.arcLog||[]).some(e=>e.k==='haircut'&&e.a===w.id)))}
 window.wigOn=wigOn;
 function tcCard(w,o){o=o||{};/* o.goal: the trait goal this segment can move along (trCardGoal) */const gl=o.goal;const [cw,cc]=condOf(w);const num=!o.noWear&&!w.inj&&w.own;const t=titlesOf(w.id)[0];const worn=!o.noWear&&(sta(w)<100-FAT_OK||w.inj);
- /* a pixel wrestler in Meatopia: the picture on top, everything written on a plate under it (sbsmode.js) */const pic=hasPhoto(w)?portrait(w):'',px=pic.includes('class="ct-');
+ /* a pixel wrestler in Meatopia: the card wears their city's colours (sbsmode.js) */const pic=hasPhoto(w)?portrait(w):'',px=pic.includes('class="ct-');
  let cls=['tkc',px?'pxc '+w.fgc:'',w.al==='f'?'fc':'hl',t?'ch':'',worn?'worn':'',o.used?'used':'',o.cls||''].join(' ');
- /* the gold headliner banner (starraise.js), top right; a tab beside it gets narrower, a Debut flag drops under it */const hb=!o.nofg&&typeof hlBadge==='function'?hlBadge(w):'';if(hb)cls+=' hln';if(!px){cls+=' fz';if(!w.inj)cls=cls.replace(' worn','')}
+ /* the gold headliner banner (starraise.js), top right; a tab beside it gets narrower, a Debut flag drops under it */const hb=!o.nofg&&typeof hlBadge==='function'?hlBadge(w):'';if(hb)cls+=' hln';cls+=' fz';if(!w.inj)cls=cls.replace(' worn','');const [nk,body]=fzCard(w,o,{pic,num,t,cw,cc,hb,gl});if(nk)cls+=' '+nk;
  return `<div class="${cls}" data-tcw="${w.id}" ${o.attr||''} tabindex="0" role="button" aria-label="${esc(w.name)}, ring ${Math.round(w.ring)}, mic ${Math.round(w.mic)}, pop ${Math.round(w.pop)}${t?', '+esc(t.n)+' champion':''}${typeof fgWord==='function'?(fgUnd(w)?', undiscovered':', '+esc(fgWord(w))+' fans'):''}${num?`, stamina ${sta(w)}`:''}${gl?', ambition, '+esc(gl.say):''}, ${cw}${o.tab?', '+esc(o.tab):''}">
- ${px?`<div class="tcf ${pic?'ph':''}">${pic?`<div class="tcp">${pic}</div>`:`<div class="tcg">${esc(initials(w.name))}</div>`}${typeof propsHtml==='function'?propsHtml(w,o):''}${hb}${o.tab?`<span class="tct ${o.tabc||''}">${esc(o.tab)}</span>`:''}<div class="tcb">${typeof fgTag==='function'&&!o.nofg?(o.pair&&typeof pairChip==='function'?fgTag(w,'tcfg').replace(/<\/span>$/,pairChip(o.pair)+'</span>'):fgTag(w,'tcfg')):''}${gl&&!gl.ace?`<span class="tcgo${gl.on?' on':''}" title="${esc(gl.say)}">🎯 ${esc(gl.n)}</span>`:''}${px?cardName(o.name||w.name):`<b class="tcn${(o.name||w.name).length>40?' ln xl':(o.name||w.name).length>13?' ln':''}">${esc(o.name||w.name)}</b>`}${tcStrip(w,o.lit)}<span class="tcc${o.cond||num||cw!=='Fresh'?'':' fresh'} ${o.cond&&o.condc?o.condc:num?(moodOf(w)||[])[1]||'':cc}">${staPaint(w,o.cond||(num?staTxt(w):cw))}</span>${t?`<i class="tcbelt">${esc(t.n)}</i>`:''}</div></div>`:fzCard(w,o,{pic,num,t,cw,cc,hb,gl})}${o.mark||''}</div>`}
+ ${body}${o.mark||''}</div>`}
 window.tcCard=tcCard;
 window.tcMini=w=>w&&on()?`<span class="tcmini">${tcCard(w,{noWear:true})}</span>`:'';
 
@@ -1025,8 +1036,9 @@ html.lk-hy .wd-pic.tcwd:after{display:none}.fz .tcstrp{display:flex;flex-directi
 .tkc.fz .tct.must{background:#f4f1ea;color:#111}.tkc.fz .tct.feud{background:var(--red)}.tkc.fz .tct.hot{background:#22382a}.tkc.fz .tct.rub{background:#2a2a40}.tkc.fz .tct.gold{background:#2c2410}.tkc.fz .tct.stale{background:#3a2c14}.tkc.fz .tct.tgoal{background:#2a2a30;color:#f4f1ea}
 .tkc.fz .tcbelt{position:static;height:calc(var(--w)*.125);padding-left:calc(var(--w)*.055);font-size:calc(var(--w)*var(--fs));letter-spacing:.03em}.fz.ch .tcf{box-shadow:inset 0 0 0 1px #3a3b42,0 6px 14px rgba(0,0,0,.55)}
 .tkc.fz .tcr1{display:flex;align-items:baseline;gap:calc(var(--w)*.04);white-space:nowrap}
-.fz.worn .tcb::before{display:none}.tkc.fz .tcr1{min-height:max(calc(var(--w)*.115),10px)}.tkc.fz .tcfn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font:800 italic max(calc(var(--w)*.088),8px)/1.1 'BC',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#c9c4b8}
+.fz.worn .tcb::before{display:none}.tkc.fz .tcr1{min-height:max(calc(var(--w)*.115),10px)}.tkc.fz .tcfn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font:800 italic calc(var(--w)*var(--fs))/1.1 'BC',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#c9c4b8}
 .tkc.fz .tcn{font-size:calc(var(--w)*var(--fs));line-height:1;height:calc(var(--w)*.155);display:flex;align-items:center;white-space:nowrap;overflow-wrap:normal;text-shadow:none}
+.tkc.fz.one .tcn{height:calc(var(--w)*.27);margin-top:calc(max(var(--w)*.115,10px)*-1)}.tkc.fz .tcr1 .tcn{flex:1;min-width:0}
 .tkc.fz .tcc{flex:none;margin:0;font-size:max(calc(var(--w)*.1),9px);letter-spacing:.02em;text-shadow:none}.tkc.fz .tcs1{margin-left:auto}
 .tkc.fz .tkst{justify-content:space-between;gap:0;margin-top:calc(var(--w)*.015);text-shadow:none}.tkc.fz .tkst b,.tkc.fz .tkst .hi b{font-size:max(calc(var(--w)*.135),10px)}.tkc.fz .tkst i{color:#9a958c}
 .tkc.fz .tkst.lit .on b{font-size:max(calc(var(--w)*.155),11.5px)}.tkc.fz .tkst.lit .on i{color:#fff}
