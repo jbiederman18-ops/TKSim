@@ -477,7 +477,7 @@ const hexc=(h,d)=>/^#[0-9a-f]{6}$/i.test(h||'')?un(parseInt(h.slice(1),16)):d;
 const ST={pw:'beef',te:'tech',br:'blood',fl:'flip',sh:'chaos'},styleOf=w=>{const g=(typeof fgOf==='function'?fgOf(w):[w.fgc])||[];return Object.values(ST).includes(g[0])?g[0]:ST[w.st]||'beef'};
 /* everyone has one finisher, always the same: the one they're named under here, else one of their style's, drawn from their id. A wrestler
    whose style changes takes up a move of the new one */
-const SIG={press:'burgerman,fridge-cold,houseboat',powerbomb:'brick-hardly,terry-pudding,one-man',chokeslam:'big-tobacco,the-tooth',spear:'titan,moby,the-crab',f5:'he-carpet,hammond,jugg',
+const SIG={press:'burgerman,fridge-cold,houseboat',powerbomb:'brick-hardly,terry-pudding,one-man',chokeslam:'big-tobacco,the-tooth',spear:'titan,moby,the-crab',f5:'he-carpet,hammond,jugg,clonn,connor-thorud',
  vertical:'perfect,pencil',german:'eileen,enzyme,pretzel',ddt:'ankle,term-life',pedigree:'2-holds,greek',brainbuster:'kevin-windows,futurist',
  ssp:'heather-on,sarah,slarah',splash450:'freddie,zip-r',swanton:'met-gala,greasy',moonsault:'katy,cat-from',destroyer:'the-zang,shrimp',
  piledriver:'friendly,burlap',tombstone:'long-way,samurai',stomp:'knifer,eczema',lariat:'towel,climt,hogslapper',gts:'orthodontist,neesen',

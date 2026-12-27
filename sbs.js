@@ -47,8 +47,8 @@ The Tooth|M|beef|f|83|72|68|power|Molar powerhouse|b:giant s:tan h:mullet hc:bro
 A Dog That The Rules Don't Say Is Banned|M|chaos|f|74|98|80|crowd|One dog. Zero prohibitions.|b:athletic s:tan h:curly hc:brown f:boxed g:vest c1:brown c2:gold m:paw q:dogears qc:brown fp:dog x:cheeky o:book l:orange es:big eb:cock
 “Perfect” Maria Bliederman|F|tech|f|93|88|92|show|Perfect in every way|b:fit s:fair h:wave hc:black g:robe c1:purple c2:gold q:crown qc:gold x:sweet lc:coral dt:rosy o:hips l:gold es:big eb:thin ns:button j:round
 Ryan “Spanish-Soul” Clase|M|flip|f|88|82|83|hilite|Tall, long-haired and full of soul|ht:tall b:lean s:tan h:wave hc:brown f:stubble j:lantern g:shirt c1:red c2:black x:smirk o:rose l:red es:side eb:cock ns:wedge
-Distance Lover Slarah|F|flip|f|88|70|82|dare|Half of the Thrüds, already halfway home|b:fit s:fair h:tail hc:brown g:top c1:green c2:white x:smile o:flex1 w:yes l:green es:big ns:button dt:rosy
-Distance Lover Clonner|M|beef|f|86|65|82|power|The other half, and most of the lumber|b:giant s:fair h:wave hc:brown f:bushy g:shirt c1:red c2:black pt:check x:stern o:crossed l:red es:squint eb:bushy ns:big
+Long Distance Lover Slarah|F|flip|f|88|70|82|dare|Half of the Thrüds, already halfway home|b:fit s:fair h:tail hc:brown g:top c1:green c2:white x:smile o:flex1 w:yes l:green es:big ns:button dt:rosy
+Long Distance Lover Clonnor|M|beef|f|86|65|82|power|The other half, and most of the lumber|b:giant s:fair h:wave hc:brown f:bushy g:shirt c1:red c2:black pt:check x:stern o:crossed l:red es:squint eb:bushy ns:big
 MLADZ|F|chaos|f|84|75|74|story|Throws pots. Throws people.|b:fit s:fair h:potter hc:brown g:apron c1:teal c2:white pt:clay x:smirk o:down l:orange es:side eb:thin dt:freckles ns:button
 Fridge Cold|M|beef|h|84|60|74|work|Best kept at 37 degrees|b:big s:porcelain h:buzz hc:white g:fridge c1:white c2:grey x:stern es:heavy eb:none e:ice j:square ns:broad o:down l:teal
 Kevin Windows|M|tech|f|88|62|70|work|Clear, streak-free technique|b:lean s:fair h:part hc:blond v:glasses g:tee c1:teal c2:white x:smile j:narrow ns:long o:squeegee w:yes l:teal
@@ -209,7 +209,7 @@ function sbsTitles(st){Object.values(st.titles||{}).forEach(t=>{const n=SBS_TITL
    names it started with, by the same keys */
 const SBS_PPV_OLD={rumble:'Royal Rumble on the Bay',revolution:'Breakup on the Bay',mania:'SturgeonMania',don:'Fish Boil Brawl',mitb:'Money in the Bait Shop',
  allin:'Sturgeon Bay Slam',slam:'Cherry Slam',allout:'Supper Club Showdown',gear:'Ice Shanty Throwdown',worlds:'Lake Effect'};
-const SBS_TEAMS=[['Distance Lovers','team',['Distance Lover Slarah','Distance Lover Clonner']],['Wall to Wall','team',['He-Carpet','She-Carpet']]];
+const SBS_TEAMS=[['Long Distance Lovers','team',['Long Distance Lover Slarah','Long Distance Lover Clonnor']],['Wall to Wall','team',['He-Carpet','She-Carpet']]];
 /* the other modes' belts, dealt as one division: the men's and unbranded ones (TBS too, but All Stars calls it the Knockouts title).
    3-4 GM leagues have the league belts to draw from as well, so everyone gets a world, a midcard and a tag title */
 function openTitles(st){Object.values(st.titles||{}).forEach(t=>{if(t.g==='F'&&(t.id!=='tbs'||st.as))delete st.titles[t.id];else t.g='M'})}

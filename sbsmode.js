@@ -89,18 +89,18 @@ window.sbsFix=sbsFix;
 /* a game under way keeps up with the cast's looks: anyone still in one we drew gets their line's current look (sbsMake). A line names only some
    of the choices, while the editor (lookClean) saves every one, over 30 of them: that's how a look the player made is told apart, and left alone.
    A turned wrestler may have ours on one side and the player's on the other */
-const LOOK_MINE=30,WAS={'sbs-shame-brained-rick':'sbs-shame-brained-elrick','sbs-shame-brained-erik':'sbs-shame-brained-elrick','sbs-miles-away-sarah-thorud':'sbs-distance-lover-slarah','sbs-miles-away-connor-thorud':'sbs-distance-lover-clonner','sbs-madz':'sbs-mladz','sbs-dick-sam-shy':'sbs-dick-sam-shly'};let NOW=null,SEEN=null;
+const LOOK_MINE=30,WAS={'sbs-shame-brained-rick':'sbs-shame-brained-elrick','sbs-shame-brained-erik':'sbs-shame-brained-elrick','sbs-miles-away-sarah-thorud':'sbs-long-distance-lover-slarah','sbs-miles-away-connor-thorud':'sbs-long-distance-lover-clonnor','sbs-distance-lover-slarah':'sbs-long-distance-lover-slarah','sbs-distance-lover-clonner':'sbs-long-distance-lover-clonnor','sbs-madz':'sbs-mladz','sbs-dick-sam-shy':'sbs-dick-sam-shly'};let NOW=null,SEEN=null;
 function castLook(w){NOW=NOW||Object.fromEntries(sbsCast().map(x=>{const c=sbsMake(x);return [c.id,c.look[c.al]]}));const k=w&&NOW[WAS[w.id]||w.id];
  if(k&&w.look)['f','h'].forEach(a=>{const o=w.look[a];if(o&&Object.keys(o).length<LOOK_MINE)w.look[a]=Object.assign({},k)});return w}
 /* once for each game that's opened; the pictures on Your games' cards go through castLook as they're drawn (facePic, index.html) */
 /* and with their names (v1054): someone the cast has renamed takes the new name, in everything the save has written about them too. The id
    stays the old one. A name the player gave them is left alone: only one that's still ours, or that a gimmick covers for now, changes */
-const WAS_N={'sbs-shame-brained-rick':'Shame-Brained Rick','sbs-shame-brained-erik':'Shame-Brained Erik','sbs-miles-away-sarah-thorud':'“Miles Away” Sarah Thorüd','sbs-miles-away-connor-thorud':'“Miles Away” Connor Thorüd','sbs-madz':'MADZ','sbs-dick-sam-shy':'Dick “Sam” Shy'};
+const WAS_N={'sbs-shame-brained-rick':'Shame-Brained Rick','sbs-shame-brained-erik':'Shame-Brained Erik','sbs-miles-away-sarah-thorud':['“Miles Away” Sarah Thorüd','Distance Lover Slarah'],'sbs-miles-away-connor-thorud':['“Miles Away” Connor Thorüd','Distance Lover Clonner'],'sbs-distance-lover-slarah':'Distance Lover Slarah','sbs-distance-lover-clonner':'Distance Lover Clonner','sbs-madz':'MADZ','sbs-dick-sam-shy':'Dick “Sam” Shy'};
 function castNames(st){const all=[st.w,...Object.values(st.farm||{}).map(f=>f&&f.r)].flatMap(l=>Object.values(l||{})),sw=[];
- all.forEach(w=>{const o=w&&WAS_N[w.id];if(!o||![w.name,w.aka,w.so&&w.so.old].includes(o))return;const l=sbsCast().find(x=>'sbs-'+slug(x.split('|')[0])===WAS[w.id]),n=l&&l.split('|')[0];
+ all.forEach(w=>{/* a cast name can change more than once */const o=w&&[].concat(WAS_N[w.id]||[]).find(o=>[w.name,w.aka,w.so&&w.so.old].includes(o));if(!o)return;const l=sbsCast().find(x=>'sbs-'+slug(x.split('|')[0])===WAS[w.id]),n=l&&l.split('|')[0];
   if(n&&!all.some(x=>x&&x!==w&&x.name===n))sw.push([o,n])});
- const team=(st.teams||[]).some(t=>t.n==='Miles Away'&&(t.m||[]).some(id=>/^sbs-miles-away-/.test(id)));if(!sw.length&&!team)return;
- const fix=v=>{sw.forEach(([o,n])=>{if(v.includes(o))v=v.split(o).join(n)});return team&&v.includes('Miles Away')?v.replace(/(^|[^“])Miles Away(?!”)/g,'$1Distance Lovers'):v};
+ const team=(st.teams||[]).some(t=>/^(Miles Away|Distance Lovers)$/.test(t.n)&&(t.m||[]).some(id=>/^sbs-(miles-away|distance-lover)-/.test(id)));if(!sw.length&&!team)return;
+ const fix=v=>{sw.forEach(([o,n])=>{if(v.includes(o))v=v.split(o).join(n)});return team?v.replace(/(^|[^“])Miles Away(?!”)/g,'$1Long Distance Lovers').replace(/(Long )?Distance Lovers/g,'Long Distance Lovers'):v};
  const walk=o=>{for(const k in o){const v=o[k];if(typeof v==='string'){const n=fix(v);if(n!==v)o[k]=n}else if(v&&typeof v==='object')walk(v)}};walk(st)}
 function sbsLooks(){if(!sbsOn()||S===SEEN)return;SEEN=S;castNames(S);[S.w,...Object.values(S.farm||{}).map(f=>f&&f.r)].forEach(l=>Object.values(l||{}).forEach(castLook))}
 window.castLook=castLook;window.sbsLooks=sbsLooks;
