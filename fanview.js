@@ -1,7 +1,9 @@
 /* How the game shows your fans (v1121): one look for the three places that count them. Display only, nothing here changes a score.
    - fbResultsCard: The fans, in Full results: how each crowd took the show, and the fans it brought or cost
    - fbCoverHelp: the Your crowds sheet: who your fans are, each crowd's last shows, what it wants, and where the other show stands with it
-   - fanWarHtml: the Fan war, on Home: both totals, who leads, and who holds each crowd. It opens Your crowds
+   - fanWarHtml: the Fan war, on Home: both totals, who leads, and who holds each crowd. It opens Your crowds. With three or four GMs
+     (race()) it's raceHtml: everyone in order, and your place with each crowd
+   In a league, Full results has a total a GM to tap, each with their own fans card (lgCrowds, index.html).
    A crowd is always the same row (fvRow): its symbol on a tile, its name in its colour, the number that matters at the right.
    The crowds' night at the end of the reveal is fbCrowdOne (fanbase.js). */
 (function(){
@@ -10,36 +12,55 @@ const row=(g,name,num,body,c)=>`<div class="fvr fg-${g} ${c||''}"><span class="f
 /* the show across from you, or null (a bye week, everyone on their own night) */
 function foe(){return S&&S.fans&&S.fans.ai!=null&&!(ON()&&(!S._view.opp||allIn()))?'ai':null}
 
-/* ---- Full results ---- */
-function fbResultsCard(o){const r=o&&o.fb&&o.fb.p;if(!r||!r.before||!r.after)return '';
+/* three or four GMs: every show is in the race at once */
+const race=()=>ON()&&nSeats()>2;
+const ORD=['1st','2nd','3rd','4th'];
+/* your place with a crowd (or with everyone, g left out): {n: your place, d: your lead over the next GM, or how far the leader is ahead (negative), k: that GM} */
+function place(g){const v=k=>g?(fbSync(k)||{})[g]||0:fanWar(k),me=v('p'),o=localSeats().filter(k=>k!=='p'&&S.fans[k]!=null).sort((a,b)=>v(b)-v(a));
+ return {n:1+o.filter(k=>v(k)>me).length,d:me-v(o[0]),k:o[0],of:o.length+1}}
+
+/* ---- Full results: br is whose night, who their name (empty for your own) ---- */
+function fbResultsCard(o,br,who){br=br||'p';const r=o&&o.fb&&o.fb[br];if(!r||!r.before||!r.after)return '';
+ /* the reasons are worded for the booker reading about their own show */
+ const say=t=>who?t.replace('than your usual','than their usual').replace('up to your usual','up to their usual'):t;
+ /* the show(s) those fans went to or came from */
+ const them=(g,d)=>{const ks=Object.keys(o.fb).filter(k=>k!==br&&((o.fb[k].sw||{})[g]||0)*d<0);return ks.length?ks.map(k=>k==='p'?'you':esc(nameOf(k))).join(' and '):'the other show'};
  const dd=FB_G.map(g=>Math.round(r.after[g]-r.before[g])),net=dd.reduce((a,d)=>a+d,0),end=FB_G.reduce((a,g)=>a+r.after[g],0);
  /* tenths of a K, rounded together so the rows add up to the total */
  const tn=qhTenthsTo(dd,Math.round(net/100)),k1=t=>!t?'0':(t>0?'+':'−')+(Math.abs(t)/10).toFixed(1)+'K',tc=t=>!t?'muted':t>0?'good':'bad';
  const top=Math.max(1,...tn.map(Math.abs));
- const rows=FB_G.map((g,i)=>{const t=tn[i],v=fbVd(r,g),sw=r.sw&&r.sw[g]||0,tr=fbTrend(g);
+ const rows=FB_G.map((g,i)=>{const t=tn[i],v=fbVd(r,g),sw=r.sw&&r.sw[g]||0,tr=fbTrend(g,br);
   const run=tr.n<=-2?`<b class="bad">Down ${-tr.n} shows in a row</b>`:tr.n>=3?`<b class="good">Up ${tr.n} shows in a row</b>`:'';
-  const why=[esc(r.why&&r.why[g]||''),Math.abs(sw)>=500?`${fmtFans(Math.abs(sw))} ${sw>0?'came over from':'left for'} the other show`:'',run].filter(Boolean).join('. ');
+  const why=[esc(say(r.why&&r.why[g]||'')),Math.abs(sw)>=500?`${fmtFans(Math.abs(sw))} ${sw>0?'came over from':'left for'} ${them(g,sw)}`:'',run].filter(Boolean).join('. ');
   const w=Math.max(t?3:0,Math.abs(t)/top*50).toFixed(1);
   return row(g,FG_N[g],`<b class="${tc(t)}">${k1(t)}</b>`,`<div class="fvv"><em class="${v[1]}">${v[0]}</em><span class="fvm"><i class="${t<0?'fvlo':'fvup'}" style="width:${w}%"></i></span></div>${why?`<small>${why}</small>`:''}`)}).join('');
- return `<div class="card fbres"><div class="fvh"><span class="h small">The fans</span><b class="${tc(tn.reduce((a,t)=>a+t,0))}">${k1(tn.reduce((a,t)=>a+t,0))}</b><small>${fmtFans(end)} fans now</small></div>${rows}${r.conv>=500?`<div class="muted tiny fvf">${fmtFans(r.conv)} casual fans became hardcore fans tonight.</div>`:''}</div>
- ${typeof xrFeedHtml==='function'?`<div class="card" style="padding:0">${xrFeedHtml(o,'p',true,'')}</div>`:''}`}
+ return `<div class="card fbres"><div class="fvh"><span class="h small">${who?esc(who)+'’s fans':'The fans'}</span><b class="${tc(tn.reduce((a,t)=>a+t,0))}">${k1(tn.reduce((a,t)=>a+t,0))}</b><small>${fmtFans(end)} fans now</small></div>${rows}${r.conv>=500?`<div class="muted tiny fvf">${fmtFans(r.conv)} casual fans became hardcore fans tonight.</div>`:''}</div>
+ ${typeof xrFeedHtml==='function'?`<div class="card" style="padding:0">${xrFeedHtml(o,br,!who,'',who||'')}</div>`:''}`}
 
 /* ---- Your crowds ---- */
 /* the last six shows, oldest first: a bar up for fans gained, down for fans lost */
 function spark(h){const n=6,l=h.slice(0,n).reverse(),top=Math.max(1,...l.map(Math.abs)),W=11,H=14;
  const bars=l.map((d,i)=>{const x=(n-l.length+i)*W,t=Math.abs(d)<100?1:Math.max(2,Math.round(Math.abs(d)/top*(H-1)));return `<rect class="${cl(d)}" x="${x}" y="${d<0?H:H-t}" width="8" height="${t}"/>`}).join('');
  return `<svg class="fvs" viewBox="0 0 ${n*W-3} ${H*2}" role="img" aria-label="Last ${l.length} shows: ${l.map(fbSgn).join(', ')}"><path d="M0 ${H}h${n*W-3}"/>${bars}</svg>`}
-function fbCoverHelp(){const f=fbSync('p');if(!f)return;const T=fbSum('p')||1,k=foe(),a=k?fbSync(k):null;
+function fbCoverHelp(){const f=fbSync('p');if(!f)return;const T=fbSum('p')||1,k=race()?null:foe(),a=k?fbSync(k):null;
  const rows=FB_G.map(g=>{const tr=fbTrend(g),h=tr.h,dn=tr.n<=-2,up=tr.n>=3;
   const st=!h.length?'':dn?`<em class="bad">Down ${-tr.n} in a row</em>`:up?`<em class="good">Up ${tr.n} in a row</em>`:`<em class="${cl(h[0])}">${Math.abs(h[0])<100?'Steady':fbSgn(h[0])} last show</em>`;
-  const d=a?f[g]-a[g]:0;
-  return row(g,FG_N[g],`<b>${fmtFans(f[g])}</b>`,`<div class="fvv">${st||'<em class="muted">No shows yet</em>'}${h.length?spark(h):''}</div><small>${a?`<span class="fvl">${Math.abs(d)<100?`Level with ${esc(S.rival)}`:`${fbK(Math.abs(d))} ${d>0?'more':'fewer'} than ${esc(S.rival)}`}</span>`:''}<b>Wants</b> ${esc(fbWant(g))}</small>`,dn?'slip':'')}).join('');
+  const d=a?f[g]-a[g]:0,q=race()?place(g):null;
+  return row(g,FG_N[g],`<b>${fmtFans(f[g])}</b>`,`<div class="fvv">${st||'<em class="muted">No shows yet</em>'}${h.length?spark(h):''}</div><small>${q?`<span class="fvl"><b class="fvp1">${ORD[q.n-1]} of ${q.of}</b> · ${Math.abs(q.d)<100?'level with':fbK(Math.abs(q.d))+(q.d>0?' ahead of':' behind')} ${esc(nameOf(q.k))}</span>`:a?`<span class="fvl">${Math.abs(d)<100?`Level with ${esc(S.rival)}`:`${fbK(Math.abs(d))} ${d>0?'more':'fewer'} than ${esc(S.rival)}`}</span>`:''}<b>Wants</b> ${esc(fbWant(g))}</small>`,dn?'slip':'')}).join('');
  openModal(`<div class="fvh big"><span class="h mhd">Your crowds</span><b>${fmtFans(T)}</b><small>fans</small></div>
  <div class="fvmix" aria-hidden="true">${FB_G.map(g=>`<i class="fg-${g}" style="flex:${Math.max(1,Math.round(f[g]/T*1000))} 0 0"></i>`).join('')}</div>
  <p class="muted fvp">Every style crowd needs a match of its own each show, or it shrinks. Casuals follow the whole card.</p>${rows}<button class="btn ghost" onclick="closeModal()">Close</button>`)}
 
 /* ---- the Fan war ---- */
-function fanWarHtml(){const k=foe();if(!k)return '';const f=fbSync('p'),a=fbSync(k),gp=fanWar('p'),ga=fanWar(k);
+/* three or four GMs: the race in order, each show's audience as a bar of its crowds, and your place with each crowd */
+function raceHtml(){const l=localSeats().filter(k=>S.fans[k]!=null).sort((a,b)=>fanWar(b)-fanWar(a)),top=fanWar(l[0])||1,K=v=>v>=1e6?v:Math.round(v/1000)*1000;
+ const rows=l.map((k,i)=>{const v=fanWar(k),g=fanGain(k),f=fbSync(k),gap=i?K(top)-K(v):K(v)-K(fanWar(l[1]||l[0]));
+  return `<div class="fwr${k==='p'?' me':''}" style="--c:${qhColor(k)}"><span class="fwp">${i+1}</span><span class="fwn"><b>${esc(nameOf(k))}</b><small>${esc(showNames()[k]||'')}${k==='ai'&&!allIn()&&S._view.opp?' · you face them this week':''}</small></span><b class="fwv">${fmtFans(v)}</b>
+  <span class="fwb"><span style="width:${(v/top*100).toFixed(1)}%">${FB_G.map(c=>`<i class="fg-${c}" style="flex:${Math.max(1,Math.round(f[c]/Math.max(1,v)*1000))} 0 0"></i>`).join('')}</span></span>
+  <small class="fwg"><span class="${cl(g)}">${g<0?'−':'+'}${fmtFans(Math.abs(g))} this season</span><span>${!gap?'level':i?fmtFans(gap)+' behind':'leads by '+fmtFans(gap)}</span></small></div>`}).join('');
+ return `<button class="fw" onclick="fbCoverHelp()"><span class="fwt"><b>Fan war</b><i>Your crowds ›</i></span>${rows}
+ <div class="fwk">Your place with each crowd</div><div class="fwc">${FB_G.map(g=>{const q=place(g);return `<span title="${FG_N[g]}: ${ORD[q.n-1]} of ${q.of}"><i class="fg-${g}">${fgIc(g)}</i><b class="${q.n===1?'gold':''}">${ORD[q.n-1]}</b><small class="${cl(q.d)}">${Math.abs(q.d)<100?'even':fbSgn(q.d)}</small></span>`}).join('')}</div></button>`}
+function fanWarHtml(){if(race())return raceHtml();const k=foe();if(!k)return '';const f=fbSync('p'),a=fbSync(k),gp=fanWar('p'),ga=fanWar(k);
  /* the lead is the difference between the two totals as printed */
  const ld=Math.max(gp,ga)>=1e6?gp-ga:(Math.round(gp/1000)-Math.round(ga/1000))*1000;
  const w=Math.min(47,Math.abs(gp-ga)/(gp+ga+20000)*150);
@@ -75,6 +96,14 @@ const c=document.createElement('style');c.textContent=`
 .fws>.fwl{align-items:center;padding:7px 10px 6px;background:var(--s3)}.fws>.fwl b{font-size:20px}.fws>.fwl span{font-size:12px}.fws>.fwl.y{background:var(--gold);color:#140f02}.fws>.fwl.r{background:var(--red);color:#fff}
 .fwm{position:relative;height:8px;margin:12px 0;background:#0d0d10}.fwm:after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--text)}
 .fwm i{position:absolute;top:0;bottom:0}.fwm .y{right:50%;background:var(--gold)}.fwm .r{left:50%;background:var(--red)}
+.fvp1{color:var(--text)!important}
+.fwr{display:grid;grid-template-columns:24px minmax(0,1fr) auto;column-gap:10px;align-items:center;margin-top:10px;padding:8px 10px;background:#141417;box-shadow:inset 3px 0 0 var(--c)}.fwr.me{background:#2b2618}
+.fwp{grid-row:1/4;font:900 italic 26px/1 'BC',sans-serif;color:var(--c);text-align:center}
+.fwn{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;min-width:0}.fwn b{font:800 italic 17px/1.1 'BC',sans-serif;text-transform:uppercase;overflow-wrap:anywhere}.fwr.me .fwn b{color:var(--gold2)}.fwn small,.fwg{color:var(--mut);font-size:12px}
+.fwv{font:900 italic 24px/1 'BC',sans-serif}
+.fwb{grid-column:2/4;margin:6px 0 4px;background:#0d0d10}.fwb>span{display:flex;gap:1px;height:7px}.fwb i{background:currentColor}
+.fwg{grid-column:2/4;display:flex;justify-content:space-between;gap:10px}
+.fwr+.fwk{margin-top:12px}.fwc small{font-size:11.5px;line-height:1}
 .fwk{margin-bottom:8px;color:var(--mut);font-size:12px;text-align:center}
 .fwc{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}.fwc span{display:flex;flex-direction:column;align-items:center;gap:4px;border-left:1px solid var(--line)}.fwc span:first-child{border-left:0}
 .fwc .fgi{display:block;width:18px;height:18px;margin:0}.fwc b{font:700 13px/1 'BC',sans-serif}

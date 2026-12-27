@@ -5,7 +5,7 @@
    • Weeks 2 to the year's first PPV (calFirst, yearcal.js: a plain PPV on week 4): the same card becomes "Road to <PPV>",
      a checklist for each week (RTR). Every line is a booking choice, so it can always be ticked. The week after the PPV it signs off.
    • The other Home cards turn up one step at a time (HOME_AT), with a "New" tag that week: Needs you and
-     Since last week (the fan war, or league standings) once a show has aired, the Road line for the go-home show, a free
+     Since last week (the fan war) once a show has aired, the Road line for the go-home show, a free
      agent worth a look and the Dirtsheet after the first PPV.
    Only a game's first season, solo or online (not training camp, which has its own Home, and not a challenge); everywhere else
    homeHas() is always true. homeView (index.html), worthCard (homeco.js) and homeRoad (hype.js) ask homeHas().

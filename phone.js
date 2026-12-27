@@ -100,11 +100,11 @@ window.addEventListener('popstate',()=>{armed=false;let kept=false;try{kept=back
 window.phoneBack=backStep;
 
 /* ---------- 6. Home in a fixed order (v839) ----------
-   Under the show and the line outside your office: the standings, Road to (the calendar card with the PPV's hype),
+   Under the show and the line outside your office: Road to (the calendar card with the PPV's hype),
    Contract countdown, Your company, Backstage this week, then anything else Home shows this week (tournaments,
    promised matches, the camp…) in the order it was built, and the Dirtsheet last. */
 const homeRank=e=>e.matches('.bstrip')?0:e.matches('.fnight,.cmp')?.5:e.matches('.fdhome')?.6:e.matches('.hneed')?.8:
- e.matches('.hbye')||/^(league standings|online league)/i.test(((e.querySelector('.h')||{}).textContent||'').trim())?1:
+ e.matches('.hbye')||/^(online league)/i.test(((e.querySelector('.h')||{}).textContent||'').trim())?1:
  e.matches('.hsince')?2:e.matches('.hworth')?4:e.matches('.hroad')?5:e.matches('.hwire')?9:3;
 function homeOrder(){if(!phone()||typeof tab==='undefined'||tab!=='home')return;const m=document.querySelector('#app main.t-home');if(!m)return;
  const hero=m.querySelector(':scope>.showcard');if(!hero)return;

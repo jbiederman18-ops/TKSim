@@ -873,11 +873,6 @@ function fbAiTune(b,card,show){if(!card||!S.fb||!S.fb[b])return card;const T=FB_
  return card}
 if(typeof autoBook==='function'){hookStep('autoBook','fanbase.js',{after(ctx,c,brand,show,extUsed,opt){try{if(brand==='ai'&&!(typeof ON==='function'&&ON())&&show)fbAiTune(brand,c,show)}catch(e){console.warn('ai tune',e)}return c}})}
 
-/* ---- v402: a brand's audience as one bar of its five crowds (league standings, Home) ---- */
-function fbBar(b){if(!S||!S.fans||S.fans[b]==null)return '';const f=fbSync(b);const T=fbSum(b)||1;
- return `<div class="fbbar" title="${FB_G.map(g=>fbN(g)+' '+fmtFans(f[g])).join(' · ')}">${FB_G.map(g=>`<i style="width:${(f[g]/T*100).toFixed(1)}%;background:${FG_C[g]}"></i>`).join('')}</div>`}
-function fbLegend(){return `<div class="fbleg">${FB_G.map(g=>`<span>${fgLbl(g)}</span>`).join('')}</div>`}
-Object.assign(window,{fbBar,fbLegend});
 /* ---- v404: the Crowd read is gone from the Book screen (watching it became the game). Instead the crowds' night closes the
    reveal, and the booking sheet tags what each crowd craves (fbTag on stipulation, finish and run-in tiles). ---- */
 const FB_WORD=[[3,'Eating well tonight','good'],[1,'Happy','good'],[-.5,'Lukewarm',''],[-2,'Only a taste — drifting','warn'],[-99,'Starving — they’re leaving','bad']];
@@ -1034,8 +1029,6 @@ ${Object.entries(FG_CM).map(([k,c])=>`html.mtp .fg-${k}{color:${c}}`).join('')}
 .tkc .tcfg i{display:flex;align-items:center;justify-content:center;width:calc(var(--w)*.2);height:calc(var(--w)*.2);min-width:13px;min-height:13px;background:#000;box-shadow:inset 0 0 0 1px #4a4128}.tkc .tcfg .fgi{width:72%;height:72%;margin:0;stroke-width:2.5}
 .xred{border-left:3px solid var(--gold)}.xred .xrh{display:flex;gap:8px;align-items:baseline}.xred .xrh b{font:900 italic 17px/1 'BC',sans-serif;text-transform:uppercase}.xred .xrh span{color:var(--gold);font:700 12px 'BC',sans-serif;letter-spacing:.08em;text-transform:uppercase}
 .xred .xro{margin:8px 0 6px;font-size:15px}.xred .xrp{margin-top:8px;padding:8px 10px;background:#0f0f12;font-size:14px}.xred .xrp .fgw{font-size:11px}.xred .xrp b{font-size:13px;color:#ddd}
-.fbbar{display:flex;height:6px;margin-top:4px;background:#222;overflow:hidden}.fbbar i{display:block;height:100%}
-.fbleg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:12px;color:var(--muted,#9a958c)}.fbleg .fgi{width:13px;height:13px;margin-right:3px;vertical-align:-2px}
 .xred .xra{margin-top:8px;color:var(--gold);font-size:13.5px}
 .txc{display:block;margin-top:5px;padding-left:5px;border-left:3px solid var(--fgc);color:var(--fgc);font:800 italic 10.5px/1.15 'BC',sans-serif;letter-spacing:.04em;text-transform:uppercase}
 .txc .fgi{width:1.25em;height:1.25em;margin-right:.3em;vertical-align:-.28em}.txc.no .fgi{color:var(--fgc)}.fgk{margin-right:.4em}.flfg .chip.fgc{display:inline-flex;align-items:center;gap:4px;min-width:40px;justify-content:center}.flfg .chip.fgc .fgi{margin:0;width:17px;height:17px}.flfg .chip.fgc.on span{color:#140f02}

@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1121';
+const APP_VERSION='v1122';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -2946,13 +2946,13 @@ function homeView(){const sh=curShow();const np=nextPPV();const al=[];
   return `<span>${res?`<b>${res}</b> · `:''}Your show <em>${stars(R.p||0)}</em></span>${R.ai!=null&&nP<3?`<span>${esc(S.rival)} ${stars(R.ai)}</span>`:''}`})():'';
  const fn=typeof firstNight==='function'&&firstNight(),has=k=>typeof homeHas!=='function'||homeHas(k),nw=k=>typeof homeNew==='function'?homeNew(k):'';
  const wk=!fn&&typeof weekData==='function'?weekData(al):{since:[],coming:[]};
- /* Since last week: the night's result, the fan war (a league with no one across from you this week has its standings instead), what moved */
- const war=has('war')&&!(ON()&&(!S._view.opp||allIn()));
+ /* Since last week: the night's result, the fan war (three or four GMs: the whole league's race), what moved */
+ const war=has('war');
  const since=has('wk')&&!fn&&(war||lastWk||wk.since.length)?`<div class="card hsince"><div class="h small" style="margin:0">Since last week${nw('war')}</div>${lastWk?`<button class="hsr" onclick="showResults()">${lastWk}<i>›</i></button>`:''}
  ${war?fanWarHtml():''}
  <div class="wkp">${wk.since.map(r=>`<div class="wkr"><span class="wki">${r.ic}</span><span>${r.html}${r.tag}</span></div>`).join('')}</div></div>`:'';
  return `${poster(sh,`${sh.ppv||sh.special?`<div class="venue mt"${sh.ppv?'':' style="color:#e9d9b0"'}>${sh.ppv?`${cardMatches(true)} matches`:'Hotter crowd, bigger fan swings'}</div>`:''}<button class="btn mt" onclick="go('book')">${ON()&&(S.online.booked||{}).p?'Card locked in ✓':'Book the show ▸'}</button>`)}${fn?`${typeof inboxStrip==='function'?inboxStrip():''}`:needsCard(al)}${typeof firstNightCard==='function'?firstNightCard():''}
- <!--home-mid-->${tourCard('p')}${has('war')?mpStandings():''}${ON()&&!S._view.opp?`<div class="card hbye"><div class="h small">Bye week</div><div class="muted">No head-to-head this week — your show airs on its own. Next week you face <b>${esc(nameOf(localKey(oppOf(S._view.me,S.week+1,nSeats()))||'p'))}</b>.</div></div>`:''}${since}${worthCard()}
+ <!--home-mid-->${tourCard('p')}${ON()&&!S._view.opp?`<div class="card hbye"><div class="h small">Bye week</div><div class="muted">No head-to-head this week — your show airs on its own. Next week you face <b>${esc(nameOf(localKey(oppOf(S._view.me,S.week+1,nSeats()))||'p'))}</b>.</div></div>`:''}${since}${worthCard()}
  ${typeof homeRoad==='function'?homeRoad(wk.coming):''}${typeof suppCard==='function'?suppCard():''}${has('war')?rivalAdHtml():''}
  ${has('wire')?`<div class="card hwire"><div class="row sb"><div class="h small" style="margin:0">The Dirtsheet${nw('wire')}</div>${wireNews().length>WIRE_HOME?`<a href="#" class="tiny" style="color:var(--gold2)" onclick="openWire();return false">Show all ›</a>`:''}</div>${wireNews().slice(-WIRE_HOME).reverse().map(n=>`<div class="news wn"><span class="muted">W${n.w}</span> ${esc(n.t)}</div>`).join('')||'<div class="muted">Quiet so far. Signings, title changes, turns and a report on every show land here.</div>'}</div>`:''}`}
 function openWire(){openModal(`<div class="h mhd">The Dirtsheet</div>${wireNews().slice(-40).reverse().map(n=>`<div class="news wn"><span class="muted">W${n.w}</span> ${esc(n.t)}</div>`).join('')}<button class="btn ghost" onclick="closeModal()">Close</button>`)}
@@ -3416,13 +3416,13 @@ function showResults(rv){let o=S.last;if(!o)return;let rest=[];
  <div class="rsgo"><button class="btn" onclick="closeModal();go('home');if(S.crisis)setTimeout(openCrisis,250)">Continue</button></div>`)}
 /* a head-to-head league week: both bookers' fan totals, each one tapping through to that booker's crowds */
 let LGW=null;
-function lgCrowds(o,ok){const all=o&&o.ratings?Object.keys(o.ratings):[];if(!o.league||!ok||!o.fb||!o.fb.p||!all.length||all.some(k=>!o.fb[k])||typeof fbCrowdOne!=='function')return '';
+function lgCrowds(o,ok){const all=o&&o.ratings?Object.keys(o.ratings):[];if(!o.league||!ok||!o.fb||!o.fb.p||!all.length||all.some(k=>!o.fb[k])||typeof fbResultsCard!=='function')return '';
  const ord=['p'].concat(all.filter(k=>k!=='p'));
  LGW={o,names:Object.fromEntries(ord.map(k=>[k,k==='p'?S.gm:nameOf(k)]))};
  const many=ord.length>2;
  const box=(br,i)=>{const t=qhTotal(o,br);return `<div class="qht ${many?'n':i?'ai':'p'} tap${br==='p'?' sel':''}"${many?` style="--c:${qhColor(br)}"`:''} data-br="${br}" role="button" tabindex="0" aria-pressed="${br==='p'}" onclick="lgWho('${br}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();lgWho('${br}')}"><span>${esc(LGW.names[br])}</span><b>${qhFmt(t)}</b></div>`};
- return `<div class="lgcr"><div class="qhcap"><span>Fans gained tonight</span><em>Tap a total to switch</em></div><div class="qhleg${many?' many':''}"${many?` style="grid-template-columns:repeat(${ord.length>3?2:ord.length},1fr)"`:''}>${ord.map(box).join('')}</div><div class="lgct">${fbCrowdOne(o,'p',true,'')}</div></div>`}
-function lgWho(br){const el=document.querySelector('.lgcr');if(!el||!LGW)return;srMarkSel(el,br);el.querySelector('.lgct').innerHTML=fbCrowdOne(LGW.o,br,true,br==='p'?'':LGW.names[br])}
+ return `<div class="lgcr"><div class="qhcap"><span>Fans gained tonight</span><em>Tap a total to switch</em></div><div class="qhleg${many?' many':''}"${many?` style="grid-template-columns:repeat(${ord.length>3?2:ord.length},1fr)"`:''}>${ord.map(box).join('')}</div><div class="lgct">${fbResultsCard(o)}</div></div>`}
+function lgWho(br){const el=document.querySelector('.lgcr');if(!el||!LGW)return;srMarkSel(el,br);el.querySelector('.lgct').innerHTML=fbResultsCard(LGW.o,br,br==='p'?'':LGW.names[br])}
 /* v145: a star meter — five dim stars with a gold layer that sweeps across to the exact rating (¼ steps show as part of a
    star). Add .go (or sit inside a revealed TV segment) to start the sweep. Shared by the solo stage and the league reveal. */
 function starMeter(v,cls){v=starQ(v);return `<span class="smeter ${cls||''}" style="--v:${(v/5).toFixed(4)};--d:${(.55+v*.2).toFixed(2)}s" role="img" aria-label="${stars(v)}"><span class="sm-b">★★★★★</span><span class="sm-f">★★★★★</span></span>`}
@@ -3929,8 +3929,6 @@ function mpBanner(){if(!ON())return '';const o=S.online;const open=nSeats()-join
   return `<div class="mpbar on">🟡 <span><b>${what}</b>${inv}</span></div>`}
  const who=S.names&&S.names[o.turn]?nameOf(o.turn):'a GM to join';
  return `<div class="mpbar">⏳ <span>${o.booked.p?'Your card is locked in. ':''}Waiting on <b>${esc(who)}</b>${alerts?' · 🔔 you\'ll be pinged':` · <a href="#" onclick="mpAlerts();return false" style="color:var(--gold2)">turn on alerts</a>`}${inv}</span></div>`}
-function mpStandings(){if(!ON()||nSeats()<3)return '';const l=localSeats().slice().sort((a,b)=>fanWar(b)-fanWar(a));
- return `<div class="card"><div class="h small">League standings${typeof homeNew==='function'?homeNew('war'):''}</div>${l.map((k,i)=>`<div class="row sb" style="margin:6px 0"><span>${i+1}. <b class="${k==='p'?'gold':''}">${esc(nameOf(k))}</b> <span class="muted tiny">${esc(showNames()[k]||'')}${k==='ai'&&!allIn()?' · this week':''}</span></span><span class="muted">${fmtFans(fanWar(k))}</span></div>${typeof fbBar==='function'?fbBar(k):''}`).join('')}${typeof fbLegend==='function'?fbLegend():''}<div class="muted tiny">Total audience. The biggest audience at ${PPVS[SEASON]} wins the league.</div></div>`}
 function mpOfficeCard(){const alerts=mpAvail()&&TKO.alertsOn(LMP.code);const others=mpGames().filter(g=>g.code!==LMP.code);
  return `<div class="card"><div class="h small">Online league · ${LMP.code}</div>${localSeats().map(k=>`<div class="row sb" style="margin:4px 0"><span><b class="${k==='p'?'gold':''}">${esc(S.names&&S.names[k]?nameOf(k):'Open seat')}</b></span><span class="muted tiny">${brName(k,showNames()[k]||'')}${k==='p'?` · you <button class="mini" onclick="mpShowForm()">Show &amp; look</button>`:''}</span></div>`).join('')}
  <div class="srows">${toolRow('🔔','Turn alerts',alerts?'On for this league. Tap to refresh':'Off. Tap to hear when it\'s your turn','mpAlerts()')}${toolRow('✉️','Invite code','Bring GMs into your league','mpInvite()')}${toolRow('📲',inApp()?'Other device':'Move to my app','Take your seat with you',`moveGame('league','${LMP.code}',0)`)}
