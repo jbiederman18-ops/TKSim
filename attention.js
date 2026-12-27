@@ -136,15 +136,15 @@ function attnItems(){if(!S||S.phase!=='season')return [];
    say:[[t.a,fill(pickS(SAY['t_'+t.goal]||SAY.t_seg,'tr'+t.a),{B:B?B.name:''})]],request:t.a,askT:'Promised: '+t.txt,
    chip:i=>{const s=sg.find(x=>x.i===i);if(!s)return null;return t.goal==='rest'?(s.k==='match'?['b',`${L(A)} was promised the week off`]:null):t.goal==='avoid'?(B&&together(t.a,t.b)&&together(t.a,t.b).i===i?['b',`${L(A)} wanted to avoid ${L(B)}`]:null):ok?['ok',`Counts toward ${L(A)}'s promise`]:null}})});
 
- /* belts of yours with no champion yet, one at a time: crown it tonight or build to the next PPV (x.ask: a choice, not a warning). Once
-    one is on tonight's card the others wait a week. On PPV night, a belt you built to says how the feud stands */
+ /* your world title with no champion yet: crown it tonight or build to the next PPV (x.ask: a choice, not a warning). On PPV night, any
+    belt you built to says how the feud stands */
  if(typeof inaugList==='function'&&typeof crownCan==='function'){const v=inaugList().filter(crownCan),bp=crownPpv(),on=t=>c.some(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.title===t.id);
   const nt=v.map(t=>[t,crownNight(t)]).filter(x=>x[1]);
   nt.forEach(([t,x])=>{const sh1=x.k==='short',keep=sh1&&bp&&!x.sig;if(x.k==='ready')return;const net=S.mand&&S.mand.p&&S.mand.p.k==='newchamp'&&!S.mand.p.done&&S.mand.p.due<=S.week;
    add({id:'crn'+t.id,g:A_MUST,ask:1,i:'👑',h:sh1?`Feud at 🔥${x.h} of ${FIRST_HEAT}: not quite there`:`Feud at 🔥${x.h}, but it needs a clean finish`,
     d:sh1?`${t.n} title: ${x.sig?'the match is signed for tonight, so crown':'crown'} a champion tonight without the bonus (Prestigious belt, +${fmtFans(FIRST_FANS)} fans, a star made)${keep?`, or keep building to ${bp.n}`:''}.`:`${t.n} title: win it clean and the belt starts Prestigious.`,
     s:['n',''],gate:false,acts:[x.m?sh1?null:['Open the match',`crownBook('${t.id}')`,1]:['Crown tonight',`roadCrownNow('${t.id}')`,!keep,keep?'A champion now, without the bonus.':''],keep?['Keep building',`roadKeep('${t.id}')`,0,`The match moves to ${bp.n}, ${bp.w-S.week} week${bp.w-S.week>1?'s':''} away, for another shot at the bonus.${net?` Misses the network's deadline (−${fmtFans(MAND_MISS)} fans) unless another belt is crowned tonight.`:''}`]:null].filter(Boolean),where:'🏆 The champions'})});
-  const nx=v.some(on)||nt.length?null:crownNext();
+  const nx=nt.some(([t])=>crownMain(t))?null:crownNext();
   if(nx)add({id:'inaug',g:A_MUST,ask:1,i:'👑',h:`Your ${nx.n} title needs its first champion`,d:'',
    s:['n',''],gate:false,acts:crownActs(nx,bp),where:'🏆 The champions'});
   const cr=v.filter(on);if(cr.length)add({id:'crowned',g:A_MUST,i:'👑',h:`Crowning a champion: ${cr.map(t=>t.n).join(', ')}`,d:'The winner tonight is the first.',s:['ok','On the card'],gate:false,where:'🏆 The champions',

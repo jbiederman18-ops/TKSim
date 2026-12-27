@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1105';
+const APP_VERSION='v1106';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -2962,7 +2962,9 @@ function crownNight(t){if(!curShow().ppv||!t.inaug||t.holders.length)return null
 function crownActs(t,bp){return [['Crown tonight',`crownBook('${t.id}')`,!bp,'Every title match draws extra fans, starting now.',[['You get','A champion tonight. Good defenses build the belt.'],['It takes','One match tonight.']]],bp?[`Build to ${bp.n}`,`roadCrown('${t.id}')`,0,'Settle a hot feud over the belt and a star is made.',[['You get',`Belt starts Prestigious, +${fmtFans(FIRST_FANS)} fans, a big popularity jump for the winner.`],['It takes',`A feud at 🔥${FIRST_HEAT} within ${bp.w-S.week} week${bp.w-S.week>1?'s':''}, and a clean finish.`]]]:null].filter(Boolean)}
 /* the two ways to fill a vacant belt, on the Titles screen */
 function crownHow(){const n=crownPpv();return `<div class="tlhow"><p><b>Crown tonight:</b> your champion defends right away. Every title match draws extra fans, and good defenses build the belt week by week.</p><p><b>Build to ${n?esc(n.n):'a PPV'}:</b> settle a feud at 🔥${FIRST_HEAT} or more over it with a clean finish. The belt starts Prestigious, ${fmtFans(FIRST_FANS)} fans join and a star is made. A face and a heel in about four segments together get there. The belt stays vacant until then, and if the feud falls short you can still crown a champion without the bonus.</p></div>`}
-function crownNext(){const c=S.card&&S.card.p||[];return inaugList().filter(t=>crownCan(t)&&!crownHeld(t)&&!c.some(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.title===t.id)).sort((a,b)=>b.prestige-a.prestige)[0]||null}
+/* the game only asks for a plan for the world title (the user's call); the other vacant belts are up to the player, from Titles or a match's Title tab */
+function crownMain(t){return t.kind==='singles'&&titleSlot(t).startsWith('worl')}
+function crownNext(){const c=S.card&&S.card.p||[];return inaugList().filter(t=>crownMain(t)&&crownCan(t)&&!crownHeld(t)&&!c.some(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.title===t.id)).sort((a,b)=>b.prestige-a.prestige)[0]||null}
 function crownBtn(t,inBtn){const c=S.card&&S.card.p||[];const i=c.findIndex(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.title===t.id);
  if(i>=0)return `<span class="tiny good">✓ On tonight's card</span>`;if(!crownCan(t))return '<span class="muted tiny">Not enough wrestlers</span>';
  const on=`event.stopPropagation();crownBook('${t.id}')`;

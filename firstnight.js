@@ -45,17 +45,15 @@ function liveLine(lead,tip){const on=typeof ON==='function'&&ON(),locked=on&&!!(
   :{ok:false,t:lead?'Fill the card and go live':'Go live',s:`${where}${tip||''}`.trim(),on:"go('book')"}}
 
 /* week 1: your first night */
-function fnSteps(){const vac=tid=>!!tid&&S.titles[tid]&&!S.titles[tid].holders.length;
- /* the belts start vacant; a week 1 save from v1078–v1093 may have champions already */
- const crowned=card_().some(sl=>sl&&sl.k==='match'&&sl.d&&vac(sl.d.title));
+function fnSteps(){/* the belts start vacant; a week 1 save from v1078–v1093 may have champions already */
+ const mt=inaugList().find(crownMain);
  const full=cardFull();
- const nx=typeof crownNext==='function'?crownNext():null;
  const belt=matches_().find(m=>m.title&&S.titles[m.title]);
  return [
-  !crowned&&!inaugList().length?{ok:!!belt,t:'Put a title on the line',s:belt?`The ${esc(S.titles[belt.title].n)} title is on the line.`:'Book a champion in a match and pick their belt in the Title tab. Title matches draw casual fans.',on:belt?'':"go('book')"}:
-  (()=>{const hb=inaugList().find(crownHeld),cb=card_().find(sl=>sl&&sl.k==='match'&&sl.d&&vac(sl.d.title)),t=cb?S.titles[cb.d.title]:hb||nx,bp=crownPpv(),done=!!(cb||hb);
-   return {ok:done,t:`Choose a plan for your ${t?esc(t.n):'first'} title`,s:cb?'Its first champion is crowned tonight.':hb?`Building to ${esc(crownPlan(hb).n)}.`:'',
-    on:'',acts:done||!t?null:crownActs(t,bp)}})(),
+  !mt?{ok:!!belt,t:'Put a title on the line',s:belt?`The ${esc(S.titles[belt.title].n)} title is on the line.`:'Book a champion in a match and pick their belt in the Title tab. Title matches draw casual fans.',on:belt?'':"go('book')"}:
+  (()=>{const t=mt,hb=crownHeld(t)?t:null,cb=card_().some(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.title===t.id),bp=crownPpv(),done=!!(cb||hb);
+   return {ok:done,t:`Choose a plan for your ${esc(t.n)} title`,s:cb?'Its first champion is crowned tonight.':hb?`Building to ${esc(crownPlan(hb).n)}.`:'',
+    on:'',acts:done?null:crownActs(t,bp)}})(),
   {ok:full,t:'Fill the card',s:`${typeof cardMatches==='function'?cardMatches(false):3} matches and the promos. Face against heel, and a match for every crowd.`,on:full?'':"go('book')"},
   liveLine(false,'Beat 3½★ in a segment and its crowd grows.')]}
 
@@ -74,10 +72,10 @@ function lnBlow(){const B=BLOW_(),hot=myHeat_(),ready=hot.filter(x=>x.h>=B);
   return {ok:on,t:'Build your hottest feud',s:`${nm_(h.a)} and ${nm_(h.b)} are at 🔥${Math.round(h.h)} and need ${B}. Put them in a promo tonight and save the match: a PPV match before ${B} halves the heat.`,on:on?'':"go('book')"}}
  const m=matches_().find(m=>!sp_(m)&&pairs_(m).some(([a,b])=>ready.some(x=>(x.a===a&&x.b===b)||(x.a===b&&x.b===a))));const cl=m&&(m.fin||'clean')==='clean';
  return {ok:!!cl,t:'Blow off your feud',s:m?(cl?'Booked with a clean finish: the biggest payoff in the game.':'Booked, but a screwy finish won\'t settle it. Make it clean.'):`${nm_(ready[0].a)} vs ${nm_(ready[0].b)} (🔥${Math.round(ready[0].h)}) in a match with a clean finish: the biggest payoff in the game.`,on:cl?'':"go('book')"}}
-function lnCrown(){const v=typeof inaugList==='function'?inaugList().filter(t=>typeof crownCan!=='function'||crownCan(t)):[];if(!v.length)return null;
+function lnCrown(){const v=typeof inaugList==='function'?inaugList().filter(t=>crownCan(t)&&(crownMain(t)||crownNight(t))):[];if(!v.length)return null;
  const m=matches_().find(m=>m.title&&v.some(t=>t.id===m.title));const nx=typeof crownNext==='function'?crownNext():null;
  const q=v.map(t=>[t,crownNight(t)]).find(x=>x[1]),x=q&&q[1];
- return {ok:!!m,t:x?`Your ${esc(q[0].n)} title: ${x.k==='short'?`🔥${x.h} of ${FIRST_HEAT}`:x.k==='dirty'?`🔥${x.h}, but it needs a clean finish`:`ready at 🔥${x.h}`}`:'Crown a vacant belt',s:x?x.k==='short'?'Crown a champion tonight without the bonus, or keep building.':'Win it clean and the belt starts Prestigious.':m?`The ${esc(S.titles[m.title].n)} title is on the line.`:`${v.length} of your belts still ${v.length>1?'have':'has'} no champion.`,on:m?'':x?"go('book')":nx?`crownBook('${nx.id}')`:"go('book')"}}
+ return {ok:!!m,t:x?`Your ${esc(q[0].n)} title: ${x.k==='short'?`🔥${x.h} of ${FIRST_HEAT}`:x.k==='dirty'?`🔥${x.h}, but it needs a clean finish`:`ready at 🔥${x.h}`}`:'Crown a vacant belt',s:x?x.k==='short'?'Crown a champion tonight without the bonus, or keep building.':'Win it clean and the belt starts Prestigious.':m?`The ${esc(S.titles[m.title].n)} title is on the line.`:`Your ${esc(v[0].n)} title still has no champion.`,on:m?'':x?"go('book')":nx?`crownBook('${nx.id}')`:"go('book')"}}
 function rtrLines(){const w=S.week,rr=RTR_END();
  if(w===rr)return [lnBlow(),lnCrown(),liveLine(true,'PPVs swing far more fans than TV.')];
  if(w===rr-1)return [lnHot(),lnSign(),liveLine(true,'The last show before a PPV adds the most hype.')];
