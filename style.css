@@ -1621,9 +1621,8 @@ html.tcards .tthand .tkc :is(.tcb,.tcbelt){display:none}html.tcards .tthand .tkc
 html.tcards .tthand .tkc.c0{z-index:5}
 html.tcards .tthand .tkc.c1{z-index:4;transform:translateX(-36%) rotate(-8deg) scale(.95)}html.tcards .tthand .tkc.c2{z-index:4;transform:translateX(36%) rotate(8deg) scale(.95)}
 html.tcards .tthand .tkc.c3{z-index:3;transform:translate(-66%,7%) rotate(-16deg) scale(.88)}html.tcards .tthand .tkc.c4{z-index:3;transform:translate(66%,7%) rotate(16deg) scale(.88)}
-.tthand .tkc .tcf{border-radius:7px;box-shadow:inset 0 0 0 1px #3a3b42,0 10px 26px rgba(0,0,0,.7)}
+.tthand .tkc:is(.c1,.c2,.c3,.c4) .tcf{border-bottom-color:transparent}/* or it peeks out between the logo's letters */.tthand .tkc .tcf{box-shadow:0 10px 26px rgba(0,0,0,.7)}
 .tthand .tkc .tcp::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;box-shadow:inset 0 1.5px 0 rgba(255,246,228,.5);background:radial-gradient(90% 60% at 50% 0,rgba(255,246,228,.2),transparent)}/* lit from above */
-.tthand .tkc.ch .tcf{box-shadow:inset 0 0 0 1.5px var(--gold),0 10px 26px rgba(0,0,0,.7)}
 .ttmain{position:relative;z-index:6;padding:0 20px max(8px,calc(env(safe-area-inset-bottom) - 20px));background:linear-gradient(180deg,transparent 0,#08080a 74px)}
 .ttlogo{margin:0 0 12px -.066em;white-space:nowrap;font:900 italic min(calc((100vw - 40px)/2.08),21.4vh)/.76 'BC','Barlow Condensed',Impact,sans-serif;letter-spacing:-.02em;color:#fff;text-shadow:0 5px 0 #000}
 .ttgo{position:relative;display:block;width:100%;padding:15px 18px 14px;border:0;text-align:left;font:inherit;color:#fff;cursor:pointer;overflow:hidden;

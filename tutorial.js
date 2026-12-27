@@ -404,8 +404,8 @@ html.tcards #modal .xr-w .sd.xr-sd{aspect-ratio:16/9}
 html.tcards #modal .xr-w .sd.solo .sdph.xr-ph{height:90%;bottom:5%}
 html.tcards #modal .xr-w .sdph.xr-ph>.tkc{--w:170px}
 @media (max-width:620px) and (max-height:720px){html.tcards #modal .xr-w .sd.xr-sd{aspect-ratio:16/9}html.tcards #modal .xr-w .sdph.xr-ph>.tkc{--w:118px}}
-html.tcards .xr-ph .tkc .tcf::before{background:var(--gold)}
-html.tcards .xr-ph .tkc .tcp{inset:3% 2% 0 6px}html.tcards .xr-ph .tkc .tcp img{object-fit:contain;object-position:50% 100%}
+html.tcards .xr-ph .tkc{--bd:var(--gold)}
+html.tcards .xr-ph .tkc .tcp{inset:3% 2% 0}html.tcards .xr-ph .tkc .tcp img{object-fit:contain;object-position:50% 100%}
 .xr-w .sdbox{min-height:150px}
 .xr-two .xr-go{align-content:center}.xr-two .xr-go+.xr-go{margin-top:0}
 @media (min-width:700px){.xr-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.xr-two .xr-go+.xr-go{margin-top:12px}}

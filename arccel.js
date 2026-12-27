@@ -26,7 +26,7 @@ const css=`
 #acl .aclc .tkc{--w:190px;cursor:default;animation:aclDeal .4s cubic-bezier(.2,.9,.3,1.2) both}
 #acl .aclc .tkc .tkst{display:flex}
 #acl .aclc.shake .tkc{animation:aclShake .5s ease-in-out}
-#acl .aclc.glow .tcf{box-shadow:inset 0 0 0 1px #3a3b42,0 0 26px rgba(242,193,78,.5),0 6px 14px rgba(0,0,0,.55)}
+#acl .aclc.glow .tcf{box-shadow:0 0 26px rgba(242,193,78,.5),0 6px 14px rgba(0,0,0,.55)}
 #acl .aclc .shine{position:absolute;top:-20px;bottom:-20px;left:0;width:70px;z-index:5;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,241,194,.55),transparent);animation:aclShine .7s .1s ease-in-out both}
 #acl .aclc .tcpr.drop{animation:aclWig .85s cubic-bezier(.3,.7,.4,1) both;will-change:transform}
 #acl .aclc .tcpr.off{animation:aclOff .6s ease-in both;will-change:transform,opacity}
