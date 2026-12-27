@@ -564,7 +564,7 @@ const FB_HOLD=2.5,FB_STARVE=4.5;             /* % lost per show without a real m
 const FB_GKC=.018,FB_GKH=.065;                  /* share of the pool a +1% show pulls in (gains come from the pool): casuals, hardcore */
 const FB_FED=.25;                            /* a group that gets its own match at about what it expects still grows a little */
 const FB_DRIFT=1.2;                          /* casuals tune out by this % each show unless something hooks them */
-const FB_MIX=[.1,.25,.5];                    /* a segment's star power and its quality moved casuals in opposite directions, each by the first % or more: the reveal says so, with an arrow for each step reached (res.mx) */
+const FB_MIX=[.1,.25,.5];                    /* how much a segment's star power and its quality moved casuals, an arrow in the reveal for each % step reached (res.mx: [star power up, quality down], negative the other way). On every promo; on a match only when big names pulled against weak quality. A promo's star power is 'e' when its big name was already counted in an earlier segment */
 const FB_CONV=.004;                          /* casuals who convert on a 4★+ match that beats a group's expectations */
 const FB_RI_TECH=3,FB_SCREW_TECH=1;const FB_SCREW=['cheat','dq','co'];          /* Technical fans hate match-costing run-ins and screwy finishes */
 /* v603: a match-costing run-in only stings Technical fans in proportion to how much of that match is theirs (full at one real match of their own, none when no Technical wrestler is in it) */
@@ -742,7 +742,7 @@ function fbShowFacts(segs,show){const ms=segs.filter(s=>s.k==='match');const f={
 /* the show's effect on each group (in %), with the reason. dry = a preview (nothing changes) */
 function fbCalc(b,segs,show,o){o=o||{};const f=fbSync(b);const X0=S.fbx[b],H=S.fbh[b];const res={pct:{},why:{},wy:{},vd:{},nx:{},mt:{},ms:{},E:{},avg:{},conv:{},best:{}};
  /* v462: what each segment did for each crowd (in %), so the quarter-hour reveal can draw the night segment by segment */
- res.sc=segs.map(()=>({}));const stv=segs.map(()=>0);
+ res.sc=segs.map(()=>({}));const stv=segs.map(()=>0),ste=segs.map(()=>0);
  const sc=(sg,g,v)=>{const i=segs.indexOf(sg);if(i>=0&&isFinite(v))res.sc[i][g]=(res.sc[i][g]||0)+v};
  const X={};FB_G.forEach(g=>X[g]=FB_XHOLD?FB_X0+(g==='cas'?0:fbP(g).bar):(X0[g]||FB_X0));/* v642: each crowd's own bar */   /* v491: every brand is judged only by what it has delivered, on every difficulty */
  const ppvK=show&&show.ppv?(o.allin?2:1.5):show&&show.special?1.5:1;
@@ -775,12 +775,12 @@ function fbCalc(b,segs,show,o){o=o||{};const f=fbSync(b);const X0=S.fbx[b],H=S.f
  /* v462: the same casual hooks, segment by segment (the tune-out drift and a new champion's bump belong to the whole night) */
  if(segs.length){const k=up>0?ppvK:1,cs2=(sg,v,w)=>sc(sg,'cas',v,w);
   {const dr=ids.map(id=>fbStarDraw(S.w[id]?S.w[id].pop:0)),D=dr.reduce((a,x)=>a+x,0),v=sp*FB_TPK*k;/* each wrestler's share of the star pull goes to their segment; with no draw at all, the shortfall is spread over the card */
-  if(D>0)ids.forEach((id,i)=>{const sg=dr[i]&&segs.find(s=>s.ids.includes(id));if(sg){cs2(sg,v*dr[i]/D);stv[segs.indexOf(sg)]+=v*dr[i]/D}});else segs.forEach(sg=>cs2(sg,v/segs.length))}
+  if(D>0)ids.forEach((id,i)=>{const sg=dr[i]&&segs.find(s=>s.ids.includes(id));if(sg){cs2(sg,v*dr[i]/D);const at=segs.indexOf(sg),x=v*dr[i]/D;stv[at]+=x;segs.forEach((s,j)=>{if(j>at&&s.ids.includes(id))ste[j]+=x})}});else segs.forEach(sg=>cs2(sg,v/segs.length))}
   segs.forEach(s=>{if(s.title)cs2(s,.6*tpfOf(s)*tK*k)});
   const spN=segs.filter(s=>s.k==='match'&&(s.stip!=='std'||FB_MULTI[s.type])).length;segs.forEach(s=>{if(s.k==='match'&&(s.stip!=='std'||FB_MULTI[s.type]))cs2(s,FB_SPEC*Math.min(1,FB_SPECCAP/(spN*FB_SPEC))*k)});
   segs.forEach(s=>{cs2(s,(s.st-X.cas)*(s.me?1.6:1)/cw*FB_CAVK*k)});
   /* big names in a segment that fell short: stars up, quality down */
-  const lv=v=>FB_MIX.filter(x=>v>=x).length;res.mx=segs.map((s,i)=>{const u=lv(stv[i]),d=lv(-(s.st-X.cas)*(s.me?1.6:1)/cw*FB_CAVK*k);return u&&d?[u,d]:0});
+  const lv=v=>Math.sign(v)*FB_MIX.filter(x=>Math.abs(v)>=x).length;res.mx=segs.map((s,i)=>{const u=lv(stv[i]),d=lv(-(s.st-X.cas)*(s.me?1.6:1)/cw*FB_CAVK*k);return s.k==='promo'?[!u&&lv(ste[i])>0?'e':u,d]:u>0&&d>0?[u,d]:0});
   if(pdc)segs.forEach(s=>cs2(s,pdc/segs.length*k));/* the production is in every entrance */
   const hm=segs.filter(s=>s.k==='match').sort((x,y)=>(y.h||0)-(x.h||0)).slice(0,FB_STORYW.length);let sr=0;const sv=hm.map((s,i)=>{const v=Math.max(0,(s.h||0)-FB_STORY0)/FB_STORYH*FB_STORYW[i];sr+=v;return v});
   const sk=sr>0?Math.min(FB_STORYCAP,sr)/sr*(show&&show.ppv?1.5:1):0;hm.forEach((s,i)=>{if(sv[i])cs2(s,sv[i]*sk)})}

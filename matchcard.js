@@ -79,8 +79,9 @@ function mcSide(c,dir,o,s){const w=S.w[c.id];if(!w)return '';const t=mcBelt(c.id
  return `<div class="mcsd ${dir}${c.r?' r'+c.r:''}${typeof sbsOn==='function'&&sbsOn()?' c-'+w.fgc:''}"><span class="mcph">${mcFig(w)}<i class="mcwin">WIN</i>${typeof window.sxStrip==='function'?window.sxStrip(s,c.id):''}</span><span class="mcnm">${t?`<em class="mcch">${esc(t.n)}</em>`:''}${mcName(w)}${c.info?`<span class="mcpt">${esc(c.info)}</span>`:''}</span></div>`}
 /* the crowds this segment moved and by how much: only the ones that changed, biggest first, then the segment's total */
 function mcFans(o,it){const s=it.s,tot=qhFd(o,it),g=s.fg;let chips='';
- /* big names pulled Casuals in while the segment itself fell short (seg.mx, fanbase.js: how many arrows each way; just 1 on a v1096 night) */
- const ar=(c,i)=>`<b class="${i?'dn':'up'}">${c.repeat(s.mx[i]||1)}</b>`;const mx=s.mx?'<span class="mcmx" title="What moved the Casuals: big names pulled them in, but the segment fell short of 3½★">Star power '+ar('▲',0)+' Quality '+ar('▼',1)+'</span>':'';
+ /* what moved the Casuals (seg.mx, fanbase.js): [star power, quality], arrows each way; quality counts down as positive. A v1096 night has just 1 */
+ const ar=v=>v==='e'?'<b class="nil">counted earlier</b>':v?`<b class="${v>0?'up':'dn'}">${(v>0?'▲':'▼').repeat(Math.abs(v))}</b>`:'<b class="nil">–</b>',m=s.mx===1?[1,1]:s.mx;
+ const mx=m?`<span class="mcmx" title="What moved the Casuals: how big the names are, and how the segment did against the 3½★ they expect${m[0]==='e'?'. A big name pulls them in once a night, in their first segment':''}">Star power ${ar(m[0])} Quality ${ar(-m[1])}</span>`:'';
  if(g&&typeof g==='object'&&typeof fgIc==='function'){chips=Object.keys(g).filter(k=>Math.round(Math.abs(g[k])/100)>0&&FG_C[k]).sort((a,b)=>Math.abs(g[b])-Math.abs(g[a]))
   .map((k,i)=>`<span class="mcc ${g[k]>0?'up':'dn'}" style="--fgc:${FG_C[k]};--i:${i}" title="${esc(FG_N[k]||k)}">${fgIc(k)}<b>${qhFmt(g[k])}</b></span>${k==='cas'?mx:''}`).join('');if(mx&&!chips.includes('mcmx'))chips+=mx}
  else if(s.fi&&s.fi.length&&typeof fgIc==='function')chips=s.fi.map(([k,v],i)=>`<span class="mcc ${v>0?'up':'dn'}" style="--fgc:${FG_C[k]||'#fff'};--i:${i}" title="${esc(FG_N[k]||k)}">${fgIc(k)}<b>${v>0?'▲':'▼'}</b></span>`).join('');
@@ -343,7 +344,7 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mcc b{font:800 14px/1 var(--mc-f)}
 .mcc.up b{color:#6fe39a}.mcc.dn b{color:#ff6b5f}
 .mcc.nil{font:700 10px/1.4 'BC',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.55);box-shadow:none;background:none;padding-left:0}
-.mcmx{display:inline-flex;align-items:center;gap:3px;font:700 11px/1.4 'BC',sans-serif;letter-spacing:.04em;color:rgba(255,255,255,.78);white-space:nowrap}.mcmx b{font-size:10px;letter-spacing:0}.mcmx b.up{color:#6fe39a;margin-right:4px}.mcmx b.dn{color:#ff6b5f}
+.mcmx{display:inline-flex;align-items:center;gap:3px;font:700 11px/1.4 'BC',sans-serif;letter-spacing:.04em;color:rgba(255,255,255,.78);white-space:nowrap}.mcmx b{font-size:10px;letter-spacing:0}.mcmx b:first-of-type{margin-right:4px}.mcmx b.up{color:#6fe39a}.mcmx b.dn{color:#ff6b5f}.mcmx b.nil{color:rgba(255,255,255,.5);font-size:11px}
 .mctot{margin-left:3px;padding-left:8px;box-shadow:inset 1px 0 0 rgba(255,255,255,.22);display:inline-flex;align-items:center;gap:4px;font:800 19px/1 var(--mc-f);color:#fff}
 .mctot.good{color:#6fe39a}.mctot.bad{color:#ff6b5f}
 .mctot .twfi{opacity:1;margin:0}
