@@ -263,15 +263,15 @@ window.trOptions=trOptions;
 const trOpen=w=>!!w&&Array.isArray(w.tr)&&w.tr.length<TR_SLOTS&&!w.tg;
 const trChasing=b=>ownList(b).filter(w=>w.tg);
 /* the slots: TR_VIS for the goals wrestlers bring to the office (w.tg.v), and on top the GM's own picks, for anyone at any time:
-   one from season two, and one more, whenever it comes, once TR_AMB ambitions of either kind are fulfilled. S.trP[brand]={f: fulfilled, at: the week
-   that opened the slot}. A goal over its side's limit (an older save) just runs on */
+   one from season two, and one more, whenever it comes, once TR_AMB ambitions of either kind are fulfilled. S.trP[brand]={f: fulfilled, w: who fulfilled
+   the last one, at: the week that opened the slot}. A goal over its side's limit (an older save) just runs on */
 const trPk=b=>(S.trP||{})[b]||{f:0};
 const trOwnCap=b=>(seasonNo()>=2?1:0)+(trPk(b||'p').f>=TR_AMB?1:0);
 const trCap=(b,v)=>v?TR_VIS:trOwnCap(b);
 const trUsed=(b,v)=>trChasing(b).filter(w=>!!w.tg.v===!!v).length;
 const trRoom=(b,v)=>trCap(b,v)-trUsed(b,v);
 /* an ambition fulfilled: true when it opens the slot */
-function trFulfil(b){S.trP=S.trP||{};const p=S.trP[b]=S.trP[b]||{f:0};p.f++;if(p.f!==TR_AMB)return false;p.at=AW();return true}
+function trFulfil(b,id){S.trP=S.trP||{};const p=S.trP[b]=S.trP[b]||{f:0};p.f++;p.w=id;if(p.f!==TR_AMB)return false;p.at=AW();return true}
 window.trPk=trPk;window.trOwnCap=trOwnCap;window.TR_AMB=TR_AMB;window.TR_VIS=TR_VIS;
 window.trChasing=trChasing;window.trRoom=trRoom;
 /* v: from an office visit. Backing someone while their moment is fresh lifts their morale, more at a crossroads */
@@ -320,7 +320,7 @@ function trTick(out){const notes=out&&out.notes||[],mine=[];
   if(!w.own||!Array.isArray(w.tr))return;trTickMoments(w);trLogTrim(w);
   /* the goal always lands once it's met, even if an arc filled the last slot first */
   if(w.tg&&trDone(w.tg)&&trCould(w).includes(w.tg.t)){const t=w.tg.t;delete w.tg;trAdd(w,t);mor(w,4);S.trN=(S.trN||0)+1;const T=`${TRAITS[t].i} ${TRAITS[t].n}`,n=`✨ ${w.name} fulfilled an ambition: ${T}.`;news(n);
-   let more='';if(typeof starAdd==='function')starAdd(w,'g');const open=trFulfil(w.own),f=trPk(w.own).f;if(w.own==='p'&&!ON())more=open?` That's ${TR_AMB} ambitions, so you've opened ${trOwnCap()>1?'a second slot':'a slot'} for your own pick.`:f<TR_AMB?` ${f} of ${TR_AMB} toward ${trSlotN()} for your own pick.`:'';
+   let more='';if(typeof starAdd==='function')starAdd(w,'g');const open=trFulfil(w.own,w.id),f=trPk(w.own).f;if(w.own==='p'&&!ON())more=open?` That's ${TR_AMB} ambitions, so you've opened ${trOwnCap()>1?'a second slot':'a slot'} for your own pick.`:f<TR_AMB?` ${trToGo()}.`:'';
    if(w.own==='p'||ON())notes.push(n+more)}
   /* a trait that rules the goal out ends the goal */
   if(w.tg&&trClash(w.tg.t,w.tr))delete w.tg;
@@ -391,7 +391,7 @@ window.trFree=function(){if(typeof mpLocked==='function'&&mpLocked())return;cons
  const sec=v=>{const r=run.filter(w=>!!w.tg.v===v),c=trCap('p',v);
   if(v)return `<div class="h small mt">From your wrestlers: ${r.length} of ${c}</div>${r.map(goal).join('')}<p class="muted">${r.length>=c?`These slots are full, so nobody else will come to your office with an ambition until one is fulfilled or dropped.`:'They bring these to your office after a big night or a rough patch.'}</p>`;
   return (c||r.length?`<div class="h small mt">${c>1?'Your picks':'Your pick'}: ${c?`${r.length} of ${c}`:r.length}</div>${r.map(goal).join('')}`:'')};
- const lock=trPk('p').f<TR_AMB?`<div class="pf-row pf-tr pf-lock"><span class="pf-l">🔒 <b>${trOwnCap()?'Your second pick':'Your pick'}</b></span><div class="pf-s">${esc(trLockTxt())}</div></div>`:'';
+ const lock=trPk('p').f<TR_AMB?`<div class="pf-row pf-tr pf-lock"><span class="pf-l">🔒 <b>${trOwnCap()?'Your second pick':'Your pick'}</b></span><div class="pf-s">${esc(trLockTxt())}</div>${pickTrack(1)}</div>`:'';
  openModal(`<div class="h mhd mt">🎯 Ambitions</div>${trOwnCap()?'':sec(true)+lock}
  ${sec(false)}${hot.length?`<div class="h small mt">Something just happened</div>${hot.map(w=>{const e=trEv(w);return `<button class="choice" onclick="trGoalOpen('${w.id}',1)"><span class="key"><span>🔥</span></span><div><b>${esc(w.name)}</b><div class="muted tiny">${esc(e.t)} · <b style="color:var(--gold2)">${esc(e.g)}</b> · ${e.left}</div></div></button>`}).join('')}`:''}
  ${rest.length?`<div class="h small mt">${hot.length?'Everyone else':'Pick a wrestler'}</div><div class="cgrid">${rest.map(w=>{const n=trNear(w)[0],g=n&&n.f?trPeek(w,n.t):null;return wcard(w,{info:g?`${TRAITS[n.t].n} ${g.n+(g.x||0)}/${g.need+(g.xn||0)}`:'',on:`trGoalOpen('${w.id}',1)`})}).join('')}</div>`:''}
@@ -490,8 +490,10 @@ function trChoiceBtns(w,fn,key,all){const o=all?trNear(w).map(x=>x.t):trOptions(
  return o.map((t,i)=>{const G=trPeek(w,t),T=TRAITS[t],g=T.g,own=g&&fgOf(w).includes(g);
   return `<button class="choice" onclick="${fn}(${key?`'${t}'`:i})"><span class="key"><span>${all?T.i:K[i]}</span></span><div>${all?'':T.i+' '}<b>${esc(T.n)}</b> <span class="muted tiny">· ${TR_TN[trTierOf(w,t)]}${g&&!own?` · reaches ${FG_N[g]}${trSoft(w,t)?', softens a clash':''}`:''}</span></div><div class="muted tiny">${esc(T.d)}<div style="margin-top:4px;color:var(--text)"><b>Goal:</b> ${esc(trGoalTxt(G))}.${G.n||G.x?` <b style="color:var(--gold2)">${trHead(w,t)?'🔥 From recent shows: ':''}${esc(trLeftTxt(G))} already done</b>`:''}</div></div></button>`}).join('')}
 /* the slot still to open, and why a pick can't be set right now (a profile: nothing before the first goal) */
-const trSlotN=()=>trOwnCap()?'a second slot':'a slot';
-const trLockTxt=()=>`Fulfill ${TR_AMB} ambitions to open this slot: ${trPk('p').f} of ${TR_AMB}.${seasonNo()<2?' You also get a slot when season two starts.':''}`;
+/* how far off the slot is, in the same words everywhere (the user's) */
+const trToGo=()=>`${TR_AMB-trPk('p').f} to go to unlock ${trOwnCap()?'a second':'your own'} pick`;
+window.trToGo=trToGo;
+const trLockTxt=()=>`${trToGo()}.${seasonNo()<2?' You also get a slot when season two starts.':''}`;
 const trFullTxt=()=>trRoom('p')>0?'':trOwnCap()?`${trOwnCap()>1?'Your picks are':'Your pick is'} taken: ${trChasing('p').filter(w=>!w.tg.v).map(w=>w.name).join(', ')}.`:trChasing('p').length||trPk('p').f?`You can give someone an ambition yourself from season two, or once ${TR_AMB} ambitions are fulfilled (${trPk('p').f} of ${TR_AMB}).`:'';
 /* a slot that opened in the last three weeks with nobody in it: Home says so (attention.js) */
 /* the slots that opened in the last few weeks, as bits: 1 season two's, 2 the one TR_AMB fulfilled ambitions open */
@@ -508,8 +510,8 @@ function trEv(w){const e=trHot(w);if(!e)return null;const o=e.o&&S.w[e.o]?S.w[e.
  const g=e.t&&trPeek(w,e.t);return {t,g:g?`${TRAITS[e.t].n} ${g.n+(g.x||0)}/${g.need+(g.xn||0)}`:'wants a change',left:left<=1?'1 week left':`${left} weeks left`}}
 window.trEv=trEv;
 function openTr(){const w=trVisit();if(!w)return closeModal();
- openModal(`<div class="h mhd mt">🎯 ${esc(w.name)} ${trMood(w)}</div><div class="scene brief ibx">${typeof voiceH==='function'?voiceH(w.id,trLine(w)):`<p>${esc(trLine(w))}</p>`}<div class="brow"><span class="muted tiny">${trHot(w).t?'Pick what they go for.':'Pick what they go for. Backing them lifts their morale.'}${trPk('p').f<TR_AMB?` Fulfill ${TR_AMB} ambitions to open ${trSlotN()} for your own pick: ${trPk('p').f} of ${TR_AMB} so far.`:''}${trRoom('p',1)===1?' This takes the last slot for ambitions your wrestlers bring you, so nobody else will come in with one until one is fulfilled or dropped.':''}</span></div></div>
- ${trChoiceBtns(w,'trPick')}<button class="btn ghost" onclick="trPick(-1)">Not now</button>`)}
+ openModal(`<div class="h mhd mt">🎯 ${esc(w.name)} ${trMood(w)}</div><div class="scene brief ibx">${typeof voiceH==='function'?voiceH(w.id,trLine(w)):`<p>${esc(trLine(w))}</p>`}<div class="brow"><span class="muted tiny">${trHot(w).t?'Pick what they go for.':'Pick what they go for. Backing them lifts their morale.'}${trRoom('p',1)===1?' This takes the last slot for ambitions your wrestlers bring you, so nobody else will come in with one until one is fulfilled or dropped.':''}</span></div></div>
+ ${trPk('p').f<TR_AMB?pickTrack():''}${trChoiceBtns(w,'trPick')}<button class="btn ghost" onclick="trPick(-1)">Not now</button>`)}
 window.openTr=openTr;
 /* i: which of the three; -1 sends them away for a while */
 function trAnswer(i){const w=trVisit();if(!w)return null;if(i<0){w.trE.no=1;w.tgW=AW();return `${w.name} heads back to the locker room.`}

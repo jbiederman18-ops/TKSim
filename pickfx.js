@@ -5,6 +5,8 @@
      can't act. While something is up it looks again every WAIT ms.
    - S.apSeen: which slots have been revealed, 1 for season two's + 2 for the fulfilled one (private to each GM). A save without it only
      gets the reveal for a slot that has just opened (trPickOpen).
+   - The way there: pickTrack() draws the checkmarks and the lock, and pickStep() is the banner at the top of Home that stamps the newest
+     one (S.apF: how many it has shown). The one that opens the slot gets the reveal instead.
    The booking side (the row under Goals, tonight's to-do) stays until the slot is used. */
 (function(){
 const WAIT=1200;let T=0;
@@ -16,8 +18,23 @@ function taken(){const m=document.getElementById('modal');
  return titleUp()||typeof LIVE!=='undefined'&&!!LIVE||typeof TUT!=='undefined'&&!!TUT||typeof TUT_OFFER!=='undefined'&&!!TUT_OFFER||typeof XR_INTRO!=='undefined'&&!!XR_INTRO||
   typeof SRV!=='undefined'&&!!SRV||!m||!m.classList.contains('hidden')||!!document.querySelector('#ypr,#acr,#anx,#acl,#prpop,#tcdock.tcsheet')||
   typeof inboxList==='function'&&inboxList().length>0}
-function look(){T=0;if(tab!=='home'&&tab!=='book'||!due())return;if(taken()){T=setTimeout(look,WAIT);return}pickReveal()}
-hookStep('render','your pick: the slot opens',{after(){try{if(!T&&(tab==='home'||tab==='book')&&due())T=setTimeout(look,600)}catch(e){console.warn('your pick',e)}}});
+/* an ambition fulfilled since the banner last showed, with more to go */
+function step(){if(!S||S.phase!=='season'||tab!=='home'||S.camp&&S.camp.st==='on'||typeof mpLockedQuiet==='function'&&mpLockedQuiet())return false;const p=trPk('p');return !!p.w&&p.f<TR_AMB&&p.f>(S.apF||0)}
+const up=()=>(tab==='home'||tab==='book')&&due()?2:step()?1:0;
+function look(){T=0;const u=up();if(!u)return;if(taken()||document.getElementById('yst')&&u===1){T=setTimeout(look,WAIT);return}if(u===2)pickReveal();else pickStep()}
+hookStep('render','your pick: the slot opens',{after(){try{if(!T&&up())T=setTimeout(look,600)}catch(e){console.warn('your pick',e)}}});
+
+const TICK='<svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></svg>',PAD='<svg class="ytl" viewBox="0 0 24 24"><path class="s" d="M7 11V8a5 5 0 0 1 10 0v3"/><path class="b" d="M4 11h16v11H4z"/></svg>';
+/* from: the first checkmark to stamp in now */
+const marks=from=>{const f=trPk('p').f;return `<span class="ytm" aria-hidden="true">${Array.from({length:TR_AMB},(_,i)=>`<i class="${i<f?'on':''}${i<f&&i>=from?' new':''}">${i<f?TICK:''}</i>`).join('')}${PAD}</span>`};
+/* bare: the checkmarks and the lock without the words */
+window.pickTrack=bare=>`<div class="ytk${bare?' bare':''}">${marks(TR_AMB)}${bare?'':`<b>${trToGo()}<small>Every fulfilled ambition counts</small></b>`}</div>`;
+function pickStep(){const p=trPk('p'),w=S.w[p.w],from=S.apF||0;S.apF=p.f;save();
+ const el=document.createElement('button');el.type='button';el.id='yst';el.setAttribute('aria-label',`${w?w.name+' fulfilled an ambition':'Ambition fulfilled'}. ${trToGo()}. Open Ambitions`);
+ el.innerHTML=`<span class="yts">${w?esc(w.name)+' fulfilled an ambition':'Ambition fulfilled'}</span><span class="ytr">${marks(from)}<b>${trToGo()}</b></span>`;
+ document.body.appendChild(el);try{if(window.SFX)setTimeout(()=>SFX.stamp(),550)}catch(e){}
+ let t=0;const off=()=>{clearTimeout(t);el.classList.add('out');setTimeout(()=>el.remove(),300)};t=setTimeout(off,6000);
+ el.addEventListener('click',()=>{off();if(!taken())trFree()})}
 
 const LOCK=`<svg class="ypl" viewBox="0 0 120 120" aria-hidden="true"><path class="yp-sh" d="M42 58V42a18 18 0 0 1 36 0v16" fill="none" stroke="#a3a09a" stroke-width="9"/><path d="M28 56h64v46H28z" fill="#a3a09a"/><path d="M56 70h8v18h-8z" fill="#151518"/></svg>`;
 const AIM=`<svg class="ypt" viewBox="0 0 120 120" aria-hidden="true"><g class="yp-rg"><circle cx="54" cy="66" r="44" fill="#1b1406"/><circle cx="54" cy="66" r="34" fill="#f4f1ea"/><circle cx="54" cy="66" r="24" fill="#c8302a"/><circle cx="54" cy="66" r="13" fill="#f4f1ea"/><circle cx="54" cy="66" r="6" fill="#c8302a"/></g>
@@ -67,6 +84,15 @@ const s=document.createElement('style');s.textContent=`
 @keyframes ypRing{from{transform:scale(0)}to{transform:none}}@keyframes ypHit{0%{transform:none}25%{transform:translate(-5px,5px) scale(.94)}60%{transform:translate(2px,-2px)}100%{transform:none}}
 @keyframes ypArrow{from{transform:translate(130px,-130px)}to{transform:none}}@keyframes ypWave{0%{transform:none;opacity:1}100%{transform:scale(1.9);opacity:0}}
 @keyframes ypFl{0%{opacity:0}18%{opacity:1}100%{opacity:0}}@keyframes ypSlam{0%{transform:scale(1.8);opacity:0}70%{transform:scale(.96);opacity:1}100%{transform:none}}@keyframes ypUp{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+/* the checkmarks and the lock */
+.ytm{display:inline-flex;align-items:center;gap:5px;flex:none}.ytm i{width:22px;height:22px;box-sizing:border-box;border:2px solid #55555c;display:grid;place-items:center}.ytm i.on{background:var(--gold);border-color:var(--gold)}
+.ytm i svg{width:15px;height:15px;fill:none;stroke:#1b1406;stroke-width:4}.ytm .ytl{width:24px;height:24px;margin-left:3px}.ytl .s{fill:none;stroke:#a3a09a;stroke-width:3}.ytl .b{fill:#a3a09a}
+.ytk small{display:block;font-size:13px;font-weight:400;color:var(--mut,#a3a09a);margin-top:2px}.ytk{display:flex;align-items:center;gap:12px;background:#1e1e22;padding:10px 12px;margin:10px 0;font-size:15px;line-height:1.25}.ytk.bare{background:none;padding:0;margin:8px 0 0}
+#yst{position:fixed;z-index:9000;left:50%;top:calc(env(safe-area-inset-top) + 64px);width:min(420px,calc(100vw - 24px));margin-left:calc(min(420px,100vw - 24px)/-2);box-sizing:border-box;background:#151518;color:#f4f1ea;border:2px solid var(--gold);padding:12px 14px;text-align:left;cursor:pointer;animation:ytIn .35s cubic-bezier(.2,.9,.3,1.1) both}
+#yst .yts{display:block;font:800 15px/1.15 'BC',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--gold2);margin-bottom:9px}#yst .ytr{display:flex;align-items:center;gap:12px;font:600 15px/1.25 'Barlow',sans-serif}
+#yst i.new{animation:ytBox .01s .55s both}#yst i.new svg{animation:ytStamp .35s .5s cubic-bezier(.2,.9,.3,1.3) both}#yst .ytl{animation:ytRattle .5s .85s linear}#yst.out{animation:ytOut .28s ease-in both}
+@keyframes ytIn{from{transform:translateY(-160px)}to{transform:none}}@keyframes ytOut{to{transform:translateY(-160px);opacity:0}}@keyframes ytBox{from{background:transparent;border-color:#55555c}}@keyframes ytStamp{from{transform:scale(3);opacity:0}to{transform:none;opacity:1}}
+@keyframes ytRattle{0%,100%{transform:none}15%,55%{transform:rotate(-14deg)}35%,75%{transform:rotate(14deg)}}
 @media (max-height:700px){#ypr .yps{margin:20px auto 18px}#ypr .yph{font-size:46px}#ypr p{font-size:16px;margin-top:10px}#ypr .ypg{margin-top:12px}}
 @media (max-height:480px){#ypr .ypp{display:none}#ypr .yps{width:104px;height:104px;margin:12px auto}#ypr svg.ypl,#ypr svg.ypt{left:8px;top:8px;width:82px;height:82px}#ypr .yph{font-size:36px}#ypr .yph br{display:none}#ypr .ypg{display:flex;gap:8px}#ypr .ypg .btn{margin:0}}
-@media (prefers-reduced-motion:reduce){#ypr,#ypr *{animation:none!important}}`;document.head.appendChild(s)})();
+@media (prefers-reduced-motion:reduce){#yst,#yst *,#ypr,#ypr *{animation:none!important}}`;document.head.appendChild(s)})();
