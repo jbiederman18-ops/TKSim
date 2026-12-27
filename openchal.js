@@ -100,7 +100,7 @@ function ocRival(card,show){if(ON()||!Array.isArray(card)||!show||show.ppv||S.ph
  if(run){if(Math.random()<OC_RV.keep)I=run}
  else if(Math.random()<OC_RV.start)I=l.filter(w=>Object.values(S.titles).some(t=>t.kind==='singles'&&t.holders[0]===w.id)||(w.mom||0)>=3).sort((a,b)=>b.pop-a.pop)[0];
  if(!I)return;const sl=slot(I);
- const t=S.titles[sl.d.title]||Object.values(S.titles).find(t=>t.kind==='singles'&&t.holders.length===1&&t.holders[0]===I.id&&S.week-t.last>=3);
+ const t=S.titles[sl.d.title]||Object.values(S.titles).find(t=>t.kind==='singles'&&t.holders.length===1&&t.holders[0]===I.id&&titleIdle(t)>=3);
  const h=ocHope(I,'ai',card.filter(x=>x!==sl));sl.d={type:'open',sides:[[I.id],['']],winner:0,fin:'clean',stip:sl.d.stip||'std',title:t?t.id:'',open:{for:I.id,hope:h?h.id:null}}}
 /* a free agent who impressed on the rival's show: it can sign them at the same discount, that night, if it can afford them */
 function ocRivalSign(W,I,riv,good,notes){if(!good)return notes.push(`👋 ${W.name} heads back to free agency.`);const c=Math.max(5,Math.round(signCost(W,'ai')*OC_OFFER)),belt=!!W.ocKeep;

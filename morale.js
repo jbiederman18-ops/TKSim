@@ -151,9 +151,13 @@ if(typeof applyMatch==='function'){hookStep('applyMatch','morale.js',{around(a0,
 hookStep('endWeek','morale: owed creative-control wins',{before(ctx,notes){try{if(S.ccOwe&&S.ccOwe.length){const n=notes||[];
   S.ccOwe=S.ccOwe.filter(x=>{const w=S.w[x.a];if(!w||!w.own)return false;if(AW()<x.by)return true;breach(w,w.own,`the ${x.k==='big'?'big win':ccOweLabel(x).replace(/^a /,'')} you promised for doing the job never came`,n);return false})}}catch(e){console.warn('cc owe',e)}}});
 
+/* a defense's own fans (restFans, index.html): read before the match is recorded, paid once a belt, and it counts toward the show's three payoffs */
+const paidRest=({T,b,f,g,ws},notes)=>{if(!payoffRoom(b))return;if(typeof fbHit==='function')fbHit(b,ws,f);else S.fans[b]+=f;notes.push(`🏆 ${g>1?`First ${T.n} title defense in ${g} weeks`:`${T.n} title defended on pay-per-view`}: +${fmtFans(f)} fans.`)};
+const restDue=(m,ctx)=>{const T=m.title&&S.titles[m.title],h=T&&T.holders;if(!h||!h.length||!m.sides.some(s=>h.every(x=>s.includes(x))))return null;const b=S.w[h[0]]&&S.w[h[0]].own;if(!b||!MOR_HUM(b))return null;const f=restFans(T,!!(ctx&&ctx.ppv),b);return f?{T,b,f,g:titleIdle(T),ws:h.map(x=>S.w[x])}:null};
 /* v354: storylines that pay off — anything a wrestler was owed and got on tonight's show brings fans in (deliverFans, index.html) */
-if(typeof applyMatch==='function'){hookStep('applyMatch','morale.js',{around(a0,...args){let [m,res,ctx,notes]=args;let due=[];
- try{if(typeof DELIVER_FANS!=='undefined'&&DELIVER_FANS&&m&&m.sides&&!(ctx&&ctx.preview)){const seen=new Set();m.sides.flat().forEach(id=>{const w=S.w[id];if(!w||!w.own||seen.has(id))return;const why=owedWhy(w,m,ctx||{});if(why){seen.add(id);due.push([w,why])}})}}catch(e){console.warn('deliver',e)}
+if(typeof applyMatch==='function'){hookStep('applyMatch','morale.js',{around(a0,...args){let [m,res,ctx,notes]=args;let due=[],rest=null;try{if(m&&m.sides&&!(ctx&&ctx.preview))rest=restDue(m,ctx)}catch(e){console.warn('belt rest',e)}
+ try{if(typeof DELIVER_FANS!=='undefined'&&DELIVER_FANS&&m&&m.sides&&!(ctx&&ctx.preview)){const seen=new Set();m.sides.flat().forEach(id=>{const w=S.w[id];if(!w||!w.own||seen.has(id))return;const why=owedWhy(w,m,ctx||{});if(why&&why!=='defense'){seen.add(id);due.push([w,why])}})}}catch(e){console.warn('deliver',e)}
  const out=a0.apply(this,args);
  try{due.forEach(([w,why])=>{if(!w.inj)deliverFans(w.own,why,w,notes||[])})}catch(e){console.warn('deliver',e)}
+ try{if(rest&&!m.nc)paidRest(rest,notes||[])}catch(e){console.warn('belt rest',e)}
  return out}})}

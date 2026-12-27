@@ -169,7 +169,7 @@ if(typeof wcard==='function'){const wc0=wcard;
 const HEAT_TAG=['🔥 Rivalry','🔥🔥 Feud','🔥🔥🔥 Blood feud'];function heatLbl(h){let t='Heat';FTIER.forEach(([v],k)=>{if(h>=v)t=HEAT_TAG[k]||t});return t}
 window.heatLbl=heatLbl;
 /* ---------------- dealing a hand ---------------- */
-function defenseDue(id){return Object.values(S.titles||{}).some(t=>t.holders.includes(id)&&t.last!=null&&S.week-t.last>=4&&!card().some(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.title===t.id))}
+function defenseDue(id){return Object.values(S.titles||{}).some(t=>t.holders.includes(id)&&t.last!=null&&titleIdle(t)>=4&&!card().some(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.title===t.id))}
 function promisedWith(id){let l=[];try{l=unmetPromises(card())}catch(e){}return l.filter(pr=>pr.a===id||pr.b===id).map(pr=>pr.a===id?pr.b:pr.a)}
 function askTxt(am,id){const a=am.get(id);let t=String((a&&a.t)||'').replace(/^(Asking|Contract|Promised|Owed):\s*/,(m0,k)=>k==='Asking'?'':k+': ').replace(/\s+by week \d+/i,'').replace(/\s+within \d+ weeks?/i,'').trim();
  if(!t)return 'Has a request';t=t.charAt(0).toUpperCase()+t.slice(1);return t.length>42?t.slice(0,40).replace(/\s+\S*$/,'')+'…':t}
@@ -396,7 +396,7 @@ function titleTiles(d){const ets=titleEts(d);if(!ets.length)return [];const ids=
  /* a belt someone in this match holds (a defense) comes first, outlined like a suggested pick; then vacant belts the winner would take */
  ets.slice().sort((a,b)=>(b.holders.length?1:0)-(a.holders.length?1:0)).forEach(T=>{const on=d.title===T.id;const ch=T.holders.map(h=>W_(h)).filter(Boolean);
   const ow=owed.find(e=>e.title===T.id&&ids.includes(e.a));
-  const why=ow?`${ln(ow.w)}'s shot.`:!ch.length?firstSay(T,d):'Title defense.';
+  const why=ow?`${ln(ow.w)}'s shot.`:!ch.length?firstSay(T,d):(ch[0].own==='p'&&restSay(T,!!curShow().ppv))||'Title defense.';
   const tier=typeof presTier==='function'?presTier(T):'';
   out.push({x:`t:${T.id}`,k:ow?'Owed title shot':`${tier} belt`,sm:T.n.length>18,n:T.n.replace(/[A-Za-z]{13,}/g,w=>w.slice(0,Math.ceil(w.length/2))+'\u00ad'+w.slice(Math.ceil(w.length/2))),d:why,c:typeof titleChips==='function'?titleChips(T):'',fit:!!ow||!!ch.length,on})});
  return out}

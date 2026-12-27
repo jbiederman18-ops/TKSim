@@ -158,13 +158,13 @@ function attnItems(){if(!S||S.phase!=='season')return [];
    chip:i=>segs(e.a).some(x=>x.i===i)&&segs(C.id).some(x=>x.i===i)?['ok',`Building to the ${e.t.n} title`]:null})});
 
  /* titles going stale — v186: one row for all of them, under Keep in mind, led by the most overdue */
- {const st=Object.entries(S.titles||{}).map(([tid,t])=>{if(!t.holders.length)return null;const H=S.w[t.holders[0]];if(!H||H.own!=='p'||H.inj||t.last==null||S.week-t.last<4)return null;
-   const s=c.findIndex(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.title===tid);return {tid,t,H,wk:S.week-t.last,s,hs:segs(H.id).find(x=>x.k==='match')}}).filter(Boolean).sort((a,b)=>b.wk-a.wk);
+ {const st=Object.entries(S.titles||{}).map(([tid,t])=>{if(!t.holders.length)return null;const H=S.w[t.holders[0]];if(!H||H.own!=='p'||H.inj||t.last==null||titleIdle(t)<4)return null;
+   const s=c.findIndex(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.title===tid);return {tid,t,H,wk:titleIdle(t),s,hs:segs(H.id).find(x=>x.k==='match')}}).filter(Boolean).sort((a,b)=>b.wk-a.wk);
   if(st.length){const open=st.filter(x=>x.s<0);const top=open[0]||st[0];const one=st.length===1;
    const who=x=>x.t.holders.map(id=>S.w[id]?L(S.w[id]):'').join(' & ');
    const fix=!open.length?null:top.hs?['Put it on the line',`tcSeg(${top.hs.i})`]:bookBtn(top.H.id,'Book a defense');
    add({id:'idle',g:A_MIND,i:'🏆',h:one?`${top.t.n} title: ${top.wk} weeks without a defense`:`${st.length} titles need defending`,
-    d:one?'An idle title loses prestige every week it isn\'t defended.':`Most overdue: ${open.map(x=>`${x.t.n} (${x.wk} wks)`).slice(0,3).join(', ')||'none tonight'}. Idle titles lose prestige every week — rotate defenses.`,
+    d:one?`Defending it tonight brings in ${fmtFans(restFans(top.t,!!curShow().ppv))} fans. Past 5 weeks, waiting costs it prestige.`:`Most overdue: ${open.map(x=>`${x.t.n} (${x.wk} wks)`).slice(0,3).join(', ')||'none tonight'}. Each defense brings in ${fmtFans(restFans(top.t,!!curShow().ppv))} fans. Past 5 weeks, waiting costs prestige.`,
     s:!open.length?['ok',one?`Defended tonight in ${segName(top.s)}`:'All defended tonight']:open.length<st.length?['w',`${st.length-open.length} of ${st.length} defended tonight`]:top.hs?['w',`${who(top)} ${top.t.holders.length>1?'are':'is'} booked, but the ${top.t.n} title isn't on the line`]:['w',`${who(top)} ${top.t.holders.length>1?'aren\'t':'isn\'t'} on the card`],
     a:fix,gate:false,who:st.flatMap(x=>x.t.holders),where:'🏆 The champions',
     rows:st.map(x=>({t:x.t.n,wk:x.wk,ok:x.s>=0,a:x.s>=0?null:x.hs?['Defend',`tcSeg(${x.hs.i})`]:bookBtn(x.H.id,'Defend')})),
