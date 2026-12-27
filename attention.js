@@ -347,7 +347,6 @@ function wkRows(secs){const l=attnItems();
  const mine=ownList('p');
  /* a slot for your own trait pick just opened (traits.js) */
  {const x=typeof aceNews==='function'?aceNews():null;if(x)add('To do','ace','♠️',x[0],'ace'+x[1])}
- {const n=typeof trPickNew==='function'?trPickNew():0;if(n)add('To do','trpick','🎯',`<b>${n>1?`You have ${n} open picks`:'You have an open pick'}</b>: give anyone on your roster an ambition. <a href="#" onclick="trFree();return false">Choose someone ›</a>`,'n'+n+'s'+trOwnCap()+seasonNo())}
  /* since last week */
  sec('📬').forEach(x=>x.rows.forEach((r,j)=>add('Since last week','calls'+j,'📬',strip(r))));
  sec('🏟️').forEach(x=>x.rows.forEach((r,j)=>add('Since last week','roh'+j,'🏟️',strip(r))));

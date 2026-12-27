@@ -8,15 +8,15 @@
    - Stipulations: the wrestler's group sets the base fit (from the old style table), and traits add their own (TRAITS[t].sb).
    - Slots: a fixed, in-character starting trait, and up to TR_SLOTS in all. On a roster the rest are earned with ambitions
      (TRG): the GM picks what a wrestler goes for, and the more a trait is worth (TR_TIER: bronze, silver, gold) the longer
-     its goal. A show works on up to TR_VIS goals wrestlers bring to the office and, on top, the GM's own picks: one
-     from season two, one more once TR_AMB goals of either kind are met (S.trP). The rival follows the same rules. Established names in a new game are
-     dealt the traits their popularity says they've already earned (TR_TIERS).
+     its goal. A show works on up to TR_VIS goals at once, all of them brought to the office by the wrestlers: a choice of three
+     for a first or second trait, everything they qualify for when it's their last (trOffer). The rival follows the same rules. Everyone in a new
+     game starts with one, whatever their popularity.
    w.st stays as hidden build data (durability, portraits, flavor scenes, undiscovered wrestlers' lean); it no longer shows. */
-const TR_TIERS=[70,85],TR_SLOTS=3,TR_VIS=3,TR_AMB=3,TR_CHASE=TR_VIS+2,TR_SBMAX=8,TR_SBK=.6;
+const TR_SLOTS=3,TR_VIS=3,TR_SBMAX=8,TR_SBK=.6;
 /* v642: Beefy joins (meat slapping meat clicks; big men vs Violent brawlers or flyers work). v643: Beefy vs Technical clashes — big men are too inflexible for the holds. cas stays for old saves only. */
 const GRP_M={cas:{cas:3,tech:3,blood:-4,flip:4,chaos:5},tech:{tech:6,blood:4,flip:6,chaos:-4,beef:-4},blood:{blood:6,flip:4,chaos:6,beef:6},flip:{flip:5,chaos:4,beef:5},chaos:{chaos:2,beef:3},beef:{beef:5}};
 const GRP_UND=2;
-window.TR_TIERS=TR_TIERS;window.TR_CHASE=TR_CHASE;
+window.TR_VIS=TR_VIS;
 const GRP_ACE=4;/* the Ace (ace.js): never less than this with anyone, whatever their own style makes of it */
 function grpPair(x,y){if(x==='und'||y==='und'||!x||!y)return GRP_UND;const a=GRP_M[x]&&GRP_M[x][y];return a!=null?a:(GRP_M[y]&&GRP_M[y][x]!=null?GRP_M[y][x]:GRP_UND)}
 /* the group a wrestler leans toward when they don't have one yet (undiscovered: their lean so far, else how they work) */
@@ -142,31 +142,9 @@ const trClash=(t,have)=>(t==='monster'&&have.includes('under'))||(t==='under'&&h
 const trShare=(w,f)=>{const l=typeof S!=='undefined'&&S&&S.w?Object.values(S.w).filter(o=>o.id!==w.id&&o.g===w.g&&o.pop>=45):[];return l.length<20||l.filter(f).length>=l.length*.2};
 const trSuits=(w,t)=>!(t==='under'&&!trShare(w,o=>o.pop>=w.pop+TR_MORE)||t==='monster'&&!trShare(w,o=>o.pop<=w.pop-TR_MORE)||t==='ringg'&&!trShare(w,o=>o.ring<=w.ring-TR_LESS)||t==='mouth'&&w.mic<70||t==='crowd'&&w.al!=='f'||
  t==='tag'&&!(typeof S!=='undefined'&&S&&(S.teams||[]).some(x=>x.type==='team'&&x.m.includes(w.id))));
-/* what an established name already has when a game deals them: from their own group, another group or the all-rounders */
-function trDealOpts(w,slot){const have=w.tr||[];const g=trLean(w);const r=seeded((S&&S.seed||'')+'|tro|'+w.id+'|'+slot);
- /* at most one Gold to start with: a second one has to be earned */
- const gold=have.some(t=>trTierOf(w,t)===3);
- const ok=t=>TRAITS[t]&&!have.includes(t)&&!trClash(t,have)&&trOkFor(w,t)&&trSuits(w,t)&&!(gold&&trTierOf(w,t)===3);
- const pickW=l=>{l=l.filter(ok);if(!l.length)return null;const ws=l.map(t=>trFit(w,t)+.4);let x=r()*ws.reduce((a,b)=>a+b,0);for(let i=0;i<l.length;i++){x-=ws[i];if(x<=0)return l[i]}return l[l.length-1]};
- const out=[];const own=pickW(TR_POOL[g]||[]);if(own)out.push(own);
- const others=Object.keys(TR_POOL).filter(k=>k!==g&&!fgOf(w).includes(k));
- for(let i=0;i<others.length&&out.length<2;i++){const k=others[Math.floor(r()*others.length)];const t=pickW(TR_POOL[k].filter(x=>!out.includes(x)));if(t)out.push(t)}
- const u=pickW(TR_UTIL.filter(x=>!out.includes(x)));if(u)out.push(u);
- while(out.length<3){const t=pickW(Object.keys(TRAITS).filter(x=>!out.includes(x)));if(!t)break;out.push(t)}
- return out}
-const trSlotsFor=w=>1+TR_TIERS.filter(x=>(w.pop||0)>=x).length;
-window.trSlotsFor=trSlotsFor;
-/* everyone off your roster (and new-game rosters) picks for themselves: usually their own group, sometimes another
-   group or an all-rounder — dealt fresh each game */
-const TR_AI_W=[.55,.25,.2];
-function trAiPick(w,slot){slot=slot||(w.tr||[]).length+1;let o=trDealOpts(w,slot);
- /* a name this big has something better than Bronze by now (Violent wrestlers have no Silver or Gold of their own) */
- if((w.tr||[]).every(t=>trTierOf(w,t)===1)){const b=o.filter(t=>trTierOf(w,t)>1);if(b.length)o=b}if(!o.length)return null;const r=seeded((S&&S.seed||'')+'|trai|'+w.id+'|'+slot)();
- let x=r*TR_AI_W.slice(0,o.length).reduce((a,b)=>a+b,0);for(let i=0;i<o.length;i++){x-=TR_AI_W[i]||0;if(x<=0)return o[i]}return o[0]}
 function trAdd(w,t){if(!w||!TRAITS[t]||!trOkFor(w,t))return;w.tr=(w.tr||[]).concat([t]).slice(0,Math.max(TR_SLOTS,(w.tr||[]).length+1))}
-/* new games, rookies, prospects: the starting trait, plus whatever their popularity has already opened */
-function trDeal(w){const out=[trStart(w)];const n=Math.min(TR_SLOTS,trSlotsFor(w));const tmp={...w,tr:out};
- for(let s=2;s<=n;s++){const t=trAiPick(tmp,s);if(t)out.push(t);tmp.tr=out}return out}
+/* new games, rookies, prospects: everyone starts with their one signature trait, stars too, so the rest are always earned (v1119, the user's call) */
+const trDeal=w=>[trStart(w)];
 window.trDeal=trDeal;
 /* old saves: everyone keeps the traits they have, and gains their starting trait in front */
 function trMigrate(st){if(!st||!st.w)return;
@@ -174,13 +152,12 @@ function trMigrate(st){if(!st||!st.w)return;
  if(!st.trv2){Object.values(st.w).forEach(w=>{if(!Array.isArray(w.tr)||!w.tr.includes('hilite')||trOkFor(w,'hilite'))return;
   const t=(TR_POOL[trLean(w)]||TR_POOL.beef).concat(TR_UTIL).find(x=>TRAITS[x]&&!w.tr.includes(x)&&!trClash(x,w.tr)&&trOkFor(w,x))||null;
   w.tr=w.tr.map(x=>x==='hilite'?t:x).filter(Boolean);if(w.trS==='hilite')delete w.trS});st.trv2=1}
- /* v940: slots for the GM's own picks. A v939 save that had earned a pick starts with one ambition fulfilled; goals already running stay */
- st.trP=st.trP||{};for(const b in st.trP){const p=st.trP[b];if(p.f==null)st.trP[b]={f:p.ev?1:0}}Object.values(st.w).forEach(w=>{if(w.tg)delete w.tg.b});
+ /* what the GM's own picks (v934 to v1117) left behind; the ones already running stay */delete st.apSeen;delete st.apF;Object.values(st.w).forEach(w=>{if(w.tg)delete w.tg.b});
  if(st.trv)return;Object.values(st.w).forEach(w=>{if(!Array.isArray(w.tr))return;const s=trStart(w);if(!w.tr.includes(s))w.tr=[s].concat(w.tr.filter(x=>!trClash(x,[s])))});st.trv=1}
 window.trMigrate=trMigrate;
 /* ===================== TRAIT GOALS =====================
-   Players know these as ambitions, whoever set them; the code calls one a goal.
-   A trait is earned on purpose: the GM picks what a wrestler goes for (w.tg, one a wrestler, up to TR_CHASE a show) and only that goal
+   Players know these as ambitions; the code calls one a goal.
+   A trait is earned on purpose: the GM picks what a wrestler goes for (w.tg, one a wrestler, up to TR_VIS a show) and only that goal
    counts. Dropping a goal banks its progress in w.tp[trait] for when it's picked again (a streak isn't banked).
    Who comes to the office about one is decided by TRAIT MOMENTS below (w.trE).
    w.tg is the goal a wrestler is working on: {t: the trait, n / need: the main count, x / xn: a second count some goals have,
@@ -251,31 +228,50 @@ const trFrac=(w,t)=>{const g=trPeek(w,t);return (Math.min(g.n,g.need)+Math.min(g
 const trPeek=(w,t)=>{const g=trGoalNew(w,t),b=t!=='work'&&w.tp&&w.tp[t];if(b){['x','p','seen','c','co','lw','hw'].forEach(k=>{if(b[k]!=null)g[k]=b[k]});g.n=b.n||0}
  const h=trHead(w,t);if(h){g.n=Math.max(g.n,h.n);if(g.xn)g.x=Math.max(g.x||0,h.x);if(h.p){g.p=Object.assign({},g.p);for(const o in h.p)g.p[o]=Math.max(g.p[o]||0,h.p[o])}
   /* the feuds just counted can't count again */if(TRG[t].heat)g.seen=[...new Set((g.seen||[]).concat(trGoalNew(w,t).seen))]}g.n0=g.n+(g.x||0);return g};
-/* the three on offer: a bronze, a silver and a gold when they have one of each. The trait their moment points to takes its own
-   tier; the rest are the most in character, with a small seeded roll so two alike wrestlers don't always ask for the same thing */
-function trOptions(w,slot){const e=trHot(w),own=fgOf(w);
- const l=trAll(w)
-  .map(t=>({t,k:trTierOf(w,t),v:(e&&e.t===t?99:0)+trFit(w,t)+(own.includes(trGroupOf(t))?1.5:0)+2*trFrac(w,t)+seeded((S&&S.seed||'')+'|trg|'+w.id+'|'+slot+'|'+t)()})).sort((a,b)=>b.v-a.v);
+/* ---- what a visit suggests (the user's call: it has to follow from their style, the traits they have and what they've done) ----
+   A trait's score: how in character it is (trFit, plus their own crowd's), how much they've already done toward it all game (trDid),
+   how well it goes with a trait they have (trGoes), less when it would do little for them (trSuits), and a small seeded roll so two
+   alike wrestlers don't always ask for the same thing. The trait their moment points to always comes first in its tier. */
+const TR_GOES={mouth:['heatm','show'],heatm:['story','dirty'],show:['bigm','story'],bigm:['iron','monster'],ringg:['subs','suplex','story'],suplex:['power','subs'],monster:['power','hard'],
+ power:['hard','iron'],bleed:['hard','iron','dare'],dirty:['hard','bleed'],iron:['work','dare'],dare:['hilite'],hilite:['mouse','tag'],mouse:['work','under'],under:['crowd'],crowd:['tag','story'],tag:['work']};
+/* the trait they have that this one goes with: a named pair, or two that thrive in the same stipulations */
+const trGoes=(w,t)=>(w.tr||[]).find(h=>(TR_GOES[t]||[]).includes(h)||(TR_GOES[h]||[]).includes(t))||(w.tr||[]).find(h=>trStips(t).filter(k=>TRAITS[t].sb[k]>=2&&((TRAITS[h]||{}).sb||{})[k]>=2).length>1)||'';
+/* how much they've done toward it: n, and f as a share of its goal (0 to 1). Recent weeks (w.trL) count in full, older ones (w.trT) half */
+function trDid(w,t){const G=TRG[t],l=w.trL&&w.trL[t]||[],old=w.trT&&w.trT[t]||0,need=trNeed(w,t);let n=0,o='';
+ if(G.row)n=w.trRun||0;
+ else if(t==='story')n=l.reduce((a,z)=>a+(z[2]||0),0);/* every match counts toward this goal, so only finished stories say anything */
+ else if(G.tag){const p={};l.forEach(z=>p[z[3]]=(p[z[3]]||0)+z[1]);o=Object.keys(p).sort((a,b)=>p[b]-p[a])[0]||'';n=p[o]||0}
+ else if(G.heat)n=new Set(l.map(z=>z[3])).size;
+ else n=l.reduce((a,z)=>a+Math.max(0,z[1]),0);
+ return {n,o,f:Math.min(1,(n+old*.5)/(t==='story'?G.xn:need))}}
+function trRank(w,slot){const e=trHot(w),own=fgOf(w);
+ return trAll(w).map(t=>{const fit=trFit(w,t)+(own.includes(trGroupOf(t))?1.5:0),did=trDid(w,t).f,suit=trSuits(w,t)||t==='tag'&&did>=.5;
+  return {t,k:trTierOf(w,t),v:(e&&e.t===t?99:0)+fit+(fit>=1?4:2)*did+(trGoes(w,t)?1.5:0)-(suit?0:3)+2*trFrac(w,t)+.5*seeded((S&&S.seed||'')+'|trg|'+w.id+'|'+slot+'|'+t)()}}).sort((a,b)=>b.v-a.v)}
+/* the one best reason for a suggestion, in a few words */
+const TR_DID={mouth:n=>`Led ${n} promos lately`,bigm:n=>`${n} PPV wins lately`,show:n=>`${n} main events lately`,dare:n=>`${n} wild matches lately`,work:n=>`${n} shows in a row`,tag:(n,o)=>`${n} tag wins with ${o}`,ringg:n=>`Carried ${n} opponents lately`,
+ under:n=>`${n} upset wins lately`,story:n=>`Finished ${n} stories lately`,mouse:n=>`${n} fast-paced matches lately`,heatm:n=>`${n} hot feuds lately`,crowd:n=>`${n} wins as a face lately`,iron:n=>`${n} rough matches lately`,monster:n=>`${n} squash wins lately`};
+function trWhy(w,t){const d=trDid(w,t),h=trGoes(w,t),g=trGroupOf(t);
+ if(d.n>1&&d.f>=.3)return (TR_DID[t]||(n=>`${n} matches in its stipulations lately`))(d.n,d.o&&S.w[d.o]?S.w[d.o].name:'the same partner');
+ if(h)return `Goes with ${TRAITS[h].n}`;
+ if(g&&fgOf(w).includes(g))return `Made for a ${FG_S[g]} wrestler`;
+ return {mouth:w.mic>=78&&'A natural talker',ringg:w.ring>=78&&'One of your better workers',story:w.ring>=80&&'Great in the ring',show:w.pop>=75&&'Already a star',bigm:w.pop>=75&&'Already a star',crowd:w.al==='f'&&w.pop>=70&&'The fans already love them',heatm:w.al==='h'&&'A natural heel',iron:w.dur>=70&&'Built to last'}[t]||''}
+function trOptions(w,slot){const l=trRank(w,slot);
  const out=[];[1,2,3].forEach(k=>{const x=l.find(o=>o.k===k);if(x)out.push(x)});
  [2,3,1].forEach(k=>l.filter(o=>o.k===k).forEach(o=>{if(out.length<3&&!out.includes(o))out.push(o)}));
  return out.sort((a,b)=>a.k-b.k).map(o=>o.t)}
 window.trOptions=trOptions;
+/* what a visit offers: those three, then, when it's their last trait, the rest of what they qualify for, Bronze to Gold (the user's call) */
+const trLast=w=>w.tr.length===TR_SLOTS-1;
+const trOffer=w=>{const o=trOptions(w,w.tr.length+1);return trLast(w)?o.concat(trRank(w,w.tr.length+1).sort((a,b)=>a.k-b.k).map(x=>x.t).filter(t=>!o.includes(t))):o};
+window.trOffer=trOffer;
 const trOpen=w=>!!w&&Array.isArray(w.tr)&&w.tr.length<TR_SLOTS&&!w.tg;
 const trChasing=b=>ownList(b).filter(w=>w.tg);
-/* the slots: TR_VIS for the goals wrestlers bring to the office (w.tg.v), and on top the GM's own picks, for anyone at any time:
-   one from season two, and one more, whenever it comes, once TR_AMB ambitions of either kind are fulfilled. S.trP[brand]={f: fulfilled, w: who fulfilled
-   the last one, at: the week that opened the slot}. A goal over its side's limit (an older save) just runs on */
-const trPk=b=>(S.trP||{})[b]||{f:0};
-const trOwnCap=b=>(seasonNo()>=2?1:0)+(trPk(b||'p').f>=TR_AMB?1:0);
-const trCap=(b,v)=>v?TR_VIS:trOwnCap(b);
-const trUsed=(b,v)=>trChasing(b).filter(w=>!!w.tg.v===!!v).length;
-const trRoom=(b,v)=>trCap(b,v)-trUsed(b,v);
-/* an ambition fulfilled: true when it opens the slot */
-function trFulfil(b,id){S.trP=S.trP||{};const p=S.trP[b]=S.trP[b]||{f:0};p.f++;p.w=id;if(p.f!==TR_AMB)return false;p.at=AW();return true}
-window.trPk=trPk;window.trOwnCap=trOwnCap;window.TR_AMB=TR_AMB;window.TR_VIS=TR_VIS;
+/* the slots: TR_VIS a show. A goal without w.tg.v was the GM's own pick in an older save: it runs on and takes no slot */
+const trUsed=b=>trChasing(b).filter(w=>w.tg.v).length;
+const trRoom=b=>TR_VIS-trUsed(b);
 window.trChasing=trChasing;window.trRoom=trRoom;
-/* v: from an office visit. Backing someone while their moment is fresh lifts their morale, more at a crossroads */
-function trGoalSet(w,t,v){if(!w||!trOpen(w)||!TRG[t]||trRoom(w.own,v)<=0)return false;const e=trHot(w);if(e)mor(w,e.t?2:5);w.tg=trPeek(w,t);if(v)w.tg.v=1;if(w.tp)delete w.tp[t];delete w.trE;return true}
+/* Backing someone while their moment is fresh lifts their morale, more at a crossroads */
+function trGoalSet(w,t){if(!w||!trOpen(w)||!TRG[t]||trRoom(w.own)<=0)return false;const e=trHot(w);if(e)mor(w,e.t?2:5);w.tg=trPeek(w,t);w.tg.v=1;if(w.tp)delete w.tp[t];delete w.trE;return true}
 /* drop the goal: the progress is banked, except a streak */
 function trUntrack(w){const g=w&&w.tg;if(!g)return;if(g.t==='work'||g.t==='bigm'){delete w.tg;return}const b={n:g.n};['x','p','seen','c','co','lw','hw'].forEach(k=>{if(g[k]!=null)b[k]=g[k]});(w.tp=w.tp||{})[g.t]=b;delete w.tg}
 window.trUntrack=trUntrack;
@@ -300,8 +296,10 @@ function trLog(w,t,n,x,o){if(!trLogs(w)||w.tr.includes(t)||!(n||x))return;const 
 function trLogMatch(w,m,c){if(!trLogs(w))return;Object.keys(TRG).forEach(t=>{if(w.tr.includes(t))return;
  if(TRG[t].tag){const s=m.sides.find(x=>x.includes(w.id));if(s.length>1&&c.won)s.forEach(o=>{if(o!==w.id)trLog(w,t,1,0,o)});return}
  const [n,x]=trMatchAdd(w,m,c,t,{n:1});trLog(w,t,n,x)})}
-function trLogTrim(w){if(!w.trL)return;const from=AW()-TR_BACK-TR_HOT;if(!trLogs(w)){delete w.trL;return}
- for(const t in w.trL){const l=w.trL[t].filter(z=>z[0]>=from);if(l.length&&!w.tr.includes(t))w.trL[t]=l;else delete w.trL[t]}
+/* weeks that drop off the record leave their count in w.trT: what they've done all game still shapes what they ask for (trDid) */
+function trLogTrim(w){if(!trLogs(w)){delete w.trL;delete w.trT;return}if(!w.trL)return;const from=AW()-TR_BACK-TR_HOT;
+ for(const t in w.trL){const l=w.trL[t].filter(z=>z[0]>=from);if(!w.tr.includes(t)&&TRG[t]&&!TRG[t].row)w.trL[t].forEach(z=>{const n=t==='story'?z[2]||0:TRG[t].tag?0:Math.max(0,z[1]);if(z[0]<from&&n)(w.trT=w.trT||{})[t]=(w.trT[t]||0)+n});
+  if(l.length&&!w.tr.includes(t))w.trL[t]=l;else delete w.trL[t]}
  if(!Object.keys(w.trL).length)delete w.trL}
 hookStep('applyMatch','traits: goals',{before(c,m){try{c.st=trSnap(m);const T=m.title&&S.titles[m.title];if(T&&T.holders.length)c.belt={t:T,h:T.holders.slice(),wk:T.won!=null?AW()-T.won:0}}catch(e){}},after(c,r,m,res,ctx){try{if(!c.st)return;ctx=ctx||{};trMatchMoments(m,res,ctx,c);
  m.sides.flat().forEach(id=>{const w=S.w[id];if(!w)return;w.trWk=w.trTv=AW();const mc={ppv:!!ctx.ppv,main:ctx.pos==='me',won:trWon(m,id),st:c.st,stars:res&&res.stars||0};trLogMatch(w,m,mc);trEach(w,(g,t)=>{
@@ -320,7 +318,7 @@ function trTick(out){const notes=out&&out.notes||[],mine=[];
   if(!w.own||!Array.isArray(w.tr))return;trTickMoments(w);trLogTrim(w);
   /* the goal always lands once it's met, even if an arc filled the last slot first */
   if(w.tg&&trDone(w.tg)&&trCould(w).includes(w.tg.t)){const t=w.tg.t;delete w.tg;trAdd(w,t);mor(w,4);S.trN=(S.trN||0)+1;const T=`${TRAITS[t].i} ${TRAITS[t].n}`,n=`✨ ${w.name} fulfilled an ambition: ${T}.`;news(n);
-   let more='';if(typeof starAdd==='function')starAdd(w,'g');const open=trFulfil(w.own,w.id),f=trPk(w.own).f;if(w.own==='p'&&!ON())more=open?` That's ${TR_AMB} ambitions, so you've opened ${trOwnCap()>1?'a second slot':'a slot'} for your own pick.`:f<TR_AMB?` ${trToGo()}.`:'';
+   let more='';if(typeof starAdd==='function')starAdd(w,'g');if(w.own==='p'&&!ON()&&trLast(w))more=' For their last trait, they can go for anything they qualify for.';
    if(w.own==='p'||ON())notes.push(n+more)}
   /* a trait that rules the goal out ends the goal */
   if(w.tg&&trClash(w.tg.t,w.tr))delete w.tg;
@@ -328,7 +326,7 @@ function trTick(out){const notes=out&&out.notes||[],mine=[];
  if(mine.length)notes.push(`🎯 Ambitions: ${mine.join('; ')}.`)}
 window.trTick=trTick;
 
-/* ---- the rival works on goals under the same rules: its own pick, its own visits, the same counts ---- */
+/* ---- the rival works on goals under the same rules: its own visits, the same counts ---- */
 const TR_STALL=8;
 /* the trait worth the most for the weeks it would take: about how long each goal runs for this wrestler, the way a show gets booked */
 function trAiGoal(w,l){const star=w.pop>=75,team=(S.teams||[]).some(x=>x.type==='team'&&x.m.includes(w.id)),face=w.al==='f';
@@ -337,9 +335,8 @@ function trAiGoal(w,l){const star=w.pop>=75,team=(S.teams||[]).some(x=>x.type===
 /* a goal that has gone nowhere gives up its place */
 function trStall(b){trChasing(b).forEach(w=>{const g=w.tg;if(AW()-g.at>=TR_STALL&&g.n+(g.x||0)-(g.n0||0)<(AW()-g.at)/6){w.tgX=g.t;trUntrack(w)}})}
 window.trStall=trStall;
-function trAuto(){if(!S||!S.w||ON())return;const l=ownList('ai');trStall('ai');
- const v=trDoor('ai');if(v){const t=trAiGoal(v,trOptions(v,v.tr.length+1));if(t&&trGoalSet(v,t,1))v.tgW=AW()}
- l.filter(w=>trOpen(w)&&!w.inj&&!w.retd).sort((a,b)=>b.pop-a.pop).forEach(w=>{if(trRoom('ai')>0){const t=trAiGoal(w);if(t)trGoalSet(w,t)}})}
+function trAuto(){if(!S||!S.w||ON())return;trStall('ai');
+ const v=trDoor('ai');if(v){const t=trAiGoal(v,trOffer(v));if(t&&trGoalSet(v,t))v.tgW=AW()}}
 window.trAuto=trAuto;window.trAiGoal=trAiGoal;
 /* booking for a goal the way a GM would: at most one wrestler working on a goal is brought onto a TV card in an ordinary match,
    wrestlers already on it get the stipulation or the win their goal asks for. Everything is paid for and rated like any booking.
@@ -375,27 +372,16 @@ const TR_SHORT={mouth:'Lead promos',bigm:'Win at PPVs in a row',show:'Main event
 /* shorter still, for a wrestler card's tab */
 const TR_CARD={dare:'Multi-person or wild match',work:'Wrestle tonight',tag:'Win a tag',story:'Work a match',heatm:'Heat up a feud',iron:'Rough stipulation',monster:'Win a squash',bigm:'Win tonight',mouth:'Lead a promo',mouse:'Flippy or Technical foe'};
 const trGoalShort=g=>g.t==='ringg'?(g.bar!=null?`Opponents at ${g.bar} In-ring or lower`:`Opponents ${TR_LESS}+ lower In-ring`):g.t==='under'?(g.bar!=null?`Beat someone with ${g.bar}+ popularity`:`Beat someone ${TR_MORE}+ more popular`):TR_SHORT[g.t]||trStips(g.t).map(k=>STIPS[k].n).join(', ');
-function trGoalRows(){if(!S||S.phase!=='season')return [];const pick=[];
- /* an open pick of your own leads, with who has a head start waiting */
- if(trGoalLink()&&trRoom('p')>0&&trFreeL().length){const h=trFreeL().filter(w=>trHot(w)),c=trOwnCap();pick.push({i:'🎯',t:c>1?'Your picks':'Your pick',sub:h.length?`Something just happened: ${h.slice(0,2).map(w=>w.name).join(', ')}${h.length>2?` and ${h.length-2} more`:''}`:'Give anyone an ambition',right:`${trUsed('p')} of ${c}`,small:trPickNew()?'New':'',good:!!trPickNew(),on:'trFree()',cls:'trpick'})}
- return pick.concat(trChasing('p').filter(w=>TRG[w.tg.t]).sort((a,b)=>(a.tg.v||0)-(b.tg.v||0)).map(w=>{const g=w.tg,T=TRAITS[g.t];let on=false;try{on=trTonight(w)}catch(e){}
- return {i:T.i,t:T.n,who:w.name,tr:g.t,later:!on&&(!!w.inj||!curShow().ppv&&(g.t==='bigm'||g.t==='show'&&g.n>=g.need)),sub:trGoalShort(g),right:`${Math.min(g.n,g.need)}/${g.need}`,small:on?'✓ Tonight':g.xn?`${Math.min(g.x||0,g.xn)}/${g.xn} ${TRG[g.t].xt}`:'',good:on,on:`showW('${w.id}')`}}))}
+function trGoalRows(){if(!S||S.phase!=='season')return [];
+ return trChasing('p').filter(w=>TRG[w.tg.t]).map(w=>{const g=w.tg,T=TRAITS[g.t];let on=false;try{on=trTonight(w)}catch(e){}
+ return {i:T.i,t:T.n,who:w.name,tr:g.t,later:!on&&(!!w.inj||!curShow().ppv&&(g.t==='bigm'||g.t==='show'&&g.n>=g.need)),sub:trGoalShort(g),right:`${Math.min(g.n,g.need)}/${g.need}`,small:on?'✓ Tonight':g.xn?`${Math.min(g.x||0,g.xn)}/${g.xn} ${TRG[g.t].xt}`:'',good:on,on:`showW('${w.id}')`}})}
 window.trGoalRows=trGoalRows;
-/* who could take a trait goal today, anyone with a head start first; the goals list's link; and the sheet it opens */
-const trNear=w=>trAll(w).map(t=>({t,f:trFrac(w,t)})).sort((a,b)=>b.f-a.f||trTierOf(w,b.t)-trTierOf(w,a.t));
-const trFreeL=()=>ownList('p').filter(w=>trOpen(w)&&!w.inj&&!w.retd).map(w=>[w,(trNear(w)[0]||{f:0}).f,trHot(w)?1:0]).sort((a,b)=>b[2]-a[2]||b[1]-a[1]||b[0].pop-a[0].pop).map(x=>x[0]);
-function trGoalLink(){if(!S||S.phase!=='season'||S.camp&&S.camp.st==='on')return '';return trChasing('p').length||trRoom('p')>0&&trFreeL().length?'Ambitions':''}
+/* the goals list's link, and the sheet it opens: every ambition under way */
+function trGoalLink(){return S&&S.phase==='season'&&!(S.camp&&S.camp.st==='on')&&trChasing('p').length?'Ambitions':''}
 window.trGoalLink=trGoalLink;
-window.trFree=function(){if(typeof mpLocked==='function'&&mpLocked())return;const run=trChasing('p').filter(w=>TRG[w.tg.t]),l=trRoom('p')>0?trFreeL():[],hot=l.filter(w=>trHot(w)),rest=l.filter(w=>!trHot(w));
+window.trFree=function(){if(typeof mpLocked==='function'&&mpLocked())return;const run=trChasing('p').filter(w=>TRG[w.tg.t]);
  const goal=w=>`<div class="pf-row pf-tr"><span class="pf-l">${TRAITS[w.tg.t].i} <b>${TRAITS[w.tg.t].n}</b></span><div class="pf-s"><b>${esc(w.name)}</b> · ${esc(trGoalTxt(w.tg))}. <b>${esc(trLeftTxt(w.tg))}</b><div style="margin-top:6px"><button class="chip" onclick="trGoalDrop('${w.id}',1)">Drop the ambition</button></div></div></div>`;
- const sec=v=>{const r=run.filter(w=>!!w.tg.v===v),c=trCap('p',v);
-  if(v)return `<div class="h small mt">From your wrestlers: ${r.length} of ${c}</div>${r.map(goal).join('')}<p class="muted">${r.length>=c?`These slots are full, so nobody else will come to your office with an ambition until one is fulfilled or dropped.`:'They bring these to your office after a big night or a rough patch.'}</p>`;
-  return (c||r.length?`<div class="h small mt">${c>1?'Your picks':'Your pick'}: ${c?`${r.length} of ${c}`:r.length}</div>${r.map(goal).join('')}`:'')};
- const lock=trPk('p').f<TR_AMB?`<div class="pf-row pf-tr pf-lock"><span class="pf-l">🔒 <b>${trOwnCap()?'Your second pick':'Your pick'}</b></span><div class="pf-s">${esc(trLockTxt())}</div>${pickTrack(1)}</div>`:'';
- openModal(`<div class="h mhd mt">🎯 Ambitions</div>${trOwnCap()?'':sec(true)+lock}
- ${sec(false)}${hot.length?`<div class="h small mt">Something just happened</div>${hot.map(w=>{const e=trEv(w);return `<button class="choice" onclick="trGoalOpen('${w.id}',1)"><span class="key"><span>🔥</span></span><div><b>${esc(w.name)}</b><div class="muted tiny">${esc(e.t)} · <b style="color:var(--gold2)">${esc(e.g)}</b> · ${e.left}</div></div></button>`}).join('')}`:''}
- ${rest.length?`<div class="h small mt">${hot.length?'Everyone else':'Pick a wrestler'}</div><div class="cgrid">${rest.map(w=>{const n=trNear(w)[0],g=n&&n.f?trPeek(w,n.t):null;return wcard(w,{info:g?`${TRAITS[n.t].n} ${g.n+(g.x||0)}/${g.need+(g.xn||0)}`:'',on:`trGoalOpen('${w.id}',1)`})}).join('')}</div>`:''}
- ${trOwnCap()?lock+sec(true):''}<button class="btn ghost" onclick="closeModal()">Done</button>`)};
+ openModal(`<div class="h mhd mt">🎯 Ambitions</div>${run.map(goal).join('')}<p class="muted">${trRoom('p')<=0?`Your show can back ${TR_VIS} at once, so nobody else will come to your office with one until one is fulfilled or dropped.`:'Wrestlers bring these to your office after a big night or a rough patch.'}</p><button class="btn ghost" onclick="closeModal()">Done</button>`)};
 /* the booking sheet: whether this kind of segment can move a wrestler's goal along, and how far along it is. main: it's the main event */
 function trCardGoal(w,promo,main){const g=w&&w.own==='p'&&w.tg,G=g&&TRG[g.t];if(!G||S.phase!=='season')return null;
  if(promo?!(G.p||G.heat):G.p)return null;if(g.t==='bigm'&&!curShow().ppv||g.t==='show'&&!main)return null;
@@ -450,9 +436,9 @@ function trTickMoments(w){const now=AW();if(w.inj){w.trOut=(w.trOut||0)+1;return
  if(w.trTv!=null&&now-w.trTv===4&&w.pop>=50)trMoment(w,'idle','',1.3)}
 
 /* ---- the office door: the biggest fresh moment comes in, with at least TR_GAP weeks between visits, never in the first weeks or at
-   training camp, or with every slot for wrestlers' own ambitions taken. The GM's own pick is separate: from a profile or Goals ---- */
+   training camp, or with every slot taken. ---- */
 function trVisit(){if(!S||!S.w||S.phase!=='season'||S.camp&&S.camp.st==='on')return null;return trDoor('p')}
-function trDoor(b){if(AW()<TR_DOOR_AT||trRoom(b,1)<=0)return null;const own=ownList(b);if(own.some(w=>w.tgW!=null&&AW()-w.tgW<TR_GAP))return null;
+function trDoor(b){if(AW()<TR_DOOR_AT||trRoom(b)<=0)return null;const own=ownList(b);if(own.some(w=>w.tgW!=null&&AW()-w.tgW<TR_GAP))return null;
  const v=e=>e.s-(AW()-e.w)*.5;
  return own.filter(w=>trOpen(w)&&!w.inj&&!w.retd&&trHot(w)&&!w.trE.no).sort((a,b)=>v(b.trE)-v(a.trE)||b.pop-a.pop)[0]||null}
 window.trVisit=trVisit;
@@ -485,37 +471,28 @@ const TR_SAY={
 function trLine(w){const e=trHot(w),F=e&&TR_SAY[e.k];const l=F?F(e,e.o&&S.w[e.o]?S.w[e.o].name:'a bigger name'):[`Point me at something. Tell me what you need from me and I'll earn it.`];
  return l[Math.abs([...w.id+(e?e.w:'')].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,0))%l.length]}
 window.trMood=w=>{const e=trHot(w);return e&&!e.t?'wants a change':'has an ambition'};
-/* key: answer with the trait itself (a profile or Goals), else with its place; all: every trait, not just the three */
-function trChoiceBtns(w,fn,key,all){const o=all?trNear(w).map(x=>x.t):trOptions(w,w.tr.length+1);const K='ABC';
- return o.map((t,i)=>{const G=trPeek(w,t),T=TRAITS[t],g=T.g,own=g&&fgOf(w).includes(g);
-  return `<button class="choice" onclick="${fn}(${key?`'${t}'`:i})"><span class="key"><span>${all?T.i:K[i]}</span></span><div>${all?'':T.i+' '}<b>${esc(T.n)}</b> <span class="muted tiny">· ${TR_TN[trTierOf(w,t)]}${g&&!own?` · reaches ${FG_N[g]}${trSoft(w,t)?', softens a clash':''}`:''}</span></div><div class="muted tiny">${esc(T.d)}<div style="margin-top:4px;color:var(--text)"><b>Goal:</b> ${esc(trGoalTxt(G))}.${G.n||G.x?` <b style="color:var(--gold2)">${trHead(w,t)?'🔥 From recent shows: ':''}${esc(trLeftTxt(G))} already done</b>`:''}</div></div></button>`}).join('')}
-/* the slot still to open, and why a pick can't be set right now (a profile: nothing before the first goal) */
-/* how far off the slot is, in the same words everywhere (the user's) */
-const trToGo=()=>`${TR_AMB-trPk('p').f} to go to unlock ${trOwnCap()?'a second':'your own'} pick`;
-window.trToGo=trToGo;
-const trLockTxt=()=>`${trToGo()}.${seasonNo()<2?' You also get a slot when season two starts.':''}`;
-const trFullTxt=()=>trRoom('p')>0?'':trOwnCap()?`${trOwnCap()>1?'Your picks are':'Your pick is'} taken: ${trChasing('p').filter(w=>!w.tg.v).map(w=>w.name).join(', ')}.`:trChasing('p').length||trPk('p').f?`You can give someone an ambition yourself from season two, or once ${TR_AMB} ambitions are fulfilled (${trPk('p').f} of ${TR_AMB}).`:'';
-/* a slot that opened in the last three weeks with nobody in it: Home says so (attention.js) */
-/* the slots that opened in the last few weeks, as bits: 1 season two's, 2 the one TR_AMB fulfilled ambitions open */
-function trPickBits(){const at=trPk('p').at;return (seasonNo()===2&&S.week-seasonSpan().from<=2?1:0)|(at!=null&&AW()-at<=3?2:0)}
-function trPickNew(){if(!S||S.phase!=='season'||S.camp&&S.camp.st==='on'||trRoom('p')<=0||!trFreeL().length)return 0;return trPickBits()?trRoom('p'):0}
-/* the open slots not revealed yet (pickfx.js); seen: S.apSeen */
-window.trPickOpen=function(seen){const have=(seasonNo()>=2?1:0)|(trPk('p').f>=TR_AMB?2:0);if(!have||trRoom('p')<=0||!trFreeL().length)return 0;return seen==null?have&trPickBits():have&~seen};
-window.trPickNew=trPickNew;
-/* a moment as a line of news, and how long it stays fresh */
-function trEv(w){const e=trHot(w);if(!e)return null;const o=e.o&&S.w[e.o]?S.w[e.o].name:'',left=TR_HOT-(AW()-e.w)+(e.w<AW()?1:0);
- const t={ppv:`Won at ${e.sh}`,main:e.sh?`Main evented ${e.sh}`:'Great main event',upset:`Beat ${o||'a bigger name'}`,tag:`Keeps winning with ${o||'a partner'}`,promo:`Hot promo with ${o||'a rival'}`,story:o?`Settled it with ${o}`:'Finished a story',
-  heat:`Hot feud with ${o||'a rival'}`,squash:'Dominant squash',cheer:'Great win as a face',carry:`Great match with ${o||'an opponent'}`,quick:`Fast-paced match with ${o||'an opponent'}`,stip:`Great ${trStN(e.st)}`,rough:`Survived a rough ${trStN(e.st)}`,wild:'Great wild match',run:'Six shows in a row',
-  skid:'Four straight losses',idle:'A month off TV',turn:`Just turned ${w.al==='f'?'face':'heel'}`,back:'Back from injury',belt:`Lost the ${(S.titles[e.st]||{}).n||''} title`}[e.k]||'Something happened';
- const g=e.t&&trPeek(w,e.t);return {t,g:g?`${TRAITS[e.t].n} ${g.n+(g.x||0)}/${g.need+(g.xn||0)}`:'wants a change',left:left<=1?'1 week left':`${left} weeks left`}}
-window.trEv=trEv;
+/* the three as cards; a last trait's others wait folded up as small tiles by tier, and a tap on one shows what it does (never a wall of
+   full cards: the user's call). Each answers with its place in trOffer */
+const trAbout=(w,t)=>{const G=trPeek(w,t);return `${esc(TRAITS[t].d)}<div style="margin-top:4px;color:var(--text)"><b>Goal:</b> ${esc(trGoalTxt(G))}.${G.n||G.x?` <b style="color:var(--gold2)">${trHead(w,t)?'🔥 From recent shows: ':''}${esc(trLeftTxt(G))} already done</b>`:''}</div>`};
+const trTag=(w,t)=>{const g=TRAITS[t].g;return `<span class="muted tiny">· ${TR_TN[trTierOf(w,t)]}${g&&!fgOf(w).includes(g)?` · reaches ${FG_N[g]}${trSoft(w,t)?', softens a clash':''}`:''}</span>`};
+function trChoiceBtns(w){const o=trOffer(w),more=o.map((t,i)=>[t,i,trTierOf(w,t)]).slice(3);
+ const why=t=>{const y=trHead(w,t)?'':trWhy(w,t);return y?`<div style="color:var(--gold2);font-weight:700;margin-bottom:2px">${esc(y)}</div>`:''};
+ const cards=o.slice(0,3).map((t,i)=>`<button class="choice" onclick="trPick(${i})"><span class="key"><span>${'ABC'[i]}</span></span><div>${TRAITS[t].i} <b>${esc(TRAITS[t].n)}</b> ${trTag(w,t)}</div><div class="muted tiny">${why(t)}${trAbout(w,t)}</div></button>`).join('');
+ if(!more.length)return cards;
+ return `<div class="h small mt">Best fits</div>${cards}<details class="tvm"><summary><b>${more.length} more they qualify for</b></summary>${[1,2,3].map(k=>{const l=more.filter(x=>x[2]===k);return l.length?`<div class="tvt"><div class="h small">${TR_TN[k]}</div><div class="tvg">${l.map(([t,i])=>`<button type="button" class="tvc" aria-expanded="false" onclick="trSee(${i},this)">${TRAITS[t].i}<span>${esc(TRAITS[t].n)}</span></button>`).join('')}</div><div class="tvx" aria-live="polite"></div></div>`:''}).join('')}</details>`}
+/* a tile: its details open under its tier, one at a time; a second tap closes them */
+window.trSee=function(i,el){const w=trVisit(),t=w&&trOffer(w)[i];if(!t)return;const m=el.closest('.tvm'),was=el.classList.contains('on');
+ m.querySelectorAll('.tvc.on').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-expanded','false')});m.querySelectorAll('.tvx').forEach(x=>x.innerHTML='');if(was)return;
+ el.classList.add('on');el.setAttribute('aria-expanded','true');const d=el.closest('.tvt').querySelector('.tvx');
+ d.innerHTML=`<div>${TRAITS[t].i} <b>${esc(TRAITS[t].n)}</b> ${trTag(w,t)}</div><div class="muted tiny">${trAbout(w,t)}</div><button class="btn" onclick="trPick(${i})">Go for ${esc(TRAITS[t].n)}</button>`;
+ const sh=el.closest('.sheet'),show=()=>{const o=d.getBoundingClientRect().bottom+12-Math.min(innerHeight,sh.getBoundingClientRect().bottom);if(o>0)sh.scrollTop+=o/(window.pageZ?pageZ():1)};if(sh){show();setTimeout(show,260)}};
 function openTr(){const w=trVisit();if(!w)return closeModal();
- openModal(`<div class="h mhd mt">🎯 ${esc(w.name)} ${trMood(w)}</div><div class="scene brief ibx">${typeof voiceH==='function'?voiceH(w.id,trLine(w)):`<p>${esc(trLine(w))}</p>`}<div class="brow"><span class="muted tiny">${trHot(w).t?'Pick what they go for.':'Pick what they go for. Backing them lifts their morale.'}${trRoom('p',1)===1?' This takes the last slot for ambitions your wrestlers bring you, so nobody else will come in with one until one is fulfilled or dropped.':''}</span></div></div>
- ${trPk('p').f<TR_AMB?pickTrack():''}${trChoiceBtns(w,'trPick')}<button class="btn ghost" onclick="trPick(-1)">Not now</button>`)}
+ openModal(`<div class="h mhd mt">🎯 ${esc(w.name)} ${trMood(w)}</div><div class="scene brief ibx">${typeof voiceH==='function'?voiceH(w.id,trLine(w)):`<p>${esc(trLine(w))}</p>`}<div class="brow"><span class="muted tiny">${trLast(w)?'It’s their last trait, so they can go for anything they qualify for.':'Pick what they go for.'}${trHot(w).t?'':' Backing them lifts their morale.'}${trRoom('p')===1?` That makes ${TR_VIS} ambitions, so nobody else will come in with one until one is fulfilled or dropped.`:''}</span></div></div>
+ ${trChoiceBtns(w)}<button class="btn ghost" onclick="trPick(-1)">Not now</button>`)}
 window.openTr=openTr;
-/* i: which of the three; -1 sends them away for a while */
+/* i: its place in trOffer; -1 sends them away for a while */
 function trAnswer(i){const w=trVisit();if(!w)return null;if(i<0){w.trE.no=1;w.tgW=AW();return `${w.name} heads back to the locker room.`}
- const t=trOptions(w,w.tr.length+1)[i];if(!t||!trGoalSet(w,t,1))return null;w.tgW=AW();
+ const t=trOffer(w)[i];if(!t||!trGoalSet(w,t))return null;w.tgW=AW();
  return `${w.name} goes to work on ${TRAITS[t].i} ${TRAITS[t].n}.`}
 window.trAnswer=trAnswer;
 window.trPick=function(i){if(typeof mpLocked==='function'&&mpLocked())return;const w0=trVisit();const pics=w0&&window.picRow?picRow(w0.id):'';const t=trAnswer(i);if(!t)return closeModal();try{save()}catch(e){}try{render()}catch(e){}
@@ -523,11 +500,7 @@ window.trPick=function(i){if(typeof mpLocked==='function'&&mpLocked())return;con
  openModal(`<div class="h mhd">${i<0?'Another time':'An ambition to chase'}</div>${pics}<div class="outcome ${i<0?'':'ok'}">${esc(t)}</div>
  <button class="btn" onclick="closeModal()">${on?(left?`Call in the next one (${left} waiting) ▸`:'Line\'s clear — back to work ▸'):'Back to work'}</button>`)};
 
-/* ---- the same choice from a profile, and dropping a goal ---- */
-let TR_ID=null,TR_LIST=0;/* TR_LIST: opened from the goals list's list, so it goes back there */
-window.trGoalOpen=function(id,list,all){if(typeof mpLocked==='function'&&mpLocked())return;const w=S.w[id];if(!w||w.own!=='p'||!trOpen(w))return;if(trRoom('p')<=0)return toast(trFullTxt());const ev=trEv(w);TR_ID=id;TR_LIST=list?1:0;
- openModal(`<div class="h mhd mt">🎯 An ambition for ${esc(w.name)}</div>${ev?`<p style="margin-top:0"><b style="color:var(--gold2)">🔥 ${esc(ev.t)} · ${ev.left}</b></p>`:''}${trChoiceBtns(w,'trGoalPick',1,all)}${all?'':`<button class="btn sec" onclick="trGoalOpen('${id}',${list?1:0},1)">See every trait</button>`}<button class="btn ghost" onclick="${list?'trFree()':`showW('${id}')`}">${list?'Back':'Not now'}</button>`)};
-window.trGoalPick=function(t){if(typeof mpLocked==='function'&&mpLocked())return;const w=S.w[TR_ID];if(!w||w.own!=='p'||!trOpen(w))return closeModal();if(!trAll(w).includes(t)||!trGoalSet(w,t))return closeModal();save();render();if(!TR_LIST)return showW(w.id);toast(`${w.name} goes to work on ${TRAITS[t].n}.`);trFree()};
+/* ---- dropping a goal ---- */
 window.trGoalDrop=function(id,list,sure){if(typeof mpLocked==='function'&&mpLocked())return;const w=S.w[id];if(!w||w.own!=='p'||!w.tg)return;const g=w.tg;
  if(!sure&&(g.t==='work'||g.t==='bigm')&&g.n>0)return openModal(`<div class="h mhd mt">Drop ${esc(w.name)}'s ${TRAITS[g.t].n} ambition?</div><p class="muted" style="margin-top:0">It's a streak, so the ${esc(trLeftTxt(g))} is lost.</p><button class="btn" onclick="trGoalDrop('${id}',${list?1:0},1)">Drop the ambition</button><button class="btn sec" onclick="${list?'trFree()':`showW('${id}')`}">Keep going</button>`);
  trUntrack(w);save();render();if(list)trFree();else showW(id)};
@@ -543,11 +516,8 @@ window.trCoach=function(id){if(typeof mpLocked==='function'&&mpLocked())return;c
 function trSlotsHtml(w){const mine=w.own==='p'&&S.phase==='season';const rows=(w.tr||[]).filter(t=>TRAITS[t]).map(t=>`<div class="pf-row pf-tr"><span class="pf-l">${TRAITS[t].i} <b>${TRAITS[t].n}</b></span><div class="pf-s">${esc(trDesc(t,w))}</div></div>`);
  const g=mine&&w.tg&&TRG[w.tg.t]?w.tg:null;let free=TR_SLOTS-(w.tr||[]).length;
  if(g){free--;rows.push(`<div class="pf-row pf-tr"><span class="pf-l">🎯 <b>Going for ${TRAITS[g.t].n}</b></span><div class="pf-s">${esc(trGoalTxt(g))}. <b>${esc(trLeftTxt(g))}</b><div style="margin-top:6px">${trCoachOk(w)?`<button class="chip" onclick="trCoach('${w.id}')">🎓 Coach: +${trCoachAdd(g)} · ${money(trCoachCost())}</button> `:''}<button class="chip" onclick="trGoalDrop('${w.id}')">Drop the ambition</button></div></div></div>`)}
- for(let i=0;i<free;i++){const can=mine&&!g&&!i;rows.push(`<div class="pf-row pf-tr pf-lock"><span class="pf-l">🔒 <b>Open slot</b></span><div class="pf-s">${can?(trRoom('p')>0?`<button class="chip" onclick="trGoalOpen('${w.id}')">🎯 Give them an ambition</button>`:esc(trFullTxt())):''}</div></div>`)}
- /* a fresh moment's head start, and progress banked from a goal that was dropped */
- if(mine&&trOwnCap()&&(w.tr||[]).length<TR_SLOTS){const nr=trNear(w).filter(x=>x.f>0&&!(g&&g.t===x.t)).slice(0,4),can=!g&&trRoom('p')>0;if(nr.length)rows.push(`<div class="pf-row pf-tr"><span class="pf-l">📈 <b>Already started</b></span><div class="pf-s">${nr.map(x=>{const b=trPeek(w,x.t);return `<div style="margin-bottom:6px">${TRAITS[x.t].i} <b>${TRAITS[x.t].n}</b> · ${esc(trLeftTxt(b))}${trHead(w,x.t)?` <span class="muted">· 🔥 ${esc(trEv(w).t)}, ${trEv(w).left}</span>`:''}${can?` <button class="chip" onclick="trTrackNow('${w.id}','${x.t}')">Go for it</button>`:''}</div>`}).join('')}</div></div>`)}
+ for(let i=0;i<free;i++){const can=mine&&!g&&!i;rows.push(`<div class="pf-row pf-tr pf-lock"><span class="pf-l">🔒 <b>Open slot</b></span><div class="pf-s">${can?`They bring an ambition to your office after a big night or a rough patch.${trLast(w)?' For their last trait, they can go for anything they qualify for.':''}`:''}</div></div>`)}
  return rows.join('')}
-window.trTrackNow=function(id,t){const w=S.w[id];if(!w||w.own!=='p')return;TR_ID=id;TR_LIST=0;trGoalPick(t)};
 window.trSlotsHtml=trSlotsHtml;
 
 
@@ -618,6 +588,9 @@ function pairPlate(d){try{if(!d||!d.sides||d.sides.length<2||isSp(d))return '';c
  return `<div class="prpl" aria-label="How their crowds pair">${sides.map(ic).join(join)}${word}${bz}</div>`}catch(e){return ''}}
 window.pairK=pairK;window.pairWorst=pairWorst;window.pairChip=pairChip;window.pairDraftLine=pairDraftLine;window.pairPlate=pairPlate;
 (function(){const s=document.createElement('style');s.textContent=`
+.tvm{margin:10px 0}.tvm>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 14px;background:var(--s2);font-size:15px}.tvm>summary::-webkit-details-marker{display:none}.tvm>summary:after{content:'▾';color:var(--gold2)}.tvm[open]>summary:after{content:'▴'}
+.tvt{margin-top:14px}.tvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:6px}.tvc{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;background:var(--s2);color:var(--text);border:2px solid transparent;font:600 14px/1.15 'Barlow',sans-serif;text-align:left;cursor:pointer}.tvc.on{border-color:var(--gold)}
+.tvx:not(:empty){background:var(--s2);border-left:3px solid var(--gold);padding:12px;margin-top:6px}.tvx .btn{margin:12px 0 0}
 .pri{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:square;stroke-linejoin:miter;flex:none}
 .pr-ok{color:#7fd67a}.pr-no{color:#ff6b5f}.pr-br{color:var(--gold2)}.pr-n{color:var(--mut)}
 .tkc .tcfg i.prc{background:#000;box-shadow:inset 0 0 0 1px currentColor}.tkc .tcfg i.prc .pri{width:74%;height:74%;margin:0;vertical-align:0}

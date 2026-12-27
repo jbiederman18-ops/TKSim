@@ -52,6 +52,8 @@ v1059 star raises (starraise.js) and WAGE_K .6 -> .3, two years (4 seasons) agai
   a standard playthrough. Normal, 24 games: re-signing someone at 88+ popularity $143K -> $170K in year one, $161K -> $202K in year two;
   all renewals together the same (~$1.1M, then ~$2.0M). Seasons won, old -> new: Easy 94 -> 94%, Normal 68 -> 67%, Hard (48 games) ~24 -> ~16%
   (within luck).
+v1119 everyone starts with one trait and the GM's own picks are gone, against v1118, 28 games: stars about .1 lower and fans gained a season
+  ~20-45K fewer for both sides on every difficulty; seasons won within luck: Easy 93 -> 98%, Normal 71 -> 66%, Hard 11 -> 16%.
 """
 import argparse, asyncio, json, os, shutil, socket, statistics as st, subprocess, sys, time
 from oldbuild import checkout

@@ -212,7 +212,7 @@ async ([weeks, N, only]) => {
   let html = '', told = 0; window.toast = () => { told++ }; window.render = window.save = window.closeModal = () => {}; window.openModal = h => { html += h };
   /* a button's answer is its first line (choice buttons: key letter, title, then a muted description) */
   const label = b => { const c = b.cloneNode(true); c.querySelectorAll('.key,.muted').forEach(e => e.remove()); return c.textContent.replace(/\s+/g, ' ').trim().slice(0, 70) };
-  const btns = h => { const d = document.createElement('div'); d.innerHTML = h; return [...d.querySelectorAll('[onclick]')].map(b => ({ t: label(b), js: b.getAttribute('onclick') }))
+  const btns = h => { const d = document.createElement('div'); d.innerHTML = h; return [...d.querySelectorAll('[onclick]')].map(b => ({ t: label(b), js: b.getAttribute('onclick').replace(/^trSee\((\d+),this\)$/, 'trPick($1)') })/* a folded trait's tile answers through its Go for button */)
     .filter(b => b.t && !/^(closeModal\(\)|go\(|tab=|showW\(|openProfile|inboxNext\(|event\.stopPropagation\(\);?closeModal)/.test(b.js) && !/^(Later|Back|Close|Not now|✕)$/i.test(b.t)) };
   const res = {}, seen = {};
   /* the week is played by the attentive bot (balance-sim.js), across the season break and the offseason too */
