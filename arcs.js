@@ -226,7 +226,7 @@ const ARCS={
   also:(a,s,n)=>{const lo=s.win.includes(a.a)?a.b:s.win.includes(a.b)?a.a:null;if(lo)arcRetire(aW(lo),n,`${aW(lo).name} lost the Retirement match and walks away from the ring for good.`);if(lo===a.a)a.lost=1},
   win:(a,w,q)=>a.lost?{lost:1}:({pop:q==='great'?5:3})},
  stakes:{lane:'trait',gets:'Popularity for the winner; a hit for the loser (popularity and morale)',i:'✂️',n:'Stakes Match',need:2,
-  d:'Pick a rival and build it into a feud so big something has to go on the line: the loser pays for it.',build:'Face {B} (a match or a promo); the feud heats up each time',payoff:'A singles match against {B} with the stakes on it',heatStep:15,
+  d:'Pick a rival and build it into a feud so big something has to go on the line: the loser pays for it.',build:'Face {B} (a match or a promo); the feud heats up each time',payoff:'A singles match against {B}: the loser pays the price',heatStep:15,
   pick:A=>({}),
   step:(s,a)=>sVs(s,a.a,a.b)||sTog(s,a.a,a.b),pay:(s,a)=>{const stip=arcStoryOf(a)?.stip;return !s.nc&&sSingles(s)&&sVs(s,a.a,a.b)&&(!stip||s.stip===stip)},
   plan:(a,st)=>st==='build'?[{kind:'promo',type:'contract',a:a.a,b:a.b},{kind:'match',type:'singles',vs:[a.a,a.b]}]:[{kind:'match',type:'singles',vs:[a.a,a.b]}],
@@ -1423,6 +1423,39 @@ function arcOnCard(a,c){c=c||(S.card&&S.card.p)||[];const D=aD(a);if(!D)return f
    if(a.stage==='pay'){const p=arcPre(seg).pay;return !!(p&&p.some(x=>x===a||x&&x.a===a.a))}
    return !!D.step(seg,JSON.parse(JSON.stringify(a)))}catch(e){return false}})}
 window.arcOnCard=arcOnCard;
+/* what a segment on Book still has to be for the arcs of the people in it: every stipulation, finish and winner (or promo type)
+   is tried through the arc's own test, so what Book marks is always what will count. m: the segment, booked or half-picked.
+   One entry an arc: {a, n whose, met, stip/fin/type the choices that count (null when any does), txt the stop in words} */
+function arcWants(i,m){const out=[];try{if(!S||S.phase!=='season')return out;const c=(S.card&&S.card.p)||[],sl=c[i];if(!sl||!m)return out;const promo=sl.k==='promo';if(!promo&&(sl.k!=='match'||!sl.d))return out;
+ const ids=promo?[m.a,m.b].filter(Boolean):m.sides.flat().filter(Boolean);if(!ids.length)return out;
+ const ms=c.map((x,j)=>x&&x.k==='match'&&!x.opt?j:-1).filter(j=>j>=0),main=ms[ms.length-1]===i;
+ arcList().forEach(a=>{if(a.done||!aMine(a.a)||![a.a,a.b,a.c].some(id=>id&&ids.includes(id))||arcBlocked(a))return;const D=aD(a),pay=a.stage==='pay';if(!D||D.offShow&&!pay||pay&&(D.autoPay||!arcPayableNow(a)))return;
+  if(arcOnCard(a,c.map((x,j)=>j===i?Object.assign({},x,{d:null}):x)))return;/* another segment tonight already does it */
+  const ok=s=>{try{return pay?!!D.pay(s,JSON.parse(JSON.stringify(a))):aStepRun(D,s,a).t}catch(e){return false}};
+  const w={a,n:aW(a.a).name,pay,met:false,stip:null,fin:null,type:null,txt:pay?aPayTxt(D,a,arcStoryOf(a)):aStopWords(a,D,a.have,v=>` (${v}★+)`)};
+  if(promo){const o=m.b?null:m.a===a.a?a.b:a.a;const ks=Object.keys(PT).filter(k=>!PT[k].opp&&!(m.b&&PT[k].b==='no'));
+   const t=k=>[m.b||null].concat(o&&PT[k].b!=='no'?[o]:[]).some(b=>(b||PT[k].b!=='req')&&ok(aSegPromo({type:k,a:m.a,b})));
+   const hit=ks.filter(t);if(!hit.length)return;w.met=!!PT[m.type]&&(PT[m.type].b!=='req'||!!m.b)&&ok(aSegPromo(m));if(hit.length<ks.length)w.type=hit}
+  else{const ppv=!!curShow().ppv,ks=Object.keys(STIPS).filter(k=>k===stipKey(m)||stipOk(k,m.type,ppv,m)),fs=Object.keys(FINS);const sk=new Set(),fk=new Set();
+   w.met=ok(aSegMatch(m,main?'me':'mid'));const bare=Object.assign({},m,{nc:false});delete bare.ri;
+   const bases=m.ri?[bare,Object.assign({},m,{nc:false})]:[bare];
+   bases.forEach(b=>b.sides.forEach((x,j)=>ks.forEach(k=>fs.forEach(f=>{if(sk.has(k)&&fk.has(f))return;const s=aSegMatch(Object.assign({},b,{winner:j,stip:k,fin:f}),'me');if(s.fin===f&&ok(s)){sk.add(k);fk.add(f)}}))));
+   if(!sk.size)return;if(sk.size<ks.length)w.stip=[...sk];/* a finish is worth naming only when a clean one won't do */if(!fk.has('clean'))w.fin=[...fk]}
+  out.push(w)})}catch(e){console.warn('arc wants',e)}return out}
+window.arcWants=arcWants;
+/* a stipulation as a match you can ask for: "a Ladder match", "a Street Fight" */
+const aStipA=k=>{const n=STIPS[k].n,t=/(match|fight)$/i.test(n)?n:n+' match';return (/^"?[aeiou]/i.test(n)?'an ':'a ')+t};
+const aAn=n=>(/^[aeiou]/i.test(n)?'an ':'a ')+n;
+/* the line under a segment on Book: what the arc still needs from it, or that it's covered. go: the tab of the pick sheet that settles it */
+window.arcWantLine=function(w,m){const who=lastOf(w.n)+(/s$/.test(lastOf(w.n))?"' arc":"'s arc");if(w.met)return {ok:1,who:who+':',t:w.pay?'this is the payoff':`this is stop ${w.a.have+1}`};
+ const say=(l,f,many)=>l.length>3?many:orList(l.map(f));
+ if(w.type&&!w.type.includes(m.type))return {who,go:'x',t:'needs '+say(w.type,k=>aAn(PT[k].n),'another kind of promo')};
+ if(w.stip&&!w.stip.includes(stipKey(m)))return {who,go:'x',t:'needs '+say(w.stip,aStipA,w.stip.every(k=>STIPS[k].g==='hard')?'a hardcore stipulation':w.stip.every(k=>['hard','big'].includes(STIPS[k].g))?'a hardcore or big stipulation':'another stipulation')};
+ if(w.fin&&!w.fin.includes(finOf(m)))return {who,go:'f',t:'needs another finish: '+say(w.fin,k=>FINS[k].n,'not a clean one')};
+ return {who,t:'needs '+w.txt.charAt(0).toLowerCase()+w.txt.slice(1)}};
+/* the kinds of match and promo an arc asks for stand out in its words (html, already escaped) */
+function aMark(h){try{const l=Object.values(PT).filter(p=>!p.opp).map(p=>p.n).concat(Object.keys(STIPS).filter(k=>k!=='std'&&!STIPS[k].fd).map(k=>STIPS[k].n)).sort((x,y)=>y.length-x.length).map(n=>esc(n).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+ return h.replace(new RegExp('(^|[^\\w])((?:'+l.join('|')+')(?: match)?)(?![\\w])','g'),'$1<b class="arq">$2</b>')}catch(e){return h}}
 /* what would have to give way on a full card for the arc's next segment to fit. Nothing is changed: arcFullNote (v937) reads this to
    tell the GM what to clear. One segment gives way (never a title match, a promised match, a challenge, a tournament match, the
    Rumble or ladder match, or another arc's segment), or the arc's own people come out of whatever they were booked in.
@@ -1471,7 +1504,7 @@ window.arcBook=function(id){if(typeof mpLocked==='function'&&mpLocked())return;c
 window.arcBookQuiet=function(id){const a=arcOf(id);return !!(a&&!arcBlocked(a)&&!arcOnCard(a)&&(a.stage!=='pay'||arcPayableNow(a))&&arcFillAll(a,S.card.p)>=0)};
 
 /* ---- the progress display ---- */
-function arcNow(a){const D=aD(a);const o=a;if(a.stage==='pay'){if(arcPayableNow(a))return `Payoff: ${arcWords(o,D.payoff)}`;const e=arcPayWk(a);const pv=aNeedsPPV(D)?aPPVAt(e):'';return `Payoff: ${pv?`${pv}, `:''}week ${aSWk(e)} · ${arcWords(o,D.payoff)}`}
+function arcNow(a){const D=aD(a);const o=a;if(a.stage==='pay'){if(arcPayableNow(a))return `Payoff: ${aPayTxt(D,o,arcStoryOf(a))}`;const e=arcPayWk(a);const pv=aNeedsPPV(D)?aPPVAt(e):'';return `Payoff: ${pv?`${pv}, `:''}week ${aSWk(e)} · ${aPayTxt(D,o,arcStoryOf(a))}`}
  const lab=D.tell&&D.tell[Math.min(a.have,D.tell.length-1)];return `${lab?lab+' · ':''}Next: ${aStopWords(o,D,a.have,v=>` (${v}★+)`)}`}
 function arcLeft(a){const l=a.end-AW()+1;return l<=1?'<b class="bad">Last week</b>':`${l} weeks left`}
 /* ---- v433: how arcs look. The storyline leads; the stops are a track you can read at a glance; tapping an arc opens
@@ -1485,8 +1518,8 @@ function arcTrack(n,have,stage,done){let h='<div class="atrk">';for(let i=0;i<n;
  return h+`<i class="arcl ${have>=n?'on':''}"></i><b class="atp ${done?'on':stage==='pay'?'now':''}">★</b></div>`}
 /* the vertical road on an arc's own screen */
 function arcRoad(D,o,n,have,stage,payTxt,wid){let h='<div class="aroad">';const ez=aEase(aW(wid||(o&&o.a)));for(let i=0;i<n;i++){const on=i<have,now=stage==='build'&&i===have;const nm=aStopName(D,i);
-  h+=`<div class="ars ${on?'on':now?'now':''}"><b class="arn"><span>${on?'✓':i+1}</span></b><div class="art"><div class="arh">Stop ${i+1}${nm?` · ${esc(nm)}`:''}${now?' <em>Next</em>':''}</div><div class="ard">${esc(aStopWords(o,D,i,v=>` · ${v}★ or better`))}</div></div></div>`}
- return h+`<div class="ars pay ${stage==='pay'?'now':''}"><b class="arn"><span>★</span></b><div class="art"><div class="arh">The payoff${stage==='pay'?' <em>Next</em>':''}</div><div class="ard">${esc(payTxt)}</div></div></div></div>`}
+  h+=`<div class="ars ${on?'on':now?'now':''}"><b class="arn"><span>${on?'✓':i+1}</span></b><div class="art"><div class="arh">Stop ${i+1}${nm?` · ${esc(nm)}`:''}${now?' <em>Next</em>':''}</div><div class="ard">${aMark(esc(aStopWords(o,D,i,v=>` · ${v}★ or better`)))}</div></div></div>`}
+ return h+`<div class="ars pay ${stage==='pay'?'now':''}"><b class="arn"><span>★</span></b><div class="art"><div class="arh">The payoff${stage==='pay'?' <em>Next</em>':''}</div><div class="ard">${aMark(esc(payTxt))}</div></div></div></div>`}
 /* the reward as tags */
 function aChipSplit(t){const out=[];let d=0,cur='';const flush=()=>{cur.split(d?/$^/:/\s+and\s+(?=[a-z])/).forEach(x=>out.push(x));cur=''};
  const parts=String(t).split(/(\(|\)|;\s*|,\s*(?:and\s+)?)/);let buf='';const segs=[];parts.forEach(x=>{if(x==='(')d++;if(x===')')d--;if(!d&&x!==')'&&/^(;\s*|,\s*(and\s+)?)$/.test(x)){segs.push(buf);buf=''}else buf+=x});segs.push(buf);
@@ -1500,12 +1533,14 @@ function arcReward(D,A,o){const t=arcGain(D,A,o);const l=aChipSplit(t);
 const aFacN=L=>{const t=(S.teams||[]).find(t=>(t.type==='faction'||t.type==='trios')&&t.m.includes(L.id)&&t.m.filter(x=>aMine(x)).length>=3);return t?t.n:`${aLast(L)}'s crew`};
 const aPrev=(id,k,o)=>k==='factionwar'&&o.b&&aW(o.b)?Object.assign({},o,{fn:o.fn||aFacN(aW(id)),fn2:o.fn2||aFacN(aW(o.b))}):o;
 const aHeadOf=(id,k,o)=>{o=aPrev(id,k,o);const sid=arcStoryPick(k,id,null,o.b);const so=sid&&(ARC_STORY[k]||[]).find(y=>y.id===sid);return so?arcHead(Object.assign({a:id,k},o),so):''};
-const aPayTxt=(D,o,sl)=>arcWords(o,D.payoff)+(sl&&sl.stip&&STIPS[sl.stip]?` (${STIPS[sl.stip].n})`:'');
+/* the payoff in words; a storyline that ends in one kind of match names it up front ("A one-on-one Ladder match against …") */
+function aPayTxt(D,o,sl){const t=arcWords(o,D.payoff),k=sl&&sl.stip;if(!k||!STIPS[k]||t.includes(STIPS[k].n))return t;const m=aStipA(k).replace(/^an? /,'');
+ return /^A singles match/.test(t)?t.replace(/^A singles match/,'A one-on-one '+m):`${t}, in ${aStipA(k)}`}
 
 /* a running arc, compact: used on the Arcs tab, the profile and anywhere else that lists arcs */
 function arcRowHtml(a,tap){const D=aD(a);const A=aW(a.a);const pay=a.stage==='pay';
  return `<div class="arun"${tap?` onclick="arcOpen('${a.a}')"`:''}>${aKick(D,a.k,a.v,`${esc(A.name)}${a.fit&&arcFitKnown(A)?' ✨':''}`)}<div class="ahd sm">${esc(arcHead(a)||D.d)}</div>${arcTrack(a.need,a.have,a.stage)}
- <div class="anx"><span>${pay?'★ Payoff':`Stop ${a.have+1} of ${a.need}`}: ${esc(arcNow(a).replace(/^Payoff: /,'').replace(/Next: /,''))}</span><b>${arcLeft(a)}</b></div></div>`}
+ <div class="anx"><span>${pay?'★ Payoff':`Stop ${a.have+1} of ${a.need}`}: ${aMark(esc(arcNow(a).replace(/^Payoff: /,'').replace(/Next: /,'')))}</span><b>${arcLeft(a)}</b></div></div>`}
 window.arcRowHtml=arcRowHtml;
 /* v454: what each arc step on tonight's show did, so the reveal can play it out in that segment's box (kept two weeks) */
 /* the story beat out of a stop's booking line: "A Backstage Vignette: he leaves it all behind. Keep him…" → "He leaves it all behind." */
@@ -1528,7 +1563,7 @@ window.arcGoalRows=function(){try{if(!S||S.phase!=='season')return {rows:[],open
   const nx=(pay?'★ Payoff · ':`Stop ${a.have+1}/${a.need} · `)+arcNow(a).replace(/^Payoff: /,'').replace(/Next: /,'');
   const on=arcOnCard(a);
   const can=!on&&!D.offShow&&!(aW(a.a)||{}).inj&&!arcBlocked(a)&&(!pay||arcPayableNow(a))&&!!arcPlan(a);
-  return {i:D.i,t:aName(a.k,a.v),who:aW(a.a).name,sub:nx,on:`arcOpen('${a.a}')`,btn:can?['Book it',`arcBook('${a.a}')`]:null,right:on?'✓ On the card':left<1?'Due tonight':`Week ${(S.week||1)+left}`,small:can?(left<1?'Due tonight':`Week ${(S.week||1)+left}`):'',good:on,bad:left<1&&!on}});
+  return {i:D.i,t:aName(a.k,a.v),who:aW(a.a).name,sub:nx,subh:aMark(esc(nx)),on:`arcOpen('${a.a}')`,btn:can?['Book it',`arcBook('${a.a}')`]:null,right:on?'✓ On the card':left<1?'Due tonight':`Week ${(S.week||1)+left}`,small:can?(left<1?'Due tonight':`Week ${(S.week||1)+left}`):'',good:on,bad:left<1&&!on}});
  const hd=arcHeld().filter(a=>aMine(a.a));if(hd.length)rows.push({i:'⏸️',t:'On hold',who:'',sub:hd.map(a=>aW(a.a).name).join(', '),on:"go('arcs')",right:''});
  return {rows,open:ARC_SLOTS-l.length}}catch(e){console.warn('arc goals',e);return {rows:[],open:0}}};
 /* the profile's Arcs row */
@@ -1582,7 +1617,7 @@ const aMini=(id,sm)=>{const w=aW(id);return w&&typeof tcCard==='function'?`<span
 function arcActHtml(a){const D=aD(a);const A=aW(a.a);const pay=a.stage==='pay';const cast=[a.b,a.c].filter(id=>id&&aW(id));
  return `<button class="aact" onclick="arcOpen('${a.a}')"><div class="acol">${aMini(a.a)}${cast.length?`<div class="awith${cast.length>1?' two':''}"><small>with</small>${cast.map(id=>aMini(id,1)).join('')}</div>`:''}</div>
  <div class="abody">${aKick(D,a.k,a.v,`${ARC_LANES[a.star?'star':D.lane]}`)}<div class="ahd sm">${esc(arcHead(a)||D.d)}</div>${arcTrack(a.need,a.have,a.stage)}
- <div class="anx"><span>${pay?'★ Payoff':`Stop ${a.have+1} of ${a.need}`}: ${esc(arcNow(a).replace(/^Payoff: /,'').replace(/Next: /,''))}</span></div><div class="aleft2 ${a.end-AW()<1?'bad':''}">${arcLeft(a).replace(/<[^>]+>/g,'')}</div></div></button>`}
+ <div class="anx"><span>${pay?'★ Payoff':`Stop ${a.have+1} of ${a.need}`}: ${aMark(esc(arcNow(a).replace(/^Payoff: /,'').replace(/Next: /,'')))}</span></div><div class="aleft2 ${a.end-AW()<1?'bad':''}">${arcLeft(a).replace(/<[^>]+>/g,'')}</div></div></button>`}
 window.arcsView=function(){const l=arcList().filter(a=>aMine(a.a)&&!a.done);
  const head=typeof pageHead==='function'?pageHead('Storylines','Arcs',''):'';
  if(S.phase!=='season')return head+`<div class="card"><div class="muted">Arcs start once the season is under way.</div></div>`;
@@ -1709,7 +1744,7 @@ function arcRecHtml(ready){if(aFull())return `<div class="arec1">⭐ This week's
 .ars.now .arn{border-color:var(--gold2)}.ars.now .arn span{color:var(--gold2)}
 .ars.pay .arn{transform:none;border:0;background:#17171b;width:20px}.ars.pay .arn span{transform:none;font-size:20px;color:rgba(255,255,255,.35)}.ars.pay.now .arn{box-shadow:none}.ars.pay.now .arn span{color:var(--gold2)}
 .arh{font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:#fff}.arh em{font-style:normal;color:#111;background:var(--gold2);padding:0 5px;margin-left:4px;font-size:11px}
-.ard{font-size:14px;color:rgba(255,255,255,.7);margin-top:1px}
+.ard{font-size:14px;color:rgba(255,255,255,.7);margin-top:1px}.arq{color:var(--gold2)!important;font-weight:700}
 .arwd{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.argt{padding:4px 9px;border:1px solid rgba(207,171,85,.7);color:var(--gold2);font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.05em;background:rgba(207,171,85,.08)}
 .aleft{margin:14px 0 8px;font-size:13px;color:rgba(255,255,255,.6)}.aleft.bad{color:#ff8a7a}
 .arw{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid rgba(255,255,255,.08);padding:10px 0;color:inherit;cursor:pointer}.arw:first-of-type{border-top:0}
@@ -1778,9 +1813,9 @@ if(typeof attnItems==='function'){hookStep('attnItems','arcs.js',{around(_ai,...
  arcList().filter(a=>aMine(a.a)&&!a.done).forEach(a=>{const D=aD(a);const A=aW(a.a);if(A.inj)return;const pay=arcPayableNow(a);if(a.stage==='pay'&&(!pay||D.autoPay))return;
   const left=a.end-AW()+1;const ids=[a.a,a.b,a.c].filter(Boolean);
   const on=arcOnCard(a,c);
-  out.push({id:'arc'+a.id,g:left<=1?'must':'chance',i:D.i,h:`${A.name} · ${D.n}: ${pay?'the payoff':`step ${a.have+1} of ${a.need}`}`,d:`${pay?arcWords(a,D.payoff):aStopWords(a,D,a.have,v=>` (${v}★+)`)}. ${left<=1?`Last week — miss it and ${aPr(A,"they're")} let down.`:`${left} weeks left.`}`,
+  out.push({id:'arc'+a.id,g:left<=1?'must':'chance',i:D.i,h:`${A.name} · ${D.n}: ${pay?'the payoff':`step ${a.have+1} of ${a.need}`}`,d:`${pay?aPayTxt(D,a,arcStoryOf(a)):aStopWords(a,D,a.have,v=>` (${v}★+)`)}. ${left<=1?`Last week — miss it and ${aPr(A,"they're")} let down.`:`${left} weeks left.`}`,
    s:D.offShow&&!pay?(on?['w',`On the card: the groundswell needs ${aPr(A,'them')} off it`]:['ok','Kept off the show']):on?['ok','On the card']:[left<=1?'b':'w','Not on the card'],a:on||D.offShow&&!pay?null:['Book it',`arcBook('${a.a}')`,left<=1?1:0],gate:false,who:ids,where:`📖 ${aPr(A,'Their')} arc`,
-   chip:i=>{const d=c[i]&&c[i].d;if(!d)return null;const ws=c[i].k==='match'?d.sides.flat():[d.a,d.b];return ws.includes(a.a)?['ok',pay?`${D.n}: the payoff`:`${D.n}: step ${a.have+1}`]:null}})})}catch(e){console.warn('arc checklist',e)}return out}});window.attnItems=attnItems}
+   chip:i=>{const d=c[i]&&c[i].d;if(!d)return null;const ws=c[i].k==='match'?d.sides.flat():[d.a,d.b];if(!ws.includes(a.a))return null;const w=arcWants(i,d).find(x=>x.a===a);return !w?null:w.met?['ok',pay?`${D.n}: the payoff`:`${D.n}: step ${a.have+1}`]:(l=>['w',`${l.who} ${l.t}`])(arcWantLine(w,d))}})})}catch(e){console.warn('arc checklist',e)}return out}});window.attnItems=attnItems}
 
 /* ---- old saves: the Performance Center closes; nobody's mid-arc ---- */
 function arcMigrate(st){if(!st)return;if(!Array.isArray(st.arcHeld))st.arcHeld=[];if(!Array.isArray(st.arcs))st.arcs=[];if(Array.isArray(st.training)&&st.training.length)st.training=[];
@@ -1915,7 +1950,7 @@ for(const k in ARC_STORY)(ARC_STORY[k]||[]).forEach(x=>{const g=ARC_GEN[k+'/'+x.
   win:(a,w,q)=>({mic:.8,pop:q==='great'?3:1.5})},
  twitch:{lane:'trait',i:'🎮',n:'Chat Plays',bstep:0,gets:'Popularity, and chat picks {A:them} a new trait (or a bit of In-ring and Mic if {A:their} slots are full)',
   d:'{A} hands {A:their} career to the internet. Chat picks the stipulation every week, then chat picks who {A:they} becomes.',
-  payoff:'A match under chat\'s last pick',
+  payoff:'A match in chat\'s last pick: {S}',
   pick:A=>{const l=chatStips(A,4);return l.length>=4?{stip:l[0]}:null},
   setup:(a,A)=>{const s0=a.stip||chatStips(A,1)[0];a.stips=[s0].concat(chatStips(A,6).filter(k=>k!==s0)).slice(0,4);a.stip=s0},
   stops:[{n:'Going live',b:'A Backstage Vignette: {A:they} hands chat the controls',s:vig,p:pVig},
