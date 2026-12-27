@@ -389,7 +389,7 @@ function noTitleWhy(d){try{const ws=d.sides.flat().map(W_).filter(Boolean);const
  return 'No title fits this match.'}catch(e){return 'No title fits this match.'}}
 function titleEts(d){try{return eligibleTitles(d).map(t=>S.titles[t]).filter(Boolean)}catch(e){return []}}
 /* a belt with no champion yet: what crowning it in this match does */
-function firstSay(T,d){if(!T.inaug)return 'Winner takes it.';if(!curShow().ppv)return 'Winner is its first champion.';if(firstBig(d,true))return 'Hot feud: it starts Prestigious.';return firstHeat(d)>=FIRST_HEAT?'Starts Prestigious with a clean finish.':`First champion. Starts Prestigious at 🔥${FIRST_HEAT}+.`}
+function firstSay(T,d){if(!T.inaug)return 'Winner takes it.';if(!curShow().ppv)return 'Winner is its first champion.';const h=Math.round(firstHeat(d));if(firstBig(d,true))return `Ready: 🔥${h}. It starts Prestigious.`;return firstHeat(d)>=FIRST_HEAT?`🔥${h}, but it needs a clean finish.`:`🔥${h} of ${FIRST_HEAT}: its first champion, without the bonus.`}
 function titleTiles(d){const ets=titleEts(d);if(!ets.length)return [];const ids=d.sides.flat();
  let owed=[];try{owed=typeof tpList==='function'?tpList():[]}catch(e){}
  const out=[{x:'t:',k:'Championship',n:'Non-title',d:'No belt on the line.',fit:false,on:!d.title}];

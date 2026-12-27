@@ -53,7 +53,9 @@ function fnSteps(){const vac=tid=>!!tid&&S.titles[tid]&&!S.titles[tid].holders.l
  const belt=matches_().find(m=>m.title&&S.titles[m.title]);
  return [
   !crowned&&!inaugList().length?{ok:!!belt,t:'Put a title on the line',s:belt?`The ${esc(S.titles[belt.title].n)} title is on the line.`:'Book a champion in a match and pick their belt in the Title tab. Title matches draw casual fans.',on:belt?'':"go('book')"}:
-  {ok:crowned,t:'Crown your first champion',s:`Put a vacant title on a match. The winner is your champion${net?', and the network wants one by '+esc(md.ppv):''}.`,on:crowned?'':nx?`crownBook('${nx.id}')`:"go('book')"},
+  (()=>{const hb=inaugList().find(crownHeld),cb=card_().find(sl=>sl&&sl.k==='match'&&sl.d&&vac(sl.d.title)),t=cb?S.titles[cb.d.title]:hb||nx,bp=crownPpv(),done=!!(cb||hb);
+   return {ok:done,t:`Choose a plan for your ${t?esc(t.n):'first'} title`,s:cb?'Its first champion is crowned tonight.':hb?`Building to ${esc(crownPlan(hb).n)}.`:`${bp?'Two good ways to do it.':'Title matches draw extra fans.'}${net?` The network wants one by ${esc(md.ppv)}.`:''}`,
+    on:'',acts:done||!t?null:crownActs(t,bp)}})(),
   {ok:full,t:'Fill the card',s:`${typeof cardMatches==='function'?cardMatches(false):3} matches and the promos. Face against heel, and a match for every crowd.`,on:full?'':"go('book')"},
   liveLine(false,'Beat 3½★ in a segment and its crowd grows.')]}
 
@@ -74,14 +76,15 @@ function lnBlow(){const B=BLOW_(),hot=myHeat_(),ready=hot.filter(x=>x.h>=B);
  return {ok:!!cl,t:'Blow off your feud',s:m?(cl?'Booked with a clean finish: the biggest payoff in the game.':'Booked, but a screwy finish won\'t settle it. Make it clean.'):`${nm_(ready[0].a)} vs ${nm_(ready[0].b)} (🔥${Math.round(ready[0].h)}) in a match with a clean finish: the biggest payoff in the game.`,on:cl?'':"go('book')"}}
 function lnCrown(){const v=typeof inaugList==='function'?inaugList().filter(t=>typeof crownCan!=='function'||crownCan(t)):[];if(!v.length)return null;
  const m=matches_().find(m=>m.title&&v.some(t=>t.id===m.title));const nx=typeof crownNext==='function'?crownNext():null;
- return {ok:!!m,t:'Crown a vacant belt',s:m?`The ${esc(S.titles[m.title].n)} title is on the line.`:`${v.length} of your belts still ${v.length>1?'have':'has'} no champion. Win one clean in a feud at 🔥${FIRST_HEAT}+ and it starts Prestigious.`,on:m?'':nx?`crownBook('${nx.id}')`:"go('book')"}}
+ const q=v.map(t=>[t,crownNight(t)]).find(x=>x[1]),x=q&&q[1];
+ return {ok:!!m,t:x?`Your ${esc(q[0].n)} title: ${x.k==='short'?`🔥${x.h} of ${FIRST_HEAT}`:x.k==='dirty'?`🔥${x.h}, but it needs a clean finish`:`ready at 🔥${x.h}`}`:'Crown a vacant belt',s:x?x.k==='short'?'Crown a champion tonight without the bonus, or keep building.':'Win it clean and the belt starts Prestigious.':m?`The ${esc(S.titles[m.title].n)} title is on the line.`:`${v.length} of your belts still ${v.length>1?'have':'has'} no champion.`,on:m?'':x?"go('book')":nx?`crownBook('${nx.id}')`:"go('book')"}}
 function rtrLines(){const w=S.week,rr=RTR_END();
  if(w===rr)return [lnBlow(),lnCrown(),liveLine(true,'PPVs swing far more fans than TV.')];
  if(w===rr-1)return [lnHot(),lnSign(),liveLine(true,'The last show before a PPV adds the most hype.')];
  return [lnFeud(),liveLine(true)]}
 
-const row=(x,i,nxt)=>`<${x.on?'button':'div'} class="fnrow${x.ok?' done':''}${i===nxt?' next':''}"${x.on?` onclick="${x.on}"`:''}><span class="fnn">${x.ok?'✓':i+1}</span><span class="fnt"><b>${x.t}</b><span>${x.s}</span></span>${x.on?'<span class="fnc">›</span>':''}</${x.on?'button':'div'}>`;
-const list=st=>{st=st.filter(Boolean);/* once the card is locked in for the league, nothing here can be done until it airs */const lk=typeof ON==='function'&&ON()&&!!((S.online||{}).booked||{}).p;if(lk)st=st.map(x=>Object.assign({},x,{on:''}));const nxt=lk?-1:st.findIndex(x=>!x.ok);return `<div class="fnl">${st.map((x,i)=>row(x,i,nxt)).join('')}</div>`};
+const row=(x,i,nxt)=>`<${x.on?'button':'div'} class="fnrow${x.acts?' fn2':''}${x.ok?' done':''}${i===nxt?' next':''}"${x.on?` onclick="${x.on}"`:''}><span class="fnn">${x.ok?'✓':i+1}</span><span class="fnt"><b>${x.t}</b><span>${x.s}</span></span>${x.acts?`<span class="fnac">${x.acts.map(actHtml).join('')}</span>`:''}${x.on?'<span class="fnc">›</span>':''}</${x.on?'button':'div'}>`;
+const list=st=>{st=st.filter(Boolean);/* once the card is locked in for the league, nothing here can be done until it airs */const lk=typeof ON==='function'&&ON()&&!!((S.online||{}).booked||{}).p;if(lk)st=st.map(x=>Object.assign({},x,{on:'',acts:null}));const nxt=lk?-1:st.findIndex(x=>!x.ok);return `<div class="fnl">${st.map((x,i)=>row(x,i,nxt)).join('')}</div>`};
 const vs=()=>typeof ON==='function'&&ON()?'the other GMs':esc(S.rival||'the rival');
 window.firstNightCard=function(){if(!homeEarly())return '';const w=S.week,rr=RTR_END();
  if(w===1)return `<div class="card fnight fn1"><div class="h small" style="margin:0">Your first night</div><div class="muted tiny" style="margin:2px 0 0">Win more fans than ${vs()} this week</div>${list(fnSteps())}</div>`;

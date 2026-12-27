@@ -136,14 +136,19 @@ function attnItems(){if(!S||S.phase!=='season')return [];
    say:[[t.a,fill(pickS(SAY['t_'+t.goal]||SAY.t_seg,'tr'+t.a),{B:B?B.name:''})]],request:t.a,askT:'Promised: '+t.txt,
    chip:i=>{const s=sg.find(x=>x.i===i);if(!s)return null;return t.goal==='rest'?(s.k==='match'?['b',`${L(A)} was promised the week off`]:null):t.goal==='avoid'?(B&&together(t.a,t.b)&&together(t.a,t.b).i===i?['b',`${L(A)} wanted to avoid ${L(B)}`]:null):ok?['ok',`Counts toward ${L(A)}'s promise`]:null}})});
 
- /* belts of yours with no champion yet: book one a week until they're all crowned (go-live doesn't wait on it) */
- if(typeof inaugList==='function'&&typeof crownCan==='function'){const v=inaugList().filter(t=>crownCan(t)&&!crownHeld(t));if(v.length){
-  const tn=c.filter(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.title&&v.some(t=>t.id===sl.d.title));const nx=crownNext();
-  add({id:'inaug',g:A_MUST,i:'👑',h:v.length>1?`${v.length} titles have no champion`:`The ${v[0].n} title has no champion`,
-   d:`Put a belt on the line in any match and the winner is your first champion${sh.ppv?'':', or plan its match for a PPV on the Road'}.${nx?` Next up: ${nx.n}.`:''}`,
-   s:tn.length?['ok',`${tn.length>1?tn.length+' crowned':'One crowned'} tonight`]:['b','No title match tonight'],
-   a:nx?[tn.length?'Book another':'Book a title match',`crownBook('${nx.id}')`,tn.length?0:1]:null,gate:false,where:'🏆 The champions',
-   chip:i=>{const d=c[i]&&c[i].d;return d&&c[i].k==='match'&&d.title&&v.some(t=>t.id===d.title)?['ok','Crowns a champion']:null}})}}
+ /* belts of yours with no champion yet, one at a time: crown it tonight or build to the next PPV (x.ask: a choice, not a warning). Once
+    one is on tonight's card the others wait a week. On PPV night, a belt you built to says how the feud stands */
+ if(typeof inaugList==='function'&&typeof crownCan==='function'){const v=inaugList().filter(crownCan),bp=crownPpv(),on=t=>c.some(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.title===t.id);
+  const nt=v.map(t=>[t,crownNight(t)]).filter(x=>x[1]);
+  nt.forEach(([t,x])=>{const sh1=x.k==='short',keep=sh1&&bp&&!x.sig;if(x.k==='ready')return;const net=S.mand&&S.mand.p&&S.mand.p.k==='newchamp'&&!S.mand.p.done&&S.mand.p.due<=S.week;
+   add({id:'crn'+t.id,g:A_MUST,ask:1,i:'👑',h:sh1?`Feud at 🔥${x.h} of ${FIRST_HEAT}: not quite there`:`Feud at 🔥${x.h}, but it needs a clean finish`,
+    d:sh1?`${t.n} title: ${x.sig?'the match is signed for tonight, so crown':'crown'} a champion tonight without the bonus${keep?`, or keep building to ${bp.n}`:''}.${keep&&net?' The network wants a champion tonight.':''}`:`${t.n} title: win it clean and the belt starts Prestigious.`,
+    s:['n',''],gate:false,acts:[x.m?sh1?null:['Open the match',`crownBook('${t.id}')`,1]:['Crown tonight',`roadCrownNow('${t.id}')`,!keep],keep?['Keep building',`roadKeep('${t.id}')`]:null].filter(Boolean),where:'🏆 The champions'})});
+  const nx=v.some(on)||nt.length?null:crownNext();
+  if(nx)add({id:'inaug',g:A_MUST,ask:1,i:'👑',h:`Your ${nx.n} title needs its first champion`,d:bp?'Two good ways to do it.':'Title matches draw extra fans.',
+   s:['n',''],gate:false,acts:crownActs(nx,bp),where:'🏆 The champions'});
+  const cr=v.filter(on);if(cr.length)add({id:'crowned',g:A_MUST,i:'👑',h:`Crowning a champion: ${cr.map(t=>t.n).join(', ')}`,d:'The winner tonight is the first.',s:['ok','On the card'],gate:false,where:'🏆 The champions',
+   chip:i=>{const d=c[i]&&c[i].d;return d&&c[i].k==='match'&&d.title&&cr.some(t=>t.id===d.title)?['ok','Crowns a champion']:null}})}
 
  /* v193: the title picture — earned shots coming up soon that still need their feud built */
  if(typeof tpList==='function')tpList().forEach(e=>{if(!tpNeedsBuild(e))return;const C=e.champ[0];const tg=together(e.a,C.id);const behind=e.heat+TP_PACE*e.in<TP_READY;const ep=emptyPromo();
@@ -271,7 +276,10 @@ window.attnItems=attnItems;window.sayW=sayW;
 const GRP=[[A_MUST,'Before you go live'],[A_CH,'Chances tonight'],[A_MIND,'Keep in mind'],[A_OFF,'Front office']];
 let OPEN=null;
 function stHtml(s){if(!s||!s[1])return '';const k=s[0];return ` · <span class="${k==='ok'?'good':k==='b'?'bad':k==='w'?'warnt':'muted'}">${k==='ok'?'✓ ':k==='b'?'✗ ':''}${esc(s[1])}</span>`}
-function rowHtml(x){return `<div class="atr ${x.s&&x.s[0]==='b'?'bad':''}"><div class="atb"><b>${x.i} ${esc(x.h)}</b><div class="tiny muted">${esc(x.d)}${x.d?stHtml(x.s):stHtml(x.s).replace(/^ · /,'')}</div></div>${x.a?`<button class="mini ${x.a[2]?'on':''}" onclick="${x.a[1]}">${esc(x.a[0])}</button>`:''}</div>`}
+/* a choice's button ([label, onclick, gold, what it gets you]). Two good choices look alike: neither is gold, and each says its own upside */
+function actHtml(a){const b=`<button class="mini ${a[2]?'on':''}" onclick="${a[1]}">${esc(a[0])}</button>`;return a[3]?`<span class="atact">${b}<small>${esc(a[3])}</small></span>`:b}
+window.actHtml=actHtml;
+function rowHtml(x){return `<div class="atr ${x.s&&x.s[0]==='b'?'bad':''}${x.acts?' ask':''}"><div class="atb"><b>${x.i} ${esc(x.h)}</b><div class="tiny muted">${esc(x.d)}${x.d?stHtml(x.s):stHtml(x.s).replace(/^ · /,'')}</div></div>${x.a?`<button class="mini ${x.a[2]?'on':''}" onclick="${x.a[1]}">${esc(x.a[0])}</button>`:''}${x.acts&&x.acts.length?`<div class="atacts">${x.acts.map(actHtml).join('')}</div>`:''}</div>`}
 function attnPanel(){if(!S||S.phase!=='season'||typeof mpLockedQuiet==='function'&&mpLockedQuiet())return '';let l;try{l=attnItems()}catch(e){console.warn(e);return ''}
  if(!OPEN)OPEN={more:false,[A_MUST]:true,[A_CH]:true,[A_MIND]:true,[A_OFF]:true};
  /* on top: only what still blocks a clean go-live. Everything else waits behind one dropdown. */
@@ -280,17 +288,17 @@ function attnPanel(){if(!S||S.phase!=='season'||typeof mpLockedQuiet==='function
  const open=((S.card&&S.card.p)||[]).some(sl=>sl&&!slotFull(sl)&&!sl.opt&&(sl.k==='match'||sl.k==='promo'));const G=goalRows();
  /* the goals have their own lines, so the checklist never repeats them. A mandate that's red on top isn't a goal as well, and when a
     vacant belt and the network want the same title match, one line covers both */
- const md=S.mand&&S.mand.p;let gr=G.rows;const inj=top.findIndex(x=>x.id==='inaug');
+ const md=S.mand&&S.mand.p;let gr=G.rows;const ask=l.filter(x=>x.ask),inj=ask.findIndex(x=>x.id==='inaug');
  if(top.some(x=>x.id==='mand'))gr=gr.filter(x=>x.k!=='mand');
- else if(inj>=0&&md&&!md.done&&md.k==='newchamp'&&gr.some(x=>x.k==='mand')){const x=top[inj],g=gr.find(x=>x.k==='mand');gr=gr.filter(y=>y!==g);
-  top[inj]=Object.assign({},x,{h:'Crown a new champion',d:`${x.h}. The network pays +${money(md.cash)}, +${fmtFans(md.fans)}\u00a0fans for one ${md.due-S.week<=0?'tonight':'by '+md.ppv}.`,s:null})}
- const rest=l.filter(x=>x.g===A_MUST&&x.s[0]==='b'?false:!['mand','goal','chant'].includes(x.id));
+ else if(inj>=0&&md&&!md.done&&md.k==='newchamp'&&gr.some(x=>x.k==='mand')){const x=ask[inj],g=gr.find(x=>x.k==='mand');gr=gr.filter(y=>y!==g);
+  ask[inj]=Object.assign({},x,{d:`${x.d} The network pays +${money(md.cash)}, +${fmtFans(md.fans)}\u00a0fans for a champion ${md.due-S.week<=0?'tonight':'by '+md.ppv}.`})}
+ const rest=l.filter(x=>x.ask||x.g===A_MUST&&x.s[0]==='b'?false:!['mand','goal','chant'].includes(x.id));
  const subOf=(g,xs)=>g===A_MUST?'Handled':g===A_CH?`${xs.filter(x=>x.s[0]==='ok').length} of ${xs.length} taken`:g===A_MIND?'Risks on tonight\'s card':'Deadlines that aren\'t on the card';
  const secs=GRP.map(([g,t])=>{const xs=rest.filter(x=>x.g===g);if(!xs.length)return '';
   return `<details class="atg" ${OPEN[g]?'open':''} ontoggle="attnOpen('${g}',this.open)"><summary><span>${t}</span><span class="tiny muted">${subOf(g,xs)}</span></summary><div class="atl">${xs.map(rowHtml).join('')}</div></details>`}).join('');
  const cnt=GRP.map(([g,t])=>{const n=rest.filter(x=>x.g===g).length;return n?`${n} ${g===A_MUST?'handled':g===A_CH?(n>1?'chances':'chance'):g===A_MIND?'to keep in mind':'front office'}`:''}).filter(Boolean).join(' · ');
  return `<div class="card attn todo"><div class="row sb"><div class="h small" style="margin:0">Tonight's to-do</div>${top.length?`<span class="tg bad">${top.length} to fix</span>`:open?'':'<span class="tg good">Ready</span>'}</div>
- <div class="tdb">${top.length?`<div class="atl attop">${top.map(rowHtml).join('')}</div>`:open&&!gr.length?'<div class="muted tiny" style="margin-top:6px">✓ Nothing else needs you before the show.</div>':''}
+ <div class="tdb">${top.length?`<div class="atl attop">${top.map(rowHtml).join('')}</div>`:''}${ask.length?`<div class="atl atask">${ask.map(rowHtml).join('')}</div>`:!top.length&&open&&!gr.length?'<div class="muted tiny" style="margin-top:6px">✓ Nothing else needs you before the show.</div>':''}
  ${goalsHtml(gr,G)}
  ${rest.length?`<details class="atmore" ${OPEN.more?'open':''} ontoggle="attnOpen('more',this.open)"><summary><span>Everything else</span><span class="tiny muted">${cnt}</span></summary>${secs}</details>`:''}</div>
  <div class="tiny muted" style="margin-top:8px"><a href="#" class="icl" onclick="openBrief();return false" style="color:var(--gold2)">📰 See your week's news ›</a></div></div>`}
@@ -377,6 +385,11 @@ function goalRows(){const rows=[];
   else{let lv=null;try{lv=typeof mandLive==='function'?mandLive(md):null}catch(e){}const st=lv&&lv.s==='n'&&/^Nothing booked/.test(lv.t||'')?'':{y:'On track',m:'Could happen',n:'Not yet',x:'Not this week'}[lv&&lv.s]||'';
    const how=typeof mandHow==='function'&&!(lv&&lv.s==='y')?mandHow(md):'';
    rows.push({k:'mand',i:M.i,t:M.n,sub:`${lv&&lv.t?lv.t+'\u00a0· ':''}${how?how+' · ':''}+${money(md.cash)},\u00a0+${fmtFans(md.fans)}\u00a0fans`,right:st,small:left<=0?'Due tonight':`${left} wk${left>1?'s':''} left`,good:lv&&lv.s==='y',bad:left<=0&&!(lv&&lv.s==='y')})}}
+ /* the belts you're building to a PPV */
+ if(typeof crownPlan==='function')inaugList().forEach(t=>{const p=crownPlan(t),n=crownNight(t),r=n&&n.k==='ready';if(!r&&!(p&&p.in>0))return;const L=S.w,vs=p&&p.full?p.x.sides.map(q=>q.map(id=>lastOf(L[id].name)).join(' & ')).join(' vs '):'';
+  const hot=r||p.full&&p.h>=FIRST_HEAT,nm=r?curShow().name:p.n;
+  rows.push({k:'crown',i:'👑',t:r||hot?`Ready for ${nm}: 🔥${r?n.h:p.h}`:`Building to ${nm}${p.full?`: 🔥${p.h} of ${FIRST_HEAT}`:''}`,sub:!r&&!p.full?`Pick who fights for the ${t.n} title`:`${t.n} title${vs?` · ${vs}`:''} · ${hot?'Win it clean and the belt starts Prestigious':`Get this feud to ${FIRST_HEAT} and the belt starts Prestigious`}`,
+   btn:r&&n.m?null:r?['Book it',`roadCrownNow('${t.id}')`]:[p.full?'Open':'Pick',`roadCrown('${t.id}')`],right:r&&n.m?'✓ On the card':'',small:r?'':`${p.in} wk${p.in>1?'s':''} left`,good:hot})});
  {if(typeof weekTick==='function'&&(!S.goal||!S.goal.p||S.goal.p.w!==AW()))weekTick();const g=S.goal&&S.goal.p;
   if(g&&g.w===AW()&&!g.done&&typeof GOALS!=='undefined'&&GOALS[g.k]){const G=GOALS[g.k];let lv=null;try{lv=typeof goalLive==='function'?goalLive(g.k):null}catch(e){}
    const st=lv&&lv.s==='n'&&/^Nothing booked/.test(lv.t||'')?'':{y:'On track',m:'Could happen',n:'Not yet',x:'Not this week'}[lv&&lv.s]||'';

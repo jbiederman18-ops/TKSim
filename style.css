@@ -736,6 +736,8 @@ span.smeter.smeter{position:relative;display:inline-block;line-height:1;letter-s
 .atr .atb{min-width:0}.atr b{font-weight:700;font-size:14px}
 .atr .mini{margin-top:0;flex:none}
 .atr.bad b{color:#ffd9d3}
+.atr.ask{flex-wrap:wrap}.atr.ask .atb{flex:1 1 100%}.atacts{display:flex;gap:8px;width:100%}.atr .atacts .mini{flex:1 1 0;min-width:0;white-space:normal}.atact{flex:1 1 0;min-width:0;display:flex;flex-direction:column}.atact .mini{width:100%;flex:none!important}.atact small{margin-top:5px;font-size:12.5px;line-height:1.35;color:var(--mut)}.todo .atask{margin-top:10px;border-left:3px solid var(--gold);padding-left:9px}.atask .atr:first-child{border-top:0}
+.mcbig{margin:0 0 6px;padding:9px 12px;background:var(--gold);color:#140e02;text-align:center}.mcbig b{display:block;font:800 italic 19px/1.15 'BC','Barlow Condensed',sans-serif}.mcbig span{display:block;margin-top:2px;font-size:13px;font-weight:600}
 .slot .tags .tg{margin:2px 4px 2px 0}
 .pips{letter-spacing:1.5px;white-space:nowrap;line-height:1}.pips b{color:var(--gold);font-weight:400}.pips i{font-style:normal;color:#3a3b42}.pips.q i{color:var(--mut)}
 .mpip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0 2px}
@@ -851,7 +853,7 @@ html.lk-hy header.top .hud .hudc em.hnet{color:var(--ink);font-size:.9em}
 html.lk-hy header.top .hud .hudc em.hnet i.hl{margin-left:0}
 
 html.lk-hy main.t-book>.row.bkacts{margin:6px 0 10px!important}
-html.lk-hy .tlrow .trc{flex:none;display:flex;align-items:center}html.tcards .tlrow .tkc :is(.tcbelt,.tcbp){display:none}
+html.lk-hy .tlrow .trc{flex:none;display:flex;align-items:center;gap:6px}html.tcards .tlrow .tkc :is(.tcbelt,.tcbp){display:none}
 /* a belt's standing: the bar, and the word for it at its end */
 .trs{display:flex;align-items:center;gap:10px;margin-top:8px}.trs .trb{flex:1;margin:0}.trs>b{flex:none;min-width:76px;text-align:right;font:700 13px/1 'BC',sans-serif;letter-spacing:.04em;color:#d6d2c8}.chip .inf{font-style:normal;font-size:.8em}
 /* Office: a contract running out — the wrestler, what they ask, and the price to sign now */
@@ -1544,6 +1546,7 @@ html.lk-hy .hnew{display:inline-block;vertical-align:middle;margin-left:6px;padd
 html.lk-hy .fnight .fnl{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 html.lk-hy .fnight .fnrow{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:9px 11px;border:1px solid var(--line);background:none;color:var(--text);text-align:left;font:inherit;cursor:default}
 html.lk-hy .fnight button.fnrow{cursor:pointer}
+html.lk-hy .fnight .fn2{flex-wrap:wrap}html.lk-hy .fnight .fn2 .fnt{flex:1 1 70%}html.lk-hy .fnight .fnac{display:flex;gap:8px;width:100%}html.lk-hy .fnight .fnac .mini{flex:1 1 0;min-width:0;margin:0;white-space:normal}
 html.lk-hy .fnight .fnrow.next{border-color:var(--gold)}
 html.lk-hy .fnight .fnrow.done{opacity:.6}
 html.lk-hy .fnight .fnn{flex:0 0 26px;height:26px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);font:800 14px 'BC',sans-serif;color:var(--gold2)}

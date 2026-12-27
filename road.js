@@ -50,11 +50,13 @@ function roadSet(P){const out=[];try{spKeysFor(P.w).forEach(k=>out.push([SPK[k].
 const LV=['','Idea','Heating up','Official','Ready'];
 /* the two whose feud carries the match: the hottest pair on opposite sides */
 function lead(sides){let b=null;sides.forEach((s,i)=>sides.slice(i+1).forEach(t=>s.forEach(x=>t.forEach(y=>{if(x&&y){const h=heatOf(x,y);if(!b||h>b.h)b={a:x,b:y,h}}}))));return b}
+/* a belt still waiting for its first champion stays on the match it's planned for, also once the match is signed or while someone in it is still to be picked */
+const newBelt=k=>{const t=k&&S.titles[k];return !!(t&&t.inaug&&!t.holders.length&&t.br==='p')};
 function roadCard(at){const P=at?ppvs().find(p=>p.at===at):cur();if(!P)return null;const rows=[],mine=plans().filter(x=>x.w===P.at).map(clean),took=new Set();
  const add=r=>{const L=lead(r.sides);r.ids=r.sides.flat().filter(Boolean);r.full=r.sides.flat().every(Boolean);r.a=L&&L.a;r.b=L&&L.b;r.h=L?L.h:0;r.P=P;r.pl=r.pl||null;r.inj=r.ids.filter(id=>W(id).inj>0);
   r.st=r.set?(r.h>=FEUD_PAY?4:3):r.h>=FEUD_BREW?2:1;rows.push(r)};
  const dated=x=>{const k=key(x.a,x.b);if(!mineW(x.a)||!mineW(x.b)||rows.some(r=>r.set&&key(r.a,r.b)===k))return;const pl=mine.find(p=>p.type==='singles'&&p.sides[0][0]&&p.sides[1][0]&&key(p.sides[0][0],p.sides[1][0])===k);if(pl)took.add(pl.id);
-  add({id:'d'+x.a+'~'+x.b,set:1,type:'singles',sides:pl?pl.sides:[[x.a],[x.b]],t:x.t,tag:x.tag,why:x.why,pl})};
+  add({id:'d'+x.a+'~'+x.b,set:1,type:'singles',sides:pl?pl.sides:[[x.a],[x.b]],t:x.t||pl&&newBelt(pl.title)&&pl.title||'',tag:x.tag,why:x.why,pl})};
  (S.promises||[]).filter(x=>x.week===P.w).forEach(x=>dated({a:x.a,b:x.b,t:x.title||'',tag:x.kind==='shot'?'Owed':x.kind==='contract'?'Signed':'Promised',why:x.why||''}));
  try{tpList().filter(e=>e.week===P.w&&e.champ&&e.champ.length===1&&!e.B).forEach(e=>dated({a:e.a,b:e.champ[0].id,t:e.title,tag:'Owed',why:e.lab}))}catch(e){console.warn('road',e)}
  mine.filter(x=>!took.has(x.id)).forEach(x=>add({id:'n'+x.id,type:x.type,sides:x.sides,t:x.title||'',pl:x}));
@@ -161,7 +163,7 @@ const same=(m,r)=>m.type===r.type&&m.sides.flat().length===r.ids.length&&m.sides
 const slotOf=r=>S.card.p.findIndex(sl=>sl&&sl.k==='match'&&sl.d&&same(sl.d,r));
 /* on the night, a match that's on the card but not yet the way it was planned */
 function offPlan(r){if(r.P.in||!r.pl)return null;const i=slotOf(r);if(i<0)return null;const d=S.card.p[i].d,m=realMatch(r);if(!m)return null;const win=r.pl.win==null?null:d.sides.findIndex(s=>s.includes(r.sides[r.pl.win][0]));
- return d.stip!==m.stip||win!=null&&win!==d.winner?{i,stip:m.stip,win}:null}
+ const t=m.title&&m.title!==d.title&&newBelt(m.title)?m.title:'';return d.stip!==m.stip||t||win!=null&&win!==d.winner?{i,stip:m.stip,win,t}:null}
 /* tonight's stop is on the card: the two together, the one booked from here, or the planned one booked by hand */
 function booked(r){if(r.P.in<=0)return slotOf(r)>=0;if(r.a&&onCard(r.a,r.b))return true;const ids=d=>d.sides?d.sides.flat():[d.a,d.b],c=S.card.p.filter(sl=>sl&&sl.d&&sl.k!=='chal').map(sl=>sl.d);
  const did=r.pl&&r.pl.did;if(did&&did.w===AW()&&c.some(d=>did.ids.every(x=>ids(d).includes(x))&&(d.type===did.t)))return true;
@@ -185,7 +187,7 @@ window.roadBook=function(id){if(stop_())return;const r=rowOf(id),s=r&&planned(r)
 const didAt=r=>{const d=r.P.in>0&&r.pl&&r.pl.did;return d&&d.w===AW()?S.card.p.findIndex(sl=>sl&&sl.d&&sl.d.type===d.t&&d.ids.every(x=>(sl.d.sides?sl.d.sides.flat():[sl.d.a,sl.d.b]).includes(x))):-1};
 window.roadUndo=function(id){if(stop_())return;const r=rowOf(id);if(!r)return;const i=didAt(r);if(i<0)return;S.card.p[i].d=null;edit(r,{did:undefined});save();render()};
 /* on the night: the plan's stipulation and winner, for a match that was already on the card */
-function usePlan(r){const o=offPlan(r);if(!o)return false;const d=S.card.p[o.i].d;d.stip=o.stip;if(o.win!=null)d.winner=o.win;delete d.fin;return true}
+function usePlan(r){const o=offPlan(r);if(!o)return false;const d=S.card.p[o.i].d;d.stip=o.stip;if(o.t)d.title=o.t;if(o.win!=null)d.winner=o.win;delete d.fin;return true}
 window.roadUse=function(id){if(stop_())return;const r=rowOf(id);if(r&&usePlan(r)){save();render();toast('Booked the way you planned it.')}};
 /* every match's next stop, into whatever is still open */
 /* with no way picked, a match waits for you to choose one */
@@ -213,8 +215,24 @@ window.roadWin=(id,i)=>change(id,r=>({win:r.pl&&r.pl.win===i?null:i}));
 window.roadStip=(id,k)=>change(id,()=>STIPS[k]?{stip:k}:null);
 window.roadTitle=(id,k)=>change(id,r=>r.set?null:{title:k});
 window.roadMain=id=>change(id,r=>({main:!(r.pl&&r.pl.main)}));
+/* Build to: a match for a belt with no champion yet, on the next PPV. Opens the one that's there, else starts one with the belt on it */
+window.roadCrown=function(tid){const t=S.titles[tid];if(!t||t.holders.length||stop_())return;let x=crownPlan(t);
+ if(!x||x.in<=0){const n=crownPpv();if(!n)return;const at=AW()+n.w-S.week,c=roadCard(at);if(!c)return;if(room(c)<=0)return toast(`${n.n} is full. Drop a match first.`);
+  const ty=t.kind==='singles'?'singles':t.kind==='tag'?'tag':'trios';edit({pl:null,P:c.P,type:ty,sides:blank(ty,[]),t:tid},{});x=crownPlan(t);if(!x)return}
+ RW=x.x.w;const r=roadCard(RW).rows.find(r=>r.pl&&r.pl.id===x.x.id);OPEN=new Set(r?[r.id]:[]);SHUT=new Set(roadCard(RW).rows.filter(q=>q!==r).map(q=>q.id));AT='';save();if(typeof tab!=='undefined'&&tab==='road')render();else go('road');if(r)show(r.id)};
+/* PPV night: the planned match goes on with its belt */
+window.roadCrownNow=function(tid){if(stop_())return;const p=crownPlan(S.titles[tid]);if(!p)return;const r=roadCard(p.x.w).rows.find(r=>r.pl&&r.pl.id===p.x.id);if(!r)return;if(offPlan(r))return roadUse(r.id);
+ if(!planned(r))return toast(r.inj.length?`${r.inj.map(id=>lastOf(W(id).name)).join(' and ')} can't go tonight.`:'Someone in this match is already booked tonight.');roadBook(r.id)};
+/* the feud isn't there yet: the whole match comes off tonight's card and its plan moves to the next PPV, with the build still to set */
+window.roadKeep=function(tid){if(stop_())return;const t=S.titles[tid],n=crownPpv(),x=crownNight(t);if(!n||!x||x.sig)return;const l=plans(),at=AW()+n.w-S.week;let p=x.p&&l.find(q=>q.id===x.p.x.id);
+ if(!p){const m=x.m;p={id:l.reduce((k,q)=>Math.max(k,q.id||0),0)+1,type:m.type,sides:m.sides.map(s=>s.slice()),stip:m.stip||'std',title:tid,win:m.winner,nx:''};l.push(p)}
+ p.w=at;delete p.way;delete p.did;delete p.main;keepPlans(l);if(x.i>=0)S.card.p[x.i].d=null;
+ save();render();toast(`Building to ${n.n}.${x.i>=0?" The match is off tonight's card.":''}`)};
+/* how a belt with no champion yet is coming along, on its match's card */
+function beltHtml(r){if(!newBelt(r.t))return '';const p=crownPlan(S.titles[r.t]);if(!p||!p.full||!r.pl||p.x.id!==r.pl.id)return '';const hot=p.h>=FIRST_HEAT;
+ return `<div class="rdbt" role="group"><b>${hot?`Ready for ${esc(r.P.n)}: 🔥${p.h}`:r.P.in>0?`Building to ${esc(r.P.n)}: 🔥${p.h} of ${FIRST_HEAT}`:`🔥${p.h} of ${FIRST_HEAT}: not quite there`}</b><i class="rdbm"><u style="width:${Math.min(100,p.h/FIRST_HEAT*100)}%"></u></i><small>${hot?'Win it clean and the belt starts Prestigious.':r.P.in>0?`Get this feud to ${FIRST_HEAT} and the belt starts Prestigious.`:'It crowns a champion tonight without the bonus.'}</small></div>`}
 /* who's in it changed: the title and the stops keep whatever still fits */
-function recast(r,type,sides){const ids=sides.flat().filter(Boolean),et=titlesFor(type,sides),w=r.pl&&r.pl.way;const o={type,sides,title:titlesFor(type,sides,1).includes(r.t)?r.t:sides.flat().every(Boolean)&&!r.full?et[0]||'':''};if(r.pl&&r.pl.win>=sides.length)o.win=null;
+function recast(r,type,sides){const ids=sides.flat().filter(Boolean),et=titlesFor(type,sides),w=r.pl&&r.pl.way;const o={type,sides,title:titlesFor(type,sides,1).includes(r.t)||newBelt(r.t)&&!sides.flat().every(Boolean)&&kindOk(S.titles[r.t].kind,type)?r.t:sides.flat().every(Boolean)&&!r.full?et[0]||'':''};if(r.pl&&r.pl.win>=sides.length)o.win=null;
  if(w&&w.k==='own')o.way=Object.assign({},w,{s:w.s.map(x=>{if(!x)return null;const y=Object.assign({},x);if(!ids.includes(y.w))delete y.w;['v','v2'].forEach(f=>{if(ids.includes(y[f]))delete y[f]});return y})});return o}
 window.roadType=(id,t)=>change(id,r=>r.set||!TYPES.includes(t)?null:recast(r,t,blank(t,r.sides)));
 window.roadWho=function(id,i,j){if(stop_())return;const r=rowOf(id);if(!r)return;if(r.set)return showW(r.sides[i][j]);const P=r.P,others=new Set(roadCard(P.at).rows.filter(x=>x.id!==id).flatMap(x=>x.ids)),here=r.sides.flatMap((s,a)=>s.filter((x,b)=>x&&(a!==i||b!==j))),opp=r.sides.filter((s,n)=>n!==i).flat().find(Boolean);
@@ -283,7 +301,7 @@ function owedRow(x){const lk=busy();return `<div class="rdow${x.bad?' bad':''}">
 const pic=(id,w,on)=>id&&typeof tcCard==='function'?tcCard(W(id),{noWear:true}).replace('<div class="',`<div style="--w:${w}px" onclick="${on||`showW('${id}')`}" class="`):id?face(W(id)):`<span class="rdno" style="width:${w}px;height:${Math.round(w*1.38)}px">?</span>`;
 function bar(){let n=0;try{n=feudList('p').filter(f=>f.h>=8).length}catch(e){}
  return `<button class="rdback" onclick="go('book')">‹ ${S.phase==='season'?'Back to the card':'Back'}</button><div class="rdseg" role="group" aria-label="Road views">${VIEWS.map(([k,t])=>`<button class="${tab===k?'on':''}" aria-pressed="${tab===k}" onclick="go('${k}')">${t}${k==='feuds'&&n?` <b>${n}</b>`:''}</button>`).join('')}</div>`}
-function whyTxt(r){const l=[];const t=r.t&&S.titles[r.t];if(t)l.push(`${esc(t.n)} title`+(t.inaug&&!t.holders.length?`, its first champion (starts Prestigious at 🔥${FIRST_HEAT}+)`:''));const p=r.pl;if(p&&p.stip&&p.stip!=='std'&&STIPS[p.stip])l.push(esc(STIPS[p.stip].n));if(r.why)l.push(esc(r.why));
+function whyTxt(r){const l=[];const t=r.t&&S.titles[r.t];if(t)l.push(`${esc(t.n)} title`+(t.inaug&&!t.holders.length?', its first champion':''));const p=r.pl;if(p&&p.stip&&p.stip!=='std'&&STIPS[p.stip])l.push(esc(STIPS[p.stip].n));if(r.why)l.push(esc(r.why));
  const ar=r.a&&arcFor(r.a,r.b);if(ar)l.push(`${ln(ar.a)}'s arc`);if(r.a)l.push(r.h>=1?esc(heatName(r.h)):'No feud yet');return l.join(' · ')}
 const sel=(lab,on,opts,cur,x)=>`<select class="rdsel" aria-label="${lab}" onchange="${on}"${x||''}>${opts.map(([k,t])=>`<option value="${k}"${k===cur?' selected':''}>${esc(t)}</option>`).join('')}</select>`;
 /* the two sides: tap a card to change who it is, Win under each one like on Book */
@@ -312,11 +330,11 @@ function footHtml(r,open,lk){const P=r.P,L=(a,b,c)=>`<div class="rdft"><div><sma
  if(!w||!w.steps.slice(Math.max(0,w.i)).some(Boolean))return L('Next','Plan the build',go('roadOpen','Plan it'));const f=w.steps.findIndex((x,j)=>x&&j>=w.i);return L(wks(f-w.i),esc(says(r,w.steps[f])))}
 function rowHtml(r,c){const lk=busy(),open=isOpen(r,c),pl=r.pl||{},P=r.P,et=r.set?[]:titlesFor(r.type,r.sides,1),m={type:r.type,sides:r.sides,stip:pl.stip||'std',winner:pl.win||0,title:r.t};
  const tags=`${pl.main?'<span class="tg rdtag">Main event</span>':''}${r.tag?`<span class="tg rdtag">${r.tag}</span>`:''}`,meter=r.a?`<div class="rdst" role="img" aria-label="Build: ${LV[r.st]}">${[1,2,3,4].map(i=>`<i class="${i<=r.st?'f':''}"></i>`).join('')}</div><div class="rdlv">${LV[r.st]}</div>`:'',tog=`<button class="rdlk rdtog" aria-expanded="${open}" onclick="roadOpen('${r.id}')">${open?'Close ▴':'Plan ▾'}</button>`;
- if(!open)return `<div class="card rdm" id="rd-${r.id}"><div class="rdtop">${sidesHtml(r,false,lk)}<div class="rdtx">${tags?`<div class="rdtags">${tags}</div>`:''}<div class="rdnm">${vs(r)}</div><div class="muted rdwh">${whyTxt(r)}</div>${meter}</div></div>${footHtml(r,false,lk)}<div class="rdcl">${pl.nx?`<span class="muted">Then: ${esc(pl.nx.split('\n')[0])}</span>`:'<span></span>'}${tog}</div></div>`;
+ if(!open)return `<div class="card rdm" id="rd-${r.id}"><div class="rdtop">${sidesHtml(r,false,lk)}<div class="rdtx">${tags?`<div class="rdtags">${tags}</div>`:''}<div class="rdnm">${vs(r)}</div><div class="muted rdwh">${whyTxt(r)}</div>${beltHtml(r)||meter}</div></div>${footHtml(r,false,lk)}<div class="rdcl">${pl.nx?`<span class="muted">Then: ${esc(pl.nx.split('\n')[0])}</span>`:'<span></span>'}${tog}</div></div>`;
  const sp=r.full?Object.entries(STIPS).filter(([k,x])=>k==='std'||!x.once&&stipAvail(x,m,true)):[['std',STIPS.std]],st=STIPS[pl.stip]||STIPS.std;
  return `<div class="card rdm rdopen" id="rd-${r.id}"><div class="rdhead"><div><div class="rdnm">${vs(r)}</div><div class="muted rdwh">${whyTxt(r)}</div></div>${tog}</div><div class="rdcols"><div>${tags?`<div class="rdtags">${tags}</div>`:''}${sidesHtml(r,true,lk)}
  <div class="rdopts">${r.set?'':sel('Match type',`roadType('${r.id}',this.value)`,TYPES.map(t=>[t,t==='singles'?'One-on-one':shape(t).n]),r.type,lk?' disabled':'')}${sel('Stipulation',`roadStip('${r.id}',this.value)`,sp.map(([k,x])=>[k,k==='std'?'No stipulation':`${x.n}${stipPrice(k,'p')?` · $${stipPrice(k,'p')}K`:''}`]),sp.some(x=>x[0]===pl.stip)?pl.stip:'std',lk?' disabled':'')}${et.length?sel('Title',`roadTitle('${r.id}',this.value)`,[['','No title']].concat(et.map(t=>[t,`${S.titles[t].n} title${S.titles[t].holders.length?'':' (vacant)'}`])),r.t||'',lk?' disabled':''):''}<button class="chip rdme ${pl.main?'on':''}" ${lk?'disabled':''} aria-pressed="${!!pl.main}" onclick="roadMain('${r.id}')">Main event</button></div>${st!==STIPS.std?`<small class="muted rdsd">${esc(st.d)}</small>`:''}
- ${meter}</div><div>${buildHtml(r,lk)}${footHtml(r,true,lk)}</div><div>
+ ${beltHtml(r)||meter}</div><div>${buildHtml(r,lk)}${footHtml(r,true,lk)}</div><div>
  <div class="rdl">What happens next</div><textarea class="rdta" maxlength="280" rows="2" ${lk?'disabled':''} aria-label="What happens next" placeholder="Where does this go after ${esc(P.n)}?" oninput="roadNote('${r.id}',-1,this.value)">${esc(pl.nx||'')}</textarea>${lk?'':nextIdeas(r).map((t,i)=>(pl.nx||'').includes(t)?'':`<button class="rdni" onclick="roadIdea('${r.id}',${i})">+ ${esc(t)}</button>`).join('')}
  ${r.set||lk?'':`<button class="rdlk rddrop" onclick="roadDrop('${r.id}')">Drop this match</button>`}</div></div></div>`}
 window.roadView=function(){const c=S.phase==='season'?roadCard():null;if(!c)return bar()+`<div class="card"><div class="muted">The road to the next PPV starts with the new season.</div></div>`;
@@ -354,6 +372,7 @@ const st=document.createElement('style');st.textContent=`
 .card.rdm{padding:0}.rdtop{display:flex;gap:12px;align-items:center;padding:14px}.rdpr{display:flex;gap:6px;flex:none;align-items:flex-start}.rdtx{flex:1;min-width:0;position:relative}
 .rdnm{font:800 italic 19px/1.05 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;margin-bottom:4px;overflow-wrap:anywhere}.rdwh{font-size:13.5px;line-height:1.35}
 .rdtag{display:inline-block;margin:0 0 6px;color:var(--gold2)}.rdx{position:absolute;top:-12px;right:-12px;width:44px;height:44px;background:none;border:0;color:var(--mut);font-size:15px;cursor:pointer}
+.rdbt{margin:9px 0 5px}.rdbt b{display:block;font-size:14px}.rdbt small{display:block;color:var(--mut);font-size:12.5px;line-height:1.35}.rdbm{display:block;height:6px;margin:5px 0;background:var(--s3)}.rdbm u{display:block;height:6px;background:var(--gold)}
 .rdst{display:flex;gap:3px;margin:9px 0 5px}.rdst i{flex:1;height:6px;background:var(--s3)}.rdst i.f{background:var(--gold)}.rdlv{font:700 13px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--gold2)}
 .rdft{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;background:var(--s2);border-top:1px solid var(--line)}.rdft small,.rdft b{display:block}.rdft>div{min-width:0}.rdok{flex:none;font:800 italic 15px/1 'BC','Barlow Condensed',sans-serif;text-transform:uppercase}
 html.lk-hy .mini.rdb{flex:none;background:var(--gold);color:var(--ink);padding:12px 14px;font-size:15px}

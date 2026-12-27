@@ -91,7 +91,9 @@ function mcFans(o,it){const s=it.s,tot=qhFd(o,it),g=s.fg;let chips='';
  else if(s.fi&&s.fi.length&&typeof fgIc==='function')chips=s.fi.map(([k,v],i)=>`<span class="mcc ${v>0?'up':'dn'}" style="--fgc:${FG_C[k]||'#fff'};--i:${i}" title="${esc(FG_N[k]||k)}">${fgIc(k)}<b>${v>0?'▲':'▼'}</b></span>`).join('');
  const lo=typeof qhLoIcon==='function'?qhLoIcon(s):'';
  return `<div class="mcfx">${chips||'<span class="mcc nil">No crowd moved</span>'}<span class="mctot ${tot>0?'good':tot<0?'bad':''}">${lo?`<span class="twfi">${lo}</span>`:''}${qhFmt(tot)}</span>${mx}</div>`}
-function mcNote(s){const ns=s.notes||[];
+/* a belt's first champion made at a PPV (applyMatch's note): its own gold box, whatever else happened in the match */
+const MC_BIG=/^👑 ((?:A star is|Stars are) made!) (.+)$/u;
+function mcNote(s){const bg=(s.notes||[]).map(n=>MC_BIG.exec(n)).filter(Boolean),ns=(s.notes||[]).filter(n=>!MC_BIG.test(n));
  /* the arc stops on this segment, any GM's: the segment carries them (seg.ae, arcs.js); a night aired before v976 has only this GM's own */
  const evOf=n=>(s.ae||[]).find(e=>e.t===n)||(typeof arcEvOf==='function'?arcEvOf(n):null);const ev=ns.map(evOf).filter(Boolean);
  /* v759: a new feud storyline announced on this segment (feuddir.js) plays in its own box, like an arc step */
@@ -103,7 +105,7 @@ function mcNote(s){const ns=s.notes||[];
  const mw=s.bd&&s.bd.mw;
  /* v772: the stats this segment moved, counted up or down with the reason (statpop.js) */const sx=typeof window.sxHtml==='function'?window.sxHtml(s):'';
  /* the pieces of the Ace's spade this segment won (seg.ax, acefx.js) */const ax=s.ax&&s.ax.length&&typeof aceSegHtml==='function'?s.ax.map(aceSegHtml).join(''):'';
- return leads.length||ev.length||mw||fe.length||sx||ax?`<div class="mcnote">${leads.map(n=>`<div class="twnote">${esc(n)}</div>`).join('')}${mw?`<div class="twnote mwhy">${esc(mw)}</div>`:''}${sx}${ev.map(arcEvHtml).join('')}${ax}${fe.map(window.fdEvHtml).join('')}</div>`:''}
+ return bg.length||leads.length||ev.length||mw||fe.length||sx||ax?`<div class="mcnote">${bg.map(x=>`<div class="mcbig"><b>👑 ${esc(x[1])}</b><span>${esc(x[2])}</span></div>`).join('')}${leads.map(n=>`<div class="twnote">${esc(n)}</div>`).join('')}${mw?`<div class="twnote mwhy">${esc(mw)}</div>`:''}${sx}${ev.map(arcEvHtml).join('')}${ax}${fe.map(window.fdEvHtml).join('')}</div>`:''}
 /* Meatopia (v986): each side of a banner stands in their own home city, by fan style (cityw-*.webp, 400x200), and the two meet
    at the VS. Once the result is in, the winner's city takes the whole banner. Two from the same city get two different parts of it */
 const MC_CT=['tech','blood','flip','chaos','beef'];
