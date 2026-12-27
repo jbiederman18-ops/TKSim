@@ -1677,7 +1677,6 @@ function arcRecHtml(ready){if(aFull())return `<div class="arec1">⭐ This week's
  return `<div class="arec"><div class="arech">⭐ This week's pitches</div>${l.map(e=>{const w=aW(e.id);const x=arcOffer(e.id).find(y=>y.k===e.k);const D=aDK(e.k);
   return `<button class="arr" onclick="arcCast('${e.id}','${e.k}')">${typeof face==='function'?face(w):''}<span class="arrt"><b>${esc(w.name)}</b><span>${D.i} ${esc(aName(e.k))}${(()=>{const so=(ARC_STORY[e.k]||[]).find(y=>y.id===arcStoryPick(e.k,e.id,null,x&&x.b));return so&&so.hook&&!aSame(so.hook,aName(e.k))?` · <i>${esc(so.hook)}</i>`:''})()}</span><span class="arrw"><em>${esc(e.t)}</em>${e.ppv?`<small>Pays off at ${esc(e.ppv)}</small>`:''}</span></span><span class="arrp">${money(aCost(e.k,e.id,x))}<i>›</i></span></button>`}).join('')}</div>`}
 /* the Office keeps a pointer; the arcs live on their own tab */
-window.arcOfficeCard=function(){return ''};
 {const st=document.createElement('style');st.textContent=`
 .akick{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-family:'BC','Barlow Condensed',sans-serif;font-weight:800;font-style:italic;text-transform:uppercase;letter-spacing:.06em;color:var(--gold2);font-size:14px}
 .akick small{color:rgba(255,255,255,.55);font-size:12px;font-style:normal;font-weight:700;text-align:right}

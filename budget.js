@@ -164,7 +164,7 @@ function bgProject(b,r){try{if(!S||S.phase!=='season')return null;b=b||'p';const
   if(owe>0){const p=Math.max(0,Math.min(owe,Math.round(tv*ADV_CUT),Math.floor(bank)));bank-=p;owe-=p}}
  return {bank:Math.round(bank+view),view:Math.round(view),wk:P,ppv:PPVS[P]||'the season finale',owe:Math.round(owe)}}catch(e){return null}}
 window.bgProject=bgProject;window.bgRate=bgRate;window.bgPpvWk=bgPpvWk;
-/* ---- does the bank last? the Finances card's headline (finSay) ----
+/* ---- does the bank last? the Money card's headline (finSay) ----
    A new company loses money every month by design: the draft cap (CAP_X) sits above the cap the economy runs on (ECON_X), the
    starting bank covers the gap, and a growing audience closes it around midseason. So the card only warns when the bank is
    really heading for the red with the audience growing the way it has been. */
@@ -235,7 +235,7 @@ function advOk(need){return !advWhy(need)}
 /* advances left this show: 0 once one is taken this week, or when what's owed leaves no room under the cap */
 function advLeft(b){return advWhy(5,b)?0:1}
 const advLeftTxt=n=>`${n} advance${n===1?'':'s'} remaining`;
-/* the small "N advances remaining" tag (Book screen production, the Office's finances) */
+/* the small "N advances remaining" tag (Book screen production, the Office's Money card) */
 function advTag(){if(!S||S.phase!=='season')return '';const n=advLeft('p');return `<span class="tg ${n?'good':''} advtag" title="Tap a greyed-out option twice and the network fronts what the bank is short (${Math.round(ADV_FEE*100)}% on top, one a show).">🏦 ${advLeftTxt(n)}</span>`}
 /* the hint on a greyed-out option */
 function advHint(need){return advOk(need)?` Tap twice to have the network front ${money(advRound(need))} (${advLeftTxt(advLeft('p'))}).`:''}

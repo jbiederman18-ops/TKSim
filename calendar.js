@@ -28,11 +28,11 @@ function calWeekNotes(w){const n=[];
 /* your wrestlers whose last week under contract falls in week w (this season) */
 function calCons(w){return (typeof ownList==='function'?ownList('p'):[]).filter(x=>x.con>0&&S.week+x.con-1===w)}
 const calKind=w=>PPVS[w]?(SUPER(w)?'sup':'ppv'):SPECIALS[w]?'spc':'tv';
-/* the Home strip; last: last week's result (Home), a row that opens the results */
-function calStrip(last){if(!S||S.phase!=='season')return '';let cells='';
+/* the strip that closes the Road tab's plan */
+function calStrip(){if(!S||S.phase!=='season')return '';let cells='';
  for(let w=1;w<=SEASON;w++){const k=calKind(w);const cls=`cw ${k}${w<S.week?' past':''}${w===S.week?' now':''}`;cells+=`<i class="${cls}" title="Week ${w}${PPVS[w]?' · '+PPVS[w]:SPECIALS[w]?' · '+SPECIALS[w]:''}"></i>`}
  const left=SEASON-S.week;
- return `<div class="card seascal" onclick="openCal()" role="button" aria-label="Open the season calendar"><div class="row sb"><span class="h small" style="margin:0">📅 Season calendar${typeof homeNew==='function'?homeNew('cal'):''}</span><span class="muted tiny">${left?`${left} week${left>1?'s':''} to go`:'Last week'} ▸</span></div><div class="calstrip">${cells}</div>${last?`<button class="callast" onclick="event.stopPropagation();showResults()"><span class="h small" style="margin:0">Last week</span><span>${last} ›</span></button>`:''}</div>`}
+ return `<div class="card seascal" onclick="openCal()" role="button" aria-label="Open the season calendar"><div class="row sb"><span class="h small" style="margin:0">📅 Season calendar</span><span class="muted tiny">${left?`${left} week${left>1?'s':''} to go`:'Last week'} ▸</span></div><div class="calstrip">${cells}</div></div>`}
 /* the full calendar */
 function openCal(){if(!S||!S.w)return;const names=showNames();const out=[],pastOut=[];let lastBlock=-1;
  /* v201: weeks already played fold into one line; quiet weeks are slim rows */

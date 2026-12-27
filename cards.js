@@ -936,31 +936,14 @@ function homeDeco(){if(!on()||!S||S.phase!=='season'||typeof tab==='undefined'||
  if(ids.length){const f=document.createElement('div');f.className='tcfan tchome';f.innerHTML=ids.map(id=>tcCard(W_(id),{noWear:true,attr:`onclick="showW('${id}')"`})).join('');const b=pc.querySelector(':scope>.btn');if(b)b.before(f);else pc.appendChild(f)}
 }
 
-/* ---------------- menus as cards (v284): Home's tiles become decks, the brand war a face-off, saved games show cards ---------------- */
-function tcBk(inner,cls){return `<span class="tcbk2 ${cls||''}">${inner||''}</span>`}
-function pileOf(ws,dx){return `<span class="tcpile">${ws.map((w,k)=>`<span style="left:${k*dx}px;top:${k*3}px;transform:rotate(${(k-(ws.length-1)/2)*5}deg)">${tcCard(w,{noWear:true})}</span>`).join('')}</span>`}
-function homeDecks(m){const tl=m.querySelector('.tiles');if(!tl||tl.dataset.tcd)return;tl.dataset.tcd='1';tl.classList.add('tcdecks');const mine=ownList('p');
- tl.querySelectorAll('.tile').forEach(t=>{const nm=(t.querySelector('b')||{}).textContent||'';let pile='';if(!/^(roster|titles)/i.test(nm))return;t.classList.add('tcdkt');
-  if(/^roster/i.test(nm))pile=pileOf(mine.filter(w=>!w.inj).sort((a,b)=>ovr(b)-ovr(a)).slice(0,3),22);
-  else if(/^titles/i.test(nm)){const ch=[];Object.values(S.titles).forEach(T=>{const w=W_(T.holders[0]);if(w&&w.own==='p'&&!ch.includes(w))ch.push(w)});pile=ch.length?pileOf(ch.sort((a,b)=>ovr(b)-ovr(a)).slice(0,2),26):tcBk('🏆')}
-  else if(/office/i.test(nm))pile=`<span class="tccash"><small>Bank</small><b>${esc(money(S.money.p))}</b></span>`;
-  else{const st=t.querySelector('span b');pile=tcBk(st?`<b class="tcst">${st.innerHTML}</b>`:'?')}
-  t.insertAdjacentHTML('afterbegin',`<span class="tcdk">${pile}</span>`)})}
+/* ---------------- menus as cards (v284): the brand war is a face-off, saved games show cards ---------------- */
 function homeWar(m){const n=m.querySelector('.warnames');if(!n||n.dataset.tcd)return;n.dataset.tcd='1';const box=n.closest('.card');const bar=box&&box.querySelector(':scope>.war');
  const pct=bar&&bar.querySelector('i')?parseFloat(bar.querySelector('i').style.width)||50:50;const rows=box?box.querySelectorAll(':scope>.row.sb'):[];
  /* v597: the season lead (total audience) under the rope, not a count of nights won */const ld=(typeof fanWar==='function'?fanWar('p')-fanWar('ai'):0);const wins=Math.abs(ld)<100?'Even':(ld>0?'+':'−')+fmtFans(Math.abs(ld));
  const np=(nm,you)=>{const lb=you?'You':ON()?'Friend':'Rival';return `<div class="tcnp ${you?'y':''}"><span${String(nm||'').trim().toLowerCase()===lb.toLowerCase()?' style="visibility:hidden"':''}>${lb}</span><b>${esc(nm)}</b></div>`};
  n.outerHTML=`<div class="tcwar">${np(S.gm,true)}<div class="tcrope"><span>Fan war</span><div class="r"><i style="left:${pct}%"></i></div><b>${wins}</b><span>${Math.abs(ld)<100?'Season race':ld>0?'Your lead':'Behind'}</span></div>${np(S.rival,false)}</div>`;
  if(bar)bar.remove()}
-function homeMenus(){if(!on()||!S||S.phase!=='season'||typeof tab==='undefined'||tab!=='home')return;const m=document.querySelector('#app main');if(!m)return;homeDecks(m);homeWar(m);homeTidy(m)}
-/* free agents in Backstage this week: one line per kind, not a row per wrestler */
-function homeTidy(m){const rows=[...m.querySelectorAll('.wkp .wkr')];
- const fold=(re,lab,tail)=>{const l=rows.filter(r=>r.isConnected&&re.test(r.textContent));if(l.length<2)return;
-  const bits=l.map(r=>{const a=r.querySelector('a');const pop=(r.textContent.match(/POP (\d+)/)||[])[1];const fee=tail?(r.textContent.match(/\(\$[\d.]+[KM]?\)/)||[''])[0]:'';
-   return `${a?a.outerHTML:''}${pop?` <span class="muted">${pop}</span>`:''}${fee?` <span class="muted">${fee}</span>`:''}`});
-  const n=document.createElement('div');n.className='wkr wkfa';n.innerHTML=`<span><b>${lab}:</b> ${bits.join(', ')}</span>`;l[0].before(n);l.forEach(r=>r.remove())};
- fold(/just hit the market/i,'New on the market, the rival can bid');fold(/last week to sign/i,'Last week to sign',true)}
-
+function homeMenus(){if(!on()||!S||S.phase!=='season'||typeof tab==='undefined'||tab!=='home')return;const m=document.querySelector('#app main');if(!m)return;homeWar(m)}
 hookStep('render','cards: card table and Home',{before(){const b=document.getElementById('tcsb');TC.sbOld=b;TC.sbTop=b?b.scrollTop:0},after(){try{decorate()}catch(e){console.error('cards',e)}try{attnDown()}catch(e){}try{homeDeco()}catch(e){console.error('cards home',e)}try{homeMenus()}catch(e){console.error('cards menus',e)}}});
 /* a new week or a new game starts a fresh table */
 if(typeof suggestFill==='function'){hookStep('suggestFill','cards.js',{before(ctx){TC.dr={};}})}
@@ -1029,7 +1012,6 @@ html.tcards .tkc{--w:92px;position:relative;flex:none;width:var(--w);aspect-rati
 .tkc .tcf{position:absolute;inset:0;overflow:hidden;border:max(1px,calc(var(--w)*.038)) solid var(--bd);border-radius:calc(var(--w)*.075);background:#111 var(--cardbg) center/cover;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 5px 12px rgba(0,0,0,.6)}
 .tkc .tcg{position:absolute;right:-6px;top:13%;font:900 italic calc(var(--w)*.62)/.8 'BC',Impact,sans-serif;letter-spacing:-.04em;color:rgba(242,193,78,.13);pointer-events:none}
 .tkc .tcp{position:absolute;inset:0}.tkc .tcp img,.tkc .tcp svg{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
-.wkp .wkr.wkfa{display:block}.wkp .wkr.wkfa b{font-weight:600;color:#cfc9bc}
 .tkc .tcf.ph::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 28%,transparent 50%,rgba(0,0,0,.88) 90%)}
 .tkc .tkst{display:flex;align-items:baseline;gap:calc(var(--w)*.075);margin:calc(var(--w)*.02) 0 0;white-space:nowrap;position:relative;text-shadow:0 1px 0 #000,0 0 6px rgba(0,0,0,.9)}
 .tkc .tkst::before{content:"";position:absolute;left:-12px;right:-6px;top:-4px;bottom:-4px;z-index:-1;background:linear-gradient(90deg,rgba(0,0,0,.62),rgba(0,0,0,.5) 75%,rgba(0,0,0,0));filter:blur(4px);pointer-events:none}
@@ -1227,13 +1209,8 @@ html.tcards .wd-pic.tcwd{width:auto;aspect-ratio:auto;overflow:visible;clip-path
 html.tcards.lk-hy{--cut:none;--slant:none;--sl:none;--band:none}
 /* v512: only cards (wrestlers, belts, saved games) get card corners — panels, buttons, chips, tiles and tabs are square */
 html.tcards.lk-hy .hyb i{transform:none}html.tcards.lk-hy nav.tabs button.on:before{display:none}
-html.tcards.lk-hy .tile em,html.tcards.lk-hy .tile:after{display:none}
 .tcbk2{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--bw,66px);aspect-ratio:5/7;border-radius:3px;background:#0c0c0e var(--cardbg) center/cover;box-shadow:inset 0 0 0 1.5px var(--gold3),0 6px 14px rgba(0,0,0,.5);font:900 italic calc(var(--bw,66px)*.36)/1 'BC',sans-serif;color:var(--gold)}
-.tcbk2 .tcst{position:absolute;left:6px;right:4px;bottom:7px;font-size:11px;letter-spacing:.02em;color:var(--gold);text-align:left;white-space:nowrap}
-html.tcards .tiles.tcdecks .tile{height:auto;min-height:0;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:12px}html.tcards .tiles.tcdecks .tile.tcdkt>svg{display:none}html.tcards .tiles.tcdecks .tile:not(.tcdkt){justify-content:flex-end}
-.tcdk{position:relative;display:block;height:112px;width:100%}html.tcards .tiles.tcdecks .tile.tcdkt b{position:relative;z-index:1;margin-top:0}
-html.tcards.lk-hy .showcard{background:linear-gradient(rgba(0,0,0,.62),rgba(0,0,0,.62)),#0c0c0e var(--cardbg) center/cover;box-shadow:inset 0 4px 0 var(--red),inset 0 0 0 1px var(--gold3);padding-bottom:16px}html.tcards.lk-hy .showcard .kicker{color:var(--gold)}html.tcards.lk-hy .showcard .kicker i{background:var(--red);box-shadow:0 0 8px var(--red)}.tcpile{position:absolute;left:0;top:0;display:block}.tcpile>span{position:absolute}html.tcards .tcpile .tkc{--w:66px;width:66px;cursor:inherit;pointer-events:none}
-.tccash{position:absolute;left:0;top:0;width:66px;aspect-ratio:5/7;border-radius:3px;background:#0c0c0e var(--cardbg) center/cover;box-shadow:inset 0 0 0 2px var(--gold),0 6px 14px rgba(0,0,0,.5);display:flex;flex-direction:column;justify-content:flex-end;padding:6px 7px}.tccash b{font:900 italic 16px/1 'BC',sans-serif;color:var(--gold2)}.tccash small{font:700 9px/1 'BC',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+html.tcards.lk-hy .showcard{background:linear-gradient(rgba(0,0,0,.62),rgba(0,0,0,.62)),#0c0c0e var(--cardbg) center/cover;box-shadow:inset 0 4px 0 var(--red),inset 0 0 0 1px var(--gold3);padding-bottom:16px}html.tcards.lk-hy .showcard .kicker{color:var(--gold)}html.tcards.lk-hy .showcard .kicker i{background:var(--red);box-shadow:0 0 8px var(--red)}
 .tcwar{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,1.1fr) minmax(0,1fr);align-items:center;gap:10px;margin:4px 0 12px}
 .tcnp{align-self:stretch;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:10px 10px 10px 12px;background:#1d1e23;box-shadow:inset 3px 0 0 var(--heel)}.tcnp.y{box-shadow:inset 3px 0 0 var(--gold)}.tcnp:last-child{text-align:right;box-shadow:inset -3px 0 0 var(--heel)}
 .tcnp span{font:700 11px/1 'BC',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}.tcnp b{font:900 italic 17px/1 'BC',sans-serif;text-transform:uppercase;text-wrap:balance;overflow-wrap:anywhere}.tcnp.y b{color:var(--gold)}
@@ -1242,13 +1219,11 @@ html.tcards.lk-hy .showcard{background:linear-gradient(rgba(0,0,0,.62),rgba(0,0,
 .tcrope b{font:900 italic 22px/1 'BC',sans-serif;font-variant-numeric:tabular-nums}.tcrope span{font:700 11px/1.2 'BC',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);text-align:center}
 html.tcards .bstrip .bsn{display:flex;align-items:center}.tcstk{position:relative;display:block;width:42px;height:58px}.tcstk .tcbk2{position:absolute;inset:0;--bw:42px}.tcstk .tcbk2:first-child{transform:rotate(-8deg) translate(-3px,2px)}.tcstk .tcbk2:last-child{transform:rotate(5deg) translate(3px,0)}
 /* menu screens (v283): every panel is the same flat tile as the table, headed by a gold label */
-html.tcards.lk-hy .card:not(.showcard):not(.ttape),html.tcards.lk-hy .tile{background:#141417;border:0;box-shadow:inset 0 0 0 1px var(--line)}
+html.tcards.lk-hy .card:not(.showcard):not(.ttape){background:#141417;border:0;box-shadow:inset 0 0 0 1px var(--line)}
 html.tcards.lk-hy .card.mine{box-shadow:inset 3px 0 0 var(--gold),inset 0 0 0 1px var(--line);border-top:0}
-html.tcards.lk-hy .card.warn,html.tcards.lk-hy .card.conbar.warn,html.tcards.lk-hy .card.bstrip.hot{background:#141417;border-top:0;box-shadow:inset 3px 0 0 var(--red),inset 0 0 0 1px var(--line)}
-html.tcards.lk-hy .card.conbar{border-top:0}
-html.tcards.lk-hy .card .h.small,html.tcards.lk-hy .conbar>.row>b{font:800 13px/1.2 'BC','Barlow Condensed',sans-serif!important;font-style:italic!important;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+html.tcards.lk-hy .card.warn,html.tcards.lk-hy .card.bstrip.hot{background:#141417;border-top:0;box-shadow:inset 3px 0 0 var(--red),inset 0 0 0 1px var(--line)}
+html.tcards.lk-hy .card .h.small{font:800 13px/1.2 'BC','Barlow Condensed',sans-serif!important;font-style:italic!important;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
 html.tcards.lk-hy .bstrip .bst b{font:900 italic 19px/1 'BC',sans-serif;text-transform:uppercase}html.tcards.lk-hy .bstrip .bsn{color:var(--gold)}
-html.tcards.lk-hy .tile em{color:rgba(242,193,78,.16)}
 .tcrow .tkc.tccon{--w:92px;width:92px}.tcmore{flex:none;width:92px;aspect-ratio:5/7;border:2px dashed #3d3e46;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:800 italic 12px/1.1 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;text-align:center;cursor:pointer;padding:6px}.tcmore b{font-size:24px;color:var(--gold)}
 .tcr .tcrm{display:flex;gap:3px;flex:none;margin-right:10px}.tcr .tcrm .tcmini .tkc{--w:28px;width:28px}
 /* one look everywhere (v282): cutscenes, live plates, the reveal, the draft */

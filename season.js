@@ -578,8 +578,8 @@ function tourReslot(k){const c=S.card.p;const ms=tourPairs('p').filter(x=>x.k===
 /* ===================== WEEKLY BRIEFING (v95) =====================
  briefItems() still gathers the week's sections (contracts, morale, backstage heat, stale feuds, the calendar, the
  market…), and other files add theirs. Since v324 nothing pops up: inbox.js takes the rows that need an answer to the
- office line, attention.js weekPanel() shows the rest on Home as news, and tonight's to-dos are the Book checklist. */
-/* v138: contracts kept sneaking up on people, so the countdown now follows you: a Home card, the top of the briefing,
+ office line, attention.js weekData() gives Home the rest, and tonight's to-dos are the Book checklist. */
+/* v138: contracts kept sneaking up on people, so the countdown follows you: Home's Needs you, the Office's Contracts card, the top of the briefing,
  a 📝 tag on the Book screen and a check before you go live on anyone's last show. */
 const CON_SOON=5,CON_STAR=9,CON_URGENT=3;
 function conWatch(){return ownList('p').filter(w=>w.con<=CON_SOON||(w.con<=CON_STAR&&w.pop>=70)).sort((a,b)=>a.con-b.con||b.pop-a.pop)}
@@ -594,10 +594,6 @@ function conStakes(w){const out=[];const ts=titlesOf(w.id);if(ts.length)out.push
  return out.length?out.join('; ').replace(/^./,c=>c.toUpperCase())+'.':''}
 function conTxt(w){return w.con<=1?'last show':`${Math.max(0,w.con)} wk${w.con===1?'':'s'} left`}
 function conTag(w){return `<span class="tg ${conLvl(w)}">⏳ ${conTxt(w)}</span>`}
-function conHome(){if(!S||S.phase!=='season')return '';const l=conWatch();if(!l.length)return '';const hot=l.filter(w=>w.con<=CON_URGENT);
- return `<div class="card conbar ${hot.length?'warn':''}"><div class="row sb"><b>✍️ Contract countdown</b><span class="muted tiny">${hot.length?`${hot.length} need${hot.length>1?'':'s'} a deal now`:'Coming up'}</span></div>${(()=>{/* v201: only the deals that need a decision soon; the rest are one tap away */const show=hot.length?hot:l.slice(0,3);const rest=l.length-show.length;
-  if(typeof cardsOn==='function'&&cardsOn()&&typeof tcCard==='function')return `<div class="tcrow" style="margin-top:8px">${show.map(w=>tcCard(w,{noWear:true,cond:conTxt(w),tab:w.con<=1?'Last show':w.con<=CON_URGENT?'Needs a deal':'',tabc:'must',cls:'tccon',attr:`onclick="dealNegotiate('${w.id}')"`})).join('')}${rest>0?`<button class="tcmore" onclick="openCal()"><b>+${rest}</b>more on the calendar</button>`:''}</div>`;
-  return `<div class="conchips">${show.map(w=>`<button class="conchip ${conLvl(w)}" onclick="dealNegotiate('${w.id}')">${esc(w.name)}<b>${conTxt(w)}</b></button>`).join('')}${rest>0?`<button class="conchip" onclick="openCal()">+${rest} more<b>on the calendar</b></button>`:''}</div>`})()}${l.some(w=>w.con<=1)?'<div class="tiny bad" style="margin-top:6px">Anyone on their last show becomes a free agent the moment this show ends — and the rival can sign them.</div>':''}</div>`}
 /* Book screen: a one-line reminder while you build the card */
 function conBook(){const l=ownList('p').filter(w=>w.con<=CON_URGENT).sort((a,b)=>a.con-b.con);if(!l.length)return '';
  return `<div class="card warn" style="padding:10px 12px"><b>✍️ Contracts ending:</b> ${l.map(w=>`<a href="#" onclick="dealNegotiate('${w.id}');return false" style="color:var(--gold2)">${esc(w.name)}</a> <span class="tg ${conLvl(w)}">${conTxt(w)}</span>`).join(' · ')}</div>`}
@@ -634,7 +630,7 @@ function briefItems(){const mine=ownList('p');const sec=(typeof ocBrief==='funct
  const fa=Object.values(S.w).filter(w=>onMarket(w)&&!w.cw&&faLeft(w)===1&&w.pop>=55).sort((a,b)=>b.pop-a.pop).slice(0,4);
  if(fa.length)sec.push({rep:1,i:'🆕',t:'Last week to sign',rows:fa.map(w=>`<div class="brow">${nm(w)} · POP ${Math.round(w.pop)} · signs for ${money(signCost(w))}</div>`)});
  return sec}
-/* v324: the briefing is the "This week" panel on Home (attention.js weekPanel) — no pop-up. Anything that used to
+/* v324: the briefing is Home's Needs you card (homeco.js) — no pop-up. Anything that used to
    reopen the briefing after a decision now lands back on Home with the panel in view. */
 function openBrief(){if(!S||S.phase!=='season')return;const m=document.getElementById('modal');if(m&&!m.classList.contains('hidden'))closeModal();
  if(typeof tab!=='undefined'&&tab!=='home')go('home');else render();setTimeout(()=>{const p=document.getElementById('wkp');if(p&&p.scrollIntoView)try{p.scrollIntoView({block:'start',behavior:'smooth'})}catch(e){}},80)}

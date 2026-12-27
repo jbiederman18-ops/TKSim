@@ -332,7 +332,8 @@ window.roadView=function(){const c=S.phase==='season'?roadCard():null;if(!c)retu
  <div class="rdgrid">${rows.map(rowHtml).join('')}${set.map(x=>`<div class="card rdset"><b>${x[0]} ${esc(x[1])}</b><small class="muted">Already on this card</small></div>`).join('')}</div>
  ${rm>0&&!lk?`<button class="rdop" onclick="roadPlan()">+ Plan a match · ${rm} open spot${rm>1?'s':''}</button>`:''}
  ${id.length?`<div class="card rdid"><div class="h small">Could fill a spot</div>${id.map(x=>`<div class="rdow"><div class="rdpr">${pic(x.a,54)}${pic(x.b,54)}</div><div class="rdt"><b>${ln(x.a)} vs ${ln(x.b)}</b><small class="muted">${esc(x.t)}</small></div><button class="mini" onclick="roadPlan('${x.a}','${x.b}')">Plan it</button></div>`).join('')}</div>`:''}
- ${first?`<div class="card rdowe"><div class="h small">You owe</div>${near.map(owedRow).join('')||'<div class="muted">Nothing due by this PPV.</div>'}${far.length?`<div class="rdfar">Further down the road</div>${far.map(owedRow).join('')}`:''}</div>`:''}`};
+ ${first?`<div class="card rdowe"><div class="h small">You owe</div>${near.map(owedRow).join('')||'<div class="muted">Nothing due by this PPV.</div>'}${far.length?`<div class="rdfar">Further down the road</div>${far.map(owedRow).join('')}`:''}</div>`:''}
+ ${typeof calStrip==='function'?calStrip():''}`};
 /* Feuds: the feud board from Book, always open here */
 window.feudsView=function(){return bar()+pageHead('Storylines','Feuds','')+(S.phase==='season'?feudBoard(true):'<div class="card"><div class="muted">Feuds pick up again with the new season.</div></div>')};
 hookStep('titlesView','the Road bar',{after(c,r){return bar()+r}});

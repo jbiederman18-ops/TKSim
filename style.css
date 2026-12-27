@@ -32,7 +32,7 @@ html{background:var(--bg);touch-action:pan-x pan-y}
 body{min-height:100vh}
 body.lock{overflow:hidden}
 #app{position:relative;z-index:1}
-.h,.mhd,.showname,.logo,.ovr,.btn,.chip,label,.crown,.mini,.badge,.vs,nav.tabs button,.tile b,.hudc,.slot .lbl,.key{font-family:'BC','Barlow Condensed','Arial Narrow',Impact,sans-serif}
+.h,.mhd,.showname,.logo,.ovr,.btn,.chip,label,.crown,.mini,.badge,.vs,nav.tabs button,.hudc,.slot .lbl,.key{font-family:'BC','Barlow Condensed','Arial Narrow',Impact,sans-serif}
 .h{text-transform:uppercase;letter-spacing:.03em;font-weight:800;font-style:italic}
 /* header */
 header.top:before{content:"";position:absolute;left:0;right:0;bottom:100%;height:120px;pointer-events:none}
@@ -71,14 +71,6 @@ nav.tabs button.on:before{content:"";position:absolute}
 .showname{position:relative;font-size:58px;line-height:.9;margin:8px 0 6px;font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:-.005em;background:linear-gradient(180deg,#ffffff 0%,#ffe9a8 40%,#e1a93a 62%,#fff0c2 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(0,0,0,.75)) drop-shadow(0 0 18px rgba(255,160,60,.25))}
 .venue{position:relative;font:700 14px 'BC',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#cfc6b2}
 /* tiles */
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.tile{position:relative;overflow:hidden;text-align:left;height:108px;padding:12px;border:1px solid var(--line);border-top-color:#3c3e46;background:var(--grunge),linear-gradient(160deg,#1f2026,#111216);color:var(--text);clip-path:var(--cut);cursor:pointer;font-family:inherit;transition:transform .12s}
-.tile:active{transform:scale(.97)}
-.tile svg{width:26px;height:26px;fill:none;stroke:var(--gold2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tile b{display:block;font-size:22px;font-weight:800;font-style:italic;text-transform:uppercase;line-height:1;margin-top:8px}
-.tile span{display:block;font-size:12.5px;color:var(--mut);margin-top:3px}
-.tile em{position:absolute;right:10px;top:6px;font:900 italic 34px/1 'BC',sans-serif;color:rgba(246,221,142,.14)}
-.tile:after{content:"";position:absolute;bottom:0}
 /* buttons */
 .btn{position:relative;overflow:hidden;display:block;width:100%;border:0;padding:14px 16px 12px;margin-top:9px;font-size:19px;text-transform:uppercase;letter-spacing:.07em;cursor:pointer;transition:transform .1s,filter .1s}
 .btn:after{content:"";position:absolute;top:0;bottom:0;left:0;width:30%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:shine 4.5s ease-in-out infinite}
@@ -417,11 +409,6 @@ html.shell body.lock #app,html.shell.ttlon #app,html.shell:has(#tut) #app{overfl
 .gorp{display:flex;gap:10px;align-items:flex-start;margin:10px 0 4px;padding:10px}.gorp>.fav,.gorp>img,.gorp>span:first-child{flex:none}
 .brief a{color:var(--gold2);text-decoration:none;font-weight:700}.pitchrow{display:flex;align-items:center;gap:10px;cursor:pointer}.pitchrow>span:first-child{flex:none;width:44px}.pitchrow>span:nth-child(2){flex:1}
 .brief .brow{padding:6px 0;border-top:1px solid var(--line)}
-.conbar .conchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.conchip{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;padding:6px 10px;color:inherit;font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:left}
-.conchip b{font-size:11px;font-weight:700;opacity:.75}
-.conchip.warnt{border-color:rgba(230,182,64,.55)}.conchip.warnt b{color:#e6b640;opacity:1}
-.conchip.bad{border-color:rgba(255,90,82,.6)}.conchip.bad b{color:#ff8a82;opacity:1}
 .spark{display:none!important}
 .tmhead{margin:14px 0 6px}.tmcount{font-size:13px;font-weight:700}
 .tmlist{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto;padding-right:2px}
@@ -977,9 +964,6 @@ html.lk-hy .chip.on,html.lk-hy .crown.on{background:var(--gold);color:var(--ink)
 html.lk-hy .badge.you{background:var(--gold);color:var(--ink)}
 html.lk-hy .badge.riv{background:#3a3a42}
 html.lk-hy .tg,html.lk-hy .tell,html.lk-hy .fdt,html.lk-hy .why,html.lk-hy .stc,html.lk-hy .rdp,html.lk-hy .rdn,html.lk-hy .gchip,html.lk-hy .scm .sct,html.lk-hy .hych,html.lk-hy .trp i,html.lk-hy .edi .ask,html.lk-hy .chm,html.lk-hy .wc .nm span.inf em.chm,html.lk-hy .wc .ic,html.lk-hy .fxd{border-radius:0;clip-path:var(--sl);padding-left:8px;padding-right:8px}
-html.lk-hy .conchip{border:0;border-radius:0;background:var(--s2);clip-path:var(--slant);padding-left:13px;padding-right:13px}
-html.lk-hy .conchip.warnt{background:rgba(230,182,64,.16)}
-html.lk-hy .conchip.bad{background:rgba(239,111,102,.18)}
 html.lk-hy .tg.gold{background:var(--gold);color:var(--ink)}
 html.lk-hy .fdt.t3{background:var(--ember)}
 
@@ -1039,8 +1023,6 @@ html.lk-hy .vs{background:none;-webkit-background-clip:border-box;background-cli
 html.lk-hy .tcr{border-left:0;background:var(--s2);clip-path:var(--sl);padding-left:14px}
 html.lk-hy .tcr.me{background:#3a1715}
 html.lk-hy .tcr.me .n{color:#ff8a80}
-html.lk-hy .tile:after{left:12px;width:56px;height:4px;background:var(--gold);clip-path:var(--sl)}
-html.lk-hy .tile svg{filter:none}
 html.lk-hy .card.dial{background:var(--st1)}
 html.lk-hy .dial .dk{background:#0f0f12}
 /* ---- photo cards: the same slant; champions' gold frame (and the feud ember) follow the edge ---- */
@@ -1300,16 +1282,15 @@ html.lk-hy .brmore{display:block;width:100%;padding:11px;margin:0;text-align:cen
 .ngros>button:focus-visible,.ngseg>button:focus-visible{outline:2px solid #fff;outline-offset:1px}
 .nggo{margin:0 0 16px}.nggo .btn{margin:0}.ngload{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.ngload>span{flex-basis:100%;font-size:13px;color:var(--mut)}
 @media (max-width:1099px){.nggo{position:sticky;bottom:0;z-index:5;margin:0 -16px 16px;padding:10px 16px max(10px,env(safe-area-inset-bottom));background:#0c0c0e;box-shadow:inset 0 1px 0 var(--line)}}
-/* Home on a phone: Roster, Titles and Front office are in the tab bar, so their tiles go; Last show is one slim row */
+/* Home's poster on a phone: short, so Needs you starts on the first screen; the three faces stay */
 @media (max-width:1099px){
-html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick="go('roster')"],html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick="go('titles')"],html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick="go('office')"]{display:none}
-html.lk-hy body:not(.tv) main.t-home .tiles{grid-template-columns:1fr}html.lk-hy body:not(.tv) main.t-home .tiles:not(:has(>[onclick^="tutStart"])){display:none}
-html.lk-hy .showcard .tcfan.tchome{margin-bottom:16px}
-html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick^="tutStart"]{height:auto;min-height:0;display:flex;flex-direction:row;align-items:center;gap:12px;padding:12px 14px}
-html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick^="tutStart"]>svg{display:block;flex:none;width:22px;height:22px}
-html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick^="tutStart"]>b{margin:0;font-size:18px;flex:none}
-html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick^="tutStart"]>span{margin:0;flex:1;min-width:0;text-align:right}
-html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick^="tutStart"]>em,html.lk-hy body:not(.tv) main.t-home .tiles>.tile[onclick^="tutStart"]::after{display:none}
+html.lk-hy main.t-home>.card.showcard{min-height:0;padding-bottom:14px}
+html.lk-hy main.t-home>.card.showcard:first-child{padding-top:14px}
+html.lk-hy main.t-home>.showcard .showname[style]{--fs:50px;margin:4px 0 2px}
+html.lk-hy main.t-home>.showcard .lfl{display:none}
+html.lk-hy main.t-home>.showcard .venue.mt{margin-top:2px}
+html.lk-hy main.t-home>.showcard .tcfan.tchome{zoom:.88;margin:8px 0 10px}
+html.lk-hy main.t-home>.showcard>.btn{margin-top:0}
 }
 /* the production pin: a quiet switch under the three choices */
 html.lk-hy .prodstrip .ppin{display:flex;align-items:center;gap:8px;margin-top:10px;padding:4px 0;border:0;background:none;color:var(--mut);font:inherit;font-size:13px;cursor:pointer;text-align:left}
@@ -1426,34 +1407,38 @@ html.lk-hy .fdhome{padding:4px 12px 12px}html.lk-hy .fdhome .fdunl{border:0;back
 .solg-big{display:block;font-size:1.25em;line-height:1.15;margin-bottom:4px;color:var(--gold)}
 .solg-sub{font-size:20px;color:var(--gold);margin:2px 0 6px}
 .pf-sub.so-when{margin:18px 0 2px}
-/* Home's Your company card (homeco.js, v818) */
-html.lk-hy .hco .cosec{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
-html.lk-hy .hco .coh{font:800 13px 'BC',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2)}
+/* Home and the Office (homeco.js, index.html, v1091) */
+html.lk-hy .ndr{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.35}
+html.lk-hy .h+.ndr{border-top:0}
+html.lk-hy .ndi{flex:none;width:36px;display:flex;justify-content:center;font-size:20px}
+html.lk-hy .ndt{flex:1;min-width:0}html.lk-hy .ndt small{display:block;color:var(--mut);font-size:13px}
+html.lk-hy .ndr>.mini{flex:none}:where(html.lk-hy .ndr) a{color:var(--gold2)}
+html.lk-hy .ndm{display:block;width:100%;margin-top:6px;padding:9px;background:none;border:1px solid var(--line);color:var(--mut);font:700 13px 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+html.lk-hy .hsr{display:flex;flex-wrap:wrap;gap:2px 14px;width:100%;margin:6px 0 8px;padding:6px 0;background:none;border:0;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+html.lk-hy .hsr em{font-style:normal;color:var(--gold2)}html.lk-hy .hsr i{margin-left:auto;font-style:normal;color:var(--gold2)}
+html.lk-hy .hsince .tcwar{margin-bottom:8px}html.lk-hy .hsf{margin-bottom:4px}
+html.lk-hy .hworth{display:flex;align-items:center;gap:16px}html.lk-hy .hwc{flex:none;width:112px}html.lk-hy .hwt{min-width:0}
+html.lk-hy .hwt>b{display:block;margin-top:4px;font:800 italic 21px/1.1 'BC',sans-serif;text-transform:uppercase}html.lk-hy .hwt p{margin:4px 0 10px;color:var(--mut);font-size:14px}
+html.lk-hy .hwt .mini{margin:0 6px 6px 0}
+html.lk-hy .hroad>button{display:flex;align-items:center;gap:12px;width:100%;padding:0;background:none;border:0;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+html.lk-hy .hrt{flex:1;min-width:0}html.lk-hy .hrt small{color:var(--mut);font-size:13px}html.lk-hy .hrt b{display:block;font:900 italic 22px/1.05 'BC',sans-serif;text-transform:uppercase}
+html.lk-hy .hroad .hrc{display:flex;flex-direction:column;gap:3px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
+html.lk-hy .mnbig{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0 0 10px}
+html.lk-hy .mnbig>div{display:flex;flex-direction:column;justify-content:space-between;padding:9px 11px;border:1px solid var(--line)}
+html.lk-hy .mnbig small{color:var(--mut);font-size:13px}html.lk-hy .mnbig b{font:800 italic 24px/1.1 'BC',sans-serif}
+html.lk-hy .hcons>.h{margin-bottom:6px!important}
+html.lk-hy .rteams{margin:12px 0}
+html.lk-hy .rteams .chips{margin-top:10px;flex-wrap:wrap;overflow:visible}
 html.lk-hy .hco .row.sb a{color:var(--gold2)}
 html.lk-hy .hco .cosub{margin-top:2px}
 html.lk-hy .hco .cofa{margin-top:8px}
 html.lk-hy .hco .corow{display:flex;justify-content:space-between;gap:10px;margin-top:10px;padding:9px 11px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:13px}
 html.lk-hy .hco .corow>span:last-child{color:var(--gold2);font-weight:700;white-space:nowrap}
-html.lk-hy .hco .coteams{margin-top:8px;flex-wrap:wrap;overflow:visible}
 html.lk-hy .hco .cotools .ott em{font-style:normal;font-weight:700}
 html.lk-hy .hco .cotools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
 html.lk-hy .hco .cotools .otool{margin:0;padding:10px 12px;gap:10px;align-items:flex-start}
 html.lk-hy .hco .cotools .otool:only-child{grid-column:1/-1}
 html.lk-hy .hco .cotools .otc{display:none}
-/* Home: the PPV's hype heads the season card (hype.js homeHype, v819) */
-html.lk-hy .seascal .hyhome{margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
-html.lk-hy .seascal .hyhome>summary{display:block;list-style:none;cursor:pointer}
-html.lk-hy .seascal .hyhome>summary::-webkit-details-marker{display:none}
-html.lk-hy .seascal .hyk{display:block;font:800 11px 'BC',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
-html.lk-hy .seascal .hyt{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:2px}
-html.lk-hy .seascal .hyn{font:900 italic 26px/1.05 'BC',sans-serif;text-transform:uppercase;color:#fff;min-width:0;display:flex;gap:9px}
-html.lk-hy .seascal .hyt .tg{flex:none;margin:0}
-html.lk-hy .seascal .hym{display:block;height:10px;margin:10px 0 6px;background:#2a2b31}
-html.lk-hy .seascal .hym i{display:block;height:100%;background:var(--gold2)}
-html.lk-hy .seascal .hyf{display:flex;justify-content:space-between;gap:10px}
-html.lk-hy .seascal .hyw{color:var(--gold2);font-weight:700}html.lk-hy .seascal .hyw::after{content:' ▾'}
-html.lk-hy .seascal .hyhome[open] .hyw::after{content:' ▴'}
-html.lk-hy .seascal .hyd{margin-top:8px}
 /* Tournaments (season.js, v821): the Home box and the bracket picker */
 html.lk-hy .tourbox{border-left:4px solid var(--gold)}
 html.lk-hy .tourbox.urgent{border-left-color:var(--red)}

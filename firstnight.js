@@ -4,15 +4,15 @@
      fill the card, go live). The office door prompts for itself, so it has no line. Nothing else.
    • Weeks 2 to the year's first PPV (calFirst, yearcal.js: a plain PPV on week 4): the same card becomes "Road to <PPV>",
      a checklist for each week (RTR). Every line is a booking choice, so it can always be ticked. The week after the PPV it signs off.
-   • The other Home cards turn up one step at a time (HOME_AT), with a "New" tag that week: the brand war (or league
-     standings) and Backstage this week once a show has aired, the calendar for the go-home show,
-     free agents and the Dirtsheet after the first PPV, then trades, scouting, ROH and teams, then the History book.
+   • The other Home cards turn up one step at a time (HOME_AT), with a "New" tag that week: Needs you and
+     Since last week (the fan war, or league standings) once a show has aired, the Road line for the go-home show, a free
+     agent worth a look and the Dirtsheet after the first PPV.
    Only a game's first season, solo or online (not training camp, which has its own Home, and not a challenge); everywhere else
-   homeHas() is always true. homeView (index.html), companyCard (homeco.js) and homeHype (hype.js) ask homeHas().
+   homeHas() is always true. homeView (index.html), worthCard (homeco.js) and homeRoad (hype.js) ask homeHas().
    Loaded after homeco.js. */
 'use strict';
 /* the week each Home card first shows in a new career */
-const HOME_AT={war:2,wk:2,cal:3,fa:5,wire:5,scout:6,teams:6,trades:6,hist:7};
+const HOME_AT={war:2,wk:2,cal:3,fa:5,wire:5};
 function homeEarly(){if(typeof S==='undefined'||!S||S.phase!=='season'||(S.season||1)>1)return false;
  if(S.camp&&S.camp.st==='on')return false;return true}
 function homeHas(k){return !homeEarly()||S.week>=(HOME_AT[k]||1)}

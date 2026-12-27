@@ -44,7 +44,7 @@ function openShowLog(){const l=slWeeks();
   ${l.length?l.map((e,i)=>weekHtml(e,i===0)).join(''):'<div class="card muted">Your cards show up here after each show airs.</div>'}
   <button class="btn" onclick="closeModal()">Close</button>`)}
 window.openShowLog=openShowLog;
-/* Home: a row on the calendar card, under Last week */
+/* a row on the season calendar card (the Road tab) */
 if(typeof calStrip==='function')hookStep('calStrip','showlog.js',{after(ctx,r){if(!r||typeof r!=='string')return;try{slCapture()}catch(e){}const n=slWeeks().length;
  const row=`<button class="callast slopen" onclick="event.stopPropagation();openShowLog()"><span class="h small" style="margin:0">This season's cards</span><span>${n?`${n} show${n>1?'s':''}`:'None yet'} ›</span></button>`;
  return r.replace(/<\/div>$/,row+'</div>')}});

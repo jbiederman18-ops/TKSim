@@ -1,7 +1,7 @@
-/* Tony Khan Simulator — Needs your attention (v183) + the This week panel on Home (v324).
+/* Tony Khan Simulator — Needs your attention (v183) + Home's week rows.
    One list, built fresh from the game state, of everything that matters for booking this week. The Book screen shows
    it as a checklist (each item checked live against tonight's card, with a button that jumps to the fix); decisions in
-   it go to the line outside your office (inbox.js), and the news-only This week panel on Home reads it too.
+   it go to the line outside your office (inbox.js), and Home's cards read it too.
    Groups: must    — skip it and it costs fans, morale or a promise ("Before you go live"; the go-live check reads these)
            chance  — optional, but it pays ("Chances tonight")
            mind    — risks on tonight's card ("Keep in mind")
@@ -285,7 +285,7 @@ function attnPanel(){if(!S||S.phase!=='season'||typeof mpLockedQuiet==='function
  return `<div class="card attn"><div class="row sb"><div class="h small" style="margin:0">Needs your attention</div>${top.length?`<span class="tg bad">${top.length} to fix</span>`:open?'':'<span class="tg good">Ready</span>'}</div>
  ${top.length?`<div class="atl attop">${top.map(rowHtml).join('')}</div>`:open?'<div class="muted tiny" style="margin-top:6px">✓ Nothing else needs you before the show.</div>':''}
  ${rest.length?`<details class="atmore" ${OPEN.more?'open':''} ontoggle="attnOpen('more',this.open)"><summary><span>Everything else</span><span class="tiny muted">${cnt}</span></summary>${secs}</details>`:''}
- <div class="tiny muted" style="margin-top:8px"><a href="#" class="icl" onclick="openBrief();return false" style="color:var(--gold2)">📰 Read this week's news ›</a></div></div>`}
+ <div class="tiny muted" style="margin-top:8px"><a href="#" class="icl" onclick="openBrief();return false" style="color:var(--gold2)">📰 See your week's news ›</a></div></div>`}
 window.attnPanel=attnPanel;
 window.attnOpen=(g,o)=>{if(OPEN)OPEN[g]=o};
 /* chips on each segment of the running order: promises it keeps or breaks, heat, creative control */
@@ -305,7 +305,7 @@ window.attnBookPromo=function(i,id){closeModal();if(typeof tcGo==='function'&&tc
 window.attnNeg=function(id){closeModal();dealNegotiate(id)};
 window.attnResign=function(id){resign(id);render()};
 
-/* ===================== THIS WEEK PANEL (news on Home, v324) ===================== */
+/* ===================== THE WEEK'S ROWS (Home's Needs you and Since last week) ===================== */
 function sigOf(x){const id=x.id;
  if(id==='mand'){const md=S.mand&&S.mand.p;return md?md.k+(md.due-S.week<=0?'|due':''):''}
  if(id==='idle'){return (x.who||[]).join(',')}
@@ -317,12 +317,9 @@ function sigOf(x){const id=x.id;
  return x.h}
 const nmC=w=>w?(w.al==='h'?'heel':'face'):'';
 const newH=on=>on?'\u00a0<span class="rdn rdnl">New</span>':'';
-/* v324: the briefing is news, not decisions. Anyone who needs an answer comes to the office door (inbox.js), anything
-   about tonight's card lives on the Book screen's checklist, and what's left — what happened since last week, the
-   locker room, the market, what's coming — is the "This week" panel on Home. Nothing in it is a decision: names open
-   the wrestler, and the only way out of it is a link to the Book screen. Rows that changed since last week carry NEW;
-   the panel shows the first few and folds the rest (the choice sticks). */
-const WK_SHOW=8;
+/* The rows that aren't decisions: anyone who needs an answer comes to the office door (inbox.js), anything about tonight's
+   card lives on the Book screen's checklist, and what's left is here: what happened since last week, the locker room, offers
+   out. Names open the wrestler. Rows that changed since last week carry NEW. */
 const nmA=w=>`<a href="#" onclick="showW('${w.id}');return false" class="${nmC(w)}">${esc(w.name)}</a>`;
 const strip=h=>String(h).replace(/<button[\s\S]*?<\/button>/g,'').replace(/<div class="brow[^"]*"[^>]*>/g,'').replace(/<\/div>\s*$/,'').replace(/closeModal\(\);/g,'');
 function wkRows(secs){const l=attnItems();
@@ -349,7 +346,7 @@ function wkRows(secs){const l=attnItems();
   add('Backstage','tired','🔋',`${ex.length?'Exhausted':'Worn down'}: ${ws.map(nmA).join(', ')}. ${ex.length?'Rest the exhausted ones or risk an injury.':'Tired wrestlers work a little slower.'}`,ws.map(w=>w.id).sort().join(','))}
  sec('☢️').forEach(x=>x.rows.forEach((r,j)=>add('Backstage','beef'+j,'☢️',strip(r))));
  l.filter(x=>/^stale/.test(x.id)).forEach(x=>{const [A,B]=(x.who||[]).map(id=>S.w[id]);if(!A||!B)return;add('Backstage',x.id,'🥱',`${nmA(A)} vs ${nmA(B)} ${esc(x.h.replace(A.name+' vs '+B.name+' ',''))}. <span class="muted">Pay it off at a PPV or blow it off on TV.</span>`,sigOf(x))});
- /* front office (the free-agent market is on Home's Your company card, homeco.js) */
+ /* front office (the free-agent market is on the Office's Talent card, homeco.js) */
  const th=l.find(x=>x.id==='thin');if(th)add('Front office','thin','📋',`${esc(th.h)}. <span class="muted">${esc(th.d)}</span>`,th.h);
  secs.filter(x=>x.i==='📨'&&/^Sealed offers/.test(x.t)).forEach(x=>x.rows.forEach((r,j)=>add('Front office','offer'+j,'📨',strip(r))));
  secs.filter(x=>x.i==='🔁'&&/Your trade offers/.test(x.t)).forEach(x=>x.rows.forEach((r,j)=>{const m=r.match(/tradeWithdraw\('([^']+)'\)/);add('Front office','trade'+j,'🔁',strip(r)+(m?` <a href="#" class="muted" onclick="wkTradeX('${m[1]}');return false">Withdraw?</a>`:''))}));
@@ -377,25 +374,23 @@ window.bookGoals=function(){if(!S||S.phase!=='season'||typeof mpLockedQuiet==='f
  return `<div class="card bkgoals"><div class="row sb"><div class="h small" style="margin:0">Goals</div><span style="display:flex;gap:14px">${tl?`<a href="#" class="tiny" style="color:var(--gold2)" onclick="trFree();return false">${tl} ›</a>`:''}<a href="#" class="tiny" style="color:var(--gold2)" onclick="go('arcs');return false">${A.open>0?`${A.open} open arc slot${A.open>1?'s':''} ›`:'Arcs ›'}</a></span></div>${rows.map(row).join('')}</div>`};
 window.wkTradeX=function(id){openModal(`<div class="h mhd">Withdraw this trade offer?</div><p class="muted">No answer yet — pulling it back costs nothing.</p><button class="btn" onclick="tradeWithdraw('${id}');closeModal();render()">Withdraw it</button><button class="btn sec" onclick="closeModal()">Keep it on the table</button>`)};
 window.wkFold=function(){S.wkOpen=!S.wkOpen;save();render()};
-window.weekPanel=function(lead){if(!S||S.phase!=='season'||typeof mpLockedQuiet==='function'&&mpLockedQuiet())return '';let rows=[],l=[];
- let secs=[];try{secs=briefItems()}catch(e){console.warn(e)}
- try{rows=wkRows(secs);l=attnItems()}catch(e){console.warn('week panel',e);return ''}
- /* v818: Home's own to-dos (a vacant title to crown, money trouble) lead the panel */
- (lead||[]).forEach((x,j)=>rows.push({grp:'To do',k:'lead'+j,ic:x.i,html:x.h,sig:String(x.h).replace(/<[^>]+>/g,'')}));
+/* the week's rows, for Home's two cards: need (Needs you, homeco.js) and since (Since last week), each row {ic,html,tag};
+   coming: what's ahead on the calendar; must/ch: what's open on tonight's checklist */
+window.weekData=function(lead){const out={need:[],since:[],coming:[],must:0,ch:0};if(!S||S.phase!=='season')return out;
+ let rows=[],l=[],secs=[];(lead||[]).forEach((x,j)=>rows.push({grp:'To do',k:'lead'+j,ic:x.i,html:x.h,sig:String(x.h).replace(/<[^>]+>/g,'')}));
+ if(!(typeof mpLockedQuiet==='function'&&mpLockedQuiet())){try{secs=briefItems()}catch(e){console.warn(e)}
+  try{rows=rows.concat(wkRows(secs));l=attnItems()}catch(e){console.warn('week rows',e)}}
  /* NEW since last week: each row's signature against what it said when this week started */
  if(!S.wkBase||S.wkBase.w!==AW())S.wkBase={w:AW(),sig:Object.assign({},S.wkSig||{}),first:!S.wkSig};
- const base=S.wkBase.sig;S.wkSig=S.wkSig||{};rows.forEach(r=>{S.wkSig[r.k]=r.sig});
- rows.forEach(r=>{r.nw=!S.wkBase.first&&base[r.k]!==r.sig});
+ const base=S.wkBase.sig;S.wkSig=S.wkSig||{};rows.forEach(r=>{S.wkSig[r.k]=r.sig;r.nw=!S.wkBase.first&&base[r.k]!==r.sig;r.tag=newH(r.nw)});
  /* new rows first within each group, groups in a fixed order */
- const G=['To do','Backstage','Since last week','Front office'];rows.sort((a,b)=>G.indexOf(a.grp)-G.indexOf(b.grp)||(b.nw-a.nw));
- const must=l.filter(x=>x.g===A_MUST&&x.s&&x.s[0]==='b').length,ch=l.filter(x=>x.g===A_CH&&x.s&&x.s[0]!=='ok').length;
- let cal=[];{const c=secs.find(x=>x.i==='🗓️');if(c)cal=c.rows.map(strip).filter(r=>!/injured|suspended|retraining/.test(r)&&!/^\s*(📅|👑)/.test(r))}/* the next PPV is on Home's PPV strip, a vacant title has its own line, and who's out (hurt, suspended, retraining) is Backstage's Out: line */
- {const b=l.find(x=>x.id==='bng');if(b&&/weeks?$/.test(b.h)||b&&/next week/.test(b.h))cal.unshift(`🩸 <b>${esc(b.h)}</b> — build a faction war with real heat`)}
- const open=!!S.wkOpen,shown=open?rows:rows.slice(0,WK_SHOW),more=rows.length-shown.length,nNew=rows.filter(r=>r.nw).length;
- let g0='';const body=shown.map(r=>{const h=r.grp!==g0?`<div class="wkg">${esc(r.grp)}</div>`:'';g0=r.grp;return `${h}<div class="wkr"><span class="wki">${r.ic}</span><span>${r.html}${r.nw?newH(1):''}</span></div>`}).join('');
- const tonight=must||ch?`<a href="#" class="wkt ${must?'bad':''}" onclick="go('book');return false"><span>${must?`<b>${must}</b> to handle before you go live`:''}${must&&ch?' · ':''}${ch?`<b>${ch}</b> chance${ch===1?'':'s'} tonight`:''}</span><span>On the Book screen ›</span></a>`:'';
- return `<div class="card wkp" id="wkp"><div class="row sb"><div class="h wkh" style="margin:0">📰 Backstage this week${typeof homeNew==='function'?homeNew('wk'):''}${nNew?` <span class="rdn">${nNew} new</span>`:''}</div></div>
- ${tonight}${body||'<div class="muted" style="margin-top:6px">All quiet backstage.</div>'}${more>0||open&&rows.length>WK_SHOW?`<button class="wkm" onclick="wkFold()">${open?'Show less ▴':`${more} more ▾`}</button>`:''}${cal.length?`<div class="wkc">${cal.map(r=>`<span>${r}</span>`).join('')}</div>`:''}</div>`};
+ const G=['To do','Backstage','Front office','Since last week'];rows.sort((a,b)=>G.indexOf(a.grp)-G.indexOf(b.grp)||(b.nw-a.nw));
+ rows.forEach(r=>(r.grp==='Since last week'?out.since:out.need).push(r));
+ out.must=l.filter(x=>x.g===A_MUST&&x.s&&x.s[0]==='b').length;out.ch=l.filter(x=>x.g===A_CH&&x.s&&x.s[0]!=='ok').length;
+ /* the next PPV has its own card, a vacant title its own line, and who's out is Backstage's Out: line */
+ {const c=secs.find(x=>x.i==='🗓️');if(c)out.coming=c.rows.map(strip).filter(r=>!/injured|suspended|retraining/.test(r)&&!/^\s*(📅|👑)/.test(r))}
+ {const b=l.find(x=>x.id==='bng');if(b&&/weeks?$/.test(b.h)||b&&/next week/.test(b.h))out.coming.unshift(`🩸 <b>${esc(b.h)}</b> — build a faction war with real heat`)}
+ return out};
 (function(){const c=document.createElement('style');c.textContent=`.bkgoals .gl{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.bkgoals .row+.gl{margin-top:6px}
 .bkgoals .gl.tap{cursor:pointer}.bkgoals .gli{font-size:16px;text-align:center}.bkgoals .glf .fav{width:24px;height:24px;display:block}
 .bkgoals .glt{font-size:14px;line-height:1.25;min-width:0}.bkgoals .glt b{color:var(--text,#fff)}.bkgoals .glt em{font-style:normal;color:var(--mut);font-size:12.5px}
@@ -403,17 +398,12 @@ window.weekPanel=function(lead){if(!S||S.phase!=='season'||typeof mpLockedQuiet=
 .bkgoals .glr{font:800 italic 12px/1.15 'BC',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--gold2);text-align:right;white-space:nowrap}
 .bkgoals .glr small{display:block;color:var(--mut);font-size:11px;margin-top:2px}.bkgoals .glr.bad{color:#ff6b61}.bkgoals .glr.good{color:var(--good)}
 .bkgoals .chbtn{margin:0!important;min-height:30px!important;padding:4px 10px!important;font-size:13px!important}
-.wkp .wkg{margin:12px 0 2px;font:800 11px 'BC',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2)}
-.wkp .wkr{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.35}.wkp .wkg+.wkr{border-top:0}
+.wkp .wkr{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.35}
 .wkp .wki{flex:none;width:20px;text-align:center}.wkp .wkr a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:2px}
 .wkp .wkr a.heel{color:#ff9a90}.wkp .wkr a.face{color:#8cc8ff}
-.wkp .wkt{display:flex;justify-content:space-between;gap:8px;margin:10px 0 2px;padding:9px 11px;border:1px solid var(--line);border-left:3px solid var(--gold);color:var(--text);text-decoration:none;font-size:13.5px}
-.wkp .wkt.bad{border-left-color:#ff6b61}.wkp .wkt span:last-child{color:var(--gold2);font-weight:700;white-space:nowrap}
-.wkp .wkm{display:block;width:100%;margin-top:6px;padding:8px;background:none;border:1px solid var(--line);color:var(--mut);font:700 12px 'BC',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
-.wkp .wkh{font-size:19px;color:var(--gold2)}
 .bkgoals .chbtn{margin-top:4px;min-height:36px;padding:6px 14px;border:0;background:var(--gold);color:#16120a;font:900 italic 15px 'BC',sans-serif;text-transform:uppercase;cursor:pointer}
-.wkonly{display:none}.wkp .wkonly{display:inline}
-.wkp .wkc{display:flex;flex-direction:column;gap:3px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut)}`;document.head.appendChild(c)})();
+.wkonly{display:none}.wkp .wkonly,.ndt .wkonly{display:inline}
+`;document.head.appendChild(c)})();
 })();
 
 /* ===================== MATCH & PROMO DETAILS (v183) =====================
