@@ -1,7 +1,7 @@
 /* Tony Khan Simulator — backstage confrontations and locker room whispers (v228).
    • Backstage confrontation: real backstage heat (S.beef, not the storyline kind) used to tick quietly until it blew up
      mid-match. Now, when two people on your roster really can't stand each other, it can boil over between shows as a
-     front-office decision (it uses the CRISES system, so it shows in Needs your attention and must be settled before the
+     front-office decision (it uses the CRISES system, so it shows in Tonight's to-do and must be settled before the
      show): separate them (real heat cools; a 4-week truce you break by booking them together), let it simmer (real heat
      grows, but so does the storyline), or book them against each other this week (a promised match where the bad blood
      is guaranteed to come out, and they get to settle it in the ring).

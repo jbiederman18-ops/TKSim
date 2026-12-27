@@ -364,7 +364,7 @@ window.trBookFor=trBookFor;
 hookStep('autoBook','traits: the rival books for its goals',{after(c,card,brand,show){if(brand==='ai'&&!ON()&&Array.isArray(card)&&show&&S.phase==='season')try{trBookFor('ai',card,show)}catch(e){console.warn('trait goals rival',e)}return card}});
 hookStep('airPair','traits: goals earned',{after(c,out){try{trTick(out)}catch(e){console.warn('traits',e)}try{trAuto()}catch(e){console.warn('traits rival',e)}}});
 
-/* ---- does tonight's card move a goal along? (the Goals panel on Book) ---- */
+/* ---- does tonight's card move a goal along? (the goals list on Book) ---- */
 function trTonight(w){const g=w.tg,G=g&&TRG[g.t],c=S.card&&S.card.p||[],sh=curShow();if(!G)return false;const ms=c.filter(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.sides&&sl.d.sides.every(s=>s.length&&s.every(id=>S.w[id])));const last=ms.length>=3?ms[ms.length-1]:null;
  for(const sl of c){const d=sl&&sl.d;if(!d)continue;if(sl.k==='promo'){if(G.p&&d.a===w.id&&(g.n<g.need||G.px&&G.px(w,d)))return true;continue}
   if(!ms.includes(sl)||!d.sides.flat().includes(w.id))continue;if(G.row)return true;
@@ -381,7 +381,7 @@ function trGoalRows(){if(!S||S.phase!=='season')return [];const pick=[];
  return pick.concat(trChasing('p').filter(w=>TRG[w.tg.t]).sort((a,b)=>(a.tg.v||0)-(b.tg.v||0)).map(w=>{const g=w.tg,T=TRAITS[g.t];let on=false;try{on=trTonight(w)}catch(e){}
  return {i:T.i,t:T.n,who:w.name,sub:trGoalShort(g),right:`${Math.min(g.n,g.need)}/${g.need}`,small:on?'✓ Tonight':g.xn?`${Math.min(g.x||0,g.xn)}/${g.xn} ${TRG[g.t].xt}`:'',good:on,on:`showW('${w.id}')`}}))}
 window.trGoalRows=trGoalRows;
-/* who could take a trait goal today, anyone with a head start first; the Goals panel's link; and the sheet it opens */
+/* who could take a trait goal today, anyone with a head start first; the goals list's link; and the sheet it opens */
 const trNear=w=>trAll(w).map(t=>({t,f:trFrac(w,t)})).sort((a,b)=>b.f-a.f||trTierOf(w,b.t)-trTierOf(w,a.t));
 const trFreeL=()=>ownList('p').filter(w=>trOpen(w)&&!w.inj&&!w.retd).map(w=>[w,(trNear(w)[0]||{f:0}).f,trHot(w)?1:0]).sort((a,b)=>b[2]-a[2]||b[1]-a[1]||b[0].pop-a[0].pop).map(x=>x[0]);
 function trGoalLink(){if(!S||S.phase!=='season'||S.camp&&S.camp.st==='on')return '';return trChasing('p').length||trRoom('p')>0&&trFreeL().length?'Ambitions':''}
@@ -518,7 +518,7 @@ window.trPick=function(i){if(typeof mpLocked==='function'&&mpLocked())return;con
  <button class="btn" onclick="closeModal()">${on?(left?`Call in the next one (${left} waiting) ▸`:'Line\'s clear — back to work ▸'):'Back to work'}</button>`)};
 
 /* ---- the same choice from a profile, and dropping a goal ---- */
-let TR_ID=null,TR_LIST=0;/* TR_LIST: opened from the Goals panel's list, so it goes back there */
+let TR_ID=null,TR_LIST=0;/* TR_LIST: opened from the goals list's list, so it goes back there */
 window.trGoalOpen=function(id,list,all){if(typeof mpLocked==='function'&&mpLocked())return;const w=S.w[id];if(!w||w.own!=='p'||!trOpen(w))return;if(trRoom('p')<=0)return toast(trFullTxt());const ev=trEv(w);TR_ID=id;TR_LIST=list?1:0;
  openModal(`<div class="h mhd mt">🎯 An ambition for ${esc(w.name)}</div>${ev?`<p style="margin-top:0"><b style="color:var(--gold2)">🔥 ${esc(ev.t)} · ${ev.left}</b></p>`:''}${trChoiceBtns(w,'trGoalPick',1,all)}${all?'':`<button class="btn sec" onclick="trGoalOpen('${id}',${list?1:0},1)">See every trait</button>`}<button class="btn ghost" onclick="${list?'trFree()':`showW('${id}')`}">${list?'Back':'Not now'}</button>`)};
 window.trGoalPick=function(t){if(typeof mpLocked==='function'&&mpLocked())return;const w=S.w[TR_ID];if(!w||w.own!=='p'||!trOpen(w))return closeModal();if(!trAll(w).includes(t)||!trGoalSet(w,t))return closeModal();save();render();if(!TR_LIST)return showW(w.id);toast(`${w.name} goes to work on ${TRAITS[t].n}.`);trFree()};

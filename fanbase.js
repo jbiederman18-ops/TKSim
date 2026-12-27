@@ -671,7 +671,7 @@ let FB_SPEC=.6,FB_SPECCAP=1.2;
 /* v457: a promo's crowds, for the tag under it — Chaos fiends when one's on the mic */
 function fbPromoGroups(p){try{if(!p||!p.a||!S.w[p.a])return [];const e=fbExpo(fbPromo(p,3));return FB_HC.filter(g=>(e[g]||0)>0)}catch(e){return []}}
 function fbPromoGroupsHtml(p){const l=fbPromoGroups(p);return l.length?`<span class="crseg">${l.map(g=>`<i class="fg-${g}" title="${FG_N[g]}">${fgIc(g)}</i>`).join('')}</span>`:''}
-/* v728: Your crowds — each crowd's last few shows and, for one that keeps slipping, what it wants (opened from Needs your attention) */
+/* v728: Your crowds — each crowd's last few shows and, for one that keeps slipping, what it wants (opened from Tonight's to-do) */
 function fbCoverHelp(){const rows=FB_G.map(g=>{const tr=fbTrend(g);return `<div class="row" style="gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)"><span class="crseg fg-${g}" style="flex:none;width:28px;justify-content:center">${fgIc(g)}</span><span style="min-width:0"><b>${FG_N[g]}</b>${tr.h.length?`<br><span class="tiny crsp">Last ${tr.h.length===1?'show':tr.h.length+' shows'}: ${fbTrSpark(tr.h)}</span>`:''}${tr.n<=-FB_TR_RUN?`<br><span class="tiny bad">Down ${-tr.n} shows in a row.</span> <span class="tiny">They want ${esc(fbWant(g))}.</span>`:''}</span></div>`}).join('');
  openModal(`<div class="h mhd">Your crowds</div><p>Your fans are ${FB_G.length} crowds. Hardcore crowds need a real match of their own every show. Casuals follow the card as a whole: big stars, titles, spectacle and hot feuds.</p><div>${rows}</div><button class="btn ghost" onclick="closeModal()">Close</button>`)}
 window.fbCoverHelp=fbCoverHelp;

@@ -202,7 +202,7 @@ window.aceSlotHtml=function(act){if(!S||S.phase!=='season'||!aceOpen()||aceWait(
   ${t?`<button class="aact" onclick="aceRoad('${t.id}')">${mini(t)}<div class="abody">${k('The next Ace')}<div class="ahd sm">${esc(t.name)} is coming for the spot</div><div class="anx"><span>${esc(aceNext(t))}</span></div></div></button><div class="amrow">${aceNowHtml(t,84)}</div>`:n?`<button class="aslot" onclick="torchPick()">${n>1?`${n} wrestlers`:esc(torchList()[0].name)} could take over · <b>pass the torch</b></button>`:''}</div>`}
  return `<div class="card aceslot"><button class="aslot" onclick="acePick()"><span class="akick"><span>♠️ Crowned the Ace</span><small>Special arc</small></span><span class="acq">Who are you building your show around?</span><b>Choose your star</b></button></div>`};
 
-/* ---- booking: the Goals panel and the card's own tab ---- */
+/* ---- booking: the goals list and the card's own tab ---- */
 function acePend(w){const g=w.ax,sh=curShow(),out=new Set(),ms=(S.card&&S.card.p||[]).filter(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.sides&&sl.d.sides.every(s=>s.length&&s.every(id=>S.w[id]))),last=ms.length>=3?ms[ms.length-1]:null;
  ms.forEach(sl=>{const d=sl.d;if(!d.sides.flat().includes(w.id))return;const c={ppv:!!sh.ppv,main:sl===last,won:trWon(d,w.id)};
   if(g.t==='torch'){if(torchHit(w,d,c,g))out.add('fin');return}aceNew(w,d,c,g).forEach(x=>out.add(x));if(aceReady(w)&&aceFinale(c))out.add('fin')});return [...out]}

@@ -281,7 +281,7 @@ function owedRow(x){const lk=busy();return `<div class="rdow${x.bad?' bad':''}">
 /* ---------- drawing ---------- */
 const pic=(id,w,on)=>id&&typeof tcCard==='function'?tcCard(W(id),{noWear:true}).replace('<div class="',`<div style="--w:${w}px" onclick="${on||`showW('${id}')`}" class="`):id?face(W(id)):`<span class="rdno" style="width:${w}px;height:${Math.round(w*1.38)}px">?</span>`;
 function bar(){let n=0;try{n=feudList('p').filter(f=>f.h>=8).length}catch(e){}
- return `<div class="rdseg" role="group" aria-label="Road views">${VIEWS.map(([k,t])=>`<button class="${tab===k?'on':''}" aria-pressed="${tab===k}" onclick="go('${k}')">${t}${k==='feuds'&&n?` <b>${n}</b>`:''}</button>`).join('')}</div>`}
+ return `<button class="rdback" onclick="go('book')">‹ ${S.phase==='season'?'Back to the card':'Back'}</button><div class="rdseg" role="group" aria-label="Road views">${VIEWS.map(([k,t])=>`<button class="${tab===k?'on':''}" aria-pressed="${tab===k}" onclick="go('${k}')">${t}${k==='feuds'&&n?` <b>${n}</b>`:''}</button>`).join('')}</div>`}
 function whyTxt(r){const l=[];const t=r.t&&S.titles[r.t];if(t)l.push(`${esc(t.n)} title`);const p=r.pl;if(p&&p.stip&&p.stip!=='std'&&STIPS[p.stip])l.push(esc(STIPS[p.stip].n));if(r.why)l.push(esc(r.why));
  const ar=r.a&&arcFor(r.a,r.b);if(ar)l.push(`${ln(ar.a)}'s arc`);if(r.a)l.push(r.h>=1?esc(heatName(r.h)):'No feud yet');return l.join(' · ')}
 const sel=(lab,on,opts,cur,x)=>`<select class="rdsel" aria-label="${lab}" onchange="${on}"${x||''}>${opts.map(([k,t])=>`<option value="${k}"${k===cur?' selected':''}>${esc(t)}</option>`).join('')}</select>`;
@@ -323,7 +323,7 @@ window.roadView=function(){const c=S.phase==='season'?roadCard():null;if(!c)retu
  const left=lk?[]:rest(c),nOpen=open_('match').length+open_('promo').length;
  const ow=roadOwed(),n0=l[0].in,near=ow.filter(x=>x.left!=null&&x.left<=n0),far=ow.filter(x=>!(x.left!=null&&x.left<=n0));
  return bar()+(l.length>1?`<div class="chips rdpp">${l.map(p=>`<button class="chip ${p.at===P.at?'on':''}" aria-pressed="${p.at===P.at}" onclick="roadSee(${p.at})">${esc(p.n)}</button>`).join('')}</div>`:'')
- +`<div class="card rdhd"><div class="row sb"><span class="rdk">${P.in?'Road to':'Tonight'}</span><span class="rdk rdgo">${P.in?`${P.in} show${P.in>1?'s':''} to go`:'Show night'}</span></div><div class="rdbig">${esc(P.n)}</div>${first?`<div class="rdbar" role="img" aria-label="PPV hype ${v} of 100"><i style="width:${v}%"></i></div>`:''}<div class="row sb muted"><span>${first?`Hype ${v} · ${Math.round(45+v*.55)}% sold`:''}</span><span>${rows.length+set.length} of ${c.spots} matches planned</span></div></div>
+ +`<div class="card rdhd"><div class="row sb"><span class="rdk">${P.in?'Road to':'Tonight'}</span><span class="rdk rdgo">${P.in?`${P.in} show${P.in>1?'s':''} to go`:'Show night'}</span></div><div class="rdbig">${esc(P.n)}</div>${first?`<div class="rdbar" role="img" aria-label="PPV hype ${v} of 100"><i style="width:${v}%"></i></div>`:''}<div class="row sb muted"><span>${first?`Hype ${v} · ${Math.round(45+v*.55)}% sold`:''}</span><span>${rows.length+set.length} of ${c.spots} matches planned</span></div>${first&&typeof hypeWhy==='function'?hypeWhy():''}</div>
  ${first?pastHtml():''}
  ${left.length?`<div class="card rdall"><div><b>${P.in?`${left.length} stop${left.length>1?'s':''} to book tonight`:`${left.length} planned match${left.length>1?'es':''} to book`}</b><small class="muted">${nOpen?`${nOpen} open segment${nOpen>1?'s':''} left`:'Your card is full'}</small></div>${left.length>1?`<button class="mini rdb" onclick="roadRest()">Book them all</button>`:''}</div>`:''}
  <div class="rdgrid">${rows.map(r=>rowHtml(r,c)).join('')}${set.map(x=>`<div class="card rdset"><b>${x[0]} ${esc(x[1])}</b><small class="muted">Already on this card</small></div>`).join('')}</div>
@@ -334,12 +334,17 @@ window.roadView=function(){const c=S.phase==='season'?roadCard():null;if(!c)retu
 /* Feuds: the feud board from Book, always open here */
 window.feudsView=function(){return bar()+pageHead('Storylines','Feuds','')+(S.phase==='season'?feudBoard(true):'<div class="card"><div class="muted">Feuds pick up again with the new season.</div></div>')};
 hookStep('titlesView','the Road bar',{after(c,r){return bar()+r}});
-/* how many promises run out tonight, on the tab */
-function badge(){const b=document.querySelector(`nav.tabs button[onclick="go('road')"]`);if(!b)return;let n=0;try{if(S.phase==='season'&&!busy())n=roadOwed().filter(x=>x.bad).length}catch(e){}
+/* between seasons Book is the season's wrap-up, which has no Road button of its own */
+hookStep('overView','the way to Feuds and Titles',{after(c,r){return r+`<button class="btn sec" onclick="go('titles')">Feuds and titles</button>`}});
+/* how many promises run out tonight, on the Book tab and the Road button (hype.js) */
+window.roadDue=()=>{try{return S&&S.phase==='season'&&!busy()?roadOwed().filter(x=>x.bad).length:0}catch(e){return 0}};
+function badge(){const b=document.querySelector('nav.tabs .bk');if(!b)return;const n=roadDue();
  let i=b.querySelector('.rdn');if(!n){if(i)i.remove();return}if(!i){i=document.createElement('i');i.className='rdn';b.appendChild(i)}if(i.textContent!==String(n)){i.textContent=n;i.setAttribute('aria-label',n+' due tonight')}}
 hookStep('render','road.js: due tonight',{after(){try{badge()}catch(e){console.warn('road',e)}}});
 
 const st=document.createElement('style');st.textContent=`
+.rdback{display:block;width:100%;margin:0 0 10px;padding:13px 14px;text-align:left;background:var(--s2);border:0;color:var(--gold2);font:800 italic 15px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+.rdhy{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.rdhy summary{cursor:pointer;color:var(--gold2);font-size:13.5px;font-weight:700}
 .rdseg{display:flex;border:1px solid var(--gold3);margin:0 0 12px}.rdseg button{flex:1;background:none;border:0;padding:13px 2px;font:800 italic 15px/1 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);cursor:pointer;white-space:nowrap}
 .rdseg button b{font-weight:800;opacity:.75}.rdseg button.on{background:var(--gold);color:var(--ink)}
 .rdk{font:800 italic 14px/1.1 'BC','Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}.rdk.rdgo{color:var(--text)}
@@ -354,7 +359,7 @@ html.lk-hy .mini.rdb{flex:none;background:var(--gold);color:var(--ink);padding:1
 .t-feuds .fbd>summary{pointer-events:none}.t-feuds .fbd>summary .chev,.t-feuds .fbd>summary:after{display:none!important}.card.rdset b,.card.rdset small{display:block}.rdop{display:block;width:100%;background:none;border:1.5px dashed #55555e;color:var(--mut);padding:17px 8px;margin:0 0 12px;font:800 italic 16px/1.1 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.05em;cursor:pointer}
 .rdow{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}.rdow.bad{box-shadow:inset 3px 0 0 var(--bad);padding-left:10px}.rdt{flex:1;min-width:0}.rdt b,.rdt span,.rdt small{display:block}.rdf{display:flex;flex:none;cursor:pointer}.rdw{flex:none;max-width:42%;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:13px}.rdow .mini{flex:none}
 .rdfar{margin-top:14px;padding-bottom:8px;font:800 italic 14px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
-nav.tabs .rdn{position:absolute;top:2px;left:calc(50% + 8px);min-width:17px;height:17px;padding:0 4px;background:var(--red);color:#fff;font:800 12px/17px 'BC','Barlow Condensed',sans-serif;text-align:center;z-index:3}
+nav.tabs .rdn{position:absolute;top:-3px;right:-2px;margin:0;min-width:17px;height:17px;padding:0 4px;background:var(--red);color:#fff;font:800 12px/17px 'BC','Barlow Condensed',sans-serif;text-align:center;z-index:3}
 .rdno{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:84px;height:116px;border:1.5px dashed #55555e;border-radius:6px;background:none;color:var(--mut);font:800 26px/1 'BC','Barlow Condensed',sans-serif;cursor:pointer}.rdno small{font-size:14px;margin-top:4px}
 .rdl{margin:16px 0 7px;font:800 italic 14px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}.rdsel,.rdta{width:100%;box-sizing:border-box;background:var(--s2);color:var(--text);border:1px solid var(--line);border-radius:0;padding:12px;font:inherit;font-size:16px}.rdta{resize:vertical}.rdsd{display:block;margin-top:6px}
 .rdtags{display:flex;gap:5px;flex-wrap:wrap}
@@ -371,6 +376,6 @@ nav.tabs .rdn{position:absolute;top:2px;left:calc(50% + 8px);min-width:17px;heig
 .rdopen .rdsel{appearance:none;-webkit-appearance:none;padding-right:30px;background-image:linear-gradient(45deg,transparent 50%,var(--gold2) 50%),linear-gradient(-45deg,transparent 50%,var(--gold2) 50%);background-size:6px 6px;background-position:right 17px center,right 11px center;background-repeat:no-repeat}
 @media(min-width:1100px){.rdm.rdopen{grid-column:1/-1}.rdcols{display:grid;grid-template-columns:1fr 1.15fr;grid-template-rows:auto 1fr;column-gap:26px}.rdcols>div:nth-child(2){grid-row:1/3;grid-column:2}.rdcols>div:nth-child(3){grid-column:1}}
 @media(max-width:359px){.rdtop{flex-direction:column;align-items:stretch}}
-@media(min-width:1100px){.rdgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;align-items:start}body:not(.tv) nav.tabs .rdn{left:auto;right:2px;top:8px}}
+@media(min-width:1100px){.rdgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;align-items:start}body:not(.tv) nav.tabs .rdn{right:-4px;top:3px}}
 `;document.head.appendChild(st);
 })();

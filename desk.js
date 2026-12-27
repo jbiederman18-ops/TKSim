@@ -6,7 +6,7 @@
                 the right side so the card table stays in view (tap another slot on the table to switch to it).
      Mouse    — right-click a wrestler card for their details (the mouse version of holding it); hover feedback on buttons, chips, cards and rows; pointer cursors on everything clickable; a mouse wheel
                 scrolls sideways rows (cards, shapes, tabs) without holding Shift.
-     Keyboard — 1–6 switch tabs (Home, Book, Roster, Arcs, Road, Office) and 0 opens Settings; A–E answer a lettered
+     Keyboard — 1–5 switch tabs (Home, Roster, Book, Arcs, Office) and 0 opens Settings; A–E answer a lettered
                 choice (the office line, a story's ending); Esc closes the open sheet the
                 same way a click on the dimmed backdrop does; Tab reaches every clickable panel, and Enter or Space
                 presses it. (Already in the game: Space/Enter/→ advance the star reveal, Esc closes the
@@ -31,6 +31,8 @@ const css=`
  body:not(.tv) nav.tabs button svg{width:18px;height:18px}
  body:not(.tv) nav.tabs button.on{color:var(--ink)!important}
  body:not(.tv) nav.tabs button.on:before{top:13px;bottom:13px;left:2px;right:2px;height:auto}
+ body:not(.tv) nav.tabs button.bk{padding:0 22px}html.lk-hy body:not(.tv) nav.tabs button.bk:not(.on){color:var(--gold2)!important}
+ body:not(.tv) nav.tabs .bkin{inset:9px 2px}body:not(.tv) nav.tabs .bkl{font-size:15px}
  body:not(.tv) nav.tabs.kb{display:flex}
  /* a wider page */
  body:not(.tv) main{max-width:1120px;padding:22px 28px 56px}
@@ -99,7 +101,7 @@ const st=document.createElement('style');st.id='deskcss';st.textContent=css;docu
 /* ---------- keyboard ---------- */
 const typing=t=>!!(t&&(/^(input|textarea|select)$/i.test(t.tagName)||t.isContentEditable));
 const modalOpen=()=>{const m=document.getElementById('modal');return !!(m&&!m.classList.contains('hidden'))};
-const TABS=['home','book','roster','arcs','road','office'];
+const TABS=['home','roster','book','arcs','office'];
 document.addEventListener('keydown',e=>{
  if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey)return;
  if(document.getElementById('tut'))return;/* the tutorial has its own keys */
@@ -145,7 +147,7 @@ document.addEventListener('contextmenu',e=>{if(cardDetails(e.target))e.preventDe
 document.addEventListener('keydown',e=>{if((e.key==='i'||e.key==='I')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!typing(e.target)&&cardDetails(e.target))e.preventDefault()});
 
 /* tab hints on hover */
-const hint=()=>{const n=document.querySelector('nav.tabs');if(!n||n.dataset.dkh)return;n.dataset.dkh=1;n.querySelectorAll('button').forEach((b,i)=>{if(!b.title)b.title=`${b.textContent.trim()} (${i+1})`})};
+const hint=()=>{const n=document.querySelector('nav.tabs');if(!n||n.dataset.dkh)return;n.dataset.dkh=1;n.querySelectorAll('button').forEach((b,i)=>{if(!b.title)b.title=`${b.classList.contains('bk')?'Book':b.textContent.trim()} (${i+1})`})};
 const mo2=new MutationObserver(hint);const app=document.getElementById('app');if(app)mo2.observe(app,{childList:true});
 
 /* =====================================================================================================================
@@ -175,7 +177,7 @@ const css2=`
  body:not(.tv) main.t-book.dk2>.dkbl{flex:1;min-width:0}
  body:not(.tv) main.t-book.dk2>.dkbl>.card.showcard{margin-left:0;margin-right:0}
  body:not(.tv):has(.tcdock.tcsheet) main.t-book.dk2{max-width:var(--dk-book)}
- /* above the card: Needs your attention beside Goals (and the belts to crown); below it: the rest, two by two */
+ /* above the card: Tonight's to-do (and the belts to crown); below it: the rest, two by two */
  body:not(.tv) main.t-book.dk2 .dktop,body:not(.tv) main.t-book.dk2 .dkbot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;margin:12px 0}
  body:not(.tv) main.t-book.dk2 .dktop>div,body:not(.tv) main.t-book.dk2 .dkbot>div{display:flex;flex-direction:column;gap:12px;min-width:0}
  body:not(.tv) main.t-book.dk2 .dktop>div>*,body:not(.tv) main.t-book.dk2 .dkbot>div>*{margin:0!important}
@@ -258,6 +260,7 @@ const css2=`
  html.dknv1 body:not(.tv) .hud .hl,html.dknv1 body:not(.tv) .dkgo kbd{display:none}
  html.dknv1 body:not(.tv) .dkgo{padding:2px 12px 0}
  html.dknv2 body:not(.tv) nav.tabs button{font-size:0;letter-spacing:0;padding:0 13px;gap:0}
+ html.dknv2 body:not(.tv) nav.tabs .bkl{display:none}
  /* 11. Titles uses the page width: the title rows sit two to a line, belts in a fixed slot so the names line up */
  body:not(.tv) main.t-titles{max-width:1120px}
  body:not(.tv) main.t-titles .tlist{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px}
@@ -632,10 +635,13 @@ hookStep('render','desktop calm',{after(){try{calm()}catch(e){console.error('des
 /* ---------- Book ---------- */
 const BK='body:not(.tv) main.t-book.dk2';
 const css11=`@media ${MQ}{
- ${BK}>.dkbl>.showcard+.hyps{margin-top:-12px;box-shadow:inset 1px 0 0 var(--line),inset -1px 0 0 var(--line),inset 0 -1px 0 var(--line)}
+ ${BK}>.dkbl>.showcard+.hyps{margin-top:-12px}
  ${BK}>.dkbl>.showcard .venue.mt{display:none}
  ${BK} .dktop:has(.card.attn) .lvdock{display:none}
- ${BK} .dktop .card.bkgoals .gl{padding-left:0;padding-right:0}
+ /* the to-do list: what to fix and the rest on the left, goals on the right */
+ ${BK} .dktop:has(>div:nth-child(2):empty){grid-template-columns:minmax(0,1fr)!important}${BK} .dktop>div:empty{display:none}
+ ${BK} .todo:has(.bkgoals):has(.attop,.atmore) .tdb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr;gap:0 32px;align-items:start}
+ ${BK} .todo:has(.attop,.atmore) .bkgoals{grid-column:2;grid-row:1/3;margin-top:4px;border-top:0;padding-top:0}${BK} .todo .attop,${BK} .todo .atmore{grid-column:1}
  ${BK} .dkfold>.h.small{cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;margin:0!important}
  ${BK} .dkfold>.h.small:after{content:'▸';color:var(--mut)}
  ${BK} .dkfold.open>.h.small:after{content:'▾'}
@@ -681,7 +687,7 @@ function bookCalm(m){if(!m.classList.contains('dk2'))return;const L=m.querySelec
  const ac=L.querySelector(':scope>.row.bkacts'),rd=L.querySelector(':scope>.rord');
  if(ac&&rd){const top=rd.previousElementSibling;if(top&&top!==ac&&top.nextElementSibling!==ac)top.after(ac)}}
 /* v736 — the card comes first. The show's banner is one slim band; Suggest the rest and Clear card are small buttons in
-   line with Tonight's card's header (both stay at the top as you scroll); when nothing needs fixing, Needs your attention and
+   line with Tonight's card's header (both stay at the top as you scroll); when nothing needs fixing, Tonight's to-do and
    Goals move under the card; booked cards are the roster column's size; and every wrestler in a feud wears its heat on
    their roster card. */
 const css12=`@media ${MQ}{
@@ -759,7 +765,7 @@ document.addEventListener('keydown',e=>{if((e.key!=='g'&&e.key!=='G')||e.ctrlKey
 
 /* 2. Book: one wide column around the card (the pick sheet opens on the left when you click a segment). Above the card, Needs your
    attention beside Goals (and the belts to crown); below it, feuds, the locker room, production and the bill, two by two. */
-const TOPL=[':scope>.card.attn',':scope>.lvdock'],TOPR=[':scope>.card.bkgoals',':scope>.card.warn'];
+const TOPL=[':scope>.card.attn',':scope>.lvdock'],TOPR=[':scope>.card.warn'];
 const BOTL=[':scope>details.fbd',':scope>details.lrd:not(.fbd)'],BOTR=[':scope>.card.prodstrip',':scope>details.prodf'];
 function bookPanes(m){if(!m.classList.contains('t-book'))return;
  let L=m.querySelector(':scope>.dkbl');if(!L){L=document.createElement('div');L.className='dkbl'}

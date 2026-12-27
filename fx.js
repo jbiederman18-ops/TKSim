@@ -189,12 +189,12 @@ if(typeof briefItems==='function'){hookStep('briefItems','fx.js',{around(b0,...a
    v225: retired. The live header's face-off plates (index.html, lvPlates) carry each side's name and its title / team / record line. */
 
 /* ---------------- 7. smoother navigation ---------------- */
-const ORDER=['home','book','roster','arcs','road','feuds','titles','office','menu'];let DIR=null,NAVL=null;
+const ORDER=['home','roster','book','road','feuds','titles','arcs','office','menu'];let DIR=null,NAVL=null;
 if(typeof go==='function'){hookStep('go','fx.js',{before(ctx,t){const a=ORDER.indexOf(tab),b=ORDER.indexOf(t);DIR=a>=0&&b>=0&&a!==b?(b>a?'fxr':'fxl'):null;}})}
 function navFx(){const n=document.querySelector('nav.tabs');if(!n)return;const on=n.querySelector('button.on');if(!on){const x=n.querySelector('.nvi');if(x)x.remove();NAVL=null;return}n.classList.add('fxn');let i=n.querySelector('.nvi'),fresh=false;if(!i){i=document.createElement('i');i.className='nvi';n.appendChild(i);fresh=true}
- const L=on.offsetLeft+on.offsetWidth*.1,W=on.offsetWidth*.8;
+ const bk=on.querySelector('.bkin'),L=on.offsetLeft+(bk?bk.offsetLeft:on.offsetWidth*.1),W=bk?bk.offsetWidth:on.offsetWidth*.8;
  /* v305: the highlight glides with a transform instead of left/width, so the slide doesn't re-lay out the page every frame */
- i.style.top=on.offsetTop+'px';i.style.height=on.offsetHeight+'px';i.style.width=W+'px';
+ i.style.top=on.offsetTop+(bk?bk.offsetTop:0)+'px';i.style.height=(bk||on).offsetHeight+'px';i.style.width=W+'px';
  /* v621: every redraw builds a new nav, and its new highlight used to glide in from the far left (Home) each time — on party night,
     with other GMs' updates redrawing the screen, the Book highlight kept sliding in over and over. A new highlight now starts where
     the last one was, so a redraw of the same tab doesn't move, and a real tab change still glides from the old tab. */
