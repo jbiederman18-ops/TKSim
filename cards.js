@@ -950,15 +950,8 @@ function homeDeco(){if(!on()||!S||S.phase!=='season'||typeof tab==='undefined'||
  if(ids.length){const f=document.createElement('div');f.className='tcfan tchome';f.innerHTML=ids.map(id=>tcCard(W_(id),{noWear:true,attr:`onclick="showW('${id}')"`})).join('');const b=pc.querySelector(':scope>.btn');if(b)b.before(f);else pc.appendChild(f)}
 }
 
-/* ---------------- menus as cards (v284): the brand war is a face-off, saved games show cards ---------------- */
-function homeWar(m){const n=m.querySelector('.warnames');if(!n||n.dataset.tcd)return;n.dataset.tcd='1';const box=n.closest('.card');const bar=box&&box.querySelector(':scope>.war');
- const pct=bar&&bar.querySelector('i')?parseFloat(bar.querySelector('i').style.width)||50:50;const rows=box?box.querySelectorAll(':scope>.row.sb'):[];
- /* v597: the season lead (total audience) under the rope, not a count of nights won */const ld=(typeof fanWar==='function'?fanWar('p')-fanWar('ai'):0);const wins=Math.abs(ld)<100?'Even':(ld>0?'+':'−')+fmtFans(Math.abs(ld));
- const np=(nm,you)=>{const lb=you?'You':ON()?'Friend':'Rival';return `<div class="tcnp ${you?'y':''}"><span${String(nm||'').trim().toLowerCase()===lb.toLowerCase()?' style="visibility:hidden"':''}>${lb}</span><b>${esc(nm)}</b></div>`};
- n.outerHTML=`<div class="tcwar">${np(S.gm,true)}<div class="tcrope"><span>Fan war</span><div class="r"><i style="left:${pct}%"></i></div><b>${wins}</b><span>${Math.abs(ld)<100?'Season race':ld>0?'Your lead':'Behind'}</span></div>${np(S.rival,false)}</div>`;
- if(bar)bar.remove()}
-function homeMenus(){if(!on()||!S||S.phase!=='season'||typeof tab==='undefined'||tab!=='home')return;const m=document.querySelector('#app main');if(!m)return;homeWar(m)}
-hookStep('render','cards: card table and Home',{before(){const b=document.getElementById('tcsb');TC.sbOld=b;TC.sbTop=b?b.scrollTop:0},after(){try{decorate()}catch(e){console.error('cards',e)}try{attnDown()}catch(e){}try{homeDeco()}catch(e){console.error('cards home',e)}try{homeMenus()}catch(e){console.error('cards menus',e)}}});
+/* ---------------- menus as cards (v284): saved games show cards ---------------- */
+hookStep('render','cards: card table and Home',{before(){const b=document.getElementById('tcsb');TC.sbOld=b;TC.sbTop=b?b.scrollTop:0},after(){try{decorate()}catch(e){console.error('cards',e)}try{attnDown()}catch(e){}try{homeDeco()}catch(e){console.error('cards home',e)}}});
 /* a new week or a new game starts a fresh table */
 if(typeof suggestFill==='function'){hookStep('suggestFill','cards.js',{before(ctx){TC.dr={};}})}
 if(typeof clearCard==='function'){hookStep('clearCard','cards.js',{before(ctx){TC.dr={};}})}
@@ -1227,12 +1220,6 @@ html.tcards.lk-hy{--cut:none;--slant:none;--sl:none;--band:none}
 html.tcards.lk-hy .hyb i{transform:none}html.tcards.lk-hy nav.tabs button.on:before{display:none}
 .tcbk2{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--bw,66px);aspect-ratio:5/7;border-radius:3px;background:#0c0c0e var(--cardbg) center/cover;box-shadow:inset 0 0 0 1.5px var(--gold3),0 6px 14px rgba(0,0,0,.5);font:900 italic calc(var(--bw,66px)*.36)/1 'BC',sans-serif;color:var(--gold)}
 html.tcards.lk-hy .showcard{background:linear-gradient(rgba(0,0,0,.62),rgba(0,0,0,.62)),#0c0c0e var(--cardbg) center/cover;box-shadow:inset 0 4px 0 var(--red),inset 0 0 0 1px var(--gold3);padding-bottom:16px}html.tcards.lk-hy .showcard .kicker{color:var(--gold)}html.tcards.lk-hy .showcard .kicker i{background:var(--red);box-shadow:0 0 8px var(--red)}
-.tcwar{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,1.1fr) minmax(0,1fr);align-items:center;gap:10px;margin:4px 0 12px}
-.tcnp{align-self:stretch;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:10px 10px 10px 12px;background:#1d1e23;box-shadow:inset 3px 0 0 var(--heel)}.tcnp.y{box-shadow:inset 3px 0 0 var(--gold)}.tcnp:last-child{text-align:right;box-shadow:inset -3px 0 0 var(--heel)}
-.tcnp span{font:700 11px/1 'BC',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}.tcnp b{font:900 italic 17px/1 'BC',sans-serif;text-transform:uppercase;text-wrap:balance;overflow-wrap:anywhere}.tcnp.y b{color:var(--gold)}
-.tcrope{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}.tcrope .r{position:relative;width:100%;height:6px;background:linear-gradient(90deg,var(--gold) 0 50%,var(--heel) 50%)}.tcrope .r::after{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;width:1px;background:var(--mut)}
-.tcrope .r i{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--gold2);box-shadow:0 0 0 3px #141417,0 0 12px rgba(246,221,142,.6)}
-.tcrope b{font:900 italic 22px/1 'BC',sans-serif;font-variant-numeric:tabular-nums}.tcrope span{font:700 11px/1.2 'BC',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);text-align:center}
 html.tcards .bstrip .bsn{display:flex;align-items:center}.tcstk{position:relative;display:block;width:42px;height:58px}.tcstk .tcbk2{position:absolute;inset:0;--bw:42px}.tcstk .tcbk2:first-child{transform:rotate(-8deg) translate(-3px,2px)}.tcstk .tcbk2:last-child{transform:rotate(5deg) translate(3px,0)}
 /* menu screens (v283): every panel is the same flat tile as the table, headed by a gold label */
 html.tcards.lk-hy .card:not(.showcard):not(.ttape){background:#141417;border:0;box-shadow:inset 0 0 0 1px var(--line)}

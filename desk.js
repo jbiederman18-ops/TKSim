@@ -499,8 +499,6 @@ const css6=`@media ${MQ}{
  ${RS}>.rscols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr) minmax(0,.95fr);gap:20px;align-items:start}
  ${RS}>.rscols>div{display:flex;flex-direction:column;gap:12px;min-width:0}
  ${RS}>.rscols .card,${RS}>.rscols>div>.btn{margin:0}
- ${RS} .fbres .fbr{grid-template-columns:auto 1fr;column-gap:14px}
- ${RS} .fbres .fbr small{grid-column:1/-1}
 }
 @media ${MQ} and (max-height:1000px){
  ${RS} .res-hd{padding:6px 12px 4px;margin-bottom:8px}
@@ -512,8 +510,6 @@ const css6=`@media ${MQ}{
  ${RS} .rsmid .winban{font-size:24px;padding:5px 22px 3px}
  ${RS} .rseg{padding-top:7px;padding-bottom:7px}
  ${RS} .rseg .whyd{margin-top:2px}
- ${RS} .fbres .fbr{padding:3px 0}
- ${RS} .fbres .fbr small{line-height:1.3}
  ${RS} .res-hd .showname{font-size:32px}
  ${RS} .score>div:not(.rsmid) .stars{font-size:26px}
  ${RS} .xrfh{padding-top:8px;padding-bottom:4px}

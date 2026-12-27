@@ -673,10 +673,6 @@ let FB_SPEC=.6,FB_SPECCAP=1.2;
 /* v457: a promo's crowds, for the tag under it — Chaos fiends when one's on the mic */
 function fbPromoGroups(p){try{if(!p||!p.a||!S.w[p.a])return [];const e=fbExpo(fbPromo(p,3));return FB_HC.filter(g=>(e[g]||0)>0)}catch(e){return []}}
 function fbPromoGroupsHtml(p){const l=fbPromoGroups(p);return l.length?`<span class="crseg">${l.map(g=>`<i class="fg-${g}" title="${FG_N[g]}">${fgIc(g)}</i>`).join('')}</span>`:''}
-/* v728: Your crowds — each crowd's last few shows and, for one that keeps slipping, what it wants (opened from Tonight's to-do) */
-function fbCoverHelp(){const rows=FB_G.map(g=>{const tr=fbTrend(g);return `<div class="row" style="gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)"><span class="crseg fg-${g}" style="flex:none;width:28px;justify-content:center">${fgIc(g)}</span><span style="min-width:0"><b>${FG_N[g]}</b>${tr.h.length?`<br><span class="tiny crsp">Last ${tr.h.length===1?'show':tr.h.length+' shows'}: ${fbTrSpark(tr.h)}</span>`:''}${tr.n<=-FB_TR_RUN?`<br><span class="tiny bad">Down ${-tr.n} shows in a row.</span> <span class="tiny">They want ${esc(fbWant(g))}.</span>`:''}</span></div>`}).join('');
- openModal(`<div class="h mhd">Your crowds</div><p>Your fans are ${FB_G.length} crowds. Hardcore crowds need a real match of their own every show. Casuals follow the card as a whole: big stars, titles, spectacle and hot feuds.</p><div>${rows}</div><button class="btn ghost" onclick="closeModal()">Close</button>`)}
-window.fbCoverHelp=fbCoverHelp;
 function fbGroupsHtml(m){const l=fbMatchGroups(m),ac=!!(m&&m.sides&&m.sides.flat().some(id=>isAce(S.w[id])));return l.length||ac?`<span class="crseg">${ac?`<i class="fg-ace" title="The Ace: a taste for every crowd">${fgIc('ace')}</i>`:''}${l.map(g=>`<i class="fg-${g}" title="${FG_N[g]}">${fgIc(g)}</i>`).join('')}</span>`:''}
 Object.assign(window,{fbGroupsHtml,fbMatchGroups,fbPromoGroupsHtml});
 /* v500: a crowd's verdict says what happened to them, with one reason that names the cause and one thing to try next time.
@@ -991,13 +987,8 @@ function fbSliding(b){return FB_G.map(g=>Object.assign({g},fbTrend(g,b))).filter
 function fbGrowing(b){return FB_G.map(g=>Object.assign({g},fbTrend(g,b))).filter(x=>x.n>=FB_TR_UP).sort((a,c)=>c.n-a.n||c.sum-a.sum)}
 const fbWant=g=>g==='cas'?'big stars, titles, spectacle and hot feuds':FB_NEXT[g]||'a match of their own';
 const fbSgn=d=>(d>=0?'+':'−')+fbK(Math.abs(d));
-function fbTrSpark(h){return h.slice().reverse().map(d=>`<b class="${d<=-FB_TR_MIN?'bad':d>=FB_TR_MIN?'good':'muted'}">${d<=-FB_TR_MIN?'▼':d>=FB_TR_MIN?'▲':'•'}${fbK(Math.abs(d))}</b>`).join(' ')}
 hookStep('airPair','fanbase: crowd trends',{after(ctx,out){try{fbTrRec(out)}catch(e){console.warn('crowd trends',e)}}});
-Object.assign(window,{fbTrend,fbSliding,fbGrowing,fbTrSpark,fbWant,fbSgn});
-function fbResultsCard(o){const r=o&&o.fb&&o.fb.p;if(!r||!r.before)return '';const tb=FB_G.reduce((a,g)=>a+r.before[g],0),ta=FB_G.reduce((a,g)=>a+r.after[g],0);
- const rows=FB_G.map(g=>{const d=Math.round(r.after[g]-r.before[g]);const sw=r.sw&&r.sw[g]||0;const why=(r.vd&&r.vd[g]?r.vd[g]+': ':'')+(r.why[g]||'')+(Math.abs(sw)>=500?` · ${fmtFans(Math.abs(sw))} ${sw>0?'switched over from':'switched to'} the other show`:'');const tr=fbTrend(g);const run=tr.n<=-FB_TR_RUN?`<small class="bad">▼ ${-tr.n} shows in a row (${fbSgn(tr.sum)})</small>`:tr.n>=FB_TR_UP?`<small class="good">▲ ${tr.n} shows in a row (${fbSgn(tr.sum)})</small>`:'';return `<div class="fbr"><span class="fgw">${fgLbl(g)}</span><span class="fbn">${fmtFans(r.before[g])} → <b>${fmtFans(r.after[g])}</b> ${Math.abs(d)<100?'<b class="muted">steady</b>':`<b class="${d>=0?'good':'bad'}">${d>=0?'▲':'▼'}${fbK(Math.abs(d))}</b>`}</span><small>${esc(why)}</small>${run}</div>`}).join('');
- return `<div class="card fbres"><div class="row sb"><div class="h small" style="margin:0">The fans</div><span class="tiny">${fmtFans(tb)} → <b>${fmtFans(ta)}</b></span></div>${rows}${r.conv>=500?`<div class="muted tiny" style="margin-top:6px">${fmtFans(r.conv)} casual fans became hardcore fans tonight.</div>`:''}</div>
- ${typeof xrFeedHtml==='function'?`<div class="card" style="padding:0">${xrFeedHtml(o,'p',true,'')}</div>`:''}`}
+Object.assign(window,{fbTrend,fbSliding,fbGrowing,fbWant,fbSgn});
 /* ---- undiscovered wrestlers find their crowd through who they work with ---- */
 const FB_LINE=45,FB_BREAK=50,FB_FIND=4,FB_LEAD=1.5;
 function fgLean(id){const x=S.fgx&&S.fgx[id];if(!x||!x.l)return null;const e=Object.entries(x.l).sort((a,b)=>b[1]-a[1]);return e.length&&e[0][1]>0?e[0][0]:null}
@@ -1032,7 +1023,7 @@ hookStep('endWeek','fan groups: weekly',{before(ctx,notes){try{fgWeek(notes)}cat
 .srcrowd .srcr2{align-items:center;row-gap:0;padding:4px 0}.srcrowd .srcr2 .fgw{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:0 8px}.srcrowd.srone{margin-top:2px;padding-top:6px}.srcrowd .srcr2 .fgw b{margin:0;font-size:16px}.srcrowd .srcr2 .fgw b.good,.srcrowd .srcr b.good{color:var(--good)}.srcrowd .srcr2 .fgw b.bad,.srcrowd .srcr b.bad{color:var(--bad)}
 .srcrowd .srcr2.hd{align-items:end;padding:0 0 2px}.srcrowd .srcr2.tot{padding:6px 0 1px}.srcr2.hd .srch{grid-column:1/-1;text-align:left;color:var(--gold);margin:0;white-space:normal;font-size:11px;letter-spacing:.1em}
 `;document.head.appendChild(c)})();
-Object.assign(window,{fbSync,fbSyncAll,fbSeg,fbPromo,fbCalc,fbApply,fbResultsCard,fbRevealHtml,fbTag,fbStipTag,fbFinTag,fbRiTag,fgAfterShow,fgReinvent,fgReinBack,fgLean,FB_STIP});
+Object.assign(window,{fbSync,fbSyncAll,fbSeg,fbPromo,fbCalc,fbApply,fbRevealHtml,fbTag,fbStipTag,fbFinTag,fbRiTag,fgAfterShow,fgReinvent,fgReinBack,fgLean,FB_STIP});
 
 (function(){const s=document.createElement('style');s.textContent=`
 .fgw{font:800 italic 1em/1 'BC',sans-serif;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}.fgw b{margin:0 .3em;color:#8a8580;font-weight:700}
@@ -1041,10 +1032,6 @@ Object.assign(window,{fbSync,fbSyncAll,fbSeg,fbPromo,fbCalc,fbApply,fbResultsCar
 ${Object.entries(FG_CM).map(([k,c])=>`html.mtp .fg-${k}{color:${c}}`).join('')}
 .tkc .tcfg{display:flex;flex-wrap:wrap;gap:2px 3px;margin-bottom:calc(var(--w)*.035);font-size:calc(var(--w)*.088);text-shadow:none}.tkc .tcfg b{display:none}
 .tkc .tcfg i{display:flex;align-items:center;justify-content:center;width:calc(var(--w)*.2);height:calc(var(--w)*.2);min-width:13px;min-height:13px;background:#000;box-shadow:inset 0 0 0 1px #4a4128}.tkc .tcfg .fgi{width:72%;height:72%;margin:0;stroke-width:2.5}
-.fbres .fbr{display:grid;grid-template-columns:7.2em 1fr;gap:0 10px;align-items:baseline;padding:6px 0;border-top:1px solid rgba(255,255,255,.06)}
-.fbres .fbr:first-of-type{border-top:0}.fbres .fbr .fgw{font-size:13px;white-space:normal;min-width:0;line-height:1.1}@media (max-width:1099px){.fbres .fbr .fgw{grid-row:span 2}}/* a long crowd name (Flippy Shit Aficionados) wraps in its column instead of running into the numbers, beside the line under them */
-.fbres .fbr small{grid-column:2;color:var(--muted,#9a958c);font-size:12.5px}
-.fbres .fbn{font-size:14px}.fbres .fbn b{font-weight:700}
 .xred{border-left:3px solid var(--gold)}.xred .xrh{display:flex;gap:8px;align-items:baseline}.xred .xrh b{font:900 italic 17px/1 'BC',sans-serif;text-transform:uppercase}.xred .xrh span{color:var(--gold);font:700 12px 'BC',sans-serif;letter-spacing:.08em;text-transform:uppercase}
 .xred .xro{margin:8px 0 6px;font-size:15px}.xred .xrp{margin-top:8px;padding:8px 10px;background:#0f0f12;font-size:14px}.xred .xrp .fgw{font-size:11px}.xred .xrp b{font-size:13px;color:#ddd}
 .fbbar{display:flex;height:6px;margin-top:4px;background:#222;overflow:hidden}.fbbar i{display:block;height:100%}
@@ -1058,8 +1045,6 @@ ${Object.entries(FG_CM).map(([k,c])=>`html.mtp .fg-${k}{color:${c}}`).join('')}
 .srcr{display:grid;grid-template-columns:7.4em 1fr auto;gap:8px;align-items:baseline;padding:4px 0;border-top:1px solid rgba(255,255,255,.06)}
 .srcr:first-of-type{border-top:0}.srcr .fgw{font-size:12.5px}.srcr b{font:800 italic 14px/1.1 'BC',sans-serif;text-transform:uppercase}.srcr b.warn{color:var(--gold)}
 .srcr em{font:700 13px 'BC',sans-serif;font-style:normal;white-space:nowrap}
-.crsp b{font:700 11.5px 'BC',sans-serif;margin-right:2px}
-.fbres .fbr small.bad{color:var(--bad);font-weight:700}.fbres .fbr small.good{color:var(--good);font-weight:700}
 .tell.fmeet{color:var(--gold2);background:rgba(216,180,73,.12);box-shadow:inset 0 0 0 1px rgba(216,180,73,.45)}
 .crseg{display:inline-flex;gap:3px;vertical-align:middle;margin-right:4px}.crseg i{display:inline-grid;place-items:center}.crseg .fgi{width:15px;height:15px}
 .srcr2{display:grid;grid-template-columns:1fr 5.2em;gap:8px;align-items:baseline;padding:5px 0;border-top:1px solid rgba(255,255,255,.06)}.srcr2 .fgw{font-size:12.5px;display:flex;flex-direction:column;gap:1px}.srcr2 .fgw b{font:800 italic 12px/1.1 'BC',sans-serif;text-transform:uppercase}.srcr2 .fgw b.warn{color:var(--gold)}

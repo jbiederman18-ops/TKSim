@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1120';
+const APP_VERSION='v1121';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -2937,7 +2937,7 @@ function nextPPV(){for(let w=S.week;w<=SEASON;w++)if(PPVS[w])return {n:PPVS[w],i
 function feudList(b){return Object.entries(S.heat).map(([k,h])=>{const [a,c]=k.split('|');return {a:S.w[a],b:S.w[c],h}}).filter(f=>f.a&&f.b&&f.a.own===b&&f.b.own===b).sort((x,y)=>y.h-x.h)}
 /* Classic Dynamite page banner: kicker, big gold title, a key number on the right */
 function pageHead(kick,title,right,o){o=o||{};return `<div class="card phead"><div class="ptop"><span class="dk">${kick}</span>${o.tag?`<span class="livebug"><b>${o.tag}</b>${o.tag2?`<span>${o.tag2}</span>`:''}</span>`:''}</div><div class="phrow"><div class="dround">${title}</div>${right?`<div class="phr">${right}</div>`:''}</div>${o.sub?`<div class="lfl"></div><div class="lfs">${o.sub}</div>`:''}</div>`}
-function homeView(){const sh=curShow();const np=nextPPV();const gp=fanWar('p'),ga=fanWar('ai'),gg=fanGain('p'),gg2=fanGain('ai');/* v226: the knot is pulled toward whoever is ahead — left for you, right for the rival (same as the star reveal) */const pp=clamp(50-(gp-ga)/(Math.abs(gp)+Math.abs(ga)+20000)*150,3,97);const al=[];
+function homeView(){const sh=curShow();const np=nextPPV();const al=[];
  if(!(S.week===1&&typeof homeEarly==='function'&&homeEarly())){const v=inaugList().filter(t=>!crownHeld(t));if(v.length){const nx=crownNext();const bp=crownPpv();if(nx)al.push({i:'👑',h:`Your ${esc(nx.n)} title needs its first champion. <a href="#" onclick="crownBook('${nx.id}');return false" style="color:var(--gold2)">Crown tonight ›</a>${bp?` <a href="#" onclick="roadCrown('${nx.id}');return false" style="color:var(--gold2)">Build to ${esc(bp.n)} ›</a>`:''}`})}}
  const so=` <a href="#" onclick="go('office');return false">See the Office ›</a>`;if(inRed('p'))al.push({i:'💸',h:`You're in the red (${money(S.money.p)}): wrestlers' morale is slipping.${so}`});else if(S.money.p<0)al.push({i:'🏦',h:`You're overdrawn (${money(S.money.p)}). Paychecks clear down to −${money(redLine('p'))}; below that, morale slips.${so}`});
  /* Home: phone.js (homeOrder) and desk.js (homeCols) set the order on screen */
@@ -2949,7 +2949,7 @@ function homeView(){const sh=curShow();const np=nextPPV();const gp=fanWar('p'),g
  /* Since last week: the night's result, the fan war (a league with no one across from you this week has its standings instead), what moved */
  const war=has('war')&&!(ON()&&(!S._view.opp||allIn()));
  const since=has('wk')&&!fn&&(war||lastWk||wk.since.length)?`<div class="card hsince"><div class="h small" style="margin:0">Since last week${nw('war')}</div>${lastWk?`<button class="hsr" onclick="showResults()">${lastWk}<i>›</i></button>`:''}
- ${war?`<div class="warnames"><div><div class="muted tiny">YOU</div><b class="gold">${esc(S.gm)}</b></div><span class="vsdot">VS</span><div class="r"><div class="muted tiny">${ON()?'FRIEND':'RIVAL'}</div><b>${esc(S.rival)}</b></div></div><div class="war"><i style="width:${pp}%"></i></div><div class="row sb muted tiny hsf"><span><b class="gold">${fmtFans(gp)}</b> fans (${gg>=0?'+':'−'}${fmtFans(Math.abs(gg))} this season)</span><span>${fmtFans(ga)} (${gg2>=0?'+':'−'}${fmtFans(Math.abs(gg2))})</span></div>`:''}
+ ${war?fanWarHtml():''}
  <div class="wkp">${wk.since.map(r=>`<div class="wkr"><span class="wki">${r.ic}</span><span>${r.html}${r.tag}</span></div>`).join('')}</div></div>`:'';
  return `${poster(sh,`${sh.ppv||sh.special?`<div class="venue mt"${sh.ppv?'':' style="color:#e9d9b0"'}>${sh.ppv?`${cardMatches(true)} matches`:'Hotter crowd, bigger fan swings'}</div>`:''}<button class="btn mt" onclick="go('book')">${ON()&&(S.online.booked||{}).p?'Card locked in ✓':'Book the show ▸'}</button>`)}${fn?`${typeof inboxStrip==='function'?inboxStrip():''}`:needsCard(al)}${typeof firstNightCard==='function'?firstNightCard():''}
  <!--home-mid-->${tourCard('p')}${has('war')?mpStandings():''}${ON()&&!S._view.opp?`<div class="card hbye"><div class="h small">Bye week</div><div class="muted">No head-to-head this week — your show airs on its own. Next week you face <b>${esc(nameOf(localKey(oppOf(S._view.me,S.week+1,nSeats()))||'p'))}</b>.</div></div>`:''}${since}${worthCard()}
@@ -4576,6 +4576,7 @@ function hyTidy(root){if(!skinOn()||!root)return;root.querySelectorAll('.small,.
 <script src="belts.js"></script>
 <script src="cut.js"></script>
 <script src="fanbase.js"></script>
+<script src="fanview.js"></script>
 <script src="xrfeed.js"></script>
 <script src="traits.js"></script>
 <script src="arcs.js"></script>

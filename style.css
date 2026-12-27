@@ -103,11 +103,6 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),l
 .bar>i{display:block;height:100%;-webkit-mask:repeating-linear-gradient(90deg,#000 0 9px,transparent 9px 11px);mask:repeating-linear-gradient(90deg,#000 0 9px,transparent 9px 11px)}.bar>b{position:absolute;top:-4px;width:3px;height:17px}
 .stat .row span:first-child{font:700 14px 'BC',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#cfc8b8}
 /* brand war */
-.war{position:relative}.war>i{display:block;height:100%;position:relative}.war>i:after{content:"";position:absolute}
-.warnames{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
-.warnames b{font:800 italic 20px/1 'BC',sans-serif;text-transform:uppercase}
-.warnames .r{text-align:right;color:#c6c2b9}
-.vsdot{font:900 italic 16px 'BC';color:var(--red)}
 /* booking slots */
 .slot{position:relative;display:block;width:100%;text-align:left;color:var(--text);font-family:inherit;font-size:15px;cursor:pointer}
 .slot .num{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font:900 italic 26px 'BC',sans-serif}
@@ -778,10 +773,6 @@ span.smeter.smeter{position:relative;display:inline-block;line-height:1;letter-s
 html.lk-hy .small{margin-bottom:8px}
 html.lk-hy .showcard{box-shadow:inset 3px 0 0 var(--gold)}
 html.lk-hy .tg.bad{background:#000;color:var(--bad);font:800 11px/1 'BC',sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:3px 6px}
-/* the brand war is the rope: the knot sits where the fans have pulled it */
-html.lk-hy .war{height:20px;margin:10px 2px 6px;overflow:visible;clip-path:none}
-html.lk-hy .war:before{content:"";position:absolute;left:50%;top:-5px;bottom:-5px;width:2px;background:var(--mut)}
-html.lk-hy .war>i{background:none}html.lk-hy .war>i:after{top:50%;bottom:auto}
 /* photo cards, tidied: the face/heel stripe replaces the FACE/HEEL tag and champions get a gold frame (the gold title strip is the existing one) */
 html.lk-hy .wc .alb{display:none}
 html.lk-hy .wc .o{background:#000}
@@ -1008,10 +999,9 @@ html.lk-hy .fcurve i.hot{background:var(--ember)}
 html.lk-hy .calstrip .cw{border-radius:0}
 html.lk-hy .calrow{border-radius:0}
 html.lk-hy details.calpast{border:0;border-radius:0;background:#0f0f12;clip-path:var(--cut)}
-/* the rope (brand war, star reveal): flat track, a slanted gold knot */
-html.lk-hy .war,html.lk-hy .twrope{background:var(--s2);border:0}
-html.lk-hy .war>i:after,html.lk-hy .twrope i{background:var(--gold);box-shadow:none;width:6px;margin-left:-3px}
-html.lk-hy .war>i:after{right:-7px;margin-left:0;height:20px;margin-top:-10px}
+/* the rope (star reveal): flat track, a slanted gold knot */
+html.lk-hy .twrope{background:var(--s2);border:0}
+html.lk-hy .twrope i{background:var(--gold);box-shadow:none;width:6px;margin-left:-3px}
 html.lk-hy .twrope i{height:22px;margin-top:-11px}
 html.lk-hy .twrope i.ring::after{border-color:var(--gold)}
 /* ---- booking slots: a gold number tab, then the plate (mockup D) ---- */
@@ -1433,7 +1423,7 @@ html.lk-hy .ndr>.mini{flex:none}:where(html.lk-hy .ndr) a{color:var(--gold2)}
 html.lk-hy .ndm{display:block;width:100%;margin-top:6px;padding:9px;background:none;border:1px solid var(--line);color:var(--mut);font:700 13px 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
 html.lk-hy .hsr{display:flex;flex-wrap:wrap;gap:2px 14px;width:100%;margin:6px 0 8px;padding:6px 0;background:none;border:0;color:var(--text);font:inherit;text-align:left;cursor:pointer}
 html.lk-hy .hsr em{font-style:normal;color:var(--gold2)}html.lk-hy .hsr i{margin-left:auto;font-style:normal;color:var(--gold2)}
-html.lk-hy .hsince .tcwar{margin-bottom:8px}html.lk-hy .hsf{margin-bottom:4px}
+
 html.lk-hy .hworth{display:flex;align-items:center;gap:16px}html.lk-hy .hwc{flex:none;width:112px}html.lk-hy .hwt{min-width:0}
 html.lk-hy .hwt>b{display:block;margin-top:4px;font:800 italic 21px/1.1 'BC',sans-serif;text-transform:uppercase}html.lk-hy .hwt p{margin:4px 0 10px;color:var(--mut);font-size:14px}
 html.lk-hy .hwt .mini{margin:0 6px 6px 0}
