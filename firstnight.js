@@ -49,12 +49,12 @@ function fnSteps(){const vac=tid=>!!tid&&S.titles[tid]&&!S.titles[tid].holders.l
  /* the belts start vacant; a week 1 save from v1078–v1093 may have champions already */
  const crowned=card_().some(sl=>sl&&sl.k==='match'&&sl.d&&vac(sl.d.title));
  const full=cardFull();
- const nx=typeof crownNext==='function'?crownNext():null;const md=S.mand&&S.mand.p;const net=md&&!md.done&&md.k==='newchamp';
+ const nx=typeof crownNext==='function'?crownNext():null;
  const belt=matches_().find(m=>m.title&&S.titles[m.title]);
  return [
   !crowned&&!inaugList().length?{ok:!!belt,t:'Put a title on the line',s:belt?`The ${esc(S.titles[belt.title].n)} title is on the line.`:'Book a champion in a match and pick their belt in the Title tab. Title matches draw casual fans.',on:belt?'':"go('book')"}:
   (()=>{const hb=inaugList().find(crownHeld),cb=card_().find(sl=>sl&&sl.k==='match'&&sl.d&&vac(sl.d.title)),t=cb?S.titles[cb.d.title]:hb||nx,bp=crownPpv(),done=!!(cb||hb);
-   return {ok:done,t:`Choose a plan for your ${t?esc(t.n):'first'} title`,s:cb?'Its first champion is crowned tonight.':hb?`Building to ${esc(crownPlan(hb).n)}.`:`${bp?'Two good ways to do it.':'Title matches draw extra fans.'}${net?` The network wants one by ${esc(md.ppv)}.`:''}`,
+   return {ok:done,t:`Choose a plan for your ${t?esc(t.n):'first'} title`,s:cb?'Its first champion is crowned tonight.':hb?`Building to ${esc(crownPlan(hb).n)}.`:'',
     on:'',acts:done||!t?null:crownActs(t,bp)}})(),
   {ok:full,t:'Fill the card',s:`${typeof cardMatches==='function'?cardMatches(false):3} matches and the promos. Face against heel, and a match for every crowd.`,on:full?'':"go('book')"},
   liveLine(false,'Beat 3½★ in a segment and its crowd grows.')]}
@@ -83,7 +83,7 @@ function rtrLines(){const w=S.week,rr=RTR_END();
  if(w===rr-1)return [lnHot(),lnSign(),liveLine(true,'The last show before a PPV adds the most hype.')];
  return [lnFeud(),liveLine(true)]}
 
-const row=(x,i,nxt)=>`<${x.on?'button':'div'} class="fnrow${x.acts?' fn2':''}${x.ok?' done':''}${i===nxt?' next':''}"${x.on?` onclick="${x.on}"`:''}><span class="fnn">${x.ok?'✓':i+1}</span><span class="fnt"><b>${x.t}</b><span>${x.s}</span></span>${x.acts?`<span class="fnac">${x.acts.map(actHtml).join('')}</span>`:''}${x.on?'<span class="fnc">›</span>':''}</${x.on?'button':'div'}>`;
+const row=(x,i,nxt)=>`<${x.on?'button':'div'} class="fnrow${x.acts?' fn2':''}${x.ok?' done':''}${i===nxt?' next':''}"${x.on?` onclick="${x.on}"`:''}><span class="fnn">${x.ok?'✓':i+1}</span><span class="fnt"><b>${x.t}</b>${x.s?`<span>${x.s}</span>`:''}</span>${x.acts?`<span class="fnac">${x.acts.map(actHtml).join('')}</span>`:''}${x.on?'<span class="fnc">›</span>':''}</${x.on?'button':'div'}>`;
 const list=st=>{st=st.filter(Boolean);/* once the card is locked in for the league, nothing here can be done until it airs */const lk=typeof ON==='function'&&ON()&&!!((S.online||{}).booked||{}).p;if(lk)st=st.map(x=>Object.assign({},x,{on:'',acts:null}));const nxt=lk?-1:st.findIndex(x=>!x.ok);return `<div class="fnl">${st.map((x,i)=>row(x,i,nxt)).join('')}</div>`};
 const vs=()=>typeof ON==='function'&&ON()?'the other GMs':esc(S.rival||'the rival');
 window.firstNightCard=function(){if(!homeEarly())return '';const w=S.week,rr=RTR_END();

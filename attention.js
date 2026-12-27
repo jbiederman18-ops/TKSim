@@ -142,10 +142,10 @@ function attnItems(){if(!S||S.phase!=='season')return [];
   const nt=v.map(t=>[t,crownNight(t)]).filter(x=>x[1]);
   nt.forEach(([t,x])=>{const sh1=x.k==='short',keep=sh1&&bp&&!x.sig;if(x.k==='ready')return;const net=S.mand&&S.mand.p&&S.mand.p.k==='newchamp'&&!S.mand.p.done&&S.mand.p.due<=S.week;
    add({id:'crn'+t.id,g:A_MUST,ask:1,i:'👑',h:sh1?`Feud at 🔥${x.h} of ${FIRST_HEAT}: not quite there`:`Feud at 🔥${x.h}, but it needs a clean finish`,
-    d:sh1?`${t.n} title: ${x.sig?'the match is signed for tonight, so crown':'crown'} a champion tonight without the bonus${keep?`, or keep building to ${bp.n}`:''}.${keep&&net?' The network wants a champion tonight.':''}`:`${t.n} title: win it clean and the belt starts Prestigious.`,
-    s:['n',''],gate:false,acts:[x.m?sh1?null:['Open the match',`crownBook('${t.id}')`,1]:['Crown tonight',`roadCrownNow('${t.id}')`,!keep],keep?['Keep building',`roadKeep('${t.id}')`]:null].filter(Boolean),where:'🏆 The champions'})});
+    d:sh1?`${t.n} title: ${x.sig?'the match is signed for tonight, so crown':'crown'} a champion tonight without the bonus (Prestigious belt, +${fmtFans(FIRST_FANS)} fans, a star made)${keep?`, or keep building to ${bp.n}`:''}.`:`${t.n} title: win it clean and the belt starts Prestigious.`,
+    s:['n',''],gate:false,acts:[x.m?sh1?null:['Open the match',`crownBook('${t.id}')`,1]:['Crown tonight',`roadCrownNow('${t.id}')`,!keep,keep?'A champion now, without the bonus.':''],keep?['Keep building',`roadKeep('${t.id}')`,0,`The match moves to ${bp.n}, ${bp.w-S.week} week${bp.w-S.week>1?'s':''} away, for another shot at the bonus.${net?` Misses the network's deadline (−${fmtFans(MAND_MISS)} fans) unless another belt is crowned tonight.`:''}`]:null].filter(Boolean),where:'🏆 The champions'})});
   const nx=v.some(on)||nt.length?null:crownNext();
-  if(nx)add({id:'inaug',g:A_MUST,ask:1,i:'👑',h:`Your ${nx.n} title needs its first champion`,d:bp?'Two good ways to do it.':'Title matches draw extra fans.',
+  if(nx)add({id:'inaug',g:A_MUST,ask:1,i:'👑',h:`Your ${nx.n} title needs its first champion`,d:'',
    s:['n',''],gate:false,acts:crownActs(nx,bp),where:'🏆 The champions'});
   const cr=v.filter(on);if(cr.length)add({id:'crowned',g:A_MUST,i:'👑',h:`Crowning a champion: ${cr.map(t=>t.n).join(', ')}`,d:'The winner tonight is the first.',s:['ok','On the card'],gate:false,where:'🏆 The champions',
    chip:i=>{const d=c[i]&&c[i].d;return d&&c[i].k==='match'&&d.title&&cr.some(t=>t.id===d.title)?['ok','Crowns a champion']:null}})}
@@ -277,21 +277,18 @@ const GRP=[[A_MUST,'Before you go live'],[A_CH,'Chances tonight'],[A_MIND,'Keep 
 let OPEN=null;
 function stHtml(s){if(!s||!s[1])return '';const k=s[0];return ` · <span class="${k==='ok'?'good':k==='b'?'bad':k==='w'?'warnt':'muted'}">${k==='ok'?'✓ ':k==='b'?'✗ ':''}${esc(s[1])}</span>`}
 /* a choice's button ([label, onclick, gold, what it gets you]). Two good choices look alike: neither is gold, and each says its own upside */
-function actHtml(a){const b=`<button class="mini ${a[2]?'on':''}" onclick="${a[1]}">${esc(a[0])}</button>`;return a[3]?`<span class="atact">${b}<small>${esc(a[3])}</small></span>`:b}
+function actHtml(a){const b=`<button class="mini ${a[2]?'on':''}" onclick="${a[1]}">${esc(a[0])}</button>`;return a[3]?`<span class="atact">${b}<small>${esc(a[3])}</small>${(a[4]||[]).map(([k,v])=>`<small><em>${esc(k)}</em>${esc(v)}</small>`).join('')}</span>`:b}
 window.actHtml=actHtml;
-function rowHtml(x){return `<div class="atr ${x.s&&x.s[0]==='b'?'bad':''}${x.acts?' ask':''}"><div class="atb"><b>${x.i} ${esc(x.h)}</b><div class="tiny muted">${esc(x.d)}${x.d?stHtml(x.s):stHtml(x.s).replace(/^ · /,'')}</div></div>${x.a?`<button class="mini ${x.a[2]?'on':''}" onclick="${x.a[1]}">${esc(x.a[0])}</button>`:''}${x.acts&&x.acts.length?`<div class="atacts">${x.acts.map(actHtml).join('')}</div>`:''}</div>`}
+function rowHtml(x){return `<div class="atr ${x.s&&x.s[0]==='b'?'bad':''}${x.acts?' ask':''}"><div class="atb"><b>${x.i} ${esc(x.h)}</b>${x.d||x.s&&x.s[1]?`<div class="tiny muted">${esc(x.d)}${x.d?stHtml(x.s):stHtml(x.s).replace(/^ · /,'')}</div>`:''}</div>${x.a?`<button class="mini ${x.a[2]?'on':''}" onclick="${x.a[1]}">${esc(x.a[0])}</button>`:''}${x.acts&&x.acts.length?`<div class="atacts">${x.acts.map(actHtml).join('')}</div>`:''}</div>`}
 function attnPanel(){if(!S||S.phase!=='season'||typeof mpLockedQuiet==='function'&&mpLockedQuiet())return '';let l;try{l=attnItems()}catch(e){console.warn(e);return ''}
  if(!OPEN)OPEN={more:false,[A_MUST]:true,[A_CH]:true,[A_MIND]:true,[A_OFF]:true};
  /* on top: only what still blocks a clean go-live. Everything else waits behind one dropdown. */
  const top=l.filter(x=>x.g===A_MUST&&x.s[0]==='b');
  /* the card's empty slots show on the Book screen itself; with any left, the panel doesn't call the show ready */
  const open=((S.card&&S.card.p)||[]).some(sl=>sl&&!slotFull(sl)&&!sl.opt&&(sl.k==='match'||sl.k==='promo'));const G=goalRows();
- /* the goals have their own lines, so the checklist never repeats them. A mandate that's red on top isn't a goal as well, and when a
-    vacant belt and the network want the same title match, one line covers both */
- const md=S.mand&&S.mand.p;let gr=G.rows;const ask=l.filter(x=>x.ask),inj=ask.findIndex(x=>x.id==='inaug');
+ /* the goals have their own lines, so the checklist never repeats them. A mandate that's red on top isn't a goal as well */
+ let gr=G.rows;const ask=l.filter(x=>x.ask);
  if(top.some(x=>x.id==='mand'))gr=gr.filter(x=>x.k!=='mand');
- else if(inj>=0&&md&&!md.done&&md.k==='newchamp'&&gr.some(x=>x.k==='mand')){const x=ask[inj],g=gr.find(x=>x.k==='mand');gr=gr.filter(y=>y!==g);
-  ask[inj]=Object.assign({},x,{d:`${x.d} The network pays +${money(md.cash)}, +${fmtFans(md.fans)}\u00a0fans for a champion ${md.due-S.week<=0?'tonight':'by '+md.ppv}.`})}
  const rest=l.filter(x=>x.ask||x.g===A_MUST&&x.s[0]==='b'?false:!['mand','goal','chant'].includes(x.id));
  const subOf=(g,xs)=>g===A_MUST?'Handled':g===A_CH?`${xs.filter(x=>x.s[0]==='ok').length} of ${xs.length} taken`:g===A_MIND?'Risks on tonight\'s card':'Deadlines that aren\'t on the card';
  const secs=GRP.map(([g,t])=>{const xs=rest.filter(x=>x.g===g);if(!xs.length)return '';
