@@ -494,7 +494,11 @@ const trSlotN=()=>trOwnCap()?'a second slot':'a slot';
 const trLockTxt=()=>`Fulfill ${TR_AMB} ambitions to open this slot: ${trPk('p').f} of ${TR_AMB}.${seasonNo()<2?' You also get a slot when season two starts.':''}`;
 const trFullTxt=()=>trRoom('p')>0?'':trOwnCap()?`${trOwnCap()>1?'Your picks are':'Your pick is'} taken: ${trChasing('p').filter(w=>!w.tg.v).map(w=>w.name).join(', ')}.`:trChasing('p').length||trPk('p').f?`You can give someone an ambition yourself from season two, or once ${TR_AMB} ambitions are fulfilled (${trPk('p').f} of ${TR_AMB}).`:'';
 /* a slot that opened in the last three weeks with nobody in it: Home says so (attention.js) */
-function trPickNew(){if(!S||S.phase!=='season'||S.camp&&S.camp.st==='on'||trRoom('p')<=0||!trFreeL().length)return 0;const at=trPk('p').at;return at!=null&&AW()-at<=3||seasonNo()===2&&S.week-seasonSpan().from<=2?trRoom('p'):0}
+/* the slots that opened in the last few weeks, as bits: 1 season two's, 2 the one TR_AMB fulfilled ambitions open */
+function trPickBits(){const at=trPk('p').at;return (seasonNo()===2&&S.week-seasonSpan().from<=2?1:0)|(at!=null&&AW()-at<=3?2:0)}
+function trPickNew(){if(!S||S.phase!=='season'||S.camp&&S.camp.st==='on'||trRoom('p')<=0||!trFreeL().length)return 0;return trPickBits()?trRoom('p'):0}
+/* the open slots not revealed yet (pickfx.js); seen: S.apSeen */
+window.trPickOpen=function(seen){const have=(seasonNo()>=2?1:0)|(trPk('p').f>=TR_AMB?2:0);if(!have||trRoom('p')<=0||!trFreeL().length)return 0;return seen==null?have&trPickBits():have&~seen};
 window.trPickNew=trPickNew;
 /* a moment as a line of news, and how long it stays fresh */
 function trEv(w){const e=trHot(w);if(!e)return null;const o=e.o&&S.w[e.o]?S.w[e.o].name:'',left=TR_HOT-(AW()-e.w)+(e.w<AW()?1:0);
