@@ -25,11 +25,15 @@ const PERKS={
  ppv:{i:'📺',n:'Every PPV',d:'On every PPV card for the rest of the year.',v:.08}};
 const PERK_K=['cc','me','shot','ppv'];
 function perkDesc(k){if(k!=='shot')return PERKS[k].d;const wk=wkOf(dealShotBy());return `A title match by ${PPVS[wk]?PPVS[wk]+' (week '+wk+')':'week '+wk}.`}
-const DL_BONUS=[.8,1,1.25,1.5],DL_SAL=[.9,1,1.2,1.4],NG_BONUS=[.7,.85,1,1.2,1.4],NG_SAL=[.85,.93,1,1.1,1.2];
+const DL_BONUS=[.6,1,1.5,2],DL_SAL=[.9,1,1.2,1.4],NG_BONUS=[.5,.75,1,1.5,2],NG_SAL=[.85,.93,1,1.1,1.2];
+/* v1120: how much of the money they judge is the bonus, the rest being the salary: for a free agent (6 weeks' pay up front) and a re-signing (4).
+   Set by what each really costs you over the deal, with cash up front worth about half as much again: at half and half, a fat bonus on a cut
+   salary bought the same yes for a fraction of the money. Check with tools/deal-odds.py after changing these, the chips above or CON_LENS */
+const DL_WB=.25,NG_WB=.2;
 /* v315: re-signing — pay over the ask to buy out a demand you refuse; lowballs can offend anyone; counters dig in on what they care about */
 const NG_TOP=2,NG_OFFEND=.9;
 function negRefused(){return !!DL&&DL.mode==='neg'&&DL.ask.perks.some(k=>!DL.perks.has(k))}
-function negInsult(w,o,ask){const raw=dealRaw(o,ask.bonus,ask.sal);if(raw>=NG_OFFEND)return 0;return clamp((NG_OFFEND-raw)*1.4*(1+(NG_TOUCHY-w.mor)/100)+(w.pop>=80?.08:0)+.04*(w.trust||0),0,.5)}
+function negInsult(w,o,ask){const raw=dealRaw(o,ask.bonus,ask.sal,NG_WB);if(raw>=NG_OFFEND)return 0;return clamp((NG_OFFEND-raw)*1.4*(1+(NG_TOUCHY-w.mor)/100)+(w.pop>=80?.08:0)+.04*(w.trust||0),0,.5)}
 /* an offer can only offend when the read of the room warns it could (NG_WARN or more), and then at that chance */
 const NG_WARN=.15;
 function negRisk(w,o,ask){if(o.bonus>=ask.bonus&&o.sal>=ask.sal&&ask.perks.every(k=>o.perks.includes(k)))return 0;const i=negInsult(w,o,ask);return i>=NG_WARN?i:0}
@@ -68,11 +72,17 @@ function dealHints(w){const W=dealWants(w);const l=dealWantList(w).slice(0,2).ma
  if(W.money>=1.05)l.unshift('💰 Wants to get paid');if(!l.length)l.push('🤝 Open to a fair offer');return l}
 /* how hot a show is compared with the rest of the league (or the rival) */
 function dealShow(b){const ks=brands();const a=avg(ks.map(k=>S.fans[k]||0))||1;return clamp(((S.fans[b]||0)/a-1)*.3,-.12,.12)}
-function dealRaw(o,B0,S0){return .5*o.bonus/Math.max(1,B0)+.5*o.sal/Math.max(1,S0)}
+function dealRaw(o,B0,S0,wb=DL_WB){return wb*o.bonus/Math.max(1,B0)+(1-wb)*o.sal/Math.max(1,S0)}
 function dealPerkU(w,perks){const W=dealWants(w);return (perks||[]).reduce((s,k)=>s+(PERKS[k]?PERKS[k].v*W[k]:0),0)}
 /* how good a free-agent offer looks to them (1 = a fair market deal from an average show) */
 function dealU(w,o,b){const W=dealWants(w);const g=grudgeF(w,b)/grudgeF(w,'p');/* asking prices are read at yours: a grudge only counts against the GM it's about */return 1+(dealRaw(o,signCost(w)*g*lenX(o),mkt(w)*g)-1)*W.money+dealPerkU(w,o.perks)+dealShow(b)}
-const dealWord=u=>u<.9?['bad','Not interested']:u<1?['warnt','Lukewarm']:u<1.15?['good','Interested']:['good','Very interested'];
+/* what they'd say with nobody else bidding: DEAL_OK is the line, DEAL_LUCK the wobble either side of it */
+const DEAL_OK=.95,DEAL_LUCK=.02;
+const dealWord=u=>u<DEAL_OK-DEAL_LUCK?['bad','They\'ll turn it down']:u<DEAL_OK+DEAL_LUCK?['warnt','Could go either way']:['good','They\'ll sign'];
+/* solo: how often this offer would beat a rival's, from 0 to 1 (the same answer every time you look). null for a name the rival doesn't chase */
+function dealVs(w,o){if(ON()||w.pop<DEAL_AI_POP)return null;const r=seeded(w.id+'|vs'),u=dealU(w,o,'p'),n=120;let k=0;
+ for(let i=0;i<n;i++){const L=()=>(r()*2-1)*DEAL_LUCK,v=u+L();if(v>=DEAL_OK&&v>dealU(w,dealAiOffer(w,r),'ai')+L())k++}return k/n}
+const vsWord=p=>p>=.65?['good','You\'d likely win']:p>=.35?['warnt','Could go either way']:p>=.1?['bad','You\'d likely lose']:['bad','A long shot']
 function dealSum(o){return `${money(o.bonus)} bonus · ${moSal(o.sal)} · ${conLen(o.len).r.join('–')} weeks${(o.perks||[]).length?' · '+o.perks.map(k=>PERKS[k].i+' '+PERKS[k].n).join(' · '):''}`}
 
 /* ---------- contract terms ---------- */
@@ -205,7 +215,7 @@ function myBid(id){const o=offerOf(id);return o&&o.by&&o.by.p||null}
 function dealOffer(id){if(dealLocked())return;const w=S.w[id];if(!w||w.own)return;if(!onMarket(w)&&!offerOf(id))return toast(`${w.name} isn't on the market right now.`);if(faPassed(id))return toast(`You let ${w.name} go this week.`);
  if(w.snub&&w.snub[ON()?canonKey('p'):'p']>=AW())return toast(`${w.name} isn't taking your calls this week — try again next week.`);
  const mine=myBid(id);DL={id,mode:'sign',bi:1,si:1,len:mine&&CON_LENS[mine.len]?mine.len:'std',perks:new Set(mine?mine.perks:[])};
- if(mine){DL.bi=Math.max(0,DL_BONUS.findIndex(x=>Math.max(1,Math.round(signCost(w)*lenX(DL)*x))===mine.bonus));DL.si=Math.max(0,DL_SAL.findIndex(x=>Math.round(mkt(w)*x)===mine.sal))}
+ if(mine){const at=i=>i<0?1:i;DL.bi=at(DL_BONUS.findIndex(x=>Math.max(1,Math.round(signCost(w)*lenX(DL)*x))===mine.bonus));DL.si=at(DL_SAL.findIndex(x=>Math.round(mkt(w)*x)===mine.sal))}
  renderDeal()}
 /* what they ask for at the length on the table (DL.ask keeps the standard-length bonus) */
 function negAsk(){return Object.assign({},DL.ask,{bonus:Math.max(1,Math.round(DL.ask.bonus*lenX(DL)))})}
@@ -217,14 +227,14 @@ function dlChips(arr,cur,key,base,unit,max){return `<div class="chips" style="fl
 function renderDeal(){if(!DL)return;const w=S.w[DL.id];if(!w)return closeModal();if(DL.mode==='neg')return renderNeg();
  const o=dlOffer(),u=dealU(w,o,'p'),[cls,word]=dealWord(u);const W=dealWants(w);const mine=myBid(DL.id),ofr=offerOf(DL.id);
  const others=ofr?Object.keys(ofr.by||{}).filter(k=>k!=='p'):[];const due=ofr?wkOf(ofr.due):dealDue();
- const lg=ON()?`<p class="muted tiny">Sealed bid — ${others.length?`${esc(w.name)} picks when week ${due} airs.`:`if every other GM lets you have them, ${esc(w.name)} signs right away; otherwise they pick when week ${due} airs.`}${others.length?` <b class="gold">${others.length} other offer${others.length>1?'s are':' is'} in.</b>`:''}</p>`:`<p class="muted tiny">Sealed bid — ${esc(S.rival)} may bid too.</p>`;
+ const lg=ON()?`<p class="muted tiny">Sealed bid — ${others.length?`${esc(w.name)} picks when week ${due} airs.`:`if every other GM lets you have them, ${esc(w.name)} signs right away; otherwise they pick when week ${due} airs.`}${others.length?` <b class="gold">${others.length} other offer${others.length>1?'s are':' is'} in.</b>`:''}</p>`:'',vs=dealVs(w,o),[vc,vw]=vs==null?[]:vsWord(vs),sh=dealShow('p'),tone=c=>c==='bad'?'bad':c==='warnt'?'gold':'good';
  openModal(`<div class="h mhd">Offer to ${esc(w.name)}</div><div class="muted">POP ${Math.round(w.pop)} · asking ${money(Math.round(signCost(w)*lenX(DL)))} up front and ${moSal(mkt(w))}</div>
- <div class="tags" style="margin:8px 0">${dealHints(w).map(h=>`<span class="tg">${h}</span>`).join(' ')}</div>${typeof byeMood==='function'&&byeMood(w)?`<p class="muted tiny">${esc(byeMood(w))}</p>`:''}
+ <div class="tags" style="margin:8px 0">${dealHints(w).concat(sh>=.03?['🔥 Likes your hot show']:sh<=-.03?['🧊 Your show is behind']:[]).map(h=>`<span class="tg">${h}</span>`).join(' ')}</div>${typeof byeMood==='function'&&byeMood(w)?`<p class="muted tiny">${esc(byeMood(w))}</p>`:''}
  ${dlLenHtml(w,o.sal,0)}
  <div class="h small mt">Signing bonus</div>${dlChips(DL_BONUS,DL.bi,'bi',signCost(w)*lenX(DL),'')}
  <div class="h small mt">Salary</div>${dlChips(DL_SAL,DL.si,'si',mkt(w),'/mo')}
  <div class="h small mt">Promises</div>${PERK_K.map(k=>k==='cc'&&!ccRoom(w,'p')?`<div class="choice" style="opacity:.55"><span class="key"><span>🪑</span></span><div><b>Creative control</b> <span class="muted tiny">full (${CC_MAX} max)</span></div></div>`:`<button class="choice ${DL.perks.has(k)?'on':''}" onclick="dlSet('perk','${k}')" style="${DL.perks.has(k)?'box-shadow:inset 0 0 0 2px var(--gold)':''}"><span class="key"><span>${DL.perks.has(k)?'✓':PERKS[k].i}</span></span><div><b>${PERKS[k].n}</b>${W[k]>=1.05?' <span class="tg good">they want this</span>':''}${DL.perks.has(k)?`<div class="muted tiny">${esc(perkDesc(k))}</div>`:''}</div></button>`).join('')}
- <div class="card"><div class="row sb"><span>How it looks to them</span><b class="${cls==='bad'?'bad':cls==='warnt'?'gold':'good'}">${word}</b></div></div>${typeof roomCard==='function'?roomCard(o.sal,o.bonus):''}
+ <div class="card"><div class="row sb"><span>${vs==null&&!ON()?'Their answer':'If nobody else bids'}</span><b class="${tone(cls)}">${word}</b></div>${vs==null?'':`<div class="row sb" style="gap:8px;margin-top:4px"><span>If ${esc(S.rival)} bids too</span><b class="${tone(vc)}" style="text-align:right">${vw}</b></div>`}</div>${typeof roomCard==='function'?roomCard(o.sal,o.bonus):''}
  ${lg}<button class="btn" ${S.money.p<o.bonus?'disabled':''} onclick="dealSend()">${mine?'Update my sealed offer':'Send sealed offer'} · ${money(o.bonus)}</button>${mine?`<button class="btn sec" onclick="dealWithdraw('${DL.id}')">Withdraw my offer</button>`:''}<button class="btn ghost" onclick="DL=null;closeModal()">Cancel</button>`)}
 /* the week a league offer resolves: this week if every other GM can still answer before it airs, otherwise next week */
 function dealDue(){if(!ON())return AW();const o=S.online;const others=localSeats().filter(k=>k!=='p');return others.every(k=>!(o.booked||{})[k])?AW():AW()+1}
@@ -237,16 +247,19 @@ function dealSend(){if(!DL||(ON()?dealLocked():mpLocked()))return;const w=S.w[DL
 function dealWithdraw(id){if(dealLocked())return;const o=offerOf(id);if(!o||!o.by.p)return;delete o.by.p;if(!Object.keys(o.by).length)delete S.offers[id];DL=null;save();closeModal();render();toast('Offer withdrawn.')}
 
 /* solo: the rival may bid too; the wrestler picks right away */
-function dealAiBid(w){if(ownList('ai').length>=30||w.pop<60)return null;const g=grudgeF(w,'p'),c=Math.round(signCost(w)/g);if(S.money.ai<c)return null;
- if(Math.random()>clamp((w.pop-50)/45,.12,.8))return null;const W=dealWants(w);const smart=(aiq('ai').smart||0)*.5+.35;
- const perks=PERK_K.filter(k=>W[k]>=1.05&&Math.random()<smart&&(k!=='cc'||Math.random()<.45));
- const o={bonus:Math.round(c*R(.95,1.35)),sal:Math.round(mkt(w)/g*R(.95,1.25)),perks};if(S.money.ai<o.bonus)o.bonus=S.money.ai;return o}
+const DEAL_AI_POP=60;
+function dealAiBid(w){if(ownList('ai').length>=30||w.pop<DEAL_AI_POP)return null;const g=grudgeF(w,'p'),c=Math.round(signCost(w)/g);if(S.money.ai<c)return null;
+ if(Math.random()>clamp((w.pop-50)/45,.12,.8))return null;const o=dealAiOffer(w,Math.random);if(S.money.ai<o.bonus)o.bonus=S.money.ai;return o}
+/* what it puts on the table when it does bid */
+function dealAiOffer(w,rnd){const g=grudgeF(w,'p'),W=dealWants(w),smart=(aiq('ai').smart||0)*.5+.35,r=(a,b)=>a+rnd()*(b-a);
+ const perks=PERK_K.filter(k=>W[k]>=1.05&&rnd()<smart&&(k!=='cc'||rnd()<.45));
+ return {bonus:Math.round(Math.round(signCost(w)/g)*r(.95,1.35)),sal:Math.round(mkt(w)/g*r(.95,1.25)),perks}}
 function dealWhy(w,win,lose){if(!lose)return '';const W=dealWants(w);const rw=dealRaw(win.o,signCost(w)*lenX(win.o),mkt(w)),rl=dealRaw(lose.o,signCost(w)*lenX(lose.o),mkt(w));
  const pk=PERK_K.filter(k=>win.o.perks.includes(k)&&!lose.o.perks.includes(k)).sort((a,b)=>W[b]-W[a])[0];
  if(pk&&W[pk]>=1)return `the ${PERKS[pk].n.toLowerCase()}`;if(rw>rl+.05)return 'the bigger paycheck';if(dealShow(win.b)>dealShow(lose.b)+.02)return 'the hotter show';if(win.o.quick&&lose.o.quick)return 'a gut feeling — it was that close';return 'the better overall package'}
 function dealSign(w,b,o){if(o.perks.includes('cc')&&ccCount(b)>=CC_MAX&&(b==='p'||ON()))o=Object.assign({},o,{perks:o.perks.filter(k=>k!=='cc')});S.money[b]-=o.bonus;w.sal=o.sal;w.own=b;w.con=conTerm(w,b,0,o.len);w.mor=clamp(78+o.perks.length*4,0,95);w.fee=0;if(S.fa)delete S.fa[w.id];if(S.phase==='season')w.deb=AW();dealTerms(w,o.perks)}
-function dealSolo(w,o){const ai=dealAiBid(w);const bids=[{b:'p',o,u:dealU(w,o,'p')+R(-.02,.02)}];if(ai)bids.push({b:'ai',o:ai,u:dealU(w,ai,'ai')+R(-.02,.02)});
- bids.sort((x,y)=>y.u-x.u);const top=bids[0];const ok=top.u>=.95;DL=null;
+function dealSolo(w,o){const ai=dealAiBid(w);const bids=[{b:'p',o,u:dealU(w,o,'p')+R(-DEAL_LUCK,DEAL_LUCK)}];if(ai)bids.push({b:'ai',o:ai,u:dealU(w,ai,'ai')+R(-DEAL_LUCK,DEAL_LUCK)});
+ bids.sort((x,y)=>y.u-x.u);const top=bids[0];const ok=top.u>=DEAL_OK;DL=null;
  if(ok){dealSign(w,top.b,top.o);news(top.b==='p'?`✍️ ${S.gm} signed free agent ${w.name}${ai?` after a bidding war with ${S.rival}`:''}.`:`✍️ ${S.rival} won the bidding war for ${w.name}.`)}
  else{w.snub=Object.assign(w.snub||{},{p:AW()})}
  save();render();
@@ -264,9 +277,9 @@ function dealAllIn(off){return localSeats().every(k=>off.by&&off.by[k]||off.pass
 function dealResolveOne(id,notes,early){const off=S.offers[id];if(!off)return null;const now=AW();delete S.offers[id];const w=S.w[id];if(!w||w.own)return null;
   const bids=Object.keys(off.by||{}).map(b=>({b,o:off.by[b]})).filter(x=>localSeats().includes(x.b));
   const ok=bids.filter(x=>(S.money[x.b]||0)>=x.o.bonus&&ownList(x.b).length<30);
-  ok.forEach(x=>x.u=dealU(w,x.o,x.b)+R(-.02,.02));ok.sort((a,b)=>b.u-a.u||(a.o.at||0)-(b.o.at||0));const top=ok[0];
+  ok.forEach(x=>x.u=dealU(w,x.o,x.b)+R(-DEAL_LUCK,DEAL_LUCK));ok.sort((a,b)=>b.u-a.u||(a.o.at||0)-(b.o.at||0));const top=ok[0];
   const rec={id,name:w.name,bids:bids.map(x=>({b:canonKey(x.b),s:dealSum(x.o)})),win:null,why:''};
-  if(top&&(top.u>=.95||top.o.quick)){dealSign(w,top.b,top.o);rec.win=canonKey(top.b);rec.why=bids.length>1?dealWhy(w,top,ok[1]):'';
+  if(top&&(top.u>=DEAL_OK||top.o.quick)){dealSign(w,top.b,top.o);rec.win=canonKey(top.b);rec.why=bids.length>1?dealWhy(w,top,ok[1]):'';
    const n=`✍️ ${w.name} signs with ${nameOf(top.b)}${bids.length>1?` — picked from ${bids.length} sealed offers for ${rec.why}`:early?' — nobody else made a counter-offer':''}.`;notes.push(n);news(n)}
   else{const n=`🚫 ${w.name} turned down ${bids.length>1?'every offer':'the offer from '+nameOf(bids[0]&&bids[0].b||'p')} and stays a free agent.`;notes.push(n);news(n);
    bids.forEach(x=>{w.snub=w.snub||{};w.snub[canonKey(x.b)]=now+1})}
@@ -275,8 +288,8 @@ function dealLocal(d){return Object.assign({},d,{win:d.win?localKey(d.win):null,
 
 /* ---------- re-signing: their demands, your answer ---------- */
 /* their opening demand is the same price every other screen quotes (askSal/resignCost: morale, star power, show heat) */
-function dealAsk(w){const have=dealActive(w);const n=w.pop>=72?2:w.pop>=58?1:0;
- return {bonus:Math.max(1,resignCost(w)),sal:askSal(w),perks:dealWantList(w).filter(k=>(!have.includes(k)||k==='cc')&&dealWants(w)[k]>=1.15).slice(0,n)}}
+function dealDemands(w){const have=dealActive(w);const n=w.pop>=72?2:w.pop>=58?1:0;return dealWantList(w).filter(k=>(!have.includes(k)||k==='cc')&&dealWants(w)[k]>=1.15).slice(0,n)}
+function dealAsk(w){return {bonus:Math.max(1,resignCost(w)),sal:askSal(w),perks:dealDemands(w)}}
 function dealNegotiate(id){if(mpLocked())return;const w=S.w[id];if(!w||w.own!=='p')return;
  if(w.neg&&w.neg.no&&w.neg.no>AW())return toast(`${w.name} walked away from the table. Try again in week ${wkOf(w.neg.no)}.`);
  if(!w.neg||w.neg.no||w.neg.wk!==AW())w.neg={r:1,wk:AW(),ask:dealAsk(w)};
@@ -289,13 +302,28 @@ const NEG_MOR=w=>(w.mor-MOR_ASK0)/250,NEG_BASE=()=>.06+(MOR_ASK0-55)/250,NEG_TRU
 /* lowballs offend more below this morale (negInsult) */
 const NG_TOUCHY=55;
 function negLenient(w){return NEG_BASE()+NEG_MOR(w)+dealShow('p')+(w.con>4?NEG_TIME:0)-(w.con<=1?NEG_LAST:0)-NEG_TRUST*(w.trust||0)-(w.pop>=80?NEG_STAR:0)}
+/* v1120: their bottom line is set when talks open. A counter gives up part of the way to it (negCounter keeps what's left in w.neg.rm), so
+   holding out finds their line but never moves it */
+const negLeft=w=>w.neg&&w.neg.r>1&&w.neg.rm!=null?w.neg.rm:negLenient(w);
 /* how far under their ask (bonus and salary together) an offer can come and still be taken, with every demand agreed */
-const negRoom=w=>negLenient(w)/Math.max(.01,dealWants(w).money);
+const negRoom=w=>negLeft(w)/Math.max(.01,dealWants(w).money);
 /* what refusing a demand adds to the offer they need, as a share of their ask (bonus and salary together) */
 const negBuyout=(w,k)=>.5*PERKS[k].v*dealWants(w)[k]/Math.max(.01,dealWants(w).money);
 /* the least offer they'll take with these demands refused, against their ask (+ over, - under): exactly negSend's line */
 const negNeed=(w,refused)=>refused.reduce((a,k)=>a+negBuyout(w,k),0)-negRoom(w);
-const NG_MAXRAW=.5*NG_BONUS[NG_BONUS.length-1]+.5*NG_SAL[NG_SAL.length-1];
+const NG_MAXRAW=NG_WB*NG_BONUS[NG_BONUS.length-1]+(1-NG_WB)*NG_SAL[NG_SAL.length-1];
+/* v1120: with no talks to be had (they walked out, or the season's over), the re-sign price has no promises in it, so it covers what refusing
+   their demands costs at the table: read by askSal (index.html), so every screen quotes it. 1 while talks are open.
+   After a walkout they give up none of the room they'd have had */
+function plainX(w){if(!w||w.own!=='p')return 1;const out=!!(w.neg&&w.neg.no>AW());if(!out&&S.phase!=='over')return 1;const d=dealDemands(w);if(!d.length)return 1;return Math.max(1,1+negNeed(w,d)+(out?Math.max(0,negRoom(w)):0))}
+/* their counter to an offer they didn't take: they meet you partway on money and dig in on the demand they care about most, but never ask
+   for less than they'd take. rm: how much further they'd bend from it */
+function negCounter(w,o,ask){const W=dealWants(w);const dropped=ask.perks.filter(k=>!o.perks.includes(k)).sort((a,b)=>W[b]-W[a]);const keep=dropped.filter((k,j)=>W[k]>=1.15&&(j===0||k==='cc')).slice(0,2);
+ const gone=dropped.length>keep.length,extra=gone?1.1:1,L=negLeft(w),low=gone?1-L:Math.min(1,1-L);
+ const nx={bonus:Math.max(o.bonus,(ask.bonus+o.bonus)/2*extra),sal:Math.max(o.sal,(ask.sal+o.sal)/2*extra),perks:o.perks.filter(k=>ask.perks.includes(k)).concat(keep)};
+ const u=negU(w,nx,ask);if(u<low){const raw=dealRaw(nx,ask.bonus,ask.sal,NG_WB),f=(raw+(low-u)/Math.max(.01,W.money))/raw;nx.bonus*=f;nx.sal*=f}
+ nx.bonus=Math.max(1,Math.round(nx.bonus));nx.sal=Math.max(1,Math.round(nx.sal));
+ return {nx,keep,rm:Math.max(0,negU(w,nx,ask)-low)}}
 /* sizes in words: talks never show the player an exact percentage (v927) */
 const negSize=x=>{x=Math.abs(x);return x<.045?'a little ':x<.115?'':'a lot '};
 const negFar=x=>{x=Math.abs(x);return x<.045?'a little ':x<.115?'':'well '};
@@ -323,9 +351,9 @@ function negMoodTip(w){if(!w||w.own!=='p')return '';const star=typeof starTip===
 function negMoodSay(w){const mx=morAsk(w)-1;if(Math.abs(mx)<.03)return '';const mw=typeof moodWord==='function'?moodWord(w.mor):['',''];
  return mx>0?` ${mw[0]} ${mw[1]} (morale ${Math.round(w.mor)}): asking ${negSize(mx)}more than if they were happy${w.con>1?' — lift their mood before talks to bring it down':''}.`:` ${mw[0]} ${mw[1]} here: asking ${negSize(mx)}less.`}
 window.negMoodTip=negMoodTip;
-function negU(w,o,ask){const W=dealWants(w);return 1+(dealRaw(o,ask.bonus,ask.sal)-1)*W.money-.5*dealPerkU(w,ask.perks.filter(k=>!o.perks.includes(k)))}
+function negU(w,o,ask){const W=dealWants(w);return 1+(dealRaw(o,ask.bonus,ask.sal,NG_WB)-1)*W.money-.5*dealPerkU(w,ask.perks.filter(k=>!o.perks.includes(k)))}
 /* exactly what negSend will do: sign (g>=0), counter (g>=-.3 before round 3) or walk; an offer that can offend says roughly how likely */
-function negWord(w,o,ask){if(o.bonus>=ask.bonus&&o.sal>=ask.sal&&ask.perks.every(k=>o.perks.includes(k)))return ['good','They\'ll sign'];const g=negU(w,o,ask)-(1-negLenient(w)),rk=negRisk(w,o,ask),odds=negOdds(rk);const last=(w.neg&&w.neg.r||1)>=3;
+function negWord(w,o,ask){if(o.bonus>=ask.bonus&&o.sal>=ask.sal&&ask.perks.every(k=>o.perks.includes(k)))return ['good','They\'ll sign'];const g=negU(w,o,ask)-(1-negLeft(w)),rk=negRisk(w,o,ask),odds=negOdds(rk);const last=(w.neg&&w.neg.r||1)>=3;
  if(g>=0)return rk?['warnt',`They'll sign, but there's ${odds} it insults them`]:['good','They\'ll sign'];
  if(g<-.3)return ['bad','They\'ll walk away'];if(last)return ['bad','Final round — they\'ll walk'];
  return rk?['bad',`They'll counter, with ${odds} they walk out insulted`]:['warnt','They\'ll counter']}
@@ -339,22 +367,20 @@ function renderNeg(){const w=S.w[DL.id];const ask=negAsk();const o=dlOffer();con
  <div class="card"><div class="row sb"><span>Read of the room</span><b class="${cls==='bad'?'bad':cls==='warnt'?'gold':'good'}">${word}</b></div>${negWhyHtml(w,ask.perks.filter(k=>!o.perks.includes(k)))}</div>${typeof roomCard==='function'?roomCard(o.sal-sal(w),o.bonus,{now:sal(w)}):''}
  <button class="btn" ${S.money.p<o.bonus?'disabled':''} onclick="negSend()">${o.bonus===ask.bonus&&o.sal===ask.sal&&o.perks.length===ask.perks.length?'Agree to everything':'Send this offer'} · ${money(o.bonus)}</button><button class="btn ghost" onclick="DL=null;closeModal()">Not now</button>`)}
 function negSend(){if(!DL||mpLocked())return;const w=S.w[DL.id];const ask=negAsk();const o=dlOffer();if(S.money.p<o.bonus)return toast('Not enough money.');
- const u=negU(w,o,ask),need=1-negLenient(w);const r=w.neg?w.neg.r:1;DL=null;
+ const u=negU(w,o,ask),need=1-negLeft(w);const r=w.neg?w.neg.r:1;DL=null;
  const all=o.bonus>=ask.bonus&&o.sal>=ask.sal&&ask.perks.every(k=>o.perks.includes(k));
  /* v319: decide the insult up front — it was read before it was declared, so any offer short of everything threw and did nothing */
  const insulted=!all&&Math.random()<negRisk(w,o,ask);
  if(all||(u>=need&&!insulted)){S.money.p-=o.bonus;w.sal=o.sal;w.con=Math.max(0,w.con)+conTerm(w,'p',w.con,o.len);morW(w,all?12:6,'Re-signed');delete w.neg;dealTerms(w,o.perks);
   news(`✍️ ${w.name} re-signed with ${S.gm}.`);save();render();
   return openModal(`<div class="h mhd">Deal done</div><p><b>${esc(w.name)}</b> is signed through ${w.con} more weeks at ${moSal(w.sal)}.</p>${o.perks.length?`<p class="muted tiny">In the contract: ${o.perks.map(k=>PERKS[k].i+' '+PERKS[k].n).join(', ')}. You'll see what's owed on the Book screen.</p>`:''}<button class="btn" onclick="closeModal()">OK</button>`)}
- if(!insulted&&u>=need-.3&&r<3){/* they meet you partway: split the money and dig in on the demand they care about most */
-  const W=dealWants(w);const dropped=ask.perks.filter(k=>!o.perks.includes(k)).sort((a,b)=>W[b]-W[a]);const keep=dropped.filter((k,j)=>W[k]>=1.15&&(j===0||k==='cc')).slice(0,2);
-  const extra=dropped.length>keep.length?1.1:1;
-  const nx={bonus:Math.max(1,Math.round(Math.max(o.bonus,(ask.bonus+o.bonus)/2*extra)/lenX(o))),sal:Math.max(o.sal,Math.round((ask.sal+o.sal)/2*extra)),perks:o.perks.filter(k=>ask.perks.includes(k)).concat(keep)};
-  w.neg={r:r+1,wk:AW(),ask:nx,len:o.len};morW(w,-2,'Contract talks dragged on');save();
+ if(!insulted&&u>=need-.3&&r<3){/* their counter: negCounter */
+  const {nx,keep,rm}=negCounter(w,o,ask);nx.bonus=Math.max(1,Math.round(nx.bonus/lenX(o)));
+  w.neg={r:r+1,wk:AW(),ask:nx,len:o.len,rm};morW(w,-2,'Contract talks dragged on');save();
   DL={id:w.id,mode:'neg',bi:2,si:2,len:o.len,ask:nx,perks:new Set(nx.perks)};renderDeal();
   return toast(`${w.name} came back with a counter${keep.length?` — they won't budge on ${PERKS[keep[0]].n.toLowerCase()}`:''}.`)}
  w.neg={no:AW()+2};morW(w,-(insulted?10:6),insulted?'Insulted by your contract offer':'Contract talks fell through');save();render();
- openModal(`<div class="h mhd">${esc(w.name)} walks away</div><p>${insulted?'They took that offer as an insult. ':'They\'re not taking that. '}${w.con<=2?"Their contract is almost up — if nothing changes, they'll test free agency.":'You can try again in two weeks, but they won\'t come cheaper.'}</p><p class="muted tiny">Morale −${insulted?10:6}.</p><button class="btn" onclick="closeModal()">OK</button>`)}
+ openModal(`<div class="h mhd">${esc(w.name)} walks away</div><p>${insulted?'They took that offer as an insult. ':'They\'re not taking that. '}${w.con<=2?"Their contract is almost up — if nothing changes, they'll test free agency.":`They'll talk again in two weeks. Until then they'll only re-sign for ${moSal(askSal(w))}, no haggling.`}</p><p class="muted tiny">Morale −${insulted?10:6}.</p><button class="btn" onclick="closeModal()">OK</button>`)}
 
 /* ---------- briefing section ---------- */
 function dealBrief(){const sec=[];const nm=w=>`<a href="#" onclick="closeModal();showW('${w.id}');return false">${esc(w.name)}</a>`;

@@ -59,6 +59,9 @@ redraft (before season 3); baselines are in its docstring. `--strats all --seaso
 `python3 tools/trait-worth.py` (~1 min) measures what each trait adds to a match, with and without booking for it, and fails when one makes matches worse. Set `TR_TIER` from it: about .1 stars a match is a star a season (bronze under 1, silver 1-2, gold 2-5).
 `python3 tools/star-push.py` (~6 min) plays two years three ways: push a few stars, stack big names, or share the spotlight. It fails when one is clearly ahead of the others. `--js "DRAW_F=15000"` tries other numbers without editing the game; `--only few` runs one way.
 
+## Contract talks
+`python3 tools/deal-odds.py` (~15 s) checks every offer a player can make, to a free agent or at a re-signing, against what the game's own send buttons do. `--all` prints the odds of every bonus, salary and set of promises by popularity and morale; `--seed` plays another game. What each failure means is in its docstring. Before v1120 bonus and salary counted the same (a dollar of bonus was worth 4 to 7 of salary), three rounds of lowballing took about 13% more off, and a walkout got a star without promises for about 3% over their ask.
+
 ## Known failures
 Failures that happen on main before any change, so they're not yours to debug unless that's the task. Add one here (check, setup, what it says, since which version) when you confirm it on the commit before yours; remove it when it's fixed.
 - `GMS=4 SCEN=./audit.cjs` (league sim), seen on v941: in about half the runs, right after the draft, "phones disagree on tour", "phones disagree on farm" and "vs league: priv [askWk …]". It's timing: those fields are created empty the first time a phone draws Home (attention.js → `tourState`), and the audit can look before that phone's next save. `WEEKS=0` runs just that part in 30 seconds; the audits after each week pass.

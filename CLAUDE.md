@@ -75,7 +75,7 @@ v510 converted the old wrappers mechanically, so their label is the file name.
 | `online.js`, `firebase-config.js`, `ONLINE-SETUP.md` | Firebase sync + turn alerts |
 | `backstage.js` | Backstage confrontations, locker room whispers |
 | `morale.js`, `pitches.js` | Morale, wrestler pitches/grievances |
-| `deals.js` | Contracts with strings, negotiation |
+| `deals.js` | Contracts with strings, negotiation. The words on both sheets must be what the send button does (`dealWord`, `dealVs`, `negWord`). `DL_WB`/`NG_WB`: how much the bonus counts against the salary; `negCounter` never goes below the bottom line talks opened with; `plainX` puts the missing promises into the price after a walkout |
 | `frontoffice.js`, `trades.js` | Tampering, injury decisions, trades |
 | `gotaway.js` | The ones that got away: `w.bye[seat]` remembers how a wrestler left a GM; nightly callbacks (`S.byeHit`), the grudge price (`byeGrudge`, read by `mkt`), homecomings, the season-end recap (v825) |
 | `starraise.js` | Star raises (v1059): what a wrestler does between deals (`w.sr`: titles, PPV mains, 5★ matches, ambitions, the Ace) raises their next asking price. `SR_W` the weights, `SR_CAP`, `SR_KEEP` (carried into the next deal). A new deal is noticed by its later end date, so contract code never resets it. `starX` is read by `askX` and, for a free agent, `mkt`; `WAGE_K` (company size) was halved to pay for it. Star draw (v1062): past `DRAW_MIN` a raise brings fans and PPV buys in the main event (`starDraw`, called in airPair), at the raise paid for (`w.sr.p`) or built since. On screen it's one idea, headliner, in five steps (`DRAW_LV`, Unproven to Legendary): popularity is how much the crowd loves them, headliner is what they've proven (never "draw", which is popularity's word, never "star raise", never "they bring fans because you pay them", never a title win listed as part of a price; the user's calls). Building a few stars, a star-heavy roster and a shared spotlight must all stay able to win (the user's call): run `tools/star-push.py` after changing either On a card it's `hlBadge` (v1067): a gold star over one to four squares, top right, from Proven up only; tabs and the Debut flag make room for it (`.hln`) |
@@ -142,6 +142,7 @@ v510 converted the old wrappers mechanically, so their label is the file name.
 | Adding or changing a network mandate (season.js `MANDS`) | `python3 tools/check-mandates.py` | no NEVER, 0 errors; any UNCERTAIN is a mandate that leans on luck |
 | Trait goals or what a trait does (traits.js, `TRAITS`) | `python3 tools/trait-chase.py` (~90 s), `python3 tools/trait-worth.py` (~1 min) | "Trait goals check passed ✓" (every goal can be finished; bronze < silver < gold), "Trait worth check passed ✓" (no trait makes its holder's matches worse) |
 | Star raises, star draw, or what a push is worth (starraise.js) | `python3 tools/star-push.py` (~6 min) | "Star push check passed ✓" (no way of building runs away with it) |
+| Contract offers, talks or prices (deals.js, `askSal`, `signCost`, `CON_LENS`) | `python3 tools/deal-odds.py` (~15 s) | "Deal odds check passed ✓" |
 | Arcs (arcs.js) | `python3 tools/arc-sweep.py`, `AGED=1 python3 tools/arc-sweep.py` | "Arc check passed ✓" |
 | The draft or the redraft | `python3 tools/draft-sweep.py` | compare with the docstring baseline (each season's win rate is ±.2) |
 

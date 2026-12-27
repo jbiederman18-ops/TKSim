@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1119';
+const APP_VERSION='v1120';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -951,7 +951,8 @@ const morAsk=w=>{const m=w&&w.mor!=null?w.mor:MOR_ASK0;return m<MOR_ASK0?1+(MOR_
 const popAsk=w=>1+(w.pop>=80?.15:w.pop>=70?.08:0);
 const showAsk=w=>typeof dealShow==='function'&&S&&S.fans?1-dealShow(w.own||'p')*.5:1;
 const askX=w=>morAsk(w)*popAsk(w)*showAsk(w)*(w.own&&w.sr&&typeof starX==='function'?starX(w):1);
-const askSal=w=>Math.max(sal(w),Math.round(mkt(w)*askX(w)));
+/* plainX (deals.js): what a deal with no talks costs on top, because it has none of the promises they'd ask for */
+const askSal=w=>Math.round(Math.max(sal(w),Math.round(mkt(w)*askX(w)))*(typeof plainX==='function'?plainX(w):1));
 const resignCost=w=>askSal(w)*4;
 /* the weekly salary cap for the draft: most GMs can't afford an all-star roster. v168: it's set by the AEW market (WWE's wrestlers compete for the same budget rather
  than raising it). The whole economy scales with the cap, so letting WWE's megastars lift it inflated every bank by 30–60%
