@@ -371,6 +371,8 @@ function fgMap(){if(FG)return FG;FG={};FG_RAW.trim().split('\n').forEach(l=>{con
 /* v642: nobody wrestles for the Casuals any more — an old save's or a created wrestler's 'cas' reads as their build's style (Beefy if none) */
 function fgFix(gs,w){return gs.some(g=>g==='cas')?[...new Set(gs.map(g=>g==='cas'?(FG_STYLE[w.st]||'beef'):g))]:gs}
 function fgOf(w){if(!w)return [];const x=typeof S!=='undefined'&&S&&S.fgx&&S.fgx[w.id];if(x&&x.g)return fgFix([x.g],w);if(w.fgc)return fgFix([w.fgc],w);const g=(S&&S.as&&typeof asFg==='function'&&asFg(w.id))||fgMap()[w.rid||w.id];if(g)return fgFix(g,w);return [FG_STYLE[w.st]||'beef']}
+/* the style whose home city and colours a wrestler wears in Meatopia: the one they have now, so a reinvention (S.fgx) moves them. Never read w.fgc for this, it's the style they started with */
+function fgHome(w){const g=w&&fgOf(w)[0];return FB_G.includes(g)?g:w&&w.fgc}
 /* the show's one Ace (ace.js): only while they're on that show. They keep their own style (fgOf); fgMarks puts the spade before it */
 function aceOf(b){const id=typeof S!=='undefined'&&S&&S.ace&&S.ace[b],w=id&&S.w[id];return w&&w.own===b?w:null}
 function isAce(w){return !!(w&&w.own&&typeof S!=='undefined'&&S&&S.ace&&S.ace[w.own]===w.id)}
@@ -535,7 +537,7 @@ function fgKey(){return FB_G.map(g=>`<span class="fgw fgk">${fgLbl(g)}</span>`).
 function fgTag(w,cls){const g=fgOf(w),mk=fgMarks(w);const card=cls==='tcfg';const ln=g[0]==='und'&&!card&&typeof fgLean==='function'?fgLean(w.id):null;
  /* on the way to being the Ace, or giving it up: the spade's pieces over their style (acefx.js) */const am=card&&typeof aceCardHtml==='function'?aceCardHtml(w):null;if(card)return `<span class="fgw tcfg">${am||''}${(am?isAce(w)?g:g.slice(1):mk).map(k=>`<i class="fg-${k}" title="${FG_S[k]}">${fgIc(k)}</i>`).join('')}</span>`;
  return `<span class="fgw ${cls||''}">${mk.map(k=>fgLbl(k,FG_S[k])).join('<b>·</b>')}${ln?`<b>·</b>${fgLbl(ln,'leaning '+FG_S[ln])}`:''}</span>`}
-window.fgOf=fgOf;window.FG_S=FG_S;window.fgIc=fgIc;window.fgLbl=fgLbl;window.fgKey=fgKey;window.fgUnd=fgUnd;window.fgWord=fgWord;window.fgTag=fgTag;
+window.fgOf=fgOf;window.fgHome=fgHome;window.FG_S=FG_S;window.fgIc=fgIc;window.fgLbl=fgLbl;window.fgKey=fgKey;window.fgUnd=fgUnd;window.fgWord=fgWord;window.fgTag=fgTag;
 /* ===================== v399: THE FAN ENGINE =====================
    Your audience is five groups (S.fb[b]); S.fans[b] stays their sum, so everything that reads the total still works.
    Fan changes made anywhere else in the game (promises, sell-outs, debuts, goals…) land on S.fans and fbSync files them:

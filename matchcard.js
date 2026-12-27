@@ -76,7 +76,7 @@ hookStep('airPair','matchcard: belts before the show',{before(ctx){const h=ctx.c
  after(ctx,out){try{if(out&&typeof out==='object')out.ch0=ctx.ch0}catch(e){}}});
 function mcBelt(id,o){const h=o&&o.ch0;if(!h)return typeof titlesOf==='function'?titlesOf(id)[0]:null;const k=Object.keys(h).find(k=>S.titles[k]&&h[k].includes(id));return k?S.titles[k]:null}
 function mcSide(c,dir,o,s){const w=S.w[c.id];if(!w)return '';const t=mcBelt(c.id,o);
- return `<div class="mcsd ${dir}${c.r?' r'+c.r:''}${typeof sbsOn==='function'&&sbsOn()?' c-'+w.fgc:''}"><span class="mcph">${mcFig(w)}<i class="mcwin">WIN</i>${typeof window.sxStrip==='function'?window.sxStrip(s,c.id):''}</span><span class="mcnm">${t?`<em class="mcch">${esc(t.n)}</em>`:''}${mcName(w)}${c.info?`<span class="mcpt">${esc(c.info)}</span>`:''}</span></div>`}
+ return `<div class="mcsd ${dir}${c.r?' r'+c.r:''}${typeof sbsOn==='function'&&sbsOn()?' c-'+fgHome(w):''}"><span class="mcph">${mcFig(w)}<i class="mcwin">WIN</i>${typeof window.sxStrip==='function'?window.sxStrip(s,c.id):''}</span><span class="mcnm">${t?`<em class="mcch">${esc(t.n)}</em>`:''}${mcName(w)}${c.info?`<span class="mcpt">${esc(c.info)}</span>`:''}</span></div>`}
 /* the crowds this segment moved and by how much: only the ones that changed, biggest first, then the segment's total */
 function mcFans(o,it){const s=it.s,tot=qhFd(o,it),g=s.fg;let chips='';
  if(g&&typeof g==='object'&&typeof fgIc==='function'){chips=Object.keys(g).filter(k=>Math.round(Math.abs(g[k])/100)>0&&FG_C[k]).sort((a,b)=>Math.abs(g[b])-Math.abs(g[a]))
@@ -102,7 +102,7 @@ function mcNote(s){const bg=(s.notes||[]).map(n=>MC_BIG.exec(n)).filter(Boolean)
 /* Meatopia (v986): each side of a banner stands in their own home city, by fan style (cityw-*.webp, 400x200), and the two meet
    at the VS. Once the result is in, the winner's city takes the whole banner. Two from the same city get two different parts of it */
 const MC_CT=['tech','blood','flip','chaos','beef'];
-function mcCity(cs){if(typeof sbsOn!=='function'||!sbsOn()||!cs||!cs.length)return '';const k=cs.map(c=>S.w[c.id]&&S.w[c.id].fgc);if(!k.every(x=>MC_CT.includes(x)))return '';
+function mcCity(cs){if(typeof sbsOn!=='function'||!sbsOn()||!cs||!cs.length)return '';const k=cs.map(c=>S.w[c.id]&&fgHome(S.w[c.id]));if(!k.every(x=>MC_CT.includes(x)))return '';
  return k.map((x,i)=>`<i class="mcci ${x} ${cs.length<2?'one':i?'r':'l'}${cs[i].r?' c'+cs[i].r:''}${i&&k[0]===x?' twin':''}" aria-hidden="true"></i>`).join('')}
 function mcRow(o,b,bi,si){const s=b.segs[si],n=b.segs.length,main=n>1&&si===n-1,cs=srPick(s),city=mcCity(cs);const it={s,b,bi,si};
  const kind=String(s.sub||'').split(' · ').pop()||'';const vs=s.wi==null||s.wi<0?'&amp;':'vs';

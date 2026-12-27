@@ -1533,7 +1533,7 @@ window.lookOwn=w=>!!(w&&!w.look&&named(w));
 window.lookNow=w=>{const k=lookOf(w);return k?clean(k,w):null};window.lookBoth=w=>{const l=bothOf(w);return l?JSON.parse(JSON.stringify(l)):null};
 /* in Meatopia a wrestler stands in their style's home city (city-*.webp, tools/city-cards.py; the CSS is in sbsmode.js) */
 const CITY_OF={tech:'ct-tech',blood:'ct-blood',flip:'ct-flip',chaos:'ct-chaos',beef:'ct-beef'};
-window.lookImg=function(w){const k=lookOf(w),key=keyOf(w,k),u=PIC.get(key);if(!u)make(w,k,key);else LAST[w.id]=u;return `<img src="${u||LAST[w.id]||BLANK}" data-lk="${key}"${sbsOn()&&CITY_OF[w.fgc]?` class="${CITY_OF[w.fgc]}"`:''} alt="">`};
+window.lookImg=function(w){const k=lookOf(w),key=keyOf(w,k),u=PIC.get(key);if(!u)make(w,k,key);else LAST[w.id]=u;return `<img src="${u||LAST[w.id]||BLANK}" data-lk="${key}"${sbsOn()&&CITY_OF[fgHome(w)]?` class="${CITY_OF[fgHome(w)]}"`:''} alt="">`};
 /* ---------- a full look at random, from who they are ---------- */
 const NEW=['ht','pt','q','qc','md','sk','fc','es','eb','ns','dt','mk','mc','lc'];
 window.lookRandom=w=>clean(newer(finish(extras(basics(w),w),w),w),w);
