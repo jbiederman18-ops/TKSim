@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1081';
+const APP_VERSION='v1082';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -118,7 +118,7 @@ function aiq(b){return b&&(b!=='ai'||ON())?AIQ.human:AIQ[(S&&S.diff)||'normal']|
 /* v919: the rules a difficulty changes, all printed on the difficulty picker (diffWords): never add one it doesn't say. Offline games
    started on v919 or later (S.dr). tvp: your TV deal, times this · fat: how fast the rival's wrestlers tire, times this · tired: false = a Tired
    wrestler never gets hurt (only an Exhausted one can) */
-const DIFF_RULES={easy:{tvp:1.15,fat:1,tired:false},normal:{tvp:1,fat:1,tired:true},hard:{tvp:1,fat:.7,tired:true}};
+const DIFF_RULES={easy:{tvp:1.15,fat:1,tired:false},normal:{tvp:1,fat:1,tired:true},hard:{tvp:1,fat:.5,tired:true}};
 function diffRules(){return S&&S.dr&&!ON()&&DIFF_RULES[S.diff]||DIFF_RULES.normal}
 function tvDiffF(b){return b==='p'?diffRules().tvp:1}
 function fatDiffF(w){return w&&w.own==='ai'?diffRules().fat:1}
@@ -158,7 +158,7 @@ const TRAITS={
  under:{n:'Underdog',i:'🤏',sb:{},d:'Fans rally behind them. +6 chemistry against Monsters, +4 against anyone 10+ points more popular, and upset wins land better.'},
  story:{n:'Storyteller',i:'🪄',sb:{twoof3:2,iron:1},d:'Knows how to structure a match. +3 chemistry with every opponent. Thrives in 2 Out of 3 Falls.'},
  tag:{n:'Tag Specialist',i:'🙋',sb:{tornado:2},d:'+8 chemistry with any tag or trios partner. Thrives in Tornado Tag.'},
- work:{n:'Workhorse',i:'🐴',sb:{iron:2},d:'Builds up 40% less fatigue from matches. Thrives in Iron Man matches.'},
+ work:{n:'Workhorse',i:'🐴',sb:{iron:2},d:'Matches take 60% less stamina out of them. Thrives in Iron Man matches.'},
  iron:{n:'Iron Body',i:'🦺',sb:{},d:'Much less likely to get injured, and back from an injury in half the time. Stipulations take half the extra stamina out of them.'}};
 const hasT=(w,t)=>!!(w&&w.tr&&w.tr.includes(t));
 function seeded(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
@@ -565,8 +565,8 @@ const DUR_STYLE={pw:62,br:62,te:62,sh:60,fl:55};
 function durFor(w){const e=(typeof S!=='undefined'&&S&&S.as&&asDur(w.id))||durData()[w.id]||durData()[slug(w.name||'')];if(e)return e.d;const r=seeded('dur|'+w.id+'|'+w.name);return Math.round(clamp((DUR_STYLE[w.st]||60)+(r()+r()+r()-1.5)*22,25,90))}
 const durOf=w=>w&&w.dur!=null?w.dur:60;
 const durWord=d=>d>=85?'Iron':d>=70?'Durable':d>=50?'Average':d>=35?'Injury-prone':'Fragile';
-/* stamina drain: 95 → ×0.82, 60 → ×1, 15 → ×1.23 · injury odds: 95 → ×0.3, 60 → ×1, 35 → ×2.4, 15 → ×3.5 */
-const durFat=w=>1+(60-durOf(w))/190;
+/* stamina drain: 95 → ×0.71, 60 → ×1, 15 → ×1.38 · injury odds: 95 → ×0.3, 60 → ×1, 35 → ×2.4, 15 → ×3.5 */
+const durFat=w=>1+(60-durOf(w))/120;
 const durInj=w=>clamp(Math.pow(2,(60-durOf(w))/20),.3,3.5);
 const durWeeks=w=>{const d=durOf(w);const n=d>=85?RI(1,4):d<35?RI(4,9):d<50?RI(3,7):RI(2,6);return hasT(w,'iron')?Math.ceil(n/2):n};
 const FIRST_M=['Jaxon','Rico','Dante','Colt','Mateo','Kai','Axel','Tristan','Vance','Zeke','Brody','Cade','Diego','Emmett','Gunner','Hector','Idris','Jett','Knox','Leon','Marcus','Nico','Omar','Rhys','Soren','Tate','Wes'],FIRST_F=['Nova','Raven','Sadie','Lux','Jade','Aria','Kenzie','Roxy','Stella','Vega','Bianca','Cleo','Dahlia','Ember','Harley','Ivy','Juno','Kira','Luna','Mila','Nyla','Piper','Quinn','Sloane','Tess','Zara'],LAST=['Vale','Steele','Cruz','Blackwood','Kane','Rivers','Stone','Hayes','Voss','Maddox','Archer','Bishop','Castillo','Drake','Everett','Frost','Graves','Hale','Knight','Lockhart','Mercer','Navarro','Pierce','Reyes','Sterling','Thorne','Wilder'];
@@ -1368,9 +1368,12 @@ function cardMigrate(){if(!S||S.phase!=='season'||!S.card)return;const sh=curSho
 const fixedK=sl=>!!sl&&sl.k==='chal';
 /* slots the running order can't move: a challenge holds its spot */
 const pinK=sl=>!!sl&&sl.k==='chal';
-/* ---- stamina: matches drain it, a week off (or a promo-only week) restores it ---- */
-/* v424: tiredness bites — matches drain more and a week of work barely recovers, so stars need real rest weeks */
-const FAT_MT={singles:18,triple:16,four:14,tag:12,trios:11,eight:10,gauntlet:11,rumble:9,mitb:11},FAT_OK=35,FAT_RISK=55,REC_WORK=7,REC_REST=22,FAT_PPV=6;  /* was singles 16 … REC_WORK 10, REC_REST 25, PPV +4 */
+/* ---- stamina: matches drain it, and only a week without one (off, or a promo) restores it ---- */
+/* v424: tiredness bites — stars need real rest weeks */
+/* v1082: a week you wrestle gives nothing back, so a match's cost is what it really takes from one week to the next. It used to give
+   7 back: every match type cost 7 more then, and what multiplies the cost (Durability, Workhorse, a title, a second match, a squash,
+   Hard's rival) was resized with it to keep the same pace. Change FAT_MT and those have to be looked at again */
+const FAT_MT={singles:11,triple:9,four:7,tag:5,trios:4,eight:3,gauntlet:4,rumble:2,mitb:4,squash:7},FAT_OK=35,FAT_RISK=55,REC_REST=22,FAT_PPV=6;
 /* v596: a match's injury odds by the tiredness a wrestler brings into it (before the match's own toll). v785: none when
    Fresh, a small chance when Tired, and climbing fast once Exhausted (times the stipulation, traits and durability), so an
    injury always follows a stamina bar you could see when you booked them */
@@ -1385,14 +1388,14 @@ const staCls=v=>v>=100-FAT_OK?'ok':v>=100-FAT_RISK?'mid':'low';
 const staWord=v=>v>=100-FAT_OK?'Fresh':v>=100-FAT_RISK?'Tired':'Exhausted';
 /* a match type's own cost, before anything about the wrestler or the match. fatGain and the ⚡ number on the booking sheet's
    match type buttons (cards.js) both read it, so the buttons always say what a match really takes */
-const SQ_FAT=.35;  /* a squash, or a match cut short */
-const baseFat=(type,ppv)=>(FAT_MT[type]||14)+(ppv?FAT_PPV:0);
+const SQ_FAT=.2;  /* a squash, or a match cut short */
+const baseFat=(type,ppv)=>(FAT_MT[type]||7)+(ppv?FAT_PPV:0);
 const typeFat=(type,ppv)=>Math.round(baseFat(type==='open'?'singles':type,ppv)*(type==='squash'?SQ_FAT:1));
 /* a title match is fought harder: everyone in it spends TITLE_FAT× the stamina (the cost of putting a belt on the line, shown on the Title tab) */
-let TITLE_FAT=1.15;  /* let, so a sweep can try others; 15% measured as the smallest cost that changes booking (v880) */
-function fatGain(w,m,ppv){return Math.round((baseFat(m.type,ppv)+((STIPS[stipKey(m)]||{}).f||0)*(hasT(w,'iron')?.5:1))*(m.title?TITLE_FAT:1)*(hasT(w,'work')?.6:1)*durFat(w)*fatDiffF(w))}
+let TITLE_FAT=1.25;  /* let, so a sweep can try others; measured as the smallest cost that changes booking (v880) */
+function fatGain(w,m,ppv){return Math.round((baseFat(m.type,ppv)+((STIPS[stipKey(m)]||{}).f||0)*(hasT(w,'iron')?.5:1))*(m.title?TITLE_FAT:1)*(hasT(w,'work')?.4:1)*durFat(w)*fatDiffF(w))}
 /* double duty: a wrestler can work up to DD_MAX matches on one show; every match after the first drains DD_FAT× the stamina. */
-const DD_MAX=2,DD_FAT=1.5;
+const DD_MAX=2,DD_FAT=2.5;
 function useCount(brand,except){const c=new Map();(S.card[brand]||[]).forEach((sl,i)=>{if(i===except||!sl.d)return;if(sl.k==='match')new Set(sl.d.sides.flat().filter(Boolean)).forEach(id=>c.set(id,(c.get(id)||0)+1));if(sl.k==='chal'&&sl.d.c)c.set(sl.d.c,DD_MAX)});return c}
 function fullIn(brand,except){const s=new Set();useCount(brand,except).forEach((n,id)=>{if(n>=DD_MAX)s.add(id)});return s}
 /* preview only: stamina a wrestler will already have spent earlier on the card before this match */
@@ -2394,7 +2397,7 @@ function endWeek(notes){cfWeek(notes);
  Object.values(S.w).forEach(w=>{
   if(w.inj>0){w.inj--;if(w.inj===0){const was=w.susp;w.susp=false;if(w.own==='p'||ON()&&w.own){const n=w.rein&&typeof fgReinBack==='function'?fgReinBack(w):w.away?`✅ ${w.name} is back with the company.`:was?`✅ ${w.name} is back from suspension.`:`✅ ${w.name} is cleared to compete.`;delete w.away;news(n);notes.push(n)}}}
   else if(w.own&&!(w.last>=wk-2&&w.last<=wk)){if(w.pop>40)w.pop-=.4}
-  w.mor=clamp(w.mor,0,100);w.fat=Math.max(0,w.fat-(w.lm===wk?REC_WORK:REC_REST));if(w.own)w.con--});
+  w.mor=clamp(w.mor,0,100);if(w.lm!==wk)w.fat=Math.max(0,w.fat-REC_REST);if(w.own)w.con--});
  Object.values(S.w).forEach(w=>{if(w.deb&&(!w.own||AW()-w.deb>=DEB_WK-1)){if(w.own==='p'||ON()&&w.own)notes.push(`${w.name}'s debut buzz has worn off — fans stopped waiting for them.`);delete w.deb}});
  Object.values(S.w).forEach(w=>{if(!w.own)return;
   if(w.con<=0){if(w.own==='ai'&&!ON()){const c=resignCost(w);/* v135: the rival keeps its payroll in line with what it earns — its top names always get an offer */const top=ownList('ai').sort((x,y)=>val(y)-val(x)).slice(0,10).includes(w);const fits=payroll('ai')-sal(w)+askSal(w)<=(typeof bgCap==='function'?bgCap('ai'):weekEst('ai'))*aiq('ai').fa*1.1;if(S.money.ai-c>=(top||typeof bgReserve!=='function'?0:bgReserve('ai'))&&w.mor>25&&(top||fits)){S.money.ai-=c;w.sal=askSal(w);w.con=conTerm(w,'ai',0);if(!fits&&typeof aiMakeRoom==='function')aiMakeRoom(w,notes)}else leave(w,`📝 ${w.name} left ${S.rival} and is now a free agent.`,notes)}

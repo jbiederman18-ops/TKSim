@@ -50,9 +50,9 @@ function owed(w,id){if(!mine(w))return '';const r=[];
  const deal=w.con<=8?`<button class="btn pf-deal" onclick="dealNegotiate('${id}')">✍️ New deal · ${plural(w.con,'week')} left</button>`:'';
  return r.length||deal?sec('Needs you',r.join('')+deal):''}
 
-/* what this week does to their stamina: next week's number after a week off (or only a promo), a tag and a singles match, recovery included */
-function nextSta(w){const at=(g,r)=>Math.round(clamp(100-Math.max(0,clamp(w.fat+g,0,100)-r),0,100));const mt=t=>at(fatGain(w,{type:t,stip:'std',sides:[]},false),REC_WORK);
- return `Next week: <b>⚡${at(0,REC_REST)}</b> no match · <b>⚡${mt("tag")}</b> after a tag · <b>⚡${mt("singles")}</b> after singles`}
+/* what this week does to their stamina: next week's number after a week off (or only a promo), a tag and a singles match */
+function nextSta(w){const at=g=>Math.round(clamp(100-w.fat-g,0,100));const mt=t=>at(fatGain(w,{type:t,stip:'std',sides:[]},false));
+ return `Next week: <b>⚡${at(-REC_REST)}</b> no match · <b>⚡${mt("tag")}</b> after a tag · <b>⚡${mt("singles")}</b> after singles`}
 function now(w,id){if(!mine(w))return '';const v=sta(w);const [sw,sc]=staWord(v);const [mi,mw]=typeof moodWord==='function'?moodWord(w.mor):['',''];
  const why=typeof moodTop==='function'?moodTop(w,3):[];const watch=typeof moodWatch==='function'?moodWatch(w):[];
  const fr=typeof fgKnown==='function'?fgKnown(w):[];const ptw=typeof ptwOn==='function'&&ptwOn(w);const tr=S.training.find(t=>t.id===id);
