@@ -388,13 +388,15 @@ function noTitleWhy(d){try{const ws=d.sides.flat().map(W_).filter(Boolean);const
   if(t)return typeof kindOk==='function'&&!kindOk(t.kind,d.type)?`The ${t.n} title isn’t defended in ${d.type==='squash'?'a squash':'this kind of match'}.`:`The ${t.n} title can’t be defended here.`}
  return 'No title fits this match.'}catch(e){return 'No title fits this match.'}}
 function titleEts(d){try{return eligibleTitles(d).map(t=>S.titles[t]).filter(Boolean)}catch(e){return []}}
+/* a belt with no champion yet: what crowning it in this match does */
+function firstSay(T,d){if(!T.inaug)return 'Winner takes it.';if(!curShow().ppv)return 'Winner is its first champion.';if(firstBig(d,true))return 'Hot feud: it starts Prestigious.';return firstHeat(d)>=FIRST_HEAT?'Starts Prestigious with a clean finish.':`First champion. Starts Prestigious at 🔥${FIRST_HEAT}+.`}
 function titleTiles(d){const ets=titleEts(d);if(!ets.length)return [];const ids=d.sides.flat();
  let owed=[];try{owed=typeof tpList==='function'?tpList():[]}catch(e){}
  const out=[{x:'t:',k:'Championship',n:'Non-title',d:'No belt on the line.',fit:false,on:!d.title}];
  /* a belt someone in this match holds (a defense) comes first, outlined like a suggested pick; then vacant belts the winner would take */
  ets.slice().sort((a,b)=>(b.holders.length?1:0)-(a.holders.length?1:0)).forEach(T=>{const on=d.title===T.id;const ch=T.holders.map(h=>W_(h)).filter(Boolean);
   const ow=owed.find(e=>e.title===T.id&&ids.includes(e.a));
-  const why=ow?`${ln(ow.w)}'s shot.`:!ch.length?'Winner takes it.':'Title defense.';
+  const why=ow?`${ln(ow.w)}'s shot.`:!ch.length?firstSay(T,d):'Title defense.';
   const tier=typeof presTier==='function'?presTier(T):'';
   out.push({x:`t:${T.id}`,k:ow?'Owed title shot':`${tier} belt`,sm:T.n.length>18,n:T.n.replace(/[A-Za-z]{13,}/g,w=>w.slice(0,Math.ceil(w.length/2))+'\u00ad'+w.slice(Math.ceil(w.length/2))),d:why,c:typeof titleChips==='function'?titleChips(T):'',fit:!!ow||!!ch.length,on})});
  return out}

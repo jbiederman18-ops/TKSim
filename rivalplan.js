@@ -61,7 +61,12 @@ function plan(){const c=cfg();if(!c||S.rvPlanW===AW())return;S.rvPlanW=AW();if(P
  /* a story it's already telling comes first */
  for(const p of (S.aiProg||[])){if(P.p.length>=n)break;if(p.paid||!hale(p.a)||!hale(p.b)||busy.has(p.a)||busy.has(p.b))continue;P.p.push({a:p.a,b:p.b});busy.add(p.a);busy.add(p.b)}
  while(P.p.length<n){const x=best(busy);if(!x)break;P.p.push(x);busy.add(x.a);busy.add(x.b)}}
-window.rvPlanTick=()=>{try{plan()}catch(e){console.warn('rival plan',e)}};
+window.rvPlanTick=()=>{try{plan();belt()}catch(e){console.warn('rival plan',e)}};
+/* a belt with no champion yet is saved for the plan's best match when there are shows left to build it, as a player can */
+function belt(){const P=cur();if(!P||P.at<=AW()||!P.p.length)return;const v=t=>t&&!t.holders.length&&t.inaug;P.p.forEach(x=>{if(x.t&&!v(S.titles[x.t]))delete x.t});
+ if(P.p.some(x=>x.t)||P.at-AW()<2)return;const T=titleOrd(Object.values(S.titles).filter(t=>v(t)&&t.br==='ai'&&t.kind==='singles'))[0];if(!T)return;
+ const x=P.p.filter(x=>S.w[x.a].g===T.g&&S.w[x.a].al!==S.w[x.b].al&&![x.a,x.b].some(i=>titlesOf(i).length)).sort((p,q)=>heatOf(q.a,q.b)-heatOf(p.a,p.b)||S.w[q.a].pop+S.w[q.b].pop-S.w[p.a].pop-S.w[p.b].pop)[0];if(x)x.t=T.id}
+window.rvBeltHeld=id=>pairs().some(x=>x.t===id);
 /* a planned pair makes the best new story, with time left to tell it */
 window.rvPlanAdopt=busy=>{const P=cur();if(!P||P.at-AW()<3)return null;return P.p.find(x=>hale(x.a)&&hale(x.b)&&!busy.has(x.a)&&!busy.has(x.b))||null};
 /* keep a built story for the PPV when it's close enough to wait for */
@@ -74,8 +79,8 @@ window.rvGoHome=()=>{const P=cur();return P&&P.at===AW()+1?rvPlanIds():[]};
 window.rvPlanPromo=function(brand,ex){const P=brand==='ai'?cur():null;if(!P||P.at<=AW()||(ex.plan||0)>=2)return null;const d=P.at-AW();
  const last=x=>promoHist(x.a,x.b).slice(-1)[0]||{w:-9,t:''};
  const l=P.p.filter(x=>hale(x.a)&&hale(x.b)&&!ex.has(x.a)&&!ex.has(x.b)&&micRun(x.a)<MIC_FREE&&micRun(x.b)<MIC_FREE);if(!l.length)return null;
- const need=d<=2?l.filter(x=>!x.s):[];
- const x=need.length?need.sort((p,q)=>heatOf(q.a,q.b)-heatOf(p.a,p.b))[0]:l.sort((p,q)=>last(p).w-last(q).w||heatOf(p.a,p.b)-heatOf(q.a,q.b))[0];
+ const need=d<=2?l.filter(x=>!x.s&&!(x.t&&d===2)):[];/* the match for a belt is signed last, so it's talked up first */
+ const x=need.length?need.sort((p,q)=>heatOf(q.a,q.b)-heatOf(p.a,p.b))[0]:l.sort((p,q)=>!!q.t-!!p.t||last(p).w-last(q).w||heatOf(p.a,p.b)-heatOf(q.a,q.b))[0];
  const [A,B]=[S.w[x.a],S.w[x.b]].sort((p,q)=>q.mic-p.mic);const was=last(x);
  const type=need.length?'contract':talkRun(A.id,B.id)>=TALK_FREE-1&&was.t!=='attack'?'attack':pick(['callout','battle','attack','interview'].filter(t=>t!==was.t));
  ex.plan=(ex.plan||0)+1;const q={type,a:A.id,b:B.id};plainPromo(q,brand);return q};

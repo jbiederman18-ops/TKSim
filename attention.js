@@ -137,10 +137,10 @@ function attnItems(){if(!S||S.phase!=='season')return [];
    chip:i=>{const s=sg.find(x=>x.i===i);if(!s)return null;return t.goal==='rest'?(s.k==='match'?['b',`${L(A)} was promised the week off`]:null):t.goal==='avoid'?(B&&together(t.a,t.b)&&together(t.a,t.b).i===i?['b',`${L(A)} wanted to avoid ${L(B)}`]:null):ok?['ok',`Counts toward ${L(A)}'s promise`]:null}})});
 
  /* belts of yours with no champion yet: book one a week until they're all crowned (go-live doesn't wait on it) */
- if(typeof inaugList==='function'&&typeof crownCan==='function'){const v=inaugList().filter(crownCan);if(v.length){
+ if(typeof inaugList==='function'&&typeof crownCan==='function'){const v=inaugList().filter(t=>crownCan(t)&&!crownHeld(t));if(v.length){
   const tn=c.filter(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.title&&v.some(t=>t.id===sl.d.title));const nx=crownNext();
   add({id:'inaug',g:A_MUST,i:'👑',h:v.length>1?`${v.length} titles have no champion`:`The ${v[0].n} title has no champion`,
-   d:`Put a belt on the line in any match and the winner is your first champion.${nx?` Next up: ${nx.n}.`:''}`,
+   d:`Put a belt on the line in any match and the winner is your first champion${sh.ppv?'':', or plan its match for a PPV on the Road'}.${nx?` Next up: ${nx.n}.`:''}`,
    s:tn.length?['ok',`${tn.length>1?tn.length+' crowned':'One crowned'} tonight`]:['b','No title match tonight'],
    a:nx?[tn.length?'Book another':'Book a title match',`crownBook('${nx.id}')`,tn.length?0:1]:null,gate:false,where:'🏆 The champions',
    chip:i=>{const d=c[i]&&c[i].d;return d&&c[i].k==='match'&&d.title&&v.some(t=>t.id===d.title)?['ok','Crowns a champion']:null}})}}
