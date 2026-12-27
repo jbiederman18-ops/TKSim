@@ -74,7 +74,7 @@ function lnBlow(){const B=BLOW_(),hot=myHeat_(),ready=hot.filter(x=>x.h>=B);
  return {ok:!!cl,t:'Blow off your feud',s:m?(cl?'Booked with a clean finish: the biggest payoff in the game.':'Booked, but a screwy finish won\'t settle it. Make it clean.'):`${nm_(ready[0].a)} vs ${nm_(ready[0].b)} (🔥${Math.round(ready[0].h)}) in a match with a clean finish: the biggest payoff in the game.`,on:cl?'':"go('book')"}}
 function lnCrown(){const v=typeof inaugList==='function'?inaugList().filter(t=>typeof crownCan!=='function'||crownCan(t)):[];if(!v.length)return null;
  const m=matches_().find(m=>m.title&&v.some(t=>t.id===m.title));const nx=typeof crownNext==='function'?crownNext():null;
- return {ok:!!m,t:'Crown a vacant belt',s:m?`The ${esc(S.titles[m.title].n)} title is on the line.`:`${v.length} of your belts still ${v.length>1?'have':'has'} no champion. A PPV is the place to crown one.`,on:m?'':nx?`crownBook('${nx.id}')`:"go('book')"}}
+ return {ok:!!m,t:'Crown a vacant belt',s:m?`The ${esc(S.titles[m.title].n)} title is on the line.`:`${v.length} of your belts still ${v.length>1?'have':'has'} no champion. Win one clean in a feud at 🔥${FIRST_HEAT}+ and it starts Prestigious.`,on:m?'':nx?`crownBook('${nx.id}')`:"go('book')"}}
 function rtrLines(){const w=S.week,rr=RTR_END();
  if(w===rr)return [lnBlow(),lnCrown(),liveLine(true,'PPVs swing far more fans than TV.')];
  if(w===rr-1)return [lnHot(),lnSign(),liveLine(true,'The last show before a PPV adds the most hype.')];

@@ -155,7 +155,7 @@ function make(r,s){const k=s.k,K=KINDS[k],{a,b}=r,N=id=>lastOf(W(id).name);if(!K
  return out}
 /* the planned match as it goes on the card, or why it can't */
 function realMatch(r){if(!r.full||!r.ids.every(free))return null;const p=r.pl||{};const m={type:r.type,stip:'std',sides:r.sides.map(s=>s.slice()),winner:p.win==null?0:p.win,title:''};
- let et=[];try{et=eligibleTitles(m).filter(t=>S.titles[t].holders.length)}catch(e){}if(r.t&&et.includes(r.t))m.title=r.t;else if(!r.pl&&et[0])m.title=et[0];
+ let et=[];try{et=eligibleTitles(m)}catch(e){}if(r.t&&et.includes(r.t))m.title=r.t;else if(!r.pl){const t=et.find(t=>S.titles[t].holders.length);if(t)m.title=t}
  const st=p.stip&&STIPS[p.stip];if(st&&p.stip!=='std'&&stipAvail(st,m,true)&&(typeof bgCanStip!=='function'||bgCanStip('p',m,p.stip,S.card.p)))m.stip=p.stip;return m}
 const same=(m,r)=>m.type===r.type&&m.sides.flat().length===r.ids.length&&m.sides.every(s=>r.sides.some(t=>t.length===s.length&&t.every(x=>s.includes(x))));
 const slotOf=r=>S.card.p.findIndex(sl=>sl&&sl.k==='match'&&sl.d&&same(sl.d,r));
@@ -199,7 +199,8 @@ const BX=8;/* the most shows a build can cover */
 let OPEN=new Set(),SHUT=new Set(),AT='';/* the matches opened and closed by hand; the box whose details are open ('id:j') */
 const isOpen=(r,c)=>OPEN.has(r.id)||!SHUT.has(r.id)&&c.rows.length<=2;
 const blank=(t,s)=>clean({type:t,sides:s}).sides;
-const titlesFor=(t,sides)=>{if(!sides.flat().every(Boolean))return [];try{return eligibleTitles({type:t,sides}).filter(x=>S.titles[x].holders.length)}catch(e){return []}};
+const titlesFor=(t,sides,v)=>{if(!sides.flat().every(Boolean))return [];try{return eligibleTitles({type:t,sides}).filter(x=>S.titles[x].holders.length||v)}catch(e){return []}};
+/* v: vacant belts too, offered in the list but never put on a match by themselves */
 /* every change goes through here: the plan is saved and the card redrawn where it stands */
 function change(id,f){if(stop_())return;const r=rowOf(id);if(!r)return;const o=f(r);if(!o)return;const p=edit(r,o);if(r.id[0]==='n'||!r.set)OPEN.add('n'+p.id);else OPEN.add(r.id);save();render()}
 /* scrolls a match into view and marks it for a moment */
@@ -213,7 +214,7 @@ window.roadStip=(id,k)=>change(id,()=>STIPS[k]?{stip:k}:null);
 window.roadTitle=(id,k)=>change(id,r=>r.set?null:{title:k});
 window.roadMain=id=>change(id,r=>({main:!(r.pl&&r.pl.main)}));
 /* who's in it changed: the title and the stops keep whatever still fits */
-function recast(r,type,sides){const ids=sides.flat().filter(Boolean),et=titlesFor(type,sides),w=r.pl&&r.pl.way;const o={type,sides,title:et.includes(r.t)?r.t:sides.flat().every(Boolean)&&!r.full?et[0]||'':''};if(r.pl&&r.pl.win>=sides.length)o.win=null;
+function recast(r,type,sides){const ids=sides.flat().filter(Boolean),et=titlesFor(type,sides),w=r.pl&&r.pl.way;const o={type,sides,title:titlesFor(type,sides,1).includes(r.t)?r.t:sides.flat().every(Boolean)&&!r.full?et[0]||'':''};if(r.pl&&r.pl.win>=sides.length)o.win=null;
  if(w&&w.k==='own')o.way=Object.assign({},w,{s:w.s.map(x=>{if(!x)return null;const y=Object.assign({},x);if(!ids.includes(y.w))delete y.w;['v','v2'].forEach(f=>{if(ids.includes(y[f]))delete y[f]});return y})});return o}
 window.roadType=(id,t)=>change(id,r=>r.set||!TYPES.includes(t)?null:recast(r,t,blank(t,r.sides)));
 window.roadWho=function(id,i,j){if(stop_())return;const r=rowOf(id);if(!r)return;if(r.set)return showW(r.sides[i][j]);const P=r.P,others=new Set(roadCard(P.at).rows.filter(x=>x.id!==id).flatMap(x=>x.ids)),here=r.sides.flatMap((s,a)=>s.filter((x,b)=>x&&(a!==i||b!==j))),opp=r.sides.filter((s,n)=>n!==i).flat().find(Boolean);
@@ -282,7 +283,7 @@ function owedRow(x){const lk=busy();return `<div class="rdow${x.bad?' bad':''}">
 const pic=(id,w,on)=>id&&typeof tcCard==='function'?tcCard(W(id),{noWear:true}).replace('<div class="',`<div style="--w:${w}px" onclick="${on||`showW('${id}')`}" class="`):id?face(W(id)):`<span class="rdno" style="width:${w}px;height:${Math.round(w*1.38)}px">?</span>`;
 function bar(){let n=0;try{n=feudList('p').filter(f=>f.h>=8).length}catch(e){}
  return `<button class="rdback" onclick="go('book')">‹ ${S.phase==='season'?'Back to the card':'Back'}</button><div class="rdseg" role="group" aria-label="Road views">${VIEWS.map(([k,t])=>`<button class="${tab===k?'on':''}" aria-pressed="${tab===k}" onclick="go('${k}')">${t}${k==='feuds'&&n?` <b>${n}</b>`:''}</button>`).join('')}</div>`}
-function whyTxt(r){const l=[];const t=r.t&&S.titles[r.t];if(t)l.push(`${esc(t.n)} title`);const p=r.pl;if(p&&p.stip&&p.stip!=='std'&&STIPS[p.stip])l.push(esc(STIPS[p.stip].n));if(r.why)l.push(esc(r.why));
+function whyTxt(r){const l=[];const t=r.t&&S.titles[r.t];if(t)l.push(`${esc(t.n)} title`+(t.inaug&&!t.holders.length?`, its first champion (starts Prestigious at 🔥${FIRST_HEAT}+)`:''));const p=r.pl;if(p&&p.stip&&p.stip!=='std'&&STIPS[p.stip])l.push(esc(STIPS[p.stip].n));if(r.why)l.push(esc(r.why));
  const ar=r.a&&arcFor(r.a,r.b);if(ar)l.push(`${ln(ar.a)}'s arc`);if(r.a)l.push(r.h>=1?esc(heatName(r.h)):'No feud yet');return l.join(' · ')}
 const sel=(lab,on,opts,cur,x)=>`<select class="rdsel" aria-label="${lab}" onchange="${on}"${x||''}>${opts.map(([k,t])=>`<option value="${k}"${k===cur?' selected':''}>${esc(t)}</option>`).join('')}</select>`;
 /* the two sides: tap a card to change who it is, Win under each one like on Book */
@@ -309,12 +310,12 @@ function footHtml(r,open,lk){const P=r.P,L=(a,b,c)=>`<div class="rdft"><div><sma
  if(n&&n.arc)return L('Their arc\'s next stop',esc(n.n),`<button class="mini rdb" onclick="arcBook('${n.arc}')">Book it</button>`);
  if(open)return '';if(s)return `<div class="rdft"><div><small class="muted">Tonight</small><b>${esc(says(r,s))}</b></div><div class="rddo">${doHtml(r)}</div></div>`;
  if(!w||!w.steps.slice(Math.max(0,w.i)).some(Boolean))return L('Next','Plan the build',go('roadOpen','Plan it'));const f=w.steps.findIndex((x,j)=>x&&j>=w.i);return L(wks(f-w.i),esc(says(r,w.steps[f])))}
-function rowHtml(r,c){const lk=busy(),open=isOpen(r,c),pl=r.pl||{},P=r.P,et=r.set?[]:titlesFor(r.type,r.sides),m={type:r.type,sides:r.sides,stip:pl.stip||'std',winner:pl.win||0,title:r.t};
+function rowHtml(r,c){const lk=busy(),open=isOpen(r,c),pl=r.pl||{},P=r.P,et=r.set?[]:titlesFor(r.type,r.sides,1),m={type:r.type,sides:r.sides,stip:pl.stip||'std',winner:pl.win||0,title:r.t};
  const tags=`${pl.main?'<span class="tg rdtag">Main event</span>':''}${r.tag?`<span class="tg rdtag">${r.tag}</span>`:''}`,meter=r.a?`<div class="rdst" role="img" aria-label="Build: ${LV[r.st]}">${[1,2,3,4].map(i=>`<i class="${i<=r.st?'f':''}"></i>`).join('')}</div><div class="rdlv">${LV[r.st]}</div>`:'',tog=`<button class="rdlk rdtog" aria-expanded="${open}" onclick="roadOpen('${r.id}')">${open?'Close ▴':'Plan ▾'}</button>`;
  if(!open)return `<div class="card rdm" id="rd-${r.id}"><div class="rdtop">${sidesHtml(r,false,lk)}<div class="rdtx">${tags?`<div class="rdtags">${tags}</div>`:''}<div class="rdnm">${vs(r)}</div><div class="muted rdwh">${whyTxt(r)}</div>${meter}</div></div>${footHtml(r,false,lk)}<div class="rdcl">${pl.nx?`<span class="muted">Then: ${esc(pl.nx.split('\n')[0])}</span>`:'<span></span>'}${tog}</div></div>`;
  const sp=r.full?Object.entries(STIPS).filter(([k,x])=>k==='std'||!x.once&&stipAvail(x,m,true)):[['std',STIPS.std]],st=STIPS[pl.stip]||STIPS.std;
  return `<div class="card rdm rdopen" id="rd-${r.id}"><div class="rdhead"><div><div class="rdnm">${vs(r)}</div><div class="muted rdwh">${whyTxt(r)}</div></div>${tog}</div><div class="rdcols"><div>${tags?`<div class="rdtags">${tags}</div>`:''}${sidesHtml(r,true,lk)}
- <div class="rdopts">${r.set?'':sel('Match type',`roadType('${r.id}',this.value)`,TYPES.map(t=>[t,t==='singles'?'One-on-one':shape(t).n]),r.type,lk?' disabled':'')}${sel('Stipulation',`roadStip('${r.id}',this.value)`,sp.map(([k,x])=>[k,k==='std'?'No stipulation':`${x.n}${stipPrice(k,'p')?` · $${stipPrice(k,'p')}K`:''}`]),sp.some(x=>x[0]===pl.stip)?pl.stip:'std',lk?' disabled':'')}${et.length?sel('Title',`roadTitle('${r.id}',this.value)`,[['','No title']].concat(et.map(t=>[t,`${S.titles[t].n} title`])),r.t||'',lk?' disabled':''):''}<button class="chip rdme ${pl.main?'on':''}" ${lk?'disabled':''} aria-pressed="${!!pl.main}" onclick="roadMain('${r.id}')">Main event</button></div>${st!==STIPS.std?`<small class="muted rdsd">${esc(st.d)}</small>`:''}
+ <div class="rdopts">${r.set?'':sel('Match type',`roadType('${r.id}',this.value)`,TYPES.map(t=>[t,t==='singles'?'One-on-one':shape(t).n]),r.type,lk?' disabled':'')}${sel('Stipulation',`roadStip('${r.id}',this.value)`,sp.map(([k,x])=>[k,k==='std'?'No stipulation':`${x.n}${stipPrice(k,'p')?` · $${stipPrice(k,'p')}K`:''}`]),sp.some(x=>x[0]===pl.stip)?pl.stip:'std',lk?' disabled':'')}${et.length?sel('Title',`roadTitle('${r.id}',this.value)`,[['','No title']].concat(et.map(t=>[t,`${S.titles[t].n} title${S.titles[t].holders.length?'':' (vacant)'}`])),r.t||'',lk?' disabled':''):''}<button class="chip rdme ${pl.main?'on':''}" ${lk?'disabled':''} aria-pressed="${!!pl.main}" onclick="roadMain('${r.id}')">Main event</button></div>${st!==STIPS.std?`<small class="muted rdsd">${esc(st.d)}</small>`:''}
  ${meter}</div><div>${buildHtml(r,lk)}${footHtml(r,true,lk)}</div><div>
  <div class="rdl">What happens next</div><textarea class="rdta" maxlength="280" rows="2" ${lk?'disabled':''} aria-label="What happens next" placeholder="Where does this go after ${esc(P.n)}?" oninput="roadNote('${r.id}',-1,this.value)">${esc(pl.nx||'')}</textarea>${lk?'':nextIdeas(r).map((t,i)=>(pl.nx||'').includes(t)?'':`<button class="rdni" onclick="roadIdea('${r.id}',${i})">+ ${esc(t)}</button>`).join('')}
  ${r.set||lk?'':`<button class="rdlk rddrop" onclick="roadDrop('${r.id}')">Drop this match</button>`}</div></div></div>`}
