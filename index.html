@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1123';
+const APP_VERSION='v1124';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -2938,21 +2938,21 @@ function feudList(b){return Object.entries(S.heat).map(([k,h])=>{const [a,c]=k.s
 /* Classic Dynamite page banner: kicker, big gold title, a key number on the right */
 function pageHead(kick,title,right,o){o=o||{};return `<div class="card phead"><div class="ptop"><span class="dk">${kick}</span>${o.tag?`<span class="livebug"><b>${o.tag}</b>${o.tag2?`<span>${o.tag2}</span>`:''}</span>`:''}</div><div class="phrow"><div class="dround">${title}</div>${right?`<div class="phr">${right}</div>`:''}</div>${o.sub?`<div class="lfl"></div><div class="lfs">${o.sub}</div>`:''}</div>`}
 function homeView(){const sh=curShow();const np=nextPPV();const al=[];
- if(!(S.week===1&&typeof homeEarly==='function'&&homeEarly())){const v=inaugList().filter(t=>!crownHeld(t));if(v.length){const nx=crownNext();const bp=crownPpv();if(nx)al.push({i:'👑',h:`Your ${esc(nx.n)} title needs its first champion. <a href="#" onclick="crownBook('${nx.id}');return false" style="color:var(--gold2)">Crown tonight ›</a>${bp?` <a href="#" onclick="roadCrown('${nx.id}');return false" style="color:var(--gold2)">Build to ${esc(bp.n)} ›</a>`:''}`})}}
- const so=` <a href="#" onclick="go('office');return false">See the Office ›</a>`;if(inRed('p'))al.push({i:'💸',h:`You're in the red (${money(S.money.p)}): wrestlers' morale is slipping.${so}`});else if(S.money.p<0)al.push({i:'🏦',h:`You're overdrawn (${money(S.money.p)}). Paychecks clear down to −${money(redLine('p'))}; below that, morale slips.${so}`});
+ if(!(S.week===1&&typeof homeEarly==='function'&&homeEarly())){const v=inaugList().filter(t=>!crownHeld(t));if(v.length){const nx=crownNext();const bp=crownPpv();if(nx)al.push({i:'👑',h:`Your ${esc(nx.n)} title needs its first champion.`,btns:[['Crown tonight',`crownBook('${nx.id}')`],bp&&[`Build to ${esc(bp.n)}`,`roadCrown('${nx.id}')`]].filter(Boolean)})}}
+ const so=[['See the Office',"go('office')"]];if(inRed('p'))al.push({i:'💸',h:`You're in the red (${money(S.money.p)}): wrestlers' morale is slipping.`,btns:so});else if(S.money.p<0)al.push({i:'🏦',h:`You're overdrawn (${money(S.money.p)}). Paychecks clear down to −${money(redLine('p'))}; below that, morale slips.`,btns:so});
  /* Home: phone.js (homeOrder) and desk.js (homeCols) set the order on screen */
  const lastWk=S.last?(()=>{const L=S.last.pairs?(S.last.pairs.find(p=>p.ratings.p!=null)||{}):S.last;const R=L.ratings||{};/* the night's result as the reveal gave it (most fans gained), and a place in a 3–4 show league */const pl=L.places&&L.places.p,nP=L.places?Object.keys(L.places).length:0;
-  const res=pl&&nP>2?['1st','2nd','3rd','4th'][pl-1]+' of '+nP:R.ai!=null&&!S.last.ppv?(L.hourWin?(L.hourWin==='p'?'Won':'Lost'):(R.p>=R.ai?'Won':'Lost'))+' the night':'';
-  return `<span>${res?`<b>${res}</b> · `:''}Your show <em>${stars(R.p||0)}</em></span>${R.ai!=null&&nP<3?`<span>${esc(S.rival)} ${stars(R.ai)}</span>`:''}`})():'';
+  const res=pl&&nP>2?['1st','2nd','3rd','4th'][pl-1]+' of '+nP:R.ai!=null?({p:'Won',tie:'Tied'}[srNight(L)]||'Lost'):'';
+  /* the night goes to the most fans gained, so each side leads with that */const gn=k=>{const n=L.fb&&L.fb[k]?fbNight(L.fb[k]):(L.fans||{})[k];return n==null?'':`<strong>${Math.abs(n)<100?'±0':fbSgn(n)}</strong> `};
+  return `${res?`<b class="${res==='Won'||pl===1&&nP>2?'y':res==='Lost'?'r':''}">${res}</b>`:''}<span><small>Your show</small>${gn('p')}<em>${stars(R.p||0)}</em></span>${R.ai!=null&&nP<3?`<span><small>${esc(S.rival)}</small>${gn('ai')}${stars(R.ai)}</span>`:''}`})():'';
  const fn=typeof firstNight==='function'&&firstNight(),has=k=>typeof homeHas!=='function'||homeHas(k),nw=k=>typeof homeNew==='function'?homeNew(k):'';
  const wk=!fn&&typeof weekData==='function'?weekData(al):{since:[],coming:[]};
- /* Since last week: the night's result, the fan war (three or four GMs: the whole league's race), what moved */
- const war=has('war');
- const since=has('wk')&&!fn&&(war||lastWk||wk.since.length)?`<div class="card hsince"><div class="h small" style="margin:0">Since last week${nw('war')}</div>${lastWk?`<button class="hsr" onclick="showResults()">${lastWk}<i>›</i></button>`:''}
- ${war?fanWarHtml():''}
- <div class="wkp">${wk.since.map(r=>`<div class="wkr"><span class="wki">${r.ic}</span><span>${r.html}${r.tag}</span></div>`).join('')}</div></div>`:'';
+ /* the Fan war has a card of its own (fanview.js); Since last week is the night's result as a scoreline, and what moved */
+ const war=has('war')?fanWarHtml(nw('war')):'';
+ const since=has('wk')&&!fn&&(lastWk||wk.since.length)?`<div class="card hsince"><div class="h small" style="margin:0">Since last week</div>${lastWk?`<button class="hsr" onclick="showResults()">${lastWk}<i>›</i></button>`:''}
+ ${wk.since.length?`<div class="wkp">${wk.since.map(r=>`<div class="wkr"><span class="wki">${r.ic}</span><span>${r.html}${r.tag}</span></div>`).join('')}</div>`:''}</div>`:'';
  return `${poster(sh,`${sh.ppv||sh.special?`<div class="venue mt"${sh.ppv?'':' style="color:#e9d9b0"'}>${sh.ppv?`${cardMatches(true)} matches`:'Hotter crowd, bigger fan swings'}</div>`:''}<button class="btn mt" onclick="go('book')">${ON()&&(S.online.booked||{}).p?'Card locked in ✓':'Book the show ▸'}</button>`)}${fn?`${typeof inboxStrip==='function'?inboxStrip():''}`:needsCard(al)}${typeof firstNightCard==='function'?firstNightCard():''}
- <!--home-mid-->${tourCard('p')}${ON()&&!S._view.opp?`<div class="card hbye"><div class="h small">Bye week</div><div class="muted">No head-to-head this week — your show airs on its own. Next week you face <b>${esc(nameOf(localKey(oppOf(S._view.me,S.week+1,nSeats()))||'p'))}</b>.</div></div>`:''}${since}${worthCard()}
+ <!--home-mid-->${tourCard('p')}${ON()&&!S._view.opp?`<div class="card hbye"><div class="h small">Bye week</div><div class="muted">No head-to-head this week — your show airs on its own. Next week you face <b>${esc(nameOf(localKey(oppOf(S._view.me,S.week+1,nSeats()))||'p'))}</b>.</div></div>`:''}${war}${since}${worthCard()}
  ${typeof homeRoad==='function'?homeRoad(wk.coming):''}${typeof suppCard==='function'?suppCard():''}${has('war')?rivalAdHtml():''}
  ${has('wire')?`<div class="card hwire"><div class="row sb"><div class="h small" style="margin:0">The Dirtsheet${nw('wire')}</div>${wireNews().length>WIRE_HOME?`<a href="#" class="tiny" style="color:var(--gold2)" onclick="openWire();return false">Show all ›</a>`:''}</div>${wireNews().slice(-WIRE_HOME).reverse().map(n=>`<div class="news wn"><span class="muted">W${n.w}</span> ${esc(n.t)}</div>`).join('')||'<div class="muted">Quiet so far. Signings, title changes, turns and a report on every show land here.</div>'}</div>`:''}`}
 function openWire(){openModal(`<div class="h mhd">The Dirtsheet</div>${wireNews().slice(-40).reverse().map(n=>`<div class="news wn"><span class="muted">W${n.w}</span> ${esc(n.t)}</div>`).join('')}<button class="btn ghost" onclick="closeModal()">Close</button>`)}

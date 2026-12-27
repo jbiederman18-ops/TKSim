@@ -1421,8 +1421,13 @@ html.lk-hy .ndi{flex:none;width:36px;display:flex;justify-content:center;font-si
 html.lk-hy .ndt{flex:1;min-width:0}html.lk-hy .ndt small{display:block;color:var(--mut);font-size:13px}
 html.lk-hy .ndr>.mini{flex:none}:where(html.lk-hy .ndr) a{color:var(--gold2)}
 html.lk-hy .ndm{display:block;width:100%;margin-top:6px;padding:9px;background:none;border:1px solid var(--line);color:var(--mut);font:700 13px 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
-html.lk-hy .hsr{display:flex;flex-wrap:wrap;gap:2px 14px;width:100%;margin:6px 0 8px;padding:6px 0;background:none;border:0;color:var(--text);font:inherit;text-align:left;cursor:pointer}
-html.lk-hy .hsr em{font-style:normal;color:var(--gold2)}html.lk-hy .hsr i{margin-left:auto;font-style:normal;color:var(--gold2)}
+html.lk-hy .ndb{flex:none;display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:1099px){html.lk-hy .ndr:has(>.two){flex-wrap:wrap}html.lk-hy .ndr>.two{flex:1 0 100%;padding-left:48px;box-sizing:border-box}}
+html.lk-hy .hsr{display:flex;align-items:stretch;gap:14px;width:100%;margin:10px 0 0;padding:0;background:var(--s2);border:0;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+html.lk-hy .hsr b{flex:none;display:grid;place-items:center;padding:0 12px;background:var(--s3);font:900 italic 19px/1 'BC',sans-serif;text-transform:uppercase}html.lk-hy .hsr b.y{background:var(--gold);color:#140f02}html.lk-hy .hsr b.r{background:var(--red);color:#fff}
+html.lk-hy .hsr>span{flex:1;min-width:0;padding:8px 0}html.lk-hy .hsr>span:first-child{padding-left:12px}html.lk-hy .hsr small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut);font-size:12.5px}
+html.lk-hy .hsr strong{margin-right:4px;font:900 italic 20px/1.1 'BC',sans-serif}html.lk-hy .hsr em{font-style:normal;color:var(--gold2)}html.lk-hy .hsr i{flex:none;align-self:center;padding-right:12px;font-style:normal;color:var(--gold2)}
+html.lk-hy .hsr+.wkp{margin-top:8px}html.lk-hy .hsr+.wkp>.wkr:first-child{border-top:0}
 
 html.lk-hy .hworth{display:flex;align-items:center;gap:16px}html.lk-hy .hwc{flex:none;width:112px}html.lk-hy .hwt{min-width:0}
 html.lk-hy .hwt>b{display:block;margin-top:4px;font:800 italic 21px/1.1 'BC',sans-serif;text-transform:uppercase}html.lk-hy .hwt p{margin:4px 0 10px;color:var(--mut);font-size:14px}

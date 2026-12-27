@@ -105,7 +105,7 @@ window.phoneBack=backStep;
    promised matches, the camp…) in the order it was built, and the Dirtsheet last. */
 const homeRank=e=>e.matches('.bstrip')?0:e.matches('.fnight,.cmp')?.5:e.matches('.fdhome')?.6:e.matches('.hneed')?.8:
  e.matches('.hbye')||/^(online league)/i.test(((e.querySelector('.h')||{}).textContent||'').trim())?1:
- e.matches('.hsince')?2:e.matches('.hworth')?4:e.matches('.hroad')?5:e.matches('.hwire')?9:3;
+ e.matches('.hwar')?1.5:e.matches('.hsince')?2:e.matches('.hworth')?4:e.matches('.hroad')?5:e.matches('.hwire')?9:3;
 function homeOrder(){if(!phone()||typeof tab==='undefined'||tab!=='home')return;const m=document.querySelector('#app main.t-home');if(!m)return;
  const hero=m.querySelector(':scope>.showcard');if(!hero)return;
  const kids=[];for(let e=hero.nextElementSibling;e;e=e.nextElementSibling)kids.push(e);

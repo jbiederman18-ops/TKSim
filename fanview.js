@@ -51,25 +51,31 @@ function fbCoverHelp(){const f=fbSync('p');if(!f)return;const T=fbSum('p')||1,k=
  <div class="fvmix" aria-hidden="true">${FB_G.map(g=>`<i class="fg-${g}" style="flex:${Math.max(1,Math.round(f[g]/T*1000))} 0 0"></i>`).join('')}</div>
  <p class="muted fvp">Every style crowd needs a match of its own each show, or it shrinks. Casuals follow the whole card.</p>${rows}<button class="btn ghost" onclick="closeModal()">Close</button>`)}
 
-/* ---- the Fan war ---- */
+/* ---- the Fan war: a card of its own on Home ---- */
+/* its heading; nw is Home's New tag */
+const warTop=nw=>`<span class="fwt"><span class="h small">Fan war${nw||''}</span><i>Your crowds ›</i></span>`;
+/* a crowd that has gone the same way for a while, under its number */
+const run=g=>{const n=fbTrend(g).n;return n<=-2?`<em class="bad">▼${-n} shows</em>`:n>=3?`<em class="good">▲${n} shows</em>`:''};
+/* the crowd slipping worst, and what brings it back */
+const slipSay=()=>{const x=fbSliding('p')[0];return x?`<div class="fwx"><b class="fg-${x.g}">${fgIc(x.g)} ${FG_N[x.g]}</b> are slipping. They want ${esc(fbWant(x.g))}.</div>`:''};
 /* three or four GMs: the race in order, each show's audience as a bar of its crowds, and your place with each crowd */
-function raceHtml(){const l=localSeats().filter(k=>S.fans[k]!=null).sort((a,b)=>fanWar(b)-fanWar(a)),top=fanWar(l[0])||1,K=v=>v>=1e6?v:Math.round(v/1000)*1000;
+function raceHtml(nw){const l=localSeats().filter(k=>S.fans[k]!=null).sort((a,b)=>fanWar(b)-fanWar(a)),top=fanWar(l[0])||1,K=v=>v>=1e6?v:Math.round(v/1000)*1000;
  const rows=l.map((k,i)=>{const v=fanWar(k),g=fanGain(k),f=fbSync(k),gap=i?K(top)-K(v):K(v)-K(fanWar(l[1]||l[0]));
   return `<div class="fwr${k==='p'?' me':''}" style="--c:${qhColor(k)}"><span class="fwp">${i+1}</span><span class="fwn"><b>${esc(nameOf(k))}</b><small>${esc(showNames()[k]||'')}${k==='ai'&&!allIn()&&S._view.opp?' · you face them this week':''}</small></span><b class="fwv">${fmtFans(v)}</b>
   <span class="fwb"><span style="width:${(v/top*100).toFixed(1)}%">${FB_G.map(c=>`<i class="fg-${c}" style="flex:${Math.max(1,Math.round(f[c]/Math.max(1,v)*1000))} 0 0"></i>`).join('')}</span></span>
   <small class="fwg"><span class="${cl(g)}">${g<0?'−':'+'}${fmtFans(Math.abs(g))} this season</span><span>${!gap?'level':i?fmtFans(gap)+' behind':'leads by '+fmtFans(gap)}</span></small></div>`}).join('');
- return `<button class="fw" onclick="fbCoverHelp()"><span class="fwt"><b>Fan war</b><i>Your crowds ›</i></span>${rows}
- <div class="fwk">Your place with each crowd</div><div class="fwc">${FB_G.map(g=>{const q=place(g);return `<span title="${FG_N[g]}: ${ORD[q.n-1]} of ${q.of}"><i class="fg-${g}">${fgIc(g)}</i><b class="${q.n===1?'gold':''}">${ORD[q.n-1]}</b><small class="${cl(q.d)}">${Math.abs(q.d)<100?'even':fbSgn(q.d)}</small></span>`}).join('')}</div></button>`}
-function fanWarHtml(){if(race())return raceHtml();const k=foe();if(!k)return '';const f=fbSync('p'),a=fbSync(k),gp=fanWar('p'),ga=fanWar(k);
+ return `<div class="card hwar"><button class="fw" onclick="fbCoverHelp()">${warTop(nw)}${rows}
+ <div class="fwk">Your place with each crowd</div><div class="fwc">${FB_G.map(g=>{const q=place(g);return `<span title="${FG_N[g]}: ${ORD[q.n-1]} of ${q.of}"><i class="fg-${g}">${fgIc(g)}</i><b class="${q.n===1?'gold':''}">${ORD[q.n-1]}</b><small class="${cl(q.d)}">${Math.abs(q.d)<100?'even':fbSgn(q.d)}</small>${run(g)}</span>`}).join('')}</div>${slipSay()}</button></div>`}
+function fanWarHtml(nw){if(race())return raceHtml(nw);const k=foe();if(!k)return '';const f=fbSync('p'),a=fbSync(k),gp=fanWar('p'),ga=fanWar(k);
  /* the lead is the difference between the two totals as printed */
  const ld=Math.max(gp,ga)>=1e6?gp-ga:(Math.round(gp/1000)-Math.round(ga/1000))*1000;
  /* the bar is everyone watching either show, split between the two; the tick is halfway */
  const sh=gp+ga>0?gp/(gp+ga)*100:50,pc=Math.round(sh);
  const side=(nm,lb,v,g,c)=>`<div class="${c}"><span>${String(nm||'').trim().toLowerCase()===lb.toLowerCase()?lb:esc(nm)}</span><b>${fmtFans(v)}</b><small class="${cl(g)}">${g<0?'−':'+'}${fmtFans(Math.abs(g))} this season</small></div>`;
- return `<button class="fw" onclick="fbCoverHelp()"><span class="fwt"><b>Fan war</b><i>Your crowds ›</i></span>
+ return `<div class="card hwar"><button class="fw" onclick="fbCoverHelp()">${warTop(nw)}
  <div class="fws">${side(S.gm,'You',gp,fanGain('p'),'y')}<div class="fwl ${ld>0?'y':ld<0?'r':''}"><b>${ld?fmtFans(Math.abs(ld)):'Even'}</b><span>${ld>0?'ahead':ld<0?'behind':'so far'}</span></div>${side(S.rival,ON()?'Friend':'Rival',ga,fanGain(k),'r')}</div>
- <div class="fwm"><i class="y" style="width:${clamp(sh,14,86).toFixed(1)}%">${pc}%</i><i class="r">${100-pc}%</i></div><div class="fwk fwh">Share of all fans</div>
- <div class="fwk">Your lead with each crowd</div><div class="fwc">${FB_G.map(g=>{const d=f[g]-a[g];return `<span title="${FG_N[g]}: ${fmtFans(f[g])} to ${fmtFans(a[g])}"><i class="fg-${g}">${fgIc(g)}</i><b class="${cl(d)}">${Math.abs(d)<100?'even':fbSgn(d)}</b></span>`}).join('')}</div></button>`}
+ <div class="fwm" title="Share of all fans"><i class="y" style="width:${clamp(sh,14,86).toFixed(1)}%">${pc}%</i><i class="r">${100-pc}%</i></div>
+ <div class="fwk">Your lead with each crowd</div><div class="fwc">${FB_G.map(g=>{const d=f[g]-a[g];return `<span title="${FG_N[g]}: ${fmtFans(f[g])} to ${fmtFans(a[g])}"><i class="fg-${g}">${fgIc(g)}</i><b class="${cl(d)}">${Math.abs(d)<100?'even':fbSgn(d)}</b>${run(g)}</span>`}).join('')}</div>${slipSay()}</button></div>`}
 Object.assign(window,{fbResultsCard,fbCoverHelp,fanWarHtml});
 
 const c=document.createElement('style');c.textContent=`
@@ -87,8 +93,8 @@ const c=document.createElement('style');c.textContent=`
 .fvr.slip{box-shadow:inset 3px 0 0 var(--bad);padding-left:12px}
 .fvl{display:block;color:var(--text)}.fvp{margin:10px 0 12px;font-size:14px}.fvf{margin-top:6px}
 .fvmix{display:flex;gap:2px;height:14px}.fvmix i{background:currentColor}
-.fw{display:block;width:100%;margin:4px 0 8px;padding:12px;background:#1d1e23;border:0;color:var(--text);font:inherit;text-align:left;cursor:pointer}
-.fwt{display:flex;justify-content:space-between;align-items:baseline;font:700 12px/1 'BC',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}.fwt b{font-weight:800}.fwt i{font-style:normal;color:var(--gold2)}
+.fw{display:block;width:100%;margin:0;padding:0;background:none;border:0;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.fwt{display:flex;justify-content:space-between;align-items:baseline;font:700 13px/1 'BC',sans-serif;letter-spacing:.08em;text-transform:uppercase}.fwt .h{margin:0!important}.fwt i{font-style:normal;color:var(--gold2)}
 .fws{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:end;margin-top:12px}
 .fws>div{display:flex;flex-direction:column;gap:3px;min-width:0}.fws>.r:last-child{text-align:right}
 .fws span{font:800 italic 14px/1.1 'BC',sans-serif;letter-spacing:.03em;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -97,9 +103,9 @@ const c=document.createElement('style');c.textContent=`
 .fws>.fwl{align-items:center;padding:7px 10px 6px;background:var(--s3)}.fws>.fwl b{font-size:20px}.fws>.fwl span{font-size:12px}.fws>.fwl.y{background:var(--gold);color:#140f02}.fws>.fwl.r{background:var(--red);color:#fff}
 .fwm{position:relative;display:flex;height:24px;margin-top:12px;font:800 italic 15px/24px 'BC',sans-serif}.fwm:after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--text)}
 .fwm i{padding:0 8px;box-sizing:border-box}.fwm .y{flex:none;background:var(--gold);color:#140f02}.fwm .r{flex:1;background:var(--red);color:#fff;text-align:right}
-.fw .fwh{margin:7px 0 12px}
+.fwm+.fwk{margin-top:16px}
 .fvp1{color:var(--text)!important}
-.fwr{display:grid;grid-template-columns:24px minmax(0,1fr) auto;column-gap:10px;align-items:center;margin-top:10px;padding:8px 10px;background:#141417;box-shadow:inset 3px 0 0 var(--c)}.fwr.me{background:#2b2618}
+.fwr{display:grid;grid-template-columns:24px minmax(0,1fr) auto;column-gap:10px;align-items:center;margin-top:10px;padding:8px 10px;background:#1d1e23;box-shadow:inset 3px 0 0 var(--c)}.fwr.me{background:#2b2618}
 .fwp{grid-row:1/4;font:900 italic 26px/1 'BC',sans-serif;color:var(--c);text-align:center}
 .fwn{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;min-width:0}.fwn b{font:800 italic 17px/1.1 'BC',sans-serif;text-transform:uppercase;overflow-wrap:anywhere}.fwr.me .fwn b{color:var(--gold2)}.fwn small,.fwg{color:var(--mut);font-size:12px}
 .fwv{font:900 italic 24px/1 'BC',sans-serif}
@@ -108,6 +114,7 @@ const c=document.createElement('style');c.textContent=`
 .fwr+.fwk{margin-top:12px}.fwc small{font-size:11.5px;line-height:1}
 .fwk{margin-bottom:8px;color:var(--mut);font-size:12px;text-align:center}
 .fwc{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}.fwc span{display:flex;flex-direction:column;align-items:center;gap:4px;border-left:1px solid var(--line)}.fwc span:first-child{border-left:0}
-.fwc .fgi{display:block;width:18px;height:18px;margin:0}.fwc b{font:700 13px/1 'BC',sans-serif}
+.fwc .fgi{display:block;width:18px;height:18px;margin:0}.fwc b{font:700 14px/1 'BC',sans-serif}.fwc em{font:700 11.5px/1 'BC',sans-serif;white-space:nowrap}
+.fwx{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);color:#b9b5ad;font-size:14px;line-height:1.4}.fwx b{font:800 italic 15px/1 'BC',sans-serif;letter-spacing:.03em;text-transform:uppercase}.fwx .fgi{width:16px;height:16px;margin:0 2px 0 0;vertical-align:-3px}
 `;document.head.appendChild(c);
 })();

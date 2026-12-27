@@ -1,5 +1,5 @@
 /* Tony Khan Simulator — what fills Home and the Office (v1091).
-   Home is your week: tonight's show, Needs you, Since last week, a free agent worth a look, the next PPV, the Dirtsheet.
+   Home is your week: tonight's show, Needs you, the Fan war, Since last week, a free agent worth a look, the next PPV, the Dirtsheet.
    The Office is running the company: the line at the door, money, contracts, talent, the History book.
      • needsCard(lead) — Home: who's at the door, contracts about to end, then attention.js's rows (weekData)
      • worthCard()     — Home: the best free agent the bank covers who'd lift your roster, only while there is one
@@ -20,8 +20,8 @@ const has=k=>typeof homeHas!=='function'||homeHas(k),nw=k=>typeof homeNew==='fun
 const GO_FA="rf='fa';go('roster');return false";
 const tool=(on,i,t,d)=>`<button class="card otool" onclick="${on}"><span class="oti">${i}</span><span class="ott"><b>${t}</b><span>${d}</span></span><span class="otc">›</span></button>`;
 const pic=w=>typeof tcMini==='function'?tcMini(w):face(w);
-/* one thing that needs you: a picture or icon, what it is, and its button */
-const row=(ic,t,d,btn)=>`<div class="ndr"><span class="ndi">${ic}</span><span class="ndt">${t}${d?`<small>${d}</small>`:''}</span>${btn?`<button class="mini" onclick="${btn[1]}">${btn[0]}</button>`:''}</div>`;
+/* one thing that needs you: a picture or icon, what it is, and its button (two when there's a choice to make: a list of them) */
+const row=(ic,t,d,btn)=>`<div class="ndr"><span class="ndi">${ic}</span><span class="ndt">${t}${d?`<small>${d}</small>`:''}</span>${!btn?'':Array.isArray(btn[0])?`<span class="ndb${btn.length>1?' two':''}">${btn.map(b=>`<button class="mini" onclick="${b[1]}">${b[0]}</button>`).join('')}</span>`:`<button class="mini" onclick="${btn[1]}">${btn[0]}</button>`}</div>`;
 /* someone who walked away from talks only signs at their price */
 const conBtn=w=>w.neg&&w.neg.no>AW()||S.phase!=='season'?[`Re-sign · ${money(resignCost(w))}`,`resign('${w.id}')`]:['Talk',`dealNegotiate('${w.id}')`];
 
@@ -33,7 +33,7 @@ window.needsCard=function(lead){if(!S||S.phase!=='season')return '';const top=[]
  if(hot.length>ND_CON)top.push(row('✍️',`<b>${hot.length-ND_CON} more contract${hot.length-ND_CON>1?'s':''} about to end</b>`,'',['See',"go('office')"]));
  const D=typeof weekData==='function'?weekData(lead):{must:0,ch:0,need:[]};
  if(D.must||D.ch)top.push(row('📋',`<b>${D.must?`${D.must} to handle before you go live`:`${D.ch} chance${D.ch===1?'':'s'} tonight`}</b>`,D.must&&D.ch?`And ${D.ch} chance${D.ch===1?'':'s'} tonight`:'',['Book',"go('book')"]));
- const news=D.need.map(r=>row(r.ic,`<span>${r.html}${r.tag}</span>`,''));
+ const news=D.need.map(r=>row(r.ic,`<span>${r.html}${r.tag}</span>`,'',r.btns));
  const room=Math.max(2,ND_SHOW-top.length),open=!!S.wkOpen,more=news.length-room;
  return `<div class="card hneed" id="wkp"><div class="h small" style="margin:0">Needs you${nw('wk')}</div>${top.join('')}${(open?news:news.slice(0,room)).join('')}${top.length+news.length?'':'<div class="muted" style="margin-top:6px">Nothing right now. Go book your show.</div>'}${more>0?`<button class="ndm" onclick="wkFold()">${open?'Show less ▴':`${more} more ▾`}</button>`:''}</div>`};
 

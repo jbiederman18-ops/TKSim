@@ -4,15 +4,17 @@
      fill the card, go live). The office door prompts for itself, so it has no line. Nothing else.
    • Weeks 2 to the year's first PPV (calFirst, yearcal.js: a plain PPV on week 4): the same card becomes "Road to <PPV>",
      a checklist for each week (RTR). Every line is a booking choice, so it can always be ticked. The week after the PPV it signs off.
-   • The other Home cards turn up one step at a time (HOME_AT), with a "New" tag that week: Needs you and
-     Since last week (the fan war) once a show has aired, the Road line for the go-home show, a free
-     agent worth a look and the Dirtsheet after the first PPV.
+   • The other Home cards turn up one step at a time (HOME_AT), with a "New" tag that week: Needs you, the
+     Fan war and Since last week once a show has aired, then the next PPV's card (this checklist stands in for it until
+     then), a free agent worth a look and the Dirtsheet after the first PPV.
    Only a game's first season, solo or online (not training camp, which has its own Home, and not a challenge); everywhere else
    homeHas() is always true. homeView (index.html), worthCard (homeco.js) and homeRoad (hype.js) ask homeHas().
    Loaded after homeco.js. */
 'use strict';
 /* the week each Home card first shows in a new career */
-const HOME_AT={war:2,wk:2,cal:3,fa:5,wire:5};
+const HOME_AT={war:2,wk:2,fa:5,wire:5,get cal(){return RTR_END()+1}};
+/* "a Payback match", "an All Out match" */
+const an=n=>(/^[aeiou]/i.test(n)?'an ':'a ')+n;window.anPpv=an;
 function homeEarly(){if(typeof S==='undefined'||!S||S.phase!=='season'||(S.season||1)>1)return false;
  if(S.camp&&S.camp.st==='on')return false;return true}
 function homeHas(k){return !homeEarly()||S.week>=(HOME_AT[k]||1)}
@@ -64,7 +66,7 @@ function lnHot(){const hot=myHeat_();if(!hot.length)return lnFeud();const on=hot
  return {ok:!!on,t:'Keep your feud hot',s:`${nm_(h.a)} and ${nm_(h.b)} (🔥${Math.round(h.h)}) ${on?'meet again tonight.':'need to meet again, in a match or face to face on the mic. A different match from last week builds more heat.'}`,on:on?'':"go('book')"}}
 function lnSign(){const rr=RTR_END(),ppv=esc((typeof PPVS!=='undefined'&&PPVS[rr])||'the PPV');
  const p=promos_().find(p=>p.type==='contract'&&p.b);const pend=(S.promises||[]).some(pr=>pr.kind==='contract'&&pr.week===rr);
- return {ok:!!(p||pend),t:`Announce a ${ppv} match`,s:p?`${nm_(p.a)} vs ${nm_(p.b)} goes on the ${ppv} card.`:pend?'Your match is signed.':`Book a Contract Signing promo with two rivals. Every match you announce adds hype, and hype sells the PPV.`,on:p||pend?'':"go('book')"}}
+ return {ok:!!(p||pend),t:`Announce ${an(ppv)} match`,s:p?`${nm_(p.a)} vs ${nm_(p.b)} goes on the ${ppv} card.`:pend?'Your match is signed.':`Book a Contract Signing promo with two rivals. Every match you announce adds hype, and hype sells the PPV.`,on:p||pend?'':"go('book')"}}
 function lnBlow(){const B=BLOW_(),hot=myHeat_(),ready=hot.filter(x=>x.h>=B);
  if(!ready.length){const h=hot[0];if(!h)return lnFeud();const on=promos_().some(p=>p.b&&(p.a===h.a&&p.b===h.b||p.a===h.b&&p.b===h.a));
   const pr=(S.promises||[]).some(x=>(x.a===h.a&&x.b===h.b)||(x.a===h.b&&x.b===h.a));
@@ -87,7 +89,7 @@ const vs=()=>typeof ON==='function'&&ON()?'the other GMs':esc(S.rival||'the riva
 window.firstNightCard=function(){if(!homeEarly())return '';const w=S.week,rr=RTR_END();
  if(w===1)return `<div class="card fnight fn1"><div class="h small" style="margin:0">Your first night</div><div class="muted tiny" style="margin:2px 0 0">Win more fans than ${vs()} this week</div>${list(fnSteps())}</div>`;
  if(w<=rr){const ppv=esc((typeof PPVS!=='undefined'&&PPVS[rr])||'the PPV');
-  return `<div class="card fnight"><div class="h small" style="margin:0">${w===rr?`${ppv} night`:`Road to ${ppv}`}</div><div class="muted tiny" style="margin:2px 0 0">${w===rr?'Your first PPV':`${rr-w} week${rr-w>1?'s':''} to ${ppv}`}</div>
+  return `<div class="card fnight"><div class="h small" style="margin:0">${w===rr?`${ppv} night`:`Road to ${ppv}`}</div><div class="muted tiny" style="margin:2px 0 0">${w===rr?'Your first PPV':`${rr-w} week${rr-w>1?'s':''} to go`}${typeof hypeSold==='function'?` · ${hypeSold()}`:''}</div>
   ${list(rtrLines())}</div>`}
  if(w===rr+1){const ppv=esc((typeof PPVS!=='undefined'&&PPVS[rr])||'the PPV');
   return `<div class="card fnight"><div class="h small" style="margin:0">You made it through ${ppv}</div><div class="fnnew">From here, <b>Backstage this week</b> lists what needs you before each show.</div></div>`}

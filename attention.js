@@ -350,10 +350,6 @@ function wkRows(secs){const l=attnItems();
  /* since last week */
  sec('📬').forEach(x=>x.rows.forEach((r,j)=>add('Since last week','calls'+j,'📬',strip(r))));
  sec('🏟️').forEach(x=>x.rows.forEach((r,j)=>add('Since last week','roh'+j,'🏟️',strip(r))));
- /* v718: which crowds have been moving the same way for a while */
- if(typeof fbSliding==='function'){const dn=fbSliding('p'),up=fbGrowing('p');const it=(x,w)=>`${fgLbl(x.g)} ${w} ${Math.abs(x.n)} shows in a row <span class="${x.n<0?'bad':'good'}">(${fbSgn(x.sum)})</span>`;
-  if(dn.length)add('Since last week','slide','📉',`Slipping: ${dn.map(x=>it(x,'down')).join(', ')}. <span class="muted">They want ${esc(fbWant(dn[0].g))}.</span>`,'dn'+dn.map(x=>x.g+x.n).join(','));
-  if(up.length)add('Since last week','grow','📈',`Growing: ${up.map(x=>it(x,'up')).join(', ')}.`,'up'+up.map(x=>x.g+x.n).join(','))}
  /* backstage */
  const sad=l.filter(x=>/^mor/.test(x.id)).map(x=>S.w[x.who[0]]).filter(Boolean).sort((a,b)=>a.mor-b.mor);
  if(sad.length){const off=sad.filter(w=>w.mor<SIT_MOR);add('Backstage','mor','😒',`Unhappy: ${sad.map(w=>`${nmA(w)}${moodW(w.mor)==='Unhappy'?'':` <span class="muted">(${esc(moodW(w.mor).toLowerCase())})</span>`}`).join(', ')}.${off.length?` <span class="bad">${esc(off.map(L).join(' and '))} could go off-script in a match.</span>`:''} A win, a main-event spot or a sit-down interview helps.`,sad.map(w=>w.id+moodW(w.mor)).join(','))}
@@ -426,7 +422,7 @@ window.wkFold=function(){S.wkOpen=!S.wkOpen;save();render()};
 /* the week's rows, for Home's two cards: need (Needs you, homeco.js) and since (Since last week), each row {ic,html,tag};
    coming: what's ahead on the calendar; must/ch: what's open on tonight's checklist */
 window.weekData=function(lead){const out={need:[],since:[],coming:[],must:0,ch:0};if(!S||S.phase!=='season')return out;
- let rows=[],l=[],secs=[];(lead||[]).forEach((x,j)=>rows.push({grp:'To do',k:'lead'+j,ic:x.i,html:x.h,sig:String(x.h).replace(/<[^>]+>/g,'')}));
+ let rows=[],l=[],secs=[];(lead||[]).forEach((x,j)=>rows.push({grp:'To do',k:'lead'+j,ic:x.i,html:x.h,btns:x.btns,sig:String(x.h).replace(/<[^>]+>/g,'')}));
  if(!(typeof mpLockedQuiet==='function'&&mpLockedQuiet())){try{secs=briefItems()}catch(e){console.warn(e)}
   try{rows=rows.concat(wkRows(secs));l=attnItems()}catch(e){console.warn('week rows',e)}}
  /* NEW since last week: each row's signature against what it said when this week started */
