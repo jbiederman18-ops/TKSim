@@ -46,7 +46,7 @@ function liveLine(lead,tip){const on=typeof ON==='function'&&ON(),locked=on&&!!(
 
 /* week 1: your first night */
 function fnSteps(){const vac=tid=>!!tid&&S.titles[tid]&&!S.titles[tid].holders.length;
- /* the belts start vacant; a week 1 save from v1078–v1092 may have champions already */
+ /* the belts start vacant; a week 1 save from v1078–v1093 may have champions already */
  const crowned=card_().some(sl=>sl&&sl.k==='match'&&sl.d&&vac(sl.d.title));
  const full=cardFull();
  const nx=typeof crownNext==='function'?crownNext():null;const md=S.mand&&S.mand.p;const net=md&&!md.done&&md.k==='newchamp';

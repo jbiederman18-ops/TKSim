@@ -90,9 +90,11 @@ const beltOf=id=>Object.values(S.titles).find(t=>t.kind==='singles'&&t.holders.l
 /* who can be the one a stop is about, and who's across from them */
 const whos=(r,k)=>k==='defense'?r.ids.filter(beltOf):r.ids;
 const other=(r,w)=>w===r.a?r.b:w===r.b?r.a:r.sides.filter(x=>!x.includes(w)).flat().find(Boolean);
+/* who has to earn it: the one without the belt, else the less popular one */
+const chaser=({a,b,t})=>{const T=t&&S.titles[t],l=T?[a,b].filter(id=>!T.holders.includes(id)):[a,b];return l.length===1?l[0]:W(b).pop<W(a).pop?b:a};
 function whoOf(r,s){const l=whos(r,s.k);if(s.w&&l.includes(s.w))return s.w;const {a,b}=r;
  if(s.k==='attack'||s.k==='runin'){const x=micFirst(a,b)[0],y=x===a?b:a;return W(x).al!==W(y).al&&W(x).al==='f'?y:x}
- if(s.k==='win')return [a,b].find(id=>!titlesOf(id).length)||a;if(s.k==='defense')return l[0];return micFirst(a,b)[0]}
+ if(s.k==='win')return chaser(r);if(s.k==='defense')return l[0];return micFirst(a,b)[0]}
 /* a stop in a few words */
 function says(r,s){if(!s||!KINDS[s.k])return 'Nothing planned';if(!r.a)return KINDS[s.k].n();const w=whoOf(r,s),o=w&&other(r,w),N=id=>lastOf(W(id).name),v=s.v&&mineW(s.v)?N(s.v):'',v2=s.v2&&mineW(s.v2)?N(s.v2):'';
  switch(s.k){case 'attack':return `${N(w)} ambushes ${N(o)}`;case 'callout':return `${N(w)} calls out ${N(o)}`;case 'interview':return `${PT.interview.n}: ${N(w)}`;case 'tag':return `Tag match${v||v2?` with ${[v,v2].filter(Boolean).join(' and ')}`:''}`;
@@ -103,7 +105,26 @@ function waySteps(r,k,n){const w=WAYS[k];return w?w.s[Math.max(1,Math.min(4,n))]
 function wayAt(r){const p=r.pl&&r.pl.way;if(!p||r.P.in<=0)return null;const own=p.k==='own';if(!own&&!WAYS[p.k])return null;
  const steps=own?(p.s||[]).map(x=>x&&KINDS[x.k]?(x.k==='contract'&&!signable(r)?Object.assign({},x,{k:'battle'}):x):null):waySteps(r,p.k,p.n);return {k:own?p.from||'own':p.k,steps,i:steps.length-r.P.in}}
 const tonight=w=>w&&w.i>=0?w.steps[w.i]:null;
-function bestWay(r){if(!r.a)return 'blood';if(talkRun(r.a,r.b)>=TALK_FREE-1)return 'blood';if(W(r.a).mic>=82&&W(r.b).mic>=82)return 'words';if(r.t&&r.h<FEUD_BREW)return 'wins';return inTeam(r.a,r.b)?'apart':'blood'}
+/* the preset to suggest, and why: every way collects points, each with its reason, and the reason shown is the winner's
+   biggest. It reads only what the player can see (mic, style, face or heel, heat, what they've done lately) and never
+   rates the match. {k, why} */
+function bestWay(r){const {a,b,h}=r;if(!a||!b)return {k:'blood',why:'Sneak attacks build the most heat'};const A=W(a),B=W(b),N=w=>lastOf(w.name),n=r.P.in,now=AW(),big=r.t||r.pl&&r.pl.main||Math.min(A.pop,B.pop)>=85;
+ const P={blood:[],words:[],apart:[],wins:[]},add=(k,v,why)=>P[k].push({v,why});let phys=0;for(let w=now-4;w<now;w++)if(physAt(a,b,w))phys++;
+ const mic=Math.min(A.mic,B.mic),talk=talkRun(a,b),wild=[A,B].filter(w=>fgOf(w).some(g=>g==='blood'||g==='chaos')).length;
+ /* Bad blood */
+ add('blood',1,'Sneak attacks build the most heat');if(talk>=TALK_FREE-1)add('blood',5,'They\'ve only talked lately, so it\'s time to get physical');if(wild)add('blood',wild*1.2,wild>1?'Both of them live for a brawl':`${N([A,B].find(w=>fgOf(w).some(g=>g==='blood'||g==='chaos')))} lives for a brawl`);
+ if(A.al!==B.al)add('blood',.8,`${N(A.al==='f'?B:A)} is the heel, so let them act like it`);if(h>=FEUD_PAY)add('blood',1.5,'This feud is too hot for talking');if(n===1&&h<FEUD_BREW)add('blood',1.5,'One show left, and an attack builds heat fastest');if(phys>1)add('blood',-1.2*phys);
+ /* War of words */
+ if(mic>=82)add('words',3.6,'They can both talk');else if(mic>=76)add('words',1.8,'They\'re both good on the mic');else if(mic<68)add('words',-3);if(phys>1)add('words',1.5,'They\'ve been fighting for weeks, so let them talk');if(talk)add('words',-2*talk);if([a,b].some(id=>micRun(id)>=MIC_FREE))add('words',-3);
+ /* Keep them apart */
+ if(r.type!=='singles'||n<2)add('apart',-4);const m=((S.h2h||{})[key(a,b)]||[]).slice(-1)[0],ago=m?now-m.w:0;if(inTeam(a,b))add('apart',4,'They\'re teammates, so make fans wonder');
+ if(!m&&big)add('apart',h>=FEUD_BREW?3.4:2.4,'They\'ve never met one-on-one, so save it');else if(m&&ago<=6)add('apart',2.8,`They wrestled ${ago>1?ago+' weeks ago':'last week'}, so rest the match`);
+ /* Earn it */
+ const T=r.t&&S.titles[r.t],ch=chaser(r),cp=ch===a?b:a,gap=W(cp).pop-W(ch).pop;if(r.tag==='Owed')add('wins',-4);
+ if(T&&T.holders.includes(cp)){if(h<FEUD_BREW)add('wins',2.6,`${N(W(ch))} should earn the title shot`);if(gap>=6)add('wins',1.4,`${N(W(ch))} needs wins to look like a threat`)}else if(gap>=10)add('wins',2.8,`${N(W(ch))} needs wins to look like a threat`);
+ /* a card where every match is built the same way gets old */
+ plans().forEach(x=>{const k=x.w===r.P.at&&(!r.pl||x.id!==r.pl.id)&&x.way&&(x.way.from||x.way.k);if(P[k])add(k,-1.2)});
+ const sum=k=>P[k].reduce((n,x)=>n+x.v,0),k=Object.keys(P).reduce((x,y)=>sum(y)>sum(x)?y:x);return {k,why:(P[k].filter(x=>x.why).sort((x,y)=>y.v-x.v)[0]||{}).why||''}}
 const when=(P,left)=>left===P.in?'Tonight':PPVS[P.w-left]?PPVS[P.w-left]:left===P.in-1?'Next week':left===1?'Go-home show':`${left} shows out`;
 
 /* ---------- booking a stop ---------- */
@@ -279,7 +300,7 @@ function boxHtml(r,s,j,lk){const x=s[j],off=j<p0(r,s),now=j===s.length-r.P.in,K=
  ${on&&!lk?`<div class="rdbe">${K.who?`<div class="rdpk"><span><small class="muted">${K.who}</small></span><div class="chips">${whos(r,x.k).map(id=>`<button class="chip ${whoOf(r,x)===id?'on':''}" aria-pressed="${whoOf(r,x)===id}" onclick="roadBox('${r.id}',${j},'w','${id}')">${ln(id)}</button>`).join('')}</div></div>`:''}${K.opp?who(K.opp,'v',x.v):''}${K.mates?who(`${ln(r.a)}'s partner`,'v',x.v)+who(`${ln(r.b)}'s partner`,'v2',x.v2):''}<input class="rdta" maxlength="120" aria-label="Your note for this show" placeholder="Your note for this show" value="${esc(x.t||'').replace(/"/g,'&quot;')}" oninput="roadNote('${r.id}',${j},this.value)"></div>`:''}
  ${now&&K?`<div class="rddo">${doHtml(r)}</div>`:''}</div>`}
 function buildHtml(r,lk){if(r.P.in<=0||!r.full)return '';const s=boxes(r),w=wayAt(r),best=bestWay(r),cur=w?(WAYS[w.k]?w.k:s.slice(p0(r,s)).some(Boolean)?'own':''):'';
- return `<div class="rdl">The build</div>${sel('Preset build',`roadPreset('${r.id}',this.value)`,(cur===''?[['','Choose a preset, or set each show']]:cur==='own'?[['own','Your own build'],['','Clear the build']]:[['','Clear the build']]).concat(Object.keys(WAYS).map(k=>[k,`${WAYS[k].n}${k===best?' (suggested)':''}`])),cur,lk?' disabled':'')}
+ return `<div class="rdl">The build</div>${sel('Preset build',`roadPreset('${r.id}',this.value)`,(cur===''?[['','Choose a preset, or set each show']]:cur==='own'?[['own','Your own build'],['','Clear the build']]:[['','Clear the build']]).concat(Object.keys(WAYS).map(k=>[k,`${WAYS[k].n}${k===best.k?' (suggested)':''}`])),cur,lk?' disabled':'')}${cur===''&&!lk?`<div class="rdsg"><span><small class="muted">Suggested: ${WAYS[best.k].n}</small>${esc(best.why)}</span><button class="mini" onclick="roadPreset('${r.id}','${best.k}')">Use it</button></div>`:''}
  <div class="rdbl">${!lk&&s.length<Math.min(BX,r.P.in)?`<button class="rdlk" onclick="roadEarlier('${r.id}')">+ Start a show earlier</button>`:''}${s.map((x,j)=>boxHtml(r,s,j,lk)).join('')}</div>${WAYS[cur]?`<small class="muted rdsd">${WAYS[cur].d}.</small>`:''}`}
 /* the line under a match when its boxes don't already say it */
 function footHtml(r,open,lk){const P=r.P,L=(a,b,c)=>`<div class="rdft"><div><small class="muted">${a}</small><b>${b}</b></div>${c||''}</div>`,go=(f,t)=>lk?'':`<button class="mini rdb" onclick="${f}('${r.id}')">${t}</button>`,n=lk?null:roadNext(r),w=wayAt(r),s=tonight(w);
@@ -346,7 +367,7 @@ nav.tabs .rdn{position:absolute;top:2px;left:calc(50% + 8px);min-width:17px;heig
 .rdopen .rdft{margin:10px 0 0;border:0}.rdbl{margin-top:6px}.rdbw{border-left:3px solid var(--s3);background:var(--s2);margin-bottom:5px;padding:8px 10px}.rdbw.now{border-left-color:var(--gold)}.rdbw.was{opacity:.45}.rdbh{display:flex;align-items:center;gap:10px}.rdbh>small{flex:none;width:86px;color:var(--mut);font-size:13px;line-height:1.2}.rdbw.now .rdbh>small{color:var(--gold2)}.rdbh .rdsel{background:var(--s3);flex:1;min-width:0}
 .rdsay{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:none;border:0;color:var(--text);font:inherit;font-size:14px;line-height:1.35;padding:9px 0 5px 96px;cursor:pointer}.rdsay i{font-style:normal;color:var(--gold2);flex:none}.rdsay em{display:block;font-style:normal;color:var(--mut)}
 .rdbe{padding:4px 0 4px}.rdbe .rdta{background:var(--s3);margin-top:8px}.rdpk{display:flex;align-items:center;gap:6px;padding:7px 0;border-top:1px solid var(--line)}.rdpk>span{flex:1;min-width:0}.rdpk small,.rdpk b{display:block}.rdpk .mini,.rdpk .chip:not(.on){background:var(--s3)}.rdpk .chips{margin:0;padding:0;flex-wrap:wrap;justify-content:flex-end}
-.rddo{display:flex;align-items:center;justify-content:flex-end;gap:14px;flex:none}.rdbw>.rddo{padding:7px 0 2px}.rddrop{display:block;margin:8px auto 0;color:var(--mut)}
+.rddo{display:flex;align-items:center;justify-content:flex-end;gap:14px;flex:none}.rdbw>.rddo{padding:7px 0 2px}.rdsg{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 2px 5px;font-size:14px;line-height:1.35}.rdsg small{display:block}.rdsg .mini{flex:none}.rddrop{display:block;margin:8px auto 0;color:var(--mut)}
 .rdopen .rdsel{appearance:none;-webkit-appearance:none;padding-right:30px;background-image:linear-gradient(45deg,transparent 50%,var(--gold2) 50%),linear-gradient(-45deg,transparent 50%,var(--gold2) 50%);background-size:6px 6px;background-position:right 17px center,right 11px center;background-repeat:no-repeat}
 @media(min-width:1100px){.rdm.rdopen{grid-column:1/-1}.rdcols{display:grid;grid-template-columns:1fr 1.15fr;grid-template-rows:auto 1fr;column-gap:26px}.rdcols>div:nth-child(2){grid-row:1/3;grid-column:2}.rdcols>div:nth-child(3){grid-column:1}}
 @media(max-width:359px){.rdtop{flex-direction:column;align-items:stretch}}
