@@ -134,6 +134,7 @@ const SND={
  /* hands slap onto the edge, then feet hit the stage */boutclimb:t=>{noise(t+.06,.05,'bandpass',900,2,.16);noise(t+.92,.09,'lowpass',420,1,.3);osc(t+.92,110,.12,'sine',.18,60)},
  boutsplat:t=>{noise(t,.22,'lowpass',900,1,.6);thud(t,120,.18,.4)},
  boutchain:t=>{for(let i=0;i<7;i++)osc(t+i*.028,1900+Math.random()*1500,.05,'square',.03);thud(t+.1,90,.2,.35)},
+ /* a tattoo machine */boutink:t=>{for(const [f,v] of[[118,.09],[121,.07],[236,.04]])osc(t,f,.58,'square',v);noise(t,.55,'bandpass',2400,3,.08)},
  boutslam:t=>{slap(t,1.15);thud(t,48,.7,.75);crowd(t+.06,2.4,.5,.05,{claps:10,whistles:2})},
  pop:t=>{crowd(t,2.4,.5,.07,{claps:18,whistles:3})},
  swell:t=>{crowd(t,3.2,.42,1.6,{claps:10})},
