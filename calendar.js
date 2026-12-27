@@ -28,7 +28,7 @@ function calWeekNotes(w){const n=[];
 /* your wrestlers whose last week under contract falls in week w (this season) */
 function calCons(w){return (typeof ownList==='function'?ownList('p'):[]).filter(x=>x.con>0&&S.week+x.con-1===w)}
 const calKind=w=>PPVS[w]?(SUPER(w)?'sup':'ppv'):SPECIALS[w]?'spc':'tv';
-/* the strip that closes the Road tab's plan */
+/* the strip that closes the Road's plan */
 function calStrip(){if(!S||S.phase!=='season')return '';let cells='';
  for(let w=1;w<=SEASON;w++){const k=calKind(w);const cls=`cw ${k}${w<S.week?' past':''}${w===S.week?' now':''}`;cells+=`<i class="${cls}" title="Week ${w}${PPVS[w]?' · '+PPVS[w]:SPECIALS[w]?' · '+SPECIALS[w]:''}"></i>`}
  const left=SEASON-S.week;

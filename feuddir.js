@@ -285,7 +285,7 @@ hookStep('feudInfo','feuddir.js: the direction',{after(c,r,a,b){if(r)r.dk=key(a,
 hookStep('feudTag','feuddir.js: the ending',{after(c,r,fi){const d=fi&&fi.dk&&fdOf(fi.dk);if(!d||fi.stale||!/^💥/.test(r||''))return;if(![d.a,d.b].some(id=>W(id)&&W(id).own==='p'))return '🔒 Ends their own way';const E=fdEnd(d);return `${E.i} Ends only with: ${E.n}`}});
 hookStep('openFeud','feuddir.js: the direction',{after(c,r,a,b){try{fdFeudCard(a,b)}catch(e){console.warn(e)}}});
 
-/* Needs your attention (attention.js calls this inside attnItems) */
+/* Tonight's to-do (attention.js calls this inside attnItems) */
 window.fdAttn=function(add,x){if(!S||!S.heat||!S.fs)return;
  for(const k in S.heat){const h=S.heat[k]||0;const [a,b]=k.split('|');const A=W(a),B=W(b);if(!A||!B||!(A.own==='p'||B.own==='p')||!S.fs[k])continue;const d=fdOf(k);
   if(!d&&h>=FD_ASK&&h<FD_AT&&!S.fs[k].dirNo){const cap=h>=FD_CAP-.5;

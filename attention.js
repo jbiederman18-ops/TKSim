@@ -1,4 +1,4 @@
-/* Tony Khan Simulator — Needs your attention (v183) + Home's week rows.
+/* Tony Khan Simulator — Tonight's to-do on Book (the checklist and the goals in one card) + Home's week rows.
    One list, built fresh from the game state, of everything that matters for booking this week. The Book screen shows
    it as a checklist (each item checked live against tonight's card, with a button that jumps to the fix); decisions in
    it go to the line outside your office (inbox.js), and Home's cards read it too.
@@ -277,14 +277,22 @@ function attnPanel(){if(!S||S.phase!=='season'||typeof mpLockedQuiet==='function
  /* on top: only what still blocks a clean go-live. Everything else waits behind one dropdown. */
  const top=l.filter(x=>x.g===A_MUST&&x.s[0]==='b');
  /* the card's empty slots show on the Book screen itself; with any left, the panel doesn't call the show ready */
- const open=((S.card&&S.card.p)||[]).some(sl=>sl&&!slotFull(sl)&&!sl.opt&&(sl.k==='match'||sl.k==='promo'));const rest=l.filter(x=>!top.includes(x));
+ const open=((S.card&&S.card.p)||[]).some(sl=>sl&&!slotFull(sl)&&!sl.opt&&(sl.k==='match'||sl.k==='promo'));const G=goalRows();
+ /* the goals have their own lines, so the checklist never repeats them. A mandate that's red on top isn't a goal as well, and when a
+    vacant belt and the network want the same title match, one line covers both */
+ const md=S.mand&&S.mand.p;let gr=G.rows;const inj=top.findIndex(x=>x.id==='inaug');
+ if(top.some(x=>x.id==='mand'))gr=gr.filter(x=>x.k!=='mand');
+ else if(inj>=0&&md&&!md.done&&md.k==='newchamp'&&gr.some(x=>x.k==='mand')){const x=top[inj],g=gr.find(x=>x.k==='mand');gr=gr.filter(y=>y!==g);
+  top[inj]=Object.assign({},x,{h:'Crown a new champion',d:`${x.h}. The network pays +${money(md.cash)}, +${fmtFans(md.fans)}\u00a0fans for one ${md.due-S.week<=0?'tonight':'by '+md.ppv}.`,s:null})}
+ const rest=l.filter(x=>x.g===A_MUST&&x.s[0]==='b'?false:!['mand','goal','chant'].includes(x.id));
  const subOf=(g,xs)=>g===A_MUST?'Handled':g===A_CH?`${xs.filter(x=>x.s[0]==='ok').length} of ${xs.length} taken`:g===A_MIND?'Risks on tonight\'s card':'Deadlines that aren\'t on the card';
  const secs=GRP.map(([g,t])=>{const xs=rest.filter(x=>x.g===g);if(!xs.length)return '';
   return `<details class="atg" ${OPEN[g]?'open':''} ontoggle="attnOpen('${g}',this.open)"><summary><span>${t}</span><span class="tiny muted">${subOf(g,xs)}</span></summary><div class="atl">${xs.map(rowHtml).join('')}</div></details>`}).join('');
  const cnt=GRP.map(([g,t])=>{const n=rest.filter(x=>x.g===g).length;return n?`${n} ${g===A_MUST?'handled':g===A_CH?(n>1?'chances':'chance'):g===A_MIND?'to keep in mind':'front office'}`:''}).filter(Boolean).join(' · ');
- return `<div class="card attn"><div class="row sb"><div class="h small" style="margin:0">Needs your attention</div>${top.length?`<span class="tg bad">${top.length} to fix</span>`:open?'':'<span class="tg good">Ready</span>'}</div>
- ${top.length?`<div class="atl attop">${top.map(rowHtml).join('')}</div>`:open?'<div class="muted tiny" style="margin-top:6px">✓ Nothing else needs you before the show.</div>':''}
- ${rest.length?`<details class="atmore" ${OPEN.more?'open':''} ontoggle="attnOpen('more',this.open)"><summary><span>Everything else</span><span class="tiny muted">${cnt}</span></summary>${secs}</details>`:''}
+ return `<div class="card attn todo"><div class="row sb"><div class="h small" style="margin:0">Tonight's to-do</div>${top.length?`<span class="tg bad">${top.length} to fix</span>`:open?'':'<span class="tg good">Ready</span>'}</div>
+ <div class="tdb">${top.length?`<div class="atl attop">${top.map(rowHtml).join('')}</div>`:open&&!gr.length?'<div class="muted tiny" style="margin-top:6px">✓ Nothing else needs you before the show.</div>':''}
+ ${goalsHtml(gr,G)}
+ ${rest.length?`<details class="atmore" ${OPEN.more?'open':''} ontoggle="attnOpen('more',this.open)"><summary><span>Everything else</span><span class="tiny muted">${cnt}</span></summary>${secs}</details>`:''}</div>
  <div class="tiny muted" style="margin-top:8px"><a href="#" class="icl" onclick="openBrief();return false" style="color:var(--gold2)">📰 See your week's news ›</a></div></div>`}
 window.attnPanel=attnPanel;
 window.attnOpen=(g,o)=>{if(OPEN)OPEN[g]=o};
@@ -299,6 +307,14 @@ let OK_WK=-1;
 window.attnGate=function(){if(OK_WK===AW())return false;let l;try{l=attnItems()}catch(e){return false}const bad=l.filter(x=>x.g===A_MUST&&x.s[0]==='b'&&x.gate!==false);if(!bad.length)return false;
  openModal(`<div class="h mhd">Before you go live</div><p class="muted" style="margin-top:0">${bad.length===1?'One thing on your checklist is still open:':`${bad.length} things on your checklist are still open:`}</p>${bad.map(rowHtml).join('')}
  <button class="btn" onclick="closeModal()">Fix it first</button><button class="btn sec" onclick="attnGoAnyway()">Go live anyway</button>`);return true};
+/* full card or not, is anything still in the way of Go live? The same stops goLive makes, only looked at (the Book tab's check, navBook) */
+window.goBlocked=function(){try{if(!S||S.phase!=='season'||S.crisis||tourPendingList().length||typeof inboxList==='function'&&inboxList().length||typeof aceWait==='function'&&aceWait())return true;
+ const a=S.conAck&&S.conAck.wk===AW()?S.conAck.ids:[];if(ownList('p').some(w=>w.con<=1&&!a.includes(w.id)))return true;
+ if(typeof bgLeft==='function'&&bgLeft('p',null,{})<0)return true;const c=card();
+ if(c.some((sl,i)=>sl.k==='promo'&&sl.d&&PT[sl.d.type]&&PT[sl.d.type].champ&&S.w[sl.d.a]&&celebWhy(sl.d.a,i,c)))return true;
+ return OK_WK!==AW()&&attnItems().some(x=>x.g===A_MUST&&x.s[0]==='b'&&x.gate!==false)}catch(e){console.warn('go live check',e);return false}};
+/* answering the last thing in a sheet can clear the way without a redraw */
+hookStep('closeModal','the Book tab keeps up',{after(){if(S&&typeof navBookUp==='function')navBookUp()}});
 window.attnGoAnyway=function(){OK_WK=AW();closeModal();goLive()};
 window.attnBookMatch=function(i,id){closeModal();if(typeof openMatchWith==='function')openMatchWith(i,id)};
 window.attnBookPromo=function(i,id){closeModal();if(typeof tcGo==='function'&&tcGo(i,[id]))return;if(typeof openPromo==='function')openPromo(i)};
@@ -353,14 +369,14 @@ function wkRows(secs){const l=attnItems();
  /* whatever's left of the office's own sections once the line has taken the decisions (followed prospects and the like) */
  secs.filter(x=>['🕵️','⏳','📝','📼','🤝','👀','📣'].includes(x.i)||x.i==='🚑'&&/^Medical/.test(x.t||'')).forEach(x=>(x.rows||[]).forEach((r,j)=>{const t=strip(r);if(t.replace(/<[^>]+>/g,'').trim())add('Front office',x.i+j,x.i,t)}));
  return out}
-/* v641: the Book screen's Goals panel — the mandate, this week's goal (v736), the crowd's chant and every running arc, one line each, above
+/* v641: the goals on Tonight's to-do — the mandate, this week's goal (v736), the crowd's chant and every running arc, one line each, above
    tonight's card (each line opens the full thing) */
-window.bookGoals=function(){if(!S||S.phase!=='season'||typeof mpLockedQuiet==='function'&&mpLockedQuiet())return '';const rows=[];
+function goalRows(){const rows=[];
  const md=S.mand&&S.mand.p;if(md&&typeof MANDS!=='undefined'&&MANDS[md.k]&&!(typeof mandDue==='function'&&mandDue())){const M=MANDS[md.k],left=md.due-S.week;
-  if(md.done)rows.push({i:M.i,t:M.n,sub:md.done==='ok'?`Delivered · +${money(md.cash)}, +${fmtFans(md.fans)} fans`:md.done==='off'?"Called off: it couldn't be done any more":`Missed · −${fmtFans(MAND_MISS)} fans`,right:md.done==='ok'?'✅ Done':md.done==='off'?'➖ Off':'❌ Missed',bad:md.done==='fail'});
+  if(md.done)rows.push({k:'mand',i:M.i,t:M.n,sub:md.done==='ok'?`Delivered · +${money(md.cash)}, +${fmtFans(md.fans)} fans`:md.done==='off'?"Called off: it couldn't be done any more":`Missed · −${fmtFans(MAND_MISS)} fans`,right:md.done==='ok'?'✅ Done':md.done==='off'?'➖ Off':'❌ Missed',bad:md.done==='fail'});
   else{let lv=null;try{lv=typeof mandLive==='function'?mandLive(md):null}catch(e){}const st=lv&&lv.s==='n'&&/^Nothing booked/.test(lv.t||'')?'':{y:'On track',m:'Could happen',n:'Not yet',x:'Not this week'}[lv&&lv.s]||'';
    const how=typeof mandHow==='function'&&!(lv&&lv.s==='y')?mandHow(md):'';
-   rows.push({i:M.i,t:M.n,sub:`${lv&&lv.t?lv.t+'\u00a0· ':''}${how?how+' · ':''}+${money(md.cash)},\u00a0+${fmtFans(md.fans)}\u00a0fans`,right:st,small:left<=0?'Due tonight':`${left} wk${left>1?'s':''} left`,good:lv&&lv.s==='y',bad:left<=0&&!(lv&&lv.s==='y')})}}
+   rows.push({k:'mand',i:M.i,t:M.n,sub:`${lv&&lv.t?lv.t+'\u00a0· ':''}${how?how+' · ':''}+${money(md.cash)},\u00a0+${fmtFans(md.fans)}\u00a0fans`,right:st,small:left<=0?'Due tonight':`${left} wk${left>1?'s':''} left`,good:lv&&lv.s==='y',bad:left<=0&&!(lv&&lv.s==='y')})}}
  {if(typeof weekTick==='function'&&(!S.goal||!S.goal.p||S.goal.p.w!==AW()))weekTick();const g=S.goal&&S.goal.p;
   if(g&&g.w===AW()&&!g.done&&typeof GOALS!=='undefined'&&GOALS[g.k]){const G=GOALS[g.k];let lv=null;try{lv=typeof goalLive==='function'?goalLive(g.k):null}catch(e){}
    const st=lv&&lv.s==='n'&&/^Nothing booked/.test(lv.t||'')?'':{y:'On track',m:'Could happen',n:'Not yet',x:'Not this week'}[lv&&lv.s]||'';
@@ -369,9 +385,10 @@ window.bookGoals=function(){if(!S||S.phase!=='season'||typeof mpLockedQuiet==='f
   if(w&&ch.w===AW()&&!ch.hit&&w.own==='p'&&!w.inj){const on=onCardW(w.id);const b=on?null:bookBtn(w.id,'Book them');
    rows.push({i:'📣',t:esc(ch.t),sub:`The crowd wants ${w.name} · on the card: +${CHANT_ST>=.5?'½':'¼'}★, popularity and fans`,face:w.id,btn:on?null:b,right:on?'✓ On the card':'',good:on})}}
  let A={rows:[],open:0};if(typeof arcGoalRows==='function')A=arcGoalRows();rows.push(...A.rows);if(typeof trGoalRows==='function')try{rows.push(...trGoalRows())}catch(e){console.warn('trait goals',e)}
- const tl=typeof trGoalLink==='function'?trGoalLink():'';if(!rows.length&&!tl)return '';
+ return {rows,open:A.open,tl:typeof trGoalLink==='function'?trGoalLink():''}}
+function goalsHtml(rows,A){const tl=A.tl;
  const row=r=>`<div class="gl ${r.on?'tap':''} ${r.cls||''}"${r.on?` onclick="${r.on}" tabindex="0" role="button"`:''}><span class="gli">${r.face&&S.w[r.face]?`<span class="glf">${face(S.w[r.face])}</span>`:r.i}</span><span class="glt"><b>${esc(r.t)}</b>${r.who?` <em>${esc(r.who)}</em>`:''}<small>${esc(r.sub||'')}</small></span><span class="glr ${r.bad?'bad':r.good?'good':''}">${r.btn?`<button class="chbtn" onclick="event.stopPropagation();${r.btn[1]}">${esc(r.btn[0])}</button>`:esc(r.right||'')}${r.small?`<small>${esc(r.small)}</small>`:''}</span></div>`;
- return `<div class="card bkgoals"><div class="row sb"><div class="h small" style="margin:0">Goals</div><span style="display:flex;gap:14px">${tl?`<a href="#" class="tiny" style="color:var(--gold2)" onclick="trFree();return false">${tl} ›</a>`:''}<a href="#" class="tiny" style="color:var(--gold2)" onclick="go('arcs');return false">${A.open>0?`${A.open} open arc slot${A.open>1?'s':''} ›`:'Arcs ›'}</a></span></div>${rows.map(row).join('')}</div>`};
+ return `<div class="bkgoals"><div class="row sb"><b class="tdh">Goals</b><span style="display:flex;gap:14px">${tl?`<a href="#" class="tiny" style="color:var(--gold2)" onclick="trFree();return false">${tl} ›</a>`:''}<a href="#" class="tiny" style="color:var(--gold2)" onclick="go('arcs');return false">${A.open>0?`${A.open} open arc slot${A.open>1?'s':''} ›`:'Arcs ›'}</a></span></div>${rows.map(row).join('')}</div>`}
 window.wkTradeX=function(id){openModal(`<div class="h mhd">Withdraw this trade offer?</div><p class="muted">No answer yet — pulling it back costs nothing.</p><button class="btn" onclick="tradeWithdraw('${id}');closeModal();render()">Withdraw it</button><button class="btn sec" onclick="closeModal()">Keep it on the table</button>`)};
 window.wkFold=function(){S.wkOpen=!S.wkOpen;save();render()};
 /* the week's rows, for Home's two cards: need (Needs you, homeco.js) and since (Since last week), each row {ic,html,tag};
@@ -391,7 +408,7 @@ window.weekData=function(lead){const out={need:[],since:[],coming:[],must:0,ch:0
  {const c=secs.find(x=>x.i==='🗓️');if(c)out.coming=c.rows.map(strip).filter(r=>!/injured|suspended|retraining/.test(r)&&!/^\s*(📅|👑)/.test(r))}
  {const b=l.find(x=>x.id==='bng');if(b&&/weeks?$/.test(b.h)||b&&/next week/.test(b.h))out.coming.unshift(`🩸 <b>${esc(b.h)}</b> — build a faction war with real heat`)}
  return out};
-(function(){const c=document.createElement('style');c.textContent=`.bkgoals .gl{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.bkgoals .row+.gl{margin-top:6px}
+(function(){const c=document.createElement('style');c.textContent=`.bkgoals .gl{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.bkgoals .row+.gl{margin-top:6px}.bkgoals{margin-top:12px}.attop+.bkgoals{border-top:1px solid var(--line);padding-top:12px}.todo .attop{margin-top:10px}.todo .attop .atr{box-shadow:inset 3px 0 0 var(--red);padding-left:12px}.tdh{font:800 italic 15px/1.2 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase}
 .bkgoals .gl.tap{cursor:pointer}.bkgoals .gli{font-size:16px;text-align:center}.bkgoals .glf .fav{width:24px;height:24px;display:block}
 .bkgoals .glt{font-size:14px;line-height:1.25;min-width:0}.bkgoals .glt b{color:var(--text,#fff)}.bkgoals .glt em{font-style:normal;color:var(--mut);font-size:12.5px}
 .bkgoals .glt small{display:block;color:var(--mut);font-size:12.5px;line-height:1.35;margin-top:1px;text-wrap:pretty}.bkgoals .gl:last-child{padding-bottom:0}

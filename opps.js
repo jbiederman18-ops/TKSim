@@ -1,6 +1,6 @@
 /* Tony Khan Simulator — opportunities you book (v454).
    An opportunity at the office door whose answer happens on TV ("Recreate it on Dynamite", "Feature it on TV") doesn't
-   play out the moment you pick it. It becomes a promo you owe on this week's show: it lands on the Needs your attention
+   play out the moment you pick it. It becomes a promo you owe on this week's show: it lands on the to-do
    checklist with a Book it button, and the outcome plays out when that promo airs — a strong promo makes it land, a weak
    one makes it flop. Leave it off the show and the moment passes, and whoever was promised the spot is let down.
    OPP_TV lists which answers work this way: event key → answer index → {b: also needs {B}, pt: suggested promo type}. */

@@ -250,7 +250,7 @@ window.fgdPick=function(){if(typeof mpLocked==='function'&&mpLocked())return;con
 /* ---- v322: requests. The briefing has wrestlers asking for things in their own words — a title shot they're owed, a
    contract clause, a win they were promised for doing the job, a feud that needs its ending — but they only ever said it
    in the rundown. Now they come to the door and ask you directly: say yes (a little morale now; it goes to the top of
-   Needs your attention, and they expect it on tonight's card — keep your word for a bit more, break it and it stings)
+   Tonight's to-do, and they expect it on tonight's card — keep your word for a bit more, break it and it stings)
    or not this week (a little disappointment; they ask again in a few weeks, or right away if a deadline arrives).
    Built from the same attention list, so a request is exactly what the checklist and briefing already show. Asked at
    the start of the week only (nobody walks in mid-booking), at most ASK_MAX a week. */

@@ -866,6 +866,19 @@ html.lk-hy nav.tabs:after{background:#111113}
 html.lk-hy nav.tabs button{z-index:1;color:#8e8b85;font-style:italic;font-weight:800;letter-spacing:.06em;transition:color .2s}
 html.lk-hy nav.tabs button.on{color:var(--ink);text-shadow:none}
 html.lk-hy nav.tabs button.on:before{z-index:-1;top:0;bottom:0;left:10%;right:10%;height:auto;background:var(--gold);box-shadow:none;clip-path:var(--slant)}
+/* Book, the main button: outlined in gold on every other tab, solid gold on its own */
+html.lk-hy nav.tabs button.bk{flex:1.55;color:var(--gold2)}html.lk-hy nav.tabs button.bk.on{color:var(--ink)}
+nav.tabs .bkin{position:absolute;inset:-1px 4px -3px;z-index:-1;border:2px solid var(--gold);background:#2a2415}nav.tabs .bk.on .bkin{background:none}
+nav.tabs .bkr{display:flex;align-items:center;gap:6px;height:22px}nav.tabs .bkr svg{width:23px;height:23px}
+nav.tabs .bkn{font-size:16px;line-height:1;letter-spacing:0;font-style:normal}nav.tabs .bkn svg{display:block;width:18px;height:18px;stroke-width:3.4}nav.tabs .bkl{font-size:14px;line-height:1.1}
+/* Book's button to the Road */
+html.lk-hy .card.rtb{display:flex;align-items:stretch;width:100%;padding:0;text-align:left;background:#17150f!important;border:2px solid var(--gold)!important;color:var(--text);cursor:pointer;font:italic 800 14px/1 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em}
+.rtl{flex:1;min-width:0;padding:10px 14px}.rtk{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:19px;color:var(--gold2);letter-spacing:.1em;white-space:nowrap}
+.rtk b{display:inline-block;margin-left:10px;padding:3px 6px;background:var(--red);color:#fff;font:800 13px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.04em}.rtk b i{font-style:normal}
+.rtn{display:block;margin:4px 0 7px;font-weight:900;font-size:32px;letter-spacing:0;overflow-wrap:anywhere}
+.rth{display:flex;align-items:center;gap:10px;color:var(--mut);white-space:nowrap}.rth .hyb{max-width:240px;margin-left:auto}.rth em{color:var(--text)}
+.rtg{flex:none;width:44px;display:grid;place-items:center;background:var(--gold);color:var(--ink);font-size:30px}
+@media(max-width:359px){.rtk b i{display:none}}
 html.lk-hy nav.tabs .nvi{z-index:0;background:var(--gold);box-shadow:none;clip-path:var(--slant);transition:transform .34s cubic-bezier(.3,1.25,.4,1),top .2s,height .2s}
 /* ---- panels: flat, slanted; a colored top edge says what it is (gold = yours/ready, red = needs you) ---- */
 html.lk-hy .card{background:var(--st1);border:0;box-shadow:none;clip-path:var(--cut)}
