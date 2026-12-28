@@ -191,7 +191,7 @@ function why(w,anchor,i,am,tg){const sl=card()[i],promo=sl.k==='promo';
   if(promo&&laterMatch(i,w.id))return ['Wrestles later','',10];
   const hl=promo?null:hlOf(w,i);if(hl)return hl;
   if(isChamp(w.id))return ['Champion','gold',18];
-  if(w.pop>=85&&sta(w)>=100-FAT_OK)return ['Top star','',12];
+  if(w.pop>=85&&sta(w)>=100-FAT_OK)return ['','',12];/* a rested star is picked first, with no strip: it was on every card, so it said nothing (v1130) */
   return null}
  const A=W_(anchor);if(!A)return null;
  if(!promo&&promisedWith(anchor).includes(w.id))return ['Promised','must',95];
