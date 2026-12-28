@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1127';
+const APP_VERSION='v1128';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -2732,9 +2732,9 @@ function hdr(){const on=S&&(S.phase==='season'||S.phase==='over');return `<heade
    (goBlocked, attention.js). Road (The plan, Feuds, Titles) lives inside Book, so Book stays lit there. */
 function navBook(){let n=0,all=0,ok=false;if(S&&S.phase==='season'&&S.card&&S.card.p){const c=S.card.p.filter(sl=>sl&&!sl.opt&&sl.k!=='chal');all=c.length;n=c.filter(slotFull).length;ok=n===all&&!(typeof goBlocked==='function'&&goBlocked())}
  return {html:`<i class="bkin"></i><span class="bkr">${ICON.book}${all?`<span class="bkn">${ok?'<svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></svg>':`${n}/${all}`}</span>`:''}</span><span class="bkl">Book</span>`,lab:all?`Book, ${ok?'ready to go live':`${n} of ${all} segments booked`}`:'Book'}}
-function navBookUp(){const b=document.querySelector('nav.tabs .bk');if(!b)return;const x=navBook();if(b._h!==x.html){b._h=x.html;const d=b.querySelector('.rdn');b.innerHTML=x.html;if(d)b.appendChild(d)}b.setAttribute('aria-label',x.lab)}
+function navBookUp(){const b=document.querySelector('nav.tabs .bk');if(!b)return;b.classList.toggle('due',!!S&&S.phase==='season');const x=navBook();if(b._h!==x.html){b._h=x.html;const d=b.querySelector('.rdn');b.innerHTML=x.html;if(d)b.appendChild(d)}b.setAttribute('aria-label',x.lab)}
 const navOn=k=>tab===k||k==='book'&&typeof roadOn==='function'&&roadOn(tab);
-function navView(){return `<nav class="tabs">${[['home','Home'],['roster','Roster'],['book','Book'],...(typeof arcsView==='function'?[['arcs','Arcs']]:[]),['office','Office']].map(([k,n])=>`<button class="${k==='book'?'bk ':''}${navOn(k)?'on':''}${k==='arcs'&&typeof aceWait==='function'&&aceWait()?' acegl':''}" onclick="go('${k}')">${k==='book'?navBook().html:ICON[k]+n}</button>`).join('')}</nav>`}
+function navView(){return `<nav class="tabs">${[['home','Home'],['roster','Roster'],['book','Book'],...(typeof arcsView==='function'?[['arcs','Arcs']]:[]),['office','Office']].map(([k,n])=>`<button class="${k==='book'?'bk '+(S&&S.phase==='season'?'due ':''):''}${navOn(k)?'on':''}${k==='arcs'&&typeof aceWait==='function'&&aceWait()?' acegl':''}" onclick="go('${k}')">${k==='book'?navBook().html:ICON[k]+n}</button>`).join('')}</nav>`}
 /* iOS can leave the page's layout viewport out of step with the screen (most often after the on-screen keyboard
  closes), and then fixed elements like the tab bar ride along with the scroll. Keep the tab bar pinned to the bottom
  of what's actually on screen, and nudge iOS to resync once the keyboard goes away. */
