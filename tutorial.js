@@ -23,7 +23,7 @@
      Appending is how stops drift into patch notes.
    • tools/check-tutorial.py fails on history/design phrasing (TUT_BANNED). If it flags a line, rewrite it, don't
      dodge the pattern. */
-const TUT_REV=159;
+const TUT_REV=160;
 const TUT_KEY='tksim_tut';
 const TUT_WORDS=190;  /* longest a stop may be (checked by tools/check-tutorial.py) */
 const TUT_MISS=[];
@@ -75,8 +75,8 @@ const TUT_STEPS=[
 /* ---- the draft. The whole tour is THE COACH talking: a foul-mouthed drill instructor who thinks you're a moron and says so ---- */
 {id:'d.hello',track:'draft',since:123,sys:['goal','draft','fans'],t:'Draft day',
  b:()=>`Okay dumbshit, I’m sure you’re fried from getting high under too many bleachers, so I’m gonna say it in real simple terms for you: <b>winning fans wins the game.</b> Whoever gains more fans each week wins the night. Whoever has the bigger total audience at the end wins the season. That's the whole damn job.`},
-{id:'d.cap',track:'draft',since:131,sys:['draft','cap','money','contracts','stamina'],sel:'main .dpin .capbox',t:'Stars or savings',
- b:()=>`You've got ${tvCap()?tvMoney(tvCap()*tv('MO',()=>MO,4))+' a month':'a monthly cap'} for ${tv('draft rounds',()=>S.draft.rounds||24,24)} wrestlers, and stars cost a hell of a lot more than the midcard. Do the math. Use your fingers if you have to.<br><br><b>Room you leave under the cap</b> is money you keep, for free agents, stipulations and production. But the network pays for names: go cheap and your first TV deal will suck more shit than you on a Tuesday night.<br><br>Contracts run ${tv('DRAFT_CON',()=>DRAFT_CON[0],16)}–${tv('DRAFT_CON',()=>DRAFT_CON[1],52)} weeks, so about half this roster is up for renewal in your first year.<br><br><b>Draft depth.</b> A star who wrestles every week gets worn down, and a worn-down wrestler has worse matches and gets hurt.`},
+{id:'d.cap',track:'draft',since:160,sys:['draft','cap','money','contracts','stamina'],sel:'main .dpin .capbox',t:'Stars or savings',
+ b:()=>`You've got ${tvCap()?tvMoney(tvCap()*tv('MO',()=>MO,4))+' a month':'a monthly cap'} for ${tv('draft rounds',()=>S.draft.rounds||24,24)} wrestlers, and stars cost a hell of a lot more than the midcard. Do the math. Use your fingers if you have to.<br><br><b>Room you leave under the cap</b> goes in the bank once, for free agents, stipulations and production. But the network pays for names: go cheap and your first TV deal shrinks by nearly as much as you save, every damn week of the year.<br><br>Contracts run ${tv('DRAFT_CON',()=>DRAFT_CON[0],8)}–${tv('DRAFT_CON',()=>DRAFT_CON[1],52)} weeks, and the first ones run out mid-season. Keep cash to re-sign the wrestlers you want.<br><br><b>Draft depth.</b> A star who wrestles every week gets worn down, and a worn-down wrestler has worse matches and gets hurt.`},
 {id:'d.tape',track:'draft',since:123,sys:['ratings','popularity','casuals'],sel:'main .card.ttape .tt-g',t:'Reading a wrestler',
  b:()=>`Oh, am I testing your embarrassingly screen-fucked attention span? I’m not sorry. Keep reading. <b>Ring</b> makes matches good. <b>Mic</b> makes promos good. <b>Pop</b> (popularity) makes neither one better, but it draws the <b>Casuals</b>, which are most of your viewers.<br><br><b>Salary</b> is what they cost you every month, out of your cap. Being great at any of the three raises it.`},
 {id:'d.crowds',track:'draft',since:123,sys:['fan groups','fans','draft','casuals','roster makeup'],sel:'main .dpin .dcstrip',t:'Draft every crowd',
