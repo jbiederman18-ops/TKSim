@@ -1014,8 +1014,8 @@ watch();
 /* ---------------- styles ---------------- */
 const css=document.createElement('style');css.textContent=`
 html.tcards .tkc{--w:92px;position:relative;flex:none;width:var(--w);aspect-ratio:5/7;max-width:100%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .3s cubic-bezier(.2,.9,.3,1.2),opacity .2s;cursor:pointer}
-/* the border all the way round says face or heel (--bd): blue or red, gold while the card is picked */
-.tkc{--bd:var(--face)}.tkc.hl{--bd:var(--heel)}html.tcards .tkc:is(.sel,.tcghost){--bd:var(--gold)}
+/* the border all the way round says face or heel (--bd): a muted blue or red (v1130: the bright --face and --heel glared in a grid), gold while the card is picked */
+.tkc{--bd:#3f6f99}.tkc.hl{--bd:#994842}html.tcards .tkc:is(.sel,.tcghost){--bd:var(--gold)}
 .tkc .tcf{position:absolute;inset:0;overflow:hidden;border:max(1px,calc(var(--w)*.038)) solid var(--bd);border-radius:calc(var(--w)*.075);background:#111 var(--cardbg) center/cover;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 5px 12px rgba(0,0,0,.6)}
 .tkc .tcg{position:absolute;right:-6px;top:13%;font:900 italic calc(var(--w)*.62)/.8 'BC',Impact,sans-serif;letter-spacing:-.04em;color:rgba(242,193,78,.13);pointer-events:none}
 .tkc .tcp{position:absolute;inset:0}.tkc .tcp img,.tkc .tcp svg{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
