@@ -53,7 +53,7 @@ const spG=sl=>sl&&sl.k==='match'&&sl.d&&sl.d.sp&&SPK[sl.d.sp]&&SPK[sl.d.sp].g!==
 function tableOk(sl){if(!sl)return false;if(sl.k==='promo')return true;if(sl.k!=='match')return false;return !sl.d||plain(sl.d)}
 function slotLab(i){const c=card(),sl=c[i];if(!sl)return '';if(sl.k==='promo')return sl.opt?'Bonus promo':'Promo';if(sl.k==='chal')return 'Challenge';try{const ml=mLab(c,i);return ml.main?'Main event':ml.lab}catch(e){return 'Match'}}
 /* a segment's own clear button (slotClearable in season.js decides which can go) */
-window.clearSeg=function(i){if(mpLocked())return;const sl=card()[i];if(!slotClearable(sl))return;const lb=slotLab(i);if(TC.open)tcShut();sl.d=null;save();render();toast(`${lb} cleared.`)};
+window.clearSeg=function(i){if(mpLocked())return;const sl=card()[i];if(!slotClearable(sl))return;const lb=slotLab(i);if(TC.open)tcShut();sl.d=null;delete TC.pts[i];save();render();toast(`${lb} cleared.`)};
 
 /* the working model of a slot: a half-built match lives in TC.dr until it's legal, then it goes on the card */
 /* a draft only lives in an empty slot. If the slot has a booking anyway, something off the table put it there (Book it on an arc,
@@ -69,6 +69,12 @@ function needTxt(m){const sz=m.sides.map(s=>s.length);if(!sz[0])return 'Play a c
  if(m.sides.length===2&&sz[0]!==sz[1])return sz[0]<sz[1]?'Needs a partner on the left':'Needs a partner on the right';if(m.sides.length>4)return 'Too many corners';return 'Not a legal match yet'}
 /* v638: what the second promo slot is for */
 function pSecond(t){const P=PT[t]||{};return P.absent?'Who they call out':t==='vignette'?'Partner (optional)':t==='champ'?'Challenger (optional)':P.b==='req'?'Opponent':'Second (optional)'}
+/* the kinds of promo on offer in slot i (promoNo, index.html): one that only some can hold shows for them alone, and before
+   anyone is on the mic only while someone on the roster could take it. The kind they already have always shows */
+function typeOk(i,k,m){const t=PT[k];if(!t||!t.champ&&!t.opp||m.type===k&&m.a)return true;const c=card();
+ return m.a?!promoNo(k,m.a,i,c):ownList('p').some(w=>!w.inj&&w.id!==m.b&&!(t.opp&&bookedFor(i).has(w.id))&&!promoNo(k,w.id,i,c))}
+/* is the wrestler being picked the one on the mic? */
+const micPick=(m,tg)=>TC.rep?TC.rep===m.a:!m.a||!!tg&&tg.t==='a';
 function promoOk(p){return !!(p.a&&PT[p.type]&&(PT[p.type].b!=='req'||p.b))}
 
 /* ---------------- the card ---------------- */
@@ -216,6 +222,7 @@ function hand(i,o){o=o||{};const sl=card()[i];if(!sl)return [];const m=cur(i);co
  const anchor=o.anchor!==undefined?o.anchor:here.length?here[here.length-1]:null;const tg=o.tg!==undefined?o.tg:defTarget(i,m);const am=askMap();
  const full=promo?new Set():fullIn('p',i);const used=bookedFor(i);
  let pool=ownList('p').filter(w=>!w.inj&&!here.includes(w.id)&&!full.has(w.id));const g0=spG(sl);if(g0)pool=pool.filter(w=>w.g===g0);if(sl.k==='match'&&sl.d&&isSp(sl.d))pool=pool.filter(w=>spCan('p',sl.d.sp,w));
+ if(promo&&micPick(m,tg))pool=pool.filter(w=>!promoNo(m.type,w.id,i,card()));
  if(promo&&anchor)pool=pool.filter(w=>!promoPairBooked(anchor,w.id,i));
  /* v384: rivals count against everyone across the ring, not just the last pick — in a tag, trios or multi-way match
     every wrestler already on another side (or, for a partner pick, every wrestler on the other team) is checked */
@@ -311,7 +318,8 @@ function commit(i,m){const sl=card()[i];const ppv=ppvNow();
  if(sl.k==='match'&&m.type==='open'){const a=(m.sides[0]||[]).filter(Boolean)[0]||'';m.sides=[a?[a]:[],['']];m.winner=0;m.fin='clean';delete m.ri;delete m.ev;m.open=m.open||{};
   const I=W_(a);if(I){if(m.open.for!==I.id){let h=null;try{h=ocHope(I,'p',card().map((x,j)=>j===i?null:x))}catch(e){}m.open.for=I.id;m.open.hope=h?h.id:null}
    if(m.title&&!eligibleTitles(m).includes(m.title))m.title='';if(!stipOk(m.stip||'std','open',ppv,m))m.stip='std';sl.d=m;delete TC.dr[i]}else{m.sides=[[],['']];TC.dr[i]=m;sl.d=null}save();return}
- if(sl.k==='promo'){if(promoOk(m)){sl.d={type:m.type,a:m.a,b:m.b||null};delete TC.dr[i]}else{TC.dr[i]=m;if(sl.d)sl.d=null}save();return}
+ if(sl.k==='promo'){if(m.a&&promoNo(m.type,m.a,i,card())){m.type='callout';delete TC.pts[i]}/* whoever has the mic now can't hold that kind: they pick another */
+  if(promoOk(m)){sl.d={type:m.type,a:m.a,b:m.b||null};delete TC.dr[i]}else{TC.dr[i]=m;if(sl.d)sl.d=null}save();return}
  m.sides=m.sides.map(s=>s.filter(Boolean));if(m.sides.length>2)m.sides=m.sides.filter(s=>s.length);while(m.sides.length<2)m.sides.push([]);
  const ty=typeFor(m.sides);
  if(ty){m.type=ty;if(!stipOk(m.stip||'std',ty,ppv,m))m.stip='std';if(m.winner==null||m.winner>=m.sides.length)m.winner=0;
@@ -328,8 +336,7 @@ function play(i,id,tg,force){if(locked())return;const sl=card()[i];const w=W_(id
  if(idsOf(i,m).includes(id))return toast(`${w.name} is already in this ${sl.k==='promo'?'segment':'match'}.`);
  if(sl.k==='promo'){const k=PT[m.type]&&PT[m.type].b==='no'?'a':tg&&tg.t==='b'?'b':!m.a?'a':'b';const other=k==='a'?m.b:m.a;
   if(other&&promoPairBooked(other,id,i))return toast(`${w.name} and ${W_(other).name} already share a promo tonight.`);
-  m[k]=id;if(k==='a'&&PT[m.type]&&PT[m.type].champ&&celebWhy(id,i,card()))m.type='callout';
-  commit(i,m);TC.sel=null;TC.confirm=null;TC.mode=m.a&&!TC.pts[i]?'x':'w';buzz();TC.dealt=1;if(PHOLD){PHOLD=2;return}render();land(i,id);return}
+  m[k]=id;commit(i,m);TC.sel=null;TC.confirm=null;TC.mode=m.a&&!TC.pts[i]?'x':'w';buzz();TC.dealt=1;if(PHOLD){PHOLD=2;return}render();land(i,id);return}
  if(fullIn('p',i).has(id))return toast(`${w.name} can't take another match tonight — ${DD_MAX} is the limit.`);
  if(!force&&usedIn('p',i).has(id)){TC.confirm={i,id,tg};TC.sel=null;render();return}
  tg=tg||defTarget(i,m);if(!tg)return toast(`${slotLab(i)} is full — pick a bigger match or swap someone out.`);
@@ -364,7 +371,7 @@ function buzz(){try{localStorage.setItem('tksim_tchint',hintN()+1)}catch(e){}try
 function extras(i,kind){const sl=card()[i];const m=cur(i);const out=[];const ppv=ppvNow();
  if(sl.k==='promo'){const A=W_(m.a),B=m.b&&W_(m.b);
   /* the Promo type tab: every kind of promo, how many it takes and what that kind of promo is good for in general (promofx.js) — never which one suits these two (the player works that out) */
-  Object.entries(PT).forEach(([k,t])=>{if(t.opp&&!(typeof oppTypeOk==='function'&&oppTypeOk(k,m.a)))return;/* office-door promo types: only for whoever owes one this week (opps.js) */
+  Object.entries(PT).forEach(([k,t])=>{if(!typeOk(i,k,m))return;
    const noCh=t.champ&&A?celebWhy(A.id,i,card()):'';const tw=t.champ&&A&&!noCh&&!isChamp(A.id);/* the belt they win earlier tonight */
    const cast=t.opp?'📺 This week only':t.b==='req'?'Two wrestlers':t.b==='no'?'One wrestler':'One or two';
    const one=t.s||(t.d.match(/^.*?[.!?](?=\s|$)/)||[t.d])[0];/* the tile's flavor line (PT.s): under 25 characters so it stays on one row; the HOWTO has the rest */
@@ -376,7 +383,8 @@ function extras(i,kind){const sl=card()[i];const m=cur(i);const out=[];const ppv
  const stips=Object.entries(STIPS).filter(([k,s])=>stipOk(k,d.type,ppv,d)&&!bngLock(s,d)).map(([k,s])=>{const f=stipFits(s,d,ppv);const pr=stipPrice(k,'p');
   const fitN=k!=='std'&&f.spec.length;const poor=typeof bgCanStip==='function'&&stipKey(d)!==k&&!bgCanStip('p',d,k);let adv=0;if(pr&&typeof bgCommit==='function'&&bgCommit(Object.assign({},d,{stip:k}),'p')){const lf=bgLeft('p',null,{skip:d});if(pr>lf)adv=pr-Math.max(0,lf)}
   return {x:`s:${k}`,dis:poor,k:pr?`Stipulation · ${money(pr)}${adv?' · 🏦 Network advance':''}`:'Stipulation',n:s.n,d:poor?`Not enough in the bank (${money(Math.max(0,bgLeft('p',null,{skip:d})))} left tonight).${typeof advHint==='function'?advHint(pr-bgLeft('p',null,{skip:d})):''}`:adv?`You're ${money(adv)} short. The network fronts up to that (less if tonight's takings cover some) and takes it back out of your TV deal.`:fitN?`Suits ${shortNames(f.spec).replace(/&amp;/g,'&')}.`:f.tough.length&&k!=='std'?`Tough for ${shortNames(f.tough).replace(/&amp;/g,'&')}.`:(s.fd?'💥 Ends their feud. ':'')+s.d.split('.')[0]+'.'+(k!=='std'&&typeof seenTile==='function'?seenTile('s:'+k,d):''),c:typeof fbStipTag==='function'?fbStipTag(k):'',fit:!!fitN,on:stipKey(d)===k,o:s.fd?3:fitN?2:k==='std'?1:f.tough.length?-1:0}});
- stips.sort((a,b)=>(b.on-a.on)||(a.dis-b.dis)||(b.o-a.o));out.push(...stips);
+ /* a price nothing can cover tonight isn't a choice, unless an arc is waiting for that stipulation */
+ const need=wantIds(i,'stip');stips.sort((a,b)=>(b.on-a.on)||(a.dis-b.dis)||(b.o-a.o));out.push(...stips.filter(x=>!x.dis||x.on||need.includes(x.x.slice(2))||typeof advOk==='function'&&advOk(stipPrice(x.x.slice(2),'p')-bgLeft('p',null,{skip:d}))));
 
  return out}
 /* v323: the Title tab — non-title first, then each belt that can go on the line here. A belt that pays off a title shot
@@ -418,9 +426,10 @@ function finExtras(d){const tile=x=>`<div class="tx ${x.on?'on':''} ${x.fit?'fit
  return h?h+'<div class="tcwhy">Finish</div>':''}
 /* v298: the finish and the run-in get their own tabs in the sheet */
 const first=t=>String(t||'').split(/(?<=[.!])\s/)[0];
-function finTiles(d){return Object.entries(FINS).map(([k,f])=>{const why=finWhy(d,k);const on=finOf(d)===k;
+/* only the ways this match can end; one an arc is waiting for stays, with what it still needs */
+function finTiles(i,d){const need=wantIds(i,'fin');return Object.entries(FINS).map(([k,f])=>{const why=finWhy(d,k);const on=finOf(d)===k;
  const bits=[];if(!why&&k!=='clean'){if(FIN_HEAT[k]>1)bits.push(`+${Math.round((FIN_HEAT[k]-1)*100)}% heat`);bits.push('loser protected');if((k==='dq'||k==='co')&&d.title)bits.push('title can’t change hands')}
- return {x:`f:${k}`,k:k==='clean'?'Finish':'Screwy finish',n:f.n,d:(why?why+'.':bits.length?bits.join(' · ').replace(/^./,c=>c.toUpperCase())+'.':first(f.d))+(!why&&['cheat','dq','co'].includes(k)&&typeof seenTile==='function'?seenTile('f:'+k,d):''),c:!why&&typeof fbFinTag==='function'?fbFinTag(k,d):'',fit:false,on,dis:!!why}})}
+ return {x:`f:${k}`,k:k==='clean'?'Finish':'Screwy finish',n:f.n,d:(why?why+'.':bits.length?bits.join(' · ').replace(/^./,c=>c.toUpperCase())+'.':first(f.d))+(!why&&['cheat','dq','co'].includes(k)&&typeof seenTile==='function'?seenTile('f:'+k,d):''),c:!why&&typeof fbFinTag==='function'?fbFinTag(k,d):'',fit:false,on,dis:!!why}}).filter(x=>!x.dis||x.on||need.includes(x.x.slice(2)))}
 function riParts(d){return d.sides.flat().filter(Boolean)}
 function riBest(d,k,x){const l=riParts(d).filter(id=>k!=='cost'||!(d.sides[d.winner]||[]).includes(id));return l.sort((a,b)=>heatOf(x,b)-heatOf(x,a)||(W_(b).al!==W_(x).al)-(W_(a).al!==W_(x).al))[0]||''}
 function riHtml(i){const d=card()[i].d;const ri=d.ri||{};const k=RUNIN[ri.k]?ri.k:null;const X=k&&ri.x&&W_(ri.x);const parts=riParts(d);
@@ -458,7 +467,7 @@ function applyX(i,x){if(locked())return;const sl=card()[i];const [k,v]=[x.slice(
   else if(k==='g'){if(!d.ri)return;if(d.ri.k==='cost'&&(d.sides[d.winner]||[]).includes(v))return toast(`${W_(v).name} wins this match — pick someone on the losing side, or make it a post-match attack.`);d.ri.t=v}
   else if(k==='u'){if(!d.ri)return;d.ri.turn=!d.ri.turn}
   delete d.ev;save();buzz();const sb=document.getElementById('tcsb'),st=sb?sb.scrollTop:0;render();const nb=document.getElementById('tcsb');if(nb)nb.scrollTop=st;return}
- if(sl.k==='promo'){const t=PT[v];if(!t)return;const m=clone(cur(i));if(t.champ&&m.a){const no=celebWhy(m.a,i,card());if(no)return toast(`${W_(m.a).name} can't hold a ${t.n} here. ${no}.`)}
+ if(sl.k==='promo'){const t=PT[v];if(!t)return;const m=clone(cur(i));{const no=promoNo(v,m.a,i,card());if(no)return toast(`${W_(m.a).name} can't hold a ${t.n} here. ${no}.`)}
   m.type=v;if(t.b==='no')m.b='';/* an Open Challenge is one wrestler */commit(i,m);TC.pts[i]=1;buzz();
   /* v672: the type is the promo's last step — once it's complete the sheet closes; otherwise it goes back for the wrestler it needs */
   if(promoOk(m)){TC.open=false;keepPlace(i,render)}else{TC.mode='w';TC.dealt=1;render()}return}
@@ -471,6 +480,7 @@ function applyX(i,x){if(locked())return;const sl=card()[i];const [k,v]=[x.slice(
 /* v1102: what a running arc needs from this segment (arcs.js arcWants): a line under it on the card, and in the pick sheet
    the stipulations, finishes or promo types that count come first, under the arc's name */
 const wantsOf=(i,m)=>typeof arcWants==='function'?arcWants(i,m):[];
+const wantIds=(i,f)=>wantsOf(i,cur(i)).flatMap(w=>w[f]||[]);
 function wantHtml(i,m){const can=!locked()&&editOk(card()[i]);return wantsOf(i,m).map(w=>{const l=arcWantLine(w,m);const h=`<span>📖</span><span><b>${esc(l.who)}</b> ${esc(l.t)}</span>${l.ok?'<span class="twy">✓</span>':''}`;
  return l.go&&can&&card()[i].d?`<button type="button" class="tcwant" data-tcm="${i}|${l.go}">${h}<span class="twy">›</span></button>`:`<div class="tcwant ${l.ok?'ok':''}">${h}</div>`}).join('')}
 /* xs: a tab's tiles, html: how one is drawn, f: which of an arc's lists they're from */
@@ -555,7 +565,7 @@ function sheetTitle(i,m,tg){const sl=card()[i];const promo=sl.k==='promo';const 
  if(TC.mode==='t')return [L,'What’s on the line'];
  if(TC.mode==='f')return [L,'How it ends'];
  if(TC.mode==='r')return [L,'Run-in'];
- if(promo)return !m.a?[L,'Who’s on the mic?']:[L,`Who’s out there with ${ln(W_(m.a))}?`];
+ if(promo)return !m.a?[L,PT[m.type]&&PT[m.type].champ?'Which champion celebrates?':PT[m.type]&&PT[m.type].opp?`Whose ${PT[m.type].n}?`:'Who’s on the mic?']:[L,`Who’s out there with ${ln(W_(m.a))}?`];
  if(!tg)return [L,'This match is full'];
  if(tg.t==='side'){const o=m.sides.find((x,j)=>j!==tg.i&&x.length);return [L+(m.sides.length===2?` · ${tg.i?'right':'left'} side`:''),o?`Who faces ${sideName(o)}?`:'Who opens it?']}
  if(tg.t==='partner')return [L,`Partner for ${sideName(m.sides[tg.i])}`];
@@ -604,7 +614,7 @@ function dockHtml(){const i=TC.act;const sl=card()[i];if(!sl||!TC.open){TC.shown
  else if(fl&&TC.mode==='v'){const d=sl.d;const pl=pinCands(d);const pn=pinOf(d);
   body=`<div class="tcgrid"><div class="tcwhy">${d.type==='rumble'?`The winner gets a title shot at ${esc(PPVS[rrShotWeek()]||'WrestleMania')}`:d.type==='mitb'?'The winner gets the briefcase':'Who wins · a title shot'}</div>${d.sides.map((s,j)=>s[0]&&W_(s[0])?entC(s[0],'w:'+j,{tab:j===d.winner?'Wins':'',tabc:'must',cls:(j===d.winner?'pickd ':'')+(TC.dealt?'deal':'')}):'').join('')}
   ${pl.length>=2&&!isSp(d)?`<div class="tcwhy">${d.type==='rumble'?'Eliminated last (gets a bump)':d.type==='mitb'?'Comes closest (takes the loss)':'Takes the pin'}</div>${pl.map(id=>{const [c,t]=pinRub(d,id);return entC(id,'n:'+id,{tab:id===pn?'Takes it':t.replace(/ for the winner$/,''),tabc:id===pn?'must':c==='good'?'hot':'',cls:(id===pn?'pickd ':'')+(TC.dealt?'deal':'')})}).join('')}`:''}</div>`}
- else if(TC.mode==='f'&&!promo&&sl.d){body=finExtras(sl.d)+`<div class="tcgx lo">${wantTiles(i,finTiles(sl.d),'fin',(x,aw)=>`<div class="tx ${x.on?'on':''} ${x.dis?'dis':''} ${aw?'arcw':''}" data-tcx="${esc(x.x)}" tabindex="0" role="button"${x.dis?' aria-disabled="true"':''}><span class="txk">${esc(x.k)}</span><b class="txn">${esc(x.n)}</b><span class="txd">${esc(x.d)}</span>${x.c||''}</div>`)}</div>`}
+ else if(TC.mode==='f'&&!promo&&sl.d){body=finExtras(sl.d)+`<div class="tcgx lo">${wantTiles(i,finTiles(i,sl.d),'fin',(x,aw)=>`<div class="tx ${x.on?'on':''} ${x.dis?'dis':''} ${aw?'arcw':''}" data-tcx="${esc(x.x)}" tabindex="0" role="button"${x.dis?' aria-disabled="true"':''}><span class="txk">${esc(x.k)}</span><b class="txn">${esc(x.n)}</b><span class="txd">${esc(x.d)}</span>${x.c||''}</div>`)}</div>`}
  else if(TC.mode==='r'&&!promo&&sl.d)body=riHtml(i);
  else if(TC.mode==='x'||TC.mode==='t'){const xs=extras(i,TC.mode);body=xs.length?`<div class="tcgx${promo?' lo tcpt':''}${TC.mode==='t'?' tct':''}">${wantTiles(i,xs,TC.mode==='t'?'none':promo?'type':'stip',(x,aw)=>`<div class="tx ${x.fit?'fit':''} ${x.on?'on':''} ${x.dis?'dis':''} ${aw?'arcw':''}" data-tcx="${esc(x.x)}" tabindex="0" role="button"${x.dis?' aria-disabled="true"':''}><span class="txk">${esc(x.k)}</span><b class="txn${x.sm?' sm':''}">${esc(x.n)}</b><span class="txd">${esc(x.d)}</span>${x.c||''}</div>`)}</div>`:`<div class="tcempty">${promo?'Pick who’s on the mic first.':TC.mode==='t'&&sl.d?noTitleWhy(sl.d):'Fill both sides first.'}</div>`}
  else if(!tg&&!TC.rep&&m.type==='squash')body=`<div class="tcempty">${esc(sideName(m.sides[0]))} squashes ${esc(sideName(m.sides[1]))}. Tap someone on the card to swap them, or:</div><div class="tcsf"><button class="btn sec" data-tcx="l:1">🧑‍🔧 ${m.loc?'Different local talent':'Use local enhancement talent'}</button></div>`;
@@ -614,7 +624,7 @@ function dockHtml(){const i=TC.act;const sl=card()[i];if(!sl||!TC.open){TC.shown
   const lt=m.type==='squash'&&tg&&tg.t==='side'&&tg.i===1&&!TC.rep?`<div class="tcsf"><button class="btn sec" data-tcx="l:1">🧑‍🔧 Use local enhancement talent — costs nothing</button></div>`:'';
   if(!l.length)body=lt+`<div class="tcempty">Nobody fits that filter tonight.</div>`;
   else{const mu=l.filter(x=>!x.bk&&x.r&&x.r[1]==='must'),rest=l.filter(x=>!x.bk&&!(x.r&&x.r[1]==='must')),bk=l.filter(x=>x.bk);let n=0;
-   const RL={fit:'Your roster',ch:'Champions',f:'Faces',h:'Heels'}[TC.f]||'Your roster';const fgL=(tcGnOn()?' · '+(tcGnOn()==='M'?'Men':'Women'):'')+(tcFgOn()?' · '+FG_S[tcFgOn()]:'');
+   const RL=promo&&micPick(m,tg)&&PT[m.type]&&(PT[m.type].champ||PT[m.type].opp)?`For a ${PT[m.type].n}`:{fit:'Your roster',ch:'Champions',f:'Faces',h:'Heels'}[TC.f]||'Your roster';const fgL=(tcGnOn()?' · '+(tcGnOn()==='M'?'Men':'Women'):'')+(tcFgOn()?' · '+FG_S[tcFgOn()]:'');
    body=lt+`<div class="tcgrid">${mu.length?`<div class="tcwhy">Needs you tonight</div>${mu.map(x=>pc(x,n++)).join('')}`:''}${rest.length?`<div class="tcwhy">${RL}${fgL} · best fit first</div>${rest.map(x=>pc(x,n++)).join('')}`:''}${bk.length?`<button class="tcwhy tcab ${TC.ab?'on':''}" onclick="tcAb()" aria-expanded="${TC.ab?'true':'false'}">Already booked tonight · ${bk.length} ${TC.ab?'▴':'▾'}</button>${TC.ab?bk.map(x=>pc(x,n++)).join(''):''}`:''}</div>`}}
  const fc=[['fit','Everyone'],['ch','Champions'],['f','Faces'],['h','Heels']];
  const chips=`${hasX&&!TC.rep?`<button class="chip ${TC.mode==='x'?'on':''}" onclick="tcMode('${TC.mode==='x'?'w':'x'}')">${promo?'Segment':'Stipulation'}</button>`:''}${fc.map(([v,n])=>`<button class="chip ${TC.mode==='w'&&TC.f===v?'on':''}" onclick="tcF('${v}')">${n}</button>`).join('')}`;
@@ -623,7 +633,7 @@ function dockHtml(){const i=TC.act;const sl=card()[i];if(!sl||!TC.open){TC.shown
  const tabL=TC.rep?null:promo?[['w','Wrestlers'],['x','Promo type']]:tr?[['w','Bracket'],['x','Stipulation']].concat(tT,[['f','Finish']],sl.d.tour.k==='c2'?[]:[['r','Run-in']]):fl?[['w','Entrants'],['v',isSp(sl.d)?'Winner':'Result'],['r','Run-in']]:!sl.d?null:sl.d.type==='squash'?[['w','Wrestlers']].concat(tT.length||sl.d.sides.flat().some(id=>id&&isChamp(id))?[['t','Title']]:[],[['r','Run-in']]):sl.d.type==='open'?[['w','Wrestlers'],['x','Stipulation']].concat(tT):[['w','Wrestlers'],['x','Stipulation'],['t','Title'],['f','Finish'],['r','Run-in']];
  const wt=new Set((sl.d||promo?wantsOf(i,m):[]).map(w=>arcWantLine(w,m).go).filter(Boolean));
  const tabs=tabL?tabL.map(([v,n])=>`<button class="tctab ${TC.mode===v?'on':''} ${wt.has(v)?'arcw':''}" onclick="tcMode('${v}')">${n}</button>`).join(''):'';
- const shc=(sp&&!(fl&&sl.d.type==='gauntlet'))||promo?'':!TC.rep&&!TC.rep?`<div class="tcshc tcshp">${SHAPES.map(([k,n])=>`<button class="chip ${shapeOf(i,m)===k?'on':''}" onclick="tcShape('${k}')">${n}${shFat(k)}</button>`).join('')}<button class="chip ${m&&m.type==='gauntlet'?'on':''}" onclick="tcGauntlet()">🎰 Casino Gauntlet${shFat('gauntlet')}</button>${meatPool(i).length>=3?`<button class="chip tcmeat ${isMeat(m)?'on':''}" onclick="tcMeat()"><span class="fg-beef">${typeof fgIc==='function'?fgIc('beef'):''}</span>Meat Madness${shFat(meatShape(meatN(i)))}</button>`:''}</div>`:'';
+ const shc=(sp&&!(fl&&sl.d.type==='gauntlet'))||promo?'':!TC.rep&&!TC.rep?`<div class="tcshc tcshp">${SHAPES.map(([k,n])=>`<button class="chip ${shapeOf(i,m)===k?'on':''}" onclick="tcShape('${k}')">${n}${shFat(k)}</button>`).join('')}${m&&m.type==='gauntlet'||['M','F'].some(g=>gauntPool(i,g).length>=6)?`<button class="chip ${m&&m.type==='gauntlet'?'on':''}" onclick="tcGauntlet()">🎰 Casino Gauntlet${shFat('gauntlet')}</button>`:''}${meatPool(i).length>=3?`<button class="chip tcmeat ${isMeat(m)?'on':''}" onclick="tcMeat()"><span class="fg-beef">${typeof fgIc==='function'?fgIc('beef'):''}</span>Meat Madness${shFat(meatShape(meatN(i)))}</button>`:''}</div>`:'';
  const tch=false&&!TC.rep&&TC.mode==='w'&&tl.length>1&&!defTarget(i,m)?`<div class="tcshc">${tl.map((x,j)=>`<button class="chip ${tg&&x.t===tg.t&&x.i===tg.i?'on':''}" onclick="tcTg(${j})">${x.t==='partner'?`+ Partner · ${esc(ln(W_(m.sides[x.i][0])))}`:x.t==='third'?'+ Third corner':x.t==='side'?(x.i?'Right side':'Left side'):'Second'}</button>`).join('')}</div>`:'';
  const cf=TC.confirm&&W_(TC.confirm.id)?`<div class="tccf"><span>${esc(W_(TC.confirm.id).name)} is already in a match tonight. A second match costs ${DD_FAT}× the stamina.</span><button class="mini" onclick="tcNo()">No</button><button class="mini on" onclick="tcYes()">Book twice</button></div>`:'';
  const foot=TC.rep&&W_(TC.rep)?`<div class="tcsf">${fl?`<button class="btn sec" onclick="tcRepX()">Keep ${esc(ln(W_(TC.rep)))}</button>${isSp(sl.d)?`<button class="btn sec" onclick="tcRepOut()">Take out</button>`:''}`:`<button class="btn sec" onclick="tcBack()">Send back</button>`}<button class="btn sec" onclick="showW('${TC.rep}')">Details</button></div>`:'';
@@ -841,7 +851,8 @@ function autoScroll(){cancelAnimationFrame(AS);const step=()=>{if(!DR)return;con
 function swapM(i,oldId,newId){const sl=card()[i];const m=clone(cur(i));if(sl.k==='promo'){if(m.a===oldId)m.a=newId;else if(m.b===oldId)m.b=newId}else{m.sides=m.sides.map(s=>s.map(x=>x===oldId?newId:x));if(m.ri&&m.ri.t===oldId)delete m.ri}return m}
 function canJoin(j,id,ignore){const w=W_(id);const sl=card()[j];if(w&&w.own!=='p'){toast(`${w.name} isn't on your roster.`);return false}if(idsOf(j).filter(x=>x!==ignore).includes(id)){toast(`${w.name} is already in that ${sl.k==='promo'?'segment':'match'}.`);return false}
  if(sl.k==='match'){if(fullIn('p',j).has(id)&&!idsOf(j).includes(id)){toast(`${w.name} can't take another match tonight — ${DD_MAX} is the limit.`);return false}}
- else{const other=idsOf(j).find(x=>x!==ignore);if(other&&promoPairBooked(other,id,j)){toast(`${w.name} and ${W_(other).name} already share a promo tonight.`);return false}}
+ else{const pm=cur(j),no=(ignore?pm.a===ignore:!pm.a)?promoNo(pm.type,id,j,card()):'';if(no){toast(`${w.name} can't hold a ${PT[pm.type].n} here. ${no}.`);return false}
+  const other=idsOf(j).find(x=>x!==ignore);if(other&&promoPairBooked(other,id,j)){toast(`${w.name} and ${W_(other).name} already share a promo tonight.`);return false}}
  return true}
 function moveTable(i,id,j){/* a card leaves slot i for slot j's next open space */
  const mj=cur(j);const tg=defTarget(j,mj);if(!tg){render();return toast(`${slotLab(j)} is full — drop on someone to swap them.`)}
@@ -849,7 +860,7 @@ function moveTable(i,id,j){/* a card leaves slot i for slot j's next open space 
  const mi=clone(cur(i));const si=card()[i];if(si.k==='promo'){if(mi.a===id){mi.a=mi.b||'';mi.b=''}else if(mi.b===id)mi.b=''}else{mi.sides=mi.sides.map(s=>s.filter(x=>x!==id))}
  commit(i,mi);TC.act=j;TC.open=true;play(j,id,tg,true);0}
 function tradeTable(i,id,j,other){/* two cards on the table trade places */
- if(i===j){const m=clone(cur(i));const sl=card()[i];if(sl.k==='promo'){const a=m.a;m.a=m.b;m.b=a}else m.sides=m.sides.map(s=>s.map(x=>x===id?other:x===other?id:x));commit(i,m);buzz();render();return 0}
+ if(i===j){const m=clone(cur(i));const sl=card()[i];if(sl.k==='promo'){const no=promoNo(m.type,m.b,i,card());if(no){render();return toast(`${W_(m.b).name} can't hold a ${PT[m.type].n} here. ${no}.`)}const a=m.a;m.a=m.b;m.b=a}else m.sides=m.sides.map(s=>s.map(x=>x===id?other:x===other?id:x));commit(i,m);buzz();render();return 0}
  if(!canJoin(j,id,other)||!canJoin(i,other,id)){render();return}
  commit(i,swapM(i,id,other));commit(j,swapM(j,other,id));buzz();TC.dealt=1;render();0}
 function replaceWith(j,other,id,force){/* a card from your hand takes someone's place; they go back to your hand */

@@ -867,9 +867,9 @@ html.lk-hy .card.rtb{display:flex;align-items:stretch;width:100%;padding:0;text-
 .rtl{flex:1;min-width:0;padding:10px 14px}.rtk{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:19px;color:var(--gold2);letter-spacing:.1em;white-space:nowrap}
 .rtk b{display:inline-block;margin-left:10px;padding:3px 6px;background:var(--red);color:#fff;font:800 13px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.04em}.rtk b i{font-style:normal}
 .rtn{display:block;margin:4px 0 7px;font-weight:900;font-size:32px;letter-spacing:0;overflow-wrap:anywhere}
-.rth{display:flex;align-items:center;gap:10px;color:var(--mut);white-space:nowrap}.rth .hyb{max-width:240px;margin-left:auto}.rth em{color:var(--text)}
-.rtg{flex:none;width:44px;display:grid;place-items:center;background:var(--gold);color:var(--ink);font-size:30px}
-@media(max-width:359px){.rtk b i{display:none}}
+.rth{display:flex;align-items:center;gap:10px;color:var(--mut);white-space:nowrap}.rth .hyb{max-width:420px}.rth em{color:var(--text)}
+.rtg{flex:none;padding:0 12px;display:grid;place-items:center;text-align:center;background:var(--gold);color:var(--ink);font-size:17px;line-height:1.15;letter-spacing:.03em;white-space:nowrap}
+@media(max-width:419px){.rtk b i{display:none}}@media(max-width:359px){.rtk{letter-spacing:.06em}}
 html.lk-hy nav.tabs .nvi{z-index:0;background:var(--gold);box-shadow:none;clip-path:var(--slant);transition:transform .34s cubic-bezier(.3,1.25,.4,1),top .2s,height .2s}
 /* ---- panels: flat, slanted; a colored top edge says what it is (gold = yours/ready, red = needs you) ---- */
 html.lk-hy .card{background:var(--st1);border:0;box-shadow:none;clip-path:var(--cut)}

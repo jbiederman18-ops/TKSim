@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1130';
+const APP_VERSION='v1131';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -939,6 +939,10 @@ function beltsAt(id,i,card){const h={},won=[];(card||[]).slice(0,Math.max(0,i)).
 /* can this wrestler hold a Championship Celebration in slot i? '' if so, else why not */
 function celebWhy(id,i,card){if(beltsAt(id,i,card).length)return '';if(isChamp(id))return 'They lose the title earlier tonight';
  return beltsAt(id,card.length,card).length?'Move it below their title win':'Only for a champion'}
+/* who can take the mic for a kind of promo in slot i: '' if they can, else why not. A title celebration needs a champion, an
+   office-door promo type (opps.js) whoever owes it this week; anyone can hold the rest */
+function promoNo(type,id,i,card){const t=PT[type];if(!t||!id)return '';if(t.champ)return celebWhy(id,i,card);
+ return t.opp&&!(typeof oppTypeOk==='function'&&oppTypeOk(type,id))?'It belongs to someone else this week':''}
 /* a free agent's signing bonus: FA_BONUS weeks of their salary (plus any fee), for every GM and the rival alike */
 let FA_BONUS=6;
 const signCost=(w,b)=>mkt(w,b)*FA_BONUS+(w.fee||0);
@@ -3130,7 +3134,7 @@ function dgDrop(s,d){const A=dgP(s),B=dgP(d);
  /* check the result is still a legal card */
  const seen={},cnt={};for(const [i,sl] of c.entries()){if(!sl.d)continue;
   if(sl.k==='match'){const inM=new Set();for(const x of sl.d.sides.flat()){if(!x)continue;if(inM.has(x))return toast(`${S.w[x].name} can't be in the same match twice.`);inM.add(x);cnt[x]=(cnt[x]||0)+1;if(cnt[x]>DD_MAX)return toast(`${S.w[x].name} would be in ${cnt[x]} matches — ${DD_MAX} is the limit.`);seen[x]=i}}
-  else if(sl.k==='promo'){const p=sl.d;if(!p.a)return toast('A promo needs someone holding the mic.');if(p.b&&p.a===p.b)return toast(`${S.w[p.a].name} can't be on both sides of the promo.`);if(PT[p.type].champ){const no=celebWhy(p.a,i,c);if(no)return toast(`${S.w[p.a].name} can't hold a Championship Celebration there. ${no}.`)}if(PT[p.type].b==='req'&&!p.b)return toast('That promo needs a second wrestler.')}}
+  else if(sl.k==='promo'){const p=sl.d;if(!p.a)return toast('A promo needs someone holding the mic.');if(p.b&&p.a===p.b)return toast(`${S.w[p.a].name} can't be on both sides of the promo.`);{const no=promoNo(p.type,p.a,i,c);if(no)return toast(`${S.w[p.a].name} can't hold a ${PT[p.type].n} there. ${no}.`)}if(PT[p.type].b==='req'&&!p.b)return toast('That promo needs a second wrestler.')}}
  const msgs=[];[ps,pd].filter(Boolean).forEach(p=>{const sl=c[p.i];if(sl.k!=='match'||!sl.d)return;const m=sl.d;delete m.ev;
   if(m.title&&!eligibleTitles(m).includes(m.title)){msgs.push(`Match ${p.i+1} is no longer for the ${S.titles[m.title].n} title.`);m.title=''}
   if(m.ri){const all=m.sides.flat();if(!all.includes(m.ri.t)||all.includes(m.ri.x)){delete m.ri;msgs.push(`Run-in removed from match ${p.i+1}.`)}}});
