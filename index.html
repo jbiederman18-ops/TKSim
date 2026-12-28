@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1128';
+const APP_VERSION='v1129';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -2728,13 +2728,10 @@ function netWeek(r){try{return weekEst('p',r)-payroll('p')-(typeof medBill==='fu
 function hdr(){const on=S&&(S.phase==='season'||S.phase==='over');return `<header class="top">${brandHtml(1)}<div class="hdr-r">${on?`<div class="hud"><span class="hudc cal" onclick="openCal()" role="button" title="Season calendar">WK <b>${Math.min(S.week,SEASON)}</b><i class="hl">/${SEASON}</i></span>${(()=>{const ld=fanLead(),pre=S.fpre&&S.fpre.p,d=pre==null?null:Math.round(S.fans.p-pre),fl=d==null||Math.abs(d)<500;const lt=d==null?'':fl?'±0':(d>0?'▲':'▼')+fmtFans(Math.abs(d));
   return `<span class="hudc" title="Fans${d==null?'':` · ${fl?'no change':(d>0?'+':'−')+fmtFans(Math.abs(d))} since last week`}${ld==null?'':` · ${Math.abs(ld)<1000?'level with':fmtFans(Math.abs(ld))+(ld>0?' ahead of':' behind')} ${ON()?'the leader':'the rival'} in the season race`}"><b>${fmtFans(S.fans.p)}</b><i class="hl"> FANS</i>${lt?` <em class="hlead ${fl?'ev':d>0?'up':'dn'}">${lt}</em>`:''}</span>`})()}${(()=>{const n=typeof payRoom==='function'?payRoom('p'):netWeek()*MO;const lf=Math.round(typeof bgLeft==='function'&&S.phase==='season'?bgLeft('p'):S.money.p);const run=typeof bgRunway==='function'&&!inRed('p')?bgRunway('p'):0;
   return `<span class="hudc${lf<0?' hneg':''}" title="Left to spend on this show: ${money(lf)} (bank ${money(S.money.p)}, less tonight's card and this week's bills) · ${n>=0?'+':'−'}${money(Math.abs(n))} left over in a typical month (3 TV shows and a PPV)${run?` · on course to miss payroll ${run===1?'this week':`in about ${run} weeks`}`:n<0&&!inRed('p')?' · your bank covers it for now':''}"><b>${money(lf)}</b><i class="hlf"> LEFT</i><i class="hl"> FOR THIS SHOW</i> <em class="hnet${run||inRed('p')?' hrun':''}"><i class="hl">${run?`BROKE IN ${run} WK${run>1?'S':''}`:`${n>=0?'+':'−'}${money(Math.abs(n))}/MO`}</i></em></span>`})()}</div>`:''}${!S?'<button class="gsw" onclick="openGames()" aria-label="Saved games" title="Saved games">⇄</button>':`<button class="gsw ${tab==='menu'?'on':''}" onclick="go(tab==='menu'?MENU_BACK:'menu')" aria-label="Game menu" title="Game menu">⚙️</button>`}</div></header>`}
-/* Book is the main button, in the middle: how much of tonight's card is filled, then a check once nothing stands between it and Go live
-   (goBlocked, attention.js). Road (The plan, Feuds, Titles) lives inside Book, so Book stays lit there. */
-function navBook(){let n=0,all=0,ok=false;if(S&&S.phase==='season'&&S.card&&S.card.p){const c=S.card.p.filter(sl=>sl&&!sl.opt&&sl.k!=='chal');all=c.length;n=c.filter(slotFull).length;ok=n===all&&!(typeof goBlocked==='function'&&goBlocked())}
- return {html:`<i class="bkin"></i><span class="bkr">${ICON.book}${all?`<span class="bkn">${ok?'<svg viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></svg>':`${n}/${all}`}</span>`:''}</span><span class="bkl">Book</span>`,lab:all?`Book, ${ok?'ready to go live':`${n} of ${all} segments booked`}`:'Book'}}
-function navBookUp(){const b=document.querySelector('nav.tabs .bk');if(!b)return;b.classList.toggle('due',!!S&&S.phase==='season');const x=navBook();if(b._h!==x.html){b._h=x.html;const d=b.querySelector('.rdn');b.innerHTML=x.html;if(d)b.appendChild(d)}b.setAttribute('aria-label',x.lab)}
+/* five equal tabs, Book in the middle (the user's call: nothing about Book looks different). Road (The plan, Feuds, Titles) lives inside Book,
+   so Book stays lit there; .bk is where road.js puts its count of promises due tonight */
 const navOn=k=>tab===k||k==='book'&&typeof roadOn==='function'&&roadOn(tab);
-function navView(){return `<nav class="tabs">${[['home','Home'],['roster','Roster'],['book','Book'],...(typeof arcsView==='function'?[['arcs','Arcs']]:[]),['office','Office']].map(([k,n])=>`<button class="${k==='book'?'bk '+(S&&S.phase==='season'?'due ':''):''}${navOn(k)?'on':''}${k==='arcs'&&typeof aceWait==='function'&&aceWait()?' acegl':''}" onclick="go('${k}')">${k==='book'?navBook().html:ICON[k]+n}</button>`).join('')}</nav>`}
+function navView(){return `<nav class="tabs">${[['home','Home'],['roster','Roster'],['book','Book'],...(typeof arcsView==='function'?[['arcs','Arcs']]:[]),['office','Office']].map(([k,n])=>`<button class="${k==='book'?'bk ':''}${navOn(k)?'on':''}${k==='arcs'&&typeof aceWait==='function'&&aceWait()?' acegl':''}" onclick="go('${k}')">${ICON[k]+n}</button>`).join('')}</nav>`}
 /* iOS can leave the page's layout viewport out of step with the screen (most often after the on-screen keyboard
  closes), and then fixed elements like the tab bar ride along with the scroll. Keep the tab bar pinned to the bottom
  of what's actually on screen, and nudge iOS to resync once the keyboard goes away. */
@@ -2779,7 +2776,6 @@ function render(){const app=$('#app');
  if(nav){while(app.firstChild!==nav)app.firstChild.remove();while(nav.nextSibling)nav.nextSibling.remove();nav.insertAdjacentHTML('beforebegin',page);
   nav.querySelectorAll('button').forEach(b=>{const k=b.getAttribute('onclick');b.classList.toggle('on',navOn(k.slice(4,-2)));if(k===`go('arcs')`)b.classList.toggle('acegl',typeof aceWait==='function'&&!!aceWait())})}
  else app.innerHTML=page+(bar?navView():'');
- navBookUp();
  if(keepY!=null&&Math.abs(window.scrollY-keepY)>1)window.scrollTo(0,keepY);pinNav();try{briefAuto()}catch(e){}
  /* v412: the rival takes a beat on the clock so its pick reads as a moment. v418: and it waits (draftHold, tutorial.js) while the opening
     or the draft tour is up or still to come, or a sheet is open — it used to pick in the gap before they started */

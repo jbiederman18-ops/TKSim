@@ -31,8 +31,6 @@ const css=`
  body:not(.tv) nav.tabs button svg{width:18px;height:18px}
  body:not(.tv) nav.tabs button.on{color:var(--ink)!important}
  body:not(.tv) nav.tabs button.on:before{top:13px;bottom:13px;left:2px;right:2px;height:auto}
- body:not(.tv) nav.tabs button.bk{padding:0 20px}html.lk-hy body:not(.tv) nav.tabs button.bk.due:not(.on){color:var(--gold2)!important}
- body:not(.tv) nav.tabs .bkin{inset:0 2px}body:not(.tv) 
  body:not(.tv) nav.tabs.kb{display:flex}
  /* a wider page */
  body:not(.tv) main{max-width:1120px;padding:22px 28px 56px}
@@ -260,7 +258,6 @@ const css2=`
  html.dknv1 body:not(.tv) .hud .hl,html.dknv1 body:not(.tv) .dkgo kbd{display:none}
  html.dknv1 body:not(.tv) .dkgo{padding:2px 12px 0}
  html.dknv2 body:not(.tv) nav.tabs button{font-size:0;letter-spacing:0;padding:0 13px;gap:0}
- html.dknv2 body:not(.tv) nav.tabs .bkl{display:none}
  /* 11. Titles uses the page width: the title rows sit two to a line, belts in a fixed slot so the names line up */
  body:not(.tv) main.t-titles{max-width:1120px}
  body:not(.tv) main.t-titles .tlist{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px}

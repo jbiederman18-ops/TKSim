@@ -862,12 +862,6 @@ html.lk-hy nav.tabs button{z-index:1;color:#8e8b85;font-style:italic;font-weight
 html.lk-hy nav.tabs button.on{color:var(--ink);text-shadow:none}
 html.lk-hy nav.tabs button.on:before{z-index:-1;top:0;bottom:0;left:10%;right:10%;height:auto;background:var(--gold);box-shadow:none;clip-path:var(--slant)}
 html.lk-hy .showcard.ppv .big{color:var(--ink)}
-/* Book, the main button: the same size and lines as every other tab, in gold while there's a card to book (.due, navView). No box or block
-   of its own: only the tab you're on gets one, or Book reads as a second selected tab. .bkin is never seen: it measures the gold pill (navFx, fx.js) */
-html.lk-hy nav.tabs button.bk.due{color:var(--gold2)}html.lk-hy nav.tabs button.bk.on{color:var(--ink)}
-nav.tabs .bkin{position:absolute;inset:0 10%;z-index:-1}
-nav.tabs .bkr{display:flex;align-items:center;gap:5px;height:21px}
-nav.tabs .bkn{font-size:13px;line-height:1;letter-spacing:0;font-style:normal}nav.tabs .bkn svg{display:block;width:16px;height:16px;stroke-width:3.4}
 /* Book's button to the Road */
 html.lk-hy .card.rtb{display:flex;align-items:stretch;width:100%;padding:0;text-align:left;background:#17150f!important;border:2px solid var(--gold)!important;color:var(--text);cursor:pointer;font:italic 800 14px/1 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em}
 .rtl{flex:1;min-width:0;padding:10px 14px}.rtk{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:19px;color:var(--gold2);letter-spacing:.1em;white-space:nowrap}

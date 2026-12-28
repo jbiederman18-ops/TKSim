@@ -311,14 +311,6 @@ let OK_WK=-1;
 window.attnGate=function(){if(OK_WK===AW())return false;let l;try{l=attnItems()}catch(e){return false}const bad=l.filter(x=>x.g===A_MUST&&x.s[0]==='b'&&x.gate!==false);if(!bad.length)return false;
  openModal(`<div class="h mhd">Before you go live</div><p class="muted" style="margin-top:0">${bad.length===1?'One thing on your checklist is still open:':`${bad.length} things on your checklist are still open:`}</p>${bad.map(rowHtml).join('')}
  <button class="btn" onclick="closeModal()">Fix it first</button><button class="btn sec" onclick="attnGoAnyway()">Go live anyway</button>`);return true};
-/* full card or not, is anything still in the way of Go live? The same stops goLive makes, only looked at (the Book tab's check, navBook) */
-window.goBlocked=function(){try{if(!S||S.phase!=='season'||S.crisis||tourPendingList().length||typeof inboxList==='function'&&inboxList().length||typeof aceWait==='function'&&aceWait())return true;
- const a=S.conAck&&S.conAck.wk===AW()?S.conAck.ids:[];if(ownList('p').some(w=>w.con<=1&&!a.includes(w.id)))return true;
- if(typeof bgLeft==='function'&&bgLeft('p',null,{})<0)return true;const c=card();
- if(c.some((sl,i)=>sl.k==='promo'&&sl.d&&PT[sl.d.type]&&PT[sl.d.type].champ&&S.w[sl.d.a]&&celebWhy(sl.d.a,i,c)))return true;
- return OK_WK!==AW()&&attnItems().some(x=>x.g===A_MUST&&x.s[0]==='b'&&x.gate!==false)}catch(e){console.warn('go live check',e);return false}};
-/* answering the last thing in a sheet can clear the way without a redraw */
-hookStep('closeModal','the Book tab keeps up',{after(){if(S&&typeof navBookUp==='function')navBookUp()}});
 window.attnGoAnyway=function(){OK_WK=AW();closeModal();goLive()};
 window.attnBookMatch=function(i,id){closeModal();if(typeof openMatchWith==='function')openMatchWith(i,id)};
 window.attnBookPromo=function(i,id){closeModal();if(typeof tcGo==='function'&&tcGo(i,[id]))return;if(typeof openPromo==='function')openPromo(i)};
