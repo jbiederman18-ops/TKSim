@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1131';
+const APP_VERSION='v1132';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -942,7 +942,7 @@ function celebWhy(id,i,card){if(beltsAt(id,i,card).length)return '';if(isChamp(i
 /* who can take the mic for a kind of promo in slot i: '' if they can, else why not. A title celebration needs a champion, an
    office-door promo type (opps.js) whoever owes it this week; anyone can hold the rest */
 function promoNo(type,id,i,card){const t=PT[type];if(!t||!id)return '';if(t.champ)return celebWhy(id,i,card);
- return t.opp&&!(typeof oppTypeOk==='function'&&oppTypeOk(type,id))?'It belongs to someone else this week':''}
+ if(!t.opp||typeof oppTypeOk==='function'&&oppTypeOk(type,id))return '';const l=Object.values(S.w).filter(w=>w.own==='p'&&typeof oppTypeOk==='function'&&oppTypeOk(type,w.id)).map(w=>w.name);return l.length?`Only for ${l.join(' or ')}`:'Nobody owes one this week'}
 /* a free agent's signing bonus: FA_BONUS weeks of their salary (plus any fee), for every GM and the rival alike */
 let FA_BONUS=6;
 const signCost=(w,b)=>mkt(w,b)*FA_BONUS+(w.fee||0);
