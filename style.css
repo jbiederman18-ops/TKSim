@@ -1540,6 +1540,8 @@ html.lk-hy .fnight .fnrow{display:flex;align-items:center;gap:10px;width:100%;ma
 html.lk-hy .fnight button.fnrow{cursor:pointer}
 html.lk-hy .fnight .fn2{flex-wrap:wrap}html.lk-hy .fnight .fn2 .fnt{flex:1 1 70%}html.lk-hy .fnight .fnac{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0 8px;width:100%}html.lk-hy .fnight .fnac .mini{flex:1 1 0;min-width:0;margin:0;white-space:normal}
 html.lk-hy .fnight .fnrow.next{border-color:var(--gold)}
+/* the two ways to crown a first champion, at the network's visit */
+.crw{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:8px}.crw>div{border:1px solid var(--line);padding:9px 11px}.crw b{display:block;margin-bottom:3px}.crw ul{margin:0;padding-left:17px;font-size:14px;line-height:1.4}.crw small{display:block;margin-top:5px;color:var(--mut);font-size:13px}
 html.lk-hy .fnight .fnrow.done{opacity:.6}
 html.lk-hy .fnight .fnn{flex:0 0 26px;height:26px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);font:800 14px 'BC',sans-serif;color:var(--gold2)}
 html.lk-hy .fnight .fnrow.next .fnn{background:var(--gold);border-color:var(--gold);color:#140e02}

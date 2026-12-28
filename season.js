@@ -184,6 +184,7 @@ function mandBest(b){const ws=ownList(b).filter(w=>!w.inj&&!w.retd);const ctx={p
    if(r.lo>o.lo||r.lo===o.lo&&o.m&&o.m.stip!=='std'&&(k==='std'||stipPrice(k,b)<stipPrice(o.m.stip,b))){o.lo=r.lo;o.m=m}}catch(e){}})}));return o}
 /* the sure way to a mandate the network names when it hands one out (the office visit and the mandate card show it) */
 function mandHow(md){const W=id=>S.w[id];if(!md)return '';
+ if(md.k==='newchamp'&&crownAsked()){const p=inaugList().map(crownPlan).find(p=>p&&p.in>0);if(p)return `Building to ${p.n}`;return md.due>S.week?`Crown one tonight, or build to ${md.ppv}`:''}
  if(md.k==='me4'&&(md.pair||[]).length===2&&md.pair.every(W)){const st=md.stip&&md.stip!=='std'&&STIPS[md.stip]?` (${STIPS[md.stip].n})`:'';return `${W(md.pair[0]).name} vs ${W(md.pair[1]).name}${st} as the main event of a TV show, both fresh, gets there.`}
  if(md.k==='feud45'&&md.fk){const [a,b]=md.fk.split('|').map(W);if(a&&b)return `${a.name} and ${b.name} (${Math.round(S.heat[md.fk]||0)} heat): a match between them on every TV show before the PPV gets there.`}
  return ''}

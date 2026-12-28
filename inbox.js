@@ -52,7 +52,7 @@ function voiceFor(k,row){
  return null}
 const KIND={callup:['📣','Ready for the call-up'],rein:['🎭','Wants a reinvention'],tamp:['🕵️','A word about another offer'],med:['🚑','The trainer, with an update'],trade:['🔁','The rival on the line'],oc:['📝','Your open challenger is back'],tape:['📼','A tape on your desk']};
 /* who's standing in line for each one */
-function whoOf(x){if(x.k==='ahold'||x.k==='aback'||x.k==='faoff')return x.id;if(x.k==='ask')return x.a.who;if(x.k==='agent'||x.k==='look')return x.w.id;if(x.k==='crisis')return S.crisis&&S.crisis.a;if(x.k==='pitch')return S.pitch&&S.pitch.a;if(x.k==='tape')return '📼';if(x.k==='net'||x.k==='mand'||x.k==='bone')return NET_WHO;if(x.k==='fg'){const f=fgVisit();return f?f.F.id:'?'}if(x.k==='fgd'){const f=fgDrift();return f?f.A.id:'?'}if(x.k==='tr'){const w=trVisit();return w?w.id:'?'}if(x.k==='trade')return '📞';if(x.k==='tsug'){const t=tsVisit();return t?tsVisitLead(t):'?'}const v=voiceFor(x.k,x.row);return v?v[0]:'?'}
+function whoOf(x){if(x.k==='ahold'||x.k==='aback'||x.k==='afirst'||x.k==='faoff')return x.id;if(x.k==='ask')return x.a.who;if(x.k==='agent'||x.k==='look')return x.w.id;if(x.k==='crisis')return S.crisis&&S.crisis.a;if(x.k==='pitch')return S.pitch&&S.pitch.a;if(x.k==='tape')return '📼';if(x.k==='net'||x.k==='mand'||x.k==='bone')return NET_WHO;if(x.k==='fg'){const f=fgVisit();return f?f.F.id:'?'}if(x.k==='fgd'){const f=fgDrift();return f?f.A.id:'?'}if(x.k==='tr'){const w=trVisit();return w?w.id:'?'}if(x.k==='trade')return '📞';if(x.k==='tsug'){const t=tsVisit();return t?tsVisitLead(t):'?'}const v=voiceFor(x.k,x.row);return v?v[0]:'?'}
 /* ---- what's waiting ---- */
 function inboxList(){if(!allowed())return [];const out=[];
  if(S.crisis&&S.w[S.crisis.a]&&S.w[S.crisis.a].own==='p'&&typeof CRISES!=='undefined'&&CRISES[S.crisis.k])out.push({k:'crisis',open:()=>_oc()});
@@ -174,6 +174,7 @@ function mandReply(md){if(MAND_REPLIES[md.reply])return MAND_REPLIES[md.reply];S
 /* how the last mandate went sets the room: delivered → still partying, missed → heads in hands, first one → calm */
 const mandMood=md=>md.prev==='ok'?'party':md.prev==='fail'?'down':'calm';
 function mandLine(md){const pv=md.pk&&MANDS[md.pk]?`“${MANDS[md.pk].n}”`:'the last one',sd=md.k+md.due;
+ if(md.k==='newchamp'&&crownAsked()&&crownPpv())return `We want a new champion. Crown someone tonight for an immediate popularity boost, or build to a title match over the month for extra bonuses.`;
  if(md.prev==='ok')return pickL([`You should have been upstairs when you delivered on ${pv}. Sherry's still wearing the crown. So naturally, we want more.`,
   `The board hasn't stopped celebrating ${pv}. There's cake. There's champagne. Here's what they want next.`,
   `Nobody's done any work since you nailed ${pv}. Let's keep that feeling going.`],sd);
@@ -184,8 +185,8 @@ function mandLine(md){const pv=md.pk&&MANDS[md.pk]?`“${MANDS[md.pk].n}”`:'th
  `I just came from a meeting upstairs. A long one. Here's what we want to see.`,
  `We've got a request. I'm calling it a request because legal told me to.`,
  `The people upstairs had an idea. I think you're going to love it. You'd better.`],md.k+md.due)}
-function openMand(){if(!mandDue())return closeModal();const md=S.mand.p,M=MANDS[md.k],left=md.due-S.week;
- openModal(`<div class="h mhd mt">${PH90()?'☎️ The network, on line one: a new mandate':'📺 New network mandate'}</div>${nexBoard(mandMood(md))}<div class="scene brief ibx">${voiceH(NET_WHO,mandLine(md),nexPick(md.k+md.due),mandMood(md))}<div class="brow"><div>${M.i} <b>${esc(M.n)}</b> by ${esc(md.ppv)}</div>${typeof mandHow==='function'&&mandHow(md)?`<div class="tiny" style="margin-top:6px">${esc(mandHow(md))}</div>`:''}<div class="muted tiny" style="margin-top:6px">${left<=0?'Due tonight':`Week ${md.due} · ${left+1} shows, counting tonight's`}. Deliver: +${esc(money(md.cash))} and ${esc(fmtFans(md.fans))} fans. Miss it: −${esc(fmtFans(MAND_MISS))} fans.</div></div></div>
+function openMand(){if(!mandDue())return closeModal();const md=S.mand.p,M=MANDS[md.k],left=md.due-S.week,ways=md.k==='newchamp'&&crownAsked()?crownWays():'';
+ openModal(`<div class="h mhd mt">${PH90()?'☎️ The network, on line one: a new mandate':'📺 New network mandate'}</div>${nexBoard(mandMood(md))}<div class="scene brief ibx">${voiceH(NET_WHO,mandLine(md),nexPick(md.k+md.due),mandMood(md))}<div class="brow"><div>${M.i} <b>${esc(M.n)}</b> by ${esc(md.ppv)}</div>${ways||(typeof mandHow==='function'&&mandHow(md)?`<div class="tiny" style="margin-top:6px">${esc(mandHow(md))}</div>`:'')}<div class="muted tiny" style="margin-top:6px">${ways?`Either way, the network pays <b>${esc(money(md.cash))}</b> and <b>${esc(fmtFans(md.fans))} fans</b> the night it happens. Popularity gains are smaller past 80. No new champion by week ${md.due}: −${esc(fmtFans(MAND_MISS))} fans.`:`${left<=0?'Due tonight':`Week ${md.due} · ${left+1} shows, counting tonight's`}. Deliver: +${esc(money(md.cash))} and ${esc(fmtFans(md.fans))} fans. Miss it: −${esc(fmtFans(MAND_MISS))} fans.`}</div></div></div>
  <button class="choice" onclick="mandAccept()"><span class="key"><span>A</span></span><div>🙇 "${esc(mandReply(md))}"</div></button>`)}
 window.mandAccept=function(){if(typeof mpLocked==='function'&&mpLocked())return;if(!mandDue())return closeModal();S.mand.p.seen=1;save();try{render()}catch(e){}closeModal()};
 /* ---- v785: in the red, the network throws you a bone. While your bank is past the overdraft line (inRed) the executive
@@ -349,6 +350,7 @@ function describe(x){const nm=id=>S.w[id]?S.w[id].name:'';
  if(x.k==='look')return {k:'look',kick:'🎨 After the turn',head:`${x.w.name} could use a new look`,w:x.w.id,q:lookAskLine(x.w)};
  if(x.k==='ask'){const K=askKind(x.a.id)||{};return {k:'ask',kick:`${K.i||'🗣️'} ${K.n||'A request'}`,head:x.a.h,w:x.a.who,q:x.a.line}}
  if(x.k==='pitch'){const p=S.pitch,P=PITCHES[p.k],c=pCtx(p);return {k:'pitch',kick:P.cat,head:P.head(c),w:p.a,w2:p.b||null}}
+ if(x.k==='afirst')return {k:'afirst',kick:'📖 A story to pitch',head:`${nm(x.id)} wants an arc`,w:x.id};
  if(x.k==='ahold'||x.k==='aback')return {k:x.k,kick:'📖 A story',head:x.k==='ahold'?'A storyline is in question':'A storyline is ready to return',w:null,tease:1};
  if(x.k==='net')return {k:'net',kick:NET_HD(),head:'A check for the viewership',w:null,tease:1};
  if(x.k==='bone')return {k:'bone',kick:NET_HD(),head:'The network has a way out of the red',w:null,tease:1};

@@ -1162,7 +1162,7 @@ window.arcPost=function(ap,stars,notes){if(!ap||!ap.seg)return false;const s=ap.
  if(!S.arcSeenW||S.arcSeenW.w!==AW())S.arcSeenW={w:AW(),ids:[]};s.ids.forEach(id=>{if(!S.arcSeenW.ids.includes(id))S.arcSeenW.ids.push(id)});
  arcList().forEach(a=>{if(a.k==='groundswell'&&s.type==='squash'&&sLost(s,a.a))a.sqL=AW()});
  arcList().slice().forEach(a=>{if(a.done||!aMine(a.a))return;const D=aD(a);
-  if((s.arcPay||[]).includes(a)){a.st.push(stars);landed=true;arcFinish(a,s,stars,notes);return}
+  if((s.arcPay||[]).includes(a)){a.st.push(stars);landed=true;popFull(()=>arcFinish(a,s,stars,notes));return}
   if(a.stage!=='build'||!s.ids.includes(a.a)&&!(a.b&&s.ids.includes(a.b)))return;
   /* v478: an arc moves one stop a week; a second qualifying segment the same night says so instead of vanishing */
   if(a.lastStep===AW()){if(a.have<a.need){const t=aStepRun(D,s,a).t;
@@ -1303,10 +1303,41 @@ window.arcHoldPick=function(id,k){if(typeof mpLocked==='function'&&mpLocked())re
  save();try{render()}catch(e){}
  const msg={hold:'The story waits for them.',resume:'The story is back on.',drop:'The story is over, and the unfinished part of the price is back in the bank.',keep:'The deadline stands.',wait:'It stays on hold for now.'}[k];
  openModal(`<div class="h mhd">${esc(aD(a).n)}</div>${aCards(a)}<div class="outcome ok">${esc(msg)}</div><button class="btn" onclick="closeModal()">Done</button>`)};
+/* ---- v1133: the first arc. From week 2 of a new game (up to the year's first PPV), a GM who hasn't run an arc yet gets one pitched at the
+   office by the wrestler it would do the most for: someone from the lower or middle of the card, in an arc whose stops are easy to follow
+   and whose payoff is popularity (FIRST_ARC: about how much). Three stops, so it pays off after that PPV: most arcs run past one, and the
+   first shouldn't teach otherwise (the user's call); the two-stop ones only come when no longer one fits anybody. S.arc1 = {id, k}, then done: the answer; each GM's own (PRIV_OWN) ---- */
+const FIRST_ARC={hometown:4,townhero:4,redemption:2.5,under:4.75,trial:2.25},FIRST_ARC_POP=70;
+const arcEver=()=>arcList().length+arcHeld().length>0||ownList('p').some(w=>w.arcN>0);
+window.arcEver=arcEver;
+function arcFirstPick(){const cash=(S.money&&S.money.p)||0;let best=null;const r=seeded((S.seed||'')+'|arc1');const scan=(max,stops)=>ownList('p').forEach(w=>{if(w.inj||w.retd||w.pop>=max||arcCanStart(w.id))return;
+  for(const k in FIRST_ARC){const x=arcCard(w,k);if(!x||aNeedOf(k,w.id,x)<stops||aCost(k,w.id,x)>cash)continue;
+   /* what the payoff brings, and how far their talent is ahead of their name (good segments make a good payoff) */
+   const v=(FIRST_ARC[k]+ARC_RISEPOP*aRiseF(w))+(Math.max(w.ring,w.mic)-w.pop)/10+r()*.5;if(!best||v>best.v)best={id:w.id,k,v}}});
+ /* the lower card: under FIRST_ARC_POP, or the bottom third of a roster full of names */
+ const pops=ownList('p').map(w=>w.pop).sort((a,b)=>a-b),low=Math.max(FIRST_ARC_POP,(pops[Math.floor(pops.length/3)]||0)+.01);
+ for(const n of [3,2])for(const p of [low,ARC_STAR])if(!best)scan(p,n);return best&&{id:best.id,k:best.k}}
+function arcFirst(){if((S.season||1)>1||S.week<2||S.week>calFirst()||S.arc1&&S.arc1.done||arcEver())return null;
+ let f=S.arc1;const w=f&&aW(f.id);if(!w||w.inj||arcCanStart(f.id)||!arcCard(w,f.k)){f=arcFirstPick();if(!f){delete S.arc1;return null}S.arc1=f}
+ /* the arc is one of the three they have on offer */
+ if(!arcOffer(f.id).some(x=>x.k===f.k)){const h=S.arcHand[f.id];h.k=[f.k].concat(h.k.slice(0,2))}
+ return f}
+const FIRST_SAY=[`I'm better than where I am on this show. Give me a story and a few weeks, and I'll prove it.`,`Nobody out there knows what I can do yet. Give me a story, and they will.`,`I don't need a title shot. I need a story. Let me show you what I can be.`];
+function arcFirstOpen(){const f=arcFirst();if(!f)return closeModal();const A=aW(f.id),x=aPrev(f.id,f.k,Object.assign({},arcOffer(f.id).find(y=>y.k===f.k))),sid=arcStoryPick(f.k,f.id,null,x.b),D=aDK(f.k,null,sid),SL=(ARC_STORY[f.k]||[]).find(y=>y.id===sid),n=aStopN(D,f.id,x),c=aCost(f.k,f.id,x),poor=S.money.p<c;
+ openModal(`<div class="h mhd mt">📖 ${esc(A.name)} has a story to pitch</div>${window.picRow?picRow(f.id):''}<div class="scene brief ibx">${voiceH(f.id,FIRST_SAY[[...f.id].reduce((h,c)=>h+c.charCodeAt(0),0)%FIRST_SAY.length])}<div class="brow">An <b>arc</b> is a storyline for one wrestler. Book its stops on your shows, one a week, then the payoff.</div></div>
+ <div class="card" style="margin:8px 0">${aKick(D,f.k,null,`${n} stop${n>1?'s':''}, then the payoff`)}<div class="ahd sm">${esc(SL?arcHead(Object.assign({a:f.id,k:f.k},x),SL):D.d)}</div>${arcRoad(D,x,n,0,'',aPayTxt(D,x,SL),f.id)}<div class="asec">The reward</div>${arcReward(D,A,x)}</div>
+ <button class="choice" ${poor?'disabled':''} onclick="arcFirstPickAns(1)"><span class="key"><span>A</span></span><div>📖 "Let's tell it" · ${money(c)}</div><div class="muted tiny">${poor?`You have ${money(S.money.p)}.`:'The first stop can go on tonight\'s show.'}</div></button>
+ <button class="choice" onclick="arcFirstPickAns(0)"><span class="key"><span>B</span></span><div>⏳ "Not right now"</div><div class="muted tiny">The Arcs tab has stories for the rest of your roster too.</div></button>`)}
+window.arcFirstPickAns=function(y){if(typeof mpLocked==='function'&&mpLocked())return;const f=arcFirst();if(!f)return closeModal();
+ /* the one they pitch is the one they were made for: the payoff has to show how good an arc can be (the user's call) */
+ if(y){const F=S.arcFit=S.arcFit||{},was=F[f.id];F[f.id]=f.k;arcStart(f.id,f.k);if(!arcOf(f.id))F[f.id]=was;if(arcOf(f.id)){S.arc1.done='yes';save()}return}
+ S.arc1.done='no';save();try{render()}catch(e){}closeModal()};
 /* the office line: a new absence to decide on, or a held arc ready to come back to an open slot */
 window.arcDeskList=function(){if(!S||S.phase!=='season')return [];const out=arcList().filter(a=>arcBlocked(a)&&!(a.blk&&a.blk.keep)).map(a=>({k:'ahold',id:a.a}));
+ {const f=arcFirst();if(f)out.push({k:'afirst',id:f.id})}
  if(aRunN()<ARC_SLOTS)arcReadyList().filter(a=>a.held.later!==AW()).forEach(a=>out.push({k:'aback',id:a.a}));return out};
-window.arcDeskOpen=function(k,id){if(k==='ahold'){const a=arcOf(id);if(!a||!arcBlocked(a))return closeModal();arcMarkBlocked(a);
+window.arcDeskOpen=function(k,id){if(k==='afirst')return arcFirstOpen();
+ if(k==='ahold'){const a=arcOf(id);if(!a||!arcBlocked(a))return closeModal();arcMarkBlocked(a);
   return openModal(`<div class="h mhd mt">⏸️ A story on the shelf</div>${aCards(a)}<div class="scene brief ibx"><div class="brow"><b>${esc(aTitleOf(a))}</b><br><span class="muted tiny">${esc(arcOutList(a).map(aOutTxt).join(' · '))}. ${a.have} of ${a.need} stops done.${aBeltLost(a)?' The title this story is about is gone.':''}</span></div></div>${arcHoldChoices(a,1)}`)}
  const a=arcHeldOf(id);if(!a)return closeModal();
  openModal(`<div class="h mhd mt">▶️ Ready to pick back up</div>${aCards(a)}<div class="scene brief ibx"><div class="brow"><b>${esc(aTitleOf(a))}</b><br><span class="muted tiny">Everyone's back. ${a.have} of ${a.need} stops done. Resume within ${aWaitLeft(a)} week${aWaitLeft(a)===1?'':'s'}.</span></div></div>${arcBackChoices(a)}${aChoice('C',`arcHoldPick('${a.a}','wait')`,'⏳ "Not yet"','The open slot stays reserved for it.')}`)};

@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1132';
+const APP_VERSION='v1133';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -715,10 +715,10 @@ function remapKeys(st,f){const rv=v=>typeof v==='string'&&BK.test(v)?f(v):v;
 /* each GM's Performance Center, promises and front-office situations are private to them */
 /* v257: the locker-room whisper roll (wsr), the briefing's "what's new" markers (brSig, brBase) and suggested tag teams (tsug) are each GM's own too — kept
    in the shared save, two GMs booking at the same time changed the same field and one of them was refreshed mid-week */
-const PRIV=['training','arcs','arcHeld','opps','arcEv','arcNews','promises','crisis','scout','pitch','trials','pitchNews','pitchBy','pitchLast','pitchK','ocOffer','tapes','follow','tamp','injq','wsr','brSig','brBase','tsug','deskWk','askWk','conAck','arcRec','wkSig','wkBase','wkOpen','prodPin','xrSeen','faxSeen','aceSeen','rdp'];
+const PRIV=['training','arcs','arcHeld','opps','arcEv','arcNews','promises','crisis','scout','pitch','trials','pitchNews','pitchBy','pitchLast','pitchK','ocOffer','tapes','follow','tamp','injq','wsr','brSig','brBase','tsug','deskWk','askWk','conAck','arcRec','wkSig','wkBase','wkOpen','prodPin','xrSeen','faxSeen','aceSeen','rdp','arc1'];
 /* v610: what each GM's own screens remember (who's in their office line this week, contract talks they've waved off, their Recommended arcs, the This week panel's new marks, their production pin) is theirs alone. These used to sit on the shared league, so in a league the first GM to open a week set everyone's office line — the others' non-urgent visitors went missing — and every phone raced to write it at once. A stale shared copy from an older save is dropped (the weekly ones rebuild themselves), except the production pin, which is kept. */
 /* v622: X Redditino's / Fax Hotlineo's recently used posts (xrSeen, faxSeen) are each GM's own too: every phone opening the results picked posts and wrote them to the shared league at once, so the saves collided week after week */
-const PRIV_OWN=['deskWk','askWk','conAck','arcRec','wkSig','wkBase','wkOpen','prodPin','xrSeen','faxSeen','aceSeen','rdp'];
+const PRIV_OWN=['deskWk','askWk','conAck','arcRec','wkSig','wkBase','wkOpen','prodPin','xrSeen','faxSeen','aceSeen','rdp','arc1'];
 function stashPriv(st){st.priv=st.priv||{};const x={};PRIV.forEach(k=>{x[k]=st[k];delete st[k]});st.priv.p=x}
 function liftPriv(st){st.priv=st.priv||{};const x=st.priv.p||{};delete st.priv.p;st.training=Array.isArray(x.training)?x.training:[];st.arcs=Array.isArray(x.arcs)?x.arcs:[];st.arcHeld=Array.isArray(x.arcHeld)?x.arcHeld:[];st.arcNews=Array.isArray(x.arcNews)?x.arcNews:[];st.promises=Array.isArray(x.promises)?x.promises:[];st.crisis=x.crisis||null;st.scout=x.scout||null;st.pitch=x.pitch||null;st.trials=Array.isArray(x.trials)?x.trials:[];st.pitchNews=Array.isArray(x.pitchNews)?x.pitchNews:[];st.pitchBy=x.pitchBy||{};st.pitchLast=x.pitchLast||0;st.pitchK=Array.isArray(x.pitchK)?x.pitchK:[];st.ocOffer=x.ocOffer||null;st.tapes=Array.isArray(x.tapes)?x.tapes:[];st.follow=Array.isArray(x.follow)?x.follow:[];st.tamp=x.tamp||{};st.injq=Array.isArray(x.injq)?x.injq:[];st.opps=Array.isArray(x.opps)?x.opps:[];st.arcEv=Array.isArray(x.arcEv)?x.arcEv:[];['wsr','brSig','brBase','tsug'].forEach(k=>{if(k in x){if(x[k]==null)delete st[k];else st[k]=x[k]}});PRIV_OWN.forEach(k=>{if(x[k]!=null)st[k]=x[k];else if(k!=='prodPin'||k in x)delete st[k]})}
 function toCanon(st){const v=st._view;if(!v)return st;stashPriv(st);remapKeys(st,k=>k==='p'?v.me:k==='ai'?(v.opp||k):k);delete st._view;delete st.gm;delete st.rival;return st}
@@ -1963,7 +1963,7 @@ function applyMatch(m,res,ctx,notes){
    /* reigns matter: ending a long reign makes the new champ; swapping the belt back and forth cheapens it */
    const reign=!ina&&t.won!=null&&cs>=0?AW()-t.won:99;const potato=reign<3;const prevDef=t.def||0;
    const big=ina&&big1&&(fin==='clean'||fin==='upset');if(big){t.prestige=clamp(t.prestige+FIRST_PRES,10,100);t.big=AW()}
-   const pf=presF(t),tier=presTier(t);const gain=(big?FIRST_POP:ina?7:potato?2:4+Math.min(3,prevDef))*pf;if(potato){t.prestige=clamp(t.prestige-8,10,100)}
+   const pf=presF(t),tier=presTier(t);const gain=(big?FIRST_POP:ina?FIRST_TV:potato?2:4+Math.min(3,prevDef))*pf;if(potato){t.prestige=clamp(t.prestige-8,10,100)}
    t.holders=win.slice();t.since=S.week;t.won=AW();t.def=0;win.forEach(id=>{const w=S.w[id];w.pop=clamp(w.pop+gain,1,100);w.mor=clamp(w.mor+8,0,100)});
    const n=ina?`👑 INAUGURAL ${t.n.toUpperCase()} CHAMPION${win.length>1?'S':''}: ${sideName(win)} make${win.length>1?'':'s'} history!`:`🏆 NEW ${t.n.toUpperCase()} CHAMPION${win.length>1?'S':''}: ${sideName(win)}${prevDef>=3?` — ending a ${prevDef}-defense reign`:''}!`;notes.push(n);news(n);
    if(big)notes.push(`👑 ${win.length>1?'Stars are':'A star is'} made! ${tier} belt · +${fmtFans(FIRST_FANS)} fans · big popularity jump`);
@@ -2424,11 +2424,15 @@ function growWord(v){return v>=90?'Rare air':v>=SKILL_AT?'Elite':v>=80?'Gains sl
 function skillUpkeep(){const wk=S.week,tr=new Map((S.training||[]).map(t=>[t.id,t.f]));(S.arcs||[]).forEach(a=>{if(typeof ARCS!=='undefined'&&ARCS[a.k]&&ARCS[a.k].lane==='ring')tr.set(a.a,'ring')});Object.values(S.w).forEach(w=>{if(!w.own||w.inj||w.own==='ai'&&!ON())return;
  if(w.ring>=SKILL_AT&&!(w.bmW===wk&&w.bm>=skillNeed(w.ring))&&tr.get(w.id)!=='ring')w.ring=Math.max(SKILL_AT,w.ring-SKILL_SLIP*(w.ring-80)/10)})}
 function popClimb(p0,g){let p=p0;while(g>1e-6){const lim=p<80?80:p<90?90:1e9;const k=p<80?1:p<90?TOP_K1:TOP_K2;const room=lim-p;const take=Math.min(g,room/k);p+=take*k;g-=take}return p}
-function popTaper(){const W=S.popW;if(!W)return;Object.values(S.w).forEach(w=>{const p0=W[w.id];if(p0==null||!(w.pop>p0)||w.pop<=80)return;w.pop=clamp(popClimb(p0,w.pop-p0),1,100)})}
+function popTaper(){const W=S.popW;if(!W)return;Object.values(S.w).forEach(w=>{const p0=W[w.id];if(p0==null||!(w.pop>p0)||w.pop<=80)return;const k=Math.min(w.pop-p0,(S.popKeep||{})[w.id]||0);w.pop=clamp(popClimb(p0,w.pop-p0-k)+k,1,100)});delete S.popKeep}
+/* v1133: what an arc's payoff gives counts in full (the user's call: the number on the payoff screen is the number they get). Only the rest of the
+   week's gains slow past 80; popCel has the payoff screen end on the week's real popularity */
+function popFull(f){const b={};Object.values(S.w).forEach(w=>b[w.id]=w.pop);const r=f();const K=S.popKeep=S.popKeep||{};Object.values(S.w).forEach(w=>{const g=w.pop-b[w.id];if(g>0)K[w.id]=(K[w.id]||0)+g});return r}
+function popCel(){const go=()=>(S.arcEv||[]).forEach(e=>{const c=e.cel,w=c&&e.w===AW()&&S.w[c.a];if(!w)return;const g=c.p1-c.p0;c.p1=Math.round(w.pop);c.p0=c.p1-g});if(ON())allSeats(go);else go()}
 function popUpkeep(){const a=AW();Object.values(S.w).forEach(w=>{if(!w.own||w.inj||w.pop<UPKEEP_AT||(w.pop>=UPKEEP_TOP?w.feat90:w.feat)===a)return;w.pop=clamp(w.pop-.4*(w.pop-80)/10*(w.carry===a?.5:1),1,100)})}
 function popSnap(){S.popW={};Object.values(S.w).forEach(w=>S.popW[w.id]=Math.round(w.pop*100)/100)}
 function endWeek(notes){cfWeek(notes);
- const wk=S.week;const T=new Set(S.touched);popTaper();popUpkeep();skillUpkeep();beefTick(notes);try{spWeek(notes)}catch(e){console.warn(e)}
+ const wk=S.week;const T=new Set(S.touched);popTaper();popUpkeep();popCel();skillUpkeep();beefTick(notes);try{spWeek(notes)}catch(e){console.warn(e)}
  bothSides(()=>{S.training=[]});
  if(!ON())ownList("ai").filter(w=>!w.inj&&w.ring<AI_TRN).sort((a,b)=>room(b.ring)-room(a.ring)).slice(0,2).forEach(w=>addR(w,trainGain(w.ring)));
  Object.values(S.w).forEach(w=>{
@@ -2938,7 +2942,7 @@ function feudList(b){return Object.entries(S.heat).map(([k,h])=>{const [a,c]=k.s
 /* Classic Dynamite page banner: kicker, big gold title, a key number on the right */
 function pageHead(kick,title,right,o){o=o||{};return `<div class="card phead"><div class="ptop"><span class="dk">${kick}</span>${o.tag?`<span class="livebug"><b>${o.tag}</b>${o.tag2?`<span>${o.tag2}</span>`:''}</span>`:''}</div><div class="phrow"><div class="dround">${title}</div>${right?`<div class="phr">${right}</div>`:''}</div>${o.sub?`<div class="lfl"></div><div class="lfs">${o.sub}</div>`:''}</div>`}
 function homeView(){const sh=curShow();const np=nextPPV();const al=[];
- if(!(S.week===1&&typeof homeEarly==='function'&&homeEarly())){const v=inaugList().filter(t=>!crownHeld(t));if(v.length){const nx=crownNext();const bp=crownPpv();if(nx)al.push({i:'👑',h:`Your ${esc(nx.n)} title needs its first champion.`,btns:[['Crown tonight',`crownBook('${nx.id}')`],bp&&[`Build to ${esc(bp.n)}`,`roadCrown('${nx.id}')`]].filter(Boolean)})}}
+ if(!(S.week===1&&typeof homeEarly==='function'&&homeEarly())&&!crownAsked()){const v=inaugList().filter(t=>!crownHeld(t));if(v.length){const nx=crownNext();const bp=crownPpv();if(nx)al.push({i:'👑',h:`Your ${esc(nx.n)} title needs its first champion.`,btns:[['Crown tonight',`crownBook('${nx.id}')`],bp&&[`Build to ${esc(bp.n)}`,`roadCrown('${nx.id}')`]].filter(Boolean)})}}
  const so=[['See the Office',"go('office')"]];if(inRed('p'))al.push({i:'💸',h:`You're in the red (${money(S.money.p)}): wrestlers' morale is slipping.`,btns:so});else if(S.money.p<0)al.push({i:'🏦',h:`You're overdrawn (${money(S.money.p)}). Paychecks clear down to −${money(redLine('p'))}; below that, morale slips.`,btns:so});
  /* Home: phone.js (homeOrder) and desk.js (homeCols) set the order on screen */
  const lastWk=S.last?(()=>{const L=S.last.pairs?(S.last.pairs.find(p=>p.ratings.p!=null)||{}):S.last;const R=L.ratings||{};/* the night's result as the reveal gave it (most fans gained), and a place in a 3–4 show league */const pl=L.places&&L.places.p,nP=L.places?Object.keys(L.places).length:0;
@@ -2984,6 +2988,15 @@ function crownActs(t,bp){return [['Crown tonight',`crownBook('${t.id}')`,!bp,'Ev
 /* the two ways to fill a vacant belt, on the Titles screen */
 function crownHow(){const n=crownPpv();return `<div class="tlhow"><p><b>Crown tonight:</b> your champion defends right away. Every title match draws extra fans, and good defenses build the belt week by week.</p><p><b>Build to ${n?esc(n.n):'a PPV'}:</b> settle a feud at 🔥${FIRST_HEAT} or more over it with a clean finish. The belt starts Prestigious, ${fmtFans(FIRST_FANS)} fans join and a star is made. A face and a heel in about four segments together get there. The belt stays vacant until then, and if the feud falls short you can still crown a champion without the bonus.</p></div>`}
 /* the game only asks for a plan for the world title (the user's call); the other vacant belts are up to the player, from Titles or a match's Title tab */
+/* the network's "Crown a new champion" while a belt is still vacant (v1133): its executive explains the two ways (openMand, inbox.js), so nothing
+   else asks for a plan until it's delivered */
+function crownAsked(){const md=S.mand&&S.mand.p;return !!(md&&md.k==='newchamp'&&!md.done&&inaugList().some(crownMain))}
+/* the popularity a first champion gains: on TV, or built to a PPV (big), as applyMatch pays it */
+const FIRST_TV=7;
+function crownGain(t,big){return Math.round((big?FIRST_POP:FIRST_TV)*presF({prestige:Math.min(100,(t.prestige||0)+(big?FIRST_PRES:0))}))}
+/* everything each way earns, for the executive's visit */
+function crownWays(){const t=inaugList().find(crownMain),n=crownPpv();if(!t||!n)return '';
+ return `<div class="crw"><div><b>👑 Crown someone tonight</b><ul><li>Your world champion gains up to ${crownGain(t)} popularity</li><li>Title matches draw extra fans, starting tonight</li></ul></div><div><b>🔥 Build to ${esc(n.n)}</b><ul><li>Your world champion gains up to ${crownGain(t,true)} popularity</li><li>${fmtFans(FIRST_FANS)} fans join</li><li>The belt starts Prestigious, so it makes bigger stars</li></ul><small>It takes a feud at 🔥${FIRST_HEAT} and a clean finish.</small></div></div>`}
 function crownMain(t){return t.kind==='singles'&&titleSlot(t).startsWith('worl')}
 function crownNext(){const c=S.card&&S.card.p||[];return inaugList().filter(t=>crownMain(t)&&crownCan(t)&&!crownHeld(t)&&!c.some(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.title===t.id)).sort((a,b)=>b.prestige-a.prestige)[0]||null}
 function crownBtn(t,inBtn){const c=S.card&&S.card.p||[];const i=c.findIndex(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.title===t.id);

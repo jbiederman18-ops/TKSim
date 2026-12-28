@@ -144,7 +144,7 @@ function attnItems(){if(!S||S.phase!=='season')return [];
    add({id:'crn'+t.id,g:A_MUST,ask:1,i:'👑',h:sh1?`Feud at 🔥${x.h} of ${FIRST_HEAT}: not quite there`:`Feud at 🔥${x.h}, but it needs a clean finish`,
     d:sh1?`${t.n} title: ${x.sig?'the match is signed for tonight, so crown':'crown'} a champion tonight without the bonus (Prestigious belt, +${fmtFans(FIRST_FANS)} fans, a star made)${keep?`, or keep building to ${bp.n}`:''}.`:`${t.n} title: win it clean and the belt starts Prestigious.`,
     s:['n',''],gate:false,acts:[x.m?sh1?null:['Open the match',`crownBook('${t.id}')`,1]:['Crown tonight',`roadCrownNow('${t.id}')`,!keep,keep?'A champion now, without the bonus.':''],keep?['Keep building',`roadKeep('${t.id}')`,0,`The match moves to ${bp.n}, ${bp.w-S.week} week${bp.w-S.week>1?'s':''} away, for another shot at the bonus.${net?` Misses the network's deadline (−${fmtFans(MAND_MISS)} fans) unless another belt is crowned tonight.`:''}`]:null].filter(Boolean),where:'🏆 The champions'})});
-  const nx=nt.some(([t])=>crownMain(t))?null:crownNext();
+  const nx=nt.some(([t])=>crownMain(t))||crownAsked()?null:crownNext();
   if(nx)add({id:'inaug',g:A_MUST,ask:1,i:'👑',h:`Your ${nx.n} title needs its first champion`,d:'',
    s:['n',''],gate:false,acts:crownActs(nx,bp),where:'🏆 The champions'});
   const cr=v.filter(on);if(cr.length)add({id:'crowned',g:A_MUST,i:'👑',h:`Crowning a champion: ${cr.map(t=>t.n).join(', ')}`,d:'The winner tonight is the first.',s:['ok','On the card'],gate:false,where:'🏆 The champions',
@@ -366,6 +366,7 @@ function goalBtn(k,md){try{const B='Book it',c=card(),E=emptyMatch(),free=w=>w&&
  const belts=Object.values(S.titles).filter(t=>t.holders.length&&t.holders.every(h=>S.w[h]&&S.w[h].own==='p'&&!S.w[h].inj)).sort((a,b)=>titleIdle(b)-titleIdle(a));
  if(k==='title'||k==='newchamp'){/* a match tonight that could be for a belt already: its Title tab */
   const j=k==='title'?c.findIndex(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.sides&&tableTitle(sl.d)):-1;if(j>=0)return [B,`tcAt(${j},'t')`];
+  if(k==='newchamp'&&crownAsked()){if(inaugList().some(crownHeld))return null;const n=crownNext();if(n)return [B,`crownBook('${n.id}')`]}
   const t=belts.find(t=>t.kind==='singles'&&free(S.w[t.holders[0]]));return t?put(S.w[t.holders[0]]):k==='newchamp'&&inaugList().length?any:null}
  if(k==='tagdef'){const t=belts.find(t=>t.kind!=='singles'&&t.holders.every(h=>free(S.w[h])));return t&&E>=0?[B,`attnBookMatch(${E},'${t.holders[0]}')`]:null}
  if(k==='rookie')return put(ownList('p').filter(w=>w.rookie&&free(w)).sort((a,b)=>b.pop-a.pop)[0]);
