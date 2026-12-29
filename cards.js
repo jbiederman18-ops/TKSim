@@ -167,7 +167,7 @@ window.howtoExampleCard=function(){
  const hb=hlBadge(w);
  const [nameClass,face]=fzCard(w,{tab:'🔥 Rival',tabc:'feud'},{
   pic:lookImg(w),num:true,t:{id:'guide-belt',n:'World title',kind:'singles'},hb,
-  gl:{n:'',say:'A goal that earns a trait'}
+  gl:{n:'2/4',say:'Ambition progress: 2 of 4'}
  });
  return `<div class="tkc fz fc ch hln ${nameClass}">${face}</div>`;
 };

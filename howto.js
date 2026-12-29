@@ -153,12 +153,12 @@ ${oneDiv()?'':`<p><b>Divisions:</b> in a head-to-head game each show has six tit
 
 function howtoCard(){
  const notes=[
-  ['Style mark','How they wrestle and which crowd they draw. The spade shows the Ace or progress toward it.'],
-  ['Headliner','Gold star and squares show who brings extra fans in the main event.'],
-  ['Ambition','The target marks a goal this booking can advance to earn a trait.'],
-  ['Booking strip and belt','The strip can flag a rival or a request. The belt marks a champion.'],
-  ['Name and condition','Blue underline for a face, red for a heel. The bolt shows stamina. Mood or injury can appear here too.'],
-  ['R · M · P','Ring helps matches, Mic helps promos and Pop is popularity, which draws Casuals.']
+  ['Style and crowd','The gear means Technical. Pair technicians to reach Technical Purists. A full spade marks your Ace. Gold pieces show progress toward crowning one.'],
+  ['Gold star · Headliner','Count the filled squares. One is Proven, two Major, three Elite, four Legendary. Higher ranks bring more fans in the main event.'],
+  ['Target · Ambition','2/4 means two of four requirements are met for this part of the goal. Check the wrestler’s profile to see what to book next.'],
+  ['Flame and belt','The strip gives a booking reason. More flames mean a hotter feud. A belt marks a champion. Put it on the line in the Title tab.'],
+  ['Underline and bolt','Blue means face, red means heel. ⚡72 means 72 stamina left. Green is Fresh, gold is Tired, red is Exhausted. Rest wrestlers who run low.'],
+  ['R · M · P','R is Ring for matches. M is Mic for promos. P is Popularity, which draws Casuals. The picker highlights Ring or Mic for the segment you’re booking.']
  ];
  return `<figure class="ht-card-guide">
  <figcaption>Read a wrestler card</figcaption>
@@ -167,7 +167,7 @@ function howtoCard(){
    ${howtoExampleCard()}
    ${notes.map((_,i)=>`<span class="ht-pin ht-pin-${i+1}">${i+1}</span>`).join('')}
   </div>
-  <ol>${notes.map(([label,body])=>`<li><b>${label}</b> ${body}</li>`).join('')}</ol>
+ <ol>${notes.map(([label,body])=>`<li><b>${label}.</b> ${body}</li>`).join('')}</ol>
  </div>
  </figure>`;
 }
