@@ -159,6 +159,19 @@ function tcCard(w,o){o=o||{};/* o.goal: the trait goal this segment can move alo
  return `<div class="${cls}" data-tcw="${w.id}" ${o.attr||''} tabindex="0" role="button" aria-label="${esc(w.name)}, ${w.al==='f'?'face':'heel'}, ring ${Math.round(w.ring)}, mic ${Math.round(w.mic)}, pop ${Math.round(w.pop)}${t?', '+esc(t.n)+' champion':''}${typeof fgWord==='function'?(fgUnd(w)?', undiscovered':', '+esc(fgWord(w))+' fans'):''}${num?`, stamina ${sta(w)}`:''}${gl?', ambition, '+esc(gl.say):''}, ${cw}${o.tab?', '+esc(o.tab):''}">
  ${body}${o.mark||''}</div>`}
 window.tcCard=tcCard;
+/* The rulebook’s read-only Book card uses the same face renderer as a wrestler in the picker. */
+window.howtoExampleCard=function(){
+ const w={id:'guide-card',name:'Riley Cross',g:'M',al:'f',own:'p',fgc:'tech',
+  ring:82,mic:64,pop:76,fat:28,mor:70,sr:{e:Infinity,p:.22},
+  look:{f:{b:'athletic',o:'crossed',h:'side',g:'singlet'}}};
+ const hb=hlBadge(w);
+ const [nameClass,face]=fzCard(w,{tab:'🔥 Rival',tabc:'feud'},{
+  pic:lookImg(w),num:true,t:{id:'guide-belt',n:'World title',kind:'singles'},hb,
+  gl:{n:'',say:'A goal that earns a trait'}
+ });
+ return `<div class="tkc fz fc ch hln ${nameClass}">${face}</div>`;
+};
+
 window.tcMini=w=>w&&on()?`<span class="tcmini">${tcCard(w,{noWear:true})}</span>`:'';
 
 /* v280: every wrestler tile in the game (free agents, the draft, pickers, editor slots) is a card when the table is on */
