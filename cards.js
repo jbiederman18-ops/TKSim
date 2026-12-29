@@ -1093,20 +1093,19 @@ html.lk-hy .wd-pic.tcwd:after{display:none}.fz .tcstrp{display:flex;flex-directi
 .tkc:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 /* the table */
 .tcrord{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
-.tcs{position:relative;display:grid;grid-template-columns:16px 1fr;background:var(--info-panel);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;transition:box-shadow .2s,background .2s}
+.tcs{position:relative;display:grid;grid-template-columns:16px 1fr;background:#141417;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;transition:box-shadow .2s,background .2s}
 .tcs.act{box-shadow:inset 0 0 0 2px var(--gold)}.tcs.drag-ok{box-shadow:inset 0 0 0 1px rgba(242,193,78,.45)}.tcs.over{box-shadow:inset 0 0 0 3px var(--gold);background:#1d1a12}
-.tcs .tcnum{background:#202025;color:var(--gold);font:900 italic 12px/1 'BC',sans-serif;display:flex;align-items:center;justify-content:center;touch-action:none}.tcs.opt .tcnum{background:#1d1e23}.tcs.me .tcnum{background:var(--red);color:#fff}
+.tcs .tcnum{background:#2a2a30;color:var(--gold);font:900 italic 12px/1 'BC',sans-serif;display:flex;align-items:center;justify-content:center;touch-action:none}.tcs.opt .tcnum{background:#1d1e23}.tcs.me .tcnum{background:var(--red);color:#fff}
 .tcs .tcin{padding:9px 12px 12px;min-width:0}
 .tcs .tchd{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap}.tcs .tctl{order:3;flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap}.tcs .tcmat.many .tkc{--w:62px}.tcs .tcmat.many .tcdrop{width:62px}.tcs .tcmat.many .tcs [data-tcon].over .tcf{box-shadow:0 0 0 3px rgba(242,193,78,.35)}.tcs [data-tcon].over{transform:scale(1.05)}
 .tcdrop.mini{width:30px}.tcs .tclb{flex:1;min-width:0;font:800 italic 14px/1.1 'BC',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
 .tcs .tctl .tell{margin:0}.tcs .tcbk{font:800 italic 12px/1 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px 3px;background:var(--gold);color:#111;clip-path:var(--slant)}.tcs.opt .tcbk{background:none;color:var(--gold);box-shadow:inset 0 0 0 1.5px var(--gold)}.tcs .tcopt{font:500 12px/1 'Barlow',sans-serif;letter-spacing:0;text-transform:none;color:var(--mut);margin-left:4px}
-.tcs .tcclr{flex:none;width:28px;height:26px;margin-left:6px;padding:0;border:0;background:var(--s3,#2a2a30);color:#9c978d;font:700 13px/1 sans-serif;cursor:pointer}.tcs .tcclr:active{color:#fff}
+.tcs .tcclr{flex:none;width:28px;height:26px;margin-left:6px;padding:0;border:0;background:var(--s2,#26262b);color:#9c978d;font:700 13px/1 sans-serif;cursor:pointer}.tcs .tcclr:active{color:#fff}
 .tcs .tcdet{font:800 italic 13px/1 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px 5px;background:transparent;color:var(--gold);box-shadow:inset 0 0 0 1.5px var(--gold);clip-path:var(--slant);border:0;cursor:pointer}
 .tcwant{display:flex;align-items:center;gap:8px;width:100%;margin:12px 0 0;padding:8px 10px;border:0;background:rgba(242,193,78,.12);box-shadow:inset 3px 0 0 var(--gold);color:var(--text);font:600 14px/1.3 'Barlow',sans-serif;text-align:left}button.tcwant{cursor:pointer;touch-action:manipulation}.tcwant>span:nth-child(2){flex:1;min-width:0}.tcwant b{color:var(--gold)}.tcwant .twy{color:var(--gold);font-weight:800}.tcwant.ok{padding:0;background:none;box-shadow:none;color:var(--mut)}.tcwant.ok>span:nth-child(2){flex:none}.tcwant.ok .twy{color:var(--good)}.dkrow>.tcwant{grid-column:1/-1;grid-row:3}
 .tcwhy.arcw{color:var(--gold)}.tx.arcw{box-shadow:inset 0 0 0 3px var(--gold)}.tx.arcw:not(.on){background:#2a2312}.tctab.arcw::after{content:'';display:inline-block;width:7px;height:7px;margin-left:5px;background:var(--gold);vertical-align:middle}.tctab.on.arcw::after{background:currentColor}
-.tcs .tcsum{font-size:13px;color:var(--info-muted);margin-top:3px}.tcs .tcsum b{color:var(--text);font-weight:600}
-/* v1140: the shared card tray alone takes the raised charcoal; padding is offset by its horizontal margin so tags fit at the same width. */
-.tcs .tcmat{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;row-gap:16px;margin:7px -6px 0;padding:7px 6px;background:var(--s2)}
+.tcs .tcsum{font-size:13px;color:var(--mut);margin-top:3px}.tcs .tcsum b{color:var(--text);font-weight:600}
+.tcs .tcmat{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;row-gap:16px;margin-top:14px}
 .tcs .tcside{display:flex;gap:4px;align-items:stretch;position:relative}.tcs .tcside .tkc{--w:76px}
 .tcs .tcvs{font:900 italic 18px/1 'BC',sans-serif;color:var(--red)}
 .tcdrop{flex:none;width:76px;aspect-ratio:3/4;border:2px dashed #3d3e46;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;font:800 italic 12px/1.1 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);transition:border-color .15s,background .15s,color .15s}
@@ -1114,12 +1113,12 @@ html.lk-hy .wd-pic.tcwd:after{display:none}.fz .tcstrp{display:flex;flex-directi
 @keyframes tcpulse{50%{background:rgba(242,193,78,.15)}}
 .tcs .tcmods{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 0;margin-top:12px}
 /* v689: stipulation · finish · run-in read as links on the row itself (the desktop booking desk's look), a dot between each */
-.tcs .tcm{padding:3px 0;background:none;font:600 13.5px/1.3 'Barlow',sans-serif;letter-spacing:0;text-transform:none;color:#cfc9bc;text-decoration:underline dotted rgba(255,255,255,.3);text-underline-offset:3px}.tcs .tcm.g{color:var(--gold)}.tcs .tcm.seen{color:#f0a35e;text-decoration:none}.tcs .tcm.hl{text-decoration:none!important}.tcs .tcm.q{color:var(--info-action)}
+.tcs .tcm{padding:3px 0;background:none;font:600 13.5px/1.3 'Barlow',sans-serif;letter-spacing:0;text-transform:none;color:#cfc9bc;text-decoration:underline dotted rgba(255,255,255,.3);text-underline-offset:3px}.tcs .tcm.g{color:var(--gold)}.tcs .tcm.seen{color:#f0a35e;text-decoration:none}.tcs .tcm.hl{text-decoration:none!important}.tcs .tcm.q{color:var(--mut)}
 /* a dot hangs before each link; the one that starts a line falls in the clipped margin, so no line starts with a dot (desk.js does the same) */
 @media (max-width:1099px){.tcs .tcmods{margin-left:-22px;clip-path:inset(-10px -10px -10px 22px)}.tcs .tcmods .tcm{position:relative;margin-left:22px}.tcs .tcmods .tcm::before{content:'·';position:absolute;left:-22px;width:22px;text-align:center;color:#55524c;text-decoration:none}}
 /* v641: the quality read — right under the wrestlers, straight on the row (v689: no box), each part with what's carrying it */
 .tcmeat .fg-beef .fgi{width:14px;height:14px;margin:-2px 4px 0 0;vertical-align:middle}
-.tcs .tcpl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px;margin-top:14px;font:800 italic 13px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#a9a397}.tcs .tcpl>span{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;white-space:nowrap}.tcs .tcpl>span>.pipm{margin-top:auto;display:flex;width:100%;max-width:68px}.tcs .tcpl>span>.pipm i{flex:1 1 0;min-width:0}.tcs .tcpl .pipm i{width:12px;height:7px;transition:none}.tcs .tcpl .pipm:not(.q) i:not(.on){background:var(--info-pip)}@media (max-width:359px){.tcs .tcpl{font-size:12px;letter-spacing:.01em}}/* Star power fits its quarter on the narrowest phones */
+.tcs .tcpl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px;margin-top:14px;font:800 italic 13px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#a9a397}.tcs .tcpl>span{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;white-space:nowrap}.tcs .tcpl>span>.pipm{margin-top:auto;display:flex;width:100%;max-width:68px}.tcs .tcpl>span>.pipm i{flex:1 1 0;min-width:0}.tcs .tcpl .pipm i{width:12px;height:7px;transition:none}@media (max-width:359px){.tcs .tcpl{font-size:12px;letter-spacing:.01em}}/* Star power fits its quarter on the narrowest phones */
 .tcs .tcpl .tcpc{grid-column:1/-1;display:block;white-space:normal;margin-top:-2px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--gold2);letter-spacing:.04em}
 button.tcm{border:0;margin:0;cursor:pointer;color:inherit;touch-action:manipulation}
 .tctabs{gap:0;padding-bottom:12px}
@@ -1236,11 +1235,10 @@ html.tcards.lk-hy .hyb i{transform:none}html.tcards.lk-hy nav.tabs button.on:bef
 .tcbk2{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--bw,66px);aspect-ratio:5/7;border-radius:3px;background:#0c0c0e var(--cardbg) center/cover;box-shadow:inset 0 0 0 1.5px var(--gold3),0 6px 14px rgba(0,0,0,.5);font:900 italic calc(var(--bw,66px)*.36)/1 'BC',sans-serif;color:var(--gold)}
 html.tcards.lk-hy .showcard{background:linear-gradient(rgba(0,0,0,.62),rgba(0,0,0,.62)),#0c0c0e var(--cardbg) center/cover;box-shadow:inset 0 4px 0 var(--red),inset 0 0 0 1px var(--gold3);padding-bottom:16px}html.tcards.lk-hy .showcard .kicker{color:var(--gold)}html.tcards.lk-hy .showcard .kicker i{background:var(--red);box-shadow:0 0 8px var(--red)}
 html.tcards .bstrip .bsn{display:flex;align-items:center}.tcstk{position:relative;display:block;width:42px;height:58px}.tcstk .tcbk2{position:absolute;inset:0;--bw:42px}.tcstk .tcbk2:first-child{transform:rotate(-8deg) translate(-3px,2px)}.tcstk .tcbk2:last-child{transform:rotate(5deg) translate(3px,0)}
-/* menu screens (v283): informational tiles use the original dark charcoal; only card display areas are raised */
-html.tcards.lk-hy .card:not(.showcard):not(.ttape){background:var(--info-panel);border:0;box-shadow:inset 0 0 0 1px var(--line)}
-html.tcards.lk-hy .card.attn,html.tcards.lk-hy .card.hneed{--mut:var(--info-muted)}
+/* menu screens (v283): every panel is the same flat tile as the table, headed by a gold label */
+html.tcards.lk-hy .card:not(.showcard):not(.ttape){background:#141417;border:0;box-shadow:inset 0 0 0 1px var(--line)}
 html.tcards.lk-hy .card.mine{box-shadow:inset 3px 0 0 var(--gold),inset 0 0 0 1px var(--line);border-top:0}
-html.tcards.lk-hy .card.warn,html.tcards.lk-hy .card.bstrip.hot{background:var(--info-panel);border-top:0;box-shadow:inset 3px 0 0 var(--red),inset 0 0 0 1px var(--line)}
+html.tcards.lk-hy .card.warn,html.tcards.lk-hy .card.bstrip.hot{background:#141417;border-top:0;box-shadow:inset 3px 0 0 var(--red),inset 0 0 0 1px var(--line)}
 html.tcards.lk-hy .card .h.small{font:800 13px/1.2 'BC','Barlow Condensed',sans-serif!important;font-style:italic!important;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
 html.tcards.lk-hy .bstrip .bst b{font:900 italic 19px/1 'BC',sans-serif;text-transform:uppercase}html.tcards.lk-hy .bstrip .bsn{color:var(--gold)}
 .tcrow .tkc.tccon{--w:92px;width:92px}.tcmore{flex:none;width:92px;aspect-ratio:5/7;border:2px dashed #3d3e46;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:800 italic 12px/1.1 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;text-align:center;cursor:pointer;padding:6px}.tcmore b{font-size:24px;color:var(--gold)}
@@ -1269,7 +1267,7 @@ html.tcards #modal .sd .sdc>:not(.sdph){z-index:3}
 @media(min-width:620px){.tcrg{grid-template-columns:repeat(5,1fr)}html.tcards .tcrg .tkc{--w:112px}}
 .tlrow .tlc{display:flex;gap:4px;flex:none}.tlrow .tlc .tkc{--w:58px}
 .tcfan{display:flex;justify-content:center;gap:8px;margin:14px 0 4px}.tcfan .tkc{--w:min(24vw,96px)}.tcfan .tkc:nth-child(1){transform:rotate(-5deg) translateY(4px)}.tcfan .tkc:nth-child(3){transform:rotate(5deg) translateY(4px)}
-.tcrow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 8px;margin:0 -2px;background:var(--s2)}.tcrow::-webkit-scrollbar{display:none}.tcrow .tkc{--w:84px}
+.tcrow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 8px;margin:0 -2px}.tcrow::-webkit-scrollbar{display:none}.tcrow .tkc{--w:84px}
 /* the pick sheet (v280) */
 .tcscrim{position:fixed;inset:0;z-index:14;background:rgba(0,0,0,.45)}.tcscrim.enter{animation:tcfade .2s ease both}@keyframes tcfade{from{opacity:0}}
 .tcdock.tcsheet{position:fixed;left:0;right:0;bottom:0;z-index:15;max-width:640px;margin:0 auto;padding:6px 0 env(safe-area-inset-bottom,0px);max-height:min(66vh,600px);display:flex;flex-direction:column;background:#15161a;box-shadow:0 -1px 0 var(--gold3)}.tcdock.tcsheet.enter{animation:tcup .3s cubic-bezier(.2,.9,.3,1) both}
@@ -1290,7 +1288,7 @@ html.tcards #modal .sd .sdc>:not(.sdph){z-index:3}
 .tcfgr .chip.fgc{min-width:40px;padding-left:9px;padding-right:9px;display:flex;align-items:center;justify-content:center}.chip.fgc .fgi{margin:0;width:18px;height:18px}.chip.fgc.on span{color:#140f02}
 .tcsc,.tcshc{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 16px 10px}.tcsc::-webkit-scrollbar,.tcshc::-webkit-scrollbar{display:none}.tcsc .chip,.tcshc .chip{flex:none;margin:0}
 .tcsb{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-top:1px solid var(--line);touch-action:pan-y}
-.tcgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px;justify-items:center;padding:14px 12px 20px;container-type:inline-size;background:var(--s2)}
+.tcgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px;justify-items:center;padding:14px 12px 20px;container-type:inline-size}
 html.tcards .tcgrid .tkc{--w:min(29vw,118px);--w:min(calc((100cqw - 40px)/3),150px)}/* v346: cards fill their column instead of floating in gaps */html.tcards .tcgrid .tkc{width:var(--w)}
 .tcgrid .tkc:active{transform:scale(.95)}/* v335: only the first rows deal in (the rest are below the fold anyway) — thirty cards animating at once was the early-swipe stutter */
 .tcgrid .tkc.deal{animation:tcdeal .32s cubic-bezier(.2,.9,.3,1.15) backwards}

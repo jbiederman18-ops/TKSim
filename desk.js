@@ -285,7 +285,7 @@ const css3=`
  body:not(.tv) main.t-book .dkrow>.tchd .tcclr{width:auto;height:auto;margin-left:4px;padding:0 2px;background:none;font-size:13px;color:var(--mut)}
  body:not(.tv) main.t-book .dkrow>.tchd .tcclr:hover{color:#e5463b}
  body:not(.tv) main.t-book .dkrow>.dka{grid-column:1;grid-row:2;min-width:0}
- body:not(.tv) main.t-book .dkrow>.tcmat{grid-column:2;grid-row:2;margin:0 -6px;padding-block:5px;justify-content:flex-start;gap:10px;row-gap:10px}
+ body:not(.tv) main.t-book .dkrow>.tcmat{grid-column:2;grid-row:2;margin:0;justify-content:flex-start;gap:10px;row-gap:10px}
  body:not(.tv) main.t-book .dkrow>.dkc{grid-column:3;grid-row:2;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;border-left:1px solid var(--line);padding-left:24px}
  body:not(.tv) main.t-book .dkrow>.dkc>:not(:first-child){margin-top:8px}
  /* the cards, big enough to read */
@@ -300,7 +300,7 @@ const css3=`
  body:not(.tv) main.t-book .dkrow>.dka .tcmods{display:flex;flex-wrap:wrap;gap:2px 0;margin-top:10px;margin-left:-20px;clip-path:inset(-8px -8px -8px 20px)}
  /* a dot hangs before each link; the one that starts a line falls in the clipped margin, so no line starts or ends on a dot */
  body:not(.tv) main.t-book .dkrow>.dka .tcmods .tcm{background:none;clip-path:none;padding:2px 0;font:600 12.5px/1.3 'Barlow',sans-serif;letter-spacing:0;text-transform:none;color:#cfc9bc;text-decoration:underline dotted rgba(255,255,255,.25);text-underline-offset:3px;position:relative;margin-left:20px}
- body:not(.tv) main.t-book .dkrow>.dka .tcmods .tcm.q{color:var(--info-action)}body:not(.tv) main.t-book .dkrow>.dka .tcmods .tcm.seen{color:#f0a35e;text-decoration:none}
+ body:not(.tv) main.t-book .dkrow>.dka .tcmods .tcm.q{color:var(--mut)}body:not(.tv) main.t-book .dkrow>.dka .tcmods .tcm.seen{color:#f0a35e;text-decoration:none}
  body:not(.tv) main.t-book .dkrow>.dka .tcmods .tcm.g{background:none;color:var(--gold)}
  body:not(.tv) main.t-book .dkrow>.dka .tcmods .tcm:hover{color:var(--gold);filter:none}
  body:not(.tv) main.t-book .dkrow>.dka .tcmods .tcm::before{content:'·';position:absolute;left:-20px;width:20px;text-align:center;color:#55524c;text-decoration:none}

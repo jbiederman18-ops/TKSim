@@ -819,7 +819,7 @@ html.lk-hy .hysub{font-size:12.5px;color:var(--mut)}
    (no glows or gradients), heavy italic type, gold for what you act on, red for live and the main event, and full-bleed
    banners with a slanted bottom edge for the show and every screen's header. Scoped to html.lk-hy so it outranks the base
    sections above, which hold only what this block builds on (v510 removed every base declaration it overrides). ===== */
-html.lk-hy{--bg:#09090a;--st1:#151518;--st2:#151518;--s2:#1e1e22;--info-panel:#141417;--info-muted:#aaa7a0;--info-action:#c7c3ba;--info-pip:#38383f;--s3:#2a2a30;--line:#24242a;--gold:#f2c14e;--gold2:#f5cf68;--gold3:#a8842e;--red:#c8302a;--red2:#8f1d18;--ember:#e8662a;--ink:#09090a;--text:#f4f1ea;--mut:#a3a09a;--good:#5fcf8c;--bad:#ef6f66;--face:#5aa8ec;--heel:#ef5b52;
+html.lk-hy{--bg:#09090a;--st1:#151518;--st2:#151518;--s2:#1e1e22;--s3:#2a2a30;--line:#24242a;--gold:#f2c14e;--gold2:#f5cf68;--gold3:#a8842e;--red:#c8302a;--red2:#8f1d18;--ember:#e8662a;--ink:#09090a;--text:#f4f1ea;--mut:#a3a09a;--good:#5fcf8c;--bad:#ef6f66;--face:#5aa8ec;--heel:#ef5b52;
  --grain:none;--grunge:none;
  --cut:none;--slant:none;--sl:none;--band:none;
  /* a 2px outline (evenodd: outer edge, then the inner edge) */
