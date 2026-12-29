@@ -1759,13 +1759,14 @@ function arcRecs(ready){const wk=AW();const cash=()=>(S.money&&S.money.p)||0;con
 function arcRecHtml(ready){if(aFull())return `<div class="arec1">⭐ This week's pitches · <b>both arc slots in use</b></div>`;
  const l=arcRecs(ready);if(!l.length)return '';
  return `<div class="arec"><div class="arech">⭐ This week's pitches</div>${l.map(e=>{const w=aW(e.id);const x=arcOffer(e.id).find(y=>y.k===e.k);const D=aDK(e.k);
-  return `<button class="arr" onclick="arcCast('${e.id}','${e.k}')">${typeof face==='function'?face(w):''}<span class="arrt"><b>${esc(w.name)}</b><span>${D.i} ${esc(aName(e.k))}${(()=>{const so=(ARC_STORY[e.k]||[]).find(y=>y.id===arcStoryPick(e.k,e.id,null,x&&x.b));return so&&so.hook&&!aSame(so.hook,aName(e.k))?` · <i>${esc(so.hook)}</i>`:''})()}</span><span class="arrw"><em>${esc(e.t)}</em>${e.ppv?`<small>Pays off at ${esc(e.ppv)}</small>`:''}</span></span><span class="arrp">${money(aCost(e.k,e.id,x))}<i>›</i></span></button>`}).join('')}</div>`}
+  return `<button class="arr" onclick="arcCast('${e.id}','${e.k}')">${typeof face==='function'?face(w):''}<span class="arrt"><b>${esc(w.name)}</b><span>${D.i} ${esc(aName(e.k))}${(()=>{const so=(ARC_STORY[e.k]||[]).find(y=>y.id===arcStoryPick(e.k,e.id,null,x&&x.b));return so&&so.hook&&!aSame(so.hook,aName(e.k))?`<i>${esc(so.hook)}</i>`:''})()}</span><span class="arrw"><em>${esc(e.t)}</em>${e.ppv?`<small>Pays off at ${esc(e.ppv)}</small>`:''}</span></span><span class="arrp">${money(aCost(e.k,e.id,x))}<i>›</i></span></button>`}).join('')}</div>`}
 /* the Office keeps a pointer; the arcs live on their own tab */
 {const st=document.createElement('style');st.textContent=`
 .akick{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-family:'BC','Barlow Condensed',sans-serif;font-weight:800;font-style:italic;text-transform:uppercase;letter-spacing:.06em;color:var(--gold2);font-size:14px}
 .akick small{color:rgba(255,255,255,.55);font-size:12px;font-style:normal;font-weight:700;text-align:right}
-.ahd{font-family:system-ui,sans-serif;font-weight:550;font-style:normal;font-size:18px;line-height:1.48;letter-spacing:normal;text-transform:none;overflow-wrap:anywhere;color:#fff;margin:8px 0}
-.ahd.sm{font-size:16px;margin:4px 0 8px}.adsc{margin:0 0 8px}
+.ahd,.apst,.aphk,.arrt>span i{font:700 20px/1.4 'BC','Barlow Condensed',sans-serif;letter-spacing:normal;text-transform:none;overflow-wrap:anywhere;color:#fff}
+.ahd{margin:8px 0}
+.ahd.sm{margin:4px 0 8px}.adsc{margin:0 0 8px}
 .atrk{display:flex;align-items:center;margin:10px 4px 6px}
 .atn{width:16px;height:16px;flex:none;transform:rotate(45deg);border:2px solid rgba(255,255,255,.28);display:grid;place-items:center;background:#141418}
 .atn span{transform:rotate(-45deg);font:800 10px/1 'Barlow',sans-serif;color:rgba(255,255,255,.55)}
@@ -1839,13 +1840,13 @@ function arcRecHtml(ready){if(aFull())return `<div class="arec1">⭐ This week's
 .apgh{display:flex;align-items:center;gap:10px;padding:9px 8px 9px 12px}
 .apgm{flex:1;min-width:0}.apgn{font:800 italic 15px/1.15 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--gold2)}
 .apgn em{font-style:normal;font-weight:700;font-size:11px;letter-spacing:.06em;color:rgba(255,255,255,.5);margin-left:4px}
-.aphk{margin-top:3px;font:700 15px/1.25 'Barlow',sans-serif;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.arrt>span i{font-style:normal;color:#fff;font-weight:700}
+.aphk{margin-top:3px}
+.arrt>span i{display:block}
 .apgr{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}.apgr small{font:700 12px/1 'Barlow',sans-serif;color:rgba(255,255,255,.55);white-space:nowrap}.apgr>i{display:none}
 .apfc .fav{width:36px;height:46px;margin:0 0 0 3px}html.tcards.lk-hy .apfc .fav{width:36px;height:50px}html.tcards.lk-hy .arr .fav{width:50px;height:70px}.appr{display:block;margin-top:4px;font:700 12px/1 'Barlow',sans-serif;color:rgba(255,255,255,.55)}
 @media (min-width:1100px){.arec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px}.arech{grid-column:1/-1}.arec .arr{border-top:0}.apg:not(.on){display:flex;align-self:stretch}}.apfc .fav:first-child{margin-left:0}
 .apfc{display:flex;align-items:center}.apmore{font:800 11px 'Barlow',sans-serif;color:rgba(255,255,255,.55);margin-left:4px}
-.apst{margin:10px 0 2px;font:700 italic 15px/1.25 'Barlow',sans-serif;color:#fff}
+.apst{margin:10px 0 2px}
 .apw2 .apc{font:700 11px/1 'Barlow',sans-serif;color:rgba(255,255,255,.55);font-style:normal}.apw2.dim{opacity:.45}
 .arech{font:800 italic 15px/1 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--gold2);margin-bottom:4px}
 .arec1{font:800 italic 14px/1.2 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.05em;color:rgba(255,255,255,.55)}.arec1 b{color:rgba(255,255,255,.8)}
