@@ -925,7 +925,7 @@ html.lk-hy .roh-x .chip.on{background:#b3161d!important}
 html.lk-hy .res-hd{background:#1a1a1e;padding:16px 12px 16px}html.lk-hy .res-hd .livebug b{background:var(--red);color:#fff}html.lk-hy .lvhd{background:var(--red);border:0;box-shadow:none;clip-path:var(--band);padding-bottom:26px}
 html.lk-hy .wdt .tt-bg{color:rgba(255,255,255,.08)}
 /* v450: the draft matches the rest of the game — Tale of the tape is a dark band like the wrestler profile (gold kicker, stats as one plain line), the tabs line up with every other chip row, big board names read like Tonight's card */
-html.lk-hy .card.ttape{background:#1a1a1e;border:0;box-shadow:none;clip-path:var(--band);padding-bottom:26px}
+html.lk-hy .card.ttape{background:var(--s2);border:0;box-shadow:none;clip-path:var(--band);padding-bottom:26px}
 html.lk-hy .ttape .tt-k{color:var(--gold);font-style:italic;font-weight:800}
 html.lk-hy .ttape .tt-g{gap:0}
 html.lk-hy .ttape .tt-g div{background:none;padding:2px 0}
@@ -941,7 +941,7 @@ html.lk-hy .ttape .btn.sec,html.lk-hy .lvhd .btn.sec{background:rgba(0,0,0,.3)}
 html.lk-hy .ttape .btn:not(.sec):disabled{opacity:1;background:#2a2a30;color:#c9c3b6}
 html.lk-hy .lvhd .lvn,html.lk-hy .lvhd .muted{color:#fff}
 html.lk-hy .lvvs{color:#fff}
-html.lk-hy .wd-top.wdt{background:#1a1a1e;clip-path:var(--band);padding-bottom:24px}
+html.lk-hy .wd-top.wdt{background:var(--s2);clip-path:var(--band);padding-bottom:24px}
 html.lk-hy .wdt .tt-k{color:var(--gold)}
 html.lk-hy .rticks{gap:3px}
 html.lk-hy .rticks i{height:6px;background:var(--s3)}
