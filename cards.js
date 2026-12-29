@@ -156,7 +156,7 @@ function tcCard(w,o){o=o||{};/* o.goal: the trait goal this segment can move alo
  /* a pixel wrestler in Meatopia: the card wears their city's colours (sbsmode.js) */const pic=hasPhoto(w)?portrait(w):'',px=pic.includes('class="ct-');
  let cls=['tkc',px?'pxc '+fgHome(w):'',w.al==='f'?'fc':'hl',t?'ch':'',worn?'worn':'',o.used?'used':'',o.cls||''].join(' ');
  /* the gold headliner banner (starraise.js), top right; a tab beside it gets narrower, a Debut flag drops under it */const hb=!o.nofg&&typeof hlBadge==='function'?hlBadge(w):'';if(hb)cls+=' hln';cls+=' fz';if(!w.inj)cls=cls.replace(' worn','');const [nk,body]=fzCard(w,o,{pic,num,t,cw,cc,hb,gl});if(nk)cls+=' '+nk;
- return `<div class="${cls}" data-tcw="${w.id}" ${o.attr||''} tabindex="0" role="button" aria-label="${esc(w.name)}, ring ${Math.round(w.ring)}, mic ${Math.round(w.mic)}, pop ${Math.round(w.pop)}${t?', '+esc(t.n)+' champion':''}${typeof fgWord==='function'?(fgUnd(w)?', undiscovered':', '+esc(fgWord(w))+' fans'):''}${num?`, stamina ${sta(w)}`:''}${gl?', ambition, '+esc(gl.say):''}, ${cw}${o.tab?', '+esc(o.tab):''}">
+ return `<div class="${cls}" data-tcw="${w.id}" ${o.attr||''} tabindex="0" role="button" aria-label="${esc(w.name)}, ${w.al==='f'?'face':'heel'}, ring ${Math.round(w.ring)}, mic ${Math.round(w.mic)}, pop ${Math.round(w.pop)}${t?', '+esc(t.n)+' champion':''}${typeof fgWord==='function'?(fgUnd(w)?', undiscovered':', '+esc(fgWord(w))+' fans'):''}${num?`, stamina ${sta(w)}`:''}${gl?', ambition, '+esc(gl.say):''}, ${cw}${o.tab?', '+esc(o.tab):''}">
  ${body}${o.mark||''}</div>`}
 window.tcCard=tcCard;
 window.tcMini=w=>w&&on()?`<span class="tcmini">${tcCard(w,{noWear:true})}</span>`:'';
@@ -1025,9 +1025,9 @@ watch();
 /* ---------------- styles ---------------- */
 const css=document.createElement('style');css.textContent=`
 html.tcards .tkc{--w:92px;position:relative;flex:none;width:var(--w);aspect-ratio:5/7;max-width:100%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .3s cubic-bezier(.2,.9,.3,1.2),opacity .2s;cursor:pointer}
-/* the border all the way round says face or heel (--bd): a muted blue or red (v1130: the bright --face and --heel glared in a grid), gold while the card is picked */
-.tkc{--bd:#3f6f99}.tkc.hl{--bd:#994842}html.tcards .tkc:is(.sel,.tcghost){--bd:var(--gold)}
-.tkc .tcf{position:absolute;inset:0;overflow:hidden;border:max(1px,calc(var(--w)*.038)) solid var(--bd);border-radius:calc(var(--w)*.075);background:#111 var(--cardbg) center/cover;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 5px 12px rgba(0,0,0,.6)}
+/* Black chrome stays neutral. The name underline carries alignment even when picked or when stats hide. */
+.tkc{--bd:transparent;--side:#68b9ff}.tkc.hl{--side:#f36a5c}html.tcards .tkc:is(.sel,.tcghost){--bd:var(--gold)}
+.tkc .tcf{position:absolute;inset:0;overflow:hidden;border:max(1px,calc(var(--w)*.028)) solid var(--bd);border-radius:calc(var(--w)*.075);background:var(--cardbg) center/cover padding-box,linear-gradient(125deg,#18191c,#70727b 14%,#292a2d 25%,#0a0a0b 52%,#48494f 74%,#18191e 90%) border-box;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 5px 12px rgba(0,0,0,.6)}
 .tkc .tcg{position:absolute;right:-6px;top:13%;font:900 italic calc(var(--w)*.62)/.8 'BC',Impact,sans-serif;letter-spacing:-.04em;color:rgba(242,193,78,.13);pointer-events:none}
 .tkc .tcp{position:absolute;inset:0}.tkc .tcp img,.tkc .tcp svg{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
 .tkc .tcf.ph::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 28%,transparent 50%,rgba(0,0,0,.88) 90%)}
@@ -1051,7 +1051,9 @@ html.tcards .tkc{--w:92px;position:relative;flex:none;width:var(--w);aspect-rati
 .tkc .tcbelt{position:absolute;left:5px;right:0;bottom:0;height:calc(var(--w)*.17);display:flex;align-items:center;padding-left:5px;font:900 italic calc(var(--w)*.1)/1 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#140f02;background:linear-gradient(90deg,var(--gold3),var(--gold),var(--gold3));white-space:nowrap;overflow:hidden}
 /* ---- the fixed zones (fzCard) ---- */
 .fz .tcf.ph::after,.fz .tkst::before{display:none}
-.tkc.fz .tcb{text-align:left;background:#141418;padding:calc(var(--w)*.025) calc(var(--w)*.03) calc(var(--w)*.02)}/* a picked card's border is gold, so a line on its plate keeps the side in sight */.tkc.fz:is(.sel,.tcghost) .tcb{box-shadow:inset 0 max(2px,calc(var(--w)*.026)) 0 var(--face)}.tkc.fz.hl:is(.sel,.tcghost) .tcb{box-shadow:inset 0 max(2px,calc(var(--w)*.026)) 0 var(--heel)}
+.tkc.fz .tcb{text-align:left;background:#141418;padding:calc(var(--w)*.025) calc(var(--w)*.03) calc(var(--w)*.02)}
+.tkc.fz .tcn{position:relative}
+.tkc.fz .tcn::after{content:"";position:absolute;left:0;right:0;bottom:calc(var(--w)*-.011);height:max(1px,calc(var(--w)*.014));background:var(--side);pointer-events:none}
 html.lk-hy .wd-pic.tcwd:after{display:none}.fz .tcstrp{display:flex;flex-direction:column;position:absolute;left:0;right:0;bottom:calc(100% - 1px)}
 .tkc.fz .tct{position:static;margin:0;display:flex;align-items:center;height:calc(var(--w)*.125);max-width:none;padding:0 0 0 calc(var(--w)*.03);font-size:max(calc(var(--w)*.095),8px);line-height:1;letter-spacing:.03em;background:#3c3c45}
 .tkc.fz .tct>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tkc.fz .tct.inf.g{color:var(--good)}.tkc.fz .tct.inf.t{color:var(--gold)}.tkc.fz .tct.inf.b{color:var(--bad)}.fz .tcbp{position:absolute;z-index:4;right:calc(var(--w)*.012);bottom:0;width:calc(var(--w)*.35);height:calc(var(--w)*.235);object-fit:contain;object-position:100% 100%;filter:drop-shadow(0 0 calc(var(--w)*.01) #000) drop-shadow(0 calc(var(--w)*.012) calc(var(--w)*.015) rgba(0,0,0,.7))}.fz .tcbp.px{image-rendering:pixelated}.tkc.fz.ch .tct{padding-right:calc(var(--w)*.36)}.fz.ch .tct>span{padding-right:.12em}.fz.ch .tct .gi{margin:0 .1em 0 0}
