@@ -1025,9 +1025,9 @@ watch();
 /* ---------------- styles ---------------- */
 const css=document.createElement('style');css.textContent=`
 html.tcards .tkc{--w:92px;position:relative;flex:none;width:var(--w);aspect-ratio:5/7;max-width:100%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .3s cubic-bezier(.2,.9,.3,1.2),opacity .2s;cursor:pointer}
-/* Black chrome stays neutral. The name underline carries alignment even when picked or when stats hide. */
+/* The shared 5:7 chrome rim is lit from the upper left, with a reversed inner bevel. The name underline carries alignment even when picked or when stats hide. */
 .tkc{--bd:transparent;--side:#68b9ff}.tkc.hl{--side:#f36a5c}html.tcards .tkc:is(.sel,.tcghost){--bd:var(--gold)}
-.tkc .tcf{position:absolute;inset:0;overflow:hidden;border:max(1px,calc(var(--w)*.028)) solid var(--bd);border-radius:calc(var(--w)*.075);background:var(--cardbg) center/cover padding-box,linear-gradient(125deg,#18191c,#70727b 14%,#292a2d 25%,#0a0a0b 52%,#48494f 74%,#18191e 90%) border-box;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 5px 12px rgba(0,0,0,.6)}
+.tkc .tcf{position:absolute;inset:0;overflow:hidden;border:max(1px,calc(var(--w)*.028)) solid var(--bd);border-radius:calc(var(--w)*.075);background:var(--cardbg) center/cover padding-box,#15181c url(card-chrome.webp) center/100% 100% no-repeat border-box;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 5px 12px rgba(0,0,0,.6)}
 .tkc .tcg{position:absolute;right:-6px;top:13%;font:900 italic calc(var(--w)*.62)/.8 'BC',Impact,sans-serif;letter-spacing:-.04em;color:rgba(242,193,78,.13);pointer-events:none}
 .tkc .tcp{position:absolute;inset:0}.tkc .tcp img,.tkc .tcp svg{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
 .tkc .tcf.ph::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 28%,transparent 50%,rgba(0,0,0,.88) 90%)}
