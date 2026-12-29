@@ -500,22 +500,27 @@ function chaosRunInHtml(d){
    +(on&&wh?` <span class="bad">Turned ${wh} week${wh===1?'':'s'} ago · fans will have whiplash.</span>`:'');
  };
  const run=base.run;
- const booked=(plan?.beats||[]).map((beat,index)=>`<div class="tcnote tccrow">
-  ${chip(`beat|${index}`,beat.k==='backup'?'✓ Send backup':'✓ Fight back',true)}
-  <span class="mut">${nm(beat.x)} ${beat.k==='backup'?'backs up':'fights back against'} ${nm(beat.t)}</span>
-  ${chip(`clear|beat|${index}`,'Remove',false,`aria-label="Remove follow-up ${index+1}"`)}</div>`).join('');
+ const booked=(plan?.beats||[]).map((beat,index)=>{
+  const backup=beat.k==='backup';
+  const title=backup?'Send backup':'Fight back';
+  const detail=`${nm(beat.x)} ${backup?'backs up':'fights back against'} ${nm(beat.t)}`;
+  return `<div class="tccbooked">${tile(`beat|${index}`,'Follow-up',title,detail,{on:true})}
+   <div class="tcnote">${chip(`clear|beat|${index}`,'Remove',false,`aria-label="Remove follow-up ${index+1}"`)}</div></div>`;
+ }).join('');
  const room=base.beats.length<CHAOS_LIMIT&&!plan?.end&&run?.k!=='save';
- const follow=room?`<div class="tcnote tccrow">
-  ${chip('add','+ Add follow-up',false,`aria-expanded="${!!TC.chaosAdd}"`)}
-  ${TC.chaosAdd?chip('backup','Send backup',false,options(base)?'':'disabled')
-   +chip('fight','Fight back',false,base.aggressors.size?'':'disabled'):''}</div>
-  ${TC.chaosAdd&&(!options(base)||!base.aggressors.size)?`<div class="tcnote mut">${!options(base)?'No wrestler available to send as backup. ':''}${!base.aggressors.size?'Fight back opens after someone interferes or attacks.':''}</div>`:''}`:'';
+ const followChoices=room&&TC.chaosAdd?[
+  {action:'backup',title:'Send backup',detail:'Send someone out to back up a wrestler.',why:options(base)?'':'No wrestler available to send as backup.'},
+  {action:'fight',title:'Fight back',detail:'Have a wrestler go after their attacker.',why:base.aggressors.size?'':'Someone needs to interfere or attack first.'}
+ ].sort((a,b)=>Number(!!a.why)-Number(!!b.why)).map(({action,title,detail,why})=>tile(action,'Follow-up',title,detail,{why})).join(''):'';
+ const add=room?`<div class="tcnote tccrow">
+  ${chip('add','+ Add follow-up',false,`aria-expanded="${!!TC.chaosAdd}" aria-controls="tc-chaos-options"`)}</div>
+  <div id="tc-chaos-options"${followChoices?' class="tcgx tccchoices"':' hidden'}>${followChoices}</div>`:'';
  const end=plan?.end, saveOn=end?.k==='save', pullOn=end?.k==='pull';
  const saveNo=!saveOn&&!base.aggressors.size?'Someone needs to be under attack.':!saveOn&&!options(base)?'No available rescuer.':'';
  const pullText=pullOn?end.sides.map(side=>side.map(nm).join(' &amp; ')).join(' vs. '):'Officials separate the two sides.';
  const ending=`<div class="tcwhy">Segment conclusion</div>
   ${run?.k==='save'?'<div class="tcnote mut">The run-in save ends the fight.</div>':''}
-  <div class="tccending">
+  <div class="tcgx tccchoices">
    ${run?.k==='save'?'':tile('save','End the fight','Make the save',saveOn?`${nm(end.x)} saves ${nm(end.protect)}`:'Run off the attackers.',{on:saveOn,why:saveNo})+
     tile('pull','End the fight','Pull-apart',pullText,{on:pullOn})}
    ${tile('last','Last shot','Stands tall',plan?.last?nm(plan.last):'Pick who gets the last shot.',{on:!!plan?.last})}
@@ -524,7 +529,7 @@ function chaosRunInHtml(d){
    ${plan?.last?chip('clear|last','Clear last shot'):''}
    ${saveOn?turn(W_(end.x),W_(end.t)):''}</div>`:''}`;
  return head+`<div id="tc-chaos-fields" class="tccfields">
-  ${booked}${follow||booked?follow:'<div class="tcnote mut">The fight ending closes the action.</div>'}${ending}</div>`;
+  ${booked?`<div class="tcgx tccchoices">${booked}</div>`:''}${add||booked?add:'<div class="tcnote mut">The fight ending closes the action.</div>'}${ending}</div>`;
 }
 function chaosSheetAction(i,action){
  const d=card()[i].d;
@@ -1320,9 +1325,10 @@ button.tcm{border:0;margin:0;cursor:pointer;color:inherit;touch-action:manipulat
 html.lk-hy .tccrow{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 8px}
 html.lk-hy .tccfields{grid-column:1/-1;display:grid;gap:8px;min-width:0}
 html.lk-hy .tccfields .tcwhy:first-child{border-top:1px solid var(--line);padding-top:12px}
-html.lk-hy .tccending{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,104px),1fr));gap:10px}
-html.lk-hy .tccending .tx{border:0;border-radius:0;box-shadow:inset 0 0 0 1px var(--line);text-align:left;color:var(--text)}
-html.lk-hy .tccending .tx.on{color:#111}
+html.lk-hy .tcgx.tccchoices{padding:0}
+html.lk-hy .tccbooked{display:grid;grid-template-rows:1fr auto;gap:5px;min-width:0}
+html.lk-hy .tccchoices .tx{border:0;border-radius:0;box-shadow:inset 0 0 0 1px var(--line);text-align:left;color:var(--text)}
+html.lk-hy .tccchoices .tx.on{color:#111}
 html.lk-hy .tccpick{padding:8px 0 0}
 
 .tcgrid .tkc.pickd{outline:3px solid var(--gold);outline-offset:3px}
