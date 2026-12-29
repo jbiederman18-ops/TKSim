@@ -153,12 +153,14 @@ ${oneDiv()?'':`<p><b>Divisions:</b> in a head-to-head game each show has six tit
 
 function howtoCard(){
  const notes=[
-  ['Style and crowd','The gear means Technical. Pair technicians to reach Technical Purists. A full spade marks your Ace. Gold pieces show progress toward crowning one.'],
-  ['Gold star · Headliner','Count the filled squares. One is Proven, two Major, three Elite, four Legendary. Higher ranks bring more fans in the main event.'],
-  ['Target · Ambition','2/4 means two of four requirements are met for this part of the goal. Check the wrestler’s profile to see what to book next.'],
-  ['Flame and belt','The strip gives a booking reason. More flames mean a hotter feud. A belt marks a champion. Put it on the line in the Title tab.'],
-  ['Underline and bolt','Blue means face, red means heel. ⚡72 means 72 stamina left. Green is Fresh, gold is Tired, red is Exhausted. Rest wrestlers who run low.'],
-  ['R · M · P','R is Ring for matches. M is Mic for promos. P is Popularity, which draws Casuals. The picker highlights Ring or Mic for the segment you’re booking.']
+  ['Gear · Wrestling style','Riley is a technician. Book technicians against each other to please Technical Purists. A gold spade marks your Ace. Pieces of a spade show progress toward earning it.'],
+  ['Star · Main-event draw','One filled square makes Riley a Proven headliner. More filled squares mean a higher rank and more fans when they headline your show.'],
+  ['Target · Ambition','2/4 shows Riley’s progress on this step of a personal goal. Open their profile to see what to book next. Completing the ambition earns a trait.'],
+  ['Flames · Rivalry','Morgan Vale is Riley’s rival. More flames mean a hotter feud. Build it with matches and promos between the two.'],
+  ['Belt · Champion','Riley holds the World title. To defend a belt, book a match from the Title tab.'],
+  ['Bolt · Stamina','Riley has 72 stamina. Green means Fresh, gold means Tired, and red means Exhausted. Give wrestlers a week off to recover stamina.'],
+  ['Underline · Hero or villain','Blue marks a face (hero). Red marks a heel (villain). A face against a heel is a classic matchup.'],
+  ['R, M, P · Ratings','R (Ring) helps matches. M (Mic) helps promos. P (Popularity) helps both and draws casual fans. The picker highlights Ring for matches and Mic for promos.']
  ];
  return `<figure class="ht-card-guide">
  <figcaption>Read a wrestler card</figcaption>
@@ -167,7 +169,7 @@ function howtoCard(){
    ${howtoExampleCard()}
    ${notes.map((_,i)=>`<span class="ht-pin ht-pin-${i+1}">${i+1}</span>`).join('')}
   </div>
- <ol>${notes.map(([label,body])=>`<li><b>${label}.</b> ${body}</li>`).join('')}</ol>
+  <ol class="ht-card-key" role="list">${notes.map(([label,body],i)=>`<li><span class="ht-key-number" aria-hidden="true">${i+1}</span><div><b>${label}</b><p>${body}</p></div></li>`).join('')}</ol>
  </div>
  </figure>`;
 }

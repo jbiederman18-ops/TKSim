@@ -165,7 +165,7 @@ window.howtoExampleCard=function(){
   ring:82,mic:64,pop:76,fat:28,mor:70,sr:{e:Infinity,p:.22},
   look:{f:{b:'athletic',o:'crossed',h:'side',g:'singlet'}}};
  const hb=hlBadge(w);
- const [nameClass,face]=fzCard(w,{tab:'🔥 Rival',tabc:'feud'},{
+ const [nameClass,face]=fzCard(w,{tab:'🔥🔥 Morgan Vale',tabc:'feud'},{
   pic:lookImg(w),num:true,t:{id:'guide-belt',n:'World title',kind:'singles'},hb,
   gl:{n:'2/4',say:'Ambition progress: 2 of 4'}
  });
