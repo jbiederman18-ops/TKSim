@@ -122,7 +122,7 @@ v510 converted the old wrappers mechanically, so their label is the file name.
 | `rivalplan.js` | The offline rival's PPV plan on Normal and Hard (v919): `S.rvPlan` picks its matches after each PPV, builds, signs and delivers them. `DIFF_RULES` (index.html, by `AIQ`) holds every rule a difficulty changes (new games only, `S.dr`); each must be printed on the picker by `diffWords` — no hidden bonuses. How the rival plays each difficulty: `AIQ`, `AI_STORY`, `RV`, `PLAN` |
 | `xrfeed.js` | X Redditino's timeline after the reveal (v505) |
 | `era90.js` | All Stars' 80s/90s skin (`html.as90`), Fax Hotlineo (`XR90`). Card backgrounds always use `var(--cardbg)`, never `url(card-bg.jpg)`. Details: docs/systems.md |
-| `quarters.js` | Quarter-hour ratings — the reveal's scoreboard (v462) |
+| `quarters.js` | Quarter-hour ratings — the reveal's scoreboard (v462). On phones, the crowd results' `Tap for the winner` prompt (`.qhstick`) is docked to the viewport above the home indicator |
 | `ppvtheme.js` | Each PPV's own reveal stage (v506) |
 | `budget.js` | The budget: only buy what's in the bank, network advances (v501) |
 | `profile.js` | The wrestler profile sheet (v422) |
