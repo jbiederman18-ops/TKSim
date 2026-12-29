@@ -1025,9 +1025,9 @@ watch();
 /* ---------------- styles ---------------- */
 const css=document.createElement('style');css.textContent=`
 html.tcards .tkc{--w:92px;position:relative;flex:none;width:var(--w);aspect-ratio:5/7;max-width:100%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .3s cubic-bezier(.2,.9,.3,1.2),opacity .2s;cursor:pointer}
-/* Full bleed: the selection ring overlays the portrait without changing its crop. The name underline carries alignment even when picked or when stats hide. */
-.tkc{--side:#68b9ff}.tkc.hl{--side:#f36a5c}html.tcards .tkc:is(.sel,.tcghost) .tcf::after{content:"";position:absolute;inset:0;z-index:8;border-radius:inherit;box-shadow:inset 0 0 0 max(2px,calc(var(--w)*.028)) var(--gold);pointer-events:none}
-.tkc .tcf{position:absolute;inset:0;overflow:hidden;border-radius:calc(var(--w)*.055);background:#101116 var(--cardbg) center/cover;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 5px 12px rgba(0,0,0,.6)}
+/* Full bleed: the selection ring overlays the portrait without changing its crop. The name underline carries alignment even when picked or when stats hide. A quiet upper-edge light and contact shadow lift the card without a visible frame. */
+.tkc{--side:#68b9ff;--card-lift:0 2px 3px rgba(0,0,0,.85),0 6px 14px rgba(0,0,0,.72)}.tkc.hl{--side:#f36a5c}html.tcards .tkc:is(.sel,.tcghost) .tcf::after{content:"";position:absolute;inset:0;z-index:8;border-radius:inherit;box-shadow:inset 0 0 0 max(2px,calc(var(--w)*.028)) var(--gold);pointer-events:none}
+.tkc .tcf{position:absolute;inset:0;overflow:hidden;border-radius:calc(var(--w)*.055);background:#101116 var(--cardbg) center/cover;box-shadow:0 -1px 1px rgba(244,241,234,.17),var(--card-lift)}
 .tkc .tcg{position:absolute;right:-6px;top:13%;font:900 italic calc(var(--w)*.62)/.8 'BC',Impact,sans-serif;letter-spacing:-.04em;color:rgba(242,193,78,.13);pointer-events:none}
 .tkc .tcp{position:absolute;inset:0}.tkc .tcp img,.tkc .tcp svg{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
 .tkc .tcf.ph::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 28%,transparent 50%,rgba(0,0,0,.88) 90%)}
@@ -1088,8 +1088,8 @@ html.lk-hy .wd-pic.tcwd:after{display:none}.fz .tcstrp{display:flex;flex-directi
 .tcs .tcmat.fld{gap:8px}.tcs .tcmat.fld .tcside{flex:0 0 auto}
 .tcq .tcf{border:max(1px,calc(var(--w)*.028)) solid var(--gold3);background:repeating-linear-gradient(135deg,#18181c 0 10px,#1d1d22 10px 20px)}.tcq .tcg{font-size:40px;color:var(--gold)}
 .tcpin.on{background:var(--red);color:#fff;box-shadow:none}.tcpin:not(.on):hover,.tcpin:not(.on):focus-visible{color:var(--text);box-shadow:inset 0 0 0 1px var(--bad)}
-.tkc.win .tcf{box-shadow:0 0 0 2px var(--gold),0 6px 14px rgba(0,0,0,.55)}/* the ring sits outside the card, where the picture can't cover it */
-.tkc.pinned .tcf{box-shadow:0 0 0 2px var(--red),0 6px 14px rgba(0,0,0,.55)}.tkc.pinned .tcp,.tkc.pinned .tcg{filter:saturate(.5) brightness(.8)}
+.tkc.win .tcf{box-shadow:0 0 0 2px var(--gold),var(--card-lift)}/* the ring sits outside the card, where the picture can't cover it */
+.tkc.pinned .tcf{box-shadow:0 0 0 2px var(--red),var(--card-lift)}.tkc.pinned .tcp,.tkc.pinned .tcg{filter:saturate(.5) brightness(.8)}
 .tkc:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 /* the table */
 .tcrord{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
@@ -1219,7 +1219,7 @@ html.tcards.lk-hy .tws{text-shadow:none;color:var(--gold)}
 /* every tile, avatar and sheet in the card style (v280) */
 html.tcards .cgrid{gap:16px 10px;justify-items:center}html.tcards .cgrid .tkc{--w:min(28vw,124px);width:var(--w)}
 html.tcards .eslot .tkc{--w:min(30vw,112px);width:var(--w);margin:0 auto}html.tcards .vscol .tkc{--w:min(30vw,112px);width:var(--w);margin:0 auto}
-html.tcards .tkc.sel .tcf{box-shadow:0 0 0 2px rgba(242,193,78,.3),0 6px 14px rgba(0,0,0,.55)}html.tcards .tkc.dis{opacity:.45;cursor:default}
+html.tcards .tkc.sel .tcf{box-shadow:0 0 0 2px rgba(242,193,78,.3),var(--card-lift)}html.tcards .tkc.dis{opacity:.45;cursor:default}
 .tkc .tcnew{position:absolute;right:4px;top:6px;z-index:3;font:900 italic 10px/1 'BC',sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px 2px;background:var(--red);color:#fff;clip-path:var(--slant)}
 html.tcards .wc.empty{aspect-ratio:5/7;width:min(30vw,112px);margin:0 auto;background:none;border:2px dashed #3d3e46;clip-path:none;box-shadow:none;color:var(--gold);font:800 italic 13px/1.1 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase}
 html.tcards.lk-hy .fav,html.tcards.lk-hy .lr .fav,html.tcards.lk-hy .duo .fav,html.tcards.lk-hy .tmrow .tmf .fav{width:26px;height:36px;border-radius:2px;clip-path:none;border:0;background:#0c0c0e var(--cardbg) center/cover;box-shadow:inset 3px 0 0 var(--face),inset 0 0 0 1px #3a3b42}
