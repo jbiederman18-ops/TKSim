@@ -326,11 +326,11 @@ function defTarget0(i,m){const t=targets(i,m);return t.find(x=>x.t==='side'||x.t
 
 /* ---------------- playing a card ---------------- */
 function commit(i,m){const sl=card()[i];const ppv=ppvNow();
- if(sl.k==='match'&&(m.tour||isSp(m)||m.type==='gauntlet')){delete m.ev;if(m.ri){const all=m.sides.flat();if(!all.includes(m.ri.t)||all.includes(m.ri.x))delete m.ri}if(m.pin&&!pinCands(m).includes(m.pin))delete m.pin;sl.d=m;delete TC.dr[i];save();return}
+ if(sl.k==='match'&&(m.tour||isSp(m)||m.type==='gauntlet')){delete m.ev;if(m.ri){const all=m.sides.flat();if(!all.includes(m.ri.t)||all.includes(m.ri.x))delete m.ri}if(m.pin&&!pinCands(m).includes(m.pin))delete m.pin;chaosClean(m);sl.d=m;delete TC.dr[i];save();return}
  if(sl.k==='match'&&m.type==='squash'){m.sides=m.sides.slice(0,2).map(s=>s.filter(Boolean).slice(0,1));while(m.sides.length<2)m.sides.push([]);m.winner=0;m.stip='std';m.fin='clean';delete m.ev;if(m.ri){const all=m.sides.flat();if(!all.includes(m.ri.t)||all.includes(m.ri.x))delete m.ri;else if(m.ri.k==='cost')m.ri.k='attack'}
   if(m.sides[1][0]&&W_(m.sides[1][0])&&W_(m.sides[1][0]).own==='p')delete m.loc;
-  if(m.sides.every(s=>s.length)){if(m.title&&!eligibleTitles(m).includes(m.title))m.title='';sl.d=m;delete TC.dr[i]}else{TC.dr[i]=m;sl.d=null}save();return}
- if(sl.k==='match'&&m.type==='open'){const a=(m.sides[0]||[]).filter(Boolean)[0]||'';m.sides=[a?[a]:[],['']];m.winner=0;m.fin='clean';delete m.ri;delete m.ev;m.open=m.open||{};
+  if(m.sides.every(s=>s.length)){if(m.title&&!eligibleTitles(m).includes(m.title))m.title='';chaosClean(m);sl.d=m;delete TC.dr[i]}else{TC.dr[i]=m;sl.d=null}save();return}
+ if(sl.k==='match'&&m.type==='open'){const a=(m.sides[0]||[]).filter(Boolean)[0]||'';m.sides=[a?[a]:[],['']];m.winner=0;m.fin='clean';delete m.ri;delete m.chaos;delete m.ev;m.open=m.open||{};
   const I=W_(a);if(I){if(m.open.for!==I.id){let h=null;try{h=ocHope(I,'p',card().map((x,j)=>j===i?null:x))}catch(e){}m.open.for=I.id;m.open.hope=h?h.id:null}
    if(m.title&&!eligibleTitles(m).includes(m.title))m.title='';if(!stipOk(m.stip||'std','open',ppv,m))m.stip='std';sl.d=m;delete TC.dr[i]}else{m.sides=[[],['']];TC.dr[i]=m;sl.d=null}save();return}
  if(sl.k==='promo'){if(m.a&&promoNo(m.type,m.a,i,card())){m.type='callout';delete TC.pts[i]}/* whoever has the mic now can't hold that kind: they pick another */
@@ -341,6 +341,7 @@ function commit(i,m){const sl=card()[i];const ppv=ppvNow();
   if(m.title&&!eligibleTitles(m).includes(m.title))m.title='';
   if(m.ri){const all=m.sides.flat();if(!all.includes(m.ri.t)||all.includes(m.ri.x))delete m.ri}
   if(m.pin&&!pinCands(m).includes(m.pin))delete m.pin;delete m.ev;
+  if(chaosClean(m))toast('Further chaos picks that lost a wrestler or action were cleared.');
   sl.d=m;delete TC.dr[i]}
  else{TC.dr[i]=m;if(sl.d)sl.d=null}
  save()}
@@ -446,28 +447,193 @@ function finTiles(d){return Object.entries(FINS).map(([k,f])=>{const why=finWhy(
  return {x:`f:${k}`,k:k==='clean'?'Finish':'Screwy finish',n:f.n,d:(why?why+'.':bits.length?bits.join(' · ').replace(/^./,c=>c.toUpperCase())+'.':first(f.d))+(!why&&['cheat','dq','co'].includes(k)&&typeof seenTile==='function'?seenTile('f:'+k,d):''),c:!why&&typeof fbFinTag==='function'?fbFinTag(k,d):'',fit:false,on,dis:!!why}}).sort((a,b)=>a.dis-b.dis)}
 function riParts(d){return d.sides.flat().filter(Boolean)}
 function riBest(d,k,x){const l=riParts(d).filter(id=>k!=='cost'||!(d.sides[d.winner]||[]).includes(id));return l.sort((a,b)=>heatOf(x,b)-heatOf(x,a)||(W_(b).al!==W_(x).al)-(W_(a).al!==W_(x).al))[0]||''}
-function riHtml(i){const d=card()[i].d;const ri=d.ri||{};const k=RUNIN[ri.k]?ri.k:null;const X=k&&ri.x&&W_(ri.x);const parts=riParts(d);
+function chaosDraftPlan(d,index){
+ const chaos={...d.chaos};
+ if(index!=null)chaos.beats=(chaos.beats||[]).slice(0,index);
+ delete chaos.end;
+ return chaosPlan({...d,chaos});
+}
+function chaosPickStep(d,q){
+ const plan=chaosDraftPlan(d,q.index), cast=[...plan.cast], pool=ownList('p').map(w=>w.id)
+  .filter(id=>!plan.cast.has(id)&&chaosOutsider(d,id));
+ const rivals=[...plan.aggressors];
+ if(q.k==='counter')return ['Who stops the interference?',pool,'counter'];
+ if(q.k==='last')return ['Who gets the last shot?',[...chaosPlan({...d,chaos:d.chaos||{}}).cast],'last'];
+ if(q.k==='backup')return !q.t?['Who gets backup?',cast,'t']:['Who runs in?',pool,'x'];
+ if(q.k==='fight')return !q.t?['Who do they fight back against?',rivals,'t']:['Who fights back?',cast.filter(id=>id!==q.t),'x'];
+ if(q.k==='save')return !q.t?['Who gets run off?',rivals,'t']:!q.protect?
+  ['Who do they save?',cast.filter(id=>id!==q.t),'protect']:['Who makes the save?',pool,'x'];
+ const used=[q.first,q.firstPartner,q.second];
+ if(!q.first)return ['First side · Pick a wrestler',cast,'first'];
+ if(q.firstPartner==null)return ['First side · Add a partner',cast.filter(id=>id!==q.first&&cast.length>2),'firstPartner',true];
+ if(!q.second)return ['Second side · Pick a wrestler',cast.filter(id=>!used.includes(id)),'second'];
+ return ['Second side · Add a partner',cast.filter(id=>!used.includes(id)),'secondPartner',true];
+}
+function chaosRunInHtml(d){
+ if(!chaosAllowed(d))return '';
+ const open=TC.chaosMatch===d;
+ const chip=(action,text,on=false,extra='')=>`<button type="button" class="chip ${on?'on':''}" data-tcx="a:${action}" ${extra}>${text}</button>`;
+ const plan=chaosPlan(d), nm=id=>esc(W_(id)?.name||'');
+ const recap=[plan?.counter?'Interference stopped':'',...((plan?.beats||[]).map(b=>b.k==='backup'?'Backup':'Fight back')),
+  plan?.end?.k==='save'?'Save':plan?.end?'Pull-apart':'',plan?.last?`${esc(ln(W_(plan.last)))} stands tall`:''].filter(Boolean);
+ const head=`<div class="tcnote tccrow">${chip('open',`Further chaos ${open?'▾':'▸'}`,open,
+  `aria-expanded="${open}" aria-controls="tc-chaos-fields"`)}
+  ${!open&&recap.length?`<span class="mut">${recap.join(' · ')}</span>`:''}</div>`;
+ if(!open)return head+`<div id="tc-chaos-fields" hidden></div>`;
+ const q=TC.chaosPick;
+ if(q){
+  const [title,ids,field,skip]=chaosPickStep(d,q);
+  const stamina=field==='counter'||field==='x'&&q.k!=='fight'?` <span>· 🔋 −${RUNIN_FAT} stamina</span>`:'';
+  const cards=ids.map(id=>tcCard(W_(id),{attr:`data-tcx="a:pick|${esc(id)}"`})).join('');
+  return head+`<div id="tc-chaos-fields" class="tccfields">
+   <div class="tcnote tccrow">${chip('back','Cancel')}${skip?chip('pick|','Skip partner'):''}</div>
+   <div class="tcgrid tccpick"><div class="tcwhy">${title}${stamina}</div>${cards|| (skip?'':'<div class="tcnote">No eligible wrestlers are available.</div>')}</div></div>`;
+ }
+ const base=chaosDraftPlan(d);
+ const options=(p)=>ownList('p').some(w=>chaosOutsider(d,w.id)&&!p.cast.has(w.id));
+ const tile=(action,group,title,detail,{on=false,why=''}={})=>
+  `<button type="button" class="tx ${on?'on':''} ${why?'dis':''}" data-tcx="a:${action}" aria-pressed="${on}" ${why?'disabled':''}>
+  <span class="txk">${group}${on?' · ✓':''}</span><b class="txn">${title}</b><span class="txd">${why||detail}</span></button>`;
+ const turn=(kind,X,T)=>{
+  if(!riTurnKind(X,T,'save'))return '';
+  const on=d.chaos?.turn===kind,wh=turnWhip(X);
+  return chip('turn|'+kind,`${on?'✓ ':d.ri?.turn||d.chaos?.turn?'Move turn here · ':''}Turn ${esc(ln(X))} face`,on)
+   +(on&&wh?` <span class="bad">Turned ${wh} week${wh===1?'':'s'} ago · fans will have whiplash.</span>`:'');
+ };
+ const run=base.run;
+ const counterText=plan?.counter?`${nm(plan.counter.id)} stops ${nm(run.X.id)}`:'Stop the interference';
+ const counterNo=run?.k!=='cost'?'Book a match-costing run-in first.':!options(base)&&!plan?.counter?'No available wrestler.':'';
+ const counter=`<div class="tcwhy">At the finish</div><div class="tcnote tccrow">
+  ${chip('counter',counterText,!!plan?.counter,counterNo?'disabled':'')}
+  ${plan?.counter?chip('clear|counter','Remove'):''}
+  ${counterNo?`<span class="mut">${counterNo}</span>`:plan?.counter?turn('counter',plan.counter,run.X):''}</div>`;
+ const booked=(plan?.beats||[]).map((beat,index)=>`<div class="tcnote tccrow">
+  ${chip(`beat|${index}`,beat.k==='backup'?'✓ Send backup':'✓ Fight back',true)}
+  <span class="mut">${nm(beat.x)} ${beat.k==='backup'?'backs up':'fights back against'} ${nm(beat.t)}</span>
+  ${chip(`clear|beat|${index}`,'Remove',false,`aria-label="Remove follow-up ${index+1}"`)}</div>`).join('');
+ const room=base.beats.length<CHAOS_LIMIT&&!plan?.end&&run?.k!=='save';
+ const follow=room?`<div class="tcnote tccrow">
+  ${chip('add','+ Add follow-up',false,`aria-expanded="${!!TC.chaosAdd}"`)}
+  ${TC.chaosAdd?chip('backup','Send backup',false,options(base)?'':'disabled')
+   +chip('fight','Fight back',false,base.aggressors.size?'':'disabled'):''}</div>
+  ${TC.chaosAdd&&(!options(base)||!base.aggressors.size)?`<div class="tcnote mut">${!options(base)?'No wrestler available to send as backup. ':''}${!base.aggressors.size?'Fight back opens after someone interferes or attacks.':''}</div>`:''}`:'';
+ const end=plan?.end, saveOn=end?.k==='save', pullOn=end?.k==='pull';
+ const saveNo=!saveOn&&!base.aggressors.size?'Someone needs to be under attack.':!saveOn&&!options(base)?'No available rescuer.':'';
+ const pullText=pullOn?end.sides.map(side=>side.map(nm).join(' &amp; ')).join(' vs. '):'Officials separate the two sides.';
+ const ending=`<div class="tcwhy">Segment ending</div>
+  ${run?.k==='save'?'<div class="tcnote mut">The run-in save ends the fight.</div>':''}
+  <div class="tccending">
+   ${run?.k==='save'?'':tile('save','End the fight','Make the save',saveOn?`${nm(end.x)} saves ${nm(end.protect)}`:'Run off the attackers.',{on:saveOn,why:saveNo})+
+    tile('pull','End the fight','Pull-apart',pullText,{on:pullOn})}
+   ${tile('last','Last shot','Stands tall',plan?.last?nm(plan.last):'Pick who gets the last shot.',{on:!!plan?.last})}
+  </div>
+  ${end||plan?.last?`<div class="tcnote tccrow">${end?chip('clear|end','Clear fight ending'):''}
+   ${plan?.last?chip('clear|last','Clear last shot'):''}
+   ${saveOn?turn('save',W_(end.x),W_(end.t)):''}</div>`:''}`;
+ return head+`<div id="tc-chaos-fields" class="tccfields">${counter}<div class="tcwhy">After the bell</div>
+  ${booked}${follow||booked?follow:'<div class="tcnote mut">The fight ending closes the action.</div>'}${ending}</div>`;
+}
+function chaosSheetAction(i,action){
+ const d=card()[i].d;
+ if(!chaosAllowed(d))return;
+ const [key,v,w]=action.split('|');
+ const chaos={...d.chaos};
+ const r=riOn(d);
+ const oldTurn=d.ri?.turn||d.chaos?.turn;
+ let changed=false,notice='';
+ if(key==='open'){
+  TC.chaosMatch=TC.chaosMatch===d?null:d;
+  TC.chaosPick=null;TC.chaosAdd=false;
+ }else if(TC.chaosMatch!==d)return;
+ else if(key==='back')TC.chaosPick=null;
+ else if(key==='add')TC.chaosAdd=!TC.chaosAdd;
+ else if(key==='clear'){
+  if(v==='beat')chaos.beats=(chaos.beats||[]).filter((_,j)=>j!==+w);
+  else delete chaos[v];
+  if(v===chaos.turn||v==='end'&&chaos.turn==='save')delete chaos.turn;
+  changed=true;
+ }else if(key==='turn'){
+  const plan=chaosPlan(d);
+  const X=v==='counter'?plan?.counter:plan?.end?.k==='save'?W_(plan.end.x):null;
+  const T=v==='counter'?r?.X:plan?.end?.k==='save'?W_(plan.end.t):null;
+  if(!riTurnKind(X,T,'save'))return;
+  if(chaos.turn===v)delete chaos.turn;
+  else{chaos.turn=v;if(d.ri)delete d.ri.turn}
+  changed=true;
+ }else if(key==='pick'&&TC.chaosPick){
+  const q=TC.chaosPick;
+  const [,ids,field,skip]=chaosPickStep(d,q);
+  if(!ids.includes(v)&&!(skip&&!v))return;
+  q[field]=v;
+  if(q.k==='counter'){
+   chaos.counter=v;
+   if(d.ri?.turn){delete d.ri.turn;notice='Interference is stopped. The booked run-in turn was cleared.'}
+   changed=true;
+  }else if(q.k==='last'){chaos.last=v;changed=true}
+  else if(q.k==='pull'&&field==='secondPartner'){
+   const {first,firstPartner,second,secondPartner}=q;
+   chaos.end={k:'pull',sides:[[first,firstPartner].filter(Boolean),[second,secondPartner].filter(Boolean)]};
+   changed=true;
+  }else if(q.x){
+   const {k,x,t,protect,index}=q;
+   if(k==='save')chaos.end={k,x,t,protect};
+   else{
+    chaos.beats=(chaos.beats||[]).slice();
+    chaos.beats[index]={k,x,t};
+   }
+   changed=true;
+  }
+ }else if(key==='beat'){
+  const beat=chaos.beats?.[Number(v)];
+  if(beat)TC.chaosPick={k:beat.k,index:Number(v)};
+ }else if((key==='counter'&&r?.k==='cost')||['last','pull','save'].includes(key)){
+  if((key==='pull'||key==='save')&&r?.k==='save')return;
+  TC.chaosPick={k:key};
+ }else if(key==='backup'||key==='fight'){
+  const index=chaos.beats?.length||0;
+  if(index>=CHAOS_LIMIT||chaos.end||r?.k==='save')return;
+  TC.chaosPick={k:key,index};
+ }else return;
+ if(changed){
+  d.chaos=chaos;
+  const adjusted=chaosClean(d);
+  TC.chaosPick=null;TC.chaosAdd=false;
+  delete d.ev;save();buzz();
+  if(notice)toast(notice);
+  else if(adjusted&&oldTurn&&!d.ri?.turn&&!d.chaos?.turn)toast('The booked turn was cleared with its action.');
+  else if(adjusted)toast('Further chaos picks that lost a wrestler or action were cleared.');
+ }
+ const scroller=document.getElementById('tcsb'),top=scroller?.scrollTop||0;
+ render();
+ const body=document.getElementById('tcsb');
+ if(body)body.scrollTop=top;
+ const controls=body?.querySelector('#tc-chaos-fields');
+ if(TC.chaosPick&&controls)controls.scrollIntoView({block:'nearest'});
+}
+
+function riHtml(i){const d=card()[i].d;const ri=d.ri||{};const k=RUNIN[ri.k]?ri.k:null;const X=k&&ri.x&&W_(ri.x);const parts=riParts(d),r=riOn(d);
  const tile=x=>`<div class="tx ${x.on?'on':''} ${x.dis?'dis':''}" data-tcx="${esc(x.x)}" tabindex="0" role="button"${x.dis?' aria-disabled="true"':''}><span class="txk">${esc(x.k)}</span><b class="txn">${esc(x.n)}</b>${x.d?`<span class="txd">${esc(x.d)}</span>`:''}${x.c||''}</div>`;
  let h=`<div class="tcgx lo">`+[{x:'k:none',k:'Run-in',n:'None',d:'The match plays out on its own.',on:!k},...Object.entries(RUNIN).filter(([kk])=>kk!=='cost'||d.type!=='squash').map(([kk,v])=>({x:`k:${kk}`,k:'Run-in',n:v.n,d:first(v.d),c:typeof fbRiTag==='function'?fbRiTag(kk,d):'',on:kk===k}))].map(tile).join('');
  if(k){h+=`<div class="tcwhy">${esc(RUNIN[k].lab)}</div>`+parts.map(id=>{const w=W_(id);const lock=k==='cost'&&(d.sides[d.winner]||[]).includes(id);
    return tile({x:`g:${id}`,k:X?`🔥 ${Math.round(heatOf(X.id,id))} with ${ln(X)}`:w.al==='f'?'Face':'Heel',n:w.name,d:lock?'On the winning side — can’t be cost the match.':'',on:ri.t===id,dis:lock})}).join('');
-  const r=riOn(d);
-  if(X&&r){const sh=curShow();let st=2.5;try{const rr=rateMatch(d,{ppv:sh.ppv,special:!!sh.special,preview:true});st=tellStar((rr.lo+rr.hi)/2)}catch(e){}
+  if(X&&r&&!chaosCounter(d,r)){const sh=curShow();let st=2.5;try{const rr=rateMatch(d,{ppv:sh.ppv,special:!!sh.special,preview:true});st=tellStar((rr.lo+rr.hi)/2)}catch(e){}
    const h0=heatOf(X.id,r.T.id),h1=addHeat(h0,riGain(r,st,d));const sc=riScore(d);
    const crowdNote=seenRunInNote(d,sh.ppv,h0);
    h+=`<div class="tcnote"><b class="good">🔥 ${esc(ln(X))} vs ${esc(ln(r.T))}: ${Math.round(h0)} → ${Math.round(h1)}</b>${riRecent(X.id,r.T.id)?' <span class="bad">· same pair as last week · half heat</span>':''}${crowdNote?`<br><span class="warnt">${esc(crowdNote)}</span>`:''}${r.turn?' <span class="gold">· turn bonus</span>':X.al===r.T.al?' <span class="bad">· same alignment, builds slowly</span>':''}${r.k!==k?' <span class="warnt">· they win the match, so it plays as a post-match attack</span>':''}${r.k==='cost'?`<br><span class="${sc<0?'bad':'good'}">${sc>=1?'Hot feud — fans eat up the interference.':sc<0?'A screwy ending in a normal-rules match drags it down until the feud hits 🔥30.':'No-rules match — interference fits right in.'}</span>`:''}</div>`;
    const tk=riTurnKind(X,r.T,r.k);if(tk){const on=!!ri.turn;const wh=turnWhip(X);h+=`<div class="tcnote"><button type="button" class="chip ${on?'on':''}" data-tcx="u:1">🔄 ${on?'✓ ':''}Turn ${esc(ln(X))} ${tk==='h'?'heel':'face'}</button>${on&&wh?` <span class="bad">They turned ${wh} week${wh>1?'s':''} ago — fans will have whiplash.</span>`:''}</div>`}}}
- h+=`</div>`;
+ if(r&&chaosCounter(d,r))h+=`<div class="tcnote mut">The interference is stopped. The booked winner still wins.</div>`;
+ h+=chaosRunInHtml(d)+`</div>`;
  const pool=ownList('p').filter(w=>!w.inj&&!parts.includes(w.id));const used=usedIn('p',i);const ht=w=>Math.max(0,...parts.map(id=>heatOf(w.id,id)));
  pool.sort((a,b)=>(b.id===ri.x)-(a.id===ri.x)||ht(b)-ht(a)||ovr(b)-ovr(a));
  h+=`<div class="tcgrid"><div class="tcwhy">Who runs in <span>· 🔋 −${RUNIN_FAT} stamina</span></div>${pool.map((w,n)=>{const hv=Math.round(ht(w));const sel=w.id===ri.x&&!!k;
   return tcCard(w,{tab:sel?'Runs in':hv>=1?`🔥 ${hv}`:'',tabc:sel?'must':hv>=20?'feud':'hot',used:used.has(w.id),cls:(sel?'pickd ':'')+(TC.dealt&&n<9?'deal':''),attr:`data-tcx="r:${w.id}" style="animation-delay:${Math.min(n,8)*30}ms"`})}).join('')}</div>`;
  return h}
 function applyX(i,x){if(locked())return;const sl=card()[i];const [k,v]=[x.slice(0,1),x.slice(2)];
+ if(k==='a'&&sl.k==='match'&&sl.d)return chaosSheetAction(i,v);
  /* v321: special-match controls in the sheet */
  if(k==='o'&&v){spOut(i,v);return}
  if(k==='e'&&v&&W_(v)){TC.rep=v;TC.mode='w';TC.f='fit';TC.dealt=1;render();return}/* field: tap an entrant to swap them */
- if(k==='w'&&sl.d&&roV(sl)){const si=+v;if(!sl.d.sides[si])return;const ri=sl.d.ri;if(ri&&ri.k==='cost'&&sl.d.sides[si].includes(ri.t))return toast(`The run-in costs ${W_(ri.t).name} this match — change the run-in first.`);sl.d.winner=si;if(isSp(sl.d)||sl.d.pin&&!pinCands(sl.d).includes(sl.d.pin))delete sl.d.pin;delete sl.d.ev;save();buzz();render();return}
+ if(k==='w'&&sl.d&&roV(sl)){const si=+v;if(!sl.d.sides[si])return;const ri=sl.d.ri;if(ri&&ri.k==='cost'&&sl.d.sides[si].includes(ri.t))return toast(`The run-in costs ${W_(ri.t).name} this match — change the run-in first.`);sl.d.winner=si;chaosClean(sl.d);if(isSp(sl.d)||sl.d.pin&&!pinCands(sl.d).includes(sl.d.pin))delete sl.d.pin;delete sl.d.ev;save();buzz();render();return}
  if(k==='n'&&sl.d&&roV(sl)){pinPick(i,v);return}
  if(k==='l'&&sl.k==='match'){const m=clone(cur(i));if(m.type!=='squash')return;const W=W_((m.sides[0]||[])[0]);if(!W)return toast('Pick the winner first.');let n=null;try{n=sqLocal(W,'p',card().map((y,j)=>j===i?null:y),(m.sides[1]||[])[0])}catch(e){}if(!n)return toast('No local talent available right now.');m.sides[1]=[n.id];m.loc=1;commit(i,m);TC.open=false;buzz();render();land(i,n.id);return}
  if(k==='e')return openMatch(i);/* (legacy) */
@@ -480,7 +646,9 @@ function applyX(i,x){if(locked())return;const sl=card()[i];const [k,v]=[x.slice(
   else if(k==='k'){if(v==='none')delete d.ri;else{const o=d.ri||{};d.ri={k:v,x:o.x||'',t:o.t||'',turn:!!o.turn};if(d.ri.x&&(!d.ri.t||(v==='cost'&&(d.sides[d.winner]||[]).includes(d.ri.t))))d.ri.t=riBest(d,v,d.ri.x)}}
   else if(k==='r'){if(!d.ri||!RUNIN[d.ri.k])d.ri={k:'cost',x:'',t:'',turn:false};if(d.ri.x===v){delete d.ri}else{d.ri.x=v;if(d.ri.k==='cost'&&!riBest(d,'cost',v))d.ri.k='attack';const t=d.ri.t;if(!t||!riParts(d).includes(t)||(d.ri.k==='cost'&&(d.sides[d.winner]||[]).includes(t)))d.ri.t=riBest(d,d.ri.k,v)}}
   else if(k==='g'){if(!d.ri)return;if(d.ri.k==='cost'&&(d.sides[d.winner]||[]).includes(v))return toast(`${W_(v).name} wins this match — pick someone on the losing side, or make it a post-match attack.`);d.ri.t=v}
-  else if(k==='u'){if(!d.ri)return;d.ri.turn=!d.ri.turn}
+  else if(k==='u'){if(!d.ri||chaosCounter(d,riOn(d)))return;d.ri.turn=!d.ri.turn;if(d.ri.turn&&d.chaos)delete d.chaos.turn}
+  if(k!=='f')TC.chaosPick=null;
+  if(k!=='f'&&chaosClean(d))toast('Further chaos picks that lost a wrestler or action were cleared.');
   delete d.ev;save();buzz();const sb=document.getElementById('tcsb'),st=sb?sb.scrollTop:0;render();const nb=document.getElementById('tcsb');if(nb)nb.scrollTop=st;return}
  if(sl.k==='promo'){const t=PT[v];if(!t)return;const m=clone(cur(i));{const no=typeWhy(i,v,m);if(no)return toast(m.a?`${W_(m.a).name} can't hold a ${t.n} here. ${no}.`:no+'.')}
   m.type=v;if(t.b==='no')m.b='';/* an Open Challenge is one wrestler */commit(i,m);TC.pts[i]=1;buzz();
@@ -547,9 +715,9 @@ function slotHtml(i){const c=card(),sl=c[i];let act=i===TC.act&&!locked();const 
  if(promo&&m.a&&PT[m.type]){mods=`<span class="tcm g">${esc(PT[m.type].n)}</span>`;const hy=m.type==='contract'&&m.b&&!m.played&&typeof hypeSign==='function'?hypeSign('p',m.a,m.b):null;if(hy&&hy.add)mods+=`<span class="tcm g">📣 Hype for ${esc(hy.ppv)}</span>`}
  if(!promo&&d){const st=stipKey(d);const f=stipFits(STIPS[st],d);const tap=editOk(sl)&&!locked();const sq=d.type==='squash',oc=d.type==='open';
   const tag=(k,cls,txt)=>tap?`<button type="button" class="tcm ${cls}" data-tcm="${i}|${k}">${txt}</button>`:`<span class="tcm ${cls}">${txt}</span>`;
-  const fk=typeof finOf==='function'?finOf(d):'clean';const rx=d.ri&&RUNIN[d.ri.k]&&d.ri.x&&W_(d.ri.x);
+  const fk=typeof finOf==='function'?finOf(d):'clean';const rx=d.ri&&RUNIN[d.ri.k]&&d.ri.x&&W_(d.ri.x), chaos=chaosBooked(chaosPlan(d));
   mods=((fl||sq)&&st==='std'?'':tag('x',st!=='std'&&f.spec.length?'g':st==='std'?'q':'',esc(STIPS[st].n)))+(d.title&&S.titles[d.title]?tag('t','g',`${esc(S.titles[d.title].n)} title`):!fl&&!oc&&d.sides.flat().some(id=>id&&isChamp(id))?tag('t','q','Non-title'):'')
-   +(d.nc||fl||sq||oc?'':tag('f',fk==='clean'?'q':'',esc(FINS[fk].n)))+(d.bo&&!fl&&!sq&&!oc?tag('f','g','💥 Blow-off'):'')+(d.cash&&W_(d.cash.a)?tag('f','g',`💼 ${esc(ln(W_(d.cash.a)))} cashes in`):'')+(d.nc||oc||(tr&&d.tour.k==='c2')?'':tag('r',rx?'':'q',rx?`🏃 Run-in · ${esc(ln(rx))}`:'No run-in'))
+   +(d.nc||fl||sq||oc?'':tag('f',fk==='clean'?'q':'',esc(FINS[fk].n)))+(d.bo&&!fl&&!sq&&!oc?tag('f','g','💥 Blow-off'):'')+(d.cash&&W_(d.cash.a)?tag('f','g',`💼 ${esc(ln(W_(d.cash.a)))} cashes in`):'')+(d.nc||oc||(tr&&d.tour.k==='c2')?'':tag('r',rx||chaos?'':'q',chaos?'Further chaos':rx?`🏃 Run-in · ${esc(ln(rx))}`:'No run-in'))
    +(main&&typeof drawLv==='function'?d.sides.flat().map(W_).filter(w=>w&&w.own==='p'&&drawLv(w)>=2).sort((a,b)=>drawX(b)-drawX(a)).slice(0,2).map(w=>`<span class="tcm g hl">🌟 ${esc(ln(w))} · ${esc(drawName(w))}</span>`).join(''):'')
    +(typeof seenTags==='function'?seenTags(d,ppvNow()).map(x=>`<span class="tcm seen" title="The crowd has had ${esc(x.lab)} ${x.n} times lately: it pays ${Math.round(x.mul*100)}% here">🥱 Seen it: ${esc(x.lab)} ×${x.n}</span>`).join(''):'')}
  const empty=!idsOf(i,m).length;
@@ -670,6 +838,12 @@ function decorate(){if(!bookOn())return;sync();const app=document.getElementById
   const ob=(old&&old.querySelector('#tcsb'))||TC.sbOld,key=TC.act+'|'+TC.mode+'|'+(TC.tg?JSON.stringify(TC.tg):'')+'|'+(TC.rep||''),keepT=ob&&!TC.dealt&&TC.sbKey===key?(ob.isConnected?ob.scrollTop:TC.sbTop):null;TC.sbKey=key;TC.sbOld=null;
   if(old)old.remove();main.querySelectorAll('.tcscrim').forEach(x=>x.remove());main.insertAdjacentHTML('beforeend',dockHtml());
   if(keepT){const nb=document.getElementById('tcsb');if(nb)nb.scrollTop=keepT}
+  const activeTab=main.querySelector('.tctab.on');
+  if(activeTab){
+   const tabs=activeTab.parentElement,view=tabs.getBoundingClientRect(),button=activeTab.getBoundingClientRect();
+   if(button.right>view.right)tabs.scrollLeft+=button.right-view.right;
+   else if(button.left<view.left)tabs.scrollLeft-=view.left-button.left;
+  }
   const pk=document.querySelector('.tcpk.on');if(pk&&pk.scrollIntoView)try{pk.scrollIntoView({inline:'nearest',block:'nearest'})}catch(e){}
   const h=document.getElementById('tchand');if(h){h.scrollLeft=TC.dealt?0:TC.sx;h.addEventListener('scroll',()=>{TC.sx=h.scrollLeft},{passive:true})}TC.dealt=0;
   document.body.classList.add('tcbody')}
@@ -751,7 +925,7 @@ function keepPlace(i,fn){const q=()=>i==null?null:document.querySelector(`.tcs[d
  /* the page got shorter than where we were: hold the spot with a spacer, then glide down to the new bottom */
  const m=document.querySelector('#app main')||document.body;const pad=Math.ceil(want-max);m.style.paddingBottom=`calc(${getComputedStyle(m).paddingBottom} + ${pad}px)`;
  window.scrollTo({top:want,behavior:'instant'});requestAnimationFrame(()=>{window.scrollTo({top:max,behavior:'smooth'});setTimeout(()=>{m.style.paddingBottom='';},520)})}
-window.tcClose=function(){SHUT=0;keepPlace(TC.act,()=>{TC.big=false;TC.open=false;TC.sel=null;TC.confirm=null;TC.tg=null;TC.rep=null;paint()})};
+window.tcClose=function(){SHUT=0;keepPlace(TC.act,()=>{TC.big=false;TC.open=false;TC.sel=null;TC.confirm=null;TC.tg=null;TC.rep=null;TC.chaosMatch=null;TC.chaosPick=null;TC.chaosAdd=false;paint()})};
 /* v336: the ✕, a tap on the backdrop and Escape slide the sheet away first, like a swipe does, instead of it vanishing */
 let SHUT=0;window.tcShut=function(){if(SHUT)return;const d=document.getElementById('tcdock');
  if(!d||!d.classList.contains('tcsheet')||matchMedia('(prefers-reduced-motion:reduce)').matches)return tcClose();
@@ -777,9 +951,9 @@ function afterPick(i,before){if(JSON.stringify(cur(i))===before)return false;TC.
  const pDone=sl.k==='promo'&&(PT[m.type]&&PT[m.type].b==='no'||m.b&&TC.pts[i]);
  const more=roV(sl)?false:sl.k==='promo'?!pDone:TC.sh[i]?!!defTarget(i,m):!sl.d&&!!defTarget(i,m);
  if(more){TC.mode=sl.k==='promo'&&m.a&&!TC.pts[i]?'x':'w';/* the first name on the mic turns the sheet to Promo type; a type that needs a second wrestler turns it back */TC.open=true;TC.dealt=1;render();center(i)}else{TC.open=false;keepPlace(i,render)}return true}
-window.tcMode=function(k){TC.mode=k;TC.sel=null;TC.dealt=1;paint();const sb=document.getElementById('tcsb');if(sb)sb.scrollTop=0};
+window.tcMode=function(k){if(k!=='r'){TC.chaosMatch=null;TC.chaosPick=null;TC.chaosAdd=false}TC.mode=k;TC.sel=null;TC.dealt=1;paint();const sb=document.getElementById('tcsb');if(sb)sb.scrollTop=0};
 /* v298: the tags under a booked match open the sheet straight to that tab */
-window.tcAt=function(i,k){if(locked())return tcAct(i);const sl=card()[i];if(!sl||!editOk(sl)||!sl.d)return tcAct(i);TC.act=i;TC.sel=null;TC.confirm=null;TC.tg=null;TC.rep=null;TC.f='fit';if(sl.k==='match'&&!roV(sl)&&!TC.sh[i])TC.sh[i]=shapeOf(i,cur(i));TC.mode=k;TC.open=true;TC.dealt=1;render();center(i)};
+window.tcAt=function(i,k){if(locked())return tcAct(i);if(TC.act!==i||k!=='r'){TC.chaosMatch=null;TC.chaosPick=null;TC.chaosAdd=false}const sl=card()[i];if(!sl||!editOk(sl)||!sl.d)return tcAct(i);TC.act=i;TC.sel=null;TC.confirm=null;TC.tg=null;TC.rep=null;TC.f='fit';if(sl.k==='match'&&!roV(sl)&&!TC.sh[i])TC.sh[i]=shapeOf(i,cur(i));TC.mode=k;TC.open=true;TC.dealt=1;render();center(i)};
 window.tcYes=function(){const c=TC.confirm;if(!c)return;TC.confirm=null;if(c.tg&&c.tg.t==='ent')return spAdd(c.i,c.id,true);const before=JSON.stringify(cur(c.i));if(c.tg&&c.tg.t==='swap'){replaceWith(c.i,c.tg.old,c.id,true);TC.rep=null}else play(c.i,c.id,c.tg,true);afterPick(c.i,before)};
 window.tcNo=function(){TC.confirm=null;render()};
 window.tcRepX=function(){TC.rep=null;TC.dealt=1;render()};
@@ -1138,6 +1312,7 @@ button.tcm{border:0;margin:0;cursor:pointer;color:inherit;touch-action:manipulat
 .tctabs{gap:0;padding-bottom:12px}
 .tctab{flex:1 0 auto;background:none;border:0;border-bottom:2px solid var(--line);color:var(--mut);font:800 italic 13px/1 'BC',sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:10px 10px 9px;cursor:pointer}
 .tctab.on{color:var(--gold);border-bottom-color:var(--gold)}
+@media(max-width:420px){html.lk-hy .tctab{min-height:44px;padding-inline:clamp(4px,1.4vw,8px);letter-spacing:.055em}}
 .tx.dis{opacity:.5;cursor:default}.tcshc .chip.dis{opacity:.45}
 .tcgx.lo .tx{aspect-ratio:auto;min-height:92px}
 .tcgx.lo .tx .txd{margin-top:6px}
@@ -1145,6 +1320,14 @@ button.tcm{border:0;margin:0;cursor:pointer;color:inherit;touch-action:manipulat
 .tcgx.tcpt .tx{min-height:78px}.txfx{display:flex;flex-direction:column;gap:7px;padding-top:6px}.txfx b{display:flex;align-items:center;gap:7px;font-size:13px;line-height:1;font-weight:600}.txfx svg{width:17px;height:17px;flex:none;fill:var(--gold)}.txfx b.fxh{color:#ff9a66;font-weight:700;min-height:17px}.fxh span{display:flex;gap:3px}.txfx .fxh svg{width:12px;height:12px;fill:var(--ember)}.txfx b.fxu{font-weight:700;min-height:17px;gap:5px}.fxu span{display:flex;gap:1px}.txfx .fxu svg{width:10px;height:10px}.txfx b.fxb{gap:4px;white-space:nowrap;font-size:12px}.tct .txfx{gap:5px;padding-top:2px}.tcgx.tct .tx .txn{overflow-wrap:normal;hyphens:auto;-webkit-hyphens:auto}.tcgx .tx .txn.sm{font-size:14px}.txfx .fxb svg{width:13px;height:13px}.tx.on .txfx b{color:#1a1406}.tx.on .txfx b svg{fill:#1a1406}.tcgx.tcpt .txd:empty{display:none}
 .tcnote{grid-column:1/-1;font-size:12px;line-height:1.4}
 .tcnote .chip{margin:0}
+html.lk-hy .tccrow{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 8px}
+html.lk-hy .tccfields{grid-column:1/-1;display:grid;gap:8px;min-width:0}
+html.lk-hy .tccfields .tcwhy:first-child{border-top:1px solid var(--line);padding-top:12px}
+html.lk-hy .tccending{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,104px),1fr));gap:10px}
+html.lk-hy .tccending .tx{border:0;border-radius:0;box-shadow:inset 0 0 0 1px var(--line);text-align:left;color:var(--text)}
+html.lk-hy .tccending .tx.on{color:#111}
+html.lk-hy .tccpick{padding:8px 0 0}
+
 .tcgrid .tkc.pickd{outline:3px solid var(--gold);outline-offset:3px}
 .tcrord.tclock .tcs{cursor:default}.tcrord.tclock .tcm,.tcrord.tclock .tcwin:disabled{text-decoration:none!important}.tcrord.tclock .dkopt{display:none!important}@media (max-width:1099px){.row.sb+.tcrord.tclock{margin-top:10px}}
 /* the locked-in card over the running order: what it waits for, and the way back in */

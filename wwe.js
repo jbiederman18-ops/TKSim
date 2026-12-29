@@ -252,7 +252,7 @@ function spDue(b,used,have){if(!S||S.phase!=='season'||!PPVS[S.week])return [];c
  return spKeysFor(S.week).filter(k=>!on.has(k)).map(k=>spMatch(b,k,used)).filter(Boolean)}
 /* take one entrant out of a Rumble or ladder field: the match stays on, with that spot open (the winner stays the winner) */
 function spDrop(m,id){if(!isSp(m)||!m.sides||!m.sides.some(s=>s[0]===id))return false;const W=(m.sides[m.winner]||[])[0];
- m.sides=m.sides.filter(s=>s[0]!==id);m.winner=Math.max(0,m.sides.findIndex(s=>s[0]===W));delete m.pin;delete m.ev;if(m.ri&&(m.ri.t===id||m.ri.x===id))delete m.ri;return true}
+ m.sides=m.sides.filter(s=>s[0]!==id);m.winner=Math.max(0,m.sides.findIndex(s=>s[0]===W));delete m.pin;delete m.ev;if(m.ri&&(m.ri.t===id||m.ri.x===id))delete m.ri;chaosClean(m);return true}
 /* a wrestler who left the roster comes off the card: out of a Rumble or ladder field, and anything else they were in is cleared */
 function cardOut(id){if(!S.card)return;Object.keys(S.card).forEach(b=>(S.card[b]||[]).forEach(sl=>{const d=sl&&sl.d;
  if(d&&((d.sides&&d.sides.flat().includes(id))||d.a===id||d.b===id||d.c===id)&&!spDrop(d,id))sl.d=null}))}

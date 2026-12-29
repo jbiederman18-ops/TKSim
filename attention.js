@@ -308,7 +308,7 @@ window.attnAsk=function(id){const m=attnAskMap();return m.get(id)||null};
 window.attnAskMap=function(){const m=new Map();let l=[];try{l=attnItems()}catch(e){}l.forEach(x=>{if(x.request&&!m.has(x.request))m.set(x.request,{open:x.id==='pitch',t:x.askT||x.h})});return m};
 /* go-live check: anything in "Before you go live" still open (contracts and crises have their own checks) */
 let OK_WK=-1,okCard='',pendingCard='';
-window.attnGate=function(){pendingCard=JSON.stringify(S.card.p.map(sl=>[sl.k,sl.d?.type,sl.d?.a,sl.d?.b,sl.d?.sides,sl.d?.winner,sl.d?.stip,sl.d?.fin,sl.d?.title,sl.d?.ri]));
+window.attnGate=function(){pendingCard=JSON.stringify(S.card.p.map(sl=>[sl.k,sl.d?.type,sl.d?.a,sl.d?.b,sl.d?.sides,sl.d?.winner,sl.d?.stip,sl.d?.fin,sl.d?.title,sl.d?.ri,sl.d?.chaos]));
  if(OK_WK===AW()&&okCard===pendingCard)return false;let l;try{l=attnItems()}catch(e){return false}const bad=l.filter(x=>x.g===A_MUST&&x.s[0]==='b'&&x.gate!==false);if(!bad.length)return false;
  openModal(`<div class="h mhd">Before you go live</div><p class="muted" style="margin-top:0">${bad.length===1?'One thing on your checklist is still open:':`${bad.length} things on your checklist are still open:`}</p>${bad.map(rowHtml).join('')}
  <button class="btn" onclick="closeModal()">Fix it first</button><button class="btn sec" onclick="attnGoAnyway()">Go live anyway</button>`);return true};
@@ -517,7 +517,7 @@ function starW(ws){const t=starTop(ws),p=starP(ws);if(!t.length)return ['',''];c
 Object.assign(window,{starP,starW,starV});
 /* v455: how far the result can land from what's on paper, with what's causing it */
 window.firstMeet=function(m){try{if(!m||!Array.isArray(m.sides)||m.sides.length<2)return false;for(let i=0;i<m.sides.length;i++)for(let j=i+1;j<m.sides.length;j++)for(const a of m.sides[i])for(const b of m.sides[j])if(a&&b&&S.w[a]&&S.w[b]&&!metPair(a,b))return true}catch(e){}return false};
-function swingWhy(m){const l=[];try{const sk=stipKey(m);if(sk!=='std'&&STIPS[sk])l.push(STIPS[sk].n);const fn=finOf(m);if(fn!=='clean'&&FINS[fn])l.push(FINS[fn].n.toLowerCase()+' finish');if(riOn(m))l.push('a run-in');
+function swingWhy(m){const l=[];try{const sk=stipKey(m);if(sk!=='std'&&STIPS[sk])l.push(STIPS[sk].n);const fn=finOf(m);if(fn!=='clean'&&FINS[fn])l.push(FINS[fn].n.toLowerCase()+' finish');const run=riOn(m);if(run&&!chaosCounter(m,run))l.push('a run-in');
  const rk=m.sides.flat().filter(id=>S.w[id]&&S.w[id].rookie).length;if(rk)l.push(rk>1?`${rk} rookies`:'a rookie');if(firstMeet(m))l.push('first meeting');
  else if(m.sides.some(sd=>sd.length>1&&sd.some((a,x)=>sd.some((b,y)=>y>x&&a&&b&&!metPair(a,b)))))l.push('a new team')}catch(e){}return l}
 function swingRow(m,r){const sw=r.sw||3;const k=sw<=4.5?['Safe','good']:sw<=7.5?['Risky','warnt']:['Playing with fire','bad'];const why=swingWhy(m);

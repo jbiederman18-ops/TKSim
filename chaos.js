@@ -1,0 +1,157 @@
+'use strict';
+
+/* Further chaos is part of the match booking. All cast entries are wrestler IDs. */
+const CHAOS_LIMIT=2;
+const CHAOS_HEAT={counter:8,backup:4,fight:5,save:8,pull:8};
+
+function chaosAllowed(m){
+ return !!m && validMatch(m) && m.type!=='open' && !(m.tour&&m.tour.k==='c2');
+}
+function chaosOutsider(m,id){
+ const w=S.w[id], field=m.sides.flat();
+ return w && !w.inj && !w.retd && w.own===S.w[field[0]]?.own && !field.includes(id) ? w : null;
+}
+function chaosCounter(m,run){
+ const id=m.chaos?.counter;
+ return id && run?.k==='cost' && id!==run.X.id ? chaosOutsider(m,id) : null;
+}
+function chaosPullValid(sides,cast){
+ if(!Array.isArray(sides)||sides.length!==2||sides.some(side=>!Array.isArray(side)||side.length<1||side.length>2))return false;
+ const ids=sides.flat();
+ return new Set(ids).size===ids.length && ids.every(id=>cast.has(id));
+}
+
+/* Validate in show order. Later actions can only use people who actually made it to the ring. */
+function chaosPlan(m,run){
+ if(!m?.chaos||!chaosAllowed(m))return null;
+ if(run===undefined)run=riOn(m);
+ const booking=m.chaos, field=m.sides.flat(), cast=new Set(field), aggressors=new Set();
+ const counter=chaosCounter(m,run), beats=[];
+ if(run){
+  cast.add(run.X.id);
+  if(counter)cast.add(counter.id);
+  if(run.k!=='save')aggressors.add(run.X.id);
+ }
+ if(run?.k!=='save'){
+  for(const beat of (booking.beats||[]).slice(0,CHAOS_LIMIT)){
+   const {k,x,t}=beat;
+   if(!cast.has(t)||x===t)continue;
+   if(k==='backup'&&chaosOutsider(m,x)&&!cast.has(x)){
+    cast.add(x);
+    if(aggressors.has(t))aggressors.add(x);
+   }else if(k==='fight'&&cast.has(x)&&aggressors.has(t)){
+    aggressors.add(x);
+   }else continue;
+   beats.push(beat);
+  }
+ }
+ let end=null;
+ if(run?.k!=='save'&&booking.end?.k==='pull'&&chaosPullValid(booking.end.sides,cast))end=booking.end;
+ if(run?.k!=='save'&&booking.end?.k==='save'){
+  const {x,t,protect}=booking.end;
+  if(chaosOutsider(m,x)&&!cast.has(x)&&aggressors.has(t)&&cast.has(protect)&&protect!==t){
+   end=booking.end;
+   cast.add(x);
+  }
+ }
+ const last=cast.has(booking.last)?booking.last:null;
+ const turn=run?.turn&&!counter?null:
+  booking.turn==='counter'&&counter&&riTurnKind(counter,run.X,'save')?'counter':
+  booking.turn==='save'&&end?.k==='save'&&riTurnKind(S.w[end.x],S.w[end.t],'save')?'save':null;
+ return {counter,beats,end,last,turn,cast,aggressors,run};
+}
+function chaosBooked(plan){return !!(plan&&(plan.counter||plan.beats.length||plan.end||plan.last))}
+function chaosPhysical(plan){return !!(plan&&(plan.counter||plan.beats.length||plan.end))}
+function riEvent(m){return !!(riOn(m)||chaosPhysical(chaosPlan(m)))}
+
+/* Use when a card edit changes the cast or finish. A missing wrestler can also be skipped at air time. */
+function chaosClean(m){
+ if(!m.chaos)return false;
+ const old=m.chaos, plan=chaosPlan(m);
+ if(!chaosBooked(plan))delete m.chaos;
+ else{
+  m.chaos={};
+  if(plan.counter)m.chaos.counter=plan.counter.id;
+  if(plan.beats.length)m.chaos.beats=plan.beats;
+  if(plan.end)m.chaos.end=plan.end;
+  if(plan.last)m.chaos.last=plan.last;
+  if(plan.turn)m.chaos.turn=plan.turn;
+ }
+ return (old.counter||null)!==(plan?.counter?.id||null)||
+  (old.beats?.length||0)!==(plan?.beats.length||0)||
+  (old.end||null)!==(plan?.end||null)||(old.last||null)!==(plan?.last||null)||(old.turn||null)!==(plan?.turn||null);
+}
+
+function chaosPullPairs(sides){
+ const [left,right]=sides;
+ if(left.length===right.length)return left.map((id,i)=>[id,right[i]]);
+ return left.flatMap(id=>right.map(other=>[id,other]));
+}
+
+/* A whole segment uses the crowd's run-in allowance once. Give each pair one heat gain at its strongest beat. */
+function applyFurtherChaos(m,plan,notes){
+ if(!m.chaos)return;
+ const arriving=[m.chaos.counter,...(m.chaos.beats||[]).filter(beat=>beat.k==='backup').map(beat=>beat.x),
+  m.chaos.end?.k==='save'?m.chaos.end.x:null];
+ for(const id of new Set(arriving.filter(Boolean))){
+  const w=S.w[id];
+  if(w?.inj&&!plan?.cast.has(id))notes.push(`🚫 ${w.name} couldn't make the run-in — injured.`);
+ }
+ if(!chaosBooked(plan))return;
+ const {counter,beats,end,last,turn,run}=plan;
+ const match=new Set(m.sides.flat()), worked=new Set(run?[run.X.id]:[]), gains=new Map();
+ const name=id=>S.w[id].name;
+ const pair=(x,t,g,why)=>{
+  const tag=key(x,t);
+  if(run&&!counter&&tag===key(run.X.id,run.T.id))return;
+  if(!gains.has(tag)||g>gains.get(tag).g)gains.set(tag,{x,t,g,why});
+ };
+ const work=id=>{
+  if(worked.has(id)||match.has(id))return;
+  worked.add(id);
+  const w=S.w[id];w.fat=clamp(w.fat+RUNIN_FAT,0,100);w.last=S.week;
+ };
+ const opponents=new Map();
+ if(run&&run.k!=='save')opponents.set(run.X.id,counter?.id||run.T.id);
+ if(counter){
+  work(counter.id);
+  pair(counter.id,run.X.id,CHAOS_HEAT.counter*(turn==='counter'?RUNIN_TURN_HEAT:1),'after stopping a run-in');
+ }
+ for(const {k,x,t} of beats){
+  if(k==='backup'){
+   work(x);notes.push(`🏃 ${name(x)} runs in to back up ${name(t)}.`);
+   const side=m.sides.findIndex(team=>team.includes(t));
+   const foe=opponents.get(t)||[...opponents].find(([,id])=>id===t)?.[0]||
+    (side>=0?m.sides.find((team,i)=>i!==side&&team.length)?.[0]:null);
+   if(foe){opponents.set(x,foe);pair(x,foe,CHAOS_HEAT.backup,'after sending backup')}
+  }else{
+   notes.push(`💥 ${name(x)} fights back against ${name(t)}.`);
+   opponents.set(x,t);pair(x,t,CHAOS_HEAT.fight,'after fighting back');
+  }
+ }
+ if(end?.k==='save'){
+  work(end.x);
+  const rescuer=S.w[end.x], attacker=S.w[end.t];
+  const turns=turn==='save'&&riTurnKind(rescuer,attacker,'save');
+  if(turns)applyRiTurn({X:rescuer,T:attacker,k:'save'},[S.w[end.protect]].filter(w=>w.al==='f'),notes);
+  notes.push(`🦸 ${name(end.x)} saves ${name(end.protect)} and runs off ${name(end.t)}.`);
+  pair(end.x,end.t,CHAOS_HEAT.save*(turns?RUNIN_TURN_HEAT:1),'after a save');
+ }
+ if(end?.k==='pull'){
+  const pairs=chaosPullPairs(end.sides), side=ids=>ids.map(name).join(' & ');
+  notes.push(`💥 Pull-apart! Officials separate ${side(end.sides[0])} from ${side(end.sides[1])}.`);
+  pairs.forEach(([x,t])=>pair(x,t,CHAOS_HEAT.pull/pairs.length,'after a pull-apart'));
+ }
+ const ppv=curShow().ppv;let crowd='';
+ for(const [tag,{x,t,g,why}] of gains){
+  const heat=heatOf(x,t), repeat=riRecent(x,t);
+  if(!crowd)crowd=seenRunInNote(m,ppv,heat);
+  const gain=g*(repeat?.5:1)*seenHeat(m,'ri',ppv,heat);
+  bumpHeat(x,t,gain,notes,why);
+  notes.push(`🔥 ${name(x)} vs ${name(t)} · ${Math.round(heat)} → ${Math.round(heatOf(x,t))}${repeat?' · same pair as last week · half heat':''}`);
+  if(!S.rin)S.rin={};
+  S.rin[tag]=((S.rin[tag]||[]).concat([AW()])).slice(-4);
+ }
+ if(crowd&&!notes.some(note=>note.includes(crowd)))notes.push(crowd);
+ if(last)notes.push(`📸 Last shot: ${name(last)} stands tall.`);
+}

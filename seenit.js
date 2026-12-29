@@ -12,8 +12,9 @@
    S.seen is per brand, so it is in remapKeys (league saves keep it by seat). */
 const SEEN_N=4,SEEN_FREE=2,SEEN_FREE_RI=5,SEEN_K=[.6,.25],SEEN_K_RI=[.8,.6];
 const SEEN_FIN=['cheat','dq','co'];
-function seenKeys(m){const out=[];if(!m||!m.sides)return out;
- try{if(typeof riOn==='function'&&riOn(m))out.push('ri')}catch(e){}
+const seenAiredChaos=new WeakMap();
+function seenKeys(m,aired=false){const out=[];if(!m||!m.sides)return out;
+ try{if((aired?seenAiredChaos.get(m):undefined)??riEvent(m))out.push('ri')}catch(e){}
  try{const f=finOf(m);if(!m.nc&&SEEN_FIN.includes(f))out.push('f:'+f)}catch(e){}
  try{const s=stipKey(m);if(s&&s!=='std'&&!(typeof isSp==='function'&&isSp(m))&&m.type!=='gauntlet'&&m.type!=='squash')out.push('s:'+s)}catch(e){}
  return out}
@@ -62,6 +63,6 @@ window.seenTile=function(k,m){if(!S)return '';const b='p';const mm=m||{sides:[[]
 /* record tonight's gimmicks once the shows have aired (the card is still there until freshCards) */
 function seenRecord(){if(!S||!S.card)return;S.seen=S.seen||{};
  for(const b in S.card){const c=S.card[b];if(!Array.isArray(c))continue;const e={};
-  c.forEach(sl=>{if(!sl||sl.k!=='match'||!sl.d||(typeof validMatch==='function'&&!validMatch(sl.d)))return;seenKeys(sl.d).forEach(k=>e[k]=(e[k]||0)+1)});
+  c.forEach(sl=>{if(!sl||sl.k!=='match'||!sl.d||(typeof validMatch==='function'&&!validMatch(sl.d)))return;seenKeys(sl.d,true).forEach(k=>e[k]=(e[k]||0)+1)});
   S.seen[b]=(S.seen[b]||[]).concat([e]).slice(-SEEN_N)}}
 hookStep('airPair','seenit.js',{after(ctx,out){try{seenRecord()}catch(e){console.warn('seenit',e)}return out}});
