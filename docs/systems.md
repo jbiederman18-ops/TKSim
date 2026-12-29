@@ -1,6 +1,6 @@
 # TKSim — system notes
 
-The full notes behind CLAUDE.md's file table, for files whose row there is a summary.
+Extended notes for selected entries in the [system reference](system-reference.md).
 
 ### `fanbase.js`
 Fan groups (v397+) and the fan engine (v399): `FG_RAW` group per wrestler id, `fgOf`/`fgTag`; `S.fb[b]` groups (S.fans stays their sum via `fbSync`), `fbCalc`/`fbApply` per show (called from airPair), Crowd read (`fbCrowdCard`, replaces Show flow), The fans + X Redditino (`fbResultsCard`, in fanview.js since v1121), undiscovered leans `S.fgx`, reinvention at the office door; v402 `fbAiTune` (offline rival swaps stipulations for its hungriest crowds, wraps autoBook)
