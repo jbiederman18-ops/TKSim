@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1148';
+const APP_VERSION='v1149';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -1482,6 +1482,7 @@ function eligibleTitles(m){if(m.type==='open'){const I=ocIssuer(m);return I?Obje
  return Object.values(S.titles).filter(t=>kindOk(t.kind,m.type)&&okShow(t)&&okDiv(t)&&(t.holders.length?m.sides.some(s=>t.holders.every(h=>s.includes(h))):!t.br||!mb||t.br===mb)).map(t=>t.id)}
 /* ===================== RUN-INS ===================== */
 /* m.ri={k,x,t}: x (not in the match) interferes with t (in the match). k: cost | attack | save */
+const RUNIN_FAT=3,RUNIN_ATTACK_FAT=8;
 const RUNIN={cost:{n:'Costs them the match',i:'🏃',lab:'Costs the match for',d:'Interferes so they lose, but the loser stays protected. The most heat — but a screwy finish drags a normal-rules match down unless the feud is already hot.'},attack:{n:'Post-match attack',i:'👊',lab:'Attacks',d:'Jumps them after the bell. Solid heat, and the victim takes extra punishment.'},save:{n:'Makes the save',i:'🦸',lab:'Runs off',d:'Runs someone off after the match. Less heat, but faces get a pop.'}};
 function riOn(m){const ri=m&&m.ri;if(!ri||!ri.x||!ri.t||!RUNIN[ri.k])return null;const X=S.w[ri.x],T=S.w[ri.t];const all=m.sides.flat();
  if(!X||!T||X.inj||all.includes(ri.x)||!all.includes(ri.t))return null;const o=S.w[all[0]];if(!o||X.own!==o.own)return null;
@@ -1495,18 +1496,19 @@ function riRecent(a,b){return wasLastWeek((S.rin||{})[key(a,b)])?1:0}
 function riGain(r,stars,m){let g={cost:12,attack:9,save:8}[r.k]+Math.max(0,stars-2.5)*1.5;const xal=r.turn?(r.X.al==='f'?'h':'f'):r.X.al;g*=xal!==r.T.al?1.3:.7;if(r.turn)g*=1.4;if(hasT(r.X,'heatm')||hasT(r.T,'heatm'))g*=1.3;if(riRecent(r.X.id,r.T.id))g*=.5;if(boilingOver(r.X.id,r.T.id))g*=1.5;if(m&&typeof seenHeat==='function')g*=seenHeat(m,'ri',curShow().ppv,heatOf(r.X.id,r.T.id));return g}
 function applyRunIn(m,res,notes){const r=riOn(m);
  if(!r){const X=m.ri&&S.w[m.ri.x];if(X&&X.inj)notes.push(`🚫 ${X.name} couldn't make the run-in — injured.`);return}
- const {X,T,k}=r;const kk=key(X.id,T.id);if(!S.rin)S.rin={};const g=riGain(r,res.stars,m),h0=heatOf(X.id,T.id),h1=addHeat(h0,g);const riTired=typeof seenHeat==='function'&&seenHeat(m,'ri',curShow().ppv,h0)<1;
+ const {X,T,k}=r;const kk=key(X.id,T.id);if(!S.rin)S.rin={};const g=riGain(r,res.stars,m),h0=heatOf(X.id,T.id),h1=addHeat(h0,g);
+ const crowdNote=typeof seenRunInNote==='function'?seenRunInNote(m,curShow().ppv,h0):'';
  if(r.turn){const wh=turnWhip(X);alTurn(X,X.al==='f'?'h':'f');X.turnW=AW();
   const saved=X.al==='f'?m.sides.filter(sd=>!sd.includes(T.id)).flat().map(id=>S.w[id]).filter(w=>w&&w.al==='f'):[];
   const n=X.al==='h'?`🔄💥 ${X.name} has turned HEEL — ${k==='cost'?'costing '+T.name+' the match':'laying out '+T.name}!`:`🔄 ${X.name} has turned FACE — saving ${saved.length?saved.map(w=>w.name).join(' & '):'the day'} from ${T.name}!`;notes.push(n);news(n);
   X.pop=clamp(X.pop+(wh?-3:X.al==='f'?4:2),1,100);X.mor=clamp(X.mor+5,0,100);saved.forEach(w=>{const ck=key(X.id,w.id);S.chem[ck]=clamp((S.chem[ck]||0)+2,-5,6)});
   if(wh)notes.push(`😵 Fans have whiplash — ${X.name} only turned ${wh} week${wh>1?'s':''} ago.`)}
  const txt=k==='cost'?`🏃 Run-in! ${X.name} hits the ring and costs ${T.name} the match`:k==='attack'?`👊 After the bell, ${X.name} jumps ${T.name} and lays them out`:`🦸 ${X.name} hits the ring and runs off ${T.name}`;
- notes.push(`${txt}${riRecent(X.id,T.id)?' (🔁 same run-in as last week — half heat)':boilingOver(X.id,T.id)?' (💥 boiling over!)':''}${riTired?' (🥱 the crowd has seen a lot of run-ins lately — less heat)':''} · heat ${Math.round(h0)} → ${Math.round(h1)}`);
+ notes.push(`${txt}${riRecent(X.id,T.id)?' (🔁 same pair as last week · half heat)':boilingOver(X.id,T.id)?' (💥 boiling over!)':''}${crowdNote?' ('+crowdNote+')':''} · heat ${Math.round(h0)} → ${Math.round(h1)}`);
  bumpHeat(X.id,T.id,g,notes,'after a run-in');S.rin[kk]=((S.rin[kk]||[]).concat([AW()])).slice(-4);
- X.last=S.week;X.fat=clamp(X.fat+5,0,100);X.mor=clamp(X.mor+3,0,100);
+ X.last=S.week;X.fat=clamp(X.fat+RUNIN_FAT,0,100);X.mor=clamp(X.mor+3,0,100);
  const cheer=k==='save'?X.al==='f':(X.al==='h'||T.al==='h');X.pop=clamp(X.pop+(cheer?1:-.5),1,100);
- if(k==='attack')T.fat=clamp(T.fat+8,0,100);if(k==='cost')notes.push(`🛡️ ${T.name} was robbed, so the loss doesn't hurt them.`)}
+ if(k==='attack')T.fat=clamp(T.fat+RUNIN_ATTACK_FAT,0,100);if(k==='cost')notes.push(`🛡️ ${T.name} was robbed, so the loss doesn't hurt them.`)}
 /* what heat a booked match will build: opponents, feuding partners and any run-in */
 /* v181: matches that never settle a feud — the Rumbles, Money in the Bank and the Casino Gauntlet. Rivals in one build heat;
  the feud still needs its own match. */

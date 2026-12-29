@@ -31,7 +31,7 @@ The CSS is in `style.css`. The game has one look: the **Pay-per-view** block (`h
 | 1183 | SETUP | New game, draft salary cap |
 | 1237 | SCOUTING | Prospects |
 | 1273 | SHOWS | Show rating, stamina |
-| 1440 | RUN-INS | |
+| 1483 | RUN-INS | Stamina and feud heat for booked run-ins. The crowd's rolling use count is in `seenit.js` (see the system reference). |
 | 1600 | 5★ OVERFLOW | |
 | 1636 | FINISHES | |
 | 1783 | PROMO ENGINE | Promo rating logic |
