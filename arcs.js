@@ -78,8 +78,7 @@ function aStipFor(t){const sb=TRAITS[t]&&TRAITS[t].sb;if(!sb)return null;const l
 function aTurnTo(A,al){if(!A)return;if(A.al!==al){if(typeof pTurn==='function')pTurn(A);else alTurn(A,al)}A.turnW=AW();if(Array.isArray(S.trials))S.trials=S.trials.filter(t=>!(t.k==='turn'&&t.a===A.id))}
 /* ---- a segment as the arcs see it ---- */
 function aSegMatch(m,pos){const sh=typeof curShow==='function'?curShow():{};const win=m.nc?[]:(m.sides[m.winner]||[]);
- const run=typeof riOn==='function'?riOn(m):null;
- const ri=run&&!chaosCounter(m,run)?run:null;
+ const ri=typeof riOn==='function'?riOn(m):null;
  return {kind:'match',type:m.type,stip:typeof stipKey==='function'?stipKey(m):(m.stip||'std'),sides:m.sides,ids:m.sides.flat().filter(Boolean),win,fin:typeof finOf==='function'?finOf(m):'clean',pos:pos||'mid',ppv:!!(sh&&sh.ppv),title:m.title||null,nc:!!m.nc,ri:!!ri,rix:ri?.X.id||null,rit:ri?.T.id||null,rik:ri?.k||null}}
 function aSegPromo(p){const sh=typeof curShow==='function'?curShow():{};const ids=[p.a,p.b].filter(Boolean);return {kind:'promo',type:p.type,a:p.a,b:p.b||null,sides:[[p.a]].concat(p.b?[[p.b]]:[]),ids,win:[],ppv:!!(sh&&sh.ppv)}}
 const sSide=(s,id)=>s.sides.findIndex(x=>x.includes(id));

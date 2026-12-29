@@ -163,7 +163,7 @@ function mpReapply(){const k=MP_KEEP;MP_KEEP=null;
    else if(sl.k==='promo')ok=mine(d.a)&&mine(d.b);
    else if(sl.k==='chal')ok=mine(d.c);
    if(!ok){sl.d=null;dropped=true}});
-  S.card.p=k.card;if(k.booked!==undefined)o.booked.p=!!k.booked&&!dropped}
+  S.card.p=k.card;retireChaosCounters();if(k.booked!==undefined)o.booked.p=!!k.booked&&!dropped}
  save();
  if(dropped)setTimeout(()=>toast('Someone else signed a wrestler you had booked — that spot on your card is open again.'),1200);
  return true}

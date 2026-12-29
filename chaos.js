@@ -2,7 +2,7 @@
 
 /* Further chaos is part of the match booking. All cast entries are wrestler IDs. */
 const CHAOS_LIMIT=2;
-const CHAOS_HEAT={counter:8,backup:4,fight:5,save:8,pull:8};
+const CHAOS_HEAT={backup:4,fight:5,save:8,pull:8};
 
 function chaosAllowed(m){
  return !!m && validMatch(m) && m.type!=='open' && !(m.tour&&m.tour.k==='c2');
@@ -10,10 +10,6 @@ function chaosAllowed(m){
 function chaosOutsider(m,id){
  const w=S.w[id], field=m.sides.flat();
  return w && !w.inj && !w.retd && w.own===S.w[field[0]]?.own && !field.includes(id) ? w : null;
-}
-function chaosCounter(m,run){
- const id=m.chaos?.counter;
- return id && run?.k==='cost' && id!==run.X.id ? chaosOutsider(m,id) : null;
 }
 function chaosPullValid(sides,cast){
  if(!Array.isArray(sides)||sides.length!==2||sides.some(side=>!Array.isArray(side)||side.length<1||side.length>2))return false;
@@ -26,10 +22,9 @@ function chaosPlan(m,run){
  if(!m?.chaos||!chaosAllowed(m))return null;
  if(run===undefined)run=riOn(m);
  const booking=m.chaos, field=m.sides.flat(), cast=new Set(field), aggressors=new Set();
- const counter=chaosCounter(m,run), beats=[];
+ const beats=[];
  if(run){
   cast.add(run.X.id);
-  if(counter)cast.add(counter.id);
   if(run.k!=='save')aggressors.add(run.X.id);
  }
  if(run?.k!=='save'){
@@ -55,13 +50,11 @@ function chaosPlan(m,run){
   }
  }
  const last=cast.has(booking.last)?booking.last:null;
- const turn=run?.turn&&!counter?null:
-  booking.turn==='counter'&&counter&&riTurnKind(counter,run.X,'save')?'counter':
-  booking.turn==='save'&&end?.k==='save'&&riTurnKind(S.w[end.x],S.w[end.t],'save')?'save':null;
- return {counter,beats,end,last,turn,cast,aggressors,run};
+ const turn=!run?.turn&&booking.turn==='save'&&end?.k==='save'&&riTurnKind(S.w[end.x],S.w[end.t],'save')?'save':null;
+ return {beats,end,last,turn,cast,aggressors,run};
 }
-function chaosBooked(plan){return !!(plan&&(plan.counter||plan.beats.length||plan.end||plan.last))}
-function chaosPhysical(plan){return !!(plan&&(plan.counter||plan.beats.length||plan.end))}
+function chaosBooked(plan){return !!(plan&&(plan.beats.length||plan.end||plan.last))}
+function chaosPhysical(plan){return !!(plan&&(plan.beats.length||plan.end))}
 function riEvent(m){return !!(riOn(m)||chaosPhysical(chaosPlan(m)))}
 
 /* Use when a card edit changes the cast or finish. A missing wrestler can also be skipped at air time. */
@@ -71,15 +64,27 @@ function chaosClean(m){
  if(!chaosBooked(plan))delete m.chaos;
  else{
   m.chaos={};
-  if(plan.counter)m.chaos.counter=plan.counter.id;
   if(plan.beats.length)m.chaos.beats=plan.beats;
   if(plan.end)m.chaos.end=plan.end;
   if(plan.last)m.chaos.last=plan.last;
   if(plan.turn)m.chaos.turn=plan.turn;
  }
- return (old.counter||null)!==(plan?.counter?.id||null)||
-  (old.beats?.length||0)!==(plan?.beats.length||0)||
+ return (old.beats?.length||0)!==(plan?.beats.length||0)||
   (old.end||null)!==(plan?.end||null)||(old.last||null)!==(plan?.last||null)||(old.turn||null)!==(plan?.turn||null);
+}
+
+/* v1150 could book a counter to interference. Keep the booked winner and a finish free of that interference. */
+function retireChaosCounters(){
+ for(const slots of Object.values(S?.card||{})){
+  for(const slot of slots||[]){
+   const m=slot?.d;
+   if(slot?.k!=='match'||!m?.chaos?.counter)continue;
+   if(m.ri?.k==='cost')delete m.ri;
+   delete m.chaos.counter;
+   delete m.ev;
+   chaosClean(m);
+  }
+ }
 }
 
 function chaosPullPairs(sides){
@@ -91,19 +96,19 @@ function chaosPullPairs(sides){
 /* A whole segment uses the crowd's run-in allowance once. Give each pair one heat gain at its strongest beat. */
 function applyFurtherChaos(m,plan,notes){
  if(!m.chaos)return;
- const arriving=[m.chaos.counter,...(m.chaos.beats||[]).filter(beat=>beat.k==='backup').map(beat=>beat.x),
+ const arriving=[...(m.chaos.beats||[]).filter(beat=>beat.k==='backup').map(beat=>beat.x),
   m.chaos.end?.k==='save'?m.chaos.end.x:null];
  for(const id of new Set(arriving.filter(Boolean))){
   const w=S.w[id];
   if(w?.inj&&!plan?.cast.has(id))notes.push(`🚫 ${w.name} couldn't make the run-in — injured.`);
  }
  if(!chaosBooked(plan))return;
- const {counter,beats,end,last,turn,run}=plan;
+ const {beats,end,last,turn,run}=plan;
  const match=new Set(m.sides.flat()), worked=new Set(run?[run.X.id]:[]), gains=new Map();
  const name=id=>S.w[id].name;
  const pair=(x,t,g,why)=>{
   const tag=key(x,t);
-  if(run&&!counter&&tag===key(run.X.id,run.T.id))return;
+  if(run&&tag===key(run.X.id,run.T.id))return;
   if(!gains.has(tag)||g>gains.get(tag).g)gains.set(tag,{x,t,g,why});
  };
  const work=id=>{
@@ -112,11 +117,7 @@ function applyFurtherChaos(m,plan,notes){
   const w=S.w[id];w.fat=clamp(w.fat+RUNIN_FAT,0,100);w.last=S.week;
  };
  const opponents=new Map();
- if(run&&run.k!=='save')opponents.set(run.X.id,counter?.id||run.T.id);
- if(counter){
-  work(counter.id);
-  pair(counter.id,run.X.id,CHAOS_HEAT.counter*(turn==='counter'?RUNIN_TURN_HEAT:1),'after stopping a run-in');
- }
+ if(run&&run.k!=='save')opponents.set(run.X.id,run.T.id);
  for(const {k,x,t} of beats){
   if(k==='backup'){
    work(x);notes.push(`🏃 ${name(x)} runs in to back up ${name(t)}.`);
@@ -155,3 +156,7 @@ function applyFurtherChaos(m,plan,notes){
  if(crowd&&!notes.some(note=>note.includes(crowd)))notes.push(crowd);
  if(last)notes.push(`📸 Last shot: ${name(last)} stands tall.`);
 }
+
+retireChaosCounters(); // The initial local save can be loaded before this script runs.
+hookStep('dataUpdate','chaos',{after(ctx,result,st){if(st===S)retireChaosCounters()}});
+hookStep('airPair','chaos',{before(){retireChaosCounters()}});
