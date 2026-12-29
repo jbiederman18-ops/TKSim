@@ -461,6 +461,9 @@ const statP=v=>clamp(Math.round((v-55)/8),1,5);
 window.statP=statP;
 const chemP=c=>c>=10?5:c>=6?4:c>=3?3:c>=0?2:1;
 const L=w=>lastOf(w.name);
+/* Match Basics pips describe the strength of the matchup, not the crowd's 3½★ rating benchmark. */
+const matchBasicsP=v=>v<2?1:v<2.5?2:v<3?3:v<3.75?4:5;
+const MATCH_BASIC_WORDS=['Poor matchup','Unconvincing matchup','Decent matchup','Strong matchup','Exceptional matchup'];
 /* the four ingredients of a match */
 function mdOf(m,sh){const r=rateMatch(m,{ppv:sh.ppv,allin:sh.ppv&&SUPER(S.week),special:!!sh.special,preview:true});if(!r.bd||isSq(m))return {r,sq:true};
  /* v392: parts are found by name. v626: each part carries its bucket (b Basics, s Story, n Spectacle, c Condition) */
@@ -471,8 +474,8 @@ function mdOf(m,sh){const r=rateMatch(m,{ppv:sh.ppv,allin:sh.ppv&&SUPER(S.week),
  const sum=k=>P.filter(x=>x[2]===k).reduce((a,x)=>a+x[1],0);
  const bS=uRaw(r.bd.base+sum('b')),sS=sum('s')/STAR_PER,nS=P.filter(x=>x[2]==='n').reduce((a,x)=>a+Math.max(0,x[1]),0)/STAR_PER;
  const pos=['stip','chaos','traits','fin','occ','ri'].map(k=>{const i=ix(k);return [k,v(k),i>=0&&P[i]?P[i][0]:'']});
- /* Basics: 4 pips is what the crowd expects (MB_BAR); Story fills by 0.3★ (5 = the most a story adds); Spectacle by 0.15★ */
- const p={basics:bS<MB_BAR-1?1:bS<MB_BAR-.5?2:bS<MB_BAR-.05?3:bS<MB_BAR+.4?4:5,story:sS<=.05?0:clamp(Math.ceil(sS/.3),1,5),big:nS<=.05?0:clamp(Math.ceil(nS/.15),1,5),star:starP(ws)};
+ /* Story fills by 0.3★ (5 = the most a story adds); Spectacle by 0.15★. */
+ const p={basics:matchBasicsP(bS),story:sS<=.05?0:clamp(Math.ceil(sS/.3),1,5),big:nS<=.05?0:clamp(Math.ceil(nS/.15),1,5),star:starP(ws)};
  const back=[];
  const tired=ws.filter(w=>sta(w)<100-FAT_OK);if(tired.length)back.push(['b',`${tired.map(L).join(', ')} ${tired.length>1?'are':'is'} tired — a little slower tonight`]);
  const spent=ws.filter(w=>sta(w)>=100-FAT_OK&&sta(w)-fatGain(w,m,sh.ppv)<100-FAT_RISK);if(spent.length)back.push(['w',`${spent.map(L).join(', ')} will be spent after this`]);
@@ -483,9 +486,13 @@ function mdOf(m,sh){const r=rateMatch(m,{ppv:sh.ppv,allin:sh.ppv&&SUPER(S.week),
  if(r.stale)back.push(['w','The feud is stale and cooling']);
  ws.filter(w=>w.mor<SIT_MOR).forEach(w=>back.push(['w',`${L(w)} is unhappy and may go off-script`]));
  /* the why behind each row */
- const big=ws.length>2;const top=ws.slice().sort((a,b)=>b.ring-a.ring);
- const rg=ws.reduce((a,w)=>a+w.ring,0)/Math.max(1,ws.length),weakR=rg<80,weakM=r.chem<6;
- const talentW=p.basics>=5?(big?`${top.slice(0,2).map(w=>w.name).join(' and ')} carry it, and the matchup clicks`:'Great workers in a matchup that clicks'):p.basics>=4?'Solid basics: what the crowd expects':`Under what the crowd expects — ${weakR&&weakM?'still building in the ring, and the matchup doesn\'t click':weakR?'still building in the ring':weakM?'the matchup doesn\'t click':'close, but not quite there'}`;
+ const big=ws.length>2;
+ const talentW=MATCH_BASIC_WORDS[p.basics-1];
+ /* Recover the very Ring value used by rateMatch, before the global lift. In multi-person matches the top workers can carry it. */
+ const ring=Math.round((r.bd.base-MB_K)/MB_RING-RING_LIFT);
+ const avg=Math.round(ws.reduce((a,w)=>a+w.ring,0)/Math.max(1,ws.length));
+ const ringW=`${ring>=85?'Excellent':ring>=75?'Good':ring>=65?'Developing':'Limited'} Ring skill · ${ring}${ring===avg?' average':' (top workers carry it)'}`;
+ const ringClass=ring>=85?'up':ring<65?'dn':'';
  const h=Math.round(r.heat);const fi=(()=>{let b=null;for(let i=0;i<m.sides.length;i++)for(let j=i+1;j<m.sides.length;j++)for(const a of m.sides[i])for(const c of m.sides[j]){const f=feudInfo(a,c);if(f&&(!b||f.h>b.h))b=f}return b})();
  const fh=fi?Math.round(fi.h):0;
  /* v645: in a tag or multi-person match the heat is shared across the ring — say so, with the hottest pair's own heat beside it */
@@ -498,7 +505,7 @@ function mdOf(m,sh){const r=rateMatch(m,{ppv:sh.ppv,allin:sh.ppv&&SUPER(S.week),
  const ex=pos.filter(x=>x[1]>STAR_PER*.05&&['stip','fin','occ','ri'].includes(x[0])).map(x=>x[0]==='stip'?`${STIPS[sk].n} suits them`:x[0]==='occ'?(sh.ppv?'The big-show crowd':'A special occasion'):x[0]==='fin'?`${x[2]} adds drama`:x[2]);
  let extrasW=ex.length?ex.join(' · '):'A regular TV match';let sug='';
  if(sk==='std'&&!m.tour&&!isSp(m)&&m.type!=='gauntlet'){const best=Object.entries(STIPS).filter(([k,s])=>k!=='std'&&stipOk(k,m.type,sh.ppv)).map(([k,s])=>[k,ws.reduce((a,w)=>a+stipBon(w,k,false),0)/ws.length]).sort((a,b)=>b[1]-a[1])[0];if(best&&best[1]>=3){sug=STIPS[best[0]].n;extrasW+=` · a stipulation that suits them: ${sug}`}}
- return {r,p,back,talentW,storyW,extrasW,fi,ex,sug}}
+ return {r,p,back,talentW,ringW,ringClass,storyW,extrasW,fi,ex,sug}}
 window.mdOf=mdOf;
 /* v642: Star power — how much a match draws the Casuals. It reads the two biggest names in it (popularity); it never changes
    the stars, only who tunes in. */
@@ -539,7 +546,7 @@ window.matchDetails=function(m,sh,i){const d=mdOf(m,sh);const r=d.r;
  if(ws.length>=2&&ws[0][0]&&ws[1][0]){const a=ws[0][0],b=ws[1][0];chem=partsHtml(chemParts(a,b).map((x,k)=>Object.assign({},x,{t:chipWhy(x,k)})))+(metPair(a.id,b.id)?'':NEWPAIR)}
  const req=chipsWith(i,m);
  return `<div class="det"><div class="dh">Match details</div>
- ${row('Basics',d.p.basics,`${esc(d.talentW)}${chem?`<br>${chem}`:''}`,ws[0][0]?`styChart('${ws[0][0].id}','segDetails(${i})')`:null,0,4)}
+ ${row('Basics',d.p.basics,`${esc(d.talentW)}<br><span class="why ${d.ringClass}">${esc(d.ringW)}</span>${chem}`,ws[0][0]?`styChart('${ws[0][0].id}','segDetails(${i})')`:null,0,4)}
  ${row('Story',d.p.story,esc(d.storyW))}
  ${row('Spectacle',d.p.big,esc(d.extrasW))}
  ${row('Star power',d.p.star,esc((()=>{const s=starW(m.sides.flat().map(id=>S.w[id]).filter(Boolean));return s[0]?`${s[0]} for the Casuals: ${s[1]}`:''})()))}
