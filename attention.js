@@ -307,11 +307,12 @@ window.attnChips=function(i){let l;try{l=attnItems()}catch(e){return ''}const ou
 window.attnAsk=function(id){const m=attnAskMap();return m.get(id)||null};
 window.attnAskMap=function(){const m=new Map();let l=[];try{l=attnItems()}catch(e){}l.forEach(x=>{if(x.request&&!m.has(x.request))m.set(x.request,{open:x.id==='pitch',t:x.askT||x.h})});return m};
 /* go-live check: anything in "Before you go live" still open (contracts and crises have their own checks) */
-let OK_WK=-1;
-window.attnGate=function(){if(OK_WK===AW())return false;let l;try{l=attnItems()}catch(e){return false}const bad=l.filter(x=>x.g===A_MUST&&x.s[0]==='b'&&x.gate!==false);if(!bad.length)return false;
+let OK_WK=-1,okCard='',pendingCard='';
+window.attnGate=function(){pendingCard=JSON.stringify(S.card.p.map(sl=>[sl.k,sl.d?.type,sl.d?.a,sl.d?.b,sl.d?.sides,sl.d?.winner,sl.d?.stip,sl.d?.fin,sl.d?.title,sl.d?.ri]));
+ if(OK_WK===AW()&&okCard===pendingCard)return false;let l;try{l=attnItems()}catch(e){return false}const bad=l.filter(x=>x.g===A_MUST&&x.s[0]==='b'&&x.gate!==false);if(!bad.length)return false;
  openModal(`<div class="h mhd">Before you go live</div><p class="muted" style="margin-top:0">${bad.length===1?'One thing on your checklist is still open:':`${bad.length} things on your checklist are still open:`}</p>${bad.map(rowHtml).join('')}
  <button class="btn" onclick="closeModal()">Fix it first</button><button class="btn sec" onclick="attnGoAnyway()">Go live anyway</button>`);return true};
-window.attnGoAnyway=function(){OK_WK=AW();closeModal();goLive()};
+window.attnGoAnyway=function(){OK_WK=AW();okCard=pendingCard;closeModal();goLive()};
 window.attnBookMatch=function(i,id){closeModal();if(typeof openMatchWith==='function')openMatchWith(i,id)};
 window.attnBookPromo=function(i,id){closeModal();if(typeof tcGo==='function'&&tcGo(i,[id]))return;if(typeof openPromo==='function')openPromo(i)};
 window.attnNeg=function(id){closeModal();dealNegotiate(id)};
