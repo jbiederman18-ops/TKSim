@@ -1025,9 +1025,9 @@ watch();
 /* ---------------- styles ---------------- */
 const css=document.createElement('style');css.textContent=`
 html.tcards .tkc{--w:92px;position:relative;flex:none;width:var(--w);aspect-ratio:5/7;max-width:100%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .3s cubic-bezier(.2,.9,.3,1.2),opacity .2s;cursor:pointer}
-/* The shared 5:7 chrome rim is lit from the upper left, with a reversed inner bevel. The name underline carries alignment even when picked or when stats hide. */
-.tkc{--bd:transparent;--side:#68b9ff}.tkc.hl{--side:#f36a5c}html.tcards .tkc:is(.sel,.tcghost){--bd:var(--gold)}
-.tkc .tcf{position:absolute;inset:0;overflow:hidden;border:max(1px,calc(var(--w)*.028)) solid var(--bd);border-radius:calc(var(--w)*.075);background:var(--cardbg) center/cover padding-box,#15181c url(card-chrome.webp) center/100% 100% no-repeat border-box;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 5px 12px rgba(0,0,0,.6)}
+/* Full bleed: the selection ring overlays the portrait without changing its crop. The name underline carries alignment even when picked or when stats hide. */
+.tkc{--side:#68b9ff}.tkc.hl{--side:#f36a5c}html.tcards .tkc:is(.sel,.tcghost) .tcf::after{content:"";position:absolute;inset:0;z-index:8;border-radius:inherit;box-shadow:inset 0 0 0 max(2px,calc(var(--w)*.028)) var(--gold);pointer-events:none}
+.tkc .tcf{position:absolute;inset:0;overflow:hidden;border-radius:calc(var(--w)*.055);background:#101116 var(--cardbg) center/cover;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 5px 12px rgba(0,0,0,.6)}
 .tkc .tcg{position:absolute;right:-6px;top:13%;font:900 italic calc(var(--w)*.62)/.8 'BC',Impact,sans-serif;letter-spacing:-.04em;color:rgba(242,193,78,.13);pointer-events:none}
 .tkc .tcp{position:absolute;inset:0}.tkc .tcp img,.tkc .tcp svg{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
 .tkc .tcf.ph::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 28%,transparent 50%,rgba(0,0,0,.88) 90%)}
@@ -1051,7 +1051,8 @@ html.tcards .tkc{--w:92px;position:relative;flex:none;width:var(--w);aspect-rati
 .tkc .tcbelt{position:absolute;left:5px;right:0;bottom:0;height:calc(var(--w)*.17);display:flex;align-items:center;padding-left:5px;font:900 italic calc(var(--w)*.1)/1 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#140f02;background:linear-gradient(90deg,var(--gold3),var(--gold),var(--gold3));white-space:nowrap;overflow:hidden}
 /* ---- the fixed zones (fzCard) ---- */
 .fz .tcf.ph::after,.fz .tkst::before{display:none}
-.tkc.fz .tcb{text-align:left;background:#141418;padding:calc(var(--w)*.025) calc(var(--w)*.03) calc(var(--w)*.02)}
+.tkc.fz .tcb{text-align:left;background:#0c0d10;padding:calc(var(--w)*.025) calc(var(--w)*.058) calc(var(--w)*.048)}
+.tkc.fz .tcb::after{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:calc(var(--w)*.17);z-index:-1;background:linear-gradient(transparent,var(--pl,#0c0d10));pointer-events:none}
 .tkc.fz .tcn{position:relative}
 .tkc.fz .tcn::after{content:"";position:absolute;left:0;right:0;bottom:calc(var(--w)*-.011);height:max(1px,calc(var(--w)*.014));background:var(--side);pointer-events:none}
 html.lk-hy .wd-pic.tcwd:after{display:none}.fz .tcstrp{display:flex;flex-direction:column;position:absolute;left:0;right:0;bottom:calc(100% - 1px)}
@@ -1085,7 +1086,7 @@ html.lk-hy .wd-pic.tcwd:after{display:none}.fz .tcstrp{display:flex;flex-directi
 .tcwin.on{background:transparent;color:var(--gold);box-shadow:none;cursor:default}.tcwin.on b{filter:none;opacity:1}.tcwin:disabled:not(.on){opacity:.5;cursor:default}
 .tcpin{min-height:24px;padding:0 6px;font:800 italic 11px/1 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#141417;color:var(--mut);border:0;box-shadow:inset 0 0 0 1px #3d3e46;clip-path:var(--slant);cursor:pointer;white-space:nowrap;touch-action:manipulation}
 .tcs .tcmat.fld{gap:8px}.tcs .tcmat.fld .tcside{flex:0 0 auto}
-.tkc.tcq{--bd:var(--gold3)}.tcq .tcf{background:repeating-linear-gradient(135deg,#18181c 0 10px,#1d1d22 10px 20px)}.tcq .tcg{font-size:40px;color:var(--gold)}
+.tcq .tcf{border:max(1px,calc(var(--w)*.028)) solid var(--gold3);background:repeating-linear-gradient(135deg,#18181c 0 10px,#1d1d22 10px 20px)}.tcq .tcg{font-size:40px;color:var(--gold)}
 .tcpin.on{background:var(--red);color:#fff;box-shadow:none}.tcpin:not(.on):hover,.tcpin:not(.on):focus-visible{color:var(--text);box-shadow:inset 0 0 0 1px var(--bad)}
 .tkc.win .tcf{box-shadow:0 0 0 2px var(--gold),0 6px 14px rgba(0,0,0,.55)}/* the ring sits outside the card, where the picture can't cover it */
 .tkc.pinned .tcf{box-shadow:0 0 0 2px var(--red),0 6px 14px rgba(0,0,0,.55)}.tkc.pinned .tcp,.tkc.pinned .tcg{filter:saturate(.5) brightness(.8)}
