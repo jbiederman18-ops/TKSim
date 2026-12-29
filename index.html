@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1143';
+const APP_VERSION='v1144';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -1785,8 +1785,8 @@ function presStart(t){const s=titleSlot(t);return PRES_START[s?s.replace(/[MF]$/
    three shows from nothing to the first PPV): a face and a heel together in four segments always get past FIRST_HEAT, a promo
    a week gets there about half the time and a match a week never does. The rival and leagues go by the same rule */
 const FIRST_HEAT=65,FIRST_PRES=15,FIRST_POP=10,FIRST_FANS=8000;
-/* the hottest feud between the winners and anyone they'd beat, as it stands now */
-function firstHeat(m){const w=m.sides[m.winner]||[];return Math.max(0,...m.sides.filter(s=>s!==w).flat().flatMap(x=>w.map(y=>x&&y?heatOf(x,y):0)))}
+/* the hottest feud between the winners and anyone they'd beat, rounded just as the player sees it. All inaugural checks use this number. */
+function firstHeat(m){const w=m.sides[m.winner]||[];return Math.round(Math.max(0,...m.sides.filter(s=>s!==w).flat().flatMap(x=>w.map(y=>x&&y?heatOf(x,y):0))))}
 function firstBig(m,ppv){return !!(ppv&&!m.nc&&['clean','upset'].includes(finOf(m))&&firstHeat(m)>=FIRST_HEAT)}
 /* the Title tab's arrows (promofx.js): 0–4, in proportion to the most a belt can give (prestige 100 = four), from the
    engine's own formulas — titleBon for the match, presF for the casual fans (which never drops below one arrow) */
@@ -2906,7 +2906,7 @@ setInterval(()=>{const l=document.querySelectorAll('.dclock[data-at]');for(const
 function draftView(){const d=S.draft;const oc=onClock();
  const all=Object.values(S.w).filter(w=>inPool(w));
  let pool=flApply(all.slice());pool.sort(sorter(ds));
- const ranked=all.slice().sort((a,b)=>ovr(b)-ovr(a)||b.pop-a.pop);const best=ranked.find(w=>draftOk(w,'p'))||ranked[0];
+ const ranked=pool.slice().sort((a,b)=>ovr(b)-ovr(a)||b.pop-a.pop);const best=ranked.find(w=>draftOk(w,'p'))||ranked[0];
  const ticks=Array.from({length:d.rounds},(_,k)=>`<i class="${k<d.round-1?'done':k===d.round-1?'now':''}"></i>`).join('');
  const tape=best?`<div class="card ttape"><div class="tt-bg">${ovr(best)}</div>${typeof cardsOn==='function'&&cardsOn()&&typeof tcCard==='function'?`<div class="tt-pic tcin" onclick="showW('${best.id}')">${tcCard(best,{noWear:true})}</div>`:`<div class="tt-pic" onclick="showW('${best.id}')">${portrait(best)}</div>`}<div class="tt-hd"><div class="tt-k">Tale of the tape <span class="tt-al ${best.al==='f'?'fc':'hl'}">${best.al==='f'?'Face':'Heel'}</span></div><div class="tt-n${best.name.length>24?' ln':''}">${esc(best.name)}</div><div class="tt-s">Best available${capOk(best,'p')?'':draftOk(best,'p')?' · <span class="gold">minimum deal</span>':' · <span class="bad">over your cap</span>'}</div></div>
  <div class="tt-g"><div><small>Ring</small><b>${Math.round(best.ring)}</b></div><div><small>Mic</small><b>${Math.round(best.mic)}</b></div><div><small>Pop</small><b>${Math.round(best.pop)}</b></div><div><small>Salary/mo</small><b class="gold">${money(mkt(best)*MO)}</b></div></div>${typeof pairDraftLine==='function'?pairDraftLine(best):''}${(d.cap||d.capB)&&!d.rd&&draftOk(best,'p')?(()=>{const pl=picksLeft('p')-1,left=capRoom('p')-mkt(best);return `<div class="muted tiny" style="margin-top:6px">${pl>0?`After this pick: ${moSal(Math.max(0,left))} for your other ${pl} pick${pl>1?'s':''} — about ${moSal(Math.max(0,left)/pl)} each.`:`Your last pick — ${moSal(Math.max(0,left))} would go unspent.`}</div>`})():''}
@@ -2980,7 +2980,7 @@ function crownPpv(){return nextPPVAfter(S.week)}
 /* PPV night for a belt with no champion yet: {k: 'ready', 'dirty' (hot enough, wrong finish) or 'short', h, m: the match on the card,
    i: its slot, p: the plan, sig: it's promised or signed for tonight}, null when nobody built to it */
 function crownNight(t){if(!curShow().ppv||!t.inaug||t.holders.length)return null;const c=S.card&&S.card.p||[],i=c.findIndex(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.title===t.id),m=i<0?null:c[i].d,q=crownPlan(t),p=q&&q.in===0&&q.full?q:null;
- if(!m&&!p)return null;const h=m?Math.round(firstHeat(m)):p.h;if(!p&&h<FEUD_BREW)return null;const s=m||{sides:p.x.sides},hot=m?firstHeat(m)>=FIRST_HEAT:h>=FIRST_HEAT;
+ if(!m&&!p)return null;const h=m?firstHeat(m):p.h;if(!p&&h<FEUD_BREW)return null;const s=m||{sides:p.x.sides},hot=h>=FIRST_HEAT;
  return {k:!hot?'short':m&&!firstBig(m,true)?'dirty':'ready',h,m,i,p,sig:!!promiseOf(s)}}
 /* the two ways to fill a vacant belt, as buttons (attention.js actHtml). Both are good choices (the user's call), so neither is
    gold and each says only what's exciting about it; the fine print is in crownHow */

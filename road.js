@@ -70,13 +70,14 @@ function edit(r,o){const l=plans();let p=r.pl&&l.find(x=>x.id===r.pl.id);if(!p){
 function arcFor(a,b){try{return (S.arcs||[]).find(x=>!x.done&&[x.a,x.b,x.c].includes(a)&&[x.a,x.b,x.c].includes(b))||null}catch(e){return null}}
 
 /* ---------- the ways to build a match ---------- */
-/* by how many shows are left (four at most). 'end' is the last stop: a Contract Signing, or when the match is already
-   official or can't be signed (only a singles match can), the way's own last word (`l`) */
+/* Preset builds alternate direct heat beats to avoid the repeat penalty. 'end' is a signing when possible, otherwise the preset's last word. Each uses one normal segment per show. */
 const WAYS={
- blood:{n:'Bad blood',i:'👊',d:'It gets physical, and it keeps getting worse',l:'attack',s:{1:['attack'],2:['attack','end'],3:['attack','tag','end'],4:['attack','tag','attack','end']}},
- words:{n:'War of words',i:'🎤',d:'They settle nothing on the mic, so it has to be the ring',l:'battle',s:{1:['end'],2:['battle','end'],3:['battle','battle','end'],4:['battle','attack','battle','end']}},
- apart:{n:'Keep them apart',i:'🤝',d:'Opposite corners of a tag match, never one-on-one',l:'tag',s:{1:['tag'],2:['tag','end'],3:['tag','battle','end'],4:['tag','battle','tag','end']}},
- wins:{n:'Earn it',i:'🏆',d:'The challenger wins their way to the match',l:'battle',s:{1:['win'],2:['win','end'],3:['win','battle','end'],4:['win','attack','win','end']}}};
+ blood:{n:'Bad blood',i:'👊',d:'It gets physical, and it keeps getting worse',l:'battle',s:{1:['attack'],2:['attack','end'],3:['attack','tag','end'],4:['attack','tag','attack','end']}},
+ words:{n:'War of words',i:'🎤',d:'They settle nothing on the mic, so it has to be the ring',l:'callout',s:{1:['battle'],2:['battle','end'],3:['battle','attack','end'],4:['battle','attack','battle','end']}},
+ apart:{n:'Save the singles match',i:'🤝',d:'Opposite corners of tag matches, with the one-on-one saved for the PPV',l:'battle',s:{1:['tag'],2:['tag','end'],3:['tag','attack','end'],4:['tag','attack','tag','end']}},
+ wins:{n:'Earn it',i:'🏆',d:'The challenger wins, but their rival jumps them after the bell',l:'attack',s:{1:['winheat'],2:['winheat','end'],3:['winheat','battle','end'],4:['winheat','battle','winheat','end']}},
+ sabotage:{n:'Sabotage',i:'👊',d:'Cost a rival a match, then escalate the grudge',l:'battle',s:{1:['runin'],2:['runin','end'],3:['runin','attack','end'],4:['runin','battle','attack','end']}},
+ escalate:{n:'Mic to mayhem',i:'🎤',d:'Start with a callout, trade words, then get physical',l:'battle',s:{1:['attack'],2:['callout','attack'],3:['callout','attack','end'],4:['callout','battle','attack','end']}}};
 /* every kind of stop: its name, what it needs (who: one of the two; opp, mates: someone else) and its slot */
 const KINDS={
  attack:{n:()=>PT.attack.n,who:'Who attacks',seg:'promo',d:'The most heat of any segment'},
@@ -86,6 +87,7 @@ const KINDS={
  contract:{n:()=>PT.contract.n,seg:'promo',d:'Makes the match official'},
  tag:{n:()=>'Tag match',mates:1,seg:'match',d:'Saves the one-on-one'},
  win:{n:()=>'A win',who:'Who wins',opp:'Over',seg:'match',d:'A clean win on the way there'},
+ winheat:{n:()=>'Win + ambush',who:'Who wins',opp:'Over',seg:'match',d:'A clean win, then a post-match attack by their rival'},
  runin:{n:()=>'Run-in',who:'Who runs in',opp:'During a match against',seg:'match',d:'Costs the other one a match'},
  defense:{n:()=>'Title defense',who:'Who defends',opp:'Against',seg:'match',d:'The champion keeps the belt on the way there'}};
 const beltOf=id=>Object.values(S.titles).find(t=>t.kind==='singles'&&t.holders.length===1&&t.holders[0]===id);
@@ -96,34 +98,37 @@ const other=(r,w)=>w===r.a?r.b:w===r.b?r.a:r.sides.filter(x=>!x.includes(w)).fla
 const chaser=({a,b,t})=>{const T=t&&S.titles[t],l=T?[a,b].filter(id=>!T.holders.includes(id)):[a,b];return l.length===1?l[0]:W(b).pop<W(a).pop?b:a};
 function whoOf(r,s){const l=whos(r,s.k);if(s.w&&l.includes(s.w))return s.w;const {a,b}=r;
  if(s.k==='attack'||s.k==='runin'){const x=micFirst(a,b)[0],y=x===a?b:a;return W(x).al!==W(y).al&&W(x).al==='f'?y:x}
- if(s.k==='win')return chaser(r);if(s.k==='defense')return l[0];return micFirst(a,b)[0]}
+ if(s.k==='win'||s.k==='winheat')return chaser(r);if(s.k==='defense')return l[0];return micFirst(a,b)[0]}
 /* a stop in a few words */
 function says(r,s){if(!s||!KINDS[s.k])return 'Nothing planned';if(!r.a)return KINDS[s.k].n();const w=whoOf(r,s),o=w&&other(r,w),N=id=>lastOf(W(id).name),v=s.v&&mineW(s.v)?N(s.v):'',v2=s.v2&&mineW(s.v2)?N(s.v2):'';
  switch(s.k){case 'attack':return `${N(w)} ambushes ${N(o)}`;case 'callout':return `${N(w)} calls out ${N(o)}`;case 'interview':return `${PT.interview.n}: ${N(w)}`;case 'tag':return `Tag match${v||v2?` with ${[v,v2].filter(Boolean).join(' and ')}`:''}`;
-  case 'win':return `${N(w)} beats ${v||'someone'}`;case 'runin':return `${N(w)} costs ${N(o)} a match${v?` with ${v}`:''}`;case 'defense':return w?`${N(w)} defends the ${beltOf(w).n} title${v?` against ${v}`:''}`:KINDS.defense.n();default:return KINDS[s.k].n()}}
+  case 'win':return `${N(w)} beats ${v||'someone'}`;case 'winheat':return `${N(w)} beats ${v||'someone'}, then ${N(o)} attacks`;case 'runin':return `${N(w)} costs ${N(o)} a match${v?` with ${v}`:''}`;case 'defense':return w?`${N(w)} defends the ${beltOf(w).n} title${v?` against ${v}`:''}`:KINDS.defense.n();default:return KINDS[s.k].n()}}
 const signable=r=>r.type==='singles'&&!r.set&&(()=>{const n=nextPPVAfter(S.week);return !n||r.P.w>=n.w})();
 function waySteps(r,k,n){const w=WAYS[k];return w?w.s[Math.max(1,Math.min(4,n))].map(x=>({k:x==='end'?(signable(r)?'contract':w.l):x})):[]}
 /* a picked way: its stops, and which one tonight is (below 0: it starts later) */
 function wayAt(r){const p=r.pl&&r.pl.way;if(!p||r.P.in<=0)return null;const own=p.k==='own';if(!own&&!WAYS[p.k])return null;
- const steps=own?(p.s||[]).map(x=>x&&KINDS[x.k]?(x.k==='contract'&&!signable(r)?Object.assign({},x,{k:'battle'}):x):null):waySteps(r,p.k,p.n);return {k:own?p.from||'own':p.k,steps,i:steps.length-r.P.in}}
+ const steps=own?(p.s||[]).map((x,i,l)=>x&&KINDS[x.k]?(x.k==='contract'&&!signable(r)?Object.assign({},x,{k:l[i-1]&&l[i-1].k==='battle'?'attack':'battle'}):x):null):waySteps(r,p.k,p.n);return {k:own?p.from||'own':p.k,steps,i:steps.length-r.P.in}}
 const tonight=w=>w&&w.i>=0?w.steps[w.i]:null;
 /* the preset to suggest, and why: every way collects points, each with its reason, and the reason shown is the winner's
    biggest. It reads only what the player can see (mic, style, face or heel, heat, what they've done lately) and never
    rates the match. {k, why} */
 function bestWay(r){const {a,b,h}=r;if(!a||!b)return {k:'blood',why:'Sneak attacks build the most heat'};const A=W(a),B=W(b),N=w=>lastOf(w.name),n=r.P.in,now=AW(),big=r.t||r.pl&&r.pl.main||Math.min(A.pop,B.pop)>=85;
- const P={blood:[],words:[],apart:[],wins:[]},add=(k,v,why)=>P[k].push({v,why});let phys=0;for(let w=now-4;w<now;w++)if(physAt(a,b,w))phys++;
+ const P=Object.fromEntries(Object.keys(WAYS).map(k=>[k,[]])),add=(k,v,why)=>P[k].push({v,why});let phys=0;for(let w=now-4;w<now;w++)if(physAt(a,b,w))phys++;
  const mic=Math.min(A.mic,B.mic),talk=talkRun(a,b),wild=[A,B].filter(w=>fgOf(w).some(g=>g==='blood'||g==='chaos')).length;
  /* Bad blood */
  add('blood',1,'Sneak attacks build the most heat');if(talk>=TALK_FREE-1)add('blood',5,'They\'ve only talked lately, so it\'s time to get physical');if(wild)add('blood',wild*1.2,wild>1?'Both of them live for a brawl':`${N([A,B].find(w=>fgOf(w).some(g=>g==='blood'||g==='chaos')))} lives for a brawl`);
  if(A.al!==B.al)add('blood',.8,`${N(A.al==='f'?B:A)} is the heel, so let them act like it`);if(h>=FEUD_PAY)add('blood',1.5,'This feud is too hot for talking');if(n===1&&h<FEUD_BREW)add('blood',1.5,'One show left, and an attack builds heat fastest');if(phys>1)add('blood',-1.2*phys);
  /* War of words */
  if(mic>=82)add('words',3.6,'They can both talk');else if(mic>=76)add('words',1.8,'They\'re both good on the mic');else if(mic<68)add('words',-3);if(phys>1)add('words',1.5,'They\'ve been fighting for weeks, so let them talk');if(talk)add('words',-2*talk);if([a,b].some(id=>micRun(id)>=MIC_FREE))add('words',-3);
- /* Keep them apart */
+ /* Save the singles match */
  if(r.type!=='singles'||n<2)add('apart',-4);const m=((S.h2h||{})[key(a,b)]||[]).slice(-1)[0],ago=m?now-m.w:0;if(inTeam(a,b))add('apart',4,'They\'re teammates, so make fans wonder');
  if(!m&&big)add('apart',h>=FEUD_BREW?3.4:2.4,'They\'ve never met one-on-one, so save it');else if(m&&ago<=6)add('apart',2.8,`They wrestled ${ago>1?ago+' weeks ago':'last week'}, so rest the match`);
  /* Earn it */
  const T=r.t&&S.titles[r.t],ch=chaser(r),cp=ch===a?b:a,gap=W(cp).pop-W(ch).pop;if(r.tag==='Owed')add('wins',-4);
  if(T&&T.holders.includes(cp)){if(h<FEUD_BREW)add('wins',2.6,`${N(W(ch))} should earn the title shot`);if(gap>=6)add('wins',1.4,`${N(W(ch))} needs wins to look like a threat`)}else if(gap>=10)add('wins',2.8,`${N(W(ch))} needs wins to look like a threat`);
+ /* Sabotage and escalation give the feud different openings without repeating the same beat. */
+ if(A.al!==B.al&&n>=2&&h>=FEUD_BREW)add('sabotage',2.1,'Cost a rival a match to raise the stakes');
+ if(n>=3&&h<FEUD_BREW&&Math.max(A.mic,B.mic)>=76)add('escalate',2.5,'Start with a callout and escalate to a fight');
  /* a card where every match is built the same way gets old */
  plans().forEach(x=>{const k=x.w===r.P.at&&(!r.pl||x.id!==r.pl.id)&&x.way&&(x.way.from||x.way.k);if(P[k])add(k,-1.2)});
  const sum=k=>P[k].reduce((n,x)=>n+x.v,0),k=Object.keys(P).reduce((x,y)=>sum(y)>sum(x)?y:x);return {k,why:(P[k].filter(x=>x.why).sort((x,y)=>y.v-x.v)[0]||{}).why||''}}
@@ -138,7 +143,7 @@ const spare=(not)=>{const used=usedIn('p');const kept=new Set((S.promises||[]).f
 const fresh1=id=>free(id)&&!usedIn('p').has(id);
 /* someone you picked for a stop, if they can make it tonight */
 const picked=(id,not)=>id&&mineW(id)&&!not.includes(id)&&fresh1(id)?W(id):null;
-/* a tag match that keeps the two apart until the night: the partners you picked, or each one's best fresh partner, a teammate first */
+/* a tag match that saves the singles match until the night: the partners you picked, or each one's best fresh partner, a teammate first */
 function tagFor(a,b,s){if(!fresh1(a)||!fresh1(b))return null;s=s||{};const pick=(id,want,not)=>{const p=picked(want,[a,b].concat(not||[]));if(p)return p;const x=spare([a,b].concat(not||[])).filter(x=>x.w.g===W(id).g).sort((x,y)=>(inTeam(id,y.w.id)-inTeam(id,x.w.id))||((y.w.al===W(id).al)-(x.w.al===W(id).al))||x.kept-y.kept||y.w.pop-x.w.pop)[0];return x&&x.w};
  const p=pick(a,s.v,s.v2?[s.v2]:[]),q=p&&pick(b,s.v2,[p.id]);return p&&q?[[a,p.id],[b,q.id]]:null}
 /* an opponent for one of the two on the way there: the one you picked, or a fresh one from the other side */
@@ -150,9 +155,10 @@ function make(r,s){const k=s.k,K=KINDS[k],{a,b}=r,N=id=>lastOf(W(id).name);if(!K
   if(K.who)out.d=k==='interview'?`${N(w)}: lifts their morale and mic skills`:`${says(r,{k,w})}${k==='attack'?': the most heat of any segment':''}`;out.m={type:k,a:w,b:o};return out}
  if(k==='tag'){const t=tagFor(a,b,s);if(!t)return null;out.d=`With ${N(t[0][1])} and ${N(t[1][1])}: saves the one-on-one`;out.m={type:'tag',stip:'std',sides:t,winner:0,title:''};return out}
  let w=whoOf(r,s);if(!w)return null;
- if(k==='runin'){let v=other(r,w);if(!s.w&&!fresh1(v)&&fresh1(w))[w,v]=[v,w];const o=foe(r,v,s.v);if(!o||W(w).inj)return null;out.d=`${N(w)} costs ${N(v)} a match with ${N(o)}`;out.m={type:'singles',stip:'std',sides:[[v],[o]],winner:1,title:'',ri:{k:'cost',x:w,t:v,turn:false}};return out}
+ if(k==='runin'){let v=other(r,w);if(!s.w&&!fresh1(v)&&fresh1(w))[w,v]=[v,w];const o=foe(r,v,s.v);if(!o||!free(w))return null;out.d=`${N(w)} costs ${N(v)} a match with ${N(o)}`;out.m={type:'singles',stip:'std',sides:[[v],[o]],winner:1,title:'',ri:{k:'cost',x:w,t:v,turn:false}};return out}
  if(k==='win'&&!s.w&&!fresh1(w))w=[a,b].find(fresh1);const o=foe(r,w,s.v);if(!o)return null;out.m={type:'singles',stip:'std',sides:[[w],[o]],winner:0,title:''};
  if(k==='win'){out.n=`A win for ${N(w)}`;out.d=`Over ${W(o).name}, one-on-one`}
+ else if(k==='winheat'){const x=other(r,w);if(!x||!free(x))return null;out.m.ri={k:'attack',x,t:w,turn:false};out.d=`${N(w)} beats ${N(o)}, then ${N(x)} attacks after the bell`}
  else{const t=beltOf(w);if(!t||!eligibleTitles(out.m).includes(t.id))return null;out.m.title=t.id;out.d=`${N(w)} defends the ${t.n} title against ${N(o)}`}
  return out}
 /* the planned match as it goes on the card, or why it can't */
@@ -167,7 +173,7 @@ function offPlan(r){if(r.P.in||!r.pl)return null;const i=slotOf(r);if(i<0)return
 /* tonight's stop is on the card: the two together, the one booked from here, or the planned one booked by hand */
 function booked(r){if(r.P.in<=0)return slotOf(r)>=0;if(r.a&&onCard(r.a,r.b))return true;const ids=d=>d.sides?d.sides.flat():[d.a,d.b],c=S.card.p.filter(sl=>sl&&sl.d&&sl.k!=='chal').map(sl=>sl.d);
  const did=r.pl&&r.pl.did;if(did&&did.w===AW()&&c.some(d=>did.ids.every(x=>ids(d).includes(x))&&(d.type===did.t)))return true;
- const s=tonight(wayAt(r));if(!s||!r.a)return false;const w=whoOf(r,s);if(s.k==='win'||s.k==='defense')return c.some(d=>d.sides&&d.sides.some(x=>x.includes(w))&&(s.k==='win'||!!d.title));if(s.k==='runin')return c.some(d=>d.ri&&d.ri.x===w&&d.ri.t===other(r,w));if(s.k==='interview')return c.some(d=>d.type==='interview'&&d.a===w);return false}
+ const s=tonight(wayAt(r));if(!s||!r.a)return false;const w=whoOf(r,s);if(s.k==='win'||s.k==='defense')return c.some(d=>d.sides&&d.sides.some(x=>x.includes(w))&&(s.k==='win'||!!d.title));if(s.k==='runin')return c.some(d=>d.ri&&d.ri.x===w&&d.ri.t===other(r,w));if(s.k==='winheat')return c.some(d=>d.ri&&d.ri.k==='attack'&&d.ri.x===other(r,w)&&d.ri.t===w&&d.sides&&d.sides[d.winner].includes(w));if(s.k==='interview')return c.some(d=>d.type==='interview'&&d.a===w);return false}
 /* tonight's planned stop, or on the night the match itself: null when it can't go on */
 function planned(r){if(!r.full||!r.a)return null;if(r.P.in<=0)return r.ids.every(fresh1)?{k:'match',n:'The match',seg:'match'}:null;const s=tonight(wayAt(r));return s?make(r,s):null}
 function arcStop(r){const ar=r.a&&arcFor(r.a,r.b);if(!ar||r.P.in<=0||r.inj.length)return null;try{if(!arcPlan(ar)||arcOnCard(ar))return null;const g=(arcGoalRows().rows||[]).find(x=>x.on===`arcOpen('${ar.a}')`);return g&&g.btn?{arc:ar.a,n:g.sub,seg:'arc'}:null}catch(e){return null}}
@@ -320,7 +326,7 @@ function boxHtml(r,s,j,lk){const x=s[j],off=j<p0(r,s),now=j===s.length-r.P.in,K=
  ${now&&K?`<div class="rddo">${doHtml(r)}</div>`:''}</div>`}
 function buildHtml(r,lk){if(r.P.in<=0||!r.full)return '';const s=boxes(r),w=wayAt(r),best=bestWay(r),cur=w?(WAYS[w.k]?w.k:s.slice(p0(r,s)).some(Boolean)?'own':''):'';
  return `<div class="rdl">The build</div>${sel('Preset build',`roadPreset('${r.id}',this.value)`,(cur===''?[['','Choose a preset, or set each show']]:cur==='own'?[['own','Your own build'],['','Clear the build']]:[['','Clear the build']]).concat(Object.keys(WAYS).map(k=>[k,`${WAYS[k].n}${k===best.k?' (suggested)':''}`])),cur,lk?' disabled':'')}${cur===''&&!lk?`<div class="rdsg"><span><small class="muted">Suggested: ${WAYS[best.k].n}</small>${esc(best.why)}</span><button class="mini" onclick="roadPreset('${r.id}','${best.k}')">Use it</button></div>`:''}
- <div class="rdbl">${!lk&&s.length<Math.min(BX,r.P.in)?`<button class="rdlk" onclick="roadEarlier('${r.id}')">+ Start a show earlier</button>`:''}${s.map((x,j)=>boxHtml(r,s,j,lk)).join('')}</div>${WAYS[cur]?`<small class="muted rdsd">${WAYS[cur].d}.</small>`:''}`}
+ <div class="rdbl">${!lk&&s.length<Math.min(BX,r.P.in)?`<button class="rdlk" onclick="roadEarlier('${r.id}')">+ Start a show earlier</button>`:''}${s.map((x,j)=>boxHtml(r,s,j,lk)).join('')}</div>${WAYS[cur]?`<small class="muted rdsd">${WAYS[cur].d}. Check the heat each week; add a different feud segment on Book if it needs more.</small>`:''}`}
 /* the line under a match when its boxes don't already say it */
 function footHtml(r,open,lk){const P=r.P,L=(a,b,c)=>`<div class="rdft"><div><small class="muted">${a}</small><b>${b}</b></div>${c||''}</div>`,go=(f,t)=>lk?'':`<button class="mini rdb" onclick="${f}('${r.id}')">${t}</button>`,n=lk?null:roadNext(r),w=wayAt(r),s=tonight(w);
  if(!r.full)return open?'':L('Next',"Fill in who's in it",go('roadOpen','Pick'));if(!lk&&offPlan(r))return L('Tonight','On the card, not as planned',go('roadUse','Use your plan'));
