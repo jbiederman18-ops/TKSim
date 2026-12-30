@@ -597,7 +597,7 @@ function chaosSheetAction(i,action){
   else if(adjusted)toast('Further chaos picks that lost a wrestler or action were cleared.');
  }
  const scroller=document.getElementById('tcsb'),top=scroller?.scrollTop||0;
- render();
+ if(changed)render();else paint();
  const body=document.getElementById('tcsb');
  if(body)body.scrollTop=top;
  const controls=body?.querySelector('#tc-chaos-fields');
@@ -776,7 +776,7 @@ function sheetCards(i,m,tg){const sl=card()[i];const promo=sl.k==='promo';const 
   /* v384: the whole roster, best fit first — Champions / Faces / Heels narrow it but keep the same order */
  const used=bookedFor(i);const h=hand(i,{anchor,tg:tg||null,n:1e4});
  return h.filter(x=>(TC.f==='fit'||TC.f==='all'||(TC.f==='ch'?isChamp(x.w.id):x.w.al===TC.f))&&tcFgOk(x.w)).map(x=>{/* v326: booked means booked — a contract or request no longer keeps someone already on the card up top */x.bk=used.has(x.w.id);return x})}
-function dockHtml(){const i=TC.act;const sl=card()[i];if(!sl||!TC.open){TC.shown=false;return ''}const ent=!TC.shown;TC.shown=true;if(ent){TC.big=false;TC.entAt=Date.now()}warmSoon();const m=cur(i);const promo=sl.k==='promo';
+function dockContent(){const i=TC.act;const sl=card()[i];if(!sl||!TC.open){TC.shown=false;return null}const ent=!TC.shown;TC.shown=true;if(ent){TC.big=false;TC.entAt=Date.now()}warmSoon();const m=cur(i);const promo=sl.k==='promo';
  const sp=roV(sl),tr=sp&&!!sl.d.tour,fl=sp&&!tr;const room=fl&&isSp(sl.d)&&SPK[sl.d.sp]&&sl.d.sides.length<SPK[sl.d.sp].size;
  const tl=targets(i,m);let tg=TC.rep?null:(TC.tg||defTarget(i,m)||(promo?tl[0]:null)||null);
  const [k,t]=sheetTitle(i,m,tg);const used=bookedFor(i);
@@ -823,9 +823,9 @@ function dockHtml(){const i=TC.act;const sl=card()[i];if(!sl||!TC.open){TC.shown
  const foot=TC.rep&&W_(TC.rep)?`<div class="tcsf">${fl?`<button class="btn sec" onclick="tcRepX()">Keep ${esc(ln(W_(TC.rep)))}</button>${isSp(sl.d)?`<button class="btn sec" onclick="tcRepOut()">Take out</button>`:''}`:`<button class="btn sec" onclick="tcBack()">Send back</button>`}<button class="btn sec" onclick="showW('${TC.rep}')">Details</button></div>`:'';
  const showF=!tr&&!(fl&&!TC.rep&&!room);
  TC.dealt=0;
- return `<div class="tcscrim ${ent?'enter':''}" onclick="tcScrim()"></div><div class="tcdock tcsheet ${ent?'enter':''} ${TC.big?'big tall':''}" id="tcdock" role="dialog" aria-label="${esc(t)}"><button class="tcpull open" onclick="tcBig(!TC.big)" aria-label="${TC.big?'Shrink the sheet':'Fill the screen'}" aria-expanded="${TC.big?'true':'false'}"><span class="tcgrip"></span></button>
+ return {ent,title:t,html:`<button class="tcpull open" onclick="tcBig(!TC.big)" aria-label="${TC.big?'Shrink the sheet':'Fill the screen'}" aria-expanded="${TC.big?'true':'false'}"><span class="tcgrip"></span></button>
  <div class="tcsh"><div class="tcst"><span class="tcsk">${esc(k)}</span><b>${esc(t)}</b></div><button class="tcsx" onclick="tcShut()" aria-label="Close">✕</button></div>
- ${cf}${tabs?`<div class="tcsc tctabs">${tabs}</div>`:''}${tabs&&TC.mode!=='w'?'':shc}${(tabs&&TC.mode!=='w')||!showF?'':`<div class="tcsc">${tabs?fcs:chips}</div>`+(TC.mode==='w'?tcFgRow():'')}${tch}<div class="tcsb" id="tcsb">${body}</div>${foot}</div>`}
+ ${cf}${tabs?`<div class="tcsc tctabs">${tabs}</div>`:''}${tabs&&TC.mode!=='w'?'':shc}${(tabs&&TC.mode!=='w')||!showF?'':`<div class="tcsc">${tabs?fcs:chips}</div>`+(TC.mode==='w'?tcFgRow():'')}${tch}<div class="tcsb" id="tcsb">${body}</div>${foot}`}}
 function pickAct(){const c=card();if(TC.act!=null&&c[TC.act]&&editOk(c[TC.act]))return;
  const ok=c.map((sl,i)=>tableOk(sl)?i:-1).filter(i=>i>=0);if(!ok.length){TC.act=null;return}
  const empty=ok.filter(i=>!c[i].opt&&!c[i].d&&!TC.dr[i]);let mi=-1;try{mi=mainMi(c)}catch(e){}
@@ -838,11 +838,25 @@ function decorate(){if(!bookOn())return;sync();const app=document.getElementById
  if(!lk&&TC.act!=null){const main=app.querySelector('main');const old=main.querySelector('#tcdock');
   /* v620: a redraw that isn't a new slot, tab or filter (on party night: another GM saving) keeps the sheet where you'd scrolled it — it used to jump back to the top */
   const ob=(old&&old.querySelector('#tcsb'))||TC.sbOld,key=TC.act+'|'+TC.mode+'|'+(TC.tg?JSON.stringify(TC.tg):'')+'|'+(TC.rep||''),keepT=ob&&!TC.dealt&&TC.sbKey===key?(ob.isConnected?ob.scrollTop:TC.sbTop):null;TC.sbKey=key;TC.sbOld=null;
-  if(old)old.remove();main.querySelectorAll('.tcscrim').forEach(x=>x.remove());main.insertAdjacentHTML('beforeend',dockHtml());
+  const oldTabs=old?.querySelector('.tctabs'),tabLeft=oldTabs?.scrollLeft||0;
+  const tabFocused=oldTabs?.contains(document.activeElement);
+  const dock=dockContent();
+  /* Keep the fixed sheet and backdrop mounted while switching tabs and opening picker controls. */
+  if(old&&dock){
+   old.setAttribute('aria-label',dock.title);
+   old.innerHTML=dock.html;
+  }else if(dock){
+   main.insertAdjacentHTML('beforeend',`<div class="tcscrim ${dock.ent?'enter':''}" onclick="tcScrim()"></div><div class="tcdock tcsheet ${dock.ent?'enter':''} ${TC.big?'big tall':''}" id="tcdock" role="dialog" aria-label="${esc(dock.title)}">${dock.html}</div>`);
+  }else{
+   old?.remove();main.querySelector('.tcscrim')?.remove();
+  }
   if(keepT){const nb=document.getElementById('tcsb');if(nb)nb.scrollTop=keepT}
   const activeTab=main.querySelector('.tctab.on');
   if(activeTab){
-   const tabs=activeTab.parentElement,view=tabs.getBoundingClientRect(),button=activeTab.getBoundingClientRect();
+   const tabs=activeTab.parentElement;
+   if(tabLeft)tabs.scrollLeft=tabLeft;
+   if(tabFocused)activeTab.focus({preventScroll:true});
+   const view=tabs.getBoundingClientRect(),button=activeTab.getBoundingClientRect();
    if(button.right>view.right)tabs.scrollLeft+=button.right-view.right;
    else if(button.left<view.left)tabs.scrollLeft-=view.left-button.left;
   }
