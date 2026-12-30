@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1162';
+const APP_VERSION='v1163';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -1319,12 +1319,17 @@ function newCard(){if(typeof tpSync==='function')try{tpSync([])}catch(e){console
  /* v168: the Royal Rumble and Money in the Bank ladder matches lock onto the card — intergender fields close the show, an
   old card's women's ladder match opens it hot (drag them anywhere). Your own fields go on empty: you pick the entrants */
  if(ppv)spEmptyDue('p').forEach(m=>{if(f>bk)return;const i=SPK[m.sp].g!=='F'?slots[bk--]:slots[f++];c[i].d=m});
+ const main=slots[slots.length-1],mainOpen=!c[main]?.d;
+ let plannedMain=null;
  /* v122: on 3-match TV, tournament matches go on first so promises can't crowd them into a forfeit */
  const placeTour=()=>tourDue('p',new Set([...used].filter(id=>!inShot.has(id))),[]).forEach(m=>{if(f>bk)return;const i=slots[bk--];c[i].d=m;m.sides.flat().forEach(id=>inTour.add(id))});
  if(!ppv)placeTour();
  duePromises().sort((x,y)=>(x.kind==='contract'||x.kind==='shot'?2:x.ppv?1:0)-(y.kind==='contract'||y.kind==='shot'?2:y.ppv?1:0)).forEach(pr=>{const A=S.w[pr.a],B=S.w[pr.b];if(!A||!B||A.own!=='p'||B.own!=='p'||A.inj||B.inj||f>bk||used.has(pr.a)||used.has(pr.b)||!pr.title&&(inTour.has(pr.a)||inTour.has(pr.b)))return;
   const m={type:'singles',stip:pr.stip||'std',sides:[[pr.a],[pr.b]],winner:0,title:''};const et=eligibleTitles(m).filter(t=>S.titles[t].kind==='singles'&&S.titles[t].holders.length);if(pr.title&&et.includes(pr.title))m.title=pr.title;else if(et.length)m.title=et[0];
-  const i=(pr.kind==='contract'||pr.kind==='shot'||pr.ppv)?slots[bk--]:slots[f++];c[i].d=m;used.add(pr.a);used.add(pr.b);if(pr.title){inShot.add(pr.a);inShot.add(pr.b)}});
+  const i=(pr.kind==='contract'||pr.kind==='shot'||pr.ppv)?slots[bk--]:slots[f++];c[i].d=m;
+  if(ppv&&pr.kind==='contract'&&typeof roadApplySigning==='function'&&roadApplySigning(m,c,pr.title))plannedMain=i;
+  used.add(pr.a);used.add(pr.b);if(pr.title){inShot.add(pr.a);inShot.add(pr.b)}});
+ if(mainOpen&&plannedMain!=null&&plannedMain!==main)[c[main].d,c[plannedMain].d]=[c[plannedMain].d,c[main].d];
  /* tournament matches are locked onto the card: you decide who advances */
  if(ppv)placeTour();
  inTour.forEach(id=>used.add(id));
@@ -1988,7 +1993,7 @@ function applyMatch(m,res,ctx,notes){
    const pf=presF(t),tier=presTier(t);const gain=(big?FIRST_POP:ina?FIRST_TV:potato?2:4+Math.min(3,prevDef))*pf;if(potato){t.prestige=clamp(t.prestige-8,10,100)}
    t.holders=win.slice();t.since=S.week;t.won=AW();t.def=0;win.forEach(id=>{const w=S.w[id];w.pop=clamp(w.pop+gain,1,100);w.mor=clamp(w.mor+8,0,100)});
    const n=ina?`👑 INAUGURAL ${t.n.toUpperCase()} CHAMPION${win.length>1?'S':''}: ${sideName(win)} make${win.length>1?'':'s'} history!`:`🏆 NEW ${t.n.toUpperCase()} CHAMPION${win.length>1?'S':''}: ${sideName(win)}${prevDef>=3?` — ending a ${prevDef}-defense reign`:''}!`;notes.push(n);news(n);
-   if(big)notes.push(`👑 ${win.length>1?'Stars are':'A star is'} made! ${tier} belt · +${fmtFans(FIRST_FANS)} fans · big popularity jump`);
+   if(big)notes.unshift(`👑 First champion build · ${tier} belt · +${fmtFans(FIRST_FANS)} fans · big popularity jump`);
    else if(!potato)notes.push(tier==='Legendary'||tier==='Prestigious'?`✨ The ${t.n} is a ${tier.toLowerCase()} belt — winning it makes ${sideName(win)} ${tier==='Legendary'?'a much bigger star':'a star'}, and casual fans tune in to see the new champ.`:tier==='Modest'||tier==='Tarnished'?`The ${t.n} title doesn't carry much weight right now, so winning it does little for ${sideName(win)}. Defend it in good matches to build it back up.`:`The ${t.n} title gives ${sideName(win)} a boost.`);
    if(typeof tpSync==='function')try{tpSync(notes)}catch(e){console.warn(e)}
    if(potato)notes.push(`🥔 Hot potato: the ${t.n} title changed hands again after only ${reign} week${reign===1?'':'s'}. Fans are starting to think it doesn't mean much (−8 prestige).`)}
@@ -3002,6 +3007,11 @@ function crownPlan(t){if(!t||t.holders.length)return null;const x=(S.rdp||[]).fi
 function crownHeld(t){const p=crownPlan(t);return !!(p&&p.in>0)}
 /* the PPV a belt could be built to: the next one after tonight */
 function crownPpv(){return nextPPVAfter(S.week)}
+function crownChoice(){
+ const t=crownNext(),pv=crownPpv(),md=S.mand&&S.mand.p;
+ if(!t||inaugList().some(b=>crownMain(b)&&(crownHeld(b)||S.card.p.some(sl=>sl.k==='match'&&sl.d?.title===b.id))))return null;
+ return {t,pv:pv&&(!crownAsked()||pv.w<=md.due)?pv:null};
+}
 /* PPV night for a belt with no champion yet: {k: 'ready', 'dirty' (hot enough, wrong finish) or 'short', h, m: the match on the card,
    i: its slot, p: the plan, sig: it's promised or signed for tonight}, null when nobody built to it */
 function crownNight(t){if(!curShow().ppv||!t.inaug||t.holders.length)return null;const c=S.card&&S.card.p||[],i=c.findIndex(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.title===t.id),m=i<0?null:c[i].d,q=crownPlan(t),p=q&&q.in===0&&q.full?q:null;
@@ -3009,12 +3019,12 @@ function crownNight(t){if(!curShow().ppv||!t.inaug||t.holders.length)return null
  return {k:!hot?'short':m&&!firstBig(m,true)?'dirty':'ready',h,m,i,p,sig:!!promiseOf(s)}}
 /* the two ways to fill a vacant belt, as buttons (attention.js actHtml). Both are good choices (the user's call), so neither is
    gold and each says only what's exciting about it; the fine print is in crownHow */
-function crownActs(t,bp){return [['Crown tonight',`crownBook('${t.id}')`,!bp,'Every title match draws extra fans, starting now.',[['You get','A champion tonight. Good defenses build the belt.'],['It takes','One match tonight.']]],bp?[`Build to ${bp.n}`,`roadCrown('${t.id}')`,0,'Settle a hot feud over the belt and a star is made.',[['You get',`Belt starts Prestigious, +${fmtFans(FIRST_FANS)} fans, a big popularity jump for the winner.`],['It takes',`A feud at 🔥${FIRST_HEAT} within ${bp.w-S.week} week${bp.w-S.week>1?'s':''}, and a clean finish.`]]]:null].filter(Boolean)}
+function crownActs(t,bp){return [['Crown tonight',`crownBook('${t.id}')`,!bp,'Every title match draws extra fans, starting now.',[['You get','A champion tonight. Good defenses build the belt.'],['It takes','One match tonight.']]],bp?[`Build to ${bp.n}`,`roadCrown('${t.id}')`,0,'Settle a hot feud over the belt and a star is made.',[['You get',`Belt starts Prestigious, +${fmtFans(FIRST_FANS)} fans, a big popularity jump for the winner.`],['It takes',`A feud at 🔥${FIRST_HEAT} within ${bp.w-S.week} week${bp.w-S.week>1?'s':''}, then a clean finish at the PPV.`]]]:null].filter(Boolean)}
 /* the two ways to fill a vacant belt, on the Titles screen */
 function crownHow(){const n=crownPpv();return `<div class="tlhow"><p><b>Crown tonight:</b> your champion defends right away. Every title match draws extra fans, and good defenses build the belt week by week.</p><p><b>Build to ${n?esc(n.n):'a PPV'}:</b> settle a feud at 🔥${FIRST_HEAT} or more over it with a clean finish. The belt starts Prestigious, ${fmtFans(FIRST_FANS)} fans join and a star is made. A face and a heel in about four segments together get there. The belt stays vacant until then, and if the feud falls short you can still crown a champion without the bonus.</p></div>`}
 /* the game only asks for a plan for the world title (the user's call); the other vacant belts are up to the player, from Titles or a match's Title tab */
 /* the network's "Crown a new champion" while a belt is still vacant (v1133): its executive explains the two ways (openMand, inbox.js), so nothing
-   else asks for a plan until it's delivered */
+   adds a separate go-live reminder while the mandate is open. */
 function crownAsked(){const md=S.mand&&S.mand.p;return !!(md&&md.k==='newchamp'&&!md.done&&inaugList().some(crownMain))}
 /* the popularity a first champion gains: on TV, or built to a PPV (big), as applyMatch pays it */
 const FIRST_TV=7;

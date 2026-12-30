@@ -52,11 +52,12 @@ const LV=['','Idea','Heating up','Official','Ready'];
 function lead(sides){let b=null;sides.forEach((s,i)=>sides.slice(i+1).forEach(t=>s.forEach(x=>t.forEach(y=>{if(x&&y){const h=heatOf(x,y);if(!b||h>b.h)b={a:x,b:y,h}}}))));return b}
 /* a belt still waiting for its first champion stays on the match it's planned for, also once the match is signed or while someone in it is still to be picked */
 const newBelt=k=>{const t=k&&S.titles[k];return !!(t&&t.inaug&&!t.holders.length&&t.br==='p')};
+const pairPlan=(l,a,b)=>l.find(p=>p.type==='singles'&&p.sides[0][0]&&p.sides[1][0]&&key(p.sides[0][0],p.sides[1][0])===key(a,b));
 function roadCard(at){const P=at?ppvs().find(p=>p.at===at):cur();if(!P)return null;const rows=[],mine=plans().filter(x=>x.w===P.at).map(clean),took=new Set();
  const add=r=>{const L=lead(r.sides);r.ids=r.sides.flat().filter(Boolean);r.full=r.sides.flat().every(Boolean);r.a=L&&L.a;r.b=L&&L.b;r.h=L?L.h:0;r.P=P;r.pl=r.pl||null;r.inj=r.ids.filter(id=>W(id).inj>0);
   r.st=r.set?(r.h>=FEUD_PAY?4:3):r.h>=FEUD_BREW?2:1;rows.push(r)};
- const dated=x=>{const k=key(x.a,x.b);if(!mineW(x.a)||!mineW(x.b)||rows.some(r=>r.set&&key(r.a,r.b)===k))return;const pl=mine.find(p=>p.type==='singles'&&p.sides[0][0]&&p.sides[1][0]&&key(p.sides[0][0],p.sides[1][0])===k);if(pl)took.add(pl.id);
-  add({id:'d'+x.a+'~'+x.b,set:1,type:'singles',sides:pl?pl.sides:[[x.a],[x.b]],t:x.t||pl&&newBelt(pl.title)&&pl.title||'',tag:x.tag,why:x.why,pl})};
+ const dated=x=>{const k=key(x.a,x.b);if(!mineW(x.a)||!mineW(x.b)||rows.some(r=>r.set&&key(r.a,r.b)===k))return;const pl=pairPlan(mine,x.a,x.b);if(pl)took.add(pl.id);
+  add({id:'d'+x.a+'~'+x.b,set:1,type:'singles',sides:pl?pl.sides:[[x.a],[x.b]],t:x.t||pl&&(x.tag==='Signed'||newBelt(pl.title))&&pl.title||'',tag:x.tag,why:x.why,pl})};
  (S.promises||[]).filter(x=>x.week===P.w).forEach(x=>dated({a:x.a,b:x.b,t:x.title||'',tag:x.kind==='shot'?'Owed':x.kind==='contract'?'Signed':'Promised',why:x.why||''}));
  try{tpList().filter(e=>e.week===P.w&&e.champ&&e.champ.length===1&&!e.B).forEach(e=>dated({a:e.a,b:e.champ[0].id,t:e.title,tag:'Owed',why:e.lab}))}catch(e){console.warn('road',e)}
  mine.filter(x=>!took.has(x.id)).forEach(x=>add({id:'n'+x.id,type:x.type,sides:x.sides,t:x.title||'',pl:x}));
@@ -162,18 +163,30 @@ function make(r,s){const k=s.k,K=KINDS[k],{a,b}=r,N=id=>lastOf(W(id).name);if(!K
  else{const t=beltOf(w);if(!t||!eligibleTitles(out.m).includes(t.id))return null;out.m.title=t.id;out.d=`${N(w)} defends the ${t.n} title against ${N(o)}`}
  return out}
 /* the planned match as it goes on the card, or why it can't */
+function planStip(m,k,c){if(k==='std'||STIPS[k]&&stipAvail(STIPS[k],m,true)&&(typeof bgCanStip!=='function'||bgCanStip('p',m,k,c)))m.stip=k}
+window.roadApplySigning=function(m,c,promisedTitle){
+ const p=pairPlan(plans().filter(p=>p.w===AW()).map(clean),m.sides[0][0],m.sides[1][0]);
+ if(!p)return false;
+ if(!promisedTitle&&p.title&&eligibleTitles(m).includes(p.title))m.title=p.title;
+ const winner=p.win==null?null:p.sides[p.win]?.[0];
+ if(winner)m.winner=m.sides.findIndex(s=>s.includes(winner));
+ planStip(m,p.stip,c);
+ return !!p.main;
+};
 function realMatch(r){if(!r.full||!r.ids.every(free))return null;const p=r.pl||{};const m={type:r.type,stip:'std',sides:r.sides.map(s=>s.slice()),winner:p.win==null?0:p.win,title:''};
  let et=[];try{et=eligibleTitles(m)}catch(e){}if(r.t&&et.includes(r.t))m.title=r.t;else if(!r.pl){const t=et.find(t=>S.titles[t].holders.length);if(t)m.title=t}
- const st=p.stip&&STIPS[p.stip];if(st&&p.stip!=='std'&&stipAvail(st,m,true)&&(typeof bgCanStip!=='function'||bgCanStip('p',m,p.stip,S.card.p)))m.stip=p.stip;return m}
+ planStip(m,p.stip,S.card.p);return m}
 const same=(m,r)=>m.type===r.type&&m.sides.flat().length===r.ids.length&&m.sides.every(s=>r.sides.some(t=>t.length===s.length&&t.every(x=>s.includes(x))));
 const slotOf=r=>S.card.p.findIndex(sl=>sl&&sl.k==='match'&&sl.d&&same(sl.d,r));
 /* on the night, a match that's on the card but not yet the way it was planned */
 function offPlan(r){if(r.P.in||!r.pl)return null;const i=slotOf(r);if(i<0)return null;const d=S.card.p[i].d,m=realMatch(r);if(!m)return null;const win=r.pl.win==null?null:d.sides.findIndex(s=>s.includes(r.sides[r.pl.win][0]));
  const t=m.title&&m.title!==d.title&&newBelt(m.title)?m.title:'';return d.stip!==m.stip||t||win!=null&&win!==d.winner?{i,stip:m.stip,win,t}:null}
 /* tonight's stop is on the card: the two together, the one booked from here, or the planned one booked by hand */
-function booked(r){if(r.P.in<=0)return slotOf(r)>=0;if(r.a&&onCard(r.a,r.b))return true;const ids=d=>d.sides?d.sides.flat():[d.a,d.b],c=S.card.p.filter(sl=>sl&&sl.d&&sl.k!=='chal').map(sl=>sl.d);
+function booked(r){if(r.P.in<=0)return slotOf(r)>=0;const s=tonight(wayAt(r));
+ if(s?.k==='contract')return S.card.p.some(sl=>sl?.k==='promo'&&sl.d?.type==='contract'&&key(sl.d.a,sl.d.b)===key(r.a,r.b));
+ if(r.a&&onCard(r.a,r.b))return true;const ids=d=>d.sides?d.sides.flat():[d.a,d.b],c=S.card.p.filter(sl=>sl&&sl.d&&sl.k!=='chal').map(sl=>sl.d);
  const did=r.pl&&r.pl.did;if(did&&did.w===AW()&&c.some(d=>did.ids.every(x=>ids(d).includes(x))&&(d.type===did.t)))return true;
- const s=tonight(wayAt(r));if(!s||!r.a)return false;const w=whoOf(r,s);if(s.k==='win'||s.k==='defense')return c.some(d=>d.sides&&d.sides.some(x=>x.includes(w))&&(s.k==='win'||!!d.title));if(s.k==='runin')return c.some(d=>d.ri&&d.ri.x===w&&d.ri.t===other(r,w));if(s.k==='winheat')return c.some(d=>d.ri&&d.ri.k==='attack'&&d.ri.x===other(r,w)&&d.ri.t===w&&d.sides&&d.sides[d.winner].includes(w));if(s.k==='interview')return c.some(d=>d.type==='interview'&&d.a===w);return false}
+ if(!s||!r.a)return false;const w=whoOf(r,s);if(s.k==='win'||s.k==='defense')return c.some(d=>d.sides&&d.sides.some(x=>x.includes(w))&&(s.k==='win'||!!d.title));if(s.k==='runin')return c.some(d=>d.ri&&d.ri.x===w&&d.ri.t===other(r,w));if(s.k==='winheat')return c.some(d=>d.ri&&d.ri.k==='attack'&&d.ri.x===other(r,w)&&d.ri.t===w&&d.sides&&d.sides[d.winner].includes(w));if(s.k==='interview')return c.some(d=>d.type==='interview'&&d.a===w);return false}
 /* tonight's planned stop, or on the night the match itself: null when it can't go on */
 function planned(r){if(!r.full||!r.a)return null;if(r.P.in<=0)return r.ids.every(fresh1)?{k:'match',n:'The match',seg:'match'}:null;const s=tonight(wayAt(r));return s?make(r,s):null}
 function arcStop(r){const ar=r.a&&arcFor(r.a,r.b);if(!ar||r.P.in<=0||r.inj.length)return null;try{if(!arcPlan(ar)||arcOnCard(ar))return null;const g=(arcGoalRows().rows||[]).find(x=>x.on===`arcOpen('${ar.a}')`);return g&&g.btn?{arc:ar.a,n:g.sub,seg:'arc'}:null}catch(e){return null}}
@@ -225,7 +238,19 @@ window.roadMain=id=>change(id,r=>({main:!(r.pl&&r.pl.main)}));
 window.roadCrown=function(tid){const t=S.titles[tid];if(!t||t.holders.length||stop_())return;let x=crownPlan(t);
  if(!x||x.in<=0){const n=crownPpv();if(!n)return;const at=AW()+n.w-S.week,c=roadCard(at);if(!c)return;if(room(c)<=0)return toast(`${n.n} is full. Drop a match first.`);
   const ty=t.kind==='singles'?'singles':t.kind==='tag'?'tag':'trios';edit({pl:null,P:c.P,type:ty,sides:blank(ty,[]),t:tid},{});x=crownPlan(t);if(!x)return}
- RW=x.x.w;const r=roadCard(RW).rows.find(r=>r.pl&&r.pl.id===x.x.id);OPEN=new Set(r?[r.id]:[]);SHUT=new Set(roadCard(RW).rows.filter(q=>q!==r).map(q=>q.id));AT='';save();if(typeof tab!=='undefined'&&tab==='road')render();else go('road');if(r)show(r.id)};
+ save();roadOpenCrown(tid)};
+window.roadOpenCrown=function(tid){
+ const x=crownPlan(S.titles[tid]),c=x&&roadCard(x.x.w);if(!c)return;
+ const r=c.rows.find(r=>r.pl&&r.pl.id===x.x.id);
+ RW=x.x.w;OPEN=new Set(r?[r.id]:[]);SHUT=new Set(c.rows.filter(q=>q!==r).map(q=>q.id));AT='';
+ if(typeof tab!=='undefined'&&tab==='road')render();else go('road');if(r)show(r.id)
+};
+window.roadCrownStep=function(p){
+ const c=roadCard(p.x.w),r=c&&c.rows.find(r=>r.pl&&r.pl.id===p.x.id);if(!r)return null;
+ const s=tonight(wayAt(r));if(!s)return null;
+ const on=booked(r),n=roadNext(r);
+ return {n:says(r,s),on,book:!on&&n&&!n.arc?`roadBook('${r.id}')`:''}
+};
 /* PPV night: the planned match goes on with its belt */
 window.roadCrownNow=function(tid){if(stop_())return;const p=crownPlan(S.titles[tid]);if(!p)return;const r=roadCard(p.x.w).rows.find(r=>r.pl&&r.pl.id===p.x.id);if(!r)return;if(offPlan(r))return roadUse(r.id);
  if(!planned(r))return toast(r.inj.length?`${r.inj.map(id=>lastOf(W(id).name)).join(' and ')} can't go tonight.`:'Someone in this match is already booked tonight.');roadBook(r.id)};

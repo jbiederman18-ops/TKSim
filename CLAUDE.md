@@ -68,6 +68,8 @@ v510 converted the old wrappers mechanically, so their label is the file name.
 
 For player-facing warnings, use the same eligibility and settlement rules as the underlying system. Booking previews state what the card sets up, and rating-dependent goals state the threshold they still need to reach. Book's Card filled label checks required slots. The checklist and Go live communicate decisions and exceptions separately. Award pitch fans when the qualifying aired segment completes the promise. Use the match's starting feud heat when scoring its Casual draw. Validate the belt against its holders when the match airs, and settle PPV appearance fans once per wrestler with the contract clause.
 
+Show both first-world-title routes with equal emphasis. When a signing advances a Road plan onto the PPV card, carry its eligible stakes and booking choices forward. Keep unsigned plans opt-in.
+
 All Run-in choices share the booking sheet's tile grid and gold selected state. The wrestler pickers use the match-type ⚡− stamina cost, and the brawl warning uses the same Technical Purists tag as screwy finishes and match-costing interference.
 
 ## Checks to run (how to use each: docs/checks.md — read its section before running one)
