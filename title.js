@@ -9,6 +9,7 @@
 'use strict';
 (function(){
 let UP=false,BUILT='',PAGE='';/* PAGE: '' is the menu itself, 'solo' and 'league' its pages of saved games */
+let localPhotosReady=false,waitForPack=false;
 const $id=id=>document.getElementById(id);
 const modalUp=()=>{const m=$id('modal');return !!m&&!m.classList.contains('hidden')};
 titleUp=()=>UP;
@@ -27,12 +28,15 @@ function stub(l,sbs){const c=l.split('|');if(!sbs)return {id:slug(c[0]),name:c[0
 /* a different hand each day, the same one all day */
 const turn=(l,n)=>{if(l.length<=n)return l;const d=Math.floor(Date.now()/864e5)*n%l.length;return Array.from({length:n},(_,i)=>l[(d+i)%l.length])};
 function hand(g){
- if(live(g))sbsLooks();/* sbsmode.js: this can draw before the game's first render */
- if(live(g)&&S.phase!=='rookies'){const l=ownList('p').filter(hasPhoto).sort((a,b)=>(isChamp(b.id)?1:0)-(isChamp(a.id)?1:0)||ovr(b)-ovr(a));if(l.length>=HAND)return l.slice(0,HAND).map(w=>[w,(titlesOf(w.id)[0]||{}).n])}
- const stars=RAW.trim().split('\n').map(l=>stub(l.trim())).filter(w=>IMG[w.id]).sort((a,b)=>b.v-a.v).slice(0,30);
- const l=stars.length>=HAND&&!(live(g)&&S.sbs)?stars:sbsCast().map(x=>stub(x,1)).sort((a,b)=>b.v-a.v);
+ const loaded=live(g),meatopia=loaded&&S.sbs;
+ if(!meatopia&&waitForPack&&!PACKREADY)return [];
+ if(loaded)sbsLooks();/* sbsmode.js: this can draw before the game's first render */
+ if(loaded&&S.phase!=='rookies'){const l=ownList('p').filter(hasPhoto).sort((a,b)=>(isChamp(b.id)?1:0)-(isChamp(a.id)?1:0)||ovr(b)-ovr(a));if(l.length>=HAND)return l.slice(0,HAND).map(w=>[w,(titlesOf(w.id)[0]||{}).n])}
+ const stars=meatopia?[]:RAW.trim().split('\n').map(l=>stub(l.trim())).filter(w=>IMG[w.id]).sort((a,b)=>b.v-a.v).slice(0,30);
+ if(!meatopia&&stars.length<HAND&&!PACKREADY){waitForPack=true;packSync();return []}
+ const l=stars.length>=HAND?stars:sbsCast().map(x=>stub(x,1)).sort((a,b)=>b.v-a.v);
  return turn(l,HAND).map(w=>[w,null])}
-function cards(g){let h=[];try{h=hand(g)}catch(e){console.warn('title cards',e)}
+function cards(g){if(!localPhotosReady)return '';let h=[];try{h=hand(g)}catch(e){console.warn('title cards',e)}
  return h.map(([w,t],i)=>`<div class="tkc ${w.al==='f'?'fc':'hl'} c${i}${t?' ch':''}"><div class="tcf ph"><div class="tcp">${portrait(w)}</div><div class="tcb"><b class="tcn${w.name.length>13?' ln':''}">${esc(w.name)}</b></div>${t?`<i class="tcbelt">${esc(t)}</i>`:''}</div></div>`).join('')}
 
 /* ---------------- behind the hand: three stage lights (style.css, .ttbg). Nothing busier: the cards are the only detail up here ---------------- */
@@ -77,13 +81,14 @@ function html(){if(PAGE)return page();const l=games(),g=target(l),as=live(g)?S.a
 const plain=h=>h.replace(/src="[^"]*"(?= data-lk=)/g,'');
 const parts=h=>{const t=document.createElement('template');t.innerHTML=h;const c=t.content;return {hand:c.querySelector('.tthand'),cards:[...c.querySelectorAll('.tthand>.tkc')],main:c.querySelector('.ttmain')}};
 function patch(e,h){const a=parts(BUILT),b=parts(h),hand=e.querySelector('.tthand'),live=[...e.querySelectorAll('.tthand>.tkc')],main=e.querySelector('.ttmain');
- if(!hand||!main||live.length!==b.cards.length||a.cards.length!==b.cards.length)return false;
+ if(!hand||!main||!b.hand||live.length!==a.cards.length||(live.length&&live.length!==b.cards.length))return false;
  if(a.hand.getAttribute('style')!==b.hand.getAttribute('style'))hand.setAttribute('style',b.hand.getAttribute('style'));
- b.cards.forEach((c,i)=>{if(plain(a.cards[i].outerHTML)===plain(c.outerHTML))return;live[i].className=c.className;live[i].querySelector('.tcf').innerHTML=c.querySelector('.tcf').innerHTML});
+ if(!live.length&&b.cards.length){hand.append(...b.cards);deal(e)}
+ else b.cards.forEach((c,i)=>{if(plain(a.cards[i].outerHTML)===plain(c.outerHTML))return;live[i].className=c.className;live[i].querySelector('.tcf').innerHTML=c.querySelector('.tcf').innerHTML});
  if(a.main.outerHTML!==b.main.outerHTML)main.replaceWith(b.main);return true}
 /* the deal waits for the pictures and for the phone to finish opening the game (a few smooth frames in a row), or it would be over
    before anyone saw it: 2 s at most */
-function deal(e){const hand=e.querySelector('.tthand');if(!hand)return;const t0=performance.now(),late=()=>performance.now()-t0>2000,frame=()=>new Promise(ok=>{const t=setTimeout(ok,120);requestAnimationFrame(()=>{clearTimeout(t);ok()})});
+function deal(e){const hand=e.querySelector('.tthand');if(!hand||!hand.querySelector('.tkc'))return;const t0=performance.now(),late=()=>performance.now()-t0>2000,frame=()=>new Promise(ok=>{const t=setTimeout(ok,120);requestAnimationFrame(()=>{clearTimeout(t);ok()})});
  const imgs=()=>[...hand.querySelectorAll('.tcp img')],drawn=i=>i.complete&&(!i.dataset.lk||/^blob:/.test(i.src));
  (async()=>{try{while(!late()&&(document.readyState!=='complete'||!imgs().every(drawn)))await frame();
   const bg=new Set();[...imgs(),...hand.querySelectorAll('.tcf')].forEach(x=>{for(const m of getComputedStyle(x).backgroundImage.matchAll(/url\("([^"]+)"\)/g))bg.add(m[1])});
@@ -146,6 +151,7 @@ hookStep('mpJoin','title: a league is joined',{before(c){c.was=LMP&&LMP.code},af
 hookStep('render','title: keep it current',{after(){if(UP)draw()}});
 
 /* ---------------- opening the game ---------------- */
-if(!BOOT_Q&&!BOOT_J){const open=()=>{try{if(!modalUp())titleShow()}finally{document.documentElement.classList.remove('ttboot')}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',open,{once:true});else open();
- if(IMGREADY)IMGREADY.then(()=>titleRefresh(),()=>{})}
+if(!BOOT_Q&&!BOOT_J){const open=()=>{try{if(!modalUp())titleShow()}finally{document.documentElement.classList.remove('ttboot')}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',open,{once:true});else open()}
+const photosLoaded=()=>{localPhotosReady=true;titleRefresh()};
+Promise.resolve(IMGREADY).then(photosLoaded,photosLoaded);
 })();

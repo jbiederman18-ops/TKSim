@@ -204,6 +204,8 @@ The staff as they look in Meatopia (v987): X Redditino's moods, THE COACH, Cordu
 
 The title screen / main menu (v977): `#ttl`, drawn over `#app` when the game opens (not from an invite or alert link). `html.ttboot` (index.html's head) hides `#app` until it's up. Anything that opens a sheet on its own must wait while `titleUp()` is true. Its two pages (v1053) hold the saved games: `titlePage('solo')` and `titlePage('league')`, drawn by `page()` and `row()`; `openGames(kind)` opens one from anywhere
 
+The menu opens before its hand is ready. `cards()` waits for `IMGREADY`, then uses the loaded roster's eligible art or the daily photo-backed stars. If a photo hand is unavailable, `packSync()` starts or joins the launch import and the hand waits for it to settle. An active Meatopia game uses its cast without waiting for the pack, and the cast is also the fallback if the completed import leaves too few photos. `deal()` reveals the hand after the image readiness check, including with reduced motion enabled.
+
 ## `brand.js`
 
 Show looks (v977): `BRANDS` (colours, lettering), `ART` (backdrops; each decoration must read as what it is at phone size, or it goes). Dynamite's classic look is `MC_TV.dynamite` in matchcard.js, on the Neon corners backdrop (`echo`), its lettering a lit fuse (`mcLetters`); Collision's is `MC_TV.collision` on Impact (`hud`), its letters crashing together (`mcCrash`). Both are tributes built on what the names mean: the user doesn't want replicas, so never trace or copy the real shows' logos. A saved look is an id, or a mix `'colours.lettering.backdrop'`; read it through `brPart`, check it with `brOk`. `matchcard.js` paints the posters with it

@@ -10,6 +10,7 @@
 - Fonts live in `fonts/` (v290), the shared CSS in `style.css` and the promo scenes (SCENES) in `promos.js` (v509), and the ⚙️ player guide (`HOWTO`) in `howto.js` (v773) — never inline them back into index.html. Some feature files inject their own scoped CSS (e.g. `cards.js`, `arcs.js`); check those as well when changing a feature's appearance.
 - `.ignore` keeps `build/`, `firebase-sdk.js` and `vendor/` out of Grep (multi-MB single lines); search them only by explicit path.
 - The shared photo pack lives in Firebase Storage (`pack/` in the bucket, public read via `firebase/storage.rules`), never in the repo (v775). `tools/photo-pack.py` writes it to `build/pack/` (gitignored); `packsync.js` downloads it with `packUrl()`.
+- Keep the main menu usable while its hand waits for local photos. If a non-Meatopia game or a fresh install lacks enough art for the hand, let the shared pack attempt finish before dealing the fallback.
 - Find code with Grep first (function name, a UI string, or a section marker below), then Read only that line range (`offset`/`limit`, ~50–150 lines). Batch independent searches and reads, with a cap on each excerpt.
 - Section markers look like `/* ===================== NAME`. Grep `/\* =====` to get current line numbers — the ranges below drift as code changes.
 - Most newer systems live in their own `.js` file. Check the [system reference](docs/system-reference.md) before touching `index.html`.
