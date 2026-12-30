@@ -737,7 +737,10 @@ function fbBookCoverage(card,show){
   if(sg.title)draw(S.titles[m.title].n+' title on the line');
   if(sg.k==='match'&&(sg.stip!=='std'||FB_MULTI[sg.type]))draw(sg.stip!=='std'?stip+' spectacle':'Multi-wrestler spectacle');
   if(story.some(s=>s.i===i))draw('Heated rivalry'+spot);
-  if(!m&&fbLook([sg]))note('beef','muted','Beefy wrestler appears in a promo',i);
+  if(!m&&fbLook([sg])){
+   out.beef.promoAppearance=true;
+   note('beef','muted','A Beefy wrestler appears in a promo',i);
+  }
 
   for(const g of FB_HC){
    if(!e[g])continue;
@@ -780,17 +783,16 @@ function fbBookCoverage(card,show){
   const expect=fbExpect(g,'p');
   const gap=top.reduce((sum,entry,i)=>sum+entry.amount*FB_W[i]*(entry.sg.me?FB_ME:1)*(entry.quality-expect),0);
   out[g].level=total>=1&&gap>=0?2:total>0?1:0;
-  out[g].qualityShortfall=total>=1&&gap<0;
   if(gap<0)top.filter(entry=>entry.quality<expect).forEach(({i,sg,rating})=>{
    const tired=rating?.bd.parts.some(([name,value])=>name==='Tired legs'&&value<=-2);
-   const text=sg.k==='promo'?'This promo needs stronger mic work or a hotter rivalry.':tired?
+   const text=sg.k==='promo'?'This promo may fall short for this crowd. Stronger mic work or a hotter rivalry could help.':tired?
     'Tired wrestlers could hold this match back. Try a fresher pairing.':
-    'This match needs to be stronger for this crowd. Try better in-ring wrestlers or build the rivalry.';
+    'This matchup fits this crowd, but it may fall short of their usual standard. Try stronger in-ring wrestlers or build the rivalry.';
    note(g,'bad',text,i);
   });
   if(out[g].level===2)top.filter(entry=>entry.quality>=expect).forEach(({i})=>
-   note(g,'good','The action here looks strong enough for this crowd',i));
-  if(total>0&&total<1&&gap>=0)note(g,'muted','This crowd could use more action that fits its style');
+   note(g,'good','This booking looks strong enough for this crowd',i));
+  if(total>0&&total<1)note(g,'muted','Another similar match or segment would give this crowd more to watch.');
   if(fbCrowdBurn(total,S.fbh?.p?.[g]||[])<1)top.forEach(({i})=>
    note(g,'bad','Another heavy serving could make this crowd harder to impress',i));
  }

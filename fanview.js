@@ -83,10 +83,10 @@ const bookNames={cas:'Casuals',tech:'Technical',blood:'Blood',flip:'Flippy',chao
 const bookEmpty={cas:'No clear draw booked',tech:'No technical wrestling booked',blood:'No violent wrestling booked',
  flip:'No high-flyer wrestling booked',chaos:'No chaotic segments booked',beef:'No power wrestling booked'};
 const bookMarks={good:['▲','Positive'],bad:['▼','Drawback'],muted:['–','Context']};
-function bookStatus(g,{level,notes,conditional,qualityShortfall}){
+function bookStatus(g,{level,notes,conditional,promoAppearance}){
  if(!level&&conditional)return conditional;
- if(qualityShortfall)return 'Needs a stronger booking';
- const status=g==='cas'?(level?'Card draw':'No clear draw'):['Nothing booked','A taste','Covered'][level];
+ if(!level&&promoAppearance)return 'Promo appearance';
+ const status=g==='cas'&&level?'Draw booked':['No clear draw','A taste','Looks strong'][level];
  return notes.some(n=>n.tone==='bad')?status+' · Warning':status;
 }
 function bookRead(panel,rord,coverage){
@@ -116,7 +116,7 @@ function fbPaintBook(panel,rord,card,show){
   const detail=coverage[g],warning=detail.notes.some(n=>n.tone==='bad');
   return `<button type="button" data-crowd="${g}" data-level="${detail.level}" style="--crowd-color:${FG_C[g]}" aria-label="${FG_N[g]}, ${bookStatus(g,detail)}" aria-controls="fb-book-read">
    <span class="fb-book-symbol">${fgIc(g)}</span><span>${bookNames[g]}</span>
-   <span class="fb-book-bars" aria-hidden="true">${g==='cas'?'Draw':'<i></i><i></i>'}</span>
+   <span class="fb-book-bars" aria-hidden="true">${g==='cas'?'Draw':!detail.level&&detail.promoAppearance?'Promo':'<i></i><i></i>'}</span>
    ${warning?'<span class="fb-book-warning" aria-hidden="true">!</span>':''}</button>`;
  }).join('');
  // Keep the focused light mounted when the card table repaints an unchanged preview.
