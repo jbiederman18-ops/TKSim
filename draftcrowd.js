@@ -48,10 +48,16 @@ function dcFilterChips(){const own=ownList('p'),c=dcCounts('p'),m=own.filter(w=>
 function dcStrip(b,cls,opt){opt=opt||{};const own=ownList(b),c=dcCounts(b),sh=dcShort(b),m=own.filter(w=>sexOf(w)==='M').length,f=own.length-m;
  const tile=(k,ic,n,ti)=>{const on=opt.pool?dv==='pick'&&FL[dcPoolKey(k)]===k:dv==='teams'&&dtf===k;return `<button type="button" class="dcs${sh[k]?' need':''}${n?'':' z'}${on?' on':''}" onclick="${opt.pool?'dcPoolF':'dcF'}('${k}')" title="${ti}: ${n}${sh[k]?' — short':''}" aria-label="${ti}: ${n} drafted; filter ${opt.pool?'available':'drafted'} wrestlers" aria-pressed="${on}"><span class="dcn">${ic}<b>${n}</b></span><span class="dcl">${ti}</span></button>`};
  const faces=own.filter(w=>w.al==='f').length;
- return `<div class="dcstrip${opt.need?' dcneed':''}${oneDiv()&&!c.und?'':' dcwide'} ${cls||''}">${oneDiv()?'':`${tile('M','<i class="dcg">M</i>',m,'Men')}${tile('F','<i class="dcg">W</i>',f,'Women')}<span class="dcsep"></span>`}${DC_G.map(g=>tile(g,`<i class="fg-${g}">${fgIc(g)}</i>`,c[g],FG_S[g])).join('')}${c.und?tile('und',`<i class="fg-und">${fgIc('und')}</i>`,c.und,'Undiscovered'):''}${tile('f','<i class="dcg face">F</i>',faces,'Faces')}${tile('h','<i class="dcg heel">H</i>',own.length-faces,'Heels')}</div>`}
+ return `<div class="dcstrip${opt.need?' dcneed':''}${oneDiv()&&!c.und?'':' dcwide'} ${cls||''}">${oneDiv()?'':`${tile('M','<i class="dcg">M</i>',m,'Men')}${tile('F','<i class="dcg">W</i>',f,'Women')}<span class="dcsep"></span>`}${DC_G.map(g=>tile(g,`<i class="fg-${g}">${fgIc(g)}</i>`,c[g],FG_S[g])).join('')}${c.und?tile('und',`<i class="fg-und">${fgIc('und')}</i>`,c.und,'Undiscovered'):''}${tile('f',giHtml('😇'),faces,'Faces')}${tile('h',giHtml('😈'),own.length-faces,'Heels')}</div>`}
 /* v588: the roster strip and cap room pinned under the top bar on every draft screen (league, solo and the supplemental draft) */
 function dcPin(capHtml){return `<div class="dpin">${dcStrip('p','',{need:true,pool:true})}${capHtml||''}</div>`}
-function dcPinTop(){const h=document.querySelector('header.top');if(h)document.documentElement.style.setProperty('--toph',h.offsetHeight+'px');const p=document.querySelector('.dpin');if(p)document.documentElement.style.setProperty('--dpinh',p.offsetHeight+'px')}
+function dcPinTop(){
+ const header=document.querySelector('header.top'),pin=document.querySelector('.dpin');
+ const style=document.documentElement.style;
+ // Overlap the header edge by one pixel to cover subpixel rounding while scrolling.
+ if(header)style.setProperty('--toph',(header.offsetHeight-1)+'px');
+ if(pin)style.setProperty('--dpinh',pin.offsetHeight+'px');
+}
 if(typeof render==='function')hookStep('render','draftcrowd.js: pin height',{after(){try{if(S&&S.phase==='draft')dcPinTop()}catch(e){}}});
 /* the browser tab says when it's your pick in a league, so a GM in another tab or window sees it */
 let dcTitle0=null;
@@ -110,9 +116,8 @@ Object.assign(window,{dcWhyMore,dcHas,dcF,dcPoolF,dcFilterChips,dcFilterName,DC_
 .dcstrip .dcs.need{background:rgba(229,70,59,.14);border-bottom-color:#e5463b}
 .dcstrip .dcs{cursor:pointer}.dcstrip .dcs.on{background:#2a2412;border-bottom-color:var(--gold2)}
 .dtfc{margin:0 -16px 10px}body:not(.tv) main .chips.dtfc{margin-bottom:12px}
-.dcstrip .dcs .fgi{width:17px;height:17px;margin:0;vertical-align:0}
+.dcstrip .dcs .fgi,.dcstrip .dcs svg.gi{width:17px;height:17px;margin:0;vertical-align:0}
 .dcstrip .dcg{font:800 italic 13px/1 'BC',sans-serif;color:#9a958c;font-style:italic}
-.dcstrip .dcg.face{color:#69b1ff}.dcstrip .dcg.heel{color:#ff7069}
 .dcstrip .dcsep{flex:0 0 4px}
 @media(max-width:540px){.dcstrip{gap:3px}.dcstrip .dcs{gap:2px}.dcstrip .dcn{gap:2px}.dcstrip.dcwide{flex-wrap:wrap}.dcstrip.dcwide .dcs{flex:1 0 17%}.dcstrip.dcwide .dcsep{display:none}}
 .dcstrip .dcn{display:flex;align-items:center;gap:3px}

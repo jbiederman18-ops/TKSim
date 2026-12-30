@@ -286,7 +286,7 @@ Opportunities booked on TV from the office door (v454)
 
 ## `draftcrowd.js`
 
-Crowd and alignment tallies and crowd-aware picks in the draft (v443). The pinned strip uses `dcPoolF` to filter the available pool through `FL` and switches to Make a pick; the Tale of the tape and Top picks use the same filters. Team strips keep `dcF`/ `dtf` for the Draft board. Face/heel marks are blue F/red H. Auto-pick and the rival's picks do not use display filters
+Crowd and alignment tallies and crowd-aware picks in the draft (v443). The pinned strip overlaps the header edge by one pixel to cover the seam during scrolling. The desktop draft table uses the same measured sticky offset. The pinned strip uses `dcPoolF` to filter the available pool through `FL` and switches to Make a pick; the Tale of the tape and Top picks use the same filters. Team strips keep `dcF`/ `dtf` for the Draft board. Alignment tiles use the game’s shared halo and devil icons. Auto-pick and the rival's picks do not use display filters.
 
 ## `feuddir.js`
 
