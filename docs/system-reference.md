@@ -16,11 +16,11 @@ Further chaos lives on the match as `m.chaos` and uses the native booking sheet 
 
 ## `fanbase.js`
 
-Fan groups and the fan engine (`fgOf`, `S.fb`, `fbCalc`/`fbApply` from airPair, Crowd read, X Redditino results). Airing captures `fbHeat` before match settlement and passes it to `fbSeg` for Casual story pull. Match previews read the current heat. Details: docs/systems.md
+Fan groups and the fan engine (`fgOf`, `S.fb`, `fbCalc`/`fbApply` from airPair, Crowd read, X Redditino results). Airing captures `fbHeat` before match settlement and passes it to `fbSeg` for Casual story pull. Match previews read the current heat. `fbBookCoverage` reads eligible segments on the player’s card without simulating them. For a full style light it checks both weighted exposure and estimated segment quality against the same crowd expectation used by the aired verdict. Quality comes from the current match and promo bookings, including estimated earlier-match fatigue. Casuals show the card’s draws. Finish-only appeal gets a conditional note and leaves the light dim until the card gives that crowd a firmer reason. Details: docs/systems.md
 
 ## `fanview.js`
 
-How your fans are shown (v1121), display only: The fans card in Full results (`fbResultsCard`), the Your crowds sheet (`fbCoverHelp`) and Home's Fan war (`fanWarHtml`, a card of its own since v1124, with the crowds' streaks), all with the same crowd row. With 3–4 GMs the Fan war is `raceHtml`, everyone in order (v1122; it replaced League standings), and a league's Full results shows one fans card a GM (`lgCrowds`). The reveal's own crowd table stays in fanbase.js (`fbCrowdOne`)
+How your fans are shown (v1121), display only: The fans card in Full results (`fbResultsCard`), the Your crowds sheet (`fbCoverHelp`) and Home's Fan war (`fanWarHtml`, a card of its own since v1124, with the crowds' streaks), all with the same crowd row. With 3–4 GMs the Fan war is `raceHtml`, everyone in order (v1122; it replaced League standings), and a league's Full results shows one fans card a GM (`lgCrowds`). On Book, `fbPaintBook` shows the six crowd lights, qualitative notes and the matching slots in Tonight’s card. The selection lives in the view. The reveal’s own crowd table stays in fanbase.js (`fbCrowdOne`).
 
 ## `attention.js`
 

@@ -728,7 +728,7 @@ function bookFirst(m){if(!m.classList.contains('dk2'))return;const L=m.querySele
  /* nothing to fix: what needs you and the goals wait under the card */
  const tp=L.querySelector(':scope>.dktop'),at=tp&&tp.querySelector('.card.attn');
  if(tp){const clear=!at||!at.querySelector('.attop');tp.classList.toggle('dklow',clear);
-  if(clear){if(rd.nextElementSibling!==tp)rd.after(tp)}else{const h=L.querySelector(':scope>.dkcardh')||rd;if(h.previousElementSibling!==tp)h.before(tp)}}}
+  if(clear){if(rd.nextElementSibling!==tp)rd.after(tp)}else{const h=L.querySelector(':scope>.fb-book, :scope>.dkcardh')||rd;if(h.previousElementSibling!==tp)h.before(tp)}}}
 /* the reveal says "click" on a computer: its hints were written for a phone ("Tap for segment 2", "Tap anywhere to advance") */
 function clickWords(){const m=document.getElementById('modal');if(!m||!desk()||!document.getElementById('srv'))return;
  const tw=document.createTreeWalker(m,NodeFilter.SHOW_TEXT);let t;
@@ -769,7 +769,7 @@ function bookPanes(m){if(!m.classList.contains('t-book'))return;
   const [a,b]=G.children;l.forEach(q=>{const n=L.querySelector(q);if(n)a.appendChild(n)});r.forEach(q=>{const n=L.querySelector(q);if(n)b.appendChild(n)});
   if(!a.children.length&&!b.children.length){G.remove();return}if(before&&before.parentNode===L)L.insertBefore(G,before);else if(G.parentNode!==L)L.appendChild(G)};
  const rd=L.querySelector(':scope>.rord');let hd=rd&&rd.previousElementSibling;while(hd&&hd.matches('.bkacts'))hd=hd.previousElementSibling;
- grid('dktop',hd,TOPL,TOPR);grid('dkbot',null,BOTL,BOTR)}
+ grid('dktop',L.querySelector(':scope>.fb-book')||hd,TOPL,TOPR);grid('dkbot',null,BOTL,BOTR)}
 
 /* 3. roster table */
 let RT=false;try{RT=localStorage.getItem('dk_rtab')==='1'}catch(e){}
