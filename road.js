@@ -329,7 +329,7 @@ function owedRow(x){const lk=busy();return `<div class="rdow${x.bad?' bad':''}">
  <div class="rdw"><b class="${x.bad?'bad':x.ok?'good':''}">${x.ok?'✓ On tonight':esc(x.when)}</b>${!lk&&!x.ok&&x.a?`<button class="mini" onclick="${x.a[1]}">${esc(x.a[0])}</button>`:!lk&&x.pen&&!plannedPair(...x.pen)?`<button class="mini" onclick="roadPlan('${x.pen[0]}','${x.pen[1]}')">Plan it</button>`:''}</div></div>`}
 
 /* ---------- drawing ---------- */
-const pic=(id,w,on)=>id&&typeof tcCard==='function'?tcCard(W(id),{noWear:true}).replace('<div class="',`<div style="--w:${w}px" onclick="${on||`showW('${id}')`}" class="`):id?face(W(id)):`<span class="rdno" style="width:${w}px;height:${Math.round(w*1.38)}px">?</span>`;
+const pic=(id,w,on)=>id&&typeof tcCard==='function'?tcCard(W(id)).replace('<div class="',`<div style="--w:${w}px" onclick="${on||`showW('${id}')`}" class="`):id?face(W(id)):`<span class="rdno" style="width:${w}px;height:${Math.round(w*1.38)}px">?</span>`;
 function bar(){let n=0;try{n=feudList('p').filter(f=>f.h>=8).length}catch(e){}
  return `<button class="rdback" onclick="go('book')">‹ ${S.phase==='season'?'Back to the card':'Back'}</button><div class="rdseg" role="group" aria-label="Road views">${VIEWS.map(([k,t])=>`<button class="${tab===k?'on':''}" aria-pressed="${tab===k}" onclick="go('${k}')">${t}${k==='feuds'&&n?` <b>${n}</b>`:''}</button>`).join('')}</div>`}
 function whyTxt(r){const l=[];const t=r.t&&S.titles[r.t];if(t)l.push(`${esc(t.n)} title`+(t.inaug&&!t.holders.length?', its first champion':''));const p=r.pl;if(p&&p.stip&&p.stip!=='std'&&STIPS[p.stip])l.push(esc(STIPS[p.stip].n));if(r.why)l.push(esc(r.why));
