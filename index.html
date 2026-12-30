@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1154';
+const APP_VERSION='v1155';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -648,7 +648,8 @@ const sitFill=(t,g)=>t.replace('{V}',g.V.name).replace('{O}',g.O?g.O.name:'');
 const evLine=(t,st,...x)=>t+': '+[qStar(st),...x.filter(Boolean)].join(', ');
 function sitRoll(g,m){const x=SIT[g.k],ev=evNew(m),st=-pick(x.st);ev.why=sitFill(x.why,g);ev.stars+=st;ev.notes.push('⚡ '+evLine(sitFill(x.t,g),st))}
 /* what happens in this match: at most one moment. backstage.js puts a "settle it in the ring" match and an approved whisper first */
-function matchEvent(m,brand){if(m.type==='squash'||m.open&&m.open.who)return;const g=sitEvent(m,brand);if(g)sitRoll(g,m)}
+function matchSituationEligible(m){return m.type!=='squash'&&!(m.open&&m.open.who)}
+function matchEvent(m,brand){if(!matchSituationEligible(m))return;const g=sitEvent(m,brand);if(g)sitRoll(g,m)}
 /* every match on a card, as it goes on the air (airPair) */
 function matchMoments(card,brand){(card||[]).forEach(sl=>{if(sl&&sl.k==='match'&&sl.d&&validMatch(sl.d)&&!sl.d.sides.flat().some(id=>S.w[id].inj))try{matchEvent(sl.d,brand)}catch(e){console.warn(e)}})}
 /* ===================== HELPERS ===================== */
@@ -1306,7 +1307,7 @@ function whenTxt(pr){return pr.ppv?pr.ppv:pr.week===S.week+1?'next week':'week '
 function duePromises(){return (S.promises||[]).filter(x=>x.week===S.week)}
 function inMatch(m,a,b){return m&&m.sides&&m.sides.some(s=>s.includes(a))&&m.sides.some(s=>s.includes(b))&&!m.sides.some(s=>s.includes(a)&&s.includes(b))}
 function promiseOf(m){return duePromises().find(pr=>inMatch(m,pr.a,pr.b))}
-function unmetPromises(card){return duePromises().filter(pr=>!card.some(sl=>sl.k==='match'&&sl.d&&inMatch(sl.d,pr.a,pr.b)))}
+function unmetPromises(card){return duePromises().filter(pr=>!card.some(sl=>sl.k==='match'&&matchCanAir(sl.d)&&promiseMatchFits(sl.d,pr)))}
 function newCard(){if(typeof tpSync==='function')try{tpSync([])}catch(e){console.warn(e)}const ppv=!!(PPVS[S.week]);const c=emptyCard(ppv);const slots=c.map((sl,i)=>sl.k==='match'&&!sl.opt?i:-1).filter(i=>i>=0);let f=0,bk=slots.length-1;
  /* an earned title shot follows the belt: it's against whoever holds it now (belts never leave their show; a vacant belt voids the shot) */
  duePromises().filter(pr=>pr.title).forEach(pr=>{const t=S.titles[pr.title];const h=t&&t.holders[0]&&S.w[t.holders[0]];
@@ -1329,9 +1330,20 @@ function newCard(){if(typeof tpSync==='function')try{tpSync([])}catch(e){console
  return {p:c,ai:null}}
 /* an earned title shot (or a contract's shot) the challenger or champion is too hurt to work moves to the first PPV after they're back:
  hurt for k more weeks on show night means cleared for week S.week+k */
-function shotLater(pr,k){let w=S.week+Math.max(1,k);while(w<=SEASON&&!PPVS[w])w++;if(w>SEASON)return false;pr.week=w;pr.ppv=PPVS[w];return true}
+function shotLaterWeek(week,k){let w=week+Math.max(1,k);while(w<=SEASON&&!PPVS[w])w++;return w<=SEASON?w:null}
+function shotLater(pr,k){const w=shotLaterWeek(S.week,k);if(w==null)return false;pr.week=w;pr.ppv=PPVS[w];return true}
+function matchCanAir(m){return !!(Array.isArray(m?.sides)&&validMatch(m)&&!m.sides.flat().some(id=>S.w[id].inj))}
+function promiseMatchFits(m,pr){return inMatch(m,pr.a,pr.b)&&(!pr.title||m.title===pr.title)}
+function promiseMissText(pr){
+ const A=S.w[pr.a],B=S.w[pr.b];
+ if(!A||!B||A.own!=='p'||B.own!=='p')return 'A roster change excuses this match.';
+ const injury=Math.max(A.inj||0,B.inj||0);
+ if(!injury)return 'If the match falls through, both wrestlers lose morale and popularity.';
+ const next=pr.kind==='shot'?shotLaterWeek(S.week,injury):null;
+ return next?`If they are still out at showtime, the title shot moves to ${PPVS[next]}.`:'Injury excuses the missed match.';
+}
 function settlePromises(out){duePromises().forEach(pr=>{const A=S.w[pr.a],B=S.w[pr.b];if(!A||!B)return;const what=pr.kind==='contract'?'contracted':'promised';
-  const kept=S.card.p.some(sl=>sl.k==='match'&&sl.d&&validMatch(sl.d)&&inMatch(sl.d,pr.a,pr.b)&&(!pr.title||sl.d.title===pr.title)&&!sl.d.sides.flat().some(id=>S.w[id].inj));
+  const kept=S.card.p.some(sl=>sl.k==='match'&&sl.d&&matchCanAir(sl.d)&&promiseMatchFits(sl.d,pr));
   if(kept){if(pr.kind==='callout'){bumpHeat(pr.a,pr.b,6,out.notes,'promise kept')}deliverFans('p','promise',A,out.notes);out.notes.push(`✅ Promise kept: ${A.name} vs ${B.name} happened as ${what}.`)}
   else if(pr.kind==='shot'&&(A.inj||B.inj)&&A.own==='p'&&B.own==='p'&&shotLater(pr,Math.max(A.inj||0,B.inj||0))){const n=`🩹 ${A.name} vs ${B.name}${pr.title&&S.titles[pr.title]?` for the ${S.titles[pr.title].n} title`:''} is postponed — ${(A.inj?A:B).name} is hurt. The earned shot moves to ${pr.ppv}.`;out.notes.push(n);news(n)}
   else if(A.inj||B.inj||A.own!=='p'||B.own!=='p'){out.notes.push(`📋 ${A.name} vs ${B.name} was called off — ${A.inj||B.inj?'injury':'roster change'}. Fans understand.`)}
@@ -1948,7 +1960,7 @@ function applyMatch(m,res,ctx,notes){
  if((res.sparks||[]).length){const sp=res.sparks;sp.forEach(x=>{const k=key(x.a,x.b);S.chem[k]=clamp((S.chem[k]||0)+x.v,-5,6)});
   if(mine(S.w[pa].own)){const nm=id=>S.w[id].name;sp.filter(x=>x.v>=2.5||x.v<=-1.5).sort((x,y)=>Math.abs(y.v-.5)-Math.abs(x.v-.5)).slice(0,3).forEach(x=>notes.push(x.v>=2.5?`⚗️ Chemistry discovered: ${nm(x.a)} & ${nm(x.b)} clicked right away${x.team?' as partners':''}.`:x.v<=-1.5?`⚗️ Chemistry discovered: ${nm(x.a)} & ${nm(x.b)} just didn't click${x.team?' as partners':''}.`:''))}}
  if(S.w[pa].own==='p'){proxyLinks(m).forEach(x=>{const won=m.sides[m.winner].includes(x.me);const g=bumpHeat(x.me,x.foe,(3+Math.max(0,res.stars-2.5)*2)*(won?1.25:.9),notes,'proxy war');const Me=S.w[x.me],F=S.w[x.foe],V=S.w[x.via];notes.push(`🪆 Proxy war: ${Me.name} ${won?'beats':'battles'} ${F.name}'s ${teamName(x.via,x.foe)} partner ${V.name} — ${Me.name} vs ${F.name} heat +${Math.round(g)} ahead of ${whenTxt(x.pr)}`)});
-  if(m.type==='singles'&&!m.tour)pendingPromises().forEach(pr=>{if(inMatch(m,pr.a,pr.b)&&!pr.spoiled){pr.spoiled=true;notes.push(`⚠️ You gave away ${S.w[pr.a].name} vs ${S.w[pr.b].name} on free TV before ${whenTxt(pr)} — that payoff will be smaller.`)}})}
+  if(m.type==='singles'&&!m.tour)pendingPromises().forEach(pr=>{if(inMatch(m,pr.a,pr.b)&&!pr.spoiled){pr.spoiled=true;notes.push(`⚠️ You gave away ${S.w[pr.a].name} vs ${S.w[pr.b].name} early ${ctx.ppv?'at '+(ctx.name||'this PPV'):'on TV'}. The match promised for ${whenTxt(pr)} gets half its usual booking bonus to the rating.`)}})}
  if(hk&&!ctx.ppv&&S.w[pa].own==='p'&&notes.length===n0){const h1=S.heat[hk]||0;const d=Math.round(h1-h0);const A=S.w[pa],B=S.w[pb];
   if(d>=1)notes.push(`📈 ${A.name} vs ${B.name} heat ${Math.round(h0)} → ${Math.round(h1)}${res.rep&&repMatch(pa,pb,m.type)?` (🔁 same as last week — ${repMult(pa,pb,m.type)<.6?'half heat':'75% heat'})`:h0<1?' — something may be starting here':h1>=20?'':' — keep building it'}`)}
  /* feuding partners: forced to team up, the tension builds — and a loss can end in betrayal */
@@ -2608,7 +2620,7 @@ function saveLocal(){if(MP_TX||RESTORING)return true;if(S&&typeof S==='object'&&
  try{lsPut(k,v);return true}catch(e){}
  /* still full with no backups left in localStorage (IndexedDB unavailable): drop the oldest backup and try again */
  for(let i=0;i<8;i++){const l=bkLsRead();if(!l.length)break;l.pop();try{if(l.length)localStorage.setItem('tksim_bk',JSON.stringify(l));else localStorage.removeItem('tksim_bk')}catch(e2){}if(BKC)BKC=l;try{localStorage.setItem(k,v);return true}catch(e){}}
- if(Date.now()-SAVE_WARNED>60000){SAVE_WARNED=Date.now();toast('⚠️ Device storage is full — progress isn\'t saving. Export your save from the ⚙️ menu.')}return false}
+ if(Date.now()-SAVE_WARNED>60000){SAVE_WARNED=Date.now();toast('⚠️ Couldn\'t save on this device. Open ⚙️ and choose Export to keep a copy.')}return false}
 function save(){if(MP_TX)return;saveLocal();if(!ON()){touchSolo();cloudSoon()}else if(S.online.turn==='p'||simOn())mpSoon()}
 function load(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){return null}}
 function exportSave(){const blob=new Blob([JSON.stringify(Object.assign({},S,{__img:IMG}))],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`tksim-s${S.season}-w${S.week}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('Save file exported.')}
@@ -3210,8 +3222,8 @@ function bookView(){const sh=curShow();cardTidy(S.card.p);const c=S.card.p;const
    const p=sl.d;const pdb=debutTag([S.w[p.a],p.b&&S.w[p.b]].filter(Boolean),sh.ppv);return `<button class="slot done" ${dgA(i)} onclick="openPromo(${i})">${GRIP}<span class="num">${i+1}</span><div class="lbl">Promo · ${PT[p.type].n}</div>${skinOn()?(BOOK_CMP?hyCpPromo(p,i):hyPromo(p,i)):`<div><b>${dnm(S.w[p.a],`pw:${i}:a`)}${p.b&&S.w[p.b]?' <span class="muted">&amp;</span> '+dnm(S.w[p.b],`pw:${i}:b`):''}</b></div>`}${(p.b&&S.w[p.b]&&heatOf(p.a,p.b)>=1)||pdb?`<div class="tags">${pdb}${p.b&&S.w[p.b]&&heatOf(p.a,p.b)>=1?`<span class="fdt t${heatTier(heatOf(p.a,p.b))+1}">Heat ${Math.round(heatOf(p.a,p.b))}</span>`:''}</div>`:''}${typeof promoPips==='function'?promoPips(p,i):''}</button>`}
   return ''}
  const um=unmetPromises(c);/* a card locked in for the league: what it's waiting on sits over the card, and nothing on the screen offers to change it */const lk=ON()&&(S.online.booked||{}).p,lkc=lk?`<div class="card lkcd"><div><b>Card locked in ✓</b><div class="muted">${allIn()?`It airs when everyone's locked in.`:`It airs when ${esc(S.rival)} books ${sh.ppv?'theirs':esc(sh.theirs)}.`}</div></div>${simOn()&&simWaiting().some(k=>k!=='p')?`<button class="btn sec" onclick="simUnlock()">🔓 Unlock to make changes</button>`:''}</div>`:'';
- return `${poster(sh,'',{kick:`Now booking · Week ${S.week}`,compact:true})}${bngHero(sh)}${typeof attnPanel==='function'&&S.phase==='season'?attnPanel():`${um.length?`<div class="card warn">${um.map(pr=>`<div>⚠️ Fans were ${pr.kind==='contract'?'contracted':'promised'} <b>${esc(S.w[pr.a].name)} vs ${esc(S.w[pr.b].name)}</b> this week. Skip it and you'll lose fans and morale.</div>`).join('')}</div>`:''}${rivalAdHtml('line')}${weekGoalsCard()}${mandCard()}${dealBookCard(c)}${typeof conBook==='function'?conBook():''}${typeof mitbBook==='function'?mitbBook():''}`}${lkc}<div class="row sb" style="margin-top:14px"><div class="h small" style="margin:0">The running order</div></div><div class="rord ${BOOK_PIPS?'pips':''}">${slots}</div>${lk?'':`<div class="row bkacts" style="gap:8px;margin-top:4px"><button class="btn" style="margin:0" onclick="suggestFill()" ${c.some(sl=>!sl.d&&!sl.opt)||c.some(sl=>!sl.d&&sl.k==='promo')?'':'disabled'}>✨ Suggest the rest</button><button class="btn ghost" style="margin:0" onclick="clearCard()" ${c.some(slotClearable)?'':'disabled'}>Clear card</button></div>`}${typeof venueTonight==='function'?venueTonight(sh):''}${feudBoard()}${lockerRoom()}${prodFold(sh)}
- ${lk?'':`${prodStrip(sh)}<div class="lvdock"><div class="lvst">${ready?'<b class="good">Card full</b>':`<b>${c.filter(sl=>!slotFull(sl)&&!sl.opt&&sl.k!=='chal').length} to book</b>`}<span>${(()=>{let n=0;try{n=attnItems().filter(x=>x.g==='must'&&x.s[0]==='b').length}catch(e){}return n?`${n} to fix`:ready?'Ready':'Nothing to fix'})()}</span></div><button class="btn live" ${ready&&myTurn()?'':'disabled'} onclick="goLive()">${ON()&&!S.online.booked.ai?'Lock in ▸':'Go live ▸'}</button></div>`}`}
+ return `${poster(sh,'',{kick:`Now booking · Week ${S.week}`,compact:true})}${bngHero(sh)}${typeof attnPanel==='function'&&S.phase==='season'?attnPanel():`${um.length?`<div class="card warn">${um.map(pr=>`<div>⚠️ Fans were ${pr.kind==='contract'?'contracted':'promised'} <b>${esc(S.w[pr.a].name)} vs ${esc(S.w[pr.b].name)}</b> this week. ${esc(promiseMissText(pr))}</div>`).join('')}</div>`:''}${rivalAdHtml('line')}${weekGoalsCard()}${mandCard()}${dealBookCard(c)}${typeof conBook==='function'?conBook():''}${typeof mitbBook==='function'?mitbBook():''}`}${lkc}<div class="row sb" style="margin-top:14px"><div class="h small" style="margin:0">The running order</div></div><div class="rord ${BOOK_PIPS?'pips':''}">${slots}</div>${lk?'':`<div class="row bkacts" style="gap:8px;margin-top:4px"><button class="btn" style="margin:0" onclick="suggestFill()" ${c.some(sl=>!sl.d&&!sl.opt)||c.some(sl=>!sl.d&&sl.k==='promo')?'':'disabled'}>✨ Suggest the rest</button><button class="btn ghost" style="margin:0" onclick="clearCard()" ${c.some(slotClearable)?'':'disabled'}>Clear card</button></div>`}${typeof venueTonight==='function'?venueTonight(sh):''}${feudBoard()}${lockerRoom()}${prodFold(sh)}
+ ${lk?'':`${prodStrip(sh)}<div class="lvdock"><div class="lvst">${ready?'<b class="good">Card full</b>':`<b>${c.filter(sl=>!slotFull(sl)&&!sl.opt&&sl.k!=='chal').length} to book</b>`}<span>${(()=>{let n=0;try{n=attnItems().filter(x=>x.g==='must'&&x.s[0]==='b').length}catch(e){}return n?`${n} checklist alert${n===1?'':'s'}`:''})()}</span></div><button class="btn live" ${ready&&myTurn()?'':'disabled'} onclick="goLive()">${ON()&&!S.online.booked.ai?'Lock in ▸':'Go live ▸'}</button></div>`}`}
 /* v201: production and selling out live behind one line on the Book screen */
 /* v338: the Compact / Show details toggles belonged to the classic Book screen; the card table draws its own slots */
 const BOOK_PIPS=false;try{localStorage.removeItem('tksim_pips');localStorage.removeItem('tksim_cmp')}catch(e){}
@@ -3279,7 +3291,7 @@ function slotTags(m,ppv){const t=[];{const cc=ccTag(m);if(cc)t.push(cc)}let hb=0
  const ex=ws.flat().filter(w=>sta(w)-fatGain(w,m,ppv)<100-FAT_RISK);const td=ws.flat().filter(w=>sta(w)<100-FAT_OK);
  if(td.length){const nm=w=>esc(lastOf(w.name)),xh=td.filter(w=>sta(w)<100-FAT_RISK),ti=td.filter(w=>sta(w)>=100-FAT_RISK);if(xh.length)t.push(`<span class="tg bad">Exhausted, real injury risk: ${xh.map(nm).join(', ')}</span>`);if(ti.length)t.push(`<span class="tg warnt">Tired, small injury risk: ${ti.map(nm).join(', ')}</span>`)}else if(ex.length)t.push(`<span class="tg warnt">${ex.map(w=>esc(lastOf(w.name))).join(', ')} will be spent</span>`);
  {const fl=ws.flat();const bf=[];for(let i=0;i<fl.length;i++)for(let j=i+1;j<fl.length;j++)if(beefOf(fl[i].id,fl[j].id)>=BEEF_MIN)bf.push(lastOf(fl[i].name)+' & '+lastOf(fl[j].name));if(bf.length)t.push(`<span class="tg bad">Real heat: ${bf.map(esc).join(', ')}</span>`)}
- {const sad=ws.flat().filter(w=>w.mor<SIT_MOR);if(sad.length)t.push(`<span class="tg warnt">${sad.map(w=>esc(lastOf(w.name))).join(', ')} may go off-script</span>`)}
+ {const sad=matchSituationEligible(m)?ws.flat().filter(w=>w.mor<SIT_MOR):[];if(sad.length)t.push(`<span class="tg warnt">${sad.map(w=>esc(lastOf(w.name))).join(', ')} may go off-script</span>`)}
  {const r=riOn(m);if(r)t.push(`<span class="tg warnt">${esc(lastOf(r.X.name))} runs in</span>`);else if(chaosBooked(chaosPlan(m)))t.push('<span class="tg warnt">Further chaos</span>')}
  {const db=debutTag(debutWsOf(m),ppv);if(db)t.unshift(db)}
  return t.length?`<div class="tags">${t.join('')}</div>`:''}

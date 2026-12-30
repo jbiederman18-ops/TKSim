@@ -216,7 +216,9 @@ function mandPay(b,notes,ok){const md=S.mand&&S.mand[b];if(!md||md.done)return;m
 const mandGrown=(b,md)=>Math.max(0,(S.fans[b]||0)-(md.f0||0));
 /* a roster mandate (MANDS[k].off) that injuries or the roster took out of reach before the deadline is called off, not missed:
    the network never holds a GM to one that couldn't be done */
-function mandOff(b,md,notes){const M=MANDS[md.k];if(!M||!M.off)return false;let can=true;try{can=!!(M.still?M.still(b,md):M.ok(b,{w:md.due,n:md.ppv}))}catch(e){}if(can)return false;
+function mandOutOfReach(b,md){const M=MANDS[md.k];if(!M||!M.off)return false;
+ try{return !(M.still?M.still(b,md):M.ok(b,{w:md.due,n:md.ppv}))}catch(e){return false}}
+function mandOff(b,md,notes){if(!mandOutOfReach(b,md))return false;const M=MANDS[md.k];
  md.done='off';if(b==='p'||ON())notes.push(`📺 ${ON()?nameOf(b)+': ':''}The network called off its mandate — ${M.n}. It couldn't be done any more, so nothing's lost.`);return true}
 /* inf: what happened on this brand's show tonight */
 function mandCheck(b,inf,rating,show,hourWin,notes){const md=S.mand&&S.mand[b];if(!md||md.done)return;const k=md.k;let ok=false;
@@ -228,11 +230,21 @@ function mandCheck(b,inf,rating,show,hourWin,notes){const md=S.mand&&S.mand[b];i
  else if(k==='win2'&&!show.ppv&&hourWin!=null){md.st=hourWin===b?(md.st||0)+1:0;ok=md.st>=2}
  if(ok)mandPay(b,notes,true)}
 /* start of a new week: settle anything that came due, and hand out a new mandate after each PPV */
-function mandTick(notes){if(S.phase!=='season')return;weekTick();S.mand=S.mand||{};brands().forEach(b=>{let md=S.mand[b];/* the wrestlers a mandate was handed out for (me4's pair, feud45's feud): hurt at any point before the deadline calls it off */if(md&&!md.done&&S.week<=md.due+1&&(md.pair||(md.fk&&md.fk.split('|'))||[]).some(id=>S.w[id]&&S.w[id].inj))md.hurt=1;/* v587: winning two nights running is a two-show mandate; a 3–4 GM league that still holds one gets a fresh one */if(md&&!md.done&&md.k==='win2'&&ON()&&nSeats()>2){mandNew(b,notes);md=S.mand[b]}if(md&&!md.done&&S.week>md.due&&mandOff(b,md,notes||[]))md=S.mand[b];if(md&&!md.done&&S.week>md.due)mandPay(b,notes||[],md.k==='grow'?mandGrown(b,md)>=(md.need||MAND_GROW):!!MANDS[md.k].end);
+function mandTick(notes){if(S.phase!=='season')return;weekTick();S.mand=S.mand||{};brands().forEach(b=>{let md=S.mand[b];/* the wrestlers a mandate was handed out for (me4's pair, feud45's feud): hurt at any point before the deadline calls it off */if(md&&!md.done&&S.week<=md.due+1&&mandTrackedInjury(md))md.hurt=1;/* v587: winning two nights running is a two-show mandate; a 3–4 GM league that still holds one gets a fresh one */if(md&&!md.done&&md.k==='win2'&&ON()&&nSeats()>2){mandNew(b,notes);md=S.mand[b]}if(md&&!md.done&&S.week>md.due&&mandOff(b,md,notes||[]))md=S.mand[b];if(md&&!md.done&&S.week>md.due)mandPay(b,notes||[],md.k==='grow'?mandGrown(b,md)>=(md.need||MAND_GROW):!!MANDS[md.k].end);
   const cur=S.mand[b];if(!cur||(cur.done&&(S.week===1||PPVS[S.week-1]))||S.week>cur.due)mandNew(b,notes)})}
-function mandCard(){const md=S.mand&&S.mand.p;if(!md||!MANDS[md.k])return '';const left=md.due-S.week;
+function mandTrackedInjury(md,min=1){
+ return (md.pair||(md.fk&&md.fk.split('|'))||[]).some(id=>S.w[id]?.inj>=min)
+}
+function mandRelief(md){
+ if(md.due>S.week)return false;
+ // The weekly recovery tick runs before the network settles the mandate.
+ const projected=mandTrackedInjury(md,2)?{...md,hurt:1}:md;
+ return mandOutOfReach('p',projected);
+}
+const MAND_RELIEF='If it stays out of reach tonight, the network calls it off without a fan penalty.';
+function mandCard(){const md=S.mand&&S.mand.p;if(!md||!MANDS[md.k])return '';const left=md.due-S.week,relief=!md.done&&mandRelief(md);
  return `<div class="card mand"><div class="row sb"><span class="h small" style="margin:0">📺 Network mandate</span>${md.done==='off'?'<b class="muted">Called off</b>':md.done?`<b class="${md.done==='ok'?'good':'bad'}">${md.done==='ok'?'✅ Delivered':'❌ Missed'}</b>`:`<span class="muted tiny">${left<=0?'Due tonight':`${left} week${left>1?'s':''} left`}</span>`}</div>
- <div style="margin-top:6px">${MANDS[md.k].i} <b>${esc(MANDS[md.k].n)}</b>${md.done?'':` by ${esc(md.ppv)}`}</div>${md.done?'':liveLine(mandLive(md),'This card')}${md.done||!mandHow(md)?'':`<div class="muted tiny">${esc(mandHow(md))}</div>`}${md.done?'':`<div class="muted tiny">Reward: ${money(md.cash)} and ${fmtFans(md.fans)} fans. Miss it and you lose ${fmtFans(MAND_MISS)} fans.${md.k==='win2'&&md.st?` · Streak: ${md.st}`:''}</div>`}</div>`}
+ <div style="margin-top:6px">${MANDS[md.k].i} <b>${esc(MANDS[md.k].n)}</b>${md.done?'':` by ${esc(md.ppv)}`}</div>${md.done||relief?'':liveLine(mandLive(md),'This card')}${md.done||relief||!mandHow(md)?'':`<div class="muted tiny">${esc(mandHow(md))}</div>`}${md.done?'':`<div class="muted tiny">Reward: ${money(md.cash)} and ${fmtFans(md.fans)} fans. ${relief?MAND_RELIEF:`Miss an active mandate and you lose ${fmtFans(MAND_MISS)} fans.`}${md.k==='win2'&&md.st?` · Streak: ${md.st}`:''}</div>`}</div>`}
 
 /* ===================== WEEKLY MINI-GOALS & CROWD CHANTS (v89) =====================
  Every week each GM gets one small goal (a little cash and fans, no penalty for missing it), and the crowd starts
@@ -503,7 +515,13 @@ function tpPreview(){const ms=tpRound(TP.k,TP.sel);const slots=tourSlots(TP.k,ms
  const out=slots.map(i=>c[i].d).filter(d=>d&&!(d.tour&&d.tour.k===TP.k));
  const kept=c.filter((sl,i)=>sl.k==='match'&&sl.d&&!slots.includes(i)&&!(sl.d.tour&&sl.d.tour.k===TP.k)).flatMap(sl=>(sl.d.sides||[]).flat());
  const twice=TP.sel.filter(id=>kept.includes(id)&&ms.some(m=>m.sides.flat().includes(id))).map(id=>esc(S.w[id].name));
- return `<div class="tbnow tpprev"><div class="tbl">Goes on tonight's card</div>${ms.map(m=>`<div><b>${esc(vsLine(m))}</b></div>`).join('')}${out.map(d=>{const pr=promiseOf(d);return `<div class="${pr?'bad':'warn'} tpcut">Takes the place of ${esc(vsLine(d))}${pr?` — a ${pr.kind==='contract'?'contracted':'promised'} match. Skipping it costs fans and morale.`:'.'}</div>`}).join('')}${twice.length?`<div class="warn tpcut">Wrestling twice tonight: ${twice.join(', ')}.</div>`:''}</div>`}
+ const remaining=c.filter((sl,i)=>sl.k==='match'&&sl.d&&!slots.includes(i)).map(sl=>sl.d).concat(ms.slice(0,slots.length));
+ const replaced=out.map(d=>{
+  const pr=duePromises().find(pr=>promiseMatchFits(d,pr)&&!remaining.some(m=>matchCanAir(m)&&promiseMatchFits(m,pr)));
+  const risk=pr&&[pr.a,pr.b].every(id=>S.w[id]?.own==='p'&&!S.w[id].inj);
+  return `<div class="${risk?'bad':'warn'} tpcut">Takes the place of ${esc(vsLine(d))}.${pr?' '+esc(promiseMissText(pr)):''}</div>`;
+ }).join('');
+ return `<div class="tbnow tpprev"><div class="tbl">Goes on tonight's card</div>${ms.map(m=>`<div><b>${esc(vsLine(m))}</b></div>`).join('')}${replaced}${twice.length?`<div class="warn tpcut">Wrestling twice tonight: ${twice.join(', ')}.</div>`:''}</div>`;}
 /* the picker (v821): the bracket (or block) on top with a spot per entrant and the quality of every match it makes, the roster
    below. Tap a spot, then a wrestler; each wrestler shows how they'd match up with whoever that spot faces. */
 /* the tournament sheet (Book's checklist, Go live and Suggest the rest open it in a tournament's first week): the same bracket as
@@ -625,7 +643,7 @@ function briefItems(){const mine=ownList('p');const sec=(typeof ocBrief==='funct
  mine.filter(w=>w.inj).sort((a,b)=>a.inj-b.inj).slice(0,5).forEach(w=>cal.push(`🚑 ${nm(w)} ${w.rein?'is retraining':w.susp?'is suspended':'is injured'} — back in ${w.inj} week${w.inj===1?'':'s'}`));
  if(cal.length)sec.push({i:'🗓️',t:'On the calendar',rows:cal.map(x=>`<div class="brow">${x}</div>`)});
  /* health */
- const inj=mine.filter(w=>w.inj).sort((a,b)=>a.inj-b.inj);const tired=mine.filter(w=>!w.inj&&w.fat>=FAT_RISK);
+ const inj=mine.filter(w=>w.inj).sort((a,b)=>a.inj-b.inj);const tired=mine.filter(w=>!w.inj&&staWord(sta(w))==='Exhausted');
  if(inj.length||tired.length)sec.push({rep:1,i:'🚑',t:'Health',rows:inj.map(w=>`<div class="brow">${nm(w)} · ${w.rein?'retraining':w.susp?'suspended':'injured'} — back in ${w.inj} week${w.inj===1?'':'s'}</div>`).concat(tired.map(w=>`<div class="brow">${nm(w)} · 🔋 exhausted — rest them or risk an injury</div>`))});
  /* free agents leaving */
  const fa=Object.values(S.w).filter(w=>onMarket(w)&&!w.cw&&faLeft(w)===1&&w.pop>=55).sort((a,b)=>b.pop-a.pop).slice(0,4);

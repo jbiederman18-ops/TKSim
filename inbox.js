@@ -185,8 +185,8 @@ function mandLine(md){const pv=md.pk&&MANDS[md.pk]?`“${MANDS[md.pk].n}”`:'th
  `I just came from a meeting upstairs. A long one. Here's what we want to see.`,
  `We've got a request. I'm calling it a request because legal told me to.`,
  `The people upstairs had an idea. I think you're going to love it. You'd better.`],md.k+md.due)}
-function openMand(){if(!mandDue())return closeModal();const md=S.mand.p,M=MANDS[md.k],left=md.due-S.week,ways=md.k==='newchamp'&&crownAsked()?crownWays():'';
- openModal(`<div class="h mhd mt">${PH90()?'☎️ The network, on line one: a new mandate':'📺 New network mandate'}</div>${nexBoard(mandMood(md))}<div class="scene brief ibx">${voiceH(NET_WHO,mandLine(md),nexPick(md.k+md.due),mandMood(md))}<div class="brow"><div>${M.i} <b>${esc(M.n)}</b> by ${esc(md.ppv)}</div>${ways||(typeof mandHow==='function'&&mandHow(md)?`<div class="tiny" style="margin-top:6px">${esc(mandHow(md))}</div>`:'')}<div class="muted tiny" style="margin-top:6px">${ways?`Either way, the network pays <b>${esc(money(md.cash))}</b> and <b>${esc(fmtFans(md.fans))} fans</b> the night it happens. Popularity gains are smaller past 80. No new champion by week ${md.due}: −${esc(fmtFans(MAND_MISS))} fans.`:`${left<=0?'Due tonight':`Week ${md.due} · ${left+1} shows, counting tonight's`}. Deliver: +${esc(money(md.cash))} and ${esc(fmtFans(md.fans))} fans. Miss it: −${esc(fmtFans(MAND_MISS))} fans.`}</div></div></div>
+function openMand(){if(!mandDue())return closeModal();const md=S.mand.p,M=MANDS[md.k],left=md.due-S.week,relief=mandRelief(md),ways=!relief&&md.k==='newchamp'&&crownAsked()?crownWays():'';
+ openModal(`<div class="h mhd mt">${PH90()?'☎️ The network, on line one: a new mandate':'📺 New network mandate'}</div>${nexBoard(mandMood(md))}<div class="scene brief ibx">${voiceH(NET_WHO,mandLine(md),nexPick(md.k+md.due),mandMood(md))}<div class="brow"><div>${M.i} <b>${esc(M.n)}</b> by ${esc(md.ppv)}</div>${ways||(!relief&&typeof mandHow==='function'&&mandHow(md)?`<div class="tiny" style="margin-top:6px">${esc(mandHow(md))}</div>`:'')}<div class="muted tiny" style="margin-top:6px">${ways?`Either way, the network pays <b>${esc(money(md.cash))}</b> and <b>${esc(fmtFans(md.fans))} fans</b> the night it happens. Popularity gains are smaller past 80. No new champion by week ${md.due}: −${esc(fmtFans(MAND_MISS))} fans.`:`${left<=0?'Due tonight':`Week ${md.due} · ${left+1} shows, counting tonight's`}. Deliver: +${esc(money(md.cash))} and ${esc(fmtFans(md.fans))} fans. ${relief?esc(MAND_RELIEF):`Miss an active mandate and you lose ${esc(fmtFans(MAND_MISS))} fans.`}`}</div></div></div>
  <button class="choice" onclick="mandAccept()"><span class="key"><span>A</span></span><div>🙇 "${esc(mandReply(md))}"</div></button>`)}
 window.mandAccept=function(){if(typeof mpLocked==='function'&&mpLocked())return;if(!mandDue())return closeModal();S.mand.p.seen=1;save();try{render()}catch(e){}closeModal()};
 /* ---- v785: in the red, the network throws you a bone. While your bank is past the overdraft line (inRed) the executive
@@ -267,7 +267,7 @@ const askDue=x=>x.g==='must'&&x.s&&x.s[0]==='b';
 function askList(){if(typeof window.attnItems!=='function')return [];const wk=AW();S.asks=S.asks||{};
  const answered=Object.values(S.asks).filter(r=>r.w===wk).length;
  let l=[];try{l=window.attnItems()}catch(e){return []}
- l=l.filter(x=>{if(!askKind(x.id)||(x.s&&x.s[0]==='ok'))return false;const w=S.w[(x.who||[])[0]];if(!w||w.own!=='p'||w.inj)return false;
+ l=l.filter(x=>{if(!askKind(x.id)||(x.askBooked??(x.s&&x.s[0]==='ok')))return false;const w=S.w[(x.who||[])[0]];if(!w||w.own!=='p'||w.inj)return false;
   const sy=(x.say||[]).find(s=>s&&s[1]&&S.w[s[0]]);if(!sy)return false;
   /* v342: a title shot you already promised for an upcoming PPV is on the calendar — they don't come back asking for it */
   if(/^dealshot/.test(x.id)&&(S.promises||[]).some(pr=>pr.kind==='shot'&&pr.a===w.id&&pr.week>=S.week))return false;
@@ -315,7 +315,7 @@ window.askAnswer=function(id,yes,tid){if(typeof mpLocked==='function'&&mpLocked(
    the show has actually started (a go-live that stops at a checklist or a gate settles nothing) */
 function askSnap(){const wk=AW();const ys=Object.keys(S.asks||{}).filter(k=>{const r=S.asks[k];return r.w===wk&&r.a==='y'&&!r.done});if(!ys.length)return null;
  let l=[];try{l=window.attnItems()}catch(e){return null}
- return ys.map(k=>{const x=l.find(y=>y.id===k);return x?{k,w:(x.who||[])[0],ok:!!(x.s&&x.s[0]==='ok')}:{k,gone:1}})}
+ return ys.map(k=>{const x=l.find(y=>y.id===k);return x?{k,w:(x.who||[])[0],ok:x.askBooked??!!(x.s&&x.s[0]==='ok')}:{k,gone:1}})}
 function askSettle(snap){const wk=AW();snap.forEach(o=>{const r=S.asks[o.k];if(!r||r.done)return;r.done=1;const w=S.w[o.w];if(o.gone||!w||w.own!=='p')return;
  const m0=w.mor;let t;if(o.ok){mor(w,4);t=`🗣️ You told ${w.name} yes, and you kept your word (+4 morale).`}else{mor(w,-8);t=`🗣️ You told ${w.name} yes, then left it off the card. They noticed (−8 morale).`}
  try{if(typeof fgSpread==='function')fgSpread(w,w.mor-m0,'promise',o.ok?null:`You told ${w.name} yes, then left them off the card.`)}catch(e){console.warn(e)}

@@ -65,6 +65,8 @@ v510 converted the old wrappers mechanically, so their label is the file name.
 
 [Find the owning files and read the entries for the systems your task touches](docs/system-reference.md) before working on them. The design decisions, implementation requirements and feature-specific checks in those entries apply. Search the reference by filename or symbol, then read the matching section.
 
+For player-facing warnings, use the same eligibility and settlement rules as the underlying system. Booking previews state what the card sets up, and rating-dependent goals state the threshold they still need to reach. Book's Card filled label checks required slots. The checklist and Go live communicate decisions and exceptions separately.
+
 ## Checks to run (how to use each: docs/checks.md — read its section before running one)
 | When | Run | Must say |
 |---|---|---|

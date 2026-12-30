@@ -99,7 +99,12 @@ function dealTermTxt(w,k){const d=w.deal||{};
  return '📺 On every PPV card this year'}
 /* v354: a broken contract term pays out — their agent invokes the clause (BREACH_PAY weeks of salary) */
 let BREACH_PAY=6;
-function breach(w,b,what,notes){morW(w,-15,'Contract promise broken');w.trust=(w.trust||0)+1;const owe=BREACH_PAY&&S.money&&S.money[b]!=null?Math.round(sal(w)*BREACH_PAY):0;if(owe){S.money[b]-=owe;what+=` (their agent collects ${money(owe)})`}
+const contractBreachFee=w=>Math.round(sal(w)*BREACH_PAY);
+function contractBreachText(w){
+ const fee=contractBreachFee(w);
+ return `Miss the deadline and they lose morale and trust${fee>0?`. Their agent collects ${money(fee)} (${BREACH_PAY} weeks of salary)`:''}.`;
+}
+function breach(w,b,what,notes){morW(w,-15,'Contract promise broken');w.trust=(w.trust||0)+1;const owe=BREACH_PAY&&S.money&&S.money[b]!=null?contractBreachFee(w):0;if(owe){S.money[b]-=owe;what+=` (their agent collects ${money(owe)})`}
  if(typeof ripple==='function')ripple(w,b);const n=`💔 ${w.name}: ${what} — that was in the contract (morale −15${w.trust>=2?', and they\'re losing trust in '+nameOf(b):''}).`;notes.push(n);if(b==='p'||ON())news(n);
  if(w.trust>=3&&Math.random()<.5)leave(w,`😤 ${w.name} walked out on ${nameOf(b)} after one broken promise too many.`,notes)}
 /* a promise kept: they're happier, and a little trust comes back */

@@ -1469,7 +1469,9 @@ function arcRisk(a,D,left,on,reset){
  const reasons=[];
  if(reset)reasons.push('This result resets the run.');
  else if(!on&&a.k==='ironman'&&a.have&&a.lw===AW()-1)reasons.push('Without a match tonight, the run starts over.');
- if(!on&&left===a.need-a.have)reasons.push(left<=1?'Last week to finish the build.':'Skip tonight and there won’t be enough weeks to finish.');
+ const remaining=a.need-a.have;
+ if(left<remaining)reasons.push(`${remaining} steps left and only ${left} ${left===1?'show':'shows'} to finish them.`);
+ else if(!on&&left===remaining)reasons.push(left<=1?'Last week to finish the build.':'Skip tonight and there won’t be enough weeks to finish.');
  return reasons.join(' ')}
 
 window.arcOnCard=arcOnCard;

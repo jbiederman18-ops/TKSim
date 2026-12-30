@@ -26,6 +26,8 @@ How your fans are shown (v1121), display only: The fans card in Full results (`f
 
 Tonight's to-do on Book (v1095): what to fix, then goals, then everything else, in one card (`attnPanel`); a goal and a fix that want the same match share a line. The `attnGate` preflight (v1137) lists urgent at-risk arcs alongside other mandatory checklist items before Go live; the player can Fix it first or Go live anyway. Acknowledgment applies only to the same absolute week and booking signature, so a change to the booking signature re-arms the warning. Also `weekData()`: the rows for Home's Needs you and Since last week (v1091). `mdOf` is the shared read for the Book card, Why? and tournament previews. Match Basics pips describe matchup strength (1 below 2★, 2 below 2½★, 3 below 3★, 4 below 3¾★, 5 at 3¾★+); Why? labels those bands and lists the effective Ring skill alongside chemistry. Keep this display-only: the aired stars, `MB_BAR` crowd benchmark, promo Basics and other pips have their own unchanged rules.
 
+Tonight's to-do uses Card filled for required slots and counts red rows as checklist alerts. `attnGate` handles the items that need acknowledgment. Promise previews share match eligibility with settlement. A rating-dependent trial chip names the aired star minimum, and a scheduled contract title shot gives the date without marking the clause satisfied. Keep the office's separate personal assurance check in `askBooked`.
+
 ## `homeco.js`
 
 What fills Home and the Office (v1091). Home is your week (Needs you, the Fan war, Since last week, Worth a look, `homeRoad` in hype.js, the Dirtsheet), the Office is running the company (Money, Contracts, Talent, History book): the user's call. Each thing that needs doing gets one line and one button. phone.js `homeRank` and desk.js `homeCols`/`officeCols` set the order on screen by class
@@ -52,7 +54,7 @@ Season calendar screen
 
 ## `wwe.js`
 
-WWE roster, titles, PPVs, supplemental draft
+WWE roster, titles, PPVs, supplemental draft. Money in the Bank countdowns include tonight because expiry is processed after the show. `mitbTargets` supplies the same brand and division eligibility to the booking picker and the warning.
 
 ## `leaguesync.js`
 
@@ -76,7 +78,7 @@ Contracts with strings, negotiation. The words on both sheets must be what the s
 
 ## `frontoffice.js`, `trades.js`
 
-Tampering, injury decisions, trades
+Tampering, injury decisions, trades. The medical briefing uses each available recovery option to show which commitment dates the wrestler would miss, with the actual title-shot postponement and contract deadline exceptions.
 
 ## `gotaway.js`
 
@@ -232,7 +234,7 @@ The Ace mark (v1060): the spade in seven pieces over the wrestler's greyed-out s
 
 ## `arcs.js`
 
-Wrestler arcs: board, stops, payoffs, held stories (v426+). The first arc (v1133, `arcFirst`, `S.arc1`): in week 2 of a new game the lower-card wrestler it would do the most for pitches one at the office; three stops, so it pays off after the first PPV (the user's call: a player shouldn't learn that an arc always fits before one). The popularity a payoff gives always counts in full: call anything that pays one through `popFull` (index.html), since `popTaper` cuts every other gain past 80 (the user's call: only arcs are the exception). `arcWants(i,m)` (v1102) works out what a segment on Book still needs for an arc (stipulation, finish, promo type) by trying each choice through the arc's own test, so a new arc needs no extra data; cards.js draws the line under the segment and puts those tiles first. A stop's or payoff's words must name the stipulation or promo type it takes (`aMark` turns it gold). In v1137 `arcCardCheck`/`arcRisk` use the real step rules on a copy of the arc to mark a booked result that resets a run, an Iron Man Run gap, skipping tonight leaving too few weeks to complete the remaining stops, or a last-chance payoff (including PPV timing). Arc risk rows in `attnItems` are urgent, gated warnings, never forced booking; `arcOnCard` also handles off-show builds (off TV or a squash loss), and the goal rows allow Book it for their eventual payoff. Do not treat an on-card prediction as a guarantee of the aired star rating. Iron Man Run's four consecutive build matches earn a ×1.5 multiplier on normal payoff fans (`r.fans`, on every payoff quality); Prove It gives an extra 14,400 target-crowd fans (`groupBonus:1.2` × `ARC_FANS`, vs the default .6 group bonus), on top of the ordinary payoff. `arcFinish` includes both the extra group fans and normal payoff fans in the celebration (`celFans`), and names the extra crowd reward in the notes. For story prose outside the show reveal (v1138, user's Option C), use upright Barlow Condensed Bold (`font:700 20px/1.4 'BC','Barlow Condensed',sans-serif`, `.ahd`, `.apst`, `.aphk`, `.arrt>span i`); use natural case and wrapping rather than clipping pitches. Do not restyle the reveal's own arc text.
+Wrestler arcs: board, stops, payoffs, held stories (v426+). The first arc (v1133, `arcFirst`, `S.arc1`): in week 2 of a new game the lower-card wrestler it would do the most for pitches one at the office; three stops, so it pays off after the first PPV (the user's call: a player shouldn't learn that an arc always fits before one). The popularity a payoff gives always counts in full: call anything that pays one through `popFull` (index.html), since `popTaper` cuts every other gain past 80 (the user's call: only arcs are the exception). `arcWants(i,m)` (v1102) works out what a segment on Book still needs for an arc (stipulation, finish, promo type) by trying each choice through the arc's own test, so a new arc needs no extra data; cards.js draws the line under the segment and puts those tiles first. A stop's or payoff's words must name the stipulation or promo type it takes (`aMark` turns it gold). In v1137 `arcCardCheck`/`arcRisk` use the real step rules on a copy of the arc to mark a booked result that resets a run, an Iron Man Run gap, skipping tonight leaving too few weeks to complete the remaining stops, or a build already short on weeks, or a last-chance payoff (including PPV timing). Arc risk rows in `attnItems` are urgent, gated warnings, never forced booking; `arcOnCard` also handles off-show builds (off TV or a squash loss), and the goal rows allow Book it for their eventual payoff. Do not treat an on-card prediction as a guarantee of the aired star rating. Iron Man Run's four consecutive build matches earn a ×1.5 multiplier on normal payoff fans (`r.fans`, on every payoff quality); Prove It gives an extra 14,400 target-crowd fans (`groupBonus:1.2` × `ARC_FANS`, vs the default .6 group bonus), on top of the ordinary payoff. `arcFinish` includes both the extra group fans and normal payoff fans in the celebration (`celFans`), and names the extra crowd reward in the notes. For story prose outside the show reveal (v1138, user's Option C), use upright Barlow Condensed Bold (`font:700 20px/1.4 'BC','Barlow Condensed',sans-serif`, `.ahd`, `.apst`, `.aphk`, `.arrt>span i`); use natural case and wrapping rather than clipping pitches. Do not restyle the reveal's own arc text.
 
 ## `rivalstory.js`
 
