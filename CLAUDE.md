@@ -31,7 +31,7 @@ The CSS is in `style.css`. The game has one look: the **Pay-per-view** block (`h
 | 1183 | SETUP | New game, draft salary cap |
 | 1237 | SCOUTING | Prospects |
 | 1273 | SHOWS | Show rating, stamina |
-| 1483 | RUN-INS | Base run-in stamina, heat and turns. `cards.js` groups the Run-in tab into During the match, After the bell and Segment conclusion. Further chaos follow-ups and conclusions resolve in `chaos.js`. The crowd’s rolling use count is in `seenit.js`. |
+| 1483 | RUN-INS | Base run-in stamina, heat and turns. `cards.js` groups the Run-in tab into During the match, After the bell and Segment conclusion. Further chaos follow-ups and conclusions resolve in `chaos.js`. The booking picker shows eligible wrestlers first and greys out the rest. Crowd reactions are in `fanbase.js` and the rolling use count is in `seenit.js`. |
 | 1600 | 5★ OVERFLOW | |
 | 1636 | FINISHES | |
 | 1783 | PROMO ENGINE | Promo rating logic |

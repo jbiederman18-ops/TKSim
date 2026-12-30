@@ -568,8 +568,9 @@ const FB_FED=.25;                            /* a group that gets its own match 
 const FB_DRIFT=1.2;                          /* casuals tune out by this % each show unless something hooks them */
 const FB_CONV=.004;                          /* casuals who convert on a 4★+ match that beats a group's expectations */
 const FB_RI_TECH=3,FB_SCREW_TECH=1;const FB_SCREW=['cheat','dq','co'];          /* Technical fans hate match-costing run-ins and screwy finishes */
-/* v603: a match-costing run-in only stings Technical fans in proportion to how much of that match is theirs (full at one real match of their own, none when no Technical wrestler is in it) */
-function fbRiTech(sg){return sg&&sg.ric?FB_RI_TECH*Math.min(1,fbTechIn(sg)):0}
+const FB_CHAOS_BEAT=.25,FB_CHAOS_EXTRA=.5,FB_BRAWL_TECH=.5,FB_BRAWL_CAP=1;
+/* Match-costing interference and post-match brawls sting Technical fans in proportion to their share of the match. */
+function fbRiTech(sg){const rate=(sg.ric?FB_RI_TECH:0)+(sg.brawlTech||0);return rate?rate*Math.min(1,fbTechIn(sg)):0}
 /* how much of a match is theirs, leaving out an Ace's taste for everyone */
 function fbTechIn(sg){const v=(fbExpo(sg).tech||0)-fbAce(sg);return v>.01?v:0}
 /* which group each stipulation and match type speaks to */
@@ -619,7 +620,23 @@ function fbSegFacts(m){try{const o={sg:m.sides.map(fbSdG),fin:typeof finOf==='fu
  const t=m.title&&S.titles&&S.titles[m.title];if(t){o.tn=t.n;if(o.w!=null&&typeof AW==='function'&&t.won===AW()&&t.holders.length&&m.sides[o.w].every(id=>t.holders.includes(id)))o.tc=1}
  const ri=typeof riOn==='function'&&riOn(m);if(ri&&S.w[ri.x])o.rx=[S.w[ri.x].name,sexOf(S.w[ri.x])==='F'?'f':'m',m.ri.k];
  return o}catch(e){return {}}}
-function fbSeg(m,st,me){return {k:'match',ids:m.sides.flat(),n:m.sides.flat().length,stip:stipKey(m),type:m.type,ri:riEvent(m),ric:!!(typeof riProt==='function'&&riProt(m)),fin:typeof finOf==='function'?finOf(m):'clean',sd:m.sides.map(x=>x.slice()),st,me:!!me,title:!!m.title,tpf:m.title&&S.titles&&S.titles[m.title]&&typeof presF==='function'?presF(S.titles[m.title]):1,txt:typeof matchText==='function'?matchText(m):'',nm:fbMatchName(m),sn:(()=>{try{return m.sides.map(sideName)}catch(e){return []}})(),h:fbHeat(m),...fbSegFacts(m)}}
+function fbSeg(m,st,me,run=riOn(m),plan=chaosPlan(m,run),ppv){
+ const ids=m.sides.flat(), h=fbHeat(m), physical=chaosPhysical(plan);
+ const sg={
+  k:'match',ids,n:ids.length,stip:stipKey(m),type:m.type,ri:!!run||physical,ric:run?.k==='cost',
+  fin:typeof finOf==='function'?finOf(m):'clean',sd:m.sides.map(x=>x.slice()),st,me:!!me,title:!!m.title,
+  tpf:m.title&&S.titles&&S.titles[m.title]&&typeof presF==='function'?presF(S.titles[m.title]):1,
+  txt:typeof matchText==='function'?matchText(m):'',nm:fbMatchName(m),
+  sn:(()=>{try{return m.sides.map(sideName)}catch(e){return []}})(),h,...fbSegFacts(m)
+ };
+ if(physical){
+  const beats=plan.beats.length+Number(!!plan.end);
+  const brawls=plan.beats.filter(beat=>beat.k==='fight').length+Number(plan.end?.k==='pull');
+  sg.chaosExtra=Math.min(FB_CHAOS_EXTRA,beats*FB_CHAOS_BEAT)*seenMul(m,'ri',ppv??curShow().ppv,h);
+  sg.brawlTech=Math.min(FB_BRAWL_CAP,brawls*FB_BRAWL_TECH);
+ }
+ return sg;
+}
 function fbPromo(p,st){return {k:'promo',ids:[p.a,p.b].filter(id=>id&&S.w[id]),st,txt:(S.w[p.a]?S.w[p.a].name:'')+(p.b&&S.w[p.b]?' & '+S.w[p.b].name:'')}}
 /* how much a match speaks to each group: each wrestler gives their share to their group (two groups .6/.4; undiscovered and
    casual draws reach only casuals), the stipulation adds its group, a run-in or a screwy finish feeds Chaos fiends, and a
@@ -645,6 +662,7 @@ function fbExpo(sg){const e={};const add=(g,v)=>{if(g&&g!=='cas'&&g!=='und')e[g]
  const fl=has('flip');if(fl){e.flip=Math.max(e.flip||0,FB_FLY1);if(fl>=2&&(FB_MULTI[sg.type]||sd.length>2))e.flip*=1.3}
  /* Chaos Fiends: whatever their unpredictable favorites get up to in the ring is nearly a full serving */
  if(has('chaos'))e.chaos=Math.max(e.chaos||0,FB_CHAOS1);
+ if(sg.chaosExtra)add('chaos',sg.chaosExtra);
  /* Meatheads: a squash is their kind of match; a Meat Madness is their dream */
  if(sg.type==='squash')add('beef',.5);
  const meat=fbMeat(sg);if(meat)e.beef=FB_MEAT;
@@ -683,7 +701,8 @@ const FB_NEXT={tech:'technician vs technician, or a tag match with a technician 
 /* a promo says it's one */
 function fbSegName(sg){return sg.k==='promo'?(sg.txt?sg.txt+'’s promo':'Their promo'):sg.nm||sg.txt||'Their match'}
 function fbVerdict(g,o){const l=o.pc.map(([sg,c])=>({sg,c}));const want=`They want ${FB_NEXT[g]}.`;
- const what=o.ric?'the run-in':'the screwy finish';const fix=o.ric?'Keep run-ins from costing anyone the match.':'Give their kind of match a clean finish.';
+ const what=o.ric?'the run-in':o.brawl?'the post-match brawl':'the screwy finish';
+ const fix=o.ric?'Keep run-ins from costing anyone the match.':o.brawl?'Keep the post-match brawling off their matches.':'Give their kind of match a clean finish.';
  if(!l.length&&o.look)return {vd:'Watching',why:'A Beefy wrestler on the show was enough to keep them',nx:want,mt:''};
  if(!l.length){if(o.pen<0)return {vd:'Let down',why:`Hated ${what}, with nothing else for them`,nx:fix,mt:''};
   const h=o.hist[0];return {vd:'Ignored',why:FB_NONE[g]+(h===0?'. Second show running':h!=null&&h<1?'. No full serving two shows running':''),nx:want,mt:''}}
@@ -751,9 +770,15 @@ function fbCalc(b,segs,show,o){o=o||{};const f=fbSync(b);const X0=S.fbx[b],H=S.f
   const hist=H[g]||[];const run=1+(hist[0]>=1.6?1+(hist[1]>=1.6?1:0):0);const burn=E>=1.6?(run>=3?.6:run>=2?.8:1):1;
   const kk=fbP(g).k;const pk=(sw>0?burn*ppvK:1)*kk;pc.forEach(([sg,c])=>{sc(sg,g,c*pk)});
   sw*=(sw>0?burn*ppvK:1)*kk;const hold=fbHoldLoss(g,E,hist,segs);
-  let pen=0;if(g==='tech'){const ri=segs.reduce((a,s)=>a+(s.k==='match'?fbRiTech(s):0),0);const scr=segs.filter(s=>s.k==='match'&&!s.ric&&['cheat','dq','co'].includes(s.fin)&&fbTechIn(s)).length;pen=-(ri+scr*FB_SCREW_TECH);segs.forEach(s=>{if(s.k!=='match')return;if(s.ric){const r=fbRiTech(s);if(r)sc(s,'tech',-r)}else if(['cheat','dq','co'].includes(s.fin)&&fbTechIn(s))sc(s,'tech',-FB_SCREW_TECH)})}
+  let pen=0,ric=false,brawl=false;
+  if(g==='tech')segs.forEach(s=>{
+   if(s.k!=='match')return;
+   const ri=fbRiTech(s), screw=!s.ric&&FB_SCREW.includes(s.fin)&&fbTechIn(s)?FB_SCREW_TECH:0;
+   if(ri){ric||=s.ric;brawl||=!!s.brawlTech}
+   if(ri||screw){pen-=ri+screw;sc(s,g,-ri-screw)}
+  });
   res.pct[g]=sw+hold+pen;res.E[g]=E;res.avg[g]=sx?ss/sx:null;res.best[g]=l[0]?l[0].sg:null;
-  const v=fbVerdict(g,{pc,E,burn,pen,X:X[g],hist,ric:segs.some(s=>s.k==='match'&&fbRiTech(s)>0),look:g==='beef'&&fbLook(segs)});
+  const v=fbVerdict(g,{pc,E,burn,pen,X:X[g],hist,ric,brawl,look:g==='beef'&&fbLook(segs)});
   res.vd[g]=v.vd;res.wy[g]=res.why[g]=v.why;res.nx[g]=v.nx;res.mt[g]=v.mt;res.ms[g]=fbSegBrief(segs,v.mt,X[g],g);
   /* the best matches turn casuals into fans of that group */
   let cv=0;l.forEach(x=>{if(x.sg.st>=4+MB_SHIFT&&x.sg.st>X[g])cv+=f.cas*FB_CONV*x.e*(x.sg.st-3.75-MB_SHIFT)/(1.25-MB_SHIFT)});/* v626: the conversion bar moved up with the star scale (MB_SHIFT) */res.conv[g]=Math.round(cv)});
@@ -884,7 +909,11 @@ function fbStipTag(k){const g=FB_STIP[k];return g?fbTag(g,FB_THIRST[g]):''}
 /* a screwy finish only costs you with Technical fans when the match is one of theirs */
 function fbFinTag(k,d){if(!FB_SCREW.includes(k))return '';let t=true;try{if(d&&!fbExpo(fbSeg(d,0,false)).tech)t=false}catch(e){}return fbTag('chaos',FB_THIRST.chaos)+(t?fbTag('tech','Technical Purists hate it',1):'')}
 /* v604: the Technical warning only shows when it would sting: a match-costing run-in in a match that has Technical exposure (fbRiTech > 0) */
-function fbRiTag(k,d){let t=false;if(k==='cost'){try{t=d?fbRiTech({ric:1,...fbSeg(d,0,false)})>0:true}catch(e){t=true}}return fbTag('chaos',FB_THIRST.chaos)+(t?fbTag('tech','Technical Purists hate it',1):'')}
+function fbRiTag(k,d){let t=false;if(k==='cost'){try{t=d?fbTechIn(fbSeg(d,0,false))>0:true}catch(e){t=true}}return fbTag('chaos',FB_THIRST.chaos)+(t?fbTag('tech','Technical Purists hate it',1):'')}
+function fbChaosTag(k,m){
+ const brawl=k==='fight'||k==='pull';
+ return fbTag('chaos',FB_THIRST.chaos)+(brawl&&fbTechIn(fbSeg(m,0,false))?fbTag('tech','Technical Purists dislike the brawl',1):'');
+}
 /* the end of the reveal: one line per crowd — how they took it and how many came or went */
 /* v462: the quarter-hour reveal — tonight's fans, segment by segment. Each crowd's real change on the night (before → after,
    switchers included) is shared out: every segment gets what it did for that crowd (fbCalc's sc), the night-wide pieces

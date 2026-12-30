@@ -156,7 +156,7 @@ function tcCard(w,o){o=o||{};/* o.goal: the trait goal this segment can move alo
  /* a pixel wrestler in Meatopia: the card wears their city's colours (sbsmode.js) */const pic=hasPhoto(w)?portrait(w):'',px=pic.includes('class="ct-');
  let cls=['tkc',px?'pxc '+fgHome(w):'',w.al==='f'?'fc':'hl',t?'ch':'',worn?'worn':'',o.used?'used':'',o.cls||''].join(' ');
  /* the gold headliner banner (starraise.js), top right; a tab beside it gets narrower, a Debut flag drops under it */const hb=!o.nofg&&typeof hlBadge==='function'?hlBadge(w):'';if(hb)cls+=' hln';cls+=' fz';if(!w.inj)cls=cls.replace(' worn','');const [nk,body]=fzCard(w,o,{pic,num,t,cw,cc,hb,gl});if(nk)cls+=' '+nk;
- return `<div class="${cls}" data-tcw="${w.id}" ${o.attr||''} tabindex="0" role="button" aria-label="${esc(w.name)}, ${w.al==='f'?'face':'heel'}, ring ${Math.round(w.ring)}, mic ${Math.round(w.mic)}, pop ${Math.round(w.pop)}${t?', '+esc(t.n)+' champion':''}${typeof fgWord==='function'?(fgUnd(w)?', undiscovered':', '+esc(fgWord(w))+' fans'):''}${num?`, stamina ${sta(w)}`:''}${gl?', ambition, '+esc(gl.say):''}, ${cw}${o.tab?', '+esc(o.tab):''}">
+ return `<div class="${cls}${o.disabled?' dis':''}" data-tcw="${w.id}" ${o.attr||''} ${o.disabled?'tabindex="-1" aria-disabled="true"':'tabindex="0"'} role="button" aria-label="${esc(w.name)}, ${w.al==='f'?'face':'heel'}, ring ${Math.round(w.ring)}, mic ${Math.round(w.mic)}, pop ${Math.round(w.pop)}${t?', '+esc(t.n)+' champion':''}${typeof fgWord==='function'?(fgUnd(w)?', undiscovered':', '+esc(fgWord(w))+' fans'):''}${num?`, stamina ${sta(w)}`:''}${gl?', ambition, '+esc(gl.say):''}, ${cw}${o.tab?', '+esc(o.tab):''}">
  ${body}${o.mark||''}</div>`}
 window.tcCard=tcCard;
 /* The rulebook’s read-only Book card uses the same face renderer as a wrestler in the picker. */
@@ -446,6 +446,7 @@ function finTiles(d){return Object.entries(FINS).map(([k,f])=>{const why=finWhy(
  const bits=[];if(!why&&k!=='clean'){if(FIN_HEAT[k]>1)bits.push(`+${Math.round((FIN_HEAT[k]-1)*100)}% heat`);bits.push('loser protected');if((k==='dq'||k==='co')&&d.title)bits.push('title can’t change hands')}
  return {x:`f:${k}`,k:k==='clean'?'Finish':'Screwy finish',n:f.n,d:(why?why+'.':bits.length?bits.join(' · ').replace(/^./,c=>c.toUpperCase())+'.':first(f.d))+(!why&&['cheat','dq','co'].includes(k)&&typeof seenTile==='function'?seenTile('f:'+k,d):''),c:!why&&typeof fbFinTag==='function'?fbFinTag(k,d):'',fit:false,on,dis:!!why}}).sort((a,b)=>a.dis-b.dis)}
 function riParts(d){return d.sides.flat().filter(Boolean)}
+function riRoster(d){return [...new Set([...riParts(d),...ownList('p').map(w=>w.id)])].map(W_).filter(Boolean)}
 function riBest(d,k,x){const l=riParts(d).filter(id=>k!=='cost'||!(d.sides[d.winner]||[]).includes(id));return l.sort((a,b)=>heatOf(x,b)-heatOf(x,a)||(W_(b).al!==W_(x).al)-(W_(a).al!==W_(x).al))[0]||''}
 function chaosDraftPlan(d,index){
  const chaos={...d.chaos};
@@ -483,16 +484,19 @@ function chaosRunInHtml(d){
  if(q){
   const [title,ids,field,skip]=chaosPickStep(d,q);
   const stamina=field==='x'&&q.k!=='fight'?` <span>· 🔋 −${RUNIN_FAT} stamina</span>`:'';
+  const eligible=new Set(ids);
   const cards=ids.map(id=>tcCard(W_(id),{attr:`data-tcx="a:pick|${esc(id)}"`})).join('');
+  const unavailable=riRoster(d).filter(w=>!eligible.has(w.id)).map(w=>tcCard(w,{disabled:true})).join('');
   return head+`<div id="tc-chaos-fields" class="tccfields">
    <div class="tcnote tccrow">${chip('back','Cancel')}${skip?chip('pick|','Skip partner'):''}</div>
-   <div class="tcgrid tccpick"><div class="tcwhy">${title}${stamina}</div>${cards|| (skip?'':'<div class="tcnote">No eligible wrestlers are available.</div>')}</div></div>`;
+   <div class="tcgrid tccpick"><div class="tcwhy">${title}${stamina}</div>${cards|| (skip?'':'<div class="tcnote">No eligible wrestlers are available.</div>')}
+   ${unavailable?`<div class="tcwhy">Unavailable for this pick</div>${unavailable}`:''}</div></div>`;
  }
  const base=chaosDraftPlan(d);
  const options=(p)=>ownList('p').some(w=>chaosOutsider(d,w.id)&&!p.cast.has(w.id));
- const tile=(action,group,title,detail,{on=false,why=''}={})=>
+ const tile=(action,group,title,detail,{on=false,why='',kind=action}={})=>
   `<button type="button" class="tx ${on?'on':''} ${why?'dis':''}" data-tcx="a:${action}" aria-pressed="${on}" ${why?'disabled':''}>
-  <span class="txk">${group}${on?' · ✓':''}</span><b class="txn">${title}</b><span class="txd">${why||detail}</span></button>`;
+  <span class="txk">${group}${on?' · ✓':''}</span><b class="txn">${title}</b><span class="txd">${why||detail}</span>${!why&&kind!=='last'?fbChaosTag(kind,d):''}</button>`;
  const turn=(X,T)=>{
   if(!riTurnKind(X,T,'save'))return '';
   const on=d.chaos?.turn==='save',wh=turnWhip(X);
@@ -504,7 +508,7 @@ function chaosRunInHtml(d){
   const backup=beat.k==='backup';
   const title=backup?'Send backup':'Fight back';
   const detail=`${nm(beat.x)} ${backup?'backs up':'fights back against'} ${nm(beat.t)}`;
-  return `<div class="tccbooked">${tile(`beat|${index}`,'Follow-up',title,detail,{on:true})}
+  return `<div class="tccbooked">${tile(`beat|${index}`,'Follow-up',title,detail,{on:true,kind:beat.k})}
    <div class="tcnote">${chip(`clear|beat|${index}`,'Remove',false,`aria-label="Remove follow-up ${index+1}"`)}</div></div>`;
  }).join('');
  const room=base.beats.length<CHAOS_LIMIT&&!plan?.end&&run?.k!=='save';
@@ -535,6 +539,7 @@ function chaosSheetAction(i,action){
  const d=card()[i].d;
  if(!chaosAllowed(d))return;
  const [key,v,w]=action.split('|');
+ const wasPicking=!!TC.chaosPick;
  const chaos={...d.chaos};
  const r=riOn(d);
  const oldTurn=d.ri?.turn||d.chaos?.turn;
@@ -601,13 +606,14 @@ function chaosSheetAction(i,action){
  const body=document.getElementById('tcsb');
  if(body)body.scrollTop=top;
  const controls=body?.querySelector('#tc-chaos-fields');
- if(TC.chaosPick&&controls)controls.scrollIntoView({block:'nearest'});
+ if(TC.chaosPick||wasPicking)controls?.querySelector('.tccrow')?.scrollIntoView({block:'nearest'});
 }
 
 function riHtml(i){const d=card()[i].d;const ri=d.ri||{};const k=RUNIN[ri.k]?ri.k:null;const X=k&&ri.x&&W_(ri.x);const parts=riParts(d),r=riOn(d);
- const tile=x=>`<div class="tx ${x.on?'on':''} ${x.dis?'dis':''}" data-tcx="${esc(x.x)}" tabindex="0" role="button"${x.dis?' aria-disabled="true"':''}><span class="txk">${esc(x.k)}</span><b class="txn">${esc(x.n)}</b>${x.d?`<span class="txd">${esc(x.d)}</span>`:''}${x.c||''}</div>`;
+ if(TC.chaosMatch===d&&TC.chaosPick)return `<div class="tcgx lo">${chaosRunInHtml(d)}</div>`;
+ const tile=x=>`<button type="button" class="tx ${x.on?'on':''} ${x.dis?'dis':''}" ${x.dis?'disabled':`data-tcx="${esc(x.x)}"`} aria-pressed="${!!x.on}"><span class="txk">${esc(x.k)}</span><b class="txn">${esc(x.n)}</b>${x.d?`<span class="txd">${esc(x.d)}</span>`:''}${x.c||''}</button>`;
  const option=kk=>{const v=RUNIN[kk];return tile({x:`k:${kk}`,k:'Run-in',n:v.n,d:first(v.d),c:typeof fbRiTag==='function'?fbRiTag(kk,d):'',on:kk===k})};
- let h=`<div class="tcgx lo">${d.type==='squash'?'':'<div class="tcwhy">During the match</div>'}
+ let h=`<div class="tcgx lo tcrun">${d.type==='squash'?'':'<div class="tcwhy">During the match</div>'}
   ${d.type==='squash'?'<div class="tcwhy">After the bell</div>':''}${tile({x:'k:none',k:'Run-in',n:'None',d:'Skip the opening run-in.',on:!k})}`;
  if(d.type!=='squash')h+=option('cost');
  if(k==='cost')h+=riDetails();
@@ -615,8 +621,9 @@ function riHtml(i){const d=card()[i].d;const ri=d.ri||{};const k=RUNIN[ri.k]?ri.
  h+=option('attack')+option('save');
  if(k&&k!=='cost')h+=riDetails();
  function riDetails(){
-  let h=`<div class="tcwhy">${esc(RUNIN[k].lab)}</div>`+parts.map(id=>{const w=W_(id);const lock=k==='cost'&&(d.sides[d.winner]||[]).includes(id);
-   return tile({x:`g:${id}`,k:X?`🔥 ${Math.round(heatOf(X.id,id))} with ${ln(X)}`:w.al==='f'?'Face':'Heel',n:w.name,d:lock?'On the winning side — can’t be cost the match.':'',on:ri.t===id,dis:lock})}).join('');
+  const targets=parts.map(id=>({w:W_(id),lock:k==='cost'&&(d.sides[d.winner]||[]).includes(id)})).sort((a,b)=>a.lock-b.lock);
+  let h=`<div class="tcwhy">${esc(RUNIN[k].lab)}</div>`+targets.map(({w,lock})=>
+   tile({x:`g:${w.id}`,k:X?`🔥 ${Math.round(heatOf(X.id,w.id))} with ${ln(X)}`:w.al==='f'?'Face':'Heel',n:w.name,d:lock?'On the winning side — can’t be cost the match.':'',on:ri.t===w.id,dis:lock})).join('');
   if(X&&r){const sh=curShow();let st=2.5;try{const rr=rateMatch(d,{ppv:sh.ppv,special:!!sh.special,preview:true});st=tellStar((rr.lo+rr.hi)/2)}catch(e){}
    const h0=heatOf(X.id,r.T.id),h1=addHeat(h0,riGain(r,st,d));const sc=riScore(d);
    const crowdNote=seenRunInNote(d,sh.ppv,h0);
@@ -625,10 +632,13 @@ function riHtml(i){const d=card()[i].d;const ri=d.ri||{};const k=RUNIN[ri.k]?ri.
   return h;
  }
  h+=chaosRunInHtml(d)+`</div>`;
- const pool=ownList('p').filter(w=>!w.inj&&!parts.includes(w.id));const used=usedIn('p',i);const ht=w=>Math.max(0,...parts.map(id=>heatOf(w.id,id)));
+ const roster=riRoster(d);
+ const pool=roster.filter(w=>chaosOutsider(d,w.id));const used=usedIn('p',i);const ht=w=>Math.max(0,...parts.map(id=>heatOf(w.id,id)));
+ const unavailable=roster.filter(w=>!chaosOutsider(d,w.id)).map(w=>tcCard(w,{disabled:true,tab:parts.includes(w.id)?'In this match':w.inj?'Injured':'Unavailable'})).join('');
  pool.sort((a,b)=>(b.id===ri.x)-(a.id===ri.x)||ht(b)-ht(a)||ovr(b)-ovr(a));
- h+=`<div class="tcgrid"><div class="tcwhy">Who runs in <span>· 🔋 −${RUNIN_FAT} stamina</span></div>${pool.map((w,n)=>{const hv=Math.round(ht(w));const sel=w.id===ri.x&&!!k;
-  return tcCard(w,{tab:sel?'Runs in':hv>=1?`🔥 ${hv}`:'',tabc:sel?'must':hv>=20?'feud':'hot',used:used.has(w.id),cls:(sel?'pickd ':'')+(TC.dealt&&n<9?'deal':''),attr:`data-tcx="r:${w.id}" style="animation-delay:${Math.min(n,8)*30}ms"`})}).join('')}</div>`;
+ h+=`<div class="tcgrid tcrunners"><div class="tcwhy">Who runs in <span>· 🔋 −${RUNIN_FAT} stamina</span></div>${pool.map((w,n)=>{const hv=Math.round(ht(w));const sel=w.id===ri.x&&!!k;
+  return tcCard(w,{tab:sel?'Runs in':hv>=1?`🔥 ${hv}`:'',tabc:sel?'must':hv>=20?'feud':'hot',used:used.has(w.id),cls:(sel?'pickd ':'')+(TC.dealt&&n<9?'deal':''),attr:`data-tcx="r:${esc(w.id)}" style="animation-delay:${Math.min(n,8)*30}ms"`})}).join('')}
+  ${unavailable?`<div class="tcwhy">Unavailable to run in</div>${unavailable}`:''}</div>`;
  return h}
 function applyX(i,x){if(locked())return;const sl=card()[i];const [k,v]=[x.slice(0,1),x.slice(2)];
  if(k==='a'&&sl.k==='match'&&sl.d)return chaosSheetAction(i,v);
@@ -646,8 +656,8 @@ function applyX(i,x){if(locked())return;const sl=card()[i];const [k,v]=[x.slice(
  if('fkrgu'.includes(k)&&sl.k==='match'&&sl.d){const d=sl.d;
   if(k==='f'){if(finWhy(d,v))return toast(finWhy(d,v)+'.');d.fin=v}
   else if(k==='k'){if(v==='none')delete d.ri;else{const o=d.ri||{};d.ri={k:v,x:o.x||'',t:o.t||'',turn:!!o.turn};if(d.ri.x&&(!d.ri.t||(v==='cost'&&(d.sides[d.winner]||[]).includes(d.ri.t))))d.ri.t=riBest(d,v,d.ri.x)}}
-  else if(k==='r'){if(!d.ri||!RUNIN[d.ri.k])d.ri={k:'cost',x:'',t:'',turn:false};if(d.ri.x===v){delete d.ri}else{d.ri.x=v;if(d.ri.k==='cost'&&!riBest(d,'cost',v))d.ri.k='attack';const t=d.ri.t;if(!t||!riParts(d).includes(t)||(d.ri.k==='cost'&&(d.sides[d.winner]||[]).includes(t)))d.ri.t=riBest(d,d.ri.k,v)}}
-  else if(k==='g'){if(!d.ri)return;if(d.ri.k==='cost'&&(d.sides[d.winner]||[]).includes(v))return toast(`${W_(v).name} wins this match — pick someone on the losing side, or make it a post-match attack.`);d.ri.t=v}
+  else if(k==='r'){if(!chaosOutsider(d,v))return;if(!d.ri||!RUNIN[d.ri.k])d.ri={k:'cost',x:'',t:'',turn:false};if(d.ri.x===v){delete d.ri}else{d.ri.x=v;if(d.ri.k==='cost'&&!riBest(d,'cost',v))d.ri.k='attack';const t=d.ri.t;if(!t||!riParts(d).includes(t)||(d.ri.k==='cost'&&(d.sides[d.winner]||[]).includes(t)))d.ri.t=riBest(d,d.ri.k,v)}}
+  else if(k==='g'){if(!d.ri||!riParts(d).includes(v))return;if(d.ri.k==='cost'&&(d.sides[d.winner]||[]).includes(v))return toast(`${W_(v).name} wins this match — pick someone on the losing side, or make it a post-match attack.`);d.ri.t=v}
   else if(k==='u'){if(!d.ri)return;d.ri.turn=!d.ri.turn;if(d.ri.turn&&d.chaos)delete d.chaos.turn}
   if(k!=='f')TC.chaosPick=null;
   if(k!=='f'&&chaosClean(d))toast('Further chaos picks that lost a wrestler or action were cleared.');
@@ -1341,9 +1351,10 @@ html.lk-hy .tccfields{grid-column:1/-1;display:grid;gap:8px;min-width:0}
 html.lk-hy .tccfields .tcwhy:first-child{border-top:1px solid var(--line);padding-top:12px}
 html.lk-hy .tcgx.tccchoices{padding:0}
 html.lk-hy .tccbooked{display:grid;grid-template-rows:1fr auto;gap:5px;min-width:0}
-html.lk-hy .tccchoices .tx{border:0;border-radius:0;box-shadow:inset 0 0 0 1px var(--line);text-align:left;color:var(--text)}
-html.lk-hy .tccchoices .tx.on{color:#111}
+html.lk-hy .tccchoices .tx,html.lk-hy .tcrun>.tx{border:0;border-radius:0;box-shadow:inset 0 0 0 1px var(--line);text-align:left;color:var(--text)}
+html.lk-hy .tccchoices .tx.on,html.lk-hy .tcrun>.tx.on{color:#111}
 html.lk-hy .tccpick{padding:8px 0 0}
+html.lk-hy :is(.tccpick,.tcrunners) .tkc.dis{filter:grayscale(1)}
 
 .tcgrid .tkc.pickd{outline:3px solid var(--gold);outline-offset:3px}
 .tcrord.tclock .tcs{cursor:default}.tcrord.tclock .tcm,.tcrord.tclock .tcwin:disabled{text-decoration:none!important}.tcrord.tclock .dkopt{display:none!important}@media (max-width:1099px){.row.sb+.tcrord.tclock{margin-top:10px}}
