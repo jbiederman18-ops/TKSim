@@ -117,7 +117,7 @@ function fbPaintBook(panel,rord,card,show){
   const detail=coverage[g],warning=detail.notes.some(n=>n.tone==='bad');
   return `<button type="button" data-crowd="${g}" data-level="${detail.level}" style="--crowd-color:${FG_C[g]}" aria-label="${FG_N[g]}, ${bookStatus(g,detail)}" aria-controls="fb-book-read">
    <span class="fb-book-symbol" aria-hidden="true">${fgIc(g)}</span>
-   <span class="fb-book-bars" aria-hidden="true">${g==='cas'?'Draw':!detail.level&&detail.promoAppearance?'Promo':'<i></i><i></i>'}</span>
+   <span class="fb-book-bars" aria-hidden="true">${!detail.level&&detail.promoAppearance?'Promo':'<i></i><i></i>'}</span>
    ${warning?'<span class="fb-book-warning" aria-hidden="true">!</span>':''}</button>`;
  }).join('');
  // Keep the focused light mounted when the card table repaints an unchanged preview.
