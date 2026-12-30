@@ -264,7 +264,9 @@ Each PPV's own reveal stage (v506)
 
 ## `budget.js`
 
-The budget: only buy what's in the bank, network advances (v501)
+Optional stipulations, production and paid Office choices use available cash. Quick cash from sell-outs counts toward the show budget. Switching off a sell-out that the card needs opens a sheet to cut optional stipulations or production, or keep the sell-out.
+
+The network automatically covers eligible shortfalls for Blood & Guts on its night, Money in the Bank and stipulations required by a running arc. The emergency payroll offer lives in `inbox.js`. Track outstanding debt in `S.adv` for repayment and show it on the Office Money card.
 
 ## `profile.js`
 

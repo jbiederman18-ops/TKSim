@@ -72,6 +72,8 @@ Show both first-world-title routes with equal emphasis. When a signing advances 
 
 All Run-in choices share the booking sheet's tile grid and gold selected state. The wrestler pickers use the match-type ⚡− stamina cost, and the brawl warning uses the same Technical Purists tag as screwy finishes and match-costing interference.
 
+Optional purchases use available cash. Preserve automatic network funding for eligible mandated stipulations, the Office's emergency payroll offer, and repayment of outstanding debt in existing saves.
+
 ## Checks to run (how to use each: docs/checks.md — read its section before running one)
 | When | Run | Must say |
 |---|---|---|
