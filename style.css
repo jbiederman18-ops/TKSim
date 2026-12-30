@@ -1748,18 +1748,17 @@ html.lk-hy .synctxt{width:100%;font-size:11px;background:var(--s2);color:var(--m
 /* Book's crowd lights */
 html.lk-hy .fb-book{margin-top:14px;padding:10px;background:var(--st1);border:1px solid var(--line)}
 html.lk-hy .fb-book h2{margin:0 0 2px}
-html.lk-hy .fb-book-help{margin:0 0 8px;color:var(--mut);font-size:11px}
+html.lk-hy .fb-book-desc{margin:0 0 8px;color:var(--mut);font-size:11px}
 html.lk-hy .fb-book-lights{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
-html.lk-hy .fb-book-lights button{position:relative;min-width:0;min-height:56px;padding:5px 1px;display:grid;place-items:center;gap:2px;background:var(--s2);border:1px solid var(--line);color:var(--mut);font:700 clamp(9px,2.7vw,12px)/1.1 'Barlow',sans-serif;cursor:pointer}
-html.lk-hy .fb-book-lights button[aria-pressed=true]{border-color:var(--crowd-color);background:var(--s3);color:var(--text)}
+html.lk-hy .fb-book-lights button{position:relative;min-width:0;min-height:52px;padding:5px 1px;display:grid;place-items:center;gap:2px;background:var(--s2);border:1px solid var(--line);color:var(--mut);font:700 clamp(9px,2.7vw,12px)/1.1 'Barlow',sans-serif;cursor:pointer}
+html.lk-hy .fb-book-lights button[aria-pressed=true]{border-color:var(--crowd-color);color:var(--text)}
 html.lk-hy .fb-book-lights button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px;z-index:1}
-html.lk-hy .fb-book-symbol{display:grid;place-items:center;width:22px;height:22px;color:var(--mut)}
-html.lk-hy .fb-book-symbol .fgi{width:20px;height:20px;margin:0}
+html.lk-hy .fb-book-symbol{display:grid;place-items:center;width:28px;height:28px;color:var(--mut)}
+html.lk-hy .fb-book-symbol .fgi{width:28px;height:28px;margin:0}
 html.lk-hy .fb-book-lights button[data-level="1"] .fb-book-symbol,
 html.lk-hy .fb-book-lights button[data-level="2"] .fb-book-symbol{color:var(--crowd-color);filter:drop-shadow(0 0 4px var(--crowd-color))}
 html.lk-hy .fb-book-bars{height:9px;display:flex;align-items:center;gap:3px;font-size:9px}
 html.lk-hy .fb-book-bars i{width:9px;height:2px;background:var(--s3)}
-html.lk-hy .fb-book-lights button[aria-pressed=true] .fb-book-bars i{background:var(--mut)}
 html.lk-hy .fb-book-lights button[data-level="1"] .fb-book-bars i:first-child,
 html.lk-hy .fb-book-lights button[data-level="2"] .fb-book-bars i{background:var(--crowd-color)}
 html.lk-hy .fb-book-lights button[data-crowd="cas"][data-level="1"] .fb-book-bars{color:var(--crowd-color)}

@@ -78,8 +78,8 @@ function fanWarHtml(nw){if(race())return raceHtml(nw);const k=foe();if(!k)return
  <div class="fwk">Your lead with each crowd</div><div class="fwc">${FB_G.map(g=>{const d=f[g]-a[g];return `<span title="${FG_N[g]}: ${fmtFans(f[g])} to ${fmtFans(a[g])}"><i class="fg-${g}">${fgIc(g)}</i><b class="${cl(d)}">${Math.abs(d)<100?'even':fbSgn(d)}</b>${run(g)}</span>`}).join('')}</div>${slipSay()}</button></div>`}
 
 /* Booking coverage belongs to the running order. The selected crowd lives only in the view. */
-let bookCrowd='tech';
-const bookNames={cas:'Casuals',tech:'Technical',blood:'Blood',flip:'Flippy',chaos:'Chaos',beef:'Meat'};
+let bookCrowd=null;
+hookStep('render','fanview.js',{before(){if(tab!=='book')bookCrowd=null}});
 const bookEmpty={cas:'No clear draw booked',tech:'No technical wrestling booked',blood:'No violent wrestling booked',
  flip:'No high-flyer wrestling booked',chaos:'No chaotic segments booked',beef:'No power wrestling booked'};
 const bookMarks={good:['▲','Positive'],bad:['▼','Drawback'],muted:['–','Context']};
@@ -92,14 +92,15 @@ function bookStatus(g,{level,notes,conditional,promoAppearance}){
 function bookRead(panel,rord,coverage){
  const read=panel.querySelector('#fb-book-read');
  const detail=coverage[bookCrowd];
- const notes=detail.notes.length?detail.notes:[{tone:'muted',text:bookEmpty[bookCrowd],slots:[]}];
+ const notes=!detail?[]:detail.notes.length?detail.notes:[{tone:'muted',text:bookEmpty[bookCrowd],slots:[]}];
  const sources=new Set(notes.flatMap(note=>note.slots));
- read.style.setProperty('--crowd-color',FG_C[bookCrowd]);
- const html=`<div class="fb-book-summary"><strong>${FG_N[bookCrowd]}</strong><span>${bookStatus(bookCrowd,detail)}</span></div>
+ if(detail)read.style.setProperty('--crowd-color',FG_C[bookCrowd]);
+ read.hidden=!detail;
+ const html=detail?`<div class="fb-book-summary"><strong>${FG_N[bookCrowd]}</strong><span>${bookStatus(bookCrowd,detail)}</span></div>
   <ul role="list">${notes.map(({tone,text})=>{
    const [mark,label]=bookMarks[tone];
    return `<li><span class="${tone}" role="img" aria-label="${label}">${mark}</span>${esc(text)}</li>`;
-  }).join('')}</ul>`;
+  }).join('')}</ul>`:'';
  if(read.bookMarkup!==html){read.innerHTML=html;read.bookMarkup=html}
  for(const slot of rord.querySelectorAll(':scope > [data-dp]')){
   const on=sources.has(Number(slot.dataset.dp.slice('slot:'.length)));
@@ -115,7 +116,7 @@ function fbPaintBook(panel,rord,card,show){
  const html=FB_G.map(g=>{
   const detail=coverage[g],warning=detail.notes.some(n=>n.tone==='bad');
   return `<button type="button" data-crowd="${g}" data-level="${detail.level}" style="--crowd-color:${FG_C[g]}" aria-label="${FG_N[g]}, ${bookStatus(g,detail)}" aria-controls="fb-book-read">
-   <span class="fb-book-symbol">${fgIc(g)}</span><span>${bookNames[g]}</span>
+   <span class="fb-book-symbol" aria-hidden="true">${fgIc(g)}</span>
    <span class="fb-book-bars" aria-hidden="true">${g==='cas'?'Draw':!detail.level&&detail.promoAppearance?'Promo':'<i></i><i></i>'}</span>
    ${warning?'<span class="fb-book-warning" aria-hidden="true">!</span>':''}</button>`;
  }).join('');
@@ -123,8 +124,9 @@ function fbPaintBook(panel,rord,card,show){
  if(lights.bookMarkup!==html){lights.innerHTML=html;lights.bookMarkup=html}
  lights.onclick=e=>{
   const button=e.target.closest('button[data-crowd]');
-  if(!button||button.dataset.crowd===bookCrowd)return;
-  bookCrowd=button.dataset.crowd;
+  if(!button)return;
+  const crowd=button.dataset.crowd;
+  bookCrowd=bookCrowd===crowd?null:crowd;
   bookRead(panel,rord,coverage);
  };
  bookRead(panel,rord,coverage);
