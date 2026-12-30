@@ -2,7 +2,7 @@ name: Check the tutorial
 on:
   push:
     branches: [main]
-    paths: ['index.html', '*.js', '*.css', '*.png', '*.jpg', '*.jpeg', '*.gif', '*.webp', '*.svg', '*.webmanifest', 'fonts/**', 'sfx/**', 'tools/check-tutorial.py', 'tools/check-camp.py', 'tools/check-boot.py']
+    paths: ['index.html', '*.js', '*.css', '*.png', '*.jpg', '*.jpeg', '*.gif', '*.webp', '*.svg', '*.webmanifest', 'fonts/**', 'sfx/**', 'tools/check-tutorial.py', 'tools/check-camp.py', 'tools/check-boot.py', 'tools/check-batch.py', 'tools/check_plan.py', 'tools/baseline_cache.py', 'tools/test-check-tools.py', 'tools/check-same.py', 'tools/arc-sweep.py', '.github/workflows/tutorial.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,6 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
+      - run: python tools/test-check-tools.py
       - run: pip install playwright && python -m playwright install --with-deps chromium
       - run: python tools/check-boot.py
       - run: python tools/check-tutorial.py

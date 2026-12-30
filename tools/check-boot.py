@@ -14,7 +14,7 @@ Checks:
      and every hookStep() in the code has registered (HOOKS)
 GitHub runs it on every push (.github/workflows/tutorial.yml).
 """
-import asyncio, os, re, socket, subprocess, sys
+import argparse, asyncio, os, re, socket, subprocess, sys
 
 # hookStep calls that only register when their function exists, which it doesn't at boot (none right now)
 NOT_AT_BOOT = set()
@@ -48,7 +48,7 @@ def static_checks():
             problems.append(f'{f} in the repo root is not used anywhere — delete it (or move it out of the repo)')
 
 
-async def boot_checks():
+async def boot_checks(selected):
     from playwright.async_api import async_playwright
     with socket.socket() as s:
         s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]
@@ -69,6 +69,7 @@ async def boot_checks():
                       ('SBS', {'width': 390, 'height': 844}, "SROS='sbs';")]
             pg = None
             for label, vp, pre in passes:
+                if label.lower().replace(' ', '-') not in selected: continue
                 ctx = await b.new_context(viewport=vp); q = await ctx.new_page()
                 pg = pg or q  # the hook count below reads the phone's page
                 errs = []
@@ -92,29 +93,36 @@ async def boot_checks():
                     problems.append('SBS: a wrestler made on the main menu is not in the game')
                 if pre and not await q.evaluate("!!(S&&S.sbs)" if label == 'SBS' else "!!(S&&S.as)||document.documentElement.classList.contains('as90')"):
                     problems.append(f'{label}: the game did not start on that roster')
-            hooks = await pg.evaluate("typeof HOOKS==='object'?Object.fromEntries(Object.entries(HOOKS).map(([k,v])=>[k,v.length])):null")
-            if hooks is None: problems.append('HOOKS is missing')
-            else:
-                # every hookStep(...) in the code must have registered by the time the game is up
-                want = {}
-                for f in sorted(os.listdir(ROOT)):
-                    if f.endswith('.js') and f not in ('firebase-sdk.js', 'sw.js') or f == 'index.html':
-                        for m in re.finditer(r"hookStep\('([A-Za-z_$][\w$]*)',", read(f)):
-                            want[m.group(1)] = want.get(m.group(1), 0) + 1
-                want['endWeek'] -= 1  # the usage example in index.html's HOOKS comment
-                for k in NOT_AT_BOOT: want.pop(k, None)
-                for k, n in sorted(want.items()):
-                    if hooks.get(k, 0) != n:
-                        problems.append(f'{hooks.get(k, 0)} hookStep steps registered on {k}, {n} in the code — a step failed to register (is {k} a global function by then?)')
-            print('hook steps registered:', sum((hooks or {}).values()))
+            if 'phone' in selected:
+                hooks = await pg.evaluate("typeof HOOKS==='object'?Object.fromEntries(Object.entries(HOOKS).map(([k,v])=>[k,v.length])):null")
+                if hooks is None: problems.append('HOOKS is missing')
+                else:
+                    # every hookStep(...) in the code must have registered by the time the game is up
+                    want = {}
+                    for f in sorted(os.listdir(ROOT)):
+                        if f.endswith('.js') and f not in ('firebase-sdk.js', 'sw.js') or f == 'index.html':
+                            for m in re.finditer(r"hookStep\('([A-Za-z_$][\w$]*)',", read(f)):
+                                want[m.group(1)] = want.get(m.group(1), 0) + 1
+                    want['endWeek'] -= 1  # the usage example in index.html's HOOKS comment
+                    for k in NOT_AT_BOOT: want.pop(k, None)
+                    for k, n in sorted(want.items()):
+                        if hooks.get(k, 0) != n:
+                            problems.append(f'{hooks.get(k, 0)} hookStep steps registered on {k}, {n} in the code — a step failed to register (is {k} a global function by then?)')
+                print('hook steps registered:', sum((hooks or {}).values()))
             await b.close()
     finally:
         srv.kill()
 
 
-static_checks()
-if '--static' not in sys.argv:
-    asyncio.run(boot_checks())
+parser = argparse.ArgumentParser(description=__doc__)
+group = parser.add_mutually_exclusive_group()
+group.add_argument('--static', action='store_true', help='file checks only')
+group.add_argument('--stage', choices=['phone', 'desktop', 'all-stars', 'sbs'], help='one browser stage, for diagnosis only')
+args = parser.parse_args()
+if not args.stage:
+    static_checks()
+if not args.static:
+    asyncio.run(boot_checks({args.stage} if args.stage else {'phone', 'desktop', 'all-stars', 'sbs'}))
 if problems:
     print('Boot check failed:'); [print('  ✗', x) for x in problems]; sys.exit(1)
-print('Boot check passed ✓')
+print('Boot check passed ✓' if not args.stage and not args.static else f'Boot stage {args.stage or "static"} passed ✓ (partial)')

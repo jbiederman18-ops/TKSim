@@ -42,6 +42,7 @@ async def main():
                 await pg.add_script_tag(content=SW)
                 try:
                     r = await pg.evaluate(f"ARCSWEEP({{n:{N},weeks:[3,31,37],aged:{AGED},only:{ONLY},dbg:{ONLY}}})")
+                    r['inventory'] = await pg.evaluate('Object.keys(window.ARCS).sort()')
                 except Exception as e:
                     r = {'err': str(e)[:300]}
                 r['perr'] = perr; res.append(r); await ctx.close()
@@ -66,10 +67,12 @@ for key, n in sorted(C.items(), key=lambda x: (x[0][0], x[0][1])):
 T = collections.Counter(); W = collections.defaultdict(set)
 for r in res:
     for t in r.get('tested', []): k = t.split('|')[0]; T[k] += 1; W[k].add(t.split('|')[3] if False else t.split('|')[2])
-import re
-src2 = open(os.path.join(repo, 'arcs.js')).read()
-allk = re.findall(r"^ ([a-z0-9]+):\{lane:'", src2, re.M)
+inventories = [tuple(r.get('inventory', [])) for r in res]
+allk = list(inventories[0]) if inventories else []
+print('arc inventory:', allk)
 print('never tested:', [k for k in allk if k not in T])
 bad = sum(n for key, n in C.items()); errs = [r['err'] for r in res if r.get('err')] + [e for r in res for e in r['perr']]
+if not allk or len(set(inventories)) != 1 or not set(T) <= set(allk):
+    errs.append('arc inventory missing or inconsistent across games')
 ok = not bad and not errs and T
-print('Arc check passed ✓ (arcs never tested here are covered by the other run: AGED=1 / fresh)' if ok else f'Arc check FAILED ✗: {bad} problem lines, {len(errs)} errors'); sys.exit(0 if ok else 1)
+print('Arc check passed ✓ (check combined fresh/aged coverage separately)' if ok else f'Arc check FAILED ✗: {bad} problem lines, {len(errs)} errors'); sys.exit(0 if ok else 1)

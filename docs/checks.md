@@ -1,11 +1,36 @@
 # TKSim — the check tools in detail
 
-CLAUDE.md's "Checks to run" table says when to run each; this is how they work. Every pass/fail check ends on a verdict line and exits 1
-when it fails, so `… | tail -5` is enough to read one (the balance and draft sweeps are tables to read). The Python ones need `pip install playwright` (in Claude's cloud sessions also
+The table below says when to run each; the following sections explain how they work. Pass/fail checks have a verdict/exit status, but a successful exit can still contain warnings or coverage gaps. Use the batch summary (full logs remain available); do not infer clean coverage from a tail alone. Balance and draft sweeps still require interpretation. The Python ones need `pip install playwright` (in Claude's cloud sessions also
 `export CHROME_PATH=/opt/pw-browsers/chromium`).
 
 A check that starts a game on real screens and isn't about the tutorial calls `tutSkip()` (tutorial.js) right after `startGame()` or `newGame()`:
 it answers "Skip tutorial" for that game, so no opening, tour or tip comes up. Only `check-tutorial.py`, `check-camp.py` and `TUTON=1` leagues play them.
+
+## Checks to run (how to use each: docs/checks.md — read its section before running one)
+| When | Run | Must say |
+|---|---|---|
+| Cleanup that shouldn't change play (moving code, hookStep conversions, dead code/CSS) | `python3 tools/check-same.py <older-commit>` (+ `tools/check-screens.py` for CSS or screen code) | "Same game ✓" / "Same screens ✓" |
+| Any change to ratings, fans, money, popularity, stamina, the card or Suggest the rest | `python3 tools/balance-sweep.py --compare <older-commit>` | compare with the current baseline in its docstring (v937). It prints a short table; only a change marked * is bigger than luck. Go to more `--games` when one you care about isn't marked (win rates are the noisiest) |
+| League sync, leaguesync.js, or anything that redraws or opens a sheet on its own; a new per-GM object | `node tools/league/league-sim.cjs`, `GMS=4 SCEN=./audit.cjs` | "LEAGUE SIM PASSED ✓" on the last line; a new per-GM object needs `remapKeys`, or `PRIV` *and* `liftPriv` |
+| The season end, the offseason redraft, or anything a new season resets | `GMS=4 SCEN=./redraft.cjs node tools/league/league-sim.cjs` (+ check-same, which plays 50 weeks) | "LEAGUE SIM PASSED ✓" |
+| Adding or changing an office-door situation, pitch or agent call | `python3 tools/check-choices.py` (`--pitches`, `--agents`, `--visitors` for the rest of the line) | "0 flagged … ✓" |
+| Adding or changing a network mandate (season.js `MANDS`) | `python3 tools/check-mandates.py` | no NEVER, 0 errors; any UNCERTAIN is a mandate that leans on luck |
+| Trait goals or what a trait does (traits.js, `TRAITS`) | `python3 tools/trait-chase.py` (~90 s), `python3 tools/trait-worth.py` (~1 min) | "Trait goals check passed ✓" (every goal can be finished; bronze < silver < gold), "Trait worth check passed ✓" (no trait makes its holder's matches worse) |
+| Star raises, star draw, or what a push is worth (starraise.js) | `python3 tools/star-push.py` (~6 min) | "Star push check passed ✓" (no way of building runs away with it) |
+| Contract offers, talks or prices (deals.js, `askSal`, `signCost`, `CON_LENS`) | `python3 tools/deal-odds.py` (~15 s) | "Deal odds check passed ✓" |
+| Arcs (arcs.js) | `python3 tools/arc-sweep.py`, `AGED=1 python3 tools/arc-sweep.py` | "Arc check passed ✓" |
+| The draft or the redraft | `python3 tools/draft-sweep.py` | compare with the docstring baseline (each season's win rate is ±.2) |
+
+Run the checks required by every affected row; anything else is GitHub's job. GitHub runs check-boot, check-tutorial and check-camp on relevant pushes to main, so locally run the full check-boot for every game change, check-tutorial only when you changed `tutorial.js` or a stop's screen, and check-camp only when you changed `camp.js` or a system a camp line describes. If a league sim or other check fails on something your change doesn't touch, run it once on the commit before yours; if it fails there too it's pre-existing — add it to "Known failures" in docs/checks.md and move on rather than debugging it (unless that's the task).
+
+- Select the required checks from the table and [docs/checks.md](docs/checks.md), then use `python3 tools/check-batch.py [checks]` in one tool call. It includes boot by default, runs up to two checks at a time, and returns one completion summary with exit statuses and a directory of full logs. Use `--help` for check names and `--plan` to see the commands. For an individual script's diagnostic options, see its section in docs/checks.md.
+- Let the required sweep finish before deciding whether a narrower run is needed. Start a follow-up only to investigate a specific unresolved result or recover from a failed sweep.
+- If browser launch or temporary localhost servers require sandbox approval, request it for the batch command in one tool call. Name the selected checks and the access they need.
+- Give the batch 30–60 seconds to return where the tool supports it. If it is still running, poll the same session at intervals of at least 30 seconds and use that time for independent work when available.
+- If a check fails, read its log before retrying and address any identifiable cause. Use `--only` with checks that failed, lack a valid result, or are affected by subsequent edits. If a baseline comparison is needed, run the failed check against the prior commit. Report each check's verdict or summary table and the relevant failure lines.
+- Before committing, batch the branch and working-tree status, staged and unstaged diff review, commit scope, and whitespace checks into one tool call. Recheck the parts that changed if there are later edits or staging changes.
+- For a small visual fix, default to one before-and-after pair cropped to the affected panel, dialog, or card at the relevant viewport. Capture it again if the comparison reveals a specific issue to investigate or a subsequent edit changes the affected area. Use full-screen captures when checking page layout or navigation.
+
 
 ## Running a batch
 
@@ -13,14 +38,18 @@ it answers "Skip tutorial" for that game, so no opening, tour or tip comes up. O
 
 Add `--plan` to preview the selection. If your sandbox requires approval for Chromium and loopback servers, request it once for the entire batch command. Use the same session to collect the completion summary. Python checks use the current Python and honor `CHROME_PATH`. League checks still need Node's Playwright and its Chromium installation.
 
-The summary includes each check's exit status and the location of its full log. Read the balance and draft tables against their baselines even when the scripts exit zero. For a targeted retry, use `--only` with the affected check names. For specialized options such as more balance games or a single screen walk, use the commands below.
+### Plan automatically, then confirm
+For working-tree changes, run `python3 tools/check-batch.py --auto --intent gameplay --baseline HEAD --plan` (use `visual` for intentional appearance changes or `refactor` for changes that should preserve behavior). The planner includes committed changes since the baseline, staged, unstaged, and untracked paths. It examines changed runtime lines for known shared engine symbols as well as paths, and suggests broad and feature-specific checks, not a proof of their sufficiency. Review the relevant table rows, system reference, and any ambiguous/shared-file notes; then run the same command without `--plan`, with `--reviewed` and any additional check names. For older or uncommitted refactors use the actual revision before the patch. A visual intent is not appropriate for state/logic changes. A visual change also needs the before/after comparison described above. Documentation-only changes need no game release and no boot check; tooling-only changes need tooling tests and any checks whose behavior changed. Manual check selection is still supported and mandatory when the planner cannot infer an affected rule. CI also runs a tooling-specific fresh/aged arc sweep, same-game comparison and balance comparison against HEAD itself when the relevant check implementation changes; ordinary game releases keep their existing CI coverage. `--only` is for a targeted rerun, never an initial release verification.
+
+### Reports and targeted reruns
+Each run saves `summary.txt`, structured `summary.json`, and unabridged per-check logs in the printed temp directory. Warnings (including uncertain/untested mandates and trait goals) appear even on zero exit. The two arc runs now explicitly verify the union of tested arcs; an arc absent from both is a failed coverage assertion. Running just one sweep is a partial diagnostic, not full arc coverage. Balance reports significant changes and incomplete games, while retaining every original row in the log; a zero exit or absence of a star is not proof of balance or equivalence. Read the balance and draft tables against their baselines even when the scripts exit zero. Use `--only boot-static`, `--only boot-phone`, `--only boot-desktop`, `--only boot-all-stars`, or `--only boot-sbs` to isolate boot failures. The default boot still runs static checks, the four configurations and phone hook registration. A partial success never replaces the full boot after an edit; run the full check again on the final release snapshot. `--only tooling` runs the quick unit tests for check selection, summaries and cache storage. For a targeted retry, use `--only` with the affected check names. For specialized options such as more balance games or a single screen walk, use the commands below.
 
 ## Proving a refactor changes nothing
 For cleanup that shouldn't change play (moving code, hookStep conversions, removing dead code or CSS), run
 `python3 tools/check-same.py <older-commit>`: it plays the same seeded games (50 weeks — across a season end and the offseason redraft — five seeds and
 difficulties) in both builds and compares the final save byte for byte. It must say "Same game ✓" (`--strip 'JS'` drops a field you removed on
 purpose from the save copy first). The balance sweep only shows "within noise", so it can't prove a refactor is safe; use it
-for real gameplay changes. For CSS or screen-code cleanup, also compare the screens: v510 used a side-by-side run of both
+for real gameplay changes. During local iteration only, `--cache-baseline` on the batch or same-game script can reuse clean seeded baseline digests for exactly the same revision, settings, test code, browser/runtime and inherited environment. It never caches the new build; corrupt/missing entries are treated as misses. The cache is under ignored `build/check-baselines/`. External services and browser scheduling are not fully hermetic, so use a fresh, uncached comparison for final verification. Do not cache stochastic balance runs or interactive screen walks. For CSS or screen-code cleanup, also compare the screens: v510 used a side-by-side run of both
 builds on a virtual clock, clicking through the game and comparing every element's HTML and computed style after each click —
 `python3 tools/check-screens.py <older-commit>` (~5 min a walk; it must say "Same screens ✓"). Each walk stops at its first difference; version labels are ignored.
 

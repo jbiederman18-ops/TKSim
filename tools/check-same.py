@@ -14,6 +14,7 @@ Needs: pip install playwright (set CHROME_PATH if Playwright's own Chromium isn'
 """
 import argparse, asyncio, hashlib, os, shutil, socket, subprocess, sys
 from oldbuild import checkout
+import baseline_cache
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 RUNS = [(7, 'normal', False), (99, 'hard', False), (12345, 'easy', False), (4242, 'normal', False), (31, 'normal', True)]
@@ -49,9 +50,12 @@ async def play(p, port, seed, diff, engaged, weeks, sim, strip=''):
 
 async def main():
     ap = argparse.ArgumentParser(); ap.add_argument('commit'); ap.add_argument('--weeks', type=int, default=50); ap.add_argument('--strip', default='')
+    ap.add_argument('--cache-baseline', action='store_true', help='reuse clean seeded baselines for local iteration only')
     a = ap.parse_args()
     from playwright.async_api import async_playwright
     old = checkout(a.commit)
+    commit = subprocess.check_output(['git', '-C', ROOT, 'rev-parse', a.commit + '^{commit}'], text=True).strip()
+    cached = os.path.join(ROOT, 'build', 'check-baselines')
     sim = open(os.path.join(ROOT, 'tools', 'balance-sim.js'), encoding='utf8').read()
     ports = {'old': free_port(), 'new': free_port()}
     srv = [subprocess.Popen([sys.executable, '-m', 'http.server', str(ports[k]), '-d', d, '--bind', '127.0.0.1'],
@@ -61,11 +65,27 @@ async def main():
         await asyncio.sleep(1)
         async with async_playwright() as p:
             for seed, diff, eng in RUNS:
-                x = await play(p, ports['old'], seed, diff, eng, a.weeks, sim, a.strip)
+                key = None
+                if a.cache_baseline:
+                    try:
+                        key = baseline_cache.cache_key(ROOT, commit, p.chromium, [seed, diff, eng, a.weeks, a.strip])
+                    except (OSError, subprocess.SubprocessError, ValueError) as e:
+                        print(f'Baseline cache unavailable: {e}')
+                hit = baseline_cache.load(cached, key) if key else None
+                if hit:
+                    x = (hit, [])
+                    print(f'Baseline cache hit: seed {seed}')
+                else:
+                    x = await play(p, ports['old'], seed, diff, eng, a.weeks, sim, a.strip)
+                    if key and not x[1]:
+                        try:
+                            baseline_cache.save(cached, key, x[0])
+                        except OSError as e:
+                            print(f'Baseline cache write unavailable: {e}')
                 y = await play(p, ports['new'], seed, diff, eng, a.weeks, sim, a.strip)
-                same = x[0] == y[0] and not y[1]; ok &= same
+                same = x[0] == y[0] and not x[1] and not y[1]; ok &= same
                 print(f"seed {seed:>5} {diff:<6} {'engaged' if eng else 'default':<8} {'SAME' if same else 'DIFFERENT'}"
-                      + (f"  errors: {y[1][:2]}" if y[1] else ''))
+                      + (f"  old errors: {x[1][:2]}" if x[1] else '') + (f"  new errors: {y[1][:2]}" if y[1] else ''))
     finally:
         [s.kill() for s in srv]; shutil.rmtree(old, ignore_errors=True)
     print('Same game ✓' if ok else 'The game plays differently ✗'); sys.exit(0 if ok else 1)
