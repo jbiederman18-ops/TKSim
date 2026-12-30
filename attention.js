@@ -123,11 +123,11 @@ function attnItems(){if(!S||S.phase!=='season')return [];
    else if(pp){const date=pp.ppv||'week '+pp.week;txt=AW()+pp.week-S.week<=d.shot.by?`Scheduled for ${date} · must air by the deadline`:`Scheduled for ${date} · after the contract deadline`}
    else txt=urgent?'Title match due tonight':'No title match booked tonight';
   }
-  else if(k==='ppv'){if(!sh.ppv)return;ok=matches.length>0||booked.some(x=>x.k==='chal'||x.k==='xo'||x.k==='promo'&&(!x.d.b||!S.w[x.d.b]?.inj));urgent=true;txt=ok?'On the PPV card':'Off the PPV card'}
+  else if(k==='ppv'){if(!sh.ppv)return;ok=matches.length>0||booked.some(x=>x.k==='chal'||x.k==='xo'||x.k==='promo'&&promoHasSpeaker(x.d,w.id)&&(!x.d.b||!S.w[x.d.b]?.inj));urgent=true;txt=ok?'On the PPV card':'Off the PPV card'}
   const fix=ok?null:k==='me'&&mainIdx()>=0?['Open main event',`tcSeg(${mainIdx()})`]:bookBtn(w.id);
   add({id:'deal'+k+w.id,g:A_MUST,i:k==='me'?'⭐':k==='shot'?'🏆':'📺',h:`${w.name}'s contract: ${dealTermTxt(w,k).replace(/^\S+\s/,'')}`,d:contractBreachText(w),askBooked,
    s:ok?['ok',txt]:[urgent?'b':'w',txt],a:fix,who:[w.id],where:'📜 The fine print',say:[[w.id,sayW('deal_'+k,w,{n:k==='me'?d.me.need-d.me.got:''})]],request:w.id,askT:'Contract: '+dealTermTxt(w,k).replace(/^\S+\s/,''),
-   chip:i=>{const s=segs(w.id).find(x=>x.i===i);if(!s)return null;if(k==='me')return s.i===main?['ok',`${L(w)}'s main-event clause`]:['w',`${L(w)} is owed the main event`];if(k==='shot')return (s.k==='chal'||s.k==='match'&&matchCanAir(s.d)&&s.d.title)?['ok',`${L(w)}'s title shot is booked`]:null;return ['ok',`${L(w)}'s PPV clause`]}})});
+   chip:i=>{const s=segs(w.id).find(x=>x.i===i);if(!s)return null;if(k==='me')return s.i===main?['ok',`${L(w)}'s main-event clause`]:['w',`${L(w)} is owed the main event`];if(k==='shot')return (s.k==='chal'||s.k==='match'&&matchCanAir(s.d)&&s.d.title)?['ok',`${L(w)}'s title shot is booked`]:null;return s.k==='promo'&&!promoHasSpeaker(s.d,w.id)?null:['ok',`${L(w)}'s PPV clause`]}})});
 
  /* trials and promises from pitches */
  (S.trials||[]).forEach(t=>{const P=typeof PITCHES!=='undefined'&&PITCHES[t.k];const A=S.w[t.a];if(!P||!A||A.own!=='p'||(t.b&&!S.w[t.b]))return;const B=t.b&&S.w[t.b];
@@ -136,7 +136,7 @@ function attnItems(){if(!S||S.phase!=='season')return [];
   const shares=(x,id)=>x.k==='match'?x.d.sides.some(sd=>sd.includes(id)):[x.d.a,x.d.b].includes(id);
   const counts=x=>{
    switch(t.goal){
-    case 'seg': return !t.kind||x.k===t.kind;
+    case 'seg': return !t.kind||x.k===t.kind&&(t.kind!=='promo'||promoHasSpeaker(x.d,t.a));
     case 'ppv': return sh.ppv;
     case 'pair': return B&&shares(x,B.id);
    }

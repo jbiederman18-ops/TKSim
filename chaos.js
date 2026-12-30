@@ -11,12 +11,6 @@ function chaosOutsider(m,id){
  const w=S.w[id], field=m.sides.flat();
  return w && !w.inj && !w.retd && w.own===S.w[field[0]]?.own && !field.includes(id) ? w : null;
 }
-function chaosPullValid(sides,cast){
- if(!Array.isArray(sides)||sides.length!==2||sides.some(side=>!Array.isArray(side)||side.length<1||side.length>2))return false;
- const ids=sides.flat();
- return new Set(ids).size===ids.length && ids.every(id=>cast.has(id));
-}
-
 /* Validate in show order. Later actions can only use people who actually made it to the ring. */
 function chaosPlan(m,run){
  if(!m?.chaos||!chaosAllowed(m))return null;
@@ -40,16 +34,23 @@ function chaosPlan(m,run){
    beats.push(beat);
   }
  }
+ const ending=booking.end;
  let end=null;
- if(run?.k!=='save'&&booking.end?.k==='pull'&&chaosPullValid(booking.end.sides,cast))end=booking.end;
- if(run?.k!=='save'&&booking.end?.k==='save'){
-  const {x,t,protect}=booking.end;
+ if(run?.k!=='save'&&ending?.k==='pull'){
+  // Older bookings could add a partner to either side. Keep the two original picks.
+  const {x=ending.sides?.[0]?.[0],t=ending.sides?.[1]?.[0]}=ending;
+  if(x!==t&&cast.has(x)&&cast.has(t))end=ending.sides?{k:'pull',x,t}:ending;
+ }
+ if(run?.k!=='save'&&ending?.k==='save'){
+  const {x,t,protect}=ending;
   if(chaosOutsider(m,x)&&!cast.has(x)&&aggressors.has(t)&&cast.has(protect)&&protect!==t){
-   end=booking.end;
+   end=ending;
    cast.add(x);
   }
  }
- const last=cast.has(booking.last)?booking.last:null;
+ // An older booking could include a fight ending and a last shot. The fight ending takes precedence.
+ const standing=ending?.k==='last'?ending.x:booking.last;
+ const last=!end&&run?.k!=='save'&&cast.has(standing)?standing:null;
  const turn=!run?.turn&&booking.turn==='save'&&end?.k==='save'&&riTurnKind(S.w[end.x],S.w[end.t],'save')?'save':null;
  return {beats,end,last,turn,cast,aggressors,run};
 }
@@ -66,11 +67,11 @@ function chaosClean(m){
   m.chaos={};
   if(plan.beats.length)m.chaos.beats=plan.beats;
   if(plan.end)m.chaos.end=plan.end;
-  if(plan.last)m.chaos.last=plan.last;
+  if(plan.last)m.chaos.end=old.end?.k==='last'?old.end:{k:'last',x:plan.last};
   if(plan.turn)m.chaos.turn=plan.turn;
  }
  return (old.beats?.length||0)!==(plan?.beats.length||0)||
-  (old.end||null)!==(plan?.end||null)||(old.last||null)!==(plan?.last||null)||(old.turn||null)!==(plan?.turn||null);
+  (old.end||null)!==(m.chaos?.end||null)||!!old.last||(old.turn||null)!==(plan?.turn||null);
 }
 
 /* v1150 could book a counter to interference. Keep the booked winner and a finish free of that interference. */
@@ -85,12 +86,6 @@ function retireChaosCounters(){
    chaosClean(m);
   }
  }
-}
-
-function chaosPullPairs(sides){
- const [left,right]=sides;
- if(left.length===right.length)return left.map((id,i)=>[id,right[i]]);
- return left.flatMap(id=>right.map(other=>[id,other]));
 }
 
 /* A whole segment uses the crowd's run-in allowance once. Give each pair one heat gain at its strongest beat. */
@@ -139,9 +134,8 @@ function applyFurtherChaos(m,plan,notes){
   pair(end.x,end.t,CHAOS_HEAT.save*(turns?RUNIN_TURN_HEAT:1),'after a save');
  }
  if(end?.k==='pull'){
-  const pairs=chaosPullPairs(end.sides), side=ids=>ids.map(name).join(' & ');
-  notes.push(`💥 Pull-apart! Officials separate ${side(end.sides[0])} from ${side(end.sides[1])}.`);
-  pairs.forEach(([x,t])=>pair(x,t,CHAOS_HEAT.pull/pairs.length,'after a pull-apart'));
+  notes.push(`💥 Pull-apart! Officials separate ${name(end.x)} from ${name(end.t)}.`);
+  pair(end.x,end.t,CHAOS_HEAT.pull,'after a pull-apart');
  }
  const ppv=curShow().ppv;let crowd='';
  for(const [tag,{x,t,g,why}] of gains){

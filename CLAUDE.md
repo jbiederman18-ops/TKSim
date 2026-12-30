@@ -32,7 +32,7 @@ The CSS is in `style.css`. The game has one look: the **Pay-per-view** block (`h
 | 1183 | SETUP | New game, draft salary cap |
 | 1237 | SCOUTING | Prospects |
 | 1273 | SHOWS | Show rating, stamina |
-| 1483 | RUN-INS | Base run-in stamina, heat and turns. `cards.js` groups the Run-in tab into During the match, After the bell and Segment conclusion. Further chaos follow-ups and conclusions resolve in `chaos.js`. The booking picker shows eligible wrestlers first and greys out the rest. Crowd reactions are in `fanbase.js` and the rolling use count is in `seenit.js`. |
+| 1483 | RUN-INS | Base run-in stamina, heat and turns. `cards.js` groups the Run-in tab into During the match, After the bell, Follow-ups and Segment ending. The tab books follow-ups and a single ending: Pull-apart separates two wrestlers, and Stands tall gives a match or run-in participant the closing shot. The sequence resolves in `chaos.js`. The booking picker shows eligible wrestlers first and greys out the rest. Crowd reactions are in `fanbase.js` and the rolling use count is in `seenit.js`. |
 | 1600 | 5★ OVERFLOW | |
 | 1636 | FINISHES | |
 | 1783 | PROMO ENGINE | Promo rating logic |
@@ -65,7 +65,9 @@ v510 converted the old wrappers mechanically, so their label is the file name.
 
 [Find the owning files and read the entries for the systems your task touches](docs/system-reference.md) before working on them. The design decisions, implementation requirements and feature-specific checks in those entries apply. Search the reference by filename or symbol, then read the matching section.
 
-For player-facing warnings, use the same eligibility and settlement rules as the underlying system. Booking previews state what the card sets up, and rating-dependent goals state the threshold they still need to reach. Book's Card filled label checks required slots. The checklist and Go live communicate decisions and exceptions separately.
+For player-facing warnings, use the same eligibility and settlement rules as the underlying system. Booking previews state what the card sets up, and rating-dependent goals state the threshold they still need to reach. Book's Card filled label checks required slots. The checklist and Go live communicate decisions and exceptions separately. Award pitch fans when the qualifying aired segment completes the promise. Use the match's starting feud heat when scoring its Casual draw. Validate the belt against its holders when the match airs, and settle PPV appearance fans once per wrestler with the contract clause.
+
+Run-in selections use the booking sheet's gold selected state. The wrestler pickers use the match-type ⚡− stamina cost, and the brawl warning uses the same Technical Purists tag as screwy finishes and match-costing interference.
 
 ## Checks to run (how to use each: docs/checks.md — read its section before running one)
 | When | Run | Must say |

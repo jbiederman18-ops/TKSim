@@ -263,7 +263,7 @@ function pitchSeg(seg,notes0){const ids=seg.sides.flat().filter(Boolean);ids.for
  const notes={push:t=>{notes0.push(t);S.pitchNews=(S.pitchNews||[]).concat([{w:AW(),t}]).slice(-12)}};
  S.trials=l.filter(t=>{if(!ids.includes(t.a))return true;const P=PITCHES[t.k];if(!P||!pOwn(t.a))return true;
   const side=s=>seg.sides.findIndex(x=>x.includes(s));let hit=false;
-  if(t.goal==='seg')hit=seg.stars>=(t.min?t.min+MB_SHIFT:0)&&(!t.kind||t.kind===seg.kind);
+  if(t.goal==='seg')hit=seg.stars>=(t.min?t.min+MB_SHIFT:0)&&(!t.kind||t.kind===seg.kind)&&(t.kind!=='promo'||seg.absent!==t.a);
   else if(t.goal==='pair')hit=!!t.b&&ids.includes(t.b);
   else if(t.goal==='team')hit=seg.kind==='match'&&!!t.b&&side(t.a)===side(t.b)&&seg.stars>=(t.min?t.min+MB_SHIFT:0);
   else if(t.goal==='wins')hit=seg.kind==='match'&&seg.won&&seg.won.includes(t.a);
@@ -274,7 +274,17 @@ function pitchSeg(seg,notes0){const ids=seg.sides.flat().filter(Boolean);ids.for
   else if(t.goal==='rest'){if(seg.kind!=='match')return true;notes.push(pWhy(t.k,'promise broken',()=>P.fail(t)));return false}
   else if(t.goal==='avoid'){if(t.b&&ids.includes(t.b)){notes.push(pWhy(t.k,'promise broken',()=>P.fail(t)));return false}return true}
   if(t.k==='turn'&&S.w[t.a].al!==t.al)return false;
-  if(hit){t.have=(t.have||0)+1;if(t.have>=t.need){notes.push(pWhy(t.k,'promise kept',()=>P.ok(t)));return false}}return true})}
+  if(hit){
+   t.have=(t.have||0)+1;
+   if(t.have>=t.need){
+    notes.push(pWhy(t.k,'promise kept',()=>P.ok(t)));
+    deliverFans('p','pitch',S.w[t.a],notes0);
+    return false;
+   }
+  }
+  return true;
+ });
+}
 /* ---- briefing sections ---- */
 function pitchBrief(){const sec=[];const p=S.pitch;
  if(p&&PITCHES[p.k]&&pOwn(p.a)&&(!p.b||S.w[p.b])){const P=PITCHES[p.k],x=pCtx(p);sec.push({rep:1,i:'📨',t:'A pitch for you',tag:'New',rows:[`<div class="brow pitchrow" onclick="openPitch()"><span>${face(x.A)}</span><span><b>${esc(P.head(x))}</b><br><span class="muted tiny">${esc(P.cat)} · answer this week or they'll take it as a no</span></span><span class="gold">›</span></div>`]})}

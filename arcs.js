@@ -97,6 +97,8 @@ const sBig=s=>s.ppv||s.pos==='me';
    ok(a): extra rule before the payoff opens; pay(s,a): the payoff; plan(a,stage): what to book (for the checklist's Book it);
    win(a,w,q): what they get (q 'great' or 'good'); also(a,s,notes): what happens on the payoff night whatever the quality;
    tell: the steps' labels in the progress display */
+const ARC_PROVE_CROWD={good:.8,great:1.2};
+const proveItFans=q=>Math.round(ARC_FANS*ARC_PROVE_CROWD[q]).toLocaleString('en-US');
 const ARCS={
  heelturn:{lane:'mic',gets:'Mic, popularity and a feud with {B}, as a heel',star:1,i:'😈',n:'Heel Turn',need:3,
   d:'Team {A:them} with a face friend or partner until the cracks show, then {A:they} turns on {B:them}.',build:'On the same side as {B} (a match, or a promo together)',payoff:'Team with {B} again, and turn on {B:them}',
@@ -151,13 +153,17 @@ const ARCS={
   step:(s,a)=>{if(s.kind!=='match'||!s.ids.includes(a.a))return false;if(a.lw!=null&&AW()>a.lw+1){a.have=0;a.st=[]}a.lw=AW();return true},min:2.25,pay:(s,a)=>s.kind==='match'&&s.ids.includes(a.a)&&s.pos==='me',
   plan:(a,st)=>[{kind:'match',type:'singles',side:[a.a],n:1,main:st==='pay'?1:0}],
   win:(a,w,q)=>{if(q==='great'&&Array.isArray(w.tr)){const t=['iron','work'].find(x=>!w.tr.includes(x)&&TRAITS[x]);if(t&&aGiveTr(w,t))return {ring:1,fans:1.5,trait:t}}return {ring:1,fans:1.5}}},
- proveit:{lane:'ring',gets:'In-ring and 14,400 extra {G} fans',i:'🥊',n:'Prove It',need:2,bstep:0,
+ proveit:{lane:'ring',gets:`In-ring and ${proveItFans('good')}–${proveItFans('great')} extra {G} fans, based on the build`,i:'🥊',n:'Prove It',need:2,bstep:0,
   d:'Win over the crowd that doesn\'t get {A:them}, then face its favorite.',build:'A 1¾★+ win over a {G} wrestler',payoff:'A match against {B}',
   pick:A=>{const g=aGrpOf(A)[0];if(!g)return null;const l=aRoster([A.id]).filter(w=>aGrpOf(w).some(x=>aClash(g,x)));const B=aBest(l,w=>w.pop);return B?{b:B.id,g:aGrpOf(B).find(x=>aClash(g,x))}:null},
   recast:(A,o)=>{const g=aGrpOf(A)[0];const B=aW(o.b);return B?Object.assign({},o,{g:aGrpOf(B).find(x=>aClash(g,x))||o.g}):o},
   step:(s,a)=>sWon(s,a.a)&&sOpps(s,a.a).some(id=>aW(id)&&aGrpOf(aW(id)).includes(a.g)),min:1.75,pay:(s,a)=>sVs(s,a.a,a.b),
   plan:(a,st)=>st==='pay'?[{kind:'match',type:'singles',vs:[a.a,a.b]}]:[{kind:'match',type:'singles',side:[a.a],n:1,oppF:w=>w.id!==a.b&&aGrpOf(w).includes(a.g),win:0}],
-  win:(a,w,q)=>({ring:1,grp:a.g,groupBonus:1.2})},
+  win:(a,w)=>{
+   // The last rating is the payoff. This bonus comes from the build matches.
+   const greatBuild=avg(a.st.slice(0,-1))>=ARC_GREAT-aEase(w);
+   return {ring:1,grp:a.g,groupBonus:ARC_PROVE_CROWD[greatBuild?'great':'good']};
+  }},
  trial:{lane:'ring',gets:'In-ring and popularity',i:'🔥',n:'Trial by Fire',need:2,
   d:'Lose to the best and look good doing it, then get the rematch.',build:'A 3★+ loss to someone 15+ more popular',payoff:'A singles match against someone 15+ more popular',
   pick:A=>A.pop<75&&aRoster([A.id]).some(w=>w.pop>=A.pop+15)?{}:null,

@@ -119,7 +119,10 @@ function dealAir(b,info,show,notes){if(!(b==='p'||ON()))return;const now=AW();
   if(w.own!==b)return;
   if(d.shot){if(info.ttl.includes(w.id)){kept(w,'got the title shot in their contract',notes);delete d.shot}else if(now>=d.shot.by){delete d.shot;breach(w,b,'no title shot by the deadline',notes)}}
   if(w.own!==b)return;
-  if(d.ppv===S.season&&show.ppv&&!w.inj&&!info.on.includes(w.id))breach(w,b,`left off the ${show.name} card`,notes);
+  if(d.ppv===S.season&&show.ppv){
+   if(info.on.includes(w.id))deliverFans(b,'ppv',w,notes);
+   else if(!w.inj)breach(w,b,`left off the ${show.name} card`,notes);
+  }
   if(w.own===b&&!ccOn(w)&&!d.me&&!d.shot&&d.ppv!==S.season)delete w.deal})}
 
 /* ---------- creative control ---------- */
@@ -188,7 +191,7 @@ window.ccOweLabel=ccOweLabel;
 /* ---------- what's owed this week (Book screen + briefing) ---------- */
 function dealOwed(){const out=[];ownList('p').forEach(w=>{dealActive(w).forEach(k=>{if(k!=='cc')out.push({w,k})})});return out}
 function dealBookCard(c){const sh=curShow();const on=new Set();let meIds=[];const ms=(c||[]).filter(sl=>sl.k==='match'&&sl.d&&sl.d.sides);
- (c||[]).forEach(sl=>{if(!sl.d)return;if(sl.k==='match'&&sl.d.sides)sl.d.sides.flat().forEach(id=>on.add(id));if(sl.k==='promo'){on.add(sl.d.a);if(sl.d.b)on.add(sl.d.b)}if(sl.k==='chal')on.add(sl.d.c)});
+ (c||[]).forEach(sl=>{if(!sl.d)return;if(sl.k==='match'&&sl.d.sides)sl.d.sides.flat().forEach(id=>on.add(id));if(sl.k==='promo'){on.add(sl.d.a);if(sl.d.b&&promoHasSpeaker(sl.d,sl.d.b))on.add(sl.d.b)}if(sl.k==='chal')on.add(sl.d.c)});
  if(ms.length)meIds=ms[ms.length-1].d.sides.flat();
  const rows=dealOwed().filter(x=>!x.w.inj).map(({w,k})=>{const d=w.deal;let ok=false,urgent=false;
   if(k==='me'){ok=meIds.includes(w.id);urgent=d.me.need-d.me.got>=d.me.by-AW()+1}

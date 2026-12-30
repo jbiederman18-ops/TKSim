@@ -67,8 +67,8 @@ function rwMatch(m,ctx,o){const W={};const all=o.all,sides=o.sides,multi=o.multi
   if(bp)W['Feud heat']=`${nm(bp[0])} vs ${nm(bp[1])}: ${tierWord(bh)} (heat ${Math.round(bh)})${ctx.ppv?' · PPV boost':''}`}
  if(m.title&&S.titles[m.title]){const T=S.titles[m.title];W['Title on the line']=`${T.n} (${typeof presTier==='function'?presTier(T).toLowerCase()+' belt':'prestige '+Math.round(T.prestige)})`}
  if(o.boil)W['Boiling over']=`${o.boil} finally got hands on each other`;
- if(o.prB){const pr=promiseOf(m);W['Promise payoff']=`promised match${pr&&pr.kind==='contract'?' (contract)':pr&&pr.ppv?' (PPV)':''} delivered`}
- if(o.owT){const g={};all.forEach(w=>{const k=owedWhy(w,m,ctx);if(k)(g[k]=g[k]||[]).push(nm(w))});W['Getting what they were owed']=Object.keys(g).map(k=>`${list(g[k])} ${DELIVER_TXT[k]||'got what they were owed'}`).join(' · ')}
+ if(o.prB){const pr=promiseOf(m,true);W['Promise payoff']=`promised match${pr&&pr.kind==='contract'?' (contract)':pr&&pr.ppv?' (PPV)':''} delivered`}
+ if(o.owT){const g={};all.forEach(w=>{const k=owedWhy(w,m,ctx);if(k)(g[k]=g[k]||[]).push(nm(w))});W['Getting what they were owed']=Object.keys(g).map(k=>`${list(g[k])} ${k==='pitch'?'has an open pitch':DELIVER_TXT[k]||'got what they were owed'}`).join(' · ')}
  if(o.hyT)W['Hyped on the mic tonight']='set up by a promo earlier tonight';
  if(o.momB){const up=all.filter(w=>(w.mom||0)>0),dn=all.filter(w=>(w.mom||0)<0);W.Momentum=o.momB>0?`win streak: ${list(up.map(nm))}`:`cold after losses: ${list(dn.map(nm))}`}
  /* Spectacle */
