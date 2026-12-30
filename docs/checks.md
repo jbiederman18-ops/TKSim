@@ -7,6 +7,14 @@ when it fails, so `… | tail -5` is enough to read one (the balance and draft s
 A check that starts a game on real screens and isn't about the tutorial calls `tutSkip()` (tutorial.js) right after `startGame()` or `newGame()`:
 it answers "Skip tutorial" for that game, so no opening, tour or tip comes up. Only `check-tutorial.py`, `check-camp.py` and `TUTON=1` leagues play them.
 
+## Running a batch
+
+`python3 tools/check-batch.py` runs boot. Add the checks required by the change, using `--help` for the available names. For example, for a change to contract offers and balance, use `python3 tools/check-batch.py --baseline HEAD deal-odds balance` when HEAD is the build before the change. A screen-only refactor uses `same screens` with the older commit. Use `arcs arcs-aged` to cover both arc runs, and `draft same league-redraft` with an older commit for draft engine changes that affect the offseason redraft. The league scenarios have their own `league-…` names and use the setups below.
+
+Add `--plan` to preview the selection. If your sandbox requires approval for Chromium and loopback servers, request it once for the entire batch command. Use the same session to collect the completion summary. Python checks use the current Python and honor `CHROME_PATH`. League checks still need Node's Playwright and its Chromium installation.
+
+The summary includes each check's exit status and the location of its full log. Read the balance and draft tables against their baselines even when the scripts exit zero. For a targeted retry, use `--only` with the affected check names. For specialized options such as more balance games or a single screen walk, use the commands below.
+
 ## Proving a refactor changes nothing
 For cleanup that shouldn't change play (moving code, hookStep conversions, removing dead code or CSS), run
 `python3 tools/check-same.py <older-commit>`: it plays the same seeded games (50 weeks — across a season end and the offseason redraft — five seeds and
