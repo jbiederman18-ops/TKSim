@@ -78,7 +78,7 @@ const WAYS={
  apart:{n:'Save the singles match',i:'🤝',d:'Opposite corners of tag matches, with the one-on-one saved for the PPV',l:'battle',s:{1:['tag'],2:['tag','end'],3:['tag','attack','end'],4:['tag','attack','tag','end']}},
  wins:{n:'Earn it',i:'🏆',d:'The challenger wins, but their rival jumps them after the bell',l:'attack',s:{1:['winheat'],2:['winheat','end'],3:['winheat','battle','end'],4:['winheat','battle','winheat','end']}},
  sabotage:{n:'Sabotage',i:'👊',d:'Cost a rival a match, then escalate the grudge',l:'battle',s:{1:['runin'],2:['runin','end'],3:['runin','attack','end'],4:['runin','battle','attack','end']}},
- escalate:{n:'Mic to mayhem',i:'🎤',d:'Start with a callout, trade words, then get physical',l:'battle',s:{1:['attack'],2:['callout','attack'],3:['callout','attack','end'],4:['callout','battle','attack','end']}}};
+ escalate:{n:'Cross the line',i:'🎤',d:'Start with a callout, trade words, then get physical',l:'battle',s:{1:['attack'],2:['callout','attack'],3:['callout','attack','end'],4:['callout','battle','attack','end']}}};
 /* every kind of stop: its name, what it needs (who: one of the two; opp, mates: someone else) and its slot */
 const KINDS={
  attack:{n:()=>PT.attack.n,who:'Who attacks',seg:'promo',d:'The most heat of any segment'},
