@@ -23,7 +23,7 @@
      Appending is how stops drift into patch notes.
    • tools/check-tutorial.py fails on history/design phrasing (TUT_BANNED). If it flags a line, rewrite it, don't
      dodge the pattern. */
-const TUT_REV=163;
+const TUT_REV=164;
 const TUT_KEY='tksim_tut';
 const TUT_WORDS=190;  /* longest a stop may be (checked by tools/check-tutorial.py) */
 const TUT_MISS=[];
@@ -141,8 +141,8 @@ const TUT_STEPS=[
  b:()=>`Use <b>The title picture</b> to see who’s owed a shot and when it’s due. The shot follows the belt. If an earlier match changes the champion, the challenger needs to face whoever holds it when their match starts.<br><br>An earned shot starts the rivalry at 🔥${tv('TP_SEED',()=>TP_SEED,15)}. Use <b>🎤 Build it</b> to put them face to face and reach 🔥${tv('TP_READY',()=>TP_READY,45)} before their PPV match.`},
 {id:'t.money',track:'tip',opt:true,since:155,sel:()=>tutCard(/^money/i),sys:['money','production','wages','stipulations','sell-outs','injuries','contracts'],t:'The money',
  b:()=>`Judge money by the <b>month</b>: TV weeks run at a loss and the PPV pays it back.<br><br>The top bar shows what's <b>left for this show</b>: the bank, less tonight's card and this week's bills.<br><br>The Office's <b>Money</b> card opens with the straight answer: what a typical month does to your bank, and whether the bank covers it. A new company runs at a loss until its audience grows, so grow it: better shows sell more, and a bigger audience earns a viewership bonus after each PPV and a richer TV deal next year. Every contract offer shows what it does to your month.<br><br>Short? Tap a greyed-out stipulation, production or office choice <b>twice</b> and the network fronts it, once a show, with ${tv('ADV_FEE',()=>Math.round(ADV_FEE*100),10)}% on top. Or <b>sell out</b> under <b>The bill &amp; sell-outs</b> on Book: the company (costs fans) or a wrestler (costs their popularity and morale). Miss payroll past a small overdraft and you're in the red; the network offers a buyout or a pricey loan. Three weeks red and wrestlers walk out on your broke ass.`},
-{id:'t.editor',track:'tip',since:163,sel:'#modal .det',sys:['ratings','chemistry','risk','stipulations','run-ins','finishes','seen it'],t:'Match details',
- b:()=>`Tap <b>Why?</b> to see how the pairing and stipulation affect the stars. Read <b>Swing</b> to spot a risky booking.<br><br>Open <b>Run-in</b> to add interference, a post-match attack or a follow-up. Every wrestler who runs in spends ${tv('RUNIN_FAT',()=>RUNIN_FAT,3)} stamina. Pick one <b>Segment ending</b>. <b>Pull-apart</b> builds heat when officials split up two wrestlers. <b>Stands tall</b> gives a wrestler from the match or a run-in the closing shot.`},
+{id:'t.editor',track:'tip',since:164,sel:'#modal .det',sys:['ratings','chemistry','risk','stipulations','run-ins','finishes','seen it'],t:'Match details',
+ b:()=>`Check <b>Why?</b> to see what helps the match earn stars, and read <b>Swing</b> to gauge its risk.<br><br>Use <b>Run-in</b> to set up interference, an attack or a follow-up. A wrestler spends ${tv('RUNIN_FAT',()=>RUNIN_FAT,3)} stamina to run in. Tap <b>Pull-apart</b> to build feud heat with a brawl involving everyone from the match and its run-ins. For a closing shot of one wrestler, pick them with <b>Stands tall</b>.`},
 {id:'t.results',track:'tip',since:123,opt:true,sel:'#modal .whyd',sys:['ratings'],t:'Why that rating?',
  b:()=>`Use <b>Why that rating?</b> after the show to see what helped or hurt the stars. Check Basics for the pairing, Story for the build, Spectacle for the booking choices and Condition for tired legs and morale. Use it to fix the next card, dumbass.`},
 {id:'t.ppv',track:'tip',since:144,sel:'main .card.showcard',sys:['ppv','feuds','titles','hype'],t:"It's PPV week",

@@ -36,11 +36,7 @@ function chaosPlan(m,run){
  }
  const ending=booking.end;
  let end=null;
- if(run?.k!=='save'&&ending?.k==='pull'){
-  // Older bookings could add a partner to either side. Keep the two original picks.
-  const {x=ending.sides?.[0]?.[0],t=ending.sides?.[1]?.[0]}=ending;
-  if(x!==t&&cast.has(x)&&cast.has(t))end=ending.sides?{k:'pull',x,t}:ending;
- }
+ if(run?.k!=='save'&&ending?.k==='pull')end=ending;
  if(run?.k!=='save'&&ending?.k==='save'){
   const {x,t,protect}=ending;
   if(chaosOutsider(m,x)&&!cast.has(x)&&aggressors.has(t)&&cast.has(protect)&&protect!==t){
@@ -98,7 +94,7 @@ function applyFurtherChaos(m,plan,notes){
   if(w?.inj&&!plan?.cast.has(id))notes.push(`🚫 ${w.name} couldn't make the run-in — injured.`);
  }
  if(!chaosBooked(plan))return;
- const {beats,end,last,turn,run}=plan;
+ const {beats,end,last,turn,run,cast}=plan;
  const match=new Set(m.sides.flat()), worked=new Set(run?[run.X.id]:[]), gains=new Map();
  const name=id=>S.w[id].name;
  const pair=(x,t,g,why)=>{
@@ -134,8 +130,21 @@ function applyFurtherChaos(m,plan,notes){
   pair(end.x,end.t,CHAOS_HEAT.save*(turns?RUNIN_TURN_HEAT:1),'after a save');
  }
  if(end?.k==='pull'){
-  notes.push(`💥 Pull-apart! Officials separate ${name(end.x)} from ${name(end.t)}.`);
-  pair(end.x,end.t,CHAOS_HEAT.pull,'after a pull-apart');
+  notes.push(`💥 Pull-apart! Officials break up a brawl involving ${new Intl.ListFormat('en').format([...cast].map(name))}.`);
+  // Keep a single heat award. Honor older picks that made it to the ring.
+  let {x,t}=end;
+  x??=end.sides?.[0]?.[0];
+  t??=end.sides?.[1]?.[0];
+  if(x===t||!cast.has(x)||!cast.has(t)){
+   const rivals=[...gains.values()];
+   if(run)rivals.push({x:run.X.id,t:run.T.id});
+   for(const [i,side] of m.sides.entries()){
+    const others=m.sides.slice(i+1).flat();
+    for(const x of side)for(const t of others)rivals.push({x,t});
+   }
+   ({x,t}=rivals.sort((a,b)=>heatOf(b.x,b.t)-heatOf(a.x,a.t))[0]||{});
+  }
+  if(x&&t)pair(x,t,CHAOS_HEAT.pull,'after a pull-apart');
  }
  const ppv=curShow().ppv;let crowd='';
  for(const [tag,{x,t,g,why}] of gains){
