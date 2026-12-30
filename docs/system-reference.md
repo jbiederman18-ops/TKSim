@@ -34,7 +34,7 @@ What fills Home and the Office (v1091). Home is your week (Needs you, the Fan wa
 
 ## `inbox.js`
 
-The line outside your office (Monday decisions; max `DESK_MAX` a week since v341; the network mandate visit, v542, doesn't count against it since v545)
+The line outside your office (Monday decisions; max `DESK_MAX` a week since v341; the network mandate visit, v542, doesn't count against it since v545). The Office visitor cards use the shared colour-coded stamina display for healthy rostered wrestlers.
 
 ## `faanswer.js`
 

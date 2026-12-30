@@ -1183,7 +1183,7 @@ function lineDeck(){if(!on())return;const m=document.querySelector('#modal .sbod
  let cu=null;try{cu=typeof inboxCur==='function'?inboxCur():null}catch(e){}
  const ids=[cu&&cu.w,cu&&(cu.w2||cu.pic2)].filter(id=>id&&W_(id));
  if(ids.length){const hd=document.createElement('div');hd.className='tclh';
-  hd.innerHTML=`<div class="tclc">${ids.map(id=>tcCard(W_(id),{cls:'tcsm',noWear:true})).join('')}</div><div class="tclt"><span class="tclk">${esc((cu.kick||'').replace(/^[^A-Za-z]+/,''))}</span><b>${esc(cu.head||'')}</b></div>`;
+  hd.innerHTML=`<div class="tclc">${ids.map(id=>tcCard(W_(id),{cls:'tcsm'})).join('')}</div><div class="tclt"><span class="tclk">${esc((cu.kick||'').replace(/^[^A-Za-z]+/,''))}</span><b>${esc(cu.head||'')}</b></div>`;
   const k=m.querySelector('.ibx-k');const q=m.querySelector('.ibx-q');(q||k).after(hd);
   /* the card and its headline replace the page's own avatar row and title */
   m.querySelectorAll(':scope>.h.mhd, :scope>.duo').forEach(x=>x.style.display='none')}
