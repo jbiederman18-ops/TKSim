@@ -10,7 +10,8 @@ from a live show). After every click it compares the page HTML and the computed 
 repeat it). It also fails if the live walk doesn't get a show on the air, or this checkout logs an error the older one doesn't. Use it with tools/check-same.py for refactors and CSS
 cleanup. Known noise it ignores: the tutorial spotlight (#tut) position. A sub-pixel difference on SVG text can be
 font-loading timing — rerun that walk old-vs-old (ONLY=<walk> VW=<width>) to check.
-Needs: pip install playwright (set CHROME_PATH if Playwright's own Chromium isn't installed). Takes ~5 minutes per walk.
+Needs: pip install playwright (set CHROME_PATH if Playwright's own Chromium isn't installed). Takes 5-6 minutes for
+the full set (three walks at two widths), three at a time; JOBS=<n> changes that.
 """
 import asyncio, subprocess, sys, json, os, random, re, shutil, argparse
 import browser
@@ -25,6 +26,7 @@ OLD = checkout(_A.commit)
 _ver = re.search(r"const APP_VERSION='v\d+'", open(os.path.join(ROOT, 'index.html'), encoding='utf8').read()).group(0)
 _p = os.path.join(OLD, 'index.html'); _h = open(_p, encoding='utf8').read(); open(_p, 'w', encoding='utf8').write(re.sub(r"const APP_VERSION='v\d+'", _ver, _h))
 NEW, WALKS, STEPS = ROOT, _A.walks, _A.steps
+JOBS = int(os.environ.get('JOBS', '3'))  # walks at once
 LIVE = "let g=0;while(S.phase==='draft'&&g++<2000){const b=onClock();const c=draftChoice(b);if(!c){finishDraft();break}draftPick(c.id,b)};;closeModal();try{mandAccept()}catch(e){};S.crisis=S.pitch=null;closeModal();go('book');suggestFill();;goLive()"  # week 1's network mandate waits at the office door: answered, or Go live only opens the office
 
 SEED = """(()=>{let s=%d;Math.random=()=>{s=(s*1103515245+12345)%%2147483648;return s/2147483648};
@@ -48,7 +50,10 @@ CAP = r"""(detail)=>{
  document.getAnimations().forEach(a=>{try{a.finish()}catch(e){try{a.pause();a.currentTime=0}catch(e2){}}});
  const H=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)};
  const norm=s=>s.replace(/\bv\d{3,4}\b/g,'vX').replace(/aegm-v\d+/g,'aegm-vX').replace(/blob:[^"')\s]+/g,'blob:X').replace(/127\.0\.0\.1:\d+/g,'HOST').replace(/card flowc venpull/g,'card venpull');
- const ser=cs=>{const a=[];for(let j=0;j<cs.length;j++){const p=cs[j];a.push(p+':'+cs.getPropertyValue(p))}return a.sort().join(';')};
+ // reading a property's name is most of the cost: every element has the same standard ones in the same order (then its custom ones), so read those names once
+ const STD=[...getComputedStyle(document.body)].filter(p=>!p.startsWith('--')),N=STD.length;
+ const ser=cs=>{const a=[];let j=0;if(cs[0]===STD[0]&&cs[N-1]===STD[N-1])for(;j<N;j++)a.push(STD[j]+':'+cs.getPropertyValue(STD[j]));
+  const own=[];for(;j<cs.length;j++){const p=cs[j];own.push(p+':'+cs.getPropertyValue(p))}return a.concat(own.sort()).join(';')};
  const els=[...document.querySelectorAll('body *')].filter(e=>!e.closest('#tut'));
  const st=[];const det={};
  for(let i=0;i<els.length;i++){const el=els[i];const cs=getComputedStyle(el);let s=ser(cs);
@@ -86,10 +91,21 @@ async def page(b, port, seed, vw):
     await pg.evaluate("window.titleNew&&titleUp()&&titleNew()"); await adv(pg, 500)
     return ctx, pg, errs
 
+async def faces(pg):
+    # generated faces (looks.js) are drawn in real time, not on the virtual clock, and slower the busier the machine: wait until each has its
+    # picture, then tick on, so what the page does about them has happened too
+    # (polled from here: wait_for_function would poll on the page's own timers, which this script holds still)
+    for _ in range(600):
+        if await pg.evaluate("[...document.querySelectorAll('img[data-lk]')].every(i=>i.src.startsWith('blob:')&&i.complete)"):
+            await adv(pg, 150); return True
+        await pg.wait_for_timeout(100)
+    return False
+
 async def compare(po, pn, label, report):
     # some touches (keyboard hints, photos) land a moment after a screen is drawn: a mismatch only counts if it's still there once both have settled
     for t in range(4):
-        a = await po.evaluate(f"({CAP})(null)"); b = await pn.evaluate(f"({CAP})(null)")
+        if not all(await asyncio.gather(faces(po), faces(pn))): report['log'].append(f'  faces not drawn after a minute: {label}')
+        a, b = await asyncio.gather(*(p.evaluate(f"({CAP})(null)") for p in (po, pn)))
         if a['html'] == b['html'] and a['st'] == b['st']: break
         if t < 3:
             await reseed((po, pn), 4000 + t); await asyncio.gather(adv(po, 900), adv(pn, 900)); await pn.wait_for_timeout(300)
@@ -110,7 +126,7 @@ async def compare(po, pn, label, report):
         bad.append(f"{len(diff)} elements with style differences")
     report['states'] += 1
     if bad:
-        report['diffs'].append((label, bad)); print('  DIFF', label, *[x[:420] for x in bad[:2]], sep='\n    ', flush=True)
+        report['diffs'].append((label, bad)); report['log'].append('\n    '.join(['  DIFF', label, *[x[:420] for x in bad[:2]]]))
     return not bad
 
 async def walk(b, ports, seed, vw, steps, report, prefix=''):
@@ -126,35 +142,35 @@ async def walk(b, ports, seed, vw, steps, report, prefix=''):
             for p in (po, pn):
                 try: await p.evaluate(f"(()=>{{try{{if(typeof TUT!=='undefined'&&TUT&&typeof tutEnd==='function')tutEnd()}}catch(e){{}};{js}}})()")
                 except Exception: pass
-            for p in (po, pn): await adv(p, 1500)
+            await asyncio.gather(adv(po, 1500), adv(pn, 1500))
             if not await compare(po, pn, f'{seed}/{vw["width"]} {js}', report): return
         if prefix:
             for js in prefix.split(';;'):
                 n += 1; await reseed((po, pn), n)
                 for p in (po, pn):
                     try: await p.evaluate(f"(()=>{{{js}}})()")
-                    except Exception as ex: print('  prefix err', str(ex)[:120], flush=True)
-                for p in (po, pn): await adv(p, 2500)
+                    except Exception as ex: report['log'].append('  prefix err ' + str(ex)[:120])
+                await asyncio.gather(adv(po, 2500), adv(pn, 2500))
                 if not await compare(po, pn, f'{seed}/{vw["width"]} prefix {js[:40]}', report): return
             if not await pn.evaluate("typeof SRV!=='undefined'&&!!SRV"):
-                report['diffs'].append((f'{seed}/{vw["width"]}', ['no show aired'])); print('  the live walk never got a show on the air: fix LIVE at the top of this script', flush=True); return
+                report['diffs'].append((f'{seed}/{vw["width"]}', ['no show aired'])); report['log'].append('  the live walk never got a show on the air: fix LIVE at the top of this script'); return
         clicked = []
         for k in range(steps):
             la = await po.evaluate(f"({LIST})()"); lb = await pn.evaluate(f"({LIST})()")
             if la != lb:
-                report['diffs'].append((f'{seed}/{vw["width"]} step {k}', ['clickable lists differ'])); print('  DIFF clickables', seed, k, flush=True); break
+                report['diffs'].append((f'{seed}/{vw["width"]} step {k}', ['clickable lists differ'])); report['log'].append(f'  DIFF clickables {seed} {k}'); break
             if not la:
-                print('  no clickables at step',k,flush=True); break
+                report['log'].append(f'  no clickables at step {k}'); break
             i = rng.randrange(len(la)); n += 1; await reseed((po, pn), n)
             for p in (po, pn):
                 try: await p.evaluate(f"(()=>{{const e=window.__L[{i}];if(e)e.click()}})()")
                 except Exception as ex: pass
-            for p in (po, pn): await adv(p, 1500)
+            await asyncio.gather(adv(po, 1500), adv(pn, 1500))
             if po.url.split('/',3)[3] != pn.url.split('/',3)[3] or '127.0.0.1' not in po.url:
-                print('  url',po.url,flush=True); break
+                report['log'].append(f'  url {po.url}'); break
             clicked.append(la[i][:28]); ok = await compare(po, pn, f'{seed}/{vw["width"]} step {k} [{la[i]}]', report)
             if not ok: break
-        print('  clicked:', ' | '.join(clicked), flush=True)
+        report['log'].append('  clicked: ' + ' | '.join(clicked))
     finally:
         report['errs_old'] += eo; report['errs_new'] += en
         await co.close(); await cn.close()
@@ -164,13 +180,20 @@ async def main():
     srv = [await serve(P1, OLD), await serve(P2, NEW)]
     await asyncio.sleep(1)
     report = {'states': 0, 'diffs': [], 'errs_old': [], 'errs_new': []}
+    slots = asyncio.Semaphore(JOBS)
+    async def run(b, w, vw):
+        # its own report, printed in one piece when the walk ends, so walks don't mix their lines
+        mine = {'states': 0, 'diffs': [], 'errs_old': [], 'errs_new': [], 'log': []}
+        async with slots:
+            try: await walk(b, (P1, P2), 1000 + w * 17, vw, STEPS, mine, LIVE if w == WALKS else '')
+            finally:
+                for k in report: report[k] += mine[k]
+                print(*mine['log'], f"walk {w} {vw['width']}: {mine['states']} states, {len(mine['diffs'])} diffs", sep='\n', flush=True)
     try:
         async with async_playwright() as p:
             b = await p.chromium.launch(**browser.options())
-            for w in ([int(os.environ['ONLY'])] if os.environ.get('ONLY') else range(WALKS + 1)):
-                for vw in ([{'width': int(os.environ['VW']), 'height': 844}] if os.environ.get('VW') else ({'width': 390, 'height': 844}, {'width': 1400, 'height': 900})):
-                    await walk(b, (P1, P2), 1000 + w * 17, vw, STEPS, report, LIVE if w == WALKS else '')
-                    print(f"walk {w} {vw['width']}: states so far {report['states']}, diffs {len(report['diffs'])}", flush=True)
+            widths = [{'width': int(os.environ['VW']), 'height': 844}] if os.environ.get('VW') else [{'width': 390, 'height': 844}, {'width': 1400, 'height': 900}]
+            await asyncio.gather(*(run(b, w, vw) for w in ([int(os.environ['ONLY'])] if os.environ.get('ONLY') else range(WALKS + 1)) for vw in widths))
             await b.close()
     finally:
         [s.kill() for s in srv]
