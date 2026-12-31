@@ -81,15 +81,26 @@ function fanWarHtml(nw){if(race())return raceHtml(nw);const k=foe();if(!k)return
 let bookCrowd=null;
 hookStep('render','fanview.js',{before(){if(tab!=='book')bookCrowd=null}});
 const bookMarks={good:['▲','Positive'],bad:['▼','Drawback'],muted:['–','Context']};
-/* each status stands for one verdict in the reveal (fbVerdict, fbCasVerdict) */
-const bookWords={'Loved it':'Looks strong','Let down':'May let them down','Ignored':'Nothing for them','Big draw':'Big draw','On board':'On board','Tuned out':'May tune out'};
+/* one phrase per status: the verdict the reveal is likeliest to give (fbVerdict, fbCasVerdict), or on a close one, that verdict
+   and the way luck could tip it. An outlined bar (or ▽) is the part that's up to luck. */
+const bookWords={'Loved it':'Looks strong','Let down':'Set to let them down','Ignored':'Nothing for them','Big draw':'Big draw','On board':'On board','Tuned out':'Set to tune out'};
+const bookLuck={up:{'Wanted more':'Within reach','On board':'Could be a big draw','Let down':'May let them down','Tuned out':'May tune out'},
+ down:{'Loved it':'Should land','Big draw':'Likely a big draw','Wanted more':'Shaky','On board':'Shaky'}};
 function bookStatus({vd,taste,close,unfinished,loses,promoAppearance}){
  if(vd==='Tuned out'&&unfinished)return 'Not enough yet';
  if(vd==='Ignored'&&unfinished)return 'Nothing for them yet';
- const word=promoAppearance?'Promo appearance':vd==='Wanted more'?(taste?'A taste':'Just short'):bookWords[vd];
- return word+(loses?' · May lose fans':close?' · Could go either way':'');
+ if(promoAppearance)return 'Promo appearance';
+ if(loses)return (taste?'A taste':'Just short')+' · May lose fans';
+ return close&&bookLuck[close][vd]||(vd==='Wanted more'?(taste?'A taste':'Just short'):bookWords[vd]);
 }
-const bookMark=detail=>detail.promoAppearance?'Promo':detail.vd==='Let down'||detail.loses||(detail.vd==='Tuned out'||detail.vd==='Ignored')&&!detail.unfinished?'▼':'<i></i><i></i>';
+const bookWarns=d=>d.vd==='Let down'||!!d.loses||(d.vd==='Tuned out'||d.vd==='Ignored')&&!d.unfinished;
+function bookMark(d){
+ if(d.promoAppearance)return 'Promo';
+ if(bookWarns(d))return `<svg viewBox="0 0 12 9"${d.close==='up'&&!d.loses?' class="luck"':''}><path d="M1.5 1.5h9L6 7.5z"/></svg>`;
+ const luck=d.close==='up'?d.level:d.close==='down'?d.level-1:-1;
+ return [0,1].map(i=>`<i class="${i===luck?'luck':i<d.level?'on':''}"></i>`).join('');
+}
+const bookTone=d=>d.promoAppearance?'':bookWarns(d)||d.level&&d.close==='down'&&d.level<2?'warnt':d.level===2||d.level&&d.close==='up'?'sure':'';
 function bookRead(panel,rord,coverage){
  const read=panel.querySelector('#fb-book-read');
  const detail=coverage[bookCrowd];
@@ -97,7 +108,7 @@ function bookRead(panel,rord,coverage){
  const sources=new Set(notes.flatMap(note=>note.slots));
  if(detail)read.style.setProperty('--crowd-color',FG_C[bookCrowd]);
  read.hidden=!detail;
- const html=detail?`<div class="fb-book-summary"><strong>${FG_N[bookCrowd]}</strong><span>${bookStatus(detail)}</span></div>
+ const html=detail?`<div class="fb-book-summary"><strong>${FG_N[bookCrowd]}</strong><span class="${bookTone(detail)}">${bookStatus(detail)}</span></div>
   <ul role="list">${notes.map(({tone,text})=>{
    const [mark,label]=bookMarks[tone];
    return `<li><span class="${tone}" role="img" aria-label="${label}">${mark}</span>${esc(text)}</li>`;
