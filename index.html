@@ -178,7 +178,17 @@ function endFeud(k,how,ic){if(ic==='💥'&&S.aiProg)S.aiProg.forEach(p=>{if(!p.a
 function showMigrate(){if(S&&S.phase==='season'&&!S.fa){S.fa={};marketTick(undefined,true)}cardMigrate();if(!S||S.fullShow)return;S.fullShow=true;S.showIdx=0;if(S.phase==='season'&&S.card)S.card={p:emptyCard(curShow().ppv),ai:null}}
 /* in-ring corrections for Showmen who are elite workers (v61): applied once to existing saves, on top of any progress since */
 const RING_FIX={'jay-white':4,'adam-cole':4,'orange-cassidy':4,'mercedes-mone':2,'toni-storm':3,'christian-cage':2};
-function dataUpdate(st){if(typeof crossGone==='function')crossGone(st);if(st&&st.as&&(st.asT||0)<2&&typeof asTitles==='function'){asTitles(st);st.asT=2}/* v572: All Stars games from before the era belts */
+/* v1202: the wrestlers added in December 2026 join free agency once in 2026 games already under way (st.ros). Anyone already
+   signed, on an ROH roster or retired stays as they are, and nobody else is touched. Someone who was a scouting prospect (Ali)
+   leaves the boards, tapes and watchlists, so the same person can't be signed twice. */
+const ROS_ADD=['mustafa-ali','anthony-bowens','grayson-waller','zilla-fatu','noam-dar','romeo-moreno','shiloh-hill','kelani-jordan','kendal-grey','wren-sinclair','izzi-dame'];
+function rosterAdd(st){if(!st||!st.w||st.as||st.sbs||(st.ros||0)>=1)return;st.ros=1;const inFarm=id=>Object.values(st.farm||{}).some(f=>f&&f.r&&f.r[id]),gone=new Set((st.retired||[]).map(r=>slug(r.n)));let n=0;
+ RAW.trim().split('\n').forEach(l=>{const x=mkW(l.trim()),id=x.id;if(!ROS_ADD.includes(id)||st.w[id]||inFarm(id)||gone.has(id))return;if(oneDiv(st)&&x.g==='F'){x.sx='F';x.g='M'}st.w[id]=x;n++;
+  [st].concat(Object.values(st.priv||{})).forEach(p=>{if(!p)return;const s=p.scout;if(s)['l','roh','intl'].forEach(k=>{if(Array.isArray(s[k]))s[k]=s[k].filter(w=>!w||w.id!==id)});
+   ['tapes','follow'].forEach(k=>{if(Array.isArray(p[k]))p[k]=p[k].filter(t=>!t||!t.w||t.w.id!==id)})})});
+ if(!n)return;st.teams=st.teams||[];['Ultranueva','WrenQCC'].forEach(tn=>{const t=TEAMS.find(t=>t[0]===tn);if(t&&!st.teams.some(x=>x.n===tn)&&t[2].every(id=>st.w[id]&&!st.w[id].own))st.teams.push({id:'t-'+slug(tn),n:tn,type:t[1],m:t[2].slice()})});
+ (st.news=st.news||[]).push({w:st.week,t:`🆕 Roster update (${DATA_AS_OF}): ${n} new arrival${n===1?'':'s'} joined free agency.`})}
+function dataUpdate(st){rosterAdd(st);if(typeof crossGone==='function')crossGone(st);if(st&&st.as&&(st.asT||0)<2&&typeof asTitles==='function'){asTitles(st);st.asT=2}/* v572: All Stars games from before the era belts */
  if(!st||!st.w||(st.dataV||1)>=DATA_V)return;if(st.as||st.sbs){st.dataV=DATA_V;return}/* All Stars and Meatopia saves keep their own roster */let n=0;
  if((st.dataV||1)<6)for(const id in RING_FIX){const w=st.w[id];if(!w)continue;const d=RING_FIX[id];w.ring=Math.min(99,w.ring+d)}
  REMOVED.forEach(id=>{if(!st.w[id])return;delete st.w[id];(st.teams||[]).forEach(t=>t.m=t.m.filter(x=>x!==id));Object.values(st.titles||{}).forEach(t=>{if(t.holders.includes(id))t.holders=[]});
@@ -1195,7 +1205,7 @@ function newGame(gm,rival,diff,online,opt){
  (SB?[]:AS?AS_TEAMS:TEAMS).forEach(([n,type,m])=>{const mm=m.filter(id=>S.w[id]);if(mm.length>=2)S.teams.push({id:'t'+(S.nid++),n,type,m:mm})});
  ensureTraits(S);
  /* a new game is a fresh season of TV: everyone starts healthy and there are no feuds yet (real-life feuds and injuries are not carried in) */
- S.fullShow=true;feudInit(S);S.dataV=DATA_V;
+ S.fullShow=true;feudInit(S);S.dataV=DATA_V;S.ros=1;
  if(online)S.diff='normal';
  if(online)mpInitSeats(online.n||2);
  titleSplit(S,online?localSeats():['p','ai']);
