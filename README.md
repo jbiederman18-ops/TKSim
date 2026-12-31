@@ -565,6 +565,7 @@ A feud only becomes a **🔥🔥🔥 blood feud** (75 heat) once you give it a *
 - **🎮 Your games and Settings polish (v1017).** Every saved game's card shows its mode, your three biggest stars and your show's name in its own look, and the whole list is in view on a phone. Settings keeps the way back at the top and its saves in one column.
 - **🎨 New looks in games under way (v1018).** Meatopia games you've already started show the cast's newest looks, on every card, in the ring and in Your games. Looks you changed yourself stay as you made them.
 - **💪 Create a wrestler, refitted (v1019).** Every outfit, pattern, hat, neckpiece and prop is redrawn to fit every build. Bare chests and stomachs, waists and hips, arms and hands are redrawn too, for created wrestlers, prospects and the whole Meatopia cast.
+- **⚡ Run-in costs at a glance (v1193).** Run-in choices show their stamina cost as ⚡−3 or ⚡−5.
 - **👑 A cleaner Win button (v1192).** Momentum changes show where your choice makes a difference: the Finish tab, a squash's sheet, and run-ins, which now show when the loser's momentum is protected.
 - **🎛️ Nearly hot, nearly cold (v1191).** A faded momentum dial on a card shows who's a step away from getting hot or going cold.
 - **🙂 Faces you can read (v1190).** The mood and reaction faces are solid now, with bigger eyes and mouths, and each mood has its own colour: Thrilled is green, Restless yellow, Unhappy orange, and Angry and Ready to walk red.

@@ -565,16 +565,18 @@ function riPickHtml(d,p){
  return back(`${said}${at==='end'?'':` · ${arrival?'runner ':''}${staminaCost(cost)}${hit}`}`)
   +(cards?`<div class="tcgrid">${cards}</div>`:'<div class="tcempty">Nobody is free to run in.</div>');
 }
+/* the stamina a run-in tile costs, under its text like Stands tall's momentum */
+const riFat=(n,who='')=>`<span class="momc" role="img" aria-label="${who?who+' loses':'costs'} ${n} stamina">${who?`<em>${who}</em>`:''}${staminaCost(n)}</span>`;
 const RI_KINDS={
  cost:['During the match','Interfere','Cost someone the match.'],
- attack:['After the bell','Attack',`Lay someone out. They lose ${RUNIN_ATTACK_FAT} stamina.`],
+ attack:['After the bell','Attack','Lay someone out.',riFat(RUNIN_ATTACK_FAT,'Target')],
  save:['','Make the save','Drive back an attacker.'],
  backup:['','Back someone up','Join a side. Builds a little heat.']
 };
 function riKindTile(d,k,p,none=''){
- const [kicker,title,text]=RI_KINDS[k], open=p.at==='open';
+ const [kicker,title,text,chip='']=RI_KINDS[k], open=p.at==='open';
  const why=none||(riOptions(d,{...p,k},'t').length?'':k==='cost'?'Pick the match winner first.':'Nobody has attacked yet.');
- return riTile({x:`a:kind|${k}`,k:open?kicker:'',n:title,d:why||text,c:why?'':fbRiWarn(k,d),on:p.k===k,dis:!!why});
+ return riTile({x:`a:kind|${k}`,k:open?kicker:'',n:title,d:why||text,c:why?'':chip+fbRiWarn(k,d),on:p.k===k,dis:!!why});
 }
 function riHtml(i){
  const d=card()[i].d, p=riPick(d);
@@ -628,8 +630,8 @@ function riHtml(i){
  const next={at:beats.length};
  const free=riOptions(d,{...next,k:'attack'},'x').length;
  const add=end?.k==='save'?'':`<div class="tcgx lo">
-  ${tile('add','Add run-in',`Bring out someone else. They lose ${RUNIN_FAT} stamina.`,{why:full||(free?'':'Nobody is free to run in.')})}
-  ${tile('fight','Fight back',`Someone in the ring goes after an attacker. They lose ${CHAOS_FIGHT_FAT} stamina.`,{why:full,warn:'fight'})}
+  ${tile('add','Add run-in','Bring out someone else.',{chip:riFat(RUNIN_FAT),why:full||(free?'':'Nobody is free to run in.')})}
+  ${tile('fight','Fight back','Someone in the ring goes after an attacker.',{chip:riFat(CHAOS_FIGHT_FAT),why:full,warn:'fight'})}
  </div>`;
  const brawl=fxOf({...plan,end:{k:'pull'},last:null}).find(f=>f.src==='end');
  return `<div class="tcrun" id="tc-ri-main">${crowd}
