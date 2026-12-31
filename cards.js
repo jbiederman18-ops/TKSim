@@ -556,20 +556,24 @@ function riPickHtml(d,p){
   return tcCard(W_(id),{cls:on?'pickd':'',tab:on?'Picked':h>=1?`🔥 ${h}`:'',tabc:on?'must':h>=20?'feud':'hot',used:used?.has(id),attr:`data-tcx="a:pick|${esc(id)}"`});
  }).join('');
  const cost=k==='fight'?CHAOS_FIGHT_FAT:RUNIN_FAT;
- const hit=k==='attack'&&step!=='protect'?` · target ${staminaCost(RUNIN_ATTACK_FAT)}`:'';
+ /* each cost sits beside whoever pays it: by name once they're picked, runner or victim until then */
+ const spend=staminaCost(cost), hit=k==='attack'?staminaCost(RUNIN_ATTACK_FAT):'';
+ const knownX=!!p.x&&step!=='x', knownT=!!p.t&&step!=='t';
+ const pays=[!arrival||step==='t'&&knownX?'':`${knownX?name(p.x):'runner'} ${spend}`,
+  !hit||at==='open'&&step==='x'?'':`${knownT?name(p.t):'victim'} ${hit}`].filter(Boolean);
  const said=at==='end'?`They get the closing shot ${momChip(CHAOS_TALL_MOM)}`
   :step==='protect'?`${name(p.x)} drives back ${name(p.t)}`
-  :at==='open'&&step==='x'?k==='cost'?`Costing ${name(p.t)} the match`:`Attacking ${name(p.t)}`
-  :step==='t'&&p.x?`${name(p.x)} ${arrival?'runs in':'fights back'}`
+  :at==='open'&&step==='x'?k==='cost'?`Costing ${name(p.t)} the match`:`Attacking ${name(p.t)} ${hit}`
+  :step==='t'&&p.x?`${name(p.x)} ${arrival?'runs in':'fights back'} ${spend}`
   :{cost:'Interfere',attack:'Attack',save:'Make the save',backup:'Back someone up',fight:'Fight back'}[k];
- return back(`${said}${at==='end'?'':` · ${arrival?'runner ':''}${staminaCost(cost)}${hit}`}`)
+ return back([said,...(at==='end'?[]:!arrival&&step==='x'?[spend]:pays)].join(' · '))
   +(cards?`<div class="tcgrid">${cards}</div>`:'<div class="tcempty">Nobody is free to run in.</div>');
 }
 /* the stamina a run-in tile costs, under its text like Stands tall's momentum */
 const riFat=(n,who='')=>`<span class="momc" role="img" aria-label="${who?who+' loses':'costs'} ${n} stamina">${who?`<em>${who}</em>`:''}${staminaCost(n)}</span>`;
 const RI_KINDS={
  cost:['During the match','Interfere','Cost someone the match.'],
- attack:['After the bell','Attack','Lay someone out.',riFat(RUNIN_ATTACK_FAT,'Target')],
+ attack:['After the bell','Attack','Lay someone out.',riFat(RUNIN_ATTACK_FAT,'Victim')],
  save:['','Make the save','Drive back an attacker.'],
  backup:['','Back someone up','Join a side. Builds a little heat.']
 };
