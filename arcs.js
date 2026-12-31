@@ -1933,7 +1933,7 @@ const ARC_GEN={bastard:'{A} is revealed to be the illegitimate child of a vetera
  souffle:"{A} suddenly starts giving presents to children in the crowd, hugging {A:their} opponents lovingly and baking apology soufflés for everyone {A:they}'s wronged. Many are getting on board, but one rival is still suspicious something is amiss"};
 for(const k in ARC_STORY)(ARC_STORY[k]||[]).forEach(x=>{const g=ARC_GEN[k+'/'+x.id]||ARC_GEN[x.id];if(g&&!x.gen)x.gen=g});
 /* ---- v451: arcs from Josh's fifth round of storylines (the friend's ideas, with Josh's edits). Each lays out its own stops. ---- */
-{const ARC_PAIN_FAT=12,ARC_LIKE_X=[.25,.4],ARC_LIKE_WK=8,ARC_OIL_WK=[30,35];window.ARC_LIKE_WK=ARC_LIKE_WK;
+{const ARC_PAIN_FAT=12,ARC_LIKE_X=[.25,.4],ARC_LIKE_WK=8,ARC_OIL_WK=[10,5]/* offered from this many weeks before the year's end to this many: 22-27 of 32, 30-35 in a classic 40-week year */;window.ARC_LIKE_WK=ARC_LIKE_WK;
  const vig=(s,a)=>s.kind==='promo'&&s.type==='vignette'&&s.a===a.a;vig.vig=1;const pVig=a=>[{kind:'promo',type:'vignette',a:a.a}];
  const tog=(s,a)=>sTog(s,a.a,a.b);const pTog=(t,bFirst)=>a=>[{kind:'promo',type:t,a:bFirst?a.b:a.a,b:bFirst?a.a:a.b}];
  const withB=(s,a)=>s.kind==='match'&&s.ids.includes(a.a)&&s.ids.includes(a.b);
@@ -1998,7 +1998,7 @@ for(const k in ARC_STORY)(ARC_STORY[k]||[]).forEach(x=>{const g=ARC_GEN[k+'/'+x.
  oil:{lane:'mic',i:'🕎',n:'Festival of Lights',bstep:0,gets:'Mic, popularity and chemistry with {B}',
   d:'{B} knows a thing or two about the Torah, and teaches {A} the true meaning of Hanukkah: the story, the fight of the few against the many, and the miracle of the lights.',
   payoff:'A tag win with {B}: the miracle',
-  pick:A=>S.week>=ARC_OIL_WK[0]&&S.week<=ARC_OIL_WK[1]?{}:null,
+  pick:A=>S.week>=SEASON-ARC_OIL_WK[0]&&S.week<=SEASON-ARC_OIL_WK[1]?{}:null,
   stops:[{n:'The story',b:'A Sit-Down Interview with {B}: the story of the Maccabees',s:(s,a)=>s.kind==='promo'&&s.type==='interview'&&tog(s,a),p:pTog('interview',1)},
    {n:'The few against the many',b:'A tag match with {B}',s:(s,a)=>sSame(s,a.a,a.b),p:a=>[{kind:'match',type:'tag',side:[a.a,a.b],n:2}]},
    {n:'The lights',b:'A Backstage Vignette: {A:they} lights the menorah',s:vig,p:pVig}],

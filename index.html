@@ -803,7 +803,7 @@ const hasPic=w=>hasPhoto(w)&&!(lookOwn(w)&&!phKey(w)&&!repoPhoto(w));
 function loadRepoPhotos(){if(typeof fetch==='undefined')return;fetch('photos/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(m=>{const files=(m&&m.photos)||m||{};const map={};
  const ws=S?Object.values(S.w):[];
  Object.entries(files).forEach(([k,f])=>{if(typeof f!=='string')return;map[k]='photos/'+f;if(ws.length&&!ws.some(w=>repoKey(w)===k)){const w=matchFile(k);if(w&&!map[repoKey(w)])map[repoKey(w)]='photos/'+f}});
- REPO=map;if(S)render();
+ REPO=map;if(S&&document.readyState!=='loading')render();/* still loading? the first draw shows them (see loadImg) */
  if(navigator.onLine!==false)Object.values(map).reduce((pr,u)=>pr.then(()=>fetch(u).catch(()=>{})),Promise.resolve())}).catch(()=>{})}
 function face(w){return w?`<span class="fav a${w.al}">${portrait(w)}</span>`:''}
 function wcard(w,o){o=o||{};const fdv=o.feud&&o.feud.h>=1?o.feud:null;const tier=fdv?heatTier(fdv.h):-1;const inSeason=S&&(S.phase==='season'||S.phase==='over');const showSta=w.own&&inSeason&&!o.noSta;const bars=!inSeason;const compact=inSeason&&!o.full;const inf=o.info!=null?o.info:compact?'':(w.rookie?'Rookie':'');/* v357: style lives on the detail screen, not the card */

@@ -79,4 +79,5 @@ A check that starts a game on real screens and isn't about the tutorial calls `t
 
 ## Known failures
 Failures on main that aren't yours to debug unless that's the task. Add one (check, setup, what it says, since which version) when you confirm it on the commit before yours; remove it when it's fixed.
-- `boot`, rarely: "fbNight" or "fanWarHtml is not defined" after a reload (seen on v1192 and v1198). `loadRepoPhotos` (index.html) and `loadRepoBelts` (belts.js) redraw while scripts are still loading, so a slow file breaks Home until the first full draw. They need the `document.readyState!=='loading'` guard `loadImg` got in v610.
+
+None right now.
