@@ -4,14 +4,14 @@
 
     pip install mediapipe opencv-python-headless
     python3 tools/face-fit.py            # ~30 s; everything runs on this computer, no photo leaves it
-    python3 tools/face-fit.py --fetch    # first downloads the live pack into build/pack/ (public, ~84 MB)
+    python3 tools/face-fit.py --fetch    # first downloads the live pack into build/pack/ (public, ~22 MB)
 
 Run it after tools/photo-pack.py has written a new build/pack/. It fetches two small finder models into build/models/ once.
 A face is only believed where a head can be: in the top of the photo and of a plausible size (a bare chest can pass for a face).
 What no finder can read, mostly masks, is measured by eye in HAND; a photo still without a face is listed at the end: add a line
 for it, then look at real cards.
 """
-import base64, glob, json, math, multiprocessing, os, re, statistics, sys, urllib.parse, urllib.request
+import base64, json, math, multiprocessing, os, re, statistics, sys, urllib.parse, urllib.request
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 PACK, MODELS = os.path.join(ROOT, 'build/pack'), os.path.join(ROOT, 'build/models')
 MP = 'https://storage.googleapis.com/mediapipe-models/'
@@ -44,13 +44,6 @@ HAND = {
 }
 
 
-def pack_hash(s):  # packHash() in packsync.js
-    x = 0x811c9dc5
-    for c in s.encode('latin1'):
-        x = ((x ^ c) * 0x01000193) & 0xffffffff
-    return format(x, 'x')
-
-
 def get(url, to):
     with urllib.request.urlopen(url) as r: d = r.read()
     with open(to, 'wb') as o: o.write(d)
@@ -60,8 +53,27 @@ def fetch_pack():
     os.makedirs(PACK, exist_ok=True)
     b = re.search(r'storageBucket:\s*"([^"]+)"', open(os.path.join(ROOT, 'firebase-config.js')).read())[1]
     u = lambda f: f'https://firebasestorage.googleapis.com/v0/b/{b}/o/{urllib.parse.quote("pack/" + f, safe="")}?alt=media'
-    get(u('index.json'), os.path.join(PACK, 'index.json'))
-    for c in json.load(open(os.path.join(PACK, 'index.json')))['chunks']: get(u(c['f']), os.path.join(PACK, c['f']))
+    get(u('index2.json'), os.path.join(PACK, 'index2.json'))
+    for c in json.load(open(os.path.join(PACK, 'index2.json')))['files']: get(u(c['f']), os.path.join(PACK, c['f']))
+
+
+def read_pack():
+    """every card photo of the pack: {key: (data URL, its hashes: first the real one, then the small version's)}"""
+    out = {}
+    p = os.path.join(PACK, 'index2.json')
+    for c in json.load(open(p))['files'] if os.path.exists(p) else []:
+        b, at = open(os.path.join(PACK, c['f']), 'rb').read(), 0
+        for k, h, n, *_ in c['p']:
+            if not k.startswith(('cut:', 'belt:')):
+                out[k] = 'data:image/webp;base64,' + base64.b64encode(b[at:at + n]).decode(), [h] + (out[k][1] if k in out else [])
+            at += n
+    return out
+
+
+def old_hashes():
+    """the hashes already in facefit.js, oldest first: phones can still hold an earlier version of a photo that hasn't changed"""
+    t = open(os.path.join(ROOT, 'facefit.js'), encoding='utf8').read()
+    return {k: h.split('/') for k, h in re.findall(r'(?:^|`)([a-z0-9:-]+)\|([0-9a-f/]+)\|', t, re.M)}
 
 
 def measure(items):
@@ -162,16 +174,19 @@ def main():
     os.makedirs(MODELS, exist_ok=True)
     for f, u in MODEL.items():
         if not os.path.exists(os.path.join(MODELS, f)): get(u, os.path.join(MODELS, f))
-    items = sorted((k, v) for f in glob.glob(os.path.join(PACK, 'p-*.json')) for k, v in json.load(open(f)).items() if not k.startswith(('cut:', 'belt:')))
+    pack, old = read_pack(), old_hashes()
+    items = sorted((k, v) for k, (v, _) in pack.items())
+    # a photo whose real version is already listed is the same picture: its older versions stay listed
+    hashes = {k: '/'.join(dict.fromkeys((old[k] if h[0] in old.get(k, []) else []) + h)) for k, (_, h) in pack.items()}
     if not items: raise SystemExit('build/pack/ is empty: run tools/photo-pack.py first, or pass --fetch')
     n = min(4, os.cpu_count() or 1)
     with multiprocessing.get_context('spawn').Pool(n) as pool:
         got = dict(r for l in pool.map(measure, [items[i::n] for i in range(n)]) for r in l)
-    lines = [line(k, pack_hash(v), got[k]) for k, v in items if got[k]]
+    lines = [line(k, hashes[k], got[k]) for k, v in items if got[k]]
     with open(os.path.join(ROOT, 'facefit.js'), 'w') as o:
         o.write("""/* Where the face sits in each photo of the shared pack (v971), so a pixel hairstyle or outfit (pieces.js) and an arc's prop
    (props.js) land in the right place.
-   One line a photo: its key | the photo's hash (packHash: a player's own photo never matches) | the face's middle, across | the
+   One line a photo: its key | its hashes (packHash: a player's own photo never matches; one for each version the pack has had) | the face's middle, across | the
    eye line, down (both on a 480x640 card) | its size in % of the pixel face | its tilt in degrees | the head's middle, across, and
    its size in % (hair and hats) | the shoulders' middle, across, half their width, the chin and the shoulder line, down (outfits)
    | the upper lip, across and down | the top of the shoulder on the right, across and down

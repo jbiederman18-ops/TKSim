@@ -2,7 +2,10 @@
    The pack lives in Firebase Storage, folder pack/ of the bucket in firebase-config.js (v775; it was photos/pack/ in
    the repo before). tools/photo-pack.py writes it from a Photo Studio export into build/pack/, and you upload that. The device imports what it's missing at launch, or as soon as the title hand needs it (IMG, IndexedDB),
    exactly like importing the pack by hand: card photos, All Stars photos, cut-outs and belts. The index lists every
-   photo with a hash of its data URL, and only the chunks holding something new are downloaded.
+   photo with a hash of its data URL, and only the files holding something new are downloaded.
+   - v1216: photos come as WebP (index2.json, b-*.bin: the pictures' own bytes, a quarter of the size). First a small
+     version of every wrestler and belt, then the real ones in their place, then the cut-outs. A browser without WebP
+     gets the first pack (index.json, p-*.json: JPEG), and so does everyone until the new one is online.
    - A player's own photo always wins. A photo the pack put there is replaced when the pack updates it.
    - A cut-out only comes along with the pack's own card photo (it has to match the card it was cut from, see cut.js).
    - A pack photo the player deleted stays deleted. Nearly all of them gone at once is lost storage, not a choice, so
@@ -22,50 +25,71 @@ function packSync(){return PACKING||(PACKING=loadPhotoPack().then(done=>{
  if(!done&&PACKTRY<3)setTimeout(packAgain,[10000,60000,300000][PACKTRY++])
 }))}
 function packAgain(){if(!PACKLEFT)return;PACKLEFT=false;PACKING=null;packSync()}
-/* Gives up only when nothing has arrived for 15 seconds: a file is about 6 MB, which a slow connection needs longer for. */
-async function packJson(url,cache){
+/* Gives up only when nothing has arrived for 15 seconds: a slow connection needs longer than that for a whole file. */
+async function packBlob(url,cache){
  const controller=new AbortController();let timer;const wait=()=>{clearTimeout(timer);timer=setTimeout(()=>controller.abort(),15000)};wait();
- try{const response=await fetch(url,{cache,signal:controller.signal});if(!response.ok)throw new Error('photo pack: '+response.status);
+ try{const response=await fetch(url,{cache,signal:controller.signal});if(!response.ok)throw Object.assign(new Error('photo pack: '+response.status),{status:response.status});
   const parts=[],reader=response.body.getReader();for(;;){const {done,value}=await reader.read();if(done)break;wait();parts.push(value)}
-  return await new Response(new Blob(parts)).json()}
+  return new Blob(parts)}
  finally{clearTimeout(timer)}
 }
+const packJson=async(url,cache)=>new Response(await packBlob(url,cache)).json();
+/* can this browser show a WebP? (iPhones since iOS 14) */
+const packWebp=()=>new Promise(r=>{const i=new Image();i.onload=()=>r(i.width===1);i.onerror=()=>r(false);i.src='data:image/webp;base64,UklGRkoAAABXRUJQVlA4WAoAAAAQAAAAAAAAAAAAQUxQSAwAAAARBxAR/Q9ERP8DAABWUDggGAAAABQBAJ0BKgEAAQAAAP4AAA3AAP7mtQAAAA=='});
+/* the pack's files, in the order to fetch them: {f, p:[[key, hash, bytes, a cut-out's mark]]}, or null */
+async function packIndex(){
+ if(await packWebp())try{const ix=await packJson(packUrl('index2.json'),'no-cache');if(ix&&Array.isArray(ix.files)){try{lsPut(PACK_KEY+'2','1')}catch(e){}return ix.files}}
+  catch(e){if(e.status!==404&&e.status!==403)throw e;if(localStorage.getItem(PACK_KEY+'2'))return null/* it was there before: don't go back to the big ones */}
+ const ix=await packJson(packUrl('index.json'),'no-cache');return ix&&Array.isArray(ix.chunks)?ix.chunks.map(c=>({f:c.f,p:Object.entries(c.h),json:1})):null}
+/* one file's photos, as data URLs by key */
+async function packFile(file){const b=await packBlob(packUrl(file.f));if(file.json)return new Response(b).json();
+ const a=new Uint8Array(await b.arrayBuffer()),o={};let at=0;if(a.length!==file.p.reduce((n,x)=>n+x[2],0))throw new Error('photo pack: '+file.f+' is cut short');
+ for(const [k,,len,tk] of file.p){let s='';const end=at+len;for(;at<end;at+=32768)s+=String.fromCharCode.apply(null,a.subarray(at,Math.min(end,at+32768)));at=end;
+  o[k]='data:image/webp;'+(tk?'tk='+tk+';':'')+'base64,'+btoa(s)}
+ return o}
 /* true: nothing left to fetch. false: something didn't arrive, worth another try. */
-async function loadPhotoPack(){if(typeof fetch==='undefined')return true;if(navigator.onLine===false)return false;
- let n=0,left=false;
+async function loadPhotoPack(){if(typeof fetch==='undefined'||!packUrl(''))return true;if(navigator.onLine===false)return false;
+ let left=false,drew=false;const added=new Set();
  try{await (IMGREADY||Promise.resolve());
-  const u=packUrl('index.json');if(!u)return true;const ix=await packJson(u,'no-cache');if(!ix||!Array.isArray(ix.chunks))return true;
+  const ix=await packIndex();if(!ix)return true;
   const mem=PSAVED===null;
   let seen={};if(!mem)try{seen=JSON.parse(localStorage.getItem(PACK_KEY)||'{}')||{}}catch(e){}
   const keep=()=>{if(!mem)try{lsPut(PACK_KEY,JSON.stringify(seen))}catch(e){}};
-  const want={},where={};ix.chunks.forEach(c=>{for(const k in c.h){want[k]=c.h[k];where[k]=c.f}});
+  /* want: each photo's real version, the last one listed. small: the one that comes before it, if there is one */
+  const want={},small={};ix.forEach(c=>c.p.forEach(([k,h])=>{if(want[k])small[k]=want[k];want[k]=h}));
   const had=Object.keys(seen).filter(k=>want[k]&&!k.startsWith('cut:'));
   if(had.length>=20&&had.filter(k=>IMG[k]!=null).length<had.length*.1)seen={};
   const keys=Object.keys(want).filter(k=>seen[k]!==want[k]).sort((a,b)=>a.startsWith('cut:')-b.startsWith('cut:'));
   if(!keys.length)return true;
-  const take=new Set();let i=0;
+  /* was: what each photo to fetch looked like, so one the player changes or removes meanwhile is left alone */
+  const take=new Set(),was={};let i=0;
   for(const k of keys){if(++i%20===0)await new Promise(r=>setTimeout(r,0));/* hashing ~100 KB strings: let the game breathe */
-   const have=IMG[k];
+   const have=was[k]=IMG[k];
    if(k.startsWith('cut:')){const b=k.slice(4);const bh=take.has(b)?want[b]:IMG[b]!=null?packHash(IMG[b]):null;
     if(bh===want[b]&&have!=null&&packHash(have)===want[k]){seen[k]=want[k];continue}
     if(bh===want[b])take.add(k);else seen[k]=want[k];continue}
    if(have==null){if(seen[k])seen[k]=want[k];else take.add(k);continue}
    const hh=packHash(have);
-   if(hh!==want[k]&&seen[k]&&hh===seen[k])take.add(k);/* an older pack photo: update it */
+   if(hh!==want[k]&&(seen[k]&&hh===seen[k]||hh===small[k]))take.add(k);/* an older pack photo, or the small one: update it */
    else seen[k]=want[k]/* already have it, or it's the player's own */}
   keep();if(!take.size)return true;
-  const files=[...new Set([...take].map(k=>where[k]))];let bad=0,drawn=0;
-  /* v1215: the first file comes alone, so photos show soonest on a slow connection; after it, three download at a time */
-  const coming=[];const fetchTo=n=>{while(coming.length<Math.min(n,files.length)){const p=packJson(packUrl(files[coming.length]));p.catch(()=>{});coming.push(p)}};
-  for(let i=0;i<files.length;i++){let c;fetchTo(i?i+3:1);try{c=await coming[i];coming[i]=null;bad=0}catch(e){left=true;if(++bad>1||navigator.onLine===false)break;continue}/* two in a row: the connection is down */
-   const got=Object.keys(c).filter(k=>take.has(k)&&typeof c[k]==='string'&&c[k].startsWith('data:image/'));if(!got.length)continue;
-   const old={};got.forEach(k=>{old[k]=IMG[k];IMG[k]=c[k];if(mem)PMEM[k]=c[k]});
-   if(!mem&&!await saveImgNow()){got.forEach(k=>{if(old[k]==null)delete IMG[k];else IMG[k]=old[k]});toast('Not enough storage on this device for the shared photos.');left=false;break}
-   got.forEach(k=>{if(k.startsWith('cut:')&&IMG[k]==null&&IMG[k.slice(4)]==null){left=true;return}/* its card photo hasn't come yet (cut.js dropped it) */
-    seen[k]=want[k];if(!k.startsWith('cut:'))n++});keep();
-   if(Date.now()-drawn>4000){drawn=Date.now();packShow()}}
+  /* a small version is only for a wrestler with no photo yet */
+  const needs=(k,h)=>take.has(k)&&(h===want[k]||was[k]==null);
+  const files=ix.filter(c=>c.p.some(([k,h])=>needs(k,h)));let bad=0,drawn=0;
+  /* v1215: the first file comes alone, so photos show soonest on a slow connection; after it, four download at a time */
+  const coming=[];const fetchTo=n=>{while(coming.length<Math.min(n,files.length)){const p=packFile(files[coming.length]);p.catch(()=>{});coming.push(p)}};
+  for(let i=0;i<files.length;i++){let c;fetchTo(i?i+4:1);try{c=await coming[i];coming[i]=null;bad=0}catch(e){left=true;if(++bad>1||navigator.onLine===false)break;continue}/* two in a row: the connection is down */
+   const got=files[i].p.filter(([k,h])=>needs(k,h)&&typeof c[k]==='string'&&c[k].startsWith('data:image/')).filter(([k])=>{
+    if(k.startsWith('cut:')||IMG[k]===was[k])return true;take.delete(k);seen[k]=want[k];return false/* theirs now */});if(!got.length)continue;drew=true;
+   const old={},cuts={};got.forEach(([k])=>{const q='cut:'+k;old[k]=IMG[k];if(want[q])cuts[q]=IMG[q];IMG[k]=c[k];if(mem)PMEM[k]=c[k];
+    if(old[k]!=null&&want[q]&&window.cutMove){cutMove(k,old[k]);if(mem&&IMG[q])PMEM[q]=IMG[q]}});
+   const back=(k,v)=>{if(v==null)delete IMG[k];else IMG[k]=v};
+   if(!mem&&!await saveImgNow()){got.forEach(([k])=>back(k,old[k]));Object.keys(cuts).forEach(k=>back(k,cuts[k]));toast('Not enough storage on this device for the shared photos.');left=false;break}
+   got.forEach(([k,h])=>{if(k.startsWith('cut:')&&IMG[k]==null){left=true;return}/* its card photo hasn't come yet (cut.js dropped it) */
+    seen[k]=h;if(!k.startsWith('cut:')){if(old[k]==null)added.add(k);was[k]=c[k]}});keep();
+   if(Date.now()-drawn>4000||!i){drawn=Date.now();packShow()}}
  }catch(e){console.warn('photo pack',e);left=true}
- if(n){if(S)try{render()}catch(e){}toast(`📸 ${n} shared photo${n>1?'s':''} added.`)}
+ const n=added.size;if(drew&&S)try{render()}catch(e){}if(n)toast(`📸 ${n} shared photo${n>1?'s':''} added.`);
  return !left}
 /* photos so far, while the rest download: on the menu, or on a screen nobody is in the middle of using */
 function packShow(){try{if(typeof titleUp==='function'&&titleUp())titleRefresh();else if(S&&!busy()&&!(typeof LIVE!=='undefined'&&LIVE))render()}catch(e){}}

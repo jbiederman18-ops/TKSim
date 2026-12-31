@@ -39,12 +39,12 @@ async function small(url){const im=await imgOf(url);if((im.naturalWidth||im.widt
 window.cutWork=()=>[PW,PH];
 /* ---- v562: every cut-out is kept beside its card photo, as IMG['cut:'+id], so the card can be rebuilt on a different
    backdrop: an All Stars game shows it on the 80s laser grid, while the saved card photo (on the gold backdrop) stays
-   exactly as it was for 2026. To stay small it's one JPEG twice the card's height: the wrestler on top, the see-through
+   exactly as it was for 2026. To stay small it's one JPEG (a WebP in the shared pack) twice the card's height: the wrestler on top, the see-through
    mask (white = wrestler) underneath. It's tagged with the card photo it came from (;tk=… in the data URL), and a
    cut-out whose card photo was replaced or deleted is dropped on the next save. */
 const PEND={};
 const tkOf=u=>{const s=u?u.length+':'+u.slice(-24):'';let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
-const cutTk=c=>{const m=/^data:image\/jpeg;tk=([a-z0-9]+);/.exec(c||'');return m?m[1]:''};
+const cutTk=c=>{const m=/^data:image\/(?:jpeg|webp);tk=([a-z0-9]+);/.exec(c||'');return m?m[1]:''};
 function packCut(sub,out){const cw=Math.min(sub.width,PW),ch=Math.round(sub.height*cw/sub.width);const c=canvas(cw,ch*2),x=c.getContext('2d');
  x.fillStyle='#000';x.fillRect(0,0,cw,ch*2);x.imageSmoothingQuality='high';x.drawImage(sub,0,0,cw,ch);
  const t=canvas(cw,ch),tx=t.getContext('2d');tx.drawImage(sub,0,0,cw,ch);const d=tx.getImageData(0,0,cw,ch).data;const m=x.createImageData(cw,ch);
@@ -64,6 +64,8 @@ function cutSync(){try{for(const id in PEND){if(IMG[id]===PEND[id].from){IMG['cu
 hookStep('saveImg','cut.js: kept cut-outs',{before(){cutSync()}});
 hookStep('saveImgNow','cut.js: kept cut-outs',{before(){cutSync()}});
 window.photoHasCut=hasCut;
+/* v1216: the shared pack put another version of the same card photo in place (packsync.js): its cut-out goes with it */
+window.cutMove=(id,from)=>{const q='cut:'+id,c=IMG[q];if(c&&IMG[id]&&cutTk(c)===tkOf(from))IMG[q]=c.replace(/;tk=[a-z0-9]+/,';tk='+tkOf(IMG[id]))};
 /* ---- showing it: in an All Stars game a card with a kept cut-out is rebuilt on the laser grid, once per photo per
    session (as a blob link), and swapped into the page when it's ready. Everything else shows the saved card photo. ---- */
 const GRID={};let GBG=null,GQ=[],GRUN=false;

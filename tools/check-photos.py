@@ -6,7 +6,10 @@ launch, a relaunch, a photo the player deleted, storage that was wiped, fails on
 file, a file that fails once, a connection that never answers, a photo saved before the others have loaded, slow storage,
 where the menu's cards come first, a first request to open it that never answers, and the small copies of the menu's cards:
 kept even when the game is closed right after they show, shown while the storage is silent, replaced when their photo is gone, and saved even when there's no room left for saved games.
-The last case is a saved game: its roster's photos come first, before the menu, and a save partway through loses nothing.
+game-first is a saved game: its roster's photos come first, before the menu, and a save partway through loses nothing.
+small-first, upgrade and no-webp are about the pack itself: small versions come before the real ones and a photo changed in
+between is left alone; a device with the first (JPEG) pack gets the WebP one and keeps its cut-outs; a browser without WebP,
+or a game older than the upload, gets the first pack.
 
     python3 tools/check-photos.py        # about a minute; the cases run at the same time
 """
@@ -15,7 +18,9 @@ import browser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PNG = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==')
-PACK, HITS, FILES = {}, {}, 4
+WEBP = base64.b64decode('UklGRkoAAABXRUJQVlA4WAoAAAAQAAAAAAAAAAAAQUxQSAwAAAARBxAR/Q9ERP8DAABWUDggGAAAABQBAJ0BKgEAAQAAAP4AAA3AAP7mtQAAAA==')
+PACK, HITS, FILES, SMALL, OPEN_UP = {}, {}, 4, 20, set()
+CUTS = ('small-first', 'upgrade', 'no-webp')  # these devices' pack has cut-outs too
 
 
 def fnv(s):
@@ -25,13 +30,39 @@ def fnv(s):
     return format(h, 'x')
 
 
+def mark(url):  # tkOf in cut.js
+    h, s = 5381, ''
+    for c in f'{len(url)}:{url[-24:]}':
+        h = (h * 33 + ord(c)) & 0xffffffff
+    while h:
+        h, r = divmod(h, 36)
+        s = '0123456789abcdefghijklmnopqrstuvwxyz'[r] + s
+    return s
+
+
+def data(kind, body, tk=None):
+    return f'data:image/{kind};' + (f'tk={tk};' if tk else '') + 'base64,' + base64.b64encode(body).decode()
+
+
 def build(ids):
-    chunks = []
-    for i in range(FILES):
-        c = {k: 'data:image/png;base64,' + base64.b64encode(PNG + k.encode()).decode() for k in ids[i::FILES]}
-        PACK[f'p-{i}.json'] = json.dumps(c).encode()
-        chunks.append({'f': f'p-{i}.json', 'h': {k: fnv(v) for k, v in c.items()}})
-    PACK['index.json'] = json.dumps({'type': 'tksim-photo-pack', 'v': 1, 'n': len(ids), 'chunks': chunks}).encode()
+    """The first pack is index.json with four p- files. The second is index2.json: four b- files, where the first 20 wrestlers
+    have a small version, and b-4 with those 20 in full. 'cuts/' holds both again with cut-outs for ten of them."""
+    for at, n in (('', 0), ('cuts/', 10)):
+        old = [{k: data('png', PNG + k.encode()) for k in ids[i::FILES]} for i in range(FILES)]
+        if n:
+            old.append({'cut:' + k: data('jpeg', b'old cut ' + k.encode(), mark(data('png', PNG + k.encode()))) for k in ids[:n]})
+        for i, c in enumerate(old):
+            PACK[f'{at}p-{i}.json'] = json.dumps(c).encode()
+        PACK[at + 'index.json'] = json.dumps({'type': 'tksim-photo-pack', 'v': 1, 'chunks': [{'f': f'p-{i}.json', 'h': {k: fnv(v) for k, v in c.items()}} for i, c in enumerate(old)]}).encode()
+        full = lambda k: WEBP + b'full ' + k.encode()
+        new = [[(k, WEBP + b'small ' + k.encode() if k in ids[:SMALL] else full(k), None) for k in ids[i::FILES]] for i in range(FILES)]
+        new.append([(k, full(k), None) for k in ids[:SMALL]])
+        if n:
+            new.append([('cut:' + k, b'new cut ' + k.encode(), mark(data('webp', full(k)))) for k in ids[:n]])
+        for i, c in enumerate(new):
+            PACK[f'{at}b-{i}.bin'] = b''.join(x[1] for x in c)
+        PACK[at + 'index2.json'] = json.dumps({'type': 'tksim-photo-pack', 'v': 2, 'files': [
+            {'f': f'b-{i}.bin', 'p': [[k, fnv(data('webp', x, m)), len(x)] + ([m] if m else []) for k, x, m in c]} for i, c in enumerate(new)]}).encode()
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -50,13 +81,18 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         try:
             if case == 'stalled':
                 time.sleep(40)
-            if case == 'fails-once' and f == 'p-1.json' and n == 1:
+            if case == 'fails-once' and f == 'b-1.bin' and n == 1:
                 return self.send_error(503)
-            body = PACK[f]
+            if case == 'upgrade' and f == 'index2.json' and 'upgrade' not in OPEN_UP:
+                return self.send_error(404)
+            if (case, f) in (('small-first', 'b-4.bin'), ('upgrade', 'b-5.bin')):
+                while case + f not in OPEN_UP:
+                    time.sleep(.05)
+            body = PACK[('cuts/' if case in CUTS else '') + f]
             self.send_response(200)
             self.send_header('Content-Length', str(len(body)))
             self.end_headers()
-            if case == 'slow' and f == 'p-0.json':
+            if case == 'slow' and f == 'b-0.bin':
                 for i in range(9):  # 18 seconds for one file, never silent for long
                     self.wfile.write(body[i * 50:(i + 1) * 50])
                     self.wfile.flush()
@@ -83,7 +119,7 @@ DISK = """new Promise((res,rej)=>{const r=indexedDB.open('allelitegm',1);r.onerr
 
 async def main():
     from playwright.async_api import async_playwright
-    http.server.ThreadingHTTPServer.request_queue_size = 256  # sixteen games open at once; the usual queue of 5 stalls some
+    http.server.ThreadingHTTPServer.request_queue_size = 256  # nineteen games open at once; the usual queue of 5 stalls some
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler)
     srv.daemon_threads = True
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -99,6 +135,9 @@ async def main():
         async def device(case):
             c = await b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block')
             js = source[:start] + f"function packUrl(f){{return '/fakepack/{case}/'+f}}" + source[end:]
+            if case == 'no-webp':
+                assert 'const packWebp=()=>' in js
+                js = js.replace('const packWebp=()=>', 'const packWebp=()=>false&&')
             await c.route('**/packsync.js', lambda r: r.fulfill(body=js, content_type='text/javascript'))
             return c
 
@@ -121,7 +160,7 @@ async def main():
                 problems.append(f'{case}: {what}; {st}')
 
         def downloads(case):
-            return sum(n for (k, f), n in HITS.items() if k == case and f != 'index.json')
+            return sum(n for (k, f), n in HITS.items() if k == case and not f.startswith('index'))
 
         # the made-up pack uses real wrestlers' ids, so the menu can deal them
         pg = await b.new_page()
@@ -129,7 +168,7 @@ async def main():
         ids = await pg.evaluate("RAW.trim().split('\\n').map(l=>slug(l.trim().split('|')[0])).slice(0,60)")
         await pg.close()
         build(ids)
-        ALL = f"PACKREADY&&Object.keys(IMG).length==={len(ids)}"
+        ALL = f"PACKREADY&&Object.keys(IMG).length==={len(ids)}&&!{json.dumps([data('webp', WEBP + b'small ' + k.encode()) for k in ids[:SMALL]])}.some(u=>Object.values(IMG).includes(u))"
 
         async def filled(case):
             c = await device(case)
@@ -196,7 +235,7 @@ async def main():
             case = 'fails-once'
             c = await device(case)
             pg = await launch(c, case)
-            await until(pg, case, f"PACKREADY&&Object.keys(IMG).length==={len(ids) - len(ids[1::FILES])}", 15, 'one failed file stopped the others')
+            await until(pg, case, f"PACKREADY&&Object.keys(IMG).length==={len(ids) - len([k for k in ids[1::FILES] if k not in ids[:SMALL]])}", 15, 'one failed file stopped the others')
             await until(pg, case, ALL, 20, 'the failed file was not tried again')
 
         async def stalled():
@@ -336,6 +375,63 @@ async def main():
             pg = await launch(c, case, SILENT)
             await until(pg, case, CARDS, 3.5, 'a full save space made the menu wait for the photo storage')
 
+        # which version of each photo is showing (o: the first pack, s: small, f: full), and whether its cut-out belongs to it
+        KINDS = """(()=>{const o={};for(const k in IMG)if(!k.startsWith('cut:')){const b=IMG[k].startsWith('data:image/png')?'o':atob(IMG[k].split(',')[1]).includes('small ')?'s':'f';o[k]=b+(photoHasCut(k)?'+':'')}return o})()"""
+
+        def versions(first, rest, but={}):
+            return {**{k: (first if i < SMALL else rest) + ('+' if but is not None and i < 10 and first != 's' else '') for i, k in enumerate(ids)}, **(but or {})}
+
+        async def small_first():
+            case = 'small-first'
+            c = await device(case)
+            pg = await launch(c, case)
+            await until(pg, case, f"Object.keys(PSAVED).length==={len(ids)}&&Object.keys(JSON.parse(localStorage.tksim_pack||'{{}}')).length==={len(ids)}", 20, 'the small versions did not come first')
+            st = await pg.evaluate(STATE)
+            expect(case, await pg.evaluate(KINDS) == versions('s', 'f'), 'not the small versions', st)
+            await pg.evaluate(f"(async()=>{{IMG['{ids[0]}']='data:image/png;base64,AAAA';delete IMG['{ids[1]}'];await saveImgNow()}})()")
+            OPEN_UP.add(case + 'b-4.bin')
+            want = versions('f', 'f', {ids[0]: 'o'})
+            del want[ids[1]]
+            await until(pg, case, 'PACKREADY', 20, 'the pack never settled')
+            got = await pg.evaluate(KINDS)
+            expect(case, got == want, 'a photo changed meanwhile was replaced, or others are not the real ones', {k: (got.get(k), want.get(k)) for k in {*got, *want} if got.get(k) != want.get(k)})
+            before = downloads(case)
+            await pg.wait_for_timeout(400)
+            await pg.close()
+            pg = await launch(c, case)
+            await until(pg, case, 'PACKREADY', 20, 'the pack never settled')
+            expect(case, await pg.evaluate(KINDS) == want and downloads(case) == before, 'something changed or was downloaded on the next launch', st)
+
+        async def upgrade():
+            case = 'upgrade'
+            c = await device(case)
+            pg = await launch(c, case)
+            await until(pg, case, 'PACKREADY', 20, 'the pack never settled')
+            st = await pg.evaluate(STATE)
+            expect(case, await pg.evaluate(KINDS) == versions('o', 'o'), 'the first pack did not come while the second is not online', st)
+            await pg.evaluate(f"(async()=>{{IMG['{ids[0]}']='data:image/png;base64,AAAA';delete IMG['{ids[1]}'];await saveImgNow()}})()")
+            await pg.close()
+            OPEN_UP.add(case)
+            want = versions('f', 'f', {ids[0]: 'o'})
+            del want[ids[1]]
+            pg = await launch(c, case)
+            await until(pg, case, "Object.values(PSAVED).filter(u=>u.startsWith('data:image/webp;base64')).length===%d" % (len(ids) - 2), 20, 'the new versions never came')
+            got = await pg.evaluate(KINDS)
+            expect(case, got == want, 'wrong photos, or a cut-out was lost with its card photo', {k: (got.get(k), want.get(k)) for k in {*got, *want} if got.get(k) != want.get(k)})
+            OPEN_UP.add(case + 'b-5.bin')
+            await until(pg, case, 'PACKREADY', 20, 'the pack never settled')
+            cuts = await pg.evaluate("Object.keys(IMG).filter(k=>k.startsWith('cut:')&&IMG[k].startsWith('data:image/webp;tk=')).length")
+            expect(case, cuts == 8 and await pg.evaluate(KINDS) == want, f'{cuts} of 8 new cut-outs', st)
+            twice = [f for f in ('p-0.json', 'b-0.bin') if HITS.get((case, f)) != 1]
+            expect(case, not twice, f'downloaded again: {twice}', st)
+
+        async def no_webp():
+            case = 'no-webp'
+            c = await device(case)
+            pg = await launch(c, case)
+            await until(pg, case, 'PACKREADY', 20, 'the pack never settled')
+            expect(case, await pg.evaluate(KINDS) == versions('o', 'o') and not HITS.get((case, 'index2.json')), 'did not get the first pack', await pg.evaluate(STATE))
+
         async def run(name, job):
             try:
                 await job
@@ -347,11 +443,12 @@ async def main():
             ('never-answers', storage_out('never-answers', 'return {}')),
             ('slow', slow()), ('fails-once', fails_once()), ('stalled', stalled()), ('early-save', early_save()),
             ('slow-storage', slow_storage()), ('hand-first', hand_first()), ('hand-quick-exit', hand_quick_exit()), ('hand-changed', hand_changed()),
-            ('second-open', second_open()), ('no-room', no_room()), ('game-first', game_first()))])
+            ('second-open', second_open()), ('no-room', no_room()), ('game-first', game_first()),
+            ('small-first', small_first()), ('upgrade', upgrade()), ('no-webp', no_webp()))])
         await b.close()
     for x in problems:
         print('✗', x)
-    print('Photos ✓ 16 cases' if not problems else f'{len(problems)} problem(s)')
+    print('Photos ✓ 19 cases' if not problems else f'{len(problems)} problem(s)')
     return 1 if problems else 0
 
 

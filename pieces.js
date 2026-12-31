@@ -27,7 +27,7 @@ function pxClean(p,w){if(!p||typeof p!=='object')return null;const o={};
 let FIT=null;const HASH={};
 const srcOf=w=>{const k=phKey(w);return k?{k,src:IMG[k]}:repoPhoto(w)?{k:'repo:'+w.id,src:repoPhoto(w)}:null};
 function faceOf(p){if(!FIT){FIT=new Map();FACEFIT_RAW.split('\n').forEach(l=>{const f=l.split('|');FIT.set(f[0],f)})}
- const f=FIT.get(p.k);if(f){const h=HASH[p.k]&&HASH[p.k].src===p.src?HASH[p.k]:(HASH[p.k]={src:p.src,v:packHash(p.src)});if(h.v===f[1]){const [,,x,y,z,t,hx,hs,bx,bw,cy,sy,lx,ly,px,py,lb,cx,el,er,jl,jr]=f.map(Number);return {x,y,s:z/100,t,hx,hs:hs/100,bx,bw,cy,sy,lx,ly,px,py,lb,cx,el,er,jl,jr,ok:1}}}
+ const f=FIT.get(p.k);if(f){const h=HASH[p.k]&&HASH[p.k].src===p.src?HASH[p.k]:(HASH[p.k]={src:p.src,v:packHash(p.src)});if(f[1].split('/').includes(h.v)){const [,,x,y,z,t,hx,hs,bx,bw,cy,sy,lx,ly,px,py,lb,cx,el,er,jl,jr]=f.map(Number);return {x,y,s:z/100,t,hx,hs:hs/100,bx,bw,cy,sy,lx,ly,px,py,lb,cx,el,er,jl,jr,ok:1}}}
  return {x:237,y:155,s:.9,t:0,hx:237,hs:1,bx:238,bw:0,cy:275,sy:320,lx:237,ly:217,lb:242,cx:237,el:-74,er:74,jl:-67,jr:67}}
 /* for the arc props (props.js): the face in the photo this wrestler's card shows, or null when it isn't a measured one */
 window.photoFace=w=>{const p=srcOf(w),f=p&&faceOf(p);return f&&f.ok?f:null};
