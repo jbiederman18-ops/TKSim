@@ -43,12 +43,12 @@ function matchWhy(m,res,ctx,pre,th){const all=m.sides.flat(),win=m.nc?[]:(m.side
    else if(won&&ppv)l.push('a win on pay-per-view');
    if(won&&big&&pre[big].p-a.p>=10)l.push(`beat ${nm(big)}, a bigger name — that rub makes careers`);
    if(st>=exp+.5)l.push(`a ${stars(st)} match — more than fans expect at their level`);
-   if(won&&b.k>=3)l.push(`${b.k} wins in a row`);
+   if(won&&(S.w[id].mom||0)>=MOM_HOT)l.push('won while hot');
    if(ctx&&ctx.pos==='me')l.push('main-evented the show');
    if(all.length>=3&&!won){const top=all.slice().sort((x,y)=>pre[y].p-pre[x].p)[0];if(top!==id&&pre[top].p-a.p>=10)l.push(`sharing the ring with ${nm(top)} made them look like a bigger deal`)}
    if(!l.length)l.push(won?'a win':'a strong showing, even in defeat');
    return two(l)}
-  if(lost&&b.k<=-4)l.push(`${-b.k} losses in a row — fans stop believing in someone who never wins`);
+  const mv=S.w[id].mom||0;if(lost&&b.k<a.k&&mv<=-MOM_HOT&&a.p>=MOM_POP)l.push('lost while cold');
   else if(lost&&b.k<a.k)l.push(all.length>=3?'they took the fall':'a clean loss');
   if(st<exp-.4)l.push(`a ${stars(st)} match — less than fans expect from someone this over`);
   if(!l.length)l.push(lost?'a loss':'a flat night');

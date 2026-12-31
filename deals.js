@@ -99,7 +99,12 @@ function dealTermTxt(w,k){const d=w.deal||{};
  return '📺 On every PPV card this year'}
 /* v354: a broken contract term pays out — their agent invokes the clause (BREACH_PAY weeks of salary) */
 let BREACH_PAY=6;
-function breach(w,b,what,notes){morW(w,-15,'Contract promise broken');w.trust=(w.trust||0)+1;const owe=BREACH_PAY&&S.money&&S.money[b]!=null?Math.round(sal(w)*BREACH_PAY):0;if(owe){S.money[b]-=owe;what+=` (their agent collects ${money(owe)})`}
+const contractBreachFee=w=>Math.round(sal(w)*BREACH_PAY);
+function contractBreachText(w){
+ const fee=contractBreachFee(w);
+ return `Miss the deadline and they lose morale and trust${fee>0?`. Their agent collects ${money(fee)} (${BREACH_PAY} weeks of salary)`:''}.`;
+}
+function breach(w,b,what,notes){morW(w,-15,'Contract promise broken');w.trust=(w.trust||0)+1;const owe=BREACH_PAY&&S.money&&S.money[b]!=null?contractBreachFee(w):0;if(owe){S.money[b]-=owe;what+=` (their agent collects ${money(owe)})`}
  if(typeof ripple==='function')ripple(w,b);const n=`💔 ${w.name}: ${what} — that was in the contract (morale −15${w.trust>=2?', and they\'re losing trust in '+nameOf(b):''}).`;notes.push(n);if(b==='p'||ON())news(n);
  if(w.trust>=3&&Math.random()<.5)leave(w,`😤 ${w.name} walked out on ${nameOf(b)} after one broken promise too many.`,notes)}
 /* a promise kept: they're happier, and a little trust comes back */
@@ -114,7 +119,10 @@ function dealAir(b,info,show,notes){if(!(b==='p'||ON()))return;const now=AW();
   if(w.own!==b)return;
   if(d.shot){if(info.ttl.includes(w.id)){kept(w,'got the title shot in their contract',notes);delete d.shot}else if(now>=d.shot.by){delete d.shot;breach(w,b,'no title shot by the deadline',notes)}}
   if(w.own!==b)return;
-  if(d.ppv===S.season&&show.ppv&&!w.inj&&!info.on.includes(w.id))breach(w,b,`left off the ${show.name} card`,notes);
+  if(d.ppv===S.season&&show.ppv){
+   if(info.on.includes(w.id))deliverFans(b,'ppv',w,notes);
+   else if(!w.inj)breach(w,b,`left off the ${show.name} card`,notes);
+  }
   if(w.own===b&&!ccOn(w)&&!d.me&&!d.shot&&d.ppv!==S.season)delete w.deal})}
 
 /* ---------- creative control ---------- */
@@ -183,7 +191,7 @@ window.ccOweLabel=ccOweLabel;
 /* ---------- what's owed this week (Book screen + briefing) ---------- */
 function dealOwed(){const out=[];ownList('p').forEach(w=>{dealActive(w).forEach(k=>{if(k!=='cc')out.push({w,k})})});return out}
 function dealBookCard(c){const sh=curShow();const on=new Set();let meIds=[];const ms=(c||[]).filter(sl=>sl.k==='match'&&sl.d&&sl.d.sides);
- (c||[]).forEach(sl=>{if(!sl.d)return;if(sl.k==='match'&&sl.d.sides)sl.d.sides.flat().forEach(id=>on.add(id));if(sl.k==='promo'){on.add(sl.d.a);if(sl.d.b)on.add(sl.d.b)}if(sl.k==='chal')on.add(sl.d.c)});
+ (c||[]).forEach(sl=>{if(!sl.d)return;if(sl.k==='match'&&sl.d.sides)sl.d.sides.flat().forEach(id=>on.add(id));if(sl.k==='promo'){on.add(sl.d.a);if(sl.d.b&&promoHasSpeaker(sl.d,sl.d.b))on.add(sl.d.b)}if(sl.k==='chal')on.add(sl.d.c)});
  if(ms.length)meIds=ms[ms.length-1].d.sides.flat();
  const rows=dealOwed().filter(x=>!x.w.inj).map(({w,k})=>{const d=w.deal;let ok=false,urgent=false;
   if(k==='me'){ok=meIds.includes(w.id);urgent=d.me.need-d.me.got>=d.me.by-AW()+1}

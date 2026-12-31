@@ -290,8 +290,15 @@ window.fdAttn=function(add,x){if(!S||!S.heat||!S.fs)return;
  for(const k in S.heat){const h=S.heat[k]||0;const [a,b]=k.split('|');const A=W(a),B=W(b);if(!A||!B||!(A.own==='p'||B.own==='p')||!S.fs[k])continue;const d=fdOf(k);
   if(!d&&h>=FD_ASK&&h<FD_AT&&!S.fs[k].dirNo){const cap=h>=FD_CAP-.5;
    add({id:'fd'+k,g:'office',i:'🧭',h:`Unleash the blood feud: ${A.name} vs ${B.name}`,d:`Pick what they're fighting over and how it ends.${cap?' It can\'t get any hotter until you do.':` It can't become a blood feud (🔥${FD_AT}) until you do.`}`,s:['w',cap?'Stuck below a blood feud':'Undecided'],a:['Unleash it',`fdUnleash('${a}','${b}')`,1],gate:false,who:[a,b],where:null})}
-  else if(d&&isM(d.r)&&x&&x.against){const sg=x.against(d.a,d.b);if(!sg)continue;const on=stipKey(sg.d)===d.r;const n=STIPS[d.r].n;
-   add({id:'fde'+k,g:'chance',i:STIPS[d.r].i,h:on?`${A.name} vs ${B.name} ends tonight in the ${n}`:`End ${A.name} vs ${B.name} tonight: make it the ${n}`,d:on?'A clean win or an upset settles the feud.':`They meet tonight, but only the ${n} ends their feud.`,s:[on?'ok':'w',on?'Booked':'Not the ending match'],a:on?null:['Open it',`tcSeg(${sg.i})`],gate:false,who:[a,b],where:null})}}};
+  else if(d&&isM(d.r)&&x&&x.against){
+   const sg=x.against(d.a,d.b);if(!sg)continue;
+   const m=sg.d,stip=stipKey(m)===d.r,n=STIPS[d.r].n,canAir=matchCanAir(m);
+   const settles=canAir&&fdMet(d,m,finOf(m),m.sides[m.winner]||[]);
+   const status=settles?['ok','Ending booked']:!canAir?['w','Match unavailable']:!stip?['w','Ending stipulation missing']:['w','Booked result leaves the feud open'];
+   add({id:'fde'+k,g:'chance',i:STIPS[d.r].i,h:`${A.name} vs ${B.name} · ${n}`,d:`The feud ends when one of them beats the other in the ${n} with a Clean finish or an Upset roll-up.`,s:status,a:settles?null:['Open it',`tcSeg(${sg.i})`],gate:false,who:[a,b],where:null});
+  }
+ }
+};
 
 /* ---------- unleashing it: the simmer, the clash ---------- */
 /* your feuds ready for a direction, hottest first */

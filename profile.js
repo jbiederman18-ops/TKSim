@@ -53,6 +53,9 @@ function owed(w,id){if(!mine(w))return '';const r=[];
 /* what this week does to their stamina: next week's number after a week off (or only a promo), a tag and a singles match */
 function nextSta(w){const at=g=>Math.round(clamp(100-w.fat-g,0,100));const mt=t=>at(fatGain(w,{type:t,stip:'std',sides:[]},false));
  return `Next week: <b>⚡${at(-REC_REST)}</b> no match · <b>⚡${mt("tag")}</b> after a tag · <b>⚡${mt("singles")}</b> after singles`}
+/* the momentum dial, and the last thing that moved it */
+function momRow(w){const v=w.mom||0,y=w.momy;
+ return row('Momentum',`<span class="pf-mom">${momDial(v)}</span>${momWord(v)}${v?` <small>${momNum(v)}</small>`:''}`,v>0?'good':v<0?'bad':'',`${y?`${y.d>0?'Up':'Down'}: ${esc(y.t)}`:'Winning builds it, clean losses cost it'}${v>=MOM_HOT?'<br><b class="good">Wins bring extra popularity</b>':v<=-MOM_HOT&&w.pop>=MOM_POP?'<br><b class="bad">Clean losses cost popularity</b>':''}`)}
 function now(w,id){if(!mine(w))return '';const v=sta(w);const [sw,sc]=staWord(v);const [mi,mw]=typeof moodWord==='function'?moodWord(w.mor):['',''];
  const why=typeof moodTop==='function'?moodTop(w,3):[];const watch=typeof moodWatch==='function'?moodWatch(w):[];
  const fr=typeof fgKnown==='function'?fgKnown(w):[];const ptw=typeof ptwOn==='function'&&ptwOn(w);const tr=S.training.find(t=>t.id===id);
@@ -60,6 +63,7 @@ function now(w,id){if(!mine(w))return '';const v=sta(w);const [sw,sc]=staWord(v)
  return sec('Right now',
   row('Stamina',`<span class="stn ${staCls(v)}" title="${sw}">⚡${v}</span>`,'',w.inj?'':nextSta(w))+
   row('Morale',`${mi} ${mw} <small>${Math.round(w.mor)}</small>`,w.mor<35?'bad':w.mor<50?'warnt':'',[...watch.map(t=>`<b class="warnt">${esc(t)}</b>`),why.length?why.map(([t,x])=>`${esc(t)} <b class="${x>0?'good':'bad'}">${x>0?'+':''}${Math.round(x)}</b>`).join(' · '):''].filter(Boolean).join('<br>'))+
+  momRow(w)+
   (ptw?row('😤 Chip on their shoulder',`Through week ${wkOf(w.ptw.until)}`,'good'):'')+
   (fr.length?row('🤝 Friends',fr.map(o=>esc(lastOf(o.name))).join(', ')):'')+
   row('Durability',durWord(durOf(w)),durOf(w)<50?'warnt':'')+
@@ -83,8 +87,8 @@ function matchups(w){if(!S||S.phase==='rookies'||S.phase==='draft')return '';con
 
 function traits(w){if(!Array.isArray(w.tr))return '';return sec('Traits',typeof trSlotsHtml==='function'?trSlotsHtml(w):w.tr.filter(t=>TRAITS[t]).map(t=>`<div class="pf-row pf-tr"><span class="pf-l">${TRAITS[t].i} <b>${TRAITS[t].n}</b></span><div class="pf-s">${TRAITS[t].d}</div></div>`).join(''))}
 
-function contract(w,id){const teams=S.teams.filter(t=>t.m.includes(id)).map(t=>t.n);const m=w.mom||0;
- const rec=`${w.w}–${w.l}${m>=2?' <small class="good">on a roll</small>':m<=-2?' <small class="bad">cold</small>':''}`;
+function contract(w,id){const teams=S.teams.filter(t=>t.m.includes(id)).map(t=>t.n);
+ const rec=`${w.w}–${w.l}`;
  const cell=(l,v,c)=>`<div><b class="${c||''}">${v}</b><small>${l}</small></div>`;const worth=w.own&&Math.abs(mkt(w)-sal(w))>=2?`<div class="pf-s pf-wo">Worth ${moSal(mkt(w))} now</div>`:'';
  const cells=[w.own?cell('Weeks left',w.con,w.con<=8?'warnt':''):'',cell(w.own?'Salary':'Asking',moSal(sal(w))),inS()&&(w.own||w.w+w.l)?cell('Record',rec):''].join('');
  return sec('Contract',`<div class="pf-con">${cells}</div>${worth}${typeof starRow==='function'?starRow(w):''}${typeof byeRow==='function'?byeRow(w):''}${teams.length?row('Teams',esc(teams.join(', '))):''}`)}
@@ -138,6 +142,7 @@ const st=document.createElement('style');st.textContent=`
 .pf-row.tap{cursor:pointer}.pf-l{min-width:0}.pf-l small,.pf-v small{color:var(--mut);font-size:12px;font-weight:600}
 .pf-v{text-align:right;font-weight:700;margin-left:auto}.pf-v i{font-style:normal;color:var(--gold);margin-left:4px}
 .pf-s{flex-basis:100%;font-size:12.5px;color:var(--mut);line-height:1.4}.pf-s b{font-weight:700}.pf-s b.warnt{color:var(--ember)}
+.pf-mom{font-size:22px;margin-right:9px;line-height:1;vertical-align:-3px;display:inline-block}
 .pf-cr .pf-s{margin-top:2px}.pf-tr .pf-l b{font-weight:700}.pf-lock{opacity:.7}.pf-lock .chip{margin-left:6px}
 .pf-t0{color:var(--mut)}.pf-t1{color:var(--gold2)}.pf-t2{color:var(--ember)}.pf-t3{color:var(--bad)}
 .pf-sub{font:800 12px/1 'BC','Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:12px 0 0}

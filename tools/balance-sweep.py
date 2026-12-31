@@ -252,6 +252,15 @@ def main():
         t = time.time(); res = asyncio.run(run(variants, a.games, a.seasons * 17, not a.frugal, (a.diff,) if a.diff else ('easy', 'normal', 'hard')))
         print(f'{sum(len(v) for v in res.values())} games in {round(time.time() - t)}s\n')
         table(res) if a.full else summary(res, a.compare or 'current', a.only)
+        expected = {(name + '|' + diff) for name in variants for diff in ((a.diff,) if a.diff else ('easy', 'normal', 'hard'))}
+        incomplete = {}
+        for key in sorted(expected):
+            group = res.get(key, [])
+            short = sum(sum(s['weeks'] >= 14 for s in r['seasons']) < a.seasons for r in group)
+            if len(group) != a.games or short:
+                incomplete[key] = {'games': len(group), 'expected': a.games, 'short_games': short}
+        if incomplete:
+            print('incomplete simulation samples:', incomplete)
         bad = errors(res)
     finally:
         if wt: shutil.rmtree(wt, ignore_errors=True)

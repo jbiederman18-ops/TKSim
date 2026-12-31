@@ -1540,6 +1540,8 @@ html.lk-hy .fnight .fnrow{display:flex;align-items:center;gap:10px;width:100%;ma
 html.lk-hy .fnight button.fnrow{cursor:pointer}
 html.lk-hy .fnight .fn2{flex-wrap:wrap}html.lk-hy .fnight .fn2 .fnt{flex:1 1 70%}html.lk-hy .fnight .fnac{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0 8px;width:100%}html.lk-hy .fnight .fnac .mini{flex:1 1 0;min-width:0;margin:0;white-space:normal}
 html.lk-hy .fnight .fnrow.next{border-color:var(--gold)}
+/* the two ways to crown a first champion, at the network's visit */
+.crw{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:8px}.crw>div{border:1px solid var(--line);padding:9px 11px}.crw b{display:block;margin-bottom:3px}.crw ul{margin:0;padding-left:17px;font-size:14px;line-height:1.4}.crw small{display:block;margin-top:5px;color:var(--mut);font-size:13px}
 html.lk-hy .fnight .fnrow.done{opacity:.6}
 html.lk-hy .fnight .fnn{flex:0 0 26px;height:26px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);font:800 14px 'BC',sans-serif;color:var(--gold2)}
 html.lk-hy .fnight .fnrow.next .fnn{background:var(--gold);border-color:var(--gold);color:#140e02}
@@ -1687,6 +1689,7 @@ html.tcards .tthand .tkc.c3{z-index:3;transform:translate(-66%,7%) rotate(-16deg
 }
 @media (min-width:1100px) and (max-height:760px){.ttmain{padding:18px 0}.ttlogo{margin-bottom:16px}.ttm{padding:10px 16px 11px;min-height:76px}.ttm b{font-size:24px}.ttn{font-size:38px}}
 /* dealt from the middle out, once title.js says the pictures are ready (.go) */
+#ttl .tthand:not(.go) .tcf{visibility:hidden}
 @media (prefers-reduced-motion:no-preference){#ttl .tkc .tcf{will-change:transform,opacity;opacity:0}#ttl .go .tcf{animation:ttDeal .6s cubic-bezier(.22,1,.36,1) both}#ttl .c1 .tcf,#ttl .c2 .tcf{animation-delay:.09s}#ttl .c3 .tcf,#ttl .c4 .tcf{animation-delay:.18s}}
 @keyframes ttDeal{from{opacity:0;transform:translate3d(0,36px,0)}to{opacity:1;transform:none}}
 /* ---------- Settings: panels of rows (toolRow), one On/Off switch (onOff) ---------- */
@@ -1711,7 +1714,60 @@ html.lk-hy .sguide>summary{list-style:none}
 html.lk-hy .sguide>summary::-webkit-details-marker{display:none}
 html.lk-hy .sguide[open]>summary .otc{transform:rotate(90deg)}
 html.lk-hy .sgb{padding:4px 2px 0}
+html.lk-hy .ht-card-guide{margin:12px 0;padding:12px;background:var(--s2);border:1px solid var(--line)}
+html.lk-hy .ht-card-guide figcaption{font:800 22px/1.1 'BC',sans-serif;color:var(--text);margin-bottom:12px}
+html.lk-hy .ht-card-layout{display:flex;align-items:flex-start;justify-content:center;gap:16px;flex-wrap:wrap}
+html.lk-hy .ht-card-example{position:relative;margin:0 23px;flex:none}
+html.tcards .ht-card-example .tkc{--w:152px;cursor:default}
+html.lk-hy .ht-card-key{flex:1 1 250px;min-width:0;list-style:none;margin:0;padding:0;font-size:14px;line-height:1.4}
+html.lk-hy .ht-card-key li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px}
+html.lk-hy .ht-card-key li+li{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+html.lk-hy .ht-card-key p{margin:2px 0 0;color:var(--text)}
+html.lk-hy :is(.ht-pin,.ht-key-number){display:grid;place-items:center;width:18px;height:18px;background:#131216;color:var(--gold2);border:1px solid currentColor;font-size:11px;font-weight:800;line-height:1}
+html.lk-hy .ht-pin{position:absolute;right:-23px;top:var(--pin-y);transform:translateY(-50%)}
+html.lk-hy .ht-pin::before{content:"";position:absolute;right:100%;width:6px;height:1px;background:currentColor}
+html.lk-hy :is(.ht-pin-1,.ht-pin-2,.ht-pin-5,.ht-pin-8,.ht-pin-10){right:auto;left:-23px}
+html.lk-hy :is(.ht-pin-1,.ht-pin-2,.ht-pin-5,.ht-pin-8,.ht-pin-10)::before{right:auto;left:100%}
+html.lk-hy .ht-pin-1{--pin-y:7%}
+html.lk-hy .ht-pin-2{--pin-y:23%}
+html.lk-hy .ht-pin-3{--pin-y:9%}
+html.lk-hy .ht-pin-4{--pin-y:25%}
+html.lk-hy .ht-pin-5{--pin-y:60%}
+html.lk-hy .ht-pin-6{--pin-y:57%}
+html.lk-hy .ht-pin-7{--pin-y:71%}
+html.lk-hy .ht-pin-8{--pin-y:86%}
+html.lk-hy .ht-pin-9{--pin-y:93%}
+html.lk-hy .ht-pin-10{--pin-y:calc(100% + 21px)}
+html.lk-hy .ht-card-example{margin-bottom:38px}
+html.lk-hy .ht-win{position:absolute;left:0;right:0;top:calc(100% + 8px)}
+html.lk-hy .ht-topic{border-top:1px solid var(--line);padding:0 8px}
+html.lk-hy .ht-topic>summary{cursor:pointer;padding:10px 0;font:700 18px/1.2 'BC',sans-serif;color:var(--text)}
+html.lk-hy .ht-topic p{line-height:1.45;margin:0 0 12px}
+
 html.lk-hy .synctxt{width:100%;font-size:11px;background:var(--s2);color:var(--mut);border:1px solid var(--line);border-radius:0;padding:8px}
 
 /* how big a draw they are: five steps on the profile (starraise.js) */
 .drm{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}.drm i{width:14px;height:6px;background:var(--line)}.drm i.on{background:var(--gold)}
+
+/* Book's crowd lights */
+html.lk-hy .fb-book{margin-top:14px;padding:10px;background:var(--st1);border:1px solid var(--line)}
+html.lk-hy .fb-book h2{margin:0 0 8px}
+html.lk-hy .fb-book-lights{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+html.lk-hy .fb-book-lights button{position:relative;min-width:0;min-height:52px;padding:5px 1px;display:grid;place-items:center;gap:2px;background:var(--s2);border:1px solid var(--line);color:var(--mut);font:700 clamp(9px,2.7vw,12px)/1.1 'Barlow',sans-serif;cursor:pointer}
+html.lk-hy .fb-book-lights button[aria-pressed=true]{border-color:var(--crowd-color);color:var(--text)}
+html.lk-hy .fb-book-lights button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px;z-index:1}
+html.lk-hy .fb-book-symbol{display:grid;place-items:center;width:28px;height:28px;color:var(--mut)}
+html.lk-hy .fb-book-symbol .fgi{width:28px;height:28px;margin:0}
+html.lk-hy .fb-book-lights button[data-level="1"] .fb-book-symbol,
+html.lk-hy .fb-book-lights button[data-level="2"] .fb-book-symbol{color:var(--crowd-color);filter:drop-shadow(0 0 4px var(--crowd-color))}
+html.lk-hy .fb-book-bars{height:9px;display:flex;align-items:center;gap:3px;font-size:9px}
+html.lk-hy .fb-book-bars i{width:9px;height:2px;background:var(--s3)}
+html.lk-hy .fb-book-lights button[data-level="1"] .fb-book-bars i:first-child,
+html.lk-hy .fb-book-lights button[data-level="2"] .fb-book-bars i{background:var(--crowd-color)}
+html.lk-hy #fb-book-read{margin-top:6px;padding:7px 8px;background:var(--s2);border-left:2px solid var(--crowd-color);font-size:12px}
+html.lk-hy .fb-book-summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+html.lk-hy .fb-book-summary strong{color:var(--crowd-color)}
+html.lk-hy .fb-book-summary span{color:var(--mut)}
+html.lk-hy #fb-book-read ul{display:grid;gap:2px;list-style:none;margin:4px 0 0;padding:0}
+html.lk-hy #fb-book-read li{display:grid;grid-template-columns:12px 1fr;gap:4px}
+html.lk-hy .rord > .fb-book-source{outline:2px solid var(--crowd-color);outline-offset:-2px}

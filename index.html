@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1133';
+const APP_VERSION='v1185';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -648,7 +648,8 @@ const sitFill=(t,g)=>t.replace('{V}',g.V.name).replace('{O}',g.O?g.O.name:'');
 const evLine=(t,st,...x)=>t+': '+[qStar(st),...x.filter(Boolean)].join(', ');
 function sitRoll(g,m){const x=SIT[g.k],ev=evNew(m),st=-pick(x.st);ev.why=sitFill(x.why,g);ev.stars+=st;ev.notes.push('⚡ '+evLine(sitFill(x.t,g),st))}
 /* what happens in this match: at most one moment. backstage.js puts a "settle it in the ring" match and an approved whisper first */
-function matchEvent(m,brand){if(m.type==='squash'||m.open&&m.open.who)return;const g=sitEvent(m,brand);if(g)sitRoll(g,m)}
+function matchSituationEligible(m){return m.type!=='squash'&&!(m.open&&m.open.who)}
+function matchEvent(m,brand){if(!matchSituationEligible(m))return;const g=sitEvent(m,brand);if(g)sitRoll(g,m)}
 /* every match on a card, as it goes on the air (airPair) */
 function matchMoments(card,brand){(card||[]).forEach(sl=>{if(sl&&sl.k==='match'&&sl.d&&validMatch(sl.d)&&!sl.d.sides.flat().some(id=>S.w[id].inj))try{matchEvent(sl.d,brand)}catch(e){console.warn(e)}})}
 /* ===================== HELPERS ===================== */
@@ -715,10 +716,10 @@ function remapKeys(st,f){const rv=v=>typeof v==='string'&&BK.test(v)?f(v):v;
 /* each GM's Performance Center, promises and front-office situations are private to them */
 /* v257: the locker-room whisper roll (wsr), the briefing's "what's new" markers (brSig, brBase) and suggested tag teams (tsug) are each GM's own too — kept
    in the shared save, two GMs booking at the same time changed the same field and one of them was refreshed mid-week */
-const PRIV=['training','arcs','arcHeld','opps','arcEv','arcNews','promises','crisis','scout','pitch','trials','pitchNews','pitchBy','pitchLast','pitchK','ocOffer','tapes','follow','tamp','injq','wsr','brSig','brBase','tsug','deskWk','askWk','conAck','arcRec','wkSig','wkBase','wkOpen','prodPin','xrSeen','faxSeen','aceSeen','rdp'];
+const PRIV=['training','arcs','arcHeld','opps','arcEv','arcNews','promises','crisis','scout','pitch','trials','pitchNews','pitchBy','pitchLast','pitchK','ocOffer','tapes','follow','tamp','injq','wsr','brSig','brBase','tsug','deskWk','askWk','conAck','arcRec','wkSig','wkBase','wkOpen','prodPin','xrSeen','faxSeen','aceSeen','rdp','arc1'];
 /* v610: what each GM's own screens remember (who's in their office line this week, contract talks they've waved off, their Recommended arcs, the This week panel's new marks, their production pin) is theirs alone. These used to sit on the shared league, so in a league the first GM to open a week set everyone's office line — the others' non-urgent visitors went missing — and every phone raced to write it at once. A stale shared copy from an older save is dropped (the weekly ones rebuild themselves), except the production pin, which is kept. */
 /* v622: X Redditino's / Fax Hotlineo's recently used posts (xrSeen, faxSeen) are each GM's own too: every phone opening the results picked posts and wrote them to the shared league at once, so the saves collided week after week */
-const PRIV_OWN=['deskWk','askWk','conAck','arcRec','wkSig','wkBase','wkOpen','prodPin','xrSeen','faxSeen','aceSeen','rdp'];
+const PRIV_OWN=['deskWk','askWk','conAck','arcRec','wkSig','wkBase','wkOpen','prodPin','xrSeen','faxSeen','aceSeen','rdp','arc1'];
 function stashPriv(st){st.priv=st.priv||{};const x={};PRIV.forEach(k=>{x[k]=st[k];delete st[k]});st.priv.p=x}
 function liftPriv(st){st.priv=st.priv||{};const x=st.priv.p||{};delete st.priv.p;st.training=Array.isArray(x.training)?x.training:[];st.arcs=Array.isArray(x.arcs)?x.arcs:[];st.arcHeld=Array.isArray(x.arcHeld)?x.arcHeld:[];st.arcNews=Array.isArray(x.arcNews)?x.arcNews:[];st.promises=Array.isArray(x.promises)?x.promises:[];st.crisis=x.crisis||null;st.scout=x.scout||null;st.pitch=x.pitch||null;st.trials=Array.isArray(x.trials)?x.trials:[];st.pitchNews=Array.isArray(x.pitchNews)?x.pitchNews:[];st.pitchBy=x.pitchBy||{};st.pitchLast=x.pitchLast||0;st.pitchK=Array.isArray(x.pitchK)?x.pitchK:[];st.ocOffer=x.ocOffer||null;st.tapes=Array.isArray(x.tapes)?x.tapes:[];st.follow=Array.isArray(x.follow)?x.follow:[];st.tamp=x.tamp||{};st.injq=Array.isArray(x.injq)?x.injq:[];st.opps=Array.isArray(x.opps)?x.opps:[];st.arcEv=Array.isArray(x.arcEv)?x.arcEv:[];['wsr','brSig','brBase','tsug'].forEach(k=>{if(k in x){if(x[k]==null)delete st[k];else st[k]=x[k]}});PRIV_OWN.forEach(k=>{if(x[k]!=null)st[k]=x[k];else if(k!=='prodPin'||k in x)delete st[k]})}
 function toCanon(st){const v=st._view;if(!v)return st;stashPriv(st);remapKeys(st,k=>k==='p'?v.me:k==='ai'?(v.opp||k):k);delete st._view;delete st.gm;delete st.rival;return st}
@@ -939,6 +940,7 @@ function beltsAt(id,i,card){const h={},won=[];(card||[]).slice(0,Math.max(0,i)).
 /* can this wrestler hold a Championship Celebration in slot i? '' if so, else why not */
 function celebWhy(id,i,card){if(beltsAt(id,i,card).length)return '';if(isChamp(id))return 'They lose the title earlier tonight';
  return beltsAt(id,card.length,card).length?'Move it below their title win':'Only for a champion'}
+function promoHasSpeaker(p,id){return p.a===id||(p.b===id&&!PT[p.type]?.absent)}
 /* who can take the mic for a kind of promo in slot i: '' if they can, else why not. A title celebration needs a champion, an
    office-door promo type (opps.js) whoever owes it this week; anyone can hold the rest */
 function promoNo(type,id,i,card){const t=PT[type];if(!t||!id)return '';if(t.champ)return celebWhy(id,i,card);
@@ -981,7 +983,7 @@ const TV_S1=.04;
 function tvLaunch(b){return S.season===1&&(b!=='ai'||ON())?Math.round(econCap()*TV_S1):0}
 /* v656: the first TV deal follows the roster you drafted. Cap room left comes off the first year's deal at
    TV_THIN of each dollar a week (human GMs only, like the launch bonus), so drafting light pays once, in the bank, and barely every
-   week after (v1133: at .25 with the first 5% free, an 80% draft had $1.8M by week 16 against $590K for a full one). Locked in at the
+   week after (v1185: at .25 with the first 5% free, an 80% draft had $1.8M by week 16 against $590K for a full one). Locked in at the
    draft's end (S.tvThin), and kept beside the signed deal so the viewership bonus doesn't pay it back. */
 let TV_THIN=.85;
 function tvThinFor(left){return Math.round(TV_THIN*Math.max(0,left))}
@@ -1197,7 +1199,6 @@ function newGame(gm,rival,diff,online,opt){
  /* the draft is real wrestlers only — developing talent is scouted during the season */
  if(SB){sbsOpen();save();return}/* sbsmode.js */
  startDraft();if(online)S.online.turn=onClock();
- if(AS)news(`🌟 All Stars: the biggest names in wrestling history, each at their peak, are in one draft pool. Everyone starts healthy with a clean slate. Draft your roster and win the fan war on the road to WrestleMania and All In.`);else news(`🎤 A new era begins. Rosters and champions are current as of ${DATA_AS_OF}, and everyone starts the season healthy with a clean slate. Draft your roster and win the fan war on the road to WrestleMania and All In.`);
  save();
 }
 /* v175: with 3-match TV and a much bigger roster, the draft cap is raised (CAP_X) so each brand can afford more top
@@ -1205,7 +1206,7 @@ function newGame(gm,rival,diff,online,opt){
  is a real cost and money stays meaningful. */
 const CAP_X=1.2,ECON_X=1.1;
 /* v355: a GM starts with START_BANK; whatever cap room the draft leaves is banked (4 weeks of it). Drafted contracts run
-   DRAFT_CON weeks, so more than half the roster comes up for renewal in the first year, the first few in season one (v1133: from
+   DRAFT_CON weeks, so more than half the roster comes up for renewal in the first year, the first few in season one (v1185: from
    week 8, was 16, when nothing came due before the season's finale). */
 const START_BANK=350,DRAFT_CON=[8,52];
 /* v522: a new deal runs 20–32 weeks (about half a year), ending on the week with the fewest other deals ending around it,
@@ -1307,8 +1308,8 @@ function proxyLinks(m){const out=[];if(!m||!m.sides)return out;pendingPromises()
 function whenTxt(pr){return pr.ppv?pr.ppv:pr.week===S.week+1?'next week':'week '+pr.week}
 function duePromises(){return (S.promises||[]).filter(x=>x.week===S.week)}
 function inMatch(m,a,b){return m&&m.sides&&m.sides.some(s=>s.includes(a))&&m.sides.some(s=>s.includes(b))&&!m.sides.some(s=>s.includes(a)&&s.includes(b))}
-function promiseOf(m){return duePromises().find(pr=>inMatch(m,pr.a,pr.b))}
-function unmetPromises(card){return duePromises().filter(pr=>!card.some(sl=>sl.k==='match'&&sl.d&&inMatch(sl.d,pr.a,pr.b)))}
+function promiseOf(m,requireTitle=false){return duePromises().find(pr=>requireTitle?promiseMatchFits(m,pr):inMatch(m,pr.a,pr.b))}
+function unmetPromises(card){return duePromises().filter(pr=>!card.some(sl=>sl.k==='match'&&matchCanAir(sl.d)&&promiseMatchFits(sl.d,pr)))}
 function newCard(){if(typeof tpSync==='function')try{tpSync([])}catch(e){console.warn(e)}const ppv=!!(PPVS[S.week]);const c=emptyCard(ppv);const slots=c.map((sl,i)=>sl.k==='match'&&!sl.opt?i:-1).filter(i=>i>=0);let f=0,bk=slots.length-1;
  /* an earned title shot follows the belt: it's against whoever holds it now (belts never leave their show; a vacant belt voids the shot) */
  duePromises().filter(pr=>pr.title).forEach(pr=>{const t=S.titles[pr.title];const h=t&&t.holders[0]&&S.w[t.holders[0]];
@@ -1319,26 +1320,47 @@ function newCard(){if(typeof tpSync==='function')try{tpSync([])}catch(e){console
  /* v168: the Royal Rumble and Money in the Bank ladder matches lock onto the card — intergender fields close the show, an
   old card's women's ladder match opens it hot (drag them anywhere). Your own fields go on empty: you pick the entrants */
  if(ppv)spEmptyDue('p').forEach(m=>{if(f>bk)return;const i=SPK[m.sp].g!=='F'?slots[bk--]:slots[f++];c[i].d=m});
+ const main=slots[slots.length-1],mainOpen=!c[main]?.d;
+ let plannedMain=null;
  /* v122: on 3-match TV, tournament matches go on first so promises can't crowd them into a forfeit */
  const placeTour=()=>tourDue('p',new Set([...used].filter(id=>!inShot.has(id))),[]).forEach(m=>{if(f>bk)return;const i=slots[bk--];c[i].d=m;m.sides.flat().forEach(id=>inTour.add(id))});
  if(!ppv)placeTour();
  duePromises().sort((x,y)=>(x.kind==='contract'||x.kind==='shot'?2:x.ppv?1:0)-(y.kind==='contract'||y.kind==='shot'?2:y.ppv?1:0)).forEach(pr=>{const A=S.w[pr.a],B=S.w[pr.b];if(!A||!B||A.own!=='p'||B.own!=='p'||A.inj||B.inj||f>bk||used.has(pr.a)||used.has(pr.b)||!pr.title&&(inTour.has(pr.a)||inTour.has(pr.b)))return;
   const m={type:'singles',stip:pr.stip||'std',sides:[[pr.a],[pr.b]],winner:0,title:''};const et=eligibleTitles(m).filter(t=>S.titles[t].kind==='singles'&&S.titles[t].holders.length);if(pr.title&&et.includes(pr.title))m.title=pr.title;else if(et.length)m.title=et[0];
-  const i=(pr.kind==='contract'||pr.kind==='shot'||pr.ppv)?slots[bk--]:slots[f++];c[i].d=m;used.add(pr.a);used.add(pr.b);if(pr.title){inShot.add(pr.a);inShot.add(pr.b)}});
+  const i=(pr.kind==='contract'||pr.kind==='shot'||pr.ppv)?slots[bk--]:slots[f++];c[i].d=m;
+  if(ppv&&pr.kind==='contract'&&typeof roadApplySigning==='function'&&roadApplySigning(m,c,pr.title))plannedMain=i;
+  used.add(pr.a);used.add(pr.b);if(pr.title){inShot.add(pr.a);inShot.add(pr.b)}});
+ if(mainOpen&&plannedMain!=null&&plannedMain!==main)[c[main].d,c[plannedMain].d]=[c[plannedMain].d,c[main].d];
  /* tournament matches are locked onto the card: you decide who advances */
  if(ppv)placeTour();
  inTour.forEach(id=>used.add(id));
  return {p:c,ai:null}}
 /* an earned title shot (or a contract's shot) the challenger or champion is too hurt to work moves to the first PPV after they're back:
  hurt for k more weeks on show night means cleared for week S.week+k */
-function shotLater(pr,k){let w=S.week+Math.max(1,k);while(w<=SEASON&&!PPVS[w])w++;if(w>SEASON)return false;pr.week=w;pr.ppv=PPVS[w];return true}
-function settlePromises(out){duePromises().forEach(pr=>{const A=S.w[pr.a],B=S.w[pr.b];if(!A||!B)return;const what=pr.kind==='contract'?'contracted':'promised';
-  const kept=S.card.p.some(sl=>sl.k==='match'&&sl.d&&validMatch(sl.d)&&inMatch(sl.d,pr.a,pr.b)&&(!pr.title||sl.d.title===pr.title)&&!sl.d.sides.flat().some(id=>S.w[id].inj));
+function shotLaterWeek(week,k){let w=week+Math.max(1,k);while(w<=SEASON&&!PPVS[w])w++;return w<=SEASON?w:null}
+function shotLater(pr,k){const w=shotLaterWeek(S.week,k);if(w==null)return false;pr.week=w;pr.ppv=PPVS[w];return true}
+function matchCanAir(m){return !!(Array.isArray(m?.sides)&&validMatch(m)&&!m.sides.flat().some(id=>S.w[id].inj))}
+function promiseMatchFits(m,pr){return inMatch(m,pr.a,pr.b)&&(!pr.title||m.title===pr.title)}
+function promiseMissText(pr){
+ const A=S.w[pr.a],B=S.w[pr.b];
+ if(!A||!B||A.own!=='p'||B.own!=='p')return 'A roster change excuses this match.';
+ const injury=Math.max(A.inj||0,B.inj||0);
+ if(!injury)return 'If the match falls through, both wrestlers lose morale and popularity.';
+ const next=pr.kind==='shot'?shotLaterWeek(S.week,injury):null;
+ return next?`If they are still out at showtime, the title shot moves to ${PPVS[next]}.`:'Injury excuses the missed match.';
+}
+function settlePromises(out,titleMatches=[]){duePromises().forEach(pr=>{
+  const titleMatch=pr.title&&titleMatches.find(m=>m.title===pr.title&&inMatch(m,pr.a,m.champion));
+  const A=S.w[pr.a],B=S.w[titleMatch?titleMatch.champion:pr.b];if(!A||!B)return;const what=pr.kind==='contract'?'contracted':'promised';
+  const kept=pr.title?!!titleMatch:S.card.p.some(sl=>sl.k==='match'&&sl.d&&matchCanAir(sl.d)&&promiseMatchFits(sl.d,pr));
   if(kept){if(pr.kind==='callout'){bumpHeat(pr.a,pr.b,6,out.notes,'promise kept')}deliverFans('p','promise',A,out.notes);out.notes.push(`✅ Promise kept: ${A.name} vs ${B.name} happened as ${what}.`)}
   else if(pr.kind==='shot'&&(A.inj||B.inj)&&A.own==='p'&&B.own==='p'&&shotLater(pr,Math.max(A.inj||0,B.inj||0))){const n=`🩹 ${A.name} vs ${B.name}${pr.title&&S.titles[pr.title]?` for the ${S.titles[pr.title].n} title`:''} is postponed — ${(A.inj?A:B).name} is hurt. The earned shot moves to ${pr.ppv}.`;out.notes.push(n);news(n)}
   else if(A.inj||B.inj||A.own!=='p'||B.own!=='p'){out.notes.push(`📋 ${A.name} vs ${B.name} was called off — ${A.inj||B.inj?'injury':'roster change'}. Fans understand.`)}
   else{[A,B].forEach(w=>{morW(w,-(pr.kind==='contract'?12:6),`Broken promise: ${A.name} vs ${B.name}`);w.pop=clamp(w.pop-(pr.kind==='contract'?3:1.5),1,100)});ripple(A,'p');
-   const n=`💔 Broken promise: fans were ${what} ${A.name} vs ${B.name}${pr.title&&S.titles[pr.title]?` for the ${S.titles[pr.title].n} title`:''} and didn't get it (backstage morale and popularity take the hit, not the ratings).`;out.notes.push(n);news(n)}});
+   const now=AW(),promoWeeks=S.ph?.[key(A.id,B.id)]||[];
+   const built=new Set(promoWeeks.filter(w=>w>=now-4&&w<now)).size>=3;
+   const quote=built?` ${A.name}: "I spent three weeks getting people to buy a ticket for that match. You could've told me yourself."`:'';
+   const n=`💔 Broken promise: fans were ${what} ${A.name} vs ${B.name}${pr.title&&S.titles[pr.title]?` for the ${S.titles[pr.title].n} title`:''} and didn't get it (backstage morale and popularity take the hit, not the ratings).${quote}`;out.notes.push(n);news(n)}});
  S.promises=(S.promises||[]).filter(x=>x.week>S.week)}
 function showNames(){return (S.online&&S.online.show)||S.show||{p:'Dynamite',ai:'Collision'}}
 function curShow(){if(PPVS[S.week])return {name:PPVS[S.week],ppv:true,mine:PPVS[S.week],theirs:PPVS[S.week]};const n=showNames();return {name:n.p,ppv:false,mine:n.p,theirs:n.ai,special:SPECIALS[S.week]||null}}
@@ -1410,7 +1432,7 @@ function preFat(m,ppv){if(!S.card||!S.card.p)return null;let i=-1;if(typeof ED!=
  S.card.p.forEach((sl,j)=>{if(j>=i||!sl||sl.k!=='match'||!sl.d||!validMatch(sl.d))return;new Set(sl.d.sides.flat()).forEach(id=>{if(!ids.has(id)||!S.w[id])return;x[id]=(x[id]||0)+fatGain(S.w[id],sl.d,ppv)*(x[id]?DD_FAT:1);any=true})});return any?x:null}
 /* where a wrestler already appears on your card tonight, e.g. ['Match 2','Promo 5'] */
 function bookedOn(id,except){const out=[];((S.card&&S.card.p)||[]).forEach((sl,i)=>{if(i===except||!sl||!sl.d)return;const n=i+1;
- if(sl.k==='match'){if((sl.d.sides||[]).flat().includes(id))out.push(`Match ${n}`);else if(sl.d.ri&&sl.d.ri.x===id)out.push(`Run-in · match ${n}`)}
+ if(sl.k==='match'){if((sl.d.sides||[]).flat().includes(id))out.push(`Match ${n}`);else if(sl.d.ri?.x===id||chaosPlan(sl.d)?.cast.has(id))out.push(`Run-in · match ${n}`)}
  else if(sl.k==='promo'){if(sl.d.a===id||sl.d.b===id)out.push(`Promo ${n}`)}});return out}
 function usedIn(brand,except){const s=new Set();(S.card[brand]||[]).forEach((sl,i)=>{if(i===except||!sl.d)return;if(sl.k==='match')sl.d.sides.flat().forEach(id=>id&&s.add(id));if(sl.k==='chal'&&sl.d.c)s.add(sl.d.c)});return s}
 function validMatch(m){const f=m.sides.flat();if(isSp(m)&&m.sides.length<spMin(m)-1)return false;return f.length&&f.every(id=>id&&S.w[id])&&new Set(f).size===f.length&&m.winner>=0&&m.winner<m.sides.length}
@@ -1484,6 +1506,9 @@ function eligibleTitles(m){if(m.type==='open'){const I=ocIssuer(m);return I?Obje
  return Object.values(S.titles).filter(t=>kindOk(t.kind,m.type)&&okShow(t)&&okDiv(t)&&(t.holders.length?m.sides.some(s=>t.holders.every(h=>s.includes(h))):!t.br||!mb||t.br===mb)).map(t=>t.id)}
 /* ===================== RUN-INS ===================== */
 /* m.ri={k,x,t}: x (not in the match) interferes with t (in the match). k: cost | attack | save */
+const RUNIN_FAT=3,RUNIN_ATTACK_FAT=5,RUNIN_TURN_HEAT=1.4;
+/* heat before the match's stars, alignment, traits and repeats (riGain). fight, backup and pull are follow-ups (chaos.js) */
+const RI_BASE={cost:12,attack:9,save:8,pull:8,fight:5,backup:4};
 const RUNIN={cost:{n:'Costs them the match',i:'🏃',lab:'Costs the match for',d:'Interferes so they lose, but the loser stays protected. The most heat — but a screwy finish drags a normal-rules match down unless the feud is already hot.'},attack:{n:'Post-match attack',i:'👊',lab:'Attacks',d:'Jumps them after the bell. Solid heat, and the victim takes extra punishment.'},save:{n:'Makes the save',i:'🦸',lab:'Runs off',d:'Runs someone off after the match. Less heat, but faces get a pop.'}};
 function riOn(m){const ri=m&&m.ri;if(!ri||!ri.x||!ri.t||!RUNIN[ri.k])return null;const X=S.w[ri.x],T=S.w[ri.t];const all=m.sides.flat();
  if(!X||!T||X.inj||all.includes(ri.x)||!all.includes(ri.t))return null;const o=S.w[all[0]];if(!o||X.own!==o.own)return null;
@@ -1494,21 +1519,32 @@ function riTurnKind(X,T,k){if(!X||!T)return null;if(X.al==='f'&&T.al==='f'&&(k==
 function riProt(m){const r=riOn(m);return r&&r.k==='cost'?r.T.id:null}
 function riScore(m){const r=riOn(m);if(!r||r.k!=='cost')return 0;const h=heatOf(r.X.id,r.T.id);return h>=30?1:(STIPS[stipKey(m)]||STIPS.std).dq?-1:.5}
 function riRecent(a,b){return wasLastWeek((S.rin||{})[key(a,b)])?1:0}
-function riGain(r,stars,m){let g={cost:12,attack:9,save:8}[r.k]+Math.max(0,stars-2.5)*1.5;const xal=r.turn?(r.X.al==='f'?'h':'f'):r.X.al;g*=xal!==r.T.al?1.3:.7;if(r.turn)g*=1.4;if(hasT(r.X,'heatm')||hasT(r.T,'heatm'))g*=1.3;if(riRecent(r.X.id,r.T.id))g*=.5;if(boilingOver(r.X.id,r.T.id))g*=1.5;if(m&&typeof seenHeat==='function')g*=seenHeat(m,'ri',curShow().ppv,heatOf(r.X.id,r.T.id));return g}
-function applyRunIn(m,res,notes){const r=riOn(m);
- if(!r){const X=m.ri&&S.w[m.ri.x];if(X&&X.inj)notes.push(`🚫 ${X.name} couldn't make the run-in — injured.`);return}
- const {X,T,k}=r;const kk=key(X.id,T.id);if(!S.rin)S.rin={};const g=riGain(r,res.stars,m),h0=heatOf(X.id,T.id),h1=addHeat(h0,g);const riTired=typeof seenHeat==='function'&&seenHeat(m,'ri',curShow().ppv,h0)<1;
- if(r.turn){const wh=turnWhip(X);alTurn(X,X.al==='f'?'h':'f');X.turnW=AW();
-  const saved=X.al==='f'?m.sides.filter(sd=>!sd.includes(T.id)).flat().map(id=>S.w[id]).filter(w=>w&&w.al==='f'):[];
+function riGain(r,stars,m){let g=RI_BASE[r.k]+(RUNIN[r.k]?Math.max(0,stars-2.5)*1.5:0);const xal=r.turn?(r.X.al==='f'?'h':'f'):r.X.al;g*=xal!==r.T.al?1.3:.7;if(r.turn)g*=RUNIN_TURN_HEAT;if(hasT(r.X,'heatm')||hasT(r.T,'heatm'))g*=1.3;if(riRecent(r.X.id,r.T.id))g*=.5;if(boilingOver(r.X.id,r.T.id))g*=1.5;if(m&&typeof seenHeat==='function')g*=seenHeat(m,'ri',curShow().ppv,heatOf(r.X.id,r.T.id));return g}
+function applyRiTurn({X,T,k},saved,notes){const wh=turnWhip(X);alTurn(X,X.al==='f'?'h':'f');X.turnW=AW();
   const n=X.al==='h'?`🔄💥 ${X.name} has turned HEEL — ${k==='cost'?'costing '+T.name+' the match':'laying out '+T.name}!`:`🔄 ${X.name} has turned FACE — saving ${saved.length?saved.map(w=>w.name).join(' & '):'the day'} from ${T.name}!`;notes.push(n);news(n);
   X.pop=clamp(X.pop+(wh?-3:X.al==='f'?4:2),1,100);X.mor=clamp(X.mor+5,0,100);saved.forEach(w=>{const ck=key(X.id,w.id);S.chem[ck]=clamp((S.chem[ck]||0)+2,-5,6)});
   if(wh)notes.push(`😵 Fans have whiplash — ${X.name} only turned ${wh} week${wh>1?'s':''} ago.`)}
+/* what any run-in does to the people in it, whether it opens the segment or follows up (chaos.js) */
+function runInWork(X,T,k){
+ X.last=S.week;X.fat=clamp(X.fat+RUNIN_FAT,0,100);X.mor=clamp(X.mor+3,0,100);
+ if(k!=='backup'){const cheer=k==='save'?X.al==='f':(X.al==='h'||T.al==='h');X.pop=clamp(X.pop+(cheer?1:-.5),1,100)}
+ if(k==='attack')T.fat=clamp(T.fat+RUNIN_ATTACK_FAT,0,100);
+}
+function applyRunIn(m,res,notes,run=riOn(m)){
+ const r=run;
+ if(!r){const X=m.ri&&S.w[m.ri.x];if(X&&X.inj)notes.push(`🚫 ${X.name} couldn't make the run-in — injured.`);return}
+ const {X,T,k}=r;
+ const kk=key(X.id,T.id);if(!S.rin)S.rin={};const g=riGain(r,res.stars,m),h0=heatOf(X.id,T.id),h1=addHeat(h0,g);
+ const crowdNote=typeof seenRunInNote==='function'?seenRunInNote(m,curShow().ppv,h0):'';
+ if(r.turn&&riTurnKind(X,T,k)){
+  const saved=X.al==='h'?m.sides.filter(sd=>!sd.includes(T.id)).flat().map(id=>S.w[id]).filter(w=>w&&w.al==='f'):[];
+  applyRiTurn(r,saved,notes);
+ }
  const txt=k==='cost'?`🏃 Run-in! ${X.name} hits the ring and costs ${T.name} the match`:k==='attack'?`👊 After the bell, ${X.name} jumps ${T.name} and lays them out`:`🦸 ${X.name} hits the ring and runs off ${T.name}`;
- notes.push(`${txt}${riRecent(X.id,T.id)?' (🔁 same run-in as last week — half heat)':boilingOver(X.id,T.id)?' (💥 boiling over!)':''}${riTired?' (🥱 the crowd has seen a lot of run-ins lately — less heat)':''} · heat ${Math.round(h0)} → ${Math.round(h1)}`);
+ notes.push(`${txt}${riRecent(X.id,T.id)?' (🔁 same pair as last week · half heat)':boilingOver(X.id,T.id)?' (💥 boiling over!)':''}${crowdNote?' ('+crowdNote+')':''} · heat ${Math.round(h0)} → ${Math.round(h1)}`);
  bumpHeat(X.id,T.id,g,notes,'after a run-in');S.rin[kk]=((S.rin[kk]||[]).concat([AW()])).slice(-4);
- X.last=S.week;X.fat=clamp(X.fat+5,0,100);X.mor=clamp(X.mor+3,0,100);
- const cheer=k==='save'?X.al==='f':(X.al==='h'||T.al==='h');X.pop=clamp(X.pop+(cheer?1:-.5),1,100);
- if(k==='attack')T.fat=clamp(T.fat+8,0,100);if(k==='cost')notes.push(`🛡️ ${T.name} was robbed, so the loss doesn't hurt them.`)}
+ runInWork(X,T,k);
+ if(k==='cost')notes.push(`🛡️ ${T.name} was robbed, so the loss doesn't hurt them.`)}
 /* what heat a booked match will build: opponents, feuding partners and any run-in */
 /* v181: matches that never settle a feud — the Rumbles, Money in the Bank and the Casino Gauntlet. Rivals in one build heat;
  the feud still needs its own match. */
@@ -1579,19 +1615,19 @@ let MOR_SLUMP=50,MOR_SLUMP_K=.08,MOR_FIRE=75,MOR_FIRE_K=.05;
 let OWE_K=2;
 function isMainSlot(m,ctx){if(ctx.pos)return ctx.pos==='me';if(ctx.main!=null)return !!ctx.main;
  for(const b of Object.keys(S.card||{})){const c=S.card[b];if(!Array.isArray(c))continue;const ms=c.filter(sl=>sl&&sl.k==='match');const i=ms.findIndex(sl=>sl.d===m);if(i>=0)return ms.length>=3&&i===ms.length-1}return false}
-function owedWhy(w,m,ctx){if(!w||!(typeof MOR_HUM!=='function'||MOR_HUM(w.own)))return null;
- const t=(S.trials||[]).find(t=>t.a===w.id&&t.goal!=='rest');if(t)return 'pitch';
+function owedWhy(w,m,ctx,forRating=true){if(!w||!(typeof MOR_HUM!=='function'||MOR_HUM(w.own)))return null;
+ if(forRating&&(S.trials||[]).some(t=>t.a===w.id&&t.goal!=='rest'))return 'pitch';
  const d=w.deal;if(d&&typeof dealActive==='function'){const ks=dealActive(w);
-  if(ks.includes('shot')&&m.title)return 'shot';if(ks.includes('ppv')&&ctx.ppv)return 'ppv';if(ks.includes('me')&&isMainSlot(m,ctx))return 'me'}
+  if(ks.includes('shot')&&m.title)return 'shot';if(forRating&&ks.includes('ppv')&&ctx.ppv)return 'ppv';if(ks.includes('me')&&isMainSlot(m,ctx))return 'me'}
  const T=m.title&&S.titles[m.title];if(T&&T.holders.includes(w.id)&&titleIdle(T)+(ctx.ppv?REST_PPV:0)>=REST_FULL)return 'defense';
  return null}
 /* v354: break your word to one wrestler and the whole locker room hears about it (RIPPLE morale to everyone else) */
 let RIPPLE=1;
 function ripple(A,b){if(!RIPPLE||!A)return;b=b||A.own;if(!b||!(typeof MOR_HUM!=='function'||MOR_HUM(b)))return;ownList(b).forEach(w=>{if(w!==A){if(typeof mlog==='function')mlog(w,-RIPPLE,'Word gets around');else w.mor=clamp(w.mor-RIPPLE,0,100)}})}
 /* v354: storylines that pay off bring fans in — every owed thing you deliver on a show (a pitch being worked on, a contract
-   clause honoured, a promised match kept) adds DELIVER_FANS fans, scaled like any fan growth, up to 3 a show */
+   clause honoured, a promised match kept) adds DELIVER_FANS fans when fulfilled, scaled like any fan growth, up to 3 a show */
 let DELIVER_FANS=4000;
-const DELIVER_TXT={pitch:'their pitch got its chance',shot:'got the title shot in their contract',ppv:'got their PPV spot',me:'got the main event in their contract',defense:'defended the title',promise:'got the match you promised'};
+const DELIVER_TXT={pitch:'got what they pitched for',shot:'got the title shot in their contract',ppv:'got their PPV spot',me:'got the main event in their contract',defense:'defended the title',promise:'got the match you promised'};
 /* counts one more payoff on tonight's show; false once it has had its three */
 function payoffRoom(b){S.dlv=S.dlv||{};const k=b+'|'+AW();Object.keys(S.dlv).forEach(x=>{if(!x.endsWith('|'+AW()))delete S.dlv[x]});return (S.dlv[k]=(S.dlv[k]||0)+1)<=3}
 function deliverFans(b,what,w,notes){if(!DELIVER_FANS||!(typeof MOR_HUM!=='function'||MOR_HUM(b)))return;if(!payoffRoom(b))return;
@@ -1640,13 +1676,13 @@ function rateMatch(m,ctx){ctx=ctx||{};
  const heatT=heatVal(heat,ctx.ppv);const occ=(ctx.ppv?2:0)+(ctx.allin?4:0)+(ctx.special?1:0)+(m.tour?1.5:0)+(isSp(m)?1:0);
  /* v626: popularity no longer makes a match better (it draws fans instead, in the fan engine) */
  const base=ring*MB_RING+MB_K;
- /* v80: hot streaks get the crowd invested, the finish shapes how the match lands, and specials/tournaments raise the stakes */
- const momB=mean(w=>w.mom||0)*.15;const finB=finScore(m,heat,ctx);
- const riB=riScore(m),boilB=boil?2.25:0;let prB=0;if(!ON()&&typeof rvSignedMatch==='function'&&sides.flat().every(w=>w.own==='ai')&&rvSignedMatch(m))prB=1.8;else{const pr=promiseOf(m);if(pr&&sides.flat().every(w=>w.own==='p'))prB=(pr.kind==='contract'?1.8:pr.ppv?1.4:.9)*(pr.spoiled?.5:1)}
+ /* v80: the finish shapes how the match lands, and specials/tournaments raise the stakes */
+ const finB=finScore(m,heat,ctx);
+ const riB=riScore(m),boilB=boil?2.25:0;let prB=0;if(!ON()&&typeof rvSignedMatch==='function'&&sides.flat().every(w=>w.own==='ai')&&rvSignedMatch(m))prB=1.8;else{const pr=promiseOf(m,true);if(pr&&sides.flat().every(w=>w.own==='p'))prB=(pr.kind==='contract'?1.8:pr.ppv?1.4:.9)*(pr.spoiled?.5:1)}
  const morT=morPerf(all),lrT=lockerFor(all),owT=owedLift(all,m,ctx),ptT=typeof ptwLift==='function'?ptwLift(all):0,hyT=hypeLift(m);
  /* v626: the four parts. v667: Story and Spectacle count in full (they were capped at 1½★ over the Basics, 1⅞★ on a PPV, and
     trimmed to fit); the steep top of the star scale (uRaw) keeps 5★ rare, and what goes past it pays as an instant classic. */
- const stP=[['Feud heat',heatT],['Title on the line',titleB],['Boiling over',boilB],['Promise payoff',prB],['Getting what they were owed',owT],['Hyped on the mic tonight',hyT],['Momentum',momB]];
+ const stP=[['Feud heat',heatT],['Title on the line',titleB],['Boiling over',boilB],['Promise payoff',prB],['Getting what they were owed',owT],['Hyped on the mic tonight',hyT]];
  const seenX=typeof seenCut==='function'?seenCut(m,ctx,heat,{st:stipB,ri:riB}):null;
  const nP=[['Stipulation',stipB],[FINS[finOf(m)].n,finB],['The occasion',occ],['Run-in',riB],['Seen it lately',seenX?-seenX.lost:0]];
   const topR=stP.concat(nP).reduce((a,x)=>a+x[1],0);nP[0][1]+=stTr;
@@ -1662,10 +1698,10 @@ function rateMatch(m,ctx){ctx=ctx||{};
  const bd={base,det,parts:[['Crowd matchup & alignment',chem,'b'],['How they actually clicked',spark,'b'],['Opponents share a crowd',sameB,'b'],['Multi-person chaos',typeB,'b'],['Traits',ownTr,'b'],['The Ace',aceT,'b']].concat(stP.map(x=>[x[0],x[1],'s']),nP.map(x=>[x[0],x[1],'n']),[['Tired legs',fatT,'c'],['Morale',morT,'c'],['Locker room mood',lrT,'c'],['Prove them wrong',ptT,'c']])};
  /* v640: every line says why, in plain words (whyrating.js) — explanation only, after the numbers are settled */
  if(!ctx.preview&&typeof rwMatch==='function')try{const ch=rwChem(m,sides,chem);bd.parts.splice(0,1,...ch);
-  const W=rwMatch(m,ctx,{all,sides,multi,big,on,carry,sk,st,heat,boil,prB,owT,hyT,momB,finB,riB,fatT,morT,lrT,ptT,traitB:ownTr,aceT,plain,typeB,sameB,spark,sparks,main:mainSl});
+  const W=rwMatch(m,ctx,{all,sides,multi,big,on,carry,sk,st,heat,boil,prB,owT,hyT,finB,riB,fatT,morT,lrT,ptT,traitB:ownTr,aceT,plain,typeB,sameB,spark,sparks,main:mainSl});
   bd.parts.forEach(x=>{if(!x[3]&&W[x[0]])x[3]=W[x[0]]});if(seenX){const sp=bd.parts.find(x=>x[0]==='Seen it lately');if(sp)sp[3]=seenX.why}bd.rw=W._ring;if(W._mw)bd.mw=W._mw;bd.ppv=!!ctx.ppv;bd.risk=risk;
   const pv=ch.find(x=>x[0]==='Crowd pairing'),fv=ch.find(x=>x[0]==='Face vs heel'),tp=[];if(pv&&pv[1]<4)tp.push('crowds that click');if(fv&&!fv[1])tp.push('a face against a heel');if(all.some(w=>Math.round(w.ring)<85))tp.push('stronger workers (Ring 85+)');bd.tip=tp}catch(e){console.warn('why',e)}
- const out={stars:toS(score),lo:toS(det-sw),hi:toS(det+sw),sw,risk,unknown:uo+ut,sparks,heat,chem,pen,penWhy,stale,rep,repLight,repWhy,boil,raw:score,momB,finB,bd};
+ const out={stars:toS(score),lo:toS(det-sw),hi:toS(det+sw),sw,risk,unknown:uo+ut,sparks,heat,chem,pen,penWhy,stale,rep,repLight,repWhy,boil,raw:score,finB,bd};
  /* v178: a squash is short — the winner's star power decides it, capped well below a real match (squash.js) */
  return isSq(m)?sqRate(m,out,ctx):out}
 /* v128: the post-show reveal — what each part of the booking was worth, in quarter stars. Booking shows tells, not numbers;
@@ -1787,8 +1823,8 @@ function presStart(t){const s=titleSlot(t);return PRES_START[s?s.replace(/[MF]$/
    three shows from nothing to the first PPV): a face and a heel together in four segments always get past FIRST_HEAT, a promo
    a week gets there about half the time and a match a week never does. The rival and leagues go by the same rule */
 const FIRST_HEAT=65,FIRST_PRES=15,FIRST_POP=10,FIRST_FANS=8000;
-/* the hottest feud between the winners and anyone they'd beat, as it stands now */
-function firstHeat(m){const w=m.sides[m.winner]||[];return Math.max(0,...m.sides.filter(s=>s!==w).flat().flatMap(x=>w.map(y=>x&&y?heatOf(x,y):0)))}
+/* the hottest feud between the winners and anyone they'd beat, rounded just as the player sees it. All inaugural checks use this number. */
+function firstHeat(m){const w=m.sides[m.winner]||[];return Math.round(Math.max(0,...m.sides.filter(s=>s!==w).flat().flatMap(x=>w.map(y=>x&&y?heatOf(x,y):0))))}
 function firstBig(m,ppv){return !!(ppv&&!m.nc&&['clean','upset'].includes(finOf(m))&&firstHeat(m)>=FIRST_HEAT)}
 /* the Title tab's arrows (promofx.js): 0–4, in proportion to the most a belt can give (prestige 100 = four), from the
    engine's own formulas — titleBon for the match, presF for the casual fans (which never drops below one arrow) */
@@ -1851,6 +1887,38 @@ function finText(m){const k=finOf(m);return k==='dq'?' by DQ':k==='co'?' by coun
 function matchText(m){if(m.nc)return m.sides.map(sideName).join(' vs ')+' — No contest';if(isSp(m)){const W=sideName(m.sides[m.winner]);const L=m.sides.length>=3?pinOf(m):null;return m.type==='rumble'?`${W} wins the ${spName(m)}${L&&S.w[L]?` (last eliminated: ${S.w[L].name})`:''}`:`${W} wins ${spName(m)}${L&&S.w[L]?` (beating ${S.w[L].name} to the briefcase)`:''}`}const win=m.sides[m.winner];return `${sideName(win)} def. ${m.sides.filter((s,i)=>i!==m.winner).map(sideName).join(', ')}${finText(m)}`}
 function matchSub(m){if(isSp(m))return `${spName(m)} · ${m.sides.length} entrants${m.type==='mitb'?' · Ladder match':''}${m.cash?' · 💼 Cash-in':''}`;return (m.bo?'💥 Blow-off · ':'')+(m.cash?'💼 Cash-in · ':'')+(m.tour&&TOURS[m.tour.k]?TOURS[m.tour.k].n+' · '+m.tour.lab+' · ':'')+MT[m.type].n+(stipKey(m)!=='std'?' · '+STIPS[m.stip].n:'')+(m.title?' · '+S.titles[m.title].n+' title':'')+(finOf(m)!=='clean'?' · '+FINS[finOf(m)].n:'')}
 function vsLine(m){if(ocPending(m)){const I=ocIssuer(m);return I?`${I.name}'s open challenge`:'Open challenge'}if(isSp(m))return `${spName(m)}: `+m.sides.map(s=>s[0]&&S.w[s[0]]?S.w[s[0]].name:'TBD').join(', ');return m.sides.map(s=>s.every(Boolean)?sideName(s):'TBD').join(' vs ')}
+/* ---- momentum: each wrestler's hot or cold streak, -5 to 5 (w.mom). Everything that changes it goes through momMove, which
+   remembers the last change for the profile (w.momy). momPlan says what a booked match will do, for the Book screen. */
+const MOM_MAX=5,MOM_HOT=2;
+const momTo=(w,d)=>clamp((w.mom||0)+d,-MOM_MAX,MOM_MAX)-(w.mom||0);
+function momMove(w,d,why){const by=momTo(w,d);if(!by)return;w.mom=(w.mom||0)+by;w.momy={d:by,t:why}}
+const momWord=v=>v>=4?'Red hot':v>=MOM_HOT?'Hot':v>0?'Warm':v===0?'Even':v>-MOM_HOT?'Cooling off':v>-4?'Cold':'Ice cold';
+const momNum=v=>`${v>0?'+':'−'}${Math.abs(v)}`.replace('.5','½').replace(/0½/,'½');
+/* the one momentum symbol: a dial from -5 (all red) through even (needle straight up) to +5 (all green). momChip puts a change in front
+   of it, "+1", with the needle that many steps from even */
+const momDial=v=>{const at=(d,r)=>{const t=(d-90)*Math.PI/180;return `${(16+r*Math.cos(t)).toFixed(1)} ${(16.5+r*Math.sin(t)).toFixed(1)}`};
+ const arc=(a,b,c)=>`<path class="${c}" d="M${at(a,12.8)}A12.8 12.8 0 0 1 ${at(b,12.8)}"/>`,k=clamp(v,-MOM_MAX,MOM_MAX)/MOM_MAX,sweep=6+84*Math.abs(k),n=k*74;
+ return `<svg class="momd ${v>0?'mhot':v<0?'mcold':''}" viewBox="0 0 32 20" aria-hidden="true">${arc(-90,-6,'t')}${arc(6,90,'t')}${v>0?arc(6,sweep,'f'):v<0?arc(-sweep,-6,'f'):''}<path class="n" d="M${at(n-90,2.3)}L${at(n,9.6)}L${at(n+90,2.3)}z"/><circle class="n" cx="16" cy="16.5" r="2.9"/></svg>`};
+/* a winner already at the top: the full dial with no change in front of it */
+const momFull=()=>`<span class="momc mhot" title="Momentum already at the top">${momDial(MOM_MAX)}</span>`;
+const momChip=(v,who='')=>`<span class="momc ${v>0?'mhot':'mcold'}" title="Momentum ${momNum(v)}">${who?`<em>${who}</em>`:''}${momNum(v)}${momDial(v)}</span>`;
+/* what momentum does to popularity: a hot wrestler gains extra when they win, a cold one drops when they lose clean. It never touches
+   how good a match is. by is the change this result makes, so a preview can ask before it airs */
+const MOM_GAIN=.6,MOM_COST=.12,MOM_POP=35;
+function momPop(w,won,by=0){const v=(w.mom||0)+by;
+ return won?v>=MOM_HOT?MOM_GAIN*v*(1-w.pop/110):0:v<=-MOM_HOT&&w.pop>=MOM_POP?MOM_COST*v:0}
+/* who takes a clean loss in this match */
+function cleanLosers(m){if(!m||m.nc||finOf(m)!=='clean')return [];const win=m.sides[m.winner]||[],all=m.sides.flat(),pinned=all.length>=3&&m.type!=='rumble'?pinOf(m):null,robbed=riProt(m);
+ return all.filter(id=>!win.includes(id)&&id!==robbed&&(all.length<3||id===pinned))}
+function momPlan(m){
+ const out={};if(!m||m.nc||!validMatch(m))return out;
+ const add=(id,d)=>{const w=S.w[id];if(w&&d)out[id]=momTo(w,(out[id]||0)+d)};
+ const win=m.sides[m.winner]||[];
+ win.forEach(id=>add(id,1));
+ cleanLosers(m).forEach(id=>add(id,-1));
+ if(m.type==='squash'){const W=S.w[win[0]],L=S.w[m.sides[1][0]];add(W.id,sqBackfire(W,L)?-1:sqGain(W,L)>0?1:0);if(L.own)add(L.id,-1);else delete out[L.id]}
+ const last=chaosPlan(m)?.last;if(last)add(last,CHAOS_TALL_MOM);
+ return out}
 function applyMatch(m,res,ctx,notes){
  if(SP_STIP[m.type])m.stip=SP_STIP[m.type];try{favReveal(m,notes)}catch(e){console.warn(e)}const st=STIPS[stipKey(m)]||STIPS.std;const win=m.nc?[]:m.sides[m.winner];const all=m.sides.flat();
  /* v596: the injury roll goes by how tired they were walking out, before this match's toll */const fat0={};all.forEach(id=>{if(S.w[id])fat0[id]=S.w[id].fat||0});
@@ -1865,10 +1933,11 @@ function applyMatch(m,res,ctx,notes){
  /* v129: winning a multi-person match isn't the same as pinning the top star — the rub mostly comes from who you actually beat */
  if(pinned){const pp=S.w[pinned].pop;losePop=pp+(losePop-pp)*.3}
  const screwed=riProt(m);
+ const momName=l=>l.length>2?`a field of ${l.length}`:l.map(id=>lastOf(S.w[id].name)).join(' & '),momFoes=momName(losers),momWon=momName(win);
  all.forEach(id=>{const w=S.w[id];const won=win.includes(id);const safe=prot||protM.has(id)||id===screwed;
   const dd=ctx.worked&&ctx.worked.has(id);if(ctx.worked)ctx.worked.add(id);w.fat=clamp(w.fat+Math.round(fatGain(w,m,ctx.ppv)*(dd?DD_FAT:1)*(m.quick||m.type==='squash'?SQ_FAT:1)),0,100);w.last=S.week;w.lm=S.week;
-  if(m.nc){w.mor+=2}else if(won){w.w++;w.mor+=5;w.mom=Math.min(5,w.mom+1);w.strk=Math.max(0,w.strk||0)+1}
-  else{w.l++;if(!safe){w.mom=Math.max(-5,w.mom-1);w.strk=Math.min(0,w.strk||0)-1}}
+  if(m.nc){w.mor+=2}else if(won){w.w++;w.mor+=5;momMove(w,1,`beat ${momFoes}`);w.strk=Math.max(0,w.strk||0)+1}
+  else{w.l++;if(!safe){momMove(w,-1,`lost to ${momWon}`);w.strk=Math.min(0,w.strk||0)-1}}
   w.mor=clamp(w.mor,0,100);
   {const gap=room(w.ring);addR(w,gap*.035*(.5+res.stars/4)*(gap>20?1.4:1)+(maxRing>w.ring+5?.3:.1)*(gap>0?1:0))}w.bm=w.bmW===S.week?Math.max(w.bm||0,res.stars):res.stars;w.bmW=S.week;
   /* the rub: beating someone bigger than you makes you. A win over someone far below you does little. */
@@ -1879,8 +1948,9 @@ function applyMatch(m,res,ctx,notes){
   const exp=clamp((w.pop-30)/20,.5,3)+MB_SHIFT;let q=(res.stars-exp)*.8;/* v626: MB_SHIFT — the star scale moved up when solid Basics became 3½★ */if(q>0){q=Math.min(q,1.2);if(!won&&!m.nc)q*=.5}
   {const g=q+(m.nc?0:won?.5*clamp(res.stars/2.5,.3,1)+rub:safe?0:-.4)+(ctx.ppv&&won?1.5:0);w.pop=clamp(w.pop+(g>0?g*(1-w.pop/110)*(hasT(w,'crowd')?1.3:1):g),1,100)}
   if(rub>=1.8&&mine(w.own))notes.push(`📈 The rub: ${w.name} gains big by beating ${S.w[losers.slice().sort((a,b)=>S.w[b].pop-S.w[a].pop)[0]].name}${fin==='upset'?' — what an upset!':''}`);
-  /* losing too often costs credibility — unless they're enhancement talent, or the finish protected them */
-  if(!won&&!m.nc&&!safe&&(w.strk||0)<=-4&&w.pop>=35){w.pop=clamp(w.pop-.6,1,100);w.mor=clamp(w.mor-2,0,100);if(mine(w.own)&&(w.strk===-4||w.strk%3===0))notes.push(`📉 ${w.name} has lost ${-w.strk} straight — fans are starting to stop believing in them.`)}
+  if(!m.nc&&(won||!safe))w.pop=clamp(w.pop+momPop(w,won),1,100);
+  /* losing too often wears them down — unless they're enhancement talent, or the finish protected them */
+  if(!won&&!m.nc&&!safe&&(w.strk||0)<=-4&&w.pop>=MOM_POP){w.mor=clamp(w.mor-2,0,100);if(mine(w.own)&&(w.strk===-4||w.strk%3===0))notes.push(`📉 ${w.name} has lost ${-w.strk} straight, and it's getting to them.`)}
   if(won&&(w.strk||0)>=5&&w.strk%5===0&&mine(w.own))notes.push(`🔥 ${w.name} is on a ${w.strk}-match winning streak — the crowd is all the way behind it.`);
   /* card position: the main event is where stars are made, and top stars notice when they're buried in the opener */
   if(w.lme==null)w.lme=AW();
@@ -1943,7 +2013,7 @@ function applyMatch(m,res,ctx,notes){
  if((res.sparks||[]).length){const sp=res.sparks;sp.forEach(x=>{const k=key(x.a,x.b);S.chem[k]=clamp((S.chem[k]||0)+x.v,-5,6)});
   if(mine(S.w[pa].own)){const nm=id=>S.w[id].name;sp.filter(x=>x.v>=2.5||x.v<=-1.5).sort((x,y)=>Math.abs(y.v-.5)-Math.abs(x.v-.5)).slice(0,3).forEach(x=>notes.push(x.v>=2.5?`⚗️ Chemistry discovered: ${nm(x.a)} & ${nm(x.b)} clicked right away${x.team?' as partners':''}.`:x.v<=-1.5?`⚗️ Chemistry discovered: ${nm(x.a)} & ${nm(x.b)} just didn't click${x.team?' as partners':''}.`:''))}}
  if(S.w[pa].own==='p'){proxyLinks(m).forEach(x=>{const won=m.sides[m.winner].includes(x.me);const g=bumpHeat(x.me,x.foe,(3+Math.max(0,res.stars-2.5)*2)*(won?1.25:.9),notes,'proxy war');const Me=S.w[x.me],F=S.w[x.foe],V=S.w[x.via];notes.push(`🪆 Proxy war: ${Me.name} ${won?'beats':'battles'} ${F.name}'s ${teamName(x.via,x.foe)} partner ${V.name} — ${Me.name} vs ${F.name} heat +${Math.round(g)} ahead of ${whenTxt(x.pr)}`)});
-  if(m.type==='singles'&&!m.tour)pendingPromises().forEach(pr=>{if(inMatch(m,pr.a,pr.b)&&!pr.spoiled){pr.spoiled=true;notes.push(`⚠️ You gave away ${S.w[pr.a].name} vs ${S.w[pr.b].name} on free TV before ${whenTxt(pr)} — that payoff will be smaller.`)}})}
+  if(m.type==='singles'&&!m.tour)pendingPromises().forEach(pr=>{if(inMatch(m,pr.a,pr.b)&&!pr.spoiled){pr.spoiled=true;notes.push(`⚠️ You gave away ${S.w[pr.a].name} vs ${S.w[pr.b].name} early ${ctx.ppv?'at '+(ctx.name||'this PPV'):'on TV'}. The match promised for ${whenTxt(pr)} gets half its usual booking bonus to the rating.`)}})}
  if(hk&&!ctx.ppv&&S.w[pa].own==='p'&&notes.length===n0){const h1=S.heat[hk]||0;const d=Math.round(h1-h0);const A=S.w[pa],B=S.w[pb];
   if(d>=1)notes.push(`📈 ${A.name} vs ${B.name} heat ${Math.round(h0)} → ${Math.round(h1)}${res.rep&&repMatch(pa,pb,m.type)?` (🔁 same as last week — ${repMult(pa,pb,m.type)<.6?'half heat':'75% heat'})`:h0<1?' — something may be starting here':h1>=20?'':' — keep building it'}`)}
  /* feuding partners: forced to team up, the tension builds — and a loss can end in betrayal */
@@ -1965,10 +2035,10 @@ function applyMatch(m,res,ctx,notes){
    /* reigns matter: ending a long reign makes the new champ; swapping the belt back and forth cheapens it */
    const reign=!ina&&t.won!=null&&cs>=0?AW()-t.won:99;const potato=reign<3;const prevDef=t.def||0;
    const big=ina&&big1&&(fin==='clean'||fin==='upset');if(big){t.prestige=clamp(t.prestige+FIRST_PRES,10,100);t.big=AW()}
-   const pf=presF(t),tier=presTier(t);const gain=(big?FIRST_POP:ina?7:potato?2:4+Math.min(3,prevDef))*pf;if(potato){t.prestige=clamp(t.prestige-8,10,100)}
+   const pf=presF(t),tier=presTier(t);const gain=(big?FIRST_POP:ina?FIRST_TV:potato?2:4+Math.min(3,prevDef))*pf;if(potato){t.prestige=clamp(t.prestige-8,10,100)}
    t.holders=win.slice();t.since=S.week;t.won=AW();t.def=0;win.forEach(id=>{const w=S.w[id];w.pop=clamp(w.pop+gain,1,100);w.mor=clamp(w.mor+8,0,100)});
    const n=ina?`👑 INAUGURAL ${t.n.toUpperCase()} CHAMPION${win.length>1?'S':''}: ${sideName(win)} make${win.length>1?'':'s'} history!`:`🏆 NEW ${t.n.toUpperCase()} CHAMPION${win.length>1?'S':''}: ${sideName(win)}${prevDef>=3?` — ending a ${prevDef}-defense reign`:''}!`;notes.push(n);news(n);
-   if(big)notes.push(`👑 ${win.length>1?'Stars are':'A star is'} made! ${tier} belt · +${fmtFans(FIRST_FANS)} fans · big popularity jump`);
+   if(big)notes.unshift(`👑 First champion build · ${tier} belt · +${fmtFans(FIRST_FANS)} fans · big popularity jump`);
    else if(!potato)notes.push(tier==='Legendary'||tier==='Prestigious'?`✨ The ${t.n} is a ${tier.toLowerCase()} belt — winning it makes ${sideName(win)} ${tier==='Legendary'?'a much bigger star':'a star'}, and casual fans tune in to see the new champ.`:tier==='Modest'||tier==='Tarnished'?`The ${t.n} title doesn't carry much weight right now, so winning it does little for ${sideName(win)}. Defend it in good matches to build it back up.`:`The ${t.n} title gives ${sideName(win)} a boost.`);
    if(typeof tpSync==='function')try{tpSync(notes)}catch(e){console.warn(e)}
    if(potato)notes.push(`🥔 Hot potato: the ${t.n} title changed hands again after only ${reign} week${reign===1?'':'s'}. Fans are starting to think it doesn't mean much (−8 prestige).`)}
@@ -2308,7 +2378,7 @@ function airPair(){
  /* run fn from brand b's own seat (online), so each GM's card airs exactly as it would for them */
  const fromSeat=(b,fn)=>b==='p'||!ON()?fn():b==='ai'?asOther(fn):asPair(canonKey(b),canonKey('p'),fn);
  /* each GM's card is aired from their own side, so promises, proxy wars and promo payoffs work for both people online */
- const airCard=b=>{const segs=[],v=[];let df=0;const bx={},bon=(k,n)=>{if(n)bx[k]=(bx[k]||0)+n};const dl={on:[],me:[],ttl:[]};const inf={ovf:0,women:0,me:0,rk:false,deb:false,newch:false,tagdef:false,sold:sellOf(b,show).length>0,title:0,tag:0,stip:0,pr:0,lo:5,nm:0,fs:[]};
+ const airCard=b=>{const segs=[],v=[];let df=0;const bx={},bon=(k,n)=>{if(n)bx[k]=(bx[k]||0)+n};const dl={on:[],me:[],ttl:[],titleMatches:[]};const inf={ovf:0,women:0,me:0,rk:false,deb:false,newch:false,tagdef:false,sold:sellOf(b,show).length>0,title:0,tag:0,stip:0,pr:0,lo:5,nm:0,fs:[]};
   const debut=(ws,notes)=>{const r=debutPop(ws.filter(w=>w&&w.deb),show.ppv);if(r.ws.length)inf.deb=true;r.ws.forEach(w=>{delete w.deb;w.pop=clamp(w.pop+1.5,1,100);w.mor=clamp(w.mor+5,0,100)});df+=r.fans;bon('Debut buzz',r.fans);notes.unshift(...r.notes);return r.stars};
   S.card[b].forEach(sl=>{if(sl&&sl.k==='match'&&sl.d&&ocPending(sl.d)&&!ocResolve(sl.d,b))sl.d=null});
   S.card[b].forEach(sl=>{if(sl&&sl.k==='match'&&isSq(sl.d))try{sqPrep(sl.d,b,S.card[b].filter(x=>x!==sl))}catch(e){console.warn(e)}});
@@ -2316,12 +2386,15 @@ function airPair(){
   const mIdx=S.card[b].map((sl,i)=>sl.k==='match'&&sl.d&&validMatch(sl.d)&&!sl.d.sides.flat().some(id=>S.w[id].inj)?i:-1).filter(i=>i>=0);
   S.card[b].forEach((sl,si)=>{if(!sl.d)return;
    const shw=show.ppv?show.name:(showNames()[b]||show.name);
-   if(sl.k==='match'){const m=sl.d;spHeal(m);ctx.worked=ctx.worked||new Set();if(validMatch(m)){const hurt=m.sides.flat().filter(id=>S.w[id].inj&&ctx.worked.has(id));if(hurt.length&&(b==='p'||ON()))news(`🚑 ${hurt.map(id=>S.w[id].name).join(' and ')} got hurt earlier tonight, so their second match was scrapped.`)}if(!validMatch(m)||m.sides.flat().some(id=>S.w[id].inj))return;const mctx=Object.assign({},ctx,{pos:mIdx.length>=3&&si===mIdx[mIdx.length-1]?'me':mIdx.length>=3&&si===mIdx[0]?'open':'mid'});const cc=ccFinish(m,b);const res=rateMatch(m,mctx);res.u=uStars(res.raw)+adj(b)+(m.ev?m.ev.stars:0)-(cc?cc.pen:0);res.bdx=[['In-match moments',m.ev?m.ev.stars:0],['Creative control',cc?-cc.pen:0,'c',cc&&cc.note||''],['House edge',adj(b)]];res.stars=clamp(res.u,.25,5);const notes=m.ev?m.ev.notes.slice():[];if(cc)notes.push(cc.note);dl.on.push(...m.sides.flat());if(si===mIdx[mIdx.length-1]){dl.me.push(...m.sides.flat());const sd=typeof starDraw==='function'?starDraw(m.sides.flat(),b,show.ppv):null;if(sd){df+=sd.fans;bon('Proven headliners',sd.fans);inf.draw=sd.x;notes.push(sd.say)}}if(m.title)dl.ttl.push(...m.sides.flat());{const ch=chantHit(b,m.sides.flat());if(ch){res.u+=CHANT_ST;res.stars=clamp(res.u,.25,5);df+=CHANT_FANS;bon('Crowd chant delivered',CHANT_FANS);notes.push(ch);res.bdx.push(['Crowd chant',CHANT_ST])}}const ASG=typeof arcMatchPre==='function'?arcMatchPre(m,mctx):null;if(ASG&&ASG.st){const av=Math.round((uAdd(res.u,ASG.st)-res.u)*100)/100;if(av>0){res.u+=av;res.stars=clamp(res.u,.25,5);res.bdx.push([ASG.pay&&ASG.pay.length?'Arc payoff':'Arc building',av,'s',typeof arcWhy==='function'?arcWhy(ASG):''])}}if(res.boil)notes.push(`💥 Boiling over! After weeks of talk, ${res.boil} finally got their hands on each other (+¼★, +50% heat).`);if(res.rep)notes.push(`🔁 ${res.repWhy} again — they met last week, so it builds ${res.repLight?'75% heat (a tag or multi-person rematch is a lighter repeat)':'half heat'}.`);{const db=debut(debutWsOf(m),notes);if(db){res.u+=db;res.stars=clamp(res.u,.25,5);res.bdx.push(['Debut pop',db])}}const txt=matchText(m);SEG={t:`${shw} · ${txt} ${stars(res.stars)}`,i:++SEGN,win:m.nc?[]:(m.sides[m.winner]||[]),sides:m.sides};const th=m.title&&S.titles[m.title]?S.titles[m.title].holders.join('|'):null;applyMatch(m,res,mctx,notes);if(m.ev)applyEv(m.ev,notes);applyRunIn(m,res,notes);if(m.tour)tourResult(b,m,notes);if(m.type==='gauntlet')gauntletPrize(b,m,notes);if(m.type==='rumble')rumblePrize(b,m,notes);if(m.type==='mitb')mitbPrize(b,m,notes);if(m.cash)try{cashAfter(b,m,res,notes,mctx)}catch(e){console.warn(e)}{const ov=overflowRewards(b,m,res,mctx,notes,OVF_FAN_CAP(show.ppv)*(ctx.allin?1.5:1)-(inf.ovFans||0));if(ov.o){res.ovq=ovfQ(ov.o);inf.ovf+=ov.o;df+=ov.fans;bon('Instant classic',ov.fans);inf.ovFans=(inf.ovFans||0)+ov.fans}}try{ocAfter(b,m,res,notes)}catch(e){console.warn(e)}try{sqAfter(b,m,res,notes)}catch(e){console.warn(e)}try{pitchSeg({kind:'match',sides:m.sides,stars:res.stars,pos:mctx.pos,title:m.title||null,won:m.nc?[]:m.sides[m.winner]},notes)}catch(e){console.warn(e)}try{if(ASG&&arcPost(ASG,res.stars,notes))inf.arc=true}catch(e){console.warn(e)}SEG=null;segs.push({txt,sub:matchSub(m),stars:res.stars,ov:res.ovq||0,notes,bd:bdReveal(res),sd:m.sides.map(x=>x.slice()),wi:m.nc?-1:m.winner,...(typeof sbsOn==='function'&&sbsOn()?{st:stipKey(m),mt:m.type,tl:m.title?1:0}:{})});v.push(res.stars);if(typeof fbSeg==='function')inf.fs.push(fbSeg(m,res.stars,si===mIdx[mIdx.length-1]));
+   if(sl.k==='match'){const m=sl.d;spHeal(m);ctx.worked=ctx.worked||new Set();if(validMatch(m)){const hurt=m.sides.flat().filter(id=>S.w[id].inj&&ctx.worked.has(id));if(hurt.length&&(b==='p'||ON()))news(`🚑 ${hurt.map(id=>S.w[id].name).join(' and ')} got hurt earlier tonight, so their second match was scrapped.`)}if(!validMatch(m)||m.sides.flat().some(id=>S.w[id].inj))return;const bookedTitle=m.title&&S.titles[m.title];const titleLost=m.title&&!eligibleTitles(m).includes(m.title);
+    if(titleLost)m.title='';
+    if(m.title&&bookedTitle.holders.length)dl.titleMatches.push({title:m.title,champion:bookedTitle.holders[0],sides:m.sides.map(side=>side.slice())});
+    const mctx=Object.assign({},ctx,{pos:mIdx.length>=3&&si===mIdx[mIdx.length-1]?'me':mIdx.length>=3&&si===mIdx[0]?'open':'mid'});const cc=ccFinish(m,b);const storyHeat=fbHeat(m);const res=rateMatch(m,mctx);res.u=uStars(res.raw)+adj(b)+(m.ev?m.ev.stars:0)-(cc?cc.pen:0);res.bdx=[['In-match moments',m.ev?m.ev.stars:0],['Creative control',cc?-cc.pen:0,'c',cc&&cc.note||''],['House edge',adj(b)]];res.stars=clamp(res.u,.25,5);const notes=m.ev?m.ev.notes.slice():[];if(titleLost)notes.unshift(`🏆 The ${bookedTitle?.n||'booked title'} is off the line. This airs as a non-title match.`);if(cc)notes.push(cc.note);dl.on.push(...m.sides.flat());if(si===mIdx[mIdx.length-1]){dl.me.push(...m.sides.flat());const sd=typeof starDraw==='function'?starDraw(m.sides.flat(),b,show.ppv):null;if(sd){df+=sd.fans;bon('Proven headliners',sd.fans);inf.draw=sd.x;notes.push(sd.say)}}if(m.title)dl.ttl.push(...m.sides.flat());{const ch=chantHit(b,m.sides.flat());if(ch){res.u+=CHANT_ST;res.stars=clamp(res.u,.25,5);df+=CHANT_FANS;bon('Crowd chant delivered',CHANT_FANS);notes.push(ch);res.bdx.push(['Crowd chant',CHANT_ST])}}const ASG=typeof arcMatchPre==='function'?arcMatchPre(m,mctx):null;if(ASG&&ASG.st){const av=Math.round((uAdd(res.u,ASG.st)-res.u)*100)/100;if(av>0){res.u+=av;res.stars=clamp(res.u,.25,5);res.bdx.push([ASG.pay&&ASG.pay.length?'Arc payoff':'Arc building',av,'s',typeof arcWhy==='function'?arcWhy(ASG):''])}}if(res.boil)notes.push(`💥 Boiling over! After weeks of talk, ${res.boil} finally got their hands on each other (+¼★, +50% heat).`);if(res.rep)notes.push(`🔁 ${res.repWhy} again — they met last week, so it builds ${res.repLight?'75% heat (a tag or multi-person rematch is a lighter repeat)':'half heat'}.`);{const db=debut(debutWsOf(m),notes);if(db){res.u+=db;res.stars=clamp(res.u,.25,5);res.bdx.push(['Debut pop',db])}}const txt=matchText(m);SEG={t:`${shw} · ${txt} ${stars(res.stars)}`,i:++SEGN,win:m.nc?[]:(m.sides[m.winner]||[]),sides:m.sides};const th=m.title&&S.titles[m.title]?S.titles[m.title].holders.join('|'):null;const run=riOn(m), chaos=chaosPlan(m,run);if(m.chaos)seenAiredChaos.set(m,!!run||chaosPhysical(chaos));applyMatch(m,res,mctx,notes);if(m.ev)applyEv(m.ev,notes);applyRunIn(m,res,notes,run);if(m.tour)tourResult(b,m,notes);if(m.type==='gauntlet')gauntletPrize(b,m,notes);if(m.type==='rumble')rumblePrize(b,m,notes);if(m.type==='mitb')mitbPrize(b,m,notes);if(m.cash)try{cashAfter(b,m,res,notes,mctx)}catch(e){console.warn(e)}{const ov=overflowRewards(b,m,res,mctx,notes,OVF_FAN_CAP(show.ppv)*(ctx.allin?1.5:1)-(inf.ovFans||0));if(ov.o){res.ovq=ovfQ(ov.o);inf.ovf+=ov.o;df+=ov.fans;bon('Instant classic',ov.fans);inf.ovFans=(inf.ovFans||0)+ov.fans}}try{ocAfter(b,m,res,notes)}catch(e){console.warn(e)}try{sqAfter(b,m,res,notes)}catch(e){console.warn(e)}try{pitchSeg({kind:'match',sides:m.sides,stars:res.stars,pos:mctx.pos,title:m.title||null,won:m.nc?[]:m.sides[m.winner]},notes)}catch(e){console.warn(e)}try{if(ASG&&arcPost(ASG,res.stars,notes))inf.arc=true}catch(e){console.warn(e)}applyFurtherChaos(m,chaos,notes,res.stars);SEG=null;segs.push({txt,sub:matchSub(m),stars:res.stars,ov:res.ovq||0,notes,bd:bdReveal(res),sd:m.sides.map(x=>x.slice()),wi:m.nc?-1:m.winner,...(typeof sbsOn==='function'&&sbsOn()?{st:stipKey(m),mt:m.type,tl:m.title?1:0}:{})});v.push(res.stars);if(typeof fbSeg==='function')inf.fs.push(fbSeg(m,res.stars,si===mIdx[mIdx.length-1],run,chaos,show.ppv,storyHeat));
     /* what the show delivered, for the network's mandates and the year-end awards */
     const ws=m.sides.flat().map(id=>S.w[id]);if(ws.some(w=>w.g==='F'))inf.women++;inf.nm++;inf.lo=Math.min(inf.lo,res.stars);if(m.title)inf.title++;if(m.type==='tag'||m.type==='trios'||m.type==='tag8'||m.sides[0].length>1)inf.tag++;if(stipKey(m)!=='std')inf.stip++;if(si===mIdx[mIdx.length-1]){inf.me=res.stars;if(!S.meh)S.meh={};S.meh[b]=((S.meh[b]||[]).filter(x=>AW()-x.w<4).concat([{w:AW(),ids:m.sides.flat()}]))}if(res.stars>=3+MB_SHIFT&&ws.some(w=>w.rookie&&w.own===b))inf.rk=true;if(!m.nc&&(m.sides[m.winner]||[]).some(id=>S.w[id]&&S.w[id].rookie&&S.w[id].own===b))inf.rkw=true;
     if(th!=null){const t=S.titles[m.title];const now=t.holders.join('|');if(now!==th&&t.holders.length&&S.w[t.holders[0]].own===b){inf.newch=Math.max(+inf.newch||0,presF(t));if(t.big===AW()){df+=FIRST_FANS;bon('First champion',FIRST_FANS)}}if(now===th&&t.kind!=='singles'&&!m.nc&&t.holders.length&&S.w[t.holders[0]].own===b)inf.tagdef=true}
     if(!m.nc&&(m.type==='tag')){const wk=m.sides[m.winner].slice().sort().join('|');S.tagW=S.tagW||{};S.tagW[wk]=(S.tagW[wk]||0)+1}}
-   else if(sl.k==='promo'&&sl.d.res){const p=sl.d;const notes=[];const bdx=[];const hxv=adj(b),dbv=debut([S.w[p.a],p.b&&S.w[p.b]],notes);if(hxv)bdx.push(['House edge',hxv]);if(dbv)bdx.push(['Debut pop',dbv]);let st=clamp(p.res.stars+hxv+dbv,.5,5);{const ch=chantHit(b,[p.a,p.b].filter(Boolean));if(ch){bdx.push(['Crowd chant',CHANT_ST]);st=clamp(st+CHANT_ST,.5,5);df+=CHANT_FANS;bon('Crowd chant delivered',CHANT_FANS);notes.push(ch)}}const ASG=typeof arcPromoPre==='function'?arcPromoPre(p):null;if(ASG&&ASG.st){bdx.push([ASG.pay&&ASG.pay.length?'Arc payoff':'Arc building',ASG.st,'s',typeof arcWhy==='function'?arcWhy(ASG):'']);st=clamp(st+ASG.st,.5,5)}inf.pr=Math.max(inf.pr,st);/* v667: past 5★ a promo is an instant classic too */const pu=(p.res.u!=null?p.res.u:p.res.stars)+bdx.reduce((a,x)=>a+(x[1]||0),0);let povq=0;{const ov=promoOverflow(b,p,pu,{ppv:show.ppv,allin:ctx.allin},notes,OVF_FAN_CAP(show.ppv)*(ctx.allin?1.5:1)-(inf.ovFans||0));if(ov.o){povq=ovfQ(ov.o);inf.ovf+=ov.o;df+=ov.fans;bon('Instant classic',ov.fans);inf.ovFans=(inf.ovFans||0)+ov.fans}}dl.on.push(p.a);if(p.b)dl.on.push(p.b);SEG={t:`${shw} · ${PT[p.type].n}: ${S.w[p.a].name}${p.b&&S.w[p.b]?' & '+S.w[p.b].name:''} ${stars(st)}`};applyPromo(p,notes);if(st>=3.5)[p.a,p.b].forEach(id=>{if(id&&S.w[id])S.w[id].feat=AW()});try{pitchSeg({kind:'promo',sides:[[p.a],[p.b].filter(Boolean)],stars:st},notes)}catch(e){console.warn(e)}try{if(ASG&&arcPost(ASG,st,notes))inf.arc=true}catch(e){console.warn(e)}try{if(typeof oppSeg==='function')oppSeg(b,p,st,notes)}catch(e){console.warn(e)}SEG=null;segs.push({sd:[[p.a]].concat(p.b&&S.w[p.b]?[[p.b]]:[]),txt:S.w[p.a].name+(p.b&&S.w[p.b]?' & '+S.w[p.b].name:''),sub:PT[p.type].n,stars:st,ov:povq,notes,bd:promoBd(p.res,bdx,pu>5?pu:st)});v.push(st);if(typeof fbPromo==='function')inf.fs.push(fbPromo(p,st));
+   else if(sl.k==='promo'&&sl.d.res){const p=sl.d;const notes=[];const bdx=[];const hxv=adj(b),dbv=debut([S.w[p.a],p.b&&S.w[p.b]],notes);if(hxv)bdx.push(['House edge',hxv]);if(dbv)bdx.push(['Debut pop',dbv]);let st=clamp(p.res.stars+hxv+dbv,.5,5);{const ch=chantHit(b,[p.a,p.b].filter(Boolean));if(ch){bdx.push(['Crowd chant',CHANT_ST]);st=clamp(st+CHANT_ST,.5,5);df+=CHANT_FANS;bon('Crowd chant delivered',CHANT_FANS);notes.push(ch)}}const ASG=typeof arcPromoPre==='function'?arcPromoPre(p):null;if(ASG&&ASG.st){bdx.push([ASG.pay&&ASG.pay.length?'Arc payoff':'Arc building',ASG.st,'s',typeof arcWhy==='function'?arcWhy(ASG):'']);st=clamp(st+ASG.st,.5,5)}inf.pr=Math.max(inf.pr,st);/* v667: past 5★ a promo is an instant classic too */const pu=(p.res.u!=null?p.res.u:p.res.stars)+bdx.reduce((a,x)=>a+(x[1]||0),0);let povq=0;{const ov=promoOverflow(b,p,pu,{ppv:show.ppv,allin:ctx.allin},notes,OVF_FAN_CAP(show.ppv)*(ctx.allin?1.5:1)-(inf.ovFans||0));if(ov.o){povq=ovfQ(ov.o);inf.ovf+=ov.o;df+=ov.fans;bon('Instant classic',ov.fans);inf.ovFans=(inf.ovFans||0)+ov.fans}}dl.on.push(p.a);if(p.b&&promoHasSpeaker(p,p.b))dl.on.push(p.b);SEG={t:`${shw} · ${PT[p.type].n}: ${S.w[p.a].name}${p.b&&S.w[p.b]?' & '+S.w[p.b].name:''} ${stars(st)}`};applyPromo(p,notes);if(st>=3.5)[p.a,p.b].forEach(id=>{if(id&&S.w[id])S.w[id].feat=AW()});try{pitchSeg({kind:'promo',sides:[[p.a],[p.b].filter(Boolean)],absent:p.b&&!promoHasSpeaker(p,p.b)?p.b:null,stars:st},notes)}catch(e){console.warn(e)}try{if(ASG&&arcPost(ASG,st,notes))inf.arc=true}catch(e){console.warn(e)}try{if(typeof oppSeg==='function')oppSeg(b,p,st,notes)}catch(e){console.warn(e)}SEG=null;segs.push({sd:[[p.a]].concat(p.b&&S.w[p.b]?[[p.b]]:[]),txt:S.w[p.a].name+(p.b&&S.w[p.b]?' & '+S.w[p.b].name:''),sub:PT[p.type].n,stars:st,ov:povq,notes,bd:promoBd(p.res,bdx,pu>5?pu:st)});v.push(st);if(typeof fbPromo==='function')inf.fs.push(fbPromo(p,st));
     if(!S.bestP||st>S.bestP.s)S.bestP={s:st,t:`${PT[p.type].n}: ${S.w[p.a].name}${p.b&&S.w[p.b]?' & '+S.w[p.b].name:''} (${shw}, W${S.week})`}}});
   {const tn=[];tourSweep(b,tn);if(tn.length)out.notes.push(...tn)}
   inf.dl=dl;inf.bx=bx;return {segs,v,df,inf}};
@@ -2352,8 +2425,8 @@ function airPair(){
  /* v400: fans switch shows — each group drifts toward the show that served it better tonight (fanbase.js); this replaced the flat head-to-head and main event war bonuses */
  if(!bye&&typeof fbDefect==='function')try{fbDefect(order.filter(b=>infs[b]),out)}catch(e){console.warn('defect',e)}
  /* v504: promises settle before the night is scored */
- settlePromises(out);
- if(ON()&&!bye)order.filter(b=>b!=='p').forEach(b=>{const t={notes:[],fans:{p:0,ai:0}};fromSeat(b,()=>settlePromises(t));out.fans[b]+=t.fans.p;out.notes.push(...t.notes)});
+ settlePromises(out,infs.p?.dl.titleMatches);
+ if(ON()&&!bye)order.filter(b=>b!=='p').forEach(b=>{const t={notes:[],fans:{p:0,ai:0}};fromSeat(b,()=>settlePromises(t,infs[b]?.dl.titleMatches));out.fans[b]+=t.fans.p;out.notes.push(...t.notes)});
  stTake();if(typeof fbStoryStop==='function')fbStoryStop();
  order.forEach(b=>{const r=out.fb[b];if(!r)return;const off=stOff[b];if(off){for(const g in off)r.after[g]=(r.after[g]||0)+off[g];out.fans[b]=(out.fans[b]||0)+sumG(off)}
   const l=stAll[b]||[],up=l.filter(v=>v>0).reduce((a,v)=>a+v,0),dn=l.filter(v=>v<0).reduce((a,v)=>a+v,0);if(up)r.bonus.push(['Story payoffs and kept promises',up]);if(dn)r.bonus.push(['Story fallout',dn])});
@@ -2426,11 +2499,15 @@ function growWord(v){return v>=90?'Rare air':v>=SKILL_AT?'Elite':v>=80?'Gains sl
 function skillUpkeep(){const wk=S.week,tr=new Map((S.training||[]).map(t=>[t.id,t.f]));(S.arcs||[]).forEach(a=>{if(typeof ARCS!=='undefined'&&ARCS[a.k]&&ARCS[a.k].lane==='ring')tr.set(a.a,'ring')});Object.values(S.w).forEach(w=>{if(!w.own||w.inj||w.own==='ai'&&!ON())return;
  if(w.ring>=SKILL_AT&&!(w.bmW===wk&&w.bm>=skillNeed(w.ring))&&tr.get(w.id)!=='ring')w.ring=Math.max(SKILL_AT,w.ring-SKILL_SLIP*(w.ring-80)/10)})}
 function popClimb(p0,g){let p=p0;while(g>1e-6){const lim=p<80?80:p<90?90:1e9;const k=p<80?1:p<90?TOP_K1:TOP_K2;const room=lim-p;const take=Math.min(g,room/k);p+=take*k;g-=take}return p}
-function popTaper(){const W=S.popW;if(!W)return;Object.values(S.w).forEach(w=>{const p0=W[w.id];if(p0==null||!(w.pop>p0)||w.pop<=80)return;w.pop=clamp(popClimb(p0,w.pop-p0),1,100)})}
+function popTaper(){const W=S.popW;if(!W)return;Object.values(S.w).forEach(w=>{const p0=W[w.id];if(p0==null||!(w.pop>p0)||w.pop<=80)return;const k=Math.min(w.pop-p0,(S.popKeep||{})[w.id]||0);w.pop=clamp(popClimb(p0,w.pop-p0-k)+k,1,100)});delete S.popKeep}
+/* v1133: what an arc's payoff gives counts in full (the user's call: the number on the payoff screen is the number they get). Only the rest of the
+   week's gains slow past 80; popCel has the payoff screen end on the week's real popularity */
+function popFull(f){const b={};Object.values(S.w).forEach(w=>b[w.id]=w.pop);const r=f();const K=S.popKeep=S.popKeep||{};Object.values(S.w).forEach(w=>{const g=w.pop-b[w.id];if(g>0)K[w.id]=(K[w.id]||0)+g});return r}
+function popCel(){const go=()=>(S.arcEv||[]).forEach(e=>{const c=e.cel,w=c&&e.w===AW()&&S.w[c.a];if(!w)return;const g=c.p1-c.p0;c.p1=Math.round(w.pop);c.p0=c.p1-g});if(ON())allSeats(go);else go()}
 function popUpkeep(){const a=AW();Object.values(S.w).forEach(w=>{if(!w.own||w.inj||w.pop<UPKEEP_AT||(w.pop>=UPKEEP_TOP?w.feat90:w.feat)===a)return;w.pop=clamp(w.pop-.4*(w.pop-80)/10*(w.carry===a?.5:1),1,100)})}
 function popSnap(){S.popW={};Object.values(S.w).forEach(w=>S.popW[w.id]=Math.round(w.pop*100)/100)}
 function endWeek(notes){cfWeek(notes);
- const wk=S.week;const T=new Set(S.touched);popTaper();popUpkeep();skillUpkeep();beefTick(notes);try{spWeek(notes)}catch(e){console.warn(e)}
+ const wk=S.week;const T=new Set(S.touched);popTaper();popUpkeep();popCel();skillUpkeep();beefTick(notes);try{spWeek(notes)}catch(e){console.warn(e)}
  bothSides(()=>{S.training=[]});
  if(!ON())ownList("ai").filter(w=>!w.inj&&w.ring<AI_TRN).sort((a,b)=>room(b.ring)-room(a.ring)).slice(0,2).forEach(w=>addR(w,trainGain(w.ring)));
  Object.values(S.w).forEach(w=>{
@@ -2489,7 +2566,7 @@ fight:{t:'Backstage brawl',i:'🥊',need:2,text:'{A} and {B} had to be pulled ap
 fan:{t:'Caught on camera',i:'📱',text:'A fan video of {A} shoving a heckler outside the arena is going viral. The heckler grabbed {A} first, but the clip starts a second too late to show it.',ch:[
  {t:'Issue a public apology',d:'Contained. Small popularity and fan hit.',fx:c=>{popx(c.A,-1.5);mor(c.A,-5);fansx(-5000);return `${c.A.name} apologizes. The story fades within a few days.`}},
  {t:'Suspend {A} for 2 weeks',d:'Good PR, unhappy wrestler.',fx:c=>{susp(c.A,2);mor(c.A,-20);fansx(3000);return `The suspension plays well publicly. ${c.A.name} is furious.`}},
- {t:'Stand by them and release the full footage',d:'Gamble: could win fans over — or blow up in your face.',fx:c=>{if(Math.random()<.5){popx(c.A,2);mor(c.A,10);fansx(8000);return `The full video changes everything — fans rally behind ${c.A.name}.`}fansx(-15000);S.money.p-=150;popx(c.A,-2);return `The footage doesn't help. A sponsor pulls out (−$150K) and fans are angry.`}}]},
+ {t:'Stand by them and release the full footage',d:'Show fans the whole clip. If it makes things worse, a sponsor could walk.',fx:c=>{if(Math.random()<.5){popx(c.A,2);mor(c.A,10);fansx(8000);return `The full video changes everything — fans rally behind ${c.A.name}.`}fansx(-15000);S.money.p-=150;popx(c.A,-2);return `The footage doesn't help. A sponsor pulls out (−$150K) and fans are angry.`}}]},
 post:{t:'Social media firestorm',i:'💬',text:'{A} posted a tasteless joke late last night. It was deleted within minutes, but the screenshots are everywhere.',ch:[
  {t:'Have {A} apologize on {SHOW}',d:'Only as good as their mic work: a great apology wins fans over, a forced one costs fans.',fx:c=>{if(Math.random()<.25+c.A.mic/140){popx(c.A,2);fansx(3000);return `${c.A.name}'s apology is sincere and well received.`}popx(c.A,-2);mor(c.A,-5);fansx(-6000);return `The apology comes off forced and makes things worse (−6K fans).`}},
  {t:'Suspend {A} for a week',d:'Clean. {A} hates it; the rest of the locker room sees the standard.',fx:c=>{susp(c.A,1);mor(c.A,-15);ownList('p').forEach(w=>{if(w!==c.A)mor(w,2)});return `${c.A.name} sits out a week. The story dies down, and the locker room notices you meant it.`}},
@@ -2503,8 +2580,8 @@ noshow:{t:'Missed flight',i:'✈️',text:'{A} missed their flight after a trave
  {t:'Let it slide',d:'They miss a week but appreciate it.',fx:c=>{susp(c.A,1);mor(c.A,4);return `No harm done. ${c.A.name} will be back the week after.`}},
  {t:'Charter a private jet ($80K)',d:'Expensive, but they make the show.',fx:c=>{S.money.p-=80;mor(c.A,8);return `${c.A.name} arrives in style and is available as usual.`}}]},
 talent:{t:'Hidden talent',i:'✨',good:true,text:'A backstage video just surfaced: {A} {TAL}. Nobody in the locker room had any idea.',ch:[
- {t:'Make it their gimmick',d:'Risky. Could turn {A} into a must-see act — or a punchline.',fx:c=>{if(Math.random()<.35+c.A.mic/200){popx(c.A,3);addM(c.A,2);mor(c.A,6);if(!(c.A.tr||[]).includes('crowd')&&(c.A.tr||[]).length<3){c.A.tr=(c.A.tr||[]).concat(['crowd'])}return `It clicks. Fans can't get enough of ${c.A.name}'s new act (+3 popularity, now a ❤️ Crowd Favorite).`}popx(c.A,-2);mor(c.A,-6);return `It doesn't land. The crowd isn't sure what they're watching, and ${c.A.name} feels a little silly (−2 popularity).`}},
- {t:'Show it off once in a backstage segment',d:'Safe, fun, and done.',fx:c=>{popx(c.A,1.5);return `A quick backstage bit gets a big reaction (+1½ popularity).`}},
+ {t:'Make it their gimmick',d:'Build the whole act around the clip. {A} needs the mic work to get it over.',fx:c=>{if(Math.random()<.35+c.A.mic/200){popx(c.A,3);addM(c.A,2);mor(c.A,6);if(!(c.A.tr||[]).includes('crowd')&&(c.A.tr||[]).length<3){c.A.tr=(c.A.tr||[]).concat(['crowd'])}return `It clicks. Fans can't get enough of ${c.A.name}'s new act (+3 popularity, now a ❤️ Crowd Favorite).`}popx(c.A,-2);mor(c.A,-6);return `It doesn't land. The crowd isn't sure what they're watching, and ${c.A.name} feels a little silly (−2 popularity).`}},
+ {t:'Show it off once in a backstage segment',d:'Give {A} one backstage segment to show it off.',fx:c=>{popx(c.A,1.5);return `A quick backstage bit gets a big reaction (+1½ popularity).`}},
  {t:'Let them keep it a secret',d:'{A} will appreciate the privacy.',fx:c=>{mor(c.A,6);return `The clip quietly disappears. ${c.A.name} is grateful you had their back.`}}]},
 karaoke:{t:'Karaoke night',i:'🎤',good:true,need:2,text:'{A} and {B} closed out a hotel bar karaoke night with a power ballad duet. Someone filmed it. It has 4 million views.',ch:[
  {t:'Put them together as a tag team',d:'New team with instant chemistry.',fx:c=>{const nm=pick(['The Power Ballads','Duet or Die','High Notes','The Encore','Mic Drop'])+'';S.teams.push({id:'t'+nextId(),n:nm,type:'team',m:[c.A.id,c.B.id]});S.chem[key(c.A.id,c.B.id)]=clamp((S.chem[key(c.A.id,c.B.id)]||0)+3,-5,6);popx(c.A,2);popx(c.B,2);return `${c.A.name} & ${c.B.name} are now "${nm}". Fans are thrilled.`}},
@@ -2513,7 +2590,7 @@ karaoke:{t:'Karaoke night',i:'🎤',good:true,need:2,text:'{A} and {B} closed ou
 gear:{t:'Gear mix-up',i:'👕',text:'{A}\'s expensive new custom gear arrived — covered in rhinestones spelling "{WRONG}".',ch:[
  {t:'Wear it anyway',d:'Fans might find it hilarious. {A} might not.',fx:c=>{popx(c.A,1.5);if(Math.random()<.4){mor(c.A,-6);return `The crowd chants "${c.wrong}!" all night. ${c.A.name} is not amused (+1½ popularity).`}return `The crowd chants "${c.wrong}!" and ${c.A.name} plays along. Great moment (+1½ popularity).`}},
  {t:'Rush a replacement ($25K)',d:'Problem solved, wallet lighter.',fx:c=>{S.money.p-=25;mor(c.A,4);return `New gear arrives overnight — spelled correctly this time.`}},
- {t:'Lean in: that\'s their new nickname',d:'Could become a merch hit… or a punchline.',fx:c=>{if(Math.random()<.5){popx(c.A,2);S.money.p+=40;return `"${c.wrong}" shirts fly off the tables (+$40K, +2 popularity).`}popx(c.A,-2);mor(c.A,-5);return `It doesn't catch on. ${c.A.name} wants to forget this ever happened.`}}]},
+ {t:'Make it their new nickname',d:'Put the typo on the merch. If it flops, {A} loses popularity.',fx:c=>{if(Math.random()<.5){popx(c.A,2);S.money.p+=40;return `"${c.wrong}" merch sells out (+$40K, +2 popularity).`}popx(c.A,-2);mor(c.A,-5);return `It doesn't catch on. ${c.A.name} wants to forget this ever happened.`}}]},
 viral:{t:'Going viral',i:'📈',good:true,text:'A clip of {A} from last week has millions of views. Fans want more.',ch:[
  {t:'Strike now — book a sit-down interview',d:'Quick popularity boost.',fx:c=>{popx(c.A,2.5);addM(c.A,1);return `${c.A.name}'s interview racks up even more views (+2½ popularity).`}},
  {t:'Promise them a big match next week',d:'{VM}',fx:c=>{popx(c.A,1.5);if(c.vm){addPromise({kind:'callout',a:c.A.id,b:c.vm.id,week:S.week});let nc=S.card.p.findIndex(sl=>sl.k==='match'&&!sl.d&&!sl.opt);if(nc<0)nc=S.card.p.findIndex(sl=>sl.k==='match'&&!sl.d);if(nc>=0)S.card.p[nc].d={type:'singles',stip:'std',sides:[[c.A.id],[c.vm.id]],winner:0,title:''};}return c.vm?`${c.A.name} vs ${c.vm.name} is promised for this week's show.`:`Fans are buzzing.`}},
@@ -2524,12 +2601,12 @@ subtweet:{t:'Subliminal shots',i:'💧',need:2,text:'At 2 a.m., {A} posted a sin
  {t:'Fine {A} for the post',d:'Sends a message. {A} sulks.',fx:c=>{mor(c.A,-10);mor(c.B,4);S.money.p+=10;return `${c.A.name} is fined $10K and goes quiet online — for now.`}}]},
 dogsave:{t:'Hero of the hallway',i:'🐶',good:true,text:'A backstage shouting match spilled into the loading dock, and a crew member\'s dog got caught in the middle of it. {A} scooped the pup up and carried it to safety. The clip is everywhere.',ch:[
  {t:'Put it on TV: {A} is a hero',d:'Big popularity. If {A} is a heel, fans may refuse to boo them.',fx:c=>{popx(c.A,2.5);fansx(4000);if(c.A.al==='h'&&Math.random()<.5){alTurn(c.A,'f');const n=`🔄 ${c.A.name} has turned FACE!`;news(n);return `The crowd gives ${c.A.name} a standing ovation and simply won't boo them anymore. ${n}`}return `${c.A.name} gets a hero's welcome (+2½ popularity).`}},
- {t:'Make the dog {A}\'s new sidekick',d:'Merch goldmine — if the dog cooperates.',fx:c=>{if(Math.random()<.65){S.money.p+=60;popx(c.A,2);return `The dog walks ${c.A.name} to the ring every week. The shirts sell out (+$60K, +2 popularity).`}popx(c.A,1);return `The dog falls asleep halfway down the ramp. Adorable, but not exactly a merch empire.`}},
+ {t:'Make the dog {A}\'s new sidekick',d:'Bring the dog out with {A} and sell merch with both of them on it.',fx:c=>{if(Math.random()<.65){S.money.p+=60;popx(c.A,2);return `The dog walks ${c.A.name} to the ring every week. The merch sells out (+$60K, +2 popularity).`}popx(c.A,1);return `The dog falls asleep halfway down the ramp. The crowd likes it. The merch stays on the table.`}},
  {t:'Keep it low-key',d:'{A} didn\'t do it for the cameras.',fx:c=>{mor(c.A,10);popx(c.A,2);return `${c.A.name} appreciates you letting the moment speak for itself.`}}]},
 roadrage:{t:'Road rage video',i:'🚗',text:'A shaky phone video shows {A} in a heated roadside shouting match after being cut off on the way to the arena. The other driver started it, but the clip only shows {A} yelling.',ch:[
  {t:'Issue a statement and move on',d:'Contained. Small popularity hit.',fx:c=>{popx(c.A,-2);fansx(-3000);return `A short statement goes out. The story is gone by the weekend.`}},
  {t:'Sit {A} out for a week',d:'Good PR, unhappy wrestler.',fx:c=>{susp(c.A,1);mor(c.A,-15);fansx(2000);return `${c.A.name} takes a week off to "cool down."`}},
- {t:'Lean in: "Don\'t cut off {A}"',d:'A heel can ride this; a face probably can\'t.',fx:c=>{if(c.A.al==='h'){popx(c.A,2);S.money.p+=30;return `The "Don't cut off ${c.A.name}" shirts are a hit with fans who love to hate them (+$30K, +2 popularity).`}popx(c.A,-2);fansx(-8000);return `Fans don't love their hero joking about it. It backfires (−2 popularity).`}}]},
+ {t:'Lean in: "Don\'t cut off {A}"',d:'A heel can ride this; a face probably can\'t.',fx:c=>{if(c.A.al==='h'){popx(c.A,2);S.money.p+=30;return `The "Don't cut off ${c.A.name}" merch sells to fans who love to hate them (+$30K, +2 popularity).`}popx(c.A,-2);fansx(-8000);return `Fans don't love their hero joking about it. It backfires (−2 popularity).`}}]},
 scrum:{t:'Media scrum meltdown',i:'🎙️',text:'At the post-show press conference, {A} went off script — ranting about the booking, management, and "certain people" backstage. The locker room is buzzing.',ch:[
  {t:'Call it a worked shoot',d:'Great TV if fans buy it — and that takes a good talker.',fx:c=>{if(Math.random()<.3+c.A.mic/150){popx(c.A,2);fansx(6000);return `Nobody can tell what was real. ${c.A.name} is the talk of the business (+2 popularity).`}popx(c.A,-1.5);fansx(-5000);return `Nobody believes it was planned. It looks messy for everyone.`}},
  {t:'Send {A} home for two weeks',d:'The locker room approves. {A} is livid.',fx:c=>{susp(c.A,2);mor(c.A,-20);ownList('p').forEach(w=>{if(w!==c.A)mor(w,2)});return `${c.A.name} is sent home. The rest of the roster appreciates the order.`}},
@@ -2551,11 +2628,11 @@ mentor:{t:'Locker room leader',i:'🧑‍🏫',good:true,need:2,text:'{B} has be
  {t:'Pair them on TV as mentor and protégé',d:'A new tag team with instant chemistry.',fx:c=>{const nm=pick(['The Apprenticeship','Old School, New School','The Masterclass','Passing the Torch']);S.teams.push({id:'t'+nextId(),n:nm,type:'team',m:[c.A.id,c.B.id]});S.chem[key(c.A.id,c.B.id)]=clamp((S.chem[key(c.A.id,c.B.id)]||0)+3,-5,6);return `${c.A.name} & ${c.B.name} team up as "${nm}".`}},
  {t:'Leave it be',d:'{A} still learns a bit.',fx:c=>{addR(c.A,1);return `The late-night sessions continue quietly.`}}]},
 shape:{t:'Shape of their life',i:'💪',good:true,text:'{A} showed up to TV almost unrecognizable — noticeably bigger, sharper, and debuting a brand-new look.',ch:[
- {t:'Give them a big singles push',d:'Momentum and popularity if the crowd buys in.',fx:c=>{popx(c.A,2);c.A.mom=Math.min(5,(c.A.mom||0)+2);return `The crowd buys in immediately. ${c.A.name} has real momentum (+2 popularity).`}},
+ {t:'Give them a big singles push',d:'Momentum and popularity if the crowd buys in.',fx:c=>{popx(c.A,2);momMove(c.A,2,'a big singles push');return `The crowd buys in immediately. ${c.A.name} has real momentum (+2 popularity).`}},
  {t:'Repackage them with a turn',d:'A fresh start on the other side.',fx:c=>{alTurn(c.A,c.A.al==='f'?'h':'f');popx(c.A,1.5);const n=`🔄 ${c.A.name} has turned ${c.A.al==='f'?'FACE':'HEEL'}!`;news(n);return `New look, new attitude. ${n}`}},
  {t:'Business as usual',d:'No storyline, but they arrive fully rested and happy.',fx:c=>{c.A.fat=0;mor(c.A,6);return `${c.A.name} is fresh and ready to go.`}}]},
 botch:{t:'Instant meme',i:'😬',text:'{A} flubbed their own name on live TV, proudly introducing themselves as "{WRONG}!" at full volume. The internet has made it the meme of the week.',ch:[
- {t:'Lean in: print the shirts',d:'Could be a merch hit… or a punchline.',fx:c=>{if(Math.random()<.55){S.money.p+=45;popx(c.A,2);return `"${c.wrong}!" shirts sell out overnight (+$45K, +2 popularity).`}popx(c.A,-2);mor(c.A,-6);return `The shirts don't sell and ${c.A.name} hears "${c.wrong}!" everywhere they go.`}},
+ {t:'Put the flub on merch',d:'Sell merch while the clip is still going around. If it flops, {A} is stuck hearing the chant.',fx:c=>{if(Math.random()<.55){S.money.p+=45;popx(c.A,2);return `"${c.wrong}!" merch sells out overnight (+$45K, +2 popularity).`}popx(c.A,-2);mor(c.A,-6);return `The merch doesn't sell and ${c.A.name} hears "${c.wrong}!" everywhere they go.`}},
  {t:'Have {A} laugh it off in a promo',d:'A good talker can turn it into a moment.',fx:c=>{if(Math.random()<.35+c.A.mic/150){popx(c.A,2);return `${c.A.name} owns the moment. Fans love a wrestler who can laugh at themselves.`}popx(c.A,-2);return `The joke doesn't land. The meme lives on.`}},
  {t:'Never speak of it again',d:'{A} will be grateful.',fx:c=>{mor(c.A,6);return `Nobody mentions it backstage. ${c.A.name} is quietly relieved.`}}]}};
 function crisisTick(notes){bothSides(crisisGen);
@@ -2599,7 +2676,7 @@ function saveLocal(){if(MP_TX||RESTORING)return true;if(S&&typeof S==='object'&&
  try{lsPut(k,v);return true}catch(e){}
  /* still full with no backups left in localStorage (IndexedDB unavailable): drop the oldest backup and try again */
  for(let i=0;i<8;i++){const l=bkLsRead();if(!l.length)break;l.pop();try{if(l.length)localStorage.setItem('tksim_bk',JSON.stringify(l));else localStorage.removeItem('tksim_bk')}catch(e2){}if(BKC)BKC=l;try{localStorage.setItem(k,v);return true}catch(e){}}
- if(Date.now()-SAVE_WARNED>60000){SAVE_WARNED=Date.now();toast('⚠️ Device storage is full — progress isn\'t saving. Export your save from the ⚙️ menu.')}return false}
+ if(Date.now()-SAVE_WARNED>60000){SAVE_WARNED=Date.now();toast('⚠️ Couldn\'t save on this device. Open ⚙️ and choose Export to keep a copy.')}return false}
 function save(){if(MP_TX)return;saveLocal();if(!ON()){touchSolo();cloudSoon()}else if(S.online.turn==='p'||simOn())mpSoon()}
 function load(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){return null}}
 function exportSave(){const blob=new Blob([JSON.stringify(Object.assign({},S,{__img:IMG}))],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`tksim-s${S.season}-w${S.week}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('Save file exported.')}
@@ -2904,7 +2981,7 @@ setInterval(()=>{const l=document.querySelectorAll('.dclock[data-at]');for(const
 function draftView(){const d=S.draft;const oc=onClock();
  const all=Object.values(S.w).filter(w=>inPool(w));
  let pool=flApply(all.slice());pool.sort(sorter(ds));
- const ranked=all.slice().sort((a,b)=>ovr(b)-ovr(a)||b.pop-a.pop);const best=ranked.find(w=>draftOk(w,'p'))||ranked[0];
+ const ranked=pool.slice().sort((a,b)=>ovr(b)-ovr(a)||b.pop-a.pop);const best=ranked.find(w=>draftOk(w,'p'))||ranked[0];
  const ticks=Array.from({length:d.rounds},(_,k)=>`<i class="${k<d.round-1?'done':k===d.round-1?'now':''}"></i>`).join('');
  const tape=best?`<div class="card ttape"><div class="tt-bg">${ovr(best)}</div>${typeof cardsOn==='function'&&cardsOn()&&typeof tcCard==='function'?`<div class="tt-pic tcin" onclick="showW('${best.id}')">${tcCard(best,{noWear:true})}</div>`:`<div class="tt-pic" onclick="showW('${best.id}')">${portrait(best)}</div>`}<div class="tt-hd"><div class="tt-k">Tale of the tape <span class="tt-al ${best.al==='f'?'fc':'hl'}">${best.al==='f'?'Face':'Heel'}</span></div><div class="tt-n${best.name.length>24?' ln':''}">${esc(best.name)}</div><div class="tt-s">Best available${capOk(best,'p')?'':draftOk(best,'p')?' · <span class="gold">minimum deal</span>':' · <span class="bad">over your cap</span>'}</div></div>
  <div class="tt-g"><div><small>Ring</small><b>${Math.round(best.ring)}</b></div><div><small>Mic</small><b>${Math.round(best.mic)}</b></div><div><small>Pop</small><b>${Math.round(best.pop)}</b></div><div><small>Salary/mo</small><b class="gold">${money(mkt(best)*MO)}</b></div></div>${typeof pairDraftLine==='function'?pairDraftLine(best):''}${(d.cap||d.capB)&&!d.rd&&draftOk(best,'p')?(()=>{const pl=picksLeft('p')-1,left=capRoom('p')-mkt(best);return `<div class="muted tiny" style="margin-top:6px">${pl>0?`After this pick: ${moSal(Math.max(0,left))} for your other ${pl} pick${pl>1?'s':''} — about ${moSal(Math.max(0,left)/pl)} each.`:`Your last pick — ${moSal(Math.max(0,left))} would go unspent.`}</div>`})():''}
@@ -2940,7 +3017,7 @@ function feudList(b){return Object.entries(S.heat).map(([k,h])=>{const [a,c]=k.s
 /* Classic Dynamite page banner: kicker, big gold title, a key number on the right */
 function pageHead(kick,title,right,o){o=o||{};return `<div class="card phead"><div class="ptop"><span class="dk">${kick}</span>${o.tag?`<span class="livebug"><b>${o.tag}</b>${o.tag2?`<span>${o.tag2}</span>`:''}</span>`:''}</div><div class="phrow"><div class="dround">${title}</div>${right?`<div class="phr">${right}</div>`:''}</div>${o.sub?`<div class="lfl"></div><div class="lfs">${o.sub}</div>`:''}</div>`}
 function homeView(){const sh=curShow();const np=nextPPV();const al=[];
- if(!(S.week===1&&typeof homeEarly==='function'&&homeEarly())){const v=inaugList().filter(t=>!crownHeld(t));if(v.length){const nx=crownNext();const bp=crownPpv();if(nx)al.push({i:'👑',h:`Your ${esc(nx.n)} title needs its first champion.`,btns:[['Crown tonight',`crownBook('${nx.id}')`],bp&&[`Build to ${esc(bp.n)}`,`roadCrown('${nx.id}')`]].filter(Boolean)})}}
+ if(!(S.week===1&&typeof homeEarly==='function'&&homeEarly())&&!crownAsked()){const v=inaugList().filter(t=>!crownHeld(t));if(v.length){const nx=crownNext();const bp=crownPpv();if(nx)al.push({i:'👑',h:`Your ${esc(nx.n)} title needs its first champion.`,btns:[['Crown tonight',`crownBook('${nx.id}')`],bp&&[`Build to ${esc(bp.n)}`,`roadCrown('${nx.id}')`]].filter(Boolean)})}}
  const so=[['See the Office',"go('office')"]];if(inRed('p'))al.push({i:'💸',h:`You're in the red (${money(S.money.p)}): wrestlers' morale is slipping.`,btns:so});else if(S.money.p<0)al.push({i:'🏦',h:`You're overdrawn (${money(S.money.p)}). Paychecks clear down to −${money(redLine('p'))}; below that, morale slips.`,btns:so});
  /* Home: phone.js (homeOrder) and desk.js (homeCols) set the order on screen */
  const lastWk=S.last?(()=>{const L=S.last.pairs?(S.last.pairs.find(p=>p.ratings.p!=null)||{}):S.last;const R=L.ratings||{};/* the night's result as the reveal gave it (most fans gained), and a place in a 3–4 show league */const pl=L.places&&L.places.p,nP=L.places?Object.keys(L.places).length:0;
@@ -2975,17 +3052,31 @@ function crownPlan(t){if(!t||t.holders.length)return null;const x=(S.rdp||[]).fi
 function crownHeld(t){const p=crownPlan(t);return !!(p&&p.in>0)}
 /* the PPV a belt could be built to: the next one after tonight */
 function crownPpv(){return nextPPVAfter(S.week)}
+function crownChoice(){
+ const t=crownNext(),pv=crownPpv(),md=S.mand&&S.mand.p;
+ if(!t||inaugList().some(b=>crownMain(b)&&(crownHeld(b)||S.card.p.some(sl=>sl.k==='match'&&sl.d?.title===b.id))))return null;
+ return {t,pv:pv&&(!crownAsked()||pv.w<=md.due)?pv:null};
+}
 /* PPV night for a belt with no champion yet: {k: 'ready', 'dirty' (hot enough, wrong finish) or 'short', h, m: the match on the card,
    i: its slot, p: the plan, sig: it's promised or signed for tonight}, null when nobody built to it */
 function crownNight(t){if(!curShow().ppv||!t.inaug||t.holders.length)return null;const c=S.card&&S.card.p||[],i=c.findIndex(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.title===t.id),m=i<0?null:c[i].d,q=crownPlan(t),p=q&&q.in===0&&q.full?q:null;
- if(!m&&!p)return null;const h=m?Math.round(firstHeat(m)):p.h;if(!p&&h<FEUD_BREW)return null;const s=m||{sides:p.x.sides},hot=m?firstHeat(m)>=FIRST_HEAT:h>=FIRST_HEAT;
+ if(!m&&!p)return null;const h=m?firstHeat(m):p.h;if(!p&&h<FEUD_BREW)return null;const s=m||{sides:p.x.sides},hot=h>=FIRST_HEAT;
  return {k:!hot?'short':m&&!firstBig(m,true)?'dirty':'ready',h,m,i,p,sig:!!promiseOf(s)}}
 /* the two ways to fill a vacant belt, as buttons (attention.js actHtml). Both are good choices (the user's call), so neither is
    gold and each says only what's exciting about it; the fine print is in crownHow */
-function crownActs(t,bp){return [['Crown tonight',`crownBook('${t.id}')`,!bp,'Every title match draws extra fans, starting now.',[['You get','A champion tonight. Good defenses build the belt.'],['It takes','One match tonight.']]],bp?[`Build to ${bp.n}`,`roadCrown('${t.id}')`,0,'Settle a hot feud over the belt and a star is made.',[['You get',`Belt starts Prestigious, +${fmtFans(FIRST_FANS)} fans, a big popularity jump for the winner.`],['It takes',`A feud at 🔥${FIRST_HEAT} within ${bp.w-S.week} week${bp.w-S.week>1?'s':''}, and a clean finish.`]]]:null].filter(Boolean)}
+function crownActs(t,bp){return [['Crown tonight',`crownBook('${t.id}')`,!bp,'Every title match draws extra fans, starting now.',[['You get','A champion tonight. Good defenses build the belt.'],['It takes','One match tonight.']]],bp?[`Build to ${bp.n}`,`roadCrown('${t.id}')`,0,'Settle a hot feud over the belt and a star is made.',[['You get',`Belt starts Prestigious, +${fmtFans(FIRST_FANS)} fans, a big popularity jump for the winner.`],['It takes',`A feud at 🔥${FIRST_HEAT} within ${bp.w-S.week} week${bp.w-S.week>1?'s':''}, then a clean finish at the PPV.`]]]:null].filter(Boolean)}
 /* the two ways to fill a vacant belt, on the Titles screen */
 function crownHow(){const n=crownPpv();return `<div class="tlhow"><p><b>Crown tonight:</b> your champion defends right away. Every title match draws extra fans, and good defenses build the belt week by week.</p><p><b>Build to ${n?esc(n.n):'a PPV'}:</b> settle a feud at 🔥${FIRST_HEAT} or more over it with a clean finish. The belt starts Prestigious, ${fmtFans(FIRST_FANS)} fans join and a star is made. A face and a heel in about four segments together get there. The belt stays vacant until then, and if the feud falls short you can still crown a champion without the bonus.</p></div>`}
 /* the game only asks for a plan for the world title (the user's call); the other vacant belts are up to the player, from Titles or a match's Title tab */
+/* the network's "Crown a new champion" while a belt is still vacant (v1133): its executive explains the two ways (openMand, inbox.js), so nothing
+   adds a separate go-live reminder while the mandate is open. */
+function crownAsked(){const md=S.mand&&S.mand.p;return !!(md&&md.k==='newchamp'&&!md.done&&inaugList().some(crownMain))}
+/* the popularity a first champion gains: on TV, or built to a PPV (big), as applyMatch pays it */
+const FIRST_TV=7;
+function crownGain(t,big){return Math.round((big?FIRST_POP:FIRST_TV)*presF({prestige:Math.min(100,(t.prestige||0)+(big?FIRST_PRES:0))}))}
+/* everything each way earns, for the executive's visit */
+function crownWays(){const t=inaugList().find(crownMain),n=crownPpv();if(!t||!n)return '';
+ return `<div class="crw"><div><b>👑 Crown someone tonight</b><ul><li>Your world champion gains up to ${crownGain(t)} popularity</li><li>Title matches draw extra fans, starting tonight</li></ul></div><div><b>🔥 Build to ${esc(n.n)}</b><ul><li>Your world champion gains up to ${crownGain(t,true)} popularity</li><li>${fmtFans(FIRST_FANS)} fans join</li><li>The belt starts Prestigious, so it makes bigger stars</li></ul><small>It takes a feud at 🔥${FIRST_HEAT} and a clean finish.</small></div></div>`}
 function crownMain(t){return t.kind==='singles'&&titleSlot(t).startsWith('worl')}
 function crownNext(){const c=S.card&&S.card.p||[];return inaugList().filter(t=>crownMain(t)&&crownCan(t)&&!crownHeld(t)&&!c.some(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.title===t.id)).sort((a,b)=>b.prestige-a.prestige)[0]||null}
 function crownBtn(t,inBtn){const c=S.card&&S.card.p||[];const i=c.findIndex(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.title===t.id);
@@ -3139,7 +3230,8 @@ function dgDrop(s,d){const A=dgP(s),B=dgP(d);
   else if(sl.k==='promo'){const p=sl.d;if(!p.a)return toast('A promo needs someone holding the mic.');if(p.b&&p.a===p.b)return toast(`${S.w[p.a].name} can't be on both sides of the promo.`);{const no=promoNo(p.type,p.a,i,c);if(no)return toast(`${S.w[p.a].name} can't hold a ${PT[p.type].n} there. ${no}.`)}if(PT[p.type].b==='req'&&!p.b)return toast('That promo needs a second wrestler.')}}
  const msgs=[];[ps,pd].filter(Boolean).forEach(p=>{const sl=c[p.i];if(sl.k!=='match'||!sl.d)return;const m=sl.d;delete m.ev;
   if(m.title&&!eligibleTitles(m).includes(m.title)){msgs.push(`Match ${p.i+1} is no longer for the ${S.titles[m.title].n} title.`);m.title=''}
-  if(m.ri){const all=m.sides.flat();if(!all.includes(m.ri.t)||all.includes(m.ri.x)){delete m.ri;msgs.push(`Run-in removed from match ${p.i+1}.`)}}});
+  if(m.ri){const all=m.sides.flat();if(!all.includes(m.ri.t)||all.includes(m.ri.x)){delete m.ri;msgs.push(`Run-in removed from match ${p.i+1}.`)}}
+  if(chaosClean(m))msgs.push(`Run-ins updated for match ${p.i+1}.`)});
  c.forEach((sl,i)=>{card[i].d=sl.d});save();render();toast(msgs.length?msgs.join(' '):`Swapped ${S.w[id].name}${other&&S.w[other]?' and '+S.w[other].name:' in'}.`)}
 
 /* ===================== DEBUTS ===================== */
@@ -3150,7 +3242,7 @@ function debutPop(ws,ppv){const out={stars:0,fans:0,notes:[],ws};ws.forEach(w=>{
   out.notes.push(w.pop>=75?`💥 DEBUT! The roof comes off for ${w.name}'s first appearance${st?` (+${fracTxt(st)}★`:' ('}${st?', ':''}+${fmtFans(f)} fans).`:w.pop>=50?`💥 Debut: fans are thrilled to see ${w.name} arrive${st?` (+${fracTxt(st)}★, `:' ('}+${fmtFans(f)} fans).`:`Debut: ${w.name} gets a polite welcome from fans still getting to know them (+${fmtFans(f)} fans).`)});
  out.stars=Math.min(1,out.stars);return out}
 /* everyone who shows up in a match: the wrestlers in it plus whoever runs in — any first appearance is the debut */
-function debutWsOf(m){const ws=m.sides.flat().map(id=>S.w[id]);try{const r=riOn(m);if(r&&!ws.includes(r.X))ws.push(r.X)}catch(e){}return ws}
+function debutWsOf(m){const ws=m.sides.flat().map(id=>S.w[id]);try{const r=riOn(m);if(r&&!ws.includes(r.X))ws.push(r.X);const plan=chaosPlan(m,r);if(plan)for(const id of plan.cast){const w=S.w[id];if(w&&!ws.includes(w))ws.push(w)}}catch(e){}return ws}
 function debutTag(ws,ppv){const d=ws.filter(w=>w&&w.deb);if(!d.length)return '';const st=Math.min(1,d.reduce((a,w)=>a+debutStars(w,ppv),0));return `<span class="tg gold">Debut${d.length>1?'s':''}: ${d.map(w=>esc(lastOf(w.name))).join(', ')}${st?' +'+fracTxt(st)+'★':''}</span>`}
 
 /* ===================== SHOW STRUCTURE: the Book screen ===================== */
@@ -3191,8 +3283,8 @@ function bookView(){const sh=curShow();cardTidy(S.card.p);const c=S.card.p;const
    const p=sl.d;const pdb=debutTag([S.w[p.a],p.b&&S.w[p.b]].filter(Boolean),sh.ppv);return `<button class="slot done" ${dgA(i)} onclick="openPromo(${i})">${GRIP}<span class="num">${i+1}</span><div class="lbl">Promo · ${PT[p.type].n}</div>${skinOn()?(BOOK_CMP?hyCpPromo(p,i):hyPromo(p,i)):`<div><b>${dnm(S.w[p.a],`pw:${i}:a`)}${p.b&&S.w[p.b]?' <span class="muted">&amp;</span> '+dnm(S.w[p.b],`pw:${i}:b`):''}</b></div>`}${(p.b&&S.w[p.b]&&heatOf(p.a,p.b)>=1)||pdb?`<div class="tags">${pdb}${p.b&&S.w[p.b]&&heatOf(p.a,p.b)>=1?`<span class="fdt t${heatTier(heatOf(p.a,p.b))+1}">Heat ${Math.round(heatOf(p.a,p.b))}</span>`:''}</div>`:''}${typeof promoPips==='function'?promoPips(p,i):''}</button>`}
   return ''}
  const um=unmetPromises(c);/* a card locked in for the league: what it's waiting on sits over the card, and nothing on the screen offers to change it */const lk=ON()&&(S.online.booked||{}).p,lkc=lk?`<div class="card lkcd"><div><b>Card locked in ✓</b><div class="muted">${allIn()?`It airs when everyone's locked in.`:`It airs when ${esc(S.rival)} books ${sh.ppv?'theirs':esc(sh.theirs)}.`}</div></div>${simOn()&&simWaiting().some(k=>k!=='p')?`<button class="btn sec" onclick="simUnlock()">🔓 Unlock to make changes</button>`:''}</div>`:'';
- return `${poster(sh,'',{kick:`Now booking · Week ${S.week}`,compact:true})}${bngHero(sh)}${typeof attnPanel==='function'&&S.phase==='season'?attnPanel():`${um.length?`<div class="card warn">${um.map(pr=>`<div>⚠️ Fans were ${pr.kind==='contract'?'contracted':'promised'} <b>${esc(S.w[pr.a].name)} vs ${esc(S.w[pr.b].name)}</b> this week. Skip it and you'll lose fans and morale.</div>`).join('')}</div>`:''}${rivalAdHtml('line')}${weekGoalsCard()}${mandCard()}${dealBookCard(c)}${typeof conBook==='function'?conBook():''}${typeof mitbBook==='function'?mitbBook():''}`}${lkc}<div class="row sb" style="margin-top:14px"><div class="h small" style="margin:0">The running order</div></div><div class="rord ${BOOK_PIPS?'pips':''}">${slots}</div>${lk?'':`<div class="row bkacts" style="gap:8px;margin-top:4px"><button class="btn" style="margin:0" onclick="suggestFill()" ${c.some(sl=>!sl.d&&!sl.opt)||c.some(sl=>!sl.d&&sl.k==='promo')?'':'disabled'}>✨ Suggest the rest</button><button class="btn ghost" style="margin:0" onclick="clearCard()" ${c.some(slotClearable)?'':'disabled'}>Clear card</button></div>`}${typeof venueTonight==='function'?venueTonight(sh):''}${feudBoard()}${lockerRoom()}${prodFold(sh)}
- ${lk?'':`${prodStrip(sh)}<div class="lvdock"><div class="lvst">${ready?'<b class="good">Card full</b>':`<b>${c.filter(sl=>!slotFull(sl)&&!sl.opt&&sl.k!=='chal').length} to book</b>`}<span>${(()=>{let n=0;try{n=attnItems().filter(x=>x.g==='must'&&x.s[0]==='b').length}catch(e){}return n?`${n} to fix`:ready?'Ready':'Nothing to fix'})()}</span></div><button class="btn live" ${ready&&myTurn()?'':'disabled'} onclick="goLive()">${ON()&&!S.online.booked.ai?'Lock in ▸':'Go live ▸'}</button></div>`}`}
+ return `${poster(sh,'',{kick:`Now booking · Week ${S.week}`,compact:true})}${bngHero(sh)}${typeof attnPanel==='function'&&S.phase==='season'?attnPanel():`${um.length?`<div class="card warn">${um.map(pr=>`<div>⚠️ Fans were ${pr.kind==='contract'?'contracted':'promised'} <b>${esc(S.w[pr.a].name)} vs ${esc(S.w[pr.b].name)}</b> this week. ${esc(promiseMissText(pr))}</div>`).join('')}</div>`:''}${rivalAdHtml('line')}${weekGoalsCard()}${mandCard()}${dealBookCard(c)}${typeof conBook==='function'?conBook():''}${typeof mitbBook==='function'?mitbBook():''}`}${lkc}<section class="fb-book" aria-labelledby="fb-book-title"><h2 id="fb-book-title" class="h small">Expected crowd draw</h2><div class="fb-book-lights" role="group" aria-label="Crowds"></div><div id="fb-book-read" aria-live="polite" aria-atomic="true" hidden></div></section><div class="row sb" style="margin-top:14px"><div class="h small" style="margin:0">The running order</div></div><div class="rord ${BOOK_PIPS?'pips':''}">${slots}</div>${lk?'':`<div class="row bkacts" style="gap:8px;margin-top:4px"><button class="btn" style="margin:0" onclick="suggestFill()" ${c.some(sl=>!sl.d&&!sl.opt)||c.some(sl=>!sl.d&&sl.k==='promo')?'':'disabled'}>✨ Suggest the rest</button><button class="btn ghost" style="margin:0" onclick="clearCard()" ${c.some(slotClearable)?'':'disabled'}>Clear card</button></div>`}${typeof venueTonight==='function'?venueTonight(sh):''}${feudBoard()}${lockerRoom()}${prodFold(sh)}
+ ${lk?'':`${prodStrip(sh)}<div class="lvdock"><div class="lvst">${ready?'<b class="good">Card full</b>':`<b>${c.filter(sl=>!slotFull(sl)&&!sl.opt&&sl.k!=='chal').length} to book</b>`}<span>${(()=>{let n=0;try{n=attnItems().filter(x=>x.g==='must'&&x.s[0]==='b').length}catch(e){}return n?`${n} checklist alert${n===1?'':'s'}`:''})()}</span></div><button class="btn live" ${ready&&myTurn()?'':'disabled'} onclick="goLive()">${ON()&&!S.online.booked.ai?'Lock in ▸':'Go live ▸'}</button></div>`}`}
 /* v201: production and selling out live behind one line on the Book screen */
 /* v338: the Compact / Show details toggles belonged to the classic Book screen; the card table draws its own slots */
 const BOOK_PIPS=false;try{localStorage.removeItem('tksim_pips');localStorage.removeItem('tksim_cmp')}catch(e){}
@@ -3205,8 +3297,8 @@ let PRODO=false;
 function prodRoom(){return typeof bgLeft==='function'?bgLeft('p',null,{noProd:true}):(S.money.p||0)-stipCost(S.card&&S.card.p)}
 function prodStrip(sh){if(!S||S.phase!=='season')return '';const k=prodOf('p',sh);const bank=prodRoom();const kind=sh.ppv?'ppv':'tv';const pin=S.prodPin&&S.prodPin[kind];
  const up=Object.keys(PROD).filter(id=>id!=='std'&&bank>=prodCost(id,sh));const locked=mpLockedQuiet()||(ON()&&S.online&&S.online.booked&&S.online.booked.p);
- return `<div class="card prodstrip ${k==='std'&&up.length?'nudge':''}"><div class="row sb" style="gap:8px"><div class="h small" style="margin:0">🎆 Production</div>${typeof advTag==='function'?advTag():''}</div>
- <div class="pstr">${Object.entries(PROD).map(([id,p])=>{const c=prodCost(id,sh);const ok=id==='std'||bank>=c;return `<button class="pso ${k===id?'on':''} ${ok?'':'dis'}" ${locked?'disabled':''}${ok?'':` aria-disabled="true" title="Not enough in the bank.${typeof advHint==='function'?advHint(c-bank):''}"`} onclick="setProd('${id}')"><b>${esc(p.n)}</b><span>${c?money(c):'Free'}</span><small>${p.cas?`${sh.ppv&&p.buys?`+${Math.round(p.buys*100)}% PPV buys<br>`:`${p.cas>=2?'Medium':'Small'} casual boost<br>`}+${prodB(id,sh)}★ show`:'No boost'}</small></button>`}).join('')}</div>
+ return `<div class="card prodstrip ${k==='std'&&up.length?'nudge':''}"><div class="row sb" style="gap:8px"><div class="h small" style="margin:0">🎆 Production</div></div>
+ <div class="pstr">${Object.entries(PROD).map(([id,p])=>{const c=prodCost(id,sh);const ok=id==='std'||bank>=c;return `<button class="pso ${k===id?'on':''} ${ok?'':'dis'}" ${locked?'disabled':''}${ok?'':` aria-disabled="true" title="Not enough in the bank."`} onclick="setProd('${id}')"><b>${esc(p.n)}</b><span>${c?money(c):'Free'}</span><small>${p.cas?`${sh.ppv&&p.buys?`+${Math.round(p.buys*100)}% PPV buys<br>`:`${p.cas>=2?'Medium':'Small'} casual boost<br>`}+${prodB(id,sh)}★ show`:'No boost'}</small></button>`}).join('')}</div>
  <button class="ppin ${pin?'on':''}" role="switch" aria-checked="${pin?'true':'false'}" ${locked?'disabled':''} onclick="prodPinTog()"><i></i>${pin?`Every ${sh.ppv?'PPV':'TV show'} gets ${esc(PROD[pin].n)}`:`Use this for every ${sh.ppv?'PPV':'TV show'}`}</button>
  </div>`}
 function prodPinTog(){if(mpLocked())return;const sh=curShow();const kind=sh.ppv?'ppv':'tv';S.prodPin=S.prodPin||{};
@@ -3219,8 +3311,8 @@ function prodFold(sh){const k=prodOf('p',sh);const on=sellOf('p',sh);const pc=pr
  return `<details class="card rfold prodf" ${PRODO?'open':''} ontoggle="PRODO=this.open"><summary><span class="row sb" style="flex:1;gap:8px"><span class="h small" style="margin:0">The bill &amp; sell-outs</span><span class="muted tiny">${on.length?`<b class="warnt">${on.length} sell-out${on.length>1?'s':''}</b>`:'no sell-outs'}</span></span></summary>${prodCard(sh).replace(/^<div class="card">/,'<div>')}</details>`}
 function prodCard(sh){const k=prodOf('p',sh);const sc=stipCost(S.card.p);const bank=S.money.p;const pc=prodCost(k,sh);const room=prodRoom();
  const est=sh.ppv?ppvGross(typeof fbAud==='function'?fbAud('p','ppv'):S.fans.p,MB_PAR,SUPER(S.week)):0;
- return `<div class="card"><div class="row sb"><div class="h small" style="margin:0">Production</div><span class="muted tiny">${typeof advTag==='function'?advTag()+' ':''}Bank <b class="${bank<0?'bad':'gold'}">${money(bank)}</b></span></div>
- <div class="prods">${Object.entries(PROD).map(([id,p])=>{const c=prodCost(id,sh);const ok=id==='std'||room>=c;return `<button class="prod ${k===id?'on':''} ${ok?'':'dis'}"${ok?'':` aria-disabled="true" title="Not enough in the bank.${typeof advHint==='function'?advHint(c-room):''}"`} onclick="setProd('${id}')"><b>${p.n}</b><span>${c?money(c):'Free'}</span><small>${p.cas?`${sh.ppv&&p.buys?`+${Math.round(p.buys*100)}% PPV buys<br>`:`${p.cas>=2?'Medium':'Small'} casual boost<br>`}+${prodB(id,sh)}★ show`:'No boost'}</small></button>`}).join('')}</div>
+ return `<div class="card"><div class="row sb"><div class="h small" style="margin:0">Production</div><span class="muted tiny">Bank <b class="${bank<0?'bad':'gold'}">${money(bank)}</b></span></div>
+ <div class="prods">${Object.entries(PROD).map(([id,p])=>{const c=prodCost(id,sh);const ok=id==='std'||room>=c;return `<button class="prod ${k===id?'on':''} ${ok?'':'dis'}"${ok?'':` aria-disabled="true" title="Not enough in the bank."`} onclick="setProd('${id}')"><b>${p.n}</b><span>${c?money(c):'Free'}</span><small>${p.cas?`${sh.ppv&&p.buys?`+${Math.round(p.buys*100)}% PPV buys<br>`:`${p.cas>=2?'Medium':'Small'} casual boost<br>`}+${prodB(id,sh)}★ show`:'No boost'}</small></button>`}).join('')}</div>
  <div class="muted tiny" style="margin-top:8px">${esc(PROD[k].d)}</div>
  <div class="bill mt">${(()=>{const q=typeof bgQuick==='function'?bgQuick('p'):0;return q?`<div class="row sb"><span>💵 Quick cash <span class="muted tiny">(in tonight's budget)</span></span><b class="good">+${money(q)}</b></div>`:''})()}<div class="row sb"><span>Stipulations</span><b>${sc?'−'+money(sc):'$0K'}</b></div><div class="row sb"><span>Production</span><b>${pc?'−'+money(pc):'$0K'}</b></div>${sh.ppv?`<div class="row sb"><span>Venue bill</span><b>−${money(ppvBill('p',SUPER(S.week)))}</b></div><div class="row sb"><span>PPV buys <span class="muted tiny">(at ${fracTxt(MB_PAR)}★ — better shows sell more)</span></span><b class="good">~+${money(est)}</b></div>`:`<div class="row sb"><span>Ads <span class="muted tiny">(at ${fracTxt(MB_PAR)}★ — better shows earn more)</span></span><b class="good">~+${money(adRev('p',MB_PAR))}</b></div>`}<div class="row sb"><span>Tickets <span class="muted tiny">(buzz ${fracTxt(Math.round(buzzOf('p')*4)/4)}★)</span></span><b class="good">+${money(tixRev('p',sh.ppv))}</b></div><div class="row sb"><span>Merch <span class="muted tiny">(at ${fracTxt(MB_PAR)}★)</span></span><b class="good">~+${money(merchRev('p',MB_PAR,sh.ppv))}</b></div></div>${sellCard(sh)}</div>`}
 function sellCard(sh){const on=(S.sell&&S.sell.p)||[];const est={tix:tixRev('p',sh.ppv),merch:merchRev('p',MB_PAR,sh.ppv),ad:adRev('p',MB_PAR)};const bl=backlash('p');
@@ -3230,7 +3322,7 @@ function sellCard(sh){const on=(S.sell&&S.sell.p)||[];const est={tix:tixRev('p',
  /* v787: quick cash counts toward tonight's card as soon as it's on; the rest is paid out of tonight's takings */
  return `<div class="h small mt" style="font-size:15px">Sell out </div>${now.length?`<div class="row sb mt"><b class="tiny">💵 Quick cash</b><span class="muted tiny">In tonight's budget as soon as it's on</span></div><div class="sells">${now.map(btn).join('')}</div>`:''}${aft.length?`<div class="row sb mt"><b class="tiny">🌙 After the show</b><span class="muted tiny">Paid out of tonight's takings</span></div><div class="sells">${aft.map(btn).join('')}</div>`:''}${bl>1?`<div class="muted tiny" style="margin-top:6px">Fans have noticed a pattern: sell-outs cost ${Math.round((bl-1)*100)}% more fans right now.</div>`:''}`}
 function setSell(k){if(mpLocked()||(ON()&&(S.online.booked||{}).p))return;if(!S.sell)S.sell={};const l=S.sell.p=(S.sell.p||[]).slice();const i=l.indexOf(k);if(i>=0)l.splice(i,1);else l.push(k);save();render()}
-function setProd(id){if(mpLocked()||(ON()&&(S.online.booked||{}).p))return;const sh=curShow();if(id!=='std'&&prodRoom()<prodCost(id,sh)){if(typeof advTap!=='function')return toast("You can't afford that production tonight.");if(!advTap('prod:'+id,prodCost(id,sh)-prodRoom(),PROD[id].n))return}if(!S.prod)S.prod={};S.prod.p=id;save();render()}
+function setProd(id){if(mpLocked()||(ON()&&(S.online.booked||{}).p))return;const sh=curShow();if(id!=='std'&&prodRoom()<prodCost(id,sh))return toast("You can't afford that production tonight.");if(!S.prod)S.prod={};S.prod.p=id;save();render()}
 let LIVE=false;
 function goLive(){if(LIVE||mpLocked())return;if(S.crisis)return openCrisis();if(tourPendingList().length)return openTourPick(tourPendingList()[0]);const c=S.card.p;if(!c.every(sl=>sl.k==='chal'||sl.opt||slotFull(sl)))return;const sh=curShow();{const pk=prodOf('p',sh);if(pk!=='std'&&(typeof bgLeft==='function'?bgLeft('p',null,{noProd:true}):S.money.p-stipCost(c))<prodCost(pk,sh)){S.prod.p='std';save();render();return toast('You can no longer afford that production — switched to Standard.')}
   if(typeof bgLeft==='function'&&bgLeft('p',null,{})<0){const ex=(c||[]).filter(sl=>sl&&sl.k==='match'&&sl.d&&stipPrice(stipKey(sl.d),'p')>0&&!bgCommit(sl.d,'p'));if(ex.length)return toast(`Tonight's stipulations cost ${money(-bgLeft('p',null,{noRent:true}))} more than you have in the bank. Swap one out.`)}}if(conGate()||(typeof attnGate==='function'&&attnGate())||ccGate(c))return;
@@ -3260,8 +3352,8 @@ function slotTags(m,ppv){const t=[];{const cc=ccTag(m);if(cc)t.push(cc)}let hb=0
  const ex=ws.flat().filter(w=>sta(w)-fatGain(w,m,ppv)<100-FAT_RISK);const td=ws.flat().filter(w=>sta(w)<100-FAT_OK);
  if(td.length){const nm=w=>esc(lastOf(w.name)),xh=td.filter(w=>sta(w)<100-FAT_RISK),ti=td.filter(w=>sta(w)>=100-FAT_RISK);if(xh.length)t.push(`<span class="tg bad">Exhausted, real injury risk: ${xh.map(nm).join(', ')}</span>`);if(ti.length)t.push(`<span class="tg warnt">Tired, small injury risk: ${ti.map(nm).join(', ')}</span>`)}else if(ex.length)t.push(`<span class="tg warnt">${ex.map(w=>esc(lastOf(w.name))).join(', ')} will be spent</span>`);
  {const fl=ws.flat();const bf=[];for(let i=0;i<fl.length;i++)for(let j=i+1;j<fl.length;j++)if(beefOf(fl[i].id,fl[j].id)>=BEEF_MIN)bf.push(lastOf(fl[i].name)+' & '+lastOf(fl[j].name));if(bf.length)t.push(`<span class="tg bad">Real heat: ${bf.map(esc).join(', ')}</span>`)}
- {const sad=ws.flat().filter(w=>w.mor<SIT_MOR);if(sad.length)t.push(`<span class="tg warnt">${sad.map(w=>esc(lastOf(w.name))).join(', ')} may go off-script</span>`)}
- {const r=riOn(m);if(r)t.push(`<span class="tg warnt">${esc(lastOf(r.X.name))} runs in</span>`)}
+ {const sad=matchSituationEligible(m)?ws.flat().filter(w=>w.mor<SIT_MOR):[];if(sad.length)t.push(`<span class="tg warnt">${sad.map(w=>esc(lastOf(w.name))).join(', ')} may go off-script</span>`)}
+ {const r=riOn(m);if(r)t.push(`<span class="tg warnt">${esc(lastOf(r.X.name))} runs in</span>`);else if(chaosBooked(chaosPlan(m)))t.push('<span class="tg warnt">Run-ins</span>')}
  {const db=debutTag(debutWsOf(m),ppv);if(db)t.unshift(db)}
  return t.length?`<div class="tags">${t.join('')}</div>`:''}
 function onCard(a,b){return S.card.p.some(sl=>sl.d&&(sl.k==='match'?!noPay(sl.d)&&(()=>{const si=sl.d.sides.findIndex(s=>s.includes(a)),sj=sl.d.sides.findIndex(s=>s.includes(b));return si>=0&&sj>=0&&si!==sj})():sl.k==='promo'&&[sl.d.a,sl.d.b].includes(a)&&[sl.d.a,sl.d.b].includes(b)))}
@@ -4502,7 +4594,7 @@ function cwTag(h,m,i,si){if(!cwOk(m)||!m.sides[si]||!m.sides[si].every(Boolean))
 function crownTap(i,si){if(mpLocked()||LIVE)return;const sl=S.card.p[i];const m=sl&&sl.d;if(!m||sl.k!=='match'||!cwOk(m)||!m.sides[si])return;
  const nm=sideName(m.sides[si]);if(m.winner===si)return toast(`👑 ${nm} already wins this one — tap the other side to flip it.`);
  const ri=m.ri;if(ri&&ri.k==='cost'&&m.sides[si].includes(ri.t))return toast(`The run-in costs ${S.w[ri.t].name} this match — open it to change that first.`);
- m.winner=si;delete m.ev;save();render();if(navigator.vibrate)try{navigator.vibrate(12)}catch(_){}
+ m.winner=si;chaosClean(m);delete m.ev;save();render();if(navigator.vibrate)try{navigator.vibrate(12)}catch(_){}
  let cc=[];try{cc=typeof ccLosers==='function'?ccLosers(m,'p'):[]}catch(e){}toast(cc.length?`👑 ${nm} wins — but ${cc.map(w=>w.name).join(' & ')} won't agree to lose.`:`👑 ${nm} wins.`)}
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-cw]');if(!el||!el.closest('.rord')||Date.now()<DG_SUP)return;
  e.stopPropagation();e.preventDefault();const [i,si]=el.dataset.cw.split(':').map(Number);crownTap(i,si)},true);
@@ -4570,6 +4662,7 @@ function hyTidy(root){if(!skinOn()||!root)return;root.querySelectorAll('.small,.
 <script src="hype.js"></script>
 <script src="promofx.js"></script>
 <script src="seenit.js"></script>
+<script src="chaos.js"></script>
 <script src="teamsug.js"></script>
 <script src="tutorial.js"></script>
 <script src="fx.js"></script>

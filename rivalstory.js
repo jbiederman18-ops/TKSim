@@ -66,7 +66,7 @@ const fanF=()=>typeof fanGrowF==='function'?fanGrowF(S.fans.ai):1;
 function settle(segs,ppv){const c=cfg();if(!c)return;
  for(const p of live()){const A=lead(p);let paid=false;
   if(built(p)&&payOk(p)){const s=segs.find(s=>s.k==='match'&&both(s.ids,p));if(s){const q=avg(p.st.concat([s.st]));const great=q>=ARC_GREAT-aEase(A);const RQ=aRQ(q,A);const rf=aRiseF(A);
-     /* v648: the same quality scale as yours (build and payoff) */const f=Math.round(ARC_FANS*RQ*(1+ARC_RISEF*rf)*fanF()/100)*100;fbHit('ai',[S.w[p.a],S.w[p.b]],f);if(rf>0)popx(A,ARC_RISEPOP*rf*RQ);mor(A,Math.round(8*RQ));p.paid=1;paid=true;ended();
+     /* v648: the same quality scale as yours (build and payoff) */const f=Math.round(ARC_FANS*RQ*(1+ARC_RISEF*rf)*fanF()/100)*100;fbHit('ai',[S.w[p.a],S.w[p.b]],f);if(rf>0)popFull(()=>popx(A,ARC_RISEPOP*rf*RQ));mor(A,Math.round(8*RQ));p.paid=1;paid=true;ended();
      note(`📖 ${S.rival}: ${S.w[p.a].name} and ${S.w[p.b].name}'s story paid off${great?' in a big way':''} (+${fmtFans(f)} fans).`)}}
   if(paid)continue;
   if(!built(p)){const s=segs.filter(s=>both(s.ids,p));if(s.length){p.st.push(Math.max(...s.map(x=>x.st)));if(built(p)){p.ready=AW();p.end=Math.max(p.end,AW()+ARC_SLACK+4)}}}

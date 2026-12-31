@@ -76,10 +76,11 @@ function wCommit(w){const out=[];if(!w||!S)return out;const id=w.id,nm=x=>x&&S.w
   const ko=!D.rr&&t.res.some(r=>r.w&&r.w!==id&&(r.a===id||r.b===id||(r.ids||[]).includes(id)));if(ko)continue;
   out.push({i:D.i,t:`In the ${D.n}${t.lock?'':' field you picked'} · ${left[0]>S.week?'starts':'runs'} ${left[0]===D.final?'':`week ${left[0]}–`}${PPVS[D.final]||'week '+D.final}`,aw:inW(left[0]),tour:1})}}catch(e){}
  (S.promises||[]).forEach(pr=>{if((pr.a!==id&&pr.b!==id)||pr.week<S.week)return;const o=pr.a===id?pr.b:pr.a;const T=pr.title&&S.titles[pr.title];
-  out.push({i:'📜',t:`${pr.kind==='shot'?(pr.a===id?`Owed a ${T?T.n+' ':''}title shot vs`:'Defends against'):pr.kind==='contract'?'Signed to face':'Promised a match vs'} ${nm(o)} at ${pr.ppv||'week '+pr.week}`,aw:inW(pr.week)})});
+  out.push({i:'📜',t:`${pr.kind==='shot'?(pr.a===id?`Owed a ${T?T.n+' ':''}title shot vs`:'Defends against'):pr.kind==='contract'?'Signed to face':'Promised a match vs'} ${nm(o)} at ${pr.ppv||'week '+pr.week}`,aw:inW(pr.week),promise:pr})});
  try{const d=w.deal||{};(typeof dealActive==='function'?dealActive(w):[]).forEach(k=>{if(k==='cc')return;
-  out.push({i:'✍️',t:`Contract: ${dealTermTxt(w,k).replace(/^\S+\s/,'')}`,aw:k==='me'?d.me.by:k==='shot'?d.shot.by:null})})}catch(e){}
- try{if(S.mitb&&S.mitb[id]){const left=SEASON-(AW()-S.mitb[id].aw);out.push({i:'💼',t:`Holds Money in the Bank · ${left} week${left===1?'':'s'} to cash in`,aw:null})}}catch(e){}
+  out.push({i:'✍️',t:`Contract: ${dealTermTxt(w,k).replace(/^\S+\s/,'')}`,aw:k==='me'?d.me.by:k==='shot'?d.shot.by:null,extendsForInjury:k==='me'||k==='shot'})})}catch(e){}
+ if(S.mitb?.[id])out.push({i:'💼',t:`Holds Money in the Bank · ${mitbTime(w)}`,aw:S.mitb[id].aw+SEASON});
+ (S.ccOwe||[]).filter(x=>x.a===id).forEach(x=>out.push({i:'🤝',t:`Owed ${ccOweLabel(x)}`,aw:x.by,breachWhileOut:true}));
  try{if(typeof arcList==='function')arcList().concat(arcHeld()).forEach(a=>{if(a.done||![a.a,a.b,a.c].includes(id))return;
   out.push({i:'📖',t:`${a.a===id?'Running':'Part of'} ${esc(aTitleOf(a))} arc${arcHeld().includes(a)?' (on hold)':` · due by ${wkTxt(a.end)}`}`,aw:arcHeld().includes(a)?null:a.end})})}catch(e){}
  (S.trials||[]).forEach(t=>{if(t.a!==id&&t.b!==id)return;const P=typeof PITCHES!=='undefined'&&PITCHES[t.k];if(!P)return;
@@ -89,10 +90,26 @@ function wCommit(w){const out=[];if(!w||!S)return out;const id=w.id,nm=x=>x&&S.w
 window.wCommit=wCommit;
 /* the commitments an injury runs into: each dated one says which recovery gets them back in time */
 function injCommitHtml(w){const l=wCommit(w);if(!l.length)return '';
- const back=n=>AW()+n,opts=[['heal',w.inj]].concat(rushWk(w.inj)<w.inj?[['rush',rushWk(w.inj)]]:[]);
- return `<div class="tiny" style="margin-top:6px"><div class="muted">Already lined up</div>${l.map(x=>{let tag='';
-  if(x.aw!=null&&x.aw>=AW()){const miss=opts.filter(([k,n])=>x.aw<back(n));if(miss.length===opts.length)tag=` <span class="tg bad">${x.tour?'Forfeits':'Misses it'}</span>`;else if(miss.length)tag=` <span class="tg warnt">Only if rushed back</span>`}
-  return `<div>${x.i} ${x.t}${tag}</div>`}).join('')}</div>`}
+ const opts=[['Let it heal',w.inj]];
+ if(rushWk(w.inj)<w.inj)opts.push(['Rush back',rushWk(w.inj)]);
+ if(w.inj>=5&&S.money.p>=surgCost())opts.push(['Surgery',surgWk(w.inj)]);
+ return `<div class="tiny" style="margin-top:6px"><div class="muted">Already lined up</div>${l.map(x=>{
+  const late=x.aw!=null&&x.aw>=AW()?opts.filter(([,n])=>x.aw<AW()+n):[];
+  if(!late.length)return `<div>${x.i} ${x.t}</div>`;
+  const choices=late.map(([label])=>label).join(' / ');
+  let effect='';let severity='warnt';
+  if(x.extendsForInjury)effect='Contract deadline extends if they’re still out.';
+  if(x.breachWhileOut){effect='Missing this win still breaks the deal.';severity='bad'}
+  if(x.promise){
+   const pr=x.promise,other=S.w[pr.a===w.id?pr.b:pr.a];
+   if(pr.kind==='shot'){
+    const delays=late.map(([,n])=>shotLaterWeek(pr.week,Math.max(AW()+n-x.aw,AW()+(other?.inj||0)-x.aw)));
+    const dates=[...new Set(delays.filter(d=>d!=null))].map(d=>PPVS[d]);
+    effect=dates.length===0?'Injury excuses the match.':delays.includes(null)?'The shot moves if there’s a PPV after both recover. Otherwise injury excuses it.':`Title shot moves to ${dates.join(' or ')} if both stay on the roster.`;
+   }else effect='Injury excuses the match.';
+  }
+  return `<div>${x.i} ${x.t} <span class="tg ${severity}">${esc(choices)} · still out on that date</span>${effect?` <span class="muted">${esc(effect)}</span>`:''}</div>`;
+ }).join('')}</div>`}
 /* ---------------- briefing ---------------- */
 function brief(){const out=[];tampPrune();
  const inj=(S.injq||[]).map(q=>({q,w:mineW(q.id)})).filter(x=>x.w&&x.w.inj>0);

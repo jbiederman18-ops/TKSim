@@ -6,15 +6,19 @@
    Loaded after the main script. */
 'use strict';
 (function(){
-const MAIN_RE=/ def\. | vs\.? |draw/i;
-const lead=r=>r>=4.5?pick(['a blowout','an all-timer of a night','a show people will be talking about for weeks']):r>=4?pick(['a strong night','a hit','a night that delivered']):r>=3.5?pick(['a solid night','a steady show','a decent night']):r>=3?pick(['an uneven night','a so-so show','a show that never got going']):pick(['a flat night','a rough night','a night to forget']);
 const st=v=>`${fracTxt(Math.round(v*4)/4)}★`;
+const isMatch=seg=>Number.isInteger(seg.wi);
 function report(bl,show,r){const segs=(bl&&bl.segs||[]).filter(s=>s&&s.txt&&s.stars!=null);if(!segs.length||r==null)return '';
- const ms=segs.filter(s=>MAIN_RE.test(s.txt));const main=ms[ms.length-1];
+ const matches=segs.filter(isMatch);const main=matches[matches.length-1];
  const best=segs.filter(s=>s!==main).sort((a,b)=>b.stars-a.stars)[0];
- let t=`📰 ${show} report: ${lead(r)} (${st(r)}).`;
- if(main)t+=` ${main.txt} headlined (${st(main.stars)}).`;
- if(best&&best.stars>=3.75&&(!main||best.stars>main.stars))t+=` ${MAIN_RE.test(best.txt)?'Match':'Segment'} of the night: ${best.txt}${best.sub&&!MAIN_RE.test(best.txt)?` (${best.sub.split(' · ')[0]})`:''}, ${st(best.stars)}.`;
+ const rating=st(r);
+ let t=pick([`📰 ${show} earned ${rating}.`,`📰 ${show} finished at ${rating}.`,`📰 ${show} drew a ${rating} rating.`]);
+ if(best&&best.stars>=3.75&&(!main||best.stars>main.stars)){
+  const match=isMatch(best);
+  const detail=best.sub&&!match?` (${best.sub.split(' · ')[0]})`:'';
+  t+=` ${match?'Match':'Segment'} of the night: ${best.txt}${detail}, ${st(best.stars)}.`;
+ }
+ if(main)t+=` Main event: ${main.txt}, ${st(main.stars)}.`;
  return t}
 hookStep('airPair','wire.js: show reports',{before(ctx){ctx.wk=S.week;ctx.sh=curShow()},after(ctx,L){try{if(!L||!L.blocks||!L.ratings)return;
  const sh=ctx.sh||{},nm=showNames();

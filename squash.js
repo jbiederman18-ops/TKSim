@@ -37,7 +37,7 @@ function sqLocals(st){if(!st||!st.w||typeof GIMMICKS==='undefined')return [];con
  return out}
 /* a created wrestler nobody has signed. Working as local talent costs them nothing but a loss on their record: sqPrep notes
    how they were before the bell, sqAfter puts it back */
-const sqMine=w=>!!w&&!w.own&&!!(w.cw||w.sbo),SQ_WAS=new Map(),SQ_KEEP=['inj','ring','mic','pop','mor','mom','strk','fat','feat','lme'];
+const sqMine=w=>!!w&&!w.own&&!!(w.cw||w.sbo),SQ_WAS=new Map(),SQ_KEEP=['inj','ring','mic','pop','mor','mom','momy','strk','fat','feat','lme'];
 const sqSigned=w=>[S.w].concat(Object.values(S.farm||{}).map(f=>f&&f.r||{})).some(o=>w.rid?!!o[w.rid]:!!w.gim&&Object.values(o).some(x=>x.gim===w.gim));
 /* one for this match: the same division, not already booked, and not an act someone has signed (to a roster or to ROH) */
 function sqLocal(W,brand,card,not){if(!W)return null;const used=new Set();(card||[]).forEach(sl=>{if(sl&&sl.d&&sl.k==='match'&&sl.d.sides)sl.d.sides.flat().forEach(x=>x&&used.add(x))});
@@ -55,7 +55,7 @@ function sqMult(id){return SQ_DIM[Math.min(SQ_DIM.length-1,sqRecent(id))]}
 function sqBackfire(W,L){return !!(W&&L&&L.own&&L.pop>W.pop+5)}
 /* the rating: a squash is short, so the winner's star power decides it — capped well below a real match */
 function sqStars(m,preview){const W=S.w[m.sides[0][0]],L=S.w[m.sides[1][0]];if(!W||!L)return 1;
- let u=1+(W.pop-40)/40+(W.ring-60)/80+(W.mom||0)*.05;
+ let u=1+(W.pop-40)/40+(W.ring-60)/80;
  if(sqBackfire(W,L))u-=.75;else if(L.own&&L.pop>=70&&L.al==='f')u-=.25;/* fans don't love watching a favorite flattened */
  if(sqMult(W.id)<1)u-=.25*(1-sqMult(W.id));/* the act gets old */
  if(typeof hasT==='function'&&hasT(W,'monster'))u+=.25;/* a Monster flattening someone is what the crowd came for */
@@ -76,12 +76,12 @@ function sqPrep(m,brand,card){if(!isSq(m)||!m.sides)return;m.winner=0;m.fin='cle
 function sqAfter(b,m,res,notes){if(!isSq(m)||m.nc)return;const W=S.w[m.sides[0][0]],L=S.w[m.sides[1][0]];if(!W||!L)return;const mine=b==='p'||ON();
  if(sqMine(L)&&SQ_WAS.has(L.id)){const o=SQ_WAS.get(L.id);SQ_KEEP.forEach(k=>{if(o[k]===undefined)delete L[k];else L[k]=o[k]});SQ_WAS.delete(L.id)}
  S.sqLog=S.sqLog||{};const k=sqMult(W.id);
- if(sqBackfire(W,L)){W.pop=clamp(W.pop-.75,1,100);W.mom=Math.max(-5,(W.mom||0)-1);morW(L,-4,'Squashed on TV');
+ if(sqBackfire(W,L)){W.pop=clamp(W.pop-.75,1,100);momMove(W,-1,`squashed ${lastOf(L.name)} and it backfired`);morW(L,-4,'Squashed on TV');
   if(mine)notes.push(`😬 The crowd wasn't having it — ${L.name} is the bigger star, and squashing them made ${W.name} look worse, not better.`)}
- else{const g=sqGain(W,L);if(g>0){W.pop=clamp(W.pop+g*(1-W.pop/110),1,100);W.mom=Math.min(5,(W.mom||0)+1);W.mor=clamp(W.mor+3,0,100)}
+ else{const g=sqGain(W,L);if(g>0){W.pop=clamp(W.pop+g*(1-W.pop/110),1,100);momMove(W,1,`squashed ${lastOf(L.name)}`);W.mor=clamp(W.mor+3,0,100)}
   if(mine){if(k>=1)notes.push(`💪 ${W.name} ran right through ${L.name}${L.own?'':' (local talent)'} — a statement win that builds them up.`);
    else if(k>0)notes.push(`💪 Another squash for ${W.name}. It still helps, but the crowd has seen this before.`);
    else notes.push(`🥱 ${W.name}'s squashes have stopped meaning anything — give them a real opponent.`)}}
- if(L.own){const c=sqCost(L);L.pop=clamp(L.pop-c.pop,1,100);morW(L,-c.mor,'Squashed on TV');L.mom=Math.max(-5,(L.mom||0)-1);
+ if(L.own){const c=sqCost(L);L.pop=clamp(L.pop-c.pop,1,100);morW(L,-c.mor,'Squashed on TV');momMove(L,-1,`squashed by ${lastOf(W.name)}`);
   if(mine)notes.push(L.pop>=60?`⚰️ That was a burial — ${L.name} looked like a nobody out there, and they know it.`:`📉 ${L.name} took a beating that'll take a while to live down.`)}
  (S.sqLog[W.id]=(S.sqLog[W.id]||[]).filter(w=>AW()-w<SQ_WIN)).push(AW())}

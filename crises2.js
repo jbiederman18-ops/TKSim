@@ -10,7 +10,7 @@
 const has=(w,t)=>(w.tr||[]).includes(t);
 const shuf=a=>shuffle(a.slice());
 const chemx=(a,b,d)=>{const k=key(a.id,b.id);S.chem[k]=clamp((S.chem[k]||0)+d,-5,6)};
-const momx=(w,d)=>w.mom=clamp((w.mom||0)+d,-5,5);
+const momx=(w,d)=>momMove(w,d,'a moment backstage');
 const pair=(r,ok)=>{for(const a of shuf(r))for(const b of shuf(r))if(a!==b&&!inTeam(a.id,b.id)&&(!ok||ok(a,b)))return [a,b];return null};
 
 const CR2={
@@ -49,7 +49,7 @@ game:{t:'Video game roster',i:'🎮',good:true,text:'A video game studio wants {
  {t:'Ask for the whole roster to be included',d:'Less for {A}, a little for everyone.',fx:c=>{S.money.p+=30;ownList('p').forEach(w=>mor(w,2));return `A roster-wide licensing deal. The locker room is buzzing about their ratings.`}}]},
 
 chant:{t:'They won\'t stop chanting',i:'📣',good:true,who:r=>{const a=shuf(r.filter(w=>w.pop>=45&&w.pop<78))[0];return a?[a]:null},
- text:'For two weeks running, crowds have chanted {A}\'s name during other people\'s matches. Fans want them pushed — now.',ch:[
+ text:`For two weeks running, crowds have chanted {A}'s name during other people's matches. "I thought they were cheering for somebody else. Then I heard my name. Did you hear it back here?"`,ch:[
  {t:'Strike while it\'s hot',d:'Momentum and popularity. Someone higher up the card may resent it.',fx:c=>{popx(c.A,2);momx(c.A,2);const top=ownList('p').filter(w=>w!==c.A&&w.pop>c.A.pop).sort((a,b)=>b.pop-a.pop)[0];if(top&&Math.random()<.5){mor(top,-8);return `${c.A.name} rockets up the card (+2 popularity). ${top.name} isn't thrilled about it.`}return `${c.A.name} rockets up the card (+2 popularity).`}},
  {t:'Make the fans wait',d:'If it\'s real, it\'ll still be there later. {A} is impatient.',fx:c=>{popx(c.A,2);mor(c.A,-6);return `The chants get louder. ${c.A.name} keeps asking when it's their turn.`}},
  {t:'Have {A} turn on the fans',d:'A bold heel turn — huge if it works.',fx:c=>{if(c.A.al==='h'){popx(c.A,1.5);return `${c.A.name} was already a heel — now they're one the fans love to hate (+1½ popularity).`}if(Math.random()<.5){alTurn(c.A,'h');popx(c.A,2);const n=`🔄 ${c.A.name} has turned HEEL!`;news(n);return `The betrayal stuns everyone. ${n}`}popx(c.A,-1.5);return `The fans refuse to boo. The turn fizzles (-1½ popularity).`}}]},
@@ -138,7 +138,7 @@ snub:{t:'The airport snub',i:'🛄',who:r=>{const a=shuf(r.filter(w=>w.al==='f')
 
 gimmick:{t:'The gimmick pitch',i:'🎭',vars:['a time traveler from 1987 who doesn\'t understand phones','a disgraced game show host','an evil substitute teacher','a medieval knight who refuses to acknowledge cars','a motivational speaker who is clearly not okay','a cowboy who has never seen a horse','a luxury real estate agent who sells "dream homes" in the ring'],
  text:'{A} wants to repackage themselves as {VAR}. They\'ve already ordered the costume.',ch:[
- {t:'Greenlight it',d:'Could be a breakout — or a disaster. Mic work decides it.',fx:c=>{if(Math.random()<.2+c.A.mic/200){popx(c.A,3);mor(c.A,10);momx(c.A,1);return `Against all odds, it works. Fans are buying the merch (+3 popularity).`}popx(c.A,-2);mor(c.A,4);return `It doesn't land. ${c.A.name} had fun at least (-2 popularity).`}},
+ {t:'Greenlight it',d:'Put the new character on TV. {A} needs the mic work to sell it.',fx:c=>{if(Math.random()<.2+c.A.mic/200){popx(c.A,3);mor(c.A,10);momx(c.A,1);return `The crowd buys the act and starts buying the merch (+3 popularity).`}popx(c.A,-2);mor(c.A,4);return `The crowd goes quiet. ${c.A.name} wants another shot at it (-2 popularity).`}},
  {t:'Keep the attitude, ditch the costume',d:'A safer middle ground.',fx:c=>{popx(c.A,2);mor(c.A,3);return `A sharper version of ${c.A.name} debuts. Solid (+2 popularity).`}},
  {t:'Absolutely not',d:'{A} will be disappointed, and pours it into their promos instead.',fx:c=>{mor(c.A,-9);addM(c.A,1);return `${c.A.name} returns the costume. Grudgingly. Their promos get angrier, and better.`}}]},
 

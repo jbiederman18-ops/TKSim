@@ -252,7 +252,7 @@ function spDue(b,used,have){if(!S||S.phase!=='season'||!PPVS[S.week])return [];c
  return spKeysFor(S.week).filter(k=>!on.has(k)).map(k=>spMatch(b,k,used)).filter(Boolean)}
 /* take one entrant out of a Rumble or ladder field: the match stays on, with that spot open (the winner stays the winner) */
 function spDrop(m,id){if(!isSp(m)||!m.sides||!m.sides.some(s=>s[0]===id))return false;const W=(m.sides[m.winner]||[])[0];
- m.sides=m.sides.filter(s=>s[0]!==id);m.winner=Math.max(0,m.sides.findIndex(s=>s[0]===W));delete m.pin;delete m.ev;if(m.ri&&(m.ri.t===id||m.ri.x===id))delete m.ri;return true}
+ m.sides=m.sides.filter(s=>s[0]!==id);m.winner=Math.max(0,m.sides.findIndex(s=>s[0]===W));delete m.pin;delete m.ev;if(m.ri&&(m.ri.t===id||m.ri.x===id))delete m.ri;chaosClean(m);return true}
 /* a wrestler who left the roster comes off the card: out of a Rumble or ladder field, and anything else they were in is cleared */
 function cardOut(id){if(!S.card)return;Object.keys(S.card).forEach(b=>(S.card[b]||[]).forEach(sl=>{const d=sl&&sl.d;
  if(d&&((d.sides&&d.sides.flat().includes(id))||d.a===id||d.b===id||d.c===id)&&!spDrop(d,id))sl.d=null}))}
@@ -278,13 +278,33 @@ function spShotsFor(b){if(S.week!==rrShotWeek())return [];return spw(b).shot.map
 /* ---- the briefcase ---- */
 function mitbPrize(b,m,notes){if(m.nc)return;const W=S.w[(m.sides[m.winner]||[])[0]];if(!W)return;S.mitb=S.mitb||{};S.mitb[W.id]={g:W.g,s:S.season,aw:AW(),b};
  W.pop=clamp(W.pop+3,1,100);W.mor=clamp(W.mor+10,0,100);
- const n=`💼 ${W.name} wins ${spName(m)}! The briefcase is a guaranteed world title shot, cashed in whenever they like for the next year — even right after the champion's match.`;notes.push(n);news(n)}
+ const n=`💼 ${W.name} wins ${spName(m)}! They can cash in on an eligible world champion within the next year, including right after the champion’s match.`;notes.push(n);news(n)}
 const mitbOf=id=>S&&S.mitb&&S.mitb[id]||null;
-/* every world champion a briefcase holder could cash in on in match m: [{a,t,c}] (c = the champion, who has to be in the match) */
+/* A cash-in needs a different champion on the holder's brand and in their division. */
+function mitbTargets(w,b){
+ return (WORLD_T[w.g]||[]).flatMap(tid=>{
+  const t=S.titles[tid];if(!t||t.holders.length!==1)return [];
+  const c=t.holders[0],C=S.w[c];return C&&C.own===b&&c!==w.id?[{a:w.id,t:tid,c}]:[];
+ });
+}
 function cashOpts(m,b){const out=[];if(!S||!S.mitb||!m||!m.sides||isSp(m))return out;const ids=m.sides.flat().filter(Boolean);
  for(const id in S.mitb){const A=S.w[id];if(!A||A.own!==b||A.inj)continue;
-  WORLD_T[A.g].forEach(tid=>{const t=S.titles[tid];if(!t||t.holders.length!==1)return;const c=t.holders[0];const C=S.w[c];if(!C||C.own!==b||c===id||!ids.includes(c))return;out.push({a:id,t:tid,c})})}
+  out.push(...mitbTargets(A,b).filter(o=>ids.includes(o.c)))}
  return out}
+function mitbShowsLeft(w){return Math.max(0,SEASON-(AW()-S.mitb[w.id].aw)+1)}
+function mitbTime(w){const left=mitbShowsLeft(w);return left===0?'Past the cash-in deadline':left===1?'Expires after tonight’s show':`${left} shows left, including tonight`}
+function mitbRead(w){
+ const targets=mitbTargets(w,w.own),healthy=targets.filter(o=>!S.w[o.c].inj);
+ const options=healthy.map(o=>S.w[o.c].name+' ('+S.titles[o.t].n+')').join(' or ');
+ if(!mitbShowsLeft(w))return {s:['w','Past the cash-in deadline'],d:''};
+ if(w.inj)return {s:['w','Holder is out tonight'],d:'The briefcase deadline still applies while they are injured.'};
+ if(!targets.length)return {s:['w','No eligible champion'],d:'The target must be another world champion on your roster in the holder’s division.'};
+ if(!healthy.length)return {s:['w','Eligible champion is out tonight'],d:'The champion must be able to wrestle for the cash-in to go ahead.'};
+ const slot=S.card?.p?.findIndex(sl=>sl?.k==='match'&&matchCanAir(sl.d)&&cashOpts(sl.d,w.own).some(o=>o.a===w.id));
+ const planned=slot>=0&&S.card.p.some(sl=>sl?.k==='match'&&matchCanAir(sl.d)&&sl.d.cash?.a===w.id&&cashOpts(sl.d,w.own).some(o=>o.a===w.id&&o.t===sl.d.cash.t));
+ return {s:planned?['ok','Cash-in booked']:slot>=0?['n','Eligible match on the card']:['n','Champion needs an eligible match'],
+  d:`Target ${options}. On Finish, attach a cash-in to an eligible match with the champion or announce it in a singles title match between them.`};
+}
 /* during the show: the cash-in happens straight after the match it's attached to */
 function cashAfter(b,m,res,notes,ctx){const c=m.cash;if(!c)return;const A=S.w[c.a],t=S.titles[c.t];const mine=b==='p'||ON();if(!A||!t||!mitbOf(c.a))return;
  const bump=v=>{res.u=(res.u!=null?res.u:res.stars)+v;res.stars=clamp(res.u,.25,5);(res.bdx=res.bdx||[]).push(['Money in the Bank cash-in',v])};
@@ -308,8 +328,8 @@ function spWeek(notes){if(!S.mitb)return;for(const id in S.mitb){const x=S.mitb[
   if(AW()-x.aw>=SEASON){delete S.mitb[id];const n=`💼 ${w.name} never cashed in — the Money in the Bank briefcase has expired.`;notes&&notes.push(n);if(w.own==='p'||ON())news(n);w.mor=clamp(w.mor-6,0,100)}}}
 /* the Book screen: who holds a briefcase, and what they can do with it */
 function mitbBook(){if(!S.mitb)return '';const l=Object.keys(S.mitb).map(id=>S.w[id]).filter(w=>w&&w.own==='p');if(!l.length)return '';
- return `<div class="card"><div class="h small" style="margin:0 0 6px">💼 Money in the Bank</div>${l.map(w=>{const x=S.mitb[w.id];const left=SEASON-(AW()-x.aw);const ts=WORLD_T[w.g].map(id=>S.titles[id]).filter(t=>t&&t.holders.length===1&&S.w[t.holders[0]]&&S.w[t.holders[0]].own==='p'&&t.holders[0]!==w.id);
-  return `<div style="margin:4px 0"><b>${esc(w.name)}</b>${w.inj?' <span class="bad tiny">(injured)</span>':''} <span class="muted tiny">· ${left} week${left===1?'':'s'} to cash in</span><div class="tiny muted">${ts.length?`Cash in on ${ts.map(t=>esc(S.w[t.holders[0]].name)+' ('+esc(t.n)+')').join(' or ')}: open any match they're in and pick the cash-in, or book ${esc(w.name)} against them for the title.`:"None of your brand's world champions in their division to cash in on right now."}</div></div>`}).join('')}</div>`}
+ return `<div class="card"><div class="h small" style="margin:0 0 6px">💼 Money in the Bank</div>${l.map(w=>{const x=mitbRead(w);
+  return `<div style="margin:4px 0"><b>${esc(w.name)}</b> <span class="muted tiny">· ${esc(mitbTime(w))}</span><div class="tiny muted">${esc([x.s[1],x.d].filter(Boolean).join('. '))}</div></div>`}).join('')}</div>`}
 
 /* ===================== EXISTING SAVES ===================== */
 /* run once when a save picks up this update (from dataUpdate): the WWE wrestlers have already joined free agency there.

@@ -1,7 +1,7 @@
 /* Tony Khan Simulator — phone conventions pass (v377).
    The phone half of the v374 desktop review: things mobile management games all do that the phone layout didn't.
    Under 1100px wide and never on the party-night TV (desk.js owns 1100px+), so the computer layout is untouched.
-     1. Go live never scrolls away — on Book the real Go live dock ("3 to book · 1 to fix" and the button) is pinned just
+     1. Go live never scrolls away — on Book the real Go live dock ("3 to book · 1 checklist alert" and the button) is pinned just
         above the tab bar (fixed since v379, so the iOS overscroll bounce can't drag it). It steps aside while the pick sheet is open (that sheet has the bottom).
      2. Swipe a sheet down by its handle to close it — the same as tapping the dimmed area above it. Sheets that can't be
         dismissed (a visitor at the office door) don't show the handle at all.

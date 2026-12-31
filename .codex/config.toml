@@ -1,0 +1,3 @@
+# Keep tool results and long-running conversations small in TKSim.
+tool_output_token_limit = 5000
+model_auto_compact_token_limit = 80000

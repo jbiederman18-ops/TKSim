@@ -78,7 +78,7 @@ function tpRow(e){const st=tpStat(e);const C=e.champ&&e.champ[0];const ws=[e.w].
  ${canBuild?`<button class="btn sec" style="margin:8px 0 0" onclick="tpBuild('${e.a}','${C.id}')">🎤 Build it — book them face to face</button>`:''}</div></div>`}
 function titlePicCard(){if(!S||S.phase!=='season')return '';const l=tpList(),bc=tpCases();
  const behind=l.filter(e=>tpStat(e)[0]==='b').length;
- const body=l.length||bc.length?l.map(tpRow).join('')+(bc.length?`<div class="muted tiny" style="margin-top:8px">💼 ${bc.map(w=>esc(w.name)).join(' and ')} ${bc.length>1?'hold':'holds'} Money in the Bank — no build needed, they can cash in any time.</div>`:''):
+ const body=l.length||bc.length?l.map(tpRow).join('')+(bc.length?`<div class="muted tiny" style="margin-top:8px">💼 ${bc.map(w=>esc(w.name)).join(' and ')} ${bc.length>1?'hold':'holds'} Money in the Bank. Cash in on an eligible world champion before the briefcase expires.</div>`:''):
   `<div class="muted mt">Nobody is owed a title shot right now.</div>`;
  return `<div class="card tpic"><div class="row sb"><div class="h small" style="margin:0">🏹 Title picture</div><span class="muted tiny">${l.length?`${l.length} shot${l.length>1?'s':''} owed${behind?` · <b class="bad">${behind} behind</b>`:''}`:''}</span></div>
  ${l.length?`<div class="muted tiny" style="margin:4px 0 6px">Build each feud to 🔥${TP_READY} — the gold line — before the night. Any cooler and a PPV title match pays nothing off and halves the heat.</div>`:''}${body}</div>`}

@@ -531,10 +531,17 @@ function chemChart(hi){hi=hi||[];const G=['tech','blood','flip','chaos','beef'],
  const key=CHEM_T.map(t=>`<span class="tc-${t[3]}">${t[1]} ${t[2]}</span>`).join(' ');
  return `<table class="tut-chem"><tr><th></th>${head}</tr>${rows}</table><div class="tut-chemk">${key}</div>`}
 window.chemChart=chemChart;
+/* the Book screen's reference: how to read a wrestler card, and the style matchups, in one window. It reopens on the tab you left */
+let BOOK_KEY='card';
+window.bookKey=function(tab){BOOK_KEY=tab||BOOK_KEY;const on=k=>BOOK_KEY===k;
+ openModal(`<div class="row sb"><div class="h mhd" style="margin:0">Booking guide</div><button class="mini" onclick="closeModal()">Close</button></div>
+ <div class="tcsc tctabs bkk">${[['card','Wrestler card'],['style','Style matchups']].map(([k,n])=>`<button class="tctab ${on(k)?'on':''}" aria-pressed="${on(k)}" onclick="bookKey('${k}')">${n}</button>`).join('')}</div>
+ ${on('card')?howtoCard():styBody()}`)};
+const styBody=w=>`<p class="muted tiny">Each wrestler has a style, and some styles are made for each other while others clash. Face vs heel, past matches and traits add on top. Pairs who've never shared a ring are a guess until they do.</p>
+ <div style="overflow-x:auto">${chemChart(w?fgOf(w):[])}</div>`;
 window.styChart=function(id,back){const w=id&&S.w[id];back=back||(w?`showW('${id}')`:'closeModal()');
  openModal(`<div class="row sb"><div class="h mhd" style="margin:0">Style matchups</div><button class="mini" onclick="${back}">${w?'Back':'Close'}</button></div>
- <p class="muted tiny">Each wrestler has a style, and some styles are made for each other while others clash. Face vs heel, past matches and traits add on top. Pairs who've never shared a ring are a guess until they do.</p>
- <div style="overflow-x:auto">${chemChart(w?fgOf(w):[])}</div>
+ ${styBody(w)}
  ${w?`<p class="tiny muted">Highlighted: ${esc(w.name)} (${esc(fgWord(w))}).</p>`:''}`)};
 
 /* v481: Highlight Machine — every big spot ends up on social media: a 3½★+ match with one in it hooks extra Flippy fans and casuals */

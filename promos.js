@@ -59,7 +59,7 @@ interview:{
 solo:{texts:['{A} sits down for a one-on-one interview under a single spotlight.',
  {kk:'fans',al:'f',t:'Surrounded by fan signs, {A} sits down for a heartfelt interview.'},
  {kk:'late',al:'h',t:'{A} shows up an hour late to the interview, sunglasses on indoors.'}],ch:[
-{t:'Open up about their journey',s:'mic',d:.15,p:4},
+{t:'Tell the story of their first match in front of a paying crowd',s:'mic',d:.15,p:4},
 {t:'Stay cocky and confident',s:'mic',d:.05,p:2},
 {t:'Break down their game plan like a pro athlete',s:'ring',d:.05,p:2},
 {t:'Tease a secret they aren\'t ready to share yet',s:'mic',d:.15,p:3},
@@ -166,9 +166,9 @@ vignette:{
 solo:{texts:[{t:'The cameras catch {A} backstage.',kk:'tape back'},
  {kk:'tape dayoff',t:'The cameras follow {A} through a day off.'},
  {kk:'tape trespass',al:'h',t:'A shaky camera finds {A} somewhere they definitely shouldn\'t be.'}],ch:[
-{t:'A gritty training montage',s:'ring',d:0,p:2},
+{t:'Drill the same escape until they can hit it with their eyes shut',s:'ring',d:0,p:2},
 {t:'A comedic bit with the production crew',s:'mic',d:.2,p:4},
-{t:'A dark, cryptic message',s:'mic',d:.15,p:3},
+{t:'Tape both fists, hold them up to the camera and say, "Pick one."',s:'mic',d:.15,p:3},
 {nhk:'roof|car|school|gym|arena|truck|stage|study',t:'A slow-motion walk through the parking garage',s:'pop',d:.05,p:2},
 {nhk:'back|car|trespass|school|arena|gym|roof|truck|stage|study',al:'f',t:'Visit a children\'s hospital',s:'pop',d:.05,p:4},
 {hk:'back|arena',al:'f',t:'Help the ring crew set up after hours',s:'pop',d:0,p:2},
@@ -180,7 +180,7 @@ duo:{texts:[{t:'The cameras catch {A} bumping into {B} backstage.',kk:'tape back
  {kk:'tape back catering',al:'f',vs:'f',t:'{A} and {B} run into each other at catering.'}],ch:[
 {nhk:'absent',t:'A heated shoving match',s:'ring',d:.05,h:12,p:1},
 {nhk:'absent',end:'ok g',t:'Cryptic mind games',s:'mic',d:.15,h:10,p:2},
-{nhk:'absent',t:'A surprising show of respect',s:'mic',d:.1,p:3,c:2},
+{nhk:'absent',t:'Offer {B} a handshake and wait for them to take it',s:'mic',d:.1,p:3,c:2},
 {hk:'back',t:'A long, tense elevator ride together',s:'mic',d:.1,h:9,p:2},
 {hk:'catering|train',nhk:'absent',al:'f',vs:'f',t:'Friendly trash talk over a game of cards',s:'mic',d:.1,h:6,p:3,c:1},
 {hk:'catering',al:'f',vs:'h',gone:'ok g b',t:'Catch {B} cheating at cards in catering',s:'luck',d:.05,h:10,p:2},

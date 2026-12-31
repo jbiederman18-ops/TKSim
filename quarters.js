@@ -97,4 +97,9 @@ body:not(.tv) .srv.mcard .twh{gap:5px;padding-top:8px;padding-bottom:8px}
 /* v472: the next tap stays in reach while the crowds table is longer than the screen; v474: flush with the true screen bottom (sheet pads 24px + the home-indicator inset below its sticky edge) */
 .qhstick{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));z-index:3;margin-top:6px;padding:7px 0 max(7px,calc(env(safe-area-inset-bottom) - 16px));background:#141417;box-shadow:inset 0 1px 0 var(--line)}
 /* v477: a slim bar — the tap sits just above the home indicator instead of a full inset of empty space below it */
-.qhstick .twnext{font-size:15px;line-height:20px}`;document.head.appendChild(c)})();
+.qhstick .twnext{font-size:15px;line-height:20px}
+@media (max-width:1099px){
+ /* The reveal sheet extends below the viewport. Dock the winner cue to the screen and leave room to scroll its controls clear. */
+ #srv:has(.qhstick){padding-bottom:calc(27px + max(7px,env(safe-area-inset-bottom)))}
+ .qhstick{position:fixed;bottom:0;left:16px;right:16px;max-width:640px;margin:0 auto;padding-bottom:max(7px,env(safe-area-inset-bottom))}
+}`;document.head.appendChild(c)})();
