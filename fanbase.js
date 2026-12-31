@@ -789,6 +789,7 @@ const FB_BOOK_WANT={
  flip:['Book a high-flyer','Needs one more match with a high-flyer'],
  chaos:['Book a Chaotic wrestler, a run-in or a screwy finish','Needs another run-in, screwy finish or Chaotic wrestler'],
  beef:['Book a Beefy wrestler','Needs another Beefy match, a squash or Meat Madness']};
+const FB_BOOK_STYLE={tech:'technical wrestling',blood:'violence',flip:'high-flying',chaos:'chaos',beef:'Beefy wrestling'};
 const FB_BOOK_FIN={cheat:'the cheating finish',dq:'the DQ finish',co:'the count-out finish'};
 /* what in a segment speaks to a style crowd */
 function fbBookDraws(g,{m,promo,sg}){
@@ -864,7 +865,8 @@ function fbBookStyle(g,crowd,d,at,slot,note){
   const low=pc.filter(sg=>d.short.includes(sg)).map(at);
   if(low.length)fbBookShort(low,note);
  }
- if(d.burn<1&&crowd.level)note('bad','They’ve had a lot of this lately, so it counts for less');
+ /* repetition trims what a good night gains and never moves the verdict, so it reads as context, and only when there's a gain to trim */
+ if(d.burn<1&&d.pc.reduce((a,x)=>a+x[1],0)>0)note('muted',`${d.burn>.7?'Second show':d.run>3?'Yet another show':'Third show'} in a row packed with ${FB_BOOK_STYLE[g]}: ${Math.round((1-d.burn)*100)}% fewer new fans`);
  const rep=pc.filter(sg=>sg.rep&&FB_STIP[sg.stip]===g);
  if(rep.length)note('bad',`${STIPS[rep[0].stip].n} two shows running draws less`,rep.map(slot));
 }
@@ -1015,7 +1017,7 @@ function fbCalc(b,segs,show,o){o=o||{};const f=fbSync(b);const H=S.fbh[b];const 
    if(ri){ric||=s.ric;brawl||=!!s.brawlTech}
    if(ri||screw){hit.push(s);pen-=ri+screw;sc(s,g,-ri-screw)}
   });
-  res.pct[g]=sw+hold+pen;res.E[g]=E;res.dt[g]={pc,E,burn,pen,hit};res.avg[g]=sx?ss/sx:null;res.best[g]=l[0]?l[0].sg:null;
+  res.pct[g]=sw+hold+pen;res.E[g]=E;res.dt[g]={pc,E,burn,run:hist.slice(0,3).every(x=>x>=1.6)&&hist.length>2?4:0,pen,hit};res.avg[g]=sx?ss/sx:null;res.best[g]=l[0]?l[0].sg:null;
   const v=fbVerdict(g,{pc,E,burn,pen,X:X[g],hist,ric,brawl,look:g==='beef'&&fbLook(segs)});
   res.vd[g]=v.vd;res.wy[g]=res.why[g]=v.why;res.nx[g]=v.nx;res.mt[g]=v.mt;res.ms[g]=fbSegBrief(segs,v.mt,X[g],g);
   /* the best matches turn casuals into fans of that group */
