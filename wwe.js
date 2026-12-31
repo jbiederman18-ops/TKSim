@@ -12,7 +12,7 @@
    lazily, so they can use the main script's helpers. */
 'use strict';
 
-/* ===================== THE WWE ROSTER (Raw + SmackDown, as of Money in the Bank, Oct 10, 2026) =====================
+/* ===================== THE WWE ROSTER (Raw + SmackDown, as of December 2026, plus NXT's champions and John Cena Classic field) =====================
    name|gender|style|align|ring|mic|pop|(old potential column, ignored since v358) — same scale as the AEW roster. WWE's top names are the most
    popular wrestlers in the world, so the very top of the popularity scale belongs to them. */
 const WWE_RAW=`Roman Reigns|M|pw|f|86|88|97
@@ -115,7 +115,16 @@ Fallon Henley|F|br|h|74|62|58
 Jacy Jayne|F|sh|h|74|76|66|86
 Lainey Reid|F|br|h|70|55|48|84
 Kiana James|F|sh|h|70|74|56|82
-Piper Niven|F|pw|h|78|66|58`;
+Piper Niven|F|pw|h|78|66|58
+Grayson Waller|M|sh|h|78|84|68
+Zilla Fatu|M|pw|f|72|62|60
+Noam Dar|M|te|f|82|74|54
+Romeo Moreno|M|te|f|76|54|46
+Shiloh Hill|M|sh|f|66|70|52
+Kelani Jordan|F|fl|f|78|60|62
+Kendal Grey|F|te|f|80|58|62
+Wren Sinclair|F|te|f|76|64|48
+Izzi Dame|F|pw|h|72|62|54`;
 
 /* WWE tag teams and factions (ids are slugs of the names above) */
 const WWE_TEAMS=[
@@ -126,6 +135,7 @@ const WWE_TEAMS=[
 ['The Judgment Day','faction',['dominik-mysterio','jd-mcdonagh','liv-morgan','raquel-rodriguez','roxanne-perez']],
 ['LWO','faction',['rey-mysterio','dragon-lee','cruz-del-toro','joaquin-wilde']],
 ['The 946','faction',['royce-keys','bronco-nima','lucien-price','jaida-parker','carmelo-hayes','cruz-montana']],
+['Hayes & Montana','team',['carmelo-hayes','cruz-montana']],
 ['OTM','team',['bronco-nima','lucien-price']],
 ['Alpha Academy','team',['otis','akira-tozawa']],
 ['The Street Profits','team',['montez-ford','angelo-dawkins']],
@@ -141,42 +151,43 @@ const WWE_TEAMS=[
 ['The War Raiders','team',['erik','ivar']],
 ['Pretty Deadly','team',['elton-prince','kit-wilson']],
 ['Bliss & Paxley','team',['alexa-bliss','tatum-paxley']],
+['Flair & Paxley','team',['charlotte-flair','tatum-paxley']],
+['Ultranueva','team',['noam-dar','romeo-moreno']],
+['WrenQCC','team',['kendal-grey','wren-sinclair']],
 ['Allies of Convenience','faction',['alexa-bliss','charlotte-flair','tatum-paxley']]];
 
-/* durability, from each wrestler's real injury history (name|durability|note). Bronson Reed left the roster in v1069: his line
+/* durability (name|durability, DUR_RAW format). Bronson Reed left the roster in v1069: his line
    here and in fanbase.js stays for the games already under way that have him */
-const WWE_DUR=`Oba Femi|90|A powerhouse who has never missed time
-Gunther|88|Iron-bodied workhorse who rarely gets hurt
-The Miz|86|Almost never misses a show
-Sami Zayn|82|Takes a beating every week and keeps going
-Stephanie Vaquer|80|Wrestled all over the world without breaking down
-Cody Rhodes|78|Wrestled Hell in a Cell with a torn pec — and barely misses time since
-Jacob Fatu|78|Big, durable and constantly working
-Bron Breakker|78|Explosive but rarely hurt
-Roman Reigns|72|Keeps a part-time schedule and rarely gets hurt
-Becky Lynch|62|Broken wrist and foot trouble over the years, but tough
-Bronson Reed|58|Foot surgery in 2024
-Kevin Owens|52|Neck surgery in 2025
-Charlotte Flair|52|Tore her ACL and MCL in 2023
-Liv Morgan|50|Separated shoulder in 2025
-Rhea Ripley|48|Knee surgery in 2026 after a shoulder injury in 2024
-Logan Paul|48|Torn triceps in 2026 after earlier knee and MCL injuries
-Seth Rollins|42|Knee and back injuries; off TV with another one in 2026
-Asuka|42|Long layoff for knee surgery
-Randy Orton|38|Back fusion surgery kept him out 18 months
-Rey Fenix|38|Concussions and back trouble
-CM Punk|38|Torn triceps in 2023, and a long list of injuries before that
-Rey Mysterio|34|More knee surgeries than anyone can count
-Chelsea Green|34|Broken wrist, shoulder and an orbital bone in 2026
-Matt Cardona|32|Torn pec and biceps over the years, hurt again in 2026
-Brie Bella|32|Neck fusion history; broke her scapula at SummerSlam 2026
-Nikki Bella|38|Neck surgery history
-Piper Niven|44|Neck injury in 2026
-Paige|25|Neck fusion ended her first career
-Elton Prince|22|Neck fusion surgery in January 2026`;
-
-/* who's hurt or off TV right now (weeks out) — used when an existing save picks up the new arrivals */
-const WWE_OUT={'logan-paul':16,'rusev':6,'seth-rollins':6,'brie-bella':8,'rhea-ripley':8,'piper-niven':8,'elton-prince':16,'matt-cardona':6,'bianca-belair':20,'naomi':20,'drew-mcintyre':3,'asuka':4,'montez-ford':3,'angelo-dawkins':3,'carmelo-hayes':2};
+const WWE_DUR=`Oba Femi|90
+Gunther|88
+The Miz|86
+Sami Zayn|82
+Stephanie Vaquer|80
+Cody Rhodes|78
+Jacob Fatu|78
+Zilla Fatu|68
+Bron Breakker|78
+Roman Reigns|72
+Becky Lynch|62
+Bronson Reed|58
+Kevin Owens|52
+Charlotte Flair|52
+Liv Morgan|50
+Rhea Ripley|48
+Logan Paul|48
+Seth Rollins|42
+Asuka|42
+Randy Orton|38
+Rey Fenix|38
+CM Punk|38
+Rey Mysterio|34
+Chelsea Green|34
+Matt Cardona|32
+Brie Bella|32
+Nikki Bella|38
+Piper Niven|44
+Paige|25
+Elton Prince|22`;
 
 /* birth years, so Father Time catches up with the veterans too */
 const WWE_BORN={'r-truth':1972,'rey-mysterio':1974,'cm-punk':1978,'randy-orton':1980,'the-miz':1980,'shinsuke-nakamura':1980,'finn-balor':1981,'asuka':1981,'tama-tonga':1982,'nikki-bella':1983,'brie-bella':1983,'baron-corbin':1984,'sami-zayn':1984,'kevin-owens':1984,'nia-jax':1984,'erik':1984,'ivar':1984,'roman-reigns':1985,'cody-rhodes':1985,'drew-mcintyre':1985,'jey-uso':1985,'jimmy-uso':1985,'rusev':1985,'akira-tozawa':1985,'matt-cardona':1985,'candice-lerae':1985,'seth-rollins':1986,'charlotte-flair':1986,'big-cass':1986,'becky-lynch':1987,'gunther':1987,'naomi':1987,'johnny-gargano':1987,'bayley':1989,'alexa-bliss':1991,'chelsea-green':1991,'otis':1991,'paige':1992,'logan-paul':1995};

@@ -1340,6 +1340,16 @@ Nic Nemeth|athletic|fair|curtains|blond|stubble|vest|black|pink|x:grin/smirk j:l
 Frankie Kazarian|athletic|tan|wet|black|vandyke|vest|navy|white|x:smirk/scowl es:squint eb:thick dt:folds o:turned/crossed t:right
 Mance Warner|stocky|fair|curtains|brown|bushy|cutoff|blue|white|pt:check x:grin/shout es:sleepy eb:bushy ns:broken j:square o:fist/chair
 Mustafa Ali|athletic|olive|part|black|boxed|general|white|black|x:stern/smirk es:deep eb:thick ns:wedge j:narrow o:pray/point
+Anthony Bowens|athletic|brown|flat|black|boxed|varsity|pink|black|x:grin/smirk es:side eb:thick ns:broad j:square o:peace/hips
+Grayson Waller|athletic|fair|undercut|brown|stubble|vest|gold|black|x:cheeky/smirk es:side eb:cock ns:wedge j:lantern o:phone/mic
+Zilla Fatu|stocky|brown|longcurl|black|boxed|bare|red|black|x:stern/snarl es:deep eb:thick ns:broad j:heavy o:thumb/fists
+Noam Dar|lean|olive|slick|black|boxed|waist|purple|gold|x:smile/smirk es:heavy eb:arch ns:hook j:long o:point/chin
+Romeo Moreno|skinny|olive|curtains|black|none|vest|purple|white|x:smirk/pout es:sleepy eb:thin ns:long j:narrow o:rose/lean
+Shiloh Hill|big|fair|mullet|blond|stache|cutoff|teal|gold|x:tongue/crazy es:wide eb:arch ns:big j:lantern o:rock/turned
+Kelani Jordan|fit|deep|braids|black|none|oneshoulder|teal|gold|x:laugh/smirk es:big eb:arch ns:button j:heart lc:pink o:flex1/hips
+Kendal Grey|strong|fair|sidebraid|blond|none|singlet|blue|white|x:smile/stern es:big eb:thick ns:wedge j:square o:thumb/fists w:yes
+Wren Sinclair|fit|fair|hightail|brown|none|singlet|purple|white|x:cheeky/scowl es:cat eb:arch ns:button j:round o:wave/crossed w:yes
+Izzi Dame|amazon|fair|waves|black|none|corset|black|purple|x:smirk/scowl es:cat eb:slant ns:wedge j:angular mk:smoky lc:red o:hips/crossed
 EFFY|athletic|fair|short|pink|stache|harness|pink|black|q:cap qc:black x:cheeky/pout es:side eb:arch j:square mk:liner o:hips/flex1 w:yes
 Bear Bronson|giant|fair|crop|brown|bushy|fur|brown|gold|x:smile/shout es:squint eb:bushy ns:big j:round o:flex/fists
 Moose|giant|deep|bald|black|boxed|robe|white|gold|x:stern/snarl es:deep eb:slant ns:broad j:heavy o:fist/crossed w:yes

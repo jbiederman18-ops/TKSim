@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1200';
+const APP_VERSION='v1202';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -185,11 +185,11 @@ function dataUpdate(st){if(typeof crossGone==='function')crossGone(st);if(st&&st
   ['heat','chem','mh','ph','fs'].forEach(k=>{if(st[k])for(const x in st[k])if(x.split('|').includes(id))delete st[k][x]});if(st.fa)delete st.fa[id];st.training=(st.training||[]).filter(t=>t.id!==id);st.promises=(st.promises||[]).filter(p=>p.a!==id&&p.b!==id);
   if(st.crisis&&(st.crisis.a===id||st.crisis.b===id))st.crisis=null;
   if(st.card)['p','ai'].forEach(b=>(st.card[b]||[]).forEach(sl=>{if(sl.d&&((sl.d.sides&&sl.d.sides.flat().includes(id))||sl.d.a===id||sl.d.b===id||sl.d.c===id))sl.d=null}))});
- /* v180: new arrivals join healthy — real-life injuries (OUT) are never carried into a save, same as a new game */
+ /* v180: new arrivals join healthy — real-life injuries are never carried into a save, same as a new game */
  RAW.trim().split('\n').forEach(l=>{const x=mkW(l.trim());if(!st.w[x.id]){st.w[x.id]=x;n++}});
  /* v180: saves that picked up the WWE update before this fix got those wrestlers' real injuries: anyone who arrived hurt
   and hasn't wrestled a match in this save is healed */
- if((st.dataV||1)<8)Object.values(st.w).forEach(w=>{if(w.inj>0&&OUT[w.id]&&!w.w&&!w.l&&!w.lm)w.inj=0});
+ if((st.dataV||1)<8)Object.values(st.w).forEach(w=>{if(w.inj>0&&!w.w&&!w.l&&!w.lm)w.inj=0});
  if((st.dataV||1)<7)try{wweData(st,n)}catch(e){console.warn(e)}
  if((st.dataV||1)<10)try{titlesV387(st)}catch(e){console.warn(e)}
  st.dataV=DATA_V;if(n)st.news.push({w:st.week,t:`🆕 Roster update (${DATA_AS_OF}): ${n} new arrivals joined free agency.`})}
@@ -362,7 +362,9 @@ Leila Grey|F|sh|h|58|55|44|76
 Mara Sadè|F|sh|f|62|55|46|80
 Tatevik|F|te|h|58|50|40|74
 Jacob Kasper|M|te|h|80|58|62|86
-Drew Kasper|M|te|h|80|55|62|86`+'\n'+WWE_RAW;
+Drew Kasper|M|te|h|80|55|62|86
+Mustafa Ali|M|fl|h|84|84|66
+Anthony Bowens|M|br|h|76|78|68`+'\n'+WWE_RAW;
 /* v151: ROH regulars — not in the AEW draft pool; they rotate through the ROH scouting board (farm.js) */
 const ROH_RAW=`Bryan Keith|M|br|h|80|60|48|86
 Zayda Steel|F|sh|h|62|65|48|82
@@ -442,19 +444,20 @@ const TEAMS=[
 ['FTR','team',['cash-wheeler','dax-harwood']],
 ['Brodido','team',['brody-king','bandido']],
 ['The New Level','team',['kofi-kingston','austin-creed']],
-['Swerve & The New Level','faction',['swerve-strickland','kofi-kingston','austin-creed']],
+['The Dangerous New Level','faction',['swerve-strickland','kofi-kingston','austin-creed']],
 ['Brawling Birds','team',['jamie-hayter','alex-windsor']],
 ['Divine Dominion','team',['megan-bayne','lena-kross']],
 ['Triangle of Madness','faction',['thekla','julia-hart','skye-blue']],
 ['Sisters of Sin','team',['julia-hart','skye-blue']],
-['Harley & Statlander','team',['harley-cameron','kris-statlander']],
+['Wrathlander','team',['harley-cameron','kris-statlander']],
 ['The Kasper Brothers','team',['jacob-kasper','drew-kasper']],
+['Top Guy Enterprises','faction',['dax-harwood','cash-wheeler','jacob-kasper','drew-kasper','mustafa-ali']],
 ['The Conglomeration','faction',['orange-cassidy','kyle-o-reilly','roderick-strong','tomohiro-ishii','willow-nightingale','mark-briscoe','hologram']],
 ['The Cut','faction',['jay-white','juice-robinson','austin-gunn','colten-gunn','ace-austin','david-finlay','clark-connors']],
 ['The Gunns','team',['austin-gunn','colten-gunn']],
 ['The Demand','faction',['ricochet','bishop-kaun','toa-liona']],
 ['The Hurt Syndicate','team',['bobby-lashley','shelton-benjamin']],
-['The Opps','faction',['samoa-joe','katsuyori-shibata','hook','action-andretti']],
+['The Opps','faction',['samoa-joe','katsuyori-shibata','hook','action-andretti','anthony-bowens']],
 ['Allin & Borden','team',['darby-allin','steven-borden']],
 ['Cage & Copeland','team',['christian-cage','adam-copeland']],
 ['El Bueno, El Malo y El Guapo','faction',['hangman-adam-page','brody-king','bandido']],
@@ -463,103 +466,102 @@ const TEAMS=[
 ['The Swirl','team',['lee-johnson','blake-christian']],
 ['Shane Taylor Promotions','faction',['shane-taylor','lee-moriarty','shawn-dean','carlie-bravo']]].concat(WWE_TEAMS);
 const FEUDS=[['mercedes-mone','thekla',75],['swerve-strickland','hangman-adam-page',55],['matt-jackson','dax-harwood',50],['nick-jackson','cash-wheeler',50],['matt-jackson','christian-cage',45],['nick-jackson','adam-copeland',40],['kevin-knight','steven-borden',50],['darby-allin','kyle-fletcher',55],['kyle-fletcher','matt-jackson',30],['kazuchika-okada','tommaso-ciampa',40],['samoa-joe','jack-perry',50],['jamie-hayter','megan-bayne',45],['alex-windsor','lena-kross',45],['jay-white','jon-moxley',35],['juice-robinson','david-finlay',35],['mike-bailey','gabe-kidd',30],['will-ospreay','claudio-castagnoli',30],['will-ospreay','jon-moxley',20],['willow-nightingale','thekla',30],['persephone','dani-luna',25],['persephone','hyan',25],['kris-statlander','julia-hart',30],['queen-aminata','skye-blue',30],['ricochet','swerve-strickland',30],['jon-moxley','mark-davis',55],['will-ospreay','samoa-joe',35],['will-ospreay','kazuchika-okada',40],['chris-jericho','nick-wayne',40],['kofi-kingston','bandido',40],['mercedes-mone','queen-aminata',35],['jon-moxley','jake-doyle',30]];
-const OUT=Object.assign({'toni-storm':14,'adam-cole':12,'mark-briscoe':8,'steven-borden':6,'kota-ibushi':10,'hologram':6,'anna-jay':6,'penelope-ford':6,'maya-world':4,'riho':4,'serena-deeb':4,'harley-cameron':2,'wardlow':2,'jay-white':8},WWE_OUT);
 const REMOVED=['big-bill','powerhouse-hobbs','tay-melo'];
-const DATA_V=10,DATA_AS_OF='AEW WrestleDream, Oct 2026';
-/* Durability (1–99): how well a body holds up. Based on each wrestler's real injury history, current to All Out 2026. High = less stamina lost per match and fewer injuries; low = the opposite. name|durability|note */
-const DUR_RAW=`Darby Allin|95|Takes insane bumps and stunts, and almost never misses time
-Jon Moxley|92|Works hurt and keeps showing up — one of the most reliable bodies in wrestling
-Claudio Castagnoli|92|Swiss-army strongman who has rarely been on the shelf
-Hikaru Shida|88|Rarely injured over her whole AEW run
-Konosuke Takeshita|86|Wrestles constantly across promotions without breaking down
-Tomohiro Ishii|85|The Stone Pitbull — built to absorb punishment, though the miles are adding up
-Wheeler Yuta|82|Young, tough, almost never out
-Hechicero|82|Veteran luchador with a clean bill of health
-Mike Bailey|80|High-flyer with a remarkably clean injury record
-Ilja Dragunov|55|An all-out, hard-hitting style — tore his ACL in 2024 and missed most of a year
-Megan Bayne|80|Big, powerful and hasn't missed time
-Swerve Strickland|80|Heavy schedule with few breaks for injury
-Brody King|78|Big man who stays on TV
-Josh Woods|76|Amateur-wrestling base, rarely hurt
-Willow Nightingale|76|Tough — wrestled through a broken hand around All In 2026
-Hangman Adam Page|75|Mostly durable; one notable concussion in 2022
-Kazuchika Okada|75|Long, steady career with few serious injuries
-Chris Jericho|75|Decades in and still rarely injured
-Bryan Keith|75|Consistently available
-Athena|75|Durable, busy workhorse in ROH
-Místico|75|Veteran flyer who has stayed healthy lately
-Kofi Kingston|74|Long, mostly healthy run
-Hook|74|Young and rarely out
-Bishop Kaun|70|Big and consistently available
-Jack Perry|70|Few injury layoffs
-Ricochet|70|Takes big risks but has stayed mostly healthy
-Samoa Joe|70|Veteran who picks his spots
-Cash Wheeler|70|Reliable tag workhorse
-Nick Jackson|70|Reliable, though he bumps hard
-Thekla|70|No major layoffs
-Daniel Garcia|70|Young and consistent
-Lena Kross|70|Big and sturdy
-Tony Nese|70|Fitness fanatic, rarely out
-Action Andretti|70|Young flyer, holding up well
-Billie Starkz|70|Young and wrestles constantly
-Kevin Knight|65|Mostly healthy, but big-risk offense (was in the collision that hurt Borden at All Out 2026)
-Dax Harwood|65|Tough, but years of neck and back wear
-Austin Creed|65|Missed long stretches with a torn Achilles
-Kyle Fletcher|60|Tore his meniscus in March 2026
-Mark Briscoe|58|Out since March 2026
-Andrade El Ídolo|60|Some time missed to injuries over the years
-Toni Storm|60|Mostly healthy
-Orange Cassidy|55|Neck troubles sidelined him in 2024
-Matt Jackson|55|Chronic back problems
-MJF|55|Shoulder surgery and hernia layoffs
-Bandido|55|Broken wrist cost him most of 2023
-Kris Statlander|55|Torn ACL in 2021
-Roderick Strong|55|Years of neck and back issues
-Christian Cage|55|Veteran whose body needs managing
-Bobby Lashley|55|Missed significant time with an injury in late 2025
-Juice Robinson|55|A few extended layoffs
-Mercedes Moné|50|Broken ankle in 2023 cost her most of a year
-Will Ospreay|50|Herniated neck discs in 2025 — a punishing style catches up
-Jay White|45|Broken hand in 2025; out up to two months after the Tailgate Brawl at All Out 2026
-Tommaso Ciampa|45|Neck fusion and knee surgeries
-Kenny Omega|45|Hernias, shoulders and a life-threatening illness in 2024
-Josh Alexander|45|Knee injury March 2026; torn triceps before that
-Gabe Kidd|45|Shoulder injury April 2026
-Britt Baker|45|Several stretches off TV
-Sammy Guevara|45|Concussion problems in 2024
-Lio Rush|45|Frequent breaks and injuries
-Maya World|45|Out injured into fall 2026
-Harley Cameron|40|Hurt her knee at All Out 2026
-Adam Copeland|40|Neck fusion history; broke his leg in 2024
-Brian Cage|40|Torn quad in 2025
-PAC|40|Missed most of a year in 2023–24
-Dustin Rhodes|40|Knee problems at the tail end of a long career
-Chris Sabin|40|Multiple ACL tears
-Buddy Matthews|40|Ankle injury in 2025
-Jake Doyle|40|Torn biceps January 2026
-Rush|40|Knee trouble in late 2025
-Dralístico|40|Surgery in late 2025
-Jamie Hayter|35|Long neck and shoulder layoffs
-Colten Gunn|35|Knee injury in 2025 kept him out for months
-Serena Deeb|35|Serious knee injuries
-Riho|35|Frequent time off to injury
-Leila Grey|35|Torn ACL December 2025
-Darius Martin|35|Car accident and knee rehab
-Trent Beretta|35|Neck and multiple surgeries
-Steven Borden|30|Knocked out and hospitalized in his PPV debut at All Out 2026
-Hologram|30|Knee surgery in 2025 and a slow comeback
-Eddie Kingston|30|Broke his leg and tore his ACL and meniscus in 2024
-Thunder Rosa|30|Serious back injury layoffs
-Matt Sydal|30|Hasn't wrestled since a 2024 foot injury
-Anthony Ogogo|30|Eye injury has limited his career
-Kyle O'Reilly|25|Neck fusion — every match is a risk
-Katsuyori Shibata|25|Survived a subdural hematoma; wrestles on borrowed time
-Adam Cole|20|Broken ankle, then repeated head injuries
-Kota Ibushi|20|Shoulder, then a broken femur in 2025
-Penelope Ford|20|Torn UCL in 2025, then an ankle in 2026
-Wardlow|15|Knee, then a torn pec — hurt again before he ever made it back to the ring
-Luchasaurus|15|Four surgeries in 2026 alone`+'\n'+WWE_DUR;
-let DUR=null;function durData(){if(!DUR){DUR={};DUR_RAW.trim().split('\n').forEach(l=>{const [n,d,t]=l.split('|');DUR[slug(n)]={d:+d,t}})}return DUR}
+const DATA_V=10,DATA_AS_OF='Dec 2026';
+/* Durability (1–99): how well a body holds up. The only thing a real-life injury may affect: no injury notes here, and nobody starts hurt. High = less stamina lost per match and fewer injuries; low = the opposite. name|durability */
+const DUR_RAW=`Darby Allin|95
+Jon Moxley|92
+Claudio Castagnoli|92
+Hikaru Shida|88
+Konosuke Takeshita|86
+Tomohiro Ishii|85
+Wheeler Yuta|82
+Hechicero|82
+Mike Bailey|80
+Ilja Dragunov|55
+Megan Bayne|80
+Swerve Strickland|80
+Brody King|78
+Josh Woods|76
+Willow Nightingale|76
+Hangman Adam Page|75
+Kazuchika Okada|75
+Chris Jericho|75
+Bryan Keith|75
+Athena|75
+Místico|75
+Kofi Kingston|74
+Hook|74
+Bishop Kaun|70
+Jack Perry|70
+Ricochet|70
+Samoa Joe|70
+Cash Wheeler|70
+Nick Jackson|70
+Thekla|70
+Daniel Garcia|70
+Lena Kross|70
+Tony Nese|70
+Action Andretti|70
+Billie Starkz|70
+Kevin Knight|65
+Dax Harwood|65
+Austin Creed|65
+Kyle Fletcher|60
+Mark Briscoe|58
+Andrade El Ídolo|60
+Toni Storm|60
+Orange Cassidy|55
+Matt Jackson|55
+MJF|55
+Bandido|55
+Kris Statlander|55
+Roderick Strong|55
+Christian Cage|55
+Bobby Lashley|55
+Juice Robinson|55
+Mercedes Moné|50
+Will Ospreay|50
+Jay White|45
+Tommaso Ciampa|45
+Kenny Omega|45
+Josh Alexander|45
+Gabe Kidd|45
+Britt Baker|45
+Sammy Guevara|45
+Lio Rush|45
+Maya World|45
+Harley Cameron|40
+Adam Copeland|40
+Brian Cage|40
+PAC|40
+Dustin Rhodes|40
+Chris Sabin|40
+Buddy Matthews|40
+Jake Doyle|40
+Rush|40
+Dralístico|40
+Jamie Hayter|35
+Colten Gunn|35
+Serena Deeb|35
+Riho|35
+Leila Grey|35
+Darius Martin|35
+Trent Beretta|35
+Steven Borden|30
+Hologram|30
+Eddie Kingston|30
+Thunder Rosa|30
+Matt Sydal|30
+Anthony Ogogo|30
+Kyle O'Reilly|25
+Katsuyori Shibata|25
+Adam Cole|20
+Kota Ibushi|20
+Penelope Ford|20
+Wardlow|15
+Luchasaurus|15`+'\n'+WWE_DUR;
+let DUR=null;function durData(){if(!DUR){DUR={};DUR_RAW.trim().split('\n').forEach(l=>{const [n,d]=l.split('|');DUR[slug(n)]={d:+d}})}return DUR}
 const DUR_STYLE={pw:62,br:62,te:62,sh:60,fl:55};
 /* base durability for anyone not in the table: a seeded roll around their style's norm (same result on every device) */
 function durFor(w){const e=(typeof S!=='undefined'&&S&&S.as&&asDur(w.id))||durData()[w.id]||durData()[slug(w.name||'')];if(e)return e.d;const r=seeded('dur|'+w.id+'|'+w.name);return Math.round(clamp((DUR_STYLE[w.st]||60)+(r()+r()+r()-1.5)*22,25,90))}

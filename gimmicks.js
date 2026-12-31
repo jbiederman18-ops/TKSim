@@ -213,7 +213,6 @@ const KNOWN_RAW=`Leon Slater|M|fl|f|84|62|50|94|indie||TNA|29
 Nic Nemeth|M|te|f|84|82|62|86|indie||TNA|40
 Frankie Kazarian|M|te|h|80|80|50|82|indie||TNA|44
 Mance Warner|M|br|f|74|80|46|80|indie||Indies|52
-Mustafa Ali|M|fl|f|84|84|58|86|indie||Indies|55
 EFFY|M|br|f|74|80|44|80|indie||GCW|72
 Bear Bronson|M|pw|f|74|66|40|80|indie||Indies|87
 Moose|M|pw|h|82|72|56|84|indie||TNA|94
