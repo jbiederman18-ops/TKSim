@@ -1,0 +1,231 @@
+#!/usr/bin/env python3
+"""Checks that the shared photos (packsync.js) and the device's photo storage (index.html, loadImg) survive bad luck.
+
+A small made-up photo pack is served from this computer, so nothing is downloaded. Each case is its own device: a first
+launch, a relaunch, a photo the player deleted, storage that was wiped, fails once, always fails or never answers, a slow
+file, a file that fails once, a connection that never answers, and a photo saved before the others have loaded.
+
+    python3 tools/check-photos.py        # about a minute; the cases run at the same time
+"""
+import asyncio, base64, http.server, json, os, sys, threading, time
+import browser
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PNG = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==')
+PACK, HITS, FILES = {}, {}, 4
+
+
+def fnv(s):
+    h = 0x811c9dc5
+    for c in s.encode():
+        h = ((h ^ c) * 0x01000193) & 0xffffffff
+    return format(h, 'x')
+
+
+def build(ids):
+    chunks = []
+    for i in range(FILES):
+        c = {k: 'data:image/png;base64,' + base64.b64encode(PNG + k.encode()).decode() for k in ids[i::FILES]}
+        PACK[f'p-{i}.json'] = json.dumps(c).encode()
+        chunks.append({'f': f'p-{i}.json', 'h': {k: fnv(v) for k, v in c.items()}})
+    PACK['index.json'] = json.dumps({'type': 'tksim-photo-pack', 'v': 1, 'n': len(ids), 'chunks': chunks}).encode()
+
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def __init__(self, *a):
+        super().__init__(*a, directory=ROOT)
+
+    def log_message(self, *a):
+        pass
+
+    def do_GET(self):
+        """/fakepack/<case>/<file>"""
+        if not self.path.startswith('/fakepack/'):
+            return super().do_GET()
+        case, f = self.path.split('?')[0].split('/')[2:4]
+        n = HITS[case, f] = HITS.get((case, f), 0) + 1
+        try:
+            if case == 'stalled':
+                time.sleep(40)
+            if case == 'fails-once' and f == 'p-1.json' and n == 1:
+                return self.send_error(503)
+            body = PACK[f]
+            self.send_response(200)
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            if case == 'slow' and f == 'p-0.json':
+                for i in range(9):  # 18 seconds for one file, never silent for long
+                    self.wfile.write(body[i * 50:(i + 1) * 50])
+                    self.wfile.flush()
+                    time.sleep(2)
+                body = body[450:]
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+
+STATE = """(()=>({ready:PACKREADY,photos:Object.keys(IMG).length,saved:PSAVED&&Object.keys(PSAVED).length,
+ list:Object.keys(JSON.parse(localStorage.tksim_pack||'{}')).length,ls:localStorage.getItem(KEY+'_img'),
+ cards:document.querySelectorAll('#ttl .tkc').length,real:[...document.querySelectorAll('#ttl .tkc .tcp img[data-ph]')].length}))()"""
+# How the photo storage misbehaves: %s is the body of a replacement open()
+OPEN = """{const o=IDBFactory.prototype.open;let n=0;IDBFactory.prototype.open=function(...a){if(a[0]==='allelitegm'){%s}return o.apply(this,a)}}"""
+DISK = """new Promise((res,rej)=>{const r=indexedDB.open('allelitegm',1);r.onerror=()=>rej(r.error);r.onsuccess=()=>{const q=r.result.transaction('img').objectStore('img').count();q.onsuccess=()=>{r.result.close();res(q.result)}}})"""
+
+
+async def main():
+    from playwright.async_api import async_playwright
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+    srv.daemon_threads = True
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f'http://127.0.0.1:{srv.server_port}'
+    source = open(os.path.join(ROOT, 'packsync.js'), encoding='utf-8').read()
+    start = source.index('function packUrl(f)')
+    end = source.index('\n', start)
+    problems = []
+
+    async with async_playwright() as p:
+        b = await p.chromium.launch(**browser.options())
+
+        async def device(case):
+            c = await b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block')
+            js = source[:start] + f"function packUrl(f){{return '/fakepack/{case}/'+f}}" + source[end:]
+            await c.route('**/packsync.js', lambda r: r.fulfill(body=js, content_type='text/javascript'))
+            return c
+
+        async def launch(c, case, init=None):
+            pg = await c.new_page()
+            pg.on('pageerror', lambda e: problems.append(f'{case}: page error: {e}'))
+            if init:
+                await pg.add_init_script(init)
+            await pg.goto(base + '/index.html')
+            return pg
+
+        async def until(pg, case, js, secs, what):
+            try:
+                await pg.wait_for_function(js, timeout=secs * 1000)
+            except Exception:
+                problems.append(f'{case}: {what}; {await pg.evaluate(STATE)}')
+
+        def expect(case, ok, what, st):
+            if not ok:
+                problems.append(f'{case}: {what}; {st}')
+
+        def downloads(case):
+            return sum(n for (k, f), n in HITS.items() if k == case and f != 'index.json')
+
+        # the made-up pack uses real wrestlers' ids, so the menu can deal them
+        pg = await b.new_page()
+        await pg.goto(base + '/index.html')
+        ids = await pg.evaluate("RAW.trim().split('\\n').map(l=>slug(l.trim().split('|')[0])).slice(0,60)")
+        await pg.close()
+        build(ids)
+        ALL = f"PACKREADY&&Object.keys(IMG).length==={len(ids)}"
+
+        async def filled(case):
+            c = await device(case)
+            pg = await launch(c, case)
+            await until(pg, case, ALL, 20, 'first launch did not get every photo')
+            await until(pg, case, "document.querySelectorAll('#ttl .tkc img[data-ph]').length===5", 5, 'the menu has no photo cards')
+            return c, pg
+
+        async def relaunch():
+            case = 'relaunch'
+            c, pg = await filled(case)
+            await pg.evaluate(f"(async()=>{{delete IMG['{ids[3]}'];saveImg();await new Promise(r=>setTimeout(r,500))}})()")
+            await pg.close()
+            before = downloads(case)
+            pg = await launch(c, case)
+            await until(pg, case, 'PACKREADY', 20, 'the pack never settled')
+            st = await pg.evaluate(STATE)
+            expect(case, st['photos'] == len(ids) - 1, 'a deleted photo came back, or others went', st)
+            expect(case, downloads(case) == before, 'photos were downloaded again', st)
+
+        async def wiped():
+            case = 'wiped'
+            c, pg = await filled(case)
+            await pg.evaluate("(async()=>{(await idb()).close();await new Promise((r,j)=>{const q=indexedDB.deleteDatabase('allelitegm');q.onsuccess=r;q.onerror=q.onblocked=j})})()")
+            await pg.close()
+            pg = await launch(c, case)
+            await until(pg, case, ALL, 20, 'lost photos were not downloaded again')
+            st = await pg.evaluate(STATE)
+            expect(case, st['saved'] == len(ids) and st['real'] == 5, 'not saved, or no photo cards', st)
+
+        async def open_fails_once():
+            case = 'open-fails-once'
+            c, pg = await filled(case)
+            await pg.close()
+            before = downloads(case)
+            pg = await launch(c, case, OPEN % "if(!n++)throw new Error('lost')")
+            await until(pg, case, ALL, 20, 'photos missing')
+            st = await pg.evaluate(STATE)
+            expect(case, st['saved'] == len(ids) and downloads(case) == before, 'the storage was not opened again', st)
+
+        async def storage_out(case, body):
+            c, pg = await filled(case)
+            await pg.close()
+            pg = await launch(c, case, OPEN % body)
+            await until(pg, case, "document.querySelectorAll('#ttl .tkc').length===5", 16, 'the menu never dealt its cards')
+            await until(pg, case, ALL, 25, 'photos not shown for the session')
+            await until(pg, case, "document.querySelectorAll('#ttl .tkc img[data-ph]').length===5", 5, 'no photo cards')
+            await pg.evaluate("(async()=>{IMG.mine='data:image/png;base64,AAAA';saveImg();await new Promise(r=>setTimeout(r,300))})()")
+            st = await pg.evaluate(STATE)
+            expect(case, json.loads(st['ls'] or '{}') == {'mine': 'data:image/png;base64,AAAA'}, "only the player's own photo belongs in localStorage", {'ls': len(st['ls'] or '')})
+            expect(case, st['list'] == len(ids), 'the list of handled photos changed', {**st, 'ls': None})
+            await pg.close()
+            pg = await launch(c, case)
+            await until(pg, case, f"PACKREADY&&Object.keys(IMG).length==={len(ids) + 1}&&!!IMG.mine", 20, "the player's photo was not kept once storage worked again")
+
+        async def slow():
+            c = await device('slow')
+            pg = await launch(c, 'slow')
+            await until(pg, 'slow', ALL, 40, 'a slow file was given up on')
+            st = await pg.evaluate(STATE)
+            expect('slow', st['real'] == 5, 'no photo cards', st)
+
+        async def fails_once():
+            case = 'fails-once'
+            c = await device(case)
+            pg = await launch(c, case)
+            await until(pg, case, f"PACKREADY&&Object.keys(IMG).length==={len(ids) - len(ids[1::FILES])}", 15, 'one failed file stopped the others')
+            await until(pg, case, ALL, 20, 'the failed file was not tried again')
+
+        async def stalled():
+            c = await device('stalled')
+            pg = await launch(c, 'stalled')
+            await until(pg, 'stalled', "document.querySelectorAll('#ttl .tkc').length===5", 16, 'the menu waited for photos that never came')
+
+        async def early_save():
+            case = 'early-save'
+            c, pg = await filled(case)
+            await pg.close()
+            pg = await launch(c, case, """addEventListener('DOMContentLoaded',()=>{});{const o=IDBFactory.prototype.open;IDBFactory.prototype.open=function(...a){
+              if(a[0]!=='allelitegm'||window.EARLY)return o.apply(this,a);window.EARLY=true;
+              setTimeout(()=>{window.EMPTY=!Object.keys(IMG).length;IMG.mine='data:image/png;base64,AAAA';saveImg()},0);
+              throw new Error('lost')}}""")
+            await until(pg, case, 'PACKREADY', 20, 'the pack never settled')
+            st = await pg.evaluate(STATE)
+            expect(case, await pg.evaluate('window.EMPTY===true'), 'the test saved too late to mean anything', st)
+            disk = await pg.evaluate(DISK)
+            expect(case, disk == len(ids) + 1 == st['photos'], f'saving during startup lost photos ({disk} on the device)', st)
+
+        async def run(name, job):
+            try:
+                await job
+            except Exception as e:
+                problems.append(f'{name}: {e}')
+        await asyncio.gather(*[run(n, j) for n, j in (
+            ('relaunch', relaunch()), ('wiped', wiped()), ('open-fails-once', open_fails_once()),
+            ('never-opens', storage_out('never-opens', "throw new Error('lost')")),
+            ('never-answers', storage_out('never-answers', 'return {}')),
+            ('slow', slow()), ('fails-once', fails_once()), ('stalled', stalled()), ('early-save', early_save()))])
+        await b.close()
+    for x in problems:
+        print('✗', x)
+    print('Photos ✓ 9 cases' if not problems else f'{len(problems)} problem(s)')
+    return 1 if problems else 0
+
+
+if __name__ == '__main__':
+    code = asyncio.run(main())
+    sys.stdout.flush()
+    os._exit(code)
