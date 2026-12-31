@@ -56,15 +56,19 @@ window.titleFirst=async function(keys){if(!UP||PAGE)return;if(KEPT&&KEPT.pics)re
 async function dealt(){const t0=performance.now();while(UP&&!PAGE&&performance.now()-t0<1500&&!document.querySelector('#ttl .tthand.go'))await new Promise(r=>setTimeout(r,30))}
 
 /* ---------------- v1207: small copies of the menu's cards, for the next launch ----------------
-   A phone can take seconds to open its photo storage, so the hand is also kept as small pictures in localStorage (tksim_hand),
-   which answers at once. They're only ever drawn on the menu: never put them in IMG, or they'd be saved over the real photos.
-   They're the first thing dropped when localStorage is full (lsPut, index.html). */
-const HANDKEY='tksim_hand',mark=s=>s?s.length+'.'+s.slice(-16):'';
+   A phone can take seconds to open its photo storage, so the hand is also kept as small pictures in the cache the
+   game's own files open from (tksim-hand; index.html asks for it first thing, HANDQ). localStorage, used until v1211, had no room for
+   them beside a few saved games. They're only ever drawn on the menu: never put them in IMG, or they'd be saved over the real photos. */
+try{localStorage.removeItem('tksim_hand')}catch(e){}
+HANDP.then(q=>{if(q&&UP&&!KEPT&&!localPhotosReady)titleRefresh()});
+const mark=s=>s?s.length+'.'+s.slice(-16):'';
 const starList=()=>RAW.trim().split('\n').map(l=>stub(l.trim())),castList=()=>sbsCast().map(x=>stub(x,1));
 const belt=w=>(titlesOf(w.id)[0]||{}).n;
 let TRIED=null;
-function quick(g){const key=keyOf(g);if(TRIED===key)return null;TRIED=key;
- try{const q=JSON.parse(localStorage.getItem(HANDKEY)||'null');if(!q||q.key!==key||q.l.length!==HAND)return null;if(live(g))sbsLooks();
+/* when the menu and its cards first showed, for Saves & backups */
+let MENUT=0,SHOWN=null;
+function quick(g){const key=keyOf(g);if(HANDQ===undefined||TRIED===key)return null;TRIED=key;
+ try{const q=HANDQ;if(!q||q.key!==key||q.l.length!==HAND)return null;if(live(g))sbsLooks();
   const own=q.from==='own';if(own&&(!live(g)||S.phase==='rookies'))return null;const from=own?ownList('p'):q.from==='raw'?starList():castList(),pics={};
   const l=q.l.map(c=>{const w=from.find(x=>x.id===c.id);if(!w||!c.u&&!lookHas(w))throw 0;if(c.u)pics[w.id]={u:blobUrl(c.u),k:c.k,m:c.m};return [w,own?belt(w):null]});
   if(own)l.sort((a,b)=>(b[1]?1:0)-(a[1]?1:0)||ovr(b[0])-ovr(a[0]));return {key,l,pics}}catch(e){if(e)console.warn('title hand',e);return null}}
@@ -72,9 +76,9 @@ function blobUrl(d){const b=atob(d.slice(d.indexOf(',')+1)),a=new Uint8Array(b.l
 /* once the real photos are in: a card whose photo was changed or removed since means a new hand */
 function stale(){return Object.values(KEPT.pics).some(p=>IMG[p.k]?mark(IMG[p.k])!==p.m:Object.keys(IMG).length>0)}
 let HT=0,HSIG='';
-function handSoon(){if(!localPhotosReady||HAND_FULL)return;clearTimeout(HT);HT=setTimeout(()=>handSave().catch(e=>console.warn('title hand',e)),HSIG?3000:500)}
+function handSoon(){if(!localPhotosReady)return;clearTimeout(HT);HT=setTimeout(()=>handSave().catch(e=>console.warn('title hand',e)),HSIG?3000:500)}
 /* l0: the hand just dealt, when the rest of the photos aren't in yet */
-async function handSave(l0){if(typeof LIVE!=='undefined'&&LIVE||HAND_FULL)return;
+async function handSave(l0){if(typeof LIVE!=='undefined'&&LIVE||!window.caches)return;
  const g=target(games()),key=keyOf(g),was=KEPT;let l=l0;if(!l){KEPT=null;try{l=hand(g)}finally{KEPT=was}}
  if(l.length<HAND)return;const lv=live(g),from=lv&&l.every(([w])=>S.w[w.id]===w)?'own':l.every(([w])=>IMG[w.id])?'raw':'sbs';if(from==='sbs'&&!(lv&&S.sbs))return;
  const cs=l.map(([w])=>{const k=phKey(w);return {w,k,m:mark(k&&IMG[k])}}),sig=JSON.stringify([key,from,cs.map(c=>[c.w.id,c.k,c.m,c.w.px]),!!(window.AS90&&AS90())]);
@@ -83,9 +87,8 @@ async function handSave(l0){if(typeof LIVE!=='undefined'&&LIVE||HAND_FULL)return
  const box=document.createElement('div');box.hidden=true;box.innerHTML=cs.map(c=>`<i>${c.k?portrait(c.w):''}</i>`).join('');document.body.append(box);
  try{await new Promise(r=>setTimeout(r,cs.some(c=>c.k&&c.w.px)?2500:0));const out=[];
   for(const [i,c] of cs.entries()){const im=box.children[i].querySelector('img');out.push(c.k?{id:c.w.id,k:c.k,m:c.m,u:await shrink(im.dataset.c90&&await gridPic(im.dataset.c90)||im.src)}:{id:c.w.id})}
-  if(HAND_FULL||keyOf(target(games()))!==key)return;
-  /* written once with 300 KB to spare, so small settings saved elsewhere still have room */
-  const o=JSON.stringify({key,from,l:out});try{localStorage.setItem(HANDKEY,o+' '.repeat(3e5));localStorage.setItem(HANDKEY,o);HSIG=sig}catch(e){lsHandDrop()}}finally{box.remove()}}
+  if(keyOf(target(games()))!==key)return;
+  await (await caches.open('tksim-hand')).put('tksim-hand.json',new Response(JSON.stringify({key,from,l:out}),{headers:{'Content-Type':'application/json'}}));HSIG=sig}finally{box.remove()}}
 async function shrink(src){const i=new Image();i.src=src;await i.decode();const w=Math.min(360,i.naturalWidth),c=document.createElement('canvas');c.width=w;c.height=Math.round(w*i.naturalHeight/i.naturalWidth);
  const x=c.getContext('2d');x.fillStyle='#15151a';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(i,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',.8);c.width=c.height=0;return u}
 const pic=w=>{const p=KEPT&&KEPT.pics&&KEPT.pics[w.id];return p?`<img src="${p.u}" data-ph="${w.id}" alt="" decoding="async">`:portrait(w)};
@@ -149,8 +152,8 @@ function deal(e){const hand=e.querySelector('.tthand');if(!hand||!hand.querySele
   const bg=new Set();[...imgs(),...hand.querySelectorAll('.tcf')].forEach(x=>{for(const m of getComputedStyle(x).backgroundImage.matchAll(/url\("([^"]+)"\)/g))bg.add(m[1])});
   const dec=i=>i.decode?i.decode().catch(()=>{}):0;await Promise.race([Promise.all([...imgs().map(dec),...[...bg].map(u=>{const i=new Image();i.src=u;return dec(i)})]),new Promise(ok=>setTimeout(ok,now?200:600))]);
   for(let n=0,p=performance.now();!now&&n<4&&!late();){await frame();const q=performance.now();n=q-p<50?n+1:0;p=q}}catch(x){console.warn('title cards',x)}
-  hand.classList.add('go')})()}
-function draw(){const e=$id('ttl');if(!e)return;e.classList.toggle('pg',!!PAGE);const h=html();if(h===BUILT)return;const f=e.contains(document.activeElement)?[...e.querySelectorAll('button')].indexOf(document.activeElement):-1;
+  hand.classList.add('go');if(!SHOWN)SHOWN={t:performance.now(),q:now?'from their quick copies':imgs().length?'from the full photos':'without photos'}})()}
+function draw(){const e=$id('ttl');if(!e)return;if(!MENUT)MENUT=performance.now();e.classList.toggle('pg',!!PAGE);const h=html();if(h===BUILT)return;const f=e.contains(document.activeElement)?[...e.querySelectorAll('button')].indexOf(document.activeElement):-1;
  if(!BUILT||!patch(e,h)){e.innerHTML=h;deal(e)}BUILT=h;if(f>=0&&!e.contains(document.activeElement)){const b=e.querySelectorAll('button')[f];if(b)b.focus()}}
 window.titleRefresh=()=>{if(UP)draw();handSoon()};
 window.titleShow=function(pg){if(typeof LIVE!=='undefined'&&LIVE)return;if(typeof TUT!=='undefined'&&TUT){TUT=null;tutHide()}if(S)try{save()}catch(e){}
@@ -174,7 +177,7 @@ async function clear(){if(ON()||S||soloState()){try{await shelveSolo()}catch(e){
 window.titleNew=async function(){if(await clear()){titleHide()}};
 window.titleCamp=async function(){if(!await clear())return;draw();campStart()};
 window.titleSaves=function(){openModal(`<div class="h mhd">Saves &amp; backups</div>${cloudCard()}
- <div class="card"><div class="h small">This device</div><div class="muted tiny" style="margin:2px 0 8px">Every game saves here on its own. A backup is one file with all your games, league seats and photos.${localPhotosReady?PSAVED===null?' This device isn’t letting the game keep photos, so they download each time you open it.':` ${Object.keys(PSAVED).filter(k=>!k.startsWith('cut:')).length} photos are saved here.${PHT.all>3000?` They took ${(PHT.all/1000).toFixed(1)} seconds to load this time${PHT.open>1000?`, ${(PHT.open/1000).toFixed(1)} of them waiting for this device’s storage to open`:''}. The small copies that show first on the menu ${localStorage.getItem(HANDKEY)?'are saved':HAND_FULL?'don’t fit on this device':'aren’t saved yet'}.`:''}`:''}</div>
+ <div class="card"><div class="h small">This device</div><div class="muted tiny" style="margin:2px 0 8px">Every game saves here on its own. A backup is one file with all your games, league seats and photos.${localPhotosReady?PSAVED===null?' This device isn’t letting the game keep photos, so they download each time you open it.':` ${Object.keys(PSAVED).filter(k=>!k.startsWith('cut:')).length} photos are saved here.${PHT.all>3000?` They took ${(PHT.all/1000).toFixed(1)} seconds to load this time${PHT.open>1000?`, ${(PHT.open/1000).toFixed(1)} of them waiting for this device’s storage to open`:''}.`:''}${SHOWN?` The menu opened after ${(MENUT/1000).toFixed(1)} seconds, and its cards ${((SHOWN.t-MENUT)/1000).toFixed(1)} after that, ${SHOWN.q}. ${HSIG||HANDQ?'Quick copies are saved for next time.':'No quick copies are saved.'}`:''}`:''}</div>
  <div class="row"><button class="btn sec" onclick="backupAll()">Back up all</button><button class="btn sec" onclick="restoreAll()">Restore backup</button></div>
  <button class="btn sec" onclick="rcvForm()">Receive a game</button></div><button class="btn ghost" onclick="closeModal()">Back</button>`)};
 
