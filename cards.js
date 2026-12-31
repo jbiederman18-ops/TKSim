@@ -295,11 +295,23 @@ const riFat=(n,who='')=>mark(`${who?`<em>${who}</em>`:''}${staminaCost(n)}`,`${w
 const marks=l=>{const h=l.filter(Boolean).join('');return h?`<span class="momcs">${h}</span>`:''};
 /* a stipulation: the stamina it adds for everyone, its injury risk, who it suits (▲) or works against (▼), and the feud it ends */
 function stipMarks(k,d,f,ppv){if(k==='std')return '';
- const n=matchFat({...d,stip:k},ppv)-matchFat({...d,stip:'std'},ppv), inj=injMarks(k);
+ const n=matchFat({...d,stip:k},ppv)-matchFat({...d,stip:'std'},ppv), inj=injAtRisk(d,ppv)?injMarks(k):0;
  const who=(ws,sign,cls,say)=>ws.length?ws.slice(0,2).map(w=>mark(`${sign} ${esc(ln(w))}`,`${say} ${ln(w)}`,cls)).join('')+(ws.length>2?mark(`${sign} +${ws.length-2}`,`${say} ${ws.length-2} more`,cls):''):'';
  return marks([n>0?riFat(n):'',inj?mark('🩹'.repeat(inj),['','Some','High','Very high'][inj]+' injury risk'):'',who(f.spec,'▲','mhot','suits'),who(f.tough,'▼','mcold','tough for'),STIPS[k].fd?feudEnds(fdStipPair(k,d)):'']);
 }
 const feudEnds=p=>{if(!p)return '';const [a,b]=p.map(id=>W_(id)&&ln(W_(id)));return mark(`💥 ${esc(a)} vs ${esc(b)}`,`ends the feud between ${a} and ${b}`,'mwrap')};
+/* fresh wrestlers never get hurt, so a stipulation only adds risk when someone will walk in tired (counting their earlier match tonight) */
+function injAtRisk(d,ppv){const pre=preFat(d,ppv)||{};return d.sides.flat().some(id=>W_(id)&&injOdds((W_(id).fat||0)+(pre[id]||0))>0)}
+/* does the way this match ends change its feud's heat? Not on a PPV or in a blow-off, where the feud settles or cools instead, unless
+   the feud has its own ending and this isn't it. Same tests as applyMatch's feud loop */
+function finHeats(d,k,ppv){const win=d.sides[d.winner]||[];
+ const builds=(a,b)=>{const q=key(a,b),l=typeof fdLock==='function'?fdLock(q,d,k,win):0;if(l)return l===1;
+  return !ppv&&!(d.bo&&((S.heat[q]||0)>=FEUD_PAY||isStale(a,b))&&!(S.fs&&S.fs[q]||{}).paid)};
+ return d.sides.some((s,i)=>d.sides.slice(i+1).flat().some(b=>s.some(a=>builds(a,b))))}
+/* what a finish does to each side's momentum, from momPlan: the limits and a loser protected by a run-in included */
+function finMom(d,k){const m={...d,fin:k,chaos:null},p=momPlan(m),win=d.sides[d.winner]||[],los=d.sides.flat().filter(id=>!win.includes(id));
+ const up=Math.max(0,...win.map(id=>p[id]||0)),down=Math.min(0,...los.map(id=>p[id]||0));
+ return (up?momChip(up,'Winner'):momFull('Winner'))+(k!=='clean'?'':down?momChip(down,'Loser'):momKeep('Loser'))}
 /* what working this match as well really takes out of them tonight: their later match costs the extra, whichever that is */
 function twiceFat(i,id){const w=W_(id),ppv=ppvNow(),c=card();
  const total=on=>{let n=0,sum=0;c.forEach((sl,j)=>{let m=sl.k==='match'?sl.d:null;if(j===i)m=on?{...cur(i),type:(sl.d||{}).type||typeOfShape(i)}:null;
@@ -452,7 +464,7 @@ function cashL(d){try{return typeof cashOpts==='function'?cashOpts(d,'p'):[]}cat
 function finExtras(d){const tile=x=>`<div class="tx ${x.on?'on':''} ${x.fit?'fit':''}" data-tcx="${esc(x.x)}" tabindex="0" role="button">${x.k?`<span class="txk">${esc(x.k)}</span>`:''}<b class="txn">${esc(x.n)}</b>${x.d?`<span class="txd">${esc(x.d)}</span>`:''}${x.c||''}</div>`;let h='';
  if(!boOk(d)&&d.bo)delete d.bo;
  if(boOk(d)){const l=boPairs(d);
-  h+=`<div class="tcwhy">End the feud tonight</div><div class="tcgx">${tile({x:'b:1',k:`💥 Blow-off · 🔥${Math.round(Math.max(...l.map(x=>x[2])))}`,n:d.bo?'✓ This is the blow-off':'Make it the blow-off',d:d.bo?'Needs a clean win or an upset. Tap to undo.':'A smaller payoff than at a PPV.',c:marks(l.map(feudEnds)),on:!!d.bo,fit:!!d.bo})}</div>`}
+  h+=`<div class="tcwhy">End the feud tonight</div><div class="tcgx">${tile({x:'b:1',k:`💥 Blow-off · 🔥${Math.round(Math.max(...l.map(x=>x[2])))}`,n:d.bo?'✓ This is the blow-off':'Make it the blow-off',d:d.bo?'Needs a clean win or an upset. Tap to undo.':`A smaller payoff than at a PPV${stipKey(d)==='std'?', bigger with a stipulation':''}.`,c:marks(l.map(feudEnds)),on:!!d.bo,fit:!!d.bo})}</div>`}
  const cl=cashL(d);if(d.cash&&!cl.some(o=>o.a===d.cash.a&&o.t===d.cash.t))delete d.cash;
  if(cl.length){const c=d.cash;const ts=[{x:'c:',k:'💼 Money in the Bank',n:'No cash-in',d:'Keep the briefcase for another night.',on:!c}];
   cl.forEach(o=>{const T=S.titles[o.t],A=ln(W_(o.a)),C=ln(W_(o.c));const bell=d.type==='singles'&&d.title===o.t&&d.sides.flat().includes(o.a);
@@ -464,9 +476,10 @@ function finExtras(d){const tile=x=>`<div class="tx ${x.on?'on':''} ${x.fit?'fit
 /* v298: the finish and the run-in get their own tabs in the sheet */
 /* the ways this match can end first, the rest greyed out with why */
 function finTiles(d){return Object.entries(FINS).map(([k,f])=>{const why=finWhy(d,k);const on=finOf(d)===k;
- const seen=!why&&['cheat','dq','co'].includes(k)&&typeof seenTile==='function'?seenTile('f:'+k,d).trim():'';
+ const hot=!why&&finHeats(d,k,!!curShow().ppv);
+ const seen=hot&&['cheat','dq','co'].includes(k)&&typeof seenTile==='function'?seenTile('f:'+k,d).trim():'';
  const heat=Math.round((FIN_HEAT[k]-1)*100);
- return {x:`f:${k}`,k:'',n:f.n,d:why?why+'.':seen,c:why?'':marks([heat>0?mark(`🔥 +${heat}%`,`builds ${heat}% more heat`,'mheat'):'',(k==='dq'||k==='co')&&d.title?mark('🏆🔒','the title can’t change hands'):'',momChip(1,'Winner'),k==='clean'?momChip(-1,'Loser'):''])+(typeof fbFinTag==='function'?fbFinTag(k,d):''),fit:false,on,dis:!!why}}).sort((a,b)=>a.dis-b.dis)}
+ return {x:`f:${k}`,k:'',n:f.n,d:why?why+'.':seen,c:why?'':marks([hot&&heat>0?mark(`🔥 +${heat}%`,`builds ${heat}% more heat`,'mheat'):'',(k==='dq'||k==='co')&&S.titles[d.title]?.holders.length?mark('🏆🔒','the title can’t change hands'):'',finMom(d,k)])+(typeof fbFinTag==='function'?fbFinTag(k,d):''),fit:false,on,dis:!!why}}).sort((a,b)=>a.dis-b.dis)}
 function bookingSheetRefresh(changed,step){
  const current=document.getElementById('tcsb');
  const top=current?.scrollTop||0;
@@ -659,7 +672,7 @@ function riHtml(i){
   <section class="tcrsection" id="tc-ri-ending"><h3 class="tcwhy" tabindex="-1">How the segment ends</h3>
    ${end?.k==='save'?row('end',end):`<div class="tcgx lo">
     ${tile('pull','Pull-apart',`Officials break it up. ${riHeat(brawl.x,brawl.t,brawl.h0,brawl.h1)}`,{on:end?.k==='pull',warn:'pull'})}
-    ${tile('last','Stands tall',plan?.last?`${ln(W_(plan.last))} gets the last shot.`:'Pick who gets the last shot.',{on:!!plan?.last,chip:momChip(CHAOS_TALL_MOM)})}
+    ${tile('last','Stands tall',plan?.last?`${ln(W_(plan.last))} gets the last shot.`:'Pick who gets the last shot.',{on:!!plan?.last,chip:!plan?.last||momTo(W_(plan.last),CHAOS_TALL_MOM)?momChip(CHAOS_TALL_MOM):momFull()})}
    </div>`}</section>
  </div>`;
 }

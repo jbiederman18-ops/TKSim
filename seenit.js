@@ -57,7 +57,7 @@ function seenRunInNote(m,ppv,heat){
 window.seenTags=function(m,ppv){if(!m||!S||!S.card)return [];let heat=0;try{const s=m.sides;if(s.length>=2&&s[0][0]&&s[1][0])heat=heatOf(s[0][0],s[1][0])}catch(e){}
  if(seenExempt(m,ppv,heat))return [];return seenKeys(m).map(k=>{const n=seenN(m,k);return {k,n,lab:seenLab(k),mul:seenK(n,k)}}).filter(x=>x.mul<1)};
 /* a gimmick's tile: how worn it is for this brand before you pick it (the matches already on tonight's card count) */
-window.seenTile=function(k,m){if(!S)return '';const b='p';const mm=m||{sides:[[]]};const past=((S.seen&&S.seen[b])||[]).slice(-SEEN_N).reduce((a,e)=>a+((e&&e[k])||0),0);
+window.seenTile=function(k,m){if(!S)return '';const b='p';const mm=m||{sides:[[]]};if(m)try{if(seenExempt(m,!!curShow().ppv,fbHeat(m)))return ''}catch(e){}const past=((S.seen&&S.seen[b])||[]).slice(-SEEN_N).reduce((a,e)=>a+((e&&e[k])||0),0);
  const sig=m?JSON.stringify(m.sides):'';const now=((S.card&&S.card[b])||[]).filter(sl=>sl&&sl.k==='match'&&sl.d&&sl.d!==mm&&JSON.stringify(sl.d.sides)!==sig&&seenKeys(sl.d).includes(k)).length;
  const n=past+now,mul=seenK(n,k);return mul<1?` 🥱 The crowd's seen ${n} lately: it pays ${Math.round(mul*100)}% here.`:''};
 /* record tonight's gimmicks once the shows have aired (the card is still there until freshCards) */
