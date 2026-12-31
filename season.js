@@ -143,7 +143,7 @@ const MANDS={
 /* every mandate must be deliverable when it's handed out: ok() only lets one through when there's a way to it right now
    (it can still cost the GM something else they wanted) */
  /* a pair of this GM's whose projected range bottoms out at MAND_ME★ (mandBest lo: 4¾★ is out of a TV match's sure reach), and a TV show before the PPV to put them on */
- me4:{off:1,n:'Headline a TV show with a 4½★ main event',i:'🎬',t:1.5,ok:(b,np)=>np.w>S.week&&mandBest(b).lo>=MAND_ME,
+ me4:{off:1,n:'Headline a TV show with a 4½★ main event',i:'🎬',ok:(b,np)=>np.w>S.week&&mandBest(b).lo>=MAND_ME,
   /* called off when the pair it was handed out for (md.pair) got hurt or left before the deadline */still:(b,md)=>!md.hurt&&(md.pair||[]).every(id=>S.w[id]&&S.w[id].own===b&&!S.w[id].retd)},
  /* retired: a whole show's rating leans on every segment and the promos played live, so no booking makes it certain */
  show4:{n:'Put on a 4½★ show',i:'⭐',t:1.5,ok:()=>false},
