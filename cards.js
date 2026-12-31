@@ -462,20 +462,21 @@ function riDraft(d){
  return null;
 }
 function bookingSheetRefresh(changed,step){
- const top=document.getElementById('tcsb')?.scrollTop||0;
+ const current=document.getElementById('tcsb');
+ const top=current?.scrollTop||0;
+ const keyboard=current?.contains(document.activeElement)&&document.activeElement.matches(':focus-visible');
  if(changed)render();else paint();
  const body=document.getElementById('tcsb');
  if(!body)return;
  body.scrollTop=top;
  const next=step&&body.querySelector(step);
+ if(next?.querySelector('.tcgrid')&&!TC.big&&matchMedia('(hover:none) and (pointer:coarse)').matches)tcBig(true);
+ if(keyboard)(next?.querySelector('h3')||next)?.focus({preventScroll:true});
  if(!next)return;
  // The fixed sheet extends below the viewport when collapsed. Scroll only its body.
  const view=body.getBoundingClientRect(), row=next.getBoundingClientRect();
  if(row.top<view.top||row.bottom>Math.min(view.bottom,innerHeight)){
   body.scrollTop+=row.top-view.top-10;
- }
- if(step==='#tc-ri-runners'||next.querySelector('.tcgrid')){
-  if(!TC.big&&matchMedia('(hover:none) and (pointer:coarse)').matches)tcBig(true);
  }
 }
 function riTile({x,k,n,d,c,on,dis}){
@@ -521,92 +522,79 @@ function chaosPickStep(d,q){
  return ['Who fights back?',cast.filter(id=>q.t?id!==q.t:rivals.some(t=>t!==id)),'x'];
 }
 const CHAOS_ACTION_NAMES={attack:'Attack',save:'Make the save',backup:'Back someone up',fight:'Fight back',last:'Stands tall'};
+function runInPicker(id,title,controls,body,context=''){
+ return `<div class="tcrun tcrstep" id="${id}">
+  <div class="tcrhead"><h3 class="tcwhy" tabindex="-1">${title}</h3>${controls}</div>
+  ${context?`<div class="tcnote mut">${esc(context)}</div>`:''}
+  ${body}
+ </div>`;
+}
 function chaosRunInHtml(d){
  if(!chaosAllowed(d))return '';
- const chip=(action,text,on=false,extra='')=>`<button type="button" class="chip ${on?'on':''}" data-tcx="a:${action}" ${extra}>${text}</button>`;
+ const button=(action,label,cls='mini')=>`<button type="button" class="${cls}" data-tcx="a:${action}">${label}</button>`;
  const plan=chaosPlan(d), nm=id=>W_(id)?.name||'';
  const q=TC.chaosPick?.match===d?TC.chaosPick:null;
- const picker=()=>{
-  const header=`<div class="tcnote tccrow tccpickerhead"><b>${CHAOS_ACTION_NAMES[q.k]}</b>${chip('back',q.index<(plan?.beats.length||0)?'Back':'Cancel')}</div>`;
+ const base=chaosDraftPlan(d);
+ const tile=(action,title,detail,{on=false,why=''}={})=>
+  riTile({x:`a:${action}`,n:title,d:why||detail,
+   c:!why&&action!=='last'&&action!=='add'?fbChaosTag(action,d):'',on,dis:!!why});
+ if(q?.k==='add'){
+  return runInPicker('tc-chaos-picker','What does the next wrestler do?',button('back','Cancel'),
+   `<div class="tcgx lo">
+    ${tile('attack','Attack','Lay out someone in the ring.')}
+    ${tile('save','Make the save','Drive back an attacker.',{why:base.aggressors.size?'':'Book an attacker first.'})}
+    ${tile('backup','Back someone up','Join someone already in the ring.')}
+   </div>`);
+ }
+ if(q?.field||q?.k==='last'){
   const [title,ids,field]=chaosPickStep(d,q);
   const arrival=CHAOS_ARRIVALS.includes(q.k);
-  const stamina=arrival&&field==='x'?riCostNote():'';
-  const before=chaosDraftPlan(d,q.index), rivals=[...before.aggressors];
-  const target=q.t||(rivals.length===1?rivals[0]:null);
+  const running=arrival&&field==='x';
+  const used=running?usedIn('p',TC.act):null;
+  const selected=q[field];
   const context=arrival&&field==='protect'?`${nm(q.x)} drives back ${nm(q.t)}`:
-   arrival&&q.x&&field==='t'?`${nm(q.x)} runs in`:
-   q.k==='backup'&&field==='x'&&q.t?`Backing up ${nm(q.t)}`:
-   q.k==='fight'&&field==='t'&&q.x?`${nm(q.x)} fights back`:
-   q.k==='fight'&&target?`Fighting back against ${nm(target)}`:'';
-
-  const eligible=new Set(ids);
-  const cards=ids.map(id=>tcCard(W_(id),{cls:q[field]===id?'pickd':'',attr:`data-tcx="a:pick|${esc(id)}"`})).join('');
-  const why=w=>{
-   if(w.inj)return 'Injured';
-   if(arrival&&field==='x')return before.cast.has(w.id)?'In this segment':'Cannot run in';
-   if(!before.cast.has(w.id))return 'Outside segment';
-   if((q.k==='fight'||q.k==='save')&&field==='t'&&!before.aggressors.has(w.id))return 'Not an attacker';
-   return q.k==='fight'?'Same wrestler':'Unavailable';
-  };
-  const unavailable=riRoster(d).filter(w=>!eligible.has(w.id)).map(w=>tcCard(w,{disabled:true,tab:why(w)})).join('');
-  return `<div id="tc-chaos-picker" class="tccfields">${header}
-   ${context?`<div class="tcnote mut">${esc(context)}</div>`:''}
-   <div class="tcgrid tccpick"><div class="tcwhy">${title}${stamina}</div>
-    ${cards||'<div class="tcnote">No eligible wrestlers are available.</div>'}
-    ${unavailable?`<div class="tcwhy">Unavailable for this pick</div>${unavailable}`:''}</div></div>`;
+   q.x&&field==='t'?`${nm(q.x)} ${arrival?'runs in':'fights back'}`:
+   q.k==='fight'&&q.t?`Fighting back against ${nm(q.t)}`:CHAOS_ACTION_NAMES[q.k];
+  const cards=ids.map(id=>tcCard(W_(id),{cls:selected===id?'pickd':'',tab:selected===id?'Booked':'',
+   tabc:'must',used:used?.has(id),attr:`data-tcx="a:pick|${esc(id)}"`})).join('');
+  return runInPicker('tc-chaos-picker',title+(running?riCostNote():''),
+   button('back',q.index<(plan?.beats.length||0)?'Back':'Cancel'),
+   cards?`<div class="tcgrid">${cards}</div>`:'<div class="tcempty">No eligible wrestlers are available.</div>',context);
  }
- const base=chaosDraftPlan(d);
- const tile=(action,title,detail,{on=false,why='',kind=action}={})=>
-  riTile({x:`a:${action}`,n:title,d:why||detail,
-   c:!why&&kind!=='last'&&kind!=='add'?fbChaosTag(kind,d):'',on,dis:!!why});
+ const beat=q&&plan?.beats[q.index];
+ if(beat){
+  const choice=(field,label)=>riTile({x:`a:beat|${q.index}|${field}`,k:label,n:nm(beat[field])});
+  return runInPicker('tc-chaos-picker','Edit action',button('done','Done'),`<div class="tcgx lo">
+   ${choice('x',CHAOS_ARRIVALS.includes(beat.k)?'Run-in wrestler':'Fights back')}
+   ${choice('t',beat.k==='save'?'Attacker':beat.k==='backup'?'Gets backup':'Target')}
+   ${beat.k==='save'?choice('protect','Gets saved'):''}
+  </div><div class="tcrcontrols">${button(`clear|beat|${q.index}`,'Remove action','chip')}</div>`,chaosBeatText(beat,nm));
+ }
  const legacyRun=d.ri?.k==='save'?riOn(d):null;
- const booked=(plan?.beats||[]).map((beat,index)=>{
-  const arrival=CHAOS_ARRIVALS.includes(beat.k);
-  const detail=chaosBeatText(beat,nm);
-  const editing=q?.index===index;
-  const target=beat.k==='backup'?'Who gets backup':beat.k==='save'?'Attacker':'Target';
-  return `<div class="tccbooked">
-   <div class="tccsummary"><b>${esc(detail)}</b>${chip(editing?'done':`edit|${index}`,editing?'Done':'Edit',false,`aria-expanded="${editing}" aria-label="${editing?'Done editing':'Edit'} ${esc(detail)}"`)}</div>
-   ${editing?q.field?picker():`<div id="tc-chaos-picker" class="tcnote tccrow">
-    ${chip(`beat|${index}|x`,arrival?'Run-in wrestler':'Who fights back')}
-    ${chip(`beat|${index}|t`,target)}
-    ${beat.k==='save'?chip(`beat|${index}|protect`,'Who gets saved'):''}
-    ${chip(`clear|beat|${index}`,'Remove action')}
-   </div>`:''}
-  </div>`;
- }).join('');
+ const booked=(plan?.beats||[]).map((beat,index)=>
+  `<div class="tccf tccsummary"><span>${esc(chaosBeatText(beat,nm))}</span>${button(`edit|${index}`,'Edit')}</div>`).join('');
  const room=base.beats.length<CHAOS_LIMIT&&plan?.end?.k!=='save'&&!legacyRun;
  const canAdd=ownList('p').some(w=>chaosOutsider(d,w.id)&&!base.cast.has(w.id));
- const adding=q?.index===base.beats.length;
- const followChoices=room&&!q?`
+ const followChoices=room?`<div class="tcgx lo">
   ${tile('add','Add run-in','Bring in a wrestler after the bell.',{why:canAdd?'':'No eligible wrestlers available.'})}
-  ${base.aggressors.size?tile('fight','Fight back','A wrestler in the ring goes after an attacker.'):''}`:'';
- const actions=q?.k==='add'?`<div id="tc-chaos-picker" class="tccfields">
-  <div class="tcnote tccrow tccpickerhead"><b>What does the next wrestler do?</b>${chip('back','Cancel')}</div>
-  <div class="tcgx lo tccchoices">
-   ${tile('attack','Attack','Lay out someone in the ring.')}
-   ${tile('save','Make the save','Drive back an attacker.',{why:base.aggressors.size?'':'Book an attacker first.'})}
-   ${tile('backup','Back someone up','Join someone already in the ring.')}
-  </div></div>`:'';
- const end=plan?.end, pullOn=end?.k==='pull';
+  ${base.aggressors.size?tile('fight','Fight back','A wrestler in the ring goes after an attacker.'):''}
+ </div>`:'';
+ const end=plan?.end;
  const legacySave=legacyRun?`${nm(legacyRun.X.id)} runs off ${nm(legacyRun.T.id)}`:
   end?.k==='save'?`${nm(end.x)} saves ${nm(end.protect)}`:'';
- const ending=`<div class="tccfields" id="tc-ri-ending">
-  <div class="tcwhy">End the segment <span>· Optional</span></div>
-  ${legacySave?`<div class="tccsummary"><b>${esc(legacySave)}</b></div>`:''}
-  ${q?.k==='last'?picker():`<div class="tcgx lo tccchoices">
-   ${tile('pull','Pull-apart','Officials break up the brawl.',{on:pullOn})}
+ return `${booked||followChoices?`<section class="tcrsection" id="tc-ri-followup">
+  <h3 class="tcwhy" tabindex="-1">${riOn(d)?.k==='attack'?'Follow-up':'After the bell'}</h3>
+  ${booked}${followChoices}
+ </section>`:''}
+ <section class="tcrsection" id="tc-ri-ending">
+  <h3 class="tcwhy" tabindex="-1">End the segment</h3>
+  ${legacySave?`<div class="tccf tccsummary"><span>${esc(legacySave)}</span></div>`:''}
+  <div class="tcgx lo">
+   ${tile('pull','Pull-apart','Officials break up the brawl.',{on:end?.k==='pull'})}
    ${tile('last','Stands tall',plan?.last?nm(plan.last):'Pick who gets the last shot.',{on:!!plan?.last})}
   </div>
-  ${end||plan?.last||legacySave?`<div class="tcnote tccrow">${chip('clear|end','Clear ending')}</div>`:''}`}
- </div>`;
- const showFollow=booked||actions||adding||followChoices;
- return `${showFollow?`<div class="tccfields">
-  <div class="tcwhy">${riOn(d)?.k==='attack'?'Keep it going':'After the bell'}</div>
-  ${booked}
-  ${followChoices?`<div class="tcgx lo tccchoices">${followChoices}</div>`:''}
-  ${actions||(adding?picker():'')}</div>`:''}
-  ${!q||q.k==='last'?ending:''}`;
+  ${end||plan?.last||legacySave?`<div class="tcrcontrols">${button('clear|end','Clear ending','chip')}</div>`:''}
+ </section>`;
 }
 function chaosSheetAction(i,action){
  const d=card()[i].d;
@@ -679,26 +667,45 @@ function chaosSheetAction(i,action){
   TC.chaosPick=null;
   delete d.ev;save();buzz();
  }
- bookingSheetRefresh(changed,TC.chaosPick?'#tc-chaos-picker':key==='last'||key==='pull'||active?.k==='last'?'#tc-ri-ending':null);
+ const ending=key==='pull'||active?.k==='last'||v==='end';
+ bookingSheetRefresh(changed,TC.chaosPick?'#tc-chaos-picker':ending?'#tc-ri-ending':'#tc-ri-followup');
 }
 function riHtml(i){
  const d=card()[i].d, draft=riDraft(d);
  const r=d.ri?.k==='save'?null:riOn(d);
- const parts=riParts(d), roster=riRoster(d);
- const pool=roster.filter(w=>chaosOutsider(d,w.id));
+ if(TC.chaosPick?.match===d)return chaosRunInHtml(d);
+ const pool=riRoster(d).filter(w=>chaosOutsider(d,w.id));
+ const button=(action,label,cls='mini')=>`<button type="button" class="${cls}" data-tcx="j:${action}">${label}</button>`;
  const option=k=>riTile({x:`k:${k}`,k:k==='cost'?'During the match':'After the bell',n:k==='cost'?'Interfere':'Attack',
   d:!pool.length?'No eligible wrestlers can run in.':k==='cost'&&!riTargets(d,k).length?'Choose the match winner first.':first(RUNIN[k].d),
   c:pool.length?fbRiTag(k,d):'',on:(draft?.k||r?.k)===k,dis:!pool.length||!riTargets(d,k).length});
- const starters=`<div class="tcgx lo tccchoices">${d.type==='squash'?'':option('cost')}${option('attack')}</div>`;
- function targets(){
-  const {k}=draft, ids=riTargets(d,k);
-  const options=[...ids,...parts.filter(id=>!ids.includes(id))].map(id=>{
-   const w=W_(id), lock=!ids.includes(id);
-   return riTile({x:`g:${id}`,k:w.al==='f'?'Face':'Heel',n:w.name,
-    d:lock?'On the winning side.':'',on:(draft.t||r?.T.id)===id,dis:lock});
+ const starters=`<div class="tcgx lo">${d.type==='squash'?'':option('cost')}${option('attack')}</div>`;
+ if(draft){
+  const controls=`<div class="tcrcontrols">${r?button('clear','Remove opening run-in','chip'):''}${button('cancel','Cancel')}</div>`;
+  if(!draft.k)return runInPicker('tc-ri-opening','Opening run-in',controls,starters);
+  const ids=riTargets(d,draft.k);
+  const type=draft.k==='cost'?'Interfere':'Attack';
+  const back=button('type','Change type','chip');
+  if(!draft.t){
+   const options=ids.map(id=>{
+    const selected=r?.k===draft.k&&r.T.id===id;
+    return tcCard(W_(id),{cls:selected?'pickd':'',tab:selected?'Target':'',tabc:'must',attr:`data-tcx="g:${esc(id)}"`});
+   }).join('');
+   return runInPicker('tc-ri-targets',draft.k==='cost'?'Who loses because of the run-in?':'Who gets attacked?',
+    controls,`<div class="tcrcontrols">${back}</div><div class="tcgrid">${options}</div>`,type);
+  }
+  const used=usedIn('p',i), heat=w=>heatOf(w.id,draft.t);
+  pool.sort((a,b)=>(b.id===r?.X.id)-(a.id===r?.X.id)||heat(b)-heat(a)||ovr(b)-ovr(a));
+  const cards=pool.map(w=>{
+   const hv=Math.round(heat(w)), selected=w.id===r?.X.id;
+   return tcCard(w,{tab:selected?'Runs in':hv>=1?`🔥 ${hv}`:'',tabc:selected?'must':hv>=20?'feud':'hot',
+    used:used.has(w.id),cls:selected?'pickd':'',attr:`data-tcx="r:${esc(w.id)}"`});
   }).join('');
-  return `<div id="tc-ri-targets" class="tccfields"><div class="tcwhy">${k==='cost'?'Who loses because of the run-in?':'Who gets attacked?'}</div>
-   <div class="tcgx lo tccchoices tcrtargets">${options}</div></div>`;
+  const target=ln(W_(draft.t));
+  const context=draft.k==='cost'?`Costing ${target} the match`:`Attacking ${target}`;
+  return runInPicker('tc-ri-runners','Who runs in?'+riCostNote(),controls,
+   `<div class="tcrcontrols">${back}${ids.length>1?button('target','Change target','chip'):''}</div>
+   ${cards?`<div class="tcgrid">${cards}</div>`:'<div class="tcempty">No eligible wrestlers can run in.</div>'}`,context);
  }
  function preview(){
   if(r){const X=r.X,k=d.ri.k;const sh=curShow();let st=2.5;try{const rr=rateMatch(d,{ppv:sh.ppv,special:!!sh.special,preview:true});st=tellStar((rr.lo+rr.hi)/2)}catch(e){}
@@ -708,34 +715,15 @@ function riHtml(i){
    const tk=riTurnKind(X,r.T,r.k);if(tk){const on=!!d.ri.turn;const wh=turnWhip(X);h+=`<div class="tcnote"><button type="button" class="chip ${on?'on':''}" data-tcx="u:1" aria-pressed="${on}">🔄 Turn ${esc(ln(X))} ${tk==='h'?'heel':'face'}</button>${on&&wh?` <span class="bad">They turned ${wh} week${wh>1?'s':''} ago — fans will have whiplash.</span>`:''}</div>`}return h;}
   return '';
  }
- function runners(){
-  const used=usedIn('p',i), heat=w=>heatOf(w.id,draft.t);
-  pool.sort((a,b)=>(b.id===r?.X.id)-(a.id===r?.X.id)||heat(b)-heat(a)||ovr(b)-ovr(a));
-  const unavailable=roster.filter(w=>!chaosOutsider(d,w.id)).map(w=>tcCard(w,{disabled:true,tab:parts.includes(w.id)?'In this match':w.inj?'Injured':'Unavailable'})).join('');
-  return `<div id="tc-ri-runners" class="tccfields">
-   <div class="tcnote tccrow tccpickerhead"><b>${draft.k==='cost'?'Costing':'Attacking'} ${esc(ln(W_(draft.t)))}${draft.k==='cost'?' the match':''}</b>
-   ${riTargets(d,draft.k).length>1?'<button type="button" class="chip" data-tcx="j:target">Change target</button>':''}</div>
-   <div class="tcgrid tcrunners"><div class="tcwhy">Who runs in?${riCostNote()}</div>
-   ${pool.map(w=>{const hv=Math.round(heat(w)), sel=w.id===r?.X.id;
-    return tcCard(w,{tab:sel?'Runs in':hv>=1?`🔥 ${hv}`:'',tabc:sel?'must':hv>=20?'feud':'hot',used:used.has(w.id),cls:sel?'pickd':'',attr:`data-tcx="r:${esc(w.id)}"`})}).join('')}
-   ${unavailable?`<div class="tcwhy">Unavailable to run in</div>${unavailable}`:''}</div>
-  </div>`;
- }
- const summary=r?`<div class="tccsummary" id="tc-ri-summary">
-  <div><span class="tcwhy">${r.k==='cost'?'During the match':'After the bell'}</span>
-   <b>${esc(r.k==='cost'?`${ln(r.X)} costs ${ln(r.T)} the match`:`${ln(r.X)} attacks ${ln(r.T)}`)}</b></div>
-  ${!draft?'<button type="button" class="chip" data-tcx="j:edit">Edit</button>':''}
+ const summary=r?`<div class="tccf tccsummary" id="tc-ri-summary" tabindex="-1">
+  <span>${esc(r.k==='cost'?`${ln(r.X)} costs ${ln(r.T)} the match`:`${ln(r.X)} attacks ${ln(r.T)}`)}</span>${button('edit','Edit')}
  </div>`:'';
  return `<div class="tcrun">
-  <div class="tccfields" id="tc-ri-opening">
-   <div class="tcnote tccrow tccpickerhead"><div class="tcwhy">Open the segment</div>
-    ${draft?'<button type="button" class="chip" data-tcx="j:cancel">Cancel</button>':''}</div>
-   ${summary}
-   ${!r||draft?starters:''}
-   ${r&&draft?'<div class="tcnote"><button type="button" class="chip" data-tcx="j:clear">Remove opening run-in</button></div>':''}
-   ${draft?(draft.t?runners():targets()):preview()}
-  </div>
-  ${!draft?chaosRunInHtml(d):''}
+  <section class="tcrsection" id="tc-ri-opening">
+   <h3 class="tcwhy" tabindex="-1">Opening run-in</h3>
+   ${r?summary+preview():starters}
+  </section>
+  ${chaosRunInHtml(d)}
  </div>`;
 }
 function runSheetAction(i,key,value){
@@ -743,6 +731,7 @@ function runSheetAction(i,key,value){
  let step, changed=false;
  if(key==='j'){
   if(value==='edit'&&r)TC.runEdit={match:d,k:r.k,t:r.T.id};
+  else if(value==='type'&&draft)TC.runEdit={match:d};
   else if(value==='target'&&draft)TC.runEdit={...draft,t:null};
   else if(value==='cancel'){
    TC.runEdit=null;
@@ -753,7 +742,7 @@ function runSheetAction(i,key,value){
    TC.runEdit=null;
    changed=true;
   }else return;
-  step=value==='edit'?'#tc-ri-opening':value==='target'?'#tc-ri-targets':r&&value==='cancel'?'#tc-ri-summary':'#tc-ri-opening';
+  step=value==='edit'?'#tc-ri-runners':value==='target'?'#tc-ri-targets':r&&value==='cancel'?'#tc-ri-summary':'#tc-ri-opening';
  }else if(key==='k'){
   if(!['cost','attack'].includes(value)||value==='cost'&&d.type==='squash')return;
   if(draft?.k===value){
@@ -1498,26 +1487,17 @@ button.tcm{border:0;margin:0;cursor:pointer;color:inherit;touch-action:manipulat
 .tcgx.tcpt .tx{min-height:78px}.txfx{display:flex;flex-direction:column;gap:7px;padding-top:6px}.txfx b{display:flex;align-items:center;gap:7px;font-size:13px;line-height:1;font-weight:600}.txfx svg{width:17px;height:17px;flex:none;fill:var(--gold)}.txfx b.fxh{color:#ff9a66;font-weight:700;min-height:17px}.fxh span{display:flex;gap:3px}.txfx .fxh svg{width:12px;height:12px;fill:var(--ember)}.txfx b.fxu{font-weight:700;min-height:17px;gap:5px}.fxu span{display:flex;gap:1px}.txfx .fxu svg{width:10px;height:10px}.txfx b.fxb{gap:4px;white-space:nowrap;font-size:12px}.tct .txfx{gap:5px;padding-top:2px}.tcgx.tct .tx .txn{overflow-wrap:normal;hyphens:auto;-webkit-hyphens:auto}.tcgx .tx .txn.sm{font-size:14px}.txfx .fxb svg{width:13px;height:13px}.tx.on .txfx b{color:#1a1406}.tx.on .txfx b svg{fill:#1a1406}.tcgx.tcpt .txd:empty{display:none}
 .tcnote{grid-column:1/-1;font-size:12px;line-height:1.4}
 .tcnote .chip{margin:0}
-html.lk-hy .tccrow{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 8px}
-html.lk-hy .tccfields{grid-column:1/-1;display:grid;gap:8px;min-width:0}
-html.lk-hy .tcrun>.tccfields+.tccfields{border-top:1px solid var(--line);padding-top:12px}
-html.lk-hy .tcrun .tcgx.tccchoices{grid-template-columns:repeat(2,minmax(0,1fr));padding:0}
-html.lk-hy .tccpickerhead{justify-content:space-between;align-items:center}
-html.lk-hy .tccpickerhead>.tcwhy{border:0;padding:0}
-html.lk-hy .tcrun .tccchoices.tcrtargets{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
-html.lk-hy .tcrtargets .tx{min-height:56px}
-html.lk-hy .tccsummary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:6px 8px 6px 10px;border-left:2px solid var(--gold);background:#1d1e23;font-size:13px;line-height:1.3}
-html.lk-hy .tccsummary .tcwhy{display:block;border:0;padding:0;margin-bottom:4px;font-size:10px}
-html.lk-hy .tccsummary .chip{flex:none;margin:0}
-html.lk-hy .tccfields .chip{min-height:36px}
-html.lk-hy .tccfields .chip:disabled{opacity:.5;cursor:default}
-html.lk-hy .tccbooked{display:grid;gap:5px;min-width:0}
-html.lk-hy .tcrun{display:grid;gap:14px;padding:16px;min-width:0}
-html.lk-hy .tcrun .tcrunners{padding:0}
-html.lk-hy .tcrun .tx{border:0;border-radius:0;box-shadow:inset 0 0 0 1px var(--line);text-align:left;color:var(--text)}
+html.lk-hy .tcrun{display:grid;gap:12px;padding:16px;min-width:0}
+html.lk-hy .tcrsection{display:grid;gap:8px;min-width:0}
+html.lk-hy .tcrsection+.tcrsection{border-top:1px solid var(--line);padding-top:12px}
+html.lk-hy .tcrun .tcgx,html.lk-hy .tcrun .tcgrid{padding:0}
+html.lk-hy .tcrun button.tx{border:0;border-radius:0;box-shadow:inset 0 0 0 1px var(--line);text-align:left;color:var(--text)}
 html.lk-hy .tcrun .tx.on{color:#111}
-html.lk-hy .tccpick{padding:8px 0 0}
-html.lk-hy :is(.tccpick,.tcrunners) .tkc.dis{filter:grayscale(1)}
+html.lk-hy .tcrun .tccsummary{margin:0;min-height:44px}
+html.lk-hy .tcrun .tcwhy{margin:0}
+html.lk-hy .tcrhead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+html.lk-hy .tcrcontrols{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+html.lk-hy .tcrun :is(.chip,.mini){margin:0;min-height:36px}
 
 .tcgrid .tkc.pickd{outline:3px solid var(--gold);outline-offset:3px}
 .tcrord.tclock .tcs{cursor:default}.tcrord.tclock .tcm,.tcrord.tclock .tcwin:disabled{text-decoration:none!important}.tcrord.tclock .dkopt{display:none!important}@media (max-width:1099px){.row.sb+.tcrord.tclock{margin-top:10px}}
