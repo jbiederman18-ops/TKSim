@@ -44,7 +44,7 @@ function hand(g){
  const l=sbsCast().map(x=>stub(x,1)).sort((a,b)=>b.v-a.v);
  return turn(l,HAND).map(w=>[w,null])}
 /* called by idbAll (index.html) with the names of the saved photos, while it reads them all: picks the hand by name, reads its photos
-   and deals it. Nothing waits for it: photos in the game come before the menu (vNEXT). */
+   and deals it. Nothing waits for it: photos in the game come before the menu (v1215). */
 window.titleFirst=async function(keys){if(!UP||PAGE)return;if(KEPT&&KEPT.pics)return;const g=target(games()),have=new Set(keys),real=IMG;let l=[],need=[];
  try{IMG=Object.fromEntries(keys.map(k=>[k,real[k]||'x']));l=hand(g);need=l.map(([w])=>phKey(w)).filter(Boolean)}finally{IMG=real;KEPT=null}
  if(l.length<HAND||need.length<HAND&&!(live(g)&&S.sbs))return;

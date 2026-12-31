@@ -55,7 +55,7 @@ async function loadPhotoPack(){if(typeof fetch==='undefined')return true;if(navi
    else seen[k]=want[k]/* already have it, or it's the player's own */}
   keep();if(!take.size)return true;
   const files=[...new Set([...take].map(k=>where[k]))];let bad=0,drawn=0;
-  /* vNEXT: the first file comes alone, so photos show soonest on a slow connection; after it, three download at a time */
+  /* v1215: the first file comes alone, so photos show soonest on a slow connection; after it, three download at a time */
   const coming=[];const fetchTo=n=>{while(coming.length<Math.min(n,files.length)){const p=packJson(packUrl(files[coming.length]));p.catch(()=>{});coming.push(p)}};
   for(let i=0;i<files.length;i++){let c;fetchTo(i?i+3:1);try{c=await coming[i];coming[i]=null;bad=0}catch(e){left=true;if(++bad>1||navigator.onLine===false)break;continue}/* two in a row: the connection is down */
    const got=Object.keys(c).filter(k=>take.has(k)&&typeof c[k]==='string'&&c[k].startsWith('data:image/'));if(!got.length)continue;

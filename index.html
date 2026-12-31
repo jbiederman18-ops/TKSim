@@ -47,7 +47,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1214';
+const APP_VERSION='v1215';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -785,7 +785,7 @@ function idb(){if(PDB)return PDB;const p=idbOpen().then(db=>{db.onclose=()=>{if(
 /* one read; ask(store) makes its requests, and their results come back in a list */
 function idbRead(ask){return idb().then(db=>new Promise((res,rej)=>{const t=setTimeout(()=>rej('photo storage stopped answering'),8000),fail=e=>{clearTimeout(t);rej(e)};
  const l=ask(db.transaction('img','readonly').objectStore('img')),out=[];let n=l.length;if(!n){clearTimeout(t);return res(out)}l.forEach((r,i)=>{r.onsuccess=()=>{out[i]=r.result;if(!--n){clearTimeout(t);res(out)}};r.onerror=()=>fail(r.error)})}))}
-/* every saved photo, ~85 MB of them, into o. vNEXT: getting them into the game comes first. Reading starts the moment the game
+/* every saved photo, ~85 MB of them, into o. v1215: getting them into the game comes first. Reading starts the moment the game
    opens and never waits for the scripts or the menu, whose cards (titleFirst, title.js) are read alongside. Your roster comes
    first, then the other shows', everyone else, and the cut-outs last (a third of it all, and only All Stars cards use them).
    got(batch) hands each batch over as it comes, and a second try reads only what's missing from o. */
@@ -2910,7 +2910,7 @@ let NAV_OWED=false;
 function navResync(){if(window.SHELL)return shellTop();if(!navigator.maxTouchPoints||typingNow())return;if(LOCK_Y!==null){NAV_OWED=true;return}NAV_OWED=false;const y=window.scrollY,d=y>0?-1:1;window.scrollTo(window.scrollX,y+d);
  requestAnimationFrame(()=>{if(LOCK_Y===null&&Math.abs(window.scrollY-y-d)<1)window.scrollTo(window.scrollX,y);pinNav()})}
 let R_TAB=null;
-/* vNEXT: a loaded game isn't drawn under the main menu, or while the game opens into it (html.ttboot). Nobody could see it, and drawing a whole
+/* v1215: a loaded game isn't drawn under the main menu, or while the game opens into it (html.ttboot). Nobody could see it, and drawing a whole
    screen two or three times during start-up held up the photos and the menu. titleHide() draws the game when the menu goes. */
 function render(){const app=$('#app');if(S&&(titleUp()||document.documentElement.classList.contains('ttboot')))return;
  if(!S){app.innerHTML=hdr()+`<main class="${ANIM?'enter':''}">${setupView()}</main>`;ANIM=false;return}
