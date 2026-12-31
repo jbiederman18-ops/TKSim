@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1179';
+const APP_VERSION='v1180';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -1504,7 +1504,7 @@ function eligibleTitles(m){if(m.type==='open'){const I=ocIssuer(m);return I?Obje
  return Object.values(S.titles).filter(t=>kindOk(t.kind,m.type)&&okShow(t)&&okDiv(t)&&(t.holders.length?m.sides.some(s=>t.holders.every(h=>s.includes(h))):!t.br||!mb||t.br===mb)).map(t=>t.id)}
 /* ===================== RUN-INS ===================== */
 /* m.ri={k,x,t}: x (not in the match) interferes with t (in the match). k: cost | attack | save */
-const RUNIN_FAT=3,RUNIN_ATTACK_FAT=8,RUNIN_TURN_HEAT=1.4;
+const RUNIN_FAT=3,RUNIN_ATTACK_FAT=5,RUNIN_TURN_HEAT=1.4;
 const RUNIN={cost:{n:'Costs them the match',i:'🏃',lab:'Costs the match for',d:'Interferes so they lose, but the loser stays protected. The most heat — but a screwy finish drags a normal-rules match down unless the feud is already hot.'},attack:{n:'Post-match attack',i:'👊',lab:'Attacks',d:'Jumps them after the bell. Solid heat, and the victim takes extra punishment.'},save:{n:'Makes the save',i:'🦸',lab:'Runs off',d:'Runs someone off after the match. Less heat, but faces get a pop.'}};
 function riOn(m){const ri=m&&m.ri;if(!ri||!ri.x||!ri.t||!RUNIN[ri.k])return null;const X=S.w[ri.x],T=S.w[ri.t];const all=m.sides.flat();
  if(!X||!T||X.inj||all.includes(ri.x)||!all.includes(ri.t))return null;const o=S.w[all[0]];if(!o||X.own!==o.own)return null;

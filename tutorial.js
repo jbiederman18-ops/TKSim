@@ -23,7 +23,7 @@
      Appending is how stops drift into patch notes.
    • tools/check-tutorial.py fails on history/design phrasing (TUT_BANNED). If it flags a line, rewrite it, don't
      dodge the pattern. */
-const TUT_REV=164;
+const TUT_REV=165;
 const TUT_KEY='tksim_tut';
 const TUT_WORDS=190;  /* longest a stop may be (checked by tools/check-tutorial.py) */
 const TUT_MISS=[];
@@ -141,8 +141,8 @@ const TUT_STEPS=[
  b:()=>`Use <b>The title picture</b> to see who’s owed a shot and when it’s due. The shot follows the belt. If an earlier match changes the champion, the challenger needs to face whoever holds it when their match starts.<br><br>An earned shot starts the rivalry at 🔥${tv('TP_SEED',()=>TP_SEED,15)}. Use <b>🎤 Build it</b> to put them face to face and reach 🔥${tv('TP_READY',()=>TP_READY,45)} before their PPV match.`},
 {id:'t.money',track:'tip',opt:true,since:155,sel:()=>tutCard(/^money/i),sys:['money','production','wages','stipulations','sell-outs','injuries','contracts'],t:'The money',
  b:()=>`Check <b>Left for this show</b> before adding production or a stipulation. The amount accounts for tonight's card and this week's bills. For extra cash, open <b>The bill &amp; sell-outs</b> on Book. Quick cash counts as soon as you switch it on, and it costs fans.<br><br>The network covers a shortfall for Blood &amp; Guts on its night, Money in the Bank, or a stipulation your arc needs. You pay it back from your TV deal.<br><br>Use the Office's <b>Money</b> card to see whether your bank can cover a typical month. Check the monthly cost of a contract before you sign. When you miss payroll, the network can offer a buyout or an emergency loan. Wrestlers walk out after three weeks in the red.`},
-{id:'t.editor',track:'tip',since:164,sel:'#modal .det',sys:['ratings','chemistry','risk','stipulations','run-ins','finishes','seen it'],t:'Match details',
- b:()=>`Use <b>Why?</b> to see what lifts the rating and how much it could swing.<br><br>Open <b>Add run-in or aftermath</b> to build a rivalry. Choose interference or an attack, pick the target if offered, then tap the runner. Each arrival costs ${tv('RUNIN_FAT',()=>RUNIN_FAT,3)} stamina. Follow up with another run-in or pick who stands tall.`},
+{id:'t.editor',track:'tip',since:165,sel:'#modal .det',sys:['ratings','chemistry','risk','stipulations','run-ins','finishes','seen it'],t:'Match details',
+ b:()=>`Use <b>Why?</b> to see what lifts the rating and how much it could swing.<br><br>Open <b>Add run-in or aftermath</b> to build a rivalry. The tiles show what each action does. A run-in costs the runner ${tv('RUNIN_FAT',()=>RUNIN_FAT,3)} stamina. An attack also costs the target ${tv('RUNIN_ATTACK_FAT',()=>RUNIN_ATTACK_FAT,5)} stamina. <b>Fight back</b> costs the wrestler who retaliates ${tv('CHAOS_FIGHT_FAT',()=>CHAOS_FIGHT_FAT,3)} stamina. <b>Pull-apart</b> can build heat without a stamina cost. <b>Stands tall</b> sets the closing shot.`},
 {id:'t.results',track:'tip',since:123,opt:true,sel:'#modal .whyd',sys:['ratings'],t:'Why that rating?',
  b:()=>`Use <b>Why that rating?</b> after the show to see what helped or hurt the stars. Check Basics for the pairing, Story for the build, Spectacle for the booking choices and Condition for tired legs and morale. Use it to fix the next card, dumbass.`},
 {id:'t.ppv',track:'tip',since:144,sel:'main .card.showcard',sys:['ppv','feuds','titles','hype'],t:"It's PPV week",

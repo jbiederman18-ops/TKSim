@@ -3,6 +3,7 @@
 /* Further chaos is part of the match booking. All cast entries are wrestler IDs. */
 const CHAOS_LIMIT=2;
 const CHAOS_HEAT={backup:4,fight:5,save:8,attack:9,pull:8};
+const CHAOS_FIGHT_FAT=3;
 const CHAOS_ARRIVALS=['attack','save','backup'];
 
 function chaosAllowed(m){
@@ -127,6 +128,7 @@ function applyFurtherChaos(m,plan,notes){
    notes.push(`👊 ${name(x)} runs in and lays out ${name(t)}.`);
    opponents.set(x,t);pair(x,t,CHAOS_HEAT.attack,'after a run-in attack');
   }else{
+   S.w[x].fat=clamp(S.w[x].fat+CHAOS_FIGHT_FAT,0,100);
    notes.push(`💥 ${name(x)} fights back against ${name(t)}.`);
    opponents.set(x,t);pair(x,t,CHAOS_HEAT.fight,'after fighting back');
   }
