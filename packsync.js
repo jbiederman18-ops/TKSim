@@ -12,8 +12,10 @@
      they all come again (v1205).
    - A file that fails doesn't stop the others, and is tried again later in the session.
    - If the photo storage can't be used (PSAVED is null), the photos are shown for this session and nothing is recorded.
+   - vNEXT: a device that had the photos and opens without them (PACKLOST) also keeps the pack's files in the cache 'tksim-pack',
+     so the next time it happens they come from there, not the internet. It isn't told they were "added": it had them already.
    localStorage 'tksim_pack' remembers, per photo, which pack version this device has already dealt with.
-   The service worker never caches it (another site, and the photos are already stored once, in IndexedDB). */
+   The service worker never caches it (another site, and the photos are already stored once, in IndexedDB); it only leaves 'tksim-pack' alone. */
 const PACK_KEY='tksim_pack';
 /* a file of the pack in Firebase Storage (public read for pack/ only, see firebase/storage.rules) */
 function packUrl(f){const b=window.TK_FIREBASE&&TK_FIREBASE.storageBucket;return b?'https://firebasestorage.googleapis.com/v0/b/'+b+'/o/'+encodeURIComponent('pack/'+f)+'?alt=media':null}
@@ -42,7 +44,17 @@ async function packIndex(){
   catch(e){if(e.status!==404&&e.status!==403)throw e;if(localStorage.getItem(PACK_KEY+'2'))return null/* it was there before: don't go back to the big ones */}
  const ix=await packJson(packUrl('index.json'),'no-cache');return ix&&Array.isArray(ix.chunks)?ix.chunks.map(c=>({f:c.f,p:Object.entries(c.h),json:1})):null}
 /* one file's photos, as data URLs by key */
-async function packFile(file){const b=await packBlob(packUrl(file.f));if(file.json)return new Response(b).json();
+async function packFile(file){const kept=await packCopy(file.f);
+ if(kept)try{const o=await packRead(file,kept);PACKFROM.copy++;return o}catch(e){}/* a broken copy: download it */
+ const b=await packBlob(packUrl(file.f)),o=await packRead(file,b);PACKFROM.net++;
+ if(PACKLOST)try{await (await caches.open('tksim-pack')).put(file.f,new Response(b))}catch(e){}/* no room: it downloads again next time */
+ return o}
+/* PACKLOST: this device had the photos, and nearly all were gone when the game opened. PACKFROM: where this session's files came from */
+let PACKLOST=null;const PACKFROM={copy:0,net:0};
+async function packCopy(f){if(!PACKLOST||!window.caches)return null;try{const r=await (await caches.open('tksim-pack')).match(f);return r?await r.blob():null}catch(e){return null}}
+/* copies of files the pack no longer has */
+async function packTidy(ix){try{if(!await caches.has('tksim-pack'))return;const c=await caches.open('tksim-pack'),now=new Set(ix.map(x=>new URL(x.f,location.href).href));for(const r of await c.keys())if(!now.has(r.url))await c.delete(r)}catch(e){}}
+async function packRead(file,b){if(file.json)return new Response(b).json();
  const a=new Uint8Array(await b.arrayBuffer()),o={};let at=0;if(a.length!==file.p.reduce((n,x)=>n+x[2],0))throw new Error('photo pack: '+file.f+' is cut short');
  for(const [k,,len,tk] of file.p){let s='';const end=at+len;for(;at<end;at+=32768)s+=String.fromCharCode.apply(null,a.subarray(at,Math.min(end,at+32768)));at=end;
   o[k]='data:image/webp;'+(tk?'tk='+tk+';':'')+'base64,'+btoa(s)}
@@ -58,9 +70,13 @@ async function loadPhotoPack(){if(typeof fetch==='undefined'||!packUrl(''))retur
   /* want: each photo's real version, the last one listed. small: the one that comes before it, if there is one */
   const want={},small={};ix.forEach(c=>c.p.forEach(([k,h])=>{if(want[k])small[k]=want[k];want[k]=h}));
   const had=Object.keys(seen).filter(k=>want[k]&&!k.startsWith('cut:'));
-  if(had.length>=20&&had.filter(k=>IMG[k]!=null).length<had.length*.1)seen={};
+  const gone=had.length>=20&&had.filter(k=>IMG[k]!=null).length<had.length*.1;if(gone)seen={};
+  /* decided once, at launch. 'tksim_pack3' (the whole pack was here) says so when localStorage had no room for the list */
+  if(PACKLOST===null){const all=Object.keys(want).filter(k=>!k.startsWith('cut:'));let whole=false;try{whole=!!localStorage.getItem(PACK_KEY+'3')}catch(e){}
+   PACKLOST=mem||gone||whole&&all.filter(k=>IMG[k]!=null).length<all.length*.1}
+  packTidy(ix);const whole=()=>{if(!mem)try{lsPut(PACK_KEY+'3','1')}catch(e){}};
   const keys=Object.keys(want).filter(k=>seen[k]!==want[k]).sort((a,b)=>a.startsWith('cut:')-b.startsWith('cut:'));
-  if(!keys.length)return true;
+  if(!keys.length){whole();return true}
   /* was: what each photo to fetch looked like, so one the player changes or removes meanwhile is left alone */
   const take=new Set(),was={};let i=0;
   for(const k of keys){if(++i%20===0)await new Promise(r=>setTimeout(r,0));/* hashing ~100 KB strings: let the game breathe */
@@ -72,7 +88,7 @@ async function loadPhotoPack(){if(typeof fetch==='undefined'||!packUrl(''))retur
    const hh=packHash(have);
    if(hh!==want[k]&&(seen[k]&&hh===seen[k]||hh===small[k]))take.add(k);/* an older pack photo, or the small one: update it */
    else seen[k]=want[k]/* already have it, or it's the player's own */}
-  keep();if(!take.size)return true;
+  keep();if(!take.size){whole();return true}
   /* a small version is only for a wrestler with no photo yet */
   const needs=(k,h)=>take.has(k)&&(h===want[k]||was[k]==null);
   const files=ix.filter(c=>c.p.some(([k,h])=>needs(k,h)));let bad=0,drawn=0;
@@ -88,8 +104,9 @@ async function loadPhotoPack(){if(typeof fetch==='undefined'||!packUrl(''))retur
    got.forEach(([k,h])=>{if(k.startsWith('cut:')&&IMG[k]==null){left=true;return}/* its card photo hasn't come yet (cut.js dropped it) */
     seen[k]=h;if(!k.startsWith('cut:')){if(old[k]==null)added.add(k);was[k]=c[k]}});keep();
    if(Date.now()-drawn>4000||!i){drawn=Date.now();packShow()}}
+  if(!left)whole();
  }catch(e){console.warn('photo pack',e);left=true}
- const n=added.size;if(drew&&S)try{render()}catch(e){}if(n)toast(`📸 ${n} shared photo${n>1?'s':''} added.`);
+ const n=added.size;if(drew&&S)try{render()}catch(e){}if(n&&!PACKLOST)toast(`📸 ${n} shared photo${n>1?'s':''} added.`);
  return !left}
 /* photos so far, while the rest download: on the menu, or on a screen nobody is in the middle of using */
 function packShow(){try{if(typeof titleUp==='function'&&titleUp())titleRefresh();else if(S&&!busy()&&!(typeof LIVE!=='undefined'&&LIVE))render()}catch(e){}}

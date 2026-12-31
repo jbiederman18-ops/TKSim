@@ -13,10 +13,11 @@ self.addEventListener('install', e => {
   self.skipWaiting();
 });
 
-// tksim-hand is the main menu's small card pictures (title.js): it outlives every version.
+// These outlive every version: tksim-hand is the main menu's small card pictures (title.js), tksim-pack a second copy of the
+// shared photos on a device that loses them (packsync.js).
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== 'tksim-hand').map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== 'tksim-hand' && k !== 'tksim-pack').map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 

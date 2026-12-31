@@ -808,6 +808,8 @@ function loadImg(){IMGREADY=(async()=>{let fromLS={},ok=false,shown=Date.now();c
  const got=b=>{for(const k in b)if(!(k in IMG))IMG[k]=b[k];if(Date.now()-shown>700&&typeof packShow==='function'&&document.readyState!=='loading'){shown=Date.now();packShow()}};
  for(let i=0;i<3&&!ok;i++){if(i)await new Promise(r=>setTimeout(r,i*500));
   try{await idbAll(db,got);
+   /* vNEXT: empty on a device that had them all: open it afresh and look once more before believing it */
+   if(!i&&!Object.keys(db).length&&localStorage.getItem('tksim_pack3')){const p=PDB;PDB=null;p&&p.then(d=>d.close()).catch(()=>{});await new Promise(r=>setTimeout(r,300));await idbAll(db,got)}
    if(Object.keys(fromLS).length){const puts=Object.entries(fromLS).filter(([k])=>!db[k]);await idbWrite(puts,[]);puts.forEach(([k,v])=>{db[k]=v;if(!(k in IMG))IMG[k]=v});try{localStorage.removeItem(KEY+'_img')}catch(e){}}
    ok=true}catch(e){PDB=null;console.warn('photo storage',e)}}
  PHT.all=performance.now();

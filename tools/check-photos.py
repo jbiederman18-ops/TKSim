@@ -6,6 +6,7 @@ launch, a relaunch, a photo the player deleted, storage that was wiped, fails on
 file, a file that fails once, a connection that never answers, a photo saved before the others have loaded, slow storage,
 where the menu's cards come first, a first request to open it that never answers, and the small copies of the menu's cards:
 kept even when the game is closed right after they show, shown while the storage is silent, replaced when their photo is gone, and saved even when there's no room left for saved games.
+loses-photos loses them every time it closes: they download once more, then come from a second copy, and aren't called new.
 game-first is a saved game: its roster's photos come first, before the menu, and a save partway through loses nothing.
 small-first, upgrade and no-webp are about the pack itself: small versions come before the real ones and a photo changed in
 between is left alone; a device with the first (JPEG) pack gets the WebP one and keeps its cut-outs; a browser without WebP,
@@ -119,7 +120,7 @@ DISK = """new Promise((res,rej)=>{const r=indexedDB.open('allelitegm',1);r.onerr
 
 async def main():
     from playwright.async_api import async_playwright
-    http.server.ThreadingHTTPServer.request_queue_size = 256  # nineteen games open at once; the usual queue of 5 stalls some
+    http.server.ThreadingHTTPServer.request_queue_size = 256  # twenty games open at once; the usual queue of 5 stalls some
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler)
     srv.daemon_threads = True
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -177,6 +178,9 @@ async def main():
             await until(pg, case, "document.querySelectorAll('#ttl .tkc img[data-ph]').length===5", 5, 'the menu has no photo cards')
             return c, pg
 
+        WIPE = "(async()=>{(await idb()).close();await new Promise((r,j)=>{const q=indexedDB.deleteDatabase('allelitegm');q.onsuccess=r;q.onerror=q.onblocked=j})})()"
+        TOLD = "document.querySelector('#toast').textContent.includes('added')"
+
         async def relaunch():
             case = 'relaunch'
             c, pg = await filled(case)
@@ -192,12 +196,39 @@ async def main():
         async def wiped():
             case = 'wiped'
             c, pg = await filled(case)
-            await pg.evaluate("(async()=>{(await idb()).close();await new Promise((r,j)=>{const q=indexedDB.deleteDatabase('allelitegm');q.onsuccess=r;q.onerror=q.onblocked=j})})()")
+            await pg.evaluate(WIPE)
             await pg.close()
             pg = await launch(c, case)
             await until(pg, case, ALL, 20, 'lost photos were not downloaded again')
             st = await pg.evaluate(STATE)
             expect(case, st['saved'] == len(ids) and st['real'] == 5, 'not saved, or no photo cards', st)
+
+        async def loses_photos():
+            """A device that loses its photos every time it closes downloads them once more, then uses its second copy, and never says they were added"""
+            case = 'loses-photos'
+            c, pg = await filled(case)
+            await until(pg, case, TOLD, 3, 'a new device was not told its photos were added')
+            await pg.evaluate("localStorage.removeItem('tksim_pack')")  # no room for the list, as with many saved games
+            for i in range(3):
+                await pg.evaluate(WIPE)
+                await pg.close()
+                before = downloads(case)
+                pg = await launch(c, case)
+                await until(pg, case, ALL, 20, 'lost photos did not come back')
+                await pg.wait_for_timeout(300)
+                st = await pg.evaluate(STATE)
+                expect(case, st['saved'] == len(ids) and not await pg.evaluate(TOLD), 'not saved, or announced as new', st)
+                expect(case, (downloads(case) == before) == (i > 0), f'loss {i + 1}: {downloads(case) - before} downloads', st)
+                says = await pg.evaluate("titleSaves(),document.querySelector('#modal').textContent")
+                expect(case, ('second copy' if i else 'downloaded again') in says, 'Saves & backups does not say what happened', says[-400:])
+                if i == 1:  # one copy is damaged: only that file downloads
+                    await pg.evaluate("caches.open('tksim-pack').then(c=>c.put('b-0.bin',new Response('x')))")
+                    await pg.evaluate(WIPE)
+                    await pg.close()
+                    before = downloads(case)
+                    pg = await launch(c, case)
+                    await until(pg, case, ALL, 20, 'a damaged copy left photos missing')
+                    expect(case, downloads(case) == before + 1, f'a damaged copy: {downloads(case) - before} downloads', st)
 
         async def open_fails_once():
             case = 'open-fails-once'
@@ -438,7 +469,7 @@ async def main():
             except Exception as e:
                 problems.append(f'{name}: {e}')
         await asyncio.gather(*[run(n, j) for n, j in (
-            ('relaunch', relaunch()), ('wiped', wiped()), ('open-fails-once', open_fails_once()),
+            ('relaunch', relaunch()), ('wiped', wiped()), ('loses-photos', loses_photos()), ('open-fails-once', open_fails_once()),
             ('never-opens', storage_out('never-opens', "throw new Error('lost')")),
             ('never-answers', storage_out('never-answers', 'return {}')),
             ('slow', slow()), ('fails-once', fails_once()), ('stalled', stalled()), ('early-save', early_save()),
@@ -448,7 +479,7 @@ async def main():
         await b.close()
     for x in problems:
         print('✗', x)
-    print('Photos ✓ 19 cases' if not problems else f'{len(problems)} problem(s)')
+    print('Photos ✓ 20 cases' if not problems else f'{len(problems)} problem(s)')
     return 1 if problems else 0
 
 
