@@ -40,13 +40,16 @@ FEATURES = {
     'packsync.js': ('photos',),
     'title.js': ('photos',),
 }
+# Photo and menu files: they can't change ratings, money or what a league sends, so no balance or league checks. title.js also
+# opens and joins leagues: SYMBOL_CHECKS adds the league checks back when the changed lines name one of those functions.
+PHOTO_ONLY = ('packsync.js', 'title.js')
 # Checks that measure something a person has to judge, so the batch can't run them.
 BY_HAND = {f: 'python3 tools/bout-check.py (changed moves or poses)' for f in ('bout.js', 'boutspec.js', 'boutteam.js')}
 # Release stamps and text the boot check already covers.
 QUIET = ('sw.js', 'howto.js')
 # GitHub runs these two on every push that touches the game (docs/checks.md): run them here only for what they test.
-CI_NOTE = ('GitHub runs tutorial and camp on the push. Add tutorial if a screen a tour stop points at changed, '
-           'camp if a system a camp line describes changed.')
+CI_NOTE = ('GitHub runs tutorial and camp on the push. Leave them out here unless this change is theirs: add tutorial if a screen a tour stop points at changed, '
+           'or camp if a system a camp line describes changed.')
 # index.html owns many unrelated systems. Select all feature checks as candidates,
 # then require explicit review rather than guessing from a filename.
 BROAD = ('arcs', 'arcs-aged', 'mandates', 'choices', 'pitches', 'agents', 'visitors',
@@ -85,6 +88,7 @@ SYMBOL_CHECKS = (
     (r"\b(?:CRISES|crisisCtx)\b", ("choices",)),
     (r"\b(?:PITCHES|pitchChoices|pitchChoose)\b", ("pitches",)),
     (r"\b(?:remapKeys|liftPriv|mpAdvance|mpViewSig|lgRvSet)\b", ("league", "league-audit")),
+    (r"\b(?:mpOpen|mpJoin|mpJoinForm|mpHostForm|mpGames|mpFetch|mpSolo)\b", ("league", "league-audit")),
     (r"\b(?:draftPick|draftChoice|finishDraft|simDraft)\b", ("draft", "league-redraft", "league-draft")),
     (r"\b(?:endWeek|SEASON_MID|redraft)\b", ("same", "league-redraft", "league-midseason")),
     (r"\b(?:arcAskPicks|ARCS|arcOffer|arcFill)\b", ("arcs", "arcs-aged")),
@@ -112,7 +116,7 @@ def symbol_recommendations(changed):
 
 def recommend(paths, intent, stamped=()):
     """stamped: files whose only change is the version number."""
-    checks, notes, unowned, visual = set(), [], [], []
+    checks, notes, unowned, visual, code = set(), [], [], [], False
     if not paths:
         return [], ['No changed files; select checks manually for previously committed work.']
     for path in paths:
@@ -136,12 +140,15 @@ def recommend(paths, intent, stamped=()):
         if p.suffix in ('.js', '.html', '.css'):
             if path in QUIET or path in stamped:
                 continue
-            checks.update(('league', 'league-audit'))
+            code = True
+            # style alone can't change what a league sends or when it redraws
+            if p.suffix != '.css' and path not in PHOTO_ONLY:
+                checks.update(('league', 'league-audit'))
             if path in BY_HAND:
                 notes.append(f'Run by hand: {BY_HAND[path]}')
             if intent == 'refactor':
                 checks.update(('same', 'screens'))
-            elif intent == 'gameplay' and p.suffix != '.css':
+            elif intent == 'gameplay' and p.suffix != '.css' and path not in PHOTO_ONLY:
                 checks.add('balance')
             if intent != 'visual':
                 checks.update(FEATURES.get(path, ()))
@@ -157,6 +164,6 @@ def recommend(paths, intent, stamped=()):
         notes.append('Review affected systems and add their checks: ' + ', '.join(unowned))
     if visual:
         notes.append('Confirm visual-only (no logic or state change): ' + ', '.join(visual))
-    if 'league' in checks and not {'tutorial', 'camp'} <= checks:
+    if code and not {'tutorial', 'camp'} <= checks:
         notes.append(CI_NOTE)
     return sorted(checks), notes

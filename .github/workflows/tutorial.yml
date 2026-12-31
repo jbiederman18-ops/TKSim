@@ -4,6 +4,10 @@ on:
     branches: [main]
     paths: ['index.html', '*.js', '*.css', '*.png', '*.jpg', '*.jpeg', '*.gif', '*.webp', '*.svg', '*.webmanifest', 'fonts/**', 'sfx/**', 'tools/check-tutorial.py', 'tools/check-camp.py', 'tools/check-boot.py', 'tools/check-batch.py', 'tools/check_plan.py', 'tools/baseline_cache.py', 'tools/browser.py', 'tools/test-check-tools.py', 'tools/check-same.py', 'tools/arc-sweep.py', '.github/workflows/tutorial.yml']
   workflow_dispatch:
+# A newer push includes the older one: stop checking a build that's already been replaced
+concurrency:
+  group: tutorial-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

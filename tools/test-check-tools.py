@@ -67,6 +67,18 @@ class CheckTools(unittest.TestCase):
         checks, _ = recommend(['style.css'], 'refactor')
         self.assertTrue({'boot', 'same', 'screens'} <= set(checks))
 
+    def test_photo_and_style_only(self):
+        for paths, intent in ((['packsync.js', 'title.js'], 'gameplay'), (['title.js'], 'visual'), (['style.css'], 'visual'), (['style.css'], 'refactor')):
+            checks, notes = recommend(paths, intent)
+            self.assertIn('boot', checks)
+            self.assertFalse({'league', 'league-audit', 'balance'} & set(checks), paths)
+            self.assertTrue(any('tutorial and camp' in n for n in notes))
+        self.assertIn('photos', recommend(['packsync.js'], 'gameplay')[0])
+        # any other game file alongside brings them back, and so does a line of title.js that opens a league
+        self.assertTrue({'league', 'league-audit', 'balance'} <= set(recommend(['packsync.js', 'cards.js'], 'gameplay')[0]))
+        self.assertIn('league', recommend(['style.css', 'cards.js'], 'visual')[0])
+        self.assertIn('league', symbol_recommendations("hookStep('mpJoin',"))
+
     def test_ambiguous(self):
         for name in ('index.html', 'unknown.js'):
             checks, notes = recommend([name], 'gameplay')
