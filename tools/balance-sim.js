@@ -315,7 +315,7 @@ window.SIM = async function (opt) {
       /* opt.invest: spend the bank on the best free agent the weekly budget can carry (sealed-bid stars at their asking price) */
       if (opt.invest && S.phase === 'season' && owned('p').length < 30) { const room = weekEst('p') * opt.invest - payroll('p');
         const fa = Object.values(S.w).filter(w => !w.own && !w.inj && onMarket(w) && mkt(w) <= room).sort((a, b) => b.pop - a.pop)[0];
-        if (fa && fa.pop >= 60 && S.money.p - signCost(fa) >= econCap() * 1.5) { faSpend += signCost(fa); S.money.p -= signCost(fa); fa.sal = mkt(fa); fa.own = 'p'; fa.con = 26; fa.mor = 80; fa.fee = 0; fa.deb = AW(); signed++ } }
+        if (fa && fa.pop >= 60 && S.money.p - signCost(fa) >= econCap() * (opt.reserve == null ? 1.5 : opt.reserve)) { faSpend += signCost(fa); S.money.p -= signCost(fa); fa.sal = mkt(fa); fa.own = 'p'; fa.con = 26; fa.mor = 80; fa.fee = 0; fa.deb = AW(); signed++ } }
       if (owned('p').length < 22) { const fa = Object.values(S.w).filter(w => !w.own && onMarket(w) && !dealNeedsOffer(w)).sort((a, b) => ovr(b) - ovr(a))[0]; if (fa && S.money.p > signCost(fa) * 3) sign(fa.id) }
       // book: the checklist first, then the assistant
       /* a mandate-first player names a tournament field that leaves the people in their arcs free */

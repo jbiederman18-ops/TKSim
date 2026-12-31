@@ -36,7 +36,7 @@ def port():
     s = socket.socket(); s.bind(('127.0.0.1', 0)); p = s.getsockname()[1]; s.close(); return p
 
 
-async def run(games, weeks, diff, invest, log, pre=None):
+async def run(games, weeks, diff, invest, log, pre=None, reserve=1.5):
     from playwright.async_api import async_playwright
     pt = port(); srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(pt), '-d', ROOT, '--bind', '127.0.0.1'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(1); res = {}
@@ -53,7 +53,7 @@ async def run(games, weeks, diff, invest, log, pre=None):
                         await pg.goto(f'http://127.0.0.1:{pt}/index.html'); await pg.wait_for_timeout(800)
                         if pre: await pg.add_script_tag(content=pre)
                         await pg.add_script_tag(content=SIM)
-                        o = {'diff': diff, 'weeks': weeks, 'spend': True, 'checklist': True, 'draft': STRATS[name], 'invest': invest, 'logWeeks': log}
+                        o = {'diff': diff, 'weeks': weeks, 'spend': True, 'checklist': True, 'draft': STRATS[name], 'invest': invest, 'reserve': reserve, 'logWeeks': log}
                         r = await pg.evaluate(f'SIM({json.dumps(o)})')
                     except Exception as e:
                         r = {'seasons': [], 'errs': ['runner: ' + str(e)[:200]], 'wlog': [], 'draft': {}}
@@ -110,6 +110,7 @@ def main():
     ap.add_argument('--games', type=int, default=24); ap.add_argument('--seasons', type=int, default=3)
     ap.add_argument('--diff', choices=['easy', 'normal', 'hard'], default='normal')
     ap.add_argument('--invest', type=float, default=1.0, help='free agents signed while payroll stays under this share of weekly income (0 = never)')
+    ap.add_argument('--reserve', type=float, default=1.5, help='caps of money kept in the bank before signing free agents (.4 = a newcomer who spends the savings)')
     ap.add_argument('--log', type=int, default=12, help='season-1 weeks in the early-week table')
     ap.add_argument('--early', action='store_true', help='also the draft and early-week money tables')
     ap.add_argument('--strats', default='auto,random', help='all, or a comma-separated subset of: ' + ', '.join(STRATS))
@@ -121,7 +122,7 @@ def main():
         keep = [x.strip() for x in a.strats.split(',')]
         for k in list(STRATS):
             if k not in keep: del STRATS[k]
-    t = time.time(); res = asyncio.run(run(a.games, a.seasons * 17, a.diff, a.invest, a.log, pre))
+    t = time.time(); res = asyncio.run(run(a.games, a.seasons * 17, a.diff, a.invest, a.log, pre, a.reserve))
     print(f'{sum(len(v) for v in res.values())} games in {round(time.time() - t)}s ({a.diff})\n'); report(res, a.log, a.early)
     if a.dump: json.dump(res, open(a.dump, 'w'))
 
