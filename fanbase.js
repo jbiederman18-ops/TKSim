@@ -686,7 +686,7 @@ function fbExpo(sg){const e={};const add=(g,v)=>{if(g&&g!=='cas'&&g!=='und')e[g]
  for(const g in e)e[g]=Math.min(g==='flip'?1.4:g==='beef'&&meat?FB_MEAT:FB_CAP,e[g]);return e}
 function fbExpect(g,b){return FB_XHOLD?FB_X0+(g==='cas'?0:fbP(g).bar):(S.fbx?.[b]?.[g]||FB_X0)}
 /* Book's Expected crowd draw. The card as booked is settled by fbCalc itself, the same call the show makes, once for each of
-   FB_LUCK's fixed nights, so the status is the verdict the reveal is most likely to give and `close` marks one that luck can tip.
+   FB_LUCK's fixed nights, so the status is the verdict the reveal is most likely to give and `close` says which way luck could tip it ('up' or 'down', else false).
    Finishes, run-ins, follow-ups and cash-ins air as booked, promos have no luck, and a promo's heat counts for the matches after it.
    Only match luck, creative control, match surprises and open challenges are left to the night. */
 const FB_NIGHTS=40,FB_CLOSE=.7;
@@ -780,6 +780,8 @@ function fbBookCash(m,belt){
  return c.w?{st:.5,belt:on&&{crowns:true,pf:belt.pf}}:{st:.25};
 }
 const FB_BOOK_LV={'Loved it':2,'Big draw':2,'Wanted more':1,'On board':1,'Let down':0,'Ignored':0,'Tuned out':0};
+/* which way luck is likelier to move a close one: 'up' or 'down' (down on a tie) */
+const fbBookLean=(t,vd)=>Object.entries(t).reduce((a,[x,n])=>a+n*Math.sign(FB_BOOK_LV[x]-FB_BOOK_LV[vd]),0)>0?'up':'down';
 /* Watching or Hooked, the casuals are staying: Book calls both On board */
 const fbBookVd=(g,vd)=>g==='cas'&&(vd==='Watching'||vd==='Hooked')?'On board':vd;
 /* a style crowd with nothing on the card for them */
@@ -844,7 +846,7 @@ function fbBookCoverage(card,show){
   const [vd,n]=Object.entries(tally[g]).sort((a,b)=>b[1]-a[1])[0];
   const notes=[],note=(tone,text,slots=[])=>notes.push({tone,text,slots});
   const promoOnly=vd==='Watching';
-  const crowd=out[g]={vd,level:promoOnly?0:FB_BOOK_LV[vd],close:segs.length>0&&n/FB_NIGHTS<FB_CLOSE,notes,unfinished,promoAppearance:promoOnly};
+  const crowd=out[g]={vd,level:promoOnly?0:FB_BOOK_LV[vd],close:segs.length>0&&n/FB_NIGHTS<FB_CLOSE&&fbBookLean(tally[g],vd),notes,unfinished,promoAppearance:promoOnly};
   /* a taste that still loses fans on most nights: warn once the card is full */
   if(vd==='Wanted more'&&!unfinished&&loses[g]>FB_NIGHTS/2){crowd.loses=true;crowd.level=0}
   const d=said[g][vd];
