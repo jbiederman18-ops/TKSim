@@ -134,7 +134,7 @@ Fresh-start sheet (makeover, new ring name, face/heel) before a call-up or a pro
 
 ## `firstnight.js`
 
-Home's checklist for a new career's first month. Week 1 shows equal Crown tonight and Build to buttons for the vacant world title, with the first PPV deadline. The network executive also explains the rewards (`crownWays`, index.html). Home tracks the chosen title plan and links to its scheduled segment through the first PPV. The PPV checklist shows the title match and offers to book it if unsigned
+Home's checklist for a new career's first month. Week 1 shows equal Crown tonight and Build to buttons for the vacant world title, with the first PPV deadline. The network executive explains the rewards (`crownWays`, index.html), so Home shows the buttons without them; they appear under the buttons only when the first mandate is a different one (`crownAsked`). Home tracks the chosen title plan and links to its scheduled segment through the first PPV. The PPV checklist shows the title match and offers to book it if unsigned
 
 ## `history.js`, `hype.js`, `titlepic.js`
 

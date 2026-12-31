@@ -59,7 +59,8 @@ function fnSteps(){/* the belts start vacant; a week 1 save from v1078–v1093 m
    if(build&&!cb)return {...build,any:1};
    return {ok:!!cb,any:1,t:`Crown a champion${deadline?` by ${esc(deadline)}`:''}`,
     s:cb?'A vacant title is on the line tonight.':deadline?`${esc(deadline)} is in Week ${due}.${choice?.pv?' Either route can meet the deadline.':''}`:'',
-    acts:!cb&&choice?crownActs(choice.t,choice.pv):null,on:cb||choice?'':"go('titles')"}})()].concat([
+    /* just the buttons when the network's executive has explained both ways (crownWays) */
+    acts:!cb&&choice?crownActs(choice.t,choice.pv).map(a=>crownAsked()?a.slice(0,2):a):null,on:cb||choice?'':"go('titles')"}})()].concat([
   {ok:full,t:'Fill the card',s:`${typeof cardMatches==='function'?cardMatches(false):3} matches and the promos. Face against heel, and a match for every crowd.`,on:full?'':"go('book')"},
   liveLine(false,'Beat 3½★ in a segment and its crowd grows.')]).sort((a,b)=>(a.any||0)-(b.any||0))}
 
