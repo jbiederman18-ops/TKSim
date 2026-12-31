@@ -24,7 +24,7 @@ Arcs see every run-in in the segment through `aSegMatch().ris`, and road.js coun
 
 ## `fanbase.js`
 
-Fan groups and the fan engine (`fgOf`, `S.fb`, `fbCalc`/`fbApply` from airPair, Crowd read, X Redditino results). Airing captures `fbHeat` before match settlement and passes it to `fbSeg` for Casual story pull. Match previews read the current heat. `fbBookCoverage` (Book's Expected crowd draw) builds the segments that would air (`fbBookSegs`: preview ratings plus known debut, chant and arc bonuses via `arcPeek`), then runs `fbCalc` over `FB_NIGHTS` fixed luck rolls and shows the likeliest verdict, marked close under `FB_CLOSE`. Its reasons read `res.dt`, what `fbCalc` judged each verdict on. Add any new certain star bonus in airPair to `fbBookSegs` too. Details: docs/systems.md
+Fan groups and the fan engine (`fgOf`, `S.fb`, `fbCalc`/`fbApply` from airPair, Crowd read, X Redditino results). Airing captures `fbHeat` before match settlement and passes it to `fbSeg` for Casual story pull. Match previews read the current heat. `fbBookCoverage` (Book's Expected crowd draw) builds the segments that would air (`fbBookSegs`: preview ratings plus known debut, chant and arc bonuses via `arcPeek`), then runs `fbCalc` over `FB_NIGHTS` fixed luck rolls and shows the likeliest verdict, marked close under `FB_CLOSE`. Casuals' Watching and Hooked both read On board (`fbBookVd`); `fbCasLift` picks the hooks behind a Big draw for Book and the reveal, against `FB_CNORM`. Its reasons read `res.dt`, what `fbCalc` judged each verdict on. Add any new certain star bonus in airPair to `fbBookSegs` too. Details: docs/systems.md
 
 ## `fanview.js`
 

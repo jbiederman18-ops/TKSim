@@ -668,7 +668,7 @@ function xrBuild(o,br,own){const r=o.fb[br];const ot=(()=>{const k=Object.keys(o
  const H=xrSk().H;const handle=g=>{const l=H[g].filter(h=>!hs.has(h));const h=xrRand(l.length?l:H[g]);hs.add(h);return h};
  const add=(g,banks,w)=>{const x=xrPick(g,banks,ctx(g),used);if(x)posts.push({g,h:handle(g),x,w})};
  FB_G.forEach(g=>{const v=fbVd(r,g)[0],D=d(g),c=ctx(g).c,M=!!c.A;const w=Math.abs(D)+1;
-  if(g==='cas'){if(v==='Hooked'){const y=(r.wy&&r.wy.cas)||'';const k=/feud|stor/i.test(y)?'story':/star power|favorite stars|their kind of stars/i.test(y)?'stars':/title/.test(y)?'titles':/match types/.test(y)?'spec':'love';add(g,M?[k,'loveM','love']:[k,'love'],w)}
+  if(g==='cas'){if(v==='Hooked'||v==='Big draw'){const y=(r.wy&&r.wy.cas)||'';const k=/feud|stor/i.test(y)?'story':/star power|favorite stars|their kind of stars/i.test(y)?'stars':/title/i.test(y)?'titles':/match types/i.test(y)?'spec':'love';add(g,M?[k,'loveM','love']:[k,'love'],w)}
    else if(v==='Watching')add(g,['meh'],w*.6);else if(v==='Tuned out'){const y=(r.wy&&r.wy.cas)||'';const n=(y.match(/needed (.*)/)||[])[1]||'';
     const k=/up to your usual/.test(y)?'hateQ':/star power/.test(y)?'hateS':/^bigger stars/.test(n)?'hateS':/^a hot feud/.test(n)?'hateF':/^a title/.test(n)?'hateT':/^a big match type/.test(n)?'hateX':'hate';add(g,k==='hate'?['hate']:[k,'hate'],w)}return}
   const nx=(r.nx&&r.nx[g])||'';

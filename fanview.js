@@ -82,12 +82,13 @@ let bookCrowd=null;
 hookStep('render','fanview.js',{before(){if(tab!=='book')bookCrowd=null}});
 const bookMarks={good:['▲','Positive'],bad:['▼','Drawback'],muted:['–','Context']};
 /* each status stands for one verdict in the reveal (fbVerdict, fbCasVerdict) */
-const bookWords={'Loved it':'Looks strong','Let down':'May let them down','Ignored':'No clear draw','Hooked':'Draw booked','Watching':'Just enough','Tuned out':'Not enough yet'};
-function bookStatus({vd,taste,close,promoAppearance}){
+const bookWords={'Loved it':'Looks strong','Let down':'May let them down','Ignored':'No clear draw','Big draw':'Big draw','On board':'On board','Tuned out':'May tune out'};
+function bookStatus({vd,taste,close,unfinished,promoAppearance}){
+ if(vd==='Tuned out'&&unfinished)return 'Not enough yet';
  const word=promoAppearance?'Promo appearance':vd==='Wanted more'?(taste?'A taste':'Just short'):bookWords[vd];
  return word+(close?' · Close call':'');
 }
-const bookMark=detail=>detail.promoAppearance?'Promo':detail.vd==='Let down'?'▼':'<i></i><i></i>';
+const bookMark=detail=>detail.promoAppearance?'Promo':detail.vd==='Let down'||detail.vd==='Tuned out'&&!detail.unfinished?'▼':'<i></i><i></i>';
 function bookRead(panel,rord,coverage){
  const read=panel.querySelector('#fb-book-read');
  const detail=coverage[bookCrowd];
