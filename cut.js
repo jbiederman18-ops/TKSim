@@ -64,7 +64,7 @@ function cutSync(){try{for(const id in PEND){if(IMG[id]===PEND[id].from){IMG['cu
 hookStep('saveImg','cut.js: kept cut-outs',{before(){cutSync()}});
 hookStep('saveImgNow','cut.js: kept cut-outs',{before(){cutSync()}});
 window.photoHasCut=hasCut;
-/* vNEXT: the shared pack put another version of the same card photo in place (packsync.js): its cut-out goes with it */
+/* v1216: the shared pack put another version of the same card photo in place (packsync.js): its cut-out goes with it */
 window.cutMove=(id,from)=>{const q='cut:'+id,c=IMG[q];if(c&&IMG[id]&&cutTk(c)===tkOf(from))IMG[q]=c.replace(/;tk=[a-z0-9]+/,';tk='+tkOf(IMG[id]))};
 /* ---- showing it: in an All Stars game a card with a kept cut-out is rebuilt on the laser grid, once per photo per
    session (as a blob link), and swapped into the page when it's ready. Everything else shows the saved card photo. ---- */

@@ -3,7 +3,7 @@
    the repo before). tools/photo-pack.py writes it from a Photo Studio export into build/pack/, and you upload that. The device imports what it's missing at launch, or as soon as the title hand needs it (IMG, IndexedDB),
    exactly like importing the pack by hand: card photos, All Stars photos, cut-outs and belts. The index lists every
    photo with a hash of its data URL, and only the files holding something new are downloaded.
-   - vNEXT: photos come as WebP (index2.json, b-*.bin: the pictures' own bytes, a quarter of the size). First a small
+   - v1216: photos come as WebP (index2.json, b-*.bin: the pictures' own bytes, a quarter of the size). First a small
      version of every wrestler and belt, then the real ones in their place, then the cut-outs. A browser without WebP
      gets the first pack (index.json, p-*.json: JPEG), and so does everyone until the new one is online.
    - A player's own photo always wins. A photo the pack put there is replaced when the pack updates it.
