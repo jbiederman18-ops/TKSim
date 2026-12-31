@@ -37,6 +37,8 @@ FEATURES = {
     'opps.js': ('choices',),
     'tutorial.js': ('tutorial',),
     'camp.js': ('camp',),
+    'packsync.js': ('photos',),
+    'title.js': ('photos',),
 }
 # Checks that measure something a person has to judge, so the batch can't run them.
 BY_HAND = {f: 'python3 tools/bout-check.py (changed moves or poses)' for f in ('bout.js', 'boutspec.js', 'boutteam.js')}
@@ -52,7 +54,7 @@ BROAD = ('arcs', 'arcs-aged', 'mandates', 'choices', 'pitches', 'agents', 'visit
          'league-redraft', 'league-midseason', 'league-faoffer', 'league-traitgoals')
 TOOL_CHECKS = {
     'check-boot.py': ('boot',), 'check-tutorial.py': ('tutorial',),
-    'check-camp.py': ('camp',), 'check-same.py': ('same',), 'check-screens.py': ('screens',),
+    'check-camp.py': ('camp',), 'check-photos.py': ('photos',), 'check-same.py': ('same',), 'check-screens.py': ('screens',),
     'balance-sweep.py': ('balance',), 'balance-sim.js': ('balance', 'same', 'draft', 'star-push', 'mandates'),
     'draft-sweep.py': ('draft',), 'check-mandates.py': ('mandates',),
     'arc-sweep.py': ('arcs', 'arcs-aged'), 'arc-sweep.js': ('arcs', 'arcs-aged'),
@@ -76,6 +78,7 @@ def changed_paths(baseline):
 # Supplement paths with known shared engine symbols in changed lines. This intentionally
 # over-selects; renamed functions or indirect effects still require manual review.
 SYMBOL_CHECKS = (
+    (r"\b(?:loadImg|saveImg|saveImgNow|idb|idbAll|idbWrite|PSAVED|IMGREADY)\b", ("photos",)),
     (r"\b(?:MANDS|mandHow|mandAccept)\b", ("mandates",)),
     (r"\b(?:askSal|signCost|CON_LENS)\b", ("deal-odds", "agents", "league-faoffer")),
     (r"\b(?:TRAITS|TR_TIER|trGoalSet|trAiGoal|trBookFor)\b", ("trait-chase", "trait-worth", "league-traitgoals")),

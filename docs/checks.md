@@ -19,6 +19,7 @@ Pick the checks from the table, run them in one batch, read the summary. Read a 
 | The draft or the redraft | `draft`, `league-draft`, `league-redraft` | compare with the baseline in draft-sweep.py's docstring |
 | tutorial.js, or a screen a tour stop points at | `tutorial` | otherwise GitHub's run covers it |
 | camp.js, or a system a camp line describes | `camp` | otherwise GitHub's run covers it |
+| The shared photos, photo storage or the menu's cards (packsync.js, title.js, `loadImg`, `saveImg`) | `photos` | |
 | Finishing moves or poses (bout.js, boutspec.js, boutteam.js) | by hand: `python3 tools/bout-check.py` | a measurement, not a pass or fail |
 | The check tools themselves | `tooling`, and any check whose behavior changed | no game release |
 
@@ -42,6 +43,9 @@ A check that starts a game on real screens and isn't about the tutorial calls `t
 
 ## Boot
 `check-boot.py` checks sw.js's file list, the version numbers and stray images, then on a phone, a desktop, the All Stars roster and Meatopia: starts a game, drafts, opens every tab, a wrestler's page and a match's sheet, airs week 1, plays the reveal to the end (`srPlay` swallows its own errors, so a broken one shows as "the reveal stopped at…"), opens the results and reloads the save. It also checks that every `hookStep` registered.
+
+## Photos
+`check-photos.py` launches the game on nine made-up devices at once, with a small fake photo pack served locally: storage that was wiped, fails or never answers, slow and failing downloads, a deleted photo, and a photo saved before the others have loaded. A new way for photos to go missing belongs there as another case.
 
 ## Refactors
 `check-same.py <older-commit>` plays the same seeded games in both builds for 50 weeks, across a season end and the redraft, and compares the saves byte for byte. `--strip 'JS'` drops a field you removed on purpose. Balance only shows "within noise", so it can't prove a refactor safe.

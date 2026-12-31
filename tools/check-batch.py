@@ -28,6 +28,7 @@ PYTHON_CHECKS = {
     "tooling": ("test-check-tools.py",),
     "tutorial": ("check-tutorial.py",),
     "camp": ("check-camp.py",),
+    "photos": ("check-photos.py",),
     "same": ("check-same.py", "{baseline}"),
     "screens": ("check-screens.py", "{baseline}"),
     "balance": ("balance-sweep.py", "--compare", "{baseline}"),

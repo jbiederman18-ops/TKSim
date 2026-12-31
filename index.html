@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1204';
+const APP_VERSION='v1205';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -768,22 +768,35 @@ function mpInitSeats(n){const ids=Array.from({length:n},(_,i)=>'s'+i);S.fans={};
 let IMG={},PK=null;
 /* Photos live in IndexedDB (hundreds of MB) instead of localStorage (~5 MB, shared with the save). */
 let PDB=null,PSAVED={},IMGREADY=null;
-function idb(){if(PDB)return PDB;PDB=new Promise((res,rej)=>{if(typeof indexedDB==='undefined')return rej('no idb');const r=indexedDB.open('allelitegm',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});return PDB}
-function idbAll(){return idb().then(db=>new Promise((res,rej)=>{const o={};const t=db.transaction('img','readonly');const c=t.objectStore('img').openCursor();c.onsuccess=()=>{const k=c.result;if(k){o[k.key]=k.value;k.continue()}else res(o)};c.onerror=()=>rej(c.error)}))}
-function idbWrite(puts,dels){return idb().then(db=>new Promise((res,rej)=>{const t=db.transaction('img','readwrite');const st=t.objectStore('img');puts.forEach(([k,v])=>st.put(v,k));dels.forEach(k=>st.delete(k));t.oncomplete=()=>res();t.onerror=t.onabort=()=>rej(t.error)}))}
-function loadImg(){IMGREADY=(async()=>{let fromLS={};try{fromLS=JSON.parse(localStorage.getItem(KEY+'_img')||'{}')||{}}catch(e){}
- try{const db=await idbAll();const n=Object.keys(fromLS).length;
-  if(n){const puts=Object.entries(fromLS).filter(([k])=>!db[k]);await idbWrite(puts,[]);puts.forEach(([k,v])=>db[k]=v);try{localStorage.removeItem(KEY+'_img')}catch(e){}}
-  IMG=db;PSAVED=Object.assign({},db);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
- }catch(e){IMG=fromLS;PSAVED=null}
+/* v1205: opening and reading give up when nothing happens for a while (a phone sometimes never answers), and a failed open is
+   forgotten, so the next call opens it afresh */
+function idb(){if(PDB)return PDB;const p=new Promise((res,rej)=>{if(typeof indexedDB==='undefined')return rej('no idb');const r=indexedDB.open('allelitegm',1);let late=false;const t=setTimeout(()=>{late=true;rej('photo storage did not open')},4000);
+ r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>{clearTimeout(t);const db=r.result;if(late)return db.close();db.onclose=()=>{if(PDB===p)PDB=null};res(db)};r.onerror=()=>{clearTimeout(t);rej(r.error)}});
+ PDB=p;p.catch(()=>{if(PDB===p)PDB=null});return p}
+function idbAll(){return idb().then(db=>new Promise((res,rej)=>{const o={};let w;const wait=()=>{clearTimeout(w);w=setTimeout(()=>rej('photo storage stopped answering'),8000)};wait();const t=db.transaction('img','readonly');const c=t.objectStore('img').openCursor();c.onsuccess=()=>{const k=c.result;if(k){wait();o[k.key]=k.value;k.continue()}else{clearTimeout(w);res(o)}};c.onerror=()=>{clearTimeout(w);rej(c.error)}}))}
+function idbPut(puts,dels){return idb().then(db=>new Promise((res,rej)=>{const t=db.transaction('img','readwrite');const st=t.objectStore('img');puts.forEach(([k,v])=>st.put(v,k));dels.forEach(k=>st.delete(k));t.oncomplete=()=>res();t.onerror=t.onabort=()=>rej(t.error)}))}
+/* a phone can drop the connection while the game is in the background: open it again and try once more */
+function idbWrite(puts,dels){return idbPut(puts,dels).catch(()=>{PDB=null;return idbPut(puts,dels)})}
+/* PSAVED: what the photo storage holds, or null when it can't be used this session. PMEM: shared photos held only for this session then (packsync.js). */
+const PMEM={};
+const imgOwn=o=>JSON.stringify(Object.fromEntries(Object.entries(o).filter(([k,v])=>PMEM[k]!==v)));
+function loadImg(){IMGREADY=(async()=>{let fromLS={},db=null;try{fromLS=JSON.parse(localStorage.getItem(KEY+'_img')||'{}')||{}}catch(e){}
+ for(let i=0;i<3&&!db;i++){if(i)await new Promise(r=>setTimeout(r,i*500));
+  try{const d=await idbAll();
+   if(Object.keys(fromLS).length){const puts=Object.entries(fromLS).filter(([k])=>!d[k]);await idbWrite(puts,[]);puts.forEach(([k,v])=>d[k]=v);try{localStorage.removeItem(KEY+'_img')}catch(e){}}
+   db=d}catch(e){PDB=null;console.warn('photo storage',e)}}
+ const early=IMG;/* photos added while this was loading */
+ if(db){PSAVED=Object.assign({},db);IMG=Object.assign(db,early);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
+ else{PSAVED=null;IMG=Object.assign(fromLS,early)}
  if(S&&document.readyState!=='loading')render()/* v610: still loading? the first draw (once every file is in) shows them */})();return IMGREADY}
 /* v171: save the photos now and report whether it worked (for batches that must stop when the device is full) */
 function saveImgNow(){return (IMGREADY||Promise.resolve()).then(async()=>{const cur=IMG;
-  if(PSAVED===null){try{localStorage.setItem(KEY+'_img',JSON.stringify(cur));return true}catch(e){return false}}
+  if(PSAVED===null){try{localStorage.setItem(KEY+'_img',imgOwn(cur));return true}catch(e){return false}}
   const puts=Object.entries(cur).filter(([k,v])=>PSAVED[k]!==v),dels=Object.keys(PSAVED).filter(k=>!(k in cur));if(!puts.length&&!dels.length)return true;
   try{await idbWrite(puts,dels);puts.forEach(([k,v])=>PSAVED[k]=v);dels.forEach(k=>delete PSAVED[k]);return true}catch(e){return false}})}
-function saveImg(){const cur=IMG;(IMGREADY||Promise.resolve()).then(async()=>{
-  if(PSAVED===null){try{localStorage.setItem(KEY+'_img',JSON.stringify(cur))}catch(e){toast('Device storage is full — remove some photos.')}return}
+/* IMG is read once the saved photos are in: the empty list from before that would delete them all */
+function saveImg(){(IMGREADY||Promise.resolve()).then(async()=>{const cur=IMG;
+  if(PSAVED===null){try{localStorage.setItem(KEY+'_img',imgOwn(cur))}catch(e){toast('Device storage is full — remove some photos.')}return}
   const puts=Object.entries(cur).filter(([k,v])=>PSAVED[k]!==v),dels=Object.keys(PSAVED).filter(k=>!(k in cur));if(!puts.length&&!dels.length)return;
   try{await idbWrite(puts,dels);puts.forEach(([k,v])=>PSAVED[k]=v);dels.forEach(k=>delete PSAVED[k])}catch(e){toast("Couldn't save that photo — device storage is full.")}});
  return true}
@@ -4192,7 +4205,7 @@ async function restoreAll2(d){openModal(`<div class="h mhd">Restoring…</div><p
  /* photos */
  const img=d.img||{};const puts=Object.entries(img).filter(([k,v])=>typeof v==='string'&&v.startsWith('data:image/')&&!IMG[k]);
  if(puts.length){try{await IMGREADY}catch(e){}puts.forEach(([k,v])=>IMG[k]=v);
-  try{await idbWrite(puts,[]);puts.forEach(([k,v])=>PSAVED&&(PSAVED[k]=v))}catch(e){try{localStorage.setItem(KEY+'_img',JSON.stringify(IMG))}catch(e2){fail++}}}
+  try{await idbWrite(puts,[]);puts.forEach(([k,v])=>PSAVED&&(PSAVED[k]=v))}catch(e){try{localStorage.setItem(KEY+'_img',imgOwn(IMG))}catch(e2){fail++}}}
  openModal(`<div class="h mhd">${fail?'Restored — mostly':'All restored ✅'}</div><p>${added} game${added===1?'':'s'}${puts.length?` and ${puts.length} photo${puts.length===1?'':'s'}`:''} put back on this device.${fail?` <b>${fail} item${fail===1?'':'s'} didn't fit</b> — this device may be low on storage.`:''}</p><button class="btn" onclick="location.reload()">Open my games</button>`)}
 /* v201: cloud save, device backups and save files are one card */
 function savesCard(){const cc=cloudCard().replace(/<div class="h small">Cloud save[^<]*<\/div>/,'<div class="h small">Saves &amp; backups</div><div class="setsub">Cloud save</div>');

@@ -10,6 +10,9 @@
 (function(){
 let UP=false,BUILT='',PAGE='';/* PAGE: '' is the menu itself, 'solo' and 'league' its pages of saved games */
 let localPhotosReady=false,waitForPack=false;
+/* late: the photos have had long enough, so the menu deals what it has. KEPT: the photo hand dealt while the shared photos were still
+   arriving, held until the menu is opened again so its cards don't change with every file */
+let late=false,KEPT=null;
 const $id=id=>document.getElementById(id);
 const modalUp=()=>{const m=$id('modal');return !!m&&!m.classList.contains('hidden')};
 titleUp=()=>UP;
@@ -28,15 +31,18 @@ function stub(l,sbs){const c=l.split('|');if(!sbs)return {id:slug(c[0]),name:c[0
 /* a different hand each day, the same one all day */
 const turn=(l,n)=>{if(l.length<=n)return l;const d=Math.floor(Date.now()/864e5)*n%l.length;return Array.from({length:n},(_,i)=>l[(d+i)%l.length])};
 function hand(g){
- const loaded=live(g),meatopia=loaded&&S.sbs;
- if(!meatopia&&waitForPack&&!PACKREADY)return [];
+ const loaded=live(g),meatopia=loaded&&S.sbs,key=loaded?g.k+g.id:'';
+ if(KEPT&&KEPT.key===key)return KEPT.l;
+ const keep=l=>{if(waitForPack&&!meatopia)KEPT={key,l};return l};
  if(loaded)sbsLooks();/* sbsmode.js: this can draw before the game's first render */
- if(loaded&&S.phase!=='rookies'){const l=ownList('p').filter(hasPhoto).sort((a,b)=>(isChamp(b.id)?1:0)-(isChamp(a.id)?1:0)||ovr(b)-ovr(a));if(l.length>=HAND)return l.slice(0,HAND).map(w=>[w,(titlesOf(w.id)[0]||{}).n])}
+ if(loaded&&S.phase!=='rookies'){const l=ownList('p').filter(hasPhoto).sort((a,b)=>(isChamp(b.id)?1:0)-(isChamp(a.id)?1:0)||ovr(b)-ovr(a));if(l.length>=HAND)return keep(l.slice(0,HAND).map(w=>[w,(titlesOf(w.id)[0]||{}).n]));
+  if(!meatopia&&waitForPack&&!PACKREADY&&!late)return []}
  const stars=meatopia?[]:RAW.trim().split('\n').map(l=>stub(l.trim())).filter(w=>IMG[w.id]).sort((a,b)=>b.v-a.v).slice(0,30);
- if(!meatopia&&stars.length<HAND&&!PACKREADY){waitForPack=true;packSync();return []}
- const l=stars.length>=HAND?stars:sbsCast().map(x=>stub(x,1)).sort((a,b)=>b.v-a.v);
+ if(!meatopia&&stars.length<HAND&&!PACKREADY){waitForPack=true;packSync();if(!late)return []}
+ if(stars.length>=HAND)return keep(turn(stars,HAND).map(w=>[w,null]));
+ const l=sbsCast().map(x=>stub(x,1)).sort((a,b)=>b.v-a.v);
  return turn(l,HAND).map(w=>[w,null])}
-function cards(g){if(!localPhotosReady)return '';let h=[];try{h=hand(g)}catch(e){console.warn('title cards',e)}
+function cards(g){if(!localPhotosReady&&!late)return '';let h=[];try{h=hand(g)}catch(e){console.warn('title cards',e)}
  return h.map(([w,t],i)=>`<div class="tkc ${w.al==='f'?'fc':'hl'} c${i}${t?' ch':''}"><div class="tcf ph"><div class="tcp">${portrait(w)}</div><div class="tcb"><b class="tcn${w.name.length>13?' ln':''}">${esc(w.name)}</b></div>${t?`<i class="tcbelt">${esc(t)}</i>`:''}</div></div>`).join('')}
 
 /* ---------------- behind the hand: three stage lights (style.css, .ttbg). Nothing busier: the cards are the only detail up here ---------------- */
@@ -100,7 +106,7 @@ function draw(){const e=$id('ttl');if(!e)return;e.classList.toggle('pg',!!PAGE);
 window.titleRefresh=()=>{if(UP)draw()};
 window.titleShow=function(pg){if(typeof LIVE!=='undefined'&&LIVE)return;if(typeof TUT!=='undefined'&&TUT){TUT=null;tutHide()}if(S)try{save()}catch(e){}
  /* up first, so closing a sheet doesn't bring on the next one */
- if(!UP){UP=true;BUILT='';const e=document.createElement('div');e.id='ttl';document.body.insertBefore(e,$id('modal'));document.documentElement.classList.add('ttlon');$id('app').inert=true}
+ if(!UP){UP=true;BUILT='';KEPT=null;const e=document.createElement('div');e.id='ttl';document.body.insertBefore(e,$id('modal'));document.documentElement.classList.add('ttlon');$id('app').inert=true}
  if(modalUp())closeModal();titlePage(pg||'')};
 window.titlePage=function(pg){const e=$id('ttl');if(!e)return;if(pg!==PAGE){const kb=e.contains(document.activeElement)&&document.activeElement.matches(':focus-visible');
   PAGE=pg;BUILT='';e.innerHTML='';e.scrollTop=0;draw();if(kb){const b=e.querySelector('.ttgo,button');if(b)b.focus()}}else draw()};
@@ -154,4 +160,5 @@ hookStep('render','title: keep it current',{after(){if(UP)draw()}});
 if(!BOOT_Q&&!BOOT_J){const open=()=>{try{if(!modalUp())titleShow()}finally{document.documentElement.classList.remove('ttboot')}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',open,{once:true});else open()}
 const photosLoaded=()=>{localPhotosReady=true;titleRefresh()};
 Promise.resolve(IMGREADY).then(photosLoaded,photosLoaded);
+setTimeout(()=>{late=true;titleRefresh()},12000);
 })();
