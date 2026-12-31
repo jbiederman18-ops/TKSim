@@ -1167,6 +1167,8 @@ if(typeof fbPromo==='function'){hookStep('fbPromo','arcs.js',{after(ctx,r,p){try
 if(typeof fbCalc==='function'){hookStep('fbCalc','arcs.js',{around(_fc,...args){let [b,segs,show,o]=args;const r=_fc.apply(this,args);try{const n=(segs||[]).reduce((x,sg)=>x+(sg&&sg.arc||0),0);if(n&&r&&r.pct&&r.pct.cas!=null){let add=Math.min(ARC_CASCAP,n*ARC_CAS)*(show&&show.ppv?1.5:1);
    if(ARC_ONCE&&typeof FB_STORYW!=='undefined'){const pull=hs=>{let v=0;hs.sort((x,y)=>y-x).slice(0,FB_STORYW.length).forEach((h,i)=>v+=Math.max(0,h-FB_STORY0)/FB_STORYH*FB_STORYW[i]);return Math.min(FB_STORYCAP,v)*(show&&show.ppv?1.5:1)};
     const ms=segs.filter(sg=>sg&&sg.k==='match');const viaHeat=pull(ms.map(sg=>Math.max(sg.h||0,sg.arcH||0)))-pull(ms.map(sg=>sg.h||0));add=Math.max(add,viaHeat)}r.pct.cas+=add;r.arcStory=add;if(add>=.75&&r.why)r.why.cas='Hooked on the stories — they want to see where they go'}}catch(e){}return r}})}
+/* Book's crowd preview: the stars a running arc adds to a booked match or promo. Marks the crowd segment as airing would, and changes nothing else */
+window.arcPeek=function(d,pos,sg){try{const r=arcPre(sg.k==='match'?aSegMatch(d,pos):aSegPromo(d)),h=arcStoryH(r.seg);if(h){if(sg.k==='match'){if(ARC_ONCE)sg.arcH=h;else sg.h=Math.max(sg.h||0,h)}sg.arc=h>=ARC_STORYP?2:1}return r.st}catch(e){console.warn('arcs',e);return 0}};
 window.arcPromoPre=function(p){try{const r=arcPre(aSegPromo(p));const h=arcStoryH(r.seg);if(h)ARC_H.set(p,h);return r}catch(e){console.warn('arcs',e);return null}};
 /* v481: does this segment, as booked, pay off one of your arcs? (highlight reels) — no side effects */
 function arcPayoffFor(kind,d,main){try{return arcPre(kind==='promo'?aSegPromo(d):aSegMatch(d,main?'me':'mid')).pay[0]||null}catch(e){return null}}

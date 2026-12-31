@@ -80,22 +80,22 @@ function fanWarHtml(nw){if(race())return raceHtml(nw);const k=foe();if(!k)return
 /* Booking coverage belongs to the running order. The selected crowd lives only in the view. */
 let bookCrowd=null;
 hookStep('render','fanview.js',{before(){if(tab!=='book')bookCrowd=null}});
-const bookEmpty={cas:'No clear draw booked',tech:'No technical wrestling booked',blood:'No violent wrestling booked',
- flip:'No high-flyer wrestling booked',chaos:'No chaotic segments booked',beef:'No power wrestling booked'};
 const bookMarks={good:['▲','Positive'],bad:['▼','Drawback'],muted:['–','Context']};
-function bookStatus(g,{level,conditional,promoAppearance}){
- if(!level&&conditional)return conditional;
- if(!level&&promoAppearance)return 'Promo appearance';
- return g==='cas'&&level?'Draw booked':['No clear draw','A taste','Looks strong'][level];
+/* each status stands for one verdict in the reveal (fbVerdict, fbCasVerdict) */
+const bookWords={'Loved it':'Looks strong','Let down':'May let them down','Ignored':'No clear draw','Hooked':'Draw booked','Watching':'Just enough','Tuned out':'Not enough yet'};
+function bookStatus({vd,taste,close,promoAppearance}){
+ const word=promoAppearance?'Promo appearance':vd==='Wanted more'?(taste?'A taste':'Just short'):bookWords[vd];
+ return word+(close?' · Close call':'');
 }
+const bookMark=detail=>detail.promoAppearance?'Promo':detail.vd==='Let down'?'▼':'<i></i><i></i>';
 function bookRead(panel,rord,coverage){
  const read=panel.querySelector('#fb-book-read');
  const detail=coverage[bookCrowd];
- const notes=!detail?[]:detail.notes.length?detail.notes:[{tone:'muted',text:bookEmpty[bookCrowd],slots:[]}];
+ const notes=detail?detail.notes:[];
  const sources=new Set(notes.flatMap(note=>note.slots));
  if(detail)read.style.setProperty('--crowd-color',FG_C[bookCrowd]);
  read.hidden=!detail;
- const html=detail?`<div class="fb-book-summary"><strong>${FG_N[bookCrowd]}</strong><span>${bookStatus(bookCrowd,detail)}</span></div>
+ const html=detail?`<div class="fb-book-summary"><strong>${FG_N[bookCrowd]}</strong><span>${bookStatus(detail)}</span></div>
   <ul role="list">${notes.map(({tone,text})=>{
    const [mark,label]=bookMarks[tone];
    return `<li><span class="${tone}" role="img" aria-label="${label}">${mark}</span>${esc(text)}</li>`;
@@ -114,9 +114,9 @@ function fbPaintBook(panel,rord,card,show){
  const lights=panel.querySelector('.fb-book-lights');
  const html=FB_G.map(g=>{
   const detail=coverage[g];
-  return `<button type="button" data-crowd="${g}" data-level="${detail.level}" style="--crowd-color:${FG_C[g]}" aria-label="${FG_N[g]}, ${bookStatus(g,detail)}" aria-controls="fb-book-read">
+  return `<button type="button" data-crowd="${g}" data-level="${detail.level}" style="--crowd-color:${FG_C[g]}" aria-label="${FG_N[g]}, ${bookStatus(detail)}" aria-controls="fb-book-read">
    <span class="fb-book-symbol" aria-hidden="true">${fgIc(g)}</span>
-   <span class="fb-book-bars" aria-hidden="true">${!detail.level&&detail.promoAppearance?'Promo':'<i></i><i></i>'}</span>
+   <span class="fb-book-bars" aria-hidden="true">${bookMark(detail)}</span>
   </button>`;
  }).join('');
  // Keep the focused light mounted when the card table repaints an unchanged preview.
