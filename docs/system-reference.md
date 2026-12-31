@@ -194,7 +194,7 @@ The installed iPhone app's own scroll frame (v996, `SHELL`, `html.shell`): `#app
 
 ## `icons.js`
 
-The game's drawn icons (v875): loaded first, it swaps every emoji on the page for a line icon (`svg.gi`, a `<use>` of a symbol in `#gisprite`) as the page changes. Keep writing emoji in the game's text; a new emoji needs a drawing in its `G` table (24×24, the tab icons' stroke), or it shows as a plain diamond, and its colour goes in `COLS` (palette names in `PAL`; `K(colour, part)` colours one part of a drawing; on a light fill, or a fill its colour doesn't stand out from, an icon keeps its text's colour). `giStrip(s)` drops emoji where an svg can't go; `giHtml(e)` gives an icon's markup
+The game's drawn icons (v875): loaded first, it swaps every emoji on the page for a line icon (`svg.gi`, a `<use>` of a symbol in `#gisprite`) as the page changes. Keep writing emoji in the game's text; a new emoji needs a drawing in its `G` table (24×24, the tab icons' stroke), or it shows as a plain diamond, and its colour goes in `COLS` (palette names in `PAL`; `K(colour, part)` colours one part of a drawing; on a light fill, or a fill its colour doesn't stand out from, an icon keeps its text's colour). Faces are the exception to the line style (v1190, the user's choice): a solid head with large cut-out features, built with `face(eyes,mouth)` from the shared parts, in the colour of the mood (green, lime, yellow, amber, red, deep red); keep features at least 2 units thick, since they show at about 14px, and let `--gcut` colour the cuts (`tint` sets it to the fill behind). `giStrip(s)` drops emoji where an svg can't go; `giHtml(e)` gives an icon's markup
 
 ## `sbs.js`, `sbsmode.js`
 

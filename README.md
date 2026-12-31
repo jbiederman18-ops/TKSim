@@ -565,6 +565,7 @@ A feud only becomes a **🔥🔥🔥 blood feud** (75 heat) once you give it a *
 - **🎮 Your games and Settings polish (v1017).** Every saved game's card shows its mode, your three biggest stars and your show's name in its own look, and the whole list is in view on a phone. Settings keeps the way back at the top and its saves in one column.
 - **🎨 New looks in games under way (v1018).** Meatopia games you've already started show the cast's newest looks, on every card, in the ring and in Your games. Looks you changed yourself stay as you made them.
 - **💪 Create a wrestler, refitted (v1019).** Every outfit, pattern, hat, neckpiece and prop is redrawn to fit every build. Bare chests and stomachs, waists and hips, arms and hands are redrawn too, for created wrestlers, prospects and the whole Meatopia cast.
+- **🙂 Faces you can read (v1190).** The mood and reaction faces are solid now, with bigger eyes and mouths, and each mood has its own colour: Thrilled is green, Restless yellow, Unhappy orange, and Angry and Ready to walk red.
 - **📱 Fans who watched the show (v1189).** A few fan posts and hotline calls no longer mention an old champion, an argument or a bell that wasn't part of the show.
 - **🤝 Title promises that count (v1188).** Booking a promised title match keeps the promise when the belt is vacant or the challenger already holds it.
 - **🏠 A shorter first-night list (v1187).** Crown tonight and Build to are just two buttons on Home once the network has explained them.
