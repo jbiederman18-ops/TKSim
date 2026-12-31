@@ -6,6 +6,7 @@ launch, a relaunch, a photo the player deleted, storage that was wiped, fails on
 file, a file that fails once, a connection that never answers, a photo saved before the others have loaded, slow storage,
 where the menu's cards come first, a first request to open it that never answers, and the small copies of the menu's cards:
 kept even when the game is closed right after they show, shown while the storage is silent, replaced when their photo is gone, and saved even when there's no room left for saved games.
+The last case is a saved game: its roster's photos come first, before the menu, and a save partway through loses nothing.
 
     python3 tools/check-photos.py        # about a minute; the cases run at the same time
 """
@@ -66,16 +67,23 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             pass
 
 
+# cut.js's own mark for the photo a cut-out was made from (tkOf)
+TK = """(u=>{const s=u.length+':'+u.slice(-24);let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)})(IMG[k])"""
+
 STATE = """(()=>({ready:PACKREADY,photos:Object.keys(IMG).length,saved:PSAVED&&Object.keys(PSAVED).length,
  list:Object.keys(JSON.parse(localStorage.tksim_pack||'{}')).length,ls:localStorage.getItem(KEY+'_img'),
  cards:document.querySelectorAll('#ttl .tkc').length,real:[...document.querySelectorAll('#ttl .tkc .tcp img[data-ph]')].length}))()"""
 # How the photo storage misbehaves: %s is the body of a replacement open()
 OPEN = """{const o=IDBFactory.prototype.open;let n=0;IDBFactory.prototype.open=function(...a){if(a[0]==='allelitegm'){%s}return o.apply(this,a)}}"""
+# Reading the photos in bulk goes slowly; the menu reads its ten or fewer in one go, so they aren't held. %s runs once a held read is done (r is the real request, f the stand-in)
+BULK = """{const g=IDBObjectStore.prototype.get,seen=new WeakMap();IDBObjectStore.prototype.get=function(...a){const r=g.apply(this,a),n=(seen.get(this.transaction)||0)+1;
+  seen.set(this.transaction,n);if(this.name!=='img'||n<=10)return r;window.HELD=(window.HELD||0)+1;const f={};r.onsuccess=()=>{%s};return f}}"""
 DISK = """new Promise((res,rej)=>{const r=indexedDB.open('allelitegm',1);r.onerror=()=>rej(r.error);r.onsuccess=()=>{const q=r.result.transaction('img').objectStore('img').count();q.onsuccess=()=>{r.result.close();res(q.result)}}})"""
 
 
 async def main():
     from playwright.async_api import async_playwright
+    http.server.ThreadingHTTPServer.request_queue_size = 256  # sixteen games open at once; the usual queue of 5 stalls some
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler)
     srv.daemon_threads = True
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -214,14 +222,40 @@ async def main():
             case = 'slow-storage'
             c, pg = await filled(case)
             await pg.close()
-            pg = await launch(c, case, """{const o=IDBObjectStore.prototype.getAll;IDBObjectStore.prototype.getAll=function(...a){
-              const r=o.apply(this,a),f={};if(this.name!=='img')return r;r.onsuccess=()=>setTimeout(()=>{f.result=r.result;f.onsuccess()},3000);return f}}""")
+            pg = await launch(c, case, BULK % "const t=setInterval(()=>{if(window.LETIN){clearInterval(t);f.result=r.result;f.onsuccess()}},50)")
             await until(pg, case, "document.querySelectorAll('#ttl .tkc img[data-ph]').length===5", 10, 'the menu has no photo cards')
             st = await pg.evaluate(STATE)
-            expect(case, st['photos'] < len(ids) and not st['ready'], 'the menu waited for every photo', st)
+            expect(case, await pg.evaluate('window.HELD>0') and st['photos'] < len(ids) and not st['ready'], 'the menu waited for every photo', st)
             was = await pg.evaluate("[...document.querySelectorAll('#ttl .tcn')].map(x=>x.textContent).join()")
+            await pg.evaluate('window.LETIN=true;0')
             await until(pg, case, ALL, 20, 'the rest of the photos never came')
             expect(case, was == await pg.evaluate("[...document.querySelectorAll('#ttl .tcn')].map(x=>x.textContent).join()"), 'the cards changed as photos arrived', st)
+
+        async def game_first():
+            """Your roster's photos come first, and cut-outs last. They're usable before the rest are in, a save then loses nothing, and the game isn't drawn under the menu"""
+            case = 'game-first'
+            c, pg = await filled(case)
+            mine = await pg.evaluate("""(async()=>{startGame();tutSkip();closeModal();let g=0;
+              while(S.phase==='draft'&&g++<2000){const b=onClock(),c=draftChoice(b);if(!c){finishDraft();break}draftPick(c.id,b)}
+              closeModal();go('home');saveLocal();const l=Object.keys(IMG),m=ownList('p').map(w=>w.id).filter(k=>IMG[k]);
+              l.slice(0,40).forEach(k=>{IMG['cut:'+k]='data:image/jpeg;tk='+tkOf(IMG[k])+';base64,AAAA'});await saveImgNow();await new Promise(r=>setTimeout(r,300));return m})()""".replace('tkOf(IMG[k])', TK))
+            await pg.close()
+            pg = await launch(c, case, """{const g=IDBObjectStore.prototype.get;window.ORDER=[];IDBObjectStore.prototype.get=function(k){if(this.name==='img')ORDER.push(k);
+              const r=g.call(this,k);if(!String(k).startsWith('cut:')||window.LETIN||ORDER.filter(x=>x===k).length>1)return r;
+              const f={};r.onsuccess=()=>{const t=setInterval(()=>{if(window.LETIN){clearInterval(t);f.result=r.result;f.onsuccess()}},50)};return f}}""")
+            await until(pg, case, f"Object.keys(IMG).filter(k=>!k.startsWith('cut:')).length==={len(ids)}", 10, 'the photos waited for the cut-outs')
+            await until(pg, case, 'titleUp()', 15, 'the menu did not open')
+            st = await pg.evaluate(STATE)
+            order = await pg.evaluate('ORDER')
+            expect(case, mine and set(order[:len(mine)]) == set(mine), 'your roster was not read first', {'mine': mine, 'read': order[:len(mine)]})
+            expect(case, await pg.evaluate("!IMGALL&&!!S&&!document.querySelector('#app main')"), 'the game was drawn under the menu, or everything was already in', st)
+            await pg.evaluate("IMG.mine='data:image/png;base64,AAAA';saveImg();window.LETIN=true;0")
+            await until(pg, case, 'IMGALL&&PACKREADY', 15, 'the cut-outs never came')
+            await pg.wait_for_timeout(400)
+            disk = await pg.evaluate(DISK)
+            expect(case, disk == len(ids) + 41, f'a save while photos loaded lost some ({disk} on the device)', st)
+            await pg.evaluate('titlePlay()')
+            await until(pg, case, "!titleUp()&&!!document.querySelector('#app main')", 5, 'leaving the menu did not draw the game')
 
         COPIES = "caches.open('tksim-hand').then(c=>c.match('tksim-hand.json')).then(r=>r?r.json():null)"
         SILENT = OPEN % 'return {}'
@@ -266,10 +300,10 @@ async def main():
             await pg.evaluate("caches.delete('tksim-hand')")
             await pg.close()
             # the rest of the photos never finish loading, as when the game is closed right after the cards show
-            pg = await launch(c, case, "{const g=IDBObjectStore.prototype.getAll;IDBObjectStore.prototype.getAll=function(...a){const r=g.apply(this,a);Object.defineProperty(r,'onsuccess',{set(){}});return r}}")
+            pg = await launch(c, case, BULK % "")
             await until(pg, case, CARDS, 5, 'the cards did not come first')
             await kept(pg, case, 2, 'closing the game right after the cards showed lost their small copies')
-            expect(case, not await pg.evaluate('PACKREADY'), 'the test let the photos in too soon', await pg.evaluate(STATE))
+            expect(case, await pg.evaluate('window.HELD>0&&!PACKREADY'), 'the test let the photos in too soon', await pg.evaluate(STATE))
 
         async def hand_changed():
             case = 'hand-changed'
@@ -313,11 +347,11 @@ async def main():
             ('never-answers', storage_out('never-answers', 'return {}')),
             ('slow', slow()), ('fails-once', fails_once()), ('stalled', stalled()), ('early-save', early_save()),
             ('slow-storage', slow_storage()), ('hand-first', hand_first()), ('hand-quick-exit', hand_quick_exit()), ('hand-changed', hand_changed()),
-            ('second-open', second_open()), ('no-room', no_room()))])
+            ('second-open', second_open()), ('no-room', no_room()), ('game-first', game_first()))])
         await b.close()
     for x in problems:
         print('✗', x)
-    print('Photos ✓ 15 cases' if not problems else f'{len(problems)} problem(s)')
+    print('Photos ✓ 16 cases' if not problems else f'{len(problems)} problem(s)')
     return 1 if problems else 0
 
 

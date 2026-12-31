@@ -785,28 +785,35 @@ function idb(){if(PDB)return PDB;const p=idbOpen().then(db=>{db.onclose=()=>{if(
 /* one read; ask(store) makes its requests, and their results come back in a list */
 function idbRead(ask){return idb().then(db=>new Promise((res,rej)=>{const t=setTimeout(()=>rej('photo storage stopped answering'),8000),fail=e=>{clearTimeout(t);rej(e)};
  const l=ask(db.transaction('img','readonly').objectStore('img')),out=[];let n=l.length;if(!n){clearTimeout(t);return res(out)}l.forEach((r,i)=>{r.onsuccess=()=>{out[i]=r.result;if(!--n){clearTimeout(t);res(out)}};r.onerror=()=>fail(r.error)})}))}
-/* every saved photo, ~85 MB of them: the menu's own cards first (titleFirst, title.js), then the rest a few at a time, so the
-   menu isn't left empty meanwhile */
-async function idbAll(){const [keys]=await idbRead(st=>[st.getAllKeys()]),o={};
- if(document.readyState==='loading')await new Promise(r=>document.addEventListener('DOMContentLoaded',()=>setTimeout(r),{once:true}));/* the menu opens on this event too */
- if(keys.length&&typeof titleFirst==='function')try{await titleFirst(keys)}catch(e){console.warn('title cards',e)}
- for(let i=0;i<keys.length;i+=40){const range=IDBKeyRange.bound(keys[i],keys[Math.min(i+39,keys.length-1)]);
-  const [k,v]=await idbRead(st=>[st.getAllKeys(range),st.getAll(range)]);k.forEach((x,j)=>{o[x]=v[j]})}
- return o}
+/* every saved photo, ~85 MB of them, into o. vNEXT: getting them into the game comes first. Reading starts the moment the game
+   opens and never waits for the scripts or the menu, whose cards (titleFirst, title.js) are read alongside. Your roster comes
+   first, then the other shows', everyone else, and the cut-outs last (a third of it all, and only All Stars cards use them).
+   got(batch) hands each batch over as it comes, and a second try reads only what's missing from o. */
+function imgOrder(keys){const r={};if(S&&S.w)for(const id in S.w){const w=S.w[id];if(w.own)[id,w.pid,'as:'+id].forEach(k=>{if(k)r[k]=w.own==='p'?0:1})}
+ const rank=k=>k.startsWith('cut:')?3:k in r?r[k]:2;return keys.slice().sort((a,b)=>rank(a)-rank(b))}
+async function idbAll(o,got){const [all]=await idbRead(st=>[st.getAllKeys()]),keys=imgOrder(all.filter(k=>!(k in o)));
+ const deal=()=>all.length&&typeof titleFirst==='function'?titleFirst(all).catch(e=>console.warn('title cards',e)):0;
+ const menu=document.readyState==='loading'?new Promise(r=>document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>r(deal()),0),{once:true})):Promise.resolve(deal());/* the menu opens on this event too */
+ const read=async list=>{let i=0;const next=async()=>{while(i<list.length){const l=list.slice(i,i+=30),v=await idbRead(st=>l.map(k=>st.get(k))),b={};l.forEach((k,j)=>{if(v[j]!=null)b[k]=o[k]=v[j]});got(b)}};await Promise.all([next(),next()])};
+ const cut=k=>k.startsWith('cut:');await read(keys.filter(k=>!cut(k)));await menu;await read(keys.filter(cut))}/* cut-outs read during start-up only held the scripts and the menu back */
 function idbPut(puts,dels){return idb().then(db=>new Promise((res,rej)=>{const t=db.transaction('img','readwrite');const st=t.objectStore('img');puts.forEach(([k,v])=>st.put(v,k));dels.forEach(k=>st.delete(k));t.oncomplete=()=>res();t.onerror=t.onabort=()=>rej(t.error)}))}
 /* a phone can drop the connection while the game is in the background: open it again and try once more */
 function idbWrite(puts,dels){return idbPut(puts,dels).catch(()=>{PDB=null;return idbPut(puts,dels)})}
 /* PSAVED: what the photo storage holds, or null when it can't be used this session. PMEM: shared photos held only for this session then (packsync.js). */
 const PMEM={};
 const imgOwn=o=>JSON.stringify(Object.fromEntries(Object.entries(o).filter(([k,v])=>PMEM[k]!==v)));
-function loadImg(){IMGREADY=(async()=>{let fromLS={},db=null;try{fromLS=JSON.parse(localStorage.getItem(KEY+'_img')||'{}')||{}}catch(e){}
- for(let i=0;i<3&&!db;i++){if(i)await new Promise(r=>setTimeout(r,i*500));
-  try{const d=await idbAll();
-   if(Object.keys(fromLS).length){const puts=Object.entries(fromLS).filter(([k])=>!d[k]);await idbWrite(puts,[]);puts.forEach(([k,v])=>d[k]=v);try{localStorage.removeItem(KEY+'_img')}catch(e){}}
-   db=d}catch(e){PDB=null;console.warn('photo storage',e)}}
- PHT.all=performance.now();const early=IMG;/* photos added while this was loading */
- if(db){PSAVED=Object.assign({},db);IMG=Object.assign(db,early);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
- else{PSAVED=null;IMG=Object.assign(fromLS,early)}
+/* IMG fills as the photos are read. IMGALL: they're all in, so a photo that isn't in IMG is really gone (cutSync, cut.js) */
+let IMGALL=false;
+function loadImg(){IMGREADY=(async()=>{let fromLS={},ok=false,shown=Date.now();const db={};try{fromLS=JSON.parse(localStorage.getItem(KEY+'_img')||'{}')||{}}catch(e){}
+ const got=b=>{for(const k in b)if(!(k in IMG))IMG[k]=b[k];if(Date.now()-shown>700&&typeof packShow==='function'&&document.readyState!=='loading'){shown=Date.now();packShow()}};
+ for(let i=0;i<3&&!ok;i++){if(i)await new Promise(r=>setTimeout(r,i*500));
+  try{await idbAll(db,got);
+   if(Object.keys(fromLS).length){const puts=Object.entries(fromLS).filter(([k])=>!db[k]);await idbWrite(puts,[]);puts.forEach(([k,v])=>{db[k]=v;if(!(k in IMG))IMG[k]=v});try{localStorage.removeItem(KEY+'_img')}catch(e){}}
+   ok=true}catch(e){PDB=null;console.warn('photo storage',e)}}
+ PHT.all=performance.now();
+ if(ok){PSAVED=db;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
+ else{PSAVED=null;for(const k in db)if(IMG[k]===db[k])PMEM[k]=db[k];/* read before it failed: still saved there, so not for localStorage */for(const k in fromLS)if(!(k in IMG))IMG[k]=fromLS[k]}
+ IMGALL=true;
  if(S&&document.readyState!=='loading')render()/* v610: still loading? the first draw (once every file is in) shows them */})();return IMGREADY}
 /* v171: save the photos now and report whether it worked (for batches that must stop when the device is full) */
 function saveImgNow(){return (IMGREADY||Promise.resolve()).then(async()=>{const cur=IMG;
@@ -2903,7 +2910,9 @@ let NAV_OWED=false;
 function navResync(){if(window.SHELL)return shellTop();if(!navigator.maxTouchPoints||typingNow())return;if(LOCK_Y!==null){NAV_OWED=true;return}NAV_OWED=false;const y=window.scrollY,d=y>0?-1:1;window.scrollTo(window.scrollX,y+d);
  requestAnimationFrame(()=>{if(LOCK_Y===null&&Math.abs(window.scrollY-y-d)<1)window.scrollTo(window.scrollX,y);pinNav()})}
 let R_TAB=null;
-function render(){const app=$('#app');
+/* vNEXT: a loaded game isn't drawn under the main menu, or while the game opens into it (html.ttboot). Nobody could see it, and drawing a whole
+   screen two or three times during start-up held up the photos and the menu. titleHide() draws the game when the menu goes. */
+function render(){const app=$('#app');if(S&&(titleUp()||document.documentElement.classList.contains('ttboot')))return;
  if(!S){app.innerHTML=hdr()+`<main class="${ANIM?'enter':''}">${setupView()}</main>`;ANIM=false;return}
  let body;
  if(tab==='menu')body=menuView();

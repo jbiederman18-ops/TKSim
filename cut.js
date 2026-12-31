@@ -60,7 +60,7 @@ const hasCut=id=>!!IMG[id]&&cutTk(IMG['cut:'+id])===tkOf(IMG[id]);
 /* before every photo save: file the new cut-outs with their card photos, drop the ones whose photo changed */
 function cutSync(){try{for(const id in PEND){if(IMG[id]===PEND[id].from){IMG['cut:'+id]=PEND[id].cut;delete PEND[id]}}
  const ks=Object.keys(PEND);if(ks.length>40)ks.slice(0,ks.length-40).forEach(k=>delete PEND[k]);
- Object.keys(IMG).forEach(k=>{if(k.startsWith('cut:')&&!hasCut(k.slice(4)))delete IMG[k]})}catch(e){console.warn('cut sync',e)}}
+ if(IMGALL)Object.keys(IMG).forEach(k=>{if(k.startsWith('cut:')&&!hasCut(k.slice(4)))delete IMG[k]})}catch(e){console.warn('cut sync',e)}}
 hookStep('saveImg','cut.js: kept cut-outs',{before(){cutSync()}});
 hookStep('saveImgNow','cut.js: kept cut-outs',{before(){cutSync()}});
 window.photoHasCut=hasCut;

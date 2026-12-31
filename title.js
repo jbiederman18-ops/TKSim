@@ -1,9 +1,9 @@
 /* ===================== THE TITLE SCREEN =====================
    What the game opens on: the TKSIM wordmark, a hand of wrestler cards, a Continue plate painted in your show's own look
-   (brand.js) and the main menu. It lies over the page (#ttl, under the sheets), so whatever is loaded is already drawn behind
-   it and Continue is instant; the page underneath is inert until it goes. While it's up (titleUp) nothing starts by itself:
+   (brand.js) and the main menu. It lies over the page (#ttl, under the sheets). The page underneath is inert until it goes, and isn't
+   drawn at all (render, index.html): start-up belongs to the photos and the menu. While it's up (titleUp) nothing starts by itself:
    the tour, camp lessons, a rival's draft pick and league catch-ups all wait (tutAuto, campAuto, draftHold,
-   afterIdle), and titleHide() redraws the game, which sets them off.
+   afterIdle), and titleHide() draws the game, which sets them off.
    It goes away when a game starts or opens (newGame, afterSoloLoad, mpOpen…, go). It's skipped when the game was opened from
    an alert or an invite link. Loaded last. */
 'use strict';
@@ -43,16 +43,16 @@ function hand(g){
  if(stars.length>=HAND)return keep(turn(stars,HAND).map(w=>[w,null]));
  const l=sbsCast().map(x=>stub(x,1)).sort((a,b)=>b.v-a.v);
  return turn(l,HAND).map(w=>[w,null])}
-/* called by idbAll (index.html) with the names of the saved photos, before it reads them all: picks the hand by name, reads only its
-   photos and deals it. The rest are read once the cards are down, or after a second and a half. */
-window.titleFirst=async function(keys){if(!UP||PAGE)return;if(KEPT&&KEPT.pics)return dealt();const g=target(games()),have=new Set(keys),real=IMG;let l=[],need=[];
+/* called by idbAll (index.html) with the names of the saved photos, while it reads them all: picks the hand by name, reads its photos
+   and deals it. Nothing waits for it: photos in the game come before the menu (vNEXT). */
+window.titleFirst=async function(keys){if(!UP||PAGE)return;if(KEPT&&KEPT.pics)return;const g=target(games()),have=new Set(keys),real=IMG;let l=[],need=[];
  try{IMG=Object.fromEntries(keys.map(k=>[k,real[k]||'x']));l=hand(g);need=l.map(([w])=>phKey(w)).filter(Boolean)}finally{IMG=real;KEPT=null}
  if(l.length<HAND||need.length<HAND&&!(live(g)&&S.sbs))return;
  need.push(...need.map(k=>'cut:'+k).filter(k=>have.has(k)));
  if(need.length){const v=await idbRead(st=>need.map(k=>st.get(k)));need.forEach((k,i)=>{if(v[i]!=null&&IMG[k]==null)IMG[k]=v[i]})}
  if(!UP||localPhotosReady)return;KEPT={key:keyOf(g),l};titleRefresh();await dealt();
- /* v1210: the small copies are made now, before the long read: a player who opens the menu and leaves would otherwise never have them */
- return Promise.race([handSave(l).catch(e=>console.warn('title hand',e)),new Promise(r=>setTimeout(r,1500))])};
+ /* v1210: the small copies are made now, not after the long read: a player who opens the menu and leaves would otherwise never have them */
+ handSave(l).catch(e=>console.warn('title hand',e))};
 async function dealt(){const t0=performance.now();while(UP&&!PAGE&&performance.now()-t0<1500&&!document.querySelector('#ttl .tthand.go'))await new Promise(r=>setTimeout(r,30))}
 
 /* ---------------- v1207: small copies of the menu's cards, for the next launch ----------------
@@ -209,7 +209,7 @@ hookStep('mpJoin','title: a league is joined',{before(c){c.was=LMP&&LMP.code},af
 hookStep('render','title: keep it current',{after(){if(UP)draw();handSoon()}});
 
 /* ---------------- opening the game ---------------- */
-if(!BOOT_Q&&!BOOT_J){const open=()=>{try{if(!modalUp())titleShow()}finally{document.documentElement.classList.remove('ttboot')}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',open,{once:true});else open()}
+if(!BOOT_Q&&!BOOT_J){const open=()=>{try{if(!modalUp())titleShow()}finally{document.documentElement.classList.remove('ttboot');if(!UP)render()}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',open,{once:true});else open()}
 const photosLoaded=()=>{localPhotosReady=true;if(KEPT&&KEPT.pics&&stale())KEPT=null;titleRefresh()};
 Promise.resolve(IMGREADY).then(photosLoaded,photosLoaded);
 setTimeout(()=>{late=true;titleRefresh()},12000);
