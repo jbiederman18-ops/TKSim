@@ -791,21 +791,33 @@ const FB_BOOK_WANT={
  beef:['Book a Beefy wrestler','Needs another Beefy match, a squash or Meat Madness']};
 const FB_BOOK_STYLE={tech:'technical wrestling',blood:'violence',flip:'high-flying',chaos:'chaos',beef:'Beefy wrestling'};
 const FB_BOOK_FIN={cheat:'the cheating finish',dq:'the DQ finish',co:'the count-out finish'};
-/* what in a segment speaks to a style crowd */
+const FB_BOOK_ONE={tech:['technician','technicians'],blood:['Violent wrestler','Violent wrestlers'],flip:['high-flyer','high-flyers'],chaos:['Chaotic wrestler','Chaotic wrestlers'],beef:['Beefy wrestler','Beefy wrestlers']};
+/* what in a segment speaks to a style crowd: named draws, and the wrestlers of theirs no named draw covers */
 function fbBookDraws(g,{m,promo,sg}){
- if(promo)return ['Chaotic promo'];
- const is=id=>fgOf(S.w[id]).includes(g),any=sg.ids.some(is),all=m.sides.every(side=>side.some(is)),l=[];
- if(g==='beef'&&fbMeat(sg))l.push('Meat Madness');
- else if(any)l.push(all&&g==='tech'?'Technicians on each side':all&&g==='blood'?'Violent vs Violent':
-  {tech:'Technician',blood:'Violent wrestler',flip:'High-flyer',chaos:'Chaotic wrestler',beef:'Beefy wrestler'}[g]);
- if(FB_STIP[sg.stip]===g||sg.ids.some(id=>fbSpecGroup(S.w[id],sg.stip)===g))l.push(STIPS[sg.stip].n);
- if(g==='beef'&&sg.type==='squash')l.push('Squash');
+ if(promo)return {named:['Chaotic promo'],own:[]};
+ const is=id=>fgOf(S.w[id]).includes(g),all=m.sides.every(side=>side.some(is)),named=[];
+ let own=sg.ids.filter(is);
+ const pure=g==='beef'&&fbMeat(sg)?'Meat Madness':own.length&&all&&{tech:'Technicians on each side',blood:'Violent vs Violent'}[g];
+ if(pure){named.push(pure);own=[]}
+ if(FB_STIP[sg.stip]===g||sg.ids.some(id=>fbSpecGroup(S.w[id],sg.stip)===g))named.push(STIPS[sg.stip].n);
+ if(g==='beef'&&sg.type==='squash')named.push('Squash');
  if(g==='chaos'){
-  if(sg.ri)l.push('Run-in');
-  else if(FB_SCREW.includes(sg.fin))l.push(FINS[sg.fin].n);
+  if(sg.ri)named.push('Run-in');
+  else if(FB_SCREW.includes(sg.fin))named.push(FINS[sg.fin].n);
  }
- if(!l.length&&fbAce(sg))l.push('The Ace');
- return l;
+ if(!named.length&&!own.length&&fbAce(sg))named.push('The Ace');
+ return {named,own};
+}
+/* "3 high-flyers across 2 matches", then each named draw, ×2 when it's on the card twice */
+function fbBookDrawn(g,list){
+ const tally={};list.forEach(({named})=>named.forEach(x=>tally[x]=(tally[x]||0)+1));
+ const isPure=x=>['Technicians on each side','Violent vs Violent','Meat Madness'].includes(x);
+ const named=Object.entries(tally).sort((a,b)=>isPure(b[0])-isPure(a[0])).map(([x,n])=>n>1?`${x} ×${n}`:x);
+ const n=new Set(list.flatMap(x=>x.own)).size,ms=list.filter(x=>x.own.length).length;
+ if(!n)return named;
+ const pure=Object.keys(tally).some(isPure);
+ const own=`${n} ${pure?'more ':''}${FB_BOOK_ONE[g][n>1?1:0]}${ms>1?` across ${ms} matches`:n>1?' in one match':''}`;
+ return pure?[named[0],own,...named.slice(1)]:[own,...named];
 }
 function fbBookCoverage(card,show){
  const {segs,open}=fbBookSegs(card,show);
@@ -837,7 +849,7 @@ function fbBookCoverage(card,show){
    crowd.unfinished=card.some(sl=>sl&&!sl.opt&&!sl.d&&(sl.k==='match'||sl.k==='promo'));
    fbBookCas(crowd,d,segs,show,note);
   }
-  else fbBookStyle(g,crowd,d,at,slot,note);
+  else fbBookStyle(g,crowd,d,at,slot,note,i=>mLab(card,i));
   if(promoOnly)note('muted','A Beefy promo keeps them watching',segs.filter(x=>x.promo&&fbLook([x.sg])).map(x=>x.i));
   const oc=open.filter(o=>g==='cas'||fgOf(o.issuer).includes(g)).map(o=>o.i);
   if(oc.length)note('muted','Open challenge not counted: opponent decided live',oc);
@@ -845,11 +857,10 @@ function fbBookCoverage(card,show){
  return out;
 }
 /* one line of what draws them, then the main thing holding them back, in the order fbVerdict judges it */
-function fbBookStyle(g,crowd,d,at,slot,note){
+function fbBookStyle(g,crowd,d,at,slot,note,lab){
  const pc=d.pc.map(([sg])=>sg),want=FB_BOOK_WANT[g];
- let draws=[...new Set(pc.flatMap(sg=>fbBookDraws(g,at(sg))))];
- if(draws.includes('Technicians on each side')||draws.includes('Violent vs Violent'))draws=draws.filter(x=>x!=='Technician'&&x!=='Violent wrestler');
- if(draws.length)note('good',draws.slice(0,3).join(', '),pc.map(slot));
+ const list=pc.map(sg=>fbBookDraws(g,at(sg))),draws=list.flatMap(x=>x.named),drawn=fbBookDrawn(g,list);
+ if(drawn.length)note('good',drawn.slice(0,3).join(', '),pc.map(slot));
  crowd.taste=d.E<1;
  if(d.pen<0){
   const hit=d.hit.map(at),causes=new Set(hit.flatMap(({sg})=>[sg.ric&&'the run-in',sg.brawlTech&&'the post-match brawl',fbScrewTech(sg)&&FB_BOOK_FIN[sg.fin]].filter(Boolean)));
@@ -863,7 +874,7 @@ function fbBookStyle(g,crowd,d,at,slot,note){
    g==='blood'&&pc.some(sg=>FB_STIP[sg.stip]==='blood'||draws.includes('Violent vs Violent'))?'Needs another violent match':want[1]);
  else if(crowd.vd==='Wanted more'||crowd.vd==='Let down'&&d.pc.reduce((a,x)=>a+x[1],0)<=0){
   const low=pc.filter(sg=>d.short.includes(sg)).map(at);
-  if(low.length)fbBookShort(low,note);
+  if(low.length)fbBookShort(low,note,pc.filter(sg=>sg.k==='match').length,lab);
  }
  /* repetition trims what a good night gains and never moves the verdict, so it reads as context, and only when there's a gain to trim */
  if(d.burn<1&&d.pc.reduce((a,x)=>a+x[1],0)>0)note('muted',`${d.burn>.7?'Second show':d.run>3?'Yet another show':'Third show'} in a row packed with ${FB_BOOK_STYLE[g]}: ${Math.round((1-d.burn)*100)}% fewer new fans`);
@@ -871,10 +882,13 @@ function fbBookStyle(g,crowd,d,at,slot,note){
  if(rep.length)note('bad',`${STIPS[rep[0].stip].n} two shows running draws less`,rep.map(slot));
 }
 /* why their segments may not be good enough */
-function fbBookShort(low,note){
- const tired=low.some(({rating})=>rating?.bd.parts.some(([name,value])=>name==='Tired legs'&&value<=-2));
- note('muted',tired?'Tired wrestlers may hold it back':low.every(x=>x.promo)?'Needs a better talker or more heat':
-  low.every(x=>x.sg.type==='squash')?'A squash alone won’t impress them':'Needs a better match: stronger workers or more heat',low.map(x=>x.i));
+function fbBookShort(low,note,theirs,lab){
+ const tired=low.filter(({rating})=>rating?.bd.parts.some(([name,value])=>name==='Tired legs'&&value<=-2));
+ const ms=(tired.length?tired:low).filter(x=>!x.promo),n=ms.length;
+ const names=ms.map(x=>lab(x.i)).map(l=>l.main?'the main event':l.n===1?'the opener':l.lab);
+ const who=n===1?names[0]:n===2?(theirs===2?'both matches':names.join(' and ')):'their matches';
+ note('muted',tired.length?`Tired wrestlers may hold ${who} back`:low.every(x=>x.promo)?'Needs a better talker or more heat':
+  low.every(x=>x.sg.type==='squash')?'A squash alone won’t impress them':`${who[0].toUpperCase()+who.slice(1)} need${n===1?'s':''} to be better: stronger workers or more heat`,low.map(x=>x.i));
 }
 /* On board: what's drawing them. Big draw: what lifts the card past a normal night. Tuned out: the best fix. */
 function fbBookCas(crowd,d,segs,show,note){
