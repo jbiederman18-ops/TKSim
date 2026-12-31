@@ -103,7 +103,7 @@ function lnCrown(){const v=typeof inaugList==='function'?inaugList().filter(t=>c
 /* an arc: start one (a wrestler comes to the office with one, arcs.js arcFirst), then keep it moving; nothing while it can't move tonight, or once it's over */
 function lnArc(){if(typeof arcGoalRows!=='function')return null;
  if(!arcEver()){const v=typeof inboxList==='function'&&inboxList().find(x=>x.k==='afirst');
-  return {ok:false,t:'Start an arc',s:v?`${nm_(v.id)} is at your office with a story to pitch.`:'A storyline for one wrestler that ends in a payoff: popularity, fans and a lasting change.',on:v?'openInbox()':"go('arcs')"}}
+  return {ok:false,t:'Start an arc',s:v?`${nm_(v.id)} is at your office with a story to pitch.`:'A storyline for one wrestler. Book all of the stops before the deadline for major boosts to them.',on:v?'openInbox()':"go('arcs')"}}
  const r=arcGoalRows().rows.find(r=>r.tr==='arc'&&!r.later);if(!r)return null;
  return {ok:!!r.good,t:`Book ${esc(r.who)}'s arc`,s:r.good?`${esc(r.t)} moves forward tonight.`:esc(r.sub),on:r.good?'':r.btn?r.btn[1]:r.on}}
 function rtrLines(){const w=S.week,rr=RTR_END();

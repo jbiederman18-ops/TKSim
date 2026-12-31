@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1185';
+const APP_VERSION='v1186';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -3072,12 +3072,11 @@ function crownHow(){const n=crownPpv();return `<div class="tlhow"><p><b>Crown to
 /* the network's "Crown a new champion" while a belt is still vacant (v1133): its executive explains the two ways (openMand, inbox.js), so nothing
    adds a separate go-live reminder while the mandate is open. */
 function crownAsked(){const md=S.mand&&S.mand.p;return !!(md&&md.k==='newchamp'&&!md.done&&inaugList().some(crownMain))}
-/* the popularity a first champion gains: on TV, or built to a PPV (big), as applyMatch pays it */
+/* popularity a first champion gains on TV; FIRST_POP is the PPV one */
 const FIRST_TV=7;
-function crownGain(t,big){return Math.round((big?FIRST_POP:FIRST_TV)*presF({prestige:Math.min(100,(t.prestige||0)+(big?FIRST_PRES:0))}))}
 /* everything each way earns, for the executive's visit */
 function crownWays(){const t=inaugList().find(crownMain),n=crownPpv();if(!t||!n)return '';
- return `<div class="crw"><div><b>👑 Crown someone tonight</b><ul><li>Your world champion gains up to ${crownGain(t)} popularity</li><li>Title matches draw extra fans, starting tonight</li></ul></div><div><b>🔥 Build to ${esc(n.n)}</b><ul><li>Your world champion gains up to ${crownGain(t,true)} popularity</li><li>${fmtFans(FIRST_FANS)} fans join</li><li>The belt starts Prestigious, so it makes bigger stars</li></ul><small>It takes a feud at 🔥${FIRST_HEAT} and a clean finish.</small></div></div>`}
+ return `<div class="crw"><div><b>👑 Crown someone tonight</b><ul><li>Your world champion gets a moderate popularity boost</li><li>Title matches draw extra fans, starting tonight</li></ul></div><div><b>🔥 Build to ${esc(n.n)}</b><ul><li>Your world champion gets a larger popularity boost</li><li>Draws ${fmtFans(FIRST_FANS)} extra fans</li><li>The belt starts Prestigious, so it makes bigger stars</li></ul><small>It takes a feud at 🔥${FIRST_HEAT} and a clean finish.</small></div></div>`}
 function crownMain(t){return t.kind==='singles'&&titleSlot(t).startsWith('worl')}
 function crownNext(){const c=S.card&&S.card.p||[];return inaugList().filter(t=>crownMain(t)&&crownCan(t)&&!crownHeld(t)&&!c.some(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.title===t.id)).sort((a,b)=>b.prestige-a.prestige)[0]||null}
 function crownBtn(t,inBtn){const c=S.card&&S.card.p||[];const i=c.findIndex(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.title===t.id);
