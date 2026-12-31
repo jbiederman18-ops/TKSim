@@ -5,7 +5,7 @@ A small made-up photo pack is served from this computer, so nothing is downloade
 launch, a relaunch, a photo the player deleted, storage that was wiped, fails once, always fails or never answers, a slow
 file, a file that fails once, a connection that never answers, a photo saved before the others have loaded, slow storage,
 where the menu's cards come first, a first request to open it that never answers, and the small copies of the menu's cards:
-shown while the storage is silent, replaced when their photo is gone, and dropped when there's no room to save a game.
+kept even when the game is closed right after they show, shown while the storage is silent, replaced when their photo is gone, and dropped when there's no room to save a game.
 
     python3 tools/check-photos.py        # about a minute; the cases run at the same time
 """
@@ -248,6 +248,17 @@ async def main():
             small = await pg.evaluate("(()=>{const u=JSON.parse(localStorage.tksim_hand).l.map(c=>c.u);return Object.values(IMG).some(x=>u.includes(x))})()")
             expect(case, not small and downloads(case) == before, 'a small copy took the place of a photo, or photos were downloaded again', st)
 
+        async def hand_quick_exit():
+            case = 'hand-quick-exit'
+            c, pg = await filled(case)
+            await pg.evaluate("localStorage.removeItem('tksim_hand')")
+            await pg.close()
+            # the rest of the photos never finish loading, as when the game is closed right after the cards show
+            pg = await launch(c, case, "{const g=IDBObjectStore.prototype.getAll;IDBObjectStore.prototype.getAll=function(...a){const r=g.apply(this,a);Object.defineProperty(r,'onsuccess',{set(){}});return r}}")
+            await until(pg, case, CARDS, 5, 'the cards did not come first')
+            await until(pg, case, '!!localStorage.tksim_hand', 2, 'closing the game right after the cards showed lost their small copies')
+            expect(case, not await pg.evaluate('PACKREADY'), 'the test let the photos in too soon', await pg.evaluate(STATE))
+
         async def hand_changed():
             case = 'hand-changed'
             c, pg = await with_hand(case)
@@ -284,12 +295,12 @@ async def main():
             ('never-opens', storage_out('never-opens', "throw new Error('lost')")),
             ('never-answers', storage_out('never-answers', 'return {}')),
             ('slow', slow()), ('fails-once', fails_once()), ('stalled', stalled()), ('early-save', early_save()),
-            ('slow-storage', slow_storage()), ('hand-first', hand_first()), ('hand-changed', hand_changed()),
+            ('slow-storage', slow_storage()), ('hand-first', hand_first()), ('hand-quick-exit', hand_quick_exit()), ('hand-changed', hand_changed()),
             ('second-open', second_open()), ('no-room', no_room()))])
         await b.close()
     for x in problems:
         print('✗', x)
-    print('Photos ✓ 14 cases' if not problems else f'{len(problems)} problem(s)')
+    print('Photos ✓ 15 cases' if not problems else f'{len(problems)} problem(s)')
     return 1 if problems else 0
 
 

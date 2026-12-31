@@ -50,7 +50,9 @@ window.titleFirst=async function(keys){if(!UP||PAGE)return;if(KEPT&&KEPT.pics)re
  if(l.length<HAND||need.length<HAND&&!(live(g)&&S.sbs))return;
  need.push(...need.map(k=>'cut:'+k).filter(k=>have.has(k)));
  if(need.length){const v=await idbRead(st=>need.map(k=>st.get(k)));need.forEach((k,i)=>{if(v[i]!=null&&IMG[k]==null)IMG[k]=v[i]})}
- if(!UP||localPhotosReady)return;KEPT={key:keyOf(g),l};titleRefresh();return dealt()};
+ if(!UP||localPhotosReady)return;KEPT={key:keyOf(g),l};titleRefresh();await dealt();
+ /* vNEXT: the small copies are made now, before the long read: a player who opens the menu and leaves would otherwise never have them */
+ return Promise.race([handSave(l).catch(e=>console.warn('title hand',e)),new Promise(r=>setTimeout(r,1500))])};
 async function dealt(){const t0=performance.now();while(UP&&!PAGE&&performance.now()-t0<1500&&!document.querySelector('#ttl .tthand.go'))await new Promise(r=>setTimeout(r,30))}
 
 /* ---------------- v1207: small copies of the menu's cards, for the next launch ----------------
@@ -70,15 +72,16 @@ function blobUrl(d){const b=atob(d.slice(d.indexOf(',')+1)),a=new Uint8Array(b.l
 /* once the real photos are in: a card whose photo was changed or removed since means a new hand */
 function stale(){return Object.values(KEPT.pics).some(p=>IMG[p.k]?mark(IMG[p.k])!==p.m:Object.keys(IMG).length>0)}
 let HT=0,HSIG='';
-function handSoon(){if(!localPhotosReady||HAND_FULL)return;clearTimeout(HT);HT=setTimeout(()=>handSave().catch(e=>console.warn('title hand',e)),3000)}
-async function handSave(){if(typeof LIVE!=='undefined'&&LIVE||!PACKREADY||HAND_FULL)return;
- const g=target(games()),key=keyOf(g),was=KEPT;let l;KEPT=null;try{l=hand(g)}finally{KEPT=was}
+function handSoon(){if(!localPhotosReady||HAND_FULL)return;clearTimeout(HT);HT=setTimeout(()=>handSave().catch(e=>console.warn('title hand',e)),HSIG?3000:500)}
+/* l0: the hand just dealt, when the rest of the photos aren't in yet */
+async function handSave(l0){if(typeof LIVE!=='undefined'&&LIVE||HAND_FULL)return;
+ const g=target(games()),key=keyOf(g),was=KEPT;let l=l0;if(!l){KEPT=null;try{l=hand(g)}finally{KEPT=was}}
  if(l.length<HAND)return;const lv=live(g),from=lv&&l.every(([w])=>S.w[w.id]===w)?'own':l.every(([w])=>IMG[w.id])?'raw':'sbs';if(from==='sbs'&&!(lv&&S.sbs))return;
  const cs=l.map(([w])=>{const k=phKey(w);return {w,k,m:mark(k&&IMG[k])}}),sig=JSON.stringify([key,from,cs.map(c=>[c.w.id,c.k,c.m,c.w.px]),!!(window.AS90&&AS90())]);
  if(sig===HSIG)return;
  /* drawn off the screen the way the menu draws them, so a cut-out's backdrop and pixel pieces are in the picture */
  const box=document.createElement('div');box.hidden=true;box.innerHTML=cs.map(c=>`<i>${c.k?portrait(c.w):''}</i>`).join('');document.body.append(box);
- try{await new Promise(r=>setTimeout(r,cs.some(c=>c.k)?2500:0));const out=[];
+ try{await new Promise(r=>setTimeout(r,cs.some(c=>c.k&&c.w.px)?2500:0));const out=[];
   for(const [i,c] of cs.entries()){const im=box.children[i].querySelector('img');out.push(c.k?{id:c.w.id,k:c.k,m:c.m,u:await shrink(im.dataset.c90&&await gridPic(im.dataset.c90)||im.src)}:{id:c.w.id})}
   if(HAND_FULL||keyOf(target(games()))!==key)return;
   /* written once with 300 KB to spare, so small settings saved elsewhere still have room */
@@ -138,13 +141,14 @@ function patch(e,h){const a=parts(BUILT),b=parts(h),hand=e.querySelector('.tthan
  else b.cards.forEach((c,i)=>{if(plain(a.cards[i].outerHTML)===plain(c.outerHTML))return;live[i].className=c.className;live[i].querySelector('.tcf').innerHTML=c.querySelector('.tcf').innerHTML});
  if(a.main.outerHTML!==b.main.outerHTML)main.replaceWith(b.main);return true}
 /* the deal waits for the pictures and for the phone to finish opening the game (a few smooth frames in a row), or it would be over
-   before anyone saw it: 1.2 s at most. A phone saving power draws 30 frames a second, which counts as smooth */
-function deal(e){const hand=e.querySelector('.tthand');if(!hand||!hand.querySelector('.tkc'))return;const t0=performance.now(),late=()=>performance.now()-t0>1200,frame=()=>new Promise(ok=>{const t=setTimeout(ok,120);requestAnimationFrame(()=>{clearTimeout(t);ok()})});
+   before anyone saw it: 1.2 s at most. A phone saving power draws 30 frames a second, which counts as smooth.
+   vNEXT: the small copies don't wait for any of that. They're there to be seen at once, and a busy phone held them back the whole 1.2 s */
+function deal(e){const hand=e.querySelector('.tthand');if(!hand||!hand.querySelector('.tkc'))return;const t0=performance.now(),now=!!(KEPT&&KEPT.pics),late=()=>performance.now()-t0>1200,frame=()=>new Promise(ok=>{const t=setTimeout(ok,120);requestAnimationFrame(()=>{clearTimeout(t);ok()})});
  const imgs=()=>[...hand.querySelectorAll('.tcp img')],drawn=i=>i.complete&&(!i.dataset.lk||/^blob:/.test(i.src));
- (async()=>{try{while(!late()&&(document.readyState!=='complete'||!imgs().every(drawn)))await frame();
+ (async()=>{try{while(!late()&&(!now&&document.readyState!=='complete'||!imgs().every(drawn)))await frame();
   const bg=new Set();[...imgs(),...hand.querySelectorAll('.tcf')].forEach(x=>{for(const m of getComputedStyle(x).backgroundImage.matchAll(/url\("([^"]+)"\)/g))bg.add(m[1])});
-  const dec=i=>i.decode?i.decode().catch(()=>{}):0;await Promise.race([Promise.all([...imgs().map(dec),...[...bg].map(u=>{const i=new Image();i.src=u;return dec(i)})]),new Promise(ok=>setTimeout(ok,600))]);
-  for(let n=0,p=performance.now();n<4&&!late();){await frame();const q=performance.now();n=q-p<50?n+1:0;p=q}}catch(x){console.warn('title cards',x)}
+  const dec=i=>i.decode?i.decode().catch(()=>{}):0;await Promise.race([Promise.all([...imgs().map(dec),...[...bg].map(u=>{const i=new Image();i.src=u;return dec(i)})]),new Promise(ok=>setTimeout(ok,now?200:600))]);
+  for(let n=0,p=performance.now();!now&&n<4&&!late();){await frame();const q=performance.now();n=q-p<50?n+1:0;p=q}}catch(x){console.warn('title cards',x)}
   hand.classList.add('go')})()}
 function draw(){const e=$id('ttl');if(!e)return;e.classList.toggle('pg',!!PAGE);const h=html();if(h===BUILT)return;const f=e.contains(document.activeElement)?[...e.querySelectorAll('button')].indexOf(document.activeElement):-1;
  if(!BUILT||!patch(e,h)){e.innerHTML=h;deal(e)}BUILT=h;if(f>=0&&!e.contains(document.activeElement)){const b=e.querySelectorAll('button')[f];if(b)b.focus()}}
@@ -170,7 +174,7 @@ async function clear(){if(ON()||S||soloState()){try{await shelveSolo()}catch(e){
 window.titleNew=async function(){if(await clear()){titleHide()}};
 window.titleCamp=async function(){if(!await clear())return;draw();campStart()};
 window.titleSaves=function(){openModal(`<div class="h mhd">Saves &amp; backups</div>${cloudCard()}
- <div class="card"><div class="h small">This device</div><div class="muted tiny" style="margin:2px 0 8px">Every game saves here on its own. A backup is one file with all your games, league seats and photos.${localPhotosReady?PSAVED===null?' This device isn’t letting the game keep photos, so they download each time you open it.':` ${Object.keys(PSAVED).filter(k=>!k.startsWith('cut:')).length} photos are saved here.${PHT.all>3000?` They took ${(PHT.all/1000).toFixed(1)} seconds to load this time${PHT.open>1000?`, ${(PHT.open/1000).toFixed(1)} of them waiting for this device’s storage to open`:''}.`:''}`:''}</div>
+ <div class="card"><div class="h small">This device</div><div class="muted tiny" style="margin:2px 0 8px">Every game saves here on its own. A backup is one file with all your games, league seats and photos.${localPhotosReady?PSAVED===null?' This device isn’t letting the game keep photos, so they download each time you open it.':` ${Object.keys(PSAVED).filter(k=>!k.startsWith('cut:')).length} photos are saved here.${PHT.all>3000?` They took ${(PHT.all/1000).toFixed(1)} seconds to load this time${PHT.open>1000?`, ${(PHT.open/1000).toFixed(1)} of them waiting for this device’s storage to open`:''}. The small copies that show first on the menu ${localStorage.getItem(HANDKEY)?'are saved':HAND_FULL?'don’t fit on this device':'aren’t saved yet'}.`:''}`:''}</div>
  <div class="row"><button class="btn sec" onclick="backupAll()">Back up all</button><button class="btn sec" onclick="restoreAll()">Restore backup</button></div>
  <button class="btn sec" onclick="rcvForm()">Receive a game</button></div><button class="btn ghost" onclick="closeModal()">Back</button>`)};
 
