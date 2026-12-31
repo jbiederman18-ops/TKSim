@@ -187,7 +187,9 @@ function fdMet(d,m,fin,win,th){if(!m||!m.sides||m.nc||(fin!=='clean'&&fin!=='ups
 window.fdLock=function(k,m,fin,win){const d=fdOf(k);if(!d)return 0;return fdMet(d,m,fin,win)?2:1};
 /* a feud's ending match can only be booked between those two */
 window.fdStipOk=function(k,m){if(k&&typeof k==='object')k=Object.keys(STIPS).find(x=>STIPS[x]===k);if(!m||!m.sides||!S||!S.fs)return false;
- return pairs(m).some(p=>{const d=fdOf(p);return d&&d.r===k&&side(m,d.a)!==side(m,d.b)})};
+ return !!fdStipPair(k,m)};
+/* the two whose feud that ending match is for, if they're across from each other in it */
+window.fdStipPair=function(k,m){for(const p of pairs(m)){const d=fdOf(p);if(d&&d.r===k&&side(m,d.a)!==side(m,d.b))return [d.a,d.b]}return null};
 function fdSettle(m,ctx,notes,th){if(!m||!m.sides||!S.fs)return;const fin=m.nc?'clean':finOf(m);const win=m.nc?[]:(m.sides[m.winner]||[]);
  pairs(m).forEach(k=>{const d=fdOf(k);if(!d||!fdMet(d,m,fin,win,th))return;const wid=win.includes(d.a)?d.a:d.b,lid=wid===d.a?d.b:d.a;const Wi=W(wid),Lo=W(lid);if(!Wi||!Lo)return;
   if(d.r==='title'){const t=S.titles[m.title];if(!t||!t.holders.includes(wid))return}

@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1194';
+const APP_VERSION='v1195';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -1424,6 +1424,11 @@ const typeFat=(type,ppv)=>Math.round(baseFat(type==='open'?'singles':type,ppv)*(
 /* a title match is fought harder: everyone in it spends TITLE_FAT× the stamina (the cost of putting a belt on the line, shown on the Title tab) */
 let TITLE_FAT=1.25;  /* let, so a sweep can try others; measured as the smallest cost that changes booking (v880) */
 function fatGain(w,m,ppv){return Math.round((baseFat(m.type,ppv)+((STIPS[stipKey(m)]||{}).f||0)*(hasT(w,'iron')?.5:1))*(m.title?TITLE_FAT:1)*(hasT(w,'work')?.4:1)*durFat(w)*fatDiffF(w))}
+/* what a match takes from a typical wrestler, before anything about them: a stipulation's and a belt's own ⚡ number on their
+   tiles is the difference each one makes to this, so the numbers on the sheet add up */
+const matchFat=(m,ppv)=>Math.round((baseFat(m.type==='open'?'singles':m.type,ppv)+((STIPS[stipKey(m)]||{}).f||0))*(m.title?TITLE_FAT:1)*(m.type==='squash'?SQ_FAT:1));
+/* a stipulation's injury risk in one to three bandages, 0 for a normal match */
+const injMarks=k=>{const x=(STIPS[k]||{}).inj||1;return x>=2.3?3:x>=1.7?2:x>1?1:0};
 /* double duty: a wrestler can work up to DD_MAX matches on one show; every match after the first drains DD_FAT× the stamina. */
 const DD_MAX=2,DD_FAT=2.5;
 function useCount(brand,except){const c=new Map();(S.card[brand]||[]).forEach((sl,i)=>{if(i===except||!sl.d)return;if(sl.k==='match')new Set(sl.d.sides.flat().filter(Boolean)).forEach(id=>c.set(id,(c.get(id)||0)+1));if(sl.k==='chal'&&sl.d.c)c.set(sl.d.c,DD_MAX)});return c}
