@@ -302,7 +302,7 @@ function cardProj(){const sh=curShow();const c=(S.card&&S.card.p)||[];const ctx=
    if(t&&t.holders.length&&win){const held=t.holders.slice().sort().join('|');const wo=S.w[(m.sides[m.winner]||[])[0]];
     if(win!==held&&f!=='dq'&&f!=='co'&&wo&&wo.own==='p')P.newch=true;
     if(win===held&&t.kind!=='singles'&&S.w[t.holders[0]]&&S.w[t.holders[0]].own==='p')P.tagdef=true}
-   else if(t&&!t.holders.length&&win){const wo=S.w[(m.sides[m.winner]||[])[0]];if(wo&&wo.own==='p')P.newch=true}}
+   else if(t&&!t.holders.length&&win&&finCrowns(m)){const wo=S.w[(m.sides[m.winner]||[])[0]];if(wo&&wo.own==='p')P.newch=true}}
   else if(sl.k==='promo'){const p=sl.d;if(!S.w[p.a])return;let st=p.res?p.res.stars:promoEst(p);const ids=[p.a,p.b].filter(Boolean);
    st+=Math.min(1,ids.map(id=>S.w[id]).filter(w=>w&&w.deb).reduce((a,w)=>a+debutStars(w,sh.ppv),0));if(ch&&!chUsed&&ids.includes(ch)){st+=CHANT_ST;chUsed=true}
    st=clamp(st,.5,5);P.booked++;if(typeof fbPromo==='function')P.fs.push(fbPromo(p,st));P.pr=Math.max(P.pr||0,st);mids.push(st);half.push(PROMO_SW);

@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1196';
+const APP_VERSION='v1197';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -935,7 +935,7 @@ const isChamp=id=>titlesOf(id).length>0;
    nobody has answered yet leaves the belt where it is. */
 function beltsAt(id,i,card){const h={},won=[];(card||[]).slice(0,Math.max(0,i)).forEach(sl=>{const m=sl&&sl.k==='match'&&sl.d;const t=m&&m.title&&S.titles[m.title];
   if(!t||m.nc||ocPending(m)||!validMatch(m)||m.sides.flat().some(x=>S.w[x].inj))return;const now=h[t.id]||t.holders;const cs=now.length?m.sides.findIndex(s=>now.every(x=>s.includes(x))):-1;
-  if(cs===m.winner||cs<0&&now.length||cs>=0&&['dq','co'].includes(finOf(m)))return;h[t.id]=m.sides[m.winner].slice();won.push(t.id)});
+  if(cs===m.winner||cs<0&&now.length||!finCrowns(m))return;h[t.id]=m.sides[m.winner].slice();won.push(t.id)});
  return Object.values(S.titles).filter(t=>(h[t.id]||t.holders).includes(id)).sort((a,b)=>won.includes(b.id)-won.includes(a.id))}
 /* can this wrestler hold a Championship Celebration in slot i? '' if so, else why not */
 function celebWhy(id,i,card){if(beltsAt(id,i,card).length)return '';if(isChamp(id))return 'They lose the title earlier tonight';
@@ -1890,6 +1890,8 @@ function finScore(m,heat,ctx){const k=finOf(m);const hot=heat>=30;const blow=ctx
  if(k==='upset')return m.sides[m.winner].some(id=>hasT(S.w[id],'under'))?.5:-.5;
  if(k==='dq')return blow?-2:hot?-.5:-2;
  return blow?-2:hot?-.5:-1.5}
+/* a belt never changes hands on a DQ or count-out, and a vacant one isn't won that way either */
+const finCrowns=m=>!['dq','co'].includes(finOf(m));
 function finText(m){const k=finOf(m);return k==='dq'?' by DQ':k==='co'?' by count-out':k==='upset'?' (upset)':k==='cheat'?' (with help)':''}
 function matchText(m){if(m.nc)return m.sides.map(sideName).join(' vs ')+' — No contest';if(isSp(m)){const W=sideName(m.sides[m.winner]);const L=m.sides.length>=3?pinOf(m):null;return m.type==='rumble'?`${W} wins the ${spName(m)}${L&&S.w[L]?` (last eliminated: ${S.w[L].name})`:''}`:`${W} wins ${spName(m)}${L&&S.w[L]?` (beating ${S.w[L].name} to the briefcase)`:''}`}const win=m.sides[m.winner];return `${sideName(win)} def. ${m.sides.filter((s,i)=>i!==m.winner).map(sideName).join(', ')}${finText(m)}`}
 function matchSub(m){if(isSp(m))return `${spName(m)} · ${m.sides.length} entrants${m.type==='mitb'?' · Ladder match':''}${m.cash?' · 💼 Cash-in':''}`;return (m.bo?'💥 Blow-off · ':'')+(m.cash?'💼 Cash-in · ':'')+(m.tour&&TOURS[m.tour.k]?TOURS[m.tour.k].n+' · '+m.tour.lab+' · ':'')+MT[m.type].n+(stipKey(m)!=='std'?' · '+STIPS[m.stip].n:'')+(m.title?' · '+S.titles[m.title].n+' title':'')+(finOf(m)!=='clean'?' · '+FINS[finOf(m)].n:'')}
@@ -2040,6 +2042,7 @@ function applyMatch(m,res,ctx,notes){
   /* a vacant title already won earlier tonight (on the other show) — this match wasn't for the belt after all */
   if(cs<0&&t.holders.length&&t.won===AW())notes.push(`🏆 The ${t.n} title was already decided earlier tonight — ${sideName(win)} will have to earn a shot at the new champion${t.holders.length>1?'s':''}.`);
   else if(cs!==m.winner&&cs>=0&&(fin==='dq'||fin==='co')){t.def=(t.def||0)+1;notes.push(`🏆 ${sideName(win)} win${win.length>1?'':'s'}${finText(m)} — but titles don't change hands that way. ${sideName(m.sides[cs])} escape${m.sides[cs].length>1?'':'s'} with the ${t.n} title.`)}
+  else if(cs<0&&(fin==='dq'||fin==='co'))notes.push(`🏆 ${sideName(win)} win${win.length>1?'':'s'}${finText(m)}, but nobody wins a title that way. The ${t.n} title ${t.holders.length?'stays where it is':'is still vacant'}.`);
   else if(cs!==m.winner){const ina=t.inaug;delete t.inaug;
    /* reigns matter: ending a long reign makes the new champ; swapping the belt back and forth cheapens it */
    const reign=!ina&&t.won!=null&&cs>=0?AW()-t.won:99;const potato=reign<3;const prevDef=t.def||0;
@@ -2274,7 +2277,7 @@ function autoBook(brand,show,extUsed,opt){opt=opt||{};
  const fresh=()=>{const all=roster();const r=all.filter(w=>!rest.has(w.id));const f=r.filter(w=>w.fat<FAT_RISK);return f.length>=6?f:r.length>=6?r:all};
  /* how the match ends: heels cheat to win, underdogs steal it, hot feuds get DQs on TV — and blow-offs on PPV end clean */
  const pickFin=m=>{let h=0,n=0;for(let i=0;i<m.sides.length;i++)for(let j=i+1;j<m.sides.length;j++)for(const a of m.sides[i])for(const b of m.sides[j]){h+=heatOf(a,b);n++}h=n?h/n:0;
-  if(show.ppv&&h>=FEUD_PAY&&Math.random()<.5+smart*.5)return 'clean';const o=[];if(!finWhy(m,'upset'))o.push(['upset',.5]);if(!finWhy(m,'cheat')&&h>=15)o.push(['cheat',.35]);if(!show.ppv&&h>=30&&!finWhy(m,'dq'))o.push(['dq',.15]);if(!show.ppv&&h>=30&&!finWhy(m,'co'))o.push(['co',.08]);
+  if(show.ppv&&h>=FEUD_PAY&&Math.random()<.5+smart*.5)return 'clean';const o=[],vac=m.title&&S.titles[m.title]&&!S.titles[m.title].holders.length;/* a vacant belt gets a finish that crowns someone */if(!finWhy(m,'upset'))o.push(['upset',.5]);if(!finWhy(m,'cheat')&&h>=15)o.push(['cheat',.35]);if(!vac&&!show.ppv&&h>=30&&!finWhy(m,'dq'))o.push(['dq',.15]);if(!vac&&!show.ppv&&h>=30&&!finWhy(m,'co'))o.push(['co',.08]);
   for(const [k,p] of o)if(Math.random()<p)return k;return 'clean'};
  const winPick=(m,t)=>{let bs=-1e9;m.sides.forEach((s,i)=>{const ws=s.map(x=>S.w[x]);let v=avg(ws.map(w=>w.pop+(w.mom||0)*3+room(w.ring)*UPS_W*smart))+R(0,22);
   if(t&&t.holders.length&&t.holders.every(hh=>s.includes(hh)))v+=6+(t.won!=null&&AW()-t.won<3?25*smart:0);if(v>bs){bs=v;m.winner=i}});m.fin=pickFin(m)};
@@ -3117,7 +3120,7 @@ function crownBook(tid){const t=S&&S.titles[tid];if(!t||t.holders.length||mpLock
   c[j].d=m;save();open(j);toast(`👑 ${m.sides.map(s=>s.map(id=>S.w[id].name).join(' & ')).join(' vs ')} for the ${t.n} title. The winner is your first champion. Swap anyone you like.`);return}
  if(empty.length){open(empty[0]);toast(`Pick who fights for the ${t.n} title, then put it on the line.`);return}
  const fits=c.findIndex(sl=>sl&&sl.k==='match'&&sl.d&&!sl.d.title&&eligibleTitles(sl.d).includes(tid));
- if(fits>=0){c[fits].d.title=tid;delete c[fits].d.ev;save();open(fits);toast(`👑 The ${t.n} title is on the line in this match now.`);return}
+ if(fits>=0){c[fits].d.title=tid;if(!finCrowns(c[fits].d))c[fits].d.fin='clean';delete c[fits].d.ev;save();open(fits);toast(`👑 The ${t.n} title is on the line in this match now.`);return}
  toast(`Every match is booked and none fits the ${t.n} title. Clear a match, then book it.`)}
 /* ===================== QUICK BOOKING: drag & drop, rival auto-fill ===================== */
 const GRIP='<span class="grip" aria-hidden="true"></span>';

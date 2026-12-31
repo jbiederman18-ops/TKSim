@@ -446,7 +446,7 @@ function noTitleWhy(d){try{const ws=d.sides.flat().map(W_).filter(Boolean);const
  return 'No title fits this match.'}catch(e){return 'No title fits this match.'}}
 function titleEts(d){try{return eligibleTitles(d).map(t=>S.titles[t]).filter(Boolean)}catch(e){return []}}
 /* a belt with no champion yet: what crowning it in this match does */
-function firstSay(T,d){if(!T.inaug)return 'Winner takes it.';if(!curShow().ppv)return 'Winner is its first champion.';const h=Math.round(firstHeat(d));if(firstBig(d,true))return `Ready: 🔥${h}. It starts Prestigious.`;return firstHeat(d)>=FIRST_HEAT?`🔥${h}, but it needs a clean finish.`:`🔥${h} of ${FIRST_HEAT}: its first champion, without the bonus.`}
+function firstSay(T,d){if(!finCrowns(d))return `Nobody wins it on a ${finOf(d)==='dq'?'DQ':'count-out'}.`;if(!T.inaug)return 'Winner takes it.';if(!curShow().ppv)return 'Winner is its first champion.';const h=Math.round(firstHeat(d));if(firstBig(d,true))return `Ready: 🔥${h}. It starts Prestigious.`;return firstHeat(d)>=FIRST_HEAT?`🔥${h}, but it needs a clean finish.`:`🔥${h} of ${FIRST_HEAT}: its first champion, without the bonus.`}
 function titleTiles(d){const ets=titleEts(d);if(!ets.length)return [];const ids=d.sides.flat();
  let owed=[];try{owed=typeof tpList==='function'?tpList():[]}catch(e){}
  const out=[{x:'t:',k:'Championship',n:'Non-title',d:'No belt on the line.',fit:false,on:!d.title}];
@@ -479,7 +479,7 @@ function finTiles(d){return Object.entries(FINS).map(([k,f])=>{const why=finWhy(
  const hot=!why&&finHeats(d,k,!!curShow().ppv);
  const seen=hot&&['cheat','dq','co'].includes(k)&&typeof seenTile==='function'?seenTile('f:'+k,d).trim():'';
  const heat=Math.round((FIN_HEAT[k]-1)*100);
- return {x:`f:${k}`,k:'',n:f.n,d:why?why+'.':seen,c:why?'':marks([hot&&heat>0?mark(`🔥 +${heat}%`,`builds ${heat}% more heat`,'mheat'):'',(k==='dq'||k==='co')&&S.titles[d.title]?.holders.length?mark('🏆🔒','the title can’t change hands'):'',finMom(d,k)])+(typeof fbFinTag==='function'?fbFinTag(k,d):''),fit:false,on,dis:!!why}}).sort((a,b)=>a.dis-b.dis)}
+ return {x:`f:${k}`,k:'',n:f.n,d:why?why+'.':seen,c:why?'':marks([hot&&heat>0?mark(`🔥 +${heat}%`,`builds ${heat}% more heat`,'mheat'):'',(k==='dq'||k==='co')&&S.titles[d.title]?mark('🏆🔒','nobody can win the title this way'):'',finMom(d,k)])+(typeof fbFinTag==='function'?fbFinTag(k,d):''),fit:false,on,dis:!!why}}).sort((a,b)=>a.dis-b.dis)}
 function bookingSheetRefresh(changed,step){
  const current=document.getElementById('tcsb');
  const top=current?.scrollTop||0;

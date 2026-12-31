@@ -55,7 +55,7 @@ function fnSteps(){/* the belts start vacant; a week 1 save from v1078–v1093 m
  const due=crownAsked()?md.due:pv&&pv.w,deadline=due&&PPVS[due];
  return [
   !mt?{ok:!!belt,t:'Put a title on the line',s:belt?`The ${esc(S.titles[belt.title].n)} title is on the line.`:'Book a champion in a match and pick their belt in the Title tab. Title matches draw casual fans.',on:belt?'':"go('book')"}:
-  (()=>{const cb=matches_().some(m=>inaugList().some(t=>crownMain(t)&&t.id===m.title)),build=lnBuild();
+  (()=>{const cb=matches_().some(m=>finCrowns(m)&&inaugList().some(t=>crownMain(t)&&t.id===m.title)),build=lnBuild();
    if(build&&!cb)return {...build,any:1};
    return {ok:!!cb,any:1,t:`Crown a champion${deadline?` by ${esc(deadline)}`:''}`,
     s:cb?'A vacant title is on the line tonight.':deadline?`${esc(deadline)} is in Week ${due}.${choice?.pv?' Either route can meet the deadline.':''}`:'',
@@ -90,14 +90,14 @@ function lnBlow(){const B=BLOW_(),hot=myHeat_(),ready=hot.filter(x=>x.h>=B);
  const m=matches_().find(m=>!sp_(m)&&pairs_(m).some(([a,b])=>ready.some(x=>(x.a===a&&x.b===b)||(x.a===b&&x.b===a))));const cl=m&&(m.fin||'clean')==='clean';
  return {ok:!!cl,t:'Blow off your feud',s:m?(cl?'Booked with a clean finish: the biggest payoff in the game.':'Booked, but a screwy finish won\'t settle it. Make it clean.'):`${nm_(ready[0].a)} vs ${nm_(ready[0].b)} (🔥${Math.round(ready[0].h)}) in a match with a clean finish: the biggest payoff in the game.`,on:cl?'':"go('book')"}}
 function lnCrown(){const v=typeof inaugList==='function'?inaugList().filter(t=>crownCan(t)&&(crownMain(t)||crownNight(t))):[];if(!v.length)return null;
- const m=matches_().find(m=>m.title&&v.some(t=>t.id===m.title));const nx=typeof crownNext==='function'?crownNext():null;
+ const m=matches_().find(m=>m.title&&finCrowns(m)&&v.some(t=>t.id===m.title));const nx=typeof crownNext==='function'?crownNext():null;
  const nights=v.map(t=>[t,crownNight(t)]),q=nights.find(([,x])=>x?.p)||nights.find(([,x])=>x),x=q&&q[1];
  if(x){
-  const [t]=q,d=x.m,st=x.k==='short'?`🔥${x.h} of ${FIRST_HEAT} heat. You can crown a champion tonight.`:
+  const [t]=q,d=x.m,st=d&&!finCrowns(d)?'A DQ or count-out won\'t crown a champion.':x.k==='short'?`🔥${x.h} of ${FIRST_HEAT} heat. You can crown a champion tonight.`:
    x.k==='dirty'?`🔥${x.h} heat. Choose a clean finish for the bonus.`:`🔥${x.h} heat. A clean win starts the belt Prestigious and brings +${fmtFans(FIRST_FANS)} fans.`;
   const sides=d?.sides||x.p?.x.sides,matchup=sides.map(s=>s.map(nm_).join(' &amp; ')).join(' vs ');
   const placed=d?`${promiseOf(d)?.kind==='contract'?'Signed and on the card':'On the card'} · ${mLab(card_(),x.i).lab}. `:'';
-  return {ok:!!d,t:`${esc(t.n)} title match`,s:`${matchup} · ${placed}${st}`,
+  return {ok:!!d&&finCrowns(d),t:`${esc(t.n)} title match`,s:`${matchup} · ${placed}${st}`,
    acts:[[d?'Review card':'Book title match',d?"go('book')":`roadCrownNow('${t.id}')`]]}
  }
  return {ok:!!m,t:'Crown a vacant belt',s:m?`The ${esc(S.titles[m.title].n)} title is on the line.`:`Your ${esc(v[0].n)} title still has no champion.`,on:m?'':nx?`crownBook('${nx.id}')`:"go('book')"}}

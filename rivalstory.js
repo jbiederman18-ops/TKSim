@@ -146,7 +146,7 @@ function mandChase(card,show){const c=cfg();const md=S.mand&&S.mand.ai;if(!c||!c
   for(const sl of ms){const t=T(sl);if(!t||t.br&&t.br!=='ai')continue;const i=sl.d.sides.findIndex(sd=>!sd.some(id=>t.holders.includes(id))&&sd.every(id=>S.w[id]&&S.w[id].own==='ai'));if(i>=0){sl.d.winner=i;sl.d.fin='clean';return}}
   const sl=spare(card)[0];if(!sl)return;for(const t of Object.values(S.titles)){if(t.kind!=='singles'||t.br&&t.br!=='ai')continue;const h=t.holders[0];
    if(h&&(!S.w[h]||S.w[h].own!=='ai'||S.w[h].inj||onCard(card).has(h)))continue;const o=l.filter(w=>w.g===t.g&&w.id!==h&&!titlesOf(w.id).some(x=>x.kind==='singles'));if(h?!o.length:o.length<2)continue;
-   redo(sl.d,h?[[h],[o[0].id]]:[[o[0].id],[o[1].id]]);sl.d.title=t.id;sl.d.winner=h?1:0;break}}
+   redo(sl.d,h?[[h],[o[0].id]]:[[o[0].id],[o[1].id]]);sl.d.title=t.id;sl.d.winner=h?1:0;if(!h&&!finCrowns(sl.d))sl.d.fin='clean';break}}
  else if(md.k==='tagdef'&&!ms.some(s=>s.d.title&&S.titles[s.d.title]&&S.titles[s.d.title].kind!=='singles')){const sl=spare(card)[0];if(!sl)return;const u=onCard(card);
   const t=Object.values(S.titles).find(t=>t.kind==='tag'&&t.holders.length===2&&t.holders.every(i=>S.w[i]&&S.w[i].own==='ai'&&!S.w[i].inj&&!u.has(i)));if(!t)return;
   const o=l.filter(w=>w.g===t.g&&!t.holders.includes(w.id)).slice(0,2);if(o.length<2)return;redo(sl.d,[t.holders.slice(),o.map(w=>w.id)],'tag');sl.d.title=t.id;sl.d.winner=0}
