@@ -12,6 +12,15 @@ const PSTAR=v=>`${fracTxt(v+MB_SHIFT)}★`;/* v626: pitch bars sit MB_SHIFT high
 /* ---- small helpers ---- */
 function pOwn(id){const w=S.w[id];return w&&w.own==='p'?w:null}
 function pLast(w){return lastOf(w.name)}
+function pRematch(A,B){
+ const weeks=recentMeets(A.id,B.id);
+ if(!weeks.length)return null;
+ const beats=S.fh?.[key(A.id,B.id)]||[];
+ const last=fhRec(beats,A.id,B.id)[2];
+ if(last?.win!==B.id||!weeks.includes(last.w))return null;
+ const them=sexOf(B)==='F'?'her':'him';
+ return `"I watched it back. I let go of the leg because I thought I had ${them}. Give me one more match with ${them}. I won't let go this time."`;
+}
 function pNote(notes,t){S.pitchNews=(S.pitchNews||[]).concat([{w:AW(),t}]).slice(-12);if(notes&&!ON())notes.push(t)}
 function pBusy(id){return (S.trials||[]).some(t=>t.a===id||t.b===id)||(S.pitch&&(S.pitch.a===id||S.pitch.b===id))}
 function pRecent(id){return S.pitchBy&&S.pitchBy[id]&&AW()-S.pitchBy[id]<6}
@@ -62,7 +71,7 @@ const PITCHES={
   pick:r=>null,_old:r=>{const opts=[];r.forEach(w=>{const have=w.tr||[];if(have.length>=4)return;
     [['mouth',w.mic>=62],['crowd',w.al==='f'&&w.pop<80],['bigm',w.pop>=68],['heatm',w.al==='h'],['story',w.ring>=78],['dare',w.st==='fl'||w.st==='sh'],['work',true],['tag',S.teams.some(t=>t.m.includes(w.id))]]
      .forEach(([k,ok])=>{if(ok&&TRAITS[k]&&!have.includes(k))opts.push({a:w.id,tr:k})})});return opts.length?pick(opts):null},
-  text:x=>[{mouth:`"I've been working with a promo coach on the side. Put a mic in my hand and I'll show you something new."`,crowd:`"The kids at the signings go crazy for me. Let me lean into that — high fives, the whole thing."`,bigm:`"The bigger the stage, the better I get. I want to prove it."`,heatm:`"Nobody gets under people's skin like me. Let me show you."`,story:`"I've been studying tape every night. I know how to tell a story in there now."`,dare:`"I've got a few new spots in my back pocket. They're insane. You're going to love them."`,work:`"I've completely changed my training. I can go twice as hard now — try me."`,tag:`"I've been studying the great tag teams. I know how to be the perfect partner now."`}[x.tr]],
+  text:x=>[{mouth:`"Give me a live mic. I've been cutting promos off-camera for weeks. I'm ready to do it in front of a crowd."`,crowd:`"The kids at the signing knew my entrance. Put me on TV and give them somebody to get behind."`,bigm:`"Put me on last against somebody the crowd paid to see. I'll give them a reason to stay till the bell."`,heatm:`"Give me a mic and someone the crowd loves. I'll have the whole building begging for them to hit me."`,story:`"I've been watching tape. Give me somebody who can call it in the ring and I'll make every hold matter."`,dare:`"Book me with somebody who can keep up. I've got a spot off the top I want to pull out on TV."`,work:`"I've been doing extra rounds after training. Book me for a longer match. See how much I've got left at the finish."`,tag:`"Put me on the apron with someone who can go. I can take the heat and get them that hot tag."`}[x.tr]],
   head:x=>`${x.A.name} wants to show off a new skill: ${TRAITS[x.tr].i} ${TRAITS[x.tr].n}`,
   try:{d:x=>`Give them ${x.tr==='mouth'?'2 promos':'2 matches'} at ${PSTAR(3)}+ in ${PITCH_LEN} weeks and they earn ${TRAITS[x.tr].n} (${(t=>t.charAt(0).toLowerCase()+t.slice(1))(TRAITS[x.tr].d.split('.')[0])}).`,
    start:x=>({goal:'seg',need:2,min:3,kind:x.tr==='mouth'?'promo':'match',tr:x.tr,txt:`${x.tr==='mouth'?'2 promos':'2 matches'} at ${PSTAR(3)}+`})},
@@ -78,16 +87,25 @@ const PITCHES={
   head:x=>`${x.A.name} has a wild new character idea`,
   try:{d:x=>`They debut as ${pGim(x.gim).n} for ${PITCH_LEN} weeks. Two segments at ${PSTAR(2.5)}+ and the new name sticks. If it flops, they go back to being ${x.A.name} (a small popularity hit).`,
    start:x=>Object.assign({goal:'seg',need:2,min:2.5,gim:x.gim,txt:`2 segments at ${PSTAR(2.5)}+`},pRebrand(x.A,x.gim))},
-  go:{d:x=>`${x.A.name} becomes ${pGim(x.gim).n} for good, starting tonight. It could be a merch goldmine — or a punchline you're stuck with.`,
-   fx:x=>{const nm0=x.A.name;const g=pGim(x.gim);const hit=Math.random()<.45+x.A.mic/400+x.A.pop/400;pRebrand(x.A,x.gim);if(hit){popx(x.A,3);mor(x.A,15);const c=Math.round(econCap()*.06);S.money.p+=c;return `${nm0} debuts as ${g.n} and the crowd loses its mind. The shirts sell out (+3 popularity, +${money(c)}).`}
-    popx(x.A,-2);mor(x.A,6);return `${nm0} debuts as ${g.n}. The crowd is… confused (−2 popularity). ${x.A.name} is having the time of their life, though.`}},
+  go:{d:x=>`${x.A.name} debuts as ${pGim(x.gim).n} tonight and keeps the name either way. A good debut sells merch. A bad one costs popularity.`,
+   fx:x=>{const nm0=x.A.name;const g=pGim(x.gim);const hit=Math.random()<.45+x.A.mic/400+x.A.pop/400;pRebrand(x.A,x.gim);if(hit){popx(x.A,3);mor(x.A,15);const c=Math.round(econCap()*.06);S.money.p+=c;return `${nm0} debuts as ${g.n} and the crowd loses its mind. The merch sells out (+3 popularity, +${money(c)}).`}
+    popx(x.A,-2);mor(x.A,6);return `${nm0} debuts as ${g.n}. The crowd barely reacts (−2 popularity). ${x.A.name} wants to keep working the gimmick.`}},
   ok:t=>{const A=pOwn(t.a);popx(A,2);mor(A,12);return `🎭 It's a hit! ${A.name} is here to stay (+2 popularity).`},
   fail:t=>{const A=pOwn(t.a);const nm=A.name;pUnbrand(A,t);popx(A,-1);mor(A,-5);return nm!==A.name?`🎭 ${nm} never caught on. ${A.name} quietly goes back to their old name and look.`:`🎭 The new character never caught on. ${A.name} quietly goes back to their old look.`},
   no:3},
  feud:{cat:'🔥 Feud request',w:2,
   pick:r=>{const l=[];r.forEach(a=>{if(a.pop<45)return;r.forEach(b=>{if(a===b||a.g!==b.g||inTeam(a.id,b.id)||heatOf(a.id,b.id)>=15||beefOf(a.id,b.id)>=BEEF_MIN)return;
     const v=(a.al!==b.al?20:0)+chemOpp(a,b)*3+Math.min(15,Math.abs(a.pop-b.pop)<15?10:0)+Math.random()*25;l.push([a,b,v])})});l.sort((x,y)=>y[2]-x[2]);return l.length?{a:l[0][0].id,b:l[0][1].id}:null},
-  text:x=>[`"${x.B.name}. Put me in there with ${pLast(x.B)} and I'll make it the feud of the year."`,`"Everybody backstage knows ${x.B.name} and I don't get along. Let's put it on TV."`,`"I've watched ${x.B.name} coast for weeks. Give me ${pLast(x.B)} and I'll prove I'm better."`],
+  text:({A,B})=>{
+   const rematch=pRematch(A,B);
+   if(rematch)return [rematch];
+   if(A.al==='h'&&B.al==='f'&&B.pop>=75){
+    const them=sexOf(B)==='F'?'her':'him';
+    return [`"I know you've got plans for ${them}. Give me one show. I'll take the loss. Just let me get in ${sexOf(B)==='F'?'her':'his'} way first."`];
+   }
+   if(A.mor<55&&S.week>=5)return [`"I've been waiting a month for you to tell me what I'm doing. Give me somebody to work with and let us take it to the pay-per-view."`];
+   return [`"${B.name}. Put me in there with ${pLast(B)} and I'll make it the feud of the year."`,`"Everybody backstage knows ${B.name} and I don't get along. Let's put it on TV."`,`"I've watched ${B.name} coast for weeks. Give me ${pLast(B)} and I'll prove I'm better."`];
+  },
   head:x=>`${x.A.name} wants a feud with ${x.B.name}`,
   try:{d:x=>`Seed it with a little heat. Put them together (a match or a promo) twice in ${PITCH_LEN} weeks and it takes off.`,
    start:x=>{bumpHeat(x.A.id,x.B.id,12,[],`${x.A.name} asked for it`);return {goal:'pair',need:2,txt:'2 segments together'}}},
@@ -112,7 +130,7 @@ const PITCHES={
   no:2},
  spot:{cat:'🌟 Spotlight',w:r=>{const l=r.filter(pSpot);return l.length?1.5+Math.min(4,l.filter(w=>w.mor<55).length*1.5):0},
   pick:r=>{const l=r.filter(pSpot);return l.length?{a:wpick(l,w=>pWant(w)+pSince(w)/4).id}:null},
-  text:x=>{const n=pSince(x.A);return x.A.mor<45?[`"Honestly? I'm losing patience. Either I'm a main eventer here or I'm not."`,`"${n} weeks without a main event. I'm worth more than this, and you know it."`]:[`"I think I'm ready to close a show. Put me in the last match."`,`"It's been ${n} weeks since I main-evented. The fans came to see me — give them what they want."`]},
+  text:x=>{const n=pSince(x.A);return x.A.mor<45?[`"Honestly? I'm losing patience. Either I'm a main eventer here or I'm not."`,`"${n} weeks without a main event. I'm worth more than this, and you know it."`]:[`"My brother's coming to the next show. He's never seen me go on last. I think I'm ready, if you've got a spot."`,`"It's been ${n} weeks since I main-evented. The fans came to see me — give them what they want."`]},
   head:x=>`${x.A.name} wants a main event`,
   try:{d:x=>`Give them a main event slot within ${PITCH_LEN} weeks. They'll feel it was earned.`,start:x=>({goal:'me',need:1,txt:`main event a show within ${PITCH_LEN} weeks`})},
   go:{d:x=>`"You're closing a show this week or next." A big morale boost if you deliver — and a broken promise if you don't.`,
@@ -152,7 +170,9 @@ const PITCHES={
   no:3},
  buried:{cat:'🧩 A problem',w:3,
   pick:r=>{const l=r.filter(w=>w.pop>=58&&w.mor<70&&((w.lme!=null&&AW()-w.lme>=5&&w.pop>=70)||S.week-(w.last||0)>=2));return l.length?{a:l.sort((a,b)=>a.mor-b.mor)[0].id}:null},
-  text:x=>[`"I've been ${S.week-(x.A.last||0)>=2?'sitting in catering for weeks':'stuck in the middle of the card for weeks'}. Am I still part of your plans?"`,`"I see my name on the board and it's always in the same spot. What do I have to do to get a real chance?"`],
+  text:x=>S.week-(x.A.last||0)>=2
+   ?[`"I saw my name on the board when I got here. By the time I'd laced up, it was gone. What happened?"`]
+   :[`"I've been stuck in the middle of the card for weeks. Am I still part of your plans?"`,`"I see my name on the board and it's always in the same spot. What do I have to do to get a real chance?"`],
   head:x=>`${x.A.name} feels buried`,
   try:{d:x=>`Promise them a bigger role: put them on TV twice in ${PITCH_LEN} weeks (any match or promo).`,start:x=>({goal:'seg',need:2,min:0,txt:'2 segments'})},
   go:{d:x=>`"You're main eventing within two weeks." A big morale boost if you deliver — and a broken promise if you don't.`,
@@ -182,7 +202,11 @@ const PITCHES={
   no:2},
  dream:{cat:'⭐ Dream match',w:r=>pDreams(r).length?2:0,
   pick:r=>{const l=pDreams(r);return l.length?wpick(l,c=>pWant(S.w[c.a])):null},
-  text:x=>x.A.mor<45?[`"I've been here long enough. Give me ${x.B.name} — or tell me I'm never getting that chance."`,`"Everyone gets a shot at ${pLast(x.B)} except me. Why?"`]:[`"One match with ${x.B.name}. That's all I'm asking. I'll show you what I can do."`,`"I grew up watching ${x.B.name}. Let me get in the ring with ${pLast(x.B)}."`],
+  text:x=>{
+   const rematch=pRematch(x.A,x.B);
+   if(rematch)return [rematch];
+   return x.A.mor<45?[`"I've been here long enough. Give me ${x.B.name} — or tell me I'm never getting that chance."`,`"Everyone gets a shot at ${pLast(x.B)} except me. Why?"`]:[`"One match with ${x.B.name}. That's all I'm asking. I'll show you what I can do."`,`"I grew up watching ${x.B.name}. Let me get in the ring with ${pLast(x.B)}."`];
+  },
   head:x=>`${x.A.name} wants a match with ${x.B.name}`,
   try:{d:x=>`Book ${x.A.name} vs ${x.B.name} within ${PITCH_LEN} weeks — on any show, any stipulation.`,start:x=>({goal:'vs',need:1,txt:`a match with ${x.B.name}`})},
   go:{d:x=>`"It's happening." Book it within 2 weeks — a big boost if you deliver, a broken promise if you don't.`,start:x=>({goal:'vs',need:1,len:2,txt:`a match with ${x.B.name} within 2 weeks`,big:1}),fx:null},

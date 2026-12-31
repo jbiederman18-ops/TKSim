@@ -26,7 +26,7 @@ ${top}
 ${CONFS.join('\n')}
 -- last events --
 ${LOG.slice(-25).join('\n')}`};
- window.syncCopy=function(){const t=syncReport();const done=()=>toast('Sync check copied — paste it to Claude.');
+ window.syncCopy=function(){const t=syncReport();const done=()=>toast('Sync report copied.');
   try{navigator.clipboard.writeText(t).then(done,()=>{const a=document.getElementById('syncTxt');if(a){a.select();document.execCommand('copy');done()}})}catch(e){}};
  window.syncCard=function(){if(typeof ON!=='function'||!ON())return '';
   return `<div class="card"><div class="h small">🩺 Sync check</div><p class="muted tiny" style="margin-top:0">What's been redrawing this screen and syncing since the app opened. Leave the game on the screen that misbehaves for a minute, then come back here and copy it.</p><textarea id="syncTxt" readonly rows="6" class="synctxt">${esc(syncReport())}</textarea><button class="btn sec" onclick="syncCopy()">Copy sync check</button></div>`};

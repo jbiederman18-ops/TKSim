@@ -10,7 +10,7 @@
 | 669 | SITUATIONAL MATCH EVENTS | Match situations (`SIT`, `sitEvent`, `matchMoments`): they resolve on their own as the week airs and show as ⚡ notes in the reveal. Nothing asks the player during a show (v904); arc endings are picked in `arcAskPicks` (arcs.js) before it airs |
 | 772 | HELPERS | incl. `hookStep` / `HOOKS` (see below) |
 | 800 | ONLINE LEAGUES (2–4 GMs) | League rules/data, Photo Studio, revenue, sell-outs, feud engine, feud history |
-| 1183 | SETUP | New game, draft salary cap |
+| 1183 | SETUP | Draft salary cap and new game setup. New games start at the draft with an empty Dirtsheet. |
 | 1237 | SCOUTING | Prospects |
 | 1273 | SHOWS | Show rating, stamina |
 | 1483 | RUN-INS | Base run-in stamina, heat and turns. `cards.js` groups the Run-in tab into During the match, After the bell, Follow-ups and Segment ending. The tab books follow-ups and a single ending: Pull-apart books a brawl with the full segment cast in one tap, and Stands tall gives a match or run-in participant the closing shot. The sequence resolves in `chaos.js`. The booking picker shows eligible wrestlers first and greys out the rest. Crowd reactions are in `fanbase.js` and the rolling use count is in `seenit.js`. |

@@ -276,8 +276,8 @@ const ARCS={
    for(let i=0;i<m.length;i++)for(let j=i+1;j<m.length;j++){const k=key(m[i],m[j]);S.chem[k]=clamp((S.chem[k]||0)+(a.q==='great'?2:1),-5,6)}n.push(`🕯️ ${nm} is born.`)},
   win:(a,w,q)=>({mic:1})},
  redemption:{lane:'mic',i:'🌅',n:'Redemption Road',need:3,gets:'Mic, popularity and a big morale lift',
-  d:'Own the slump on the mic, then win {A:their} way back.',build:'First a promo owning it, then wins',payoff:'A win in the main event',
-  pick:A=>A.pop<ARC_STAR?{}:null,setup:(a,A)=>{mor(A,-8);newsP(`🌅 ${A.name} hits rock bottom. The road back starts now.`)},
+  d:'Put {A} on the mic to talk about the slump. Then book the wins that get {A:them} back to the main event.',build:'First a promo owning it, then wins',payoff:'A win in the main event',
+  pick:A=>A.pop<ARC_STAR?{}:null,setup:(a,A)=>{mor(A,-8);newsP(`🌅 ${A.name} will address the slump on the mic before returning to the ring.`)},
   step:(s,a)=>(a.have||0)===0?s.kind==='promo'&&s.ids.includes(a.a):sWon(s,a.a),pay:(s,a)=>sWon(s,a.a)&&s.pos==='me',
   plan:(a,st)=>st==='build'&&!(a.have||0)?[{kind:'promo',type:'interview',a:a.a}]:[{kind:'match',type:'singles',side:[a.a],n:1,win:0,main:st==='pay'?1:0}],
   also:(a)=>{mor(aW(a.a),a.q==='great'?15:10)},win:(a,w,q)=>({mic:1,pop:q==='great'?2:1})},
@@ -657,8 +657,8 @@ const ARC_STORY=window.ARC_STORY||{
 (ARC_STORY.heelturn=ARC_STORY.heelturn||[]).push({id:'watch',head:'{A} gets really into {A:their} new luxury watch, and lets it slowly take over {A:their} whole personality',txt:{}});
 /* v576: Finish the Story is its own arc: the same climb to a title match, with its own name and story */
 ARCS.finishstory=Object.assign({},ARCS.gauntlet,{i:'📕',n:'Finish the Story'});ARC_VARS.finishstory=ARC_VARS.gauntlet;
-ARC_STORY.finishstory=[{id:'finish',head:'{A} sets out to Finish The Story, overcoming impossible odds en route to the top',txt:{}}];
-(ARC_STORY.under=ARC_STORY.under||[]).push({id:'finish',head:'{A} sets out to finish the story: impossible odds, all the way to the top',txt:{}});
+ARC_STORY.finishstory=[{id:'finish',head:'{A} has to beat three opponents, each more popular than the last, to get a title match',txt:{}}];
+(ARC_STORY.under=ARC_STORY.under||[]).push({id:'finish',head:'{A} takes two losses before going after a win over a much bigger name',txt:{}});
 ARC_STORY.stakes.push({id:'dog',head:"{B} cooked {A}'s dog and fed it to {A:them}. Now {A} will make {B} feel what a dog feels like",stip:'dog',txt:{}},
  {id:'crimes',head:'Having discovered a taste for crime after accidentally shoplifting at a Kroger, {A} begins to commit crimes in the ring every week for weeks, successfully evading arrest until the promotion finally sends {B} to stop {A:them} in a Lights Out match',stip:'lights',txt:{}},
  {id:'custody',head:"A bombshell: {A} is Dominik Mysterio's biological father, and must wrestle {B} for custody",stip:'ladder',txt:{}});
@@ -1330,7 +1330,7 @@ function arcFirst(){if((S.season||1)>1||S.week<2||S.week>calFirst()||S.arc1&&S.a
  /* the arc is one of the three they have on offer */
  if(!arcOffer(f.id).some(x=>x.k===f.k)){const h=S.arcHand[f.id];h.k=[f.k].concat(h.k.slice(0,2))}
  return f}
-const FIRST_SAY=[`I'm better than where I am on this show. Give me a story and a few weeks, and I'll prove it.`,`Nobody out there knows what I can do yet. Give me a story, and they will.`,`I don't need a title shot. I need a story. Let me show you what I can be.`];
+const FIRST_SAY=[`I've been waiting for you to tell me what I'm doing. Give me somebody to work with and let us take it to the pay-per-view.`,`Give me something I can sink my teeth into. I'm done standing around in my gear.`,`Put a camera in front of me. I've got something to say, and I'll back it up when the bell rings.`];
 function arcFirstOpen(){const f=arcFirst();if(!f)return closeModal();const A=aW(f.id),x=aPrev(f.id,f.k,Object.assign({},arcOffer(f.id).find(y=>y.k===f.k))),sid=arcStoryPick(f.k,f.id,null,x.b),D=aDK(f.k,null,sid),SL=(ARC_STORY[f.k]||[]).find(y=>y.id===sid),n=aStopN(D,f.id,x),c=aCost(f.k,f.id,x),poor=S.money.p<c;
  openModal(`<div class="h mhd mt">📖 ${esc(A.name)} has a story to pitch</div>${window.picRow?picRow(f.id):''}<div class="scene brief ibx">${voiceH(f.id,FIRST_SAY[[...f.id].reduce((h,c)=>h+c.charCodeAt(0),0)%FIRST_SAY.length])}<div class="brow">An <b>arc</b> is a storyline for one wrestler. Book its stops on your shows, one a week, then the payoff.</div></div>
  <div class="card" style="margin:8px 0">${aKick(D,f.k,null,`${n} stop${n>1?'s':''}, then the payoff`)}<div class="ahd sm">${esc(SL?arcHead(Object.assign({a:f.id,k:f.k},x),SL):D.d)}</div>${arcRoad(D,x,n,0,'',aPayTxt(D,x,SL),f.id)}<div class="asec">The reward</div>${arcReward(D,A,x)}</div>

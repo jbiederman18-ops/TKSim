@@ -252,7 +252,7 @@ X Redditino's timeline after the reveal (v505)
 
 ## `era90.js`
 
-All Stars' 80s/90s skin (`html.as90`), Fax Hotlineo (`XR90`). Card backgrounds always use `var(--cardbg)`, never `url(card-bg.jpg)`. Details: docs/systems.md
+All Stars' 80s/90s skin (`html.as90`), Fax Hotlineo (`XR90`). Give Hotline callers their own wording for situations shared with X Redditino. Keep post positions and routing tags when revising existing lines so saved post history and eligibility still work. Card backgrounds always use `var(--cardbg)`, never `url(card-bg.jpg)`. Details: docs/systems.md
 
 ## `quarters.js`
 
