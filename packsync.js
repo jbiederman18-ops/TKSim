@@ -12,7 +12,7 @@
      they all come again (v1205).
    - A file that fails doesn't stop the others, and is tried again later in the session.
    - If the photo storage can't be used (PSAVED is null), the photos are shown for this session and nothing is recorded.
-   - vNEXT: a device that had the photos and opens without them (PACKLOST) also keeps the pack's files in the cache 'tksim-pack',
+   - v1217: a device that had the photos and opens without them (PACKLOST) also keeps the pack's files in the cache 'tksim-pack',
      so the next time it happens they come from there, not the internet. It isn't told they were "added": it had them already.
    localStorage 'tksim_pack' remembers, per photo, which pack version this device has already dealt with.
    The service worker never caches it (another site, and the photos are already stored once, in IndexedDB); it only leaves 'tksim-pack' alone. */
