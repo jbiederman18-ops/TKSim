@@ -677,11 +677,17 @@ function fbExpo(sg){const e={};const add=(g,v)=>{if(g&&g!=='cas'&&g!=='und')e[g]
 function fbExpect(g,b){return FB_XHOLD?FB_X0+(g==='cas'?0:fbP(g).bar):(S.fbx?.[b]?.[g]||FB_X0)}
 /* Book's Expected crowd draw. The card as booked is settled by fbCalc itself, the same call the show makes, once for each of
    FB_LUCK's fixed nights, so the status is the verdict the reveal is most likely to give and `close` marks one that luck can tip.
-   Finishes, run-ins and follow-ups air as booked. Only match luck, creative control and open challenges are left to the night. */
+   Finishes, run-ins, follow-ups and cash-ins air as booked, promos have no luck, and a promo's heat counts for the matches after it.
+   Only match luck, creative control, match surprises and open challenges are left to the night. */
 const FB_NIGHTS=40,FB_CLOSE=.7;
 const FB_LUCK=(()=>{const r=seeded('book-crowds');return Array.from({length:FB_NIGHTS},()=>Array.from({length:20},()=>Array.from({length:4},()=>r())))})();
 /* the segments that would air, with st(night) giving the stars on one of those nights (null: an ordinary night) */
 function fbBookSegs(card,show){
+ /* a promo's heat carries into the matches after it, on a copy put back when we're done */
+ const heat=S.heat;S.heat={...heat};
+ try{return fbBookRun(card,show)}finally{S.heat=heat}
+}
+function fbBookRun(card,show){
  const segs=[],open=[],rows=[];
  card.forEach((slot,i)=>{
   const d=slot?.d;
@@ -701,7 +707,7 @@ function fbBookSegs(card,show){
  });
  const ms=rows.filter(r=>!r.promo),last=ms[ms.length-1];
  const chant=S.chant?.p?.w===AW()&&!S.chant.p.hit?S.chant.p.id:null;
- const debuted=new Set();let chanted=false,newch=0;
+ const debuted=new Set();let chanted=false;
  for(const row of rows){
   const {i,m,promo}=row;
   if(row.open){open.push({i,issuer:row.open});continue}
@@ -713,8 +719,11 @@ function fbBookSegs(card,show){
   bonus=Math.min(1,bonus);
   if(chant&&!chanted&&sg.ids.includes(chant)){chanted=true;bonus+=CHANT_ST}
   const arc=typeof arcPeek==='function'?arcPeek(m||promo,pos,sg):0;
-  let rating=null,st;
+  let rating=null,st,belt=null;
   if(m){
+   if(m.title)belt=fbBookBelt(m,show.ppv);
+   const cash=fbBookCash(m,belt);
+   if(cash){bonus+=cash.st;if(cash.belt)belt=cash.belt}
    rating=rateMatch(m,{preview:true,ppv:show.ppv,allin:show.ppv&&SUPER(S.week),special:!!show.special,pos});
    const sq=isSq(m),spark=sq?0:Math.max(0,rating.sw-3-rating.risk);
    const refuses=!m._hrFinal&&ccLosers(m,'p').length>0;
@@ -725,16 +734,40 @@ function fbBookSegs(card,show){
     const u=uStars(raw)-(refuses&&r&&r[3]<.5?.25:0);
     return clamp((arc?uAdd(u,arc):u)+bonus,.25,5);
    };
-   const t=m.title&&S.titles[m.title],win=m.sides[m.winner]||[];
-   if(t&&!m.nc&&finCrowns(m)&&!(t.holders.length===win.length&&win.every(id=>t.holders.includes(id))))newch=Math.max(newch,presF(t));
   }else{
-   const ad=!promo.res&&sg.ids.some(id=>S.w[id].soSpot)?SO_SPOT_ST:0;
-   const base=clamp((promo.res?promo.res.stars:promoEst(promo))-ad+bonus+arc,.5,5);
+   /* a promo has no luck in it, and the heat it stirs up counts for a match between them later tonight */
+   const res=promo.res||promoPeek(promo),base=clamp(res.stars+bonus+arc,.5,5);
    st=()=>base;
+   if(promo.b)S.heat[key(promo.a,promo.b)]=signHeat(promo,res);
   }
-  segs.push({i,m,promo,sg,rating,st});
+  segs.push({i,m,promo,sg,rating,st,belt});
  }
- return {segs,open,newch};
+ return {segs,open};
+}
+/* the belt's pull once its match has aired: applyMatch moves its prestige by the stars and the result before the fans judge it */
+function fbBookBelt(m,ppv){
+ const t=S.titles[m.title],win=m.sides[m.winner]||[],held=t.holders.length>0;
+ const keeps=held&&t.holders.every(id=>win.includes(id)),crowns=!m.nc&&!keeps&&finCrowns(m);
+ const first=crowns&&t.inaug&&ppv&&firstHeat(m)>=FIRST_HEAT,potato=crowns&&!t.inaug&&held&&t.won!=null&&AW()-t.won<3;
+ return {crowns,pf:st=>{
+  const after={prestige:t.prestige};
+  if(!m.nc){
+   prestUp(after,(st-3)*2);
+   if(keeps&&st>=3+MB_SHIFT)prestUp(after,1);
+   if(first)after.prestige+=FIRST_PRES;else if(potato)after.prestige-=8;
+   after.prestige=clamp(after.prestige,10,100);
+  }
+  return presF(after)}};
+}
+/* a Money in the Bank cash-in booked on a match (cashAfter): its lift, and the new champion when it's set to work. As on the
+   night, only the match's own belt changing hands counts with Casuals */
+function fbBookCash(m,belt){
+ const c=m.cash,A=c&&S.w[c.a],t=c&&S.titles[c.t],all=m.sides.flat();
+ if(!A||!t||!mitbOf(c.a)||A.inj)return null;
+ if(c.bell)return m.title===c.t&&all.includes(c.a)?{st:.25}:null;
+ const on=m.title===c.t,champ=on&&belt.crowns?m.sides[m.winner]:t.holders;
+ if(champ.length!==1||champ[0]===c.a||!all.includes(champ[0])||S.w[champ[0]].own!==A.own)return null;
+ return c.w?{st:.5,belt:on&&{crowns:true,pf:belt.pf}}:{st:.25};
 }
 const FB_BOOK_LV={'Loved it':2,'Big draw':2,'Wanted more':1,'On board':1,'Let down':0,'Ignored':0,'Tuned out':0};
 /* Watching or Hooked, the casuals are staying: Book calls both On board */
@@ -764,12 +797,16 @@ function fbBookDraws(g,{m,promo,sg}){
  return l;
 }
 function fbBookCoverage(card,show){
- const {segs,open,newch}=fbBookSegs(card,show);
- const opts={allin:show.ppv&&SUPER(S.week),newch};
+ const {segs,open}=fbBookSegs(card,show);
+ const opts={allin:show.ppv&&SUPER(S.week),newch:0};
  const tally=Object.fromEntries(FB_G.map(g=>[g,{}])),said=Object.fromEntries(FB_G.map(g=>[g,{}]));
  const sgs=segs.map(x=>x.sg);
  for(const night of [null,...FB_LUCK]){
-  segs.forEach((x,n)=>{x.sg.st=x.st(night&&night[n%night.length])});
+  opts.newch=0;
+  segs.forEach((x,n)=>{
+   x.sg.st=x.st(night&&night[n%night.length]);
+   if(x.belt){x.sg.tpf=x.belt.pf(x.sg.st);if(x.belt.crowns)opts.newch=Math.max(opts.newch,x.sg.tpf)}
+  });
   const r=fbCalc('p',sgs,show,opts);
   for(const g of FB_G){
    const vd=fbBookVd(g,r.vd[g]);
@@ -811,7 +848,8 @@ function fbBookStyle(g,crowd,d,at,slot,note){
  else if(crowd.close&&!(d.pen<0)&&(crowd.vd==='Loved it'||crowd.vd==='Wanted more'&&d.E<1))
   note('muted','A better match would make sure of it',pc.filter(sg=>sg.k==='match').map(slot));
  else if(crowd.vd==='Wanted more'&&d.E<1&&!(d.pen<0))
-  note('muted',g==='tech'&&draws.includes('Technicians on each side')?'Needs another technical match':want[1]);
+  note('muted',g==='tech'&&draws.includes('Technicians on each side')?'Needs another technical match':
+   g==='blood'&&pc.some(sg=>FB_STIP[sg.stip]==='blood'||draws.includes('Violent vs Violent'))?'Needs another violent match':want[1]);
  else if(crowd.vd==='Wanted more'||crowd.vd==='Let down'&&d.pc.reduce((a,x)=>a+x[1],0)<=0){
   const low=pc.filter(sg=>d.short.includes(sg)).map(at);
   if(low.length)fbBookShort(low,note);
@@ -830,7 +868,7 @@ function fbBookShort(low,note){
 function fbBookCas(crowd,d,segs,show,note){
  if(!segs.length)return note('muted','Book stars, a title match or a hot feud');
  const ms=segs.filter(x=>x.m),l=[];
- const big=crowd.vd==='Big draw',lift=big?fbCasLift({...d,q:0},show):[];
+ const big=crowd.vd==='Big draw',lift=big?fbCasLift(d,show):[];
  const add=(k,text,from)=>{if(big?lift.includes(k):d[k]>=.3)l.push([big?-lift.indexOf(k):d[k],text,from.map(x=>x.i)])};
  add('stars','Star power',segs.filter(x=>x.sg.ids.some(id=>S.w[id].pop>=FB_STAR)));
  const titles=ms.filter(x=>x.sg.title),types=ms.filter(x=>x.sg.stip!=='std'||FB_MULTI[x.sg.type]);
@@ -838,6 +876,7 @@ function fbBookCas(crowd,d,segs,show,note){
  add('story','Hot feud',ms.filter(x=>x.sg.h>FB_STORY0).sort((a,b)=>b.sg.h-a.sg.h).slice(0,FB_STORYW.length));
  add('spec',types.length>1?'Big match types':'Big match type',types);
  add('prod','Big production',[]);
+ if(big)add('q','Strong matches',[]);
  l.sort((a,b)=>b[0]-a[0]).splice(3);
  if(l.length)note('good',l.map(x=>x[1]).join(', '),l.flatMap(x=>x[2]));
  /* fbCalc stops counting at FB_SPECCAP */

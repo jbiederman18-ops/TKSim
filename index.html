@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1199';
+const APP_VERSION='v1200';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -2186,13 +2186,19 @@ const QP_BEATS={solo:2,duo:{battle:3,contract:3,interview:3},duoDef:2},QP_HEAT=.
    (promofx.js) follow these averages, so measure again and update them there when this or QP_BEATS changes. */
 const QP_HX={attack:1.7};
 function plainBeats(p,ctx){const face=!!p.b&&!ctx.ABS&&p.type!=='vignette';return {face,n:face?(QP_BEATS.duo[p.type]||QP_BEATS.duoDef):QP_BEATS.solo}}
-function plainPromo(p,brand){const ctx=promoCtx(p,brand);const ans=p.type==='openc'?ctx.X:null;ctx.X=null;const st=newSt();
- let ch=[];try{ch=(openScene(p,ctx).ch||[]).filter(c=>!c.ch&&!c.turn&&!c.stp&&!c.drop)}catch(e){}
+function plainPromo(p,brand){const ctx=promoCtx(p,brand);const ans=p.type==='openc'?ctx.X:null;ctx.X=null;
+ let ch=[];try{ch=openScene(p,ctx).ch||[]}catch(e){}
+ const st=plainStir(p,ctx,ch);if(ans){ctx.X=ans;st.hx+=QP_HEAT*9}finalizePromo(p,ctx,st)}
+/* the result a booked promo is heading for: the same stars it airs with, and the heat of an average scene. Works on a copy */
+function promoPeek(p){const q={...p},A=S.w[p.a],B=p.b?S.w[p.b]:null,ctx={A,B,X:null,ABS:B&&PT[p.type].absent?1:0};delete q.res;
+ const sc=SCENES[p.type]||{},base=B?sc.duo||sc.solo:sc.solo||sc.duo;
+ finalizePromo(q,ctx,plainStir(q,ctx,(base&&base.ch||[]).filter(c=>okFor(c,ctx))));return q.res}
+function plainStir(p,ctx,ch){const st=newSt();ch=ch.filter(c=>!c.ch&&!c.turn&&!c.stp&&!c.drop);
  if(!ch.length)ch=[{s:'mic',d:.08,h:8,p:2}];const n=ch.length,av=k=>ch.reduce((a,c)=>a+(c[k]||0),0)/n;
  const pr=ch.reduce((a,c)=>a+chance(c,ctx),0)/n,h=av('h'),pp=av('p'),cc=av('c');const B=plainBeats(p,ctx);
  /* what that kind of promo stirs up on an average night — no roll, nothing that reads as a call */
  for(let i=0;i<B.n;i++){const q=i&&B.face?Math.max(.1,pr-QP_ANS):pr;st.heat+=QP_HEAT*(QP_HX[p.type]||1)*h*(q+.3*(1-q));st.pop+=q*pp-(1-q);st.chem+=q*cc}
- if(ans){ctx.X=ans;st.hx+=QP_HEAT*9}finalizePromo(p,ctx,st)}
+ return st}
 /* the pair's heat once this segment's heat is on it */
 function signHeat(p,r){const h=heatOf(p.a,p.b),x=r.heat>0?addHeat(h,r.heat*(hasT(S.w[p.a],'heatm')||hasT(S.w[p.b],'heatm')?1.3:1)):h;return typeof fdPeek==='function'?fdPeek(key(p.a,p.b),h,x):x}
 function applyPromo(p,notes){const r=p.res;const A=S.w[p.a];if(!A||!r)return;
