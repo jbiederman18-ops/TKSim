@@ -42,7 +42,7 @@ async def main():
                 await pg.goto(f'http://127.0.0.1:{port}/index.html'); await pg.wait_for_timeout(800)
                 await pg.add_script_tag(content=SW)
                 try:
-                    r = await pg.evaluate(f"ARCSWEEP({{n:{N},weeks:[3,21,31],aged:{AGED},only:{ONLY},dbg:{ONLY}}})")
+                    r = await pg.evaluate(f"ARCSWEEP({{n:{N},weeks:[3,23,31],aged:{AGED},only:{ONLY},dbg:{ONLY}}})")
                     r['inventory'] = await pg.evaluate('Object.keys(window.ARCS).sort()')
                 except Exception as e:
                     r = {'err': str(e)[:300]}

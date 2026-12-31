@@ -61,7 +61,7 @@ window.openBelts=function(){const l=allTitles();const have=l.filter(t=>beltImg(t
  <button class="btn ghost" onclick="closeModal()">Done</button>`,true)};
 
 /* ---------------- shared belts from the repo ---------------- */
-function loadRepoBelts(){if(typeof fetch==='undefined')return;fetch('photos/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(m=>{const b=(m&&m.belts)||{};const map={};Object.entries(b).forEach(([k,f])=>{if(typeof f==='string')map[k]='photos/belts/'+f});RB=map;if(S)try{render()}catch(e){}}).catch(()=>{})}
+function loadRepoBelts(){if(typeof fetch==='undefined')return;fetch('photos/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(m=>{const b=(m&&m.belts)||{};const map={};Object.entries(b).forEach(([k,f])=>{if(typeof f==='string')map[k]='photos/belts/'+f});RB=map;if(S&&document.readyState!=='loading')try{render()}catch(e){}/* still loading? the first draw shows them */}).catch(()=>{})}
 loadRepoBelts();
 
 /* ---------------- where belts show up ---------------- */
