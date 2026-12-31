@@ -15,6 +15,8 @@
 <link rel="icon" type="image/png" href="icon-192.png?v=286">
 <title>TKSim</title>
 <script>try{localStorage.removeItem('tksim_look');localStorage.removeItem('tksim_look_px');localStorage.removeItem('tksim_skin')}catch(e){}document.documentElement.classList.add('lk-hy');
+/* vNEXT: the menu's small card pictures (title.js), asked for before anything else loads */
+var HANDQ,HANDP=(window.caches?caches.open('tksim-hand').then(c=>c.match('tksim-hand.json')).then(r=>r?r.json():null):Promise.resolve(null)).catch(()=>null).then(q=>HANDQ=q);
 /* the game is drawn before the main menu's file is in: keep it out of sight until the menu is up (title.js), unless a link opens straight into it. Shown at load whatever happens */
 if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList.add('ttboot');addEventListener('load',()=>document.documentElement.classList.remove('ttboot'))}</script>
 <link rel="stylesheet" href="style.css">
@@ -4177,7 +4179,7 @@ async function shelfRecover(){let keys=[];try{keys=await sdbOp('readonly',st=>st
  One file with every solo game (playing + shelved), every league seat, your settings and your photos — so the
  home-screen app can be deleted and re-added without losing anything. Restoring merges: games already here stay. */
 let RESTORING=false;
-const BK_SKIP=k=>k==='tksim_bk'||k==='tksim_hand'||k.startsWith('tksim_shelf_');
+const BK_SKIP=k=>k==='tksim_bk'||k.startsWith('tksim_shelf_');
 async function backupAll(){
  try{if(S)saveLocal()}catch(e){}
  const ls={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||BK_SKIP(k)||k===KEY+'_img')continue;if(k.startsWith('tksim')||k===KEY)ls[k]=localStorage.getItem(k)}}catch(e){}
@@ -4290,7 +4292,7 @@ function bkTidy(l){l=l.filter(b=>b&&b.data).sort((a,b)=>(b.at||0)-(a.at||0));con
   if(!b.why){if(same.has(g+'|w|'+b.tag))continue;same.add(g+'|w|'+b.tag)} /* an older weekly backup of the same week */
   const c=cnt[g]||(cnt[g]={a:0,m:0});if(b.why?c.m++<3:c.a++<CLOUD_BK)out.push(b)}
  return out.slice(0,60)}
-function bkLsWrite(l){try{localStorage.setItem('tksim_bk',JSON.stringify(l));return}catch(e){lsHandDrop()}for(let n=l.length;n>0;n--){try{localStorage.setItem('tksim_bk',JSON.stringify(l.slice(0,n)));return}catch(e){}}try{localStorage.removeItem('tksim_bk')}catch(e){}}
+function bkLsWrite(l){try{localStorage.setItem('tksim_bk',JSON.stringify(l));return}catch(e){}for(let n=l.length;n>0;n--){try{localStorage.setItem('tksim_bk',JSON.stringify(l.slice(0,n)));return}catch(e){}}try{localStorage.removeItem('tksim_bk')}catch(e){}}
 let BK_Q=Promise.resolve();
 function bkFlush(){const l=BKC||[];BK_Q=BK_Q.then(()=>bkOp('readwrite',st=>{st.put(l,'list')})).then(()=>{if(!BK_LS)try{localStorage.removeItem('tksim_bk')}catch(e){}})
  .catch(()=>{BK_LS=true;bkLsWrite(l)});return BK_Q}
@@ -4300,9 +4302,7 @@ function bkBoot(){if(BKREADY)return BKREADY;BKREADY=(async()=>{let db=[];try{db=
 function lsRoom(){if(BK_LS)return false;const old=bkLsRead();if(!old.length)return false;BKPEND=BKPEND.concat(old);try{localStorage.removeItem('tksim_bk')}catch(e){}
  if(BKC){BKC=bkTidy(BKC.concat(BKPEND));BKPEND=[];bkFlush()}else bkBoot();return true}
 /* localStorage.setItem that makes room first if it has to (throws if there's still no room) */
-function lsPut(k,v){try{localStorage.setItem(k,v);return}catch(e){}if(lsHandDrop())try{localStorage.setItem(k,v);return}catch(e){}lsRoom();localStorage.setItem(k,v)}
-/* the menu's small card pictures (title.js) go first when room runs out, and aren't written again this session */
-let HAND_FULL=false;function lsHandDrop(){HAND_FULL=true;try{if(localStorage.getItem('tksim_hand')===null)return false;localStorage.removeItem('tksim_hand');return true}catch(e){return false}}
+function lsPut(k,v){try{localStorage.setItem(k,v);return}catch(e){}lsRoom();localStorage.setItem(k,v)}
 function localBackups(){return BKC||BKPEND.concat(bkLsRead())}
 function localBackup(why,st,sid){st=st||soloState();if(!st||!st.w)return;if(!sid&&st===soloState())sid=soloMeta().sid;const tag=`${st.season}-${st.week}`;
  const b={tag,why:why||'',at:Date.now(),label:saveLabel(st),t:soloTitle(st),sid:sid||'',data:JSON.stringify(st)};

@@ -5,7 +5,7 @@ A small made-up photo pack is served from this computer, so nothing is downloade
 launch, a relaunch, a photo the player deleted, storage that was wiped, fails once, always fails or never answers, a slow
 file, a file that fails once, a connection that never answers, a photo saved before the others have loaded, slow storage,
 where the menu's cards come first, a first request to open it that never answers, and the small copies of the menu's cards:
-kept even when the game is closed right after they show, shown while the storage is silent, replaced when their photo is gone, and dropped when there's no room to save a game.
+kept even when the game is closed right after they show, shown while the storage is silent, replaced when their photo is gone, and saved even when there's no room left for saved games.
 
     python3 tools/check-photos.py        # about a minute; the cases run at the same time
 """
@@ -223,9 +223,21 @@ async def main():
             await until(pg, case, ALL, 20, 'the rest of the photos never came')
             expect(case, was == await pg.evaluate("[...document.querySelectorAll('#ttl .tcn')].map(x=>x.textContent).join()"), 'the cards changed as photos arrived', st)
 
+        COPIES = "caches.open('tksim-hand').then(c=>c.match('tksim-hand.json')).then(r=>r?r.json():null)"
+        SILENT = OPEN % 'return {}'
+
+        async def kept(pg, case, secs, what):
+            # wait_for_function takes a promise for a yes, so this asks and waits for the answer itself
+            end = time.time() + secs
+            while not await pg.evaluate(COPIES):
+                if time.time() > end:
+                    problems.append(f'{case}: {what}; {await pg.evaluate(STATE)}')
+                    return
+                await pg.wait_for_timeout(50)
+
         async def with_hand(case):
             c, pg = await filled(case)
-            await until(pg, case, "!!localStorage.tksim_hand", 15, 'the small copies of the cards were not kept')
+            await kept(pg, case, 15, 'the small copies of the cards were not kept')
             return c, pg
 
         NAMES = "[...document.querySelectorAll('#ttl .tcn')].map(x=>x.textContent).join()"
@@ -245,24 +257,24 @@ async def main():
             await until(pg, case, ALL, 20, 'the photos never came')
             expect(case, was == await pg.evaluate(NAMES), 'the cards changed as photos arrived', st)
             await pg.evaluate("(async()=>{saveImg();await new Promise(r=>setTimeout(r,300))})()")
-            small = await pg.evaluate("(()=>{const u=JSON.parse(localStorage.tksim_hand).l.map(c=>c.u);return Object.values(IMG).some(x=>u.includes(x))})()")
+            small = await pg.evaluate("(async()=>{const u=(await " + COPIES + ").l.map(c=>c.u);return Object.values(IMG).some(x=>u.includes(x))})()")
             expect(case, not small and downloads(case) == before, 'a small copy took the place of a photo, or photos were downloaded again', st)
 
         async def hand_quick_exit():
             case = 'hand-quick-exit'
             c, pg = await filled(case)
-            await pg.evaluate("localStorage.removeItem('tksim_hand')")
+            await pg.evaluate("caches.delete('tksim-hand')")
             await pg.close()
             # the rest of the photos never finish loading, as when the game is closed right after the cards show
             pg = await launch(c, case, "{const g=IDBObjectStore.prototype.getAll;IDBObjectStore.prototype.getAll=function(...a){const r=g.apply(this,a);Object.defineProperty(r,'onsuccess',{set(){}});return r}}")
             await until(pg, case, CARDS, 5, 'the cards did not come first')
-            await until(pg, case, '!!localStorage.tksim_hand', 2, 'closing the game right after the cards showed lost their small copies')
+            await kept(pg, case, 2, 'closing the game right after the cards showed lost their small copies')
             expect(case, not await pg.evaluate('PACKREADY'), 'the test let the photos in too soon', await pg.evaluate(STATE))
 
         async def hand_changed():
             case = 'hand-changed'
             c, pg = await with_hand(case)
-            who = await pg.evaluate("(async()=>{const k=JSON.parse(localStorage.tksim_hand).l[0].k;delete IMG[k];saveImg();await new Promise(r=>setTimeout(r,400));return k})()")
+            who = await pg.evaluate("(async()=>{const k=(await " + COPIES + ").l[0].k;delete IMG[k];saveImg();await new Promise(r=>setTimeout(r,400));return k})()")
             await pg.close()
             pg = await launch(c, case)
             await until(pg, case, f"Object.keys(IMG).length==={len(ids) - 1}&&{CARDS}&&!document.querySelector('#ttl .tkc img[data-ph=\"{who}\"]')", 15, 'a removed photo stayed on the menu')
@@ -280,10 +292,15 @@ async def main():
 
         async def no_room():
             case = 'no-room'
-            c, pg = await with_hand(case)
-            st = await pg.evaluate("""(()=>{let n=1<<20;for(let i=0;n>16;i++)try{localStorage.setItem('fill'+i,'x'.repeat(n))}catch(e){n>>=1}
-              try{lsPut('tksim_game_X','y'.repeat(300))}catch(e){}return {saved:(localStorage.tksim_game_X||'').length,hand:!!localStorage.tksim_hand}})()""")
-            expect(case, st == {'saved': 300, 'hand': False}, "the menu's small copies kept a game from saving", st)
+            c, pg = await filled(case)
+            await pg.evaluate("caches.delete('tksim-hand')")
+            await pg.evaluate("(()=>{let n=1<<20;for(let i=0;n>16;i++)try{localStorage.setItem('fill'+i,'x'.repeat(n))}catch(e){n>>=1}})()")
+            await pg.close()
+            pg = await launch(c, case)
+            await kept(pg, case, 15, 'a full save space kept the small copies from being saved')
+            await pg.close()
+            pg = await launch(c, case, SILENT)
+            await until(pg, case, CARDS, 3.5, 'a full save space made the menu wait for the photo storage')
 
         async def run(name, job):
             try:
