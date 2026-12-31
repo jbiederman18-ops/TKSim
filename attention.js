@@ -527,7 +527,7 @@ const MATCH_BASIC_WORDS=['Poor matchup','Unconvincing matchup','Decent matchup',
 /* the four ingredients of a match */
 function mdOf(m,sh){const r=rateMatch(m,{ppv:sh.ppv,allin:sh.ppv&&SUPER(S.week),special:!!sh.special,preview:true});if(!r.bd||isSq(m))return {r,sq:true};
  /* v392: parts are found by name. v626: each part carries its bucket (b Basics, s Story, n Spectacle, c Condition) */
- const P=r.bd.parts;const NM={chem:'Crowd matchup & alignment',spark:'How they actually clicked',heat:'Feud heat',stip:'Stipulation',title:'Title on the line',chaos:'Multi-person chaos',traits:'Traits',mom:'Momentum',occ:'The occasion',ri:'Run-in',boil:'Boiling over',promise:'Promise payoff',hype:'Hyped on the mic tonight'};
+ const P=r.bd.parts;const NM={chem:'Crowd matchup & alignment',spark:'How they actually clicked',heat:'Feud heat',stip:'Stipulation',title:'Title on the line',chaos:'Multi-person chaos',traits:'Traits',occ:'The occasion',ri:'Run-in',boil:'Boiling over',promise:'Promise payoff',hype:'Hyped on the mic tonight'};
  const ix=k=>k==='role'?2:k==='fin'?P.findIndex(p=>p[0]===FINS[finOf(m)].n):P.findIndex(p=>p[0]===NM[k]);
  const v=k=>{const i=ix(k);return (i>=0&&P[i]&&P[i][1])||0};
  const ws=m.sides.flat().map(id=>S.w[id]).filter(Boolean);
@@ -560,7 +560,7 @@ function mdOf(m,sh){const r=rateMatch(m,{ppv:sh.ppv,allin:sh.ppv&&SUPER(S.week),
   const tier=heatName(he);const tm=m.sides.some(s=>s.length>1);
   teamW=`${tier} — ${tm?'team':'ring'} heat ${he}, shared across everyone in the ring. ${n>1?'Hottest':'Only'} ${L(S.w[hp.a])} vs ${L(S.w[hp.c])} (heat ${fh})${n>1?'':': feud the others too to raise it'}`}
  const storyW=[teamW?teamW:fi?(fi.h>=FEUD_PAY?`${heatName(fi.h)} (heat ${fh}) — ready to pay off`:`${heatName(fi.h)} (heat ${fh}). A promo builds it`):'No feud between them yet',
-  m.title&&S.titles[m.title]?`${S.titles[m.title].n} title on the line`:'',v('promise')?'Delivers a promised match':'',v('boil')?'Boiling over after weeks of talk':'',v('hype')?'Built up on the mic earlier tonight':'',v('mom')>.3?'On a hot streak':''].filter(Boolean).join(' · ');
+  m.title&&S.titles[m.title]?`${S.titles[m.title].n} title on the line`:'',v('promise')?'Delivers a promised match':'',v('boil')?'Boiling over after weeks of talk':'',v('hype')?'Built up on the mic earlier tonight':''].filter(Boolean).join(' · ');
  const sk=stipKey(m);/* v644: only Spectacle parts, and only ones big enough to light a pip */
  const ex=pos.filter(x=>x[1]>STAR_PER*.05&&['stip','fin','occ','ri'].includes(x[0])).map(x=>x[0]==='stip'?`${STIPS[sk].n} suits them`:x[0]==='occ'?(sh.ppv?'The big-show crowd':'A special occasion'):x[0]==='fin'?`${x[2]} adds drama`:x[2]);
  let extrasW=ex.length?ex.join(' · '):'A regular TV match';let sug='';

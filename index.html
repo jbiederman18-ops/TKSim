@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1181';
+const APP_VERSION='v1182';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -1674,13 +1674,13 @@ function rateMatch(m,ctx){ctx=ctx||{};
  const heatT=heatVal(heat,ctx.ppv);const occ=(ctx.ppv?2:0)+(ctx.allin?4:0)+(ctx.special?1:0)+(m.tour?1.5:0)+(isSp(m)?1:0);
  /* v626: popularity no longer makes a match better (it draws fans instead, in the fan engine) */
  const base=ring*MB_RING+MB_K;
- /* v80: hot streaks get the crowd invested, the finish shapes how the match lands, and specials/tournaments raise the stakes */
- const momB=mean(w=>w.mom||0)*.15;const finB=finScore(m,heat,ctx);
+ /* v80: the finish shapes how the match lands, and specials/tournaments raise the stakes */
+ const finB=finScore(m,heat,ctx);
  const riB=riScore(m),boilB=boil?2.25:0;let prB=0;if(!ON()&&typeof rvSignedMatch==='function'&&sides.flat().every(w=>w.own==='ai')&&rvSignedMatch(m))prB=1.8;else{const pr=promiseOf(m,true);if(pr&&sides.flat().every(w=>w.own==='p'))prB=(pr.kind==='contract'?1.8:pr.ppv?1.4:.9)*(pr.spoiled?.5:1)}
  const morT=morPerf(all),lrT=lockerFor(all),owT=owedLift(all,m,ctx),ptT=typeof ptwLift==='function'?ptwLift(all):0,hyT=hypeLift(m);
  /* v626: the four parts. v667: Story and Spectacle count in full (they were capped at 1½★ over the Basics, 1⅞★ on a PPV, and
     trimmed to fit); the steep top of the star scale (uRaw) keeps 5★ rare, and what goes past it pays as an instant classic. */
- const stP=[['Feud heat',heatT],['Title on the line',titleB],['Boiling over',boilB],['Promise payoff',prB],['Getting what they were owed',owT],['Hyped on the mic tonight',hyT],['Momentum',momB]];
+ const stP=[['Feud heat',heatT],['Title on the line',titleB],['Boiling over',boilB],['Promise payoff',prB],['Getting what they were owed',owT],['Hyped on the mic tonight',hyT]];
  const seenX=typeof seenCut==='function'?seenCut(m,ctx,heat,{st:stipB,ri:riB}):null;
  const nP=[['Stipulation',stipB],[FINS[finOf(m)].n,finB],['The occasion',occ],['Run-in',riB],['Seen it lately',seenX?-seenX.lost:0]];
   const topR=stP.concat(nP).reduce((a,x)=>a+x[1],0);nP[0][1]+=stTr;
@@ -1696,10 +1696,10 @@ function rateMatch(m,ctx){ctx=ctx||{};
  const bd={base,det,parts:[['Crowd matchup & alignment',chem,'b'],['How they actually clicked',spark,'b'],['Opponents share a crowd',sameB,'b'],['Multi-person chaos',typeB,'b'],['Traits',ownTr,'b'],['The Ace',aceT,'b']].concat(stP.map(x=>[x[0],x[1],'s']),nP.map(x=>[x[0],x[1],'n']),[['Tired legs',fatT,'c'],['Morale',morT,'c'],['Locker room mood',lrT,'c'],['Prove them wrong',ptT,'c']])};
  /* v640: every line says why, in plain words (whyrating.js) — explanation only, after the numbers are settled */
  if(!ctx.preview&&typeof rwMatch==='function')try{const ch=rwChem(m,sides,chem);bd.parts.splice(0,1,...ch);
-  const W=rwMatch(m,ctx,{all,sides,multi,big,on,carry,sk,st,heat,boil,prB,owT,hyT,momB,finB,riB,fatT,morT,lrT,ptT,traitB:ownTr,aceT,plain,typeB,sameB,spark,sparks,main:mainSl});
+  const W=rwMatch(m,ctx,{all,sides,multi,big,on,carry,sk,st,heat,boil,prB,owT,hyT,finB,riB,fatT,morT,lrT,ptT,traitB:ownTr,aceT,plain,typeB,sameB,spark,sparks,main:mainSl});
   bd.parts.forEach(x=>{if(!x[3]&&W[x[0]])x[3]=W[x[0]]});if(seenX){const sp=bd.parts.find(x=>x[0]==='Seen it lately');if(sp)sp[3]=seenX.why}bd.rw=W._ring;if(W._mw)bd.mw=W._mw;bd.ppv=!!ctx.ppv;bd.risk=risk;
   const pv=ch.find(x=>x[0]==='Crowd pairing'),fv=ch.find(x=>x[0]==='Face vs heel'),tp=[];if(pv&&pv[1]<4)tp.push('crowds that click');if(fv&&!fv[1])tp.push('a face against a heel');if(all.some(w=>Math.round(w.ring)<85))tp.push('stronger workers (Ring 85+)');bd.tip=tp}catch(e){console.warn('why',e)}
- const out={stars:toS(score),lo:toS(det-sw),hi:toS(det+sw),sw,risk,unknown:uo+ut,sparks,heat,chem,pen,penWhy,stale,rep,repLight,repWhy,boil,raw:score,momB,finB,bd};
+ const out={stars:toS(score),lo:toS(det-sw),hi:toS(det+sw),sw,risk,unknown:uo+ut,sparks,heat,chem,pen,penWhy,stale,rep,repLight,repWhy,boil,raw:score,finB,bd};
  /* v178: a squash is short — the winner's star power decides it, capped well below a real match (squash.js) */
  return isSq(m)?sqRate(m,out,ctx):out}
 /* v128: the post-show reveal — what each part of the booking was worth, in quarter stars. Booking shows tells, not numbers;
@@ -1885,6 +1885,36 @@ function finText(m){const k=finOf(m);return k==='dq'?' by DQ':k==='co'?' by coun
 function matchText(m){if(m.nc)return m.sides.map(sideName).join(' vs ')+' — No contest';if(isSp(m)){const W=sideName(m.sides[m.winner]);const L=m.sides.length>=3?pinOf(m):null;return m.type==='rumble'?`${W} wins the ${spName(m)}${L&&S.w[L]?` (last eliminated: ${S.w[L].name})`:''}`:`${W} wins ${spName(m)}${L&&S.w[L]?` (beating ${S.w[L].name} to the briefcase)`:''}`}const win=m.sides[m.winner];return `${sideName(win)} def. ${m.sides.filter((s,i)=>i!==m.winner).map(sideName).join(', ')}${finText(m)}`}
 function matchSub(m){if(isSp(m))return `${spName(m)} · ${m.sides.length} entrants${m.type==='mitb'?' · Ladder match':''}${m.cash?' · 💼 Cash-in':''}`;return (m.bo?'💥 Blow-off · ':'')+(m.cash?'💼 Cash-in · ':'')+(m.tour&&TOURS[m.tour.k]?TOURS[m.tour.k].n+' · '+m.tour.lab+' · ':'')+MT[m.type].n+(stipKey(m)!=='std'?' · '+STIPS[m.stip].n:'')+(m.title?' · '+S.titles[m.title].n+' title':'')+(finOf(m)!=='clean'?' · '+FINS[finOf(m)].n:'')}
 function vsLine(m){if(ocPending(m)){const I=ocIssuer(m);return I?`${I.name}'s open challenge`:'Open challenge'}if(isSp(m))return `${spName(m)}: `+m.sides.map(s=>s[0]&&S.w[s[0]]?S.w[s[0]].name:'TBD').join(', ');return m.sides.map(s=>s.every(Boolean)?sideName(s):'TBD').join(' vs ')}
+/* ---- momentum: each wrestler's hot or cold streak, -5 to 5 (w.mom). Everything that changes it goes through momMove, which
+   remembers the last change for the profile (w.momy). momPlan says what a booked match will do, for the Book screen. */
+const MOM_MAX=5,MOM_HOT=2;
+const momTo=(w,d)=>clamp((w.mom||0)+d,-MOM_MAX,MOM_MAX)-(w.mom||0);
+function momMove(w,d,why){const by=momTo(w,d);if(!by)return;w.mom=(w.mom||0)+by;w.momy={d:by,t:why}}
+const momWord=v=>v>=4?'Red hot':v>=MOM_HOT?'Hot':v>0?'Warm':v===0?'Even':v>-MOM_HOT?'Cooling off':v>-4?'Cold':'Ice cold';
+const momNum=v=>`${v>0?'+':'−'}${Math.abs(v)}`.replace('.5','½').replace(/0½/,'½');
+/* the one momentum symbol: a dial from -5 (all red) through even (needle straight up) to +5 (all green). momChip puts a change in front
+   of it, "+1", with the needle that many steps from even */
+const momDial=v=>{const at=(d,r)=>{const t=(d-90)*Math.PI/180;return `${(16+r*Math.cos(t)).toFixed(1)} ${(16.5+r*Math.sin(t)).toFixed(1)}`};
+ const arc=(a,b,c)=>`<path class="${c}" d="M${at(a,12.8)}A12.8 12.8 0 0 1 ${at(b,12.8)}"/>`,k=clamp(v,-MOM_MAX,MOM_MAX)/MOM_MAX,sweep=6+84*Math.abs(k),n=k*74;
+ return `<svg class="momd ${v>0?'mhot':v<0?'mcold':''}" viewBox="0 0 32 20" aria-hidden="true">${arc(-90,-6,'t')}${arc(6,90,'t')}${v>0?arc(6,sweep,'f'):v<0?arc(-sweep,-6,'f'):''}<path class="n" d="M${at(n-90,2.3)}L${at(n,9.6)}L${at(n+90,2.3)}z"/><circle class="n" cx="16" cy="16.5" r="2.9"/></svg>`};
+const momChip=(v,who='')=>`<span class="momc ${v>0?'mhot':'mcold'}" title="Momentum ${momNum(v)}">${who?`<em>${who}</em>`:''}${momNum(v)}${momDial(v)}</span>`;
+/* what momentum does to popularity: a hot wrestler gains extra when they win, a cold one drops when they lose clean. It never touches
+   how good a match is. by is the change this result makes, so a preview can ask before it airs */
+const MOM_GAIN=.2,MOM_COST=.12,MOM_POP=35;
+function momPop(w,won,by=0){const v=(w.mom||0)+by;
+ return won?v>=MOM_HOT?MOM_GAIN*v*(1-w.pop/110):0:v<=-MOM_HOT&&w.pop>=MOM_POP?MOM_COST*v:0}
+/* who takes a clean loss in this match */
+function cleanLosers(m){if(!m||m.nc||finOf(m)!=='clean')return [];const win=m.sides[m.winner]||[],all=m.sides.flat(),pinned=all.length>=3&&m.type!=='rumble'?pinOf(m):null,robbed=riProt(m);
+ return all.filter(id=>!win.includes(id)&&id!==robbed&&(all.length<3||id===pinned))}
+function momPlan(m){
+ const out={};if(!m||m.nc||!validMatch(m))return out;
+ const add=(id,d)=>{const w=S.w[id];if(w&&d)out[id]=momTo(w,(out[id]||0)+d)};
+ const win=m.sides[m.winner]||[];
+ win.forEach(id=>add(id,1));
+ cleanLosers(m).forEach(id=>add(id,-1));
+ if(m.type==='squash'){const W=S.w[win[0]],L=S.w[m.sides[1][0]];add(W.id,sqBackfire(W,L)?-1:sqGain(W,L)>0?1:0);if(L.own)add(L.id,-1);else delete out[L.id]}
+ const last=chaosPlan(m)?.last;if(last)add(last,CHAOS_TALL_MOM);
+ return out}
 function applyMatch(m,res,ctx,notes){
  if(SP_STIP[m.type])m.stip=SP_STIP[m.type];try{favReveal(m,notes)}catch(e){console.warn(e)}const st=STIPS[stipKey(m)]||STIPS.std;const win=m.nc?[]:m.sides[m.winner];const all=m.sides.flat();
  /* v596: the injury roll goes by how tired they were walking out, before this match's toll */const fat0={};all.forEach(id=>{if(S.w[id])fat0[id]=S.w[id].fat||0});
@@ -1899,10 +1929,11 @@ function applyMatch(m,res,ctx,notes){
  /* v129: winning a multi-person match isn't the same as pinning the top star — the rub mostly comes from who you actually beat */
  if(pinned){const pp=S.w[pinned].pop;losePop=pp+(losePop-pp)*.3}
  const screwed=riProt(m);
+ const momName=l=>l.length>2?`a field of ${l.length}`:l.map(id=>lastOf(S.w[id].name)).join(' & '),momFoes=momName(losers),momWon=momName(win);
  all.forEach(id=>{const w=S.w[id];const won=win.includes(id);const safe=prot||protM.has(id)||id===screwed;
   const dd=ctx.worked&&ctx.worked.has(id);if(ctx.worked)ctx.worked.add(id);w.fat=clamp(w.fat+Math.round(fatGain(w,m,ctx.ppv)*(dd?DD_FAT:1)*(m.quick||m.type==='squash'?SQ_FAT:1)),0,100);w.last=S.week;w.lm=S.week;
-  if(m.nc){w.mor+=2}else if(won){w.w++;w.mor+=5;w.mom=Math.min(5,w.mom+1);w.strk=Math.max(0,w.strk||0)+1}
-  else{w.l++;if(!safe){w.mom=Math.max(-5,w.mom-1);w.strk=Math.min(0,w.strk||0)-1}}
+  if(m.nc){w.mor+=2}else if(won){w.w++;w.mor+=5;momMove(w,1,`beat ${momFoes}`);w.strk=Math.max(0,w.strk||0)+1}
+  else{w.l++;if(!safe){momMove(w,-1,`lost to ${momWon}`);w.strk=Math.min(0,w.strk||0)-1}}
   w.mor=clamp(w.mor,0,100);
   {const gap=room(w.ring);addR(w,gap*.035*(.5+res.stars/4)*(gap>20?1.4:1)+(maxRing>w.ring+5?.3:.1)*(gap>0?1:0))}w.bm=w.bmW===S.week?Math.max(w.bm||0,res.stars):res.stars;w.bmW=S.week;
   /* the rub: beating someone bigger than you makes you. A win over someone far below you does little. */
@@ -1913,8 +1944,9 @@ function applyMatch(m,res,ctx,notes){
   const exp=clamp((w.pop-30)/20,.5,3)+MB_SHIFT;let q=(res.stars-exp)*.8;/* v626: MB_SHIFT — the star scale moved up when solid Basics became 3½★ */if(q>0){q=Math.min(q,1.2);if(!won&&!m.nc)q*=.5}
   {const g=q+(m.nc?0:won?.5*clamp(res.stars/2.5,.3,1)+rub:safe?0:-.4)+(ctx.ppv&&won?1.5:0);w.pop=clamp(w.pop+(g>0?g*(1-w.pop/110)*(hasT(w,'crowd')?1.3:1):g),1,100)}
   if(rub>=1.8&&mine(w.own))notes.push(`📈 The rub: ${w.name} gains big by beating ${S.w[losers.slice().sort((a,b)=>S.w[b].pop-S.w[a].pop)[0]].name}${fin==='upset'?' — what an upset!':''}`);
-  /* losing too often costs credibility — unless they're enhancement talent, or the finish protected them */
-  if(!won&&!m.nc&&!safe&&(w.strk||0)<=-4&&w.pop>=35){w.pop=clamp(w.pop-.6,1,100);w.mor=clamp(w.mor-2,0,100);if(mine(w.own)&&(w.strk===-4||w.strk%3===0))notes.push(`📉 ${w.name} has lost ${-w.strk} straight — fans are starting to stop believing in them.`)}
+  if(!m.nc&&(won||!safe))w.pop=clamp(w.pop+momPop(w,won),1,100);
+  /* losing too often wears them down — unless they're enhancement talent, or the finish protected them */
+  if(!won&&!m.nc&&!safe&&(w.strk||0)<=-4&&w.pop>=MOM_POP){w.mor=clamp(w.mor-2,0,100);if(mine(w.own)&&(w.strk===-4||w.strk%3===0))notes.push(`📉 ${w.name} has lost ${-w.strk} straight, and it's getting to them.`)}
   if(won&&(w.strk||0)>=5&&w.strk%5===0&&mine(w.own))notes.push(`🔥 ${w.name} is on a ${w.strk}-match winning streak — the crowd is all the way behind it.`);
   /* card position: the main event is where stars are made, and top stars notice when they're buried in the opener */
   if(w.lme==null)w.lme=AW();
@@ -2592,7 +2624,7 @@ mentor:{t:'Locker room leader',i:'🧑‍🏫',good:true,need:2,text:'{B} has be
  {t:'Pair them on TV as mentor and protégé',d:'A new tag team with instant chemistry.',fx:c=>{const nm=pick(['The Apprenticeship','Old School, New School','The Masterclass','Passing the Torch']);S.teams.push({id:'t'+nextId(),n:nm,type:'team',m:[c.A.id,c.B.id]});S.chem[key(c.A.id,c.B.id)]=clamp((S.chem[key(c.A.id,c.B.id)]||0)+3,-5,6);return `${c.A.name} & ${c.B.name} team up as "${nm}".`}},
  {t:'Leave it be',d:'{A} still learns a bit.',fx:c=>{addR(c.A,1);return `The late-night sessions continue quietly.`}}]},
 shape:{t:'Shape of their life',i:'💪',good:true,text:'{A} showed up to TV almost unrecognizable — noticeably bigger, sharper, and debuting a brand-new look.',ch:[
- {t:'Give them a big singles push',d:'Momentum and popularity if the crowd buys in.',fx:c=>{popx(c.A,2);c.A.mom=Math.min(5,(c.A.mom||0)+2);return `The crowd buys in immediately. ${c.A.name} has real momentum (+2 popularity).`}},
+ {t:'Give them a big singles push',d:'Momentum and popularity if the crowd buys in.',fx:c=>{popx(c.A,2);momMove(c.A,2,'a big singles push');return `The crowd buys in immediately. ${c.A.name} has real momentum (+2 popularity).`}},
  {t:'Repackage them with a turn',d:'A fresh start on the other side.',fx:c=>{alTurn(c.A,c.A.al==='f'?'h':'f');popx(c.A,1.5);const n=`🔄 ${c.A.name} has turned ${c.A.al==='f'?'FACE':'HEEL'}!`;news(n);return `New look, new attitude. ${n}`}},
  {t:'Business as usual',d:'No storyline, but they arrive fully rested and happy.',fx:c=>{c.A.fat=0;mor(c.A,6);return `${c.A.name} is fresh and ready to go.`}}]},
 botch:{t:'Instant meme',i:'😬',text:'{A} flubbed their own name on live TV, proudly introducing themselves as "{WRONG}!" at full volume. The internet has made it the meme of the week.',ch:[

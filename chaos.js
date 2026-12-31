@@ -169,7 +169,7 @@ function applyFurtherChaos(m,plan,notes,stars=2.5){
  if(end?.k==='pull')said.push('officials pull them apart');
  if(last){
   said.push(`${short(last)} stands tall and gains momentum`);
-  S.w[last].mom=clamp((S.w[last].mom||0)+CHAOS_TALL_MOM,-5,5);
+  momMove(S.w[last],CHAOS_TALL_MOM,'stood tall after a run-in');
  }
  const ppv=curShow().ppv, pairs=new Map();let crowd='';
  for(const {k,x,t,g} of fx){

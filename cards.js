@@ -91,9 +91,9 @@ const staTxt=w=>`⚡${sta(w)}${moodOf(w)?' '+moodOf(w)[0]:''}`;
 const staPaint=(w,t)=>{const s=`⚡${sta(w)}`;return t===s||t.startsWith(s+' ')?`<span class="stn ${staCls(sta(w))}">${s}</span>${esc(t.slice(s.length))}`:esc(t)};
 /* v344: the stat strip — Ring, Mic and Pop instead of one overall, since matches run on Ring (and Pop) and promos on Mic (and Pop).
  v346: photo shows further down behind the text (lighter, lower fade; shadowed text) and tighter spacing. v345: one plain line under the name (no boxes over the photo); the best stat is bold white (gold stays for champions), none on a tie. */
-function tcStrip(w,lit){const v=[['r','R',w.ring],['m','M',w.mic],['p','P',w.pop]].map(([k,l,x])=>[k,l,Math.round(x)]);const hi=Math.max(...v.map(x=>x[2]));const one=v.filter(x=>x[2]===hi).length===1;
+function tcStrip(w,lit,crowd){const v=[['r','R',w.ring],['m','M',w.mic],['p','P',w.pop]].map(([k,l,x])=>[k,l,Math.round(x)]);const hi=Math.max(...v.map(x=>x[2]));const one=v.filter(x=>x[2]===hi).length===1;
  /* v347: in a pick sheet or on the table, the stat that rates that slot lights up (Ring for a match, Mic for a promo) and the other two dim */
- return `<div class="tkst${lit?' lit':''}">${v.map(([k,l,x])=>`<span class="${lit?(k===lit?'on':''):(one&&x===hi?'hi':'')}" title="${{r:'In-ring',m:'Mic',p:'Popularity'}[k]} ${x}"><b>${x}</b><i>${l}</i></span>`).join('')}</div>`}
+ return `<div class="tkst${lit?' lit':''}">${v.map(([k,l,x])=>`<span class="${lit?(k===lit?'on':''):(one&&x===hi?'hi':'')}${k==='p'&&crowd?crowd>0?' pup':' pdn':''}" title="${{r:'In-ring',m:'Mic',p:'Popularity'}[k]} ${x}${k==='p'&&crowd?crowd>0?', gains extra: hot':', drops: cold':''}"><b>${x}</b><i>${l}</i></span>`).join('')}</div>`}
 /* ---- the card's fixed zones (.fz): the face stays clear, and everything written sits on a plate under it, always in the same place.
    Style marks top left, headliner and ambition top right. The plate never grows, and only one strip ever sits on its top edge, so the photo
    always has room for the whole face: the strip says tonight's reason (o.tab) or what the screen adds (a price, an arc), with a champion's
@@ -150,28 +150,30 @@ function fzCard(w,o,x){const {pic,num,t,cw,cc,hb,gl}=x,nm=o.name||w.name;
  const word=md?`<span class="tcc ${md[1]}" title="${esc(md[0])}">${mf?moodWord(w.mor)[0]:esc(md[0])}</span>`:inl?`<span class="tcc ${rc}">${esc(rest)}</span>`:'',say=o.tab||(inl?'':rest),sc=o.tab?o.tabc||'':'inf '+rc;
  const reserve=(sh?o.lit?.31:.28:0)+(word?md?mf?.16:.28:rest.length*.052:0);
  const stack=!!(word||hurt||st.includes('→')),N=fzName(nm,reserve,stack);
- return [N.k,`<div class="tcf ${pic?'ph':''}">${pic?`<div class="tcp">${pic}</div>`:`<div class="tcg">${esc(initials(w.name))}</div>`}${typeof propsHtml==='function'?propsHtml(w,o):''}${typeof fgTag==='function'&&!o.nofg?(o.pair&&typeof pairChip==='function'?fgTag(w,'tcfg').replace(/<\/span>$/,pairChip(o.pair)+'</span>'):fgTag(w,'tcfg')):''}${hb}${gl&&!gl.ace?`<span class="tcgo${gl.on?' on':''}" title="${esc(gl.say)}">🎯 ${esc(gl.n)}</span>`:''}<div class="tcb"><div class="tcstrp">${say?`<span class="tct ${sc}">${t?fzTab(say):`<span>${esc(say)}</span>`}</span>`:t?`<i class="tcbelt" style="${fzFs(t.n,.525,.095,.03)}">${esc(t.n)}</i>`:''}${t?beltPic(t):''}</div><div class="tcr1" data-reserve="${reserve}"${stack?' data-stack':''}>${N.f}${word}${sh}</div>${N.b}${tcStrip(w,o.lit)}</div></div>`]}
+ return [N.k,`<div class="tcf ${pic?'ph':''}">${pic?`<div class="tcp">${pic}</div>`:`<div class="tcg">${esc(initials(w.name))}</div>`}${typeof propsHtml==='function'?propsHtml(w,o):''}${typeof fgTag==='function'&&!o.nofg?(o.pair&&typeof pairChip==='function'?fgTag(w,'tcfg').replace(/<\/span>$/,pairChip(o.pair)+'</span>'):fgTag(w,'tcfg')).replace(/(<\/span>)?$/,(num&&!o.booked?momMark(w):'')+'$1'):''}${hb}${gl&&!gl.ace?`<span class="tcgo${gl.on?' on':''}" title="${esc(gl.say)}">🎯 ${esc(gl.n)}</span>`:''}<div class="tcb"><div class="tcstrp">${say?`<span class="tct ${sc}">${t?fzTab(say):`<span>${esc(say)}</span>`}</span>`:t?`<i class="tcbelt" style="${fzFs(t.n,.525,.095,.03)}">${esc(t.n)}</i>`:''}${t?beltPic(t):''}</div><div class="tcr1" data-reserve="${reserve}"${stack?' data-stack':''}>${N.f}${word}${sh}</div>${N.b}${tcStrip(w,o.lit,o.crowd)}</div></div>`]}
 /* v625: a New Haircut payoff leaves the wrestler in the purple wig for good (w.wig, or a haircut payoff in the arc log for saves before it was kept; -1 once another arc's hairstyle replaced it). props.js draws it with the other arc props */
 function wigOn(w){return !!(w&&(w.wig>0||w.wig==null&&S&&(S.arcLog||[]).some(e=>e.k==='haircut'&&e.a===w.id)))}
 window.wigOn=wigOn;
+/* a hot or cold wrestler gets the momentum dial under their crowd symbols */
+const momMark=w=>Math.abs(w.mom||0)>=MOM_HOT?`<i class="tcmo" title="${momWord(w.mom)}: momentum ${momNum(w.mom)}">${momDial(w.mom)}</i>`:'';
 function tcCard(w,o){o=o||{};/* o.goal: the trait goal this segment can move along (trCardGoal) */const gl=o.goal;const [cw,cc]=condOf(w);const num=!o.noWear&&!w.inj&&w.own;const t=titlesOf(w.id)[0];const worn=!o.noWear&&(sta(w)<100-FAT_OK||w.inj);
  /* a pixel wrestler in Meatopia: the card wears their city's colours (sbsmode.js) */const pic=hasPhoto(w)?portrait(w):'',px=pic.includes('class="ct-');
  let cls=['tkc',px?'pxc '+fgHome(w):'',w.al==='f'?'fc':'hl',t?'ch':'',worn?'worn':'',o.used?'used':'',o.cls||''].join(' ');
  /* the gold headliner banner (starraise.js), top right; a tab beside it gets narrower, a Debut flag drops under it */const hb=!o.nofg&&typeof hlBadge==='function'?hlBadge(w):'';if(hb)cls+=' hln';cls+=' fz';if(!w.inj)cls=cls.replace(' worn','');const [nk,body]=fzCard(w,o,{pic,num,t,cw,cc,hb,gl});if(nk)cls+=' '+nk;
- return `<div class="${cls}${o.disabled?' dis':''}" data-tcw="${w.id}" ${o.attr||''} ${o.disabled?'tabindex="-1" aria-disabled="true"':'tabindex="0"'} role="button" aria-label="${esc(w.name)}, ${w.al==='f'?'face':'heel'}, ring ${Math.round(w.ring)}, mic ${Math.round(w.mic)}, pop ${Math.round(w.pop)}${t?', '+esc(t.n)+' champion':''}${typeof fgWord==='function'?(fgUnd(w)?', undiscovered':', '+esc(fgWord(w))+' fans'):''}${num?`, stamina ${sta(w)}`:''}${gl?', ambition, '+esc(gl.say):''}, ${cw}${o.tab?', '+esc(o.tab):''}">
+ return `<div class="${cls}${o.disabled?' dis':''}" data-tcw="${w.id}" ${o.attr||''} ${o.disabled?'tabindex="-1" aria-disabled="true"':'tabindex="0"'} role="button" aria-label="${esc(w.name)}, ${w.al==='f'?'face':'heel'}, ring ${Math.round(w.ring)}, mic ${Math.round(w.mic)}, pop ${Math.round(w.pop)}${t?', '+esc(t.n)+' champion':''}${typeof fgWord==='function'?(fgUnd(w)?', undiscovered':', '+esc(fgWord(w))+' fans'):''}${num?`, stamina ${sta(w)}${Math.abs(w.mom||0)>=MOM_HOT?`, ${momWord(w.mom).toLowerCase()}`:''}`:''}${gl?', ambition, '+esc(gl.say):''}, ${cw}${o.tab?', '+esc(o.tab):''}">
  ${body}${o.mark||''}</div>`}
 window.tcCard=tcCard;
 /* The rulebook’s read-only Book card uses the same face renderer as a wrestler in the picker. */
 window.howtoExampleCard=function(){
  const w={id:'guide-card',name:'Riley Cross',g:'M',al:'f',own:'p',fgc:'tech',
-  ring:82,mic:64,pop:76,fat:28,mor:70,sr:{e:Infinity,p:.22},
+  ring:82,mic:64,pop:76,fat:28,mor:70,mom:3,sr:{e:Infinity,p:.22},
   look:{f:{b:'athletic',o:'crossed',h:'side',g:'singlet'}}};
  const hb=hlBadge(w);
- const [nameClass,face]=fzCard(w,{tab:'🔥🔥 Morgan Vale',tabc:'feud'},{
+ const [nameClass,face]=fzCard(w,{tab:'🔥🔥 Morgan Vale',tabc:'feud',crowd:1},{
   pic:lookImg(w),num:true,t:{id:'guide-belt',n:'World title',kind:'singles'},hb,
   gl:{n:'2/4',say:'Ambition progress: 2 of 4'}
  });
- return `<div class="tkc fz fc ch hln ${nameClass}">${face}</div>`;
+ return `<div class="tkc fz fc ch hln ${nameClass}">${face}</div><span class="tcwin on ht-win"><b>👑</b>Wins${momChip(1)}</span>`;
 };
 
 window.tcMini=w=>w&&on()?`<span class="tcmini">${tcCard(w,{noWear:true})}</span>`:'';
@@ -446,8 +448,8 @@ function finExtras(d){const tile=x=>`<div class="tx ${x.on?'on':''} ${x.fit?'fit
 const first=t=>String(t||'').split(/(?<=[.!])\s/)[0];
 /* the ways this match can end first, the rest greyed out with why */
 function finTiles(d){return Object.entries(FINS).map(([k,f])=>{const why=finWhy(d,k);const on=finOf(d)===k;
- const bits=[];if(!why&&k!=='clean'){if(FIN_HEAT[k]>1)bits.push(`+${Math.round((FIN_HEAT[k]-1)*100)}% heat`);bits.push('loser protected');if((k==='dq'||k==='co')&&d.title)bits.push('title can’t change hands')}
- return {x:`f:${k}`,k:k==='clean'?'Finish':'Screwy finish',n:f.n,d:(why?why+'.':bits.length?bits.join(' · ').replace(/^./,c=>c.toUpperCase())+'.':first(f.d))+(!why&&['cheat','dq','co'].includes(k)&&typeof seenTile==='function'?seenTile('f:'+k,d):''),c:!why&&typeof fbFinTag==='function'?fbFinTag(k,d):'',fit:false,on,dis:!!why}}).sort((a,b)=>a.dis-b.dis)}
+ const bits=[];if(!why&&k!=='clean'){if(FIN_HEAT[k]>1)bits.push(`+${Math.round((FIN_HEAT[k]-1)*100)}% heat`);if((k==='dq'||k==='co')&&d.title)bits.push('title can’t change hands')}
+ return {x:`f:${k}`,k:k==='clean'?'Finish':'Screwy finish',n:f.n,d:(why?why+'.':bits.length?bits.join(' · ').replace(/^./,c=>c.toUpperCase())+'.':k==='clean'?'A decisive win.':first(f.d))+(!why&&['cheat','dq','co'].includes(k)&&typeof seenTile==='function'?seenTile('f:'+k,d):''),c:why?'':`<span class="momcs">${momChip(1,'Winner')}${k==='clean'?momChip(-1,'Loser'):''}</span>`+(typeof fbFinTag==='function'?fbFinTag(k,d):''),fit:false,on,dis:!!why}}).sort((a,b)=>a.dis-b.dis)}
 function bookingSheetRefresh(changed,step){
  const current=document.getElementById('tcsb');
  const top=current?.scrollTop||0;
@@ -555,7 +557,7 @@ function riPickHtml(d,p){
  }).join('');
  const cost=k==='fight'?CHAOS_FIGHT_FAT:RUNIN_FAT;
  const hit=k==='attack'&&step!=='protect'?` · target ${staminaCost(RUNIN_ATTACK_FAT)}`:'';
- const said=at==='end'?'They get the closing shot and gain momentum'
+ const said=at==='end'?`They get the closing shot ${momChip(CHAOS_TALL_MOM)}`
   :step==='protect'?`${name(p.x)} drives back ${name(p.t)}`
   :at==='open'&&step==='x'?k==='cost'?`Costing ${name(p.t)} the match`:`Attacking ${name(p.t)}`
   :step==='t'&&p.x?`${name(p.x)} ${arrival?'runs in':'fights back'}`
@@ -564,7 +566,7 @@ function riPickHtml(d,p){
   +(cards?`<div class="tcgrid">${cards}</div>`:'<div class="tcempty">Nobody is free to run in.</div>');
 }
 const RI_KINDS={
- cost:['During the match','Interfere','Cost someone the match. The loser is protected.'],
+ cost:['During the match','Interfere','Cost someone the match.'],
  attack:['After the bell','Attack',`Lay someone out. They lose ${RUNIN_ATTACK_FAT} stamina.`],
  save:['','Make the save','Drive back an attacker.'],
  backup:['','Back someone up','Join a side. Builds a little heat.']
@@ -622,7 +624,7 @@ function riHtml(i){
  const open=r?row('open',{k:r.k==='save'?'runoff':r.k,x:r.X.id,t:r.T.id}):'';
  if(!allowed||r?.k==='save')return `<div class="tcrun" id="tc-ri-main">${crowd}${open}</div>`;
  const beats=plan?.beats||[], end=plan?.end, full=beats.length>=CHAOS_LIMIT?`A segment holds ${CHAOS_LIMIT} follow-ups.`:'';
- const tile=(action,n,text,{why='',on=false,warn=''}={})=>riTile({x:`a:${action}`,n,d:why||text,c:!why&&warn?fbRiWarn(warn,d):'',on,dis:!!why});
+ const tile=(action,n,text,{why='',on=false,warn='',chip=''}={})=>riTile({x:`a:${action}`,n,d:why||text,c:why?'':chip+(warn?fbRiWarn(warn,d):''),on,dis:!!why});
  const next={at:beats.length};
  const free=riOptions(d,{...next,k:'attack'},'x').length;
  const add=end?.k==='save'?'':`<div class="tcgx lo">
@@ -636,7 +638,7 @@ function riHtml(i){
   <section class="tcrsection" id="tc-ri-ending"><h3 class="tcwhy" tabindex="-1">How the segment ends</h3>
    ${end?.k==='save'?row('end',end):`<div class="tcgx lo">
     ${tile('pull','Pull-apart',`Officials break it up. ${riHeat(brawl.x,brawl.t,brawl.h0,brawl.h1)}`,{on:end?.k==='pull',warn:'pull'})}
-    ${tile('last','Stands tall',plan?.last?`${ln(W_(plan.last))} gets the last shot and gains momentum.`:'Pick who gets the last shot. They gain momentum.',{on:!!plan?.last})}
+    ${tile('last','Stands tall',plan?.last?`${ln(W_(plan.last))} gets the last shot.`:'Pick who gets the last shot.',{on:!!plan?.last,chip:momChip(CHAOS_TALL_MOM)})}
    </div>`}</section>
  </div>`;
 }
@@ -767,15 +769,20 @@ function tcPipLine(d,sh){try{if(!d||typeof mdOf!=='function'||typeof segH!=='fun
  let cost='';if(st!=='std'&&S0){const bits=[];const pr=stipPrice(st,'p');if(pr>0)bits.push(money(pr));if(pr>0&&typeof bgCommit==='function'&&bgCommit(d,'p')){const a=bgAdvEst('p');if(a>0)bits.push(`🏦 Network fronts up to ${money(a)}`)}if((S0.f||0)>=10)bits.push('Very tiring');else if((S0.f||0)>=4)bits.push('Tiring');if((S0.inj||1)>=1.25){const prior=preFat(d,sh.ppv);if(d.sides.flat().some(id=>injOdds(S.w[id].fat+(prior?.[id]||0))>0))bits.push('Higher injury risk for worn-down wrestlers')}if(bits.length)cost=`<span class="tcpc">${esc(S0.n)}: ${esc(bits.join(' · '))}</span>`}
   return `${typeof pairPlate==='function'?pairPlate(d):''}<div class="tcpl" aria-label="How the match reads"><span>Basics${segH(x.p.basics)}</span><span>Story${segH(x.p.story)}</span><span>Spectacle${segH(x.p.big)}</span><span>Star power${segH(x.p.star)}</span>${cost}</div>`}catch(e){return ''}}
 const goalOf=(w,promo,main)=>typeof trCardGoal==='function'?trCardGoal(w,promo,main):null;
+/* what this result does to a side's momentum: +1 or -1 and the dial beside its Win label, nothing when it holds. [chip, words for a screen reader] */
+function momSide(m,plan,j){const v=m.sides[j].map(id=>plan[id]||0).reduce((a,b)=>Math.abs(b)>Math.abs(a)?b:a,0);
+ return v?[momChip(v),`, momentum ${momNum(v)}`]:['','']}
+/* the popularity being hot or cold brings or costs this wrestler with the result as booked: their P lights up green or red */
+const momCrowd=(m,id)=>{const won=(m.sides[m.winner]||[]).includes(id);return won||cleanLosers(m).includes(id)?momPop(W_(id),won,momTo(W_(id),won?1:-1)):0};
 function slotHtml(i){const c=card(),sl=c[i];let act=i===TC.act&&!locked();const m=cur(i);const promo=sl.k==='promo';
  const ml=promo?null:(()=>{try{return mLab(c,i)}catch(e){return {}}})();const main=ml&&ml.main,opt=!!sl.opt;
  const tg=act&&TC.open&&TC.mode==='w'&&!TC.rep?targets(i,m):[];const ct=act&&TC.open&&TC.mode==='w'&&!TC.rep?(TC.tg||defTarget(i,m)):null;
  const same=t=>ct&&ct.t===t.t&&(ct.i==null||ct.i===t.i);
  const drop=(t,label,cls)=>`<div class="tcdrop ${cls||''} ${same(t)?'live':''}" role="button" tabindex="0" data-tct='${JSON.stringify(Object.assign({s:i},t))}'><b>+</b>${label}</div>`;
  const pr=!promo&&sl.d&&typeof promiseOf==='function'?promiseOf(sl.d):null;
- const ro=!promo&&roV(sl),tr=ro&&!!sl.d.tour,fl=ro&&!tr,op=!promo&&!!m&&m.type==='open'&&!(m.open&&m.open.who);const fin=!promo&&sl.d&&!sl.d.nc&&(ro?tr&&sl.d.sides.every(s=>s.length):typeof cwOk==='function'&&cwOk(sl.d));const pins=fin&&!ro?pinCands(sl.d):[];const pinNow=pins.length>=2?pinOf(sl.d):null;const can=!locked();
+ const ro=!promo&&roV(sl),tr=ro&&!!sl.d.tour,fl=ro&&!tr,op=!promo&&!!m&&m.type==='open'&&!(m.open&&m.open.who);const fin=!promo&&sl.d&&!sl.d.nc&&(ro?tr&&sl.d.sides.every(s=>s.length):typeof cwOk==='function'&&cwOk(sl.d));const pins=fin&&!ro?pinCands(sl.d):[];const pinNow=pins.length>=2?pinOf(sl.d):null;const can=!locked();const moms=fin&&(!ro||tr)&&!op?momPlan(sl.d):null;
  const onC=(id)=>{if(!W_(id))return '';const d=sl.d;let cls='';if(fl&&!d.nc&&(d.sides[d.winner]||[]).includes(id))cls='win';if(fin){const si=d.sides.findIndex(x=>x.includes(id));if(si===d.winner)cls='win';else if(pinNow===id)cls='pinned'}
-  const c=tcCard(W_(id),{lit:promo?'m':'r',goal:goalOf(W_(id),promo,main),attr:tr?`data-tcro="${i}"`:`data-tcon="${i}"`,cls});
+  const c=tcCard(W_(id),{lit:promo?'m':'r',goal:goalOf(W_(id),promo,main),attr:tr?`data-tcro="${i}"`:`data-tcon="${i}"`,cls,booked:true,crowd:moms?momCrowd(d,id):0});
   /* who takes the pin: a toggle under each card on the losing side(s), when there's more than one to choose from */
   if(pinNow&&pins.includes(id))return `<div class="tccol">${c}<button class="tcpin ${pinNow===id?'on':''}" ${can?'':'disabled'} data-tcpin="${i}|${id}" aria-pressed="${pinNow===id}" aria-label="${esc(W_(id).name)} takes the pin">${pinNow===id?'Takes the pin':'Pin'}</button></div>`;
   return c};
@@ -787,8 +794,8 @@ function slotHtml(i){const c=card(),sl=c[i];let act=i===TC.act&&!locked();const 
   mat=m.sides.map((s,j)=>{const ps=s.map(onC).join('');const em=!s.length&&(act||idsOf(i,m).length)?drop({t:'side',i:j},j===0?'Pick':'Opponent'):'';
    const shp=TC.sh[i]?shapeDims(TC.sh[i]):null;const pt=shp?Array.from({length:Math.max(0,shp[1]-Math.max(1,s.length))},()=>s.length?drop({t:'partner',i:j},'Partner'):`<div class="tcdrop ghost" aria-hidden="true"><b>+</b>Partner</div>`).join(''):tg.find(t=>t.t==='partner'&&t.i===j)?drop({t:'partner',i:j},'','mini'):'';
    if(op&&j>0&&!ps)return `<div class="tcside"><div class="tkc tcq" aria-label="Someone answers live"><div class="tcf"><div class="tcg">?</div><div class="tcb"><b class="tcn">Who answers?</b><span class="tcc">Live</span></div></div></div></div>`;
-   if(!fin||!s.length)return `<div class="tcside">${ps}${em}${pt}</div>`;const wn=sl.d.winner===j;
-   return `<div class="tcsg"><div class="tcside">${ps}${em}${pt}</div><button class="tcwin ${wn?'on':''}" ${can&&!wn?'':'disabled'} data-tccr="${i}:${j}" aria-pressed="${wn}" aria-label="${wn?esc(sideName(s))+(tr?' advances':' wins'):'Make '+esc(sideName(s))+' the winner'}"><b>👑</b>${wn?(tr?'Advances':'Wins'):'Win'}</button></div>`}).join(fld?'':'<div class="tcvs">vs</div>')
+   if(!fin||!s.length)return `<div class="tcside">${ps}${em}${pt}</div>`;const wn=sl.d.winner===j,[ma,mw]=moms?momSide(sl.d,moms,j):['',''];
+   return `<div class="tcsg"><div class="tcside">${ps}${em}${pt}</div><button class="tcwin ${wn?'on':''}" ${can&&!wn?'':'disabled'} data-tccr="${i}:${j}" aria-pressed="${wn}" aria-label="${wn?esc(sideName(s))+(tr?' advances':' wins'):'Make '+esc(sideName(s))+' the winner'}${mw}"><b>👑</b>${wn?(tr?'Advances':'Wins'):'Win'}${ma}</button></div>`}).join(fld?'':'<div class="tcvs">vs</div>')
    +(TC.sh[i]?Array.from({length:Math.max(0,shapeDims(TC.sh[i])[0]-m.sides.length)},(x,q)=>`<div class="tcvs">vs</div><div class="tcside">${drop({t:'third'},m.sides.length+q===2?'Third':'Fourth')}</div>`).join(''):tg.find(t=>t.t==='third')?`<div class="tcvs">vs</div><div class="tcside">${drop({t:'third'},'Third')}</div>`:'');act=act0}
  const d=sl.d;let mods='';
  if(promo&&m.a&&PT[m.type]){mods=`<span class="tcm g">${esc(PT[m.type].n)}</span>`;const hy=m.type==='contract'&&m.b&&!m.played&&typeof hypeSign==='function'?hypeSign('p',m.a,m.b):null;if(hy&&hy.add)mods+=`<span class="tcm g">📣 Hype for ${esc(hy.ppv)}</span>`}
@@ -879,8 +886,8 @@ function dockContent(){const i=TC.act;const sl=card()[i];if(!sl||!TC.open){TC.sh
    add=`<div class="tcwhy">Add an entrant · ${k} of ${D.size}${k<D.min?` · at least ${D.min}`:''}</div>${fr.length?fr.map(x=>pc(x,n++)).join(''):'<div class="tcempty">Nobody free fits that filter tonight.</div>'}${bk.length?`<button class="tcwhy tcab ${TC.ab?'on':''}" onclick="tcAb()" aria-expanded="${TC.ab?'true':'false'}">Already booked tonight · ${bk.length} ${TC.ab?'▴':'▾'}</button>${TC.ab?bk.map(x=>pc(x,n++)).join(''):''}`:''}`}
   body=`<div class="tcgrid">${ent?`<div class="tcwhy">Tap an entrant to swap them out</div>${ent}`:''}${add}</div>`}
  else if(fl&&TC.mode==='v'){const d=sl.d;const pl=pinCands(d);const pn=pinOf(d);
-  body=`<div class="tcgrid"><div class="tcwhy">${d.type==='rumble'?`The winner gets a title shot at ${esc(PPVS[rrShotWeek()]||'WrestleMania')}`:d.type==='mitb'?'The winner gets the briefcase':'Who wins · a title shot'}</div>${d.sides.map((s,j)=>s[0]&&W_(s[0])?entC(s[0],'w:'+j,{tab:j===d.winner?'Wins':'',tabc:'must',cls:(j===d.winner?'pickd ':'')+(TC.dealt?'deal':'')}):'').join('')}
-  ${pl.length>=2&&!isSp(d)?`<div class="tcwhy">${d.type==='rumble'?'Eliminated last (gets a bump)':d.type==='mitb'?'Comes closest (takes the loss)':'Takes the pin'}</div>${pl.map(id=>{const [c,t]=pinRub(d,id);return entC(id,'n:'+id,{tab:id===pn?'Takes it':t.replace(/ for the winner$/,''),tabc:id===pn?'must':c==='good'?'hot':'',cls:(id===pn?'pickd ':'')+(TC.dealt?'deal':'')})}).join('')}`:''}</div>`}
+  body=`<div class="tcgrid"><div class="tcwhy">${d.type==='rumble'?`The winner gets a title shot at ${esc(PPVS[rrShotWeek()]||'WrestleMania')} ${momChip(1)}`:d.type==='mitb'?`The winner gets the briefcase ${momChip(1)}`:`Who wins · a title shot ${momChip(1)}`}</div>${d.sides.map((s,j)=>s[0]&&W_(s[0])?entC(s[0],'w:'+j,{tab:j===d.winner?'Wins':'',tabc:'must',cls:(j===d.winner?'pickd ':'')+(TC.dealt?'deal':'')}):'').join('')}
+  ${pl.length>=2&&!isSp(d)?`<div class="tcwhy">${d.type==='rumble'?'Eliminated last (gets a bump)':d.type==='mitb'?`Comes closest ${momChip(-1)}`:`Takes the pin ${momChip(-1)}`}</div>${pl.map(id=>{const [c,t]=pinRub(d,id);return entC(id,'n:'+id,{tab:id===pn?'Takes it':t.replace(/ for the winner$/,''),tabc:id===pn?'must':c==='good'?'hot':'',cls:(id===pn?'pickd ':'')+(TC.dealt?'deal':'')})}).join('')}`:''}</div>`}
  else if(TC.mode==='f'&&!promo&&sl.d){body=finExtras(sl.d)+`<div class="tcgx lo">${wantTiles(i,finTiles(sl.d),'fin',(x,aw)=>`<div class="tx ${x.on?'on':''} ${x.dis?'dis':''} ${aw?'arcw':''}" data-tcx="${esc(x.x)}" tabindex="0" role="button"${x.dis?' aria-disabled="true"':''}><span class="txk">${esc(x.k)}</span><b class="txn">${esc(x.n)}</b><span class="txd">${esc(x.d)}</span>${x.c||''}</div>`)}</div>`}
  else if(TC.mode==='r'&&!promo&&sl.d)body=riHtml(i);
  else if(TC.mode==='x'||TC.mode==='t'){const xs=extras(i,TC.mode);body=xs.length?`<div class="tcgx${promo?' lo tcpt':''}${TC.mode==='t'?' tct':''}">${wantTiles(i,xs,TC.mode==='t'?'none':promo?'type':'stip',(x,aw)=>`<div class="tx ${x.fit?'fit':''} ${x.on?'on':''} ${x.dis?'dis':''} ${aw?'arcw':''}" data-tcx="${esc(x.x)}" tabindex="0" role="button"${x.dis?' aria-disabled="true"':''}><span class="txk">${esc(x.k)}</span><b class="txn${x.sm?' sm':''}">${esc(x.n)}</b><span class="txd">${esc(x.d)}</span>${x.c||''}</div>`)}</div>`:`<div class="tcempty">${promo?'Pick who’s on the mic first.':TC.mode==='t'&&sl.d?noTitleWhy(sl.d):'Fill both sides first.'}</div>`}
@@ -918,7 +925,7 @@ function decorate(){if(!bookOn())return;sync();const app=document.getElementById
  c.forEach((sl,i)=>{if(!shown(sl))return;const el=rord.querySelector(`[data-dp="slot:${i}"]`);if(!el)return;let h;try{h=slotHtml(i)}catch(e){console.error('cards slot',i,e);delete TC.dr[i];delete TC.sh[i];delete TC.pts[i];try{h=slotHtml(i)}catch(e2){return}}const t=document.createElement('template');t.innerHTML=h.trim();el.replaceWith(t.content.firstChild)});
  const coverage=app.querySelector('main .fb-book');if(coverage)fbPaintBook(coverage,rord,c,curShow());
  rord.classList.add('tcrord');if(lk)rord.classList.add('tclock');
- const hd=rord.previousElementSibling;if(hd&&/running order/i.test(hd.textContent))hd.innerHTML=`<div class="h small" style="margin:0">Tonight's card</div><span class="row" style="gap:6px">${typeof styChart==='function'?`<button class="mini mxb" title="Style matchups: which styles click and which clash" aria-label="Style matchups chart" onclick="styChart()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8" fill="currentColor"/><rect x="3" y="13" width="8" height="8" fill="currentColor"/><rect x="13" y="13" width="8" height="8"/></svg></button>`:''}${locked()?'':`<button class="mini" onclick="reorderOpen()">Running order</button>`}</span>`;
+ const hd=rord.previousElementSibling;if(hd&&/running order/i.test(hd.textContent))hd.innerHTML=`<div class="h small" style="margin:0">Tonight's card</div><span class="row" style="gap:6px">${typeof bookKey==='function'?`<button class="mini mxb" title="What the marks on a card mean, and which styles click" aria-label="Card guide and style matchups" onclick="bookKey()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8" fill="currentColor"/><rect x="3" y="13" width="8" height="8" fill="currentColor"/><rect x="13" y="13" width="8" height="8"/></svg></button>`:''}${locked()?'':`<button class="mini" onclick="reorderOpen()">Running order</button>`}</span>`;
  if(!lk&&TC.act!=null){const main=app.querySelector('main');const old=main.querySelector('#tcdock');
   /* v620: a redraw that isn't a new slot, tab or filter (on party night: another GM saving) keeps the sheet where you'd scrolled it — it used to jump back to the top */
   const ob=(old&&old.querySelector('#tcsb'))||TC.sbOld,key=TC.act+'|'+TC.mode+'|'+(TC.tg?JSON.stringify(TC.tg):'')+'|'+(TC.rep||''),keepT=ob&&!TC.dealt&&TC.sbKey===key?(ob.isConnected?ob.scrollTop:TC.sbTop):null;TC.sbKey=key;TC.sbOld=null;
@@ -1374,6 +1381,10 @@ html.lk-hy .wd-pic.tcwd:after{display:none}.fz .tcstrp{display:flex;flex-directi
 .tcwin{display:flex;align-items:center;justify-content:center;gap:5px;min-height:26px;padding:0 8px;font:900 italic 11px/1 'BC',sans-serif;letter-spacing:.08em;text-transform:uppercase;background:transparent;color:var(--mut);border:0;box-shadow:none;clip-path:var(--slant);cursor:pointer;touch-action:manipulation}
 .tcwin b{font-size:12px;filter:grayscale(1) brightness(1.2);opacity:.75}.tcwin:not(.on):active{transform:scale(.96)}.tcwin:not(.on):hover,.tcwin:not(.on):focus-visible{color:var(--gold);box-shadow:inset 0 0 0 1.5px var(--gold)}
 .tcwin.on{background:transparent;color:var(--gold);box-shadow:none;cursor:default}.tcwin.on b{filter:none;opacity:1}.tcwin:disabled:not(.on){opacity:.5;cursor:default}
+.momd{width:1.6em;height:1em;display:inline-block;vertical-align:-.08em;overflow:visible;fill:none;stroke-width:6}.momd .t{stroke:#4d4c55}.momd .f{stroke:var(--mut)}.momd.mhot .f{stroke:var(--good)}.momd.mcold .f{stroke:var(--bad)}.momd .n{fill:#f4f0e6;stroke:none}
+.momc{display:inline-flex;align-items:center;gap:3px;font:800 italic 13px/1 'BC',sans-serif;letter-spacing:.02em;text-transform:none;white-space:nowrap}.momc.mhot{color:var(--good)}.momc.mcold{color:var(--bad)}.momc em{color:var(--mut);margin-right:1px}.momcs{display:flex;flex-wrap:wrap;gap:5px 10px;margin-top:6px}.tx.on .momc,.tx.on .momc em{color:#131216}.tx.on .momd .t{stroke:#a88434}.tx.on .momd .f,.tx.on .momd .n{stroke-width:6}.tx.on .momd .f{stroke:#131216}.tx.on .momd .n{fill:#131216;stroke:none}
+.tcwin .momc{font-size:1.1em}.tkc .tkst span.pup,.tkc .tkst span.pdn{opacity:1!important;filter:none!important}.tkc .tkst span.pup b,.tkc .tkst span.pup i{color:var(--good)!important;opacity:1}.tkc .tkst span.pdn b,.tkc .tkst span.pdn i{color:var(--bad)!important;opacity:1}
+.tkc .tcfg .tcmo{font-style:normal;font-size:max(9px,calc(var(--w)*.1));line-height:1}.tkc .tcfg .tcmo .momd{display:block;width:1.6em;height:1em}
 .tcpin{min-height:24px;padding:0 6px;font:800 italic 11px/1 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#141417;color:var(--mut);border:0;box-shadow:inset 0 0 0 1px #3d3e46;clip-path:var(--slant);cursor:pointer;white-space:nowrap;touch-action:manipulation}
 .tcs .tcmat.fld{gap:8px}.tcs .tcmat.fld .tcside{flex:0 0 auto}
 .tcq .tcf{border:max(1px,calc(var(--w)*.028)) solid var(--gold3);background:repeating-linear-gradient(135deg,#18181c 0 10px,#1d1d22 10px 20px)}.tcq .tcg{font-size:40px;color:var(--gold)}

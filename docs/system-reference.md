@@ -16,6 +16,8 @@ Run-in sequences live on the match as an opening `m.ri` and `m.chaos` ({beats, e
 
 The Run-in tab is `riHtml` in cards.js. `TC.rp` is the pick in progress, `riSteps` the order of questions, `riOptions` who can answer each one, and `riNext` fills in forced targets. All its taps go through `runSheetAction` (`data-tcx="a:…"`). Existing saves as an opening or an ending still show, air and can be removed.
 
+Momentum (`w.mom`, −5 to 5) changes only through `momMove(w, d, why)` in index.html, which keeps the last change in `w.momy` for the profile (`momRow`, profile.js). `momPlan(m)` works out what a booked match will do to everyone in it and feeds the chip beside each Win label (`momSide`, cards.js; `momCrowd` colours the card's P); it must agree with `applyMatch`, `sqAfter` and `applyFurtherChaos`. `momPop(w, won, by)` is the popularity it brings or costs in a match (`MOM_GAIN`, `MOM_COST`, never the rating), and `cleanLosers(m)` who takes one. `momDial(v)` is the one momentum symbol and `momChip(v)` a change with it ("+1"); use them everywhere momentum appears. `momMark` puts the dial on a hot or cold wrestler's card.
+
 `chaosFx` resolves the heat of every action in order and feeds both the sheet and `applyFurtherChaos`. It uses `riGain` for all of them (`RI_BASE`: attack 9, save 8, pull-apart 8, fight 5, backup 4, then stars for run-ins, alignment, turns, traits, last week's repeat and crowd fatigue). A rivalry's second and later actions in a segment add `CHAOS_AGAIN` (half). A pull-apart goes to the hottest rivalry in the run-in. Stands tall adds `CHAOS_TALL_MOM` (.5) momentum. One turn fits in a segment, on the opening or on a follow-up attack or save. `runInWork` applies stamina, morale and popularity for every arrival: `RUNIN_FAT` (3), and `RUNIN_ATTACK_FAT` (5) to an attack's target. Fight back costs `CHAOS_FIGHT_FAT` (3).
 
 Arcs see every run-in in the segment through `aSegMatch().ris`, and road.js counts follow-ups too. The sequence shares one use of the crowd's run-in allowance. In `fbSeg`, resolved physical actions and fight endings add Chaos exposure (.25 each, capped at .5 before run-in fatigue and the normal exposure cap). Fighting back and pull-aparts each add a .5 percentage-point Technical penalty, capped at 1 and scaled by the match's Technical exposure. Airing passes the resolved plan to the fan engine. The match's booked finish lives on the Finish tab.
@@ -226,7 +228,7 @@ Promo scenes (SCENES) — plain data, loaded before the main script (v509)
 
 ## `howto.js`
 
-The ⚙️ "How it all works" player guide. Settings renders `howtoHtml()` against the open save, with expandable topics and a read-only annotated Book card from `howtoExampleCard` (cards.js, reusing `fzCard`). Keep the diagram labels in sync with the card and check them at phone and desktop widths
+The ⚙️ "How it all works" player guide. Settings renders `howtoHtml()` against the open save, with expandable topics and a read-only annotated Book card from `howtoExampleCard` (cards.js, reusing `fzCard`). The Book screen's grid button opens the same diagram beside the style matchups (`bookKey`, traits.js). Keep the diagram labels in sync with the card and check them at phone and desktop widths
 
 ## `traits.js`
 

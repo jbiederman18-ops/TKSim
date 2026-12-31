@@ -10,7 +10,7 @@
 const has=(w,t)=>(w.tr||[]).includes(t);
 const shuf=a=>shuffle(a.slice());
 const chemx=(a,b,d)=>{const k=key(a.id,b.id);S.chem[k]=clamp((S.chem[k]||0)+d,-5,6)};
-const momx=(w,d)=>w.mom=clamp((w.mom||0)+d,-5,5);
+const momx=(w,d)=>momMove(w,d,'a moment backstage');
 const pair=(r,ok)=>{for(const a of shuf(r))for(const b of shuf(r))if(a!==b&&!inTeam(a.id,b.id)&&(!ok||ok(a,b)))return [a,b];return null};
 
 const CR2={
