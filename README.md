@@ -565,6 +565,7 @@ A feud only becomes a **🔥🔥🔥 blood feud** (75 heat) once you give it a *
 - **🎮 Your games and Settings polish (v1017).** Every saved game's card shows its mode, your three biggest stars and your show's name in its own look, and the whole list is in view on a phone. Settings keeps the way back at the top and its saves in one column.
 - **🎨 New looks in games under way (v1018).** Meatopia games you've already started show the cast's newest looks, on every card, in the ring and in Your games. Looks you changed yourself stay as you made them.
 - **💪 Create a wrestler, refitted (v1019).** Every outfit, pattern, hat, neckpiece and prop is redrawn to fit every build. Bare chests and stomachs, waists and hips, arms and hands are redrawn too, for created wrestlers, prospects and the whole Meatopia cast.
+- **🤝 Title promises that count (v1188).** Booking a promised title match keeps the promise when the belt is vacant or the challenger already holds it.
 - **🏠 A shorter first-night list (v1187).** Crown tonight and Build to are just two buttons on Home once the network has explained them.
 - **📖 Why run an arc (v1186).** The week 2 pitch says what an arc earns and shows its deadline, and the network's first visit is shorter and plainer.
 - **💵 Tighter money early on (v1185).** In new games, leaving room under the draft cap takes 60% of it off your first year's TV deal, and signing people wins that money back. Drafted contracts run 8–52 weeks, so the first renewals land mid-season and you choose who's worth keeping.

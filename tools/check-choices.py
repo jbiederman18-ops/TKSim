@@ -346,8 +346,9 @@ def agents_report(rows):
     n = len(rows)
     up = sum(r['ask1'] > r['ask2'] or r['cost1'] > r['cost2'] or r['len1'] < r['len2'] - 1e-9 for r in rows)
     cheap = sum(r['mkt'] < r['ask1'] and not r['offer'] for r in rows)
+    free = " — waiting is free, so the screen's warning that talks get pricier near the deadline is not true" if up == 0 else ''
     print(f"\n{n} wrestlers with an agent call. Waiting a week costs more (asking price, re-sign fee or how far they'll bend in talks) for {up} of them"
-          f"{' — waiting is free, so the screen\'s warning that talks get pricier near the deadline is not true' if up == 0 else ''}.")
+          f"{free}.")
     print(f"Letting them go and signing them back off the market is cheaper than re-signing for {cheap} (no offer needed).")
 
 
@@ -394,7 +395,8 @@ async def main(a):
         bad += [f"{k}: {o['t'][:40]}: {o.get('lastErr', '')[:80]}" for o in row['ch'] if o['err']]
         nf += bool(new)
         if not a.all and not fl: continue
-        print(f"\n{k} · {row['t']}{' (opportunity)' if row['good'] else ''}{'  [staged]' if row.get('staged') else ''}{f'  [never fit {row["skip"]}x]' if row['skip'] else ''}")
+        never = f"  [never fit {row['skip']}x]" if row['skip'] else ''
+        print(f"\n{k} · {row['t']}{' (opportunity)' if row['good'] else ''}{'  [staged]' if row.get('staged') else ''}{never}")
         if a.visitors: print(f"  ({row['cases']} visits)")
         for o in row['ch']:
             print(f"  - {o['t'][:60]:<60} {fmt(o)}" + ('  (opens a sheet)' if o.get('more', 0) >= .5 else ''))
@@ -409,7 +411,8 @@ async def main(a):
         no = [k for k, r in res.items() if not any(o['n'] for o in r['ch'])]
         if no: print('never fit the test game, so not tested:', ', '.join(no))
     for e in bad[:8]: print('  ERR', e)
-    print(f"\n{len(res)} situations, {nf} flagged{f', {nk} known flags{"" if a.all else " left out (--all shows them)"}' if nk else ''}, {len(bad)} errors. {'✗' if nf or bad else '✓'}")
+    known = f", {nk} known flags{'' if a.all else ' left out (--all shows them)'}" if nk else ''
+    print(f"\n{len(res)} situations, {nf} flagged{known}, {len(bad)} errors. {'✗' if nf or bad else '✓'}")
     sys.exit(1 if nf or bad else 0)
 
 
