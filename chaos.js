@@ -2,7 +2,8 @@
 
 /* Further chaos is part of the match booking. All cast entries are wrestler IDs. */
 const CHAOS_LIMIT=2;
-const CHAOS_HEAT={backup:4,fight:5,save:8,pull:8};
+const CHAOS_HEAT={backup:4,fight:5,save:8,attack:9,pull:8};
+const CHAOS_ARRIVALS=['attack','save','backup'];
 
 function chaosAllowed(m){
  return !!m && validMatch(m) && m.type!=='open' && !(m.tour&&m.tour.k==='c2');
@@ -23,11 +24,12 @@ function chaosPlan(m,run){
  }
  if(run?.k!=='save'){
   for(const beat of (booking.beats||[]).slice(0,CHAOS_LIMIT)){
-   const {k,x,t}=beat;
+   const {k,x,t,protect}=beat;
    if(!cast.has(t)||x===t)continue;
-   if(k==='backup'&&chaosOutsider(m,x)&&!cast.has(x)){
+   if(CHAOS_ARRIVALS.includes(k)&&chaosOutsider(m,x)&&!cast.has(x)){
+    if(k==='save'&&(!aggressors.has(t)||!cast.has(protect)||t===protect))continue;
     cast.add(x);
-    if(aggressors.has(t))aggressors.add(x);
+    if(k==='attack'||(k==='backup'&&aggressors.has(t)))aggressors.add(x);
    }else if(k==='fight'&&cast.has(x)&&aggressors.has(t)){
     aggressors.add(x);
    }else continue;
@@ -87,7 +89,7 @@ function retireChaosCounters(){
 /* A whole segment uses the crowd's run-in allowance once. Give each pair one heat gain at its strongest beat. */
 function applyFurtherChaos(m,plan,notes){
  if(!m.chaos)return;
- const arriving=[...(m.chaos.beats||[]).filter(beat=>beat.k==='backup').map(beat=>beat.x),
+ const arriving=[...(m.chaos.beats||[]).filter(beat=>CHAOS_ARRIVALS.includes(beat.k)).map(beat=>beat.x),
   m.chaos.end?.k==='save'?m.chaos.end.x:null];
  for(const id of new Set(arriving.filter(Boolean))){
   const w=S.w[id];
@@ -109,13 +111,21 @@ function applyFurtherChaos(m,plan,notes){
  };
  const opponents=new Map();
  if(run&&run.k!=='save')opponents.set(run.X.id,run.T.id);
- for(const {k,x,t} of beats){
+ for(const {k,x,t,protect} of beats){
+  if(CHAOS_ARRIVALS.includes(k))work(x);
   if(k==='backup'){
-   work(x);notes.push(`🏃 ${name(x)} runs in to back up ${name(t)}.`);
+   notes.push(`🏃 ${name(x)} runs in to back up ${name(t)}.`);
    const side=m.sides.findIndex(team=>team.includes(t));
    const foe=opponents.get(t)||[...opponents].find(([,id])=>id===t)?.[0]||
     (side>=0?m.sides.find((team,i)=>i!==side&&team.length)?.[0]:null);
    if(foe){opponents.set(x,foe);pair(x,foe,CHAOS_HEAT.backup,'after sending backup')}
+  }else if(k==='save'){
+   notes.push(`🦸 ${name(x)} runs in to save ${name(protect)} and drives back ${name(t)}.`);
+   opponents.set(x,t);pair(x,t,CHAOS_HEAT.save,'after a save');
+  }else if(k==='attack'){
+   S.w[t].fat=clamp(S.w[t].fat+RUNIN_ATTACK_FAT,0,100);
+   notes.push(`👊 ${name(x)} runs in and lays out ${name(t)}.`);
+   opponents.set(x,t);pair(x,t,CHAOS_HEAT.attack,'after a run-in attack');
   }else{
    notes.push(`💥 ${name(x)} fights back against ${name(t)}.`);
    opponents.set(x,t);pair(x,t,CHAOS_HEAT.fight,'after fighting back');
