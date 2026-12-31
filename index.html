@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1206';
+const APP_VERSION='v1207';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -770,7 +770,7 @@ let IMG={},PK=null;
 let PDB=null,PSAVED={},IMGREADY=null;
 /* v1205: opening and reading give up when nothing happens for a while (a phone sometimes never answers), and a failed open is
    forgotten, so the next call opens it afresh */
-/* vNEXT: an iPhone can leave the first request to open unanswered while a second one goes straight through, so two more follow
+/* v1207: an iPhone can leave the first request to open unanswered while a second one goes straight through, so two more follow
    and the first to answer is used. PHT: how long opening and the whole load took (ms since launch), for Saves & backups */
 const PHT={open:0,all:0};
 function idbOpen(){return new Promise((res,rej)=>{if(typeof indexedDB==='undefined')return rej('no idb');let done=false,out=0;const end=(f,v)=>{if(done)return;done=true;ts.forEach(clearTimeout);f(v)};

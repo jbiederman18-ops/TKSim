@@ -53,7 +53,7 @@ window.titleFirst=async function(keys){if(!UP||PAGE)return;if(KEPT&&KEPT.pics)re
  if(!UP||localPhotosReady)return;KEPT={key:keyOf(g),l};titleRefresh();return dealt()};
 async function dealt(){const t0=performance.now();while(UP&&!PAGE&&performance.now()-t0<1500&&!document.querySelector('#ttl .tthand.go'))await new Promise(r=>setTimeout(r,30))}
 
-/* ---------------- vNEXT: small copies of the menu's cards, for the next launch ----------------
+/* ---------------- v1207: small copies of the menu's cards, for the next launch ----------------
    A phone can take seconds to open its photo storage, so the hand is also kept as small pictures in localStorage (tksim_hand),
    which answers at once. They're only ever drawn on the menu: never put them in IMG, or they'd be saved over the real photos.
    They're the first thing dropped when localStorage is full (lsPut, index.html). */
