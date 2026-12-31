@@ -51,7 +51,7 @@ window.titleFirst=async function(keys){if(!UP||PAGE)return;if(KEPT&&KEPT.pics)re
  need.push(...need.map(k=>'cut:'+k).filter(k=>have.has(k)));
  if(need.length){const v=await idbRead(st=>need.map(k=>st.get(k)));need.forEach((k,i)=>{if(v[i]!=null&&IMG[k]==null)IMG[k]=v[i]})}
  if(!UP||localPhotosReady)return;KEPT={key:keyOf(g),l};titleRefresh();await dealt();
- /* vNEXT: the small copies are made now, before the long read: a player who opens the menu and leaves would otherwise never have them */
+ /* v1210: the small copies are made now, before the long read: a player who opens the menu and leaves would otherwise never have them */
  return Promise.race([handSave(l).catch(e=>console.warn('title hand',e)),new Promise(r=>setTimeout(r,1500))])};
 async function dealt(){const t0=performance.now();while(UP&&!PAGE&&performance.now()-t0<1500&&!document.querySelector('#ttl .tthand.go'))await new Promise(r=>setTimeout(r,30))}
 
@@ -142,7 +142,7 @@ function patch(e,h){const a=parts(BUILT),b=parts(h),hand=e.querySelector('.tthan
  if(a.main.outerHTML!==b.main.outerHTML)main.replaceWith(b.main);return true}
 /* the deal waits for the pictures and for the phone to finish opening the game (a few smooth frames in a row), or it would be over
    before anyone saw it: 1.2 s at most. A phone saving power draws 30 frames a second, which counts as smooth.
-   vNEXT: the small copies don't wait for any of that. They're there to be seen at once, and a busy phone held them back the whole 1.2 s */
+   v1210: the small copies don't wait for any of that. They're there to be seen at once, and a busy phone held them back the whole 1.2 s */
 function deal(e){const hand=e.querySelector('.tthand');if(!hand||!hand.querySelector('.tkc'))return;const t0=performance.now(),now=!!(KEPT&&KEPT.pics),late=()=>performance.now()-t0>1200,frame=()=>new Promise(ok=>{const t=setTimeout(ok,120);requestAnimationFrame(()=>{clearTimeout(t);ok()})});
  const imgs=()=>[...hand.querySelectorAll('.tcp img')],drawn=i=>i.complete&&(!i.dataset.lk||/^blob:/.test(i.src));
  (async()=>{try{while(!late()&&(!now&&document.readyState!=='complete'||!imgs().every(drawn)))await frame();
