@@ -2,7 +2,9 @@
 import ast
 import importlib.util
 from pathlib import Path
+import os
 import re
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -10,6 +12,7 @@ from types import SimpleNamespace
 
 from check_plan import BY_HAND, FEATURES, QUIET, SYMBOL_CHECKS, recommend, symbol_recommendations
 import baseline_cache
+import release
 
 spec = importlib.util.spec_from_file_location('check_batch', Path(__file__).with_name('check-batch.py'))
 batch = importlib.util.module_from_spec(spec)
@@ -146,6 +149,108 @@ class CheckTools(unittest.TestCase):
             self.assertIsNone(baseline_cache.load(folder, 'two'))
             (Path(folder) / 'one.json').write_text('{}')
             self.assertIsNone(baseline_cache.load(folder, 'one'))
+
+
+class Release(unittest.TestCase):
+    """tools/release.py against a throwaway main, with a second clone playing another session."""
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.addCleanup(os.chdir, os.getcwd())
+        self.root = Path(folder.name)
+        names = {f'GIT_{who}_{k}': v for who in ('AUTHOR', 'COMMITTER') for k, v in (('NAME', 'Test'), ('EMAIL', 'test@example.com'))}
+        env = patch.dict('os.environ', {**names, 'GIT_CONFIG_GLOBAL': os.devnull})
+        env.start()
+        self.addCleanup(env.stop)
+        self.git('.', 'init', '-q', '--bare', '-b', 'main', 'origin.git')
+        self.git('.', 'clone', '-q', 'origin.git', 'other')
+        self.commit('other', 'v7: start', {
+            'index.html': "<script>APP_VERSION='v7';</script>\n", 'sw.js': "// cache\nconst VERSION = 'aegm-v7';\n",
+            'README.md': "# New\n- old (v7)\n", 'game.js': 'let a = 1;\n'})
+        self.git('other', 'push', '-q', 'origin', 'HEAD:main')
+        self.git('.', 'clone', '-q', 'origin.git', 'mine')
+        os.chdir(self.root / 'mine')
+
+    def git(self, where, *args):
+        return subprocess.run(['git', *args], cwd=self.root / where, check=True, capture_output=True, encoding='utf8').stdout.strip()
+
+    def commit(self, where, message, files):
+        for name, text in files.items():
+            (self.root / where / name).write_text(text)
+        self.git(where, 'add', '-A')
+        self.git(where, 'commit', '-qm', message)
+
+    def other_release(self, n, files):
+        self.git('other', 'pull', '-q', 'origin', 'main')
+        self.commit('other', f'v{n}: other', {
+            'index.html': f"<script>APP_VERSION='v{n}';</script>\n", 'sw.js': f"// cache\nconst VERSION = 'aegm-v{n}';\n", **files})
+        self.git('other', 'push', '-q', 'origin', 'HEAD:main')
+
+    def run_release(self, boot=lambda: True):
+        with patch('sys.argv', ['release.py']), patch.object(release, 'boot', boot), patch('builtins.print'):
+            release.main()
+
+    def on_main(self, name):
+        return self.git('origin.git', 'show', f'main:{name}')
+
+    def test_takes_the_next_number(self):
+        self.commit('mine', 'Mine', {'README.md': '# New\n- mine (vNEXT)\n- old (v7)\n'})
+        self.run_release()
+        self.assertIn("'v8'", self.on_main('index.html'))
+        self.assertIn('aegm-v8', self.on_main('sw.js'))
+        self.assertEqual(self.on_main('README.md'), '# New\n- mine (v8)\n- old (v7)')
+        self.assertEqual(self.git('origin.git', 'log', '-1', '--format=%s', 'main'), 'v8: Mine')
+
+    def test_another_session_released_first(self):
+        self.commit('mine', 'Mine', {'README.md': '# New\n- mine (vNEXT)\n- old (v7)\n'})
+        self.other_release(8, {'README.md': '# New\n- other (v8)\n- old (v7)\n'})
+        self.run_release()
+        self.assertIn("'v9'", self.on_main('index.html'))
+        self.assertEqual(self.on_main('README.md'), '# New\n- mine (v9)\n- other (v8)\n- old (v7)')
+
+    def test_main_moves_during_the_check(self):
+        self.commit('mine', 'Mine', {'mine.js': '// vNEXT\n'})
+        runs = []
+
+        def boot():
+            runs.append(1)
+            if len(runs) == 1:
+                self.other_release(8, {'other.js': 'x\n'})
+            return True
+        self.run_release(boot)
+        self.assertEqual(len(runs), 2)
+        self.assertEqual(self.on_main('mine.js'), '// v9')
+        self.assertIn('aegm-v9', self.on_main('sw.js'))
+        self.assertEqual(self.on_main('other.js'), 'x')
+        self.assertNotIn('v8: Mine', self.git('origin.git', 'log', '--format=%s', 'main'))
+
+    def test_stops_without_pushing(self):
+        start = self.git('origin.git', 'rev-parse', 'main')
+        with self.assertRaisesRegex(SystemExit, 'already main'):
+            self.run_release()
+        self.commit('mine', 'Mine', {'game.js': 'let a = 2;\n'})
+        head = self.git('mine', 'rev-parse', 'HEAD')
+        with self.assertRaisesRegex(SystemExit, 'boot check failed'):
+            self.run_release(lambda: False)
+        self.assertEqual(self.git('mine', 'rev-parse', 'HEAD'), head)
+        (self.root / 'mine' / 'stray.txt').write_text('x')
+        with self.assertRaisesRegex(SystemExit, 'stray.txt'):
+            self.run_release()
+        (self.root / 'mine' / 'stray.txt').unlink()
+        self.assertEqual(self.git('origin.git', 'rev-parse', 'main'), start)
+        self.other_release(8, {'game.js': 'let a = 3;\n'})
+        theirs = self.git('origin.git', 'rev-parse', 'main')
+        with self.assertRaisesRegex(SystemExit, 'Merging main stopped'):
+            self.run_release()
+        self.assertEqual(self.git('origin.git', 'rev-parse', 'main'), theirs)
+
+    def test_changed_lines_are_a_real_conflict(self):
+        self.assertIsNone(release.join_additions('<<<<<<< HEAD\na\n||||||| 1\nx\n=======\nb\n>>>>>>> main\n'))
+
+    def test_finds_the_real_version_lines(self):
+        root = Path(__file__).resolve().parents[1]
+        for name, pat in (('index.html', release.APP), ('sw.js', release.SW)):
+            self.assertEqual(len(pat.findall((root / name).read_text(encoding='utf8'))), 1, name)
 
 
 if __name__ == '__main__':

@@ -3,7 +3,8 @@ __pycache__/
 
 # local-only files (never commit)
 node_modules/
-.claude/
+.claude/*
+!.claude/settings.json
 firebase/.firebaserc
 firebase/functions/package-lock.json
 

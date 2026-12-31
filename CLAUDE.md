@@ -2,7 +2,8 @@
 
 - This is the shared source of truth for Claude Code and Codex. Read this short guide in full before editing, then read the linked rules applicable to the task. Keep it current whenever a change alters gameplay, architecture, the approved design, or development/check procedures; update stale sections in place, including the linked rule documents and system reference where applicable, not as a running changelog. Preserve the user's established choices and safety rules unless they explicitly approve a change. Note any edits here in the implementation summary. `AGENTS.md` is only the Codex entry point; do not duplicate the project guide there.
 - Push updates straight to `main` (no pull requests).
-- Every game release: bump `VERSION` in `sw.js` and `APP_VERSION` in `index.html` to match (e.g. `aegm-v131` / `v131`), and add any new game runtime files/assets to `FILES` in `sw.js`. Documentation-only and development-tool-only edits are not game releases and should not invalidate players' offline caches. `python3 tools/check-boot.py` checks both, then on a phone, a desktop and the All Stars and SBS rosters boots the game, airs the first show and reloads the save (GitHub runs it on relevant pushes).
+- Every game release: commit the work without touching the version, writing `vNEXT` wherever its number belongs (README, docs, comments), then run `python3 tools/release.py`. It merges main, takes the next free number, sets `VERSION` in `sw.js` and `APP_VERSION` in `index.html` to match, runs the boot check and pushes to `main`. Never pick or renumber a version by hand: parallel sessions collide. If it stops on a merge conflict, resolve it, commit the merge, rerun the checks it affects and run it again.
+- Add any new game runtime files/assets to `FILES` in `sw.js`. Documentation-only and development-tool-only edits are not game releases and should not invalidate players' offline caches: commit and push those with plain git. `python3 tools/check-boot.py` checks the version and `FILES`, then on a phone, a desktop and the All Stars and SBS rosters boots the game, airs the first show and reloads the save (GitHub runs it on relevant pushes).
 - Never commit screenshots or mockups to the repo root — check-boot fails on any root image nothing uses.
 
 ## Read the code cheaply (important — this repo is big)
@@ -19,6 +20,8 @@
 - Skip entirely: `firebase-sdk.js` (bundled SDK), `vendor/`, `tools/icon*.svg`, `photos/`, `sfx/`, root `.png` files.
 - Big content files (`promos.js`, `scenarios*.js`, `gimmicks.js`) are mostly written lines. Grep for the specific scene or key; don't read them to learn the engine.
 - Keep related work together. When starting a separate change or resuming verification of an already implemented patch in a long thread, use a fresh thread when practical. Carry over the commit or changed files, approved behavior, checks already run, and remaining work.
+- Do follow-ups to a Claude Code session within the hour. After an hour idle its cache has expired and the next message pays to re-send the whole conversation, so start a fresh session with the same carry-over. If the user returns to a long session after an hour or more with new work, say so in one line, then do what they asked.
+- `.claude/settings.json` (the only tracked file in `.claude/`) makes Claude Code compact its history at about 200,000 tokens instead of running on toward 1M.
 - TKSim's project-local `.codex/config.toml` caps individual tool results stored in Codex history at 5,000 tokens and triggers automatic history compaction at 80,000 tokens. These limits apply when Codex loads the trusted project's configuration.
 
 ## Read the relevant rules before work

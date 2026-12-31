@@ -122,7 +122,7 @@ def recommend(paths, intent, stamped=()):
             if path.startswith('tools/league/'):
                 checks.update(('league', 'league-audit'))
                 notes.append(f'Review scenario-specific league checks: {path}')
-            elif p.name not in TOOL_CHECKS and p.name not in ('check-batch.py', 'check_plan.py', 'test-check-tools.py'):
+            elif p.name not in TOOL_CHECKS and p.name not in ('check-batch.py', 'check_plan.py', 'test-check-tools.py', 'release.py'):
                 notes.append(f'Review tooling dependencies: {path}')
             continue
         if path.startswith('.github/'):
