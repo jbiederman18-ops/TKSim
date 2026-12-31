@@ -79,7 +79,13 @@ function aTurnTo(A,al){if(!A)return;if(A.al!==al){if(typeof pTurn==='function')p
 /* ---- a segment as the arcs see it ---- */
 function aSegMatch(m,pos){const sh=typeof curShow==='function'?curShow():{};const win=m.nc?[]:(m.sides[m.winner]||[]);
  const ri=typeof riOn==='function'?riOn(m):null;
- return {kind:'match',type:m.type,stip:typeof stipKey==='function'?stipKey(m):(m.stip||'std'),sides:m.sides,ids:m.sides.flat().filter(Boolean),win,fin:typeof finOf==='function'?finOf(m):'clean',pos:pos||'mid',ppv:!!(sh&&sh.ppv),title:m.title||null,nc:!!m.nc,ri:!!ri,rix:ri?.X.id||null,rit:ri?.T.id||null,rik:ri?.k||null}}
+ /* every run-in in the segment, the opening first; a follow-up save says who it saved (p) */
+ const ris=ri?[{x:ri.X.id,t:ri.T.id,k:ri.k}]:[];
+ for(const {k,x,t,protect} of (typeof chaosPlan==='function'&&chaosPlan(m)?.beats)||[])if(CHAOS_ARRIVALS.includes(k))ris.push({x,t,k,p:protect});
+ return {kind:'match',type:m.type,stip:typeof stipKey==='function'?stipKey(m):(m.stip||'std'),sides:m.sides,ids:m.sides.flat().filter(Boolean),win,fin:typeof finOf==='function'?finOf(m):'clean',pos:pos||'mid',ppv:!!(sh&&sh.ppv),title:m.title||null,nc:!!m.nc,ri:ris.length>0,ris}}
+const sRun=(s,x,ks,t)=>(s.ris||[]).some(r=>r.x===x&&r.t===t&&ks.includes(r.k));
+/* x saved b: b was in the match, and a follow-up save named them */
+const sSave=(s,x,b,ok)=>s.kind==='match'&&s.ids.includes(b)&&s.ris.some(r=>r.x===x&&r.k==='save'&&(!r.p||r.p===b)&&(!ok||ok(r)));
 function aSegPromo(p){const sh=typeof curShow==='function'?curShow():{};const ids=[p.a,p.b].filter(Boolean);return {kind:'promo',type:p.type,a:p.a,b:p.b||null,sides:[[p.a]].concat(p.b?[[p.b]]:[]),ids,win:[],ppv:!!(sh&&sh.ppv)}}
 const sSide=(s,id)=>s.sides.findIndex(x=>x.includes(id));
 const sSame=(s,a,b)=>s.kind==='match'&&s.ids.includes(a)&&s.ids.includes(b)&&sSide(s,a)===sSide(s,b);
@@ -550,17 +556,17 @@ const ARC_VARS={
  heelturn:[{vn:'Partners'},
   {vn:'The Rally',payoff:'A promo with {B} that ends in the turn',pay:(s,a)=>sTog(s,a.a,a.b),
    plan:(a,st)=>st==='build'?[{kind:'promo',type:'rally',a:a.a,b:a.b},{kind:'match',type:'tag',side:[a.a,a.b],n:2}]:[{kind:'promo',type:'attack',a:a.a,b:a.b}]},
-  {vn:'Costly Run-in',payoff:'Run in on {B}\'s match and cost {B:them} it',pay:(s,a)=>s.rix===a.a&&s.rit===a.b&&(s.rik==='cost'||s.rik==='attack'),
+  {vn:'Costly Run-in',payoff:'Run in on {B}\'s match and cost {B:them} it',pay:(s,a)=>sRun(s,a.a,['cost','attack'],a.b),
    plan:(a,st)=>st==='build'?[{kind:'promo',type:'rally',a:a.a,b:a.b},{kind:'match',type:'tag',side:[a.a,a.b],n:2}]:[{kind:'match',type:'singles',side:[a.b],n:1,win:1,ri:{x:a.a,t:a.b,k:'cost',turn:true}}]}],
  faceturn:[{vn:'Side by Side'},
-  {vn:'The Save',payoff:'Run in and save {B} from a heel',pay:(s,a)=>s.rix===a.a&&s.rik==='save'&&s.ids.includes(a.b)&&sVs(s,a.b,s.rit),
+  {vn:'The Save',payoff:'Run in and save {B} from a heel',pay:(s,a)=>sSave(s,a.a,a.b,r=>r.p?aW(r.t)?.al==='h':sVs(s,a.b,r.t)),
    plan:(a,st)=>st==='build'?[{kind:'match',type:'singles',vs:[a.a,a.b]},{kind:'promo',type:'callout',a:a.a,b:a.b}]:[{kind:'match',type:'singles',side:[a.b],n:1,oppF:w=>w.al==='h'&&w.id!==a.a,ri:{x:a.a,t:'$opp',k:'save',turn:true}}]},
   {vn:'The Apology',payoff:'A promo with {B}: the apology, and the turn',pay:(s,a)=>sTog(s,a.a,a.b),
    plan:(a,st)=>st==='build'?[{kind:'match',type:'singles',vs:[a.a,a.b]},{kind:'promo',type:'callout',a:a.a,b:a.b}]:[{kind:'promo',type:'interview',a:a.a,b:a.b}]}],
  betrayal:[{vn:'After the Bell'},
   {vn:'Ambush',payoff:'A promo with {B} that ends in an ambush',pay:(s,a)=>sTog(s,a.a,a.b),
    plan:(a,st)=>st==='build'?[{kind:'match',type:'tag',side:[a.a,a.b],n:2,win:!(a.wins||0)?0:null}]:[{kind:'promo',type:'attack',a:a.a,b:a.b}]},
-  {vn:'Costs Them the Big One',payoff:'Run in on {B}\'s PPV match and cost {B:them} it',pay:(s,a)=>s.ppv&&s.rix===a.a&&s.rit===a.b&&s.rik==='cost',
+  {vn:'Costs Them the Big One',payoff:'Run in on {B}\'s PPV match and cost {B:them} it',pay:(s,a)=>s.ppv&&sRun(s,a.a,['cost'],a.b),
    plan:(a,st)=>st==='build'?[{kind:'match',type:'tag',side:[a.a,a.b],n:2,win:!(a.wins||0)?0:null}]:[{kind:'match',type:'singles',side:[a.b],n:1,win:1,ppv:1,ri:{x:a.a,t:a.b,k:'cost'}}]}],
  breakup:[{vn:'Settle It in the Ring'},
   {vn:'The Split on the Mic',build:'A tag loss together',payoff:'A promo together where they split',
@@ -829,7 +835,7 @@ Object.assign(ARC_STORY,{
    p:a=>{const g=(a.gh||[])[i];return g&&aMine(g)&&!aW(g).inj?[{kind:'promo',type:'vignette',a:a.a,b:g}]:pVig(a)}}))},txt:{}});
  /* v461: Breaking Free's lead-up: saving an ungrateful boss, getting belittled at the rallies, taking the fall */
  (ARC_STORY.breakfree||[]).forEach(x=>{if(x.id==='abuse')x.road={d:'Save {B}, get belittled for it, take the fall for {B:them}, then finally turn on {B:them}.',stops:[
-   {n:'No thanks',b:'Run in to save {B} after a match. {B:They} doesn\'t say thanks',s:(s,a)=>s.rix===a.a&&s.rik==='save'&&s.ids.includes(a.b),p:a=>[{kind:'match',type:'singles',side:[a.b],n:1,oppF:w=>w.id!==a.a,ri:{x:a.a,t:'$opp',k:'save'}}]},
+   {n:'No thanks',b:'Run in to save {B} after a match. {B:They} doesn\'t say thanks',s:(s,a)=>sSave(s,a.a,a.b),p:a=>[{kind:'match',type:'singles',side:[a.b],n:1,oppF:w=>w.id!==a.a,ri:{x:a.a,t:'$opp',k:'save'}}]},
    {n:'Belittled',b:'A Faction Rally with {B}, who belittles {A:them} in front of everyone',s:(s,a)=>s.kind==='promo'&&s.type==='rally'&&tog(s,a),p:pTog('rally',1)},
    {n:'Taking the fall',b:'A tag loss alongside {B}, who blames {A:them} for it',s:(s,a)=>sSame(s,a.a,a.b)&&sLost(s,a.a),p:a=>[{kind:'match',type:'tag',side:[a.a,a.b],n:2,win:1}]},
    {n:'The last insult',b:'Another Faction Rally with {B}, who belittles {A:them} again',s:(s,a)=>s.kind==='promo'&&s.type==='rally'&&tog(s,a),p:pTog('rally',1)}]}})}
@@ -1495,7 +1501,7 @@ function arcWants(i,m){const out=[];try{if(!S||S.phase!=='season')return out;con
    const t=k=>[m.b||null].concat(o&&PT[k].b!=='no'?[o]:[]).some(b=>(b||PT[k].b!=='req')&&ok(aSegPromo({type:k,a:m.a,b})));
    const hit=ks.filter(t);if(!hit.length)return;w.met=!!PT[m.type]&&(PT[m.type].b!=='req'||!!m.b)&&ok(aSegPromo(m));if(hit.length<ks.length)w.type=hit}
   else{const ppv=!!curShow().ppv,ks=Object.keys(STIPS).filter(k=>k===stipKey(m)||stipOk(k,m.type,ppv,m)),fs=Object.keys(FINS);const sk=new Set(),fk=new Set();
-   w.met=ok(aSegMatch(m,main?'me':'mid'));const bare=Object.assign({},m,{nc:false});delete bare.ri;
+   w.met=ok(aSegMatch(m,main?'me':'mid'));const bare=Object.assign({},m,{nc:false});delete bare.ri;delete bare.chaos;
    const bases=m.ri?[bare,Object.assign({},m,{nc:false})]:[bare];
    bases.forEach(b=>b.sides.forEach((x,j)=>ks.forEach(k=>fs.forEach(f=>{if(sk.has(k)&&fk.has(f))return;const s=aSegMatch(Object.assign({},b,{winner:j,stip:k,fin:f}),'me');if(s.fin===f&&ok(s)){sk.add(k);fk.add(f)}}))));
    if(!sk.size)return;if(sk.size<ks.length)w.stip=[...sk];/* a finish is worth naming only when a clean one won't do */if(!fk.has('clean'))w.fin=[...fk]}
@@ -2330,7 +2336,7 @@ Object.assign(ARC_CAST,{
    {n:'Booking the flight',b:'Another win, so it\'s actually true now',s:(s,a)=>sWon(s,a.a),p:pWin}]});
  road('reunion','toxic',{tell:['Sparks','Back together'],stops:[
    {n:'Sparks',b:'A Backstage Vignette with {B}: the old spark',s:vigB,p:pVigB},
-   {n:'Back together',b:'Run in to save {B} after a match',s:(s,a)=>s.rix===a.a&&s.rik==='save'&&s.ids.includes(a.b),p:a=>[{kind:'match',type:'singles',side:[a.b],n:1,oppF:w=>w.id!==a.a,ri:{x:a.a,t:'$opp',k:'save'}}]}]});
+   {n:'Back together',b:'Run in to save {B} after a match',s:(s,a)=>sSave(s,a.a,a.b),p:a=>[{kind:'match',type:'singles',side:[a.b],n:1,oppF:w=>w.id!==a.a,ri:{x:a.a,t:'$opp',k:'save'}}]}]});
  road('passtitle','worthy',{stops:[
    {n:'Nobody left',b:'A title defense win over anyone but {B}: too easy',s:(s,a)=>!!a.t2&&s.title===a.t2&&sWon(s,a.a)&&!s.ids.includes(a.b),p:a=>[{kind:'match',type:'singles',side:[a.a],n:1,title:a.t2,win:0,oppF:w=>w.id!==a.b}]},
    {n:'Someone worth it',b:'A promo with {B}, who steps up',s:tog,p:pTog('battle',1)},

@@ -1045,11 +1045,8 @@ const fbTechWarn=()=>fbTag('tech','Technical Purists hate it',1);
 /* a screwy finish only costs you with Technical fans when the match is one of theirs */
 function fbFinTag(k,d){if(!FB_SCREW.includes(k))return '';let t=true;try{if(d&&!fbExpo(fbSeg(d,0,false)).tech)t=false}catch(e){}return fbTag('chaos',FB_THIRST.chaos)+(t?fbTechWarn():'')}
 /* v604: the Technical warning only shows when it would sting: a match-costing run-in in a match that has Technical exposure (fbRiTech > 0) */
-function fbRiTag(k,d){let t=false;if(k==='cost'){try{t=d?fbTechIn(fbSeg(d,0,false))>0:true}catch(e){t=true}}return fbTag('chaos',FB_THIRST.chaos)+(t?fbTechWarn():'')}
-function fbChaosTag(k,m){
- const brawl=k==='fight'||k==='pull';
- return fbTag('chaos',FB_THIRST.chaos)+(brawl&&fbTechIn(fbSeg(m,0,false))?fbTechWarn():'');
-}
+/* and a post-match fight or pull-apart in one of theirs (sg.brawlTech) */
+function fbRiWarn(k,d){try{return ['cost','fight','pull'].includes(k)&&fbTechIn(fbSeg(d,0,false))?fbTechWarn():''}catch(e){return ''}}
 /* the end of the reveal: one line per crowd — how they took it and how many came or went */
 /* v462: the quarter-hour reveal — tonight's fans, segment by segment. Each crowd's real change on the night (before → after,
    switchers included) is shared out: every segment gets what it did for that crowd (fbCalc's sc), the night-wide pieces
@@ -1183,7 +1180,7 @@ hookStep('endWeek','fan groups: weekly',{before(ctx,notes){try{fgWeek(notes)}cat
 .srcrowd .srcr2{align-items:center;row-gap:0;padding:4px 0}.srcrowd .srcr2 .fgw{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:0 8px}.srcrowd.srone{margin-top:2px;padding-top:6px}.srcrowd .srcr2 .fgw b{margin:0;font-size:16px}.srcrowd .srcr2 .fgw b.good,.srcrowd .srcr b.good{color:var(--good)}.srcrowd .srcr2 .fgw b.bad,.srcrowd .srcr b.bad{color:var(--bad)}
 .srcrowd .srcr2.hd{align-items:end;padding:0 0 2px}.srcrowd .srcr2.tot{padding:6px 0 1px}.srcr2.hd .srch{grid-column:1/-1;text-align:left;color:var(--gold);margin:0;white-space:normal;font-size:11px;letter-spacing:.1em}
 `;document.head.appendChild(c)})();
-Object.assign(window,{fbSync,fbSyncAll,fbSeg,fbPromo,fbCalc,fbApply,fbRevealHtml,fbTag,fbStipTag,fbFinTag,fbRiTag,fgAfterShow,fgReinvent,fgReinBack,fgLean,FB_STIP});
+Object.assign(window,{fbSync,fbSyncAll,fbSeg,fbPromo,fbCalc,fbApply,fbRevealHtml,fbTag,fbStipTag,fbFinTag,fbRiWarn,fgAfterShow,fgReinvent,fgReinBack,fgLean,FB_STIP});
 
 (function(){const s=document.createElement('style');s.textContent=`
 .fgw{font:800 italic 1em/1 'BC',sans-serif;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}.fgw b{margin:0 .3em;color:#8a8580;font-weight:700}
