@@ -2,7 +2,7 @@ name: Verify simulation check tooling
 on:
   push:
     branches: [main]
-    paths: ['tools/check-same.py', 'tools/baseline_cache.py', 'tools/arc-sweep.py', 'tools/arc-sweep.js', 'tools/balance-sweep.py', 'tools/check-batch.py', 'tools/check_plan.py', 'tools/test-check-tools.py', '.github/workflows/check-tooling.yml']
+    paths: ['tools/check-same.py', 'tools/baseline_cache.py', 'tools/arc-sweep.py', 'tools/arc-sweep.js', 'tools/balance-sweep.py', 'tools/balance-sim.js', 'tools/oldbuild.py', 'tools/browser.py', 'tools/check-batch.py', 'tools/check_plan.py', 'tools/test-check-tools.py', '.github/workflows/check-tooling.yml']
   workflow_dispatch:
 permissions:
   contents: read

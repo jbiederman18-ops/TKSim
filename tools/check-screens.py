@@ -13,6 +13,7 @@ font-loading timing — rerun that walk old-vs-old (ONLY=<walk> VW=<width>) to c
 Needs: pip install playwright (set CHROME_PATH if Playwright's own Chromium isn't installed). Takes ~5 minutes per walk.
 """
 import asyncio, subprocess, sys, json, os, random, re, shutil, argparse
+import browser
 from oldbuild import checkout
 from playwright.async_api import async_playwright
 
@@ -165,7 +166,7 @@ async def main():
     report = {'states': 0, 'diffs': [], 'errs_old': [], 'errs_new': []}
     try:
         async with async_playwright() as p:
-            exe = os.environ.get('CHROME_PATH'); b = await p.chromium.launch(**({'executable_path': exe} if exe else {}))
+            b = await p.chromium.launch(**browser.options())
             for w in ([int(os.environ['ONLY'])] if os.environ.get('ONLY') else range(WALKS + 1)):
                 for vw in ([{'width': int(os.environ['VW']), 'height': 844}] if os.environ.get('VW') else ({'width': 390, 'height': 844}, {'width': 1400, 'height': 900})):
                     await walk(b, (P1, P2), 1000 + w * 17, vw, STEPS, report, LIVE if w == WALKS else '')

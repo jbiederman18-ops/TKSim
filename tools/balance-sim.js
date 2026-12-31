@@ -35,6 +35,9 @@ window.SIM = async function (opt) {
   const owned = b => Object.values(S.w).filter(w => w.own === b);
   const W0 = id => S.w[id] && S.w[id].own === 'p';
 
+  /* the stipulation two wrestlers' styles like best among those `can` allows (the one the match sheet suggests, attention.js mdOf) */
+  const stipFor = (x, y, can) => { let bk = 'std', bv = 0; for (const k in STIPS) { if (k === 'std' || STIPS[k].fd || STIPS[k].once || !can(k)) continue; const v = stipBon(x, k, false) + stipBon(y, k, false); if (v > bv) { bv = v; bk = k } } return bk };
+
   /* opt.plan: the PPV matches it's building, {at: the PPV's week counted from the start of the career, p: [{a, b}]} */
   let plan = null; const planOld = {};
   const planPairs = () => plan && plan.at >= AW() ? plan.p : [];
@@ -66,7 +69,7 @@ window.SIM = async function (opt) {
   const planPPV = () => { const c = S.card.p, sh = curShow(); if (!sh.ppv || !plan || plan.at !== AW()) return; const ms = c.filter(sl => sl.k === 'match' && !sl.opt), fixed = sl => sl.d && (isSp(sl.d) || sl.d.tour || sl.d.title && promiseOf(sl.d) && !planPairs().some(x => inMatch(sl.d, x.a, x.b)));
     const L = planPairs().filter(x => [x.a, x.b].every(id => W0(id) && !S.w[id].inj && !ms.some(sl => fixed(sl) && sl.d.sides.flat().includes(id)))).map(x => { const m = { type: 'singles', stip: 'std', sides: [[x.a], [x.b]], winner: S.w[x.a].pop >= S.w[x.b].pop ? 0 : 1, title: (eligibleTitles({ type: 'singles', sides: [[x.a], [x.b]] }).filter(t => S.titles[t].kind === 'singles' && S.titles[t].holders.length))[0] || '' };
       const raw = k => rateMatch(Object.assign({}, m, { stip: k }), { ppv: sh.ppv, preview: true }).raw, f = S.fs && S.fs[key(x.a, x.b)], end = f && f.dir && FD_STIPS[f.dir.r] ? f.dir.r : '';
-      const can = k => stipOk(k, 'singles', true, m) && stipPrice(k, 'p') <= bgLeft('p', c, { noProd: true }); let st = end; if (!st) { try { st = bestStip(S.w[x.a], S.w[x.b]) } catch (e) { } if (!st || st === 'std' || !can(st) || raw(st) <= raw('std')) st = 'std' } m.stip = st; return { x, m, v: raw(st) } }).sort((a, b) => b.v - a.v);
+      const can = k => stipOk(k, 'singles', true, m) && stipPrice(k, 'p') <= bgLeft('p', c, { noProd: true }); let st = end; if (!st) { st = stipFor(S.w[x.a], S.w[x.b], can); if (raw(st) <= raw('std')) st = 'std' } m.stip = st; return { x, m, v: raw(st) } }).sort((a, b) => b.v - a.v);
     ms.forEach(sl => { if (sl.d && sl.d.sides && !fixed(sl) && L.some(q => sl.d.sides.flat().some(id => id === q.x.a || id === q.x.b))) sl.d = null });
     L.forEach((q, i) => { const main = ms[ms.length - 1]; let sl = !i && !fixed(main) ? main : ms.slice().reverse().find(sl => !sl.d && sl !== main) || (!main.d ? main : null); if (!sl) return;
       if (sl.d) { const e = ms.find(z => !z.d); if (e) e.d = sl.d } sl.d = q.m; planOld[key(q.x.a, q.x.b)] = AW(); cur.planN = (cur.planN || 0) + 1; cur.planHeat = (cur.planHeat || 0) + heatOf(q.x.a, q.x.b); if (promiseOf(q.m)) cur.planSigned = (cur.planSigned || 0) + 1;
@@ -161,8 +164,8 @@ window.SIM = async function (opt) {
           if (c[mi] && c[mi].d) { const d = c[mi].d; c[mi].d = null; const e = empty().filter(j => j !== mi)[0]; if (e != null) c[e].d = d; else d.sides.flat().forEach(id => used.delete(id)) }
           P.forEach(id => used.delete(id)); const st = md.stip && md.stip !== 'std' && stipPrice(md.stip, 'p') <= S.money.p ? md.stip : 'std'; put(mi, 'singles', [[P[0]], [P[1]]], { stip: st }) } return }
       if (['me4', 'show4', 'win2'].includes(md.k) && !(md.k === 'win2' && sh.ppv)) { const i = slotFor(true); if (i < 0) return; const top = pool().slice(0, 10); let best = null, bv = -1e9;
-        top.forEach(x => top.forEach(y => { if (y === x || y.g !== x.g || inTeam(x.id, y.id)) return; let st = 'std'; try { st = bestStip(x, y) } catch (e) { }
-          [st, 'std'].forEach(k => { if (k !== 'std' && !(stipOk(k, 'singles', !!sh.ppv) && stipPrice(k, 'p') <= (typeof bgLeft === 'function' ? bgLeft('p', c, { noProd: true }) : S.money.p))) return;
+        top.forEach(x => top.forEach(y => { if (y === x || y.g !== x.g || inTeam(x.id, y.id)) return; const can = k => stipOk(k, 'singles', !!sh.ppv) && stipPrice(k, 'p') <= (typeof bgLeft === 'function' ? bgLeft('p', c, { noProd: true }) : S.money.p);
+          [...new Set([stipFor(x, y, can), 'std'])].forEach(k => {
             let v = -1e9; try { const r = rateMatch({ type: 'singles', stip: k, sides: [[x.id], [y.id]], winner: 0, title: '' }, { ppv: sh.ppv, preview: true }); v = md.k === 'me4' ? r.lo : (r.lo + r.hi) / 2 } catch (e) { }
             if (v > bv) { bv = v; best = [x.id, y.id, k] } }) }));
         if (best) put(i, 'singles', [[best[0]], [best[1]]], { stip: best[2] }); return }
@@ -222,7 +225,7 @@ window.SIM = async function (opt) {
   };
 
   /* opt.from (check-mandates.py): carry on from a saved game (JSON of S) instead of starting a new one */
-  if (opt.from) S = JSON.parse(opt.from); else newGame('Bot', 'Rival', opt.diff, null, { as: !!opt.as });
+  if (opt.from) S = JSON.parse(opt.from); else newGame('Bot', 'Rival', opt.diff, null, { as: !!opt.as, sbs: !!opt.sbs });
   // draft: both sides use the game's own draft picker
   /* opt.draft (draft-sweep.py): how the bot spends its cap. 'auto' = the game's picker; 'random' = any wrestler that fits; 'stars' = the most popular
      wrestler that fits every pick, cheap fill at the end; a number (e.g. .7) = the game's picker held to that share of the cap */

@@ -29,6 +29,7 @@ Older baseline (v828, 40-week seasons, 32 games, --seasons 3):
     RD_ROOM 20    auto .97/.78/.59   random .62/.72/.53   (a bad draft stops mattering)
 """
 import argparse, asyncio, json, os, socket, statistics as st, subprocess, sys, time
+import browser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SIM = open(os.path.join(ROOT, 'tools', 'balance-sim.js')).read()
@@ -45,7 +46,7 @@ async def run(games, weeks, diff, invest, log, pre=None, reserve=1.5):
     time.sleep(1); res = {}
     try:
         async with async_playwright() as p:
-            exe = os.environ.get('CHROME_PATH'); b = await p.chromium.launch(**({'executable_path': exe} if exe else {}))
+            b = await p.chromium.launch(**browser.options())
             sem = asyncio.Semaphore(6)
 
             async def one(name):

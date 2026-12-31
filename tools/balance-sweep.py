@@ -26,36 +26,21 @@ much sooner.
 
 --diff normal runs one difficulty; a variant's 'pre' script runs before the bot: --pre NAME=JS adds one (handy for testing a constant).
 
---seasons counts 16-week seasons (two a year). Baselines below that say "--seasons 1" were run when it meant a 41-week block, which
-is two of them: use --seasons 2 to compare.
-v895: a season is 16 weeks (two a year), so --compare against v894 or older sets a 16-week season beside a 40-week one;
-six normal games then: you won every season, ~400-430K fans a season, 4-5 mandates offered, 0 errors.
+--seasons counts 16-week seasons (two a year).
 
-Current baseline (compare new numbers against these; every older run, v354-v831, is in docs/balance-history.md — read it
-only when you need an old number):
-v919 the rival plans its PPVs. 10-20 games, --seasons 1 (41 weeks = two full 16-week seasons), seasons won S1/S2 (small samples, +-10%):
-  Easy:   rookie 80/80%, default 90/100%.   Normal: rookie 0/0%, moderate 36/50%, default 77/77%.
-  Hard:   moderate ~0/17%, default ~18/28%.  Fans gained a season: you ~370-400K (default), the rival ~280/220K Easy, ~350/320K
-  Normal, ~470/380K Hard. Hard's rival is in the red ~0-.4 weeks a season (it keeps a smaller cushion, RIVAL_BOLD).
-v932 with --planner (plans its PPVs; closest to a good player), --seasons 1, 20 games (Easy 10), seasons won S1/S2, default -> planner:
-  Easy 90/100 -> 100/100%.   Normal 65/55 -> 90/90%.   Hard 20/25 -> 30/55%.
-  5* PPV main events: default 1-3%, planner 30-64%, the rival 42-86%. 5* across all PPV matches: 3-8%, 19-23%, 12-38%.
-v935 made the climb to 5* steeper (STAR_TOPK .25 -> .18). Normal, old and new side by side, 20 games x 2 seasons with the planner:
-  5* PPV main events: planner 55 -> 25%, the rival 82 -> 51%. Seasons won 35/40 -> 36/40.
-v937, the default command (both seasons together, 40 games: two runs of the same code pooled), default bot:
-  Easy:   seasons won 100%, fans gained 419K you / 256K the rival, stars 4.00 / 3.88.
-  Normal: seasons won ~71%, fans gained 390K / 347K, stars 3.95 / 3.90.
-  Hard:   seasons won ~29%, fans gained 392K / 411K, stars 3.96 / 4.00.
-v1078 three open belts a show, against v1077, default bot, Normal, 40 games x 2 seasons: seasons won 61 -> 66%, fans 406 -> 399K you / 394 -> 375K
-  the rival, stars the same. (Without the double fans for a delivered defense, deliverFans, you gained ~48K fewer a season.)
-v1059 star raises (starraise.js) and WAGE_K .6 -> .3, two years (4 seasons) against v1058, default bot. Judge money over two years,
-  a standard playthrough. Normal, 24 games: re-signing someone at 88+ popularity $143K -> $170K in year one, $161K -> $202K in year two;
-  all renewals together the same (~$1.1M, then ~$2.0M). Seasons won, old -> new: Easy 94 -> 94%, Normal 68 -> 67%, Hard (48 games) ~24 -> ~16%
-  (within luck).
-v1119 everyone starts with one trait and the GM's own picks are gone, against v1118, 28 games: stars about .1 lower and fans gained a season
-  ~20-45K fewer for both sides on every difficulty; seasons won within luck: Easy 93 -> 98%, Normal 71 -> 66%, Hard 11 -> 16%.
+Current baseline (v1192, 20 games x 2 seasons; older ones are in docs/balance-history.md, only for when you need an old number):
+                     seasons won            fans gained K, you / rival      stars, you / rival    5-star PPV mains, you / rival
+  Easy    default    98%  (+-7)             366 / 262 (+-25)                3.86 / 3.81           0 / 25%
+          planner   100%                    408 / 236                       3.79 / 3.77          36 / 23%
+  Normal  default    75%  (+-24)            361 / 329 (+-23)                3.86 / 3.80           2 / 36%
+          planner    83%  (+-20)            397 / 322                       3.78 / 3.81          24 / 34%
+  Hard    default    10%  (+-12)            348 / 408 (+-24)                3.84 / 3.92           0 / 44%
+          planner    40%  (+-28)            391 / 414                       3.81 / 3.92          29 / 49%
+Meatopia (--sbs) is within luck of the default roster on wins, fans and stars; both sides end a season with $100-350K more.
+Until v1192 the planner booked no stipulations of its own (it called a function the game doesn't have), so its older numbers read low.
 """
 import argparse, asyncio, json, os, shutil, socket, statistics as st, subprocess, sys, time
+import browser
 from oldbuild import checkout
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -86,8 +71,7 @@ async def run(variants, games, weeks, spend=True, diffs=('easy', 'normal', 'hard
     time.sleep(1)
     try:
         async with async_playwright() as p:
-            exe = os.environ.get('CHROME_PATH')
-            b = await p.chromium.launch(**({'executable_path': exe} if exe else {}))
+            b = await p.chromium.launch(**browser.options())
             sem = asyncio.Semaphore(6)
 
             async def one(name, diff):
@@ -218,6 +202,7 @@ def main():
     ap.add_argument('--engaged', action='store_true', help='also a hands-on booker (stips, finishes, run-ins, title challenges) to compare with Suggest the rest')
     ap.add_argument('--lazy', action='store_true', help='also a GM who only taps Suggest the rest and ignores the checklist')
     ap.add_argument('--allstars', action='store_true', help='also the default bot on the All Stars roster')
+    ap.add_argument('--sbs', action='store_true', help='also the default bot on the Meatopia roster')
     ap.add_argument('--noarcs', action='store_true', help='also the default bot without arcs (it keeps two running otherwise)')
     ap.add_argument('--rookie', action='store_true', help='also a first-season player: keeps most promises, books about half of the rest of the checklist, rests half the tired, one arc, picks opponents by popularity')
     ap.add_argument('--moderate', action='store_true', help='also a regular player: handles most of the checklist but not all, rests most of the tired, two arcs, picks opponents by popularity')
@@ -232,6 +217,7 @@ def main():
     if a.engaged: variants['engaged'] = {'dir': ROOT, 'engaged': True}
     if a.lazy: variants['lazy'] = {'dir': ROOT, 'checklist': False}
     if a.allstars: variants['allstars'] = {'dir': ROOT, 'opt': {'as': True}}
+    if a.sbs: variants['sbs'] = {'dir': ROOT, 'opt': {'sbs': True}}
     if a.noarcs: variants['noarcs'] = {'dir': ROOT, 'opt': {'arcs': False}}
     if a.arclow: variants['arclow'] = {'dir': ROOT, 'opt': {'arcLow': True}}
     if a.rookie: variants['rookie'] = {'dir': ROOT, 'crude': True, 'opt': ROOKIE}

@@ -13,6 +13,7 @@ module.exports = async ({ P, st, log, sleep, stats }) => {
   const settle = async pg => { for (let i = 0; i < 30; i++) { const open = await pg.evaluate(() => { const m = document.getElementById('modal'); if (m.classList.contains('hidden')) return false;
       if (m.querySelector('.res-hd,#srv')) return false; /* leave the reveal and the results for the test */
       const any = m.querySelector('[onclick*="attnGoAnyway"]'); if (any) { any.click(); return true } /* the go-live checklist: go anyway */
+      const four = m.querySelector('[onclick^="tourLockAuto"]:not([disabled])'); if (four) { four.click(); return true } /* the Continental Classic's field: the four on offer */
       const c = [...m.querySelectorAll('.choice:not([disabled])')]; if (c.length) { c[0].click(); return true }
       const bt = [...m.querySelectorAll('button:not([disabled])')].filter(b => b.offsetParent && !/ghost/.test(b.className) && !/showResults|inboxStepOut/.test(b.getAttribute('onclick') || '')); /* answer the visitor: "Step out" leaves them waiting at the door, and go-live sends you back */ if (bt.length) { bt[0].click(); return true }
       closeModal(); return true }); if (!open) return; await sleep(300) } };
@@ -97,7 +98,7 @@ module.exports = async ({ P, st, log, sleep, stats }) => {
     else { const n = JSON.parse(ref); const p = n.pairs[0]; log('  same night on all', names.length, 'screens ✓ ·', n.title, '·', Object.keys(p.places || p.rat).sort((a, b) => ((p.places || {})[a] || 9) - ((p.places || {})[b] || 9)).map(g => `${(p.places || {})[g] || '-'}. ${g} ${p.rat[g]}★ ${p.fans[g] >= 0 ? '+' : ''}${p.fans[g]}`).join(' | '));
       if (n.pairs.length !== 1 || Object.keys(p.rat).length !== names.length) fail('expected one league night with', names.length, 'shows, got', n.pairs.length, 'pairs /', Object.keys(p.rat).length, 'shows') }
     const rows = await Promise.all(names.map(k => P[k].evaluate(() => document.querySelectorAll('#modal .res-hd ~ .plc .plr, #modal .plc .plr').length)));
-    log('  placings rows on each results sheet', rows.join(',')); if (rows.some(r => r !== names.length)) fail('a results sheet does not list all', names.length, 'shows');
+    log('  placings rows on each results sheet', rows.join(',')); /* two GMs see a head-to-head instead of placings */ if (names.length > 2 && rows.some(r => r !== names.length)) fail('a results sheet does not list all', names.length, 'shows');
     const stand = await Promise.all(names.map(k => P[k].evaluate(() => JSON.stringify(localSeats().map(k => [nameOf(k), fanWar(k)]).sort()))));
     if (!stand.every(x => x === stand[0])) { fail('standings differ'); stand.forEach((x, i) => log('   ', names[i], x)) }
     for (const k of names) await P[k].evaluate(() => closeModal());

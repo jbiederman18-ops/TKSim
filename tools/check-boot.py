@@ -10,11 +10,14 @@ Checks:
   2. sw.js VERSION ('aegm-vNNN') matches APP_VERSION ('vNNN') in index.html
   3. no stray images in the repo root that nothing uses (screenshots committed by accident)
   4. the game boots, starts a new game, drafts and opens every tab with no page errors — on a phone, on a desktop
-     (1440px, desk.js) and with the All Stars and Meatopia rosters —
-     and every hookStep() in the code has registered (HOOKS)
-GitHub runs it on every push (.github/workflows/tutorial.yml).
+     (1440px, desk.js) and with the All Stars and Meatopia rosters, side by side
+  5. on each of them the first show airs, its reveal plays to the end (Meatopia's main event fight included), the results
+     open, and the game is the same after a reload
+  6. every hookStep() in the code has registered (HOOKS)
+GitHub runs it on every push that touches the game (.github/workflows/tutorial.yml).
 """
-import argparse, asyncio, os, re, socket, subprocess, sys
+import argparse, asyncio, os, re, socket, subprocess, sys, time
+import browser
 
 # hookStep calls that only register when their function exists, which it doesn't at boot (none right now)
 NOT_AT_BOOT = set()
@@ -48,17 +51,49 @@ def static_checks():
             problems.append(f'{f} in the repo root is not used anywhere — delete it (or move it out of the repo)')
 
 
+async def show(q, label, step, errs):
+    """The first show: a wrestler's page, a match's sheet, Go live, the whole reveal, the results, then a reload. srPlay swallows
+    its own errors, so a broken reveal shows up here as one that never finishes."""
+    await step("showW(ownList('p')[0].id)")
+    await step("closeModal();try{mandAccept()}catch(e){};S.crisis=S.pitch=null;closeModal();go('book');suggestFill();"
+               "segDetails(S.card.p.findIndex(s=>s.k==='match'&&s.d))")
+    await step("closeModal();goLive()", 800)
+    if not await q.evaluate("S.week===2&&typeof SRV!=='undefined'&&!!SRV"):
+        problems.append(f'{label}: Go live did not air week 1'); return
+    st, was, still = None, None, time.time()
+    while time.time() - still < 40:  # stuck on one segment that long is broken, however busy the machine; the earlier ones are tapped
+        # through, the main event (Meatopia: its fight) plays out
+        try:
+            st = await q.evaluate("(()=>{if(!SRV||SRV.done)return 'done';SRV.sp=.15;const m=(SRV.rounds[SRV.i]||{}).main;"
+                                  "if(!SRV.busy||!m)srAdvance();return `segment ${SRV.i+1} of ${SRV.rounds.length}`})()")
+        except Exception as e:
+            problems.append(f'{label}: the reveal broke after {st}: {str(e)[:160]}'); break
+        if st == 'done' or errs: break
+        if st != was: was, still = st, time.time()
+        await q.wait_for_timeout(250)
+    if st != 'done': problems.append(f'{label}: the reveal stopped at {st}')
+    await step("showResults()")
+    if not await q.evaluate("!!document.querySelector('#modal .res-hd')"): problems.append(f'{label}: Full results did not open after the show')
+    await step("closeModal();go('home')", 1500)
+    kept = "S?[S.seed,S.week,S.fans.p,S.money.p,Object.keys(S.w).length].join():''"
+    was = await q.evaluate(kept)
+    await q.reload(); await q.wait_for_timeout(1500)
+    if errs: problems.append(f'{label}: page errors after a reload: ' + ' | '.join(errs)); errs.clear()
+    if await q.evaluate(kept) != was: problems.append(f'{label}: the game was not the same after a reload')
+
+
 async def boot_checks(selected):
     from playwright.async_api import async_playwright
     with socket.socket() as s:
         s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]
-    srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '-d', ROOT, '--bind', '127.0.0.1'],
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    # four stages load ~95 files each at once: http.server's own queue of 5 stalls some for a second or more
+    serve = ("import http.server as h, functools as f, sys; S = h.ThreadingHTTPServer; S.request_queue_size = 256; "
+             "S(('127.0.0.1', int(sys.argv[1])), f.partial(h.SimpleHTTPRequestHandler, directory=sys.argv[2])).serve_forever()")
+    srv = subprocess.Popen([sys.executable, '-c', serve, str(port), ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         await asyncio.sleep(1)
         async with async_playwright() as p:
-            exe = os.environ.get('CHROME_PATH')
-            b = await p.chromium.launch(**({'executable_path': exe} if exe else {}))
+            b = await p.chromium.launch(**browser.options())
             steps = ["startGame()", "tutSkip()", "simDraft()", "closeModal()",
                      "let g=0;while(S.phase==='draft'&&g++<2000){const b=onClock();const c=draftChoice(b);if(!c){finishDraft();break}draftPick(c.id,b)}",
                      "if(Object.values(S.titles).some(t=>t.holders.length)||!inaugList().length)throw new Error('a belt has a champion before week 1')",
@@ -67,34 +102,43 @@ async def boot_checks(selected):
             passes = [('phone', {'width': 390, 'height': 844}, ''), ('desktop', {'width': 1440, 'height': 900}, ''),
                       ('All Stars', {'width': 390, 'height': 844}, "SROS='as';"),
                       ('SBS', {'width': 390, 'height': 844}, "SROS='sbs';")]
-            pg = None
-            for label, vp, pre in passes:
-                if label.lower().replace(' ', '-') not in selected: continue
+            hooks = None
+
+            async def stage(label, vp, pre):
+                nonlocal hooks
                 ctx = await b.new_context(viewport=vp); q = await ctx.new_page()
-                pg = pg or q  # the hook count below reads the phone's page
                 errs = []
-                q.on('pageerror', lambda e, errs=errs: errs.append(str(e)[:200]))
-                # errors the game catches and only logs (a broken screen piece still shows as console.error/warn)
-                q.on('console', lambda m, errs=errs: errs.append('console: ' + m.text[:200]) if m.type in ('error', 'warning') and re.search(r'ReferenceError|TypeError|SyntaxError|RangeError', m.text) else None)
+                q.on('pageerror', lambda e: errs.append(str(e)[:200]))
+                # errors the game catches and only logs (a broken screen piece still shows as console.error/warn); the check runs offline,
+                # so a failed download is not one
+                q.on('console', lambda m: errs.append('console: ' + m.text[:200]) if m.type in ('error', 'warning') and re.search(r'ReferenceError|TypeError|SyntaxError|RangeError', m.text) and 'Failed to fetch' not in m.text else None)
                 q.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
+
+                async def step(js, wait=500):
+                    try:
+                        await q.evaluate(f"(()=>{{{js}}})()")
+                    except Exception as e:
+                        problems.append(f'{label}: {js[:80]} failed: {str(e)[:160]}')
+                    await q.wait_for_timeout(wait)
+                    if errs: problems.append(f'{label}: page errors after {js[:80]}: ' + ' | '.join(errs)); errs.clear()
+
                 await q.goto(f'http://127.0.0.1:{port}/index.html'); await q.wait_for_timeout(1500)
                 if errs: problems.append(f'{label}: page errors while booting: ' + ' | '.join(errs)); errs.clear()
                 if not await q.evaluate("titleUp()&&!!document.querySelector('#ttl .ttgo')"): problems.append(f'{label}: the title screen did not open')
                 # Meatopia: make a wrestler from the main menu first; they must be in the draft
                 sbs = ["openCaws()", "sbsEdit()", "sbsText('name','Boot Check');sbsTab('hair')", "sbsSave()", "closeModal();titleNew()"] if label == 'SBS' else []
-                for js in sbs + [pre + steps[0]] + steps[1:]:
-                    try:
-                        await q.evaluate(f"(()=>{{{js}}})()")
-                    except Exception as e:
-                        problems.append(f'{label}: {js} failed: {str(e)[:160]}')
-                    await q.wait_for_timeout(500)
-                    if errs: problems.append(f'{label}: page errors after {js}: ' + ' | '.join(errs)); errs.clear()
+                for js in sbs + [pre + steps[0]] + steps[1:]: await step(js)
                 if label == 'SBS' and not await q.evaluate("Object.values(S.w).some(w=>w.sbo&&w.name==='Boot Check')"):
                     problems.append('SBS: a wrestler made on the main menu is not in the game')
                 if pre and not await q.evaluate("!!(S&&S.sbs)" if label == 'SBS' else "!!(S&&S.as)||document.documentElement.classList.contains('as90')"):
                     problems.append(f'{label}: the game did not start on that roster')
+                await show(q, label, step, errs)
+                if label == 'phone':
+                    hooks = await q.evaluate("typeof HOOKS==='object'?Object.fromEntries(Object.entries(HOOKS).map(([k,v])=>[k,v.length])):null")
+                await ctx.close()
+
+            await asyncio.gather(*[stage(*x) for x in passes if x[0].lower().replace(' ', '-') in selected])
             if 'phone' in selected:
-                hooks = await pg.evaluate("typeof HOOKS==='object'?Object.fromEntries(Object.entries(HOOKS).map(([k,v])=>[k,v.length])):null")
                 if hooks is None: problems.append('HOOKS is missing')
                 else:
                     # every hookStep(...) in the code must have registered by the time the game is up

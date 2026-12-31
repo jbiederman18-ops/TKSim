@@ -34,7 +34,7 @@ def cache_key(root, commit, browser, settings):
         'browser': version, 'binaries': [(str(p), digest_file(p)) for p in binaries],
         'environment': sorted(os.environ.items()),
         'tools': {p: digest_file(root / 'tools' / p) for p in
-                  ('check-same.py', 'baseline_cache.py', 'balance-sim.js', 'oldbuild.py')},
+                  ('check-same.py', 'baseline_cache.py', 'balance-sim.js', 'oldbuild.py', 'browser.py')},
     }
     return hashlib.sha256(json.dumps(keys, sort_keys=True).encode()).hexdigest()
 

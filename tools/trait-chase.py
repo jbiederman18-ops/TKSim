@@ -17,16 +17,16 @@ one: it never plays a blood feud's own ending (Storyteller), so a straggler ther
 
 Storyteller asks for two finished stories, and the bot never runs an arc for it, so it only has to finish half of those.
 
-Current baseline (v1044, goals started from zero, no head start): bronze about 6 weeks, silver 7, gold 12.
+Current baseline (v1192, median weeks): bronze 5, silver 7, gold 12.
 """
 import argparse, asyncio, collections, json, math, os, random, socket, statistics as st, subprocess, sys, time
+import browser
 from playwright.async_api import async_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ALL = 'mouth crowd tag dare show hilite ringg under bigm story work heatm monster subs suplex hard bleed dirty power iron mouse'.split()
 ap = argparse.ArgumentParser(); ap.add_argument('--games', type=int, default=36); ap.add_argument('--only', default=''); ap.add_argument('--par', type=int, default=9)
 A = ap.parse_args(); T = [t for t in A.only.split(',') if t] or ALL
 PRE = open(ROOT + '/tools/balance-sim.js').read() + ';\n' + open(ROOT + '/tools/trait-chase.js').read()
-CHROME = os.environ.get('CHROME_PATH')
 
 def script(i):
     q = [(t, b) for t in T for b in ('top', 'mid')]; random.Random(i).shuffle(q)
@@ -43,7 +43,7 @@ async def run():
     time.sleep(1)
     try:
         async with async_playwright() as p:
-            b = await p.chromium.launch(**({'executable_path': CHROME} if CHROME else {})); sem = asyncio.Semaphore(A.par)
+            b = await p.chromium.launch(**browser.options()); sem = asyncio.Semaphore(A.par)
             async def one(i):
                 async with sem:
                     c = await b.new_context(); g = await c.new_page(); er = []

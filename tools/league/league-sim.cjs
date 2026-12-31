@@ -104,7 +104,7 @@ const st = pg => pg.evaluate(() => S ? { ph: S.phase, wk: S.week, rev: S.online 
 
 (async () => {
   await new Promise(r => srv.listen(0, '127.0.0.1', r)); PORT = srv.address().port;
-  const b = await chromium.launch();
+  const b = await chromium.launch({ args: ['--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1'] }) /* no internet: see tools/browser.py */;
   const P = {}; for (let i = 0; i < GMS; i++) { const k = 'ABCD'[i]; P[k] = await mkPage(b, k, 'u' + k, (process.env.PHONE || '').includes(k) ? { width: 390, height: 844 } : null) }
   const A = P.A;
   log(GMS, 'GMs on', DESK ? 'desktops' : 'phones', '· online league', '· desk layout', await A.evaluate(() => !!(window.deskOn && deskOn())));

@@ -15,6 +15,7 @@ Plays a bot into mid-season, then uses the game's own talks functions on every w
   COUNTER  a counter far over what they first asked
 """
 import argparse, asyncio, os, socket, subprocess, sys, time
+import browser
 from playwright.async_api import async_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ap = argparse.ArgumentParser(); ap.add_argument('--all', action='store_true'); ap.add_argument('--weeks', type=int, default=12)
@@ -26,7 +27,7 @@ async def run():
     time.sleep(1)
     try:
         async with async_playwright() as p:
-            exe = os.environ.get('CHROME_PATH'); b = await p.chromium.launch(**({'executable_path': exe} if exe else {})); g = await b.new_page()
+            b = await p.chromium.launch(**browser.options()); g = await b.new_page()
             g.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
             await g.add_init_script('(()=>{let s=%d;Math.random=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};window.__reseed=n=>{s=(%d+n*7919)>>>0}})()' % (A.seed, A.seed))
             await g.goto(f'http://127.0.0.1:{port}/index.html'); await g.wait_for_timeout(1200)

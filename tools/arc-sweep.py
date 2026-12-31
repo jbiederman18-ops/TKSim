@@ -13,6 +13,7 @@ Star minimums are ignored (they're a quality bar, not a target). Groundswell's o
 Args: [repo_dir] [games] [random tries per stop, default 2500]. Needs playwright (set CHROME_PATH if needed).
 v453 baseline: 0 impossible, 0 planGap over 10 fresh + 10 aged games (~18K arc/storyline/wrestler cases)."""
 import asyncio, json, os, shutil, socket, subprocess, sys, tempfile, time, collections
+import browser
 
 repo = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__))); games = int(sys.argv[2]) if len(sys.argv) > 2 else 6; N = int(sys.argv[3]) if len(sys.argv) > 3 else 2500; ONLY = os.environ.get('ONLY','null'); AGED = 'true' if os.environ.get('AGED') else 'false'
 here = os.path.dirname(os.path.abspath(__file__))
@@ -32,7 +33,7 @@ async def main():
     from playwright.async_api import async_playwright
     res = []
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path=os.environ.get('CHROME_PATH') or None)
+        b = await p.chromium.launch(**browser.options())
         sem = asyncio.Semaphore(4)
         async def one(gi):
             async with sem:
@@ -41,7 +42,7 @@ async def main():
                 await pg.goto(f'http://127.0.0.1:{port}/index.html'); await pg.wait_for_timeout(800)
                 await pg.add_script_tag(content=SW)
                 try:
-                    r = await pg.evaluate(f"ARCSWEEP({{n:{N},weeks:[3,31,37],aged:{AGED},only:{ONLY},dbg:{ONLY}}})")
+                    r = await pg.evaluate(f"ARCSWEEP({{n:{N},weeks:[3,21,31],aged:{AGED},only:{ONLY},dbg:{ONLY}}})")
                     r['inventory'] = await pg.evaluate('Object.keys(window.ARCS).sort()')
                 except Exception as e:
                     r = {'err': str(e)[:300]}

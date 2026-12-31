@@ -66,7 +66,7 @@ WWE roster, titles, PPVs, supplemental draft. Money in the Bank countdowns inclu
 
 ## `leaguesync.js`
 
-Online league sync (3-way merge of every device's save, quiet league updates) and the league reveal (`lgReveal`, `online.rv`). Party night and the TV were removed in v733
+Online league sync (3-way merge of every device's save, quiet league updates) and the league reveal (`lgReveal`, `online.rv`). Party night and the TV were removed in v733 (`partyRetire` turns a league saved during one back into an ordinary week). A league update redraws a phone only if `mpViewSig` changed; redraws it causes set `RENDER_BG`, so nothing opens by itself. A phone's own card edits wait `MP_OWN_WAIT` before saving. During the draft a plain sheet doesn't hold league updates (`mpSheetSafe`/`mpBusy`), and an open profile is redrawn in place (`PF_ID`). `mpAdvance` airs the week inside the save of the last GM to lock in, and `lgRvSet` writes `S.online.rv`, the seats in reveal order. A new per-GM object (keyed by brand) needs `remapKeys`, or `PRIV` *and* `liftPriv`
 
 ## `online.js`, `firebase-config.js`, `ONLINE-SETUP.md`
 

@@ -10,7 +10,7 @@ module.exports = async (h) => {
   const { P, log, sleep } = h; const names = Object.keys(P); let bad = 0; const fail = (...a) => { bad++; log('!!', ...a) };
   const league = require('./league.cjs'); const W = +(process.env.WEEKS || 3);
   // give every GM private things to carry (an office-door opportunity, an arc event) so the round trip has something to lose
-  const seed = async () => { for (const k of names) await P[k].evaluate(() => { try { S.opps = Array.isArray(S.opps) ? S.opps : []; if (!S.opps.some(o => o.audit)) S.opps.push({ audit: 1, k: 'x', due: 999, ci: 0 });
+  const seed = async () => { for (const k of names) await P[k].evaluate(() => { try { /* Home makes the week's empty fields (tour, farm, askWk) the first time it's drawn: draw it now, so this save carries them */ closeModal(); go('home'); S.opps = Array.isArray(S.opps) ? S.opps : []; if (!S.opps.some(o => o.audit)) S.opps.push({ audit: 1, k: 'x', due: 999, ci: 0 });
     S.arcEv = Array.isArray(S.arcEv) ? S.arcEv : []; if (!S.arcEv.some(e => e.audit)) S.arcEv.push({ audit: 1, w: AW(), t: 'audit' }); save() } catch (e) { } }) };
   const audit = async (when) => {
     await h.quiet(); /* let the saves settle */

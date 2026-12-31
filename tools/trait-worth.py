@@ -19,10 +19,11 @@ Dirty Brawler .12/0, Underdog .10/.13, Ring General .09/.12, Hard Hitter .07, Su
 0/.09. A trait from another style is worth about .1 more against any foe when it softens a clash, and nothing extra when it doesn't.
 """
 import argparse, asyncio, collections, os, socket, subprocess, sys, time
+import browser
 from playwright.async_api import async_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ap = argparse.ArgumentParser(); ap.add_argument('--games', type=int, default=20); ap.add_argument('--par', type=int, default=6); A = ap.parse_args()
-PRE = open(ROOT + '/tools/balance-sim.js').read() + ';\n' + open(ROOT + '/tools/trait-worth.js').read(); CHROME = os.environ.get('CHROME_PATH')
+PRE = open(ROOT + '/tools/balance-sim.js').read() + ';\n' + open(ROOT + '/tools/trait-worth.js').read()
 JS = """async()=>{const r=await SIM({diff:'normal',weeks:32,spend:true,checklist:true,plan:true,beforeAir:TW.before});
  return {T:TW.T,e:TW.err.concat(r.errs).slice(0,3),n:Object.fromEntries(Object.keys(TRAITS).map(t=>[t,[TRAITS[t].n,TR_TIER[t]]]))}}"""
 
@@ -32,7 +33,7 @@ async def run():
     time.sleep(1)
     try:
         async with async_playwright() as p:
-            b = await p.chromium.launch(**({'executable_path': CHROME} if CHROME else {})); sem = asyncio.Semaphore(A.par)
+            b = await p.chromium.launch(**browser.options()); sem = asyncio.Semaphore(A.par)
             async def one():
                 async with sem:
                     c = await b.new_context(); g = await c.new_page(); g.on('dialog', lambda d: asyncio.ensure_future(d.accept()))

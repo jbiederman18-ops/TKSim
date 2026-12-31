@@ -1,106 +1,82 @@
-# TKSim — the check tools in detail
+# TKSim — the check tools
 
-The table below says when to run each; the following sections explain how they work. Pass/fail checks have a verdict/exit status, but a successful exit can still contain warnings or coverage gaps. Use the batch summary (full logs remain available); do not infer clean coverage from a tail alone. Balance and draft sweeps still require interpretation. The Python ones need `pip install playwright` (in Claude's cloud sessions also
-`export CHROME_PATH=/opt/pw-browsers/chromium`).
+Pick the checks from the table, run them in one batch, read the summary. Read a section below only when you run that check on its own, it fails, or you're changing what it tests. The Python ones need `pip install playwright` (in Claude's cloud sessions also `export CHROME_PATH=/opt/pw-browsers/chromium`).
 
-A check that starts a game on real screens and isn't about the tutorial calls `tutSkip()` (tutorial.js) right after `startGame()` or `newGame()`:
-it answers "Skip tutorial" for that game, so no opening, tour or tip comes up. Only `check-tutorial.py`, `check-camp.py` and `TUTON=1` leagues play them.
-
-## Checks to run (how to use each: docs/checks.md — read its section before running one)
-| When | Run | Must say |
+## Which checks to run
+| When | Batch names | Notes |
 |---|---|---|
-| Cleanup that shouldn't change play (moving code, hookStep conversions, dead code/CSS) | `python3 tools/check-same.py <older-commit>` (+ `tools/check-screens.py` for CSS or screen code) | "Same game ✓" / "Same screens ✓" |
-| Any change to ratings, fans, money, popularity, stamina, the card or Suggest the rest | `python3 tools/balance-sweep.py --compare <older-commit>` | compare with the current baseline in its docstring (v937). It prints a short table; only a change marked * is bigger than luck. Go to more `--games` when one you care about isn't marked (win rates are the noisiest) |
-| League sync, leaguesync.js, or anything that redraws or opens a sheet on its own; a new per-GM object | `node tools/league/league-sim.cjs`, `GMS=4 SCEN=./audit.cjs` | "LEAGUE SIM PASSED ✓" on the last line; a new per-GM object needs `remapKeys`, or `PRIV` *and* `liftPriv` |
-| The season end, the offseason redraft, or anything a new season resets | `GMS=4 SCEN=./redraft.cjs node tools/league/league-sim.cjs` (+ check-same, which plays 50 weeks) | "LEAGUE SIM PASSED ✓" |
-| Adding or changing an office-door situation, pitch or agent call | `python3 tools/check-choices.py` (`--pitches`, `--agents`, `--visitors` for the rest of the line) | "0 flagged … ✓" |
-| Adding or changing a network mandate (season.js `MANDS`) | `python3 tools/check-mandates.py` | no NEVER, 0 errors; any UNCERTAIN is a mandate that leans on luck |
-| Trait goals or what a trait does (traits.js, `TRAITS`) | `python3 tools/trait-chase.py` (~90 s), `python3 tools/trait-worth.py` (~1 min) | "Trait goals check passed ✓" (every goal can be finished; bronze < silver < gold), "Trait worth check passed ✓" (no trait makes its holder's matches worse) |
-| Star raises, star draw, or what a push is worth (starraise.js) | `python3 tools/star-push.py` (~6 min) | "Star push check passed ✓" (no way of building runs away with it) |
-| Contract offers, talks or prices (deals.js, `askSal`, `signCost`, `CON_LENS`) | `python3 tools/deal-odds.py` (~15 s) | "Deal odds check passed ✓" |
-| Arcs (arcs.js) | `python3 tools/arc-sweep.py`, `AGED=1 python3 tools/arc-sweep.py` | "Arc check passed ✓" |
-| The draft or the redraft | `python3 tools/draft-sweep.py` | compare with the docstring baseline (each season's win rate is ±.2) |
+| Every game change | `boot` (always included) | must pass |
+| Cleanup that shouldn't change play | `same`, plus `screens` for CSS or screen code | "Same game ✓", "Same screens ✓" |
+| Ratings, fans, money, popularity, stamina, the card, Suggest the rest | `balance` | read every row; only a change marked * is bigger than luck |
+| League sync, leaguesync.js, anything that redraws or opens a sheet on its own, a new per-GM object | `league`, `league-audit` | a new per-GM object needs `remapKeys`, or `PRIV` *and* `liftPriv` |
+| The season end, the offseason redraft, anything a new season resets | `league-redraft`, `league-midseason`, `same` | |
+| An office-door situation, a pitch, an agent call, another visitor | `choices`, `pitches`, `agents`, `visitors` | 0 flagged |
+| A network mandate (season.js `MANDS`) | `mandates` | no NEVER, 0 errors; UNCERTAIN leans on luck |
+| Trait goals or what a trait does | `trait-chase`, `trait-worth`, `league-traitgoals` | |
+| Star raises, star draw, what a push is worth | `star-push` | no way of building runs away with it |
+| Contract offers, talks or prices (deals.js, `askSal`, `signCost`, `CON_LENS`) | `deal-odds`, `agents`; `league-faoffer` for offers in a league | |
+| Arcs | `arcs`, `arcs-aged` | both, so every arc is covered |
+| The draft or the redraft | `draft`, `league-draft`, `league-redraft` | compare with the baseline in draft-sweep.py's docstring |
+| tutorial.js, or a screen a tour stop points at | `tutorial` | otherwise GitHub's run covers it |
+| camp.js, or a system a camp line describes | `camp` | otherwise GitHub's run covers it |
+| Finishing moves or poses (bout.js, boutspec.js, boutteam.js) | by hand: `python3 tools/bout-check.py` | a measurement, not a pass or fail |
+| The check tools themselves | `tooling`, and any check whose behavior changed | no game release |
 
-Run the checks required by every affected row; anything else is GitHub's job. GitHub runs check-boot, check-tutorial and check-camp on relevant pushes to main, so locally run the full check-boot for every game change, check-tutorial only when you changed `tutorial.js` or a stop's screen, and check-camp only when you changed `camp.js` or a system a camp line describes. If a league sim or other check fails on something your change doesn't touch, run it once on the commit before yours; if it fails there too it's pre-existing — add it to "Known failures" in docs/checks.md and move on rather than debugging it (unless that's the task).
-
-- Select the required checks from the table and [docs/checks.md](docs/checks.md), then use `python3 tools/check-batch.py [checks]` in one tool call. It includes boot by default, runs up to two checks at a time, and returns one completion summary with exit statuses and a directory of full logs. Use `--help` for check names and `--plan` to see the commands. For an individual script's diagnostic options, see its section in docs/checks.md.
-- Let the required sweep finish before deciding whether a narrower run is needed. Start a follow-up only to investigate a specific unresolved result or recover from a failed sweep.
-- If browser launch or temporary localhost servers require sandbox approval, request it for the batch command in one tool call. Name the selected checks and the access they need.
-- Give the batch 30–60 seconds to return where the tool supports it. If it is still running, poll the same session at intervals of at least 30 seconds and use that time for independent work when available.
-- If a check fails, read its log before retrying and address any identifiable cause. Use `--only` with checks that failed, lack a valid result, or are affected by subsequent edits. If a baseline comparison is needed, run the failed check against the prior commit. Report each check's verdict or summary table and the relevant failure lines.
-- Before committing, batch the branch and working-tree status, staged and unstaged diff review, commit scope, and whitespace checks into one tool call. Recheck the parts that changed if there are later edits or staging changes.
-- For a small visual fix, default to one before-and-after pair cropped to the affected panel, dialog, or card at the relevant viewport. Capture it again if the comparison reveals a specific issue to investigate or a subsequent edit changes the affected area. Use full-screen captures when checking page layout or navigation.
-
+Run the checks of every row that applies. GitHub runs boot, tutorial and camp on pushes to main that touch the game. Documentation-only changes need no check.
 
 ## Running a batch
+1. **Plan:** `python3 tools/check-batch.py --auto --intent gameplay --baseline HEAD --plan` (`visual` for appearance only, never for logic or state; `refactor` for no change in behavior; the baseline is the build before the change). It reads the changed files and lines since the baseline and suggests checks. It can't see indirect effects, so hold it against the table. An index.html whose only change is its version number doesn't count as a change to the systems in it.
+2. **Run** the same command with `--reviewed` in place of `--plan`, plus any names it missed. Naming the checks yourself works too: `python3 tools/check-batch.py --baseline HEAD deal-odds balance`. `--help` lists the names.
+3. **Wait once.** Two checks run at a time and nothing prints until the end. Run it in the background if your tool tells you when a command finishes. Otherwise poll the same session every two minutes or more: every poll costs a turn and shows nothing new. Most checks take one or two minutes, `league`, `balance`, `star-push` and `draft` about five or more, `screens` about five a walk. If your sandbox needs approval for Chromium and local servers, ask once for the whole batch.
+4. **Read the summary.** A pass is one line. Notes, failures and the balance and draft tables are printed in full, so open a log (the folder is on the second line) only to look into a failure. Balance and draft exit zero whatever they find; you judge the numbers.
 
-`python3 tools/check-batch.py` runs boot. Add the checks required by the change, using `--help` for the available names. For example, for a change to contract offers and balance, use `python3 tools/check-batch.py --baseline HEAD deal-odds balance` when HEAD is the build before the change. A screen-only refactor uses `same screens` with the older commit. Use `arcs arcs-aged` to cover both arc runs, and `draft same league-redraft` with an older commit for draft engine changes that affect the offseason redraft. The league scenarios have their own `league-…` names and use the setups below.
+If a check fails, read its log before running it again. If the change couldn't have caused it, run it once on the commit before; if it fails there too, add it to Known failures and move on. Rerun with `--only` the checks that failed or that later edits touch, never as the first run of a release. `--only boot-static`, `boot-phone`, `boot-desktop`, `boot-all-stars` and `boot-sbs` isolate a boot failure; run the full `boot` again on the final build.
 
-Add `--plan` to preview the selection. If your sandbox requires approval for Chromium and loopback servers, request it once for the entire batch command. Use the same session to collect the completion summary. Python checks use the current Python and honor `CHROME_PATH`. League checks still need Node's Playwright and its Chromium installation.
+For a small visual fix, take one before-and-after pair cropped to the panel that changed. Take more only when the pair shows a problem or a later edit touches it. Full-screen captures are for page layout.
 
-### Plan automatically, then confirm
-For working-tree changes, run `python3 tools/check-batch.py --auto --intent gameplay --baseline HEAD --plan` (use `visual` for intentional appearance changes or `refactor` for changes that should preserve behavior). The planner includes committed changes since the baseline, staged, unstaged, and untracked paths. It examines changed runtime lines for known shared engine symbols as well as paths, and suggests broad and feature-specific checks, not a proof of their sufficiency. Review the relevant table rows, system reference, and any ambiguous/shared-file notes; then run the same command without `--plan`, with `--reviewed` and any additional check names. For older or uncommitted refactors use the actual revision before the patch. A visual intent is not appropriate for state/logic changes. A visual change also needs the before/after comparison described above. Documentation-only changes need no game release and no boot check; tooling-only changes need tooling tests and any checks whose behavior changed. Manual check selection is still supported and mandatory when the planner cannot infer an affected rule. CI also runs a tooling-specific fresh/aged arc sweep, same-game comparison and balance comparison against HEAD itself when the relevant check implementation changes; ordinary game releases keep their existing CI coverage. `--only` is for a targeted rerun, never an initial release verification.
+Before committing, look at the branch, the diff, its scope and whitespace in one command.
 
-### Reports and targeted reruns
-Each run saves `summary.txt`, structured `summary.json`, and unabridged per-check logs in the printed temp directory. Warnings (including uncertain/untested mandates and trait goals) appear even on zero exit. The two arc runs now explicitly verify the union of tested arcs; an arc absent from both is a failed coverage assertion. Running just one sweep is a partial diagnostic, not full arc coverage. Balance reports significant changes and incomplete games, while retaining every original row in the log; a zero exit or absence of a star is not proof of balance or equivalence. Read the balance and draft tables against their baselines even when the scripts exit zero. Use `--only boot-static`, `--only boot-phone`, `--only boot-desktop`, `--only boot-all-stars`, or `--only boot-sbs` to isolate boot failures. The default boot still runs static checks, the four configurations and phone hook registration. A partial success never replaces the full boot after an edit; run the full check again on the final release snapshot. `--only tooling` runs the quick unit tests for check selection, summaries and cache storage. For a targeted retry, use `--only` with the affected check names. For specialized options such as more balance games or a single screen walk, use the commands below.
+Every check starts its browser with `browser.options()` (tools/browser.py), which cuts it off from the internet: a page that can reach it signs in to the live Firebase project and downloads the photo pack. Do the same in any new check or one-off script.
 
-## Proving a refactor changes nothing
-For cleanup that shouldn't change play (moving code, hookStep conversions, removing dead code or CSS), run
-`python3 tools/check-same.py <older-commit>`: it plays the same seeded games (50 weeks — across a season end and the offseason redraft — five seeds and
-difficulties) in both builds and compares the final save byte for byte. It must say "Same game ✓" (`--strip 'JS'` drops a field you removed on
-purpose from the save copy first). The balance sweep only shows "within noise", so it can't prove a refactor is safe; use it
-for real gameplay changes. During local iteration only, `--cache-baseline` on the batch or same-game script can reuse clean seeded baseline digests for exactly the same revision, settings, test code, browser/runtime and inherited environment. It never caches the new build; corrupt/missing entries are treated as misses. The cache is under ignored `build/check-baselines/`. External services and browser scheduling are not fully hermetic, so use a fresh, uncached comparison for final verification. Do not cache stochastic balance runs or interactive screen walks. For CSS or screen-code cleanup, also compare the screens: v510 used a side-by-side run of both
-builds on a virtual clock, clicking through the game and comparing every element's HTML and computed style after each click —
-`python3 tools/check-screens.py <older-commit>` (~5 min a walk; it must say "Same screens ✓"). Each walk stops at its first difference; version labels are ignored.
+A check that starts a game on real screens and isn't about the tutorial calls `tutSkip()` right after `startGame()` or `newGame()`.
+
+## Boot
+`check-boot.py` checks sw.js's file list, the version numbers and stray images, then on a phone, a desktop, the All Stars roster and Meatopia: starts a game, drafts, opens every tab, a wrestler's page and a match's sheet, airs week 1, plays the reveal to the end (`srPlay` swallows its own errors, so a broken one shows as "the reveal stopped at…"), opens the results and reloads the save. It also checks that every `hookStep` registered.
+
+## Refactors
+`check-same.py <older-commit>` plays the same seeded games in both builds for 50 weeks, across a season end and the redraft, and compares the saves byte for byte. `--strip 'JS'` drops a field you removed on purpose. Balance only shows "within noise", so it can't prove a refactor safe.
+`--cache-baseline` reuses the older build's result while you iterate; run the final check without it.
+`check-screens.py <older-commit>` does the same seeded walk of clicks in both builds on a virtual clock and compares every element's HTML and computed style. Each walk stops at its first difference.
 
 ## Online leagues
-`node tools/league/league-sim.cjs` plays a 3-GM online league (three phones in headless Chromium) against an in-memory
-fake Firestore with network latency: everyone books at once, the last lock-in airs the week, and every screen plays the
-reveal (`league.cjs`, the default). `SCEN=./disturb.cjs` and `./reload.cjs` test redraws and save races, `DRAFT=manual SCEN=./draft.cjs` / `./profile.cjs` the draft, `TUTON=1 ALERTS=1 DRAFT=manual SCEN=./opening.cjs` the draft-day opening and the Coach's tours on every GM's device (add `AS=1`, `DESK=1`, `GMS=4`)
-(see the top of `league-sim.cjs`). **The last line is the verdict** for the whole run (`LEAGUE SIM PASSED ✓` / `FAILED ✗`, exit 1): a scenario's own
-"passed ✓" line covers only its part. Log a problem with `log('!!', …)` and it counts. Wait for phones to settle with `h.quiet()` (every
-edit sent, every phone on the league's version), never a fixed sleep: a phone holds its own edits for `MP_OWN_WAIT`. Only the default scenario plays the
-reveals out; the rest skip them (`SKIP=0` to watch). `GMS=4 SCEN=./redraft.cjs` plays the offseason redraft (redraft.js) in a league and runs the audit after it — run it after any change to the redraft or the draft engine. `SCEN=./faoffer.cjs` plays league free-agent offers (faanswer.js): a GM locked in gets the agent on the waiting screen, everyone passing signs the wrestler before the week airs, a counter waits for the airing, and an offer nobody answers for `FA_WAIT_H` hours signs — run it after any change to offers or faanswer.js. `SCEN=./traitgoals.cjs` sets trait goals on every phone at once and airs a week — run it after changing how goals are stored or counted (traits.js). `GMS=4 SCEN=./midseason.cjs` plays the end of a year's first season (week `SEASON_MID`) in a league: awards with no offseason, then every phone in season 2 of the same year with the same calendar — run it after any change to the season break. `GMS=4 SCEN=./audit.cjs` checks that no GM's data leaks into another's: each phone's game must survive the trip to the seat-labelled league copy and back, the league copy must hold nothing under a phone's own `p`/`ai`, and every phone must agree on the shared world — a new per-GM object (keyed by brand) needs adding to `remapKeys`, or to `PRIV` *and* `liftPriv`. Run it after any change to league sync, leaguesync.js, or anything that redraws or opens a sheet
-on its own. Since v662 a league update redraws a phone only if `mpViewSig` changed (redraws it causes set `RENDER_BG`, so
-nothing auto-opens), and own-card edits wait `MP_OWN_WAIT` before saving (leaguesync.js "quiet league updates"). Since v663 a plain sheet doesn't hold league updates during the draft (`mpSheetSafe`/`mpBusy`); an open profile is redrawn in place (`PF_ID`).
-`mpAdvance` airs the week inside the save of the last GM to lock in and `lgRvSet` writes `S.online.rv` (the seats in reveal order); every screen's `lgReveal` opens that week's reveal, tapped through on its own (Autoplay, Faster, Skip). `partyRetire` turns a league saved during a party night (pre-v733) back into an ordinary week when it loads.
+`node tools/league/league-sim.cjs` plays a league (3 GMs, phones) against a fake Firestore with network delay. The scenarios and settings are listed at the top of that file. The batch names cover the usual ones; run one by hand as `GMS=4 SCEN=./audit.cjs node tools/league/league-sim.cjs`.
+- The last line is the verdict for the whole run; a scenario's own "passed ✓" covers only its part. Log a problem with `log('!!', …)` and it counts.
+- Wait for phones with `h.quiet()`, never a fixed sleep: a phone holds its own edits for `MP_OWN_WAIT`.
+- `audit` checks that no GM's data leaks into another's and that every phone agrees on the shared world.
 
 ## Office-door choices
-`python3 tools/check-choices.py` (~20 s) plays every front-office situation (CRISES) answer by answer on copies of the same mid-season game with the same dice, and flags an answer that is never better than another on average and at worst (DOMINATED), does nothing (FLAT) or matches another (SAME). Run it after adding or changing a situation; every answer should be worth picking. It prints only what it flags; `--all` prints every situation's numbers. Flags whose price comes later than the tool can see (Contract demands' "Refuse", trait goals…) are listed in `KNOWN` in the script and left out: add one there, with why, only after checking it. The test game is the same every run (`--seed N` for another). Grievances, confrontations, Retirement whispers and the raise and beef pitches are staged on the copy when the test game doesn't have them (marked [staged]). `--pitches` audits wrestler pitches (no / go / promise kept / promise broken) and `--agents` the agents' contract calls (price now, next week, off the market). `--visitors` audits every other visitor in the office line — the rescue offer, arc holds, friend groups, trait slots, team names, call-ups, reinventions, tampering, medical calls, trades, countdown debuts, open challengers and tapes — by taking each button on a copy; it plays two years and names any visitor that never came.
+`check-choices.py` plays every answer to every situation on copies of one mid-season game with the same dice. DOMINATED is never better than another answer, FLAT does nothing, SAME matches another. `--all` prints every number, `--seed N` uses another game. Flags whose price comes later than the tool can see are in `KNOWN` in the script; add one there, with why, only after checking it. `--visitors` names any kind of visitor that never came.
 
-## Balance sweeps
-`python3 tools/balance-sweep.py --compare <older-commit>` plays full seasons headlessly and prints a short table per difficulty: seasons and nights won, show stars, fans, money, PPV main events, morale, injuries and median popularity, each with its margin, and the change with a * when it's bigger than luck (~5 min with --compare, ~2 with `--diff normal`: run it in the background; older commits are fetched automatically). Run it after any change to ratings, fans, money, popularity, stamina, the card or Suggest the rest. A change without a * isn't evidence of anything: play more `--games` (four times the games halves the margin). `--only fans,mandates` shows just those rows, from a longer list; `--full` is every measure season by season (~30 KB).
-- The default bot is an attentive player: answers the office line, books the Needs your attention must-dos (promises, clauses, title defenses — it crowns vacant belts too — the weekly goal, the network mandate, the chant), then taps Suggest the rest and buys production like the rival. `--lazy` only taps Suggest; `--engaged` books like a sharp rival; `--planner` plans each PPV like a good player (picks three matches early, builds them on the mic, signs them, books the best one last), so use it to judge PPV ratings, 5★ rates and how hard the rival is for someone who plays well; `--rookie` / `--moderate` do part of the checklist. With `--full`, rows 'mandates offered/met' and a per-mandate line under the table show how often each side delivers its mandates.
-- What no bot does: sell-outs (sponsors, gear, gimmicks), trades, prospect tapes, reinventions, medical calls and tampering — a change to those systems doesn't show in the sweep.
-- To try a setting before writing it in: `--pre NAME=JS` adds a default-bot variant with that JS run on the page first (e.g. `--pre "fa1=AIQ.hard.fa=1"`, repeatable), and `--all-pre JS` runs it for every variant of this checkout (with `--rookie --moderate`, a setting on every skill level). Seasons won is the noisiest row, so choose between settings on fans gained and stars, or with 60+ games.
-- The current baseline (v937) and known issues are in the script's docstring; older baselines are in docs/balance-history.md.
+## Balance
+`balance-sweep.py --compare <older-commit>` plays full seasons and prints a short table per difficulty with margins. `--diff normal` is faster. A change without a * is evidence of nothing: four times the `--games` halves the margin, and win rates are the noisiest row.
+- The default bot is an attentive player who leaves creative booking to Suggest the rest. `--lazy` only taps Suggest, `--rookie` and `--moderate` do part of the checklist, `--engaged` books like a sharp rival, `--planner` plans each PPV like a good player (use it for PPV ratings, 5★ rates and how hard the rival is). `--allstars` and `--sbs` play the other rosters.
+- `--only fans,mandates` shows those rows from a longer list. `--full` is ~30 KB; avoid it.
+- `--pre "name=JS"` tries a setting without editing the game (repeatable); `--all-pre JS` applies it to every variant.
+- No bot uses sell-outs, gimmicks, trades, prospect tapes, reinventions, medical calls, tampering or the Road's plans, so a change to those doesn't show.
 
-## Network mandates
-`python3 tools/check-mandates.py` (~1 min) tests the rule that every mandate the network hands out can be delivered: at 16
-points across two seasons it hands out each mandate whose `ok()` lets it through, on a copy of the game, and plays to its PPV
-with the attentive bot chasing it. NEVER (offered, never delivered) is a broken gate and fails the check; UNCERTAIN (under 80% delivered) means the
-mandate leans on luck or skill rather than a booking choice. `--idle` adds a bot that doesn't chase, to show what comes free;
-`--misses` lists the misses of every mandate, with the last live line before its deadline (a ready payoff or a signing the bot
-left off the card is the bot's miss, not the mandate's). A mandate with a sure booking names it when it's handed out (season.js
-`mandHow`); the bot books that, so keep the two in step.
-Run it after adding or changing a mandate (season.js MANDS) or what a mandate's `ok()` reads.
+## Mandates
+`check-mandates.py` hands out every mandate whose `ok()` lets it through at 16 points over two years and chases it to its PPV. NEVER is a broken gate and fails. UNCERTAIN is delivered under 80% of the time. `--misses` lists every miss with its last live line, `--idle` adds a bot that doesn't chase. The bot books what `mandHow` (season.js) names, so keep the two in step.
 
 ## Arcs and the draft
-`python3 tools/arc-sweep.py` (add `AGED=1` for a season-2 game with every title held) walks every arc's stops and payoff
-for every wrestler it's offered to: it must report no impossible stop and no planGap (a stop Book it can't book). Run it
-after changing arcs.js. `python3 tools/draft-sweep.py` compares a good and a random draft over three seasons, so it includes the offseason
-redraft (before season 3); baselines are in its docstring. `--strats all --seasons 1 --early` compares every strategy (stars, money held back) and the early weeks' money.
+`arc-sweep.py` walks every arc's stops and payoff for every wrestler it's offered to; `AGED=1` starts in year 2 with every title held. An impossible stop or a planGap (a stop Book it can't book) fails. `ONLY='["gauntlet"]'` runs one arc with detail.
+`draft-sweep.py` compares a good and a random draft over three seasons, the redraft included. Each season's win rate is ±.2. `--strats all --seasons 1 --early` compares every strategy and the early weeks' money.
 
-## Trait goals
-`python3 tools/trait-chase.py` (~90 s) gives wrestlers each trait goal and books for it on purpose, week after week, then prints how long each took and what it cost the show. It fails when a goal's finish rate is clearly too low (a dip that could be luck is only noted), or when the tiers stop taking longer in order. `TR_TIER` follows what a trait adds over a season, so a change to a trait's effect may need a new tier; a change to a goal's length needs only this check. The baseline is in its docstring.
-`python3 tools/trait-worth.py` (~1 min) measures what each trait adds to a match, with and without booking for it, and fails when one makes matches worse. Set `TR_TIER` from it: about .1 stars a match is a star a season (bronze under 1, silver 1-2, gold 2-5).
-`python3 tools/star-push.py` (~6 min) plays two years three ways: push a few stars, stack big names, or share the spotlight. It fails when one is clearly ahead of the others. `--js "DRAW_F=15000"` tries other numbers without editing the game; `--only few` runs one way.
-
-## Contract talks
-`python3 tools/deal-odds.py` (~15 s) checks every offer a player can make, to a free agent or at a re-signing, against what the game's own send buttons do. `--all` prints the odds of every bonus, salary and set of promises by popularity and morale; `--seed` plays another game. What each failure means is in its docstring. Before v1120 bonus and salary counted the same (a dollar of bonus was worth 4 to 7 of salary), three rounds of lowballing took about 13% more off, and a walkout got a star without promises for about 3% over their ask.
+## Traits, stars and contracts
+- `trait-chase.py`: can each goal be finished on purpose, and do higher tiers take longer? A change to a goal's length needs only this one.
+- `trait-worth.py`: does any trait make its holder's matches worse? Set `TR_TIER` from it: about .1 stars a match is a star a season (bronze under 1, silver 1–2, gold 2–5).
+- `star-push.py`: two years of pushing a few, stacking names or sharing the spotlight. `--js "DRAW_F=15000"` tries other numbers.
+- `deal-odds.py`: does the offer sheet tell the truth, and is there a cheap way around it? Each failure is explained in its docstring; `--all` prints every offer's odds.
 
 ## Known failures
-Failures that happen on main before any change, so they're not yours to debug unless that's the task. Add one here (check, setup, what it says, since which version) when you confirm it on the commit before yours; remove it when it's fixed.
-- `arcs` + `arcs-aged` in check-batch, seen on v1133: "Untested in both: fan". Neither test game offers Fan From the Crowd; both runs pass otherwise.
-- `GMS=2` with the default league.cjs, seen on v1120: "a results sheet does not list all 2 shows". The check counts placings rows, and only a league of three or four has placings.
-- `GMS=4 SCEN=./audit.cjs` (league sim), seen on v941: in about half the runs, right after the draft, "phones disagree on tour", "phones disagree on farm" and "vs league: priv [askWk …]". It's timing: those fields are created empty the first time a phone draws Home (attention.js → `tourState`), and the audit can look before that phone's next save. `WEEKS=0` runs just that part in 30 seconds; the audits after each week pass.
+Failures on main that aren't yours to debug unless that's the task. Add one (check, setup, what it says, since which version) when you confirm it on the commit before yours; remove it when it's fixed.
+- `boot`, rarely: "fbNight" or "fanWarHtml is not defined" after a reload (seen on v1192 and v1198). `loadRepoPhotos` (index.html) and `loadRepoBelts` (belts.js) redraw while scripts are still loading, so a slow file breaks Home until the first full draw. They need the `document.readyState!=='loading'` guard `loadImg` got in v610.

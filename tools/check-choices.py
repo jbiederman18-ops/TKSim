@@ -45,6 +45,7 @@ popularity, everyone else's morale, the roster's In-ring + Mic, A's contract len
 "later". It changes nothing in the game.
 """
 import argparse, asyncio, json, os, re, socket, subprocess, sys, time
+import browser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIMS = ['fans', 'money', 'wage', 'Amor', 'Apop', 'Bmor', 'Bpop', 'room', 'heat', 'beef', 'out', 'tired', 'skill', 'con', 'prestige', 'red']
@@ -57,6 +58,7 @@ KNOWN = {'raise': [('DOMINATED', 'Refuse')],  # the title-shot promise it loses 
          'fg': [('FLAT', ''), ('SAME', '')], 'fgd': [('DOMINATED', ''), ('FLAT', ''), ('SAME', '')], 'tsug': [('DOMINATED', ''), ('FLAT', ''), ('SAME', '')],
          'med': [('DOMINATED', 'Let it heal'), ('DOMINATED', 'Surgery'), ('FLAT', 'Let it heal')], 'bone': [('FLAT', 'handle it myself')],
          'tamp': [('DOMINATED', 'Negotiate'), ('DOMINATED', 'Let them go'), ('FLAT', 'Negotiate'), ('FLAT', 'Let them go'), ('SAME', 'Negotiate')],
+         'callup': [('FLAT', 'Call them up')], 'oc': [('FLAT', 'Pass')],  # calling up opens the reinvention sheet first; turning a signing down is free
          'trade': [('FLAT', 'Decline')], 'tape': [('FLAT', ''), ('SAME', '')], 'rein': [('SAME', '')], 'tr': [('SAME', ''), ('DOMINATED', ''), ('FLAT', '')],
          'look': [('SAME', ''), ('FLAT', '')]}  # a new look after a turn is cosmetic
 # how big a change has to be to count (anything under it is noise)
@@ -222,15 +224,20 @@ async ([weeks, N, only]) => {
   for (let wk = 0; wk < weeks; wk++) {
     /* the rescue offer only comes when the bank is in the red: put it there on a copy every few weeks */
     const real = JSON.stringify(S);
-    for (const red of [false, wk % 4 === 1]) { if (red === true) S.money.p = -(typeof redLine === 'function' ? redLine('p') : 100) - 50; else if (red !== false) continue;
+    /* two visitors the bot never earns, staged once on the same copy: a hot ROH prospect, and the stranger who answered an open challenge */
+    const stage = () => { const on = []; try {
+        if (!res.callup) { const w = genProspect(); w.id = w.id || 'cu-audit'; w.fsal = 1; w.con = 40; w.mor = 80; w.fat = 0; w.buzz = 10; w.rw = 6; w.rl = 1; S.farm.p.r[w.id] = w; on.push('callup') }
+        if (!res.oc) { const w = Object.values(S.w).filter(w => onMarket(w) && !w.inj && !w.retd && signCost(w) <= S.money.p).sort((a, b) => b.pop - a.pop)[0]; if (w) { S.ocOffer = { id: w.id, by: ownList('p')[0].id, cost: Math.max(5, signCost(w)), w: AW() }; on.push('oc') } }
+      } catch (e) { errs.push('staging: ' + e.message) } return on };
+    for (const red of [false, 'stage', wk % 4 === 1]) { S = JSON.parse(real); const staged = red === 'stage' ? wk > 3 ? stage() : [] : null; if (staged && !staged.length) continue; if (red === true) S.money.p = -(typeof redLine === 'function' ? redLine('p') : 100) - 50; else if (red !== false && !staged) continue;
       let list = []; try { list = inboxList() } catch (e) { }
-      for (const x of list) { if (SKIP.has(x.k) || (only.length && !only.includes(x.k))) continue;
+      for (const x of list) { if (staged && !staged.includes(x.k)) continue; if (SKIP.has(x.k) || (only.length && !only.includes(x.k))) continue;
         let who = null; try { who = whoOf(x) } catch (e) { }
         /* a desk row names its wrestler in its links (showW('id')) or its buttons' arguments, not in whoOf */
         if (!S.w[who] && x.row) { const m = [...String(x.row).matchAll(/'([^'\s]+)'/g)].map(m => m[1]).find(id => S.w[id]); if (m) who = m }
         const A = S.w[who] ? who : null;
         const id = x.k + '|' + (A || x.id || ''); if (seen[id] != null && wk - seen[id] < 4) continue; seen[id] = wk;
-        const row = res[x.k] = res[x.k] || { t: (typeof KIND !== 'undefined' && KIND[x.k] ? KIND[x.k].join(' ') : x.k), good: false, ch: [], skip: 0, cases: 0 };
+        const row = res[x.k] = res[x.k] || { t: (typeof KIND !== 'undefined' && KIND[x.k] ? KIND[x.k].join(' ') : x.k), good: false, ch: [], skip: 0, cases: 0, staged: !!staged };
         if (row.cases >= N) continue;
         const st = JSON.stringify(S); html = ''; try { if (x.row) html = x.row; else x.open() } catch (e) { row.skip++; continue }
         const B = btns(html); if (!B.length) { row.skip++; continue } row.cases++;
@@ -359,8 +366,7 @@ async def main(a):
     time.sleep(1)
     try:
         async with async_playwright() as p:
-            exe = os.environ.get('CHROME_PATH')
-            b = await p.chromium.launch(**({'executable_path': exe} if exe else {}))
+            b = await p.chromium.launch(**browser.options())
             pg = await b.new_page(viewport={'width': 390, 'height': 844})
             pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
             # the same test game every run, so a flag that comes or goes is the change's doing (--seed for another one). Loading (photos,
@@ -404,7 +410,7 @@ async def main(a):
     if a.visitors:
         src = open(os.path.join(ROOT, 'inbox.js'), encoding='utf8').read()
         kinds = set(re.findall(r"out\.push\(\{k:'(\w+)'", src)) | set(re.findall(r"(\w+):\[", src[src.index('const KIND={'):].split('};')[0])) | {'ahold', 'aback'}
-        gone = sorted(kinds - set(res) - {'crisis', 'pitch', 'agent', 'ask', 'mand', 'net', 'faoff'})  # audited elsewhere, a one-button acknowledgement, or online only
+        gone = sorted(kinds - set(res) - {'crisis', 'pitch', 'agent', 'ask', 'mand', 'net', 'faoff', 'look'})  # audited elsewhere, a one-button acknowledgement, online only, or cosmetic
         print('visits:', ' · '.join(f"{k} {r['cases']}" for k, r in res.items()))
         if gone and not a.only: print('never came, so not tested:', ', '.join(gone), '(try --visit-weeks 96 or another --seed)')
     else:

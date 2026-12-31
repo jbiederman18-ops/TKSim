@@ -9,8 +9,10 @@ The same bot plays each way; just before each show its card is changed for its b
   heavy  the usual draft, then signs the biggest names it can carry with spare money; the 8 biggest take turns in the main event
   share  the usual draft; the 4 biggest lose their title matches and someone else main events
 No way should run away with it: it fails when the best is more than --gap K fans a season ahead of the worst, past what luck explains.
-Baseline (v1062, 40 games each), fans a season +-6K and seasons won: few 405K 60%, heavy 398K 66%, share 390K 58%. Star draw brings
-the player 49K, 42K and 23K of those. Easy (16 games): 413K 95%, 410K 91%, 397K 81%. Hard (40): 388K 20%, 386K 18%, 374K 14%. Taking the most popular name that fits with every draft pick (opt draft 'stars') is a poor way
+Baseline (v1192, the default command), fans a season and seasons won: few 369K 62%, heavy 367K 73%, share 352K 59%, each +-7K and
++-6%; few is 17+-9K ahead of share. Star draw brings the player 42K, 33K and 19K of those. (v1062: 405K, 398K and 390K. Easy 413K,
+410K, 397K; Hard 388K, 386K, 374K.)
+Taking the most popular name that fits with every draft pick (opt draft 'stars') is a poor way
 to build a star-heavy roster: 385K, 46%.
 """
 import argparse, asyncio, importlib.util, os, statistics as st, sys

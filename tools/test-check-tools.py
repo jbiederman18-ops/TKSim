@@ -1,12 +1,14 @@
 """Fast regression tests for the check planner, summaries and baseline cache."""
+import ast
 import importlib.util
 from pathlib import Path
+import re
 import tempfile
 import unittest
 from unittest.mock import patch
 from types import SimpleNamespace
 
-from check_plan import recommend, symbol_recommendations
+from check_plan import BY_HAND, FEATURES, QUIET, SYMBOL_CHECKS, recommend, symbol_recommendations
 import baseline_cache
 
 spec = importlib.util.spec_from_file_location('check_batch', Path(__file__).with_name('check-batch.py'))
@@ -15,12 +17,48 @@ spec.loader.exec_module(batch)
 
 
 class CheckTools(unittest.TestCase):
+    def test_checks_stay_offline(self):
+        # a page with the internet signs in to the live Firebase project
+        tools = Path(__file__).parent
+        names = {a[0] for a in batch.PYTHON_CHECKS.values()} | {'bout-check.py'}
+        for name in sorted(names - {'test-check-tools.py', 'star-push.py'}):
+            code = (tools / name).read_text(encoding='utf8')
+            self.assertIn('chromium.launch(**browser.options())', code, name)
+            imported = {x.name for n in ast.parse(code).body if isinstance(n, ast.Import) for x in n.names}
+            self.assertIn('browser', imported, name)
+        self.assertIn('--host-resolver-rules', (tools / 'league' / 'league-sim.cjs').read_text(encoding='utf8'))
+
     def test_docs(self):
         self.assertEqual(recommend(['docs/checks.md', 'CLAUDE.md'], 'visual'), ([], []))
 
     def test_arc_gameplay(self):
         checks, _ = recommend(['arcs.js'], 'gameplay')
-        self.assertTrue({'boot', 'arcs', 'arcs-aged', 'balance', 'camp', 'tutorial', 'league-audit'} <= set(checks))
+        self.assertTrue({'boot', 'arcs', 'arcs-aged', 'balance', 'league-audit'} <= set(checks))
+
+    def test_ci_covers_tutorial_and_camp(self):
+        checks, notes = recommend(['arcs.js'], 'gameplay')
+        self.assertFalse({'tutorial', 'camp'} & set(checks))
+        self.assertTrue(any('tutorial and camp' in n for n in notes))
+        self.assertIn('tutorial', recommend(['tutorial.js'], 'gameplay')[0])
+        self.assertIn('camp', recommend(['camp.js'], 'gameplay')[0])
+
+    def test_release_stamp(self):
+        # a version bump alone doesn't pull in everything index.html owns; a real index.html change does
+        checks, notes = recommend(['cards.js', 'index.html', 'sw.js'], 'visual', ['index.html'])
+        self.assertIn('boot', checks)
+        self.assertFalse(any('index.html' in n for n in notes))
+        self.assertTrue(any('index.html' in n for n in recommend(['index.html'], 'gameplay')[1]))
+
+    def test_symbols_exist(self):
+        # a renamed function would silently stop its checks being suggested
+        root = Path(__file__).resolve().parents[1]
+        src = ' '.join(p.read_text(encoding='utf8') for p in [root / 'index.html', *root.glob('*.js')] if p.name != 'firebase-sdk.js')
+        words = set(re.findall(r'\w+', src))
+        for pattern, _ in SYMBOL_CHECKS:
+            for name in re.findall(r'\w{4,}', pattern.replace(r'\b', ' ')):
+                self.assertIn(name, words)
+        for name in (*FEATURES, *BY_HAND, *QUIET):
+            self.assertTrue((root / name).exists(), name)
 
     def test_refactor(self):
         checks, _ = recommend(['style.css'], 'refactor')
@@ -61,11 +99,12 @@ class CheckTools(unittest.TestCase):
         self.assertEqual(r['verdict'], 'PASS WITH NOTES')
 
     def test_balance(self):
-        r = batch.summarize('balance', 0, ['HARD (20 games each)', 'fans 50 10 -40*', 'money 20 21 +1',
+        r = batch.summarize('balance', 0, ['HARD (20 games each)', '  fans  50 ±2  10 ±2  -40*', '  money  20 ±3  21 ±3  +1 ',
                                          'games that never finished a season (left out): 2', 'errors: 0'])
         self.assertEqual(r['verdict'], 'REVIEW TABLE')
-        self.assertIn('HARD: fans', r['detail'])
-        self.assertNotIn('money', r['detail'])
+        self.assertIn('HARD', r['detail'])
+        self.assertIn('money', r['detail'])  # every row has to be read, so every row is printed
+        self.assertIn('1 changes marked *', r['detail'])
         self.assertTrue(r['warnings'])
 
     def test_draft_error(self):
@@ -85,7 +124,7 @@ class CheckTools(unittest.TestCase):
             root = Path(folder)
             tools = root / 'tools'
             tools.mkdir()
-            for name in ('check-same.py', 'baseline_cache.py', 'balance-sim.js', 'oldbuild.py'):
+            for name in ('check-same.py', 'baseline_cache.py', 'balance-sim.js', 'oldbuild.py', 'browser.py'):
                 (tools / name).write_text(name)
             exe = root / 'chrome'
             exe.write_text('browser')

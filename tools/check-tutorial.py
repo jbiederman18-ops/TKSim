@@ -10,6 +10,7 @@ version, a reworded tip comes back once, and nothing throws.
     python3 tools/check-tutorial.py            # add --shots DIR to save a screenshot of every stop
 """
 import asyncio, os, re, subprocess, sys, time, socket, argparse
+import browser
 
 # phrases that only make sense to someone who watched the game being built
 TUT_BANNED = [
@@ -36,8 +37,7 @@ async def main(shots):
     problems, visited, n = [], [], 0
     try:
         async with async_playwright() as p:
-            exe = os.environ.get('CHROME_PATH')
-            b = await p.chromium.launch(**({'executable_path': exe} if exe else {}))
+            b = await p.chromium.launch(**browser.options())
             pg = await b.new_page(viewport={'width': 390, 'height': 844})
             errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)))

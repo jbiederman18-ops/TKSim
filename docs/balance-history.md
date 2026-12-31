@@ -3,6 +3,29 @@
 Every `tools/balance-sweep.py` baseline before the current one (kept in the script's docstring). Read only when you need an old number.
 
 ```
+v919 to v1119 (moved here from the script's docstring; v919 and v932 ran --seasons 1 as 41 weeks, two of today's 16-week seasons):
+v919 the rival plans its PPVs. 10-20 games, --seasons 1 (41 weeks = two full 16-week seasons), seasons won S1/S2 (small samples, +-10%):
+  Easy:   rookie 80/80%, default 90/100%.   Normal: rookie 0/0%, moderate 36/50%, default 77/77%.
+  Hard:   moderate ~0/17%, default ~18/28%.  Fans gained a season: you ~370-400K (default), the rival ~280/220K Easy, ~350/320K
+  Normal, ~470/380K Hard. Hard's rival is in the red ~0-.4 weeks a season (it keeps a smaller cushion, RIVAL_BOLD).
+v932 with --planner (plans its PPVs; closest to a good player), --seasons 1, 20 games (Easy 10), seasons won S1/S2, default -> planner:
+  Easy 90/100 -> 100/100%.   Normal 65/55 -> 90/90%.   Hard 20/25 -> 30/55%.
+  5* PPV main events: default 1-3%, planner 30-64%, the rival 42-86%. 5* across all PPV matches: 3-8%, 19-23%, 12-38%.
+v935 made the climb to 5* steeper (STAR_TOPK .25 -> .18). Normal, old and new side by side, 20 games x 2 seasons with the planner:
+  5* PPV main events: planner 55 -> 25%, the rival 82 -> 51%. Seasons won 35/40 -> 36/40.
+v937, the default command (both seasons together, 40 games: two runs of the same code pooled), default bot:
+  Easy:   seasons won 100%, fans gained 419K you / 256K the rival, stars 4.00 / 3.88.
+  Normal: seasons won ~71%, fans gained 390K / 347K, stars 3.95 / 3.90.
+  Hard:   seasons won ~29%, fans gained 392K / 411K, stars 3.96 / 4.00.
+v1078 three open belts a show, against v1077, default bot, Normal, 40 games x 2 seasons: seasons won 61 -> 66%, fans 406 -> 399K you / 394 -> 375K
+  the rival, stars the same. (Without the double fans for a delivered defense, deliverFans, you gained ~48K fewer a season.)
+v1059 star raises (starraise.js) and WAGE_K .6 -> .3, two years (4 seasons) against v1058, default bot. Judge money over two years,
+  a standard playthrough. Normal, 24 games: re-signing someone at 88+ popularity $143K -> $170K in year one, $161K -> $202K in year two;
+  all renewals together the same (~$1.1M, then ~$2.0M). Seasons won, old -> new: Easy 94 -> 94%, Normal 68 -> 67%, Hard (48 games) ~24 -> ~16%
+  (within luck).
+v1119 everyone starts with one trait and the GM's own picks are gone, against v1118, 28 games: stars about .1 lower and fans gained a season
+  ~20-45K fewer for both sides on every difficulty; seasons won within luck: Easy 93 -> 98%, Normal 71 -> 66%, Hard 11 -> 16%.
+
 Baseline (v354, Normal, 15-24 games x 3 seasons — season 1 / 2 / 3) — compare new numbers against these:
   default bot   show ~3.62/3.74/3.83, ~24-35% of nights, ~46/70/75% of seasons, fans ~685K/465K, morale ~63-71, bank ~$0.5-2.1M
   --lazy        show ~3.81/3.79/3.67, ~35% of nights, ~17/58/4% of seasons, fans ~620K/420K/315K, injured ~0.5-0.9/wk

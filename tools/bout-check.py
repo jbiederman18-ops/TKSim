@@ -3,6 +3,7 @@
 into each other or the mat, worst moment of each move. python3 tools/bout-check.py [move ...]   (~20 s; needs playwright)
 "deep" is the share of the finish where a torso, leg or head is more than a third of its thickness inside the other body."""
 import functools, http.server, os, sys, threading
+import browser
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -28,7 +29,7 @@ TEAM = r'''async mv=>{const q=__b,M=await q.body(),SETS=[['Village Pope','Guetta
 TAGS = __import__('re').findall(r"^ (\w+):\{s:'tag'", (ROOT/'boutteam.js').read_text(), 8)
 def run(moves):
     with sync_playwright() as p:
-        b = p.chromium.launch(executable_path=os.environ.get('CHROME_PATH') or None); g = b.new_page()
+        b = p.chromium.launch(**browser.options()); g = b.new_page()
         g.route('**/bout.js', lambda r: r.fulfill(body=SRC, content_type='text/javascript'))
         g.goto(f'http://127.0.0.1:{srv.server_port}/index.html'); g.wait_for_function('window.__b&&window.sbsCast&&window.modelDraw&&window.BOUT&&!!BOUT.teamPath', timeout=40000)
         r = {m: g.evaluate(TEAM, m) if m in TAGS else g.evaluate(JS, [m, '--flat' in sys.argv]) for m in moves or g.evaluate('Object.keys(__b.MOVES)')}; b.close(); return r

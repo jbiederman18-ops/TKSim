@@ -13,6 +13,7 @@ purpose, e.g. --strip "(s.last&&s.last.blocks||[]).forEach(b=>delete b.flow)" (v
 Needs: pip install playwright (set CHROME_PATH if Playwright's own Chromium isn't installed).
 """
 import argparse, asyncio, hashlib, os, shutil, socket, subprocess, sys
+import browser
 from oldbuild import checkout
 import baseline_cache
 
@@ -32,8 +33,7 @@ def free_port():
 
 
 async def play(p, port, seed, diff, engaged, weeks, sim, strip=''):
-    exe = os.environ.get('CHROME_PATH')
-    b = await p.chromium.launch(**({'executable_path': exe} if exe else {}))
+    b = await p.chromium.launch(**browser.options())
     pg = await (await b.new_context()).new_page()
     errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)[:150]))

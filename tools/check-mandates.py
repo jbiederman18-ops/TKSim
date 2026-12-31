@@ -23,12 +23,16 @@ mandate is at fault. The bot is a fair player, not a perfect one: read UNCERTAIN
 Needs: pip install playwright (set CHROME_PATH if Playwright's own Chromium isn't installed).
 """
 import argparse, asyncio, json, os, socket, subprocess, sys, time
+import browser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SIM = open(os.path.join(ROOT, 'tools', 'balance-sim.js'), encoding='utf8').read()
 # the weeks the game hands mandates out: week 1 and the week after each PPV (yearcal.js), in year 1 and again in year 2 after the
 # offseason. The check fails if the game never gets to one of them.
 POINTS = [1, 5, 9, 13, 17, 21, 25, 29]
+# never handed out in the game this check plays, so their absence is not a gap; anything else that never comes up is
+NOT_HERE = {'show4': 'retired', 'nosell': 'retired', 'grow': 'online only', 'win2': 'online only, 2 GMs',
+            'women2': 'saves from before one shared division'}
 
 JS = r'''
 async ([diff, points, only, idle]) => {
@@ -95,8 +99,7 @@ async def run(a):
     only = [x for x in (a.only or '').split(',') if x]
     try:
         async with async_playwright() as p:
-            exe = os.environ.get('CHROME_PATH')
-            b = await p.chromium.launch(**({'executable_path': exe} if exe else {}))
+            b = await p.chromium.launch(**browser.options())
             sem = asyncio.Semaphore(4)
 
             async def one(i):
@@ -146,7 +149,9 @@ def main():
                     print(f"      missed: year {c['sn']} week {c['wk']}" + (f" — last live line, {c['said']}" if c['said'] else ''))
         print()
     print('errors:', len(errs)); [print('  ' + e) for e in errs[:10]]
-    if every - set(keys): print('never offered, so not tested:', ', '.join(sorted(every - set(keys))))
+    gone = every - set(keys)
+    if gone & set(NOT_HERE): print('not part of a solo game:', ', '.join(f'{k} ({NOT_HERE[k]})' for k in sorted(gone & set(NOT_HERE))))
+    if gone - set(NOT_HERE): print('never offered, so not tested:', ', '.join(sorted(gone - set(NOT_HERE))))
     print(f"{len(keys)} mandates, {flagged} flagged." + (f" ✗ can't be delivered: {', '.join(never)}" if never else ''))
     sys.exit(1 if errs or never else 0)
 

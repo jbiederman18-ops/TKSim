@@ -21,6 +21,8 @@ window.ARCSWEEP = async function (opt) {
       const l = ownList('p').filter(w => w.g === t.g && !busy.has(w.id)).sort(() => Math.random() - .5).slice(0, n);
       if (l.length === n) { t.holders = l.map(w => w.id); if (t.kind === 'singles') l.forEach(w => busy.add(w.id)) } });
     ownList('p').forEach((w, i) => { if (i % 3 === 0) w.con = 8 });
+    /* Fan From the Crowd wants a nobody (ARC_FAN_POP or less) and a champion well above them: drafts rarely leave one on the roster */
+    ownList('p').filter(w => !busy.has(w.id)).sort((a, b) => a.pop - b.pop).slice(0, 2).forEach(w => { w.pop = 40 });
   }
   const out = []; const R = Math.random;
   const rnd = l => l[Math.floor(R() * l.length)];

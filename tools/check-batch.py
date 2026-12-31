@@ -12,8 +12,9 @@ import shlex
 import subprocess
 import sys
 import tempfile
+import time
 from threading import Lock
-from check_plan import changed_paths, changed_symbols, recommend, symbol_recommendations
+from check_plan import changed_paths, changed_symbols, recommend, stamp_only, symbol_recommendations
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -113,24 +114,27 @@ def summarize(name, code, lines):
             warnings.append("Not tested in this run: " + ", ".join(uncovered))
     if name == "mandates":
         warnings.extend(l.strip() for l in lines if "UNCERTAIN" in l or "never offered, so not tested:" in l)
+    if name == "visitors":
+        warnings.extend(l.strip() for l in lines if l.startswith("never came"))
     if name == "trait-chase":
         warnings.extend(l.strip() for l in lines if l.strip().startswith("note:"))
     if name == "balance":
         # Keep the full comparison in the log. A significant change is not
         # automatically bad, and a non-significant change is not proof of equivalence.
-        rows = []
-        difficulty = ""
+        # The whole table is ~40 short lines and has to be read, so print it here
+        # rather than send the reader to the log.
+        rows, stars, table = [], 0, False
         for line in lines:
             if re.match(r"^(EASY|NORMAL|HARD) \(", line):
-                difficulty = line.split()[0]
-            elif difficulty and re.search(r"\d\*\s*$", line):
-                rows.append(f"{difficulty}: {line.strip()}")
-            elif "games that never finished" in line or "incomplete simulation samples:" in line:
+                table = True
+            if table and (re.match(r"^(EASY|NORMAL|HARD) \(", line) or "±" in line):
+                rows.append(line)
+                stars += len(re.findall(r"\d\*", line))
+            if "games that never finished" in line or "incomplete simulation samples:" in line:
                 warnings.append(line)
-        detail = "\n".join(rows) or "No significant changes printed; absence of * is not equivalence."
+        detail = "\n".join([*rows, f"{stars} changes marked * (bigger than luck); no * is not proof of equivalence."])
         if failed:
             detail += "\n" + "\n".join(lines[-10:])
-        detail += "\nFull table: review all metrics and current documented baseline in balance.log."
     elif name == "draft":
         detail = "\n".join(lines[-15:])
     else:
@@ -140,6 +144,8 @@ def summarize(name, code, lines):
             if important:
                 detail = "\n".join(l[:300] for l in important[:4]) + "\n" + detail
     verdict = "FAIL" if failed else "REVIEW TABLE" if name in {"balance", "draft"} else "PASS WITH NOTES" if warnings else "PASS"
+    if verdict.startswith("PASS"):
+        detail = detail.strip()[:200]
     return {"name": name, "exit": code, "failed": failed, "verdict": verdict,
             "warnings": warnings, "detail": detail, "uncovered": uncovered, "inventory": inventory}
 
@@ -167,6 +173,7 @@ def run_check(name, baseline, log_dir, cache_baseline=False):
         else:
             env[key] = value
 
+    started = time.monotonic()
     path = log_dir / f"{name}.log"
     lock = COMPARE_LOCK if name in COMPARE_CHECKS else nullcontext()
     with lock, path.open("wb") as log:
@@ -177,7 +184,9 @@ def run_check(name, baseline, log_dir, cache_baseline=False):
             code = 127
 
     with path.open(encoding="utf-8", errors="replace") as log:
-        return summarize(name, code, log.read().splitlines())
+        result = summarize(name, code, log.read().splitlines())
+    result["seconds"] = round(time.monotonic() - started)
+    return result
 
 
 def main():
@@ -202,7 +211,8 @@ def main():
         if args.only or not args.intent:
             parser.error("--auto requires --intent and cannot be combined with --only")
         paths = changed_paths(args.baseline)
-        proposed, notes = recommend(paths, args.intent)
+        stamped = [p for p in paths if p == 'index.html' and stamp_only(p, args.baseline)]
+        proposed, notes = recommend(paths, args.intent, stamped)
         symbols = symbol_recommendations(changed_symbols(args.baseline))
         if symbols:
             print("Shared-symbol candidates: " + ", ".join(symbols))
@@ -240,11 +250,12 @@ def main():
         results = [future.result() for future in futures]
     coverage = combined_arc_coverage(results)
     failed = sum(r["failed"] for r in results) + bool(coverage and coverage["failed"])
-    reports = [f'{r["name"]}: {r["verdict"]} (exit {r["exit"]})\n{r["detail"]}'+
+    # A pass is one line; anything to read gets its own block.
+    reports = [f'{r["name"]}: {r["verdict"]} ({r["seconds"]}s' + ('): ' if r["verdict"].startswith("PASS") else f', exit {r["exit"]})\n') + r["detail"]+
                ("\n" + "\n".join(r["warnings"]) if r["warnings"] else "") for r in results]
     if coverage:
         reports.append("Combined arc coverage: " + coverage["detail"])
-    summary = "\n\n".join([
+    summary = "\n".join([
         f"TKSim checks finished. {len(results)} run, {failed} failed checks/coverage assertions.\nLogs: {log_dir}",
         *reports,
     ])

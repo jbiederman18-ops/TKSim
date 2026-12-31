@@ -29,9 +29,22 @@ FEATURES = {
     'frontoffice.js': ('choices', 'pitches', 'agents', 'visitors'),
     'inbox.js': ('choices', 'pitches', 'agents', 'visitors'),
     'trades.js': ('visitors',),
+    'friends.js': ('visitors',),
+    'teamsug.js': ('visitors',),
+    'openchal.js': ('visitors',),
+    'farm.js': ('visitors',),
+    'rohleague.js': ('visitors',),
+    'opps.js': ('choices',),
     'tutorial.js': ('tutorial',),
     'camp.js': ('camp',),
 }
+# Checks that measure something a person has to judge, so the batch can't run them.
+BY_HAND = {f: 'python3 tools/bout-check.py (changed moves or poses)' for f in ('bout.js', 'boutspec.js', 'boutteam.js')}
+# Release stamps and text the boot check already covers.
+QUIET = ('sw.js', 'howto.js')
+# GitHub runs these two on every push that touches the game (docs/checks.md): run them here only for what they test.
+CI_NOTE = ('GitHub runs tutorial and camp on the push. Add tutorial if a screen a tour stop points at changed, '
+           'camp if a system a camp line describes changed.')
 # index.html owns many unrelated systems. Select all feature checks as candidates,
 # then require explicit review rather than guessing from a filename.
 BROAD = ('arcs', 'arcs-aged', 'mandates', 'choices', 'pitches', 'agents', 'visitors',
@@ -48,6 +61,7 @@ TOOL_CHECKS = {
     'star-push.py': ('star-push',), 'deal-odds.py': ('deal-odds',), 'deal-odds.js': ('deal-odds',),
     'check-choices.py': ('choices', 'pitches', 'agents', 'visitors'),
     'oldbuild.py': ('same', 'screens', 'balance'),
+    'browser.py': ('boot', 'same', 'choices'),
     'baseline_cache.py': ('same',),
 }
 
@@ -64,12 +78,13 @@ def changed_paths(baseline):
 SYMBOL_CHECKS = (
     (r"\b(?:MANDS|mandHow|mandAccept)\b", ("mandates",)),
     (r"\b(?:askSal|signCost|CON_LENS)\b", ("deal-odds", "agents", "league-faoffer")),
-    (r"\b(?:TRAITS|TR_TIER|traitGoal)\b", ("trait-chase", "trait-worth", "league-traitgoals")),
-    (r"\b(?:CRISES|crisisAnswer)\b", ("choices",)),
+    (r"\b(?:TRAITS|TR_TIER|trGoalSet|trAiGoal|trBookFor)\b", ("trait-chase", "trait-worth", "league-traitgoals")),
+    (r"\b(?:CRISES|crisisCtx)\b", ("choices",)),
+    (r"\b(?:PITCHES|pitchChoices|pitchChoose)\b", ("pitches",)),
     (r"\b(?:remapKeys|liftPriv|mpAdvance|mpViewSig|lgRvSet)\b", ("league", "league-audit")),
     (r"\b(?:draftPick|draftChoice|finishDraft|simDraft)\b", ("draft", "league-redraft", "league-draft")),
     (r"\b(?:endWeek|SEASON_MID|redraft)\b", ("same", "league-redraft", "league-midseason")),
-    (r"\b(?:arcAskPicks|ARCS|arcPayoff)\b", ("arcs", "arcs-aged")),
+    (r"\b(?:arcAskPicks|ARCS|arcOffer|arcFill)\b", ("arcs", "arcs-aged")),
 )
 
 
@@ -81,12 +96,20 @@ def changed_symbols(baseline):
     return '\n'.join(l[1:] for l in diff.splitlines() if l.startswith(('+', '-')) and not l.startswith(('+++', '---')))
 
 
+def stamp_only(path, baseline):
+    """index.html changed nothing but its version number: a release stamp, not a change to the systems it owns."""
+    diff = subprocess.check_output(['git', 'diff', '--unified=0', baseline or 'HEAD', '--', path], cwd=ROOT, text=True, errors='replace')
+    lines = [l[1:].strip() for l in diff.splitlines() if l[:1] in '+-' and l[:3] not in ('+++', '---')]
+    return bool(lines) and all(re.fullmatch(r"const APP_VERSION='v\d+';?", l) for l in lines)
+
+
 def symbol_recommendations(changed):
     return sorted({check for pattern, checks in SYMBOL_CHECKS if re.search(pattern, changed) for check in checks})
 
 
-def recommend(paths, intent):
-    checks, notes = set(), []
+def recommend(paths, intent, stamped=()):
+    """stamped: files whose only change is the version number."""
+    checks, notes, unowned, visual = set(), [], [], []
     if not paths:
         return [], ['No changed files; select checks manually for previously committed work.']
     for path in paths:
@@ -108,7 +131,11 @@ def recommend(paths, intent):
             continue
         checks.add('boot')
         if p.suffix in ('.js', '.html', '.css'):
-            checks.update(('tutorial', 'camp', 'league', 'league-audit'))
+            if path in QUIET or path in stamped:
+                continue
+            checks.update(('league', 'league-audit'))
+            if path in BY_HAND:
+                notes.append(f'Run by hand: {BY_HAND[path]}')
             if intent == 'refactor':
                 checks.update(('same', 'screens'))
             elif intent == 'gameplay' and p.suffix != '.css':
@@ -116,11 +143,17 @@ def recommend(paths, intent):
             if intent != 'visual':
                 checks.update(FEATURES.get(path, ()))
                 if path == 'index.html' or (p.suffix == '.js' and path not in FEATURES):
-                    notes.append(f'Review affected systems and add their checks: {path}')
+                    unowned.append(path)
                     if path == 'index.html':
                         notes.append('index.html candidates: ' + ', '.join(BROAD))
             else:
-                notes.append(f'Confirm visual-only (no logic or state change): {path}')
+                visual.append(path)
         elif p.suffix not in ('.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.webmanifest', '.woff', '.woff2', '.mp3', '.wav'):
             notes.append(f'Review runtime/release dependencies: {path}')
+    if unowned:
+        notes.append('Review affected systems and add their checks: ' + ', '.join(unowned))
+    if visual:
+        notes.append('Confirm visual-only (no logic or state change): ' + ', '.join(visual))
+    if 'league' in checks and not {'tutorial', 'camp'} <= checks:
+        notes.append(CI_NOTE)
     return sorted(checks), notes

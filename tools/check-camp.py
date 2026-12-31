@@ -10,6 +10,7 @@ skipped. Corduroy's stops follow the tutorial's rules: under TUT_WORDS words, no
     python3 tools/check-camp.py            # add --shots DIR to save a screenshot of every stop
 """
 import asyncio, os, re, subprocess, sys, time, socket, argparse, importlib.util
+import browser
 PICK = int(os.environ.get('CAMP_PICK', '0'))  # which reply to pick at the end of the opening scene
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -35,8 +36,7 @@ async def main(shots):
     problems, seen, n = [], [], 0
     try:
         async with async_playwright() as p:
-            exe = os.environ.get('CHROME_PATH')
-            b = await p.chromium.launch(**({'executable_path': exe} if exe else {}))
+            b = await p.chromium.launch(**browser.options())
             pg = await b.new_page(viewport={'width': 390, 'height': 844})
             errs, warns = [], []
             pg.on('pageerror', lambda e: errs.append(str(e)))
