@@ -18,6 +18,9 @@ holding `window.RD_OFF=1`; `window.RD_ROOM=<$K/wk per swap>` tries another payro
 Seasons are 16 weeks, two a year; the redraft runs before S3.
 Current baseline (v937, the default command, seasons won S1/S2/S3, each +-.2):
     auto .92/.71/.46   random .62/.38/.42
+v1185 (light drafts cut the first TV deal by 60% of the room left, easing as signings fill it; drafted deals 8-52 weeks), Normal:
+    auto .62/.67/.42   random .17/.58/.17 (the bot banks ~$760K before it signs anyone)
+    random with --reserve .4, a newcomer who spends the savings, --seasons 1: .58 (112 games; v1184 .78, 32 games)
 Older baseline (v902, Normal, 24 games, --strats auto,random --seasons 4, seasons won S1/S2/S3; S4 doesn't finish):
     auto .88/.88/.50   random .58/.71/.21   (v900, the redraft on Season 2's fans only: auto .75/.83/.42, random .62/.58/.12)
 Older baseline (v828, 40-week seasons, 32 games, --seasons 3):
