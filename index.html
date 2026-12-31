@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1183';
+const APP_VERSION='v1184';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -1897,10 +1897,12 @@ const momNum=v=>`${v>0?'+':'−'}${Math.abs(v)}`.replace('.5','½').replace(/0½
 const momDial=v=>{const at=(d,r)=>{const t=(d-90)*Math.PI/180;return `${(16+r*Math.cos(t)).toFixed(1)} ${(16.5+r*Math.sin(t)).toFixed(1)}`};
  const arc=(a,b,c)=>`<path class="${c}" d="M${at(a,12.8)}A12.8 12.8 0 0 1 ${at(b,12.8)}"/>`,k=clamp(v,-MOM_MAX,MOM_MAX)/MOM_MAX,sweep=6+84*Math.abs(k),n=k*74;
  return `<svg class="momd ${v>0?'mhot':v<0?'mcold':''}" viewBox="0 0 32 20" aria-hidden="true">${arc(-90,-6,'t')}${arc(6,90,'t')}${v>0?arc(6,sweep,'f'):v<0?arc(-sweep,-6,'f'):''}<path class="n" d="M${at(n-90,2.3)}L${at(n,9.6)}L${at(n+90,2.3)}z"/><circle class="n" cx="16" cy="16.5" r="2.9"/></svg>`};
+/* a winner already at the top: the full dial with no change in front of it */
+const momFull=()=>`<span class="momc mhot" title="Momentum already at the top">${momDial(MOM_MAX)}</span>`;
 const momChip=(v,who='')=>`<span class="momc ${v>0?'mhot':'mcold'}" title="Momentum ${momNum(v)}">${who?`<em>${who}</em>`:''}${momNum(v)}${momDial(v)}</span>`;
 /* what momentum does to popularity: a hot wrestler gains extra when they win, a cold one drops when they lose clean. It never touches
    how good a match is. by is the change this result makes, so a preview can ask before it airs */
-const MOM_GAIN=.2,MOM_COST=.12,MOM_POP=35;
+const MOM_GAIN=.6,MOM_COST=.12,MOM_POP=35;
 function momPop(w,won,by=0){const v=(w.mom||0)+by;
  return won?v>=MOM_HOT?MOM_GAIN*v*(1-w.pop/110):0:v<=-MOM_HOT&&w.pop>=MOM_POP?MOM_COST*v:0}
 /* who takes a clean loss in this match */

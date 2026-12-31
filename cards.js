@@ -150,7 +150,7 @@ function fzCard(w,o,x){const {pic,num,t,cw,cc,hb,gl}=x,nm=o.name||w.name;
  const word=md?`<span class="tcc ${md[1]}" title="${esc(md[0])}">${mf?moodWord(w.mor)[0]:esc(md[0])}</span>`:inl?`<span class="tcc ${rc}">${esc(rest)}</span>`:'',say=o.tab||(inl?'':rest),sc=o.tab?o.tabc||'':'inf '+rc;
  const reserve=(sh?o.lit?.31:.28:0)+(word?md?mf?.16:.28:rest.length*.052:0);
  const stack=!!(word||hurt||st.includes('→')),N=fzName(nm,reserve,stack);
- return [N.k,`<div class="tcf ${pic?'ph':''}">${pic?`<div class="tcp">${pic}</div>`:`<div class="tcg">${esc(initials(w.name))}</div>`}${typeof propsHtml==='function'?propsHtml(w,o):''}${typeof fgTag==='function'&&!o.nofg?(o.pair&&typeof pairChip==='function'?fgTag(w,'tcfg').replace(/<\/span>$/,pairChip(o.pair)+'</span>'):fgTag(w,'tcfg')).replace(/(<\/span>)?$/,(num&&!o.booked?momMark(w):'')+'$1'):''}${hb}${gl&&!gl.ace?`<span class="tcgo${gl.on?' on':''}" title="${esc(gl.say)}">🎯 ${esc(gl.n)}</span>`:''}<div class="tcb"><div class="tcstrp">${say?`<span class="tct ${sc}">${t?fzTab(say):`<span>${esc(say)}</span>`}</span>`:t?`<i class="tcbelt" style="${fzFs(t.n,.525,.095,.03)}">${esc(t.n)}</i>`:''}${t?beltPic(t):''}</div><div class="tcr1" data-reserve="${reserve}"${stack?' data-stack':''}>${N.f}${word}${sh}</div>${N.b}${tcStrip(w,o.lit,o.crowd)}</div></div>`]}
+ return [N.k,`<div class="tcf ${pic?'ph':''}">${pic?`<div class="tcp">${pic}</div>`:`<div class="tcg">${esc(initials(w.name))}</div>`}${typeof propsHtml==='function'?propsHtml(w,o):''}${typeof fgTag==='function'&&!o.nofg?(o.pair&&typeof pairChip==='function'?fgTag(w,'tcfg').replace(/<\/span>$/,pairChip(o.pair)+'</span>'):fgTag(w,'tcfg')).replace(/(<\/span>)?$/,(num?momMark(w):'')+'$1'):''}${hb}${gl&&!gl.ace?`<span class="tcgo${gl.on?' on':''}" title="${esc(gl.say)}">🎯 ${esc(gl.n)}</span>`:''}<div class="tcb"><div class="tcstrp">${say?`<span class="tct ${sc}">${t?fzTab(say):`<span>${esc(say)}</span>`}</span>`:t?`<i class="tcbelt" style="${fzFs(t.n,.525,.095,.03)}">${esc(t.n)}</i>`:''}${t?beltPic(t):''}</div><div class="tcr1" data-reserve="${reserve}"${stack?' data-stack':''}>${N.f}${word}${sh}</div>${N.b}${tcStrip(w,o.lit,o.crowd)}</div></div>`]}
 /* v625: a New Haircut payoff leaves the wrestler in the purple wig for good (w.wig, or a haircut payoff in the arc log for saves before it was kept; -1 once another arc's hairstyle replaced it). props.js draws it with the other arc props */
 function wigOn(w){return !!(w&&(w.wig>0||w.wig==null&&S&&(S.arcLog||[]).some(e=>e.k==='haircut'&&e.a===w.id)))}
 window.wigOn=wigOn;
@@ -769,9 +769,11 @@ function tcPipLine(d,sh){try{if(!d||typeof mdOf!=='function'||typeof segH!=='fun
  let cost='';if(st!=='std'&&S0){const bits=[];const pr=stipPrice(st,'p');if(pr>0)bits.push(money(pr));if(pr>0&&typeof bgCommit==='function'&&bgCommit(d,'p')){const a=bgAdvEst('p');if(a>0)bits.push(`🏦 Network fronts up to ${money(a)}`)}if((S0.f||0)>=10)bits.push('Very tiring');else if((S0.f||0)>=4)bits.push('Tiring');if((S0.inj||1)>=1.25){const prior=preFat(d,sh.ppv);if(d.sides.flat().some(id=>injOdds(S.w[id].fat+(prior?.[id]||0))>0))bits.push('Higher injury risk for worn-down wrestlers')}if(bits.length)cost=`<span class="tcpc">${esc(S0.n)}: ${esc(bits.join(' · '))}</span>`}
   return `${typeof pairPlate==='function'?pairPlate(d):''}<div class="tcpl" aria-label="How the match reads"><span>Basics${segH(x.p.basics)}</span><span>Story${segH(x.p.story)}</span><span>Spectacle${segH(x.p.big)}</span><span>Star power${segH(x.p.star)}</span>${cost}</div>`}catch(e){return ''}}
 const goalOf=(w,promo,main)=>typeof trCardGoal==='function'?trCardGoal(w,promo,main):null;
-/* what this result does to a side's momentum: +1 or -1 and the dial beside its Win label, nothing when it holds. [chip, words for a screen reader] */
+/* what this result does to a side's momentum: +1 or -1 and the dial beside its Win label, the full dial for a winner already at the top,
+   nothing when it holds. [chip, words for a screen reader] */
 function momSide(m,plan,j){const v=m.sides[j].map(id=>plan[id]||0).reduce((a,b)=>Math.abs(b)>Math.abs(a)?b:a,0);
- return v?[momChip(v),`, momentum ${momNum(v)}`]:['','']}
+ if(v)return [momChip(v),`, momentum ${momNum(v)}`];
+ return j===m.winner&&m.sides[j].some(id=>W_(id)&&(W_(id).mom||0)>=MOM_MAX)?[momFull(),', momentum already at the top']:['','']}
 /* the popularity being hot or cold brings or costs this wrestler with the result as booked: their P lights up green or red */
 const momCrowd=(m,id)=>{const won=(m.sides[m.winner]||[]).includes(id);return won||cleanLosers(m).includes(id)?momPop(W_(id),won,momTo(W_(id),won?1:-1)):0};
 function slotHtml(i){const c=card(),sl=c[i];let act=i===TC.act&&!locked();const m=cur(i);const promo=sl.k==='promo';
@@ -782,7 +784,7 @@ function slotHtml(i){const c=card(),sl=c[i];let act=i===TC.act&&!locked();const 
  const pr=!promo&&sl.d&&typeof promiseOf==='function'?promiseOf(sl.d):null;
  const ro=!promo&&roV(sl),tr=ro&&!!sl.d.tour,fl=ro&&!tr,op=!promo&&!!m&&m.type==='open'&&!(m.open&&m.open.who);const fin=!promo&&sl.d&&!sl.d.nc&&(ro?tr&&sl.d.sides.every(s=>s.length):typeof cwOk==='function'&&cwOk(sl.d));const pins=fin&&!ro?pinCands(sl.d):[];const pinNow=pins.length>=2?pinOf(sl.d):null;const can=!locked();const moms=fin&&(!ro||tr)&&!op?momPlan(sl.d):null;
  const onC=(id)=>{if(!W_(id))return '';const d=sl.d;let cls='';if(fl&&!d.nc&&(d.sides[d.winner]||[]).includes(id))cls='win';if(fin){const si=d.sides.findIndex(x=>x.includes(id));if(si===d.winner)cls='win';else if(pinNow===id)cls='pinned'}
-  const c=tcCard(W_(id),{lit:promo?'m':'r',goal:goalOf(W_(id),promo,main),attr:tr?`data-tcro="${i}"`:`data-tcon="${i}"`,cls,booked:true,crowd:moms?momCrowd(d,id):0});
+  const c=tcCard(W_(id),{lit:promo?'m':'r',goal:goalOf(W_(id),promo,main),attr:tr?`data-tcro="${i}"`:`data-tcon="${i}"`,cls,crowd:moms?momCrowd(d,id):0});
   /* who takes the pin: a toggle under each card on the losing side(s), when there's more than one to choose from */
   if(pinNow&&pins.includes(id))return `<div class="tccol">${c}<button class="tcpin ${pinNow===id?'on':''}" ${can?'':'disabled'} data-tcpin="${i}|${id}" aria-pressed="${pinNow===id}" aria-label="${esc(W_(id).name)} takes the pin">${pinNow===id?'Takes the pin':'Pin'}</button></div>`;
   return c};
