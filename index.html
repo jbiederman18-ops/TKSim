@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1190';
+const APP_VERSION='v1191';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -1891,7 +1891,7 @@ function matchSub(m){if(isSp(m))return `${spName(m)} · ${m.sides.length} entran
 function vsLine(m){if(ocPending(m)){const I=ocIssuer(m);return I?`${I.name}'s open challenge`:'Open challenge'}if(isSp(m))return `${spName(m)}: `+m.sides.map(s=>s[0]&&S.w[s[0]]?S.w[s[0]].name:'TBD').join(', ');return m.sides.map(s=>s.every(Boolean)?sideName(s):'TBD').join(' vs ')}
 /* ---- momentum: each wrestler's hot or cold streak, -5 to 5 (w.mom). Everything that changes it goes through momMove, which
    remembers the last change for the profile (w.momy). momPlan says what a booked match will do, for the Book screen. */
-const MOM_MAX=5,MOM_HOT=2;
+const MOM_MAX=5,MOM_HOT=2,MOM_NEAR=1;/* MOM_NEAR: close enough to hot or cold for a faded dial on the card */
 const momTo=(w,d)=>clamp((w.mom||0)+d,-MOM_MAX,MOM_MAX)-(w.mom||0);
 function momMove(w,d,why){const by=momTo(w,d);if(!by)return;w.mom=(w.mom||0)+by;w.momy={d:by,t:why}}
 const momWord=v=>v>=4?'Red hot':v>=MOM_HOT?'Hot':v>0?'Warm':v===0?'Even':v>-MOM_HOT?'Cooling off':v>-4?'Cold':'Ice cold';
