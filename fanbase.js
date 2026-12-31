@@ -785,10 +785,10 @@ function fbBookCoverage(card,show){
   out[g].level=total>=1&&gap>=0?2:total>0?1:0;
   if(gap<0)top.filter(entry=>entry.quality<expect).forEach(({i,sg,rating})=>{
    const tired=rating?.bd.parts.some(([name,value])=>name==='Tired legs'&&value<=-2);
-   const text=sg.k==='promo'?'This promo may fall short for this crowd. Stronger mic work or a hotter rivalry could help.':tired?
-    'Tired wrestlers could hold this match back. Try a fresher pairing.':
-    'This matchup fits this crowd, but it may fall short of their usual standard. Try stronger in-ring wrestlers or build the rivalry.';
-   note(g,'bad',text,i);
+   const text=sg.k==='promo'?'Stronger mic work or a hotter rivalry could make this promo a bigger draw for this crowd.':tired?
+    'A fresher pairing could make this match a bigger draw for this crowd.':
+    'Building the rivalry or booking a stronger in-ring pairing could draw more of this crowd.';
+   note(g,'muted',text,i);
   });
   if(out[g].level===2)top.filter(entry=>entry.quality>=expect).forEach(({i})=>
    note(g,'good','This booking looks strong enough for this crowd',i));
