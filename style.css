@@ -1726,8 +1726,8 @@ html.lk-hy .ht-card-key p{margin:2px 0 0;color:var(--text)}
 html.lk-hy :is(.ht-pin,.ht-key-number){display:grid;place-items:center;width:18px;height:18px;background:#131216;color:var(--gold2);border:1px solid currentColor;font-size:11px;font-weight:800;line-height:1}
 html.lk-hy .ht-pin{position:absolute;right:-23px;top:var(--pin-y);transform:translateY(-50%)}
 html.lk-hy .ht-pin::before{content:"";position:absolute;right:100%;width:6px;height:1px;background:currentColor}
-html.lk-hy :is(.ht-pin-1,.ht-pin-2,.ht-pin-5,.ht-pin-8,.ht-pin-10){right:auto;left:-23px}
-html.lk-hy :is(.ht-pin-1,.ht-pin-2,.ht-pin-5,.ht-pin-8,.ht-pin-10)::before{right:auto;left:100%}
+html.lk-hy :is(.ht-pin-1,.ht-pin-2,.ht-pin-5,.ht-pin-8){right:auto;left:-23px}
+html.lk-hy :is(.ht-pin-1,.ht-pin-2,.ht-pin-5,.ht-pin-8)::before{right:auto;left:100%}
 html.lk-hy .ht-pin-1{--pin-y:7%}
 html.lk-hy .ht-pin-2{--pin-y:23%}
 html.lk-hy .ht-pin-3{--pin-y:9%}
@@ -1737,9 +1737,6 @@ html.lk-hy .ht-pin-6{--pin-y:57%}
 html.lk-hy .ht-pin-7{--pin-y:71%}
 html.lk-hy .ht-pin-8{--pin-y:86%}
 html.lk-hy .ht-pin-9{--pin-y:93%}
-html.lk-hy .ht-pin-10{--pin-y:calc(100% + 21px)}
-html.lk-hy .ht-card-example{margin-bottom:38px}
-html.lk-hy .ht-win{position:absolute;left:0;right:0;top:calc(100% + 8px)}
 html.lk-hy .ht-topic{border-top:1px solid var(--line);padding:0 8px}
 html.lk-hy .ht-topic>summary{cursor:pointer;padding:10px 0;font:700 18px/1.2 'BC',sans-serif;color:var(--text)}
 html.lk-hy .ht-topic p{line-height:1.45;margin:0 0 12px}

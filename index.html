@@ -45,7 +45,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1191';
+const APP_VERSION='v1192';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -1890,7 +1890,7 @@ function matchText(m){if(m.nc)return m.sides.map(sideName).join(' vs ')+' — No
 function matchSub(m){if(isSp(m))return `${spName(m)} · ${m.sides.length} entrants${m.type==='mitb'?' · Ladder match':''}${m.cash?' · 💼 Cash-in':''}`;return (m.bo?'💥 Blow-off · ':'')+(m.cash?'💼 Cash-in · ':'')+(m.tour&&TOURS[m.tour.k]?TOURS[m.tour.k].n+' · '+m.tour.lab+' · ':'')+MT[m.type].n+(stipKey(m)!=='std'?' · '+STIPS[m.stip].n:'')+(m.title?' · '+S.titles[m.title].n+' title':'')+(finOf(m)!=='clean'?' · '+FINS[finOf(m)].n:'')}
 function vsLine(m){if(ocPending(m)){const I=ocIssuer(m);return I?`${I.name}'s open challenge`:'Open challenge'}if(isSp(m))return `${spName(m)}: `+m.sides.map(s=>s[0]&&S.w[s[0]]?S.w[s[0]].name:'TBD').join(', ');return m.sides.map(s=>s.every(Boolean)?sideName(s):'TBD').join(' vs ')}
 /* ---- momentum: each wrestler's hot or cold streak, -5 to 5 (w.mom). Everything that changes it goes through momMove, which
-   remembers the last change for the profile (w.momy). momPlan says what a booked match will do, for the Book screen. */
+   remembers the last change for the profile (w.momy). momPlan says what a booked match will do, for the Book screen's choices. */
 const MOM_MAX=5,MOM_HOT=2,MOM_NEAR=1;/* MOM_NEAR: close enough to hot or cold for a faded dial on the card */
 const momTo=(w,d)=>clamp((w.mom||0)+d,-MOM_MAX,MOM_MAX)-(w.mom||0);
 function momMove(w,d,why){const by=momTo(w,d);if(!by)return;w.mom=(w.mom||0)+by;w.momy={d:by,t:why}}
@@ -1902,8 +1902,10 @@ const momDial=v=>{const at=(d,r)=>{const t=(d-90)*Math.PI/180;return `${(16+r*Ma
  const arc=(a,b,c)=>`<path class="${c}" d="M${at(a,12.8)}A12.8 12.8 0 0 1 ${at(b,12.8)}"/>`,k=clamp(v,-MOM_MAX,MOM_MAX)/MOM_MAX,sweep=6+84*Math.abs(k),n=k*74;
  return `<svg class="momd ${v>0?'mhot':v<0?'mcold':''}" viewBox="0 0 32 20" aria-hidden="true">${arc(-90,-6,'t')}${arc(6,90,'t')}${v>0?arc(6,sweep,'f'):v<0?arc(-sweep,-6,'f'):''}<path class="n" d="M${at(n-90,2.3)}L${at(n,9.6)}L${at(n+90,2.3)}z"/><circle class="n" cx="16" cy="16.5" r="2.9"/></svg>`};
 /* a winner already at the top: the full dial with no change in front of it */
-const momFull=()=>`<span class="momc mhot" title="Momentum already at the top">${momDial(MOM_MAX)}</span>`;
+const momFull=(who='')=>`<span class="momc mhot" title="Momentum already at the top">${who?`<em>${who}</em>`:''}${momDial(MOM_MAX)}</span>`;
 const momChip=(v,who='')=>`<span class="momc ${v>0?'mhot':'mcold'}" title="Momentum ${momNum(v)}">${who?`<em>${who}</em>`:''}${momNum(v)}${momDial(v)}</span>`;
+/* someone whose momentum a choice protects: 0 and the needle straight up */
+const momKeep=who=>`<span class="momc" title="Momentum stays the same">${who?`<em>${who}</em>`:''}0${momDial(0)}</span>`;
 /* what momentum does to popularity: a hot wrestler gains extra when they win, a cold one drops when they lose clean. It never touches
    how good a match is. by is the change this result makes, so a preview can ask before it airs */
 const MOM_GAIN=.6,MOM_COST=.12,MOM_POP=35;
