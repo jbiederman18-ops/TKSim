@@ -307,6 +307,16 @@ Jacy Jayne|chaos
 Lainey Reid|blood
 Kiana James|chaos
 Piper Niven|beef
+Anthony Bowens|chaos
+Grayson Waller|chaos
+Zilla Fatu|beef
+Noam Dar|tech
+Romeo Moreno|tech
+Shiloh Hill|chaos
+Kelani Jordan|flip
+Kendal Grey|tech
+Wren Sinclair|tech
+Izzi Dame|beef
 Leon Slater|flip
 Nic Nemeth|tech
 Frankie Kazarian|tech

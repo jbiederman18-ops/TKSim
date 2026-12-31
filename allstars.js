@@ -762,259 +762,259 @@ Miss Elizabeth|show
 Hiromu Takahashi|dare
 KENTA|hard
 Brie Bella|crowd`;
-/* durability (DUR_RAW format): name|durability|note — from each wrestler's real injury history */
-const AS_DUR=`Hulk Hogan|80|Main-evented for two decades with few long layoffs
-Stone Cold Steve Austin|45|The 1997 neck injury shaped the rest of his career
-The Rock|85|Rarely hurt; his schedule was cut by Hollywood, not his body
-John Cena|88|Came back early from a torn pec; almost never missed time
-Roman Reigns|80|Durable workhorse whose one long absence was illness, not injury
-Cody Rhodes|82|Wrestled Hell in a Cell with a torn pec and kept going
-The Undertaker|65|Thirty years of big-man bumps; hips and shoulders wore down late
-Ric Flair|90|The original sixty-minute man; survived a 1975 plane crash and kept going
-Brock Lesnar|78|Built like a tank; a few long breaks for UFC and illness
-Sting|80|Four decades with only a couple of serious injuries
-Randy Savage|78|Intense and athletic, with few long layoffs
-Andre the Giant|35|Acromegaly made his back and knees fail through the 80s
-Goldberg|55|Short prime, cut by a 2000 arm injury and later wear
-Shawn Michaels|40|The 1998 back injury retired him for four years
-CM Punk|60|Worked through years of nagging injuries; a torn triceps in 2024
-MJF|75|Young, with a couple of nagging injuries so far
-Bret Hart|70|Hardly ever hurt until the 1999 concussion that ended his career
-Triple H|60|Tore both quads, the first in 2001, and came back each time
-Ultimate Warrior|60|Short, all-out runs rather than a long grind
-Becky Lynch|75|Took a broken face at Survivor Series 2018 in her stride
-Seth Rollins|55|A torn ACL in 2015 and several knee and back scares
-Randy Orton|55|Back fusion in 2022 cost him a year and a half
-Rhea Ripley|70|A long run broken up by a 2024 shoulder injury
-Will Ospreay|62|Takes huge risks every night; neck trouble in 2025
-Trish Stratus|70|Retired young with a bad back, then returned for big matches
-Kurt Angle|40|Won Olympic gold with a broken freakin' neck and needed neck surgeries after
-Chris Jericho|85|Thirty-plus years and almost never on the shelf
-Jon Moxley|92|Works hurt and keeps showing up
-AJ Styles|78|Two decades of a demanding style with few long layoffs
-Kenny Omega|50|Diverticulitis and a long list of injuries in 2022–24
-Bryan Danielson|45|Neck and concussion problems forced a two-year retirement
-Hangman Adam Page|75|Hard-hitting style with no long layoffs
-Eddie Guerrero|45|Battled injury and addiction through his career
-Rey Mysterio|45|Many knee surgeries from decades of flying
-Mick Foley|60|Took the most frightening bumps in history and paid for it
-Edge|40|Neck fusion retired him for nine years
-Batista|55|Torn triceps and hamstrings kept interrupting his runs
-Jeff Hardy|40|Swantons off everything took a toll
-Dusty Rhodes|75|The American Dream was built for the long haul
-Sami Zayn|72|A shoulder surgery in 2015, otherwise steady
-Kevin Nash|35|Tore his quad and his triceps; injuries followed him everywhere
-Scott Hall|55|Personal struggles more than injuries cost him time
-Roddy Piper|78|A fighter who wrestled through it
-Rob Van Dam|65|Spinning risks with a surprisingly durable body
-Bray Wyatt|75|Steady until illness in 2023
-Swerve Strickland|75|Young and athletic with no major injuries
-Mercedes Moné|58|Broke her ankle in 2024 and returned
-Charlotte Flair|55|Tore her ACL and MCL in 2023
-Bianca Belair|72|A powerhouse who rarely misses time
-Toni Storm|70|A few short absences
-Booker T|70|A steady worker through his WCW and WWE runs
-Diamond Dallas Page|60|Hurt his back, then famously rebuilt it with yoga
-Big Show|65|Knees and hips gave out over a long career
-Kane|80|Remarkably durable for a big man over 25 years
-Ted DiBiase|60|A neck injury cut his in-ring career short
-Jake Roberts|50|Personal struggles more than injuries
-Ricky Steamboat|72|A back injury retired him in 1994
-Drew McIntyre|65|A neck injury and a few knee problems
-Kevin Owens|52|Neck surgery in 2025
-Samoa Joe|65|A long career with knee and foot injuries
-Big E|30|A 2022 broken neck ended his in-ring career
-Jey Uso|78|Tough and steady
-Gunther|88|Iron-bodied workhorse who rarely gets hurt
-Liv Morgan|65|A 2025 shoulder injury
-Shinsuke Nakamura|72|A few injuries over a long career
-Finn Bálor|60|Shoulder injury in 2016, as Universal champion
-AJ Lee|50|Neck damage pushed her into early retirement
-Chyna|65|A big, strong body
-Lita|45|Broke her neck in 2002 and later tore an ACL
-Owen Hart|80|Rarely hurt
-Curt Hennig|45|A back injury in 1991 cost him two years
-Rick Rude|30|A neck injury ended his career in 1994
-Vader|65|A heavy, punishing style
-Scott Steiner|60|A powerhouse who wore down late
-Rick Steiner|70|A tough amateur who stayed healthy
-Arn Anderson|55|A neck injury retired him in 1997
-Tully Blanchard|70|A tough, steady worker
-Barry Windham|50|A string of injuries in the 90s
-Magnum T.A.|40|A 1986 car accident ended his career at its height
-Ron Simmons|75|A former football player who held up well
-Terry Funk|80|The middle-aged and crazy legend who never stopped
-Davey Boy Smith|40|Back problems later in his career
-Bam Bam Bigelow|60|A big man who did moonsaults
-Junkyard Dog|60|Wore down in the late 80s
-Paul Orndorff|50|A nerve injury in his arm in 1986
-Bob Backlund|85|An amateur cardio machine
-Harley Race|70|One of the toughest men ever
-Greg Valentine|80|A tough, workmanlike veteran
-Tito Santana|85|Hardly ever hurt
-Hacksaw Jim Duggan|70|A tough, steady career
-Sgt. Slaughter|70|A tough veteran
-Iron Sheik|60|A powerful former amateur
-King Kong Bundy|60|A big man in a big-man era
-Honky Tonk Man|75|Kept his matches short
-Ricky Morton|70|Bled and bumped for years
-Robert Gibson|60|Knee problems
-Bobby Eaton|80|A smooth, reliable worker
-Road Warrior Hawk|65|A power style that wore him down
-Road Warrior Animal|60|A back injury in the early 90s
-Nikita Koloff|65|A power style that wore on his neck
-Kerry Von Erich|35|Lost his foot in a 1986 motorcycle crash
-Ax|60|Health problems ended his run in 1990
-Smash|70|A steady big man
-Rick Martel|75|A steady technician
-Jim Neidhart|70|A former football player
-Marty Jannetty|50|Hard-living years took their toll
-Sid|35|Broke his leg in 2001
-Yokozuna|40|His weight made it harder each year
-Great Muta|60|Knee surgeries from decades of moonsaults
-Brian Pillman|30|A 1996 car accident shattered his ankle
-X-Pac|50|A neck injury in the late 90s
-Goldust|72|A long career with few injuries
-Ken Shamrock|65|An MMA fighter's body
-Mark Henry|50|Leg and ankle injuries
-Road Dogg|65|Some down years in the 2000s
-Billy Gunn|70|Shoulder surgery in 1999
-Christian|60|Some concussions in the 2010s
-Matt Hardy|65|Takes chances but rarely gets hurt
-Bubba Ray Dudley|70|Took the table bumps he gave
-D-Von Dudley|75|A steady tag specialist
-Dean Malenko|70|A steady, careful worker
-Ultimo Dragon|40|Botched nerve surgery in 1998
-Konnan|45|Knee and hip problems
-Raven|65|Wrestled hurt for years
-Sabu|30|Barbed wire and dives off everything
-Taz|45|Neck problems cut his in-ring career
-Tommy Dreamer|80|The innovator of violence, still going
-The Sandman|70|Took cane shots and kept drinking
-Shane Douglas|60|An elbow injury slowed him
-Tajiri|70|Steady and safe
-Rhyno|55|A neck injury in 2001
-Masato Tanaka|80|An iron-headed brawler
-JBL|50|A back injury ended his career
-William Regal|60|Health problems in the 90s
-Umaga|65|A hard-hitting big man
-Bobby Lashley|75|An athlete who rarely gets hurt
-John Morrison|60|A risky style
-The Miz|90|Famously never injured
-Dolph Ziggler|60|Concussions in the 2010s
-Kofi Kingston|75|Rumble spots, rarely hurt
-Xavier Woods|55|An Achilles tear in 2019
-Sheamus|60|A few long absences
-Claudio Castagnoli|92|Swiss strongman who has rarely been on the shelf
-Braun Strowman|55|Some elbow and other injuries
-Ricochet|60|Concussions from a risky style
-Johnny Gargano|75|Steady
-Tommaso Ciampa|45|A torn ACL and neck surgery
-Adam Cole|40|A broken ankle and concussions
-Jimmy Uso|65|An ankle injury in 2019
-Matt Jackson|70|Superkicks for years
-Nick Jackson|70|Superkicks for years
-Dax Harwood|75|A tough tag specialist
-Cash Wheeler|78|Steady
-Darby Allin|95|Takes insane bumps and stunts, and almost never misses time
-Orange Cassidy|60|Neck and shoulder trouble in 2024
-Eddie Kingston|35|A 2024 leg injury
-Konosuke Takeshita|86|Wrestles constantly without breaking down
-Kazuchika Okada|75|A long, healthy run
-Malakai Black|60|A few short absences
-Rey Fénix|40|Several injuries from a risky style
-PAC|50|Missed most of a year in 2023–24
-Penta|65|Hard-hitting dives
-LA Knight|75|Steady
-Bron Breakker|85|A young powerhouse
-Jacob Fatu|70|Moonsaults at his size
-Logan Paul|60|A torn ACL in 2022
-Dominik Mysterio|80|Young and steady
-Christopher Daniels|70|A long, steady career
-Jeff Jarrett|70|A tough, long career
-Abyss|65|The monster who took thumbtack bumps
-Bobby Roode|70|Steady
-James Storm|70|Steady
-Alex Shelley|50|Injuries cost him time
-Chris Sabin|25|Several ACL tears
-Rikishi|55|A big man in a big-man era
-Wendi Richter|70|Steady
-Sensational Sherri|65|Took big bumps for others
-Alundra Blayze|70|Steady
-Bull Nakano|60|A hard, heavy style
-Luna Vachon|55|A tough brawler
-Sable|70|Kept her matches short
-Ivory|70|Steady
-Jacqueline|70|Steady
-Jazz|60|A few injuries
-Torrie Wilson|65|Back problems late in her run
-Stacy Keibler|65|Kept her matches short
-Molly Holly|75|Steady
-Victoria|65|Steady
-Gail Kim|70|Steady
-Awesome Kong|50|Neck and shoulder problems
-Mickie James|72|A long, steady career
-Melina|55|A few injuries
-Beth Phoenix|65|A broken jaw and a torn ACL
-Michelle McCool|60|Retired with a toe injury
-Natalya|88|Almost never misses time
-Candice Michelle|35|Collarbone breaks derailed her title run
-Eve Torres|70|Steady
-Nikki Bella|35|Neck surgery in 2016
-Paige|25|A 2017 neck injury retired her; she came back four years later
-Bayley|60|A torn ACL in 2021
-Asuka|60|A 2024 knee injury
-Alexa Bliss|55|A few concussions
-Iyo Sky|70|Steady
-Kairi Sane|45|Concussions
-Ronda Rousey|60|A broken hand in 2019
-Naomi|70|Steady
-Tiffany Stratton|80|Young and healthy
-Jade Cargill|75|Steady
-Roxanne Perez|75|Young and healthy
-Stephanie Vaquer|78|Steady
-Taya Valkyrie|70|Steady
-Athena|70|Steady
-Kelly Kelly|65|Steady
-Lyra Valkyria|75|Steady
-Antonio Inoki|85|Wrestled into his fifties
-Jumbo Tsuruta|55|Hepatitis B ended his top run in 1992
-Genichiro Tenryu|88|Kept wrestling until 65
-Riki Choshu|78|Steady over a very long career
-Tatsumi Fujinami|55|A serious back injury in 1989
-Tiger Mask|60|Walked away at his peak
-Mitsuharu Misawa|55|Years of dangerous bumps took their toll
-Kenta Kobashi|35|Wrecked knees, then cancer in 2006
-Toshiaki Kawada|62|A hard-hitting style with its share of injuries
-Akira Taue|70|Steady
-Jushin Thunder Liger|78|Wrestled for over three decades
-Shinya Hashimoto|45|Shoulder trouble cut his peak short
-Masahiro Chono|40|Chronic neck trouble
-Atsushi Onita|45|A bad knee, then years of exploding barbed wire
-Hiroshi Tanahashi|55|His knees caught up with him
-Tetsuya Naito|50|Knee trouble and an eye injury
-Kota Ibushi|45|A dislocated shoulder in 2021 and long absences
-Jun Akiyama|75|Steady over a long career
-Minoru Suzuki|86|Still wrestling in his fifties
-Chigusa Nagayo|70|Steady
-Lioness Asuka|70|Steady
-Manami Toyota|70|Wrestled a punishing schedule for decades
-Aja Kong|82|Still going decades later
-Akira Hokuto|30|Broke her neck in 1987
-Meiko Satomura|85|Wrestled at the top for three decades
-Mayu Iwatani|55|A few injuries
-Utami Hayashishita|70|Steady
-Kyoko Inoue|82|Wrestled for decades
-Jaguar Yokota|75|Steady
-Devil Masami|75|Steady
-Dynamite Kansai|70|A hard-hitting style
-Mayumi Ozaki|82|Still wrestling decades later
-Megumi Kudo|50|Retired in 1997 after years of deathmatches
-Lady Apache|85|Wrestled for decades
-Miss Elizabeth|80|Rarely wrestled
-Hiromu Takahashi|50|Broke his neck in 2018
-KENTA|55|Several long injury layoffs
-Brie Bella|60|Steady`;
+/* durability (DUR_RAW format): name|durability */
+const AS_DUR=`Hulk Hogan|80
+Stone Cold Steve Austin|45
+The Rock|85
+John Cena|88
+Roman Reigns|80
+Cody Rhodes|82
+The Undertaker|65
+Ric Flair|90
+Brock Lesnar|78
+Sting|80
+Randy Savage|78
+Andre the Giant|35
+Goldberg|55
+Shawn Michaels|40
+CM Punk|60
+MJF|75
+Bret Hart|70
+Triple H|60
+Ultimate Warrior|60
+Becky Lynch|75
+Seth Rollins|55
+Randy Orton|55
+Rhea Ripley|70
+Will Ospreay|62
+Trish Stratus|70
+Kurt Angle|40
+Chris Jericho|85
+Jon Moxley|92
+AJ Styles|78
+Kenny Omega|50
+Bryan Danielson|45
+Hangman Adam Page|75
+Eddie Guerrero|45
+Rey Mysterio|45
+Mick Foley|60
+Edge|40
+Batista|55
+Jeff Hardy|40
+Dusty Rhodes|75
+Sami Zayn|72
+Kevin Nash|35
+Scott Hall|55
+Roddy Piper|78
+Rob Van Dam|65
+Bray Wyatt|75
+Swerve Strickland|75
+Mercedes Moné|58
+Charlotte Flair|55
+Bianca Belair|72
+Toni Storm|70
+Booker T|70
+Diamond Dallas Page|60
+Big Show|65
+Kane|80
+Ted DiBiase|60
+Jake Roberts|50
+Ricky Steamboat|72
+Drew McIntyre|65
+Kevin Owens|52
+Samoa Joe|65
+Big E|30
+Jey Uso|78
+Gunther|88
+Liv Morgan|65
+Shinsuke Nakamura|72
+Finn Bálor|60
+AJ Lee|50
+Chyna|65
+Lita|45
+Owen Hart|80
+Curt Hennig|45
+Rick Rude|30
+Vader|65
+Scott Steiner|60
+Rick Steiner|70
+Arn Anderson|55
+Tully Blanchard|70
+Barry Windham|50
+Magnum T.A.|40
+Ron Simmons|75
+Terry Funk|80
+Davey Boy Smith|40
+Bam Bam Bigelow|60
+Junkyard Dog|60
+Paul Orndorff|50
+Bob Backlund|85
+Harley Race|70
+Greg Valentine|80
+Tito Santana|85
+Hacksaw Jim Duggan|70
+Sgt. Slaughter|70
+Iron Sheik|60
+King Kong Bundy|60
+Honky Tonk Man|75
+Ricky Morton|70
+Robert Gibson|60
+Bobby Eaton|80
+Road Warrior Hawk|65
+Road Warrior Animal|60
+Nikita Koloff|65
+Kerry Von Erich|35
+Ax|60
+Smash|70
+Rick Martel|75
+Jim Neidhart|70
+Marty Jannetty|50
+Sid|35
+Yokozuna|40
+Great Muta|60
+Brian Pillman|30
+X-Pac|50
+Goldust|72
+Ken Shamrock|65
+Mark Henry|50
+Road Dogg|65
+Billy Gunn|70
+Christian|60
+Matt Hardy|65
+Bubba Ray Dudley|70
+D-Von Dudley|75
+Dean Malenko|70
+Ultimo Dragon|40
+Konnan|45
+Raven|65
+Sabu|30
+Taz|45
+Tommy Dreamer|80
+The Sandman|70
+Shane Douglas|60
+Tajiri|70
+Rhyno|55
+Masato Tanaka|80
+JBL|50
+William Regal|60
+Umaga|65
+Bobby Lashley|75
+John Morrison|60
+The Miz|90
+Dolph Ziggler|60
+Kofi Kingston|75
+Xavier Woods|55
+Sheamus|60
+Claudio Castagnoli|92
+Braun Strowman|55
+Ricochet|60
+Johnny Gargano|75
+Tommaso Ciampa|45
+Adam Cole|40
+Jimmy Uso|65
+Matt Jackson|70
+Nick Jackson|70
+Dax Harwood|75
+Cash Wheeler|78
+Darby Allin|95
+Orange Cassidy|60
+Eddie Kingston|35
+Konosuke Takeshita|86
+Kazuchika Okada|75
+Malakai Black|60
+Rey Fénix|40
+PAC|50
+Penta|65
+LA Knight|75
+Bron Breakker|85
+Jacob Fatu|70
+Logan Paul|60
+Dominik Mysterio|80
+Christopher Daniels|70
+Jeff Jarrett|70
+Abyss|65
+Bobby Roode|70
+James Storm|70
+Alex Shelley|50
+Chris Sabin|25
+Rikishi|55
+Wendi Richter|70
+Sensational Sherri|65
+Alundra Blayze|70
+Bull Nakano|60
+Luna Vachon|55
+Sable|70
+Ivory|70
+Jacqueline|70
+Jazz|60
+Torrie Wilson|65
+Stacy Keibler|65
+Molly Holly|75
+Victoria|65
+Gail Kim|70
+Awesome Kong|50
+Mickie James|72
+Melina|55
+Beth Phoenix|65
+Michelle McCool|60
+Natalya|88
+Candice Michelle|35
+Eve Torres|70
+Nikki Bella|35
+Paige|25
+Bayley|60
+Asuka|60
+Alexa Bliss|55
+Iyo Sky|70
+Kairi Sane|45
+Ronda Rousey|60
+Naomi|70
+Tiffany Stratton|80
+Jade Cargill|75
+Roxanne Perez|75
+Stephanie Vaquer|78
+Taya Valkyrie|70
+Athena|70
+Kelly Kelly|65
+Lyra Valkyria|75
+Antonio Inoki|85
+Jumbo Tsuruta|55
+Genichiro Tenryu|88
+Riki Choshu|78
+Tatsumi Fujinami|55
+Tiger Mask|60
+Mitsuharu Misawa|55
+Kenta Kobashi|35
+Toshiaki Kawada|62
+Akira Taue|70
+Jushin Thunder Liger|78
+Shinya Hashimoto|45
+Masahiro Chono|40
+Atsushi Onita|45
+Hiroshi Tanahashi|55
+Tetsuya Naito|50
+Kota Ibushi|45
+Jun Akiyama|75
+Minoru Suzuki|86
+Chigusa Nagayo|70
+Lioness Asuka|70
+Manami Toyota|70
+Aja Kong|82
+Akira Hokuto|30
+Meiko Satomura|85
+Mayu Iwatani|55
+Utami Hayashishita|70
+Kyoko Inoue|82
+Jaguar Yokota|75
+Devil Masami|75
+Dynamite Kansai|70
+Mayumi Ozaki|82
+Megumi Kudo|50
+Lady Apache|85
+Miss Elizabeth|80
+Hiromu Takahashi|50
+KENTA|55
+Brie Bella|60`;
 /* eras (8 80s · 9 90s · 0 00s · 1 10s · 2 20s) and promotions (W WWF/WWE · C WCW/NWA · E ECW · T TNA · A AEW), for filters */
 const AS_ERA={'hulk-hogan':['890','WCT'],'stone-cold-steve-austin':['90','WCE'],'the-rock':['901','W'],'john-cena':['012','W'],'roman-reigns':['12','W'],'cody-rhodes':['012','WA'],'the-undertaker':['9012','W'],'ric-flair':['89','CW'],'brock-lesnar':['0112','W'],'sting':['89012','CTWA'],'randy-savage':['89','WC'],'andre-the-giant':['8','W'],'goldberg':['90','WC'],'shawn-michaels':['8901','W'],'cm-punk':['0122','WA'],'mjf':['2','A'],'bret-hart':['89','WC'],'triple-h':['9012','W'],'ultimate-warrior':['89','W'],'becky-lynch':['12','W'],'seth-rollins':['12','W'],'randy-orton':['012','W'],'rhea-ripley':['12','W'],'will-ospreay':['12','A'],'trish-stratus':['01','W'],'kurt-angle':['01','WT'],'chris-jericho':['9012','CWA'],'jon-moxley':['12','WA'],'aj-styles':['012','TWA'],'kenny-omega':['12','A'],'bryan-danielson':['0122','WA'],'hangman-adam-page':['2','A'],'eddie-guerrero':['90','CEW'],'rey-mysterio':['9012','CEW'],'mick-foley':['90','CEW'],'edge':['9012','WA'],'batista':['01','W'],'jeff-hardy':['9012','WT'],'dusty-rhodes':['8','C'],'sami-zayn':['12','W'],'kevin-nash':['90','WC'],'scott-hall':['90','WC'],'roddy-piper':['89','WC'],'rob-van-dam':['9012','EWT'],'bray-wyatt':['12','W'],'swerve-strickland':['2','A'],'mercedes-mone':['12','WA'],'charlotte-flair':['12','W'],'bianca-belair':['12','W'],'toni-storm':['12','WA'],'booker-t':['90','CW'],'diamond-dallas-page':['90','CW'],'big-show':['9012','CWA'],'kane':['9012','W'],'ted-dibiase':['8','W'],'jake-roberts':['89','W'],'ricky-steamboat':['89','CW'],'drew-mcintyre':['0122','WT'],'kevin-owens':['12','W'],'samoa-joe':['0122','TWA'],'big-e':['12','W'],'jey-uso':['12','W'],'gunther':['2','W'],'liv-morgan':['12','W'],'shinsuke-nakamura':['12','W'],'finn-balor':['12','W'],'aj-lee':['1','W'],'chyna':['90','W'],'lita':['01','W'],'owen-hart':['89','W'],'curt-hennig':['89','WC'],'rick-rude':['89','WC'],'vader':['9','CW'],'scott-steiner':['90','CWT'],'rick-steiner':['89','CW'],'arn-anderson':['89','CW'],'tully-blanchard':['8','CW'],'barry-windham':['89','CW'],'magnum-t-a':['8','C'],'ron-simmons':['90','CWE'],'terry-funk':['89','CEW'],'davey-boy-smith':['89','W'],'bam-bam-bigelow':['89','WEC'],'junkyard-dog':['8','W'],'paul-orndorff':['89','WC'],'bob-backlund':['8','W'],'harley-race':['8','CW'],'greg-valentine':['8','W'],'tito-santana':['8','W'],'hacksaw-jim-duggan':['89','WC'],'sgt-slaughter':['89','W'],'iron-sheik':['8','W'],'king-kong-bundy':['8','W'],'honky-tonk-man':['8','W'],'ricky-morton':['8','C'],'robert-gibson':['8','C'],'bobby-eaton':['89','C'],'road-warrior-hawk':['89','CW'],'road-warrior-animal':['89','CW'],'nikita-koloff':['8','C'],'kerry-von-erich':['8','W'],'ax':['8','W'],'smash':['89','W'],'rick-martel':['89','W'],'jim-neidhart':['89','W'],'marty-jannetty':['89','W'],'sid':['9','WC'],'yokozuna':['9','W'],'great-muta':['89','C'],'brian-pillman':['9','CEW'],'x-pac':['90','WC'],'goldust':['9012','WCA'],'ken-shamrock':['9','W'],'mark-henry':['9012','W'],'road-dogg':['90','WT'],'billy-gunn':['9012','WTA'],'christian':['9012','WTA'],'matt-hardy':['9012','WTA'],'bubba-ray-dudley':['9012','EWT'],'d-von-dudley':['901','EWT'],'dean-malenko':['9','ECW'],'ultimo-dragon':['90','CW'],'konnan':['9','CEW'],'raven':['90','ECWT'],'sabu':['90','ECWT'],'taz':['90','EW'],'tommy-dreamer':['9012','EWT'],'the-sandman':['90','ECW'],'shane-douglas':['90','ECWT'],'tajiri':['0','EW'],'rhyno':['901','EWT'],'masato-tanaka':['90','E'],'jbl':['90','W'],'william-regal':['9012','CW'],'umaga':['0','W'],'bobby-lashley':['0122','WTA'],'john-morrison':['012','WA'],'the-miz':['012','W'],'dolph-ziggler':['0122','WT'],'kofi-kingston':['012','W'],'xavier-woods':['12','W'],'sheamus':['012','W'],'claudio-castagnoli':['122','WA'],'braun-strowman':['12','W'],'ricochet':['12','WA'],'johnny-gargano':['12','W'],'tommaso-ciampa':['12','W'],'adam-cole':['122','WA'],'jimmy-uso':['12','W'],'matt-jackson':['12','A'],'nick-jackson':['12','A'],'dax-harwood':['12','WA'],'cash-wheeler':['12','WA'],'darby-allin':['2','A'],'orange-cassidy':['2','A'],'eddie-kingston':['2','A'],'konosuke-takeshita':['2','A'],'kazuchika-okada':['2','A'],'malakai-black':['12','WA'],'rey-fenix':['12','AW'],'pac':['12','WA'],'penta':['12','AW'],'la-knight':['12','TW'],'bron-breakker':['2','W'],'jacob-fatu':['2','W'],'logan-paul':['2','W'],'dominik-mysterio':['2','W'],'christopher-daniels':['0122','TA'],'jeff-jarrett':['90122','WCTA'],'abyss':['01','T'],'bobby-roode':['01','TW'],'james-storm':['01','T'],'alex-shelley':['012','TWA'],'chris-sabin':['012','TA'],'rikishi':['90','W'],'wendi-richter':['8','W'],'sensational-sherri':['89','WC'],'alundra-blayze':['9','WC'],'bull-nakano':['9','WC'],'luna-vachon':['9','WE'],'sable':['9','W'],'ivory':['90','W'],'jacqueline':['90','WC'],'jazz':['90','EW'],'torrie-wilson':['0','CW'],'stacy-keibler':['0','CW'],'molly-holly':['90','CW'],'victoria':['01','WT'],'gail-kim':['01','WT'],'awesome-kong':['01','TW'],'mickie-james':['0122','WT'],'melina':['0','W'],'beth-phoenix':['01','W'],'michelle-mccool':['01','W'],'natalya':['012','W'],'candice-michelle':['0','W'],'eve-torres':['1','W'],'nikki-bella':['012','W'],'paige':['12','WA'],'bayley':['12','W'],'asuka':['12','W'],'alexa-bliss':['12','W'],'iyo-sky':['12','W'],'kairi-sane':['12','W'],'ronda-rousey':['12','W'],'naomi':['12','WT'],'tiffany-stratton':['2','W'],'jade-cargill':['2','AW'],'roxanne-perez':['2','W'],'stephanie-vaquer':['2','W'],'taya-valkyrie':['12','TA'],'athena':['12','WA'],'kelly-kelly':['01','W'],'lyra-valkyria':['2','W'],'antonio-inoki':['8','J'],'jumbo-tsuruta':['8','J'],'genichiro-tenryu':['89','J'],'riki-choshu':['89','J'],'tatsumi-fujinami':['89','J'],'tiger-mask':['8','J'],'mitsuharu-misawa':['90','J'],'kenta-kobashi':['90','J'],'toshiaki-kawada':['90','J'],'akira-taue':['90','J'],'jushin-thunder-liger':['890','JC'],'shinya-hashimoto':['90','J'],'masahiro-chono':['90','JC'],'atsushi-onita':['9','J'],'hiroshi-tanahashi':['012','J'],'tetsuya-naito':['12','J'],'kota-ibushi':['12','J'],'jun-akiyama':['901','J'],'minoru-suzuki':['12','J'],'chigusa-nagayo':['8','J'],'lioness-asuka':['8','J'],'manami-toyota':['9','J'],'aja-kong':['9','J'],'akira-hokuto':['9','JC'],'meiko-satomura':['0123','J'],'mayu-iwatani':['12','J'],'utami-hayashishita':['2','J'],'kyoko-inoue':['9','J'],'jaguar-yokota':['8','J'],'devil-masami':['8','J'],'dynamite-kansai':['9','J'],'mayumi-ozaki':['9','J'],'megumi-kudo':['9','J'],'lady-apache':['901','M'],'miss-elizabeth':['89','WC'],'hiromu-takahashi':['12','J'],'kenta':['012','JW'],'brie-bella':['012','W']};
 /* classic teams and factions (TEAMS format) */
@@ -1096,7 +1096,7 @@ const asOn=st=>!!((st||(typeof S!=='undefined'?S:null))||{}).as;
 let ASM=null;
 function asMaps(){if(ASM)return ASM;const fg={},tr={},dur={},line=s=>s.trim().split('\n').map(l=>l.split('|'));
  line(AS_FG).forEach(([n,g])=>fg[slug(n)]=g.split(','));line(AS_TR).forEach(([n,t])=>tr[slug(n)]=t);
- line(AS_DUR).forEach(([n,d,t])=>dur[slug(n)]={d:+d,t});const ids=new Set(line(AS_RAW).map(x=>slug(x[0])));
+ line(AS_DUR).forEach(([n,d])=>dur[slug(n)]={d:+d});const ids=new Set(line(AS_RAW).map(x=>slug(x[0])));
  return ASM={fg,tr,dur,ids}}
 function asFg(id){return asMaps().fg[id]||null}
 function asTr(id){return asMaps().tr[id]||null}

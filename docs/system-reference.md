@@ -62,6 +62,8 @@ Season calendar screen
 
 ## `wwe.js`
 
+To add wrestlers to the 2026 roster (v1202): a line in `RAW` or `WWE_RAW`, a crowd in `FG_RAW`, a look in `NAMED` if there's no photo, and take them out of `KNOWN_RAW` if they were a prospect. `rosterAdd` (index.html, `st.ros`) puts `ROS_ADD` into free agency once in saved games; bump its number for the next batch.
+
 WWE roster, titles, PPVs, supplemental draft. Money in the Bank countdowns include tonight because expiry is processed after the show. `mitbTargets` supplies the same brand and division eligibility to the booking picker and the warning.
 
 ## `leaguesync.js`
