@@ -57,7 +57,7 @@ async function dealt(){const t0=performance.now();while(UP&&!PAGE&&performance.n
 
 /* ---------------- v1207: small copies of the menu's cards, for the next launch ----------------
    A phone can take seconds to open its photo storage, so the hand is also kept as small pictures in the cache the
-   game's own files open from (tksim-hand; index.html asks for it first thing, HANDQ). localStorage, used until vNEXT, had no room for
+   game's own files open from (tksim-hand; index.html asks for it first thing, HANDQ). localStorage, used until v1211, had no room for
    them beside a few saved games. They're only ever drawn on the menu: never put them in IMG, or they'd be saved over the real photos. */
 try{localStorage.removeItem('tksim_hand')}catch(e){}
 HANDP.then(q=>{if(q&&UP&&!KEPT&&!localPhotosReady)titleRefresh()});
