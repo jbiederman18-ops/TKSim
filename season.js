@@ -138,11 +138,12 @@ function crossGone(st){if(!st||!st.w)return;delete st.xoSeed;
 
 /* ===================== NETWORK MANDATES ===================== */
 /* every PPV cycle the TV network asks each GM for something specific. Deliver for a bonus; miss it and they're disappointed. */
+const MAND_ME=4.5;/* the me4 mandate's main event */
 const MANDS={
 /* every mandate must be deliverable when it's handed out: ok() only lets one through when there's a way to it right now
    (it can still cost the GM something else they wanted) */
- /* a pair of this GM's whose projected range bottoms out at 4¾★ (mandBest lo), and a TV show before the PPV to put them on */
- me4:{off:1,n:'Headline a TV show with a 4¾★ main event',i:'🎬',t:1.5,ok:(b,np)=>np.w>S.week&&mandBest(b).lo>=4.75,
+ /* a pair of this GM's whose projected range bottoms out at MAND_ME★ (mandBest lo: 4¾★ is out of a TV match's sure reach), and a TV show before the PPV to put them on */
+ me4:{off:1,n:'Headline a TV show with a 4½★ main event',i:'🎬',t:1.5,ok:(b,np)=>np.w>S.week&&mandBest(b).lo>=MAND_ME,
   /* called off when the pair it was handed out for (md.pair) got hurt or left before the deadline */still:(b,md)=>!md.hurt&&(md.pair||[]).every(id=>S.w[id]&&S.w[id].own===b&&!S.w[id].retd)},
  /* retired: a whole show's rating leans on every segment and the promos played live, so no booking makes it certain */
  show4:{n:'Put on a 4½★ show',i:'⭐',t:1.5,ok:()=>false},
@@ -174,7 +175,7 @@ const MANDS={
 /* v426: mandates matter more — a bigger reward, a bigger miss, and story mandates come up more often and pay extra */
 /* the best singles TV match this GM's healthy roster can put on, standard or with any stipulation allowed on TV that the bank
    covers: lo, the bottom of the projected range of the booking with the highest one (a match always rates inside its range),
-   with m that booking; hi, the top of any. The 4¾★ main event is only handed out when lo reaches it, so booking m as the
+   with m that booking; hi, the top of any. The 4½★ main event is only handed out when lo reaches it, so booking m as the
    main event delivers it (the stipulation is the price). */
 function mandBest(b){const ws=ownList(b).filter(w=>!w.inj&&!w.retd);const ctx={ppv:false,preview:true};const o={lo:0,hi:0,m:null};
  const top=ws.slice().sort((x,y)=>y.pop+y.ring-x.pop-x.ring).slice(0,10);
@@ -222,7 +223,7 @@ function mandOff(b,md,notes){if(!mandOutOfReach(b,md))return false;const M=MANDS
  md.done='off';if(b==='p'||ON())notes.push(`📺 ${ON()?nameOf(b)+': ':''}The network called off its mandate — ${M.n}. It couldn't be done any more, so nothing's lost.`);return true}
 /* inf: what happened on this brand's show tonight */
 function mandCheck(b,inf,rating,show,hourWin,notes){const md=S.mand&&S.mand[b];if(!md||md.done)return;const k=md.k;let ok=false;
- if(k==='me4')ok=!show.ppv&&inf.me>=4.75;else if(k==='show4')ok=rating>=4.5;/* v626: the star scale moved up ½★ (MB_SHIFT) */else if(k==='women2')ok=inf.women>=2;else if(k==='newchamp')ok=inf.newch;else if(k==='debut')ok=inf.deb;
+ if(k==='me4')ok=!show.ppv&&inf.me>=MAND_ME;else if(k==='show4')ok=rating>=4.5;/* v626: the star scale moved up ½★ (MB_SHIFT) */else if(k==='women2')ok=inf.women>=2;else if(k==='newchamp')ok=inf.newch;else if(k==='debut')ok=inf.deb;
  else if(k==='tagdef')ok=inf.tagdef;else if(k==='rookie')ok=inf.rkw;
  else if(k==='arcpay')ok=!!inf.arc;else if(k==='turn')ok=ownList(b).some(w=>w.turnW===AW());else if(k==='feud45'){const h0=new Set(md.h45||[]);ok=mandH45(b).some(x=>!h0.has(x))}
  else if(k==='nosell'){if(inf.sold){mandPay(b,notes,false);return}}
@@ -336,7 +337,7 @@ function goalLive(k){const P=cardProj();if(!P.booked)return LV('n','Nothing book
  return LV('x','')}
 function mandLive(md){const P=cardProj();const sh=P.sh;if(!P.booked&&md.k!=='nosell'&&md.k!=='win2'&&md.k!=='grow')return LV('n','Nothing booked yet');
  switch(md.k){
-  case 'me4':return sh.ppv?LV('x','Only counts on a TV show'):starLive(P.me,4.75,'your main event');
+  case 'me4':return sh.ppv?LV('x','Only counts on a TV show'):starLive(P.me,MAND_ME,'your main event');
   case 'show4':return starLive(P.show,4.5,'the show');
   case 'women2':return P.women>=2?LV('y',`${P.women} women's matches booked`):LV('n',`${P.women} of 2 women's matches booked`);
   case 'newchamp':return P.newch?LV('y','A new champion gets crowned'):LV('n','No title change booked');
