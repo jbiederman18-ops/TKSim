@@ -773,7 +773,17 @@ let PDB=null,PSAVED={},IMGREADY=null;
 function idb(){if(PDB)return PDB;const p=new Promise((res,rej)=>{if(typeof indexedDB==='undefined')return rej('no idb');const r=indexedDB.open('allelitegm',1);let late=false;const t=setTimeout(()=>{late=true;rej('photo storage did not open')},4000);
  r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>{clearTimeout(t);const db=r.result;if(late)return db.close();db.onclose=()=>{if(PDB===p)PDB=null};res(db)};r.onerror=()=>{clearTimeout(t);rej(r.error)}});
  PDB=p;p.catch(()=>{if(PDB===p)PDB=null});return p}
-function idbAll(){return idb().then(db=>new Promise((res,rej)=>{const o={};let w;const wait=()=>{clearTimeout(w);w=setTimeout(()=>rej('photo storage stopped answering'),8000)};wait();const t=db.transaction('img','readonly');const c=t.objectStore('img').openCursor();c.onsuccess=()=>{const k=c.result;if(k){wait();o[k.key]=k.value;k.continue()}else{clearTimeout(w);res(o)}};c.onerror=()=>{clearTimeout(w);rej(c.error)}}))}
+/* one read; ask(store) makes its requests, and their results come back in a list */
+function idbRead(ask){return idb().then(db=>new Promise((res,rej)=>{const t=setTimeout(()=>rej('photo storage stopped answering'),8000),fail=e=>{clearTimeout(t);rej(e)};
+ const l=ask(db.transaction('img','readonly').objectStore('img')),out=[];let n=l.length;if(!n){clearTimeout(t);return res(out)}l.forEach((r,i)=>{r.onsuccess=()=>{out[i]=r.result;if(!--n){clearTimeout(t);res(out)}};r.onerror=()=>fail(r.error)})}))}
+/* every saved photo, ~85 MB of them: the menu's own cards first (titleFirst, title.js), then the rest a few at a time, so the
+   menu isn't left empty meanwhile */
+async function idbAll(){const [keys]=await idbRead(st=>[st.getAllKeys()]),o={};
+ if(document.readyState==='loading')await new Promise(r=>document.addEventListener('DOMContentLoaded',()=>setTimeout(r),{once:true}));/* the menu opens on this event too */
+ if(keys.length&&typeof titleFirst==='function')try{await titleFirst(keys)}catch(e){console.warn('title cards',e)}
+ for(let i=0;i<keys.length;i+=40){const range=IDBKeyRange.bound(keys[i],keys[Math.min(i+39,keys.length-1)]);
+  const [k,v]=await idbRead(st=>[st.getAllKeys(range),st.getAll(range)]);k.forEach((x,j)=>{o[x]=v[j]})}
+ return o}
 function idbPut(puts,dels){return idb().then(db=>new Promise((res,rej)=>{const t=db.transaction('img','readwrite');const st=t.objectStore('img');puts.forEach(([k,v])=>st.put(v,k));dels.forEach(k=>st.delete(k));t.oncomplete=()=>res();t.onerror=t.onabort=()=>rej(t.error)}))}
 /* a phone can drop the connection while the game is in the background: open it again and try once more */
 function idbWrite(puts,dels){return idbPut(puts,dels).catch(()=>{PDB=null;return idbPut(puts,dels)})}

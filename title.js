@@ -10,9 +10,10 @@
 (function(){
 let UP=false,BUILT='',PAGE='';/* PAGE: '' is the menu itself, 'solo' and 'league' its pages of saved games */
 let localPhotosReady=false,waitForPack=false;
-/* late: the photos have had long enough, so the menu deals what it has. KEPT: the photo hand dealt while the shared photos were still
-   arriving, held until the menu is opened again so its cards don't change with every file */
+/* late: the photos have had long enough, so the menu deals what it has. KEPT: the hand dealt before every photo was in, held until
+   the menu is opened again so its cards don't change as more arrive */
 let late=false,KEPT=null;
+const keyOf=g=>live(g)?g.k+g.id:'';
 const $id=id=>document.getElementById(id);
 const modalUp=()=>{const m=$id('modal');return !!m&&!m.classList.contains('hidden')};
 titleUp=()=>UP;
@@ -31,7 +32,7 @@ function stub(l,sbs){const c=l.split('|');if(!sbs)return {id:slug(c[0]),name:c[0
 /* a different hand each day, the same one all day */
 const turn=(l,n)=>{if(l.length<=n)return l;const d=Math.floor(Date.now()/864e5)*n%l.length;return Array.from({length:n},(_,i)=>l[(d+i)%l.length])};
 function hand(g){
- const loaded=live(g),meatopia=loaded&&S.sbs,key=loaded?g.k+g.id:'';
+ const loaded=live(g),meatopia=loaded&&S.sbs,key=keyOf(g);
  if(KEPT&&KEPT.key===key)return KEPT.l;
  const keep=l=>{if(waitForPack&&!meatopia)KEPT={key,l};return l};
  if(loaded)sbsLooks();/* sbsmode.js: this can draw before the game's first render */
@@ -42,7 +43,16 @@ function hand(g){
  if(stars.length>=HAND)return keep(turn(stars,HAND).map(w=>[w,null]));
  const l=sbsCast().map(x=>stub(x,1)).sort((a,b)=>b.v-a.v);
  return turn(l,HAND).map(w=>[w,null])}
-function cards(g){if(!localPhotosReady&&!late)return '';let h=[];try{h=hand(g)}catch(e){console.warn('title cards',e)}
+/* called by idbAll (index.html) with the names of the saved photos, before it reads them all: picks the hand by name, reads only its
+   photos and deals it. The rest are read once the cards are down, or after a second and a half. */
+window.titleFirst=async function(keys){if(!UP||PAGE)return;const g=target(games()),have=new Set(keys),real=IMG;let l=[],need=[];
+ try{IMG=Object.fromEntries(keys.map(k=>[k,real[k]||'x']));l=hand(g);need=l.map(([w])=>phKey(w)).filter(Boolean)}finally{IMG=real;KEPT=null}
+ if(l.length<HAND||need.length<HAND&&!(live(g)&&S.sbs))return;
+ need.push(...need.map(k=>'cut:'+k).filter(k=>have.has(k)));
+ if(need.length){const v=await idbRead(st=>need.map(k=>st.get(k)));need.forEach((k,i)=>{if(v[i]!=null&&IMG[k]==null)IMG[k]=v[i]})}
+ if(!UP||localPhotosReady)return;KEPT={key:keyOf(g),l};titleRefresh();
+ const t0=performance.now();while(UP&&!PAGE&&performance.now()-t0<1500&&!document.querySelector('#ttl .tthand.go'))await new Promise(r=>setTimeout(r,30))};
+function cards(g){if(!localPhotosReady&&!late&&!(KEPT&&KEPT.key===keyOf(g)))return '';let h=[];try{h=hand(g)}catch(e){console.warn('title cards',e)}
  return h.map(([w,t],i)=>`<div class="tkc ${w.al==='f'?'fc':'hl'} c${i}${t?' ch':''}"><div class="tcf ph"><div class="tcp">${portrait(w)}</div><div class="tcb"><b class="tcn${w.name.length>13?' ln':''}">${esc(w.name)}</b></div>${t?`<i class="tcbelt">${esc(t)}</i>`:''}</div></div>`).join('')}
 
 /* ---------------- behind the hand: three stage lights (style.css, .ttbg). Nothing busier: the cards are the only detail up here ---------------- */
@@ -125,7 +135,7 @@ async function clear(){if(ON()||S||soloState()){try{await shelveSolo()}catch(e){
 window.titleNew=async function(){if(await clear()){titleHide()}};
 window.titleCamp=async function(){if(!await clear())return;draw();campStart()};
 window.titleSaves=function(){openModal(`<div class="h mhd">Saves &amp; backups</div>${cloudCard()}
- <div class="card"><div class="h small">This device</div><div class="muted tiny" style="margin:2px 0 8px">Every game saves here on its own. A backup is one file with all your games, league seats and photos.</div>
+ <div class="card"><div class="h small">This device</div><div class="muted tiny" style="margin:2px 0 8px">Every game saves here on its own. A backup is one file with all your games, league seats and photos.${localPhotosReady?PSAVED===null?' This device isn’t letting the game keep photos, so they download each time you open it.':` ${Object.keys(PSAVED).filter(k=>!k.startsWith('cut:')).length} photos are saved here.`:''}</div>
  <div class="row"><button class="btn sec" onclick="backupAll()">Back up all</button><button class="btn sec" onclick="restoreAll()">Restore backup</button></div>
  <button class="btn sec" onclick="rcvForm()">Receive a game</button></div><button class="btn ghost" onclick="closeModal()">Back</button>`)};
 

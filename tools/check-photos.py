@@ -3,7 +3,8 @@
 
 A small made-up photo pack is served from this computer, so nothing is downloaded. Each case is its own device: a first
 launch, a relaunch, a photo the player deleted, storage that was wiped, fails once, always fails or never answers, a slow
-file, a file that fails once, a connection that never answers, and a photo saved before the others have loaded.
+file, a file that fails once, a connection that never answers, a photo saved before the others have loaded, and slow
+storage, where the menu's cards come first.
 
     python3 tools/check-photos.py        # about a minute; the cases run at the same time
 """
@@ -208,6 +209,19 @@ async def main():
             disk = await pg.evaluate(DISK)
             expect(case, disk == len(ids) + 1 == st['photos'], f'saving during startup lost photos ({disk} on the device)', st)
 
+        async def slow_storage():
+            case = 'slow-storage'
+            c, pg = await filled(case)
+            await pg.close()
+            pg = await launch(c, case, """{const o=IDBObjectStore.prototype.getAll;IDBObjectStore.prototype.getAll=function(...a){
+              const r=o.apply(this,a),f={};if(this.name!=='img')return r;r.onsuccess=()=>setTimeout(()=>{f.result=r.result;f.onsuccess()},3000);return f}}""")
+            await until(pg, case, "document.querySelectorAll('#ttl .tkc img[data-ph]').length===5", 10, 'the menu has no photo cards')
+            st = await pg.evaluate(STATE)
+            expect(case, st['photos'] < len(ids) and not st['ready'], 'the menu waited for every photo', st)
+            was = await pg.evaluate("[...document.querySelectorAll('#ttl .tcn')].map(x=>x.textContent).join()")
+            await until(pg, case, ALL, 20, 'the rest of the photos never came')
+            expect(case, was == await pg.evaluate("[...document.querySelectorAll('#ttl .tcn')].map(x=>x.textContent).join()"), 'the cards changed as photos arrived', st)
+
         async def run(name, job):
             try:
                 await job
@@ -217,11 +231,12 @@ async def main():
             ('relaunch', relaunch()), ('wiped', wiped()), ('open-fails-once', open_fails_once()),
             ('never-opens', storage_out('never-opens', "throw new Error('lost')")),
             ('never-answers', storage_out('never-answers', 'return {}')),
-            ('slow', slow()), ('fails-once', fails_once()), ('stalled', stalled()), ('early-save', early_save()))])
+            ('slow', slow()), ('fails-once', fails_once()), ('stalled', stalled()), ('early-save', early_save()),
+            ('slow-storage', slow_storage()))])
         await b.close()
     for x in problems:
         print('✗', x)
-    print('Photos ✓ 9 cases' if not problems else f'{len(problems)} problem(s)')
+    print('Photos ✓ 10 cases' if not problems else f'{len(problems)} problem(s)')
     return 1 if problems else 0
 
 
