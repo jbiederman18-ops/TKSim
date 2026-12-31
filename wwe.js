@@ -16,25 +16,25 @@
    name|gender|style|align|ring|mic|pop|(old potential column, ignored since v358) — same scale as the AEW roster. WWE's top names are the most
    popular wrestlers in the world, so the very top of the popularity scale belongs to them. */
 const WWE_RAW=`Roman Reigns|M|pw|f|86|88|97
-Jey Uso|M|br|f|80|80|87
+Jey Uso|M|br|f|80|80|84
 Jimmy Uso|M|br|f|80|74|78
 Jacob Fatu|M|pw|f|88|70|86|92
 Solo Sikoa|M|br|f|76|70|74
 Seth Rollins|M|te|f|90|90|92
-Bron Breakker|M|pw|h|88|70|88|95
+Bron Breakker|M|pw|h|88|70|84|95
 Austin Theory|M|te|h|80|72|68|84
 Logan Paul|M|sh|h|80|86|86
 LA Knight|M|sh|f|78|92|87
-Oba Femi|M|pw|f|86|70|86|95
-Penta|M|fl|f|88|60|85|90
+Oba Femi|M|pw|f|86|70|89|95
+Penta|M|fl|f|88|60|88|90
 Je'Von Evans|M|fl|f|84|62|78|94
-Dominik Mysterio|M|sh|h|80|80|86|86
+Dominik Mysterio|M|sh|h|80|80|84|86
 JD McDonagh|M|te|h|82|62|60
 Rey Mysterio|M|fl|f|78|72|82
 Dragon Lee|M|fl|f|85|52|62|90
 Cruz Del Toro|M|fl|f|76|50|48|84
 Joaquin Wilde|M|fl|f|74|50|42
-Chad Gable|M|te|f|86|76|78
+Chad Gable|M|te|f|86|76|81
 El Grande Americano|M|te|h|80|64|64
 Joe Hendry|M|sh|f|74|86|74|80
 Ethan Page|M|br|h|80|78|72
@@ -42,7 +42,7 @@ Rusev|M|pw|h|80|72|72
 Otis|M|pw|f|70|60|62
 Akira Tozawa|M|fl|f|74|55|48
 Big Cass|M|pw|h|66|72|60
-Royce Keys|M|pw|h|80|60|74|86
+Royce Keys|M|pw|h|80|60|80|86
 Bronco Nima|M|pw|h|72|50|50|82
 Lucien Price|M|pw|h|72|50|50|82
 Montez Ford|M|fl|f|82|72|70
@@ -52,7 +52,7 @@ CM Punk|M|te|f|84|98|96
 Sami Zayn|M|br|h|86|90|90
 Randy Orton|M|te|h|84|86|90
 Gunther|M|te|h|92|84|89
-Drew McIntyre|M|br|h|86|86|86
+Drew McIntyre|M|br|h|86|86|84
 Kevin Owens|M|br|f|86|90|86
 Damian Priest|M|br|h|82|74|80
 Finn Bálor|M|te|f|86|72|78
@@ -60,9 +60,9 @@ The Miz|M|sh|h|74|90|74
 R-Truth|M|sh|f|60|86|76
 Shinsuke Nakamura|M|te|h|82|62|70
 Kyoki|M|br|h|76|48|48|84
-Johnny Gargano|M|te|f|86|78|70
-Cruz Montana|M|br|h|80|78|66
-Carmelo Hayes|M|fl|h|84|78|68|90
+Johnny Gargano|M|te|f|86|78|73
+Cruz Montana|M|br|h|80|78|74
+Carmelo Hayes|M|fl|h|84|78|75|90
 Trick Williams|M|sh|f|80|82|83|90
 Ricky Saints|M|sh|h|80|84|72|88
 Rey Fenix|M|fl|f|90|52|76
@@ -79,7 +79,7 @@ Matt Cardona|M|sh|f|70|78|58
 Danhausen|M|sh|f|62|80|66
 Becky Lynch|F|br|f|86|92|91
 Liv Morgan|F|sh|h|78|84|90
-Stephanie Vaquer|F|fl|f|88|62|86|94
+Stephanie Vaquer|F|fl|f|88|62|88|94
 IYO SKY|F|fl|f|90|55|86
 Asuka|F|te|f|86|72|78
 Bayley|F|te|f|84|82|78
@@ -110,9 +110,9 @@ Lash Legend|F|pw|h|72|70|64|86
 Michin|F|br|h|72|62|56
 B-Fab|F|sh|h|62|62|52
 Candice LeRae|F|te|f|80|62|58
-Tatum Paxley|F|sh|f|72|62|62|84
+Tatum Paxley|F|sh|f|72|62|68|84
 Fallon Henley|F|br|h|74|62|58
-Jacy Jayne|F|sh|h|74|76|66|86
+Jacy Jayne|F|sh|h|74|76|72|86
 Lainey Reid|F|br|h|70|55|48|84
 Kiana James|F|sh|h|70|74|56|82
 Piper Niven|F|pw|h|78|66|58
