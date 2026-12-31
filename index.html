@@ -770,8 +770,15 @@ let IMG={},PK=null;
 let PDB=null,PSAVED={},IMGREADY=null;
 /* v1205: opening and reading give up when nothing happens for a while (a phone sometimes never answers), and a failed open is
    forgotten, so the next call opens it afresh */
-function idb(){if(PDB)return PDB;const p=new Promise((res,rej)=>{if(typeof indexedDB==='undefined')return rej('no idb');const r=indexedDB.open('allelitegm',1);let late=false;const t=setTimeout(()=>{late=true;rej('photo storage did not open')},4000);
- r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>{clearTimeout(t);const db=r.result;if(late)return db.close();db.onclose=()=>{if(PDB===p)PDB=null};res(db)};r.onerror=()=>{clearTimeout(t);rej(r.error)}});
+/* vNEXT: an iPhone can leave the first request to open unanswered while a second one goes straight through, so two more follow
+   and the first to answer is used. PHT: how long opening and the whole load took (ms since launch), for Saves & backups */
+const PHT={open:0,all:0};
+function idbOpen(){return new Promise((res,rej)=>{if(typeof indexedDB==='undefined')return rej('no idb');let done=false,out=0;const end=(f,v)=>{if(done)return;done=true;ts.forEach(clearTimeout);f(v)};
+ const ask=()=>{const r=indexedDB.open('allelitegm',1);out++;r.onupgradeneeded=()=>r.result.createObjectStore('img');
+  r.onsuccess=()=>{if(done)return r.result.close();if(!PHT.open)PHT.open=performance.now();end(res,r.result)};r.onerror=()=>{if(!--out)end(rej,r.error)}};
+ const again=()=>{try{if(indexedDB.databases)indexedDB.databases().catch(()=>{})}catch(e){}try{ask()}catch(e){}};
+ const ts=[setTimeout(again,400),setTimeout(again,1500),setTimeout(()=>end(rej,'photo storage did not open'),4000)];try{ask()}catch(e){end(rej,e)}})}
+function idb(){if(PDB)return PDB;const p=idbOpen().then(db=>{db.onclose=()=>{if(PDB===p)PDB=null};return db});
  PDB=p;p.catch(()=>{if(PDB===p)PDB=null});return p}
 /* one read; ask(store) makes its requests, and their results come back in a list */
 function idbRead(ask){return idb().then(db=>new Promise((res,rej)=>{const t=setTimeout(()=>rej('photo storage stopped answering'),8000),fail=e=>{clearTimeout(t);rej(e)};
@@ -795,18 +802,18 @@ function loadImg(){IMGREADY=(async()=>{let fromLS={},db=null;try{fromLS=JSON.par
   try{const d=await idbAll();
    if(Object.keys(fromLS).length){const puts=Object.entries(fromLS).filter(([k])=>!d[k]);await idbWrite(puts,[]);puts.forEach(([k,v])=>d[k]=v);try{localStorage.removeItem(KEY+'_img')}catch(e){}}
    db=d}catch(e){PDB=null;console.warn('photo storage',e)}}
- const early=IMG;/* photos added while this was loading */
+ PHT.all=performance.now();const early=IMG;/* photos added while this was loading */
  if(db){PSAVED=Object.assign({},db);IMG=Object.assign(db,early);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
  else{PSAVED=null;IMG=Object.assign(fromLS,early)}
  if(S&&document.readyState!=='loading')render()/* v610: still loading? the first draw (once every file is in) shows them */})();return IMGREADY}
 /* v171: save the photos now and report whether it worked (for batches that must stop when the device is full) */
 function saveImgNow(){return (IMGREADY||Promise.resolve()).then(async()=>{const cur=IMG;
-  if(PSAVED===null){try{localStorage.setItem(KEY+'_img',imgOwn(cur));return true}catch(e){return false}}
+  if(PSAVED===null){try{lsPut(KEY+'_img',imgOwn(cur));return true}catch(e){return false}}
   const puts=Object.entries(cur).filter(([k,v])=>PSAVED[k]!==v),dels=Object.keys(PSAVED).filter(k=>!(k in cur));if(!puts.length&&!dels.length)return true;
   try{await idbWrite(puts,dels);puts.forEach(([k,v])=>PSAVED[k]=v);dels.forEach(k=>delete PSAVED[k]);return true}catch(e){return false}})}
 /* IMG is read once the saved photos are in: the empty list from before that would delete them all */
 function saveImg(){(IMGREADY||Promise.resolve()).then(async()=>{const cur=IMG;
-  if(PSAVED===null){try{localStorage.setItem(KEY+'_img',imgOwn(cur))}catch(e){toast('Device storage is full — remove some photos.')}return}
+  if(PSAVED===null){try{lsPut(KEY+'_img',imgOwn(cur))}catch(e){toast('Device storage is full — remove some photos.')}return}
   const puts=Object.entries(cur).filter(([k,v])=>PSAVED[k]!==v),dels=Object.keys(PSAVED).filter(k=>!(k in cur));if(!puts.length&&!dels.length)return;
   try{await idbWrite(puts,dels);puts.forEach(([k,v])=>PSAVED[k]=v);dels.forEach(k=>delete PSAVED[k])}catch(e){toast("Couldn't save that photo — device storage is full.")}});
  return true}
@@ -4136,7 +4143,7 @@ function shelfSet(l){lsPut(SHELF,JSON.stringify(l))}
 let SDB=null,BOOT_Q=false,BOOT_J=false;
 function sdb(){if(SDB)return SDB;SDB=new Promise((res,rej)=>{if(typeof indexedDB==='undefined')return rej('no idb');const r=indexedDB.open('tksim_saves',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});SDB.catch(()=>{});return SDB}
 function sdbOp(mode,fn){return sdb().then(db=>new Promise((res,rej)=>{const t=db.transaction('s',mode);const q=fn(t.objectStore('s'));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error)}))}
-async function shelfPut(id,v){try{await sdbOp('readwrite',st=>{st.put(v,id)})}catch(e){localStorage.setItem('tksim_shelf_'+id,v)}}
+async function shelfPut(id,v){try{await sdbOp('readwrite',st=>{st.put(v,id)})}catch(e){lsPut('tksim_shelf_'+id,v)}}
 async function shelfGet(id){let v=null;try{v=await sdbOp('readonly',st=>st.get(id))}catch(e){}if(!v){try{v=localStorage.getItem('tksim_shelf_'+id)}catch(e){}}return v||null}
 async function shelfDel(id){try{await sdbOp('readwrite',st=>{st.delete(id)})}catch(e){}try{localStorage.removeItem('tksim_shelf_'+id)}catch(e){}}
 function soloSid(){const m=soloMeta();if(!m.sid){m.sid=newCode(8);LS.set('tksim_meta',JSON.stringify(m))}return m.sid}
@@ -4170,7 +4177,7 @@ async function shelfRecover(){let keys=[];try{keys=await sdbOp('readonly',st=>st
  One file with every solo game (playing + shelved), every league seat, your settings and your photos — so the
  home-screen app can be deleted and re-added without losing anything. Restoring merges: games already here stay. */
 let RESTORING=false;
-const BK_SKIP=k=>k==='tksim_bk'||k.startsWith('tksim_shelf_');
+const BK_SKIP=k=>k==='tksim_bk'||k==='tksim_hand'||k.startsWith('tksim_shelf_');
 async function backupAll(){
  try{if(S)saveLocal()}catch(e){}
  const ls={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||BK_SKIP(k)||k===KEY+'_img')continue;if(k.startsWith('tksim')||k===KEY)ls[k]=localStorage.getItem(k)}}catch(e){}
@@ -4215,7 +4222,7 @@ async function restoreAll2(d){openModal(`<div class="h mhd">Restoring…</div><p
  /* photos */
  const img=d.img||{};const puts=Object.entries(img).filter(([k,v])=>typeof v==='string'&&v.startsWith('data:image/')&&!IMG[k]);
  if(puts.length){try{await IMGREADY}catch(e){}puts.forEach(([k,v])=>IMG[k]=v);
-  try{await idbWrite(puts,[]);puts.forEach(([k,v])=>PSAVED&&(PSAVED[k]=v))}catch(e){try{localStorage.setItem(KEY+'_img',imgOwn(IMG))}catch(e2){fail++}}}
+  try{await idbWrite(puts,[]);puts.forEach(([k,v])=>PSAVED&&(PSAVED[k]=v))}catch(e){try{lsPut(KEY+'_img',imgOwn(IMG))}catch(e2){fail++}}}
  openModal(`<div class="h mhd">${fail?'Restored — mostly':'All restored ✅'}</div><p>${added} game${added===1?'':'s'}${puts.length?` and ${puts.length} photo${puts.length===1?'':'s'}`:''} put back on this device.${fail?` <b>${fail} item${fail===1?'':'s'} didn't fit</b> — this device may be low on storage.`:''}</p><button class="btn" onclick="location.reload()">Open my games</button>`)}
 /* v201: cloud save, device backups and save files are one card */
 function savesCard(){const cc=cloudCard().replace(/<div class="h small">Cloud save[^<]*<\/div>/,'<div class="h small">Saves &amp; backups</div><div class="setsub">Cloud save</div>');
@@ -4283,7 +4290,7 @@ function bkTidy(l){l=l.filter(b=>b&&b.data).sort((a,b)=>(b.at||0)-(a.at||0));con
   if(!b.why){if(same.has(g+'|w|'+b.tag))continue;same.add(g+'|w|'+b.tag)} /* an older weekly backup of the same week */
   const c=cnt[g]||(cnt[g]={a:0,m:0});if(b.why?c.m++<3:c.a++<CLOUD_BK)out.push(b)}
  return out.slice(0,60)}
-function bkLsWrite(l){for(let n=l.length;n>0;n--){try{localStorage.setItem('tksim_bk',JSON.stringify(l.slice(0,n)));return}catch(e){}}try{localStorage.removeItem('tksim_bk')}catch(e){}}
+function bkLsWrite(l){try{localStorage.setItem('tksim_bk',JSON.stringify(l));return}catch(e){lsHandDrop()}for(let n=l.length;n>0;n--){try{localStorage.setItem('tksim_bk',JSON.stringify(l.slice(0,n)));return}catch(e){}}try{localStorage.removeItem('tksim_bk')}catch(e){}}
 let BK_Q=Promise.resolve();
 function bkFlush(){const l=BKC||[];BK_Q=BK_Q.then(()=>bkOp('readwrite',st=>{st.put(l,'list')})).then(()=>{if(!BK_LS)try{localStorage.removeItem('tksim_bk')}catch(e){}})
  .catch(()=>{BK_LS=true;bkLsWrite(l)});return BK_Q}
@@ -4293,7 +4300,9 @@ function bkBoot(){if(BKREADY)return BKREADY;BKREADY=(async()=>{let db=[];try{db=
 function lsRoom(){if(BK_LS)return false;const old=bkLsRead();if(!old.length)return false;BKPEND=BKPEND.concat(old);try{localStorage.removeItem('tksim_bk')}catch(e){}
  if(BKC){BKC=bkTidy(BKC.concat(BKPEND));BKPEND=[];bkFlush()}else bkBoot();return true}
 /* localStorage.setItem that makes room first if it has to (throws if there's still no room) */
-function lsPut(k,v){try{localStorage.setItem(k,v);return}catch(e){if(!lsRoom())throw e}localStorage.setItem(k,v)}
+function lsPut(k,v){try{localStorage.setItem(k,v);return}catch(e){}if(lsHandDrop())try{localStorage.setItem(k,v);return}catch(e){}lsRoom();localStorage.setItem(k,v)}
+/* the menu's small card pictures (title.js) go first when room runs out, and aren't written again this session */
+let HAND_FULL=false;function lsHandDrop(){HAND_FULL=true;try{if(localStorage.getItem('tksim_hand')===null)return false;localStorage.removeItem('tksim_hand');return true}catch(e){return false}}
 function localBackups(){return BKC||BKPEND.concat(bkLsRead())}
 function localBackup(why,st,sid){st=st||soloState();if(!st||!st.w)return;if(!sid&&st===soloState())sid=soloMeta().sid;const tag=`${st.season}-${st.week}`;
  const b={tag,why:why||'',at:Date.now(),label:saveLabel(st),t:soloTitle(st),sid:sid||'',data:JSON.stringify(st)};
@@ -4318,7 +4327,7 @@ const SYNC='tksim_sync';
    version matches (newer local saves are unsynced), try = the save time of an upload whose answer we never got */
 function syncMap(){const c=cloudCfg();let s=null;try{s=JSON.parse(LS.get(SYNC)||'null')}catch(e){}if(!s||!s.g||!c||s.code!==c.id)s={code:c?c.id:'',g:{}};return s}
 function syncRec(sid){return syncMap().g[sid]||null}
-function syncPut(sid,rec){const s=syncMap();if(rec===null)delete s.g[sid];else s.g[sid]=Object.assign({},s.g[sid]||{},rec);try{localStorage.setItem(SYNC,JSON.stringify(s))}catch(e){console.warn('sync record',e)}}
+function syncPut(sid,rec){const s=syncMap();if(rec===null)delete s.g[sid];else s.g[sid]=Object.assign({},s.g[sid]||{},rec);try{lsPut(SYNC,JSON.stringify(s))}catch(e){console.warn('sync record',e)}}
 function activeSid(){const st=soloState();return st&&st.w?soloSid():null}
 /* every solo game on this device */
 function localGames(){const out=[];const a=activeSid();if(a)out.push({sid:a,at:soloMeta().at||0,active:true});shelfList().forEach(x=>{if(x&&x.id&&x.id!==a)out.push({sid:x.id,at:x.at||0})});return out}
@@ -4358,7 +4367,7 @@ function cloudSoon(){if(!cloudOn())return;clearTimeout(CL_T);CL_T=setTimeout(clo
 /* ---- bringing a cloud version onto this device ---- */
 function applyCloud(d,sid,why){if(!ON()&&(ED||PE||CE))return false;
  const st=JSON.parse(d.state);const cur=soloState();if(cur&&cur.w)localBackup(why||'Replaced by cloud save',cur,sid);
- try{localStorage.setItem(KEY,d.state)}catch(e){console.warn(e);return false}
+ try{lsPut(KEY,d.state)}catch(e){console.warn(e);return false}
  LS.set('tksim_meta',JSON.stringify({at:d.at||Date.now(),sid}));
  if(!ON()){S=st;dataUpdate(S);ensureTraits(S);econMigrate(S);feudInit(S);showMigrate();closeModal();if(!S.phase||S.phase!=='season'||!['home','book','roster','office','road','arcs','feuds','titles'].includes(tab))tab='home';ANIM=true;render();loadRepoPhotos();CL_HERE=true}return true}
 /* put a cloud version of a game on this device: the game you're playing, or one on the shelf */

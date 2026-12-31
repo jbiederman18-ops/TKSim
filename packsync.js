@@ -37,7 +37,7 @@ async function loadPhotoPack(){if(typeof fetch==='undefined')return true;if(navi
   const u=packUrl('index.json');if(!u)return true;const ix=await packJson(u,'no-cache');if(!ix||!Array.isArray(ix.chunks))return true;
   const mem=PSAVED===null;
   let seen={};if(!mem)try{seen=JSON.parse(localStorage.getItem(PACK_KEY)||'{}')||{}}catch(e){}
-  const keep=()=>{if(!mem)try{localStorage.setItem(PACK_KEY,JSON.stringify(seen))}catch(e){}};
+  const keep=()=>{if(!mem)try{lsPut(PACK_KEY,JSON.stringify(seen))}catch(e){}};
   const want={},where={};ix.chunks.forEach(c=>{for(const k in c.h){want[k]=c.h[k];where[k]=c.f}});
   const had=Object.keys(seen).filter(k=>want[k]&&!k.startsWith('cut:'));
   if(had.length>=20&&had.filter(k=>IMG[k]!=null).length<had.length*.1)seen={};

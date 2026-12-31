@@ -45,15 +45,50 @@ function hand(g){
  return turn(l,HAND).map(w=>[w,null])}
 /* called by idbAll (index.html) with the names of the saved photos, before it reads them all: picks the hand by name, reads only its
    photos and deals it. The rest are read once the cards are down, or after a second and a half. */
-window.titleFirst=async function(keys){if(!UP||PAGE)return;const g=target(games()),have=new Set(keys),real=IMG;let l=[],need=[];
+window.titleFirst=async function(keys){if(!UP||PAGE)return;if(KEPT&&KEPT.pics)return dealt();const g=target(games()),have=new Set(keys),real=IMG;let l=[],need=[];
  try{IMG=Object.fromEntries(keys.map(k=>[k,real[k]||'x']));l=hand(g);need=l.map(([w])=>phKey(w)).filter(Boolean)}finally{IMG=real;KEPT=null}
  if(l.length<HAND||need.length<HAND&&!(live(g)&&S.sbs))return;
  need.push(...need.map(k=>'cut:'+k).filter(k=>have.has(k)));
  if(need.length){const v=await idbRead(st=>need.map(k=>st.get(k)));need.forEach((k,i)=>{if(v[i]!=null&&IMG[k]==null)IMG[k]=v[i]})}
- if(!UP||localPhotosReady)return;KEPT={key:keyOf(g),l};titleRefresh();
- const t0=performance.now();while(UP&&!PAGE&&performance.now()-t0<1500&&!document.querySelector('#ttl .tthand.go'))await new Promise(r=>setTimeout(r,30))};
-function cards(g){if(!localPhotosReady&&!late&&!(KEPT&&KEPT.key===keyOf(g)))return '';let h=[];try{h=hand(g)}catch(e){console.warn('title cards',e)}
- return h.map(([w,t],i)=>`<div class="tkc ${w.al==='f'?'fc':'hl'} c${i}${t?' ch':''}"><div class="tcf ph"><div class="tcp">${portrait(w)}</div><div class="tcb"><b class="tcn${w.name.length>13?' ln':''}">${esc(w.name)}</b></div>${t?`<i class="tcbelt">${esc(t)}</i>`:''}</div></div>`).join('')}
+ if(!UP||localPhotosReady)return;KEPT={key:keyOf(g),l};titleRefresh();return dealt()};
+async function dealt(){const t0=performance.now();while(UP&&!PAGE&&performance.now()-t0<1500&&!document.querySelector('#ttl .tthand.go'))await new Promise(r=>setTimeout(r,30))}
+
+/* ---------------- vNEXT: small copies of the menu's cards, for the next launch ----------------
+   A phone can take seconds to open its photo storage, so the hand is also kept as small pictures in localStorage (tksim_hand),
+   which answers at once. They're only ever drawn on the menu: never put them in IMG, or they'd be saved over the real photos.
+   They're the first thing dropped when localStorage is full (lsPut, index.html). */
+const HANDKEY='tksim_hand',mark=s=>s?s.length+'.'+s.slice(-16):'';
+const starList=()=>RAW.trim().split('\n').map(l=>stub(l.trim())),castList=()=>sbsCast().map(x=>stub(x,1));
+const belt=w=>(titlesOf(w.id)[0]||{}).n;
+let TRIED=null;
+function quick(g){const key=keyOf(g);if(TRIED===key)return null;TRIED=key;
+ try{const q=JSON.parse(localStorage.getItem(HANDKEY)||'null');if(!q||q.key!==key||q.l.length!==HAND)return null;if(live(g))sbsLooks();
+  const own=q.from==='own';if(own&&(!live(g)||S.phase==='rookies'))return null;const from=own?ownList('p'):q.from==='raw'?starList():castList(),pics={};
+  const l=q.l.map(c=>{const w=from.find(x=>x.id===c.id);if(!w||!c.u&&!lookHas(w))throw 0;if(c.u)pics[w.id]={u:blobUrl(c.u),k:c.k,m:c.m};return [w,own?belt(w):null]});
+  if(own)l.sort((a,b)=>(b[1]?1:0)-(a[1]?1:0)||ovr(b[0])-ovr(a[0]));return {key,l,pics}}catch(e){if(e)console.warn('title hand',e);return null}}
+function blobUrl(d){const b=atob(d.slice(d.indexOf(',')+1)),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return URL.createObjectURL(new Blob([a],{type:'image/jpeg'}))}
+/* once the real photos are in: a card whose photo was changed or removed since means a new hand */
+function stale(){return Object.values(KEPT.pics).some(p=>IMG[p.k]?mark(IMG[p.k])!==p.m:Object.keys(IMG).length>0)}
+let HT=0,HSIG='';
+function handSoon(){if(!localPhotosReady||HAND_FULL)return;clearTimeout(HT);HT=setTimeout(()=>handSave().catch(e=>console.warn('title hand',e)),3000)}
+async function handSave(){if(typeof LIVE!=='undefined'&&LIVE||!PACKREADY||HAND_FULL)return;
+ const g=target(games()),key=keyOf(g),was=KEPT;let l;KEPT=null;try{l=hand(g)}finally{KEPT=was}
+ if(l.length<HAND)return;const lv=live(g),from=lv&&l.every(([w])=>S.w[w.id]===w)?'own':l.every(([w])=>IMG[w.id])?'raw':'sbs';if(from==='sbs'&&!(lv&&S.sbs))return;
+ const cs=l.map(([w])=>{const k=phKey(w);return {w,k,m:mark(k&&IMG[k])}}),sig=JSON.stringify([key,from,cs.map(c=>[c.w.id,c.k,c.m,c.w.px]),!!(window.AS90&&AS90())]);
+ if(sig===HSIG)return;
+ /* drawn off the screen the way the menu draws them, so a cut-out's backdrop and pixel pieces are in the picture */
+ const box=document.createElement('div');box.hidden=true;box.innerHTML=cs.map(c=>`<i>${c.k?portrait(c.w):''}</i>`).join('');document.body.append(box);
+ try{await new Promise(r=>setTimeout(r,cs.some(c=>c.k)?2500:0));const out=[];
+  for(const [i,c] of cs.entries()){const im=box.children[i].querySelector('img');out.push(c.k?{id:c.w.id,k:c.k,m:c.m,u:await shrink(im.dataset.c90&&await gridPic(im.dataset.c90)||im.src)}:{id:c.w.id})}
+  if(HAND_FULL||keyOf(target(games()))!==key)return;
+  /* written once with 300 KB to spare, so small settings saved elsewhere still have room */
+  const o=JSON.stringify({key,from,l:out});try{localStorage.setItem(HANDKEY,o+' '.repeat(3e5));localStorage.setItem(HANDKEY,o);HSIG=sig}catch(e){lsHandDrop()}}finally{box.remove()}}
+async function shrink(src){const i=new Image();i.src=src;await i.decode();const w=Math.min(360,i.naturalWidth),c=document.createElement('canvas');c.width=w;c.height=Math.round(w*i.naturalHeight/i.naturalWidth);
+ const x=c.getContext('2d');x.fillStyle='#15151a';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(i,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',.8);c.width=c.height=0;return u}
+const pic=w=>{const p=KEPT&&KEPT.pics&&KEPT.pics[w.id];return p?`<img src="${p.u}" data-ph="${w.id}" alt="" decoding="async">`:portrait(w)};
+function cards(g){if(!localPhotosReady&&!KEPT)KEPT=quick(g);
+ if(!localPhotosReady&&!late&&!(KEPT&&KEPT.key===keyOf(g)))return '';let h=[];try{h=hand(g)}catch(e){console.warn('title cards',e)}
+ return h.map(([w,t],i)=>`<div class="tkc ${w.al==='f'?'fc':'hl'} c${i}${t?' ch':''}"><div class="tcf ph"><div class="tcp">${pic(w)}</div><div class="tcb"><b class="tcn${w.name.length>13?' ln':''}">${esc(w.name)}</b></div>${t?`<i class="tcbelt">${esc(t)}</i>`:''}</div></div>`).join('')}
 
 /* ---------------- behind the hand: three stage lights (style.css, .ttbg). Nothing busier: the cards are the only detail up here ---------------- */
 const LIGHTS='<div class="ttbg"><i class="l"></i><i class="r"></i><i class="m"></i></div>';
@@ -103,20 +138,20 @@ function patch(e,h){const a=parts(BUILT),b=parts(h),hand=e.querySelector('.tthan
  else b.cards.forEach((c,i)=>{if(plain(a.cards[i].outerHTML)===plain(c.outerHTML))return;live[i].className=c.className;live[i].querySelector('.tcf').innerHTML=c.querySelector('.tcf').innerHTML});
  if(a.main.outerHTML!==b.main.outerHTML)main.replaceWith(b.main);return true}
 /* the deal waits for the pictures and for the phone to finish opening the game (a few smooth frames in a row), or it would be over
-   before anyone saw it: 2 s at most */
-function deal(e){const hand=e.querySelector('.tthand');if(!hand||!hand.querySelector('.tkc'))return;const t0=performance.now(),late=()=>performance.now()-t0>2000,frame=()=>new Promise(ok=>{const t=setTimeout(ok,120);requestAnimationFrame(()=>{clearTimeout(t);ok()})});
+   before anyone saw it: 1.2 s at most. A phone saving power draws 30 frames a second, which counts as smooth */
+function deal(e){const hand=e.querySelector('.tthand');if(!hand||!hand.querySelector('.tkc'))return;const t0=performance.now(),late=()=>performance.now()-t0>1200,frame=()=>new Promise(ok=>{const t=setTimeout(ok,120);requestAnimationFrame(()=>{clearTimeout(t);ok()})});
  const imgs=()=>[...hand.querySelectorAll('.tcp img')],drawn=i=>i.complete&&(!i.dataset.lk||/^blob:/.test(i.src));
  (async()=>{try{while(!late()&&(document.readyState!=='complete'||!imgs().every(drawn)))await frame();
   const bg=new Set();[...imgs(),...hand.querySelectorAll('.tcf')].forEach(x=>{for(const m of getComputedStyle(x).backgroundImage.matchAll(/url\("([^"]+)"\)/g))bg.add(m[1])});
   const dec=i=>i.decode?i.decode().catch(()=>{}):0;await Promise.race([Promise.all([...imgs().map(dec),...[...bg].map(u=>{const i=new Image();i.src=u;return dec(i)})]),new Promise(ok=>setTimeout(ok,600))]);
-  for(let n=0,p=performance.now();n<4&&!late();){await frame();const q=performance.now();n=q-p<34?n+1:0;p=q}}catch(x){console.warn('title cards',x)}
+  for(let n=0,p=performance.now();n<4&&!late();){await frame();const q=performance.now();n=q-p<50?n+1:0;p=q}}catch(x){console.warn('title cards',x)}
   hand.classList.add('go')})()}
 function draw(){const e=$id('ttl');if(!e)return;e.classList.toggle('pg',!!PAGE);const h=html();if(h===BUILT)return;const f=e.contains(document.activeElement)?[...e.querySelectorAll('button')].indexOf(document.activeElement):-1;
  if(!BUILT||!patch(e,h)){e.innerHTML=h;deal(e)}BUILT=h;if(f>=0&&!e.contains(document.activeElement)){const b=e.querySelectorAll('button')[f];if(b)b.focus()}}
-window.titleRefresh=()=>{if(UP)draw()};
+window.titleRefresh=()=>{if(UP)draw();handSoon()};
 window.titleShow=function(pg){if(typeof LIVE!=='undefined'&&LIVE)return;if(typeof TUT!=='undefined'&&TUT){TUT=null;tutHide()}if(S)try{save()}catch(e){}
  /* up first, so closing a sheet doesn't bring on the next one */
- if(!UP){UP=true;BUILT='';KEPT=null;const e=document.createElement('div');e.id='ttl';document.body.insertBefore(e,$id('modal'));document.documentElement.classList.add('ttlon');$id('app').inert=true}
+ if(!UP){UP=true;BUILT='';KEPT=null;TRIED=null;const e=document.createElement('div');e.id='ttl';document.body.insertBefore(e,$id('modal'));document.documentElement.classList.add('ttlon');$id('app').inert=true}
  if(modalUp())closeModal();titlePage(pg||'')};
 window.titlePage=function(pg){const e=$id('ttl');if(!e)return;if(pg!==PAGE){const kb=e.contains(document.activeElement)&&document.activeElement.matches(':focus-visible');
   PAGE=pg;BUILT='';e.innerHTML='';e.scrollTop=0;draw();if(kb){const b=e.querySelector('.ttgo,button');if(b)b.focus()}}else draw()};
@@ -135,7 +170,7 @@ async function clear(){if(ON()||S||soloState()){try{await shelveSolo()}catch(e){
 window.titleNew=async function(){if(await clear()){titleHide()}};
 window.titleCamp=async function(){if(!await clear())return;draw();campStart()};
 window.titleSaves=function(){openModal(`<div class="h mhd">Saves &amp; backups</div>${cloudCard()}
- <div class="card"><div class="h small">This device</div><div class="muted tiny" style="margin:2px 0 8px">Every game saves here on its own. A backup is one file with all your games, league seats and photos.${localPhotosReady?PSAVED===null?' This device isn’t letting the game keep photos, so they download each time you open it.':` ${Object.keys(PSAVED).filter(k=>!k.startsWith('cut:')).length} photos are saved here.`:''}</div>
+ <div class="card"><div class="h small">This device</div><div class="muted tiny" style="margin:2px 0 8px">Every game saves here on its own. A backup is one file with all your games, league seats and photos.${localPhotosReady?PSAVED===null?' This device isn’t letting the game keep photos, so they download each time you open it.':` ${Object.keys(PSAVED).filter(k=>!k.startsWith('cut:')).length} photos are saved here.${PHT.all>3000?` They took ${(PHT.all/1000).toFixed(1)} seconds to load this time${PHT.open>1000?`, ${(PHT.open/1000).toFixed(1)} of them waiting for this device’s storage to open`:''}.`:''}`:''}</div>
  <div class="row"><button class="btn sec" onclick="backupAll()">Back up all</button><button class="btn sec" onclick="restoreAll()">Restore backup</button></div>
  <button class="btn sec" onclick="rcvForm()">Receive a game</button></div><button class="btn ghost" onclick="closeModal()">Back</button>`)};
 
@@ -164,11 +199,11 @@ hookStep('go','title: a tab opens',{before(){titleHide(true)}});
 hookStep('mpOpen','title: a league opens',{before(ctx,code){const g=mpGames().find(x=>x.code===code);if(g&&LS.get('tksim_game_'+code))titleHide(true)}});
 hookStep('mpFetch','title: a league arrives',{after(c,r,g){Promise.resolve(r).then(()=>{if(UP&&LMP&&g&&LMP.code===g.code)titleHide()})}});
 hookStep('mpJoin','title: a league is joined',{before(c){c.was=LMP&&LMP.code},after(c,r){Promise.resolve(r).then(()=>{if(UP&&LMP&&LMP.code!==c.was)titleHide()})}});
-hookStep('render','title: keep it current',{after(){if(UP)draw()}});
+hookStep('render','title: keep it current',{after(){if(UP)draw();handSoon()}});
 
 /* ---------------- opening the game ---------------- */
 if(!BOOT_Q&&!BOOT_J){const open=()=>{try{if(!modalUp())titleShow()}finally{document.documentElement.classList.remove('ttboot')}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',open,{once:true});else open()}
-const photosLoaded=()=>{localPhotosReady=true;titleRefresh()};
+const photosLoaded=()=>{localPhotosReady=true;if(KEPT&&KEPT.pics&&stale())KEPT=null;titleRefresh()};
 Promise.resolve(IMGREADY).then(photosLoaded,photosLoaded);
 setTimeout(()=>{late=true;titleRefresh()},12000);
 })();
