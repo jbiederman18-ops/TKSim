@@ -6,6 +6,6 @@ For player-facing warnings, use the same eligibility and settlement rules as the
 
 Show both first-world-title routes with equal emphasis. When a signing advances a Road plan onto the PPV card, carry its eligible stakes and booking choices forward. Keep unsigned plans opt-in.
 
-All Run-in choices share the booking sheet's tile grid and gold selected state. The wrestler pickers use the match-type ⚡− stamina cost, and the brawl warning uses the same Technical Purists tag as screwy finishes and match-costing interference.
+Opening Run-in picks save when the runner is chosen. Use the single eligible target automatically and preserve the booked opening when the player cancels an edit. All Run-in choices share the booking sheet's tile grid and gold selected state. The wrestler pickers use the match-type ⚡− stamina cost, and the brawl warning uses the same Technical Purists tag as screwy finishes and match-costing interference.
 
 Optional purchases use available cash. Preserve automatic network funding for eligible mandated stipulations, the Office's emergency payroll offer, and repayment of outstanding debt in existing saves.
