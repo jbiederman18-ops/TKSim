@@ -312,7 +312,7 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mcci.r::after{background:linear-gradient(0deg,rgba(6,4,20,.72),rgba(6,4,20,0) 26px),linear-gradient(270deg,rgba(6,4,20,0) 50%,rgba(6,4,20,.5) 96%)}
 .mcr.dn .mcci.cw{width:100%;--cx:0px}.mcr.dn .mcci.cl{width:0}
 .cty .mcfg:has(img[class^=ct-]){-webkit-mask:none;mask:none}
-.cty .mcsv{background:none;text-shadow:1px 0 0 #08061a,-1px 0 0 #08061a,0 1px 0 #08061a,0 -1px 0 #08061a,0 0 4px #08061a}.cty .mcsv i{color:#fff}
+.cty .mcsv{background:none;text-shadow:1px 0 0 #08061a,-1px 0 0 #08061a,0 1px 0 #08061a,0 -1px 0 #08061a}.cty .mcsv i{color:#fff}
 .cty .mcsd{--ct:#4a90d8;--pl:#0e1c34}.cty .c-blood{--ct:#d83848;--pl:#2a0c18}.cty .c-flip{--ct:#2fa860;--pl:#0a2820}.cty .c-chaos{--ct:#8c50d8;--pl:#1e0f3c}.cty .c-beef{--ct:#d8902c;--pl:#2e1a0c}
 /* the name on a plate in the city's colours, above the line of stats */
 .cty .mcnm{flex:0 1 auto;align-self:flex-end;margin-bottom:19px;padding:4px 6px 3px 7px;background:var(--pl);border-top:2px solid var(--ct);text-shadow:none}

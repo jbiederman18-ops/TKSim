@@ -1212,9 +1212,9 @@ function money(k){const s=k<0?'-':'';const a=Math.abs(k);return a>=1000?s+'$'+(a
 const MO=4;
 function moSal(v){return money(Math.round((v||0)*MO))+'/mo'}
 function fmtFans(n){return n>=1e6?(n/1e6).toFixed(2)+'M':Math.round(n/1000)+'K'}
-/* the score on the quarter step stars() writes (rounded down, never under ¼), for the drawn stars */
 /* vNEXT: a name that ends in a full stop (some of the TKSim x SBS ones) loses it in the middle of a sentence; Jr. keeps its own */
 function midName(n){return String(n||'').replace(/([a-z]{3})\.$/,'$1')}
+/* the score on the quarter step stars() writes (rounded down, never under ¼), for the drawn stars */
 function starQ(v){v=clamp(+v||0,0,5);const f=Math.floor(v+1e-9),r=v-f;return f+(r>=.74?.75:r>=.49?.5:r>=.24?.25:0)||.25}
 function stars(s){const f=Math.floor(s+1e-9),r=s-f;const fr=r>=.74?'¾':r>=.49?'½':r>=.24?'¼':'';return f?'★'.repeat(f)+fr:(fr||'¼')+'★'}/* under 1★ the fraction carries a star of its own: ½★, not a bare ½ */
 function chemWord(c){return c>=10?'Electric':c>=6?'Great':c>=3?'Good':c>=0?'Okay':'Poor'}
