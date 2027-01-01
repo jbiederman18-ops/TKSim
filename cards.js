@@ -658,12 +658,12 @@ function riHtml(i){
  const open=r?row('open',{k:r.k==='save'?'runoff':r.k,x:r.X.id,t:r.T.id}):'';
  if(!allowed||r?.k==='save')return `<div class="tcrun" id="tc-ri-main">${crowd}${open}</div>`;
  const beats=plan?.beats||[], end=plan?.end, full=beats.length>=CHAOS_LIMIT?`A segment holds ${CHAOS_LIMIT} follow-ups.`:'';
- const tile=(action,n,text,{why='',on=false,warn='',chip=''}={})=>riTile({x:`a:${action}`,n,d:why||text,c:why?'':chip+(warn?fbRiWarn(warn,d):''),on,dis:!!why});
+ const tile=(action,n,text,{why='',on=false,chip=''}={})=>riTile({x:`a:${action}`,n,d:why||text,c:why?'':chip,on,dis:!!why});
  const next={at:beats.length};
  const free=riOptions(d,{...next,k:'attack'},'x').length;
  const add=end?.k==='save'?'':`<div class="tcgx lo">
   ${tile('add','Add run-in','Bring out someone else.',{chip:riFat(RUNIN_FAT),why:full||(free?'':'Nobody is free to run in.')})}
-  ${tile('fight','Fight back','Someone in the ring goes after an attacker.',{chip:riFat(CHAOS_FIGHT_FAT),why:full,warn:'fight'})}
+  ${tile('fight','Fight back','Someone in the ring goes after an attacker.',{chip:riFat(CHAOS_FIGHT_FAT),why:full})}
  </div>`;
  const brawl=fxOf({...plan,end:{k:'pull'},last:null}).find(f=>f.src==='end');
  return `<div class="tcrun" id="tc-ri-main">${crowd}
@@ -671,7 +671,7 @@ function riHtml(i){
   <section class="tcrsection" id="tc-ri-followup"><h3 class="tcwhy" tabindex="-1">Follow-ups</h3>${beats.map((b,j)=>row(j,b)).join('')}${add}</section>
   <section class="tcrsection" id="tc-ri-ending"><h3 class="tcwhy" tabindex="-1">How the segment ends</h3>
    ${end?.k==='save'?row('end',end):`<div class="tcgx lo">
-    ${tile('pull','Pull-apart',`Officials break it up. ${riHeat(brawl.x,brawl.t,brawl.h0,brawl.h1)}`,{on:end?.k==='pull',warn:'pull'})}
+    ${tile('pull','Pull-apart',`Officials break it up. ${riHeat(brawl.x,brawl.t,brawl.h0,brawl.h1)}`,{on:end?.k==='pull'})}
     ${tile('last','Stands tall',plan?.last?`${ln(W_(plan.last))} gets the last shot.`:'Pick who gets the last shot.',{on:!!plan?.last,chip:!plan?.last||momTo(W_(plan.last),CHAOS_TALL_MOM)?momChip(CHAOS_TALL_MOM):momFull()})}
    </div>`}</section>
  </div>`;
