@@ -33,7 +33,7 @@ function fbResultsCard(o,br,who){br=br||'p';const r=o&&o.fb&&o.fb[br];if(!r||!r.
   const run=tr.n<=-2?`<b class="bad">Down ${-tr.n} shows in a row</b>`:tr.n>=3?`<b class="good">Up ${tr.n} shows in a row</b>`:'';
   const why=[esc(say(r.why&&r.why[g]||'')),Math.abs(sw)>=500?`${fmtFans(Math.abs(sw))} ${sw>0?'came over from':'left for'} ${them(g,sw)}`:'',run].filter(Boolean).join('. ');
   const w=Math.max(t?3:0,Math.abs(t)/top*50).toFixed(1);
-  return row(g,FG_N[g],`<b class="${tc(t)}">${k1(t)}</b>`,`<div class="fvv"><em class="${v[1]}">${v[0]}</em><span class="fvm"><i class="${t<0?'fvlo':'fvup'}" style="width:${w}%"></i></span></div>${why?`<small>${why}</small>`:''}`)}).join('');
+  return row(g,FG_N[g],`<b class="${tc(t)}">${t?k1(t):'steady'}</b>`,`<div class="fvv"><em class="${v[1]}">${v[0]}</em><span class="fvm"><i class="${t<0?'fvlo':'fvup'}" style="width:${w}%"></i></span></div>${why?`<small>${why}</small>`:''}`)}).join('');
  return `<div class="card fbres"><div class="fvh"><span class="h small">${who?esc(who)+'’s fans':'The fans'}</span><b class="${tc(tn.reduce((a,t)=>a+t,0))}">${k1(tn.reduce((a,t)=>a+t,0))}</b><small>${fmtFans(end)} fans now</small></div>${rows}${r.conv>=500?`<div class="muted tiny fvf">${fmtFans(r.conv)} casual fans became hardcore fans tonight.</div>`:''}</div>
  ${typeof xrFeedHtml==='function'?`<div class="card" style="padding:0">${xrFeedHtml(o,br,!who,'',who||'')}</div>`:''}`}
 

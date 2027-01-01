@@ -538,7 +538,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;-webkit-user-select:none
 .res-hd{position:relative;overflow:hidden;padding:16px 12px 14px;margin:-4px -4px 12px}
 .res-hd .showname{margin:10px 0 8px;background:linear-gradient(180deg,#fff6d6 0%,var(--gold2) 35%,var(--gold) 65%,var(--gold3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .res-hd .lfl{position:relative;margin:0 auto}
-.winban{margin:-4px auto 14px;width:max-content;max-width:100%;padding:8px 26px 6px;font:900 italic 24px/1.1 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.02em;text-align:center;clip-path:var(--slant)}
+.winban{margin:-4px auto 14px;width:max-content;max-width:100%;padding:8px 26px 6px;font:900 italic 24px/1.1 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.02em;text-align:center;text-wrap:balance;clip-path:var(--slant)}
 /* v143 live promo crowd reaction */
 
 /* v145 star meter: dim stars with a gold layer that sweeps to the rating */

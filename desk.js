@@ -379,7 +379,7 @@ const css4=`@media ${MQ}{
  ${RV} .mcch{font-size:clamp(9px,6cqh,14px)}
  ${RV} .mcvs{font-size:clamp(24px,26cqh,64px)}
  ${RV} .mcr.me .mcvs{font-size:clamp(30px,28cqh,96px)}
- ${RV} .mck{font-size:clamp(9px,6.5cqh,15px);max-width:none}
+ ${RV} .mck{font-size:clamp(9px,6.5cqh,15px);max-width:none;white-space:nowrap}
  ${RV} .mcst .tws{font-size:clamp(15px,10cqh,26px)}
  ${RV} .mcr.me .mcst .tws{font-size:clamp(18px,10cqh,34px)}
  ${RV} .mcwin{font-size:clamp(10px,6cqh,15px);line-height:1.3;transform:translateY(110%)}
@@ -431,7 +431,7 @@ const css5=`@media ${MQ}{
  ${FW} .mcft{padding:14px 0 16px}
  ${FW} .mcfl{font-size:13px}
  ${FW} .mcft b{font-size:64px}
- ${FW} .mchint{font-size:12px;margin:10px 0 0;width:100%;text-align:center}
+ ${FW} .mchint{font-size:12px;margin:10px 0 0;width:100%}
  ${F} #tw-rd:empty{display:none}
  ${FG}{max-width:1700px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,.85fr);grid-template-rows:auto auto auto auto 1fr;column-gap:28px;align-items:start}
  ${FG}>.winban{grid-column:1/-1;grid-row:1;font-size:38px;padding:10px 40px 8px;margin:0 auto 8px}
@@ -449,7 +449,7 @@ const css5=`@media ${MQ}{
  ${FG} .srcr2.tot span,${FG} .srcr2.tot b{font-size:20px}
  ${FG}>.sr-motn{grid-column:3;grid-row:3;margin:0;padding:22px 18px 20px;background:#0f0f12;border-top:2px solid var(--gold);gap:8px}
  ${FG}>.sr-motn span{font-size:13px}
- ${FG}>.sr-motn b{font:800 italic 28px/1.1 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;white-space:normal;text-align:center}
+ ${FG}>.sr-motn b{font:800 italic 28px/1.1 'BC','Barlow Condensed',sans-serif;text-transform:uppercase;white-space:normal;text-align:center;text-wrap:balance}
  ${FG}>.sr-motn .tws{font-size:30px}
  ${FG}>.srx{grid-column:3;grid-row:4;font-size:14px;padding:14px 0 0}
  ${FG}>.sr-btns{grid-column:3;grid-row:5;grid-template-columns:1fr;margin-top:18px}

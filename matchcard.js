@@ -121,13 +121,15 @@ function mcHtml(R){const o=R.o;const ks=R.ks.filter(k=>o.blocks.some(b=>b.brand=
  return `<div class="mcwrap${ks.length>2?' many':''}" id="mc" style="--mcn:${ks.length}">${ks.map((k,i)=>mcPoster(o,k,i)).join('')}<div class="mchint" id="mc-hint" hidden></div></div>`}
 /* every name on the card fits its banner: each one steps down a pixel at a time until it's no wider than its space (a
    main event's bigger portraits and stars leave less of it), and only a name that can't fit at the smallest size is cut */
-function mcFit(root){root=root||document.getElementById('mc');if(!root)return;root.querySelectorAll('.mcpn').forEach(mcFitOwn);root.querySelectorAll('.mcnm b,.mcnm small,.mcch,.mck').forEach(e=>{e.style.fontSize='';
+function mcFit(root){root=root||document.getElementById('mc');if(!root)return;root.querySelectorAll('.mcpn').forEach(mcFitOwn);/* the match plates first: what they take decides the names' room (vNEXT) */
+ const fit=e=>{e.style.fontSize='';
  /* the text against the room inside the padding, to the fraction: a name over by half a pixel still gets cut to "…" */
  if(!e.clientWidth)return;const rg=document.createRange();rg.selectNodeContents(e);const pad=parseFloat(getComputedStyle(e).paddingRight)+parseFloat(getComputedStyle(e).paddingLeft),z=e.getBoundingClientRect().width/e.offsetWidth||1;
  /* a name on several lines (Meatopia) also has to fit the lines it's allowed */const clamp=e.tagName==='SMALL'&&getComputedStyle(e).whiteSpace!=='nowrap';
- const over=()=>e.scrollWidth>e.clientWidth||clamp&&e.scrollHeight>e.clientHeight+parseFloat(getComputedStyle(e).fontSize)/2||rg.getBoundingClientRect().width>e.getBoundingClientRect().width-pad*z+.02;
- if(!over())return;const min=e.tagName==='B'?9:8;let f=parseFloat(getComputedStyle(e).fontSize);while(f>min&&over()){f-=1;e.style.fontSize=f+'px'}
- /* widths are measured in whole pixels: one more step clears the fraction that's left over */if(f>min)e.style.fontSize=Math.max(min,f-1)+'px'})}
+ const over=()=>e.scrollWidth>e.clientWidth||clamp&&e.scrollHeight>e.clientHeight+parseFloat(getComputedStyle(e).fontSize)/2||rg.getBoundingClientRect().width>e.getBoundingClientRect().width-pad*z+.1;/* a plate is exactly as wide as its words, give or take a few hundredths: that isn't over (vNEXT) */
+ if(!over())return;const min=e.tagName==='B'?9:8;let f=parseFloat(getComputedStyle(e).fontSize);while(f>min&&over()){f=Math.max(min,f-1);e.style.fontSize=f+'px'}
+ /* widths are measured in whole pixels: one more step clears the fraction that's left over */if(f>min)e.style.fontSize=Math.max(min,f-1)+'px'};
+ root.querySelectorAll('.mck').forEach(fit);root.querySelectorAll('.mcnm b,.mcnm small,.mcch').forEach(fit)}
 /* a name set line by line (posterName, sbs.js) steps down as one piece until its widest word and its height both fit the banner */
 function mcFitOwn(e){e.style.fontSize='';const pl=e.parentNode,fr=pl.closest('.mcfr');if(!fr||!e.clientWidth)return;
  const over=()=>[e,...e.children].some(x=>x.scrollWidth>x.clientWidth+1)||pl.offsetHeight+parseFloat(getComputedStyle(pl).marginBottom)>fr.clientHeight*(fr.clientHeight>200&&fr.clientWidth<fr.clientHeight*1.25?.5:1)-4;/* a tall banner's plate sits over the body: never up to the face */
@@ -150,7 +152,7 @@ function mcOn(k){const el=document.getElementById('mc');if(!el)return false;cons
  try{if(!R||!R.tv||R.lg)el.scrollIntoView({block:'nearest'})}catch(e){}return true}
 function mcShowOf(k){const R=SRV,b=R&&R.o.blocks.find(x=>x.brand===k);return b?mcWho(R.o,b):srNm(k)}
 /* the banner being played is lit; the one before it closes its note */
-function mcCur(h){const el=document.getElementById('mc');if(!el)return;el.querySelectorAll('.mcr.cur').forEach(x=>{if(x!==h)x.classList.remove('cur')});if(!h)return;h.classList.add('cur');
+function mcCur(h){const el=document.getElementById('mc');if(!el)return;el.querySelectorAll('.mcr.cur').forEach(x=>{if(x!==h)x.classList.remove('cur')});if(!h)return;h.classList.add('cur');mcFit(h);
  if(!(SRV&&SRV.tv&&!SRV.lg))try{if(!(window.boutView&&boutView(h)))h.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
 /* a banner face up with everything showing, straight away */
 function mcSettle(it){const h=srHalfEl(it);if(!h)return;h.classList.remove('drum');h.classList.add('up','dn','nt','now');mcKeepSoon(h);const sv=h.querySelector('.mcst');if(sv&&!sv.querySelector('.twfg'))sv.innerHTML=srStars(it.s.stars,'',it.s.ov)}
@@ -310,7 +312,7 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mcci.r::after{background:linear-gradient(0deg,rgba(6,4,20,.72),rgba(6,4,20,0) 26px),linear-gradient(270deg,rgba(6,4,20,0) 50%,rgba(6,4,20,.5) 96%)}
 .mcr.dn .mcci.cw{width:100%;--cx:0px}.mcr.dn .mcci.cl{width:0}
 .cty .mcfg:has(img[class^=ct-]){-webkit-mask:none;mask:none}
-.cty .mcsv{background:none}
+.cty .mcsv{background:none;text-shadow:1px 0 0 #08061a,-1px 0 0 #08061a,0 1px 0 #08061a,0 -1px 0 #08061a,0 0 4px #08061a}.cty .mcsv i{color:#fff}
 .cty .mcsd{--ct:#4a90d8;--pl:#0e1c34}.cty .c-blood{--ct:#d83848;--pl:#2a0c18}.cty .c-flip{--ct:#2fa860;--pl:#0a2820}.cty .c-chaos{--ct:#8c50d8;--pl:#1e0f3c}.cty .c-beef{--ct:#d8902c;--pl:#2e1a0c}
 /* the name on a plate in the city's colours, above the line of stats */
 .cty .mcnm{flex:0 1 auto;align-self:flex-end;margin-bottom:19px;padding:4px 6px 3px 7px;background:var(--pl);border-top:2px solid var(--ct);text-shadow:none}
@@ -326,7 +328,7 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .cty .mcvs{text-shadow:2px 2px 0 #08061a,-2px 2px 0 #08061a,2px -2px 0 #08061a,-2px -2px 0 #08061a}
 /* the middle of the banner: the match plate, VS, the stars */
 .mcmid{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:64px}
-.mck{font:800 clamp(9px,2.6cqw,12px)/1 var(--mc-f);letter-spacing:.1em;text-transform:uppercase;color:#fff;white-space:nowrap;max-width:clamp(84px,26cqw,140px);overflow:hidden;text-overflow:ellipsis;
+.mck{font:800 clamp(9px,2.6cqw,12px)/1 var(--mc-f);letter-spacing:.1em;text-transform:uppercase;color:#fff;max-width:clamp(84px,26cqw,140px);overflow:hidden;text-align:center;text-wrap:balance;/* a long title takes two lines and stays readable */
  padding:4px 7px 3px;background:color-mix(in srgb,var(--mc-b) 28%,#000);box-shadow:inset 0 0 0 1.5px var(--mc-b)}
 .mcone .mck,.mctx .mck{max-width:min(200px,46cqw)}
 .mcvs{font:800 clamp(24px,7.6cqw,36px)/.9 var(--mc-f);text-transform:uppercase;color:#fff;text-shadow:0 2px 0 var(--mc-edge)}
@@ -348,7 +350,7 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mctot .twfi{opacity:1;margin:0}
 .mcnote{display:none;padding:2px 10px 8px;text-align:left;background:rgba(0,0,0,.4)}
 .mcr.cur.nt .mcnote{display:block}
-.mcnote .twnote{opacity:1;white-space:normal;color:rgba(255,255,255,.78)}
+.mcnote .twnote{opacity:1;white-space:normal;color:rgba(255,255,255,.78);text-wrap:balance}
 .mcr.cur.nt .twarc{display:block;animation:twarcIn .5s ease-out both}
 .mcr.cur.up{background:linear-gradient(90deg,color-mix(in srgb,var(--mc-row) 80%,var(--mc-a)) 0,var(--mc-row2) 50%,color-mix(in srgb,var(--mc-row) 80%,var(--mc-a)) 100%)}
 .mcr.flash{animation:mcFlash .8s ease-out}
@@ -359,7 +361,7 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mcft>b{font:800 32px/.9 var(--mc-f);color:var(--mc-a);white-space:nowrap}
 .mcft>b.punch{animation:twPunch .5s cubic-bezier(.2,1.6,.4,1)}
 .mcto{margin-left:auto;font:800 11px/1.2 var(--mc-f);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--mc-b);text-align:right}
-.mchint{font:700 10px/1 'BC',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);text-align:right;padding:6px 2px 0;grid-column:1/-1}
+.mchint{font:700 10px/1 'BC',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);text-align:center;padding:2px 2px 0;grid-column:1/-1}
 /* the main event: the room dims around its banner */
 .srv.dim .mcwrap{position:relative;z-index:2}
 .srv.dim .mcr:not(.cur){filter:brightness(.45)}
@@ -367,14 +369,20 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mcwrap.fold{display:grid;grid-template-columns:repeat(min(var(--mcn),2),minmax(0,1fr));gap:8px}
 .mcwrap.fold .mcp[data-k="x"]{display:none}
 .mcwrap.fold .mcrows{display:none}
-.mcwrap.fold .mch{padding:9px 8px 2px}
+/* the tiles level up: a taller logo next door leaves room around a shorter one, and every total sits on the same line */
+.mcwrap.fold .mcp.on{display:flex;flex-direction:column}
+.mcwrap.fold .mch{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:9px 8px 2px}
 .mcwrap.fold .mclogo{font-size:min(26px,calc(300px * var(--mc-tk,1) / var(--n)),calc(var(--mc-fit,220cqw) * var(--mc-tk,1) / var(--n)))}
+/* Dynamite's fuse burns past its last letter */
+@media (max-width:1099px){.mcp .mclogo.lt{font-size:min(44px,calc(121cqw / var(--n)))}.mcwrap.fold .mclogo.lt{font-size:min(26px,14.4cqw)}}
 .mcwrap.fold .mcsub{margin-top:4px;font-size:9px;letter-spacing:.14em}
 .mcwrap.fold .mcsub::before,.mcwrap.fold .mcsub::after{display:none}
 .mcwrap.fold .mcp::before{opacity:.5}
 .mcwrap.fold .mch::before{font-size:64px}
 .mcwrap.fold .mcft{flex-direction:column;align-items:center;gap:3px;padding:6px 8px 9px;background:none}
 .mcwrap.fold .mcfl{font-size:10px;letter-spacing:.14em;color:rgba(255,255,255,.7)}
+.mcwrap.fold .mcp.win .mcfl{white-space:nowrap}
+@media (max-width:389px){.mcwrap.fold .mcp.win .mcfl{letter-spacing:.03em}}
 .mcwrap.fold .mcto{display:none}
 .mcwrap.fold .mcp.win{box-shadow:inset 0 0 0 2px var(--mc-a)}
 .mcwrap.fold .mcp.win .mcfl::after{content:' · Wins the night';color:var(--mc-a)}

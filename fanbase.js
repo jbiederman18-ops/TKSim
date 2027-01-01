@@ -974,7 +974,7 @@ const FB_VD={'Loved it':'good','Big draw':'good','Hooked':'good','Wanted more':'
 const FB_NONE={tech:'No technician vs technician tonight',blood:'No Violent clash or bloody stipulation',flip:'Nobody flying tonight',chaos:'No run-ins, screwy finishes, brawls or wild promos',beef:'No Beefy wrestlers on the show'};
 const FB_NEXT={tech:'technician vs technician, or a tag match with a technician on each team, with a clean finish',blood:'Violent vs Violent, or a stipulation that guarantees blood',flip:'any match with a flyer in it, and a multi-person match full of them is even better',chaos:'a run-in, a screwy finish, a brawl, a wild promo or a Chaotic wrestler in the ring',beef:'a Beefy wrestler in a match, better yet a squash or a Meat Madness (three or more Beefy wrestlers, nobody else)'};
 /* a promo says it's one */
-function fbSegName(sg){return sg.k==='promo'?(sg.txt?sg.txt+'’s promo':'Their promo'):sg.nm||sg.txt||'Their match'}
+function fbSegName(sg){const t=midName(sg.txt);return sg.k==='promo'?(t?t+'’s promo':'Their promo'):midName(sg.nm)||t||'Their match'}
 function fbVerdict(g,o){const l=o.pc.map(([sg,c])=>({sg,c}));const want=`They want ${FB_NEXT[g]}.`;
  const what=o.ric?'the run-in':'the screwy finish';
  const fix=o.ric?'Keep run-ins from costing anyone the match.':'Give their kind of match a clean finish.';
