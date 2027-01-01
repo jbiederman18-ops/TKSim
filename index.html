@@ -1462,6 +1462,11 @@ const FAT_MT={singles:11,triple:9,four:7,tag:5,trios:4,eight:3,gauntlet:4,rumble
    injury always follows a stamina bar you could see when you booked them */
 let INJ_TIRED=600,INJ_EXH=120;
 function injOdds(fat){fat=+fat||0;if(fat<=FAT_OK)return 0;if(fat<=FAT_RISK&&tiredSafe())return 0;return Math.max(0,fat-FAT_OK)/INJ_TIRED+Math.max(0,fat-FAT_RISK)/INJ_EXH}
+/* one wrestler's chance of getting hurt in a match, by the tiredness they walk in with. applyMatch rolls it and the booking sheet shows it
+   (matchInj, the chance anyone in the match does), so the 🩹 percentage is always the real one */
+const injP=(w,fat,st)=>clamp(injOdds(fat)*((st||{}).inj||1)*(hasT(w,'iron')?.4:1)*(hasT(w,'dare')?1.4:1)*durInj(w),0,1);
+function matchInj(m,k,ppv){const pre=preFat(m,ppv)||{};return 1-m.sides.flat().reduce((ok,id)=>{const w=id&&S.w[id];return w?ok*(1-injP(w,clamp((w.fat||0)+(pre[id]||0),0,100),STIPS[k])):ok},1)}
+const injPct=p=>p<=0?'':p<.01?'<1%':Math.round(p*100)+'%';
 /* v785: the same rule for an injury a risky call or a match situation threatens: a Fresh wrestler shakes it off, a Tired one
    is hurt INJ_TIRED_G of the time, an Exhausted one takes the full risk */
 const INJ_TIRED_G=.35;
@@ -1480,8 +1485,6 @@ function fatGain(w,m,ppv){return Math.round((baseFat(m.type,ppv)+((STIPS[stipKey
 /* what a match takes from a typical wrestler, before anything about them: a stipulation's and a belt's own ⚡ number on their
    tiles is the difference each one makes to this, so the numbers on the sheet add up */
 const matchFat=(m,ppv)=>Math.round((baseFat(m.type==='open'?'singles':m.type,ppv)+((STIPS[stipKey(m)]||{}).f||0))*(m.title?TITLE_FAT:1)*(m.type==='squash'?SQ_FAT:1));
-/* a stipulation's injury risk in one to three bandages, 0 for a normal match */
-const injMarks=k=>{const x=(STIPS[k]||{}).inj||1;return x>=2.3?3:x>=1.7?2:x>1?1:0};
 /* double duty: a wrestler can work up to DD_MAX matches on one show; every match after the first drains DD_FAT× the stamina. */
 const DD_MAX=2,DD_FAT=2.5;
 function useCount(brand,except){const c=new Map();(S.card[brand]||[]).forEach((sl,i)=>{if(i===except||!sl.d)return;if(sl.k==='match')new Set(sl.d.sides.flat().filter(Boolean)).forEach(id=>c.set(id,(c.get(id)||0)+1));if(sl.k==='chal'&&sl.d.c)c.set(sl.d.c,DD_MAX)});return c}
@@ -1489,7 +1492,7 @@ function fullIn(brand,except){const s=new Set();useCount(brand,except).forEach((
 /* preview only: stamina a wrestler will already have spent earlier on the card before this match */
 function preFat(m,ppv){if(!S.card||!S.card.p)return null;let i=-1;if(typeof ED!=='undefined'&&ED&&ED.m&&ED.m.sides===m.sides)i=ED.i;else i=S.card.p.findIndex(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.sides===m.sides);if(i<0)return null;
  const ids=new Set(m.sides.flat().filter(Boolean));const x={};let any=false;
- S.card.p.forEach((sl,j)=>{if(j>=i||!sl||sl.k!=='match'||!sl.d||!validMatch(sl.d))return;new Set(sl.d.sides.flat()).forEach(id=>{if(!ids.has(id)||!S.w[id])return;x[id]=(x[id]||0)+fatGain(S.w[id],sl.d,ppv)*(x[id]?DD_FAT:1);any=true})});return any?x:null}
+ S.card.p.forEach((sl,j)=>{if(j>=i||!sl||sl.k!=='match'||!sl.d||!validMatch(sl.d))return;new Set(sl.d.sides.flat()).forEach(id=>{if(!ids.has(id)||!S.w[id])return;x[id]=(x[id]||0)+Math.round(fatGain(S.w[id],sl.d,ppv)*(x[id]!=null?DD_FAT:1)*(sl.d.type==='squash'?SQ_FAT:1));any=true})});return any?x:null}
 /* where a wrestler already appears on your card tonight, e.g. ['Match 2','Promo 5'] */
 function bookedOn(id,except){const out=[];((S.card&&S.card.p)||[]).forEach((sl,i)=>{if(i===except||!sl||!sl.d)return;const n=i+1;
  if(sl.k==='match'){if((sl.d.sides||[]).flat().includes(id))out.push(`Match ${n}`);else if(sl.d.ri?.x===id||chaosPlan(sl.d)?.cast.has(id))out.push(`Run-in · match ${n}`)}
@@ -2088,7 +2091,7 @@ function applyMatch(m,res,ctx,notes){
   else notes.push(`🤝😬 Uneasy partners: ${A.name} and ${B.name} could barely coexist${lost?' — and it cost them':''}.`);
   bumpHeat(a,b,g,notes,snap?'a betrayal':'an uneasy alliance');S.chem[key(a,b)]=clamp((S.chem[key(a,b)]||0)-.8,-5,6)}
  for(const s of m.sides)for(let i=0;i<s.length;i++)for(let j=i+1;j<s.length;j++){const k=key(s[i],s[j]);S.chem[k]=clamp((S.chem[k]||0)+.4,-5,6)}
- all.forEach(id=>{const w=S.w[id];const f0=fat0[id]!=null?fat0[id]:w.fat;const p=injOdds(f0)*st.inj*(hasT(w,'iron')?.4:1)*(hasT(w,'dare')?1.4:1)*durInj(w);if(Math.random()<p){w.inj=durWeeks(w);const n=`🚑 ${w.name} was injured and will miss ${w.inj} weeks.`;notes.push(n);news(n)}});
+ all.forEach(id=>{const w=S.w[id];const f0=fat0[id]!=null?fat0[id]:w.fat;if(Math.random()<injP(w,f0,st)){w.inj=durWeeks(w);const n=`🚑 ${w.name} was injured and will miss ${w.inj} weeks.`;notes.push(n);news(n)}});
  if(m.title&&S.titles[m.title]&&m.nc){notes.push(`🏆 No contest — the ${S.titles[m.title].n} title stays put.`)}
  else if(m.title&&S.titles[m.title]){const t=S.titles[m.title];const cs=t.holders.length?m.sides.findIndex(s=>t.holders.every(h=>s.includes(h))):-1;
   prestUp(t,(res.stars-3)*2);t.last=S.week;if(S.ctd&&S.ctd[t.id]&&m.sides.flat().includes(S.ctd[t.id].a))delete S.ctd[t.id];

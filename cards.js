@@ -293,16 +293,14 @@ const staminaCost=n=>`⚡−${n}`;
 const mark=(html,say,cls='')=>`<span class="momc ${cls}" role="img" aria-label="${esc(say)}">${html}</span>`;
 const riFat=(n,who='')=>mark(`${who?`<em>${who}</em>`:''}${staminaCost(n)}`,`${who?who+' loses':'costs'} ${n} stamina`);
 const marks=l=>{const h=l.filter(Boolean).join('');return h?`<span class="momcs">${h}</span>`:''};
-/* a stipulation: the stamina it adds for everyone (stipFat), then its injury risk, who it suits (▲) or works against (▼), and the feud it ends */
+/* a stipulation: the stamina it adds for everyone (stipFat), then the chance someone in the match gets hurt (matchInj; a standard
+   match shows its own, to compare), who it suits (▲) or works against (▼), and the feud it ends */
 const stipFat=(k,d,ppv)=>{const n=k==='std'?0:matchFat({...d,stip:k},ppv)-matchFat({...d,stip:'std'},ppv);return n>0?riFat(n):''};
-function stipMarks(k,d,f,ppv){if(k==='std')return '';
- const inj=injAtRisk(d,ppv)?injMarks(k):0;
+function stipMarks(k,d,f,ppv){const inj=injPct(matchInj(d,k,ppv)),hurt=inj?mark(`🩹 ${esc(inj)}`,`${inj.replace('<','under ')} chance someone gets hurt`):'';if(k==='std')return marks([hurt]);
  const who=(ws,sign,cls,say)=>ws.length?ws.slice(0,2).map(w=>mark(`${sign} ${esc(ln(w))}`,`${say} ${ln(w)}`,cls)).join('')+(ws.length>2?mark(`${sign} +${ws.length-2}`,`${say} ${ws.length-2} more`,cls):''):'';
- return marks([inj?mark('🩹'.repeat(inj),['','Some','High','Very high'][inj]+' injury risk'):'',who(f.spec,'▲','mhot','suits'),who(f.tough,'▼','mcold','tough for'),STIPS[k].fd?feudEnds(fdStipPair(k,d)):'']);
+ return marks([hurt,who(f.spec,'▲','mhot','suits'),who(f.tough,'▼','mcold','tough for'),STIPS[k].fd?feudEnds(fdStipPair(k,d)):'']);
 }
 const feudEnds=p=>{if(!p)return '';const [a,b]=p.map(id=>W_(id)&&ln(W_(id)));return mark(`💥 ${esc(a)} vs ${esc(b)}`,`ends the feud between ${a} and ${b}`,'mwrap')};
-/* fresh wrestlers never get hurt, so a stipulation only adds risk when someone will walk in tired (counting their earlier match tonight) */
-function injAtRisk(d,ppv){const pre=preFat(d,ppv)||{};return d.sides.flat().some(id=>W_(id)&&injOdds((W_(id).fat||0)+(pre[id]||0))>0)}
 /* does the way this match ends change its feud's heat? Not on a PPV or in a blow-off, where the feud settles or cools instead, unless
    the feud has its own ending and this isn't it. Same tests as applyMatch's feud loop */
 function finHeats(d,k,ppv){const win=d.sides[d.winner]||[];
@@ -814,7 +812,7 @@ function tellFor(i){const sl=card()[i];const sh=curShow();if(sl.k==='match'&&sl.
 function tcPipLine(d,sh){try{if(!d||typeof mdOf!=='function'||typeof segH!=='function'||!validMatch(d))return '';
  if(d.type==='squash'||d.type==='open'||d.nc||d.sides.length<2||d.sides.some(s=>!s.length))return '';
  const x=mdOf(d,sh);if(!x||x.sq||!x.p)return '';const st=stipKey(d),S0=STIPS[st];
- let cost='';if(st!=='std'&&S0){const bits=[];const pr=stipPrice(st,'p');if(pr>0)bits.push(money(pr));if(pr>0&&typeof bgCommit==='function'&&bgCommit(d,'p')){const a=bgAdvEst('p');if(a>0)bits.push(`🏦 Network fronts up to ${money(a)}`)}if((S0.f||0)>=10)bits.push('Very tiring');else if((S0.f||0)>=4)bits.push('Tiring');if((S0.inj||1)>=1.25){const prior=preFat(d,sh.ppv);if(d.sides.flat().some(id=>injOdds(S.w[id].fat+(prior?.[id]||0))>0))bits.push('Higher injury risk for worn-down wrestlers')}if(bits.length)cost=`<span class="tcpc">${esc(S0.n)}: ${esc(bits.join(' · '))}</span>`}
+ let cost='';if(st!=='std'&&S0){const bits=[];const pr=stipPrice(st,'p');if(pr>0)bits.push(money(pr));if(pr>0&&typeof bgCommit==='function'&&bgCommit(d,'p')){const a=bgAdvEst('p');if(a>0)bits.push(`🏦 Network fronts up to ${money(a)}`)}if((S0.f||0)>=10)bits.push('Very tiring');else if((S0.f||0)>=4)bits.push('Tiring');const hurt=injPct(matchInj(d,st,sh.ppv));if(hurt)bits.push(`${hurt} injury risk`);if(bits.length)cost=`<span class="tcpc">${esc(S0.n)}: ${esc(bits.join(' · '))}</span>`}
   return `${typeof pairPlate==='function'?pairPlate(d):''}<div class="tcpl" aria-label="How the match reads"><span>Basics${segH(x.p.basics)}</span><span>Story${segH(x.p.story)}</span><span>Spectacle${segH(x.p.big)}</span><span>Star power${segH(x.p.star)}</span>${cost}</div>`}catch(e){return ''}}
 const goalOf=(w,promo,main)=>typeof trCardGoal==='function'?trCardGoal(w,promo,main):null;
 /* what a squash does to both wrestlers' momentum, for its sheet: up to 2 each way, 0 for a winner it backfires on. Local talent has none to lose */
