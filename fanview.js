@@ -82,7 +82,8 @@ let bookCrowd=null;
 hookStep('render','fanview.js',{before(){if(tab!=='book')bookCrowd=null}});
 const bookMarks={good:['▲','Positive'],bad:['▼','Drawback'],muted:['–','Context']};
 /* one phrase per status: the verdict the reveal is likeliest to give (fbVerdict, fbCasVerdict), or on a close one, that verdict
-   and the way luck could tip it. An outlined bar (or ▽) is the part that's up to luck. */
+   and the way luck could tip it. An outlined bar is the part that's up to luck.
+   ▼ isn't about tonight's verdict: it marks a crowd missed two shows running that this card still misses (fbBookOwed). */
 const bookWords={'Loved it':'Looks strong','Let down':'Set to let them down','Ignored':'Nothing for them','Big draw':'Big draw','On board':'On board','Tuned out':'Set to tune out'};
 const bookLuck={up:{'Wanted more':'Within reach','On board':'Could be a big draw','Let down':'May let them down','Tuned out':'May tune out'},
  down:{'Loved it':'Should land','Big draw':'Likely a big draw','Wanted more':'Shaky','On board':'Shaky'}};
@@ -96,8 +97,8 @@ function bookStatus({vd,taste,close,unfinished,loses,promoAppearance}){
 const bookWarns=d=>d.vd==='Let down'||!!d.loses||(d.vd==='Tuned out'||d.vd==='Ignored')&&!d.unfinished;
 function bookMark(d){
  if(d.promoAppearance)return 'Promo';
- if(bookWarns(d))return `<svg viewBox="0 0 12 9"${d.close==='up'&&!d.loses?' class="luck"':''}><path d="M1.5 1.5h9L6 7.5z"/></svg>`;
- const luck=d.close==='up'?d.level:d.close==='down'?d.level-1:-1;
+ if(d.owed)return `<svg viewBox="0 0 12 9"><path d="M1.5 1.5h9L6 7.5z"/></svg>`;
+ const luck=d.loses?-1:d.close==='up'?d.level:d.close==='down'?d.level-1:-1;
  return [0,1].map(i=>`<i class="${i===luck?'luck':i<d.level?'on':''}"></i>`).join('');
 }
 const bookTone=d=>d.promoAppearance?'':bookWarns(d)||d.level&&d.close==='down'&&d.level<2?'warnt':d.level===2||d.level&&d.close==='up'?'sure':'';
@@ -127,7 +128,7 @@ function fbPaintBook(panel,rord,card,show){
  const lights=panel.querySelector('.fb-book-lights');
  const html=FB_G.map(g=>{
   const detail=coverage[g];
-  return `<button type="button" data-crowd="${g}" data-level="${detail.level}" style="--crowd-color:${FG_C[g]}" aria-label="${FG_N[g]}, ${bookStatus(detail)}" aria-controls="fb-book-read">
+  return `<button type="button" data-crowd="${g}" data-level="${detail.level}" style="--crowd-color:${FG_C[g]}" aria-label="${FG_N[g]}, ${bookStatus(detail)}${detail.owed?', underserved lately':''}" aria-controls="fb-book-read">
    <span class="fb-book-symbol" aria-hidden="true">${fgIc(g)}</span>
    <span class="fb-book-bars" aria-hidden="true">${bookMark(detail)}</span>
   </button>`;
