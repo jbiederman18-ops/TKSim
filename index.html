@@ -3664,7 +3664,7 @@ function srStageHtml(o,nm,tv){const ks=srKs(o);const all=srRounds(o),slots=all.f
  const two=!!o.ratings&&o.blocks.some(b=>b.brand===ks[1]);
  SRV={o,ks,rounds,slots,i:0,tok:0,busy:false,done:false,seen:[],two,nm:nm||null,tv:!!tv,lg:tv==='lg',sp:ks.length>2?.7:1,bell:typeof qhHasBell==='function'&&qhHasBell(o,ks),rung:false,auto:srAutoOn()};if(typeof boutReady==='function')boutReady(SRV);
  return `<div id="srv" class="srv mcard tw${tv?' lgrv':''}" onclick="srTap(event)">
- <div class="sr-top"><span class="livebug"><b>On air</b><span>Week ${o.week}</span></span><div class="sr-title">${esc(o.title)}</div></div>
+ <div class="sr-top"><span class="livebug"><b>On air</b><span>Week ${o.week}</span></span>${o.ppv?`<div class="sr-title">${esc(o.title)}</div>`:''}</div>
  ${mcHtml(SRV)}
  <div class="twrd" id="tw-rd"></div>
  <div class="twpair${ks.length>2?' many':''}" id="tw-pair" hidden></div>

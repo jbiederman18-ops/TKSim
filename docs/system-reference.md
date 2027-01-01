@@ -276,7 +276,7 @@ Quarter-hour ratings — the reveal's scoreboard (v462). On phones, the crowd re
 
 ## `ppvtheme.js`
 
-Each PPV's own reveal stage (v506): `PX_T` is the strip round the title, `PX_ART` the face-down banners below it (v1230), one clear subject per event in its `MC_PX` colours, through the same `art` fields as a show look (`mcTheme`, matchcard.js). A new PPV needs an entry in all three. Check both on a phone and on a desktop, where the title strip is much shorter
+Each PPV's own reveal stage (v506; only a PPV has a title above the reveal's card, since vNEXT: on a weekly show the show banners name the shows): `PX_T` is the strip round the title, `PX_ART` the face-down banners below it (v1230), one clear subject per event in its `MC_PX` colours, through the same `art` fields as a show look (`mcTheme`, matchcard.js). A new PPV needs an entry in all three. Check both on a phone and on a desktop, where the title strip is much shorter
 
 ## `budget.js`
 
