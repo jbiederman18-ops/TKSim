@@ -312,7 +312,8 @@ function finHeats(d,k,ppv){const win=d.sides[d.winner]||[];
 /* what a finish does to each side's momentum, from momPlan: the limits and a loser protected by a run-in included */
 function finMom(d,k){const m={...d,fin:k,chaos:null},p=momPlan(m),win=d.sides[d.winner]||[],los=d.sides.flat().filter(id=>!win.includes(id));
  const up=Math.max(0,...win.map(id=>p[id]||0)),down=Math.min(0,...los.map(id=>p[id]||0));
- return (up?momChip(up,'Winner'):momFull('Winner'))+(k!=='clean'?'':down?momChip(down,'Loser'):momKeep('Loser'))}
+ const top=win.length&&win.every(id=>(W_(id)?.mom||0)>=MOM_MAX);
+ return {win:up?momChip(up,'Winner'):top?momFull('Winner'):'',lose:!los.length?'':down?momChip(down,'Loser'):momKeep('Loser')}}
 /* what working this match as well really takes out of them tonight: their later match costs the extra, whichever that is */
 function twiceFat(i,id){const w=W_(id),ppv=ppvNow(),c=card();
  const total=on=>{let n=0,sum=0;c.forEach((sl,j)=>{let m=sl.k==='match'?sl.d:null;if(j===i)m=on?{...cur(i),type:(sl.d||{}).type||typeOfShape(i)}:null;
@@ -474,14 +475,16 @@ function finExtras(d){let h='';
    else ts.push({x:`c:${o.a}|${o.t}|w`,k:'After the match',n:`${A} cashes in and wins`,d:`The ${T.n} title changes hands on a worn-out ${C} (+½★).`,on:!!(c&&c.a===o.a&&c.t===o.t&&!c.bell&&c.w)},
     {x:`c:${o.a}|${o.t}|s`,k:'After the match',n:`${C} survives the cash-in`,d:'The briefcase is gone, but the champion pulls it out (+¼★).',on:!!(c&&c.a===o.a&&c.t===o.t&&!c.bell&&!c.w)})});
   h+=`<div class="tcwhy">💼 Money in the Bank</div>${ts.map(x=>tcRow(x)).join('')}`}
- return h?h+'<div class="tcwhy">Finish</div>':''}
+ /* a win moves momentum the same way whatever the finish, so it's said once, above the list */
+ const up=d.type==='squash'?'':finMom(d,'clean').win;
+ return h||up?`${h}<div class="tcwhy tcfin">Finish${up}</div>`:''}
 /* v298: the finish and the run-in get their own tabs in the sheet */
 /* the ways this match can end first, the rest greyed out with why */
 function finTiles(d){return Object.entries(FINS).map(([k,f])=>{const why=finWhy(d,k);const on=finOf(d)===k;
  const hot=!why&&finHeats(d,k,!!curShow().ppv);
  const seen=hot&&['cheat','dq','co'].includes(k)&&typeof seenTile==='function'?seenTile('f:'+k,d).trim():'';
  const heat=Math.round((FIN_HEAT[k]-1)*100);
- return {x:`f:${k}`,n:f.n,d:why?why+'.':seen,e:!why&&hot&&heat>0?mark(`🔥 +${heat}%`,`builds ${heat}% more heat`,'mheat'):'',c:why?'':marks([(k==='dq'||k==='co')&&S.titles[d.title]?mark('🏆🔒','nobody can win the title this way'):'',finMom(d,k)])+(typeof fbFinTag==='function'?fbFinTag(k,d):''),on,dis:!!why}}).sort((a,b)=>a.dis-b.dis)}
+ return {x:`f:${k}`,n:f.n,d:why?why+'.':seen,e:!why&&hot&&heat>0?mark(`🔥 +${heat}%`,`builds ${heat}% more heat`,'mheat'):'',c:why?'':marks([finMom(d,k).lose,(k==='dq'||k==='co')&&S.titles[d.title]?mark('No title change','nobody can win the title this way'):'',typeof fbFinTag==='function'?fbFinTag(k,d):'']),on,dis:!!why}}).sort((a,b)=>a.dis-b.dis)}
 function bookingSheetRefresh(changed,step){
  const current=document.getElementById('tcsb');
  const top=current?.scrollTop||0;
@@ -1662,7 +1665,7 @@ html.tcards .tcgrid .tkc{--w:min(29vw,118px);--w:min(calc((100cqw - 40px)/3),150
 .tcgrid .tkc.deal{animation:tcdeal .32s cubic-bezier(.2,.9,.3,1.15) backwards}
 .tcwhy{grid-column:1/-1;justify-self:stretch;font:800 italic 12px/1 'BC',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);border-top:1px solid var(--line);padding-top:14px}.tcwhy:first-child{border:0;padding-top:0}.tcab{background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;cursor:pointer;width:100%}.tcab:hover,.tcab.on{color:var(--gold)}
 
-.tcgx{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:16px}.tcgx .tcwhy{padding-bottom:2px}.tcgx .tcwhy:not(:first-child){border:0;padding-top:12px}
+.tcgx{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:16px}.tcgx .tcwhy{padding-bottom:2px}.tcgx .tcfin{display:flex;justify-content:space-between;align-items:center}.tcfin .momc{font-size:13px;margin-right:12px}.fgv svg{margin:0 1px}.tcgx .tcwhy:not(:first-child){border:0;padding-top:12px}
 .tcsheet .tcempty{padding:28px 16px;text-align:center}
 .tcsf{flex:none;display:flex;gap:8px;padding:10px 16px;border-top:1px solid var(--line)}.tcsf .btn{margin:0}
 .tcsheet .tccf{margin:0 16px 10px}
