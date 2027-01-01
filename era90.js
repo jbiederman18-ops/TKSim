@@ -280,7 +280,7 @@ beef:{
  love:["^BIG MEN HITTING EACH OTHER! THAT’S WRESTLING, BROTHER!","Me and the guys at the gym watched the whole thing. We all did push-ups during the commercials.",
   "Every chop sounded like a shotgun. Best show of the year.","The ring was bouncing all night. I thought the TV was gonna break.",
   "That’s what I want. Big ol’ boys throwing each other around. Nothing fancy.","My buddy says the little guys are the future. My buddy is wrong.",
-  "[*meat] ^ALL THE BIG BOYS IN ONE MATCH! MEAT MADNESS! I SPILLED MY PROTEIN SHAKE!","[*sq] A squash! Big man, two minutes, done. That’s how you do it."],
+  "[*mm] ^ALL THE BIG BOYS IN ONE MATCH! MEAT MADNESS! I SPILLED MY PROTEIN SHAKE!","[*sq] A squash! Big man, two minutes, done. That’s how you do it."],
  loveM:["[own,m] {F} is the biggest man in the whole company and tonight everybody knew it.","[two] {A} versus {B}! Two refrigerators fighting! HOSS FIGHT, BROTHER!",
   "[two,m] {A} and {B} chopped each other so hard I felt it in Amarillo.","[meat] ^{M}! ALL BEEF! NO FILLER!",
   "[sq,w] {W} squashed {L} like a bug. Beautiful.","[own,m] {F} threw somebody like a sack of feed tonight. I gotta hit the gym."],

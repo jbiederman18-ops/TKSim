@@ -327,16 +327,18 @@ function shapeDims(k){const x=SHAPES.find(y=>y[0]===k)||SHAPES[0];return [x[2],x
 function shapeNext(m,k){const [n,per]=shapeDims(k);/* v328: one whole team, then the next — no bouncing between sides */for(let j=0;j<n;j++){const sd=m.sides[j];if(!sd)return {t:'third'};if(sd.length<per)return sd.length?{t:'partner',i:j}:{t:'side',i:j}}return null}
 function defTarget(i,m){m=m||cur(i);const sl=card()[i];if(sl&&sl.k==='match'&&TC.sh[i])return shapeNext(m,TC.sh[i]);return defTarget0(i,m)}
 /* v642: Meat Madness — one tap books every available Beefy wrestler on your roster into one match (biggest names first):
-   3 a triple threat, 4–5 a four-way, 6–7 a trios match, 8+ an 8-man tag. Three or more wrestlers, all Beefy, is a Meat Madness. */
+   3 a triple threat, 4–5 a four-way, 6–7 a trios match, 8+ an 8-man tag. vNEXT: only a match booked here (m.meat) goes by the name;
+   the Meatheads love any match of three or more, all Beefy, just the same (fbMeat). meatKeep drops the mark once a wrestler who isn't Beefy is in. */
 function meatPool(i){try{const used=bookedFor(i),full=fullIn('p',i);return ownList('p').filter(w=>!w.inj&&!used.has(w.id)&&!full.has(w.id)&&typeof fgOf==='function'&&fgOf(w).includes('beef')).sort((a,b)=>b.pop-a.pop)}catch(e){return []}}
-function isMeat(m){try{const ids=m&&Array.isArray(m.sides)?m.sides.flat().filter(Boolean):[];return ids.length>=3&&ids.every(id=>W_(id)&&fgOf(W_(id)).includes('beef'))}catch(e){return false}}
+function isMeat(m){try{if(!m||!m.meat)return false;const ids=m&&Array.isArray(m.sides)?m.sides.flat().filter(Boolean):[];return ids.length>=3&&ids.every(id=>W_(id)&&fgOf(W_(id)).includes('beef'))}catch(e){return false}}
 window.isMeat=isMeat;
+function meatKeep(m){if(m.meat&&(!Array.isArray(m.sides)||m.sides.flat().some(id=>id&&!(W_(id)&&fgOf(W_(id)).includes('beef')))))delete m.meat}
 window.tcMeat=function(){const i=TC.act;if(i==null||locked())return;const sl=card()[i];if(!sl||sl.k!=='match')return;
  const here=idsOf(i,cur(i)).filter(id=>W_(id)&&fgOf(W_(id)).includes('beef'));const pool=[...new Set(here.concat(meatPool(i).map(w=>w.id)))];const n=pool.length;
  if(n<3)return toast('A Meat Madness needs three Beefy wrestlers who are free tonight.');
  const k=meatShape(n);const [ns,per]=shapeDims(k);const ids=pool.slice(0,ns*per);
  const m=clone(cur(i));if(m.type==='squash'||m.type==='open'){m.type='singles';delete m.open;delete m.loc}
- m.sides=Array.from({length:ns},(_,j)=>per===1?[ids[j]]:ids.filter((_,x)=>x%ns===j));delete m.ri;delete m.pin;if(m.winner==null||m.winner>=ns)m.winner=0;
+ m.sides=Array.from({length:ns},(_,j)=>per===1?[ids[j]]:ids.filter((_,x)=>x%ns===j));delete m.ri;delete m.pin;if(m.winner==null||m.winner>=ns)m.winner=0;m.meat=1;
  TC.sh[i]=k;commit(i,m);TC.tg=null;TC.rep=null;TC.dealt=0;buzz();const sb=document.getElementById('tcsb'),st=sb?sb.scrollTop:0;render();const nb=document.getElementById('tcsb');if(nb)nb.scrollTop=st;center(i);
  toast(`Meat Madness: ${ids.length} Beefy wrestlers in one match.`)};
 /* the Casino Gauntlet: six of yours enter one at a time and the winner earns a title shot at the next PPV. Whoever is in the
@@ -346,12 +348,12 @@ window.tcGauntlet=function(){const i=TC.act;if(i==null||locked())return;const sl
  const m=clone(cur(i));const here=idsOf(i,m).filter(id=>W_(id)&&W_(id).own==='p');const g=here.length?W_(here[0]).g:((gauntPool(i,'M').length>=6)?'M':'F');
  const ids=here.filter(id=>W_(id).g===g).slice(0,6);gauntPool(i,g).forEach(w=>{if(ids.length<6&&!ids.includes(w.id))ids.push(w.id)});
  if(ids.length<6)return toast(`A Casino Gauntlet needs six ${oneDiv()?'wrestlers':g==='F'?'women':'men'} who are free tonight.`);
- m.type='gauntlet';m.stip='std';m.sides=ids.map(id=>[id]);m.winner=0;m.fin='clean';m.title='';['ri','pin','bo','open','loc','ev','cash'].forEach(k=>delete m[k]);
+ m.type='gauntlet';m.stip='std';m.sides=ids.map(id=>[id]);m.winner=0;m.fin='clean';m.title='';['ri','pin','bo','open','loc','ev','cash','meat'].forEach(k=>delete m[k]);
  delete TC.sh[i];commit(i,m);TC.tg=null;TC.rep=null;TC.mode='w';TC.dealt=0;buzz();render();center(i);
  toast('🎰 Casino Gauntlet: tap an entrant to swap them. The winner earns a title shot at the next PPV.')};
 window.tcShape=function(k){const i=TC.act;if(i==null||locked())return;const sl=card()[i];if(!sl||sl.k!=='match')return;const [n,per]=shapeDims(k);
  if(cur(i)&&cur(i).type==='gauntlet'){const g=clone(cur(i));g.type='singles';g.sides=g.sides.slice(0,n).map(x=>x.slice(0,per));g.winner=0;commit(i,g)}
- const m=clone(cur(i));m.sides=m.sides.map(x=>x.filter(Boolean));
+ const m=clone(cur(i));delete m.meat;m.sides=m.sides.map(x=>x.filter(Boolean));
  if(m.type==='squash'&&k!=='squash'){m.sides=m.sides.map(x=>x.filter(id=>W_(id)&&W_(id).own==='p'));delete m.loc}/* local talent goes home */
  const before=idsOf(i,m).length;m.sides=m.sides.slice(0,n).map(x=>x.slice(0,per));while(m.sides.length<2)m.sides.push([]);
  if(k==='squash'||k==='open'){m.type=k;m.winner=0;m.fin='clean';delete m.pin;delete m.bo;if(k==='open'){m.open={};delete m.loc;delete m.ri}else delete m.open}
@@ -361,7 +363,7 @@ window.tcShape=function(k){const i=TC.act;if(i==null||locked())return;const sl=c
 function defTarget0(i,m){const t=targets(i,m);return t.find(x=>x.t==='side'||x.t==='a'||x.t==='b')||(()=>{const p=t.filter(x=>x.t==='partner');return p.length===1?p[0]:null})()}
 
 /* ---------------- playing a card ---------------- */
-function commit(i,m){const sl=card()[i];const ppv=ppvNow();
+function commit(i,m){const sl=card()[i];const ppv=ppvNow();meatKeep(m);
  if(sl.k==='match'&&(m.tour||isSp(m)||m.type==='gauntlet')){delete m.ev;if(m.ri){const all=m.sides.flat();if(!all.includes(m.ri.t)||all.includes(m.ri.x))delete m.ri}if(m.pin&&!pinCands(m).includes(m.pin))delete m.pin;cleanBookedChaos(m);sl.d=m;delete TC.dr[i];save();return}
  if(sl.k==='match'&&m.type==='squash'){m.sides=m.sides.slice(0,2).map(s=>s.filter(Boolean).slice(0,1));while(m.sides.length<2)m.sides.push([]);m.winner=0;m.stip='std';m.fin='clean';delete m.ev;if(m.ri){const all=m.sides.flat();if(!all.includes(m.ri.t)||all.includes(m.ri.x))delete m.ri;else if(m.ri.k==='cost')m.ri.k='attack'}
   if(m.sides[1][0]&&W_(m.sides[1][0])&&W_(m.sides[1][0]).own==='p')delete m.loc;
@@ -872,7 +874,7 @@ function slotHtml(i){const c=card(),sl=c[i];let act=i===TC.act&&!locked();const 
   
   :!promo&&op&&!empty?`<div class="tcsum"><b>${esc(MT.open.n)}</b> · Someone answers live${ocRunTxt(m)}${m.open&&m.open.hope&&W_(m.open.hope)?` · crowd wants ${esc(W_(m.open.hope).name)}`:''}</div>`
   :!promo&&d&&fl?`<div class="tcsum"><b>${esc(spName(d)||MT[d.type].n)}</b> · ${isSp(d)&&d.sides.length<SPK[d.sp].size?`${d.sides.length} of ${SPK[d.sp].size} entrants${d.sides.length<spMin(d)?` · at least ${spMin(d)}`:''}`:`${d.sides.length} entrants`}${d.sides[d.winner]?` · ${esc(sideName(d.sides[d.winner]))} wins`:''}</div>`
-  :!promo&&d?`<div class="tcsum"><b>${esc(MT[d.type].n)}</b> · ${esc(sideName(d.sides[d.winner]))} ${ro?'advances':'wins'}${pr?` · <span class="gold">${pr.kind==='contract'?'Contracted':pr.kind==='shot'?'Earned title shot':'Promised'}</span>`:''}</div>`:'';
+  :!promo&&d?`<div class="tcsum"><b>${isMeat(d)?'Meat Madness · ':''}${esc(MT[d.type].n)}</b> · ${esc(sideName(d.sides[d.winner]))} ${ro?'advances':'wins'}${pr?` · <span class="gold">${pr.kind==='contract'?'Contracted':pr.kind==='shot'?'Earned title shot':'Promised'}</span>`:''}</div>`:'';
  const tl=tellFor(i);const pl=!promo&&d&&!empty?tcPipLine(d,curShow()):'';
  return `<div class="tcs ${act?'act':''} ${main?'me':''} ${opt?'opt':''}" data-tcs="${i}" data-dp="slot:${i}">
  <div class="tcnum" data-dg="slot:${i}" title="Hold and drag to move it">${i+1}</div>
