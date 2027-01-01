@@ -797,9 +797,9 @@ const FB_OWED=2;
 /* vNEXT: how many shows running a crowd has been missed, while tonight's card still misses them too (0 under FB_OWED). A style crowd
    is missed without a full serving, the same line fbHoldLoss starves them under, however good the matches were. Casuals have
    no servings, so theirs counts the shows that lost some of them, and only when tonight is set to as well. */
-function fbBookOwed(g,d,vd){
+function fbBookOwed(g,d,vd,segs){
  if(g==='cas'){const n=-fbTrend(g).n;return vd==='Tuned out'&&n>=FB_OWED?n:0}
- if(d.E>=1)return 0;
+ if(d.E>=1||g==='beef'&&fbLook(segs))return 0;/* any Beefy wrestler on the show holds the Meatheads, as in fbHoldLoss */
  const hist=S.fbh.p[g]||[],served=hist.findIndex(x=>x>=1),n=served<0?hist.length:served;
  return n>=FB_OWED?n:0;
 }
@@ -863,7 +863,7 @@ function fbBookCoverage(card,show){
   if(g==='cas')fbBookCas(crowd,d,segs,show,note);
   else fbBookStyle(g,crowd,d,at,slot,note,i=>mLab(card,i));
   if(promoOnly)note('muted','A Beefy promo keeps them watching',segs.filter(x=>x.promo&&fbLook([x.sg])).map(x=>x.i));
-  crowd.owed=fbBookOwed(g,d,vd);
+  crowd.owed=fbBookOwed(g,d,vd,sgs);
   if(crowd.owed){const run=['two','three'][crowd.owed-2]||crowd.owed;notes.unshift({tone:'bad',text:g==='cas'?`Lost some of them the last ${run} shows`:`Underserved the last ${run} shows`,slots:[]})}
   const oc=open.filter(o=>g==='cas'||fgOf(o.issuer).includes(g)).map(o=>o.i);
   if(oc.length)note('muted','Open challenge not counted: opponent decided live',oc);
