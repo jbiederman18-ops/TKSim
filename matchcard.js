@@ -361,7 +361,7 @@ html.lk-hy #modal.mcfill:has(#srv)>.sheet{background:linear-gradient(180deg,var(
 .mcft>b{font:800 32px/.9 var(--mc-f);color:var(--mc-a);white-space:nowrap}
 .mcft>b.punch{animation:twPunch .5s cubic-bezier(.2,1.6,.4,1)}
 .mcto{margin-left:auto;font:800 11px/1.2 var(--mc-f);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--mc-b);text-align:right}
-.mchint{font:700 10px/1 'BC',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);text-align:center;padding:2px 2px 0;grid-column:1/-1}
+.mchint{font:700 10px/1 'BC',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.72);text-align:center;padding:2px 2px 0;grid-column:1/-1}
 /* the main event: the room dims around its banner */
 .srv.dim .mcwrap{position:relative;z-index:2}
 .srv.dim .mcr:not(.cur){filter:brightness(.45)}
