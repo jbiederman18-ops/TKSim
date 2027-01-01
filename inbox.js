@@ -45,7 +45,7 @@ function voiceFor(k,row){
    `It's not great, boss. ${w.inj} week${w.inj===1?'':'s'} the safe way. Your call on how hard we push it.`,
    `${firstName(w)} wants to be back tomorrow. They always do. Here are the real options.`],id)]}
  if(k==='trade')return [S.rival,pickL(['I put something on your desk. Have a look before I change my mind.','Fair deal for both of us. You know it is.','I think this helps us both. Let me know by the end of the week.'],row.length)];
- if(k==='rein'){const m=row.match(/fgReinvent\('([^']+)'/);const w=m&&S.w[m[1]];if(!w)return null;return [w.id,`I know the new gear was my idea. I thought it'd get a reaction. Can we try a night without it?`]}
+ if(k==='rein'){const m=row.match(/fgReinvent\('([^']+)'/);const w=m&&S.w[m[1]];if(!w)return null;return [w.id,`Boss, am I not what you're looking for? If I change myself fundamentally, will that get me booked?`]}
  if(k==='callup'){const m=row.match(/callUp\('([^']+)'\)/);const w=m&&(S.w[m[1]]||(typeof farmList==='function'&&farmList('p').find(x=>x.id===m[1])));return [w?(S.w[w.id]?w.id:w.name):'ROH',w?pickL([`I'm ready. Every week in ROH is a week I'm not on your show.`,`They're chanting my name in ROH. Bring me up and I'll make them chant it on TV.`],w.id):'One of your ROH prospects is ready.']}
  if(k==='oc'){const o=typeof ocOfferLive==='function'&&ocOfferLive();const w=o&&S.w[o.id];if(!w)return null;
   return [w.id,pickL([`You gave me a shot out there. Give me a contract and I'll prove it wasn't a fluke.`,`I answered the challenge. Now I'm asking one: put me on the roster.`],w.id)]}
