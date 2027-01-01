@@ -727,18 +727,23 @@ function fbBookRun(card,show){
   bonus=Math.min(1,bonus);
   if(chant&&!chanted&&sg.ids.includes(chant)){chanted=true;bonus+=CHANT_ST}
   const arc=typeof arcPeek==='function'?arcPeek(m||promo,pos,sg):0;
-  let rating=null,st,belt=null;
+  let rating=null,st,rate,belt=null;
   if(m){
    if(m.title)belt=fbBookBelt(m,show.ppv);
    const cash=fbBookCash(m,belt);
    if(cash){bonus+=cash.st;if(cash.belt)belt=cash.belt}
-   rating=rateMatch(m,{preview:true,ppv:show.ppv,allin:show.ppv&&SUPER(S.week),special:!!show.special,pos});
-   const sq=isSq(m),spark=sq?0:Math.max(0,rating.sw-3-rating.risk);
+   /* rate() re-rates a changed version of the match later, with the heat it has here */
+   const heatNow=S.heat;
+   rate=x=>{const was=S.heat;S.heat=heatNow;
+    try{return rateMatch(x,{preview:true,ppv:show.ppv,allin:show.ppv&&SUPER(S.week),special:!!show.special,pos})}finally{S.heat=was}};
+   rating=rate(m);
+   const sq=isSq(m);
    const refuses=!m._hrFinal&&ccLosers(m,'p').length>0;
-   st=(r,plus=0)=>{
+   st=(r,plus=0,rt=rating)=>{
+    const spark=sq?0:Math.max(0,rt.sw-3-rt.risk);
     const roll=j=>r?r[j]*2-1:0;
-    const raw=rating.raw+plus+(sq?roll(0)*.25*STAR_PER:roll(0)*3+roll(1)*rating.risk
-     +spark*(SPARK_HI+SPARK_LO)/(SPARK_HI-SPARK_LO)+spark*roll(2)/Math.sqrt(rating.unknown||1));
+    const raw=rt.raw+plus+(sq?roll(0)*.25*STAR_PER:roll(0)*3+roll(1)*rt.risk
+     +spark*(SPARK_HI+SPARK_LO)/(SPARK_HI-SPARK_LO)+spark*roll(2)/Math.sqrt(rt.unknown||1));
     const u=uStars(raw)-(refuses&&r&&r[3]<.5?.25:0);
     return clamp((arc?uAdd(u,arc):u)+bonus,.25,5);
    };
@@ -746,9 +751,9 @@ function fbBookRun(card,show){
    /* a promo has no luck in it, and the heat it stirs up counts for a match between them later tonight */
    const res=promo.res||promoPeek(promo),base=clamp(res.stars+bonus+arc,.5,5);
    st=()=>base;
-   if(promo.b)S.heat[key(promo.a,promo.b)]=signHeat(promo,res);
+   if(promo.b)S.heat={...S.heat,[key(promo.a,promo.b)]:signHeat(promo,res)};
   }
-  segs.push({i,m,promo,sg,rating,st,belt});
+  segs.push({i,n:segs.length,m,promo,sg,rating,st,rate,belt});
  }
  return {segs,open};
 }
@@ -859,7 +864,7 @@ function fbBookCoverage(card,show){
   if(vd==='Wanted more'&&!unfinished&&loses[g]>FB_NIGHTS/2){crowd.loses=true;crowd.level=0}
   const d=said[g][vd];
   if(g==='cas')fbBookCas(crowd,d,segs,show,note);
-  else fbBookStyle(g,crowd,d,at,slot,note,i=>mLab(card,i));
+  else fbBookStyle(g,crowd,d,at,slot,note,i=>mLab(card,i),card,show);
   if(promoOnly)note('muted','A Beefy promo keeps them watching',segs.filter(x=>x.promo&&fbLook([x.sg])).map(x=>x.i));
   crowd.owed=fbBookOwed(g,d,vd,sgs);
   if(crowd.owed){const run=['two','three'][crowd.owed-2]||crowd.owed;notes.unshift({tone:'bad',text:g==='cas'?`Lost some of them the last ${run} shows`:`Underserved the last ${run} shows`,slots:[]})}
@@ -869,7 +874,7 @@ function fbBookCoverage(card,show){
  return out;
 }
 /* one line of what draws them, then the main thing holding them back, in the order fbVerdict judges it */
-function fbBookStyle(g,crowd,d,at,slot,note,lab){
+function fbBookStyle(g,crowd,d,at,slot,note,lab,card,show){
  const pc=d.pc.map(([sg])=>sg);
  const list=pc.map(sg=>fbBookDraws(g,at(sg))),drawn=fbBookDrawn(g,list);
  if(drawn.length)note('good',drawn.slice(0,3).join(', '),pc.map(slot));
@@ -885,15 +890,15 @@ function fbBookStyle(g,crowd,d,at,slot,note,lab){
  else if(crowd.close&&!(d.pen<0)&&crowd.vd==='Loved it')
   note('muted','A better match would make sure of it',pc.filter(sg=>sg.k==='match').map(slot));
  else if(crowd.vd==='Wanted more'||crowd.vd==='Let down'&&d.pc.reduce((a,x)=>a+x[1],0)<=0){
-  const low=pc.filter(sg=>d.short.includes(sg)).map(at);
-  if(low.length)fbBookShort(g,low,note,pc.filter(sg=>sg.k==='match').length,lab);
+  const low=pc.filter(sg=>d.short.includes(sg)).map(at).sort((a,b)=>a.i-b.i);
+  if(low.length)fbBookShort(g,low,note,pc.filter(sg=>sg.k==='match').length,lab,d.E>=1,card,show);
  }
  /* repetition trims what a good night gains and never moves the verdict, so it reads as context, and only when there's a gain to trim */
  if(d.burn<1&&d.pc.reduce((a,x)=>a+x[1],0)>0)note('muted',`${d.burn>.7?'Second show':d.run>3?'Yet another show':'Third show'} in a row packed with ${FB_BOOK_STYLE[g]}: ${Math.round((1-d.burn)*100)}% fewer new fans`);
  const rep=pc.filter(sg=>sg.rep&&FB_STIP[sg.stip]===g);
  if(rep.length)note('bad',`${STIPS[rep[0].stip].n} two shows running draws less`,rep.map(slot));
 }
-const fbBookName=l=>l.main?'the main event':l.n===1?'the opener':l.lab;
+const fbBookName=l=>l.main?'the main event':l.lab;
 /* only a taste so far: one booking that fbExpo says gives them a full serving. Spreading their wrestlers over the card rarely does */
 function fbBookMore(g,theirs,note,lab){
  const is=id=>fgOf(S.w[id]).includes(g),[one,many]=FB_BOOK_ONE[g],ms=theirs.filter(x=>x.m);
@@ -909,21 +914,54 @@ function fbBookMore(g,theirs,note,lab){
  if(ms.some(({sg})=>sg.type==='singles'&&sg.ids.every(is)))return note('muted',`Needs another ${one} vs ${one} match`);
  note('muted',`Needs two ${many} one-on-one${g==='beef'?' or Meat Madness':''}`);
 }
-/* why their segments may not be good enough. The fix is a feud when a hot one alone would get their match there */
-const FB_HOT=80;
-function fbBookFix(g,ms){
- const gain=ms.map(({rating})=>heatVal(FB_HOT,rating.bd.ppv)-(rating.bd.parts.find(x=>x[0]==='Feud heat')?.[1]||0));
- const feud=ms.length>1?ms.every(x=>x.sg.h<=FB_STORY0)?'hot feuds':'hotter feuds':ms[0].sg.h<=FB_STORY0?'a hot feud':'a hotter feud';
- if(ms.every((x,i)=>x.st(null,gain[i])-x.st(null)<.25))return 'stronger workers';
- return ms.every((x,i)=>x.st(null,gain[i])>=fbExpect(g,'p'))?feud:'stronger workers and '+feud;
+/* One change the player can make tonight that gets every match that falls short to what the crowd expects on most nights,
+   still serving that crowd as much: a stipulation they can book and afford, else a swap for someone free (a hotter rival, or a
+   stronger worker). '' when nothing would do it. Each change is rated as the show would rate it. */
+function fbBookFix(g,ms,card,show){
+ const need=fbExpect(g,'p');
+ const lands=(x,plus,rt)=>FB_LUCK.filter(night=>x.st(night[x.n%night.length],plus,rt)>=need).length>FB_NIGHTS/2;
+ const serves=(x,m)=>(fbExpo(fbSeg(m,0,x.sg.me,riOn(m),undefined,show.ppv))[g]||0)>=Math.min(1,fbExpo(x.sg)[g]||0)-.001;
+ if(ms.every(x=>stipKey(x.m)==='std')){
+  const left=bgLeft('p',card);
+  const ks=Object.keys(STIPS).filter(k=>k!=='std'&&stipPrice(k,'p')*ms.length<=left&&ms.every(x=>{
+   if(!stipOk(k,x.m.type,show.ppv,x.m)||bngLock(STIPS[k],x.m))return false;
+   const m={...x.m,stip:k};
+   return serves(x,m)&&lands(x,0,x.rate(m));
+  })).sort((a,b)=>(FB_STIP[b]===g)-(FB_STIP[a]===g)||stipPrice(a,'p')-stipPrice(b,'p'));
+  if(ks.length)return ks.slice(0,2).map(k=>STIPS[k].n).join(' or ')+' would help';
+ }
+ const busy=new Set(card.flatMap(({d}={})=>d?[d.a,d.b,d.ri?.x,...(d.sides||[]).flat()]:[]).filter(Boolean));
+ const free=ownList('p').filter(w=>!w.inj&&!busy.has(w.id));
+ /* who could come in for whom: {heat, work} when a swap works because of the feud, or on the work alone */
+ const swaps=x=>{
+  const out={},ids=x.m.sides.flat();
+  if(ids.length>4||x.m.tour||isSp(x.m))return out;
+  /* a changed line-up rates without tonight's wear so far, so carry that over */
+  const wear=x.rating.raw-x.rate({...x.m,sides:x.m.sides.map(s=>s.slice())}).raw;
+  for(const gone of ids)for(const w of free){
+   const m={...x.m,sides:x.m.sides.map(s=>s.map(id=>id===gone?w.id:id))};
+   if(m.title&&!eligibleTitles(m).includes(m.title)||!serves(x,m))continue;
+   const rt=x.rate(m);
+   if(!lands(x,wear,rt))continue;
+   const heat=r=>r.bd.parts.find(p=>p[0]==='Feud heat')?.[1]||0;
+   if(lands(x,wear-Math.max(0,heat(rt)-heat(x.rating)),rt))out.work=true;else out.heat=true;
+  }
+  return out;
+ };
+ const can=ms.map(swaps);
+ return can.every(c=>c.heat)?`${ms.length>1?'Hotter feuds':'A hotter feud'} would help`:can.every(c=>c.work||c.heat)?'Stronger workers would help':'';
 }
-function fbBookShort(g,low,note,theirs,lab){
+function fbBookShort(g,low,note,theirs,lab,full,card,show){
  const tired=low.filter(({rating})=>rating?.bd.parts.some(([name,value])=>name==='Tired legs'&&value<=-2));
  const ms=(tired.length?tired:low).filter(x=>!x.promo),n=ms.length;
  const names=ms.map(x=>lab(x.i)).map(fbBookName);
  const who=n===1?names[0]:n===2?(theirs===2?'both matches':names.join(' and ')):'their matches';
- note('muted',tired.length?`Tired wrestlers may hold ${who} back`:low.every(x=>x.promo)?'Needs a better talker or more heat':
-  low.every(x=>x.sg.type==='squash')?'A squash alone won’t impress them':`${who[0].toUpperCase()+who.slice(1)} need${n===1?'s':''} ${fbBookFix(g,ms)}`,low.map(x=>x.i));
+ if(tired.length)return note('muted',`Tired wrestlers may hold ${who} back`,low.map(x=>x.i));
+ if(!n)return note('muted','Needs a better talker or more heat',low.map(x=>x.i));
+ if(low.every(x=>x.sg.type==='squash'))return note('muted','A squash alone won’t impress them',low.map(x=>x.i));
+ /* say they've got enough of their style, so the fix never reads as something the crowd itself wants */
+ const say=`${full?`Plenty of ${FB_BOOK_STYLE[g]}, but `:''}${who} may fall short of ${fracTxt(fbExpect(g,'p'))}★`,fix=fbBookFix(g,ms,card,show);
+ note('muted',`${say[0].toUpperCase()+say.slice(1)}${fix?`. ${fix}`:''}`,low.map(x=>x.i));
 }
 /* On board: what's drawing them. Big draw: what lifts the card past a normal night. Tuned out: the best fix. */
 function fbBookCas(crowd,d,segs,show,note){
