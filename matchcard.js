@@ -121,12 +121,12 @@ function mcHtml(R){const o=R.o;const ks=R.ks.filter(k=>o.blocks.some(b=>b.brand=
  return `<div class="mcwrap${ks.length>2?' many':''}" id="mc" style="--mcn:${ks.length}">${ks.map((k,i)=>mcPoster(o,k,i)).join('')}<div class="mchint" id="mc-hint" hidden></div></div>`}
 /* every name on the card fits its banner: each one steps down a pixel at a time until it's no wider than its space (a
    main event's bigger portraits and stars leave less of it), and only a name that can't fit at the smallest size is cut */
-function mcFit(root){root=root||document.getElementById('mc');if(!root)return;root.querySelectorAll('.mcpn').forEach(mcFitOwn);/* the match plates first: what they take decides the names' room (vNEXT) */
+function mcFit(root){root=root||document.getElementById('mc');if(!root)return;root.querySelectorAll('.mcpn').forEach(mcFitOwn);/* the match plates first: what they take decides the names' room (v1229) */
  const fit=e=>{e.style.fontSize='';
  /* the text against the room inside the padding, to the fraction: a name over by half a pixel still gets cut to "…" */
  if(!e.clientWidth)return;const rg=document.createRange();rg.selectNodeContents(e);const pad=parseFloat(getComputedStyle(e).paddingRight)+parseFloat(getComputedStyle(e).paddingLeft),z=e.getBoundingClientRect().width/e.offsetWidth||1;
  /* a name on several lines (Meatopia) also has to fit the lines it's allowed */const clamp=e.tagName==='SMALL'&&getComputedStyle(e).whiteSpace!=='nowrap';
- const over=()=>e.scrollWidth>e.clientWidth||clamp&&e.scrollHeight>e.clientHeight+parseFloat(getComputedStyle(e).fontSize)/2||rg.getBoundingClientRect().width>e.getBoundingClientRect().width-pad*z+.1;/* a plate is exactly as wide as its words, give or take a few hundredths: that isn't over (vNEXT) */
+ const over=()=>e.scrollWidth>e.clientWidth||clamp&&e.scrollHeight>e.clientHeight+parseFloat(getComputedStyle(e).fontSize)/2||rg.getBoundingClientRect().width>e.getBoundingClientRect().width-pad*z+.1;/* a plate is exactly as wide as its words, give or take a few hundredths: that isn't over (v1229) */
  if(!over())return;const min=e.tagName==='B'?9:8;let f=parseFloat(getComputedStyle(e).fontSize);while(f>min&&over()){f=Math.max(min,f-1);e.style.fontSize=f+'px'}
  /* widths are measured in whole pixels: one more step clears the fraction that's left over */if(f>min)e.style.fontSize=Math.max(min,f-1)+'px'};
  root.querySelectorAll('.mck').forEach(fit);root.querySelectorAll('.mcnm b,.mcnm small,.mcch').forEach(fit)}

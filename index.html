@@ -47,7 +47,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1228';
+const APP_VERSION='v1229';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -1212,7 +1212,7 @@ function money(k){const s=k<0?'-':'';const a=Math.abs(k);return a>=1000?s+'$'+(a
 const MO=4;
 function moSal(v){return money(Math.round((v||0)*MO))+'/mo'}
 function fmtFans(n){return n>=1e6?(n/1e6).toFixed(2)+'M':Math.round(n/1000)+'K'}
-/* vNEXT: a name that ends in a full stop (some of the TKSim x SBS ones) loses it in the middle of a sentence; Jr. keeps its own */
+/* v1229: a name that ends in a full stop (some of the TKSim x SBS ones) loses it in the middle of a sentence; Jr. keeps its own */
 function midName(n){return String(n||'').replace(/([a-z]{3})\.$/,'$1')}
 /* the score on the quarter step stars() writes (rounded down, never under ¼), for the drawn stars */
 function starQ(v){v=clamp(+v||0,0,5);const f=Math.floor(v+1e-9),r=v-f;return f+(r>=.74?.75:r>=.49?.5:r>=.24?.25:0)||.25}
