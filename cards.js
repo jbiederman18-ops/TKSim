@@ -293,6 +293,8 @@ const staminaCost=n=>`⚡−${n}`;
 const mark=(html,say,cls='')=>`<span class="momc ${cls}" role="img" aria-label="${esc(say)}">${html}</span>`;
 const riFat=(n,who='')=>mark(`${who?`<em>${who}</em>`:''}${staminaCost(n)}`,`${who?who+' loses':'costs'} ${n} stamina`);
 const marks=l=>{const h=l.filter(Boolean).join('');return h?`<span class="momcs">${h}</span>`:''};
+/* how worn out a stipulation or finish is for this brand (seenTile, seenit.js) */
+const seenMark=(k,d)=>{const s=typeof seenTile==='function'?seenTile(k,d):'';return s?mark(s,s,'mwrap'):''};
 /* a stipulation: the stamina it adds for everyone (stipFat), then how likely someone in the match is to get hurt, in words (matchInj; a standard
    match shows its own, to compare), who it suits (▲) or works against (▼), and the feud it ends */
 const stipFat=(k,d,ppv)=>{const n=k==='std'?0:matchFat({...d,stip:k},ppv)-matchFat({...d,stip:'std'},ppv);return n>0?riFat(n):''};
@@ -307,11 +309,11 @@ function finHeats(d,k,ppv){const win=d.sides[d.winner]||[];
  const builds=(a,b)=>{const q=key(a,b),l=typeof fdLock==='function'?fdLock(q,d,k,win):0;if(l)return l===1;
   return !ppv&&!(d.bo&&((S.heat[q]||0)>=FEUD_PAY||isStale(a,b))&&!(S.fs&&S.fs[q]||{}).paid)};
  return d.sides.some((s,i)=>d.sides.slice(i+1).flat().some(b=>s.some(a=>builds(a,b))))}
-/* what a finish does to each side's momentum, from momPlan: the limits and a loser protected by a run-in included */
+/* what a finish does to each side's momentum, from momPlan (nothing for a side that doesn't move): the limits and a loser protected by a run-in included */
 function finMom(d,k){const m={...d,fin:k,chaos:null},p=momPlan(m),win=d.sides[d.winner]||[],los=d.sides.flat().filter(id=>!win.includes(id));
  const up=Math.max(0,...win.map(id=>p[id]||0)),down=Math.min(0,...los.map(id=>p[id]||0));
  const top=win.length&&win.every(id=>(W_(id)?.mom||0)>=MOM_MAX);
- return {win:up?momChip(up,'Winner'):top?momFull('Winner'):'',lose:!los.length?'':down?momChip(down,'Loser'):momKeep('Loser')}}
+ return {win:up?momChip(up,'Winner'):top?momFull('Winner'):'',lose:down?momChip(down,'Loser'):''}}
 /* what working this match as well really takes out of them tonight: their later match costs the extra, whichever that is */
 function twiceFat(i,id){const w=W_(id),ppv=ppvNow(),c=card();
  const total=on=>{let n=0,sum=0;c.forEach((sl,j)=>{let m=sl.k==='match'?sl.d:null;if(j===i)m=on?{...cur(i),type:(sl.d||{}).type||typeOfShape(i)}:null;
@@ -420,19 +422,18 @@ function buzz(){try{localStorage.setItem('tksim_tchint',hintN()+1)}catch(e){}try
 /* extras: stipulations, titles, the pin, promo segments */
 function extras(i,kind){const sl=card()[i];const m=cur(i);const out=[];const ppv=ppvNow();
  if(sl.k==='promo'){const A=W_(m.a),B=m.b&&W_(m.b);
-  /* the Promo type tab: every kind of promo, how many it takes and what that kind of promo is good for in general (promofx.js) — never which one suits these two (the player works that out) */
+  /* the Promo type tab: every kind of promo and what that kind of promo is good for in general (promofx.js) — never which one suits these two (the player works that out) */
   Object.entries(PT).forEach(([k,t])=>{if(t.opp&&m.type!==k&&!(typeof oppTypeOk==='function'&&oppTypeOk(k)))return;/* an office-door type is listed only the week someone owes it (opps.js) */
    const noCh=typeWhy(i,k,m);const tw=t.champ&&A&&!noCh&&!isChamp(A.id);/* the belt they win earlier tonight */
-   const cast=t.opp?'📺 This week only':t.b==='req'?'Two wrestlers':t.b==='no'?'One wrestler':'One or two';
-   const one=t.s||(t.d.match(/^.*?[.!?](?=\s|$)/)||[t.d])[0];/* the tile's flavor line (PT.s): under 25 characters so it stays on one row; the HOWTO has the rest */
-   out.push({x:`p:${k}`,k:cast,n:t.n,d:noCh||(tw?'Celebrate tonight\'s win':one),c:noCh||typeof promoChips!=='function'?'':promoChips(k,m.b,m.a),dis:!!noCh,on:m.type===k,ow:t.opp?1:0})});
+   const one=t.s||(t.d.match(/^.*?[.!?](?=\s|$)/)||[t.d])[0];/* the tile's description (PT.s): one short sentence someone new to wrestling can follow; the HOWTO has the rest */
+   out.push({x:`p:${k}`,k:t.opp?'📺 This week only':'',n:t.n,d:noCh||(tw?'Celebrate tonight\'s win':one),c:noCh||typeof promoChips!=='function'?'':promoChips(k,m.b,m.a),dis:!!noCh,on:m.type===k,ow:t.opp?1:0})});
   return out.sort((a,b)=>(b.on-a.on)||(a.dis-b.dis)||(b.ow-a.ow))}
  if(!sl.d)return out;const d=sl.d;
  /* v323: titles have their own tab (kind 't'); the Stipulation tab is only stipulations */
  if(kind==='t')return titleTiles(d);
  const stips=Object.entries(STIPS).filter(([k,s])=>!s.fd||stipOk(k,d.type,ppv,d)).map(([k,s])=>{const no=stipWhy(d,k);if(no)return {x:`s:${k}`,dis:true,k:'',n:s.n,d:no+'.',c:'',fit:false,on:false,o:0};const f=stipFits(s,d,ppv);const pr=stipPrice(k,'p');
   const fitN=k!=='std'&&f.spec.length;const poor=typeof bgCanStip==='function'&&stipKey(d)!==k&&!bgCanStip('p',d,k);let adv=0;if(pr&&typeof bgCommit==='function'&&bgCommit(Object.assign({},d,{stip:k}),'p')){const lf=bgLeft('p',null,{skip:d});if(pr>lf)adv=pr-Math.max(0,lf)}
-  return {x:`s:${k}`,dis:poor,k:pr?`${money(pr)}`:'',n:s.n,d:poor?`Costs ${money(pr)}, ${money(Math.max(0,bgLeft('p',null,{skip:d})))} left tonight.`:adv?`You're ${money(adv)} short. The network fronts up to that (less if tonight's takings cover some) and takes it back out of your TV deal.`:((k!=='std'&&(fitN||f.tough.length)?'':s.d.split('.')[0]+'.')+(k!=='std'&&typeof seenTile==='function'?seenTile('s:'+k,d):'')).trim(),c:(poor?'':stipMarks(k,d,f,ppv))+(typeof fbStipTag==='function'?fbStipTag(k):''),e:poor?'':stipFat(k,d,ppv),fit:!!fitN,on:stipKey(d)===k,o:s.fd?3:fitN?2:k==='std'?1:f.tough.length?-1:0}});
+  return {x:`s:${k}`,dis:poor,k:pr?`${money(pr)}`:'',n:s.n,d:poor?`Costs ${money(pr)}, ${money(Math.max(0,bgLeft('p',null,{skip:d})))} left tonight.`:s.s,c:poor?'':stipMarks(k,d,f,ppv)+(typeof fbStipTag==='function'?fbStipTag(k,stipKey(d)===k):'')+(k==='std'?'':seenMark('s:'+k,d))+(adv?mark(`🏦 Borrows up to ${money(adv)} from your TV deal`,`You're ${money(adv)} short. The network lends up to that, less if tonight's takings cover some, and takes it back out of your TV deal`,'mwrap'):''),e:poor?'':stipFat(k,d,ppv),fit:!!fitN,on:stipKey(d)===k,o:s.fd?3:fitN?2:k==='std'?1:f.tough.length?-1:0}});
  stips.sort((a,b)=>(b.on-a.on)||(a.dis-b.dis)||(b.o-a.o));out.push(...stips);
 
  return out}
@@ -469,9 +470,9 @@ function finExtras(d){let h='';
  const cl=cashL(d);if(d.cash&&!cl.some(o=>o.a===d.cash.a&&o.t===d.cash.t))delete d.cash;
  if(cl.length){const c=d.cash;const ts=[{x:'c:',n:'No cash-in',d:'Keep the briefcase for another night.',on:!c}];
   cl.forEach(o=>{const T=S.titles[o.t],A=ln(W_(o.a)),C=ln(W_(o.c));const bell=d.type==='singles'&&d.title===o.t&&d.sides.flat().includes(o.a);
-   if(bell)ts.push({x:`c:${o.a}|${o.t}|bell`,k:'Announced',n:`This match is ${A}'s cash-in`,d:`Uses the briefcase — the ${T.n} title is on the line and the finish decides it (+¼★).`,on:!!(c&&c.a===o.a&&c.t===o.t&&c.bell)});
-   else ts.push({x:`c:${o.a}|${o.t}|w`,k:'After the match',n:`${A} cashes in and wins`,d:`The ${T.n} title changes hands on a worn-out ${C} (+½★).`,on:!!(c&&c.a===o.a&&c.t===o.t&&!c.bell&&c.w)},
-    {x:`c:${o.a}|${o.t}|s`,k:'After the match',n:`${C} survives the cash-in`,d:'The briefcase is gone, but the champion pulls it out (+¼★).',on:!!(c&&c.a===o.a&&c.t===o.t&&!c.bell&&!c.w)})});
+   if(bell)ts.push({x:`c:${o.a}|${o.t}|bell`,k:'Announced',n:`This match is ${A}'s cash-in`,d:`The ${T.n} title goes to the winner. +¼★`,on:!!(c&&c.a===o.a&&c.t===o.t&&c.bell)});
+   else ts.push({x:`c:${o.a}|${o.t}|w`,k:'After the match',n:`${A} cashes in and wins`,d:`Beats a worn-out ${C} for the ${T.n} title. +½★`,on:!!(c&&c.a===o.a&&c.t===o.t&&!c.bell&&c.w)},
+    {x:`c:${o.a}|${o.t}|s`,k:'After the match',n:`${C} survives the cash-in`,d:'The briefcase is spent, but the champion holds on. +¼★',on:!!(c&&c.a===o.a&&c.t===o.t&&!c.bell&&!c.w)})});
   h+=`<div class="tcwhy">💼 Money in the Bank</div>${ts.map(x=>tcRow(x)).join('')}`}
  /* a win moves momentum the same way whatever the finish, so it's said once, above the list */
  const up=d.type==='squash'?'':finMom(d,'clean').win;
@@ -480,9 +481,9 @@ function finExtras(d){let h='';
 /* the ways this match can end first, the rest greyed out with why */
 function finTiles(d){return Object.entries(FINS).map(([k,f])=>{const why=finWhy(d,k);const on=finOf(d)===k;
  const hot=!why&&finHeats(d,k,!!curShow().ppv);
- const seen=hot&&['cheat','dq','co'].includes(k)&&typeof seenTile==='function'?seenTile('f:'+k,d).trim():'';
+ const seen=hot&&['cheat','dq','co'].includes(k)?seenMark('f:'+k,d):'';
  const heat=Math.round((FIN_HEAT[k]-1)*100);
- return {x:`f:${k}`,n:f.n,d:why?why+'.':seen,e:!why&&hot&&heat>0?mark(`🔥 +${heat}%`,`builds ${heat}% more heat`,'mheat'):'',c:why?'':marks([finMom(d,k).lose,(k==='dq'||k==='co')&&S.titles[d.title]?mark('No title change','nobody can win the title this way'):'',typeof fbFinTag==='function'?fbFinTag(k,d):'']),on,dis:!!why}}).sort((a,b)=>a.dis-b.dis)}
+ return {x:`f:${k}`,n:f.n,d:why?why+'.':f.s,e:!why&&hot&&heat>0?mark(`🔥 +${heat}%`,`builds ${heat}% more heat`,'mheat'):'',c:why?'':marks([finMom(d,k).lose,(k==='dq'||k==='co')&&S.titles[d.title]?mark('No title change','nobody can win the title this way'):'',typeof fbFinTag==='function'?fbFinTag(k,d):'',seen]),on,dis:!!why}}).sort((a,b)=>a.dis-b.dis)}
 function bookingSheetRefresh(changed,step){
  const current=document.getElementById('tcsb');
  const top=current?.scrollTop||0;
@@ -654,7 +655,7 @@ function riHtml(i){
   const kind=['cost','attack','save'].includes(b.k)&&riTurnKind(W_(b.x),W_(b.t),b.k), whip=kind&&f?.turn&&turnWhip(W_(b.x));
   const turn=kind?`<div>${riBtn(`turn|${at}`,`🔄 Turn ${esc(ln(W_(b.x)))} ${kind==='h'?'heel':'face'}`,`chip ${f?.turn?'on':''}`,`aria-pressed="${!!f?.turn}"`)}${whip?` <span class="bad">They turned ${whip} week${whip>1?'s':''} ago. Fans will have whiplash.</span>`:''}</div>`:'';
   return `<div class="tcrbk"><div class="tcrline"><span>${line}</span>${riBtn(`drop|${at}`,'✕','mini','aria-label="Remove"')}</div>
-   ${notes.length?`<div class="tcnote">${notes.join(' · ')}</div>`:''}${at==='open'&&r?.k==='cost'?`<div class="momcs">${momKeep(esc(ln(r.T)))}</div>`:''}${turn}</div>`;
+   ${notes.length?`<div class="tcnote">${notes.join(' · ')}</div>`:''}${turn}</div>`;
  };
  const open=r?row('open',{k:r.k==='save'?'runoff':r.k,x:r.X.id,t:r.T.id}):'';
  if(!allowed||r?.k==='save')return `<div class="tcrun" id="tc-ri-main">${crowd}${open}</div>`;
@@ -672,7 +673,7 @@ function riHtml(i){
   <section class="tcrsection" id="tc-ri-followup"><h3 class="tcwhy" tabindex="-1">Follow-ups</h3>${beats.map((b,j)=>row(j,b)).join('')}${add}</section>
   <section class="tcrsection" id="tc-ri-ending"><h3 class="tcwhy" tabindex="-1">How the segment ends</h3>
    ${end?.k==='save'?row('end',end):`<div class="tcgx">
-    ${tile('pull','Pull-apart',`Officials break it up. ${riHeat(brawl.x,brawl.t,brawl.h0,brawl.h1)}`,{on:end?.k==='pull'})}
+    ${tile('pull','Pull-apart','Officials break it up.',{on:end?.k==='pull',chip:mark(riHeat(brawl.x,brawl.t,brawl.h0,brawl.h1),'feud heat','mwrap')})}
     ${tile('last','Stands tall',plan?.last?`${ln(W_(plan.last))} gets the last shot.`:'Pick who gets the last shot.',{on:!!plan?.last,chip:!plan?.last||momTo(W_(plan.last),CHAOS_TALL_MOM)?momChip(CHAOS_TALL_MOM):momFull()})}
    </div>`}</section>
  </div>`;
@@ -781,18 +782,25 @@ function applyX(i,x){if(locked())return;const sl=card()[i];const [k,v]=[x.slice(
 const wantsOf=(i,m)=>typeof arcWants==='function'?arcWants(i,m):[];
 function wantHtml(i,m){const can=!locked()&&editOk(card()[i]);return wantsOf(i,m).map(w=>{const l=arcWantLine(w,m);const h=`<span>📖</span><span><b>${esc(l.who)}</b> ${esc(l.t)}</span>${l.ok?'<span class="twy">✓</span>':''}`;
  return l.go&&can&&card()[i].d?`<button type="button" class="tcwant" data-tcm="${i}|${l.go}">${h}<span class="twy">›</span></button>`:`<div class="tcwant ${l.ok?'ok':''}">${h}</div>`}).join('')}
-/* One option in a booking tab (Stipulation, Title, Finish, Run-in, Promo type): its name, then at the right its numbers (e, stamina or heat; k, a price or
-   short label), and underneath what it does (d) and its marks (c). One that can't be booked is a single short line: its name and why (d). Tabs never draw their own. btn: a real button, for the Run-in tab. */
+/* One option in a booking tab (Stipulation, Title, Finish, Run-in, Promo type): a box with its name, what it is in plain words (d), its marks (c), and along the
+   bottom its stamina or heat (e) and a price or short label (k). Every box in a tab is the same size (evenTiles). One that can't be booked is a single short line: its name and why (d). Tabs never draw their own. btn: a real button, for the Run-in tab. */
 function tcRow(x,aw,btn){const T=btn?'button':'div',at=btn?`type="button" ${x.dis?'disabled':`data-tcx="${esc(x.x)}"`}`:`data-tcx="${esc(x.x)}" tabindex="0" role="button"${x.dis?' aria-disabled="true"':''}`;
- const num=/^[$🔥]/u.test(x.k||''),k=x.k?`<span class="txk ${num?'num':''}">${esc(x.k)}</span>`:'';/* numbers line up at the right edge, so a word goes before them */
- return `<${T} class="tx ${x.on?'on':''} ${x.dis?'dis':''} ${aw?'arcw':''}" ${at} aria-pressed="${!!x.on}"><b class="txn">${esc(x.n)}</b>${!x.dis&&(x.k||x.e)?`<span class="txr">${num?'':k}${x.e||''}${num?k:''}</span>`:''}${x.d||x.c?`<span class="txi">${x.d?`<span class="txd">${esc(x.d)}</span>`:''}${x.c||''}</span>`:''}</${T}>`}
-/* the headings in a tab's list. What can't be booked always comes last. Stipulations also say who each one is for. */
+ const num=/^[$🔥]/u.test(x.k||'');/* a number sits at the right edge, a word at the left */
+ return `<${T} class="tx ${x.on?'on':''} ${x.dis?'dis':''} ${aw?'arcw':''}" ${at} aria-pressed="${!!x.on}"><b class="txn">${esc(x.n)}</b>${x.d?`<span class="txd">${esc(x.d)}</span>`:''}${x.c?`<span class="txm">${x.c}</span>`:''}${!x.dis&&(x.k||x.e)?`<span class="txr">${x.e||''}${x.k?`<span class="txk ${num?'num':''}">${esc(x.k)}</span>`:''}</span>`:''}</${T}>`}
+/* every box in the open tab takes the height of its tallest one. Runs again when the fonts arrive or the window changes size */
+function evenTiles(){const b=document.getElementById('tcsb');if(!b)return;const l=[...b.querySelectorAll('.tx.on,.tx:not(.dis)')];if(!l.length)return;
+ const top=b.scrollTop;b.style.setProperty('--txh','0px');const h=Math.ceil(Math.max(...l.map(x=>x.getBoundingClientRect().height)));b.style.setProperty('--txh',h+'px');if(b.scrollTop!==top)b.scrollTop=top}
+addEventListener('resize',evenTiles);if(document.fonts)document.fonts.addEventListener('loadingdone',evenTiles);
+/* the tabs of boxes open at full height on a phone, so more of them show at once */
+const tallTab=()=>'xtfr'.includes(TC.mode)&&!(typeof tcSide==='function'&&tcSide());
+const liftTab=()=>{if(TC.open&&!TC.big&&tallTab())tcBig(true)};
+/* the headings in a tab. What can't be booked always comes last. Stipulations also say who each one is for. */
 function rowGroups(xs,html,f,arc){const G=[['Not available',x=>x.dis&&!x.on]];
  if(f==='stip')G.push([arc?'Other stipulations':'',x=>x.on||x.x==='s:std'],['Ends the feud',x=>x.o===3],['Suits these wrestlers',x=>x.fit],['More stipulations',()=>true]);
  else G.push([arc?{fin:'Other finishes',type:'Other promos'}[f]:'',()=>true]);
  G.forEach(g=>g.push([]));xs.forEach(x=>G.find(g=>g[1](x))[2].push(x));G.push(G.shift());
  return G.map(([t,,l])=>l.length?(t?`<div class="tcwhy">${t}</div>`:'')+l.map(x=>html(x)).join(''):'').join('')}
-/* a tab's list. xs: its options, f: which of an arc's lists they're from */
+/* a tab's boxes. xs: its options, f: which of an arc's lists they're from */
 function wantTiles(i,xs,f){const html=tcRow,l=wantsOf(i,cur(i)).filter(w=>w[f]&&w[f].length);const key=x=>x.x.slice(2);let left=xs,h='';
  l.forEach(w=>{const mine=left.filter(x=>w[f].includes(key(x)));if(!mine.length)return;left=left.filter(x=>!mine.includes(x));const who=lastOf(w.n);
   h+=`<div class="tcwhy arcw">📖 For ${esc(who)}${/s$/.test(who)?'’':'’s'} arc${w.pay?' payoff':''}</div>${mine.map(x=>html(x,1)).join('')}`});
@@ -815,10 +823,10 @@ function tcPipLine(d,sh){try{if(!d||typeof mdOf!=='function'||typeof segH!=='fun
  let cost='';if(st!=='std'&&S0){const bits=[];const pr=stipPrice(st,'p');if(pr>0)bits.push(money(pr));if(pr>0&&typeof bgCommit==='function'&&bgCommit(d,'p')){const a=bgAdvEst('p');if(a>0)bits.push(`🏦 Network fronts up to ${money(a)}`)}if((S0.f||0)>=10)bits.push('Very tiring');else if((S0.f||0)>=4)bits.push('Tiring');const hurt=injWord(matchInj(d,st,sh.ppv));if(hurt)bits.push(hurt);if(bits.length)cost=`<span class="tcpc">${esc(S0.n)}: ${esc(bits.join(' · '))}</span>`}
   return `${typeof pairPlate==='function'?pairPlate(d):''}<div class="tcpl" aria-label="How the match reads"><span>Basics${segH(x.p.basics)}</span><span>Story${segH(x.p.story)}</span><span>Spectacle${segH(x.p.big)}</span><span>Star power${segH(x.p.star)}</span>${cost}</div>`}catch(e){return ''}}
 const goalOf=(w,promo,main)=>typeof trCardGoal==='function'?trCardGoal(w,promo,main):null;
-/* what a squash does to both wrestlers' momentum, for its sheet: up to 2 each way, 0 for a winner it backfires on. Local talent has none to lose */
+/* what a squash does to both wrestlers' momentum, for its sheet: up to 2 each way, nothing for a winner it backfires on. Local talent has none to lose */
 function sqMom(m){const p=momPlan(m),W=W_((m.sides[0]||[])[0]),L=W_((m.sides[1]||[])[0]);if(!W||!L)return '';
- const one=(w,who)=>p[w.id]?momChip(p[w.id],who):(w.mom||0)>=MOM_MAX&&who==='Winner'&&!sqBackfire(W,L)?momFull(who):momKeep(who);
- return `<div class="momcs">${one(W,'Winner')}${L.own?one(L,'Loser'):''}</div>`}
+ const one=(w,who)=>p[w.id]?momChip(p[w.id],who):(w.mom||0)>=MOM_MAX&&who==='Winner'&&!sqBackfire(W,L)?momFull(who):'',h=one(W,'Winner')+(L.own?one(L,'Loser'):'');
+ return h?`<div class="momcs">${h}</div>`:' '}
 /* the popularity being hot or cold brings or costs this wrestler with the result as booked: their P lights up green or red */
 const momCrowd=(m,id)=>{const won=(m.sides[m.winner]||[]).includes(id);return won||cleanLosers(m).includes(id)?momPop(W_(id),won,momTo(W_(id),won?1:-1)):0};
 function slotHtml(i){const c=card(),sl=c[i];let act=i===TC.act&&!locked();const m=cur(i);const promo=sl.k==='promo';
@@ -913,7 +921,7 @@ function sheetCards(i,m,tg){const sl=card()[i];const promo=sl.k==='promo';const 
   /* v384: the whole roster, best fit first — Champions / Faces / Heels narrow it but keep the same order */
  const used=bookedFor(i);const h=hand(i,{anchor,tg:tg||null,n:1e4});
  return h.filter(x=>(TC.f==='fit'||TC.f==='all'||(TC.f==='ch'?isChamp(x.w.id):x.w.al===TC.f))&&tcFgOk(x.w)).map(x=>{/* v326: booked means booked — a contract or request no longer keeps someone already on the card up top */x.bk=used.has(x.w.id);return x})}
-function dockContent(){const i=TC.act;const sl=card()[i];if(!sl||!TC.open){TC.shown=false;return null}const ent=!TC.shown;TC.shown=true;if(ent){TC.big=false;TC.entAt=Date.now()}warmSoon();const m=cur(i);const promo=sl.k==='promo';
+function dockContent(){const i=TC.act;const sl=card()[i];if(!sl||!TC.open){TC.shown=false;return null}const ent=!TC.shown;TC.shown=true;if(ent){TC.big=tallTab();TC.entAt=Date.now()}warmSoon();const m=cur(i);const promo=sl.k==='promo';
  const sp=roV(sl),tr=sp&&!!sl.d.tour,fl=sp&&!tr;const room=fl&&isSp(sl.d)&&SPK[sl.d.sp]&&sl.d.sides.length<SPK[sl.d.sp].size;
  const tl=targets(i,m);let tg=TC.rep?null:(TC.tg||defTarget(i,m)||(promo?tl[0]:null)||null);
  const [k,t]=sheetTitle(i,m,tg);const used=bookedFor(i);
@@ -988,6 +996,7 @@ function decorate(){if(!bookOn())return;sync();const app=document.getElementById
   }else{
    old?.remove();main.querySelector('.tcscrim')?.remove();
   }
+  evenTiles();queueMicrotask(evenTiles);/* again once icons.js has swapped the emoji for its icons, which are a little taller */
   if(keepT){const nb=document.getElementById('tcsb');if(nb)nb.scrollTop=keepT}
   const activeTab=main.querySelector('.tctab.on');
   if(activeTab){
@@ -1104,12 +1113,11 @@ function sheetPick(id){const i=TC.act;if(i==null||locked())return;const before=J
 function afterPick(i,before){if(JSON.stringify(cur(i))===before)return false;TC.tg=null;TC.f='fit';const sl=card()[i];const m=cur(i);
  const pDone=sl.k==='promo'&&(PT[m.type]&&PT[m.type].b==='no'||m.b&&TC.pts[i]);
  const more=roV(sl)?false:sl.k==='promo'?!pDone:TC.sh[i]?!!defTarget(i,m):!sl.d&&!!defTarget(i,m);
- if(more){TC.mode=sl.k==='promo'&&m.a&&!TC.pts[i]?'x':'w';/* the first name on the mic turns the sheet to Promo type; a type that needs a second wrestler turns it back */TC.open=true;TC.dealt=1;render();center(i)}else{TC.open=false;keepPlace(i,render)}return true}
-window.tcMode=function(k){if(k!=='r'){TC.rp=null}TC.mode=k;TC.sel=null;TC.dealt=1;paint();const sb=document.getElementById('tcsb');if(sb)sb.scrollTop=0};
+ if(more){TC.mode=sl.k==='promo'&&m.a&&!TC.pts[i]?'x':'w';/* the first name on the mic turns the sheet to Promo type; a type that needs a second wrestler turns it back */TC.open=true;TC.dealt=1;render();liftTab();center(i)}else{TC.open=false;keepPlace(i,render)}return true}
+window.tcMode=function(k){if(k!=='r'){TC.rp=null}TC.mode=k;TC.sel=null;TC.dealt=1;paint();const sb=document.getElementById('tcsb');if(sb)sb.scrollTop=0;liftTab()};
 /* v298: the tags under a booked match open the sheet straight to that tab */
 window.tcAt=function(i,k){if(locked())return tcAct(i);if(TC.act!==i||k!=='r'){TC.rp=null}const sl=card()[i];if(!sl||!editOk(sl)||!sl.d)return tcAct(i);TC.act=i;TC.sel=null;TC.confirm=null;TC.tg=null;TC.rep=null;TC.f='fit';if(sl.k==='match'&&!roV(sl)&&!TC.sh[i])TC.sh[i]=shapeOf(i,cur(i));TC.mode=k;TC.open=true;TC.dealt=1;render();
- if(k==='r'&&matchMedia('(hover:none) and (pointer:coarse)').matches&&!TC.big)tcBig(true);
- center(i)};
+ liftTab();center(i)};
 window.tcYes=function(){const c=TC.confirm;if(!c)return;TC.confirm=null;if(c.tg&&c.tg.t==='ent')return spAdd(c.i,c.id,true);const before=JSON.stringify(cur(c.i));if(c.tg&&c.tg.t==='swap'){replaceWith(c.i,c.tg.old,c.id,true);TC.rep=null}else play(c.i,c.id,c.tg,true);afterPick(c.i,before)};
 window.tcNo=function(){TC.confirm=null;render()};
 window.tcRepX=function(){TC.rep=null;TC.dealt=1;render()};
@@ -1517,14 +1525,14 @@ html.lk-hy .tcrun :is(.chip,.mini){margin:0;min-height:36px}
 .tchand{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:16px 16px 4px;min-height:140px;align-items:flex-start}.tchand::-webkit-scrollbar{display:none}
 .tchand .tkc{touch-action:none;cursor:grab}.tchand .tkc.sel{transform:translateY(-14px)}
 .tchand .tkc.deal,.tchand .tx.deal{animation:tcdeal .36s cubic-bezier(.2,.9,.3,1.15) both}@keyframes tcdeal{from{transform:translateY(60px) rotate(8deg);opacity:0}}
-/* an option in a booking tab: name and price on top, what it does under them */
-.tx{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;align-content:center;gap:6px 12px;min-height:46px;padding:10px 12px;background:#141417;box-shadow:inset 0 0 0 1px var(--line);touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}
+/* an option in a booking tab: a box with its name, description, marks, then what it costs along the bottom */
+.tx{display:flex;flex-direction:column;gap:5px;min-height:var(--txh,0);min-width:0;padding:10px;background:#141417;box-shadow:inset 0 0 0 1px var(--line);touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}
 .tx.on{background:var(--gold);color:#111}.tx.arcw{box-shadow:inset 3px 0 0 var(--gold)}.tx.arcw:not(.on){background:#2a2312}
-.tx.dis{cursor:default}.tx.dis:not(.on){display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 12px;min-height:36px;padding:7px 12px;background:none}.tx.dis:not(.on) .txn{font-size:16px;color:#85817a}
-.tx .txn{font:900 italic 18px/1 'BC',sans-serif;text-transform:uppercase;overflow-wrap:anywhere}
-.txr{align-self:center;display:flex;align-items:center;justify-content:flex-end;gap:10px;white-space:nowrap}.tx .txk{font:800 italic 12px/1.1 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;text-align:right;color:var(--mut)}.tx .txk.num{min-width:40px;font-size:15px;letter-spacing:.02em;color:var(--gold)}
-.txi{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:5px 14px}.tx .txd{font-size:13px;font-weight:500;line-height:1.3;color:var(--mut)}
-.tx .momcs{margin:0;gap:5px 12px}.tx .momc{font-size:13px}.tx .txc{margin:0;padding:0;border:0;font-size:12px;line-height:1.1}
+.tx.dis{cursor:default}.tx.dis:not(.on){grid-column:1/-1;flex-flow:row wrap;align-items:baseline;justify-content:space-between;gap:3px 12px;min-height:36px;padding:7px 10px;background:none}.tx.dis:not(.on) .txn{font-size:16px;color:#85817a}
+.tx .txn{font:900 italic 17px/1 'BC',sans-serif;text-transform:uppercase;overflow-wrap:anywhere}
+.tx .txd{font-size:13px;font-weight:500;line-height:1.2;color:var(--mut)}
+.txm{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;margin-top:auto;padding-top:3px}.txm .momcs,.txm .txfx{display:contents}.txm .txfx b{gap:5px}.tx .momc{font-size:13px}.tx .txc{margin:0;padding:0;border:0;font-size:12px;line-height:1.1}
+.txr{display:flex;align-items:center;justify-content:space-between;gap:10px;white-space:nowrap}.txn~.txr:not(.txm~.txr){margin-top:auto}.tx .txk{font:800 italic 12px/1.1 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}.tx .txk.num{margin-left:auto;font-size:15px;letter-spacing:.02em;color:var(--gold)}
 .tx.on .txk,.tx.on .txd{color:#3a2e0a}
 .tcdeck{flex:none;width:64px;align-self:stretch;min-height:120px;border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#141417;box-shadow:inset 0 0 0 1px var(--line);border:0;font:800 italic 12px/1.1 'BC',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);cursor:pointer}.tcdeck b{font-size:22px}
 .tcempty{padding:30px 0;color:var(--mut);font-size:13px}
@@ -1663,7 +1671,7 @@ html.tcards .tcgrid .tkc{--w:min(29vw,118px);--w:min(calc((100cqw - 40px)/3),150
 .tcgrid .tkc.deal{animation:tcdeal .32s cubic-bezier(.2,.9,.3,1.15) backwards}
 .tcwhy{grid-column:1/-1;justify-self:stretch;font:800 italic 12px/1 'BC',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);border-top:1px solid var(--line);padding-top:14px}.tcwhy:first-child{border:0;padding-top:0}.tcab{background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;cursor:pointer;width:100%}.tcab:hover,.tcab.on{color:var(--gold)}
 
-.tcgx{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:16px}.tcgx .tcwhy{padding-bottom:2px}.tcgx .tcfin{display:flex;justify-content:space-between;align-items:center}.tcfin .momc{font-size:13px;margin-right:12px}.fgv svg{margin:0 1px}.tcgx .tcwhy:not(:first-child){border:0;padding-top:12px}
+.tcgx{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,calc(50% - 3px)),1fr));gap:6px;padding:12px}.tcgx .tcwhy{padding-bottom:2px}.tcgx .tcfin{display:flex;justify-content:space-between;align-items:center}.tcfin .momc{font-size:13px;margin-right:12px}.fgv svg{margin:0 1px}.tcgx .tcwhy:not(:first-child){border:0;padding-top:8px}
 .tcsheet .tcempty{padding:28px 16px;text-align:center}
 .tcsf{flex:none;display:flex;gap:8px;padding:10px 16px;border-top:1px solid var(--line)}.tcsf .btn{margin:0}
 .tcsheet .tccf{margin:0 16px 10px}

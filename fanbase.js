@@ -1239,7 +1239,8 @@ const FB_CWORD=[[1.5,'Hooked','good'],[.3,'Tuned in','good'],[-1,'Restless',''],
 function fbWord(g,p){const t=g==='cas'?FB_CWORD:FB_WORD;return t.find(x=>p>=x[0])}
 const FB_THIRST={tech:'Technical Purists savor this',blood:'Bloodhounds thirst for this',flip:'Flippy fans live for this',chaos:'Chaos Fiends eat this up',beef:'Meatheads love this',cas:'Casuals love the spectacle'};
 function fbTag(g,t,bad){return g&&FG_C[g]?`<span class="txc${bad?' no':''}" style="--fgc:${FG_C[g]}">${fgIc(g)}${t}</span>`:''}
-function fbStipTag(k){const g=FB_STIP[k];return g?fbTag(g,FB_THIRST[g]):''}
+/* the crowd a stipulation reaches: ▲ and its icon on the tile, spelled out once it's picked */
+function fbStipTag(k,on){const g=FB_STIP[k];return !g?'':on?fbTag(g,FB_THIRST[g]):`<span class="momc fgv mhot" role="img" aria-label="${FB_THIRST[g]}">▲ ${fgIc(g)}</span>`}
 const fbTechWarn=()=>fbTag('tech','Technical Purists hate it',1);
 /* a screwy finish only costs you with Technical fans when the match is one of theirs */
 function fbFinTag(k,d){if(!FB_SCREW.includes(k))return '';let t=true;try{if(d&&!fbExpo(fbSeg(d,0,false)).tech)t=false}catch(e){}
