@@ -1636,7 +1636,7 @@ const asks=w=>!!(w&&w.own==='p'&&w.lkA!=null&&AW()-w.lkA<=LK_ASK&&lookHas(w)&&!p
 window.lookAsks=asks;
 window.lookAskList=()=>S.camp&&S.camp.st==='on'?[]:ownList('p').filter(asks);
 window.lookAskLine=w=>{const l=w.al==='h'?["I'm done smiling for these people. So why am I still dressed like their hero?","They boo me now, and I love it. I should look like I deserve it."]
- :["The fans are on my side now. I can't greet them dressed like the villain.","New start, boss. I'd like to look the part."];return l[(w.name.length+(w.lkA||0))%l.length]};
+ :["The fans are on my side now. I can't greet them dressed like the bad guy.","New start, boss. I'd like to look the part."];return l[(w.name.length+(w.lkA||0))%l.length]};
 window.openLookTurn=function(id){const w=S.w[id];if(!asks(w))return closeModal();const n=w.al==='h'?'heel':'face',was=w.al==='h'?'face':'heel',old=w.look&&w.look[w.al];let i=0;
  const ch=(f,t,d)=>`<button class="choice" onclick="${f}('${w.id}')"><span class="key"><span>${'ABC'[i++]}</span></span><div>${t}</div><div class="muted tiny">${d}</div></button>`;
  openModal(`<div class="h mhd mt">🎨 ${esc(w.name)} is a ${n} now</div>${old?`<div class="duo ibx-pics">${window.face(w)}${window.face(Object.assign({},w,{id:w.id+'-old',lk:null}))}</div>`:picRow(w.id)}<div class="scene brief ibx">${voiceH(w.id,lookAskLine(w))}</div>

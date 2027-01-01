@@ -21,7 +21,7 @@ duo:{texts:['{A} marches out and demands that {B} come face them right now.',
  {t:'{A} interrupts {B}\'s entrance and blocks the ramp.',kk:'here ramp'},
  {al:'f',vs:'h',t:'{A} has had enough of {B}\'s cheap shots and calls {B} out to a massive ovation.'},
  {al:'h',vs:'f',t:'{A} strolls out, smirking, and calls the fans\' hero {B} a fraud.'},
- {al:'h',vs:'h',t:'{A} calls out {B} — two villains who can\'t stand each other. The crowd doesn\'t know who to boo.'},
+ {al:'h',vs:'h',t:'{A} calls out {B} — two heels who can\'t stand each other. The crowd doesn\'t know who to boo.'},
  {al:'f',vs:'f',t:'{A} calls out {B}. Two fan favorites, one question: who\'s the best?'}],ch:[
 {t:'Get personal and go after {B}',s:'mic',d:.2,h:14,p:2},
 {key:1,t:'Lay down a challenge for a match',voice:'challenge',ch:1,s:'mic',d:.05,h:9,p:2},
@@ -74,7 +74,7 @@ solo:{texts:['{A} sits down for a one-on-one interview under a single spotlight.
 {al:'h',t:'Read a list of everyone who has disappointed them',s:'mic',d:.1,p:2}]},
 duo:{texts:['{A} and {B} sit across from each other for a tense interview.',
  {al:'f',vs:'h',t:'The interviewer barely gets a word in as {B} sneers across the table at {A}.'},
- {al:'h',vs:'h',t:'Two villains, one table, zero manners. {A} and {B} sit down.'},
+ {al:'h',vs:'h',t:'Two heels, one table, zero manners. {A} and {B} sit down.'},
  {al:'f',vs:'f',t:'{A} and {B} sit down with nothing but respect — for now.'}],ch:[
 {t:'Calmly dissect {B}\'s weaknesses',s:'mic',d:.15,h:10,p:3},
 {nff:1,end:'ok g no',t:'Flip the table',s:'ring',d:.05,h:16,p:1},

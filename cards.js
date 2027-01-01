@@ -426,14 +426,14 @@ function extras(i,kind){const sl=card()[i];const m=cur(i);const out=[];const ppv
   Object.entries(PT).forEach(([k,t])=>{if(t.opp&&m.type!==k&&!(typeof oppTypeOk==='function'&&oppTypeOk(k)))return;/* an office-door type is listed only the week someone owes it (opps.js) */
    const noCh=typeWhy(i,k,m);const tw=t.champ&&A&&!noCh&&!isChamp(A.id);/* the belt they win earlier tonight */
    const one=t.s||(t.d.match(/^.*?[.!?](?=\s|$)/)||[t.d])[0];/* the tile's description (PT.s): one short sentence someone new to wrestling can follow; the HOWTO has the rest */
-   out.push({x:`p:${k}`,k:t.opp?'📺 This week only':'',n:t.n,d:noCh||(tw?'Celebrate tonight\'s win':one),c:noCh||typeof promoChips!=='function'?'':promoChips(k,m.b,m.a),dis:!!noCh,on:m.type===k,ow:t.opp?1:0})});
+   out.push({x:`p:${k}`,k:t.opp?'📺 This week only':'',n:t.n,d:tw?'Celebrate tonight\'s win':one,no:noCh,c:noCh||typeof promoChips!=='function'?'':promoChips(k,m.b,m.a),dis:!!noCh,on:m.type===k,ow:t.opp?1:0})});
   return out.sort((a,b)=>(b.on-a.on)||(a.dis-b.dis)||(b.ow-a.ow))}
  if(!sl.d)return out;const d=sl.d;
  /* v323: titles have their own tab (kind 't'); the Stipulation tab is only stipulations */
  if(kind==='t')return titleTiles(d);
- const stips=Object.entries(STIPS).filter(([k,s])=>!s.fd||stipOk(k,d.type,ppv,d)).map(([k,s])=>{const no=stipWhy(d,k);if(no)return {x:`s:${k}`,dis:true,k:'',n:s.n,d:no+'.',c:'',fit:false,on:false,o:0};const f=stipFits(s,d,ppv);const pr=stipPrice(k,'p');
+ const stips=Object.entries(STIPS).filter(([k,s])=>!s.fd||stipOk(k,d.type,ppv,d)).map(([k,s])=>{const no=stipWhy(d,k);if(no)return {x:`s:${k}`,dis:true,k:'',n:s.n,d:s.s,no,c:'',fit:false,on:false,o:0};const f=stipFits(s,d,ppv);const pr=stipPrice(k,'p');
   const fitN=k!=='std'&&f.spec.length;const poor=typeof bgCanStip==='function'&&stipKey(d)!==k&&!bgCanStip('p',d,k);let adv=0;if(pr&&typeof bgCommit==='function'&&bgCommit(Object.assign({},d,{stip:k}),'p')){const lf=bgLeft('p',null,{skip:d});if(pr>lf)adv=pr-Math.max(0,lf)}
-  return {x:`s:${k}`,dis:poor,k:pr?`${money(pr)}`:'',n:s.n,d:poor?`Costs ${money(pr)}, ${money(Math.max(0,bgLeft('p',null,{skip:d})))} left tonight.`:s.s,c:poor?'':stipMarks(k,d,f,ppv)+(typeof fbStipTag==='function'?fbStipTag(k,stipKey(d)===k):'')+(k==='std'?'':seenMark('s:'+k,d))+(adv?mark(`🏦 Borrows up to ${money(adv)} from your TV deal`,`You're ${money(adv)} short. The network lends up to that, less if tonight's takings cover some, and takes it back out of your TV deal`,'mwrap'):''),e:poor?'':stipFat(k,d,ppv),fit:!!fitN,on:stipKey(d)===k,o:s.fd?3:fitN?2:k==='std'?1:f.tough.length?-1:0}});
+  return {x:`s:${k}`,dis:poor,k:pr?`${money(pr)}`:'',n:s.n,d:s.s,no:poor?`Costs ${money(pr)}, ${money(Math.max(0,bgLeft('p',null,{skip:d})))} left`:'',c:poor?'':stipMarks(k,d,f,ppv)+(typeof fbStipTag==='function'?fbStipTag(k,stipKey(d)===k):'')+(k==='std'?'':seenMark('s:'+k,d))+(adv?mark(`🏦 Borrows up to ${money(adv)} from your TV deal`,`You're ${money(adv)} short. The network lends up to that, less if tonight's takings cover some, and takes it back out of your TV deal`,'mwrap'):''),e:poor?'':stipFat(k,d,ppv),fit:!!fitN,on:stipKey(d)===k,o:s.fd?3:fitN?2:k==='std'?1:f.tough.length?-1:0}});
  stips.sort((a,b)=>(b.on-a.on)||(a.dis-b.dis)||(b.o-a.o));out.push(...stips);
 
  return out}
@@ -483,7 +483,7 @@ function finTiles(d){return Object.entries(FINS).map(([k,f])=>{const why=finWhy(
  const hot=!why&&finHeats(d,k,!!curShow().ppv);
  const seen=hot&&['cheat','dq','co'].includes(k)?seenMark('f:'+k,d):'';
  const heat=Math.round((FIN_HEAT[k]-1)*100);
- return {x:`f:${k}`,n:f.n,d:why?why+'.':f.s,e:!why&&hot&&heat>0?mark(`🔥 +${heat}%`,`builds ${heat}% more heat`,'mheat'):'',c:why?'':marks([finMom(d,k).lose,(k==='dq'||k==='co')&&S.titles[d.title]?mark('No title change','nobody can win the title this way'):'',typeof fbFinTag==='function'?fbFinTag(k,d):'',seen]),on,dis:!!why}}).sort((a,b)=>a.dis-b.dis)}
+ return {x:`f:${k}`,n:f.n,d:f.s,no:why,e:!why&&hot&&heat>0?mark(`🔥 +${heat}%`,`builds ${heat}% more heat`,'mheat'):'',c:why?'':marks([finMom(d,k).lose,(k==='dq'||k==='co')&&S.titles[d.title]?mark('No title change','nobody can win the title this way'):'',typeof fbFinTag==='function'?fbFinTag(k,d):'',seen]),on,dis:!!why}}).sort((a,b)=>a.dis-b.dis)}
 function bookingSheetRefresh(changed,step){
  const current=document.getElementById('tcsb');
  const top=current?.scrollTop||0;
@@ -610,7 +610,7 @@ const RI_KINDS={
 function riKindTile(d,k,p,none=''){
  const [kicker,title,text,chip='']=RI_KINDS[k], open=p.at==='open';
  const why=none||(riOptions(d,{...p,k},'t').length?'':k==='cost'?'Pick the match winner first.':'Nobody has attacked yet.');
- return riTile({x:`a:kind|${k}`,k:open?kicker:'',n:title,d:why||text,c:why?'':chip+fbRiWarn(k,d),on:p.k===k,dis:!!why});
+ return riTile({x:`a:kind|${k}`,k:open?kicker:'',n:title,d:text,no:why,c:why?'':chip+fbRiWarn(k,d),on:p.k===k,dis:!!why});
 }
 function riHtml(i){
  const d=card()[i].d, p=riPick(d);
@@ -660,7 +660,7 @@ function riHtml(i){
  const open=r?row('open',{k:r.k==='save'?'runoff':r.k,x:r.X.id,t:r.T.id}):'';
  if(!allowed||r?.k==='save')return `<div class="tcrun" id="tc-ri-main">${crowd}${open}</div>`;
  const beats=plan?.beats||[], end=plan?.end, full=beats.length>=CHAOS_LIMIT?`A segment holds ${CHAOS_LIMIT} follow-ups.`:'';
- const tile=(action,n,text,{why='',on=false,chip='',cost=''}={})=>riTile({x:`a:${action}`,n,d:why||text,c:why?'':chip,e:cost,on,dis:!!why});
+ const tile=(action,n,text,{why='',on=false,chip='',cost=''}={})=>riTile({x:`a:${action}`,n,d:text,no:why,c:why?'':chip,e:cost,on,dis:!!why});
  const next={at:beats.length};
  const free=riOptions(d,{...next,k:'attack'},'x').length;
  const add=end?.k==='save'?'':`<div class="tcgx">
@@ -783,12 +783,12 @@ const wantsOf=(i,m)=>typeof arcWants==='function'?arcWants(i,m):[];
 function wantHtml(i,m){const can=!locked()&&editOk(card()[i]);return wantsOf(i,m).map(w=>{const l=arcWantLine(w,m);const h=`<span>📖</span><span><b>${esc(l.who)}</b> ${esc(l.t)}</span>${l.ok?'<span class="twy">✓</span>':''}`;
  return l.go&&can&&card()[i].d?`<button type="button" class="tcwant" data-tcm="${i}|${l.go}">${h}<span class="twy">›</span></button>`:`<div class="tcwant ${l.ok?'ok':''}">${h}</div>`}).join('')}
 /* One option in a booking tab (Stipulation, Title, Finish, Run-in, Promo type): a box with its name, what it is in plain words (d), its marks (c), and along the
-   bottom its stamina or heat (e) and a price or short label (k). Every box in a tab is the same size (evenTiles). One that can't be booked is a single short line: its name and why (d). Tabs never draw their own. btn: a real button, for the Run-in tab. */
+   bottom its stamina or heat (e) and a price or short label (k). Every box in a tab is the same size (evenTiles). One that can't be booked is the same box, greyed, with why (no) along the bottom instead. Tabs never draw their own. btn: a real button, for the Run-in tab. */
 function tcRow(x,aw,btn){const T=btn?'button':'div',at=btn?`type="button" ${x.dis?'disabled':`data-tcx="${esc(x.x)}"`}`:`data-tcx="${esc(x.x)}" tabindex="0" role="button"${x.dis?' aria-disabled="true"':''}`;
  const num=/^[$🔥]/u.test(x.k||'');/* a number sits at the right edge, a word at the left */
- return `<${T} class="tx ${x.on?'on':''} ${x.dis?'dis':''} ${aw?'arcw':''}" ${at} aria-pressed="${!!x.on}"><b class="txn">${esc(x.n)}</b>${x.d?`<span class="txd">${esc(x.d)}</span>`:''}${x.c?`<span class="txm">${x.c}</span>`:''}${!x.dis&&(x.k||x.e)?`<span class="txr">${x.e||''}${x.k?`<span class="txk ${num?'num':''}">${esc(x.k)}</span>`:''}</span>`:''}</${T}>`}
+ return `<${T} class="tx ${x.on?'on':''} ${x.dis?'dis':''} ${aw?'arcw':''}" ${at} aria-pressed="${!!x.on}"><b class="txn">${esc(x.n)}</b>${x.d?`<span class="txd">${esc(x.d)}</span>`:''}${x.c?`<span class="txm">${x.c}</span>`:''}${x.no?`<span class="txno">${esc(x.no.replace(/\.$/,''))}</span>`:''}${!x.dis&&(x.k||x.e)?`<span class="txr">${x.e||''}${x.k?`<span class="txk ${num?'num':''}">${esc(x.k)}</span>`:''}</span>`:''}</${T}>`}
 /* every box in the open tab takes the height of its tallest one. Runs again when the fonts arrive or the window changes size */
-function evenTiles(){const b=document.getElementById('tcsb');if(!b)return;const l=[...b.querySelectorAll('.tx.on,.tx:not(.dis)')];if(!l.length)return;
+function evenTiles(){const b=document.getElementById('tcsb');if(!b)return;const l=[...b.querySelectorAll('.tx')];if(!l.length)return;
  const top=b.scrollTop;b.style.setProperty('--txh','0px');const h=Math.ceil(Math.max(...l.map(x=>x.getBoundingClientRect().height)));b.style.setProperty('--txh',h+'px');if(b.scrollTop!==top)b.scrollTop=top}
 addEventListener('resize',evenTiles);if(document.fonts)document.fonts.addEventListener('loadingdone',evenTiles);
 /* the tabs of boxes open at full height on a phone, so more of them show at once */
@@ -1528,7 +1528,7 @@ html.lk-hy .tcrun :is(.chip,.mini){margin:0;min-height:36px}
 /* an option in a booking tab: a box with its name, description, marks, then what it costs along the bottom */
 .tx{display:flex;flex-direction:column;gap:5px;min-height:var(--txh,0);min-width:0;padding:10px;background:#141417;box-shadow:inset 0 0 0 1px var(--line);touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}
 .tx.on{background:var(--gold);color:#111}.tx.arcw{box-shadow:inset 3px 0 0 var(--gold)}.tx.arcw:not(.on){background:#2a2312}
-.tx.dis{cursor:default}.tx.dis:not(.on){grid-column:1/-1;flex-flow:row wrap;align-items:baseline;justify-content:space-between;gap:3px 12px;min-height:36px;padding:7px 10px;background:none}.tx.dis:not(.on) .txn{font-size:16px;color:#85817a}
+.tx.dis{cursor:default}.tx.dis:not(.on){background:none}.tx.dis:not(.on) .txn,.tx.dis:not(.on) .txd{color:#85817a}.txno{margin-top:auto;padding-top:3px;font-size:12px;font-weight:700;line-height:1.2;color:var(--mut)}.tx.on .txno{color:#3a2e0a}
 .tx .txn{font:900 italic 17px/1 'BC',sans-serif;text-transform:uppercase;overflow-wrap:anywhere}
 .tx .txd{font-size:13px;font-weight:500;line-height:1.2;color:var(--mut)}
 .txm{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;margin-top:auto;padding-top:3px}.txm .momcs,.txm .txfx{display:contents}.txm .txfx b{gap:5px}.tx .momc{font-size:13px}.tx .txc{margin:0;padding:0;border:0;font-size:12px;line-height:1.1}

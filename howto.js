@@ -164,7 +164,7 @@ function howtoCard(){
   ['Flames · Rivalry','Morgan Vale is Riley’s rival. More flames mean a hotter feud. Build it with matches and promos between the two.'],
   ['Belt · Champion','Riley holds the World title. To defend a belt, book a match from the Title tab.'],
   ['Bolt · Stamina','Riley has 72 stamina. Green means Fresh, gold means Tired, and red means Exhausted. Give wrestlers a week off to recover stamina.'],
-  ['Underline · Hero or villain','Blue marks a face (hero). Red marks a heel (villain). A face against a heel is a classic matchup.'],
+  ['Underline · Face or heel','Blue marks a face (a good guy). Red marks a heel (a bad guy). A face against a heel is a classic matchup.'],
   ['R, M, P · Ratings','R (Ring) helps matches. M (Mic) helps promos. P (Popularity) helps both and draws casual fans. The picker highlights Ring for matches and Mic for promos. On a booked match, a green P means a hot wrestler gains extra popularity from the result. A red P means a cold one loses some.']
  ];
  return `<figure class="ht-card-guide">
