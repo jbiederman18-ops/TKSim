@@ -792,7 +792,7 @@ const FB_BOOK_WANT={
 const FB_BOOK_STYLE={tech:'technical wrestling',blood:'violence',flip:'high-flying',chaos:'chaos',beef:'Beefy wrestling'};
 const FB_BOOK_FIN={cheat:'cheating finish',dq:'DQ finish',co:'count-out finish'};
 const FB_OWED=2;
-/* vNEXT: how many shows running a crowd has been missed, while tonight's card still misses them too (0 under FB_OWED). A style crowd
+/* v1219: how many shows running a crowd has been missed, while tonight's card still misses them too (0 under FB_OWED). A style crowd
    is missed without a full serving, the same line fbHoldLoss starves them under, however good the matches were. Casuals have
    no servings, so theirs counts the shows that lost some of them, and only when tonight is set to as well. */
 function fbBookOwed(g,d,vd,segs){
