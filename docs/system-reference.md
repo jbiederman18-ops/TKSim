@@ -224,7 +224,7 @@ The shared photo pack: `loadPhotoPack()` compares the pack's index with `IMG` an
 
 ## `brand.js`
 
-Show looks (v977): `BRANDS` (colours, lettering), `ART` (backdrops; each decoration must read as what it is at phone size, or it goes). Dynamite's classic look is `MC_TV.dynamite` in matchcard.js, on the Neon corners backdrop (`echo`), its lettering a lit fuse (`mcLetters`); Collision's is `MC_TV.collision` on Impact (`hud`), its letters crashing together (`mcCrash`). Both are tributes built on what the names mean: the user doesn't want replicas, so never trace or copy the real shows' logos. A saved look is an id, or a mix `'colours.lettering.backdrop'`; read it through `brPart`, check it with `brOk`. `matchcard.js` paints the posters with it
+Show looks (v977): `BRANDS` (colours, lettering), `ART` (backdrops; each decoration must read as what it is at phone size, or it goes). Dynamite's classic look is `MC_TV.dynamite` in matchcard.js, on the Corners backdrop (`echo`), its logo tall cream letters with a gold line in the shadow (`mcLetters`); Collision's is `MC_TV.collision` on Impact (`hud`), its logo orange and blue, cut by a slash (`mcCrash`). Both logos have to work for any word: an unmatched show name uses Dynamite's, and the winner's banner sets WINNER in either. Both are tributes built on what the names mean: the user doesn't want replicas, so never trace or copy the real shows' logos. A saved look is an id, or a mix `'colours.lettering.backdrop'`; read it through `brPart`, check it with `brOk`. `matchcard.js` paints the posters with it. Anything drawn each side of a banner's label stays within 230px of the middle (`max()`/`min()` positions), so it isn't lost at the ends of a wide desktop banner. `brKit` hands the drawing helpers to ppvtheme.js
 
 ## `style.css`
 
@@ -276,7 +276,7 @@ Quarter-hour ratings — the reveal's scoreboard (v462). On phones, the crowd re
 
 ## `ppvtheme.js`
 
-Each PPV's own reveal stage (v506)
+Each PPV's own reveal stage (v506): `PX_T` is the strip round the title, `PX_ART` the face-down banners below it (vNEXT), one clear subject per event in its `MC_PX` colours, through the same `art` fields as a show look (`mcTheme`, matchcard.js). A new PPV needs an entry in all three. Check both on a phone and on a desktop, where the title strip is much shorter
 
 ## `budget.js`
 

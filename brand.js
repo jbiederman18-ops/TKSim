@@ -29,40 +29,37 @@ const block=(k,n,u,c)=>Array.from({length:n},(_,i)=>`${((i+k)*u).toFixed(3)}em $
 /* the desert at dusk: buttes and saguaros standing on the ground line, black against the sky */
 const desert=(o)=>{const cac=(x,k)=>`<g transform="translate(${x} 92) scale(${k})" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round"><path d="M0 4V-54" stroke-width="11"/><path d="M0 -18H-17V-38M0 -26H17V-46" stroke-width="8"/></g>`;
  return svg(640,100,`<g fill="#000" fill-opacity="${o*.55}"><path d="M0 92V28H40L50 48L64 54L84 92ZM546 92L564 54L578 48L588 28H640V92Z"/><path d="M196 92L212 70L222 66L226 54H262L268 68L284 74L300 92Z"/></g><g opacity="${o}">${cac(170,1)}${cac(476,.82)}${cac(510,.5)}<path d="M0 90Q160 82 320 90T640 90V100H0Z"/></g>`)};
+/* fire: three rows of tongues, tall and dark at the back, short and bright in front. k: how strongly it burns */
+const flames=(a,b,k)=>{const W=200,row=(l,c,o)=>`<path d="M0 100V86H${W}V100Z${l.flatMap(([x,w,h,t])=>[x-W,x,x+W].map(X=>`M${X-w/2} 94C${X-w*.5} ${94-h*.5} ${X+t*.1-w*.12} ${94-h*.5} ${X+t} ${94-h}C${X+t*.6+w*.12} ${94-h*.62} ${X+w*.56} ${94-h*.52} ${X+w/2} 94Z`)).join('')}" fill="${c}" fill-opacity="${o}"/>`;
+ return svg(W,100,row([[18,46,70,10],[64,50,92,-9],[112,48,74,11],[158,52,88,-10]],a,.36*k)+row([[0,42,50,-8],[42,40,62,9],[88,44,54,-8],[134,42,66,9],[176,38,44,7]],a,.9*k)+row([[20,34,30,6],[62,32,36,-6],[108,36,32,6],[152,32,38,-6],[188,28,24,5]],b,k))};
+/* a comic's POW: an uneven burst with a heavy ink line. n points, q how deep the notches go */
+const burst=(w,h,n,q,c,i=6)=>{const L=Array.from({length:n*2},(_,j)=>{const t=j*Math.PI/n-Math.PI/2,r=j%2?q:[1,.86,.95,.8,.98,.88][(j/2)%6];return `${(w/2+(w/2-i)*r*Math.cos(t)).toFixed(1)} ${(h/2+(h/2-i)*r*Math.sin(t)).toFixed(1)}`}).join('L');return `<path d="M${L}Z" fill="${c}" stroke="#0a0a0c" stroke-width="${i*.7}" stroke-linejoin="round"/>`};
 const ART={
  dots:{n:'Halftone',f:()=>({})},
- /* Dynamite: a banner's four corners cut off by neon edges.
-    c: [lower edge, upper edge, sky top, sky bottom, streak] */
- echo:{n:'Neon corners',f:(a,b,c)=>{c=c||[a,b,'','',a];const [p,q,,,g]=c;
-  const cn=m=>svg(60,60,`<linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="10" x2="50" y2="60"><stop stop-color="${p}"/><stop offset="1" stop-color="${q}"/></linearGradient><filter id="f" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3"/></filter><g transform="${m}" fill="none"><path d="M0 22L38 60H0Z" fill="url(#g)" fill-opacity=".42"/><path d="M-6 16L44 66" stroke="url(#g)" stroke-width="6" filter="url(#f)"/><path d="M-6 16L44 66" stroke="url(#g)" stroke-width="2.8"/></g>`);
-  const at=(m,p)=>`${cn(m)} ${p}/auto min(46%,66px) no-repeat`,sky=c[2]?`linear-gradient(180deg,${c[2]},${c[3]})`:`linear-gradient(180deg,${al(b,.18)},transparent 60%)`;
-  /* colour sweeps across: warm from the left, cool from the right */
-  const glow=(k,y)=>`radial-gradient(58% 130% at 0 ${100-y}%,${al(q,k)},transparent),radial-gradient(58% 130% at 100% ${y}%,${al(c[2]?'#1f7bff':p,k)},transparent),radial-gradient(46% 90% at 62% ${100-y}%,${al(c[2]?'#a02cff':q,k*.75)},transparent)`;
-  return {hd:`${glow(.5,20)}`,
-   bk:`${at('','0 100%')},${at('matrix(-1 0 0 1 60 0)','100% 100%')},${at('matrix(1 0 0 -1 0 60)','0 0')},${at('rotate(180 30 30)','100% 0')},${glow(.55,10)},${sky}`,
-   rl:`linear-gradient(90deg,${g},${q} 50%,${p})`,rh:'3px',fd:NOFADE,hold:'98px',gn:'none',
-   lb:{bg:'none',c:'#fff',bx:'none',fs:'italic',k:1.7,sp:'.06em',ts:`${rings([[.07,'#0b0720']])},${block(4,4,.022,q)}`}}}},
- /* Collision: two forces about to hit. Beams narrowing in from both ends and chevrons that brighten towards the middle, in a steel hall lit blue from above */
+ /* Dynamite: a banner's corners cut off in solid colour, one clean line along each cut */
+ echo:{n:'Corners',f:(a,b)=>{const cn=m=>svg(60,60,`<g transform="${m}"><path d="M0 22L38 60H0Z" fill="${b}"/><path d="M0 11L49 60" stroke="${a}" stroke-width="3"/></g>`),at=(m,p)=>`${cn(m)} ${p}/auto min(40%,56px) no-repeat`;
+  return {hd:`radial-gradient(70% 130px at 50% 40px,${al('#ffffff',.1)},transparent)`,
+   bk:`${at('','0 100%')},${at('matrix(-1 0 0 1 60 0)','100% 100%')},${at('matrix(1 0 0 -1 0 60)','0 0')},${at('rotate(180 30 30)','100% 0')},linear-gradient(0deg,${al(b,.2)},transparent)`,
+   rl:`linear-gradient(${a},${a})`,rh:'3px',fd:NOFADE,hold:'98px',gn:'none',lb:{bg:'none',c:'#fff',bx:'none',k:1.5,sp:'.1em',ts:`0 3px 0 ${b}`}}}},
+ /* Collision: two forces about to hit, one in each colour. Chevrons close in on the label from both ends, brighter as they near it */
  hud:{n:'Impact',f:(a,b)=>{
-  const side=m=>svg(190,100,`<linearGradient id="t"><stop stop-color="${b}" stop-opacity=".95"/><stop offset="1" stop-color="${b}" stop-opacity=".15"/></linearGradient><linearGradient id="w"><stop stop-color="#e8eef4" stop-opacity=".75"/><stop offset="1" stop-color="#e8eef4" stop-opacity="0"/></linearGradient><g transform="${m}">
-   <path d="M0 0H34L20 50L34 100H0Z" fill="#8a94a0" fill-opacity=".16"/><g stroke="#000" stroke-opacity=".5" stroke-width="3">${[8,17,26,35,65,74,83,92].map(y=>`<path d="M0 ${y}H${(20+Math.abs(y-50)*.28-5).toFixed(1)}"/>`).join('')}</g><path d="M34 0L20 50L34 100" fill="none" stroke="#c8d0d8" stroke-opacity=".4" stroke-width="1.4"/>
-   <path d="M30 10L190 45.5V47L30 19Z" fill="url(#t)"/><path d="M30 90L190 54.5V53L30 81Z" fill="url(#t)"/><path d="M28 27L176 48.6V49.2L28 31Z" fill="url(#w)"/><path d="M28 73L176 51.4V50.8L28 69Z" fill="url(#w)"/>
-   ${[[44,.4],[62,.65],[80,1]].map(([x,o])=>`<path d="M${x} 36H${x+9}L${x+20} 50L${x+9} 64H${x}L${x+11} 50Z" fill="${b}" fill-opacity="${o}"/>`).join('')}</g>`);
-  const L=side(''),R=side('matrix(-1 0 0 1 190 0)'),dk=p=>`color-mix(in srgb,var(--mc-row2,#101216) ${p}%,#000)`;
-  return {hd:`${clr('90%',150,60,50)},${L} 0 5px/auto 100px no-repeat,${R} 100% 5px/auto 100px no-repeat,radial-gradient(60% 110px at 50% 0,rgba(64,150,220,.42),transparent)`,
-   bk:`${L} 0 50%/auto min(100%,150px) no-repeat,${R} 100% 50%/auto min(100%,150px) no-repeat,radial-gradient(150px 60px at 50% 50%,${al(a,.2)},transparent),radial-gradient(70% 60% at 50% 0,rgba(64,150,220,.38),transparent),linear-gradient(180deg,rgba(255,255,255,.04),transparent 45% 62%,rgba(190,200,210,.16))`,
-   rl:`linear-gradient(90deg,${al(b,.35)},${b} 44%,#fff 50%,${b} 56%,${al(b,.35)})`,rh:'3px',fd:NOFADE,hold:'108px',gn:'none',
-   lb:{bg:`linear-gradient(180deg,#060607,${dk(70)})`,c:a,bx:`-5px 0 0 -1px ${b},5px 0 0 -1px ${b}`,k:1.2,sp:'.12em'}}}},
- prime:{n:'Spotlights',f:(a,b)=>({hd:`repeating-conic-gradient(from 177.5deg at 50% -30px,${al(b,.34)} 0 5deg,transparent 5deg 12deg)`,
+  const side=(c,m)=>svg(106,100,`<g transform="${m}" fill="${c}">${[[2,.3],[29,.6],[56,1]].map(([x,o])=>`<path d="M${x} 6H${x+18}L${x+46} 50L${x+18} 94H${x}L${x+28} 50Z" fill-opacity="${o}"/>`).join('')}</g>`),
+   wash=o=>`linear-gradient(90deg,${al(b,o)},transparent 46% 54%,${al(a,o)})`;
+  return {hd:wash(.34),
+   bk:`${side(b,'')} max(3%,calc(50% - 230px)) 50%/auto min(56%,80px) no-repeat,${side(a,'matrix(-1 0 0 1 106 0)')} min(97%,calc(50% + 230px)) 50%/auto min(56%,80px) no-repeat,${wash(.24)}`,
+   rl:`linear-gradient(90deg,${b} 49%,#fff 49% 51%,${a} 51%)`,rh:'3px',fd:NOFADE,hold:'108px',gn:'none',
+   lb:{bg:'#07090d',c:'#fff',bx:`-4px 0 0 ${b},4px 0 0 ${a}`,k:1.15,sp:'.14em'}}}},
+ prime:{n:'Sunburst',f:(a,b)=>({hd:`repeating-conic-gradient(from 177.5deg at 50% -30px,${al(b,.34)} 0 5deg,transparent 5deg 12deg)`,
   bk:`repeating-conic-gradient(from -3deg at 50% 50%,${al(b,.2)} 0 6deg,transparent 6deg 18deg)`,rh:'3px'})},
- inferno:{n:'Flames',f:(a,b)=>{const fl=(o)=>svg(120,64,`<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><path d="M0 62V40C8 34 6 20 14 8C18 22 28 24 26 40C32 34 32 28 30 18C42 28 44 38 42 46C50 42 54 30 50 4C66 16 72 32 66 46C74 42 76 34 74 24C84 32 86 42 84 50C92 44 96 34 94 14C108 26 104 38 120 40V62Z" fill="${a}" fill-opacity="${o*.6}"/><path d="M0 62V54C8 50 10 44 14 32C20 44 24 48 26 54C36 52 40 48 50 28C60 44 60 50 66 56C76 54 88 52 94 36C102 48 108 54 120 54V62Z" fill="url(#g)" fill-opacity="${o*1.5}"/>`);
-  return {hd:`linear-gradient(${al(b,.5)},${al(b,.5)}) 0 105px/100% 90px no-repeat,${fl(.36)} 50% 44px/120px 64px repeat-x`,bk:`${fl(.42)} 50% calc(100% + 2px)/auto max(52px,46%) repeat-x`,rl:`linear-gradient(90deg,${b},${a} 50%,${b})`,rh:'3px'}}},
+ inferno:{n:'Flames',f:(a,b)=>({hd:`linear-gradient(${al(b,.5)},${al(b,.5)}) 0 105px/100% 90px no-repeat,${flames(a,b,.62)} 50% 46px/120px 60px repeat-x`,
+  bk:`${flames(a,b,.95)} 50% 100%/auto min(62%,84px) repeat-x,linear-gradient(0deg,${al(a,.3)},transparent 80%)`,rl:`linear-gradient(90deg,${b},${a} 50%,${b})`,rh:'3px',fd:NOFADE,gn:'none'})},
  neon:{n:'Grid',f:(a,b)=>{const g=(o)=>svg(800,90,`<g stroke="${b}" stroke-opacity="${o}" stroke-width="1.6">${Array.from({length:25},(_,i)=>{const t=(i-12);return `<path d="M${400+t*22} 1L${400+t*92} 90"/>`}).join('')}${[7,16,29,46,68].map(y=>`<path d="M0 ${y}H800"/>`).join('')}</g><path d="M0 1.4H800" stroke="${a}" stroke-opacity="${Math.min(1,o*1.7)}" stroke-width="2.4"/>`,1);
   /* the sun going down behind the name, cut into bars */
-  const sun=svg(120,54,`<clipPath id="s"><path d="M6 54A54 54 0 0 1 114 54Z"/></clipPath><g clip-path="url(#s)" fill="${b}" fill-opacity=".42">${[[0,30],[32,6],[41,6],[51,3]].map(([y,h])=>`<rect y="${y}" width="120" height="${h}"/>`).join('')}</g>`);
-  return {hd:`${clr('80%',70,13,76)},${g(.5)} 50% 57px/max(800px,100%) 90px no-repeat,${sun} 50% 4px/120px 54px no-repeat`,bk:`${g(.42)} 50% 100%/max(640px,100%) 58% no-repeat`,rl:`linear-gradient(90deg,${a},${b})`}}},
+  const sun=svg(120,54,`<clipPath id="s"><path d="M12 54A48 48 0 0 1 108 54Z"/></clipPath><g clip-path="url(#s)" fill="${b}" fill-opacity=".6">${[[6,24],[32,6],[41,6],[51,3]].map(([y,h])=>`<rect y="${y}" width="120" height="${h}"/>`).join('')}</g>`);
+  return {hd:`${clr('80%',70,13,76)},${g(.5)} 50% 57px/max(800px,100%) 90px no-repeat,${sun} 50% 4px/120px 54px no-repeat`,bk:`${g(.5)} 50% 100%/max(640px,100%) 58% no-repeat,${sun} 50% 0/auto 42% no-repeat`,rl:`linear-gradient(90deg,${a},${b})`,fd:NOFADE,gn:'none'}}},
  steel:{n:'Cage',f:(a,b)=>{const m=(o)=>svg(24,24,`<path d="M0 0L24 24M24 0L0 24" stroke="${a}" stroke-opacity="${o}" stroke-width="2.2"/><path d="M9.5 9.5l5 5" stroke="#000" stroke-opacity=".7" stroke-width="4"/><path d="M9 9l6 6" stroke="${a}" stroke-opacity="${o*1.3}" stroke-width="2.2"/>`);
-  return {hd:`${clr('82%')},${m(.34)} 50% 0/24px 24px`,bk:`${m(.26)} 50% 50%/24px 24px`,rl:`linear-gradient(180deg,#fff,${a} 40%,#4a5058)`,rh:'4px'}}},
+  const post=`linear-gradient(90deg,#000 0 1px,#4a5058 1px 3px,${a} 5px,#8b929b 8px,#3a3f46 13px,#000 13px)`;
+  return {hd:`${clr('82%')},${m(.34)} 50% 0/24px 24px`,gn:'none',bk:`${post} 0 0/14px 100% no-repeat,${post} 100% 0/14px 100% no-repeat,${m(.34)} 50% 50%/24px 24px`,rl:`linear-gradient(180deg,#fff,${a} 40%,#4a5058)`,rh:'4px'}}},
  varsity:{n:'Jersey stripes',f:(a,b)=>{/* a letterman's sleeve: broad stripes, a chenille star each side, the label a stitched patch over them */
   const st=(r)=>Array.from({length:10},(_,i)=>{const q=i%2?r*.5:r,t=Math.PI*(i/5-.5);return `${(50+q*Math.cos(t)).toFixed(1)} ${(52+q*Math.sin(t)).toFixed(1)}`}).join('L');
   const s=svg(100,100,`<g stroke-linejoin="round"><path d="M${st(33)}Z" fill="#000" stroke="#000" stroke-width="19"/><path d="M${st(33)}Z" fill="${a}" stroke="${a}" stroke-width="10"/><path d="M${st(30)}Z" fill="${b}"/><path d="M${st(30)}Z" fill="#000" fill-opacity=".38"/><path d="M${st(23)}Z" fill="none" stroke="${a}" stroke-opacity=".75" stroke-width="1.8" stroke-dasharray="4 3"/></g>`);
@@ -76,28 +73,33 @@ const ART={
  hollywood:{n:'Film strip',f:(a,b)=>{/* each banner is a frame of film: a dark edge with sprocket holes, top and bottom; searchlights behind the name */
   const e=svg(22,15,`<rect width="22" height="15" fill="#000" fill-opacity=".55"/><rect x="5.5" y="3.5" width="11" height="8" rx="2" fill="${b}" fill-opacity=".6"/>`);
   return {hd:`repeating-conic-gradient(from -3.5deg at 50% 118px,${al(a,.24)} 0 7deg,transparent 7deg 15deg)`,bk:`${e} 50% 2px/22px 15px repeat-x,${e} 50% 100%/22px 15px repeat-x,linear-gradient(${al(a,.1)},${al(a,.1)})`,rl:`linear-gradient(90deg,${a},${b},${a})`}}},
- arcade:{n:'Pixels',f:(a,b)=>{const inv=['..#...#..','...###...','..#####..','.##.#.##.','#########','#.#####.#','#.#...#.#','...#.#...'],h=['.##.##.','#######','#######','.#####.','..###..','...#...'];
-  const t=(o)=>svg(120,80,px(inv,a,o,4,8,8)+px(h,b,o,4,78,36)+[[64,12],[54,60],[108,14],[20,62],[100,68]].map(([x,y],i)=>`<rect x="${x}" y="${y}" width="4" height="4" fill="${i%2?a:b}" fill-opacity="${o}"/>`).join(''));
-  return {hd:`${clr('88%')},${t(.42)} 50% 10px/120px 80px`,bk:`${t(.42)} 50% 50%/120px 80px space space`,rl:`repeating-linear-gradient(90deg,${a} 0 8px,transparent 8px 12px,${b} 12px 20px,transparent 20px 24px)`,rh:'4px'}}},
+ arcade:{n:'Pixels',f:(a,b)=>{/* two invaders, one each side of the label; a field of stars behind */
+  const crab=['..#...#..','...###...','..#####..','.##.#.##.','#########','#.#####.#','#.#...#.#','...#.#...'],squid=['...##...','..####..','.######.','##.##.##','########','..#..#..','.#.##.#.','#.#..#.#'];
+  const one=(r,c,o)=>svg(r[0].length*5,40,`<g shape-rendering="crispEdges">${px(r,c,o,5,0,0)}</g>`),sky=o=>svg(120,80,[[10,12],[64,30],[34,58],[92,10],[108,62],[78,70]].map(([x,y],i)=>`<rect x="${x}" y="${y}" width="3" height="3" fill="${i%2?a:b}" fill-opacity="${o}"/>`).join(''));
+  return {hd:`${clr('84%')},${sky(.6)} 50% 10px/120px 80px`,
+  bk:`${one(crab,a,1)} max(12%,calc(50% - 230px)) 50%/45px 40px no-repeat,${one(squid,b,1)} min(88%,calc(50% + 230px)) 50%/40px 40px no-repeat,${sky(.45)} 50% 50%/120px 80px`,
+  rl:`repeating-linear-gradient(90deg,${a} 0 8px,transparent 8px 12px,${b} 12px 20px,transparent 20px 24px)`,rh:'4px',fd:NOFADE,gn:'none',sw:`${one(crab,a,.9)} 6px calc(100% - 5px)/23px 20px no-repeat,${one(squid,b,.9)} calc(100% - 6px) calc(100% - 5px)/20px 20px no-repeat,${sky(.45)}`,th:`${one(crab,a,1)} 50% 8px/auto 26px no-repeat`}}},
  strong:{n:'Waves',f:(a,b)=>{const w=(o)=>svg(48,24,[[0,24],[48,24],[24,12],[0,0],[48,0]].map(([x,y])=>[22,16,10,4].map(r=>`<circle cx="${x}" cy="${y+12}" r="${r}" fill="${r===22?'#0a0a0c':'none'}" stroke="${a}" stroke-opacity="${o}" stroke-width="1.6"/>`).join('')).slice(0,5).reverse().join(''));
-  return {hd:`radial-gradient(circle at 50% 44px,${al(b,.9)} 0 35px,transparent 36px),${w(.2)} 50% 0/48px 24px`,bk:`radial-gradient(circle closest-side,${al(b,.55)} 0 calc(min(86%,52px) - 1px),transparent min(86%,52px)),${w(.16)} 50% 0/48px 24px`,fd:NOFADE,rl:`linear-gradient(${b},${b})`,rh:'3px'}}},
+  return {hd:`radial-gradient(circle at 50% 44px,${al(b,.9)} 0 35px,transparent 36px),${w(.2)} 50% 0/48px 24px`,bk:`radial-gradient(circle closest-side,${al(b,.9)} 0 calc(min(86%,52px) - 1px),transparent min(86%,52px)),${w(.16)} 50% 0/48px 24px`,fd:NOFADE,gn:'none',rl:`linear-gradient(${b},${b})`,rh:'3px'}}},
  midnight:{n:'Cathedral',f:(a,b)=>{const c=(o)=>svg(72,480,`<g fill="none" stroke="${a}" stroke-opacity="${o}" stroke-width="2"><path d="M4 480V52Q6 20 36 4Q66 20 68 52V480"/><path d="M12 480V56Q14 42 23 34Q34 42 35 56V480M37 480V56Q38 42 49 34Q58 42 60 56V480"/></g><g opacity="${Math.min(1,o*1.7)}">${[[36,20.5],[40.5,25],[36,29.5],[31.5,25]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.6" fill="${b}"/>`).join('')}</g>`);
-  return {hd:`${clr('80%')},${c(.42)} 50% 6px/72px 480px repeat-x`,bk:`${c(.3)} 50% 4px/72px 480px repeat-x`}}},
+  /* a stained-glass window each side: two lancets under a red rose, lit from behind */
+  const lan=x=>`<path d="M${x-12} 100V58Q${x-11} 46 ${x} 38Q${x+11} 46 ${x+12} 58V100Z"/>`;
+  const w=svg(80,100,`<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${a}" stop-opacity=".3"/></linearGradient><path d="M8 100V50Q10 20 40 3Q70 20 72 50V100Z" fill="#07040d" stroke="${a}" stroke-width="3"/><g fill="url(#g)">${lan(25)}${lan(55)}</g><path d="M25 38V100M55 38V100M10 64H70M10 82H70" stroke="#07040d" stroke-width="2"/><g fill="${b}">${[[40,18.5],[46.5,25],[40,31.5],[33.5,25]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5.6"/>`).join('')}</g><circle cx="40" cy="25" r="2.6" fill="${a}"/>`);
+  return {hd:`${clr('96%',250,76)},${c(.42)} 50% 6px/72px 480px repeat-x`,bk:`${w} max(8%,calc(50% - 230px)) 100%/auto min(90%,130px) no-repeat,${w} min(92%,calc(50% + 230px)) 100%/auto min(90%,130px) no-repeat,radial-gradient(50% 120% at 0 100%,${al(a,.2)},transparent),radial-gradient(50% 120% at 100% 100%,${al(a,.2)},transparent)`,fd:NOFADE,gn:'none',sw:`${c(.3)} 50% 4px/72px 480px repeat-x`,th:`${w} 50% 4px/auto 38px no-repeat`}}},
  outlaw:{n:'Wild West',f:(a,b)=>{/* sundown in the desert, a rope between the banners */
   const sky=(o)=>`linear-gradient(180deg,transparent 12%,${al(b,o)} 82%,${al(a,o)} 96%)`;
   return {hd:`${desert(.62)} 50% 32px/auto 70px repeat-x,linear-gradient(180deg,transparent 10px,${al(b,.62)} 82px,${al(a,.6)} 98px,transparent 99px)`,
   bk:`${desert(.85)} 50% 100%/auto min(76%,96px) repeat-x,radial-gradient(circle at 50% 78%,${al(b,.95)} 0 min(34%,64px),transparent min(34.5%,65px)),${sky(.4)}`,
   rl:`linear-gradient(180deg,rgba(0,0,0,.35),transparent 40% 60%,rgba(0,0,0,.45)),repeating-linear-gradient(115deg,${a} 0 5px,#6b431c 5px 7px)`,rh:'6px',fd:NOFADE,hold:'95px'}}},
- comic:{n:'Ink & dots',f:(a,b)=>{/* an old four-colour comic: a burst of printed dots, ink lines rushing in from the edges, words in a caption box */
-  const dots=(w,h,R,o)=>{let t='';const z=8;for(let y=-1;y*z<h+z;y++)for(let x=-1;x*z*2<w+z;x++)for(const q of [0,1]){const X=x*z*2+q*z,Y=y*z+(q?z/2:0),d=Math.hypot((X-w/2)/R[0],(Y-h/2)/R[1]),k=4.9*(1-d);if(k>.5)t+=`<circle cx="${X}" cy="${Y}" r="${Math.min(5.2,k+.6).toFixed(1)}"/>`}return svg(w,h,`<g fill="${b}" fill-opacity="${o}">${t}</g>`)};
-  /* thin black wedges, longer and shorter by turns, all pointing at the middle */
-  const ink=(w,h,rx,ry,n,o,free)=>svg(w,h,`<g fill="#000" fill-opacity="${o}">${Array.from({length:n},(_,i)=>{const t=(i+.5)*2*Math.PI/n,v=((i*37)%11)/11,q=.9+v*.75,d=(.35+((i*53)%7)/7)*Math.PI/n*.8,X=w/2,Y=h/2,F=w;return `<path d="M${(X+rx*q*Math.cos(t)).toFixed(1)} ${(Y+ry*q*Math.sin(t)).toFixed(1)}L${(X+F*Math.cos(t-d)).toFixed(1)} ${(Y+F*Math.sin(t-d)).toFixed(1)}L${(X+F*Math.cos(t+d)).toFixed(1)} ${(Y+F*Math.sin(t+d)).toFixed(1)}Z"/>`}).join('')}</g>`,free);
-  return {hd:`${ink(800,100,270,40,64,.6,1)} 50% 5px/100% 92px no-repeat,${dots(420,84,[205,46],.85)} 50% 5px/420px 84px no-repeat`,
-  bk:`${ink(640,140,205,44,60,.62,1)} 50% 50%/100% 100% no-repeat,${dots(320,140,[160,74],.9)} 50% 50%/320px 140px no-repeat`,
-  rl:`linear-gradient(#0a0a0c 0 2px,#f6ead0 2px 6px,#0a0a0c 6px)`,rh:'8px',fd:NOFADE,hold:'98px',gn:'none',
+ comic:{n:'Pow!',f:(a,b)=>{/* a comic's POW burst behind the words, printed dots at the edges, words in a caption box */
+  const dt=`radial-gradient(circle,${al(b,.75)} 2.1px,transparent 2.6px)`,dots=(p)=>`linear-gradient(90deg,transparent,${p} 30% 70%,transparent),${dt} 50% 0/10px 10px,${dt} calc(50% + 5px) 5px/10px 10px`;
+  const pow=svg(300,120,burst(300,120,15,.66,b)+`<g transform="translate(36 15)">${burst(228,90,15,.68,a,4)}</g>`);
+  return {hd:`${svg(420,100,burst(420,100,19,.76,b))} 50% 1px/400px var(--mc-pow,78px) no-repeat,${dots('var(--mc-bg2)')}`,
+  bk:`${pow} 50% 50%/auto min(96%,150px) no-repeat,${dots('var(--mc-row2)')}`,
+  rl:`linear-gradient(#0a0a0c 0 2px,#f6ead0 2px 6px,#0a0a0c 6px)`,rh:'8px',fd:NOFADE,hold:'82px',gn:'none',sw:dots('transparent'),th:`${pow} 50% 6px/auto 34px no-repeat`,
   lb:{bg:'#f6ead0',c:'#111',bx:'inset 0 0 0 2px #0a0a0c,4px 4px 0 #0a0a0c'}}}},
  blacktie:{n:'Art deco',f:(a,b)=>{const t=(o)=>svg(64,64,[[0,64],[64,64],[32,32],[0,0],[64,0]].map(([x,y])=>`<g fill="none" stroke="${a}" stroke-opacity="${o}" stroke-width="1.5"><path d="M${x-32} ${y}A32 32 0 0 1 ${x+32} ${y}M${x-10} ${y}A10 10 0 0 1 ${x+10} ${y}"/>${[30,60,90,120,150].map(g=>{const r=g*Math.PI/180;return `<path d="M${(x+10*Math.cos(r)).toFixed(1)} ${(y-10*Math.sin(r)).toFixed(1)}L${(x+32*Math.cos(r)).toFixed(1)} ${(y-32*Math.sin(r)).toFixed(1)}"/>`}).join('')}</g>`).join(''));
-  return {hd:`${clr('85%')},${t(.36)} 50% 0/64px 64px`,bk:`${t(.26)} 50% 50%/64px 64px`,rl:`linear-gradient(180deg,${a} 0 1px,transparent 1px 2.5px,${a} 2.5px)`,rh:'5px'}}}};
+  return {hd:`${clr('85%')},${t(.36)} 50% 0/64px 64px`,bk:`${t(.42)} 50% 50%/80px 80px`,gn:'none',rl:`linear-gradient(180deg,${a} 0 1px,transparent 1px 2.5px,${a} 2.5px)`,rh:'5px'}}}};
 /* pal: [page, page 2, accent a (names, logo), accent b (VS, kickers)] as matchcard.js mcPal reads them; ink and edge (optional): the logo's own fill and outline;
    f: the title font; k: how much bigger (or smaller) than the standard lettering it sets, since the fonts run wide or narrow; tt:'none' prints the name as typed; w: a heavier weight for a thin font; sh: rings or a block round the letters, in the look's palette (the name is then one flat colour);
    wash: the tint at the top of the page, where accent b would muddy it */
@@ -159,6 +161,6 @@ function brPart(i,v,el){const p=(parts(BRSEL)||parts(BR_IDS[0])).slice();p[i]=v;
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.id)return;const p=document.querySelector(`.brpick[data-in="${t.id}"]`);if(p)redraw(p)});
 /* the league's picks (seat → id) into this device's view; a seat that hasn't picked keeps its show's own look */
 function brApply(brands){if(!brands||typeof S==='undefined'||!S||!S.online)return;S.online.brand=S.online.brand||{};for(const k in brands)if(brOk(brands[k])&&BK.test(k))S.online.brand[localKey(k)]=brands[k]}
-Object.assign(window,{brArt:(k,...c)=>ART[k].f(...c),BRANDS,brandOf,brTheme,brThemeId,brName,brNameId,brPick,brSel,brPart,brAll,brOpen:v=>{OPEN=v},brApply,brOk,brDefault});
+Object.assign(window,{brArt:(k,...c)=>ART[k].f(...c),brKit:{svg,al,star,flames,NOFADE},BRANDS,brandOf,brTheme,brThemeId,brName,brNameId,brPick,brSel,brPart,brAll,brOpen:v=>{OPEN=v},brApply,brOk,brDefault});
 Object.defineProperty(window,'BRSEL',{get:()=>BRSEL,set:v=>{BRSEL=v}});
 })();
