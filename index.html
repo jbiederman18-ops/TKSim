@@ -1925,11 +1925,11 @@ function ovfPay(b,ws,o,ctx,notes,budget,t,kind){
  How the match ends matters as much as who wins. Clean wins settle feuds; heel shenanigans build heat but leave the loser
  protected; an upset roll-up makes the underdog; DQs and count-outs build the most heat — and titles never change hands on them. */
 const FINS={
- clean:{n:'Clean finish',i:'✅',s:'A decisive win, fair and square.',d:'A decisive win. Settles a hot feud on a PPV.'},
- cheat:{n:'Heel shenanigans',i:'😈',s:'The bad guy cheats to win.',d:'Feet on the ropes, a low blow, a distracted ref. Builds extra heat and protects the loser — but fans want a payoff eventually.'},
- upset:{n:'Upset roll-up',i:'⚡',s:'The underdog steals a surprise win.',d:'Out of nowhere! The underdog steals it. A big boost for the winner, and the loser stays protected.'},
- dq:{n:'Disqualification',i:'🟥',s:'The loser breaks the rules, so the match is stopped.',d:'The most heat of all, but a cheap ending unless the feud is already hot. Titles don\'t change hands on a DQ.'},
- co:{n:'Count-out',i:'🚪',s:'The loser can\'t get back in the ring by ten.',d:'Someone can\'t beat the ten count. Builds heat and protects the loser. Titles don\'t change hands on a count-out.'}};
+ clean:{n:'Clean finish',i:'✅',d:'A decisive win. Settles a hot feud on a PPV.'},
+ cheat:{n:'Heel shenanigans',i:'😈',d:'Feet on the ropes, a low blow, a distracted ref. Builds extra heat and protects the loser — but fans want a payoff eventually.'},
+ upset:{n:'Upset roll-up',i:'⚡',d:'Out of nowhere! The underdog steals it. A big boost for the winner, and the loser stays protected.'},
+ dq:{n:'Disqualification',i:'🟥',d:'The most heat of all, but a cheap ending unless the feud is already hot. Titles don\'t change hands on a DQ.'},
+ co:{n:'Count-out',i:'🚪',d:'Someone can\'t beat the ten count. Builds heat and protects the loser. Titles don\'t change hands on a count-out.'}};
 const FIN_HEAT={clean:1,cheat:1.35,upset:1.2,dq:1.5,co:1.3};
 function finWhy(m,k){if(k==='clean')return '';if(m&&m.type==='squash')return 'A squash is a quick, clean win';const win=(m.sides[m.winner]||[]).map(id=>S.w[id]).filter(Boolean);const los=m.sides.filter((s,i)=>i!==m.winner).flat().map(id=>S.w[id]).filter(Boolean);if(!win.length||!los.length)return 'Pick the wrestlers first';
  if(m.type==='gauntlet'||isSp(m)||m.tour&&(k==='dq'||k==='co'))return m.type==='gauntlet'?'A gauntlet needs a clean winner':isSp(m)?`The ${spName(m)} needs a clean winner`:'A tournament match needs a winner';

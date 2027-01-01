@@ -478,12 +478,12 @@ function finExtras(d){let h='';
  const up=d.type==='squash'?'':finMom(d,'clean').win;
  return h||up?`${h}<div class="tcwhy tcfin">Finish${up}</div>`:''}
 /* v298: the finish and the run-in get their own tabs in the sheet */
-/* the ways this match can end first, the rest greyed out with why */
+/* the ways this match can end first, the rest greyed out with why. Names and effects only, no description (the user's call) */
 function finTiles(d){return Object.entries(FINS).map(([k,f])=>{const why=finWhy(d,k);const on=finOf(d)===k;
  const hot=!why&&finHeats(d,k,!!curShow().ppv);
  const seen=hot&&['cheat','dq','co'].includes(k)?seenMark('f:'+k,d):'';
  const heat=Math.round((FIN_HEAT[k]-1)*100);
- return {x:`f:${k}`,n:f.n,d:f.s,no:why,e:!why&&hot&&heat>0?mark(`🔥 +${heat}%`,`builds ${heat}% more heat`,'mheat'):'',c:why?'':marks([finMom(d,k).lose,(k==='dq'||k==='co')&&S.titles[d.title]?mark('No title change','nobody can win the title this way'):'',typeof fbFinTag==='function'?fbFinTag(k,d):'',seen]),on,dis:!!why}}).sort((a,b)=>a.dis-b.dis)}
+ return {x:`f:${k}`,n:f.n,no:why,e:!why&&hot&&heat>0?mark(`🔥 +${heat}%`,`builds ${heat}% more heat`,'mheat'):'',c:why?'':marks([finMom(d,k).lose,(k==='dq'||k==='co')&&S.titles[d.title]?mark('No title change','nobody can win the title this way'):'',typeof fbFinTag==='function'?fbFinTag(k,d):'',seen]),on,dis:!!why}}).sort((a,b)=>a.dis-b.dis)}
 function bookingSheetRefresh(changed,step){
  const current=document.getElementById('tcsb');
  const top=current?.scrollTop||0;
