@@ -919,7 +919,7 @@ function fbBookMore(g,theirs,note,lab){
    stronger worker). '' when nothing would do it. Each change is rated as the show would rate it. */
 function fbBookFix(g,ms,card,show){
  const need=fbExpect(g,'p');
- const lands=(x,plus,rt)=>FB_LUCK.filter(night=>x.st(night[x.n%night.length],plus,rt)>=need).length>FB_NIGHTS/2;
+ const lands=(x,plus,rt)=>FB_LUCK.filter(night=>x.st(night[x.n%night.length],plus,rt)>=need).length>=FB_NIGHTS*.6;/* a bare majority can still read as short */
  const serves=(x,m)=>(fbExpo(fbSeg(m,0,x.sg.me,riOn(m),undefined,show.ppv))[g]||0)>=Math.min(1,fbExpo(x.sg)[g]||0)-.001;
  if(ms.every(x=>stipKey(x.m)==='std')){
   const left=bgLeft('p',card);
@@ -932,9 +932,9 @@ function fbBookFix(g,ms,card,show){
  }
  const busy=new Set(card.flatMap(({d}={})=>d?[d.a,d.b,d.ri?.x,...(d.sides||[]).flat()]:[]).filter(Boolean));
  const free=ownList('p').filter(w=>!w.inj&&!busy.has(w.id));
- /* who could come in for whom: {heat, work} when a swap works because of the feud, or on the work alone */
+ /* who could come in: heat when the swap works because of the feud, work when it works on the work alone */
  const swaps=x=>{
-  const out={},ids=x.m.sides.flat();
+  const out={heat:new Set(),work:new Set()},ids=x.m.sides.flat();
   if(ids.length>4||x.m.tour||isSp(x.m))return out;
   /* a changed line-up rates without tonight's wear so far, so carry that over */
   const wear=x.rating.raw-x.rate({...x.m,sides:x.m.sides.map(s=>s.slice())}).raw;
@@ -944,12 +944,18 @@ function fbBookFix(g,ms,card,show){
    const rt=x.rate(m);
    if(!lands(x,wear,rt))continue;
    const heat=r=>r.bd.parts.find(p=>p[0]==='Feud heat')?.[1]||0;
-   if(lands(x,wear-Math.max(0,heat(rt)-heat(x.rating)),rt))out.work=true;else out.heat=true;
+   const to=lands(x,wear-Math.max(0,heat(rt)-heat(x.rating)),rt)?out.work:out.heat;
+   if(to.has(w.id)||to.size>=ms.length)continue;
+   /* on the card itself: whoever goes may take a chant, an arc's bonus or a clean finish with them */
+   const sg=fbBookSegs(card.map((c,i)=>i===x.i?{...c,d:{...c.d,sides:m.sides}}:c),show).segs.find(y=>y.i===x.i);
+   if(sg?.m&&lands(sg,0,sg.rating))to.add(w.id);
   }
   return out;
  };
+ /* each match needs its own wrestler: one free star can't fix two */
+ const each=(sets,used=[])=>!sets.length||[...sets[0]].some(id=>!used.includes(id)&&each(sets.slice(1),[...used,id]));
  const can=ms.map(swaps);
- return can.every(c=>c.heat)?`${ms.length>1?'Hotter feuds':'A hotter feud'} would help`:can.every(c=>c.work||c.heat)?'Stronger workers would help':'';
+ return each(can.map(c=>c.heat))?`${ms.length>1?'Hotter feuds':'A hotter feud'} would help`:each(can.map(c=>new Set([...c.work,...c.heat])))?'Stronger workers would help':'';
 }
 function fbBookShort(g,low,note,theirs,lab,full,card,show){
  const tired=low.filter(({rating})=>rating?.bd.parts.some(([name,value])=>name==='Tired legs'&&value<=-2));
