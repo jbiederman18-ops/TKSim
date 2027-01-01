@@ -632,7 +632,7 @@ function xrFill(t,c){let ok=true;const out=t.replace(/\{(?:(he|him|his|He|His|s|
    cost the match) inj (someone got hurt) title tc (new champion) ret (champion retained) stip (any stipulation) bld (a bloody
    stipulation) wpn (a weapons stipulation) cage lad tbl sub me (main event) hi (4★+) lo (under 3★) five (4¾★+) ab / bel (over /
    under what this crowd expects) heat (a real feud). Night tags (*): ppv bld wpn cage lad tbl stip multi tagm ri ric scr cl title
-   tc inj heat promo hi lo fem allf allm sq meat beef. v642 segment tags: sq (a squash) meat (three or more wrestlers, all Beefy). vNEXT, both kinds: mm (booked as a Meat Madness;
+   tc inj heat promo hi lo fem allf allm sq meat beef. v642 segment tags: sq (a squash) meat (three or more wrestlers, all Beefy). v1228, both kinds: mm (booked as a Meat Madness;
    a line that uses the name needs it). */
 function xrTags(t,f){const m=/^\[([^\]]*)\]\s*/.exec(t);if(!m)return t;
  return m[1].split(/[\s,]+/).filter(Boolean).every(k=>{const n=k[0]==='!';const key=n?k.slice(1):k;return n?!f[key]:!!f[key]})?t.slice(m[0].length):null}

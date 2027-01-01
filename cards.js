@@ -327,7 +327,7 @@ function shapeDims(k){const x=SHAPES.find(y=>y[0]===k)||SHAPES[0];return [x[2],x
 function shapeNext(m,k){const [n,per]=shapeDims(k);/* v328: one whole team, then the next — no bouncing between sides */for(let j=0;j<n;j++){const sd=m.sides[j];if(!sd)return {t:'third'};if(sd.length<per)return sd.length?{t:'partner',i:j}:{t:'side',i:j}}return null}
 function defTarget(i,m){m=m||cur(i);const sl=card()[i];if(sl&&sl.k==='match'&&TC.sh[i])return shapeNext(m,TC.sh[i]);return defTarget0(i,m)}
 /* v642: Meat Madness — one tap books every available Beefy wrestler on your roster into one match (biggest names first):
-   3 a triple threat, 4–5 a four-way, 6–7 a trios match, 8+ an 8-man tag. vNEXT: only a match booked here (m.meat) goes by the name;
+   3 a triple threat, 4–5 a four-way, 6–7 a trios match, 8+ an 8-man tag. v1228: only a match booked here (m.meat) goes by the name;
    the Meatheads love any match of three or more, all Beefy, just the same (fbMeat). meatKeep drops the mark once a wrestler who isn't Beefy is in. */
 function meatPool(i){try{const used=bookedFor(i),full=fullIn('p',i);return ownList('p').filter(w=>!w.inj&&!used.has(w.id)&&!full.has(w.id)&&typeof fgOf==='function'&&fgOf(w).includes('beef')).sort((a,b)=>b.pop-a.pop)}catch(e){return []}}
 function isMeat(m){try{if(!m||!m.meat)return false;const ids=m&&Array.isArray(m.sides)?m.sides.flat().filter(Boolean):[];return ids.length>=3&&ids.every(id=>W_(id)&&fgOf(W_(id)).includes('beef'))}catch(e){return false}}

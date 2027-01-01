@@ -565,7 +565,7 @@ const FB_PERS={tech:{bar:0,k:1,hold:.7},blood:{bar:0,k:1,hold:1},flip:{bar:0,k:1
 const fbP=g=>FB_PERS[g]||{bar:0,k:1,hold:1};
 /* Meatheads are happy just looking at a Beefy wrestler: any Beefy wrestler on the show keeps them from drifting */
 function fbLook(segs){return (segs||[]).some(sg=>(sg.ids||[]).some(id=>S.w[id]&&fgOf(S.w[id]).includes('beef')))}
-/* an all-Beefy match: three or more wrestlers, every one of them Beefy. vNEXT: it's called a Meat Madness only when booked as one (isMeat, sg.mm) */
+/* an all-Beefy match: three or more wrestlers, every one of them Beefy. v1228: it's called a Meat Madness only when booked as one (isMeat, sg.mm) */
 const FB_MEAT=1.75,FB_MEAT_N=3;
 let FB_FLY1=.65,FB_CHAOS1=.5;/* one flyer / one Chaotic wrestler in a match: most of a full serving */
 function fbMeat(sg){return !!sg&&sg.k==='match'&&(sg.ids||[]).length>=FB_MEAT_N&&sg.ids.every(id=>S.w[id]&&fgOf(S.w[id]).includes('beef'))}
