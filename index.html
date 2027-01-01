@@ -1463,10 +1463,10 @@ const FAT_MT={singles:11,triple:9,four:7,tag:5,trios:4,eight:3,gauntlet:4,rumble
 let INJ_TIRED=600,INJ_EXH=120;
 function injOdds(fat){fat=+fat||0;if(fat<=FAT_OK)return 0;if(fat<=FAT_RISK&&tiredSafe())return 0;return Math.max(0,fat-FAT_OK)/INJ_TIRED+Math.max(0,fat-FAT_RISK)/INJ_EXH}
 /* one wrestler's chance of getting hurt in a match, by the tiredness they walk in with. applyMatch rolls it and the booking sheet shows it
-   (matchInj, the chance anyone in the match does), so the 🩹 percentage is always the real one */
+   (matchInj, the chance anyone in the match does), so the words on the sheet always follow the real odds */
 const injP=(w,fat,st)=>clamp(injOdds(fat)*((st||{}).inj||1)*(hasT(w,'iron')?.4:1)*(hasT(w,'dare')?1.4:1)*durInj(w),0,1);
 function matchInj(m,k,ppv){const pre=preFat(m,ppv)||{};return 1-m.sides.flat().reduce((ok,id)=>{const w=id&&S.w[id];return w?ok*(1-injP(w,clamp((w.fat||0)+(pre[id]||0),0,100),STIPS[k])):ok},1)}
-const injPct=p=>p<=0?'':p<.01?'<1%':Math.round(p*100)+'%';
+const injWord=p=>p<=0?'':(p<.05?'Low':p<.15?'Medium':p<.3?'High':'Very high')+' injury risk';
 /* v785: the same rule for an injury a risky call or a match situation threatens: a Fresh wrestler shakes it off, a Tired one
    is hurt INJ_TIRED_G of the time, an Exhausted one takes the full risk */
 const INJ_TIRED_G=.35;
