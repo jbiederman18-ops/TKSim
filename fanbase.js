@@ -899,7 +899,7 @@ function fbBookStyle(g,crowd,d,at,slot,note,lab,card,show){
  if(rep.length)note('bad',`${STIPS[rep[0].stip].n} two shows running draws less`,rep.map(slot));
 }
 const fbBookName=l=>l.main?'the main event':l.lab;
-/* only a taste so far: one booking that fbExpo says gives them a full serving. Spreading their wrestlers over the card rarely does */
+/* only a taste so far: one booking (never the only one, so it says Try) that fbExpo says gives them a full serving. Spreading their wrestlers over the card rarely does */
 function fbBookMore(g,theirs,note,lab){
  const is=id=>fgOf(S.w[id]).includes(g),[one,many]=FB_BOOK_ONE[g],ms=theirs.filter(x=>x.m);
  const spot=g==='chaos'&&ms.find(({sg})=>sg.ids.some(is)&&!sg.ri&&!FB_SCREW.includes(sg.fin)&&sg.type!=='squash'&&fbExpo({...sg,ri:true}).chaos>=1);
@@ -909,10 +909,11 @@ function fbBookMore(g,theirs,note,lab){
  }
  if(g==='flip'){
   const es=[FB_FLY1,...theirs.map(x=>fbExpo(x.sg).flip)].sort((a,b)=>b-a);
-  if(es.reduce((a,e,i)=>a+e*(FB_W[i]||0),0)>=1)return note('muted','Needs one more match with a high-flyer');
+  if(es.reduce((a,e,i)=>a+e*(FB_W[i]||0),0)>=1)return note('muted','Try one more match with a high-flyer');
+  return note('muted','Try a high-flyer in two matches, or two one-on-one');/* FB_FLY1 twice is a full serving on its own */
  }
- if(ms.some(({sg})=>sg.type==='singles'&&sg.ids.every(is)))return note('muted',`Needs another ${one} vs ${one} match`);
- note('muted',`Needs two ${many} one-on-one${g==='beef'?' or Meat Madness':''}`);
+ if(ms.some(({sg})=>sg.type==='singles'&&sg.ids.every(is)))return note('muted',`Try another ${one} vs ${one} match`);
+ note('muted',`Try two ${many} one-on-one${g==='beef'?' or Meat Madness':''}`);
 }
 /* One change the player can make tonight that gets every match that falls short to what the crowd expects on most nights,
    still serving that crowd as much: a stipulation they can book and afford, else a swap for someone free (a hotter rival, or a
