@@ -27,6 +27,8 @@ function segName(i){const c=card();const sl=c[i];if(!sl)return 'a segment';if(sl
 const emptyMatch=()=>card().findIndex(sl=>sl&&sl.k==='match'&&!sl.d);
 const emptyPromo=()=>card().findIndex(sl=>sl&&sl.k==='promo'&&!sl.d);
 const airingMatchSlots=c=>c.map((sl,i)=>sl?.k==='match'&&matchCanAir(sl.d)?i:-1).filter(i=>i>=0);
+/* the same, plus the required matches still to be filled: the card can't air without them, so a booked main event already counts as one */
+const plannedMatchSlots=c=>c.map((sl,i)=>sl?.k==='match'&&(sl.d?matchCanAir(sl.d):!sl.opt)?i:-1).filter(i=>i>=0);
 const mainIdx=()=>{const c=card();for(let i=c.length-1;i>=0;i--)if(c[i]&&c[i].k==='match')return i;return -1};
 /* the button that puts a wrestler on the card: their segment if booked, else an open match, else an open promo */
 function bookBtn(id,label){const s=segs(id);if(s.length)return ['Open it',s[0].k==='promo'?`tcSeg(${s[0].i})`:`tcSeg(${s[0].i})`];
@@ -107,7 +109,7 @@ function attnItems(){if(!S||S.phase!=='season')return [];
  });
 
  /* contract perks with a deadline (main events, title shot, every PPV) */
- const matchSlots=airingMatchSlots(c),main=matchSlots[matchSlots.length-1];
+ const matchSlots=airingMatchSlots(c),planned=plannedMatchSlots(c),main=planned[planned.length-1];
  if(typeof dealOwed==='function')dealOwed().forEach(({w,k})=>{if(w.inj)return;const d=w.deal;let ok=false,urgent=false,txt='';
   const booked=segs(w.id);
   const matches=booked.filter(x=>x.k==='match'&&matchCanAir(x.d));
@@ -143,7 +145,7 @@ function attnItems(){if(!S||S.phase!=='season')return [];
    if(x.k!=='match')return false;
    const side=x.d.sides.find(sd=>sd.includes(t.a));
    switch(t.goal){
-    case 'me': return matchSlots.length>=3&&x.i===main;
+    case 'me': return planned.length>=3&&x.i===main;
     case 'wins': return !x.d.nc&&(x.d.sides[x.d.winner]||[]).includes(t.a);
     case 'title': return x.d.title===t.title;
     case 'vs': return B&&inMatch(x.d,t.a,B.id);
@@ -281,7 +283,7 @@ function attnItems(){if(!S||S.phase!=='season')return [];
  (S.ccOwe||[]).forEach(x=>{const w=S.w[x.a];if(!w||w.own!=='p')return;const B=x.b&&S.w[x.b];const left=x.by-AW();const due=left<=0;
   const sg=segs(w.id).filter(z=>z.k==='match'&&matchCanAir(z.d)&&!z.d.nc);
   const qualifies=z=>AW()>x.made&&(z.d.sides[z.d.winner]||[]).includes(w.id)&&(x.k==='big'
-   ?sh.ppv||matchSlots.length>=3&&z.i===main
+   ?sh.ppv||planned.length>=3&&z.i===main
    :B&&z.d.sides.some((sd,i)=>i!==z.d.winner&&sd.includes(B.id)));
   const ok=sg.some(qualifies);
   const status=w.inj?(due?'Injured · deadline is tonight':'Injured · deadline still applies'):due?'No qualifying win booked':'No qualifying win booked tonight';

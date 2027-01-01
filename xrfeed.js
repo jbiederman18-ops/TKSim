@@ -530,7 +530,7 @@ beef:{
   "big men doing big man things. that’s the whole review",
   "the ring was shaking all night. somebody check the ropes",
   "this is what i pay for. meat",
-  "[*meat] ^MEAT MADNESS. EVERY BIG LAD ON THE ROSTER IN ONE RING. HISTORIC",
+  "[*mm] ^MEAT MADNESS. EVERY BIG LAD ON THE ROSTER IN ONE RING. HISTORIC",
   "[*meat] they put all the big boys in one match and the ring survived. barely. 10/10",
   "[*sq] squash match tonight. big man eats a jobber in two minutes. cinema",
   "[*sq] love a good squash. no selling, no comeback, just violence from a large man"],
@@ -543,7 +543,7 @@ beef:{
   "[meat] {M} was the heaviest match in company history and i felt every bump through my tv",
   "[sq,w] {W} ran through {L} like a truck. that’s how you book a squash",
   "[sq,w] {W} squashed {L}. two minutes. didn’t even break a sweat. beautiful",
-  "[meat,tc,w] {W} won the belt in a Meat Madness. biggest man holding the gold. the natural order",
+  "[mm,tc,w] {W} won the belt in a Meat Madness. biggest man holding the gold. the natural order",
   "[own,m,hi] {M} was {ST} and {F} was the reason. big man carried"],
  look:["only got a couple minutes of the big lads tonight but i’ll take it",
   "[own] {F} was on tv. that’s enough to keep me watching. barely",
@@ -632,7 +632,8 @@ function xrFill(t,c){let ok=true;const out=t.replace(/\{(?:(he|him|his|He|His|s|
    cost the match) inj (someone got hurt) title tc (new champion) ret (champion retained) stip (any stipulation) bld (a bloody
    stipulation) wpn (a weapons stipulation) cage lad tbl sub me (main event) hi (4★+) lo (under 3★) five (4¾★+) ab / bel (over /
    under what this crowd expects) heat (a real feud). Night tags (*): ppv bld wpn cage lad tbl stip multi tagm ri ric scr cl title
-   tc inj heat promo hi lo fem allf allm sq meat beef. v642 segment tags: sq (a squash) meat (a Meat Madness). */
+   tc inj heat promo hi lo fem allf allm sq meat beef. v642 segment tags: sq (a squash) meat (three or more wrestlers, all Beefy). v1228, both kinds: mm (booked as a Meat Madness;
+   a line that uses the name needs it). */
 function xrTags(t,f){const m=/^\[([^\]]*)\]\s*/.exec(t);if(!m)return t;
  return m[1].split(/[\s,]+/).filter(Boolean).every(k=>{const n=k[0]==='!';const key=n?k.slice(1):k;return n?!f[key]:!!f[key]})?t.slice(m[0].length):null}
 const XR_STIPN=k=>typeof STIPS!=='undefined'&&STIPS[k]?STIPS[k].n.replace(/^"|"$/g,''):'';
@@ -644,7 +645,7 @@ function xrCtx(b,mt,xs,ex){const c={M:mt||null,g:{}},f={};xs=xs||{};for(const k 
    const fin=b.fin||'';on('cl',fin==='clean'&&!b.ric);on('scr',['cheat','dq','co'].includes(fin));on(fin==='upset'?'up':fin,fin&&fin!=='clean');on('ri',b.ri);on('ric',b.ric);
    if(b.w!=null&&sn[b.w]){f.w=1;c.W=sn[b.w];c.g.W=sg[b.w]||'t';if(sn.length===2){c.L=sn[1-b.w];c.g.L=sg[1-b.w]||'t'}}
    on('title',b.title);on('tc',b.tc);on('ret',b.title&&!b.tc&&f.w&&!f.scr);if(b.tn)c.T=b.tn;
-   const st=b.stip||'std';on('stip',st!=='std');on('bld',FB_BLD.includes(st));on('wpn',FB_WPN.includes(st));on('cage',st==='cage'||st==='bng');on('lad',st==='ladder');on('tbl',st==='tables');on('sub',st==='sub');on('sq',b.type==='squash');on('meat',b.meat);
+   const st=b.stip||'std';on('stip',st!=='std');on('bld',FB_BLD.includes(st));on('wpn',FB_WPN.includes(st));on('cage',st==='cage'||st==='bng');on('lad',st==='ladder');on('tbl',st==='tables');on('sub',st==='sub');on('sq',b.type==='squash');on('meat',b.meat);on('mm',b.mm);
    if(st!=='std')c.SP=XR_STIPN(st)||null;
    if(b.inj&&b.inj.length){f.inj=1;c.I=b.inj[0][0];c.g.I=b.inj[0][1]}if(b.rx){c.X=b.rx[0];c.g.X=b.rx[1]}on('heat',(b.h||0)>=FEUD_PAY)}
   on('me',b.me);on('hi',b.st>=4+MB_SHIFT);on('lo',b.st<3+MB_SHIFT);on('five',b.st>=4.75);if(b.x!=null){on('ab',b.st>=b.x);on('bel',b.st<b.x)}}

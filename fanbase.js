@@ -565,7 +565,7 @@ const FB_PERS={tech:{bar:0,k:1,hold:.7},blood:{bar:0,k:1,hold:1},flip:{bar:0,k:1
 const fbP=g=>FB_PERS[g]||{bar:0,k:1,hold:1};
 /* Meatheads are happy just looking at a Beefy wrestler: any Beefy wrestler on the show keeps them from drifting */
 function fbLook(segs){return (segs||[]).some(sg=>(sg.ids||[]).some(id=>S.w[id]&&fgOf(S.w[id]).includes('beef')))}
-/* Meat Madness: three or more wrestlers in one match, every one of them Beefy */
+/* an all-Beefy match: three or more wrestlers, every one of them Beefy. v1228: it's called a Meat Madness only when booked as one (isMeat, sg.mm) */
 const FB_MEAT=1.75,FB_MEAT_N=3;
 let FB_FLY1=.65,FB_CHAOS1=.5;/* one flyer / one Chaotic wrestler in a match: most of a full serving */
 function fbMeat(sg){return !!sg&&sg.k==='match'&&(sg.ids||[]).length>=FB_MEAT_N&&sg.ids.every(id=>S.w[id]&&fgOf(S.w[id]).includes('beef'))}
@@ -643,7 +643,7 @@ function fbSeg(m,st,me,run=riOn(m),plan=chaosPlan(m,run),ppv,storyHeat=fbHeat(m)
   fin:typeof finOf==='function'?finOf(m):'clean',sd:m.sides.map(x=>x.slice()),st,me:!!me,title:!!m.title,
   tpf:m.title&&S.titles&&S.titles[m.title]&&typeof presF==='function'?presF(S.titles[m.title]):1,
   txt:typeof matchText==='function'?matchText(m):'',nm:fbMatchName(m),
-  sn:(()=>{try{return m.sides.map(sideName)}catch(e){return []}})(),h:storyHeat,...fbSegFacts(m)
+  sn:(()=>{try{return m.sides.map(sideName)}catch(e){return []}})(),h:storyHeat,...(typeof isMeat==='function'&&isMeat(m)?{mm:1}:{}),...fbSegFacts(m)
  };
  if(physical){
   const beats=plan.beats.length+Number(!!plan.end);
@@ -677,7 +677,7 @@ function fbExpo(sg){const e={};const add=(g,v)=>{if(g&&g!=='cas'&&g!=='und')e[g]
  /* Chaos Fiends: whatever their unpredictable favorites get up to in the ring is nearly a full serving */
  if(has('chaos'))e.chaos=Math.max(e.chaos||0,FB_CHAOS1);
  if(sg.chaosExtra)add('chaos',sg.chaosExtra);
- /* Meatheads: a squash is their kind of match; a Meat Madness is their dream */
+ /* Meatheads: a squash is their kind of match; an all-Beefy match is their dream */
  if(sg.type==='squash')add('beef',.5);
  const meat=fbMeat(sg);if(meat)e.beef=FB_MEAT;
  const ac=fbAce(sg);if(ac)FB_HC.forEach(g=>add(g,ac));
@@ -727,18 +727,23 @@ function fbBookRun(card,show){
   bonus=Math.min(1,bonus);
   if(chant&&!chanted&&sg.ids.includes(chant)){chanted=true;bonus+=CHANT_ST}
   const arc=typeof arcPeek==='function'?arcPeek(m||promo,pos,sg):0;
-  let rating=null,st,belt=null;
+  let rating=null,st,rate,belt=null;
   if(m){
    if(m.title)belt=fbBookBelt(m,show.ppv);
    const cash=fbBookCash(m,belt);
    if(cash){bonus+=cash.st;if(cash.belt)belt=cash.belt}
-   rating=rateMatch(m,{preview:true,ppv:show.ppv,allin:show.ppv&&SUPER(S.week),special:!!show.special,pos});
-   const sq=isSq(m),spark=sq?0:Math.max(0,rating.sw-3-rating.risk);
+   /* rate() re-rates a changed version of the match later, with the heat it has here */
+   const heatNow=S.heat;
+   rate=x=>{const was=S.heat;S.heat=heatNow;
+    try{return rateMatch(x,{preview:true,ppv:show.ppv,allin:show.ppv&&SUPER(S.week),special:!!show.special,pos})}finally{S.heat=was}};
+   rating=rate(m);
+   const sq=isSq(m);
    const refuses=!m._hrFinal&&ccLosers(m,'p').length>0;
-   st=(r,plus=0)=>{
+   st=(r,plus=0,rt=rating)=>{
+    const spark=sq?0:Math.max(0,rt.sw-3-rt.risk);
     const roll=j=>r?r[j]*2-1:0;
-    const raw=rating.raw+plus+(sq?roll(0)*.25*STAR_PER:roll(0)*3+roll(1)*rating.risk
-     +spark*(SPARK_HI+SPARK_LO)/(SPARK_HI-SPARK_LO)+spark*roll(2)/Math.sqrt(rating.unknown||1));
+    const raw=rt.raw+plus+(sq?roll(0)*.25*STAR_PER:roll(0)*3+roll(1)*rt.risk
+     +spark*(SPARK_HI+SPARK_LO)/(SPARK_HI-SPARK_LO)+spark*roll(2)/Math.sqrt(rt.unknown||1));
     const u=uStars(raw)-(refuses&&r&&r[3]<.5?.25:0);
     return clamp((arc?uAdd(u,arc):u)+bonus,.25,5);
    };
@@ -746,9 +751,9 @@ function fbBookRun(card,show){
    /* a promo has no luck in it, and the heat it stirs up counts for a match between them later tonight */
    const res=promo.res||promoPeek(promo),base=clamp(res.stars+bonus+arc,.5,5);
    st=()=>base;
-   if(promo.b)S.heat[key(promo.a,promo.b)]=signHeat(promo,res);
+   if(promo.b)S.heat={...S.heat,[key(promo.a,promo.b)]:signHeat(promo,res)};
   }
-  segs.push({i,m,promo,sg,rating,st,belt});
+  segs.push({i,n:segs.length,m,promo,sg,rating,st,rate,belt});
  }
  return {segs,open};
 }
@@ -791,13 +796,23 @@ const FB_BOOK_WANT={
  beef:'Book a Beefy wrestler'};
 const FB_BOOK_STYLE={tech:'technical wrestling',blood:'violence',flip:'high-flying',chaos:'chaos',beef:'Beefy wrestling'};
 const FB_BOOK_FIN={cheat:'cheating finish',dq:'DQ finish',co:'count-out finish'};
+const FB_OWED=2;
+/* v1219: how many shows running a crowd has been missed, while tonight's card still misses them too (0 under FB_OWED). A style crowd
+   is missed without a full serving, the same line fbHoldLoss starves them under, however good the matches were. Casuals have
+   no servings, so theirs counts the shows that lost some of them, and only when tonight is set to as well. */
+function fbBookOwed(g,d,vd,segs){
+ if(g==='cas'){const n=-fbTrend(g).n;return vd==='Tuned out'&&n>=FB_OWED?n:0}
+ if(d.E>=1||g==='beef'&&fbLook(segs))return 0;/* any Beefy wrestler on the show holds the Meatheads, as in fbHoldLoss */
+ const hist=S.fbh.p[g]||[],served=hist.findIndex(x=>x>=1),n=served<0?hist.length:served;
+ return n>=FB_OWED?n:0;
+}
 const FB_BOOK_ONE={tech:['technician','technicians'],blood:['Violent wrestler','Violent wrestlers'],flip:['high-flyer','high-flyers'],chaos:['Chaotic wrestler','Chaotic wrestlers'],beef:['Beefy wrestler','Beefy wrestlers']};
 /* what in a segment speaks to a style crowd: named draws, and the wrestlers of theirs no named draw covers */
 function fbBookDraws(g,{m,promo,sg}){
  if(promo)return {named:['Chaotic promo'],own:[]};
  const is=id=>fgOf(S.w[id]).includes(g),all=m.sides.every(side=>side.some(is)),named=[];
  let own=sg.ids.filter(is);
- const pure=g==='beef'&&fbMeat(sg)?'Meat Madness':own.length&&all&&{tech:'Technicians on each side',blood:'Violent vs Violent'}[g];
+ const pure=g==='beef'&&fbMeat(sg)?(sg.mm?'Meat Madness':'All-Beefy match'):own.length&&all&&{tech:'Technicians on each side',blood:'Violent vs Violent'}[g];
  if(pure){named.push(pure);own=[]}
  if(FB_STIP[sg.stip]===g||sg.ids.some(id=>fbSpecGroup(S.w[id],sg.stip)===g))named.push(STIPS[sg.stip].n);
  if(g==='beef'&&sg.type==='squash')named.push('Squash');
@@ -811,7 +826,7 @@ function fbBookDraws(g,{m,promo,sg}){
 /* "3 high-flyers across 2 matches", then each named draw, ×2 when it's on the card twice */
 function fbBookDrawn(g,list){
  const tally={};list.forEach(({named})=>named.forEach(x=>tally[x]=(tally[x]||0)+1));
- const isPure=x=>['Technicians on each side','Violent vs Violent','Meat Madness'].includes(x);
+ const isPure=x=>['Technicians on each side','Violent vs Violent','Meat Madness','All-Beefy match'].includes(x);
  const named=Object.entries(tally).sort((a,b)=>isPure(b[0])-isPure(a[0])).map(([x,n])=>n>1?`${x} ×${n}`:x);
  const n=new Set(list.flatMap(x=>x.own)).size,ms=list.filter(x=>x.own.length).length;
  if(!n)return named;
@@ -849,15 +864,17 @@ function fbBookCoverage(card,show){
   if(vd==='Wanted more'&&!unfinished&&loses[g]>FB_NIGHTS/2){crowd.loses=true;crowd.level=0}
   const d=said[g][vd];
   if(g==='cas')fbBookCas(crowd,d,segs,show,note);
-  else fbBookStyle(g,crowd,d,at,slot,note,i=>mLab(card,i));
+  else fbBookStyle(g,crowd,d,at,slot,note,i=>mLab(card,i),card,show);
   if(promoOnly)note('muted','A Beefy promo keeps them watching',segs.filter(x=>x.promo&&fbLook([x.sg])).map(x=>x.i));
+  crowd.owed=fbBookOwed(g,d,vd,sgs);
+  if(crowd.owed){const run=['two','three'][crowd.owed-2]||crowd.owed;notes.unshift({tone:'bad',text:g==='cas'?`Lost some of them the last ${run} shows`:`Underserved the last ${run} shows`,slots:[]})}
   const oc=open.filter(o=>g==='cas'||fgOf(o.issuer).includes(g)).map(o=>o.i);
   if(oc.length)note('muted','Open challenge not counted: opponent decided live',oc);
  }
  return out;
 }
 /* one line of what draws them, then the main thing holding them back, in the order fbVerdict judges it */
-function fbBookStyle(g,crowd,d,at,slot,note,lab){
+function fbBookStyle(g,crowd,d,at,slot,note,lab,card,show){
  const pc=d.pc.map(([sg])=>sg);
  const list=pc.map(sg=>fbBookDraws(g,at(sg))),drawn=fbBookDrawn(g,list);
  if(drawn.length)note('good',drawn.slice(0,3).join(', '),pc.map(slot));
@@ -873,16 +890,16 @@ function fbBookStyle(g,crowd,d,at,slot,note,lab){
  else if(crowd.close&&!(d.pen<0)&&crowd.vd==='Loved it')
   note('muted','A better match would make sure of it',pc.filter(sg=>sg.k==='match').map(slot));
  else if(crowd.vd==='Wanted more'||crowd.vd==='Let down'&&d.pc.reduce((a,x)=>a+x[1],0)<=0){
-  const low=pc.filter(sg=>d.short.includes(sg)).map(at);
-  if(low.length)fbBookShort(g,low,note,pc.filter(sg=>sg.k==='match').length,lab);
+  const low=pc.filter(sg=>d.short.includes(sg)).map(at).sort((a,b)=>a.i-b.i);
+  if(low.length)fbBookShort(g,low,note,pc.filter(sg=>sg.k==='match').length,lab,d.E>=1,card,show);
  }
  /* repetition trims what a good night gains and never moves the verdict, so it reads as context, and only when there's a gain to trim */
  if(d.burn<1&&d.pc.reduce((a,x)=>a+x[1],0)>0)note('muted',`${d.burn>.7?'Second show':d.run>3?'Yet another show':'Third show'} in a row packed with ${FB_BOOK_STYLE[g]}: ${Math.round((1-d.burn)*100)}% fewer new fans`);
  const rep=pc.filter(sg=>sg.rep&&FB_STIP[sg.stip]===g);
  if(rep.length)note('bad',`${STIPS[rep[0].stip].n} two shows running draws less`,rep.map(slot));
 }
-const fbBookName=l=>l.main?'the main event':l.n===1?'the opener':l.lab;
-/* only a taste so far: one booking that fbExpo says gives them a full serving. Spreading their wrestlers over the card rarely does */
+const fbBookName=l=>l.main?'the main event':l.lab;
+/* only a taste so far: one booking (never the only one, so it says Try) that fbExpo says gives them a full serving. Spreading their wrestlers over the card rarely does */
 function fbBookMore(g,theirs,note,lab){
  const is=id=>fgOf(S.w[id]).includes(g),[one,many]=FB_BOOK_ONE[g],ms=theirs.filter(x=>x.m);
  const spot=g==='chaos'&&ms.find(({sg})=>sg.ids.some(is)&&!sg.ri&&!FB_SCREW.includes(sg.fin)&&sg.type!=='squash'&&fbExpo({...sg,ri:true}).chaos>=1);
@@ -892,26 +909,66 @@ function fbBookMore(g,theirs,note,lab){
  }
  if(g==='flip'){
   const es=[FB_FLY1,...theirs.map(x=>fbExpo(x.sg).flip)].sort((a,b)=>b-a);
-  if(es.reduce((a,e,i)=>a+e*(FB_W[i]||0),0)>=1)return note('muted','Needs one more match with a high-flyer');
+  if(es.reduce((a,e,i)=>a+e*(FB_W[i]||0),0)>=1)return note('muted','Try one more match with a high-flyer');
+  return note('muted','Try a high-flyer in two matches, or two one-on-one');/* FB_FLY1 twice is a full serving on its own */
  }
- if(ms.some(({sg})=>sg.type==='singles'&&sg.ids.every(is)))return note('muted',`Needs another ${one} vs ${one} match`);
- note('muted',`Needs two ${many} one-on-one${g==='beef'?' or Meat Madness':''}`);
+ if(ms.some(({sg})=>sg.type==='singles'&&sg.ids.every(is)))return note('muted',`Try another ${one} vs ${one} match`);
+ note('muted',`Try two ${many} one-on-one${g==='beef'?' or Meat Madness':''}`);
 }
-/* why their segments may not be good enough. The fix is a feud when a hot one alone would get their match there */
-const FB_HOT=80;
-function fbBookFix(g,ms){
- const gain=ms.map(({rating})=>heatVal(FB_HOT,rating.bd.ppv)-(rating.bd.parts.find(x=>x[0]==='Feud heat')?.[1]||0));
- const feud=ms.length>1?ms.every(x=>x.sg.h<=FB_STORY0)?'hot feuds':'hotter feuds':ms[0].sg.h<=FB_STORY0?'a hot feud':'a hotter feud';
- if(ms.every((x,i)=>x.st(null,gain[i])-x.st(null)<.25))return 'stronger workers';
- return ms.every((x,i)=>x.st(null,gain[i])>=fbExpect(g,'p'))?feud:'stronger workers and '+feud;
+/* One change the player can make tonight that gets every match that falls short to what the crowd expects on most nights,
+   still serving that crowd as much: a stipulation they can book and afford, else a swap for someone free (a hotter rival, or a
+   stronger worker). '' when nothing would do it. Each change is rated as the show would rate it. */
+function fbBookFix(g,ms,card,show){
+ const need=fbExpect(g,'p');
+ const lands=(x,plus,rt)=>FB_LUCK.filter(night=>x.st(night[x.n%night.length],plus,rt)>=need).length>=FB_NIGHTS*.6;/* a bare majority can still read as short */
+ const serves=(x,m)=>(fbExpo(fbSeg(m,0,x.sg.me,riOn(m),undefined,show.ppv))[g]||0)>=Math.min(1,fbExpo(x.sg)[g]||0)-.001;
+ if(ms.every(x=>stipKey(x.m)==='std')){
+  const left=bgLeft('p',card);
+  const ks=Object.keys(STIPS).filter(k=>k!=='std'&&stipPrice(k,'p')*ms.length<=left&&ms.every(x=>{
+   if(!stipOk(k,x.m.type,show.ppv,x.m)||bngLock(STIPS[k],x.m))return false;
+   const m={...x.m,stip:k};
+   return serves(x,m)&&lands(x,0,x.rate(m));
+  })).sort((a,b)=>(FB_STIP[b]===g)-(FB_STIP[a]===g)||stipPrice(a,'p')-stipPrice(b,'p'));
+  if(ks.length)return ks.slice(0,2).map(k=>STIPS[k].n).join(' or ')+' would help';
+ }
+ const busy=new Set(card.flatMap(({d}={})=>d?[d.a,d.b,d.ri?.x,...(d.sides||[]).flat()]:[]).filter(Boolean));
+ const free=ownList('p').filter(w=>!w.inj&&!busy.has(w.id));
+ /* who could come in: heat when the swap works because of the feud, work when it works on the work alone */
+ const swaps=x=>{
+  const out={heat:new Set(),work:new Set()},ids=x.m.sides.flat();
+  if(ids.length>4||x.m.tour||isSp(x.m))return out;
+  /* a changed line-up rates without tonight's wear so far, so carry that over */
+  const wear=x.rating.raw-x.rate({...x.m,sides:x.m.sides.map(s=>s.slice())}).raw;
+  for(const gone of ids)for(const w of free){
+   const m={...x.m,sides:x.m.sides.map(s=>s.map(id=>id===gone?w.id:id))};
+   if(m.title&&!eligibleTitles(m).includes(m.title)||!serves(x,m))continue;
+   const rt=x.rate(m);
+   if(!lands(x,wear,rt))continue;
+   const heat=r=>r.bd.parts.find(p=>p[0]==='Feud heat')?.[1]||0;
+   const to=lands(x,wear-Math.max(0,heat(rt)-heat(x.rating)),rt)?out.work:out.heat;
+   if(to.has(w.id)||to.size>=ms.length)continue;
+   /* on the card itself: whoever goes may take a chant, an arc's bonus or a clean finish with them */
+   const sg=fbBookSegs(card.map((c,i)=>i===x.i?{...c,d:{...c.d,sides:m.sides}}:c),show).segs.find(y=>y.i===x.i);
+   if(sg?.m&&lands(sg,0,sg.rating))to.add(w.id);
+  }
+  return out;
+ };
+ /* each match needs its own wrestler: one free star can't fix two */
+ const each=(sets,used=[])=>!sets.length||[...sets[0]].some(id=>!used.includes(id)&&each(sets.slice(1),[...used,id]));
+ const can=ms.map(swaps);
+ return each(can.map(c=>c.heat))?`${ms.length>1?'Hotter feuds':'A hotter feud'} would help`:each(can.map(c=>new Set([...c.work,...c.heat])))?'Stronger workers would help':'';
 }
-function fbBookShort(g,low,note,theirs,lab){
+function fbBookShort(g,low,note,theirs,lab,full,card,show){
  const tired=low.filter(({rating})=>rating?.bd.parts.some(([name,value])=>name==='Tired legs'&&value<=-2));
  const ms=(tired.length?tired:low).filter(x=>!x.promo),n=ms.length;
  const names=ms.map(x=>lab(x.i)).map(fbBookName);
  const who=n===1?names[0]:n===2?(theirs===2?'both matches':names.join(' and ')):'their matches';
- note('muted',tired.length?`Tired wrestlers may hold ${who} back`:low.every(x=>x.promo)?'Needs a better talker or more heat':
-  low.every(x=>x.sg.type==='squash')?'A squash alone won’t impress them':`${who[0].toUpperCase()+who.slice(1)} need${n===1?'s':''} ${fbBookFix(g,ms)}`,low.map(x=>x.i));
+ if(tired.length)return note('muted',`Tired wrestlers may hold ${who} back`,low.map(x=>x.i));
+ if(!n)return note('muted','Needs a better talker or more heat',low.map(x=>x.i));
+ if(low.every(x=>x.sg.type==='squash'))return note('muted','A squash alone won’t impress them',low.map(x=>x.i));
+ /* say they've got enough of their style, so the fix never reads as something the crowd itself wants */
+ const say=`${full?`Plenty of ${FB_BOOK_STYLE[g]}, but `:''}${who} may fall short of ${fracTxt(fbExpect(g,'p'))}★`,fix=fbBookFix(g,ms,card,show);
+ note('muted',`${say[0].toUpperCase()+say.slice(1)}${fix?`. ${fix}`:''}`,low.map(x=>x.i));
 }
 /* On board: what's drawing them. Big draw: what lifts the card past a normal night. Tuned out: the best fix. */
 function fbBookCas(crowd,d,segs,show,note){
@@ -972,7 +1029,7 @@ function fbCasLift(d,show){const N=FB_CNORM[show&&show.ppv?'ppv':'tv'];const l=O
  return l.filter((x,i)=>!i||x[1]>=.25).slice(0,2).map(x=>x[0])}
 const FB_VD={'Loved it':'good','Big draw':'good','Hooked':'good','Wanted more':'warn','Watching':'warn','Let down':'bad','Ignored':'bad','Tuned out':'bad'};
 const FB_NONE={tech:'No technician vs technician tonight',blood:'No Violent clash or bloody stipulation',flip:'Nobody flying tonight',chaos:'No run-ins, screwy finishes, brawls or wild promos',beef:'No Beefy wrestlers on the show'};
-const FB_NEXT={tech:'technician vs technician, or a tag match with a technician on each team, with a clean finish',blood:'Violent vs Violent, or a stipulation that guarantees blood',flip:'any match with a flyer in it, and a multi-person match full of them is even better',chaos:'a run-in, a screwy finish, a brawl, a wild promo or a Chaotic wrestler in the ring',beef:'a Beefy wrestler in a match, better yet a squash or a Meat Madness (three or more Beefy wrestlers, nobody else)'};
+const FB_NEXT={tech:'technician vs technician, or a tag match with a technician on each team, with a clean finish',blood:'Violent vs Violent, or a stipulation that guarantees blood',flip:'any match with a flyer in it, and a multi-person match full of them is even better',chaos:'a run-in, a screwy finish, a brawl, a wild promo or a Chaotic wrestler in the ring',beef:'a Beefy wrestler in a match, better yet a squash, a Meat Madness or any match with three or more Beefy wrestlers and nobody else'};
 /* a promo says it's one */
 function fbSegName(sg){const t=midName(sg.txt);return sg.k==='promo'?(t?t+'’s promo':'Their promo'):midName(sg.nm)||t||'Their match'}
 function fbVerdict(g,o){const l=o.pc.map(([sg,c])=>({sg,c}));const want=`They want ${FB_NEXT[g]}.`;
@@ -1017,7 +1074,7 @@ function fbSegBrief(segs,nm,x,g){if(!nm)return null;const sg=segs.find(s=>fbSegN
  const o={k:sg.k,sn:sn.slice(0,4),st:sg.st,me:!!sg.me,title:!!sg.title,stip:sg.stip||''};
  /* v586: the facts the fans' posts are checked against (fbSegFacts), the crowd's bar, and the pronouns of each name */
  o.sg=pr?sg.ids.map(id=>S.w[id]&&sexOf(S.w[id])==='F'?'f':'m').slice(0,4):(sg.sg||[]).slice(0,4);
- if(!pr){o.type=sg.type;o.n=sg.n;o.fin=sg.fin||'clean';if(sg.ri)o.ri=1;if(sg.ric)o.ric=1;if(sg.w!=null)o.w=sg.w;if(sg.tc)o.tc=1;if(fbMeat(sg))o.meat=1;if(sg.tn)o.tn=sg.tn;if(sg.inj)o.inj=sg.inj;if(sg.rx)o.rx=sg.rx;if(sg.h)o.h=Math.round(sg.h)}
+ if(!pr){o.type=sg.type;o.n=sg.n;o.fin=sg.fin||'clean';if(sg.ri)o.ri=1;if(sg.ric)o.ric=1;if(sg.w!=null)o.w=sg.w;if(sg.tc)o.tc=1;if(fbMeat(sg))o.meat=1;if(sg.mm)o.mm=1;if(sg.tn)o.tn=sg.tn;if(sg.inj)o.inj=sg.inj;if(sg.rx)o.rx=sg.rx;if(sg.h)o.h=Math.round(sg.h)}
  /* the crowd's own wrestler in it (casuals: the biggest star), for posts about that one person */
  try{const ws=sg.ids.map(id=>S.w[id]).filter(Boolean);const f=g&&g!=='cas'?ws.find(w=>fgOf(w).includes(g)):ws.slice().sort((a,b)=>b.pop-a.pop)[0];if(f)o.f=[f.name,sexOf(f)==='F'?'f':'m']}catch(e){}
  if(x!=null)o.x=Math.round(x*100)/100;return o}
@@ -1029,7 +1086,7 @@ function fbShowFacts(segs,show){const ms=segs.filter(s=>s.k==='match');const f={
  on('stip',ms.some(s=>s.stip&&s.stip!=='std'));on('multi',ms.some(s=>FB_MULTI[s.type]||s.stip==='tornado'));on('tagm',ms.some(s=>(s.sg||[]).includes('t')));
  on('ri',ms.some(s=>s.ri));on('ric',ms.some(s=>s.ric));on('scr',ms.some(s=>['cheat','dq','co'].includes(s.fin)));['cheat','dq','co','upset'].forEach(k=>on(k==='upset'?'up':k,ms.some(s=>s.fin===k)));on('cl',ms.length&&ms.every(s=>s.fin==='clean'&&!s.ric));
  on('title',ms.some(s=>s.title));on('tc',ms.some(s=>s.tc));on('inj',ms.some(s=>s.inj));on('heat',ms.some(s=>(s.h||0)>=FB_STORY0+15));
- on('promo',segs.some(s=>s.k==='promo'));on('sq',ms.some(s=>s.type==='squash'));on('meat',ms.some(fbMeat));on('beef',fbLook(segs));on('hi',ms.some(s=>s.st>=4+MB_SHIFT));on('lo',ms.length&&ms.every(s=>s.st<3+MB_SHIFT));
+ on('promo',segs.some(s=>s.k==='promo'));on('sq',ms.some(s=>s.type==='squash'));on('meat',ms.some(fbMeat));on('mm',ms.some(s=>s.mm));on('beef',fbLook(segs));on('hi',ms.some(s=>s.st>=4+MB_SHIFT));on('lo',ms.length&&ms.every(s=>s.st<3+MB_SHIFT));
  const gs=ms.flatMap(s=>s.ids.map(id=>S.w[id]&&sexOf(S.w[id])==='F'?'f':'m'));on('fem',gs.includes('f'));on('allf',gs.length&&gs.every(g=>g==='f'));on('allm',gs.length&&gs.every(g=>g==='m'));
  return f}
 /* the show's effect on each group (in %), with the reason. dry = a preview (nothing changes) */
@@ -1183,10 +1240,13 @@ const FB_CWORD=[[1.5,'Hooked','good'],[.3,'Tuned in','good'],[-1,'Restless',''],
 function fbWord(g,p){const t=g==='cas'?FB_CWORD:FB_WORD;return t.find(x=>p>=x[0])}
 const FB_THIRST={tech:'Technical Purists savor this',blood:'Bloodhounds thirst for this',flip:'Flippy fans live for this',chaos:'Chaos Fiends eat this up',beef:'Meatheads love this',cas:'Casuals love the spectacle'};
 function fbTag(g,t,bad){return g&&FG_C[g]?`<span class="txc${bad?' no':''}" style="--fgc:${FG_C[g]}">${fgIc(g)}${t}</span>`:''}
-function fbStipTag(k){const g=FB_STIP[k];return g?fbTag(g,FB_THIRST[g]):''}
+/* the crowd a stipulation reaches: ▲ and its icon on the tile, spelled out once it's picked */
+function fbStipTag(k,on){const g=FB_STIP[k];return !g?'':on?fbTag(g,FB_THIRST[g]):`<span class="momc fgv mhot" role="img" aria-label="${FB_THIRST[g]}">▲ ${fgIc(g)}</span>`}
 const fbTechWarn=()=>fbTag('tech','Technical Purists hate it',1);
 /* a screwy finish only costs you with Technical fans when the match is one of theirs */
-function fbFinTag(k,d){if(!FB_SCREW.includes(k))return '';let t=true;try{if(d&&!fbExpo(fbSeg(d,0,false)).tech)t=false}catch(e){}return fbTag('chaos',FB_THIRST.chaos)+(t?fbTechWarn():'')}
+function fbFinTag(k,d){if(!FB_SCREW.includes(k))return '';let t=true;try{if(d&&!fbExpo(fbSeg(d,0,false)).tech)t=false}catch(e){}
+ const v=(g,n,up)=>`<span class="momc fgv ${up?'mhot':'mcold'}" role="img" aria-label="${FG_N[g]} ${up?'love':'hate'} it">${up?'▲':'▼'} ${fgIc(g)}${n}</span>`;
+ return v('chaos','Chaos',1)+(t?v('tech','Technical',0):'')}
 /* v604: the Technical warning only shows when it would sting: a match-costing run-in in a match that has Technical exposure (fbRiTech > 0) */
 function fbRiWarn(k,d){try{return k==='cost'&&fbTechIn(fbSeg(d,0,false))?fbTechWarn():''}catch(e){return ''}}
 /* the end of the reveal: one line per crowd — how they took it and how many came or went */

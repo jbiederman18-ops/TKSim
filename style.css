@@ -1762,7 +1762,6 @@ html.lk-hy .fb-book-bars i{box-sizing:border-box;width:12px;height:4px;backgroun
 html.lk-hy .fb-book-bars i.on{background:var(--crowd-color)}
 html.lk-hy .fb-book-bars i.luck{background:none;border:1px solid var(--crowd-color)}
 html.lk-hy .fb-book-bars svg{width:12px;height:9px;fill:currentColor;stroke:currentColor;stroke-width:1.2}
-html.lk-hy .fb-book-bars svg.luck{fill:none}
 html.lk-hy #fb-book-read{margin-top:6px;padding:7px 8px;background:var(--s2);border-left:2px solid var(--crowd-color);font-size:12px}
 html.lk-hy .fb-book-summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
 html.lk-hy .fb-book-summary strong{color:var(--crowd-color)}

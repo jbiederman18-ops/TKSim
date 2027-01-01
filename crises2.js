@@ -160,7 +160,7 @@ rumor:{t:'The rumor mill',i:'👂',need:2,who:r=>pair(r),
  {t:'Use the tension on TV',d:'Feud heat with a real edge.',fx:c=>{const n=[];bumpHeat(c.A.id,c.B.id,15,n,'a backstage rumor');addBeef(c.A.id,c.B.id,15);return `The rumor becomes a storyline. ${n.join(' ')}`}},
  {t:'Find who started it',d:'Locker room gets the message. Everyone feels watched.',fx:c=>{ownList('p').forEach(w=>mor(w,-2));mor(c.A,4);mor(c.B,4);return `The source is found and quietly dealt with. Gossip drops off a cliff.`}}]},
 
-celeb:{t:'Celebrity sighting',i:'⭐',good:true,vars:['a pop star with a huge following','a famous NFL linebacker','a reality TV villain','a viral streamer','a late-night talk show host'],
+celeb:{t:'Celebrity sighting',i:'⭐',good:true,vars:['a pop star with a huge following','a famous NFL linebacker','a reality TV troublemaker','a viral streamer','a late-night talk show host'],
  text:'{VAR} is a huge fan of {A} and wants to appear on {SHOW} alongside them.',ch:[
  {t:'Book the celebrity segment',d:'New eyeballs. Hardcore fans may groan.',fx:c=>{fansx(12000);popx(c.A,1.5);if(Math.random()<.35){S.money.p-=15;return `Big ratings, but the celebrity's entourage blew the catering budget (+1½ popularity, -$15K).`}return `Mainstream buzz all week. ${c.A.name} gets a big rub (+1½ popularity).`}},
  {t:'Have {A} humiliate them',d:'Great for a heel. Risky for a face.',fx:c=>{if(c.A.al==='h'){popx(c.A,2);fansx(6000);return `${c.A.name} embarrasses the celebrity on live TV. Pure heat (+2 popularity).`}popx(c.A,-2);fansx(4000);return `The crowd doesn't like seeing their hero be mean (-2 popularity).`}},

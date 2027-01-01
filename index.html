@@ -47,7 +47,7 @@ if(!/[?&](join|game)=/.test(location.search)){document.documentElement.classList
 'use strict';
 /* ===================== DATA ===================== */
 const KEY='allelitegm_v1';
-const APP_VERSION='v1218';
+const APP_VERSION='v1228';
 /* The calendar is the save's own (yearcal.js, v893): SEASON (the year's length), PPVS, SPECIALS, BNG_WEEK, ALLIN_WEEK
    and wwe.js's RR_WEEK, WM_WEEK and MITB_WEEK are getters on S.cal.
    v113: a rolling year — a PPV every 4 weeks; the season (awards, offseason, fan-war winner) ends after the last PPV.
@@ -63,27 +63,27 @@ const STYLE_N={fl:'High-Flyer',te:'Technician',br:'Brawler',pw:'Powerhouse',sh:'
    b: bonus by wrestler style · inj/f: injury risk and stamina cost · c: cost in $K · hb: extra rating when the feud is hot (heat 50+);
    brutal ones (hb 4+) fall flat without a real feud · dq: normal rules, so DQ finishes can happen · dare: Daredevils shine · mt: allowed match types · ppv: PPV only */
 const STIPS={
-std:{n:'Standard',g:'rules',b:{},inj:1,f:0,c:0,dq:1,d:'One fall, normal rules.'},
-sub:{n:'Submission',g:'rules',b:{te:7,br:1,fl:-3,pw:-2,sh:-3},inj:1,f:2,c:4,hb:2,dq:1,d:'Win by tapout only. Technical wrestlers and Submission Specialists thrive; flyers struggle.'},
-twoof3:{n:'2 Out of 3 Falls',g:'rules',b:{te:5,fl:2,br:1,sh:1},inj:1.1,f:8,c:10,hb:3,dq:1,mt:['singles','tag','trios'],d:'Best of three falls — a long, back-and-forth epic.'},
-tornado:{n:'Tornado Tag',g:'rules',b:{fl:3,br:3,sh:2,te:-1},inj:1.2,f:4,c:6,hb:2,mt:['tag','trios','eight'],d:'Everyone is legal at once. Chaos that suits flyers and Bloodhound brawlers.'},
-iron:{n:'60-Minute Iron Man',g:'rules',b:{te:8,fl:2,sh:-2,br:-1},inj:1.2,f:16,c:20,hb:3,dq:1,ppv:1,mt:['singles'],d:'Most falls in an hour. A marathon for elite technical wrestlers — and brutal on stamina.'},
-nodq:{n:'No DQ',g:'hard',b:{br:5,pw:3,sh:3},inj:1.5,f:5,c:8,hb:3,d:'No disqualifications. Weapons and interference are fair game.'},
-falls:{n:'Falls Count Anywhere',g:'hard',b:{sh:6,br:5,fl:3,pw:1},inj:1.5,f:6,c:12,hb:3,dare:1,d:'Pinfalls count anywhere in the building — through the crowd and backstage. Chaos fiends and Showstoppers love a bigger stage.'},
-street:{n:'Street Fight',g:'hard',b:{br:6,pw:3,sh:1,te:-1},inj:1.6,f:7,c:12,hb:4,d:'Anything goes. Built for Bloodhounds and Hard Hitters settling a score.'},
-tables:{n:'Tables Match',g:'hard',b:{pw:6,br:3,fl:2,te:-2},inj:1.5,f:6,c:15,hb:3,dare:1,d:'Put your opponent through a table to win. Monsters love it.'},
-lights:{n:'Lights Out',g:'hard',b:{br:8,pw:3,sh:2,te:-2},inj:2,f:10,c:15,hb:5,d:'Unsanctioned — anything goes. The ultimate grudge match.'},
-dog:{n:'Dog Collar',g:'hard',b:{br:7,pw:4,fl:-2,te:-1},inj:1.8,f:9,c:15,hb:5,mt:['singles'],d:'Chained together at the neck. Nowhere to run.'},
-iquit:{n:'"I Quit"',g:'hard',b:{br:5,te:4,sh:2,pw:1},inj:1.6,f:9,c:15,hb:5,ppv:1,mt:['singles'],d:'Make them say it on the mic. Needs real hatred to land.'},
-lms:{n:'Last Man Standing',g:'hard',b:{br:7,pw:6,te:-1},inj:1.8,f:10,c:20,hb:4,ppv:1,d:'Keep them down for a ten count.'},
-texas:{n:'Texas Death Match',g:'hard',b:{br:8,pw:5,te:-1,fl:-1},inj:2,f:12,c:30,hb:5,ppv:1,mt:['singles'],d:'Falls count, then a ten count. A war of attrition.'},
-barbed:{n:'Barbed Wire Deathmatch',g:'hard',b:{br:9,pw:3,sh:1,fl:-3,te:-4},inj:2.5,f:14,c:50,hb:6,ppv:1,dare:1,d:'Barbed wire ropes and explosions. Only for blood feuds — and high injury risk.'},
-ladder:{n:'Ladder',g:'big',b:{fl:7,sh:2,te:-1,pw:-2},inj:2,f:8,c:15,hb:3,dare:1,d:'Climb the ladder to win. Flippy wrestlers and Daredevils steal the show.'},
-cage:{n:'Steel Cage',g:'big',b:{br:5,pw:5,fl:3},inj:1.8,f:8,c:30,hb:4,ppv:1,d:'Locked inside the steel. No escape, no interference.'},
-coffin:{n:'Coffin Match',g:'big',b:{pw:5,sh:5,br:3,te:-2},inj:1.5,f:8,c:40,hb:4,ppv:1,mt:['singles'],d:'Put your opponent in the coffin and close the lid. Pure theatre.'},
-anarchy:{n:'Anarchy in the Arena',g:'big',b:{br:6,sh:4,pw:3,fl:2,te:-2},inj:1.8,f:12,c:80,hb:5,ppv:1,mt:['trios','eight'],d:'Faction war from the moment the bell rings — the whole arena is the ring.'},
-stampede:{n:'Stadium Stampede',g:'big',b:{sh:6,br:5,pw:2,fl:2},inj:1.6,f:10,c:120,hb:3,ppv:1,dare:1,mt:['trios','eight'],d:'A cinematic brawl all over the stadium. Showstoppers love the spotlight.'},
-bng:{n:'Blood & Guts',g:'big',b:{br:8,pw:5,sh:1,fl:-1,te:-2},inj:2.2,f:14,c:75,hb:6,mt:['trios','eight'],once:1,d:'Two rings inside a double cage — a TV spectacle for factions at war. Once a year, on Blood & Guts night, one per card.'}};
+std:{n:'Standard',g:'rules',b:{},inj:1,f:0,c:0,dq:1,s:'Win by pinfall or submission. Normal rules.',d:'One fall, normal rules.'},
+sub:{n:'Submission',g:'rules',b:{te:7,br:1,fl:-3,pw:-2,sh:-3},inj:1,f:2,c:4,hb:2,dq:1,s:'Make your opponent tap out to win.',d:'Win by tapout only. Technical wrestlers and Submission Specialists thrive; flyers struggle.'},
+twoof3:{n:'2 Out of 3 Falls',g:'rules',b:{te:5,fl:2,br:1,sh:1},inj:1.1,f:8,c:10,hb:3,dq:1,mt:['singles','tag','trios'],s:'First to win twice. Long, with plenty of drama.',d:'Best of three falls — a long, back-and-forth epic.'},
+tornado:{n:'Tornado Tag',g:'rules',b:{fl:3,br:3,sh:2,te:-1},inj:1.2,f:4,c:6,hb:2,mt:['tag','trios','eight'],s:'Everyone fights at once, no tagging in.',d:'Everyone is legal at once. Chaos that suits flyers and Bloodhound brawlers.'},
+iron:{n:'60-Minute Iron Man',g:'rules',b:{te:8,fl:2,sh:-2,br:-1},inj:1.2,f:16,c:20,hb:3,dq:1,ppv:1,mt:['singles'],s:'Most wins in an hour. Exhausting.',d:'Most falls in an hour. A marathon for elite technical wrestlers — and brutal on stamina.'},
+nodq:{n:'No DQ',g:'hard',b:{br:5,pw:3,sh:3},inj:1.5,f:5,c:8,hb:3,s:'Weapons and outside help are legal.',d:'No disqualifications. Weapons and interference are fair game.'},
+falls:{n:'Falls Count Anywhere',g:'hard',b:{sh:6,br:5,fl:3,pw:1},inj:1.5,f:6,c:12,hb:3,dare:1,s:'Win anywhere in the building, even backstage.',d:'Pinfalls count anywhere in the building — through the crowd and backstage. Chaos fiends and Showstoppers love a bigger stage.'},
+street:{n:'Street Fight',g:'hard',b:{br:6,pw:3,sh:1,te:-1},inj:1.6,f:7,c:12,hb:4,s:'A brawl with weapons and no rules.',d:'Anything goes. Built for Bloodhounds and Hard Hitters settling a score.'},
+tables:{n:'Tables Match',g:'hard',b:{pw:6,br:3,fl:2,te:-2},inj:1.5,f:6,c:15,hb:3,dare:1,s:'Put your opponent through a table to win.',d:'Put your opponent through a table to win. Monsters love it.'},
+lights:{n:'Lights Out',g:'hard',b:{br:8,pw:3,sh:2,te:-2},inj:2,f:10,c:15,hb:5,s:'So violent the company won\'t sanction it.',d:'Unsanctioned — anything goes. The ultimate grudge match.'},
+dog:{n:'Dog Collar',g:'hard',b:{br:7,pw:4,fl:-2,te:-1},inj:1.8,f:9,c:15,hb:5,mt:['singles'],s:'Chained together at the neck. Nowhere to run.',d:'Chained together at the neck. Nowhere to run.'},
+iquit:{n:'"I Quit"',g:'hard',b:{br:5,te:4,sh:2,pw:1},inj:1.6,f:9,c:15,hb:5,ppv:1,mt:['singles'],s:'Make your opponent say "I quit" on the mic.',d:'Make them say it on the mic. Needs real hatred to land.'},
+lms:{n:'Last Man Standing',g:'hard',b:{br:7,pw:6,te:-1},inj:1.8,f:10,c:20,hb:4,ppv:1,s:'Knock them down for a ten count to win.',d:'Keep them down for a ten count.'},
+texas:{n:'Texas Death Match',g:'hard',b:{br:8,pw:5,te:-1,fl:-1},inj:2,f:12,c:30,hb:5,ppv:1,mt:['singles'],s:'Pin them, then keep them down for ten.',d:'Falls count, then a ten count. A war of attrition.'},
+barbed:{n:'Barbed Wire Deathmatch',g:'hard',b:{br:9,pw:3,sh:1,fl:-3,te:-4},inj:2.5,f:14,c:50,hb:6,ppv:1,dare:1,s:'The ropes are barbed wire, with explosions.',d:'Barbed wire ropes and explosions. Only for blood feuds — and high injury risk.'},
+ladder:{n:'Ladder',g:'big',b:{fl:7,sh:2,te:-1,pw:-2},inj:2,f:8,c:15,hb:3,dare:1,s:'Climb a ladder and grab the prize to win.',d:'Climb the ladder to win. Flippy wrestlers and Daredevils steal the show.'},
+cage:{n:'Steel Cage',g:'big',b:{br:5,pw:5,fl:3},inj:1.8,f:8,c:30,hb:4,ppv:1,s:'Locked in a steel cage. No one can interfere.',d:'Locked inside the steel. No escape, no interference.'},
+coffin:{n:'Coffin Match',g:'big',b:{pw:5,sh:5,br:3,te:-2},inj:1.5,f:8,c:40,hb:4,ppv:1,mt:['singles'],s:'Shut your opponent in a coffin to win.',d:'Put your opponent in the coffin and close the lid. Pure theatre.'},
+anarchy:{n:'Anarchy in the Arena',g:'big',b:{br:6,sh:4,pw:3,fl:2,te:-2},inj:1.8,f:12,c:80,hb:5,ppv:1,mt:['trios','eight'],s:'Two teams fight all over the arena.',d:'Faction war from the moment the bell rings — the whole arena is the ring.'},
+stampede:{n:'Stadium Stampede',g:'big',b:{sh:6,br:5,pw:2,fl:2},inj:1.6,f:10,c:120,hb:3,ppv:1,dare:1,mt:['trios','eight'],s:'A movie-style brawl all over a stadium.',d:'A cinematic brawl all over the stadium. Showstoppers love the spotlight.'},
+bng:{n:'Blood & Guts',g:'big',b:{br:8,pw:5,sh:1,fl:-1,te:-2},inj:2.2,f:14,c:75,hb:6,mt:['trios','eight'],once:1,s:'Two teams at war inside a double cage.',d:'Two rings inside a double cage — a TV spectacle for factions at war. Once a year, on Blood & Guts night, one per card.'}};
 /* the Casino Gauntlet is its own match: no stipulations on top of it (v95). v168: the Royal Rumble has none either, and Money in the Bank is always a ladder match */
 const SP_STIP={gauntlet:'std',rumble:'std',mitb:'ladder',squash:'std'};
 /* why a once-a-year stipulation can't be booked right now ('' = it can): wrong week, or the card already has one */
@@ -587,16 +587,16 @@ const FIRST_M=['Jaxon','Rico','Dante','Colt','Mateo','Kai','Axel','Tristan','Van
 
 /* ===================== PROMOS ===================== */
 const PT={
-callout:{n:'Callout',b:'req',absent:true,s:'Call out an absent rival',d:'Grab the mic and call someone out by name. They aren\'t there to answer, so it\'s all on the talker\'s mic.'},
-battle:{n:'Promo Battle',b:'req',s:'Face to face on the mic',d:'Two wrestlers face to face, trading shots on the mic. Both mics count, and it stirs up more heat than any other talking segment.'},
-openc:{n:'Open Challenge',b:'no',s:'Random opponent answers',d:'Take on all comers. Someone from your roster at their level answers: a new rivalry starts, and their match is promised for next week.'},
-attack:{n:'Sneak Attack',b:'req',s:'Ambush a rival',d:'Ambush a rival. The most heat of any segment, and it counts as physical contact in a feud.'},
-interview:{n:'Sit-Down Interview',b:'opt',s:'A quiet one-on-one',d:'A quiet one-on-one. Lifts morale more than any other segment and sharpens mic skills fastest — the fix for an unhappy wrestler.'},
-contract:{n:'Contract Signing',b:'req',s:'Make the match official',d:'Make the match official. These rarely end peacefully — great before a PPV.'},
-rally:{n:'Faction Rally',b:'opt',s:'Show strength in numbers',d:'Show strength with an ally. Put the bigger star first and their star power rubs off on the other; the group gains chemistry. Two who aren\'t together yet come to your office after the show to ask for a team name.'},
-champ:{n:'Championship Celebration',b:'opt',champ:true,s:'Show off the title',d:'A champion celebrates the title. When it lands the belt gains prestige. Add a challenger and they crash the party to start a title feud.'},
-turn:{n:'Heel / Face Turn',b:'opt',turn:true,s:'A change of heart',d:'A guaranteed turn when it airs. Add a second wrestler to turn on them (or save them) for big heat.'},
-vignette:{n:'Backstage Vignette',b:'opt',team:true,s:'A pre-taped spotlight',d:'A pre-taped piece to get a wrestler, or a team, over. Wrestlers at popularity 60 or below gain extra popularity. Add a partner and the pair builds chemistry.'}};
+callout:{n:'Callout',b:'req',absent:true,s:'Challenge a rival who isn\'t there.',d:'Grab the mic and call someone out by name. They aren\'t there to answer, so it\'s all on the talker\'s mic.'},
+battle:{n:'Promo Battle',b:'req',s:'Two rivals trade insults on the mic.',d:'Two wrestlers face to face, trading shots on the mic. Both mics count, and it stirs up more heat than any other talking segment.'},
+openc:{n:'Open Challenge',b:'no',s:'Dare anyone to fight. A surprise rival answers.',d:'Take on all comers. Someone from your roster at their level answers: a new rivalry starts, and their match is promised for next week.'},
+attack:{n:'Sneak Attack',b:'req',s:'Ambush a rival when they least expect it.',d:'Ambush a rival. The most heat of any segment, and it counts as physical contact in a feud.'},
+interview:{n:'Sit-Down Interview',b:'opt',s:'A calm one-on-one talk about how they feel.',d:'A quiet one-on-one. Lifts morale more than any other segment and sharpens mic skills fastest — the fix for an unhappy wrestler.'},
+contract:{n:'Contract Signing',b:'req',s:'Two rivals sign for a match, and it rarely stays calm.',d:'Make the match official. These rarely end peacefully — great before a PPV.'},
+rally:{n:'Faction Rally',b:'opt',s:'Show strength with an ally.',d:'Show strength with an ally. Put the bigger star first and their star power rubs off on the other; the group gains chemistry. Two who aren\'t together yet come to your office after the show to ask for a team name.'},
+champ:{n:'Championship Celebration',b:'opt',champ:true,s:'The champion shows off the title.',d:'A champion celebrates the title. When it lands the belt gains prestige. Add a challenger and they crash the party to start a title feud.'},
+turn:{n:'Heel / Face Turn',b:'opt',turn:true,s:'A good guy turns bad, or a bad guy turns good.',d:'A guaranteed turn when it airs. Add a second wrestler to turn on them (or save them) for big heat.'},
+vignette:{n:'Backstage Vignette',b:'opt',team:true,s:'A short filmed piece to introduce a wrestler.',d:'A pre-taped piece to get a wrestler, or a team, over. Wrestlers at popularity 60 or below gain extra popularity. Add a partner and the pair builds chemistry.'}};
 /* v142: each promo type has its own job, so the picker is a real choice (see applyPromo). Thresholds for those jobs: */
 const PJOB={und:60,rub:8,low:50};
 /* Promo scenes. Each scene deals 3 choices from a bigger pool so segments don't repeat.
@@ -1464,6 +1464,11 @@ const FAT_MT={singles:11,triple:9,four:7,tag:5,trios:4,eight:3,gauntlet:4,rumble
    injury always follows a stamina bar you could see when you booked them */
 let INJ_TIRED=600,INJ_EXH=120;
 function injOdds(fat){fat=+fat||0;if(fat<=FAT_OK)return 0;if(fat<=FAT_RISK&&tiredSafe())return 0;return Math.max(0,fat-FAT_OK)/INJ_TIRED+Math.max(0,fat-FAT_RISK)/INJ_EXH}
+/* one wrestler's chance of getting hurt in a match, by the tiredness they walk in with. applyMatch rolls it and the booking sheet shows it
+   (matchInj, the chance anyone in the match does), so the words on the sheet always follow the real odds */
+const injP=(w,fat,st)=>clamp(injOdds(fat)*((st||{}).inj||1)*(hasT(w,'iron')?.4:1)*(hasT(w,'dare')?1.4:1)*durInj(w),0,1);
+function matchInj(m,k,ppv){const pre=preFat(m,ppv)||{};return 1-m.sides.flat().reduce((ok,id)=>{const w=id&&S.w[id];return w?ok*(1-injP(w,clamp((w.fat||0)+(pre[id]||0),0,100),STIPS[k])):ok},1)}
+const injWord=p=>p<=0?'':(p<.05?'Low':p<.15?'Medium':p<.3?'High':'Very high')+' injury risk';
 /* v785: the same rule for an injury a risky call or a match situation threatens: a Fresh wrestler shakes it off, a Tired one
    is hurt INJ_TIRED_G of the time, an Exhausted one takes the full risk */
 const INJ_TIRED_G=.35;
@@ -1482,8 +1487,6 @@ function fatGain(w,m,ppv){return Math.round((baseFat(m.type,ppv)+((STIPS[stipKey
 /* what a match takes from a typical wrestler, before anything about them: a stipulation's and a belt's own ⚡ number on their
    tiles is the difference each one makes to this, so the numbers on the sheet add up */
 const matchFat=(m,ppv)=>Math.round((baseFat(m.type==='open'?'singles':m.type,ppv)+((STIPS[stipKey(m)]||{}).f||0))*(m.title?TITLE_FAT:1)*(m.type==='squash'?SQ_FAT:1));
-/* a stipulation's injury risk in one to three bandages, 0 for a normal match */
-const injMarks=k=>{const x=(STIPS[k]||{}).inj||1;return x>=2.3?3:x>=1.7?2:x>1?1:0};
 /* double duty: a wrestler can work up to DD_MAX matches on one show; every match after the first drains DD_FAT× the stamina. */
 const DD_MAX=2,DD_FAT=2.5;
 function useCount(brand,except){const c=new Map();(S.card[brand]||[]).forEach((sl,i)=>{if(i===except||!sl.d)return;if(sl.k==='match')new Set(sl.d.sides.flat().filter(Boolean)).forEach(id=>c.set(id,(c.get(id)||0)+1));if(sl.k==='chal'&&sl.d.c)c.set(sl.d.c,DD_MAX)});return c}
@@ -1491,7 +1494,7 @@ function fullIn(brand,except){const s=new Set();useCount(brand,except).forEach((
 /* preview only: stamina a wrestler will already have spent earlier on the card before this match */
 function preFat(m,ppv){if(!S.card||!S.card.p)return null;let i=-1;if(typeof ED!=='undefined'&&ED&&ED.m&&ED.m.sides===m.sides)i=ED.i;else i=S.card.p.findIndex(sl=>sl&&sl.k==='match'&&sl.d&&sl.d.sides===m.sides);if(i<0)return null;
  const ids=new Set(m.sides.flat().filter(Boolean));const x={};let any=false;
- S.card.p.forEach((sl,j)=>{if(j>=i||!sl||sl.k!=='match'||!sl.d||!validMatch(sl.d))return;new Set(sl.d.sides.flat()).forEach(id=>{if(!ids.has(id)||!S.w[id])return;x[id]=(x[id]||0)+fatGain(S.w[id],sl.d,ppv)*(x[id]?DD_FAT:1);any=true})});return any?x:null}
+ S.card.p.forEach((sl,j)=>{if(j>=i||!sl||sl.k!=='match'||!sl.d||!validMatch(sl.d))return;new Set(sl.d.sides.flat()).forEach(id=>{if(!ids.has(id)||!S.w[id])return;x[id]=(x[id]||0)+Math.round(fatGain(S.w[id],sl.d,ppv)*(x[id]!=null?DD_FAT:1)*(sl.d.type==='squash'?SQ_FAT:1));any=true})});return any?x:null}
 /* where a wrestler already appears on your card tonight, e.g. ['Match 2','Promo 5'] */
 function bookedOn(id,except){const out=[];((S.card&&S.card.p)||[]).forEach((sl,i)=>{if(i===except||!sl||!sl.d)return;const n=i+1;
  if(sl.k==='match'){if((sl.d.sides||[]).flat().includes(id))out.push(`Match ${n}`);else if(sl.d.ri?.x===id||chaosPlan(sl.d)?.cast.has(id))out.push(`Run-in · match ${n}`)}
@@ -1931,12 +1934,12 @@ const FINS={
  co:{n:'Count-out',i:'🚪',d:'Someone can\'t beat the ten count. Builds heat and protects the loser. Titles don\'t change hands on a count-out.'}};
 const FIN_HEAT={clean:1,cheat:1.35,upset:1.2,dq:1.5,co:1.3};
 function finWhy(m,k){if(k==='clean')return '';if(m&&m.type==='squash')return 'A squash is a quick, clean win';const win=(m.sides[m.winner]||[]).map(id=>S.w[id]).filter(Boolean);const los=m.sides.filter((s,i)=>i!==m.winner).flat().map(id=>S.w[id]).filter(Boolean);if(!win.length||!los.length)return 'Pick the wrestlers first';
- if(m.type==='gauntlet'||isSp(m)||m.tour&&(k==='dq'||k==='co'))return m.type==='gauntlet'?'A gauntlet needs a clean winner':isSp(m)?`The ${spName(m)} needs a clean winner`:'Tournament matches need a winner who can advance';
+ if(m.type==='gauntlet'||isSp(m)||m.tour&&(k==='dq'||k==='co'))return m.type==='gauntlet'?'A gauntlet needs a clean winner':isSp(m)?`The ${spName(m)} needs a clean winner`:'A tournament match needs a winner';
  if(k==='cheat'&&!win.some(w=>w.al==='h'))return 'Only a heel winner can cheat to win';
- if(k==='upset'&&avg(win.map(w=>w.pop))>Math.max(...los.map(w=>w.pop))-8)return 'The winner has to be the clear underdog (8+ less popular)';
+ if(k==='upset'&&avg(win.map(w=>w.pop))>Math.max(...los.map(w=>w.pop))-8)return 'The winner must be 8+ less popular';
  if((k==='dq'||k==='co')&&(m.sides.length!==2))return 'Only in a match with two sides';
  if(k==='dq'&&!(STIPS[stipKey(m)]||STIPS.std).dq)return 'No disqualifications in this stipulation';
- if(k==='co'&&!['std','sub','tornado'].includes(stipKey(m)))return 'This stipulation has no ringside count-out finish';
+ if(k==='co'&&!['std','sub','tornado'].includes(stipKey(m)))return 'This stipulation has no count-outs';
  return ''}
 function finOf(m){const k=m&&m.fin;return k&&FINS[k]&&!finWhy(m,k)?k:'clean'}
 function finScore(m,heat,ctx){const k=finOf(m);const hot=heat>=30;const blow=ctx.ppv&&heat>=FEUD_PAY;
@@ -1949,7 +1952,7 @@ function finScore(m,heat,ctx){const k=finOf(m);const hot=heat>=30;const blow=ctx
 const finCrowns=m=>!['dq','co'].includes(finOf(m));
 function finText(m){const k=finOf(m);return k==='dq'?' by DQ':k==='co'?' by count-out':k==='upset'?' (upset)':k==='cheat'?' (with help)':''}
 function matchText(m){if(m.nc)return m.sides.map(sideName).join(' vs ')+' — No contest';if(isSp(m)){const W=sideName(m.sides[m.winner]);const L=m.sides.length>=3?pinOf(m):null;return m.type==='rumble'?`${W} wins the ${spName(m)}${L&&S.w[L]?` (last eliminated: ${S.w[L].name})`:''}`:`${W} wins ${spName(m)}${L&&S.w[L]?` (beating ${S.w[L].name} to the briefcase)`:''}`}const win=m.sides[m.winner];return `${sideName(win)} def. ${m.sides.filter((s,i)=>i!==m.winner).map(sideName).join(', ')}${finText(m)}`}
-function matchSub(m){if(isSp(m))return `${spName(m)} · ${m.sides.length} entrants${m.type==='mitb'?' · Ladder match':''}${m.cash?' · 💼 Cash-in':''}`;return (m.bo?'💥 Blow-off · ':'')+(m.cash?'💼 Cash-in · ':'')+(m.tour&&TOURS[m.tour.k]?TOURS[m.tour.k].n+' · '+m.tour.lab+' · ':'')+MT[m.type].n+(stipKey(m)!=='std'?' · '+STIPS[m.stip].n:'')+(m.title?' · '+S.titles[m.title].n+' title':'')+(finOf(m)!=='clean'?' · '+FINS[finOf(m)].n:'')}
+function matchSub(m){if(isSp(m))return `${spName(m)} · ${m.sides.length} entrants${m.type==='mitb'?' · Ladder match':''}${m.cash?' · 💼 Cash-in':''}`;return (m.bo?'💥 Blow-off · ':'')+(m.cash?'💼 Cash-in · ':'')+(m.tour&&TOURS[m.tour.k]?TOURS[m.tour.k].n+' · '+m.tour.lab+' · ':'')+(typeof isMeat==='function'&&isMeat(m)?'Meat Madness · ':'')+MT[m.type].n+(stipKey(m)!=='std'?' · '+STIPS[m.stip].n:'')+(m.title?' · '+S.titles[m.title].n+' title':'')+(finOf(m)!=='clean'?' · '+FINS[finOf(m)].n:'')}
 function vsLine(m){if(ocPending(m)){const I=ocIssuer(m);return I?`${I.name}'s open challenge`:'Open challenge'}if(isSp(m))return `${spName(m)}: `+m.sides.map(s=>s[0]&&S.w[s[0]]?S.w[s[0]].name:'TBD').join(', ');return m.sides.map(s=>s.every(Boolean)?sideName(s):'TBD').join(' vs ')}
 /* ---- momentum: each wrestler's hot or cold streak, -5 to 5 (w.mom). Everything that changes it goes through momMove, which
    remembers the last change for the profile (w.momy). momPlan says what a booked match will do, for the Book screen's choices. */
@@ -1966,8 +1969,6 @@ const momDial=v=>{const at=(d,r)=>{const t=(d-90)*Math.PI/180;return `${(16+r*Ma
 /* a winner already at the top: the full dial with no change in front of it */
 const momFull=(who='')=>`<span class="momc mhot" title="Momentum already at the top">${who?`<em>${who}</em>`:''}${momDial(MOM_MAX)}</span>`;
 const momChip=(v,who='')=>`<span class="momc ${v>0?'mhot':'mcold'}" title="Momentum ${momNum(v)}">${who?`<em>${who}</em>`:''}${momNum(v)}${momDial(v)}</span>`;
-/* someone whose momentum a choice protects: 0 and the needle straight up */
-const momKeep=who=>`<span class="momc" title="Momentum stays the same">${who?`<em>${who}</em>`:''}0${momDial(0)}</span>`;
 /* what momentum does to popularity: a hot wrestler gains extra when they win, a cold one drops when they lose clean. It never touches
    how good a match is. by is the change this result makes, so a preview can ask before it airs */
 const MOM_GAIN=.6,MOM_COST=.12,MOM_POP=35;
@@ -2090,7 +2091,7 @@ function applyMatch(m,res,ctx,notes){
   else notes.push(`🤝😬 Uneasy partners: ${A.name} and ${B.name} could barely coexist${lost?' — and it cost them':''}.`);
   bumpHeat(a,b,g,notes,snap?'a betrayal':'an uneasy alliance');S.chem[key(a,b)]=clamp((S.chem[key(a,b)]||0)-.8,-5,6)}
  for(const s of m.sides)for(let i=0;i<s.length;i++)for(let j=i+1;j<s.length;j++){const k=key(s[i],s[j]);S.chem[k]=clamp((S.chem[k]||0)+.4,-5,6)}
- all.forEach(id=>{const w=S.w[id];const f0=fat0[id]!=null?fat0[id]:w.fat;const p=injOdds(f0)*st.inj*(hasT(w,'iron')?.4:1)*(hasT(w,'dare')?1.4:1)*durInj(w);if(Math.random()<p){w.inj=durWeeks(w);const n=`🚑 ${w.name} was injured and will miss ${w.inj} weeks.`;notes.push(n);news(n)}});
+ all.forEach(id=>{const w=S.w[id];const f0=fat0[id]!=null?fat0[id]:w.fat;if(Math.random()<injP(w,f0,st)){w.inj=durWeeks(w);const n=`🚑 ${w.name} was injured and will miss ${w.inj} weeks.`;notes.push(n);news(n)}});
  if(m.title&&S.titles[m.title]&&m.nc){notes.push(`🏆 No contest — the ${S.titles[m.title].n} title stays put.`)}
  else if(m.title&&S.titles[m.title]){const t=S.titles[m.title];const cs=t.holders.length?m.sides.findIndex(s=>t.holders.every(h=>s.includes(h))):-1;
   prestUp(t,(res.stars-3)*2);t.last=S.week;if(S.ctd&&S.ctd[t.id]&&m.sides.flat().includes(S.ctd[t.id].a))delete S.ctd[t.id];
