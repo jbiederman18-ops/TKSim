@@ -578,9 +578,9 @@ const FB_FED=.25;                            /* a group that gets its own match 
 const FB_DRIFT=1.2;                          /* casuals tune out by this % each show unless something hooks them */
 const FB_CONV=.004;                          /* casuals who convert on a 4★+ match that beats a group's expectations */
 const FB_RI_TECH=3,FB_SCREW_TECH=1;const FB_SCREW=['cheat','dq','co'];          /* Technical fans hate match-costing run-ins and screwy finishes */
-const FB_CHAOS_BEAT=.25,FB_CHAOS_EXTRA=.5,FB_BRAWL_TECH=.5,FB_BRAWL_CAP=1;
-/* Match-costing interference and post-match brawls sting Technical fans in proportion to their share of the match. */
-function fbRiTech(sg){const rate=(sg.ric?FB_RI_TECH:0)+(sg.brawlTech||0);return rate?rate*Math.min(1,fbTechIn(sg)):0}
+const FB_CHAOS_BEAT=.25,FB_CHAOS_EXTRA=.5;
+/* Match-costing interference stings Technical fans in proportion to their share of the match. Nothing after the bell does: the result stands. */
+function fbRiTech(sg){return sg.ric?FB_RI_TECH*Math.min(1,fbTechIn(sg)):0}
 /* how much of a match is theirs, leaving out an Ace's taste for everyone */
 function fbTechIn(sg){const v=(fbExpo(sg).tech||0)-fbAce(sg);return v>.01?v:0}
 function fbScrewTech(sg){return !sg.ric&&FB_SCREW.includes(sg.fin)&&fbTechIn(sg)?FB_SCREW_TECH:0}
@@ -647,9 +647,7 @@ function fbSeg(m,st,me,run=riOn(m),plan=chaosPlan(m,run),ppv,storyHeat=fbHeat(m)
  };
  if(physical){
   const beats=plan.beats.length+Number(!!plan.end);
-  const brawls=plan.beats.filter(beat=>beat.k==='fight').length+Number(plan.end?.k==='pull');
   sg.chaosExtra=Math.min(FB_CHAOS_EXTRA,beats*FB_CHAOS_BEAT)*seenMul(m,'ri',ppv??curShow().ppv,fbHeat(m));
-  sg.brawlTech=Math.min(FB_BRAWL_CAP,brawls*FB_BRAWL_TECH);
  }
  return sg;
 }
@@ -866,7 +864,7 @@ function fbBookStyle(g,crowd,d,at,slot,note,lab){
  crowd.taste=d.E<1;
  if(d.pen<0){
   const hit=d.hit.map(at),n={};
-  hit.forEach(({sg})=>[sg.ric&&'run-in',sg.brawlTech&&'post-match brawl',fbScrewTech(sg)&&FB_BOOK_FIN[sg.fin]].forEach(x=>{if(x)n[x]=(n[x]||0)+1}));
+  hit.forEach(({sg})=>[sg.ric&&'run-in',fbScrewTech(sg)&&FB_BOOK_FIN[sg.fin]].forEach(x=>{if(x)n[x]=(n[x]||0)+1}));
   const causes=Object.entries(n).map(([x,k])=>`the ${x}${k>1?x.endsWith('finish')?'es':'s':''}`),end=causes.pop();
   note('bad','They’ll hate '+(causes.length?causes.join(', ')+' and ':'')+end,hit.map(x=>x.i));
  }
@@ -978,8 +976,8 @@ const FB_NEXT={tech:'technician vs technician, or a tag match with a technician 
 /* a promo says it's one */
 function fbSegName(sg){return sg.k==='promo'?(sg.txt?sg.txt+'’s promo':'Their promo'):sg.nm||sg.txt||'Their match'}
 function fbVerdict(g,o){const l=o.pc.map(([sg,c])=>({sg,c}));const want=`They want ${FB_NEXT[g]}.`;
- const what=o.ric?'the run-in':o.brawl?'the post-match brawl':'the screwy finish';
- const fix=o.ric?'Keep run-ins from costing anyone the match.':o.brawl?'Keep the post-match brawling off their matches.':'Give their kind of match a clean finish.';
+ const what=o.ric?'the run-in':'the screwy finish';
+ const fix=o.ric?'Keep run-ins from costing anyone the match.':'Give their kind of match a clean finish.';
  if(!l.length&&o.look)return {vd:'Watching',why:'A Beefy wrestler on the show was enough to keep them',nx:want,mt:''};
  if(!l.length){if(o.pen<0)return {vd:'Let down',why:`Hated ${what}, with nothing else for them`,nx:fix,mt:''};
   const h=o.hist[0];return {vd:'Ignored',why:FB_NONE[g]+(h===0?'. Second show running':h!=null&&h<1?'. No full serving two shows running':''),nx:want,mt:''}}
@@ -1049,15 +1047,15 @@ function fbCalc(b,segs,show,o){o=o||{};const f=fbSync(b);const H=S.fbh[b];const 
   const hist=H[g]||[];const burn=fbCrowdBurn(E,hist);
   const kk=fbP(g).k;const pk=(sw>0?burn*ppvK:1)*kk;pc.forEach(([sg,c])=>{sc(sg,g,c*pk)});
   sw*=(sw>0?burn*ppvK:1)*kk;const hold=fbHoldLoss(g,E,hist,segs);
-  let pen=0,ric=false,brawl=false;const hit=[];
+  let pen=0,ric=false;const hit=[];
   if(g==='tech')segs.forEach(s=>{
    if(s.k!=='match')return;
    const ri=fbRiTech(s), screw=fbScrewTech(s);
-   if(ri){ric||=s.ric;brawl||=!!s.brawlTech}
+   if(ri)ric=true;
    if(ri||screw){hit.push(s);pen-=ri+screw;sc(s,g,-ri-screw)}
   });
   res.pct[g]=sw+hold+pen;res.E[g]=E;res.dt[g]={pc,E,burn,run:hist.slice(0,3).every(x=>x>=1.6)&&hist.length>2?4:0,pen,hit};res.avg[g]=sx?ss/sx:null;res.best[g]=l[0]?l[0].sg:null;
-  const v=fbVerdict(g,{pc,E,burn,pen,X:X[g],hist,ric,brawl,look:g==='beef'&&fbLook(segs)});
+  const v=fbVerdict(g,{pc,E,burn,pen,X:X[g],hist,ric,look:g==='beef'&&fbLook(segs)});
   res.vd[g]=v.vd;res.wy[g]=res.why[g]=v.why;res.nx[g]=v.nx;res.mt[g]=v.mt;res.ms[g]=fbSegBrief(segs,v.mt,X[g],g);
   /* the best matches turn casuals into fans of that group */
   let cv=0;l.forEach(x=>{if(x.sg.st>=4+MB_SHIFT&&x.sg.st>X[g])cv+=f.cas*FB_CONV*x.e*(x.sg.st-3.75-MB_SHIFT)/(1.25-MB_SHIFT)});/* v626: the conversion bar moved up with the star scale (MB_SHIFT) */res.conv[g]=Math.round(cv)});
@@ -1190,8 +1188,7 @@ const fbTechWarn=()=>fbTag('tech','Technical Purists hate it',1);
 /* a screwy finish only costs you with Technical fans when the match is one of theirs */
 function fbFinTag(k,d){if(!FB_SCREW.includes(k))return '';let t=true;try{if(d&&!fbExpo(fbSeg(d,0,false)).tech)t=false}catch(e){}return fbTag('chaos',FB_THIRST.chaos)+(t?fbTechWarn():'')}
 /* v604: the Technical warning only shows when it would sting: a match-costing run-in in a match that has Technical exposure (fbRiTech > 0) */
-/* and a post-match fight or pull-apart in one of theirs (sg.brawlTech) */
-function fbRiWarn(k,d){try{return ['cost','fight','pull'].includes(k)&&fbTechIn(fbSeg(d,0,false))?fbTechWarn():''}catch(e){return ''}}
+function fbRiWarn(k,d){try{return k==='cost'&&fbTechIn(fbSeg(d,0,false))?fbTechWarn():''}catch(e){return ''}}
 /* the end of the reveal: one line per crowd — how they took it and how many came or went */
 /* v462: the quarter-hour reveal — tonight's fans, segment by segment. Each crowd's real change on the night (before → after,
    switchers included) is shared out: every segment gets what it did for that crowd (fbCalc's sc), the night-wide pieces
